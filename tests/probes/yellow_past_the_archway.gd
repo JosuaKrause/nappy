@@ -4,10 +4,12 @@ extends RefCounted
 ## (`ARCHWAY_FROM` and `ARCHWAY_COUNT` take a slice of the cities).
 ##
 ## For every route that starts in a courtyard's archway partway along a street it says whether a route
-## (another, or this one coming back after a junction) walks the street beyond the archway, whether that stretch only leads on to other yellow streets, or
+## (another, or this one coming back after a junction) walks the street beyond the archway, each route
+## judged by its own walk (`_walked()`), whether that stretch only leads on to other yellow streets, or
 ## leads nowhere; and whether the curb past the archway's far jamb is marked, both as the whole street
 ## would be (`is_on_the_tree()`) and as the tree marks it under the trial of inbox #2690
-## (`marks_the_kerb_at()`). Beside it: the routes to any other calm area whose first street begins
+## (`marks_the_kerb_at()`). It counts too the kerb tiles of the day's streets that a route walks and the
+## tree leaves plain, which is to be none. Beside it: the routes to any other calm area whose first street begins
 ## partway along it, and the marked streets of the escape's chains that hold an archway.
 
 func run(t: TestRunner) -> void:
@@ -126,11 +128,8 @@ static func _first_street(map: CityMap, route: Array) -> int:
 func _measure(map: CityMap, tree: RouteTree, day: int, totals: Dictionary) -> void:
 	_add(totals, "city-days")
 	var archways := _archways_of(map)
-	var ends := tree.end_tiles()
-	var run_through: Array[Vector2i] = []
-	for cell in tree.cells():
-		if not ends.has(_rect_of(map, cell).position):
-			run_through.append(cell)
+	var walked := _walked(map, tree, archways)
+	_count_walked_and_plain(map, tree, walked, day, totals)
 	var day_has_one := false
 	for branch in tree.branches():
 		var layout := map.layout_of(branch.area)
@@ -158,20 +157,76 @@ func _measure(map: CityMap, tree: RouteTree, day: int, totals: Dictionary) -> vo
 			var axis := 0 if segment.horizontal else 1
 			var next := _rect_of(map, route[past])
 			var toward_low := next.get_center()[axis] < archway.get_center()[axis]
-			_judge(map, tree, segment, archway, toward_low, route.slice(i, past), run_through, totals,
-					day)
+			_judge(map, tree, segment, archway, toward_low, walked, totals, day)
 	if day_has_one:
 		_add(totals, "city-days with a court route")
 
+## The cells some way walks other than to turn in at an archway by: every route's cells but its own
+## turn-in ones (`_turned_in_by()`), and the trunk's and the spur's, which are the tree's cells no
+## branch's route holds. A cell a way only ends at is none of them.
+static func _walked(map: CityMap, tree: RouteTree, archways: Array[Rect2i]) -> Dictionary:
+	var in_a_branch := {}
+	var found := {}
+	for branch in tree.branches():
+		for route: Array in branch.routes:
+			var excused := _turned_in_by(map, archways, route)
+			for cell: Vector2i in route:
+				in_a_branch[cell] = true
+				if not excused.has(cell):
+					found[cell] = true
+	for cell in tree.cells():
+		if not in_a_branch.has(cell):
+			found[cell] = true
+	var ends := tree.end_tiles()
+	for cell: Vector2i in found.keys():
+		if ends.has(_rect_of(map, cell).position):
+			found.erase(cell)
+	return found
+
+## The cells `route` turns in by, as a set: where it begins in an archway, those of the first street
+## it takes that lie abreast of the archway.
+static func _turned_in_by(map: CityMap, archways: Array[Rect2i], route: Array) -> Dictionary:
+	var found := {}
+	var archway := _archway_under(archways, _rect_of(map, route[0]))
+	if not archway.has_area():
+		return found
+	var segment: StreetNetwork.Segment = null
+	for cell: Vector2i in route:
+		if segment == null:
+			segment = _street_under(map, cell)
+			if segment == null:
+				continue
+		elif not _is_on(map, cell, segment):
+			break
+		var axis := 0 if segment.horizontal else 1
+		var rect := _rect_of(map, cell)
+		if rect.position[axis] < archway.end[axis] and rect.end[axis] > archway.position[axis]:
+			found[cell] = true
+	return found
+
+## The kerb tiles of the day's streets in a walked cell that the tree does not mark.
+func _count_walked_and_plain(map: CityMap, tree: RouteTree, walked: Dictionary, day: int,
+		totals: Dictionary) -> void:
+	_add(totals, "walked kerb tiles left plain", 0)
+	for cell: Vector2i in walked:
+		var segment := _street_under(map, cell)
+		if segment == null or not tree.is_on_the_tree(segment.key()):
+			continue
+		for tile in map.rect_tiles(_rect_of(map, cell)):
+			if not GroundTiles.source_for(map, tile, day) in GroundTiles.ROUTE_KERB_SOURCES:
+				continue
+			_add(totals, "walked kerb tiles")
+			if not tree.marks_the_kerb_at(tile):
+				_add(totals, "walked kerb tiles left plain")
+
 func _judge(map: CityMap, tree: RouteTree, segment: StreetNetwork.Segment, archway: Rect2i,
-		toward_low: bool, turning_in: Array, run_through: Array[Vector2i], totals: Dictionary,
-		day: int) -> void:
+		toward_low: bool, walked: Dictionary, totals: Dictionary, day: int) -> void:
 	var axis := 0 if segment.horizontal else 1
 	var jamb := archway.end[axis] if toward_low else archway.position[axis]
 	var beyond := func(at: int) -> bool: return at >= jamb if toward_low else at < jamb
 	var walked_on := false
-	for cell in run_through:
-		if not _is_on(map, cell, segment) or turning_in.has(cell):
+	for cell: Vector2i in walked:
+		if not _is_on(map, cell, segment):
 			continue
 		var cell_rect := _rect_of(map, cell)
 		var far_tile := cell_rect.end[axis] - 1 if toward_low else cell_rect.position[axis]
