@@ -19,7 +19,8 @@ func run(t: TestRunner) -> void:
 	_nobody_is_in_neither_place(t)
 	_which_side_shows(t)
 	_he_stands_clear(t)
-	_two_come_through_it(t)
+	_it_is_shut_before_anybody_sets_off(t)
+	_two_stand_side_by_side(t)
 
 ## Every row whose hunt lets men out of a vehicle, the escape's own van among them, is drawn as one that has a door, so no
 ## install can miss one.
@@ -128,17 +129,36 @@ func _he_stands_clear(t: TestRunner) -> void:
 	t.check(_both_ways()[0].stands_at(REACH).x + REACH < leaf, "he is clear of the leaf of a door that turns")
 	t.close_to(_both_ways()[1].stands_at(REACH).x, 10.0, "a door that slides leaves him the middle of its opening")
 
-## The second is there while the first stands aside of him, still beside the vehicle, and got there no faster than she walks.
-func _two_come_through_it(t: TestRunner) -> void:
+## It begins to shut once they are through it, out or in, and is shut before a man who got out with his hand raised runs.
+func _it_is_shut_before_anybody_sets_off(t: TestRunner) -> void:
+	for door in _both_ways():
+		t.check(door.shuts_after() > door.through_after(), "it stands open with him outside before it begins to shut")
+		t.check(door.shutting(door.shut_by() - door.shuts_after()) == 0, "it is shut by the time it says")
+		t.check(door.shut_by() < door.through_after() + Tuning.WARNING_ALONE_MAX,
+				"and while his hand is still up, so it is shut before he runs")
+
+## Two who get out of one door: apart from each other, as far out as one alone and so no farther into the street, about
+## the place one alone takes, beside the vehicle, and clear of the leaf of a door that turns in a side.
+func _two_stand_side_by_side(t: TestRunner) -> void:
 	var doors := _both_ways()
 	doors.append(VehicleDoor.new(VehicleDoor.Way.TURNS, VehicleDoor.Wall.BACK, BODY, -20.0, 20.0))
-	for door in doors:
-		var second := door.through_after(1)
-		t.check(second > door.through_after(), "the second comes after the first")
-		t.check(not door.is_outside(VehicleDoor.Goes.OUT, second - FRAME, 1)
-				and door.is_outside(VehicleDoor.Goes.OUT, second, 1), "he is outside from his own moment on")
-		var stepped := door.stands_at(REACH).distance_to(door.steps_aside_to(REACH))
-		t.check(stepped > 2.0 * REACH, "the first is out of the way of the second")
-		t.check(stepped <= Tuning.WALK_SPEED * (second - door.through_after()), "at no more than a walk")
-		var clear := door.steps_aside_to(REACH).abs() - BODY * 0.5
-		t.check(maxf(clear.x, clear.y) > REACH, "and beside the vehicle, not in it")
+	var leaf := 20.0 - 20.0 * cos(VehicleDoor.OPEN_ANGLE)
+	for i in doors.size():
+		var door := doors[i]
+		var one := door.stands_at(REACH)
+		var first := door.stands_at(REACH, 0, 2)
+		var second := door.stands_at(REACH, 1, 2)
+		t.check(first.distance_to(second) > 2.0 * REACH, "neither stands over the other")
+		for spot: Vector2 in [first, second]:
+			var clear := spot.abs() - BODY * 0.5
+			t.check(maxf(clear.x, clear.y) > REACH, "each stands beside the vehicle and not in it")
+		if i < 2:
+			t.check(is_equal_approx(first.y, one.y) and is_equal_approx(second.y, one.y), "neither stands farther out")
+		else:
+			t.check(is_equal_approx(first.x, one.x) and is_equal_approx(second.x, one.x), "neither stands farther back")
+			t.check(absf(first.y) + REACH < 20.0 and absf(second.y) + REACH < 20.0, "both are before the open back")
+	var turns := doors[0]
+	t.check(turns.stands_at(REACH, 1, 2).x + REACH < leaf, "the front one is clear of the leaf of a door that turns")
+	var slides := doors[1]
+	t.close_to((slides.stands_at(REACH, 0, 2).x + slides.stands_at(REACH, 1, 2).x) * 0.5, slides.stands_at(REACH).x,
+			"the two are about the middle of the opening")

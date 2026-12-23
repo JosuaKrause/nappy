@@ -5,7 +5,11 @@ extends RefCounted
 ## (`of()`), so that none opens a door in its own way *(inbox #2614 in merry-alpaca: "We should be consistent there")*:
 ##
 ## - **On a side in view the door opens first, and whoever comes through is there in full size** from one picture to the
-##   next, with no growing and no fading. It shuts behind them. Back in the same way.
+##   next, with no growing and no fading.
+## - **It shuts before anybody sets off** *(inbox #2659 in silky-bison: "also the door should close before they start
+##   running")*: it begins to shut once they are outside (`shuts_after()`), and nobody runs or walks off before it is shut
+##   (`shut_by()`); a raised hand may go up while it shuts. Back in by the same order: it opens, they are in, it shuts, and
+##   only then the vehicle drives on.
 ## - **Nobody is in neither place and nobody in both** (`is_outside()`): whoever is seen in the vehicle sits there behind the
 ##   open door too, and the picture in which they stand outside is the first with the seat empty. Back in, the other way round
 ##   *(inbox #2623 in merry-alpaca)*.
@@ -13,8 +17,8 @@ extends RefCounted
 ##   *(inbox #2623 in merry-alpaca)*.
 ## - **Where the vehicle hides that wall no door is seen** (`is_in_view()`): they come out from behind it, as long after as
 ##   through a door in view.
-## - **Of two the first is out of the other's way at once** (`steps_aside_to()`), and the second is there `NEXT_AFTER` later
-##   at the same place. Whatever each does then begins for both as the second is there.
+## - **Two who get out of one door are outside in the same picture, side by side before it** (`stands_at()`), and neither
+##   steps aside for the other *(inbox #2659 in silky-bison: "can they both appear at the same time?")*.
 ##
 ## **A van heading up or down the screen lets them out at its back.** Its sliding door is seen edge on there, where no opening
 ## can show; its two back doors show whole heading up, and heading down the van hides them.
@@ -40,10 +44,9 @@ const SLIDE_PICTURES := 3
 ## How long a door that turns stands open before somebody is through it, in seconds. One that slides lets them through as
 ## soon as it stands open.
 const THROUGH_AFTER := 0.2
-## How long after the one before the next is through it, in seconds: time to step aside at an easy walk.
-const NEXT_AFTER := 0.4
-## How long it stays open once the last of them has gone from the place beside it, or is back in, in seconds.
-const SHUTS_AFTER := 0.4
+## How long it stays open once they are outside, or back in, before it begins to shut, in seconds: short enough that it is
+## shut before the man on the near side of the fire truck walks off.
+const SHUTS_AFTER := 0.2
 ## How far a door in a side that turns stands open, in radians.
 const OPEN_ANGLE := deg_to_rad(70.0)
 ## What stays free between a man and the vehicle, an open door's edge, or the man before him.
@@ -123,33 +126,39 @@ func opening(seconds: float) -> int:
 func shutting(seconds: float) -> int:
 	return pictures() - opening(seconds)
 
-## How long after it began to open somebody is through it, in seconds, `before` others having gone first.
-func through_after(before: int = 0) -> float:
-	return (SLIDE_TAKES if _way == Way.SLIDES else THROUGH_AFTER) + NEXT_AFTER * float(before)
+## How long after it began to open somebody is through it, in seconds.
+func through_after() -> float:
+	return SLIDE_TAKES if _way == Way.SLIDES else THROUGH_AFTER
 
-## **Whether whoever goes through it stands outside** `seconds` after it began to open, on their way out or in, `before`
-## others having gone first. Where one sees who sits in the vehicle, they are in their seat exactly while this is false.
-func is_outside(goes: Goes, seconds: float, before: int = 0) -> bool:
-	return (seconds >= through_after(before)) == (goes == Goes.OUT)
+## How long after it began to open it begins to shut behind them, in seconds.
+func shuts_after() -> float:
+	return through_after() + SHUTS_AFTER
+
+## How long after it began to open it is shut again, in seconds: the earliest anybody runs or walks off, or the vehicle
+## drives on.
+func shut_by() -> float:
+	return shuts_after() + (SLIDE_TAKES if _way == Way.SLIDES else 0.0)
+
+## **Whether whoever goes through it stands outside** `seconds` after it began to open, on their way out or in; two who go
+## through it do so together. Where one sees who sits in the vehicle, they are in their seat exactly while this is false.
+func is_outside(goes: Goes, seconds: float) -> bool:
+	return (seconds >= through_after()) == (goes == Goes.OUT)
 
 ## Where whoever comes through it stands, reaching `reach` round their feet: before the opening, and clear of the leaf of a
-## door in a side that turns, which stands out at its front edge.
-func stands_at(reach: float) -> Vector2:
+## door in a side that turns, which stands out at its front edge. `of` who get out together stand side by side along the
+## wall, `CLEAR` apart and about the place one alone would take; `place` says which of them, from 0, counted toward the nose
+## along a side and across the back.
+func stands_at(reach: float, place: int = 0, of: int = 1) -> Vector2:
+	var apart := 2.0 * reach + CLEAR
+	var across := apart * float(of - 1)
+	var aside := apart * float(place) - across * 0.5
 	var out := _off + _proud + reach + CLEAR
 	if _wall == Wall.BACK:
-		return Vector2(-out, 0.0)
+		return Vector2(-out, aside)
 	var along := (_from + _to) * 0.5
 	if _way == Way.TURNS:
-		along = minf(along, _leaf_reaches_back_to() - reach - CLEAR)
-	return Vector2(along, out)
-
-## Where the first of two is once the second is through it, both reaching `reach`: along the side away from the open door, or
-## from the back aslant, past the leaf that stands out there and toward the side they get out on.
-func steps_aside_to(reach: float) -> Vector2:
-	var goes := Vector2.LEFT if _way == Way.TURNS else Vector2.RIGHT
-	if _wall == Wall.BACK:
-		goes = Vector2(-1.0, 1.0).normalized()
-	return stands_at(reach) + goes * (2.0 * reach + CLEAR)
+		along = minf(along, _leaf_reaches_back_to() - reach - CLEAR - across * 0.5)
+	return Vector2(along + aside, out)
 
 ## Whether it lies in its wall of a body `long` by `wide` px, its whole opening within that wall: what an install holds
 ## between a door here and the size its row's body has in the game.

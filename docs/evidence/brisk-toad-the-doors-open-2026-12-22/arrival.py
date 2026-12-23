@@ -5,14 +5,14 @@
 Run from the root of the repository. The arrival is `arrival.py` of `crisp-toad-the-fire-in-the-new-fronts-2026-12-22`, run from
 there and changed in nothing: the house and its fire, the truck, the men, the hose and their ways are its own, and so are its
 options. `--doors` is what `patches.py` wrote. What differs: the driver's door opens, he sits behind it until the picture in
-which he stands beside it, and it shuts behind him; he stands clear of its leaf, and the man beside him, whom the truck hides,
-leaves with him. Both sit there in the coat and the helmet they wear outside. No other door opens. The doors' times are
-those of `src/events/data/vehicle_door.gd`, read from it.
+which he stands beside it, and it is shut before he walks off; he stands clear of its leaf, and the man beside him, whom the
+truck hides, leaves with him. Both sit there in the coat and the helmet they wear outside. No other door opens. The doors'
+times are those of `src/events/data/vehicle_door.gd`, read from it.
 
 `--police DIR` writes the clip of the police car instead, DIR being what `police.py` rendered, with `--van` that of the
-unmarked van, whose door slides, and with `--riot` that of the riot van, which stands and lets two men out one after the
-other, DIR being its pictures in its own folder. Their street is the same pictures of the running game, with the front the
-game draws.
+unmarked van, whose door slides, and with `--riot` that of the riot van, which stands and lets two men out together, DIR being
+its pictures in its own folder. In each the door is shut before anybody runs. Their street is the same pictures of the running
+game, with the front the game draws.
 """
 
 import importlib.util
@@ -45,8 +45,9 @@ def told(name):
 PICTURES = round(told("SLIDE_PICTURES")) if VAN else 1  # the last one is open
 TRAVELS = told("SLIDE_TAKES") if VAN else 0.0  # how long it is on its way
 THROUGH = told("SLIDE_TAKES") if VAN else told("THROUGH_AFTER")  # he is through it so long after it starts to open
-NEXT = told("NEXT_AFTER")  # of two the second is there so long after the first, who has stepped aside by then
-SHUTS = told("SHUTS_AFTER")  # and it starts to shut so long after he has gone from it
+SHUTS = told("SHUTS_AFTER")  # and it starts to shut so long after he is outside, or back in
+REACH = 9.0  # how far a man reaches round his feet
+SIDE_BY = 2 * REACH + told("CLEAR")  # from one man to the other, of two who stand before a door
 OUT = 0.8  # when the driver is there, in seconds after the truck stands: as long as his arrival has him wait
 STANDS = -67.0  # where along the truck he stands, clear of the open leaf
 arrival.LAYOUT["arrival"]["second"]["after"] = arrival.LAYOUT["arrival"]["lead"]["after"] = OUT
@@ -95,7 +96,7 @@ class Truck(arrival.Truck):
             x, y, _wide, _high = self.doors.places[called]["west"]["seated"]
             seated = arrival.opened(self.doors.folder / called / "fire_truck_west_seated.png")
             made.append(arrival.Laid(arrival.NEAR_SIDE, seated, made[1].x + x, made[1].y + y))
-        step, corner = door(self.since, OUT - THROUGH, OUT + arrival.LOOKS + SHUTS), (made[1].x, made[2].y)
+        step, corner = door(self.since, OUT - THROUGH, OUT + SHUTS), (made[1].x, made[2].y)
         return made + self.doors.laid(called, "west", "left_front", step, corner, arrival.NEAR_SIDE)
 
 
@@ -118,10 +119,9 @@ FEET = (22, 43)  # the point his picture stands on
 CAR = {"stops": 1.6, "opens": 1.8, "back": 5.6, "leaves": 6.8, "ends": 8.4}
 if RIOT:  # it stands there from the start and nobody goes back in
     CAR = {"stops": 0.0, "opens": 0.6, "back": 9.0, "leaves": 9.0, "ends": 4.4}
-SETS_OFF = CAR["opens"] + THROUGH + (NEXT if RIOT else 0.0) + 1.0  # after his second with his hand up
+SETS_OFF = CAR["opens"] + THROUGH + 1.0  # after the second with a hand up
 # How far from its middle he stands, along it and out of it: behind the leaf of the car's door, before a van's opening.
 BY, OFF = (0.0, 40.2) if RIOT else (-4.0, 36.0) if VAN else (-4.0, 30.9)
-ASIDE = 19.0  # how far the first of two steps toward the nose, out of the way of the second
 PACE = 130.0 if VAN else 74.0
 RUN, STRIDE = 105.0, 56.0
 SPOT = (-BY, OFF * 0.643)
@@ -183,23 +183,18 @@ def man(t):
 
 
 def two(t):
-    """The riot van's men: the first is there and steps aside, the second comes after him, both hands go up, and both run."""
-    made = []
-    for before, aside in ((0, ASIDE), (1, 0.0)):
-        out, both = CAR["opens"] + THROUGH + NEXT * before, CAR["opens"] + THROUGH + NEXT
-        if t < out - 1e-6:
-            continue
-        x, y = SPOT[0] - aside, SPOT[1]
-        pose = shade = "alert_south-west"
-        if t < both - 1e-6:
-            x = SPOT[0] - aside * (t - out) / NEXT
-            frame = math.floor((t - out) * aside / NEXT / 36.0 * 32) % 32
-            pose, shade = f"walk_west_{frame}", f"walk_west_{frame // 2}"  # a shadow for every other one
-        elif t >= SETS_OFF:
+    """The riot van's men: both are there in the same picture, side by side before the door, both hands go up, and both run."""
+    out, made = CAR["opens"] + THROUGH, []
+    if t < out - 1e-6:
+        return made
+    for side in (-0.5, 0.5):
+        x, y = SPOT[0] + SIDE_BY * side, SPOT[1]
+        pose = "stand_south" if t < out + 0.15 else "alert_south-west"
+        if t >= SETS_OFF:
             gone = (t - SETS_OFF) * RUN
-            pose = shade = f"sprint_south-west_{math.floor(gone / STRIDE * 8) % 8}"
+            pose = f"sprint_south-west_{math.floor(gone / STRIDE * 8) % 8}"
             x, y = x - gone * 0.7071, y + gone * 0.7071 * 0.643
-        cast = arrival.opened(MAN.parent / "long-shadows" / f"policeman_{shade}.png")
+        cast = arrival.opened(MAN.parent / "long-shadows" / f"policeman_{pose}.png")
         made += [
             arrival.Laid(y - 0.5, cast, x - 35, y - 6, True),
             arrival.Laid(y, arrival.opened(MAN / f"{pose}.png"), x - FEET[0], y - FEET[1]),
@@ -223,7 +218,7 @@ def police(options, doors):
 
     def drawn(t):
         if t < CAR["back"] - 1e-6:
-            step = door(t, CAR["opens"], SETS_OFF + SHUTS)
+            step = door(t, CAR["opens"], CAR["opens"] + THROUGH + SHUTS)
         else:
             step = door(t, CAR["back"], CAR["back"] + THROUGH + SHUTS)
         him = two(t) if RIOT else man(t)
