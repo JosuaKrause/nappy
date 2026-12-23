@@ -10,31 +10,36 @@ A lit lamp is its `_lit` picture with two more on it, each a `LampShine` child t
 
 ## What the player chose
 
-Shown a lit lamp at full dusk dimmed with the city (A), with its glass alone kept (B), and with that and a pool on the ground (C) (`docs/evidence/spotted-moose-lamps-lit-at-dusk-2026-12-22/`), the player chose C, said the lamps are off during the escape with the power outage, and that coming on halfway is fine (inbox #2655 in silky-bison). The cues skill takes the light as an exception, since a glow has otherwise meant what upsets the baby; what it asks of the light beyond the player's words (the same at every lamp, never moved by her or the meter, on the ground, giving way to the rim) is the builder's reading and marked so there.
+Shown a lit lamp at full dusk dimmed with the city (A), with its glass alone kept (B), and with that and a pool on the ground (C) (`docs/evidence/spotted-moose-lamps-lit-at-dusk-2026-12-22/`), the player chose C, said the lamps are off during the escape with the power outage, and that coming on halfway is fine (inbox #2655 in silky-bison). The cues skill takes the light as an exception, since a glow has otherwise meant what upsets the baby; what it asks of the light beyond the player's words (the same at every lamp, never moved by her or the meter, on the ground, giving way to the rim) is the builder's reading and marked so there. Of the picture of that yellow light the player then said "Lamps, light on the ground -- okay" (said of it as built at commit `28f612f771e2549c7adc2543a8b00c579752eb47`), so the light stays as near to it as the rims allow.
 
 ## The picks, open to the player's overturn
 
 - **Half the day's light** is where they come on, which the player said is fine: with 1:45 of the 3:30 of days 1 to 5 left, and 1:30 of the 3:00 from day 6 on. A day won before then ends with them dark.
-- **The light**: an ellipse 96 by 64 px, `#ff9e66`, of which full dusk adds 0.19 over its middle quarter; three fifths of that as a lamp comes on (`GLOW_AT_FIRST`), growing evenly with the dusk in 32 steps. Its color and strength are what the rim leaves it, next section.
+- **The light**: an ellipse 96 by 64 px, `#ffc46e`, of which full dusk adds 0.42 over its middle quarter, the color, size and strength of the picture the player chose; its middle is even where the picture's was pointed, and from six tenths of the way out it is the picture's. Three fifths of that strength as a lamp comes on (`GLOW_AT_FIRST`), growing evenly with the dusk in 32 steps.
 - **Its place**: 17 px from the foot toward the arm's side across the screen, 11 px up or down it, read off the pictures.
 - One share for all fourteen days, not one for each act.
 
 ## The light gives way to the rim
 
-The first light built, `#ffc46e` at 0.42, hid the cue that matters: in its middle on the road the rims of a thing that had cost her 1 and 5 points had the color of the lit ground. The palest rim is a yellowish tan dimmed by the dusk, and a yellow light lifts the ground through exactly that color. The contrast (distance in CIELAB, median over the rim in the light's middle, `tests/probes/spotted_moose_rims_in_the_lamp_light.tscn`) at full dusk, with no light, in the first light, in this one:
+With the picture's pointed middle (`#ffc46e` at 0.42, falling from the center), the rim's lower part hid on the road: at the feet of a man in the middle of the light, a rim of 5 points was 2 from the ground (distance in CIELAB, where about 2 is the least an eye tells apart). The palest rim is a yellowish tan dimmed by the dusk, the lit road passes through that color at about three quarters of this light, and the pointed middle put the feet there. An even middle keeps the ground at the feet brighter than the rim, so the rim is an edge against it.
+
+Median distance over the rim's pixels at full dusk of day 1, on the road, the man's foot 6 px below the light's middle, with no light, in the picture's light and in this one (`tests/probes/spotted_moose_rims_in_the_lamp_light.tscn`; every ground, day and moment is in the evidence folder's README):
 
 | | 1 point | 5 | 15 | 25 | 40 |
 |---|---|---|---|---|---|
-| Road, day 1 | 19, 3, 10 | 31, 2, 16 | 45, 21, 29 | 48, 30, 34 | 39, 33, 28 |
-| Road, day 9 | 16, 6, 8 | 25, 6, 11 | 38, 18, 24 | 42, 27, 29 | 31, 31, 22 |
-| Sidewalk, day 1 | 10, 7, 5 | 18, 12, 9 | 35, 25, 25 | 41, 35, 33 | 35, 41, 31 |
-| Sidewalk, day 9 | 8, 9, 4 | 16, 14, 8 | 33, 25, 23 | 38, 34, 31 | 30, 40, 28 |
-| Crosswalk, day 1 | 13, 4, 9 | 23, 2, 17 | 40, 21, 30 | 47, 31, 35 | 39, 34, 29 |
-| Crosswalk, day 9 | 12, 7, 8 | 21, 7, 12 | 39, 18, 24 | 42, 27, 30 | 32, 31, 23 |
+| Head, arms and shoulders (the outline's upper two thirds) | 19, 14, 14 | 31, 23, 23 | 45, 36, 35 | 48, 39, 39 | 39, 34, 34 |
+| Feet (the lower third) | 19, 3, 4 | 30, 2, 5 | 44, 21, 21 | 47, 30, 30 | 38, 34, 36 |
 
-**Some loss stays**: about half the contrast of the palest rims. The weakest is 1 point on the sidewalk at full dusk, which is the weakest with no light too; there the first light did better in its middle, being brighter than the rim, and by calculation crosses the rim's own color in the ring where it fades. As a lamp comes on every step keeps two thirds or more.
+Over every ground, day and moment the upper outline keeps at least 0.71 of its distance without light (0.87 on average, about as the picture's), and the feet from 5 points on are at least 4.7 from the ground. By eye the head and arms read as without light and the feet's edge is there but faint.
 
-Tried and not taken: the same yellow at half strength, whose middle on the sidewalk is nearly the rim's own color; a yellow or a pale peach weak enough to leave the rims whole, which is no longer seen as a light in the street; a rose light (`#ff8c80` at 0.33), which leaves every rim the most contrast at the most brightness and reads as pink; a light laid over the ground and not added, golden, which keeps the palest rims and takes the amber ones; and changing the rim, which is the cue.
+**Some loss stays.** A man whose foot is at the light's lower edge has the light behind his head and shoulders, and the upper outline of a 1-point or 5-point rim then keeps only 0.2 and 0.12 of its distance, while his feet read well: the outline is not lost whole, but its top is faint. Any yellow this strong does that, the picture's included.
+
+Tried and not taken:
+
+- **An orange light, `#ff9e66` at 0.19**, which was built here for a time: it keeps the rims the most contrast, and it looks pink and dull, a red cast in a game whose red means danger, and is not the light the player chose.
+- **The same yellow weaker, 0.26 to 0.34**: the ground at the feet passes through the rim's color near 0.3 on the road, so weaker is not better; at 0.34 the feet of a 5-point rim are 2 from the ground.
+- **A wider, flatter pool** (112 by 48 px and others): it gains little for the upper outline and leaves the chosen picture.
+- **A rose light** (`#ff8c80` at 0.33), which reads pink; a light laid over the ground and not added, golden, which keeps the palest rims and takes the amber ones; and changing the rim, which is the cue.
 
 ## Rejected
 
@@ -42,7 +47,7 @@ A `PointLight2D` for the pool, which lights figures standing in it unless every 
 
 ## Measured
 
-At dusk, main road and a lamp in view, three runs each beside main: 2.1 and 1.1 more draw calls a frame, and no difference in frame time above the noise of a loaded machine (`docs/evidence/spotted-moose-lamps-light-the-ground-2026-12-22/`), measured with the first light, which costs the same.
+At dusk, main road and a lamp in view, three runs each beside main: 2.1 and 1.1 more draw calls a frame, and no difference in frame time above the noise of a loaded machine (`docs/evidence/spotted-moose-lamps-light-the-ground-2026-12-22/`), measured with an earlier light, which costs the same: the picture is one texture whatever its colors.
 
 **The first lamp costs no frame.** The two materials of a lit lamp are shared by all of them and drawn once in the boot's warm pass (`LampShine.warm_materials()`), and a lamp far from the view is not redrawn as it comes on. With the shader caches off, the frame the lamps come on spent 36 to 63 ms in the renderer before, and 9 to 10 ms after, where a frame beside it spends 7 to 10.
 

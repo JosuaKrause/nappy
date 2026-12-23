@@ -121,9 +121,11 @@ power (the same note).
 meant one thing, what upsets the baby, so this light is kept unlike the halo on every count.
 
 - **It gives way to the rim, never the rim to it**: the rim of what costs her is drawn over the light, and
-  the palest is a yellowish tan, near the color of ground under a bright yellow light, so the light is an orange
-  and no stronger than lets every step of the rim read in its middle, on road, sidewalk and crosswalk. A change to the light's color or strength, or to the
-  rim's, is measured with `tests/probes/spotted_moose_rims_in_the_lamp_light.tscn` and looked at.
+  the palest is a yellowish tan, the color a road takes under about three quarters of this light, so the light's
+  middle is even and at full strength, which keeps the ground at a figure's feet brighter than the rim and the
+  rim an edge against it. A pointed middle, or a weaker light of the same yellow, leaves the ground there at the
+  rim's own color. A change to the light's color, strength or shape, or to the rim's, is measured with
+  `tests/probes/spotted_moose_rims_in_the_lamp_light.tscn` and looked at.
 - **It is the same at every lamp**, and never changed by her, the baby or the meter: only the day's light
   and the city's power reach it (`StreetLamps`).
 - **It never moves, pulses or flickers**, and its strength grows with the dusk in steps too small to see.
@@ -412,10 +414,12 @@ picture and layout runs, and the engine's own data before any drawing — is
 - **A lamp's light** ("A lamp shines, and says nothing"). The player chose a lit lamp whose glass shines with
   a soft light on the ground, said it is off in the escape and that halfway through the day is fine (inbox #2655
   in silky-bison), and named nothing else. The builder's, open to the player's overturn: every point of
-  that section's list; and the size, the color and the growth, an ellipse 96 by 64 px in a warm orange of which full dusk
-  adds about a fifth, three fifths of that as the lamp comes on and growing evenly to dusk
-  (`art/props/street_lamp_light.svg`, `StreetLamps.GLOW_AT_FIRST`). The alternative is a brighter, yellower
-  light, in whose middle the rim of a thing that has cost her a few points cannot be seen on the road.
+  that section's list; and the size, the color, the shape and the growth: the player approved a picture (the record
+  spotted-moose-woolly-llama) of an ellipse 96 by 64 px in a warm yellow (`#ffc46e`) of which full dusk adds 0.42 at its middle,
+  and the light is that with its middle evened, three fifths of that strength as the lamp comes on and growing evenly to
+  dusk (`art/props/street_lamp_light.svg`, `StreetLamps.GLOW_AT_FIRST`). The alternatives are the pointed middle of the
+  picture, in which the feet's rim of a thing that has cost her a few points is lost on the road, and a weak orange
+  light, which leaves the rims most contrast and reads pink and dull, a red cast in a game whose red means danger.
 
 - **The amber caret over the man a patrol car lets out counts his stop whole, on every ground**: the
   planners' pick (the record gentle-tapir), open to the player's overturn. The words it extends are
