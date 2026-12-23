@@ -3081,12 +3081,20 @@ Top-down camera with a fake vertical extrusion:
     ends over the sidewalk, and nothing comes down to it. A landing has a flower pot by its own roll. A wide front may carry a second, a
     bay or more away. Her own building has none, since she has a stair inside. Behind one no window has flowers or a cooling machine, nor
     is it a tall one: whoever steps out needs the room.
+  - **A wall that faces an alley or a courtyard's passage is no front** (`Building.stand_at_an_alley()`; inbox #2699: "alleyways
+    wouldn't have doors... or windows?"). Its ground floor is plain bricks with their stone foot and the rain pipes: no door, window,
+    shop, portico or poster. `City._alley_cols()` asks the map for the tile before each column and hands the answer over with the covered
+    columns, and one question takes both for every part (`Building._bay_is_open()`), bay by bay, so a wall partly at an alley and partly at
+    a street is plain along the alley alone. A wall on the court itself is a front, like one on a street. From the first floor over the ground up
+    a plain wall has plain windows, with no flowers and no balcony, and a fire escape may hang there. Upper windows, and a court's
+    walls as fronts, are picks open to the player's overturn.
   - **Every front with no other way in has one door** (`Building._entrance_door_bay()`): every `RESIDENTIAL` and `INDUSTRIAL`
-    front with a bay in the open, of one floor as of three, a workshop's of steel, and a `COMMERCIAL` one with a single open bay. A shop
+    front with a bay in the open and at no alley, of one floor as of three, a workshop's of steel, and a `COMMERCIAL` one with a single open bay. A shop
     is a commercial front's way in and the portico a public building's; a commercial front of two floors or more with an odd bay has
     a house's door in it, to the homes over the shops. Her block has her own door, and the power station draws
-    its own. The door keeps off the corners where there is a choice, and may stand under a fire escape's landing.
-  - **Every bay with nothing else in it has its window**, and none gives way to the posters *(the player: "all the windows
+    its own. The door keeps off the corners where there is a choice, and may stand under a fire escape's landing. A house whose only
+    wall in view is at an alley shows none, its door being on the side toward its street.
+  - **Every bay of a front with nothing else in it has its window**, and none gives way to the posters *(the player: "all the windows
     stay and posters only go in the gaps", inbox #2651 in crisp-panda)*.
 - **A column with another building directly south of it has no ground floor** — no shop, blank
   wall, door, portico or fire escape — since every rule above only ever describes ground

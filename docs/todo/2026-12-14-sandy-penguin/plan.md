@@ -278,7 +278,7 @@ block. Three is a size the city makes nowhere else.**
   machine they are a cage that stands out of the wall (inbox #2426 in woolly-hedgehog), of five kinds after the
   photographs `ac-cage-*` (inbox #2631 in grassy-walrus). Tall
   windows, upper floors, shop windows and doors have none. A boarded window shows none: its boards are nailed on from
-  outside, before the bars (the orchestrator's pick, open to the player's overturn), so that a sheet on it hangs on wood.
+  outside, before the bars (the player's yes, inbox #2699), so that a sheet on it hangs on wood.
 - **A sheet hangs in three places** (inbox #2412 in woolly-hedgehog): on the wall between two windows, on a
   shop that is shut or boarded up, and on an open shop's window; on a house window or a house door only over the boards of one that is boarded
   up (inbox #2651 in crisp-panda), never on bars or a cage, always in one row (inbox #2663 in silky-bison). The wall between a window and a portico, and the half bay of blank wall at the end of a
@@ -1204,6 +1204,9 @@ the reasons for the fire escape's, and `assembled.gd` in
   band of each floor one bay on from the last. A public building's portico burns with it; the one of today stays whole.
   One of one floor has a portico too, with no wall over it for soot: it is asked for under the ledge
   (`CityKit.portico(true, true)`).
+- **A wall that faces an alley or a courtyard's passage is no front** (inbox #2699: "alleyways wouldn't have doors... or
+  windows?"): bricks, foot and pipes on its ground floor, bay by bay after the ground before it, and plain windows over it
+  (`docs/CITY.md`, "A front is put together from parts").
 - **A house of one floor has a door, and a shop where its block sells**, like any other. The soot over its burnt door or
   shop is cut at the ledge (`CityKit.Part.up_to()`), since there is no wall over it.
 - **A portico** rises 17 px over its floor and its soot 36, so on the floor above no window stands in its two bays and

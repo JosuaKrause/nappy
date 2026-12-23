@@ -429,6 +429,26 @@ func mark_covered_ground_cols(cols: Array[bool], in_part: Dictionary[int, float]
 	_covered_rows = rows_up
 	_rebuild()
 
+## Per column of the front, whether an alley or a courtyard's passage lies right before it. **A wall that faces
+## one is no front** (inbox #2699: "alleyways wouldn't have doors... or windows?"): its ground floor is bricks, their
+## stone foot and the rain pipes. A fact of the map, as `_covered_ground_cols` is, and empty or short of a column for ground
+## a front stands on: a street, a court, a square, a park.
+var _alley_cols: Array[bool] = []
+
+## Hands this front which of its columns an alley or a courtyard's passage lies before, one entry per column
+## (`_alley_cols`), and rebuilds it, since the door's bay depends on it.
+func stand_at_an_alley(cols: Array[bool]) -> void:
+	_alley_cols = cols
+	_rebuild()
+
+## Whether an alley or a courtyard's passage lies before column `col` (`_alley_cols`).
+func _is_at_an_alley(col: int) -> bool:
+	return _alley_cols[col] if col >= 0 and col < _alley_cols.size() else false
+
+## **Whether `bay` is part of a plain wall**: any of its columns has an alley before it (`_is_at_an_alley()`).
+func _bay_is_plain(bay: int) -> bool:
+	return range(_grid.tiles_of_bays(bay), _grid.tiles_of_bays(bay + 1)).any(_is_at_an_alley)
+
 ## How many rows of column `col`'s wall, from the ground, another roof covers across all of it
 ## (`_covered_rows`): none in a column that is open or covered only in part.
 func _rows_under_a_roof(col: int) -> int:
@@ -462,12 +482,18 @@ func _is_partly_covered(col: int) -> bool:
 func _is_covered(col: int) -> bool:
 	return _covered_ground_cols[col] if col >= 0 and col < _covered_ground_cols.size() else false
 
-## **Whether `bay` is a bay something can stand in**: one of the front's whole ones (`bays()`) with no
-## tile of it covered (`_covered_ground_cols`). A door, a shop, a fire escape and a portico
-## each ask it, so none stands in part of a bay, nor on a wall whose foot is another house's roof: where a
-## front leaves part of a bay, at its east end or beside a covered tile, the tiles that are left are
-## blank wall. A window asks how far up its own bay is covered (`_wall_shows_at()`).
+## **Whether `bay` is a bay something can stand in on the ground floor**: a whole one under no other house's roof
+## (`_bay_is_uncovered()`) that is no part of a plain wall (`_bay_is_plain()`). The one answer the door, the shops, the
+## portico, the ground floor's windows and the sheets all take.
 func _bay_is_open(bay: int) -> bool:
+	return _bay_is_uncovered(bay) and not _bay_is_plain(bay)
+
+## Whether `bay` is one of the front's whole ones (`bays()`) with no tile of it covered (`_covered_ground_cols`), so
+## nothing stands in part of a bay, nor on a wall whose foot is another house's roof: where a
+## front leaves part of a bay, at its east end or beside a covered tile, the tiles that are left are
+## blank wall. A fire escape asks it, which hangs over an alley as over a street; a window of an upper floor asks how far
+## up its own bay is covered (`_wall_shows_at()`).
+func _bay_is_uncovered(bay: int) -> bool:
 	if bay < 0 or bay >= bays():
 		return false
 	for column in range(_grid.tiles_of_bays(bay), _grid.tiles_of_bays(bay + 1)):
@@ -1045,7 +1071,7 @@ func _build_windows() -> void:
 ## Deals each window its room, floor by floor from the west. A column of windows is rolled first, whether it has
 ## cooling machines, never two such columns side by side, and which kind of room lies behind it; then each window
 ## draws from the rooms that look unlike the window west of it and the one under it, both dark and lit, and, behind a
-## fire escape's landing, that may stand there. So one house shows shutters, flowers, curtains and a cooling machine
+## fire escape's landing, that may stand there; over an alley too, whose windows have no flowers out before them. So one house shows shutters, flowers, curtains and a cooling machine
 ## side by side, as the fronts the player said yes to do (inbox #2608 in dappled-stork).
 func _deal_the_rooms(rng: RandomNumberGenerator) -> void:
 	var cooled: Array[bool] = []
@@ -1069,7 +1095,8 @@ func _deal_the_rooms(rng: RandomNumberGenerator) -> void:
 			var fitting: Array[int] = []
 			for room in _DARK_LOOKS.size():
 				if room != _COOLER and _looks_unlike(room, beside) \
-						and (CityKit.stands_behind_an_escape(_DARK_LOOKS[room]) or not _is_behind_an_escape(bay, level)):
+						and (CityKit.stands_behind_an_escape(_DARK_LOOKS[room])
+						or not _is_behind_an_escape(bay, level) and not _bay_is_plain(bay)):
 					fitting.append(room)
 			var of_the_kind := fitting.filter(func(room: int) -> bool: return _ROOM_KINDS[room] == kinds[bay])
 			if not of_the_kind.is_empty() and stays < _ROOM_STAYS:
@@ -1130,10 +1157,10 @@ func _build_front() -> void:
 		# too short to carry it — she has a stair inside instead (the player, PLAYTEST-128.md:
 		# "the home building shouldn't have a fire escape (it has a double staircase inside)") — so
 		# `_is_home_building` moves nothing else on this stream either. A covered column
-		# (`_bay_is_open()`) drops it the same way: no platform or brackets ever reach a
+		# (`_bay_is_uncovered()`) drops it the same way: no platform or brackets ever reach a
 		# column nobody can stand in front of, and no picture exists for a stair with nothing
 		# under its lowest landing, so the whole escape goes rather than only its ground floor.
-		if _floors() >= FIRE_ESCAPE_MIN_FLOORS and not _is_home_building and _bays_are_open(first_bay, FIRE_ESCAPE_BAYS):
+		if _floors() >= FIRE_ESCAPE_MIN_FLOORS and not _is_home_building and _escape_hangs_clear_at(first_bay):
 			_fire_escape_bays.append(first_bay)
 	if not _fire_escape_bays.is_empty():
 		_build_fire_escape_extras(bay_count)
@@ -1145,7 +1172,7 @@ func _build_front() -> void:
 ## (PLAYTEST-124.md statements 19 and 20). Read only once the first escape's own column is fixed, so
 ## the second escape's own gap check always has a first column to measure against.
 ##
-## A second escape's own bay can land on a covered one (`_bay_is_open()`) even where the
+## A second escape's own bay can land on a covered one (`_bay_is_uncovered()`) even where the
 ## first did not, since the two are independent bays; dropped afterward, the same "roll still
 ## runs, only the result is dropped" way `_build_front()` already drops a covered first bay,
 ## rather than reaching into `_roll_fire_escape_extras()`'s own candidate list to keep that pure
@@ -1158,11 +1185,15 @@ func _build_fire_escape_extras(bay_count: int) -> void:
 	var kept_bays: Array[int] = []
 	var kept_pots := {}
 	for bay: int in extras["bays"]:
-		if _bays_are_open(bay, FIRE_ESCAPE_BAYS):
+		if _escape_hangs_clear_at(bay):
 			kept_bays.append(bay)
 			kept_pots[bay] = extras["pots"][bay]
 	_fire_escape_bays = kept_bays
 	_fire_escape_pots = kept_pots
+
+## Whether an escape beginning at bay `first` has no other house's roof under it.
+func _escape_hangs_clear_at(first: int) -> bool:
+	return range(first, first + FIRE_ESCAPE_BAYS).all(_bay_is_uncovered)
 
 ## The fewest bays a front needs to even try for a second escape, where two stand `gap` bays apart at least.
 static func _second_escape_min_bays(gap: int) -> int:
@@ -1214,7 +1245,8 @@ func _build_entrance() -> void:
 
 ## The door's bay, of the `bay_count` the front has: an interior one of the `open_bays` where there is one,
 ## else any of them. An escape's landing hangs over a door as over a window, so it is asked nothing of. One
-## `randi_range()` call whatever is open, and -1 with no open bay: a front nobody can stand before has no door.
+## `randi_range()` call whatever is open, and -1 with no open bay: a front nobody can stand before has no door, and
+## neither has a house whose wall in view faces an alley, since its door is on the side toward its street.
 static func _door_bay_from(bay_count: int, open_bays: Array[int], rng: RandomNumberGenerator) -> int:
 	var interior: Array[int] = []
 	for bay in open_bays:
@@ -1224,7 +1256,8 @@ static func _door_bay_from(bay_count: int, open_bays: Array[int], rng: RandomNum
 	return offered[rng.randi_range(0, offered.size() - 1)] if not offered.is_empty() else -1
 
 ## The ground-floor bay this front's entrance door stands in, or -1 for a front that has none:
-## every front is a way in, one of one floor too, and a front that already has one gets no second. A storefront
+## every front is a way in, one of one floor too, a front that already has one gets no second, and a plain wall
+## (`_bay_is_plain()`) has none. A storefront
 ## is a commercial front's way in and the portico is a civic front's; her own building has her
 ## street door already cut into her block; the power station draws its own. A commercial front too narrow for a
 ## single whole shop, one bay wide, is the one commercial front that gets a door. Reading
@@ -1293,7 +1326,8 @@ func way_in_local_point(near: float) -> Vector2:
 ## Whether floor `level` has a window in bay `bay`: every whole bay whose wall shows, but those of the ground
 ## floor with a door, a shop or a portico in them (her street door's among them, which is no part of her
 ## building), and on the floor over a portico its two bays, since it rises past that floor's line. **No window gives way to
-## the posters** (inbox #2651: "all the windows stay and posters only go in the gaps"). The one
+## the posters** (inbox #2651: "all the windows stay and posters only go in the gaps"). A plain wall has them from the
+## first floor over the ground up (`_bay_is_plain()`). The one
 ## answer the drawing and `facade()` both take, so what is drawn and what burns are the same windows. **None where
 ## the wall shows in part**, on a floor another house's roof lies over (`_wall_shows_at()`).
 func _draws_window_at(level: int, bay: int) -> bool:
@@ -1303,9 +1337,10 @@ func _draws_window_at(level: int, bay: int) -> bool:
 		return false
 	return level > 0 or _ground_floor_has_room_at(bay)
 
-## Whether nothing else stands in bay `bay` of the ground floor: no door, hers among them, and no shop.
+## Whether bay `bay` of the ground floor is a front's (`_bay_is_open()`) with nothing else standing in it: no door,
+## hers among them, and no shop.
 func _ground_floor_has_room_at(bay: int) -> bool:
-	if _is_her_building and _bay_under_door(bay):
+	if not _bay_is_open(bay) or _is_her_building and _bay_under_door(bay):
 		return false
 	return bay != _drawn_door_bay() and not _shop_is_drawn(bay - bay % _grid.shop_bays())
 
@@ -1842,7 +1877,7 @@ func sheet_places() -> Array[SheetPlace]:
 			_sheets_along(bare_from, west, result)
 			bare_from = _grid.width_of(bay)
 	var end := _footprint.x
-	if _is_covered(columns() - 1) or _is_partly_covered(columns() - 1):
+	if _is_covered(columns() - 1) or _is_partly_covered(columns() - 1) or _is_at_an_alley(columns() - 1):
 		end = _grid.width_of(bays())
 	_sheets_along(bare_from, end - (CityKit.BESIDE_A_PIPE if pipes.has(true) else 0.0), result)
 	for place in over_boards:
@@ -1982,10 +2017,10 @@ func _window_look(bay: int, level: int) -> CityKit.WindowLook:
 	return _LIT_LOOKS[_window_picks[index]] if lit else _DARK_LOOKS[_window_picks[index]]
 
 ## Whether the window of `bay` on floor `level` is a tall one with a balcony: every other bay of one floor over
-## the ground, on `TALL_WINDOW_CHANCE` of the houses, and none behind a fire escape or on a boarded block. Told by
+## the ground, on `TALL_WINDOW_CHANCE` of the houses, and none behind a fire escape, over an alley or on a boarded block. Told by
 ## the house alone, resident or not, since the fire asks it too (`facade()`).
 func _is_tall(bay: int, level: int) -> bool:
-	if level == 0 or _condition == Condition.BOARDED or _is_behind_an_escape(bay, level):
+	if level == 0 or _condition == Condition.BOARDED or _is_behind_an_escape(bay, level) or _bay_is_plain(bay):
 		return false
 	var roll := absi(hash([_variant, _lot.position, "tall"]))
 	return roll % 100 < TALL_WINDOW_CHANCE * 100.0 and level == 1 + roll / 100 % maxi(1, _floors() - 1) \

@@ -902,6 +902,7 @@ func _spawn_buildings() -> void:
 	# as home and stays as it is, and the home block's own doorstep already exempts it from the
 	# route-redundancy guarantee the same way.
 	for i in buildings.size():
+		buildings[i].stand_at_an_alley(_alley_cols(buildings[i]))
 		if not buildings[i].is_on_home_block():
 			buildings[i].mark_covered_ground_cols(
 					_covered_ground_cols(buildings[i], lots[i]))
@@ -947,6 +948,17 @@ func _covered_ground_cols(building: Building, rect: Rect2i) -> Array[bool]:
 		for x in _tiles_under(building, col):
 			covered = covered or not _map.is_walkable(Vector2i(x, south_row))
 		result.append(covered)
+	return result
+
+## `Building.stand_at_an_alley()` for `building`: true at each column of its front where any tile right before it is
+## alley ground, a through-alley's or a courtyard's passage, which are one kind of tile. The court itself is
+## another, so a wall on it stays a front.
+func _alley_cols(building: Building) -> Array[bool]:
+	var result: Array[bool] = []
+	var before := building.lot_rect().end.y
+	for col in building.columns():
+		result.append(_tiles_under(building, col).any(
+				func(x: int) -> bool: return Tile.is_alley(_map.tile_at(Vector2i(x, before)))))
 	return result
 
 ## **How far `building`'s roof reaches over what lies right behind it**, in px for each column of its front

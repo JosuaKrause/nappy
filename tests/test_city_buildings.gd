@@ -624,8 +624,8 @@ static func _things_in(front: FrontReads, bay: int) -> int:
 ## `City._spawn_buildings()`'s own wiring of `is_on_home_block()`, `mark_as_her_building()` and
 ## `covered_ground_cols()` off `CityMap.home_block_coordinate()`, `map.home_tile_rect()` and `map.is_walkable()`,
 ## rather than a fixture set directly: a covered bay has nothing on its ground floor and its windows on the floors
-## over the roof before it, a house of any height with a bay in the open has a way in, and her building has a window in every bay her
-## door is not in.
+## over the roof before it, a wall at an alley has nothing on its ground floor either and plain windows over it, a house of
+## any height with any other bay in the open has a way in, and her building has a window in every bay her door is not in.
 func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> void:
 	var met := {}
 	for i in SWEEP_SEEDS:
@@ -646,6 +646,7 @@ func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> 
 			_check_the_facade(t, building, front, map.city_seed(), met)
 			if building.is_power_station():
 				continue
+			wrong.append_array(_faults_at_an_alley(building, front, map, met))
 			if building.is_on_home_block():
 				wrong.append_array(_faults_of_the_home_block(building, front, map, met))
 			else:
@@ -655,11 +656,41 @@ func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> 
 		city.free()
 	for kind: String in ["windows", "tall", "door", "shops", "standing out", "covered", "roof units", "her door",
 			"low way in", "high way in",
-			"covered bays", "windows over a roof", "wholly covered"]:
+			"covered bays", "windows over a roof", "wholly covered",
+			"bays at an alley", "windows over an alley"]:
 		t.check(met.get(kind, 0) > 0, "the sweep met %s (%d)" % [kind, met.get(kind, 0)])
 
 static func _count(met: Dictionary, kind: String) -> void:
 	met[kind] = met.get(kind, 0) + 1
+
+## Whether an alley or a courtyard's passage lies right before any of `bay` of `building`.
+static func _is_at_an_alley(building: Building, bay: int, map: CityMap) -> bool:
+	for col in range(bay * FrontGrid.BAY_TILES, (bay + 1) * FrontGrid.BAY_TILES):
+		if map.tile_at(_tile_south_of(map, building, col)) == GameEnums.TileType.ALLEY:
+			return true
+	return false
+
+## **A wall at an alley is no front** (inbox #2699: "alleyways wouldn't have doors... or windows?"): no window, door,
+## shop, portico or sheet on its ground floor, and over it neither flowers nor a balcony. Asked of every bay by the
+## ground the map has before it; a wall partly at an alley, which no city here has, is `tests/test_ground_floor.gd`'s.
+func _faults_at_an_alley(building: Building, front: FrontReads, map: CityMap, met: Dictionary) -> Array[String]:
+	var wrong: Array[String] = []
+	for bay in building.bays():
+		if not _is_at_an_alley(building, bay, map):
+			continue
+		_count(met, "bays at an alley")
+		if _things_in(front, bay) > 0:
+			wrong.append("%s has something at an alley in bay %d" % [building.lot_rect(), bay])
+		for level in range(1, building.wall_tiles() / FrontGrid.FLOOR_TILES):
+			var window: String = front.windows().get(Vector2i(bay, level), "")
+			if window != "":
+				_count(met, "windows over an alley")
+			if window.begins_with("tall_") or window.contains("flowers"):
+				wrong.append("%s has %s over an alley" % [building.lot_rect(), window])
+	for place in building.sheet_places():
+		if map.tile_at(_tile_south_of(map, building, place.column())) == GameEnums.TileType.ALLEY:
+			wrong.append("%s has a sheet at an alley in column %d" % [building.lot_rect(), place.column()])
+	return wrong
 
 func _faults_of_the_home_block(building: Building, front: FrontReads, map: CityMap, met: Dictionary) -> Array[String]:
 	var wrong: Array[String] = []
@@ -690,7 +721,7 @@ func _faults_of_a_front(building: Building, front: FrontReads, map: CityMap, sta
 			from = maxi(from, _wall_covered_at(map, standing, courtyards, building, col).y)
 			touched = touched or col < cover.size() and cover[col]
 		if not touched:
-			open += int(from == 0)
+			open += int(from == 0 and not _is_at_an_alley(building, bay, map))
 			continue
 		_count(met, "covered bays")
 		if _things_in(front, bay) > 0 or front.escapes().has(bay):
@@ -703,7 +734,7 @@ func _faults_of_a_front(building: Building, front: FrontReads, map: CityMap, sta
 				wrong.append("%s bay %d floor %d behind a roof up to row %d" % [building.lot_rect(), bay, level, from])
 	var ways_in := front.doors().size() + front.shops().size() + front.porticos().size()
 	if open == 0:
-		_count(met, "wholly covered")
+		_count(met, "wholly covered" if cover.has(true) else "none before it")
 		if ways_in > 0:
 			wrong.append("%s has a way in nobody can stand before" % building.lot_rect())
 	else:

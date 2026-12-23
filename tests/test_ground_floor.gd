@@ -4,7 +4,8 @@ extends RefCounted
 ## (`Building.covered_ground_cols()`): nothing of the wall is drawn under that house's roof, the floors over it are
 ## drawn with their windows, and a door, a shop, a portico and a fire escape stand only in bays wholly in the open. The
 ## house in front draws its own roof up the wall instead (`Building.extend_roof_over()`), as far as it is high
-## (`Building.rows_up_the_wall_of()`), and its roof furniture may stand on that part. And what a front has by its own
+## (`Building.rows_up_the_wall_of()`), and its roof furniture may stand on that part. Where an alley lies before a
+## column (`Building.stand_at_an_alley()`) the wall is plain. And what a front has by its own
 ## rolls: a fire escape or two, its pots, and none on her block.
 ##
 ## What stands in each bay of a front in the open, its windows, its sheets and what burns on it are
@@ -26,6 +27,7 @@ func run(t: TestRunner) -> void:
 	await _test_what_a_front_has_stands_only_in_the_open(t)
 	await _test_a_fully_covered_front_has_nothing_on_it(t)
 	await _test_a_covered_portico_gives_way_to_a_door(t)
+	await _test_a_wall_is_plain_along_an_alley_and_a_front_beside_it(t)
 	await _test_a_lot_laid_over_a_street_is_covered_edge_to_edge(t)
 	await _test_a_courts_edge_has_its_lip_along_all_of_it(t)
 	_test_a_roof_runs_up_a_wall_as_far_as_its_own_house_is_high(t)
@@ -201,6 +203,60 @@ func _test_a_covered_portico_gives_way_to_a_door(t: TestRunner) -> void:
 	t.check(front.porticos().is_empty() and front.doors().size() == 1 and not front.doors().has(at[0]),
 			"with a bay of it covered there is a door in another (%s, %s)" % [front.porticos(), front.doors()])
 	behind.free()
+
+## **A wall is plain along an alley, bay by bay** (inbox #2699: "alleyways wouldn't have doors... or windows?"): in a
+## bay with an alley before any of its columns the ground floor has nothing, no sheet either, and the floors over it
+## have windows with no flowers and no balcony. The bays beside it have what a front has, its way in among them, and a
+## wall wholly at an alley has none. What burns on the front (`Building.facade()`) is told the same.
+func _test_a_wall_is_plain_along_an_alley_and_a_front_beside_it(t: TestRunner) -> void:
+	const COLUMNS := 14
+	var over_it := {}
+	for columns_at_it: int in [5, COLUMNS]:
+		# The alley ends inside the third bay, which is plain with it.
+		var plain := ceili(columns_at_it / 2.0)
+		var alley: Array[bool] = []
+		for col in COLUMNS:
+			alley.append(col < columns_at_it)
+		for i in 24:
+			var district: GameEnums.BlockPurpose = [GameEnums.BlockPurpose.RESIDENTIAL, GameEnums.BlockPurpose.COMMERCIAL,
+					GameEnums.BlockPurpose.CIVIC][i % 3]
+			var building := FrontReads.new_building()
+			building.stand_on(Rect2i(i * 7, i * 5, COLUMNS, 9), Vector2(COLUMNS, 9) * Building.TILE, i, district, 6 * Building.TILE)
+			building.position = Vector2(i * 71.0, i * 97.0)
+			building.stand_at_an_alley(alley)
+			t.add_child(building)
+			var front: FrontReads = await _see(t, building)
+			var wrong: Array[String] = []
+			var ways_in: Array[int] = front.doors().keys() + front.shops().keys() + front.porticos().keys()
+			for bay in ways_in:
+				if bay < plain:
+					wrong.append("a way in in bay %d" % bay)
+			if ways_in.is_empty() != (plain == building.bays()):
+				wrong.append("%d ways in" % ways_in.size())
+			for bay in building.bays():
+				if bay < plain and front.windows().has(Vector2i(bay, 0)):
+					wrong.append("a window on the ground floor in bay %d" % bay)
+				for level: int in [1, 2]:
+					var window: String = front.windows().get(Vector2i(bay, level), "")
+					if bay < plain:
+						over_it[window] = true
+						if window == "" or window.contains("flowers") or window.begins_with("tall_"):
+							wrong.append("'%s' on floor %d of bay %d" % [window, level, bay])
+			for bay in front.escapes():
+				if bay < plain:
+					over_it["an escape"] = true
+			for place in building.sheet_places():
+				if place.column() < plain * 2:
+					wrong.append("a sheet in column %d" % place.column())
+			if building.sheet_places().is_empty() != (plain == building.bays()):
+				wrong.append("%d places for sheets" % building.sheet_places().size())
+			var told := building.facade()
+			if told.windows().size() != front.windows().size() or (told.entrance() == Vector2.INF) != front.doors().is_empty():
+				wrong.append("a fire is told of other openings")
+			t.check(wrong.is_empty(), "house %d with an alley before %d of its columns is plain along it (%s)" % [i, columns_at_it, wrong])
+			building.free()
+	t.check(over_it.size() > 5 and over_it.has("an escape"),
+			"windows of several kinds and an escape hang over an alley (%s)" % [over_it.keys()])
 
 # ---------------------------------------------------------------------- the roof ---
 
