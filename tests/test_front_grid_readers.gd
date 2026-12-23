@@ -119,7 +119,7 @@ func _test_no_window_looks_like_the_one_beside_it_or_under_it(t: TestRunner) -> 
 			for cell in windows:
 				kinds[windows[cell]] = true
 				for other: Vector2i in [cell + Vector2i.LEFT, cell + Vector2i.UP]:
-					var over_a_cooler := other.y < cell.y and windows[cell] == "dark_cooler"
+					var over_a_cooler := other.y < cell.y and windows[cell].contains("cooler")
 					if windows.get(other, "") == windows[cell]:
 						if over_a_cooler:
 							stacked += 1

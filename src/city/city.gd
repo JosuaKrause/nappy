@@ -519,36 +519,14 @@ func _show_the_light() -> void:
 ## 1.0 off calm ground, and `Tuning.sleepiness_calm_multiplier` on it — which is a function of **how
 ## many blocks the lot has**, not of the tile. A single park block and one corner of a four-block
 ## zone are the same grass, so this is the one ground question that cannot be answered from the tile
-## type alone, and that is the reason for the cache below.
+## type alone. It is asked of the lot the tile lies in (`CityMap.lot_holding()`), so that a long park fills at one
+## rate from end to end: the lot with the nearest middle is, along its rim, a house block across the street.
 ##
 ## Overrides WorldContext.sleepiness_multiplier.
 func sleepiness_multiplier(world_position: Vector2) -> float:
-	if not _map:
+	if not _map or not Tile.is_calm(_map.tile_type_at_world(world_position)):
 		return 1.0
-	var tile := _map.world_to_tile(world_position)
-	if tile != _sleepiness_tile:
-		_sleepiness_tile = tile
-		_sleepiness_answer = _sleepiness_on(tile)
-	return _sleepiness_answer
-
-## The last tile this was asked about and what it answered.
-##
-## **Cached because the question is about a lot and `block_at` is a search.** Every other ground
-## question is a tile lookup; this one walks the block list to find which lot the tile belongs to,
-## and it is asked every physics frame. She covers a tile in about ten frames at a walk, so caching
-## the tile turns a hundred-and-twenty-block scan per frame into one per tile entered.
-##
-## Cleared at dawn rather than never: `map.repaint` can turn a park into `SPOILED` overnight, and a
-## cached answer that outlives the ground it was about is the shape of bug this project keeps
-## finding — see `RowGround`'s note that a ground lives exactly one walk.
-var _sleepiness_tile := Vector2i(-1, -1)
-var _sleepiness_answer := 1.0
-
-func _sleepiness_on(tile: Vector2i) -> float:
-	if not Tile.is_calm(_map.tile_at(tile)):
-		return 1.0
-	return Tuning.sleepiness_calm_multiplier(_map.calm_lot_blocks(
-			_map.block_at(_map.tile_to_world(tile))))
+	return Tuning.sleepiness_calm_multiplier(_map.calm_lot_blocks(_map.lot_holding(world_position)))
 
 ## What the ground she is standing on does to her recovery: calm, precinct, ordinary, alley, main
 ## road, best to worst — and then, for the rest of a day she is carrying the resistance's package,
@@ -1349,8 +1327,6 @@ func start_day(state: CityState, day: int, rng: RandomNumberGenerator,
 func _dress(state: CityState, day: int) -> void:
 	scenery.use_view(_home_scenery_view())
 	_map.repaint(state, _trace)
-	# Before anything reads the ground again: a park that burnt down last night is not calm today.
-	_sleepiness_tile = Vector2i(-1, -1)
 	_day = day
 	# After `RunCalendar.begin_day()`'s own dawn photograph (`main.gd` calls this after
 	# that), so a lost day 10's scar is already given back by the time this reads the run's

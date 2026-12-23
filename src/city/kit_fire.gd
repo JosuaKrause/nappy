@@ -83,7 +83,7 @@ static func window(which: Opening, flame: Flame) -> Loop:
 ## floor, stand out past the burnt frame, so a loop laid over them would show them unburnt at its edges.
 static func leaves_out(look: CityKit.WindowLook, on_the_ground_floor: bool) -> bool:
 	return look in [CityKit.WindowLook.BOARDED, CityKit.WindowLook.SEALED] \
-			or on_the_ground_floor and look == CityKit.WindowLook.DARK_COOLER
+			or on_the_ground_floor and CityKit.has_a_machine(look)
 
 ## The flame a window right under the roof has beside a burning hole there, `hole_from_the_bay` px east of the west end
 ## of the window's bay: `flame`, or the small one where a tall one would run over the fire in the hole and the two would

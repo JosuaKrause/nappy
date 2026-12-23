@@ -44,6 +44,8 @@ func run(t: TestRunner) -> void:
 	_test_a_crouched_eagle_looks_outward(t)
 	_test_the_notched_edge_goes_round_a_roof(t)
 	_test_what_stands_behind_a_landing_leaves_it_free(t)
+	_test_a_cage_is_round_a_machine_alone(t)
+	_test_a_machine_in_the_wall_is_clear_of_the_windows(t)
 
 ## Every part there is, by asking the table for each in turn.
 func _every_part() -> Array[CityKit.Part]:
@@ -57,6 +59,9 @@ func _every_part() -> Array[CityKit.Part]:
 	for look: CityKit.WindowLook in CityKit.WindowLook.values():
 		parts.append(CityKit.window(look, false))
 	parts.append_array(_ground_floor_windows())
+	for within_reach: bool in [false, true]:
+		for burnt: bool in [false, true]:
+			parts.append(CityKit.wall_machine(CityKit.WindowLook.DARK_PLANT, within_reach, burnt))
 	for which: CityKit.Escape in CityKit.Escape.values():
 		parts.append(CityKit.escape(which))
 	for burnt: bool in [false, true]:
@@ -105,7 +110,10 @@ func _doors() -> Array[CityKit.Part]:
 func _ground_floor_windows() -> Array[CityKit.Part]:
 	var windows: Array[CityKit.Part] = []
 	for look: CityKit.WindowLook in CityKit.WindowLook.values():
-		if CityKit.has_bars(look):
+		if CityKit.has_a_machine(look):
+			for cage: CityKit.Cage in CityKit.Cage.values():
+				windows.append(CityKit.window(look, true, cage))
+		elif CityKit.has_bars(look):
 			windows.append(CityKit.window(look, true))
 	return windows
 
@@ -242,6 +250,8 @@ func _body_of(part: CityKit.Part) -> Rect2:
 	if name.begins_with("poster_") or name.begins_with("sign_"):  # a sheet, or paint cut to one
 		return Rect2(-SHEET_HALF, -46.0, SHEET_HALF * 2.0, 20.0)
 	var bodies: Dictionary[String, Rect2] = {
+		"wall_cooler": Rect2(21.0, -12.0, 22.0, 11.0), "wall_cooler_caged": Rect2(21.0, -12.0, 22.0, 11.0),
+		"wall_cooler_burnt": Rect2(21.0, -12.0, 22.0, 11.0), "wall_cooler_caged_burnt": Rect2(21.0, -12.0, 22.0, 11.0),
 		"portico": Rect2(19.0, -79.0, 89.0, 81.0), "portico_burnt": Rect2(19.0, -79.0, 89.0, 81.0),
 		"portico_burnt_top": Rect2(19.0, -79.0, 89.0, 81.0),
 		# The balcony is 92 px long, before the middle of its two bays; the lowest has its ladder west of it.
@@ -558,6 +568,47 @@ func _test_what_stands_behind_a_landing_leaves_it_free(t: TestRunner) -> void:
 			t.check(_reach_of(CityKit.window(look, false), SURE).end.y <= plain,
 					"the sill of %s is over the landing" % _name_of(CityKit.window(look, false)))
 	t.check(some > 0, "some windows stand behind a fire escape")
-	for look: CityKit.WindowLook in [CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.DARK_FLOWERS,
-			CityKit.WindowLook.LIT_FLOWERS]:
+	for look: CityKit.WindowLook in [CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.LIT_COOLER,
+			CityKit.WindowLook.DARK_FLOWERS, CityKit.WindowLook.LIT_FLOWERS]:
 		t.check(not CityKit.stands_behind_an_escape(look), "nothing on a sill stands in the way out to the landing")
+
+## A house hands its cage to every window of its ground floor, so a cage changes a window with a machine, on that
+## floor, and no other.
+func _test_a_cage_is_round_a_machine_alone(t: TestRunner) -> void:
+	var caged := 0
+	for look: CityKit.WindowLook in CityKit.WindowLook.values():
+		for on_the_ground: bool in [false, true]:
+			if on_the_ground and not CityKit.has_bars(look):
+				continue
+			var shown: Dictionary[StringName, bool] = {}
+			for cage: CityKit.Cage in CityKit.Cage.values():
+				shown[CityKit.window(look, on_the_ground, cage).picture()] = true
+			var due := CityKit.Cage.size() if on_the_ground and CityKit.has_a_machine(look) else 1
+			caged += int(due > 1)
+			t.check(shown.size() == due, "%s has %d looks by the cage" % [CityKit.WindowLook.find_key(look), due])
+	t.check(caged > 0, "some windows are caged")
+
+## The machine through the wall lies between the sill of the window over it and the band at its floor's line, with a
+## row of wall free of both. So none stands under a window whose sill comes down into its place, and one stands under
+## every other.
+func _test_a_machine_in_the_wall_is_clear_of_the_windows(t: TestRunner) -> void:
+	var usual := CityKit.WindowLook.DARK_PLANT
+	var some := 0
+	var none := 0
+	for within_reach: bool in [false, true]:
+		for burnt: bool in [false, true]:
+			var place := _reach_of(CityKit.wall_machine(usual, within_reach, burnt), SURE)
+			for look: CityKit.WindowLook in CityKit.WindowLook.values():
+				var sill := _reach_of(CityKit.window(look, false), SURE).end.y
+				var part := CityKit.wall_machine(look, within_reach, burnt)
+				if part == null:
+					none += 1
+					t.check(sill >= place.position.y,
+							"the sill of %s leaves room for no machine" % CityKit.WindowLook.find_key(look))
+					continue
+				some += 1
+				var machine := _reach_of(part, SURE)
+				t.check(machine.position.y > sill and machine.end.y < 0.0, "%s is under the sill of %s and over the band (%s)"
+						% [_name_of(part), CityKit.WindowLook.find_key(look), machine])
+				t.check(machine.get_center().x == HALF_BAY, "and under the window's middle")
+	t.check(some > 0 and none > 0, "a machine stands under some windows and not under others")

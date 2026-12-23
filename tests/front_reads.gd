@@ -158,12 +158,12 @@ func parts_named(beginnings: Array[String]) -> Array[Dictionary]:
 	return parts().filter(func(part: Dictionary) -> bool:
 			return beginnings.any(func(beginning: String) -> bool: return String(part.name).begins_with(beginning)))
 
-## What each window shows, by its bay and floor: its picture's name with no `window_` and no `_bars`.
+## What each window shows, by its bay and floor: its picture's name with no `window_` and no `_bars` or, a machine's, `_box`.
 func windows() -> Dictionary[Vector2i, String]:
 	var found: Dictionary[Vector2i, String] = {}
 	for part in parts_named(["window_"]):
 		found[Vector2i(part.bay as int, part.level as int)] = \
-				String(part.name).trim_prefix("window_").trim_suffix("_bars")
+				String(part.name).trim_prefix("window_").trim_suffix("_bars").trim_suffix("_box")
 	return found
 
 ## The pictures of the parts named so, by the bay each begins in.

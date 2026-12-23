@@ -60,9 +60,13 @@ enum Trade { AWNING, BOARD, SHUT, BOARDED }
 enum WindowLook {
 	DARK_PLANT, DARK_CAT, DARK_DRAWN, DARK_FLOWERS, DARK_COOLER, DARK_SHUTTERS,
 	LIT_LAMP, LIT_KITCHEN, LIT_BOOKS, LIT_BLIND, LIT_FLOWERS, LIT_SHUTTERS,
-	BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED, TALL_DARK, TALL_LIT, TALL_BURNT,
+	LIT_COOLER, BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED, TALL_DARK, TALL_LIT, TALL_BURNT,
 	TALL_BURNT_UNDER_THE_LEDGE,
 }
+## The cage a ground floor's bars are round a cooling machine: a box of bars at the window's foot under flat ones, a
+## screen of mesh with a box of it at the foot in the west, bars that belly out at the foot, a box at the window's
+## head over flat bars, and the same in white paint. Which a house has is `CoolingMachines`'.
+enum Cage { BOX, MESH, BELLY, TOP, WHITE }
 ## A fire escape's pieces, over two bays: a landing with the flight down to the one below, the lowest, with
 ## its ladder drawn up, each bare or with a pot, and the ladder from the top one to the roof.
 enum Escape { FLIGHT, FLIGHT_WITH_A_POT, LOWEST, LOWEST_WITH_A_POT, TO_THE_ROOF }
@@ -214,10 +218,13 @@ const _WINDOWS: Dictionary[WindowLook, String] = {
 	WindowLook.DARK_FLOWERS: "dark_flowers", WindowLook.DARK_COOLER: "dark_cooler",
 	WindowLook.DARK_SHUTTERS: "dark_shutters", WindowLook.LIT_LAMP: "lit_lamp", WindowLook.LIT_KITCHEN: "lit_kitchen",
 	WindowLook.LIT_BOOKS: "lit_books", WindowLook.LIT_BLIND: "lit_blind", WindowLook.LIT_FLOWERS: "lit_flowers",
-	WindowLook.LIT_SHUTTERS: "lit_shutters", WindowLook.BOARDED: "boarded", WindowLook.BROKEN: "broken",
+	WindowLook.LIT_SHUTTERS: "lit_shutters", WindowLook.LIT_COOLER: "lit_cooler", WindowLook.BOARDED: "boarded", WindowLook.BROKEN: "broken",
 	WindowLook.BURNT: "burnt", WindowLook.BURNT_UNDER_THE_LEDGE: "burnt_top", WindowLook.SEALED: "sealed",
 	WindowLook.TALL_DARK: "tall_dark", WindowLook.TALL_LIT: "tall_lit", WindowLook.TALL_BURNT: "tall_burnt",
 	WindowLook.TALL_BURNT_UNDER_THE_LEDGE: "tall_burnt_top",
+}
+const _CAGES: Dictionary[Cage, String] = {
+	Cage.BOX: "box", Cage.MESH: "mesh", Cage.BELLY: "belly", Cage.TOP: "top", Cage.WHITE: "white",
 }
 const _STRIPS: Dictionary[Strip, String] = {
 	Strip.FOOT: "plinth", Strip.BAND: "course", Strip.LEDGE: "cornice", Strip.NOTCHED: "notched",
@@ -312,10 +319,12 @@ static func burnt_shop(under_the_ledge := false) -> Part:
 	var made := Part.new("shop_burnt", Vector2(8.0, 96.0), 2).with_openings([_SHOP_DOOR, _SHOP_WINDOW])
 	return made.up_to(_LEDGE_TOP) if under_the_ledge else made
 
-## A window, on a ground floor behind its bars (`has_bars()`), on any other without.
-static func window(look: WindowLook, on_the_ground_floor: bool) -> Part:
+## A window, on a ground floor behind its bars (`has_bars()`), on any other without. One with a cooling machine has
+## its house's `cage` for bars there, and every other look is the same for each cage.
+static func window(look: WindowLook, on_the_ground_floor: bool, cage := Cage.BOX) -> Part:
 	assert(not on_the_ground_floor or has_bars(look), "a ground floor's window is behind bars")
-	var name := "window_" + _WINDOWS[look] + ("_bars" if on_the_ground_floor else "")
+	var bars := "_" + _CAGES[cage] if has_a_machine(look) else "_bars"
+	var name := "window_" + _WINDOWS[look] + (bars if on_the_ground_floor else "")
 	var burnt := look in [WindowLook.BURNT, WindowLook.BURNT_UNDER_THE_LEDGE, WindowLook.TALL_BURNT,
 			WindowLook.TALL_BURNT_UNDER_THE_LEDGE]
 	var made := Part.new(name, Vector2(0.0, 90.0 if burnt else 66.0)) \
@@ -326,12 +335,16 @@ static func window(look: WindowLook, on_the_ground_floor: bool) -> Part:
 static func has_bars(look: WindowLook) -> bool:
 	return look <= WindowLook.BURNT_UNDER_THE_LEDGE
 
+## Whether a cooling machine stands in a window.
+static func has_a_machine(look: WindowLook) -> bool:
+	return look in [WindowLook.DARK_COOLER, WindowLook.LIT_COOLER]
+
 ## Whether a window may stand in the two bays of a fire escape, on a floor with a landing. The landing hangs
 ## right under the sill, so nothing stands out over it in the way of who steps out: no cooling machine and no
 ## flowers; and no tall window, whose sill is 9 px lower.
 static func stands_behind_an_escape(look: WindowLook) -> bool:
-	return not _is_tall(look) \
-			and look not in [WindowLook.DARK_COOLER, WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS]
+	return not _is_tall(look) and not has_a_machine(look) \
+			and look not in [WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS]
 
 static func _is_tall(look: WindowLook) -> bool:
 	return look in [WindowLook.TALL_DARK, WindowLook.TALL_LIT, WindowLook.TALL_BURNT,
@@ -352,6 +365,17 @@ static func escape(which: Escape) -> Part:
 		Escape.LOWEST_WITH_A_POT:
 			return Part.new("escape_landing_b", Vector2(0.0, 68.0), 2)
 	return Part.new("escape_roof", Vector2(-40.0, 96.0), 2)
+
+## A cooling machine that goes through the wall right under the window `window_over`, its ground point the window's,
+## or null where none does: **none under a tall window**, whose balcony and sill come down to where it would stand. It
+## stands on an upper floor alone, since on the ground floor the stone at the wall's foot is there, and in no bay of a
+## fire escape, whose landing is there. On the first floor over the ground one, `within_reach` of the street, it has a
+## grille. On a house that burns or is burnt it is the `burnt` one, blackened, its grille rusty.
+static func wall_machine(window_over: WindowLook, within_reach: bool, burnt := false) -> Part:
+	if _is_tall(window_over):
+		return null
+	var end := ("_caged" if within_reach else "") + _burnt(burnt)
+	return Part.new("wall_cooler" + end, Vector2(-16.0, 16.0)).behind_the_ledge()
 
 ## The bricks of a wall, near white, to be multiplied by a house's color: a pattern of four bays by three
 ## floors that meets itself on every side.

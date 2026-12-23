@@ -575,9 +575,16 @@ func release(group: StringName) -> void:
 
 # ---------------------------------------------------------------- the regions ---
 
-## The picture to draw, as an `AtlasTexture` over its group's page: its region's own size is
+## The picture to draw, as an `AtlasTexture` over its group's page: the picture's own size is
 ## what `get_size()` answers, so scale, offsets, mirroring, anchors and y-sort read exactly the
 ## number they read from a single-picture texture.
+##
+## **The page may hold less than the picture**: a sprite is baked as the part of its canvas that is
+## not empty, and the texture's `margin` is the rest, which the engine adds to the size it answers
+## and leaves empty in every way a canvas draws a texture, whole or a rectangle of it. The texture's
+## own `region` is therefore the part on the page, not the picture: whoever draws by coordinates on
+## the page (`EventDrawer.paint_faded()`) needs a picture the bake keeps whole, which its group lists
+## under `whole` in `assets/atlases/membership.json`.
 ##
 ## **Null when the group is not acquired**, with an error naming the region — see the class
 ## note. The `AtlasTexture` is cached per name and dropped with the page, so a draw call costs a
@@ -596,7 +603,9 @@ func region(name: StringName) -> AtlasTexture:
 		return null
 	var texture := AtlasTexture.new()
 	texture.atlas = page.texture
-	texture.region = Rect2(_table.region_rect(name))
+	var part := _table.region_rect(name)
+	texture.region = Rect2(part)
+	texture.margin = Rect2(_table.part_at(name), _table.native_size(name) - part.size)
 	# So a neighbour's pixel is never sampled across a region's own edge — see `PADDING`.
 	texture.filter_clip = true
 	_textures[name] = texture

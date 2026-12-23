@@ -120,6 +120,8 @@ func _test_every_picture_is_on_the_page_and_a_loop_keeps_one_size(t: TestRunner)
 			t.check(AtlasTable.baked().group_of(StringName(part.picture_at(step))) == EventPictures.ATLAS_GROUP
 					and EventPictures.native_size(part.picture_at(step)) == part.rect().size,
 					"%s is on the events' page and as large as its loop" % part.picture_at(step))
+			t.check(AtlasTable.baked().region_rect(StringName(part.picture_at(step))).size == Vector2i(part.rect().size),
+					"%s is on the page whole, since the smoke is drawn by coordinates on the page" % part.picture_at(step))
 
 ## On every front there is, every window burns, on its own ground point; the upper floors are drawn first and
 ## each floor from the east; no tall flame burns in the last bay, where the wind would carry it past the wall; and

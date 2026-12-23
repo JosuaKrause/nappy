@@ -14,6 +14,7 @@ wall-clock and dawn milliseconds are not comparable with another day's.
 | `tables/m4-way.md` | a block's seconds, door to calm, day 1's lesson walk |
 | `tables/m5-dawn.md` | the dawn's time |
 | `tables/m6-curb.md` | vehicles and stalls at the curb |
+| `tables/m7-calm.md` | one walk across a park, and the time she stays in one: main at `a743ff6cf` beside the branch after the first review |
 
 ## How to run each again
 
@@ -29,6 +30,7 @@ and `measure-blocks` (`--detach 7bd71ac95 measure-blocks`), run `tools/check.sh`
 - m4: `DB_COUNT=6 tools/test.sh probes/zz_db_way.gd` in each, output to `$S/m4/way-{before,now}.txt`;
   `probes/door.sh $W/measure-main $W/measure-blocks $S/m4/door "1 3" "4242 90210 1234567 77 1301 2024 31337 90241"`
 - m5: `probes/dawn.sh $W/measure-main $W/measure-blocks $S/m5/dawn.txt "1 5 9 12" "4242 90210 1234567 77 1301"`
+- m7: `tools/test.sh probes/downy_bunny_one_walk_across.gd` in each; `probes/walk_days.sh` as in m2, `invincible`, days 3, 5 and 9
 - m6: `tools/test.sh probes/sidewalk_room.gd` in each, its `SW`/`SR` lines to `$S/m6/sidewalk-{before,now}.txt`;
   `probes/parts.sh $W/measure-main $W/measure-blocks $S/m6 zz_db_curb "0 2 4 6" 2`
 - tables: `python3 -I probes/tables.py $S m1` (to `m6`; `decay` too)

@@ -10,4 +10,7 @@ Play a day with `tools/run.sh --seed 4242 --day 1 --invincible`, and one as it c
 
 **Do the houses look like houses somebody lives in, hers among them? And does the block up feel as long as the block along?** Until her new pace is in the game the block up takes 6.3 seconds and the block along 6.0.
 
-A pick that can go the other way: a street running up is longer and holds as many things as before, so there is a little more quiet between them.
+Two picks that can go the other way:
+
+- A street running up is longer and holds as many things as before, so there is a little more quiet between them.
+- The baby falls asleep a little more slowly in every park, since the parks grew with the blocks and one walk across the big one would have been a whole nap: 15.9 seconds of walking in the big park where it was 14.9, 7.9 in a small one where it was 7.4. Along the edge of a big park it was twice as quick as in its middle, by mistake, and is the same now.

@@ -18,12 +18,19 @@ downy-bunny's one item, pull request #2625, on the sizes that are settings (#253
 - Day 10's neighbor was started by tiles counted as 32 px, while a street's are 36 to 48, so his walk home took 55 to 66 s. The walk drawn is measured now and takes the 55 s the player confirmed (inbox #1919 in fluffy-sparrow).
 - The morning neighbor gave up with a way standing: his search takes 600 tiles for 500 (`StationWay.REPLAN_EXPANSIONS`), the longest way found taking 589. A search that finds nothing takes 13.0 ms at the median, 11.3 before.
 - A wall across a dead end beside her block took her building's look and height.
+- Along the rim of a park of several blocks she counted as standing in the house block across the street, whose middle is nearer. The rim filled the sleep meter twice as fast as the rest of the park, so one walk across the big park filled all of it, and a park she settled in the edge of was not the one tomorrow spoils. Both ask the lot she stands on now (`CityMap.lot_holding()`).
+- The check that one walk across a park does not fill the meter counted a street's tiles as 32 px, and passed on parks that did.
+
+**The calm ground.** The parks grew with the blocks, and one walk across the big one, or up a park of two blocks, would have filled the whole sleep meter (14.89 s of walking for 14.88, 10.96 for 10.52). Calm ground fills 15 times as fast as a street, for 16 (`Tuning.SLEEPINESS_CALM_ZONE_MULTIPLIER`), so a full meter takes 15.9 s in the big park for 14.9, and 7.9 in a small one for 7.4. One walk across fills 94 of 100 in the big park, 97 up a park of two blocks, 90 across one. Whoever settles along a big park's rim, as the route rig does, stays 15 s where it was 7; elsewhere the stay is half a second longer (`measures/tables/m7-calm.md`).
+
+**Saved runs.** `GameSave.FORMAT_VERSION` is 5, for 4. It stands for the blocks of 10 by 12: every seed's city is another one, and a run begun on blocks ten deep is dropped for a fresh title screen, as any save the game cannot read. The game keeps nothing else that could be lost, no file of settings or of best results. 4 was the new streets' (#2511). 5 stands for every change of the city in this release: a later one before it raises the number no further (the orchestrator's pick), at the price that a run begun on the candidate page in between opens in another city.
 
 **Found and left.** On some cities one of the escape's two ways has no walk to its exit, 4 of 1,050 on the old blocks and 1 of about 1,300 on these (seed 952; `tests/probes/escape_plain_walks.gd` prints them). The escape is not touched here.
 
 **Picks, open to the player's overturn.**
 - A street running up is 20% longer and still has three sections, so it holds 10 to 26% fewer events a metre. It is left so, since a block takes as long up as across once #2615 is in.
+- The calm rate of 15 for every park. A park of one block fills twice as fast as the big one by the player's word ("double it for 1x1 calm zones", PLAYTEST-14 11), which a slower rate for the grown parks alone would have broken (2.14 times).
 - The shouting man's and the chatting mother's paces of 12 and 10 tiles; the neighbor's 600 tiles.
 - Day 9's scene lets its door stand 900 px from the mark (868 before), since two blocks lie between; no rule bounds it, and she walks 1 s longer. Day 10's scene is moved up a block and keeps its limit of 520 px.
 
-**Tried and rejected.** Day 10's scene at its old place, its limit raised to 640 and then 560 px: with the true 55 s no start within 880 px of that mark is one the day can draw.
+**Tried and rejected.** A calm rate for each shape of park (above). Day 10's scene at its old place, its limit raised to 640 and then 560 px: with the true 55 s no start within 880 px of that mark is one the day can draw.
