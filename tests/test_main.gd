@@ -2234,7 +2234,7 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 	var ground := _ground_of(city)
 
 	var half := Tuning.VIEW_HALF_EXTENT
-	var lead := Stroller.CAMERA_LOOK_AHEAD
+	var lead := Tuning.CAMERA_LOOK_AHEAD
 	var size := city.map().world_size()
 	var corners := {
 		"nw": Vector2(0.0, 0.0), "ne": Vector2(size.x, 0.0),

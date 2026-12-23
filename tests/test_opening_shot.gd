@@ -130,7 +130,7 @@ func _places_of_the_way(t: TestRunner, line: Array[Vector2], door: Vector2) -> A
 ## of it, as hers looks ahead of her once she has walked on, its screen centre worked out. With the look-ahead, where it stands and what it shows are two
 ## points, so a shot that ends on the wrong one is seen.
 func _her_camera(t: TestRunner, at: Vector2,
-		lead := Vector2(-Stroller.CAMERA_LOOK_AHEAD, 0.0)) -> Camera2D:
+		lead := Vector2(-Tuning.CAMERA_LOOK_AHEAD, 0.0)) -> Camera2D:
 	var camera := Camera2D.new()
 	camera.name = "HerCamera"
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
@@ -178,7 +178,7 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 	var door := _door(t)
 	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(600.0, 0.0)]
 	var her_view := hers.get_screen_center_position()
-	t.check(her_view.distance_to(hers.global_position) > Stroller.CAMERA_LOOK_AHEAD - 0.5,
+	t.check(her_view.distance_to(hers.global_position) > Tuning.CAMERA_LOOK_AHEAD - 0.5,
 			"her camera looks ahead of where it stands (%s, at %s), or this checks nothing"
 			% [her_view, hers.global_position])
 	var ended: Array[bool] = []
@@ -255,7 +255,7 @@ func _test_the_rest_is_counted_from_the_whole_picture_and_a_longer_way_takes_lon
 ## limits, draws that centre on its last frame. Played faster than real time: only the places are
 ## checked.
 func _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t: TestRunner) -> void:
-	var hers := _her_camera(t, Vector2(40.0, 900.0), Vector2(0.0, -Stroller.CAMERA_LOOK_AHEAD))
+	var hers := _her_camera(t, Vector2(40.0, 900.0), Vector2(0.0, -Tuning.CAMERA_LOOK_AHEAD))
 	hers.limit_left = 0
 	hers.reset_physics_interpolation()
 	hers.force_update_scroll()
@@ -263,7 +263,7 @@ func _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t: Test
 	t.check(her_view.x - hers.global_position.x > 50.0,
 			"her camera is held off where it stands by its limit (%s), or this checks nothing"
 			% her_view)
-	t.check(absf(her_view.y - hers.global_position.y) > Stroller.CAMERA_LOOK_AHEAD - 0.5,
+	t.check(absf(her_view.y - hers.global_position.y) > Tuning.CAMERA_LOOK_AHEAD - 0.5,
 			"and shows its look-ahead on the axis no limit holds (%s, at %s), or this checks nothing"
 			% [her_view, hers.global_position])
 	var shot := _shot(t)

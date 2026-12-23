@@ -1542,8 +1542,9 @@ and drawn again on the hut's far side, in her view if she is looking: it queues 
 it vanishes into the hut as a walker does, and that is the one other vanishing in her view.
 
 An event that is over enters a **leaving** phase: it stops emitting, it cannot end the day, it
-carries no cue, and it moves until it is more than `Tuning.OUT_OF_SIGHT` from the player — 420px,
-which is the far corner of a 640x360 view with the camera's look-ahead on top of it — and as much
+carries no cue, and it moves until it is more than `Tuning.OUT_OF_SIGHT` from the player — which is
+past the far corner of a 640x360 view with the camera's leads and an explosion's shake on top of it,
+and derived from them — and as much
 again as what it trails behind it (`EventDef.out_of_sight_beyond()`: the loose dog's 26px lead, the
 schoolchildren's 56px of pack, the 64px the policeman runs behind the robber), since a figure drawn that far behind a row leaving away from her is
 that much nearer her. Then it is deleted, out of shot, where a deletion is what it looks like from the inside and nothing at all

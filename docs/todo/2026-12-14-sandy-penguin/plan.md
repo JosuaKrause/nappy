@@ -612,11 +612,11 @@ two outer stretches of the screen:
   (27.5).
 - **With the lower rings the camera has 51.5 px** (12 to 63.5), and today's camera keeps the rule
   wherever she walks on her sidewalk.
-- **Today's look-ahead** (`Stroller.CAMERA_LOOK_AHEAD`: the view leads her by 46 px the way she
+- **Today's look-ahead** (`Tuning.CAMERA_LOOK_AHEAD`: the view leads her by 46 px the way she
   faces, 0.7 of it up and down the screen) moves the view along the street only while she walks
   straight along it. When she faces up the screen, as she does to cross, it lifts the view
   32.2 px, the table's last row, and on to 74.2 px, the further 42 px
-  (`Stroller.CAMERA_LOOK_AHEAD_UP`) eased in slowly; what the thumbs cover with all of it in is
+  (`Tuning.CAMERA_LOOK_AHEAD_UP`) eased in slowly; what the thumbs cover with all of it in is
   not measured. Turning to cross is the moment she leaves her sidewalk, and the rule does not ask
   for it then.
 - **What the player asked of that camera** (inbox #2336 in amber-lemur):

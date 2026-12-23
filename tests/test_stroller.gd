@@ -660,8 +660,9 @@ func _test_her_camera_leads_her_further_up_by_a_figures_height(t: TestRunner) ->
 	rig.free()
 
 ## **No turn takes a corner of her view past `Tuning.OUT_OF_SIGHT` from her**, the distance past which
-## things are taken out of the world. Turned aside from a walk up the screen, the lead across comes out
-## while the further reach up is still going, which is where the view's far corner is furthest off.
+## things are taken out of the world, with an explosion's shake on top. Turned aside from a walk up the
+## screen, the lead across comes out while the further reach up is still going, which is where the view's
+## far corner is furthest off.
 func _test_her_view_stays_within_out_of_sight_as_she_turns_from_up(t: TestRunner) -> void:
 	var rig := _rig(t)
 	var camera := rig.get_node("Camera2D") as Camera2D
@@ -669,7 +670,8 @@ func _test_her_view_stays_within_out_of_sight_as_she_turns_from_up(t: TestRunner
 	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.UP)
 	var furthest: Array[float] = [0.0]
 	var watch := func(_ran: int) -> void:
-		furthest[0] = maxf(furthest[0], (camera.offset.abs() + Tuning.VIEW_HALF_EXTENT).length())
+		var shaken := camera.offset.abs() + Vector2.ONE * Tuning.VIEW_SHAKE_PX
+		furthest[0] = maxf(furthest[0], (shaken + Tuning.VIEW_HALF_EXTENT).length())
 	for way: Vector2 in [Vector2.RIGHT, Vector2(1.0, -1.0).normalized(), Vector2.DOWN]:
 		_steer(Vector2.UP)
 		await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
@@ -677,7 +679,8 @@ func _test_her_view_stays_within_out_of_sight_as_she_turns_from_up(t: TestRunner
 		await PhysicsTicks.pass_ticks(t, TURN_TICKS, watch)
 	_steer(Vector2.ZERO)
 	t.check(furthest[0] > 0.0 and furthest[0] < Tuning.OUT_OF_SIGHT,
-			"her view's far corner gets %.1f px from her at most, within %.0f" % [furthest[0], Tuning.OUT_OF_SIGHT])
+			"her view's far corner gets %.1f px from her at most, shake and all, within %.1f" % [furthest[0],
+			Tuning.OUT_OF_SIGHT])
 	rig.free()
 
 ## **The view stays centred on her while she stands at the start of a day**: put down facing south

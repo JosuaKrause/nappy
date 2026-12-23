@@ -51,7 +51,7 @@ func _test_the_lead_follows_her_facing_in_every_way(t: TestRunner) -> void:
 	var north := _steady_lead(t, Vector2.UP)
 	var south := _steady_lead(t, Vector2.DOWN)
 	t.close_to(east.x, -west.x, "east and west lead her alike", 0.01)
-	t.close_to(-north.y - south.y, Stroller.CAMERA_LOOK_AHEAD_UP,
+	t.close_to(-north.y - south.y, Tuning.CAMERA_LOOK_AHEAD_UP,
 			"up the screen leads her further than down it, by the further reach up", TOLERANCE)
 	t.check(absf(east.x) > absf(south.y),
 			"the look-ahead is squashed on the screen's up-down axis: a walk along it leads less")

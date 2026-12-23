@@ -346,11 +346,11 @@ static func _along_her_heading(map: CityMap, row: EventDef, her: Vector2, direct
 
 ## How much further off along `direction` the point just out of her sight can be once `row`'s badge has run, in px:
 ## her running that way for the whole of it, the camera's lead ahead of her swinging from where `asked`'s view has it
-## now to all of its lead that way (`Stroller.CAMERA_LOOK_AHEAD`, or the longer `Stroller.lead_for()` up the
+## now to all of its lead that way (`Tuning.CAMERA_LOOK_AHEAD`, or the longer `Stroller.lead_for()` up the
 ## screen), and a tile. What `reach_during_the_badge()` answers for any way she may turn, asked for one.
 static func _how_far_her_view_can_come(row: EventDef, asked: SpawnSiting.Ask, direction: Vector2) -> float:
 	var lead := (asked.view.camera_view().get_center() - asked.her).dot(direction)
-	var furthest := maxf(Stroller.CAMERA_LOOK_AHEAD, Stroller.lead_for(direction).dot(direction))
+	var furthest := maxf(Tuning.CAMERA_LOOK_AHEAD, Stroller.lead_for(direction).dot(direction))
 	return Tuning.RUN_SPEED * row.warned_for() + maxf(furthest - lead, 0.0) + Tuning.TILE_SIZE
 
 ## Where the thing is created once its badge has run, on the line down `direction` through `chosen`, the place the

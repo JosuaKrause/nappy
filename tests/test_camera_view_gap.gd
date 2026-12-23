@@ -101,7 +101,7 @@ func run(t: TestRunner) -> void:
 		t.check(float(seen["excess"]) <= 0.0,
 				"%s: on every drawn frame the camera stands within the margin of the view the decisions read "
 				% walk + "(worst %.2f px past it, over %d frames)" % [float(seen["excess"]), int(seen["frames"])])
-	t.check(VisibleView.MARGIN_FLOOR >= Stroller.CAMERA_LOOK_AHEAD * Stroller.CAMERA_LOOK_AHEAD_EASE
+	t.check(VisibleView.MARGIN_FLOOR >= Tuning.CAMERA_LOOK_AHEAD * Stroller.CAMERA_LOOK_AHEAD_EASE
 			/ float(Engine.physics_ticks_per_second),
 			"the margin's floor covers the look-ahead's first step from rest")
 	t.check(int((worst["run"] as Dictionary)["frames"]) > int((worst["run"] as Dictionary)["ticks"]),
