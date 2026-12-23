@@ -4,9 +4,8 @@ extends RefCounted
 ## the ground under the middle of the bench. The pictures are `art/illustrated/park-benches/` (`docs/GRAPHICS.md`, "The
 ## park's people"), and the long shadows are beside everybody else's.
 ##
-## **Data, with no scene and no choice**: the pictures are named and never loaded, and nothing draws them yet. Where a bench
-## stands and which way it faces is the park's layout's, and the step that lays one is
-## docs/todo/2026-12-22-minty-ibis/benches-trees-and-people.md.
+## **Data, with no scene and no choice**: the pictures are named and never loaded. Where a bench stands and which way it faces
+## is `ParkFurniture`'s, and it is drawn by `ParkThing` while nobody sits there and with who does by `ParkPersonLook`.
 ##
 ## **They are laid in one order**: the bench, the coat in the person's color, the hands and legs, the head, and what of the
 ## bench stands before the person. Under them lies one shadow of the bench and the person together. Who sits facing south

@@ -3123,7 +3123,6 @@
         "art/illustrated/park-people/head_west_tails_open.png",
         "art/illustrated/park-people/head_west_tails_right.png",
         "art/illustrated/park-people/head_west_tails_shut.png",
-        "art/illustrated/park-people/park_bench.png",
         "art/illustrated/park-people/sitter_south_crosses_coat.png",
         "art/illustrated/park-people/sitter_south_crosses_in_coat.png",
         "art/illustrated/park-people/sitter_south_crosses_trim_brown.png",
@@ -6878,10 +6877,12 @@
       ]
     },
     "park": {
-      "lifetime": "taken by nothing: a park's bench, trees, fountain, statue and swings are drawn from other pages, until the steps that lay a park out draw it from this one and take it",
+      "lifetime": "taken at startup and held by the city: any park she comes to stands its benches and trees from it",
       "padding": "transparent",
       "consumers": [
+        "src/city/park_figure.gd",
         "src/city/park_kit.gd",
+        "src/city/park_thing.gd",
         "src/city/park_things.gd"
       ],
       "members": [
@@ -7692,10 +7693,6 @@
         "art/illustrated/long-shadows/news_boxes_north.png",
         "art/illustrated/long-shadows/news_boxes_south.png",
         "art/illustrated/long-shadows/news_boxes_west.png",
-        "art/illustrated/long-shadows/park_bench.png",
-        "art/illustrated/long-shadows/park_bench_crosses.png",
-        "art/illustrated/long-shadows/park_bench_leans.png",
-        "art/illustrated/long-shadows/park_bench_rests.png",
         "art/illustrated/long-shadows/park_child_east_digs.png",
         "art/illustrated/long-shadows/park_child_east_digs_left.png",
         "art/illustrated/long-shadows/park_child_east_smooths.png",

@@ -31,7 +31,7 @@ func run(t: TestRunner) -> void:
 	_test_a_requisitioned_block_stops_being_calm(t)
 	_test_a_courtyard_can_be_reached(t)
 	_test_the_same_seed_plans_the_same_arcs(t)
-	_test_park_trees_keep_their_distance(t)
+	_test_the_trees_of_a_lot_keep_their_distance(t)
 	_test_a_quiet_square_is_dressed_with_its_monument(t)
 	_test_tree_runs_are_straight_runs_of_three_to_five(t)
 	_test_tree_runs_are_fixed_for_the_seed(t)
@@ -214,11 +214,11 @@ func _test_the_same_seed_plans_the_same_arcs(t: TestRunner) -> void:
 	t.check(same, "the same seed plans the same arcs")
 
 ## Two trees planted closer than the wider of their canopies read as one clump. A lot's trees are
-## placed by `ParkTrees` with a spacing between them, so this drives the real placement
+## placed by `ParkTrees` with a spacing between them (a park's own stand in groups, `ParkFurniture`), so this drives the real placement
 ## pipeline (a built `City`, a real `start_day`) across a few seeds and holds every pair of trees
 ## `CityMap.anchor_of` puts in the same lot at least as far apart as the wider of the two is drawn,
 ## each at its own picture and scale.
-func _test_park_trees_keep_their_distance(t: TestRunner) -> void:
+func _test_the_trees_of_a_lot_keep_their_distance(t: TestRunner) -> void:
 	var checked_any_pair := false
 	for seed_value: int in [BASE_SEED, BASE_SEED + 7, BASE_SEED + 14]:
 		var map := CityGenerator.generate(seed_value, Lattices.game())
@@ -238,7 +238,7 @@ func _test_park_trees_keep_their_distance(t: TestRunner) -> void:
 		var by_lot := {}
 		for node in city.props():
 			var prop := node as Prop
-			if prop.kind() != Prop.Kind.TREE:
+			if prop == null or prop.kind() != Prop.Kind.TREE:
 				continue
 			var anchor: Vector2i = map.anchor_of(map.block_at(prop.position))
 			var lot: Array = by_lot.get(anchor, [])
@@ -299,7 +299,7 @@ func _test_a_quiet_square_is_dressed_with_its_monument(t: TestRunner) -> void:
 			var nearest := INF
 			for node in city.props():
 				var prop := node as Prop
-				if prop.kind() == Prop.Kind.TREE:
+				if prop != null and prop.kind() == Prop.Kind.TREE:
 					nearest = minf(nearest, prop.position.distance_to(centre))
 			t.check(nearest >= clearance, "seed %d square %s: the nearest tree stands %.0fpx from it, past %.0fpx"
 					% [map.city_seed(), block, nearest, clearance])
@@ -330,7 +330,7 @@ func _monuments_at(city: City, centre: Vector2) -> Array[Prop.Kind]:
 	var found: Array[Prop.Kind] = []
 	for node in city.props():
 		var prop := node as Prop
-		if prop.kind() in [Prop.Kind.STATUE, Prop.Kind.FOUNTAIN] \
+		if prop != null and prop.kind() in [Prop.Kind.STATUE, Prop.Kind.FOUNTAIN] \
 				and prop.position.distance_to(centre) < 1.0:
 			found.append(prop.kind())
 	return found
@@ -696,7 +696,7 @@ func _test_street_tree_beds_are_ground_decals(t: TestRunner) -> void:
 	var tree_count := 0
 	for node in city.props():
 		var prop := node as Prop
-		if prop.kind() == Prop.Kind.STREET_TREE:
+		if prop != null and prop.kind() == Prop.Kind.STREET_TREE:
 			tree_count += 1
 	t.check(planted.size() > 0, "the rendering contract has a planted tree to inspect")
 	t.check(tree_count == planted.size() and tree_count > 0,

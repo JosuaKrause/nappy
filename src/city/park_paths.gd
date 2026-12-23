@@ -43,13 +43,15 @@ class Way extends RefCounted:
 			found += int(_points[index - 1].x != _points[index].x and _points[index - 1].y != _points[index].y)
 		return found
 
-	## Its straight lengths that run across, each the whole of the gravel there; none where it runs up.
-	func straights_across() -> Array[Rect2]:
+	## Its straight lengths, each the whole of the gravel there.
+	func straights() -> Array[Rect2]:
 		var found: Array[Rect2] = []
-		if toward().x != 0:
-			for index in range(1, _points.size()):
-				if _points[index - 1].y == _points[index].y:
-					found.append(Rect2(_points[index - 1], Vector2.ZERO).expand(_points[index]).grow_individual(0.0, HALF, 0.0, HALF))
+		var side := Vector2(toward().abs())
+		var beside := (Vector2.ONE - side) * HALF
+		for index in range(1, _points.size()):
+			if ((_points[index] - _points[index - 1]) * (Vector2.ONE - side)).is_zero_approx():
+				found.append(Rect2(_points[index - 1], Vector2.ZERO).expand(_points[index]).grow_individual(beside.x, beside.y,
+						beside.x, beside.y))
 		return found
 
 	## The ground its gravel lies on: a rectangle to each straight length, and one to every few px of a curve.
