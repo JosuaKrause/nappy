@@ -7,7 +7,8 @@ after: 2026-12-19-curly-marmot
 
 **Read as** (the assistant's reading, not the player's words):
 - No calm zone of any kind is one block: parks, courtyards, woods and quiet squares alike, the park of day 1 and the one with the swing included. The ordinary one is two blocks by two.
-- One by two and two by one are open until the player has seen a model.
+- One by two and two by one are both parks of the city, the narrow one too: shown a model of each, the
+  player said "long parks look good, too" (inbox #2672 in round-heron).
 - A city has as many parks as today, and as many blocks as that takes: 13 by 13, or more.
 - The market squares with the stalls are no calm zone and keep their size.
 

@@ -5,20 +5,25 @@
 Run from the root of the repository. The arrival is `arrival.py` of `crisp-toad-the-fire-in-the-new-fronts-2026-12-22`, run from
 there and changed in nothing: the house and its fire, the truck, the men, the hose and their ways are its own, and so are its
 options. `--doors` is what `patches.py` wrote. What differs: the driver's door opens, he sits behind it until the picture in
-which he stands beside it, and it shuts behind him; he stands clear of its leaf, and the man beside him, whom the truck hides,
-leaves with him. Both sit there in the coat and the helmet they wear outside. No other door opens. The doors' times are
-those of `src/events/data/vehicle_door.gd`, read from it.
+which he stands beside it, and it begins to shut in that picture; he stands clear of its leaf, and the man beside him, whom the
+truck hides, leaves with him. Both sit there in the coat and the helmet they wear outside. No other door opens. Which
+picture of a door shows, and from when somebody is through it, is what the rule of the doors answers when this script asks it
+in Godot (`ask_doors.gd`, beside it; `GODOT` names the binary where `godot` is not on the path); the numbers the script lays
+the men by it reads from `src/events/data/vehicle_door.gd`.
 
 `--police DIR` writes the clip of the police car instead, DIR being what `police.py` rendered, with `--van` that of the
-unmarked van, whose door slides, and with `--riot` that of the riot van, which stands and lets two men out one after the
-other, DIR being its pictures in its own folder. Their street is the same pictures of the running game, with the front the
-game draws.
+unmarked van, whose door slides, and with `--riot` that of the riot van, which stands and lets two men out together, DIR being
+its pictures in its own folder. In each the door begins to shut as soon as somebody is out of the vehicle, or in it. Their
+street is the same pictures of the running game, with the front the game draws.
 """
 
 import importlib.util
 import json
 import math
+import os
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -42,28 +47,29 @@ def told(name):
     return float(re.search(rf"^const {name} := ([\d.]+)$", RULE, re.MULTILINE)[1])
 
 
-PICTURES = round(told("SLIDE_PICTURES")) if VAN else 1  # the last one is open
-TRAVELS = told("SLIDE_TAKES") if VAN else 0.0  # how long it is on its way
 THROUGH = told("SLIDE_TAKES") if VAN else told("THROUGH_AFTER")  # he is through it so long after it starts to open
-NEXT = told("NEXT_AFTER")  # of two the second is there so long after the first, who has stepped aside by then
-SHUTS = told("SHUTS_AFTER")  # and it starts to shut so long after he has gone from it
+REACH = 9.0  # how far a man reaches round his feet
+# from one man to the other, of two who stand before a door
+SIDE_BY = max(told("TWO_APART"), 2 * REACH + told("CLEAR"))
 OUT = 0.8  # when the driver is there, in seconds after the truck stands: as long as his arrival has him wait
 STANDS = -67.0  # where along the truck he stands, clear of the open leaf
-arrival.LAYOUT["arrival"]["second"]["after"] = arrival.LAYOUT["arrival"]["lead"]["after"] = OUT
+# A hair early, so that the arrival, which sums the same times, shows him in the picture the rule has him through in.
+arrival.LAYOUT["arrival"]["second"]["after"] = arrival.LAYOUT["arrival"]["lead"]["after"] = OUT - 1e-6
 arrival.LAYOUT["arrival"]["second"]["way"][0][0] = STANDS
 
 
-def opening(seconds):
-    """Which picture of a door shows so long after it began to open: `VehicleDoor.opening()`."""
-    seconds += 1e-6
-    if seconds < 0.0 or seconds >= TRAVELS:
-        return 0 if seconds < 0.0 else PICTURES
-    return 1 + math.floor(seconds / TRAVELS * (PICTURES - 1))
-
-
-def door(t, opens, shuts):
-    """Which picture of a door shows that starts to open and to shut then: 0 is shut."""
-    return opening(t - opens) if t < shuts - 1e-6 else PICTURES - opening(t - shuts)
+def asked(look, pictures, zero, *opens):
+    """For each of a clip's pictures, which picture of the door shows and whether somebody is through it, as the rule of
+    the doors answers (`ask_doors.gd`): the vehicle is `look`, heading west, picture `n` is at `n / FPS - zero` seconds, and
+    the door begins to open at each of `opens`."""
+    godot = os.environ.get("GODOT") or shutil.which("godot")
+    scene = f"res://{(HERE / 'ask_doors.tscn').relative_to(Path.cwd()).as_posix()}"
+    words = [godot, "--headless", "--path", ".", scene, "--", look, arrival.FPS, pictures, zero, *opens]
+    run = subprocess.run([str(word) for word in words], check=True, capture_output=True, text=True)
+    answers = [line.split()[2:] for line in run.stdout.splitlines() if line.startswith("door ")]
+    if len(answers) != pictures:
+        sys.exit(f"the rule of the doors did not answer:\n{run.stdout}{run.stderr}")
+    return [(int(step), through == "true") for step, through in answers]
 
 
 class Doors:
@@ -84,7 +90,9 @@ class Doors:
 class Truck(arrival.Truck):
     def __init__(self, doors):
         super().__init__()
-        self.doors, self.since = doors, 0.0
+        # The door is asked for up to a second past his getting out, by when it is shut and stays so.
+        self.doors, self.picture = doors, 0
+        self.door = asked("FIRE_ENGINE", round((arrival.STOPS + OUT + 1.0) * arrival.FPS), arrival.STOPS, OUT - THROUGH)
 
     def laid(self, away, manned):
         # The empty truck, and over it who sits in front, behind the open door too until the picture he stands outside in.
@@ -95,7 +103,7 @@ class Truck(arrival.Truck):
             x, y, _wide, _high = self.doors.places[called]["west"]["seated"]
             seated = arrival.opened(self.doors.folder / called / "fire_truck_west_seated.png")
             made.append(arrival.Laid(arrival.NEAR_SIDE, seated, made[1].x + x, made[1].y + y))
-        step, corner = door(self.since, OUT - THROUGH, OUT + arrival.LOOKS + SHUTS), (made[1].x, made[2].y)
+        step, corner = self.door[min(self.picture, len(self.door) - 1)][0], (made[1].x, made[2].y)
         return made + self.doors.laid(called, "west", "left_front", step, corner, arrival.NEAR_SIDE)
 
 
@@ -107,7 +115,7 @@ class Scene(arrival.Scene):
         self.truck = Truck(self.doors)
 
     def drawn(self, t):
-        self.truck.since = t - arrival.STOPS
+        self.truck.picture = round(t * arrival.FPS)
         return super().drawn(t)
 
 
@@ -118,10 +126,9 @@ FEET = (22, 43)  # the point his picture stands on
 CAR = {"stops": 1.6, "opens": 1.8, "back": 5.6, "leaves": 6.8, "ends": 8.4}
 if RIOT:  # it stands there from the start and nobody goes back in
     CAR = {"stops": 0.0, "opens": 0.6, "back": 9.0, "leaves": 9.0, "ends": 4.4}
-SETS_OFF = CAR["opens"] + THROUGH + (NEXT if RIOT else 0.0) + 1.0  # after his second with his hand up
+SETS_OFF = CAR["opens"] + THROUGH + 1.0  # after the second with a hand up
 # How far from its middle he stands, along it and out of it: behind the leaf of the car's door, before a van's opening.
 BY, OFF = (0.0, 40.2) if RIOT else (-4.0, 36.0) if VAN else (-4.0, 30.9)
-ASIDE = 19.0  # how far the first of two steps toward the nose, out of the way of the second
 PACE = 130.0 if VAN else 74.0
 RUN, STRIDE = 105.0, 56.0
 SPOT = (-BY, OFF * 0.643)
@@ -161,13 +168,12 @@ class Car:
 
 
 def man(t):
-    """The policeman: at the door, his hand up for his second, his run down the street, and the way back."""
-    out, sets_off, back = CAR["opens"] + THROUGH, SETS_OFF, CAR["back"]
-    if t < out - 1e-6 or t >= back + THROUGH - 1e-6:
-        return []
+    """The policeman, while he is outside: at the door, his hand up for his second from the picture he is first seen in,
+    his run down the street, and the way back."""
+    sets_off, back = SETS_OFF, CAR["back"]
     turns = (sets_off + back) / 2
     if t < sets_off:
-        pose, (x, y) = ("stand_south" if t < out + 0.15 else "alert_south-west"), SPOT
+        pose, (x, y) = "alert_south-west", SPOT
     elif t < back:
         gone = (t - sets_off if t < turns else back - t) * RUN * 0.7071
         x, y = SPOT[0] - gone, SPOT[1] + gone * 0.643
@@ -183,23 +189,16 @@ def man(t):
 
 
 def two(t):
-    """The riot van's men: the first is there and steps aside, the second comes after him, both hands go up, and both run."""
+    """The riot van's men, while they are outside: both are there in the same picture, side by side before the door with a hand up, and both run."""
     made = []
-    for before, aside in ((0, ASIDE), (1, 0.0)):
-        out, both = CAR["opens"] + THROUGH + NEXT * before, CAR["opens"] + THROUGH + NEXT
-        if t < out - 1e-6:
-            continue
-        x, y = SPOT[0] - aside, SPOT[1]
-        pose = shade = "alert_south-west"
-        if t < both - 1e-6:
-            x = SPOT[0] - aside * (t - out) / NEXT
-            frame = math.floor((t - out) * aside / NEXT / 36.0 * 32) % 32
-            pose, shade = f"walk_west_{frame}", f"walk_west_{frame // 2}"  # a shadow for every other one
-        elif t >= SETS_OFF:
+    for side in (-0.5, 0.5):
+        x, y = SPOT[0] + SIDE_BY * side, SPOT[1]
+        pose = "alert_south-west"
+        if t >= SETS_OFF:
             gone = (t - SETS_OFF) * RUN
-            pose = shade = f"sprint_south-west_{math.floor(gone / STRIDE * 8) % 8}"
+            pose = f"sprint_south-west_{math.floor(gone / STRIDE * 8) % 8}"
             x, y = x - gone * 0.7071, y + gone * 0.7071 * 0.643
-        cast = arrival.opened(MAN.parent / "long-shadows" / f"policeman_{shade}.png")
+        cast = arrival.opened(MAN.parent / "long-shadows" / f"policeman_{pose}.png")
         made += [
             arrival.Laid(y - 0.5, cast, x - 35, y - 6, True),
             arrival.Laid(y, arrival.opened(MAN / f"{pose}.png"), x - FEET[0], y - FEET[1]),
@@ -221,12 +220,15 @@ def police(options, doors):
     scene = object.__new__(arrival.Scene)
     scene.street = street
 
+    count = round(CAR["ends"] * arrival.FPS)
+    look = "RIOT_VAN" if RIOT else "UNMARKED_VAN" if VAN else "POLICE_CAR"
+    told_of_door = asked(look, max([count] + [round(t * arrival.FPS) + 1 for t in options["--still"]]), 0.0,
+                         CAR["opens"], CAR["back"])
+
     def drawn(t):
-        if t < CAR["back"] - 1e-6:
-            step = door(t, CAR["opens"], SETS_OFF + SHUTS)
-        else:
-            step = door(t, CAR["back"], CAR["back"] + THROUGH + SHUTS)
-        him = two(t) if RIOT else man(t)
+        step, through = told_of_door[round(t * arrival.FPS)]
+        outside = through != (t >= CAR["back"] - 1e-6)  # once he is through it on his way back, he is in
+        him = (two(t) if RIOT else man(t)) if outside else []
         scene.truck = type("Car", (), {"laid": staticmethod(lambda _a, _b: car.laid(away(t), step) + him)})
         scene.arrival = type("Nobody", (), {"things": staticmethod(lambda _since: [])})
         return arrival.Scene.drawn(scene, t)
@@ -235,7 +237,7 @@ def police(options, doors):
         arrival.ruled(drawn(t), VIEW, 3).save(options["--out"] / f"police-{t:05.2f}.png")
     if options["--still"]:
         return
-    frames = [arrival.cut(drawn(n / arrival.FPS), VIEW) for n in range(round(CAR["ends"] * arrival.FPS))]
+    frames = [arrival.cut(drawn(n / arrival.FPS), VIEW) for n in range(count)]
     called = "riot-van" if RIOT else "unmarked-van" if VAN else "police-car"
     arrival.keep(frames, options["--out"] / f"{called}.webp", 128, [])
 

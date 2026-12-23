@@ -15,6 +15,10 @@ priority: next
 
 **The plan.** [plan.md](plan.md), written by the Fable planner after the Opus planner had signed the plan it amends, which is the plan of the two planners; the Opus planner has not read it, and the review of the pull request that files it is its second pair of eyes. The earlier plans, critiques, probes and the amended plan's own probes are in `docs/evidence/feathery-hawk-hedged-parks-plans-2026-12-19/`. It settles three kinds of park (open; a hedge with two ways in; a hedge with four), the hedge (one tile thick, stopping her and everybody on foot, not sight or noise), the ways in (the middle of a side, one object, `CalmEdge`, owning them, three tiles on an east or west side), the one sentence of the route's rule, where a route to a hedged park ends and the side street is on it, what stands inside, her thought at a closed side, and the steps, one mechanism a pull request. Nothing is built. **What it says of sizes is replaced** by the entry tiny-finch (no calm zone of one block, a larger city): the one long park of every city (step L) is not built, and which park gets which hedge is planned again there. Its step 1, no route through a park, is in the game (`tools/decisions.sh rosy-swan`).
 
+**Goes with** the entry minty-ibis (a park is laid out, not strewn): its parks are laid with the ways in
+handed to them, the pictures of the hedge and the gatepost are made by its first item, and its
+`plan-2.md`, section 3, has the order of the steps of both.
+
 **The band `next`** is the filer's proposal.
 
 **Proposed, not asked for:** that the ways in are where the paths meet the sidewalk, in the middle of a side; that the first day's park and the swing park are not hedged; that the hedge stands from day 1; that the hedge's kind goes by the park's size, which the entry tiny-finch plans again (no calm zone of one block); and the plan names every pick of its own, each open to the player's overturn.
