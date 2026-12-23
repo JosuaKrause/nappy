@@ -276,8 +276,9 @@ block. Three is a size the city makes nowhere else.**
   one, so a lot of three or four rows has one floor and one of six has two.
 - **Every house window of a ground floor has iron bars** (inbox #2412 in woolly-hedgehog), dark or lit,
   with flowers or a cooling machine, hers, the public building's and a burnt house's too. Round a
-  machine they are a cage that stands out of the wall (inbox #2426 in woolly-hedgehog), of five kinds after the
-  photographs `ac-cage-*` (inbox #2631 in grassy-walrus). Tall
+  machine they are a cage that stands out of the wall (inbox #2426 in woolly-hedgehog), of three kinds after the
+  photographs `ac-cage-*` (inbox #2631 in grassy-walrus), in the bars of the house's other windows and no wider than its
+  opening (inbox #2658 in silky-bison), but the mesh, which is black (inbox #2702). Tall
   windows, upper floors, shop windows and doors have none.
 - **A sheet hangs in three places** (inbox #2412 in woolly-hedgehog): on the wall between two windows, on a
   shop that is shut or boarded up, and on an open shop's window; never on a house window, on any
@@ -1265,8 +1266,9 @@ the reasons for the fire escape's, and `assembled.gd` in
 What N builds over `KitFire`, as `house.py` in `docs/evidence/crisp-toad-the-fire-in-the-new-fronts-2026-12-22/` lays it:
 
 - **Every loop is laid with its point on the ground point of the part it burns in**, over the whole part; nothing of the
-  part is taken away first. The exceptions are a window boarded up, the neighbor's sealed one and one with a cooling machine
-  in its cage, whose boards and cage are wider than the burnt frame: a house that burns lays its burnt window under the fire there, or has none.
+  part is taken away first. The exceptions are a window boarded up and the neighbor's sealed one, whose boards are wider than
+  the burnt frame, and one with a cooling machine in its cage, whose foot hangs lower than it (35 to 52 px stay in sight, of the
+  other barred windows 16 at most): a house that burns lays its burnt window under the fire there, or has none.
 - **The order**: the smoke along the wall's head, the hole in the roof, the door, the shops and a portico's porch, then the
   windows from the top floor down and each floor from its east end, and last the fire escape again.
 - **A ground floor's window** burns with `KitFire.Opening.BARRED`: the player had the bars put between the fire in the room

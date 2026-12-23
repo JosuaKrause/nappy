@@ -16,6 +16,10 @@ Then, of the van of real size (`deeper-walks.png`, `i-long-van.png`, `j-wider-va
 - **What it replaces:** "okay, let's do 2 tiles both directions, 10 tiles long" (inbox #2369 in spotted-lark) only as far as the pixels of a street go; two tiles of sidewalk stay two tiles, the block is 10 tiles wide and becomes 12 deep (inbox #2523 in golden-lemur, the entry downy-bunny, blocks deep enough for a room and a hallway).
 - Why a parked van looks as it does, from the plan: on a street running up it stands in the middle with 12 to 17 px free on each side; on one running across 27 px are free behind it, up the screen, where its drawn body hides them, and 10 to 15 in front. Nothing is 28 px or more, so she cannot pass. From golden-pelican's step I, which brings the vehicles to real size, a parked vehicle stands in the middle of its sidewalk on both kinds of street: the player's later "center" (inbox #2497 in plush-beaver) replaces the place further south on a street running across, the filer's reading (golden-pelican's plan, section 2).
 
+**An aim for the new city, not an item of this entry:** the player expects its design to do without the
+yellow lines, "the plan is that the new city design makes the yellow lines completely obsolete" (inbox
+#2690 in azure-sparrow).
+
 **Context.** The plan is [plan.md](plan.md), written by a Fable planner out of two plans and signed by the Opus planner (the plans, the critique, the signature and the probes are in `docs/evidence/curly-marmot-tiles-plans-2026-12-19/`). It changes the widths and the stance in the signed plans of golden-pelican, sandy-penguin and azure-elk, row by row (section 7 of the plan, put into those plans), and it files the steps below. The signed plans' tile counts stand; only the px of a street's tiles change.
 
 **Items**, one per step of the plan's section 8, each a mechanism of one pull request:

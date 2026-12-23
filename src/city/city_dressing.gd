@@ -49,6 +49,11 @@ func set_act(_act: int) -> void:
 func set_daylight(_fraction: float) -> void:
 	pass
 
+## The switch of the city's street lamps (`StreetLamps`), for the blackout to put them out by; in this
+## base, which stands no lamp, one that nothing hears.
+func street_lamps() -> StreetLamps:
+	return StreetLamps.new()
+
 ## **How bright the sky over the city is lit by a blast, 0 for not at all**, over the day's own
 ## light (`City.light_the_sky()`; `BlastLight`).
 func light_the_sky(_level: float) -> void:
@@ -77,7 +82,7 @@ func furnish_a_roof(_lot: Rect2i, _fixtures: Array) -> Array[String]:
 	return [NO_BUILDING_ON_THE_LOT]
 
 ## Restarts the traffic signals' cycle and runs it on `into_the_cycle` seconds, then cuts their
-## power when `dark`: a scene set in the last night's blackout.
+## power when `dark`, the street lamps' with it: a scene set in the last night's blackout.
 func start_the_signals(_into_the_cycle: float, _dark: bool) -> void:
 	pass
 
