@@ -79,7 +79,7 @@ has no lamps on its roof, which the player said yes to (inbox #2336 in amber-lem
 ## Make it again
 
 Source revision: before is `30afb539f22b93fb1606b2e1c460d07ba10e47b8`; the models and the scripts are at `8fb8c6cb104e0cade812bb1b3ebd2da5f3a8f0a2`, reachable
-through `refs/pull/@PR@/head`. Blender 5.2.5 LTS, with no window. From the root of the repository, `DIR` a folder outside it:
+through `refs/pull/2678/head`. Blender 5.2.5 LTS, with no window. From the root of the repository, `DIR` a folder outside it:
 
 ```sh
 tools/render-models.sh police-car                                           # the police car in the game

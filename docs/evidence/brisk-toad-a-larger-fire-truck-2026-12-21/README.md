@@ -125,7 +125,7 @@ the plan, and 185:
 
 From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. First made from main at
 3ed0f4cb67f653cacf2ef8cfccd7d43ad00c227f, with the scripts at `refs/pull/2524/head`, and again with the lights it has now at
-`refs/pull/@PR@/head`, whose `police_car.py` gives it the lenses. The wheels are the first run's: they came out the same.
+`refs/pull/2678/head`, whose `police_car.py` gives it the lenses. The wheels are the first run's: they came out the same.
 
 ```bash
 here=docs/evidence/brisk-toad-a-larger-fire-truck-2026-12-21 E=docs/evidence
