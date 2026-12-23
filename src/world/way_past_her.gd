@@ -37,6 +37,10 @@ class Brakes extends RefCounted:
 	func stands_in(seconds: float) -> float:
 		return _crawl + _hard * (seconds - NOTICES_WITHIN) if seconds > NOTICES_WITHIN else 0.0
 
+	## The speed it stands from at once, the slowest it goes past her at.
+	func slowest() -> float:
+		return _crawl
+
 	## In how many seconds it stands from `speed`, noticing her included.
 	func stands_after(speed: float) -> float:
 		return NOTICES_WITHIN + maxf(0.0, speed - _crawl) / _hard
@@ -91,6 +95,8 @@ const FASTEST := Tuning.CAR_SPEED.y
 
 var _pace := INF
 var _holds := false
+## Whether she could touch it at a place of its way before it could stand from any speed there.
+var _has_no_pace := false
 var _room := INF
 var _may_set_off := true
 var _is_worked_out := false
@@ -129,18 +135,22 @@ static func behind_one_that_stands() -> WayPastHer:
 ## Asks for a vehicle that stands, or has only begun to move, at the beginning of `way`: whether within its first `road` px
 ## it touches `her` where she is, or where she is within `VehicleTouch.SEES_HER_COME`, `going` as she does.
 func ask_to_set_off(way: DrivenWay, touch: VehicleTouch, her: HerGround, going: Vector2, road: float) -> void:
-	var here := way.pieces()[0]
+	_may_set_off = not _meets_her(way, touch, her, going, road)
+
+## Whether a vehicle at the beginning of `way` touches `her` within its first `road` px, where she is or where she walks to
+## within `VehicleTouch.SEES_HER_COME`, `going` as she does.
+static func _meets_her(way: DrivenWay, touch: VehicleTouch, her: HerGround, going: Vector2, road: float) -> bool:
 	if way.touches(touch, her, road):
-		_may_set_off = false
-		return
+		return true
+	var here := way.pieces()[0]
 	var walked := touch.where_she_walks(here.place(0.0), here.heading(), her, going)
 	var comes_to_it := not touch.is_out_of_reach(here.place(0.0), her, going.length() * VehicleTouch.SEES_HER_COME, VehicleTouch.TOUCHES_WITHIN)
 	for i in walked.size():
 		# She walks into it where it stands within any of the steps; its way is wider than several of them.
 		if comes_to_it and touch.side_touched(here.place(0.0), here.heading(), walked[i]) == VehicleTouch.Touched.FRONT_OR_SIDE \
 				or (i % WALKS_PAST_ITS_WAY == WALKS_PAST_ITS_WAY - 1 or i == walked.size() - 1) and way.touches(touch, walked[i], road):
-			_may_set_off = false
-			return
+			return true
+	return false
 
 ## How many of the steps she walks (`VehicleTouch.where_she_walks()`) its way is asked about once: at a run she covers less
 ## in them than a vehicle and she are wide.
@@ -152,16 +162,25 @@ static func of(way: DrivenWay, touch: VehicleTouch, brakes: Brakes, her: HerGrou
 		crossings: Array[HerCrossing]) -> WayPastHer:
 	var answer := WayPastHer.new()
 	answer._is_worked_out = true
+	var steps_out := false
 	for crossing in crossings:
 		answer._ask(way, touch, brakes, her, going, crossing)
+		steps_out = steps_out or crossing.steps_out()
+	# **It goes past somebody at the curb whom its way leaves clear, as slowly as it goes at all**: she could touch it there
+	# by stepping out, and does not. Held by what she could do, it would stand for as long as she does.
+	if not steps_out and brakes.slowest() > 0.0 and (answer._has_no_pace or answer._pace < brakes.slowest()) \
+			and not _meets_her(way, touch, her, going, way.length()):
+		answer._pace = maxf(answer._pace, brakes.slowest())
+		answer._has_no_pace = false
+	answer._holds = answer._holds or answer._has_no_pace
 	return answer
 
 func _ask(way: DrivenWay, touch: VehicleTouch, brakes: Brakes, her: HerGround, going: Vector2,
 		crossing: HerCrossing) -> void:
-	var ground := crossing.ground()
+	var ground := crossing.ground_with(her)
 	var comes_over_it := INF
 	# She may lean over the edge of it, so a vehicle still coming to it counts from as far off as her ground reaches.
-	var leans_over := ground.grow(her.reach() + STANDS_SHORT)
+	var leans_over := crossing.ground().grow(her.reach() + STANDS_SHORT)
 	var pieces := way.pieces_near(leans_over, touch.reach())
 	for piece in pieces:
 		var over := piece.over(ground, touch.half_extents(piece.heading()))
@@ -209,7 +228,8 @@ func _ask(way: DrivenWay, touch: VehicleTouch, brakes: Brakes, her: HerGround, g
 			_pace = minf(_pace, _tightest(piece, over.x, level, soonest, touch, brakes, her, going, sooner_no))
 	if is_past_her or hers_in > 0.0:
 		return
-	_holds = _holds or crossing.wants_to_cross() or has_no_pace
+	_holds = _holds or crossing.wants_to_cross()
+	_has_no_pace = _has_no_pace or has_no_pace
 	if crossing.steps_out() and not _walks_off(way, touch, her, going):
 		_room = minf(_room, maxf(0.0, comes_over_it - STANDS_SHORT))
 

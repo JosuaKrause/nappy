@@ -434,17 +434,25 @@ class Lane:
 		_of._set_along(_of._along() + distance * _of._direction)
 
 	## It drives `travel` of its straight run-up before a turn's arc begins and answers how much of
-	## `travel` is left: along its lane, steering across toward the lane's centre line.
+	## `travel` is left: along its lane, steering across toward the lane's centre line and any detour off it.
 	func drive_the_run_up(travel: float, delta: float) -> float:
 		var straight := minf(travel, _of._turn_run_up)
 		drive_on(straight)
-		_of._set_cross(move_toward(_of._cross(), _of._lane_centre, STEER_SPEED * delta))
+		_of._set_cross(move_toward(_of._cross(), _of._lane_centre + _of._detour, STEER_SPEED * delta))
 		_of._turn_run_up -= straight
 		return travel - straight
+
+	## The straight run-up left before its arc is `by` px longer, or shorter for less than nothing.
+	func lengthen_the_run_up(by: float) -> void:
+		_of._turn_run_up += by
 
 	## It walks across its lane to `target`, kept within `band`.
 	func detour_to_within(target: float, band: Vector2) -> void:
 		_of._detour = clampf(target, band.x, band.y) - _of._lane_centre
+
+	## It keeps `by` px off its lane's centre line, less than nothing toward the low side of its street.
+	func keep_off_its_line(by: float) -> void:
+		_of._detour = by
 
 	## It walks straight again.
 	func end_the_detour() -> void:
