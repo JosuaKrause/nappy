@@ -1,8 +1,9 @@
 extends RefCounted
 ## `VehicleLamps`: which lamps of a vehicle on a call shine at a moment. What the player asked for (inbox #2681)
-## is the order they come on in, that each is a hard switch, and that the ones before still glow; and that no lamp
-## comes on more than three times a second is what keeps them from harming whoever flashing harms. That a vehicle
-## draws them is `tests/test_event_vehicle_lamps.gd`'s.
+## is the order they come on in, each at once, that the ones before still glow, and that the police car's fade until
+## they are dark just before they come on again (inbox #2698); and that no lamp comes on more than three times a
+## second is what keeps them from harming whoever flashing harms. That a vehicle draws them is
+## `tests/test_event_vehicle_lamps.gd`'s.
 
 ## The moments asked about are this far apart, well under the shortest turn, and half a step off the turns' own
 ## starts.
@@ -12,6 +13,7 @@ const MOST_A_SECOND := 3
 
 func run(t: TestRunner) -> void:
 	_test_the_police_cars_bar_goes_from_the_tip_outward(t)
+	_test_the_police_cars_bar_fades_until_a_lamp_comes_on_again(t)
 	_test_the_fire_engines_go_white_and_then_red(t)
 	_test_two_that_take_turns_never_shine_together(t)
 	for look: EventDef.Look in [EventDef.Look.POLICE_CAR, EventDef.Look.FIRE_ENGINE]:
@@ -46,13 +48,31 @@ func _test_the_police_cars_bar_goes_from_the_tip_outward(t: TestRunner) -> void:
 	var expected: Array[StringName] = [&"bar_3_red", &"bar_2_white", &"bar_4_white", &"bar_1_blue", &"bar_5_blue",
 			&"bar_3_red", &"bar_2_red", &"bar_4_red", &"bar_1_white", &"bar_5_white"]
 	t.check(_turns(lamps, bar, 1.0) == expected, "two rounds of the bar are %s (%s)" % [expected, _turns(lamps, bar, 1.0)])
-	# The two before still glow, the older the fainter, and nothing older does.
-	var shining := lamps.shining_at(0.25)
-	t.check(shining[&"bar_4_white"] == 1.0 and shining[&"bar_2_white"] < 1.0
-			and shining[&"bar_3_red"] < shining[&"bar_2_white"] and shining[&"bar_3_red"] > 0.0
-			and not shining.has(&"bar_5_white"), "the two before still glow, the older the fainter (%s)" % shining)
-	t.check(shining == lamps.shining_at(0.21) and shining == lamps.shining_at(0.29),
-			"and nothing fades within a turn")
+
+## Each of its five lamps, in whichever color: at full on its turn, never brighter from there on and dark the moment
+## before its next, never by a jump of more than a quarter; so at least three glow beside the one on its turn.
+func _test_the_police_cars_bar_fades_until_a_lamp_comes_on_again(t: TestRunner) -> void:
+	var lamps := VehicleLamps.police_car()
+	var fewest := 5
+	for place in range(1, 6):
+		var wrong := 0
+		var rounds := 0
+		var was := 0.0
+		for tick in roundi(2.0 / TICK):
+			var shining := lamps.shining_at(1.0 + _moment(tick))
+			var own := shining.keys().filter(func(lamp: StringName) -> bool: return lamp.begins_with("bar_%d" % place))
+			var now := 0.0 if own.is_empty() else shining[own[0]]
+			wrong += 1 if own.size() > 1 else 0
+			if tick > 0 and now > was:
+				rounds += 1
+				wrong += 0 if now == 1.0 and was == 0.0 else 1
+			elif tick > 0:
+				wrong += 0 if was - now <= 0.25 else 1
+			fewest = mini(fewest, shining.keys().filter(func(lamp: StringName) -> bool: return lamp.begins_with("bar_")).size())
+			was = now
+		t.check(wrong == 0 and rounds >= 3, "lamp %d of the bar fades out before it comes on again (%d wrong of %d rounds)"
+				% [place, wrong, rounds])
+	t.check(fewest >= 4, "and at least four of the five shine at every moment (%d)" % fewest)
 
 ## The white inner ones, one side and the other, and then the red outer ones the same way.
 func _test_the_fire_engines_go_white_and_then_red(t: TestRunner) -> void:
@@ -61,6 +81,10 @@ func _test_the_fire_engines_go_white_and_then_red(t: TestRunner) -> void:
 	var expected: Array[StringName] = [&"3", &"2", &"4", &"1"]
 	t.check(_turns(lamps, row, 0.5) == expected, "a round of the roof's row is %s (%s)"
 			% [expected, _turns(lamps, row, 0.5)])
+	# The two before still glow, the older the fainter, and nothing older does.
+	var shining := lamps.shining_at(0.3)
+	t.check(shining[&"4"] == 1.0 and shining[&"2"] < 1.0 and shining[&"3"] < shining[&"2"] and shining[&"3"] > 0.0
+			and not shining.has(&"1"), "the two before still glow, the older the fainter (%s)" % shining)
 
 func _test_two_that_take_turns_never_shine_together(t: TestRunner) -> void:
 	var pairs := {VehicleLamps.police_car(): [[&"grille_left", &"grille_right"]],

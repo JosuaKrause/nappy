@@ -2,8 +2,8 @@
 
     uv run --with resvg_py python compose.py --renders DIR --cuts DIR police|truck
 
-`--renders` is where `render.sh` wrote and `--cuts` where `cut_lamps.py` did, a folder for each of `police-1.00`,
-`police-1.90`, `truck-2` and `truck-4`. Everything is written beside this script. The turns are those of
+`--renders` is where `render.sh` wrote and `--cuts` where `cut_lamps.py` did, a folder for each of `police-1.00`
+and `police-1.90`. Everything is written beside this script. The turns are those of
 `src/events/simulation/views/vehicle_lamps.gd`, in the game's own pixels, enlarged in hard ones.
 """
 
@@ -20,16 +20,30 @@ GAME = ROOT / "art" / "illustrated" / "event-vehicles"
 DRAWN = ROOT / "art" / "events"
 SHOWN = ("east", "south-east", "south", "north-west")
 ROAD, PAPER, INK, FAINT = (92, 92, 98), (244, 241, 234), (42, 38, 44), (112, 106, 112)
-GLOW = (1.0, 0.4, 0.15)
-POLICE_ROWS = (
-    (
-        0.1,
-        "bar_3_red bar_2_white bar_4_white bar_1_blue bar_5_blue bar_3_red bar_2_red bar_4_red bar_1_white bar_5_white",
-    ),
-    (0.35, "grille_left grille_right"),
-)
-PAIRS = ((0.25, "m_left m_right"), (0.25, "front_left front_right"), (0.25, "rear_red rear_blue"))
-TWO, FOUR = ((0.125, "3 2 4 1"), *PAIRS), ((0.1, "5 7 4 2 6 8 3 1"), *PAIRS)
+
+
+def fade(turns, parts):
+    """An even fade over `turns` turns, dark on its last step, `parts` steps to a turn."""
+    return tuple(1 - (step + 1) / (turns * parts) for step in range(turns * parts)), parts
+
+
+# How brightly a lamp shines after its turn, one share for each step, and into how many steps a turn is parted.
+SHORT, OFF = ((0.4, 0.15), 1), ((), 1)
+FADE, COARSE, TRUCK_FADE = fade(4, 2), fade(4, 1), fade(3, 2)
+BAR = "bar_3_red bar_2_white bar_4_white bar_1_blue bar_5_blue bar_3_red bar_2_red bar_4_red bar_1_white bar_5_white"
+
+
+def police_rows(after=FADE):
+    """The bar's row and the grille's: seconds a turn, the turns, and what a lamp gives after its own."""
+    return ((0.1, BAR, after), (0.35, "grille_left grille_right", OFF))
+
+
+def truck_rows(after=SHORT):
+    """The roof's row of the truck in the game, the two between them, and the pairs in front and at the back."""
+    pairs = ("m_left m_right", "front_left front_right", "rear_red rear_blue")
+    return ((0.125, "3 2 4 1", after), *((0.25, pair, OFF) for pair in pairs))
+
+
 # The lamps in the photographs: the file, and the box around them in its pixels.
 POLICE_PHOTOS = (
     ("police-car-side-01", (490, 292, 670, 350)),
@@ -47,7 +61,7 @@ class Vehicle:
     """A vehicle whose pictures `body` and `lamp` look up, and which lamps of `rows` shine on it at a moment."""
 
     def __init__(self, rows, body, lamp, room=(4, 4)):
-        self.rows = [(seconds, turns.split()) for seconds, turns in rows]
+        self.rows = [(seconds, turns.split(), *after) for seconds, turns, after in rows]
         self.body, self.lamp, self.room = body, lamp, room
 
     def at(self, way, seconds):
@@ -56,14 +70,15 @@ class Vehicle:
         aside, over = self.room
         made = Image.new("RGBA", (body.width + 2 * aside, body.height + over + 4), (*ROAD, 255))
         made.alpha_composite(body, (aside, over))
-        for long, turns in self.rows if seconds is not None else ():
-            turn = int(seconds / long + 0.0001)
-            for ago in reversed(range(min(len(GLOW), len(turns) - 1))):
+        for long, turns, after, parts in self.rows if seconds is not None else ():
+            turn, into = divmod(int(seconds * parts / long + 0.0001), parts)
+            glowing = [(ago, after[(ago - 1) * parts + into]) for ago in range(len(after) // parts, 0, -1)]
+            for ago, share in [*(one for one in glowing if one[1] > 0), (0, 1.0)]:
                 lit = self.lamp(way, turns[(turn - ago) % len(turns)])
                 if lit is None:
                     continue
                 lit = lit.copy()
-                lit.putalpha(lit.getchannel("A").point(lambda a, share=GLOW[ago]: round(a * share)))
+                lit.putalpha(lit.getchannel("A").point(lambda a, share=share: round(a * share)))
                 made.alpha_composite(lit, (aside - (lit.width - body.width) // 2, over - (lit.height - body.height)))
         return made
 
@@ -83,7 +98,7 @@ def cached(find):
     return found
 
 
-def police(renders, cuts, size):
+def police(renders, cuts, size, after=FADE):
     wheels = GAME if size == "1.00" else renders / "police-1.90-car"
 
     def body(way):
@@ -93,13 +108,13 @@ def police(renders, cuts, size):
         return whole
 
     return Vehicle(
-        POLICE_ROWS,
+        police_rows(after),
         cached(body),
         cached(lambda way, lamp: opened(cuts / f"police-{size}" / f"police_car_{way}_{lamp}.png")),
     )
 
 
-def drawn_truck():
+def drawn_truck(after=SHORT):
     """The truck in the game, whose side is drawn heading west and whose other ways are mirrored."""
     import resvg_py
 
@@ -125,18 +140,8 @@ def drawn_truck():
         return whole
 
     return Vehicle(
-        TWO, cached(body), cached(lambda way, lamp: raster(f"fire_engine{views[way][0]}_lamp_{lamp}", views[way][1]))
+        truck_rows(after), cached(body), cached(lambda way, lamp: raster(f"fire_engine{views[way][0]}_lamp_{lamp}", views[way][1]))
     )
-
-
-def larger_truck(renders, cuts, side):
-    def body(way):
-        whole = opened(renders / f"truck-{side}" / "dark" / f"fire_truck_{way}_body.png")
-        whole.alpha_composite(opened(renders / f"truck-{side}" / "dark" / f"fire_truck_{way}_wheels.png"))
-        return whole
-
-    lamp = cached(lambda way, lamp: opened(cuts / f"truck-{side}" / f"fire_truck_{way}_{lamp}.png"))
-    return Vehicle(TWO if side == 2 else FOUR, cached(body), lamp)
 
 
 def beside(pictures, times, gap=0, ground=ROAD):
@@ -236,9 +241,9 @@ def police_sheets(renders, cuts):
     bands.append(
         ("Both as large as on the screen", beside([cars(today, 0.35, 2), cars(larger, 0.35, 2)], 1, 12, PAPER))
     )
-    keep(stacked(bands), "police-car-lights.png")
+    keep(stacked(bands), "police-car-lamps.png")
 
-    names = [turn.removeprefix("bar_").replace("_", " ") for turn in POLICE_ROWS[0][1].split()]
+    names = [turn.removeprefix("bar_").replace("_", " ") for turn in BAR.split()]
 
     def roof(way, frame):
         high = {"east": 0.55, "north-west": 0.62}.get(way, 1.0)
@@ -249,30 +254,36 @@ def police_sheets(renders, cuts):
         stacked(
             [
                 (
-                    "The ten steps of two rounds, 0.1 seconds each, in the game today, 4 times as large",
+                    "The ten turns of two rounds, 0.1 seconds each, in the game today, 4 times as large",
                     steps(today, ways, 0.1, 10, 4, names, roof),
                 ),
                 ("The same at the size to come, twice as large", steps(larger, ways, 0.1, 10, 2, names, roof)),
             ]
         ),
-        "police-car-ten-steps.png",
+        "police-car-ten-turns.png",
     )
 
-    def scene(seconds):
-        small = beside([cars(today, seconds, 2), cars(larger, seconds, 2)], 1, 12, PAPER)
-        return stacked(
-            [
-                ("As large as on the screen: in the game today, and at the size to come", small),
-                ("In the game today, 5 times as large", cars(today, seconds, 5)),
-            ]
-        )
+    fades = (("before: the two before it glow", SHORT), ("now: each fades until it comes on again", FADE))
 
-    clip("police-car-true-speed.webp", scene, 7.0, 0.05)
-    clip("police-car-quarter-speed.webp", scene, 2.0, 0.05, 4)
+    def scene(kept):
+        return lambda seconds: stacked([(caption, cars(vehicle, seconds, times)) for caption, vehicle, times in kept])
+
+    for name, size, folder, times in (
+        ("today", "In the game today, 4 times as large", "1.00", 4),
+        ("to-come", "At the size to come, twice as large", "1.90", 2),
+    ):
+        both = [(f"{size}, {what}", police(renders, cuts, folder, after), times) for what, after in fades]
+        clip(f"police-car-fade-{name}-true-speed.webp", scene(both), 7.0, 0.05)
+        clip(f"police-car-fade-{name}-quarter-speed.webp", scene(both), 2.0, 0.05, 4)
+    halves = [
+        (f"In the game today, 4 times as large: the fade in steps of {what} seconds", police(renders, cuts, "1.00", after), 4)
+        for what, after in (("0.05", FADE), ("0.1", COARSE))
+    ]
+    clip("police-car-fade-steps.webp", scene(halves), 7.0, 0.05)
 
 
 def truck_sheets(renders, cuts):
-    small, two, four = drawn_truck(), larger_truck(renders, cuts, 2), larger_truck(renders, cuts, 4)
+    small, faded = drawn_truck(), drawn_truck(TRUCK_FADE)
 
     def trucks(vehicle, seconds, times):
         return beside([vehicle.at(way, seconds) for way in SHOWN], times)
@@ -289,54 +300,26 @@ def truck_sheets(renders, cuts):
         ("a red one, and blue at the back", 0.3),
     ):
         bands.append((f"The truck in the game today, 6 times as large: {what}", trucks(small, seconds, 6)))
-    for name, vehicle in (("two lamps on each side", two), ("four lamps on each side", four)):
-        for what, seconds in (
-            ("dark", None),
-            ("a white one, and red at the back", 0.05),
-            ("a red one, and blue at the back", 0.45),
-        ):
-            bands.append(
-                (
-                    f"The larger truck, {name}, twice as large, which is its size on the screen: {what}",
-                    trucks(vehicle, seconds, 2),
-                )
-            )
-    keep(stacked(bands), "fire-truck-lights.png")
+    keep(stacked(bands), "fire-truck-lamps.png")
 
-    ways = ("south", "south-east", "north-west")
+    ways, turns = ("south", "south-east", "north-west"), "3 2 4 1".split()
     rounds = [
-        (
-            "The truck in the game today, 5 times as large: a round of four steps, 0.125 seconds each",
-            steps(small, ways, 0.125, 4, 5, TWO[0][1].split()),
-        )
+        (f"A round of four turns, 0.125 seconds each, 5 times as large: {what}", steps(vehicle, ways, 0.125, 4, 5, turns))
+        for what, vehicle in (("A, the short glow", small), ("B, the long fade", faded))
     ]
-    # Around the cab's roof.
-    boxes = {"south": (0, 0.3, 1, 1), "south-east": (0.45, 0.3, 1, 1), "north-west": (0, 0, 0.6, 0.6)}
-
-    def cab(way, frame):
-        return tuple(round(share * (frame.width, frame.height)[n % 2]) for n, share in enumerate(boxes[way]))
-
-    for name, vehicle, row in (("two", two, TWO[0]), ("four", four, FOUR[0])):
-        turns = row[1].split()
-        rounds.append(
-            (
-                f"The larger truck with {name} on each side, twice as large: {len(turns)} steps, {row[0]} seconds each",
-                steps(vehicle, ways, row[0], len(turns), 2, turns, cab),
-            )
-        )
-    keep(stacked(rounds), "fire-truck-steps.png")
+    keep(stacked(rounds), "fire-truck-turns.png")
 
     def scene(seconds):
         return stacked(
             [
-                ("The truck in the game today, 4 times as large", trucks(small, seconds, 4)),
-                ("The larger truck as large as on the screen: A, two lamps on each side", trucks(two, seconds, 2)),
-                ("B, four lamps on each side", trucks(four, seconds, 2)),
+                ("The truck in the game today, 5 times as large: A, the two lamps before it glow", trucks(small, seconds, 5)),
+                ("B, each fades until it comes on again, as on the police car", trucks(faded, seconds, 5)),
+                ("As large as on the screen: A, and B", beside([trucks(v, seconds, 2) for v in (small, faded)], 1, 12, PAPER)),
             ]
         )
 
-    clip("fire-truck-true-speed.webp", scene, 4.0, 0.025)
-    clip("fire-truck-quarter-speed.webp", scene, 1.0, 0.025, 4)
+    clip("fire-truck-true-speed.webp", scene, 4.0, 0.0625)
+    clip("fire-truck-quarter-speed.webp", scene, 1.0, 0.0625, 4)
 
 
 def main():
