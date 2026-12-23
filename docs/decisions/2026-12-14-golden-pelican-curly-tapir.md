@@ -21,6 +21,12 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
 - **The truck backing into a building** is solid from the houses to the curb. Its field and the distance at which it
   ends the day did not move, nor did what the day's rules read of it.
 - **The burnt-out cars** are the four modelled wrecks in turn, each touching the next, as many as fit.
+- **Nothing stands in a parked vehicle, and a vehicle stands in nothing.** The 64 px the day keeps between two places is
+  shorter than a vehicle, so where one of two things is a vehicle their grounds are asked against each other before
+  either is put down (`EventPlan.shares_ground_with()`), the seals' and the region wall's included. Day 10's two vans at
+  her door keep off street trees' pits and lamps' feet.
+- **The raid's men get out beside their van**, before the sliding door or at the back doors, never inside its body. The
+  door is not drawn opening: that is the entry pebbly-egret, which follows this work.
 - **The old drawings are out**, in the archive of rejected graphics (`parked-vehicles-2026-12-23`), with their code.
 - **The ice cream seller and the sewer worker move**, on a clock of their own.
 
@@ -35,6 +41,12 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
   then the neighbor who leaves for work stops short of the door and is gone as one whose way ran out. No way to the
   station is promised to him, and on the last night, when she is sent to that door, it is open. The alternative is a rule
   that keeps the parked vehicles off the door's two tiles every day.
+
+**Asked of the player, not settled.**
+
+- **One crew where there were three.** The player asked for sewer, cable and electricity repair vans (inbox #450 in
+  minty-hedgehog). Only the sewer crew's van is modelled and drawn, on every site; the event is as frequent as before.
+  The cable crew and the power crew are owed until their vans are modelled.
 
 **Tried and rejected.**
 
@@ -51,36 +63,32 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
 
 **Measured.**
 
+- **Vehicles in vehicles**, 16 cities on days 2, 5, 9 and 13, with `main`'s routes out of the alleys (#2725): none, and
+  none that a walk sets out or turns in. One moving van of a seal stands on a loudspeaker's mast, on one of the 64 days
+  (day 9): the seals ask trees and lamps and no mast. With the rule that asks the two grounds taken out, the same days
+  have 84 vehicle pairs and 352 other overlaps.
+- **The ice cream truck stands less often**: 307 on those days, 344 with that rule taken out, so 11% fewer. A truck
+  without room is not given up: every sidewalk of its unit and every tile on it is asked, as for every row, and only
+  then does its marble stay in the bag for a later street. Nothing is tuned.
 - She walks at every parked vehicle along lines 4 px apart, on both kinds of street and both sidewalks, and gets past none
   (`tests/test_sidewalk_is_shut.gd`).
 - The crowd's cars at real size pass the cones, as many as with no van there, with 0.8 px to spare on a street running up
   and 3.9 px on one running across. The unmarked van, the fire truck and the army truck will reach over them on a street
   running up when step J draws them at real size.
-- **The days beside the same city with only the crowd's cars at real size** (#2713 at a18261986), six cities, days 1, 2, 3, 5,
-  7, 9, 10, 11 and 14 (`tests/probes/curly_marmot_days_beside_main.gd`, run with days 5 and 9 added). She reaches 2 to 7% fewer
-  sidewalk tiles (day 1: 71,792 of 83,612, where it was 77,113), because the vehicles stand on them: 5,335 more tiles lie
-  under a body on day 1, and 14 fewer are cut off behind one. Days 9 and 14 have more cut off, 830 for 725 and 6,274 for
-  5,693. The parks and squares, the lessons of the first two walks and the district doors are reached as before.
-- **What a day places** stays within 3% for every row that parks (delivery vans 1,618 to 1,610 over the nine days, ice cream
-  trucks 242 to 238, moving vans 1,546 to 1,532, backing trucks 75 to 76). The burnt-out cars go from 2,283 to 2,046, since a
-  row across a street running across is four and no longer five.
-- **The rig's recorded walk of day 10 on run seed 2 is recorded again.** Its first 33 samples are the same, the way to the
-  mark. From there she goes to the neighbor, whose start is one draw from the sidewalk tiles a set walk from her door, laid
-  round every body: the vans' real ground changes which tiles those are, and the same draw names tile (51, 76) where it named
-  (151, 95).
-- The repair van of day 2's first walk stands one tile further from its junction in the recorded log of
-  `tests/test_observers.gd`, by the rule of the tile beside a junction.
+- **The days beside the same city with only the crowd's cars at real size**, six cities, nine days, counted before the
+  rule that keeps things out of vehicles and before #2725: she reaches 2 to 7% fewer sidewalk tiles, because the
+  vehicles stand on them; parks and squares, the lessons of the first two walks and the district doors as before.
+- **The recorded run log of `tests/test_observers.gd`** differs from `main`'s by what a vehicle covers: on seed 4243
+  day 1's neighbor ends short of the power station's door, a moving van on the sidewalk in front of it. The rig's
+  recorded walks are `main`'s.
 - The warnings' times (`tests/probes/m207_warning_lead.gd`) are the same to the digit.
-
-- **The power station's door** is shut to her on day 2 in 5 of 20 cities, where it is in 2 with only the crowd's cars at
-  real size; on day 14 both its tiles are reached in all 20. In the recorded log of `tests/test_observers.gd` the
-  neighbor's walk on seed 4243 ends one tile short, a delivery van covering the door.
+- **The power station's door** was shut to her on day 2 in 5 of 20 cities, where it was in 2 with only the crowd's cars
+  at real size; on day 14 both its tiles were reached in all 20 (counted before #2725).
 - **Day 7's task van** has thousands of places: in the city of `tests/test_resistance_placement_kinds.gd`, 808 of 13,990
   sidewalk tiles would put it over a fixture's foot and 249 over a street tree's pit. From every walkable point round it
   where she touches it, the guard the hand-over sends has a start.
 
 **Not measured:** what the units draw while she walks, and the routes one by one.
 
-**Left out.** The skip, which has no model and stays a drawing. People beside the moving van: none is modelled. The
-cable and power crews' vans, which are not modelled either, so every repair van is the sewer crew's. A car that hits who
-goes round a van on the street side is sunny-hare's, after the car rule.
+**Left out.** The skip, which has no model and stays a drawing. People beside the moving van: none is modelled. A car
+that hits who goes round a van on the street side is sunny-hare's, after the car rule.
