@@ -302,13 +302,24 @@ fi
 
 # --------------------------------------------------------------- every way out ---
 # What this shell has going, for `on_exit`: the engine of the process being run, the reader of its
-# pipe, its scratch folder, the shard subshells, the staged fixtures and the shards' log folder.
+# pipe, its scratch folder, the staged fixtures and the shards' log folder. The shard subshells are
+# read from the shell's own job table.
 godot_pid=""
 reader_pid=""
 run_dir=""
-shard_pids=()
 staged=()
 work_dir=""
+
+## Whether $1 is the pid of a job of this shell that is still running. A pid is signalled, or taken for
+## the process it was, only while this holds: the shell reaps a child that ends on its own, with or
+## without a `wait`, and the system may then give the pid to anybody.
+still_running() {
+	local job
+	for job in $(jobs -pr); do
+		[[ "$job" != "$1" ]] || return 0
+	done
+	return 1
+}
 
 ## The pids of every process below $1 in the process table, one per line.
 descendants_of() {
@@ -331,7 +342,12 @@ descendants_of() {
 pipe_holders() {
 	[[ -n "$run_dir" && -p "$run_dir/pipe" ]] || return 0
 	if [[ "$(platform_name)" != darwin && -d /proc/self/fd ]]; then
-		find /proc/[0-9]*/fd -maxdepth 1 -lname "$run_dir/pipe" 2>/dev/null | awk -F/ '{ print $3 }' | sort -u
+		# Each link's target is compared as a plain string: `find -lname` would read the path as a
+		# pattern, and a `[` in TMPDIR would then match nothing.
+		find /proc/[0-9]*/fd -maxdepth 1 -type l -printf '%p\t%l\n' 2>/dev/null \
+			| PIPE_PATH="$run_dir/pipe" awk '{ tab = index($0, "\t") }
+				substr($0, tab + 1) == ENVIRON["PIPE_PATH"] { split($0, part, "/"); print part[3] }' \
+			| sort -u
 	else
 		lsof -t -- "$run_dir/pipe" 2>/dev/null
 	fi | grep -vx -e "$$" -e "${reader_pid:-$$}"
@@ -349,7 +365,7 @@ pipe_holders() {
 ## as their parent.
 end_family() {
 	local pids round
-	if [[ -n "$godot_pid" ]] && kill -STOP "$godot_pid" 2>/dev/null; then
+	if still_running "$godot_pid" && kill -STOP "$godot_pid" 2>/dev/null; then
 		pids="$(descendants_of "$godot_pid")"
 		# shellcheck disable=SC2086
 		kill -KILL "$godot_pid" $pids 2>/dev/null
@@ -372,7 +388,7 @@ stop_run() {
 		godot_pid=""
 	fi
 	if [[ -n "$reader_pid" ]]; then
-		kill -KILL "$reader_pid" 2>/dev/null
+		! still_running "$reader_pid" || kill -KILL "$reader_pid" 2>/dev/null
 		wait "$reader_pid" 2>/dev/null
 		reader_pid=""
 	fi
@@ -385,14 +401,13 @@ on_exit() {
 	# A second Ctrl-C must not cut the cleanup short.
 	trap '' HUP INT TERM
 	stop_run
-	# Each shard subshell ends its own engine and removes its own folder on TERM; the log folder
-	# goes after they have.
-	for pid in ${shard_pids[@]+"${shard_pids[@]}"}; do
+	# The jobs still running here are the shard subshells, and a process whose start the signal cut
+	# off from the line recording its pid. Each subshell ends its own engine and removes its own
+	# folder on TERM; the log folder goes after they have.
+	for pid in $(jobs -pr); do
 		kill -TERM "$pid" 2>/dev/null
 	done
-	for pid in ${shard_pids[@]+"${shard_pids[@]}"}; do
-		wait "$pid" 2>/dev/null
-	done
+	wait 2>/dev/null
 	for f in ${staged[@]+"${staged[@]}"}; do
 		rm -f "$f" "$f.uid"
 	done
@@ -519,14 +534,14 @@ run_one_process() {
 			${runner_flags[@]+"${runner_flags[@]}"} > "$run_dir/pipe" 2>&1 &
 	godot_pid=$!
 	started=$SECONDS
-	while [[ -n "$godot_pid" ]] || kill -0 "$reader_pid" 2>/dev/null; do
+	while [[ -n "$godot_pid" ]] || still_running "$reader_pid"; do
 		if log_over_limit "$scratch"; then
 			over=1
 			break
 		fi
 		if [[ -n "$godot_pid" ]]; then
-			if ! kill -0 "$godot_pid" 2>/dev/null; then
-				# Reaped here, so that nothing below signals a pid that is no longer the engine's.
+			if ! still_running "$godot_pid"; then
+				# The shell keeps the status of a child it has reaped.
 				wait "$godot_pid" 2>/dev/null
 				status=$?
 				godot_pid=""
@@ -549,7 +564,7 @@ run_one_process() {
 	fi
 	# With nothing left writing, the reader ends at the pipe's end. A log past the limit is thrown
 	# away, so its reader is not waited for.
-	[[ $over -eq 0 ]] || kill -KILL "$reader_pid" 2>/dev/null
+	[[ $over -eq 0 ]] || ! still_running "$reader_pid" || kill -KILL "$reader_pid" 2>/dev/null
 	wait "$reader_pid" 2>/dev/null
 	reader_pid=""
 	# A process that printed past the limit and ended between two reads is the same failure.
@@ -787,13 +802,11 @@ for ((i = 0; i < SHARDS; i++)); do
 	limit_s="$(_limit_of "$i")"
 	# shellcheck disable=SC2086
 	(
-		shard_pids=()
 		work_dir=""
 		install_traps
 		RUN_TIMEOUT_S="$limit_s" run_one_process ${shard_filters[i]}
 	) > "$work_dir/shard-$i.log" 2>&1 &
 	pids+=("$i:$!")
-	shard_pids+=("$!")
 done
 
 status=0
@@ -802,7 +815,6 @@ for entry in "${pids[@]}"; do
 		status=1
 	fi
 done
-shard_pids=()
 
 # ------------------------------------------------------------------ reporting ---
 
@@ -845,6 +857,9 @@ for ((i = 0; i < SHARDS; i++)); do
 		status=1
 		continue
 	fi
+	# What the shard's run said about a process it killed. A shard with no count has its whole log
+	# printed above.
+	grep -E '^tools/test\.sh: .* still held its output after ' "$log" >&2
 	total_checks=$(( total_checks + ${counted%% *} ))
 	failures_here="${counted#*, }"
 	total_failures=$(( total_failures + ${failures_here%% *} ))

@@ -1027,7 +1027,8 @@ check_that "TEST_SHARD_TIMEOUT_S replaces every shard's limit in --plan" \
 : > "$pt_root/tests/test_a.gd"
 : > "$pt_root/tests/test_b.gd"
 printf 'test_a.gd 1000\ntest_b.gd 1000\n' > "$pt_root/tests/suite_costs.txt"
-lim_tmp="$work_dir/limit-tmp"
+# The `[` holds the search for the run's pipe to comparing paths as text, never as a pattern.
+lim_tmp="$work_dir/limit-tmp[1]"
 lim_pids="$work_dir/limit-pids"
 lim_wait=60
 lim_stub="$work_dir/limit-stub.sh"
@@ -1055,6 +1056,8 @@ case "$STUB_MODE" in
     child) own_session bash -c "$loud" ;;
     orphan) own_session bash -c "$loud"; exit 0 ;;
     quiet-orphan) own_session bash -c "$quiet"; sleep 0.5; exit 0 ;;
+    # The same after a closing line, so that a shard has its count.
+    counted-orphan) own_session bash -c "$quiet"; sleep 0.5; echo "1 checks, 0 failures"; exit 0 ;;
     # One child that holds the output and one that redirected its own, which only the process
     # table connects to the run.
     wait-children)
@@ -1096,6 +1099,7 @@ lim_verdict() {
 
 # $1 label  $2 stub mode  $3 the arguments of test.sh, one word each  $4 log limit in MB
 # $5 what the output must hold  $6 NAPPY_PLATFORM (empty for this machine's own)
+# $7 expected exit status (1 when absent)
 assert_run_ended() {
     local out status started=$SECONDS passed=0
     rm -rf "$lim_tmp" "$lim_pids"
@@ -1105,7 +1109,7 @@ assert_run_ended() {
         TEST_LOG_LIMIT_MB="$4" TEST_ALLOW_PARALLEL_RUN=1 TEST_SHARDS=2 NAPPY_PLATFORM="${6:-}" \
         "$pt_root/tools/test.sh" $3 2>&1)"
     status=$?
-    if [[ $status -eq 1 && "$out" == *"$5"* && -z "$(ls -A "$lim_tmp")" \
+    if [[ $status -eq ${7:-1} && "$out" == *"$5"* && -z "$(ls -A "$lim_tmp")" \
             && $(( SECONDS - started )) -lt $lim_wait ]] && ! lim_alive; then
         passed=1
     fi
@@ -1126,6 +1130,8 @@ assert_run_ended "a silent child the engine left behind is killed" \
     quiet-orphan "test_a" 50 "still held its output"
 assert_run_ended "a silent child a shard's engine left behind is killed" \
     quiet-orphan "--shard 1/2" 50 "still held its output"
+assert_run_ended "the local shards say so when every shard has its count" \
+    counted-orphan "" 50 "still held its output" "" 0
 # macOS reads the pipe's holders through `lsof`, which this machine may have too.
 if command -v lsof >/dev/null 2>&1; then
     assert_run_ended "a printing child left behind is found through lsof, as on macOS" \
