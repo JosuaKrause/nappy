@@ -4,7 +4,7 @@
 comes on while she stands still, and nothing else about it changes. At full dusk and on a later act's day the lit glass is dimmed
 with the rest of the city and reads faintly, most faintly on a lamp whose arm points away (north).
 
-**Source.** Commit `7d37a2a90dba5496038999b75ae9845d281c261b`.
+**Source.** Commit `7d37a2a90dba5496038999b75ae9845d281c261b` (kept by `refs/pull/2652/head`).
 
 **Limits.** Seed 4242, days 3 and 9, one crossing (and a second for the arm pointing north), at the window's 1280 by 720, where the
 world is drawn at twice its size. The light is brought to its moment with `--day-length`, which shortens the day's clock: the
