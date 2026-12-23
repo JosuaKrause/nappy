@@ -9,7 +9,7 @@ Step 6 of the plan (`docs/todo/2026-12-19-spotted-moose/plan.md`, sections 1.2 a
 
 ## A seed's day is dealt differently
 
-The ground the day draws from has lost the tiles the eight poles stand on, so a draw over it can land elsewhere, and what is placed after it with it. The traffic lights stood on the street before this and the day did not keep off them; the plan begins that for them here (`plan.md`, section 1.1, "Rules 5 and 6 begin for a kind with the step that lays it", and step 6, which names the main road's lights). No car and no walker asks for a fixture.
+The ground the day draws from has lost the tiles the poles stand on, up to eight at a crossing (up to four traffic lights and four walk lights), so a draw over it can land elsewhere, and what is placed after it with it. The traffic lights stood on the street before this and the day did not keep off them; the plan begins that for them here (`plan.md`, section 1.1, "Rules 5 and 6 begin for a kind with the step that lays it", and step 6, which names the main road's lights). No car and no walker asks for a fixture.
 
 **The lights move none of the three recorded walks** (`tests/test_route_rig.gd`) on the blocks of downy-bunny (10 tiles by 12, #2625), though some of those days place elsewhere than with neither kind laid. On each walk's own day and run seed, laid one kind at a time:
 
