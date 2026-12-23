@@ -16,9 +16,50 @@ They had said both before: "the dog walker came from above and I was walking hor
 
 **Read as:** the lessons of day 1 come in this order: the food stand, which she passes by changing sides; a lesson of its own that tells her to turn here; then the dog walker, well down the street after the bend.
 
-**Context.** That a thought comes only for what is whole in the picture, ahead on her own side, is on `main` since pull request #2598 (the record grassy-kestrel); neither the page at `/rc/` nor the branch the player tries the bigger city on held it when they said this. What is open is the turn: day 1's lessons are one street along her doorstep's street, a bend, and three more, the dog walker stands after the bend, and nothing on the way tells her to turn there.
+**Their words on a clip of the walk** (the playtest file is `docs/playtests/2026-12-22-azure-sparrow.md`),
+in which the thought to turn came in the junction, on the crosswalk, and the dog walker stood across
+the next crossing; the words stand in the order they were said, all from inbox #2688 in azure-sparrow:
 
-**What it bears on.** The entry feathery-sparrow has the same man: that he stands and looks at the pram, how that looks (inbox #2392 in jolly-otter), and in its step D where he stands and when he is sent. Where and when is settled here, so its step D waits for this entry's design; its drawings of the man who looks do not. The entry itself gets no `after:` line for that, since its other steps do not wait.
+- Direct quote: "so the player would cross the street first and then see that both are blocked so I
+  would do the thought on the other side. then the dog spawns wherever the player walks up".
+- Of the dog walker, direct quote: "the dog should already be walking towards the player when it
+  spawns".
+- Of which sidewalk they meant, direct quote: "not that sidewalk -- the horizontal one"; and, with a
+  drawing of a street that runs up and one that leaves it to the right, direct quote: "to give an
+  example -- the player comes from the bottom right walking left. they will cross the street and not
+  immediately turn upwards".
+- Shown a map of the bend (she walks straight on across the street that runs up, thinks to turn on its
+  far side, walks up, and the dog comes walking on the side she takes) and asked whether the dog may
+  stay quiet at first, direct quote: "that interpretation is correct. the dog quite? what does that
+  mean? it should be walking towards her not standing".
+- Asked whether the first walk may always go down the screen, direct quote: "let's see with the bigger
+  blocks -- up or down shouldn't really matter, no?"
+
+**Read as** (the assistant's reading, not the player's words):
+- She comes along the street she walks on, crosses the crossing street straight on, and on its far
+  side sees both sidewalks of her own street blocked. There, and not before, comes the thought to
+  turn. She does not cross because a sidewalk is blocked.
+- The dog walker comes on whichever sidewalk of the new street she walks, and is already walking
+  toward her from the moment he is there. He does not stand and wait.
+- Whether the dog may be quiet at first, not barking for a moment, is not answered: the word was not
+  understood, and is explained to them.
+- Whether the first walk always goes down the screen waits for the bigger blocks (pull request #2625).
+  Until then it goes either way.
+
+**Context.** That a thought comes only for what is whole in the picture, ahead on her own side, is on
+`main` since pull request #2598 (the record grassy-kestrel). What is open in the game is the turn:
+day 1's lessons are one street along her doorstep's street, a bend, and three more, the dog walker
+stands after the bend, and nothing on the way tells her to turn there.
+
+**The plan** is [plan.md](plan.md), one plan made from two planners' plans; the player's answers at its
+top go before the rest of it. The first item is being built on the branch
+`feature-sandy-quail-she-crosses-then-turns-here`.
+
+**What it bears on.** The entry feathery-sparrow has the same man: that he stands and looks at the
+pram, how that looks (inbox #2392 in jolly-otter), and in its step D where he stands and when he is
+sent. Where and when is settled here, so its step D waits for this entry; its drawings of the man who
+looks do not. The entry itself gets no `after:` line for that, since its other steps do not wait.
 
 **Items.**
-1. [where-the-dog-walker-is-met.md](where-the-dog-walker-is-met.md)
+1. [the-thought-to-turn-past-the-crossing.md](the-thought-to-turn-past-the-crossing.md)
+2. [where-the-dog-walker-is-met.md](where-the-dog-walker-is-met.md)

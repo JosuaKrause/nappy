@@ -1,17 +1,21 @@
 # What is picked from the clip moves in the game
 
-**What the player gets:** now and then something that moves behind a window: what they say yes to in
-the clip. That it is seldom, and in one or two windows on a screen, is proposed, not asked for: their
-word is "sometimes". That the clip and their yes come first is the assistant's reading, which the
-entry's README gives.
+**What the player gets:** all six movements of the clip behind the windows of the houses: the
+television's light, the pot on the stove, the shadow on the shower curtain, the cat, a light that goes
+on and off, and the curtains at a window that stands open.
 
-**The player's words it rests on:** "(and maybe some animation sometimes, too?)" (inbox #2619 in
-merry-alpaca) and "I'm thinking tv flickering, pot boiling on the stove, silhouette on the shower
-curtain" (inbox #2679 in fluffy-chipmunk).
+**How they run** (the assistant's reading of the player's words, which the entry's README quotes):
+- The television, the pot, the shadow, the cat and the curtains loop without a break.
+- A window's light goes on or off at random moments.
 
-**What it waits on:** the player's yes to the clip, and houses whose windows show these rooms, which
-is the entry silky-badger's (the houses deal their windows from the rooms) and step N of the entry
-sandy-penguin's (the new fronts on the houses).
+**The player's words it rests on:** "A B C D E F all look good. the light one is a bit borderline since
+who would turn on/off their light constantly", "no, I'm not saying the loop should only play once. we
+can let it loop. the light flip we can randomly let it happen" and "all the other ones can just keep
+looping" (inbox #2687 in azure-sparrow).
+
+**What it waits on:** houses whose windows show these rooms, which is the entry silky-badger's (the
+houses deal their windows from the rooms) and step N of the entry sandy-penguin's (the new fronts on
+the houses).
 
 **How** (proposed, not asked for): a node of its own over the front for each moving window, given to
 one or two windows near the view and taken from one that leaves it, so that the front is not drawn

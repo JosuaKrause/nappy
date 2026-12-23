@@ -1,11 +1,25 @@
-# Two cages go, and those that stay match their house
+# Two cages go, and those that stay are modelled as real ones and match their house
 
-**The player's words** are in the entry's README (inbox #2658 in silky-bison).
+**The player's words** are in the entry's README (inbox #2658 in silky-bison, inbox #2676 in round-heron, inbox #2686 in azure-sparrow).
 
-**What it is:** `_top` and `_white` go, with their pictures, rows, shares and checks, and no cage has its machine at the head of the window. The box at the foot, the mesh and the bellied bars stay. The bars of each are of the style of the bars at the house's other ground-floor windows. No part of the mesh's box, or of the box at the foot, shows beside the window's opening, on neither side: in the picture of a bay 64 px wide the opening lies in columns 19 to 44, where the mesh reaches from 17, the box at the foot from 17 to 46, and the original cage from 16 to 47. The bellied bars swing out at their foot to the same 17 to 46; the player found them "okay" but for the style, so they may keep that.
+**What it is:** `_top` and `_white` go, with their pictures, rows, shares and checks, and no cage has its machine at the head of the window. The box at the foot, the mesh and the bellied bars stay. The bars of each are of the style of the bars at the house's other ground-floor windows.
 
-**Proposed, not asked for:** the cages change and not the other windows, so the thick gray bars are the one style of bars there is, since every barred room would need a second picture otherwise; the mesh takes the same gray for its frame and its diamonds; the little hearts of the bellied bars go with the thin bars; the shares of the two that go fall to the three that stay by their weights.
+**How a cage is made** (the assistant's reading of their words):
+- It is modelled in three dimensions by real distances, and the game's picture is rendered from the model. No size and no place in the model is chosen by looking at the picture.
+- Seen from straight in front, the cage stays within the window's width, close round the machine, which may be smaller so that it fits. Toward the street the machine and its cage stand out, however that lands in the picture.
+- The box at the foot has a level bar across its top, over the machine.
+- The mesh has a level bar that supports it.
+- The level bars of the bellied cage stand at even distances along the bars themselves, not so that they look even in the picture.
 
-**Shown to the player** before a house in the game draws them: each cage beside a barred window of the same house, before and now, large and at the game's size.
+**Shown to the player:** the three models first, and the game's pictures are rendered from them after their yes to the shape. That order is proposed, not asked for. Before a house in the game draws them, each cage is shown beside a barred window of the same house, large and at the game's size.
+
+**Where it stands:** pull request #2675 holds the models, shown to the player and not yet answered. Its installed pictures are of an earlier try that the player turned down, so it does not merge before new ones are rendered.
+
+**Open:**
+- Their yes to the shape of the three models.
+- How many level bars there are, which follows from the distance between them: the player gave none.
+- Gray, like the bars at the other windows, or black for the bellied cage alone. It was put to them with the picture of the fourth try and is not answered.
+
+**Proposed, not asked for:** the cages change and not the other windows, so the thick gray bars are the one style of bars there is, since every barred room would need a second picture otherwise; the mesh takes the same gray for its frame; the little hearts of the bellied bars go with the thin bars; the shares of the two that go fall to the three that stay by their weights.
 
 **Files:** the model and its sheets, `art/illustrated/house-fronts/`, `CityKit`, `src/city/cooling_machines.gd`, `tests/test_city_kit.gd`, `tests/test_cooling_machines.gd`. **illustrated-png**, **designing-classes**, **writing-tests** and **verify** govern them.

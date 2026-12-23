@@ -1,9 +1,31 @@
-# Where the dog walker is met, and what gives her a reason for every turn
+# The dog walker comes walking toward her on the side she takes
 
-**The player's words** are in the entry's README (inbox #2662 in silky-bison).
+**The player's words** are in the entry's README (inbox #2662 in silky-bison, inbox #2688 in
+azure-sparrow).
 
-**What it is:** a design first (`plan.md` in this folder once it is signed), then the build. It answers where the dog walker, the food stand and she are, when the thought comes and how long she has, for the four shapes of day 1's walk, with him well down the street after the bend; the lesson that tells her to turn here, which comes after the food stand and before him: what goes up, when, how it points and when it goes; whether the later corners of the two tutorial days need the same; and whether the van, the man who shouts and day 2's lessons have the same fault.
+**What the player gets:**
+- After the turn he comes on whichever sidewalk of the new street she walks.
+- He is already walking toward her from the moment he is there: "it should be walking towards her not
+  standing" (inbox #2688 in azure-sparrow). He does not stand at the curb and wait.
+- He is well down the street ("I would place the dog further down", inbox #2662 in silky-bison), and
+  is seen before any thought about him.
 
-**Offered and answered:** the assistant's idea that he comes round the corner toward her, onto the street she is walking. The player answered it with "I would place the dog further down", so he does not come from the corner.
+**Offered and answered:** the assistant's idea that he comes round the corner toward her, onto the
+street she is walking. The player answered it with "I would place the dog further down", so he does
+not come from the corner.
 
-**Governed by** **city**, **events**, **cues** and **writing-tests**; it touches `TutorialGround`, `TutorialLessons` and `EventDirector`.
+**Picks, open to the player's overturn:** the thought "That dog is about to bark. I'll cross the
+street."; that he comes into the picture walking with a crosswalk beside or before her when the thought
+comes, and as much time to read and cross as can be had; that he is never seen appearing.
+
+**Open:** whether the dog may be quiet, not barking, for a moment at first, in the tutorial alone.
+Asked, the player did not understand the word ("the dog quite? what does that mean?", inbox #2688 in
+azure-sparrow); it is explained to them and not answered. The figures in [plan.md](plan.md) are for a
+man who stands, so they do not hold: the walk is measured with him walking, with the dog loud from the
+start and with a dog that is quiet for its first moment in the picture.
+
+**Where it stands:** built after the thought to turn, and after pull requests #2625 (the bigger blocks)
+and #2627 (the cyclist) are in, which change the same places. That order is the plan's.
+
+**Governed by** **city**, **events**, **cues** and **writing-tests**; it touches `TutorialRoute`,
+`TutorialLessons` and `EventDirector`.
