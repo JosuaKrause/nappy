@@ -141,7 +141,9 @@ func _test_a_conversation_prices_by_the_babys_state(t: TestRunner) -> void:
 		var sets: Array[ExcitementSources] = [manager.excitement_sources()]
 		world.use_excitement_sources(sets)
 		manager.use_player(stroller)
-		stroller.global_position = at
+		# Beside her and not on her: she stops her from there, and a walk into her once she has talked is
+		# a bump of its own (`EventBump`).
+		stroller.global_position = at + Vector2(0.0, 2.0 * Tuning.BUMP_CLEAR_RADIUS)
 
 		if not awake:
 			baby.force_sleep()

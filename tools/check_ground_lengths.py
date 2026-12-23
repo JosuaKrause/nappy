@@ -246,6 +246,8 @@ STILL_TO_DO: dict[str, str] = {
     "src/crowd/car_strategy.gd": CROWD,
     "src/crowd/car_turn.gd": CROWD,
     "src/crowd/crowd.gd": CROWD,
+    "src/world/bump.gd": CROWD,
+    "src/events/simulation/behaviours/event_bump.gd": CROWD,
     "src/crowd/crowd_excitement.gd": NOISE,
     "src/crowd/crowd_sources.gd": NOISE,
     "src/crowd/lane_mover.gd": CROWD,

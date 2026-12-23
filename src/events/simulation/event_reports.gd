@@ -60,6 +60,11 @@ func tell_passer_by_taken() -> void:
 	if _bus:
 		_bus.passer_by_taken.emit()
 
+## She walked into an event's figure, standing at `at`: a bump like one into the crowd.
+func tell_crowd_bumped(at: Vector2) -> void:
+	if _bus:
+		_bus.crowd_bumped.emit(at)
+
 # ----------------------------------------------------------------- a charge ---
 
 func tell_pursuit_warned(id: String) -> void:
