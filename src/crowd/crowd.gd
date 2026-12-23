@@ -772,8 +772,11 @@ func _advance_the_world(delta: float) -> void:
 		_map.course_keepers().gather()
 	if _signals:
 		_signals.advance(delta)
-	_curbs.refresh()
-	_gap.refresh()
+	# Both are made in `setup()`, and a crowd can tick before it, as a stand-in of a task scene's rig does.
+	if _curbs:
+		_curbs.refresh()
+	if _gap:
+		_gap.refresh()
 	# A no-op on every frame but the one after a seal moves — see `CrowdPockets.refresh()`. Beside
 	# the signal clock rather than inside `space_out_the_traffic()`, since it is a fact about the
 	# day's map that both kinds read and not part of resolving a queue.

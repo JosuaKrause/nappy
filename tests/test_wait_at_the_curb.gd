@@ -39,6 +39,7 @@ func run(t: TestRunner) -> void:
 	_test_the_days_end_gives_the_places_back(t)
 	_test_setting_out_on_red_gives_the_place_back(t)
 	_test_stepping_onto_the_road_gives_the_place_back(t)
+	_test_a_crowd_ticks_before_its_setup(t)
 
 ## The first seed from `from` on whose walker heeds the light, or does not.
 func _a_seed(heeds: bool, from := 1) -> int:
@@ -430,3 +431,10 @@ func _test_stepping_onto_the_road_gives_the_place_back(t: TestRunner) -> void:
 	_run_with(crowd, places, STEP)
 	t.check(_short(walker) < 0.0 and not _is_held(places), "on the road he holds none")
 	free_crowd(crowd)
+
+## A crowd that has had no `setup()` has no curbs and no gap, and its tick asks neither: an error here fails the run.
+func _test_a_crowd_ticks_before_its_setup(t: TestRunner) -> void:
+	var crowd := Crowd.new()
+	crowd.step(STEP)
+	t.check(crowd.agent_count() == 0, "a crowd with no setup ticks, with nobody in it")
+	crowd.free()
