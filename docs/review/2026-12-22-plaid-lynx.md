@@ -8,3 +8,4 @@
 
 - **Should a machine go through the wall under a window in some columns?** About one cooled column in seven has its machines under the windows, with a grille on the first floor over the ground one.
 - **Is each of the three that stay as often as you want it?** Of the houses with cages today a third each have the box at the foot and the mesh, and about a tenth the bellied bars (the builder's pick).
+- **Do the iron hearts on the glass read, or should they go?** On dark glass they are faint. bouncy-rabbit proposes that they go with the thin bars, when the bellied cage gets the bars of the house's other windows.

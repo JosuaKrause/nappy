@@ -1,10 +1,10 @@
-# Playtest silky-bison — The lamps light the ground, the window moves and not the room, the map of the street things, the AC cages, the riot van's two men at once, the siren lights, the tutorial's dog walker, and posters in one row
+# Playtest silky-bison — The lamps light the ground, the window moves and not the room, the map of the street things, the AC cages, the riot van's two men at once, the siren lights, the tutorial's dog walker, posters in one row, and the smoke of a burning house
 
 2026-12-22.
 
-Eight notes from the session chat, filed from the inbox: the player's words on the street lamps (#2655), on the rooms behind the windows (#2656), on the map of the things of the streets (#2657), on the cages round the cooling machines (#2658), on the clip of the riot van's door (#2659), on the siren lights of the fire truck and the police car (#2661), on the lesson with the dog walker (#2662), and on how posters hang (#2663). All that is quoted from the player is each note's `>` lines; the rest is the assistant's. "#2231" is the pull request page on which the player is shown the new pictures and clips.
+Ten notes from the session chat, filed from the inbox: the player's words on the street lamps (#2655), on the rooms behind the windows (#2656), on the map of the things of the streets (#2657), on the cages round the cooling machines (#2658), on the clip of the riot van's door (#2659), on the siren lights of the fire truck and the police car (#2661), on the lesson with the dog walker (#2662), on how posters hang (#2663) and how many (#2664), and on the smoke of a burning house (#2665). All that is quoted from the player is each note's `>` lines; the rest is the assistant's. "#2231" is the pull request page on which the player is shown the new pictures and clips.
 
-**What they become:** four are entries of their own: #2658 is bouncy-rabbit (the AC cages match the house's other bars and stay within their window), #2659 is minty-squirrel (two who get out of a vehicle are there at once, and its door shuts before they run), #2661 is lilac-lemur (the siren lights after the photographs), and #2662 is sandy-quail (the tutorial's dog walker is met on the street she is already walking). The other four are the player's word on work whose pull request is open, and are to be built there before the merge: #2655 in spotted-moose's step on the lamps (#2652), #2656 in silky-badger's (the rooms behind the windows, #2629), #2657 in spotted-moose's step on the owner of the fixed things (#2654), #2663 in sandy-penguin's (the houses in the game on the new fronts, #2638), which also builds polite-moose.
+**What they become:** four are entries of their own: #2658 is bouncy-rabbit (the AC cages match the house's other bars and stay within their window), #2659 is minty-squirrel (two who get out of a vehicle are there at once, and its door shuts before they run), #2661 is lilac-lemur (the siren lights after the photographs), and #2662 is sandy-quail (the tutorial's dog walker is seen before he is thought of, and no turn is without a reason). The other six are the player's word on work whose pull request is open, and are to be built there before the merge: #2655 in spotted-moose's step on the lamps (#2652), #2656 in silky-badger's (the rooms behind the windows, #2629), #2657 in spotted-moose's step on the owner of the fixed things (#2654), #2663, #2664 and #2665 in sandy-penguin's (the houses in the game on the new fronts, #2638), which also builds polite-moose.
 
 ## #2655
 
@@ -140,6 +140,10 @@ Eight notes from the session chat, filed from the inbox: the player's words on t
 
    The light bars of the fire truck and the police car are modelled anew after the reference photographs, so that they read as siren lights and not as colored blocks. Whether they flash while the siren sounds is not asked.
 
+4. **The assistant's comment:**
+
+   Filed in #2660. From here on the playtest file is the record; a later thought is a new note.
+
 ## #2662
 
 1. **Context** (the assistant's):
@@ -170,6 +174,10 @@ Eight notes from the session chat, filed from the inbox: the player's words on t
 
    Not at the corner. Two readings are open and the player is asked which: further along the street she is walking, so that he is ahead of her well before any corner; or later on the way, well down the street after the bend, so that she has turned long before she meets him.
 
+8. **The assistant's comment:**
+
+   Filed in #2660. From here on the playtest file is the record; a later thought is a new note.
+
 ## #2663
 
 1. **Context** (the assistant's):
@@ -191,3 +199,35 @@ Eight notes from the session chat, filed from the inbox: the player's words on t
 5. **Read as:** (the assistant's interpretation, not the player's words)
 
    Posters hang in one row, on every day and in every place, the boarded doors among them; that there are fewer of them is accepted.
+
+6. **The assistant's comment:**
+
+   Filed in #2660. From here on the playtest file is the record; a later thought is a new note.
+
+## #2664
+
+1. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, right after the words that posters hang in one row (inbox #2663 in silky-bison), on the new houses of pull request #2638, in which every window stays and posters hang only in the gaps and on boarded windows and doors. "My earlier comment" is inbox #563 in busy-quail (2026-10-04): "the poster density should be higher -- on the first day with posters it's very hard to find one -- increase the probability throughout -- even the end doesn't have many posters", which the assistant had read as asking for no fewer posters than main has.
+
+2. **The note.**
+
+   > my earlier comment about density of posters obviously doesn't apply anymore since the fundamentals have changed
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   Inbox #563 in busy-quail is withdrawn for the new houses: no count of posters is owed there, and none is compared with main's.
+
+## #2665
+
+1. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, unprompted, of a burning house; which picture or build was meant is not said. Looked up afterwards: in the picture of the fire on the new fronts (`docs/evidence/crisp-toad-the-fire-in-the-new-fronts-2026-12-22/beside.webp`) the smoke along the wall begins with a hard edge at the upper side of the roof's ledge, as if it rose behind it, while the flames of the same windows lick over the ledge; on the old front beside it the smoke begins on the wall. On the new houses in the game (pull request #2638) the smoke reaches 4 px below the wall's head and so begins on the ledge, with clear wall between it and the windows it comes from. The notched top edges of the public buildings are not on those houses yet.
+
+2. **The note.**
+
+   > hmm, can it be that the smoke is hidden behind the wall or crenelations?
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The smoke that comes out of the windows rises in front of the wall, of the ledge and of a notched edge, from the window's head on. Only the smoke of the fire on the roof rises behind the front's edge.
