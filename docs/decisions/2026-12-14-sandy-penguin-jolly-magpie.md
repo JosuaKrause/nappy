@@ -19,15 +19,14 @@ Step N of the entry's plan (`docs/todo/2026-12-14-sandy-penguin/plan.md`, sectio
 - **Draw calls a frame**, walking for fifteen seconds, the mean of three runs: day 1 45 for 46, day 6 56 for 44, day 14 66 for 65. The most in one frame is 74 for 72.
 - **The fire** (`docs/evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/measures/`): on a front of ten tiles and three floors it blends 0.52 of a screen for 0.34, with 23 pictures for 30; on one of two floors 0.36 for 0.28, on one floor 0.18 for 0.27. On the widest front of the city, 29 tiles, it is 1.28 for 0.58, one screen drawn over once and a quarter. It is left as it is.
 - **The start of a day**, headless, the least of three or four boots taken in turn on a busy machine: day 1 2.45 s for 2.33, day 6 2.60 for 2.57.
-- **Pages in memory**, beside `main` at d34e2994d: 13 held from the start for 11, 41.8 MiB for 30.1, 11.7 more. The page of the fronts is 5.5 and that of their fire 7.6; about 3.3 of the two together are the stone of a public building and the fire in it (pebbly-sparrow), which no house wears yet.
+- **Pages in memory**, beside `main` at 69d27fb99: 13 held from the start for 11, 43.4 MiB for 30.3, 13.1 more. The page of the fronts is 7.1, the rooms and cages on it, and that of their fire 7.6; about 3.3 of the two together are the stone of a public building and the fire in it (pebbly-sparrow), which no house wears yet.
 - **Not measured:** a frame's time, since other work ran on the machine, and anything on a phone.
 
 **Checks that went, and what holds each behavior now.** The replays of a front's random streams and of the old rolls (`tests/test_ground_floor.gd`) were a copy of the code: a house built again on its lot is the same house, and the rules the rolls serve are asked of the front drawn (escapes apart, none on her block, everything in the open, no two windows alike). The recorded roofs of two houses (`tests/test_city_buildings.gd`) were output kept: the rule beside them stays, that a roof's things stand on its interior. The torn sheets' composing and the four counts of `FrontGrid` nothing in the game asked went with their code. The fire of `clip-2.webp` window by window (`tests/test_building_fire.gd`) was a front of tile-wide bays; its rules are held one by one. Day 8's arrow may stand on the front behind the shell where no ground at the door can be reached, and the run log says so: the way in lies there, and one tested city meets it.
 
 **Picks, open to the player's overturn.**
 - The three brick colors, darkened so that people and danger marks read before them.
-- Tall windows on 45% of the houses; cooling machines in 25% of the columns of windows, on 75% of their floors; a column keeps its kind of room half the time.
-- With the power out the lamp's and the kitchen's window show the plant, the books' the cat, the blind's the curtains, since those rooms have no dark picture of their own.
+- Tall windows on 45% of the houses; cooling machines in 25% of the columns of windows, on 75% of their floors; a kitchen and a bathroom keep to their column four times in five, a living room and a bedroom half the time (the record silky-badger has the rest of the dealing's picks).
 - Where a fire escape hangs in a house's first bay the rain pipe there is left out.
 - Only the smoke of the fire on the roof rises behind the front's edge: the assistant's reading of the words on the smoke, which do not say it. The windows' smoke is drawn behind the flames of the hole in the roof, so that they stay in sight.
 
@@ -39,4 +38,6 @@ Step N of the entry's plan (`docs/todo/2026-12-14-sandy-penguin/plan.md`, sectio
 
 **Tried and rejected.** One window style for a house, as the old fronts had: the player's words above. The dark of a power cut as a tint over the lit pictures: a lit room stays lit under a tint. The fire's smaller pictures stretched to the new windows.
 
-**Left to entries of their own:** more kinds of rooms (silky-badger), cages (plaid-lynx), stone below brick (pebbly-sparrow), and the escape's hallways, which still belong to a taller house (azure-bison). **Open in the plan's step N:** the rest of the carved stone on the public buildings, the heads, the eagles and the notched edge that go with a relief, and the entrances with a window over them.
+**The rooms and the cages** are on these houses: every window shows a room `WindowDeal` deals from `WindowRooms` (the record silky-badger), dark with the power out, and a cooled window of a ground floor wears one of the three cages, one kind to a house (the record bouncy-rabbit).
+
+**Left to entries of their own:** what moves in the rooms (busy-goose), the machines through the wall (plaid-lynx), stone below brick (pebbly-sparrow), and the escape's hallways, which still belong to a taller house (azure-bison). **Open in the plan's step N:** the rest of the carved stone on the public buildings, the heads, the eagles and the notched edge that go with a relief, and the entrances with a window over them.

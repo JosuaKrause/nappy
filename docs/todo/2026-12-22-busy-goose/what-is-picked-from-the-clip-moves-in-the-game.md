@@ -13,9 +13,8 @@ who would turn on/off their light constantly", "no, I'm not saying the loop shou
 can let it loop. the light flip we can randomly let it happen" and "all the other ones can just keep
 looping" (inbox #2687 in azure-sparrow).
 
-**What it waits on:** houses whose windows show these rooms, which is the entry silky-badger's (the
-houses deal their windows from the rooms) and step N of the entry sandy-penguin's (the new fronts on
-the houses).
+**Where it goes in:** the houses wear the rooms (`tools/decisions.sh silky-badger`), so nothing holds
+this. The windows of one room of two have one light between them (`WindowDeal.lights_with()`).
 
 **How** (proposed, not asked for): a node of its own over the front for each moving window, given to
 one or two windows near the view and taken from one that leaves it, so that the front is not drawn
