@@ -32,9 +32,15 @@ const LINE_COLOR := Color(1.0, 1.0, 1.0, 0.85)
 
 ## The outlines' width, in world pixels.
 const LINE_WIDTH := 1.25
-## How fast the pattern slides north, in world pixels a second: toward the sea wall, whose splashes are the outlines
-## that come up to it (`SeaWallWater`). A cell only breathes where it stands, so without it hardly any would come.
+## How fast the pattern slides north, in world pixels a second, taken over a whole surge: toward the sea wall, whose
+## splashes are the outlines that come up to it (`SeaWallWater`). A cell only breathes where it stands, so without it
+## hardly any would come.
 const INFLOW := 5.0
+## How far the slide swings along its sine, as a share of `INFLOW`, and the seconds from one push to the next: the
+## water pushes in and then eases off *(inbox #2696: "yes on the water")*. At 1 it comes to a stop between two pushes
+## and pushes at twice `INFLOW`, and never draws back.
+const SURGE := 1.0
+const SURGE_PERIOD := 5.0
 
 var _lines: ShaderMaterial
 ## Every material that draws the pattern, the tile's own first: they share its cells, its colours and its clock.
@@ -71,6 +77,8 @@ static func _give_the_water(drawing: ShaderMaterial) -> void:
 	drawing.set_shader_parameter("wrap_cells", CELLS)
 	drawing.set_shader_parameter("line_width", LINE_WIDTH)
 	drawing.set_shader_parameter("inflow", INFLOW)
+	drawing.set_shader_parameter("surge", SURGE)
+	drawing.set_shader_parameter("surge_period", SURGE_PERIOD)
 	drawing.set_shader_parameter("base_color", BASE_COLOR)
 	drawing.set_shader_parameter("line_color", LINE_COLOR)
 
