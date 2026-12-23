@@ -17,6 +17,8 @@ extends RefCounted
 ## - `tree`, every branch's routes cell by cell, the tree's cells, its streets, rim, gaps, junctions
 ##   and end tiles;
 ## - `corridor`, how far off the routes every tile is;
+## - `parks`, for every calm area the streets it is entered from and the fence that would shut it, run by run
+##   (`ParkClosure.fence()`, which day 12's cordon tapes along too);
 ## - `closures`, the streets the day closes and how;
 ## - `seals`, every seal's body, where it stands and its row.
 ##
@@ -79,9 +81,9 @@ func _print_a_day(map: CityMap, walks: TutorialWalks, day: int) -> void:
 	for plan in seals:
 		bodies.append("%s %s %s %s %s" % [plan.row_id(), plan.placed_at(), plan.body_at(),
 				plan.faces(), plan.blocking_radius()])
-	print("RF %d %d | grid %d | flood %d | tree %d (%d branches) | corridor %d | closures %d (%d) | seals %d (%d)"
+	print("RF %d %d | grid %d | flood %d | tree %d (%d branches) | corridor %d | parks %d | closures %d (%d) | seals %d (%d)"
 			% [map.city_seed(), day, _grid_of(map), _floods_of(map, day), _tree_of(tree),
-			tree.branches().size(), _corridor_of(map, tree), hash(shut), shut.size(),
+			tree.branches().size(), _corridor_of(map, tree), _parks_of(map), hash(shut), shut.size(),
 			hash(bodies), bodies.size()])
 
 func _grid_of(map: CityMap) -> int:
@@ -134,6 +136,17 @@ func _corridor_of(map: CityMap, tree: RouteTree) -> int:
 		depths.append(corridor.depth(tile))
 		depths.append(1 if corridor.carries_a_route(tile) else 0)
 	return hash(depths)
+
+func _parks_of(map: CityMap) -> int:
+	var said: Array = []
+	for area in ClosurePlanner.calm_areas(map):
+		said.append(area.block)
+		for segment in area.access:
+			said.append(segment.key())
+		for run in ParkClosure.fence(map, area.block):
+			said.append_array([run.street_key(), run.outward(), run.start_turns_a_corner(),
+					run.end_turns_a_corner(), run.barrier_width(), run.mouth_centres(map), run.posts(map)])
+	return hash(said)
 
 func _print_the_escape(map: CityMap) -> void:
 	var walk := FinalePlanner.route(map)
