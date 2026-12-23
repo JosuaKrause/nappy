@@ -59,6 +59,7 @@ func run(t: TestRunner) -> void:
 	_test_the_robber_catches_her_by_coming_round_the_corner(t)
 	_test_a_man_put_down_beside_her_leaves_room_to_answer_his_hand(t)
 	_test_he_is_at_her_only_within_his_lunge_of_her(t)
+	_test_a_held_notice_runs_out_at_the_stand_off(t)
 	_test_a_dog_shut_off_from_her_stares_and_turns_away(t)
 	_test_a_dog_led_against_a_barrier_goes_round_it_by_a_short_way(t)
 	_test_a_dog_takes_no_way_round_that_is_long_or_out_of_her_view(t)
@@ -1730,6 +1731,25 @@ func _view_of(map: CityMap, tiles: Rect2i) -> VisibleView:
 	var view := VisibleView.new()
 	view.look(Rect2(corner, Vector2(tiles.size) * size), null)
 	return view
+
+## **Its lunge held by the barrier and at rest at its stand-off, its notice still runs out**, and it comes round to her: a
+## stand-off closed to lands a few millionths to either side of it, which counts as at it and not as inside it. She
+## stands 4px short of a tile's middle and it starts 170px off, where it comes to rest a hair inside.
+func _test_a_held_notice_runs_out_at_the_stand_off(t: TestRunner) -> void:
+	var map := _barred_map(14)
+	var where := WhereSheIs.new()
+	var her := map.tile_to_world(Vector2i(23, 12)) + Vector2(-4.0, 0.0)
+	where.tell(her, Vector2.INF, _view_of(map, Rect2i(8, 4, 26, 16)))
+	var row := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
+	var dog := _instance(t, row, her + Vector2(-170.0, 0.0), PackedVector2Array(), map, where)
+	var nearest := INF
+	for i in int(8.0 / STEP):
+		dog.step(STEP)
+		nearest = minf(nearest, dog.global_position.distance_to(her))
+		if nearest < Tuning.TILE_SIZE:
+			break
+	t.check(nearest < Tuning.TILE_SIZE, "a dog held at its stand-off by a barrier comes round to her (%.0fpx)" % nearest)
+	dog.free()
 
 ## The dog that waits on the map does not notice her through the barrier, however near she stands.
 func _test_a_dog_that_waits_does_not_take_up_the_chase_through_a_barrier(t: TestRunner) -> void:

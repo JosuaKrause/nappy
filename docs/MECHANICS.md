@@ -736,6 +736,10 @@ The rules, and they are separable:
   road, and the far one faster. Against the wall she holds nobody, and the cars beside her still slow down a little. **If
   she steps out in front of it, it stops where it is, on the paint too**, and goes on once she is out of its way. A car that
   stands on the paint for a moment is the lesser fault: the other way is a car that reaches her with no warning she could use.
+- **One she comes up on from behind drives on** (`CarStrategy._would_brake_into_her()`): where it is on no turn, she runs
+  faster than it drives, mostly along its way, and could touch it before it could stand, braking would only put its front
+  where she runs. Somebody who steps off a curb goes mostly across its way, so for her it brakes as above, and so does a
+  car that turns, whose way is not where it heads.
 - **Where she wants to cross ground on its way, it waits before the junction** (`WayPastHer.holds_before_the_junction()`), at
   its line, which is also the near crosswalk's, and gives the junction up meanwhile: one car standing in the
   box stops every street that meets in it, and then the junctions their queues reach back to. One already in the box goes

@@ -300,7 +300,7 @@ func pause_a_held_notice(delta: float) -> void:
 		return
 	if _figure.chase_age() - delta >= _figure.notice_time():
 		return
-	if _figure.place().distance_to(her) < _figure.charge_radius():
+	if _figure.place().distance_to(her) < _figure.charge_radius() - _AT_THE_STAND_OFF:
 		_figure.hold_the_notice(delta)
 
 ## **Whether he is at her**: coming for her, his notice over, and within his lunge of her

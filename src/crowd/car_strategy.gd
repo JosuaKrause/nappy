@@ -52,6 +52,9 @@ const HORN_HALF_WIDTH := Tuning.CAR_STRIKE_HALF_WIDTH * 2.0
 ## stop dead. It goes past her at least this fast or not at all: braking down to nothing beside her instead, it takes ten
 ## seconds and more over a crosswalk she stands near the edge of, and the street behind it waits for as long.
 const CRAWLS_AT := 30.0
+## How many times as much along its way as across it she goes, at the least, for a car to take her as coming up from
+## behind (`_would_brake_into_her()`): within some 40 degrees of its heading.
+const COMES_ALONG := 1.2
 
 ## The deceleration a car *aims* at when it eases up to a stop line, as opposed to `Tuning.CAR_BRAKE`,
 ## which is the hardest it can push. Giving way has to be **visible from the kerb**, which is why
@@ -497,10 +500,25 @@ func way_past(her: HerOnTheStreet) -> WayPastHer:
 		return WayPastHer.behind_one_that_stands() if queues else WayPastHer.new()
 	var way := its_way()
 	var answer := WayPastHer.of(way, _touch, _brakes, her.ground(), her.going(), near)
+	if answer.pace() < speed - 1.0 and _would_brake_into_her(her):
+		return WayPastHer.new()
 	# One that has no pace at all stands whatever else is asked.
 	if sets_off and answer.pace() > 0.0:
 		answer.ask_to_set_off(way, _touch, her.ground(), her.going(), reach)
 	return answer
+
+## **Whether braking would only put its front where she runs**: she comes up from behind it, faster than it drives and
+## mostly along its way (`COMES_ALONG`), and could touch it before it stands. Then it drives on, and she is left behind
+## its front. Somebody who steps off the curb goes mostly across its way, and is not meant. **Only of a car on no turn**:
+## the way of one that turns is not where it heads now, so "behind it" says nothing of where its front will be.
+func _would_brake_into_her(her: HerOnTheStreet) -> bool:
+	var speed := _mover.speed()
+	var heading := _mover.heading()
+	var along := her.going().dot(heading)
+	return _lane.turn() == null and speed > CRAWLS_AT and along > speed \
+			and along > COMES_ALONG * absf(her.going().dot(heading.orthogonal())) \
+			and (her.ground().middle() - _mover.position).dot(heading) < 0.0 \
+			and _brakes.stands_after(speed) > _touch.seconds_until_touched(_mover.position, heading, her.ground(), her.going())
 
 ## Ground that holds all it will drive over (`its_way()`), without laying its arc: no place of an arc is further than half
 ## its length from one of its ends.

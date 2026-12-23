@@ -1,8 +1,8 @@
 extends "res://tests/crowd_street_rig.gd"
 ## `CarStrategy`, what a crowd car does about the things on its road: it stops short of a zebra
 ## somebody waits at unless it is too close to stop, in which case it clears the paint (the commit
-## rule), and it stops for an event figure in its own lane and not for one in the lane beside it, however
-## long the figure is.
+## rule), it does not brake its front into somebody who comes up from behind it, and it stops for an
+## event figure in its own lane and not for one in the lane beside it, however long the figure is.
 ##
 ## A car's strategy is the part of the car that reads its lane, its mover and the map, so each case
 ## stands one real car on a hand-drawn map of nothing but streets (`tests/fixtures/street_map.gd`; no
@@ -20,6 +20,7 @@ const CORRIDOR := 2
 func run(t: TestRunner) -> void:
 	_test_a_car_too_close_to_stop_clears_the_zebra_she_waits_at(t)
 	_test_a_car_with_room_stops_short_of_the_zebra_she_waits_at(t)
+	_test_a_car_does_not_brake_into_somebody_who_comes_up_from_behind(t)
 	_test_a_figure_in_the_next_lane_does_not_stop_a_car(t)
 	_test_a_figure_in_its_own_lane_does(t)
 
@@ -78,6 +79,32 @@ func _test_a_car_with_room_stops_short_of_the_zebra_she_waits_at(t: TestRunner) 
 	var ended := _drive_at_a_zebra(t, 140.0, 3.0, true)
 	t.check(ended["speed"] < 1.0 and not ended["on_the_paint"],
 			"a car with room to stop does, short of the paint (%.0f px/s)" % ended["speed"])
+
+## **She runs up from behind it and into its lane, faster than it drives**: from the sidewalk a little behind it,
+## slantwise toward the zebra ahead. It cannot stand before she is beside it, so braking would put its front where she
+## runs; it drives on, and at no tick is she where it strikes.
+func _test_a_car_does_not_brake_into_somebody_who_comes_up_from_behind(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := _a_street_crowd(t, map)
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var start := map.grid().rows().start_of(_first_zebra_row(map, lane, 10)) - 120.0
+	var her := Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, lane) - 60.0, start - 30.0)
+	var going := Vector2(124.0, 190.0).normalized() * Tuning.RUN_SPEED
+	crowd.use_focus(FakeCrowdFocus.new(her))
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, start, 1.0, true,
+			Lattices.up().sidewalk_lanes(), 140.0)
+	var wish := CrosswalkWish.new(map)
+	var was_struck := false
+	for frame in int(round(0.75 / STEP)):
+		wish.follow(STEP, her, going)
+		var strategy := car.lane().strategy()
+		strategy.be_told_of_her(strategy.way_past(HerOnTheStreet.new(HerGround.new(her), going, wish.crossings(),
+				Tuning.car_horn_time(map.road_px_at(map.world_to_tile(her))))))
+		her += going * STEP
+		crowd.step(STEP)
+		was_struck = was_struck or CarStrike.hits(car.global_position, car.heading(), car.speed(), her)
+	t.check(not was_struck, "a car does not brake its front into somebody who runs up from behind it")
+	free_crowd(crowd)
 
 ## The slowest speed of one car driving south down its lane past an event figure standing `lanes`
 ## road lanes over from it (zero: in its own lane), a vehicle's reach round the whole of its body,
