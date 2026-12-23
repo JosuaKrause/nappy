@@ -380,8 +380,13 @@ FAMILIES: tuple[Family, ...] = (
                 (*_out("park-renders"), "--game", "{work}/park-art"),
             ),
         ),
-        (Take("park-art/park-people/*", "park-people"), Take("park-art/long-shadows/park_*.png", "long-shadows")),
-        ("park-people/*", "long-shadows/park_*.png"),
+        # The script renders a bench of its own as well, which the game does not draw: "park-benches" has the parks' benches.
+        (
+            Take("park-art/park-people/[chs]*.png", "park-people"),
+            Take("park-art/park-people/places.json", "park-people"),
+            Take("park-art/long-shadows/park_[cs]*.png", "long-shadows"),
+        ),
+        ("park-people/*", "long-shadows/park_[cs]*.png"),
     ),
     Family(
         "park-benches",

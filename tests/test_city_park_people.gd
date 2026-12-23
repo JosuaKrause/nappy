@@ -45,6 +45,7 @@ func run(t: TestRunner) -> void:
 	builder.leave_out(true, true, false)
 	RunCity.build(_city, _run, MapCache.of(SEED), builder)
 	_test_every_park_is_peopled_clear_of_its_trees_and_swing(t)
+	_test_a_park_stands_the_benches_and_trees_the_map_has(t)
 	_test_the_park_people_wait_for_the_scenery_round_them(t)
 	_test_the_same_day_stands_the_same_people(t)
 	_test_a_spoiled_park_stands_nobody(t)
@@ -81,23 +82,24 @@ func _in(block: Vector2i) -> Array[ParkFigure]:
 
 ## The room `figure` is given, as world ground.
 func _room_of(figure: ParkFigure) -> Rect2:
+	if figure.look().kind() == ParkPeople.Pose.SITTING:
+		var drawn := ParkSeat.drawn(figure.look().way())
+		return Rect2(figure.position + drawn.position, drawn.size)
 	var room: Vector2 = ParkPeople.ROOM_FOR[figure.look().kind()]
 	return Sprites.standing_rect(figure.position, room)
 
-## The ground the park's trees and swing frames are drawn over, read off the props the city stands.
-func _park_pictures() -> Array[Rect2]:
+## The ground the parks' trees and swing frames are drawn over: the trees where the map has them, the frames read off the props
+## the city stands.
+func _park_pictures(parks: Array[Vector2i]) -> Array[Rect2]:
 	var found: Array[Rect2] = []
+	for block in parks:
+		for tree in _city.map().park_furniture(block).trees():
+			found.append(tree.drawn())
 	for node in _city.props():
 		var prop := node as Prop
-		if prop == null:
+		if prop == null or prop.kind() != Prop.Kind.PLAYGROUND_FRAME:
 			continue
-		var size := Vector2.ZERO
-		if prop.kind() == Prop.Kind.TREE:
-			size = TreePictures.drawn_size(prop.variant(), prop.scale_factor())
-		elif prop.kind() == Prop.Kind.PLAYGROUND_FRAME:
-			size = Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))
-		else:
-			continue
+		var size := Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))
 		found.append(Rect2(prop.position - Vector2(size.x * 0.5, size.y), size))
 	return found
 
@@ -112,7 +114,7 @@ func _test_every_park_is_peopled_clear_of_its_trees_and_swing(t: TestRunner) -> 
 			empty.append(block)
 	t.check(not parks.is_empty() and empty.is_empty(),
 			"every park of the day is peopled (%d parks, none in %s)" % [parks.size(), empty])
-	var pictures := _park_pictures()
+	var pictures := _park_pictures(parks)
 	var crossing := 0
 	for figure in _everyone():
 		var rect := _room_of(figure)
@@ -122,6 +124,36 @@ func _test_every_park_is_peopled_clear_of_its_trees_and_swing(t: TestRunner) -> 
 	t.check(not pictures.is_empty() and crossing == 0,
 			"and none stands in a tree or a swing frame (%d of %d pictures crossed)"
 			% [crossing, pictures.size()])
+
+## **A park stands what its one owner has, and no more** (`CityMap.park_furniture()`): a `ParkThing` at the place of each of its
+## benches and trees, and each bench is
+## solid on the ground it stands on, a tree nowhere.
+func _test_a_park_stands_the_benches_and_trees_the_map_has(t: TestRunner) -> void:
+	var parks := _dress(1)
+	var owed: Array[Vector2] = []
+	var feet := {}
+	for block in parks:
+		for tree in _city.map().park_furniture(block).trees():
+			owed.append(tree.at())
+		for bench in _city.map().park_furniture(block).benches():
+			owed.append(bench.at())
+			feet[bench.at()] = bench.foot()
+	var stood: Array[Vector2] = []
+	var unlike := 0
+	for node in _city.props():
+		if not node is ParkThing:
+			continue
+		stood.append(node.position)
+		var bodies := node.find_children("*", "CollisionShape2D", true, false)
+		if bodies.is_empty() == feet.has(node.position):
+			unlike += 1
+		for body: CollisionShape2D in bodies:
+			var solid := (body.shape as RectangleShape2D).size
+			unlike += int(Rect2(body.global_position - solid * 0.5, solid) != feet.get(node.position))
+	owed.sort()
+	stood.sort()
+	t.check(not owed.is_empty() and stood == owed, "each bench and each tree stands once (%d, owed %d)" % [stood.size(), owed.size()])
+	t.check(unlike == 0, "a bench is solid on its foot and a tree nowhere (%d are not)" % unlike)
 
 ## **A figure is prepared with the scenery round it, as the park's trees are**: registered with the
 ## residency, the one farthest from her door is not drawn while the view is on her door, and is

@@ -3,7 +3,7 @@ extends RefCounted
 ## **The ground a park bench takes, for each way it may face**: what the model lays benches by. The pictures are `ParkKit`'s,
 ## and so is the ground point all of this is measured from, the middle of the bench.
 ##
-## The feet are the render's (`covers` in `art/illustrated/park-benches/places.json`), and the suite holds them to it.
+## The feet are the render's (`covers` in `art/illustrated/park-benches/places.json`).
 
 const SOUTH := &"south"
 const EAST := &"east"
@@ -19,8 +19,8 @@ const _FEET: Dictionary[StringName, Rect2] = {
 	WEST: Rect2(-8.1, -15.4, 18.6, 30.8), NORTH: Rect2(-24.0, -5.2, 48.0, 12.0),
 }
 const _DRAWN: Dictionary[StringName, Rect2] = {
-	SOUTH: Rect2(-25.0, -31.0, 50.0, 37.0), EAST: Rect2(-13.0, -34.0, 28.0, 50.0),
-	WEST: Rect2(-15.0, -34.0, 28.0, 50.0), NORTH: Rect2(-25.0, -31.0, 50.0, 37.0),
+	SOUTH: Rect2(-25.0, -31.0, 50.0, 37.0), EAST: Rect2(-13.0, -34.0, 34.0, 50.0),
+	WEST: Rect2(-21.0, -34.0, 34.0, 50.0), NORTH: Rect2(-25.0, -31.0, 50.0, 37.0),
 }
 
 ## The ground the foot of the bench facing `way` stands on: what she walks round.

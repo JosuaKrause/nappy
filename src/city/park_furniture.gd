@@ -20,7 +20,8 @@ extends RefCounted
 ## The trees a block's worth of ground is owed at the most. They hide what is behind them, so a park has fewer where its paths
 ## leave no room.
 const TREES_PER_BLOCK := 10
-## Benches in a park of one block, how many more each block's worth of ground brings, and the most.
+## Benches in a park of one block, how many each block's worth of ground brings where the paths have room (one at the least), and
+## the most.
 const FEWEST_BENCHES := 3
 const BENCHES_PER_BLOCK := 1.5
 const MOST_BENCHES := 12
@@ -29,11 +30,13 @@ const MOST_BENCHES := 12
 const _APART := 90.0
 const _APART_IN_A_LARGE_PARK := 150.0
 const BETWEEN_BENCHES := 40.0
+## How many orders of picking the benches are tried until a park has its fewest.
+const _BENCH_ORDERS := 12
 ## How many of the benches may stand round the open place, in a park of one block and in a larger one.
 const _ROUND_THE_PLACE := 1
 const _ROUND_A_LARGE_PLACE := 4
-## The grass between a bench's foot and the park's edge, so that she can walk round it.
-const _FROM_THE_EDGE := 28.0
+## The way she needs past anything solid, which is the grass between a bench's foot and the park's edge too.
+const _HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
 ## The grass between what is drawn of a bench and what is drawn of anything else.
 const ROOM := 4.0
 
@@ -149,6 +152,15 @@ func pictures() -> Array[Rect2]:
 		found.append(tree.drawn())
 	return found
 
+## Whether what is drawn over `ground` stands clear of the gravel, the sand and everything that stands here.
+func is_free(ground: Rect2) -> bool:
+	return _layout.is_clear(ground) and not pictures().any(func(drawn: Rect2) -> bool: return drawn.intersects(ground))
+
+## Whether something solid `reach` px to each side of `at` leaves her way between itself and every bench.
+func leaves_her_way(at: Vector2, reach: float) -> bool:
+	return _benches.all(func(bench: Bench) -> bool:
+		return not bench.foot().grow(reach + _HER_WAY).has_point(at))
+
 ## Whether `ground` reaches onto the open lawn.
 func is_on_the_open_lawn(ground: Rect2) -> bool:
 	return _open_lawn_at.distance_to(_open_lawn_at.clamp(ground.position, ground.end)) < _open_lawn_reach
@@ -179,7 +191,7 @@ func _find_the_open_lawn() -> void:
 func _stand_the_benches(rng: RandomNumberGenerator) -> void:
 	var is_large := _lots > 1.5
 	var wanted := clampi(roundi(_lots * BENCHES_PER_BLOCK), FEWEST_BENCHES, MOST_BENCHES)
-	var inside := _layout.lawn().grow(-_FROM_THE_EDGE)
+	var inside := _layout.lawn().grow(-_HER_WAY)
 	var by_the_sand: Array[Bench] = []
 	var by_the_place: Array[Bench] = []
 	var by_a_path: Array[Bench] = []
@@ -194,13 +206,29 @@ func _stand_the_benches(rng: RandomNumberGenerator) -> void:
 		else:
 			by_a_path.append(bench)
 	var apart := _APART_IN_A_LARGE_PARK if is_large else _APART
-	_take(rng, by_the_sand, 1, BETWEEN_BENCHES)
-	_take(rng, by_the_place, mini(wanted, _benches.size() + (_ROUND_A_LARGE_PLACE if is_large else _ROUND_THE_PLACE)), BETWEEN_BENCHES)
-	_take(rng, by_a_path, wanted, apart)
-	# Whatever is still owed stands wherever a bench can.
-	by_the_place.append_array(by_the_sand)
-	by_the_place.append_array(by_a_path)
-	_take(rng, by_the_place, FEWEST_BENCHES, BETWEEN_BENCHES)
+	var owed := maxi(FEWEST_BENCHES, ceili(_lots))
+	var anywhere: Array[Bench] = []
+	for offered: Array[Bench] in [by_the_place, by_the_sand, by_a_path]:
+		anywhere.append_array(offered)
+	var before := _drawn.duplicate()
+	var most: Array[Bench] = []
+	# One order of picking can leave a park fewer than it is owed, where another does not.
+	for _order in _BENCH_ORDERS:
+		_benches.clear()
+		_drawn.assign(before)
+		_take(rng, by_the_sand, 1, BETWEEN_BENCHES)
+		_take(rng, by_the_place, mini(wanted, _benches.size() + (_ROUND_A_LARGE_PLACE if is_large else _ROUND_THE_PLACE)), BETWEEN_BENCHES)
+		_take(rng, by_a_path, wanted, apart)
+		# Whatever is still owed stands wherever a bench can.
+		_take(rng, anywhere, owed, BETWEEN_BENCHES)
+		if _benches.size() > most.size():
+			most.assign(_benches)
+		if most.size() >= owed:
+			break
+	_benches = most
+	_drawn.assign(before)
+	for bench in _benches:
+		_drawn.append(bench.drawn())
 
 ## Stands benches of `offered`, in an order drawn on `rng`, until the park has `until` of them, each `apart` from every other.
 func _take(rng: RandomNumberGenerator, offered: Array[Bench], until: int, apart: float) -> void:

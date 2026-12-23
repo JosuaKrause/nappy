@@ -28,6 +28,8 @@ extends DawnPhase
 ## junction her routes cross it stands on the nearest tile of its cell that does not, and a cell with no such tile
 ## stands without one.
 ##
+## **And in a park it keeps off the benches**, which are solid: it leaves her way between itself and each.
+##
 ## Three things keep it from being a punishment for playing well, and all three are load-bearing:
 ##
 ## - **It spoils with events, not by taking the ground away.** The park is still there, still
@@ -163,24 +165,29 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 	var placed: Array[String] = []
 	var standing: Array[Vector2i] = []
 	var cells := _spoiling_grid(ground, pool)
+	# A park's benches are solid: a thing that stands there leaves her way between itself and each (`_past_the_benches()`).
+	var park := map.park_furniture(block) if map.tile_at(open[0]) == GameEnums.TileType.PARK else null
 	for cell in cells:
 		var def := _pick_by_what_it_denies(pool, rng)
+		var free := _past_the_benches(def, open, map, park)
+		if free.is_empty():
+			continue
 		# Snapped to the nearest open tile of the lot, so nothing lands on a closed street or
 		# outside the calm ground the cell was measured from.
-		var at := map.tile_to_world(_nearest_of(open, map.world_to_tile(cell)))
+		var at := map.tile_to_world(_nearest_of(free, map.world_to_tile(cell)))
 		var plan := EventPlan.new(def, at)
 		# A body on a tile a route runs along stands beside the route instead, in its own cell:
 		# the park is shut by what is placed in it (PLAYTEST-140 8), so a cell keeps its spoiler where
 		# any tile of it allows one; where none does (the two line questions also refuse a tile that takes
 		# her line or the last way across the street, inbox #2139 in curly-bison) the cell stands without.
 		if not context.keeps_the_routes(plan):
-			plan = _beside_the_routes(def, cell, cells, open, context)
+			plan = _beside_the_routes(def, cell, cells, free, context)
 			if plan == null:
 				continue
 		events.add(plan)
 		placed.append(def.id())
 		standing.append(map.world_to_tile(plan.placed_at()))
-	var in_sight := _stand_one_in_sight(context, rng, context.seen_from(block), pool, open, standing)
+	var in_sight := _stand_one_in_sight(context, rng, context.seen_from(block), pool, open, standing, park)
 	if in_sight != null:
 		events.add(in_sight)
 	if placed.is_empty() and in_sight == null:
@@ -203,7 +210,7 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 ## row and then column, so the body is checked before it is accepted and nothing is repaired after.
 static func _stand_one_in_sight(context: DawnContext, rng: RandomNumberGenerator,
 		seen_from: Array[Vector2i], pool: Array[EventDef], open: Array[Vector2i],
-		standing: Array[Vector2i]) -> EventPlan:
+		standing: Array[Vector2i], park: ParkFurniture) -> EventPlan:
 	if seen_from.is_empty():
 		return null
 	var nearness := {}
@@ -223,11 +230,24 @@ static func _stand_one_in_sight(context: DawnContext, rng: RandomNumberGenerator
 			return null
 	var def := _pick_by_what_it_denies(pool, rng)
 	var map := context.map()
-	for tile: Vector2i in order:
+	var in_order: Array[Vector2i] = []
+	in_order.assign(order)
+	for tile in _past_the_benches(def, in_order, map, park):
 		var plan := EventPlan.new(def, map.tile_to_world(tile))
 		if context.keeps_the_routes(plan):
 			return plan
 	return null
+
+## Those of `open`, in their order, where `def` leaves her way past every bench of `park`; all of them on calm ground that is
+## no park (`park` null).
+static func _past_the_benches(def: EventDef, open: Array[Vector2i], map: CityMap, park: ParkFurniture) -> Array[Vector2i]:
+	if park == null:
+		return open
+	var found: Array[Vector2i] = []
+	for tile in open:
+		if park.leaves_her_way(map.tile_to_world(tile), def.obstructs_within()):
+			found.append(tile)
+	return found
 
 ## **`def` stood on the open tile of `cell`'s own ground nearest its centre that leaves the day's
 ## routes their ground** (`DawnContext.keeps_the_routes()`), or null where every tile of the cell

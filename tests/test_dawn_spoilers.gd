@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_the_grid_is_the_same_with_and_without_it(t, map, lot, without)
 	_test_a_grid_spoiler_on_the_tile_it_is_seen_from_leaves_nothing_more(t, map, without)
 	_test_the_thing_stands_where_the_routes_allow_it(t, map, lot, without)
+	_test_nothing_stands_against_a_bench(t, map, lot)
 
 ## Two one-block parks on a street map with a home, as the generator's calm blocks are planned.
 func _map_with_two_parks() -> CityMap:
@@ -232,3 +233,27 @@ func _test_the_thing_stands_where_the_routes_allow_it(t: TestRunner, map: CityMa
 		every[tile] = true
 	t.check(_planned(map, box, every).is_empty(),
 			"where every tile of the park is refused no body stands, the grid's included")
+
+## **In a park with benches every spoiler leaves her way past each** (`ParkFurniture.leaves_her_way()`), the grid's and the one she
+## sees from the box, asked with the day's seed moved so that each tile of the park is some spoiler's nearest.
+func _test_nothing_stands_against_a_bench(t: TestRunner, bare: CityMap, lot: Rect2i) -> void:
+	var map := bare.copy()
+	var layout := BlockLayout.new()
+	layout.carve_open_ground(lot)
+	map.carve_block(USED, layout)
+	var park := map.park_furniture(USED)
+	var stood := 0
+	var against: Array[Vector2i] = []
+	var seen_from: Array[Array] = [[]]
+	for bench in park.benches():
+		seen_from.append([map.world_to_tile(bench.at())])
+	for from in seen_from:
+		var tiles: Array[Vector2i] = []
+		tiles.assign(from)
+		for planned in _planned(map, tiles, {}):
+			stood += 1
+			var tile: Vector2i = planned[1]
+			if not park.leaves_her_way(map.tile_to_world(tile), Shipped.rows().by_id(planned[0]).obstructs_within()):
+				against.append(tile)
+	t.check(park.benches().size() >= 3 and stood > 0 and against.is_empty(),
+			"none of %d spoilers stands against a bench (not at %s)" % [stood, against])

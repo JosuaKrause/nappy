@@ -46,11 +46,10 @@ const ROOM := 4.0
 ## How many spots are rolled for each figure a park is owed before it makes do with fewer.
 const TRIES := 12
 
-## **The room each of them is given**, in px across and up from their feet: what is kept clear of the trees
-## and of one another, the bench included for who sits on one. It is a size of its own and not the size of a
-## picture, so a new picture moves nobody.
+## **The room somebody who stands or plays is given**, in px across and up from their feet: what is kept clear of the trees
+## and of one another. It is a size of its own and not the size of a picture, so a new picture moves nobody. Who sits has the
+## bench's (`ParkSeat.drawn()`).
 const ROOM_FOR := {
-	Pose.SITTING: Vector2(50.0, 37.0),
 	Pose.STANDING: Vector2(18.0, 38.0),
 	Pose.CHILD: Vector2(14.0, 26.0),
 }
@@ -208,7 +207,8 @@ static func _stand_beside(rng: RandomNumberGenerator, park: ParkLayout, grounds:
 ## Whether a grown-up may stand at `at`: on the grass, with their room inside the park and clear of what is `taken`.
 static func _may_stand(park: ParkLayout, at: Vector2, taken: Array[Rect2]) -> bool:
 	var room := _room_at(Pose.STANDING, at)
-	return park.lawn().encloses(room) and park.is_clear(Rect2(at - Vector2(6.0, 4.0), Vector2(12.0, 8.0))) \
+	var feet := Rect2(at - Vector2(6.0, 4.0), Vector2(12.0, 8.0))
+	return park.lawn().encloses(room.merge(feet)) and park.is_clear(feet) \
 			and not _crowds(room, taken)
 
 ## The children on the playground's `whole_sand`, in its northern half, so that the way to the swing is free.

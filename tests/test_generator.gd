@@ -361,8 +361,9 @@ func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
 
 ## **Every park is laid out, its playground beside a path and nothing on one** (inbox #2672 in round-heron): each has an open
 ## place its ways run to, sand that borders on one of them with a whole side and that no path runs under
-## (`tests/test_park_layout.gd`, `faults()`), lying on the park's own tiles off its edge, at least one bench, and no
-## crown and no bench over gravel or sand. The object the map hands out is one and the same each time.
+## (`tests/test_park_layout.gd`, `faults()`), lying on the park's own tiles off its edge, and three benches at the
+## least (where they and the trees may stand is `tests/test_park_furniture.gd`'s). The objects the map hands out are one and the
+## same each time.
 func _test_every_park_is_laid_out(t: TestRunner) -> void:
 	var parks := 0
 	var wrong: Array[String] = []
@@ -380,18 +381,11 @@ func _test_every_park_is_laid_out(t: TestRunner) -> void:
 				why.append("its sand is not the one laid")
 			if map.park_layout(block) != park:
 				why.append("laid out twice")
-			var trees := ParkTrees.planted(map, block, GameEnums.BlockPurpose.PARK)
-			for tree in trees:
-				if not park.is_clear(Sprites.standing_rect(tree.at(), TreePictures.drawn_size(tree.variant(), tree.scale()))):
-					why.append("a tree over a path")
-			var benches := 0
-			for somebody in ParkPeople.placed(map, block, layout, ParkPeople.pictures_round(map, layout, trees)):
-				if somebody.pose() == ParkPeople.Pose.SITTING:
-					benches += 1
-					if not park.is_clear(ParkPeople.bench_at(somebody.at())):
-						why.append("a bench on a path")
-			if benches == 0:
-				why.append("no bench")
+			var things := map.park_furniture(block)
+			if things.benches().size() < 3:
+				why.append("%d benches" % things.benches().size())
+			if map.park_furniture(block) != things:
+				why.append("furnished twice")
 			if not why.is_empty():
 				wrong.append("%d %s: %s" % [_seed(i), block, why])
 	t.check(parks > 0, "there are parks to ask (%d)" % parks)

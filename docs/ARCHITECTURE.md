@@ -182,9 +182,9 @@ src/
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
 	                      it; nothing reads it yet
 	park_kit.gd           the park bench from four sides and who sits on it (`ParkKit`): each picture's name,
-	                      ground point and head; nothing reads it yet
+	                      ground point and head
 	park_things.gd        what stands and lies in a park as pictures (`ParkThings`): hedge, lamp, beds, fountains,
-	                      statue, playground, trees, pond, gravel, with their ground points; nothing reads it yet
+	                      statue, playground, trees, pond, gravel, with their ground points; the trees are drawn, nothing else yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -214,9 +214,12 @@ src/
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
 	sea_wall_splash.gd    the strips over the wall's foot that draw the water up to there
 	ground_tiles.gd       which ground tile a cell gets
+	park_furniture.gd     what stands in one park and where: its open lawn, its benches, its trees (`ParkFurniture`)
+	park_seat.gd          the ground a park's bench takes, by the way it faces
+	park_thing.gd         one bench or tree of a park, drawn, with the bench's body
 	park_layout.gd        how one park is laid out: ways in, open place, paths, the playground beside one, and where a bench may stand
 	park_paths.gd         a park's paths as they are drawn: the round place, the ways and their curves
-	park_trees.gd         where a park's, a forest's, a square's and a court's trees stand, from the city's seed
+	park_trees.gd         where a forest's, a square's and a court's trees stand, from the city's seed
 	tile.gd               TileType enum + per-tile metadata
 	city_edge.gd          where the main road leaves the map: the tunnel, the bridge, the spine's ends
 	quay_rail.gd          the guard rail along the southern bulkhead, one run each side of the bridge

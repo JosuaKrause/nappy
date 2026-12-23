@@ -90,22 +90,29 @@ static func _on_the_lawns(def: EventDef, context: DawnContext) -> Array[EventPla
 		var lawn := _lawn_of(map, calm.rect_of(block), least)
 		if lawn.is_empty():
 			continue
-		lawn = _off_the_paths(lawn, map, block)
+		lawn = _off_the_parks_things(lawn, map, block)
 		var tile := lawn[mini(int(roll * lawn.size()), lawn.size() - 1)]
 		planned.append(EventPlan.new(def,
 				map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).get_center()))
 	return planned
 
-## Those of `lawn` no path of the park at `block` runs over, or all of them where it runs over each.
-static func _off_the_paths(lawn: Array[Vector2i], map: CityMap, block: Vector2i) -> Array[Vector2i]:
-	var park := map.park_layout(block)
+## Those of `lawn` on the open lawn of the park at `block`, where nothing else stands (`ParkFurniture`); where none is, those no
+## path runs over and nothing stands on; and all of them where there is none of those either.
+static func _off_the_parks_things(lawn: Array[Vector2i], map: CityMap, block: Vector2i) -> Array[Vector2i]:
+	var park := map.park_furniture(block)
 	if park == null:
 		return lawn
-	var grass: Array[Vector2i] = []
+	var open: Array[Vector2i] = []
 	for tile in lawn:
-		if park.is_clear(map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))):
-			grass.append(tile)
-	return grass if not grass.is_empty() else lawn
+		if park.is_on_the_open_lawn(Rect2(map.tile_to_world(tile), Vector2.ZERO)):
+			open.append(tile)
+	if not open.is_empty():
+		return open
+	var free: Array[Vector2i] = []
+	for tile in lawn:
+		if park.is_free(map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))):
+			free.append(tile)
+	return free if not free.is_empty() else lawn
 
 ## **The tiles of `calm_ground` a group may stand on**, in the map's order: park grass that is open
 ## ground (`CityMap.is_open()`, which leaves out a statue's or a fountain's footing), so no

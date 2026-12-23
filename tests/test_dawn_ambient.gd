@@ -46,6 +46,7 @@ func run(t: TestRunner) -> void:
 	_test_where_a_group_stands_is_the_days_and_the_parks_alone(t)
 	_test_no_other_placement_is_refused_for_a_group(t)
 	_test_the_park_the_opening_shot_shows_reaches_deeper_and_no_other_group_moves(t)
+	_test_a_group_stands_on_the_open_lawn_and_leaves_the_benches(t)
 	_test_a_day_past_the_rows_days_has_none(t)
 	_test_a_group_whose_field_reaches_a_doors_clear_ground_is_not_made(t)
 
@@ -297,3 +298,27 @@ func _test_a_day_past_the_rows_days_has_none(t: TestRunner) -> void:
 	var none: Array[Vector2i] = []
 	t.check(not _groups(map, none).is_empty(), "day %d has groups" % DAY)
 	t.check(_groups(map, none, 12).is_empty(), "day 12 has none")
+
+## **In a park that is laid out the group stands on its open lawn**, so on none of its paths, trees and benches, and somebody can
+## sit in the park the opening shot shows: on every seed one bench at the least is out of the ground the animals keep.
+func _test_a_group_stands_on_the_open_lawn_and_leaves_the_benches(t: TestRunner) -> void:
+	var map := _map()
+	var used: Array[Vector2i] = [USED]
+	var calm := _calm(map, used)
+	var layout := BlockLayout.new()
+	layout.carve_open_ground(calm.rect_of(WIDE))
+	map.carve_block(WIDE, layout)
+	var park := map.park_furniture(WIDE)
+	var asked := 0
+	var elsewhere: Array[Vector2] = []
+	for number in range(1, 40):
+		for plan in _groups(map, used, DAY, number):
+			var at := plan.placed_at()
+			if not calm.ground_of(WIDE).has_point(at):
+				continue
+			asked += 1
+			var free := park.benches().filter(func(bench: ParkFurniture.Bench) -> bool:
+				return not bench.drawn().intersects(plan.flock_ground(EventManager.AMBIENT_ROOM)))
+			if not park.is_on_the_open_lawn(Rect2(at, Vector2.ZERO)) or not park.is_free(Rect2(at, Vector2.ZERO)) or free.is_empty():
+				elsewhere.append(at)
+	t.check(asked > 0 and elsewhere.is_empty(), "each of %d groups stands on the open lawn and leaves a bench (not %s)" % [asked, elsewhere])
