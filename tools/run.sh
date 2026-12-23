@@ -182,6 +182,12 @@ fi
 # unchanged: the same `exec` it always was, vsync on, no supervision, no limit.
 if rig_flag_present "$@"; then
     KILL_AFTER="$(rig_kill_after_seconds "$@")"
+    # The focus watcher dies with the rig on every exit path: stopped explicitly once Godot is done
+    # with, and this trap catches every other way this script itself stops running first (a kill
+    # from outside included). Set before the readings below, whose scratch folder it removes too:
+    # the reading before the run can wait long enough to be stopped.
+    FOCUS_WATCHER_PID=""
+    trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"; quiet_machine_cleanup' EXIT
     # A frame-timing run reads the machine's load and memory pressure first and again after, warns
     # when either is high and carries on, and keeps both beside the record (lib_quiet_machine.sh).
     if measuring_flag_present "$@"; then
@@ -200,10 +206,6 @@ if rig_flag_present "$@"; then
     fi
     GODOT_PID=$!
     FOCUS_WATCHER_PID="$(rig_focus_watch_start "$GODOT_PID" "$FOCUS_NOTED")"
-    # Dies with the rig on every exit path: stopped explicitly once Godot is done with, and this
-    # trap catches every other way this script itself stops running first (a kill from outside
-    # included).
-    trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"' EXIT
     if ! wait_or_kill "$GODOT_PID" "$KILL_AFTER"; then
         echo "run.sh: killed Godot after ${KILL_AFTER}s -- it did not quit on its own" >&2
         exit 1
