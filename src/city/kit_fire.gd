@@ -15,7 +15,12 @@ extends RefCounted
 ## the escape is laid again. A window of a ground floor has loops of its own: the fire in the room, the bars before it,
 ## and before them the flame that licks out between them, in one picture as well.
 ##
-## The models' own numbers lie beside the pictures (`places.json`), and the suite holds this table to them.
+## **Heavy stone stays whole round its fire.** A window with stone laid round it burns with loops that have no frame, no
+## sill and no soot of their own, only the light, the room and the flame, so the burnt stone under them shows; and an
+## entrance's loop is what its doorway shows and nothing of the stone (`entrance()`).
+##
+## The models' own numbers lie beside the pictures (`places.json`, `places_stone.json`), and the suite holds this table
+## to them.
 
 ## The atlas page all of its pictures are on.
 const ATLAS_GROUP := &"front_fire"
@@ -37,9 +42,10 @@ const HOLE_OVER_THE_HEAD := 48.0
 const _MEETS_FROM := 8.0
 const _MEETS_TO := 96.0
 
-## The three windows that burn each in its own way: one of an upper floor, a tall one, and one of a ground floor
-## behind its bars.
-enum Opening { PLAIN, TALL, BARRED }
+## The windows that burn each in its own way: one of an upper floor, a tall one, and one of a ground floor behind its
+## bars; and the first and the third again where stone is laid round them (`CityKit.surround()`) or an entrance belongs
+## to them (`CityKit.Part.window_place()`), whatever that stone is.
+enum Opening { PLAIN, TALL, BARRED, IN_STONE, BARRED_IN_STONE }
 
 ## A loop: the name its pictures share, and the point on each that is put in place.
 class Loop extends RefCounted:
@@ -69,6 +75,10 @@ const _TALL_WINDOW_POINTS: Dictionary[Flame, Vector2] = {
 	Flame.TALL: Vector2(-1.0, 140.0), Flame.TALL_TOO: Vector2(-1.0, 140.0), Flame.SMALL: Vector2(-1.0, 90.0),
 	Flame.INSIDE: Vector2(-1.0, 70.0),
 }
+const _WINDOW_IN_STONE_POINTS: Dictionary[Flame, Vector2] = {
+	Flame.TALL: Vector2(-1.0, 149.0), Flame.TALL_TOO: Vector2(-1.0, 149.0), Flame.SMALL: Vector2(-1.0, 99.0),
+	Flame.INSIDE: Vector2(-1.0, 70.0),
+}
 
 ## A window of `CityKit.window()`.
 static func window(which: Opening, flame: Flame) -> Loop:
@@ -77,6 +87,10 @@ static func window(which: Opening, flame: Flame) -> Loop:
 			return Loop.new("window_tall_" + _FLAMES[flame], _TALL_WINDOW_POINTS[flame])
 		Opening.BARRED:
 			return Loop.new("window_barred_" + _FLAMES[flame], _WINDOW_POINTS[flame])
+		Opening.IN_STONE:
+			return Loop.new("window_open_" + _FLAMES[flame], _WINDOW_IN_STONE_POINTS[flame])
+		Opening.BARRED_IN_STONE:
+			return Loop.new("window_open_barred_" + _FLAMES[flame], _WINDOW_IN_STONE_POINTS[flame])
 	return Loop.new("window_" + _FLAMES[flame], _WINDOW_POINTS[flame])
 
 ## Whether a window that shows `look` is left out of a fire: its boards, or the cage round its cooling machine on a ground
@@ -105,6 +119,20 @@ static func shop() -> Loop:
 ## stands before it and is no part of the loop.
 static func porch() -> Loop:
 	return Loop.new("porch", Vector2(-40.0, 55.0))
+
+const _ENTRANCES: Dictionary[CityKit.Entrance, String] = {
+	CityKit.Entrance.WITH_A_VASE: "vase", CityKit.Entrance.FRAMING_THE_WINDOW: "framed",
+	CityKit.Entrance.UNDER_A_FACE: "face",
+}
+const _ENTRANCE_POINTS: Dictionary[CityKit.Entrance, Vector2] = {
+	CityKit.Entrance.WITH_A_VASE: Vector2(-48.0, 51.0), CityKit.Entrance.FRAMING_THE_WINDOW: Vector2(-47.0, 50.0),
+	CityKit.Entrance.UNDER_A_FACE: Vector2(-47.0, 42.0),
+}
+
+## The hall burning behind the doors of `CityKit.entrance()`, one leaf gone and none of the boards yet that are nailed
+## across the burnt one's doorway afterwards. The stone round the doorway is no part of the loop.
+static func entrance(which: CityKit.Entrance) -> Loop:
+	return Loop.new("entrance_" + _ENTRANCES[which], _ENTRANCE_POINTS[which])
 
 ## A burning hole in the roof, with its smoke. Its point is the middle of the hole.
 static func roof() -> Loop:

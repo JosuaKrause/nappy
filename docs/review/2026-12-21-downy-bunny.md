@@ -13,4 +13,4 @@ Play a day with `tools/run.sh --seed 4242 --day 1 --invincible`, and one as it c
 Two picks that can go the other way:
 
 - A street running up is longer and holds as many things as before, so there is a little more quiet between them.
-- The baby falls asleep a little more slowly in every park, since the parks grew with the blocks and one walk across the big one would have been a whole nap: 15.9 seconds of walking in the big park where it was 14.9, 7.9 in a small one where it was 7.4. Along the edge of a big park it was twice as quick as in its middle, by mistake, and is the same now.
+- The baby falls asleep a little more slowly in every park, since the parks grew with the blocks and one walk across the big one would have been a whole nap: 15.9 seconds of walking in the big park where it was 14.9, 7.9 in a small one where it was 7.4. Along much of a big park's edge it was twice as quick as in its middle, by mistake, and is the same now.
