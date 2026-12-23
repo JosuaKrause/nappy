@@ -18,6 +18,7 @@ turn, into `turning/`. The long shadow of each direction goes into `shadow/`, pr
 import argparse
 import json
 import math
+import os
 import sys
 import types
 from pathlib import Path
@@ -65,7 +66,22 @@ TURNING, PHASES = ("east", "south-west"), 8
 LENGTH, AXLE, DOOR = 42.0, 11.0, 5.6
 
 # Today's colors, from `art/events/police_car*.svg`.
-PAINT, NAVY, BAR, BLUE, RED, SILL = "d8dde4", "3a4a66", "3a3f4a", "4a7fc4", "c4503c", "221f28"
+PAINT, NAVY, BAR, BLUE, RED, SILL = "d8dde4", "3a4a66", "2b2d36", "4a7fc4", "c4503c", "221f28"
+
+# The lenses of the lamps, dark and shining: the glass and the light in its middle, which a dark lens has as the glint
+# of the sky.
+LENSES = {
+    "red": (("a01c28", "d0645f"), ("ff4a34", "fff0dc")),
+    "white": (("a5a298", "cbc8bd"), ("fff3c0", "ffffff")),
+    "blue": (("a5a298", "cbc8bd"), ("4a9cff", "f0f8ff")),
+}
+# The glass of the bar's five lamps while they are dark, from the car's left end of the caret to its right, the third at
+# the tip: clear and red by turns, as the seven of the photographed bar are.
+BAR_LAMPS = ("white", "red", "white", "red", "white")
+# The lamps that are on, from the environment, so that every script that builds the car from this one can render it so:
+# `1:blue` is the first of the bar shining blue, and there are `grille_left` and `grille_right`. The car's own pictures
+# have none on, and the ones that shine are laid over them (`lilac-lemur-flashing-lights-2026-12-22`).
+SHINING = frozenset(os.environ.get("SHINING", "").split())
 
 
 def measures():
@@ -81,22 +97,79 @@ def measures():
     car.VIEWS = DIRECTIONS
 
 
+def unlined(made):
+    """Takes the lines off a piece."""
+    bpy.data.collections[car.UNLINED].objects.link(made)
+    return made
+
+
+def lens(name, colour, spot, half, up, root, corner=0.35, on=False):
+    """A lens on its stand, a block whose sides slope, wider at its foot: the middle of its foot, half its length and
+    half its width, and how high it is. Dark its glass is in the steps of light of everything else; while it shines it
+    is of one brightness all over."""
+    glass, light = LENSES[colour][on]
+    (x, y, z), (long, wide) = spot, half
+
+    def ring(share, inset):
+        x_in, y_in = long * inset, wide * inset
+        around = min(corner, wide - y_in - 0.01, long - x_in - 0.01)
+        flat_ring = car.plan(long - x_in, x_in - long, wide - y_in, around, z + up * share)
+        return [(px + x, py + y, pz) for px, py, pz in flat_ring]
+
+    unlined(car.loft(name, [ring(0.0, 0.0), ring(0.88, 0.2), ring(1.0, 0.3)], car.material(name, glass, flat=on), root))
+    middle = 0.44 if on else 0.62
+    rings = [ring(1.0, middle), ring(1.03, middle)]
+    unlined(car.loft(f"{name}_light", rings, car.material(f"{name}_light", light, flat=True), root))
+
+
+def light_bar(root):
+    """The bar over the front seats, after the photographs: a black flat rack on four feet and as wide as the roof, a
+    caret whose tip points ahead, with a low box under its back edge, and on it, from the tip to the two ends, five
+    lamps that leave little of it free (`BAR_LAMPS`). Since the arms run back, the lenses are seen one behind the other
+    from the side."""
+    base, dark = car.material("bar", BAR), car.material("bar_foot", SILL, flat=True)
+    roof, half, tip, back = car.ROOF, 8.8, 4.2, -3.6
+    foot, top = roof + 0.8, roof + 1.4
+    for x in (-2.6, 0.2):
+        for side in (-1.0, 1.0):
+            near, far = sorted((side * 5.2, side * 6.4))
+            car.box("bar_foot", (x - 0.5, near, roof - 0.3), (x + 0.5, far, foot), dark, root, lined=False)
+    car.box("bar_box", (back + 0.2, 1.6 - half, roof + 0.2), (back + 1.4, half - 1.6, foot), base, root, lined=False)
+    arm = len(BAR_LAMPS) // 2
+    across = half / (arm + 0.5)  # from the middle of one lens to the middle of the next
+    long = (tip - back - 0.2) / (arm + 1)  # a lens along the car
+    edge = [(back, -half), (tip - arm * long - 0.1, -half), (tip, -across * 0.5), (tip, across * 0.5),
+            (tip - arm * long - 0.1, half), (back, half)]  # fmt: skip
+    unlined(car.loft("bar", [[(x, y, z) for x, y in edge] for z in (foot, top)], base, root))
+    shining = dict(lamp.split(":") for lamp in SHINING if ":" in lamp)
+    for number, glass in enumerate(BAR_LAMPS, 1):
+        n, on = arm + 1 - number, str(number) in shining
+        spot = (tip - 0.1 - long * (abs(n) + 0.5), across * n, top)
+        lens(f"lens_{number}", shining.get(str(number), glass), spot, (long * 0.49, across * 0.44), 2.2, root, on=on)
+
+
+def grille_lamps(root):
+    """Two small red lamps in the grille, one on either side of its middle."""
+    for name, side in (("grille_left", 1.0), ("grille_right", -1.0)):
+        on = name in SHINING
+        glass, _light = LENSES["red"][on]
+        near, far = sorted((side * 1.5, side * 3.7))
+        lamp = car.material(name, glass, flat=True)
+        car.box(name, (car.NOSE - 0.4, near, 5.8), (car.NOSE + 0.5, far, 7.8), lamp, root, lined=False)
+
+
 def build():
     """The crowd's car, and on it what makes it a police car. The car's right side is at negative y."""
     root = car.build()
     navy, sill = car.material("navy", NAVY, flat=True), car.material("sill", SILL, flat=True)
-    base, blue, red = car.material("bar", BAR), car.material("blue", BLUE), car.material("red", RED)
     side = car.HALF_WIDTH
     for out in (-1.0, 1.0):
         near, far = sorted((out * (side - 0.4), out * (side + 0.14)))
         car.box("door_panel", (-DOOR, near, 4.3), (DOOR, far, 6.8), navy, root, lined=False)
         near, far = sorted((out * (side - 1.5), out * (side - 0.1)))
         car.box("sill", (-DOOR, near, car.SILL - 0.1), (DOOR, far, 4.2), sill, root, lined=False)
-    # The bar lies across the roof, over the front seats: blue on the right, red on the left.
-    roof, front, rear, half = car.ROOF, 3.4, -3.2, 7.6
-    car.box("bar", (rear, -half, roof), (front, half, roof + 0.9), base, root)
-    car.box("blue", (rear + 0.2, 0.2 - half, roof + 0.9), (front - 0.2, -0.6, roof + 2.8), blue, root)
-    car.box("red", (rear + 0.2, 0.6, roof + 0.9), (front - 0.2, half - 0.2, roof + 2.8), red, root)
+    light_bar(root)
+    grille_lamps(root)
     return root
 
 

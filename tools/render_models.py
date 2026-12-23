@@ -119,6 +119,7 @@ def _out(name: str) -> tuple[str, str]:
 
 
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
+FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
 # The mother, the father and the stroller are cut from one another's renders by one script, so each of the three
@@ -456,13 +457,20 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "police-car",
-        "the police car and its wheels, and its long shadows",
+        "the police car and its wheels, its lamps while they shine, and its long shadows",
         (
             Blender(WHEELS, ("--car", "police_car", *_out("police"))),
             Blender(_record("busy-koala-police-car-wheels-2026-12-15", "police_shadows.py"), _out("police-shadows")),
+            Blender(_record(FLASHING, "police_lamps.py"), _out("police-lamps")),
+            Python(
+                _record(FLASHING, "cut_lamps.py"),
+                ("--renders", "{work}/police-lamps", "--vehicle", "police_car", *_out("police-lamps-cut")),
+                ("numpy==2.3.5",),
+            ),
         ),
         (
             Take("police/muted/police_car_*.png", "event-vehicles", ((r"_body\.png$", ".png"), FIRST_WHEELS)),
+            Take("police-lamps-cut/police_car_*.png", "event-vehicles"),
             Take("police-shadows/police_car_*.png", "long-shadows"),
         ),
         ("event-vehicles/police_car_*.png", "long-shadows/police_car_*.png"),

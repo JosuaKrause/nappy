@@ -1,0 +1,47 @@
+{
+ "wheels that differ": [],
+ "changed under a patch": {
+  "police_car/police_car_north_left_front_1.png": 1
+ },
+ "changed pixels": {
+  "fire_truck_east": 412,
+  "police_car_east": 329,
+  "fire_truck_south-east": 585,
+  "police_car_south-east": 385,
+  "fire_truck_south": 608,
+  "police_car_south": 382,
+  "fire_truck_south-west": 587,
+  "police_car_south-west": 377,
+  "fire_truck_west": 413,
+  "police_car_west": 329,
+  "fire_truck_north-west": 591,
+  "police_car_north-west": 377,
+  "fire_truck_north": 529,
+  "police_car_north": 381,
+  "fire_truck_north-east": 587,
+  "police_car_north-east": 370
+ },
+ "rows free over it": {
+  "police_car_east": 1,
+  "fire_truck_east": 1,
+  "police_car_south-east": 11,
+  "fire_truck_south-east": 1,
+  "police_car_south": 21,
+  "fire_truck_south": 3,
+  "police_car_south-west": 11,
+  "fire_truck_south-west": 1,
+  "police_car_west": 1,
+  "fire_truck_west": 1,
+  "police_car_north-west": 13,
+  "fire_truck_north-west": 4,
+  "police_car_north": 21,
+  "fire_truck_north": 13,
+  "police_car_north-east": 13,
+  "fire_truck_north-east": 4
+ },
+ "clip": {
+  "seconds round": 2.0,
+  "changes a second": 1.0,
+  "bytes": 173198
+ }
+}

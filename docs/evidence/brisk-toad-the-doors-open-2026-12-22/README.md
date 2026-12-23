@@ -74,6 +74,7 @@ Daylight only. Nothing measures how it plays.
   before it.
 - Of the seated men one sees little: a helmet, a chin and a coat, cut by the window's edge and by the glare on the glass.
 - The long shadow stays the shut vehicle's: a leaf that stands out casts none of its own.
+- The police car's lamps are dark in its clip; in the game they flash from the moment it stops until its man is back in.
 - In `police-car.webp`, `unmarked-van.webp` and `riot-van.webp` the men's run and way back are laid by the script and not the game's.
 
 ## Make it again
@@ -81,7 +82,9 @@ Daylight only. Nothing measures how it plays.
 The game and its art are at `363acaf8e5b49e15d51efa1f9e8b278623f82df6`, the house and its fire of the arrival at `3e1abb60d6dff94dae85d8b4aad5734263ecf163`
 (`docs/evidence/crisp-toad-the-fire-in-the-new-fronts-2026-12-22/`, `refs/pull/2620/head`), the scripts here at the head of the pull request
 that adds this folder (`refs/pull/2622/head`). The clips and the two sheets are of `arrival.py`, `sheet.py` and
-`vehicle_door.gd` at `33a27426bc260679f4c7ef2bb7413de8fffbddf4` (`refs/pull/2671/head`), from the same renders, street and men.
+`vehicle_door.gd` at `33a27426bc260679f4c7ef2bb7413de8fffbddf4` (`refs/pull/2671/head`), from the same renders, street and men; only the police car
+is rendered again, with the lamps of `../lilac-lemur-flashing-lights-2026-12-22/` (the scripts at
+34ce93ad6627080aa7b4c8197357b593aab58970, `refs/pull/2678/head`), and with it its clip, the two sheets and its patches.
 Blender 5.2.5. `arrival.py` runs Godot to ask the rule (`GODOT` names the binary where `godot` is not on the path), in a
 checkout that has been imported once. From the root of a checkout with `docs/evidence/`, with `RUN`, `PATCHES`, `CAR`
 and `OUT` folders outside the repository, `MEN` the arrival's `men.zip` and `shadows.zip` unpacked and `STREET` the pictures of the street,
