@@ -24,8 +24,8 @@ captures of a run.
 |---|---|
 | Four shops, open (two pictures each, with an awning and without), shut, burnt | five, under an awning, under a board, shut, boarded up; burnt; the ten open ones also with the power out |
 | House door in one color, workshop door, burnt door | three colors, steel, burnt; the first four also with the power out |
-| Window dark, lit, shuttered, tall, burnt, the neighbor's boarded one | seven dark or lit rooms, flowers, a cooling machine, shutters; tall; burnt, also under the roof's ledge, plain, barred and tall; the neighbor's |
-| Ground floor windows, bare | each of those behind bars, but the tall ones and the neighbor's; the one with a cooling machine has one of five cages instead, and a boarded one's boards hide its bars |
+| Window dark, lit, shuttered, tall, burnt, the neighbor's boarded one | four rooms through twelve windows, dark and lit (`sandy-penguin-rooms-behind-the-windows-2026-12-22`), a blind, flowers, a cooling machine, shutters; tall; burnt, also under the roof's ledge, plain, barred and tall; the neighbor's |
+| Ground floor windows, bare | each of those behind bars, but the tall ones and the neighbor's; the one with a cooling machine has one of three cages instead, and a boarded one's boards hide its bars |
 | Fire escape, two kinds of a floor and of a platform | a flight and a lowest landing, each with a pot or none, and a ladder to the roof |
 | Portico, whole on a burnt building too | portico; burnt portico, with soot on the floor above it and without |
 | Wall, its foot, its two edges, the roof's south edge burnt | bricks, foot, band, ledge and rain pipe, each whole and burnt but the bricks; the dark line down a house's side |
@@ -57,7 +57,7 @@ sheet pasted on it hangs on boards and never on iron. The boarded window behind 
 each are it, and `assembled.png` shows it at the end of two houses.
 
 **Where each part stands** (`places.py`) is written from the models: the ground point `make.py` and `graffiti.py` give, the wall a
-part is built in and the holes of that wall. It is installed as `places.json` beside the pictures, and `tests/test_city_kit.gd`
+part is built in and the holes of that wall, and for a window which model of a room is behind it. It is installed as `places.json` beside the pictures, and `tests/test_city_kit.gd`
 compares the game's table with it and with the pixels.
 
 **How the parts are laid** is in the plan (`docs/todo/2026-12-14-sandy-penguin/plan.md`, section 13), and `assembled.gd` does it.

@@ -133,15 +133,13 @@ const DOOR_TURNS_AFTER := 7
 ## The doors a house that is no workshop has, by its variant.
 const _STREET_DOORS: Array[CityKit.Door] = [CityKit.Door.GREEN, CityKit.Door.BLACK, CityKit.Door.BLUE]
 ## The rooms behind a house's windows, each its dark look and, at the same place, its lit one, so a window keeps
-## its kind as its light goes on or off. The kit has no dark picture of the kitchen, the books or the blind, which
-## take the nearest dark window. Every window
-## of a house is dealt its own (`_deal_the_rooms()`).
-const _DARK_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.DARK_PLANT, CityKit.WindowLook.DARK_CAT,
-		CityKit.WindowLook.DARK_DRAWN, CityKit.WindowLook.DARK_FLOWERS, CityKit.WindowLook.DARK_SHUTTERS,
-		CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.DARK_PLANT]
-const _LIT_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.LIT_LAMP, CityKit.WindowLook.LIT_BOOKS,
-		CityKit.WindowLook.LIT_BLIND, CityKit.WindowLook.LIT_FLOWERS, CityKit.WindowLook.LIT_SHUTTERS,
-		CityKit.WindowLook.LIT_COOLER, CityKit.WindowLook.LIT_KITCHEN]
+## its room as its light goes on or off. Every window of a house is dealt its own (`_deal_the_rooms()`).
+const _DARK_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.DARK_LIVING_LAMP,
+		CityKit.WindowLook.DARK_LIVING_BOOKS, CityKit.WindowLook.DARK_BLIND, CityKit.WindowLook.DARK_FLOWERS,
+		CityKit.WindowLook.DARK_SHUTTERS, CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.DARK_KITCHEN_TABLE]
+const _LIT_LOOKS: Array[CityKit.WindowLook] = [CityKit.WindowLook.LIT_LIVING_LAMP,
+		CityKit.WindowLook.LIT_LIVING_BOOKS, CityKit.WindowLook.LIT_BLIND, CityKit.WindowLook.LIT_FLOWERS,
+		CityKit.WindowLook.LIT_SHUTTERS, CityKit.WindowLook.LIT_COOLER, CityKit.WindowLook.LIT_KITCHEN_TABLE]
 ## What kind of room each of them is seen to be once it is lit, at the same place: a living room, a study, a
 ## kitchen, or `_NO_TELLING` behind a blind, shutters or a cooling machine.
 const _ROOM_KINDS: Array[int] = [0, 1, _NO_TELLING, 0, _NO_TELLING, _NO_TELLING, 2]
@@ -2013,7 +2011,7 @@ func _window_look(bay: int, level: int) -> CityKit.WindowLook:
 		return CityKit.WindowLook.BOARDED if wear < broken * _BOARDED_OF_BROKEN else CityKit.WindowLook.BROKEN
 	var lit := _lit(index)
 	if tall:
-		return CityKit.WindowLook.TALL_LIT if lit else CityKit.WindowLook.TALL_DARK
+		return CityKit.WindowLook.TALL_LIT_LIVING_SHELVES if lit else CityKit.WindowLook.TALL_DARK_LIVING_SHELVES
 	return _LIT_LOOKS[_window_picks[index]] if lit else _DARK_LOOKS[_window_picks[index]]
 
 ## Whether the window of `bay` on floor `level` is a tall one with a balcony: every other bay of one floor over

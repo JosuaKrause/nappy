@@ -10,7 +10,9 @@ picture's top left corner, the west end of its first bay on the line of its floo
 was modelled in, 0 for a sheet and a sign, and left out for her steps and gardens, whose script does not say it; and
 `openings`, the holes of the wall it fills as (x, y, width, height) from the ground point, y down the screen. A sheet's
 and a sign's ground point is under its middle. A shop's openings are its door and its window, and a portico's is what
-one sees between its columns, since its own hole in the wall lies behind the beam and the steps.
+one sees between its columns, since its own hole in the wall lies behind the beam and the steps. A window with a room behind it has
+its `room` too: the model it is rendered from, whatever its light, so the two pictures of one room have the same. A room
+modelled whole has the window's `bay` as well, which of the windows the room has at once it is from the west.
 """
 
 import argparse
@@ -20,7 +22,11 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "curly-marten-cages-round-the-cooling-machines-2026-12-22")]
+sys.path[:0] = [
+    str(HERE),
+    str(HERE.parent / "sandy-penguin-rooms-behind-the-windows-2026-12-22"),
+    str(HERE.parent / "curly-marten-cages-round-the-cooling-machines-2026-12-22"),
+]
 
 import missing  # noqa: E402  (it adds the folders of the models)
 
@@ -30,15 +36,23 @@ import houses  # noqa: E402
 import kit  # noqa: E402
 import make  # noqa: E402
 import posters  # noqa: E402
+import rooms  # noqa: E402
 import shops  # noqa: E402
 import unlit  # noqa: E402
 from drawing import C, S  # noqa: E402
 from fronts import BAY, HouseDoor  # noqa: E402
 
 FLOOR = 64
+# The rooms of the first fronts, whose things stood where they were seen; `homes.py` models whole ones.
+OLD_ROOMS = (
+    *("window_dark_plant", "window_lit_lamp", "window_lit_kitchen", "window_lit_books", "window_lit_flowers"),
+    *("window_tall_dark", "window_tall_lit"),
+)
 # The folder of the first fronts has two gardens and her door in another light; the ground's are taken.
 # The first cooling machines are not taken either: `cages.py` has others.
 NOT_TAKEN = ("yard_", "her_door_", "window_dark_cooler")
+# What a window with a room behind it is called, which the boarded up, the broken and the burnt ones are not.
+ROOMS = ("window_lit_", "window_dark_", "window_tall_lit", "window_tall_dark")
 
 
 class Told(Exception):
@@ -59,6 +73,23 @@ def measured(build):
     finally:
         kit.standing = kept
     raise SystemExit("a part that is built in no wall")
+
+
+def room_behind(build):
+    """The model of the room a window is rendered from: what its script stands behind the window and before it. The
+    window is not built; asking for it is enough."""
+
+    def told(window, _scene, _middle, _floor, within, before=None, _barred=False, **_more):
+        raise Told(", ".join(filter(None, (getattr(window, "which", within), before))))
+
+    kept, houses.Window.__init__ = houses.Window.__init__, told
+    try:
+        build()
+    except Told as answer:
+        return answer.args[0]
+    finally:
+        houses.Window.__init__ = kept
+    raise SystemExit("a window with no room")
 
 
 def seen(west, east, low, high, floor=0):
@@ -86,7 +117,7 @@ def under_its_middle(foot):
     return {"ground_point": [foot[0] + round(make.MIDDLE), foot[1]], "bays": 0, "openings": []}
 
 
-def of_part(name, build, west, foot, size):
+def of_part(name, build, west, foot, size, told=True):
     line = next((rows for part, rows in (make.OVER | cages.OVER).items() if name.startswith(part)), 0)
     place = {"ground_point": [-west, size[1] + foot - line]}
     if name.startswith("poster_"):
@@ -98,7 +129,17 @@ def of_part(name, build, west, foot, size):
         openings = portico_opening()
     else:
         openings = [seen(*hole, floor=line) for hole in holes]
-    return place | {"bays": bays, "openings": openings}
+    place |= {"bays": bays, "openings": openings}
+    return place | {"room": room_behind(build)} if told and name.startswith(ROOMS) else place
+
+
+def whole_rooms():
+    """The windows of the rooms modelled whole, each measured in a wall with no other window."""
+    places = {}
+    for name, view in rooms.views().items():
+        alone = make.bay(None, view.kind.hole(make.MIDDLE, 1))
+        places[name] = of_part(name, alone, *make.WINDOW, told=False) | {"room": view.room, "bay": view.bay}
+    return places
 
 
 def main():
@@ -107,10 +148,13 @@ def main():
     parser.add_argument("--hers", type=Path, required=True, help="the folder with front.json and shadow.json")
     parser.add_argument("--out", type=Path, required=True, help="the folder places.json goes to")
     options = parser.parse_args(argv)
-    parts = make.PARTS | missing.windows() | missing.burnt_under_the_ledge() | missing.portico()
+    parts = {name: part for name, part in make.PARTS.items() if not name.startswith(OLD_ROOMS)}
+    parts |= missing.windows() | missing.burnt_under_the_ledge() | missing.portico()
+    parts |= {name: window.part() for name, window in rooms.covered().items()}
     sheets = {f"poster_{kind}": (None, 16, 18, (32, 36)) for kind in posters.KINDS} | missing.torn_sheets(None)
     places = {name: of_part(name, *part) for name, part in (parts | sheets).items() if not name.startswith(NOT_TAKEN)}
     places |= {name: of_part(name, *part) for name, part in cages.parts().items()}
+    places |= whole_rooms()
     signs = {name: how for name, how in make.SIGNS.items() if how[0] == "wall"} | missing.signs()
     for name, (_what, which, _pair) in signs.items():
         places[name] = under_its_middle(graffiti.place(which)[1])

@@ -36,13 +36,13 @@ func _test_the_parts_are_laid_in_the_order_they_cover_each_other(t: TestRunner) 
 			Vector2(0.0, 3.0 * BAY))
 	var escape: Array[CityKit.Part] = [CityKit.escape(CityKit.Escape.LOWEST), CityKit.escape(CityKit.Escape.TO_THE_ROOF)]
 	var names := _names(_front(3.0 * BAY, 2).with_pipes([true])
-			.with_windows({Vector2i(0, 1): CityKit.window(CityKit.WindowLook.DARK_PLANT, false),
+			.with_windows({Vector2i(0, 1): CityKit.window(CityKit.WindowLook.DARK_BATHROOM_TOWELS, false),
 					Vector2i(2, 1): CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, false)})
 			.with_a_ground_floor({0: CityKit.door(CityKit.Door.BLUE)})
 			.with_over_the_portico({0: CityKit.over_the_portico(CityKit.Relief.OX)})
 			.with_on_the_wall([sheet]).with_escapes({1: escape}))
 	var last := -1
-	for beginning: String in ["bricks", "plinth", "course", "pipe", "edge", "window_dark_plant", "over_portico_ox", "cornice", "window_burnt",
+	for beginning: String in ["bricks", "plinth", "course", "pipe", "edge", "window_dark_bathroom_towels", "over_portico_ox", "cornice", "window_burnt",
 			"door_blue", String(sheet.part().picture()).get_file(), "escape_landing", "escape_roof"]:
 		var first := -1
 		for i in names.size():
@@ -67,7 +67,7 @@ func _test_the_bricks_fill_the_wall_and_no_more(t: TestRunner) -> void:
 			t.close_to(area, wall.get_area(), "and they cover all of it", 0.01)
 
 func _test_each_part_stands_in_its_bay_on_its_floor(t: TestRunner) -> void:
-	var window := CityKit.window(CityKit.WindowLook.LIT_LAMP, false)
+	var window := CityKit.window(CityKit.WindowLook.LIT_LIVING_LAMP, false)
 	var door := CityKit.door(CityKit.Door.GREEN)
 	var flights: Array[CityKit.Part] = [CityKit.escape(CityKit.Escape.LOWEST), CityKit.escape(CityKit.Escape.FLIGHT),
 			CityKit.escape(CityKit.Escape.TO_THE_ROOF)]

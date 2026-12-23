@@ -51,6 +51,7 @@ func run(t: TestRunner) -> void:
 	_test_a_small_relief_has_the_wall_it_stands_on(t)
 	_test_a_window_leaves_the_wall_under_it_or_not(t)
 	_test_a_cage_is_round_a_machine_alone(t)
+	_test_a_cage_stays_within_its_window(t)
 	_test_a_machine_in_the_wall_is_clear_of_the_windows(t)
 
 ## Every part there is, by asking the table for each in turn.
@@ -67,7 +68,7 @@ func _every_part() -> Array[CityKit.Part]:
 	parts.append_array(_ground_floor_windows())
 	for within_reach: bool in [false, true]:
 		for burnt: bool in [false, true]:
-			parts.append(CityKit.wall_machine(CityKit.WindowLook.DARK_PLANT, within_reach, burnt))
+			parts.append(CityKit.wall_machine(CityKit.WindowLook.DARK_BATHROOM_TOWELS, within_reach, burnt))
 	for which: CityKit.Escape in CityKit.Escape.values():
 		parts.append(CityKit.escape(which))
 	for burnt: bool in [false, true]:
@@ -182,7 +183,8 @@ func _test_parts_and_pictures_are_the_same_set(t: TestRunner, parts: Array[CityK
 	t.check(nobodys.is_empty(), "every picture of the family is a part's (%s)" % ", ".join(nobodys.slice(0, 5)))
 
 ## The numbers the render wrote from the models, by part: in px, its ground point on its picture, how many
-## bays it is modelled in, and its openings from the ground point.
+## bays it is modelled in, and its openings from the ground point. (A window has its `room` there too, which
+## `tests/test_window_rooms.gd` reads.)
 func _models_places() -> Dictionary:
 	var places := {}
 	for file: String in ["places.json", "places_stone.json", "places_carved.json"]:
@@ -356,7 +358,7 @@ func _test_strips_and_bricks_meet_themselves(t: TestRunner) -> void:
 			"the bricks are whole bays by whole floors, standing on the line")
 
 func _test_a_sheet_hangs_where_there_is_room(t: TestRunner) -> void:
-	var window := CityKit.window(CityKit.WindowLook.DARK_PLANT, true)
+	var window := CityKit.window(CityKit.WindowLook.DARK_BATHROOM_TOWELS, true)
 	t.check(window.bare_east() + window.bare_west() >= CityKit.WALL_FOR_A_SHEET, "a sheet hangs between two windows")
 	t.check(CityKit.WALL_FOR_A_SHEET >= SHEET_HALF * 2.0 and CityKit.SHEETS_APART >= SHEET_HALF * 2.0,
 			"a sheet has the wall it covers, and two beside each other do not touch")
@@ -557,7 +559,7 @@ func _test_a_house_cuts_what_it_lays_at_its_ends(t: TestRunner) -> void:
 ## side of it and off the ledge, a pier and what stands at the ledge off the windows of the two bays, and all of
 ## it off a sheet on the ground floor, on a house of one floor too, where the ledge is over that floor.
 func _test_carved_stone_leaves_room(t: TestRunner) -> void:
-	var window := CityKit.window(CityKit.WindowLook.DARK_PLANT, false)
+	var window := CityKit.window(CityKit.WindowLook.DARK_BATHROOM_TOWELS, false)
 	for burnt: bool in [false, true]:
 		var pier := _reach_of(CityKit.pier(true, burnt), SURE)
 		t.check(-pier.position.x <= window.bare_east() and pier.end.x <= window.bare_west(),
@@ -631,7 +633,7 @@ func _test_the_notched_edge_goes_round_a_roof(t: TestRunner) -> void:
 						"and goes down to where the side's own tiles end")
 
 func _test_what_stands_behind_a_landing_leaves_it_free(t: TestRunner) -> void:
-	var plain := _reach_of(CityKit.window(CityKit.WindowLook.DARK_PLANT, false), SURE).end.y
+	var plain := _reach_of(CityKit.window(CityKit.WindowLook.DARK_BATHROOM_TOWELS, false), SURE).end.y
 	var some := 0
 	for look: CityKit.WindowLook in CityKit.WindowLook.values():
 		if CityKit.stands_behind_an_escape(look):
@@ -640,7 +642,7 @@ func _test_what_stands_behind_a_landing_leaves_it_free(t: TestRunner) -> void:
 					"the sill of %s is over the landing" % _name_of(CityKit.window(look, false)))
 	t.check(some > 0, "some windows stand behind a fire escape")
 	for look: CityKit.WindowLook in [CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.LIT_COOLER,
-			CityKit.WindowLook.DARK_FLOWERS, CityKit.WindowLook.LIT_FLOWERS]:
+			CityKit.WindowLook.DARK_FLOWERS, CityKit.WindowLook.LIT_KITCHEN_REFRIGERATOR]:
 		t.check(not CityKit.stands_behind_an_escape(look), "nothing on a sill stands in the way out to the landing")
 
 ## **A surround covers a window's own lintel and sill and nothing else of it**: of a plain window no solid pixel
@@ -649,7 +651,7 @@ func _test_what_stands_behind_a_landing_leaves_it_free(t: TestRunner) -> void:
 func _test_a_surround_covers_the_windows_own_stone(t: TestRunner) -> void:
 	for on_the_ground: bool in [false, true]:
 		for burnt: bool in [false, true]:
-			var plain := CityKit.window(CityKit.WindowLook.BURNT if burnt else CityKit.WindowLook.DARK_PLANT, on_the_ground)
+			var plain := CityKit.window(CityKit.WindowLook.BURNT if burnt else CityKit.WindowLook.DARK_BATHROOM_TOWELS, on_the_ground)
 			for which: CityKit.Surround in CityKit.Surround.values():
 				t.check(_left_in_sight(plain, CityKit.surround(which, burnt)) == 0,
 						"%s covers the stone of %s" % [_name_of(CityKit.surround(which, burnt)), _name_of(plain)])
@@ -659,13 +661,13 @@ func _test_a_surround_covers_the_windows_own_stone(t: TestRunner) -> void:
 			if look >= CityKit.WindowLook.BURNT:
 				continue
 			var beside := _differs_beside(CityKit.window(look, on_the_ground),
-					CityKit.window(CityKit.WindowLook.DARK_PLANT, on_the_ground))
+					CityKit.window(CityKit.WindowLook.DARK_BATHROOM_TOWELS, on_the_ground))
 			if CityKit.stands_in_a_surround(look):
 				t.check(beside == 0, "%s has nothing a surround would cut" % _name_of(CityKit.window(look, on_the_ground)))
 			elif not on_the_ground:
 				t.check(beside > 0, "%s has" % _name_of(CityKit.window(look, false)))
-	for look: CityKit.WindowLook in [CityKit.WindowLook.SEALED, CityKit.WindowLook.TALL_DARK,
-			CityKit.WindowLook.TALL_LIT, CityKit.WindowLook.TALL_BURNT, CityKit.WindowLook.TALL_BURNT_UNDER_THE_LEDGE]:
+	for look: CityKit.WindowLook in [CityKit.WindowLook.SEALED, CityKit.WindowLook.TALL_DARK_BEDROOM_BED,
+			CityKit.WindowLook.TALL_LIT_BEDROOM_BED, CityKit.WindowLook.TALL_BURNT, CityKit.WindowLook.TALL_BURNT_UNDER_THE_LEDGE]:
 		t.check(not CityKit.stands_in_a_surround(look), "no tall window and not the neighbor's in a surround")
 
 ## The places of a window's picture beside its opening, from its ground point, where it has its stone at all. The 2 px
@@ -705,7 +707,7 @@ func _differs_beside(window: CityKit.Part, plain: CityKit.Part) -> int:
 ## **No wall is bare between a way in and the window that belongs to it**: the window is on the middle of its two bays,
 ## on the floor over it, and the stone goes up to the window's sill at least. The door is as wide as a house's.
 func _test_an_entrance_reaches_the_window_over_it(t: TestRunner) -> void:
-	var sill := CityKit.window(CityKit.WindowLook.DARK_PLANT, false).openings()[0].end.y
+	var sill := CityKit.window(CityKit.WindowLook.DARK_BATHROOM_TOWELS, false).openings()[0].end.y
 	for burnt: bool in [false, true]:
 		for which: CityKit.Entrance in CityKit.Entrance.values():
 			var entrance := CityKit.entrance(which, burnt)
@@ -720,7 +722,7 @@ func _test_an_entrance_reaches_the_window_over_it(t: TestRunner) -> void:
 ## The corner's stones leave a plain window's own stone free and are where nothing wider stands, and a line where the
 ## brick begins ends under the sill of the windows over it.
 func _test_smooth_stone_joins_what_is_beside_it(t: TestRunner) -> void:
-	var window := CityKit.window(CityKit.WindowLook.DARK_PLANT, false)
+	var window := CityKit.window(CityKit.WindowLook.DARK_BATHROOM_TOWELS, false)
 	var wide := 5.0 * CityKit.BAY
 	for burnt: bool in [false, true]:
 		var west := _on_a_house(CityKit.corner_stones(false, burnt), CityKit.corner_stones(false, burnt).at_the_end(false, wide), wide)
@@ -759,7 +761,7 @@ func _test_a_small_relief_has_the_wall_it_stands_on(t: TestRunner) -> void:
 			t.check(_reach_of(CityKit.bay_relief(which, burnt), SURE).get_area() > _reach_of(small, SURE).get_area() * 2.0,
 					"and is no big one")
 		var horns := _reach_of(CityKit.small_relief(CityKit.BayRelief.HORNS_OF_PLENTY, burnt), SURE)
-		horns.position += CityKit.window(CityKit.WindowLook.DARK_PLANT, false).horns_place()
+		horns.position += CityKit.window(CityKit.WindowLook.DARK_BATHROOM_TOWELS, false).horns_place()
 		for look: CityKit.WindowLook in CityKit.WindowLook.values():
 			for cage: CityKit.Cage in CityKit.Cage.values() if CityKit.has_a_machine(look) else [CityKit.Cage.BOX]:
 				var under := CityKit.window(look, CityKit.has_bars(look), cage)
@@ -780,7 +782,7 @@ func _test_a_window_leaves_the_wall_under_it_or_not(t: TestRunner) -> void:
 	var taken := 0
 	for burnt: bool in [false, true]:
 		var horns := _reach_of(CityKit.small_relief(CityKit.BayRelief.HORNS_OF_PLENTY, burnt), SURE).position.y \
-				+ CityKit.window(CityKit.WindowLook.DARK_PLANT, false).horns_place().y
+				+ CityKit.window(CityKit.WindowLook.DARK_BATHROOM_TOWELS, false).horns_place().y
 		var rail := _reach_of(CityKit.stone_strip(CityKit.StoneStrip.BALUSTRADE, burnt), SURE).position.y
 		var cornice := _reach_of(CityKit.stone_strip(CityKit.StoneStrip.CORNICE, burnt), SURE).position.y
 		for look: CityKit.WindowLook in CityKit.WindowLook.values():
@@ -810,11 +812,31 @@ func _test_a_cage_is_round_a_machine_alone(t: TestRunner) -> void:
 			t.check(shown.size() == due, "%s has %d looks by the cage" % [CityKit.WindowLook.find_key(look), due])
 	t.check(caged > 0, "some windows are caged")
 
+## **A cage shows nothing beside its window's opening**, on neither side, but its shade: what is solid there is so on the
+## same window with no cage, whose stone and its soft edge it is. How low a cage hangs before the wall is free, since it
+## stands out toward the street *(inbox #2658 in silky-bison: "the cage sticks out to the side")*.
+func _test_a_cage_stays_within_its_window(t: TestRunner) -> void:
+	for look: CityKit.WindowLook in [CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.LIT_COOLER]:
+		var bare := CityKit.window(look, false)
+		var plain := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(bare)])
+		var hole := bare.openings()[0]
+		for cage: CityKit.Cage in CityKit.Cage.values():
+			var window := CityKit.window(look, true, cage)
+			var image := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(window)])
+			var beside := 0
+			for row in image.get_height():
+				for column in image.get_width():
+					var at := Vector2(column, row) - window.ground_point()
+					if at.x >= hole.position.x and at.x < hole.end.x:
+						continue
+					beside += int(image.get_pixel(column, row).a > SOLID and plain.get_pixel(column, row).a < 0.5)
+			t.check(beside == 0, "%s has %d px of iron beside its opening" % [_name_of(window), beside])
+
 ## The machine through the wall lies between the sill of the window over it and the band at its floor's line, with a
 ## row of wall free of both. So none stands under a window whose sill comes down into its place, and one stands under
 ## every other.
 func _test_a_machine_in_the_wall_is_clear_of_the_windows(t: TestRunner) -> void:
-	var usual := CityKit.WindowLook.DARK_PLANT
+	var usual := CityKit.WindowLook.DARK_BATHROOM_TOWELS
 	var some := 0
 	var none := 0
 	for within_reach: bool in [false, true]:

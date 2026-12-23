@@ -19,7 +19,8 @@ extends RefCounted
 ## picture a house shows (`Part.piece_on_a_house()`), and which windows stand behind a fire escape's landing
 ## (`stands_behind_an_escape()`). **So is what shows a light**: with the power out a door and a shop are asked for
 ## `dark`, and get the picture with their lamps off, or their own where there is no lamp in it; a window has looks of
-## its own for that. In what order a house lays them is `HouseFront`'s, and what it puts where `Building`'s.
+## its own for that (`WindowRooms`). In what order a house lays them is `HouseFront`'s, and what it puts where
+## `Building`'s.
 
 ## The bay and the floor the parts are modelled for, in px.
 const BAY := 64.0
@@ -56,20 +57,40 @@ enum Door { GREEN, BLACK, BLUE, STEEL, BURNT }
 enum Goods { BREAD, GROCER, CAFE, PHARMACY, SIGNS }
 ## How a shop stands: open under its awning or under a board with lamps, shut behind its shutters, boarded up.
 enum Trade { AWNING, BOARD, SHUT, BOARDED }
-## What a window shows. The ones up to `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a
-## ground floor but the boarded one, which is the same there (`window()`); the neighbor's sealed one and the tall ones stand on upper floors alone. The two under the
-## ledge are for a burnt house's top floor, which on a house of one floor is the ground floor: their soot is
-## so low that it ends on the ledge, where the others' would stand on the roof behind it.
+## What a window shows. **Which two are one room with its lamp on and off, and what kind of room it is, is
+## `WindowRooms`'**; a name says what of the room one sees, and `_MIRRORED` is the home across the stairs, the same
+## room the other way round, whose tenants have other curtains. The ones up to
+## `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a ground floor but the boarded one, which is the
+## same there (`window()`); the neighbor's sealed one and the
+## tall ones, which come last, from `TALL_LIT_LIVING_SHELVES` on, stand on upper floors alone. The two under the
+## ledge are for a burnt house's top floor, which on a house of one floor is the ground floor: their soot is so low
+## that it ends on the ledge, where the others' would stand on the roof behind it.
 enum WindowLook {
-	DARK_PLANT, DARK_CAT, DARK_DRAWN, DARK_FLOWERS, DARK_COOLER, DARK_SHUTTERS,
-	LIT_LAMP, LIT_KITCHEN, LIT_BOOKS, LIT_BLIND, LIT_FLOWERS, LIT_SHUTTERS,
-	LIT_COOLER, BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED, TALL_DARK, TALL_LIT, TALL_BURNT,
+	LIT_KITCHEN_TABLE, DARK_KITCHEN_TABLE, LIT_KITCHEN_TABLE_MIRRORED, DARK_KITCHEN_TABLE_MIRRORED,
+	LIT_KITCHEN_REFRIGERATOR, DARK_KITCHEN_REFRIGERATOR, LIT_KITCHEN_REFRIGERATOR_MIRRORED,
+	DARK_KITCHEN_REFRIGERATOR_MIRRORED, LIT_KITCHEN_STOVE, DARK_KITCHEN_STOVE, LIT_KITCHEN_STOVE_MIRRORED,
+	DARK_KITCHEN_STOVE_MIRRORED, LIT_BATHROOM_TOWELS, DARK_BATHROOM_TOWELS, LIT_BATHROOM_TOWELS_MIRRORED,
+	DARK_BATHROOM_TOWELS_MIRRORED, LIT_BATHROOM_MIRROR, DARK_BATHROOM_MIRROR, LIT_BATHROOM_MIRROR_MIRRORED,
+	DARK_BATHROOM_MIRROR_MIRRORED, LIT_BATHROOM_SHOWER, DARK_BATHROOM_SHOWER, LIT_BATHROOM_SHOWER_MIRRORED,
+	DARK_BATHROOM_SHOWER_MIRRORED, LIT_LIVING_SHELVES, DARK_LIVING_SHELVES, LIT_LIVING_SHELVES_MIRRORED,
+	DARK_LIVING_SHELVES_MIRRORED, LIT_LIVING_DOORWAY, DARK_LIVING_DOORWAY, LIT_LIVING_DOORWAY_MIRRORED,
+	DARK_LIVING_DOORWAY_MIRRORED, LIT_LIVING_LAMP, DARK_LIVING_LAMP, LIT_LIVING_LAMP_MIRRORED,
+	DARK_LIVING_LAMP_MIRRORED, LIT_LIVING_BOOKS, DARK_LIVING_BOOKS, LIT_LIVING_BOOKS_MIRRORED,
+	DARK_LIVING_BOOKS_MIRRORED, LIT_BEDROOM_DRAWERS, DARK_BEDROOM_DRAWERS, LIT_BEDROOM_DRAWERS_MIRRORED,
+	DARK_BEDROOM_DRAWERS_MIRRORED, LIT_BEDROOM_BED, DARK_BEDROOM_BED, LIT_BEDROOM_BED_MIRRORED,
+	DARK_BEDROOM_BED_MIRRORED,
+	LIT_BLIND, DARK_BLIND, LIT_CAT, DARK_CAT, LIT_DRAWN, DARK_DRAWN, LIT_FLOWERS, DARK_FLOWERS, LIT_SHUTTERS,
+	DARK_SHUTTERS, LIT_COOLER, DARK_COOLER,
+	BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED,
+	TALL_LIT_LIVING_SHELVES, TALL_DARK_LIVING_SHELVES, TALL_LIT_LIVING_DOORWAY, TALL_DARK_LIVING_DOORWAY,
+	TALL_LIT_BEDROOM_DRAWERS, TALL_DARK_BEDROOM_DRAWERS, TALL_LIT_BEDROOM_BED, TALL_DARK_BEDROOM_BED, TALL_BURNT,
 	TALL_BURNT_UNDER_THE_LEDGE,
 }
 ## The cage a ground floor's bars are round a cooling machine: a box of bars at the window's foot under flat ones, a
-## screen of mesh with a box of it at the foot in the west, bars that belly out at the foot, a box at the window's
-## head over flat bars, and the same in white paint. Which a house has is `CoolingMachines`'.
-enum Cage { BOX, MESH, BELLY, TOP, WHITE }
+## screen of mesh with a box of it at the foot in the west, and bars that belly out at the foot. The box and the belly
+## are in the iron of the house's other ground floor windows, the mesh in black. Each stands out toward the street but
+## not past the sides of the window's opening. Which a house has is `CoolingMachines`'.
+enum Cage { BOX, MESH, BELLY }
 ## A fire escape's pieces, over two bays: a landing with the flight down to the one below, the lowest, with
 ## its ladder drawn up, each bare or with a pot, and the ladder from the top one to the roof.
 enum Escape { FLIGHT, FLIGHT_WITH_A_POT, LOWEST, LOWEST_WITH_A_POT, TO_THE_ROOF }
@@ -254,17 +275,71 @@ const _TRADES: Dictionary[Trade, String] = {
 	Trade.AWNING: "", Trade.BOARD: "_board", Trade.SHUT: "_shut", Trade.BOARDED: "_boarded",
 }
 const _WINDOWS: Dictionary[WindowLook, String] = {
-	WindowLook.DARK_PLANT: "dark_plant", WindowLook.DARK_CAT: "dark_cat", WindowLook.DARK_DRAWN: "dark_drawn",
-	WindowLook.DARK_FLOWERS: "dark_flowers", WindowLook.DARK_COOLER: "dark_cooler",
-	WindowLook.DARK_SHUTTERS: "dark_shutters", WindowLook.LIT_LAMP: "lit_lamp", WindowLook.LIT_KITCHEN: "lit_kitchen",
-	WindowLook.LIT_BOOKS: "lit_books", WindowLook.LIT_BLIND: "lit_blind", WindowLook.LIT_FLOWERS: "lit_flowers",
-	WindowLook.LIT_SHUTTERS: "lit_shutters", WindowLook.LIT_COOLER: "lit_cooler", WindowLook.BOARDED: "boarded", WindowLook.BROKEN: "broken",
-	WindowLook.BURNT: "burnt", WindowLook.BURNT_UNDER_THE_LEDGE: "burnt_top", WindowLook.SEALED: "sealed",
-	WindowLook.TALL_DARK: "tall_dark", WindowLook.TALL_LIT: "tall_lit", WindowLook.TALL_BURNT: "tall_burnt",
+	WindowLook.LIT_KITCHEN_TABLE: "lit_kitchen_table", WindowLook.DARK_KITCHEN_TABLE: "dark_kitchen_table",
+	WindowLook.LIT_KITCHEN_TABLE_MIRRORED: "lit_kitchen_table_mirrored",
+	WindowLook.DARK_KITCHEN_TABLE_MIRRORED: "dark_kitchen_table_mirrored",
+	WindowLook.LIT_KITCHEN_REFRIGERATOR: "lit_kitchen_refrigerator",
+	WindowLook.DARK_KITCHEN_REFRIGERATOR: "dark_kitchen_refrigerator",
+	WindowLook.LIT_KITCHEN_REFRIGERATOR_MIRRORED: "lit_kitchen_refrigerator_mirrored",
+	WindowLook.DARK_KITCHEN_REFRIGERATOR_MIRRORED: "dark_kitchen_refrigerator_mirrored",
+	WindowLook.LIT_KITCHEN_STOVE: "lit_kitchen_stove", WindowLook.DARK_KITCHEN_STOVE: "dark_kitchen_stove",
+	WindowLook.LIT_KITCHEN_STOVE_MIRRORED: "lit_kitchen_stove_mirrored",
+	WindowLook.DARK_KITCHEN_STOVE_MIRRORED: "dark_kitchen_stove_mirrored",
+	WindowLook.LIT_BATHROOM_TOWELS: "lit_bathroom_towels", WindowLook.DARK_BATHROOM_TOWELS: "dark_bathroom_towels",
+	WindowLook.LIT_BATHROOM_TOWELS_MIRRORED: "lit_bathroom_towels_mirrored",
+	WindowLook.DARK_BATHROOM_TOWELS_MIRRORED: "dark_bathroom_towels_mirrored",
+	WindowLook.LIT_BATHROOM_MIRROR: "lit_bathroom_mirror", WindowLook.DARK_BATHROOM_MIRROR: "dark_bathroom_mirror",
+	WindowLook.LIT_BATHROOM_MIRROR_MIRRORED: "lit_bathroom_mirror_mirrored",
+	WindowLook.DARK_BATHROOM_MIRROR_MIRRORED: "dark_bathroom_mirror_mirrored",
+	WindowLook.LIT_BATHROOM_SHOWER: "lit_bathroom_shower", WindowLook.DARK_BATHROOM_SHOWER: "dark_bathroom_shower",
+	WindowLook.LIT_BATHROOM_SHOWER_MIRRORED: "lit_bathroom_shower_mirrored",
+	WindowLook.DARK_BATHROOM_SHOWER_MIRRORED: "dark_bathroom_shower_mirrored",
+	WindowLook.LIT_LIVING_SHELVES: "lit_living_shelves", WindowLook.DARK_LIVING_SHELVES: "dark_living_shelves",
+	WindowLook.LIT_LIVING_SHELVES_MIRRORED: "lit_living_shelves_mirrored",
+	WindowLook.DARK_LIVING_SHELVES_MIRRORED: "dark_living_shelves_mirrored",
+	WindowLook.LIT_LIVING_DOORWAY: "lit_living_doorway", WindowLook.DARK_LIVING_DOORWAY: "dark_living_doorway",
+	WindowLook.LIT_LIVING_DOORWAY_MIRRORED: "lit_living_doorway_mirrored",
+	WindowLook.DARK_LIVING_DOORWAY_MIRRORED: "dark_living_doorway_mirrored",
+	WindowLook.LIT_LIVING_LAMP: "lit_living_lamp", WindowLook.DARK_LIVING_LAMP: "dark_living_lamp",
+	WindowLook.LIT_LIVING_LAMP_MIRRORED: "lit_living_lamp_mirrored",
+	WindowLook.DARK_LIVING_LAMP_MIRRORED: "dark_living_lamp_mirrored",
+	WindowLook.LIT_LIVING_BOOKS: "lit_living_books", WindowLook.DARK_LIVING_BOOKS: "dark_living_books",
+	WindowLook.LIT_LIVING_BOOKS_MIRRORED: "lit_living_books_mirrored",
+	WindowLook.DARK_LIVING_BOOKS_MIRRORED: "dark_living_books_mirrored",
+	WindowLook.LIT_BEDROOM_DRAWERS: "lit_bedroom_drawers", WindowLook.DARK_BEDROOM_DRAWERS: "dark_bedroom_drawers",
+	WindowLook.LIT_BEDROOM_DRAWERS_MIRRORED: "lit_bedroom_drawers_mirrored",
+	WindowLook.DARK_BEDROOM_DRAWERS_MIRRORED: "dark_bedroom_drawers_mirrored",
+	WindowLook.LIT_BEDROOM_BED: "lit_bedroom_bed", WindowLook.DARK_BEDROOM_BED: "dark_bedroom_bed",
+	WindowLook.LIT_BEDROOM_BED_MIRRORED: "lit_bedroom_bed_mirrored",
+	WindowLook.DARK_BEDROOM_BED_MIRRORED: "dark_bedroom_bed_mirrored",
+	WindowLook.LIT_BLIND: "lit_blind", WindowLook.DARK_BLIND: "dark_blind", WindowLook.LIT_CAT: "lit_cat",
+	WindowLook.DARK_CAT: "dark_cat", WindowLook.LIT_DRAWN: "lit_drawn", WindowLook.DARK_DRAWN: "dark_drawn",
+	WindowLook.LIT_FLOWERS: "lit_flowers", WindowLook.DARK_FLOWERS: "dark_flowers",
+	WindowLook.LIT_SHUTTERS: "lit_shutters", WindowLook.DARK_SHUTTERS: "dark_shutters",
+	WindowLook.LIT_COOLER: "lit_cooler", WindowLook.DARK_COOLER: "dark_cooler",
+	WindowLook.BOARDED: "boarded", WindowLook.BROKEN: "broken", WindowLook.BURNT: "burnt",
+	WindowLook.BURNT_UNDER_THE_LEDGE: "burnt_top", WindowLook.SEALED: "sealed",
+	WindowLook.TALL_LIT_LIVING_SHELVES: "tall_lit_living_shelves",
+	WindowLook.TALL_DARK_LIVING_SHELVES: "tall_dark_living_shelves",
+	WindowLook.TALL_LIT_LIVING_DOORWAY: "tall_lit_living_doorway",
+	WindowLook.TALL_DARK_LIVING_DOORWAY: "tall_dark_living_doorway",
+	WindowLook.TALL_LIT_BEDROOM_DRAWERS: "tall_lit_bedroom_drawers",
+	WindowLook.TALL_DARK_BEDROOM_DRAWERS: "tall_dark_bedroom_drawers",
+	WindowLook.TALL_LIT_BEDROOM_BED: "tall_lit_bedroom_bed",
+	WindowLook.TALL_DARK_BEDROOM_BED: "tall_dark_bedroom_bed", WindowLook.TALL_BURNT: "tall_burnt",
 	WindowLook.TALL_BURNT_UNDER_THE_LEDGE: "tall_burnt_top",
 }
+## The windows with a box of flowers on the sill outside.
+const _WITH_A_BOX: Array[WindowLook] = [
+	WindowLook.LIT_KITCHEN_TABLE_MIRRORED, WindowLook.DARK_KITCHEN_TABLE_MIRRORED,
+	WindowLook.LIT_KITCHEN_REFRIGERATOR, WindowLook.DARK_KITCHEN_REFRIGERATOR, WindowLook.LIT_KITCHEN_STOVE_MIRRORED,
+	WindowLook.DARK_KITCHEN_STOVE_MIRRORED, WindowLook.LIT_LIVING_LAMP_MIRRORED,
+	WindowLook.DARK_LIVING_LAMP_MIRRORED, WindowLook.LIT_LIVING_BOOKS_MIRRORED,
+	WindowLook.DARK_LIVING_BOOKS_MIRRORED, WindowLook.LIT_BEDROOM_DRAWERS_MIRRORED,
+	WindowLook.DARK_BEDROOM_DRAWERS_MIRRORED, WindowLook.LIT_FLOWERS, WindowLook.DARK_FLOWERS,
+]
 const _CAGES: Dictionary[Cage, String] = {
-	Cage.BOX: "box", Cage.MESH: "mesh", Cage.BELLY: "belly", Cage.TOP: "top", Cage.WHITE: "white",
+	Cage.BOX: "box", Cage.MESH: "mesh", Cage.BELLY: "belly",
 }
 const _STRIPS: Dictionary[Strip, String] = {
 	Strip.FOOT: "plinth", Strip.BAND: "course", Strip.LEDGE: "cornice", Strip.NOTCHED: "notched",
@@ -420,11 +495,10 @@ static func has_a_machine(look: WindowLook) -> bool:
 ## flowers; and no tall window, whose sill is 9 px lower.
 static func stands_behind_an_escape(look: WindowLook) -> bool:
 	return not _is_tall(look) and not has_a_machine(look) \
-			and look not in [WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS]
+			and look not in _WITH_A_BOX
 
 static func _is_tall(look: WindowLook) -> bool:
-	return look in [WindowLook.TALL_DARK, WindowLook.TALL_LIT, WindowLook.TALL_BURNT,
-			WindowLook.TALL_BURNT_UNDER_THE_LEDGE]
+	return look >= WindowLook.TALL_LIT_LIVING_SHELVES
 
 # ------------------------------------------------------------------ on the wall ---
 
@@ -528,7 +602,7 @@ static func surround(which: Surround, burnt := false) -> Part:
 ## its sill, no flowers, machine or planks, and it is no tall one and not the neighbor's. Closed shutters lie in it.
 static func stands_in_a_surround(look: WindowLook) -> bool:
 	return not _is_tall(look) and not has_a_machine(look) \
-			and look not in [WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS, WindowLook.BOARDED, WindowLook.SEALED]
+			and look not in _WITH_A_BOX and look not in [WindowLook.BOARDED, WindowLook.SEALED]
 
 ## A relief in a window's place, on brick or on smooth stone. The winged figure stands on any floor, **the horns of
 ## plenty only over a window**, with one in their bay on the floor under them, and so never over a way in.
