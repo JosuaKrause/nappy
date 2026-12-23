@@ -4,7 +4,7 @@
 
 `DIR/dark/<vehicle>_<direction>_body.png` and `DIR/<state>/...` are the renders. A state's picture holds the pixels in
 which its render differs from the dark one, and round them two flat steps of the lamp's own light. It is
-`<vehicle>_<direction>_<state>.png`, on a canvas that is wider than the body's by `GROW` either side and higher by as much,
+`<vehicle>_<direction>_<state>.png`, on a canvas `GROW` wider than the body's on either side and as much higher,
 with the same middle and the same bottom row, so it is laid where the body is laid. A state of which a direction shows
 next to nothing (`LEAST`) has no picture there. `cut.json` says what was cut.
 """

@@ -68,8 +68,8 @@ LENGTH, AXLE, DOOR = 42.0, 11.0, 5.6
 # Today's colors, from `art/events/police_car*.svg`.
 PAINT, NAVY, BAR, BLUE, RED, SILL = "d8dde4", "3a4a66", "2b2d36", "4a7fc4", "c4503c", "221f28"
 
-# The lenses of the lamps, dark and shining: the glass and the light in its middle, which a dark lens has as the glint of
-# the sky.
+# The lenses of the lamps, dark and shining: the glass and the light in its middle, which a dark lens has as the glint
+# of the sky.
 LENSES = {
     "red": (("a01c28", "d0645f"), ("ff4a34", "fff0dc")),
     "white": (("a5a298", "cbc8bd"), ("fff3c0", "ffffff")),

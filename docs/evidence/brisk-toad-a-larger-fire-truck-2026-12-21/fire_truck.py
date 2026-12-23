@@ -48,9 +48,10 @@ piece, prism, flat, rod, turned = mail.piece, mail.prism, mail.flat, old.rod, ol
 METRE, LEFT, RIGHT = 25.0, 1.0, -1.0
 # The lamps that are on, from the environment as for the police car (`police_car.py`): the ones of the two rows on the
 # cab's front corners by their number, counted as one looks at the truck's front from left to right, `m_left` and
-# `m_right` in the middle, `front_left` and `front_right` over the headlamps, `rear_red` and `rear_blue` at the back, each
-# the lamps of both sides, or none. The ones that shine are laid over
-# the truck (`lilac-lemur-flashing-lights-2026-12-22`). `SIDE_LAMPS` is how many a row has, two, or four as on a real one.
+# `m_right` in the middle, `front_left` and `front_right` over the headlamps, `rear_red` and `rear_blue` at the back,
+# each the lamps of both sides, or none. The ones that shine are laid over
+# the truck (`lilac-lemur-flashing-lights-2026-12-22`). `SIDE_LAMPS` is how many a row has, two or, as on a
+# real one, four.
 SHINING, SIDES = van.police.SHINING, {LEFT: "left", RIGHT: "right"}
 SIDE_LAMPS = int(os.environ.get("SIDE_LAMPS", "2"))
 LENS = van.police.LENSES["red"]
@@ -254,8 +255,8 @@ def front(root):
 
 
 def corner_lamps(root, side):
-    """The row of lamps on a front corner of the cab's roof, on a black foot and set at an angle, its inner end ahead and
-    its outer end farther back: red at the outer end, and white and red by turns inward."""
+    """The row of lamps on a front corner of the cab's roof, on a black foot and set at an angle, its inner end ahead
+    and its outer end farther back: red at the outer end, and white and red by turns inward."""
     (x_in, y_in), (x_out, y_out) = (80.0, 13.0), (66.4, 24.8)
     middle, half = ((x_in + x_out) / 2.0, side * (y_in + y_out) / 2.0), math.dist((x_in, y_in), (x_out, y_out)) / 2.0
     turn = math.atan2(side * (y_in - y_out), x_in - x_out)
@@ -287,8 +288,8 @@ def corner_lamps(root, side):
 
 
 def lamps(root):
-    """The lamps: a row on each front corner of the cab's roof, two red ones side by side at the middle of its front edge,
-    a red one over the headlamps on each side of the face, and on each rear corner of the box a red one at the outside
+    """The lamps: a row on each front corner of the cab's roof, two red ones side by side at the middle of its front
+    edge, a red one over the headlamps on each side of the face, and on each rear corner of the box a red one at the outside
     and a blue one beside it."""
     for side in (LEFT, RIGHT):
         corner_lamps(root, side)

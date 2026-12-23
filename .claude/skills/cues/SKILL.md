@@ -16,6 +16,8 @@ description: The visual danger vocabulary — what may be drawn to signal danger
 - **A mark shows what a thing is projected to net her**, computed on its own source, never a second table.
 - **Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise the exclamation mark; the one exception is the man an unmarked van lets out (the escape van's included, `WarningSpec.by_the_raised_hand_alone()`), who raises neither it nor the doubled caret while his hand is up.**
 - **Every caret is `Sprites.draw_caret()`**: no second hand-drawn chevron.
+- **The lamps on the roof of a vehicle on a call flash, and are no mark** (inbox #2681 in fluffy-chipmunk): they stand on
+  the vehicle, in its own picture, and nothing else that blinks is added by analogy (`docs/EVENTS.md`, "The visual vocabulary").
 - **A picture is an asset, never code** (PLAYTEST-29 3): a new symbol is an image file. Three
   symbols are drawn in code today (the caret, the home arrow, the badge's pointer).
 - **Everything the game tells the player reaches them through at least two channels that work

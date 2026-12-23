@@ -68,12 +68,13 @@ By its parts, each at a person's size, and nowhere by stretching:
 - **The box** has three lockers on the left where there were two, a low one on both sides before the rear wheels, and the wooden ladder in
   its rack on the right.
 - **The hose bed** has its pale hose in four rows, two layers deep, on the left; on the right two floodlights and two yellow rolls.
-- **The long ladder** is the same three sections, its back end upright and its tip a slope just behind the red bar, on the gray box.
+- **The long ladder** is the same three sections, its back end upright and its tip a slope just behind the cab's front lamps, on the gray box.
   It has ten slanted bars a side, 15 pixels apart, and a rung every 7.3 (0.29 m), as on a real one. Sixteen bars were tried first: the
   gaps between them closed.
-- **The bar of lights** is red glass in lengths on a dark tray, with a clear lamp in the middle; small amber lamps stand on the edge of the
-  cab's roof, and red ones beside the grille and on the rear corners of the box. They came after the rest, from the photographs:
-  `../lilac-lemur-siren-lights-after-the-photos-2026-12-22/`.
+- **The flashing lamps** are a row at an angle on each front corner of the cab's roof, red outside and white inside, two red ones between them, two
+  red ones over the headlamps, and on each rear corner of the box a red one with a blue one inside it. They came after the rest, from the
+  photographs and the player's words on footage: `../lilac-lemur-flashing-lights-2026-12-22/`, which has their pictures while they shine and the
+  truck with four in a row in place of two (`SIDE_LAMPS`).
 - **Two axles at the rear**, as the real ladder trucks have and as the truck before had, on larger wheels.
 - **The wheels have the muted spokes** of the police car, which turn (the record busy-koala-breezy-panda).
 - **The tail lamps are changed**: three a side in a dark housing, red, amber and red, where the truck before had one red lamp a side.

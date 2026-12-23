@@ -5,6 +5,10 @@ looking better? if not, have a look at the references" (inbox #2661 in silky-bis
 blue and half red, and the fire truck modelled larger had one plain red block over its cab. The drawn police car, before the
 modelled one, had a long strip of lamps on a stand.
 
+**Not taken.** The player, of these pictures: "the blue then red police lights and the red only bar on the fire truck references are from toys",
+and of the clip "the animation is too smooth" (inbox #2681 in fluffy-chipmunk). What took their place is in
+`../lilac-lemur-flashing-lights-2026-12-22/`. Everything below describes this first try and nothing in the game.
+
 **Claim.** Both bars are modelled after the photographs, and each is seen as a row of lamps from every one of the eight directions, in the
 game's own pixels. **Limits.** All but `in-the-game.png` are put together from the models' pictures and not captured from a run. Daylight only; no
 dusk and no blackout.

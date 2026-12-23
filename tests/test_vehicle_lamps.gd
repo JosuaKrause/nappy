@@ -64,7 +64,8 @@ func _test_the_fire_engines_go_white_and_then_red(t: TestRunner) -> void:
 
 func _test_two_that_take_turns_never_shine_together(t: TestRunner) -> void:
 	var pairs := {VehicleLamps.police_car(): [[&"grille_left", &"grille_right"]],
-			VehicleLamps.fire_engine(): [[&"m_left", &"m_right"], [&"front_left", &"front_right"], [&"rear_red", &"rear_blue"]]}
+			VehicleLamps.fire_engine(): [[&"m_left", &"m_right"], [&"front_left", &"front_right"],
+					[&"rear_red", &"rear_blue"]]}
 	for lamps: VehicleLamps in pairs:
 		for pair: Array in pairs[lamps]:
 			var wrong := 0

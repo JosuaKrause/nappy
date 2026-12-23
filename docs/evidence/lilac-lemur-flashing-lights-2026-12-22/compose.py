@@ -22,7 +22,10 @@ SHOWN = ("east", "south-east", "south", "north-west")
 ROAD, PAPER, INK, FAINT = (92, 92, 98), (244, 241, 234), (42, 38, 44), (112, 106, 112)
 GLOW = (1.0, 0.4, 0.15)
 POLICE_ROWS = (
-    (0.1, "bar_3_red bar_2_white bar_4_white bar_1_blue bar_5_blue bar_3_red bar_2_red bar_4_red bar_1_white bar_5_white"),
+    (
+        0.1,
+        "bar_3_red bar_2_white bar_4_white bar_1_blue bar_5_blue bar_3_red bar_2_red bar_4_red bar_1_white bar_5_white",
+    ),
     (0.35, "grille_left grille_right"),
 )
 PAIRS = ((0.25, "m_left m_right"), (0.25, "front_left front_right"), (0.25, "rear_red rear_blue"))
@@ -90,7 +93,9 @@ def police(renders, cuts, size):
         return whole
 
     return Vehicle(
-        POLICE_ROWS, cached(body), cached(lambda way, lamp: opened(cuts / f"police-{size}" / f"police_car_{way}_{lamp}.png"))
+        POLICE_ROWS,
+        cached(body),
+        cached(lambda way, lamp: opened(cuts / f"police-{size}" / f"police_car_{way}_{lamp}.png")),
     )
 
 
@@ -99,9 +104,12 @@ def drawn_truck():
     import resvg_py
 
     views = {
-        "east": ("", True), "south-east": ("_front_diagonal", False), "south": ("_front", False),
-        "north-west": ("_back_diagonal", True), "north": ("_back", False),
-    }  # fmt: skip
+        "east": ("", True),
+        "south-east": ("_front_diagonal", False),
+        "south": ("_front", False),
+        "north-west": ("_back_diagonal", True),
+        "north": ("_back", False),
+    }
 
     def raster(name, mirrored):
         path = DRAWN / f"{name}.svg"
@@ -116,7 +124,9 @@ def drawn_truck():
         whole.alpha_composite(raster(f"fire_engine{view}_wheels", mirrored))
         return whole
 
-    return Vehicle(TWO, cached(body), cached(lambda way, lamp: raster(f"fire_engine{views[way][0]}_lamp_{lamp}", views[way][1])))
+    return Vehicle(
+        TWO, cached(body), cached(lambda way, lamp: raster(f"fire_engine{views[way][0]}_lamp_{lamp}", views[way][1]))
+    )
 
 
 def larger_truck(renders, cuts, side):
@@ -195,7 +205,15 @@ def clip(name, scene, long, ticks, slower=1):
             frames.append(made)
             times.append(ticks * 1000 * slower)
     path = HERE / name
-    frames[0].save(path, save_all=True, append_images=frames[1:], duration=[round(t) for t in times], loop=0, lossless=True, method=4)
+    frames[0].save(
+        path,
+        save_all=True,
+        append_images=frames[1:],
+        duration=[round(t) for t in times],
+        loop=0,
+        lossless=True,
+        method=4,
+    )
     print(f"{name}: {len(frames)} pictures, {sum(times) / 1000:.1f} s, {path.stat().st_size / 1024:.0f} KiB")
 
 
@@ -207,10 +225,17 @@ def police_sheets(renders, cuts):
         return beside([vehicle.at(way, seconds) for way in SHOWN], times)
 
     bands = [("The lamps in the photographs", photos)]
-    for size, vehicle, times in (("in the game today", today, 6), ("at the size to come", larger, 3)):
-        for what, seconds in (("dark", None), ("red at the tip", 0.05), ("blue at an end", 0.35), ("red beside the tip", 0.65)):
-            bands.append((f"The size {size}, {times} times as large: {what}", cars(vehicle, seconds, times)))
-    bands.append(("Both as large as on the screen", beside([cars(today, 0.35, 2), cars(larger, 0.35, 2)], 1, 12, PAPER)))
+    for size, vehicle, times in (("The size in the game today", today, 6), ("The size to come", larger, 3)):
+        for what, seconds in (
+            ("dark", None),
+            ("red at the tip", 0.05),
+            ("blue at an end", 0.35),
+            ("red beside the tip", 0.65),
+        ):
+            bands.append((f"{size}, {times} times as large: {what}", cars(vehicle, seconds, times)))
+    bands.append(
+        ("Both as large as on the screen", beside([cars(today, 0.35, 2), cars(larger, 0.35, 2)], 1, 12, PAPER))
+    )
     keep(stacked(bands), "police-car-lights.png")
 
     names = [turn.removeprefix("bar_").replace("_", " ") for turn in POLICE_ROWS[0][1].split()]
@@ -220,13 +245,27 @@ def police_sheets(renders, cuts):
         return (0, 0, frame.width, round(frame.height * high))
 
     ways = ("east", "south", "south-east", "north-west")
-    keep(stacked([("The ten steps of two rounds, 0.1 seconds each, in the game today, 4 times as large", steps(today, ways, 0.1, 10, 4, names, roof)),
-                  ("The same at the size to come, 2 times as large", steps(larger, ways, 0.1, 10, 2, names, roof))]), "police-car-ten-steps.png")  # fmt: skip
+    keep(
+        stacked(
+            [
+                (
+                    "The ten steps of two rounds, 0.1 seconds each, in the game today, 4 times as large",
+                    steps(today, ways, 0.1, 10, 4, names, roof),
+                ),
+                ("The same at the size to come, twice as large", steps(larger, ways, 0.1, 10, 2, names, roof)),
+            ]
+        ),
+        "police-car-ten-steps.png",
+    )
 
     def scene(seconds):
         small = beside([cars(today, seconds, 2), cars(larger, seconds, 2)], 1, 12, PAPER)
-        return stacked([("As large as on the screen: in the game today, and at the size to come", small),
-                        ("In the game today, 5 times as large", cars(today, seconds, 5))])  # fmt: skip
+        return stacked(
+            [
+                ("As large as on the screen: in the game today, and at the size to come", small),
+                ("In the game today, 5 times as large", cars(today, seconds, 5)),
+            ]
+        )
 
     clip("police-car-true-speed.webp", scene, 7.0, 0.05)
     clip("police-car-quarter-speed.webp", scene, 2.0, 0.05, 4)
@@ -238,17 +277,39 @@ def truck_sheets(renders, cuts):
     def trucks(vehicle, seconds, times):
         return beside([vehicle.at(way, seconds) for way in SHOWN], times)
 
-    bands = [("The lamps in the photographs: red ones on the left truck, the same places on the right one", photographs(TRUCK_PHOTOS, 200))]
-    for what, seconds in (("dark", None), ("a white one, and red at the back", 0.05), ("a red one, and blue at the back", 0.3)):
+    bands = [
+        (
+            "The lamps in the photographs: red ones on the left truck, the same places on the right one",
+            photographs(TRUCK_PHOTOS, 200),
+        )
+    ]
+    for what, seconds in (
+        ("dark", None),
+        ("a white one, and red at the back", 0.05),
+        ("a red one, and blue at the back", 0.3),
+    ):
         bands.append((f"The truck in the game today, 6 times as large: {what}", trucks(small, seconds, 6)))
     for name, vehicle in (("two lamps on each side", two), ("four lamps on each side", four)):
-        for what, seconds in (("dark", None), ("a white one, and red at the back", 0.05), ("a red one, and blue at the back", 0.45)):
-            bands.append((f"The larger truck, {name}, twice as large, which is its size on the screen: {what}", trucks(vehicle, seconds, 2)))
+        for what, seconds in (
+            ("dark", None),
+            ("a white one, and red at the back", 0.05),
+            ("a red one, and blue at the back", 0.45),
+        ):
+            bands.append(
+                (
+                    f"The larger truck, {name}, twice as large, which is its size on the screen: {what}",
+                    trucks(vehicle, seconds, 2),
+                )
+            )
     keep(stacked(bands), "fire-truck-lights.png")
 
     ways = ("south", "south-east", "north-west")
-    rounds = [("The truck in the game today, 5 times as large: a round of four steps, 0.125 seconds each",
-               steps(small, ways, 0.125, 4, 5, TWO[0][1].split()))]  # fmt: skip
+    rounds = [
+        (
+            "The truck in the game today, 5 times as large: a round of four steps, 0.125 seconds each",
+            steps(small, ways, 0.125, 4, 5, TWO[0][1].split()),
+        )
+    ]
     # Around the cab's roof.
     boxes = {"south": (0, 0.3, 1, 1), "south-east": (0.45, 0.3, 1, 1), "north-west": (0, 0, 0.6, 0.6)}
 
@@ -257,16 +318,22 @@ def truck_sheets(renders, cuts):
 
     for name, vehicle, row in (("two", two, TWO[0]), ("four", four, FOUR[0])):
         turns = row[1].split()
-        rounds.append((f"The larger truck with {name} on each side, 2 times as large: {len(turns)} steps, {row[0]} seconds each",
-                       steps(vehicle, ways, row[0], len(turns), 2, turns, cab)))  # fmt: skip
+        rounds.append(
+            (
+                f"The larger truck with {name} on each side, twice as large: {len(turns)} steps, {row[0]} seconds each",
+                steps(vehicle, ways, row[0], len(turns), 2, turns, cab),
+            )
+        )
     keep(stacked(rounds), "fire-truck-steps.png")
 
     def scene(seconds):
-        return stacked([
-            ("The truck in the game today, 4 times as large", trucks(small, seconds, 4)),
-            ("The larger truck as large as on the screen: A, two lamps on each side", trucks(two, seconds, 2)),
-            ("B, four lamps on each side", trucks(four, seconds, 2)),
-        ])  # fmt: skip
+        return stacked(
+            [
+                ("The truck in the game today, 4 times as large", trucks(small, seconds, 4)),
+                ("The larger truck as large as on the screen: A, two lamps on each side", trucks(two, seconds, 2)),
+                ("B, four lamps on each side", trucks(four, seconds, 2)),
+            ]
+        )
 
     clip("fire-truck-true-speed.webp", scene, 4.0, 0.025)
     clip("fire-truck-quarter-speed.webp", scene, 1.0, 0.025, 4)
