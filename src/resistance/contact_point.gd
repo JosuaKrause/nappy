@@ -199,8 +199,8 @@ static func has_a_body(instance: EventInstance) -> bool:
 
 ## How far from `instance`'s own centre a touch of its body counts: its furthest reach
 ## (`EventInstance.solid_reach()`) plus her own body (`Tuning.PLAYER_BODY_RADIUS`) plus `within`
-## — 72px for the van (22 + 14 + 36), 134px for a roadblock's band on a street running across
-## (84 + 14 + 36) and 154px on one running up (104 + 14 + 36). One circle
+## — 134px for a roadblock's band on a street running across (84 + 14 + 36) and 154px on one
+## running up (104 + 14 + 36). A parked vehicle is not touched by it (`touches_the_body()`). One circle
 ## round the body's centre rather than a band round its outline, so it reaches past the body by at
 ## least `within` on every side, its ends included, and is the same circle an any-instance task
 ## already retargeted onto a look-alike from (`ResistanceDirector._touch_reach()`).
