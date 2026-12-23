@@ -828,23 +828,18 @@ const MODELLED_VEHICLES := {
 	},
 }
 
-## The fire engine's lamps while they shine (`VehicleLamps.fire_engine()`), by lamp and view, each laid
-## over the engine's own picture on the same canvas.
+## The fire engine's lamps (`VehicleLamps.fire_engine()`), each with the views of `FIRE_ENGINE_BY_VIEW` it is
+## seen in: the two on each front corner of the roof from everywhere, the two in the middle of its front
+## edge and the two over the headlights from in front. `fire_engine_lamp()` names its picture.
 const FIRE_ENGINE_LAMPS := {
-	&"left": {
-		"front": "events/fire_engine_front_lamp_left",
-		"back": "events/fire_engine_back_lamp_left",
-		"side": "events/fire_engine_lamp_left",
-		"front_diagonal": "events/fire_engine_front_diagonal_lamp_left",
-		"back_diagonal": "events/fire_engine_back_diagonal_lamp_left",
-	},
-	&"right": {
-		"front": "events/fire_engine_front_lamp_right",
-		"back": "events/fire_engine_back_lamp_right",
-		"side": "events/fire_engine_lamp_right",
-		"front_diagonal": "events/fire_engine_front_diagonal_lamp_right",
-		"back_diagonal": "events/fire_engine_back_diagonal_lamp_right",
-	},
+	&"1": ["front", "back", "side", "front_diagonal", "back_diagonal"],
+	&"2": ["front", "back", "side", "front_diagonal", "back_diagonal"],
+	&"3": ["front", "back", "side", "front_diagonal", "back_diagonal"],
+	&"4": ["front", "back", "side", "front_diagonal", "back_diagonal"],
+	&"m_left": ["front", "front_diagonal"],
+	&"m_right": ["front", "front_diagonal"],
+	&"front_left": ["front", "front_diagonal"],
+	&"front_right": ["front", "front_diagonal"],
 }
 
 ## The pictures of the model `look` is drawn from, or null for a look that is drawn another way.
@@ -860,10 +855,14 @@ static func modelled_vehicle(look: EventDef.Look) -> ModelledVehicle:
 	lamps.assign(family["lamps"] as Dictionary)
 	return ModelledVehicle.new(name, canvas_margins, ground_point_on_the_shadow, stands_as, lamps)
 
-## The fire engine's `lamp` while it shines, in the view `EventLook.select_view()` answers.
+## The fire engine's `lamp` while it shines, laid over its picture of `view` on the same canvas, or empty
+## where that view does not show it.
 static func fire_engine_lamp(lamp: StringName, view: String) -> String:
-	var by_view: Dictionary = FIRE_ENGINE_LAMPS[lamp]
-	return by_view[view]
+	var views: Array = FIRE_ENGINE_LAMPS[lamp]
+	if view not in views:
+		return ""
+	var picture: String = FIRE_ENGINE_BY_VIEW[view]
+	return picture + "_lamp_" + lamp
 
 ## Whether `look` is a vehicle that rolls: its body rides `WheelBob.lift()` over wheels of their own
 ## that stay on the ground (`EventLook.current_bob()`), and those of one rendered from a model turn
@@ -1386,7 +1385,9 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect(sources, [BARRIER_SEGMENT, BARRIER_SEGMENT_VERTICAL, BARRIER_END])
 		EventDef.Look.FIRE_ENGINE:
 			_collect_views(sources, [FIRE_ENGINE_BY_VIEW, FIRE_ENGINE_WHEELS_BY_VIEW])
-			_collect_views(sources, FIRE_ENGINE_LAMPS.values())
+			for lamp: StringName in FIRE_ENGINE_LAMPS:
+				for view: String in FIRE_ENGINE_LAMPS[lamp]:
+					_collect(sources, [fire_engine_lamp(lamp, view)])
 		EventDef.Look.BURNING_BUILDING:
 			# The flame of a fire that burns where it stands. What burns on a building's front is
 			# the front's own size and not a picture's on its feet, so `BuildingFire.LOOPS` lists it.

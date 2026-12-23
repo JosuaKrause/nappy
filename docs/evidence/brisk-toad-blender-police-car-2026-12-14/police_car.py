@@ -147,7 +147,7 @@ def light_bar(root):
         colours = (shining[str(number)],) if on else glass
         half_wide = across * 0.41 / len(colours)
         for place, colour in enumerate(colours):
-            y = across * n + math.copysign((len(colours) - 1 - 2 * place) * half_wide, n)
+            y = across * n + (len(colours) - 1 - 2 * place) * half_wide * (1.0 if n > 0 else -1.0)
             spot = (tip - 0.2 - long * (abs(n) + 0.5), y, top)
             lens(f"lens_{number}_{place}", colour, spot, (long * 0.5, half_wide), 2.1, root, on=on)
 

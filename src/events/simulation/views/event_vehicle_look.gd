@@ -36,10 +36,13 @@ func _draw_figure(canvas: CanvasItem) -> void:
 					{}, false,
 					body_anchor(engine_view))
 			# The side's picture faces west, as `side_faces_west` says above.
-			for lamp in _shining_on(canvas):
-				_drawer.stand(canvas, EventPictures.fire_engine_lamp(lamp, engine_view),
-						body_anchor(engine_view), Vector2.ZERO,
-						is_mirrored() != (engine_view == "side"))
+			var shining := _shining_on(canvas)
+			for lamp in shining:
+				var picture := EventPictures.fire_engine_lamp(lamp, engine_view)
+				if not picture.is_empty():
+					_drawer.stand(canvas, picture, body_anchor(engine_view), Vector2.ZERO,
+							is_mirrored() != (engine_view == "side"),
+							Color(1.0, 1.0, 1.0, shining[lamp]))
 		EventDef.Look.ICE_CREAM_VAN:
 			# Headed along its street as `DELIVERY_VAN` above is, but `ice_cream_van.svg` is one of
 			# the sources that face east, so no `side_faces_west`.

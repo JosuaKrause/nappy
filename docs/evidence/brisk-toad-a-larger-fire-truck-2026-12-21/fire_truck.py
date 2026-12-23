@@ -19,6 +19,7 @@ import argparse
 import itertools
 import json
 import math
+import os
 import sys
 import types
 from pathlib import Path
@@ -45,9 +46,12 @@ old = script("brisk-toad-fire-truck-real-2026-12-14", "fire_truck", "approved_tr
 van, car = mail.van, mail.car
 piece, prism, flat, rod, turned = mail.piece, mail.prism, mail.flat, old.rod, old.turned
 METRE, LEFT, RIGHT = 25.0, 1.0, -1.0
-# The side whose lamps are on, from the environment as for the police car (`police_car.py`): `left` or `right`, or none.
-# The ones that shine are laid over the truck (`lilac-lemur-flashing-lights-2026-12-22`).
+# The lamps that are on, from the environment as for the police car (`police_car.py`): the ones of the two rows on the
+# cab's front corners by their number, counted as one looks at the truck's front from left to right, `m_left` and
+# `m_right` in the middle, `front_left` and `front_right` over the headlamps, or none. The ones that shine are laid over
+# the truck (`lilac-lemur-flashing-lights-2026-12-22`). `SIDE_LAMPS` is how many a row has, two, or four as on a real one.
 SHINING, SIDES = van.police.SHINING, {LEFT: "left", RIGHT: "right"}
+SIDE_LAMPS = int(os.environ.get("SIDE_LAMPS", "2"))
 LENS = van.police.LENSES["red"]
 
 # Its measures. The cab's face is behind the bumper, and the box's end before the step at the tail.
@@ -246,44 +250,55 @@ def front(root):
         rod("bumper_hose", (x, -11.0, 18.4), (x, 11.0, 18.4), 1.1, yellow, root)
 
 
-def long_lamp(root, side):
-    """The long red lamp on a front corner of the cab's roof, on a black foot and set at an angle: its inner end ahead,
-    its outer end farther back."""
-    on = SIDES[side] in SHINING
-    glass, light = LENS[on]
+def corner_lamps(root, side):
+    """The row of lamps on a front corner of the cab's roof, on a black foot and set at an angle, its inner end ahead and
+    its outer end farther back: red at the outer end, and white and red by turns inward."""
     (x_in, y_in), (x_out, y_out) = (80.0, 13.0), (66.4, 24.8)
     middle, half = ((x_in + x_out) / 2.0, side * (y_in + y_out) / 2.0), math.dist((x_in, y_in), (x_out, y_out)) / 2.0
     turn = math.atan2(side * (y_in - y_out), x_in - x_out)
 
-    def ring(long, wide, corner, z):
+    def ring(along, long, wide, corner, z):
+        """A flat ring `along` the row from its middle, toward its inner end."""
         return [
-            (middle[0] + x * math.cos(turn) - y * math.sin(turn), middle[1] + x * math.sin(turn) + y * math.cos(turn), z)
+            (middle[0] + (x + along) * math.cos(turn) - y * math.sin(turn),
+             middle[1] + (x + along) * math.sin(turn) + y * math.cos(turn), z)
             for x, y, z in car.plan(long, -long, wide, corner, z)
-        ]
+        ]  # fmt: skip
 
     foot, top = ROOF - 0.2, ROOF + 1.2
-    skin = [ring(half + 0.5, 3.5, 1.2, z) for z in (foot, top)]
+    skin = [ring(0.0, half + 0.5, 3.5, 1.2, z) for z in (foot, top)]
     van.unlined(car.loft("lamp_foot", skin, car.material("lamp_tray", BLACK), root))
-    skin = [ring(half, 3.0, 1.4, top), ring(half - 0.5, 2.7, 1.4, top + 3.2), ring(half - 1.3, 1.7, 1.2, top + 4.4)]
-    van.unlined(car.loft("lamp_glass", skin, car.material("lamp_glass", glass, flat=on), root))
-    wide = 1.3 if on else 0.6
-    skin = [ring(half - 2.2, wide, wide - 0.1, z) for z in (top + 4.4, top + 4.6)]
-    van.unlined(car.loft("lamp_glint", skin, car.material("lamp_glint", light, flat=True), root))
+    step = 2.0 * half / SIDE_LAMPS
+    long = step / 2.0 - 0.3
+    for place in range(SIDE_LAMPS):  # from the outer end inward
+        number = place + 1 if side == RIGHT else 2 * SIDE_LAMPS - place
+        on = str(number) in SHINING
+        glass, light = van.police.LENSES["white" if place % 2 else "red"][on]
+        along = -half + step * (place + 0.5)
+        skin = [ring(along, long, 3.0, 0.9, top), ring(along, long - 0.4, 2.7, 0.9, top + 3.2),
+                ring(along, long - 0.9, 1.7, 0.7, top + 4.4)]  # fmt: skip
+        van.unlined(car.loft("lamp_glass", skin, car.material(f"lamp_{number}", glass, flat=on), root))
+        wide = 1.2 if on else 0.6
+        skin = [ring(along, long - 1.1, wide, 0.4, z) for z in (top + 4.4, top + 4.6)]
+        van.unlined(car.loft("lamp_glint", skin, car.material(f"lamp_glint_{number}", light, flat=True), root))
 
 
 def lamps(root):
-    """The lamps, after the trucks photographed from above: a long red one on each front corner of the cab's roof, two
-    small ones side by side at the middle of its front edge, a clear one on the left and a red one on the right, and a
-    red one on a foot on each rear corner of the box. The ones of a side shine together."""
+    """The lamps: a row on each front corner of the cab's roof, two red ones side by side at the middle of its front edge,
+    a red one over the headlamps on each side of the face, and one on a foot on each rear corner of the box."""
     for side in (LEFT, RIGHT):
-        on = SIDES[side] in SHINING
-        long_lamp(root, side)
+        corner_lamps(root, side)
         piece("lamp_foot", (74.6, side * 3.7 - 3.3, ROOF - 0.2), (81.0, side * 3.7 + 3.3, ROOF + 1.0), BLACK, root)
-        colour = "white" if side == LEFT else "red"
-        van.police.lens(f"lamp_{colour}", colour, (77.8, side * 3.7, ROOF + 1.0), (2.7, 2.7), 4.2, root, 2.2, on)
+        on = f"m_{SIDES[side]}" in SHINING
+        van.police.lens(f"lamp_m_{SIDES[side]}", "red", (77.8, side * 3.7, ROOF + 1.0), (2.7, 2.7), 4.2, root, 2.2, on)
+        on = f"front_{SIDES[side]}" in SHINING
+        glass, light = LENS[on]
+        mail.lamp("front_lamp", FACE + 0.4, 1.0, side * 18.6, 31.4, 2.4, glass, root, STEEL)
+        if on:
+            mail.lamp("front_light", FACE + 0.9, 1.0, side * 18.6, 31.4, 1.5, light, root)
         x, y = END + 3.4, side * 24.6
         piece("beacon_foot", (x - 2.6, y - 2.6, BOX - 0.4), (x + 2.6, y + 2.6, BOX + 1.2), BLACK, root)
-        van.police.lens("beacon", "red", (x, y, BOX + 1.2), (2.4, 2.4), 3.8, root, 2.0, on)
+        van.police.lens("beacon", "red", (x, y, BOX + 1.2), (2.4, 2.4), 3.8, root, 2.0)
 
 
 def roof(root):

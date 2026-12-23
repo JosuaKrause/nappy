@@ -33,7 +33,8 @@ class Row:
 	func turns() -> int:
 		return _turns.size()
 
-## How brightly a lamp shines on its turn, and on each turn after it.
+## How brightly a lamp of a row shines on its turn, and on each turn after it.
+const _GLOW: Array[float] = [1.0, 0.5, 0.2]
 var _glow: Array[float]
 var _rows: Array[Row]
 
@@ -47,11 +48,14 @@ func _init(rows: Array[Row], glow: Array[float]) -> void:
 static func police_car() -> VehicleLamps:
 	var bar := Row.new([&"bar_3_red", &"bar_2_white", &"bar_4_white", &"bar_1_blue", &"bar_5_blue",
 			&"bar_3_red", &"bar_2_red", &"bar_4_red", &"bar_1_white", &"bar_5_white"], 0.1)
-	return VehicleLamps.new([bar, Row.new([&"grille_left", &"grille_right"], 0.35)], [1.0, 0.5, 0.2])
+	return VehicleLamps.new([bar, Row.new([&"grille_left", &"grille_right"], 0.35)], _GLOW)
 
-## The fire engine: the lamp on one front corner of its roof, then the one on the other.
+## The fire engine: the two lamps on each front corner of its roof, numbered as one looks at its front
+## from left to right, the white inner ones one after the other and then the red outer ones, an eighth of a
+## second each; the two in the middle by turns; and the two over its headlights by turns.
 static func fire_engine() -> VehicleLamps:
-	return VehicleLamps.new([Row.new([&"left", &"right"], 0.25)], [1.0])
+	return VehicleLamps.new([Row.new([&"3", &"2", &"4", &"1"], 0.125),
+			Row.new([&"m_left", &"m_right"], 0.25), Row.new([&"front_left", &"front_right"], 0.25)], _GLOW)
 
 ## The lamps of the vehicle `look` is, or null for one with none.
 static func of(look: EventDef.Look) -> VehicleLamps:
@@ -63,7 +67,7 @@ static func of(look: EventDef.Look) -> VehicleLamps:
 	return null
 
 ## How brightly each lamp that shines at `seconds` does, 1 for one on its turn, by its name, the
-## faintest first. A row of two leaves no lamp glowing: its other lamp is off.
+## faintest first. In a row of two the other lamp is off.
 func shining_at(seconds: float) -> Dictionary[StringName, float]:
 	var shining: Dictionary[StringName, float] = {}
 	for row in _rows:
