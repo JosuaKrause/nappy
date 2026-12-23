@@ -22,8 +22,8 @@ func run(t: TestRunner) -> void:
 	for widths: float in [1.0, CarStrategy.HORN_WIDTHS]:
 		for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
 			for ahead: float in [-40.0, -0.5, 0.5, 13.0, 28.3, 28.6, 40.0, 44.1, 44.4, 90.0, 230.0, 350.0]:
-				for across: float in [-48.0, -46.8, -46.6, -30.1, -29.9, -23.5, -23.2, -15.1, -14.9, 0.0, 7.0,
-						14.9, 15.1, 23.2, 23.5, 29.9, 30.1, 46.6, 46.8, 48.0]:
+				for across: float in [-48.0, -46.5, -46.3, -30.0, -29.7, -23.3, -23.1, -15.1, -14.8, 0.0, 7.0,
+						14.8, 15.1, 23.1, 23.3, 29.7, 30.0, 46.3, 46.5, 48.0]:
 					var swept := _swept(heading, ahead, across, widths)
 					var worked := CarStrike.straight_on_until(heading.x == 0.0, ahead, across, widths)
 					asked += 1

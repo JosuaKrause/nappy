@@ -37,8 +37,8 @@ extends RoadClosure
 ## else — against a wall, or at an archway's jamb — runs to the end of its own ground and ends on a
 ## post of its own, inset so the post stays on that ground. See `fence()` and `posts()`.
 ##
-## **An entrance is any tile of the edge with walkable ground outside it.** An open park's lot is
-## bordered by pavement all round, so every side is one run; a courtyard's court is walled but for
+## **It stands across the area's ways in** (`CalmEdge.ways_in()`), and nowhere else. An open park's lot
+## is bordered by pavement all round, so every side is one run; a courtyard's court is walled but for
 ## the archway, so its one run is exactly where the archway lands, flush with its jambs rather than
 ## overhanging them.
 
@@ -128,31 +128,17 @@ func start_turns_a_corner() -> bool:
 func end_turns_a_corner() -> bool:
 	return _joined_end
 
-## Every fence a shut calm area needs: one per run of its edge that has walkable ground outside it,
-## each told which of its ends turns a corner onto the next side's run. The two runs at a corner
-## are joined when both reach its corner tile, which is the same question asked from either side.
+## Every fence a shut calm area needs: one per stretch of its ways in (`CalmEdge.ways_in()`), each told
+## which of its ends turns a corner onto the next side's stretch.
 static func fence(map: CityMap, block: Vector2i) -> Array[ParkClosure]:
 	var found: Array[ParkClosure] = []
 	var rect := ClosurePlanner.calm_area_rect(map, block)
-	var runs := {}
-	for out: Vector2i in SIDES:
-		runs[out] = _entrance_runs(map, rect, out)
-	var first := rect.position
-	var last := rect.end - Vector2i.ONE
-	for out: Vector2i in SIDES:
-		var horizontal := out.y != 0
-		var row: int = first.y if out == Vector2i.UP else last.y
-		var column: int = first.x if out == Vector2i.LEFT else last.x
-		for strip: Rect2i in runs[out]:
-			var start_corner := Vector2i(first.x, row) if horizontal else Vector2i(column, first.y)
-			var end_corner := Vector2i(last.x, row) if horizontal else Vector2i(column, last.y)
-			var start_side := Vector2i.LEFT if horizontal else Vector2i.UP
-			var end_side := Vector2i.RIGHT if horizontal else Vector2i.DOWN
-			var start_turns := strip.has_point(start_corner) \
-					and _any_covers(runs[start_side], start_corner)
-			var end_turns := strip.has_point(end_corner) and _any_covers(runs[end_side], end_corner)
-			found.append(ParkClosure.new(map.lattice(), block, rect, strip, out, start_turns,
-					end_turns))
+	var ways := map.calm_edge(block).ways_in()
+	for out in SIDES:
+		for way in ways:
+			for opening in way.openings_on(out):
+				found.append(ParkClosure.new(map.lattice(), block, rect, opening.strip(), out,
+						opening.start_turns_a_corner(), opening.end_turns_a_corner()))
 	return found
 
 ## The four sides, the west and east first. **The order is load-bearing for the drawing**: `City`
@@ -160,12 +146,6 @@ static func fence(map: CityMap, block: Vector2i) -> Array[ParkClosure]:
 ## end-on column's nearest panel, whose feet share the south run's y, is drawn behind that run's
 ## rails and its corner post rather than over them.
 const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
-
-static func _any_covers(strips: Array[Rect2i], tile: Vector2i) -> bool:
-	for strip in strips:
-		if strip.has_point(tile):
-			return true
-	return false
 
 ## The world coordinate of the fence line on `rect`'s `out` side, across that side: half a
 ## barrier's depth inside the area's edge. A y for a north or south side, an x for a west or east.
@@ -179,38 +159,6 @@ func _line(rect: Rect2i, out: Vector2i) -> float:
 	if out == Vector2i.LEFT:
 		return world.position.x + inset
 	return world.end.x - inset
-
-## The runs of `rect`'s edge on the `out` side that open onto walkable ground outside it, each as a
-## one-tile strip. Every side is scanned whole, corner tiles included: a corner tile belongs to both
-## of its sides' runs, and `fence()` is what makes the two meet there rather than cross.
-static func _entrance_runs(map: CityMap, rect: Rect2i, out: Vector2i) -> Array[Rect2i]:
-	var runs: Array[Rect2i] = []
-	var horizontal := out.y != 0
-	var length: int = rect.size.x if horizontal else rect.size.y
-	var start := -1
-	for i in range(0, length + 1):
-		var open := false
-		if i < length:
-			var tile := _edge_tile(rect, out, i)
-			open = map.is_walkable(tile) and map.is_walkable(tile + out)
-		if open and start < 0:
-			start = i
-		elif not open and start >= 0:
-			var first := _edge_tile(rect, out, start)
-			runs.append(Rect2i(first, Vector2i(i - start, 1) if horizontal
-					else Vector2i(1, i - start)))
-			start = -1
-	return runs
-
-## The `i`th tile of `rect`'s edge on the `out` side.
-static func _edge_tile(rect: Rect2i, out: Vector2i, i: int) -> Vector2i:
-	if out == Vector2i.UP:
-		return Vector2i(rect.position.x + i, rect.position.y)
-	if out == Vector2i.DOWN:
-		return Vector2i(rect.position.x + i, rect.end.y - 1)
-	if out == Vector2i.LEFT:
-		return Vector2i(rect.position.x, rect.position.y + i)
-	return Vector2i(rect.end.x - 1, rect.position.y + i)
 
 ## How long this fence's one line is: from `_from_along` to `_to_along`, in pixels — never a
 ## street's width. Overrides `RoadClosure.barrier_width()`, which `City._spawn_barrier()` reads

@@ -25,9 +25,14 @@ would have to agree with the lane geometry to land on a lane, so it is the geome
 driven as a few straight pieces. It points along the piece it is on, so fewer pieces swing its nose
 further out than the arc does, over the far curb.
 
+**An arc may begin and end off its lanes' lines**, by what the car keeps over toward the middle for her at the curb
+(`LaneBerth`): it ends there from the start (`CarTurn.land_off_its_line()`), decided before the arc begins and only where the
+run-up allows it and it sweeps nothing but road. A car on its arc is never moved sideways, and one that has landed steers back to
+its lane's line as it drives. So never take a turning car's landing place from the lane's line; ask the turn (`lands_at()`).
+
 The shape of it is easy to get wrong:
 
-- **A body swings to the outside of its turn.** A car has two pixels of slack in its lane, so a few
+- **A body swings to the outside of its turn.** A car has under nine pixels of slack each side in its lane, so a few
   degrees of rotation drags its tail over the kerb. The arm that turns *away* from its own kerb
   therefore cannot begin at the carriageway's edge; it waits until the tail is inside the junction.
   **Its nose does the same at the other end**: straightening into the far lane it swings over the kerb

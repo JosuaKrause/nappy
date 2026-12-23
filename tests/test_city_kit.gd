@@ -47,6 +47,7 @@ func run(t: TestRunner) -> void:
 	_test_a_small_relief_has_the_wall_it_stands_on(t)
 	_test_a_window_leaves_the_wall_under_it_or_not(t)
 	_test_a_cage_is_round_a_machine_alone(t)
+	_test_a_cage_stays_within_its_window(t)
 	_test_a_machine_in_the_wall_is_clear_of_the_windows(t)
 
 ## Every part there is, by asking the table for each in turn.
@@ -754,6 +755,26 @@ func _test_a_cage_is_round_a_machine_alone(t: TestRunner) -> void:
 			caged += int(due > 1)
 			t.check(shown.size() == due, "%s has %d looks by the cage" % [CityKit.WindowLook.find_key(look), due])
 	t.check(caged > 0, "some windows are caged")
+
+## **A cage shows nothing beside its window's opening**, on neither side, but its shade: what is solid there is so on the
+## same window with no cage, whose stone and its soft edge it is. How low a cage hangs before the wall is free, since it
+## stands out toward the street *(inbox #2658 in silky-bison: "the cage sticks out to the side")*.
+func _test_a_cage_stays_within_its_window(t: TestRunner) -> void:
+	for look: CityKit.WindowLook in [CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.LIT_COOLER]:
+		var bare := CityKit.window(look, false)
+		var plain := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(bare)])
+		var hole := bare.openings()[0]
+		for cage: CityKit.Cage in CityKit.Cage.values():
+			var window := CityKit.window(look, true, cage)
+			var image := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(window)])
+			var beside := 0
+			for row in image.get_height():
+				for column in image.get_width():
+					var at := Vector2(column, row) - window.ground_point()
+					if at.x >= hole.position.x and at.x < hole.end.x:
+						continue
+					beside += int(image.get_pixel(column, row).a > SOLID and plain.get_pixel(column, row).a < 0.5)
+			t.check(beside == 0, "%s has %d px of iron beside its opening" % [_name_of(window), beside])
 
 ## The machine through the wall lies between the sill of the window over it and the band at its floor's line, with a
 ## row of wall free of both. So none stands under a window whose sill comes down into its place, and one stands under

@@ -9,6 +9,8 @@ extends RefCounted
 ## - `across` and `up`: two cars that pass each other over the yellow line beside her, on a street running across the
 ##   screen and on one running up it, and one more behind each;
 ## - `far` and `near`: a car that turns at a junction, across the road it meets and into the arm at its own curb;
+## - `curb`: her at the very edge of the curb at a crosswalk, along a street running up the screen, and two cars that come
+##   down it, a picture every third frame, `SECONDS` (7) of them;
 ## - `traffic`: the day's own traffic at a corner of the main road, a picture every third frame, ten seconds of them.
 ##
 ##     SCENE=up SHOTS=<folder> godot --path . --resolution 1280x720 --fixed-fps 60 \
@@ -43,6 +45,8 @@ func run(t: TestRunner) -> void:
 			await _two_pass(t, scene == "up")
 		"far", "near":
 			await _one_turns(t, scene == "far")
+		"curb":
+			await _at_the_curb(t)
 		"traffic":
 			await _traffic(t)
 	booted.free_all()
@@ -82,6 +86,23 @@ func _one_turns(t: TestRunner, far: bool) -> void:
 	_car(true, junction.x, -1.0, across.start_px(junction.y) + across.width_px() + 150.0)
 	_car(false, junction.y, 1.0 if not far else -1.0, up.start_px(junction.x) + (-260.0 if not far else up.width_px() + 260.0))
 	await _shoot(t, OS.get_environment("SCENE"), 0, 300, 6)
+
+## Her half way along the crosswalk before the junction, a px behind the curb of the lane that goes down the screen, her
+## stroller along the street, and the two cars of that lane.
+func _at_the_curb(t: TestRunner) -> void:
+	var junction := _junction()
+	var up := _city.map().lattice().up()
+	var across := _city.map().lattice().across()
+	var before := across.start_px(junction.y)
+	var at := Vector2(up.start_px(junction.x) + up.sidewalk_px() - 1.0, before + across.sidewalk_px() * 0.5)
+	# No walker is left to push her off the edge while she settles.
+	_crowd.clear()
+	await _stand_her(t, at, Vector2.DOWN)
+	print("SHOT she stands ", _her.global_position - at, " from where she was put")
+	for behind: float in [0.0, 130.0]:
+		_car(true, junction.x, 1.0, before - 210.0 - behind)
+	var seconds := int(OS.get_environment("SECONDS")) if OS.has_environment("SECONDS") else 7
+	await _shoot(t, "curb", 0, seconds * 60, 3)
 
 ## Her at the corner of the main road and a street across it, with whatever the day drives there.
 func _traffic(t: TestRunner) -> void:

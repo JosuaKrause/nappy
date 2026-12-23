@@ -21,6 +21,7 @@ enum Kind {
 	WAY_TO_PARK,
 	CHALK_MARK,
 	WALK_THROUGH_HUT,
+	TURN_HERE,
 }
 
 ## The hint's id, as the ledger counts it and the run log names it.
@@ -40,4 +41,6 @@ static func id_of(kind: Kind) -> StringName:
 			return &"chalk_mark"
 		Kind.WALK_THROUGH_HUT:
 			return &"walk_through_hut"
+		Kind.TURN_HERE:
+			return &"turn_here"
 	return &"way_to_park"

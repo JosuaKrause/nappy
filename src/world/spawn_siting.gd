@@ -278,6 +278,11 @@ func comes_to_her(asked: Ask, at: Vector2, way: Vector2) -> bool:
 	# On a slant it can cross a corner of her view past her level: then it is asked that far.
 	return _navigator.is_open_way(at, at + way * maxf((asked.her - at).dot(way), seen_after), asked.mover)
 
+## Whether the way straight from `from` to `to` is open to the thing `asked` is about (`Navigator.is_open_way()`):
+## what a placement asks of ground past the place itself.
+func is_open_way(asked: Ask, from: Vector2, to: Vector2) -> bool:
+	return _navigator.is_open_way(from, to, asked.mover)
+
 ## Whether `at` passes every rule of `rules` for `asked`, asked in order.
 func allows_every(rules: Array[Rule], asked: Ask, at: Vector2) -> bool:
 	for rule in rules:
@@ -379,7 +384,8 @@ static func runs_through(from: Vector2, to: Vector2, centres: PackedVector2Array
 ## (`just_out_of_sight()` along it) passes `STANDS` and has a clear run at her (`CLEAR_RUN`), since
 ## a pursuer chases in a straight line, sliding along whatever wall is in the way, and a start
 ## behind a building is a man stuck against its back wall while the badge says he is coming; where
-## none has one, the first that passes `STANDS` stands in, and he may never reach her. `beside` is
+## none has one, the first that passes `STANDS` stands in, and he cannot come straight at her: held,
+## he gives up after about a second unless a short way round is in her view (`EventPursuit`). `beside` is
 ## set for a clear start along a bearing straight along her street. The bearings are the caller's —
 ## drawn from its own stream, or a hash — so nothing here draws.
 func start_out_of_sight(asked: Ask, bearings: Array[Vector2]) -> Start:
