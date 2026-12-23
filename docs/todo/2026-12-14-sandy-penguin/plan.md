@@ -1223,12 +1223,12 @@ the reasons for the fire escape's, and `assembled.gd` in
   What stands at the ledge is laid after it and only on a line with a bay of the house on both sides and the ledge on
   both; over a relief that is on the top floor nothing hangs. **The notches of B go round the whole roof**: where the
   roof has its west, east and north edge overlays today (`Building`'s `ROOF_EDGE_BIT_*`), and by the same flags, it lays
-  `CityKit.round_the_roof()` in their place, before the front. **They end where the roof of any other building ends**:
-  16 px over a sidewalk behind it (`Tuning.ROOF_REACH_PX`, the player's choice, by which a dog there stays
-  recognizable), and at the lot's end over an alley, a courtyard, a square, a park or another roof. The teeth at the
-  back stand 8 px over the roof's last row, so the roof itself, its fill and all, ends 8 px earlier
-  (`CityKit.NOTCHES_OVER_THE_ROOF`): 8 px over a sidewalk, 8 px inside its lot elsewhere. Between two teeth one sees
-  what is behind the house, and whoever walks there is covered no farther than behind any roof. The back is laid a tile
+  `CityKit.round_the_roof()` in their place, before the front. **Over a sidewalk behind it they end where the roof of any
+  other building ends**, at 16 px (`Tuning.ROOF_REACH_PX`, the player's choice, by which a dog there stays
+  recognizable). The teeth at the back stand 8 px over the roof's last row, so the roof itself, its fill and all, ends
+  8 px earlier there (`CityKit.NOTCHES_OVER_THE_ROOF`). Over a road, an alley, a courtyard, a square or a park the roof
+  ends with its lot and the teeth alone stand 8 px past it: between two teeth one sees what is behind the house, and no
+  ground is drawn under a building. Whoever walks there is covered by no more than the player chose for a sidewalk. The back is laid a tile
   at a time with its ground point on that last row, its first and last tile the two corners; a side a tile at a time
   from the wall's head up to 24 px under that row, where the corner's picture ends, half a tile last where half a tile
   is left. Where the columns of a roof end at different rows, each run of them has its own back and corners. A lower or
