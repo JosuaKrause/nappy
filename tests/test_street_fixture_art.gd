@@ -26,6 +26,35 @@ func run(t: TestRunner) -> void:
 	_test_each_file_has_a_line(t, lines, files)
 	_test_every_name_the_steps_draw_by_is_baked(t)
 	_test_every_shadow_is_installed_and_baked(t, membership)
+	for way: String in WAYS:
+		_test_the_glass_is_the_lit_pixels_that_differ(t, way)
+
+## The glass picture of a lamp is the pixels of its lit picture that differ from its dark one, by more than 30
+## levels summed, and nothing else: laid over the lamp it changes the glass alone, and a lamp rendered anew
+## without its glass cut anew fails here.
+func _test_the_glass_is_the_lit_pixels_that_differ(t: TestRunner, way: String) -> void:
+	var pictures: Array[Image] = []
+	for state: String in ["", "_lit", "_glass"]:
+		pictures.append(Image.load_from_file(ProjectSettings.globalize_path(
+				"%s/street_lamp_%s%s.png" % [FOLDER, way, state])))
+	var dark := pictures[0]
+	var lit := pictures[1]
+	var glass := pictures[2]
+	t.check(glass.get_size() == lit.get_size(), "the %s glass lies on the lamp's own canvas" % way)
+	var kept := 0
+	var wrong := 0
+	for y in lit.get_height():
+		for x in lit.get_width():
+			var before := dark.get_pixel(x, y)
+			var after := lit.get_pixel(x, y)
+			var moved := 255.0 * (absf(after.r - before.r) + absf(after.g - before.g)
+					+ absf(after.b - before.b) + absf(after.a - before.a))
+			var of_the_glass := after.a > 0.0 and roundf(moved) > 30.0
+			var shown := glass.get_pixel(x, y)
+			kept += 1 if of_the_glass else 0
+			if (of_the_glass and not shown.is_equal_approx(after)) or (not of_the_glass and shown.a > 0.0):
+				wrong += 1
+	t.check(kept > 20 and wrong == 0, "and is the %d lit pixels that differ (%d wrong)" % [kept, wrong])
 
 func _membership(t: TestRunner) -> Dictionary:
 	var parser := JSON.new()
@@ -73,12 +102,13 @@ func _test_every_name_the_steps_draw_by_is_baked(t: TestRunner) -> void:
 	t.check(misfiled.is_empty(), "every name is on the %s page (%s)"
 			% [GROUP, ", ".join(misfiled.slice(0, 5))])
 
-## The 63 names the code asks for a fixture by.
+## The 67 names the code asks for a fixture by.
 func _names_the_steps_draw_by() -> Array[String]:
 	var names: Array[String] = []
 	for way: String in WAYS:
 		names.append("street_lamp_%s" % way)
 		names.append("street_lamp_%s_lit" % way)
+		names.append("street_lamp_%s_glass" % way)
 	for way: String in ["south", "east", "west"]:
 		for lamp: String in ["dark", "red", "amber", "green"]:
 			names.append("signal_%s_%s" % [way, lamp])

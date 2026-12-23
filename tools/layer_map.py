@@ -233,6 +233,8 @@ STATIC_CACHES: dict[str, str] = {
     "WalkerFigure._shadows": "picture names made from constants, never written",
     "ResistanceSteps._all": "the calendar, built once from constants",
     "EntityHalo._shared_material": "one shader material every halo shares",
+    "LampShine._laid": "one material every lit lamp's glass shares",
+    "LampShine._added": "one material every lit lamp's light on the ground shares",
     "EventInstance._NO_BIRDS": "an empty list, never written",
     "EventExcitement._NO_WALLS": "open ground, never written",
     "AtlasTable._baked": "the baked region table, read once from the bake's file and never written",
