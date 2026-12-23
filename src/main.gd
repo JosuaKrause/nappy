@@ -171,8 +171,10 @@ var _touch_controls: TouchControls
 var _touch_layer: CanvasLayer
 var _summary: DaySummaryScript
 var _pause: PauseScreen
-## The beat a lost day holds on its cause before the summary (`_show_the_day_over()`), while it
-## runs; null otherwise. Focus loss asks it (`_pause_on_focus_lost()`).
+## The beat a lost day holds on its cause before the summary (`_show_the_day_over()`). **It is kept
+## after it has run out, until the next walk starts here** (`_hand_back_the_loss_view()`), since its
+## camera holds the framing behind the lost day's screen; null otherwise. Whether the beat runs is
+## `is_running()`'s answer, which focus loss asks (`_pause_on_focus_lost()`).
 var _loss_hold: LossHold
 ## The loss's sentence while the beat runs, turned with the other screens if the window turns mid-beat.
 var _loss_reason: LossReason
@@ -2465,6 +2467,8 @@ func _on_day_finished(result: GameEnums.DayResult) -> void:
 func _show_the_day_over(end: DayEnd, section_title := "") -> void:
 	# Worked out once: the beat's sentence and the screen are the same model's.
 	var model := SummaryModel.day_over(_run, end, section_title)
+	# A day ended again under its own screen, as only a suite ends one, would otherwise leave the
+	# earlier beat's camera holding the view.
 	_hand_back_the_loss_view()
 	if end.shows_its_cause() and is_inside_tree() and _player:
 		var hold := LossHold.new()

@@ -255,7 +255,9 @@ starts it.
 
 Two things hide it. A headless run's camera is the steady one (no interpolation), which processes
 whether or not it is current, so a test of it boots a windowed configuration
-(`RunConfig.is_headless()` false). And `reset_physics_interpolation()` on the camera, or a hide and
+(`RunConfig.is_headless()` false); **a scene recipe is the exception**, since
+`SceneRecipeRuntime` gives her the drawn camera headless too, so a headless recipe does stand still.
+And `reset_physics_interpolation()` on the camera, or a hide and
 show of its parent, starts it again, so a path that does either looks sound.
 
 ## Code style
