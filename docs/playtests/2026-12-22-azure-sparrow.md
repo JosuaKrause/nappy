@@ -2,7 +2,7 @@
 
 2026-12-22.
 
-Six notes from the session chat, filed from the inbox: the cages of the cooling machines (#2686), what moves behind the windows (#2687), the tutorial (#2688), the yellow line (#2690), the park benches (#2691) and the lights for people on foot (#2693, which also answers on the cages and on the tutorial's dog), with the words appended to them. All that is quoted from the player is each note's `>` lines; the rest is the assistant's. "#2231" is the pull request page on which the player is shown the new pictures and clips.
+Eight notes from the session chat, filed from the inbox: the cages of the cooling machines (#2686), what moves behind the windows (#2687), the tutorial (#2688), the yellow line (#2690), the park benches (#2691), the lights for people on foot (#2693, which also answers on the cages and on the tutorial's dog), the cages' cross bars (#2695) and the tutorial's dog walker who keeps walking (#2697), with the words appended to them. All that is quoted from the player is each note's `>` lines; the rest is the assistant's. "#2231" is the pull request page on which the player is shown the new pictures and clips.
 
 **Which readings fell.** The words of each note stand in the order they were said, and a later one corrects a reading before it:
 
@@ -18,6 +18,8 @@ Six notes from the session chat, filed from the inbox: the cages of the cooling 
 - #2690 is an entry of its own, breezy-dolphin (the yellow ends at a courtyard's archway). Their aim for the new city design is also noted in the entries curly-marmot and tiny-finch.
 - #2691 files no entry. The yes is to the pictures of pull request #2689 (the entry dappled-gecko), open as this is filed, and what is left of that entry is in that pull request.
 - #2693: that some people stop at the red light is an entry of its own, mossy-goose (some of the crowd wait at the main road's red light). Its yes to the cages goes into bouncy-rabbit's entry, and its word on the dog into sandy-quail's. The lights are those of pull request #2692, open as this is filed. The first question, a glow for the lights, is not answered.
+- #2695 is taken into bouncy-rabbit's entry: the cages are built with the fewer level bars. Gray or black for the bellied one is not answered by it.
+- #2697 is taken into sandy-quail's entry: day 1's dog walker does not stop to look into the stroller. It replaces the player's yes to that stop (#2392, playtest jolly-otter), and by it the drawings of him standing, step C of the entry feathery-sparrow, are dropped.
 
 ## #2686
 
@@ -187,3 +189,31 @@ Six notes from the session chat, filed from the inbox: the cages of the cooling 
 6. **Read as:** (the assistant's interpretation, not the player's words)
 
    The tutorial's dog, on day 1 only, does not bark at first: it begins after a moment in the picture or when it is near.
+
+## #2695
+
+1. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22 in answer to "AC cages with few or many bars? My pick: few, like in your photos." It is about the picture "AC cages, few or many" on the page #2231 (pull request #2675 at bf7aaf173): the box with one level bar half way down its flat part, one across its top over the machine and one at each bend; the mesh with its frame and one support bar; the bulging one with four, 48 cm apart along the bars.
+
+2. **The note.**
+
+   > let's do the fewer cross bars
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The set with few level bars, as on the photographs, is built. Gray or black for the bulging one is still not answered; it stays gray.
+
+## #2697
+
+1. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22 in answer to "The man with the dog, first day: should he keep walking toward her instead of stopping for three and a half seconds to look into the stroller? My pick: yes, he keeps walking. You already get the extra time because the dog doesn't bark right away." The stop is the one agreed to before with "we can do it but then it'll have to look good" (inbox #2392 in jolly-otter); it is built, and drawings of him looking are still open in the entry feathery-sparrow, step C.
+
+2. **The note.**
+
+   > yes, he keeps walking
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The stop to look into the stroller goes from the tutorial's dog walker on day 1, and with it the drawings of him standing there. This replaces the agreement in inbox #2392.

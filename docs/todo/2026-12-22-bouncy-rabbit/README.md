@@ -8,16 +8,19 @@ priority: now
 
 **Their yes to the shape**, of the models made by real distances, direct quote: "AC looks good" (inbox #2693 in azure-sparrow). The assistant had said with them that there are too many bars and that a set with fewer is being made.
 
+**Their pick of the bars**, shown the set with few level bars beside the set with many and asked "AC
+cages with few or many bars? My pick: few, like in your photos.", direct quote: "let's do the fewer
+cross bars" (inbox #2695 in azure-sparrow).
+
 **Read as:**
 - The cage with the machine at the head of the window goes, and the white one goes.
 - The bellied one stays, with bars of the same style as the bars at the house's other windows; which of the two changes to match is open.
 - The mesh of diamonds stays.
 - The box of flat bars at the foot is not named in the first words. Their later words speak of it, "the first ac" in the picture, and of what it lacks, so it stays.
 - A cage is modelled in three dimensions alone, with the distances a real one has, and the game's picture is only what comes of it. Nothing in a model is bent or spaced to look right from the game's camera.
-- In the model, seen from straight in front, a cage stays within the window's width, close round the machine, which may be smaller so that it fits. Toward the street it stands out, and where that depth lands in the game's picture is not limited.
+- In the model, seen from straight in front, a cage stays within the window's boundary, close round the machine, which may be smaller so that it fits. Toward the street it stands out, and where that depth lands in the game's picture is not limited.
 - Level bars show each shape: the box at the foot has one across its top, over the machine; the mesh has one that supports it; on the bellied cage they stand at even distances along the bars themselves.
-- The three models have the shape wanted. How many level bars they have is settled when the set with fewer
-  is shown.
+- The three models have the shape wanted, with few level bars, as on the photographs.
 
 (The assistant's reading, not the player's words.)
 

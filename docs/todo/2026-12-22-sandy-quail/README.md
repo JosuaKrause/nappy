@@ -46,7 +46,8 @@ the "moment later" for the dog" (inbox #2693 in azure-sparrow).
   side sees both sidewalks of her own street blocked. There, and not before, comes the thought to
   turn. She does not cross because a sidewalk is blocked.
 - The dog walker comes on whichever sidewalk of the new street she walks, and is already walking
-  toward her from the moment he is there. He does not stand and wait.
+  toward her from the moment he is there. He does not stand and wait at the curb.
+- He does not stop to look into the stroller either: he keeps walking.
 - The tutorial's dog, on day 1 only, does not bark at first: it begins after a moment in the picture or
   when it is near. Every other dog barks as it does.
 - Whether the first walk always goes down the screen waits for the bigger blocks (pull request #2625).
@@ -61,10 +62,17 @@ stands after the bend, and nothing on the way tells her to turn there.
 top go before the rest of it. The first item is being built on the branch
 `feature-sandy-quail-she-crosses-then-turns-here`.
 
-**What it bears on.** The entry feathery-sparrow has the same man: that he stands and looks at the
-pram, how that looks (inbox #2392 in jolly-otter), and in its step D where he stands and when he is
-sent. Where and when is settled here, so its step D waits for this entry; its drawings of the man who
-looks do not. The entry itself gets no `after:` line for that, since its other steps do not wait.
+**The stop to look into the stroller goes.** Asked "The man with the dog, first day: should he keep
+walking toward her instead of stopping for three and a half seconds to look into the stroller? My pick:
+yes, he keeps walking. You already get the extra time because the dog doesn't bark right away.", direct
+quote: "yes, he keeps walking" (inbox #2697 in azure-sparrow). It replaces their yes to that stop, "we
+can do it but then it’ll have to look good. We can do things in the tutorial only if it teaches a
+general lesson which I think this does. Once the player learned about dogs we don’t need to stop in
+later cases anymore" (inbox #2392 in jolly-otter). The stop is built (`docs/EVENTS.md`, "Going to the
+park he stops to look at the pram") and comes out with the walker's item.
+
+**What it bears on.** The entry feathery-sparrow has the same man: its step C, the drawings of him
+standing and looking, is dropped by those words. Where and when he is sent is settled here.
 
 **Items.**
 1. [the-thought-to-turn-past-the-crossing.md](the-thought-to-turn-past-the-crossing.md)

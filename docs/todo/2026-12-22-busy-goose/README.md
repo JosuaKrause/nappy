@@ -31,7 +31,7 @@ more the indirect light of the tv..." and "try all again with the model a proper
 - All six movements of the clip go into the game, the shadow on the shower curtain as the clip shows
   it.
 - The television, the pot, the shower's shadow, the cat and the curtains loop without a break.
-- Only the light waits: a window's light goes on or off at random moments.
+- Only the light waits: a window's light goes on or off at random moments, and not constantly.
 - "At most once a day", the assistant's proposal, is turned down.
 - The silhouette is a soft shadow on the curtain, not a figure to be seen at the glass.
 (The assistant's reading, not the player's words.)

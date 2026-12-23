@@ -6,7 +6,7 @@ on and off, and the curtains at a window that stands open.
 
 **How they run** (the assistant's reading of the player's words, which the entry's README quotes):
 - The television, the pot, the shadow, the cat and the curtains loop without a break.
-- A window's light goes on or off at random moments.
+- A window's light goes on or off at random moments, and not constantly.
 
 **The player's words it rests on:** "A B C D E F all look good. the light one is a bit borderline since
 who would turn on/off their light constantly", "no, I'm not saying the loop should only play once. we
