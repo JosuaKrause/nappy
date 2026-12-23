@@ -1017,14 +1017,15 @@ and the part of a curb that takes the yellow of her route.
   Nothing is stretched, so a street of any width `CitySizes` allows is laid by the same rules.
 - **Damage** is six transparent stencils for each of three degrees, one pool for road, sidewalk and alley, chosen by city
   seed and tile, over the floor and under everything that lies on it.
-- **A park's paths** are worn gravel with an uneven edge and no rim. They meet in a round place near the middle of its lawn, clear
-  of the trees (`ParkTrees`), the benches and the sand. Usually two of the park's sides reach it, seldom all four; it may have a way
-  to the sand, and a side it does not reach may have a short path to the sand instead, which then often touches nothing else. Of
-  the three sizes of round place the one is taken that joins the most sides, so a smaller one where more sides reach it. A path
-  runs straight where it can and swings aside in one of three long curves where something is in its way (`ParkPaths.CURVES`), two
-  pictures of each for a path up the screen and two for one across; it turns no corner. `ParkPaths` finds all of it once a day,
-  when the ground is painted. A lawn with no room for the smallest round place (92 by 64 px, with grass round it) and two ways out
-  has plain grass. `make_paths.py` in the same folder renders the straight lengths, the curves and the round places.
+- **A park's paths** are worn gravel with an uneven edge and no rim. They run from the park's sides to a round place near the
+  middle of its lawn, never at it: from three sides in a park of one block, which leaves out its west or its east side, and
+  from all four in a larger one. The round place is the smallest of the three sizes (92 by 64 px) unless the lawn is over
+  500 px both ways, where the largest that finds room is taken. A path swings aside in one of the long curves
+  (`ParkPaths.CURVES`) where there is room for it and runs straight where there is not, two pictures of each for a path up
+  the screen and two for one across; it turns no corner. The playground's sand lies just past the round place, one whole
+  side of it on the edge of a path. Where all of it lies is worked out once, when the city is made (`ParkLayout`, which
+  `CityMap.park_layout()` hands to the ground's drawing); a lawn with no room for it has plain grass. `make_paths.py` in the
+  same folder renders the straight lengths, the curves and the round places.
 
 Parks and forests share a soft green base and three clumps under `art/illustrated/svg-transfer/tiles/layers/`, paired with
 SVGs under `art/tiles/layers/`: the engine composes eight sparse tiles of them (`assets/ground_layers.json`) and selects one by

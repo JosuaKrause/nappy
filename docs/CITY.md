@@ -261,7 +261,10 @@ Tile types:
    block is exempt too**, unconditionally rather than through its own `RESIDENTIAL` chance: an
    alley there is a second, unguarded way onto ground nothing on it may ever threaten. See
    "The home" below.
-5. **Place playgrounds** — every `PARK` district gets 1 playground, inset from the edge.
+5. **Lay out the parks** — every `PARK` district is laid out from its paths (`ParkLayout`): a way in on each side (a park
+   of one block leaves out its west or its east side), an open place near the middle, a path between the two, and one
+   playground whose sand borders on a path with one whole side, inset from the lot's edge. It is worked out once from the
+   lot and the seed, and `CityMap.park_layout()` hands the same object to whoever asks where a park's things are.
 6. **Place home** — a 2×2 notch centred on the south edge of the **middle block**. The middle
    block is claimed as `RESIDENTIAL` before step 3, so nothing calm can be rolled into it and no
    zone can absorb it; exempted from step 4, every tile of its lot is still `BUILDING` when the
@@ -2705,7 +2708,7 @@ is loud, and the reason a park is quiet.
   structural half of a park being quiet: no crowd walks it. `tests/crowd_rig.gd`
   asserts the middle of every park is out of earshot.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
-  Every park the day leaves open holds a handful of figures, seated on benches, standing on
+  Every park the day leaves open holds a handful of figures, seated on benches beside the paths, standing on
   the grass and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
   grown-ups for each block's worth (120 tiles) of its open ground, 3 in a one-block park and 20 in a
   four-block one, whose lot takes in the streets it absorbs, as many as fit clear of its trees, and
@@ -2999,9 +3002,8 @@ Top-down camera with a fake vertical extrusion:
   that floor and where: curbs, a road's line, crossings, a block's corners, covers and patches, cracks, an alley's
   gutter, her steps and a park's paths, worked out in px of the street's section for a whole junction, street beside a
   block, alley or park, of which each tile draws the part over it. So the ground is the same on streets of any width.
-  Where the park's trees stand is asked of `ParkTrees`, by the city that stands them and by `ParkPaths`, which finds the
-  ways round them at dawn, before any region is prepared. A bench keeps off those ways too where the day's animals keep some of
-  the park's ground and its people are placed anew (`City.people_the_parks()`). Grass clump arrangements vary by city seed and cell coordinates; the source IDs, tile types and walkable
+  Where a park's paths run is asked of its layout (`CityMap.park_layout()`), which was worked out before anything stood in it.
+  Grass clump arrangements vary by city seed and cell coordinates; the source IDs, tile types and walkable
   geometry stay fixed. The pictures are `docs/GRAPHICS.md`'s, "The modelled ground".
 - Scenery residency follows the full camera view plus an offscreen preparation margin. A wider
   retention margin preserves loaded chunks on reversals; absent chunks in that band stay absent.
