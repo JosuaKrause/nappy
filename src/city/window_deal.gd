@@ -13,6 +13,9 @@ extends RefCounted
 ## **A room with two windows has both of them or neither**: where a door, a machine or a landing takes one, the other
 ## has its curtains drawn, or a blind, shutters, flowers. **No window looks like the one beside it or the one under it**,
 ## but for the cooling machines, and no room is seen twice on one floor.
+##
+## **In some rooms of a house something moves** (`mover_at()`), each kind of `RoomMoves` in one of them at most, on an upper
+## floor with nothing before the glass. That is dealt last, so the rooms are the same with it and without.
 
 ## What may stand in a window: anything; nothing that stands out before it, as over an alley, where a machine may still
 ## hang; or not that either, where a fire escape's landing is.
@@ -46,12 +49,14 @@ var _looks: Dictionary[Vector2i, WindowRooms.Look] = {}
 var _lights_with: Dictionary[Vector2i, Vector2i] = {}
 var _tall: Dictionary[Vector2i, bool] = {}
 var _cage: CityKit.Cage
+var _movers: Dictionary[Vector2i, RoomMover] = {}
 # What the floor being dealt shows so far, by its dark looks.
 var _on_this_floor: Dictionary[CityKit.WindowLook, bool] = {}
 
 ## The windows of a house of `bays` by `floors`: `windows` has each one there is by its bay and floor, and what may
-## stand in it. The same `rng` deals the same house.
-func _init(bays: int, floors: int, windows: Dictionary[Vector2i, Place], rng: RandomNumberGenerator) -> void:
+## stand in it. `moving` is whether anything moves in its rooms. The same `rng` deals the same house.
+func _init(bays: int, floors: int, windows: Dictionary[Vector2i, Place], rng: RandomNumberGenerator,
+		moving := false) -> void:
 	_windows = windows
 	_cage = CoolingMachines.cage(rng.randf())
 	var columns := _lay_out(bays, rng)
@@ -63,6 +68,8 @@ func _init(bays: int, floors: int, windows: Dictionary[Vector2i, Place], rng: Ra
 		_on_this_floor.clear()
 		for column in columns:
 			_deal(column, level, cooled, level == tall_floor, rng)
+	if moving:
+		_let_rooms_move(bays, rng)
 
 ## What the window at `cell`, its bay and floor, shows with its light on or off.
 func look_at(cell: Vector2i, lit: bool) -> CityKit.WindowLook:
@@ -79,6 +86,14 @@ func lights_with(cell: Vector2i) -> Vector2i:
 ## The cage round every cooling machine of the ground floor: one smith made a house's bars.
 func cage() -> CityKit.Cage:
 	return _cage
+
+## What moves behind the window at `cell`, or null where nothing does.
+func mover_at(cell: Vector2i) -> RoomMover:
+	return _movers.get(cell)
+
+## The windows behind which something moves.
+func moving_windows() -> Array[Vector2i]:
+	return _movers.keys()
 
 # ------------------------------------------------------------------ the homes ---
 
@@ -188,3 +203,42 @@ func _fits(room: WindowRooms.Room, cells: Array[Vector2i], again: bool) -> bool:
 			if _looks.has(beside) and _looks[beside].dark() == looks[i].dark():
 				return false
 	return true
+
+# --------------------------------------------------------------- what moves ---
+
+## Picks for each kind one of the rooms of the house that have it. **No two of a kind are beside each other**, not even
+## across the wall between two houses: the first bay of a house has some of the kinds and the last bay the others
+## (`RoomMoves.may_be_at()`).
+func _let_rooms_move(bays: int, rng: RandomNumberGenerator) -> void:
+	for kind: RoomMoves.Kind in RoomMoves.Kind.values():
+		var rooms: Array[Vector2i] = []
+		for first in _looks:
+			if lights_with(first) == first and not _movers.has(first) and _may_move_in(first, kind, bays):
+				rooms.append(first)
+		if rooms.is_empty() or rng.randf() >= RoomMoves.share_of(kind):
+			continue
+		var there := _room_at(rooms[rng.randi_range(0, rooms.size() - 1)])
+		var looks: Array[WindowRooms.Look] = []
+		for cell in there:
+			if kind != RoomMoves.Kind.LIGHT:
+				_looks[cell] = RoomMoves.stands_as(_looks[cell])
+			looks.append(_looks[cell])
+		var mover := RoomMover.new(kind, there, looks, rng)
+		for cell in there:
+			_movers[cell] = mover
+
+func _may_move_in(first: Vector2i, kind: RoomMoves.Kind, bays: int) -> bool:
+	var lit: Array[CityKit.WindowLook] = []
+	for cell in _room_at(first):
+		if cell.y == 0 or _tall.has(cell) or _windows[cell] == Place.BEHIND_A_LANDING \
+				or not RoomMoves.may_be_at(kind, cell.x == 0, cell.x == bays - 1):
+			return false
+		lit.append(_looks[cell].lit())
+	return RoomMoves.in_a_room(lit).has(kind)
+
+## The windows of the room whose first is at `first`, from the west.
+func _room_at(first: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = [first]
+	while _lights_with.get(cells[-1] + Vector2i.RIGHT, Vector2i(-1, -1)) == first:
+		cells.append(cells[-1] + Vector2i.RIGHT)
+	return cells

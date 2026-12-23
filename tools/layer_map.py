@@ -126,6 +126,10 @@ FILES: dict[str, str] = {
     # which picture each part of a front is and where it stands on the wall: names and sizes alone
     "src/city/city_kit.gd": "data",
     "src/city/window_deal.gd": "model",
+    # what moves in a house's room and when: the deal's own objects, with no scene
+    "src/city/room_mover.gd": "model",
+    "src/city/light_turns.gd": "model",
+    "src/city/room_moves.gd": "data",  # what can move behind a window, picture by picture: names, turns and places
     "src/city/window_rooms.gd": "data",  # the kinds of room behind a window, each look two of the kit's pictures
     "src/city/city_map.gd": "model",
     "src/city/city_state.gd": "model",

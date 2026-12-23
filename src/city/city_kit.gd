@@ -61,7 +61,8 @@ enum Trade { AWNING, BOARD, SHUT, BOARDED }
 ## `WindowRooms`'**; a name says what of the room one sees, and `_MIRRORED` is the home across the stairs, the same
 ## room the other way round, whose tenants have other curtains. The ones up to
 ## `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a ground floor but the boarded one, which is the
-## same there (`window()`); the neighbor's sealed one and the
+## same there (`window()`); the neighbor's sealed one, the two in which
+## something moves alone (`RoomMoves`), somebody showering and curtains at an open sash, and the
 ## tall ones, which come last, from `TALL_LIT_LIVING_SHELVES` on, stand on upper floors alone. The two under the
 ## ledge are for a burnt house's top floor, which on a house of one floor is the ground floor: their soot is so low
 ## that it ends on the ledge, where the others' would stand on the roof behind it.
@@ -82,6 +83,8 @@ enum WindowLook {
 	LIT_BLIND, DARK_BLIND, LIT_CAT, DARK_CAT, LIT_DRAWN, DARK_DRAWN, LIT_FLOWERS, DARK_FLOWERS, LIT_SHUTTERS,
 	DARK_SHUTTERS, LIT_COOLER, DARK_COOLER,
 	BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED,
+	LIT_BATHROOM_WASHING, DARK_BATHROOM_WASHING, LIT_BATHROOM_WASHING_MIRRORED, DARK_BATHROOM_WASHING_MIRRORED,
+	LIT_BEDROOM_AIRING, DARK_BEDROOM_AIRING,
 	TALL_LIT_LIVING_SHELVES, TALL_DARK_LIVING_SHELVES, TALL_LIT_LIVING_DOORWAY, TALL_DARK_LIVING_DOORWAY,
 	TALL_LIT_BEDROOM_DRAWERS, TALL_DARK_BEDROOM_DRAWERS, TALL_LIT_BEDROOM_BED, TALL_DARK_BEDROOM_BED, TALL_BURNT,
 	TALL_BURNT_UNDER_THE_LEDGE,
@@ -328,6 +331,10 @@ const _WINDOWS: Dictionary[WindowLook, String] = {
 	WindowLook.TALL_LIT_BEDROOM_BED: "tall_lit_bedroom_bed",
 	WindowLook.TALL_DARK_BEDROOM_BED: "tall_dark_bedroom_bed", WindowLook.TALL_BURNT: "tall_burnt",
 	WindowLook.TALL_BURNT_UNDER_THE_LEDGE: "tall_burnt_top",
+	WindowLook.LIT_BATHROOM_WASHING: "lit_bathroom_washing", WindowLook.DARK_BATHROOM_WASHING: "dark_bathroom_washing",
+	WindowLook.LIT_BATHROOM_WASHING_MIRRORED: "lit_bathroom_washing_mirrored",
+	WindowLook.DARK_BATHROOM_WASHING_MIRRORED: "dark_bathroom_washing_mirrored",
+	WindowLook.LIT_BEDROOM_AIRING: "lit_bedroom_airing", WindowLook.DARK_BEDROOM_AIRING: "dark_bedroom_airing",
 }
 ## The windows with a box of flowers on the sill outside.
 const _WITH_A_BOX: Array[WindowLook] = [

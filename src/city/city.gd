@@ -208,6 +208,8 @@ var _park_pictures := {}
 var _closure_nodes: Array[Node] = []
 ## Fixed for the run — only their condition changes.
 var _buildings: Array[Building] = []
+## What moves behind their windows, null in a city with no house.
+var _room_runner: RoomRunner = null
 ## The run the city stands in, handed in rather than reached for through a global: what is
 ## pasted on the walls (`posters`), the scars and block arcs a lost day gives back
 ## (`attempt_spend`), whether the pram carries the package (`resistance`), and the seed and day
@@ -455,6 +457,8 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 ## released by its own `_exit_tree()`.
 func _exit_tree() -> void:
 	if _atlas != null:
+		if _room_runner != null:
+			_atlas.release(RoomMoves.ATLAS_GROUP)
 		_atlas.release(CityKit.ATLAS_GROUP)
 		_atlas.release(CityDecals.DECORATION_ATLAS)
 
@@ -880,6 +884,7 @@ func _spawn_buildings() -> void:
 		var building := Building.new(_front_grid)
 		building.equip(_atlas, roof_drawer, front_drawer)
 		building.use_scenery_clock(scenery_ground)
+		building.let_rooms_move()
 		# Origin is the south edge centre of the lot (see building.gd).
 		building.position = Vector2(world.get_center().x, world.end.y)
 		building.stand_on(rect, world.size, _variant_for(rect), _map.starting_purpose(_block_of(rect)),
@@ -941,6 +946,10 @@ func _spawn_buildings() -> void:
 			stack.name = "StationStack%d" % at
 			building.stand_on_roof(stack, feet[at])
 			scenery.register(stack.residence())
+	if not _buildings.is_empty():
+		_atlas.acquire(RoomMoves.ATLAS_GROUP)
+		_room_runner = RoomRunner.new(_buildings, scenery.view, front_drawer)
+		add_child(_room_runner)
 
 ## `Building.covered_ground_cols()` for `building` on `rect`: true at column `col` where any tile
 ## under it (`_tiles_under()`) directly south of `rect`'s own front row — one row below its south edge, the row a passer-by would stand on — is
