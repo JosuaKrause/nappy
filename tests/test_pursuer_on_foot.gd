@@ -34,6 +34,7 @@ func run(t: TestRunner) -> void:
 	_test_neither_is_ever_the_schedulers(t)
 	await _test_day_8_is_a_policeman_and_day_9_a_guardsman(t)
 	await _test_a_pursuit_marble_sends_him_at_once_from_off_screen_already_chasing(t)
+	await _test_no_pursuer_comes_from_behind_something_shut(t)
 	await _test_a_second_marble_while_he_is_after_her_sends_nobody(t)
 	await _test_a_tear_and_its_pursuer_move_nothing_the_day_draws(t)
 	_test_walking_away_is_caught_before_the_cap_and_running_shakes_him_off(t)
@@ -217,6 +218,24 @@ func _test_day_8_is_a_policeman_and_day_9_a_guardsman(t: TestRunner) -> void:
 		_done(city, her)
 
 # --------------------------------------------------------------- at once ---
+
+## A pursuit marble drawn with something shut all round her: no badge and nobody, and once it is open and she has walked a
+## tile, the badge, since he is owed.
+func _test_no_pursuer_comes_from_behind_something_shut(t: TestRunner) -> void:
+	var rig := _city_with_her(t, 6)
+	var city: City = rig[0]
+	var her: Node2D = rig[1]
+	var events := RunCity.events(city)
+	RingedIn.shut(city.map(), her.global_position)
+	events.send_a_pursuer()
+	t.check(events.pending_warnings().is_empty() and _the_pursuer_sent(city) == null,
+			"with every way to her shut, no badge goes up and nobody is sent")
+	RingedIn.open(city.map())
+	her.global_position += Vector2(0.0, Tuning.TILE_SIZE * 1.5)
+	await PhysicsTicks.pass_ticks_faster(t, _ticks_in_a_second() * 3, PhysicsTicks.FASTER, func(_ticks: int) -> bool:
+		return not events.pending_warnings().is_empty(), _scale())
+	t.check(events.pending_warnings().size() == 1, "opened, he is still owed and his badge goes up")
+	_done(city, her)
 
 ## **At once, from off screen, already chasing**: the badge is up the moment the marble is drawn,
 ## with her standing still at the wall — no wait for a heading or a street — and nothing in the

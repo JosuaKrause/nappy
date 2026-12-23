@@ -64,7 +64,9 @@ func _test_the_light_and_the_power_reach_every_street_lamp(t: TestRunner, city: 
 	t.check(lamps > 0 and switch.glowing.get_connections().size() == lamps,
 			"every one of the city's %d lamps hears its switch (%d)"
 			% [lamps, switch.glowing.get_connections().size()])
-	var shines := city.find_children("*", "LampShine", true, false)
+	# The street lamps' own: a light for people on foot lays its glow through the same class (`test_walk_light.gd`).
+	var shines := city.find_children("*", "LampShine", true, false).filter(
+			func(shine: Node) -> bool: return shine.get_parent() is FixtureSprite)
 	t.check(shines.size() == lamps * 2, "each with its glass and its light on the ground (%d)" % shines.size())
 	city.set_daylight(1.0)
 	t.check(_shown(shines) == 0, "by day none is shown (%d)" % _shown(shines))

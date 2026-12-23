@@ -244,7 +244,7 @@ func _test_nothing_goes_up_while_the_foot_is_in_her_sight(t: TestRunner, rig: Ri
 	rig.tick(away)
 	t.check(rig.board.rows().size() == 2, "and once it is up, no second one beside it")
 
-## His row's badge runs out with the foot of his shaft come into her sight: the warning is
+## His row's badge runs out, and as long again, with the foot of his shaft come into her sight: the warning is
 ## withdrawn and nothing comes, and the board's withdrawal (`PendingWarning.ask_again()`, which
 ## `WarningBoard.run()` calls) lets the watch put it up again; run out with the foot out of her
 ## sight, he comes. The warning is ticked as the board ticks it.
@@ -258,7 +258,7 @@ func _test_a_warning_withdrawn_in_her_sight_is_put_up_again(t: TestRunner, rig: 
 	t.check(up != null, "through a door, out of her sight, his badge is up")
 	if up == null:
 		return
-	t.check(up.tick(row_time + 0.1, near) and up.was_withdrawn(),
+	t.check(up.tick(row_time * 2.0 + 0.1, near) and up.was_withdrawn(),
 			"run out with the foot in her sight, it is withdrawn")
 	t.check(rig.streaming.came().is_empty(), "and he does not come")
 	up.ask_again()

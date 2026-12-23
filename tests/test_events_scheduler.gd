@@ -522,7 +522,7 @@ func _test_the_fire_engine_is_warned_long_enough_from_the_worst_position_on_the_
 		var created: Array[EventInstance] = []
 		var her_where := WhereSheIs.nowhere()
 		var where := func(at: Vector2) -> Vector2:
-			return PendingWarning.on_its_route(truck, at, kerb, travel, 4000.0)
+			return PendingWarning.on_its_route(null, truck, at, RoadToAStop.straight(kerb, travel, 4000.0))
 		var arrive := func(place: Vector2, _at: Vector2) -> bool:
 			var instance := EventInstance.new()
 			instance.setup(truck, place, PackedVector2Array([place, kerb]), Vector2.RIGHT,
