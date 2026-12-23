@@ -11,7 +11,15 @@ Step 6 of the plan (`docs/todo/2026-12-19-spotted-moose/plan.md`, sections 1.2 a
 
 The ground the day draws from has lost the tiles the eight poles stand on, so a draw over it can land elsewhere, and what is placed after it with it. The traffic lights stood on the street before this and the day did not keep off them; the plan begins that for them here (`plan.md`, section 1.1, "Rules 5 and 6 begin for a kind with the step that lays it", and step 6, which names the main road's lights). No car and no walker asks for a fixture.
 
-**The recorded walk of day 10 on run seed 2** (`tests/test_route_rig.gd`) moved and is recorded again. Laid one kind at a time: the traffic lights' tiles move it, the walk lights' alone do not (they move a pigeon flock and two of the men shouting, away from her walk). With the traffic lights' tiles refused the night raid stands elsewhere in the city and so does the neighbor she is to warn, so from the walk's 24th sample the rig heads east after them where it headed west. The new walk meets a district door, whose hut holds the rig three times until it gives the leg up, and the leg after it the same way; no body of the crowd pushes her in it. The other two recorded walks did not move.
+**The lights move none of the three recorded walks** (`tests/test_route_rig.gd`) on the blocks of downy-bunny (10 tiles by 12, #2625), though some of those days place elsewhere than with neither kind laid. On each walk's own day and run seed, laid one kind at a time:
+
+| Day | The walk lights' tiles move | The traffic lights' tiles move |
+|---|---|---|
+| 6 | a chatting mother and a man shouting, who is then placed nowhere | a pigeon flock and a café terrace |
+| 10 | two men shouting and a charging dog | a night raid and a market stall |
+| 12 | nothing | a market stall |
+
+The café terrace stands about 460 px from day 6's walk; everything else in the table is over 1400 px from its day's walk.
 
 ## Red begins with the amber
 
@@ -19,7 +27,7 @@ Between the end of the walk's green and the cars' green lie 2.4 s in which nobod
 
 ## The crowd's walkers do not keep to it
 
-The step was described as saying what the walkers of the game do. They read no light, by an earlier decision (`tools/decisions.sh jolly-penguin-tiny-trout`). In 180 s at the main road's crossings in two cities (`tests/probes/spotted_moose_walkers_at_the_lights.gd`), 1117 stepped onto the road: 240 on green, 149 in the amber and 728 while the cars may go, so four in five on red. The light is true for her and the cars. Nothing is changed in the crowd here. The player has answered it: "jaywalkers are fine -- I guess as long as they time their crossing to not get hit I guess. but let's have some people who stop at the red light so the player gets the hint that the light is red." (inbox #2693 in azure-sparrow). Some walkers waiting at the red light is the entry mossy-goose, a pull request of its own.
+The step was described as saying what the walkers of the game do. They read no light, by an earlier decision (`tools/decisions.sh jolly-penguin-tiny-trout`). In 180 s at the main road's crossings in two cities (`tests/probes/spotted_moose_walkers_at_the_lights.gd`), 1076 stepped onto the road: 204 on green, 99 in the amber and 773 while the cars may go, so four in five on red. The light is true for her and the cars. Nothing is changed in the crowd here. The player has answered it: "jaywalkers are fine -- I guess as long as they time their crossing to not get hit I guess. but let's have some people who stop at the red light so the player gets the hint that the light is red." (inbox #2693 in azure-sparrow). Some walkers waiting at the red light is the entry mossy-goose, a pull request of its own.
 
 ## With the power out nothing is red or green
 
@@ -29,13 +37,13 @@ The player, on this work: "during blackout all streetlights should be off -- no 
 - **The street lamps are dark there already** (lilac-elk): their unlit glass is pale and of no hue, and neither glass nor light on the ground is shown.
 - **Held**: the dark picture of both kinds of light has no pixel whose channels differ by more than the paint does (`tests/test_walk_light.gd`, `tests/test_traffic_light.gd`, `tests/picture_hue.gd`), and no glow shows with the power out.
 
-## Beside the open work on cars at crosswalks (#2597)
+## Beside the cars' wait at a crosswalk (#2597)
 
 It gives her the right to the main road's crosswalk from the side street's green (`seconds_until_green()` of the arm that crosses, which is nothing exactly while that arm is green) and keeps it until she is off the road. That is the moment this light turns green, read from the same phase, and the two edits of `traffic_signals.gd` stand side by side.
 
 ## Measured
 
-Six cities, days 1, 2, 3, 7, 11 and 14 (`placement_rows.gd`): 723, 691, 668, 777, 596 and 662 placements with only the trees and lamps laid. With the lights laid they are the same but day 14, one ice cream van fewer (661). With 8 px round every foot tried as well, day 11 has one construction site fewer too (595). The moments she is owed are equal on all six.
+Six cities, days 1, 2, 3, 7, 11 and 14 (`placement_rows.gd` with six cities): 736, 679, 667, 797, 599 and 651 placements with only the trees and lamps laid. With the lights laid they are the same but day 3, one leaf blower more (668). The moments she is owed are equal on all six. 8 px round every foot, tried on the blocks before downy-bunny, cost one more construction site, on day 11.
 
 A light's post is drawn once and again only when its figure changes, and a glow only when it shows (`tests/test_walk_light.gd`).
 
