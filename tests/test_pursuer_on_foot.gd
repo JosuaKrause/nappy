@@ -861,8 +861,8 @@ func _the_whole_encounter(t: TestRunner, events: EventManager, her: Node2D, hot:
 ## its body clear of every box stops there (`STOPS`); one that is first in notice with its body in a
 ## box drives on and stops once it is out (`STOPS_AFTER_A_BOX`); a car that never stops for her in
 ## the minute it is given has been held at a box's entry line, as at a red light (`HELD_AT_THE_LINE`):
-## the zebra give-way rule (`EventCarDriving._room_to_its_line()`) holds it from the box's sight
-## distance out whenever she waits at the zebra beyond, wherever it noticed her from, and the line is
+## the crosswalk give-way rule (`EventCarDriving._room_to_its_line()`) holds it from the box's sight
+## distance out whenever she stands at the end of the zebra beyond, and not a few steps along the block from it, wherever it noticed her from, and the line is
 ## short of the box by a nose, beyond its notice distance, so it never reaches her; and a place with no
 ## sidewalk beside the lane is no pair (`NO_SIDEWALK`), which is a place inside a junction box. Wherever a car stops or is held, no part of
 ## its body, spine and width, is on a junction's tiles, the crossing street's corridor with its
@@ -971,6 +971,9 @@ func _beside(map: CityMap, at: Vector2, along: Vector2) -> Vector2:
 func _drive_until_it_stops(t: TestRunner, hot: EventDef, route: PackedVector2Array, map: CityMap,
 		her: Vector2) -> Array:
 	var car_where := WhereSheIs.nowhere()
+	# She stands at the curb for as long as the case takes, wanting to cross where that is a crosswalk's.
+	var wish := CrosswalkWish.new(map)
+	wish.follow(0.0, her, Vector2.ZERO)
 	var car := EventInstance.new()
 	car.setup(hot, route[0], route, (route[1] - route[0]).normalized(),
 			EventSurroundings.new().reading(Shipped.rows()).on(map) \
@@ -981,7 +984,7 @@ func _drive_until_it_stops(t: TestRunner, hot: EventDef, route: PackedVector2Arr
 	var seen_her := false
 	var elapsed := 0.0
 	while elapsed < 60.0 and car.is_waiting() and not car.is_on_its_way_out() and not car.is_gone():
-		car_where.tell(her)
+		car_where.tell(her, Vector2.INF, null, false, true, false, wish)
 		# What the car notices her by, asked as it is about to step: inside its notice distance on
 		# a clear line, the condition `EventInvestigation` asks of a frame it stops on while the
 		# car waits; a condition added there has to be added here too. Still waiting after the

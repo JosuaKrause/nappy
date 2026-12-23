@@ -1,0 +1,142 @@
+# drawn
+STEP a street up, lane 2, her at the low curb, a car that sets off: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 2, her at the low curb, a car that comes fast: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 2, her at the high curb, a car that sets off: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 2, her at the high curb, a car that comes fast: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 4, her at the low curb, a car that sets off: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 4, her at the low curb, a car that comes fast: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 4, her at the high curb, a car that sets off: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 4, her at the high curb, a car that comes fast: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 2, her at the low curb, a car that sets off: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 2, her at the low curb, a car that comes fast: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 2, her at the high curb, a car that sets off: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 2, her at the high curb, a car that comes fast: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 3, her at the low curb, a car that sets off: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 3, her at the low curb, a car that comes fast: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 3, her at the high curb, a car that sets off: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 3, her at the high curb, a car that comes fast: of 250 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+# grid
+STEP a street up, lane 2, her at the low curb, a car that sets off: of 1050 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 2, her at the low curb, a car that comes fast: of 1050 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 4, her at the high curb, a car that sets off: of 1050 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 4, her at the high curb, a car that comes fast: of 1050 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 2, her at the low curb, a car that sets off: of 1050 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 2, her at the low curb, a car that comes fast: of 1050 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 3, her at the high curb, a car that sets off: of 1050 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 3, her at the high curb, a car that comes fast: of 1050 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+# lanes-5-px-further
+STEP a street up, lane 2, her at the low curb, a car that sets off: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 2, her at the low curb, a car that comes fast: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 2, her at the high curb, a car that sets off: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 2, her at the high curb, a car that comes fast: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 4, her at the low curb, a car that sets off: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 4, her at the low curb, a car that comes fast: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 4, her at the high curb, a car that sets off: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, lane 4, her at the high curb, a car that comes fast: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 2, her at the low curb, a car that sets off: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 2, her at the low curb, a car that comes fast: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 2, her at the high curb, a car that sets off: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 2, her at the high curb, a car that comes fast: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 3, her at the low curb, a car that sets off: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 3, her at the low curb, a car that comes fast: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 3, her at the high curb, a car that sets off: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, lane 3, her at the high curb, a car that comes fast: of 80 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+# walkers-main
+WALKERS 4242 day 1 curb: ticks 249, meetings 125 {"car first":53,"hers":0,"near":0,"stood":20,"walker first":72,"whole":64}, walkers 104, cars 19, stepped 1225
+WALKERS 90210 day 5 curb: ticks 248, meetings 120 {"car first":41,"hers":0,"near":0,"stood":21,"walker first":79,"whole":61}, walkers 80, cars 21, stepped 963
+WALKERS 31337 day 1 curb: ticks 607, meetings 257 {"car first":90,"hers":0,"near":0,"stood":73,"walker first":167,"whole":146}, walkers 126, cars 29, stepped 1252
+# walkers-branch
+WALKERS 4242 day 1 curb: ticks 489, meetings 251 {"car first":109,"hers":12,"near":14,"stood":56,"walker first":142,"whole":117}, walkers 140, cars 34, stepped 1225
+WALKERS 90210 day 5 curb: ticks 258, meetings 141 {"car first":62,"hers":1,"near":2,"stood":32,"walker first":79,"whole":66}, walkers 81, cars 26, stepped 963
+WALKERS 31337 day 1 curb: ticks 690, meetings 315 {"car first":125,"hers":7,"near":14,"stood":85,"walker first":190,"whole":168}, walkers 149, cars 34, stepped 1252
+# walkers-head
+WALKERS 4242 day 1 curb: ticks 620, meetings 297 {"car first":126,"hers":19,"near":27,"stood":59,"walker first":171,"whole":156}, walkers 144, cars 34, stepped 1225
+WALKERS 90210 day 5 curb: ticks 269, meetings 144 {"car first":64,"hers":2,"near":3,"stood":31,"walker first":80,"whole":68}, walkers 83, cars 26, stepped 963
+WALKERS 31337 day 1 curb: ticks 731, meetings 327 {"car first":129,"hers":3,"near":16,"stood":83,"walker first":198,"whole":177}, walkers 150, cars 34, stepped 1252
+WALKERS 1701 day 9 curb: ticks 46, meetings 19 {"car first":8,"hers":0,"near":0,"stood":2,"walker first":11,"whole":11}, walkers 14, cars 6, stepped 229
+WALKERS 777 day 3 curb: ticks 625, meetings 273 {"car first":107,"hers":9,"near":25,"stood":54,"walker first":166,"whole":143}, walkers 143, cars 34, stepped 1189
+WALKERS 5150 day 7 curb: ticks 322, meetings 159 {"car first":62,"hers":10,"near":11,"stood":45,"walker first":97,"whole":72}, walkers 94, cars 26, stepped 879
+# past-a-junction
+STEP a street up, a car that goes straight over the junction, her at the low curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, a car that goes straight over the junction, her at the low curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, a car that goes straight over the junction, her at the high curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, a car that goes straight over the junction, her at the high curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, a car that turns toward the low end of her street, her at the low curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, a car that turns toward the low end of her street, her at the low curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, a car that turns toward the low end of her street, her at the high curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, a car that turns toward the low end of her street, her at the high curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, a car that turns toward the high end of her street, her at the low curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, a car that turns toward the high end of her street, her at the low curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, a car that turns toward the high end of her street, her at the high curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street up, a car that turns toward the high end of her street, her at the high curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that goes straight over the junction, her at the low curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that goes straight over the junction, her at the low curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that goes straight over the junction, her at the high curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that goes straight over the junction, her at the high curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the low end of her street, her at the low curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the low end of her street, her at the low curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the low end of her street, her at the high curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the low end of her street, her at the high curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the high end of her street, her at the low curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the high end of her street, her at the low curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the high end of her street, her at the high curb, still waited for: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the high end of her street, her at the high curb, in the traffic's turn: of 60 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+# onto-the-main-road
+STEP a street across, a car that turns toward the low end of her street, her at the low curb, still waited for, the car's light red: of 78 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the low end of her street, her at the low curb, still waited for, the car's light green: of 22 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the low end of her street, her at the low curb, in the traffic's turn, the car's light red: of 74 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the low end of her street, her at the low curb, in the traffic's turn, the car's light green: of 26 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the low end of her street, her at the high curb, still waited for, the car's light red: of 79 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the low end of her street, her at the high curb, still waited for, the car's light green: of 21 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the low end of her street, her at the high curb, in the traffic's turn, the car's light green: of 23 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the low end of her street, her at the high curb, in the traffic's turn, the car's light red: of 77 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the high end of her street, her at the low curb, still waited for, the car's light red: of 70 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the high end of her street, her at the low curb, still waited for, the car's light green: of 30 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the high end of her street, her at the low curb, in the traffic's turn, the car's light red: of 78 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the high end of her street, her at the low curb, in the traffic's turn, the car's light green: of 22 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the high end of her street, her at the high curb, still waited for, the car's light red: of 79 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the high end of her street, her at the high curb, still waited for, the car's light green: of 21 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the high end of her street, her at the high curb, in the traffic's turn, the car's light red: of 77 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+STEP a street across, a car that turns toward the high end of her street, her at the high curb, in the traffic's turn, the car's light green: of 23 struck 0, touched by a moving front 0, side 0, before her step 0, fastest 0
+# onto-the-main-road-on-main
+STEP a street across, a car that turns toward the low end of her street, her at the low curb, still waited for, the car's light red: of 109 struck 1
+STEP a street across, a car that turns toward the low end of her street, her at the low curb, still waited for, the car's light green: of 41 struck 0
+STEP a street across, a car that turns toward the low end of her street, her at the low curb, in the traffic's turn, the car's light green: of 40 struck 0
+STEP a street across, a car that turns toward the low end of her street, her at the low curb, in the traffic's turn, the car's light red: of 110 struck 0
+STEP a street across, a car that turns toward the low end of her street, her at the high curb, still waited for, the car's light green: of 37 struck 1
+STEP a street across, a car that turns toward the low end of her street, her at the high curb, still waited for, the car's light red: of 113 struck 0
+STEP a street across, a car that turns toward the low end of her street, her at the high curb, in the traffic's turn, the car's light red: of 117 struck 3
+STEP a street across, a car that turns toward the low end of her street, her at the high curb, in the traffic's turn, the car's light green: of 33 struck 0
+STEP a street across, a car that turns toward the high end of her street, her at the low curb, still waited for, the car's light red: of 113 struck 0
+STEP a street across, a car that turns toward the high end of her street, her at the low curb, still waited for, the car's light green: of 37 struck 0
+STEP a street across, a car that turns toward the high end of her street, her at the low curb, in the traffic's turn, the car's light red: of 112 struck 0
+STEP a street across, a car that turns toward the high end of her street, her at the low curb, in the traffic's turn, the car's light green: of 38 struck 0
+STEP a street across, a car that turns toward the high end of her street, her at the high curb, still waited for, the car's light red: of 110 struck 0
+STEP a street across, a car that turns toward the high end of her street, her at the high curb, still waited for, the car's light green: of 40 struck 4
+STEP a street across, a car that turns toward the high end of her street, her at the high curb, in the traffic's turn, the car's light red: of 112 struck 0
+STEP a street across, a car that turns toward the high end of her street, her at the high curb, in the traffic's turn, the car's light green: of 38 struck 4
+# two-greens
+LIGHT turning up, her nobody, from the low curb: [[6, 1]] of 7 cars through
+LIGHT turning up, her over once, from the low curb: [[2, 0], [2, 1], [2, 1], [2, 1]] of 7 cars through
+LIGHT turning up, her to and fro, from the low curb: [[1, 0]] of 7 cars through
+LIGHT turning up, her at the edge, facing the road, from the low curb: [[2, 1]] of 7 cars through
+LIGHT turning up, her at the edge, along it, from the low curb: [[2, 1]] of 7 cars through
+LIGHT turning up, her half a tile back, facing the road, from the low curb: [[2, 1]] of 7 cars through
+LIGHT turning up, her nobody, from the high curb: [[2, 1]] of 7 cars through
+LIGHT turning up, her over once, from the high curb: [[1, 1], [1, 1], [1, 1], [1, 1]] of 7 cars through
+LIGHT turning up, her to and fro, from the high curb: [[1, 0]] of 7 cars through
+LIGHT turning up, her at the edge, facing the road, from the high curb: [[1, 0]] of 7 cars through
+LIGHT turning up, her at the edge, along it, from the high curb: [[1, 0]] of 7 cars through
+LIGHT turning up, her half a tile back, facing the road, from the high curb: [[2, 1]] of 7 cars through
+LIGHT turning down, her nobody, from the low curb: [[3, 2]] of 7 cars through
+LIGHT turning down, her over once, from the low curb: [[2, 0], [2, 1], [2, 1], [2, 1]] of 7 cars through
+LIGHT turning down, her to and fro, from the low curb: [[1, 0]] of 7 cars through
+LIGHT turning down, her at the edge, facing the road, from the low curb: [[1, 0]] of 7 cars through
+LIGHT turning down, her at the edge, along it, from the low curb: [[1, 0]] of 7 cars through
+LIGHT turning down, her half a tile back, facing the road, from the low curb: [[2, 1]] of 7 cars through
+LIGHT turning down, her nobody, from the high curb: [[3, 2]] of 7 cars through
+LIGHT turning down, her over once, from the high curb: [[1, 1], [1, 2], [2, 1], [2, 1]] of 7 cars through
+LIGHT turning down, her to and fro, from the high curb: [[1, 0]] of 7 cars through
+LIGHT turning down, her at the edge, facing the road, from the high curb: [[3, 2]] of 7 cars through
+LIGHT turning down, her at the edge, along it, from the high curb: [[3, 2]] of 7 cars through
+LIGHT turning down, her half a tile back, facing the road, from the high curb: [[3, 2]] of 7 cars through
