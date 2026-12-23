@@ -528,7 +528,7 @@ func _test_a_boom_stops_both_lanes_of_its_road(t: TestRunner) -> void:
 			if car.speed() < 1.0:
 				break
 		var short_of_it := ((row[2] as Vector2) - car.position).dot(row[1])
-		t.check(car.speed() < 1.0 and short_of_it > 26.0, "driving %s a car comes to a stand before the boom: %.0fpx short of it at %.0fpx/s"
+		t.check(car.speed() < 1.0 and short_of_it > TheCar.half_length(row[1]), "driving %s a car comes to a stand before the boom: %.0fpx short of it at %.0fpx/s"
 				% [row[1], short_of_it, car.speed()])
 		free_crowd(crowd)
 

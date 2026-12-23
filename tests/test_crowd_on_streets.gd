@@ -94,9 +94,9 @@ func _test_the_nearest_car_takes_an_unsignalled_box_first(t: TestRunner) -> void
 	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
 	var cruise := Tuning.CAR_SPEED.x
 	var near := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.up(), 1.0),
-			box.position.y - 100.0 - 14.0, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
+			box.position.y - 100.0 - TheCar.half_length(Vector2.DOWN), 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	var far := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.across(), 1.0),
-			box.position.x - 190.0 - 26.0, 1.0, false, Lattices.across().sidewalk_lanes(), cruise)
+			box.position.x - 190.0 - TheCar.half_length(Vector2.RIGHT), 1.0, false, Lattices.across().sidewalk_lanes(), cruise)
 	t.check(far.distance_to_junction() - near.distance_to_junction() > Crowd.CAR_JUNCTION_TIE,
 			"one car is clearly nearer the box than the other")
 	var near_slowest := INF

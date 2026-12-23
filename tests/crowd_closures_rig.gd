@@ -701,7 +701,7 @@ func _on_screen(at: Vector2, focus: Vector2) -> bool:
 ## few pixels at the exact moment an arc ends — so a plain twenty-second watch reports a clean bill
 ## of health on a build that teleports, which is the one failure a test like this must not have.
 ## What the follower *is*, to the landing, is an entry in `TrafficIndex` just behind the spot, so the
-## rig puts one there itself: every frame, for every car on an arc, half a `Tuning.CAR_GAP_MIN`
+## rig puts one there itself: every frame, for every car on an arc, half a queue's least gap
 ## behind wherever that arc ends. The booking is still the entry nearest the landing, so
 ## `TrafficIndex.give_back()` still takes the right one back — what changes is that the arrival then
 ## finds the spot occupied, which is exactly the state the retreat fired in.

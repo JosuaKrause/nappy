@@ -177,8 +177,8 @@ func _place_the_cars(crowd: Crowd, case: Dictionary) -> Array[CrowdAgent]:
 		var along := car.position.y if vertical else car.position.x
 		var across := car.position.x if vertical else car.position.y
 		var turns := -1.0 if way == 1 else 1.0
-		var turn := CarTurn.about_face(lattice, vertical, goes, HERE, lane, across, crossing.middle_px(HERE), CrowdLanes.road_lane(street, -goes), BOX) \
+		var turn := CarTurn.about_face(lattice, vertical, goes, HERE, lane, across, crossing.middle_px(HERE), CrowdLanes.road_lane(street, -goes), BOX, TheCar.footprint()) \
 				if WAYS[way] == "turns round" \
-				else CarTurn.into_an_arm(lattice, vertical, goes, HERE, across, HERE, CrowdLanes.road_lane(crossing, turns), turns, BOX)
+				else CarTurn.into_an_arm(lattice, vertical, goes, HERE, across, HERE, CrowdLanes.road_lane(crossing, turns), turns, BOX, TheCar.footprint())
 		car.take_the_turn(turn, maxf(0.0, (turn.entry_point_along() - along) * goes))
 	return cars

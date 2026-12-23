@@ -995,7 +995,7 @@ func _no_road_the_other_way() -> bool:
 func _half_turn_reach(vertical: bool) -> float:
 	if not _half_turn_reaches.has(vertical):
 		_half_turn_reaches[vertical] = CarTurn.about_face_reach(_map.lattice().streets(vertical),
-				_map.ground_rule().drawn())
+				_map.ground_rule().drawn(), _car)
 	return _half_turn_reaches[vertical]
 
 ## `_half_turn_reach()` by whether the street runs up the screen.
@@ -1021,14 +1021,14 @@ func _try_a_turn(slot: TurnCandidate, turn: CarTurn, over_the_kerb := false) -> 
 ## The half turn back down the other lane, taken at a given point along this corridor.
 func _about_face_at(at_along: float, box: Vector2i) -> CarTurn:
 	return CarTurn.about_face(_map.lattice(), _lane.is_vertical(), _lane.direction(), _lane.corridor_index(), _lane.lane_index(), _lane.position_across(), at_along,
-			CrowdLanes.road_lane(_lane.street(), -_lane.direction()), box)
+			CrowdLanes.road_lane(_lane.street(), -_lane.direction()), box, _car)
 
 ## The arc into one arm of the junction ahead. The lane it lands in is the one on its own right for
 ## the way it will then be pointing, which is the **new** axis's answer — driving on the right flips
 ## with the axis, exactly as it did when this was a lane swap.
 func _arm_turn(band: int, turning: float, box: Vector2i) -> CarTurn:
 	return CarTurn.into_an_arm(_map.lattice(), _lane.is_vertical(), _lane.direction(), _lane.corridor_index(), _lane.position_across(), band,
-			CrowdLanes.road_lane(_lane.crossing_street(), turning), turning, box)
+			CrowdLanes.road_lane(_lane.crossing_street(), turning), turning, box, _car)
 
 ## Takes a planned turn if it fits, and says what turned it away if it does not.
 ##

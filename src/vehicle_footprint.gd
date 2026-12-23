@@ -59,6 +59,14 @@ static func drawn_at(shape: GroundShape) -> VehicleFootprint:
 	return VehicleFootprint.new(Vector2(shape.spine_half_length(), 0.0), shape.rounding_radius(), 0.0,
 			UnshortenedGround.new(1.0))
 
+## **The ground every event's vehicle is taken to stand on at a corner of its way** (`WayOn.through()`), whichever row
+## drives it: 52 px long and 28 wide at every heading. It is not the row's own shape, since the rows are drawn from 42 px
+## long to 58 and their corners are one circle; each takes its own when its real size is installed.
+static func at_an_events_corner() -> VehicleFootprint:
+	return _events_corner
+
+static var _events_corner := drawn_at(GroundShape.segment(12.0, 14.0))
+
 ## How far up the screen its roof is seen over the ground under it.
 func high_as_seen() -> float:
 	return _high * _HEIGHTS_SHOWN

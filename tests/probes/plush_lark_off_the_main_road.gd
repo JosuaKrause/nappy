@@ -243,7 +243,7 @@ func _place_the_cars(crowd: Crowd, case: Dictionary) -> Array[CrowdAgent]:
 		var car := place_on(crowd, _map, CrowdAgent.Kind.CAR, HERE, CrowdLanes.road_lane(up, goes),
 				edge - goes * (float(case["car_from"]) + _room_behind(back, true)), goes, true, [], case["car_speed"])
 		var turn := CarTurn.into_an_arm(lattice, true, goes, HERE, car.position.x, HERE, CrowdLanes.road_lane(across, turns),
-				turns, BOX)
+				turns, BOX, TheCar.footprint())
 		car.take_the_turn(turn, maxf(0.0, (turn.entry_point_along() - car.position.y) * goes))
 		cars.append(car)
 	return cars

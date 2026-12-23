@@ -11,7 +11,7 @@ extends RefCounted
 ## - `horns`, `horn_count`, `sounding`, `points`, `strikes`: as `golden_pelican_horn_walks.gd` counts them;
 ## - `struck`: each strike in the window as `[tick, car, seconds since that car's horn at her began, -1 for none in the walk]`;
 ## - `near`: every car that pulled off from a stand with her on the road in its path (as near its line as the
-##   strike reaches, `Tuning.CAR_STRIKE_HALF_WIDTH`), nearer than its reach from a stand, as `[tick, car, px from its nose, its own speed, on a crosswalk, on the main road]`: the half of the
+##   strike reaches, half the car's width), nearer than its reach from a stand, as `[tick, car, px from its nose, its own speed, on a crosswalk, on the main road]`: the half of the
 ##   entry's item no horn can be early enough for;
 ## - `far`: how many times a car speeding up had her in front of it, within the horn's band of its line, within its reach and beyond the reach of a horn
 ##   counted at the speed it has, the half a horn counted while it speeds up answers;

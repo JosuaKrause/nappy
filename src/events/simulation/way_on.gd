@@ -478,10 +478,11 @@ static func _axis_of(piece: Vector2) -> Vector2:
 ## turn in `TURN_PIECES` straight pieces, and on in the new lane to the box's edge on that side. Empty where the
 ## turn would begin behind it.
 ##
-## **The turn is the one the crowd's cars take there** (`CarTurn.into_an_arm()`): a circle on the ground between the
-## two lanes, seen flat up the screen, whose nose's middle and tail's middle stay on the road it turns in. A corner of
-## the body can pass the far curb by a few px, where a precinct's paving can start: it touches no one, since the strike
-## asks for her on the carriageway.
+## **The turn is an arc as the crowd's cars take one** (`CarTurn.into_an_arm()`), laid for the size the events' vehicles
+## turn at (`VehicleFootprint.at_an_events_corner()`): a circle on the ground between the two lanes, seen flat up the
+## screen, whose nose's middle and tail's middle stay on the road it turns in. A corner of the body can pass the far
+## curb by a few px, where a precinct's paving can start: it touches no one, since the strike asks for her on the
+## carriageway.
 static func through(map: CityMap, at: Vector2, way: Vector2i, box: Vector2i,
 		out: Vector2i) -> PackedVector2Array:
 	var vertical := way.y != 0
@@ -497,7 +498,8 @@ static func through(map: CityMap, at: Vector2, way: Vector2i, box: Vector2i,
 	var lane := CrowdLanes.lane_centre(out_street, box.x if out_vertical else box.y, joins)
 	var direction := float(way.x + way.y)
 	var turn := CarTurn.into_an_arm(lattice, vertical, direction, box.x if vertical else box.y,
-			at.x if vertical else at.y, box.y if vertical else box.x, joins, turning, box)
+			at.x if vertical else at.y, box.y if vertical else box.x, joins, turning, box,
+			VehicleFootprint.at_an_events_corner())
 	var begins := turn.entry_point_along()
 	if (begins - (at.y if vertical else at.x)) * direction < 0.0:
 		return PackedVector2Array()
