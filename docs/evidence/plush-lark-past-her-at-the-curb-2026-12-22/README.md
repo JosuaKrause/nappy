@@ -56,3 +56,18 @@ junction.
   greens of a side street, by what she does at that crosswalk. The first line's 6 is of a rig just built and not repeated by any other.
 - `walkers-main` and `walkers-branch`: `tests/probes/plush_lark_walkers_on_the_paint.gd`, a minute a day with her at the curb, how
   often the crowd's cars drive through its walkers on a crosswalk, `main`'s game before the pass against this one's, which 21d4909a312b3e456e78838be972b61a6db3c745 repeats to the last number.
+
+## The table
+
+`table.txt`, one part a run, all at 39b2a9e04 against `main` at 30afb539f. The films and `steps-and-walkers.txt` are of the passes named beside them.
+- `table-main-seed-1` and `-2`, `table-branch-seed-1` and `-2`: `tests/probes/plush_lark_table.gd` with `TABLE_CASES=16` and `TABLE_SEED=1` or `2`,
+  a line a kind of junction, and each strike of the branch's.
+- `more-cases-of-five-cells`: the five cells in which 16 cases had one strike more than `main`'s, with `TABLE_CASES=200 TABLE_SEED=7`.
+- `corner-main` and `corner-branch`: `tests/probes/plush_lark_off_the_main_road.gd`, seeds 3 and 4, 600 cases each.
+- `stands-before-a-car`: `tests/probes/plush_lark_stands_before_a_car.gd`.
+- `walks-main` and `walks-branch`: `tests/probes/golden_pelican_pull_off_walks.gd`, a line a walk without its lists.
+
+- `tick-cost`, `tick-cost-full-junction-branch` and `-main`: `tests/probes/plush_lark_tick_cost.gd`, `head` being the branch. The days are
+  in ms at the least time the fixed piece of work (`a yard`) took in any run; the full junctions as they ran, with other work on the machine.
+
+`stands.txt.gz` has the whole days of the same commit as `days-one-question-curb`.

@@ -5,59 +5,87 @@ The player, after playing the trial of the bigger city: "cars indefinitely stay 
 **What it was.** The cars stood for her, not for the people: a crowd car gives way at a crosswalk to nobody else. It waited for as long as she was within 56 px of the paint along the street and half a street across, so the wall behind the curb and the first steps along the block counted too. And for the crosswalk past a junction it stopped inside the junction, where one car locks the streets for blocks round it. It was so on `main` before the new streets, on the new streets and on the trial alike.
 
 **Built.**
-- **`CrosswalkWish` says whether she plainly wants to cross**: on the road at the crosswalk, for as long as she is there; walking toward it; or standing at the curb at its end, 5 s of every 11. By the wall, along the block or walking away she holds nobody, and having crossed she is not waited for at the far curb. The crowd's cars and the events' read the one answer.
-- **In the traffic's 6 s a car passes her no faster than it can come to a stand from before she could touch it**, whatever she does: at a run, at any angle, all of her ground counted, her stroller turned to the road with it (`HerGround`, `VehicleTouch`), until its tail is past her. If she steps out in front of it, it stops where it is, on the paint too.
-- **Where her stroller, turned to the road, would be in a car's way, that lane waits for as long as she stands there**: facing the road, her middle up to 7 px from the curb's edge on a street running up the screen and 15 px on one running across, and with her stroller along the curb up to 3 and 11 px (run by the second review of pull request #2597, 25 s at each px).
-- **An event car stops for her step only at the crosswalk it is going over.**
-- **A car that turns in a junction owes her the crosswalk it turns onto**, and the one straight past the junction not at all: it never comes to that paint, and would stand in the junction for her. One question answers for both ways out of a junction (`GiveWay.owes_her_the_crosswalk_past()`), for the crowd's cars and the events'. It waits before the junction, and in the traffic's turn it takes its arc at a pace it can stand from.
-- **A car that turns onto the main road gives way to her there too.** It turns on the side street's green, which is the green she crosses the main road on, so no light kept the two apart: on `main` it struck her 13 times in 1,200 drawn steps. It waits while she is on that crosswalk or walks to it, and not for standing at the curb, where her light tells her when. What drives straight on along the main road gives way to nobody, as before.
+- **`CrosswalkWish` says whether she plainly wants to cross**: on the road at the crosswalk, for as long as she is there; walking toward it; or standing at the curb at its end, 5 s of every 11. By the wall, along the block or walking away she holds nobody, and having crossed she is not waited for at the far curb. It answers with the crosswalks near her as ground she may go over, and from when each is hers.
+- **A car asks one question of the way it will drive** (`WayPastHer`, `DrivenWay`): could she touch it at a place of its way before it could stand there? Her body and her stroller count, at a run and at any angle, and its whole body, until its tail is past her. That gives it a pace; it waits before the junction where she wants to cross ground on its way; and if she steps out in front of it, it stops where it is, on the paint too. The crowd's cars and the events' ask the same.
+- **She has the right over an ordinary street always, over the main road from her green**, and once on the road with the right she keeps it to the curb. With the power out she has it against a car that turns onto the main road and not against one that drives along it.
+- **A car that stands sets off only where its way touches her neither where she is nor where she walks to within 0.6 s**, whoever has the right and whatever the light shows. Until it has come to its own speed again it brakes as hard as it can for somebody who turns back into its way.
+- **A car that stands for her in front of it goes on standing**, and sounds its horn for a horn's length, is silent for one, and so on. On `main` it sounds it once and drives off after two.
 - **For a crosswalk past a junction a car waits before the junction** (the entry mossy-otter, its own record).
-- **A car that waits for her at a crosswalk gives the junction up**, on either side of it. The nearest car had the right of way though it stood for her, and the other street waited at an empty junction (found by the second review of pebbly-gecko, pull request #2551).
 
-**Measured**, six cities, the whole of a day each, her standing at the curb, `main` with pebbly-gecko in it against this:
+**Why it is one question and not rules by crosswalk.** Three versions decided first which crosswalk counts, by the street, by the main road, by before or past the junction, by turning or not, and only then whether she is in the way. The reviews of pull request #2597 found a crosswalk that was picked wrongly each time: a patrol that stood wherever it was on her street; a turning car that struck her on the crosswalk it turned onto; and a car turning off the main road that had stood for her on its crosswalk and set off into her on her own green, 63 times in 1,200 drawn cases, where `main` never did. Every mend added a case, and the next fault was the case beside it.
+
+**Measured: the table.** One junction, every arm a car comes from, every way it goes on (straight, either turn, the half turn), each of her four crosswalks, seven kinds and moments of junction, and what she does drawn inside each cell, 13,152 cases (`tests/probes/plush_lark_table.gd`, seeds 1 and 2). Struck, and touched by a front or side that moves, `main` at 30afb539f against this:
+
+| | cases | struck, `main` | struck, here | touched, `main` | touched, here |
+|---|---|---|---|---|---|
+| ordinary streets | 2048 | 64 | **0** | 167 | 14 |
+| ordinary, one arm missing | 864 | 24 | **0** | 65 | 5 |
+| the main road, on her green | 2048 | 42 | **0** | 111 | 8 |
+| just after her green (amber) | 2048 | 41 | **4** | 102 | 19 |
+| on her red | 2048 | 74 | **18** | 160 | 54 |
+| just before her green (amber) | 2048 | 39 | **6** | 94 | 22 |
+| the power out | 2048 | 111 | **24** | 244 | 62 |
+| all | 13152 | 395 | **52** | 943 | 184 |
+
+- Where she has the right, over an ordinary street and on her green, no car strikes her. The 27 touches there are of her walking into the side of a car that is stopping.
+- **By a car that had stood near her**: `main` 25, here 4, all of them where she steps out with no right (on her red, or over the dark main road), into a car already on its way.
+- **No cell has more strikes than `main`.** With 16 cases a cell, five of the cells had one more; asked 200 times each on both trees they have 26 to 31, 2 to 7, 5 to 13, 13 to 19 and 8 to 19, this against `main`.
+
+**Measured: the corner the last review found**, 1,200 drawn cases a line (`tests/probes/plush_lark_off_the_main_road.gd`), struck / by a car that had stood near her / touched:
+
+| | `main` | here |
+|---|---|---|
+| on her green | 0 / 0 / 41 | 0 / 0 / 0 |
+| up to an amber's length before it | 7 / 0 / 76 | 0 / 0 / 3 |
+| the power out | 75 / 4 / 245 | 2 / 0 / 19 |
+
+With the power out, 3 of these had been struck by a car that had stood near her and was driving again as she turned back into its way (11 strikes against `main`'s 75 then). The orchestrator accepted those, provided such a car brakes as hard as it can and honks. It does now, and none of them is left.
+
+**Measured: the days.** Six cities, the whole of a day each, her standing at the curb, `main` with pebbly-gecko in it (76545e56e) against this:
 
 | | before | after |
 |---|---|---|
-| stands of 12 s or more that no red light explains | 121 | 42 |
+| stands of 12 s or more that no red light explains | 121 | 23 |
 | of 40 s or more | 115 | 0 |
-| the longest | the whole 195 s watched | 36 s |
-| car-seconds stood for her | 18,404 | 104 |
+| the longest | the whole 195 s watched | 24 s |
+| car-seconds stood at the paint for her | 18,404 | 0 |
 
-None of the 42 is for her, and they are the same 42 with the crosswalk a car turns onto asked for. With the first pass, which let cars by faster than it should, they were 27, the longest 27 s.
+No car stands for ever, and what is left are cars that wait for the other street's cars or for room past the junction. A car that waits for her before a junction counts as waiting for the junction there, up to 5 s at a time.
 
-A car that waits for her before a junction counts as waiting for the junction there, up to 5 s at a time. What is left are cars that wait for the other street's cars.
+**Measured: what the traffic charges her.**
 
-Three days of 40 s, stands of 12 s or more, before pebbly-gecko: at the curb 29 on the old streets, 47 on the new ones, 51 on the trial, 4 with the first pass; on the tile behind the curb 22, 36, 58 and 0.
+- **32 walks of a minute in four cities** (`tests/probes/golden_pelican_pull_off_walks.gd`: over the main road, along the middle of a road, over crosswalks): 10,050 points of excitement on `main` and 9,279 here, 615 horns and 532, 23 strikes and 18. So a day costs her a little less, and fewer nerves.
+- **Standing still in front of a car that waits for her, in the middle of a block** (`tests/probes/plush_lark_stands_before_a_car.gd`): about 12 points a second before her baby's own calming, the horn on for two thirds of the time. For the first 6.6 s it is the same on `main` to the point, and there the car then drives into her and the day ends. **At a crosswalk** it is 4 a second on both, the noise of the cars alone, since a car that gives way there does not honk. The table of costs (`docs/COSTS.md`) has the catalogue's rows and no traffic, so neither is in it; a horn's jolt is `Tuning.CAR_HORN_INTENSITY`, unchanged.
 
-**No step off the curb that was asked is into a car that drives.** `tests/probes/plush_lark_step_out.gd` counts every touch of her ground by a front or a side that moves, and every strike, on both streets, from either curb, a car setting off and one coming at full speed:
-- 4,000 drawn steps, walking and running, turned up to 75 degrees either way from straight across, from 1 to 60 px behind the curb, anywhere along the crosswalk: none.
-- 8,400 steps from the curb's edge in front of the lane beside her, every second tick, straight across and turned 15, 30 and 45 degrees either way: none.
-- 1,280 drawn steps with the lanes 5 px further from the curb, as speckled-wombat may have them: none.
-- 1,440 drawn steps at the crosswalk past a junction, two thirds of them in front of a car that turns onto it, while she is waited for and in the traffic's turn: none. And 800 in front of a car that turns onto the main road: none.
+**What it costs a tick.**
 
-`tests/test_crosswalk_step_out.gd` asks a part of it on every pull request. Without the pass it fails in 12 of its 16 ways, with the pass ending at the car's middle in 9. That counts her walking into the side of a car beside her too: it has stopped by then. `tests/test_crosswalk_step_out_past_a_junction.gd` asks a part of those and `tests/test_event_car_step_out.gd` the patrol, the fire engine and the van, straight on and round both corners. The van stops for its man as it sees her, so it is seldom near her and driving.
+The crowd's tick with her at a junction of the main road, on six days and with the power out in two of them (`tests/probes/plush_lark_tick_cost.gd`, both trees one after the other twice, each tick the least of three runs, set against a fixed piece of work since other work ran on the machine):
+- **The mean is 0.33 ms above `main`**, 0.19 to 0.50 by day, on ticks of 1.4 to 6.7 ms.
+- **The asks of the dearest tick are 1.2 ms.**
+- A junction staged full of 18 to 21 cars that all turn there: 5.6 to 6.7 ms in the dearest tick, 2.2 to 2.8 in the mean, where a version that asked every car every tick had 5.0 to 9.2. The cars that drive are all asked, so the cap does not hold it lower.
 
-**Before the turn was asked for, a turning car struck her.** The rule asked for her at the crosswalk over the street a car drives along, so one about to turn was asked about the street it left. Of 520 steps a cell it struck her 8 and 9 times at the corner it comes to first, where `main` stands before the junction and strikes her never, and 14 and 3 times at the other, where `main` has 19 and 10 (the second review of pull request #2597).
+**The crowd's walkers are driven through on crosswalks more often than before, and that is made worse here.** Neither the cars nor the walkers look at each other there. With her at the curb for 60 s, the times a walker's middle was in the way of a driving car's front, `main` against the version before the last: 64 and 117 (city 4242, day 1), 61 and 66 (90210, day 5), 146 and 168 (31337, day 1). As many walkers step onto the paint in both; more cars drive, since they no longer stand. In a little over half the walker was in the lane first, in the rest he walked into the car's way, so both have to give way, over the whole city: the entry leafy-magpie.
 
-**The first pass was struck.** It counted her middle and the way straight across. Stepping off 15 to 45 degrees from straight, toward the car or along with it, she was struck on the paint, in up to 6 of 75 moments in the lane beside her, and on `main` in none (the review of pull request #2597 found it). Its stop for her step had no reach either: a patrol stood still wherever it was on her street while she was on a crosswalk of it.
-
-**The crowd's walkers are driven through on crosswalks more often than before, and that is made worse here.** Neither the cars nor the walkers look at each other there. With her at the curb for 60 s, the times a walker's middle was in the way of a driving car's front, `main` against this: 64 and 117 (city 4242, day 1), 61 and 66 (90210, day 5), 146 and 168 (31337, day 1). As many walkers step onto the paint in both; more cars drive, since they no longer stand (19 and 34 of them in the first city). In a little over half the walker was in the lane first, in the rest he walked into the car's way, so both have to give way, over the whole city: an entry of its own.
-
-**Tried and not kept.** 
+**Tried and not kept.**
+- Rules by crosswalk, as above.
 - A pass with no least speed: braking down to nothing beside her, a car took ten seconds and more over the crosswalk, and one city had 13 stands of 12 s in a minute where a crawl of 30 px/s, from which a car stands at once, has 3.
-- Passing over the places on a turning car's way that cannot decide its pace. Asking them all takes about 0.9 ms (measured beside other work on the machine), for a car about to turn onto the crosswalk she is at and up to three times in a tick of 33 ms; the places' own geometry is most of it, so passing over them saved a tenth.
-- The px between her and the car's way instead of the seconds she needs to it: her stroller has to turn first, so the px stop cars she cannot reach.
+- Her ground no further than she is: a car's side beside her as she cut the corner was no concern of hers until she was level with it, and one drawn case walked into it at 21 px/s. It reaches where she comes to within 0.6 s.
+- A car that brakes for somebody who turns back only while it is slower than it takes a turn at: one that had stood was past that speed in half a second, and sped up at her with its horn on.
 
-**Approved by the player**, on the film of it (inbox #2601 in misty-hare: "looks good"): that the traffic goes on past somebody at the curb, her 5 s and its slow turn after them, and that at the very edge the cars wait for as long as she stands there. The entry had asked that a car give way every time she is there, however long it has stood, which cannot hold together with cars that do not stay for good. That film shows the first pass; in the same scene a car goes by her at about 105 px/s now, where it was 110 to 125, and speeds up once its tail is past her and not its middle.
+**Approved by the player**, on the film of the first pass (inbox #2601 in misty-hare: "looks good"): that the traffic goes on past somebody at the curb, her 5 s and its slow turn after them, and that at the very edge the cars wait for as long as she stands there. The entry had asked that a car give way every time she is there, however long it has stood, which cannot hold together with cars that do not stay for good.
 
 **Open to the player's overturn:**
-- That a car that turns onto the main road gives way to her there (the orchestrator's pick): of a queue that all turns, with her over the road once at each green, 2 or 3 cars get through in two greens, against 3 to 5 with nobody there. Only somebody who walks to and fro the whole green, or stands at the very edge of the curb on a turning car's side, holds the turning cars of that street for longer.
+- That a car that stands for her in front of it no longer drives off after two horns, and that its horn goes on and off meanwhile. The rule that no vehicle that drives touches her asks for the first; the turns of the horn are the builder's.
+- That a car that turns onto the main road gives way to her there (the orchestrator's pick).
+- That she keeps the main road once she is on it with her green, until she is at a curb: she can stand on it and hold it.
+- That where a light decides, standing at the curb is no wish to cross, at the side street's crosswalk of that corner too.
 - That a car stops on the paint when she steps out in front of it. The other way is a car that reaches her with no warning she could use.
 - That no car passes her slower than 30 px/s: it crawls by or stands.
+- That in a crowded junction the standing cars are asked in turns, four asks a tick with the ones that drive first.
 
 **Left.**
-- **A steady line on one street still holds up the street that crosses it**, with her nowhere near: in the two cities of the six that were run on `main` as well, the stands are the same to the line. pebbly-gecko took them from 21 to 8 over the three days of 40 s; over six whole days 101 of 12 s or more are left, five of them of 42 to 49 s in one queue. It is the entry fluffy-badger, which has the numbers.
+- **A steady line on one street still holds up the street that crosses it**, with her nowhere near. It is the entry fluffy-badger, which has the numbers.
 - The crowd's walkers and the cars on a crosswalk, as above.
-- No vehicle ever overlapping her, off a crosswalk too, is the entry speckled-wombat; its places are the end of `CarStrategy._give_way()` for a car that sets off and `give_way_on_the_step()` for the overlap.
+- No vehicle ever overlapping her, off a crosswalk too, is the entry speckled-wombat.
 
 Evidence: `docs/evidence/plush-lark-past-her-at-the-curb-2026-12-22/`.
