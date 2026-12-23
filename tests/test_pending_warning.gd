@@ -10,14 +10,15 @@ func run(t: TestRunner) -> void:
 	_test_it_is_not_just_behind_a_body(t)
 	_test_no_dog_is_sent_from_behind_a_barrier(t)
 	_test_no_engine_is_sent_from_behind_a_barrier(t)
-	_test_the_dog_has_no_place_where_its_line_ends_just_behind_it(t)
-	_test_the_dog_keeps_the_line_its_badge_chose(t)
+	_test_there_is_no_place_where_its_line_ends_just_behind_it(t)
+	_test_the_street_and_the_sidewalk_the_badge_chose_are_kept(t)
+	_test_a_place_wherever_she_goes_down_the_line(t)
+	_test_nobody_comes_where_the_line_is_shut_under_the_badge(t)
 	_test_a_body_anywhere_on_the_way_to_her_shuts_a_lane(t)
 	_test_it_crosses_the_road_only_where_her_side_has_no_ground(t)
 	_test_it_passes_a_side_street_on_her_side(t)
 	_test_it_does_not_ride_the_road_to_her_where_her_side_is_shut(t)
 	_test_it_is_moved_over_a_square_laid_on_the_street(t)
-	_test_it_comes_down_the_sidewalk_she_left_where_the_other_is_shut(t)
 	_test_it_is_not_on_a_line_beside_her_view(t)
 	_test_the_route_runs_past_her_at_the_side_of_the_map(t)
 	_test_the_route_reaches_her_at_the_end_of_the_map(t)
@@ -40,10 +41,11 @@ func _test_it_is_moved_to_the_far_lane_of_the_widest_street(t: TestRunner) -> vo
 ## **The place is moved down her line tile by tile too, however deep each of them is**: on the game's streets,
 ## with one tile of sidewalk to stand on and road from there to her, the first row of road of the second street across, a
 ## place just out of her sight in the middle of the last row of the block before it (592 to 624 px) is moved three rows on
-## to the middle of that one, 720 px, over two rows of 36 and into one of 48.
+## to the middle of that one, 720 px, over two rows of 36 and into one of 48. Asked of the loose dog, which no badge
+## announces: one tile is no line for a row that keeps to its own.
 func _test_it_is_moved_down_her_line_tile_by_tile(t: TestRunner) -> void:
 	var lattice := Lattices.game()
-	var row := Shipped.rows().by_id("cyclist")
+	var row := Shipped.rows().by_id("loose_dog")
 	var column := lattice.up().start_of(1)
 	var her := Vector2(628.0, 100.0)
 	var lone := _map_with(lattice, Rect2i(column, 0, 1, lattice.box_rect(Vector2i(2, 2)).end.y))
@@ -51,7 +53,7 @@ func _test_it_is_moved_down_her_line_tile_by_tile(t: TestRunner) -> void:
 	var map := _map_with(lattice, Rect2i(column, lattice.across().start_of(1) + 2, 1, 1))
 	map.fill_rect(Rect2i(column, 0, 1, lattice.across().start_of(1) + 2), GameEnums.TileType.ROAD)
 	var place := PendingWarning.down_her_line(map, row, her, Vector2.DOWN)
-	t.check(place == Vector2(628.0, 720.0), "the cyclist is created in the middle of that tile, at 628, 720 (%s)" % place)
+	t.check(place == Vector2(628.0, 720.0), "the dog is created in the middle of that tile, at 628, 720 (%s)" % place)
 
 ## **The place is never one he cannot ride to her from** (inbox #2481 in cozy-puffin): with a body on the tile between
 ## the place in her lane and the edge of her view, he is created level with it in the lane beside; with a body in
@@ -126,42 +128,117 @@ func _dog_place(map: CityMap, row: EventDef, her: Vector2) -> Vector2:
 	var no_camera := func() -> VisibleView: return null
 	return PendingWarning.kept_down_her_heading(map, row, Vector2.DOWN, no_camera).call(her)
 
-## The line the charging dog is warned down runs on open past its place for as far as her view can come while the badge
-## is up: a body just beyond the place takes it.
-func _test_the_dog_has_no_place_where_its_line_ends_just_behind_it(t: TestRunner) -> void:
+## The line a row warned of first is warned down runs on open past its place for as far as her view can come while the
+## badge is up: a body across both lanes just beyond the place takes it from the charging dog and the cyclist, and not
+## from the loose dog, which no badge announces.
+func _test_there_is_no_place_where_its_line_ends_just_behind_it(t: TestRunner) -> void:
 	var lattice := Lattices.game()
 	var column := lattice.up().start_of(1)
 	var map := _map_with(lattice, Rect2i(column, 0, 2, lattice.box_rect(Vector2i(2, 2)).end.y))
 	var her := map.tile_to_world(Vector2i(column, 3))
-	var row := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
-	var place := _dog_place(map, row, her)
-	var beyond := map.world_to_tile(place).y + 3
+	var dog := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
+	var cyclist := Shipped.rows().by_id("cyclist")
+	var loose := Shipped.rows().by_id("loose_dog")
+	var places := [_dog_place(map, dog, her), PendingWarning.down_her_line(map, cyclist, her, Vector2.DOWN),
+			PendingWarning.down_her_line(map, loose, her, Vector2.DOWN)]
+	var beyond := map.world_to_tile(places[2] as Vector2).y + 3
 	map.obstruct_tiles(1, [Vector2i(column, beyond), Vector2i(column + 1, beyond)])
-	t.check(place != Vector2.INF and _dog_place(map, row, her) == Vector2.INF,
-			"a body three tiles behind its place, where she could walk it into sight, takes it")
+	t.check(not places.has(Vector2.INF), "each has a place while the sidewalk runs on (%s)" % [places])
+	t.check(_dog_place(map, dog, her) == Vector2.INF
+			and PendingWarning.down_her_line(map, cyclist, her, Vector2.DOWN) == Vector2.INF,
+			"a body three tiles behind it, where she could walk it into sight, takes the charging dog's and the cyclist's")
+	t.check(PendingWarning.down_her_line(map, loose, her, Vector2.DOWN) == places[2], "the loose dog keeps its own")
 
-## **The sidewalk the charging dog's badge chose is kept**, and only how far along it is found when the badge ends:
-## however she has gone meanwhile, it is created on that line, out of her sight from where she then stands.
-func _test_the_dog_keeps_the_line_its_badge_chose(t: TestRunner) -> void:
+## **The street and the sidewalk a badge chose are kept however she goes while it is up** ("the placement shouldn't jump
+## around because she chose a different direction", inbox #2481 in cozy-puffin): the cyclist and the charging dog are each
+## warned of down the map at a crossing of two streets, and she runs on, turns about, turns into the street to either
+## side or crosses the road. Each time it is created on the line its badge chose, out of her sight from where she then
+## stands, and only as far along it as her going that way asks; and its badge has pointed down that line all the while.
+func _test_the_street_and_the_sidewalk_the_badge_chose_are_kept(t: TestRunner) -> void:
+	var map := _crossing()
+	var street := map.lattice().up()
+	# On the outer lane of the west sidewalk, level with the crossing street's north sidewalk.
+	var her := map.tile_to_world(Vector2i(street.start_of(1), map.lattice().across().start_of(1)))
+	for id: String in ["cyclist", "charging_dog"]:
+		var row := EventSpawner.as_warned(Shipped.rows().by_id(id).for_day(Tuning.RUN_TAUGHT_DAY))
+		var box := EventFootprints.footprint_of(row)
+		var no_camera := func() -> VisibleView: return null
+		for way: Vector2 in [Vector2.ZERO, Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+			var where := PendingWarning.kept_down_her_line(map, row, Vector2.DOWN, no_camera) if id == "cyclist" \
+					else PendingWarning.kept_down_her_heading(map, row, Vector2.DOWN, no_camera)
+			var made := [Vector2.INF]
+			var warning := PendingWarning.new(row, where, func(place: Vector2, _her: Vector2) -> bool:
+				made[0] = place
+				return true)
+			t.check(warning.put_up(her), "%s is warned of" % id)
+			warning.keep_to_the_line(Vector2.DOWN)
+			var chosen := warning.points_at()
+			var now := her
+			var strayed := 0
+			for _tick in 200:
+				now += way * Tuning.RUN_SPEED * 0.02
+				if warning.tick(0.02, now):
+					break
+				strayed += int(not is_equal_approx(warning.points_at().x, chosen.x))
+			var at: Vector2 = made[0]
+			t.check(at != Vector2.INF and is_equal_approx(at.x, chosen.x)
+					and SpawnSiting.is_out_of_sight(VisibleView.around(now, null), box, now, at),
+					"gone %s under its badge, %s comes down the line it chose, out of sight (%s, chosen %s)" % [way, id, at, chosen])
+			t.check(strayed == 0, "and its badge pointed down that line all the while (%d ticks not)" % strayed)
+			t.check(is_zero_approx(way.y) or signf(at.y - chosen.y) == way.y,
+					"and only as far along it as her going %s asks" % way)
+
+## **Wherever she goes along the line under his badge there is a place on it for the cyclist, on a sidewalk**, though
+## the crossing street's road lies across it, which is no ground of his: from every tile of her street toward the crossing
+## where he is warned of, and from every eighth pixel she can be at when his second is up.
+func _test_a_place_wherever_she_goes_down_the_line(t: TestRunner) -> void:
+	var map := _crossing()
+	var row := Shipped.rows().by_id("cyclist")
+	var column := map.lattice().up().start_of(1)
+	var warned := 0
+	var asked := 0
+	var wrong: Array[Vector2] = []
+	for tile in range(2, map.lattice().across().end_of(1) + 4):
+		var her := map.tile_to_world(Vector2i(column, tile))
+		var where := PendingWarning.kept_down_her_line(map, row, Vector2.DOWN, func() -> VisibleView: return null)
+		if where.call(her) == Vector2.INF:
+			continue
+		warned += 1
+		var reach := int(Tuning.RUN_SPEED * row.warned_for())
+		for on in range(-reach, reach, 8):
+			asked += 1
+			var at: Vector2 = where.call(her + Vector2.DOWN * float(on))
+			if at == Vector2.INF or map.tile_at(map.world_to_tile(at)) != GameEnums.TileType.SIDEWALK:
+				wrong.append(her + Vector2.DOWN * float(on))
+	t.check(warned > 3 and asked > 0 and wrong.is_empty(),
+			"warned of from %d tiles, he has a place on a sidewalk from all %d places (%d without: %s)"
+			% [warned, asked, wrong.size(), wrong.slice(0, 3)])
+
+## **Nobody is created behind something shut under his badge**: with a body put across the kept sidewalk between him and
+## her once the badge is up, there is no place on the line, though the sidewalk over the road is open; and once it is
+## gone he has his own again. A body behind her takes nothing.
+func _test_nobody_comes_where_the_line_is_shut_under_the_badge(t: TestRunner) -> void:
+	var map := _crossing()
+	var column := map.lattice().up().start_of(1)
+	var row := Shipped.rows().by_id("cyclist")
+	var her := map.tile_to_world(Vector2i(column, 6))
+	var where := PendingWarning.kept_down_her_line(map, row, Vector2.DOWN, func() -> VisibleView: return null)
+	var chosen: Vector2 = where.call(her)
+	map.obstruct_tiles(1, [Vector2i(column, 9), Vector2i(column + 1, 9)])
+	t.check(chosen != Vector2.INF and where.call(her) == Vector2.INF, "shut between them, he does not come")
+	map.release_obstruction(1)
+	map.obstruct_tiles(1, [Vector2i(column, 4), Vector2i(column + 1, 4)])
+	var again: Vector2 = where.call(her)
+	t.check(again != Vector2.INF and again.x == chosen.x, "shut behind her, he does (%s, chosen %s)" % [again, chosen])
+
+## A street running down the map and one crossing it, both laid as the game's are, buildings elsewhere.
+static func _crossing() -> CityMap:
 	var lattice := Lattices.game()
-	var column := lattice.up().start_of(1)
-	var map := _map_with(lattice, Rect2i(column, 0, 2, lattice.box_rect(Vector2i(2, 2)).end.y))
-	var her := map.tile_to_world(Vector2i(column, 12))
-	var row := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
-	var box := EventFootprints.footprint_of(row)
-	var reach := PendingWarning.reach_during_the_badge(row)
-	var no_camera := func() -> VisibleView: return null
-	for moved: Vector2 in [Vector2.ZERO, Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
-		var where := PendingWarning.kept_down_her_heading(map, row, Vector2.DOWN, no_camera)
-		var chosen: Vector2 = where.call(her)
-		var now := her + moved * reach
-		var at: Vector2 = where.call(now)
-		t.check(chosen != Vector2.INF and at != Vector2.INF and at.x == chosen.x
-				and SpawnSiting.is_out_of_sight(VisibleView.around(now, null), box, now, at),
-				"gone %s under the badge, the dog comes down the line it chose, out of sight (%s, chosen %s)"
-				% [moved, at, chosen])
-		t.check(moved.y == 0.0 or signf(at.y - chosen.y) == moved.y,
-				"and only as far along it as her going %s asks" % moved)
+	var map := CityMap.new(lattice, lattice.box_rect(Vector2i(3, 3)).end)
+	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
+	Lattices.lay_a_street(map, Vector2i(0, lattice.across().start_of(1)), map.size_in_tiles().x, false)
+	Lattices.lay_a_street(map, Vector2i(lattice.up().start_of(1), 0), map.size_in_tiles().y, true)
+	return map
 
 ## **Wherever between them the body stands**, from the edge of her view to the tile before hers, he comes down the
 ## lane beside; one on the tile behind her leaves him in her own.
@@ -284,45 +361,12 @@ func _test_it_is_moved_over_a_square_laid_on_the_street(t: TestRunner) -> void:
 	var her := map.tile_to_world(Vector2i(street.start_of(1), 3))
 	var plain := map.world_to_tile(PendingWarning.down_her_line(map, row, her, Vector2.DOWN))
 	map.obstruct_tiles(1, [plain, plain + Vector2i.RIGHT])
-	map.fill_rect(Rect2i(street.start_of(1) + street.road_start(), 0, street.road(), plain.y + 1),
+	map.fill_rect(Rect2i(street.start_of(1) + street.road_start(), 0, street.road(), map.size_in_tiles().y),
 			GameEnums.TileType.SQUARE)
 	var place := PendingWarning.down_her_line(map, row, her, Vector2.DOWN)
 	t.check(place != Vector2.INF and map.world_to_tile(place) == Vector2i(street.start_of(1) + street.road_start(), plain.y),
 			"he comes down the paving beside her lanes (%s)" % ("none" if place == Vector2.INF
 			else str(map.world_to_tile(place))))
-
-## **Her side is the one she was on when the badge went up**: having crossed the road under it, she sees him come down
-## the sidewalk she crossed to where that is open, and where it is shut down the one she left; with the one she left
-## shut too, there is no place; still on the carriageway, he comes down the one she left. Asked at once and spot by spot
-## alike.
-func _test_it_comes_down_the_sidewalk_she_left_where_the_other_is_shut(t: TestRunner) -> void:
-	var lattice := Lattices.game()
-	var row := Shipped.rows().by_id("cyclist")
-	var street := lattice.up()
-	var map := CityMap.new(lattice, lattice.box_rect(Vector2i(2, 2)).end)
-	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
-	Lattices.lay_a_street(map, Vector2i(street.start_of(1), 0), map.size_in_tiles().y, true)
-	var left := map.tile_to_world(Vector2i(street.start_of(1), 3))
-	var over := map.tile_to_world(Vector2i(street.end_of(1) - 1, 3))
-	var from_there := PendingWarning.down_her_line_from_each_spot(map, row, Vector2.DOWN, left)
-	var where := func() -> Vector2:
-		var place := PendingWarning.down_her_line(map, row, over, Vector2.DOWN, null, left)
-		var again: Vector2 = from_there.call(over)
-		t.check(place == again, "the check's place is the arrival's (%s, %s)" % [place, again])
-		return place
-	t.check((where.call() as Vector2).x == over.x, "the sidewalk she crossed to is open and he comes down it")
-	var in_the_road := map.tile_to_world(Vector2i(street.start_of(1) + street.road_end() - 1, 3))
-	var from_the_road := PendingWarning.down_her_line(map, row, in_the_road, Vector2.DOWN, null, left)
-	t.check(from_the_road.x < in_the_road.x and from_the_road != Vector2.INF,
-			"still on the carriageway she is on the side she left, and he comes down it (%s)" % from_the_road)
-	map.obstruct_tiles(1, [Vector2i(street.end_of(1) - 1, 6), Vector2i(street.end_of(1) - 2, 6)])
-	var place: Vector2 = where.call()
-	t.check(place != Vector2.INF and street.is_on_the_sidewalk_of(map.world_to_tile(left).x, map.world_to_tile(place).x),
-			"it is shut and he comes down the one she left (%s)" % place)
-	t.check(PendingWarning.down_her_line(map, row, over, Vector2.DOWN) == Vector2.INF,
-			"warned of over there, he has no place")
-	map.obstruct_tiles(2, [Vector2i(street.start_of(1), 6), Vector2i(street.start_of(1) + 1, 6)])
-	t.check((where.call() as Vector2) == Vector2.INF, "both are shut and there is none")
 
 ## **Nor one on a line that passes her view by**: walking across, with the one strip of sidewalk seven tiles above
 ## her, further than her view reaches up, he would ride past where she cannot see him; three tiles above, he is

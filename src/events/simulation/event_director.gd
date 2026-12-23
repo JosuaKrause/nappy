@@ -1650,7 +1650,7 @@ func _passes_the_doors_while_its_badge_is_up(def: EventDef, place: Vector2, at: 
 	var shift := -reach
 	while shift <= reach:
 		var her := at + direction * shift
-		var from := PendingWarning.further_along_the_line(_map, def, place, her, direction)
+		var from := PendingWarning.further_along_the_line(_map, def, place, at, her, direction)
 		if from != Vector2.INF and not _may_come_past_the_doors(def, from, her, direction):
 			return false
 		shift += Tuning.TILE_SIZE * 0.5

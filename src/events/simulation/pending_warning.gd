@@ -304,12 +304,14 @@ static func kept_down_her_heading(map: CityMap, row: EventDef, direction: Vector
 ## ask is `further_along_the_line()` of it from wherever she then stands. `in_view` is `func() -> VisibleView`, the
 ## view as it is at each ask.
 static func _kept(map: CityMap, row: EventDef, direction: Vector2, in_view: Callable, chooses: Callable) -> Callable:
-	var chosen := [Vector2.INF]
+	# The place chosen, and where she stood as it was.
+	var chosen := PackedVector2Array([Vector2.INF, Vector2.INF])
 	return func(her: Vector2) -> Vector2:
 		if chosen[0] == Vector2.INF:
 			chosen[0] = chooses.call(map, row, her, direction, in_view.call())
+			chosen[1] = her
 			return chosen[0]
-		return further_along_the_line(map, row, chosen[0], her, direction, in_view.call())
+		return further_along_the_line(map, row, chosen[0], chosen[1], her, direction, in_view.call())
 
 ## Where a pursuer the director sends at her down her heading (`charging_dog`, on the day it teaches
 ## the run) is warned of: just out of sight along `direction` from her, or further out along it up to
@@ -376,12 +378,13 @@ static func _how_far_her_view_can_come(row: EventDef, asked: SpawnSiting.Ask, di
 	return Tuning.RUN_SPEED * row.warned_for() + maxf(Stroller.CAMERA_LOOK_AHEAD - lead, 0.0) + Tuning.TILE_SIZE
 
 ## Where the thing is created once its badge has run, on the line down `direction` through `chosen`, the place the
-## badge chose: the first place on it from just out of her sight, level with where she now stands, from which its way
-## down the line to `chosen` is open. `chosen`'s own way to where she stood was open
-## as the badge went up, so that is its way to her, however she has turned since. `Vector2.INF` where there is none,
-## which the choice asks enough of the line to rule out; `map` null is open ground.
-static func further_along_the_line(map: CityMap, row: EventDef, chosen: Vector2, her: Vector2, direction: Vector2,
-		in_view: VisibleView = null) -> Vector2:
+## badge chose with her standing at `warned_at`: the first place on it from just out of her sight, level with where she
+## now stands. `Vector2.INF` where there is none, which the choice asks enough of the line to rule out, **or where
+## something has shut the line since**: nobody is created behind a closure or a body, nor on another line instead. The way
+## is asked as far as level with her, or with `warned_at` where she has gone back from there, which is as far as the choice
+## asked it. `map` null is open ground.
+static func further_along_the_line(map: CityMap, row: EventDef, chosen: Vector2, warned_at: Vector2, her: Vector2,
+		direction: Vector2, in_view: VisibleView = null) -> Vector2:
 	var siting := _siting_in_sight(map, in_view)
 	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row),
 			EventInstance.mover_for(row), her)
@@ -390,7 +393,10 @@ static func further_along_the_line(map: CityMap, row: EventDef, chosen: Vector2,
 	if not map:
 		return ahead
 	var at := _first_start(siting, asked, map, row, ahead, direction, (chosen - ahead).dot(direction))
-	return at if at != Vector2.INF and siting.is_open_way(asked, at, chosen) else Vector2.INF
+	if at == Vector2.INF:
+		return at
+	var gone_back := clampf((warned_at - her).dot(direction), 0.0, (at - level).dot(direction))
+	return at if siting.is_open_way(asked, at, level + direction * gone_back) else Vector2.INF
 
 # -------------------------------------------------------------- on its route ---
 
