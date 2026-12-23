@@ -231,7 +231,11 @@ func _bend_at(junction: Vector2i, came: Vector2i, way_on: Vector2i, straight_on:
 	for side in bands.size():
 		corners.append(_map.lattice().corner_rect(junction, _corner(straight_on, side, junction)))
 		ahead.append(bands[side].intersection(near_half))
-	return Bend.new(came, way_on, corners, ahead, [_box(junction), street_on.tile_rect()])
+	var beyond: Array[Rect2i] = [_park_rect]
+	for i in range(_streets.find(street_on), _streets.size()):
+		beyond.append(_streets[i].tile_rect())
+		beyond.append(_box(_junctions[i + 1]))
+	return Bend.new(came, way_on, corners, ahead, [_box(junction), street_on.tile_rect()], beyond)
 
 ## **The junction the route turns at, as she meets it**: she comes along one of the street's two sidewalks, walks
 ## straight on over the crossing street, and on the far corner has both sidewalks of her own street blocked right
@@ -243,16 +247,26 @@ class Bend extends RefCounted:
 	var _corners: Array[Rect2i]
 	var _ahead: Array[Rect2i]
 	var _ground: Array[Rect2i]
+	var _beyond: Array[Rect2i]
 
 	## `corners` are the two corner squares past the crossing street and `ahead` the stretch of sidewalk past each, in
-	## the same order; `ground` is where the way on is true, the junction's box and the street the route takes.
+	## the same order; `ground` is where the way on is true, the junction's box and the street the route takes;
+	## `beyond` is the ground she comes to only by having taken the turn, the route past the junction and its park.
 	func _init(came: Vector2i, way_on: Vector2i, corners: Array[Rect2i], ahead: Array[Rect2i],
-			ground: Array[Rect2i]) -> void:
+			ground: Array[Rect2i], beyond: Array[Rect2i]) -> void:
 		_came = came
 		_way_on = way_on
 		_corners = corners
 		_ahead = ahead
 		_ground = ground
+		_beyond = beyond
+
+	## Whether she who stands on `tile` has taken the turn: on the route past the junction, or in its park.
+	func is_past(tile: Vector2i) -> bool:
+		for rect in _beyond:
+			if rect.has_point(tile):
+				return true
+		return false
 
 	## The screen step she comes to the junction by.
 	func came_by() -> Vector2i:

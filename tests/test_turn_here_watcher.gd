@@ -1,7 +1,7 @@
 extends RefCounted
 ## **The turn-here thought** (`TurnHereWatcher`): on either far corner of the junction the route turns at, with a barrier
 ## seen on both sidewalks ahead; silent before the crossing street and on its crosswalk, with one sidewalk open or out of
-## the picture, once she heads the way on, and on a walk with no bend; over where the way on cannot be walked. The map is
+## the picture, once she heads the way on, on her walk home after the turn or the park, and on a walk with no bend; over where the way on cannot be walked. The map is
 ## the hand-drawn street map, the bend a value laid on its lattice, the events a fake that holds the bodies it is given.
 
 ## The junction she turns at: she comes to it walking left, and the route goes up.
@@ -13,6 +13,7 @@ func run(t: TestRunner) -> void:
 	_test_it_is_silent_and_obsolete_once_she_heads_the_way_on(t)
 	_test_its_arrow_is_over_where_the_way_on_cannot_be_walked(t)
 	_test_it_asks_once_a_walk_and_only_on_a_route_with_a_bend(t)
+	_test_it_belongs_to_the_way_out_alone(t)
 
 ## A route that answers the bend it was given.
 class _Route extends FakeLineRoute:
@@ -75,6 +76,7 @@ class _Junction:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var corners: Array[Rect2i] = []
 	var ahead: Array[Rect2i] = []
+	var park := Lattices.game().block_rect(TURN + Vector2i(0, -2))
 	var watcher: TurnHereWatcher
 
 	func _init(barriers := true) -> void:
@@ -90,7 +92,8 @@ class _Junction:
 
 	func bend() -> TutorialRoute.Bend:
 		return TutorialRoute.Bend.new(Vector2i.LEFT, Vector2i.UP, corners, ahead,
-				[map.lattice().box_rect(TURN), map.lattice().street_rect(TURN + Vector2i.UP, false)])
+				[map.lattice().box_rect(TURN), map.lattice().street_rect(TURN + Vector2i.UP, false)],
+				[park, map.lattice().street_rect(TURN + Vector2i.UP, false)])
 
 	func middle(rect: Rect2i) -> Vector2:
 		return map.tile_rect_to_world(rect).get_center()
@@ -161,3 +164,20 @@ func _test_it_asks_once_a_walk_and_only_on_a_route_with_a_bend(t: TestRunner) ->
 	junction.watcher.begin_walk(null)
 	t.check(not junction.asks_at(corner), "nor a walk with no route")
 	junction.events.free()
+
+## A player who turned at the near corner by herself has the thought unspent, and comes home down the far sidewalk of
+## the street the route took: on that corner, heading against the way on, nothing says to turn back up it.
+func _test_it_belongs_to_the_way_out_alone(t: TestRunner) -> void:
+	for past in 2:
+		var junction := _Junction.new()
+		var lattice := junction.map.lattice()
+		var been: Vector2 = [junction.middle(lattice.street_rect(TURN + Vector2i.UP, false)),
+				junction.middle(junction.park)][past]
+		var where: String = ["on the street past the turn", "in the park"][past]
+		var corner := junction.middle(junction.corners[0])
+		t.check(not junction.asks_at(been, Vector2.UP), "she is %s: nothing to say there" % where)
+		t.check(not junction.asks_at(corner, Vector2.DOWN), "%s and coming home: no thought" % where)
+		t.check(not junction.asks_at(corner), "nor heading straight on, once she has been %s" % where)
+		junction.watcher.begin_walk(_Route.new(junction.bend()))
+		t.check(junction.asks_at(corner), "the next walk says it again")
+		junction.events.free()

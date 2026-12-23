@@ -122,6 +122,13 @@ func _test_the_bend_is_past_the_crossing_street(t: TestRunner, map: CityMap, rou
 	t.check(bend.has_the_way_on_from(_arm(map, TURN, FAR).tile_rect().get_center())
 			and not bend.has_the_way_on_from(straight_on.tile_rect().get_center()),
 			"the way on is walked on the street taken and not on the one straight on")
+	t.check(bend.is_past(_arm(map, TURN, FAR).tile_rect().get_center())
+			and bend.is_past(lattice.box_rect(FAR).get_center()) and bend.is_past(_park().get_center()),
+			"the street taken, the junction after it and the park are past the turn")
+	t.check(not bend.is_past(lattice.box_rect(TURN).get_center())
+			and not bend.is_past(straight_on.tile_rect().get_center())
+			and not bend.is_past(_arm(map, FIRST, TURN).tile_rect().get_center()),
+			"the junction of the turn, the street straight on and the street she comes by are not")
 	var straight: Array[StreetNetwork.Segment] = [_arm(map, FIRST, TURN)]
 	var ends: Array[Vector2i] = [FIRST, TURN]
 	t.check(TutorialRoute.new(map, _arm(map, FIRST, FIRST + Vector2i.LEFT), straight, ends, FAR, _park()).bend() == null,

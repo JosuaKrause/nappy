@@ -7,7 +7,9 @@ extends HintWatcher
 ##
 ## **Where it belongs is the route's one answer** (`TutorialRoute.bend()`), null on every other day. **It is true or it
 ## is not said**: a body that leaves her no room must stand on each of the two sidewalks, each at least half in the
-## picture on the tick the thought goes up. Not while she already heads the way the route takes; once a walk. Turned, the
+## picture on the tick the thought goes up. Not while she already heads the way the route takes; once a walk. **It
+## belongs to the way out alone**: once she has been past the turn or in the park (`TutorialRoute.Bend.is_past()`) it is
+## not said again this walk, since on her way home the same corner is one she leaves the other way. Turned, the
 ## bubble is obsolete (`is_obsolete()`) and goes after its second; walked on toward the barrier or back over the
 ## crossing street, where the way on is no longer beside her, it loses its arrow (`is_over()`) and goes the same way.
 ##
@@ -21,6 +23,8 @@ var _map: CityMap
 var _events: EventManager
 var _bend: TutorialRoute.Bend = null
 var _armed := true
+## Whether she has been past the turn on this walk, after which the thought is done with.
+var _gone_past := false
 var _subject := ThoughtPicture.new()
 
 func _init(map: CityMap, events: EventManager) -> void:
@@ -35,6 +39,7 @@ func kind() -> HintKind.Kind:
 func begin_walk(route: TutorialRoute) -> void:
 	_bend = route.bend() if route != null else null
 	_armed = true
+	_gone_past = false
 	_subject = ThoughtPicture.new()
 
 ## The barrier on the sidewalk ahead of her, as of the tick the thought applied.
@@ -51,6 +56,8 @@ func way() -> ThoughtWay:
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
+	if _bend != null and _bend.is_past(_map.world_to_tile(frame.position())):
+		_gone_past = true
 	return _armed and _applies(frame)
 
 ## Overrides HintWatcher.shown.
@@ -76,7 +83,7 @@ func comes_back(frame: HintFrame) -> bool:
 	return _applies(frame)
 
 func _applies(frame: HintFrame) -> bool:
-	if _bend == null or _heads_the_way_on(frame):
+	if _bend == null or _gone_past or _heads_the_way_on(frame):
 		return false
 	var corner := _bend.corner_at(_map.world_to_tile(frame.position()))
 	if corner < 0:
