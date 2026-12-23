@@ -3,7 +3,9 @@ extends Node2D
 ## glow with a meaning, `EntityHalo`) still read where the light is strongest? It stands a man in the middle of
 ## a lamp's light with the rim the game draws for 1, 5, 15, 25 and 40 points (`ExcitementHalo`'s own color and
 ## strength), on road, sidewalk and crosswalk, and measures the rim's color against the ground under it, in the
-## light and with no light, on days 1 and 9, at full dusk and as the lamp comes on.
+## light and with no light, on days 1 and 9, at nine moments from the lamp coming on to full dusk. The moments
+## are many since the light grows as the day's light goes, and a pale rim is lost where the lit ground passes
+## through its color, which may be at any of them.
 ##
 ## The contrast is the distance of the two colors in CIELAB (dE, where about 2 is the least an eye tells apart),
 ## the median over the rim's solid pixels: `middle` those within `MIDDLE` px of the light's middle, `whole` all
@@ -25,6 +27,8 @@ extends Node2D
 const POINTS: Array[float] = [1.0, 5.0, 15.0, 25.0, 40.0]
 const GROUNDS: Array[String] = ["road", "sidewalk", "crosswalk"]
 const DAYS: Array[int] = [1, 9]
+## The moments, as the percent of the day's light left: from the one the lamps come on at to full dusk.
+const LEFT: Array[int] = [50, 40, 30, 25, 20, 15, 10, 5, 0]
 const CELL := Vector2(124.0, 118.0)
 ## How far from the light's middle a pixel counts as in it, in world px.
 const MIDDLE := Vector2(18.0, 11.0)
@@ -50,8 +54,9 @@ class Light:
 	func picture() -> Texture2D:
 		return _picture
 
-	func strength(at_dusk: bool) -> float:
-		return 1.0 if at_dusk else _at_first
+	## With `left` of the day's light, a share of it: grown as `StreetLamps` grows the game's own.
+	func strength(left: float) -> float:
+		return lerpf(_at_first, 1.0, 1.0 - left / StreetLamps.LIT_BELOW_DAYLIGHT)
 
 var _out := OS.get_environment("LAMP_RIMS_OUT")
 var _atlas := AtlasLibrary.new()
@@ -81,8 +86,8 @@ func _go() -> void:
 	await _set_the_rims(false)
 	for light: Light in _lights():
 		for day in DAYS:
-			for at_dusk: bool in [true, false]:
-				await _measure(light, day, at_dusk)
+			for left in LEFT:
+				await _measure(light, day, left)
 	get_tree().quit()
 
 func _lights() -> Array[Light]:
@@ -205,19 +210,19 @@ func _find_the_rims(bare: Image, full: Image) -> void:
 func _origin() -> Vector2:
 	return get_viewport().get_canvas_transform().origin
 
-func _measure(light: Light, day: int, at_dusk: bool) -> void:
-	var fraction := 0.0 if at_dusk else StreetLamps.LIT_BELOW_DAYLIGHT
+func _measure(light: Light, day: int, left: int) -> void:
+	var fraction := left / 100.0
 	var dim := Palette.LIGHT_MIDDAY.lerp(Palette.LIGHT_DUSK, 1.0 - fraction)
 	var cast := Palette.act_tint(Tuning.act_for_day(day))
 	_daylight.color = Color(dim.r * cast.r, dim.g * cast.g, dim.b * cast.b)
-	var name := "%s-day%d-%s" % [light.called(), day, "dusk" if at_dusk else "first"]
+	var name := "%s-day%d-%02dleft" % [light.called(), day, left]
 	var lit := light.called() != "none"
 	_show_the_rims(false)
-	var bare := await _shot(light, lit, light.strength(at_dusk), "")
+	var bare := await _shot(light, lit, light.strength(fraction), "")
 	_show_the_rims(true)
-	var rimmed := await _shot(light, lit, light.strength(at_dusk), name)
+	var rimmed := await _shot(light, lit, light.strength(fraction), name)
 	for i in _rims.size():
-		var key := "%d-%s-%d" % [day, at_dusk, i]
+		var key := "%d-%d-%d" % [day, left, i]
 		var top := INF
 		var bottom := -INF
 		for pixel in _mask[i]:
