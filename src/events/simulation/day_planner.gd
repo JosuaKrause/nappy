@@ -254,6 +254,11 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	dawn.use_the_roadblock_row(beside)
 	# The tutorial route, on a day whose spec walks one: the lessons stand on it at dawn.
 	dawn.use_the_tutorial_route(streets.tutorial_route())
+	# On the day that opens on a shot, the shot's park's people stand clear of its squirrels (`DayDirector`), so the
+	# dawn is told where a bench could stand there and stands the group where one is left (`DawnAmbient`).
+	var tutorial := streets.tutorial_route()
+	if spec.opens_on_a_shot() and tutorial != null:
+		dawn.use_the_shot_parks_benches(_bench_room(city_map, tutorial.park_block()))
 	EventScheduler.build_day(dawn)
 	var placements := dawn.events().placements()
 	placements.append_array(seals)
@@ -279,6 +284,16 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	result.use_ground(dawn.ground())
 	result.use_unit_draw(dawn.unit_draw())
 	return result
+
+## The ground each bench that could stand in the park on `block` keeps to itself (`ParkPeople.bench_room()`), with the
+## trees and the swing the city stands there (`City._dress_block()`).
+static func _bench_room(map: CityMap, block: Vector2i) -> Array[Rect2]:
+	var layout := map.layout_of(block)
+	var none: Array[Rect2] = []
+	if layout == null:
+		return none
+	var trees := ParkTrees.planted(map, block, GameEnums.BlockPurpose.PARK)
+	return ParkPeople.bench_room(map, block, layout, ParkPeople.pictures_round(map, layout, trees))
 
 ## **The day's calm areas as the map stands now**, with the areas she settled in this act
 ## (`CalmAreas.of()`): what a scene recipe's walk, planned by hand rather than here, is sited

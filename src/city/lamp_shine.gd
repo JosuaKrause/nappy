@@ -1,10 +1,11 @@
 class_name LampShine
 extends Node2D
-## **One picture of a lit lamp that the day's light does not dim**: the glass under its head, or the light it
-## lays on the ground. A child of the lamp's sprite (`FixtureSprite`), which shows it while the lamp is lit,
-## so it goes and is culled with the lamp; unshaded, so the city's one light of the day (a `CanvasModulate`)
-## leaves its color as the picture has it. Drawn once while the lamp stands near the view and not again: how
-## strong it is, is its `modulate`, which costs no redraw.
+## **One picture of a lit lamp that the day's light does not dim**: a street lamp's glass under its head, the light
+## it lays on the ground, or the glass of a light for people on foot with the soft light round it. A child of the
+## lamp's node (`FixtureSprite`, `WalkLight`), which shows it while that lamp is lit, so it goes and is culled with
+## the lamp; unshaded, so the city's one light of the day (a `CanvasModulate`) leaves its color as the picture has
+## it. It is drawn while the lamp stands near the view, again as it is shown and not while it stays: how strong a
+## street lamp's is, is its `modulate`, which costs no redraw.
 ##
 ## **Every lamp shares the two materials**, one for a picture laid over what is under it and one for a picture
 ## added to it, since neither holds anything of a lamp. The boot draws both once (`warm_materials()`), so the

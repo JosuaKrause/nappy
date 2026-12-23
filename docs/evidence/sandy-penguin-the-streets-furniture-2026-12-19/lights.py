@@ -13,8 +13,14 @@ HOUSING, HOUSING_DARK = "34393c", "24282b"
 STONE, STONE_DARK = "a79c8b", "8b8172"
 LIT, LIT_DIM = "ffe9ae", "f4cf86"
 SOUTH, EAST, NORTH, WEST = 0.0, TAU / 4, TAU / 2, -TAU / 4  # a thing is built facing the street's south
-# Each lamp of a traffic light from the top: its color lit (`Palette.SIGNAL_RED` and so on) and dark.
-LAMPS = {"red": ("e04a3f", "5a3533"), "amber": ("f0a92e", "5c4a30"), "green": ("5fc46a", "32503a")}
+# How far the lens of a light for people on foot stands out of its pane, and the color of the figure on a lit one.
+LENS_OUT = 2.2
+FIGURE_LIT = {"stop": "ffac90", "walk": "c2ffb4"}
+# The glass of a lamp that is off, and the figure on a dark lens: near black and of no hue, so that a lamp with no power
+# or out of turn reads as dark and never as a dim red, amber or green.
+OFF_GLASS, OFF_FIGURE = "1c1c1c", "2e2e2e"
+# Each lamp of a traffic light from the top: its color lit (`Palette.SIGNAL_RED` and so on).
+LAMPS = {"red": "e04a3f", "amber": "f0a92e", "green": "5fc46a"}
 
 
 def ring(r, z, sides=28):
@@ -220,12 +226,12 @@ def traffic_light(scene, way=SOUTH, lit=None):
     scene.box((-6.6, y + 0.9, 61.6), (6.6, y + 1.9, 93.8), HOUSING_DARK, 0.3)
     scene.thing(3, 1)
     scene.box((-4.9, y - 1.4, 62.4), (4.9, y + 2.6, 93.0), HOUSING, 0.7)
-    for n, (name, (bright, dull)) in enumerate(LAMPS.items()):
+    for n, (name, bright) in enumerate(LAMPS.items()):
         z = 87.8 - 10.0 * n
         on = name == lit
         scene.thing(1.2, 0)
         scene.ball(
-            (0, y - 1.4, z - 0.4), (4.2, 4.0, 4.2), bright if on else dull, kind="glow" if on else "solid", around=20
+            (0, y - 1.4, z - 0.4), (4.2, 4.0, 4.2), bright if on else OFF_GLASS, kind="glow" if on else "solid", around=20
         )
         if on:
             scene.thing(0, 0)
@@ -236,7 +242,9 @@ def traffic_light(scene, way=SOUTH, lit=None):
 
 
 def walk_light(scene, way=SOUTH, lit=None):
-    """The light for people on foot: a red figure that stands over a green one that walks, and the button on its post."""
+    """The light for people on foot: a red figure that stands over a green one that walks, each on a square lens that
+    stands out under its short hood, and the button on its post. The lit one's lens shines in its color with the figure
+    pale on it, so the lamp is seen from the side as well as from the front."""
     flat(scene)
     signal_post(scene, 50, 1.7)
     since, y = len(scene.lines), -3.6
@@ -245,21 +253,48 @@ def walk_light(scene, way=SOUTH, lit=None):
     scene.turned_out((0, -3.4, 28.0), [(1.3, 0.0), (1.1, 0.8)], "6e7474", 12)
     scene.thing(4, 1)
     scene.box((-5.6, y - 1.0, 44.0), (5.6, y + 4.6, 70.6), HOUSING, 0.8)
-    scene.thing(2, 0)
-    for z0 in (45.6, 58.2):
+    for name, z0, feet in (("stop", 58.2, 58.6), ("walk", 45.6, 46.0)):
+        scene.thing(2, 0)
         scene.box((-4.8, y - 1.3, z0), (4.8, y - 0.9, z0 + 11.0), HOUSING_DARK, 0.1)
         scene.box((-5.4, y - 4.0, z0 + 11.2), (5.4, y - 0.9, z0 + 11.9), HOUSING, 0.1)
-    figure(scene, y - 1.5, 58.6, "stop", lit)
-    figure(scene, y - 1.5, 46.0, "walk", lit)
+        surface = lens(scene, y - 1.3, z0, name, lit)
+        figure(scene, surface, feet, name, lit)
     swung(scene, since, (0, 0), way)
 
 
-def figure(scene, y, z, name, lit):
-    """The figure in a pane 10 high, its feet at `z`."""
-    bright, dull = LAMPS["red" if name == "stop" else "green"]
-    color, kind = (bright, "glow") if lit == name else (dull, "solid")
+def lens(scene, face, z0, name, lit, out=LENS_OUT, across=12, up=12):
+    """A square lens with rounded flanks, `out` proud of the plane `face` at its middle. Answers how far south its
+    surface lies at a point (x, z) of the pane."""
+    half_x, half_z, middle = 4.5, 5.2, z0 + 5.5
+
+    def surface(x, z):
+        u, v = min(abs(x) / half_x, 1.0), min(abs(z - middle) / half_z, 1.0)
+        return face - out * math.sqrt((1.0 - u**4) * (1.0 - v**4))
+
+    points = []
+    for j in range(up + 1):
+        z = middle - half_z + 2.0 * half_z * j / up
+        for i in range(across + 1):
+            x = -half_x + 2.0 * half_x * i / across
+            points.append((x, surface(x, z), z))
+    wide = across + 1
+    faces = [
+        (j * wide + i, j * wide + i + 1, (j + 1) * wide + i + 1, (j + 1) * wide + i)
+        for j in range(up)
+        for i in range(across)
+    ]
+    bright = LAMPS["red" if name == "stop" else "green"]
     scene.thing(0, 0)
-    scene.ball((0, y, z + 8.7), (1.35, 0.4, 1.35), color, kind=kind, around=12, down=8)
+    scene.add(points, faces, bright if lit == name else OFF_GLASS, True, "glow" if lit == name else "solid")
+    return surface
+
+
+def figure(scene, surface, z, name, lit):
+    """The figure on a lens, its feet at `z`, lying on the lens's surface."""
+    color, kind = (FIGURE_LIT[name], "glow") if lit == name else (OFF_FIGURE, "solid")
+    scene.thing(0, 0)
+    head = z + 8.7
+    scene.ball((0, surface(0, head), head), (1.35, 0.4, 1.35), color, kind=kind, around=12, down=8)
     if name == "stop":
         limbs = [((0, 7.2), (0, 3.8), 1.45), ((-0.75, 4.2), (-0.75, 0.6), 0.75), ((0.75, 4.2), (0.75, 0.6), 0.75),
                  ((-1.9, 7.0), (-1.9, 3.8), 0.55), ((1.9, 7.0), (1.9, 3.8), 0.55)]  # fmt: skip
@@ -267,7 +302,8 @@ def figure(scene, y, z, name, lit):
         limbs = [((0, 7.2), (0, 4.0), 1.25), ((0, 4.2), (-2.4, 0.6), 0.8), ((0, 4.2), (2.2, 0.8), 0.8),
                  ((0.2, 6.8), (2.8, 4.6), 0.6), ((-0.2, 6.8), (-2.6, 4.8), 0.6)]  # fmt: skip
     for (a, b), (c, d), r in limbs:
-        scene.tube([(a, y, z + b), (c, y, z + d)], r, color, 8, kind=kind)
+        path = [(a + (c - a) * k / 5, z + b + (d - b) * k / 5) for k in range(6)]
+        scene.tube([(x, surface(x, h) - 0.2, h) for x, h in path], r, color, 8, kind=kind)
 
 
 WAYS = {"south": SOUTH, "east": EAST, "north": NORTH, "west": WEST}

@@ -226,22 +226,18 @@ func _test_every_curve_of_a_path_has_its_pictures(t: TestRunner) -> void:
 			t.check(GroundKit.size_of(StringName("path_across_%d_%s" % [far, end])) == Vector2(long, across + far),
 					"a path across that goes %d px to the %s has its picture" % [far, end])
 
-## **Where a way comes to the sand or to the sidewalk it keeps its whole row of stones, for every size of round place**: nothing
-## laid after the stones lies over them. An opening of a round place reaches past the place's rim, so what could cover them is a
-## place near the sand; the guard is that each size was asked with one of its openings reaching over the stones. A small lawn
-## has room for the small places and a large one for the large, each with its sand at one of four places.
+## **Where a way comes out it keeps its whole row of stones**, and nothing laid after the stones lies over them: parks of one
+## block, whose open place is the small one, and of a larger block, whose open place is the large one.
 func _test_a_way_keeps_its_stones_where_it_comes_out(t: TestRunner) -> void:
-	var under_an_opening := {}
+	var asked := {}
 	var covered := 0
-	for size: String in ["10x10", "12x12", "14x14"]:
+	for size: String in ["10x10", "18x18"]:
 		var lattice := StreetLattice.new(CitySizes.read({"block": size}))
 		var map := _streets(lattice)
 		var blocks: Array[Vector2i] = []
-		for number in 12:
-			var block := Vector2i(1 + number % 6, 2 + number / 6 * 2)
-			var far := lattice.block_size().x - 5
-			_lay_a_park(map, block, Rect2i([Vector2i(far, 4), Vector2i(4, far), Vector2i(1, 4), Vector2i(4, 1)][number % 4] as Vector2i,
-					Vector2i(3, 3)))
+		for number in 6:
+			var block := Vector2i(1 + number % 6, 2)
+			_lay_a_park(map, block)
 			blocks.append(block)
 		var region := _laid(map, _rects_round(lattice, blocks))
 		var parts := region.parts()
@@ -255,20 +251,14 @@ func _test_a_way_keeps_its_stones_where_it_comes_out(t: TestRunner) -> void:
 		var level := GroundKit.size_of(&"mouth_e").x * GroundKit.size_of(&"mouth_e").y
 		var rows := 0.0
 		for block in blocks:
-			var paths := ParkPaths.of_park(map, block)
+			var paths := map.park_layout(block).paths()
+			asked[paths.place()] = true
 			for way in paths.runs():
-				rows += (2.0 if way.begins_at_the_sand() else 1.0) * (row if way.toward().x == 0 else level)
-			if paths.place() != &"":
-				var ground := map.tile_rect_to_world(lattice.block_rect(block))
-				for opening in region.parts_of("round_%s_" % paths.place()):
-					if ground.encloses(opening.rect as Rect2) and stones.any(func(stone: Dictionary) -> bool:
-							return (stone.rect as Rect2).intersects(opening.rect as Rect2)):
-						under_an_opening[paths.place()] = true
-		t.check(is_equal_approx(_area(stones), rows), "blocks of %s: every way has a whole row wherever it comes out (%d px of %d)"
+				rows += row if way.toward().x == 0 else level
+		t.check(rows > 0.0 and is_equal_approx(_area(stones), rows), "blocks of %s: every way has a whole row where it comes out (%d px of %d)"
 				% [size, int(_area(stones)), int(rows)])
 		region.free()
-	for size: StringName in ParkPaths.PLACES:
-		t.check(under_an_opening.has(size), "a %s round place was asked whose opening reaches the stones" % size)
+	t.check(asked.has(&"small") and asked.has(&"large"), "a small and a large open place were asked (%s)" % [asked.keys()])
 	t.check(covered == 0, "nothing lies over the stones (%d parts do)" % covered)
 
 ## The least rectangle of tiles round `blocks`.
@@ -278,20 +268,18 @@ func _rects_round(lattice: StreetLattice, blocks: Array[Vector2i]) -> Rect2i:
 		whole = whole.merge(lattice.block_rect(block))
 	return whole
 
-## The lot of `block` as a park, with the sand of `sand` in the block's own tiles, none where that is empty.
-func _lay_a_park(map: CityMap, block: Vector2i, sand := Rect2i()) -> void:
+## The lot of `block` as a park, with the playground its layout gives it, as the generator carves one.
+func _lay_a_park(map: CityMap, block: Vector2i) -> void:
 	var tiles := map.lattice().block_rect(block)
 	map.fill_rect(tiles, GameEnums.TileType.PARK)
 	var layout := BlockLayout.new()
 	layout.carve_open_ground(tiles)
-	if sand.has_area():
-		var there := Rect2i(tiles.position + sand.position, sand.size)
-		map.fill_rect(there, GameEnums.TileType.PLAYGROUND)
-		layout.carve_playground(there)
 	map.carve_block(block, layout)
+	layout.carve_playground(map.park_layout(block).sand())
+	map.fill_rect(layout.playground_rect(), GameEnums.TileType.PLAYGROUND)
 	map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
 
-## A block of grass on a hand-made map, with the trees `ParkTrees` plants there. Where the ways run is `tests/test_park_paths.gd`'s;
+## A park on a hand-made map. Where the ways run is `tests/test_park_layout.gd`'s;
 ## here they are laid: gravel all the way from each side a way comes out on to the round place, with a row of setts at the side.
 func _test_a_parks_paths_are_whole_from_its_sides_to_the_round_place(t: TestRunner) -> void:
 	var lattice := Lattices.game()
@@ -299,7 +287,7 @@ func _test_a_parks_paths_are_whole_from_its_sides_to_the_round_place(t: TestRunn
 	var block := Vector2i(2, 2)
 	var tiles := lattice.block_rect(block)
 	_lay_a_park(map, block)
-	var paths := ParkPaths.of_park(map, block)
+	var paths := map.park_layout(block).paths()
 	var region := _laid(map, tiles)
 	t.check(paths.runs().size() > 1 and not region.parts_of("round_").is_empty(), "the park has paths that meet")
 	var gravel := region.parts_of("path_") + region.parts_of("round_")

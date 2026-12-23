@@ -20,7 +20,7 @@ func run(t: TestRunner) -> void:
 	_test_a_body_spanning_the_road_is_read_by_its_shape(t)
 	_test_a_chase_reaches_her_or_does_not(t)
 	_test_one_search_answers_both_callers(t)
-	_test_the_boundary_refuses_a_start_even_as_the_fallback(t)
+	_test_the_boundary_refuses_a_start(t)
 	_test_across_the_street(t)
 	_test_the_ground_a_contact_stands_on(t)
 	_test_open_where_legal_is_open_to_it_on_legal_ground(t)
@@ -232,18 +232,19 @@ func _test_one_search_answers_both_callers(t: TestRunner) -> void:
 	t.check(sideways.clear and sideways.beside and is_equal_approx(sideways.at.y, her.y),
 			"walled above and below, he comes along her street beside her")
 	var only_up: Array[Vector2] = [Vector2.UP, Vector2.DOWN]
-	var stood_in := siting.start_out_of_sight(asked, only_up)
-	t.check(not stood_in.clear and stood_in.at.is_equal_approx(
+	t.check(siting.allows_every(SpawnSiting.STANDS, asked,
 			SpawnSiting.just_out_of_sight(asked.view, BOX, her, Vector2.UP)),
-			"with no clear run on any bearing asked, the first legal start stands in")
+			"the start above is legal ground out of her sight, so only his way to her is shut")
+	t.check(siting.start_out_of_sight(asked, only_up).at == Vector2.INF,
+			"with no clear run on any bearing asked, there is no start")
 	map.fill_rect(Rect2i(Vector2i.ZERO, map.size_in_tiles()), GameEnums.TileType.BUILDING)
 	map.set_tile(HER_TILE, GameEnums.TileType.SIDEWALK)
 	t.check(siting.start_out_of_sight(asked, hashed).at == Vector2.INF,
 			"with no legal start at all, nothing is sent")
 
-## A start whose run at her goes through the boundary is refused outright, so it never stands in
-## either: a torn poster's pursuer takes the trap's rule here.
-func _test_the_boundary_refuses_a_start_even_as_the_fallback(t: TestRunner) -> void:
+## A start whose run at her goes through the boundary is refused, the next bearing answering: a torn poster's
+## pursuer takes the trap's rule here.
+func _test_the_boundary_refuses_a_start(t: TestRunner) -> void:
 	var map := _yard()
 	var her := _centre(HER_TILE)
 	var region := SpawnSiting.Region.new()
@@ -251,12 +252,9 @@ func _test_the_boundary_refuses_a_start_even_as_the_fallback(t: TestRunner) -> v
 	region.radii.append(20.0)
 	var siting := _siting(map, _view_about(her), region)
 	var asked := siting.ask(BOX, Mover.on_foot(EventInstance.FIGURE_RADIUS), her)
-	for x in range(HER_TILE.x - 3, HER_TILE.x + 4):
-		map.set_tile(Vector2i(x, HER_TILE.y + 3), GameEnums.TileType.BUILDING)
 	var bearings: Array[Vector2] = [Vector2.UP, Vector2.DOWN]
-	var start := siting.start_out_of_sight(asked, bearings)
-	t.check(not start.clear and start.at.y > her.y,
-			"through the door above he is never sent; the start below, with no run, stands in")
+	t.check(siting.start_out_of_sight(asked, bearings).at.y > her.y,
+			"through the door above he is never sent, and he comes from below")
 
 ## Across the street at a front door: the nearest start below her, out of sight, whose own chase
 ## reaches her; nothing where the ground below is all building.
