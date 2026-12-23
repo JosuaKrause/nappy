@@ -40,6 +40,8 @@ somewhere.
   frames while the smooth one is pressed on physics ticks, so there the two agree to within a
   tick's walk; a recipe's `playback.smooth` presses both on ticks and is exact. It is pressed from the rig's physics tick, so it needs a script; a scene
   recipe asks for it with `playback.smooth`. No player's input path reads it.
+- **`--daylight SHARE`** starts the day with that share of its light and clock left, so a capture at dusk needs no wait:
+  `--daylight 0.05 --invincible` keeps the light there and nothing ends the day.
 - **`--flee [delay]`** turns round and runs when something starts chasing her. A rig that can only
   hold a direction can only ever demonstrate the *wrong* answer to a pursuit; the delay is the axis
   worth measuring — what the right answer costs when it is given late.
