@@ -5,8 +5,9 @@ extends RefCounted
 ## (`WorldMap.ground_rule()`). A reader names what its length is of and never reads a share.
 ##
 ## - **The share of speeds** (`travel()`): how fast a mover goes up and down the screen beside sideways. She walks by it.
-## - **The share of distances** (`reach()`): how far a reach goes up and down the screen beside sideways. Nothing
-##   measures by it: every reach is a circle on the screen.
+## - **The share of distances** (`reach()`): how far a reach goes up and down the screen beside sideways. The one
+##   length held over it is how near she comes to a dog that is quiet until she has seen it (`EventSeenWarning`);
+##   every other reach is a circle on the screen.
 ## - **The pictures' share** (`drawn()`, `Tuning.PICTURES_UP_THE_SCREEN`): what the camera the cars are rendered from
 ##   shows, which a shape that has to match a picture is seen through. It is no setting.
 ##
