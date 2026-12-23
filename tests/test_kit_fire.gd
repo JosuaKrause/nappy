@@ -3,7 +3,8 @@ extends RefCounted
 ## `CityKit` they burn in: every loop has its pictures on the family's page and every picture is some loop's, each lies
 ## where the script that made it says, the fire fills the opening of the part it belongs to, and the two things the
 ## player found wrong with the first fire stay away: a light with a hard edge at the end of its bay, and a loop that
-## does not move.
+## does not move. Round the stone of a public building the fire leaves the stone whole, and no board shows across an
+## entrance that burns.
 ##
 ## It reads the family's folder, the region table, the pictures and the kit's own windows where the bars are, and builds
 ## no game object. `CityKit` is a table of values and is asked as it is.
@@ -20,6 +21,8 @@ const FADED := 6
 ## own, and the most red such a pixel of a loop has and still shows the bar and nothing of the fire.
 const A_BAR := 100
 const BAR_DARK := 80
+## How much more red than blue, of 255, a pixel of a burnt entrance has to be one of the raw boards nailed across it.
+const A_BOARD := 50
 
 func run(t: TestRunner) -> void:
 	var loops := _every_loop()
@@ -28,6 +31,8 @@ func run(t: TestRunner) -> void:
 	_test_the_fire_fills_its_opening(t)
 	_test_the_bars_stand_between_the_room_and_the_flame(t)
 	_test_a_fire_that_stays_inside_is_behind_its_bars(t)
+	_test_heavy_stone_stays_whole_round_its_fire(t)
+	_test_no_board_shows_across_a_burning_entrance(t)
 	_test_every_loop_moves(t, loops)
 	_test_the_light_is_gone_where_its_bay_ends(t)
 	_test_a_flame_comes_out_of_the_window(t)
@@ -37,6 +42,9 @@ func _every_loop() -> Dictionary[String, KitFire.Loop]:
 	var loops: Dictionary[String, KitFire.Loop] = {
 		"door": KitFire.door(), "shop": KitFire.shop(), "porch": KitFire.porch(), "roof": KitFire.roof(),
 	}
+	for entrance: CityKit.Entrance in CityKit.Entrance.values():
+		var burning := KitFire.entrance(entrance)
+		loops[String(burning.picture(0)).get_file().trim_suffix("_0")] = burning
 	for which: KitFire.Opening in KitFire.Opening.values():
 		for flame: KitFire.Flame in KitFire.Flame.values():
 			var loop := KitFire.window(which, flame)
@@ -52,6 +60,10 @@ func _what_burns() -> Array[Array]:
 		burns.append([CityKit.window(CityKit.WindowLook.TALL_BURNT, false), KitFire.window(KitFire.Opening.TALL, flame)])
 		burns.append([CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, true),
 				KitFire.window(KitFire.Opening.BARRED, flame)])
+		burns.append([CityKit.window(CityKit.WindowLook.BURNT, false),
+				KitFire.window(KitFire.Opening.IN_STONE, flame)])
+		burns.append([CityKit.window(CityKit.WindowLook.BURNT, true),
+				KitFire.window(KitFire.Opening.BARRED_IN_STONE, flame)])
 	return burns
 
 func _image(loop: KitFire.Loop, frame: int) -> Image:
@@ -85,10 +97,13 @@ func _test_loops_and_pictures_are_the_same_set(t: TestRunner, loops: Dictionary[
 	t.check(nobodys.is_empty(), "every picture of the family is a loop's (%s)" % ", ".join(nobodys.slice(0, 5)))
 
 func _test_the_table_has_the_scripts_numbers(t: TestRunner, loops: Dictionary[String, KitFire.Loop]) -> void:
-	var json := JSON.new()
-	var read := json.parse(FileAccess.get_file_as_string(FOLDER + "/places.json"))
-	var places: Dictionary = json.data if read == OK else {}
-	t.check(places.size() == loops.size(), "the script made as many loops as the table has (%d)" % places.size())
+	var places: Dictionary = {}
+	for file: String in ["places.json", "places_stone.json"]:
+		var json := JSON.new()
+		if json.parse(FileAccess.get_file_as_string("%s/%s" % [FOLDER, file])) == OK:
+			var read: Dictionary = json.data
+			places.merge(read)
+	t.check(places.size() == loops.size(), "the scripts made as many loops as the table has (%d)" % places.size())
 	for name in loops:
 		var place: Dictionary = places.get(name, {})
 		var point: Array = place.get("ground_point", [INF, INF])
@@ -185,6 +200,62 @@ func _test_a_fire_that_stays_inside_is_behind_its_bars(t: TestRunner) -> void:
 			behind_high_up += int(place.y < middle and _is_flame(fire))
 	t.check(behind_high_up > 0, "there is fire behind the upper part of the bars (%d px)" % behind_high_up)
 	t.check(over_a_bar == 0, "a fire that stays inside is wholly behind its bars (%d px of bar lost to it)" % over_a_bar)
+
+## A window in heavy stone burns as one with a frame of its own does, bars and all, and of what lies round its opening the
+## loop has nothing solid but the flame: a room's fire, which stays inside, covers only what the dark ends of the bars do.
+func _test_heavy_stone_stays_whole_round_its_fire(t: TestRunner) -> void:
+	var hole := CityKit.window(CityKit.WindowLook.BURNT, false).openings()[0]
+	var opening := Rect2i(hole)
+	for pair: Array in [[KitFire.Opening.PLAIN, KitFire.Opening.IN_STONE],
+			[KitFire.Opening.BARRED, KitFire.Opening.BARRED_IN_STONE]]:
+		var framed: KitFire.Opening = pair[0]
+		var bare: KitFire.Opening = pair[1]
+		for flame: KitFire.Flame in KitFire.Flame.values():
+			var own := KitFire.window(framed, flame)
+			var in_stone := KitFire.window(bare, flame)
+			var differs := 0
+			var over_the_stone := 0
+			for frame in KitFire.FRAMES:
+				var one := _image(own, frame)
+				var other := _image(in_stone, frame)
+				for y in other.get_height():
+					for x in other.get_width():
+						var place := Vector2i(x, y) - Vector2i(in_stone.ground_point())
+						var seen := other.get_pixel(x, y)
+						if opening.has_point(place):
+							differs += int(seen != one.get_pixelv(place + Vector2i(own.ground_point())))
+						elif flame == KitFire.Flame.INSIDE:
+							over_the_stone += int(seen.a8 >= 250 and seen.r8 > BAR_DARK)
+			t.check(differs == 0, "%s shows the same fire in its opening as %s (%d px differ)"
+					% [in_stone.picture(0), own.picture(0), differs])
+			t.check(over_the_stone == 0, "a room's fire covers nothing of the stone (%d px)" % over_the_stone)
+
+## The boards of the burnt entrance belong to the days after: while it burns, the fire covers every one of them, and
+## nothing outside the doorway.
+func _test_no_board_shows_across_a_burning_entrance(t: TestRunner) -> void:
+	for which: CityKit.Entrance in CityKit.Entrance.values():
+		var part := CityKit.entrance(which, true)
+		var loop := KitFire.entrance(which)
+		var burnt := _kit_image(part)
+		var boards: Array[Vector2i] = []
+		for y in burnt.get_height():
+			for x in burnt.get_width():
+				var color := burnt.get_pixel(x, y)
+				if color.a8 >= 250 and color.r8 - color.b8 > A_BOARD:
+					boards.append(Vector2i(x, y) - Vector2i(part.ground_point()))
+		t.check(boards.size() > MOVING, "%s has boards across its doorway (%d px)" % [part.picture(), boards.size()])
+		var bare := 0
+		var outside := 0
+		for frame in KitFire.FRAMES:
+			var image := _image(loop, frame)
+			for place in boards:
+				bare += int(_alpha_at(image, loop, Vector2(place)) < 250)
+			for y in image.get_height():
+				for x in image.get_width():
+					var place := Vector2(x, y) - loop.ground_point()
+					outside += int(image.get_pixel(x, y).a8 > 0 and not part.openings()[0].has_point(place))
+		t.check(bare == 0, "%s covers the boards (%d px bare)" % [loop.picture(0), bare])
+		t.check(outside == 0, "%s stays in the doorway (%d px outside)" % [loop.picture(0), outside])
 
 func _is_flame(color: Color) -> bool:
 	return color.a8 > 200 and color.r8 > 180 and color.b8 < 100

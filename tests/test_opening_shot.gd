@@ -221,6 +221,7 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 	await t.get_tree().process_frame
 	t.check(t.get_viewport().get_camera_2d() == hers and hers.get_screen_center_position() == her_view,
 			"and her own camera has the view back, showing what the shot showed last")
+	t.check(hers.is_physics_processing_internal(), "and it processes again, so it follows her")
 	t.check(shot.focus().where().distance_to(her_view) < 0.5,
 			"the focus keeps where the view ended (%s)" % shot.focus().where())
 	t.check(closed.is_empty(), "the shot is not over while her door is still shutting")
