@@ -12,7 +12,9 @@ They had said both before: "the dog walker came from above and I was walking hor
 - The dog walker is seen before any thought about him, and he does not appear at the corner.
 - No lesson rests on a turn that nothing has given her a reason for.
 
-**Open:** where he stands. "Further down" can mean further along the street she is already walking, so that no turn comes before the lesson, or well down the street after the bend, so that she has turned long before she meets him, which then needs a reason to turn there. The player is asked.
+**Decided since** (inbox #2667 in fluffy-panda). Asked whether he stands further along the street she is already walking (A) or after the corner, far down that street (B), direct quote: "B. after the side switch tutorial comes the turn here tutorial then the dog tutorial".
+
+**Read as:** the lessons of day 1 come in this order: the food stand, which she passes by changing sides; a lesson of its own that tells her to turn here; then the dog walker, well down the street after the bend.
 
 **Context.** That a thought comes only for what is whole in the picture, ahead on her own side, is on `main` since pull request #2598 (the record grassy-kestrel); neither the page at `/rc/` nor the branch the player tries the bigger city on held it when they said this. What is open is the turn: day 1's lessons are one street along her doorstep's street, a bend, and three more, the dog walker stands after the bend, and nothing on the way tells her to turn there.
 
