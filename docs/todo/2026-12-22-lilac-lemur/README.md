@@ -65,8 +65,9 @@ spry-marten).
 **Read as** (the assistant's reading, not the player's words):
 - Each lamp of the police car's bar fades all the way and is dark just before it is lit again. This
   holds over the fade in steps read above.
-- They lean to B, a second run half a round behind the first. It is shown in a clip that runs evenly
-  (pull request #2678), and their last word on it is open.
+- They lean to B: two runs at once at 0.1 s a turn, the second half a round behind the first. The clip
+  they answered had A, one run, and C, two runs at 0.14 s a turn, the slower one they did not name. B
+  is shown in a clip that runs evenly (pull request #2678), and their last word on it is open.
 - The fire truck's lamps go on the large modelled truck, on the branch `art-the-larger-trucks-lamps`;
   no more work goes into the lamps of the old, small one.
 

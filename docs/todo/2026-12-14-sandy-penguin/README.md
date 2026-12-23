@@ -31,9 +31,15 @@ yes; a cooling machine stands likely, not always, in the same column as the one 
 or below, and for cooling machines the rule that a window differs from the one under it does not
 hold; step N holds it. The rooms behind the windows are the entry silky-badger's.
 
-**No doors on a wall that faces an alley** (the playtest file is `docs/playtests/2026-12-23-spry-marten.md`), of a picture of the new houses in which such a wall had a front door and a barred window like a street front, direct quote: "alleyways wouldn't have doors... or windows?" (inbox #2699 in spry-marten). And of boarded windows on the ground floor with the boards nailed over the bars, so that a poster hangs on wood and not on bare bars, asked whether that is okay, direct quote: "yes" (inbox #2699 in spry-marten). Pull request #2638, step N, builds the walls on an alley and on a courtyard's passage: no door, shop or portico, no window on the ground floor and no sheet. **Open:** whether the windows above the ground floor stay. Their question names windows without saying which; the pick is that plain ones stay, the assistant's and open to the player's overturn.
+**Doors and windows on a wall at an alley** (the playtest file is `docs/playtests/2026-12-23-spry-marten.md`), of a picture of the new houses in which a wall facing an alley had a front door and a barred window like a street front, direct quote: "alleyways wouldn't have doors... or windows?" (inbox #2699 in spry-marten). And of boarded windows on the ground floor with the boards nailed over the bars, so that a poster hangs on wood and not on bare bars, asked whether that is okay, direct quote: "yes" (inbox #2699 in spry-marten).
 
-**What is modelled and accepted goes into the game ahead of new things:** "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in spry-marten). The order it sets is written in golden-pelican's entry, whose vehicles go first. That the words hold for the accepted models of this entry's kit too is the assistant's reading.
+**Read as** (the assistant's reading, not the player's words):
+- A wall at an alley is no front: no door, shop or portico, no window on the ground floor and no sheet.
+- The same holds for a wall at a courtyard's passage, which no word of theirs names: it is part of the reading, open to the player's overturn, as is that a wall on the court itself stays a front.
+
+Pull request #2638, step N, builds it. **Open:** whether the windows above the ground floor stay. Their question names windows without saying which; the pick is that plain ones stay, the assistant's and open to the player's overturn.
+
+**Their word on the order of the work**, direct quote: "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in spry-marten). **Read as** (the assistant's reading, not the player's words): what is modelled and accepted goes into the game ahead of new things, the accepted models of this entry's kit too. The order it sets is written in golden-pelican's entry, whose vehicles go first.
 
 **Step N, which gives the houses their higher floors, takes the burning building's new fire** from the entry sunny-beaver (the fire made for the new house fronts); that it comes with that step is proposed, not asked for.
 

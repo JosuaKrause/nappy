@@ -2,7 +2,7 @@
 
 **The player's words** are in the entry's README (inbox #2658 in silky-bison, inbox #2676 in round-heron, inbox #2686 in azure-sparrow, inbox #2693 in azure-sparrow, inbox #2695 in azure-sparrow).
 
-**What it is:** `_top` and `_white` go, with their pictures, rows, shares and checks, and no cage has its machine at the head of the window. The box at the foot, the mesh and the bellied bars stay. The bars of each are of the style of the bars at the house's other ground-floor windows.
+**What it is:** `_top` and `_white` go, with their pictures, rows, shares and checks, and no cage has its machine at the head of the window. The box at the foot, the mesh and the bellied bars stay. The bars of each are of the style of the bars at the house's other ground-floor windows, but for the mesh's color (below).
 
 **How a cage is made** (the assistant's reading of their words):
 - It is modelled in three dimensions by real distances, and the game's picture is rendered from the model. No size and no place in the model is chosen by looking at the picture.
@@ -26,6 +26,6 @@ bars. I like the darker mesh." (both inbox #2702 in spry-marten). **Read as** (t
 not the player's words): the box at the foot and the bellied cage stay gray, like the other windows'
 bars, and the mesh is black, with a black frame.
 
-**Proposed, not asked for:** the cages change and not the other windows, so the thick gray bars are the one style of bars there is, since every barred room would need a second picture otherwise; the little hearts of the bellied bars go with the thin bars; the shares of the two that go fall to the three that stay by their weights.
+**Proposed, not asked for:** the cages change and not the other windows, so the box and the bellied cage have the thick gray bars of the other windows, since every barred room would need a second picture otherwise, and a house with the mesh has bars of two colors, the mesh's black by the player's words; the little hearts of the bellied bars go with the thin bars; the shares of the two that go fall to the three that stay by their weights.
 
 **Files:** the model and its sheets, `art/illustrated/house-fronts/`, `CityKit`, `src/city/cooling_machines.gd`, `tests/test_city_kit.gd`, `tests/test_cooling_machines.gd`. **illustrated-png**, **designing-classes**, **writing-tests** and **verify** govern them.
