@@ -2035,7 +2035,7 @@ func _holds_while_its_badge_is_up(def: EventDef, place: Vector2, at: Vector2,
 ## row is sited (`due()`) and again as a row warned of first is created a second later
 ## (`EventsAhead`), from where she is then.
 ##
-## **It runs down the lane past her.** A row warned of first in its lane (the convoy, 120px/s) runs
+## **It runs down the lane past her.** A row warned of first in its lane (the convoy, 152px/s) runs
 ## to the point of the lane level with her and on through the next junction box the way the day's
 ## `WayOn` leaves it (`_past_her_through_the_next_box()`), setting off up to `SETS_OFF_BACK` tiles
 ## further up the lane than `place` where the leg from `place` cannot be driven. **In a lane that crosses her street

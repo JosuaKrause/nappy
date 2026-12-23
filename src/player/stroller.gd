@@ -342,6 +342,9 @@ var _mask_before_the_lead := 0
 ## Deflection from being walked into, decaying like any other velocity. Kept apart from
 ## `velocity` so an input frame cannot quietly erase it.
 var _shove := Vector2.ZERO
+## How quickly a deflection runs out, in px a second each second: a bump moves her under 3 px. Its own number and not
+## `Tuning.FRICTION`, since how far somebody knocks her has nothing to do with how quickly she stops.
+const _SHOVE_RUNS_OUT := 900.0
 ## The loudest warning raised this frame, and how long is left on it. Several systems can warn
 ## her at once — the traffic, an event telegraphing on top of her — so it is a *level with a
 ## hold* rather than a boolean somebody owns: the last caller to say "no" must not be able to
@@ -548,7 +551,7 @@ func _physics_process(delta: float) -> void:
 	# questions the baby asks the rig — answer for the crowd rather than for the player.
 	if _shove != Vector2.ZERO:
 		move_and_collide(_shove * delta)
-		_shove = _shove.move_toward(Vector2.ZERO, Tuning.FRICTION * delta)
+		_shove = _shove.move_toward(Vector2.ZERO, _SHOVE_RUNS_OUT * delta)
 	# Stride cadence is driven by the ground covered, so it stays in step at any speed and whichever way she goes.
 	if _carrying:
 		_advance_walk_phase(current_speed() * delta)
@@ -881,7 +884,7 @@ func times_put_down() -> int:
 ## Setting `global_position` outright is the one honest way to say *this frame, she is simply
 ## there* — same as `reset_at()` puts her on the doorstep at the start of a day.
 ##
-## Velocity and the shove are both zeroed, not merely left to run out: `_shove`'s own friction is
+## Velocity and the shove are both zeroed, not merely left to run out: `_shove`'s own slowing is
 ## keyed to wherever the last contact pushed it, and a residual one now points at the pavement she
 ## was just standing on — inside the band she is being released from — so letting it run out would
 ## carry her straight back in. See `CheckpointController._release_finished_holds()`, the only
