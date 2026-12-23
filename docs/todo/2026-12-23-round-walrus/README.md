@@ -4,7 +4,7 @@ priority: later
 
 **Nothing of the player's words asks for this**: it is the filer's, from the pictures of the houses in the game.
 
-**What is so.** At dusk the day's light dims a lit window together with its wall, so it does not shine as a street lamp's glass does. It still stands out from the wall: in the right half of `docs/evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/one-house-and-its-rooms-by-day-and-at-dusk.png`, on a scale of 0 to 255, the wall is 49, the lit windows 76 to 91 and the unlit ones 47 to 58.
+**What is so.** At dusk the day's light dims a lit window together with its wall, so it does not shine as a street lamp's glass does. It still stands out from the wall: in the right half of `docs/evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/one-house-and-its-rooms-by-day-and-at-dusk.png`, on a scale of 0 to 255, the wall is about 50, the lit windows about 75 to 90 and the unlit ones under 60.
 
 **Items.**
 1. [a-lit-window-at-dusk.md](a-lit-window-at-dusk.md).
