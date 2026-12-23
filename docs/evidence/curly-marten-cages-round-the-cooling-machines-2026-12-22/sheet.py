@@ -226,7 +226,7 @@ def wires(parts):
         name, plain = f"window_{light}_cooler_mesh", parts.picture(f"window_{barred}_bars")
         gray = Image.open(HERE / f"gray-wire/{name}.png").convert("RGBA")
         rows.append((line, [on_one_house(parts, plain, caged, color) for caged in (parts.picture(name), gray)]))
-    return compared(rows, ("Black wire in a gray frame (the one installed)", "Gray wire in a gray frame"))
+    return compared(rows, ("Black wire in a gray frame (the one installed)", "Gray wire, a little thicker, and a darker machine behind it"))
 
 
 def charred(parts):

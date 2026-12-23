@@ -4,15 +4,15 @@ For the records `docs/decisions/2026-12-22-plaid-lynx.md` and `docs/decisions/20
 house fronts that have a cooling machine in them, modelled after the player's photographs (inbox #2631 in grassy-walrus) with the
 bars of the house's other windows (inbox #2658 in silky-bison), and the machine that goes through a wall.
 
-**Claim.** At the game's size one sees a pale machine behind the same gray bars the house's other ground floor windows have, on red,
-yellow and brown brick, by day and with the lamp on; and no cage shows beside its window's opening.
+**Claim.** At the game's size one sees a pale machine behind the same gray bars the house's other ground floor windows have, or behind
+mesh in a frame of them, on red, yellow and brown brick, by day and with the lamp on; and no cage shows beside its window's opening.
 
 **Limits.** Put together from the family's pictures; nothing here is a capture of the game, and no house is drawn from them yet.
 
 | Picture | What it shows |
 |---|---|
 | `beside-the-bars.png` | Each cage beside a barred window of the same house, in black iron as it was (`before/`) and as it is, five times as large and at the game's size |
-| `mesh-wire.png` | The mesh with black wire, which is installed, and with gray wire (`gray-wire/`), in the same way |
+| `mesh-wire.png` | The mesh with black wire, which is installed, and with gray wire (`gray-wire/`), in the same way. The gray wire is a little thicker (0.4 for 0.3) and the machine behind it has a darker grille, to give it its best chance, so the two differ in more than the color of the wire |
 | `beside.png` | Each cage, and the machine through the wall, beside a cut-out of the photograph it is after, five times as large and at the game's size. The cut-outs are of the committed files in `docs/reference/`, with their covers |
 | `burnt.png` | Two burnt houses with machines through the wall between charred windows, the grille below and none above, three times as large and at the game's size |
 | `cages.png` | Each kind four times as large and at the game's size, on red and yellow brick by day, on brown with the lamp on |
@@ -24,7 +24,7 @@ yellow and brown brick, by day and with the lamp on; and no cage shows beside it
 |---|---|---|
 | `box` | `ac-cage-box-at-the-bottom-01` | Flat bars over the whole window; at its foot each bar bends out over the machine, down before it and back under it |
 | `mesh` | `ac-cage-mesh-screen-01` | A screen of black mesh in a frame of bars, and at its foot in the west a box of the same mesh round the machine |
-| `belly` | `ac-cage-bellied-bars-01` | Bars that belly out at the foot |
+| `belly` | `ac-cage-bellied-bars-01` | Bars that belly out at the foot. The photograph's two iron hearts are left out |
 | `wall_cooler_caged`, `wall_cooler` | `ac-cage-mesh-screen-01`, over its window | A machine in a sleeve through the wall under a window, with a grille where it can be reached from the street, and without |
 | the same, `_burnt` | none | The same after a fire: the metal blackened as the family's burnt parts are, the grille rusty as a ground floor's bars are then |
 
