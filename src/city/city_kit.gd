@@ -200,8 +200,9 @@ class Part extends RefCounted:
 		return _window
 
 	## Where the small horns of plenty stand over it, their ground point: on a window's middle, between its lintel,
-	## or the band over it, and the sill of the window over it. **`Vector2.INF` over every way in**, a portico and an entrance too, where the
-	## player wants none, and over all else that is no window.
+	## or the band over it, and the sill of the window over it, one that `leaves_the_wall_under_it()`.
+	## **`Vector2.INF` over every way in**, a portico and an entrance too, where the player wants none, and over all
+	## else that is no window.
 	func horns_place() -> Vector2:
 		return _horns
 
@@ -400,13 +401,20 @@ static func escape(which: Escape) -> Part:
 			return Part.new("escape_landing_b", Vector2(0.0, 68.0), 2)
 	return Part.new("escape_roof", Vector2(-40.0, 96.0), 2)
 
+## Whether a window of an upper floor leaves the wall under its sill free, down to the line of its floor. **A tall one
+## does not**: its balcony and sill come down to 4 px over that line, where a machine through the wall
+## (`wall_machine()`), the small horns of plenty (`small_relief()`) and the balustrade's rail (`stone_strip()`) are. None
+## of the three goes under one. A cornice is clear of it.
+static func leaves_the_wall_under_it(look: WindowLook) -> bool:
+	return not _is_tall(look)
+
 ## A cooling machine that goes through the wall right under the window `window_over`, its ground point the window's,
-## or null where none does: **none under a tall window**, whose balcony and sill come down to where it would stand. It
+## or null where that window does not leave it the wall (`leaves_the_wall_under_it()`). It
 ## stands on an upper floor alone, since on the ground floor the stone at the wall's foot is there, and in no bay of a
 ## fire escape, whose landing is there. On the first floor over the ground one, `within_reach` of the street, it has a
 ## grille. On a house that burns or is burnt it is the `burnt` one, blackened, its grille rusty.
 static func wall_machine(window_over: WindowLook, within_reach: bool, burnt := false) -> Part:
-	if _is_tall(window_over):
+	if not leaves_the_wall_under_it(window_over):
 		return null
 	var end := ("_caged" if within_reach else "") + _burnt(burnt)
 	return Part.new("wall_cooler" + end, Vector2(-16.0, 16.0)).behind_the_ledge()
@@ -443,7 +451,8 @@ static func smooth_stone(burnt := false) -> Part:
 	return Part.new("stone_wall" + _burnt(burnt), Vector2(0.0, FLOOR), 4).behind_the_ledge()
 
 ## A strip of the smooth stone. **The two lines where the brick begins are laid at the stone's uppermost floor**, in
-## the place of the band there: they run over the line of the floor above, and end under its windows' sills.
+## the place of the band there: they run over the line of the floor above, and end under its windows' sills; the
+## balustrade only where each `leaves_the_wall_under_it()`.
 static func stone_strip(which: StoneStrip, burnt := false) -> Part:
 	return Part.new(_STONE_STRIPS[which] + _burnt(burnt), Vector2(0.0, _STONE_STRIP_FEET[which])) \
 			.behind_the_ledge()
@@ -487,12 +496,13 @@ static func bay_relief(which: BayRelief, burnt := false) -> Part:
 	return Part.new("relief_" + _BAY_RELIEFS[which] + _burnt(burnt), Vector2(0.0, 60.0)) \
 			.with_bare_wall(bare, bare).behind_the_ledge()
 
-## The same relief at the size it has on a real house, 22 px wide, its ground point under its middle, as a sheet's is.
-## **The winged figure stands on the line between two windows**, as high up as they are, where `a_sheet_fits_between()`
-## and in the place of a sheet, on brick or smooth stone and on any floor; never on a line with a `pier()`. **The horns
-## of plenty stand over a window** (`Part.horns_place()`) with a window over it, on smooth stone that runs on there or
-## on the brick over the band; not under the stone's uppermost line, whose cornice or balustrade is there, and with no
-## surround round the window and no `wall_machine()` there. A house has small ones or a big one, not both.
+## The same relief at the size it has on a real house, 22 px wide, its ground point under its middle, as a sheet's
+## is. **The winged figure stands on the line between two windows**, as high up as they are, where
+## `a_sheet_fits_between()` and in the place of a sheet, on brick or smooth stone and on any floor; never on a line
+## with a `pier()`. **The horns of plenty stand over a window** (`Part.horns_place()`) with one over it that
+## `leaves_the_wall_under_it()`, on smooth stone that runs on there or on the brick over the band; not under the
+## stone's uppermost line, whose cornice or balustrade is there, and with no surround round the window and no
+## `wall_machine()` there. A house has small ones or a big one, not both.
 static func small_relief(which: BayRelief, burnt := false) -> Part:
 	var foot := 50.0 if which == BayRelief.HORNS_OF_PLENTY else 54.0
 	return Part.new("relief_" + _BAY_RELIEFS[which] + "_small" + _burnt(burnt), Vector2(16.0, foot), 0) \

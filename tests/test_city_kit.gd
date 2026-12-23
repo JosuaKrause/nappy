@@ -45,6 +45,7 @@ func run(t: TestRunner) -> void:
 	_test_smooth_stone_joins_what_is_beside_it(t)
 	_test_horns_stand_over_a_window_alone(t, parts)
 	_test_a_small_relief_has_the_wall_it_stands_on(t)
+	_test_a_window_leaves_the_wall_under_it_or_not(t)
 	_test_a_cage_is_round_a_machine_alone(t)
 	_test_a_machine_in_the_wall_is_clear_of_the_windows(t)
 
@@ -691,7 +692,7 @@ func _test_horns_stand_over_a_window_alone(t: TestRunner, parts: Array[CityKit.P
 
 ## **A small relief touches no stone of what is beside it**: with its shade it keeps to a sheet's wall between two
 ## parts, and over a window lies between that one's lintel, or the band
-## over it, and the sill of what stands over it, a surround too. The big one of the same thing is the larger by far.
+## over it, and the sill of a surround over it. The big one of the same thing is the larger by far.
 func _test_a_small_relief_has_the_wall_it_stands_on(t: TestRunner) -> void:
 	for burnt: bool in [false, true]:
 		for which: CityKit.BayRelief in CityKit.BayRelief.values():
@@ -706,17 +707,36 @@ func _test_a_small_relief_has_the_wall_it_stands_on(t: TestRunner) -> void:
 		for look: CityKit.WindowLook in CityKit.WindowLook.values():
 			for cage: CityKit.Cage in CityKit.Cage.values() if CityKit.has_a_machine(look) else [CityKit.Cage.BOX]:
 				var under := CityKit.window(look, CityKit.has_bars(look), cage)
-				t.check(look >= CityKit.WindowLook.BURNT or horns.end.y <= _reach_of(under, SURE).position.y,
+				t.check(horns.end.y <= _reach_of(under, SURE).position.y,
 						"the horns stand over the lintel of %s" % _name_of(under))
 		for bay in 2:
 			t.check(horns.end.y <= _reach_of(CityKit.strip(CityKit.Strip.BAND, burnt, bay), SURE).position.y,
 					"and over the band")
-		var over: Array[CityKit.Part] = [CityKit.window(CityKit.WindowLook.DARK_PLANT, false)]
 		for which: CityKit.Surround in CityKit.Surround.values():
-			over.append(CityKit.surround(which, burnt))
-		for part in over:
-			t.check(horns.position.y >= _reach_of(part, SURE).end.y - CityKit.FLOOR,
-					"and under the sill of %s" % _name_of(part))
+			var surround := CityKit.surround(which, burnt)
+			t.check(horns.position.y >= _reach_of(surround, SURE).end.y - CityKit.FLOOR,
+					"and under the sill of %s" % _name_of(surround))
+
+## **What stands on the wall between two floors has its room under every window the table says leaves it, and under no
+## other**: the small horns, and the two lines where the brick begins, of which the cornice has it under all.
+func _test_a_window_leaves_the_wall_under_it_or_not(t: TestRunner) -> void:
+	var free := 0
+	var taken := 0
+	for burnt: bool in [false, true]:
+		var horns := _reach_of(CityKit.small_relief(CityKit.BayRelief.HORNS_OF_PLENTY, burnt), SURE).position.y \
+				+ CityKit.window(CityKit.WindowLook.DARK_PLANT, false).horns_place().y
+		var rail := _reach_of(CityKit.stone_strip(CityKit.StoneStrip.BALUSTRADE, burnt), SURE).position.y
+		var cornice := _reach_of(CityKit.stone_strip(CityKit.StoneStrip.CORNICE, burnt), SURE).position.y
+		for look: CityKit.WindowLook in CityKit.WindowLook.values():
+			var over := CityKit.window(look, false)
+			var sill := _reach_of(over, SURE).end.y - CityKit.FLOOR
+			var leaves := CityKit.leaves_the_wall_under_it(look)
+			free += int(leaves)
+			taken += int(not leaves)
+			t.check((horns >= sill) == leaves, "the horns have%s room under %s" % ["" if leaves else " no", _name_of(over)])
+			t.check((rail >= sill) == leaves, "nor has the balustrade" if not leaves else "so has the balustrade")
+			t.check(cornice >= sill, "the cornice has it")
+	t.check(free > 0 and taken > 0, "some windows leave the wall free and some do not")
 
 ## A house hands its cage to every window of its ground floor, so a cage changes a window with a machine, on that
 ## floor, and no other.

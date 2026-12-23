@@ -30,10 +30,11 @@ in that window's width and height.
 | | In the photos | On a window of the game (26 by 33 px) | Small | Big |
 |---|---|---|---|---|
 | The winged figure's ring | 0.77 of a window wide, 0.59 of it high, three courses | 20 by 20 px | 22 by 22 | 42 by 43 |
-| The horns' panel | two courses wide, one and a third high: about half a window wide, 0.27 of it high | 14 to 18 by 9 px | 22 by 13 | 48 by 35 |
+| The horns' panel | two courses wide, one and a third high: about half a window wide, 0.27 of it high | 14 by 9 px | 22 by 13 | 48 by 35 |
 
-The steeper photo of the ring says 0.61 for its height; its width cannot be read there, since that window is seen too much
-from the side. The horns' width is read off the courses alone, since no window is whole in their photo. At 18 by 10 px the
+The steeper photo of the ring says 0.61 for its height and 0.99 for its width. The width is not used: a round ring 0.99 by
+0.61 would make the window three fifths higher than wide, and the photo from the front, where 0.77 by 0.59 makes it a third
+higher, shows that it is not. The horns' width is read off the courses alone, since no window is whole in their photo. At 18 by 10 px the
 two horns look like one bow, and 22 by 13 is the smallest that showed two horns with fruit; the ring was made at 20, 22 and 24 px,
 and at 22 her wing, robe and lyre stand apart.
 
@@ -68,7 +69,7 @@ uv run --with numpy==2.3.5 python $here/measure.py
 ```
 
 `--beside` reads `docs/reference/`. The installed parts are what `tools/render-models.sh house-fronts` makes. A second
-render of `stone.py` alone on the graphics card gave the same file for 27 of its 28 pictures and one pixel of the other
+render of `stone.py` alone on the graphics card gave the same file for 31 of its 32 pictures and one pixel of the other
 one step of 255 apart, which that tool counts as a renderer's noise.
 
 **The fire** is `tools/render-models.sh front-fire`'s: `doorways.py` renders the three doorways with nothing where one looks in

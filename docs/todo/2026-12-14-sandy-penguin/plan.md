@@ -1216,7 +1216,7 @@ the reasons for the fire escape's, and `assembled.gd` in
   `CityKit.wall_machine()`, laid with the whole windows, its ground point that of the window over it: on upper floors
   alone, with its grille (`within_reach`) on the first floor over the ground one. No window with a machine stands on a
   floor with a landing behind a fire escape, and no machine goes through the wall in an escape's two bays. **None goes
-  through the wall under a tall window**, whose balcony and sill come down to where it would stand: `wall_machine()` is
+  through the wall under a tall window** (`leaves_the_wall_under_it()`), whose balcony and sill come down to where it would stand: `wall_machine()` is
   handed the window over it and answers null there, and the column has nothing on that floor. A house that burns or is
   burnt asks for the `burnt` machine.
 - **A burnt house** takes the burnt stone, pipes and openings throughout, and on its top floor the windows whose soot
@@ -1309,6 +1309,9 @@ by these rules.
   brick, on the band. The window under them has no surround. None stand over the stone's uppermost floor, whose cornice or
   balustrade fills that place, so **with stone on the ground floor alone they stand on the brick, over a window of the first
   floor over it**, and such a building of two floors has none. With brick from the ground two floors are enough.
+- **Under a tall window** stand no small horns and runs no balustrade, on brick or on stone, as no machine goes through the wall
+  there (`CityKit.leaves_the_wall_under_it()`): its balcony and sill come down to 4 px over its floor's line. So a building with tall
+  windows on the floor right over its stone has the cornice, and its small horns, if any, under a floor of plain windows.
 - **No horns of plenty, small or big, stand over a building's way in**, neither a portico nor one of the three entrances
   (the player's correction of the pictures).
 - **How often**, the builder's pick, open to the player: a small one and a big one never stand on one building, both small
