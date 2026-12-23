@@ -50,7 +50,9 @@ costs_merge() {
     local tool="$1" root="$2" old="$3" measured="$4" out="$5"
     local -x LC_ALL=C
     local dir
-    dir="$(mktemp -d)" || return 1
+    # Inside the caller's own scratch folder when it has one (`work_dir`, which its EXIT trap
+    # removes), so a stopped merge leaves nothing behind.
+    dir="$(mktemp -d "${work_dir:-${TMPDIR:-/tmp}}/costs-merge.XXXXXX")" || return 1
 
     local old_rows="$dir/old_rows" new_rows="$dir/new_rows"
     awk '$1 !~ /^#/ && NF { print $1, $2 }' "$old" | sort > "$old_rows"

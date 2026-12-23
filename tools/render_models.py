@@ -20,6 +20,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -173,6 +174,8 @@ POLES = "silver-elk-police-drop-the-poles-2026-12-22"
 
 FIRE = "burning-building-fire-2026-12-14"
 FRONT_FIRE = "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"
+# The two burnt fronts of a tile a bay that `drawn.py` and `parts.py` draw over, which the game does not draw.
+FIRE_DRAWINGS = ("--art", f"{EVIDENCE}/quiet-koala-fire-flat-bars-2026-12-23/drawings")
 
 
 def _burn(scene: str) -> Blender:
@@ -816,7 +819,7 @@ FAMILIES: tuple[Family, ...] = (
         "the fire in the houses' fronts, by opening: the burning building's own simulated fire at their size",
         (
             *(_burn(scene) for scene in ("big", "small", "roof", "smoke")),
-            Python(_record(FIRE, "drawn.py"), _out("fire-drawn-svg")),
+            Python(_record(FIRE, "drawn.py"), (*_out("fire-drawn-svg"), *FIRE_DRAWINGS)),
             Shell(
                 "tools/svg-preview.sh",
                 ("--scale", "7", "--out", "{work}/fire-patch", "{work}/fire-drawn-svg/roof_patch.svg"),
@@ -859,9 +862,9 @@ FAMILIES: tuple[Family, ...] = (
         (
             *(_burn(scene) for scene in ("big", "small", "roof", "smoke")),
             _fire("pixels.py", "--seen", "{work}/fire-seen", *_out("fire-simulated")),
-            Python(_record(FIRE, "drawn.py"), _out("fire-drawn-svg")),
+            Python(_record(FIRE, "drawn.py"), (*_out("fire-drawn-svg"), *FIRE_DRAWINGS)),
             _preview("fire-drawn", "{work}/fire-drawn-svg/*.svg"),
-            Python(_record(FIRE, "parts.py"), _out("fire-parts-svg")),
+            Python(_record(FIRE, "parts.py"), (*_out("fire-parts-svg"), *FIRE_DRAWINGS)),
             _preview("fire-parts", "{work}/fire-parts-svg/*.svg"),
             _fire("rooms.py", "--seen", "{work}/fire-seen", "--parts", "{work}/fire-parts", *_out("fire-rooms")),
             _fire(
@@ -1194,8 +1197,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     work = (options.scratch or Path(tempfile.mkdtemp(prefix="render-models-"))).resolve()
+    try:
+        return render(work, families, blender, options)
+    except BaseException:
+        # A call that is stopped removes the folder it made for itself. A failed render keeps it
+        # (`render` returns for that one), since its message names it for whoever looks.
+        if options.scratch is None:
+            shutil.rmtree(work, ignore_errors=True)
+        raise
+
+
+def render(work: Path, families: Sequence[Family], blender: str, options: argparse.Namespace) -> int:
+    """Renders `families` in `work`, compares and installs them; the exit status."""
     work.mkdir(parents=True, exist_ok=True)
     if not headroom(work, len(families)):
+        if options.scratch is None:
+            shutil.rmtree(work)
         return 1
     if options.scratch is not None:
         # A folder of this call's own: what an earlier call left beside it is never taken for this one's.
@@ -1250,4 +1267,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # A TERM or a hangup ends the call through `SystemExit`, so `main` removes its scratch folder.
+    for stop in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(stop, lambda number, _frame: sys.exit(128 + number))
     sys.exit(main())

@@ -40,9 +40,15 @@ extends Node
 ## negative fixtures under `tests/runner_fixtures/` (`engine_error.gd`, which proves the engine-error
 ## scan; `quits_the_tree.gd`, which proves the missing-closing-line check; `failing_check.gd`, which
 ## proves a `FAIL` line names its suite; `leaks_at_exit.gd`, which
-## proves the scan for the engine's leak report at exit; and `unparseable_suite.gd`
+## proves the scan for the engine's leak report at exit; `prints_without_end.gd`, which proves the
+## log limit, as `child_prints_without_end.gd` does for a process a suite starts; and
+## `unparseable_suite.gd`
 ## once `tools/test.sh` has staged it from its committed `.gd.src` — see that file's own header),
 ## run only when named by path — see `_discover`.
+##
+## **A script under `src/` that does not compile ends the run before any suite**, each named in a
+## `FAIL` line. A suite run on such code builds objects that are `null` where a class should be, and
+## one that waits for them to do something waits for ever while an error prints every frame.
 ##
 ## **A suite that fails to load is a recorded failure, never a hang.** `load()` on a
 ## script with a parse error returns a non-null `GDScript` that `can_instantiate()` refuses, and
@@ -86,6 +92,9 @@ Runs the suites under tests/ (all of them, or those whose file name contains a s
 ## it is a seed `--shuffle` accepts.
 const PASS_SEED_STRIDE := 1000003
 
+## The game's own code, all of which must compile before a suite runs.
+const SOURCE_DIR := "res://src"
+
 ## The longest a seed or a repeat count may be, in digits: an int64 holds 18 without a doubt.
 const MAX_DIGITS := 18
 
@@ -109,6 +118,12 @@ func _ready() -> void:
 	# one it moves the full step. A frame passes before the first suite so that no suite, the first
 	# included, runs before the engine has stepped physics once.
 	await get_tree().physics_frame
+	var broken := _scripts_that_do_not_compile(SOURCE_DIR)
+	if not broken.is_empty():
+		for path: String in broken:
+			failures.append("%s does not compile, so no suite was run" % path)
+		_report(filters, repeat)
+		return
 	var chosen := _discover(filters)
 	var orders: Array = []
 	for pass_number in range(1, repeat + 1):
@@ -130,7 +145,10 @@ func _ready() -> void:
 		if repeat > 1:
 			for i in range(failures_before, failures.size()):
 				failures[i] = "[pass %d/%d] %s" % [pass_number, repeat, failures[i]]
+	_report(filters, repeat)
 
+## The failures, the closing line and the notes under it, and the exit that goes with them.
+func _report(filters: PackedStringArray, repeat: int) -> void:
 	print("")
 	for failure in failures:
 		print("FAIL  %s" % failure)
@@ -141,6 +159,21 @@ func _ready() -> void:
 	if not filters.is_empty():
 		print("PARTIAL RUN — only suites matching %s. Not a green build." % ", ".join(filters))
 	get_tree().quit(1 if not failures.is_empty() else 0)
+
+## The paths of the scripts under `dir_path`, its subfolders included, that do not compile. Every one
+## is loaded, so what a broken script takes down with it is named too.
+func _scripts_that_do_not_compile(dir_path: String) -> Array[String]:
+	var broken: Array[String] = []
+	for sub_dir in DirAccess.get_directories_at(dir_path):
+		broken.append_array(_scripts_that_do_not_compile(dir_path + "/" + sub_dir))
+	for file in DirAccess.get_files_at(dir_path):
+		if not file.ends_with(".gd"):
+			continue
+		var path := dir_path + "/" + file
+		var script := load(path) as GDScript
+		if script == null or not script.can_instantiate():
+			broken.append(path)
+	return broken
 
 ## One suite, one pass: load it, run it, and say what it left behind and how long it took.
 func _run_suite(path: String, pass_number: int, repeat: int) -> void:
@@ -286,8 +319,10 @@ func _exit_tree() -> void:
 ## job is to fail a real check on the runner itself, named the same way:
 ## `tools/test.sh runner_fixtures/engine_error.gd` (a Godot engine diagnostic, not a bad assertion)
 ## `runner_fixtures/quits_the_tree.gd` (the process ends before the closing line prints),
-## `runner_fixtures/failing_check.gd` (one check fails, to show its `FAIL` line names the suite) or
-## `runner_fixtures/leaks_at_exit.gd` (the engine reports a leaked RID as the process ends).
+## `runner_fixtures/failing_check.gd` (one check fails, to show its `FAIL` line names the suite),
+## `runner_fixtures/leaks_at_exit.gd` (the engine reports a leaked RID as the process ends) or
+## `runner_fixtures/prints_without_end.gd` (it never returns, printing past the log limit) or
+## `runner_fixtures/child_prints_without_end.gd` (a process it starts prints past it).
 func _discover(filters: PackedStringArray) -> Array[String]:
 	var paths: Array[String] = []
 	var dir := DirAccess.open("res://tests")
