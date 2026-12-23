@@ -149,7 +149,7 @@ static func _hers_has_one(map: CityMap, navigator: Navigator, row: EventDef, str
 	var own := map.world_to_tile(her)
 	var coordinate := own.x if street.runs_up() else own.y
 	var offset := street.offset_at(coordinate)
-	var first := coordinate - street.into_sidewalk(offset)
+	var first := coordinate - (offset if offset < street.road_start() else offset - street.road_end())
 	var along := Vector2i(way)
 	var reach := map.lattice().widest_street() * 2
 	for lane: int in [first, first + 1]:
