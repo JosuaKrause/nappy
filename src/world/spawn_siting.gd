@@ -276,12 +276,12 @@ func comes_to_her(asked: Ask, at: Vector2, way: Vector2) -> bool:
 	if seen_after == INF:
 		return false
 	# On a slant it can cross a corner of her view past her level: then it is asked that far.
-	return has_an_open_way(asked, at, at + way * maxf((asked.her - at).dot(way), seen_after))
+	return _navigator.is_open_way(at, at + way * maxf((asked.her - at).dot(way), seen_after), asked.mover)
 
-## Whether the way straight from `at` to `to` is open to the thing `asked` is about (`Navigator.is_open_way()`): the ground
-## half of `comes_to_her()`, for a thing bound for a place of its own (the fire engine for its kerb).
-func has_an_open_way(asked: Ask, at: Vector2, to: Vector2) -> bool:
-	return _navigator.is_open_way(at, to, asked.mover)
+## Whether the way straight from `from` to `to` is open to the thing `asked` is about (`Navigator.is_open_way()`):
+## what a placement asks of ground past the place itself.
+func is_open_way(asked: Ask, from: Vector2, to: Vector2) -> bool:
+	return _navigator.is_open_way(from, to, asked.mover)
 
 ## Whether `at` passes every rule of `rules` for `asked`, asked in order.
 func allows_every(rules: Array[Rule], asked: Ask, at: Vector2) -> bool:

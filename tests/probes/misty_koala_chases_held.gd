@@ -5,7 +5,7 @@ extends RefCounted
 ##     MISTY_KOALA_MODE=sent MISTY_KOALA_FROM=0 MISTY_KOALA_CITIES=5 tools/test.sh probes/misty_koala_chases_held.gd
 ##
 ## Generated cities as the game stands them, the day started by the events' manager and ticked by it, city `i` on day
-## 3 to 14 in turn. Three modes:
+## 3 to 14 in turn. The modes:
 ## - **`sent`**: the dog sent down her heading (`PendingWarning.along_her_heading()`), asked at `ASKS` sidewalk
 ##   places a city with the day's bodies round her standing, and each one that has a place let run at her for `RUNS`
 ##   seconds while she walks on, turning where her way is shut;
@@ -17,7 +17,11 @@ extends RefCounted
 ## - **`starts`**: at as many sidewalk places a city, where each thing that is no dog would start: the pursuer a torn poster
 ##   sends, the fire engine called to a front near her, day 13's column on the main road beside her. Counted: a
 ##   place, no place, and a place with something shut on its way (the engine's to its kerb, the column's to her level and
-##   to the end of its road).
+##   to the end of its road);
+## - **`badges`**: the poster's pursuer and the fire engine sent under their badge at as many places, while she runs
+##   toward the place it chose, away from it, or across, as far as the ground lets her. Counted: badges up, down with
+##   nobody, who came where the badge chose, further along the same line or elsewhere, and with a shut way to her
+##   (the engine's: to its kerb).
 ##
 ## **Held** is a tick in which a chaser past its notice, or still closing through it, more than `NEAR` from her, moves
 ## less than a quarter of its own speed (`Navigator.reaches()`'s measure of a chaser standing at a wall). The longest
@@ -95,6 +99,8 @@ func _one_city(t: TestRunner, city_seed: int, day: int, mode: String) -> void:
 	events.start_day(spec, rng, consumed, start)
 	if mode == "starts":
 		_starts(events, her, focus, city_seed, day)
+	elif mode == "badges":
+		_badges(events, her, focus, city_seed, day)
 	elif mode == "days":
 		_walk_the_day(events, her, focus, start, Tuning.day_length(day))
 	else:
@@ -197,6 +203,105 @@ func _starts(events: EventManager, her: Stroller, focus: FakeViewFocus, city_see
 		if front != Vector2.INF:
 			_count("column shut before its road ends", float(not navigator.is_open_way(front,
 					Vector2(lane, bottom if going > 0.0 else Tuning.TILE_SIZE * 0.5), drives)))
+
+## The sent pursuer and the fire engine under their badges, she running while each is up.
+func _badges(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: int, day: int) -> void:
+	var map := events.world.city_map()
+	var navigator := Navigator.new(map)
+	var walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("misty-koala:badges:%d" % city_seed)
+	var man := Shipped.rows().on_foot_on(DaySpec.for_day(maxi(day, 9)))
+	var fire := Shipped.rows().by_id("burning_building")
+	var size := map.size_in_tiles()
+	var asked := 0
+	while asked < ASKS:
+		var tile := Vector2i(rng.randi_range(0, size.x - 1), rng.randi_range(0, size.y - 1))
+		if map.tile_at(tile) != GameEnums.TileType.SIDEWALK or not map.passable(tile, walks):
+			continue
+		asked += 1
+		var at := map.tile_to_world(tile)
+		_stand(events, her, focus, at)
+		events._warnings.clear()
+		var came: Array[Vector2] = []
+		var up_first := asked % 2 == 0
+		var search := func(standing: Vector2, prefer: Vector2) -> SpawnSiting.Start:
+			return events._ahead._where_the_sent_pursuer_starts(man, standing, prefer, up_first)
+		var arrive := func(place: Vector2, _standing: Vector2, _start: SpawnSiting.Start) -> void:
+			came.append(place)
+		events._warnings.send_from_out_of_sight(man, at, search, arrive)
+		_under_the_badge(events, her, focus, navigator, walks, "sent man", came, asked)
+		if not came.is_empty() and not navigator.clear_line(came[0], her.global_position, Mover.on_foot()):
+			_chase_her_standing(events, her, events.spawn_warned(man, PackedVector2Array([came[0]])))
+		if map.pavement_inward(tile) == Vector2i.ZERO:
+			continue
+		_stand(events, her, focus, at)
+		events._warnings.clear()
+		var before := events.instances().duplicate()
+		events._spawner._summon_the_sighted_row(fire, at)
+		came = []
+		_under_the_badge(events, her, focus, navigator, walks, "fire engine", came, asked, before,
+				map.kerb_across_from(at))
+
+## Runs the one warning up, she running under it, and counts what came of it under `who`. The arrival is read off
+## `came`, or, for the engine, off the instances that are not in `before`, whose way is asked to `kerb`.
+func _under_the_badge(events: EventManager, her: Stroller, focus: FakeViewFocus, navigator: Navigator,
+		walks: Mover, who: String, came: Array[Vector2], turn: int, before: Array = [], kerb := Vector2.INF) -> void:
+	var up := events._warnings.pending_warnings()
+	if up.is_empty():
+		_count(who + " no badge")
+		return
+	var warning := up[0]
+	var chosen := warning._place
+	var stood := her.global_position
+	var toward := (chosen - her.global_position).normalized()
+	var way := Vector2(signf(toward.x), 0.0) if absf(toward.x) > absf(toward.y) else Vector2(0.0, signf(toward.y))
+	if turn % 4 == 1:
+		way = -way
+	elif turn % 4 == 3:
+		way = way.orthogonal()
+	_count(who + " badges")
+	for _tick in int(3.0 / STEP):
+		var moved := navigator.step(her.global_position, way * Tuning.RUN_SPEED * STEP, walks)
+		her.velocity = way * Tuning.RUN_SPEED
+		her.global_position += moved
+		focus.move_to(her.global_position + way * Stroller.CAMERA_LOOK_AHEAD, 0.0)
+		events._physics_process(STEP)
+		if not events._warnings.pending_warnings().has(warning):
+			break
+	if kerb != Vector2.INF:
+		for instance in events.instances():
+			if instance.row_id() == "fire_truck" and not before.has(instance):
+				came.append(instance.global_position)
+				_count("fire engine came shut", float(not navigator.is_open_way(instance.global_position, kerb,
+						EventInstance.mover_for(instance.row()))))
+				instance.end_now()
+	if came.is_empty():
+		_count(who + " down with nobody")
+		return
+	var off := came[0] - chosen
+	# The line the badge chose it on: from her then to the place.
+	var along := (chosen - stood).normalized()
+	var kept := "where chosen" if off.length() < 1.0 \
+			else "further along" if absf(off.cross(along)) < Tuning.TILE_SIZE else "elsewhere"
+	_count(who + " " + kept)
+	if who == "sent man" and not navigator.clear_line(came[0], her.global_position, Mover.on_foot()):
+		_count("sent man came shut, " + kept)
+		print("MK BADGE SHUT %s: chosen %s came %s she %s -> %s, open to where she stood %s" % [kept, chosen, came[0],
+				stood, her.global_position, navigator.clear_line(came[0], stood, Mover.on_foot())])
+
+## Runs `man`'s chase with her standing where she is, and counts whether he reaches her or lets go.
+func _chase_her_standing(events: EventManager, her: Stroller, man: EventInstance) -> void:
+	her.velocity = Vector2.ZERO
+	for _tick in int(12.0 / STEP):
+		events._physics_process(STEP)
+		if man.is_facing_her_shut_off() or man.is_on_its_way_out():
+			_count("sent man shut, lets her go")
+			break
+		if man.global_position.distance_to(her.global_position) <= 26.0:
+			_count("sent man shut, reaches her")
+			break
+	man.end_now()
 
 func _stand(events: EventManager, her: Stroller, focus: FakeViewFocus, at: Vector2) -> void:
 	her.global_position = at

@@ -81,14 +81,12 @@ func warn_first(def: EventDef, her: Vector2, where: Callable,
 ## `place` with her at `standing`, `start` being the search's answer that placed him.
 ##
 ## The badge goes up alone at once, pointing where the first search put him, along a bearing fixed
-## now; when its time is up the search is asked again from wherever she is then, along that bearing
-## first, and he is created where it answers, so he comes from where the badge said wherever that
-## still serves. Only putting the badge up reuses the first answer: the camera can settle while she
-## stands still, so the start he is created at is asked against the view of the moment he exists.
+## now, and **that start is kept**: when its time is up he is created there, or further along the same line where she
+## has walked it into sight (`PendingWarning.held_start()`), so a badge once up always brings him.
 ##
-## **Where no start has an open way at her he is owed, never sent from behind something shut and never lost**: he is
-## asked again as she walks on (`_ask_again_for_the_owed()`), until the day is over, and so is one whose starts were all
-## shut when his badge's time was up. `when_up` is called once, as his badge first goes up.
+## **Where no start has an open way at her he is owed, with no badge, never sent from behind something shut and never
+## lost**: he is asked again as she walks on (`_ask_again_for_the_owed()`), until the day is over. `when_up` is called
+## once, as his badge goes up.
 func send_from_out_of_sight(def: EventDef, her: Vector2, search: Callable,
 		arrive: Callable, when_up := Callable()) -> void:
 	var sent := Sent.new()
@@ -104,7 +102,7 @@ class Sent:
 	var def: EventDef
 	var search: Callable
 	var arrive: Callable
-	## Called as his badge first goes up; empty from then on.
+	## Called as his badge goes up.
 	var when_up: Callable
 	## Where she stood when no start was found for him, and how long until he may be asked again.
 	var refused_at := Vector2.INF
@@ -124,23 +122,19 @@ func _send(sent: Sent, her: Vector2) -> void:
 		_owe(sent, her)
 		return
 	var bearing := (first.at - her).normalized()
-	var drawn: Array[SpawnSiting.Start] = [first]
 	var putting_up := [true]
 	var where := func(standing: Vector2) -> Vector2:
 		if putting_up[0]:
 			putting_up[0] = false
 			return first.at
-		drawn[0] = sent.search.call(standing, bearing)
-		if drawn[0].at == Vector2.INF:
-			_owe(sent, standing)
-		return drawn[0].at
+		return PendingWarning.held_start(world.city_map(), sent.def, first.at, standing, bearing, sent.search,
+				world.visible_view())
 	var on_arrival := func(place: Vector2, standing: Vector2) -> bool:
-		sent.arrive.call(place, standing, drawn[0])
+		sent.arrive.call(place, standing, first)
 		return true
 	warn_first(sent.def, her, where, on_arrival)
 	if sent.when_up.is_valid():
 		sent.when_up.call()
-		sent.when_up = Callable()
 
 func _owe(sent: Sent, her: Vector2) -> void:
 	if sent.refused_at == Vector2.INF:

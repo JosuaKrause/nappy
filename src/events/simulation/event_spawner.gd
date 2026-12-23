@@ -415,9 +415,8 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 	for heading in headings:
 		var reach := _road_left(road_at, heading)
 		var travel := -heading
-		var where := func(standing: Vector2) -> Vector2:
-			return PendingWarning.on_its_route(world.city_map(), summoned, standing, road_at, travel, reach,
-					world.visible_view())
+		var where := PendingWarning.kept_on_its_route(world.city_map(), summoned, road_at, travel, reach,
+				func() -> VisibleView: return world.visible_view())
 		var arrive := func(place: Vector2, _standing: Vector2) -> bool:
 			spawn_warned(summoned, PackedVector2Array([place, road_at]))
 			return true
