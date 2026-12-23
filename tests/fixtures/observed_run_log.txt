@@ -74,10 +74,10 @@ begin_day 2 1 4243 4243 210.0
 0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, turn_here 3, walk_wide spent none, cross_street 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
 0.0 plan day 2's tutorial: food_cart at (120,120)
 0.0 plan day 2's tutorial: repair_van at (120,133)
-0.0 contact the neighbor leaves for work, 126 tiles of walk to the station door
+0.0 contact the neighbor leaves for work, 127 tiles of walk ending short of the station door
 0.0 plan closed: accident h(4,10)
 0.0 plan calm: 1 forest, 4 courtyard, 4 park
-0.0 plan events: alley_mouse x6, burst_water_main x18, busker x4, cafe_tables x53, car_accident x16, cat_dash x7, chatting_mother, construction x43, cyclist x4, delivery_van x56, dog_walker x8, fallen_tree x3, food_cart x3, homeless_yeller x7, ice_cream_van x3, leaf_blower x14, loose_dog x3, market_stall x61, moving_van x49, pigeon_flock x6, playground x4, repair_van x3, scaffolding x20, schoolchildren x4, skip x21, squirrels x4, works_fence
+0.0 plan events: alley_mouse x6, burst_water_main x18, busker x4, cafe_tables x53, car_accident x16, cat_dash x7, chatting_mother, construction x45, cyclist x4, delivery_van x56, dog_walker x8, fallen_tree x3, food_cart x3, homeless_yeller x7, ice_cream_van x3, leaf_blower x14, loose_dog x3, market_stall x61, moving_van x47, pigeon_flock x6, playground x4, repair_van x3, scaffolding x20, schoolchildren x4, skip x21, squirrels x4, works_fence
 0.0 start doorstep (97,106), facing 180°
 === the escape
 begin_section 15 Escape the building 4243 180.0
@@ -98,7 +98,7 @@ begin_section 16 Escape the city 4243 180.0
 0.0 arc block (6,2) courtyard -> requisitioned (scheduled)
 0.0 plan hint shows left: turn_back 3, back_to_route every time, use_zebra 3, turn_here 3, walk_wide spent none, cross_street 3, way_to_park 3, chalk_mark 3, walk_through_hut 3
 0.0 plan every unit drawn before she sets off: 30 units, 60 rows
-0.0 plan finale: tunnel via 2 calm, 182 cells | bridge via 2 calm, 97 cells | 30 open streets, 840 placements
+0.0 plan finale: tunnel via 2 calm, 182 cells | bridge via 2 calm, 97 cells | 30 open streets, 814 placements
 0.0 start entered the city at (102,102), facing 180°
 0.0 home escaped by the tunnel, 180.0s to spare | exc 0, in 0.0/s (crowd 0.0, events 0.0), sleep 100
 0.0 ending neutral on day 14 — resistance 0/5, sabotage not done, played 0:00.000
