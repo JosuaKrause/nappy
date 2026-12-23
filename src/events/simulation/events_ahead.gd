@@ -874,7 +874,7 @@ func _warn_down_her_line(def: EventDef, her: Vector2, direction: Vector2) -> voi
 	# in the run log already name the pelican — see `_spawner.rolls_a_pelican()`.
 	var pelican := _spawner.rolls_a_pelican(def)
 	var where := func(at: Vector2) -> Vector2:
-		return PendingWarning.down_her_line(world.city_map(), def, at, direction, world.visible_view())
+		return PendingWarning.down_her_line(world.city_map(), def, at, direction, world.visible_view(), her)
 	var arrive := func(place: Vector2, at: Vector2) -> bool:
 		var path := _route_down_her_line(def, place, at, direction)
 		if path.size() < 2 or not _director.clear_to_send(path, def):
