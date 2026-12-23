@@ -118,6 +118,7 @@ def _out(name: str) -> tuple[str, str]:
     return ("--out", "{work}/" + name)
 
 
+PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
 # The mother, the father and the stroller are cut from one another's renders by one script, so each of the three
@@ -378,6 +379,24 @@ FAMILIES: tuple[Family, ...] = (
         ("park-benches/*", "long-shadows/bench_*.png"),
     ),
     _figure("policeman", "the policeman on foot, and his long shadows", "quiet-puffin-policeman-in-game-2026-12-14"),
+    Family(
+        "park-things",
+        "what stands and lies in a park: hedge, lamp, beds, fountains, statue, playground, trees, pond, gravel",
+        (
+            Blender(_record(PARK_THINGS, "render.py"), _out("park-models"), card=True),
+            Blender(_record(PARK_THINGS, "gravel.py"), _out("park-gravel"), card=True),
+            Python(
+                _record(PARK_THINGS, "family.py"),
+                ("--things", "{work}/park-models", "--gravel", "{work}/park-gravel", *_out("park-things-art")),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+        ),
+        (
+            Take("park-things-art/park-things/*", "park-things"),
+            Take("park-things-art/long-shadows/in_park_*.png", "long-shadows"),
+        ),
+        ("park-things/*", "long-shadows/in_park_*.png"),
+    ),
     Family(
         "policeman-carrying",
         "the policeman carrying the barrier's poles, and the arm that drops them",
