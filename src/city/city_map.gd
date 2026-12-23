@@ -1307,9 +1307,10 @@ func index_posts() -> void:
 ## replacing whatever was laid before. Whatever finishes the map calls it once, last: the generator and
 ## `restored()`, when the streets, the blocks and the home are final, and the scene recipes' city
 ## builder again when it has changed which trees stand (`set_recipe_tree_moves()`, or
-## `set_recipe_trees()` with `keep_dawn_ground()`).
-func lay_fixtures() -> void:
-	_fixtures = CityFixtures.laid_for(self)
+## `set_recipe_trees()` with `keep_dawn_ground()`). `kinds` are the ones the game lays (`FixtureKinds.laid()`), and a
+## suite or a probe that asks what a kind does before the game shows it hands in its own.
+func lay_fixtures(kinds: Array[Fixture.Kind] = FixtureKinds.laid()) -> void:
+	_fixtures = CityFixtures.laid_for(self, kinds)
 
 ## Where each of a precinct's posts stands, in world space: a row of them across the carriageway
 ## band at each end of every precinct span, `BOLLARD_SPACING` apart and centred in the band. What

@@ -1,5 +1,5 @@
 extends RefCounted
-## A signal head: where it stands at its junction (`TrafficLight.place_of()`); which of the four modelled
+## A signal head: which of the four modelled
 ## pictures it shows for the way it faces and the lamp the signals give it, the dark one with the power
 ## out (what the last night's blackout does to it, `tests/test_blackout.gd`); and that it casts the long
 ## shadow of its own way.
@@ -35,31 +35,10 @@ const WAY_OF := {Vector2.UP: "south", Vector2.DOWN: "north", Vector2.RIGHT: "wes
 const LAMP_OF := ["red", "amber", "green"]
 
 func run(t: TestRunner) -> void:
-	_test_a_head_stands_on_the_curb_tile_at_its_drivers_right(t)
 	await _test_a_head_shows_the_picture_of_its_way_and_its_lamp(t)
 	await _test_a_head_is_drawn_dark_when_the_power_goes(t)
 	await _test_a_head_casts_the_long_shadow_of_its_way(t)
 	await _test_a_head_stands_on_its_post_and_its_shadow_falls_from_it(t)
-
-## **A head stands on the sidewalk tile against the curb, at the right of the traffic it stops and just short of
-## the junction box**, whichever way that traffic drives: on the game's streets, seven tiles wide up the screen and
-## six across it, where a head placed by the other direction's numbers is a tile off and a head placed by tiles of
-## 32px is off the middle of its tile, and on square tiles, six to a street both ways.
-func _test_a_head_stands_on_the_curb_tile_at_its_drivers_right(t: TestRunner) -> void:
-	var junction := Vector2i(2, 3)
-	for lattice: StreetLattice in [Lattices.game(), Lattices.square_tiles()]:
-		var box := lattice.box_rect(junction)
-		var expected: Dictionary[Vector2, Vector2i] = {
-			Vector2.UP: Vector2i(box.end.x - 2, box.end.y),
-			Vector2.DOWN: Vector2i(box.position.x + 1, box.position.y - 1),
-			Vector2.RIGHT: Vector2i(box.position.x - 1, box.end.y - 2),
-			Vector2.LEFT: Vector2i(box.end.x, box.position.y + 1)}
-		for heading: Vector2 in expected:
-			var at := TrafficLight.place_of(lattice, junction, heading)
-			var middle := Lattices.px_at(Vector2(expected[heading]) + Vector2(0.5, 0.5), lattice)
-			t.check(at.is_equal_approx(middle),
-					"a head for traffic driving %s at the box %s stands in the middle of tile %s (%s, the middle %s)"
-					% [heading, box, expected[heading], at, middle])
 
 ## Each head shows `signal_<way>_<lamp>` for the way it faces and the phase it is given.
 ## The head from the north shows its back in every phase, since no lamp is

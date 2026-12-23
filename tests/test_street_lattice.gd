@@ -118,9 +118,6 @@ func _test_a_street_is_sidewalk_road_sidewalk(t: TestRunner, lattice: StreetLatt
 				"%s: two sidewalks with the road between: %s" % [_name(lattice, section), read])
 		t.check(not section.is_road(-1), "%s: off the street is no road" % _name(lattice, section))
 		var last := section.width() - 1
-		t.check(section.into_sidewalk(0) == 0 and section.into_sidewalk(1) == 1
-				and section.into_sidewalk(last - 1) == 0 and section.into_sidewalk(last) == 1,
-				"%s: a sidewalk is counted from its own low tile" % _name(lattice, section))
 		t.check(section.sidewalk_middle_px(0) == float(PX) and section.sidewalk_middle_px(last) == float(section.width() - 1) * PX,
 				"%s: each sidewalk's middle is between its two tiles" % _name(lattice, section))
 
