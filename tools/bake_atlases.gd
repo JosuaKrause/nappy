@@ -25,6 +25,14 @@ extends SceneTree
 ## makes a baked pixel the pixel the game draws today, and `tests/test_atlas_library.gd` holds
 ## it to that for every region while the constituent sources still exist.
 ##
+## **A picture in a page with transparent padding is laid as the part of its canvas that is not
+## empty**, one empty pixel round it (`_cut_of()`), and the region table says where on the canvas
+## that part lies and how large the canvas is. `AtlasLibrary.region()` hands it out as the whole
+## canvas, so nothing that draws one knows of the cut. A page with extruded padding holds tiles,
+## whose edge pixels are repeated round them and whose pixels are read off the page by rectangle, and
+## each of them is laid whole. So is a picture a group lists under `whole`: one drawn by coordinates
+## on the page itself, as the burning building's smoke is, a strip that begins again where it ends.
+##
 ## **Nothing here is repaired quietly.** An unreadable member, an illustrated PNG whose size
 ## disagrees with its SVG, two members claiming one region name, or a page over
 ## `AtlasLibrary.MAX_ATLAS_SIDE` exits non-zero and names the member. A bake that half-worked
@@ -55,14 +63,18 @@ const SHAPE_SCRIPT := "src/ground_shape.gd"
 ## `_hash_input()` below), so any change to either, this bump included, already makes every
 ## checkout's recorded hash disagree with the tree and forces a rebake without a second constant
 ## kept in step with this one in the wrapper's own Python.
-const TOOL_VERSION := 3
+const TOOL_VERSION := 4
 
 const MEMBERSHIP_PATH := "res://assets/atlases/membership.json"
 ## Every key a group record may carry. Checked rather than ignored, because a typo in one of the
 ## two mode lists — `members_svgs`, `members_png2` — would otherwise bake a group silently short
 ## of what a mode draws, and the missing region only shows up as a tile drawing nothing.
 const MEMBERSHIP_KEYS := ["lifetime", "padding", "consumers", "members", "members_png",
-		"members_svg", "drawn"]
+		"members_svg", "drawn", "whole"]
+## The empty border a cut picture keeps, where its canvas has one: a filtered sample beside the
+## picture's last pixel mixes it with the empty one next to it, so that one is laid with it and the
+## edge fades as it does on the whole canvas.
+const CUT_BORDER := 1
 const BAKED_DIR := "res://assets/atlases/baked"
 const REGIONS_PATH := BAKED_DIR + "/regions.json"
 const MANIFEST_PATH := BAKED_DIR + "/bake_manifest.json"
@@ -321,13 +333,24 @@ func _bake_group(group: String, record: Dictionary, regions: Dictionary,
 		if read.is_empty():
 			return Vector2i.ZERO
 		members.append_array(read)
+	var whole: Array = record.get("whole", [])
+	for member: String in whole:
+		if not members.has(member):
+			_failures.append("group %s keeps %s whole and does not list it as a member"
+					% [group, member])
+			return Vector2i.ZERO
+	var cuts: Array[Rect2i] = []
 	var sizes: Array[Vector2i] = []
 	for index in images.size():
 		if regions.has(String(names[index])):
 			_failures.append("two members share the region name '%s': %s"
 					% [names[index], members[index]])
 			return Vector2i.ZERO
-		sizes.append(images[index].get_size())
+		var cut := Rect2i(Vector2i.ZERO, images[index].get_size())
+		if padding == "transparent" and not whole.has(members[index]):
+			cut = _cut_of(images[index])
+		cuts.append(cut)
+		sizes.append(cut.size)
 	var layout := Library.plan(sizes)
 	if not layout["fits"]:
 		var overflow: int = layout.get("overflow", -1)
@@ -346,15 +369,19 @@ func _bake_group(group: String, record: Dictionary, regions: Dictionary,
 	for index in images.size():
 		var image: Image = images[index]
 		var rect: Rect2i = placements[index]
-		page.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), rect.position)
+		page.blit_rect(image, cuts[index], rect.position)
 		if padding == "extrude":
 			_extrude(page, image, rect)
-		regions[String(names[index])] = {
+		var region := {
 			"group": group,
 			"rect": [rect.position.x, rect.position.y, rect.size.x, rect.size.y],
 			"size": [image.get_width(), image.get_height()],
 		}
-		var bordered := image.get_size() + Vector2i.ONE * (2 * Library.PADDING)
+		# Left out where it is the canvas's own corner, which is where the table takes it to be.
+		if cuts[index].position != Vector2i.ZERO:
+			region["at"] = [cuts[index].position.x, cuts[index].position.y]
+		regions[String(names[index])] = region
+		var bordered := rect.size + Vector2i.ONE * (2 * Library.PADDING)
 		member_area += bordered.x * bordered.y
 	var png_path := "%s/%s.png" % [BAKED_DIR, group]
 	if page.save_png(png_path) != OK:
@@ -374,6 +401,13 @@ func _bake_group(group: String, record: Dictionary, regions: Dictionary,
 	print("bake_atlases: %-16s %4d members  %dx%d  %s padding  %.0f%% fill"
 			% [group, images.size(), page_size.x, page_size.y, padding, fill])
 	return page_size
+
+## The part of `image`'s canvas the page holds: everything on it that is not empty, and
+## `CUT_BORDER` round that. The whole canvas for a picture with nothing on it.
+static func _cut_of(image: Image) -> Rect2i:
+	var canvas := Rect2i(Vector2i.ZERO, image.get_size())
+	var drawn := image.get_used_rect()
+	return drawn.grow(CUT_BORDER).intersection(canvas) if drawn.has_area() else canvas
 
 ## A group's pictures read from its members, in name order, into `images` and `names`. Answers the
 ## members, or nothing when one failed.

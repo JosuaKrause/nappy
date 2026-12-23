@@ -105,6 +105,9 @@ whichever bake wrote its pages. Both use the same drawing and animation code.
   it or `members_png`/`members_svg` if only one does — a bake reads and hashes its own mode's
   lists alone, so it is baked nowhere and `AtlasTable` answers `has_region()` false for it until
   that line exists.
+- **A picture that repeats or is drawn by coordinates on its page goes under the group's `whole` too**
+  (the burning building's smoke), or the bake cuts it to the part of its canvas that is not empty
+  (`docs/VISUALS.md`, "Baked atlases"). Every other sprite is cut and drawn as its whole canvas.
 - **A transfer PNG whose size disagrees with its SVG fails the bake by name.** There is no fallback: the
   game holds no second copy of the picture to fall back to, so a mismatch is a committed mistake
   rather than an unfinished art drop to work around.

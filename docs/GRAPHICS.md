@@ -8,7 +8,9 @@ mention in a design document is not evidence that a picture appears in the game.
 The SVG set below supplies the editable source graphics, under `art/`, which the engine ignores:
 nothing here is loaded by the game, and every path in this document is an authoring path. What
 the game draws is the baked atlas page a picture is on, under the region name its path gives it —
-`art/tiles/sand.svg` is the region `tiles/sand`. Registered PNG replacements under
+`art/tiles/sand.svg` is the region `tiles/sand`. A sprite is on its page cut to the part of its canvas
+that is not empty and drawn as the whole canvas (`docs/VISUALS.md`, "Baked atlases"), so a size or an
+anchor in this document is the canvas's. Registered PNG replacements under
 `art/illustrated/svg-transfer/` are what the default bake takes where one exists. SVG-first is
 the default authoring rule; the player permits roof equipment, fallen trees and broken water
 mains to be authored directly as PNGs, and the crowd's pedestrians, the policeman on foot and
