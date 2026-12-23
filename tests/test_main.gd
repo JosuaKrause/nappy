@@ -673,15 +673,21 @@ func _check_her_door_opens_and_shuts(t: TestRunner, main: Node, city: City, spot
 	var crowd := main.find_children("*", "Crowd", true, false)[0] as Crowd
 	var clock: Array[float] = []
 	var street: Array[Vector2] = []
+	# Read on every physics tick of the beat, which the door's own length counts in: a loaded machine
+	# draws few frames in that time and still runs every tick.
+	var each_tick := func() -> void:
+		var door := HomeDoorReads.door(city)
+		if door and door.get("picture") == City.OPEN_DOOR_TEXTURE and not Boot.player(main).visible:
+			clock.append(Boot.day(main).seconds_left())
+			var agents := crowd.agents()
+			street.append(agents[0].position if not agents.is_empty() else Vector2.ZERO)
+	t.get_tree().physics_frame.connect(each_tick)
 	var frames := await _drawn_frames(t, main, func() -> bool:
 			var door := HomeDoorReads.door(city)
 			var picture: Variant = door.get("picture") if door else &""
-			if picture == City.OPEN_DOOR_TEXTURE and not Boot.player(main).visible:
-				clock.append(Boot.day(main).seconds_left())
-				var agents := crowd.agents()
-				street.append(agents[0].position if not agents.is_empty() else Vector2.ZERO)
 			opened[0] = opened[0] or picture == City.OPEN_DOOR_TEXTURE
 			return opened[0] and picture == City.DOOR_TEXTURE, 3)
+	t.get_tree().physics_frame.disconnect(each_tick)
 	var beat := frames.filter(func(frame: Array) -> bool:
 			return frame[3] == City.OPEN_DOOR_TEXTURE and not frame[2])
 	t.check(not beat.is_empty(), "%s: her door stands open with her not yet shown (%d frames)"
