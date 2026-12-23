@@ -18,6 +18,9 @@ const AHEAD: Array[float] = [0.0, 10.0, 40.0, 60.0, 90.0]
 ## ever.
 const TABLE_FASTER := 64
 const TABLE_FRAME_SLEEP_USEC := 200
+## How long a car stands before its case is over, in seconds: nothing but her holds it, and she does not move, so what it
+## does not do in the first second it does not do. That it stands for good is `tests/test_tuning_fairness.gd`'s.
+const STANDS_AT_MOST := 1.5
 ## **A car sets off only where its own way does not touch her, and is clear of her then**: the table of cases the item's
 ## claim is held to, on `road` (one of `roads_pulled_off_on()`). A car is let go `AHEAD` in front of her nose and `BESIDE`
 ## her line, each way it can be let go (`Way`), in both lanes of the road, and she stands still. Where it sets off it does
@@ -29,6 +32,7 @@ const TABLE_FRAME_SLEEP_USEC := 200
 func holds_the_table_on(t: TestRunner, road: Array) -> void:
 	var frame_sleep := OS.low_processor_usage_mode_sleep_usec
 	OS.low_processor_usage_mode_sleep_usec = TABLE_FRAME_SLEEP_USEC
+	stands_at_most = STANDS_AT_MOST
 	var lattice: StreetLattice = road[0]
 	var vertical: bool = road[1]
 	var street := lattice.streets(vertical)

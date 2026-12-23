@@ -150,7 +150,8 @@ func _the_warning_of_a_car(t: TestRunner, lattice: StreetLattice, vertical: bool
 ## a car goes, in both lanes of roads of 64, 96 and 128px, standing in its lane `from_nose` px in front of a car that
 ## stood and is let go, she is warned at least as long before its nose reaches her as she needs to walk the road, from
 ## just past the reach a horn has as the car pulls off (`covered_from_a_stand()` in the road's horn), counted while it
-## speeds up. From 40px it does not set off for as long as she stands there.
+## speeds up. From 40px it does not set off for as long as she stands there, and sounds its horn once it has stood one for
+## her.
 func _test_a_car_that_pulls_off_at_her_warns_her_in_time(t: TestRunner) -> void:
 	for road: Array in roads_pulled_off_on():
 		var lattice: StreetLattice = road[0]
@@ -164,6 +165,10 @@ func _test_a_car_that_pulls_off_at_her_warns_her_in_time(t: TestRunner) -> void:
 				t.check(near["moves"] < 0.0 and near["strike"] < 0.0,
 						"a car of %.0fpx/s standing 40px from her in lane %d of a road of %.0fpx does not set off while she stands there"
 						% [speed, lane, street.road_px()])
+				# About a horn's length of standing for her, and no earlier (the playtest spry-lynx).
+				var horn := Tuning.car_horn_time(street.road_px())
+				t.check(near["horn"] >= horn and near["horn"] <= horn + 0.5,
+						"and sounds its horn once it has stood %.2fs for her (%.2fs)" % [horn, near["horn"]])
 				for from_nose: float in [reach + JUST_OUT_OF_REACH]:
 					var met := await a_car_pulling_off_at_her(t, lattice, vertical, lane, speed, from_nose, false)
 					var what := "a car of %.0fpx/s standing %.0fpx from her in lane %d of a road of %.0fpx" \

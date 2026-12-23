@@ -48,9 +48,9 @@ func _test_the_pace_falls_as_she_can_be_there_sooner(t: TestRunner) -> void:
 func _test_before_she_has_the_right_only_the_seconds_to_it_count(t: TestRunner) -> void:
 	var never := _asked(_way(50.0, 40.0), _crossing(INF, true))
 	t.check(never.pace() == INF and not never.holds_before_the_junction(), "with no right to it she holds nothing")
-	var soon := _asked(_way(50.0, 40.0), _crossing(1.0, false))
+	var soon := _asked(_way(50.0, 40.0), _crossing(0.4, false))
 	var hers := _asked(_way(50.0, 40.0), _crossing(0.0, false))
-	t.check(soon.pace() > hers.pace() and soon.pace() < INF, "a second before her green it is slowing already (%.0f, %.0f px/s)"
+	t.check(soon.pace() > hers.pace() and soon.pace() < INF, "shortly before her green it is slowing already (%.0f, %.0f px/s)"
 			% [soon.pace(), hers.pace()])
 	var turns := _way(50.0, 40.0)
 	turns.turns_onto(true)

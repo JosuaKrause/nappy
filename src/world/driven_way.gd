@@ -8,6 +8,9 @@ extends RefCounted
 const PLACES_EVERY := 4.0
 
 class Piece extends RefCounted:
+	## What `over()` answers for a piece that never is.
+	const NOWHERE := Vector2(0.0, -1.0)
+
 	var _from: Vector2
 	var _heading: Vector2
 	var _length: float
@@ -38,6 +41,8 @@ class Piece extends RefCounted:
 	func over(ground: Rect2, half: Vector2) -> Vector2:
 		var along := _heading.abs()
 		var reaches := Vector2(along.x * half.x + along.y * half.y, along.y * half.x + along.x * half.y)
+		if _length == 0.0:
+			return Vector2.ZERO if Rect2(ground.position - reaches, ground.size + reaches * 2.0).has_point(_from) else NOWHERE
 		var enters := 0.0
 		var leaves := _length
 		for axis: int in 2:
@@ -46,7 +51,7 @@ class Piece extends RefCounted:
 			var step := _heading[axis]
 			if absf(step) < 0.001:
 				if _from[axis] <= low or _from[axis] >= high:
-					return Vector2(0.0, -1.0)
+					return NOWHERE
 				continue
 			var one := (low - _from[axis]) / step
 			var other := (high - _from[axis]) / step
@@ -56,6 +61,8 @@ class Piece extends RefCounted:
 
 var _pieces: Array[Piece] = []
 var _length := 0.0
+## What the places along its arcs lie in.
+var _arcs := Rect2()
 ## The direction of the street it turns onto out of another, where it does.
 var _turns_onto_up := false
 var _turns_onto_across := false
@@ -67,6 +74,7 @@ func goes_straight(from: Vector2, heading: Vector2, length: float) -> void:
 
 ## One place of an arc, the next `PLACES_EVERY` further on.
 func passes(at: Vector2, heading: Vector2) -> void:
+	_arcs = _arcs.expand(at) if _arcs.position != Vector2.ZERO else Rect2(at, Vector2.ZERO)
 	_pieces.append(Piece.new(at, heading, 0.0, _length))
 	_length += PLACES_EVERY
 
@@ -88,6 +96,13 @@ func touches(touch: VehicleTouch, her: HerGround, road: float) -> bool:
 		if touch.straight_on_until(piece.place(0.0), piece.heading(), her) <= left:
 			return true
 	return false
+
+## The pieces of it a vehicle reaching `half` px from its middle can be over `ground` on: the straight ones, and the places
+## along its arcs where any of those comes near.
+func pieces_near(ground: Rect2, half: float) -> Array[Piece]:
+	if _arcs.position == Vector2.ZERO or _arcs.grow(half).intersects(ground):
+		return _pieces
+	return _pieces.filter(func(piece: Piece) -> bool: return piece.length() > 0.0)
 
 ## How long all of it is, in px.
 func length() -> float:

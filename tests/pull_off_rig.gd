@@ -37,6 +37,10 @@ func warning(met: Dictionary) -> String:
 ## round and the way back at her with time over.
 const RUN_UP_TO := 14.0
 
+## How long a car stands, in seconds, before a run of the rig is over with it standing: the whole run, where a case asks
+## whether it stands for good.
+var stands_at_most := RUN_UP_TO
+
 ## One car of the crowd standing in lane `lane` of the fourth street of that direction on `map`, a map of nothing but
 ## `lattice`'s streets (one made for the run where none is handed in), held there by an event figure in front of it (the
 ## crowd stands for one, `CarStrategy`), with her standing on the road `from_nose` px in front of its nose; then the
@@ -49,7 +53,7 @@ const RUN_UP_TO := 14.0
 ## its line than the strike reaches), each -1 for never; and `closest`, how near its strike box came to her on the way
 ## it drove, in px outside the box, asked at four points between each two ticks (`nearest_the_box_came()`). A run ends
 ## at the strike, once the car is on no turn and she is behind its centre, where nothing it does can reach her, or
-## after `RUN_UP_TO`.
+## once it has stood `stands_at_most`, or after `RUN_UP_TO`.
 func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: bool, lane: int, speed: float,
 		from_nose: float, walks_off: bool, beside := 0.0, way := Way.STRAIGHT, map: CityMap = null,
 		faster := PhysicsTicks.FASTER) -> Dictionary:
@@ -126,6 +130,7 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 		if walks_off:
 			her.global_position = her.global_position.move_toward(off,
 					Tuning.WALK_SPEED * Engine.time_scale / Engine.physics_ticks_per_second)
+		at["stood"] = 0 if car.speed() > 0.0 else int(at.get("stood", 0)) + 1
 		var offset := her.global_position - car.global_position
 		if not at.has("out of its path") and absf(offset.dot(heading.orthogonal())) \
 				> car.shape().rounding_radius() + Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS:
@@ -136,7 +141,7 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 			at["drives"] = ticks
 		if at.has("moves") and not car.is_turning() and offset.dot(car.heading()) < 0.0:
 			at["past her"] = ticks
-		return at.has("strike") or at.has("past her")
+		return at.has("strike") or at.has("past her") or int(at["stood"]) >= PhysicsTicks.ticks_for(stands_at_most)
 	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(RUN_UP_TO), faster, each)
 	map.unlist_move(figure)
 	crowd.use_player(null)

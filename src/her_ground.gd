@@ -49,9 +49,10 @@ func seconds_to_reach(way: float, toward: Vector2, going := Vector2.ZERO) -> flo
 	var pace := clampf(going.dot(toward), 0.0, Tuning.RUN_SPEED)
 	if _reaches_in(0.0, turned, pace) >= way:
 		return 0.0
-	# Between now and when her body alone is there at a run from a stand: what she covers only grows.
-	var soonest := 0.0
-	var latest := Tuning.RUN_SPEED / Tuning.ACCELERATION + way / Tuning.RUN_SPEED
+	# What she covers only grows, and turning adds no more than the rest of her reach: between when she would be there facing
+	# that way already and when her ground is there as she faces now.
+	var soonest := _seconds_to_cover(way - reach(), pace)
+	var latest := _seconds_to_cover(way - _reaches_in(0.0, turned, pace), pace)
 	for _halving in HALVINGS:
 		var middle_of_it := (soonest + latest) * 0.5
 		if _reaches_in(middle_of_it, turned, pace) >= way:
@@ -60,8 +61,20 @@ func seconds_to_reach(way: float, toward: Vector2, going := Vector2.ZERO) -> flo
 			soonest = middle_of_it
 	return soonest
 
-## How often `seconds_to_reach()` halves the time it looks in: to less than a thousandth of a second.
-const HALVINGS := 10
+## How often `seconds_to_reach()` halves the time it looks in, which is no longer than she takes for her stroller's length:
+## to about two thousandths of a second.
+const HALVINGS := 6
+
+## How long her middle takes for `way` px, going at `pace` to begin with and speeding up to a run; nothing for a way behind
+## her.
+func _seconds_to_cover(way: float, pace: float) -> float:
+	if way <= 0.0:
+		return 0.0
+	var speeding := (Tuning.RUN_SPEED - pace) / Tuning.ACCELERATION
+	var covered := (pace + Tuning.RUN_SPEED) * 0.5 * speeding
+	if way >= covered:
+		return speeding + (way - covered) / Tuning.RUN_SPEED
+	return (sqrt(pace * pace + 2.0 * Tuning.ACCELERATION * way) - pace) / Tuning.ACCELERATION
 
 ## How far toward somewhere `turned` radians off the way she faces her ground reaches in `seconds`, from where her middle
 ## is now, going there at `pace` to begin with.
