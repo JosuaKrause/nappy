@@ -8,7 +8,7 @@ extends RefCounted
 ##   next, with no growing and no fading.
 ## - **It shuts before anybody sets off** *(inbox #2659 in silky-bison: "also the door should close before they start
 ##   running")*: it begins to shut once they are outside (`shuts_after()`), and nobody runs or walks off before it is shut
-##   (`shut_by()`); a raised hand may go up while it shuts. Back in by the same order: it opens, they are in, it shuts, and
+##   (`shut_by()`); a raised hand may be up while it shuts. Back in by the same order: it opens, they are in, it shuts, and
 ##   only then the vehicle drives on.
 ## - **Nobody is in neither place and nobody in both** (`is_outside()`): whoever is seen in the vehicle sits there behind the
 ##   open door too, and the picture in which they stand outside is the first with the seat empty. Back in, the other way round
