@@ -2,7 +2,7 @@
 
 **What the player gets:** kitchens, bathrooms, bedrooms, living rooms and offices behind the windows,
 each in several looks, with kitchens and bathrooms mostly over each other. What moves behind a window
-is the entry busy-goose's (now and then something moves behind a window).
+is the entry busy-goose's (something moves behind a window).
 
 **The player's words it rests on:** "Actually kitchen and bathrooms would be stronger since they need
 water access which is defining the line. Bedrooms and living rooms and offices would be weaker" and

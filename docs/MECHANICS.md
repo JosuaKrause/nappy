@@ -1841,7 +1841,9 @@ Each day runs for `Tuning.day_length()`'s length of in-game dusk — `DAY_LENGTH
 an ordinary day, `CURFEW_DAY_LENGTH_SECONDS` (180 s) once curfew starts (day 6 on) — and is aimed
 at being won in about a third of that.
 Running out is a day loss. The timer is shown as a light-level shift rather than a number,
-with an explicit clock in the HUD corner, `m:ss` through `RunState.format_clock_seconds()`.
+with an explicit clock in the HUD corner, `m:ss` through `RunState.format_clock_seconds()`. The street
+lamps come on as the clock passes its middle (`StreetLamps.LIT_BELOW_DAYLIGHT`; docs/CITY.md, "A street
+lamp stands at one corner"), and nothing she does or feels depends on them.
 
 **The day's clock is frame locked** (inbox #866 in minty-dolphin): it counts down one 30 Hz physics
 tick at a time, on the same ticks the run clock below counts — a tick on which she walked the day,
@@ -2179,7 +2181,7 @@ Nothing in it has power: the wall lamps and the chandeliers are drawn unlit, and
 is multiplied by one light, her included (`InteriorScene._lighting_at()`) — a cold gloom in the
 hallways and the lobby, darker in the windowless basement, and the red of the emergency lighting in
 the two stairwells. The light changes only when she changes part, which is under a door's fade to
-black. The city she walks out into is the same night, with every window and traffic light dark
+black. The city she walks out into is the same night, with every window, street lamp and traffic light dark
 from its first frame (docs/CITY.md, "The power station").
 
 **The night outside is light and noise, and they are separate things.** Every

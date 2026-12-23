@@ -48,9 +48,6 @@ const CAR_ACCELERATE := 150.0
 ## into a moving car's lane hears its horn later or not at all.
 const HORN_WIDTHS := 2.0
 
-## How long a car takes to notice that she has stepped off the curb, in seconds (`WayPastHer`).
-const NOTICES_WITHIN := WayPastHer.NOTICES_WITHIN
-
 ## The speed a car stands from at once when she could be in its way, in px/s: a px a tick, so slow that nobody sees it
 ## stop dead. It goes past her at least this fast or not at all: braking down to nothing beside her instead, it takes ten
 ## seconds and more over a crosswalk she stands near the edge of, and the street behind it waits for as long.

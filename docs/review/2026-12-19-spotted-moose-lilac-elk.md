@@ -1,6 +1,6 @@
 # spotted-moose — Do the street lamps look right, and are there too many? · 2026-12-20
 
-A street lamp stands at one corner of nearly every ordinary crossing. She walks through it, as through a street tree. They are dark for now; the next step lights them at dusk.
+A street lamp stands at one corner of nearly every ordinary crossing. She walks through it, as through a street tree. They are lit once half the day's light is gone.
 
 ![She walks behind a lamp, turns, and comes back in front of it](../evidence/spotted-moose-a-lamp-at-every-crossing-2026-12-20/through-a-lamp.gif)
 
