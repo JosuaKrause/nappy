@@ -175,6 +175,9 @@ var _daylight: CanvasModulate
 ## How many times a day more of the city's windows light up, and the step of the light they last did at.
 const _LIGHT_STEPS := 12.0
 var _windows_lit_for := -1.0
+## Whether the street lamps are lit and how strong their light is, which each of them hears
+## (`_spawn_street_lamps()`).
+var _street_lamps := StreetLamps.new()
 ## The light of the day (`set_daylight()`) and how far a blast lifts it (`light_the_sky()`), which
 ## the daylight's colour is made of (`_show_the_light()`).
 var _light_of_the_day := Color.WHITE
@@ -478,6 +481,7 @@ func set_daylight(fraction: float) -> void:
 		_windows_lit_for = step
 		for building in _buildings:
 			building.show_daylight(step)
+	_street_lamps.use_daylight(fraction)
 
 ## **The sky lit by a blast**, `level` of the way from the day's own light to
 ## `Palette.ESCAPE_FLASH_LIGHT`, the light a hallway of the escape's building lifts to while its
@@ -658,9 +662,14 @@ func _spawn_street_lamps() -> void:
 	for standing in _map.fixtures().of_kind(Fixture.Kind.STREET_LAMP):
 		if not _recipe_contains(standing.place()):
 			continue
-		var lamp := FixtureSprite.new(standing, _atlas, _scenery_drawer)
+		var lamp := FixtureSprite.new(standing, FixtureKinds.of(standing.kind()), _atlas, _scenery_drawer)
 		add_entity(lamp)
 		scenery.register(lamp.residence())
+		_street_lamps.glowing.connect(lamp.shine)
+
+## Overrides CityDressing.street_lamps.
+func street_lamps() -> StreetLamps:
+	return _street_lamps
 
 ## Hides the street tree in every pit today's plan emptied, and shows every other one — so the
 ## tree lying across a closed street is the one missing from the row beside it.
@@ -708,6 +717,7 @@ func start_the_signals(into_the_cycle: float, dark: bool) -> void:
 	_signals.advance(into_the_cycle)
 	if dark:
 		_signals.use_power(false)
+		_street_lamps.switch_power(false)
 
 ## What is on the far side of the streets that run along the boundary.
 ##
