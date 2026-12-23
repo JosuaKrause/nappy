@@ -389,6 +389,10 @@ static func _refusal_name(refusal: int) -> String:
 			return "-"
 		CarStrategy.TurnRefusal.LANDING_TAKEN:
 			return "landing-taken"
+		CarStrategy.TurnRefusal.SHE_IS_THERE:
+			return "she-is-there"
+		CarStrategy.TurnRefusal.NOT_OVER_YET:
+			return "not-over-yet"
 		CarStrategy.TurnRefusal.OUT_OF_SIGHT:
 			return "out-of-sight"
 		CarStrategy.TurnRefusal.PAST_THE_BLOCKAGE:

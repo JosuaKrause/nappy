@@ -684,9 +684,8 @@ kerb. A car drives down the middle of its half of the road, 32px from the kerb o
 asserts it, because a box that reached the
 pavement would kill people who never stepped off it and would look exactly like a fair death.
 
-**The one manoeuvre that puts a car's body over a kerb is an about-face in a street**, and it cannot
-kill anybody standing there: a strike only counts while she is on a road tile, which is the same
-kerb read from her side. See "How a car turns".
+**No manoeuvre puts a car's body over a kerb**, an about-face in a street included, and a strike only counts while she is
+on a road tile, which is the same kerb read from her side. See "How a car turns".
 
 ### The zebra is a negotiation
 
@@ -780,8 +779,8 @@ parameter, and where the arc may lie fixes it: it begins and ends inside the jun
 at. The near-side arm takes the tightest circle the streets have, the distance of the nearer of the two
 directions' lanes from its own kerb (`StreetLattice.tightest_turn()`): 32px, a street running up's. The
 far-side arm is a circle of 51.75px of ground there for a crowd car and of 70 for an event's, whose corners are laid for a
-shorter vehicle (`VehicleFootprint.EVENTS_VEHICLE_TURNING`), and an about-face is half the ground between the two
-lanes with no choice in it at all. `Tuning.CAR_TURN_SPEED` (60px/s of ground) is the speed the arc is
+shorter vehicle (`VehicleFootprint.EVENTS_VEHICLE_TURNING`). An about-face in a junction is half the ground between the two
+lanes, and one in the street the circle that keeps the whole car between the two curbs. `Tuning.CAR_TURN_SPEED` (60px/s of ground) is the speed the arc is
 taken at — 0.84s in the tightest quarter turn, where the 130px/s cruise would be through it in 0.39s —
 and the approach eases toward it from the moment the car knows it is turning.
 
@@ -795,7 +794,9 @@ the same way as it straightens, so the same arm is done turning half a body shor
 footprint, and it is validated against the pavement, closures, seals, walls, precinct paving and the
 edge of the map; the lane the car lands in must have a car's length free, and that place is *held*
 for every frame of the manoeuvre so nothing else turns or recycles into it; and there must be road
-past the end of the arc for the car to leave by. A turn that fails any of those is not taken, and
+past the end of the arc for the car to leave by. Where the street a car leaves ends at the junction, as at the city's
+edge, its nose would come 3px over the sidewalk ahead as it swings round into the far lane, so there it ends its turn a few px
+nearer the middle of the road it joins (`CarStrategy._try_an_arm()`), and a half turn there begins that much sooner. A turn that fails any of those is not taken, and
 the separation pass is never asked to repair one — `Crowd.space_out_the_traffic()` refuses to slide
 a car that is on an arc.
 
@@ -832,12 +833,18 @@ stops with precisely the arc's own length in front of it finds its own turn refu
 
 Three places a turn can happen, in order of preference: the arm the car picked, the other arm, an
 about-face in the middle of the junction box, and — only when a barrier leaves it no junction to
-reach — an about-face in the street. **That last one is the one manoeuvre whose swept body crosses a
-kerb**, and it is a fact about the city rather than a concession: a half turn between the two lanes
-of one road is as wide as they are apart, and a car's corners then reach past both kerbs: by up to 6.8px on a street
-running up the screen and by a third of one on a street running across. The
-alternative manoeuvre is a three-point turn, and the traffic has no reverse gear. Every hard blocker
-is still refused, so a car turning round in a dead end never touches what it stopped for.
+reach — an about-face in the street. **No turn takes any part of a car over a kerb, that one included**: from its lane's
+line its corners would come up to 6.8px past both kerbs of a street running up the screen, so it comes over toward the
+middle of the road before it (`CarTurn.over_in_the_street()`: 10px there, a px over the yellow line, and hardly more than 1 on a
+street running across), turns on the tighter circle round the middle, lands as far over and steers back to its lane as it
+drives on. What shuts the road can come up so close before a car that it has no road left to come over in; it stands then
+until that goes, or until nobody sees it go. Every hard blocker is refused too, so a car turning round in a dead end never
+touches what it stopped for.
+
+**It never turns round into her.** The turn brings a car's corners to the very kerb, and somebody who stands at the edge
+reaches out over it with her stroller. So a car does not begin one while she stands where it would come within 3px of her
+however she turns her stroller, about 25px behind the kerb, or walks there (`CarStrategy._would_turn_into_her()`): it stands
+short of it for as long as she does, with its queue behind it. And one already on its arc stands before she and it meet.
 
 **And a car that finds no arc this frame waits, because most of the reasons an arc is refused go
 away on their own.** The lane a half turn lands in is the other side of the car's own carriageway

@@ -560,14 +560,16 @@ func _test_a_car_turns_round_short_of_a_shut_road(t: TestRunner) -> void:
 				nearest = maxf(nearest, (car.position + TheCar.footprint().place_in_it(nose, corner)).dot(way))
 			off_the_road += int(not body_is_on_the_road(map, car))
 			came_back = came_back or (not car.is_turning() and car.heading().is_equal_approx(-way))
-			if came_back:
+			# It turns nearer the middle of the road than the lanes' lines, and has steered over to its own by here.
+			if came_back and (car.position - row[0] as Vector2).dot(way) < 0.0:
 				break
 		var back := (Vector2(1392, 0) if way == Vector2.DOWN else Vector2(1328, 0) if way == Vector2.UP
 				else Vector2(0, 1776) if way == Vector2.RIGHT else Vector2(0, 1824))
 		var across := Vector2(absf(way.y), absf(way.x))
 		t.check(came_back and absf((car.position - back).dot(across)) < 0.5, "driving %s at a shut road it comes back in the other lane: at %s" % [way, car.position])
-		# It leaves half its own length more than its half turn needs, and the margin its brake aims short by.
-		var spare := TheCar.half_length(way) + CarStrategy.TURN_ROOM_MARGIN
+		# It leaves half its own length more than its half turn needs, the margin its brake aims short by, and the 5 px
+		# its circle nearer the middle takes less than the one between the two lines, which the brake leaves room for.
+		var spare := TheCar.half_length(way) + CarStrategy.TURN_ROOM_MARGIN + 5.0
 		t.check(nearest <= float(row[4]) and nearest > float(row[4]) - spare,
 				"driving %s it turns in what is left of the road, and comes to %.1f of the %.0f it is shut at"
 				% [way, absf(nearest), absf(row[4])])

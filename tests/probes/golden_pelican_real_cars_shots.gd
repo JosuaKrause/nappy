@@ -11,6 +11,8 @@ extends RefCounted
 ## - `far` and `near`: a car that turns at a junction, across the road it meets and into the arm at its own curb;
 ## - `curb`: her at the very edge of the curb at a crosswalk, along a street running up the screen, and two cars that come
 ##   down it, a picture every third frame, `SECONDS` (7) of them;
+## - `round`: a car that turns round in the middle of a block running up the screen, before a road shut just below it, and
+##   her beside it on the sidewalk;
 ## - `traffic`: the day's own traffic at a corner of the main road, a picture every third frame, ten seconds of them.
 ##
 ##     SCENE=up SHOTS=<folder> godot --path . --resolution 1280x720 --fixed-fps 60 \
@@ -47,6 +49,8 @@ func run(t: TestRunner) -> void:
 			await _one_turns(t, scene == "far")
 		"curb":
 			await _at_the_curb(t)
+		"round":
+			await _one_turns_round(t)
 		"traffic":
 			await _traffic(t)
 	booted.free_all()
@@ -103,6 +107,23 @@ func _at_the_curb(t: TestRunner) -> void:
 		_car(true, junction.x, 1.0, before - 210.0 - behind)
 	var seconds := int(OS.get_environment("SECONDS")) if OS.has_environment("SECONDS") else 7
 	await _shoot(t, "curb", 0, seconds * 60, 3)
+
+## A car that drives down the block after the junction to where the road is shut a little past its middle, and her on the
+## sidewalk of its lane there, far enough behind the curb for it to turn.
+func _one_turns_round(t: TestRunner) -> void:
+	var junction := _junction()
+	var up := _city.map().lattice().up()
+	var across := _city.map().lattice().across()
+	var middle := (across.start_px(junction.y) + across.width_px() + across.start_px(junction.y + 1)) * 0.5
+	var curb := up.start_px(junction.x) + up.px_of(up.road_start())
+	await _stand_her(t, Vector2(curb - 34.0, middle), Vector2.DOWN)
+	_crowd.clear()
+	var shut: Array[Vector2i] = []
+	for lane in up.road_lanes():
+		shut.append(_city.map().world_to_tile(Vector2(CrowdLanes.lane_centre(up, junction.x, lane), middle + 90.0)))
+	_city.map().obstruct_tiles(987654, shut)
+	_car(true, junction.x, 1.0, middle - 260.0)
+	await _shoot(t, "round", 0, 360, 6)
 
 ## Her at the corner of the main road and a street across it, with whatever the day drives there.
 func _traffic(t: TestRunner) -> void:

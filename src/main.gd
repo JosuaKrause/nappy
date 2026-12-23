@@ -555,6 +555,7 @@ func _ready() -> void:
 	_day = DayController.new()
 	_day.name = "Day"
 	_day.set_invincible(config.is_invincible())
+	_day.set_daylight_at_the_start(config.daylight())
 	add_child(_day)
 	_pauses_with_the_game(_day)
 	_day.setup(_run)
@@ -948,7 +949,10 @@ func _build_the_city(dark_from_the_start := false) -> void:
 	# The tutorial's walks, each read once as a route from the ground the generator laid on the run's
 	# city and handed down in the city, which hands each day its own.
 	_city.use_tutorial_walks(TutorialWalks.on(map))
+	# The city takes the one page it holds for itself alone, what moves behind its windows, as it is built.
+	_sitting.atlas().open_loading_window(AtlasLibrary.MOMENT_ESCAPE if dark_from_the_start else AtlasLibrary.MOMENT_STARTUP)
 	_city.build(_rows, map)
+	_sitting.atlas().close_loading_window()
 	_city_simulation = _simulation_builder().in_the_city(_city, _city.map(), _city.navigator(),
 			_city.streets(), _city.traffic_signals(), _city.buildings(), _run, dark_from_the_start)
 

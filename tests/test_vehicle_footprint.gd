@@ -6,6 +6,7 @@ const AT := Vector2(500.0, 300.0)
 
 func run(t: TestRunner) -> void:
 	_test_the_box_in_front_ends_at_its_nose_and_its_sides(t)
+	_test_it_says_how_far_somebody_is_from_it(t)
 	_test_a_vehicle_still_drawn_is_the_same_at_every_heading(t)
 	_test_the_crowds_car_is_as_big_as_its_pictures(t)
 
@@ -25,6 +26,20 @@ func _test_the_box_in_front_ends_at_its_nose_and_its_sides(t: TestRunner) -> voi
 				"and driving on it sweeps %.1fpx to its side, no further" % half.y)
 	t.check(car.half_length(true) < car.half_length(false) and car.half_width(true) > car.half_width(false),
 			"it is seen shorter and wider heading up the screen than across it")
+
+## A place of its side, its bumper and its corner, moved straight out from its middle, is that far from it or less, and
+## moved in is inside it, at every heading.
+func _test_it_says_how_far_somebody_is_from_it(t: TestRunner) -> void:
+	var car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+	for step in 16:
+		var heading := Vector2.RIGHT.rotated(TAU * step / 16.0)
+		for share: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP, Vector2.ONE, Vector2(1, -1), Vector2(-0.4, 1.0)]:
+			var edge := car.place_in_it(heading, share)
+			var beyond := car.distance_to(AT, heading, AT + edge + edge.normalized() * 5.0)
+			t.check(absf(car.distance_to(AT, heading, AT + edge)) < 0.01 and beyond > 1.0 and beyond < 5.01
+					and car.distance_to(AT, heading, AT + edge - edge.normalized()) < 0.0,
+					"heading %s its edge at %s is where it ends (5 px out is %.2f off)" % [heading, share, beyond])
+	t.check(is_equal_approx(car.distance_to(AT, Vector2.UP, AT + Vector2(33.2, 10.0)), 10.0), "33.2 px beside its line is 10 px off its side")
 
 func _test_a_vehicle_still_drawn_is_the_same_at_every_heading(t: TestRunner) -> void:
 	var drawn := VehicleFootprint.drawn_at(GroundShape.segment(11.0, 15.0))

@@ -39,6 +39,14 @@ func gap(at: Vector2, heading: Vector2, her: HerGround) -> float:
 		least = minf(least, _gap_to(_seen_from(at, heading, circle), circle.z, core))
 	return least
 
+## The same with its ground exactly as seen at a heading between up the screen and across it, corners and all
+## (`VehicleFootprint.distance_to()`): dearer, and asked where a turn takes it by somebody at the curb.
+func gap_in_a_turn(at: Vector2, heading: Vector2, her: HerGround) -> float:
+	var least := INF
+	for circle in her.circles():
+		least = minf(least, _footprint.distance_to(at, heading, Vector2(circle.x, circle.y)) - circle.z)
+	return least
+
 ## Which side of it she touches; its front or side where one part of her touches that and another its back.
 func side_touched(at: Vector2, heading: Vector2, her: HerGround) -> Touched:
 	var found := Touched.NONE

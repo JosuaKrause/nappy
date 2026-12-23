@@ -117,32 +117,11 @@ func turned_out_by(t: TestRunner, map: CityMap, from: Vector2, way: Vector2, ope
 	free_crowd(crowd)
 	return stands
 
-## Whether every part of a car's body, the ground it stands on (`VehicleFootprint`), is over a road or a crosswalk. **In a
-## half turn in the street, and in no other turn, a corner may be past the curb**, by what its circle between the two lanes
-## leaves no room for (`_half_turn_passes_the_curb_by()`): the last resort before a barrier, which no road holds whole.
+## Whether every part of a car's body, the ground it stands on (`VehicleFootprint`), is over a road or a crosswalk.
 static func body_is_on_the_road(map: CityMap, car: CrowdAgent) -> bool:
-	var turn := car.lane().turn()
-	var vertical := car.lane().is_vertical()
-	var middle := car.lane().street().middle_px(car.lane().corridor_index())
-	var passes := _half_turn_passes_the_curb_by(map, car.lane().street()) \
-			if turn != null and turn.is_about_face() and turn.junction_box().x < 0 else 0.0
 	for along: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 		for across: float in [-1.0, 0.0, 1.0]:
 			var place := car.position + TheCar.footprint().place_in_it(car.heading(), Vector2(along, across))
-			if Tile.is_road(map.tile_at(map.world_to_tile(place))):
-				continue
-			var toward_the_middle := passes * signf(middle - (place.x if vertical else place.y))
-			if passes == 0.0 or not Tile.is_road(map.tile_at(map.world_to_tile(
-					place + CarTurn.world(vertical, 0.0, toward_the_middle)))):
+			if not Tile.is_road(map.tile_at(map.world_to_tile(place))):
 				return false
 	return true
-
-## How far past the curb of `street` the furthest corner of a car comes in a half turn between its two lanes: 6.8 px on
-## the game's streets running up the screen, 0.3 on those running across.
-static func _half_turn_passes_the_curb_by(map: CityMap, street: StreetSection) -> float:
-	var ground := map.ground_rule().drawn()
-	var vertical := street.runs_up()
-	var lanes := street.road_lanes()
-	var radius := ground.length_of_seen(not vertical, street.lane(lanes[1]).line() - street.lane(lanes[0]).line()) * 0.5
-	var corner := Vector2(TheCar.footprint().half_length(false), radius + TheCar.footprint().half_width(true)).length()
-	return maxf(0.0, ground.seen_length(not vertical, corner) - street.road_px() * 0.5)
