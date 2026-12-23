@@ -735,7 +735,7 @@ The rules, and they are separable:
 - **Where a light decides, standing at the curb is no wish to cross**, at the side street's crosswalk of that corner as well
   as the main road's: her light tells her when. Walking to the road and being on it are.
 - **Where her stroller, turned to the road, would be in a car's way, that lane waits for as long as she stands there**, at the
-  very edge of the curb. She looks like somebody about to cross.
+  very edge of the curb, over the main road from her green on. She looks like somebody about to cross.
 - **The approach is shaped by `CAR_ZEBRA_APPROACH_BRAKE`, not by `CAR_BRAKE`.** The gentle rate
   is what makes the easing begin as the crossing comes into sight; `CAR_BRAKE` stays in reserve
   for the emergency. Shaping it with the hard brake makes the onset of braking and the commit

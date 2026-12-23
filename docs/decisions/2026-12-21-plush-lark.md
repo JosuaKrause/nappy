@@ -27,7 +27,7 @@ The player, after playing the trial of the bigger city: "cars indefinitely stay 
 | the power out | 2048 | 111 | **24** | 244 | 62 |
 | all | 13152 | 395 | **52** | 943 | 184 |
 
-- Where she has the right, over an ordinary street and on her green, no car strikes her. The 27 touches there are of her walking into the side of a car that is stopping.
+- Where she has the right, over an ordinary street and on her green, no car strikes her. A front or a side still moving at 20 px/s or more touches her there in 27 cases of 4,960 (343 on `main`), none a strike; they were not looked into one by one.
 - **By a car that had stood near her**: `main` 25, here 4, all of them where she steps out with no right (on her red, or over the dark main road), into a car already on its way.
 - **No cell has more strikes than `main`.** With 16 cases a cell, five of the cells had one more; asked 200 times each on both trees they have 26 to 31, 2 to 7, 5 to 13, 13 to 19 and 8 to 19, this against `main`.
 
