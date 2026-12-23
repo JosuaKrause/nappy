@@ -253,28 +253,25 @@ CAGES = "curly-marten-cages-round-the-cooling-machines-2026-12-22"
 CARVED_STONE = "sandy-penguin-carved-stone-on-public-buildings-2026-12-22"
 SIGNS = ("sprout", "two_birds", "closed_eye")
 SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
-ROOMS = (
-    *("dark_plant", "dark_cat", "dark_flowers"),
-    *("lit_lamp", "lit_kitchen", "lit_books", "lit_blind", "lit_flowers", "lit_shutters"),
-)
-# The rooms that came after those: twelve, each lit and dark, the other light of what `ROOMS` has in one alone, and the
-# shutters and the drawn curtains in the dark, as the same model as their lit pictures.
-MORE_ROOMS = (
-    *(
-        f"{light}_{room}"
-        for light in ("lit", "dark")
-        for room in (
-            *("kitchen_tiles", "kitchen_cafe", "bath_bottles", "bath_towel", "bath_ribbed", "living_sofa"),
-            *("living_tv", "bedroom_lamp", "bedroom_sheer", "bedroom_child", "study_map", "office_blind"),
-        )
-    ),
-    *("dark_lamp", "dark_kitchen", "dark_books", "dark_blind", "dark_flowers_lamp"),
-    *("dark_shutters", "dark_drawn"),
-    *("lit_plant", "lit_cat", "lit_drawn", "lit_flowers_cat"),
+COVERED = ("dark_cat", "dark_flowers", "lit_blind", "lit_shutters")
+# The other light of those covered windows, and the shutters and the drawn curtains in the dark, as the same model as their
+# lit pictures.
+MORE_COVERED = ("dark_blind", "dark_shutters", "dark_drawn", "lit_cat", "lit_drawn", "lit_flowers")
+# The rooms, each modelled whole: those of a bay and those of two, whose second window is `_other`, both ways round.
+HOMES = (
+    *("kitchen", "kitchen_table", "bathroom", "bathroom_tub", "bedroom_small", "study"),
+    *(f"{room}{which}" for room in ("living", "lounge", "bedroom") for which in ("", "_other")),
 )
 MORE_WINDOWS = (
-    *(f"window_{room}{bars}" for room in MORE_ROOMS for bars in ("", "_bars")),
-    *("window_tall_dark_lamp", "window_tall_lit_plant"),
+    *(f"window_{room}{bars}" for room in MORE_COVERED for bars in ("", "_bars")),
+    *(
+        f"window_{light}_{room}{way}{bars}"
+        for room in HOMES
+        for way in ("", "_mirrored")
+        for light in ("lit", "dark")
+        for bars in ("", "_bars")
+    ),
+    *(f"window_tall_{light}{which}" for light in ("lit", "dark") for which in ("", "_other")),
 )
 # The windows with a cooling machine, bare for an upper floor and in each cage of a ground floor, and the machine that
 # goes through the wall.
@@ -295,8 +292,8 @@ FRONT_PARTS = (
     "bricks",
     *(f"door_{which}" for which in ("green", "black", "blue", "steel", "burnt")),
     "portico",
-    *(f"window_{room}{bars}" for room in ROOMS for bars in ("", "_bars")),
-    *(f"window_{which}" for which in ("sealed", "tall_dark", "tall_lit", "tall_burnt")),
+    *(f"window_{room}{bars}" for room in COVERED for bars in ("", "_bars")),
+    *(f"window_{which}" for which in ("sealed", "tall_burnt")),
     *(f"window_burnt{end}" for end in ("", "_bars", "_top")),
     *(f"escape_{which}" for which in ("a", "b", "landing_a", "landing_b", "roof")),
     *(f"{strip}{end}" for strip in ("plinth", "pipe", "pipe_on") for end in ("", "_burnt")),

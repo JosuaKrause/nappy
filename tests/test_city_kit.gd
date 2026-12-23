@@ -57,7 +57,7 @@ func _every_part() -> Array[CityKit.Part]:
 	parts.append_array(_ground_floor_windows())
 	for within_reach: bool in [false, true]:
 		for burnt: bool in [false, true]:
-			parts.append(CityKit.wall_machine(CityKit.WindowLook.DARK_PLANT, within_reach, burnt))
+			parts.append(CityKit.wall_machine(CityKit.WindowLook.DARK_KITCHEN, within_reach, burnt))
 	for which: CityKit.Escape in CityKit.Escape.values():
 		parts.append(CityKit.escape(which))
 	for burnt: bool in [false, true]:
@@ -310,7 +310,7 @@ func _test_strips_and_bricks_meet_themselves(t: TestRunner) -> void:
 			"the bricks are whole bays by whole floors, standing on the line")
 
 func _test_a_sheet_hangs_where_there_is_room(t: TestRunner) -> void:
-	var window := CityKit.window(CityKit.WindowLook.DARK_PLANT, true)
+	var window := CityKit.window(CityKit.WindowLook.DARK_KITCHEN, true)
 	t.check(CityKit.a_sheet_fits_between(window, window), "a sheet hangs between two windows")
 	t.check(CityKit.a_sheet_fits_between(window, CityKit.portico()), "and between a window and a portico")
 	for door in _doors():
@@ -463,7 +463,7 @@ func _test_a_house_cuts_what_it_lays_at_its_ends(t: TestRunner) -> void:
 ## side of it and off the ledge, a pier and what stands at the ledge off the windows of the two bays, and all of
 ## it off a sheet on the ground floor, on a house of one floor too, where the ledge is over that floor.
 func _test_carved_stone_leaves_room(t: TestRunner) -> void:
-	var window := CityKit.window(CityKit.WindowLook.DARK_PLANT, false)
+	var window := CityKit.window(CityKit.WindowLook.DARK_KITCHEN, false)
 	for burnt: bool in [false, true]:
 		var pier := _reach_of(CityKit.pier(true, burnt), SURE)
 		t.check(-pier.position.x <= window.bare_east() and pier.end.x <= window.bare_west(),
@@ -537,7 +537,7 @@ func _test_the_notched_edge_goes_round_a_roof(t: TestRunner) -> void:
 						"and goes down to where the side's own tiles end")
 
 func _test_what_stands_behind_a_landing_leaves_it_free(t: TestRunner) -> void:
-	var plain := _reach_of(CityKit.window(CityKit.WindowLook.DARK_PLANT, false), SURE).end.y
+	var plain := _reach_of(CityKit.window(CityKit.WindowLook.DARK_KITCHEN, false), SURE).end.y
 	var some := 0
 	for look: CityKit.WindowLook in CityKit.WindowLook.values():
 		if CityKit.stands_behind_an_escape(look):
@@ -569,7 +569,7 @@ func _test_a_cage_is_round_a_machine_alone(t: TestRunner) -> void:
 ## row of wall free of both. So none stands under a window whose sill comes down into its place, and one stands under
 ## every other.
 func _test_a_machine_in_the_wall_is_clear_of_the_windows(t: TestRunner) -> void:
-	var usual := CityKit.WindowLook.DARK_PLANT
+	var usual := CityKit.WindowLook.DARK_KITCHEN
 	var some := 0
 	var none := 0
 	for within_reach: bool in [false, true]:

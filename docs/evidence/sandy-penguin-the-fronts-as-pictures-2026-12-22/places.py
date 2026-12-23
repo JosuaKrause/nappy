@@ -11,7 +11,8 @@ was modelled in, 0 for a sheet and a sign, and left out for her steps and garden
 `openings`, the holes of the wall it fills as (x, y, width, height) from the ground point, y down the screen. A sheet's
 and a sign's ground point is under its middle. A shop's openings are its door and its window, and a portico's is what
 one sees between its columns, since its own hole in the wall lies behind the beam and the steps. A window with a room behind it has
-its `room` too: the model it is rendered from, whatever its light, so the two pictures of one room have the same.
+its `room` too: the model it is rendered from, whatever its light, so the two pictures of one room have the same. A room
+modelled whole has the `bay` of that window as well, which of the room's windows it is from the west.
 """
 
 import argparse
@@ -42,9 +43,14 @@ from drawing import C, S  # noqa: E402
 from fronts import BAY, HouseDoor  # noqa: E402
 
 FLOOR = 64
+# The rooms of the first fronts, whose things stood where they are seen; `homes.py` models whole ones.
+OLD_ROOMS = (
+    *("window_dark_plant", "window_lit_lamp", "window_lit_kitchen", "window_lit_books", "window_lit_flowers"),
+    *("window_tall_dark", "window_tall_lit"),
+)
 # The folder of the first fronts has two gardens and her door in another light; the ground's are taken.
 # The first cooling machines are not taken either: `cages.py` has others.
-NOT_TAKEN = ("yard_", "her_door_", "window_dark_cooler")
+NOT_TAKEN = ("yard_", "her_door_", "window_dark_cooler", *OLD_ROOMS)
 # What a window with a room behind it is called, which the boarded up, the broken and the burnt ones are not.
 ROOMS = ("window_lit_", "window_dark_", "window_tall_lit", "window_tall_dark")
 
@@ -111,7 +117,7 @@ def under_its_middle(foot):
     return {"ground_point": [foot[0] + round(make.MIDDLE), foot[1]], "bays": 0, "openings": []}
 
 
-def of_part(name, build, west, foot, size):
+def of_part(name, build, west, foot, size, told=True):
     line = next((rows for part, rows in (make.OVER | cages.OVER).items() if name.startswith(part)), 0)
     place = {"ground_point": [-west, size[1] + foot - line]}
     if name.startswith("poster_"):
@@ -124,7 +130,7 @@ def of_part(name, build, west, foot, size):
     else:
         openings = [seen(*hole, floor=line) for hole in holes]
     place |= {"bays": bays, "openings": openings}
-    return place | {"room": room_behind(build)} if name.startswith(ROOMS) else place
+    return place | {"room": room_behind(build)} if told and name.startswith(ROOMS) else place
 
 
 def main():
@@ -134,10 +140,13 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="the folder places.json goes to")
     options = parser.parse_args(argv)
     parts = make.PARTS | missing.windows() | missing.burnt_under_the_ledge() | missing.portico()
-    parts |= {name: part for name, (part, _light) in rooms.parts().items()}
+    parts |= {name: window.part() for name, window in rooms.covered().items()}
     sheets = {f"poster_{kind}": (None, 16, 18, (32, 36)) for kind in posters.KINDS} | missing.torn_sheets(None)
     places = {name: of_part(name, *part) for name, part in (parts | sheets).items() if not name.startswith(NOT_TAKEN)}
     places |= {name: of_part(name, *part) for name, part in cages.parts().items()}
+    for name, view in rooms.views().items():
+        alone = make.bay(None, view.kind.hole(make.MIDDLE, 1))
+        places[name] = of_part(name, alone, *make.WINDOW, told=False) | {"room": view.room, "bay": view.bay}
     signs = {name: how for name, how in make.SIGNS.items() if how[0] == "wall"} | missing.signs()
     for name, (_what, which, _pair) in signs.items():
         places[name] = under_its_middle(graffiti.place(which)[1])

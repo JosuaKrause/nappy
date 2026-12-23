@@ -1,20 +1,12 @@
-"""Models whole rooms behind the houses' windows, and renders what one happens to see of them from the street.
-
-Run by Blender, with no window and nothing installed beside it, from the root of the repository:
-
-    blender --background --factory-startup --threads 8 --python-exit-code 1 \
-        --python proper_rooms.py -- --out DIR [--only NAME ...] [--down N] [--windows] [--bars] [--samples N] [--card]
+"""The rooms behind the houses' windows, one class a room, each modelled whole. `rooms.py` renders them; to change a room is
+to change its class here and run that again.
 
 A room has its size, its floor, its walls, a ceiling, a door and its furniture where it stands in life, at true size: one
-unit is 4 cm. Nothing is moved, turned, enlarged or lit for the window's sake. The window, its stone, its sashes, the
-camera and the day are those of the family (`azure-lynx-all-the-fronts-2026-12-19`), and into the room one looks by fewer
-degrees, as `kit.PartWithRoom` has it. For each window DIR gets window_lit_NAME.png and window_dark_NAME.png at the game's
-size, a room's second window as NAME_other, and for each room room_NAME.png, the same model with its lamps on, seen with
-the front wall, its curtains and the ceiling taken away; room_NAME.json says where on that picture the window's opening is.
+unit is 4 cm. Nothing is moved, turned, enlarged or lit for the window's sake. The window, its stone, its sashes and the day
+are those of the family (`azure-lynx-all-the-fronts-2026-12-19`). A room two bays wide has two windows. `mirrored` builds the same
+room the other way round, as in the home on the other side of a house's stairs. `ROOMS` has them all.
 """
 
-import argparse
-import json
 import math
 import sys
 from pathlib import Path
@@ -25,16 +17,11 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "sandy-penguin-the-fronts-as-pictur
 
 import missing  # noqa: E402, F401  (it adds the folders of the models)
 
-import bpy  # noqa: E402
-import drawing  # noqa: E402
 import houses  # noqa: E402
 import kit  # noqa: E402
 import make  # noqa: E402
-import numpy as np  # noqa: E402
-from bpy_extras.object_utils import world_to_camera_view  # noqa: E402
-from drawing import EDGE, FINE, blend, save  # noqa: E402
-from fronts import BAY, BRASS, BRASS_DARK, TAU, WOOD, WOOD_DARK, WOOD_LIGHT, across, boards, tiles  # noqa: E402
-from mathutils import Vector  # noqa: E402
+from drawing import blend  # noqa: E402
+from fronts import BRASS, BRASS_DARK, TAU, WOOD, WOOD_DARK, WOOD_LIGHT, boards, tiles  # noqa: E402
 
 WHITE, SCREEN = (1.03, 1.02, 0.93), (0.80, 0.97, 1.20)  # what a bathroom's lamp and a television do to a color
 INSIDE = 5.5  # where the room begins behind the wall's face
@@ -54,21 +41,42 @@ class Room(houses.Window):
     heights over the room's floor."""
 
     WEST, EAST, BACK = -31.0, 31.0, 95.0
-    OTHER = 0  # how far off the room's other window is
+    OTHER = 0  # how far off the room's other window is, as it is modelled
     SKIRTING = 4.0
-    LIGHT = None
+    LIGHT = None  # what its lamp does to a color, where that is not `drawing.WARM`
+    TALL, BEFORE, SECOND = False, None, Bare
 
-    def __init__(self, scene, lit, barred=False):
+    def __init__(self, scene, lit, barred=False, mirrored=False):
         self.on, self.unseen, self.within_it = lit, set(), set()
-        super().__init__(scene, make.MIDDLE, 1, "lit room", None, barred)
+        super().__init__(scene, make.MIDDLE, 1, "lit room", self.BEFORE, barred)
         if self.OTHER:
-            first = scene.now + 1
-            Bare(scene, make.MIDDLE + self.OTHER, 1, "lit room", None, barred)
+            first, off = scene.now + 1, self.off(mirrored)
+            self.SECOND(scene, make.MIDDLE + off, 1, "lit room", self.BEFORE, barred)
             scene.dx, hung = make.MIDDLE + self.OTHER, scene.now + 1
             self.at_the_window()
             scene.dx = 0.0
             self.unseen.update(range(first, scene.now + 1))
             self.within_it.update(range(hung, scene.now + 1))
+        if mirrored:
+            self.turned_round()
+
+    @classmethod
+    def off(cls, mirrored):
+        """How far east of the window the room is told from its other one is."""
+        return -cls.OTHER if mirrored else cls.OTHER
+
+    @classmethod
+    def holes(cls, mirrored):
+        return [cls.hole(make.MIDDLE + off, 1) for off in sorted({0, cls.off(mirrored)})]
+
+    def turned_round(self):
+        """The room the other way round, west for east. The windows stay, since the day comes from one side."""
+        scene, about = self.scene, 2 * make.MIDDLE
+        for key, (points, faces) in scene.parts.items():
+            if key[0] in self.within_it:
+                points[:] = [(about - x, y, z) for x, y, z in points]
+                faces[:] = [tuple(reversed(face)) for face in faces]
+        scene.lamps[:] = [((about - x, y, z), power, size) for (x, y, z), power, size in scene.lamps]
 
     def room(self):
         self.unseen.update(range(1, self.scene.now + 1))  # the stone and the sashes
@@ -110,17 +118,18 @@ class Room(houses.Window):
     # ------------------------------------------------ the shell ---
 
     def shell(self, walls, floor, door, trim="d9d2c2", hall=None):
-        """Floor, three walls, ceiling, their skirting, and a doorway in the back wall from `door[0]` to `door[1]`. `hall`
-        is the light in the hallway behind it; with none the door is shut. Each wall is a thing of its own, so that a line
+        """Floor, three walls, ceiling, their skirting, and a doorway in the back wall from `door[0]` to `door[1]`; with no
+        `door` that wall is whole. `hall` is the light in the hallway behind it; with none the door is shut. Each wall is a thing of its own, so that a line
         runs where two of them meet, as one runs along the skirting."""
-        scene, west, east, back, (a, b) = self.scene, self.WEST, self.EAST, self.BACK, door
+        scene, west, east, back = self.scene, self.WEST, self.EAST, self.BACK
+        a, b = door or (east, east)
         high = 51.0
         near, top, floor_at = INSIDE - 0.7, self.level + CEILING, self.level - 1.0
         for x in (west, east):
             scene.thing(3, 4)
             scene.box((x - (x < 0) * 1.0, near, floor_at), (x + (x > 0) * 1.0, back + 1, top), walls)
         scene.thing(3, 4)
-        for p, q, low in ((west - 1, a, 0.0), (b, east + 1, 0.0), (a, b, high)):
+        for p, q, low in ((west - 1, a, 0.0), (b, east + 1, 0.0), (a, b, high)) if door else ((west - 1, east + 1, 0.0),):
             scene.box((p, back, floor_at if not low else self.level + low), (q, back + 3, top), walls)
         scene.thing(3, 2)
         self.unseen.add(scene.now)
@@ -132,8 +141,10 @@ class Room(houses.Window):
         scene.thing(2, 4)
         for x in (west, east - 0.8):
             scene.box((x, near, self.level), (x + 0.8, back, self.level + self.SKIRTING), trim, 0.2)
-        for p, q in ((west, a - 2.4), (b + 2.4, east)):
+        for p, q in ((west, a - 2.4), (b + 2.4, east)) if door else ((west, east),):
             scene.box((p, back - 0.8, self.level), (q, back, self.level + self.SKIRTING), trim, 0.2)
+        if not door:
+            return
         scene.thing(3, 2)
         scene.frame(
             a - 2.4, b + 2.4, self.level, self.level + high + 2.4, back - 0.9, back + 3, (2.4, 2.4, 0, 2.4), trim
@@ -207,6 +218,8 @@ class Room(houses.Window):
 
     def radiator(self):
         """Ribs of iron under the window."""
+        if self.TALL:  # its foot stands where the iron would
+            return
         for k in range(12):
             x = -12.0 + 2.05 * k
             self.box((x, x + 1.6), (6.8, 10.4), (2.6, 16.5), "cfcabb", 0.6, (1, 1))
@@ -215,6 +228,15 @@ class Room(houses.Window):
         """The board under the window, inside."""
         half, z = self.WIDE / 2, self.z0 - self.level
         self.box((-half - 2, half + 2), (5.4, 8.6), (z - 1.2, z - 0.1), "d9d2c2", 0.3)
+
+    def frosted(self):
+        """The glass of the lower sash. It lets nearly all light through and gives little of the day back, so with no lamp
+        behind it, it is a dim gray, and a picture's thing has one color: hence two."""
+        half, middle = self.WIDE / 2 - 2.4, (self.z0 + self.z1) / 2 - self.level
+        self.scene.thing(0, 0)
+        self.unseen.add(self.scene.now)
+        z = (self.z0 - self.level + 1.4, middle - 0.4)
+        self.box((-half, half), (4.62, 4.8), z, "e2ebea" if self.on else "82929a", 0, None, "shade")
 
     def drape(self, side, color, wide, foot):
         """A curtain of cloth pushed to one side of the window, hanging straight from its rod to the height `foot`."""
@@ -228,6 +250,7 @@ class Room(houses.Window):
         self.scene.sheet(60, 20, cloth, color)
 
     def curtains(self, color, wide=9.5, foot=20.5):
+        foot = 2.0 if self.TALL else foot
         half, z = self.WIDE / 2 + 7.5, self.z1 + 1.8 - self.level
         self.tube([(-half, 9.6, z), (half, 9.6, z)], 0.5, BRASS_DARK)
         for side in (-1, 1):
@@ -469,15 +492,6 @@ class Bathroom(Room):
         )
         self.lamp(east - 6.0, 50.0, 51.0, 7.0, 3.0)
 
-    def frosted(self):
-        """The glass of the lower sash. It lets nearly all light through and gives little of the day back, so with no lamp
-        behind it, it is a dim gray, and a picture's thing has one color: hence two."""
-        half, middle = self.WIDE / 2 - 2.4, (self.z0 + self.z1) / 2 - self.level
-        self.scene.thing(0, 0)
-        self.unseen.add(self.scene.now)
-        z = (self.z0 - self.level + 1.4, middle - 0.4)
-        self.box((-half, half), (4.62, 4.8), z, "e2ebea" if self.on else "82929a", 0, None, "shade")
-
 
 class LivingRoom(Room):
     """Two bays wide and 4.1 m deep. The sofa stands at the west wall and looks across the room at the television on its
@@ -486,7 +500,7 @@ class LivingRoom(Room):
     EAST, BACK, OTHER, LIGHT = 95.0, 108.0, 64, SCREEN
 
     def furnish(self):
-        self.shell("8f9d8a", lambda *where: boards(*where), (62.0, 84.0), hall=0.0)
+        self.shell("b3bba4", lambda *where: boards(*where), (62.0, 84.0), hall=0.0)
         west, east = self.WEST, self.EAST
         self.sofa()
         self.rug((-14.0, 46.0), (33.0, 83.0), "b0a894", "857b68")
@@ -596,113 +610,327 @@ class Bedroom(Room):
         self.curtains("b9a99a")
 
 
-ROOMS = {"kitchen": Kitchen, "bathroom": Bathroom, "living": LivingRoom, "bedroom": Bedroom}
+class TableKitchen(Room):
+    """A bay wide and 3.7 m deep. The table for two stands at the window; refrigerator, a cupboard and the stove stand in a
+    row along the back wall beside the door, and sink and counter along the west one."""
+
+    BACK, PAINT, STONE = 98.0, "ece7d8", "b98a5a"
+
+    def furnish(self):
+        floor = lambda *where: tiles(*where, 5.2, ("b9b29c", "a29a84"))  # noqa: E731
+        self.shell("a9bd9c", floor, (9.6, 28.6), "ece7d8", hall=0.0)
+        self.along_the_back()
+        self.along_the_wall()
+        # The table, 1 m by 60 cm, a jug on it, and a chair at either end.
+        self.table((-10.0, 15.0), (14.0, 31.0), 18.6, WOOD_LIGHT)
+        self.turned(3.0, 23.0, 18.6, [(1.4, 0), (2.0, 1.2), (1.9, 3.0), (1.1, 4.4), (1.4, 5.2)], "6f8fa6", (2, 1))
+        self.chair(20.0, 22.0, math.pi, WOOD)
+        self.chair(3.0, 38.0, -math.pi / 2, WOOD)
+        self.radiator()
+        self.stool()
+        self.ceiling_lamp(0.0, 46.0, 4.5)
+
+    def along_the_back(self):
+        west, back, paint = self.WEST, self.BACK, self.PAINT
+        front = back - 15.0
+        self.box((west + 0.6, west + 16.0), (back - 16.4, back - 1.0), (0.6, 42.0), "dfe3dd", 1.0)
+        self.box((west + 1.0, west + 15.6), (back - 16.8, back - 16.3), (30.4, 31.0), "8f8c82", 0, (1, 1))
+        for low, high in ((21.0, 29.0), (32.4, 38.0)):
+            self.tube([(west + 14.0, back - 17.4, low), (west + 14.0, back - 17.4, high)], 0.45, STEEL, (1, 1), 8)
+        # A cupboard 26 cm wide, a jar and a board on it.
+        self.box((-14.6, -8.0), (front, back - 1.0), (2.4, 21.4), paint, 0)
+        self.box((-14.2, -8.4), (front - 0.6, front), (3.2, 20.6), blend(paint, "8d9a94", 0.2), 0.2, (1, 1))
+        self.box((-14.8, -7.8), (front - 1.0, back - 1.0), (21.4, 22.6), self.STONE, 0.2, (2, 1))
+        self.turned(-11.4, back - 6.0, 22.6, [(1.8, 0), (1.8, 5.0), (1.2, 5.6), (1.2, 6.4)], "5f7f8d", (2, 1))
+        # The stove, 60 cm wide: its oven, one iron grate over its burners, the knobs, a pot and a pan, and tiles on the wall
+        # behind.
+        self.box((-7.6, 7.0), (front - 0.6, back - 1.0), (0.6, 22.6), ENAMEL, 0.4)
+        self.box((-5.6, 5.0), (front - 1.0, front - 0.6), (4.0, 14.0), "4a4d50", 0.2, (1, 1))
+        self.tube([(-5.4, front - 1.8, 16.0), (4.8, front - 1.8, 16.0)], 0.4, STEEL, (1, 1), 8)
+        for x in (-4.6, -1.6, 1.2, 4.2):
+            self.box((x - 0.7, x + 0.7), (front - 1.4, front - 0.6), (19.0, 20.4), "4a4d50", 0.2, (1, 1))
+        self.box((-6.8, 6.2), (front + 0.6, back - 2.0), (22.6, 23.4), "3a3c3e", 0.2, (1, 1))
+        self.turned(3.0, back - 11.0, 23.4, [(2.2, 0), (3.0, 1.4), (2.8, 1.4), (2.1, 0.3)], "8d9396", (1, 1))
+        self.tube([(4.6, back - 13.0, 24.6), (6.6, back - 18.0, 25.2)], 0.45, "3a3c3e", (1, 1), 8)
+        self.turned(-4.0, back - 5.4, 23.4, [(2.7, 0), (2.7, 4.0), (2.9, 4.2), (0.7, 5.2), (0.7, 6.0)], "47656c", (2, 1))
+        for k in range(4):
+            for n in range(4):
+                a, low = -14.6 + 5.4 * k, 22.6 + 4.4 * n
+                self.box((a, a + 5.2), (back - 0.4, back), (low, low + 4.2), "e4e6df", 0.1, (0, 1))
+        # Its hood, whose pipe goes into the wall.
+        self.box((-7.6, 7.0), (back - 11.0, back), (45.0, 48.0), STEEL, 0.3)
+        self.box((-3.0, 2.4), (back - 6.0, back), (48.0, CEILING), STEEL, 0.1)
+
+    def along_the_wall(self):
+        """The sink in its counter along the west wall, 1.5 m of it, and the cupboards over it."""
+        west, paint = self.WEST, self.PAINT
+        y0, y1 = 40.0, 79.0
+        self.box((west, west + 13.6), (y0, y1), (2.4, 21.4), paint, 0)
+        self.box((west, west + 14.6), (y0 - 0.4, y1), (21.4, 22.6), self.STONE, 0.2, (2, 1))
+        self.box((west + 3.4, west + 12.0), (52.0, 66.0), (22.5, 22.8), STEEL, 0.1, (1, 1))
+        self.box((west + 4.2, west + 11.2), (52.8, 65.2), (22.7, 22.9), "7d8385", 0, (1, 0))
+        self.tube([(west + 1.8, 59, 22.6), (west + 1.8, 59, 29.0), (west + 6.6, 59, 28.0)], 0.5, STEEL, (1, 1))
+        for k in range(3):
+            a = y0 + 0.6 + 13.0 * k
+            for x, low, high in ((west + 13.6, 3.2, 20.6), (west + 8.2, 36.6, 57.4)):
+                self.box((x, x + 0.6), (a, a + 12.0), (low, high), blend(paint, "8d9a94", 0.2), 0.2, (1, 1))
+        self.box((west, west + 8.2), (y0, y1), (36.0, 58.0), paint, 0.2)
 
 
-def built(kind, lit, kept, barred=False):
-    """The scene of a room, its windows `barred` on a ground floor; `kept` gets the room itself."""
-    holes = [Room.hole(make.MIDDLE + off, 1) for off in {0, kind.OTHER}]
+class TubBathroom(Room):
+    """A bay wide and 2.6 m deep: the tub stands across the back wall behind its curtain, the sink and its mirror are on the
+    west wall, the toilet on the east one, and the door is in the west wall by the window."""
 
-    def build(scene):
-        kept.append(kind(scene, lit, barred))
+    BACK, LIGHT, TILE = 70.0, WHITE, "a9cdb4"
 
-    return kit.standing(build, BAY, 240, holes)
+    def furnish(self):
+        floor = lambda *where: tiles(*where, 3.9, ("e6e4da", "4f5a5c"))  # noqa: E731
+        self.shell("e9e4cf", floor, None, "eeece2")
+        west, east, back = self.WEST, self.EAST, self.BACK
+        for z in range(6):  # sea-green tiles, 1.3 m high on the side walls and up to the shower's head round the tub
+            low = self.SKIRTING + 5.6 * z
+            for x in (west, east - 0.3):
+                for j in range(11):
+                    y = INSIDE + 5.9 * j
+                    self.box((x, x + 0.3), (y, min(y + 5.75, back)), (low, low + 5.45), self.TILE, 0, (0, 1))
+        for z in range(11):
+            low = self.SKIRTING + 5.6 * z
+            for k in range(11):
+                a = west + 5.8 * k
+                self.box((a, min(a + 5.65, east)), (back - 0.3, back), (low, low + 5.45), self.TILE, 0, (0, 1))
+        self.tub()
+        self.basin()
+        self.box((east - 5.6, east - 0.4), (19.0, 29.0), (15.0, 30.0), "eceeea", 0.6)  # the toilet
+        self.turned(east - 11.4, 24.0, 0, [(3.2, 0), (2.8, 5), (4.4, 8.6), (4.7, 10)], "eceeea", (3, 2))
+        self.turned(east - 11.4, 24.0, 10.0, [(4.9, 0), (4.9, 0.9), (4.2, 1.2)], "f4f5f2", (2, 1))
+        self.box((-9.0, 9.0), (36.0, 49.0), (0, 0.6), "c9b27f", 0.2, (2, 1))  # the mat
+        # The door in the side wall, shut.
+        self.box((west, west + 1.0), (10.0, 31.0), (0, 53.4), "eeece2", 0.2)
+        self.box((west + 0.6, west + 1.4), (12.0, 29.0), (0.6, 51.0), "dcd9cc", 0.2, (1, 1))
+        self.frosted()
+
+    def tub(self):
+        """1.7 m long, and beside it the short wall its pipes are in with shelves for towels before it. The curtain hangs
+        outside it, half drawn."""
+        west, back, white = self.WEST, self.BACK, "eceeea"
+        x0, x1, y0, y1, high = west + 0.3, west + 43.0, back - 19.0, back - 0.4, 14.0
+        self.scene.thing(3, 2)
+        for x, y, z in (((x0, x1), (y0, y1), (0, 3.4)), ((x0, x0 + 3), (y0, y1), (3.4, high)), ((x1 - 2, x1), (y0, y1), (3.4, high)),
+                        ((x0, x1), (y0, y0 + 2), (3.4, high)), ((x0, x1), (y1 - 2, y1), (3.4, high))):  # fmt: skip
+            self.box(x, y, z, white, 0.0, None)
+        self.box((x1, x1 + 2.0), (y0, back), (0, CEILING), "e9e4cf", 0.1)
+        for k in range(5):
+            z = 8.0 + 11.0 * k
+            self.box((x1 + 2.0, self.EAST), (y0 + 2, back), (z - 1.0, z), "eeece2", 0.1, (1, 1))
+            for n, color in enumerate(("4f8088", "e9e5da", "c3ae88")[: 3 - k % 2]):
+                low = z + 2.0 * n
+                self.box((x1 + 4.0, self.EAST - 1.5), (y0 + 3, back - 3), (low, low + 1.9), color, 0.6, (1, 1))
+        self.tube([(x0, y0 + 0.4, 50), (x1, y0 + 0.4, 50)], 0.5, STEEL)
+
+        def cloth(u, v):
+            return (x0 + 0.6 + 26.0 * u, y0 - 0.4 + 0.9 * math.sin(TAU * 5 * u), self.level + 49.6 - 43 * v)
+
+        self.scene.thing(2, 1)
+        self.scene.sheet(100, 12, cloth, lambda u: ("5f8fa3", "f0f0ea")[int(5 * u) % 2])
+
+    def basin(self):
+        """The sink, its mirror with the lamp over it."""
+        west, white = self.WEST, "eceeea"
+        self.turned(west + 5.6, 41.0, 0, [(2.2, 0), (1.6, 6), (1.6, 17)], white, (3, 2))
+        self.box((west + 0.4, west + 11.6), (34.0, 48.0), (17.0, 21.4), white, 1.0)
+        self.turned(west + 6.4, 41.0, 21.2, [(4.4, 0), (4.4, 0.3)], "c9d2d2", (1, 1))
+        self.tube([(west + 1.6, 41, 21.4), (west + 1.6, 41, 24), (west + 4.4, 41, 24)], 0.45, STEEL, (1, 1))
+        self.box((west + 0.3, west + 1.4), (35.0, 47.0), (39.0, 56.0), "a9c0c6", 0.2)
+        kind, color = ("glow", "fbfaf0") if self.on else ("solid", MILK)
+        self.box((west + 1.6, west + 3.6), (36.4, 45.6), (58.2, 60.2), color, 0.5, (2, 1), kind)
+        self.lamp(west + 6.0, 41.0, 58.0, 7.0, 3.0)
 
 
-class Opened(kit.Rendered):
-    """A room seen from before its house through an ordinary lens, its front wall with its windows and curtains, and its
-    ceiling, there for the light and not for the eye."""
+class Lounge(Room):
+    """Two bays wide and 4 m deep, with no television. The sofa stands at the back wall, a small table with the lamp that is
+    on at its west end; an armchair and shelves are at the east wall, a piano at the west one."""
 
-    def __init__(self, scene, room, size, scratch):
-        self.room = room
-        super().__init__(scene, across(), 0, 0, size, scratch)
-        for made in self.objects:
-            hidden = made["kind"] in ("wall", "ground", "far", "glass") or made.pass_index in room.unseen
-            made.visible_camera = not hidden
+    EAST, BACK, OTHER = 95.0, 105.0, 64
 
-    def _camera(self):
-        super()._camera()
-        room, camera = self.room, bpy.context.scene.camera
-        wide = room.EAST - room.WEST
-        middle = make.MIDDLE + (room.WEST + room.EAST) / 2
-        reach = 1.2 * max(wide, 96.0)
-        camera.location = (middle, INSIDE - reach, room.level + 84.0)
-        look = Vector((middle, INSIDE + 0.36 * (room.BACK - INSIDE), room.level + 27.0)) - camera.location
-        camera.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
-        camera.data.type, camera.data.angle, camera.data.clip_start = "PERSP", math.radians(58.0), 1.0
+    def furnish(self):
+        self.shell("b59aa6", lambda *where: boards(*where), (71.0, 91.0), hall=0.0)
+        west, east, back = self.WEST, self.EAST, self.BACK
+        self.sofa()
+        self.rug((2.0, 56.0), (46.0, 88.0), "7f8f86", "c9bc9c")
+        self.table((14.0, 42.0), (58.0, 73.0), 10.4, WOOD)
+        self.turned(28.0, 65.0, 10.4, [(1.6, 0), (3.4, 1.2), (3.8, 2.2), (3.5, 2.2)], "c3ae88", (2, 1))
+        # The small table and its lamp.
+        self.box((-13.0, -3.0), (back - 12.0, back - 1.6), (11.6, 12.8), WOOD_LIGHT, 0.3, (2, 1))
+        for x in (-12.2, -3.8):
+            for y in (back - 11.2, back - 2.4):
+                self.box((x - 0.6, x + 0.6), (y - 0.6, y + 0.6), (0, 11.6), WOOD, 0.1, (1, 1))
+        self.box((-12.2, -3.8), (back - 11.4, back - 2.2), (4.6, 5.4), WOOD, 0.1, (1, 1))
+        self.turned(-8.0, back - 7.0, 12.8, [(2.4, 0), (2.4, 0.6), (0.5, 1.2), (0.4, 7.4)], BRASS_DARK)
+        self.glowing(-8.0, back - 7.0, 19.6, [(5.0, 0), (3.2, 6.4)], "f2dcae")
+        self.lamp(-8.0, back - 8.0, 24.0, 17.0, 3.0)
+        # Over the sofa a wide picture between two small ones, and one over the plant beside it.
+        lake = ((0.0, 1.0), (0.0, 0.36), "5f7f8d"), ((0.0, 0.6), (0.36, 0.62), "7a8f6c")
+        self.picture((13.0, 41.0), (29.0, 47.0), WOOD_DARK, "dfdccd", *lake)
+        for a in (2.0, 45.0):
+            self.picture((a, a + 7.6), (30.0, 40.0), BRASS_DARK, "e4dfce", ((0.2, 0.8), (0.2, 0.75), "8a9a8c"))
+        self.plant(60.0, back - 9.0)
+        # The piano, and its stool.
+        self.box((west + 0.8, west + 15.0), (34.0, 71.0), (2.0, 30.0), "5a4036", 0.4)
+        self.box((west + 14.0, west + 21.0), (34.6, 70.4), (15.6, 18.4), "5a4036", 0.3)
+        self.box((west + 15.2, west + 20.6), (36.0, 69.0), (18.3, 18.7), "ece7d8", 0, (1, 1))
+        self.turned(west + 30.0, 52.0, 0, [(3.6, 0), (0.8, 1.6), (0.8, 10.0), (4.4, 10.6), (4.4, 12.4)], "5a4036", (2, 1))
+        self.armchair(east - 14.0, 60.0)
+        self.radiator()
+        self.stool()
 
-    def opening(self):
-        """Where the window's opening is on the picture, in shares from its west and its upper edge."""
-        bpy.context.view_layer.update()
-        room, (wide, high), found = self.room, self.size, []
-        half = room.WIDE / 2
-        for x, z in ((-half, room.z0), (half, room.z0), (half, room.z1), (-half, room.z1)):
-            at = world_to_camera_view(bpy.context.scene, bpy.context.scene.camera, Vector((make.MIDDLE + x, INSIDE, z)))
-            found.append([(at.x * wide - EDGE) / (wide - 2 * EDGE), ((1 - at.y) * high - EDGE) / (high - 2 * EDGE)])
-        return found
+    def sofa(self):
+        """Two meters long, its back to the wall, with two cushions to sit on."""
+        back, green = self.BACK - 0.9, "6f8468"
+        x0, x1, soft = 0.0, 50.0, blend(green, "ffffff", 0.14)
+        self.box((x0 + 1, x1 - 1), (back - 21, back), (2.0, 7.6), blend(green, "000000", 0.15), 0.5)
+        self.box((x0 + 1, x1 - 1), (back - 6.4, back), (7.0, 21.0), green, 1.6)
+        for a, b in ((x0, x0 + 5.4), (x1 - 5.4, x1)):
+            self.box((a, b), (back - 21.6, back), (2.0, 15.4), green, 1.5)
+        middle = (x0 + x1) / 2
+        for a, b in ((x0 + 5.6, middle - 0.1), (middle + 0.1, x1 - 5.6)):
+            self.box((a, b), (back - 22.0, back - 6.0), (7.4, 11.2), soft, 1.2)
+            self.box((a + 0.6, b - 0.6), (back - 9.0, back - 5.0), (11.0, 21.6), soft, 1.6)
+        self.box((x0 + 6.6, x0 + 16.4), (back - 12.4, back - 8.6), (11.2, 20.0), "d1b378", 1.6)
 
-    def panes(self):
-        wide, high = (side * FINE for side in self.size)
-        return np.zeros((high, wide), bool), np.zeros((high, wide, 3))
+    def plant(self, x, y):
+        """A rubber plant in its pot, 1.3 m high."""
+        self.turned(x, y, 0, [(3.4, 0), (4.4, 7.6), (4.8, 7.6), (4.8, 9.0), (4.0, 9.0)], "9a9488", (2, 1))
+        self.tube([(x, y, 8.0), (x + 0.6, y, 20.0), (x - 0.4, y, 32.0)], 0.6, "5f5540", (1, 1), 8)
+        for k in range(13):
+            a, z = 2.4 * k, 12.0 + 1.6 * k
+            reach = 5.2 - 0.18 * k
+            self.scene.thing(1, 1)
+            at = (x + reach * math.cos(a), y + 0.7 * reach * math.sin(a), self.level + z)
+            self.scene.ball(at, (3.2, 2.0, 1.5), ("4f7352", "5f8560")[k % 2], turn=a, around=12, down=8)
+
+    def armchair(self, x, y):
+        color = "a5906f"
+        self.box((x - 9, x + 11), (y - 10, y + 10), (2.0, 8.0), blend(color, "000000", 0.15), 0.5)
+        self.box((x + 5, x + 12), (y - 10, y + 10), (7.0, 23.0), color, 1.6)
+        for a in (y - 11, y + 7):
+            self.box((x - 9, x + 11), (a, a + 4), (2.0, 15.0), color, 1.4)
+        self.box((x - 9.6, x + 5), (y - 7, y + 7), (7.6, 11.4), blend(color, "ffffff", 0.14), 1.2)
+
+    def at_the_window(self):
+        self.curtains("a8b3a4")
 
 
-WINDOWS = {
-    name + end: (kind, off)
-    for name, kind in ROOMS.items()
-    for end, off in (("", 0), ("_other", kind.OTHER))
-    if off or not end
+class SmallBedroom(Room):
+    """A bay wide and 3.4 m deep: a single bed along the west wall, its head at the back one under a lamp on the wall,
+    a small table with books beside it, then the door; a wardrobe on the east wall and a chair with clothes on it."""
+
+    BACK = 90.0
+
+    def furnish(self):
+        self.shell("9fb4c6", lambda *where: boards(*where), (9.6, 28.6), hall=0.0)
+        west, east, back = self.WEST, self.EAST, self.BACK
+        self.bed()
+        # The small table with its books, the reading lamp on the wall over the pillow, and a picture.
+        white = "dcdcd0"
+        self.box((-5.0, 5.4), (back - 11.0, back - 1.0), (12.2, 13.4), white, 0.2, (2, 1))
+        self.box((-4.6, 5.0), (back - 10.6, back - 1.4), (8.0, 12.2), white, 0.2, (1, 1))
+        self.box((-4.6, 5.0), (back - 10.6, back - 1.4), (2.4, 3.2), white, 0.1, (1, 1))
+        for x in (-4.4, 4.8):
+            for y in (back - 10.4, back - 1.6):
+                self.box((x - 0.5, x + 0.5), (y - 0.5, y + 0.5), (0, 12.2), white, 0.1, (1, 1))
+        self.box((-3.0, 3.6), (back - 9.0, back - 2.4), (3.2, 5.8), "7f8f98", 0.2, (1, 1))
+        self.box((1.2, 4.8), (back - 9.8, back - 5.0), (13.4, 14.4), "7a4f4a", 0.2, (1, 1))
+        self.box((-3.8, 0.0), (back - 9.4, back - 4.2), (13.4, 14.6), "46586b", 0.2, (1, 1))
+        self.turned(-19.0, back - 1.6, 30.0, [(1.4, 0), (1.4, 2.0)], BRASS_DARK, (1, 1))
+        self.tube([(-19.0, back - 1.6, 31.0), (-19.0, back - 5.6, 32.4)], 0.4, BRASS_DARK, (1, 1), 8)
+        self.glowing(-19.0, back - 6.0, 28.6, [(3.4, 0), (1.8, 4.4)], "f2d8a0")
+        self.lamp(-19.0, back - 7.0, 29.0, 15.0, 2.4)
+        boat = ((0.0, 1.0), (0.0, 0.4), "5f7f8d"), ((0.42, 0.7), (0.36, 0.8), "f0ede2")
+        self.picture((-7.0, 4.4), (30.0, 41.0), WOOD, "cfdcdc", *boat)
+        # The wardrobe, 1.2 m wide.
+        self.box((east - 15, east - 0.6), (20.0, 50.0), (2.0, 52.0), WOOD_LIGHT, 0.5)
+        for a in (20.8, 35.4):
+            self.box((east - 15.6, east - 15), (a, a + 13.8), (4.0, 50.0), blend(WOOD_LIGHT, "ffffff", 0.12), 0.3, (1, 1))
+        self.chair(12.0, 62.0, math.pi, WOOD)
+        self.box((8.0, 17.4), (57.4, 66.4), (11.6, 14.0), "8a9a8c", 0.8, (1, 1))
+        self.rug((-6.0, 8.0), (34.0, 68.0), "c9bc9c", "7f8f98")
+        self.radiator()
+        self.stool()
+
+    def bed(self):
+        """90 cm by 2 m."""
+        west, back, green = self.WEST, self.BACK, "7f9a76"
+        x0, x1 = west + 0.8, west + 23.6
+        self.box((x0, x1), (back - 2.8, back - 0.9), (0, 24.0), WOOD, 0.6)
+        self.box((x0, x1), (back - 53.0, back - 51.4), (0, 15.0), WOOD, 0.6)
+        self.box((x0 + 0.4, x1 - 0.4), (back - 52, back - 2), (3.0, 7.0), WOOD, 0.4)
+        self.box((x0 + 0.6, x1 - 0.6), (back - 51, back - 2.8), (7.0, 13.0), "e6e1d4", 1.2)
+        self.box((x0 + 2.6, x1 - 2.6), (back - 13.6, back - 3.4), (12.4, 16.6), "f1eee6", 1.9)
+        self.box((x0 + 0.2, x1 + 0.2), (back - 51.2, back - 20), (5.4, 14.0), green, 1.3)
+        self.box((x0 + 0.1, x1 + 0.3), (back - 21, back - 15.6), (6.0, 14.5), "e9e5da", 1.2)
+
+    def at_the_window(self):
+        self.curtains("d6cfb6")
+
+
+class Study(Room):
+    """A bay wide and 3.6 m deep: the desk at the east wall with its lamp on, a chair before it, books along the back wall
+    beside the door, a filing cabinet and an old map on the west one."""
+
+    LIGHT = (1.07, 0.97, 0.80)
+
+    def furnish(self):
+        self.shell("8fa593", lambda *where: boards(*where), (-28.0, -9.0), hall=0.0)
+        west, east = self.WEST, self.EAST
+        self.bookcase(-4.6, east - 1.0, 5, 13.0)
+        self.table((east - 17.0, east - 0.6), (28.0, 62.0), 18.8, WOOD)
+        self.box((east - 14.0, east - 6.4), (38.0, 48.0), (18.8, 19.1), "f0ede2", 0, (1, 1))
+        for n, color in enumerate(("46586b", "8a7a62", "4f6b5c")):
+            self.box((east - 13.0 + n, east - 4.6), (52.0, 59.0), (18.8 + 1.4 * n, 20.1 + 1.4 * n), color, 0.2, (1, 1))
+        # The desk's lamp: its foot, its arm, and a shade of green glass.
+        self.turned(east - 4.4, 33.0, 18.8, [(2.4, 0), (2.4, 0.6), (0.6, 1.2)], BRASS_DARK, (2, 1))
+        self.tube([(east - 4.4, 33, 20), (east - 4.4, 33, 29.5), (east - 9.0, 35, 31.0)], 0.4, BRASS, (1, 1), 8)
+        self.scene.thing(2, 1)
+        shade = "57a57f" if self.on else "35694f"
+        at = (east - 9.0, 35.0, self.level + 29.0)
+        self.scene.turned(at, [(4.4, 0), (3.4, 2.0), (1.0, 3.0)], shade, 24, kind="glow" if self.on else "solid")
+        self.lamp(east - 9.0, 35.0, 28.0, 15.0, 2.4)
+        self.chair(6.0, 45.0, 0.0, WOOD_DARK)
+        self.rug((-12.0, 12.0), (28.0, 66.0), "a08f72", "6a5a52")
+        self.box((west + 0.6, west + 15.0), (24.0, 36.0), (0.4, 33.0), "7d8a86", 0.4)
+        for z in (2.0, 12.4, 22.8):
+            self.box((west + 15.0, west + 15.6), (24.8, 35.2), (z, z + 9.6), "8f9c98", 0.2, (1, 1))
+        self.box((west, west + 0.9), (44.0, 72.0), (30.0, 50.0), WOOD_DARK, 0.2)
+        self.box((west + 0.9, west + 1.1), (45.4, 70.6), (31.4, 48.6), "d8ceb0", 0, (0, 0))
+        self.radiator()
+        self.stool()
+
+    def at_the_window(self):
+        self.curtains("7f8a78", 7.0)
+
+
+class TallBare(houses.TallWindow):
+    """The other window of a room with tall ones."""
+
+    def room(self):
+        pass
+
+
+class LoungeWithTallWindows(Lounge, houses.TallWindow):
+    """The same room, whose two windows reach down to a foot from the floor."""
+
+    TALL, BEFORE, SECOND = True, "balustrade", TallBare
+
+
+ROOMS = {
+    "kitchen": Kitchen,
+    "kitchen_table": TableKitchen,
+    "bathroom": Bathroom,
+    "bathroom_tub": TubBathroom,
+    "living": LivingRoom,
+    "lounge": Lounge,
+    "bedroom": Bedroom,
+    "bedroom_small": SmallBedroom,
+    "study": Study,
 }
-
-
-def window(name, lit, barred, out, down, samples):
-    """The picture of one window, its room seen by an eye that looks down by `down` degrees."""
-    kind, off = WINDOWS[name]
-    _west, foot, size = make.WINDOW
-
-    def build():
-        kept = []
-        return built(kind, lit, kept, barred), kept[0]
-
-    return kit.PartWithRoom(build, off, foot, size, out, samples, down).small
-
-
-def opened(name, out, samples):
-    """The whole room, and where its window is on that picture."""
-    kept = []
-    scene = built(ROOMS[name], True, kept)
-    scene.lines[kept[0].floor] = (0, 4)  # at so flat a look its boards would be dotted with lines
-    renders = Opened(scene, kept[0], (150, 112), out)
-    return kit.RoomPicture(renders, samples).fine, renders.opening()
-
-
-def main():
-    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
-    parser.add_argument("--only", nargs="*", choices=sorted(WINDOWS), help="these windows and their rooms alone")
-    parser.add_argument("--down", type=float, default=kit.INTO_ROOMS, help="how many degrees one looks down into a room")
-    parser.add_argument("--windows", action="store_true", help="the windows alone, no room seen whole")
-    parser.add_argument("--bars", action="store_true", help="each window behind a ground floor's bars too")
-    parser.add_argument("--samples", type=int, default=48, help="rays of light to a fine pixel")
-    parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
-    options = parser.parse_args(argv)
-    kit.Rendered.CARD, out = options.card, options.out
-    out.mkdir(parents=True, exist_ok=True)
-    ordinary = drawing.WARM
-    for name, (kind, _off) in WINDOWS.items():
-        if options.only and name not in options.only:
-            continue
-        drawing.WARM = np.array(kind.LIGHT) if kind.LIGHT else ordinary
-        for lit in (True, False):
-            for barred in (False, True) if options.bars else (False,):
-                small = window(name, lit, barred, out, options.down, options.samples)
-                save(small, out / f"window_{'lit' if lit else 'dark'}_{name}{'_bars' if barred else ''}.png")
-        if name in ROOMS and not options.windows:
-            fine, where = opened(name, out, options.samples)
-            save(fine, out / f"room_{name}.png")
-            (out / f"room_{name}.json").write_text(json.dumps(where))
-        print("made", name, flush=True)
-
-
-if __name__ == "__main__":
-    main()
+TALL_ROOMS = {"tall": LoungeWithTallWindows}

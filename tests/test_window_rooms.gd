@@ -11,17 +11,31 @@ const NO_ROOM: Array[CityKit.WindowLook] = [
 	CityKit.WindowLook.TALL_BURNT_UNDER_THE_LEDGE,
 ]
 
+## The windows whose room does not tell, which look the same in either home beside the stairs.
+const NO_SIDE: Array[WindowRooms.Kind] = [WindowRooms.Kind.COVERED, WindowRooms.Kind.COOLED]
+
 func run(t: TestRunner) -> void:
 	_test_every_window_is_one_looks(t)
 	_test_a_window_keeps_its_room_as_its_light_goes(t)
+	_test_two_windows_of_a_room_stand_as_it_has_them(t)
+	_test_a_mirrored_room_is_the_same_the_other_way_round(t)
 	_test_a_window_keeps_its_place_as_its_light_goes(t)
 	_test_the_light_is_brighter_than_the_dark(t)
 	_test_water_holds_a_column_strongest(t)
 
-func _every_look() -> Array[WindowRooms.Look]:
-	var looks := WindowRooms.tall_looks()
+## Every room once: a covered window has no side, so its mirrored one is the same again.
+func _every_room() -> Array[WindowRooms.Room]:
+	var rooms := WindowRooms.tall_rooms()
 	for kind: WindowRooms.Kind in WindowRooms.Kind.values():
-		looks.append_array(WindowRooms.looks(kind))
+		rooms.append_array(WindowRooms.rooms(kind, false))
+		if kind not in NO_SIDE:
+			rooms.append_array(WindowRooms.rooms(kind, true))
+	return rooms
+
+func _every_look() -> Array[WindowRooms.Look]:
+	var looks: Array[WindowRooms.Look] = []
+	for room in _every_room():
+		looks.append_array(room.looks())
 	return looks
 
 ## Each picture of a window somebody lives behind is one look's and on one side of it, so no picture is left that no
@@ -43,10 +57,38 @@ func _test_a_window_keeps_its_room_as_its_light_goes(t: TestRunner) -> void:
 		for barred: bool in [false, true]:
 			if barred and not CityKit.has_bars(look.lit()):
 				continue
-			var lit := _room_of(places, CityKit.window(look.lit(), barred))
-			var dark := _room_of(places, CityKit.window(look.dark(), barred))
-			t.check(lit != "" and lit == dark, "%s keeps its room in the dark%s ('%s', '%s')"
-					% [_name_of(look.lit()), " behind bars" if barred else "", lit, dark])
+			var lit := _place_of(places, CityKit.window(look.lit(), barred))
+			var dark := _place_of(places, CityKit.window(look.dark(), barred))
+			t.check(_room_of(lit) != "" and _room_of(lit) == _room_of(dark) and _bay_of(lit) == _bay_of(dark),
+					"%s keeps its room in the dark%s ('%s', '%s')" % [_name_of(look.lit()),
+					" behind bars" if barred else "", _room_of(lit), _room_of(dark)])
+
+## The windows beside each other show one room, in the order the room has them, so what stands in it runs on from one to
+## the next.
+func _test_two_windows_of_a_room_stand_as_it_has_them(t: TestRunner) -> void:
+	var places := _models_places()
+	var wide := 0
+	for room in _every_room():
+		var looks := room.looks()
+		wide += 1 if looks.size() > 1 else 0
+		for bay in looks.size():
+			var place := _place_of(places, CityKit.window(looks[bay].lit(), false))
+			t.check(_bay_of(place) == bay, "%s is window %d of its room" % [_name_of(looks[bay].lit()), bay])
+			t.check(_room_of(place) == _room_of(_place_of(places, CityKit.window(looks[0].lit(), false))),
+					"%s is in the room of the window beside it" % _name_of(looks[bay].lit()))
+	t.check(wide > 0, "some rooms have two windows")
+
+## A home on the other side of the stairs has the same rooms, so a kind's rooms come in the same order both ways.
+func _test_a_mirrored_room_is_the_same_the_other_way_round(t: TestRunner) -> void:
+	var places := _models_places()
+	for kind: WindowRooms.Kind in WindowRooms.Kind.values():
+		var plain := WindowRooms.rooms(kind, false)
+		var mirrored := WindowRooms.rooms(kind, true)
+		t.check(plain.size() == mirrored.size(), "%s has as many rooms mirrored" % WindowRooms.Kind.find_key(kind))
+		for n in mini(plain.size(), mirrored.size()):
+			var due := _room_of(_place_of(places, CityKit.window(plain[n].looks()[0].lit(), false)))
+			var shown := _room_of(_place_of(places, CityKit.window(mirrored[n].looks()[0].lit(), false)))
+			t.check(shown == (due if kind in NO_SIDE else due + "_mirrored"), "%s is %s mirrored" % [shown, due])
 
 func _models_places() -> Dictionary:
 	var json := JSON.new()
@@ -54,10 +96,16 @@ func _models_places() -> Dictionary:
 		return {}
 	return json.data
 
+func _place_of(places: Dictionary, part: CityKit.Part) -> Dictionary:
+	return places.get(String(part.picture()).get_file(), {})
+
 ## The model of the room a window's picture was rendered from, empty where the render names none.
-func _room_of(places: Dictionary, part: CityKit.Part) -> String:
-	var place: Dictionary = places.get(String(part.picture()).get_file(), {})
+func _room_of(place: Dictionary) -> String:
 	return place.get("room", "")
+
+## Which of its room's windows it is, from the west. A covered window is the only one of its own.
+func _bay_of(place: Dictionary) -> int:
+	return int(float(place.get("bay", 0.0)))
 
 ## A look's two pictures are allowed the same places: a dealt window is never one its fire escape or its ground
 ## floor takes only while its light is on.

@@ -1,8 +1,9 @@
 class_name WindowRooms
 extends RefCounted
-## **The rooms behind the houses' windows**: the kinds there are, the looks each kind has, and how strongly a kind
-## stands in its column of windows. A look is two pictures of `CityKit`'s, the same room with its lamp on and with it
-## off, so a window keeps its room as the light goes, with the power out too.
+## **The rooms behind the houses' windows**: the kinds there are, the rooms of each kind, and how strongly a kind
+## stands in its column of windows. A room has a window or, two bays wide, two beside each other, and each window's look is
+## two pictures of `CityKit`'s: the same room with its lamp on and with it off, so a window keeps its room as the light
+## goes, with the power out too.
 ##
 ## **Data, with no choice in it, and no house reads it yet**: which window gets which room will be the house's to deal,
 ## since the deal reads the house's rolls, what stands beside a window and what its fire escape lets stand there. The
@@ -12,7 +13,7 @@ extends RefCounted
 ## shutters, and `COOLED` one with a cooling machine in it.
 enum Kind { KITCHEN, BATHROOM, LIVING_ROOM, BEDROOM, STUDY, COVERED, COOLED }
 
-## One look: the picture with its lamp on, and the one with it off.
+## What a window shows: the picture with its lamp on, and the one with it off.
 class Look extends RefCounted:
 	var _lit: CityKit.WindowLook
 	var _dark: CityKit.WindowLook
@@ -27,51 +28,98 @@ class Look extends RefCounted:
 	func dark() -> CityKit.WindowLook:
 		return _dark
 
-## Each kind's looks, lit and dark.
-const _LOOKS: Dictionary[Kind, Array] = {
+## One room, by its windows.
+class Room extends RefCounted:
+	var _looks: Array[Look] = []
+
+	func _init(looks_of_it: Array[Look]) -> void:
+		_looks = looks_of_it
+
+	## Its windows from the west, one a bay. Two of them show one room, so they stand beside each other in this order, and
+	## their light goes on and off together.
+	func looks() -> Array[Look]:
+		return _looks
+
+## Each kind's rooms: a room's windows from the west, each lit and dark.
+const _ROOMS: Dictionary[Kind, Array] = {
 	Kind.KITCHEN: [
-		[CityKit.WindowLook.LIT_KITCHEN, CityKit.WindowLook.DARK_KITCHEN],
-		[CityKit.WindowLook.LIT_KITCHEN_TILES, CityKit.WindowLook.DARK_KITCHEN_TILES],
-		[CityKit.WindowLook.LIT_KITCHEN_CAFE, CityKit.WindowLook.DARK_KITCHEN_CAFE],
+		[[CityKit.WindowLook.LIT_KITCHEN, CityKit.WindowLook.DARK_KITCHEN]],
+		[[CityKit.WindowLook.LIT_KITCHEN_TABLE, CityKit.WindowLook.DARK_KITCHEN_TABLE]],
 	],
 	Kind.BATHROOM: [
-		[CityKit.WindowLook.LIT_BATH_BOTTLES, CityKit.WindowLook.DARK_BATH_BOTTLES],
-		[CityKit.WindowLook.LIT_BATH_TOWEL, CityKit.WindowLook.DARK_BATH_TOWEL],
-		[CityKit.WindowLook.LIT_BATH_RIBBED, CityKit.WindowLook.DARK_BATH_RIBBED],
+		[[CityKit.WindowLook.LIT_BATHROOM, CityKit.WindowLook.DARK_BATHROOM]],
+		[[CityKit.WindowLook.LIT_BATHROOM_TUB, CityKit.WindowLook.DARK_BATHROOM_TUB]],
 	],
 	Kind.LIVING_ROOM: [
-		[CityKit.WindowLook.LIT_LAMP, CityKit.WindowLook.DARK_LAMP],
-		[CityKit.WindowLook.LIT_LIVING_SOFA, CityKit.WindowLook.DARK_LIVING_SOFA],
-		[CityKit.WindowLook.LIT_LIVING_TV, CityKit.WindowLook.DARK_LIVING_TV],
-		[CityKit.WindowLook.LIT_PLANT, CityKit.WindowLook.DARK_PLANT],
-		[CityKit.WindowLook.LIT_FLOWERS, CityKit.WindowLook.DARK_FLOWERS_LAMP],
+		[
+			[CityKit.WindowLook.LIT_LIVING, CityKit.WindowLook.DARK_LIVING],
+			[CityKit.WindowLook.LIT_LIVING_OTHER, CityKit.WindowLook.DARK_LIVING_OTHER],
+		],
+		[
+			[CityKit.WindowLook.LIT_LOUNGE, CityKit.WindowLook.DARK_LOUNGE],
+			[CityKit.WindowLook.LIT_LOUNGE_OTHER, CityKit.WindowLook.DARK_LOUNGE_OTHER],
+		],
 	],
 	Kind.BEDROOM: [
-		[CityKit.WindowLook.LIT_BEDROOM_LAMP, CityKit.WindowLook.DARK_BEDROOM_LAMP],
-		[CityKit.WindowLook.LIT_BEDROOM_SHEER, CityKit.WindowLook.DARK_BEDROOM_SHEER],
-		[CityKit.WindowLook.LIT_BEDROOM_CHILD, CityKit.WindowLook.DARK_BEDROOM_CHILD],
+		[
+			[CityKit.WindowLook.LIT_BEDROOM_OTHER, CityKit.WindowLook.DARK_BEDROOM_OTHER],
+			[CityKit.WindowLook.LIT_BEDROOM, CityKit.WindowLook.DARK_BEDROOM],
+		],
+		[[CityKit.WindowLook.LIT_BEDROOM_SMALL, CityKit.WindowLook.DARK_BEDROOM_SMALL]],
 	],
 	Kind.STUDY: [
-		[CityKit.WindowLook.LIT_BOOKS, CityKit.WindowLook.DARK_BOOKS],
-		[CityKit.WindowLook.LIT_STUDY_MAP, CityKit.WindowLook.DARK_STUDY_MAP],
-		[CityKit.WindowLook.LIT_OFFICE_BLIND, CityKit.WindowLook.DARK_OFFICE_BLIND],
+		[[CityKit.WindowLook.LIT_STUDY, CityKit.WindowLook.DARK_STUDY]],
 	],
 	Kind.COVERED: [
-		[CityKit.WindowLook.LIT_BLIND, CityKit.WindowLook.DARK_BLIND],
-		[CityKit.WindowLook.LIT_CAT, CityKit.WindowLook.DARK_CAT],
-		[CityKit.WindowLook.LIT_DRAWN, CityKit.WindowLook.DARK_DRAWN],
-		[CityKit.WindowLook.LIT_FLOWERS_CAT, CityKit.WindowLook.DARK_FLOWERS],
-		[CityKit.WindowLook.LIT_SHUTTERS, CityKit.WindowLook.DARK_SHUTTERS],
+		[[CityKit.WindowLook.LIT_BLIND, CityKit.WindowLook.DARK_BLIND]],
+		[[CityKit.WindowLook.LIT_CAT, CityKit.WindowLook.DARK_CAT]],
+		[[CityKit.WindowLook.LIT_DRAWN, CityKit.WindowLook.DARK_DRAWN]],
+		[[CityKit.WindowLook.LIT_FLOWERS, CityKit.WindowLook.DARK_FLOWERS]],
+		[[CityKit.WindowLook.LIT_SHUTTERS, CityKit.WindowLook.DARK_SHUTTERS]],
 	],
 	Kind.COOLED: [
-		[CityKit.WindowLook.LIT_COOLER, CityKit.WindowLook.DARK_COOLER],
+		[[CityKit.WindowLook.LIT_COOLER, CityKit.WindowLook.DARK_COOLER]],
 	],
 }
 
-## The looks of a tall window: a living room both.
-const _TALL_LOOKS: Array[Array] = [
-	[CityKit.WindowLook.TALL_LIT, CityKit.WindowLook.TALL_DARK_LAMP],
-	[CityKit.WindowLook.TALL_LIT_PLANT, CityKit.WindowLook.TALL_DARK],
+## The same rooms in the same order, each the other way round.
+const _MIRRORED: Dictionary[Kind, Array] = {
+	Kind.KITCHEN: [
+		[[CityKit.WindowLook.LIT_KITCHEN_MIRRORED, CityKit.WindowLook.DARK_KITCHEN_MIRRORED]],
+		[[CityKit.WindowLook.LIT_KITCHEN_TABLE_MIRRORED, CityKit.WindowLook.DARK_KITCHEN_TABLE_MIRRORED]],
+	],
+	Kind.BATHROOM: [
+		[[CityKit.WindowLook.LIT_BATHROOM_MIRRORED, CityKit.WindowLook.DARK_BATHROOM_MIRRORED]],
+		[[CityKit.WindowLook.LIT_BATHROOM_TUB_MIRRORED, CityKit.WindowLook.DARK_BATHROOM_TUB_MIRRORED]],
+	],
+	Kind.LIVING_ROOM: [
+		[
+			[CityKit.WindowLook.LIT_LIVING_OTHER_MIRRORED, CityKit.WindowLook.DARK_LIVING_OTHER_MIRRORED],
+			[CityKit.WindowLook.LIT_LIVING_MIRRORED, CityKit.WindowLook.DARK_LIVING_MIRRORED],
+		],
+		[
+			[CityKit.WindowLook.LIT_LOUNGE_OTHER_MIRRORED, CityKit.WindowLook.DARK_LOUNGE_OTHER_MIRRORED],
+			[CityKit.WindowLook.LIT_LOUNGE_MIRRORED, CityKit.WindowLook.DARK_LOUNGE_MIRRORED],
+		],
+	],
+	Kind.BEDROOM: [
+		[
+			[CityKit.WindowLook.LIT_BEDROOM_MIRRORED, CityKit.WindowLook.DARK_BEDROOM_MIRRORED],
+			[CityKit.WindowLook.LIT_BEDROOM_OTHER_MIRRORED, CityKit.WindowLook.DARK_BEDROOM_OTHER_MIRRORED],
+		],
+		[[CityKit.WindowLook.LIT_BEDROOM_SMALL_MIRRORED, CityKit.WindowLook.DARK_BEDROOM_SMALL_MIRRORED]],
+	],
+	Kind.STUDY: [
+		[[CityKit.WindowLook.LIT_STUDY_MIRRORED, CityKit.WindowLook.DARK_STUDY_MIRRORED]],
+	],
+}
+
+## The rooms with tall windows: a living room.
+const _TALL_ROOMS: Array[Array] = [
+	[
+		[CityKit.WindowLook.TALL_LIT, CityKit.WindowLook.TALL_DARK],
+		[CityKit.WindowLook.TALL_LIT_OTHER, CityKit.WindowLook.TALL_DARK_OTHER],
+	],
 ]
 
 ## How likely a window shows its column's kind of room, by that kind. **The homes over each other are laid out
@@ -83,22 +131,26 @@ const _STAYS: Dictionary[Kind, float] = {
 	Kind.COVERED: 0.0, Kind.COOLED: CoolingMachines.FLOORS,
 }
 
-## Every look of a kind of room.
-static func looks(kind: Kind) -> Array[Look]:
-	return _made(_LOOKS[kind])
+## Every room of a kind. **`mirrored` are the same rooms in the same order the other way round**, for the homes on the
+## other side of a house's stairs; a covered window and one with a machine have no side.
+static func rooms(kind: Kind, mirrored: bool) -> Array[Room]:
+	return _made(_MIRRORED[kind] if mirrored and _MIRRORED.has(kind) else _ROOMS[kind])
 
-## The looks of a tall window, which stands on an upper floor alone.
-static func tall_looks() -> Array[Look]:
-	return _made(_TALL_LOOKS)
+## The rooms with tall windows, which stand on upper floors alone.
+static func tall_rooms() -> Array[Room]:
+	return _made(_TALL_ROOMS)
 
 ## The share of a column's windows, over each other, that show the column's kind of room, 0 to 1.
 static func stays_in_its_column(kind: Kind) -> float:
 	return _STAYS[kind]
 
-static func _made(pairs: Array) -> Array[Look]:
-	var result: Array[Look] = []
-	for pair: Array in pairs:
-		var lit_look: CityKit.WindowLook = pair[0]
-		var dark_look: CityKit.WindowLook = pair[1]
-		result.append(Look.new(lit_look, dark_look))
+static func _made(rows: Array) -> Array[Room]:
+	var result: Array[Room] = []
+	for row: Array in rows:
+		var looks: Array[Look] = []
+		for pair: Array in row:
+			var lit_look: CityKit.WindowLook = pair[0]
+			var dark_look: CityKit.WindowLook = pair[1]
+			looks.append(Look.new(lit_look, dark_look))
+		result.append(Room.new(looks))
 	return result

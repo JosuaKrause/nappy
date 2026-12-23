@@ -161,15 +161,29 @@ ROOM_STEPS = [
     (1.05, 0.97),
     (1.7, 1.06),
 ]
+# The same for a room with no lamp on. An eye that looks into it is used to its little light, so its darkest corner shows
+# more than a lit room's does; the brightest thing in it stays well under what a lamp lights.
+UNLIT_ROOM_STEPS = [
+    (0.0, 0.30),
+    (0.003, 0.37),
+    (0.006, 0.44),
+    (0.010, 0.51),
+    (0.016, 0.57),
+    (0.026, 0.62),
+    (0.05, 0.67),
+    (0.10, 0.71),
+    (0.26, 0.76),
+]
 
 
 class RoomPicture(Picture):
-    """A picture that is a room and nothing else: its lamps count in full, and it has a room's steps of light."""
+    """A picture that is a room and nothing else: its lamps count in full, and it has a room's steps of light, by whether a
+    lamp is on."""
 
     LAMPS_OUTSIDE = 1.0
 
     def __init__(self, renders, samples):
-        ordinary, drawing.STEPS = drawing.STEPS, ROOM_STEPS
+        ordinary, drawing.STEPS = drawing.STEPS, ROOM_STEPS if renders.scene.lamps else UNLIT_ROOM_STEPS
         try:
             super().__init__(renders, samples)
         finally:
