@@ -212,7 +212,7 @@ static func calm_areas(map: CityMap) -> Array[CalmArea]:
 		var area := CalmArea.new()
 		area.block = block
 		area.rect = calm_area_rect(map, block)
-		area.access = _access_segments(map, area.rect)
+		area.access = _access_segments(map, area.rect, map.calm_edge(block))
 		if not area.access.is_empty():
 			found.append(area)
 	return found
@@ -237,14 +237,16 @@ static func calm_area_rect(map: CityMap, block: Vector2i) -> Rect2i:
 ## actual tiles has no geometry to get wrong: an open block's every bordering street is one step
 ## away and found immediately; a courtyard's archway is a corridor of non-street tiles the walk
 ## simply continues through until it reaches a real one, whatever shape the lot is.
-static func _access_segments(map: CityMap, rect: Rect2i) -> Array[StreetNetwork.Segment]:
+static func _access_segments(map: CityMap, rect: Rect2i,
+		edge: CalmEdge) -> Array[StreetNetwork.Segment]:
 	var found := {}
 	var visited := {}
 	for tile in map.rect_tiles(rect):
 		visited[tile] = true
-	var queue: Array[Vector2i] = []
-	for tile in map.rect_tiles(rect):
-		_queue_walkable_neighbours(map, tile, visited, queue)
+	# The walk starts on the ground the area's edge names (`CalmEdge.frontage()`).
+	var queue: Array[Vector2i] = edge.frontage().duplicate()
+	for tile in queue:
+		visited[tile] = true
 	var head := 0
 	while head < queue.size():
 		var tile: Vector2i = queue[head]
