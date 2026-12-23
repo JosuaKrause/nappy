@@ -163,6 +163,8 @@ src/
 	                      and hands it to every building, and no other reader of a front needs it
 	city_kit.gd           the modelled parts of a front (`CityKit`): each part's picture, ground point,
 	                      bays, openings and places for a sheet or a sign; no building reads it yet
+	cooling_machines.gd   how many columns of windows have cooling machines, of which kind, and which cage a
+	                      house has round them (`CoolingMachines`); no building reads it yet
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
 	                      it; nothing reads it yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
@@ -906,7 +908,8 @@ src/
 	                       sitting, held by the `Sitting` and handed down from `main`, whose boot
 	                       holds every group a day draws on it for the life of the process
 	atlas_table.gd        the baked region table, read once per process: every region's group,
-	                       rect and native size, answered with nothing loaded
+	                       rect, native size and which part of it the page holds, answered with
+	                       nothing loaded
 	ground_layers.gd      shared ground bases, transparent overlays and sparse grass atlases,
 	                       then every TileSetAtlasSource packed into one texture through margins
 	ground_recipe.gd      the composition recipe `ground_layers.json`, read from disk by the first
@@ -993,7 +996,8 @@ assets/                   what the engine still reads at runtime, and only that
   atlases/membership.json which picture belongs on which atlas page, with each group's
                           lifetime, its padding kind and the consumers that read it. "members"
                           is what both bake modes carry, "members_png" and "members_svg" what
-                          only that mode draws, reads and hashes
+                          only that mode draws, reads and hashes, and "whole" the members
+                          the bake may not cut to their outline
   atlases/baked/          the pages themselves, gitignored: one PNG per group, regions.json
                           and bake_manifest.json, written by tools/bake-atlases.sh
   ground_tileset.tres     one TileSetAtlasSource per ground tile, each naming its picture's
@@ -1008,7 +1012,8 @@ tools/
                           tool that starts the engine (check, test, run, shot, export-web)
                           calls it first
   bake_atlases.gd         the bake itself, run headless with --script; rasterizes every member
-                          with the engine's own rasterizer and packs it into its page with a
+                          with the engine's own rasterizer, cuts a sprite to the part of its
+                          canvas that is not empty, and packs it into its page with a
                           greedy free-rectangle packer, roughly square
   audit-pck.sh            list an exported .pck and report the baked constituents left in it,
                           and any page its own regions.json names no group for; --fatal makes
