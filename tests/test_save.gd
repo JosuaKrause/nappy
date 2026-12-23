@@ -425,18 +425,23 @@ func _test_garbled_text_is_dropped(t: TestRunner) -> void:
 	t.check(run.run_parts().run_data()["state"] == before, "and the run is left exactly as it was")
 
 
+## A run begun on another build's city is dropped whole, a newer build's and an older one's alike.
+## **4 is written out and is no copy of the constant**: it is what every save holds that was made on
+## blocks ten tiles deep, and its blocks, scars and tiles name places this build's city does not have.
 func _test_wrong_format_version_is_dropped(t: TestRunner) -> void:
-	var run := _a_run()
-	var before: Dictionary = run.run_parts().run_data()["state"]
-	_write_raw(JSON.stringify({
-		"format_version": GameSave.FORMAT_VERSION + 1,
-		"build": "some other build",
-		"day_under_way": true,
-		"state": run.run_parts().run_data()["state"],
-	}))
-	t.check(_save.try_resume(run).is_empty(),
-			"a save this build's own format version does not match resumes nothing")
-	t.check(run.run_parts().run_data()["state"] == before, "and the run is untouched by trying")
+	var of_blocks_ten_deep := 4
+	for version: int in [GameSave.FORMAT_VERSION + 1, of_blocks_ten_deep]:
+		var run := _a_run()
+		var before: Dictionary = run.run_parts().run_data()["state"]
+		_write_raw(JSON.stringify({
+			"format_version": version,
+			"build": "some other build",
+			"day_under_way": true,
+			"state": run.run_parts().run_data()["state"],
+		}))
+		t.check(_save.try_resume(run).is_empty(),
+				"a save of format %d, which is not this build's, resumes nothing" % version)
+		t.check(run.run_parts().run_data()["state"] == before, "and the run is untouched by trying")
 
 
 func _test_incomplete_state_is_dropped(t: TestRunner) -> void:

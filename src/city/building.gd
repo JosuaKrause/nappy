@@ -1061,7 +1061,7 @@ func _whole_columns() -> int:
 	return maxi(1, floori(_footprint.x / TILE + _HAIR))
 
 ## How many cells of `TILE` px cover the lot's depth, the last one there for what is left (`columns()`).
-func rows() -> int:
+func _rows() -> int:
 	return maxi(1, ceili(_footprint.y / TILE - _HAIR))
 
 ## Where front cell `col` lies along the ground line, west edge and east, in the world: what the city
@@ -1075,11 +1075,11 @@ func column_span(col: int) -> Vector2:
 ## fewest the city stands, `CityMap.least_building_rows()`) shows one row of wall and one of roof.
 ## A lot one row deep would be all wall, since a roof there would overhang the lot behind it.
 func wall_tiles() -> int:
-	return clampi(roundi(_height / TILE), 1, maxi(1, rows() - 1))
+	return clampi(roundi(_height / TILE), 1, maxi(1, _rows() - 1))
 
 ## Rows of visible roof once the wall has taken its share of the lot.
 func roof_tiles() -> int:
-	return rows() - wall_tiles()
+	return _rows() - wall_tiles()
 
 ## How many whole bays the front has: one window's width of it each (`FrontGrid`).
 func bays() -> int:
@@ -1675,7 +1675,7 @@ func hall_cols() -> Vector2i:
 func _draw_station_yard(hall: Vector2i, canvas: CanvasItem = self) -> void:
 	if _station_yard_cols.y <= 0:
 		return
-	for row in rows():
+	for row in _rows():
 		for col in range(_station_yard_cols.x, _station_yard_cols.x + _station_yard_cols.y):
 			_front_drawer.paint(canvas, ROOF, _cell(col, row), Palette.STATION_YARD_GRAVEL)
 	var left := _cell(_station_yard_cols.x, 0).x
@@ -1705,7 +1705,7 @@ func stack_feet() -> Array[Vector2]:
 ## on its east edge and its last row on its north edge, whatever the lot measures (`columns()`), and a
 ## row past the last, of a roof drawn on over the building behind it, is counted from that north edge.
 func _cell(col: int, row: int) -> Vector2:
-	var past := row + 1 - rows()
+	var past := row + 1 - _rows()
 	var up := (row + 1) * TILE if past < 0 else _footprint.y + past * TILE
 	return Vector2(minf(_west() + col * TILE, -_west() - TILE), -up)
 

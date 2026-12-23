@@ -30,6 +30,11 @@ const SEED := 4242
 const FORCED_INTERVAL := 2.0
 const FORCED_SCALE := 3.0
 const FORCED_WITHIN := 6.0
+## Where the forced walk starts down the arterial's sidewalk, as a share of the map's height: on the
+## built city (`_test_the_forced_row_is_handed_to_the_director()`), and on the booted one, whose day
+## has `SEED`'s sidewalk barred where the built one's walk runs, so that no cyclist can come there.
+const BUILT_WALK_FROM := 0.5
+const BOOTED_WALK_FROM := 0.3
 
 func run(t: TestRunner) -> void:
 	_test_a_release_build_reads_no_command_line_flag(t)
@@ -409,9 +414,7 @@ func _test_main_hands_the_baby_and_the_city_plain_values(t: TestRunner) -> void:
 				"--blackout", "--pelican", "--force", "cyclist", str(FORCED_INTERVAL)])
 		if invincible:
 			words.append("--invincible")
-		# A named city: on one rolled at the boot a thing standing on the sidewalk where he would be created can
-		# hold him back for the whole of this walk (`EventDirector._has_a_route_while_its_badge_is_up()`), which
-		# is the director's own refusal and says nothing of the flags.
+		# A named city, so every run of this suite asks of the same one.
 		words.append_array(_words(["--no-save", "--no-telemetry", "--seed", str(SEED)]))
 		# The run this boot plays is the test's own, parked in a home the game takes it from.
 		var run := RunState.new()
@@ -446,7 +449,7 @@ func _test_main_hands_the_baby_and_the_city_plain_values(t: TestRunner) -> void:
 				== EventSpawner.PelicanRig.ALWAYS,
 				"and the events it stands are handed theirs")
 		# `--blackout` and `--force` have no reader but the parts' own behavior, read on the run
-		# that nothing but a win ends (`DayController.set_invincible()`), so a walk can take its time.
+		# that nothing but a win ends (`DayController.set_invincible()`), so the ticks can take their time.
 		if invincible and city != null:
 			# Past the title and the day's brief, as a played day is, so she walks the city and its
 			# parts are handed her (`WorldSimulation.meet_her()`).
@@ -482,9 +485,17 @@ func _test_main_hands_the_baby_and_the_city_plain_values(t: TestRunner) -> void:
 			await PhysicsTicks.pass_ticks(t, 2)
 			t.check(not city.traffic_signals().is_powered(),
 					"the blackout is handed --blackout: far from the station the lights go out")
-			var first := await _first_cyclist_on_a_walk(t, RunCity.events(city), her, city.map())
+			# The row and its seconds are two hand-ins. A forced day owes the one forced row where day 1
+			# owes many, and the cyclist on the walk says the seconds. Whether a cyclist can come is the
+			# generated street's matter, since a badge goes up only for one who can
+			# (`EventDirector._has_a_route_while_its_badge_is_up()`), and a booted `main` has no drawn
+			# street: she walks a stretch of this city's sidewalk that one can come down.
+			var owed := RunCity.events(city).owed_ahead()
+			t.check(owed == 1, "the events are handed --force: the day owes the forced row alone (%d)" % owed)
+			var first := await _first_cyclist_on_a_walk(t, RunCity.events(city), her, city.map(),
+					BOOTED_WALK_FROM)
 			t.check(first >= FORCED_INTERVAL - _walk_step() and first <= FORCED_WITHIN,
-					"the events are handed --force: the cyclist comes after its wait (%.1fs)" % first)
+					"and the seconds with it: the cyclist comes after its wait (%.1fs)" % first)
 		booted.free_all()
 		home.free()
 
@@ -631,7 +642,8 @@ func _test_the_forced_row_is_handed_to_the_director(t: TestRunner) -> void:
 	var spec := DaySpec.for_day(1)
 	RigStreets.begin(city.streets(), city.map(), spec)
 	RunCity.events(city).start_day(spec, rng, consumed)
-	var first := await _first_cyclist_on_a_walk(t, RunCity.events(city), her, city.map())
+	var first := await _first_cyclist_on_a_walk(t, RunCity.events(city), her, city.map(),
+			BUILT_WALK_FROM)
 	t.check(first < INF and first >= FORCED_INTERVAL - _walk_step(),
 			"the forced cyclist comes after the wait the flag names, not before (%.1fs)" % first)
 	t.check(first <= FORCED_WITHIN, "and within the walk, not after the day's own 11s or more")
@@ -643,15 +655,15 @@ static func _walk_step() -> float:
 	return 1.0 / Engine.physics_ticks_per_second * FORCED_SCALE
 
 ## **How far into a walk the first cyclist comes**, in game seconds, or INF for none: her walked
-## south down the middle of the arterial's sidewalk by hand at `Tuning.WALK_SPEED`, on real physics
-## ticks `FORCED_SCALE` times real time, for `FORCED_WITHIN` seconds, the way the loose dog's suite
-## walks her, and read off the cyclists `events` puts in the world that it had not before. Her own
-## physics is off for it, so only the walk moves her.
+## south down the middle of the arterial's sidewalk by hand at `Tuning.WALK_SPEED` from `from` of the
+## map's height, on real physics ticks `FORCED_SCALE` times real time, for `FORCED_WITHIN` seconds,
+## the way the loose dog's suite walks her, and read off the cyclists `events` puts in the world that
+## it had not before. Her own physics is off for it, so only the walk moves her.
 func _first_cyclist_on_a_walk(t: TestRunner, events: EventManager, her: Stroller,
-		map: CityMap) -> float:
+		map: CityMap, from: float) -> float:
 	her.set_physics_process(false)
 	var start := CrowdLanes.arterial_pavement(map)
-	start.y = map.world_size().y * 0.5
+	start.y = map.world_size().y * from
 	her.global_position = start
 	var step := _walk_step()
 	var before := events.instances().duplicate()

@@ -10,7 +10,7 @@ Adds to `plan.md` (its rule, sections 1 to 6, and its pull requests P1 to P5). F
 | [parks-5-and-6-long-ones.webp](https://github.com/JosuaKrause/nappy/raw/a07489379612b9511c9cad22c65d58c827fd7c08/docs/evidence/four-parks-hedges-fountain-pond-2026-12-22/parks-5-and-6-long-ones.webp) | one block by two, two blocks by one |
 | [park-1-as-on-the-screen.webp](https://github.com/JosuaKrause/nappy/raw/a07489379612b9511c9cad22c65d58c827fd7c08/docs/evidence/four-parks-hedges-fountain-pond-2026-12-22/park-1-as-on-the-screen.webp) | her at a way in of the first, and at the fountain |
 
-Put together by script, not captured from a run; the scripts are not in the repository. A park of two by two is 928 by 880 px: blocks of 10 by 10 tiles with the street between them. With blocks 12 tiles deep (downy-bunny) it is 128 px deeper.
+Put together by script, not captured from a run; the scripts are not in the repository. A park of two by two is 928 by 1008 px: blocks of 10 by 12 tiles with the street between them. The pictures are drawn on blocks of 10 by 10, on which it is 128 px less deep.
 
 ## 1. Where each thing stands
 
