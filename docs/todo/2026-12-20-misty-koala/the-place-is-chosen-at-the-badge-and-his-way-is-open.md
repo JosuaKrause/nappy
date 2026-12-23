@@ -1,6 +1,6 @@
 # The biker's place is chosen at the badge
 
-**What it is:** the biker's badge goes up with his direction fixed, and his street and sidewalk are to be fixed then too and kept when she turns; only how far along is found when the badge ends.
+**What it is:** the biker's badge goes up with his direction fixed, and his street and sidewalk are to be fixed then too and kept when she turns; only how far along is found when the badge ends. The same holds for the charging dog, whose line is to be kept from its half-second badge on (`EventsAhead._warn_down_her_heading()`, `PendingWarning.along_her_heading()`).
 
 **Where:**
 - `src/events/simulation/pending_warning.gd`: `down_her_line()` and `_down_her_line()` (the search sideways and further down her line), `_is_a_place()`, `_comes_from()` and `_is_on_her_side()`, and `further_along_the_line()`, which already finds the point again on a kept line for a pursuer sent from out of her sight.
