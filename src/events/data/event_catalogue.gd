@@ -579,7 +579,7 @@ func _neighbor() -> EventDef:
 	var row := _draft("neighbor")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.NEIGHBOR))
-	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on())
+	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on().walked_into())
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.field(FieldSpec.of(0.0, 20.0, 40.0))
 	row.warning(WarningSpec.lasting(0.5))
@@ -879,7 +879,7 @@ func _alley_mouse() -> EventDef:
 func _homeless_yeller() -> EventDef:
 	var row := _draft("homeless_yeller")
 	row.look(LookSpec.of(EventDef.Look.YELLER))
-	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on())
+	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on().walked_into())
 	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.SQUARE])
 	row.field(FieldSpec.of(20.0, 45.0, 210.0).pulsing_every(5.0))
 	row.warning(WarningSpec.lasting(2.6))
@@ -935,7 +935,7 @@ func _homeless_yeller() -> EventDef:
 func _dog_walker() -> EventDef:
 	var row := _draft("dog_walker")
 	row.look(LookSpec.of(EventDef.Look.DOG_WALKER))
-	row.body(BodySpec.footprint(GroundShape.point(8.0)).walked_through().going_on())
+	row.body(BodySpec.footprint(GroundShape.point(8.0)).walked_through().going_on().walked_into())
 	# The walker's own point, not the dog's: the dog on its lead is a per-part shadow drawn at its
 	# own literal radius, as the checkpoint hut's guard, since a two-body
 	# composite has no single shape to be either of its bodies.
@@ -1376,7 +1376,7 @@ func _schoolchildren() -> EventDef:
 	var row := _draft("schoolchildren")
 	row.look(LookSpec.of(EventDef.Look.SCHOOLCHILDREN).trailing(SCHOOLCHILDREN_TRAIL)
 			.casting_no_shadow())
-	row.body(BodySpec.footprint(GroundShape.point(8.0)).walked_through().going_on())
+	row.body(BodySpec.footprint(GroundShape.point(8.0)).walked_through().going_on().walked_into())
 	row.from_day(2)
 	row.until_day(7)
 	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.SQUARE])
@@ -1429,7 +1429,7 @@ func _schoolchildren() -> EventDef:
 func _street_chase() -> EventDef:
 	var row := _draft("street_chase")
 	row.look(LookSpec.of(EventDef.Look.STREET_CHASE).trailing(CHASE_TRAIL))
-	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on())
+	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on().walked_into())
 	row.from_day(3)
 	row.until_day(3)
 	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.SQUARE])
@@ -1886,7 +1886,7 @@ func _reversing_lorry() -> EventDef:
 func _chatting_mother() -> EventDef:
 	var row := _draft("chatting_mother")
 	row.look(LookSpec.of(EventDef.Look.CHATTING_MOTHER))
-	row.body(BodySpec.footprint(GroundShape.point(14.0)).walked_through().going_on())
+	row.body(BodySpec.footprint(GroundShape.point(14.0)).walked_through().going_on().walked_into())
 	row.from_day(1)
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.field(FieldSpec.of(4.5, 56.0, 70.0))
@@ -2736,6 +2736,7 @@ func _out_of(on_foot: EventDef, stops: bool, keeps_his_gap: bool, hand_alone: bo
 		if take != null:
 			# He takes somebody and never ends her day or stops her.
 			draft.lethal(LethalSpec.none())
+			draft.body(on_foot.body().walked_into())
 			chase = chase.after_a_passer_by(take)
 		if keeps_his_gap:
 			chase = chase.let_out_no_nearer_than(

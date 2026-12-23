@@ -8,6 +8,7 @@ extends RefCounted
 ## Every behaviour of the event, in the order it ticks.
 var _ticking: Array[EventBehaviour] = []
 var _barrier_post: EventBarrierPost = null
+var _bump: EventBump = null
 var _car: EventCarDriving = null
 var _departure: EventDeparture = null
 var _flock: EventFlock = null
@@ -23,6 +24,10 @@ var _trail: EventTrail = null
 ## A barrier its guards stand at and walk out of, null for a row with no post.
 func barrier_post() -> EventBarrierPost:
 	return _barrier_post
+
+## Its being walked into, null for a row she does not bump into.
+func bump() -> EventBump:
+	return _bump
 
 ## A car's driving, null for anything that does not drive.
 func car() -> EventCarDriving:
@@ -167,5 +172,11 @@ static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figu
 			and EventPictures.trails_along_its_heading(row.look().picture()):
 		made._trail = EventTrail.new(figure, row.look().trails_behind())
 		out.append(made._trail)
+	if row.is_bumped_into():
+		made._bump = EventBump.new(figure, navigator, mover,
+				FigureLook.followers(row.look().picture(), row.look().trails_behind()), made._trail)
+		out.append(made._bump)
+		if route != null:
+			route.step_aside_by(made._bump)
 	made._ticking = out
 	return made

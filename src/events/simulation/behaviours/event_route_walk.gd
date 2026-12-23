@@ -18,6 +18,9 @@ var _course: RouteSpec
 ## How it moves along its route: every step through the navigator, as what it walks as.
 var _navigator: Navigator
 var _mover: Mover
+## What moves it aside of its route while she is in its way (`EventBump`), null for a row she does not
+## bump into.
+var _bump: EventBump = null
 ## What gives it a further leg at the end of its route (`WayOn`), or null for a row whose route ends
 ## where it ends.
 var _way_on: WayOn = null
@@ -146,6 +149,11 @@ func _stands_to_look(delta: float) -> bool:
 ## other has come to the end of its route there (`EventInstance._end_its_route()`), leaving from it the way every route
 ## that runs out leaves. Answers whether it reached the point.
 func _keep_to(on_the_route: Vector2) -> bool:
+	if _bump != null:
+		var beside := _bump.beside(on_the_route)
+		if beside != on_the_route and _navigator.move_to(_figure.place(), beside, _mover) == beside:
+			_figure.arrive_at(beside)
+			return true
 	var reached: Vector2 = _navigator.move_to(_figure.place(), on_the_route, _mover)
 	_figure.arrive_at(reached)
 	if reached == on_the_route:
@@ -160,6 +168,10 @@ func _keep_to(on_the_route: Vector2) -> bool:
 func go_in_at(way_in: WayIn, holds: DoorHolds) -> void:
 	_way_in = way_in
 	_queue = EventDoorQueue.new(_figure, holds)
+
+## Has it walk as far beside its route as `bump` says, told as its event is composed.
+func step_aside_by(bump: EventBump) -> void:
+	_bump = bump
 
 ## Gives back the hut it stands in the line of, if any: a way out of the world is one too.
 func let_go_of_the_hut() -> void:

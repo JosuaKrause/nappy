@@ -740,6 +740,27 @@ func step(delta: float) -> void:
 	_tick(delta)
 	_commit_the_step()
 
+## **She walks into it, standing at `her`** (`EventBump.meet()`): it is moved apart from her as a walker
+## of the crowd is. Answers the way she is pushed, zero for a row she does not bump into, a figure
+## inside a hut or a doorway, and one who talks to her.
+func meet_her(her: Vector2) -> Vector2:
+	if _composed.bump() == null or is_gone() or not visible or is_chatting():
+		return Vector2.ZERO
+	var was := position
+	var push := _composed.bump().meet(her, _tell_of_the_bump.bind(her))
+	if position != was:
+		_move.place(position)
+	return push
+
+## A contact begins: her baby hears it from this tick on, and the run hears of it.
+func _tell_of_the_bump(her: Vector2) -> void:
+	_excitement.invalidate_contribution()
+	_reports.tell_crowd_bumped(her)
+
+## How much whoever she walked into excites the baby at `point`, a second (`EventBump.startle_at()`).
+func startle_at(point: Vector2) -> float:
+	return _composed.bump().startle_at(point) if _composed.bump() != null else 0.0
+
 ## Its move this tick (`MoveProposal`), its own, on its map's list of moves
 ## (`WorldMap.list_move()`) while it is in the world: one that keeps its course rather than
 ## giving way (`MoveProposal.gives_way()`), reaching as far round its centre as it walks or
