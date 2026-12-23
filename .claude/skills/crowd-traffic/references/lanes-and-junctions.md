@@ -75,7 +75,8 @@ re-rolls its position and finds bollards every time, so `LaneMover.setup()` pick
   leaves a symmetric arrival undecided and right-before-left alone deadlocks four cars in a ring; in
   that order there is at most one winner per box per frame. A light overrides the whole negotiation
   where there is one. **Right of way given to a car that is then held for room beyond the box holds
-  the crossing street at an empty box**, for as long as the queue beyond stands.
+  the crossing street at an empty box**, for as long as the queue beyond stands; so does right of way given to a
+  car that waits for her at a crosswalk, on either side of the box (`WayPastHer.holds_before_the_junction()`).
 - **A car turning in a box holds the whole of it, on both axes, until it is out.** Its path crosses
   both arms and its tail is still in the way after its nose has left. It claims it from the moment
   the arc begins and not from the moment it commits: holding it for the length of an approach

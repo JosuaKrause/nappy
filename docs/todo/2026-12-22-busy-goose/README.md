@@ -36,13 +36,7 @@ more the indirect light of the tv..." and "try all again with the model a proper
 - The silhouette is a soft shadow on the curtain, not a figure to be seen at the glass.
 (The assistant's reading, not the player's words.)
 
-**What the silhouette goes against, and what gives way.** Three texts keep a shadow or a body out of
-a window, each the assistant's and none the player's: "no face at a window" in the items of the entry
-silky-badger (the rooms behind the windows), the one on what moves that pull request #2629 writes for
-it included; "Nobody is at a window" in the record silky-badger, which that pull request carries; and
-that pull request's evidence, where a shade
-that passes behind frosted glass is "not proposed" as the nearest to somebody at a window. The
-player asks for the shadow, so what kept it out gives way to it. No face at a window stays as the
+**The shadow on the curtain.** The player asks for the shadow. No face at a window stays as the
 filer's proposal, open to the player's overturn, since the neighbor who watches her is a danger she
 has to find.
 
