@@ -2,11 +2,11 @@
 
 The lamps at the corners come on once half the day's light is gone: their glass shines and a soft warm light lies on the ground under them, faint at first and stronger as it gets dark. They are dark in the last night's blackout and in the escape.
 
-![One lamp: as it comes on, halfway to night, at full dusk, on day 9, and in the blackout; compare the light on the ground, the upper row being the picture you chose and the lower how it is now](../evidence/spotted-moose-lamps-light-the-ground-2026-12-22/strip-before-and-now.png)
+![One lamp: as it comes on, halfway to night, at full dusk, on day 9, and in the blackout; compare the light on the ground](../evidence/spotted-moose-lamps-light-the-ground-2026-12-22/strip.png)
 
-![A man who has cost her 1, 5, 15 and 40 points stands in the middle of the light, on the road and on the sidewalk; compare his rim with no light, in the picture you chose and now, at the feet above all](../evidence/spotted-moose-lamps-light-the-ground-2026-12-22/rims-in-the-light.png)
+![A man who has cost her 1, 5, 15 and 40 points stands in the middle of the light at full dusk, on the road and on the sidewalk; compare his rim with no light and with it, at the feet above all](../evidence/spotted-moose-lamps-light-the-ground-2026-12-22/rims-in-the-light.png)
 
-The glow round what costs her is drawn over the light. The light is the yellow, the size and the strength of the picture you chose, with its middle evened so that the glow still has an edge at a man's feet; there it is faint for 1 and 5 points. When he stands low in the light, with the light behind his head, the top of a faint glow is what fades, as it did in your picture.
+The light is the one you said okay to, as it was first built. The glow round what costs her is drawn over it: its head and arms show, and a strong one shows whole. A faint one (1 or 5 points) loses its feet on the road and the crosswalk for about half a minute late in the day, at the very end on day 1 and a little before it on day 9.
 
 ![She walks through a lamp's light](../evidence/spotted-moose-lamps-light-the-ground-2026-12-22/walking-through-the-light.gif)
 
