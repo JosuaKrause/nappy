@@ -2556,7 +2556,11 @@ burnt. `burning_building` only ever catches on a wall `building.gd` actually
 draws (`EventDef.Pavement.AT_THE_FRONT`, the frontage lane of a north sidewalk, and only where the
 tile behind it is on the map), so there is always a real facade behind the scar to burn. Never the
 power station's: its facade is drawn whole whatever its condition says, and its transformer yard
-has no wall at all (`RowGround.tiles_for()` refuses that front to a row that burns).
+has no wall at all. And never on a pedestrian street or near one: the fire calls an engine, which
+stays on a road all the way, so no front with a precinct's paving within `RowGround.ENGINE_ROOM`
+(660px, the road the engine's warning asks of a side) either way along its street catches, the box
+a precinct crosses that street in included (`RowGround.tiles_for()` refuses both to a row that
+burns).
 
 Causes fire during the day; the city presents the result the **next morning**.
 `CityMap.repaint()` runs at the start of a day, so the fire burns today and the street is

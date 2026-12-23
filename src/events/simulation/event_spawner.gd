@@ -400,7 +400,8 @@ func summon_what_has_been_sighted(delta: float, plans: Array[EventPlan]) -> void
 ## `EventDirector._onto_her_side()` uses for the same reason: it is the corridor's own axis, not
 ## whichever way she happens to be facing. Which end it comes from is a coin flip on the day's own
 ## stream. **Where neither way along the street is open it comes round the corner of the next crossing**, up the street
-## first the coin's way and then the other, from either side of it (`_roads_to()`). Returns false, and puts nothing up,
+## first the coin's way and then the other, from either side of it (`_roads_to()`). **No road it may come by runs over a
+## pedestrian street's paving** (`RoadToAStop.short_of_paving()`). Returns false, and puts nothing up,
 ## when none of those roads has a place off screen from which its way to the kerb is open: she keeps the fire in sight and
 ## it is asked again as she walks (`AskedAgain`), so a road shut every way where she stands calls the engine from where one
 ## of them is open.
@@ -426,7 +427,7 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 	if world.run().calendar().day_rng(world.day(), "sighted:%s" % source.id()).randf() < 0.5:
 		headings.reverse()
 	var her := world.player().global_position if world.player() else at
-	for road in _roads_to(road_at, headings):
+	for road in _roads_to(road_at, headings, summoned.ground_shape().reach()):
 		var where := _on_its_road(summoned, road)
 		var arrive := func(place: Vector2, _standing: Vector2) -> bool:
 			spawn_warned(summoned, road.way_down(road.level_with(place)))
@@ -438,8 +439,9 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 	return false
 
 ## The roads a car may come to `stop` by, in the order they are tried: straight up its street each of `headings`, then
-## up it that way to the next crossing and round the corner there, from either side.
-func _roads_to(stop: Vector2, headings: Array[Vector2]) -> Array[RoadToAStop]:
+## up it that way to the next crossing and round the corner there, from either side. Each only as far as it stays a road
+## for a car reaching `half_length` about its point (`RoadToAStop.short_of_paving()`), and none that leaves nothing.
+func _roads_to(stop: Vector2, headings: Array[Vector2], half_length: float) -> Array[RoadToAStop]:
 	var roads: Array[RoadToAStop] = []
 	for heading in headings:
 		roads.append(RoadToAStop.straight(stop, -heading, _road_left(stop, heading)))
@@ -448,7 +450,12 @@ func _roads_to(stop: Vector2, headings: Array[Vector2]) -> Array[RoadToAStop]:
 			var round_the_corner := RoadToAStop.round_the_next_crossing(world.city_map(), stop, -heading, along_it)
 			if round_the_corner:
 				roads.append(round_the_corner)
-	return roads
+	var on_the_road: Array[RoadToAStop] = []
+	for road in roads:
+		var kept := road.short_of_paving(world.city_map(), half_length)
+		if kept:
+			on_the_road.append(kept)
+	return on_the_road
 
 ## **The `_where` of the fire engine's warning**, `func(her: Vector2) -> Vector2`: the first answer is
 ## `PendingWarning.on_its_route()`'s with its way down `road` open, and with the road open on past it for as far as her

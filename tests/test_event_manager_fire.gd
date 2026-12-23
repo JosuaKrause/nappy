@@ -13,9 +13,11 @@ extends RefCounted
 ## streets or a stand-in for any of them would not hold. The manager stands on the map and the
 ## streets of the seed's generated city, with no city built round it. Two cases plan no day, and hand
 ## the manager the fire as a recipe's one row: the covered-corner case stands it on the arterial
-## sidewalk the generated map has and asks only that the fire there is not sighted, and the case of
-## where the engine is created stands it beside a carriageway on drawn streets (`StreetMap.full()`),
-## since a day's walk may site the fire on a pedestrian street, which has none.
+## sidewalk the generated map has and asks only that the fire there is not sighted, and the two cases
+## of where the engine is created stand it on drawn streets (`StreetMap.full()`), where the case
+## chooses the streets round it: beside a plain carriageway, and beside a box a precinct crosses the
+## fire's street in, which no day's plan puts a fire at, so that only the choice of the engine's road
+## keeps it off the paving.
 
 const Rig := preload("res://tests/event_manager_rig.gd")
 ## The bus script, so a recording bus of the suite's own is the class a builder takes.
@@ -51,6 +53,10 @@ func run(t: TestRunner) -> void:
 	bus.free()
 	_build_stage(t, null, StreetMap.full())
 	await _test_the_engine_waits_on_its_road_to_the_fire(t)
+	_teardown()
+	var precincts: Array[Vector4i] = [Vector4i(1, 8, 2, 3)]
+	_build_stage(t, null, StreetMap.full(StreetMap.MAIN_ROAD, precincts))
+	await _test_the_engine_does_not_cross_a_precinct(t)
 	_teardown()
 
 func _build_stage(t: TestRunner, bus: _BUS = null, on: CityMap = null) -> void:
@@ -212,6 +218,44 @@ func _test_the_engine_waits_on_its_road_to_the_fire(t: TestRunner) -> void:
 	t.check(behind_her == 0,
 			"walking a long way up its road, the place stays up the road from her (%d frames not)"
 			% behind_her)
+
+## **The engine stays on a road**: a precinct up the vertical street 8 paves the box the horizontal
+## street 3 crosses it in, so of the two ways along the fire's street one runs over paving. The fire
+## stands a tile short of the box, west of it and then east of it, so whichever way the day's coin sends the
+## engine first, one of the two has the paving on that side.
+func _test_the_engine_does_not_cross_a_precinct(t: TestRunner) -> void:
+	var map := _stage.map()
+	var lattice := map.lattice()
+	var row := lattice.across().start_of(3)
+	var sides := {"west": lattice.up().start_of(8) - 2, "east": lattice.up().end_of(8) + 1}
+	var day := Tuning.RUN_TAUGHT_DAY
+	for side: String in sides:
+		var x: int = sides[side]
+		var at_the_front := map.tile_to_world(Vector2i(x, row))
+		var plans: Array[EventPlan] = [
+				EventPlan.new(Shipped.rows().by_id("burning_building"), at_the_front)]
+		_stage.events().start_recipe(plans, DaySpec.for_day(day), day, at_the_front)
+		var rig := Rig.walker(t, _stage, at_the_front)
+		# A second of badge and a little more, at sixty ticks a second.
+		await PhysicsTicks.pass_ticks(t, 90)
+		var engine: EventInstance = null
+		for instance in _stage.events().instances():
+			if instance.row_id() == "fire_truck" and not instance.is_gone():
+				engine = instance
+		t.check(engine != null, "%s of the box: she sees the fire and the engine comes" % side)
+		if engine:
+			var way := engine.walks()
+			var half := engine.row().ground_shape().reach()
+			var paved := 0
+			for i in range(1, way.size()):
+				var leg := way[i] - way[i - 1]
+				var along := -half
+				while along <= leg.length() + half:
+					var at := way[i - 1] + leg.normalized() * along
+					paved += int(not map.is_driveable_at(false, map.world_to_tile(at)))
+					along += 4.0
+			t.check(paved == 0, "%s of the box: and no part of it drives over paving (%s, %d)" % [side, way, paved])
+		rig.free()
 
 ## Walks her on under `warning`'s badge and checks the badge, and the engine it ends in, against
 ## what `_test_the_engine_waits_on_its_road_to_the_fire` states. `walking` names the walk in each line.

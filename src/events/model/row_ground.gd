@@ -72,6 +72,13 @@ class Weights extends RefCounted:
 	func deep() -> int:
 		return _deep
 
+## How far along its street, in px, a front that burns keeps from paving, either way: the road the
+## engine's warning asks of the side it sends the engine from, which is a screen's half width, the
+## engine's half length and the road open on past it for the badge's time
+## (`PendingWarning.reach_during_the_badge()` and a tile). `tests/test_row_ground.gd` holds that it
+## covers them.
+const ENGINE_ROOM := 660.0
+
 var _map: CityMap
 var _corridor: Corridor
 var _from_the_door := true
@@ -167,6 +174,10 @@ func is_a_wall_by_cost(def: EventDef) -> bool:
 ## has no wall at all for the burnt building's red arrow to end on, and it is the last night's
 ## building. Kept under its own question, so a poster crew asking for the same lane keeps the
 ## station's front.
+##
+## **A row that burns its front is refused one on a pedestrian street, or near one along its
+## street** (`_is_a_fire_by_paving()`): the fire calls the engine, which stays on a road all the way,
+## a precinct has none, and paving close by along the street leaves the engine no road from that side.
 func tiles_for(def: EventDef, side: int = -1) -> Array[Vector2i]:
 	var wanted: int = def.sidewalk_lane() if side < 0 else side
 	var scanned := _scanned(def, wanted)
@@ -253,7 +264,8 @@ func _is_open_to(def: EventDef, side: int, tile: Vector2i) -> bool:
 	if _map.is_closed(tile) or _doorstep().has_point(tile) or _map.is_held_at(tile) \
 			or _map.is_on_home_block(tile) or _map.fixtures().refused_tiles().has(tile) \
 			or _station_of(def).has_point(tile + Vector2i.UP) \
-			or not _wants_this_side(tile, side):
+			or not _wants_this_side(tile, side) \
+			or _is_a_fire_by_paving(def, tile):
 		return false
 	return not _is_refused_at_a_corner(def, tile)
 
@@ -266,7 +278,7 @@ func _question(def: EventDef, side: int) -> String:
 
 ## What `def` asks of the scan when it wants `side`: the kinds of tile it stands on, the lane of
 ## the sidewalk (a parked vehicle is put where what stands at the kerb is, so the two share a scan), and
-## whether it burns the front it stands at.
+## whether it burns the front it stands at, which two of the refusals turn on.
 func _scan_question(def: EventDef, side: int) -> String:
 	if side == EventDef.Pavement.PARKED:
 		side = EventDef.Pavement.AT_THE_KERB
@@ -294,7 +306,8 @@ func _scan(def: EventDef, side: int) -> Array[Vector2i]:
 					or _map.is_held_at(candidate) or _map.is_on_home_block(candidate) \
 					or refused.has(candidate) \
 					or station.has_point(candidate + Vector2i.UP) \
-					or not _wants_this_side(candidate, side):
+					or not _wants_this_side(candidate, side) \
+					or _is_a_fire_by_paving(def, candidate):
 				continue
 			open.append(candidate)
 			if _map.street_kind_at(true, candidate) == GameEnums.StreetKind.PEDESTRIAN \
@@ -319,6 +332,26 @@ func _station_of(def: EventDef) -> Rect2i:
 	if def.burns_its_front() and _map.has_power_station():
 		return _map.lattice().blocks_rect(_map.power_station_blocks())
 	return Rect2i()
+
+## Whether `def` is refused `tile` for paving: a row that burns its front, where the road of the
+## street running across beside `tile` is a pedestrian street's (`CityMap.is_driveable_at()`, which
+## answers for both streets meeting at a tile) within `ENGINE_ROOM` px along it either way. A front
+## on a precinct is one, and so is one a short way from the box a precinct crosses its street in.
+func _is_a_fire_by_paving(def: EventDef, tile: Vector2i) -> bool:
+	if not def.burns_its_front():
+		return false
+	var offset := _map.corridor_offsets(tile).y
+	if offset < 0:
+		return false
+	var road := tile + Vector2i(0, _map.lattice().streets(false).road_start() - offset)
+	var at := _map.tile_to_world(road).x
+	var reach := _map.grid().most_tiles_in(ENGINE_ROOM)
+	for x in range(road.x - reach, road.x + reach + 1):
+		var along := Vector2i(x, road.y)
+		if _map.in_bounds(along) and absf(_map.tile_to_world(along).x - at) <= ENGINE_ROOM \
+				and not _map.is_driveable_at(false, along):
+			return true
+	return false
 
 ## A tile whose two coordinates are **both** inside a street: a junction, belonging to two streets
 ## at once. A spread's look and its place on the sidewalk band both give up there, for there is no
