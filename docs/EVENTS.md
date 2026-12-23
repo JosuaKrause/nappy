@@ -1800,10 +1800,12 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   after she sees the whole of him, or once she is within 32 px, whichever comes first, and its first bark is at its loudest. Quiet, it makes no
   noise at all, so no rim stands round him. **It is never loud at whoever gets out of its way**: while she walks across his line
   within its noise it is as quiet as before, so crossing always costs less than walking on. The thought about him, "That dog is about to bark. I'll cross the street.", comes on the
-  tick the whole of him is in the picture, and the crosswalk's thought does not follow it while she crosses
-  (`SeenThingWatcher.sent_her_across()`, on every day). The catalogue's row has no such quiet, so the dog walker of the walk home
+  tick the whole of him is in the picture, and the crosswalk's thought does not follow it while she crosses as it says
+  (`SeenThingWatcher.sent_her_across()`, on every day and for every thing to cross for). That leave is for one crossing:
+  it ends once she is past him or has crossed once. The catalogue's row has no such quiet, so the dog walker of the walk home
   and every dog walker of days 2 to 14 bark as before. *Proposed, not asked for,* open to the player's overturn: the two figures,
-  that the first bark is at its loudest, and that it is quiet again for whoever crosses late. `tests/test_tutorial_dog_walkers.gd`
+  that the first bark is at its loudest, that it is quiet again for whoever crosses late, and that the crosswalk's thought
+  stays down on a crossing a thought sent her on, on every day. `tests/test_tutorial_dog_walkers.gd`
   walks the city suites' seeds and holds both met close enough to pass before her door. Off the
   route, and homeward of lesson (3)'s street, the bag runs at its ordinary pace. *Proposed, not
   asked for:* the hold and the second dog walker's street; the player's words name dawn placement
@@ -3945,7 +3947,7 @@ does about it; none says a timing or a pattern (bursts, intervals, when it stops
 |---|---|---|---|---|
 | Turn back (`turn_back`): she is pressed into a body or closed tile that shuts its street, on every day | the body as the screen-edge badge draws it, or the closure's three barrier panels with its closed sign | the blue U-turn arrow where a way back is true, none where none is | "The way is blocked. I'd better turn back." with the arrow, "I can't get through here." without | this street is shut, go back. It goes up only once she is stopped, so it never calls the route she is on wrong (speckled-elk #1811) |
 | Wrong way (`back_to_route`): day 1 and day 2 before the park, each time | the park tree | the blue U-turn arrow, the first step of the walk back | "This doesn't look right. I'll try a different way." with the arrow up (no direction: she cannot know where the park is), and "I should find a park." once the arrow has come off a bubble that stands (it comes off when no walk back is left or the way is another, never when she steps back onto the route) | this is not the way and she turns back; the arrow is read from the world, so it is true |
-| Use the crosswalk (`use_zebra`): she stands on a carriageway away from stripes with a crossing within ten tiles | the pram standing on a short band of bold stripes | none | "I shouldn't walk in the road. I'll use the crosswalk." | the road is for cars, cross on the stripes; not while she is on or heading for the stripes (inbox #2042 in dappled-hawk) |
+| Use the crosswalk (`use_zebra`): she stands on a carriageway away from stripes with a crossing within ten tiles | the pram standing on a short band of bold stripes | none | "I shouldn't walk in the road. I'll use the crosswalk." | the road is for cars, cross on the stripes; not while she is on or heading for the stripes (inbox #2042 in dappled-hawk), nor on the crossing a thought about a thing told her to make, which is one crossing and only until she is past the thing |
 | Cross the street (`cross_street`): a solid body centred on her sidewalk leaves less than her width, the far sidewalk is open, no thing in her sight would leave her meter higher for a walk past it on the far sidewalk (the pass's net, below), and a crossing lies within ten tiles; it looks only as far as her way goes on along her street, a stretch that ends where the route turns off it, so a van on the next street does not shut this one; on a junction's corner square it looks along the sidewalk past the box she faces, so it speaks while the crosswalk is still beside her | the crosswalk's stripes between their curbs | the slim blue arrow laid on the stripes, from her sidewalk to the far one | "The sidewalk is blocked. I should cross the street." | a blocked sidewalk is answered on the other one; the picture is the answer and not the body |
 | Turn here (`turn_here`): day 1, once a walk, on either corner past the crossing street where the route turns (`TutorialRoute.bend()`), with a body that leaves her no room at least half in the picture on each sidewalk of her own street ahead; not before the crossing street, not on its crosswalk, not while she already heads the way the route takes, and not once she has been past the turn or in the park, so never on her walk home | the barrier on the sidewalk ahead of her | the slim blue arrow beside it, pointing down the street the route takes, off once she is where that way cannot be walked | "Both sidewalks are blocked. I'll turn here." | a street shut on both sides is answered by turning, and the barriers in the picture are the reason (inbox #2688 in azure-sparrow) |
 | The way to the park (`way_to_park`): day 1 after eight seconds on the doorstep and when the park first comes into view, day 2 when the second park does | the park tree | day 1: the slim blue arrow beside the tree, pointing the route's next step (`TutorialRoute.way_to_park()`: the route's way on, and in its last junction box, where the park comes into view, tile by tile the step the route's line takes: out to the end cell where her tile lies in the cell's span, across toward that span where it does not, and from the end cell into the park; none where the park's way in lies across the last street), the standing cloud taking each tick's step and the tree alone where there is none; day 2: none, the tree alone (inbox #2417 in golden-raven: the first day helps, the second no longer does) | "I should take her to a park. She'll sleep there." | the goal is a park, and that one is it |
@@ -4046,11 +4048,11 @@ her or is a boom declares none (`tests/test_events_catalogue.gd`).
 **The cross thoughts never send her onto a loud sidewalk**: `FarSidewalk.is_a_way_across()`, asked by both cross
 thoughts, refuses a stretch a thing in her sight is loud on (a thing whose field at the top of its beat is over the walking
 decay on the lane of that stretch farthest from it shuts it), so the sidewalk-is-blocked thought never points back over the
-street she crossed for the dog walker. The dog walker's own *cross*, "That dog is barking. I'll cross the street.", goes up
-once she has turned onto his street and the whole of him is in the picture, while the crosswalk over it is beside or just
-behind her. **It is late, and that is accepted** (inbox #2593 in tiny-pelican): a player who stops to read it has the 3.5 s he stands, one who
-walks on is in his noise within a second, and one who walks on while she reads and then crosses can be, for a moment (the
-record grassy-kestrel has the counts).
+street she crossed for the dog walker. Day 1's dog walker's own *cross*, "That dog is about to bark. I'll cross the
+street.", goes up once she has turned onto his street and the whole of him is in the picture, with the crosswalk over it
+behind her. **It is late, and that is accepted** (inbox #2593 in tiny-pelican): his dog is quiet at first, so a player who
+stops two seconds to read it and then crosses pays nothing, and one who walks on has it bark in front of her (**day 1's
+lessons**, above; the record sandy-quail-brisk-otter has the costs).
 
 ## Keeping a day winnable
 
