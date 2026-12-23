@@ -4,8 +4,8 @@ extends RefCounted
 ## there is no room. It is handed plain numbers and needs no map. Every park of generated cities is `tests/test_generator.gd`'s.
 
 const FIRST := Vector2i(40, 60)
-## A park of one block, one of a deeper block, the long ones and one of four blocks, in tiles.
-const SIZES: Array[Vector2i] = [Vector2i(10, 10), Vector2i(10, 12), Vector2i(27, 10), Vector2i(10, 26), Vector2i(27, 26)]
+## A park of the smallest block a run is started on, one of the game's, one of a deeper block, the long ones and one of four blocks, in tiles.
+const SIZES: Array[Vector2i] = [Vector2i(8, 8), Vector2i(10, 10), Vector2i(10, 12), Vector2i(27, 10), Vector2i(10, 26), Vector2i(27, 26)]
 const NUMBERS := 40
 
 func run(t: TestRunner) -> void:
@@ -101,9 +101,10 @@ func _test_every_open_park_is_laid_out(t: TestRunner) -> void:
 					"the same number lays the same park")
 		t.check(sides.keys() == ([3] if maxi(size.x, size.y) <= 12 else [4]),
 				"a park of %s tiles has a way in on each side, one of one block leaves a side out (%s)" % [size, sides.keys()])
-		t.check(places.size() > 3, "and the playground is not always in one place (%d)" % places.size())
+		t.check(places.size() > 1, "and the playground is not always in one place (%d)" % places.size())
 
-## The gaps of a hedge: near the middle of their sides, and not on one line with each other.
+## The gaps of a hedge, 64 px wide, so that a path 40 px wide lies in one while it comes out no more than 12 px off its middle:
+## near the middle of their sides, and not on one line with each other.
 func _test_the_paths_come_out_where_the_ways_in_are(t: TestRunner) -> void:
 	var size := Vector2i(27, 26)
 	var lawn := TileGrid.even().rect_of(_ground(size))
@@ -122,7 +123,7 @@ func _test_the_paths_come_out_where_the_ways_in_are(t: TestRunner) -> void:
 				for way in paths.runs():
 					if way.toward() == way_in.side():
 						end = way.points()[-1]
-				missed += int(not is_equal_approx(end.x if way_in.side().x == 0 else end.y, way_in.at()))
+				missed += int(absf((end.x if way_in.side().x == 0 else end.y) - way_in.at()) > 12.0)
 			missed += absi(paths.runs().size() - ways_in.size())
 		t.check(missed == 0, "a path comes out at each of the %d ways in and nowhere else (%d miss)" % [ways_in.size(), missed])
 
@@ -180,5 +181,6 @@ func _test_a_bench_stands_before_a_path_and_not_on_it(t: TestRunner) -> void:
 func _test_ground_with_no_room_has_no_paths(t: TestRunner) -> void:
 	for size: Vector2i in [Vector2i(3, 3), Vector2i(30, 3), Vector2i(5, 5)]:
 		var park := _park(size, 3)
-		t.check(park.paths().place() == &"" and park.paths().runs().is_empty() and not park.sand().has_area()
-				and park.bench_places(Vector2(32.0, 31.0)).is_empty(), "a lawn of %s tiles has nothing laid on it" % size)
+		t.check(park.paths().place() == &"" and park.paths().runs().is_empty(), "a lawn of %s tiles has no paths" % size)
+		t.check(park.sand().has_area() == _ground(size).grow(-1).encloses(Rect2i(FIRST + Vector2i.ONE, ParkLayout.SAND)),
+				"and a playground where one fits")

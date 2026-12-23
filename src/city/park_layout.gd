@@ -17,7 +17,8 @@ extends RefCounted
 ##    path, just past the open place, along a stretch that is straight. No path ends in the sand, crosses it or runs under it.
 ##
 ## **A playground that already lies there** (an authored scene's, or one drawn by hand) stays where it is and a path is laid
-## along it. Ground with no room for all of this has no paths.
+## along it. Ground with no room for all of this has no paths, and
+## its playground in a corner.
 
 ## How the paths run: swinging aside in soft curves where there is room, for gardens and woods, or straight, for squares.
 enum Style { SWINGING, STRAIGHT }
@@ -39,6 +40,9 @@ const _RUN := 24.0
 ## How large a share of the lawn a path swings aside at the most, and how many curves one takes to reach a way in handed to it.
 const _SWING := 0.2
 const _MOST_CURVES := 3
+## How far from the middle of a way in handed to it a path may come out: a gap is two tiles wide, and a path with the sand on its
+## edge runs beside the tiles' lines and never on one.
+const _IN_A_GAP := 12.0
 ## How far a path's picture is worn away at its edge: the sand reaches that far in, so that it touches the gravel.
 const _WORN := 2.0
 ## Half a path's picture, for one running up and one running across.
@@ -93,12 +97,14 @@ func _init(grid: TileGrid, tiles: Rect2i, number: int, ways_in: Array[Entrance] 
 	_sand_size = sand
 	_rng.seed = number
 	_ways_in = ways_in if not ways_in.is_empty() else _open_sides()
-	if not _lay(Rect2i()) or lies.has_area() and _sand != lies:
+	# Near the middle, and on a small lawn wherever there is room.
+	if not _lay(Rect2i(), _ASIDE) and not _lay(Rect2i(), 1.0):
+		var alone := Rect2i(tiles.position + Vector2i.ONE, sand)
+		_sand = alone if tiles.grow(-1).encloses(alone) else Rect2i()
+	if lies.has_area() and _sand != lies:
 		_paths = ParkPaths.new()
 		_sand = lies
-		if lies.has_area():
-			_sand_size = lies.size
-			_lay(lies)
+		_lay(lies, 1.0)
 	_taken.append_array(_paths.ground())
 	if _sand.has_area():
 		_taken.append(grid.rect_of(_sand))
@@ -135,7 +141,8 @@ func bench_places(room: Vector2) -> Array[Vector2]:
 		if _paths.place() != &"":
 			var rim: Vector2 = ParkPaths.PLACES[_paths.place()]
 			var off := absf(x - _paths.meets().x)
-			if off < rim.x:
+			# With most of it before the place, at its shoulder where a path leaves by the north.
+			if off - half < rim.x * 0.85:
 				fronts.append(_paths.meets().y - rim.y * sqrt(1.0 - (maxf(off - half, 0.0) / rim.x) ** 2))
 		if _sand.has_area():
 			var sand_there := _grid.rect_of(_sand)
@@ -171,14 +178,15 @@ class Plot extends RefCounted:
 		hand = on
 
 ## Takes the first open place, size by size, from which a path runs to every way in and a corner has room for the sand, or for
-## the sand at `lies` where that has an area. Whether there is one.
-func _lay(lies: Rect2i) -> bool:
-	var corners := _corners()
+## the sand at `lies` where that has an area; `share` of the lawn is how far from its middle the place may be. Whether there is
+## one.
+func _lay(lies: Rect2i, share: float) -> bool:
+	var corners := _corners(lies.has_area())
 	for named in _sizes():
 		var rim: Vector2 = ParkPaths.PLACES[named]
 		var room := _lawn.grow(-_FROM_THE_EDGE)
 		for corner in corners:
-			for at in _places(corner, rim, lies):
+			for at in _places(corner, rim, lies, share):
 				if not room.encloses(Rect2(at - rim, rim * 2.0)):
 					continue
 				var sand := lies if lies.has_area() else _sand_beside(at, corner, rim)
@@ -200,8 +208,9 @@ func _sizes() -> Array[StringName]:
 	return [&"small"]
 
 ## The corners in the order they are tried, drawn from the seed: beside a path that runs up before one that runs across, and on
-## the side of it that has a way in, so that the other half of the lawn stays whole.
-func _corners() -> Array[Plot]:
+## the side of it that has a way in, so that the other half of the lawn stays whole;
+## on any side (`on_any_side`) for sand that already lies.
+func _corners(on_any_side: bool) -> Array[Plot]:
 	var up: Array[Plot] = []
 	var across: Array[Plot] = []
 	for beside in _ways_in:
@@ -210,8 +219,8 @@ func _corners() -> Array[Plot]:
 		for hand in _SIDES:
 			if (hand.x == 0) != runs_up and _ways_in.any(func(other: Entrance) -> bool: return other.side() == hand):
 				hands.append(hand)
-		if hands.is_empty():
-			hands = [Vector2i.LEFT, Vector2i.RIGHT] if runs_up else [Vector2i.UP, Vector2i.DOWN]
+		if hands.is_empty() or on_any_side:
+			hands.assign([Vector2i.LEFT, Vector2i.RIGHT] if runs_up else [Vector2i.UP, Vector2i.DOWN])
 		for hand in hands:
 			if runs_up:
 				up.append(Plot.new(beside, hand))
@@ -222,11 +231,11 @@ func _corners() -> Array[Plot]:
 	return up + across
 
 ## The middles of an open place of `rim` that are tried for `corner`: the path beside the sand has its edge on a tile's line, and
-## the place its middle on a tile's. Near the lawn's middle in an order drawn from the seed; where the sand already lies at
+## the place its middle on a tile's. Within `share` of the lawn of its middle, in an order drawn from the seed; where the sand already lies at
 ## `lies`, along it, the nearest to the lawn's middle first.
-func _places(corner: Plot, rim: Vector2, lies: Rect2i) -> Array[Vector2]:
+func _places(corner: Plot, rim: Vector2, lies: Rect2i, share: float) -> Array[Vector2]:
 	var up := corner.beside.side().x == 0
-	var far := (_lawn.size * _ASIDE).min(Vector2.ONE * _FARTHEST)
+	var far := (_lawn.size * share).min(Vector2.ONE * _FARTHEST)
 	var middle := _lawn.get_center()
 	var over := PackedFloat64Array()
 	var along := PackedFloat64Array()
@@ -344,13 +353,13 @@ func _has_room(way: ParkPaths.Way, taken: Array[Rect2]) -> bool:
 	return true
 
 ## The curves a path from `at` to `side` is tried with, each a list of how far aside it goes, by px, one after the other: those
-## that come out `aside` px aside with the fewest curves first, or, where that is INF, one curve as wide as the lawn allows, on
+## that come out in a gap `aside` px aside with the fewest curves first, or, where that is INF, one curve as wide as the lawn allows, on
 ## the side the seed draws, and at last none.
 func _swings(aside: float, at: Vector2, side: Vector2i, not_to: Vector2i) -> Array[PackedInt32Array]:
 	var straight := PackedInt32Array()
 	var found: Array[PackedInt32Array] = []
 	if is_finite(aside):
-		if is_zero_approx(aside):
+		if absf(aside) <= _IN_A_GAP:
 			return [straight]
 		if _style == Style.STRAIGHT:
 			return []
@@ -366,7 +375,7 @@ func _swings(aside: float, at: Vector2, side: Vector2i, not_to: Vector2i) -> Arr
 						var sum := 0
 						for one in after:
 							sum += one
-						if is_equal_approx(sum, aside):
+						if absf(sum - aside) <= _IN_A_GAP:
 							found.append(after)
 			open = next
 		return found
@@ -386,7 +395,7 @@ func _swings(aside: float, at: Vector2, side: Vector2i, not_to: Vector2i) -> Arr
 
 ## `way` from the rim of its open place on: what lies inside the place is in no other way's way.
 static func _past_the_rim(way: ParkPaths.Way, rim: Vector2) -> ParkPaths.Way:
-	var points := way.points()
+	var points := way.points().duplicate()
 	points[0] += rim * Vector2(way.toward())
 	return ParkPaths.Way.new(points)
 
