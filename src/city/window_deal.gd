@@ -220,8 +220,8 @@ func _fits(room: WindowRooms.Room, cells: Array[Vector2i], again: bool) -> bool:
 
 # --------------------------------------------------------------- what moves ---
 
-## Lets something move in some rooms, about one to so many windows (`RoomMoves.WINDOWS_TO_A_ROOM`) and spread over the floors, and then in
-## one more its light alone. A room that has nothing to move becomes another of its kind that has, a kitchen the one with the stove, where
+## Lets something move in some rooms, about one to so many windows (`RoomMoves.WINDOWS_TO_A_ROOM`) and spread over the floors, what no
+## floor from there up can take going to one that can, and then in one more its light alone. A room that has nothing to move becomes another of its kind that has, a kitchen the one with the stove, where
 ## that may stand there, and all the others stay as they are. A kind the house has least of goes first. **No two of a kind are
 ## beside or over each other**, not even across the wall to the next house.
 func _let_rooms_move(floors: int, rng: RandomNumberGenerator) -> void:
@@ -231,6 +231,9 @@ func _let_rooms_move(floors: int, rng: RandomNumberGenerator) -> void:
 		for first in rooms:
 			wanted += float(_room_at(first).size()) / RoomMoves.WINDOWS_TO_A_ROOM
 		while wanted >= 1.0 and _let_one_move(rooms, rng):
+			wanted -= 1.0
+	for level in floors:
+		while wanted >= 1.0 and _let_one_move(_rooms_of(level, rng), rng):
 			wanted -= 1.0
 	if rng.randf() < RoomMoves.HOUSES_WITH_A_LIGHT:
 		for level in floors:
