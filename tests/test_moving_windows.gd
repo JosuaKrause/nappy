@@ -21,6 +21,7 @@ var _view := VIEW
 func run(t: TestRunner) -> void:
 	await _test_what_happens_to_a_house_wins(t)
 	await _test_it_runs_what_is_in_view(t)
+	await _test_it_runs_so_many_rooms_and_no_more(t)
 
 func _house(t: TestRunner, at: Vector2, variant: int) -> Building:
 	var building := FrontReads.new_building()
@@ -118,3 +119,47 @@ func _test_it_runs_what_is_in_view(t: TestRunner) -> void:
 	runner.free()
 	near.free()
 	far.free()
+
+## Where many houses are in view only so many rooms with a loop run, those on the screen before those round it, and both windows
+## of a room or neither.
+func _test_it_runs_so_many_rooms_and_no_more(t: TestRunner) -> void:
+	_view = Rect2(-400.0, -400.0, 2000.0, 800.0)
+	var houses: Array[Building] = []
+	for at in 4:
+		houses.append(_house_with_a_pot(t, Vector2(at * 420.0, 0.0)))
+	houses.append(_house_with_a_pot(t, Vector2(_view.end.x + 0.5 * RoomRunner.BEYOND_THE_VIEW + 200.0, 0.0)))
+	var rooms := 0
+	for house: Building in houses.slice(0, 4):
+		rooms += _rooms_with_a_loop(house, house.windows_that_may_move().keys()).size()
+	t.check(rooms > RoomRunner.MOST_ROOMS, "there are more rooms in view than run (%d)" % rooms)
+	var runner := _runner(t, houses, Drawer.new(AtlasLibrary.new()))
+	await _until(t, func() -> bool: return not _windows_on(houses[0]).is_empty())
+	var running := 0
+	var halves := 0
+	for house in houses:
+		var of_the_house := _rooms_with_a_loop(house, _cells_on(house))
+		running += of_the_house.size()
+		for room in of_the_house:
+			var whole := _rooms_with_a_loop(house, house.windows_that_may_move().keys())[room]
+			halves += int(whole != of_the_house[room])
+	t.check(running == RoomRunner.MOST_ROOMS, "so many run and no more (%d)" % running)
+	t.check(halves == 0, "a room runs in all its windows or in none (%d do not)" % halves)
+	t.check(_rooms_with_a_loop(houses[4], _cells_on(houses[4])).is_empty(), "none runs beside the screen while one on it stands still")
+	runner.free()
+	for house in houses:
+		house.free()
+
+func _cells_on(house: Building) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for window in _windows_on(house):
+		cells.append(house.windows_that_may_move().find_key(window.position))
+	return cells
+
+## The rooms with a loop behind the windows at `cells`, by their first window, each with how many of `cells` it has.
+func _rooms_with_a_loop(house: Building, cells: Array[Vector2i]) -> Dictionary[Vector2i, int]:
+	var rooms: Dictionary[Vector2i, int] = {}
+	for cell in cells:
+		if not house.is_only_a_light(cell):
+			var first := house.first_window_of_the_room_at(cell)
+			rooms[first] = rooms.get(first, 0) + 1
+	return rooms

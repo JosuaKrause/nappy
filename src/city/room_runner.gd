@@ -142,9 +142,12 @@ func _rooms_to_run(area: Rect2, view: Rect2) -> Array[RoomInView]:
 			var runs := _in_view.any(func(window: MovingWindow) -> bool: return window.is_at(building, cell))
 			rooms[first].add(cell, windows[cell], 0 if not view.intersects(place) else 2 if runs else 1)
 	found.sort_custom(func(one: RoomInView, other: RoomInView) -> bool: return one.rank > other.rank)
+	var running: Array[RoomInView] = []
 	var loops := 0
-	return found.filter(func(room: RoomInView) -> bool:
-		if room.building.is_only_a_light(room.windows.keys()[0]):
-			return true
-		loops += 1
-		return loops <= MOST_ROOMS)
+	for room in found:
+		if not room.building.is_only_a_light(room.windows.keys()[0]):
+			loops += 1
+			if loops > MOST_ROOMS:
+				continue
+		running.append(room)
+	return running
