@@ -3288,9 +3288,14 @@ Top-down camera with a fake vertical extrusion:
   camera, with the long shadow of its own shape, and drawn again only when it comes on or goes out. **It is lit
   once less than half the day's light is left** (`StreetLamps.LIT_BELOW_DAYLIGHT`), on every day alike: with 1:45 of
   the 3:30 of days 1 to 5 left on the clock, and 1:30 of the 3:00 from day 6 on; a day won before then ends with the
-  lamps still dark. It is dark with the city's power off, in the last night's blackout and the escape (see "The
-  power station"). Its lit picture differs in the glass alone, which the day's light dims with everything else, and
-  it lays no light on the ground.
+  lamps still dark. It is dark with the city's power off, in the last night's blackout and the whole escape (see "The
+  power station"). **Lit, its glass keeps its own color and it lays a soft warm light on the ground** under its
+  head, not under its foot: an ellipse 96 by 64px, 17px out from the foot toward the side the arm reaches across the
+  screen and 11px up or down it, over sidewalk, road and crosswalk alike and under every mark, halo, shadow and
+  standing thing (`DrawLayer.Layer.GROUND_LIGHT`). The light is faint as the lamp comes on and grows as the day's
+  light goes (`StreetLamps.GLOW_AT_FIRST`, a third of full). Both are unshaded children of the lamp's sprite
+  (`LampShine`), so the day's light does not dim them, nothing of them is drawn for a lamp far from the view, and a
+  stronger light redraws nothing. The light costs nothing and tells nothing: it is no cue.
   `RowGround` offers no row the lamp's own tile, and no mast is sited on it
   (`MastSites.is_eligible()`). **A body that stands still stays off the foot itself, in px**, wherever its tile is
   (`FixtureGroundRule`, which asks `CityFixtures.has_a_foot_under()`): a plan the dawn or her walk sites is refused

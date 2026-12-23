@@ -7,7 +7,7 @@ extends RefCounted
 ## back. It builds no city and plans no day. The parts the blackout switches are stand-ins that keep
 ## what it did to them: the parts `Blackout` is handed (a hand-drawn map with a power station on it,
 ## a run's resistance, a `TrafficSignals` that holds the one `_powered` flag (`is_powered()`), a
-## `StreetLamps` at dusk, whose `switched` is all there is to hear of it, a
+## `StreetLamps` at dusk, whose `glowing` is all there is to hear of it, a
 ## `FakeEventManager` that counts the masts it is asked to silence) and three `Building`s (recording
 ## ones, `PowerSwitches`) that were never put in a world. The map's station is the lot seed 4242's
 ## generated city has, read off once.
@@ -51,10 +51,10 @@ var _resistance: ResistanceRunState
 var _map: CityMap
 var _signals: TrafficSignals
 var _events: FakeEventManager
-## The street lamps the test now running hands the blackout, at dusk, and whether they are lit as they
-## last said.
+## The street lamps the test now running hands the blackout, at dusk, and the strength of their light as
+## they last said it, 0 for out.
 var _lamps: StreetLamps
-var _lamps_lit := false
+var _lamps_glow := 0.0
 var _buildings: Array[Building] = []
 ## The same buildings, as the recording kind `_powered_buildings()` asks.
 var _switches: Array[PowerSwitches] = []
@@ -85,8 +85,8 @@ func _begin(t: TestRunner, from_the_start := false) -> void:
 	_events = FakeEventManager.new()
 	_events.masts_to_silence = 2
 	_lamps = StreetLamps.new()
-	_lamps_lit = false
-	_lamps.switched.connect(_note_the_lamps)
+	_lamps_glow = 0.0
+	_lamps.glowing.connect(_note_the_lamps)
 	_lamps.use_daylight(0.0)
 	_buildings.clear()
 	_switches.clear()
@@ -103,8 +103,8 @@ func _begin(t: TestRunner, from_the_start := false) -> void:
 	t.add_child(_blackout)
 	_blackout.setup(_map, _buildings, _signals, _lamps, _events, _resistance, false, from_the_start)
 
-func _note_the_lamps(lit: bool) -> void:
-	_lamps_lit = lit
+func _note_the_lamps(strength: float) -> void:
+	_lamps_glow = strength
 
 func _count_dark() -> void:
 	_went_dark += 1
@@ -173,7 +173,7 @@ func _test_nothing_goes_dark_without_the_sabotage(t: TestRunner) -> void:
 	_begin(t)
 	await _she_stands_at(t, _south_of_the_station(Blackout.BLACKOUT_DISTANCE * 4.0))
 	t.check(not _is_dark() and _went_dark == 0, "far from the station with no sabotage, the city is lit")
-	t.check(_powered_buildings() == BUILDINGS and _events.silenced_all == 0 and _lamps_lit,
+	t.check(_powered_buildings() == BUILDINGS and _events.silenced_all == 0 and _lamps_glow > 0.0,
 			"and its windows and its lamps are lit and its masts speak")
 	_end()
 
@@ -198,7 +198,7 @@ func _test_everything_goes_dark_at_once(t: TestRunner) -> void:
 			"past the distance, with the sabotage done, the city goes dark, once (%d)" % _went_dark)
 	t.check(_powered_buildings() == 0,
 			"every building went out in the same call (%d left)" % _powered_buildings())
-	t.check(not _lamps_lit, "and the street lamps, at dusk, went out in it")
+	t.check(_lamps_glow == 0.0, "and the street lamps, at dusk, went out in it, their light with them")
 	t.check(_events.silenced_all == 1, "and every mast was told to stop with them, once (%d)"
 			% _events.silenced_all)
 	t.check(_went_quiet == 1, "the city went quiet once (%d)" % _went_quiet)
@@ -222,7 +222,7 @@ func _test_a_retry_gives_the_power_back(t: TestRunner) -> void:
 	t.check(not _is_dark(), "with the sabotage given back, the power is back")
 	t.check(_powered_buildings() == BUILDINGS, "and the same windows are lit again (%d)"
 			% _powered_buildings())
-	t.check(_lamps_lit, "and the street lamps with them")
+	t.check(_lamps_glow > 0.0, "and the street lamps with them")
 	_end()
 
 ## The escape is the same night, so a blackout built for it — its `DaySpec` dark from the start — is
@@ -230,6 +230,6 @@ func _test_a_retry_gives_the_power_back(t: TestRunner) -> void:
 func _test_the_escape_is_dark_from_its_first_frame(t: TestRunner) -> void:
 	_begin(t, true)
 	t.check(_went_dark == 1, "the escape's city is dark from the moment it is built (%d)" % _went_dark)
-	t.check(not _signals.is_powered() and _powered_buildings() == 0 and not _lamps_lit,
+	t.check(not _signals.is_powered() and _powered_buildings() == 0 and _lamps_glow == 0.0,
 			"its lights, lamps and windows with it")
 	_end()

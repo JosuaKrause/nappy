@@ -22,6 +22,9 @@ extends RefCounted
 ##   building is not here**: it stands among the `ENTITIES`.
 ## - `DOORS`: the building's doors and thresholds, always under her *(minty-lemur #789: "the escape
 ##   doors should be in a way that the graphics is always under her")*.
+## - `GROUND_LIGHT`: the soft light a lit street lamp lays on the ground (`FixtureSprite`), over the
+##   ground and what lies in it and under every mark, halo, shadow and standing thing, so nothing is
+##   washed by it.
 ## - `GROUND_MARKS`: a mark on the ground she reads standing on it, the resistance's chalk, under
 ##   everything that stands there, her included.
 ## - `HALO`: the glow of what is charging the meter, a picture of the ground under everything
@@ -47,8 +50,8 @@ extends RefCounted
 ##   it outlines cannot be read.
 
 ## The layers, in draw order: a layer later in the list is drawn over every earlier one.
-enum Layer { BACKDROP, GROUND, BUILDINGS, DOORS, GROUND_MARKS, HALO, SHADOWS, ENTITIES, WARNING,
-		OVERHEAD, DEBUG }
+enum Layer { BACKDROP, GROUND, BUILDINGS, DOORS, GROUND_LIGHT, GROUND_MARKS, HALO, SHADOWS, ENTITIES,
+		WARNING, OVERHEAD, DEBUG }
 
 ## The `z_index` a layer draws at: its place in the list, counted from `GROUND` at 0. Every layer
 ## draws at an absolute z, never one relative to its parent, so a layer means the same depth

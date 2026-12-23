@@ -11,6 +11,8 @@ description: The visual danger vocabulary — what may be drawn to signal danger
 - **The vocabulary is short on purpose**: a new cue picks a row that exists, or is a design decision.
 - **The halo is one narrow exception**: traced from the thing's own silhouette, for the cost it is
   charging now, never sized to its reach, and nothing else gets one by analogy.
+- **A lit street lamp is no cue**: its light on the ground is a picture of light, the same at every
+  lamp, and nothing about her moves it ("A lamp shines, and says nothing", below).
 - **Text in play is her thought put into words, never an explanation** (inbox #2073 in striped-hare), "Text in play is her thought and nothing else" in the thought bubble's section.
 - **One picture per row**: no two rows share a look, no two looks a silhouette.
 - **A mark shows what a thing is projected to net her**, computed on its own source, never a second table.
@@ -107,6 +109,25 @@ How each of the four is built, with the whole crowd in the candidate set
 
 If something new wants a glow of its own, that is a design conversation this one has not already
 settled.
+
+## A lamp shines, and says nothing
+
+**A lit street lamp is the one thing that glows without saying anything about her** (inbox #2655): its
+glass keeps its own color when the day's light dims the city, and a soft warm light lies on the ground
+under its head. The player was shown the lamp dimmed with everything else, then with its glass alone
+kept, then with a light on the ground too, and chose the last (inbox #2655). Since a glow has otherwise
+meant one thing, what upsets the baby, this light is unlike the halo on every count, and a change to it
+keeps every one:
+
+- **the same at every lamp**, and never changed by her, the baby or the meter: only the day's light and
+  the city's power reach it (`StreetLamps`);
+- **it never moves, pulses or flickers**, and its strength grows with the dusk in steps too small to see;
+- **it lies on the ground**, under every mark, halo, shadow, figure and vehicle
+  (`DrawLayer.Layer.GROUND_LIGHT`), so a red rim standing in it reads at once;
+- **it fades to nothing at its rim**: no edge, no ring, and no size that means a reach.
+
+`FixtureSprite` draws it (`LampShine`), and nothing else gets a light by analogy. The size, the color and
+how it grows are picks open to the player's overturn ("Proposed, not asked for").
 
 ## The rules that make a short vocabulary work
 
@@ -382,6 +403,12 @@ picture and layout runs, and the engine's own data before any drawing — is
 `_draw()`.
 
 ## Proposed, not asked for
+
+- **A lamp's light's size, color and growth** ("A lamp shines, and says nothing"): an ellipse 96 by 64 px,
+  a warm yellow of which full dusk adds a little under half, a third of that strength as the lamp comes
+  on and growing evenly to dusk (`art/props/street_lamp_light.svg`, `StreetLamps.GLOW_AT_FIRST`). The
+  builder's picks, open to the player's overturn; the player chose the look on a mock-up (inbox #2655)
+  and named none of the three.
 
 - **The amber caret over the man a patrol car lets out counts his stop whole, on every ground**: the
   planners' pick (the record gentle-tapir), open to the player's overturn. The words it extends are

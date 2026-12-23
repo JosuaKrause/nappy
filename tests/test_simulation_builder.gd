@@ -270,12 +270,12 @@ func _test_a_dark_city_says_so_on_the_bus_it_was_handed(t: TestRunner) -> void:
 
 ## **The blackout is handed the world's own street lamps**: a city dark from the start puts lit ones out.
 func _test_a_dark_city_puts_its_worlds_lamps_out(t: TestRunner) -> void:
-	var said: Array[bool] = []
+	var said: Array[float] = []
 	var lamps := StreetLamps.new()
-	lamps.switched.connect(func(lit: bool) -> void: said.append(lit))
+	lamps.glowing.connect(func(strength: float) -> void: said.append(strength))
 	lamps.use_daylight(0.0)
 	var made := _city(t, null, null, true, [], null, RUN_SEED, LitDressing.new(lamps))
-	t.check(said == [true, false], "lit at dusk, they are put out as it is stood (%s)" % [said])
+	t.check(said == [1.0, 0.0], "lit at dusk, they are put out as it is stood (%s)" % [said])
 	_free(made)
 
 ## **Both worlds' events report on the bus the builder was handed**: a row put in a city's

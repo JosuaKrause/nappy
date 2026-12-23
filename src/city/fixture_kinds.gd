@@ -14,24 +14,37 @@ class Row extends RefCounted:
 	var _behind_the_road := 0.0
 	var _picture := ""
 	var _lit_picture := ""
+	var _glass_picture := ""
+	var _ground_light := ""
+	var _on_ground: Dictionary[Vector2i, Vector2] = {}
 	var _feet: Dictionary[Vector2i, Vector2] = {}
 	var _shadow := ""
 	var _shadow_foot := Vector2.ZERO
 
 	## A kind whose foot is `foot` px across and deep, standing `behind_the_road` px behind the edge of a road,
-	## drawn as the region `picture`, or `lit_picture` while it is lit, and casting the region `shadow`, each
-	## with `%s` where the word of the way it faces goes; `feet` is where the middle of the foot lies on the
-	## picture of each way, lit or not, and `shadow_foot` where it lies on every shadow, in px from the top
-	## left corner.
-	func _init(foot: Vector2, behind_the_road: float, picture: String, lit_picture: String,
-			feet: Dictionary[Vector2i, Vector2], shadow: String, shadow_foot: Vector2) -> void:
+	## drawn as the region `picture` and casting the region `shadow`, each with `%s` where the word of the way
+	## it faces goes; `feet` is where the middle of the foot lies on the picture of each way, and
+	## `shadow_foot` where it lies on every shadow, in px from the top left corner.
+	func _init(foot: Vector2, behind_the_road: float, picture: String, feet: Dictionary[Vector2i, Vector2],
+			shadow: String, shadow_foot: Vector2) -> void:
 		_foot = foot
 		_behind_the_road = behind_the_road
 		_picture = picture
-		_lit_picture = lit_picture
 		_feet = feet
 		_shadow = shadow
 		_shadow_foot = shadow_foot
+
+	## **A kind that lights up**: lit, it is drawn as `lit_picture`, with `glass_picture` (the lit glass alone,
+	## on the same canvas) over it in its own color, each with `%s` for the way's word, and it lays the region
+	## `ground_light` on the ground, its middle `on_ground` px from the fixture's place for each way, which
+	## is under its head and not under its foot. Answers the row, for the one that makes it.
+	func lights_up(lit_picture: String, glass_picture: String, ground_light: String,
+			on_ground: Dictionary[Vector2i, Vector2]) -> Row:
+		_lit_picture = lit_picture
+		_glass_picture = glass_picture
+		_ground_light = ground_light
+		_on_ground = on_ground
+		return self
 
 	## Half the foot's width and half its depth on the ground, in px.
 	func foot_half_extents() -> Vector2:
@@ -44,6 +57,18 @@ class Row extends RefCounted:
 	## The region it is drawn as, turned toward `way`, lit or not.
 	func picture(way: Vector2i, lit := false) -> StringName:
 		return StringName((_lit_picture if lit else _picture) % FixtureKinds.WORDS[way])
+
+	## The region of its lit glass alone, turned toward `way`.
+	func glass(way: Vector2i) -> StringName:
+		return StringName(_glass_picture % FixtureKinds.WORDS[way])
+
+	## The region of the light it lays on the ground, one for every way.
+	func ground_light() -> StringName:
+		return StringName(_ground_light)
+
+	## Where the middle of that light lies, in px from the fixture's place, turned toward `way`.
+	func light_on_ground(way: Vector2i) -> Vector2:
+		return _on_ground[way]
 
 	## Where the middle of its foot lies on that picture, in px from the picture's top left corner.
 	func foot_on_picture(way: Vector2i) -> Vector2:
@@ -65,6 +90,16 @@ const WORDS: Dictionary[Vector2i, String] = {
 	Vector2i.LEFT: "west",
 }
 
+## Where the ground under a street lamp's head lies from its foot, for the way its arm reaches: the head
+## hangs 17 px out over the side it faces, seen as 17 across the screen and 11 up or down it, where the
+## pictures show it.
+const _LAMP_LIGHT_ON_GROUND: Dictionary[Vector2i, Vector2] = {
+	Vector2i.DOWN: Vector2(0.0, 11.0),
+	Vector2i.RIGHT: Vector2(17.0, 0.0),
+	Vector2i.UP: Vector2(0.0, -11.0),
+	Vector2i.LEFT: Vector2(-17.0, 0.0),
+}
+
 ## Where the middle of a street lamp's foot lies on its picture of each way.
 const _LAMP_FEET: Dictionary[Vector2i, Vector2] = {
 	Vector2i.DOWN: Vector2(9.0, 82.0),
@@ -81,8 +116,11 @@ static func of(kind: Fixture.Kind) -> Row:
 ## **The street lamp**: a foot of 12 by 8 px under a shaft that rises 83, its arm reaching out to the side it
 ## faces. 6 px behind the road's edge it stands on the sidewalk's outer rim, where her path and the
 ## walkers' lanes leave it beside them. No yellow or orange is in its dark picture, so it is not read as a mark;
-## its lit picture differs from it in the glass alone, on the same canvas.
+## its lit picture differs from it in the glass alone, on the same canvas, and the glass picture is those
+## pixels of it by themselves.
 static func _street_lamp() -> Row:
-	return Row.new(Vector2(12.0, 8.0), 6.0, "illustrated/street-fixtures/street_lamp_%s",
-			"illustrated/street-fixtures/street_lamp_%s_lit", _LAMP_FEET,
-			"illustrated/long-shadows/street_lamp_%s", Vector2(69.0, 4.0))
+	return Row.new(Vector2(12.0, 8.0), 6.0, "illustrated/street-fixtures/street_lamp_%s", _LAMP_FEET,
+			"illustrated/long-shadows/street_lamp_%s", Vector2(69.0, 4.0)).lights_up(
+			"illustrated/street-fixtures/street_lamp_%s_lit",
+			"illustrated/street-fixtures/street_lamp_%s_glass",
+			"props/street_lamp_light", _LAMP_LIGHT_ON_GROUND)

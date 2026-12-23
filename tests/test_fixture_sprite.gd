@@ -1,6 +1,6 @@
 extends RefCounted
 ## **A street fixture as it is drawn** (`FixtureSprite`): which picture a lamp shows for the way it faces, lit
-## and dark, and that it stands on its foot, the long shadow it casts, that it has no body, and when it is drawn again.
+## and dark, its lit glass and its light on the ground (`LampShine`), and that it stands on its foot, the long shadow it casts, that it has no body, and when it is drawn again.
 ##
 ## It is handed a lamp made here and a drawer that records what it is told to lay
 ## (`tests/recording_scenery_drawer.gd`), as the city hands it both. Where the foot lies is judged by the
@@ -84,8 +84,9 @@ func _test_it_is_drawn_once_while_it_stands(t: TestRunner) -> void:
 	t.check(drawer.draws.size() == 2, "and near it again it is laid again (%d)" % drawer.draws.size())
 	lamp.free()
 
-## Lit, it shows the lit picture of its way on the same rectangle, drawn again once; lit again it draws
-## nothing more; put out, the dark picture; and lit while far away, it shows lit when it comes near.
+## Lit, it shows the lit picture of its way on the same rectangle, drawn again once, with its glass over it and
+## its light on the ground under its head, both in their own colors; told a stronger light it draws nothing
+## again; put out, the dark picture and neither; lit while far away, it shows lit when it comes near.
 func _test_lit_it_shows_its_lit_picture(t: TestRunner, way: Vector2i) -> void:
 	var library := ShadowChildren.library()
 	var drawer := RecordingSceneryDrawer.new()
@@ -93,31 +94,60 @@ func _test_lit_it_shows_its_lit_picture(t: TestRunner, way: Vector2i) -> void:
 	t.add_child(lamp)
 	await UI.frames(t, 2)
 	var name := "illustrated/street-fixtures/street_lamp_%s" % WORD_OF[way]
+	var glass := lamp.get_node("Glass") as LampShine
+	var pool := lamp.get_node("GroundLight") as LampShine
 	var dark_rect: Rect2 = drawer.shown_on(lamp)[0].rect
-	lamp.light(true)
+	t.check(not glass.visible and not pool.visible, "dark, it shows no glass and lays no light")
+	lamp.shine(0.5)
 	await UI.frames(t, 2)
 	var shown := drawer.shown_on(lamp)
 	t.check(shown.size() == 1 and shown[0].texture == library.region(StringName(name + "_lit")),
 			"lit, facing %s, it shows %s_lit" % [way, name])
 	t.check(shown[0].rect == dark_rect, "on the dark picture's own rectangle (%s)" % shown[0].rect)
-	t.check(library.region(StringName(name + "_lit")) != library.region(StringName(name)),
-			"which is another picture than the dark one")
+	var on_glass := drawer.shown_on(glass)
+	t.check(glass.visible and on_glass.size() == 1
+			and on_glass[0].texture == library.region(StringName(name + "_glass"))
+			and on_glass[0].rect == dark_rect, "with its glass laid over it")
+	t.check(_unshaded(glass) and _unshaded(pool), "glass and light not dimmed by the day's light")
+	var on_pool := drawer.shown_on(pool)
+	t.check(pool.visible and on_pool.size() == 1
+			and on_pool[0].texture == library.region(&"props/street_lamp_light"), "and its light on the ground")
+	var pool_rect: Rect2 = on_pool[0].rect
+	var middle := pool_rect.get_center()
+	t.check(Vector2(signf(middle.x), signf(middle.y)) == Vector2(way) and middle.length() > 8.0,
+			"under its head, toward %s and not under its foot (%s)" % [way, middle])
+	var on_the_layer := Node2D.new()
+	DrawLayer.draw_on(on_the_layer, DrawLayer.Layer.GROUND_LIGHT)
+	t.check(pool.z_index == on_the_layer.z_index and not pool.z_as_relative, "which lies on the ground's light layer")
+	on_the_layer.free()
+	t.check(lamp.residence().bounds().encloses(Rect2(pool_rect.position + AT, pool_rect.size)),
+			"inside the bounds the lamp is kept by")
+	t.check(is_equal_approx(pool.modulate.a, 0.5), "as strong as told (%.2f)" % pool.modulate.a)
 	var draws := drawer.draws.size()
-	lamp.light(true)
+	lamp.shine(1.0)
 	await UI.frames(t, 4)
-	t.check(drawer.draws.size() == draws, "told what it already is, it is not drawn again")
-	lamp.light(false)
+	t.check(drawer.draws.size() == draws and is_equal_approx(pool.modulate.a, 1.0),
+			"told a stronger light, it is stronger and nothing is drawn again")
+	lamp.shine(0.0)
 	await UI.frames(t, 2)
-	t.check(drawer.shown_on(lamp)[0].texture == library.region(StringName(name)),
-			"put out, it shows the dark picture again")
+	t.check(drawer.shown_on(lamp)[0].texture == library.region(StringName(name))
+			and not glass.visible and not pool.visible,
+			"put out, it shows the dark picture again, with no glass and no light")
 	lamp.residence().set_resident(false)
-	lamp.light(true)
+	lamp.shine(1.0)
 	await UI.frames(t, 2)
+	var far := drawer.draws.size()
+	await UI.frames(t, 4)
+	t.check(drawer.draws.size() == far, "lit while far from the view, nothing of it is drawn")
 	lamp.residence().set_resident(true)
 	await UI.frames(t, 2)
-	t.check(drawer.shown_on(lamp)[0].texture == library.region(StringName(name + "_lit")),
-			"lit while far from the view, it shows lit once near it")
+	t.check(drawer.shown_on(lamp)[0].texture == library.region(StringName(name + "_lit"))
+			and drawer.draws.size() == far + 3, "and near it again it shows lit, glass and light with it")
 	lamp.free()
+
+static func _unshaded(item: CanvasItem) -> bool:
+	var material := item.material as CanvasItemMaterial
+	return material != null and material.light_mode == CanvasItemMaterial.LIGHT_MODE_UNSHADED
 
 func _test_polygon_shadows_take_the_shadow_node_away(t: TestRunner) -> void:
 	var lamp := _lamp(Vector2i.UP, ShadowChildren.library(true), RecordingSceneryDrawer.new())

@@ -202,7 +202,8 @@ var _timing := FrameTiming.new()
 ## advanced by `Crowd`, which is the thing a rig steps — see `Crowd.step()`.
 var _signals: TrafficSignals
 var _daylight: CanvasModulate
-## Whether the street lamps are lit, which each of them hears (`_spawn_street_lamps()`).
+## Whether the street lamps are lit and how strong their light is, which each of them hears
+## (`_spawn_street_lamps()`).
 var _street_lamps := StreetLamps.new()
 ## The light of the day (`set_daylight()`) and how far a blast lifts it (`light_the_sky()`), which
 ## the daylight's colour is made of (`_show_the_light()`).
@@ -684,7 +685,7 @@ func _spawn_street_lamps() -> void:
 		var lamp := FixtureSprite.new(standing, _atlas, _scenery_drawer)
 		add_entity(lamp)
 		scenery.register(lamp.residence())
-		_street_lamps.switched.connect(lamp.light)
+		_street_lamps.glowing.connect(lamp.shine)
 
 ## Overrides CityDressing.street_lamps.
 func street_lamps() -> StreetLamps:
