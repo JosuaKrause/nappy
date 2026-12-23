@@ -6,7 +6,7 @@ The player: "jaywalkers are fine -- I guess as long as they time their crossing 
 
 - **Who waits is a walker's nature**, read off its seed and not drawn, so every other roll of the crowd stays as it was: four in ten (`Tuning.CROWD_WAITS_AT_RED`). They stand at the curb facing the road and go on green.
 - **The others go over on red in a gap** (`GapInTheTraffic`). It reads what each car says already: its place, its speed and the speed it drives at, its leader, what holds it, whether it turns, and for one that stands at the light the seconds to its green. Asked once, before the first step. They stand at the curb until there is one, so on a busy day they give the hint too.
-- **Places at a curb** (`CurbPlaces`): two at the curb, two behind, the rest behind the corner. At most ten to a curb. The middle of the sidewalk and the main road's own sidewalk behind them stay wider than her 28 px, which a test holds.
+- **Places at a curb** (`CurbPlaces`): two at the curb, two behind, the rest behind the corner, ten in all. The middle of the sidewalk and the main road's own sidewalk behind them stay wider than her 28 px, which a test holds.
 - Whoever walks along the main road goes round behind them; told to make way they step to a side.
 - With the power out nobody waits. No car asks about a walker at a curb, so none is held up by one; that cars and walkers look at each other is leafy-magpie's.
 
@@ -34,4 +34,4 @@ Reds that show her somebody who stands for a second or longer in her picture, he
 
 ## Picks, open to the player's overturn
 
-The share; that the others stand until there is a gap; the places and that they are at most ten.
+The share; that the others stand until there is a gap; the places and how many there are.
