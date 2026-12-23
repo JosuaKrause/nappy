@@ -182,7 +182,7 @@ signal pelican_struck_her(instance: Node2D)
 # Reported rather than logged where they happen: the crowd is a gameplay file and the telemetry
 # stays out of the files that decide things.
 
-## The player walked into somebody and shoved them aside.
+## The player walked into somebody and shoved them aside, a walker of the crowd or an event's figure.
 signal crowd_bumped(at: Vector2)
 ## A car had to sound its horn at her standing in its lane.
 signal car_near_miss(at: Vector2)

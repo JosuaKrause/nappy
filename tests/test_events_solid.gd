@@ -11,6 +11,7 @@ const STEP := 1.0 / 60.0
 
 func run(t: TestRunner) -> void:
 	_test_everything_that_stands_still_is_solid(t)
+	_test_whoever_walks_is_bumped_into(t)
 	_test_a_lethal_thing_can_still_be_reached(t)
 
 ## **Anything that stands still is solid.** Every exemption is named here rather than left to be
@@ -49,6 +50,18 @@ func _test_everything_that_stands_still_is_solid(t: TestRunner) -> void:
 				"'%s' stands still, so it is solid" % def.id())
 	t.check(checked >= 15,
 			"and the rule covers most of the catalogue (%d rows)" % checked)
+
+## **Whoever walks and does not end the day is bumped into as a walker of the crowd is.** What walks and is
+## not is named here: the animals, a car, which stands for her instead, and a flock.
+func _test_whoever_walks_is_bumped_into(t: TestRunner) -> void:
+	var checked := 0
+	for def in CatalogueRows.every():
+		if not def.moves() or def.drives() or def.ends_the_day() or def.is_a_flock() \
+				or def.body().is_walked_round() or def.id() in ["cat_dash", "alley_mouse", "loose_dog"]:
+			continue
+		checked += 1
+		t.check(def.is_bumped_into(), "'%s' walks, so she bumps into him" % def.id())
+	t.check(checked > 0, "and there are rows who walk (%d)" % checked)
 
 ## **A lethal radius and a solid body are the same mechanism**, so an event carrying both can
 ## turn its own kill off. She is stopped `obstructs_within() + PLAYER_BODY_RADIUS` from the centre;

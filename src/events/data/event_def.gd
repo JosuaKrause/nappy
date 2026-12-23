@@ -823,6 +823,10 @@ func counts_its_men_as() -> String:
 func lets_out() -> int:
 	return _hunting.lets_out() if _hunting else 0
 
+## Whether she bumps into its figure as into a walker of the crowd (`BodySpec.walked_into()`).
+func is_bumped_into() -> bool:
+	return _body.is_bumped_into()
+
 ## How far round its position its body stops her (`BodySpec.obstructs_within()`), or 0 for a row that stops
 ## nothing: what the walked-sidewalk rule reads of a body (`RouteSidewalkRule`).
 func obstructs_within() -> float:
@@ -1395,6 +1399,12 @@ func validate() -> bool:
 	# the body and the picture cannot disagree about where she can walk.
 	if _look.is_drawn_in_the_world() and ground_shape() == null:
 		push_error("event '%s' has a look but no shape to draw its shadow and body from" % _id)
+		return false
+	# Whoever she bumps into walks, and touching him is a bump and nothing else: not a wall, not the end
+	# of the day, not a flock, whose creatures are met as one.
+	if is_bumped_into() and (obstructs_within() > 0.0 or ends_the_day() or _flock.is_a_flock()
+			or not (moves() or pursues())):
+		push_error("event '%s' is bumped into as somebody who walks, and is something else to touch" % _id)
 		return false
 	if _body.is_solid_with_no_shape():
 		push_error("event '%s' says its body is solid but has no shape to be solid as" % _id)

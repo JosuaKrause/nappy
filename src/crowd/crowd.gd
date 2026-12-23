@@ -238,6 +238,10 @@ var _player: Stroller
 ## Whether she wants to cross a street at its crosswalk, followed once a tick: what a car waits for there, and the
 ## events' cars after it (`crosswalk_wish()`).
 var _wish: CrosswalkWish
+## The main road's curbs as the walkers stand at them while their light is red, and the gap in the cars one of them looks
+## for who does not wait for it (`WaitAtTheCurb`).
+var _curbs: CurbPlaces
+var _gap: GapInTheTraffic
 ## How long a horn is in the street she stands in, in seconds, read once a tick from her own tile.
 var _horn_time := 0.0
 ## How far from her a car's way can still come to a crosswalk near her, in px.
@@ -386,6 +390,8 @@ func setup(rows: EventCatalogue, world: WorldContext, map: CityMap, signals: Tra
 	_world = world
 	_map = map
 	_wish = CrosswalkWish.new(map, signals)
+	_curbs = CurbPlaces.new(map, signals)
+	_gap = GapInTheTraffic.new(_cars, signals)
 	_asks_within = Tuning.CAR_JUNCTION_SIGHT + map.lattice().longest_period_px()
 	_horn_watch = Tuning.car_horn_watch(map.lattice().widest_road_px())
 	_navigator = navigator if navigator else Navigator.new(map)
@@ -569,6 +575,7 @@ func add_recipe_actor(actor_name: String, kind: int, at: Vector2, heading: Vecto
 				and absf(agent.queue_position() - other.queue_position()) < Tuning.CAR_GAP_MIN:
 			agent.free()
 			return {"error": "car placement overlaps an existing traffic queue"}
+	agent.lane().strategy().use_curbs(_curbs, _gap)
 	agent.name = actor_name
 	_world.add_entity(agent)
 	_agents.append(agent)
@@ -628,6 +635,8 @@ func clear() -> void:
 	# never lets anybody in again — see `WalkerDoorHold.empty()`.
 	for hold in _door_holds:
 		hold.empty()
+	if _curbs:
+		_curbs.empty()
 	# With it, yesterday's traffic decides how many rolls one of today's cars needs to find a free
 	# lane, and "the same day and seed rebuild the same crowd in the same places" stops being true.
 	# The index is state about a frame, not about a run.
@@ -658,6 +667,7 @@ func _populate(kind: CrowdAgent.Kind, count: int, rng: RandomNumberGenerator) ->
 	for i in count:
 		var agent := _make_an_agent(kind)
 		agent.setup(kind, _map, _field, rng.randi(), 0.0 if i % 2 == 0 else 1.0)
+		agent.lane().strategy().use_curbs(_curbs, _gap)
 		_world.add_entity(agent)
 		_agents.append(agent)
 
@@ -691,6 +701,7 @@ func _populate_uniform_walkers(count: int, rng: RandomNumberGenerator) -> void:
 					var agent := _make_an_agent(CrowdAgent.Kind.WALKER)
 					var problem := agent.setup_at(CrowdAgent.Kind.WALKER, _map, _field, rng.randi(), at, heading, -1)
 					if problem.is_empty():
+						agent.lane().strategy().use_curbs(_curbs, _gap)
 						candidates.append(agent)
 					else:
 						agent.free()
@@ -761,6 +772,11 @@ func _advance_the_world(delta: float) -> void:
 		_map.course_keepers().gather()
 	if _signals:
 		_signals.advance(delta)
+	# Both are made in `setup()`, and a crowd can tick before it, as a stand-in of a task scene's rig does.
+	if _curbs:
+		_curbs.refresh()
+	if _gap:
+		_gap.refresh()
 	# A no-op on every frame but the one after a seal moves — see `CrowdPockets.refresh()`. Beside
 	# the signal clock rather than inside `space_out_the_traffic()`, since it is a fact about the
 	# day's map that both kinds read and not part of resolving a queue.
@@ -1519,27 +1535,12 @@ func _meet_the_player() -> void:
 ##   seconds. Still positional, still nothing pushed at the player — only what the walker aims for.
 func _bump(agent: CrowdAgent, here: Vector2) -> Vector2:
 	var away := agent.global_position - here
-	var distance := away.length()
-	# Released at the wider radius, so a pair that has just been pushed apart is unambiguously
-	# apart rather than sitting on the boundary.
-	if distance >= Tuning.BUMP_CLEAR_RADIUS:
+	# None for somebody she is only walking alongside, inside the release band and never touched.
+	var overlap := Bump.overlap(away.length(), agent.is_touched(), BUMP_RADIUS)
+	if overlap == 0.0:
 		agent.be_touched(false)
 		return Vector2.ZERO
-	if distance >= BUMP_RADIUS and not agent.is_touched():
-		# Inside the release band but never actually touched: this is somebody she is walking
-		# alongside, not somebody she walked into.
-		return Vector2.ZERO
-
-	# Exactly on top of each other: pick a side rather than dividing by zero.
-	var direction := away / distance if distance > 0.01 else Vector2.RIGHT
-	var forward := agent.heading()
-	if absf(direction.dot(forward)) > 0.5:
-		var side := Vector2(-forward.y, forward.x)
-		direction = side if side.dot(away) >= 0.0 else -side
-
-	# To the clear radius rather than to the contact radius. The difference is the whole of
-	# whether the contact is over on the next frame.
-	var overlap := Tuning.BUMP_CLEAR_RADIUS - distance
+	var direction := Bump.direction(away, agent.heading())
 	# Their share of the separation moves them only over ground they may stand on: against a wall,
 	# a barrier or a body they slide along it or stay, and she takes her own share as she always does.
 	var push := direction * overlap * (1.0 - BUMP_PLAYER_SHARE)
@@ -1822,6 +1823,8 @@ func let_go_of_the_shot_walkers() -> void:
 	for agent: CrowdAgent in unseen.slice(0, maxi(over, 0)):
 		_agents.erase(agent)
 		_walkers.erase(agent)
+		# What it holds is given back: a hut, a place at a curb.
+		agent.lane().strategy().on_recycled()
 		agent.get_parent().remove_child(agent)
 		agent.free()
 
@@ -1848,6 +1851,7 @@ func _seat_the_walkers_coming_in(under_a_cut := false) -> void:
 func _seat_one_more_walker(stretch: StreetsComingIn.Stretch, under_a_cut: bool) -> void:
 	var agent := _make_an_agent(CrowdAgent.Kind.WALKER)
 	agent.setup(CrowdAgent.Kind.WALKER, _map, _field, _streets_coming_in.roll_a_seed(), 0.0)
+	agent.lane().strategy().use_curbs(_curbs, _gap)
 	if not agent.seat_on(stretch.is_vertical(), stretch.corridor(), stretch.along(), under_a_cut):
 		agent.free()
 		return
