@@ -870,7 +870,27 @@ func _lay(from: Vector2, points: PackedVector2Array, avoid: Rect2i,
 			way.append(to)
 		laid.append_array(way)
 		at = to
-	return laid
+	return _round_the_benches(from, laid)
+
+## `points` walked from `from`, led round the park's benches where whoever walks can take the way round
+## (`ParkFurniture.way_round_the_benches()`): who sits gets up to the front of their bench, and nobody goes through one.
+func _round_the_benches(from: Vector2, points: PackedVector2Array) -> PackedVector2Array:
+	var park := _map.park_furniture(_park)
+	if park == null:
+		return points
+	var led := PackedVector2Array()
+	var at := from
+	for point in points:
+		var way := park.way_round_the_benches(at, point)
+		var is_open := true
+		for number in way.size() - 1:
+			is_open = is_open and _walks_whole(at if number == 0 else way[number - 1], way[number])
+		if is_open and way.size() > 1 and _walks_whole(way[-2], point):
+			led.append_array(way)
+		else:
+			led.append(point)
+		at = point
+	return led
 
 ## Whether an officer walks the whole straight line from `from` to `to`.
 func _walks_whole(from: Vector2, to: Vector2) -> bool:
@@ -1075,7 +1095,8 @@ func _send_off(person: EventInstance) -> void:
 ## by the world it draws in, `WorldContext.park_people_within()`). Whoever she could see gets up in
 ## turn, nearest the last gap first, `PARK_PEOPLE_STAGGER` apart, and walks out on foot down the
 ## way out at `PARK_CLOSING_LEAVE_SPEED`, laid round the day's bodies (`_lay()`); whoever she could
-## not see is taken away at once, out of her sight. A seated person's bench stays, and a child's pail.
+## not see is taken away at once, out of her sight. A seated person's bench stays, and a child's pail:
+## who sat gets up to its front and walks round it, as everybody walks round the others.
 func _send_the_park_people_out() -> void:
 	if not _world:
 		return

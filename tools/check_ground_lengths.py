@@ -89,6 +89,8 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/city/park_layout.gd", "_places"): ORDER,
     ("src/city/park_layout.gd", "clear_round"): PICTURE,
     ("src/city/park_furniture.gd", "is_on_the_open_lawn"): PICTURE,
+    ("src/city/park_furniture.gd", "_first_bench_between"): ORDER,
+    ("src/city/park_furniture.gd", "_round_the_corners"): ORDER,
     ("src/city/park_furniture.gd", "_plant_the_trees"): PICTURE,
     ("src/city/park_furniture.gd", "_may_be_planted"): PICTURE,
     ("src/city/city_fixtures.gd", "nearest_first"): ORDER,

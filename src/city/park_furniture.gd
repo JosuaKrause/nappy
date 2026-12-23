@@ -37,6 +37,10 @@ const _ROUND_THE_PLACE := 1
 const _ROUND_A_LARGE_PLACE := 4
 ## The way she needs past anything solid, which is the grass between a bench's foot and the park's edge too.
 const _HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
+## How far from a bench's foot somebody walks past it, and how near it a straight walk may come before it is led round.
+const _PAST_A_BENCH := 10.0
+const _BESIDE_A_BENCH := 8.0
+const _WAYS_ROUND := 4
 ## The grass between what is drawn of a bench and what is drawn of anything else.
 const ROOM := 4.0
 
@@ -160,6 +164,82 @@ func is_free(ground: Rect2) -> bool:
 func leaves_her_way(at: Vector2, reach: float) -> bool:
 	return _benches.all(func(bench: Bench) -> bool:
 		return not bench.foot().grow(reach + _HER_WAY).has_point(at))
+
+## **The walk from `from` to `to` led round the benches**: the points to go by, `to` the last of them. Who sits gets up to the
+## front of their own bench first, so nobody walks through a back rest. Asked for people the navigator does not know a bench of,
+## since it reads the ground tile by tile and a bench is a third of a tile deep.
+func way_round_the_benches(from: Vector2, to: Vector2) -> PackedVector2Array:
+	return _led_round(from, to, _WAYS_ROUND)
+
+## `way_round_the_benches()`, the walk to a bench's corner led round the others in its turn, `deep` times at the most.
+func _led_round(from: Vector2, to: Vector2, deep: int) -> PackedVector2Array:
+	var way := PackedVector2Array()
+	var at := from
+	for _bench in _benches.size() + 1:
+		var next := _first_bench_between(at, to)
+		if next == null or deep == 0:
+			break
+		if next.foot().has_point(at):
+			way.append(_in_front_of(next))
+		else:
+			var corners := _round_the_corners(next, at, to)
+			if corners.is_empty():
+				break
+			way.append_array(_led_round(at, corners[0], deep - 1))
+			way.append_array(corners.slice(1))
+		at = way[-1]
+	way.append(to)
+	return way
+
+## The bench nearest `from` that the straight walk to `to` comes too near, one `to` itself lies at left out; null for none.
+func _first_bench_between(from: Vector2, to: Vector2) -> Bench:
+	var first: Bench = null
+	for bench in _benches:
+		if bench.foot().grow(_BESIDE_A_BENCH).has_point(to) or not _comes_near(bench, from, to):
+			continue
+		if first == null or from.distance_squared_to(bench.at()) < from.distance_squared_to(first.at()):
+			first = bench
+	return first
+
+## Whether the straight walk from `from` to `to` comes nearer `bench` than somebody walks by it; who stands beside it already may
+## go anywhere but over it.
+static func _comes_near(bench: Bench, from: Vector2, to: Vector2) -> bool:
+	var foot := bench.foot()
+	if foot.has_point(from):
+		return true
+	var near := foot.grow(_BESIDE_A_BENCH)
+	var corners := _corners_of(foot if near.has_point(from) else near)
+	for number in corners.size():
+		if Geometry2D.segment_intersects_segment(from, to, corners[number], corners[(number + 1) % corners.size()]) != null:
+			return true
+	return false
+
+static func _in_front_of(bench: Bench) -> Vector2:
+	var ahead := ParkSeat.FACES[bench.way()]
+	var foot := bench.foot()
+	return foot.get_center() + ahead * (absf(ahead.dot(foot.size)) * 0.5 + _PAST_A_BENCH)
+
+## The corner or the two corners round `bench` that make the shortest walk from `from` to `to`.
+static func _round_the_corners(bench: Bench, from: Vector2, to: Vector2) -> PackedVector2Array:
+	var corners := _corners_of(bench.foot().grow(_PAST_A_BENCH))
+	var best := PackedVector2Array()
+	var shortest := INF
+	for first in corners.size():
+		for turn: int in [0, 1, -1]:
+			var by := PackedVector2Array([corners[first]])
+			if turn != 0:
+				by.append(corners[posmod(first + turn, corners.size())])
+			if _comes_near(bench, from, by[0]) or _comes_near(bench, by[-1], to):
+				continue
+			var length := from.distance_to(by[0]) + by[0].distance_to(by[-1]) + by[-1].distance_to(to)
+			if length < shortest:
+				shortest = length
+				best = by
+	return best
+
+static func _corners_of(ground: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([ground.position, Vector2(ground.end.x, ground.position.y), ground.end,
+			Vector2(ground.position.x, ground.end.y)])
 
 ## Whether `ground` reaches onto the open lawn.
 func is_on_the_open_lawn(ground: Rect2) -> bool:

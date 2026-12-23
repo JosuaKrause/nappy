@@ -25,6 +25,7 @@ func run(t: TestRunner) -> void:
 		_test_the_benches_stand_by_a_path_and_face_it(t, size, parks)
 		_test_she_has_her_way_past_every_bench(t, size, parks)
 		_test_the_trees_hide_nothing_and_are_no_more_than_before(t, size, parks)
+		_test_a_walk_goes_round_the_benches(t, size, parks)
 	_test_the_same_number_furnishes_the_same_park(t)
 	_test_only_trees_clear_of_a_fence_stand_behind_it(t)
 	_test_something_solid_leaves_her_way_past_a_bench(t)
@@ -103,6 +104,45 @@ func _test_the_trees_hide_nothing_and_are_no_more_than_before(t: TestRunner, siz
 			if not layout.lawn().has_point(tree.at()):
 				wrong.append("%d stands off the lawn at %s" % [number, tree.at()])
 	t.check(wrong.is_empty(), "the trees of a park of %s hide nothing she walks by (not %s)" % [size, wrong.slice(0, 4)])
+
+## Whoever walks through a park goes through no bench: from every bench, sat on, and from every corner of the lawn, to the middle
+## of every side. Who sits leaves their own bench by its front.
+func _test_a_walk_goes_round_the_benches(t: TestRunner, size: Vector2i, parks: Array[ParkFurniture]) -> void:
+	var walks := 0
+	var led := 0
+	var through := 0
+	var backwards := 0
+	for number in parks.size():
+		var lawn := _layout(size, number).lawn()
+		var benches := parks[number].benches()
+		var starts := PackedVector2Array([lawn.position, lawn.end, Vector2(lawn.end.x, lawn.position.y), Vector2(lawn.position.x, lawn.end.y)])
+		for bench in benches:
+			starts.append(bench.at())
+		for start in starts:
+			for to: Vector2 in [Vector2(lawn.get_center().x, lawn.position.y), Vector2(lawn.get_center().x, lawn.end.y),
+					Vector2(lawn.position.x, lawn.get_center().y), Vector2(lawn.end.x, lawn.get_center().y)]:
+				var way := parks[number].way_round_the_benches(start, to)
+				walks += 1
+				led += 1 if way.size() > 1 else 0
+				var at := start
+				for point in way:
+					for bench in benches:
+						if at == start and bench.at() == start:
+							backwards += 1 if (point - at).dot(ParkSeat.FACES[bench.way()]) <= 0.0 else 0
+						elif _crosses(at, point, bench.foot()):
+							through += 1
+					at = point
+				t.check(at == to, "the walk ends where it was to go")
+	t.check(led > 0 and led < walks, "%s: some of the walks are led round a bench (%d of %d)" % [size, led, walks])
+	t.check(through == 0, "%s: no walk goes through a bench (%d do)" % [size, through])
+	t.check(backwards == 0, "%s: nobody gets up through their back rest (%d do)" % [size, backwards])
+
+func _crosses(from: Vector2, to: Vector2, ground: Rect2) -> bool:
+	var steps := ceili(from.distance_to(to))
+	for step in steps + 1:
+		if ground.has_point(from.lerp(to, float(step) / maxf(1.0, steps))):
+			return true
+	return false
 
 func _places(park: ParkFurniture) -> Array[Vector2]:
 	var found: Array[Vector2] = []
