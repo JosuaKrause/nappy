@@ -201,6 +201,8 @@ func spawn_siting() -> SpawnSiting:
 
 ## The siting `spawn_siting()` answers, made by `setup()`; null in a world that is not the city.
 var _spawn_siting: SpawnSiting
+## Whether she wants to cross at a crosswalk (`use_crosswalk_wish()`), null in a world with no crowd.
+var _wish: CrosswalkWish = null
 ## Whether `setup()` has been called: a manager is set up for one world.
 var _set_up := false
 
@@ -223,6 +225,11 @@ func use_bus(bus: _BUS) -> void:
 ## flow hands her in whenever she is put into a world (`main._put_her_in()`).
 func use_player(player: Node2D) -> void:
 	world.use_player(player)
+
+## **Hands the manager whether she wants to cross at a crosswalk** (`Crowd.crosswalk_wish()`), which the events' cars
+## give way by as the crowd's do. Handed once, by whoever stands the two (`SimulationBuilder`).
+func use_crosswalk_wish(wish: CrosswalkWish) -> void:
+	_wish = wish
 
 ## **Hands the manager what the on-screen controls cover** (`TouchControls.covering()`), which the
 ## day's view reads the scheme from each frame (`VisibleView.use_cover()`); null for none, the tap
@@ -752,7 +759,7 @@ func _step_them(delta: float) -> void:
 ## every instance was handed when it was made and hears from then on.
 ##
 ## Here rather than in the instance for the same reason `Crowd` finds who stands ahead of a car
-## (`LaneMover.Lane.see_a_pedestrian_at()`) rather than letting each car look: the player is found
+## (`LaneStrategy.be_told_of_her()`) rather than letting each car look: the player is found
 ## once a frame in one place, and an `EventInstance` has never had to know she exists. It is handed
 ## a point, and everything it does with the point is a distance.
 ##
@@ -785,7 +792,7 @@ func _tell_them_where_she_is() -> void:
 	if stroller != null and not stroller.is_carrying():
 		pram = stroller.global_position + stroller.facing_direction() * Tuning.PLAYER_BODY_RADIUS
 	world.where_she_is().tell(world.player().global_position, pram, world.visible_view(), running,
-			awake, held)
+			awake, held, _wish, stroller.velocity if stroller != null else Vector2.ZERO)
 	for instance in world.instances():
 		instance.source().set_outranked(instance.counts_as_one_barrier() and instance != strongest)
 

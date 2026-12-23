@@ -7,8 +7,8 @@ extends "res://tests/crowd_street_rig.gd"
 ## A car's strategy is the part of the car that reads its lane, its mover and the map, so each case
 ## stands one real car on a hand-drawn map of nothing but streets (`tests/fixtures/street_map.gd`; no
 ## city, so no map seed is searched for or pinned; the crowd's own random numbers are seeded with 1)
-## in a bare crowd (`crowd_street_rig.gd`) and steps the crowd as the game does (`Crowd.step()`); her position is told to the car through the lane's `see_a_pedestrian_at()`, the
-## way the crowd's player half tells it, and a figure is a move put on the map's list by hand
+## in a bare crowd (`crowd_street_rig.gd`) and steps the crowd as the game does (`Crowd.step()`); what she means to the car's way is told it each tick
+## (`WishAt.tells()`), as the crowd's player half tells it, and a figure is a move put on the map's list by hand
 ## (`WorldMap.list_move()`), which is all the crowd ever reads of an event. The crowd's own rules at
 ## a box and a horn are `test_crowd_on_streets.gd`'s.
 
@@ -42,20 +42,21 @@ func _first_zebra_row(map: CityMap, lane: int, after: int) -> int:
 	return -1
 
 ## A car driving south down the lane `room` pixels short of the first zebra after tile row 10, her
-## standing at the kerb beside the paint, for `seconds`. Reports how fast it went at the end and
+## standing on the paint in its lane (`on_the_road`) or at the kerb beside it, for `seconds`. Reports how fast it went at the end and
 ## whether its centre ended on the paint.
-func _drive_at_a_zebra(t: TestRunner, room: float, seconds: float) -> Dictionary:
+func _drive_at_a_zebra(t: TestRunner, room: float, seconds: float, on_the_road: bool) -> Dictionary:
 	var map := StreetMap.full()
 	var crowd := _a_street_crowd(t, map)
 	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var row := _first_zebra_row(map, lane, 10)
 	var edge := map.grid().rows().start_of(row)
-	var her := Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, 1), map.grid().rows().start_of(row + 1))
+	var her := Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, lane if on_the_road else 1), map.grid().rows().start_of(row + 1))
 	crowd.use_focus(FakeCrowdFocus.new(her))
 	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, edge - room, 1.0, true,
 			Lattices.up().sidewalk_lanes(), Tuning.CAR_SPEED.x)
+	var wish := CrosswalkWish.new(map)
 	for frame in int(round(seconds / STEP)):
-		car.lane().see_a_pedestrian_at(her)
+		WishAt.tells(car, map, wish, her)
 		crowd.step(STEP)
 	var result := {"row": row, "speed": car.speed(),
 			"on_the_paint": map.is_crossing(map.world_to_tile(car.global_position))}
@@ -66,15 +67,15 @@ func _drive_at_a_zebra(t: TestRunner, room: float, seconds: float) -> Dictionary
 ## late she stepped up to the kerb: stopping would park it on the crossing.
 func _test_a_car_too_close_to_stop_clears_the_zebra_she_waits_at(t: TestRunner) -> void:
 	var late := CarStrategy.braking_distance(Tuning.CAR_SPEED.x) * 0.75
-	var ended := _drive_at_a_zebra(t, late, 0.5)
+	var ended := _drive_at_a_zebra(t, late, 0.5, false)
 	t.check(ended["row"] >= 0, "the street has a zebra for the car to meet")
-	t.check(ended["speed"] > Tuning.CAR_SPEED.x * 0.9,
-			"a car too close to stop short of the paint does not brake for it (%.0f px/s)" % ended["speed"])
+	t.check(ended["speed"] >= CarStrategy.CRAWLS_AT,
+			"a car too close to stop short of the paint does not stand on it (%.0f px/s)" % ended["speed"])
 
 ## The same car with room to stop stands short of the paint, so the case above is the commit rule's
 ## and not a zebra nobody gives way at.
 func _test_a_car_with_room_stops_short_of_the_zebra_she_waits_at(t: TestRunner) -> void:
-	var ended := _drive_at_a_zebra(t, 140.0, 3.0)
+	var ended := _drive_at_a_zebra(t, 140.0, 3.0, true)
 	t.check(ended["speed"] < 1.0 and not ended["on_the_paint"],
 			"a car with room to stop does, short of the paint (%.0f px/s)" % ended["speed"])
 

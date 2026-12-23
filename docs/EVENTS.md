@@ -1146,12 +1146,12 @@ one created in her lane within its warning waits where it was created until she 
 rather than driving off at her: being put into her path is not her stepping into its path. **A turn that would newly put her in front of it** within its
 warning — the raid's pacing car reversing at the end of its beat with her standing behind it — is
 refused the same way, and the car stands. **It gives way where the crowd's cars do**: short of a
-zebra she is waiting at on a street whose traffic gives way, and at a red light, where
+zebra she wants to cross at (`CrosswalkWish`, the crowd's own answer) on a street whose traffic gives way, and at a red light, where
 `Crowd._give_way_at_junctions()` stops the crowd's cars (`EventCarDriving._room_to_its_line()`,
 asking the same `GiveWay` rules the crowd's cars do).
 For a zebra on the far side of a junction it holds at the junction's entry line, where a red light
 stops it: nothing enters a box it cannot leave, and a patrol car standing in it holds up the crossing street (the crowd's cars stop short of a standing event car in their lane, `CarStrategy.road_before_a_figure()`). That is decided before its nose reaches the box, from `Tuning.CAR_JUNCTION_SIGHT`
-(200px) short of it, with her waiting at either tile of that zebra — within
+(200px) short of it, with her wanting to cross at either tile of that zebra — within
 `GiveWay.CAR_ZEBRA_WAIT_RADIUS` along of it and half a street across from the car's lane — however
 far that is in a straight line; only a car whose nose is already in the box, committed, stands
 short of the zebra's paint instead. **And the investigating car never stops in a box**: one that
@@ -3824,6 +3824,21 @@ Three rules underneath the table, in the order they matter:
    becomes a generic box the moment it turns north loses the one silhouette the badge exists to
    show at the moment it starts coming towards her. The **badge keeps the side view**, because an
    icon is read at 40px against a row of other icons and a vehicle end-on is a box at any size.
+
+**The lamps of a vehicle on a call flash, and they are no mark.** *(Inbox #2681 in
+[fluffy-chipmunk](playtests/2026-12-22-fluffy-chipmunk.md): "the real fire truck has angled red lights that flash alternating".)* A
+mark that flashes says that a danger has not begun; the lamps stand on the vehicle, are part of its picture and say only that it is
+on a call (`VehicleSpec.answers_a_call()`). **The patrol car** has them on from the moment it stops for her until the last man it let out is
+back in, and dark while it drives by and while it drives on; the raid's car, pacing before her door, has them on throughout. **The fire
+engine** has them on from the moment it is in the world, on its way to the fire and parked there. A car that leaves for good has them
+off. They run on the vehicle's own clock, so they stand while the game is paused, two cars are in step only by chance, and the
+blackout leaves them on. One lamp comes on after another, each at once and at full, and fades or glows after its turn (`VehicleLamps`), and they lay no light
+on the street. A lamp that shines keeps its color at dusk and on the darker days, as a lit street lamp does; a dark lens dims with everything else.
+
+**The police car's bar runs two rounds at once, half a round apart, so each of its lamps comes on four times a second.** Two runs rather than one is the
+player's leaning (inbox #2698), made knowing that the guidance on seizures from flashing light warns of red that flashes more than three times a second. The
+same guidance (WCAG 2.3.1) holds safe a flash whose area is under a quarter of a ten-degree field of view, which all of a car's lamps together are far under.
+No other lamp on either vehicle comes on more than three times a second.
 
 **The traffic pays for its own warning.** The vocabulary's first row is *the entity itself carries
 most of it*, and the traffic is the place that is easiest to miss: the caret is drawn by
