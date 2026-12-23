@@ -6,8 +6,9 @@ bars of the house's other windows (inbox #2658 in silky-bison), and the machine 
 
 **Claim.** The pictures of the caged windows are the models of the three cages as they come: no bar is moved, thickened or left out
 for the picture. At the game's size the box at the foot and the bellied bars show a pale machine behind the same gray bars the
-house's other ground floor windows have; machine and cage stand out of the wall; and no cage shows beside its window's opening.
-Not all of a model is seen there (below).
+house's other ground floor windows have, and the mesh is a dark cage, black in wire and frame; machine and cage stand out of
+the wall; and no cage shows beside its window's opening. Not all of a model is seen there (below). The player of these
+pictures: "AC cages, in the game -- looks good", and of the mesh in other colors, "I like the darker mesh" (inbox #2702).
 
 **Limits.** Put together from the family's pictures; nothing here is a capture of the game, and no house is drawn from them yet.
 
@@ -15,13 +16,14 @@ Not all of a model is seen there (below).
 |---|---|
 | `game-pictures-from-the-models.png` | The one to judge by: each cage as its photograph, as its model from the side, and as the game has it beside a plain barred window on brick, sand and brown walls, at its size and three times as large, then twelve times with a tick at each level bar, with what is lost said over each |
 | `models-as-on-the-photographs.png` | The models alone: beside each its photograph, then the model from the side, from straight in front with no slant, in section with the distances, and from the side the set with more level bars. Made from `models/` and `every-21-cm/` |
+| `the-cages-now.png` | One house front with the three cages as they are, a lit and a dark barred window between, twice as large and at the game's size |
 | `beside.png` | Each cage, and the machine through the wall, beside a cut-out of the photograph it is after, five times as large and at the game's size. The cut-outs are of the committed files in `docs/reference/`, with their covers |
 | `burnt.png` | Two burnt houses with machines through the wall between charred windows, the grille below and none above, three times as large and at the game's size |
 | `cages.png` | Each kind four times as large and at the game's size, on red and yellow brick by day, on brown with the lamp on |
 | `fronts.png`, `fronts-large.png` | Four houses, one for each cage and one with machines through its wall, at the game's size and twice as large |
-| `bars-four-ways.png`, `bars-four-ways-fronts.png` | Four colorings, to choose how the level bars tell (below): each cage on three walls beside a plain barred window, and a front of five bays in each. None but the first is installed |
+| `bars-four-ways.png`, `bars-four-ways-fronts.png` | Four colorings tried for the level bars (below): each cage on three walls beside a plain barred window, and a front of five bays in each. A is taken for the box and the belly, the black mesh of C and D for the mesh |
 
-## Four colorings for the level bars
+## The four colorings
 
 At the game's size the gray level bars all but vanish before the white machine, and the player wants them: they show a cage's
 shape from straight in front (inbox #2676). The pictures are the models as they come, with no shape and no distance changed;
@@ -30,12 +32,15 @@ slats `2f2b26`. The black of C and D is the mesh's wire, `302e35`.
 
 | Coloring | The cages' bars | The machine | Plain barred windows | At the game's size, the builder's reading |
 |---|---|---|---|---|
-| A, installed | gray | white | gray | The level bars are faint or gone before the machine |
+| A, installed then | gray | white | gray | The level bars are faint or gone before the machine |
 | B | gray | weathered, darker than the bars | gray | The bars show a little better; the machine sinks into the dark room behind it |
 | C | black | white | gray | The level bars are dark lines across the machine; the mesh's frame sinks into its wire. A house has two colors of bars |
 | D | black | white | black | The cages as in C, and one color of bars. Before a lit window the black bars are clear; before a dark one they show on the upper panes and nearly vanish on the darkest part |
 
-D reads best for the box at the foot and the bellied bars. The mesh reads best in A, where its gray frame outlines it.
+By that reading D, the assistant's pick, reads best for the box at the foot and the bellied bars, and the mesh reads best in A,
+where its gray frame outlines it. The player's verdict, of the pictures in A: "AC cages, in the game -- looks good"; then, of
+this sheet: "the ac bars. I like the darker mesh." (inbox #2702). So the box and the belly stay as in A, and the mesh is black
+in wire and frame, as in C and D.
 
 ## The set with more bars
 
@@ -48,12 +53,12 @@ compare many and few.
 
 | Folder | What it was | The player's verdict |
 |---|---|---|
-| `before/` | The first cages, in thin black iron, wider than their window | They stick out to the side, and the bars are not the house's (inbox #2658 in silky-bison) |
 | `flat/` | The second, in the house's bars, the machine 4.4 and the cage 5.8 out of the wall | The machines look flat (inbox #2676) |
 | `third/` | The third, as far out as the fourth, with thin level bars at the box's edges, none over the belly between its foot and where it is flat, and diamonds stretched on the mesh's top; the models from the side (`turned_*`) are of these | The level bars are missing or bent, so the shape cannot be read (inbox #2676) |
 | `fourth/` | The fourth, with level bars set by where they show in the game's picture; the models from the side (`turned_*`) are of these. With it the mesh with black wire and with gray wire (`mesh-wire.png`, `gray-wire/`) | Modelled while looking at the 2D picture: no bar across the top of the box, none that holds up the mesh, and the belly's spaced for 2D (the player's words on the fourth try) |
+| `gray-mesh/` | The mesh as it is in coloring A: the same model as now, its frame and screen bar gray | "I like the darker mesh", of the sheet with the black frame (inbox #2702) |
 
-The two cages that went altogether are in `docs/evidence/archive/rejected-graphics/cooling-machine-cages-2026-12-22/`.
+The first cages, which were in the game's art before these, in thin black iron and wider than their window (they stick out to the side and the bars are not the house's, inbox #2658 in silky-bison), and the two that went altogether are in `docs/evidence/archive/rejected-graphics/cooling-machine-cages-2026-12-22/`.
 
 ## Which photograph each is after
 
@@ -66,12 +71,12 @@ The two cages that went altogether are in `docs/evidence/archive/rejected-graphi
 | the same, `_burnt` | none | The same after a fire: the metal blackened as the family's burnt parts are, the grille rusty as a ground floor's bars are then |
 
 `window_dark_cooler` and `window_lit_cooler` are the same machine on an upper floor, with no cage. No cage is after
-`ac-cage-box-at-the-top-01` and `ac-cage-white-top-01`. The photographs' iron is black; the gray is the other windows'.
+`ac-cage-box-at-the-top-01` and `ac-cage-white-top-01`. The photographs' iron is black, and so is the mesh's here; the gray of the other two is the other windows'.
 
 ## How the cages are built
 
-The player of these models: the shape is right (inbox #2693), and the fewer cross bars (inbox #2695). Whether the bellied ones
-should be black is open; they are gray.
+The player of these models: the shape is right (inbox #2693), and the fewer cross bars (inbox #2695). The box and the belly are gray and
+the mesh is black (inbox #2702).
 
 - **In real lengths alone.** A length of the model is 4 cm. No size and no place of a caged window asks for the camera or for a row
   of the picture.
@@ -87,7 +92,7 @@ should be black is open; they are gray.
 - **The mesh has the same diamond on every face**, 10 cm wide and 15 high, and its wires run on round the box's edges. The wires
   stay apart in the model; the photograph's are finer still.
 - **Level bars are thinner than upright ones**, as at the house's other windows and in the photograph of the bellied bars; the edges of
-  the mesh's box and its screen are a frame, as thick as the upright bars.
+  the mesh's box and its screen are a frame, as thick as the upright bars and black as its wire.
 - **Machine and cage lie between the two sides of the opening**, and stand out toward the street: the machine 41 cm, the cage 49,
   where the opening is 104 wide.
 
@@ -104,7 +109,7 @@ one level bar left out, for every bar that is no edge of a frame, and counts wha
 | box | across the top, over the machine | 49 | 20 | faint, over two rows |
 | box | the front's upper edge | 37 | 13 | faint, over two rows |
 | box | the foot | 70 | 30 | clear |
-| mesh | holding up the screen | 36 | 15 | over two rows, reads |
+| mesh | holding up the screen | 18 | 2 | all but gone, black before black mesh |
 | belly | first | 25 | 7 | faint, over two rows |
 | belly | second | 52 | 21 | faint, over two rows |
 | belly | third, before the machine | 33 | 2 | all but gone |
@@ -113,9 +118,9 @@ one level bar left out, for every bar that is no edge of a frame, and counts wha
 The counts include the bar's own shade. "Faint" and "clear" are the builder's reading of the pictures twelve times as large.
 
 - **The mesh's diamonds are a checker of pixels there**, on the screen and on the box, and the machine behind the box's mesh is
-  hard to make out. Its wire is black in the gray frame.
-- **The upright bars are the other windows' own** in color, thickness and place: five of `houses.Window.grille()`'s, two pixels
-  wide and six apart, in columns 19 to 44 of the bay, which are the opening's. The frame of the mesh stands where they stand.
+  hard to make out. Its black frame outlines the screen and the box.
+- **The upright bars of the box and the belly are the other windows' own** in color, thickness and place: five of `houses.Window.grille()`'s, two pixels
+  wide and six apart, in columns 19 to 44 of the bay, which are the opening's. The frame of the mesh stands where they stand, as thick, in black.
 - **One sees a caged machine's top**, white in the sun, over its front, which is in the shade of the bars.
 - **The machine** has a pale rim round a gray grille. With no cage it has a dark top; a caged one's top is as white as its case,
   and behind bars the case is white and its grille lighter than on an upper floor.

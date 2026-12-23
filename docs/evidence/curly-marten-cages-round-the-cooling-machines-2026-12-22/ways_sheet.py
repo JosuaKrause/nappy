@@ -2,6 +2,9 @@
 
     uv run python ways_sheet.py --ways DIR [--out DIR]
 
+These are the sheets of the comparison, made at f03bb2af7b3ba71bd81448901eb02b056da979cc, where A has the gray mesh that
+was installed then; run at that commit to make them again.
+
 Run from the root of the repository. `--ways` is the folder `ways.py` rendered into; the coloring that is installed is
 read from `art/illustrated/house-fronts/`, as is every part a coloring does not change. It writes `bars-four-ways.png`,
 each cage in each coloring on three walls, three times as large and at the game's size, and `bars-four-ways-fronts.png`,
@@ -66,22 +69,10 @@ def grid(colorings):
     return made
 
 
-def house(parts):
-    """A front of five bays: the three cages, a dark barred window and a lit one between them."""
-    bays = [
-        sheet.cooled("box", upper=("dark", None)),
-        ("window_lit_lamp_bars", "window_dark_plant", "window_lit_kitchen"),
-        sheet.cooled("mesh", upper=(None, None)),
-        ("window_dark_cat_bars", "window_lit_books", "window_dark_drawn"),
-        sheet.cooled("belly", upper=(None, None)),
-    ]
-    return sheet.front(parts, sheet.RED, bays, [])
-
-
 def fronts(colorings):
     """Each coloring's house front, twice as large over the same at the game's size."""
     head = ImageFont.load_default(size=20)
-    pictures = [house(parts) for parts in colorings]
+    pictures = [sheet.five_bays(parts) for parts in colorings]
     wide, high = pictures[0].size
     made = Image.new("RGB", (len(pictures) * (2 * wide + 24) + 8, 40 + 3 * high + 24), sheet.PAPER)
     draw = ImageDraw.Draw(made)

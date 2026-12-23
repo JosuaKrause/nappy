@@ -33,7 +33,7 @@ from drawing import C, S, blend, save  # noqa: E402
 from fronts import SASH  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
-BLACK = "302e35"  # the wire of a mesh, and the iron before a machine that goes through the wall
+BLACK = "302e35"  # the mesh cage, wire and bars, and the iron before a machine that goes through the wall
 CASE, TOP, GRILLE, GAP, PANEL = "f2efe6", "979489", "9b9d9b", "5d5f60", "b7af9a"
 BRIGHT = ("ffffff", "b9bbb7")  # the case and the grille behind bars, whose shade takes some of it away again
 BLIND, BLIND_LIT = "dcdbd2", "ecd3a2"  # the slats of the blind, by day and with a lamp behind them
@@ -132,8 +132,9 @@ class CooledWindow(houses.Window):
     # ------------------------------------------------ iron ---
 
     def bar(self, path, thick=LEVEL):
+        """A bar of a cage: gray as the house's other bars are, and on the mesh black as its wire (inbox #2702)."""
         self.scene.thing(0, 0)
-        self.scene.tube(path, thick, houses.BARS, 8)
+        self.scene.tube(path, thick, BLACK if self.cage_kind == "mesh" else houses.BARS, 8)
 
     def level_bars(self, places, west, east):
         """The level bars of a cage, at `places`, points (height, distance from the wall) on its upright bars. Each is
@@ -201,7 +202,8 @@ class CooledWindow(houses.Window):
 
     def mesh(self):
         """A screen of mesh in a frame over the whole window, and at its foot in the west a box of the same mesh round
-        the machine, with a bar on each of its edges. One level bar holds up the screen. The wires run on round the box."""
+        the machine, with a bar on each of its edges, all of it black. One level bar holds up the screen. The wires run on
+        round the box."""
         edge = self.WIDE / 2 - 1.0
         west, east = -edge, edge / 2  # at the first and the fourth of the five bars there are elsewhere
         (head, _), (high, _), _, (low, _), _ = self.box_path()

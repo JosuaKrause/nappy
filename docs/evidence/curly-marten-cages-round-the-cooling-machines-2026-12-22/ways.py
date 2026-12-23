@@ -7,8 +7,9 @@ Run by Blender, with no window, from the root of the repository:
 
 DIR gets a folder for each way: `b`, the caged machine weathered and darker than the gray bars; `c`, the cages in black
 iron and their machines white as installed; `d`, black iron for the cages and for the plain barred windows too, of which
-two are rendered, one dark and one lit. The way that is installed, `a`, is rendered nowhere: its pictures are those of
-`art/illustrated/house-fronts/`. `ways_sheet.py` puts them together.
+two are rendered, one dark and one lit. `a`, the gray that was installed, is rendered nowhere: its pictures are those of
+`art/illustrated/house-fronts/`. `ways_sheet.py` puts them together. The comparison was made with `cages.py` at
+f03bb2af7b3ba71bd81448901eb02b056da979cc, where the mesh takes the iron of the way; run at that commit to make it again.
 """
 
 import argparse

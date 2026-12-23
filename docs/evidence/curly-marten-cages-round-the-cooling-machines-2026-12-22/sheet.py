@@ -10,9 +10,9 @@ as photograph, as model from the side and as the game's picture beside a barred 
 three times as large, then twelve times with a tick at each level bar, placed from `models/sections.json`; `models-as-on-the-photographs.png`, each model beside its photograph, from the side, from straight in
 front, in section, and the set with more bars from the side; `cages.png`, each kind at the game's size and four times as
 large, by day and with its lamp on; `beside.png`, each cage beside a cut-out of the photograph it is after, from
-`docs/reference/`; `burnt.png`, the machines through the wall of a burnt house between its charred windows; and
-`fronts.png` with `fronts-large.png`, four houses at the game's size and twice as large. Nothing here is a capture of the
-game.
+`docs/reference/`; `burnt.png`, the machines through the wall of a burnt house between its charred windows;
+`fronts.png` with `fronts-large.png`, four houses at the game's size and twice as large; and `the-cages-now.png`, one
+house with the three cages, twice as large and at the game's size. Nothing here is a capture of the game.
 """
 
 import argparse
@@ -105,6 +105,18 @@ def fronts(parts):
         ("through the wall, caged where one can reach it",
          front(parts, RED, [books, door("blue"), lamp, cat], [(2, 1, "wall_cooler_caged"), (2, 2, "wall_cooler")])),
     ]  # fmt: skip
+
+
+def five_bays(parts):
+    """A front of five bays: the three cages, a lit barred window and a dark one between them."""
+    bays = [
+        cooled("box", upper=("dark", None)),
+        ("window_lit_lamp_bars", "window_dark_plant", "window_lit_kitchen"),
+        cooled("mesh", upper=(None, None)),
+        ("window_dark_cat_bars", "window_lit_books", "window_dark_drawn"),
+        cooled("belly", upper=(None, None)),
+    ]
+    return front(parts, RED, bays, [])
 
 
 def titled(pictures, across, times=1):
@@ -307,7 +319,7 @@ def in_few_colors(picture):
 AT_THE_GAMES_SIZE = {
     "box": "Faint: the bar where the flat bars meet the box, the one across its top and the one at its front's upper edge"
     " (each over two rows, before the white machine).",
-    "mesh": "The diamonds become a checker of pixels, and the machine behind them is hard to make out. The screen's bar reads.",
+    "mesh": "The black frame outlines screen and box; the diamonds are a checker of pixels, and the screen's bar is faint.",
     "belly": "All but gone: the third level bar, before the machine. The first two are faint, each over two rows.",
 }
 
@@ -374,7 +386,12 @@ def charred(parts):
         (title, front(parts, color, [column, column, column], machines, burnt=True))
         for title, color in (("burnt, on red brick", RED), ("on yellow", YELLOW))
     ]
-    large, small = titled(pictures, 2, 3), titled(pictures, 2)
+    return with_the_games_size(pictures, 2, 3)
+
+
+def with_the_games_size(pictures, across, times):
+    """Titled pictures so many times as large, over the same at the game's size."""
+    large, small = titled(pictures, across, times), titled(pictures, across)
     made = Image.new("RGB", (max(large.width, small.width), large.height + small.height), PAPER)
     made.paste(large, (0, 0))
     made.paste(small, (0, large.height))
@@ -393,6 +410,8 @@ def main():
     cages(parts).save(options.out / "cages.png", optimize=True)
     beside(parts).save(options.out / "beside.png", optimize=True)
     charred(parts).save(options.out / "burnt.png", optimize=True)
+    one = [("the three cages, with a lit and a dark barred window between", five_bays(parts))]
+    with_the_games_size(one, 1, 2).save(options.out / "the-cages-now.png", optimize=True)
     houses = fronts(parts)
     titled(houses, 4).save(options.out / "fronts.png", optimize=True)
     titled(houses, 2, 2).save(options.out / "fronts-large.png", optimize=True)
