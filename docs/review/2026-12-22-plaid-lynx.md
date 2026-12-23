@@ -1,13 +1,13 @@
 # plaid-lynx — The cages round the cooling machines · 2026-12-22
 
-**What to do.** Look at the sheets in `docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-12-22/`: `models-in-real-distances.png` (the three models alone: beside each its photograph, from the side, from straight in front and in section with the distances), `mesh-wire.png` (the mesh with black and with gray wire) and `fronts.png` with `fronts-large.png` (whole fronts). The houses of the game do not wear these fronts yet; once they do, walk a street and look at the ground floors.
+**What to do.** Look at the sheets in `docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-12-22/`: `models-as-on-the-photographs.png` (the three models alone: beside each its photograph, from the side, from straight in front, in section with the distances, and from the side the set with a level bar every 21 cm), `mesh-wire.png` (the mesh with black and with gray wire) and `fronts.png` with `fronts-large.png` (whole fronts). The houses of the game do not wear these fronts yet; once they do, walk a street and look at the ground floors.
 
 **What you have said** (inbox #2658 in silky-bison): the cage with the machine at the head of the window and the white one go, the bars have to match the house's other bars, and the mesh works but may not stick out to the side. Of the next ones (inbox #2676): they looked flat, and the cage may stand out as long as it stays within the sides of the window. Of the third ones (inbox #2676): the level bars that show the shape from the front were missing or bent. Of the fourth ones: they were modelled while looking at the 2D picture. The models are made anew in real lengths, and the game's pictures are rendered from them once you say yes; the other sheets still show the fourth ones.
 
 **The questions left.**
 
-- **Are the three models right as things?** One rule holds for all: along an upright bar, from the window's head to the wall under the machine, a level bar stands every 21 cm. So one crosses the top of the box and two its front.
-- **Should the mesh have as many level bars as the others?** It follows the same rule; its photograph has one, at half the window's height.
+- **Are the three models right as things?** Each has as few level bars as its photograph: the box one half way down its flat part, one across its top over the machine and one at each of its front's edges; the mesh its frame and one bar holding up the screen; the bellied bars four.
+- **Few level bars or many?** The last column of the sheet has a bar every 21 cm, on all three.
 - **Should the bars be gray, as the house's, or black, for the bellied ones?** They are gray for now.
 - **Do the machines stand out of the wall, and stay between the sides of their windows?** The machine stands out about twice as far as the first ones did, the cage a little farther.
 - **Should the machines of the upper floors stand out as far?** They have no cage and are as they were, half as deep as the ones behind bars.

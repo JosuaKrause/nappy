@@ -4,9 +4,10 @@ the cages beside their photographs.
     uv run python sheet.py [--parts DIR] [--out DIR]
 
 Run from the root of the repository. The parts are read from `art/illustrated/house-fronts/`, and from `--parts` first
-where it has them; `gray-wire/` beside this file has the mesh with gray wire, which the game does not have, and `models/`
-the models as `cages.py --models` renders and measures them. It writes `models-in-real-distances.png`, each model beside its
-photograph, from the side, from straight in front and in section; `mesh-wire.png`, the mesh with
+where it has them; `gray-wire/` beside this file has the mesh with gray wire, which the game does not have, `models/`
+the models as `cages.py --models` renders and measures them, and `every-21-cm/` the set before them, with a level bar every
+21 cm. It writes `models-as-on-the-photographs.png`, each model beside its photograph, from the side, from straight in
+front, in section, and the set with more bars from the side; `mesh-wire.png`, the mesh with
 black and with gray wire, five times as large and at the game's size;
 `cages.png`, each kind at the game's size and four times as large, by day and with its lamp on; `beside.png`, each cage
 beside a cut-out of the photograph it is after, from `docs/reference/`;
@@ -207,6 +208,18 @@ def compared(rows, heads):
 
 
 CM = 4  # a length of the model is so many centimeters
+RED_BAR = (178, 58, 53)  # a level bar in a section
+
+
+def on_the_bar(path, far):
+    """The point so far along `path`, points (height, distance from the wall), and the way the path runs there."""
+    for (z0, out0), (z1, out1) in itertools.pairwise(path):
+        long = math.dist((z0, out0), (z1, out1))
+        if far <= long:
+            break
+        far -= long
+    share = min(1.0, far / long)
+    return (z0 + (z1 - z0) * share, out0 + (out1 - out0) * share), ((z1 - z0) / long, (out1 - out0) / long)
 
 
 def section(cage, high):
@@ -228,23 +241,29 @@ def section(cage, high):
     draw.line([at(*p) for p in cage["upright"]], fill=(143, 139, 144), width=round(2 * size), joint="curve")
     for z, out in cage["level"]:
         x, y = at(z, out)
-        draw.ellipse((x - 6, y - 6, x + 6, y + 6), fill=(178, 58, 53))
-    step = f"{cage['step'] * CM:.0f} cm"
-    for (z0, out0), (z1, out1) in itertools.pairwise(cage["level"]):
-        long = math.dist((z0, out0), (z1, out1))
+        draw.ellipse((x - 6, y - 6, x + 6, y + 6), fill=RED_BAR)
+    # From the window's head to each level bar in turn; a bar at the head has no distance to write.
+    stations, walked = [cage["upright"][0], *cage["level"]], 0.0
+    for ((z0, out0), (z1, out1)), apart in zip(itertools.pairwise(stations), cage["apart"], strict=True):
+        long, walked = math.dist((z0, out0), (z1, out1)), walked + apart
+        if not apart:
+            continue
+        step = f"{apart * CM:.0f} cm"
         if max(out0, out1) < 3 and z0 - z1 > long / 2:  # the flat part has its distances behind the wall, clear of the box's
             draw.text((108, at((z0 + z1) / 2, 0)[1]), step, fill=INK, font=font, anchor="rm")
             continue
-        aside = ((out1 - out0) / long * 1.6, (z0 - z1) / long * 1.9)  # on the outer side of the bar
-        x, y = at((z0 + z1) / 2 + aside[0], (out0 + out1) / 2 + aside[1])
-        draw.text((x, y), step, fill=INK, font=font, anchor="lm" if aside[1] > 1 else "mb" if aside[0] > 0 else "mt")
+        (z, out), (down, outward) = on_the_bar(cage["upright"], walked - apart / 2)
+        aside = (outward, -down)  # from the bar away from the machine, as a height and a distance from the wall
+        x, y = at(z + aside[0] * 1.8, out + aside[1] * 1.8)
+        draw.text((x, y), step, fill=INK, font=font, anchor="lm" if aside[1] > 0.5 else "mb" if aside[0] > 0 else "mt")
     furthest = max(out for _z, out in cage["upright"])
     draw.text((8, high - 24), f"Red: the level bars. The cage stands {furthest * CM:.0f} cm out of the wall.", fill=INK, font=font)
     return made
 
 
 def models():
-    """The three models alone: beside each its photograph, seen from the side, from straight in front and in section."""
+    """The three models alone: beside each its photograph, seen from the side, from straight in front and in section, and
+    from the side the set before it, with a level bar every 21 cm."""
     font, high = ImageFont.load_default(size=16), 640
     sections = json.loads((HERE / "models/sections.json").read_text(encoding="utf-8"))
     rows = []
@@ -254,13 +273,14 @@ def models():
         if cut.height < high:
             cut = cut.resize((min(480, round(cut.width * high / cut.height)), min(high, round(cut.height * 480 / cut.width))))
         seen = []
-        for view in ("side", "front"):
-            picture = Image.open(HERE / f"models/{view}_{kind}.png").convert("RGB").crop((76, 0, 436, 512))
+        for folder, view in (("models", "side"), ("models", "front"), ("every-21-cm", "side")):
+            picture = Image.open(HERE / f"{folder}/{view}_{kind}.png").convert("RGB").crop((76, 0, 436, 512))
             seen.append(picture.resize((round(360 * high / 512), high), Image.Resampling.LANCZOS))
-        rows.append((title, [cut, *seen, section(sections[kind], high)]))
-    wide = [480, 450, 450, 430]
-    heads = ("The photograph", "The model from the side", "Straight from the front", "In section, wall on the left")
-    made = Image.new("RGB", (sum(wide) + 16 * 5, 34 + len(rows) * (high + 40)), PAPER)
+        rows.append((title, [cut, *seen[:2], section(sections[kind], high), seen[2]]))
+    wide = [480, 450, 450, 430, 450]
+    heads = ("The photograph", "As on the photograph, from the side", "Straight from the front", "In section, wall on the left",
+             "A bar every 21 cm, from the side")  # fmt: skip
+    made = Image.new("RGB", (sum(wide) + 16 * 6, 34 + len(rows) * (high + 40)), PAPER)
     draw = ImageDraw.Draw(made)
     for n, (title, pictures) in enumerate(rows):
         y = 34 + n * (high + 40)
@@ -271,6 +291,15 @@ def models():
                 draw.text((x, 8), heads[k], fill=INK, font=font)
             made.paste(picture, (x, y + 28))
     return made
+
+
+def in_few_colors(picture):
+    """`picture` in 256 colors, one of them the red of a section's level bars, which is too little of it to be kept by
+    itself."""
+    palette = picture.quantize(255).getpalette()[: 255 * 3]
+    chosen = Image.new("P", (1, 1))
+    chosen.putpalette([*palette, *RED_BAR])
+    return picture.quantize(palette=chosen, dither=Image.Dither.NONE)
 
 
 def wires(parts):
@@ -310,7 +339,7 @@ def main():
     options = parser.parse_args()
     parts = Parts(options.parts)
     options.out.mkdir(parents=True, exist_ok=True)
-    models().quantize(256, dither=Image.Dither.NONE).save(options.out / "models-in-real-distances.png", optimize=True)
+    in_few_colors(models()).save(options.out / "models-as-on-the-photographs.png", optimize=True)
     wires(parts).save(options.out / "mesh-wire.png", optimize=True)
     cages(parts).save(options.out / "cages.png", optimize=True)
     beside(parts).save(options.out / "beside.png", optimize=True)

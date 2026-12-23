@@ -38,13 +38,13 @@ CASE, TOP, GRILLE, GAP, PANEL = "f2efe6", "979489", "9b9d9b", "5d5f60", "b7af9a"
 BRIGHT = ("ffffff", "b9bbb7")  # the case and the grille behind bars, whose shade takes some of it away again
 BLIND, BLIND_LIT = "dcdbd2", "ecd3a2"  # the slats of the blind, by day and with a lamp behind them
 # The caged windows are measured in the model's own lengths alone, 4 cm each, and nothing here asks how the game sees them.
-STEP = 5.2  # from one level bar of a cage to the next, along the upright bars: 21 cm
 FLAT = 1.9  # how far out of the wall the flat bars stand
-OUT = FLAT + 2 * STEP  # and the cage round a machine: its top is two steps deep
-TALL = 3 * STEP  # how high a box is
+OUT = 12.3  # and the cage round a machine
+FOOT, REACH = 0.88, 41.6  # how high over the window's foot a box's own foot is, and how far over that its bars end
+TALL = 15.6  # how high a box is
 DEEP = OUT - 2.0  # how far out of the wall a caged machine stands
 UPRIGHT, LEVEL = 1.0, 0.6  # half the thickness of an upright bar and of a level one, as the house's other bars have them
-DIAMOND = (6.0, 8.0)  # how wide and how high the diamonds of a mesh are, on every face
+DIAMOND = (2.4, 3.8)  # how wide and how high the diamonds of a mesh are, on every face
 SLAT = 2.6108  # from one slat of a machine's grille to the next
 
 
@@ -136,24 +136,24 @@ class CooledWindow(houses.Window):
         self.scene.thing(0, 0)
         self.scene.tube(path, thick, houses.BARS, 8)
 
-    def level_bars(self, path, west, east):
-        """The level bars of a cage whose upright bars follow `path`, points (height, distance from the wall) from the
-        window's head down: one at every step along it. Each is bent back to the wall at both ends."""
-        for z, out in steps(path):
+    def level_bars(self, places, west, east):
+        """The level bars of a cage, at `places`, points (height, distance from the wall) on its upright bars. Each is
+        bent back to the wall at both ends."""
+        for z, out in places:
             self.bar([(west, -0.4, z), (west, -out, z), (east, -out, z), (east, -0.4, z)])
 
     # ------------------------------------------------ the cages ---
 
     @property
     def head(self):
-        """How high the bars end, eight steps over the foot of a box."""
-        return self.z0 + 0.88 + 5 * STEP + TALL
+        """How high the bars end."""
+        return self.z0 + FOOT + REACH
 
     def box_path(self):
-        """An upright bar of the box: down the flat part, out over the machine, down before it and back under it. It
-        turns where a step ends."""
-        high = self.head - 5 * STEP
-        return [(self.head, FLAT), (high, FLAT), (high, OUT), (high - TALL, OUT), (high - TALL, 0.4)]
+        """An upright bar of the box: down the flat part, out over the machine, down before it and back under it."""
+        low = self.z0 + FOOT
+        high = low + TALL
+        return [(self.head, FLAT), (high, FLAT), (high, OUT), (low, OUT), (low, 0.4)]
 
     def belly_path(self):
         """An upright bar of the belly: out over the machine in one curve, down before it and round to the wall."""
@@ -166,6 +166,23 @@ class CooledWindow(houses.Window):
             turn = math.pi / 16 * k
             path.append((low + 3.0 * (1.0 - math.sin(turn)), OUT - 3.0 * (1.0 - math.cos(turn))))
         return [*path, (low, 0.4)]
+
+    def places(self):
+        """Where the level bars of this cage stand, as points (height, distance from the wall) on its upright bar, from
+        the window's head on. As few as its photograph has.
+
+        The box: the frame at the head, one half way down the flat part, one where that meets the box's top, one half way
+        over the machine, one at the front upper edge and one at the foot. The mesh: the frame's edges round its screen
+        and its box, and one that holds up the screen at half the window's height. The belly: four, evenly spaced along
+        the bent bar, the last at its foot."""
+        if self.cage_kind == "belly":
+            return evenly(self.belly_path()[:-1], 4)  # up to where the foot turns back to the wall
+        (head, _), (high, _), _, (low, _), _ = self.box_path()
+        if self.cage_kind == "mesh":
+            middle = (self.z0 + self.z1) / 2
+            return [(head, FLAT), (middle, FLAT), (high, FLAT), (high, OUT), (low, OUT), (low, FLAT)]
+        half_way = [((head + high) / 2, FLAT), (high, FLAT), (high, (FLAT + OUT) / 2)]
+        return [(head, FLAT), *half_way, (high, OUT), (low, OUT)]
 
     def box(self):
         """A box of bars at the foot of flat ones."""
@@ -181,26 +198,24 @@ class CooledWindow(houses.Window):
         for k in range(5):
             x = -half + half / 2 * k
             self.bar([(x, -out, z) for z, out in bent(path)], UPRIGHT)
-        self.level_bars(path, -half, half)
+        self.level_bars(self.places(), -half, half)
 
     def mesh(self):
         """A screen of mesh in a frame over the whole window, and at its foot in the west a box of the same mesh round
-        the machine, with a bar on each of its edges and the level bars on both. The wires run on round the box."""
+        the machine, with a bar on each of its edges. One level bar holds up the screen. The wires run on round the box."""
         edge = self.WIDE / 2 - 1.0
         west, east = -edge, edge / 2  # at the first and the fourth of the five bars there are elsewhere
-        path = self.box_path()
-        (head, _), (high, _), _, (low, _), _ = path
+        (head, _), (high, _), _, (low, _), _ = self.box_path()
         for x in (-edge, edge):
             self.bar([(x, -FLAT, low), (x, -FLAT, head)], UPRIGHT)
+        self.bar([(east, -FLAT, low), (east, -FLAT, high)], UPRIGHT)  # the box's edge against the screen
         for z in (low, head):
             self.bar([(-edge, -0.4, z), (-edge, -FLAT, z), (edge, -FLAT, z), (edge, -0.4, z)], UPRIGHT)
         for x in (west, east):
             self.bar([(x, -FLAT, high), (x, -OUT, high), (x, -OUT, low), (x, -0.4, low)], UPRIGHT)
         for z, out in ((high, FLAT), (high, OUT), (low, OUT)):
             self.bar([(west, -out, z), (east, -out, z)], UPRIGHT)
-        self.level_bars(path[:2], -edge, edge)
-        self.level_bars(path[1:], west, east)
-        self.level_bars([(high, FLAT), (low, FLAT)], east, edge)
+        self.level_bars(self.places()[1:2], -edge, edge)
         # The screen ends where the box begins: behind its own mesh a second one would hide the machine.
         wide, deep = east - west, OUT - FLAT
         self.netting((-edge, -FLAT, high), (2 * edge, 0, 0), (0, 0, head - high))
@@ -232,17 +247,29 @@ class CooledWindow(houses.Window):
                     self.scene.tube([point(k * DIAMOND[0] - first + way * steep * v, v) for v in (a, b)], thick, self.WIRE, 5)
 
 
-def steps(path):
-    """The places one step after the other along `path`, points (height, distance from the wall), from its first."""
-    places, left = [], 0.0  # how far into the next stretch the next place lies
-    for (z0, out0), (z1, out1) in itertools.pairwise(path):
-        long = math.hypot(z1 - z0, out1 - out0)
-        while left < long - 1e-6:
-            share = left / long
-            places.append((z0 + (z1 - z0) * share, out0 + (out1 - out0) * share))
-            left += STEP
-        left -= long
+def evenly(path, count):
+    """`count` places at even distances along `path`, points (height, distance from the wall): the last at its end, the
+    first as far from its start as each is from the next."""
+    apart = sum(math.dist(a, b) for a, b in itertools.pairwise(path)) / count
+    places, walked = [], 0.0
+    for a, b in itertools.pairwise(path):
+        long = math.dist(a, b)
+        while len(places) < count and (len(places) + 1) * apart <= walked + long + 1e-6:
+            share = min(1.0, ((len(places) + 1) * apart - walked) / long)
+            places.append(tuple(p + (q - p) * share for p, q in zip(a, b, strict=True)))
+        walked += long
     return places
+
+
+def along(path, place):
+    """How far along `path`, from its start, the point `place` on it lies."""
+    walked = 0.0
+    for a, b in itertools.pairwise(path):
+        long = math.dist(a, b)
+        if math.dist(a, place) + math.dist(place, b) - long < 1e-6:
+            return walked + math.dist(a, place)
+        walked += long
+    raise ValueError(f"{place} is not on the path")
 
 
 def bent(path, round_by=0.8):
@@ -330,16 +357,19 @@ def looked_at(cage, view, out, samples):
 
 def told(cage):
     """A cage in section, as points (height over the window's foot, distance from the wall): its upright bar, where a level
-    bar stands on it, and the machine's foot, head and depth."""
+    bar stands on it, and the machine's foot, head and depth. `apart` is how far along the upright bar each level bar
+    is from the one before it, the first from the window's head."""
     window = CooledWindow(kit.Scene(), make.MIDDLE, 1, False, cage)
     path = window.belly_path() if cage == "belly" else window.box_path()
+    places = window.places()
+    walked = [0.0, *(along(path, place) for place in places)]
     foot, head, deep = window.body
     return {
         "upright": [(round(z - window.z0, 3), round(out, 3)) for z, out in bent(path)],
-        "level": [(round(z - window.z0, 3), round(out, 3)) for z, out in steps(path)],
+        "level": [(round(z - window.z0, 3), round(out, 3)) for z, out in places],
+        "apart": [round(b - a, 3) for a, b in itertools.pairwise(walked)],
         "machine": [round(foot - window.z0, 3), round(head - window.z0, 3), deep],
         "window": round(window.z1 - window.z0, 3),
-        "step": STEP,
     }
 
 
