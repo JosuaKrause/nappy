@@ -48,7 +48,7 @@ the rooms was changed for them.
 
 ## Make them again
 
-Made from SOURCE (`refs/pull/2629/head`) with Blender 5.2.5 LTS. A room is changed in its class in `homes.py`. From the root of the
+Made from 32683a6f4f80a1126ba9fe4543b996921d5d6108 (`refs/pull/2629/head`) with Blender 5.2.5 LTS. A room is changed in its class in `homes.py`. From the root of the
 repository, with `docs/evidence/` in the checkout:
 
 ```bash

@@ -277,6 +277,8 @@
  "window_lit_cooler_white": {"ground_point": [0, 66], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]], "room": "slats"},
  "window_lit_drawn": {"ground_point": [0, 66], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]], "room": "dark drawn"},
  "window_lit_drawn_bars": {"ground_point": [0, 66], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]], "room": "dark drawn"},
+ "window_lit_flowers": {"ground_point": [0, 66], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]], "room": "dark blind, flowers"},
+ "window_lit_flowers_bars": {"ground_point": [0, 66], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]], "room": "dark blind, flowers"},
  "window_lit_kitchen_door": {"ground_point": [0, 66], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]], "room": "kitchen_door", "bay": 0},
  "window_lit_kitchen_door_bars": {"ground_point": [0, 66], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]], "room": "kitchen_door", "bay": 0},
  "window_lit_kitchen_door_mirrored": {"ground_point": [0, 66], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]], "room": "kitchen_door, mirrored", "bay": 0},

@@ -50,7 +50,7 @@ OLD_ROOMS = (
 )
 # The folder of the first fronts has two gardens and her door in another light; the ground's are taken.
 # The first cooling machines are not taken either: `cages.py` has others.
-NOT_TAKEN = ("yard_", "her_door_", "window_dark_cooler", *OLD_ROOMS)
+NOT_TAKEN = ("yard_", "her_door_", "window_dark_cooler")
 # What a window with a room behind it is called, which the boarded up, the broken and the burnt ones are not.
 ROOMS = ("window_lit_", "window_dark_", "window_tall_lit", "window_tall_dark")
 
@@ -148,7 +148,8 @@ def main():
     parser.add_argument("--hers", type=Path, required=True, help="the folder with front.json and shadow.json")
     parser.add_argument("--out", type=Path, required=True, help="the folder places.json goes to")
     options = parser.parse_args(argv)
-    parts = make.PARTS | missing.windows() | missing.burnt_under_the_ledge() | missing.portico()
+    parts = {name: part for name, part in make.PARTS.items() if not name.startswith(OLD_ROOMS)}
+    parts |= missing.windows() | missing.burnt_under_the_ledge() | missing.portico()
     parts |= {name: window.part() for name, window in rooms.covered().items()}
     sheets = {f"poster_{kind}": (None, 16, 18, (32, 36)) for kind in posters.KINDS} | missing.torn_sheets(None)
     places = {name: of_part(name, *part) for name, part in (parts | sheets).items() if not name.startswith(NOT_TAKEN)}

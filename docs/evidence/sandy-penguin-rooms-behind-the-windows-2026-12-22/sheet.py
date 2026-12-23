@@ -130,7 +130,7 @@ def houses():
     made = []
     for west in (WEST, SECOND):
         here = [[(now, before) for now, before in zip(*column, strict=True)] for column in west]
-        there = [[(f"{now}{M}", before) for now, before in column] for column in reversed(here)]
+        there = [[(f"{now}_mirrored", before) for now, before in column] for column in reversed(here)]
         made.append([*here, None, *there])
     return made
 

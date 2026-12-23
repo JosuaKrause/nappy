@@ -16,7 +16,7 @@ The windows of the modelled fronts showed four rooms with a lamp on and three wi
 - **A window behind a blind, drawn curtains or shutters is a kind of its own**, `COVERED`: its room does not tell. So is one with a cooling machine.
 - **The mirrored rooms are pictures of their own**, not flipped in the game, since the day comes from one side.
 
-**What the page takes.** MEMORY
+**What the page takes.** The page of the fronts is 1032 by 1728 px with these windows, 7.1 MB as the graphics card holds it and 1.0 MB as a file.
 
 **Rejected:** a table of the rooms inside `CityKit`, which says where a picture stands and not what it means to a house; and the deal itself in the table, since it reads the house's rolls, what is beside a window and its fire escape. More rooms instead of more windows: a second kitchen, bathroom, living room and bedroom and a study were modelled and then left out on the player's word; the evidence says where they are. A look into the rooms by the front's own 40 degrees, which shows floors and no wall, and by 10, which shows a bare field. For the ground floor's bars, which leave a dark room mostly a grid: nothing, since they are the family's.
 

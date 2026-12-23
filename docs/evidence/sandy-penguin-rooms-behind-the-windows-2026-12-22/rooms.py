@@ -39,6 +39,7 @@ from drawing import EDGE, FINE, save  # noqa: E402
 from fronts import BAY, across  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
+ROOM_SAMPLES, COVERED_SAMPLES = 48, 24  # rays of light to a fine pixel
 LIGHTS, BARS = {"lit": True, "dark": False}, {"": False, "_bars": True}
 
 # The covered windows whose other light the family has not: what stands behind and before each (`make.WINDOWS`), and the lamp at
@@ -206,7 +207,7 @@ def main():
     parser.add_argument("--out", type=Path, help="the folder the pictures go to")
     parser.add_argument("--only", nargs="*", help="these pictures alone, or with --opened these rooms")
     parser.add_argument("--opened", action="store_true", help="render the rooms themselves, for a person to look at")
-    parser.add_argument("--samples", type=int, default=48, help="rays of light to a fine pixel")
+    parser.add_argument("--samples", type=int, help="rays of light to a fine pixel, 48 for a room and 24 for a covered window if not given")
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
     parser.add_argument("--list", action="store_true", help="name the pictures and render nothing")
     options = parser.parse_args(argv)
@@ -223,11 +224,12 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for name in [name for name in made if options.only is None or name in options.only]:
         if options.opened:
-            fine, where = opened(made[name], out, options.samples)
+            fine, where = opened(made[name], out, options.samples or ROOM_SAMPLES)
             save(fine, out / f"opened_{name}.png")
             (out / f"opened_{name}.json").write_text(json.dumps(where))
         else:
-            save(made[name].picture(out, options.samples), out / f"{name}.png")
+            usual = ROOM_SAMPLES if isinstance(made[name], View) else COVERED_SAMPLES
+            save(made[name].picture(out, options.samples or usual), out / f"{name}.png")
         print("made", name, flush=True)
 
 
