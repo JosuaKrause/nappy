@@ -9,6 +9,7 @@ const DIRECTIONS := {"north": Vector2.UP, "south": Vector2.DOWN,
 const OWNED_FLAGS := ["--seed", "--day", "--spawn", "--parent", "--meters", "--walk",
 		"--flee", "--route", "--force", "--follow", "--zoom", "--zoom-out", "--caption",
 		"--title-card", "--start-escape", "--blackout", "--overview", "--day-length",
+		"--daylight",
 		"--press", "--tap", "--ending", "--quit-when-still", "--skip", "--smooth-walk"]
 
 var _data: Dictionary = {}

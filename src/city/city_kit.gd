@@ -61,8 +61,8 @@ enum Trade { AWNING, BOARD, SHUT, BOARDED }
 ## `WindowRooms`'**; a name says what of the room one sees, and `_MIRRORED` is the home across the stairs, the same
 ## room the other way round, whose tenants have other curtains. The ones up to
 ## `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a ground floor but the boarded one, which is the
-## same there (`window()`); the neighbor's sealed one, the two in which
-## something moves alone (`RoomMoves`), somebody showering and curtains at an open sash, and the
+## same there (`window()`); among them are the ones that stand so for what moves in them alone (`RoomMoves`): somebody showering,
+## curtains at an open sash, a television in the home with a floor lamp. The neighbor's sealed one and the
 ## tall ones, which come last, from `TALL_LIT_LIVING_SHELVES` on, stand on upper floors alone. The two under the
 ## ledge are for a burnt house's top floor, which on a house of one floor is the ground floor: their soot is so low
 ## that it ends on the ledge, where the others' would stand on the roof behind it.
@@ -82,9 +82,10 @@ enum WindowLook {
 	DARK_BEDROOM_BED_MIRRORED,
 	LIT_BLIND, DARK_BLIND, LIT_CAT, DARK_CAT, LIT_DRAWN, DARK_DRAWN, LIT_FLOWERS, DARK_FLOWERS, LIT_SHUTTERS,
 	DARK_SHUTTERS, LIT_COOLER, DARK_COOLER,
-	BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED,
 	LIT_BATHROOM_WASHING, DARK_BATHROOM_WASHING, LIT_BATHROOM_WASHING_MIRRORED, DARK_BATHROOM_WASHING_MIRRORED,
-	LIT_BEDROOM_AIRING, DARK_BEDROOM_AIRING,
+	LIT_BEDROOM_AIRING, DARK_BEDROOM_AIRING, LIT_BEDROOM_AIRING_MIRRORED, DARK_BEDROOM_AIRING_MIRRORED,
+	LIT_LIVING_SHELVES_FILM, DARK_LIVING_SHELVES_FILM, LIT_LIVING_DOORWAY_FILM, DARK_LIVING_DOORWAY_FILM,
+	BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED,
 	TALL_LIT_LIVING_SHELVES, TALL_DARK_LIVING_SHELVES, TALL_LIT_LIVING_DOORWAY, TALL_DARK_LIVING_DOORWAY,
 	TALL_LIT_BEDROOM_DRAWERS, TALL_DARK_BEDROOM_DRAWERS, TALL_LIT_BEDROOM_BED, TALL_DARK_BEDROOM_BED, TALL_BURNT,
 	TALL_BURNT_UNDER_THE_LEDGE,
@@ -335,6 +336,12 @@ const _WINDOWS: Dictionary[WindowLook, String] = {
 	WindowLook.LIT_BATHROOM_WASHING_MIRRORED: "lit_bathroom_washing_mirrored",
 	WindowLook.DARK_BATHROOM_WASHING_MIRRORED: "dark_bathroom_washing_mirrored",
 	WindowLook.LIT_BEDROOM_AIRING: "lit_bedroom_airing", WindowLook.DARK_BEDROOM_AIRING: "dark_bedroom_airing",
+	WindowLook.LIT_BEDROOM_AIRING_MIRRORED: "lit_bedroom_airing_mirrored",
+	WindowLook.DARK_BEDROOM_AIRING_MIRRORED: "dark_bedroom_airing_mirrored",
+	WindowLook.LIT_LIVING_SHELVES_FILM: "lit_living_shelves_film",
+	WindowLook.DARK_LIVING_SHELVES_FILM: "dark_living_shelves_film",
+	WindowLook.LIT_LIVING_DOORWAY_FILM: "lit_living_doorway_film",
+	WindowLook.DARK_LIVING_DOORWAY_FILM: "dark_living_doorway_film",
 }
 ## The windows with a box of flowers on the sill outside.
 const _WITH_A_BOX: Array[WindowLook] = [
@@ -344,6 +351,7 @@ const _WITH_A_BOX: Array[WindowLook] = [
 	WindowLook.DARK_LIVING_LAMP_MIRRORED, WindowLook.LIT_LIVING_BOOKS_MIRRORED,
 	WindowLook.DARK_LIVING_BOOKS_MIRRORED, WindowLook.LIT_BEDROOM_DRAWERS_MIRRORED,
 	WindowLook.DARK_BEDROOM_DRAWERS_MIRRORED, WindowLook.LIT_FLOWERS, WindowLook.DARK_FLOWERS,
+	WindowLook.LIT_BEDROOM_AIRING_MIRRORED, WindowLook.DARK_BEDROOM_AIRING_MIRRORED,
 ]
 const _CAGES: Dictionary[Cage, String] = {
 	Cage.BOX: "box", Cage.MESH: "mesh", Cage.BELLY: "belly",

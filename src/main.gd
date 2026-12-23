@@ -548,6 +548,7 @@ func _ready() -> void:
 	_day = DayController.new()
 	_day.name = "Day"
 	_day.set_invincible(config.is_invincible())
+	_day.set_daylight_at_the_start(config.daylight())
 	add_child(_day)
 	_pauses_with_the_game(_day)
 	_day.setup(_run)

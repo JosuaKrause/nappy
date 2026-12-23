@@ -4,9 +4,9 @@ extends RefCounted
 ## of the window its pictures are (`art/illustrated/moving-rooms/`). Five kinds loop without a break; a room's light alone
 ## has no loop and no pictures of its own, since it is the window's lit picture and its dark one (`LightTurns` says when).
 ##
-## **A home has what its rooms have**: the pot and the shower are in both homes on a floor, the television runs in the one
-## the other way round, where no lamp burns, and the cat and the open window are in the other. **None is in a window with
-## bars or behind a fire escape**, whose iron stands before the glass: those need pictures of their own.
+## **All but the cat, which one home has, are in both homes on a floor**, each with pictures of its own, and behind the bars
+## of a ground floor with others again, which have the bars in them. **None is behind a fire escape or in a tall window**, whose iron
+## stands before the glass.
 ##
 ## **Data, with no choice in it**: which room of which house moves is `WindowDeal`'s.
 
@@ -14,9 +14,9 @@ enum Kind { TELEVISION, POT, SHOWER, CAT, CURTAINS, LIGHT }
 
 ## The atlas page of the parts that move.
 const ATLAS_GROUP := &"moving_rooms"
-static var GROUND := false
-static var START := 0.5
-static var SHARE := 0.2
+## In one of so many windows of a house there is a room in which something loops: two to four of them on most streets.
+const WINDOWS_TO_A_ROOM := 5
+## The share of houses with a room whose light goes on and off by itself.
 const HOUSES_WITH_A_LIGHT := 0.5
 ## The part of a window that its light changes, on the window's picture. The wall round it has no light on it.
 const THE_GLASS := Rect2(20.0, 13.0, 24.0, 35.0)
@@ -50,7 +50,8 @@ class Piece extends RefCounted:
 const _SEEN_IN: Dictionary[CityKit.WindowLook, Kind] = {
 	CityKit.WindowLook.LIT_LIVING_SHELVES_MIRRORED: Kind.TELEVISION,
 	CityKit.WindowLook.LIT_LIVING_DOORWAY_MIRRORED: Kind.TELEVISION,
-	CityKit.WindowLook.LIT_LIVING_SHELVES: Kind.TELEVISION, CityKit.WindowLook.LIT_LIVING_DOORWAY: Kind.TELEVISION,
+	CityKit.WindowLook.LIT_LIVING_SHELVES: Kind.TELEVISION,
+	CityKit.WindowLook.LIT_LIVING_DOORWAY: Kind.TELEVISION,
 	CityKit.WindowLook.LIT_BEDROOM_DRAWERS_MIRRORED: Kind.CURTAINS,
 	CityKit.WindowLook.LIT_KITCHEN_STOVE: Kind.POT,
 	CityKit.WindowLook.LIT_KITCHEN_STOVE_MIRRORED: Kind.POT,
@@ -59,7 +60,8 @@ const _SEEN_IN: Dictionary[CityKit.WindowLook, Kind] = {
 	CityKit.WindowLook.LIT_LIVING_BOOKS: Kind.CAT,
 	CityKit.WindowLook.LIT_BEDROOM_DRAWERS: Kind.CURTAINS,
 }
-## Where somebody showers the curtain is a plain one along the whole tub, and where curtains blow the sash stands open.
+## Where somebody showers the curtain is a plain one along the whole tub, where curtains blow the sash stands open, and where
+## the television runs no lamp burns, as in one home none ever does.
 const _STANDS_AS: Dictionary[CityKit.WindowLook, Array] = {
 	CityKit.WindowLook.LIT_BATHROOM_SHOWER:
 			[CityKit.WindowLook.LIT_BATHROOM_WASHING, CityKit.WindowLook.DARK_BATHROOM_WASHING],
@@ -67,6 +69,12 @@ const _STANDS_AS: Dictionary[CityKit.WindowLook, Array] = {
 			[CityKit.WindowLook.LIT_BATHROOM_WASHING_MIRRORED, CityKit.WindowLook.DARK_BATHROOM_WASHING_MIRRORED],
 	CityKit.WindowLook.LIT_BEDROOM_DRAWERS:
 			[CityKit.WindowLook.LIT_BEDROOM_AIRING, CityKit.WindowLook.DARK_BEDROOM_AIRING],
+	CityKit.WindowLook.LIT_BEDROOM_DRAWERS_MIRRORED:
+			[CityKit.WindowLook.LIT_BEDROOM_AIRING_MIRRORED, CityKit.WindowLook.DARK_BEDROOM_AIRING_MIRRORED],
+	CityKit.WindowLook.LIT_LIVING_SHELVES:
+			[CityKit.WindowLook.LIT_LIVING_SHELVES_FILM, CityKit.WindowLook.DARK_LIVING_SHELVES_FILM],
+	CityKit.WindowLook.LIT_LIVING_DOORWAY:
+			[CityKit.WindowLook.LIT_LIVING_DOORWAY_FILM, CityKit.WindowLook.DARK_LIVING_DOORWAY_FILM],
 }
 ## The rooms whose light may go on and off as she looks: those whose light stays within `THE_GLASS`.
 const _LIGHTS: Array[CityKit.WindowLook] = [
@@ -90,16 +98,20 @@ const _DRAFT := _BREATH + _BREATH + "- 74"
 const _LOOPS: Dictionary[CityKit.WindowLook, Array] = {
 	CityKit.WindowLook.LIT_LIVING_SHELVES_MIRRORED: ["film_shelves_", _FILM, Vector2(21.0, 14.0)],
 	CityKit.WindowLook.LIT_LIVING_DOORWAY_MIRRORED: ["film_doorway_", _FILM, Vector2(21.0, 14.0)],
+	CityKit.WindowLook.LIT_LIVING_SHELVES_FILM: ["straight_film_shelves_", _FILM, Vector2(21.0, 14.0)],
+	CityKit.WindowLook.LIT_LIVING_DOORWAY_FILM: ["straight_film_doorway_", _FILM, Vector2(21.0, 14.0)],
 	CityKit.WindowLook.LIT_KITCHEN_STOVE: ["pot_", _POT, Vector2(23.0, 18.0)],
 	CityKit.WindowLook.LIT_KITCHEN_STOVE_MIRRORED: ["mirrored_pot_", _POT, Vector2(27.0, 16.0)],
 	CityKit.WindowLook.LIT_BATHROOM_WASHING_MIRRORED: ["mirrored_shadow_", _SHADOW, Vector2(21.0, 17.0)],
 	CityKit.WindowLook.LIT_BATHROOM_WASHING: ["shadow_", _SHADOW, Vector2(27.0, 17.0)],
 	CityKit.WindowLook.LIT_LIVING_BOOKS: ["cat_", _CAT, Vector2(23.0, 33.0)],
 	CityKit.WindowLook.LIT_BEDROOM_AIRING: ["draft_", _DRAFT, Vector2(20.0, 14.0)],
+	CityKit.WindowLook.LIT_BEDROOM_AIRING_MIRRORED: ["mirrored_draft_", _DRAFT, Vector2(20.0, 14.0)],
 }
 
 # Each loop with a piece for every step of its turn, null for the window at rest; made once.
-static var _turns := _made()
+static var _turns := _made("")
+static var _turns_behind_bars := _made("barred_")
 
 ## The kind that loops in a room whose windows show `looks`, or -1.
 static func loop_in(looks: Array[WindowRooms.Look]) -> int:
@@ -125,17 +137,18 @@ static func turn_of(look: CityKit.WindowLook) -> float:
 	return _turns[look].size() * STEP if _turns.has(look) else 0.0
 
 ## What lies over the window with the lit picture `look` so many `seconds` into its loop, or null where it is as the
-## front has it.
-static func piece_at(look: CityKit.WindowLook, seconds: float) -> Piece:
-	if not _turns.has(look):
+## front has it; `barred` behind the bars of a ground floor.
+static func piece_at(look: CityKit.WindowLook, barred: bool, seconds: float) -> Piece:
+	var turns := _turns_behind_bars if barred else _turns
+	if not turns.has(look):
 		return null
-	return _turns[look][posmod(floori(seconds / STEP), _turns[look].size())]
+	return turns[look][posmod(floori(seconds / STEP), turns[look].size())]
 
 ## The glass of the window picture `look`, which lies over the same window with its light the other way.
-static func glass_of(look: CityKit.WindowLook) -> Piece:
-	return Piece.new(CityKit.window(look, false).picture(), THE_GLASS, THE_GLASS.position)
+static func glass_of(look: CityKit.WindowLook, barred: bool) -> Piece:
+	return Piece.new(CityKit.window(look, barred).picture(), THE_GLASS, THE_GLASS.position)
 
-static func _made() -> Dictionary[CityKit.WindowLook, Array]:
+static func _made(prefix: String) -> Dictionary[CityKit.WindowLook, Array]:
 	var made: Dictionary[CityKit.WindowLook, Array] = {}
 	for look in _LOOPS:
 		var name: String = _LOOPS[look][0]
@@ -146,7 +159,7 @@ static func _made() -> Dictionary[CityKit.WindowLook, Array]:
 		var words := turn.split(" ", false)
 		for i in range(0, words.size(), 2):
 			if not pieces.has(words[i]):
-				pieces[words[i]] = Piece.new(StringName(_FOLDER + name + words[i]), Rect2(), corner)
+				pieces[words[i]] = Piece.new(StringName(_FOLDER + prefix + name + words[i]), Rect2(), corner)
 			for step in words[i + 1].to_int():
 				steps.append(pieces[words[i]])
 		made[look] = steps

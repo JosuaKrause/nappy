@@ -14,8 +14,9 @@ extends RefCounted
 ## has its curtains drawn, or a blind, shutters, flowers. **No window looks like the one beside it or the one under it**,
 ## but for the cooling machines, and no room is seen twice on one floor.
 ##
-## **In some rooms of a house something moves** (`mover_at()`), each kind of `RoomMoves` in one of them at most, on an upper
-## floor with nothing before the glass. That is dealt last, so the rooms are the same with it and without.
+## **In some rooms of a house something moves** (`mover_at()`), about one to so many windows, and never two of a kind beside or
+## over each other. That is dealt last: every room is of the same kind with it and without, and only one that something is
+## to move in may be seen from another of its windows, as a kitchen by its stove.
 
 ## What may stand in a window: anything; nothing that stands out before it, as over an alley, where a machine may still
 ## hang; or not that either, where a fire escape's landing is.
@@ -55,7 +56,8 @@ var _movers: Dictionary[Vector2i, RoomMover] = {}
 var _on_this_floor: Dictionary[CityKit.WindowLook, bool] = {}
 
 ## The windows of a house of `bays` by `floors`: `windows` has each one there is by its bay and floor, and what may
-## stand in it. `moving` is whether anything moves in its rooms. The same `rng` deals the same house.
+## stand in it. `moving` is whether anything moves in its rooms, and `moving_to_the_west` what moves in the
+## last bay of the house wall to wall with it, by floor. The same `rng` deals the same house.
 func _init(bays: int, floors: int, windows: Dictionary[Vector2i, Place], rng: RandomNumberGenerator,
 		moving := false, moving_to_the_west: Dictionary[int, RoomMoves.Kind] = {}) -> void:
 	_windows = windows
@@ -223,11 +225,11 @@ func _fits(room: WindowRooms.Room, cells: Array[Vector2i], again: bool) -> bool:
 ## that may stand there, and all the others stay as they are. A kind the house has least of goes first. **No two of a kind are
 ## beside or over each other**, not even across the wall to the next house.
 func _let_rooms_move(floors: int, rng: RandomNumberGenerator) -> void:
-	var wanted := RoomMoves.START
+	var wanted := 0.5
 	for level in floors:
 		var rooms := _rooms_of(level, rng)
 		for first in rooms:
-			wanted += _room_at(first).size() * RoomMoves.SHARE
+			wanted += float(_room_at(first).size()) / RoomMoves.WINDOWS_TO_A_ROOM
 		while wanted >= 1.0 and _let_one_move(rooms, rng):
 			wanted -= 1.0
 	if rng.randf() < RoomMoves.HOUSES_WITH_A_LIGHT:
@@ -278,15 +280,13 @@ func _moving_of(kind: RoomMoves.Kind) -> int:
 func _let_it_move(first: Vector2i, looks: Array[WindowRooms.Look], kind: RoomMoves.Kind, rng: RandomNumberGenerator) -> void:
 	var there := _room_at(first)
 	for i in there.size():
-		_looks[there[i]] = looks[i] if kind == RoomMoves.Kind.LIGHT or first.y == 0 else RoomMoves.stands_as(looks[i])
+		_looks[there[i]] = looks[i] if kind == RoomMoves.Kind.LIGHT else RoomMoves.stands_as(looks[i])
 	var mover := RoomMover.new(kind, there, _looks_of(first), rng)
 	for cell in there:
 		_movers[cell] = mover
 
 ## Whether nothing stands before the glass of the room at `first`: no landing, and no rail of a tall window.
 func _stands_free(first: Vector2i) -> bool:
-	if first.y == 0 and not RoomMoves.GROUND:
-		return false
 	return _room_at(first).all(func(cell: Vector2i) -> bool: return not _tall.has(cell) and _windows[cell] != Place.BEHIND_A_LANDING)
 
 ## Whether no window round the room at `first` has a room of `kind` in which that moves, in this house or the next one.

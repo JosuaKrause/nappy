@@ -29,5 +29,5 @@ func kind() -> RoomMoves.Kind:
 func piece(cell: Vector2i, lit: bool, seconds: float) -> RoomMoves.Piece:
 	var look := _looks[_cells.find(cell)]
 	if _kind == RoomMoves.Kind.LIGHT:
-		return RoomMoves.glass_of(look.dark() if lit else look.lit()) if _light.is_changed(lit, seconds) else null
-	return RoomMoves.piece_at(look.lit(), seconds + _began) if lit else null
+		return RoomMoves.glass_of(look.dark() if lit else look.lit(), cell.y == 0) if _light.is_changed(lit, seconds) else null
+	return RoomMoves.piece_at(look.lit(), cell.y == 0, seconds + _began) if lit else null

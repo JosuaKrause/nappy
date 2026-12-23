@@ -8,8 +8,9 @@ Run by Blender, with no window and nothing installed beside it, from the root of
 
 DIR gets NAME_FRAME.png at the game's size, on the canvas of every other window of the houses. `MOVES` has each mover's frames.
 A light that goes on or off needs none: it is the window's lit and its dark picture. `shadow_dark` and `draft_dark` are the two windows
-that no other house has, the plain curtain along the tub and the open sash, with the light off. `mirrored_` are the pot and the
-shower in the home the other way round, whose cat and curtains are elsewhere.
+that no other house has, the plain curtain along the tub and the open sash, with the light off. `mirrored_` are those of the home the
+other way round, `barred_` those behind the bars of a ground floor. The television's are of the home the other way round, where it is on
+in the houses' own pictures, and `straight_film_` those of the other home, where a floor lamp burns when it is off. The cat is in one home.
 """
 
 import argparse
@@ -48,6 +49,10 @@ class Film(homes.LivingRoom):
     color. No screen is in sight."""
 
     shine, tint = 1.0, homes.SCREEN
+
+    @classmethod
+    def film(cls, _place, _mirrored):
+        return True
 
     @classmethod
     def light(cls, _place, _mirrored):
@@ -145,15 +150,15 @@ class Kept(kit.PartWithRoom):
 class Steamed(kit.RoomPicture):
     """The kitchen with steam in its air, seen by the room's own camera and hidden by what stands before it."""
 
-    puffs, lid, rooms = (), 0.0, {}  # the room itself is rendered once for each way its lid is
+    puffs, lid, where, rooms = (), 0.0, (), {}  # the room itself is rendered once for each way its lid is
     STEPS = ((0.14, 0.20), (0.34, 0.40), (0.62, 0.58))  # from so much steam on, so much of what is behind it goes white
     WHITE = "fbf4e2"
 
     def __init__(self, renders, samples):
-        if self.lid not in self.rooms:
+        if (self.lid, *self.where) not in self.rooms:
             super().__init__(renders, samples)
-            self.rooms[self.lid] = self.fine, renders.plain("where")
-        fine, where = self.rooms[self.lid]
+            self.rooms[self.lid, *self.where] = self.fine, renders.plain("where")
+        fine, where = self.rooms[self.lid, *self.where]
         self.fine = fine.copy()
         far = where[EDGE * FINE : -EDGE * FINE, EDGE * FINE : -EDGE * FINE, 1]
         high, wide = far.shape
@@ -310,7 +315,10 @@ class Airing(homes.Bedroom):
     how far the draft blows them into the room and `phase` where the wave in them is."""
 
     breath, phase = 0.0, 0.0
-    HANGS = homes.Bedroom.HANGS | {("bedroom_drawers", False): homes.Hung("a87f9a", "straight", 5.0)}
+    HANGS = homes.Bedroom.HANGS | {
+        ("bedroom_drawers", False): homes.Hung("a87f9a", "straight", 5.0),
+        ("bedroom_drawers", True): homes.Hung("e6cf9c", "straight", 5.0, box=homes.YELLOW),
+    }
     PUSHED = 15.0
 
     def sashes(self):
@@ -384,7 +392,7 @@ class Frame:
 
     def picture(self, out, samples):
         view, plain, ordinary = self.view, kit.RoomPicture, kit.PartWithRoom
-        kit.PartWithRoom = posed(self.part, front=(view.windows[view.which].shows, view.lit, view.mirrored))
+        kit.PartWithRoom = posed(self.part, front=(view.windows[view.which].shows, view.lit, view.mirrored, view.barred))
         kit.RoomPicture = self.room
         try:
             return view.picture(out, samples)
@@ -392,48 +400,76 @@ class Frame:
             kit.RoomPicture, kit.PartWithRoom = plain, ordinary
 
 
-def pot(frame, mirrored=False):
-    """The kitchen at one frame of its steam, `None` before anything boils; `mirrored` in the home the other way round."""
-    plume, view = Plume(), View(homes.Kitchen, homes.Kitchen.WINDOWS[2], 0, "", True, False, mirrored)
+def pot(frame, mirrored=False, barred=False):
+    """The kitchen at one frame of its steam, `None` before anything boils; `mirrored` in the home the other way round, `barred` behind
+    a ground floor's bars."""
+    plume, view = Plume(), View(homes.Kitchen, homes.Kitchen.WINDOWS[2], 0, "", True, barred, mirrored)
     kind = posed(Boiling, lift=plume.LIDS.get(frame, 0.0))
     place, level = view.windows[0], kit.up(64) + 1.5
     puffs = tuple(  # as `Room.room` turns the room for a window in its west wall
         ((make.MIDDLE + (y - place.at if mirrored else place.at - y), x - kind.WEST + homes.INSIDE, level + z), size, dense)
         for (x, y, z), size, dense in (() if frame is None else plume.at(frame))
     )
-    return Frame(replace(view, kind=kind), room=posed(Steamed, puffs=puffs, lid=kind.lift))
+    return Frame(replace(view, kind=kind), room=posed(Steamed, puffs=puffs, lid=kind.lift, where=(mirrored, barred)))
+
+
+def film(mirrored, barred):
+    """The two windows of the living room at each shot, and with the television off."""
+    made, front = {}, homes.LivingRoom.WINDOWS[0]
+    for which, window in enumerate(("shelves", "doorway")):
+        for shot, (shine, tint) in SHOTS.items():
+            made[f"film_{window}_{shot}"] = Frame(View(posed(Film, shine=shine, tint=tint), front, which, "", True, barred, mirrored))
+        if not mirrored:  # the other home's are the houses' own pictures
+            made[f"film_{window}_dark"] = Frame(View(Film, front, which, "", False, barred, mirrored))
+    return made
+
+
+def shadow(mirrored, barred):
+    """The shower's window, first with nobody, which the others are laid on."""
+    made, bath = {}, View(homes.Bathroom, homes.Bathroom.WINDOWS[2], 0, "", True, barred, mirrored)
+    washing = (((0.0, 0.0), (0.0, 0.0), 0.0), ((1.2, -0.8), (1.0, -0.6), 0.3), ((1.8, -1.4), (1.6, -0.8), 0.6),
+               ((0.4, 0.6), (0.2, 0.6), 0.1), ((-1.0, 1.6), (-0.8, 1.4), -0.4), ((-0.6, 1.0), (-0.4, 0.8), -0.3))  # fmt: skip
+    made["shadow_nobody"] = Frame(replace(bath, kind=posed(Showering, nod=None)), room=posed(Shadowed, nobody=True))
+    for n, (hands, elbows, nod) in enumerate(washing):
+        made[f"shadow_{n}"] = Frame(replace(bath, kind=posed(Showering, hands=hands, up=elbows, nod=nod)), room=Shadowed)
+    made["shadow_dark"] = Frame(replace(bath, kind=posed(Showering, nod=None), lit=False))
+    return made
+
+
+def cat(barred):
+    """The cat on the sill of one home's living room."""
+    made, sill = {}, View(homes.LivingRoom, homes.LivingRoom.WINDOWS[1], 1, "", True, barred)
+    looks = {"still": (0.0, 0.0), "turning": (-0.6, 0.0), "aside": (-1.25, 0.0), "tail_1": (-1.25, 0.45), "tail_2": (-1.25, 1.0),
+             "tail_3": (-1.25, 0.7)}  # fmt: skip
+    for name, (turn, tail) in looks.items():
+        made[f"cat_{name}"] = Frame(replace(sill, kind=posed(Watching, turn=turn, tail=tail)))
+    return made
+
+
+def draft(mirrored, barred):
+    """The bedroom's open window through one breath of air, and with its light off."""
+    made, bed = {}, View(homes.Bedroom, homes.Bedroom.WINDOWS[0], 0, "", True, barred, mirrored)
+    breaths = (0.0, 0.22, 0.55, 0.85, 1.0, 0.88, 0.95, 0.7, 0.45, 0.25, 0.1)
+    for n, breath in enumerate(breaths):
+        made[f"draft_{n:02}"] = Frame(replace(bed, kind=posed(Airing, breath=breath, phase=n / 6.0)), Aired)
+    made["draft_dark"] = Frame(replace(bed, kind=posed(Airing), lit=False), Aired)
+    return made
 
 
 def moves():
     """Every frame by its name."""
     made = {}
-    front = homes.LivingRoom.WINDOWS[0]
-    for shot, (shine, tint) in SHOTS.items():
-        for which, window in enumerate(("shelves", "doorway")):
-            made[f"film_{window}_{shot}"] = Frame(View(posed(Film, shine=shine, tint=tint), front, which, "", True, False, True))
-    made["pot_still"] = pot(None)
-    for n in range(Plume.FRAMES):
-        made[f"pot_{n:02}"] = pot(n)
-        made[f"mirrored_pot_{n:02}"] = pot(n, True)
-    shower = View(homes.Bathroom, homes.Bathroom.WINDOWS[2], 0, "", True)
-    washing = (((0.0, 0.0), (0.0, 0.0), 0.0), ((1.2, -0.8), (1.0, -0.6), 0.3), ((1.8, -1.4), (1.6, -0.8), 0.6),
-               ((0.4, 0.6), (0.2, 0.6), 0.1), ((-1.0, 1.6), (-0.8, 1.4), -0.4), ((-0.6, 1.0), (-0.4, 0.8), -0.3))  # fmt: skip
-    for way, mirrored in (("", False), ("mirrored_", True)):
-        bath = replace(shower, mirrored=mirrored)
-        made[f"{way}shadow_nobody"] = Frame(replace(bath, kind=posed(Showering, nod=None)), room=posed(Shadowed, nobody=True))
-        for n, (hands, elbows, nod) in enumerate(washing):
-            made[f"{way}shadow_{n}"] = Frame(replace(bath, kind=posed(Showering, hands=hands, up=elbows, nod=nod)), room=Shadowed)
-        made[f"{way}shadow_dark"] = Frame(replace(bath, kind=posed(Showering, nod=None), lit=False))
-    sill = View(homes.LivingRoom, homes.LivingRoom.WINDOWS[1], 1, "", True)
-    looks = {"still": (0.0, 0.0), "turning": (-0.6, 0.0), "aside": (-1.25, 0.0), "tail_1": (-1.25, 0.45), "tail_2": (-1.25, 1.0),
-             "tail_3": (-1.25, 0.7)}  # fmt: skip
-    for name, (turn, tail) in looks.items():
-        made[f"cat_{name}"] = Frame(replace(sill, kind=posed(Watching, turn=turn, tail=tail)))
-    bed = View(homes.Bedroom, homes.Bedroom.WINDOWS[0], 0, "", True)
-    breaths = (0.0, 0.22, 0.55, 0.85, 1.0, 0.88, 0.95, 0.7, 0.45, 0.25, 0.1)
-    for n, breath in enumerate(breaths):
-        made[f"draft_{n:02}"] = Frame(replace(bed, kind=posed(Airing, breath=breath, phase=n / 6.0)), Aired)
-    made["draft_dark"] = Frame(replace(bed, kind=posed(Airing), lit=False), Aired)
+    for barred in (False, True):
+        bars = "barred_" if barred else ""
+        made |= {f"{bars}{name}": frame for name, frame in film(True, barred).items()}
+        made |= {f"{bars}straight_{name}": frame for name, frame in film(False, barred).items()}
+        if not barred:
+            made["pot_still"] = pot(None)
+        made |= {f"{bars}{name}": frame for name, frame in cat(barred).items()}
+        for mirrored in (False, True):
+            home = bars + ("mirrored_" if mirrored else "")
+            made |= {f"{home}pot_{n:02}": pot(n, mirrored, barred) for n in range(Plume.FRAMES)}
+            made |= {f"{home}{name}": frame for name, frame in (shadow(mirrored, barred) | draft(mirrored, barred)).items()}
     return made
 
 

@@ -59,6 +59,8 @@ var _was_in_place := TutorialRoute.Place.NONE
 ## `--invincible`, handed in by whoever builds the day: nothing but a win ends it and its clock
 ## stands still (`set_invincible()`). See `tick()` and `_ignores_loss()`.
 var _invincible := false
+## The share of its light and of its clock a day starts with (`--daylight`).
+var _starts_with := 1.0
 
 ## Hands the clock the run she settles in and has it hear the baby and the day's hard fails; once,
 ## by whoever builds it. What a walk is won at comes with each walk (`use_the_walk()`).
@@ -97,13 +99,17 @@ func spec() -> DaySpec:
 func set_invincible(on: bool) -> void:
 	_invincible = on
 
+## `--daylight`, handed in the same way: a day starts with this `share` of its light and of its clock left.
+func set_daylight_at_the_start(share: float) -> void:
+	_starts_with = share
+
 ## Whether nothing but a win ends the day and its clock stands still (`--invincible`).
 func is_invincible() -> bool:
 	return _invincible
 
 func start(length: float) -> void:
 	_time_total = length
-	_time_remaining = length
+	_time_remaining = length * _starts_with
 	_phase = GameEnums.DayPhase.WALKING
 	_failure_reason = ""
 	_hard_fail_reason = ""
