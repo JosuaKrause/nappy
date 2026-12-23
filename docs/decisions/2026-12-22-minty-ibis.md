@@ -1,10 +1,10 @@
-# sandy-penguin — What stands and lies in a park is game art · 2026-12-22
+# minty-ibis — What stands and lies in a park is game art · 2026-12-22
 
-The parks' family of step M4 of the plan (`docs/todo/2026-12-14-sandy-penguin/plan.md`): the pictures that the park steps of spotted-moose (19b, 19d and 19e) and step 6 of feathery-hawk waited for. Nothing draws them yet.
+The first item of the entry, the park's new things as pictures of the game, and the parks' part of step M4 of sandy-penguin's plan: the pictures that the park steps of spotted-moose (19b, 19d and 19e) and step 6 of feathery-hawk waited for. Nothing draws them yet.
 
 ## What the player asked
 
-Of pictures of four parks laid out with hedges, a fountain, a pond, a playground and a statue, and of two long ones: "parks look good. long parks look good, too. ponds are fine, too" (inbox #2672), read by the orchestrating session as the yes that lets the park's models into the game.
+Of pictures of four parks laid out with hedges, a fountain, a pond, a playground and a statue, and of two long ones: "parks look good. long parks look good, too. ponds are fine, too" (inbox #2672 in round-heron), read by the orchestrating session as the yes that lets the park's models into the game.
 
 ## What was built
 

@@ -2,7 +2,7 @@
 
 The hedge in two heights with its gatepost, the lamp, the beds, two fountains, the statue, the playground, the trees, the pond, and the
 gravel of a wide round and of a way in, for the parks the player said yes to ("parks look good. long parks look good, too. ponds are fine,
-too", inbox #2672).
+too", inbox #2672 in round-heron).
 
 **Claim.** Each is a model at 25 px a metre under the camera and the light of the street's things, and each picture is what the model
 gives. New here are the hedge 32 px deep, the larger fountain, the pond, both fountains' moving water, and the two kinds of gravel; the rest is

@@ -5,8 +5,8 @@ extends RefCounted
 ## park's people"), and the long shadows are beside everybody else's.
 ##
 ## **Data, with no scene and no choice**: the pictures are named and never loaded, and nothing draws them yet. Where a bench
-## stands and which way it faces is the park's layout's, and the step that lays one is in
-## docs/todo/2026-12-19-dappled-gecko/.
+## stands and which way it faces is the park's layout's, and the step that lays one is
+## docs/todo/2026-12-22-minty-ibis/benches-trees-and-people.md.
 ##
 ## **They are laid in one order**: the bench, the coat in the person's color, the hands and legs, the head, and what of the
 ## bench stands before the person. Under them lies one shadow of the bench and the person together. Who sits facing south
@@ -49,7 +49,7 @@ static func before_the_sitter(way: StringName) -> StringName:
 	return &"" if way == ParkPersonLook.SOUTH else StringName(_PICTURES % "bench_%s_before" % way)
 
 ## The coat of who sits facing `way` in `pose`, in grays for a tint. `up` is with the chest up, which there is a picture of
-## only at rest.
+## in the three ways of sitting and not on the way between them.
 static func coat(way: StringName, pose: StringName, up: bool) -> StringName:
 	var breath := "_in" if up and not ParkPersonClock.is_on_the_way(pose) else ""
 	return StringName(_PICTURES % "sitter_%s_%s%s_coat" % [way, pose, breath])

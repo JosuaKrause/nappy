@@ -83,7 +83,7 @@ A hedged park's lawn is 8 by 8 tiles inside its hedge, with paths 40 px wide fro
 |---|---|---|---|---|
 | Gatepost | none of its own | 14 by 9 | on the hedge's last piece each side of a way in, which is shut anyway | two a way in |
 | Park lamp | none | 12 by 8 | on the lawn, 6 px off a path's edge; one a tile inside each way in, one at the middle | 2 or 3 in a small park, 4 or 5 in a large one |
-| Bench | body | 47 by 11 beside a path across, 30 by 18 beside a path up | on the lawn, its front on the path's edge, facing the path; a tile from a way in's cell and from the middle | 1 to 3 a park, one to an arm of the path |
+| Bench | body | 47 by 11 beside a path across, 30 by 18 beside a path up | on the lawn, set and turned as minty-ibis has it; a tile from a way in's cell and from the middle | 1 to 3 a park, one to an arm of the path |
 | Park bin | body | 15 by 10 | 8 px beside a bench's end | one to two benches |
 | Flower bed, round or long | body | 58 by 37, 66 by 20 | on the lawn, 8 px off a path | 0 to 2 a park |
 | Slide | body | 65 by 10 | the playground's ground | once at most |
@@ -248,7 +248,7 @@ No release is cut before step 4: the lamps stand at the crossings, dark.
 | 18 | **Street trees of three kinds at real size**, one kind a run; rules 5 and 6 begin for trees | `tree_pictures.gd`, `street_trees.gd`, `fixture_kinds.gd` | G, 16, 17 |
 | 19a | **The owner takes over a park's dressing**, nothing changed | new `park_fixture_plan.gd`; `city_fixtures.gd`, `city.gd` (`_dress_block()` moves into the owner) | feathery-hawk's step 8 |
 | 19b | Park lamps, gateposts and bins | `park_fixture_plan.gd`, `fixture_kinds.gd` | 19a, their pictures |
-| 19c | Benches, and the park's people on them | the same, `park_people.gd` | 19b; dappled-gecko, a bench from the side, joins |
+| 19c | Benches, and the park's people on them | the same, `park_people.gd` | 19b; the bench from the side is dappled-gecko's pictures |
 | 19d | Flower beds and the playground | the same | 19c |
 | 19e | Park trees | the same | 19d |
 | 20 | **The mail truck stands at a mailbox** | plaid-stork's | 11 |

@@ -1,4 +1,4 @@
-# sandy-penguin — The things of a park · 2026-12-22
+# minty-ibis — The things of a park · 2026-12-22
 
 **What to do.** Look at `docs/evidence/sandy-penguin-the-parks-things-as-pictures-2026-12-22/`: `garden-twice.png` (a hedged garden with the larger fountain and the pond), `water-moving.webp` (their water) and `things-twice.png` (everything on lawn and on gravel, with today's fountain, statue, swings and tree at the right). No park of the game has them yet.
 
