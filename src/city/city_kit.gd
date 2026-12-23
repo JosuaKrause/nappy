@@ -40,8 +40,9 @@ const WALL_FOR_A_SIGN := 30.0
 ## The wall at a house's end that the rain pipe down it takes.
 const BESIDE_A_PIPE := 9.0
 ## What the teeth at the back of a notched edge stand over the roof's last row. **A roof with that edge ends so much
-## earlier than another's**, so that its teeth end where the other roof would: 16 px over a sidewalk behind it, which is
-## as far as a dog there stays recognizable (`Tuning.ROOF_REACH_PX`), and at the lot's end over any other ground.
+## earlier than another's over a sidewalk behind it**, so that its teeth end where the other roof would: at 16 px, which is
+## as far as a dog there stays recognizable (`Tuning.ROOF_REACH_PX`). Over any other ground it ends with its lot and the
+## teeth alone stand past it, since between them one sees the ground, and none is drawn under a building.
 const NOTCHES_OVER_THE_ROOF := 8.0
 
 ## The atlas group its pictures are baked into.

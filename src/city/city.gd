@@ -938,6 +938,7 @@ func _spawn_buildings() -> void:
 	_share_courtyard_tint(buildings, courtyard_of)
 	for building in buildings:
 		building.reach_over_the_sidewalk(_roof_reach_over(building))
+	_dress_the_public_buildings(buildings)
 	_map.restore_edges(edges)
 	_let_rooms_move(buildings)
 	for i in buildings.size():
@@ -1237,6 +1238,18 @@ func _courtyard_lot_of(rects: Array[Rect2i]) -> Array[int]:
 				break
 		result.append(found)
 	return result
+
+## Has every public building wear one of its seven fronts (`PublicFront`), no two alike to whoever stands before them.
+func _dress_the_public_buildings(buildings: Array[Building]) -> void:
+	var lots: Array[Rect2i] = []
+	var choices: Array[Array] = []
+	for building in buildings:
+		lots.append(building.lot_rect())
+		choices.append(building.looks_it_may_wear())
+	var looks := PublicFront.dealt(lots, choices, _map.city_seed())
+	for i in buildings.size():
+		if looks[i] >= 0:
+			buildings[i].wear(looks[i] as PublicFront.Look)
 
 ## Makes `building` the power station when `rect` is its mass: the door over the pavement
 ## `CityMap.power_station_door_tiles()` names, and the transformer yard over the other block — the hall is

@@ -20,7 +20,7 @@ example." (inbox #2616 in merry-alpaca). "Houses, shops" is the picture of a two
 two shops and a door, its five upper windows all with green shutters. **Read as** (the assistant's reading, not the player's words): the windows of one
 house differ from window to window, as in the fronts they said yes to; they do in the game (`docs/CITY.md`). The
 carvings on public buildings and the wall over their portico are in the record plaid-toad; the public buildings of
-the game wear the relief over the portico and none of the rest yet (the plan, step N).
+the game wear them (`docs/CITY.md`, "A public building wears one of seven fronts").
 
 **Of the varied windows** (the same playtest file), direct quote: "Variations look fine. Only note is
 acs are more likely to be on the same line but that's not a big deal and it's not a guarantee but
