@@ -253,6 +253,8 @@ src/
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
+	archway_tint_end.gd   where a street's yellow stops at a courtyard's archway, a trial the route
+	                      tree's tint question asks
 	calm_edge.gd          the edge of one calm area: every cell outside it that touches it, and the
 	                      cells of the edge beside a junction's box, where a route steps off to it
 	tutorial_walks.gd     the run's two tutorial routes, each built once with its own lessons
