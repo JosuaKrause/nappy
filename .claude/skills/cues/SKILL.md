@@ -242,7 +242,7 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 (inbox #2578 in plush-magpie): the thing itself is in the picture on the tick the thought goes up, never one across the street, round a
 corner she has not turned, at the picture's edge in part or seen before and gone, nor one she is already walking away from
 (crossing the street at a slant, she has it ahead of her still). The thoughts about where she is or goes
-(turn back, wrong way, the crosswalk, the park, the chalk mark) have triggers of their own. **No thought says that a thing is
+(turn back, wrong way, the crosswalk, the turn where the tutorial's route leaves a blocked street, the park, the chalk mark) have triggers of their own. **No thought says that a thing is
 harmless** (inbox #2587 in tiny-pelican), and a thought that comes late is better than one that confuses or is
 wrong (inbox #2593 in tiny-pelican).
 `tests/probes/grassy_kestrel_thoughts_on_every_day.gd` measures it over every day after a change to when a thought is asked.
@@ -290,12 +290,12 @@ jolly-otter; the U-turn arrow there is the plan's reading of inbox #1830 in joll
 noise is told by her words, the picture of the thing that makes it and the rim, and the sound lines come back for the
 cloud's last second if its arrow comes off. Two blue arrows, then, each beside a picture or on one: the U-turn for a way back
 and the slim one for a way walked on, which lies on the crosswalk's stripes for crossing the street and beside the picture
-for a thing to cross for; using the crosswalk shows the same stripes with no arrow and the pram standing where the arrow lies. `HintSigns` is the one place that says
+for a thing to cross for and for the turn (beside the barrier ahead of her, pointing down the street the route takes); using the crosswalk shows the same stripes with no arrow and the pram standing where the arrow lies. `HintSigns` is the one place that says
 which hint carries which sign.
 
 **An arrow is true or it is not there**: one of the four screen directions, read from the world (the
 street and the side of the barrier she is on, the first step of the shortest walk back to the route,
-`WayToRoute.toward()`, or the route's own way on, `TutorialRoute.way_on()`) and never from the way she
+`WayToRoute.toward()`, or the route's own way on, `TutorialRoute.way_on()` and `TutorialRoute.Bend.way_on()`) and never from the way she
 faces, bar one tie: of two equally good steps the wrong-way arrow takes the one more against her
 heading (`WayToRoute.toward()`), which happens off a street (a junction box, an alley, open ground), on
 a street where both of its ends lead to the route, and on a tile a seal or a closure holds that she
@@ -312,7 +312,7 @@ the answer to the thing, which `SeenThings.is_still_to_cross_for()` asks of the 
 now, unless she follows it (crossing that street toward the far sidewalk, or across it). An arrow that stops being true comes
 off the cloud that tick
 (`HintWatcher.is_over()`; the way itself, `HintWatcher.way()`, is read as the cloud goes up and again only when its own watcher asks again under it: a barrier pressed twice, and the park's cloud on day 1, which asks again on every tick it stands and so carries the route's next step as it turns) and the bubble becomes obsolete, an arrow she is following being true
-and staying to the end; **the turn-back bubble is obsolete as soon as she walks away** (`TurnBackWatcher.is_obsolete()`: she is no longer
+and staying to the end; **the turn's arrow** is over once she stands where the way on cannot be walked (`TurnHereWatcher.is_over()`), and the thought belongs to the way out alone, never put up once she has been past the turn or in the park; **the turn-back bubble is obsolete as soon as she walks away** (`TurnBackWatcher.is_obsolete()`: she is no longer
 pressed into the barrier and has moved a quarter tile from where she was pressed, in any direction, across a
 junction box or along its arm as well as straight back), so it never stands past its second while she walks toward the route or
 the park, and it stands while she is held at the barrier (inbox #1860 in speckled-ibis); **the wrong-way bubble** is obsolete when she has walked a quarter tile the arrow's way from the point
@@ -322,7 +322,7 @@ time; one with no arrow otherwise stands its time.
 
 **A bubble does not go abruptly, and none is put up for a move she already makes** (inbox #2042 and #2043 in
 dappled-hawk). Each watcher owns its test of "she already does what this asks" (`HintWatcher.is_obsolete()`: the crosswalk's on the
-stripes, on the sidewalk beyond them or on the road headed onto them, cross the street's between her own street's sidewalks (its road or stripes, whatever her heading), on the junction's tiles in her
+stripes, on the sidewalk beyond them or on the road headed onto them, the turn's heading the way the route takes, cross the street's between her own street's sidewalks (its road or stripes, whatever her heading), on the junction's tiles in her
 sidewalk band (the corner square, a side street's stripes) only headed across (`HerPlace`), or stepping toward the
 carriageway, turn back's walking away, the wrong way's walking its arrow's way) and does not ask while it holds. A standing
 bubble whose test starts to hold, or whose arrow is untrue, is **obsolete**: it stands `HintWatch.OBSOLETE_SECONDS` (1 s) more

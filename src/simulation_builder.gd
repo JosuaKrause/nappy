@@ -222,7 +222,8 @@ func in_the_building(world: WorldContext, map: WorldMap, navigator: Navigator,
 ## route is next because going the wrong way is answered with the turn-around and never with the
 ## crosswalk (inbox #1951 in mossy-hare), it is the one the player asked to show every time (gentle-owl #1253) and
 ## the others are about a street it tells her to leave; the zebra after it because it is the one
-## about a car, and it stays down off day 1's route before the park. The two about the route are handed today's tutorial route at each walk's start
+## about a car, and it stays down off day 1's route before the park. Turn here follows, before the two about
+## things in the street: at the bend the barriers ahead are its reason, and turning is the answer to them. The two about the route are handed today's tutorial route at each walk's start
 ## (`HintWatch.begin_walk()`) and apply only on a walk that has one; the way to the park is also
 ## handed the view, to know when the park comes into sight.
 func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
@@ -230,6 +231,7 @@ func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
 	var things := SeenThings.new(events, map, crossings)
 	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events, WayBack.new(map)),
 			BackToRouteWatcher.new(map, WayToRoute.new(map)), UseZebraWatcher.new(map, crossings),
+			TurnHereWatcher.new(map, events),
 			SeenThingWatcher.new(things),
 			CrossStreetWatcher.new(map, events, crossings, things),
 			WayToParkWatcher.new(map, events.visible_view()),

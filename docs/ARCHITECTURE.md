@@ -96,6 +96,7 @@ src/
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
 	                        through the scenery drawer
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,
+	  turn_here_watcher.gd (day 1's bend),
 	  seen_thing_watcher.gd (a thing to avoid on her sidewalk),
 	  way_to_park_watcher.gd, chalk_mark_watcher.gd,
 	  walk_through_hut_watcher.gd   the watchers, in the order they win in
