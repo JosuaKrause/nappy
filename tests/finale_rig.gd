@@ -1129,7 +1129,7 @@ static func _check_a_posted_walk_is_caught(t: TestRunner, where: String, posted:
 ## is round, keeping only the sliver of its step that runs along it, and loses her; his way round
 ## (`PursuitSpec.walks_round_buildings()`, `ChaseWay`) brings him round the corner after her. With the
 ## band 48, 80 and 112px short of the cross street. A straight walker on a planned street is caught
-## some 20 to 60px past the band (`tests/probes/escape_roadblock_cost.gd` prints it), but on this
+## some 290 to 410px past the band (`tests/probes/escape_roadblock_cost.gd` prints it), but on this
 ## hand-drawn street her lane runs along its far edge and his way to it runs round his own band's
 ## end, so he reaches her later, after she has turned the corner; the walk below checks both on
 ## each band (she turned it, and he caught her).

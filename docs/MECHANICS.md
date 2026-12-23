@@ -1514,16 +1514,16 @@ nought seconds:
 
 | she | outcome | cost |
 | --- | --- | ---: |
-| turns and runs at the lunge | it gives up, 94px at the closest | 1.15s of running, **16 points** |
-| dithers 0.1s, then runs | it gives up, 59px at the closest | 1.0s, 14 points |
-| dithers 0.2s, then runs | it gives up, 29px at the closest | 0.9s, 13 points |
+| turns and runs at the lunge | it gives up, 95px at the closest | 0.87s of running, **12 points** |
+| dithers 0.1s, then runs | it gives up, 60px at the closest | 0.75s, 11 points |
+| dithers 0.2s, then runs | it gives up, 30px at the closest | 0.65s, 9 points |
 | dithers 0.25s or more | caught | the day |
 | walks away | caught | the day |
 | stands still | caught | the day |
 
 **The price of the answer is flat, and that is the design**: running from a thing that follows costs
-about a seventh of the meter, and hesitating costs the day. What reacting sooner buys is margin — 94px
-against 59 — rather than a discount.
+about an eighth of the meter, and hesitating costs the day. What reacting sooner buys is margin — 95px
+against 60 — rather than a discount.
 
 **The open question is the window at the lunge**, which the table puts between 0.2s and 0.25s. She is
 walking *into* the thing at that instant, so the gap closes at its chase speed plus `WALK_SPEED` and the
