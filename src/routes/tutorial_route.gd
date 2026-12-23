@@ -62,7 +62,7 @@ var _map: CityMap
 ## The route's units in the order she walks them (`_route_units()`), laid on the first ask.
 var _units: Array[_Unit] = []
 var _units_laid := false
-## The park's edge (`CalmEdge`), worked out on the first ask, and the end cell.
+## The park's edge, the map's own (`CityMap.calm_edge()`), and the end cell, each asked for once.
 var _edge: CalmEdge = null
 var _end_cell := Rect2i()
 var _end_cell_known := false
@@ -768,9 +768,10 @@ func _the_end_cell() -> Rect2i:
 func touches_its_park(tile: Vector2i) -> bool:
 	return _park_edge() != null and _park_edge().touches(tile)
 
+## The park's edge; null for a route laid by hand with no map or no park.
 func _park_edge() -> CalmEdge:
 	if _edge == null and _map != null and _park_rect.has_area():
-		_edge = CalmEdge.of(_map, _park_rect)
+		_edge = _map.calm_edge(_park_block)
 	return _edge
 
 func _find_the_end_cell() -> Rect2i:

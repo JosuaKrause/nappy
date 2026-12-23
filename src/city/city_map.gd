@@ -83,12 +83,14 @@ func witness_only() -> Array[bool]:
 	_recipe_exterior = false
 	_stretch_active = false
 	_tiles_by_type.clear()
+	_calm_edges.clear()
 	return was
 
 func restore_edges(was: Array[bool]) -> void:
 	_recipe_exterior = was[0]
 	_stretch_active = was[1]
 	_tiles_by_type.clear()
+	_calm_edges.clear()
 ## Block coordinate -> BlockPlan. The arc each block may travel, fixed at generation.
 ##
 ## Keyed by the block that **anchors a lot**, which is not always one block: a four-block calm zone
@@ -256,6 +258,11 @@ var _closed_tiles: Dictionary:
 		return _blocked.todays_closed_tiles()
 	set(value):
 		_blocked.replace_closed_tiles(value)
+
+## Block -> the edge of its open ground (`CalmEdge`), laid when the map is finished
+## (`lay_calm_edges()`). Empty on a map still being built, and from the moment an authored scene
+## changes which ground the map shows.
+var _calm_edges := {}
 
 ## The calm areas taken off today's route tree, as the blocks that anchor them — the ones she has
 ## already used this act (`set_spent_calm()`) that `ClosurePlanner.calm_to_shut()` found could be
@@ -710,6 +717,7 @@ func show_recipe_window(window: Rect2i) -> void:
 	_recipe_bounds = window
 	_recipe_exterior = true
 	_tiles_by_type.clear()
+	_calm_edges.clear()
 
 ## Lists the road closure `closure` among those a recipe hands the city (`_recipe_closures`).
 func add_recipe_closure(closure: RoadClosure) -> void:
@@ -731,6 +739,7 @@ func add_stretch_tile(tile: Vector2i, type: GameEnums.TileType) -> void:
 	_stretch[index] = 1
 	_tiles[index] = type
 	_tiles_by_type.clear()
+	_calm_edges.clear()
 
 ## Replaces the lots of buildings the city stands (`_building_rects`).
 func set_building_lots(lots: Array[Rect2i]) -> void:
@@ -766,6 +775,7 @@ func keep_dawn_ground() -> void:
 func show_stretch() -> void:
 	_stretch_active = true
 	_tiles_by_type.clear()
+	_calm_edges.clear()
 
 ## Empties the stretch and stops showing it, so the single-tile questions answer the whole map
 ## again (`_stretch`, `_stretch_active`).
@@ -773,6 +783,7 @@ func drop_the_stretch() -> void:
 	_stretch_active = false
 	_stretch = PackedByteArray()
 	_tiles_by_type.clear()
+	_calm_edges.clear()
 
 # ------------------------------------------------------ what the generator fixes in it ---
 # The generator and the recipe builders fill a map in as they decide each fact; each fact has a
@@ -923,6 +934,7 @@ func tiles_snapshot() -> PackedByteArray:
 func restore_tiles(snapshot: PackedByteArray) -> void:
 	_tiles = snapshot
 	_tiles_by_type.clear()
+	_calm_edges.clear()
 
 ## Whether `corridor` on the given axis is the spine — a fact about this city, read off the map
 ## rather than re-derived. There is one main road and it runs north to south, so `vertical` has to
@@ -1057,6 +1069,8 @@ func copy() -> CityMap:
 	twin._blocked = _blocked.copy()
 	# The fixtures are shared: nothing writes them once they are laid (`CityFixtures`).
 	twin._fixtures = _fixtures
+	# And so are the edges (`CalmEdge`).
+	twin._calm_edges = _calm_edges.duplicate()
 	twin._day_record_version = _day_record_version
 	twin._recipe_bounds = _recipe_bounds
 	twin._recipe_exterior = _recipe_exterior
@@ -1215,6 +1229,7 @@ static func restored(facts: Dictionary, street_lattice: StreetLattice) -> CityMa
 	map._region_has_calm = (facts["region_has_calm"] as PackedByteArray).duplicate()
 	map._recipe_trees.assign(facts["trees"])
 	map.lay_fixtures()
+	map.lay_calm_edges()
 	return map
 
 ## **Every tile's type as `tile_at()` answers it**, a byte a tile, row by row (a tile's place is
@@ -1300,6 +1315,24 @@ func index_posts() -> void:
 ## `set_recipe_trees()` with `keep_dawn_ground()`).
 func lay_fixtures() -> void:
 	_fixtures = CityFixtures.laid_for(self)
+
+## Lays the edge of every block's open ground (`calm_edge()`). Whatever finishes the map calls it once
+## the streets and the blocks are final: from there no tile's walkability changes, so an edge serves
+## every day of the run.
+func lay_calm_edges() -> void:
+	_calm_edges.clear()
+	for block: Vector2i in _block_layouts:
+		var layout: BlockLayout = _block_layouts[block]
+		if layout.has_open_ground():
+			_calm_edges[block] = CalmEdge.of(self, layout.open_ground())
+
+## **The edge of the calm area `block` anchors** (`CalmEdge`): the ground that touches it, its ways in
+## and where a route to it ends. The one laid when the map was finished (`lay_calm_edges()`), handed to
+## whoever asks; on a map still being built, or one showing a part of itself, whose ground is not that
+## map's, the edge as the ground stands now.
+func calm_edge(block: Vector2i) -> CalmEdge:
+	var laid: CalmEdge = _calm_edges.get(block)
+	return laid if laid else CalmEdge.of(self, ClosurePlanner.calm_area_rect(self, block))
 
 ## Where each of a precinct's posts stands, in world space: a row of them across the carriageway
 ## band at each end of every precinct span, `BOLLARD_SPACING` apart and centred in the band. What

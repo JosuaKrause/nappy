@@ -56,6 +56,7 @@ func run(t: TestRunner) -> void:
 	_test_a_map_with_no_calm_ground_says_none(t)
 	_test_a_new_day_moves_the_day_record(t)
 	_test_the_tiles_of_a_type_follow_the_scene_edges(t)
+	_test_a_calm_areas_edge_is_one_object_until_the_ground_shown_changes(t)
 
 ## `tiles_of_type()` answers what `tile_at()` answers now. Every writer of the ground and every
 ## switch of the recipe window or the stretch is asked on both sides: the lists are asked first, so
@@ -104,6 +105,31 @@ func _check_the_tiles_of_a_type_are_a_scan(t: TestRunner, map: CityMap, when: St
 					scan.append(Vector2i(x, y))
 		t.check(map.tiles_of_type(type) == scan,
 				"%s: the tiles of type %d are a fresh scan" % [when, type])
+
+## **A finished map hands out one edge a calm area** (`calm_edge()`), the same object on every ask, and an
+## authored scene that shows other ground gets the edge of the ground it shows: here a stretch that
+## holds the park and the sidewalk west of it alone.
+func _test_a_calm_areas_edge_is_one_object_until_the_ground_shown_changes(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game(), _SCENE_EDGE_SIZE)
+	var park := Rect2i(12, 4, 4, 4)
+	map.fill_rect(park.grow(2), GameEnums.TileType.SIDEWALK)
+	map.fill_rect(park, GameEnums.TileType.PARK)
+	var layout := BlockLayout.new()
+	layout.carve_open_ground(park)
+	map.carve_block(Vector2i.ZERO, layout)
+	map.lay_calm_edges()
+	var edge := map.calm_edge(Vector2i.ZERO)
+	t.check(is_same(edge, map.calm_edge(Vector2i.ZERO)) and edge.frontage().size() == 16,
+			"one edge, with the ground on all four sides (%d tiles)" % edge.frontage().size())
+	map.begin_stretch()
+	for tile in map.rect_tiles(park):
+		map.add_stretch_tile(tile, GameEnums.TileType.PARK)
+	for tile in map.rect_tiles(Rect2i(park.position + Vector2i.LEFT, Vector2i(1, park.size.y))):
+		map.add_stretch_tile(tile, GameEnums.TileType.SIDEWALK)
+	map.show_stretch()
+	t.check(map.calm_edge(Vector2i.ZERO).frontage().size() == park.size.y,
+			"in a stretch with one of them, that side alone (%d tiles)"
+			% map.calm_edge(Vector2i.ZERO).frontage().size())
 
 ## A new day repaints the map, which replaces the day's records with no closure to write them, so
 ## the day record's version moves and whatever kept the records (`CrowdPockets`, `ClearGround`)

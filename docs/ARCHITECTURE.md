@@ -233,8 +233,9 @@ src/
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
-	calm_edge.gd          the edge of one calm area: every cell outside it that touches it, and the
-	                      cells of the edge beside a junction's box, where a route steps off to it
+	calm_edge.gd          the edge of one calm area, laid once by the map (`CityMap.calm_edge()`): the
+	                      ground outside that touches it, its ways in, and where a route that comes
+	                      to a junction ends
 	tutorial_walks.gd     the run's two tutorial routes, each built once with its own lessons
 	tutorial_route.gd     one walk's tutorial route (day 1's, or day 2's), read off the ground the
 	                      generator laid: its lesson streets, the streets it leaves open, the side

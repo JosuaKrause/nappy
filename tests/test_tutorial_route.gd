@@ -290,7 +290,8 @@ func _check_an_end_cell_beside_the_box(t: TestRunner, going: Vector2i, corner: V
 	map.fill_rect(park, GameEnums.TileType.PARK)
 	var streets: Array[StreetNetwork.Segment] = [_arm(map, FIRST, TURN), _arm(map, TURN, far)]
 	var junctions: Array[Vector2i] = [FIRST, TURN, far]
-	var route := TutorialRoute.new(map, _arm(map, FIRST, FIRST - going), streets, junctions, far, park, null)
+	var route := TutorialRoute.new(map, _arm(map, FIRST, FIRST - going), streets, junctions,
+			far + corner, park, null)
 	var box := _box(far)
 	var end := Rect2i()
 	for key: Variant in route.ground().keys():
