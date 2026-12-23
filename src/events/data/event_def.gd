@@ -376,6 +376,15 @@ func on_the_street_at(at: Vector2) -> EventDef:
 	var on_it: EventDef = _on_streets[street.runs_up()]
 	return on_it
 
+## **The row as the one at `place` of several that stand in a row from `first` on**: the vehicles it may be, in turn from
+## the one the tile under `first` picks, so no two beside each other are the same one. Itself for a row that is drawn as
+## one thing.
+func in_a_row_from(first: Vector2, place: int) -> EventDef:
+	var count := _body.vehicles().size()
+	if count <= 1:
+		return self
+	return _as_the_vehicle((_look.variant_at(_lattice.grid().tile_at(first)) + place) % count)
+
 ## The copy of the row for each direction of street it is not already the row for
 ## (`on_the_street_at()`), by whether that street runs up the screen.
 var _on_streets := {}

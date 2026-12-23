@@ -6,6 +6,9 @@ extends RefCounted
 ## Not a suite: it draws rather than asserts. `SHOTS` is the folder the pictures go to, `ROWS` the rows (all of them
 ## where it is empty), and a picture is `<row>-<across-upper|across-lower|up>.png`.
 ##
+## With `CLIP` a number of seconds, each picture is a run of them instead, one every 50 ms, cut round the vehicle:
+## `<row>-<place>-<number>.png`.
+##
 ##     SHOTS=<folder> godot --path . --resolution 1280x720 --fixed-fps 60 \
 ##             res://tests/tests.tscn -- probes/golden_pelican_parked_vehicles_shots.gd
 
@@ -31,11 +34,15 @@ func run(t: TestRunner) -> void:
 	_city = Boot.city(booted.main)
 	_crowd = RunCity.crowd(_city)
 	_her = Boot.player(booted.main)
+	# Her words would lie over what the pictures show.
+	for layer: CanvasLayer in booted.main.find_children("*", "CanvasLayer", true, false):
+		layer.visible = false
 	# Stood still, or the walk out of her door goes on wherever she is put.
 	_her.set_physics_process(false)
 	var events := RunCity.events(_city)
 	var asked := OS.get_environment("ROWS")
-	for place: String in ["across-upper", "across-lower", "up"]:
+	var places := OS.get_environment("PLACES")
+	for place in (places if places != "" else "across-upper,across-lower,up").split(","):
 		for id in (asked if asked != "" else ROWS).split(","):
 			await _picture(t, events, id, place)
 	booted.free_all()
@@ -60,19 +67,37 @@ func _picture(t: TestRunner, events: EventManager, id: String, place: String) ->
 	if row.id() == "burnt_out_car":
 		# A hard seal's row of them, from house to house.
 		var run := Rect2(_at(vertical, middle, streets.start_px(corridor)), _at(vertical, 1.0, streets.width_px()))
-		for at in StreetSpread.by_reach(run, not vertical, row.obstructs_within()):
-			stood.append(events.spawn_extra(SealPlanner.sealed_variant(row, true).on_the_street_at(at), at))
+		var sealed := SealPlanner.sealed_variant(row, true)
+		var positions := StreetSpread.of_a_row(run, not vertical, sealed.body())
+		for n in positions.size():
+			stood.append(events.spawn_extra(sealed.in_a_row_from(positions[0], n), positions[n]))
 	else:
 		stood.append(events.spawn_extra(row, stands))
 	await _stand_her(t, _at(vertical, middle - (BESIDE.y if vertical else BESIDE.x), across), _at(vertical, 1.0, 0.0))
 	_crowd.clear()
 	await _pass(t, 120)
-	await RenderingServer.frame_post_draw
 	print("SHOT %s %s at %s, asked for %s" % [id, place, stood[0].global_position, stands])
+	if OS.get_environment("CLIP") != "":
+		await _clip(t, "%s/%s-%s" % [OS.get_environment("SHOTS"), id, place], stood[0])
+		events.retire(stood[0])
+		return
+	await RenderingServer.frame_post_draw
 	t.get_viewport().get_texture().get_image().save_png("%s/%s-%s.png" % [OS.get_environment("SHOTS"), id, place])
 	for one in stood:
 		events.retire(one)
 	await _pass(t, 5)
+
+## The pictures a clip is made of, `CLIP_CUT` px round where `around` stands on the screen.
+const CLIP_CUT := Rect2i(-210, -230, 420, 330)
+const TICKS_A_PICTURE := 3
+
+func _clip(t: TestRunner, named: String, around: EventInstance) -> void:
+	var middle := Vector2i(t.get_viewport().get_canvas_transform() * around.global_position)
+	for n in int(float(OS.get_environment("CLIP")) * 60.0 / TICKS_A_PICTURE):
+		await _pass(t, TICKS_A_PICTURE)
+		await RenderingServer.frame_post_draw
+		var picture := t.get_viewport().get_texture().get_image()
+		picture.get_region(Rect2i(CLIP_CUT.position + middle, CLIP_CUT.size)).save_png("%s-%04d.png" % [named, n])
 
 func _stand_her(t: TestRunner, at: Vector2, facing: Vector2) -> void:
 	_her.reset_at(at, facing)

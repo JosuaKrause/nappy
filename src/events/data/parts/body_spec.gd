@@ -475,6 +475,15 @@ func half_across_its_street(runs_up: bool) -> float:
 		return _shape.rounding_radius()
 	return _shape.reach()
 
+## **Half of what one of a row of them takes across its street**, one running up the screen where `runs_up`: for a
+## burnt-out car, which is seen from an end on every street, half its width where they stand side by side and half its
+## length as seen where they stand nose to tail. 0 for a body whose circle says it (`obstructs_within()`).
+func half_of_a_place_in_a_row(runs_up: bool) -> float:
+	if _lie != Lie.ACROSS or _vehicles.is_empty():
+		return 0.0
+	var ground := VehicleFootprint.of(_vehicles[0])
+	return ground.half_width(true) if runs_up else ground.half_length(true)
+
 ## Whether it is somebody, a person or an animal, rather than an object or nothing on the ground.
 func is_somebody() -> bool:
 	return _stands_as == StandsAs.SOMEBODY

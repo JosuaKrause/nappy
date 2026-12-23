@@ -1082,8 +1082,9 @@ static func _place_hard(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 		def_id: String, along: int = -1) -> Array[EventPlan]:
 	var def := sealed_variant(rows.by_id(def_id), true)
 	var planned: Array[EventPlan] = []
-	for at in _hard_positions(map, segment, def, along):
-		planned.append(EventPlan.new(def, at))
+	var positions := _hard_positions(map, segment, def, along)
+	for place in positions.size():
+		planned.append(EventPlan.new(def.in_a_row_from(positions[0], place), positions[place]))
 	return planned
 
 ## The public entry point to a **mouth** placement, for a caller outside the candidate list above.
@@ -1264,8 +1265,9 @@ static func _cross_section_tiles(segment: StreetNetwork.Segment,
 			tiles.append(Vector2i(rect.position.x + column, y))
 	return tiles
 
-## Where a hard seal's bodies stand, spaced so their circles cover the street edge to edge with
-## no gap between them — the geometry a single `obstructs_within()` cannot promise on its own (a
+## Where a hard seal's bodies stand (`StreetSpread.of_a_row()`), spaced so that they close the street edge to edge: the
+## burnt-out cars end to end, which leaves a few px between two of them, and every other row so that its circles cover it
+## with no gap between them — the geometry a single `obstructs_within()` cannot promise on its own (a
 ## `barricade` at 62px reaches 124 of a street of 240 or 288, about half of it and not all of it).
 ##
 ## **The count is a function of the row's own radius, not a constant.** `copies` is the fewest
@@ -1281,7 +1283,7 @@ static func _cross_section_tiles(segment: StreetNetwork.Segment,
 ## `along` narrows the rect to one tile on the street's own along axis, so the bodies land on the
 ## tile `_seal_along_tile` chose rather than on the street's midpoint; `-1` keeps the whole
 ## segment, whose along midpoint is the same thing when no street tree is in the way. The cross
-## axis — the one `StreetSpread.by_reach()` actually covers — is untouched either way, which is why the
+## axis — the one the row actually covers — is untouched either way, which is why the
 ## edge-to-edge guarantee is unaffected by moving a seal a tile down the street.
 static func _hard_positions(map: CityMap, segment: StreetNetwork.Segment,
 		def: EventDef, along: int = -1) -> Array[Vector2]:
@@ -1290,8 +1292,7 @@ static func _hard_positions(map: CityMap, segment: StreetNetwork.Segment,
 		rect = Rect2i(Vector2i(along, rect.position.y), Vector2i(1, rect.size.y)) \
 				if segment.horizontal \
 				else Rect2i(Vector2i(rect.position.x, along), Vector2i(rect.size.x, 1))
-	return StreetSpread.by_reach(map.tile_rect_to_world(rect), segment.horizontal,
-			def.obstructs_within())
+	return StreetSpread.of_a_row(map.tile_rect_to_world(rect), segment.horizontal, def.body())
 
 # ----------------------------------------------------------------------- alleys ---
 

@@ -3156,9 +3156,9 @@ func _moving_van() -> EventDef:
 	return row.build()
 
 ## A hard seal, acts II-IV: a car burnt to the shell, `BURNT_SHELL`'s charred palette moved onto a
-## vehicle body. Vehicle-scale `obstructs_within()`, so `SealPlanner._hard_positions` spaces four
-## across a street as it spaces two `barricade` copies: a pile-up rather than one wide
-## scene.
+## vehicle body: four different wrecks, seen from an end on every street. They stand in a row from house to house, nose to
+## tail or side by side as the street runs, as many as fit with none over the next (`StreetSpread.of_a_row()`): a
+## pile-up rather than one wide scene.
 func _burnt_out_car() -> EventDef:
 	var row := _draft("burnt_out_car")
 	row.scripted_on(0, 2)
