@@ -6,12 +6,14 @@ should be consistent there"; of the firefighters' first clip, "It was different 
 exciting in the front", corrected by them to "*car *exiting"; and "Yeah the person can simply appear (no growing or fading) if the door is
 open" (inbox #2614 in merry-alpaca). Of two ways a door on hinges may open, "Police door a looks better", the one with nothing between shut
 and open; of the vans' sliding doors, "They need to be faster too though"; of one that took 0.3 seconds, "the sliding door needs to move faster"
-(inbox #2635); and "In both fire truck clips the driver disappears (from the seat)
-with a gap before they reappear standing" (inbox #2623 in merry-alpaca).
+(inbox #2635); "In both fire truck clips the driver disappears (from the seat)
+with a gap before they reappear standing" (inbox #2623 in merry-alpaca); and, of the riot van's clip, "can they both appear at the
+same time?" and "also the door should close before they start running" (inbox #2659 in silky-bison, the record pebbly-egret).
 
 **Claim.** The fire truck, the police car, the riot van and the unmarked van each open the door somebody comes out through, at the size of
 the people. In the firefighters' arrival the one man who gets out toward the viewer sits behind his open door until the picture in which he
-stands outside; the others get out behind the truck and need no door. The clips take the doors' times from `src/events/data/vehicle_door.gd`.
+stands outside; the others get out behind the truck and need no door. The riot van's two men are there in the same picture, side by
+side. Each door is shut before anybody runs or walks off. The clips take the doors' times from `src/events/data/vehicle_door.gd`.
 **Limits.** Nothing here is in the game. The vehicles, their doors and the men are laid over pictures of the running game by a script.
 Daylight only. Nothing measures how it plays.
 
@@ -21,7 +23,7 @@ Daylight only. Nothing measures how it plays.
 | `arrives-1.webp`, `arrives-2.webp` | The whole arrival, 11.3 seconds in two files, at the size on screen |
 | `police-car.webp` | The police car stops, lets its man out, he runs to her and back, gets in, and it drives on; the size on screen |
 | `unmarked-van.webp` | The same with the unmarked van and its sliding door, the police car's man standing in for its own |
-| `riot-van.webp` | The riot van slides its door open, its two men get out one right behind the other, raise their hands and run; the size on screen |
+| `riot-van.webp` | The riot van slides its door open, its two men are there together, raise their hands as the door shuts, and run; the size on screen |
 | `doors-side.png` | Each vehicle from the side, shut and open, the sliding doors on their way too, and whoever gets out beside the open door, the riot van's two men both; the size on screen and twice as large |
 | `doors-ends.png` | The same heading down and then up the screen: the fire truck and the police car with the doors of both sides, the vans with the doors at their back |
 | `patches.zip`, `doors.json` | The doors as the game would take them, and where each is laid |
@@ -65,14 +67,14 @@ Daylight only. Nothing measures how it plays.
 - Of the seated men one sees little: a helmet, a chin and a coat, cut by the window's edge and by the glare on the glass.
 - The long shadow stays the shut vehicle's: a leaf that stands out casts none of its own.
 - In `police-car.webp`, `unmarked-van.webp` and `riot-van.webp` the men's run and way back are laid by the script and not the game's.
-- `arrives-close.webp`, `arrives-1.webp`, `arrives-2.webp` and `police-car.webp` were made with patches that differ from those kept here in
-  up to 8 pixels at a door's edge.
 
 ## Make it again
 
 The game and its art are at `363acaf8e5b49e15d51efa1f9e8b278623f82df6`, the house and its fire of the arrival at `3e1abb60d6dff94dae85d8b4aad5734263ecf163`
 (`docs/evidence/crisp-toad-the-fire-in-the-new-fronts-2026-12-22/`, `refs/pull/2620/head`), the scripts here at the head of the pull request
-that adds this folder (`refs/pull/2622/head`). Blender 5.2.5. From the root of a checkout with `docs/evidence/`, with `RUN`, `PATCHES`, `CAR`
+that adds this folder (`refs/pull/2622/head`). The clips and the two sheets are of `arrival.py`, `sheet.py` and
+`vehicle_door.gd` at `be0bf560d56b00e8679fcb4aeaa457c60f7842a0` (`refs/pull/PRNUM/head`), from the same renders, street and men.
+Blender 5.2.5. From the root of a checkout with `docs/evidence/`, with `RUN`, `PATCHES`, `CAR`
 and `OUT` folders outside the repository, `MEN` the arrival's `men.zip` and `shadows.zip` unpacked and `STREET` the pictures of the street,
 made as that folder's README says:
 
