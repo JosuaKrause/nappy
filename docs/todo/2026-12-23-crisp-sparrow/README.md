@@ -24,10 +24,10 @@ priority: now
 **Where it meets another entry.** leafy-moose (the camera moves smartly and keeps in view what matters) has the camera move for alleys, danger and the middle of the street. This entry is about what lies ahead of her as she walks, and replaces nothing of it; the two move one camera, so whichever is built second is built on the first.
 
 **Items.**
-1. [the-camera-leads-further-the-longer-she-goes-one-way.md](the-camera-leads-further-the-longer-she-goes-one-way.md).
+1. [more-of-what-lies-ahead-of-her-is-in-the-picture.md](more-of-what-lies-ahead-of-her-is-in-the-picture.md).
 
 **Proposed, not asked for:**
-- **How far and how fast:** the lead grows the longer she keeps going one way, and is gone when she stands. Today's camera keeps its lead while she stands, so this changes how a stop looks.
+- **How far and how fast:** the lead grows the longer she keeps going one way. When she stands, only the added part goes away, softly; today's lead stays as it is, kept while she stands (the orchestrator's pick, open to the player's overturn).
 - **Two strengths are shown to the player in a clip first**, and the one they pick goes into the game.
 
 The plainer alternative is one fixed, longer lead in every direction, the same distance however long she has walked, with nothing that grows.
