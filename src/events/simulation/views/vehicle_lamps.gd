@@ -46,9 +46,6 @@ class Row:
 				shining[_turns[posmod(turn - ago, _turns.size())]] = _after[since]
 		shining[_turns[turn]] = 1.0
 
-	func names() -> Array[StringName]:
-		return _turns
-
 ## How brightly a lamp of the fire engine's roof shines on each of the two turns after its own.
 const _SHORT_GLOW: Array[float] = [0.4, 0.15]
 ## Into how many steps the police car's fade parts a turn.
@@ -70,7 +67,7 @@ static func _fading(count: int) -> Array[float]:
 ## outermost two blue in one round while their neighbors are white, and white in the next while those are
 ## red, each fading over the four turns until it comes on again; and the two in its grille, left and right
 ## by turns.
-static func police_car() -> VehicleLamps:
+static func _police_car() -> VehicleLamps:
 	var bar := Row.new([&"bar_3_red", &"bar_2_white", &"bar_4_white", &"bar_1_blue", &"bar_5_blue",
 			&"bar_3_red", &"bar_2_red", &"bar_4_red", &"bar_1_white", &"bar_5_white"], 0.1,
 			_fading(4 * _FADE_STEPS), _FADE_STEPS)
@@ -80,7 +77,7 @@ static func police_car() -> VehicleLamps:
 ## from left to right, the white inner ones one after the other and then the red outer ones, an eighth of a
 ## second each; the two in the middle by turns; the two over its headlights by turns; and at its back, on
 ## both sides at once, the red outer ones and the blue inner ones by turns.
-static func fire_engine() -> VehicleLamps:
+static func _fire_engine() -> VehicleLamps:
 	return VehicleLamps.new([Row.new([&"3", &"2", &"4", &"1"], 0.125, _SHORT_GLOW),
 			Row.new([&"m_left", &"m_right"], 0.25), Row.new([&"front_left", &"front_right"], 0.25),
 			Row.new([&"rear_red", &"rear_blue"], 0.25)])
@@ -89,9 +86,9 @@ static func fire_engine() -> VehicleLamps:
 static func of(look: EventDef.Look) -> VehicleLamps:
 	match look:
 		EventDef.Look.POLICE_CAR:
-			return police_car()
+			return _police_car()
 		EventDef.Look.FIRE_ENGINE:
-			return fire_engine()
+			return _fire_engine()
 	return null
 
 ## How brightly each lamp that shines at `seconds` does, 1 for one on its turn, by its name, the
@@ -109,12 +106,3 @@ func drawing_at(seconds: float) -> int:
 	for row in _rows:
 		drawing = drawing * row.steps() + row.step_at(seconds)
 	return drawing + 1
-
-## Every lamp it has, for whoever lists the pictures.
-func names() -> Array[StringName]:
-	var all: Array[StringName] = []
-	for row in _rows:
-		for lamp in row.names():
-			if lamp not in all:
-				all.append(lamp)
-	return all

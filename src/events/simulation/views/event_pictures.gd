@@ -828,7 +828,7 @@ const MODELLED_VEHICLES := {
 	},
 }
 
-## The fire engine's lamps (`VehicleLamps.fire_engine()`), each with the views of `FIRE_ENGINE_BY_VIEW` it is
+## The fire engine's lamps (`VehicleLamps`), each with the views of `FIRE_ENGINE_BY_VIEW` it is
 ## seen in: the two on each front corner of the roof from everywhere, the two in the middle of its front
 ## edge and the two over the headlights from in front, the pairs at its back from the side and from behind.
 ## `fire_engine_lamp()` names its picture.

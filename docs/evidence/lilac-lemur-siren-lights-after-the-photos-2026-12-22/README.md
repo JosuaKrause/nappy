@@ -75,7 +75,7 @@ built. One thing speaks against it: in the game a mark that flashes means a dang
   door open heading north has a dull red one of the old bar, until that patch is rendered again.
 - Every picture keeps its canvas, with at least one row of pixels free over the vehicle.
 
-**Which pictures elsewhere show the old bars**: `arrives-close.webp`, `arrives-1.webp`, `arrives-2.webp`, `police-car.webp`, `doors-side.png` and
+**Which pictures elsewhere show the fire truck's plain red block**: `arrives-close.webp`, `arrives-1.webp`, `arrives-2.webp`, `doors-side.png` and
 `doors-ends.png` of `../brisk-toad-the-doors-open-2026-12-22/`, and the clips of `../crisp-toad-the-larger-truck-arrives-2026-12-22/`.
 
 **The other vehicles**: none has such a block. The riot van's first model has a dark bar with blue lamps in parts, and the one at the size to come

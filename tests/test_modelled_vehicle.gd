@@ -99,8 +99,11 @@ func _test_every_way_has_pictures_of_its_own(t: TestRunner, def: EventDef) -> vo
 	t.check(named.size() == 36, "'%s' shares no picture between two ways (%d)" % [def.id(), named.size()])
 	# And its lamps: each that a way shows, on the same page, on a canvas as much wider either side as higher.
 	var lamps := {}
+	var shining := {}
+	for tenth in 40:
+		shining.merge(VehicleLamps.of(def.picture()).shining_at((tenth + 0.5) * 0.1))
 	for sector in 8:
-		for named_lamp in VehicleLamps.of(def.picture()).names():
+		for named_lamp: StringName in shining:
 			if not modelled.shows_lamp(sector, named_lamp):
 				continue
 			var lamp := StringName(modelled.lamp(sector, named_lamp))

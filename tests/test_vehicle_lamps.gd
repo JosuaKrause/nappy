@@ -36,14 +36,23 @@ func _turns(lamps: VehicleLamps, among: Array[StringName], seconds: float) -> Ar
 				turns.append(lamp)
 	return turns
 
+## Every lamp that shines in four seconds, longer than any of its rounds.
+func _all_of(lamps: VehicleLamps) -> Array[StringName]:
+	var all: Array[StringName] = []
+	for tick in roundi(4.0 / TICK):
+		for lamp in lamps.shining_at(_moment(tick)):
+			if lamp not in all:
+				all.append(lamp)
+	return all
+
 ## Its lamps whose name `belongs` says yes to.
 func _named(lamps: VehicleLamps, belongs: Callable) -> Array[StringName]:
-	return lamps.names().filter(belongs)
+	return _all_of(lamps).filter(belongs)
 
 ## The tip, its two neighbors, the two ends; the ends blue in one round and white in the next, and no two
 ## neighbors of one color in a round.
 func _test_the_police_cars_bar_goes_from_the_tip_outward(t: TestRunner) -> void:
-	var lamps := VehicleLamps.police_car()
+	var lamps := VehicleLamps.of(EventDef.Look.POLICE_CAR)
 	var bar := _named(lamps, func(lamp: StringName) -> bool: return lamp.begins_with("bar_"))
 	var expected: Array[StringName] = [&"bar_3_red", &"bar_2_white", &"bar_4_white", &"bar_1_blue", &"bar_5_blue",
 			&"bar_3_red", &"bar_2_red", &"bar_4_red", &"bar_1_white", &"bar_5_white"]
@@ -52,7 +61,7 @@ func _test_the_police_cars_bar_goes_from_the_tip_outward(t: TestRunner) -> void:
 ## Each of its five lamps, in whichever color: at full on its turn, never brighter from there on and dark the moment
 ## before its next, never by a jump of more than a quarter; so at least three glow beside the one on its turn.
 func _test_the_police_cars_bar_fades_until_a_lamp_comes_on_again(t: TestRunner) -> void:
-	var lamps := VehicleLamps.police_car()
+	var lamps := VehicleLamps.of(EventDef.Look.POLICE_CAR)
 	var fewest := 5
 	for place in range(1, 6):
 		var wrong := 0
@@ -76,7 +85,7 @@ func _test_the_police_cars_bar_fades_until_a_lamp_comes_on_again(t: TestRunner) 
 
 ## The white inner ones, one side and the other, and then the red outer ones the same way.
 func _test_the_fire_engines_go_white_and_then_red(t: TestRunner) -> void:
-	var lamps := VehicleLamps.fire_engine()
+	var lamps := VehicleLamps.of(EventDef.Look.FIRE_ENGINE)
 	var row := _named(lamps, func(lamp: StringName) -> bool: return String(lamp).is_valid_int())
 	var expected: Array[StringName] = [&"3", &"2", &"4", &"1"]
 	t.check(_turns(lamps, row, 0.5) == expected, "a round of the roof's row is %s (%s)"
@@ -87,8 +96,8 @@ func _test_the_fire_engines_go_white_and_then_red(t: TestRunner) -> void:
 			and not shining.has(&"1"), "the two before still glow, the older the fainter (%s)" % shining)
 
 func _test_two_that_take_turns_never_shine_together(t: TestRunner) -> void:
-	var pairs := {VehicleLamps.police_car(): [[&"grille_left", &"grille_right"]],
-			VehicleLamps.fire_engine(): [[&"m_left", &"m_right"], [&"front_left", &"front_right"],
+	var pairs := {VehicleLamps.of(EventDef.Look.POLICE_CAR): [[&"grille_left", &"grille_right"]],
+			VehicleLamps.of(EventDef.Look.FIRE_ENGINE): [[&"m_left", &"m_right"], [&"front_left", &"front_right"],
 					[&"rear_red", &"rear_blue"]]}
 	for lamps: VehicleLamps in pairs:
 		for pair: Array in pairs[lamps]:
@@ -102,7 +111,7 @@ func _test_two_that_take_turns_never_shine_together(t: TestRunner) -> void:
 func _test_no_lamp_comes_on_too_often(t: TestRunner, lamps: VehicleLamps, name: String) -> void:
 	var second := roundi(1.0 / TICK)
 	var most := 0
-	for lamp in lamps.names():
+	for lamp in _all_of(lamps):
 		var came_on: Array[int] = []
 		var was := 0.0
 		for tick in 10 * second:
@@ -110,7 +119,6 @@ func _test_no_lamp_comes_on_too_often(t: TestRunner, lamps: VehicleLamps, name: 
 			if now > was:
 				came_on.append(tick)
 			was = now
-		t.check(not came_on.is_empty(), "%s: '%s' comes on at all" % [name, lamp])
 		for from in came_on:
 			most = maxi(most, came_on.filter(func(at: int) -> bool: return at >= from and at < from + second).size())
 	t.check(most <= MOST_A_SECOND, "%s: no lamp comes on more than %d times in a second (%d)" % [name, MOST_A_SECOND, most])
