@@ -8,6 +8,6 @@
 
 **What may not change:** every day still has the open calm areas it is promised, by a way that keeps to the rules; a chalk mark's alley can still be reached and entered.
 
-**Also looked at:** a route that ends at a park halfway along a street is marked to the street's end as well (M170). Whether those marks lead anybody past the park into a dead end is measured with the same run.
+**Also looked at:** a route that ends at a park halfway along a street is marked to the street's end as well (M170). Whether those marks lead anybody past the park into a dead end is measured with the same run. The whole street marked from intersection to intersection is the player's own ask (PLAYTEST-97), so a change there goes back to them.
 
-**The check:** no route of any day holds an alley's cell; the yellow never ends at something shut.
+**The check:** no route of any day holds an alley's cell; no yellow leads on past an alley's mouth into something shut.

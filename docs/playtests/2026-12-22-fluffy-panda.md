@@ -4,7 +4,7 @@
 
 Four notes from the session chat after the player had played `main`, filed from the inbox: a dog stuck behind a barrier (#2666), the order of the tutorial's lessons (#2667), alleys on the day's routes (#2668), and people and benches with nothing to bump into (#2669). All that is quoted from the player is each note's `>` lines; the rest is the assistant's.
 
-**What they become:** #2666 is the entry golden-bunny (a chase never stands stuck behind a barrier), #2668 is lilac-raven (no route goes through an alley) and #2669 is plush-badger (people who stand or sit have a body, and benches too). #2667 answers what the entry sandy-quail (the tutorial's dog walker) left open.
+**What they become:** #2666 is the entry golden-bunny (a chase never stands stuck behind a barrier); its words on the cars and the fire truck file nothing new, since the vehicles at real size, the big fire truck and its clip among them, are open work of golden-pelican, brisk-toad and crisp-toad. #2668 is lilac-raven (no route goes through an alley) and #2669 is plush-badger (people who stand or sit have a body, and benches too). #2667 answers what the entry sandy-quail (the tutorial's dog walker) left open.
 
 ## #2666
 
