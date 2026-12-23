@@ -4,7 +4,7 @@
 
 Four notes from the session chat, filed from the inbox: the player's words on putting things on a wall (#2647), on where the small medallion and the horns of plenty hang (#2649), on how far up the stone of a front goes (#2650), and on where posters hang on the new houses (#2651). All that is quoted from the player is each note's `>` lines; the rest is the assistant's. "#2231" is the pull request page on which the player is shown the new pictures and clips.
 
-**What they become:** no entry of their own, since each is the player's word on work whose pull request is open, and it is built there before the merge. #2647 goes into silky-badger's (the rooms behind the windows, #2629); #2649 and #2650 go into pebbly-sparrow's (stone below and brick above, and the entrances that join the window, #2642); #2651 goes into sandy-penguin's (the houses in the game on the new fronts, #2638).
+**What they become:** no entry of their own, since each is the player's word on work whose pull request is open, and it is built there before the merge. #2647 goes into silky-badger's (the rooms behind the windows, #2629); #2649 and #2650 go into pebbly-sparrow's (stone below and brick above, and the entrances that join the window, #2642); #2651 goes into sandy-penguin's (the houses in the game on the new fronts, #2638), which also builds polite-moose (windows on the ground floor, and posters between them). There it adds boarded up windows and doors of houses to the places a poster hangs, which inbox #2412 in woolly-hedgehog had been read as leaving out ("None hangs on a house window (D), on any floor"); a window with its glass still never carries one.
 
 **Open:** which wall #2647 means. The assistant told the player that it takes the back walls of the rooms, and asked whether the low houses were meant instead; no answer has come. The rooms' back walls have things on them in #2629. The low houses get their doors, shops and windows in #2638 all the same.
 
@@ -65,7 +65,7 @@ Four notes from the session chat, filed from the inbox: the player's words on pu
 
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
-   No ground-floor window makes way for a poster on any house. Posters hang in the gaps between windows and doors, and on shut or boarded shops and shop windows as decided before. The earlier word that the posters are to be more and not fewer than today still stands; where the gaps alone give fewer, the shops and a second row in the gaps carry more, and never a window.
+   No ground-floor window makes way for a poster on any house. Posters hang in the gaps between windows and doors, and on shut or boarded shops and shop windows as decided before.
 
 4. **Context** (the assistant's):
 
