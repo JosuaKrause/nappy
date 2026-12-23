@@ -223,10 +223,11 @@ func in_the_building(world: WorldContext, map: WorldMap, navigator: Navigator,
 func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
 	var crossings := NearestCrossing.new(map)
 	var things := SeenThings.new(events, map, crossings)
+	var seen := SeenThingWatcher.new(things)
 	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events, WayBack.new(map)),
-			BackToRouteWatcher.new(map, WayToRoute.new(map)), UseZebraWatcher.new(map, crossings),
+			BackToRouteWatcher.new(map, WayToRoute.new(map)), UseZebraWatcher.new(map, crossings, seen),
 			TurnHereWatcher.new(map, events),
-			SeenThingWatcher.new(things),
+			seen,
 			CrossStreetWatcher.new(map, events, crossings, things),
 			WayToParkWatcher.new(map, events.visible_view()),
 			ChalkMarkWatcher.new(events.visible_view(), _the_mark),
