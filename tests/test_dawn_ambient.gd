@@ -319,7 +319,7 @@ func _test_a_group_stands_on_the_open_lawn_and_leaves_the_benches(t: TestRunner)
 				continue
 			asked += 1
 			var free := park.benches().filter(func(bench: ParkFurniture.Bench) -> bool:
-				return not bench.drawn().intersects(plan.flock_ground(EventManager.AMBIENT_ROOM)))
+				return not bench.drawn().intersects(plan.flock_ground(EventPlan.AMBIENT_ROOM)))
 			if not park.is_on_the_open_lawn(Rect2(at, Vector2.ZERO)) or not park.is_free(Rect2(at, Vector2.ZERO)) or free.is_empty():
 				elsewhere.append(at)
 	t.check(asked > 0 and elsewhere.is_empty(), "each of %d groups stands on the open lawn and leaves a bench (not %s)" % [asked, elsewhere])
@@ -352,7 +352,7 @@ func _test_the_shown_parks_group_leaves_a_bench_in_a_small_park(t: TestRunner) -
 				if plan.row_id() != ROW:
 					continue
 				asked += 1
-				var animals := plan.flock_ground(EventManager.AMBIENT_ROOM).grow(ParkPeople.ROOM)
+				var animals := plan.flock_ground(EventPlan.AMBIENT_ROOM).grow(ParkPeople.ROOM)
 				var benches := map.park_furniture(block).benches()
 				if benches.all(func(bench: ParkFurniture.Bench) -> bool: return bench.drawn().intersects(animals)):
 					without.append(block)

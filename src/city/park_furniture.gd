@@ -160,10 +160,11 @@ func pictures() -> Array[Rect2]:
 func is_free(ground: Rect2) -> bool:
 	return _layout.is_clear(ground) and not pictures().any(func(drawn: Rect2) -> bool: return drawn.intersects(ground))
 
-## Whether something solid `reach` px to each side of `at` leaves her way between itself and every bench.
+## Whether something solid `reach` px to each side of `at` leaves her way between itself and every bench; what has no body, `reach`
+## zero, narrows no way and only stands off the benches.
 func leaves_her_way(at: Vector2, reach: float) -> bool:
 	return _benches.all(func(bench: Bench) -> bool:
-		return not bench.foot().grow(reach + _HER_WAY).has_point(at))
+		return not bench.foot().grow(reach + _HER_WAY if reach > 0.0 else _PAST_A_BENCH).has_point(at))
 
 ## **The walk from `from` to `to` led round the benches**: the points to go by, `to` the last of them. Who sits gets up to the
 ## front of their own bench first, so nobody walks through a back rest. Asked for people the navigator does not know a bench of,

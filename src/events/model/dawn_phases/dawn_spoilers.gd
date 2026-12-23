@@ -205,7 +205,8 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 ## ground** (`DawnContext.keeps_the_routes()`), rolled from `pool` on `rng`, or null: where `seen_from`
 ## is empty (every park but the remembered one), where a spoiler of the grid already stands within
 ## `SIGHT_STRIP` of the park's nearest tile (`standing`, the tiles the grid's spoilers stand on), or
-## where no tile of the park allows its body. Nothing is rolled in the first two cases, so a park
+## where no tile of the park allows its body. Where the rolled one finds no tile within `SIGHT_STRIP` of the
+## nearest, the narrowest row of `pool` that does stands there instead. Nothing is rolled in the first two cases, so a park
 ## that is not seen from anywhere rolls exactly what it did. Tiles are asked nearest first, ties by
 ## row and then column, so the body is checked before it is accepted and nothing is repaired after.
 static func _stand_one_in_sight(context: DawnContext, rng: RandomNumberGenerator,
@@ -232,8 +233,27 @@ static func _stand_one_in_sight(context: DawnContext, rng: RandomNumberGenerator
 	var map := context.map()
 	var in_order: Array[Vector2i] = []
 	in_order.assign(order)
-	for tile in _past_the_benches(def, in_order, map, park):
-		var plan := EventPlan.new(def, map.tile_to_world(tile))
+	var rolled := _first_that_stands(def, in_order, context, park)
+	if rolled != null and Vector2(map.world_to_tile(rolled.placed_at()) - edge).length() <= SIGHT_STRIP:
+		return rolled
+	# A bench near the edge can keep a wide body out of sight of the way on: something narrower stands there then.
+	var in_the_strip: Array[Vector2i] = []
+	in_the_strip.assign(in_order.filter(func(tile: Vector2i) -> bool: return Vector2(tile - edge).length() <= SIGHT_STRIP))
+	var narrowest_first := pool.duplicate()
+	narrowest_first.sort_custom(func(a: EventDef, b: EventDef) -> bool:
+		if a.obstructs_within() != b.obstructs_within():
+			return a.obstructs_within() < b.obstructs_within()
+		return a.id() < b.id())
+	for other: EventDef in narrowest_first:
+		var plan := _first_that_stands(other, in_the_strip, context, park)
+		if plan != null:
+			return plan
+	return rolled
+
+## `def` on the first of `tiles` past the benches of `park` that leaves the day's routes their ground, or null.
+static func _first_that_stands(def: EventDef, tiles: Array[Vector2i], context: DawnContext, park: ParkFurniture) -> EventPlan:
+	for tile in _past_the_benches(def, tiles, context.map(), park):
+		var plan := EventPlan.new(def, context.map().tile_to_world(tile))
 		if context.keeps_the_routes(plan):
 			return plan
 	return null
