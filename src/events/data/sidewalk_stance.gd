@@ -9,11 +9,11 @@ extends RefCounted
 ## **A parked vehicle, and the skip** (`EventDef.Pavement.PARKED`):
 ##
 ## - **on a street running up the screen** the middle of the body is on the middle of its sidewalk;
-## - **on one running across** `BEHIND_PX` are free behind it, up the screen, where its drawn body hides them, and the
-##   rest in front, on both sidewalks: toward the houses on the north one, toward the curb on the south one
-##   (inbox #2428 in bouncy-llama);
-## - **never over the curb's line or into a house**: where `BEHIND_PX` does not fit, what there is lies behind, and a
-##   body deeper than its sidewalk is centered on it.
+## - **on one running across** it stands low on its sidewalk, `CLEAR_OF_THE_CURB_PX` free in front of it on the upper
+##   one and `CLEAR_OF_THE_ROOF_PX` on the lower one (inbox #2554 in fluffy-koala), and the rest behind it, up the
+##   screen, where its drawn body hides the strip and a vehicle's solid one takes it (`hidden_behind()`);
+## - **never into a house behind it**: where that strip does not fit in front, none lies behind, and a body deeper than
+##   its sidewalk is centered on it.
 ##
 ## **What backs into a building** (`AGAINST_THE_BUILDING`) stands on the middle of the tile along the houses, and no
 ## further back than leaves `BEHIND_PX` at its nose, so on a wide sidewalk less of it is in the wall. **A row that leaves
@@ -68,7 +68,9 @@ static func of(row: EventDef, street: StreetSection, offset: int) -> SidewalkSta
 		EventDef.Pavement.PARKED:
 			if not street.runs_up() and 2.0 * half < band:
 				var in_front := CLEAR_OF_THE_CURB_PX if offset < street.road_start() else CLEAR_OF_THE_ROOF_PX
-				middle = low_edge + maxf(band - in_front - half, half)
+				var behind := maxf(band - in_front - 2.0 * half, 0.0)
+				# The skip is no vehicle, whose solid body takes the strip behind it: it leaves her none to fit through.
+				middle = low_edge + half + (behind if row.body().is_a_vehicle() else minf(behind, BEHIND_PX))
 		EventDef.Pavement.AGAINST_THE_BUILDING:
 			middle = tile_middle
 			if not row.leaves_a_lane():
