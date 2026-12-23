@@ -1,10 +1,10 @@
-# Playtest silky-bison — The lamps light the ground, the window moves and not the room, the map of the street things, the AC cages, and the riot van's two men at once
+# Playtest silky-bison — The lamps light the ground, the window moves and not the room, the map of the street things, the AC cages, the riot van's two men at once, the siren lights, the tutorial's dog walker, and posters in one row
 
 2026-12-22.
 
-Five notes from the session chat, filed from the inbox: the player's words on the street lamps (#2655), on the rooms behind the windows (#2656), on the map of the things of the streets (#2657), on the cages round the cooling machines (#2658), and on the clip of the riot van's door (#2659). All that is quoted from the player is each note's `>` lines; the rest is the assistant's. "#2231" is the pull request page on which the player is shown the new pictures and clips.
+Eight notes from the session chat, filed from the inbox: the player's words on the street lamps (#2655), on the rooms behind the windows (#2656), on the map of the things of the streets (#2657), on the cages round the cooling machines (#2658), on the clip of the riot van's door (#2659), on the siren lights of the fire truck and the police car (#2661), on the lesson with the dog walker (#2662), and on how posters hang (#2663). All that is quoted from the player is each note's `>` lines; the rest is the assistant's. "#2231" is the pull request page on which the player is shown the new pictures and clips.
 
-**What they become:** #2658 is an entry of its own, bouncy-rabbit (the AC cages match the house's other bars and stay within their window), since the cages are merged. #2659 changes the open entry pebbly-egret (a vehicle's door opens when somebody gets out or in where it is seen): its rule, and what the assistant had proposed there. The other three are the player's word on work whose pull request is open, and are built there before the merge: #2655 goes into spotted-moose's step on the lamps (#2652), #2656 into silky-badger's (the rooms behind the windows, #2629), #2657 into spotted-moose's step on the owner of the fixed things (#2654).
+**What they become:** four are entries of their own: #2658 is bouncy-rabbit (the AC cages match the house's other bars and stay within their window), #2659 is minty-squirrel (two who get out of a vehicle are there at once, and its door shuts before they run), #2661 is lilac-lemur (the siren lights after the photographs), and #2662 is sandy-quail (the tutorial's dog walker is met on the street she is already walking). The other four are the player's word on work whose pull request is open, and are to be built there before the merge: #2655 in spotted-moose's step on the lamps (#2652), #2656 in silky-badger's (the rooms behind the windows, #2629), #2657 in spotted-moose's step on the owner of the fixed things (#2654), #2663 in sandy-penguin's (the houses in the game on the new fronts, #2638), which also builds polite-moose.
 
 ## #2655
 
@@ -34,6 +34,10 @@ Five notes from the session chat, filed from the inbox: the player's words on th
 
    > halfway is fine
 
+6. **The assistant's comment:**
+
+   Filed in #2660. From here on the playtest file is the record; a later thought is a new note.
+
 ## #2656
 
 1. **Context** (the assistant's):
@@ -48,6 +52,10 @@ Five notes from the session chat, filed from the inbox: the player's words on th
 
    The four rooms are right. The variety comes from the window and not from more rooms: the same room is seen through a window at another place of its front wall, or in another of its walls, so that other things of it show. The kitchen and the bathroom are the examples for another wall.
 
+4. **The assistant's comment:**
+
+   Filed in #2660. From here on the playtest file is the record; a later thought is a new note.
+
 ## #2657
 
 1. **Context** (the assistant's):
@@ -61,6 +69,10 @@ Five notes from the session chat, filed from the inbox: the player's words on th
 3. **Read as:** (the assistant's interpretation, not the player's words)
 
    The places as the map shows them are fine, and the things may be put there, one kind after the other.
+
+4. **The assistant's comment:**
+
+   Filed in #2660. From here on the playtest file is the record; a later thought is a new note.
 
 ## #2658
 
@@ -79,6 +91,10 @@ Five notes from the session chat, filed from the inbox: the player's words on th
    - "Mesh" stays, with its box no wider than the window: nothing sticks out past the window's sides.
    - "Box at the foot" is not named. It has both faults, bars of another style and a box wider than its window, so both mends are taken to hold for it too.
    - The machine through the wall is not named and stays as it is.
+
+4. **The assistant's comment:**
+
+   Filed in #2660. From here on the playtest file is the record; a later thought is a new note.
 
 ## #2659
 
@@ -105,3 +121,73 @@ Five notes from the session chat, filed from the inbox: the player's words on th
 6. **Read as:** (the assistant's interpretation, not the player's words)
 
    The order is: the door opens, both stand outside, the door shuts, and only then do they run. It is taken to hold for the other vehicles' doors too, since the player asked for one rule for all of them ("We should be consistent there", inbox #2614 in merry-alpaca).
+
+7. **The assistant's comment:**
+
+   Filed in #2660. From here on the playtest file is the record; a later thought is a new note.
+
+## #2661
+
+1. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, while the player was looking at the clips and pictures on the page #2231 (the vehicles' doors: `docs/evidence/brisk-toad-the-doors-open-2026-12-22/police-car.webp` and `arrives-close.webp`). What there is, looked up afterwards: the modelled police car's light bar is one block across the roof, half blue and half red, with no housing or lenses, since the car was modelled (2026-12-14, brisk-toad); the drawn car before it had a long flat strip of lamps on a stand along the roof. The larger fire truck has one plain red block over the cab. Neither flashes, and none did before. The photographs `docs/reference/police-car-lights-flashing-01.jpg`, `police-car-side-01.jpg` and `toy-fire-truck-front-corner-01.jpg` show a low bar of clear and red lenses on feet, lit, and a red bar with rounded ends and parts.
+
+2. **The note.**
+
+   > btw what happened to the firetruck and policecar siren lights? they now look very simple and not great. I remember them looking better? if not, have a look at the references
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The light bars of the fire truck and the police car are modelled anew after the reference photographs, so that they read as siren lights and not as colored blocks. Whether they flash while the siren sounds is not asked.
+
+## #2662
+
+1. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, unprompted, after playing. It is about the first walk's lesson with the barking dog. Which build was played is not said.
+
+2. **The note.**
+
+   > the dog barking tutorial *still* doesn't make any sense. in the tutorial I'm walking horizontally left (for example). the dog appears around the corner. there is no reason I would turn in the first place. and again I don't see the dog when the thought that I should avoid some dog appears
+
+3. **Note** (the assistant's):
+
+   Looked up right afterwards: the page /rc/ served main at 3d331e213 (2026-12-22, 18:18 UTC) when this was said, and the branch new-city stands at 409e4acc5. Neither holds pull request #2598 (grassy-kestrel, merged at 20:09 UTC), which lets the dog walker's thought come only once she has turned into his street and the whole of him is in the picture. So "again I don't see the dog when the thought ... appears" is the fault that pull request mends, unless they played main itself. The other half, that nothing tells her to turn at the corner behind which the dog walker is, is true of main too: on day 1 the lesson's streets are one along her doorstep's street, a bend, and three more, the dog walker stands on the street after the bend, and what points to the park is the park's thought with its arrow at the start and the turn-around once she has gone wrong.
+
+4. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The lesson has to happen on the way she is already walking: the dog walker is ahead of her on the street she is on, seen before any thought about him, and no lesson rests on a turn that nothing has given her a reason for.
+
+5. **Context** (the assistant's):
+
+   Said in the session chat in answer to the assistant's message on the lesson with the dog walker, which said: "**2. There's no reason to turn.** That's still true, even with the fix. The dog waits on the street around the corner, and nothing tells you to go there. ... **My idea:** the man with the dog comes around the corner **toward her**, onto the street she's already walking on. You'd see him straight ahead, from about twice as far away as now, and have time to cross. And wherever the route turns, something has to show you why."
+
+6. **The player's words.**
+
+   > I would place the dog further down
+
+7. **Read as:** (the assistant's interpretation, not the player's words)
+
+   Not at the corner. Two readings are open and the player is asked which: further along the street she is walking, so that he is ahead of her well before any corner; or later on the way, well down the street after the bend, so that she has turned long before she meets him.
+
+## #2663
+
+1. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22, of the pictures of the new houses with posters on the page #2231 (pull request #2638, the entries sandy-penguin and polite-moose), in which a second sheet hangs over the first in the gaps between two windows.
+
+2. **The note.**
+
+   > why are the posters two high in the poster pictures?
+
+3. **Context** (the assistant's):
+
+   Said later in the same chat. The assistant had answered the first question so: "Between two windows there's only room for one poster side by side, so we hung a second one above it to get more. ... In today's game they hang in a single row", and had asked: "how should the posters hang? One row on all days, like today. It looks calmer, but there'd be noticeably fewer posters. Two high only in the last days, from day 8 on, when the city is falling apart. That's what I'd do. Two high from days 4 to 7 on, like in the pictures."
+
+4. **The player's words.**
+
+   > why do you want two rows of posters? that looks wrong
+
+5. **Read as:** (the assistant's interpretation, not the player's words)
+
+   Posters hang in one row, on every day and in every place, the boarded doors among them; that there are fewer of them is accepted.

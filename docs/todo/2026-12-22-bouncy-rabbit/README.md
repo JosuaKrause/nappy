@@ -7,7 +7,7 @@ priority: now
 **Read as:**
 - The cage with the machine at the head of the window goes, and the white one goes.
 - The bellied one stays, with bars of the same style as the bars at the house's other windows; which of the two changes to match is open.
-- The mesh of diamonds stays, and its box is no wider than the window: nothing sticks out past the window's side.
+- The mesh of diamonds stays, and its box does not show past the side of the window.
 - The box of flat bars at the foot is not named. It has both faults, black bars beside gray ones and a box wider than its window on both sides, so both mends are taken to hold for it too. (The assistant's reading.)
 
 **Context.** The cages are in `CityKit` and `CoolingMachines` since pull request #2641 (`tools/decisions.sh plaid-lynx`), modelled by `docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-12-22/cages.py`; no house in the game draws them yet. "The original cage" is the gray box of bars before them, wider than its window on both sides, which they replaced.

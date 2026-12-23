@@ -47,22 +47,13 @@ the police car, and A for the fire truck too, of which these words say nothing, 
 the doors to be consistent ("We should be consistent there"); they are told so, and it is open to
 their overturn.
 
-**Of the riot van's two men, and when the door shuts**, of a clip in which the first stands there,
-walks aside, and the second follows 0.4 seconds later while the door is still open, direct quote:
-"the first policeman appearing then slowly moving over doesn't look right. can they both appear at
-the same time?" and "also the door should close before they start running" (inbox #2659 in
-silky-bison).
-
 **Read as:**
 - "cats" is a typing slip for cars.
 - One rule for every vehicle that lets somebody out or takes somebody in, the fire truck, the
   police car, the riot van and the unmarked van among them.
 - Where the side they use is in view, the door opens first, the person is there at full size from
-  one picture to the next, with no growing and no fading, the door shuts behind them, and only then
-  do they run or walk off. Getting back in works the same way.
-- Two who get out of one door are there in the same picture, side by side, and neither steps aside
-  for the other. That the shut door before the run holds for every vehicle, and not for the riot van
-  alone, is read from "We should be consistent there".
+  one picture to the next, with no growing and no fading, and the door shuts behind them. Getting
+  back in works the same way.
 - A hinged door (the fire truck, the police car) is only shut and open, with no picture between:
   for the police car by their words, for the fire truck as said above.
 - A sliding door (the riot van, the unmarked van) keeps its slide, and is faster. How fast is not
@@ -71,6 +62,8 @@ silky-bison).
 (The assistant's reading, not the player's words.)
 
 **What it bears on.**
+- The entry minty-squirrel changes the order at the door (all who get out are there at once, and the
+  door shuts before they run; inbox #2659 in silky-bison) before any vehicle draws one.
 - The entry brisk-toad's item "the vehicles of the events" puts the modelled vehicles into the
   game, and says what each owes its door.
 - The entry crisp-toad's arrival of the firefighters at the burning building: the man who gets out
