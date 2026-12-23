@@ -27,12 +27,16 @@ on a car that small, direct quote: "we could simplify and do 5 only? blue/white 
 red/white blue/white -- if we keep alternating we will get the same color density" (inbox #2681 in
 fluffy-chipmunk).
 
-And the newest, of the fire truck, told that it keeps its two alternating pictures unless they saw
+Then of the fire truck, told that it keeps its two alternating pictures unless they saw
 something else in the footage, direct quote: "so firetruck has also two alternating red lights above
 the regular forward facing lights. on the top there are four lights on each side diagonally and two in
 the middle (we can simplify this, too). the four ones on the side are red white red white with white
 in the innermost. the two in the middle are red. the middle ones just alternate while the outer 8 (1 2
 3 4 m m 5 6 7 8) follow 5>7>4>2>6>8>3>1>5" (inbox #2681 in fluffy-chipmunk).
+
+And the newest, from the same footage, direct quote: "at the back of a fire truck there are rear light
+pairs on each side with red (outer) blue (inner) just alternating on both sides" (inbox #2681 in
+fluffy-chipmunk).
 
 **Read as:**
 - The lights follow the real vehicles and not the toys.
@@ -41,6 +45,8 @@ in the innermost. the two in the middle are red. the middle ones just alternate 
 - The fire truck has four red and white lamps a side on the cab's roof in a diagonal row, two red ones
   between them, and two red ones above the headlights, each with its own way of flashing; this holds
   over the two pictures of the first words, and it may be simplified.
+- At its back the fire truck has a pair of lamps on each side, red outside and blue inside, which go
+  by turns.
 - Both vehicles' lamps flash in the game.
 (The assistant's reading, not the player's words.)
 

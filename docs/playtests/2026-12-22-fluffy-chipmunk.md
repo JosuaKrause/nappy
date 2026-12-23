@@ -4,7 +4,7 @@
 
 Two notes from the session chat, filed from the inbox: the player's words on the rooms behind the windows and on what moves in them (#2679), and on the siren lights of the police car and the fire truck (#2681), with the words appended to it. All that is quoted from the player is each note's `>` lines; the rest is the assistant's. "#2231" is the pull request page on which the player is shown the new pictures and clips.
 
-**What they become:** #2679 says yes to the look of the rooms (silky-badger, the rooms behind the windows, pull request #2629), and what moves in them is an entry of its own, busy-goose (now and then something moves behind a window). #2681 is taken into lilac-lemur's entry (the siren lights after the photographs, pull request #2678). Its words came in this order: first two pictures that switch for both vehicles; then, after footage of the real police cars, seven lamps in the police car's bar; then five; then, from footage of the fire truck, its own lamps and their order. Where they differ the newest words hold. The five are put as a question of the player's ("we could simplify and do 5 only?") and are taken as what is wanted. Of the fire truck's lamps they say that they can be simplified too.
+**What they become:** #2679 says yes to the look of the rooms (silky-badger, the rooms behind the windows, pull request #2629), and what moves in them is an entry of its own, busy-goose (now and then something moves behind a window). #2681 is taken into lilac-lemur's entry (the siren lights after the photographs, pull request #2678). Its words came in this order: first two pictures that switch for both vehicles; then, after footage of the real police cars, seven lamps in the police car's bar; then five; then, from footage of the fire truck, its own lamps and their order, and last the lamps at its back. Where they differ the newest words hold. The five are put as a question of the player's ("we could simplify and do 5 only?") and are taken as what is wanted. Of the fire truck's lamps they say that they can be simplified too.
 
 ## #2679
 
@@ -69,3 +69,19 @@ Two notes from the session chat, filed from the inbox: the player's words on the
 12. **Read as:** (the assistant's interpretation, not the player's words)
 
     The fire truck, from the footage: on the cab's roof a diagonal row of four lamps on each side, 1 red, 2 white, 3 red, 4 white on the one and 5 white, 6 red, 7 white, 8 red on the other, 4 and 5 innermost, and two red ones in the middle. The eight light one after the other, 5, 7, 4, 2, 6, 8, 3, 1 and again from 5: first the white ones from the inside outward, one side and then the other, then the red ones the same way. The two in the middle go by turns, and so do two red lamps above the headlights. This takes the place of the two pictures for the whole truck. It may be simplified as the police car was.
+
+13. **Context** (the assistant's):
+
+    Said in the session chat on 2026-12-22 of the fire truck's lights, from the same footage, after the assistant had repeated the lamps on its roof and above its headlights.
+
+14. **The player's words.**
+
+    > at the back of a fire truck there are rear light pairs on each side with red (outer) blue (inner) just alternating on both sides
+
+15. **Read as:** (the assistant's interpretation, not the player's words)
+
+    At the back the fire truck has a pair of lamps on each side, the outer one red and the inner one blue, which go by turns.
+
+16. **The assistant's comment:**
+
+    Filed in #2682. From here on the playtest file is the record; a later thought is a new note.

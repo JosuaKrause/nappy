@@ -20,6 +20,8 @@ fluffy-chipmunk).
   the middle just go by turns.
 - Two red lamps above the truck's headlights go by turns. The smaller lamps the photographs of real
   trucks show are with all these.
+- **At the fire truck's back** a pair of lamps on each side, the outer one red and the inner one blue,
+  which just go by turns.
 - The player says the fire truck's may be simplified too.
 - True to size, and judged at the game's size from all eight directions: seen from the side a bar
   across the roof is seen on its end.
@@ -31,13 +33,14 @@ clip of the lights running.
 truck, open to the player's overturn. The larger truck is shown with both, four a side as said and two
 a side, and they choose.
 
-**Picks, open to the player's overturn:** how fast each light runs (the assistant named about a quarter
-second a picture for two pictures, before the footage); whether the fire truck's lamps keep an
-afterglow as the police car's do; which colors and what order two lamps a side show; that they flash while the siren is on, which
-the question put to the player said and their answer does not; which color each changing lamp shows in
+**Picks, open to the player's overturn:** how fast each light runs (the assistant named about a
+quarter second a picture for two pictures, before the footage); whether the fire truck's lamps keep
+an afterglow as the police car's do; which colors and what order two lamps a side show; whether the
+two rear pairs go in step or as each other's mirror; that they flash while the siren is on, which the
+question put to the player said and their answer does not; which color each changing lamp shows in
 which round. This entry's earlier proposal of no more than two changes a second, made for a slow fade
-with eyes sensitive to flashes in mind, does not fit lamps that light one after another, so what bound
-the speeds keep for such eyes is part of the pick.
+with eyes sensitive to flashes in mind, does not fit lamps that light one after another, so what
+bound the speeds keep for such eyes is part of the pick.
 
 **Where it meets a rule** (a reading): the skill **cues** gives a flash to the mark over a danger that
 has not begun. The player asks for the vehicles' own lamps to flash, which are part of the picture and
