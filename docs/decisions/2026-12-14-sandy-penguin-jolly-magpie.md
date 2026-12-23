@@ -18,7 +18,7 @@ Step N of the entry's plan (`docs/todo/2026-12-14-sandy-penguin/plan.md`, sectio
 **Measured**, seed 4242, `main` at 63ff4db96 beside this:
 - **Draw calls a frame**, walking for fifteen seconds, the mean of three runs: day 1 45 for 46, day 6 56 for 44, day 14 66 for 65. The most in one frame is 74 for 72.
 - **The fire** (`docs/evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/measures/`): on a front of ten tiles and three floors it blends 0.52 of a screen for 0.34, with 23 pictures for 30; on one of two floors 0.36 for 0.28, on one floor 0.18 for 0.27. On the widest front of the city, 29 tiles, it is 1.28 for 0.58, one screen drawn over once and a quarter. It is left as it is.
-- **The start of a day**, headless, the least of three or four boots taken in turn on a busy machine: day 1 2.45 s for 2.33, day 6 2.60 for 2.57.
+- **The start of a day**, headless, the median of six boots of each tree taken in turns while other programs ran, beside `main` at d5013f9fb: day 1 3.3 s for 2.8, day 6 3.3 for 3.4. That `main` has neither the blocks of 10 by 12 nor these fronts, so the figures hold both.
 - **Pages in memory**, beside `main` at 69d27fb99: 13 held from the start for 11, 43.4 MiB for 30.3, 13.1 more. The page of the fronts is 7.1, the rooms and cages on it, and that of their fire 7.6; about 3.3 of the two together are the stone of a public building and the fire in it (pebbly-sparrow), which no house wears yet.
 - **Not measured:** a frame's time, since other work ran on the machine, and anything on a phone.
 
