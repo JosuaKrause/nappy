@@ -3,7 +3,7 @@ extends RefCounted
 ## at a crossing of the main road with a light for people on foot. Not a suite: it draws or prints.
 ##
 ## `LIGHT_DOES=clip`: she stands by the wall north of the crossing from the middle of a red into the green after it. The
-## `LIGHT` lines give the drawn frames where the clip begins, the light turns green and the clip ends.
+## `LIGHT_SKIPS` is how many reds go by first; with `LIGHT_CLIPS` it goes on to as many reds after. `LIGHT` lines give the drawn frames where the clip begins, the light turns green and the clip ends.
 ## `LIGHT_DOES=walk`: she walks along the main road's sidewalk past every corner of five junctions, by the wall, in the middle
 ## and by the curb, and then up to the curb of a red light and along the other way; it prints whom she walked into and how long it
 ## took. `LIGHT_SEED`, `LIGHT_DAY` and `LIGHT_STREET` (which crossing street) choose the place.
@@ -31,7 +31,8 @@ func run(t: TestRunner) -> void:
 	var map := city.map()
 	var at := Vector2i(map.main_road_corridor(), _number("LIGHT_STREET", 5))
 	if OS.get_environment("LIGHT_DOES") == "clip":
-		await _clip(t, city, map, at)
+		for red in _number("LIGHT_CLIPS", 1):
+			await _clip(t, city, map, at)
 	else:
 		await _walk(t, city, map, at)
 	EventBus.crowd_bumped.disconnect(counts)
@@ -48,19 +49,34 @@ func _clip(t: TestRunner, city: City, map: CityMap, at: Vector2i) -> void:
 	var signals := city.traffic_signals()
 	# A whole cycle first, so that the crowd has come to where she stands.
 	await _pass(t, 12.0)
-	while signals.walk_is_open(at):
-		await t.get_tree().physics_frame
-	while not signals.walk_is_open(at):
-		await t.get_tree().physics_frame
+	for reds in _number("LIGHT_SKIPS", 1):
+		while signals.walk_is_open(at):
+			await t.get_tree().physics_frame
+		while not signals.walk_is_open(at):
+			await t.get_tree().physics_frame
 	while signals.walk_is_open(at):
 		await t.get_tree().physics_frame
 	while signals.seconds_until_green(at, false) > float(_number("LIGHT_BEFORE", 9)):
 		await t.get_tree().physics_frame
 	print("LIGHT clip begins %d, box %s, camera %s" % [Engine.get_frames_drawn(), box,
 			t.get_viewport().get_camera_2d().get_screen_center_position()])
+	# Who is seen at the northern crosswalk: the ones who stand as it turns green, and the ones over on red before that.
+	var road := Rect2(box.position.x + 80.0, box.position.y, box.size.x - 160.0, 80.0)
+	var over := {}
+	var stand := 0
 	while not signals.walk_is_open(at):
 		await t.get_tree().physics_frame
-	print("LIGHT green %d" % Engine.get_frames_drawn())
+		if signals.walk_is_open(at):
+			break
+		stand = 0
+		for agent in RunCity.crowd(city).agents():
+			if agent.is_car() or agent.travelling_vertically():
+				continue
+			if road.grow(-20.0).has_point(agent.position):
+				over[agent.get_instance_id()] = true
+			elif road.grow_individual(80.0, 0.0, 80.0, 0.0).has_point(agent.position) and agent.velocity() == Vector2.ZERO:
+				stand += 1
+	print("LIGHT green %d: %d stand at the northern crosswalk, %d went over on red" % [Engine.get_frames_drawn(), stand, over.size()])
 	await _pass(t, 4.0)
 	print("LIGHT clip ends %d" % Engine.get_frames_drawn())
 

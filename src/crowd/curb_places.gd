@@ -10,9 +10,10 @@ extends RefCounted
 ##
 ## A place is given back on every way out through `give_back()`, and `empty()` gives all of them back with the day.
 
-## How far from the curb the first ones stand, in px, and how much further each row behind them.
-const FRONT := 9.0
-const ROW := 24.0
+## How far from the curb the first ones stand, in px, and how much further each row behind them: beside the light's post,
+## which stands 6 px from the curb and would hide somebody behind it.
+const FRONT := 15.0
+const ROW := 22.0
 ## How far behind the corner, off the main road's own sidewalk, the first of those stands whom the corner has no place for.
 const BEHIND_THE_CORNER := 14.0
 ## The rows at the corner, and all of them.
