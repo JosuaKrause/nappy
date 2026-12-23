@@ -84,11 +84,6 @@ func configure(map: CityMap, source_of: Callable, composed: TileSet) -> void:
 	_sheet = GroundSheet.new(composed)
 	_paving = GroundPaving.new(map)
 
-## The ground the paths of the park anchored at block `anchor` lie on, empty where it has none today and before the ground is
-## configured.
-func gravel_of(anchor: Vector2i) -> Array[Rect2]:
-	return _paving.gravel_of(anchor) if _paving != null else [] as Array[Rect2]
-
 ## Hands the ground what every region's pictures are laid through, before it lays anything.
 func draw_through(through: SceneryDrawer) -> void:
 	_drawer = through
