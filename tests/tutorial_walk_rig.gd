@@ -131,8 +131,7 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 				var key := instance.get_instance_id()
 				if sent_now and not before.has(key):
 					sent[key] = true
-				# Any part of his drawn box in her view is in her view (his thought goes up on part of him), and
-				# he stands to look from a third of it: his centre may be out of view while he stands.
+				# Any part of his drawn box in her view is in her view: his centre may be out of it while some of him shows.
 				var in_view := instance.drawn_rect().intersects(
 						Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0))
 				if not seen.has(key):

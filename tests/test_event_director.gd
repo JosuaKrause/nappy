@@ -26,7 +26,7 @@ extends RefCounted
 ## 3's lesson, and on no other day, nor under `--force`; and lesson (3)'s send going to the park, which asks
 ## what a further leg is asked (the doors and the fields a plan keeps clear, not the start's spacing from a
 ## placed plan, so a plan standing beside the place he is created at does not send him late), where walking home
-## it asks what every sent row is asked, and whose row stops to look at the pram where the walk home's does not.
+## it asks what every sent row is asked, and whose dog is quiet at first where the walk home's is not.
 ## That he is never created inside a solid is held here by two cases of the send: the search for his start skips ground
 ## a solid body shuts (the siting's open-to-it rule, so his first point is never on a shut tile), and the route he is
 ## handed is cut by `Navigator.trim()` before a solid on his way (the case that fails with the untrimmed path).
