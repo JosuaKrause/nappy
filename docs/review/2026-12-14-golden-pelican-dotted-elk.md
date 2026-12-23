@@ -9,6 +9,9 @@ beside what the game drew before.
   one, or above it on a street running across, still looks like a way past.
 - **The strip hidden behind a vehicle on a street running across stops her too.** Does that feel right when she walks into
   it?
+- **Beside the ramp of a moving van and the work site of a repair van, on the upper sidewalk, nothing hides that strip**: about
+  30 px of plain sidewalk stop her there. It is a dead end and no way past. Should it be open to her instead, up to the
+  vehicle's own end?
 - **The repair van's cones** stop her on the road. Does the tipped one read, on both kinds of street?
 - **The ice cream seller and the sewer worker** move on their own clock. Do they read as people at work?
 - **The burnt-out cars**, from day 4: a row of them shuts a street, no two neighbors the same. Is about 5 px free at the wall

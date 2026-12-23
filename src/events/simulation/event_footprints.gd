@@ -18,7 +18,8 @@ const _GUARD_POST_CLEARANCE := 2.0
 ## Empty for a row that draws nothing of its own in the world (`LookSpec.is_drawn_in_the_world()`:
 ## no picture, or the explosion's, drawn only in its badge). A vehicle rendered from a model says how
 ## big it is taken to be (`ModelledVehicle.standing_size()`), whatever canvas it is drawn on, and a parked one is the
-## longest and highest it may be as its ground's table has it (`VehicleFootprint.seen_from_the_side()`).
+## longest and highest it may be as its ground's table has it (`VehicleFootprint.seen_from_the_side()`), until it
+## stands on a street (`parked_box_of()`).
 static func box_of(row: EventDef) -> Rect2:
 	if not row.look().is_drawn_in_the_world():
 		return Rect2()
@@ -71,6 +72,16 @@ static func drawn_box_of(row: EventDef, spread_vertical: bool) -> Rect2:
 		# The passer-by he walks back with, from where the walker stood to beside him.
 		box = box.merge(EventPictures.held_passer_by_box(row.pursuit().take().contact()))
 	return box
+
+## **The box a parked vehicle's picture fills where it stands**, round its middle as the origin (`stance`): the ground it
+## covers on its street and its roof over that, so on a street running up it is as narrow as the vehicle is wide and
+## reaches from its near end to the roof of its far one. Its canvas's margins, its mirrors among them, are a few px more.
+static func parked_box_of(stance: BodyStance) -> Rect2:
+	var high := 0.0
+	for vehicle in stance.row().body().vehicles():
+		high = maxf(high, VehicleFootprint.of(vehicle).high_as_seen())
+	var ground := stance.footprint()
+	return Rect2(ground.position - stance.center(), ground.size).grow_side(SIDE_TOP, high)
 
 ## **Everything a row can put on the screen**, standing on its feet at the origin, whichever way it
 ## faces: the union of every picture its look can draw (`EventPictures.family_sources()` — a cyclist

@@ -1346,16 +1346,12 @@ static func _collect_views(sources: Dictionary, tables: Array) -> void:
 ## **`side_faces_west` is the one bit `EightDirection` cannot answer, because it is a property of
 ## the art rather than of the geometry.** `is_mirrored()` mirrors exactly the three west sectors on
 ## the assumption every family's `"side"` picture is authored facing east, which holds for most —
-## `ice_cream_van`, `lorry` and every person/animal/rider family bound before this one
-## — but not for `delivery_van`, `fire_engine`, `unmarked_van` and `army_truck`, whose side pictures
+## every person/animal/rider family bound before this one
+## — but not for `fire_engine`, `unmarked_van` and `army_truck`, whose side pictures
 ## place the cab at the left (`docs/evidence/svg-vehicles-2026-09-10/README.md`). Passing `true`
 ## flips the mirror flag for the `"side"` view alone; every diagonal and front/back view already
 ## mirrors the same way regardless, since each is authored facing its own specific compass point
 ## rather than shared between two.
-##
-## `night_raid`'s van reaches this same helper through `RIOT_VAN_BY_VIEW` with the
-## `side_faces_west` override set, the same as `delivery_van`, `fire_engine`, `unmarked_van` and
-## `army_truck` above — see that const's own doc comment.
 ##
 ## `EventLook._draw_simple` itself is untouched and keeps drawing the one row that has no
 ## directional family at all: `skip`.

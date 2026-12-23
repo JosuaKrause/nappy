@@ -68,6 +68,9 @@ func _test_it_stands_on_its_ground(t: TestRunner, row: EventDef, way: Array, atl
 		var margin: float = VehicleKit.of(StringName(named)).canvas_margins()[
 				{"east": "side", "west": "side", "south": "front", "north": "back"}[word]]
 		t.check(not stood[0].mirrored, "%s is not mirrored" % name)
+		var seen := instance.drawn_box()
+		t.check(rect.grow(2.0).encloses(seen) and seen.grow(margin + 12.0).encloses(rect),
+				"%s is in her view by its picture there (%s, %s)" % [name, rect, seen])
 		t.check(absf(rect.end.y - margin - foot) <= 1.0, "%s has its wheels on the near edge of its ground (%.1f, %.1f)"
 				% [name, rect.end.y - margin, foot])
 	var shadow := DrawnEvent.drawer_of(instance).shadow_of(instance) as RecordingGroundShadow

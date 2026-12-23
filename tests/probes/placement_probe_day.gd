@@ -117,7 +117,7 @@ func _prepare(tag: String, parent: Node) -> void:
 	var seal_rng := RandomNumberGenerator.new()
 	seal_rng.seed = hash("%s seals:%d:%d" % [tag, _i, _day])
 	_seals = SealPlanner.plan_day(Shipped.rows(), map, _spec, _tree, seal_rng,
-			boundary, map.held_streets(), _route)
+			boundary, map.held_streets(), _route, region_plan.door_plans(), region_plan.wall_plans())
 	if _route != null and not first_parks.is_empty():
 		_calm = CalmAreas.of(map, first_parks, _day,
 				ResistanceDirector.target_ground(map, _day, region_plan))

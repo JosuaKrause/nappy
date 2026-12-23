@@ -292,6 +292,13 @@ func _test_every_hard_seal_shuts_its_street_by_all_its_bodies_together(t: TestRu
 				for high: bool in [false, true]:
 					t.check(_the_dawn_reads_it_shut(map, segment, bodies, high),
 							"%s: the dawn reads %s open" % [name, _name(segment, high)])
+				var blocked := EventScheduler.blocked_by(map, bodies)
+				var line_of_it := map.world_to_tile(bodies[0].placed_at())
+				var open: Array[Vector2i] = []
+				for tile in map.rect_tiles(segment.tile_rect()):
+					if (tile.x == line_of_it.x if horizontal else tile.y == line_of_it.y) and not blocked.has(tile):
+						open.append(tile)
+				t.check(open.is_empty(), "%s: the day's flood goes through it at %s" % [name, open])
 
 ## **The three bodies of a region's wall and the two huts of its door**, one on the middle of each sidewalk.
 func _test_a_regions_wall_and_its_door_shut_both_sidewalks(t: TestRunner) -> void:

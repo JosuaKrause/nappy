@@ -178,12 +178,16 @@ func _is_a_sidewalk_down(at: Vector2, along: Vector2) -> bool:
 	var runs := _map.street_runs_along(tile)
 	return _map.tile_at(tile) == GameEnums.TileType.SIDEWALK and (runs == Vector2i.ZERO or absf(along.dot(runs)) > 0.5)
 
-## The point of `event`'s solid body nearest `point`; its middle for a thing with none, or that moves.
+## The point of `event`'s solid body nearest `point`, on the ground it keeps her off for a parked vehicle; its middle for a
+## thing with none, or that moves.
 func _nearest_of_the_body(event: EventInstance, point: Vector2) -> Vector2:
 	var at := event.body_position()
 	var shape := event.ground_shape()
-	if not event.is_solid() or shape == null or shape.is_rect():
+	if not event.is_solid() or shape == null:
 		return at
+	if shape.is_rect():
+		var ground := event.solid_box()
+		return point.clamp(ground.position, ground.end)
 	return shape.nearest_to(point, at, event.solid_axis())
 
 ## Marks `thing` as spoken for: it is offered no more this walk.

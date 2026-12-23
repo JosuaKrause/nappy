@@ -521,7 +521,7 @@ static func blocked_by(map: CityMap, blockers: Array[EventPlan]) -> Dictionary:
 	return blocked
 
 ## **The ground `plan` blocks the way with**, as the day's rules read a body: the plan's own answer for a parked vehicle
-## (`EventPlan.shut_ground()`), and the one disc of `radius` round `at`, where the reader reads the plan, for every other
+## and a burnt-out car (`EventPlan.shut_ground()`), and the one disc of `radius` round `at`, where the reader reads the plan, for every other
 ## body but one that takes its length from the road (`BodySpec.spans_the_road()`: a door's boom, the road's barrier of a region's wall). That one is its own pieces
 ## (`BodyStance.pieces()`), moved by as much as `at` lies off where its body stands and covered by discs as
 ## `WalkGround.Solid.discs()` lays them, with the disc of `radius` added where `radius` reaches past the body (a catch
@@ -529,7 +529,7 @@ static func blocked_by(map: CityMap, blockers: Array[EventPlan]) -> Dictionary:
 ## deep as its rounding: on a road of 128 px, 64 px where it is 32 for the barrier and 12 for the boom. On a road
 ## of 64 px the barrier is the one disc it always was.
 static func ground_of(map: WorldMap, plan: EventPlan, at: Vector2, radius: float) -> ShutGround:
-	if plan.is_a_parked_vehicle():
+	if plan.shuts_a_rectangle():
 		return plan.shut_ground().moved(at - plan.body_at())
 	if not plan.row().body().spans_the_road():
 		return ShutGround.disc(at, radius)

@@ -1368,9 +1368,10 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 	for city: int in ASKED:
 		var map := CityGenerator.generate(city, Lattices.game())
 		var sites := _sites_of(map)
-		for at in _raid_vans_at_her_building(map):
+		var riot_van := Shipped.rows().by_id("night_raid")
+		for at in ResistanceHappenings.raid_vans_on(map, riot_van):
 			t.check(not _reaches_a_lamp(map.fixtures().of_kind(Fixture.Kind.STREET_LAMP),
-					BodyStance.of(map, Shipped.rows().by_id("night_raid"), at, Vector2.RIGHT)),
+					BodyStance.of(map, riot_van, at, Vector2.RIGHT)),
 					"seed %d: the riot van across from her door at %s is clear of every lamp's foot" % [city, at])
 		for day: int in ASKED[city]:
 			var state := CityState.new()
@@ -1494,17 +1495,6 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 ## (`BodyStance.of_plan()`), whether or not it stops her. False for a row with nothing on the ground.
 func _touching_a_lamp(map: CityMap, lamps: Array[Fixture], plan: EventPlan) -> bool:
 	return plan.ground_shape() != null and _reaches_a_lamp(lamps, BodyStance.of_plan(map, plan))
-
-## Where the raid's two vans stand across from her door (`ResistanceHappenings`, the raid).
-func _raid_vans_at_her_building(map: CityMap) -> Array[Vector2]:
-	var door := map.world_to_tile(map.doorstep_world_position())
-	var street := map.lattice().across()
-	var far_side := door.y - street.offset_at(door.y) + street.road_end()
-	var found: Array[Vector2] = []
-	for side: int in [-1, 1]:
-		found.append(map.tile_to_world(
-				Vector2i(door.x + side * ResistanceHappenings.RAID_VAN_OFFSET_TILES, far_side)))
-	return found
 
 func _reaches_a_lamp(lamps: Array[Fixture], stance: BodyStance) -> bool:
 	for piece in stance.round_the_origin():

@@ -35,6 +35,7 @@ func run(t: TestRunner) -> void:
 	_test_a_hunting_van_lets_its_men_out_only_in_her_view(t)
 	_test_a_van_that_saw_her_out_of_view_never_stops_past_its_notice(t)
 	_test_a_van_lets_no_man_out_under_a_covered_corner(t)
+	_test_a_parked_van_lets_its_men_out_beside_its_body(t)
 	_test_a_van_stops_only_where_its_men_get_out_clear_of_her(t)
 	_test_a_driving_van_stops_only_where_its_man_gets_out_clear_of_her(t)
 	_test_a_taking_van_stops_only_where_a_passer_by_is_in_reach(t)
@@ -531,6 +532,57 @@ func _test_a_van_lets_no_man_out_under_a_covered_corner(t: TestRunner) -> void:
 			t.check(not instance.is_waiting() and instance.officers_owed() == hot.lets_out(),
 					"in the tap scheme, under the same view, it stops and owes its man")
 		instance.free()
+
+## **Every place a parked vehicle's men may get out is ground outside its body** (`solid_box()`), clear of them, and no two
+## of them stand in each other, on both kinds of street, both sidewalks and with her on either side: across the screen the
+## first is before its sliding door on her side, and on a street running up behind its back doors.
+func _test_a_parked_van_lets_its_men_out_beside_its_body(t: TestRunner) -> void:
+	var asked := 0
+	var map := StreetMap.full()
+	for row in CatalogueRows.every():
+		var hot := Shipped.rows().heated(row, Tuning.RESISTANCE_GOAL)
+		if hot.lets_out() == 0 or not hot.body().is_a_vehicle():
+			continue
+		asked += 1
+		var man := Shipped.rows().man_out_of(hot, DaySpec.for_day(10))
+		var reach := man.ground_shape().reach()
+		for horizontal: bool in [true, false]:
+			for high: bool in [false, true]:
+				for beside: float in [-1.0, 1.0]:
+					var street := Rect2i()
+					for segment in map.street_network().segments():
+						if segment.horizontal == horizontal and not street.has_area():
+							street = segment.tile_rect()
+					var tile := street.get_center()
+					if horizontal:
+						tile.y = street.end.y - 1 if high else street.position.y
+					else:
+						tile.x = street.end.x - 1 if high else street.position.x
+					var where := WhereSheIs.nowhere()
+					var van := EventInstance.new()
+					van.setup(hot, map.tile_to_world(tile), PackedVector2Array(),
+							PlanBuilder.unplanned_heading(map, hot, map.tile_to_world(tile)),
+							EventSurroundings.new().reading(Shipped.rows()).hearing(where).on(map))
+					t.add_child(van)
+					van.set_process(false)
+					var side := (Vector2.DOWN if horizontal else Vector2.RIGHT) * beside
+					where.tell(van.global_position + side * 150.0)
+					var body := van.solid_box()
+					var name := "'%s' on tile %s, her %s of it" % [row.id(), tile, side]
+					var places: Array[PackedVector2Array] = []
+					for i in hot.lets_out():
+						places.append(van.where_its_officer_may_get_out(man, i, hot.lets_out()))
+						for feet in places[i]:
+							t.check(feet.distance_to(feet.clamp(body.position, body.end)) >= reach,
+									"%s: man %d stands clear of its body at %s (%s)" % [name, i, feet, body])
+					for at in places[0].size():
+						t.check(places.size() < 2 or places[0][at].distance_to(places[1][at]) >= 2.0 * reach,
+								"%s: the two stand side by side" % name)
+					var first := places[0][0] - van.global_position
+					t.check(first.dot(side) > 0.0 if horizontal else first.y * van.facing_now().y < 0.0,
+							"%s: he comes out of the door on her side, or of the back (%s)" % [name, first])
+					van.free()
+	t.check(asked > 0, "some parked vehicle lets men out (%d)" % asked)
 
 ## **The unmarked van does not stop for her while a place its men may get out is nearer her than their
 ## least gap**, and stops on the first frame none is, whichever side of it she walks away on

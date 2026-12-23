@@ -748,7 +748,7 @@ func _test_no_trap_comes_from_behind_something_shut(t: TestRunner) -> void:
 		_build_city_in_a_new_run(t)
 		var director := _director_on_the_yeller_perform(t) if row_id == "robber_giving_chase" \
 				else _director_on_the_van_perform(t)
-		var her := director.contact_position()
+		var her := director.contact_position() if row_id == "robber_giving_chase" else _beside_the_van(director.rider())
 		_watch_the_screen_round(director, her)
 		var player := _rig_player(t, her)
 		director.use_player(player)

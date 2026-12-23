@@ -176,6 +176,10 @@ func stands_at(reach: float, place: int = 0, of: int = 1) -> Vector2:
 		along = minf(along, _leaf_reaches_back_to() - reach - CLEAR - across * 0.5)
 	return Vector2(along + aside, out)
 
+## What stands out from its wall under it, a step or a board, which whoever gets out stands clear of.
+func stands_proud() -> float:
+	return _proud
+
 ## Whether it lies in its wall of a body `long` by `wide` px, its whole opening within that wall: what an install holds
 ## between a door here and the size its row's body has in the game.
 func is_in_the_wall_of(long: float, wide: float) -> bool:

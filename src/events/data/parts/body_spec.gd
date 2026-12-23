@@ -479,10 +479,15 @@ func half_across_its_street(runs_up: bool) -> float:
 ## burnt-out car, which is seen from an end on every street, half its width where they stand side by side and half its
 ## length as seen where they stand nose to tail. 0 for a body whose circle says it (`obstructs_within()`).
 func half_of_a_place_in_a_row(runs_up: bool) -> float:
-	if _lie != Lie.ACROSS or _vehicles.is_empty():
+	if not is_one_of_a_row():
 		return 0.0
 	var ground := VehicleFootprint.of(_vehicles[0])
 	return ground.half_width(true) if runs_up else ground.half_length(true)
+
+## Whether it is one of a row of vehicles left across a street from house to house (the burnt-out cars), each solid on the
+## ground its model covers.
+func is_one_of_a_row() -> bool:
+	return _lie == Lie.ACROSS and not _vehicles.is_empty()
 
 ## Whether it is somebody, a person or an animal, rather than an object or nothing on the ground.
 func is_somebody() -> bool:

@@ -1,10 +1,10 @@
 class_name EventBody
 extends RefCounted
 ## **What a live event is on the ground**: its collision body, the tiles that body is recorded on,
-## the axis it lies along on the street it landed on, the side a vehicle standing still shows, and
+## the axis it lies along on the street it landed on, and
 ## whether a boom's body follows its arm. A part the live event holds (`EventInstance`) and answers
 ## its outward questions about its body through (`is_solid()`, `runs_vertically()`,
-## `stands_side_on()`, `solid_axis()`, `standing_pieces()`).
+## `solid_axis()`, `standing_pieces()`).
 ##
 ## **It is handed what never changes under it** (its row, the row's body part, where she is, the
 ## node its collision body stands under, how it stands where it landed, and the boom state its

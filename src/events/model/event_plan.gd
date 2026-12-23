@@ -30,8 +30,10 @@ var _line_version := 0
 ## Where its body stands (`body_at()`), worked out the first time it is asked after the plan's place
 ## changes: every reading of the plan's geometry asks it, the walk's ask of every plan among them.
 var _body_at := Vector2.INF
-## The ground its body keeps her off (`shut_ground()`), null until asked where it stands now.
+## The ground its body keeps her off (`shut_ground()`) and the ground it covers (`body_ground()`), null until asked
+## where it stands now.
 var _shut_ground: ShutGround = null
+var _body_ground: ShutGround = null
 
 ## The shared boom state a `checkpoint_gate` plan's instance draws raised or lowered from —
 ## `GateState`, built once per street door and carried here by
@@ -270,7 +272,7 @@ func walks() -> PackedVector2Array:
 func stand_where(sited: EventPlan) -> void:
 	_line_version += 1
 	_body_at = Vector2.INF
-	_shut_ground = null
+	_forget_its_ground()
 	_position = sited._position
 	_fit_to_its_street()
 	_path = sited._path
@@ -282,7 +284,7 @@ func stand_where(sited: EventPlan) -> void:
 func came_at(at: Vector2) -> void:
 	_line_version += 1
 	_body_at = Vector2.INF
-	_shut_ground = null
+	_forget_its_ground()
 	_position = at
 	_fit_to_its_street()
 
@@ -291,7 +293,7 @@ func came_at(at: Vector2) -> void:
 ## Fitted from the row the plan was made with and never from the copy it holds, so a plan moved back to
 ## the street the row is for holds the row itself, and each width has its one copy in the row's cache.
 func _fit_to_its_street() -> void:
-	_shut_ground = null
+	_forget_its_ground()
 	if _declared:
 		_def = _declared.on_the_street_at(_position)
 
@@ -299,7 +301,7 @@ func _fit_to_its_street() -> void:
 ## lorry in and heads a parked van along its street, the region planner sets a door body's axis.
 func face(direction: Vector2) -> void:
 	_facing = direction
-	_shut_ground = null
+	_forget_its_ground()
 
 ## Gives it the role a judge decided (`StreetInvalidation.room()`), which is where it went.
 func give_role(given: GameEnums.BlockerRole) -> void:
@@ -397,23 +399,70 @@ func blocking_radius() -> float:
 	return maxf(_def.obstructs_within(), _def.catch_shuts_within())
 
 ## **The ground it keeps her off where it stands**, what every rule that reads a body asks how far a point is from
-## (`ShutGround`): the rectangle a parked vehicle is solid on, and for every other body the disc it blocks the way with
-## (`blocking_radius()`) where its body stands (`body_at()`). Nothing for a plan with no place or no body.
+## (`ShutGround`): the rectangle a parked vehicle is solid on, a burnt-out car's own in a row that closes a street
+## (`shuts_a_rectangle()`), and for every other body the disc it blocks the way with (`blocking_radius()`) where its body
+## stands (`body_at()`). Nothing for a plan with no place or no body.
 func shut_ground() -> ShutGround:
 	if _shut_ground == null:
 		if not is_placed():
 			return ShutGround.nothing()
-		_shut_ground = ShutGround.rect(BodyStance.of_parked(_def, _position, _facing).parked_ground()) \
-				if is_a_parked_vehicle() else ShutGround.disc(body_at(), blocking_radius())
+		if is_a_parked_vehicle():
+			_shut_ground = ShutGround.rect(BodyStance.by_the_lattice(_def, _position, _facing).parked_ground())
+		elif shuts_a_rectangle():
+			_shut_ground = body_ground()
+		else:
+			_shut_ground = ShutGround.disc(body_at(), blocking_radius())
 	return _shut_ground
+
+func _forget_its_ground() -> void:
+	_shut_ground = null
+	_body_ground = null
+
+## **The ground its body covers where it stands** (`BodyStance.ground_it_covers()`), in the pieces it is solid in:
+## nothing for a plan with no place, for a row with no body and for one that walks.
+func body_ground() -> ShutGround:
+	if _body_ground == null:
+		if not is_placed():
+			return ShutGround.nothing()
+		_body_ground = BodyStance.by_the_lattice(_def, _position, _facing).ground_it_covers() \
+				if stands_still() else ShutGround.nothing()
+	return _body_ground
+
+## **Whether this plan and `other` would stand in each other, one of them a parked vehicle**, which is longer than the
+## spacing the day keeps between two middles (`EventScheduler.EVENT_SPACING_ANY`): the ground of the two bodies overlaps
+## (`body_ground()`), or a vehicle keeps her off where the other's middle stands or its walk sets out, or that walk turns
+## or ends in it. The one
+## question every rule that puts a row down asks of the two together (`StreetInvalidation.room_around()`,
+## `SharedGroundRule`). False where neither is a vehicle, whose middles the spacing holds apart.
+func shares_ground_with(other: EventPlan) -> bool:
+	if not is_a_parked_vehicle() and not other.is_a_parked_vehicle():
+		return false
+	return body_ground().overlaps(other.body_ground()) or _keeps_off(other) or other._keeps_off(self)
+
+## Whether it is a vehicle that `other` stands or sets out at with no room for her, or walks into.
+func _keeps_off(other: EventPlan) -> bool:
+	if not is_a_parked_vehicle():
+		return false
+	var ends := other._ends()
+	if keeps_her_off(ends[0]):
+		return true
+	for i in range(1, ends.size()):
+		if shut_ground().is_within(ends[i], 0.0):
+			return true
+	return false
 
 ## Whether it is a parked vehicle, which keeps her off a rectangle and no disc (`shut_ground()`).
 func is_a_parked_vehicle() -> bool:
 	return _def.body().is_a_vehicle()
 
+## Whether the ground it shuts is a rectangle and no disc: a parked vehicle's, and a burnt-out car's, which lies in a row
+## of them from house to house whose circles would leave a hole between two.
+func shuts_a_rectangle() -> bool:
+	return is_a_parked_vehicle() or _def.body().is_one_of_a_row()
+
 ## Whether she cannot stand at `at` for its body, or for the route it walks.
 func keeps_her_off(at: Vector2) -> bool:
-	if is_a_parked_vehicle():
+	if shuts_a_rectangle():
 		return shut_ground().is_within(at, Tuning.PLAYER_BODY_RADIUS)
 	return distance_from(at) < blocking_radius() + Tuning.PLAYER_BODY_RADIUS
 
@@ -436,6 +485,12 @@ func bounds() -> Rect2:
 	for point in ends:
 		box = box.expand(point)
 	return box
+
+## The box round `bounds()` and the ground its body covers (`body_ground()`): what a question that reads both
+## (`shares_ground_with()` beside a distance) looks for the plans near it by.
+func bounds_with_its_body() -> Rect2:
+	var ground := body_ground()
+	return bounds() if ground.is_empty() else bounds().merge(ground.box())
 
 ## Distance from a point to the nearest part of this event — the point it stands at, or the
 ## nearest point of the route it will travel. A fire engine two streets away that is going

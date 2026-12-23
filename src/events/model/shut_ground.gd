@@ -49,6 +49,30 @@ func is_within(point: Vector2, reach: float) -> bool:
 			return true
 	return false
 
+## **Whether any of it lies on `other`**: false where the two only touch.
+func overlaps(other: ShutGround) -> bool:
+	for ground in _rects:
+		if other._reaches_into(ground):
+			return true
+	for ground in other._rects:
+		if _reaches_into(ground):
+			return true
+	for one in _discs:
+		for theirs in other._discs:
+			if Vector2(one.x, one.y).distance_to(Vector2(theirs.x, theirs.y)) < one.z + theirs.z:
+				return true
+	return false
+
+func _reaches_into(ground: Rect2) -> bool:
+	for mine in _rects:
+		if mine.intersects(ground):
+			return true
+	for one in _discs:
+		var middle := Vector2(one.x, one.y)
+		if middle.distance_to(middle.clamp(ground.position, ground.end)) < one.z:
+			return true
+	return false
+
 ## The box round everything within `reach` of it; no area where there is none.
 func box(reach := 0.0) -> Rect2:
 	var all: Array[Rect2] = _rects.duplicate()

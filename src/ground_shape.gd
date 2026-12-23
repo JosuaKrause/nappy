@@ -6,11 +6,10 @@ extends RefCounted
 ##
 ## A shape is a **spine** plus a **radius**: the spine is either a point or a segment of
 ## half-length along local +X, and the radius is the rounding around it. That gives a disc
-## (point spine) and a capsule (segment spine). **A third kind, a rectangle, exists only because
-## a building's footprint is one** — its half extents, an axis-aligned box in the object's own
-## frame — and nothing else in the game uses it: every other obstructing thing reduces to a
-## point or a band, which is why `band()` below still hands out only those two. There is still
-## no polygon.
+## (point spine) and a capsule (segment spine). **A third kind, a rectangle, is a building's
+## footprint and a parked vehicle's** (`BodySpec.vehicle()`) — its half extents, a box in the object's
+## own frame. Every other obstructing thing reduces to a point or a band, which is why `band()` below
+## hands out only those two. There is no polygon.
 ##
 ## **The excitement field is the Minkowski sum of this datum and a kernel** — `field_distance()`
 ## and `field_outline()` below, read by an event's field (`EventInstance.field_at()`), a crowd
@@ -76,9 +75,8 @@ static func segment(half_length_in: float, radius_in: float) -> GroundShape:
 	shape._kind = Kind.SEGMENT
 	return shape
 
-## A rectangle shape: `half_extents_in` in the object's own frame — a building's footprint, halved.
-## The only caller today is `Building`; nothing else in the game has a footprint that is not
-## already a point or a band.
+## A rectangle shape: `half_extents_in` in the object's own frame — the footprint of a building
+## (`Building`) or of a vehicle (`VehicleFootprint.shape()`), halved.
 static func rect(half_extents_in: Vector2) -> GroundShape:
 	var shape := GroundShape.new(0.0, 0.0)
 	shape._kind = Kind.RECT
