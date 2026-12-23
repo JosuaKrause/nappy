@@ -797,12 +797,38 @@ const WHEELS_BEHIND_THE_BODY: Array[String] = [
 	"events/lorry_front_wheels", "events/lorry_back_wheels",
 ]
 
+## The fire engine's lamps (`VehicleLamps`), each with the views of `FIRE_ENGINE_BY_VIEW` it is
+## seen in: the two on each front corner of the roof from everywhere, the two in the middle of its front
+## edge and the two over the headlights from in front, the pairs at its back from the side and from behind.
+## `fire_engine_lamp()` names its picture.
+const FIRE_ENGINE_LAMPS := {
+	&"1": ["front", "back", "side", "front_diagonal", "back_diagonal"],
+	&"2": ["front", "back", "side", "front_diagonal", "back_diagonal"],
+	&"3": ["front", "back", "side", "front_diagonal", "back_diagonal"],
+	&"4": ["front", "back", "side", "front_diagonal", "back_diagonal"],
+	&"m_left": ["front", "front_diagonal"],
+	&"m_right": ["front", "front_diagonal"],
+	&"front_left": ["front", "front_diagonal"],
+	&"front_right": ["front", "front_diagonal"],
+	&"rear_red": ["back", "side", "back_diagonal"],
+	&"rear_blue": ["back", "side", "back_diagonal"],
+}
+
 ## The pictures of the model `look` is drawn from while it drives, or null for a look that is drawn another way: the row
 ## of the vehicles' table for it (`VehicleKit.driving_as()`). Everything below that asks a table about a vehicle asks
 ## this one first. A vehicle that gets a model leaves the tables of drawings above.
 static func modelled_vehicle(look: EventDef.Look) -> ModelledVehicle:
 	var kit := VehicleKit.driving_as(look)
 	return ModelledVehicle.new(kit) if kit != null else null
+
+## The fire engine's `lamp` while it shines, laid over its picture of `view` on the same canvas, or empty
+## where that view does not show it.
+static func fire_engine_lamp(lamp: StringName, view: String) -> String:
+	var views: Array = FIRE_ENGINE_LAMPS[lamp]
+	if view not in views:
+		return ""
+	var picture: String = FIRE_ENGINE_BY_VIEW[view]
+	return picture + "_lamp_" + lamp
 
 ## Whether `look` is a vehicle that rolls: its body rides `WheelBob.lift()` over wheels of their own
 ## that stay on the ground (`EventLook.current_bob()`), and those of one rendered from a model turn
@@ -1325,6 +1351,9 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect(sources, [BARRIER_SEGMENT, BARRIER_SEGMENT_VERTICAL, BARRIER_END])
 		EventDef.Look.FIRE_ENGINE:
 			_collect_views(sources, [FIRE_ENGINE_BY_VIEW, FIRE_ENGINE_WHEELS_BY_VIEW])
+			for lamp: StringName in FIRE_ENGINE_LAMPS:
+				for view: String in FIRE_ENGINE_LAMPS[lamp]:
+					_collect(sources, [fire_engine_lamp(lamp, view)])
 		EventDef.Look.BURNING_BUILDING:
 			# The flame of a fire that burns where it stands. What burns on a building's front is
 			# the front's own size and not a picture's on its feet, so `BuildingFire.LOOPS` lists it.

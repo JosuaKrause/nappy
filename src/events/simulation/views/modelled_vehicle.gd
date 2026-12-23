@@ -7,8 +7,7 @@ extends RefCounted
 ## badge, its measurements and its bob included: the next one hands over its pictures here and adds
 ## no branch anywhere.
 ##
-## **None of them is mirrored.** A vehicle is not the same on both sides (the police car's light bar
-## is blue on its right and red on its left), so the west has pictures of its own, named by the way
+## **None of them is mirrored.** The light falls on it from one side, so the west has pictures of its own, named by the way
 ## the vehicle heads (`GroundShadow.WAYS`, in the order of `EightDirection`'s sectors).
 ##
 ## **Its pictures and their numbers are a row of `VehicleKit`**, the one table of the modelled vehicles, and how large it
@@ -38,6 +37,15 @@ func body(sector: int) -> String:
 func wheels(sector: int, travelled: float) -> String:
 	return _kit.wheels(GroundShadow.WAYS[sector], travelled)
 
+## Whether the lamp `named` is seen on it heading along `sector`.
+func shows_lamp(sector: int, named: StringName) -> bool:
+	return _kit.shows_lamp(GroundShadow.WAYS[sector], named)
+
+## The lamp `named` while it shines, with the light round it, to be laid over `body()` on the same foot:
+## its canvas is higher and wider than the body's, by the same on both sides.
+func lamp(sector: int, named: StringName) -> String:
+	return _kit.lamp(GroundShadow.WAYS[sector], named)
+
 ## The long shadow it casts heading along `sector`, a picture of the shadow page.
 func shadow(sector: int) -> StringName:
 	return _kit.shadow(GroundShadow.WAYS[sector])
@@ -64,8 +72,8 @@ func icon_wheels() -> String:
 func standing_size() -> Vector2:
 	return VehicleFootprint.seen_from_the_side(StringName(_kit.name()))
 
-## Every picture of it the street shows, shadows aside: the body and each picture its wheels roll
-## through, eight ways.
+## Every picture of it the street shows, shadows aside: the body, each picture its wheels roll
+## through and each lamp that is seen, eight ways.
 func pictures() -> Array[String]:
 	var all: Array[String] = []
 	for sector in GroundShadow.WAYS.size():
@@ -74,4 +82,7 @@ func pictures() -> Array[String]:
 			var rolled := wheels(sector, step * RollingWheels.STEP)
 			if rolled not in all:
 				all.append(rolled)
+		for named in _kit.lamps():
+			if shows_lamp(sector, named):
+				all.append(lamp(sector, named))
 	return all

@@ -195,7 +195,6 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/player/stroller.gd", "_redirect_along_a_flight"): HEADING,
     ("src/player/stroller.gd", "shove"): BODY,
     ("src/resistance/contact_point.gd", "overlaps_the_ellipse"): BODY,
-    ("src/resistance/contact_point.gd", "touches_the_body"): HOLD,
     ("src/resistance/contact_point.gd", "would_complete_at"): BODY,
     ("src/resistance/cordon_officer.gd", "_quarter"): HEADING,
     ("src/resistance/cordon_stringer.gd", "at"): ORDER,

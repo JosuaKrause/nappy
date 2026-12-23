@@ -78,6 +78,8 @@ var _ground_point_on_the_shadow := Vector2.ZERO
 var _canvas_margins: Dictionary = {}
 var _doors: Dictionary[String, Array] = {}
 var _people: Dictionary[String, Array] = {}
+## Each lamp of `VehicleLamps` it has a picture of, with the ways that show it.
+var _lamps: Dictionary[StringName, Array] = {}
 
 
 func _init(vehicle: String, look_of_it: EventDef.Look, page_of_it: StringName,
@@ -137,7 +139,7 @@ static func _make_all() -> Array[VehicleKit]:
 		# Its side's wheels touch the bottom row of its canvas and every other view ends two rows above its own, as the
 		# crowd's car's do (`CarLook.CANVAS_BOTTOM_MARGIN`).
 		VehicleKit.new("police_car", EventDef.Look.POLICE_CAR, &"events",
-				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(27.0, 24.0))._driving()._in_the_game(),
+				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(27.0, 24.0))._driving()._in_the_game()._with_a_police_cars_lamps(),
 		VehicleKit.new("unmarked_van", unmarked, &"vehicle_unmarked_van",
 				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(95.0, 79.0))._driving() \
 				._with_sliding_doors(Vector2(27.0, 42.0), Vector2(61.0, 42.0), Vector2(4.0, 106.0)),
@@ -261,6 +263,32 @@ func people(way: String) -> Array[Overlay]:
 	var found: Array[Overlay] = []
 	found.assign(_people.get(way, []))
 	return found
+
+
+## The lamps it has pictures of, by their names in `VehicleLamps`.
+func lamps() -> Array[StringName]:
+	return _lamps.keys()
+
+
+## Whether the lamp `named` is seen on it heading `way`.
+func shows_lamp(way: String, named: StringName) -> bool:
+	return _lamps.has(named) and way in _lamps[named]
+
+
+## The lamp `named` while it shines, with the light round it, to be laid over `body()` on the same foot: its canvas is
+## higher and wider than the body's, by the same on both sides.
+func lamp(way: String, named: StringName) -> String:
+	return "%s_%s" % [body(way), named]
+
+
+## The bar on its roof is seen from everywhere, the two lamps in its grille from in front.
+func _with_a_police_cars_lamps() -> VehicleKit:
+	for named: StringName in [&"bar_1_blue", &"bar_1_white", &"bar_2_red", &"bar_2_white", &"bar_3_red", &"bar_4_red",
+			&"bar_4_white", &"bar_5_blue", &"bar_5_white"]:
+		_lamps[named] = EIGHT_WAYS
+	for named: StringName in [&"grille_left", &"grille_right"]:
+		_lamps[named] = ["south-east", "south", "south-west"]
+	return self
 
 
 func _driving() -> VehicleKit:

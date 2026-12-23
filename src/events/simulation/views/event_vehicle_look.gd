@@ -4,11 +4,60 @@ extends EventLook
 ## fire engine and the unmarked van, drawn over their own bodies on wheels that stay on the ground),
 ## and the stationary wrecks, the moving van and the repair van at its manhole.
 
+## One lamp that shines, as it is laid: its picture, its foot, whether it is mirrored and how brightly it shines.
+class Lit:
+	extends RefCounted
+	var _picture: String
+	var _foot: Vector2
+	var _mirrored: bool
+	var _brightness: float
+
+	func _init(picture: String, foot: Vector2, mirrored: bool, brightness: float) -> void:
+		_picture = picture
+		_foot = foot
+		_mirrored = mirrored
+		_brightness = brightness
+
+	func stand_on(canvas: CanvasItem, drawer: EventDrawer) -> void:
+		drawer.stand(canvas, _picture, _foot, Vector2.ZERO, _mirrored, Color(1.0, 1.0, 1.0, _brightness))
+
+## The lamps that shine, on a canvas item of their own: a child of the canvas the body is drawn on, so over the
+## body, **with the material a lit street lamp's glass has** (`LampShine.laid_material()`), so dusk and a dark day
+## leave a shining lamp its color while the body, its dark lenses with it, dims. It draws what it was last handed.
+class Shine:
+	extends Node2D
+	## The name it has under its canvas, which is what it is found by.
+	const NODE := ^"Shine"
+	var _drawer: EventDrawer
+	var _lift := Transform2D.IDENTITY
+	var _lamps: Array[Lit] = []
+
+	func _init(drawer: EventDrawer) -> void:
+		_drawer = drawer
+		name = "Shine"
+		material = LampShine.laid_material()
+
+	## Shows `lamps`, lifted by `bob` as the body under them is, and nothing else.
+	func show_lamps(lamps: Array[Lit], bob: float) -> void:
+		_lamps = lamps
+		_lift = Transform2D(0.0, Vector2(0.0, bob))
+		queue_redraw()
+
+	func _draw() -> void:
+		# Told to `Sprites` as well, for a mirrored lamp (`EventLook.draw()`).
+		Sprites.set_base_transform(self, _lift)
+		draw_set_transform_matrix(_lift)
+		for lamp in _lamps:
+			lamp.stand_on(self, _drawer)
+		Sprites.set_base_transform(self, Transform2D.IDENTITY)
+
 ## The pictures of the model this vehicle is drawn from, null for one drawn another way.
 var _modelled: ModelledVehicle
 ## The vehicle a parked row stands as, at its real size (`BodySpec.vehicles()`, the one its plan's place picked), or all
 ## it may be, picked by `EventInstance.picture_variant()`, where no plan placed it; empty for a row that does not stand on its own footprint (`BodySpec.vehicle()`).
 var _parked: Array[VehicleKit] = []
+## The lamps it flashes on a call (`EventInstance.is_on_a_call()`), null for a vehicle with none.
+var _lamps: VehicleLamps
 
 ## Handed, as its event is set up, what every look is handed.
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
@@ -18,6 +67,15 @@ func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDr
 	if body.is_a_vehicle():
 		for named in body.vehicles():
 			_parked.append(VehicleKit.of(named))
+	_lamps = VehicleLamps.of(look.picture())
+
+## With nothing drawn of the event, its lamps go too: they stand on a canvas of their own, which would keep them.
+##
+## Overrides EventLook.draw.
+func draw() -> void:
+	if _lamps != null and _draws_nothing_now():
+		_shine_over(event, [])
+	super()
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
@@ -41,6 +99,15 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_eight_view(EventPictures.FIRE_ENGINE_BY_VIEW, event.facing_now(), canvas, true,
 					{}, false,
 					body_anchor(engine_view))
+			# The side's picture faces west, as `side_faces_west` says above.
+			var shining := _shining_on(canvas)
+			var lit: Array[Lit] = []
+			for lamp in shining:
+				var picture := EventPictures.fire_engine_lamp(lamp, engine_view)
+				if not picture.is_empty():
+					lit.append(Lit.new(picture, body_anchor(engine_view),
+							is_mirrored() != (engine_view == "side"), shining[lamp]))
+			_shine_over(canvas, lit)
 		EventDef.Look.ICE_CREAM_VAN:
 			# Headed along its street as `DELIVERY_VAN` above is, but `ice_cream_van.svg` is one of
 			# the sources that face east, so no `side_faces_west`.
@@ -96,6 +163,37 @@ func _draw_modelled_vehicle(canvas: CanvasItem) -> void:
 				Vector2(0.0, _ground_line()) - _modelled.ground_point_on_the_shadow())
 	_drawer.stand(canvas, _modelled.body(_view_sector), at)
 	_drawer.stand(canvas, _modelled.wheels(_view_sector, event.path_travelled()), at + back_down)
+	var shining := _shining_on(canvas)
+	var lit: Array[Lit] = []
+	for lamp in shining:
+		if _modelled.shows_lamp(_view_sector, lamp):
+			lit.append(Lit.new(_modelled.lamp(_view_sector, lamp), at, false, shining[lamp]))
+	_shine_over(canvas, lit)
+
+## Lays `lit` over what `canvas` draws of it, on the `Shine` under that canvas, made for the first lamp that
+## shines there: the event's own canvas, or the lost day's copy of it.
+func _shine_over(canvas: CanvasItem, lit: Array[Lit]) -> void:
+	var shine := canvas.get_node_or_null(Shine.NODE) as Shine
+	if shine == null:
+		if lit.is_empty():
+			return
+		shine = Shine.new(_drawer)
+		canvas.add_child(shine)
+	shine.show_lamps(lit, current_bob())
+
+## The lamps to lay over it on `canvas` now, and how brightly each shines: none while it is on no call,
+## and none on the canvas its rim is traced on (`EntityHalo`), since the light round a lamp is not part
+## of the vehicle's silhouette. Its copy on the lost day has them, standing as they stood.
+func _shining_on(canvas: CanvasItem) -> Dictionary[StringName, float]:
+	if _lamps == null or canvas is EntityHalo or not event.is_on_a_call():
+		return {}
+	return _lamps.shining_at(event.clock())
+
+## Overrides EventLook._lamps_in_key.
+func _lamps_in_key() -> int:
+	if _lamps == null or not event.is_on_a_call():
+		return 0
+	return _lamps.drawing_at(event.clock())
 
 ## A vehicle rendered from a model rides the bob of its wheels with spokes (`RollingWheels.lift()`),
 ## which moves where the wheels take a step and nowhere between, and is back down on them the tick it

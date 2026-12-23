@@ -61,6 +61,8 @@ var approaching_at := 0.0
 ## Whether it moves along a route of its own (`moves()`) and whether it drives (`drives()`).
 var travels := false
 var is_a_car := false
+## Whether it is a car on a call (`is_on_a_call()`).
+var on_a_call := false
 ## What its row says of its field: its peak (`peak()`), how long one beat of its pulse lasts
 ## (`pulses_every()`), how long its telegraph lasts (`telegraphs_for()`), how far its core
 ## reaches (`core_within()`) and the rate it emits now (`current_intensity()`).
@@ -183,6 +185,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.approaching_at = instance.approach_speed()
 	fake.travels = instance.moves()
 	fake.is_a_car = instance.drives()
+	fake.on_a_call = instance.is_on_a_call()
 	fake.field_peak = instance.peak()
 	fake.pulse_length = instance.pulses_every()
 	fake.telegraph_length = instance.telegraphs_for()
@@ -348,6 +351,10 @@ func moves() -> bool:
 ## Overrides EventInstance.drives.
 func drives() -> bool:
 	return is_a_car
+
+## Overrides EventInstance.is_on_a_call.
+func is_on_a_call() -> bool:
+	return on_a_call
 
 ## Overrides EventInstance.peak.
 func peak() -> float:

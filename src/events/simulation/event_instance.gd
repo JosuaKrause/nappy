@@ -993,6 +993,14 @@ func is_quiet_for_its_man() -> bool:
 	var investigation := _composed.investigation()
 	return investigation != null and investigation.is_quiet_for_its_man()
 
+## **Whether it is a car on a call** (`EventDef.answers_a_call()`), which is when the lamps on its roof
+## flash: standing at its scene included, and no longer once it leaves.
+func is_on_a_call() -> bool:
+	if is_gone() or is_on_its_way_out():
+		return false
+	var investigation := _composed.investigation()
+	return _def.answers_a_call(investigation != null and investigation.stands_for_her())
+
 ## How many men this vehicle has stopped for and still owes (`EventInvestigation`). Read by
 ## `EventsAhead.let_the_officers_out()`.
 func officers_owed() -> int:
