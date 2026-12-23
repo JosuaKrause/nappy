@@ -10,15 +10,15 @@ you like, and a short walk from her door:
 - The market stall whose seller calls out, with the arrow to the far sidewalk: on the same day, west along her street to the first corner. Stand there, and the striped crosswalk with its arrow follows.
 - Crossing the street where a body shuts the sidewalk: `tools/run.sh --seed 4242 --day 4 --invincible`, down the steps and east past the first corner to the cafe tables, and on into them: the diners' bubble, then the striped crosswalk. On a street running up, any body that shuts her sidewalk shows the arrow lying the other way.
 - Turning back: `tools/run.sh --seed 4242 --day 3 --invincible`, down the steps to the curb side of the sidewalk and west past the first corner, into the moving van head on: the van with the U-turn arrow. Walked into from nearer the houses, the bubble has the van and no arrow. Against a road closure's fence, which the days have further out, press from the junction's box.
-- Keeping off a noise, the sound lines beside the thing under the amber caret: `tools/run.sh --seed 4242 --day 2 --invincible`, down the steps and west along her street, about twelve seconds of walking, until the two crashed cars come into view.
-- The checkpoint hut she may walk through: `tools/run.sh --seed 4242 --day 9 --invincible`, down the steps, straight on across her street to the far sidewalk, east to the first corner and then north up the side street into the hut. The bubble is up for a second or two, since the hut holds her soon after it comes into view; walking east along her own sidewalk into the hut brings none.
+- Keeping off a noise, the sound lines beside the thing: `tools/run.sh --seed 4242 --day 5 --invincible`, down the steps and east along her sidewalk to the first corner, and stop as soon as the bubble goes up: a market stall with the sound lines beside it, for the seller who calls out. Stopping there, the bubble stays for a few seconds.
+- The checkpoint hut she may walk through: `tools/run.sh --seed 4242 --day 9 --invincible`, down the steps, straight on across her street to the far sidewalk and east to the first corner. The chalk mark's bubble, the paper boat, goes up on the way: wait at the corner until it has gone, a few seconds. Then north onto the crosswalk across her street, and stop as soon as the hut's bubble goes up. Walking on into the hut takes it down within two seconds, and walking east along her own sidewalk into the hut brings none.
 
 The pictures of the bubbles are in `docs/evidence/speckled-egret-signs-2026-11-29/`, taken on an older city, so the streets in them are others.
 
 **Where to look.** The "?" beside the paper boat in the ink of the cloud's outline: does it read as
 an invitation to go and see the mark on the alley's floor, and does the boat in ink match the
-chalk one on the ground? The three amber arcs beside the crashed cars: do they read as a noise, in the
-amber of the caret over the thing in the street? And the other bubbles, whose pictures keep their
+chalk one on the ground? The three amber arcs beside the day 5 market stall: do they read as a noise, in the
+amber of the caret the game draws over a noisy thing? And the other bubbles, whose pictures keep their
 size in a cloud ten pixels wider: do they sit well in it, or does the wider cloud cover too much of the
 street?
 
@@ -47,6 +47,6 @@ tree on its own or the crosswalk with none?
 
 **Proposed, not asked for, each open to the player's overturn:** the arrow laid on the crosswalk (the alternative the player named is a symbol for switching sides, not built as a fallback since the look sheet read), the picture's direction from the street and not from her heading; one cloud for every bubble, a sign
 beside the picture instead of a frame or a tint per purpose; the "?" and the sound lines as the only
-signs and the two blue arrows (the U-turn beside a picture, the slim one on the crosswalk; the way to the park carries none); no "!" and no caret inside a bubble; the bubble's overall size (the frame is 66 by 46, ten pixels wider than before so a wide
+signs and the two blue arrows (the U-turn beside a picture; the slim one on the crosswalk, and beside the tree of the way to the park); no "!" and no caret inside a bubble; the bubble's overall size (the frame is 66 by 46, ten pixels wider than before so a wide
 barrier is not cut to 18 pixels beside a sign; the alternative is a frame half as large again, which reads every picture clearer and covers about 2.6 by 2.1 tiles of the street ahead of her instead of 1.75 by 1.4); a picture too wide for a scale of 0.4 is cut to its middle (the alternative is shrinking it to a smudge); going the wrong way shows the park tree beside the U-turn arrow (the alternative is the arrow alone, or a picture of its own); turning back shows the barrier she is against, whatever it is, and the closure's barrier with its sign at a road closure (the alternative is that one picture for every dead end); the chalk mark in the ink of the outline, laid twice,
 where the alternative is chalk white with an ink edge; the sound lines in the amber of the caret.
