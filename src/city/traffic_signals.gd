@@ -10,10 +10,12 @@ extends RefCounted
 ##
 ## Two things follow from that and neither is decoration:
 ##
-## - **Traffic on a main road does not give way at a zebra.** The paint is still there and it is
-##   still where a person on that road is meant to be, but what stops the cars is the light:
-##   `CrosswalkWish` makes the crosswalk hers from her green, and a car asks that of its way
-##   (`WayPastHer`).
+## - **Traffic along a main road gives way at a crosswalk on her green, not for her standing there.** The paint is
+##   still where a person on that road is meant to be, and the light says when it is hers: from the green of the
+##   street that crosses it, and, once she is on the road with it, until she is at a curb again. With the power out
+##   it is never hers there against a car that drives along. A car that turns onto the main road gives way to her
+##   whatever the light says, and none that stands sets off into her. `CrosswalkWish` says when a crosswalk is
+##   hers, `WayPastHer` what that means to a car.
 ## - **The clock is simulated, and it starts again with the day.** Running off wall time would
 ##   make a run irreproducible from its seed, and *not* resetting at dawn breaks the same thing
 ##   one step along: two attempts at the same day would find the same cars at different lights
@@ -177,6 +179,13 @@ func green_for(junction: Vector2i, vertical: bool) -> bool:
 	var main := main_arm_is_vertical(junction) == vertical
 	var phase := _phase_of(junction)
 	return phase == Phase.MAIN_GREEN if main else phase == Phase.SIDE_GREEN
+
+## **Whether the walk over the main road at a junction is open to people on foot**: while the street that crosses it has
+## its green, which is while the main road's cars are held. What the light for people on foot shows (`WalkLight`). It
+## closes with that green and not when the cars go: they stand on through the amber, which is the time somebody who set
+## out in the last moment has to get over. Never open with the power out.
+func walk_is_open(junction: Vector2i) -> bool:
+	return is_signalled(junction) and green_for(junction, not main_arm_is_vertical(junction))
 
 ## In how many seconds one arm of a junction has green next: nothing while it has, and never (`INF`) where no light
 ## decides. What a car that comes to a crosswalk she waits at for her light has to know before the light changes

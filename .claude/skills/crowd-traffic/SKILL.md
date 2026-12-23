@@ -133,14 +133,15 @@ code loads.
 of every turn, and where a light decides not for standing there at all. `CrosswalkWish` is the one answer, followed by the
 crowd once a tick and read by the crowd's cars and the events'. **It holds no car for good for somebody who stands on the
 sidewalk, and always one for somebody on the road.** With her stroller turned to the road and out over the curb she is on it,
-and the cars wait for as long as she stands.
+and the cars wait for as long as she stands (inbox #2601 in misty-hare).
 
 **A car goes by somebody who stands at the curb's very edge, and touches her nowhere.** On its lane's line it would: its side
 is under 9 px from the curb. So it keeps over toward the middle inside its own lane (`LaneBerth`, `CarStrategy._keep_over_for()`),
 by what leaves her clear however she turns her stroller and no more than the lane has, steering there and back only while it
 drives; a turn ends as far over. Where its way then leaves her clear and she does not step out, it goes past at its crawl
 (`CarStrategy.CRAWLS_AT`), slow enough to stand if she does (`WayPastHer.of()`). It keeps over for her anywhere along the curb,
-and for no walker of the crowd. **The events' cars do not do this yet**: they have one speed and no berth, so one waits for good
+and for no walker of the crowd. That it passes her there at all, and keeps over away from crosswalks too, is the orchestrator's
+pick, open to the player's overturn (the record golden-pelican-tiny-llama). **The events' cars do not do this yet**: they have one speed and no berth, so one waits for good
 for her within about a px of the edge. `tests/test_car_past_the_curb.gd` holds the crowd's cars to it.
 
 **Two halves that know nothing of each other, and one question that joins them.** She has **ground she may go over**

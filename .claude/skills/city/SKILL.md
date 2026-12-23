@@ -25,12 +25,15 @@ description: Rules for the city — the lattice and what may change about it, ti
   given the two shares by `--up-the-screen`. A vector's own length is right only at the shipped shares, so nothing shows a
   reader left on it. `tools/check_ground_lengths.py` holds it, with a table of what stays the screen's px (a body, the
   view, a picture) and the files still to convert.
-- **The street trees and the crossings' lamps are asked of the map's fixtures** (`WorldMap.fixtures()`, `CityFixtures`; a precinct's posts are in
-  `CityMap.index_posts()`'s record and the main road's traffic lights are drawn where `TrafficSignals.heads()` says): which there are, the tiles the day is refused for them, the streets that have one, the nearest to a
+- **The street trees, the crossings' lamps and the main road's lights are asked of the map's fixtures** (`WorldMap.fixtures()`, `CityFixtures`; a precinct's posts are in
+  `CityMap.index_posts()`'s record; the traffic lights stand where `TrafficSignals.heads()` says): which there are, the tiles the day is refused for them, the streets that have one, the nearest to a
   place. A lamp stands in a junction's box and is on no street (`Fixture.is_on_a_street()`). Only that object asks a placer (`StreetTrees.planted()`,
   `StreetFixturePlan.laid_on()`), once, when the map is finished (`CityMap.lay_fixtures()`);
   whatever changes what stands after that lays them again, and no reader asks a placer past it. **A kind is laid by the game
   when `FixtureKinds.laid()` names it**; its place is settled either way, so a suite hands `lay_fixtures()` the kinds it asks about.
+- **Where a park's paths, its open place and its playground lie, and where a bench may stand, are asked of its layout**
+  (`CityMap.park_layout()`, `ParkLayout`), worked out once from the lot and the seed: the paths first, everything else beside
+  them. Whatever comes to stand in a park asks it (`is_clear()`) before it is placed.
 - **Which route cell a tile is in, and how big that cell is, are asked of `CityMap.route_cells()`**:
   a cell is one band of the lattice (`RouteCells`), so its tiles all lie in the same band of a street each way, or in the same block; whether they can be walked is asked tile by tile.
 - **Every day stays winnable**: at least two distinct calm areas stay reachable from home.

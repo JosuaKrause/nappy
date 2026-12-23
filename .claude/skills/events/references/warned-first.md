@@ -44,12 +44,17 @@ pursuer sent from out of her sight (the resistance's trap, the torn poster's man
 - **A pursuer is created with its telegraph still to run**, since its telegraph is its approach —
   except one that arrives chasing (`PursuitSpec.Start.ARRIVES_CHASING`): the resistance's sent
   robber and guard, and a torn poster's pursuer on foot (olive-hedgehog #598).
-- **Where its ground has no place when the warning's time has run, the warning is withdrawn**; a
+- **Where its ground has no place when the warning's time has run, it is asked again each tile she walks, for at
+  most as long once more, and then the warning is withdrawn** (`PendingWarning.tick()`); a
   withdrawn day-3 dog is owed again. **A badge is not to come down with nothing after it**
   (minty-dolphin #852), so a row's place is asked for enough before its badge goes up that the second
   ask has one: the charging dog keeps the line its badge chose
   (`PendingWarning.kept_down_her_heading()`), its line asked to run on open past the place for as far
   as her view can come meanwhile.
+  **A sent pursuer and the fire engine keep their place too**, and no badge goes up where their way to it is shut: the
+  engine its road (`EventSpawner._on_its_road()`), the pursuer his start while it is still one
+  (`SpawnSiting.still_stands()`). **A place she can see is no place**, nor one with a checkpoint between them: his
+  search is asked again whole, never a second set of rules, and with none in that time he is owed (`WarningBoard`).
 - **A row a place sets off** (`EventDef.is_set_off_by_a_place()`: the masked man on the escape's
   stairs, the escape city's explosions) is warned of the moment she comes within its
   `sets_off_within()` of where it starts (`SetOffWatch`; minty-dolphin #852), and created there

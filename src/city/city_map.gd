@@ -100,6 +100,8 @@ var _block_plans := {}
 ## Block coordinate -> BlockLayout. The carves, also fixed at generation. Anchors only, for the
 ## same reason as `_block_plans`: an absorbed block has no ground of its own.
 var _block_layouts := {}
+## How each park asked for so far is laid out (`park_layout()`), by its block.
+var _park_layouts: Dictionary = {}
 ## Anchor block -> the rect of *blocks* its lot spans. Only multi-block lots appear here; a
 ## plain block's lot is itself and is not worth a dictionary entry. See `lot_blocks()`.
 var _zone_rects := {}
@@ -635,6 +637,20 @@ func blocks_with_plans() -> Array:
 func layout_of(block: Vector2i) -> BlockLayout:
 	return _block_layouts.get(block)
 
+## **How the park of the lot anchored at `block` is laid out**: its paths, its playground, and where they leave room. Worked out
+## the first time it is asked, which is while the generator carves the block, and the same object from then on; a playground
+## the block was given otherwise (an authored scene's) stays where it is. Asked of a block that is or begins as a park; null for
+## one without open ground.
+func park_layout(block: Vector2i) -> ParkLayout:
+	if not _park_layouts.has(block):
+		var layout := layout_of(block)
+		if layout == null or not layout.has_open_ground():
+			return null
+		var none: Array[ParkLayout.Entrance] = []
+		_park_layouts[block] = ParkLayout.new(grid(), layout.open_ground(), hash("park_layout:%d:%d:%d" % [city_seed(), block.x,
+				block.y]), none, ParkLayout.Style.SWINGING, ParkLayout.SAND, layout.playground_rect())
+	return _park_layouts[block]
+
 ## The blocks that have a layout (`_block_layouts`).
 func blocks_with_layouts() -> Array:
 	return _block_layouts.keys()
@@ -879,6 +895,7 @@ func plan_of(block: Vector2i) -> BlockPlan:
 ## Gives `block` its carves (`_block_layouts`).
 func carve_block(block: Vector2i, layout: BlockLayout) -> void:
 	_block_layouts[block] = layout
+	_park_layouts.erase(block)
 
 ## Records a plaza (`_square_rects`).
 func add_square(rect: Rect2i) -> void:
@@ -1086,6 +1103,8 @@ func copy() -> CityMap:
 		twin._block_plans[block] = (_block_plans[block] as BlockPlan).copy()
 	for block: Vector2i in _block_layouts:
 		twin._block_layouts[block] = (_block_layouts[block] as BlockLayout).copy()
+	# The parks' own layouts are shared: nothing writes one once it is made.
+	twin._park_layouts = _park_layouts.duplicate()
 	twin._zone_rects = _zone_rects.duplicate()
 	twin._zone_anchor = _zone_anchor.duplicate()
 	twin._absent_segments = _absent_segments.duplicate()

@@ -11,6 +11,7 @@ const StreetMap := preload("res://tests/fixtures/street_map.gd")
 
 func run(t: TestRunner) -> void:
 	_test_a_dark_junction_is_negotiated(t)
+	_test_a_walk_over_the_main_road_is_open_on_the_side_green(t)
 	_test_amber_is_a_clearance_period(t)
 	_test_the_cycle_is_timed_by_the_streets_that_cross_the_spine(t)
 	_test_the_seconds_to_a_green_are_the_ones_until_it_comes(t)
@@ -37,6 +38,37 @@ func _test_a_dark_junction_is_negotiated(t: TestRunner) -> void:
 	t.check(not signals.is_signalled(junction),
 			"a dark one is left to the crowd's own give-way, the same as a side street's")
 	t.check(signals.has_lights(junction), "though its lights still stand there")
+
+## **The walk over the main road is open exactly while the side street has its green**, over two cycles: so never while the
+## main road's cars may go, and shut again a road's walk before they may, so that somebody who set out in the last moment
+## of it is across. Never with the power out, and nowhere but on the main road.
+func _test_a_walk_over_the_main_road_is_open_on_the_side_green(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var signals := TrafficSignals.new(map)
+	var junction := Vector2i(map.main_road_corridor(), 1)
+	var road := map.lattice().streets(true).road_px()
+	var step := 0.05
+	var was_open := false
+	var shut_for := INF
+	var opened := 0
+	var wrong := 0
+	for tick in 1000:
+		var open := signals.walk_is_open(junction)
+		if open != signals.green_for(junction, false):
+			wrong += 1
+		opened += 1 if open and not was_open else 0
+		shut_for = 0.0 if open else shut_for + step
+		if signals.green_for(junction, true) and shut_for < road / Tuning.WALK_SPEED:
+			wrong += 1
+		was_open = open
+		signals.advance(step)
+	t.check(opened >= 2, "the walk opens once a cycle (%d times)" % opened)
+	t.check(wrong == 0, "with the side street's green, and shut a road's walk before the cars go (%d ticks wrong)" % wrong)
+	t.check(not signals.walk_is_open(junction + Vector2i(1, 0)), "no walk off the main road is a light's to open")
+	while not signals.walk_is_open(junction):
+		signals.advance(step)
+	signals.use_power(false)
+	t.check(not signals.walk_is_open(junction), "and with the power out none is open")
 
 ## **Amber is a clearance period** (the crowd-traffic skill's signals contract): the arm that is
 ## losing its green shows amber, and the crossing arm stays red through it, so a car that was too

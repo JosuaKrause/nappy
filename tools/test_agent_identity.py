@@ -818,14 +818,15 @@ class ManifestCallbackTests(unittest.TestCase):
 
 class CliHelpAndSubcommandTests(unittest.TestCase):
     def run_tool(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
-            [sys.executable, str(Path(__file__).with_name("agent-identity.py")), *args],
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            text=True,
-            timeout=15,
-            env={**os.environ, "NAPPY_AGENTS_DIR": tempfile.mkdtemp()},
-        )
+        with tempfile.TemporaryDirectory() as agents:
+            return subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("agent-identity.py")), *args],
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                timeout=15,
+                env={**os.environ, "NAPPY_AGENTS_DIR": agents},
+            )
 
     def test_top_level_help_exits_zero_and_lists_all_three_subcommands(self) -> None:
         for flag in ("--help", "-h"):
