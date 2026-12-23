@@ -144,6 +144,10 @@ FILES: dict[str, str] = {
     "src/city/traffic_signals.gd": "model",
     "src/city/shut_lanes.gd": "data",
     "src/city/street_fixture_plan.gd": "model",
+    # one sidewalk of one street between two crossings, in px: a value over the lattice
+    "src/city/street_side.gd": "data",
+    # which sides have a spot for the things with a body, and what each holds: a placer over the map
+    "src/city/street_spots.gd": "model",
     "src/city/street_lane.gd": "data",
     "src/city/city_sizes.gd": "data",
     "src/city/street_lattice.gd": "data",

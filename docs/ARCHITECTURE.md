@@ -124,13 +124,19 @@ src/
 	                      the finished map, which holds it and hands it out; the drawing, the closures, the
 	                      seals, the masts' sites and the ground a row is offered ask it (CityFixtures)
 	fixture.gd            one of those things: its kind, its place, its tile, its street or that it stands in a
-	                      crossing, the way it faces and how far round it the day is refused (Fixture)
+	                      crossing, its foot, its body or none, what it hides, the way it faces and how far
+	                      round it the day is refused (Fixture)
 	fixture_kinds.gd      what each kind of street fixture is, one row a kind: its foot, how far behind the road
-	                      it stands, its pictures and its long shadow (FixtureKinds)
+	                      it stands, its body, its pictures and its long shadow, and which kinds the game lays
+	                      (FixtureKinds)
+	street_side.gd        one sidewalk of one street between two crossings, in px: its tiles counted from either
+	                      end and a foot laid behind its road (StreetSide)
 	street_trees.gd       where the street trees stand, from the city's seed: a placer the fixtures
 	                      ask once (StreetTrees)
-	street_fixture_plan.gd  where the lamps at the crossings stand, from the city's seed: the other placer
-	                      (StreetFixturePlan)
+	street_fixture_plan.gd  where every lamp and light of the streets stands, from the city's seed: the other
+	                      placer (StreetFixturePlan)
+	street_spots.gd       which sides have a spot for the things with a body and what each holds, asked by
+	                      that plan (StreetSpots)
 	fixture_sprite.gd     one street fixture drawn: its picture by its foot and its long shadow (FixtureSprite)
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
 	                      that lasts: each walk's junctions and park, the blocks kept plain and the
@@ -1540,7 +1546,8 @@ screen's, with its reason.
 and the main road's traffic lights are the city's). The map lays it once when
 it is finished (`CityMap.lay_fixtures()`, called by the generator, by `CityMap.restored()` and by the scene recipes' city
 builder after it changes the trees) and `WorldMap.fixtures()` hands it out, one that holds nothing on a map that is no city.
-It asks each placer once (`StreetTrees.planted()`, `StreetFixturePlan.lamps_at_crossings()`) and no reader asks a placer.
+It asks each placer once (`StreetTrees.planted()`, `StreetFixturePlan.laid_on()`) for the kinds it is told to lay, the game's
+own (`FixtureKinds.laid()`) or the ones a suite or a probe hands to `lay_fixtures()`, and no reader asks a placer.
 A street fixture's sizes and pictures are one row of `FixtureKinds` (data layer), which its placer sites it by and its
 `FixtureSprite` (world layer) draws it by; a fixture in a junction's box says it is on no street. Whether a standing body reaches over a lamp's foot is asked of it in px (`has_a_foot_under()`),
 by `FixtureGroundRule` (model layer) alone, which the day's placement asks of every plan and the resistance's

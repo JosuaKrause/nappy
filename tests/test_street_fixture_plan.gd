@@ -1,5 +1,7 @@
 extends RefCounted
-## **Where a lamp stands at a crossing** (`StreetFixturePlan`), asked of maps of nothing but their streets
+## **Where the lamps and the lights stand** (`StreetFixturePlan`): a lamp at a crossing, the main road's lamps, the
+## lights for people on foot and the lamps of the sides, and that a kind left out moves no other; the spots are
+## `tests/test_street_spots.gd`'s. Asked of maps of nothing but their streets
 ## (`StreetMap.full()`), on which a case takes a street out, lays a precinct, lays the tutorial's ground or
 ## keeps a scene's own: which crossings have one, at which corner, how far behind the roads and turned
 ## which way. The streets are the game's and, where px are asked for, a lattice whose two directions differ.
@@ -20,6 +22,11 @@ func run(t: TestRunner) -> void:
 	_test_the_same_city_has_the_same_lamps(t)
 	_test_no_lamp_stands_where_the_first_walks_turn(t)
 	_test_a_scenes_own_ground_has_none(t)
+	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets(), Lattices.asked_for({"block": "10x12"})]:
+		_test_a_light_for_people_on_foot_stands_at_each_end_of_a_walk(t, lattice)
+		_test_the_main_road_has_a_lamp_on_each_sidewalk_of_each_block(t, lattice)
+		_test_a_sides_lamp_stands_where_no_tree_and_no_spot_is(t, lattice)
+	_test_a_kind_left_out_moves_no_other(t)
 
 static func _streets(lattice := Lattices.game(), precincts: Array[Vector4i] = []) -> CityMap:
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, precincts, lattice)
@@ -29,7 +36,7 @@ static func _streets(lattice := Lattices.game(), precincts: Array[Vector4i] = []
 ## The lamps of `map` by the junction whose box each stands in, checked to be one to a box.
 static func _by_junction(t: TestRunner, map: CityMap) -> Dictionary[Vector2i, Fixture]:
 	var found: Dictionary[Vector2i, Fixture] = {}
-	for lamp in StreetFixturePlan.lamps_at_crossings(map):
+	for lamp in _of_kind(map, LAMP):
 		var junction := map.lattice().junction_at(lamp.tile())
 		t.check(lamp.kind() == LAMP and not lamp.is_on_a_street() and junction != Vector2i(-1, -1),
 				"the lamp at %s stands in a junction's box and on no street" % lamp.place())
@@ -55,7 +62,7 @@ func _test_every_ordinary_crossing_has_one(t: TestRunner, lattice: StreetLattice
 func _test_a_lamp_stands_behind_both_roads_with_its_arm_over_one(t: TestRunner, lattice: StreetLattice) -> void:
 	var map := _streets(lattice)
 	var ways := {}
-	for lamp in StreetFixturePlan.lamps_at_crossings(map):
+	for lamp in _of_kind(map, LAMP):
 		var box := lattice.grid().rect_of(lattice.box_rect(lattice.junction_at(lamp.tile())))
 		var middle := box.get_center()
 		var out := lamp.place() - middle
@@ -171,4 +178,77 @@ static func _with_the_tutorial(east: bool, south: bool) -> CityMap:
 func _test_a_scenes_own_ground_has_none(t: TestRunner) -> void:
 	var map := _streets()
 	map.keep_dawn_ground()
-	t.check(StreetFixturePlan.lamps_at_crossings(map).is_empty(), "a scene lays only what it lists")
+	t.check(_of_kind(map, LAMP).is_empty(), "a scene lays only what it lists")
+
+static func _every_kind() -> Array[Fixture.Kind]:
+	var every: Array[Fixture.Kind] = []
+	every.assign(Fixture.Kind.values())
+	return every
+
+static func _of_kind(map: CityMap, kind: Fixture.Kind) -> Array[Fixture]:
+	return StreetFixturePlan.laid_on(map, [] as Array[Fixture], [kind] as Array[Fixture.Kind])
+
+## Four to a crossing of the main road, each 6 px behind both roads and turned to whoever comes over the main road, and
+## 8 px and more from the crossing's traffic lights.
+func _test_a_light_for_people_on_foot_stands_at_each_end_of_a_walk(t: TestRunner, lattice: StreetLattice) -> void:
+	var map := _streets(lattice)
+	var lights := _of_kind(map, Fixture.Kind.WALK_LIGHT)
+	var heads := _of_kind(map, Fixture.Kind.TRAFFIC_LIGHT)
+	t.check(lights.size() == 4 * StreetNetwork.junction_count().y and heads.size() == TrafficSignals.new(map).heads().size(),
+			"four at each crossing of the main road (%d), beside its %d heads" % [lights.size(), heads.size()])
+	for light in lights:
+		var junction := lattice.junction_at(light.tile())
+		var out := light.place() - lattice.grid().rect_of(lattice.box_rect(junction)).get_center()
+		var behind := out.abs() - Vector2(lattice.up().road_px(), lattice.across().road_px()) * 0.5 - light.foot().size * 0.5
+		t.check(junction.x == StreetMap.MAIN_ROAD and behind.is_equal_approx(Vector2(6, 6))
+				and light.faces() == Vector2i(-1 if out.x > 0.0 else 1, 0),
+				"the light at %s stands between the walk and the road and looks over the main road" % light.place())
+		t.check(not heads.any(func(head: Fixture) -> bool: return head.foot().grow(8.0).intersects(light.foot())),
+				"and 8 px from every traffic light")
+
+## One on each sidewalk of each block, in the fourth tile from one of its ends, its arm over the road.
+func _test_the_main_road_has_a_lamp_on_each_sidewalk_of_each_block(t: TestRunner, lattice: StreetLattice) -> void:
+	var map := _streets(lattice)
+	var sides := {}
+	for lamp in _of_kind(map, Fixture.Kind.SIDE_LAMP):
+		_check_a_sides_lamp(t, lamp)
+		if lamp.street().z == 1 and lamp.street().x == StreetMap.MAIN_ROAD:
+			sides[lamp.side().identity()] = true
+	t.check(sides.size() == 2 * Tuning.CITY_BLOCKS.y, "every side of the main road has one (%d)" % sides.size())
+
+static func _check_a_sides_lamp(t: TestRunner, lamp: Fixture) -> void:
+	var side := lamp.side()
+	t.check((side.stretch(false, 4, 1).encloses(lamp.foot()) or side.stretch(true, 4, 1).encloses(lamp.foot()))
+			and side.curb_lane().encloses(lamp.foot()) and lamp.faces() == side.toward_the_road(),
+			"the lamp at %s stands in the fourth tile from an end, at the curb" % lamp.place())
+
+func _test_a_sides_lamp_stands_where_no_tree_and_no_spot_is(t: TestRunner, lattice: StreetLattice) -> void:
+	var map := _streets(lattice)
+	var tree_side := _of_kind(map, Fixture.Kind.SIDE_LAMP).filter(func(lamp: Fixture) -> bool:
+		return lamp.street().x != StreetMap.MAIN_ROAD)[0] as Fixture
+	var tree := Fixture.new(Fixture.Kind.STREET_TREE, tree_side.place(), tree_side.tile(), tree_side.street(), Vector2.ZERO)
+	var laid := StreetFixturePlan.laid_on(map, [tree] as Array[Fixture], _every_kind())
+	var lamps := 0
+	var spots := {}
+	for fixture in laid:
+		if fixture.body() != null:
+			spots[fixture.side().identity()] = true
+	for fixture in laid:
+		if fixture.kind() == Fixture.Kind.SIDE_LAMP:
+			lamps += 1
+			t.check(not spots.has(fixture.side().identity()) and fixture.side().identity() != tree_side.side().identity(),
+					"the lamp at %s has its side alone" % fixture.place())
+	t.check(lamps > 0 and not spots.is_empty(), "there are lamps (%d) and spots (%d)" % [lamps, spots.size()])
+
+## Every kind is where it is with all of them laid, whichever one is asked for alone.
+func _test_a_kind_left_out_moves_no_other(t: TestRunner) -> void:
+	var map := _streets()
+	var all := StreetFixturePlan.laid_on(map, [] as Array[Fixture], _every_kind())
+	for kind in _every_kind():
+		var alone := _of_kind(map, kind).map(func(fixture: Fixture) -> Rect2: return fixture.foot())
+		var among := all.filter(func(fixture: Fixture) -> bool: return fixture.kind() == kind).map(
+				func(fixture: Fixture) -> Rect2: return fixture.foot())
+		t.check(alone == among, "%s stands where it stands among the others" % Fixture.Kind.find_key(kind))
+	var again := StreetFixturePlan.laid_on(_streets(), [] as Array[Fixture], _every_kind())
+	t.check(again.map(func(fixture: Fixture) -> Rect2: return fixture.foot())
+			== all.map(func(fixture: Fixture) -> Rect2: return fixture.foot()), "and the same city lays the same list")

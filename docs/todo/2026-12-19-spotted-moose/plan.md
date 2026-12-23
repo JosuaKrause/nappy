@@ -48,7 +48,7 @@ Feet are from the pictures' `renders/parts.json` (the box named `under`); a foot
 |---|---|---|---|---|---|---|
 | Street tree (today's; from step 18 linden, acacia, birch) | none | pit 32 by 27, trunk 15 by 9 | on the curb lane's line | its crown (1.4) | about 27, as today | today's six runs; two periods apart |
 | Street lamp | none | 12 by 8 | 18 / 14 | nothing is refused for it | about 125 at corners, 70 on sides, 22 on the main road | below |
-| Traffic light (72 px high) | none | 10 by 6 | as today | nothing | 4 to each of the main road's 12 crossings, as today | `TrafficLight.place_of()` |
+| Traffic light (72 px high) | none | 10 by 6 | as today | nothing | 4 to each of the main road's 12 crossings, as today | `TrafficSignals.heads()` |
 | Light for people on foot (54 px high, so it comes after the taller traffic light) | none | 10 by 6 | 16 / 12 | nothing | 4 to each crossing of the main road | at both ends of each of the two walks over the main road, beside the walk, facing the walker |
 | Hydrant with two posts | one long body | 50 by 10 | 21 / 16 | nothing | 50 | a spot of two tiles, alone |
 | Mailbox | body | 15 by 10 | 22 / 16 | 20 px behind it | 25, one at least in each field of 4 by 4 blocks | a spot |
@@ -126,7 +126,7 @@ All of it is placed once, before any closure, seal, parked vehicle or event of a
 
 | Order | What | Seed |
 |---|---|---|
-| 1 | what stands for the run already: street trees, traffic lights (their places asked of `TrafficSignals`, the model, where `TrafficLight.place_of()` moves in step 5), posts and footings, the alleys' mouths, the ways in | the trees' own, unchanged: `street_tree_runs:<city>` and `street_tree:<city>:<direction>:<line>:<first>:<lane>` |
+| 1 | what stands for the run already: street trees, traffic lights (their places asked of `TrafficSignals`, the model), posts and footings, the alleys' mouths, the ways in | the trees' own, unchanged: `street_tree_runs:<city>` and `street_tree:<city>:<direction>:<line>:<first>:<lane>` |
 | 2 | lights for people on foot | none: from the main road's crossings |
 | 3 | a crossing's lamp | `fixture_lamp:<city>:<crossing>` |
 | 4 | the main road's lamps | `fixture_side_lamp:<city>:<street>:<lane>` |

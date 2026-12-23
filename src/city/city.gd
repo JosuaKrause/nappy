@@ -845,7 +845,7 @@ func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 ## that approach's right, which is where a driver would look for it and where a person waiting to
 ## cross that road is already standing.
 ##
-## `TrafficLight.place_of()` answers the place, measured **from the kerb and not from the frontage**: a
+## `TrafficSignals.heads()` answers the places, measured **from the kerb and not from the frontage**: a
 ## head standing against the frontage is the full width of the footway away from the road it is
 ## talking about, which is a light that has stopped saying which road it means. Half a tile of
 ## pavement out from the carriageway, the post stands on the footway rather than in the gutter.
@@ -853,27 +853,17 @@ func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 ## Only the spine's junctions are signalled, so this is a few dozen nodes that redraw two or three
 ## times a minute each. Fixed for the run: a light is part of the lattice, not part of the day.
 func _spawn_signal_heads() -> void:
-	var lattice := _map.lattice()
 	# One drawer for every head: it holds nothing but the atlas the heads draw from.
 	var drawer := TrafficLightDrawer.new(_atlas)
-	for x in CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.x):
-		for y in CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.y):
-			var junction := Vector2i(x, y)
-			if not _signals.has_lights(junction):
-				continue
-			var arms: Array[Vector2] = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
-			for heading in arms:
-				var at := TrafficLight.place_of(lattice, junction, heading)
-				if not _recipe_contains(at):
-					continue
-				if not _map.is_walkable(_map.world_to_tile(at)):
-					continue
-				var light := TrafficLight.new()
-				light.mount(_atlas, drawer, junction, _signals)
-				light.faces(heading)
-				light.position = at
-				add_entity(light)
-				scenery.register(light.residence())
+	for head in _signals.heads():
+		if not _recipe_contains(head.place()):
+			continue
+		var light := TrafficLight.new()
+		light.mount(_atlas, drawer, head.junction(), _signals)
+		light.faces(head.heading())
+		light.position = head.place()
+		add_entity(light)
+		scenery.register(light.residence())
 
 ## **The lots a `Building` stands on**: the map's building lots, and after them the front yards beside her doorstep, which
 ## have no picture of their own, so a low building stands there as it does on sizes whose pieces hold one, and the
