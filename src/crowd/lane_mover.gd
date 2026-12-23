@@ -118,13 +118,8 @@ var _entry_hold: CarEntryHold = null
 ## it (`Crowd._park_the_held_cars()`).
 var _held_back := false
 
-## Somebody standing in front of this car, or `Vector2.INF` for nobody. Written once per
-## physics frame by `Crowd` for the cars near the player and read here: an agent has no
-## business knowing who the player is, but it does have to decide whether to stop.
-var pedestrian_ahead := Vector2.INF
-
 ## Clear road to the back of the car in front, in px, or INF when there is nobody ahead.
-## Written once per physics frame by `Crowd`, for the same reason `pedestrian_ahead` is: the
+## Written once per physics frame by `Crowd`: the
 ## neighbour search is one pass over the whole crowd, not one per agent.
 var _gap_ahead := INF
 
@@ -202,6 +197,8 @@ var _turn: CarTurn = null
 ## How much straight lane is left before the arc begins, in px. The car drives its own lane for
 ## this much and then curves, so the approach is ordinary travel with every ordinary rule on it.
 var _turn_run_up := 0.0
+## The junction box it turned in off another street, for as long as some of it is still inside; `(-1, -1)` for none.
+var _turned_in := Vector2i(-1, -1)
 
 ## The speed this agent wants to be doing. A car brakes toward 0 for a crossing somebody is
 ## waiting at and accelerates back to `_cruise` afterwards; walkers never use it.
@@ -266,6 +263,10 @@ class Lane:
 	func turn_run_up() -> float:
 		return _of._turn_run_up
 
+	## Whether it turned into its street in the junction it is still coming out of.
+	func has_just_turned_in() -> bool:
+		return _of._turned_in.x >= 0
+
 	func cruise_speed() -> float:
 		return _of._cruise
 
@@ -315,9 +316,6 @@ class Lane:
 
 	func leader_speed() -> float:
 		return _of.leader_speed
-
-	func pedestrian_ahead() -> Vector2:
-		return _of.pedestrian_ahead
 
 	func junction_hold() -> float:
 		return _of.junction_hold
@@ -411,6 +409,10 @@ class Lane:
 		_of._lane_centre = _of._lane_centre_here()
 		_of._forget_the_detour()
 		_of._junction = from_corridor
+
+	## It has turned into its street in the junction `box`.
+	func come_round_a_corner_in(box: Vector2i) -> void:
+		_of._turned_in = box
 
 	## It is inside the junction of corridor `corridor`.
 	func be_in_junction(corridor: int) -> void:
@@ -521,15 +523,6 @@ class Lane:
 	## The crowd found no gate ahead that it has to stop for.
 	func find_no_gate_to_hold_at() -> void:
 		_of.gate_hold = INF
-
-	## The crowd found somebody standing at `at`, near enough to its road to watch
-	## (`Crowd._meet_the_player()`).
-	func see_a_pedestrian_at(at: Vector2) -> void:
-		_of.pedestrian_ahead = at
-
-	## The crowd found nobody near enough to its road to watch.
-	func see_no_pedestrian() -> void:
-		_of.pedestrian_ahead = Vector2.INF
 
 ## Stepped on the physics tick, inside the crowd's own (`step()`), so it is drawn interpolated
 ## between two ticks as she and the events are, and moves as smoothly as they do on a screen drawing
@@ -960,6 +953,8 @@ func step(delta: float) -> void:
 	var stood_at := position
 	position = _move.commit()
 	_strategy.after_the_step(position - stood_at)
+	if _turned_in.x >= 0 and junction_occupied() != _turned_in:
+		_turned_in = Vector2i(-1, -1)
 	_look_ahead()
 	if _field.has_stretch() and _walks_off_the_stretch() and _out_of_view():
 		_recycle()
@@ -1282,6 +1277,7 @@ func _settle_in_the_lane() -> void:
 	# A planned turn is about a junction on a corridor this agent is no longer on, and so is the
 	# stride an about-face there was still owed.
 	drop_the_turn()
+	_turned_in = Vector2i(-1, -1)
 	_turn_back_hold = 0.0
 	_forget_the_detour()
 
@@ -1742,6 +1738,7 @@ func _enter_at_a_stretch_end() -> void:
 		_set_cross(_lane_centre)
 		_junction = -1
 		drop_the_turn()
+		_turned_in = Vector2i(-1, -1)
 		_turn_back_hold = 0.0
 		_forget_the_detour()
 		if not _stands_on_a_street() or _strategy.is_in_a_pocket() or not _strategy.has_room_here():

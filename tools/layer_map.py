@@ -88,6 +88,7 @@ FILES: dict[str, str] = {
     "src/frame_timing.gd": "data",
     "src/game_enums.gd": "data",
     "src/ground_shape.gd": "data",
+    "src/her_ground.gd": "data",
     "src/tile_axis.gd": "data",
     "src/tile_grid.gd": "data",
     "src/main.gd": "root",
@@ -101,6 +102,7 @@ FILES: dict[str, str] = {
     "src/sprites.gd": "world",
     "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",
+    "src/vehicle_touch.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting
     # keeps across a scene reload, which the view and the observers are handed.
@@ -123,6 +125,7 @@ FILES: dict[str, str] = {
     "src/city/kit_fire.gd": "data",
     # which picture each part of a front is and where it stands on the wall: names and sizes alone
     "src/city/city_kit.gd": "data",
+    "src/city/window_rooms.gd": "data",  # the kinds of room behind a window, each look two of the kit's pictures
     "src/city/city_map.gd": "model",
     "src/city/city_state.gd": "model",
     # how many windows have cooling machines, and which cages: shares over the parts' names

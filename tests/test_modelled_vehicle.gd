@@ -97,7 +97,21 @@ func _test_every_way_has_pictures_of_its_own(t: TestRunner, def: EventDef) -> vo
 				"'%s' sector %d: the shadow is on the shadow page" % [def.id(), sector])
 	# Eight bodies, eight shadows, and the wheels: one picture from each end and three from the others.
 	t.check(named.size() == 36, "'%s' shares no picture between two ways (%d)" % [def.id(), named.size()])
-	t.check(modelled.pictures().size() == 28, "'%s' lists every one the street shows (%d)"
+	# And its lamps: each that a way shows, on the same page, on a canvas as much wider either side as higher.
+	var lamps := {}
+	var shining := {}
+	for tenth in 40:
+		shining.merge(VehicleLamps.of(def.picture()).shining_at((tenth + 0.5) * 0.1))
+	for sector in 8:
+		for named_lamp: StringName in shining:
+			if not modelled.shows_lamp(sector, named_lamp):
+				continue
+			var lamp := StringName(modelled.lamp(sector, named_lamp))
+			lamps[lamp] = true
+			var grown := table.native_size(lamp) - table.native_size(StringName(modelled.body(sector)))
+			t.check(table.group_of(lamp) == EventPictures.ATLAS_GROUP and grown.x == 2.0 * grown.y,
+					"'%s' sector %d: '%s' is on the page and lies on the body's foot" % [def.id(), sector, named_lamp])
+	t.check(modelled.pictures().size() == 28 + lamps.size(), "'%s' lists every one the street shows (%d)"
 			% [def.id(), modelled.pictures().size()])
 
 ## The box the game asks about, for a badge going off or an investigating car stopping in her view,

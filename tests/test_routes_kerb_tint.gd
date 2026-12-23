@@ -3,7 +3,8 @@ extends RefCounted
 ## itself where the walk marks the kerb (`RouteSource.marks_the_kerb_at()`, a day's tree at
 ## `Corridor.depth(tile) == 0`), the same street-grained membership
 ## `RouteTree.streets_on_the_walk()`/`is_on_the_tree()` and `GroundTiles.source_for` already answer
-## independently.
+## independently, but past a courtyard's archway that no route walks past (`ArchwayTintEnd`, whose
+## own rules are `test_archway_tint_end.gd`'s).
 ##
 ## Checks every neighborhood as its ground becomes resident, then revisits it after eviction.
 ## A real city is needed to check both route planning and lazy visual reconstruction.
@@ -53,6 +54,9 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 	var tree := city.streets().route_tree()
 	var corridor := Corridor.of(tree)
 	var expected := {}
+	# The kerb tiles of a street on the tree that the tint leaves plain all the same: segment key ->
+	# {tile: true}.
+	var left_plain := {}
 	# Every kerb tile in the map, grouped by street segment, with which of them sit at depth 0 --
 	# the mark says *this street*, not *this sidewalk*, so the checks below ask whether a segment
 	# is tinted whole on both sides or not at all, never a lone tile or a stretch of one.
@@ -70,8 +74,14 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 			(entry["tiles"] as Dictionary)[tile] = true
 			(entry["sources"] as Dictionary)[source] = true
 			tiles_by_segment[segment.key()] = entry
-			if corridor.depth(tile) == 0:
+			if corridor.depth(tile) != 0:
+				continue
+			if tree.marks_the_kerb_at(tile):
 				expected[tile] = true
+			else:
+				var plain: Dictionary = left_plain.get(segment.key(), {})
+				plain[tile] = true
+				left_plain[segment.key()] = plain
 	t.check(expected.size() > 0, "the sweep found kerb tiles at depth 0 to check (%d)"
 			% expected.size())
 
@@ -85,10 +95,10 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 		if twin_source_ids.has(observed.sources[cell]):
 			twinned[cell] = true
 	t.check(twinned.size() == expected.size(),
-			"Ground carries a route-kerb twin on exactly the kerb tiles at depth 0 "
+			"Ground carries a route-kerb twin on exactly the kerb tiles the walk marks "
 			+ "(%d expected, %d twinned)" % [expected.size(), twinned.size()])
 	for cell: Vector2i in twinned:
-		t.check(expected.has(cell), "twinned cell %s is a kerb tile at depth 0" % cell)
+		t.check(expected.has(cell), "twinned cell %s is a kerb tile the walk marks" % cell)
 	for tile: Vector2i in expected:
 		var plain_source := GroundTiles.source_for(city.map(), tile, day)
 		var expected_atlas := GroundLayers.atlas_coords_for(plain_source, city.map().city_seed(), tile,
@@ -121,6 +131,8 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 		for tile: Vector2i in segment_tiles:
 			if expected.has(tile):
 				tinted_count += 1
+		if left_plain.has(key):
+			continue
 		if tree.is_on_the_tree(key):
 			on_tree_segments += 1
 			t.check(tinted_count == segment_tiles.size(),
@@ -145,7 +157,7 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 	# to come back tinted whole in the check above.
 	var partial_run_found := false
 	for key: Vector3i in tiles_by_segment:
-		if not tree.is_on_the_tree(key):
+		if not tree.is_on_the_tree(key) or left_plain.has(key):
 			continue
 		var segment_tiles: Dictionary = tiles_by_segment[key]["tiles"]
 		var carried := 0
@@ -192,6 +204,10 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 	t.check(main_road_off_tree > 0,
 			"the sweep found main-road streets off the tree to check (%d)" % main_road_off_tree)
 
+	_check_the_plain_stretches_start_at_an_archway(t, city.map(), tiles_by_segment, left_plain)
+	_check_what_a_route_walks_on_a_cut_street_is_tinted(t, city.map(), tree, tiles_by_segment,
+			expected, left_plain)
+
 	city.start_day(state, day + 1, RandomNumberGenerator.new(),
 			DaySpec.for_section(DaySpec.Section.CITY, RunConfig.FINALE_LENGTH_SECONDS))
 	var twinned_after_finale := 0
@@ -203,6 +219,102 @@ func _test_the_route_kerb_tint_matches_the_cells_the_tree_carries(t: TestRunner)
 			"the escape's dressing paints no route-kerb twin before its walk is handed in")
 
 	city.free()
+
+## **On a street a route turns off into a courtyard from, the plain curbs are exactly the ones past
+## the far jamb of its archway**, on both sidewalks, seen from the end the yellow comes from: the
+## opening itself has yellow before it. `left_plain` is what the ground was found to leave plain on
+## streets the tree is on, whose twins were checked against the drawn cells above.
+func _check_the_plain_stretches_start_at_an_archway(t: TestRunner, map: CityMap,
+		tiles_by_segment: Dictionary, left_plain: Dictionary) -> void:
+	t.check(left_plain.size() > 0,
+			"the sweep found streets the yellow stops short on, to check (%d)" % left_plain.size())
+	var archways: Array[Rect2i] = []
+	for block: Vector2i in map.blocks_with_layouts():
+		archways.append_array(map.layout_of(block).passage_rects())
+	for key: Vector3i in left_plain:
+		var segment := map.street_network().by_key(key)
+		var axis := 0 if segment.horizontal else 1
+		var plain: Dictionary = left_plain[key]
+		var kerbs: Dictionary = tiles_by_segment[key]["tiles"]
+		var stops_at_one := false
+		for archway in archways:
+			if not segment.tile_rect().grow(1).intersects(archway):
+				continue
+			var past_it := {}
+			var short_of_it := {}
+			for tile: Vector2i in kerbs:
+				if tile[axis] >= archway.end[axis]:
+					past_it[tile] = true
+				if tile[axis] < archway.position[axis]:
+					short_of_it[tile] = true
+			stops_at_one = stops_at_one or plain == past_it or plain == short_of_it
+		t.check(stops_at_one,
+				"street %s is left plain from an archway's far jamb to its end (%d of %d kerb tiles)"
+				% [key, plain.size(), kerbs.size()])
+
+## **On a cut street every kerb tile a route walks is tinted, bar what lies past an archway it turns
+## in at**: read off the branches' routes and the tree's own cells, never off `ArchwayTintEnd`, whose
+## answer this is the check of. A route that begins in an archway is excused the cells abreast of it
+## on the first street it takes, which reach past the jamb, a cell being longer than the opening;
+## every other cell of it is asked, and so is every cell of the trunk and the spur, which no branch
+## holds. A cell a route only ends at is not walked (`end_tiles()`).
+func _check_what_a_route_walks_on_a_cut_street_is_tinted(t: TestRunner, map: CityMap, tree: RouteTree,
+		tiles_by_segment: Dictionary, expected: Dictionary, left_plain: Dictionary) -> void:
+	var cells := map.route_cells()
+	var archways: Array[Rect2i] = []
+	for block: Vector2i in map.blocks_with_layouts():
+		archways.append_array(map.layout_of(block).passage_rects())
+	var in_a_branch := {}
+	var walked := {}
+	for branch in tree.branches():
+		for route: Array in branch.routes:
+			var excused := _cells_turned_in_by(map, archways, route)
+			for cell: Vector2i in route:
+				in_a_branch[cell] = true
+				if not excused.has(cell):
+					walked[cell] = true
+	for cell in tree.cells():
+		if not in_a_branch.has(cell):
+			walked[cell] = true
+	var ends := tree.end_tiles()
+	var asked := 0
+	for cell: Vector2i in walked:
+		var rect := cells.rect_of(cell)
+		var segment := map.street_network().segment_containing(rect.position)
+		if segment == null or not left_plain.has(segment.key()) or ends.has(rect.position):
+			continue
+		var kerbs: Dictionary = tiles_by_segment[segment.key()]["tiles"]
+		for tile in map.rect_tiles(rect):
+			if not kerbs.has(tile):
+				continue
+			asked += 1
+			t.check(expected.has(tile),
+					"tile %s, walked by a route on the cut street %s, is tinted" % [tile, segment.key()])
+	t.check(asked > 0, "the sweep found walked kerb tiles on cut streets to check (%d)" % asked)
+
+## The cells `route` turns in by, as a set: where it begins in one of `archways`, those of the first
+## street it takes that lie abreast of the archway.
+static func _cells_turned_in_by(map: CityMap, archways: Array[Rect2i], route: Array) -> Dictionary:
+	var found := {}
+	var cells := map.route_cells()
+	var start := cells.rect_of(route[0])
+	for archway in archways:
+		if not archway.intersects(start):
+			continue
+		var taken: StreetNetwork.Segment = null
+		for cell: Vector2i in route:
+			var rect := cells.rect_of(cell)
+			var segment := map.street_network().segment_containing(rect.position)
+			if taken == null:
+				taken = segment
+			elif segment == null or segment.key() != taken.key():
+				break
+			if taken == null:
+				continue
+			var axis := 0 if taken.horizontal else 1
+			if rect.position[axis] < archway.end[axis] and rect.end[axis] > archway.position[axis]:
+				found[cell] = true
+	return found
 
 ## **A tutorial day is tinted where its tree walks, and not along the streets the route leaves open**
 ## (inbox #1953 in misty-panda: the tint is on all days): with the day's tutorial route handed to the
