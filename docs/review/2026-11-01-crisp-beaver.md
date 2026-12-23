@@ -3,7 +3,7 @@
 **What to do.** Play seed 67's day 1 with nothing to end it, `tools/run.sh --seed 67 --day 1
 --invincible --spawn event:works_fence`: she starts on a pedestrian street beside the works fence, a mesh
 fence with an orange banner and a round no-entry sign standing across the street. Then walk that street and the
-city's other pedestrian street, where the burst water main may stand in its place; days 2 and 3 of the same
+city's other pedestrian street, where the burst water main may stand in its place; day 2 of the same
 seed can be started the same way.
 
 **Where to look.** The fence across a precinct, on both axes if a walk passes one each way: whether
