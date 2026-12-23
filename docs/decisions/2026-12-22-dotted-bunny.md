@@ -1,6 +1,6 @@
 # dotted-bunny — A route to a courtyard ends its yellow at the archway, on trial · 2026-12-22 · not from an entry
 
-**A trial.** The yellow curb of a route that ends in a courtyard partway along a street ends at the courtyard's archway. The player, asked whether the yellow should stop at the entrance of a courtyard instead of running past it to nowhere: "stopping early would be too obvious -- the plan is that the new city design makes the yellow lines completely obsolete. but let's try stopping early and see how it feels in game" (inbox #2690). So they judge it by playing, and expect it may give the way away too plainly; the review item dotted-bunny asks both.
+**A trial.** The yellow curb of a route that ends in a courtyard partway along a street ends at the courtyard's archway. The player, asked whether the yellow should stop at the entrance of a courtyard instead of running past it to nowhere: "stopping early would be too obvious -- the plan is that the new city design makes the yellow lines completely obsolete. but let's try stopping early and see how it feels in game" (inbox #2690). So they judge it by playing, and expect it may give the way away too plainly; the review item speckled-rabbit asks both.
 
 **It changes one case of an earlier decision, by the player's own word.** A street is tinted whole or not at all, also where the route ends at a calm area partway along (PLAYTEST-97 2; `tools/decisions.sh M170`). Every other street stays whole.
 
