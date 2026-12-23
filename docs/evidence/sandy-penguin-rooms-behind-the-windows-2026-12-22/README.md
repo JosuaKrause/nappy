@@ -189,6 +189,6 @@ moving window would be a node of its own over the front, which draws one picture
 | A pot boiling on a stove, a silhouette on the shower curtain | not made, no figure worked out | | | the player's (inbox #2679 in fluffy-chipmunk), the entry busy-goose's |
 
 Where she puts the power out on the last night, every light goes out at once (PLAYTEST-119 16, PLAYTEST-119 17): from then on no window is lit, no television runs and no light goes on.
-The page's figure is what the 70 pictures here added, 1.2 MB, by picture. Behind bars each has its pictures a second time. **Out of view it stops**:
+The figure for the page is worked out from the first rooms' 70 pictures, 1.2 MB, by picture. Behind bars each has its pictures a second time. **Out of view it stops**:
 the city would give one or two windows near the view such a node, and a window that leaves the view loses it, so nothing runs for the rest of
 the city.
