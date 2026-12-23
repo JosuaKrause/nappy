@@ -7,7 +7,7 @@ extends RefCounted
 ## the camera shows (`Tuning.VIEW_HALF_EXTENT`, 640x360 px: about 20 tiles wide and 11 tall, so a street across the
 ## screen reaches 10 tiles either side and one running up or down only about 5.6), read from three
 ## camera places: on the junction box's centre, on the box's centre led 46 px toward the street
-## (`Stroller.CAMERA_LOOK_AHEAD`, which is where the camera sits once she faces the street), and on
+## (`Tuning.CAMERA_LOOK_AHEAD`, squashed up and down the screen, without the further reach up it), and on
 ## a tile behind the box's centre, away from the street (no lead). A seal counts when all its
 ## bodies are in view, streets across the screen apart from streets up or down.
 ##
@@ -106,7 +106,7 @@ func run(t: TestRunner) -> void:
 				var body := plan.body_at()
 				var centre := Vector2(box.get_center() ) * float(Tuning.TILE_SIZE)
 				var far_side := centre - toward * float(Tuning.TILE_SIZE)
-				var lead := Vector2(toward.x, toward.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+				var lead := Vector2(toward.x, toward.y * Stroller.OBLIQUE_Y) * Tuning.CAMERA_LOOK_AHEAD
 				in_view["on the box"] = bool(in_view["on the box"]) and _in_view(centre, body)
 				in_view["facing the street"] = bool(in_view["facing the street"]) \
 						and _in_view(centre + lead, body)

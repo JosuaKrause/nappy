@@ -1830,7 +1830,7 @@ func _add_prop(prop: Node2D) -> void:
 ## stands, and the ground past the edge is painted for whatever view asks
 ## (`scenery_ground_source()`). The rectangle is the map grown by the band painted outside it,
 ## less `look_ahead`, the reach a glance toward a corner costs, which the caller hands in because it
-## is the player camera's own number (`Stroller.CAMERA_LOOK_AHEAD`), not the city's.
+## is the player camera's own number (`Tuning.CAMERA_LOOK_AHEAD`), not the city's.
 func camera_bounds(look_ahead: float) -> Rect2:
 	if _map.has_recipe_exterior() or _map.has_stretch():
 		return Rect2(-100000000, -100000000, 200000000, 200000000)
