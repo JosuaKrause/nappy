@@ -65,7 +65,8 @@ with `assets/atlases/baked/regions.json` beside them, `assets/atlases/membership
 stroller icon sizes and the social card — are `art/`'s too; the application icon is the
 repository root's own `icon.png`, which the engine does load.
 
-A region changes no picture: it reports its source's own size, so scale, offsets, mirroring,
+A region changes no picture: it reports its source's own size, the empty part of its canvas
+included, so scale, offsets, mirroring,
 anchors, shadows and sorting read exactly the numbers they read from a texture of its own.
 Drawing transforms, animation timing, ground anchors, sorting, collision and camera framing
 remain the existing game's responsibility.
@@ -74,7 +75,7 @@ remain the existing game's responsibility.
 
 `tools/bake-atlases.sh` writes one PNG page per group of `assets/atlases/membership.json` into
 the gitignored `assets/atlases/baked/`, beside `assets/atlases/baked/regions.json` — where each picture sits on its
-page and how big it is — and `assets/atlases/baked/bake_manifest.json`, which records the SHA-256 of every input the
+page, how big it is and which part of it the page holds — and `assets/atlases/baked/bake_manifest.json`, which records the SHA-256 of every input the
 bake read. The bake is the engine itself, headless: each authored SVG goes through
 `Image.load_svg_from_buffer()` at scale 1.0 and `fix_alpha_edges()`, which is the same
 rasterizer and the same alpha treatment the import pass gives the same file under
@@ -82,6 +83,20 @@ rasterizer and the same alpha treatment the import pass gives the same file unde
 the import pass produces. Sprite groups get a transparent one-pixel border around each region
 and opaque tile families an extruded one, so a filtered sample at a region's edge reads the
 picture rather than its neighbour.
+
+**A sprite is on its page as the part of its canvas that is not empty**, with one empty pixel round
+it so that a filtered edge fades as it does on the whole canvas. Most of a walker's canvas is empty,
+and a page's memory is its area whatever is on it. `assets/atlases/baked/regions.json` holds the
+canvas's size and where on it the part begins, `AtlasLibrary.region()` hands the picture out as the
+whole canvas (the `AtlasTexture`'s `margin`), and nothing that draws one knows of the cut: a picture
+is anchored, mirrored, scaled, turned and cut into slices by its canvas. Two kinds are laid whole.
+**The pages with an extruded border** (a group whose `padding` is `extrude` in
+`assets/atlases/membership.json`) hold tiles and the parts of a front, whose edge pixels are repeated
+round them; the ground compositor, the torn posters, the roofs' shadows and the interior's `TileSet`
+take theirs off a page by rectangle. **And a picture its group lists under `whole`** in `assets/atlases/membership.json` is one drawn by coordinates on the page: the burning
+building's smoke (`EventDrawer.paint_faded()`), a strip that begins again where it ends. The cut
+saves memory on the graphics card and not download, since empty canvas costs next to nothing in a
+compressed page.
 
 **The presentation mode is the bake's, and there is no other.** The default bake takes the
 illustrated PNG wherever one exists beside the SVG and agrees with it on size, the authored SVG's
