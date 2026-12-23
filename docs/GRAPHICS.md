@@ -103,7 +103,10 @@ TileSet and composed sheet, repeats that tile over its cells in world coordinate
 ground streams in meet without a seam; only the tile runs the shader, so the water costs one
 textured draw per surface plus the shader over the tile's 384×384 texels each frame, whatever the
 screen size. Every other water, the burst water main's spray included, keeps its own drawing.
-The whole pattern slides north, toward the sea wall, at five world pixels a second (`SouthWaterTile.INFLOW`).
+The whole pattern slides north, toward the sea wall, at five world pixels a second on the mean (`SouthWaterTile.INFLOW`),
+and the slide follows a sine, so that the water pushes in and then eases off: once in every five seconds
+(`SURGE_PERIOD`) it comes to a stop, and halfway to the next it runs at twice the mean, never back (`SURGE`). The
+distance slid is worked out whole from the clock (`slid()`), so it has no jump at any clock value.
 
 The water rises against the sea wall as a whole, blue and white together: `SeaWallSplash`
 (`src/city/sea_wall_splash.gd`) lays a strip over the foot of each wall cell that has a `SceneryWater` cell directly

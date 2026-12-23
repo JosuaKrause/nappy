@@ -4,10 +4,10 @@ extends SubViewport
 ## *(2026-12-21: "the shapes should come from the voronoi")*. Its edge is the outline of the tile's own cells that
 ## reach over the waterline, squeezed into the wall's foot and lifted and lowered by a slow swell; which cells
 ## those are follows from where the waterline crosses the pattern, so it holds for a wall at any place. Under the
-## edge the wall shows the water's own drawing, which slides in toward it (`SouthWaterTile.INFLOW`). Where a level white
-## line of that drawing comes to touch the edge, white splashes over it *(2026-12-22: "the moment a white line hits the
-## wall I get the splash")*, and the stone stays dark for a while wherever there was water or splash *(2026-12-22:
-## "wherever there was any water/splash drawn it is wet and fades back to dry")*.
+## edge the wall shows the water's own drawing, which pushes in toward it and eases off (`SouthWaterTile.SURGE`). Where a
+## level white line of that drawing comes to touch the edge, white splashes over it *(2026-12-22: "the moment a white
+## line hits the wall I get the splash")*, and the stone stays dark for a while wherever there was water or splash
+## *(2026-12-22: "wherever there was any water/splash drawn it is wet and fades back to dry")*.
 ##
 ## The picture holds how much of each there is, and every wall cell's strip (`SeaWallSplash`) turns that into colors,
 ## so all of this is worked out once a frame for a few rows, whatever the length of wall on screen. It draws from
