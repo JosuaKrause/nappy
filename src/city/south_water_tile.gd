@@ -37,8 +37,10 @@ const LINE_WIDTH := 1.25
 ## hardly any would come.
 const INFLOW := 5.0
 ## How far the slide swings along its sine, as a share of `INFLOW`, and the seconds from one push to the next: the
-## water pushes in and then eases off *(inbox #2696: "yes on the water")*. At 1 it comes to a stop between two pushes
-## and pushes at twice `INFLOW`, and never draws back.
+## water pushes in and then eases off, and the splashes at the sea wall come in surges with it (`SeaWallWater`)
+## *(inbox #2696: "yes on the water")*. At 1 it comes to a stop between two pushes and pushes at twice `INFLOW`, and
+## never draws back. The period is not 4.5 s, that of the wall's larger swell wave (`SeaWallWater.SWELL_PERIOD`), at
+## which each place of the wall would meet every push at the same point of that wave for good.
 const SURGE := 1.0
 const SURGE_PERIOD := 5.0
 
