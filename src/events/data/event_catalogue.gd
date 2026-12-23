@@ -1176,7 +1176,7 @@ func _fire_truck() -> EventDef:
 	# along its heading, the patrol car's own construction, which `vehicle` makes the body. It is
 	# lethal only in front of it while it drives its route, and solid and harmless once it has
 	# parked at the kerb (`has_parked()` is not driving).
-	row.vehicle(VehicleSpec.driving())
+	row.vehicle(VehicleSpec.driving().called_to_a_scene())
 	# Its field stays a point's, priced from its centre: the body is not a reason for the street
 	# beside the parked engine to cost more (`FieldSpec.from_its_centre()`).
 	row.field(FieldSpec.of(26.0, 70.0, 340.0).from_its_centre())
@@ -2053,7 +2053,7 @@ func _police_patrol() -> EventDef:
 	# (`docs/evidence/brisk-toad-blender-police-car-2026-12-14/`), and 24px wide, flank to
 	# flank with the tires a pixel outside it, as a capsule laid along its heading, whose southern reach its
 	# picture and its long shadow stand on. `vehicle` makes it the body as well.
-	row.vehicle(VehicleSpec.driving())
+	row.vehicle(VehicleSpec.driving().called_by_her())
 	row.from_day(4)
 	row.ground([GameEnums.TileType.ROAD, GameEnums.TileType.CROSSING])
 	row.field(FieldSpec.of(10.0, 44.0, 185.0))
