@@ -8,7 +8,7 @@ priority: now
 
 **What it replaces.** The people of the parks have no body, no field and no noise (`docs/CITY.md`, "A park has its people all the same"; `src/city/park_people.gd`). The record cozy-toad-busy-elk has that as a reading of the filer's, "still open to overturn": "still figures with no body, no noise and no crowd agent, so the quiet-park rule holds"; the player's words on them (inbox #2077 in dappled-otter) ask that the park have people in it and say nothing of a body. The body is overturned here. That they make no noise and are no part of the crowd stays, since a park is the quiet place.
 
-**What another entry already holds.** The parks' benches and who sits on them stand, each bench with a body that never narrows a path (the record minty-ibis-mossy-ibis). This entry adds who stands, the children, everybody drawn outside the parks, and today's bench under a park's sitter for as long as step 19c is not built.
+**What another entry already holds.** The parks' benches and who sits on them stand, each bench with a body that never narrows a path (the record minty-ibis-mossy-ibis). This entry adds who stands, the children and everybody drawn outside the parks.
 
 **Items.**
 1. [everybody-drawn-has-a-body.md](everybody-drawn-has-a-body.md)

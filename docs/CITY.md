@@ -2710,7 +2710,10 @@ is loud, and the reason a park is quiet.
 - **A park's benches stand by its paths and its trees in groups** (inbox #2672 in round-heron; `ParkFurniture`, which
   `CityMap.park_furniture()` holds one of for each park): each bench has its front to a path, the open place or the sand, one
   of them at the playground where there is room; three in a park of one block, up to twelve in a larger one. A bench is solid
-  as wide as it stands, with her own width free round it, and what the dawn stands in a park she used keeps that way free too.
+  as wide as it stands, with her own width free round it. **Whatever a day stands in a park she used keeps that way free
+  too, and stands where no tree hides it** (`ParkGroundRule`, asked by the units' draw and by the spoilers alike), since trees
+  make an event harder to spot (PLAYTEST-58); where the trees hide all the ground a spoiler could have, it stands on the tile
+  they hide least. She herself, a child or a dog can still stand behind a crown and not be seen.
   The trees, ten a block's worth of ground at the most, hide no path, no bench, no sand and not the open lawn, the widest round
   of grass, where the squirrels are.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).

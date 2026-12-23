@@ -83,16 +83,21 @@ const _TREES_DRAWN: Dictionary[StringName, Rect2] = {
 # point in every strip `_STRIP` px high.
 const _STRIP := 8.0
 const _OUTLINES: Dictionary[StringName, Array] = {
-	&"park_oak": [Vector2(-14.0, 18.0), Vector2(-32.0, 31.0), Vector2(-41.0, 41.0), Vector2(-43.0, 42.0), Vector2(-42.0, 43.0), Vector2(-40.0, 41.0), Vector2(-34.0, 34.0),
-		Vector2(-15.0, 13.0), Vector2(-5.0, 5.0), Vector2(-6.0, 6.0), Vector2(-6.0, 6.0), Vector2(-7.0, 7.0), Vector2(-10.0, 10.0), Vector2(-4.0, 5.0)],
-	&"park_maple": [Vector2(-12.0, 16.0), Vector2(-18.0, 19.0), Vector2(-26.0, 27.0), Vector2(-26.0, 24.0), Vector2(-27.0, 26.0), Vector2(-25.0, 17.0), Vector2(-8.0, 6.0),
-		Vector2(-4.0, 4.0), Vector2(-5.0, 5.0), Vector2(-5.0, 5.0), Vector2(-7.0, 7.0), Vector2(-6.0, 6.0)],
-	&"park_birch": [Vector2(-6.0, 8.0), Vector2(-15.0, 16.0), Vector2(-24.0, 22.0), Vector2(-25.0, 24.0), Vector2(-26.0, 26.0), Vector2(-24.0, 18.0), Vector2(-14.0, 14.0),
-		Vector2(-6.0, 5.0), Vector2(-4.0, 4.0), Vector2(-3.0, 3.0), Vector2(-4.0, 4.0), Vector2(-3.0, 4.0)],
-	&"wood_pine": [Vector2(-3.0, 3.0), Vector2(-7.0, 7.0), Vector2(-10.0, 9.0), Vector2(-12.0, 11.0), Vector2(-14.0, 15.0), Vector2(-16.0, 17.0), Vector2(-21.0, 20.0),
-		Vector2(-24.0, 21.0), Vector2(-24.0, 24.0), Vector2(-25.0, 25.0), Vector2(-26.0, 27.0), Vector2(-24.0, 23.0), Vector2(-6.0, 20.0)],
-	&"wood_beech": [Vector2(-13.0, 9.0), Vector2(-18.0, 24.0), Vector2(-24.0, 24.0), Vector2(-28.0, 26.0), Vector2(-30.0, 30.0), Vector2(-22.0, 18.0), Vector2(-12.0, 12.0),
-		Vector2(-6.0, 3.0), Vector2(-5.0, 3.0), Vector2(-5.0, 4.0), Vector2(-5.0, 4.0), Vector2(-5.0, 5.0), Vector2(-7.0, 7.0), Vector2(-7.0, 8.0)],
+	&"park_oak": [Vector2(-14.0, 18.0), Vector2(-32.0, 31.0), Vector2(-41.0, 41.0), Vector2(-43.0, 42.0), Vector2(-42.0, 43.0),
+		Vector2(-40.0, 41.0), Vector2(-34.0, 34.0), Vector2(-15.0, 13.0), Vector2(-5.0, 5.0), Vector2(-6.0, 6.0),
+		Vector2(-6.0, 6.0), Vector2(-7.0, 7.0), Vector2(-10.0, 10.0), Vector2(-4.0, 5.0)],
+	&"park_maple": [Vector2(-12.0, 16.0), Vector2(-18.0, 19.0), Vector2(-26.0, 27.0), Vector2(-26.0, 24.0), Vector2(-27.0, 26.0),
+		Vector2(-25.0, 17.0), Vector2(-8.0, 6.0), Vector2(-4.0, 4.0), Vector2(-5.0, 5.0), Vector2(-5.0, 5.0),
+		Vector2(-7.0, 7.0), Vector2(-6.0, 6.0)],
+	&"park_birch": [Vector2(-6.0, 8.0), Vector2(-15.0, 16.0), Vector2(-24.0, 22.0), Vector2(-25.0, 24.0), Vector2(-26.0, 26.0),
+		Vector2(-24.0, 18.0), Vector2(-14.0, 14.0), Vector2(-6.0, 5.0), Vector2(-4.0, 4.0), Vector2(-3.0, 3.0),
+		Vector2(-4.0, 4.0), Vector2(-3.0, 4.0)],
+	&"wood_pine": [Vector2(-3.0, 3.0), Vector2(-7.0, 7.0), Vector2(-10.0, 9.0), Vector2(-12.0, 11.0), Vector2(-14.0, 15.0),
+		Vector2(-16.0, 17.0), Vector2(-21.0, 20.0), Vector2(-24.0, 21.0), Vector2(-24.0, 24.0), Vector2(-25.0, 25.0),
+		Vector2(-26.0, 27.0), Vector2(-24.0, 23.0), Vector2(-6.0, 20.0)],
+	&"wood_beech": [Vector2(-13.0, 9.0), Vector2(-18.0, 24.0), Vector2(-24.0, 24.0), Vector2(-28.0, 26.0), Vector2(-30.0, 30.0),
+		Vector2(-22.0, 18.0), Vector2(-12.0, 12.0), Vector2(-6.0, 3.0), Vector2(-5.0, 3.0), Vector2(-5.0, 4.0),
+		Vector2(-5.0, 4.0), Vector2(-5.0, 5.0), Vector2(-7.0, 7.0), Vector2(-7.0, 8.0)],
 	&"bush": [Vector2(-11.0, 17.0), Vector2(-20.0, 19.0), Vector2(-12.0, 12.0)],
 }
 

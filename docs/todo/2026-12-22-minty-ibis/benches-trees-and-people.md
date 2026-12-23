@@ -12,6 +12,6 @@ It takes over steps 19b (all but the gateposts) and 19d of spotted-moose; the bi
 
 **Waits for:** nothing. The pictures are in the game's art (`ParkThings`, `src/city/park_things.gd`).
 
-**Constraints.** No bin, bed or lamp stands on a path or narrows one, and 28 px stay free past every body. No day holds more trees than ten for each block's worth of ground, since trees hide events (PLAYTEST-58).
+**Constraints.** No bin, bed or lamp stands on a path or narrows one, and 28 px stay free past every body. No day holds more trees than ten for each block's worth of ground, since trees hide events (PLAYTEST-58). What stands here is told to `ParkFurniture`, so that `ParkGroundRule` keeps a day's things off it.
 
 **Shown to the player:** a park captured from the game, with her in it.
