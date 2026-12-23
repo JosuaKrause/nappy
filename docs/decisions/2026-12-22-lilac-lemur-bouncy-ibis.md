@@ -8,7 +8,7 @@ The last of the entry lilac-lemur, pull request #2710. Nothing is in the game: t
 
 **How they flash in the clips.** The row one lamp after the other, a tenth of a second each, in the player's order, so each comes on 1.25 times a second; with two on a side in the order 3, 2, 4, 1, 2.5 times. A lamp glows for two turns after its own, at 40 and 15 in 100. The three pairs by turns, 0.3 seconds each.
 
-**Open.** Four on each side or two: the player picks from the clips.
+**Open.** Four on each side or two: the player picks from the clips (the review item lilac-lemur-speckled-lark, which says what two would take). Four is built, on the assistant's pick: it is what the player described, and at the size in the game the four can still be told apart. It replaces the earlier pick, two on each side for a simpler truck, which was made before there were pictures of the four.
 
 **Rejected.**
 - A render for each lamp, which would have taken hours: two renders have every lamp shine once, with no two neighbors in one, and each pixel is given to the nearest lamp.
@@ -16,4 +16,4 @@ The last of the entry lilac-lemur, pull request #2710. Nothing is in the game: t
 
 **Picks, open to the player's overturn.** The speeds; the short glow and not the long fade of the police car; the numbers counted from left to right as one looks at the truck's front; both sides of the back in step; dark glass in the color a lamp shines in at the back, and clear for the white ones.
 
-**Left for the install** (the entry brisk-toad, the vehicles of the events). Its lamps are laid over the truck by `VehicleLamps`, which has the row of the truck in the game, two on a side at an eighth of a second, and its pairs at a quarter: the larger one brings its own row and speeds.
+**Left for the install** (the entry brisk-toad, the vehicles of the events). The lamps are still to be laid over the truck, from the 106 pictures of the evidence folder. `VehicleLamps`, which says which of a vehicle's lamps shine, has the row of the small drawn truck, two on a side at an eighth of a second, and its pairs at a quarter: this truck needs a row and speeds of its own there.

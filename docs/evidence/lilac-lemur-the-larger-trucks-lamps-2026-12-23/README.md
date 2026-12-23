@@ -7,8 +7,12 @@ the middle (we can simplify this, too). the four ones on the side are red white 
 middle are red. the middle ones just alternate while the outer 8 (1 2 3 4 m m 5 6 7 8) follow 5>7>4>2>6>8>3>1>5", and "at the back of a fire
 truck there are rear light pairs on each side with red (outer) blue (inner) just alternating on both sides" (inbox #2681 in fluffy-chipmunk).
 
-**Claim.** With four lamps on each side and with two, the lamp that is on can be told from its neighbors at the size in the game. **Limits.** The
-clips are put together from the rendered pictures and not captured from a run: the truck is in no day of the game yet. They show three of its eight ways.
+**What is built, and what is open.** The truck's own pictures and those of its shining lamps have four lamps on each side. The player's pick between
+four and two is open (the review item lilac-lemur-speckled-lark).
+
+**Claim.** The clips show both beside each other, flashing in the order the player gave, for judging whether the lamp that is on can be told from its
+neighbors at the size in the game. **Limits.** They are put together from the rendered pictures and not captured from a run: the truck is in no
+day of the game yet. They show three of its eight ways.
 
 | File | What it shows |
 |---|---|
@@ -32,10 +36,13 @@ Footprint: 113 files.
 
 ## Make it again
 
-Source revision: the scripts and the truck are at 14ad47f30925dfb5af863735bd60dd93a4061ac2, reachable through `refs/pull/2710/head`. Blender 5.2.5 LTS, with no
-window. From the root of the repository with its `docs/evidence` whole, `DIR` a folder outside it:
+Source revision: the pictures and the clips were made with the scripts and the truck as they are at 14ad47f30925dfb5af863735bd60dd93a4061ac2, reachable through
+`refs/pull/2710/head`. Blender 5.2.5 LTS, with no window. The recipe checks that commit out whole, `DIR` a folder outside the repository, and
+writes there:
 
 ```sh
+git fetch origin refs/pull/2710/head
+git worktree add --detach DIR/all 14ad47f30925dfb5af863735bd60dd93a4061ac2 && cd DIR/all
 here=docs/evidence/lilac-lemur-the-larger-trucks-lamps-2026-12-23
 $here/render.sh DIR            # an hour and a half; the clips need south-east, south and north-west alone
 uv run --with numpy --with pillow python $here/clips.py --renders DIR/renders --cuts DIR/cuts

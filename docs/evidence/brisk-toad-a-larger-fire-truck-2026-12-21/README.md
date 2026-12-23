@@ -124,18 +124,19 @@ the plan, and 185:
 
 ## Make it again
 
-From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. First made from main at
-3ed0f4cb67f653cacf2ef8cfccd7d43ad00c227f, with the scripts at `refs/pull/2524/head`, and again with its lamps at `refs/pull/2710/head`, whose
-`police_car.py` gives it the lenses.
+From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. The pictures here were
+rendered with the scripts and folders as they are at 14ad47f30925dfb5af863735bd60dd93a4061ac2, reachable through `refs/pull/2710/head`; the recipe takes them
+from that commit. The truck before it had its lamps was made from main at 3ed0f4cb67f653cacf2ef8cfccd7d43ad00c227f, with the scripts at
+`refs/pull/2524/head`.
 
 ```bash
 here=docs/evidence/brisk-toad-a-larger-fire-truck-2026-12-21 E=docs/evidence
+git fetch origin refs/pull/2710/head
 mkdir -p DIR/all
-git archive HEAD $E/brisk-toad-a-mail-truck-2026-12-19 $E/brisk-toad-fire-truck-real-2026-12-14 \
+git archive 14ad47f30925dfb5af863735bd60dd93a4061ac2 $here $E/brisk-toad-a-mail-truck-2026-12-19 $E/brisk-toad-fire-truck-real-2026-12-14 \
   $E/brisk-toad-blender-delivery-van-2026-12-14 $E/brisk-toad-blender-police-car-2026-12-14 $E/how-big-the-vehicles-are-2026-12-14 \
   $E/tiny-badger-blender-car-parts-2026-12-13 $E/rosy-dolphin-blender-car-2026-12-13 $E/coral-hedgehog-long-shadows-2026-12-14 \
   $E/speckled-magpie-blender-walker-2026-12-13 | tar -x -C DIR/all
-cp -r $here DIR/all/$E/
 DIR/all/$here/render.sh DIR/runs     # about 50 minutes; writes models/, models-driven/, measures.json and the .blend beside itself
 uv run python $here/beside.py --evidence DIR/all/$E
 ```
