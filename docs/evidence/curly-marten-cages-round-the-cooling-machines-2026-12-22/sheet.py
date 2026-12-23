@@ -1,13 +1,12 @@
-"""Puts the windows with cooling machines beside the barred windows of their house, beside those of the third try, and on
-whole fronts.
+"""Puts the windows with cooling machines beside the barred windows of their house and on whole fronts, and the models of
+the cages beside their photographs.
 
     uv run python sheet.py [--parts DIR] [--out DIR]
 
 Run from the root of the repository. The parts are read from `art/illustrated/house-fronts/`, and from `--parts` first
-where it has them; `third/` beside this file has the three cages and their models of the third try, and `gray-wire/` the
-mesh as `cages.py --gray-wire` renders it, which the game does not have. `turned/` has the models seen from the side
-(`cages.py --turned`). It writes `level-bars.png`, each cage beside a barred window of its house in the third try and as it
-is, five times as large and at the game's size, over the models of both seen from the side; `mesh-wire.png`, the mesh with
+where it has them; `gray-wire/` beside this file has the mesh with gray wire, which the game does not have, and `models/`
+the models as `cages.py --models` renders and measures them. It writes `models-in-real-distances.png`, each model beside its
+photograph, from the side, from straight in front and in section; `mesh-wire.png`, the mesh with
 black and with gray wire, five times as large and at the game's size;
 `cages.png`, each kind at the game's size and four times as large, by day and with its lamp on; `beside.png`, each cage
 beside a cut-out of the photograph it is after, from `docs/reference/`;
@@ -16,6 +15,9 @@ beside a cut-out of the photograph it is after, from `docs/reference/`;
 """
 
 import argparse
+import itertools
+import json
+import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -204,35 +206,71 @@ def compared(rows, heads):
     return made
 
 
-def level_bars(parts):
-    """Each cage beside a barred window of its house, in the third try, whose shape could not be read, and as it is; and
-    under them the models of both seen from the side."""
+CM = 4  # a length of the model is so many centimeters
+
+
+def section(cage, high):
+    """A cage cut through from the wall, on the left, to the street: its upright bar, each level bar on it and the
+    machine, with the distances between them in centimeters."""
+    made, font = Image.new("RGB", (430, high), "white"), ImageFont.load_default(size=14)
+    draw, size, foot = ImageDraw.Draw(made), 11.4, high - 72
+
+    def at(z, out):
+        return 120 + out * size, foot - z * size
+
+    window = cage["window"]
+    draw.rectangle((*at(window + 4.6, -4), *at(window, 0)), fill=(176, 160, 132))
+    draw.rectangle((*at(0, -4), *at(-3, 0)), fill=(176, 160, 132))
+    draw.line((*at(window, 0), *at(0, 0)), fill=(170, 170, 170))
+    low, head, deep = cage["machine"]
+    draw.rectangle((*at(head, 0), *at(low, deep)), fill=(226, 224, 216), outline=(150, 148, 140))
+    draw.text((at(head, 0)[0] + 14, at((low + head) / 2, 0)[1] - 8), "machine", fill=(110, 108, 100), font=font)
+    draw.line([at(*p) for p in cage["upright"]], fill=(143, 139, 144), width=round(2 * size), joint="curve")
+    for z, out in cage["level"]:
+        x, y = at(z, out)
+        draw.ellipse((x - 6, y - 6, x + 6, y + 6), fill=(178, 58, 53))
+    step = f"{cage['step'] * CM:.0f} cm"
+    for (z0, out0), (z1, out1) in itertools.pairwise(cage["level"]):
+        long = math.dist((z0, out0), (z1, out1))
+        if max(out0, out1) < 3 and z0 - z1 > long / 2:  # the flat part has its distances behind the wall, clear of the box's
+            draw.text((108, at((z0 + z1) / 2, 0)[1]), step, fill=INK, font=font, anchor="rm")
+            continue
+        aside = ((out1 - out0) / long * 1.6, (z0 - z1) / long * 1.9)  # on the outer side of the bar
+        x, y = at((z0 + z1) / 2 + aside[0], (out0 + out1) / 2 + aside[1])
+        draw.text((x, y), step, fill=INK, font=font, anchor="lm" if aside[1] > 1 else "mb" if aside[0] > 0 else "mt")
+    furthest = max(out for _z, out in cage["upright"])
+    draw.text((8, high - 24), f"Red: the level bars. The cage stands {furthest * CM:.0f} cm out of the wall.", fill=INK, font=font)
+    return made
+
+
+def models():
+    """The three models alone: beside each its photograph, seen from the side, from straight in front and in section."""
+    font, high = ImageFont.load_default(size=16), 640
+    sections = json.loads((HERE / "models/sections.json").read_text(encoding="utf-8"))
     rows = []
-    for kind, light, barred, color, line in (
-        ("box", "dark", "dark_cat", RED, "Box at the foot: from the front alone, does it come out over the machine?"),
-        ("mesh", "lit", "lit_books", YELLOW, "Mesh: from the front alone, do you see a box with a top and a front?"),
-        ("belly", "dark", "dark_plant", BROWN, "Bellied bars: from the front alone, do they swell out over the machine?"),
-    ):
-        name, plain = f"window_{light}_cooler_{kind}", parts.picture(f"window_{barred}_bars")
-        states = (Image.open(HERE / f"third/{name}.png").convert("RGBA"), parts.picture(name))
-        rows.append((line, [on_one_house(parts, plain, caged, color) for caged in states]))
-    made, font = compared(rows, ("Third try", "Now")), ImageFont.load_default(size=15)
-    seen = [
-        ("The models of the third try from the side, as the game never shows them", "third"),
-        ("The models now: bars along every edge and round the belly, the same diamonds on every face", "turned"),
-    ]
-    wide, high = 512, 420
-    sheet = Image.new("RGB", (max(made.width, 3 * wide + 64), made.height + len(seen) * (high + 34) + 8), PAPER)
-    sheet.paste(made, (0, 0))
-    draw = ImageDraw.Draw(sheet)
-    for n, (line, folder) in enumerate(seen):
-        y = made.height + n * (high + 34)
-        draw.text((16, y + 4), line, fill=INK, font=font)
-        for k, (kind, title) in enumerate(KINDS):
-            picture = Image.open(HERE / folder / f"turned_{kind}.png").convert("RGB").crop((0, 60, wide, 60 + high))
-            ImageDraw.Draw(picture).text((wide - 124, high - 28), title, fill=PAPER, font=font)
-            sheet.paste(picture, (16 + k * (wide + 16), y + 26))
-    return sheet
+    for (kind, title), (_title, photograph, box, *_rest) in zip(KINDS, AFTER, strict=False):
+        cut = Image.open(PHOTOGRAPHS / f"ac-cage-{photograph}-01.jpg").convert("RGB").crop(box)
+        cut.thumbnail((480, high), Image.Resampling.LANCZOS)
+        if cut.height < high:
+            cut = cut.resize((min(480, round(cut.width * high / cut.height)), min(high, round(cut.height * 480 / cut.width))))
+        seen = []
+        for view in ("side", "front"):
+            picture = Image.open(HERE / f"models/{view}_{kind}.png").convert("RGB").crop((76, 0, 436, 512))
+            seen.append(picture.resize((round(360 * high / 512), high), Image.Resampling.LANCZOS))
+        rows.append((title, [cut, *seen, section(sections[kind], high)]))
+    wide = [480, 450, 450, 430]
+    heads = ("The photograph", "The model from the side", "Straight from the front", "In section, wall on the left")
+    made = Image.new("RGB", (sum(wide) + 16 * 5, 34 + len(rows) * (high + 40)), PAPER)
+    draw = ImageDraw.Draw(made)
+    for n, (title, pictures) in enumerate(rows):
+        y = 34 + n * (high + 40)
+        draw.text((16, y + 4), title[0].upper() + title[1:], fill=INK, font=font)
+        for k, picture in enumerate(pictures):
+            x = 16 + sum(wide[:k]) + 16 * k
+            if n == 0:
+                draw.text((x, 8), heads[k], fill=INK, font=font)
+            made.paste(picture, (x, y + 28))
+    return made
 
 
 def wires(parts):
@@ -272,7 +310,7 @@ def main():
     options = parser.parse_args()
     parts = Parts(options.parts)
     options.out.mkdir(parents=True, exist_ok=True)
-    level_bars(parts).save(options.out / "level-bars.png", optimize=True)
+    models().quantize(256, dither=Image.Dither.NONE).save(options.out / "models-in-real-distances.png", optimize=True)
     wires(parts).save(options.out / "mesh-wire.png", optimize=True)
     cages(parts).save(options.out / "cages.png", optimize=True)
     beside(parts).save(options.out / "beside.png", optimize=True)

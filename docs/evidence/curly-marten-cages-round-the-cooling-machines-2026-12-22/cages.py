@@ -5,7 +5,7 @@ Run by Blender, with no window and nothing installed beside it, from the root of
 
     blender --background --factory-startup --threads 8 --python-exit-code 1 \
         --python cages.py -- --out DIR [--only NAME ...] [--samples N] [--card]
-        [--gray-wire] [--turned]
+        [--gray-wire] [--models]
 
 The wall, the stone, the camera and the light are those of `azure-lynx-all-the-fronts-2026-12-19`, run from there and
 changed in nothing. DIR gets NAME.png at the game's size, on the canvas every window has. The cages are modelled after the
@@ -14,6 +14,7 @@ photographs `docs/reference/ac-cage-*`; `README.md` says which is after which.
 
 import argparse
 import itertools
+import json
 import math
 import sys
 from pathlib import Path
@@ -24,21 +25,27 @@ sys.path[:0] = [
     str(RECORDS / f"azure-lynx-{which}") for which in ("all-the-fronts-2026-12-19", "one-shop-one-door-2026-12-15")
 ]
 
+import drawing  # noqa: E402
 import houses  # noqa: E402
 import kit  # noqa: E402
 import make  # noqa: E402
 from drawing import C, S, blend, save  # noqa: E402
 from fronts import SASH  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 BLACK = "302e35"  # the wire of a mesh, and the iron before a machine that goes through the wall
 CASE, TOP, GRILLE, GAP, PANEL = "f2efe6", "979489", "9b9d9b", "5d5f60", "b7af9a"
 BRIGHT = ("ffffff", "b9bbb7")  # the case and the grille behind bars, whose shade takes some of it away again
 BLIND, BLIND_LIT = "dcdbd2", "ecd3a2"  # the slats of the blind, by day and with a lamp behind them
-DEEP = 9.5  # how far out of the wall a caged machine stands
-OUT = DEEP + 2.0  # and the cage round it, whose bars are 1 thick to each side: a few centimeters off the machine
-FLAT = OUT - 6 / S  # and the flat bars: the bars at both ends of a box's top are six rows of the picture apart
-DIAMOND = (6.0, 6 / C)  # how wide and how high the diamonds of a mesh are, on every face: six pixels of the front
-TALL = 13 / C  # how high a box is: thirteen rows, so that the bars at its foot and its head fill whole rows as well
+# The caged windows are measured in the model's own lengths alone, 4 cm each, and nothing here asks how the game sees them.
+STEP = 5.2  # from one level bar of a cage to the next, along the upright bars: 21 cm
+FLAT = 1.9  # how far out of the wall the flat bars stand
+OUT = FLAT + 2 * STEP  # and the cage round a machine: its top is two steps deep
+TALL = 3 * STEP  # how high a box is
+DEEP = OUT - 2.0  # how far out of the wall a caged machine stands
+UPRIGHT, LEVEL = 1.0, 0.6  # half the thickness of an upright bar and of a level one, as the house's other bars have them
+DIAMOND = (6.0, 8.0)  # how wide and how high the diamonds of a mesh are, on every face
+SLAT = 2.6108  # from one slat of a machine's grille to the next
 
 
 class CooledWindow(houses.Window):
@@ -61,10 +68,10 @@ class CooledWindow(houses.Window):
     @property
     def body(self):
         """The machine's foot, its head and how far out its front stands, in the model. A caged one lies within the
-        opening in all but its depth; one with no cage shows its front from 3 rows under the opening to 10 over it."""
+        opening in all but its depth; one with no cage hangs a little over the sill."""
         if self.cage_kind:
-            return self.z0 + 2.2, self.z0 + 15.4, DEEP
-        return self.shown(-3, -4.4), self.shown(10, -4.4), 4.4
+            return self.z0 + 2.2, self.z0 + 15.0, DEEP
+        return self.z0 - 0.2242, self.z0 + 16.7461, 4.4
 
     # ------------------------------------------------ the window ---
 
@@ -73,11 +80,11 @@ class CooledWindow(houses.Window):
         scene, half, z1 = self.scene, self.WIDE / 2, self.z1
         houses.striped_room(self, *(("b98f62", "8d6a48") if self.lit else ("7d8a8a", "5f6a6c")))
         color, foot = BLIND_LIT if self.lit else BLIND, self.z0 + 1.0
-        count = round((z1 - foot) * C / 3)
+        count = round((z1 - foot) / 3.9162)
         for k in range(count):
             z = z1 - 0.8 - (z1 - foot) * k / count
             scene.thing(0, 0)
-            scene.box((-half + 1.2, 6.0, z - 3 / C + 0.9), (half - 1.2, 6.3, z), color, kind="shade")
+            scene.box((-half + 1.2, 6.0, z - 3.0162), (half - 1.2, 6.3, z), color, kind="shade")
         if self.lit:
             self.table_with_lamp(5.0, 18.0)
 
@@ -96,7 +103,7 @@ class CooledWindow(houses.Window):
             scene.glass(-half + 2.4, half - 2.4, low + 1.4, high - 1.2, y + 0.6, lean=0.01)
 
     def machine(self):
-        """A pale case with a gray grille sunk in its front, whose slats are a row each; pale panels close the opening
+        """A pale case with a gray grille sunk in its front, with its slats; pale panels close the opening
         beside it, and two struts hold one with no cage. That one is darker on top, since it is its front one knows it by;
         a caged one's top is as white as its case, to be seen behind the bars."""
         scene, x, half, (z0, z1, out), opening = self.scene, self.at, self.half, self.body, self.WIDE / 2 - 1.1
@@ -111,10 +118,9 @@ class CooledWindow(houses.Window):
         scene.box((x - half, y + 0.2, z1 - 0.5), (x + half, 4.2, z1), case if self.cage_kind else TOP)
         scene.thing(0, 0)
         scene.box((x - half + 2.0, y + 1.0, z0 + 1.4), (x + half - 2.0, y + 1.6, z1 - 3.0), GAP)
-        foot, head = (math.ceil(z * C - out * S - self.row - 0.01) for z in (z0, z1))
-        for row in range(foot + 1, head - 2, 2):
-            a, b = self.shown(row, y + 0.4), self.shown(row + 1, y + 0.4)
-            scene.box((x - half + 2.0, y + 0.4, a), (x + half - 2.0, y + 1.2, b), grille)
+        for k in range(int((z1 - z0 - 2.6) / SLAT)):
+            foot = z0 + 0.9698 + SLAT * k
+            scene.box((x - half + 2.0, y + 0.4, foot), (x + half - 2.0, y + 1.2, foot + SLAT / 2), grille)
         for a, b in ((-opening, x - half), (x + half, opening)):
             if b - a > 0.6:
                 scene.thing(2, 1)
@@ -126,105 +132,87 @@ class CooledWindow(houses.Window):
 
     # ------------------------------------------------ iron ---
 
-    def bar(self, path, thick=0.6):
+    def bar(self, path, thick=LEVEL):
         self.scene.thing(0, 0)
         self.scene.tube(path, thick, houses.BARS, 8)
 
-    def level_bar(self, z, out, half, thick=1.0, middle=0.0):
-        """A level bar along the front, at the height `z` and the distance `out`, bent back to the wall at both ends."""
-        west, east = middle - half, middle + half
-        self.bar([(west, -0.4, z), (west, -out, z), (east, -out, z), (east, -0.4, z)], thick)
-
-    def on_rows(self, z, out, thick):
-        """The height nearest to `z` at which a level bar that stands `out` of the wall fills whole rows of the picture:
-        one if it is thin, two if it is as `thick` as the upright bars."""
-        middle = 0.0 if thick == 1.0 else 0.5
-        return (round(z * C - out * S - middle) + middle + out * S) / C
-
-    def box_round_the_machine(self):
-        """The foot and the head of a box round the machine."""
-        low = self.on_rows(self.body[0] - 1.6, OUT, 1.0)
-        return low, low + TALL
+    def level_bars(self, path, west, east):
+        """The level bars of a cage whose upright bars follow `path`, points (height, distance from the wall) from the
+        window's head down: one at every step along it. Each is bent back to the wall at both ends."""
+        for z, out in steps(path):
+            self.bar([(west, -0.4, z), (west, -out, z), (east, -out, z), (east, -0.4, z)])
 
     # ------------------------------------------------ the cages ---
 
+    @property
+    def head(self):
+        """How high the bars end, eight steps over the foot of a box."""
+        return self.z0 + 0.88 + 5 * STEP + TALL
+
+    def box_path(self):
+        """An upright bar of the box: down the flat part, out over the machine, down before it and back under it. It
+        turns where a step ends."""
+        high = self.head - 5 * STEP
+        return [(self.head, FLAT), (high, FLAT), (high, OUT), (high - TALL, OUT), (high - TALL, 0.4)]
+
+    def belly_path(self):
+        """An upright bar of the belly: out over the machine in one curve, down before it and round to the wall."""
+        low, full, flat = self.z0 + 0.6, self.body[1], self.body[1] + 14.0  # it is fullest at `full`, flat at `flat`
+        path = [(self.head, FLAT)]
+        for k in range(17):
+            share = 0.5 - 0.5 * math.cos(math.pi * k / 16)
+            path.append((flat - (flat - full) * k / 16, FLAT + (OUT - FLAT) * share))
+        for k in range(9):  # round the foot
+            turn = math.pi / 16 * k
+            path.append((low + 3.0 * (1.0 - math.sin(turn)), OUT - 3.0 * (1.0 - math.cos(turn))))
+        return [*path, (low, 0.4)]
+
     def box(self):
-        """The house's grille over the window, and at its foot a box: each of its bars bends out from the wall over the
-        machine, down before it and back under it. A level bar as thick as they are runs along each edge of the box,
-        where they turn: the foot and the head of its front, and where its top meets the grille."""
-        (low, high), top, half = self.box_round_the_machine(), self.z1 - 0.9, self.WIDE / 2 - 1.0
-        profile = [(low, 0.4), (low, OUT - 0.5), (low + 0.5, OUT), (high - 0.5, OUT), (high, OUT - 0.5), (high, FLAT)]
-        self.barred([*profile, (top, FLAT)], ((high + top) / 2, top - 0.5))
-        for z, out, thick in ((low, OUT, 1.0), (high, OUT, 1.0), (high, FLAT, 1.0)):
-            self.level_bar(z, out, half, thick)
+        """A box of bars at the foot of flat ones."""
+        self.barred(self.box_path())
 
     def belly(self):
-        """The house's grille with a foot that bellies out farther, round the machine. Level bars run round it at the
-        foot, where it is fullest, and from there to where it is flat again, each as far out as the upright bars there."""
-        low, high = self.body[0] - 1.6, self.z1 - 0.9
-        full, flat = self.body[1] - 3.0, self.body[1] + 14.0  # it begins to fall back to the wall, and is there
-        profile = [(low, 0.4)]
-        for k in range(1, 9):  # round the foot
-            turn = math.pi / 16 * k
-            profile.append((low + 3.0 * (1.0 - math.cos(turn)), OUT - 3.0 * (1.0 - math.sin(turn))))
-        for k in range(1, 17):
-            share = 0.5 + 0.5 * math.cos(math.pi * k / 16)
-            profile.append((full + (flat - full) * k / 16, FLAT + (OUT - FLAT) * share))
-        profile.append((high, FLAT))
-        self.barred(profile, (high - 0.5,))
-        climb = (flat - full) / 3
-        for z, thick in ((low + 1.0, 1.0), (full, 1.0), (full + climb, 0.6), (full + 2 * climb, 0.6), (flat, 0.6)):
-            self.level_bar(*self.on_the_bars(profile, z, thick), self.WIDE / 2 - 1.0, thick)
+        """Bars that belly out toward the street, round the machine."""
+        self.barred(self.belly_path())
 
-    def on_the_bars(self, profile, z, thick):
-        """Where a level bar near the height `z` lies on bars of this `profile` and fills whole rows: it is moved along
-        them by half a row at most, and so never leaves them."""
-        aim = self.on_rows(z, self.out_at(profile, z), thick) * C - self.out_at(profile, z) * S
-        near = [z + step / 100 for step in range(-100, 101)]
-        z = min(near, key=lambda one: abs(one * C - self.out_at(profile, one) * S - aim))
-        return z, self.out_at(profile, z)
-
-    @staticmethod
-    def out_at(profile, z):
-        """How far out bars of this `profile` stand at the height `z`."""
-        return next(p + (q - p) * (z - a) / (b - a) for (a, p), (b, q) in itertools.pairwise(profile) if z <= b)
-
-    def barred(self, profile, rails):
-        """The grille the house has at its other windows, with `profile` and `rails` at heights and not at shares."""
-        high = self.z1 - self.z0
-        self.grille([((z - self.z0) / high, out) for z, out in profile], [(z - self.z0) / high for z in rails])
+    def barred(self, path):
+        """Five upright bars along `path`, where those of the house's other windows stand, and the level bars on them."""
+        half = self.WIDE / 2 - 1.0
+        for k in range(5):
+            x = -half + half / 2 * k
+            self.bar([(x, -out, z) for z, out in bent(path)], UPRIGHT)
+        self.level_bars(path, -half, half)
 
     def mesh(self):
         """A screen of mesh in a frame over the whole window, and at its foot in the west a box of the same mesh round
-        the machine, both framed in the bars of the house's other windows and standing where those stand. The box has a
-        bar on each of its edges, and its wires run on round them."""
+        the machine, with a bar on each of its edges and the level bars on both. The wires run on round the box."""
         edge = self.WIDE / 2 - 1.0
         west, east = -edge, edge / 2  # at the first and the fourth of the five bars there are elsewhere
-        low, high = self.box_round_the_machine()
-        head, foot = self.on_rows(self.z1 - 1.4, FLAT, 0.6), self.on_rows(self.z0 + 0.6, FLAT, 0.6)
-        for z in (foot, head):
-            self.level_bar(z, FLAT, edge, 0.6)
+        path = self.box_path()
+        (head, _), (high, _), _, (low, _), _ = path
         for x in (-edge, edge):
-            self.bar([(x, -FLAT, foot), (x, -FLAT, head)], thick=1.0)
-        # Round the box alone: behind its own mesh a second one would hide the machine. Each mesh begins half a pixel
-        # beside its frame's middle and half a row over a crossing, so that its wires cross in the middle of a pixel.
-        wide, deep, half_a_row = east - west + 1.0, OUT - FLAT, 0.5 / C
-        self.netting((-edge - 0.5, -FLAT, high), (2 * edge + 1.0, 0, 0), (0, 0, head - high), (0.0, half_a_row))
-        under = (east + edge, foot - high + half_a_row)
-        self.netting((east - 0.5, -FLAT, foot), (edge - east + 1.0, 0, 0), (0, 0, high - foot), under)
-        for z in (low, high):
-            for out in (OUT, FLAT):
-                self.level_bar(z, out, (east - west) / 2, 1.0, (east + west) / 2)
+            self.bar([(x, -FLAT, low), (x, -FLAT, head)], UPRIGHT)
+        for z in (low, head):
+            self.bar([(-edge, -0.4, z), (-edge, -FLAT, z), (edge, -FLAT, z), (edge, -0.4, z)], UPRIGHT)
         for x in (west, east):
-            self.bar([(x, -OUT, low), (x, -OUT, high)], thick=1.0)
-        self.netting((west - 0.5, -OUT, low), (wide, 0, 0), (0, 0, TALL), (0.0, half_a_row))
-        self.netting((west - 0.5, -OUT, high), (wide, 0, 0), (0, deep, 0), (0.0, TALL + half_a_row))
-        self.netting((west, -OUT, low), (0, deep, 0), (0, 0, TALL), (0.0, half_a_row))
-        self.netting((east, -OUT, low), (0, deep, 0), (0, 0, TALL), (wide, half_a_row))
+            self.bar([(x, -FLAT, high), (x, -OUT, high), (x, -OUT, low), (x, -0.4, low)], UPRIGHT)
+        for z, out in ((high, FLAT), (high, OUT), (low, OUT)):
+            self.bar([(west, -out, z), (east, -out, z)], UPRIGHT)
+        self.level_bars(path[:2], -edge, edge)
+        self.level_bars(path[1:], west, east)
+        self.level_bars([(high, FLAT), (low, FLAT)], east, edge)
+        # The screen ends where the box begins: behind its own mesh a second one would hide the machine.
+        wide, deep = east - west, OUT - FLAT
+        self.netting((-edge, -FLAT, high), (2 * edge, 0, 0), (0, 0, head - high))
+        self.netting((east, -FLAT, low), (edge - east, 0, 0), (0, 0, TALL), (wide, -TALL))
+        self.netting((west, -OUT, low), (wide, 0, 0), (0, 0, TALL))
+        self.netting((west, -OUT, high), (wide, 0, 0), (0, deep, 0), (0.0, TALL))
+        self.netting((west, -OUT, low), (0, deep, 0), (0, 0, TALL))
+        self.netting((east, -OUT, low), (0, deep, 0), (0, 0, TALL), (wide, 0.0))
 
     def netting(self, at, along, rise, begun=(0.0, 0.0)):
         """Mesh of iron drawn out into diamonds, in the flat that `along` and `rise` span from the corner `at`. The
-        diamonds are the same on every face, measured on it and not on the picture. `begun` is how much of the mesh, along
+        diamonds are the same on every face. `begun` is how much of the mesh, along
         and up, lies before that corner, on the faces it has come round from."""
         long, high, thick = math.hypot(*along), math.hypot(*rise), 0.3 if self.WIRE == BLACK else 0.4
         steep = DIAMOND[0] / DIAMOND[1]  # so far aside for each step up
@@ -242,6 +230,33 @@ class CooledWindow(houses.Window):
                 if b - a > 0.2:
                     self.scene.thing(0, 0)
                     self.scene.tube([point(k * DIAMOND[0] - first + way * steep * v, v) for v in (a, b)], thick, self.WIRE, 5)
+
+
+def steps(path):
+    """The places one step after the other along `path`, points (height, distance from the wall), from its first."""
+    places, left = [], 0.0  # how far into the next stretch the next place lies
+    for (z0, out0), (z1, out1) in itertools.pairwise(path):
+        long = math.hypot(z1 - z0, out1 - out0)
+        while left < long - 1e-6:
+            share = left / long
+            places.append((z0 + (z1 - z0) * share, out0 + (out1 - out0) * share))
+            left += STEP
+        left -= long
+    return places
+
+
+def bent(path, round_by=0.8):
+    """`path` with its square corners bent round as a smith bends a bar, and its curves as they are."""
+    made = [path[0]]
+    for before, (z, out), after in zip(path, path[1:], path[2:], strict=False):
+        ways = [((a - z) / math.dist((a, b), (z, out)), (b - out) / math.dist((a, b), (z, out))) for a, b in (before, after)]
+        if abs(ways[0][0] * ways[1][0] + ways[0][1] * ways[1][1]) > 0.5:
+            made.append((z, out))
+            continue
+        for k in range(5):
+            a, b = round_by * (1 - k / 4) ** 2, round_by * (k / 4) ** 2
+            made.append((z + ways[0][0] * a + ways[1][0] * b, out + ways[0][1] * a + ways[1][1] * b))
+    return [*made, path[-1]]
 
 
 class WallMachine:
@@ -298,16 +313,34 @@ def parts():
     return made
 
 
-def turned(cage, out, samples):
-    """Writes a caged window and its piece of wall turned by 40 degrees, so that one sees how far it stands out; the game
-    never shows it so."""
-    turn, wide = math.radians(40.0), 2 * make.BAY
+def looked_at(cage, view, out, samples):
+    """Writes a caged window and its piece of wall as the game never shows it: from the `side`, turned by 40 degrees, or
+    from the `front`, leaned back until the camera looks straight at it."""
+    wide = 2 * make.BAY
     scene = kit.standing(lambda s: CooledWindow(s, wide / 2, 1, False, cage), wide, 128, [CooledWindow.hole(wide / 2, 1)])
-    kit.swung(scene, 0, (wide / 2, 0.0), turn)
-    x, y, z = scene.sun
-    scene.sun = type(scene.sun)((x * math.cos(turn) - y * math.sin(turn), x * math.sin(turn) + y * math.cos(turn), z))
-    part = kit.Part(scene, wide / 2 - 32, 64 + 2, (64, 64), out, samples)
-    save(part.whole, out / f"turned_{cage}.png")
+    way = Matrix.Rotation(math.radians(40.0), 3, "Z") if view == "side" else Matrix.Rotation(-drawing.PITCH, 3, "X")
+    middle = 131.0  # the height of the window's middle
+    hinge = Vector((wide / 2, 0.0, 0.0 if view == "side" else middle))
+    for points, _faces in scene.parts.values():
+        points[:] = [tuple(way @ (Vector(p) - hinge) + hinge) for p in points]
+    scene.sun = way @ scene.sun
+    part = kit.Part(scene, wide / 2 - 32, 66 if view == "side" else 68, (64, 64), out, samples)
+    save(part.whole, out / f"{view}_{cage}.png")
+
+
+def told(cage):
+    """A cage in section, as points (height over the window's foot, distance from the wall): its upright bar, where a level
+    bar stands on it, and the machine's foot, head and depth."""
+    window = CooledWindow(kit.Scene(), make.MIDDLE, 1, False, cage)
+    path = window.belly_path() if cage == "belly" else window.box_path()
+    foot, head, deep = window.body
+    return {
+        "upright": [(round(z - window.z0, 3), round(out, 3)) for z, out in bent(path)],
+        "level": [(round(z - window.z0, 3), round(out, 3)) for z, out in steps(path)],
+        "machine": [round(foot - window.z0, 3), round(head - window.z0, 3), deep],
+        "window": round(window.z1 - window.z0, 3),
+        "step": STEP,
+    }
 
 
 def main():
@@ -318,7 +351,7 @@ def main():
     parser.add_argument("--samples", type=int, default=24, help="rays of light to a fine pixel")
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
     parser.add_argument("--gray-wire", action="store_true", help="the mesh in its frame's gray, which the game has not")
-    parser.add_argument("--turned", action="store_true", help="the three cages alone, large and seen from the side")
+    parser.add_argument("--models", action="store_true", help="the three cages alone, large, from the side and from straight in front")
     parser.add_argument("--fine", type=Path, help="a folder for the same eight times finer")
     options = parser.parse_args(argv)
     made = parts()
@@ -326,10 +359,12 @@ def main():
     if unknown:
         parser.error(f"no such picture: {', '.join(sorted(unknown))}")
     kit.Rendered.CARD = options.card
-    if options.turned:
+    if options.models:
         options.out.mkdir(parents=True, exist_ok=True)
-        for cage in CAGES:
-            turned(cage, options.out, options.samples)
+        for cage, view in itertools.product(CAGES, ("side", "front")):
+            looked_at(cage, view, options.out, options.samples)
+        sections = json.dumps({cage: told(cage) for cage in CAGES}, indent=1)
+        (options.out / "sections.json").write_text(sections + "\n", encoding="utf-8")
         return
     if options.gray_wire:
         CooledWindow.WIRE = houses.BARS

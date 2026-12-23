@@ -12,12 +12,16 @@ the wall; and that no cage shows beside its window's opening.
 
 | Picture | What it shows |
 |---|---|
-| `level-bars.png` | Each cage beside a barred window of the same house, in the third try (`third/`) and as it is, five times as large and at the game's size. Under them the models of both seen from the side (`third/`, `turned/`), as the game never shows them |
+| `models-in-real-distances.png` | The models as `cages.py` has them, and the picture to judge them by: beside each its photograph, then the model from the side, from straight in front with no slant, and in section with the distances. Made from `models/` |
 | `mesh-wire.png` | The mesh with black wire, which is installed, and with gray wire (`gray-wire/`), five times as large and at the game's size. The gray wire is a little thicker (0.4 for 0.3) and the machine behind it has a darker grille, to give it its best chance, so the two differ in more than the color of the wire |
 | `beside.png` | Each cage, and the machine through the wall, beside a cut-out of the photograph it is after, five times as large and at the game's size. The cut-outs are of the committed files in `docs/reference/`, with their covers |
 | `burnt.png` | Two burnt houses with machines through the wall between charred windows, the grille below and none above, three times as large and at the game's size |
 | `cages.png` | Each kind four times as large and at the game's size, on red and yellow brick by day, on brown with the lamp on |
 | `fronts.png`, `fronts-large.png` | Four houses, one for each cage and one with machines through its wall, at the game's size and twice as large |
+
+**The models and the installed pictures are not the same now.** The pictures of the caged windows in `art/illustrated/house-fronts/`,
+and every sheet here but `models-in-real-distances.png`, are of the fourth try. They are rendered from the new models once the
+player has said yes to those.
 
 ## The states the player turned down
 
@@ -25,7 +29,8 @@ the wall; and that no cage shows beside its window's opening.
 |---|---|---|
 | `before/` | The first cages, in thin black iron, wider than their window | They stick out to the side, and the bars are not the house's (inbox #2658 in silky-bison) |
 | `flat/` | The second, in the house's bars, the machine 4.4 and the cage 5.8 out of the wall | The machines look flat (inbox #2676) |
-| `third/` | The third, as far out as now, with thin level bars at the box's edges, none over the belly between its foot and where it is flat, and diamonds stretched on the mesh's top; the models from the side (`turned_*`) are of these | The level bars are missing or bent, so the shape cannot be read (inbox #2676) |
+| `third/` | The third, as far out as the fourth, with thin level bars at the box's edges, none over the belly between its foot and where it is flat, and diamonds stretched on the mesh's top; the models from the side (`turned_*`) are of these | The level bars are missing or bent, so the shape cannot be read (inbox #2676) |
+| `fourth/` | The fourth, with level bars set by where they show in the game's picture; the models from the side (`turned_*`) are of these | Modelled while looking at the 2D picture: no bar across the top of the box, none that holds up the mesh, and the belly's spaced for 2D (the player's words on the fourth try) |
 
 The two cages that went altogether are in `docs/evidence/archive/rejected-graphics/cooling-machine-cages-2026-12-22/`.
 
@@ -42,32 +47,34 @@ The two cages that went altogether are in `docs/evidence/archive/rejected-graphi
 `window_dark_cooler` and `window_lit_cooler` are the same machine on an upper floor, with no cage. No cage is after
 `ac-cage-box-at-the-top-01` and `ac-cage-white-top-01`. The photographs' iron is black; the gray is the other windows'.
 
+## How the cages are built
+
+- **In real lengths alone.** A length of the model is 4 cm. No size and no place of a caged window asks for the camera or for a row
+  of the picture.
+- **One rule for the level bars of all three.** Follow an upright bar from the window's head along its own length: down the flat part,
+  out over the machine, down before it, back to the wall. A level bar stands every 21 cm (5.2 lengths), first at the head.
+- **The box is made to that step**, so a bar falls on every bend: five steps of flat bars (104 cm), two over the machine (42 cm),
+  three down its front (62 cm), two back under it. So one bar crosses the top halfway, and two the front.
+- **21 cm and not 12**: with 13 cm, the length near 12 that comes out even on the box, the cages were ladders, the machine was hidden
+  and the mesh buried, and the photographs have their bars much farther apart. 21 cm comes out even too and
+  leaves the machine in sight.
+- **The mesh has the same diamond on every face**, 24 cm wide and 32 high, and its wires run on round the box's edges. Its level bars
+  follow the rule on the screen too, where the photograph has one alone.
+- **Level bars are thinner than upright ones**, as at the house's other windows and in the photograph of the bellied bars; the edges of
+  the mesh's box and its screen are a frame, as thick as the upright bars.
+- **Machine and cage lie between the two sides of the opening**, and stand out toward the street: the machine 41 cm, the cage 49,
+  where the opening is 104 wide. That is 3 cm farther than in the fourth try, so that the top is two whole steps deep.
+
 ## What the game's size asked for
 
-- **The bars are the other windows' own**: the box and the bellied bars are `houses.Window.grille()` with another profile, five bars
-  two pixels wide and six apart, in columns 19 to 44 of the bay, which are the opening's. The frame of the mesh stands where they stand.
-- **The models are regular, and nothing in them is bent for the game's camera.** The mesh has the same diamond on every face, six
-  wide and 7.8 high, measured on the face, and its wires run on round the box's edges. Seen from the game they are lower on
-  the box's top than on its front, and that is what tells the two apart.
-- **Level bars show where a shape turns.** The boxes have one as thick as the upright bars along every edge: the foot and the head of
-  the front, and where the top meets the flat bars or the screen. The belly has five: at its foot and where it is fullest as thick
-  as the upright ones, and three thin ones up to where it is flat, each as far out as the bars are there.
-- **No level bar is moved off its bars to fill a row of pixels.** The box is 9.3 deep and 17.0 high, which are six and thirteen rows,
-  so that its edges fill rows by themselves; a level bar of the belly is moved along the upright bars, by half a row at most.
-- **What is lost at the game's size**: on the white top of the machine the gray bar where the box's top meets the flat bars is hard to
-  see, and the thin bars of the belly are too. A bar halfway down the box's front was tried and left out, since with it the front
-  had rows as far apart as the top and the box looked like one flat grid; so was a belly with two thin bars for three.
-- **The sides are held in the model, and the depth is free.** Machine and cage lie between the two sides of the opening, the sill's
-  foot and the lintel, and stand out toward the street: the machine 9.5, the cage 11.5, where the opening is 26 wide. On the
-  slanted picture that depth lands lower, over the sill. The machine is 19.6 wide (15.6 behind the mesh) and the cage's bars are a
-  few centimeters off it.
+- **The bars are the other windows' own**: the box and the bellied bars have five upright bars in the color and the thickness
+  of `houses.Window.grille()`, two pixels wide and six apart, in columns 19 to 44 of the bay, which are the opening's. The frame of the mesh stands where they stand.
 - **One sees a caged machine's top**, white in the sun, over its front, which is in the shade of the bars.
 - **The machine** has a pale rim round a gray grille. With no cage it has a dark top, since it is its front one knows it by; a caged
   one's top is as white as its case. The one before had slats from side to side, and behind bars the two
   made a pattern.
 - **Behind bars the case is white and its grille lighter** than on an upper floor, since the bars' shade takes that away again.
-- **The mesh** has diamonds six pixels wide and high on its front, its wires crossing in the middle of a pixel. With four, the size nearer to the photograph,
-  the machine was gone. The screen ends where the box's top begins, since two meshes over each other hid the machine too. Its wire is black:
+- **The mesh** has large diamonds. With smaller ones, nearer to the photograph's, the machine was gone. The screen ends where the box's top begins, since two meshes over each other hid the machine too. Its wire is black:
   gray wire is as bright as the glass by day, and the diamonds are gone.
 - **The blind** behind the glass is pale, as in the photograph of the box.
 
@@ -85,8 +92,10 @@ tools/render-models.sh house-fronts      # the whole family; its row in tools/re
 uv run python docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-12-22/sheet.py
 ```
 
-`cages.py` alone, with `--card --out DIR`, renders these twelve pictures, and with `--gray-wire --only window_dark_cooler_mesh
-window_lit_cooler_mesh` the two of `gray-wire/`; with `--card --turned --out DIR` it renders the three of `turned/`.
-The six it renders beside the caged windows came out byte for byte as installed.
+`cages.py` alone, with `--card --out DIR`, renders the twelve pictures of windows and machines, and with `--gray-wire --only
+window_dark_cooler_mesh window_lit_cooler_mesh` the mesh in gray wire; with `--card --models --out DIR` it makes what is in `models/`,
+the lengths of `sections.json` among it. The caged windows and `gray-wire/` as they lie here are of the fourth try, whose `cages.py` is that
+of f54fc021b04b99cf86f09711dc554b27deb117bb. The bare windows it renders now differ from the installed ones by 1 of 255 in a few pixels; the machines through the
+wall are the same.
 `places.py` of `docs/evidence/sandy-penguin-the-fronts-as-pictures-2026-12-22/` writes where they stand. The whole family's run was
 not made.
