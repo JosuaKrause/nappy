@@ -301,9 +301,9 @@ func send_a_pursuer() -> void:
 ## but for the unmarked van's man on day 8, since the patrol car lets its man out from day 9 at the
 ## earliest and the hunting vans theirs from day 10; out of a vehicle whose live hunt presses, the patrol car's, his catch is a stop, out of a hunting
 ## van it ends the day) put down at its door on her side, spread along its flank `EventInstance.OFFICER_SPACING`
-## apart when there are two, or on the other side where hers is not ground he may stand on
-## (`_where_he_gets_out()`), or at the vehicle itself where neither is
-## (`EventInstance.where_its_officer_may_get_out()`, in that order). Every vehicle that lets men out
+## apart when there are two, at the door on the other side, or at the vehicle itself
+## (`EventInstance.where_its_officer_may_get_out()`): which of those, and in what order they are asked, is
+## `_where_he_gets_out()`'s. Every vehicle that lets men out
 ## is handed its man's row here each tick (`EventInstance.lets_out_as()`), so the same places are
 ## the ones its stop asks about. They appear in her view, since a vehicle stops for her only where
 ## its men would stand whole in it at every one of those places (`EventInvestigation`), so there

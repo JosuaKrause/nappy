@@ -29,10 +29,11 @@ The player's words, three times: "the biker shouldn't get placed that way to beg
 - **The fire engine comes round the next crossing where its street is shut** (`RoadToAStop`), from either side, after both ends of the street. A fire with no road open is asked again a second later at the soonest and a tile on, not each tick (`AskedAgain`, which the owed pursuers wait by too).
 - **Day 13's column is owed again** where its badge came down with nobody.
 - **A vehicle's man gets out at the first door with a clear way to her**, and where neither has one, as with a raid's van parked on her sidewalk between its doors and her, at the first his own chase comes round to her from.
+- **A man a vehicle let out takes a way round up to twice as long as anyone else's** (`EventPursuit.OUT_OF_A_VEHICLE_TIMES`), seen whole by her as every way round he takes is.
 
 ## Measured
 
-`tests/probes/misty_koala_chases_held.gd`, 20 generated cities; golden-bunny's change touches the dog alone, so its build and main answer alike for these.
+`tests/probes/misty_koala_chases_held.gd`, 20 generated cities; golden-bunny's change touches the dog alone, so its build and main answer alike for these. The figures are from the city before the blocks of 10 by 12, but where a paragraph says otherwise. On the blocks of 10 by 12 the fires count the same (387, 2, 11), and by a wall or a door on days 10 and 13 there are 1309 badges, 0 made with his run through a body, on a held street or in her view, and 34 down with nobody.
 
 **Where each would start** (`MISTY_KOALA_MODE=starts`, 20 sidewalk places a city), before and after:
 
@@ -59,7 +60,7 @@ The one left shut is a body on her own tile, which a chaser's run ends at and so
 
 **The cyclist** (`MISTY_KOALA_MODE=bikes`, 20 cities, sent as the director sends him, she running toward him, away, across and round a corner): 402 badges, 0 down with nobody, 0 with his way shut.
 
-**The men out of a vehicle** (`MISTY_KOALA_MODE=men`, day 10, 10 cities, she standing): 56 out of patrol cars, 5 with no straight way and all five reached her. 113 out of raids' vans parked on her sidewalk, 82 with no straight way since the van stands between; 4 of them, out of two vans, gave up. In the first five cities 8 of 54 gave up with the first door he may stand on, 2 of 54 with the door his chase comes round from.
+**The men out of a vehicle** (`MISTY_KOALA_MODE=men`, day 10, 10 cities, she standing): 56 out of patrol cars, 5 with no straight way and all five reached her. 113 out of raids' vans parked on her sidewalk, 82 with no straight way since the van stands between; 4 of them, out of two vans, gave up. The review counted 18 of 224 over 20 other cities, nine vans with both men each, and 26 out of vehicles with the first door he may stand on. Mostly the van's own body blocks them, with a way round wholly in her view and just over what golden-bunny counts as short (13 to 15 tiles against a straight 3 to 7). **With the longer way round** (20 cities on the blocks of 10 by 12, the same men before and after): with 212 men out of raids' vans and 124 out of patrol cars, 18 gave up before and 2 after.
 
 **Whole days** (`MISTY_KOALA_MODE=days`, nothing forced, her walking the main road), how often each kind started, main -> here: loose dog 34 -> 34, dog walker sent ahead 46 -> 45, patrol car 24 -> 25, cyclist 14 -> 14, charging dog 13 -> 12 (and its lesson 2 -> 2), schoolchildren 4 -> 4, street chase 2 -> 2. Started with something shut on the way: 1 -> 0 (a charging dog, golden-bunny's). That walker tears no poster and does no task, which the two probes above and below cover.
 
@@ -73,6 +74,7 @@ The one left shut is a body on her own tile, which a chaser's run ends at and so
 
 ## Picks, open to the player's overturn
 
+- **A man a vehicle let out takes twice the short way**, a patrol car's man too, and whatever blocks him. The plainer alternative is the short way alone, with which a raid's two men more often stare at her over their own van and leave.
 - **He starts where the badge said, even where she has since run round a corner**, so his straight run at her is not clear as he is created: 26 of 393 forced sends with her running all through the badge. With her then standing, 22 reached her and 4 gave up, as a chaser does who has no short way round in her view.
 - **A fire may burn without its engine** where every road to it is shut as far up as she could bring her view: without asking the road beyond the place, 17 of 291 forced engines were created behind something shut.
 - **A badge may be up for a second time its own length** where it has nobody to bring yet, two seconds at the most, before it comes down.
