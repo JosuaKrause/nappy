@@ -23,13 +23,15 @@ and a sheet beside today's pictures
 - **The burnt-out cars are rendered at 1.9 times their modelled size**, the size the player said looks right
   beside the van. Each has its side and one end, named for the way its model is turned: shut and trunk head
   up the screen with the rear to the viewer, hood and rusted down it with the front.
+
 **Which table holds what.** `VehicleKit` holds a vehicle's pictures: their names, page, shadow point,
-margins, the box it is in her view by, and the small pictures of its doors and of who moves in it. Its sizes on
-the ground are not in it: the plan asks for one table of the vehicles' sizes (section 4.1), and the step that
-installs a vehicle writes its measures there, from the table below. `VehicleDoor` holds where a door is and
-when it opens, `VehicleSpec` how a row's car drives. The police car's pictures are still in
-`EventPictures.MODELLED_VEHICLES`; step J moves it into `VehicleKit` as a row, builds `ModelledVehicle` from the
-rows and removes that table. Both already name its pictures through `VehicleKit`.
+margins, and the small pictures of its doors and of who moves in it. No size is in it: the plan asks for one
+table of the vehicles' sizes, `VehicleFootprint` (section 4.1), and the step that draws a vehicle writes its
+measures there, from the table below, and works out from that table the box the vehicle is in her view by,
+which `ModelledVehicle` takes. `VehicleDoor` holds where a door is and when it opens, `VehicleSpec` how a
+row's car drives. The police car's pictures are still in `EventPictures.MODELLED_VEHICLES`; step J moves it
+into `VehicleKit` as a row, builds `ModelledVehicle` from the rows and removes that table. Both already name
+its pictures through `VehicleKit`.
 
 **The step that draws a vehicle holds its page** for as long as anything of it is drawn: the long shadow is on
 that page, and `GroundShadow` holds only the shadow page.

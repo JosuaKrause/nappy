@@ -9,17 +9,18 @@ extends RefCounted
 ## golden-pelican's plan that brings its vehicle to real size takes it (`docs/todo/2026-12-14-golden-pelican/plan.md`,
 ## section 8: I, J and K); until then its page is loaded by nothing and the game draws what its event's look draws.
 ##
-## **A row is what `ModelledVehicle` is made from** (`name()`, `canvas_margins()`, `ground_point_on_the_shadow()`,
-## `stands_as()`), and both name a body, its wheels and its shadow by this class (`body_picture()`, `wheels_picture()`,
-## `shadow_picture()`).
+## **A row holds what `ModelledVehicle` is made from, but for one value** (`name()`, `canvas_margins()`,
+## `ground_point_on_the_shadow()`), and both name a body, its wheels and its shadow by this class (`body_picture()`,
+## `wheels_picture()`, `shadow_picture()`). The one value is the box the vehicle is in her view by, which is a size.
 ##
 ## **`EventPictures.MODELLED_VEHICLES` is the other table of the same kind, and the two become one**: it holds the police
 ## car alone, the vehicle drawn from a model. The step that installs the vehicles that drive (J of golden-pelican's plan)
 ## moves the police car into this table as a row, `EventPictures.modelled_vehicle()` builds from the rows, and
 ## `MODELLED_VEHICLES` goes.
 ##
-## **No size of the ground is written here.** The plan asks for one table of the vehicles' sizes (golden-pelican's plan,
-## section 4.1), which the step that brings it fills from the models' measures (`tools/decisions.sh golden-pelican`).
+## **No size of a vehicle is written here.** The plan asks for one table of the vehicles' sizes, `VehicleFootprint`
+## (golden-pelican's plan, section 4.1). The step that draws a vehicle works out the box it is in her view by from that
+## table: its length, and its height as the camera shows it.
 ##
 ## **Where a door is in a wall, when it opens and where whoever gets out stands is `VehicleDoor`'s**
 ## (`VehicleDoor.of()`): a row only names the pictures of its door and where each lies on the vehicle's.
@@ -43,26 +44,6 @@ const _MARGINS: Dictionary = {"side": 0.0, "front": 2.0, "back": 2.0}
 const _EIGHT_MARGINS: Dictionary = {"side": 0.0, "front": 2.0, "back": 2.0, "front_diagonal": 2.0,
 		"back_diagonal": 2.0}
 const _BOTTOM_ROW: Dictionary = {"side": 0.0, "front": 0.0, "back": 0.0}
-
-## **How big the game takes each to be, seen from the side**, by name (`ModelledVehicle.standing_size()`): the box it is
-## in her view by, its length by the side of its body without the roof the picture shows over it, in whole px.
-const _STANDS_AS: Dictionary[String, Vector2] = {
-	"unmarked_van": Vector2(138.0, 44.0),
-	"army_truck": Vector2(172.0, 55.0),
-	"riot_van": Vector2(148.0, 53.0),
-	"delivery_van": Vector2(142.0, 48.0),
-	"boxy_truck": Vector2(148.0, 61.0),
-	"mail_truck": Vector2(158.0, 54.0),
-	"moving_van": Vector2(220.0, 59.0),
-	"ice_cream_truck": Vector2(145.0, 55.0),
-	"repair_van": Vector2(196.0, 57.0),
-	"repair_van_cones": Vector2(192.0, 13.0),
-	"backing_truck": Vector2(176.0, 63.0),
-	"burnt_out_car_shut": Vector2(89.0, 27.0),
-	"burnt_out_car_hood": Vector2(89.0, 27.0),
-	"burnt_out_car_trunk": Vector2(89.0, 27.0),
-	"burnt_out_car_rusted": Vector2(89.0, 27.0),
-}
 
 ## The pictures of the ice cream truck's seller seen beside the window, and those of the arm that comes out on either side
 ## of the truck seen from an end.
@@ -123,11 +104,13 @@ static func all() -> Array[VehicleKit]:
 	var repair := EventDef.Look.REPAIR_VAN
 	var wrecks := &"vehicle_burnt_out_cars"
 	return [
-		VehicleKit.new("unmarked_van", unmarked, &"vehicle_unmarked_van", EIGHT_WAYS, _EIGHT_MARGINS, Vector2(95.0, 79.0))._driving() \
+		VehicleKit.new("unmarked_van", unmarked, &"vehicle_unmarked_van",
+				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(95.0, 79.0))._driving() \
 				._with_sliding_doors(Vector2(27.0, 42.0), Vector2(61.0, 42.0), Vector2(4.0, 106.0)),
 		VehicleKit.new("army_truck", EventDef.Look.ARMY_TRUCK, &"vehicle_army_truck",
 				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(120.0, 92.0))._driving(),
-		VehicleKit.new("riot_van", riot, &"vehicle_riot_van", STREET_WAYS, _MARGINS, Vector2(104.0, 85.0)) \
+		VehicleKit.new("riot_van", riot, &"vehicle_riot_van",
+				STREET_WAYS, _MARGINS, Vector2(104.0, 85.0)) \
 				._with_sliding_doors(Vector2(38.0, 42.0), Vector2(62.0, 42.0), Vector2(0.0, 110.0)),
 		VehicleKit.new("delivery_van", delivery, &"vehicle_delivery_and_moving",
 				STREET_WAYS, _MARGINS, Vector2(100.0, 85.0)),
@@ -138,11 +121,12 @@ static func all() -> Array[VehicleKit]:
 		# The moving van's ground is the van's with its ramp down.
 		VehicleKit.new("moving_van", EventDef.Look.MOVING_VAN, &"vehicle_delivery_and_moving",
 				STREET_WAYS, _MARGINS, Vector2(125.0, 138.0)),
-		VehicleKit.new("ice_cream_truck", EventDef.Look.ICE_CREAM_VAN, &"vehicle_ice_cream_truck", STREET_WAYS, _MARGINS, Vector2(106.0, 83.0))._with_seller(),
+		VehicleKit.new("ice_cream_truck", EventDef.Look.ICE_CREAM_VAN, &"vehicle_ice_cream_truck",
+				STREET_WAYS, _MARGINS, Vector2(106.0, 83.0))._with_seller(),
 		# The van and its work site in one picture.
 		VehicleKit.new("repair_van", repair, &"vehicle_repair_van",
 				STREET_WAYS, _BOTTOM_ROW, Vector2(111.0, 123.0))._with_worker(),
-		# The row of cones on the road beside the repair van: how far it reaches along the curb and out from it.
+		# The row of cones on the road beside the repair van has pictures of its own.
 		VehicleKit.new("repair_van_cones", repair, &"vehicle_repair_van",
 				STREET_WAYS, _BOTTOM_ROW, Vector2(102.0, 124.0)),
 		# It backs across a sidewalk east or west into the building that takes its tail.
@@ -183,11 +167,6 @@ func drives() -> bool:
 ## The ways it has pictures for, as words of `EIGHT_WAYS`.
 func headings() -> Array[String]:
 	return _ways
-
-
-## The box it is taken to be in her view by, seen from the side.
-func stands_as() -> Vector2:
-	return _STANDS_AS[_name]
 
 
 ## The body of the vehicle named `vehicle` heading `way`, or the whole of one that only stands.

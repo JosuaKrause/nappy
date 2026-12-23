@@ -127,7 +127,7 @@ class CommandLineTests(unittest.TestCase):
 FAKE_BLENDER = """#!{python}
 import os, sys
 from pathlib import Path
-from PIL import Image, ImageChops
+from PIL import Image
 out = Path(sys.argv[sys.argv.index("--out") + 1])
 out.mkdir(parents=True, exist_ok=True)
 for name in os.environ["FAKE_MAKES"].split():
