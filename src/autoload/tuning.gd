@@ -684,19 +684,18 @@ const CAR_QUEUE_NOSE := 14.0
 const CAR_BRAKE := 320.0
 
 ## How far ahead a car looks for a crossing to give way at. The relationship that matters is
-## `CAR_ZEBRA_SIGHT > CarStrategy.braking_distance(CAR_SPEED.y) + CAR_STOP_LINE_SETBACK`: a car always has
-## room to stop **at the line** for a zebra it can see, so giving way is never a screech.
+## `CAR_ZEBRA_SIGHT` over `CarStrategy.braking_distance(CAR_SPEED.y)`, half a car and the room it stands short of the
+## line together: a car always has room to stop **at the line** for a zebra it can see, so giving way is never a screech.
 const CAR_ZEBRA_SIGHT := 200.0
-## How far short of a line its nose stands where a car holds at a point measured from its middle, a gate's
-## (`VehicleFootprint.stop_line_setback()`).
-const CAR_STOP_LINE_SPARE := 8.0
-## How far short of a junction box the nose of a car stands that has to wait at it, the crowd's and the events' alike
-## (`GiveWay.stop_line()`).
+## How far short of its line the nose of one of the crowd's cars stands, at a junction box, whose near edge is the
+## crosswalk's (`GiveWay.stop_line()`), and at a gate (`VehicleFootprint.stop_line_setback()`).
 ##
 ## **Giving way is aimed at a place, and this is the place.** Braking toward *zero speed* from
 ## wherever a car happens to notice leaves it wherever the curve runs out, usually most of a block short, while
 ## saying nothing about not stopping on the paint. A car half a block back and a car parked on the
 ## crosswalk are the same missing thing.
+const CAR_STOP_LINE_SPARE := 8.0
+## The same at a junction box for an event's car, whose picture is not at its real size.
 const CAR_STOP_LINE_SETBACK := 34.0
 
 ## How far out a car starts watching the junction it is coming to.

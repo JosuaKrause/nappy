@@ -1101,7 +1101,7 @@ func _give_way_at_junctions() -> void:
 			var outranked := winner != null and winner.travelling_vertically() != vertical
 			if outranked or not can_go[i]:
 				agent.lane().find_a_junction_to_hold_at(
-						maxf(0.0, GiveWay.stop_line(distance_of[i])))
+						maxf(0.0, GiveWay.stop_line(distance_of[i], Tuning.CAR_STOP_LINE_SPARE)))
 			else:
 				# The box is this car's to drive into, so a car put down this frame keeps out of its way
 				# as if it held it already: it can be past stopping before the next tally.

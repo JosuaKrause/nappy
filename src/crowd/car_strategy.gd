@@ -1344,7 +1344,8 @@ func join_the_back_of_the_queue() -> void:
 		var held := _mover.box_held()
 		var direction := _lane.direction()
 		var edge := GiveWay.box_near_edge(_lane.crossing_street(), held.y if _lane.is_vertical() else held.x, direction)
-		_go_back_to(GiveWay.stop_line(edge * direction - nose - braking_distance(_mover.speed())))
+		_go_back_to(GiveWay.stop_line(edge * direction - nose - braking_distance(_mover.speed()),
+				Tuning.CAR_STOP_LINE_SPARE))
 
 ## Puts this car `at` along its queue (`LaneMover.queue_position()`), unless that is ground it could not
 ## have driven onto, and **never ahead of where it was put**: it was rolled at the edge of the field, out of her

@@ -1757,7 +1757,7 @@ func _test_a_car_stops_at_a_closed_gate_and_passes_once_it_opens(t: TestRunner) 
 		RunCity.crowd(city).step(STEP)
 		elapsed += STEP
 		var ahead := (gate.ground_point() - car.global_position).dot(car.heading())
-		if ahead > 0.0 and ahead < Tuning.CAR_STOP_LINE_SETBACK + 20.0:
+		if ahead > 0.0 and ahead < TheCar.footprint().stop_line_setback(car.travelling_vertically()) + 20.0:
 			if car.speed() < Tuning.CAR_STOPPED_SPEED:
 				ever_stopped = true
 				stopped_seconds += STEP
@@ -1830,7 +1830,7 @@ func _test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t: TestRunner) -> v
 		RunCity.crowd(city).step(STEP)
 		elapsed += STEP
 		var ahead := (gate.ground_point() - car.global_position).dot(car.heading())
-		if ahead > -20.0 and ahead < Tuning.CAR_STOP_LINE_SETBACK + 20.0:
+		if ahead > -20.0 and ahead < TheCar.footprint().stop_line_setback(car.travelling_vertically()) + 20.0:
 			slowest = minf(slowest, car.speed())
 		ever_lowered = ever_lowered or not gate.is_boom_up()
 		passed = ahead <= -20.0

@@ -561,17 +561,12 @@ func _test_the_slowest_cars_horn_outruns_its_own_length(t: TestRunner) -> void:
 func _test_a_car_can_always_stop_for_a_zebra_it_can_see(t: TestRunner) -> void:
 	# Since M29 the target is the stop line, not the paint, so the setback is part of the room
 	# a car needs. Without it the guarantee is about a place no car is aiming for any more.
-	var worst := CarStrategy.braking_distance(Tuning.CAR_SPEED.y) + Tuning.CAR_STOP_LINE_SETBACK
+	var worst := CarStrategy.braking_distance(Tuning.CAR_SPEED.y) + TheCar.footprint().stop_line_setback(false)
 	t.check(Tuning.CAR_ZEBRA_SIGHT > worst,
 			"a car sees a zebra %.0fpx out and needs %.0fpx to stop at the line"
 			% [Tuning.CAR_ZEBRA_SIGHT, worst])
 	t.check(Tuning.CAR_ZEBRA_SIGHT > worst * 2.0,
 			"and with enough room left over that the slowing reads as giving way")
-	# The car's nose ends up short of the paint rather than over it, which is the half of
-	# finding 1 that made the zebra unreadable.
-	t.check(Tuning.CAR_STOP_LINE_SETBACK > TheCar.half_length(Vector2.DOWN),
-			"a car giving way stops with its nose %.0fpx clear of the zebra"
-			% (Tuning.CAR_STOP_LINE_SETBACK - TheCar.half_length(Vector2.DOWN)))
 	# The approach has to *start* in sight of the kerb, or giving way is invisible until it has
 	# already happened. Shaped by the gentle rate, not by `CAR_BRAKE` — with the hard rate the
 	# onset of braking and the commit point are the same instant and no car ever stops.
@@ -1039,7 +1034,7 @@ func _test_traffic_gives_way_at_a_crossing(t: TestRunner) -> void:
 		t.check(_city.map().tile_type_at_world(agent.global_position)
 				!= GameEnums.TileType.CROSSING, "and comes to rest off the paint, not on it")
 		var gap := _distance_to_the_paint(agent)
-		t.check(gap > 0.0 and gap < Tuning.CAR_STOP_LINE_SETBACK + Tuning.TILE_SIZE,
+		t.check(gap > 0.0 and gap < TheCar.footprint().stop_line_setback(agent.travelling_vertically()) + Tuning.TILE_SIZE,
 				"and stops *at* the line rather than wherever the braking ran out (%.0fpx)"
 				% gap)
 
@@ -2231,7 +2226,7 @@ func _check_a_gate_across_a_bucket_edge_holds_the_car(t: TestRunner, vertical: b
 	var line := car.global_position.x if vertical else car.global_position.y
 	var edge := roundf(line / bucket) * bucket
 	var past_the_edge := edge + 8.0 * signf(edge - line)
-	var ahead := CarStrategy.braking_distance(car.speed()) + Tuning.CAR_STOP_LINE_SETBACK - 24.0
+	var ahead := CarStrategy.braking_distance(car.speed()) + TheCar.footprint().stop_line_setback(vertical) - 24.0
 	var at := car.global_position + car.heading() * ahead
 	if vertical:
 		at.x = past_the_edge
@@ -2699,7 +2694,7 @@ func _step(agent: CrowdAgent, seconds: float) -> void:
 ## the car legitimately cannot stop for, which read as the give-way being broken.
 func _crossing_ahead_of(agent: CrowdAgent) -> Vector2:
 	var forward := agent.heading()
-	var floor_px := CarStrategy.braking_distance(Tuning.CAR_SPEED.y) + Tuning.CAR_STOP_LINE_SETBACK
+	var floor_px := CarStrategy.braking_distance(Tuning.CAR_SPEED.y) + TheCar.footprint().stop_line_setback(false)
 	var first := ceili((floor_px + Tuning.TILE_SIZE) / float(Tuning.TILE_SIZE))
 	var was_paint := false
 	for step in range(0, ceili(Tuning.CAR_ZEBRA_SIGHT / float(Tuning.TILE_SIZE)) + 1):

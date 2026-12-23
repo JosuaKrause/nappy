@@ -284,7 +284,7 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	var box := GiveWay.junction_at(GiveWay.box_index(crossing, along, direction),
 			_map.lattice().streets(vertical).index_at_px(at.x if vertical else at.y), vertical)
 	if GiveWay.is_red(_lights, box, vertical) or _past_her.holds_before_the_junction():
-		room = minf(room, GiveWay.stop_line(to_the_box))
+		room = minf(room, GiveWay.stop_line(to_the_box, Tuning.CAR_STOP_LINE_SETBACK))
 	return room
 
 ## **What she means to it on the way it will drive from `at`** (`WayPastHer`), the crowd's own question and answer: asked

@@ -21,10 +21,10 @@ const CROWD_CAR := &"crowd_car"
 ## How long that car is, on the ground.
 const CROWD_CAR_LONG := 88.5
 
-## Long, wide and high of every vehicle at its real size beside people, in px of ground, by its name. The length and
-## the width are the box round what rests on the ground; mirrors and open doors hang over it and do not count.
+## Long, wide and high of every vehicle at its real size beside people, in px of ground, by its name: its model's own
+## measures, the width with its mirrors and the height without a taxi's sign.
 const _SIZES: Dictionary[StringName, Vector3] = {
-	CROWD_CAR: Vector3(CROWD_CAR_LONG, 46.7, 33.0),
+	CROWD_CAR: Vector3(CROWD_CAR_LONG, 46.7, 34.6),
 }
 
 static var _made := _make_all()
