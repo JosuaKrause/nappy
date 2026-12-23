@@ -167,7 +167,7 @@ def _figure(name: str, holds: str, folder: str) -> Family:
 
 WHEELS = _record("busy-koala-wheels-with-spokes-2026-12-14", "wheels.py")
 # Every modelled vehicle at 1.9 times the size it was made at, its real size beside people.
-REAL_SIZE = _record("art-real-size-moving-vehicles-2026-12-15", "render.py")
+CROWD_CARS = _record("art-real-size-moving-vehicles-2026-12-15", "render.py")
 # The wheels' first step is installed under the plain name.
 FIRST_WHEELS = (r"_wheels_0\.png$", "_wheels.png")
 
@@ -609,7 +609,7 @@ FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-car",
         "the crowd's car in body, trim and wheels, and its long shadows",
-        (Blender(REAL_SIZE, ("--vehicle", "car", *_out("car"))),),
+        (Blender(CROWD_CARS, ("--vehicle", "car", *_out("car"))),),
         (
             Take("car/car_*.png", "crowd-car", (FIRST_WHEELS,)),
             Take("car/shadow/car_*.png", "long-shadows"),
@@ -620,7 +620,7 @@ FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-taxi",
         "the taxi among the crowd's cars (its wheels and shadows are the crowd car's)",
-        (Blender(REAL_SIZE, ("--vehicle", "taxi", *_out("taxi"))),),
+        (Blender(CROWD_CARS, ("--vehicle", "taxi", *_out("taxi"))),),
         (Take("taxi/taxi_*_body.png", "crowd-taxi"), Take("taxi/taxi_*_trim.png", "crowd-taxi")),
         ("crowd-taxi/*.png",),
     ),
