@@ -329,7 +329,7 @@ func _split_events(events: EventManager, delta: float) -> Array[int]:
 		events._ahead.place_what_is_owed_ahead(delta)
 	stamps.append(Time.get_ticks_usec())
 	if found:
-		events._spawner.summon_what_has_been_sighted(events._walk_events.plans_that_call_in())
+		events._spawner.summon_what_has_been_sighted(0.05, events._walk_events.plans_that_call_in())
 	stamps.append(Time.get_ticks_usec())
 	if found:
 		events._spawner.report_the_pelicans_in_view()

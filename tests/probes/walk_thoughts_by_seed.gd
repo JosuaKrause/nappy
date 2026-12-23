@@ -56,7 +56,7 @@ extends RefCounted
 ## and heading, the thing's stretch, how far it is, how much of it is in view, and its noise on her at the top of its beat.
 ##
 ## `WALK_CAMTRACK=1` prints a `CAMTRACK` line every tick: where she stands, where the camera's view is centred and where the
-## dog walker stands, which is what `tests/dog_walker_tracks.gd` was read off (seeds 1 and 2).
+## dog walker stands.
 ##
 ## `PARKUP`, `PARKOFF`, `PARKWRONG`, `PARKWALK`, `PARKWAY`, `PARKFOLLOW` (feathery-sparrow, step A2): the way to the park's thought and its
 ## arrow (when it goes up and with which direction, when it comes off and what her next step is then, whether she then walked it
@@ -369,6 +369,8 @@ class Walk:
 	var _crowd_on: bool
 	var _mode: WalkThoughtsBySeed.Mode
 	var _clock := 0.0
+	## The seconds of one step of the walk; a probe that reads a meter sets the game's own tick.
+	var _step := WalkThoughtsBySeed.STEP
 	var _lines: Array[String] = []
 	var _shows: Array[String] = []
 	var _pictures: Array[String] = []
@@ -581,7 +583,7 @@ class Walk:
 			var looked_from := Stroller.view_centre_of(_player)
 			var travel: float = 0.0 if last_centre[0] == Vector2.INF else looked_from.distance_to(last_centre[0])
 			last_centre[0] = looked_from
-			var per_tick: float = travel / (WalkThoughtsBySeed.STEP * float(Engine.physics_ticks_per_second))
+			var per_tick: float = travel / (_step * float(Engine.physics_ticks_per_second))
 			focus.move_to(looked_from, VisibleView.margin_after(per_tick, per_tick - float(last_travel[0])))
 			last_travel[0] = per_tick
 			if OS.get_environment("WALK_CAMTRACK") != "":
@@ -605,14 +607,14 @@ class Walk:
 								other.loudest_at(_player.global_position)])
 			# As the game's tick does first (`EventManager._tick_the_events()`): the finished are retired and
 			# what repeats comes back, so no finished thing's ledger stays in the total a rim's net is shared over.
-			_events.step_the_repeats(WalkThoughtsBySeed.STEP)
-			_events.step_what_is_ahead(WalkThoughtsBySeed.STEP)
-			_events.step_the_encounters(WalkThoughtsBySeed.STEP)
+			_events.step_the_repeats(_step)
+			_events.step_what_is_ahead(_step)
+			_events.step_the_encounters(_step)
 			if _crowd_on:
-				_crowd.step(WalkThoughtsBySeed.STEP)
-			_clock += WalkThoughtsBySeed.STEP
-			watch._physics_process(WalkThoughtsBySeed.STEP)
-			_trail_every += WalkThoughtsBySeed.STEP
+				_crowd.step(_step)
+			_clock += _step
+			watch._physics_process(_step)
+			_trail_every += _step
 			if _trail_every >= 0.5:
 				_trail_every = 0.0
 				_trail.append(_player.global_position)
@@ -746,7 +748,7 @@ class Walk:
 			var loud := thing.loudest_at(_player.global_position)
 			act[5] = maxf(float(act[5]), loud)
 			if loud > 0.0:
-				act[6] = float(act[6]) + (loud * thing.mean_over_its_beat() - Tuning.EXCITEMENT_DECAY_WALKING) * WalkThoughtsBySeed.STEP
+				act[6] = float(act[6]) + (loud * thing.mean_over_its_beat() - Tuning.EXCITEMENT_DECAY_WALKING) * _step
 			if loud > Tuning.EXCITEMENT_DECAY_WALKING and float(act[4]) < 0.0:
 				act[4] = _clock - float(act[2])
 
@@ -813,7 +815,7 @@ class Walk:
 	## Walks the waypoints of `_path`, which a rerouting (`_cross_the_street()`) replaces in the middle of a step.
 	func _march(tick: Callable, carry: Callable) -> void:
 		_index = 0
-		for _n in int(float(OS.get_environment("WALK_DOORWAIT") if OS.get_environment("WALK_DOORWAIT") != "" else "0") / WalkThoughtsBySeed.STEP):
+		for _n in int(float(OS.get_environment("WALK_DOORWAIT") if OS.get_environment("WALK_DOORWAIT") != "" else "0") / _step):
 			_player.velocity = Vector2.ZERO
 			tick.call()
 		while _index < _path.size():
@@ -822,12 +824,12 @@ class Walk:
 				_index += 1
 				continue
 			var toward := point - _player.global_position
-			var stride := minf(toward.length(), Tuning.WALK_SPEED * _pace * WalkThoughtsBySeed.STEP)
+			var stride := minf(toward.length(), Tuning.WALK_SPEED * _pace * _step)
 			_player.velocity = toward.normalized() * Tuning.WALK_SPEED * _pace
 			tick.call()
 			if _stands_to_read and (_react_at >= 0.0 or _obey_at >= 0.0):
 				continue
-			carry.call(_player, toward.normalized(), stride, WalkThoughtsBySeed.STEP)
+			carry.call(_player, toward.normalized(), stride, _step)
 		_walk_on_past_the_end(tick, carry)
 
 	## `WALK_TAIL=<seconds>`: after the path's end, her walk goes on the way it ended for that many seconds, so a thought that stands
@@ -837,10 +839,10 @@ class Walk:
 		if tail <= 0.0 or _path.size() < 2:
 			return
 		var way := (_path[_path.size() - 1] - _path[_path.size() - 2]).normalized()
-		for _n in int(tail / WalkThoughtsBySeed.STEP):
+		for _n in int(tail / _step):
 			_player.velocity = way * Tuning.WALK_SPEED
 			tick.call()
-			carry.call(_player, way, Tuning.WALK_SPEED * WalkThoughtsBySeed.STEP, WalkThoughtsBySeed.STEP)
+			carry.call(_player, way, Tuning.WALK_SPEED * _step, _step)
 
 	## The walk of `path` from `from` as a `--walk` script (`README.md`'s dev flags): a leg is its seconds at
 	## the bearing it runs, degrees clockwise from north, so a still of a first sight can be taken in the game
@@ -1029,7 +1031,7 @@ class Walk:
 		_events.excitement_sources().every_source(candidates)
 		if _crowd_on:
 			_crowd.sources().every_source(candidates)
-		var step := WalkThoughtsBySeed.STEP
+		var step := _step
 		var total := 0.0
 		for source: ExcitementSource in candidates:
 			var contribution := source.contribution_at(here)
@@ -1068,8 +1070,8 @@ class Walk:
 	## One frame of the lines, and the text the player would read in it: never two, and how long it runs unbroken.
 	func _step_the_hud() -> void:
 		if _hud.words_line() != "":
-			_words_on_the_line_for += WalkThoughtsBySeed.STEP
-		_hud.step(WalkThoughtsBySeed.STEP)
+			_words_on_the_line_for += _step
+		_hud.step(_step)
 		var teaching := _hud.teaching_line()
 		var words := _hud.words_line()
 		if teaching != "" and words != "":
@@ -1098,9 +1100,9 @@ class Walk:
 			var row: String = _rows.get(id, "?")
 			if row == "crowd":
 				continue
-			var on_a_crosswalk := float(_rim_on_a_crosswalk.get(id, 0)) * WalkThoughtsBySeed.STEP
+			var on_a_crosswalk := float(_rim_on_a_crosswalk.get(id, 0)) * _step
 			print("RIM %s: %s drawn %.1f..%.1f, %.1f s in all, %.1f s of them on a crosswalk" % [_tag(), row,
-					float(_rim_first[id]), float(_rim_last[id]), float(_rim_ticks[id]) * WalkThoughtsBySeed.STEP,
+					float(_rim_first[id]), float(_rim_last[id]), float(_rim_ticks[id]) * _step,
 					on_a_crosswalk])
 		print("PARKSHOWS %s: the way to the park counted %d of %d shows" % [_tag(),
 				Tuning.HINT_SHOWS_PER_LESSON - _ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON),
@@ -1126,7 +1128,7 @@ class Walk:
 		return -1.0
 
 	func _note_the_sights() -> void:
-		_sights.look(HintFrame.new(_player.global_position, _player.facing_direction(), WalkThoughtsBySeed.STEP, true))
+		_sights.look(HintFrame.new(_player.global_position, _player.facing_direction(), _step, true))
 		while true:
 			var thing := _sights.nearest()
 			if thing == null:
@@ -1153,7 +1155,7 @@ class Walk:
 		if nearest == null:
 			return
 		var here := _player.global_position
-		var asks := _cross.asks(HintFrame.new(here, _player.facing_direction(), WalkThoughtsBySeed.STEP, true))
+		var asks := _cross.asks(HintFrame.new(here, _player.facing_direction(), _step, true))
 		var inward := map.pavement_inward(map.world_to_tile(here))
 		var state := "%s tile %s inward %s in view %s asks %s" % [nearest.row_id(), map.world_to_tile(here), inward,
 				_events.sees(nearest.global_position), asks]
@@ -1457,10 +1459,10 @@ class Walk:
 			return
 		if _dogs_noise_on_her() and not _reach.has("field_first"):
 			_reach["field_first"] = _clock - float(_reach["from"])
-		if not _reach.has("stripes") and gap_to(_stripes_at) <= Tuning.WALK_SPEED * WalkThoughtsBySeed.STEP:
+		if not _reach.has("stripes") and gap_to(_stripes_at) <= Tuning.WALK_SPEED * _step:
 			_reach["stripes"] = _clock - float(_reach["from"])
 			_reach["field_at_stripes"] = _dogs_noise_on_her()
-		if gap_to(_landing_at) <= Tuning.WALK_SPEED * WalkThoughtsBySeed.STEP:
+		if gap_to(_landing_at) <= Tuning.WALK_SPEED * _step:
 			_reach["landed"] = _clock - float(_reach["from"])
 			_reach["field_on_landing"] = _dogs_noise_on_her()
 			print("REACHPEAK %s: his loudest on her from the thought to the landing %.1f a second (the walking decay is %.1f)" % [_tag(), _peak, Tuning.EXCITEMENT_DECAY_WALKING])
@@ -1473,7 +1475,7 @@ class Walk:
 	## What asks for the `cross_street` thought that just went up, as `CrossStreetWatcher._is_shut_by_a_body()` finds it,
 	## and whether its way across goes back over the street she crossed at the dog walker.
 	func _note_the_blocked(direction: Vector2i) -> void:
-		var frame := HintFrame.new(_player.global_position, _player.facing_direction(), WalkThoughtsBySeed.STEP, true)
+		var frame := HintFrame.new(_player.global_position, _player.facing_direction(), _step, true)
 		var askers := _askers(frame)
 		var way_on := "NOCROSS"
 		if _crossed_by != Vector2i.ZERO:
@@ -1519,7 +1521,7 @@ class Walk:
 	func _note_the_first_ask() -> void:
 		if _crossed_by == Vector2i.ZERO or not _first_ask.is_empty():
 			return
-		var frame := HintFrame.new(_player.global_position, _player.facing_direction(), WalkThoughtsBySeed.STEP, true)
+		var frame := HintFrame.new(_player.global_position, _player.facing_direction(), _step, true)
 		if not _cross.asks(frame):
 			return
 		var askers := _askers(frame)

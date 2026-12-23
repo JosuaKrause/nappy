@@ -1,13 +1,15 @@
 extends RefCounted
 ## `PendingWarning.down_her_line()`: the place a row that comes down her own line is created at, on a map with a
 ## strip of sidewalk and nothing else to stand on, a body put in his way where a case needs one; and the route he
-## is created on from there (`route_down_her_line()`).
+## is created on from there (`route_down_her_line()`); and the fire engine's place up its road (`on_its_route()`), where
+## what is asked is its way to its kerb.
 
 func run(t: TestRunner) -> void:
 	_test_it_is_moved_to_the_far_lane_of_the_widest_street(t)
 	_test_it_is_moved_down_her_line_tile_by_tile(t)
 	_test_it_is_not_just_behind_a_body(t)
 	_test_no_dog_is_sent_from_behind_a_barrier(t)
+	_test_no_engine_is_sent_from_behind_a_barrier(t)
 	_test_the_dog_has_no_place_where_its_line_ends_just_behind_it(t)
 	_test_the_dog_keeps_the_line_its_badge_chose(t)
 	_test_a_body_anywhere_on_the_way_to_her_shuts_a_lane(t)
@@ -94,6 +96,29 @@ func _test_no_dog_is_sent_from_behind_a_barrier(t: TestRunner) -> void:
 	t.check(PendingWarning.down_her_line(map, loose, her, Vector2.DOWN) == Vector2.INF, "the loose dog has none behind it")
 	t.check(_dog_place(map, charging, her) == Vector2.INF,
 			"nor has the charging dog")
+
+## The fire engine, coming down its road to a kerb in her view: a body on the road between it and the kerb leaves it no
+## place, one past its place or past the kerb takes nothing from it.
+func _test_no_engine_is_sent_from_behind_a_barrier(t: TestRunner) -> void:
+	var lattice := Lattices.game()
+	var column := lattice.up().start_of(1) + lattice.up().road_start()
+	var map := _map_with(lattice, Rect2i(0, 0, 0, 0))
+	map.fill_rect(Rect2i(column, 0, 2, map.size_in_tiles().y), GameEnums.TileType.ROAD)
+	var engine := Shipped.rows().by_id("fire_truck")
+	var row := map.size_in_tiles().y - 4
+	var kerb := map.tile_to_world(Vector2i(column, row))
+	var her := kerb + Vector2(-60.0, 0.0)
+	var place := PendingWarning.on_its_route(map, engine, her, RoadToAStop.straight(kerb, Vector2.DOWN, 1200.0))
+	t.check(place != Vector2.INF and place.y < kerb.y, "the engine has a place up its road (%s)" % place)
+	var at := map.world_to_tile(place)
+	map.obstruct_tiles(1, [at + Vector2i.UP * 2, Vector2i(column, row + 2)])
+	t.check(PendingWarning.on_its_route(map, engine, her, RoadToAStop.straight(kerb, Vector2.DOWN, 1200.0)) == place,
+			"a barrier behind it or past its kerb takes no place from it")
+	for between: int in [1, row - at.y - 1]:
+		map.obstruct_tiles(2, [at + Vector2i.DOWN * between])
+		t.check(PendingWarning.on_its_route(map, engine, her, RoadToAStop.straight(kerb, Vector2.DOWN, 1200.0)) == Vector2.INF,
+				"one %d tiles down its road leaves it none" % between)
+		map.release_obstruction(2)
 
 ## Where the dog sent down her heading, going down the map, is warned of from: the first answer of its warning's
 ## `_where`, no camera's view.

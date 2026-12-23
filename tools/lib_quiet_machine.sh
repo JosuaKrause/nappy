@@ -24,6 +24,10 @@ measuring_flag_present() {
     return 1
 }
 
+# The scratch folder of this shell's own readings, empty until `quiet_machine_before` makes one: a
+# value inherited from the environment names a folder this run did not make, and is not removed.
+QUIET_MACHINE_DIR=""
+
 # quiet_machine_before PROJECT_DIR: the reading before the run, kept in QUIET_MACHINE_DIR. Sets
 # QUIET_MACHINE_GAME_LOG, the file the caller tees the game's output into, which is where the run
 # itself names the record it wrote.
@@ -36,6 +40,12 @@ quiet_machine_before() {
     # ${arr[@]+...}: an empty array is an unbound variable under set -u in macOS's bash 3.2.
     (cd "$project" && uv run --quiet python tools/machine-quiet.py ${wait_args[@]+"${wait_args[@]}"} \
         --record "$QUIET_MACHINE_DIR/before.json") >&2 || true
+}
+
+# Removes the readings' scratch folder, for the caller's EXIT trap: `quiet_machine_after` removes it
+# at the end of a run that got that far, and a run stopped before it would leave the folder behind.
+quiet_machine_cleanup() {
+    [[ -z "${QUIET_MACHINE_DIR:-}" ]] || rm -rf "$QUIET_MACHINE_DIR"
 }
 
 # The path the game printed for the record or trace this run wrote ("Frame record: <path>" or

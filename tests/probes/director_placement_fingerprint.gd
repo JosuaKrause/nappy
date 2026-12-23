@@ -319,8 +319,7 @@ func _the_events_ahead(city: City, player: Stroller, label: String) -> int:
 		if kerb != Vector2.INF:
 			for travel in headings:
 				_print("%s ahead at %s engine to %s travel %s -> %s" % [label, tile, _point(kerb),
-						travel, _point(PendingWarning.on_its_route(engine, her, kerb, travel,
-								4000.0, view))])
+						travel, _point(PendingWarning.on_its_route(null, engine, her, RoadToAStop.straight(kerb, travel, 4000.0), view))])
 				printed += 1
 		for going: float in [1.0, -1.0]:
 			_print("%s ahead at %s column going %s -> %s" % [label, tile, going,

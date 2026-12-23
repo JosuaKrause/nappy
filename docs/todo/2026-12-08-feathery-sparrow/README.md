@@ -17,7 +17,7 @@ direct quote: "yes, he keeps walking" (inbox #2697 in azure-sparrow). It replace
 "we can do it but then it’ll have to look good. We can do things in the tutorial only if it teaches a
 general lesson which I think this does. Once the player learned about dogs we don’t need to stop in
 later cases anymore" (inbox #2392 in jolly-otter). By these words step C, the drawings of him standing
-and looking, is dropped. The stop that is built comes out with the entry sandy-quail (where the dog
+and looking, is dropped. The stop is out of the game with the entry sandy-quail (where the dog
 walker is met). What is open below that was measured with the stop, the after-landing case and the gate
 among it, is measured again without it (the filer's reading).
 
@@ -25,7 +25,7 @@ among it, is measured again without it (the filer's reading).
 
 **The steps.** Neither of the two the plan leaves is built. **C, he stands and looks**, is dropped by
 the player's words above. **D, he stands whole in her view, and is sent a tile earlier**, goes with it:
-it places a standing man, and where he is sent is settled in sandy-quail (the plan of that entry has the
+it places a standing man, and where he is sent is settled by sandy-quail (the record sandy-quail-brisk-otter; that entry's plan had the
 step fall away; that it goes with C is the filer's reading).
 
 **Open: the market stall's thought with the touch controls.** With the touch controls' corners covering part of the screen, the market stall's thought stands only 2.1 to 2.5 s on all 14 walks of seeds 1 to 30 where the dog walker comes down the screen, on main as under the plan's rule (the stall is seen later and his thought replaces it). It is not this entry's gate, which is measured bare; whether and how to lengthen it is open.
