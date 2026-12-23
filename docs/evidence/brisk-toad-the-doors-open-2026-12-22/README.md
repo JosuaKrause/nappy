@@ -16,7 +16,8 @@ the people. In the firefighters' arrival the one man who gets out toward the vie
 stands outside; the others get out behind the truck and need no door. The riot van's two men are there in the same picture, side by
 side. A policeman has his hand up from the picture he is first seen in until he runs, a second later. Each door begins to shut
 in the picture in which somebody is first seen outside, or first gone into the vehicle, and is shut before anybody runs or
-walks off. The clips take the doors' times from `src/events/data/vehicle_door.gd`.
+walks off. Which picture of a door shows in each picture of a clip is what `src/events/data/vehicle_door.gd` answers, asked in
+Godot.
 **Limits.** Nothing here is in the game. The vehicles, their doors and the men are laid over pictures of the running game by a script.
 Daylight only. Nothing measures how it plays.
 
@@ -29,6 +30,7 @@ Daylight only. Nothing measures how it plays.
 | `riot-van.webp` | The riot van slides its door open, its two men are there together with a hand up, the door shuts, and they run; the size on screen |
 | `doors-side.png` | Each vehicle from the side, shut and open, the sliding doors on their way too, and whoever gets out beside the open door, the riot van's two men both, the policemen with their hand up, as in the first picture they are seen in; the size on screen and twice as large |
 | `doors-ends.png` | The same heading down and then up the screen: the fire truck and the police car with the doors of both sides, the vans with the doors at their back |
+| `arrival.py`, `ask_doors.gd`, `ask_doors.tscn` | What makes the clips, and the scene in which it asks the rule of the doors |
 | `patches.zip`, `doors.json` | The doors as the game would take them, and where each is laid |
 | `counted.json` | What they cost, by folder of `patches.zip` |
 
@@ -80,7 +82,8 @@ The game and its art are at `363acaf8e5b49e15d51efa1f9e8b278623f82df6`, the hous
 (`docs/evidence/crisp-toad-the-fire-in-the-new-fronts-2026-12-22/`, `refs/pull/2620/head`), the scripts here at the head of the pull request
 that adds this folder (`refs/pull/2622/head`). The clips and the two sheets are of `arrival.py`, `sheet.py` and
 `vehicle_door.gd` at `6601342738d24814d194544ca38c2100cc22b459` (`refs/pull/2671/head`), from the same renders, street and men.
-Blender 5.2.5. From the root of a checkout with `docs/evidence/`, with `RUN`, `PATCHES`, `CAR`
+Blender 5.2.5. `arrival.py` runs Godot to ask the rule (`GODOT` names the binary where `godot` is not on the path), in a
+checkout that has been imported once. From the root of a checkout with `docs/evidence/`, with `RUN`, `PATCHES`, `CAR`
 and `OUT` folders outside the repository, `MEN` the arrival's `men.zip` and `shadows.zip` unpacked and `STREET` the pictures of the street,
 made as that folder's README says:
 

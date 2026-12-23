@@ -77,15 +77,13 @@ func _it_opens_and_shuts(t: TestRunner) -> void:
 		t.check(door.opening(-FRAME) == 0, "a door is shut until it begins to open")
 		t.check(door.opening(0.0) > 0, "and moves in the picture in which it begins")
 		t.check(door.opening(door.through_after()) == door.pictures(), "it stands open when somebody comes through it")
-		t.check(door.shutting(-FRAME) == door.pictures(), "it is open until it begins to shut")
-		t.check(door.shutting(9.0) == 0, "and is shut in the end")
 		var before := 0
 		for n in ceili(door.through_after() / FRAME) + 1:
 			var now := door.opening(float(n) * FRAME)
 			t.check(now >= before, "it never goes back as it opens")
 			before = now
 	var turns := _both_ways()[0]
-	t.check(turns.opening(0.0) == turns.pictures() and turns.shutting(FRAME) == 0, "a door on hinges is shut or open")
+	t.check(turns.opening(-FRAME) == 0 and turns.opening(0.0) == turns.pictures(), "a door on hinges is shut or open")
 	var slides := _both_ways()[1]
 	var seen: Dictionary[int, bool] = {}
 	for n in ceili(slides.through_after() / FRAME) + 1:
@@ -129,20 +127,44 @@ func _he_stands_clear(t: TestRunner) -> void:
 	t.check(_both_ways()[0].stands_at(REACH).x + REACH < leaf, "he is clear of the leaf of a door that turns")
 	t.close_to(_both_ways()[1].stands_at(REACH).x, 10.0, "a door that slides leaves him the middle of its opening")
 
-## It begins to shut as soon as they are through it, out or in, stands open in no picture after that one, and is shut before
-## a man who got out with his hand raised runs.
+## **Drawn by a clock that need not land on any of the door's moments**, at the game's 30 ticks a second and at 60, from
+## the tick it opens in or from between two ticks: the door stands open in the first picture somebody is through it in and
+## in no later one, a door on hinges is shut in the very next, a sliding one within its slide, and all of it long before a
+## man who got out with his hand raised runs.
 func _it_is_shut_before_anybody_sets_off(t: TestRunner) -> void:
 	for door in _both_ways():
-		t.check(is_equal_approx(door.shuts_after(), door.through_after()), "it begins to shut as soon as he is outside")
-		t.check(door.shutting(0.0) == door.pictures(), "it stands open in the picture he is first seen in")
-		var stands_open := 0
-		for n in range(1, 120):
-			if door.shutting(n * FRAME) >= door.pictures():
-				stands_open += 1
-		t.check(stands_open == 0, "and in no picture after that one (%d)" % stands_open)
-		t.check(door.shutting(door.shut_by() - door.shuts_after() + FRAME) == 0, "it is shut by the time it says")
-		t.check(door.shut_by() < door.through_after() + Tuning.WARNING_ALONE_MAX,
-				"and while his hand is still up, so it is shut before he runs")
+		for rate: float in [30.0, 60.0]:
+			var step := 1.0 / rate
+			for late: float in [0.0, 0.37, 0.99]:
+				var passage := door.passage()
+				var first := -1.0
+				var open_in_the_first := false
+				var open_later := 0
+				var next := -1
+				var shut_from := INF
+				for n in ceili((door.through_after() + Tuning.WARNING_ALONE_MAX) / step):
+					var at := (float(n) + late) * step
+					var through := door.is_outside(VehicleDoor.Goes.OUT, at)
+					var picture := passage.picture(at)
+					if not through:
+						t.check(picture == door.opening(at), "until they are through it, it shows its opening")
+					elif first < 0.0:
+						first = at
+						open_in_the_first = picture == door.pictures()
+					else:
+						if next < 0:
+							next = picture
+						if picture == door.pictures():
+							open_later += 1
+						if picture == 0:
+							shut_from = minf(shut_from, at)
+				var told := "(%d ticks a second, %.2f of one late)" % [roundi(rate), late]
+				t.check(first >= 0.0 and open_in_the_first, "it stands open in the first picture %s" % told)
+				t.check(open_later == 0, "and in no later one %s" % told)
+				if door.pictures() == 1:
+					t.check(next == 0, "a door on hinges is shut in the very next %s" % told)
+				t.check(shut_from - first < VehicleDoor.SLIDE_TAKES + step, "it is soon shut %s" % told)
+				t.check(shut_from - first < Tuning.WARNING_ALONE_MAX, "and before he runs %s" % told)
 
 ## Two who get out of one door: apart from each other, as far out as one alone and so no farther into the street, about
 ## the place one alone takes, beside the vehicle, and clear of the leaf of a door that turns in a side.

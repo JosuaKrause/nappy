@@ -7,11 +7,12 @@ extends RefCounted
 ## - **On a side in view the door opens first, and whoever comes through is there in full size** from one picture to the
 ##   next, with no growing and no fading.
 ## - **It shuts as soon as they are there** *(inbox #2673: "in general doors should close immediately after the person
-##   appeared")*: it begins to shut in the picture they are first seen outside (`shuts_after()`), so a door on hinges is shut
-##   in the next one and a sliding one has slid shut `SLIDE_TAKES` later. Back in by the same order: it opens, they are in, it
-##   shuts, and only then the vehicle drives on.
-## - **Nobody sets off before it is shut** (`shut_by()`) *(inbox #2659 in silky-bison: "also the door should close before
-##   they start running")*; a raised hand may be up while it shuts.
+##   appeared")*: it stands open in the first picture they are seen outside in and begins to shut with the next, so a door on
+##   hinges is shut there and a sliding one has slid shut at most `SLIDE_TAKES` after the first. Back in by the same order: it
+##   opens, they are in, it shuts, and only then the vehicle drives on. Which picture is the first depends on the clock that
+##   draws them, so whoever draws a door asks a `Passage` (`passage()`), which holds that moment.
+## - **It is shut before anybody sets off** *(inbox #2659 in silky-bison: "also the door should close before they start
+##   running")*; a raised hand may be up while it shuts.
 ## - **Nobody is in neither place and nobody in both** (`is_outside()`): whoever is seen in the vehicle sits there behind the
 ##   open door too, and the picture in which they stand outside is the first with the seat empty. Back in, the other way round
 ##   *(inbox #2623 in merry-alpaca)*.
@@ -26,7 +27,7 @@ extends RefCounted
 ## **A van heading up or down the screen lets them out at its back.** Its sliding door is seen edge on there, where no opening
 ## can show; its two back doors show whole heading up, and heading down the van hides them.
 ##
-## Every time is counted from the moment the door begins to open or to shut. An open door is a drawing and nothing solid.
+## Every time is counted from the moment the door begins to open. An open door is a drawing and nothing solid.
 ##
 ## A place is in px from the vehicle's middle in its own frame: x along it toward its nose, y out of the side the door is
 ## on. The numbers are the models' at the scale of the people, 25 px to a metre
@@ -40,6 +41,26 @@ enum Wall { SIDE, BACK }
 
 ## Which way somebody goes through it.
 enum Goes { OUT, IN }
+
+## **One way through a door, followed on the clock that draws it**, out or in: made by `passage()` as the door begins to
+## open, then asked for the picture each time one is drawn, in the order of time. A clock seldom lands on `through_after()`
+## itself, so the door shuts from the first moment asked at which they are through it, and stands open in that one.
+class Passage:
+	var _door: VehicleDoor
+	var _first_through := INF
+
+	func _init(door: VehicleDoor) -> void:
+		_door = door
+
+	## Which picture of the door shows `seconds` after it began to open: 0 is shut, `VehicleDoor.pictures()` is open.
+	func picture(seconds: float) -> int:
+		if not _door.is_outside(Goes.OUT, seconds):
+			return _door.opening(seconds)
+		_first_through = minf(_first_through, seconds)
+		var shutting_for := seconds - _first_through
+		if shutting_for <= 0.0:
+			return _door.pictures()
+		return _door.pictures() - _door.opening(shutting_for)
 
 ## How long a door that slides is on its way, in seconds, and how many pictures it has, the last of them open.
 const SLIDE_TAKES := 0.15
@@ -126,25 +147,13 @@ func opening(seconds: float) -> int:
 		return pictures()
 	return 1 + floori(seconds / SLIDE_TAKES * float(pictures() - 1))
 
-## Which picture shows `seconds` after it began to shut: in the picture it begins in it still stands open, the one whoever
-## went through it is first seen outside in, or first gone from; in every later one it is on its way, or shut.
-func shutting(seconds: float) -> int:
-	if seconds <= 0.0:
-		return pictures()
-	return pictures() - opening(seconds)
+## A new way through it, for the drawing of one opening and the shutting that follows.
+func passage() -> Passage:
+	return Passage.new(self)
 
 ## How long after it began to open somebody is through it, in seconds.
 func through_after() -> float:
 	return SLIDE_TAKES if _way == Way.SLIDES else THROUGH_AFTER
-
-## How long after it began to open it begins to shut behind them, in seconds: as soon as they are through it.
-func shuts_after() -> float:
-	return through_after()
-
-## How long after it began to open it has finished shutting, in seconds, a door on hinges taking no time but the step to the
-## next picture: nobody runs or walks off, and the vehicle does not drive on, before this.
-func shut_by() -> float:
-	return shuts_after() + (SLIDE_TAKES if _way == Way.SLIDES else 0.0)
 
 ## **Whether whoever goes through it stands outside** `seconds` after it began to open, on their way out or in; two who go
 ## through it do so together. Where one sees who sits in the vehicle, they are in their seat exactly while this is false.

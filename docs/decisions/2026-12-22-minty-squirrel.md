@@ -12,9 +12,10 @@ seconds with both men outside before it shut: "in general doors should close imm
 - **Two who get out of one door are outside in the same picture**, side by side before it, and neither steps aside.
   `VehicleDoor.stands_at()` takes which of how many; the wait for the second and the step aside are gone. They stand
   28 px apart, feet to feet (`TWO_APART`), which keeps each one's raised hand, cap and arms off the other.
-- **The door shuts as soon as they are there**, for every vehicle, on hinges or sliding. It opens, and in the picture they are
-  first seen outside it still stands open and begins to shut (`shuts_after()`): a door on hinges is shut in the next picture,
-  a sliding one has slid shut 0.15 seconds later (`shut_by()`). Nobody runs or walks off before that. The raised hand is up
+- **The door shuts as soon as they are there**, for every vehicle, on hinges or sliding. It opens, it stands open in the first
+  picture they are seen outside in, and it shuts from the next one on: a door on hinges is shut there, a sliding one has slid
+  shut at most 0.15 seconds after the first. The rule holds that moment itself, one `Passage` to each opening
+  (`VehicleDoor.passage()`), so it is the same at any tick and frame rate. Nobody runs or walks off before it is shut. The raised hand is up
   from the picture he is first seen in, as in the game, and is up while the door shuts. Back in by the same order: it opens,
   they are in, it shuts, and only then the vehicle drives on.
 - The clips and sheets of `docs/evidence/brisk-toad-the-doors-open-2026-12-22/`, made again. **The game still draws no door.**
@@ -64,7 +65,9 @@ install checks the fairness contract of the man who gets out with these pixels i
 - That the door shuts first for every vehicle, the fire truck and the police car too, is read from "We should be consistent
   there" (inbox #2614 in merry-alpaca), as the queue's entry reads it.
 
-**Rejected.** The two one behind the other at the same place with the first stepping aside, which the player did not like. The
+**Rejected.** Counting the shutting from the moment they are through the door (`through_after()`), with each install and the
+clips finding the first picture for themselves: a clock seldom lands on that moment, and at the game's 30 ticks a second the
+first tick with them outside came later and found a door on hinges already shut. The two one behind the other at the same place with the first stepping aside, which the player did not like. The
 two 1 px apart, each half before the sliding door's opening: the rear one's raised hand lay on the front one's cap, and
 the hand is the warning. Keeping them that close with the rear one raising his other hand, for which there is a picture: it
 turns him away from where both run, and in the game a man turns to her, so it would hold for one direction only. The
