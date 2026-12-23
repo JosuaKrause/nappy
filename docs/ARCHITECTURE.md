@@ -178,6 +178,8 @@ src/
 	                      house has round them (`CoolingMachines`); no building reads it yet
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
 	                      it; nothing reads it yet
+	park_kit.gd           the park bench from four sides and who sits on it (`ParkKit`): each picture's name,
+	                      ground point and head; nothing reads it yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -336,8 +338,8 @@ src/
 	                        shows, when he is outside, where he stands and when it is shut again; the
 	                        vehicles' installs ask it, and the game not yet
 	  vehicle_kit.gd        the vehicles at real size, one row each: its pictures, the page they are on,
-	                        the ground it covers and where its doors and the person inside lie on it;
-	                        the vehicles' installs read it, and the game not yet
+	                        where its doors and the person inside lie on it, and how a modelled
+	                        vehicle's pictures are named; the vehicles' installs read it
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -680,8 +682,8 @@ src/
 	loss_focus.gd         what the beat takes down (every halo, caret and her exclamation mark)
 	                      and keeps (the cause's white rim), put back when it ends
 	loss_cause_copy.gd    the cause's own picture, drawn in colour over the grey
-	door_opening.gd       her door opening for her to step out at a day's start and shutting behind
-	                      her: the one sequence every day's start runs (`main`; the shot ends in it)
+	door_opening.gd       her door opening at a day's start and shutting a picture after she
+	                      steps out: the one sequence every day's start runs (`main`; the shot ends in it)
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, a rest there, then back
 	                      along the tutorial route at one speed to her own view at her door, which opens for her to step
 	                      out (`door_opening.gd`); a tap skips to that; `main` runs it from the title

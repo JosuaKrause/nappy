@@ -428,6 +428,10 @@ func silhouette() -> Array[StringName]:
 func thought_picture() -> ThoughtPicture:
 	return thought_drawn
 
+## Overrides EventInstance.solid_box.
+func solid_box() -> Rect2:
+	return Rect2(body_position(), Vector2.ZERO).grow(solid_reach())
+
 ## Overrides EventInstance.solid_reach.
 func solid_reach() -> float:
 	return solid_extent

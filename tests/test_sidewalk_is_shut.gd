@@ -17,7 +17,7 @@ const STROLLER := preload("res://scenes/player/stroller.tscn")
 const HER_WIDTH := 28.0
 ## How far before a body she sets off, past what any of them reaches along its street, and how far past it she has to
 ## come.
-const RUN_UP := 130.0
+const RUN_UP := 150.0
 ## Her step, and how far apart the lines are that she is walked along.
 const STEP := 4.0
 const LINES_APART := 4.0
@@ -73,6 +73,22 @@ func _placed(map: CityMap, segment: StreetNetwork.Segment, row: EventDef, high: 
 	PlanBuilder.park_along(map, plan)
 	return plan
 
+## `row` put once on one sidewalk of `segment`'s block, and once as every vehicle it may be, on the tile nearest the
+## middle of the block that makes it that one.
+func _one_of_each(map: CityMap, segment: StreetNetwork.Segment, row: EventDef, high: bool) -> Array[EventPlan]:
+	var middle := _placed(map, segment, row, high)
+	var found: Array[EventPlan] = [middle]
+	var seen: Array = [middle.row().body().vehicles()]
+	var along := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
+	var tile := map.world_to_tile(middle.placed_at())
+	for off: int in [1, -1, 2, -2, 3, -3]:
+		var plan := EventPlan.new(row, map.tile_to_world(tile + along * off))
+		PlanBuilder.park_along(map, plan)
+		if not plan.row().body().vehicles() in seen:
+			seen.append(plan.row().body().vehicles())
+			found.append(plan)
+	return found
+
 ## The low and the high edge of one sidewalk, in px from its street's low edge.
 func _edges(segment: StreetNetwork.Segment, high: bool) -> Vector2:
 	var street := segment.section()
@@ -124,7 +140,7 @@ func _line_past(t: TestRunner, map: CityMap, segment: StreetNetwork.Segment, pla
 			var hit := her.move_and_collide(along * STEP)
 			if hit != null:
 				her.move_and_collide(hit.get_remainder().slide(hit.get_normal()))
-		if (her.global_position - middle).dot(along) > RUN_UP * 0.5:
+		if (her.global_position - middle).dot(along) > RUN_UP - 2.0 * Tuning.PLAYER_BODY_RADIUS:
 			past = line
 		line += LINES_APART
 	holder.free()
@@ -199,13 +215,21 @@ func _test_every_row_that_is_a_wall_by_its_body_shuts_its_sidewalk(t: TestRunner
 					or EventScheduler.role_for(row, row.own_first_day()) != GameEnums.BlockerRole.WALL:
 				continue
 			asked += 1
+			var stood: Dictionary[StringName, bool] = {}
 			for horizontal: bool in [false, true]:
 				var segment := SpanningStreets.street_of(lattice, horizontal)
 				# What backs into a wall is put against the east and west walls alone.
 				if horizontal and row.sidewalk_lane() == EventDef.Pavement.AGAINST_THE_BUILDING:
 					continue
 				for high: bool in [false, true]:
-					_check(t, map, segment, [_placed(map, segment, row, high)], high, true, row.id())
+					for plan in _one_of_each(map, segment, row, high):
+						var name := row.id()
+						for vehicle in plan.row().body().vehicles():
+							name += " as a " + vehicle
+							stood[vehicle] = true
+						_check(t, map, segment, [plan], high, true, name)
+			t.check(stood.size() == row.body().vehicles().size(), "%s was asked as each vehicle it may be (%s of %s)"
+					% [row.id(), stood.keys(), row.body().vehicles()])
 		t.check(asked >= 5, "the catalogue has walls of objects and vehicles to ask (%d)" % asked)
 
 ## **Both bodies of every soft seal**, as the day's pass stands them.

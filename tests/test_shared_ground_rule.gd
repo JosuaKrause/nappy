@@ -24,18 +24,25 @@ func run(t: TestRunner) -> void:
 				and not rule.allows(_standing_at(row, stands + Vector2(spacing - 1.0, 0.0)),
 				Vector2i.ZERO, NOT_PLACED, standing),
 				"%s on a standing %s, or nearer than the spacing, is refused" % pair)
-		t.check(rule.allows(_standing_at(row, stands + Vector2(spacing, 0.0)), Vector2i.ZERO,
+		# Past the longer of the two where one is a vehicle.
+		var clear_of_it := maxf(spacing, 1.0 + maxf(standing[0].shut_ground().box(Tuning.PLAYER_BODY_RADIUS).end.x - stands.x,
+				_standing_at(row, stands).shut_ground().box(Tuning.PLAYER_BODY_RADIUS).end.x - stands.x))
+		t.check(rule.allows(_standing_at(row, stands + Vector2(clear_of_it, 0.0)), Vector2i.ZERO,
 				NOT_PLACED, standing), "%s the spacing away from a standing %s is allowed" % pair)
 		t.check(rule.allows(_standing_at(row, stands), Vector2i.ZERO, NOT_PLACED, NOT_PLACED),
 				"and with nothing standing the same %s is allowed" % pair[0])
 	var yeller := Shipped.rows().by_id("homeless_yeller")
 	var van: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("delivery_van"), AT)]
 	var body := van[0].body_at()
-	var stops_her := van[0].blocking_radius() + Tuning.PLAYER_BODY_RADIUS
+	var stops_her := van[0].shut_ground().box(Tuning.PLAYER_BODY_RADIUS).end.x - body.x
 	var away := body + Vector2(256.0, 0.0)
 	var inside := body + Vector2(stops_her - 1.0, 0.0)
-	var beside := body + Vector2(stops_her, 0.0)
-	t.check(stops_her < spacing, "a van stops a person nearer than the spacing (%.0fpx)" % stops_her)
+	var beside := body + Vector2(stops_her + 1.0, 0.0)
+	var past_the_spacing := AT + Vector2(spacing + 10.0, 0.0)
+	var long_van: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("moving_van"), AT)]
+	t.check(long_van[0].keeps_her_off(past_the_spacing) \
+			and not rule.allows(_standing_at(Shipped.rows().by_id("cafe_tables"), past_the_spacing), Vector2i.ZERO,
+			NOT_PLACED, long_van), "a moving van is longer than the spacing, and its end keeps tables off it too")
 	t.check(not rule.allows(EventPlan.new(yeller, inside, PackedVector2Array([inside, away])),
 			Vector2i.ZERO, NOT_PLACED, van), "a man setting out inside a standing van is refused")
 	t.check(rule.allows(EventPlan.new(yeller, beside, PackedVector2Array([beside, away])),

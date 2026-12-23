@@ -60,9 +60,15 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 		placed: Array[EventPlan], around: Array[EventPlan]) -> bool:
 	var at := candidate.body_at()
 	var walks := not candidate.stands_still()
-	for plan in _standing_near(at, placed, around):
+	var is_a_vehicle := candidate.is_a_parked_vehicle()
+	for plan in _standing_near(at, candidate.shut_ground().box(Tuning.PLAYER_BODY_RADIUS) if is_a_vehicle
+			else Rect2(at, Vector2.ZERO), placed, around):
 		if plan == candidate:
 			continue
+		# A vehicle is longer than the spacing either way, so its ends are asked as well as its middle.
+		if plan.is_a_parked_vehicle() and plan.keeps_her_off(at) \
+				or is_a_vehicle and candidate.keeps_her_off(plan.body_at()):
+			return false
 		var limit := EventScheduler.EVENT_SPACING_ANY
 		if walks:
 			if plan.distance_from(at) < limit and plan.keeps_her_off(at):
@@ -72,11 +78,12 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 			return false
 	return true
 
-## **What stands in `around` besides `placed` and may stand within the spacing of `at`**: every
+## **What stands in `around` besides `placed` and may stand within the spacing of `at`, or on the ground
+## `from` a vehicle takes**: every
 ## plan that does and some that do not, which `allows()` asks the exact distance of. Off the cells
 ## kept where `around` is the announced list (`StreetRule.is_announced()`), the tail checked against
 ## them once a list; else every plan of the tail, read where it stands.
-func _standing_near(at: Vector2, placed: Array[EventPlan],
+func _standing_near(at: Vector2, from: Rect2, placed: Array[EventPlan],
 		around: Array[EventPlan]) -> Array[EventPlan]:
 	if not is_announced(around):
 		return _besides(placed, around)
@@ -86,7 +93,7 @@ func _standing_near(at: Vector2, placed: Array[EventPlan],
 		_placed_size = placed.size()
 		_checked = true
 	var found: Array[EventPlan] = []
-	for index in _cells.near(Rect2(at, Vector2.ZERO)):
+	for index in _cells.near(from.expand(at)):
 		found.append(_kept[index])
 	return found
 
@@ -104,7 +111,9 @@ func _keep(tail: Array[EventPlan]) -> void:
 		_versions[i] = plan.line_version()
 		if plan.is_placed():
 			_kept.append(plan)
-			grown.append(plan.bounds().grow(EventScheduler.EVENT_SPACING_ANY + _SLACK))
+			var spaced := plan.bounds().grow(EventScheduler.EVENT_SPACING_ANY + _SLACK)
+			grown.append(spaced.merge(plan.shut_ground().box(Tuning.PLAYER_BODY_RADIUS + _SLACK))
+					if plan.is_a_parked_vehicle() else spaced)
 	_cells = RectBuckets.new(grown)
 
 ## Whether `tail` is the tail kept, plan for plan, each at the version it was read at.

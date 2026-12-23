@@ -25,6 +25,7 @@ func run(t: TestRunner) -> void:
 	_test_the_pages_hold_nothing_else(t, vehicles)
 	for vehicle in vehicles:
 		_test_the_canvases(t, vehicle)
+		_test_the_box_in_view_lies_in_the_side_picture(t, vehicle)
 		_test_the_shadow_is_laid_by_the_renders_point(t, vehicle)
 		_test_the_margins_and_corners_are_the_renders(t, vehicle)
 		_test_a_driving_one_has_its_wheels(t, vehicle)
@@ -78,8 +79,7 @@ func _test_the_pages_hold_nothing_else(t: TestRunner, vehicles: Array[VehicleKit
 		t.check(not members.is_empty() and unnamed.is_empty(), "the page '%s' holds only what rows name (%s)"
 				% [vehicle.page(), unnamed.slice(0, 4)])
 
-## The body and the wheels are cut from one render onto one canvas, and the side of it holds the length of the ground
-## the row says the vehicle covers.
+## The body and the wheels are cut from one render onto one canvas.
 func _test_the_canvases(t: TestRunner, vehicle: VehicleKit) -> void:
 	var table := AtlasTable.baked()
 	var places := _read("%s/%s_places.json" % [PICTURES, vehicle.name()])
@@ -95,9 +95,15 @@ func _test_the_canvases(t: TestRunner, vehicle: VehicleKit) -> void:
 		var wheels := StringName(vehicle.wheels(way, 0.0))
 		t.check(wheels.is_empty() or table.native_size(wheels) == size,
 				"%s heading %s has its wheels on its body's canvas" % [vehicle.name(), way])
-		if VIEWS[way] == "side":
-			t.check(size.x >= vehicle.footprint().x, "%s heading %s is drawn as long as the ground it covers (%d, %.1f)"
-					% [vehicle.name(), way, size.x, vehicle.footprint().x])
+
+## The box a vehicle is in her view by is its body seen from the side: nearly as long as the side picture, and no higher
+## than it, the roof the picture shows over the body left out.
+func _test_the_box_in_view_lies_in_the_side_picture(t: TestRunner, vehicle: VehicleKit) -> void:
+	var side := "east" if "east" in vehicle.headings() else "west"
+	var size := Vector2(AtlasTable.baked().native_size(StringName(vehicle.body(side))))
+	var box := VehicleFootprint.of(StringName(vehicle.name())).from_the_side()
+	t.check(box.x <= size.x and box.x >= size.x * 0.8 and box.y < size.y and box.y >= size.y * 0.35,
+			"%s is in her view by a box of its side (%s in %s)" % [vehicle.name(), box, size])
 
 func _test_the_shadow_is_laid_by_the_renders_point(t: TestRunner, vehicle: VehicleKit) -> void:
 	var point := LongShadowPoints.ground_point(vehicle.name())

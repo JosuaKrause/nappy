@@ -10,6 +10,8 @@ The sheet is at the game's size, side on: what the game draws today above the pi
 beside her and the stroller. A gap in the top row is a vehicle the game has no picture of its own for. It shows
 the pictures and not the game: nothing there is composed by the game, and no shadow is on it.
 
+[front-and-ends.png](front-and-ends.png) is the same for the delivery van's front and each burnt-out car's end.
+
 ## Where each comes from
 
 | Vehicle | Pictures from |
@@ -56,6 +58,7 @@ $C --vehicle backing_truck --models $E/brisk-toad-backing-truck-real-size-2026-1
 $C --vehicle burnt_out_cars --models $H/models/1.90/burnt_out_cars
 tools/bake-atlases.sh
 uv run python $H/sheet.py --out $H/sheet.png
+uv run python $H/sheet.py --out $H/front-and-ends.png --ends
 ```
 
 `tools/render-models.sh <family>` does the same from the models themselves, one family a vehicle

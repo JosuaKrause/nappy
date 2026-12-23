@@ -399,20 +399,21 @@ func _test_a_kerbed_body_is_left_where_it_is_and_an_unpinned_one_is_centred(t: T
 
 ## **Where a parked vehicle stands across each sidewalk of each kind of street**, in px from its street's low edge,
 ## worked out by hand on streets of square tiles (sidewalks of 64, `Lattices.square_tiles()`) and the player's (80 on a street running up, 72 on one
-## across): on a street up the middle of the sidewalk; on one across 27 free up the screen of it on both sidewalks, or
-## all there is where that is less. The van's body is 44px wide, the ice cream van's 48 and the raid's van's 88, which is
-## deeper than any sidewalk and so is centered. A plan reads the same place with no map (`EventPlan.body_at()`).
+## across): on a street up the middle of the sidewalk; on one across 6.5 free in front of it on the low sidewalk and 12.5
+## on the high one, whichever vehicle stands there, so its middle is half its own width as seen before that. The skip,
+## which is no vehicle, is 44px wide and has less than the 27 it may leave behind it there. A plan reads the same place with no map (`EventPlan.body_at()`).
 func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
-	# The lattice, the row, then the low and the high sidewalk of a street up and of one across.
+	# The lattice, the row, then the low and the high sidewalk of a street up, and of one across: the middle, or for a
+	# vehicle the line its front side stands on.
 	var by_hand: Array[Array] = [
-		[Lattices.square_tiles(), "delivery_van", 32.0, 160.0, 42.0, 170.0],
-		[Lattices.square_tiles(), "skip", 32.0, 160.0, 42.0, 170.0],
-		[Lattices.square_tiles(), "ice_cream_van", 32.0, 160.0, 40.0, 168.0],
-		[Lattices.square_tiles(), "moving_van", 32.0, 160.0, 40.0, 168.0],
-		[Lattices.square_tiles(), "night_raid", 32.0, 160.0, 32.0, 160.0],
-		[Lattices.the_players_streets(), "delivery_van", 40.0, 248.0, 49.0, 217.0],
-		[Lattices.the_players_streets(), "repair_van", 40.0, 248.0, 48.0, 216.0],
-		[Lattices.the_players_streets(), "night_raid", 40.0, 248.0, 36.0, 204.0],
+		[Lattices.square_tiles(), "skip", 32.0, 160.0, 35.5, 157.5],
+		[Lattices.square_tiles(), "delivery_van", 32.0, 160.0, 57.5, 179.5],
+		[Lattices.square_tiles(), "ice_cream_van", 32.0, 160.0, 57.5, 179.5],
+		[Lattices.square_tiles(), "moving_van", 32.0, 160.0, 57.5, 179.5],
+		[Lattices.square_tiles(), "night_raid", 32.0, 160.0, 57.5, 179.5],
+		[Lattices.the_players_streets(), "delivery_van", 40.0, 248.0, 65.5, 227.5],
+		[Lattices.the_players_streets(), "repair_van", 40.0, 248.0, 65.5, 227.5],
+		[Lattices.the_players_streets(), "night_raid", 40.0, 248.0, 65.5, 227.5],
 	]
 	for case: Array in by_hand:
 		var lattice: StreetLattice = case[0]
@@ -427,6 +428,8 @@ func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
 				var first := segment.tile_rect().position
 				var plan := EventPlan.new(row, map.tile_to_world(
 						first + (Vector2i(3, offset) if horizontal else Vector2i(offset, 3))))
+				if horizontal and plan.row().body().is_a_vehicle():
+					want -= VehicleFootprint.of(plan.row().body().vehicles()[0]).half_width(false)
 				var stands := BodyStance.of_plan(map, plan).center()
 				var name := "%s on the %s sidewalk of a street running %s (%.0fpx of sidewalk)" % [id,
 						"high" if high else "low", "across" if horizontal else "up", segment.section().sidewalk_px()]
@@ -440,9 +443,10 @@ func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
 ## and 268 on the high sidewalk of 288; 72 across it, lines 18 and 54, and 186 and 222 on the high sidewalk of 240), on
 ## the low and the high sidewalk of a street running up and of one running across:
 ##
-## - **a parked delivery van, 44px wide.** On a street up it covers both lanes' lines, its own ground, and shuts none.
-##   On one across it leaves 20px (27 on the player's) up the screen of it, and the lane whose line is there is shut:
-##   the one along the houses on the low sidewalk, the one at the curb on the high, a strip on the body's low side.
+## - **a parked delivery van.** On a street up it covers both lanes' lines, its own ground, and shuts none. On one
+##   across the strip up the screen of it is behind it and the lane whose line is there is shut over its whole length,
+##   five tiles for each of the three vehicles: the one along the houses on the low sidewalk, the one at the curb on
+##   the high.
 ## - **the reversing lorry, 56px across, against the building.** It leaves 20px at its nose, toward the curb (26 or 27
 ##   on the player's), and the curb lane is shut: on the low sidewalk the strip is on the body's high side, on the high
 ##   sidewalk on its low side, so the two halves of the rule are each asked on both kinds of street.
@@ -476,7 +480,10 @@ func _test_a_body_shuts_the_lanes_beside_it_she_cannot_pass(t: TestRunner) -> vo
 						.lanes_beside_it_she_cannot_pass()
 				var want: Array[Vector2i] = []
 				for lane: int in case[2 + (2 if horizontal else 0) + (1 if high else 0)]:
-					want.append(Vector2i(first.x + 3, first.y + lane) if horizontal else Vector2i(first.x + lane, first.y + 3))
+					for along: int in range(1, 6) if row.body().is_a_vehicle() else [3]:
+						want.append(Vector2i(first.x + along, first.y + lane) if horizontal else Vector2i(first.x + lane, first.y + along))
+				shut.sort()
+				want.sort()
 				t.check(shut == want, "%s on the %s sidewalk of a street running %s (%.0fpx of sidewalk) shuts %s: %s"
 						% [id, "high" if high else "low", "across" if horizontal else "up", segment.section().sidewalk_px(),
 						want, shut])

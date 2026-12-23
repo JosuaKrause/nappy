@@ -335,7 +335,7 @@ func clearance(her_reach: float) -> float:
 func leaves_clear(point: Vector2, her_reach: float, reach: float) -> bool:
 	if point.distance_to(where_it_stands_now()) >= reach:
 		return true
-	return _def.body().is_a_vehicle() and not shut_ground().is_within(point, her_reach) \
+	return is_a_parked_vehicle() and not shut_ground().is_within(point, her_reach) \
 			and point.distance_to(body_at()) >= _def.field_reach()
 
 ## Where this event stands now: its instance's position while it is in the world, where it stands
@@ -399,12 +399,16 @@ func shut_ground() -> ShutGround:
 		if not is_placed():
 			return ShutGround.nothing()
 		_shut_ground = ShutGround.rect(BodyStance.of_parked(_def, _position, _facing).parked_ground()) \
-				if _def.body().is_a_vehicle() else ShutGround.disc(body_at(), blocking_radius())
+				if is_a_parked_vehicle() else ShutGround.disc(body_at(), blocking_radius())
 	return _shut_ground
+
+## Whether it is a parked vehicle, which keeps her off a rectangle and no disc (`shut_ground()`).
+func is_a_parked_vehicle() -> bool:
+	return _def.body().is_a_vehicle()
 
 ## Whether she cannot stand at `at` for its body, or for the route it walks.
 func keeps_her_off(at: Vector2) -> bool:
-	if _def.body().is_a_vehicle():
+	if is_a_parked_vehicle():
 		return shut_ground().is_within(at, Tuning.PLAYER_BODY_RADIUS)
 	return distance_from(at) < blocking_radius() + Tuning.PLAYER_BODY_RADIUS
 
@@ -545,7 +549,7 @@ func denies(at: Vector2, reach: float) -> bool:
 			if at.distance_to(point) > reach:
 				return false
 		return true
-	return at.distance_to(body_at()) <= reach or _def.body().is_a_vehicle() and shut_ground().is_within(at, 0.0)
+	return at.distance_to(body_at()) <= reach or is_a_parked_vehicle() and shut_ground().is_within(at, 0.0)
 
 ## **Whether this plan walks a beat**: its row paces (`RouteSpec.paces_a_beat()`) and a beat is
 ## laid, so what it denies is the ground the beat never leaves free (`denies()`), and the street it
@@ -561,7 +565,7 @@ func reach_touches(rect: Rect2, reach: float) -> bool:
 	var grown := rect.grow(reach)
 	if grown.has_point(body_at()):
 		return true
-	if _def.body().is_a_vehicle() and shut_ground().box(Tuning.PLAYER_BODY_RADIUS).intersects(rect, true):
+	if is_a_parked_vehicle() and shut_ground().box(Tuning.PLAYER_BODY_RADIUS).intersects(rect, true):
 		return true
 	for point in _path:
 		if grown.has_point(point):
@@ -613,7 +617,7 @@ func reach_box(reach: float) -> Rect2:
 	for point in _path:
 		box = box.expand(point)
 	box = box.grow(reach + 1.0)
-	return box.merge(shut_ground().box(Tuning.PLAYER_BODY_RADIUS + 1.0)) if _def.body().is_a_vehicle() else box
+	return box.merge(shut_ground().box(Tuning.PLAYER_BODY_RADIUS + 1.0)) if is_a_parked_vehicle() else box
 
 ## Whether the clearance rule is about this placement: a lethal event with nothing else inside
 ## its whole field — `EventDef.field_reach()`, not `outer radius` alone, since a segment's field

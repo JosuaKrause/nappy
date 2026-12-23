@@ -9,8 +9,16 @@ extends RefCounted
 ## golden-pelican's plan that brings its vehicle to real size takes it (`docs/todo/2026-12-14-golden-pelican/plan.md`,
 ## section 8: I, J and K); until then its page is loaded by nothing and the game draws what its event's look draws.
 ##
-## **A row is what `ModelledVehicle` is made from** (`name()`, `canvas_margins()`, `ground_point_on_the_shadow()`), with
-## the same names for a body and its wheels, so the install hands a row over and writes no picture name of its own.
+## **A row is what `ModelledVehicle` is made from** (`name()`, `canvas_margins()`, `ground_point_on_the_shadow()`),
+## and both name a body, its wheels and its shadow by this class (`body_picture()`, `wheels_picture()`,
+## `shadow_picture()`).
+##
+## **`EventPictures.MODELLED_VEHICLES` is the other table of the same kind, and the two become one**: it holds the police
+## car alone, the vehicle drawn from a model. The step that installs the vehicles that drive (J of golden-pelican's plan)
+## moves the police car into this table as a row, `EventPictures.modelled_vehicle()` builds from the rows, and
+## `MODELLED_VEHICLES` goes.
+##
+## **No size of the ground is written here**: `VehicleFootprint` is the one table of the vehicles' sizes.
 ##
 ## **Where a door is in a wall, when it opens and where whoever gets out stands is `VehicleDoor`'s**
 ## (`VehicleDoor.of()`), and the ground every vehicle covers is `VehicleFootprint`'s: a row only names
@@ -35,7 +43,6 @@ const _MARGINS: Dictionary = {"side": 0.0, "front": 2.0, "back": 2.0}
 const _EIGHT_MARGINS: Dictionary = {"side": 0.0, "front": 2.0, "back": 2.0, "front_diagonal": 2.0,
 		"back_diagonal": 2.0}
 const _BOTTOM_ROW: Dictionary = {"side": 0.0, "front": 0.0, "back": 0.0}
-
 ## The pictures of the ice cream truck's seller seen beside the window, and those of the arm that comes out on either side
 ## of the truck seen from an end.
 const _SELLING: Array[String] = ["still", "blink", "looks", "holds_out", "puts_away", "digs_near", "digs_far", "lifts",
@@ -129,14 +136,14 @@ static func all() -> Array[VehicleKit]:
 		VehicleKit.new("backing_truck", EventDef.Look.LORRY, &"vehicle_backing_truck",
 				["east", "west"], _MARGINS, Vector2(129.0, 100.0)),
 		# Each wreck has its side and one of its ends.
-		VehicleKit.new("burnt_out_car_shut", wreck, wrecks, ["east", "south"],
-				{"side": 1.0, "front": 9.0}, Vector2(52.0, 61.0)),
-		VehicleKit.new("burnt_out_car_hood", wreck, wrecks, ["east", "north"],
-				{"side": 0.0, "back": 8.0}, Vector2(52.0, 61.0)),
-		VehicleKit.new("burnt_out_car_trunk", wreck, wrecks, ["west", "south"],
-				{"side": 1.0, "front": 10.0}, Vector2(52.0, 61.0)),
-		VehicleKit.new("burnt_out_car_rusted", wreck, wrecks, ["west", "north"],
-				{"side": 4.0, "back": 7.0}, Vector2(52.0, 61.0)),
+		VehicleKit.new("burnt_out_car_shut", wreck, wrecks, ["east", "north"],
+				{"side": 1.0, "back": 9.0}, Vector2(52.0, 61.0)),
+		VehicleKit.new("burnt_out_car_hood", wreck, wrecks, ["east", "south"],
+				{"side": 0.0, "front": 8.0}, Vector2(52.0, 61.0)),
+		VehicleKit.new("burnt_out_car_trunk", wreck, wrecks, ["west", "north"],
+				{"side": 1.0, "back": 10.0}, Vector2(52.0, 61.0)),
+		VehicleKit.new("burnt_out_car_rusted", wreck, wrecks, ["west", "south"],
+				{"side": 4.0, "front": 7.0}, Vector2(52.0, 61.0)),
 	]
 
 
@@ -165,9 +172,26 @@ func headings() -> Array[String]:
 	return _ways
 
 
+
+## The body of the vehicle named `vehicle` heading `way`, or the whole of one that only stands.
+static func body_picture(vehicle: String, way: String) -> String:
+	return _FOLDER + vehicle + "_" + way
+
+
+## The wheels of a vehicle that drives, on the body's canvas, heading along `sector` (`EightDirection`) once it has
+## covered `travelled` px of road (`RollingWheels.picture()`).
+static func wheels_picture(vehicle: String, sector: int, travelled: float) -> String:
+	return RollingWheels.picture(body_picture(vehicle, EIGHT_WAYS[sector]) + "_wheels", sector, travelled)
+
+
+## The long shadow of the vehicle named `vehicle` heading `way`.
+static func shadow_picture(vehicle: String, way: String) -> StringName:
+	return StringName(_SHADOWS + vehicle + "_" + way)
+
+
 ## Its picture heading `way`: the body of one that drives, the whole of one that stands.
 func body(way: String) -> String:
-	return _FOLDER + _name + "_" + way
+	return body_picture(_name, way)
 
 
 ## The wheels under `body()` of one that drives, once it has covered `travelled` px of road (`RollingWheels.picture()`);
@@ -175,12 +199,12 @@ func body(way: String) -> String:
 func wheels(way: String, travelled: float) -> String:
 	if not _drives:
 		return ""
-	return RollingWheels.picture(body(way) + "_wheels", EIGHT_WAYS.find(way), travelled)
+	return wheels_picture(_name, EIGHT_WAYS.find(way), travelled)
 
 
 ## The long shadow it casts heading `way`.
 func shadow(way: String) -> StringName:
-	return StringName(_SHADOWS + _name + "_" + way)
+	return shadow_picture(_name, way)
 
 
 ## The point of `shadow()`'s canvas that lies on the middle of the vehicle's ground line.

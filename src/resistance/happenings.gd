@@ -108,13 +108,22 @@ var _market_owed := false
 ## Where the hands of the officers who put up the park's barrier are in their pictures, read by whoever holds
 ## their page and handed on to the cordon; null until handed.
 var _hand_places: HandPlaces = null
-## The atlas pages `day` draws and no other: the policemen carrying the barrier's poles, on the day of the
-## park. `main` holds them for that day, taken at its boot, at a resumed day's brief or at the end of the day
+## The atlas pages `day` draws and no other: the raid's vans, on the day they come, and the policemen carrying the
+## barrier's poles, on the day of the park. `main` holds them for that day, taken at its boot, at a resumed day's brief or at the end of the day
 ## before, and lets them go at the end of that day, so none is read while she walks.
 static func pages_of(day: int) -> Array[StringName]:
 	var pages: Array[StringName] = []
+	if day == ResistanceSteps.NEIGHBOR_DAY:
+		pages.append(VehicleKit.of(&"riot_van").page())
 	if day == ResistanceSteps.swing_day():
 		pages.append(CarriedPoles.ATLAS_GROUP)
+	return pages
+
+## Every page some day draws alone (`pages_of()`): what `main` lets go of on the others.
+static func every_days_pages() -> Array[StringName]:
+	var pages: Array[StringName] = []
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		pages.append_array(pages_of(day))
 	return pages
 
 ## Day 12's park closing: the police cordon round it, from the touch of its swing for the rest of

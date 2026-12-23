@@ -17,10 +17,16 @@ const _GUARD_POST_CLEARANCE := 2.0
 ## instance exists, and without the run a spread covers, which only an instance's own street decides.
 ## Empty for a row that draws nothing of its own in the world (`LookSpec.is_drawn_in_the_world()`:
 ## no picture, or the explosion's, drawn only in its badge). A vehicle rendered from a model says how
-## big it is taken to be (`ModelledVehicle.standing_size()`), whatever canvas it is drawn on.
+## big it is taken to be (`ModelledVehicle.standing_size()`), whatever canvas it is drawn on, and a parked one is the
+## longest and highest it may be as its ground's table has it (`VehicleFootprint.from_the_side()`).
 static func box_of(row: EventDef) -> Rect2:
 	if not row.look().is_drawn_in_the_world():
 		return Rect2()
+	if row.body().is_a_vehicle():
+		var size := Vector2.ZERO
+		for vehicle in row.body().vehicles():
+			size = size.max(VehicleFootprint.of(vehicle).from_the_side())
+		return _standing_box(row.picture(), size)
 	var modelled := EventPictures.modelled_vehicle(row.picture())
 	if modelled != null:
 		return _standing_box(row.picture(), modelled.standing_size())
@@ -99,7 +105,7 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 		var his := wherever_he_stands(row, figure.box())
 		box = his if not any else box.merge(his)
 		any = true
-	for picture in EventPictures.family_sources(row.picture()):
+	for picture in _pictures_of(row):
 		var size := EventPictures.native_size(picture)
 		if size.x <= 0.0 or size.y <= 0.0:
 			continue
@@ -110,7 +116,7 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 		return box_of(row)
 	box = _with_the_drop(row, box)
 	if row.look().casts_a_shadow() and row.ground_shape() != null:
-		var r := row.obstructs_within() if row.has_a_body() else row.ground_shape().rounding_radius()
+		var r := row.body().half_along_its_street(false) if row.has_a_body() else row.ground_shape().rounding_radius()
 		box = box.merge(Rect2(-r, -r, r * 2.0, r * 2.0))
 	var trail := row.look().trails_behind()
 	if trail > 0.0 and EventPictures.trails_along_its_heading(row.picture()):
@@ -147,6 +153,17 @@ static func wherever_he_stands(row: EventDef, box: Rect2) -> Rect2:
 
 static func _moved(box: Rect2, by: Vector2) -> Rect2:
 	return Rect2(box.position + by, box.size)
+
+## Every picture `row` can be drawn in: its look's family, or for a parked vehicle those of the vehicles it may be.
+static func _pictures_of(row: EventDef) -> Array[String]:
+	if not row.body().is_a_vehicle():
+		return EventPictures.family_sources(row.picture())
+	var found: Array[String] = []
+	for vehicle in row.body().vehicles():
+		var kit := VehicleKit.of(vehicle)
+		for way in kit.headings():
+			found.append(kit.body(way))
+	return found
 
 ## The furthest below its own node a row's picture is ever drawn: a car's body reach, pointed
 ## straight down the screen, and its look's largest canvas margin (`EventLook.body_anchor()`); zero

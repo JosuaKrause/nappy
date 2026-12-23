@@ -529,7 +529,7 @@ static func blocked_by(map: CityMap, blockers: Array[EventPlan]) -> Dictionary:
 ## deep as its rounding: on a road of 128 px, 64 px where it is 32 for the barrier and 12 for the boom. On a road
 ## of 64 px the barrier is the one disc it always was.
 static func ground_of(map: WorldMap, plan: EventPlan, at: Vector2, radius: float) -> ShutGround:
-	if plan.row().body().is_a_vehicle():
+	if plan.is_a_parked_vehicle():
 		return plan.shut_ground().moved(at - plan.body_at())
 	if not plan.row().body().spans_the_road():
 		return ShutGround.disc(at, radius)

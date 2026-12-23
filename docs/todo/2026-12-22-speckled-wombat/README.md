@@ -37,6 +37,8 @@ Standing, every one of them is solid and harmless to touch.
 
 **The order:** after golden-pelican (vehicles and streets at real size), since what touches her is measured on real sizes. sunny-hare (where a parked vehicle stands, and that she cannot sneak past it unhurt) waits on this one.
 
+**All of golden-pelican's steps left, H, I, J and K, come before this rule.** It is the orchestrating session's pick, open to the player's overturn, told to them in the chat, where they did not object. It reads "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in spry-marten, the playtest file `docs/playtests/2026-12-23-spry-marten.md`), which does not name the car rule, as putting the vehicles at real size into the game first, over the reading of their earlier word on the order (inbox #2611 in quiet-quail) that the car rule is built with the switch to the new graphics beside it. The `after:` line says the same. Pull request #2640, which builds this rule, was open when that was filed.
+
 **Open as well:** whether cars keep further from the curb, in the item.
 
 **The band `now` is the filer's proposal**; the player named no band.

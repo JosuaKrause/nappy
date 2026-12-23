@@ -6,8 +6,8 @@ extends EventLook
 
 ## The pictures of the model this vehicle is drawn from, null for one drawn another way.
 var _modelled: ModelledVehicle
-## The vehicles a parked row may be drawn as, at their real size, in the order of `EventInstance.picture_variant()`;
-## empty for a row that does not stand on its own footprint (`BodySpec.vehicle()`).
+## The vehicle a parked row stands as, at its real size (`BodySpec.vehicles()`, the one its plan's place picked), or all
+## it may be, picked by `EventInstance.picture_variant()`, where no plan placed it; empty for a row that does not stand on its own footprint (`BodySpec.vehicle()`).
 var _parked: Array[VehicleKit] = []
 
 ## Handed, as its event is set up, what every look is handed.
@@ -16,9 +16,8 @@ func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDr
 	super(owner, look, body, drawer, skip_draw, drawn_view)
 	_modelled = EventPictures.modelled_vehicle(look.picture())
 	if body.is_a_vehicle():
-		for kit in VehicleKit.all():
-			if kit.look() == look.picture() and kit.name() != _CONES:
-				_parked.append(kit)
+		for named in body.vehicles():
+			_parked.append(VehicleKit.of(named))
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
@@ -203,8 +202,6 @@ func shadow_polygons(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
 ## holds the officers round it, and the moving van, whose band runs along the street under its ramp
 ## and its boxes. Their wheels stand under a body of their own (`_wheel_shape()`), and the ground
 ## shape keeps what the scene needs it for.
-## The row of cones on the road beside the repair van, a picture of its own beside the van's.
-const _CONES := "repair_van_cones"
 const SCENE_SHAPED: Array[EventDef.Look] = [EventDef.Look.RIOT_VAN, EventDef.Look.MOVING_VAN]
 
 ## How far a scene-shaped vehicle's own body reaches from its centre, as a share of half the length

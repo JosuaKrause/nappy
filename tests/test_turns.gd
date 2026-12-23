@@ -97,7 +97,7 @@ func run(t: TestRunner) -> void:
 ## The speed of a turn and the tightest circle its streets have, stated as the relationships that make them right
 ## rather than as the values (see `Tuning.CAR_TURN_SPEED`), on streets of the widths the player chose: the circle is
 ## the streets' own, 32 where the road up the screen is 128 px, the nearer of the two lanes to its curb. A narrower
-## road is none of these cars': one of 64 px has lanes of 32, and the car is 46.7 wide.
+## road is none of these cars': one of 64 px has lanes of 32, and the car is 46.4 wide.
 func _test_the_turn_constants_hold_their_relationships(t: TestRunner) -> void:
 	var tightest := Lattices.the_players_streets().tightest_turn()
 	t.check(is_equal_approx(tightest, 32.0), "the tightest circle is 32, not %.2f" % tightest)

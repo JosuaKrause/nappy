@@ -537,6 +537,22 @@ FAMILIES: tuple[Family, ...] = (
         (Take("park-art/park-people/*", "park-people"), Take("park-art/long-shadows/park_*.png", "long-shadows")),
         ("park-people/*", "long-shadows/park_*.png"),
     ),
+    Family(
+        "park-benches",
+        "the park bench from four sides, who sits on it from three, and their long shadows",
+        (
+            Blender(
+                _record("dappled-gecko-benches-as-pictures-2026-12-22", "benches.py"),
+                (*_out("benches"), "--game", "{work}/benches-art"),
+                card=True,
+            ),
+        ),
+        (
+            Take("benches-art/park-benches/*", "park-benches"),
+            Take("benches-art/long-shadows/bench_*.png", "long-shadows"),
+        ),
+        ("park-benches/*", "long-shadows/bench_*.png"),
+    ),
     _figure("policeman", "the policeman on foot, and his long shadows", "quiet-puffin-policeman-in-game-2026-12-14"),
     Family(
         "policeman-carrying",
