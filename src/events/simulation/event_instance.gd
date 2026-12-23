@@ -742,9 +742,10 @@ func step(delta: float) -> void:
 
 ## **She walks into it, standing at `her`** (`EventBump.meet()`): it is moved apart from her as a walker
 ## of the crowd is. Answers the way she is pushed, zero for a row she does not bump into, a figure
-## inside a hut or a doorway, and one who talks to her.
+## inside a hut, and one who stops her to talk until he has.
 func meet_her(her: Vector2) -> Vector2:
-	if _composed.bump() == null or is_gone() or not visible or is_chatting():
+	if _composed.bump() == null or is_gone() or not visible or is_chatting() \
+			or (detains_her() and not has_chatted()):
 		return Vector2.ZERO
 	var was := position
 	var push := _composed.bump().meet(her, _tell_of_the_bump.bind(her))

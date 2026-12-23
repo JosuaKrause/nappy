@@ -17,6 +17,7 @@ func run(t: TestRunner) -> void:
 class Walking:
 	extends EventInstance.Figure
 	var _at := WAY
+	var _lived := 0.0
 
 	func _init() -> void:
 		super(null)
@@ -24,6 +25,14 @@ class Walking:
 	## Overrides EventInstance.Figure.place.
 	func place() -> Vector2:
 		return _at
+
+	## Overrides EventInstance.Figure.age.
+	func age() -> float:
+		return _lived
+
+	## `seconds` go by.
+	func live(seconds: float) -> void:
+		_lived += seconds
 
 	## Overrides EventInstance.Figure.heading.
 	func heading() -> Vector2:
@@ -71,9 +80,9 @@ func _test_a_contact_startles_once(t: TestRunner) -> void:
 	t.check(begun[0] == 1, "a contact held for half a second is one contact")
 	var at_once := bump.startle_at(her)
 	t.check(at_once > 0.0, "and it excites the baby")
-	bump.step(TICK * 10.0)
+	figure.live(TICK * 10.0)
 	t.check(bump.startle_at(her) < at_once, "less from moment to moment")
-	bump.step(Crowd.BUMP_DURATION)
+	figure.live(Crowd.BUMP_DURATION)
 	t.check(bump.startle_at(her) == 0.0, "and then no more")
 	bump.meet(her + Vector2(100.0, 0.0), began)
 	bump.meet(her, began)

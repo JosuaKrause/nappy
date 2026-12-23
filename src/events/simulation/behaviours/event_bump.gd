@@ -22,8 +22,9 @@ var _aside := Vector2.ZERO
 var _stays_aside_for := 0.0
 ## Whether she is in contact with one of them, which began with one startle.
 var _touched := false
-## Seconds left of the startle, and where from his place the one she walked into stood.
-var _startled_for := 0.0
+## His age when he was last startled (`EventInstance.Figure.age()`, which runs on while he stands and
+## talks to her), and where from his place the one she walked into stood.
+var _startled_when := -INF
 var _startled_at := Vector2.ZERO
 
 ## Handed, as its event is set up, the figure, how it moves over the ground, and who runs behind it
@@ -38,7 +39,6 @@ func _init(figure: EventInstance.Figure, navigator: Navigator, mover: Mover,
 
 ## Overrides EventBehaviour.step.
 func step(delta: float) -> void:
-	_startled_for = maxf(0.0, _startled_for - delta)
 	_stays_aside_for = maxf(0.0, _stays_aside_for - delta)
 	if _stays_aside_for == 0.0:
 		_aside = _aside.move_toward(Vector2.ZERO, LaneMover.STEER_SPEED * delta)
@@ -72,18 +72,18 @@ func meet(her: Vector2, began: Callable) -> Vector2:
 	_stays_aside_for = Tuning.BUMP_STEP_ASIDE_TIME
 	if not _touched:
 		_touched = true
-		_startled_for = Crowd.BUMP_DURATION
+		_startled_when = _figure.age()
 		_startled_at = nearest
 		began.call()
 	return -out * overlap
 
 ## How much the startle excites the baby at `point`, a second: the crowd's own jolt.
 func startle_at(point: Vector2) -> float:
-	if _startled_for <= 0.0:
+	var left := 1.0 - (_figure.age() - _startled_when) / Crowd.BUMP_DURATION
+	if left <= 0.0:
 		return 0.0
 	return Field.falloff(point.distance_to(_figure.place() + _startled_at),
-			Crowd.BUMP_INTENSITY * _startled_for / Crowd.BUMP_DURATION,
-			Crowd.BUMP_INNER_RADIUS, Crowd.BUMP_OUTER_RADIUS)
+			Crowd.BUMP_INTENSITY * left, Crowd.BUMP_INNER_RADIUS, Crowd.BUMP_OUTER_RADIUS)
 
 ## Where the one of them nearest `her` stands, from his place.
 func _nearest_to(her: Vector2) -> Vector2:
