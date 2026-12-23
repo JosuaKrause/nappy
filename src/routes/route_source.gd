@@ -29,7 +29,9 @@ func streets_on_the_walk() -> Array[StreetNetwork.Segment]:
 func walks_the_street(_segment: StreetNetwork.Segment, _along := -1) -> bool:
 	return false
 
-## Whether the walk takes or reaches the through-alley `rect`, so a seal leaves its mouths open.
+## Whether the walk reaches the through-alley `rect`, one that opens onto a street of it, so a seal
+## leaves its mouths open. No walk goes through one. False for a walk that is a chain of streets, where
+## an open alley is a second way through.
 func reaches_the_alley(_map: CityMap, _rect: Rect2i) -> bool:
 	return false
 

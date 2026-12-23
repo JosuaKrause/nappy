@@ -175,8 +175,8 @@ func body_at() -> Vector2:
 func is_door() -> bool:
 	return _is_door
 
-## Makes this body a region door's. Called by `RegionPlanner._add_door_bodies()` and
-## `_add_alley_door_bodies()` as they make each one, and by nothing else.
+## Makes this body a region door's. Called by `RegionPlanner._add_door_bodies()` as it
+## makes each one, and by nothing else.
 func stand_as_a_door() -> void:
 	_is_door = true
 	_line_version += 1

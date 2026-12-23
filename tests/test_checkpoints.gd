@@ -1,6 +1,6 @@
 extends RefCounted
 ## The region door's own structure: `checkpoint_hut`/`checkpoint_gate`/`checkpoint_post`, placed by
-## `RegionPlanner._add_door_bodies`/`_add_alley_door_bodies`, detained and released by
+## `RegionPlanner._add_door_bodies`, detained and released by
 ## `EventManager`, and the gate a car stops for in `Crowd._stop_for_gates()`.
 ##
 ## `docs/CITY.md`, "Regions and the wall" and `docs/EVENTS.md`, "Checkpoints" are the design;

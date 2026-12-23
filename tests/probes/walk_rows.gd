@@ -312,8 +312,6 @@ class _Day extends RefCounted:
 			boundary[segment.key()] = true
 		for rect in region_plan.walled_alleys():
 			boundary[rect.position] = true
-		for rect in region_plan.door_alleys():
-			boundary[rect.position] = true
 		var seal_rng := RandomNumberGenerator.new()
 		seal_rng.seed = hash("placement_rows seals:%d:%d" % [i, day])
 		var seals := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, seal_rng,

@@ -99,15 +99,7 @@ func _stands_in_the_mouth(map: CityMap, plan: RegionPlan, body: EventPlan, rect:
 ## main-road door.
 func _mouth_body_world(map: CityMap, plan: RegionPlan, rect: Rect2i, at_start: bool) -> Rect2:
 	return map.tile_rect_to_world(SealPlanner.alley_mouth_body_rect(map, rect,
-			rect.size.x < rect.size.y, at_start, _street_door_plans(plan)))
-
-## The plans of `plan`'s street doors alone, three to a door, which an alley's mouth body stands
-## clear of: the posts of an alley door come after them in `door_plans()` and are not what moves a
-## mouth.
-func _street_door_plans(plan: RegionPlan) -> Array[EventPlan]:
-	var street: Array[EventPlan] = []
-	street.assign(plan.door_plans().slice(0, plan.door_segments().size() * 3))
-	return street
+			rect.size.x < rect.size.y, at_start, plan.door_plans()))
 
 func _repaint_for(map: CityMap, day: int) -> void:
 	var state := CityState.new()
@@ -176,8 +168,6 @@ func _boundary_keys(plan: RegionPlan) -> Dictionary:
 	for segment in plan.door_segments():
 		keys[segment.key()] = true
 	for rect in plan.walled_alleys():
-		keys[rect.position] = true
-	for rect in plan.door_alleys():
 		keys[rect.position] = true
 	return keys
 
@@ -311,13 +301,13 @@ func _test_flood_matches_the_partition(t: TestRunner) -> void:
 				blocked[tile] = true
 				wall_mouth_tiles[tile] = true
 		# Every alley that crosses between regions, door or wall, with both its mouths shut: the day's
-		# plan names them (`alley_doors` and `alley_walls`), and any other alley is left open.
+		# plan names them (`RegionPlan.walled_alleys()`), and any other alley is left open.
 		var day := Tuning.REGION_WALL_FIRST_DAY
 		_repaint_for(map, day)
 		var plan := RegionPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day),
 				RouteTree.for_day(map, day, null))
 		var listed: Array[Rect2i] = []
-		listed.assign(plan.door_alleys() + plan.walled_alleys())
+		listed.assign(plan.walled_alleys())
 		for rect in listed:
 			var vertical := rect.size.x < rect.size.y
 			for at_start: bool in [true, false]:
@@ -489,9 +479,8 @@ func _test_the_day_plan_shape(t: TestRunner) -> void:
 			"region had a door on %d of them (the tree crossing it, which the decree says wins)")
 			% [sampled_days, total_walls, total_doors, calmless_region_had_a_door])
 
-## A crossing alley (one whose two ends lie in different regions) is a door exactly when the tree uses
-## one of its own tiles, and a wall otherwise: every alley the day hands the events (`alley_doors`
-## and `alley_walls`) is a door on the day's tree or a wall off it. Which alleys are crossings at all
+## A crossing alley (one whose two ends lie in different regions) is a wall on every day the wall
+## stands, and the day's tree uses no tile of one, since no route goes through an alley. Which alleys are crossings at all
 ## is what `_test_flood_matches_the_partition` holds, by blocking exactly these alleys' mouths and
 ## flooding the ground. Also counts how many alleys the day lists, the measurement the coordinator
 ## asked the generation-time pass to report.
@@ -504,15 +493,7 @@ func _test_crossing_alleys_are_consistent(t: TestRunner) -> void:
 			var plan := RegionPlanner.plan_day(Shipped.rows(), map,
 					DaySpec.for_day(day), tree)
 			if day == Tuning.REGION_WALL_FIRST_DAY:
-				crossing_alleys += plan.door_alleys().size() + plan.walled_alleys().size()
-			for rect in plan.door_alleys():
-				var on_tree := false
-				for tile in map.rect_tiles(rect):
-					if not tree.branches_on(tile).is_empty():
-						on_tree = true
-						break
-				t.check(on_tree, "seed %d day %d: alley door %s is on the day's tree"
-						% [map.city_seed(), day, rect.position])
+				crossing_alleys += plan.walled_alleys().size()
 			for rect in plan.walled_alleys():
 				var on_tree := false
 				for tile in map.rect_tiles(rect):
@@ -523,7 +504,7 @@ func _test_crossing_alleys_are_consistent(t: TestRunner) -> void:
 						% [map.city_seed(), day, rect.position])
 	t.check(crossing_alleys > 0, "at least one alley crosses between regions (%d)" % crossing_alleys)
 	# Not a pass/fail bound — the measurement the coordinator asked for.
-	print("[test_regions] %d alleys are crossings, doors and walls, over %d maps"
+	print("[test_regions] %d alleys are crossings, each a wall, over %d maps"
 			% [crossing_alleys, _maps.size()])
 
 ## The wall's own mouth bodies never reach an alley's mouth tiles — the defect a midpoint band had
@@ -994,7 +975,7 @@ func _test_an_alley_mouth_stands_clear_of_a_main_road_door(t: TestRunner) -> voi
 				for at_start: bool in [true, false]:
 					mouths += 1
 					var stood := SealPlanner.alley_mouth_body_rect(map, rect, vertical, at_start,
-							_street_door_plans(plan))
+							plan.door_plans())
 					var at := map.tile_rect_to_world(stood).get_center()
 					for door in on_the_spine:
 						t.check(at.distance_to(door.placed_at())
@@ -1047,7 +1028,7 @@ static func _is_one_of(at: Vector2, points: Array[Vector2]) -> bool:
 # ------------------------------------------------------------------- the doors ---
 
 ## Every street door stands exactly three bodies — two `checkpoint_hut` and one `checkpoint_gate`
-## — at its own mouth; every alley door stands exactly two `checkpoint_post`, one at each mouth.
+## — at its own mouth, and no other body is a door's: no alley has a door, since no route goes through one.
 ## Also the measurement the report asked for: doors and bodies per sampled day.
 func _test_every_door_has_its_three_bodies(t: TestRunner) -> void:
 	var sampled := 0
@@ -1062,7 +1043,6 @@ func _test_every_door_has_its_three_bodies(t: TestRunner) -> void:
 			counts[body.row_id()] = counts.get(body.row_id(), 0) + 1
 		var huts: int = counts.get("checkpoint_hut", 0)
 		var gates: int = counts.get("checkpoint_gate", 0)
-		var posts: int = counts.get("checkpoint_post", 0)
 
 		t.check(huts == plan.door_segments().size() * 2,
 				"seed %d day %d: two huts per street door (%d doors, %d huts)"
@@ -1070,9 +1050,9 @@ func _test_every_door_has_its_three_bodies(t: TestRunner) -> void:
 		t.check(gates == plan.door_segments().size(),
 				"seed %d day %d: one gate per street door (%d doors, %d gates)"
 				% [map.city_seed(), day, plan.door_segments().size(), gates])
-		t.check(posts == plan.door_alleys().size() * 2,
-				"seed %d day %d: two posts per alley door (%d alley doors, %d posts)"
-				% [map.city_seed(), day, plan.door_alleys().size(), posts])
+		t.check(plan.door_plans().size() == huts + gates,
+				"seed %d day %d: every door body is a hut or a gate (%d of %d)"
+				% [map.city_seed(), day, huts + gates, plan.door_plans().size()])
 		t.check(plan.gate_states().size() == plan.door_segments().size(),
 				"seed %d day %d: one GateState per street door (%d doors, %d gates)"
 				% [map.city_seed(), day, plan.door_segments().size(),
@@ -1080,8 +1060,7 @@ func _test_every_door_has_its_three_bodies(t: TestRunner) -> void:
 	t.check(sampled > 0, "at least one (seed, day) pair was sampled (%d)" % sampled)
 
 ## No door body stands on tree ground other than the door's own segment: a street door's three
-## bodies land on tiles belonging to that segment and no other, and an alley door's two posts land
-## in that alley's own rect. The check a segment-level assertion alone cannot make — see
+## bodies land on tiles belonging to that segment and no other. The check a segment-level assertion alone cannot make — see
 ## `tests/test_regions.gd`, "The check a segment-level rule cannot do" — is that a body's own
 ## `obstructs_within()` circle never reaches a *different* boundary crossing's ground either.
 func _test_door_bodies_stand_on_their_own_ground(t: TestRunner) -> void:

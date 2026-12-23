@@ -1466,8 +1466,6 @@ func _test_the_catalogue_sees_a_seal_at_a_route_junction(t: TestRunner) -> void:
 				boundary[segment.key()] = true
 			for rect in region_plan.walled_alleys():
 				boundary[rect.position] = true
-			for rect in region_plan.door_alleys():
-				boundary[rect.position] = true
 			var seals := SealPlanner.plan_day(Shipped.rows(), map,
 					DaySpec.for_day(day), tree, _seal_rng(map, day), boundary,
 					map.held_streets(), _tutorial_for(map, day))

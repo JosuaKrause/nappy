@@ -47,8 +47,8 @@ extends RefCounted
 ## cover a nearby alley's mouth outright — the mouth is one tile deep and never bleeds sideways.
 ##
 ## **The wall is the day's, not the absent streets'.** From `Tuning.REGION_WALL_FIRST_DAY`, every
-## boundary crossing — a segment or a crossing alley — the day's tree uses is a **door**; every
-## other one is **wall**. That is the whole rule: the tree wins. A region with no calm area
+## boundary segment the day's tree uses is a **door**; every other one is **wall**, and so is every
+## crossing alley, since no route goes through an alley (`RouteTree`). That is the whole rule: the tree wins. A region with no calm area
 ## therefore gets no doors on every day its own boundary is off the tree, which is every day unless
 ## the tree genuinely has to cross it to reach calm ground the milestone's own decree says a region
 ## edge may never affect — in which case the crossing is a door and the decree is why.
@@ -553,8 +553,8 @@ static func home_region(map: CityMap) -> int:
 ## **On a day the wall does not stand (`DaySpec.region_wall_stands()`), nothing is drawn.** The regions exist from generation,
 ## but the milestone's own words are "checkpoints in the later acts" — returns an empty plan.
 ##
-## **From it on, a boundary crossing — a segment or a crossing alley — is a door if the day's tree
-## uses it and wall otherwise, and a crossing of the main road is a door whatever the tree says**
+## **From it on, a boundary segment is a door if the day's tree uses it and wall otherwise, a crossing
+## alley is wall, since no route goes through an alley, and a crossing of the main road is a door whatever the tree says**
 ## (the class doc, "The main road is never walled"). **The tree wins over anything the partition
 ## alone would say.** Forcing a wall onto a calm-less region's own boundary regardless of the tree, on the
 ## reasoning that there is no reason to ever enter a region with nothing in it, breaks the
@@ -590,15 +590,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 		var ground_b := _alley_mouth_ground_region(map, info[1])
 		if ground_a < 0 or ground_b < 0 or ground_a == ground_b:
 			continue   # not a (detectable) crossing; the ordinary M64 sealing pass handles it
-		var on_tree := false
-		for tile in map.rect_tiles(rect):
-			if not tree.branches_on(tile).is_empty():
-				on_tree = true
-				break
-		if on_tree:
-			plan.add_door_alley(rect)
-		else:
-			plan.add_walled_alley(rect)
+		plan.add_walled_alley(rect)
 	for segment in plan.wall_segments():
 		var default_at_a := _region_of_junction(map, segment.a) < _region_of_junction(map, segment.b)
 		var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
@@ -613,8 +605,6 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 		var vertical: bool = info[2]
 		plan.add_wall_plan(_alley_mouth_wall_body(rows, map, rect, vertical, true, street_doors))
 		plan.add_wall_plan(_alley_mouth_wall_body(rows, map, rect, vertical, false, street_doors))
-	for rect in plan.door_alleys():
-		_add_alley_door_bodies(rows, map, rect, plan, street_doors)
 	return plan
 
 ## The wall's own body at one mouth of a crossing alley — `SealPlanner.alley_mouth_wall()`'s own
@@ -666,7 +656,7 @@ static func _alley_mouth_wall_body(rows: EventCatalogue, map: CityMap, rect: Rec
 static func _alley_mouth_street_side(at_start: bool) -> int:
 	return -1 if at_start else 1
 
-## The along-street axis a door's own bodies share: `RIGHT` for a segment/alley that runs
+## The along-street axis a door's own bodies share: `RIGHT` for a segment that runs
 ## east-west (`horizontal`), `DOWN` for one that runs north-south. Carried on every door body's own
 ## `EventPlan.faces()`, which is what lets a stationary instance answer "which side of the crossing is
 ## she on" without a second lookup — see `EventManager`'s detention teleport.
@@ -737,22 +727,6 @@ static func _add_door_bodies(rows: EventCatalogue, map: CityMap, segment: Street
 		body.face(axis)
 		if i == road_index:
 			body.stand_as_the_boom_of(gate)
-		body.stand_as_a_door()
-		plan.add_door_plan(body)
-
-## The two bodies an alley door stands, one `checkpoint_post` at each of its two mouths — the same
-## mouths `_seal_alley_mouths` would wall, read through the same `SealPlanner.alley_mouth_body_rect`
-## a wall's own crossing-alley bodies use, so a post stands clear of the street doors' bodies
-## `street_doors` as a wall's mouth body does.
-static func _add_alley_door_bodies(rows: EventCatalogue, map: CityMap, rect: Rect2i,
-		plan: RegionPlan, street_doors: Array[EventPlan]) -> void:
-	var vertical := rect.size.x < rect.size.y
-	var axis := _along_axis(not vertical)
-	var def := SealPlanner.sealed_variant(rows.by_id("checkpoint_post"), true)
-	for at_start: bool in [true, false]:
-		var mouth := SealPlanner.alley_mouth_body_rect(map, rect, vertical, at_start, street_doors)
-		var body := EventPlan.new(def, map.tile_rect_to_world(mouth).get_center())
-		body.face(axis)
 		body.stand_as_a_door()
 		plan.add_door_plan(body)
 

@@ -1211,7 +1211,7 @@ static func _mark_soft_sealed(map: CityMap, tiles: Array[Vector2i]) -> void:
 ## same protection for the region door's own hut/gate/post bodies, which are not one of this
 ## file's own candidates — see `place_hard_on()` and `RegionPlanner._alley_mouth_wall_body()`, which
 ## both go through `sealed_draft()`, for the precedent, and
-## `RegionPlanner._add_door_bodies`/`_add_alley_door_bodies` for the new callers.
+## `RegionPlanner._add_door_bodies` for the new callers.
 static func sealed_variant(def: EventDef, suppress_recenter: bool) -> EventDef:
 	return sealed_draft(def, suppress_recenter).build()
 

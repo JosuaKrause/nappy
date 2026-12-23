@@ -1405,8 +1405,6 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 				boundary[segment.key()] = true
 			for rect in region_plan.walled_alleys():
 				boundary[rect.position] = true
-			for rect in region_plan.door_alleys():
-				boundary[rect.position] = true
 			var seal_rng := RandomNumberGenerator.new()
 			seal_rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])
 			var seals := SealPlanner.plan_day(Shipped.rows(), map,
@@ -1570,8 +1568,6 @@ func _test_no_body_closes_a_walked_sidewalk(t: TestRunner) -> void:
 			for segment in region_plan.door_segments():
 				boundary[segment.key()] = true
 			for rect in region_plan.walled_alleys():
-				boundary[rect.position] = true
-			for rect in region_plan.door_alleys():
 				boundary[rect.position] = true
 			var seal_rng := RandomNumberGenerator.new()
 			seal_rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])

@@ -1482,7 +1482,7 @@ draws the tree it is handed, the one the city grew at dawn (`DayStreets.route_tr
 none of its own; the escape's city hands none, since its walk is two chains and not a tree.
 
 **Cells rather than a stroke down the middle of every street.** `RouteTree` grows on
-`ReachabilityGrid` cells, so a strand can cut a corner through a park or take an alley — a tree
+`ReachabilityGrid` cells, so a strand can cut a corner over a square and end at one cell of a park — a tree
 made of whole streets could only ever be drawn as one, and drawing cells instead is what lets the
 picture show exactly the ground a branch actually uses rather than the street it happens to run
 beside.

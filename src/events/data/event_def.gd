@@ -2025,7 +2025,7 @@ func stands_mid_street() -> bool:
 	return _is_an_unpinned_standing_body() and _spans_the_street and _closes_its_street
 
 ## **Whether the row has no marble on the route** (`UnitFills`): it stands only in alleys
-## (`stands_only_in_alleys()`), and an alley the routes run down is ground she has no way around;
+## (`stands_only_in_alleys()`), and no route goes through an alley (`RouteTree`);
 ## or it closes its whole street (`stands_mid_street()`, the closing roadblock), and every street
 ## of her routes keeps a sidewalk open (`OneSidewalkOpenRule`), so no unit there could stand it
 ## and a marble of it would only come back empty (inbox #1185 in gentle-owl: a view's bag holds
@@ -2042,11 +2042,9 @@ func stands_off_the_route() -> bool:
 func _is_an_unpinned_standing_body() -> bool:
 	return not _route.moves() and obstructs_within() > 0.0 and _pavement_side == Pavement.ANY
 
-## Whether the row stands in alleys and on no other ground: the robber and the mouse. Such a row is
-## refused an alley the day's routes run down (`RowGround.offers_for_role()`) and has no marble on
-## the route (`stands_off_the_route()`), since that alley is ground she has no way around
-## rather than one she may choose to detour into. Stated over the ground the row lists rather than
-## its id, so a row that shares the shape inherits the refusal.
+## Whether the row stands in alleys and on no other ground: the robber and the mouse. Such a row has
+## no marble on the route (`stands_off_the_route()`), since no route goes through an alley. Stated over the ground the row lists rather than
+## its id, so a row that shares the shape inherits the answer.
 func stands_only_in_alleys() -> bool:
 	return _placement.size() == 1 and _placement[0] == GameEnums.TileType.ALLEY
 

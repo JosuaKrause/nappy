@@ -748,16 +748,13 @@ func _cat_dash() -> EventDef:
 ## she walks into range of it.
 ##
 ## **`MAP`, not `AHEAD_OF_PLAYER`.** `_cat_dash` needs the director because a road tile picked at
-## dawn could be anywhere and she may never cross it; alleys are rare, and one she is routed through
-## she is about to walk down. Placing it on the tile itself lets `EventScheduler._refuses_required_
-## alleys` reach it: that check is stated over `def.ground_kinds() == [ALLEY]` rather than over
-## `alley_robbery`'s id, so a required alley (one the day's corridor runs down with no way round)
-## never offers one; only an alley she chose to detour into can.
+## dawn could be anywhere and she may never cross it; an alley she
+## turns into is ground she is about to walk down. No route goes through an alley (`RouteTree`), so
+## every one she meets the mouse in is one she chose.
 ##
 ## **Days and cap, derived from the cat's.** The first and last day are left at their defaults (1,
 ## and none), as `_cat_dash` leaves them: everyday background texture. The cap is half of
-## the cat's 8; an `ALLEY` tile is scarcer than every `ROAD` and `CROSSING` tile a cat may cross,
-## and `EventDef.stands_only_in_alleys()` narrows the pool further.
+## the cat's 8; an `ALLEY` tile is scarcer than every `ROAD` and `CROSSING` tile a cat may cross.
 ##
 ## **Lower intensity than the cat's 17, because it is a startle rather than a threat**: 9, roughly
 ## half, on the same 4:1 outer:inner ratio scaled down to the alley's smaller stage (60:15). The

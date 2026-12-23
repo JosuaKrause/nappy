@@ -46,12 +46,9 @@ extends RouteSource
 ## reachable, which the day's route rules keep (`StreetInvalidation`) and not this class.
 ##
 ## **A step is a `ReachabilityGrid` node, one per 4-connected component of a cell — not a street
-## and not a tile.** M69 moved the growth here from the junction graph: a tree of whole streets
-## puts every park crossing and every alley off the tree, which would make *"closed everywhere off
-## the path"* (M64) seal the shortcuts the city is built around. Growing on the grid instead lets a
-## branch take an alley exactly where the ground allows it, and end on a cell of its own park, and the
-## picture in `TelemetryMap` draws cells rather than a line down the middle of every street on the
-## tree.
+## and not a tile.** The grain is what lets a branch say which sidewalk of a street it runs down, end on
+## one cell of its own park and go in at a courtyard's archway, and the picture in `TelemetryMap` draws
+## cells rather than a line down the middle of every street on the tree.
 ##
 ## **What still asks about a street asks in segment keys, translated from the cells.** A closure is
 ## still a whole `StreetNetwork.Segment` — see `StreetNetwork`'s own docstring on why — so
@@ -72,7 +69,7 @@ extends RouteSource
 ## grain (`carries_a_route()`, `cells()`).
 ##
 ## **The growth walks a smaller graph than the grid.** *(2026-09-14, the player: "why not just
-## remove the street tiles and main street blocks from the graph entirely?")* Four kinds of cell are
+## remove the street tiles and main street blocks from the graph entirely?")* Five kinds of cell are
 ## out of it, and a junction box is out of none of them:
 ##
 ## - **a carriageway between two junctions**, so a route crosses a street only where crossing is
@@ -103,6 +100,13 @@ extends RouteSource
 ##   already used this act), so no route goes through it, and none is grown to it either — the area
 ##   stays calm, walkable ground (`CityMap.calm_blocks_now()` still has it); it is only this graph, the one
 ##   the tree itself walks, that does not.
+## - **a through-alley** (`CityMap.is_in_a_through_alley()`), for every search, the trunk's and the
+##   spur's included, so a route runs along streets alone and goes on at every corner. *(inbox #2668 in
+##   fluffy-panda, the player: "if you exit an alley there is no obvious next direction to go"; "let's
+##   take the alleys out of the route planning".)* The alley stays in the city as a shortcut she takes
+##   by choice, and what asks whether a place can be reached counts it (`ReachabilityGrid`,
+##   `reaches_the_alley()`). A courtyard's archway is no through-alley: it is the way into the calm
+##   ground a route ends at. The witness (`for_the_run()`) may take one.
 ##
 ## `_is_off_the_growths_graph` is the whole of it and `_ways` is where it is applied. **It filters
 ## this class's own view and nothing else**: `ReachabilityGrid` is untouched, so every guarantee
@@ -167,8 +171,9 @@ class AreaBars extends RefCounted:
 var _branches: Array[Branch] = []
 ## Area block -> its `AreaBars`, made for every area the growth is handed.
 var _bars := {}
-## Whether a route to a park ends at the park's junction (R1): true for every day's tree, false for the
-## generator's witness (`for_the_run()`).
+## Whether a route to a park ends at the park's junction (R1), and no route goes through an alley
+## (`_is_a_barred_alley()`): true for every day's tree, false for the generator's witness
+## (`for_the_run()`).
 var _ends_at_areas := true
 ## Node id -> `true` for every node a route runs through, as opposed to one that is only the first
 ## cell of a branch's route, its end cell (`_adopt()`). A street holding no node of this set is not
@@ -481,7 +486,8 @@ func _is_no_route(path: Array[int]) -> bool:
 ## The nodes that count as having arrived at a calm area: every node that borders the area's own
 ## calm ground from outside it. Found by walking the area's own tiles rather than by reasoning
 ## about the lot — a park's every frontage tile is a way in and a courtyard's is the one tile its
-## archway lands on, and neither needs a special case here because the tiles already say so.
+## archway lands on, and neither needs a special case here because the tiles already say so. A
+## through-alley beside the area is no way in for a route (`_is_a_barred_alley()`).
 func _access_nodes(map: CityMap, area: ClosurePlanner.CalmArea) -> Array[int]:
 	var found := {}
 	for tile in _rect_tiles(area.rect):
@@ -492,7 +498,7 @@ func _access_nodes(map: CityMap, area: ClosurePlanner.CalmArea) -> Array[int]:
 			if area.rect.has_point(neighbour):
 				continue
 			var node := _grid.node_at(neighbour)
-			if node >= 0:
+			if node >= 0 and not _is_a_barred_alley(neighbour):
 				found[node] = true
 	var result: Array[int] = []
 	for node: int in found:
@@ -955,7 +961,7 @@ func _is_off_the_growths_graph_at(tile: Vector2i) -> bool:
 	# stays open (`CityMap.shut_calm()`, `is_shut()`) — she is stopped by the events placed there, not
 	# by the tile — and unlike the spine it is never the only way anywhere: `ClosurePlanner.
 	# calm_to_shut()` refuses to exclude an area whose exclusion would cut any ground off.
-	if _map.is_shut(tile):
+	if _map.is_shut(tile) or _is_a_barred_alley(tile):
 		return true
 	var facts := _band_facts_at(tile)
 	if facts & _BAND_JUNCTION:
@@ -968,6 +974,11 @@ func _is_off_the_growths_graph_at(tile: Vector2i) -> bool:
 		return false
 	var type := _map.tile_at(tile)
 	return type == GameEnums.TileType.ROAD or type == GameEnums.TileType.CROSSING
+
+## Whether `tile` is a through-alley's, in a tree whose routes keep out of them: every day's, and not
+## the generator's witness (`_ends_at_areas`), which would move every city's hard blockers with it.
+func _is_a_barred_alley(tile: Vector2i) -> bool:
+	return _ends_at_areas and _map.is_in_a_through_alley(tile)
 
 ## What every tile of the cell `tile` is in answers alike (`RouteCells`: a cell is one band of the
 ## lattice each way), as the `_BAND_*` bits: a junction's box, the main road's street, a street's
@@ -1275,10 +1286,10 @@ func _ensure_street_keys() -> void:
 	_street_keys_built = true
 
 ## Whether the tree touches the street `key` names — the streets `ClosurePlanner` may not close and
-## `CityGenerator` may not take for a hard blocker. A tree that takes an alley simply touches no
-## street for that stretch, which is correct: there is no street there to protect, only ground. It
-## crosses no open park (R2), and the end cell of a route to a courtyard straddles its archway, which
-## is ground with no street either.
+## `CityGenerator` may not take for a hard blocker. The tree crosses no open park (R2) and no
+## through-alley, and the end cell of a route to a courtyard straddles its archway, which is ground
+## with no street to protect. The witness (`for_the_run()`) may take an alley, and touches no street
+## for that stretch.
 func is_on_the_tree(key: Vector3i) -> bool:
 	_ensure_street_keys()
 	return _street_keys.has(key)
@@ -1304,7 +1315,7 @@ func walks_the_street(segment: StreetNetwork.Segment, _along := -1) -> bool:
 	return is_on_the_tree(segment.key())
 
 ## **An alley that opens onto the tree at either end is the way round a wall**, so the walk reaches
-## it whether or not a branch goes down it; one that touches the tree at neither end would only join
+## it though no branch goes down it; one that touches the tree at neither end would only join
 ## two streets off it. The two streets are the ones its two mouths open onto, across its block.
 ##
 ## Overrides RouteSource.reaches_the_alley.
@@ -1344,8 +1355,7 @@ func carries_a_route(tile: Vector2i) -> bool:
 	return node >= 0 and _colours.has(node)
 
 ## **The street grain, where a tile has a street**: every tile of a street the tree runs along, and
-## a tile on no street (a junction's box, an alley the tree takes, a courtyard's archway) by its own
-## cell —
+## a tile on no street (a junction's box, a courtyard's archway) by its own cell —
 ## `Corridor.depth()` at zero, the two halves it answers at.
 ##
 ## Overrides RouteSource.marks_the_kerb_at.
@@ -1400,10 +1410,10 @@ func start() -> Vector2:
 ## cell stands in (`RouteLineGround`).
 ##
 ## **Both halves are needed and neither implies the other.** A street on the tree is a street a route
-## runs along, and a route can leave it by an alley or a park cut before its far box, so the street's
-## two junctions are the boxes it meets, and a route cell need not stand inside either. And a route
-## that crosses a junction from an alley contributes a junction
-## no on-tree street names, because the cells either side of it resolve to no segment at all.
+## runs along, and a route can leave it by a square or a courtyard's archway before its far box, so the
+## street's two junctions are the boxes it meets, and a route cell need not stand inside either. And a
+## route that crosses a junction from ground on no street contributes a junction no on-tree street
+## names, because the cells either side of it resolve to no segment at all.
 func junctions() -> Array[Vector2i]:
 	_ensure_street_keys()
 	var found := {}
@@ -1484,8 +1494,8 @@ func node_depths() -> Dictionary:
 ## thirds of every on-tree street's own pavement as one turning further out than it is, which
 ## `Corridor.depth()` found by measurement: the share of costly rows landing on the corridor nearly
 ## halved the day this used the grid for streets too. Cells still answer the question they exist to
-## answer — an alley the tree actually takes reads as depth zero,
-## which no street question could ever have told it.
+## answer — a courtyard's archway a route ends in reads as depth zero, which no street question could
+## ever have told it.
 func segment_depths() -> Dictionary:
 	_ensure_street_keys()
 	var found := {}
