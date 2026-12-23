@@ -15,24 +15,24 @@ Shown a lit lamp at full dusk dimmed with the city (A), with its glass alone kep
 ## The picks, open to the player's overturn
 
 - **Half the day's light** is where they come on, which the player said is fine: with 1:45 of the 3:30 of days 1 to 5 left, and 1:30 of the 3:00 from day 6 on. A day won before then ends with them dark.
-- **The light**: an ellipse 96 by 64 px, `#ffc46e`, of which full dusk adds 0.42 at its middle, falling from there to nothing at its rim; three fifths of that as a lamp comes on (`GLOW_AT_FIRST`), growing evenly with the dusk in 32 steps.
+- **The light**: an ellipse 96 by 64 px, `#ffc46e`, of which full dusk adds 0.42 at its middle, falling from there to nothing at its rim; 0.35 of that as a lamp comes on (`GLOW_AT_FIRST`), growing evenly with the dusk in 32 steps.
 - **Its place**: 17 px from the foot toward the arm's side across the screen, 11 px up or down it, read off the pictures.
 - One share for all fourteen days, not one for each act.
 
 ## The rim in the light, and what is accepted
 
-The palest rim is a yellowish tan dimmed by the dusk, and the lit road passes through that color at about three quarters of this light. Accepted with the light the player said okay to: **the feet of a 5-point rim are lost on the road and the crosswalk for about half a minute late in the day**, a 1-point rim's likewise; heads and arms read, and rims of 15 points and up read whole. The acceptance is the orchestrating session's, open to the player's overturn: they approved the picture of the light and were not asked about the rim.
+The palest rim is a yellowish tan dimmed by the dusk, and the lit road passes through that color near the light's full strength. Accepted with the light the player said okay to: **the feet of a 5-point rim are lost on the road and the crosswalk for up to half a minute late in the day**, a 1-point rim's likewise, and a 1-point rim's on the pale sidewalk earlier, around a fifth to a third of the day's light left; heads and arms read, and rims of 15 points and up read whole. The acceptance is the orchestrating session's, open to the player's overturn: they approved the picture of the light and were not asked about the rim.
 
 Median distance (CIELAB, about 2 is the least an eye tells apart) over the rim's pixels on the road, the man's foot 6 px below the light's middle, with the light and then with none, by how much of the day's light is left (`tests/probes/spotted_moose_rims_in_the_lamp_light.tscn`; more grounds in the evidence folder's README):
 
 | 5 points | 50% | 40% | 30% | 25% | 20% | 15% | 10% | 5% | 0 |
 |---|---|---|---|---|---|---|---|---|---|
-| Feet, day 1 | 24, 44 | 20, 41 | 14, 39 | 12, 37 | 9, 36 | 6, 34 | 4, 33 | 2, 32 | 2, 30 |
-| Feet, day 9 | 17, 36 | 12, 34 | 7, 32 | 5, 31 | 3, 30 | 2, 29 | 3, 27 | 5, 26 | 7, 25 |
-| Head and arms, day 1 | 38, 44 | 35, 42 | 31, 39 | 30, 38 | 28, 36 | 27, 35 | 25, 34 | 24, 32 | 23, 31 |
-| Head and arms, day 9 | 30, 37 | 28, 34 | 25, 32 | 24, 31 | 23, 30 | 22, 29 | 20, 28 | 19, 27 | 19, 26 |
+| Feet, day 1 | 32, 44 | 26, 41 | 19, 38 | 16, 37 | 12, 36 | 9, 34 | 5, 33 | 2, 32 | 2, 30 |
+| Feet, day 9 | 25, 36 | 18, 34 | 12, 32 | 9, 31 | 5, 30 | 3, 29 | 2, 27 | 4, 26 | 7, 25 |
+| Head and arms, day 1 | 40, 44 | 36, 42 | 32, 39 | 30, 38 | 29, 36 | 27, 35 | 26, 34 | 24, 32 | 23, 31 |
+| Head and arms, day 9 | 32, 37 | 29, 34 | 26, 32 | 24, 31 | 23, 30 | 22, 29 | 21, 28 | 20, 27 | 18, 26 |
 
-A man whose foot is at the light's lower edge has the light behind his head and shoulders, and the upper outline of a 1-point or 5-point rim then keeps only about 0.2 and 0.1 of its distance, while his feet read well.
+A man whose foot is at the light's lower edge has the light behind his head and shoulders, and the upper outline of a 1-point or 5-point rim then keeps as little as 0.2 and 0.1 of its distance, while his feet read well.
 
 Tried and not taken:
 

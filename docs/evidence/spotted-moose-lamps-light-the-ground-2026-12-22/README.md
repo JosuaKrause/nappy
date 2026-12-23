@@ -3,13 +3,16 @@
 **Claim.** As built from the player's choice (inbox #2655 in silky-bison): a lit lamp's glass keeps its own color and a soft
 warm yellow light lies on the ground under its head, faint as it comes on and stronger to dusk, under her, the walkers,
 shadows and the red rim of a man shouting; out in the blackout and in the escape. In the light the head and arms of a rim
-read and rims of 15 points and up read whole; **the feet of a 5-point rim are lost on the road and the crosswalk for about
+read and rims of 15 points and up read whole; **the feet of a 5-point rim are lost on the road and the crosswalk for up to
 half a minute late in the day**. The first lamp to come on costs no slow frame.
 
-**Source.** Commit `32e110caf181e35662ef151e3ffe3e0d8c023e85` for `strip.png`, `walking-through-the-light.gif`,
-`escape-dark.png` and the draw calls; `a683cca7ee95030f2fd35f245e2e5d759b34e27b` for the frame the lamps come on;
-`0442828b54376e9b4cd15e20966e40a4b83e32e1` for `rims-in-the-light.png` and the rim's numbers (all kept by
-`refs/pull/2652/head`). The light's picture has the same stops at the first and the last of these.
+The top row of `strip.png` is the picture the player said okay to, of the same light on the ground as it was drawn then; the
+bottom row is the same crossing on the ground of today.
+
+**Source.** Commit `49bc8e6fd835efa3cb85148cc46ce6e8000b2fd0` for the bottom row of `strip.png`, `walking-through-the-light.gif`,
+`escape-dark.png`, `rims-in-the-light.png` and the rim's numbers; `28f612f771e2549c7adc2543a8b00c579752eb47` for the top row of
+`strip.png` (its own `strip.png`, taken with `32e110caf181e35662ef151e3ffe3e0d8c023e85`, which also holds the draw calls);
+`a683cca7ee95030f2fd35f245e2e5d759b34e27b` for the frame the lamps come on (all kept by `refs/pull/2652/head`).
 
 **Limits.** One crossing of seed 4242 (days 3 and 9), and the escape city's start, at the
 window's 1280 by 720, where the world is drawn at twice its size. The light is brought to its moment with `--day-length`, which
@@ -51,27 +54,28 @@ cell is with the light, then with no light. The columns are how much of the day'
 
 | | 50% | 40% | 30% | 25% | 20% | 15% | 10% | 5% | 0 |
 |---|---|---|---|---|---|---|---|---|---|
-| 5 points, feet, road, day 1 | 24, 44 | 20, 41 | 14, 39 | 12, 37 | 9, 36 | 6, 34 | 4, 33 | 2, 32 | 2, 30 |
-| 5 points, feet, road, day 9 | 17, 36 | 12, 34 | 7, 32 | 5, 31 | 3, 30 | 2, 29 | 3, 27 | 5, 26 | 7, 25 |
-| 5 points, feet, crosswalk, day 1 | 22, 26 | 20, 25 | 16, 23 | 13, 23 | 11, 22 | 8, 22 | 5, 21 | 3, 21 | 2, 21 |
-| 5 points, feet, crosswalk, day 9 | 17, 24 | 13, 23 | 8, 23 | 6, 23 | 4, 22 | 3, 21 | 3, 21 | 5, 21 | 8, 20 |
-| 5 points, feet, sidewalk, day 1 | 11, 24 | 9, 23 | 8, 22 | 8, 22 | 8, 21 | 9, 20 | 10, 20 | 11, 19 | 12, 18 |
-| 5 points, feet, sidewalk, day 9 | 9, 21 | 7, 20 | 8, 19 | 8, 19 | 9, 18 | 10, 18 | 12, 17 | 13, 16 | 15, 16 |
-| 1 point, feet, road, day 1 | 15, 27 | 12, 25 | 9, 23 | 7, 23 | 6, 22 | 5, 21 | 4, 20 | 3, 19 | 3, 19 |
-| 1 point, feet, sidewalk, day 9 | 4, 12 | 3, 12 | 4, 11 | 5, 10 | 5, 10 | 6, 10 | 7, 9 | 8, 9 | 9, 9 |
-| 5 points, upper, road, day 1 | 38, 44 | 35, 42 | 31, 39 | 30, 38 | 28, 36 | 27, 35 | 25, 34 | 24, 32 | 23, 31 |
-| 5 points, upper, sidewalk, day 9 | 18, 22 | 16, 21 | 15, 20 | 14, 19 | 14, 18 | 13, 18 | 13, 17 | 13, 17 | 12, 16 |
-| 15 points, feet, road, day 1 | 41, 59 | 35, 56 | 31, 53 | 28, 52 | 27, 50 | 25, 49 | 23, 47 | 22, 46 | 21, 44 |
-| 15 points, feet, road, day 9 | 32, 51 | 28, 48 | 24, 46 | 22, 45 | 21, 43 | 19, 42 | 19, 41 | 18, 40 | 18, 38 |
+| 5 points, feet, road, day 1 | 32, 44 | 26, 41 | 19, 38 | 16, 37 | 12, 36 | 9, 34 | 5, 33 | 2, 32 | 2, 30 |
+| 5 points, feet, road, day 9 | 25, 36 | 18, 34 | 12, 32 | 9, 31 | 5, 30 | 3, 29 | 2, 27 | 4, 26 | 7, 25 |
+| 5 points, feet, crosswalk, day 1 | 16, 21 | 16, 20 | 15, 20 | 15, 19 | 13, 19 | 10, 19 | 7, 18 | 4, 18 | 4, 18 |
+| 5 points, feet, crosswalk, day 9 | 15, 20 | 14, 19 | 12, 19 | 10, 18 | 8, 18 | 5, 18 | 4, 17 | 8, 17 | 11, 17 |
+| 5 points, feet, sidewalk, day 1 | 16, 25 | 11, 24 | 8, 23 | 6, 22 | 6, 21 | 6, 21 | 8, 20 | 10, 19 | 12, 18 |
+| 5 points, feet, sidewalk, day 9 | 12, 22 | 8, 20 | 5, 20 | 5, 19 | 6, 18 | 8, 18 | 10, 17 | 12, 16 | 14, 16 |
+| 1 point, feet, road, day 1 | 19, 26 | 16, 25 | 12, 23 | 10, 22 | 8, 22 | 6, 21 | 4, 20 | 3, 19 | 3, 18 |
+| 1 point, feet, sidewalk, day 1 | 9, 15 | 6, 14 | 3, 14 | 2, 13 | 2, 13 | 3, 12 | 4, 12 | 5, 11 | 7, 10 |
+| 1 point, feet, sidewalk, day 9 | 7, 13 | 4, 12 | 3, 11 | 3, 11 | 4, 10 | 5, 10 | 6, 9 | 7, 9 | 8, 9 |
+| 5 points, upper, road, day 1 | 40, 44 | 36, 42 | 32, 39 | 30, 38 | 29, 36 | 27, 35 | 26, 34 | 24, 32 | 23, 31 |
+| 5 points, upper, sidewalk, day 9 | 18, 22 | 17, 21 | 15, 20 | 14, 19 | 14, 18 | 13, 18 | 13, 17 | 12, 16 | 12, 16 |
+| 15 points, feet, road, day 1 | 48, 59 | 41, 56 | 34, 53 | 31, 52 | 29, 50 | 26, 49 | 24, 47 | 22, 46 | 21, 44 |
+| 15 points, feet, road, day 9 | 39, 51 | 33, 49 | 27, 46 | 24, 45 | 22, 43 | 20, 42 | 19, 41 | 18, 40 | 18, 38 |
 
-Over every ground, day, moment and step the upper outline keeps at least 0.67 of its distance without light, 0.86 on average.
-Of the upper pixels, 80 in 100 keep four fifths of their own distance or come within 2 of it, and 58 at the weakest. Rims of
-15 points and up are at least 17 from the ground, head and feet.
+Over every ground, day, moment and step the upper outline keeps at least 0.62 of its distance without light, 0.86 on average.
+Of the upper pixels, 81 in 100 keep four fifths of their own distance or come within 2 of it, and 57 at the weakest. Rims of
+15 points and up are at least 17 from the ground, head and feet. The half minute is the time a 5-point rim's feet are
+within 5 of the ground: about 20 seconds on the road on day 1, about 30 on day 9, and about 15 on the crosswalk.
 
 **Where he stands matters too.** With `LAMP_RIMS_FOOT=30`, the man's foot at the light's lower edge and the light behind his
-head and shoulders, the upper outline of a 1-point or 5-point rim keeps only 0.21 and 0.11 of its distance without light (as
-the lamp comes on and at full dusk, measured at `df67157e3e03ca9fcc5baf5a124f023fce0c07d4` with these stops as `c.svg`),
-while the feet, out of the light, read well.
+head and shoulders, the upper outline of a 1-point or 5-point rim keeps as little as 0.21 and 0.12 of its distance without
+light (on the road at full dusk), while the feet, at the light's rim, keep at least 0.61 and 0.69.
 
 ## The frame the lamps come on
 

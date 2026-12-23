@@ -416,7 +416,7 @@ picture and layout runs, and the engine's own data before any drawing — is
   in silky-bison), and named nothing else. The builder's, open to the player's overturn: every point of
   that section's list; and the size, the color and the growth: the player approved a picture (the record
   spotted-moose-woolly-llama) of the light as first built, an ellipse 96 by 64 px in a warm yellow (`#ffc46e`) of which
-  full dusk adds 0.42 at its middle, three fifths of that strength as the lamp comes on and growing evenly to dusk
+  full dusk adds 0.42 at its middle, 0.35 of that strength as the lamp comes on and growing evenly to dusk
   (`art/props/street_lamp_light.svg`, `StreetLamps.GLOW_AT_FIRST`). That the light stays so although the feet of a pale
   rim are lost in it for a while is the orchestrating session's reading of that approval, not put to the player as such.
   The alternatives are an even middle, which moves the loss earlier in the day and not away, and a weak orange light,

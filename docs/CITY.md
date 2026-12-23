@@ -3298,9 +3298,9 @@ Top-down camera with a fake vertical extrusion:
   power station"). **Lit, its glass keeps its own color and it lays a soft warm light on the ground** under its
   head, not under its foot: an ellipse 96 by 64px, 17px out from the foot toward the side the arm reaches across the
   screen and 11px up or down it, over sidewalk, road and crosswalk alike and under every mark, halo, shadow and
-  standing thing (`DrawLayer.Layer.GROUND_LIGHT`). The light is weaker as the lamp comes on and grows as the day's
-  light goes (`StreetLamps.GLOW_AT_FIRST`, three fifths of full). The rim round what costs her is drawn over it: its
-  head and arms read, and late in the day the feet of its palest steps are lost on the road and the crosswalk for about
+  standing thing (`DrawLayer.Layer.GROUND_LIGHT`). The light is faint as the lamp comes on and grows as the day's
+  light goes (`StreetLamps.GLOW_AT_FIRST`, 0.35 of full). The rim round what costs her is drawn over it: its
+  head and arms read, and late in the day the feet of its palest steps are lost on the road and the crosswalk for up to
   half a minute. Both are unshaded children of the lamp's sprite
   (`LampShine`), so the day's light does not dim them, nothing of them is drawn for a lamp far from the view, and a
   stronger light redraws nothing. The light costs nothing and tells nothing: it is no cue.
