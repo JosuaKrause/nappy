@@ -15,8 +15,9 @@ extends RefCounted
 ## (`ExcitementSource.landed()`) on a walk stepped this way runs that step first in its own tick, as the game's tick does.
 ##
 ## **Her camera is where the windowed game's would be** (`FollowCamera`): leading her along her facing by the
-## look-ahead (`Tuning.CAMERA_LOOK_AHEAD`), eased in, and trailing her as the drawn camera does, so the
-## director judges sight against the view the player has (28 px ahead of her at a steady walk, not 46);
+## look-ahead (`Stroller.lead_for()`, the further reach up the screen included), eased in, and trailing
+## her as the drawn camera does, so the director judges sight against the view the player has (28 px
+## ahead of her at a steady walk across the screen, not 46);
 ## or, for a measurement, a fixed distance ahead of her (`walk()`'s `ahead`).
 ##
 ## **Met** is a live dog walker inside that view (`Tuning.VIEW_HALF_EXTENT` about the camera's centre).
@@ -274,9 +275,10 @@ static func _along(player: Stroller, points: Array[Vector2], tick: Callable,
 ## `stride` along `facing` and puts the camera where the game's would be drawing from by then. In
 ## play (`AS_IN_PLAY`), stepped at the physics rate as `Stroller._update_camera()` and the camera's
 ## position smoothing step it: the offset eased toward the look-ahead along her facing
-## (`Tuning.CAMERA_LOOK_AHEAD`, its height times `Stroller.OBLIQUE_Y`), and the smoothed point
-## eased toward the place she stood `DRAWN_PLACE_LAG_TICKS` ago at the scene camera's smoothing speed
-## (Godot's `Camera2D` moves it that share of the way each tick). Otherwise a fixed `ahead` px along her facing.
+## (`Tuning.CAMERA_LOOK_AHEAD`, its height times `Stroller.OBLIQUE_Y`, and the further reach up the
+## screen, eased once by itself first), and the smoothed point eased toward the place she stood
+## `DRAWN_PLACE_LAG_TICKS` ago at the scene camera's smoothing speed (Godot's `Camera2D` moves it that
+## share of the way each tick). Otherwise a fixed `ahead` px along her facing.
 ##
 ## **The place the events read is the windowed game's, not a headless one's**: the camera's tick place there
 ## is one the drawn frames' smoothing leaves, against the interpolated place of the stroller, which stands a

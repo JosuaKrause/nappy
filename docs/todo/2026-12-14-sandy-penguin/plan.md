@@ -753,7 +753,7 @@ measured value of 5.0 or less re-sets those two rows in the same pull request or
 | The horn's time (2.2 s on a road of 96, 2.9 s on one of 128) | a road's width over her walking speed, by formula, as signed in F |
 | The side green (5 s) and the amber (2.4 s) | a person crossing a road of two cars' footprints; F holds their relations on both widths |
 | A pursuit's 30 s and its speeds; the two seconds of `AHEAD_LEAD_DISTANCE` (184 px); the telegraph of a row that chases her | a person's time to react, and a pursuer between her walk and her run |
-| `OUT_OF_SIGHT` (420), the crowd's box (800), the events' stream (900 and 260), a guard's farthest stand (14 tiles) and the ring he moves in (3), how far ahead her way is drawn (10 tiles) | the screen, which shows people at their size: 640 by 360 px at the same zoom |
+| `OUT_OF_SIGHT`, the crowd's box (800), the events' stream (900 and 260), a guard's farthest stand (14 tiles) and the ring he moves in (3), how far ahead her way is drawn (10 tiles) | the screen, which shows people at their size: 640 by 360 px at the same zoom |
 | How far back she walks before the hint to turn round (6 tiles, "two seconds of walking"), how much nearer a target must be for the arrow to leave its own (4 tiles), the neighbor's walk home in seconds and its band of 8 tiles | a time at a person's pace |
 | A court inside a block (`CityGenerator.COURTYARD_SIZE_TILES` 4, both ways) | two bays of a front; the 16 tiles under which the escape's planner counts no place to rest (`FinalePlanner._SMALLEST_CALM_AREA`) |
 | Her doorstep (2 by 2 tiles), a monument's footing (2 by 2), an alley (two tiles) | a door's bay; a statue's base; a way for people on foot, 2.6 m at K |

@@ -16,7 +16,7 @@ const Rig := preload("res://tests/tutorial_walk_rig.gd")
 ## Seeds walked past the city suites' own, the ones `tests/probes/grassy_beaver_lessons.gd` counts.
 const EXTRA := 120
 ## The cameras walked: as in play, then 23, 31 and 46 px ahead of her (46 the whole look-ahead,
-## `Tuning.CAMERA_LOOK_AHEAD`, with no smoothing lag).
+## `Tuning.CAMERA_LOOK_AHEAD`, without the further reach up the screen or smoothing lag).
 const AHEADS: Array[float] = [Rig.AS_IN_PLAY, 23.0, 31.0, 46.0]
 
 func run(t: TestRunner) -> void:

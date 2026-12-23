@@ -11,7 +11,7 @@ priority: now
 
 **It builds on the further reach up the screen** (the record sandy-quail), which the "I like it" is of: the picture reaches further ahead when she walks up the screen.
 
-**What it starts from.** The camera already leads her a little the way she faces (`Tuning.CAMERA_LOOK_AHEAD`, 46 px, squashed up and down the screen as the ground is) and 42 px more straight up (`CAMERA_LOOK_AHEAD_UP`), eases toward a new facing, the further reach up more slowly in than out, and keeps that lead while she stands. `Tuning.OUT_OF_SIGHT` is derived from the view's size, the leads and the shake, so a longer lead moves it, and with it what is taken away by distance.
+**What it starts from.** The camera already leads her a little the way she faces (`Tuning.CAMERA_LOOK_AHEAD`, 46 px, squashed up and down the screen as the ground is) and 42 px more straight up (`CAMERA_LOOK_AHEAD_UP`), eases toward a new facing, the further reach up more slowly than the rest, in and out alike, and keeps that lead while she stands. `Tuning.OUT_OF_SIGHT` is derived from the view's size, the leads and the shake, so a longer lead moves it, and with it what is taken away by distance.
 
 **What it has to hold to** (the assistant's, from what the game already promises):
 - **Nobody appears in view, and nothing vanishes in it**, however far the camera leads. What is created is placed outside the whole view with the lead in it (`docs/EVENTS.md`, "Everything arrives from off screen"; `tests/test_no_pop_in.gd`), and what is removed or streamed by distance from her (`Tuning.OUT_OF_SIGHT`, past which a thing may be taken away, among them) is kept past the furthest the view reaches, for the people, the cars and the city's pictures as for the events.
