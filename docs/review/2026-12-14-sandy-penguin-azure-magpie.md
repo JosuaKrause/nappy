@@ -4,11 +4,13 @@ Every house, shop and public building wears the new fronts: doors she fits throu
 
 Play day 1 as it comes, day 3 for the fire and day 6 or later for the posters, with `tools/run.sh --day 6 --no-save` for the last. Walk one block of houses and one of shops, and look at the ground floor as you pass.
 
-**Is it right that every second window on the street makes way for posters?** You asked for windows down there, for posters only between them, and for more posters than there were. With every window kept there is room for one poster in each gap, and she passes fewer than before. In the picture the first strip, A2, is what is built, and the second, B2, is the same street with every window kept:
+**Are there enough posters in the last days?** Every window stays, as you chose, and the posters hang in the gaps between the windows, on shops, and on boarded windows and doors. From day 8 on that is up to a quarter fewer than the game had with the old houses. In each picture the upper two strips are the old houses and the lower two the same streets now. The six houses had 40 posters on day 8 and have 32, and had 50 on day 13 and have 33:
 
-![The same street both ways](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/sheets-two-high.png)
+![Day 8](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/posters-day-8-main-and-here.png)
 
-**From day 10 on the walls are pasted two posters high.** Is that the right kind of too much for the last days, or just too much?
+![Day 13](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/posters-day-13-main-and-here.png)
+
+**From day 4 to 7 on the gaps fill up two posters high.** Is that right, or should one hang alone for longer?
 
 **Does anything on the houses look wrong?** One word about one thing is enough. The houses at dusk and with the power out:
 

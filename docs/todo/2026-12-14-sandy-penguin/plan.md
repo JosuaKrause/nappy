@@ -282,8 +282,7 @@ block. Three is a size the city makes nowhere else.**
   shop that is shut or boarded up, and on an open shop's window; on a house window or a house door only over the boards of one that is boarded
   up (inbox #2651). The wall between a window and a portico, and the half bay of blank wall at the end of a
   house of odd width, count as wall between windows (the orchestrator's reading). On a wall 5 px
-  stay free on each side of a sheet, 30 with it; the fronts in the game hang sheets side by side on
-  bare brick, 24 px from middle to middle (`docs/CITY.md`, "Posters go on the bare brick").
+  stay free on each side of a sheet, 30 with it (`docs/CITY.md`, "Posters go on the bare brick").
 - **The resistance's signs go where the sheets go** (the orchestrator's pick, open to the player's
   overturn): on the same walls, on the shutter of a shut shop's door, on the
   boards over a boarded up shop's door, and over a sheet on an open shop's window, there the small
@@ -1204,8 +1203,8 @@ the reasons for the fire escape's, and `assembled.gd` in
   band of each floor one bay on from the last. A public building's portico burns with it; the one of today stays whole.
   One of one floor has a portico too, with no wall over it for soot: it is asked for under the ledge
   (`CityKit.portico(true, true)`).
-- **A house of one floor has no door and no shop**, as today (`Building._entrance_door_bay()`), so a burnt door and a
-  burnt shop always have a floor of wall for their soot. If that changes, the two need a picture with short soot.
+- **A house of one floor has a door, and a shop where its block sells**, like any other. The soot over its burnt door or
+  shop is cut at the ledge (`CityKit.Part.up_to()`), since there is no wall over it.
 - **A portico** rises 17 px over its floor and its soot 36, so on the floor above no window stands in its two bays and
   no fire escape hangs there.
 - **A public building's carved stone** is one of three sets, a roll of the building's own, and stands only where its
