@@ -126,13 +126,12 @@ uv run python $here/flatter_sheet.py --rooms /tmp/flatter --out /tmp/sheet.png
 | Bedroom | a bed with a blue blanket; thin white curtains nearly closed; a child's room with flags, a boat and a round lamp | all |
 | Study, office | shelves of books; a map over a desk with a green lamp; a blind of slats, a cabinet and a typewriter | the last two |
 | Covered | a blind; the cat; drawn curtains; the cat with flowers outside; shutters | none |
-| Cooling machine | one | none |
+| Cooling machine | one, on these sheets; its pictures are now those of `curly-marten-cages-round-the-cooling-machines-2026-12-22` | none |
 | Tall | the red chair and the lamp; the plant | none |
 
 Of those that are not new, only one of the two lights was modelled, but for the shutters. **A dark picture is the lit room's model with its
 lamps taken out, and nothing else is changed**; where only a dark room was there, its lit picture is that model with a lamp at the ceiling,
-over what the window shows. So the slats of the shutters stand level with the lamp on and off, and the drawn curtains, those over the cooling
-machine too, are one linen, lighter than the family's first: the renderer keeps a cloth's own color, and with a lamp behind them the darker
+over what the window shows. So the slats of the shutters stand level with the lamp on and off, and the drawn curtains are one linen, lighter than the family's first: the renderer keeps a cloth's own color, and with a lamp behind them the darker
 ones looked like brown wood. The render writes which model a window is of into `places.json`, and `tests/test_window_rooms.gd` holds the two
 pictures of a room to one.
 

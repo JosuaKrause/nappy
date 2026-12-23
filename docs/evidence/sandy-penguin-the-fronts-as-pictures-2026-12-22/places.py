@@ -21,10 +21,15 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / "sandy-penguin-rooms-behind-the-windows-2026-12-22")]
+sys.path[:0] = [
+    str(HERE),
+    str(HERE.parent / "sandy-penguin-rooms-behind-the-windows-2026-12-22"),
+    str(HERE.parent / "curly-marten-cages-round-the-cooling-machines-2026-12-22"),
+]
 
 import missing  # noqa: E402  (it adds the folders of the models)
 
+import cages  # noqa: E402
 import graffiti  # noqa: E402
 import houses  # noqa: E402
 import kit  # noqa: E402
@@ -38,7 +43,8 @@ from fronts import BAY, HouseDoor  # noqa: E402
 
 FLOOR = 64
 # The folder of the first fronts has two gardens and her door in another light; the ground's are taken.
-NOT_TAKEN = ("yard_", "her_door_")
+# The first cooling machines are not taken either: `cages.py` has others.
+NOT_TAKEN = ("yard_", "her_door_", "window_dark_cooler")
 # What a window with a room behind it is called, which the boarded up, the broken and the burnt ones are not.
 ROOMS = ("window_lit_", "window_dark_", "window_tall_lit", "window_tall_dark")
 
@@ -106,7 +112,7 @@ def under_its_middle(foot):
 
 
 def of_part(name, build, west, foot, size):
-    line = next((rows for part, rows in make.OVER.items() if name.startswith(part)), 0)
+    line = next((rows for part, rows in (make.OVER | cages.OVER).items() if name.startswith(part)), 0)
     place = {"ground_point": [-west, size[1] + foot - line]}
     if name.startswith("poster_"):
         return under_its_middle(place["ground_point"])
@@ -131,6 +137,7 @@ def main():
     parts |= {name: part for name, (part, _light) in rooms.parts().items()}
     sheets = {f"poster_{kind}": (None, 16, 18, (32, 36)) for kind in posters.KINDS} | missing.torn_sheets(None)
     places = {name: of_part(name, *part) for name, part in (parts | sheets).items() if not name.startswith(NOT_TAKEN)}
+    places |= {name: of_part(name, *part) for name, part in cages.parts().items()}
     signs = {name: how for name, how in make.SIGNS.items() if how[0] == "wall"} | missing.signs()
     for name, (_what, which, _pair) in signs.items():
         places[name] = under_its_middle(graffiti.place(which)[1])

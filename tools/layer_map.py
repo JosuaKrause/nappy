@@ -124,6 +124,8 @@ FILES: dict[str, str] = {
     "src/city/window_rooms.gd": "data",  # the kinds of room behind a window, each look two of the kit's pictures
     "src/city/city_map.gd": "model",
     "src/city/city_state.gd": "model",
+    # how many windows have cooling machines, and which cages: shares over the parts' names
+    "src/city/cooling_machines.gd": "data",
     "src/city/fixture.gd": "data",
     "src/city/fixture_kinds.gd": "data",
     # how a front is divided into bays and floors is a value every reader of a front is handed, data

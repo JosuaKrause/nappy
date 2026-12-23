@@ -249,6 +249,7 @@ FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
 WINDOW_ROOMS = "sandy-penguin-rooms-behind-the-windows-2026-12-22"
+CAGES = "curly-marten-cages-round-the-cooling-machines-2026-12-22"
 CARVED_STONE = "sandy-penguin-carved-stone-on-public-buildings-2026-12-22"
 SIGNS = ("sprout", "two_birds", "closed_eye")
 SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
@@ -257,7 +258,7 @@ ROOMS = (
     *("lit_lamp", "lit_kitchen", "lit_books", "lit_blind", "lit_flowers", "lit_shutters"),
 )
 # The rooms that came after those: twelve, each lit and dark, the other light of what `ROOMS` has in one alone, and the
-# shutters, the drawn curtains and the cooling machine in the dark, as the same model as their lit pictures.
+# shutters and the drawn curtains in the dark, as the same model as their lit pictures.
 MORE_ROOMS = (
     *(
         f"{light}_{room}"
@@ -268,12 +269,22 @@ MORE_ROOMS = (
         )
     ),
     *("dark_lamp", "dark_kitchen", "dark_books", "dark_blind", "dark_flowers_lamp"),
-    *("dark_shutters", "dark_drawn", "dark_cooler"),
-    *("lit_plant", "lit_cat", "lit_drawn", "lit_flowers_cat", "lit_cooler"),
+    *("dark_shutters", "dark_drawn"),
+    *("lit_plant", "lit_cat", "lit_drawn", "lit_flowers_cat"),
 )
 MORE_WINDOWS = (
     *(f"window_{room}{bars}" for room in MORE_ROOMS for bars in ("", "_bars")),
     *("window_tall_dark_lamp", "window_tall_lit_plant"),
+)
+# The windows with a cooling machine, bare for an upper floor and in each cage of a ground floor, and the machine that
+# goes through the wall.
+COOLED = (
+    *(
+        f"window_{light}_cooler{end}"
+        for light in ("dark", "lit")
+        for end in ("", "_box", "_mesh", "_belly", "_top", "_white")
+    ),
+    *(f"wall_cooler{cage}{burnt}" for cage in ("", "_caged") for burnt in ("", "_burnt")),
 )
 FRONT_SHOPS = (
     *(f"shop_{kind}{how}" for kind in ("bread", "grocer", "cafe", "pharmacy", "signs") for how in ("", "_board")),
@@ -457,6 +468,7 @@ FAMILIES: tuple[Family, ...] = (
             ),
             Blender(_record(FRONTS_AS_PICTURES, "missing.py"), (*_out("fronts-rest"), *FRONT_PRINTS), card=True),
             Blender(_record(WINDOW_ROOMS, "rooms.py"), _out("fronts-rooms"), card=True),
+            Blender(_record(CAGES, "cages.py"), _out("fronts-cooled"), card=True),
             Blender(
                 _record(FRONTS_AS_PICTURES, "unlit.py"),
                 (*_out("fronts-unlit-shops"), "--samples", "96", "--only", *UNLIT_SHOPS),
@@ -481,6 +493,7 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-parts", FRONT_PARTS, "house-fronts"),
             *_named("fronts-rest", FRONT_REST, "house-fronts"),
             *_named("fronts-rooms", MORE_WINDOWS, "house-fronts"),
+            *_named("fronts-cooled", COOLED, "house-fronts"),
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
             *_named("fronts-unlit-doors", [f"{name}_dark" for name in UNLIT_DOORS], "house-fronts"),

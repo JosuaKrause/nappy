@@ -596,12 +596,10 @@ TWINS = {
     # nobody closes them at the moment the light goes.
     "dark_shutters": ("lit books", "shutters", 0.0),
     "dark_drawn": ("dark drawn", None, 0.0),
-    "dark_cooler": ("dark drawn", "cooler", 0.0),
     "lit_plant": ("dark plant", None, CEILING),
     "lit_cat": ("dark blind", None, CEILING),
     "lit_drawn": ("dark drawn", None, BEHIND_THE_CLOTH),
     "lit_flowers_cat": ("dark blind", "flowers", CEILING),
-    "lit_cooler": ("dark drawn", "cooler", BEHIND_THE_CLOTH),
 }
 TALL_TWINS = {"tall_dark_lamp": ("lit lamp", 0.0), "tall_lit_plant": ("dark plant", CEILING)}
 

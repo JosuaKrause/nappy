@@ -166,6 +166,8 @@ src/
 	window_rooms.gd       the rooms behind a house's windows (`WindowRooms`): the kinds, each kind's looks as
 	                      the kit's lit and dark picture, and how strongly a kind keeps to its column of
 	                      windows; no building reads it yet
+	cooling_machines.gd   how many columns of windows have cooling machines, of which kind, and which cage a
+	                      house has round them (`CoolingMachines`); no building reads it yet
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
 	                      it; nothing reads it yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in

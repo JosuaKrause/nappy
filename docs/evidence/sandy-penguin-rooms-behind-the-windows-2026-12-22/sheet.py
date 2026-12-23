@@ -54,7 +54,7 @@ def bricks(pictures, wide, high, color=WALL):
 def looks(pictures, barred, times):
     """Every look, lit over dark, a row a kind."""
     names, cell, side = ImageFont.load_default(13 * times), 48, 104
-    rows = [(kind, pairs) for kind, pairs in KINDS.items() if not (barred and kind == "Tall")]
+    rows = [(kind, pairs) for kind, pairs in KINDS.items() if not (barred and kind in ("Tall", "Cooling machine"))]
     wide = max(len(pairs) for _kind, pairs in rows)
     small = Image.new("RGBA", (side + 2 * wide * cell, len(rows) * 58), PAPER)
     for r, (_kind, pairs) in enumerate(rows):
