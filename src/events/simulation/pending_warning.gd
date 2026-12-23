@@ -182,9 +182,9 @@ static func _down_her_line(siting: SpawnSiting, map: CityMap, row: EventDef, foo
 	var offset := street.offset_at(standing)
 	if offset < 0 or street.is_road(offset):
 		standing = warned
-	# The lines down her street, by how far to her side each is, the nearest first: looked at level with `ahead`, then
-	# each further down for as long as it has shown no ground of the row's. A line whose ground is not taken is
-	# dropped: a place further down it comes back along the same way.
+	# The lines down her street, by how far to her side each is, the nearest first. Each is looked at level with
+	# `ahead`, then further down until it shows ground of the row's, and is dropped there, taken or not: a place
+	# further down it comes back along the same way.
 	var lines := PackedFloat64Array([0.0])
 	for step in range(1, _lateral_tiles(map) + 1):
 		for side: float in [1.0, -1.0]:
