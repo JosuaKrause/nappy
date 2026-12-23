@@ -22,7 +22,7 @@ func run(t: TestRunner) -> void:
 	_test_the_same_city_has_the_same_lamps(t)
 	_test_no_lamp_stands_where_the_first_walks_turn(t)
 	_test_a_scenes_own_ground_has_none(t)
-	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets(), Lattices.asked_for({"block": "10x12"})]:
+	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets(), Lattices.asked_for({"block": "10x14"})]:
 		_test_a_light_for_people_on_foot_stands_at_each_end_of_a_walk(t, lattice)
 		_test_the_main_road_has_a_lamp_on_each_sidewalk_of_each_block(t, lattice)
 		_test_a_sides_lamp_stands_where_no_tree_and_no_spot_is(t, lattice)

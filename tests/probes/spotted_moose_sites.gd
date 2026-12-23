@@ -4,7 +4,7 @@ extends RefCounted
 ## and the counts beside the numbers of the plan. A measurement and a list, not a test: the rules every place keeps
 ## are `tests/test_street_spots.gd`'s and `tests/test_street_fixture_plan.gd`'s.
 ##
-##     SITES_CITIES=6 tools/test.sh probes/spotted_moose_sites.gd       (SITES_BLOCK=10x12 for longer blocks)
+##     SITES_CITIES=6 tools/test.sh probes/spotted_moose_sites.gd       (SITES_BLOCK=10x14 for longer blocks)
 ##
 ## `COUNT <seed> <kind> <number>` a kind, `SIDES <seed> ...` how the spots come about, `LAY <seed> <ms>` what laying
 ## costs with the game's kinds and with all; and of the first city alone `TILES <y> <types>`, a letter a tile, `COLS` and

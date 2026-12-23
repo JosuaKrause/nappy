@@ -84,6 +84,10 @@ const BACK_FROM_THE_BOX: Array[int] = [0, 6]
 const FIRST_AFTER := 0.5
 const WAIT_FOR_ONE := 3.0
 const WATCH_FOR := 48.0
+## The most it watches one toward a lethal row's field. A dog walker sent ahead comes down her own side
+## (`PendingWarning.down_her_line()`), so it walks the two streets to the box where its leg past the lorry is refused,
+## at little more than 30px a second, and is leaving for the last of the watch: about 49s in and 7s more.
+const WATCH_FOR_TOWARD_A_FIELD := 64.0
 ## Watched longer than this, a row was followed a good while.
 const LONG_WATCH := 15.0
 ## How long a car leaving may stand in her view before it counts as standing.
@@ -331,6 +335,7 @@ func _watch(t: TestRunner, events: EventManager, map: CityMap, spec: DaySpec, ro
 	var step := FAST_SCALE / Engine.physics_ticks_per_second
 	var waited: Array[float] = [0.0]
 	var on_foot := Mover.on_foot()
+	var watch_for := WATCH_FOR_TOWARD_A_FIELD if spot.place == Place.TOWARD_A_FIELD else WATCH_FOR
 	var each := func(_n: int) -> bool:
 		waited[0] += step
 		var going := her[1]
@@ -380,9 +385,9 @@ func _watch(t: TestRunner, events: EventManager, map: CityMap, spec: DaySpec, ro
 			car.was_seen = seen
 		if watched.is_empty():
 			return waited[0] >= FIRST_AFTER + WAIT_FOR_ONE
-		return all_gone or waited[0] >= FIRST_AFTER + WATCH_FOR
+		return all_gone or waited[0] >= FIRST_AFTER + watch_for
 	await PhysicsTicks.pass_ticks_faster(t,
-			PhysicsTicks.ticks_for(FIRST_AFTER + WAIT_FOR_ONE + WATCH_FOR, FAST_SCALE),
+			PhysicsTicks.ticks_for(FIRST_AFTER + WAIT_FOR_ONE + watch_for, FAST_SCALE),
 			TICKS_FASTER, each, FAST_SCALE)
 	return watched
 
