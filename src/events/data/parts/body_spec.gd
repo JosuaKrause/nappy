@@ -187,6 +187,8 @@ var _solid_when := SolidWhen.ALWAYS
 var _stands_as := StandsAs.UNDECLARED
 var _when_it_stops := WhenItStops.UNDECLARED
 var _lie := Lie.AS_IT_FACES
+## Whether she bumps into its figure as into a walker of the crowd (`walked_into()`).
+var _is_walked_into := false
 var _span := Span.NONE
 ## The pieces its body is made of with the default filled in: the declared ones, or one piece at
 ## the origin carrying the shape, none for a body with no shape. Worked out once when the value is
@@ -321,6 +323,13 @@ func going_on() -> BodySpec:
 	spec._when_it_stops = WhenItStops.GOES_ON
 	return spec._made()
 
+## The same body, of somebody who walks and is no danger to touch: **she bumps into him as into a walker
+## of the crowd** (`EventBump`), moved apart and startled, and he is never solid.
+func walked_into() -> BodySpec:
+	var spec := _copy()
+	spec._is_walked_into = true
+	return spec._made()
+
 ## The same body, drawn as a spread across its street.
 func as_a_spread() -> BodySpec:
 	var spec := _copy()
@@ -424,6 +433,10 @@ func is_a_boom() -> bool:
 func is_walked_round() -> bool:
 	return _stands_as == StandsAs.SOMETHING
 
+## Whether she bumps into its figure as into a walker of the crowd (`walked_into()`).
+func is_bumped_into() -> bool:
+	return _is_walked_into
+
 ## Whether it says what a walker takes it for (every row does; `EventDef.validate()` asks).
 func says_what_it_stands_as() -> bool:
 	return _stands_as != StandsAs.UNDECLARED
@@ -468,6 +481,7 @@ func _copy() -> BodySpec:
 	spec._solid_when = _solid_when
 	spec._stands_as = _stands_as
 	spec._when_it_stops = _when_it_stops
+	spec._is_walked_into = _is_walked_into
 	spec._lie = _lie
 	spec._span = _span
 	return spec

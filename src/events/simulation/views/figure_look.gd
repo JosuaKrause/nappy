@@ -15,6 +15,17 @@ extends EventLook
 ## `tests/test_event_views.gd` holds.
 const PACK_SLOTS: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(-13.0, 10.0), Vector2(-21.0, -9.0),
 		Vector2(-31.0, 4.0), Vector2(-40.0, -12.0)]
+## **Who runs behind the first figure of a row drawn as `look`**, where `PACK_SLOTS` puts a child: the
+## other children, the policeman `trails` px behind the robber, nobody for any other.
+static func followers(look: EventDef.Look, trails: float) -> Array[Vector2]:
+	var behind: Array[Vector2] = []
+	if look == EventDef.Look.SCHOOLCHILDREN:
+		for i in range(1, PACK_SLOTS.size()):
+			behind.append(PACK_SLOTS[i])
+	elif look == EventDef.Look.STREET_CHASE:
+		behind.append(Vector2(-trails, 0.0))
+	return behind
+
 ## How far either side of a child, along the ground behind the leader, the way it runs is read,
 ## in px: a child is laid across that chord, so the pack takes a corner over this much ground either
 ## side of the corner rather than at its point, and a child on a half turn closes in onto the line

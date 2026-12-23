@@ -18,6 +18,9 @@ var _course: RouteSpec
 ## How it moves along its route: every step through the navigator, as what it walks as.
 var _navigator: Navigator
 var _mover: Mover
+## What moves it aside of its route while she is in its way (`EventBump`), null for a row she does not
+## bump into.
+var _bump: EventBump = null
 ## What gives it a further leg at the end of its route (`WayOn`), or null for a row whose route ends
 ## where it ends.
 var _way_on: WayOn = null
@@ -58,6 +61,8 @@ func step(delta: float) -> void:
 func advance(delta: float) -> void:
 	if _steps_into_the_doorway(delta):
 		return
+	if _bump != null and _bump.steps_back(delta):
+		return
 	if _queue != null and _queue.holds_still(delta):
 		return
 	var path := _figure.walks()
@@ -88,10 +93,13 @@ func advance(delta: float) -> void:
 			if back:
 				heading = -heading
 			_figure.turn_to(heading)
-			_keep_to(path[i - 1] + segment.normalized() * remaining)
+			_keep_to(path[i - 1] + segment.normalized() * remaining, delta)
 			return
 		remaining -= segment_length
-	if not _keep_to(path[path.size() - 1]):
+	# Its end, a door or the start of a further leg, is come to on its route and not beside it.
+	if _bump != null and not _course.paces_a_beat() and _bump.goes_back_to(path[path.size() - 1]):
+		return
+	if not _keep_to(path[path.size() - 1], delta):
 		return
 	if _course.paces_a_beat():
 		return
@@ -110,7 +118,17 @@ func advance(delta: float) -> void:
 ## that paces a beat holds where it is until the beat brings the point back to its side, and any
 ## other has come to the end of its route there (`EventInstance._end_its_route()`), leaving from it the way every route
 ## that runs out leaves. Answers whether it reached the point.
-func _keep_to(on_the_route: Vector2) -> bool:
+##
+## One she has bumped into goes as far beside its route as it has stepped (`EventBump.beside()`), and nowhere on
+## a tick it has to walk back to it.
+func _keep_to(on_the_route: Vector2, delta: float) -> bool:
+	if _bump != null:
+		var beside := _bump.beside(on_the_route, delta)
+		if beside == Vector2.INF:
+			return false
+		if beside != on_the_route:
+			_figure.arrive_at(beside)
+			return true
 	var reached: Vector2 = _navigator.move_to(_figure.place(), on_the_route, _mover)
 	_figure.arrive_at(reached)
 	if reached == on_the_route:
@@ -125,6 +143,10 @@ func _keep_to(on_the_route: Vector2) -> bool:
 func go_in_at(way_in: WayIn, holds: DoorHolds) -> void:
 	_way_in = way_in
 	_queue = EventDoorQueue.new(_figure, holds)
+
+## Has it walk as far beside its route as `bump` says, told as its event is composed.
+func step_aside_by(bump: EventBump) -> void:
+	_bump = bump
 
 ## Gives back the hut it stands in the line of, if any: a way out of the world is one too.
 func let_go_of_the_hut() -> void:

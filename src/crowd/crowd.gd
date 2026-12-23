@@ -1522,27 +1522,12 @@ func _meet_the_player() -> void:
 ##   seconds. Still positional, still nothing pushed at the player — only what the walker aims for.
 func _bump(agent: CrowdAgent, here: Vector2) -> Vector2:
 	var away := agent.global_position - here
-	var distance := away.length()
-	# Released at the wider radius, so a pair that has just been pushed apart is unambiguously
-	# apart rather than sitting on the boundary.
-	if distance >= Tuning.BUMP_CLEAR_RADIUS:
+	# None for somebody she is only walking alongside, inside the release band and never touched.
+	var overlap := Bump.overlap(away.length(), agent.is_touched(), BUMP_RADIUS)
+	if overlap == 0.0:
 		agent.be_touched(false)
 		return Vector2.ZERO
-	if distance >= BUMP_RADIUS and not agent.is_touched():
-		# Inside the release band but never actually touched: this is somebody she is walking
-		# alongside, not somebody she walked into.
-		return Vector2.ZERO
-
-	# Exactly on top of each other: pick a side rather than dividing by zero.
-	var direction := away / distance if distance > 0.01 else Vector2.RIGHT
-	var forward := agent.heading()
-	if absf(direction.dot(forward)) > 0.5:
-		var side := Vector2(-forward.y, forward.x)
-		direction = side if side.dot(away) >= 0.0 else -side
-
-	# To the clear radius rather than to the contact radius. The difference is the whole of
-	# whether the contact is over on the next frame.
-	var overlap := Tuning.BUMP_CLEAR_RADIUS - distance
+	var direction := Bump.direction(away, agent.heading())
 	# Their share of the separation moves them only over ground they may stand on: against a wall,
 	# a barrier or a body they slide along it or stay, and she takes her own share as she always does.
 	var push := direction * overlap * (1.0 - BUMP_PLAYER_SHARE)
