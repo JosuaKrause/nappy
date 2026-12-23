@@ -18,7 +18,7 @@ day_index + run_seed ──▶ EventScheduler ──▶ this day's event set
 
 The city is a grid of **blocks** separated by **streets**.
 
-- A block is 10 tiles wide and 10 deep (`BLOCK_TILES_WIDE`, `BLOCK_TILES_DEEP`), every tile of it 32 × 32 px
+- A block is 10 tiles wide and 12 deep (`BLOCK_TILES_WIDE`, `BLOCK_TILES_DEEP`), every tile of it 32 × 32 px
 - A street has a sidewalk of 2 tiles (`SIDEWALK_WIDTH`) on each side of its road. The road's width is a
   number per direction, `ROAD_TILES_ACROSS` (2) for a street running across the screen and
   `ROAD_TILES_UP` (3) for one running up it, so a street running across is 6 tiles and one running up 7
@@ -30,7 +30,7 @@ The city is a grid of **blocks** separated by **streets**.
   van stands in the middle of with no way past it (the player's widths, inbox #2427 in speckled-marmot and
   inbox #2434 in bouncy-llama)
 - `CITY_BLOCKS` = 11 × 11 blocks
-- Total: 194 × 182 tiles, or 6976 × 6400 px; a junction's box is 7 × 6 tiles, 288 × 240 px
+- Total: 194 × 204 tiles, or 6976 × 7104 px; a junction's box is 7 × 6 tiles, 288 × 240 px
 - Plus a border of land **outside** the map, painted for as far as any view asks — water, forest or mountainside depending on the
   side — which is art rather than ground. See "The edge of the world"
 
@@ -70,18 +70,18 @@ playing** (inbox #2514 in olive-hawk): flags of `tools/run.sh`, and the same wor
 
 | Flag | What it sets | The game's | What it takes |
 |---|---|---|---|
-| `--block 10x13` | a block, wide x deep, in tiles | `10x10` | 10 to 14 each way |
+| `--block 10x13` | a block, wide x deep, in tiles | `10x12` | 10 to 14 each way |
 | `--tile 32x40` | a tile inside a block, wide x high, in px | `32x32` | an even number each way, 28 to 48 |
 | `--streets-up 80,128` | a sidewalk and the road of a street running up the screen, in px | `80,128` | a sidewalk of 64 to 96, a road of 64 to 208 |
 | `--streets-across 72,96` | the same of a street running across | `72,96` | the same |
-| `--house-rows 4` | the fewest rows of tiles a building is deep | `2` | 2, 4 or 6 |
+| `--house-rows 4` | the fewest rows of tiles a building is deep | `4` | 2, 4 or 6 |
 | `--archways 2` | the ways into a courtyard | `1` | 1 or 2 |
 | `--roof-reach 24` | how far a roof is drawn over the sidewalk behind its building, in px | `16` | 0 to 32 |
 
 Three to try, on one seed so that only the sizes differ (`tools/run.sh --seed 7` is that city on the game's):
 
 ```sh
-tools/run.sh --seed 7 --block 10x12 --house-rows 4     # 10 wide and 12 deep, no house under 4 rows
+tools/run.sh --seed 7 --block 10x10 --house-rows 2     # 10 wide and 10 deep, houses down to 2 rows
 tools/run.sh --seed 7 --block 12x12                    # square blocks, 12 by 12
 tools/run.sh --seed 7 --block 10x13                    # 10 wide and 13 deep
 ```
@@ -350,12 +350,15 @@ the same `_subtract(outer, hole)` operation, which returns the up-to-four rects 
 Holes compose without special cases, and the building rects are exact by construction.
 
 **No building is one tile high: every piece is at least its lot's least rows deep, which is the one
-number `Tuning.MIN_BUILDING_ROWS` (2: one row of wall and one of roof) unless the city's sizes say
-another (`CitySizes.house_rows()`, 4: one floor of two rows and two rows of roof), courtyards and every other cut
+number `Tuning.MIN_BUILDING_ROWS` (4: one floor of two rows and two rows of roof) unless the city's sizes say
+another (`CitySizes.house_rows()`; at 2, one row of wall and one of roof), courtyards and every other cut
 included**
 (the player's rule, noted 2026-12-03 as inbox #1957 in minty-gecko). A roof with no wall, or a wall with no
 roof, is a strip and not a building. Width is free (a reading of the rule, open to overturn): a piece one tile wide and four deep is a
-narrow building. **A piece is never dropped to get there**, because dropping one leaves `BUILDING`
+narrow building. **A roof keeps at least three rows** (`City.LEAST_ROOF_ROWS`), 5.5 m, whatever height a district rolls, so that a room and a
+hallway fit behind the front, and the wall gives way to it but never its one floor (`City._wall_of()`), so a house of
+four rows has two of each (the player: "the block sizes need to be bigger to fit some reasonable house size", inbox
+#2506 in olive-hawk; the three rows are a proposal). **A piece is never dropped to get there**, because dropping one leaves `BUILDING`
 tiles with no building node over them — invisible walls the player walks straight through — so a cut
 that would leave a shallow piece is laid differently:
 
@@ -365,8 +368,8 @@ that would leave a shallow piece is laid differently:
   if it leaves fewer rows of building along the lot's north or south edge than the lot leaves
   (`CityGenerator._court_rect()`): what the lot leaves, `(rows - court) / 2`, and never more than the
   least rows. Those bands span the whole lot with the court on one side and a street on the other, so
-  nothing could take them over. On the single-block lot, eight rows deep with a court four deep, the
-  court therefore always sits with two rows of building north of it and two south; at a least of 4 on
+  nothing could take them over. On the single-block lot, twelve rows deep with a court four deep, the
+  court therefore always sits with four rows of building north of it and four south; at a least of 4 on
   a block of 10 it keeps its four by four and sits with three and three, and the pieces beside it, as
   deep as the block leaves, are the least rows of that lot (`CityGenerator._least_rows_in()`). The court of
   an apartment complex keeps the least rows north and south of it, on a multiple of half of them.
@@ -601,51 +604,48 @@ rather than an assumption.
 
 **Her home block's own three lots — the door's own and the two flanking the notch — are the same
 rects on every seed**, where each holds the least rows of a building: a flanking piece that cannot
-is a **front yard** (`CityMap.front_yard_lots()`), which the game's own sizes have none of and buildings of four or six
-rows make two of. Its tiles are `BUILDING` on the map, not walkable, and it is in no `building_lots()` entry. What stops
+is a **front yard** (`CityMap.front_yard_lots()`), of which the game's own sizes have two, as buildings of six rows do, and
+buildings of two rows none. Its tiles are `BUILDING` on the map, not walkable, and it is in no `building_lots()` entry. What stops
 her is a body (she moves by `move_and_slide()` against physics bodies), and the only body over a lot is a `Building`, so
-`City` stands one on each yard as on each building lot, a low one, until a yard has a picture of its own
-(`City._lots_with_a_building()`): she walks through neither piece beside her door. The notch is centred on the south edge of a fixed-size lot
+`City` stands a low one on each yard as on each building lot (`City._lots_with_a_building()`), drawn as the front garden
+on that side of her steps (`Building.show_as_a_front_yard()`), whose picture has its own shade: she walks through neither piece beside her door. The notch is centred on the south edge of a fixed-size lot
 (`CityGenerator.HOME_SIZE_TILES`) inside a block whose own size (`StreetLattice.block_size()`) never rolls, so
 nothing about where the home sits or how big its lots are depends on the seed to begin with —
 only what a seed's own lattice puts around it does. `City` reaches past every per-seed roll on
 these three buildings as a result: a fixed wall/roof colour and window pattern
 (`City._variant_for()`, a hash of the lot's own position rather than of `map.city_seed()`) and a
-fixed height (`City._home_building_height()`) — `HOME_BUILDING_WALL_ROWS` (4) for the one lot the
-door's own world-space span stands in front of, `HOME_FLANKING_WALL_ROWS` (2) for the other two —
-so the block reads the same however a run's own dice landed elsewhere. Her own building's four
-wall rows are more of its lot than a rolled building's own `MAX_HEIGHT_FRACTION` cap would allow,
-which is deliberate: she lives on the third floor (row index 3, ground floor is row 0), where the
+fixed height (`City._home_building_height()`): `HOME_BUILDING_FLOORS` (3) for the one lot the
+door's own world-space span stands in front of and one floor for the others, a yard two rows deep standing one row high,
+so the block reads the same however a run's own dice landed elsewhere. Her own building has three
+floors: she lives on the top one, the third as the street counts them (floor index 2, the ground floor is 0), where the
 escape begins (PLAYTEST-131). `Building.neighbor_window_floor()` boards that same floor for the
-neighbor too, down the hall from her own door — in frame from the first frame, since she starts just below her
-door with the view centred on her and the building's whole front above her (PLAYTEST-134, statement 4
-revisited). A roof this shallow (two rows on her own building, one on the other two) is
-under the three interior rows `Building._build_roof_furniture()` needs to place anything, so none
-of the three ever carries roof furniture — not a rule written for the home block, just what its
-own fixed height already means for that guard. Everything else about a home-block front — the
-ground floor's windows, no fire escape, no extra entrance door — is as "A front is district and
-block purpose", below, says; this is only what decides its wall/roof colour, its
+neighbor too, down the hall from her own door. Her own building's roof carries roof furniture as any
+other does, and the one row of each front yard's low building is under the three rows
+`Building._build_roof_furniture()` needs to place anything, so a yard carries none. Everything else about a home-block front (a
+window in every bay of the ground floor, no fire escape, no extra entrance door, no sheet) is as "A front is put
+together from parts", below, says; this is only what decides its wall/roof color, its
 window style and pattern and its
 height. The block's *size and shape* still come from the seed's lattice — only how it is drawn
 does not.
 
-**Her own building has the escape's floors, and looks like an ordinary house** (inbox #1955 in the
-player's chat of 2026-12-03, refined by inbox #1971 in merry-swan on 2026-12-04). It has as many floors as the escape's
-building has from the street up: the lobby on the ground and the three hallways above it (four wall rows,
-`HOME_BUILDING_WALL_ROWS`), and that count is held equal. Its windows are drawn so the outside looks
-right on its own: a window in every column of every floor, the ground floor included, except the columns
+**Her own building looks like an ordinary house** (inbox #1955 in the
+player's chat of 2026-12-03, refined by inbox #1971 in merry-swan on 2026-12-04). It has three floors, as high as a house of
+the city goes; the escape's building has a lobby and three hallways over it, one floor more than the front shows, until
+the escape's own floors are cut to it (#2586). Its windows are drawn so the outside looks
+right on its own: a window in every bay of every floor, the ground floor included, except the bays
 her street door stands in front of (`Building._bay_under_door()`), so a front as wide
-as her block (ten columns) shows ten windows on each upper floor and four each side of the door on the ground floor. The escape's
+as her block (five bays) shows five windows on each upper floor. The escape's
 hallways are fifteen tiles whose north wall reads window and wall lamp three times, a window, the lift,
 a window, wall lamp and window three times (`InteriorMap.WINDOW_COLUMNS`, `LAMP_COLUMNS`): eight windows
-to the front's ten: the inside
+to the front's five: the inside
 may differ for artistic reasons, the neighbor's boarded window being one that only the outside shows. The
-wall, the windows and the ground floor are the district's own pictures, tinted as any building's; none of
+wall, the windows and the ground floor are the kit's own parts, as any house's, its bricks always brown
+(`Palette.her_wall()`); none of
 the escape's wall pieces is drawn on the outside of any building. `City` works out once which lot the
 door stands in front of (`City._is_door_lot()`, the lot whose world span overlaps the door's) and hands
 it to that building with the door's span (`Building.mark_as_her_building()`); the height and the
-neighbor's window read that one answer. `tests/test_home_block.gd` counts the floors off the escape's
-own plan and holds the front to them, and that every column but the door's draws a window.
+neighbor's window read that one answer. `tests/test_home_block.gd` holds the front to its three floors, and that every
+bay but the door's draws a window.
 
 ## Calm zones
 
@@ -664,11 +664,13 @@ rectangle. **Anything written as `2 · CALM_ZONE_BLOCKS · (CALM_ZONE_BLOCKS −
 answer to the first of those**, and it agrees with the general one only while every zone is a
 square.
 
-| | one block | 2×1 zone | 2×2 zone |
-| --- | --- | --- | --- |
-| ground | 10×10 tiles | 27×10 tiles | 27×26 tiles |
-| a full meter of calm | 7.4 s | 10.5 s | 14.9 s |
-| traverses of itself to fill it | 1.5 | 1.05 | 1.05 |
+| | one block | 2×1 zone | 1×2 zone | 2×2 zone |
+| --- | --- | --- | --- | --- |
+| ground | 10×12 tiles | 27×12 tiles | 10×30 tiles | 27×30 tiles |
+| in px, a street's tiles being wider | 320×384 | 928×384 | 320×1008 | 928×1008 |
+| one walk across it | 5.4 s | 10.1 s | 11.0 s | 14.9 s |
+| a full meter of calm | 7.9 s | 11.2 s | 11.2 s | 15.9 s |
+| walks across it to fill the meter | 1.5 | 1.1 | 1.02 | 1.07 |
 
 The rate curve needed nothing adding for the new shape and that is the point of it being a curve:
 `sleepiness_calm_multiplier` is `1 / sqrt(blocks)`, so a two-block lot lands between the other two
@@ -679,19 +681,24 @@ at is a route decision the square does not offer.
 **The reason zones exist at all is the lap.** A player who reaches a single calm block spends the
 sleep phase walking in a circle inside it, and that is not a bug and not a balance problem — it is
 exactly what the rules ask for. Standing still *drains* sleepiness, so progress requires motion; a
-calm block is ten tiles across; and progress-requires-motion plus small-calm-area is jointly
+calm block is ten tiles across and twelve up; and progress-requires-motion plus small-calm-area is jointly
 sufficient for a lap. A shorter day changes how many laps there are and cannot remove the lap, and
 no balance pass will.
 
 The numbers are the table above, and `tests/test_generator.gd` asserts them as relationships
-rather than as values: a traverse is worth a real share of a full meter and **not** the whole of
-it — if arriving filled the meter, arriving would be the whole game — and the three sizes are
+rather than as values, on the px of the streets she walks: a traverse is worth a real share of a full meter and **not** the whole of
+it — if arriving filled the meter, arriving would be the whole game — and the four shapes are
 within half of each other in traverses-per-meter.
 
 **The rate is a curve over the lot's width, which is what keeps the small ones worth going to**: a
 single block is paid for its size, so *which* calm area to head for is a question about where it is
 rather than about how big it is. The curve pays for the lap; it does not make the block bigger, and
 the geometry is untouched — a block is a lap and a zone is a route.
+
+**A lot is one lot to its rim** (`CityMap.lot_holding()`): the rate, and which park she settled in, are asked of
+the lot whose ground she stands on. The lot with the nearest middle (`CityMap.block_at()`, which is for what
+happens on a street) is a house block across the street along much of a zone's rim, so a zone's edge would fill
+at a single block's rate, and a park she settled at the edge of would not be the one tomorrow spoils.
 
 The rest of the calm stays single-block on purpose. Which calm area to head for is a real question
 only when they are different from each other: a small quiet square two streets away against a big
@@ -1145,7 +1152,7 @@ Five kinds of street may not be a dead end, and the last two are the ones that o
 
 **A big building joins two blocks, and it is a landmark.** One or two per city, one of them the
 power station (see "The power station" below): two neighbouring
-blocks and the street between them, built as a single mass twenty-seven tiles long, or twenty-six where one stands above the other, and tall enough to
+blocks and the street between them, built as a single mass twenty-seven tiles long, or thirty where one stands above the other, and tall enough to
 be the tallest thing in the district. **Every other street around the pair stays**, and so does
 every junction — a car still turns at all of them — so what is gone is one road and not the grid
 around it. It is a `BlockPurpose` with an empty `BlockLayout` on each block, which is what keeps it
@@ -2636,13 +2643,12 @@ rather than smuggled in.
   an alley she has to use, not before. The mouse in the alley (`alley_mouse`) prefers a tile beside
   a standing pile once both exist, as extra copies in the scheduler's own candidate roll rather
   than as a new placement rule.
-- **The storefronts shutter.** A `BOARDED_UP` block's ground floor shows `storefront_
-  {a,b,c,d}_shuttered.svg` in place of whatever plain or awning shop stood there, and every window
-  above it shows the shuttered pair, dark — services gone the same day the block itself went dark.
-  Short of a block actually boarding, a share of ordinary `COMMERCIAL` ground floors shutters too
+- **The storefronts shutter.** A `BOARDED_UP` block's shops are boarded up under their signs, its doors under boards (`CityKit.boarded_door()`), and
+  every window above is boarded or broken, with nobody behind it: services gone the same day the block itself went dark.
+  Short of a block actually boarding, a share of ordinary `COMMERCIAL` ground floors is shut behind its shutters too
   as the curve rises past each shop's own fixed roll, which is the city thinning out ahead of any
-  one block's arc reaching `BOARDED_UP`. A door never moves; only what stands either side of it
-  does.
+  one block's arc reaching `BOARDED_UP`, and a few windows of any house go the same way (`Building._window_look()`).
+  A door never moves; only what stands either side of it does.
 
 ## Life on the streets
 
@@ -2688,7 +2694,7 @@ is loud, and the reason a park is quiet.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
   Every park the day leaves open holds a handful of figures, seated on benches, standing on
   the grass and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
-  grown-ups for each block's worth (100 tiles) of its open ground, 3 in a one-block park and 21 in a
+  grown-ups for each block's worth (120 tiles) of its open ground, 3 in a one-block park and 20 in a
   four-block one, whose lot takes in the streets it absorbs, as many as fit clear of its trees, and
   `CHILDREN` or one more children where it has a playground, placed from the city seed as its trees are, so a park holds the same
   people on a retry and every morning, but for a morning when the squirrels keep some of its ground: somebody
@@ -3014,16 +3020,15 @@ Top-down camera with a fake vertical extrusion:
   - **The parapet goes with the edge**: the north lip is drawn at the end of the reach. What stands on the roof
     stays on its cell, since equipment moved up with the edge would rise farther over the sidewalk and hide more
     of who walks there. The shade goes with the edge as "What stands on a roof casts its shadow there too" says.
-- **Building heights are whole tiles**, because a tiled facade cannot honour a continuous height
-  without stretching a tile. Quantising also makes the "a roof always shows" rule exact instead of
-  approximate: a rolled building's wall takes at most `floor(depth * 0.55)`
-  rows and never the last one, so a piece two rows deep (the fewest there is, "Carving is rect
-  subtraction", above) shows one row of wall and one of roof. The home
-  block's own fixed heights ("The home", above) do not go through that 55% ratio — her own
-  building's four wall rows are deliberately more of its lot than a rolled building would keep —
-  but still never take the last row, the one hard part of the rule.
-- Buildings are assembled from 32px tiles: a wall fill, a roof fill, edge overlays and
-  windows. The fills are authored near-white and multiplied by the variant's colour, so the
+- **Building heights are whole floors, a floor being two tiles** (64 px, 3.6 m). A district rolls how many a house has
+  (`City._FLOORS`): one to three for every house and public building *(inbox #2568 in frosty-elk: "I think one to three
+  floors are okay. four might be too much")*, five or six for the big building, which is what a player navigates by. The
+  lot's depth takes floors from it: at least three rows are left for the roof (`City.LEAST_ROOF_ROWS`), and never less
+  than one floor stands, so a lot of four rows, the fewest
+  there are ("Carving is rect subtraction", above), has two of each. The home block's own heights ("The home", above) are
+  fixed, not rolled.
+- Roofs are assembled from 32px tiles, a fill and edge overlays, and so is the power station's wall; the wall of every
+  other house is its front ("A front is put together from parts", below). The fills are authored near-white and multiplied by the variant's colour, so the
   six roof colours still cost one asset each rather than six. Edges are overlays drawn on
   top, which is why a corner needs no dedicated corner tile — it takes two edge overlays
   and the parapet turns. A lot laid over a street (the power station's, an apartment complex's, a
@@ -3061,62 +3066,53 @@ Top-down camera with a fake vertical extrusion:
   new obstacles. The industrial vent's
   housing remains stationary while a separate retained child alternates only its small rotor at
   the existing 1.4-second cadence; rebuilding or reentering the tree preserves its current phase.
-- **A front is district and block purpose, read the same way a roof's furniture is.** A
-  multi-story building's ground floor never shows a window on a column she can stand in front of:
-  it is shops or blank wall — the wall texture and its own plinth — with the entrance, the civic
-  portico and the fire escape exactly where they already stand. A column she cannot stand in front
-  of is the exception below. Her own building is the exception: its ground floor draws a window in every column but
-  the two her street door stands in front of, so none ever stands behind the door (PLAYTEST-123,
-  statement 26; the screenshot of merry-swan 5, the player's "correct layout"). A
-  facade only one wall row tall is not multi-story, so its single row is unaffected either way. Each complete
-  two-column span of a `COMMERCIAL` building is a 64×36px storefront. Each facade samples the
-  four types in seeded, shuffled groups, using each once before repeating and avoiding an
-  immediate repeat between groups; the same building keeps its order across days. An awning
-  variant appears on a seeded share. Each is a substitution for the wall's ground-floor plinth,
-  its own fill opaque over the wall it sits on. An odd final column is blank wall rather than a
-  window, and a facade only one wall row tall keeps its wall base so the complete store fits. Each storefront has a 26×34px entrance
-  aligned to the shared ground line. A `CIVIC` building's entrance carries `civic_portico.svg`, and a seeded share
-  of `RESIDENTIAL` facades three floors tall or more carries a fire escape up one column, drawn
-  as an overlay, after the wall, rather than replacing a texture the way a storefront does. A
-  front seven columns wide or more that already carries one may also roll a second, its own
-  seeded share, kept at least `Building.FIRE_ESCAPES_APART` (120px) from the first —
-  centre to centre, so at least 1.5 escape widths of wall (72px) separate the two pictures' own
-  edges — and, like the first, off the corner columns. The escape is one picture per floor per
-  column (`Building._fire_escape_landings()`): a balcony on every floor line from the top floor's
-  down to the first floor's, each but the lowest hanging its flight down to the next, every
-  flight facing the same way; the lowest is the platform alone, so the ground floor carries only
-  the brackets under it and nothing comes down to the sidewalk. Each balcony independently shows
-  the potted-plant picture or the plain one, a third of them at random, rather than one variant
-  for the whole escape. A two-story front carries none, since its escape would be that platform
-  alone; the roll that decides an escape is still made on it, so the bound moves no stream. **Her
-  own building carries none either** (`Building.is_on_home_block()`), since she has a stair inside
-  instead — the roll still runs on her front exactly as it does on any other `RESIDENTIAL` front,
-  only the column it would have kept is dropped, so the bound moves no stream there either. The
-  awning is the one piece of a front that leaves the wall plane; it stays inside the
-  wall's own footprint rather than reaching over the pavement's walkable band.
-- **A front's columns and floors are one object's answer, and only whole ones count.** The city
-  makes one `FrontGrid` and hands it to every building (`Building._init()`): a bay, the width of one
-  window, and a floor are one tile each. A door, a storefront, a portico and a fire
-  escape stand only in whole bays none of whose tiles is covered (`Building._bay_is_open()`), a window in a
-  whole bay on a floor no other house's roof lies over (`Building._wall_shows_at()`), and
-  what a front leaves beside its whole bays is blank wall. The wall, the plinth, the roof and a
-  poster's cell stay in tiles whatever a bay is, and the distances between a front's pictures stay
-  in pixels.
-- **A multi-story front with no other way in has one entrance door**
-  (`Building._entrance_door_bay()`), since a ground floor with no windows needs a way in. A
-  storefront is a commercial front's way in and the portico a civic front's, so neither gets a
-  second; her own block has her own door; a one-row facade keeps its
-  windows and has no door; the power station draws its own. Everything else — every `RESIDENTIAL`
-  and `INDUSTRIAL` front, and a `COMMERCIAL` front one column wide, too narrow for a storefront —
-  gets exactly one, an overlay standing on the ground line at its bay's centre: the plain
-  `entrance_door.svg`, or the steel `entrance_door_industrial.svg` on an `INDUSTRIAL` block.
-  Its column is rolled from a stream of its own, so no window, style, storefront, awning, shutter
-  or fire-escape roll moves because of it; it keeps off every fire escape's column and, wherever
-  the front has another to offer, off both columns beside each, which the escapes' balconies reach
-  into, and off the corner columns where there is still a choice. Like a storefront, the door is
-  36px tall and rises four pixels into the row above, so every window on that row sits two
-  pixels higher to keep its sill clear. The door's cell and a fire escape's are not blank wall:
-  `Building.blank_ground_floor_cells()`, the cells a poster can go on, leaves them all out.
+- **A front is put together from parts, modelled bay by bay** (`HouseFront`, from the table `CityKit`; `docs/GRAPHICS.md`,
+  "The houses' fronts"). **A bay and a floor are two tiles each** (64 px): the city makes one `FrontGrid` and hands it to every
+  building, and it is the one object that says how a front divides. A door, a shop, a portico and a fire escape stand
+  only in whole bays none of whose tiles is covered (`Building._bay_is_open()`), a window in a whole bay on a floor no other
+  house's roof lies over (`Building._wall_shows_at()`), and what a front leaves beside its whole bays is bare brick. The
+  roof, and the tile of sidewalk a sheet is pasted from, stay in tiles.
+  - **The bricks** are yellow, red or brown by the house, and hers are
+    brown (`Palette.building_wall()`, `her_wall()`). They are the one part that takes a color; the stone at the foot, the band at each
+    floor's line, the rain pipes and the ledge under the roof are laid in their own.
+  - **Every window is dealt its room by one object** (`WindowDeal`, from the tables `WindowRooms` and `CoolingMachines`). Homes over
+    each other are laid out alike: a front is divided into kitchens and bathrooms a bay wide and living rooms and bedrooms two, from the
+    ground to the roof, and on each floor a kitchen and a bathroom stay in their column four times in five, the others half the time
+    (inbox #2619 in merry-alpaca). What does not stay is another room as wide, or curtains, a blind, shutters, flowers. A room of two
+    windows shows both or neither, and they have one light. A house of four bays or more has two homes on a floor, one the other way
+    round. No window looks like the one beside it or the one under it, and no room is seen twice on a floor, but cooling machines
+    stand over each other (inbox #2616). Some houses have one upper floor on which a living room or bedroom has tall windows with
+    small balconies. On a ground floor every window is behind bars, a machine behind its house's one kind of cage, a box, a black
+    mesh or bulging bars, and a boarded window's boards hide its bars.
+  - **The lights** come on by the day's clock: a few windows are lit in full day, more of them one after another until
+    dusk (`Building.show_daylight()`). With the power out every window, door and shop is dark, hers among them
+    (`CityFronts.switch_power()`; "yes all lights should go out", PLAYTEST-119).
+  - **A shop takes two bays** and stands on every complete pair of a `COMMERCIAL` front. Each front samples the kinds of goods
+    in seeded, shuffled groups, each once before any repeats, and keeps its order for the run; it is under an awning or under a
+    board with lamps, and shut or boarded up as the city degrades.
+  - **A public building has a portico over two bays**, with no window on the floor its gable reaches into, where
+    a relief is carved over it, one of three by the building's own roll (`Building._relief()`): no wall over a portico is bare
+    (inbox #2674).
+  - **One house in three or so carries a fire escape** (`FIRE_ESCAPE_SHARE`), on a `RESIDENTIAL` front of two floors or more: over two bays, a landing on
+    every floor line over the ground floor, each with its flight, and a ladder from the top one to the roof. The lowest
+    ends over the sidewalk, and nothing comes down to it. A landing has a flower pot by its own roll. A wide front may carry a second, a
+    bay or more away. Her own building has none, since she has a stair inside. Behind one no window has flowers or a cooling machine, nor
+    is it a tall one: whoever steps out needs the room.
+  - **A wall that faces an alley or a courtyard's passage is no front** (`Building.stand_at_an_alley()`; inbox #2699: "alleyways
+    wouldn't have doors... or windows?"). Its ground floor is plain bricks with their stone foot and the rain pipes: no door, window,
+    shop, portico or poster. `City._alley_cols()` asks the map for the tile before each column and hands the answer over with the covered
+    columns, and one question takes both for every part (`Building._bay_is_open()`), bay by bay, so a wall partly at an alley and partly at
+    a street is plain along the alley alone. A wall on the court itself is a front, like one on a street. From the first floor over the ground up
+    a plain wall has plain windows, with no flowers and no balcony, and a fire escape may hang there. Upper windows, and a court's
+    walls as fronts, are picks open to the player's overturn.
+  - **Every front with no other way in has one door** (`Building._entrance_door_bay()`): every `RESIDENTIAL` and `INDUSTRIAL`
+    front with a bay in the open and at no alley, of one floor as of three, a workshop's of steel, and a `COMMERCIAL` one with a single open bay. A shop
+    is a commercial front's way in and the portico a public building's; a commercial front of two floors or more with an odd bay has
+    a house's door in it, to the homes over the shops. Her block has her own door, and the power station draws
+    its own. The door keeps off the corners where there is a choice, and may stand under a fire escape's landing. A house whose only
+    wall in view is at an alley shows none, its door being on the side toward its street.
+  - **Every bay of a front with nothing else in it has its window**, and none gives way to the posters *(the player: "all the windows
+    stay and posters only go in the gaps", inbox #2651 in crisp-panda)*.
 - **A column with another building directly south of it has no ground floor** — no shop, blank
   wall, door, portico or fire escape — since every rule above only ever describes ground
   she can actually stand on. The building standing there instead draws its own roof up that wall, in its
@@ -3143,11 +3139,11 @@ Top-down camera with a fake vertical extrusion:
   run, the same fixed fact `CityMap.building_lots()` already is. A power station's yard is fenced
   ground with no roof to extend, so a column facing it keeps its facade (below). A partly covered
   front keeps every other column's ordinary ground floor untouched:
-  its storefront span only lands
-  where both of its own two columns are reachable, its entrance door is re-placed onto whichever
-  reachable column the same tiering that already keeps it off a fire escape still offers (never
-  simply dropped while one is reachable), and its portico — one picture across the one or two
-  columns it straddles — is dropped whole rather than split the moment either is covered, so a
+  a shop only stands
+  where both of its bays are reachable, its entrance door is re-placed onto whichever
+  reachable bay the rule that keeps it off the corners still offers (never
+  simply dropped while one is reachable), and its portico, one picture across two
+  bays, is dropped whole rather than split the moment either is covered, so a
   front left with no other way in still rolls its own door. A front with no reachable column at
   all has no door either way. A fire escape whose own column is covered is dropped outright, the
   same "the roll still runs, only the result is dropped" way her own building already drops one
@@ -3179,27 +3175,33 @@ Top-down camera with a fake vertical extrusion:
   is a field of its own rather than a shared variant (`Building.look_variant()`), which seeds every other roll a building
   makes. The ordinary front-and-back case (two genuinely separate buildings) keeps the one line between the two
   and each its own colour.
-- **Posters go on that blank wall and nowhere else, one row to a front** (`PosterWalls`). A cell
+- **Posters go on the bare brick between a ground floor's windows and on its shops, and nowhere else** (`PosterWalls`,
+  `Building.sheet_places()`): one in the gap between two windows, side by side where a stretch is wider, one over the
+  boards of a window or a house's door that is boarded up today (inbox #2651 in crisp-panda: "you can place posters on boarded up
+  windows / doors"), four side by side on a shop that is shut or boarded up, two on an open one's glass; never on a
+  window with glass, bars or a cage in sight or a door in use (inbox #2412 in woolly-hedgehog). A boarded window's boards are
+  nailed on from outside, before its bars, so that a sheet there hangs on wood. A place
   carries one only if the sidewalk tile in front of it is the north sidewalk of an east-west
-  street — the front is a lot's south face, the one face the city draws — so a lot facing an
+  street (the front is a lot's south face, the one face the city draws), so a lot facing an
   alley or a park carries none, and neither does her home block or the power station. Nothing is
   up before day 4, the first day poster crews appear. From then every dawn pastes a share of the
   walls from the day's own `posters` stream, more of it on the streets the day's routes run along,
   so many sheets are already up that first morning and each day's walls add to the last: two to
   four sheets on a worked wall in act II (the rules and the leader's portrait, the curfew sheet
   among them from day 6), whole walls of the dark uniform sheet from day 8, and from day 12 the
-  wanted notice and the portrait nearly everywhere. The rates are set against what she sees along
-  her routes: on the first poster day a sheet is in view along at least 45% of the way
-  over all the routes (a single route can pass as few as one sheet), and `tests/probes/merry_elk_poster_density.gd`
-  prints that figure, and the last day's, for every city it reads; no test holds a density. A new sheet on an old one
-  mostly covers it exactly; a quarter of the time the older one shows beneath, offset enough to
-  read as pasted over. What is on the walls is run state
+  wanted notice and the portrait nearly everywhere. **The sheets hang in one row**, never two over
+  each other *(the player: "why do you want two rows of posters? that looks wrong", inbox #2663 in silky-bison)*.
+  How many she passes in a minute of walking `tests/probes/merry_elk_poster_density.gd` prints
+  (`docs/evidence/polite-moose-poster-density-2026-12-22/`); no number is asked for and no test holds one.
+  A new sheet on an old one covers it exactly. **A gap holds one sheet**, and none lies half on a lintel, a cage, a door
+  or half under another; only inside a row of places, as on a shut shop's front, does the older one show beneath a quarter of the time,
+  offset enough to read as pasted over (PLAYTEST-123 31). What is on the walls is run state
   (`run.posters()`, a `PosterState`): it is saved, and a lost day gives it back like the rest
   of what the attempt spent, so the retry's dawn pastes the same sheets again. A burnt front shows
   none. Nothing takes a sheet down but her: pushing against the wall tears it (`docs/MECHANICS.md`,
   "Tearing a poster down"), and a torn sheet stays torn until a crew or a dawn pastes that wall
   again, when the whole wall is pasted, its torn sheets included.
-- **The resistance's tags are sprayed on that blank wall too, a few more for each task the
+- **The resistance's tags are sprayed on those places too, a few more for each task the
   resistance has done** (`Graffiti`, `GraffitiPlaces`; the player's ask that graffiti on buildings
   and posters grow with the player's progress, inbox #2259 and #2268 in fluffy-finch). A tag is one
   of the three signs (the sprout, the two birds, the closed eye) in one of four color pairs, a fill
@@ -3208,8 +3210,9 @@ Top-down camera with a fake vertical extrusion:
   places of the run's list stand, four a task, and a ninth task (the last night's) stands what the
   eighth does. The count is read once at dawn, on the city's word that the day is dressed and
   before the walls are, so a task done today shows tomorrow and no tag appears while she looks.
-  - **Where**: a candidate is a poster cell whose two neighbors on the same front are poster cells
-    too (so no door, shop, portico, fire escape or corner is beside it) with no alley ground, a
+  - **Where**: a candidate is a place of a sheet with room for a sign beside the parts next to it on brick, or the one place of a shop that is over the
+    same tile open and shut, where the sign is on the shutter, on the boards, or a small sprout over the sheet on the glass;
+    with no alley ground, a
     courtyard's passage included, within three tiles of the wall
     (`PosterWalls.cells_for_tags()`): the chalk mark on an alley's ground stays the one sign of the
     resistance at an alley's mouth. When a city is stood the candidates are sorted, shuffled with
@@ -3233,7 +3236,7 @@ Top-down camera with a fake vertical extrusion:
     pasting, since it decides where the dawn hangs no first sheet as well as where the tags stand.
   - **The look** of the place at position `i` is sign `(i + s) % 3` and pair `(i + p) % 4`, `s` and
     `p` drawn from the same stream, so twelve places in a row are twelve looks; each is shifted a
-    whole number of pixels, up to six, along its wall. A tag never moves and never changes its look.
+    whole number of pixels, up to two, along its wall. A tag never moves and never changes its look.
   - **Paint and paper**: the paint lies over bare wall and over a sheet that is whole and hung at
     dawn, and beneath a sheet that is torn or that a crew pasted today, so a crew pasting on a tag
     covers its middle with the edges showing round the sheet until the next dawn, and a torn
@@ -3242,11 +3245,6 @@ Top-down camera with a fake vertical extrusion:
     draws no tag, as it draws no sheet, and the tag is not moved; a boarded or worn one keeps it.
     Nothing happens at a tag: it is drawn beneath the door and the fire escape, closes nothing,
     raises no thought and never moves, blinks or fades.
-- **A building's upper-floor windows carry one of three styles, rolled once for the whole
-  building**: the plain pair, a tall sash pair, or a shuttered pair that lights up like any other —
-  ordinary street variety, unconnected to the day or the block's own condition. Going
-  `BOARDED_UP` overrides the roll and forces the shuttered pair, dark, the same shutter the
-  degrading city's own storefronts use — see "The city degrades".
 - **Street trees stand only on a handful of tree-lined runs, and a run is a *place*.** A run is a
   straight stretch of `StreetTrees.STREET_TREE_RUN_MIN_BLOCKS`–`STREET_TREE_RUN_MAX_BLOCKS` (three to
   five) consecutive blocks along one street line, horizontal or vertical, and there are

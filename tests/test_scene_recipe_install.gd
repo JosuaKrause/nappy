@@ -18,13 +18,13 @@ const STROLLER_SCENE_AT := Vector2i(16, 16)
 ## The context city every task scene is built on.
 const CONTEXT := 1917501
 ## The sidewalk at an alley mouth of that city, where a mast scene's player starts.
-const MOUTH := Vector2i(115, 80)
+const MOUTH := Vector2i(115, 90)
 ## The recipe whose city most cases stand on, and whose column of army trucks the column case authors.
 const TRUCKS := "res://scene-recipes/trailer-trucks.json"
 ## The seed a recipe boot starts its run on.
 const RECIPE_SEED := 11
 ## Where day 11's own mast stands on the context city, a sidewalk a mast may be put on.
-const MAST_AT := Vector2(4688, 2426)
+const MAST_AT := Vector2(3308, 3072)
 
 func run(t: TestRunner) -> void:
 	var loaded := SceneRecipe.load_file(TRUCKS, Lattices.game())

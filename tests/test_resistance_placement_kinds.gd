@@ -155,6 +155,8 @@ func _ride_a_recorded_scar(t: TestRunner, site: Vector2i, label: String) -> void
 	RunCity.events(_city).start_day(spec, _rng(8, "events"), [], doorstep)
 
 	var director := _director(t)
+	_said.clear()
+	director.use_trace(RecordingTrace.new(_said))
 	director.start_day(8, _rng(8, "resistance"), 300.0)
 	_read_the_mark(director)
 	t.check(director.current_step() != null and director.current_step().index == 6,
@@ -199,6 +201,12 @@ const BURNT_DOOR_CITY_SEED := 4251
 ## next day's plan too.
 const MAST_CITY_SEED := 4245
 
+## What the director of a recorded scar's ride said in the run log.
+var _said: Array[String] = []
+
+func _said_the_facade_stands_in() -> bool:
+	return _said.any(func(line: String) -> bool: return line.contains("the facade behind the shell stands in"))
+
 ## Day 8's red arrow ends on the burnt building's door, and the task's contact stands there too:
 ## *"or better to the door but the acceptance radius centered at the door should have a large
 ## enough radius for half the sidewalk to be covered"* (sandy-egret). The shell has no body and
@@ -227,10 +235,16 @@ func _check_the_task_is_at_the_burnt_buildings_door(t: TestRunner, director: Res
 	var size := float(Tuning.TILE_SIZE)
 	t.close_to(tip.y, lot.end.y - size * 0.5,
 			"the tip is half a tile up that building's ground floor", 0.01)
-	var door_col: int = (await _doors_drawn_on(t, [behind]))[behind]
-	if door_col >= 0:
-		t.close_to(tip.x, lot.position.x + (door_col + 0.5) * size,
-				"and on its entrance door, column %d of %s" % [door_col, behind.lot_rect()], 0.01)
+	var door_bay: int = (await _doors_drawn_on(t, [behind]))[behind]
+	# Where no ground at the door can be reached that day the front straight behind the shell stands in for it
+	# (`ResistanceDirector._the_door_behind()`), which the run log says.
+	var stands_in := _said_the_facade_stands_in()
+	_said.clear()
+	if stands_in:
+		t.close_to(tip.x, shell.global_position.x, "with no way to its door, the tip is on the front behind the shell", 0.01)
+	elif door_bay >= 0:
+		t.close_to(tip.x, lot.position.x + (door_bay + 0.5) * CityKit.BAY,
+				"and on its entrance door, in bay %d of %s" % [door_bay, behind.lot_rect()], 0.01)
 	else:
 		t.check(tip.x >= lot.position.x and tip.x <= lot.end.x,
 				"and on its own front, which has no entrance door (%s)" % behind.lot_rect())
@@ -311,10 +325,10 @@ func _test_every_front_the_fire_catches_on_has_a_door_on_a_sidewalk(t: TestRunne
 		var below := _city.map().world_to_tile(way) + Vector2i.DOWN
 		var ok := absf(way.y - (lot.end.y - size * 0.5)) < 0.01 \
 				and _city.map().tile_at(below) == GameEnums.TileType.SIDEWALK
-		var door_col: int = doors[behind]
-		if door_col >= 0:
+		var door_bay: int = doors[behind]
+		if door_bay >= 0:
 			on_a_door += 1
-			ok = ok and absf(way.x - (lot.position.x + (door_col + 0.5) * size)) < 0.01
+			ok = ok and absf(way.x - (lot.position.x + (door_bay + 0.5) * CityKit.BAY)) < 0.01
 		if not ok:
 			wrong.append(tile)
 	t.check(on_a_door > fronts.size() / 2,
@@ -323,15 +337,16 @@ func _test_every_front_the_fire_catches_on_has_a_door_on_a_sidewalk(t: TestRunne
 			"every front's way in is on its building's door, over a sidewalk (%d are not, first %s)"
 			% [wrong.size(), wrong.slice(0, 3)])
 
-## The column each of `buildings` draws its entrance door in (-1 for none), once each has been drawn
-## through a drawer that records.
+## The bay each of `buildings` draws its entrance door in, -1 for a front with none and for one of shops, whose way in
+## is a shop and whose door leads to the homes over them, once each has been drawn through a drawer that records.
 func _doors_drawn_on(t: TestRunner, buildings: Array) -> Dictionary:
 	for building: Building in buildings:
 		FrontReads.watch(building, _library)
 	await UI.frames(t, 2)
 	var doors := {}
 	for building: Building in buildings:
-		doors[building] = FrontReads.look(building).door_col()
+		var front := FrontReads.look(building)
+		doors[building] = front.doors().keys()[0] if front.shops().is_empty() and not front.doors().is_empty() else -1
 	return doors
 
 ## A run with no recorded `burnt_shell` scar (a `--day 8` start, or a day 3 that never burned)
@@ -1010,7 +1025,7 @@ func _test_day_ten_sends_her_to_the_neighbor_walking_home(t: TestRunner) -> void
 				"home, to her own door")
 		var length := 0.0
 		for i in range(1, neighbor.walks().size()):
-			length += neighbor.walks()[i - 1].distance_to(neighbor.walks()[i])
+			length += _city.map().ground_rule().travel().length(neighbor.walks()[i] - neighbor.walks()[i - 1])
 		var seconds := length / neighbor.row().speed()
 		t.check(absf(seconds - ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS)
 				<= (ResistanceDirector.NEIGHBOR_WALK_BAND_TILES + 2) * Tuning.TILE_SIZE

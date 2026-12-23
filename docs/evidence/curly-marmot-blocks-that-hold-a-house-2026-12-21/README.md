@@ -3,7 +3,7 @@
 For the player's words that her home on the blocks shown before "wouldn't fit a room and a hallway" (inbox #2506 in olive-hawk). They took E of
 `her-home-deeper.png` (inbox #2523): a block is 10 tiles wide and 12 deep everywhere, and a roof goes 16 pixels over the sidewalk behind the
 house. The entries it serves are `docs/todo/2026-12-19-curly-marmot/`, which gives the streets their sizes, and
-`docs/todo/2026-12-21-downy-bunny/`, which builds the deeper blocks.
+`tools/decisions.sh downy-bunny`, the record of the deeper blocks.
 
 **Claim.** The generator makes such a city on every one of 40 seeds, and four houses in five are 5.5 m deep or more if a roof keeps three rows.
 **Limits.** Nothing here is in the game. The pictures are put together and not captured from a run, and where a thing, a car or a person stands is

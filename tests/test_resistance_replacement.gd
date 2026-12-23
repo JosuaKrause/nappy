@@ -162,8 +162,8 @@ func _test_an_onscreen_but_far_mark_is_not_seen_and_still_relocates(t: TestRunne
 ## a street's sidewalk that is ground on any other day.
 const _REGION_MAIN_ROAD := 8
 const _REGION_HOME := Vector2i(3, 5)
-const _REGION_WALL_TILE := Vector2i(52, 84)
-const _REGION_ALLEY := Rect2i(76, 85, 3, 2)
+const _REGION_WALL_TILE := Vector2i(52, 94)
+const _REGION_ALLEY := Rect2i(76, 95, 3, 2)
 
 ## The plan the day's region grows, as a day with the wall up has it: a roadblock of the wall on
 ## `_REGION_WALL_TILE` and the alley `_REGION_ALLEY` walled off.

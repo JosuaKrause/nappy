@@ -17,15 +17,17 @@ static func under(rule: GroundRule, lattice: StreetLattice = null) -> StreetLatt
 
 ## **A lattice of square blocks and streets counted in tiles**: a block's side, one sidewalk, the road of a street
 ## running across the screen and of one running up it, and then in px the sidewalk and the road of one running across
-## and of one running up, each left out (`0`) where its tiles are 32 px. A building's rows and a court's archways are the
-## game's (`housed()`).
+## and of one running up, each left out (`0`) where its tiles are 32 px. A court's archways are the
+## game's, and so are a building's least rows where the block holds two such buildings and an alley between them, else the
+## most even count it does: two on a block of eight, where no city could be laid out on the game's four (`housed()`).
 static func of(block: int, sidewalk: int, road_across: int, road_up: int, sidewalk_px_across := 0,
 		road_px_across := 0, sidewalk_px_up := 0, road_px_up := 0) -> StreetLattice:
 	var game_sizes := CitySizes.of_the_game()
+	var rows := mini(game_sizes.house_rows(), (block - Tuning.ALLEY_WIDTH_TILES) / 4 * 2)
 	return StreetLattice.new(CitySizes.new(Vector2i.ONE * block, Vector2i.ONE * 32,
 			_street(sidewalk, road_up, sidewalk_px_up, road_px_up),
 			_street(sidewalk, road_across, sidewalk_px_across, road_px_across),
-			game_sizes.house_rows(), game_sizes.archways(), game_sizes.roof_reach()))
+			rows, game_sizes.archways(), game_sizes.roof_reach()))
 
 ## **The streets and blocks of a run started on other sizes**: `asked` in the words of the flags, each setting left out
 ## the game's (`CitySizes.read()`).

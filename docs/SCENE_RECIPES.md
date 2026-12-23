@@ -235,7 +235,7 @@ a pursuer and a nudge from the crowd stop there as at a frontage.
 |---|---|
 | `context` | explicit off-camera topology: row runs `[type, length]`, block arcs and layouts (a courtyard's `passage`, its first archway, and `more_passages`, the rectangles of the others, where it has more than one; a quiet square's `monument` rectangle and `monument_kind` where it has one), home and station, regions, lots and trees; no generated witness |
 | `stretch.tiles` | tile type name → `[y, x_from, x_to]` runs: every tile of the stretch, by the type it is |
-| `stretch.buildings` | `{lot, district, variant, height, condition}`: each building fronting the stretch (a lot beside or across a corner from one of its tiles, at least two rows deep: no building is one tile high), drawn with that district, variant, wall height in tiles and condition |
+| `stretch.buildings` | `{lot, district, variant, height, condition}`: each building fronting the stretch (a lot beside or across a corner from one of its tiles, at least as many rows deep as the city's houses are, four on the game's sizes; a front yard beside her door is listed at its own two), drawn with that district, variant, wall height in tiles (whole floors of two, a front yard's one) and condition |
 | `stretch.trees` | the pit tile `[x, y]` of each street tree on the stretch |
 | `stretch.props` | `{kind, at, variant, scale}`: trees in a park, a swing frame, bollards, sacks, a quiet square's statue or fountain (`tree`, `playground_frame`, `bollard`, `sack`, `sack_pile`, `statue`, `fountain`) |
 | `stretch.litter` | `{kind, at}`: each piece of litter (`apple`, `newspaper`, `cup`, `bag`, `can`) |
@@ -284,11 +284,11 @@ One scene per day whose task names a target, days 6 to 14, puts that target at t
 the task allows from where she reads the mark, which also tests that it is put out of her view
 *(the player, inbox #502: "in the scene we can use the minimum distance which in turn also serves
 as test whether it will be properly off screen")*. Days 6, 7, 8 and 11 leave the placement to
-the director, which puts the target where a path from her first reaches the 768px circle round her
+the director, which puts the target where a path from her first reaches the 784px circle round her
 (`MarkReach.near()`), on the stretch, out of her view. A scene plans no day of its
 own, so day 13's scene authors the roadblock its task finds, on a street beside her route; day 13's roadblock is the
 nearest the scene placed that her paths reach within that circle or up to a block and a street further
-out (1,376px). A scene's walk has no day's locations, so its task never swaps one across a section, as
+out (1,408px). A scene's walk has no day's locations, so its task never swaps one across a section, as
 a played day 13's does; nothing is added in the walk, so where none is, the task has no roadblock. Day 8's burnt building stands
 there for a run with no day-3 fire, its door a tile or two behind the shell. The targets whose
 place is fixed — day 9's district door, day 12's swing and day 14's station door — have no such
@@ -318,8 +318,8 @@ and holds every observation, and that nothing in the crowd appears or vanishes i
 | `task-06-note.json` | 6, a note for the man shouting | 6 tiles west of the mark, on the street, the mark unread | the man shouting up the street west of the mark, 540–836px from the mark, with the arrow on him |
 | `task-07-package.json` | 7, the package at the van | 6 tiles west of the mark, on the street, the mark unread | the van 540–836px from the mark |
 | `task-08-burnt-shell.json` | 8, the burnt building | 6 tiles west of the mark, on the street, the mark unread | the shell 540–836px from the mark, the arrow on the door behind it |
-| `task-09-crossing.json` | 9, the crossing | 6 tiles west of the mark, on the street, the mark unread | the named district door's gatehouse, 540–868px from the mark (774px), a door on the main road; done by crossing the door |
-| `task-10-neighbor.json` | 10, warning the neighbor | 6 tiles east of the mark on the street above it, the mark unread | the neighbor, 400px or more from where she reads the mark (about 474px from it), walking home |
+| `task-09-crossing.json` | 9, the crossing | 6 tiles west of the mark, on the street, the mark unread | the named district door's gatehouse, 540–900px from the mark (899px), a door on the main road; done by crossing the door |
+| `task-10-neighbor.json` | 10, warning the neighbor | 6 tiles east of the mark on the street above it, the mark unread | the neighbor, 400px or more from where she reads the mark (about 450px from it), walking home |
 | `task-11-mast.json` | 11, silencing a mast | 6 tiles west of the mark, on the street, the mark unread | a mast put up for the task, 540–836px from the mark |
 | `task-11-two-masts.json` | 11, silencing a mast, with two masts answering | 6 tiles west of the mark, on the street, the mark unread | two authored masts, `south` (270px east of the mark, on the street her walk later goes up) and `north` (on the sidewalk her walk ends on, near the day's own generated mast and inside the 900px round her start where events are live, `Tuning.EVENT_STREAM_RADIUS`): the red arrow starts on `south` and moves to `north` once her walk up the street beyond passes the point where `north` is the nearer on foot |
 | `task-12-swing.json` | 12, the swing | 6 tiles east of the mark on the street below it, the mark unread | the swing's base, 540–868px from the mark |

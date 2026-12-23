@@ -1,0 +1,21 @@
+main 1 [Main] day 1 started in 3593 ms (act 1): 376 events
+main 6 [Main] day 6 started in 2691 ms (act 2): 409 events
+blocks-branch 1 [Main] day 1 started in 2431 ms (act 1): 370 even
+blocks-branch 6 [Main] day 6 started in 2840 ms (act 2): 433 even
+here 1 [Main] day 1 started in 2451 ms (act 1): 370 events (14
+here 6 [Main] day 6 started in 2650 ms (act 2): 433 events (14
+main 1 [Main] day 1 started in 2860 ms (act 1): 376 events
+main 6 [Main] day 6 started in 2639 ms (act 2): 409 events
+blocks-branch 1 [Main] day 1 started in 2482 ms (act 1): 370 even
+blocks-branch 6 [Main] day 6 started in 3066 ms (act 2): 433 even
+here 1 [Main] day 1 started in 2662 ms (act 1): 370 events (14
+here 6 [Main] day 6 started in 2725 ms (act 2): 433 events (14
+main 1 [Main] day 1 started in 2429 ms (act 1): 376 events
+main 6 [Main] day 6 started in 2566 ms (act 2): 409 events
+blocks-branch 1 [Main] day 1 started in 2496 ms (act 1): 370 even
+blocks-branch 6 [Main] day 6 started in 2740 ms (act 2): 433 even
+here 1 [Main] day 1 started in 3410 ms (act 1): 370 events (14
+here 6 [Main] day 6 started in 2600 ms (act 2): 433 events (14
+main 1 [Main] day 1 started in 2331 ms (act 1): 376 events
+main 6 [Main] day 6 started in 2515 ms (act 2): 409 events
+blocks-branch 1 [Main] day 1 started in 2437 ms (act 1): 370 even
