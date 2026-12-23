@@ -1951,7 +1951,8 @@ func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRu
 		var label := "car" if kind == CrowdAgent.Kind.CAR else "walker"
 		t.check(samples[kind] > 5,
 				"%s: enough landings come into this axis to say anything (%d)" % [label, samples[kind]])
-		t.check(worst[kind] >= 0.0,
+		# A place holds its coordinate in single precision.
+		t.check(worst[kind] >= -0.01,
 				"%s: the picture never reaches past the true edge (worst %.1fpx short of its own "
 				% [label, worst[kind]] + "clearance)")
 

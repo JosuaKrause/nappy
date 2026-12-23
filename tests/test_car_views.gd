@@ -211,11 +211,12 @@ func _test_a_fresh_heading_clears_the_previous_hold_in_one_step(t: TestRunner) -
 ## **One rule for all five views**, stated over the heading: the drawn content's bottom edge is the
 ## car's nearest ground contact and lands on the strike box's own southernmost point. The side view
 ## is in it on the same terms as the rest — an east-facing car's box reaches
-## `CAR_STRIKE_HALF_WIDTH` south of the node and its picture's wheels belong there, not on the node.
+## `CAR_STRIKE_HALF_WIDTH` south of the node and its picture's wheels belong there, not on the node. Each is asked at the
+## heading it is rendered at: every 45 degrees on the ground, which the camera shows flatter.
 func _test_every_sector_picture_agrees_with_the_strike_box(t: TestRunner) -> void:
 	for sector in range(8):
 		var view: String = CarLook.VIEW_BY_SECTOR[sector]
-		var heading := Vector2.from_angle(deg_to_rad(sector * 45.0))
+		var heading := (Vector2.from_angle(deg_to_rad(sector * 45.0)) * Vector2(1.0, Tuning.PICTURES_UP_THE_SCREEN)).normalized()
 		var anchor := CarLook.body_anchor(view, heading)
 		var extent := Vector2(AtlasTable.baked().native_size(
 				StringName(CarLook.BODY_BY_VIEW[view])))

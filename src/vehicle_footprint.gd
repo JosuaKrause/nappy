@@ -6,8 +6,8 @@ extends RefCounted
 ## far off screen it may appear are all read from here.
 ##
 ## **A size is written once, long, wide and high, in px of ground before the camera shortens it up the screen**
-## (`UnshortenedGround`), as the vehicle's model has it: the crowd's car is 88.5 by 46.7, and is seen 88.5 by 30.1
-## heading across the screen and 56.9 by 46.7 heading up it. Between the two its rectangle is seen as a parallelogram:
+## (`UnshortenedGround`), as the vehicle's model has it: the crowd's car is 88.5 by 46.4, and is seen 88.5 by 29.8
+## heading across the screen and 56.9 by 46.4 heading up it. Between the two its rectangle is seen as a parallelogram:
 ## `front_covers()` asks that shape itself, by taking the point it is asked about back to the ground, and
 ## `half_extents()` answers its length along the way it heads and its width across it.
 ##
@@ -22,9 +22,10 @@ const CROWD_CAR := &"crowd_car"
 const CROWD_CAR_LONG := 88.5
 
 ## Long, wide and high of every vehicle at its real size beside people, in px of ground, by its name: its model's own
-## measures, the width with its mirrors and the height without a taxi's sign.
+## measures of what stands on the ground or right over its tires, its body, and never of what only hangs out over it, a
+## mirror or an open door; the height without a taxi's sign.
 const _SIZES: Dictionary[StringName, Vector3] = {
-	CROWD_CAR: Vector3(CROWD_CAR_LONG, 46.7, 34.6),
+	CROWD_CAR: Vector3(CROWD_CAR_LONG, 46.4, 34.6),
 }
 
 static var _made := _make_all()

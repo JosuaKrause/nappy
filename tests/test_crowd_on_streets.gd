@@ -301,7 +301,7 @@ func _drives_up_behind_a_queue(t: TestRunner, vertical: bool, past: float, rolls
 	var figure := MoveProposal.new()
 	figure.use_body_radius(12.0)
 	figure.be_walked_round(true)
-	var stands := line + way * (far + past + TheCar.half_length(Vector2.DOWN) + CarStrategy.FIGURE_SETBACK + 12.0)
+	var stands := line + way * (far + past + TheCar.half_length(way) + CarStrategy.FIGURE_SETBACK + 12.0)
 	map.list_move(figure, stands + way * 6.0)
 	var start := near - 330.0
 	an_actor(crowd, CrowdAgent.Kind.CAR, line + way * (start + 140.0 if rolls else far + past), way, 150.0)
@@ -313,7 +313,7 @@ func _drives_up_behind_a_queue(t: TestRunner, vertical: bool, past: float, rolls
 			figure.place(stands)
 	var along := last.position.dot(way)
 	free_crowd(crowd)
-	return Vector2(along + TheCar.half_length(Vector2.DOWN) - near, along - TheCar.half_length(Vector2.DOWN) - far)
+	return Vector2(along + TheCar.half_length(way) - near, along - TheCar.half_length(way) - far)
 
 ## **A car held at an empty box by a queue beyond it takes no right of way**: one car stands for a figure past a box no
 ## light decides, the next one waits at the box's line behind it, and a car that comes up later on the crossing street,

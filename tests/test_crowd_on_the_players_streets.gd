@@ -566,7 +566,9 @@ func _test_a_car_turns_round_short_of_a_shut_road(t: TestRunner) -> void:
 				else Vector2(0, 1776) if way == Vector2.RIGHT else Vector2(0, 1824))
 		var across := Vector2(absf(way.y), absf(way.x))
 		t.check(came_back and absf((car.position - back).dot(across)) < 0.5, "driving %s at a shut road it comes back in the other lane: at %s" % [way, car.position])
-		t.check(nearest <= float(row[4]) and nearest > float(row[4]) - 40.0,
+		# It leaves half its own length more than its half turn needs, and the margin its brake aims short by.
+		var spare := TheCar.half_length(way) + CarStrategy.TURN_ROOM_MARGIN
+		t.check(nearest <= float(row[4]) and nearest > float(row[4]) - spare,
 				"driving %s it turns in what is left of the road, and comes to %.1f of the %.0f it is shut at"
 				% [way, absf(nearest), absf(row[4])])
 		t.check(off_the_road == 0, "and its body keeps to the road (%d frames off it)" % off_the_road)
