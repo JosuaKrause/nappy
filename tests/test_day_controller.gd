@@ -11,6 +11,7 @@ func run(t: TestRunner) -> void:
 	_test_the_clock_emits_once_per_second_crossed(t)
 	_test_a_day_starting_is_its_own_emit(t)
 	_test_invincible_stops_emitting_once_the_first_second_is_told(t)
+	_test_a_day_may_start_near_dusk(t)
 	_test_the_escape_clock_moves_every_frame(t)
 	await _test_a_drawn_frame_shows_the_escape_clock_between_ticks(t)
 	_test_the_formatters(t)
@@ -226,6 +227,21 @@ func _test_invincible_stops_emitting_once_the_first_second_is_told(t: TestRunner
 
 	EventBus.day_time_changed.disconnect(on_emit)
 	day.free()
+
+## A day that is told to starts with a share of its light and of its clock left, and runs on from there; with nothing told it
+## has all of both.
+func _test_a_day_may_start_near_dusk(t: TestRunner) -> void:
+	var whole := _rig(t)
+	whole.start(200.0)
+	t.check(is_equal_approx(whole.fraction_remaining(), 1.0), "a day starts with all its light")
+	whole.free()
+	var late := _rig(t)
+	late.set_daylight_at_the_start(0.25)
+	late.start(200.0)
+	t.check(is_equal_approx(late.fraction_remaining(), 0.25), "or with the share it is told (%.2f)" % late.fraction_remaining())
+	late.tick(10.0)
+	t.check(is_equal_approx(late.fraction_remaining(), 0.2), "and it goes on from there as any other (%.2f)" % late.fraction_remaining())
+	late.free()
 
 ## The escape's clock reads to the hundredth and tells the HUD on every frame; a day's still emits
 ## once a second; the ending screens' formatter keeps three digits. *(inbox #746 in woolly-penguin.)*

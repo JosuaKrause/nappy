@@ -20,6 +20,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -173,6 +174,8 @@ POLES = "silver-elk-police-drop-the-poles-2026-12-22"
 
 FIRE = "burning-building-fire-2026-12-14"
 FRONT_FIRE = "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"
+# The two burnt fronts of a tile a bay that `drawn.py` and `parts.py` draw over, which the game does not draw.
+FIRE_DRAWINGS = ("--art", f"{EVIDENCE}/quiet-koala-fire-flat-bars-2026-12-23/drawings")
 
 
 def _burn(scene: str) -> Blender:
@@ -250,6 +253,29 @@ FIXTURE_KINDS = (
 FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
+MOVING_ROOMS = "busy-goose-something-moves-in-the-rooms-2026-12-22"
+# The windows that stand so for what moves in them alone, by the frame each is:
+# a plain curtain along the tub, an open sash.
+MOVING_WINDOWS = (
+    ("shadow_0", "window_lit_bathroom_washing"),
+    ("shadow_dark", "window_dark_bathroom_washing"),
+    ("mirrored_shadow_0", "window_lit_bathroom_washing_mirrored"),
+    ("mirrored_shadow_dark", "window_dark_bathroom_washing_mirrored"),
+    ("draft_00", "window_lit_bedroom_airing"),
+    ("draft_dark", "window_dark_bedroom_airing"),
+    ("mirrored_draft_00", "window_lit_bedroom_airing_mirrored"),
+    ("mirrored_draft_dark", "window_dark_bedroom_airing_mirrored"),
+    ("straight_film_shelves_still", "window_lit_living_shelves_film"),
+    ("straight_film_shelves_dark", "window_dark_living_shelves_film"),
+    ("straight_film_doorway_still", "window_lit_living_doorway_film"),
+    ("straight_film_doorway_dark", "window_dark_living_doorway_film"),
+)
+# What `moving.py` renders for them: the shadow's frames are laid on one another, so all of them.
+MOVING_FRAMES = tuple(
+    f"{bars}{frame}"
+    for bars in ("", "barred_")
+    for frame in ("shadow", "mirrored_shadow", *(frame for frame, _window in MOVING_WINDOWS if "shadow" not in frame))
+)
 WINDOW_ROOMS = "sandy-penguin-rooms-behind-the-windows-2026-12-22"
 CAGES = "curly-marten-cages-round-the-cooling-machines-2026-12-22"
 BOARDED_DOORS = "polite-moose-boarded-house-doors-2026-12-22"
@@ -724,6 +750,11 @@ FAMILIES: tuple[Family, ...] = (
             ),
             Blender(_record(FRONTS_AS_PICTURES, "missing.py"), (*_out("fronts-rest"), *FRONT_PRINTS), card=True),
             Blender(_record(WINDOW_ROOMS, "rooms.py"), _out("fronts-rooms"), card=True),
+            Blender(
+                _record(MOVING_ROOMS, "moving.py"),
+                (*_out("fronts-moving"), "--only", *MOVING_FRAMES),
+                card=True,
+            ),
             Blender(_record(CAGES, "cages.py"), _out("fronts-cooled"), card=True),
             Blender(
                 _record(FRONTS_AS_PICTURES, "unlit.py"),
@@ -751,6 +782,13 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-parts", FRONT_PARTS, "house-fronts"),
             *_named("fronts-rest", FRONT_REST, "house-fronts"),
             *_named("fronts-rooms", MORE_WINDOWS, "house-fronts"),
+            *(
+                Take(f"fronts-moving/{frame}.png", "house-fronts", ((rf"^{frame}$", window),))
+                for frame, window in (
+                    *MOVING_WINDOWS,
+                    *((f"barred_{frame}", f"{window}_bars") for frame, window in MOVING_WINDOWS),
+                )
+            ),
             *_named("fronts-cooled", COOLED, "house-fronts"),
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
@@ -767,11 +805,21 @@ FAMILIES: tuple[Family, ...] = (
         ("house-fronts/*",),
     ),
     Family(
+        "moving-rooms",
+        "what moves behind the houses' windows: of each frame the part of the window that changes",
+        (
+            Blender(_record(MOVING_ROOMS, "moving.py"), _out("moving-frames"), card=True),
+            Python(_record(MOVING_ROOMS, "cut.py"), ("--frames", "{work}/moving-frames", *_out("moving-rooms"))),
+        ),
+        (Take("moving-rooms/*.png", "moving-rooms"),),
+        ("moving-rooms/*.png",),
+    ),
+    Family(
         "front-fire",
         "the fire in the houses' fronts, by opening: the burning building's own simulated fire at their size",
         (
             *(_burn(scene) for scene in ("big", "small", "roof", "smoke")),
-            Python(_record(FIRE, "drawn.py"), _out("fire-drawn-svg")),
+            Python(_record(FIRE, "drawn.py"), (*_out("fire-drawn-svg"), *FIRE_DRAWINGS)),
             Shell(
                 "tools/svg-preview.sh",
                 ("--scale", "7", "--out", "{work}/fire-patch", "{work}/fire-drawn-svg/roof_patch.svg"),
@@ -814,9 +862,9 @@ FAMILIES: tuple[Family, ...] = (
         (
             *(_burn(scene) for scene in ("big", "small", "roof", "smoke")),
             _fire("pixels.py", "--seen", "{work}/fire-seen", *_out("fire-simulated")),
-            Python(_record(FIRE, "drawn.py"), _out("fire-drawn-svg")),
+            Python(_record(FIRE, "drawn.py"), (*_out("fire-drawn-svg"), *FIRE_DRAWINGS)),
             _preview("fire-drawn", "{work}/fire-drawn-svg/*.svg"),
-            Python(_record(FIRE, "parts.py"), _out("fire-parts-svg")),
+            Python(_record(FIRE, "parts.py"), (*_out("fire-parts-svg"), *FIRE_DRAWINGS)),
             _preview("fire-parts", "{work}/fire-parts-svg/*.svg"),
             _fire("rooms.py", "--seen", "{work}/fire-seen", "--parts", "{work}/fire-parts", *_out("fire-rooms")),
             _fire(
@@ -1149,8 +1197,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     work = (options.scratch or Path(tempfile.mkdtemp(prefix="render-models-"))).resolve()
+    try:
+        return render(work, families, blender, options)
+    except BaseException:
+        # A call that is stopped removes the folder it made for itself. A failed render keeps it
+        # (`render` returns for that one), since its message names it for whoever looks.
+        if options.scratch is None:
+            shutil.rmtree(work, ignore_errors=True)
+        raise
+
+
+def render(work: Path, families: Sequence[Family], blender: str, options: argparse.Namespace) -> int:
+    """Renders `families` in `work`, compares and installs them; the exit status."""
     work.mkdir(parents=True, exist_ok=True)
     if not headroom(work, len(families)):
+        if options.scratch is None:
+            shutil.rmtree(work)
         return 1
     if options.scratch is not None:
         # A folder of this call's own: what an earlier call left beside it is never taken for this one's.
@@ -1205,4 +1267,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # A TERM or a hangup ends the call through `SystemExit`, so `main` removes its scratch folder.
+    for stop in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(stop, lambda number, _frame: sys.exit(128 + number))
     sys.exit(main())
