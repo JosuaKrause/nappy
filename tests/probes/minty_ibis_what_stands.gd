@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	var counts := {}
 	var parks := 0
 	var close := 0
+	var lamps := {}
 	for number in CITIES:
 		var map := CityGenerator.generate(4000 + number, StreetLattice.new(CitySizes.of_the_game()))
 		for block: Vector2i in map.blocks_with_layouts():
@@ -29,11 +30,13 @@ func run(t: TestRunner) -> void:
 			for kind: String in here:
 				var by := "%s %s" % [size, kind]
 				counts[by] = int(counts.get(by, 0)) + int(here[kind])
+			var lit := "%s %d of %d" % [size, here.get(&"park_lamp", 0), layout.paths().runs().size()]
+			lamps[lit] = int(lamps.get(lit, 0)) + 1
 			var solids := things.solids()
 			for one in solids.size():
 				for other in one:
 					var bin := solids[one].thing() == ParkFurniture.BIN
 					if solids[one].foot().grow(Tuning.PLAYER_BODY_RADIUS * 2.0 - 0.5).intersects(solids[other].foot()):
 						close += int(not bin)
-	print("[what stands] %d parks, %d pairs too near\n  %s\n  %s" % [parks, close, middles, counts])
+	print("[what stands] %d parks, %d pairs too near\n  %s\n  %s\n  parks by lamps of ways in: %s" % [parks, close, middles, counts, lamps])
 	t.check(close == 0, "her way is free between every two solid things")
