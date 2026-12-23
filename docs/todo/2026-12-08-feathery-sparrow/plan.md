@@ -8,6 +8,10 @@ changed and what was set aside is the record `tools/decisions.sh feathery-sparro
 `docs/evidence/feathery-sparrow-arrows-2026-12-19/`: the critique, the runs and their readers, with a README
 saying what each is and how it was run; a `probes/...` below is a file in it.
 
+**The dog walker does not stop** (inbox #2697 in azure-sparrow, replacing their yes to the stop, inbox
+#2392 in jolly-otter). So what this plan says of him standing, section 5 and its steps C and D among it,
+does not hold; the entry's README says what is left.
+
 ## 0. The player's words, and two facts
 
 - **The arrow** (inbox #2393 in jolly-otter): "whenever the player has a thought about going a certain
