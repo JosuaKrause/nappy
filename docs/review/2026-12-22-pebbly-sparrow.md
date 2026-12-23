@@ -1,7 +1,7 @@
 # pebbly-sparrow — Can the small medallion and the small horns be made out? · 2026-12-22
 
 
-You asked for stone on the lower floors with brick above, for a window joined with the entrance in two ways, and for the face over an entrance, stone window surrounds and more wall features. No house in the game wears the pictures yet. All four buildings stay, and the woman's head is number 2, as you said.
+You asked for stone on the lower floors with brick above, for a window joined with the entrance in two ways, and for the face over an entrance, stone window surrounds and more wall features. The public buildings of the game wear them (the item quiet-plover says where to stand). All four buildings stay, and the woman's head is number 2, as you said.
 
 You also said that the medallion and the horns of plenty are much smaller in real life, and that the big ones are cool too. So both are there twice now. On your photos the medallion is about three fifths as high as a window and the horns about a quarter; the small ones are made after that. The small medallion is about as large as on the photo; the small horns are about half as wide again as there, and as much higher, since smaller they looked like one bow. The medallion stands between two windows and the horns over a window, never over an entrance, as you said:
 
