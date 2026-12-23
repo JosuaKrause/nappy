@@ -6,7 +6,7 @@ The entry's one item, built with the modelled fronts (the record sandy-penguin-j
 
 The last quote is withdrawn for these houses: "my earlier comment about density of posters obviously doesn't apply anymore since the fundamentals have changed" (inbox #2664). No number of posters is owed.
 
-Of a ground floor where every other window makes way for a wall of posters, and of one with every window kept: "B all the windows stay and posters only go in the gaps", and "but you can place posters on boarded up windows / doors" (inbox #2651). Of the gaps pasted two sheets high: "why do you want two rows of posters? that looks wrong" (inbox #2663).
+Of a ground floor where every other window makes way for a wall of posters, and of one with every window kept: "B all the windows stay and posters only go in the gaps", and "but you can place posters on boarded up windows / doors" (inbox #2651 in crisp-panda). Of the gaps pasted two sheets high: "why do you want two rows of posters? that looks wrong" (inbox #2663).
 
 **Built.** A ground floor has windows behind bars in every bay with nothing else in it, and none gives way to a poster. Sheets hang in one row: one in the middle of each gap between windows, one over the boards of a boarded window or a boarded house's door, four on a shut or boarded shop, two on an open one's glass; none on her block, on a window with glass or on a door in use. The resistance's signs stand in the gaps and on a shop at one place that is the same tile open or shut, 32 of them as before.
 

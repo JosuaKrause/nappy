@@ -3078,7 +3078,7 @@ Top-down camera with a fake vertical extrusion:
     a house's door in it, to the homes over the shops. Her block has her own door, and the power station draws
     its own. The door keeps off the corners where there is a choice, and may stand under a fire escape's landing.
   - **Every bay with nothing else in it has its window**, and none gives way to the posters *(the player: "all the windows
-    stay and posters only go in the gaps", inbox #2651)*.
+    stay and posters only go in the gaps", inbox #2651 in crisp-panda)*.
 - **A column with another building directly south of it has no ground floor** — no shop, blank
   wall, door, portico or fire escape — since every rule above only ever describes ground
   she can actually stand on. The building standing there instead draws its own roof up that wall, in its
@@ -3143,7 +3143,7 @@ Top-down camera with a fake vertical extrusion:
   and each its own colour.
 - **Posters go on the bare brick between a ground floor's windows and on its shops, and nowhere else** (`PosterWalls`,
   `Building.sheet_places()`): one in the gap between two windows, side by side where a stretch is wider, one over the
-  boards of a window or a house's door that is boarded up today (inbox #2651: "you can place posters on boarded up
+  boards of a window or a house's door that is boarded up today (inbox #2651 in crisp-panda: "you can place posters on boarded up
   windows / doors"), four side by side on a shop that is shut or boarded up, two on an open one's glass; never on a
   window with glass or a door in use (inbox #2412 in woolly-hedgehog). A place
   carries one only if the sidewalk tile in front of it is the north sidewalk of an east-west
