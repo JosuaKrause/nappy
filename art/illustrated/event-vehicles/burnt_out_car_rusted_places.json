@@ -1,0 +1,17 @@
+{
+ "canvas": {
+  "west": [
+   92,
+   61
+  ],
+  "south": [
+   58,
+   88
+  ]
+ },
+ "empty rows": {
+  "west": 4,
+  "south": 7
+ },
+ "overlays": {}
+}
