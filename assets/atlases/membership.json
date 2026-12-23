@@ -6788,7 +6788,7 @@
       ]
     },
     "park": {
-      "lifetime": "taken by nothing: a park has one bench, seen from the front, on the crowd's page, until the step that lays a park out sets benches beside its paths and takes this page",
+      "lifetime": "taken by nothing: a park's benches are all the one picture seen from the front, on the crowd's page, until the step that lays a park out sets benches beside its paths and takes this page",
       "padding": "transparent",
       "consumers": [
         "src/city/park_kit.gd"
