@@ -253,6 +253,8 @@ src/
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
+	archway_tint_end.gd   where a street's yellow stops at a courtyard's archway, a trial the route
+	                      tree's tint question asks
 	calm_edge.gd          the edge of one calm area, laid once by the map (`CityMap.calm_edge()`): the
 	                      ground outside that touches it, its ways in, and where a route that comes
 	                      to a junction ends
