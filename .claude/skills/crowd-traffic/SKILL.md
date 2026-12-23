@@ -57,10 +57,17 @@ with the doubled hard-fail margin.
 
 **The rear half of a crowd car is safe on purpose.** `Crowd._strike()` and
 `CrowdExcitement.will_be_lethal()` test only the box from the car's centre forward
-(`Tuning.CAR_STRIKE_HALF_LENGTH` long, `Tuning.CAR_STRIKE_HALF_WIDTH` either side), never its whole
+(the front half of its ground, `VehicleFootprint.front_covers()`), never its whole
 body: a car is lethal only in front of it while it drives (minty-hedgehog #433), and one that starts
 moving while she walks behind it is driving away from her. Keep the horn, the caret and the strike
 on the same box, and do not widen it back to the body.
+
+**How long and how wide a vehicle is, is written once**, in `VehicleFootprint`'s table, on the ground before the screen
+shortens it: 88.5 by 46.4 for the crowd's car and the taxi. The strike, the caret, the horn's band, the gap in a queue,
+the stop line, the room past a junction, the ground a turn sweeps and how far off screen a car may appear are asked of it by
+heading, since the same car is seen longer across the screen than up it. **Never write a car's length or width, or a half of
+either, anywhere else**, and count a distance to a line from its nose. An event's vehicle answers the same questions from
+the shape its row declares, at the size it is drawn, until its real size is installed.
 
 **The horn can only be as early as the car is watching her, so it gets its own watch.** The crowd's
 tick hands the strike only the cars within `Tuning.CAR_ZEBRA_SIGHT` of her — it is about a car that has already
@@ -74,8 +81,8 @@ what clips a car's horn short.
 centre forward the strike's length) first covers her where she stands, or never: straight on for a car on no turn
 (`CarStrike.straight_on_until()`, which `tests/test_car_strike.gd` holds to the box asked along a straight way); for a car
 committed to a turn, its straight run-up, then the rest of its arc (`CarTurn.covered_after()`) and the line of the lane it
-lands in. It is asked at the strike's half width (`Tuning.CAR_STRIKE_HALF_WIDTH`, 14px) and at **the horn's band**
-(`CarStrategy.HORN_HALF_WIDTH`, twice that), which decides whether and when it sounds its horn, so somebody at the edge of
+lands in. It is asked at the car's own width and at **the horn's band**
+(`CarStrategy.HORN_WIDTHS`, twice that), which decides whether and when it sounds its horn, so somebody at the edge of
 its path hears it before she steps into it. The crowd hands every car in the horn's watch her offset
 (`LaneStrategy.find_her_ahead()`) and asks it whether it sounds its horn (`LaneStrategy.sounds_its_horn_at()`). **Never
 answer "is she in its way" with a stand-in for the way**: a band beside its line holds cars for somebody they pass, a
@@ -125,7 +132,16 @@ code loads.
 (inbox #2566 in fluffy-koala): on its road, walking toward it, or standing at the curb for the first seconds
 of every turn, and where a light decides not for standing there at all. `CrosswalkWish` is the one answer, followed by the
 crowd once a tick and read by the crowd's cars and the events'. **It holds no car for good for somebody who stands on the
-sidewalk, and always one for somebody on the road.**
+sidewalk, and always one for somebody on the road.** With her stroller turned to the road and out over the curb she is on it,
+and the cars wait for as long as she stands.
+
+**A car goes by somebody who stands at the curb's very edge, and touches her nowhere.** On its lane's line it would: its side
+is under 9 px from the curb. So it keeps over toward the middle inside its own lane (`LaneBerth`, `CarStrategy._keep_over_for()`),
+by what leaves her clear however she turns her stroller and no more than the lane has, steering there and back only while it
+drives; a turn ends as far over. Where its way then leaves her clear and she does not step out, it goes past at its crawl
+(`CarStrategy.CRAWLS_AT`), slow enough to stand if she does (`WayPastHer.of()`). It keeps over for her anywhere along the curb,
+and for no walker of the crowd. **The events' cars do not do this yet**: they have one speed and no berth, so one waits for good
+for her within about a px of the edge. `tests/test_car_past_the_curb.gd` holds the crowd's cars to it.
 
 **Two halves that know nothing of each other, and one question that joins them.** She has **ground she may go over**
 (`HerCrossing`): each crosswalk near her, from when it is hers, kept until she is at a curb. A car has **a way**

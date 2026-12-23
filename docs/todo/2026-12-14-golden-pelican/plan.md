@@ -42,7 +42,7 @@ tires). She needs **28** px to pass (twice `Tuning.PLAYER_BODY_RADIUS`, 14).
   A lattice of 7 and 6 is a test fixture (`tests/lattices.gd`).
 - **A vehicle's ground comes from its model**, in one generated table, and is worked out in the
   unshortened ground: the camera shows ground running away from it at 0.643 of its length, so the
-  crowd's car stands on 88.5 by 30.1 heading across and on 46.7 by 56.9 heading up.
+  crowd's car stands on 88.5 by 29.8 heading across and on 46.4 by 56.9 heading up.
 - **A parked vehicle's solid body is its footprint.** It stands in the middle of its sidewalk on both kinds of street from I; until I, on a street running across, 27 px are free behind it and the rest in front (section 2). One suite stands every sidewalk-blocking object on
   both kinds of street and fails a gap of 28.
 - **The fairness numbers that move**: the horn is timed from the car's nose, 2.2 s on a road of 96 and 2.9 s on a road of 128 (the least fair are 2.09 and 2.78 s). The amber is 2.4 s. The watch is 581 px. No noise number moves.
@@ -134,15 +134,15 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
   and on one running up 16 until pull request G and 32 from G, so the tightest arc tangent to both lanes is a circle of 16 until G and of 32 from G, and what is left over is driven straight.
   **`CAR_TURN_RADIUS_MIN` is the lattice's answer, not a constant**: the nearer of the two lane lines to its curb in the unshortened ground, 16 until G and 32 from G, so D changes no number and
   G moves it with the street. `tests/test_turns.gd` checks its relations at the lattice's answer on
-  both lattices: turn speed squared over the radius under `CAR_BRAKE` 320 (60² / 16 = 225 until G, 60² / 32 = 112.5 from G), and the radius over the car's half width (16 over today's 14; 32 over the real-size car's 23.35 from H, which comes after G). The screen velocity is the image of the real
+  both lattices: turn speed squared over the radius under `CAR_BRAKE` 320 (60² / 16 = 225 until G, 60² / 32 = 112.5 from G), and the radius over the car's half width (16 over today's 14; 32 over the real-size car's 23.2 from H, which comes after G). The screen velocity is the image of the real
   one, so position and heading stay continuous into the lane the car joins.
 
 ### 3.5 The crowd's cars
 
-| | Today | Real size, heading across | heading up |
+| | Before H | In the game, heading across | heading up |
 |---|---|---|---|
-| Stands on (long by wide, as seen) | 52 by 28 | 88.5 by 30.1 | 56.9 by 46.7 |
-| Spare in its lane, each side | 2 | 9.0 | 8.6 |
+| Stands on (long by wide, as seen) | 52 by 28 | 88.5 by 29.8 | 56.9 by 46.4 |
+| Spare in its lane, each side | 2 | 9.1 | 8.8 |
 | Least gap in a queue (a length and a nose of 14) | 66 | 102.5 | 70.9 |
 | Middle to the stop line (half a length and 8) | 34 | 52.3 | 36.5 |
 
@@ -180,7 +180,7 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
 
 | Vehicle (row) | In the game on main | Long by wide | As seen, heading across | heading up |
 |---|---|---|---|---|
-| Crowd car, taxi | model (taxi on its branch) | 88.5 by 46.7 | 88.5 by 30.1 | 46.7 by 56.9 |
+| Crowd car, taxi | model, at real size | 88.5 by 46.4, its body without the mirrors | 88.5 by 29.8 | 46.4 by 56.9 |
 | Police car (`police_patrol`) | model (`ModelledVehicle`, #2267) | 82.8 by 46.7 | 82.8 by 30.1 | 46.7 by 53.2 |
 | Delivery van and truck (`delivery_van`) | drawing; model as evidence | 85.9 by 50.2 | 85.9 by 32.3 | 50.2 by 55.2 |
 | Ice cream truck (`ice_cream_van`) | drawing; model #2318 | 85.1 by 49.4 | 85.1 by 31.8 | 49.4 by 54.7 |
