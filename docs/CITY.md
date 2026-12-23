@@ -3094,8 +3094,9 @@ Top-down camera with a fake vertical extrusion:
     a lid on the stove, a shadow on the shower's curtain, a cat, or curtains at an open sash, each a loop without a break, and in
     some a light that goes on or off by itself, two to six minutes apart (`RoomMoves`, `LightTurns`). `WindowDeal` picks them with the
     rooms, so a house is the same each day: one room with a loop to so many windows (`RoomMoves.WINDOWS_TO_A_ROOM`), on every
-    floor, the ground floor behind its bars too, but never behind a fire escape's landing or in a tall window, and never two of a
-    kind beside or over each other, not even in two houses wall to wall. Such a room may be another of its kind than it would be
+    floor, the ground floor behind its bars too, but never behind a fire escape's landing, in the ground floor's window under one,
+    whose shade lies on the glass, or in a tall window, and never two of a kind beside or over each other, not even in two
+    houses wall to wall. Such a room may be another of its kind than it would be
     with nothing moving, a kitchen the one with the stove; how many kitchens a house has stays. A room with a loop is lit all day. The power station and the front yards beside her steps have no rooms.
     `RoomRunner` has a node over the front for each such window in view, for at most `MOST_ROOMS` rooms with a loop at once. **Whatever else happens to the window wins**
     (`Building.seen_moving_in()`): boards, broken panes, soot, dusk turning a light on; with the power out all are dark and still.
