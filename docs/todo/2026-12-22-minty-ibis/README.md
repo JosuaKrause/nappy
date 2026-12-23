@@ -9,9 +9,23 @@ priority: now
 - The hedges that were agreed are in it, and fountains and other things that make one park differ from another; they do not come long after.
 - The last words answer three questions asked with the pictures (all four kinds? a pond? does one of the long parks feel like a park?): all four kinds are built (a fountain garden with a hedge and four ways in; a pond garden with a hedge, two ways in and a playground; an open park with a playground and a wide lawn; a paved quiet square with a statue and trees in rows), some parks have a pond, and both long shapes are parks of the city, one block wide and two deep as much as two wide and one deep.
 
-**Context.** On `main` a park's trees and people are rolled onto its lawn, the playground's sand is rolled on its own, there are no paths, and a bench is there only under somebody who sits (`src/city/park_people.gd`, `city_generator.gd`). Pull request #2637 (open) adds paths that search a way round the trees and benches already strewn (`src/city/park_paths.gd` on its branch); the design starts from them.
+**Context.** On `main` a park's paths search a way round its trees (`src/city/park_paths.gd`, `park_trees.gd`; the record sandy-penguin-quiet-walrus), the playground's sand is rolled on its own, and a bench is there only under somebody who sits, off the paths (`src/city/park_people.gd`).
 
-**The design** is two files. [plan.md](plan.md) has the rule, what was measured, the bodies, the code and its steps. [plan-2.md](plan-2.md) adds the hedges, the fountain, the pond and the order, and holds where the two differ. Both end with questions for the player that the last words above answer: all four kinds, a pond, and both long shapes, so plan-2's pick against the park one block wide does not stand. plan.md's choice between its two ways, A (paths that swing, trees in groups) and B (straight paths, trees in rows), is taken as answered by the four kinds: the gardens are laid as A and the quiet square as B. What was measured of the narrow park stays for the build to hold: its lawn inside the hedge is 8 tiles wide, and her middle cannot be on 26% of that ground (plan-2, sections 2 and 5).
+**The design** is two files. [plan.md](plan.md) has the rule, what was measured, the bodies, the code and its steps. [plan-2.md](plan-2.md) adds the hedges, the fountain, the pond and the order, and holds where the two differ.
+
+**Their questions for the player.** plan-2's three (section 5) are answered by the last words above: all four kinds, a pond, and both long shapes, so its pick against the park one block wide does not stand. What was measured of that park stays for the build to hold: its lawn inside the hedge is 8 tiles wide, and her middle cannot be on 26% of that ground (plan-2, sections 2 and 5).
+
+**Open, not answered:** plan.md's two (section 6). Whether a park's paths are laid its way A (paths that swing, trees in groups) or B (straight paths, trees in rows): built as A for the gardens and B for the quiet square, the filer's pick. And whether the runs in progress end once when the playgrounds move: they end, as "Proposed" below has it.
+
+**Which item builds each thing they said yes to.**
+- Which of the four a park is, and so what it is given (its hedge and ways in, what stands in its middle, what its corners are for), is rolled from the city's seed and handed to the layout: [paths-and-the-playground.md](paths-and-the-playground.md). The hedge and its ways in are feathery-hawk's steps.
+- The fountain garden: the fountain in its middle, the benches round it and the beds are [benches-trees-and-people.md](benches-trees-and-people.md); its paths are the paths item's.
+- The pond garden: the pond is [a-pond-in-some-parks.md](a-pond-in-some-parks.md); its playground is the paths item's and its trees in groups the benches item's.
+- The open park with a wide lawn: the playground is the paths item's, the open lawn and the lamps along the paths the benches item's.
+- The paved quiet square: [quiet-squares-and-woods.md](quiet-squares-and-woods.md).
+- The two long shapes: tiny-finch's steps make parks of those sizes, and the paths item lays them, a narrow one with the swings alone.
+
+The parks look as the four in the pictures once large parks and hedges are switched on (plan-2, section 3).
 
 **What other entries hold, and what this one brings forward.**
 - spotted-moose (where the new things of the streets and the parks stand), steps 19a to 19e: one owner of a park's things (19a); park lamps, bins and gateposts (19b); benches and the park's people on them (19c); flower beds and the playground's slide, seesaw and sandbox, which need a sand larger than 3 by 3 tiles (19d); where the parks' trees stand (19e). They are built here, once, all but the gateposts, which go with the hedge. 19a waits there for the hedges; here it does not. Its 1 to 3 benches a park is 3 in a small park and 6 to 12 in one of four blocks here.
@@ -23,7 +37,7 @@ priority: now
 - spotted-stork (bins that fill and overflow): the parks' bins are among them, so the pictures here are what its states are drawn from.
 - velvet-magpie (what a thing blocks is taken from its model): the bodies here take their size from the pictures then in the game.
 - The people of the parks move (the record jolly-penguin; "all of them should have some motion or animation", inbox #2418 in speckled-marmot), and whoever sits or stands in a laid-out park does too.
-- sandy-penguin, step M4 (the family of pictures for the trees and the parks' things): those of the parks are installed once, by the first item here, and the street trees of spotted-moose's step 18 wait for the same trees. The ground drawn from the models (#2637) has to be in `main` before the paths item.
+- sandy-penguin, step M4 (the family of pictures for the trees and the parks' things): those of the parks are installed once, by the first item here, and the street trees of spotted-moose's step 18 wait for the same trees.
 - The fountain and the statue of the paved squares are built, and block at their footing: "fountain and statue should block at their footing" (inbox #447 in minty-hedgehog; the record speckled-lemur). A fountain in a grass park does the same.
 
 **The order** is plan-2's, section 3: the pictures; the paths and the playground; the benches, trees and people; the bodies; then feathery-hawk's steps and tiny-finch's sizes, up to large parks and hedges switched on together; then the quiet squares and woods; the pond last.

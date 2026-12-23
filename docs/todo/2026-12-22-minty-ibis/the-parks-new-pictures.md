@@ -1,6 +1,6 @@
 # The park's new things, as pictures of the game
 
-**What it is:** the first step of [plan.md](plan.md) (its P1) with what [plan-2.md](plan-2.md), section 3, adds to it: pictures in the game's own form, with their shadows, of the bench from four sides with who sits on it, the hedge, the gatepost, the park lamp, the bin, the flower beds, the fountain, the statue, the playground's pieces and the park trees. Nothing changes in play. It waits for nothing.
+**What it is:** the first step of [plan.md](plan.md) (its P1) with what [plan-2.md](plan-2.md), section 3, adds to it: pictures in the game's own form, with their shadows, of the bench from four sides with who sits on it, the hedge (the high one, and the low one round a square), the gatepost, the park lamp, the bin, the flower beds, the fountain, the statue, the playground's pieces and the park trees. Nothing changes in play. It waits for nothing.
 
 **What it takes over:** the art of dappled-gecko (the bench and its sitter seen from the side), and the pictures the steps 19b, 19d and 19e of spotted-moose wait for. They are one installation with the parks' part of sandy-penguin's step M4: each picture is installed once.
 

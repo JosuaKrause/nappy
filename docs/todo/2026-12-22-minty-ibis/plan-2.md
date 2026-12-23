@@ -38,7 +38,7 @@ One order for every park; a park differs only in what it is given (hedge, ways i
 | who sits or stands (plush-badger) | |
 | the pond: new, my pick | |
 
-Beds are decided as bodies, so the brief's "beds as decided" is a yes.
+Flower beds stop her, as spotted-moose's plan gives them a body.
 
 **Measured on the pictures** (one seed each): from the sidewalk she reaches all the ground of every park but one cell of 4 px in park 3. Her middle cannot be on 14% of the ground inside the hedge in park 1, 19% in park 2 (the pond), 6% in park 3, 14% in park 4, 26% in the narrow park, 7% in the wide one. In a hedged park of two by two about 7 of those points are the strip along the hedge. **Not measured:** many seeds, a chase, the dangers in a used park, the frame's time. The sketch does not refuse every gap under 28 px between two bodies; the build does.
 
