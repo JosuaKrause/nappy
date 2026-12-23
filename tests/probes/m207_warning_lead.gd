@@ -297,7 +297,7 @@ static func encounters() -> Array[Dictionary]:
 	var truck := Shipped.rows().by_id("fire_truck")
 	var kerb := Vector2(-beside_the_lane, 150.0)
 	var truck_where := func(her: Vector2) -> Vector2:
-		return PendingWarning.on_its_route(truck, her, kerb, Vector2.DOWN, 4000.0)
+		return PendingWarning.on_its_route(null, truck, her, RoadToAStop.straight(kerb, Vector2.DOWN, 4000.0))
 	var truck_route := func(place: Vector2, _her: Vector2) -> PackedVector2Array:
 		return PackedVector2Array([place, kerb])
 	list.append(_warned(truck, "warned, on its road to the fire", truck_where, truck_route, up))
