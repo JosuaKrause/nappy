@@ -31,7 +31,7 @@ Reds that show her somebody who stands for a second or longer on her screen, her
 | in the middle | 1 | 1 |
 | by the wall | 334 | 314 |
 
-  One walk differs from the next by about 5, so 32 over 24 walks by the curb is within the noise; about 40 of the 372 are people of the crossing street on their way to the curb, against 4. Nearly all the others, on both sides, come toward her in the lane she walks in and do not step out of it. That is not this entry's.
+  One walk differs from the next by about 5, so the total by the curb, 32 more over 24 walks, is within the noise. What waiting adds there is small and real: the people of the crossing street she walks into on their way to the curb, about 40 of the 372 against 4. The review counted the same on other cities (606, 4242 and 8086, 12 walks each way by the curb): 20 against 5, about one more a walk past ten corners, while the totals were 148 with the waiting and 177 without. Nearly all the others, on both sides, come toward her in the lane she walks in and do not step out of it. That is not this entry's.
 - **The crowd's tick**, the middle one of day 1 in one city, with and without this, in turn, twice: 5.5 and 5.5 ms with, 4.8 and 5.0 without.
 
 ## Tried and left

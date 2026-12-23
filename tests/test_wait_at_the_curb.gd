@@ -30,6 +30,13 @@ func run(t: TestRunner) -> void:
 	_test_one_who_waits_makes_room_for_her(t)
 	_test_who_walks_along_the_main_road_passes_them_in_his_lane(t)
 	_test_one_pushed_from_behind_stays_off_the_road(t)
+	_test_one_pushed_before_the_road_looks_again(t)
+	_test_one_told_to_make_way_on_the_road_keeps_his_pace(t)
+	_test_the_green_gives_the_place_back(t)
+	_test_a_turn_gives_the_place_back(t)
+	_test_a_recycle_gives_the_place_back(t)
+	_test_the_opening_shots_walkers_give_their_places_back(t)
+	_test_the_days_end_gives_the_places_back(t)
 
 ## The first seed from `from` on whose walker heeds the light, or does not.
 func _a_seed(heeds: bool, from := 1) -> int:
@@ -256,4 +263,139 @@ func _test_one_pushed_from_behind_stays_off_the_road(t: TestRunner) -> void:
 			"told to get out of the way they step to the side")
 	_run_for(crowd, Tuning.BUMP_STEP_ASIDE_TIME + 1.0)
 	t.check(walker.position.is_equal_approx(stood) and walker.velocity() == Vector2.ZERO, "and come back and wait on")
+	free_crowd(crowd)
+
+## The gap was asked for one place and one time. Pushed before the road he asks again, so a car that has come since he set
+## out does not meet him.
+func _test_one_pushed_before_the_road_looks_again(t: TestRunner) -> void:
+	for before in range(150, 800, 50):
+		var crowd := _crowd(t, FakeWalkLight.new(_map))
+		var walker := _walker(crowd, false, 30.0)
+		for tick in 90:
+			if _short(walker) < _curbs.stop_before_the_curb(0) - 2.0:
+				break
+			crowd.step(STEP)
+		t.check(_short(walker) > 0.0 and walker.velocity().x > 0.0, "he has set out and is not at the road yet")
+		var car := _car(crowd, float(before))
+		walker.step_aside(Vector2.LEFT, Tuning.BUMP_STEP_ASIDE, Tuning.BUMP_STEP_ASIDE_TIME)
+		var found := _cross(crowd, walker, car)
+		t.check(_is_over and found.x > 0.0, "pushed, a car %d px off does not meet him (%.0f px free)" % [before, found.x])
+		free_crowd(crowd)
+
+func _test_one_told_to_make_way_on_the_road_keeps_his_pace(t: TestRunner) -> void:
+	for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT]:
+		var crowd := _crowd(t, FakeWalkLight.new(_map))
+		var walker := _walker(crowd, false, 30.0)
+		for tick in 120:
+			if _short(walker) < -20.0:
+				break
+			crowd.step(STEP)
+		walker.step_aside(way, Tuning.BUMP_STEP_ASIDE, Tuning.BUMP_STEP_ASIDE_TIME)
+		var slowest := INF
+		var fastest := 0.0
+		for tick in 30:
+			crowd.step(STEP)
+			slowest = minf(slowest, walker.velocity().x)
+			fastest = maxf(fastest, walker.velocity().x)
+		t.check(_short(walker) < 0.0 and _short(walker) > -_curbs.road_px(), "he is on the road all the while")
+		t.check(is_equal_approx(slowest, PACE) and is_equal_approx(fastest, PACE),
+				"told to make way %s there, he keeps his pace (%.0f to %.0f px/s)" % [way, slowest, fastest])
+		free_crowd(crowd)
+
+## Places of the case's own for `walker`, handed to him as the crowd hands him its own, so that the case can ask whether
+## he holds one. The crowd reads only its own lights each tick, so `_run_with()` reads these.
+func _with_places(walker: CrowdAgent, lights: FakeWalkLight) -> CurbPlaces:
+	var places := CurbPlaces.new(_map, lights)
+	walker.lane().strategy().use_curbs(places, GapInTheTraffic.new([], lights))
+	return places
+
+func _run_with(crowd: Crowd, places: CurbPlaces, seconds: float) -> void:
+	for tick in roundi(seconds / STEP):
+		places.refresh()
+		crowd.step(STEP)
+
+## Whether somebody who came from the west on the northern sidewalk holds a place in the lane `_walker()` puts him in.
+func _is_held(places: CurbPlaces) -> bool:
+	return places.has_somebody_in(CurbPlaces.curb_of(STREET, 1.0, places.first_lane(0)), 0)
+
+func _test_the_green_gives_the_place_back(t: TestRunner) -> void:
+	var lights := FakeWalkLight.new(_map)
+	var crowd := _crowd(t, lights)
+	var walker := _walker(crowd, true, 30.0)
+	var places := _with_places(walker, lights)
+	_run_with(crowd, places, 3.0)
+	t.check(_is_held(places), "he holds a place while it is red")
+	lights.show_people(true)
+	_run_with(crowd, places, STEP)
+	t.check(_short(walker) > 0.0 and not _is_held(places), "and gives it back as it turns green, still short of the curb")
+	free_crowd(crowd)
+
+## A body put across the crosswalk ahead of him, so that he rounds the corner instead, as anybody does before a way that
+## is shut.
+func _test_a_turn_gives_the_place_back(t: TestRunner) -> void:
+	var ahead: Array[Vector2i] = []
+	for file in 2:
+		ahead.append(_map.world_to_tile(_short_of_the_curb(-1.0, file)))
+	_map.obstruct_tiles(1, ahead)
+	var lights := FakeWalkLight.new(_map)
+	var crowd := _crowd(t, lights)
+	var walker := _walker(crowd, true, 60.0)
+	var places := _with_places(walker, lights)
+	var was_held := false
+	for tick in 90:
+		_run_with(crowd, places, STEP)
+		was_held = was_held or _is_held(places)
+		if walker.travelling_vertically():
+			break
+	_run_with(crowd, places, STEP)
+	t.check(was_held and walker.travelling_vertically(), "one who holds a place turns the corner before a crosswalk that is shut")
+	t.check(not _is_held(places), "and gives it back")
+	free_crowd(crowd)
+	_map.clear_day_obstructions()
+
+func _test_a_recycle_gives_the_place_back(t: TestRunner) -> void:
+	var lights := FakeWalkLight.new(_map)
+	var crowd := _crowd(t, lights)
+	var focus := FakeCrowdFocus.new(_short_of_the_curb(0.0))
+	crowd.use_focus(focus)
+	var walker := _walker(crowd, true, 30.0)
+	var places := _with_places(walker, lights)
+	_run_with(crowd, places, 3.0)
+	var stood := walker.position
+	focus.move_to(stood + Vector2(0.0, 3000.0))
+	_run_with(crowd, places, STEP)
+	t.check(walker.position.distance_to(stood) > 1000.0, "with the crowd's box gone elsewhere he comes back in there")
+	t.check(not _is_held(places), "and his place is given back at once")
+	free_crowd(crowd)
+
+func _test_the_opening_shots_walkers_give_their_places_back(t: TestRunner) -> void:
+	var lights := FakeWalkLight.new(_map)
+	var crowd := _crowd(t, lights)
+	# Seated over the day's count of nobody, so he is the one taken away again.
+	crowd.seat_walkers_for_the_shot(RandomNumberGenerator.new())
+	var focus := FakeCrowdFocus.new(_short_of_the_curb(0.0))
+	crowd.use_focus(focus)
+	var walker := _walker(crowd, true, 30.0)
+	var places := _with_places(walker, lights)
+	_run_with(crowd, places, 3.0)
+	# The shot's camera moves on, so that he is out of sight and may go.
+	focus.move_to(walker.position + Vector2(0.0, 3000.0))
+	_run_with(crowd, places, STEP)
+	t.check(_is_held(places), "a walker of the opening shot holds a place")
+	crowd.let_go_of_the_shot_walkers()
+	t.check(crowd.agent_count() == 0 and not _is_held(places), "and gives it back as he is taken away")
+	free_crowd(crowd)
+
+## The crowd's own places here: the day's end is the crowd's, so the next one to come shows that the place is free.
+func _test_the_days_end_gives_the_places_back(t: TestRunner) -> void:
+	var crowd := _crowd(t, FakeWalkLight.new(_map))
+	var yesterdays := _walker(crowd, true, 30.0)
+	_run_for(crowd, 3.0)
+	t.check(absf(_short(yesterdays) - _curbs.stop_before_the_curb(0)) <= WaitAtTheCurb.THERE, "one stands in the first place")
+	crowd.clear()
+	var walker := _walker(crowd, true, 60.0, 0, 500)
+	_run_for(crowd, 3.0)
+	var off_line := absf(walker.position.y - _curbs.line(STREET, 0, 0))
+	t.check(off_line <= WaitAtTheCurb.APART and absf(_short(walker) - _curbs.stop_before_the_curb(0)) <= WaitAtTheCurb.THERE,
+			"with the day over, the next one gets it (%.0f px short, %.0f px off his line)" % [_short(walker), off_line])
 	free_crowd(crowd)
