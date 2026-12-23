@@ -203,6 +203,83 @@ func named_mouths() -> Dictionary:
 				found[TutorialRoute.mouth_key(arm, at_a)] = named.picture()
 	return found
 
+## **Where the route turns off the street she comes by, for the thought that says so** (`TurnHereWatcher`): the one
+## answer to where that thought belongs. Null on a route that never turns, on one walked again (day 2's, whose bend she
+## knows and whose street straight on holds the loud crash), and where the city has no street straight on, since
+## nothing then stands ahead of her to be the reason.
+func bend() -> Bend:
+	if is_walked_again():
+		return null
+	for i in range(1, _streets.size()):
+		var junction := _junctions[i]
+		var came := junction - _junctions[i - 1]
+		var way_on := _junctions[i + 1] - junction
+		if came == way_on:
+			continue
+		for arm in _map.street_network().at_junction(junction):
+			if arm.other_end(junction) - junction == came and _map.has_street(arm.key()):
+				return _bend_at(junction, came, way_on, arm, _streets[i])
+		return null
+	return null
+
+func _bend_at(junction: Vector2i, came: Vector2i, way_on: Vector2i, straight_on: StreetNetwork.Segment,
+		street_on: StreetNetwork.Segment) -> Bend:
+	var corners: Array[Rect2i] = []
+	var ahead: Array[Rect2i] = []
+	var near_half := _mouth_half(straight_on, straight_on.a == junction)
+	var bands := _map.lattice().sidewalk_bands(straight_on.tile_rect(), straight_on.horizontal)
+	for side in bands.size():
+		corners.append(_map.lattice().corner_rect(junction, _corner(straight_on, side, junction)))
+		ahead.append(bands[side].intersection(near_half))
+	return Bend.new(came, way_on, corners, ahead, [_box(junction), street_on.tile_rect()])
+
+## **The junction the route turns at, as she meets it**: she comes along one of the street's two sidewalks, walks
+## straight on over the crossing street, and on the far corner has both sidewalks of her own street blocked right
+## ahead of her (inbox #2688). There, on either of the two corner squares, the turn has its reason; before the
+## crossing street she has not come to it yet. A value: the route lays it and `TurnHereWatcher` reads it.
+class Bend extends RefCounted:
+	var _came: Vector2i
+	var _way_on: Vector2i
+	var _corners: Array[Rect2i]
+	var _ahead: Array[Rect2i]
+	var _ground: Array[Rect2i]
+
+	## `corners` are the two corner squares past the crossing street and `ahead` the stretch of sidewalk past each, in
+	## the same order; `ground` is where the way on is true, the junction's box and the street the route takes.
+	func _init(came: Vector2i, way_on: Vector2i, corners: Array[Rect2i], ahead: Array[Rect2i],
+			ground: Array[Rect2i]) -> void:
+		_came = came
+		_way_on = way_on
+		_corners = corners
+		_ahead = ahead
+		_ground = ground
+
+	## The screen step she comes to the junction by.
+	func came_by() -> Vector2i:
+		return _came
+
+	## The screen step the route takes from the junction.
+	func way_on() -> Vector2i:
+		return _way_on
+
+	## Which of the two far corners `tile` is on, as an index into `sidewalks_ahead()`; -1 for neither.
+	func corner_at(tile: Vector2i) -> int:
+		for index in _corners.size():
+			if _corners[index].has_point(tile):
+				return index
+		return -1
+
+	## The near stretch of each sidewalk of her own street past the junction, as tile rects.
+	func sidewalks_ahead() -> Array[Rect2i]:
+		return _ahead.duplicate()
+
+	## Whether the way on is one she can walk from `tile`: in the junction's box or on the street the route takes.
+	func has_the_way_on_from(tile: Vector2i) -> bool:
+		for rect in _ground:
+			if rect.has_point(tile):
+				return true
+		return false
+
 ## What names one mouth of a side street in `named_mouths()`: the street's key and which of its ends
 ## opens onto the route (`true` for its `a` end).
 static func mouth_key(segment: StreetNetwork.Segment, at_a: bool) -> Vector4i:

@@ -25,6 +25,7 @@ func run(t: TestRunner) -> void:
 	var route := _route(map)
 	_test_the_side_streets_past_the_first_block(t, map, route)
 	_test_the_kept_ground(t, map, route)
+	_test_the_bend_is_past_the_crossing_street(t, map, route)
 	_test_the_park_among_the_blocks_she_settled_in(t, route)
 	_test_a_zone_block_of_the_park(t)
 	_test_the_junctions_are_a_copy_of_the_chain(t, route)
@@ -100,6 +101,31 @@ func _test_the_side_streets_past_the_first_block(t: TestRunner, map: CityMap,
 	t.check(found == wanted,
 			"the side streets past the first block are %s, each at its end on the route (got %s)"
 			% [wanted, found])
+
+## The route comes down to its turn and goes right. The bend's corners are the two past the crossing street, the
+## sidewalks ahead are the near ends of the street straight on, and the way on is true in the box and on the street taken.
+func _test_the_bend_is_past_the_crossing_street(t: TestRunner, map: CityMap, route: TutorialRoute) -> void:
+	var bend := route.bend()
+	var lattice := map.lattice()
+	t.check(bend != null and bend.came_by() == Vector2i.DOWN and bend.way_on() == Vector2i.RIGHT,
+			"she comes down and the route goes right")
+	var straight_on := _arm(map, TURN, TURN + Vector2i.DOWN)
+	for side in 2:
+		t.check(bend.corner_at(lattice.corner_rect(TURN, Vector2i(side, 1)).position) == side,
+				"the far corner on side %d is the bend's" % side)
+		t.check(bend.corner_at(lattice.corner_rect(TURN, Vector2i(side, 0)).position) == -1,
+				"the corner before the crossing street on side %d is not" % side)
+		var ahead := bend.sidewalks_ahead()[side]
+		t.check(straight_on.tile_rect().encloses(ahead)
+				and ahead.position == lattice.corner_rect(TURN, Vector2i(side, 1)).position + Vector2i(0, lattice.sidewalk()),
+				"the sidewalk ahead on side %d begins at that corner" % side)
+	t.check(bend.has_the_way_on_from(_arm(map, TURN, FAR).tile_rect().get_center())
+			and not bend.has_the_way_on_from(straight_on.tile_rect().get_center()),
+			"the way on is walked on the street taken and not on the one straight on")
+	var straight: Array[StreetNetwork.Segment] = [_arm(map, FIRST, TURN)]
+	var ends: Array[Vector2i] = [FIRST, TURN]
+	t.check(TutorialRoute.new(map, _arm(map, FIRST, FIRST + Vector2i.LEFT), straight, ends, FAR, _park()).bend() == null,
+			"a route that never turns has no bend")
 
 ## The other branches keep off the lesson streets, every junction box past the first, the park street
 ## and its far box, the half of each side street nearest the route and the park; the first junction
