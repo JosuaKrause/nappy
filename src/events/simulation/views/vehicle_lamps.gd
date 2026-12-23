@@ -9,15 +9,15 @@ extends RefCounted
 ## It holds no time: whoever draws asks for a moment on the vehicle's own clock, which stands while the
 ## game is paused.
 ##
-## **A lamp of the police car's bar comes on four times a second**, the player's choice of the two runs
-## over the one (inbox #2698), made knowing that guidance on seizures from flashing, red flashing above
-## all, holds three times a second safe whatever the size, and open until they have seen it in a clip that
-## plays evenly. The same guidance (WCAG 2.3.1) also holds safe a flash whose area is under a quarter of a
-## ten-degree field of view, which all the lamps of a car together are far under
-## (`tests/test_vehicle_lamps.gd`). No other lamp comes on more than three times a second.
+## **A lamp of the police car's bar comes on four times a second**, from two runs rather than one, the
+## player's leaning (inbox #2698), made knowing that guidance on seizures from flashing, red flashing above
+## all, holds three times a second safe whatever the size. The same guidance (WCAG 2.3.1) also holds safe
+## a flash whose area is under a quarter of a ten-degree field of view, which all the lamps of a car
+## together are far under (`tests/test_vehicle_lamps.gd`). No other lamp comes on more than three times a
+## second.
 ##
-## A mark that blinks over a thing means a danger that has not begun; these are lamps on a roof, in the
-## vehicle's own picture, and say only that it is on a call (`EventInstance.is_on_a_call()`).
+## A mark that blinks over a thing means a danger that has not begun; these are lamps in the vehicle's
+## own picture, and say only that it is on a call (`EventInstance.is_on_a_call()`).
 
 ## One row of lamps that take turns: their names in order, a name for each turn, the seconds a turn lasts,
 ## and how brightly a lamp shines after its turn, one entry for each step, `steps` of them to a turn,

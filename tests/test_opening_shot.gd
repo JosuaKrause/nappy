@@ -182,9 +182,7 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 			"her camera looks ahead of where it stands (%s, at %s), or this checks nothing"
 			% [her_view, hers.global_position])
 	var ended: Array[bool] = []
-	var closed: Array[bool] = []
 	shot.finished.connect(func() -> void: ended.append(door.times_begun() == 1))
-	shot.closed.connect(func() -> void: closed.append(true))
 	shot.begin(hers, line, door)
 	var way_seconds := _arrives(shot) - OpeningShot.REST_SECONDS
 	var view := t.get_viewport().get_camera_2d()
@@ -224,9 +222,6 @@ func _test_the_shot_rests_moves_begins_the_door_and_hands_back_her_own_view(t: T
 	t.check(hers.is_physics_processing_internal(), "and it processes again, so it follows her")
 	t.check(shot.focus().where().distance_to(her_view) < 0.5,
 			"the focus keeps where the view ended (%s)" % shot.focus().where())
-	t.check(closed.is_empty(), "the shot is not over while her door is still shutting")
-	door.say_it_has_shut()
-	t.check(closed.size() == 1, "it says it is done once the door has shut, once")
 	shot.free()
 	door.free()
 	hers.free()
@@ -395,9 +390,7 @@ func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner)
 	var door := _door(t)
 	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(600.0, 0.0)]
 	var ended: Array[bool] = []
-	var closed: Array[bool] = []
 	shot.finished.connect(func() -> void: ended.append(door.times_begun() == 1))
-	shot.closed.connect(func() -> void: closed.append(true))
 	shot.begin(hers, line, door)
 	for _tick in _ticks(_arrives(shot) * 0.6):
 		await t.get_tree().physics_frame
@@ -411,8 +404,6 @@ func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner)
 	await t.get_tree().process_frame
 	t.check(t.get_viewport().get_camera_2d() == hers and hers.get_screen_center_position() == her_view,
 			"and her camera has the view back, as it stood")
-	door.say_it_has_shut()
-	t.check(closed.size() == 1, "and the shot is done once the door has shut behind her")
 	shot.free()
 	door.free()
 	hers.free()

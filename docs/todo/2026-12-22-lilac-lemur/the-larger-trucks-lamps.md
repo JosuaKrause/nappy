@@ -14,8 +14,13 @@ fluffy-chipmunk).
 - **The player picks between four on each side and two**, as the truck in the game has them: they are shown
   both beside each other, at the size in the game.
 - Each lamp is a patch laid over the truck, as the police car's are, and `VehicleLamps` says which shine.
-- Whether the row keeps a short glow or fades until a lamp comes on again is the player's answer to the
-  review item lilac-lemur, given for the truck in the game.
+- Whether the row keeps a short glow or fades until a lamp comes on again is judged on the larger truck's
+  own clips.
+
+**When.** It comes with step J of golden-pelican (vehicles at real size), which draws the event vehicles
+that drive at that size, and it waits on no answer. The small drawn truck of today keeps the lamps it has
+and gets no more work, of which the player asked "why is the fire truck modeled on the old model?" (inbox
+#2698 in spry-marten).
 
 **Proposed, not asked for:** two on each side, the assistant's pick for a simpler truck, open to the player's
 overturn.

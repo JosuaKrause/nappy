@@ -13,8 +13,7 @@ before the next one starts)" (inbox #2698).
 
 **Claim.** Both vehicles' lamps are the real ones' in place, number and color, but for what is simplified below, and at the size in the game
 the lamp that is on can be told from its neighbors from each of the eight directions. **Limits.** All but `police-car-two-runs-in-the-game.webp` are
-put together from the pictures and not captured from a run; that one is captured headed one way only. Whether the two runs look right in clips that
-play evenly is the player's to judge and not yet said.
+put together from the pictures and not captured from a run; that one is captured headed one way only.
 
 | File | What it shows |
 |---|---|
@@ -75,8 +74,8 @@ an angle, its inner end ahead.
 https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html) holds safe what flashes no more than three times a second, and
 warns of red flashing above it. It holds safe as well a flash that covers no more than a quarter of a ten-degree field of view, which it estimates as
 341 by 256 pixels of a 1024 by 768 screen: 2.8 in 100 of the screen. All the lamps of a car together, at the play zoom, cover about 0.07 in 100,
-measured on their pictures by `tests/test_vehicle_lamps.gd`, the way that covers the most. The player chose the two runs over the one (inbox #2698)
-after being told of this, and has not yet seen them in a clip that plays evenly. No other lamp on either vehicle comes on more than three times a
+measured on their pictures by `tests/test_vehicle_lamps.gd`, the way that covers the most. The player leaned to the two runs over the one (inbox
+#2698) after being told of this. No other lamp on either vehicle comes on more than three times a
 second: the police car's grille less than one and a half times, the truck's twice. The light stays within two pixels of the lamp.
 
 ## Make it again

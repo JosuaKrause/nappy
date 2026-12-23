@@ -3804,10 +3804,10 @@ off. They run on the vehicle's own clock, so they stand while the game is paused
 blackout leaves them on. One lamp comes on after another, each at once and at full, and fades or glows after its turn (`VehicleLamps`), and they lay no light
 on the street. A lamp that shines keeps its color at dusk and on the darker days, as a lit street lamp does; a dark lens dims with everything else.
 
-**The police car's bar runs two rounds at once, half a round apart, so each of its lamps comes on four times a second.** That is the player's choice over the
-one run (inbox #2698), made knowing that the guidance on seizures from flashing light warns of red that flashes more than three times a second, and open until
-they have seen it in a clip that plays evenly. The same guidance (WCAG 2.3.1) holds safe a flash whose area is under a quarter of a ten-degree field of view,
-which all of a car's lamps together are far under. No other lamp on either vehicle comes on more than three times a second.
+**The police car's bar runs two rounds at once, half a round apart, so each of its lamps comes on four times a second.** Two runs rather than one is the
+player's leaning (inbox #2698), made knowing that the guidance on seizures from flashing light warns of red that flashes more than three times a second. The
+same guidance (WCAG 2.3.1) holds safe a flash whose area is under a quarter of a ten-degree field of view, which all of a car's lamps together are far under.
+No other lamp on either vehicle comes on more than three times a second.
 
 **The traffic pays for its own warning.** The vocabulary's first row is *the entity itself carries
 most of it*, and the traffic is the place that is easiest to miss: the caret is drawn by

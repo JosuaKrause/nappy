@@ -18,8 +18,9 @@ description: The visual danger vocabulary — what may be drawn to signal danger
 - **A mark shows what a thing is projected to net her**, computed on its own source, never a second table.
 - **Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise the exclamation mark; the one exception is the man an unmarked van lets out (the escape van's included, `WarningSpec.by_the_raised_hand_alone()`), who raises neither it nor the doubled caret while his hand is up.**
 - **Every caret is `Sprites.draw_caret()`**: no second hand-drawn chevron.
-- **The lamps on the roof of a vehicle on a call flash, and are no mark** (inbox #2681 in fluffy-chipmunk): they stand on
-  the vehicle, in its own picture, and nothing else that blinks is added by analogy (`docs/EVENTS.md`, "The visual vocabulary").
+- **The lamps of a vehicle on a call flash** (inbox #2681 in fluffy-chipmunk): on its roof, and lower down on its
+  front and its back. *Read as no mark, and as no licence for another thing that blinks* ("Proposed, not asked for"): they stand on the
+  vehicle, in its own picture, and say only that it is on a call (`docs/EVENTS.md`, "The visual vocabulary").
 - **A picture is an asset, never code** (PLAYTEST-29 3): a new symbol is an image file. Three
   symbols are drawn in code today (the caret, the home arrow, the badge's pointer).
 - **Everything the game tells the player reaches them through at least two channels that work
@@ -114,10 +115,11 @@ settled.
 
 ## A lamp shines, and says nothing
 
-**A lit street lamp glows without saying anything about her** (inbox #2655 in silky-bison), as the lamps
-of a vehicle on a call do (inbox #2681 in fluffy-chipmunk), and nothing else does: the street lamp's glass keeps its own color when the day's light dims the city, and a soft warm light lies
+**A lit street lamp glows without saying anything about her** (inbox #2655 in silky-bison): its glass keeps
+its own color when the day's light dims the city, and a soft warm light lies
 on the ground under its head, from half the day's light on. In the escape glass and light are off with the
-power (the same note).
+power (the same note). A lit lamp of a vehicle on a call says nothing about her either; *that nothing besides
+these two glows so* is a reading ("Proposed, not asked for").
 
 *The builder's readings, open to the player's overturn* ("Proposed, not asked for"): a glow has otherwise
 meant one thing, what upsets the baby, so this light is kept unlike the halo on every count.
@@ -423,6 +425,12 @@ picture and layout runs, and the engine's own data before any drawing — is
   rim are lost in it for a while is the orchestrating session's reading of that approval, not put to the player as such.
   The alternatives are an even middle, which moves the loss earlier in the day and not away, and a weak orange light,
   which keeps the pale rims and reads pink and dull, a red cast in a game whose red means danger.
+
+- **The lamps of a vehicle on a call are no mark, and nothing else glows or blinks by analogy to them**: the
+  player said which lamps the real vehicles have and that they flash (inbox #2681 in fluffy-chipmunk). That they are
+  no row of the vocabulary, that nothing else that blinks is added by analogy, and that nothing besides them and a
+  lit street lamp glows without saying anything about her, are the filer's and the builder's readings, open to the
+  player's overturn. The alternative is a row of the vocabulary for the lamps.
 
 - **The amber caret over the man a patrol car lets out counts his stop whole, on every ground**: the
   planners' pick (the record gentle-tapir), open to the player's overturn. The words it extends are
