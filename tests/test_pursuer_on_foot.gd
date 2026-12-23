@@ -789,7 +789,7 @@ const LANE_TO := Vector2i(43, 20)
 ## Where she stands: on the middle of the far sidewalk's tile against the road (two tiles of road from the lane's
 ## row), in the clear stretch between the boxes at tiles 17 to 23 and 34 to 40, 198px past the first box's end. The
 ## patrol first comes inside its notice distance of her 174px short of her, with its body (21px to each end) clear of
-## the first box; and she stands further than 56px (`GiveWay.CAR_ZEBRA_WAIT_RADIUS`) from the second box's near zebra
+## the first box; and she stands further than 76px (`GiveWay.CAR_ZEBRA_WAIT_RADIUS`) from the second box's near zebra
 ## paint, so nobody takes her to want that crosswalk and the car is never held at that box's entry line beside her.
 static func _her_beside_the_lane() -> Vector2:
 	return Vector2(Lattices.up().end_px(1) + 198.0, Lattices.px_at(Vector2(0.0, 22.5)).y)
