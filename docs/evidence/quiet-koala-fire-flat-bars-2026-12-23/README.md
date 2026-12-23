@@ -2,8 +2,8 @@
 
 For the record `docs/decisions/2026-12-23-quiet-koala-quiet-pelican.md` (inbox #2702).
 
-**Claim.** The loops of a burning ground floor's barred window lay the grille that stands flat before the wall, the same
-one the windows themselves have. Nothing else in the fire changed: of the pictures of `art/illustrated/front-fire/`, only
+**Claim.** The loops of a burning ground floor's barred window lay the burnt window's grille, which stands flat before
+the wall, its two middle bars bent by the heat. Nothing else in the fire changed: of the pictures of `art/illustrated/front-fire/`, only
 `window_barred_*` and `window_open_barred_*` differ, and only inside the barred window.
 
 **Limits.** At the game's size the change is slight: between the two captures a color moves by at most 41 of 255, at the

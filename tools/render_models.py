@@ -173,7 +173,7 @@ POLES = "silver-elk-police-drop-the-poles-2026-12-22"
 
 FIRE = "burning-building-fire-2026-12-14"
 FRONT_FIRE = "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"
-# The two burnt fronts of a tile a bay that `drawn.py` and `parts.py` draw over, which are not the game's any more.
+# The two burnt fronts of a tile a bay that `drawn.py` and `parts.py` draw over, which the game does not draw.
 FIRE_DRAWINGS = ("--art", f"{EVIDENCE}/quiet-koala-fire-flat-bars-2026-12-23/drawings")
 
 
