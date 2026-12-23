@@ -779,21 +779,20 @@ const LANE_TOLERANCE := 0.01
 ## How far the car's stop may stand from where the lane's geometry stops it: the rounding of floats.
 const LANE_STOP_TOLERANCE := 0.01
 
-## The lane, on the drawn streets of `StreetMap.full()` (a junction box every fourteen tiles, six
-## tiles across): it starts at the first tile past the box at the map's corner, on the carriageway row of
-## the street at tile row 16, and runs east to the middle of tile 36, over the boxes at tiles 14 to 19 and 28 to 33
+## The lane, on the drawn streets of `StreetMap.full()` (a junction box every seventeen tiles, seven
+## tiles across): it starts at the box at the map's corner, on the carriageway row of
+## the street at tile rows 18 to 23, and runs east to the middle of tile 43, over the boxes at tiles 17 to 23 and 34 to 40
 ## and out the other side, so a car that leaves her field has room to.
-const LANE_FROM := Vector2i(6, 16)
-const LANE_TO := Vector2i(36, 16)
+const LANE_FROM := Vector2i(6, 20)
+const LANE_TO := Vector2i(43, 20)
 
 ## Where she stands: on the middle of the far sidewalk's tile against the road (two tiles of road from the lane's
-## row), in the clear stretch between the boxes at tiles 14 to 19 and 28 to 33, 198px past the first box's end. On
-## streets of 32 px tiles the patrol first comes inside its notice distance of her 174px short of her, with its body
-## (21px to each end) clear of the first box; and she stands 58px short of the second box's near zebra paint, which
-## is just outside the 56px she must be within to be waiting at it (`GiveWay.CAR_ZEBRA_WAIT_RADIUS`), so the car is
-## never held at that box's entry line beside her.
+## row), in the clear stretch between the boxes at tiles 17 to 23 and 34 to 40, 198px past the first box's end. The
+## patrol first comes inside its notice distance of her 174px short of her, with its body (21px to each end) clear of
+## the first box; and she stands further than 56px (`GiveWay.CAR_ZEBRA_WAIT_RADIUS`) from the second box's near zebra
+## paint, so nobody takes her to want that crosswalk and the car is never held at that box's entry line beside her.
 static func _her_beside_the_lane() -> Vector2:
-	return Vector2(Lattices.up().end_px(1) + 198.0, Lattices.px_at(Vector2(0.0, 18.5)).y)
+	return Vector2(Lattices.up().end_px(1) + 198.0, Lattices.px_at(Vector2(0.0, 22.5)).y)
 
 ## The cost of the whole encounter that the lane's geometry gives, worked out apart from the manager from
 ## the lane's distances and speeds and the shape of a field, tick by tick as the manager lands it
@@ -952,8 +951,8 @@ static func _place_along(lane: Array, fraction: float) -> Vector2:
 
 ## The outcome of each lane's four places, read off the drive of every pair on these streets once.
 const _OUTCOMES: Array[Array] = [
-	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.STOPS, Outcome.HELD_AT_THE_LINE],
-	[Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS],
+	[Outcome.STOPS, Outcome.STOPS, Outcome.STOPS, Outcome.HELD_AT_THE_LINE],
+	[Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.STOPS],
 	[Outcome.NO_SIDEWALK, Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.NO_SIDEWALK],
 	[Outcome.STOPS_AFTER_A_BOX, Outcome.STOPS, Outcome.HELD_AT_THE_LINE, Outcome.STOPS_AFTER_A_BOX],
 ]

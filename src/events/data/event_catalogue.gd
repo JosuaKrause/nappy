@@ -239,11 +239,6 @@ func charger_timing() -> ChargerTiming:
 func lattice() -> StreetLattice:
 	return _lattice
 
-## How long a beat along one block is, in tiles: the shorter of a block's two sides, since a row is written before it
-## has a street and its beat may not run on past the block whichever it is on.
-func _a_blocks_footway() -> int:
-	return mini(_lattice.block_size().x, _lattice.block_size().y)
-
 ## A draft of the row called `id`, on these streets.
 func _draft(id: String) -> EventDraft:
 	return EventDraft.new(id, _lattice)
@@ -877,8 +872,8 @@ func _alley_mouse() -> EventDef:
 ## passes that she can **leave** by. A junction box is one (she takes the crosswalk while he is at
 ## the far end of his loop) and a side route off the sidewalk's own side is the other, so he is
 ## friction and stays on the route. A beat that passes neither leaves her nothing but walking
-## through him, and that placement is a wall. His beat of ten tiles against a block of
-## ten tiles is why the first is the ordinary case: a beat runs into a junction unless
+## through him, and that placement is a wall. His beat is as long as the side of the block he
+## walks along, which is why the first is the ordinary case: a beat runs into a junction unless
 ## a closure, a calm zone's absorbed corridor or the map's own margin cuts it short.
 ## `StreetInvalidation._a_pacing_beat_walls_a_sidewalk` decides it, per placement.
 func _homeless_yeller() -> EventDef:
@@ -890,9 +885,10 @@ func _homeless_yeller() -> EventDef:
 	row.warning(WarningSpec.lasting(2.6))
 	# A third of a walking pace: something that shuffles reads as somebody who lives on this
 	# sidewalk rather than somebody crossing it.
-	# A block's footway, ten tiles on the game's streets, walked in about eleven seconds each way: long
-	# enough that where he is now is worth looking at, short enough that it is still *a place he is*.
-	row.route(RouteSpec.at(30.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(_a_blocks_footway()).pacing())
+	# A block's footway, ten tiles on a street running across and twelve on one running up, walked in about
+	# eleven and thirteen seconds each way: long enough that where he is now is worth looking at, short
+	# enough that it is still *a place he is*.
+	row.route(RouteSpec.at(30.0, RouteSpec.Kind.ALONG_STREET).up_to_a_side_of(_lattice.block_size()).pacing())
 	# His pacing route never reaches the end of its path and he carries no `duration`, so he leaves
 	# only when the resistance hands him a note (`EventInstance.leave_for_a_completed_task()`); this
 	# is that departure's speed, not his pacing shuffle. Faster than the shuffle, so the note
@@ -1048,7 +1044,7 @@ func _delivery_van() -> EventDef:
 ## **The question is not "does the meter come down" but "can a whole day's worth of dipping below
 ## `EXCITEMENT_CALM_THRESHOLD` add up to a full sleep meter".** `Baby._update_sleepiness()` only
 ## fills while excitement is under the threshold, at the rate the calm ground's own lot size sets
-## (`Tuning.sleepiness_calm_multiplier()`, 32x for a one-block park), and is otherwise frozen while
+## (`Tuning.sleepiness_calm_multiplier()`, 30x for a one-block park), and is otherwise frozen while
 ## awake, never given back. A dip lasting a few tenths of a second, repeated every seven-second
 ## beat, is worth far more over a whole day than a beat that merely "averages flat" suggests; the
 ## floor is a net sleep gain slow enough to never reach 100% in the allotted time.
@@ -1899,7 +1895,7 @@ func _chatting_mother() -> EventDef:
 	row.warning(WarningSpec.lasting(1.0))
 	# A pram's pace, slower than an ordinary walk and a touch slower than `dog_walker`'s 32, pacing a
 	# block's footway.
-	row.route(RouteSpec.at(26.0, RouteSpec.Kind.ALONG_STREET).up_to_tiles(_a_blocks_footway()).pacing())
+	row.route(RouteSpec.at(26.0, RouteSpec.Kind.ALONG_STREET).up_to_a_side_of(_lattice.block_size()).pacing())
 	row.drawn(2.0, 2)
 	row.hold(HoldSpec.for_seconds(5.0).from(48.0))
 	# **Thought**: none: her field is under the walking decay, and a passer-by is neither to avoid

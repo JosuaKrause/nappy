@@ -31,7 +31,7 @@ extends DawnPhase
 ## `keeps_routes_on_the_run`, `Location.run()`): a route that would leave its street's run is cut
 ## at the far edge of the boxes at its ends (inbox #1460 in silky-lemur), and this is the one setting that holds
 ## it. The rows a unit draws that move are a pacing beat (the man shouting and the chatting mother,
-## 10 tiles from their tile, which from a tile near a street's end runs through the box and on past
+## a block's length from their tile, which from a tile near a street's end runs through the box and on past
 ## it, and is cut) and the alley mouse; the long routes, the dog walker's, the
 ## patrol's and the convoy's, are the director's, which sends those rows ahead of her
 ## (`EventDef.is_sent_ahead()`) and draws none of them by a unit. It holds on a walk whose units

@@ -40,8 +40,11 @@ func _test_straight_on_stops_where_the_street_is_shut_or_ends(t: TestRunner) -> 
 	map.close(Vector2i(corner.x + 1, corner.y + 15))
 	_close(t, HerWay.straight_on(map, her, Vector2.DOWN).length(), 4.5 * Tuning.TILE_SIZE, 16.0,
 			"a closed tile ahead ends the way short of it")
-	var near_the_end := map.tile_to_world(Vector2i(corner.x, corner.y + 19))
-	_close(t, HerWay.straight_on(_street(corner), near_the_end, Vector2.DOWN).length(),
+	# A street of one block's side, so its last tiles are 32 px like the block's.
+	var one_block := FakeStreetMap.new()
+	one_block.lay_a_street(corner + Vector2i(0, 6), Lattices.game().block_size().y, true)
+	var near_the_end := map.tile_to_world(Vector2i(corner.x, corner.y + Lattices.across().period() - 3))
+	_close(t, HerWay.straight_on(one_block, near_the_end, Vector2.DOWN).length(),
 			2.5 * Tuning.TILE_SIZE, 16.0, "so does the end of the street")
 
 ## **In a junction box her line is that of the sidewalk past it**, where she stands on the box's corner square and where she

@@ -261,7 +261,7 @@ const LONG_PARKS_DEAD_ENDS := {Vector3i(9, 4, 1): false, Vector3i(8, 5, 0): true
 ## (`Lattices.the_players_streets()`), found by growing trees with the check in `RouteTree._end_is_clear()` taken out.
 ## About one roll in a thousand does, since a walk seldom keeps to the box's far row, so the case names them and
 ## checks that the way is there: on other streets it fails there and asks for a roll of its own.
-const LONG_PARK_ROLLS: Array[int] = [958, 18]
+const LONG_PARK_ROLLS: Array[int] = [1502, 18]
 
 ## **A route does not take over a way that touches its own park again** (inbox #1950 in lilac-koala, the player:
 ## route calculations stop when they touch a park). A junction where a street ends against the side of a park of two

@@ -233,7 +233,7 @@ func _rows_differing_in_one_setting(definition: EventDef) -> Dictionary:
 ## The route `route` walks at `speed` and is otherwise the same: its kind, its length, whether it
 ## paces and whether it stops where it arrives.
 func _route_at_another_speed(route: RouteSpec, speed: float) -> RouteSpec:
-	var other := RouteSpec.at(speed, route.kind()).up_to_tiles(route.tiles())
+	var other := RouteSpec.at(speed, route.kind()).up_to_a_side_of(Vector2i(route.tiles(false), route.tiles(true)))
 	if route.paces_a_beat():
 		other = other.pacing()
 	if route.parks_where_it_arrives():
