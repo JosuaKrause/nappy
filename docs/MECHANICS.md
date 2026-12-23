@@ -635,10 +635,11 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
    run anybody over and not speeding up times it from its middle instead, so the last of a car's roll to
    a stand beside her, or a queue standing beside her, sets off no horn, and so does one that slow speeding
    up beside her path, a queue car inching into a gap. **And a car nearer her than
-   it would cover speeding up in a horn does not start toward her**: a car standing with her on the road
-   in its way stays standing, sounds its horn once it has stood a horn's length for her and drives off once
-   it has stood two, so it warns her a horn before it moves and never holds its queue for good while she
-   stands there. One whose strike's way does not cover her does not stand for her: a car passing beside
+   it would cover speeding up in a horn does not start toward her**: a car that stands does not set off while its way
+   touches her where she is, or where she walks to within 0.6 s, whoever has the right of way and whatever the light
+   shows (`WayPastHer.may_set_off()`), and one that has not come to its own speed since brakes as hard as it can for
+   somebody who comes back into its way. It stands for as long as she is there: it sounds its horn once it has stood a
+   horn's length for her, for as long again, and so on in turns, and drives off once she is out of its way. One whose strike's way does not touch her does not stand for her: a car passing beside
    her, which may still sound its horn as it passes, or one turning off its line, round or into a side
    street, short of where she stands on it, which is silent. One whose turn swings its strike over her
    beside its line, or brings it back down the other lane at her, stands and sounds as for her in front of
@@ -661,12 +662,12 @@ nose while it drives its route and she stands on the carriageway. Its warning is
 horn (`Tuning.car_horn_time()`), in seconds of its own travel before the strike, said with the same exclamation mark
 over her head, and the doubled red caret is over the car while staying put in its lane would end
 the day. With her on the sidewalk and her pram over the kerb, it stops for her instead. **And it
-gives way where the crowd's cars do**: it stops short of a zebra she is waiting at on any street
-but the main road, and at a red light, and drives on only once she is out of its lane or beyond its
+gives way where the crowd's cars do**: it stops short of a zebra she wants to cross at on any street
+but along the main road, and at a red light, and drives on only once she is out of its lane or beyond its
 warning — so the zebra below stays the safe way over with a patrol on the street too.
 
 **On the main road the light is the contract, and with the power out the horn is.** The spine's
-traffic does not give way at a zebra, so what stands between her and a hard fail there is the length
+traffic does not give way at a zebra (a car that turns onto it does, below), so what stands between her and a hard fail there is the length
 of the side street's green (`tests/test_tuning_fairness.gd`'s signals check). On the last night, after the blackout, the
 lights are dead: a spine junction is negotiated the way a side street's is, and crossing the spine
 is kept by the same two things every other street's carriageway is — the paint and the horn. The
@@ -685,11 +686,19 @@ kerb read from her side. See "How a car turns".
 
 ### The zebra is a negotiation
 
-Traffic **gives way** at a crossing somebody is waiting at: a car looks `CAR_ZEBRA_SIGHT`
+Traffic **gives way** at a crossing to somebody who plainly wants to cross there: a car looks `CAR_ZEBRA_SIGHT`
 (200 px) ahead, which is nearly four times the 53 px it needs to stop from top speed. The
 margin is the point — the slowing has to be *visible from the kerb*, because a player deciding
 whether to step off needs to see the car slowing rather than discover afterwards that it would
 have.
+
+**Being near is not wanting to cross** (`CrosswalkWish`). She is waited for while she is on the road at
+the crosswalk, for as long as she is there; while she walks toward it from beside it; and standing at
+the curb at its end, on the half of the sidewalk against the road, for `HOLDS_SECONDS` (5 s). After that the
+traffic goes on past her for `GOES_SECONDS` (6 s) and then waits again, so somebody who only stands there
+holds no car for good, and she is let across a few seconds later without stepping out in front of
+one. Having crossed, she is not waited for at the far curb. Standing against the wall, a few steps along
+the block or walking away, she holds nobody.
 
 So the crossing is the safe way over and jaywalking is the fast way over, which is the choice the
 zebra exists to offer.
@@ -699,20 +708,42 @@ car stopped wherever the curve ran out — with four times the room it needs, mo
 and says nothing about not stopping on the paint. Both halves of that are the same missing thing:
 somewhere to stop.
 
-Three rules, and they are separable:
+The rules, and they are separable:
 
-- **The target is the stop line**, `CAR_STOP_LINE_SETBACK` before the near edge of the zebra.
-  Measured to the car's centre, so its nose ends up a few pixels clear of the paint.
+- **A car asks one question of the way it will drive** (`WayPastHer`, asked of `DrivenWay`): could she touch it at a place
+  of its way before it could stand there? Its way is where its whole body goes from here on: its lane, or the straight up
+  to its turn, the arc and the lane it lands in, until it is past her. She is asked for on the ground she may go over
+  (`CrosswalkWish.crossings()`): the crosswalks near her, and while she is on that road the road up to 56 px beside the paint
+  to either side, so a corner she cuts is hers too. So a car that turns owes her the crosswalk it turns onto and the
+  one it turns off over, and not the one straight past the junction, where it never comes.
+- **Whether she has the right there is a fact about her and her light, not about the car.** Over an ordinary street she
+  always has it. Over the main road she has it from her green, and a car that is still driving counts the seconds until
+  then, so it slows before the change and not at it. With the power out she has it only against a car that turns onto the
+  main road: what drives along it owes her its horn alone. **Once she is on a road with the right, she keeps it until she
+  is at a curb**, through amber and red, so she can stand on the main road and hold it.
+- **It drives no faster than it can stand from in the least time she needs to touch it**, at a run, at whatever
+  angle, her body and her stroller counted (`HerGround`, `VehicleTouch`), until its tail is past her. It goes by at a crawl
+  (`CarStrategy.CRAWLS_AT`, 30 px/s) or not at all. So the lane beside her passes the slower the nearer she stands to the
+  road, and the far one faster. Against the wall she holds nobody, and the cars beside her still slow down a little. **If
+  she steps out in front of it, it stops where it is, on the paint too**, and goes on once she is out of its way. A car that
+  stands on the paint for a moment is the lesser fault: the other way is a car that reaches her with no warning she could use.
+- **Where she wants to cross ground on its way, it waits before the junction** (`WayPastHer.holds_before_the_junction()`), at
+  its line, which is also the near crosswalk's, and gives the junction up meanwhile: one car standing in the
+  box stops every street that meets in it, and then the junctions their queues reach back to. One already in the box goes
+  on past her while she only stands at the curb, and stands short of the ground she walks over, or where it is, when she
+  steps out. A car too fast to hold at the line drives on at its pace.
+- **Where a light decides, standing at the curb is no wish to cross**, at the side street's crosswalk of that corner as well
+  as the main road's: her light tells her when. Walking to the road and being on it are.
+- **Where her stroller, turned to the road, would be in a car's way, that lane waits for as long as she stands there**, at the
+  very edge of the curb, over the main road from her green on. She looks like somebody about to cross.
 - **The approach is shaped by `CAR_ZEBRA_APPROACH_BRAKE`, not by `CAR_BRAKE`.** The gentle rate
   is what makes the easing begin as the crossing comes into sight; `CAR_BRAKE` stays in reserve
   for the emergency. Shaping it with the hard brake makes the onset of braking and the commit
   point the same instant, and then no car ever stops at all.
-- **A car too close to stop commits and clears the crossing.** Measured against the *paint*
-  rather than the line: overrunning into the setback is a car stopped a little close, and
-  overrunning onto the zebra is the thing being prevented. Since sight is four times the
-  braking distance, this only ever fires for somebody who stepped up after the car had
-  committed, never for a player already waiting — and there the horn is the contract rather
-  than the brake.
+- **An event car asks the same, once a step** (`EventCarDriving`): it stands at once from any speed, so its pace is all or
+  nothing.
+- **In a crowded junction the standing cars are asked in turns** (`Crowd.MOST_ASKED`): every car that drives is asked every
+  tick, and one that stands may keep its answer for a few ticks, so it stands that much longer.
 
 Why it matters more than tidiness: the painted carriageway is one of the two things standing in
 for a telegraph in the traffic fairness contract. A car halted on the zebra cannot hurt anybody

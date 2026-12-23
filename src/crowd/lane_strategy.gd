@@ -343,3 +343,16 @@ func is_clear_of_crossing_traffic() -> bool:
 ## stands in.
 func has_room_here() -> bool:
 	return true
+
+## The crowd worked out what she means to it on its way this tick (`WayPastHer`). Nothing, for a kind that is no danger to
+## her.
+func be_told_of_her(_answer: WayPastHer) -> void:
+	pass
+
+## What she means to it on its way, as it was last told: nothing, for a kind that is no danger to her.
+func past_her() -> WayPastHer:
+	return WayPastHer.new()
+
+## What she means to it on the way it will drive from here: nothing, for a kind that is no danger to her.
+func way_past(_her: HerOnTheStreet) -> WayPastHer:
+	return WayPastHer.new()
