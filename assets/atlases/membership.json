@@ -8749,7 +8749,7 @@
       ]
     },
     "vehicle_delivery_and_moving": {
-      "lifetime": "taken by nothing: nothing draws these until step K of golden-pelican's plan does, which holds this page for every day, since the delivery van parks from day 1; the moving vans of act I, from day 1 too, share it, since alone their pictures pack too loosely",
+      "lifetime": "taken by nothing: nothing draws these until step I of golden-pelican's plan does, which holds this page for every day, since the delivery van parks from day 1; the moving vans of act I, from day 1 too, share it, since alone their pictures pack too loosely",
       "padding": "transparent",
       "consumers": [
         "src/events/data/vehicle_kit.gd"
@@ -8790,7 +8790,7 @@
       ]
     },
     "vehicle_ice_cream_truck": {
-      "lifetime": "taken by nothing: nothing draws these until step K of golden-pelican's plan does, which holds this page from day 2, when the ice cream truck first parks",
+      "lifetime": "taken by nothing: nothing draws these until step I of golden-pelican's plan does, which holds this page from day 2, when the ice cream truck first parks",
       "padding": "transparent",
       "consumers": [
         "src/events/data/vehicle_kit.gd"
@@ -8833,7 +8833,7 @@
       ]
     },
     "vehicle_repair_van": {
-      "lifetime": "taken by nothing: nothing draws these until step K of golden-pelican's plan does, which holds this page from day 2, when the repair van first parks",
+      "lifetime": "taken by nothing: nothing draws these until step I of golden-pelican's plan does, which holds this page from day 2, when the repair van first parks",
       "padding": "transparent",
       "consumers": [
         "src/events/data/vehicle_kit.gd"
@@ -8954,7 +8954,7 @@
       ]
     },
     "vehicle_backing_truck": {
-      "lifetime": "taken by nothing: nothing draws these until step K of golden-pelican's plan does, which holds this page from day 3, when the truck first backs across a sidewalk",
+      "lifetime": "taken by nothing: nothing draws these until step I of golden-pelican's plan does, which holds this page from day 3, when the truck first backs across a sidewalk",
       "padding": "transparent",
       "consumers": [
         "src/events/data/vehicle_kit.gd"
@@ -9044,7 +9044,7 @@
       ]
     },
     "vehicle_riot_van": {
-      "lifetime": "taken by nothing: nothing draws these until step K of golden-pelican's plan does, which holds this page from day 10, the night of the raid",
+      "lifetime": "taken by nothing: nothing draws these until step I of golden-pelican's plan does, which holds this page from day 10, the night of the raid",
       "padding": "transparent",
       "consumers": [
         "src/events/data/vehicle_kit.gd"
