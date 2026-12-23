@@ -2,19 +2,21 @@
 
 The player accepted all six movers of the clip, and said "all the other ones can just keep looping" and "the light flip we can randomly let it happen" (inbox #2687 in azure-sparrow; the clip's record is `tools/decisions.sh busy-goose`).
 
-**Built.** `WindowDeal` picks, after the rooms are dealt, some of them for a television's light, a pot, a shadow on the shower's curtain, a cat, curtains at an open sash, or a light that goes on and off. `RoomRunner` runs those in view, one node each over the front, and asks the house every frame what is seen there. `docs/CITY.md`, "What moves behind the windows", says how it works.
+**Built.** `WindowDeal` picks, after the rooms are dealt, some of them for a television's light, a pot, a shadow on the shower's curtain, a cat, curtains at an open sash, or a light that goes on and off. `RoomRunner` runs those in view, one node each over the front, and asks the house every frame what is seen there. `docs/CITY.md`, "What moves behind the windows", says how it works. `--daylight SHARE` starts a day with that share of its light left, so that dusk can be looked at at once.
 
 **Decided here, open to overturning:**
-- **Nothing moves behind a ground floor's bars, a fire escape's landing or a tall window.** Each needs every frame again from its own model.
-- **The television is in the one home that has it, the cat and the curtains in the other**, whose rooms have them; the pot and the shower are rendered for both homes, since with one home's alone most streets had nothing.
-- **A room where something moves is lit all day.** One window in eight is lit in full day, so nearly nothing would move before dusk.
-- **Each kind once in a house at most, and the kinds of a first bay are not those of a last one.** So two of a kind are never beside each other, without a house knowing its neighbor. The share of the light's rooms is a half.
-- **The light changes a room of its own, never one with a loop**, and lays the glass of the window's other picture over it. When dusk turns that light on, it is on, and changes anew from there.
+- **One room with a loop to five windows of a house, floor by floor**, so that a street of houses shows two to four at once, and never two of a kind beside or over each other, two houses wall to wall included. Which kind is dealt is the one the house has least of.
+- **A room picked to move may be another of its kind**: a kitchen becomes the one with the stove, a bathroom the one where somebody showers, a living room the one with its television on. How many kitchens, bathrooms, living rooms and bedrooms there are stays as it was. So a house may show other windows than in the pictures the player accepted in #2638; what they accepted there is the rooms and their variety.
+- **At most six rooms run at once**, those on the screen first. The others stand as the front has them.
+- **On the ground floor it moves behind the bars, and in both homes of a floor**, each with frames of its own, 198 pictures in all. **Nothing moves behind a fire escape's landing or in a tall window**, which would need every frame again for few windows. The cat is in the one home that has it.
+- **A room where something loops is lit all day.** One window in eight is lit in full day, so nearly nothing would move before dusk.
+- **The light changes a room of its own, never one with a loop**, in half the houses, and lays the glass of the window's other picture over it. When dusk turns that light on, it is on, and changes anew from there.
+- **The time of it all begins at another moment in each city.** The houses round her home are the same in every run, and with one beginning their light went on in the same second each time.
 - **Its time stands still behind the title**, where the city's own clock runs on.
-- **The page is the city's own** (`moving_rooms`): 81 small pictures, 110 kB on the graphics card, taken while the boot loads and given back with the city, where every other page of a day is held for the process.
+- **The page is the city's own** (`moving_rooms`), taken while the boot loads and given back with the city, where every other page of a day is held for the process.
 
-**Measured.** With one mover a house, at most, most places had none. With the rule above, of 630 places in 45 cities (14 of the developer's spawn targets each) 139 have a room that moves in view, 22 have two or more, and the fullest has four. That is fewer than the two to four a full screen of houses the entry had in mind; many of those places are parks and squares, with few fronts.
+**Measured** (`tests/probes/busy_goose_moving_rooms_in_view.gd`): of 2346 places on the sidewalks of six cities with at least eight windows of houses in view, 77 in 100 have two to four rooms with a loop in view, 17 one, 5 none and 1 more; where twelve windows or more are in view, 87 in 100 have two to four. Counted by windows, of which a television has two, it is 75 in 100.
 
-**Cost, in the game** at a street with four windows in view (`--seed 4 --day 2 --spawn arterial --frame-record --after 20`, twice in turn with nothing let move, medians, the machine at a load of 11): 97 and 98 draw calls in a frame beside 95, and a frame of 24.9 ms both times beside 25.6 and 25.1, so the time is lost in the noise.
+**Cost, in the game** at a street with five such rooms in view (`--seed 35 --day 2 --spawn arterial --daylight 0.05 --frame-record --after 20`, twice in turn with nothing running, medians, the machine at a load of 12): 93 draw calls in a frame beside 90, and a frame of 19.2 and 21.6 ms beside 28.0 and 22.0, so the time is lost in the noise. The page takes 336 kB on the graphics card.
 
-**Rejected:** houses taking turns along a row, each with three of the kinds: it took half the rooms away. Dealing more kitchens with a stove or bathrooms with a tub so that more moves: it would change the rooms the player has accepted.
+**Rejected:** each kind once in a house at most, and other kinds in its first bay than in its last, so that no house needs to know its neighbor: it left most streets with one such room or none. Upper floors alone: 63 places in 100 had two to four. Houses taking turns along a row, each with three of the kinds: it took half the rooms away.

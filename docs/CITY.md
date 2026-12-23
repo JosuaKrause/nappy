@@ -3093,10 +3093,11 @@ Top-down camera with a fake vertical extrusion:
     rooms, so a house is the same each day: one room with a loop to so many windows (`RoomMoves.WINDOWS_TO_A_ROOM`), on every
     floor, the ground floor behind its bars too, but never behind a fire escape's landing or in a tall window, and never two of a
     kind beside or over each other, not even in two houses wall to wall. Such a room may be another of its kind than it would be
-    with nothing moving, a kitchen the one with the stove; how many kitchens a house has stays. A room with a loop is lit all day.
+    with nothing moving, a kitchen the one with the stove; how many kitchens a house has stays. A room with a loop is lit all day. The power station and the front yards beside her steps have no rooms.
     `RoomRunner` has a node over the front for each such window in view, for at most `MOST_ROOMS` rooms with a loop at once. **Whatever else happens to the window wins**
     (`Building.seen_moving_in()`): boards, broken panes, soot, dusk turning a light on; with the power out all are dark and still.
-    Its time stands still in the pause and behind the title.
+    Its time stands still in the pause and behind the title, and begins at another moment in each city (`RoomRunner.begins_in()`), since
+    the houses round her home are the same in every run.
   - **A shop takes two bays** and stands on every complete pair of a `COMMERCIAL` front. Each front samples the kinds of goods
     in seeded, shuffled groups, each once before any repeats, and keeps its order for the run; it is under an awning or under a
     board with lamps, and shut or boarded up as the city degrades.

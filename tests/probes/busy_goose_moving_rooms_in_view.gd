@@ -37,6 +37,8 @@ func run(t: TestRunner) -> void:
 		var windows: Array[Vector2] = []
 		var moving: Array[Seen] = []
 		for house in city.buildings():
+			if house.is_power_station() or house.is_a_front_yard():
+				continue
 			_read(house, windows, moving, kinds, shown)
 		for street in map.street_segments():
 			var tiles := map.lattice().street_rect(street.a, street.horizontal)
