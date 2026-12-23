@@ -484,7 +484,9 @@ commands that render its pictures with these wheels, and the captures of it in t
 A vehicle that lets somebody out opens a door for them where it is in view. `VehicleDoor` is the one rule: which door the fire
 truck, the police car, the riot van and the unmarked van have for the way they head, which picture of it shows, when whoever
 goes through it is outside and where they stand then. A door on hinges is shut or open; a sliding one takes 0.15 seconds in
-three pictures. The two vans slide a side door on a street running across. On one running up that side is seen edge on, so
+three pictures. It begins to shut in the picture in which whoever got out is first seen outside,
+so it is shut before they run or walk off (a `VehicleDoor.Passage` follows each opening on the clock that draws it), and two who get out of one door are there together,
+side by side and clear of each other's raised hand. The two vans slide a side door on a street running across. On one running up that side is seen edge on, so
 heading up the screen their two back doors open, and heading down it the van hides them and there is no picture. A door is a
 patch laid over the shut vehicle, wheels and all. The two firefighters in front of the fire truck are a patch too, in every
 heading one sees them in, and wear what those outside wear.
