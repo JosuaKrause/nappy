@@ -6,6 +6,8 @@
 
 **The low hedge** round a square stops her as the high one does and has its ways in near the middle of a side (plan-2, sections 1 and 2), so a route to such a square ends at a way in by feathery-hawk's rule for a hedged calm area. That rule's table has a quiet square as open all round, which holds for a square with no hedge. That the low hedge stops her is the plan's, not the player's words.
 
+**What gives way:** feathery-hawk's plan picks, open to the player's overturn (its section 11), "No woods and no quiet squares get a hedge; the player said parks." For quiet squares the low hedge replaces that pick, on the player's yes to the four pictures, the fourth of which has it: "parks look good" (inbox #2672 in round-heron).
+
 **Waits for:** the benches, trees and people, and large parks and hedges switched on (feathery-hawk's step 8, with tiny-finch).
 
 **Proposed, not asked for:** that the two kinds of calm place are laid by the parks' rule at all.

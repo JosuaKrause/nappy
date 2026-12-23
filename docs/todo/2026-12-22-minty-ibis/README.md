@@ -25,7 +25,7 @@ priority: now
 - The paved quiet square: [quiet-squares-and-woods.md](quiet-squares-and-woods.md).
 - The two long shapes: tiny-finch's steps make parks of those sizes, and the paths item lays them, a narrow one with the swings alone.
 
-The parks look as the four in the pictures once large parks and hedges are switched on (plan-2, section 3).
+By the order of building (plan-2, section 3), the open park looks as pictured once the bodies item is in (in today's sizes), the fountain garden once large parks and hedges are switched on, the paved quiet square after its own item and the pond garden once the pond is in.
 
 **What other entries hold, and what this one brings forward.**
 - spotted-moose (where the new things of the streets and the parks stand), steps 19a to 19e: one owner of a park's things (19a); park lamps, bins and gateposts (19b); benches and the park's people on them (19c); flower beds and the playground's slide, seesaw and sandbox, which need a sand larger than 3 by 3 tiles (19d); where the parks' trees stand (19e). They are built here, once, all but the gateposts, which go with the hedge. 19a waits there for the hedges; here it does not. Its 1 to 3 benches a park is 3 in a small park and 6 to 12 in one of four blocks here.
