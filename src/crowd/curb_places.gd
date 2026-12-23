@@ -5,14 +5,14 @@ extends RefCounted
 ##
 ## **A curb has places, so that who waits there stands beside the others and is no wall.** The sidewalk that comes to the
 ## curb has two lanes, and a place is in the line of one of them: two at the curb, two a step behind, and any more behind
-## the corner. So the middle of the sidewalk stays free toward the crosswalk, and the main road's own sidewalk stays free
-## behind the ones who stand (`tests/test_wait_at_the_curb.gd` holds both to her width).
+## the corner. Along the main road they stand **between the lines its own sidewalk is walked on**: the first ones halfway
+## from its curb lane to its middle, the next halfway from its middle to its wall lane. So whoever walks along the main
+## road passes them in his lane, and she in its middle, touching nobody, and the middle of the crossing street's sidewalk
+## stays free toward the crosswalk (`tests/test_curb_places.gd` holds all three).
 ##
 ## A place is given back on every way out through `give_back()`, and `empty()` gives all of them back with the day.
 
-## How far from the curb the first ones stand, in px, and how much further each row behind them: beside the light's post,
-## which stands 6 px from the curb and would hide somebody behind it.
-const FRONT := 15.0
+## How much further each row behind the corner stands than the one before it, in px.
 const ROW := 22.0
 ## How far behind the corner, off the main road's own sidewalk, the first of those stands whom the corner has no place for.
 const BEHIND_THE_CORNER := 14.0
@@ -31,6 +31,8 @@ var _east: float
 ## How wide its sidewalk is, in px, and how far from the curb a place is taken.
 var _corner: float
 var _reach: float
+## How far from the curb the rows at the corner stand, in px.
+var _rows := PackedFloat32Array()
 ## The two sidewalks of a street that crosses it: the first lane of the southern one, both lanes of each, and the line each
 ## lane is walked on, from the street's low edge, in px.
 var _south: int
@@ -49,6 +51,11 @@ func _init(map: CityMap, signals: TrafficSignals) -> void:
 	_west = street.middle_px(_main) - street.road_px() * 0.5
 	_east = street.middle_px(_main) + street.road_px() * 0.5
 	_corner = street.sidewalk_px()
+	var lanes_up := street.sidewalk_lanes()
+	var by_the_curb := _west - CrowdLanes.walker_lane_centre(street, _main, street.curb_lanes()[0], lanes_up)
+	var by_the_wall := _west - CrowdLanes.walker_lane_centre(street, _main, lanes_up[0], lanes_up)
+	for row in CORNER_ROWS:
+		_rows.append(lerpf(by_the_curb, by_the_wall, (row + 0.5) / CORNER_ROWS))
 	_reach = stop_before_the_curb((ROWS - 1) * 2) + ROW
 	var crossing := _lattice.streets(false)
 	var lanes := crossing.sidewalk_lanes()
@@ -121,12 +128,13 @@ static func file_of(place: int) -> int:
 func stop_before_the_curb(place: int) -> float:
 	var row := floori(place / 2.0)
 	if row < CORNER_ROWS:
-		return FRONT + ROW * row
+		return _rows[row]
 	return _corner + BEHIND_THE_CORNER + ROW * (row - CORNER_ROWS)
 
 ## **Takes the first free place** for `who`, `within` px from the curb, whose own lane is `file`: the row nearest the curb,
 ## and in it their own lane first. One behind the corner only while the corner is full. `NONE` where no place is left that
-## they can still come to.
+## they can still come to: one they are past already is none, but for the first row, which is a step back for who is on his
+## way out as the light turns red.
 func take(who: int, curb: Vector3i, file: int, within: float) -> int:
 	var places := _places_at(curb)
 	var corner_is_full := true
@@ -140,7 +148,7 @@ func take(who: int, curb: Vector3i, file: int, within: float) -> int:
 				corner_is_full = false
 				if within > _corner:
 					continue
-			if stop_before_the_curb(place) <= within:
+			if row == 0 or stop_before_the_curb(place) <= within:
 				places[place] = who
 				_taken[curb] = places
 				return place
@@ -176,26 +184,6 @@ func _is_taken_between(curb: Vector3i, file: int, from_row: int, to_row: int) ->
 		if places[row * 2 + file] != 0:
 			return true
 	return false
-
-## Whether somebody stands at the curb in the way of a walker of the main road's own sidewalk: `lane` is theirs of the main
-## road, `along_tile` the tile up or down the map.
-func stands_in_the_way(lane: int, along_tile: int) -> bool:
-	if _taken.is_empty():
-		return false
-	var curbs := _lattice.streets(true).curb_lanes()
-	var side := curbs.find(lane)
-	var crossing := _lattice.streets(false)
-	var offset := crossing.offset_at(along_tile)
-	if side < 0 or offset < 0 or crossing.is_road(offset):
-		return false
-	var first := 0 if offset < crossing.road_start() else _south
-	var curb := curb_of(crossing.index_at(along_tile), 1.0 if side == 0 else -1.0, first)
-	var file := offset - first
-	return file < 2 and _taken.has(curb) and _taken[curb][file] != 0
-
-## Whether a street running up the map is the main road.
-func is_the_main_road(corridor: int) -> bool:
-	return corridor == _main
 
 func _places_at(curb: Vector3i) -> PackedInt64Array:
 	if _taken.has(curb):

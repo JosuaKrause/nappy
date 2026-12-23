@@ -158,9 +158,8 @@ var _body_detour_held := false
 var _yield_hurry := false
 var _yield_left := 0.0
 
-## The main road's curbs as this crowd stands at them, and what this walker does there while the light for people on foot
-## is red: none for a walker whose crowd hands no curbs, as one built by hand.
-var _curbs: CurbPlaces = null
+## What this walker does at the main road's curb while the light for people on foot is red: none for a walker whose crowd
+## hands no curbs, as one built by hand.
 var _at_the_curb: WaitAtTheCurb = null
 
 ## **What today puts down in a walker's way**, the map's blocked record as a walker of the crowd
@@ -223,7 +222,6 @@ func door_is_shut(key: Vector3i) -> bool:
 ##
 ## Overrides LaneStrategy.use_curbs.
 func use_curbs(curbs: CurbPlaces, gap: GapInTheTraffic) -> void:
-	_curbs = curbs
 	_at_the_curb = WaitAtTheCurb.new(_mover, curbs, gap, WaitAtTheCurb.heeds_the_light(_rng.seed), _rng.seed)
 
 ## The clocks on a sidestep and a yield run down. A bump's own sidestep runs out on its clock; one
@@ -1098,8 +1096,7 @@ func _body_scan_tiles() -> int:
 func _step_around_a_body(here: Vector2i) -> void:
 	if _at_the_curb != null and _at_the_curb.keeps_his_line():
 		return
-	var past_a_curb := _curbs != null and _lane.is_vertical() and _curbs.is_the_main_road(_lane.corridor_index())
-	if not _map.has_solid_bodies() and not past_a_curb:
+	if not _map.has_solid_bodies():
 		_stop_going_round_a_body()
 		return
 	var along_tile := here.y if _lane.is_vertical() else here.x
@@ -1108,16 +1105,14 @@ func _step_around_a_body(here: Vector2i) -> void:
 	var lane := _lane.lane_index()
 	var base := street.start_of(_lane.corridor_index())
 	var best := lane
-	var best_clear := _open_tiles_ahead(base + lane, along_tile, _lane.is_vertical(), _lane.direction(),
-			lane if past_a_curb else -1)
+	var best_clear := _open_tiles_ahead(base + lane, along_tile, _lane.is_vertical(), _lane.direction())
 	if best_clear > WALKER_BODY_SIDESTEP_TILES:
 		_stop_going_round_a_body()
 		return
 	for lane_offset in _footway_of(street, offsets, lane):
 		if lane_offset == lane:
 			continue
-		var clear := _open_tiles_ahead(base + lane_offset, along_tile, _lane.is_vertical(), _lane.direction(),
-				lane_offset if past_a_curb else -1)
+		var clear := _open_tiles_ahead(base + lane_offset, along_tile, _lane.is_vertical(), _lane.direction())
 		if clear > best_clear:
 			best = lane_offset
 			best_clear = clear
@@ -1185,17 +1180,13 @@ func _sidewalk_after_a_turn(vertical: bool, corridor: int, direction: float) -> 
 ## own along position as the first — `0` when it is standing on a body, `_body_scan_tiles() + 1` when
 ## the lane is clear as far as this looks. Capped rather than run to the end of the street: the
 ## answer is only ever compared with another lane's and with the distance a sidestep begins at.
-##
-## `past_the_curbs` is the lane of the main road's sidewalk it is, or -1: there somebody who waits at a curb for the light
-## takes the tile they stand on too, so whoever walks along the main road goes round behind them.
-func _open_tiles_ahead(cross_tile: int, from_along: int, vertical: bool, direction: float, past_the_curbs := -1) -> int:
+func _open_tiles_ahead(cross_tile: int, from_along: int, vertical: bool, direction: float) -> int:
 	var step := signi(int(direction))
 	var scanned := _body_scan_tiles()
 	for i in range(0, scanned + 1):
 		var at_along := from_along + step * i
 		var tile := Vector2i(cross_tile, at_along) if vertical else Vector2i(at_along, cross_tile)
-		if not _walker_lane_is_open(tile) \
-				or past_the_curbs >= 0 and _curbs.stands_in_the_way(past_the_curbs, at_along):
+		if not _walker_lane_is_open(tile):
 			return i
 	return scanned + 1
 

@@ -33,13 +33,19 @@ func _test_she_has_room_between_and_behind_them(t: TestRunner, map: CityMap, lig
 	var curbs := CurbPlaces.new(map, lights)
 	for sidewalk: int in [0, 1]:
 		var apart := curbs.line(2, sidewalk, 1) - curbs.line(2, sidewalk, 0)
-		t.check(apart - 2.0 * (THEIRS + WaitAtTheCurb.APART.y) >= HER,
+		t.check(apart - 2.0 * (THEIRS + WaitAtTheCurb.APART) >= HER,
 				"she goes through between two who stand at the curb (%.0f px from one to the other)" % apart)
-	var all := _places(map, lights, 4, curbs.corner_px())
-	var furthest := 0.0
-	for place in all:
-		furthest = maxf(furthest, curbs.stop_before_the_curb(place) + WaitAtTheCurb.APART.x)
-	t.check(curbs.corner_px() - furthest - THEIRS >= HER, "and behind all who stand at the corner, along the main road")
+	# Along the main road, whoever walks in a lane of its sidewalk or down its middle passes them and touches nobody.
+	var street := map.lattice().streets(true)
+	var main := map.main_road_corridor()
+	var curb_x := street.middle_px(main) - street.road_px() * 0.5
+	var lanes := [0, 1].map(func(lane: int) -> float:
+		return curb_x - CrowdLanes.walker_lane_centre(street, main, lane, street.sidewalk_lanes()))
+	for off: float in [lanes[0], lanes[1], (lanes[0] + lanes[1]) * 0.5]:
+		for place in _places(map, lights, 4, curbs.corner_px()):
+			var stands := curbs.stop_before_the_curb(place)
+			t.check(absf(stands - off) >= Crowd.BUMP_RADIUS,
+					"somebody %.0f px from the curb is passed %.0f px from it" % [stands, off])
 	# With the corner full, the next ones stand off it.
 	var full := CurbPlaces.new(map, lights)
 	var curb := CurbPlaces.curb_of(2, 1.0, 0)

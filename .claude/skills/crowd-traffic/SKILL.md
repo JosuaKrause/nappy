@@ -193,7 +193,8 @@ slot handed back in only the expected case is a leak with a picture on it.
 **A place at the main road's curb is the same kind of slot** (`CurbPlaces`, taken by `WaitAtTheCurb` while the
 light for people on foot is red, inbox #2693 in azure-sparrow), and every way out gives it back through one
 function, `WaitAtTheCurb.let_go()`: the green, a turn round the corner, a recycle. Its places are laid so that
-she has room to go between and behind who stands there; `tests/test_curb_places.gd` holds that against her width.
+she has room to go between who stands there, and between the lines the main road's own sidewalk is walked on, so that
+nobody has to go round them; `tests/test_curb_places.gd` holds both.
 
 ## A rig that steps the parts is not running the whole
 

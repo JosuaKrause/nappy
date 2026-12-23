@@ -2674,9 +2674,10 @@ is loud, and the reason a park is quiet.
   by first, and stands at the curb until then. It asks where each car is, how fast it goes, how near its leader is and
   whether it turns, once, before the first step, for the line he stands on and his pace; so he keeps both until he is
   over, and goes round nobody on the road. **Who stands has a place** (`CurbPlaces`): one in each lane of the sidewalk at the curb, one
-  behind each of them, and any more behind the corner, so the middle of the sidewalk stays free toward the crosswalk and
-  the main road's own sidewalk free behind them, each wider than she is; somebody walking along the main road goes round
-  behind them. For her, along the main road, they stand clear of her line, a step back from the curb or nearer it, and
+  behind each of them, and any more behind the corner, so the middle of the sidewalk stays free toward the crosswalk.
+  Along the main road those at the corner stand between the lines its sidewalk is walked on, halfway from its curb lane to its middle and from its
+  middle to its wall lane, so whoever walks along it passes them in his lane and she passes them down its middle. For her, along
+  the main road, they stand clear of her line, a step back from the curb or nearer it, and
   come back to their places; for her on her way to the curb they step to the side; never onto the road. With the lights dark nobody waits, and
   the cars ask nothing of who stands at a curb, as they ask nothing of any walker.
 - **Density is per corridor, not uniform.** Each corridor has a busyness seeded from the

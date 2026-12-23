@@ -28,7 +28,7 @@ func run(t: TestRunner) -> void:
 	_test_a_car_that_comes_up_to_a_slow_one_is_not_past(t)
 	_test_two_stand_apart(t)
 	_test_one_who_waits_makes_room_for_her(t)
-	_test_who_walks_along_the_main_road_goes_round_them(t)
+	_test_who_walks_along_the_main_road_passes_them_in_his_lane(t)
 	_test_one_pushed_from_behind_stays_off_the_road(t)
 
 ## The first seed from `from` on whose walker heeds the light, or does not.
@@ -78,7 +78,7 @@ func _test_one_who_heeds_it_waits_for_green(t: TestRunner) -> void:
 	var crowd := _crowd(t, lights)
 	var walker := _walker(crowd, true, 60.0)
 	_run_for(crowd, 6.0)
-	t.check(_short(walker) > 0.0 and _short(walker) < CurbPlaces.FRONT + WaitAtTheCurb.APART.x + 1.0,
+	t.check(absf(_short(walker) - _curbs.stop_before_the_curb(0)) <= WaitAtTheCurb.THERE,
 			"they stand at the curb (%.1f px short of it)" % _short(walker))
 	t.check(walker.velocity() == Vector2.ZERO, "and do not move")
 	var stood := walker.position
@@ -192,7 +192,7 @@ func _test_a_car_that_comes_up_to_a_slow_one_is_not_past(t: TestRunner) -> void:
 		free_crowd(crowd)
 
 func _test_one_who_waits_makes_room_for_her(t: TestRunner) -> void:
-	for off: float in [16.0, 40.0]:
+	for off: float in [12.0, 16.0, 40.0, 66.0]:
 		var crowd := _crowd(t, FakeWalkLight.new(_map))
 		var waits: Array[CrowdAgent] = [_walker(crowd, true, 25.0, 0, 1), _walker(crowd, true, 55.0, 1, 50), _walker(crowd, true, 75.0, 0, 90)]
 		_run_for(crowd, 3.0)
@@ -209,7 +209,7 @@ func _test_one_who_waits_makes_room_for_her(t: TestRunner) -> void:
 		t.check(nearest > Crowd.BUMP_RADIUS, "she walks past them %.0f px from the curb and touches nobody (%.0f px)" % [off, nearest])
 		_run_for(crowd, 2.0)
 		for who in waits.size():
-			var is_back := waits[who].position.distance_to(stood[who] as Vector2) < WaitAtTheCurb.TOO_FAR
+			var is_back := waits[who].position.distance_to(stood[who] as Vector2) < 1.0
 			t.check(is_back and waits[who].velocity() == Vector2.ZERO, "and they stand where they stood")
 		free_crowd(crowd)
 
@@ -222,25 +222,27 @@ func _test_two_stand_apart(t: TestRunner) -> void:
 	t.check(one.steering_added_to(Vector2.ZERO) == Vector2.ZERO and other.steering_added_to(Vector2.ZERO) == Vector2.ZERO,
 			"and have come to their places, so nobody is drawn stepping to a side")
 	t.check(absf(one.position.y - other.position.y) > 28.0, "the second beside the first (%s, %s)" % [one.position, other.position])
-	t.check(absf(one.position.x - other.position.x) <= WaitAtTheCurb.APART.x, "and as near the curb")
+	t.check(absf(one.position.x - other.position.x) <= 2.0 * WaitAtTheCurb.THERE, "and as near the curb")
 	free_crowd(crowd)
 
-func _test_who_walks_along_the_main_road_goes_round_them(t: TestRunner) -> void:
+func _test_who_walks_along_the_main_road_passes_them_in_his_lane(t: TestRunner) -> void:
 	var crowd := _crowd(t, FakeWalkLight.new(_map))
 	var waits := _walker(crowd, true, 30.0)
 	_run_for(crowd, 1.0)
 	var street := _map.lattice().streets(true)
 	var corridor := _map.main_road_corridor()
 	var x := CrowdLanes.walker_lane_centre(street, corridor, street.curb_lanes()[0], street.sidewalk_lanes())
-	var passes: CrowdAgent = crowd.add_recipe_actor("passes", CrowdAgent.Kind.WALKER, Vector2(x, waits.position.y - 200.0),
+	var passes: CrowdAgent = crowd.add_recipe_actor("passes", CrowdAgent.Kind.WALKER, Vector2(x, waits.position.y - 100.0),
 			Vector2.DOWN, PACE, 9).actor
 	var nearest := INF
-	for tick in 150:
+	var off_lane := 0.0
+	for tick in 60:
 		crowd.step(STEP)
 		if passes.travelling_vertically():
 			nearest = minf(nearest, passes.position.distance_to(waits.position))
-	t.check(passes.position.y > waits.position.y or not passes.travelling_vertically(), "somebody walks past the corner")
-	t.check(nearest > 14.0, "behind the one who stands and not through them (%.0f px)" % nearest)
+			off_lane = maxf(off_lane, absf(passes.position.x - x))
+	t.check(nearest < 40.0, "somebody walks past the corner (%.0f px)" % nearest)
+	t.check(nearest >= Crowd.BUMP_RADIUS and off_lane < 1.0, "in his lane, and not through the one who stands (%.0f px)" % nearest)
 	free_crowd(crowd)
 
 func _test_one_pushed_from_behind_stays_off_the_road(t: TestRunner) -> void:
