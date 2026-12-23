@@ -31,6 +31,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_door_opens_she_steps_out_and_it_shuts_behind_her(t)
 	await _test_it_is_open_in_her_first_picture_and_shut_in_the_next_at_any_rate(t)
 	await _test_stepping_out_now_ends_the_open_beat_and_the_door_still_shuts(t)
+	await _test_a_pause_that_opens_as_she_steps_out_leaves_the_door_to_shut(t)
 	await _test_a_sequence_that_has_ended_can_run_again(t)
 
 func _opening(t: TestRunner, door: FakeHomeDoor) -> DoorOpening:
@@ -147,6 +148,34 @@ func _test_stepping_out_now_ends_the_open_beat_and_the_door_still_shuts(t: TestR
 		await t.get_tree().physics_frame
 	t.check(out == [true] and door.swings() == ["open", "shut"],
 			"she steps out only once, and the door still shuts behind her (%s)" % [door.swings()])
+	opening.free()
+	door.free()
+
+## **A pause that opens as she steps out does not hold the door open**: processing while the tree is
+## paused, as `Main` runs it, the sequence shuts the door with the next picture all the same.
+func _test_a_pause_that_opens_as_she_steps_out_leaves_the_door_to_shut(t: TestRunner) -> void:
+	var door := _door(t)
+	var opening := _opening(t, door)
+	opening.process_mode = Node.PROCESS_MODE_ALWAYS
+	var pictures := Pictures.new(door, opening)
+	pictures.process_mode = Node.PROCESS_MODE_ALWAYS
+	t.add_child(pictures)
+	opening.stepped_out.connect(func() -> void: t.get_tree().paused = true)
+	opening.begin()
+	await t.get_tree().process_frame
+	opening.step_out_now()
+	for _frame in 4:
+		await t.get_tree().process_frame
+	var paused := t.get_tree().paused
+	t.get_tree().paused = false
+	var seen := pictures.seen()
+	var first := _first_out(seen)
+	t.check(paused and first >= 0 and first + 2 < seen.size() and seen[first][1],
+			"with a pause opening as she steps out the door stands open in her first picture")
+	t.check(first >= 0 and seen.slice(first + 1).all(
+			func(picture: Array) -> bool: return not picture[1]),
+			"and is shut in the very next and after, the tree still paused")
+	pictures.free()
 	opening.free()
 	door.free()
 

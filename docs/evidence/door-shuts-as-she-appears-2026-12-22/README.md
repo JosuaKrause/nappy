@@ -1,6 +1,6 @@
 # Her door shuts as soon as she is out
 
-**What it shows.** Her street door at a day's start, before and now (record gray-puffin). Every
+**What it shows.** Her street door at a day's start, before and now (record pebbly-marmot). Every
 picture is one drawn frame, sixty to a second of the game. In both, the door stands open for half a
 second with nobody in it, and she appears with it open behind her. Before, it stays open for
 0.6 seconds more; now it is shut in the very next picture.
