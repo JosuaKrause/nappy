@@ -25,7 +25,7 @@ extends RefCounted
 ## - **the happenings**: day 10's raid, refused with her view on a van and let through off it, and
 ##   day 13's column sent at her from a few places along the main road;
 ## - **the events' director half**: where a row comes down her line (`down_her_line()`, the
-##   cyclist and the loose dog), along her heading (`along_her_heading()`, the charging dog), on
+##   cyclist and the loose dog), along her heading (`kept_down_her_heading()`, the charging dog), on
 ##   its route (`on_its_route()`, the fire engine to the kerb `CityMap.kerb_across_from()`
 ##   gives), in its lane (`in_its_lane()`, the column), and where the men a hunting van owes get out
 ##   (`let_the_officers_out()`).
@@ -308,7 +308,8 @@ func _the_events_ahead(city: City, player: Stroller, label: String) -> int:
 			var line: Array[String] = []
 			for row: EventDef in [cyclist, dog]:
 				line.append(_point(PendingWarning.down_her_line(map, row, her, heading, view)))
-			line.append(_point(PendingWarning.along_her_heading(map, charger, her, heading, view)))
+			line.append(_point(PendingWarning.kept_down_her_heading(map, charger, heading,
+					func() -> VisibleView: return view).call(her)))
 			_print("%s ahead at %s heading %s: cyclist/dog down her line, charger along %s" % [
 					label, tile, heading, line])
 			printed += 1
