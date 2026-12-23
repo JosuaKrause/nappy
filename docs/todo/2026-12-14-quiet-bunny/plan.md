@@ -66,7 +66,7 @@ ten, is `GRAFFITI_TRUCK_TENTHS` in `src/autoload/tuning.gd`, beside `GRAFFITI_AF
 
 ## What its pull request closes
 
-It finishes the third item of quiet-bunny and the truck's item of pebbly-squirrel (the signs on the delivery truck):
+It finishes the fourth item of quiet-bunny and the truck's item of pebbly-squirrel (the signs on the delivery truck):
 each leaves the queue with it, and the record is written (the skill **committing**). Its stills are taken at the same
 seed and place for each count, `--seed N --day D --tasks T`.
 

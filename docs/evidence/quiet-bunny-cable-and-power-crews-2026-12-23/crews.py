@@ -12,11 +12,12 @@ The models are `MODELS`: each crew's van with the site behind it, heading right,
 down, with the site in front of its nose, as the game has the sewer crew's. The canvases are the sewer crew's. Every
 step of a worker is a picture `DIR/<model>/<step>/<model>_<direction>.png`; `still` and `gone`, in which nobody
 is there, are whole, and of the others only the part round the worker is rendered. `--shadow` writes the long shadows
-instead.
+instead, `DIR/<model>/shadow/`, and in `report.json` beside them where they are laid.
 """
 
 import argparse
 import functools
+import json
 import math
 import sys
 import types
@@ -563,6 +564,20 @@ def build(step, model):
     return root
 
 
+def shadowed(press, name, ways, out):
+    """The long shadow of a model with its worker standing still, pressed as the sewer crew's, and where it is laid."""
+    model = MODELS[name]
+    repair.build = functools.partial(build, STILL)
+    style, folder = van.cut.STYLES["street"], out / name / "shadow"
+    car.TONES, car.FOLD, car.OUTLINE, car.VIEWS = style.tones, style.fold, style.outside, ways
+    folder.mkdir(parents=True, exist_ok=True)
+    pressed = functools.partial(repair.pressed_build, model)
+    report = {"shadow": press.shadows(van.police, pressed, {way: (way, False) for way in ways}, folder)}
+    for way in ways:
+        (folder / f"police_car_{way}.png").replace(folder / f"{name}_{way}.png")
+    (out / name / "report.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     given = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(
@@ -585,13 +600,15 @@ def main():
     for name in options.model or MODELS:
         model = MODELS[name]
         ways = {way: canvas for way, canvas in model.canvases.items() if way in (options.view or model.canvases)}
+        if options.shadow:
+            if ways:
+                shadowed(press, name, ways, options.out.resolve())
+            continue
         for step in options.step or (GONE, *CREWS[model.crew].steps):
             climber.held = lambda step: setattr(repair, "build", functools.partial(build, step))
             for way, (_heading, wide, high, _empty) in model.canvases.items():
                 climber.WINDOWS[name, way] = (0, 0, wide, high) if step in (GONE, STILL) else PARTS[way]
-            if ways and options.shadow:
-                climber.shadowed(press, name, step, ways, options.out.resolve())
-            elif ways:
+            if ways:
                 climber.rendered(name, step, ways, options.out.resolve(), options.scale)
             print(f"{name} {step}: done", flush=True)
 
