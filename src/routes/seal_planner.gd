@@ -305,7 +305,7 @@ static func _candidate(id: String, strength: int, def_ids: Array[String],
 ## `_seal_a_mouth()` and `_seal_alley_mouths()`.
 ##
 ## `doors` is today's region doors' plans (`RegionPlan.door_plans()`), which an alley-mouth seal
-## stands clear of (`alley_mouth_body_rect()`). Empty on a walk with no doors.
+## stands clear of (`_alley_mouth_body_rect()`). Empty on a walk with no doors.
 static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: RouteSource,
 		rng: RandomNumberGenerator, skip: Dictionary = {},
 		held: HeldStreets = null, tutorial: TutorialRoute = null,
@@ -1352,7 +1352,7 @@ static func _seal_alley_mouths(rows: EventCatalogue, map: CityMap, route: RouteS
 	return planned
 
 ## The one-tile-deep rect at one end of a through-alley, its end row: the mouth a barrier, hard or
-## soft, stands at unless a door beside it moves it a tile deeper (`alley_mouth_body_rect()`).
+## soft, stands at unless a door beside it moves it a tile deeper (`_alley_mouth_body_rect()`).
 ## Public because the tutorial route and the tests ask for the end row itself.
 static func alley_mouth_rect(rect: Rect2i, vertical: bool, at_start: bool) -> Rect2i:
 	if vertical:
@@ -1379,10 +1379,9 @@ static func alley_mouth_body_reach(lattice: StreetLattice, vertical: bool) -> fl
 ## 58px from a gatehouse, inside the two bodies' 64px. One tile deeper it is 89px away. A door off
 ## the main road stands on its mouth row, where no alley opens, and never moves one. The rule is the
 ## bodies' distance rather than the main road's name, so any door standing beside an alley's mouth
-## moves it the same way. Every alley-mouth body asks here: a seal's, the region wall's and an alley
-## door's posts. The alley stays shut at that end and the end row is left open, a nook of the
+## moves it the same way. Every alley-mouth body asks here: a seal's and the region wall's. The alley stays shut at that end and the end row is left open, a nook of the
 ## sidewalk.
-static func alley_mouth_body_rect(map: CityMap, rect: Rect2i, vertical: bool, at_start: bool,
+static func _alley_mouth_body_rect(map: CityMap, rect: Rect2i, vertical: bool, at_start: bool,
 		doors: Array[EventPlan]) -> Rect2i:
 	var mouth := alley_mouth_rect(rect, vertical, at_start)
 	var at := map.tile_rect_to_world(mouth).get_center()
@@ -1397,13 +1396,13 @@ static func alley_mouth_body_rect(map: CityMap, rect: Rect2i, vertical: bool, at
 
 static func _alley_mouth_plan(map: CityMap, rect: Rect2i, vertical: bool, at_start: bool,
 		def: EventDef, doors: Array[EventPlan]) -> EventPlan:
-	var mouth := alley_mouth_body_rect(map, rect, vertical, at_start, doors)
+	var mouth := _alley_mouth_body_rect(map, rect, vertical, at_start, doors)
 	return EventPlan.new(def, map.tile_rect_to_world(mouth).get_center())
 
 ## The public entry point to the same alley-mouth placement, for `RegionPlanner`'s own crossing-
 ## alley wall — one body per mouth, of the sealed roadblock row `def` (`sealed_draft()`) rather
 ## than of this file's own candidate list, the same relationship `place_hard_on` has to
-## `_place_hard`. Clear of `doors` the same way (`alley_mouth_body_rect()`).
+## `_place_hard`. Clear of `doors` the same way (`_alley_mouth_body_rect()`).
 static func alley_mouth_wall(map: CityMap, rect: Rect2i, vertical: bool, at_start: bool,
 		def: EventDef, doors: Array[EventPlan]) -> EventPlan:
 	return _alley_mouth_plan(map, rect, vertical, at_start, def, doors)

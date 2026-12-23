@@ -1,13 +1,13 @@
 class_name CheckpointLook
 extends EventLook
-## The checkpoint kit at a region door: the hut with its guard, the boom gate and the alley post.
+## The checkpoint kit at a region door: the hut with its guard and the boom gate.
 ## `docs/GRAPHICS.md` binds each row to the file it draws; `RegionPlanner` says where the bodies
 ## stand and `CheckpointController` holds her at them.
 
 ## The disc under the hut's guard where his long shadow cannot be drawn (`--polygon-shadows`).
 const GUARD_SHADOW_RADIUS := 8.0
 
-## The guard who stands at a hut or a post, drawn from his model.
+## The guard who stands at a hut, drawn from his model.
 var _guard := ModelledFigure.guard()
 
 ## Overrides EventLook._draw_figure.
@@ -17,10 +17,8 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_checkpoint_hut(canvas)
 		EventDef.Look.CHECKPOINT_GATE:
 			_draw_checkpoint_gate(canvas)
-		EventDef.Look.CHECKPOINT_POST:
-			_draw_its_guard(canvas, Vector2.ZERO)
 
-## The guard of a hut or a post with his feet at `at`, over his long shadow: standing, and with his hand
+## The guard of a hut with his feet at `at`, over his long shadow: standing, and with his hand
 ## raised while he warns her of a crossing of his door (`EventInstance.is_its_guard_warning()`). He never
 ## turns, since neither row ever moves: he faces the viewer. `radius` is his disc's where the long shadow
 ## cannot be drawn, 0 for the body's own shape.

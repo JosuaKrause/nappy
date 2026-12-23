@@ -54,7 +54,7 @@ func run(t: TestRunner) -> void:
 	_test_turning_makes_her_look_afresh(t)
 	_test_what_she_walks_away_from_at_a_slant_is_not_named(t)
 	_test_a_thing_seen_while_she_slants_away_is_named_once_she_goes_straight_on(t)
-	_test_a_door_is_on_her_way_seen_whole_ahead_on_her_sidewalk_or_down_her_alley(t)
+	_test_a_door_is_on_her_way_seen_whole_ahead_on_her_sidewalk(t)
 	_test_nothing_past_where_the_route_turns_off_is_named(t)
 	_test_a_thing_that_goes_away_is_still_given_back(t)
 	_test_a_thing_seen_carries_its_thought_picture_and_not_its_badge(t)
@@ -421,10 +421,9 @@ func _test_a_thought_is_still_named_only_while_a_look_names_it_the_same(t: TestR
 	events.free()
 	thing.free()
 
-## **A district door is on her way seen whole, ahead, where she walks through it**: a hut on her own sidewalk, a guard at an alley's
-## mouth with her in the alley's line facing along it.
-func _test_a_door_is_on_her_way_seen_whole_ahead_on_her_sidewalk_or_down_her_alley(t: TestRunner) -> void:
-	var map := _AlleyMap.new()
+## **A district door is on her way seen whole, ahead, where she walks through it**: a hut on her own sidewalk.
+func _test_a_door_is_on_her_way_seen_whole_ahead_on_her_sidewalk(t: TestRunner) -> void:
+	var map := FakeStreetMap.new()
 	map.lay_a_street(Vector2i(Lattices.up().period(), Lattices.across().period() + 4), 24, true)
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var things := SeenThings.new(events, map, NearestCrossing.new(map))
@@ -440,18 +439,8 @@ func _test_a_door_is_on_her_way_seen_whole_ahead_on_her_sidewalk_or_down_her_all
 			"nor as she slants away from it over the street")
 	var far := Vector2(_x(Lattices.up().period() + _far() + 1), _her(2).y)
 	t.check(not things.is_a_door_on_her_way(hut, _frame(far)), "nor from the other sidewalk")
-	map.alley = Rect2i(Lattices.up().period() - 8, Lattices.across().period() + 4 + 6, 8, 2)
-	var mouth := map.tile_rect_to_world(map.alley)
-	var guard := _thing(Vector2(mouth.end.x - 16.0, mouth.get_center().y), 0.0, 0.0)
-	events.whole[guard] = true
-	t.check(not things.is_a_door_on_her_way(guard, _frame(_her(3))), "an alley's guard is not as she walks along the street past his alley")
-	var before := Vector2(_her(0).x + 60.0, mouth.get_center().y)
-	t.check(things.is_a_door_on_her_way(guard, _frame(before, 0.1, true, Vector2.LEFT)), "he is as she faces into it")
-	t.check(not things.is_a_door_on_her_way(guard, _frame(before + Vector2(0.0, 80.0), 0.1, true, Vector2.LEFT)),
-			"and not from beside its line")
 	events.free()
 	hut.free()
-	guard.free()
 
 ## **What stands in a street beside the wall she faces is not on her way**: from the corner of the street's mouth, off its line, her
 ## way ahead is a wall and not that street.
@@ -556,14 +545,6 @@ func _test_a_thing_seen_while_she_slants_away_is_named_once_she_goes_straight_on
 	t.check(things.nearest() != null and things.is_still_named(found), "and it is as she goes straight on again")
 	events.free()
 	thing.free()
-
-## A map with one alley.
-class _AlleyMap extends FakeStreetMap:
-	var alley := Rect2i()
-
-	## Overrides CityMap.alley_at.
-	func alley_at(tile: Vector2i) -> Rect2i:
-		return alley if alley.has_point(tile) else Rect2i()
 
 ## How many rows below the first box's first row (`Lattices.game().box_origin(Vector2i.ONE)`) the next junction box down
 ## her street begins: a period of the streets across.

@@ -2422,7 +2422,7 @@ sets the door's guard on her. **The door stands `RegionPlanner.MAIN_ROAD_DOOR_IN
 from the junction**, so crossing the main road at a corner never takes her in (inbox #1186: "move it
 in so she doesn't accidentally trigger it"); its three points are `RegionPlanner.door_positions()`.
 A through-alley opens on tiles 2-3 or 4-5 of the street beside it, so the body at an alley's mouth
-beside a gatehouse stands a tile deeper (`SealPlanner.alley_mouth_body_rect()`), whoever stands it: the
+beside a gatehouse stands a tile deeper (`SealPlanner.alley_mouth_wall()`), whoever stands it: the
 region wall or a seal. **Nothing else closes it on any ordinary day, from day 1** (the closures, seals and placed rows
 are kept off it on days 1-8 as on days 9-14, since only the doors wait for the wall's first day): no
 road closure is laid on the main road (`ClosurePlanner`'s candidate pool lacks its segments), a

@@ -369,7 +369,7 @@ func _test_a_body_on_a_routes_ground_off_the_streets_is_refused(t: TestRunner) -
 	t.check(not walker.obstructs() and not walker.counts_against_the_line(),
 			"the dog walker has no body and is passed by crossing")
 	t.check(rule.allows(walker, on_it, NONE, NONE), "a row with no body stands on the route itself")
-	var door := _standing(map, "checkpoint_post", on_it)
+	var door := _standing(map, "checkpoint_hut", on_it)
 	door.stand_as_a_door()
 	t.check(door.blocking_radius() >= Tuning.TILE_SIZE * 0.5 and not door.obstructs(),
 			"a region door's post has a body that covers its own tile and does not block the way")

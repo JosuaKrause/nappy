@@ -87,7 +87,7 @@ func _alley_wall_mouths(plan: RegionPlan) -> Dictionary[Rect2i, Array]:
 				plan.wall_plans()[first + i * 2 + 1]]
 	return mouths
 
-## Whether `body` stands in the mouth `SealPlanner.alley_mouth_body_rect()` gives an alley's end
+## Whether `body` stands in the mouth `SealPlanner.alley_mouth_wall()` gives an alley's end
 ## against `plan`'s doors: the check that `_alley_wall_mouths()` read the right plan entries back for
 ## that alley and end.
 func _stands_in_the_mouth(map: CityMap, plan: RegionPlan, body: EventPlan, rect: Rect2i,
@@ -95,11 +95,14 @@ func _stands_in_the_mouth(map: CityMap, plan: RegionPlan, body: EventPlan, rect:
 	return _mouth_body_world(map, plan, rect, at_start).grow(1.0).has_point(body.placed_at())
 
 ## The world rect an alley-mouth body stands in at one end of `rect`, clear of `plan`'s doors
-## (`SealPlanner.alley_mouth_body_rect()`): the alley's end row, or a tile deeper beside a
-## main-road door.
+## (`SealPlanner.alley_mouth_wall()`, which centres its body in it): the alley's end row, or a tile
+## deeper beside a main-road door.
 func _mouth_body_world(map: CityMap, plan: RegionPlan, rect: Rect2i, at_start: bool) -> Rect2:
-	return map.tile_rect_to_world(SealPlanner.alley_mouth_body_rect(map, rect,
-			rect.size.x < rect.size.y, at_start, plan.door_plans()))
+	var vertical := rect.size.x < rect.size.y
+	var size := map.tile_rect_to_world(SealPlanner.alley_mouth_rect(rect, vertical, at_start)).size
+	var centre := SealPlanner.alley_mouth_wall(map, rect, vertical, at_start,
+			Shipped.rows().by_id("roadblock"), plan.door_plans()).placed_at()
+	return Rect2(centre - size / 2.0, size)
 
 func _repaint_for(map: CityMap, day: int) -> void:
 	var state := CityState.new()
@@ -598,7 +601,7 @@ func _test_wall_crossing_posts_four_guards(t: TestRunner) -> void:
 ## the sign convention `RegionPlanner` reads out of `at_start`: the
 ## guard's own feet (`EventFootprints.guard_post_offset()`, at the mouth's own `runs_vertically()`
 ## reading) fall on the street side of the body's own mouth rect (`SealPlanner.
-## alley_mouth_body_rect()`, the alley's end row or a tile deeper beside a main-road door), outside
+## alley_mouth_wall()`, the alley's end row or a tile deeper beside a main-road door), outside
 ## the walled part of the alley, at both mouths.
 func _test_alley_wall_bodies_post_one_guard_each(t: TestRunner) -> void:
 	var checked := 0
@@ -911,7 +914,7 @@ func _junction_box_sidewalk(junction: Vector2i) -> Array[Vector2i]:
 ## mouth** *(inbox #1186: "move it in so she doesn't accidentally trigger it")*. A main-road door's
 ## gatehouses stand `RegionPlanner.MAIN_ROAD_DOOR_INSET` tiles in from the junction, where a
 ## through-alley may open (`CityGenerator._alley_rect()`), so a body at that alley's mouth stands a
-## tile deeper (`SealPlanner.alley_mouth_body_rect()`). Over every wall day:
+## tile deeper (`SealPlanner.alley_mouth_wall()`). Over every wall day:
 ##
 ## - every through-alley's mouth, at the rect that function gives against the day's door plans,
 ##   holds a body of `SealPlanner.alley_mouth_body_reach()` clear of every main-road door body, whether
@@ -974,16 +977,14 @@ func _test_an_alley_mouth_stands_clear_of_a_main_road_door(t: TestRunner) -> voi
 				var vertical := rect.size.x < rect.size.y
 				for at_start: bool in [true, false]:
 					mouths += 1
-					var stood := SealPlanner.alley_mouth_body_rect(map, rect, vertical, at_start,
-							plan.door_plans())
-					var at := map.tile_rect_to_world(stood).get_center()
+					var at := _mouth_body_world(map, plan, rect, at_start).get_center()
 					for door in on_the_spine:
 						t.check(at.distance_to(door.placed_at())
 								>= door.obstructs_within() + SealPlanner.alley_mouth_body_reach(map.lattice(), vertical),
 								"seed %d day %d: alley %s's mouth body at %s stands clear of the main-road door's %s at %s"
 								% [map.city_seed(), day, rect, at, door.row_id(), door.placed_at()])
 					var end_row := SealPlanner.alley_mouth_rect(rect, vertical, at_start)
-					if stood == end_row:
+					if at.is_equal_approx(map.tile_rect_to_world(end_row).get_center()):
 						continue
 					deeper += 1
 					if not grid:

@@ -413,7 +413,7 @@ func _press(direction: Vector2) -> void:
 	TouchControls.set_axis(&"move_left", &"move_right", press.x)
 	TouchControls.set_axis(&"move_up", &"move_down", press.y)
 
-## Whether a door is holding her (`Stroller.is_detained()` — a `checkpoint_hut` or `checkpoint_post`
+## Whether a door is holding her (`Stroller.is_detained()` — a `checkpoint_hut`
 ## she walked into, which talks to her for `EventCatalogue.CHECKPOINT_DETAIN_SECONDS` and then sets her down
 ## on its far side), and the re-plan from wherever it set her down once it lets go. **A hold is not
 ## a stall**: she stands still because the door is doing what a door does, so the stall ladder is
@@ -453,7 +453,7 @@ func _held_at_a_door() -> bool:
 const _DOOR_HOLDS_PER_LEG := 2
 
 ## Counts a new hold against the door holding her — the nearest live door body that inspects her,
-## a hut or a post (`EventInstance.detains_her()`) — and gives the leg up once one door has held
+## a hut (`EventInstance.detains_her()`) — and gives the leg up once one door has held
 ## her more than `_DOOR_HOLDS_PER_LEG` times. Answers whether it gave up.
 func _count_the_door() -> bool:
 	var here := _player.global_position

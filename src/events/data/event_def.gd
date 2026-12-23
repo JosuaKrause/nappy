@@ -114,7 +114,6 @@ enum Look {
 	# ---- the region door's own structure (see RegionPlanner) ----
 	CHECKPOINT_HUT,  ## The guard's hut at a region door, doorway facing the carriageway.
 	CHECKPOINT_GATE, ## The boom over the roadway between a door's two huts.
-	CHECKPOINT_POST, ## A single guard where a through-alley crosses a region boundary.
 	# ---- the finale ----
 	IMPACT_CRATER,   ## A hole in the road where an off-screen burst landed. Ground, not an object:
 	                 ## the only look in the catalogue drawn flat and centred rather than standing
@@ -1352,7 +1351,7 @@ func validate() -> bool:
 	if _thought.raises() and _thought.called_as() == &"":
 		push_error("event '%s' raises a thought but does not say what she calls the thing (`ThoughtSpec....called(key)`)" % _id)
 		return false
-	# **A door's row says which door it is** (`ThoughtSpec.called()`: `&"hut"` or `&"post"`), which is what the hint that she may
+	# **A door's row says which door it is** (`ThoughtSpec.called()`: `&"hut"`), which is what the hint that she may
 	# walk through it reads to say the right line.
 	if _hold != null and _hold.detains_again() and _thought.called_as() == &"":
 		push_error("event '%s' is a door she may walk through but does not say which (`ThoughtSpec.none().called(key)`)" % _id)

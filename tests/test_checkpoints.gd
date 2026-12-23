@@ -1,5 +1,5 @@
 extends RefCounted
-## The region door's own structure: `checkpoint_hut`/`checkpoint_gate`/`checkpoint_post`, placed by
+## The region door's own structure: `checkpoint_hut`/`checkpoint_gate`, placed by
 ## `RegionPlanner._add_door_bodies`, detained and released by
 ## `EventManager`, and the gate a car stops for in `Crowd._stop_for_gates()`.
 ##
@@ -29,7 +29,7 @@ extends RefCounted
 ## plan the city's own dawn grew (`City.start_day()`, on `CityGenerator.generate(BASE_SEED)`), because that
 ## the dawn hands its plan to the manager is the wiring it holds, so it rests on that seed laying a door on
 ## day `Tuning.REGION_WALL_FIRST_DAY` (a check says so before the rest); the drawn map has no region
-## plan the dawn grew. `_test_the_three_rows_validate_and_are_never_rolled()` asks the scheduler's roll over
+## plan the dawn grew. `_test_the_door_rows_validate_and_are_never_rolled()` asks the scheduler's roll over
 ## every day on drawn streets (`StreetMap.full()`): the catalogue's flag that no checkpoint row is rolled
 ## is a rule of the scheduler and not of a map's shape, so the exact result (none rolled) is the same on
 ## any city and no seed is pinned for it; it is not a sweep of generated cities.
@@ -74,7 +74,7 @@ func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	await _test_the_boom_bars_the_carriageway(t)
 	_test_a_doors_bodies_stand_on_their_own_ground_on_a_street_of_any_width(t)
-	_test_the_three_rows_validate_and_are_never_rolled(t)
+	_test_the_door_rows_validate_and_are_never_rolled(t)
 	_test_the_manager_actually_places_the_door_structure(t)
 	_test_spawn_door_with_no_door_in_the_plan_falls_back_to_the_doorstep(t)
 	_test_door_target_lands_on_the_approach_side_of_a_hut(t)
@@ -181,7 +181,7 @@ func _test_door_target_lands_on_the_approach_side_of_a_hut(t: TestRunner) -> voi
 	t.check(closer.distance_to(hut.placed_at()) < at.distance_to(hut.placed_at()),
 			"walking one tile in the hut's own facing direction closes the distance to it")
 
-## `--spawn event:checkpoint_hut` (and the post and the gate) stands her outside the row's whole
+## `--spawn event:checkpoint_hut` (and the gate) stands her outside the row's whole
 ## hold, not on its tile: a hut takes her in from `detain_distance()` (its body and the detain
 ## reach), nearer than the 60% of its field the step across the street covers, so a spawn inside
 ## it is inspected on the first frame. The door's bodies are stood in a manager on drawn streets, as
@@ -403,8 +403,8 @@ func _drawn_boom_span(t: TestRunner, gate: EventPlan) -> Vector2:
 ## was 25.5s of the suite's ~39s, all four seeds paying for the same question. The day still runs
 ## the full `REGION_WALL_FIRST_DAY..RUN_LENGTH_DAYS` range, because *that* axis is real — a
 ## scripted-availability window is a fact about the day, not the map.
-func _test_the_three_rows_validate_and_are_never_rolled(t: TestRunner) -> void:
-	for id: String in ["checkpoint_hut", "checkpoint_gate", "checkpoint_post"]:
+func _test_the_door_rows_validate_and_are_never_rolled(t: TestRunner) -> void:
+	for id: String in ["checkpoint_hut", "checkpoint_gate"]:
 		t.check(Shipped.rows().by_id(id) != null, "'%s' is in the catalogue" % id)
 
 	var map := StreetMap.full()
@@ -423,7 +423,7 @@ func _test_the_three_rows_validate_and_are_never_rolled(t: TestRunner) -> void:
 	t.check(scheduled > 0,
 			"the scheduler actually placed something to ask the question of (%d plans)" % scheduled)
 	t.check(rolled == 0,
-			"the ordinary scheduler roll never places a checkpoint_hut/gate/post (%d)" % rolled)
+			"the ordinary scheduler roll never places a checkpoint_hut or gate (%d)" % rolled)
 
 ## The wiring bug a data-level test cannot see: `RegionPlanner.plan_day()` building the right
 ## bodies is not the same as `EventManager` ever placing them. `region_plan.door_plans()` has
@@ -870,7 +870,7 @@ func _test_the_hold_charges_only_its_toll(t: TestRunner) -> void:
 ## **A boundary's structures are one barrier, not five.** *(2026-09-20, the player: "since two
 ## gates can be adjacent to each other their influence shouldn't add up".)* The rig is the corner
 ## day 7 of the run died at, with the region wall's three `roadblock` bodies a tile apart across
-## one street stood in for by three alley-door `checkpoint_post`s (a roadblock's band costs
+## one street stood in for by three more `checkpoint_hut`s (a roadblock's band costs
 ## nothing, so the wall's own bodies would overlap nothing), and a door's hut and gate across the
 ## cross street, with her standing where the release sets her down.
 ##
@@ -886,9 +886,9 @@ func _test_a_boundarys_structures_charge_as_one(t: TestRunner) -> void:
 	var here := Vector2(6400.0, 6400.0)
 	var kit_plans: Array[EventPlan] = []
 	for i in 3:
-		kit_plans.append(_door_plan("checkpoint_post",
+		kit_plans.append(_door_plan("checkpoint_hut",
 				here + Vector2(-56.0, -32.0 + i * 32.0), axis, null,
-				Shipped.rows().by_id("checkpoint_post").telegraphs_for() + 1.0))
+				Shipped.rows().by_id("checkpoint_hut").telegraphs_for() + 1.0))
 	kit_plans.append(_door_plan("checkpoint_hut", here + Vector2(0.0, 54.0), axis))
 	kit_plans.append(_door_plan("checkpoint_gate", here + Vector2(64.0, 54.0), axis))
 	var kit := _stand(manager, kit_plans)
@@ -1393,44 +1393,33 @@ func _test_a_stroller_stopped_against_the_hut_is_detained(t: TestRunner) -> void
 ##
 ## **The hut is not the guard, and only the guard goes in** — *(PLAYTEST-57: "the checkpoint house
 ## disappears ... all this is incorrect".)* A building that blinks out while she is inside it reads
-## as the door having been taken away rather than as her having gone through it. An alley post is
-## the one row where the two are the same thing: he is all it draws, so when he goes in there is
-## nothing left. `is_its_guard_inside()` and `EventFootprints.hidden_by_its_hold()` are the two
-## conditions `_draw_checkpoint_hut()`, `_draw()` and `draw_body()` (the halo's own re-draw entry
-## point) gate on, so asserting them here is asserting what the halo and the picture actually do
-## without a canvas.
+## as the door having been taken away rather than as her having gone through it. She and
+## `is_its_guard_inside()` are what `_draw_checkpoint_hut()` reads, so asserting them here is
+## asserting what the picture does without a canvas.
 func _test_she_and_the_guard_are_gone_during_the_hold(t: TestRunner) -> void:
-	var ids: Array[String] = ["checkpoint_hut", "checkpoint_post"]
-	for id in ids:
-		var manager := _manager(t)
-		var stroller := _real_stroller(t)
-		manager.use_player(stroller)
+	var manager := _manager(t)
+	var stroller := _real_stroller(t)
+	manager.use_player(stroller)
 
-		var axis := Vector2.RIGHT
-		var centre := Vector2(4200.0, 4200.0)
-		var door := _door_instance(manager, id, centre, axis)
-		var is_a_guard_alone: bool = id == "checkpoint_post"
+	var axis := Vector2.RIGHT
+	var centre := Vector2(4200.0, 4200.0)
+	var hut := _door_instance(manager, "checkpoint_hut", centre, axis)
 
-		t.check(stroller.visible, "%s: she is visible before the hold starts" % id)
-		t.check(not door.is_its_guard_inside(), "%s: and its guard is outside" % id)
-		t.check(not EventFootprints.hidden_by_its_hold(door), "%s: and it is drawn" % id)
-		stroller.global_position = centre + axis * 60.0
-		await PhysicsTicks.pass_ticks(t, 1)
-		t.check(door.is_chatting(), "%s: the hold starts" % id)
-		t.check(not stroller.visible, "%s: and she is hidden the instant it does" % id)
-		t.check(door.is_its_guard_inside(), "%s: with the guard, who takes her in" % id)
-		t.check(EventFootprints.hidden_by_its_hold(door) == is_a_guard_alone,
-				("%s: and the rest of it stays exactly where it is, unless the guard was the " +
-				"whole of it") % id)
+	t.check(stroller.visible, "she is visible before the hold starts")
+	t.check(not hut.is_its_guard_inside(), "and the hut's guard is outside")
+	stroller.global_position = centre + axis * 60.0
+	await PhysicsTicks.pass_ticks(t, 1)
+	t.check(hut.is_chatting(), "the hold starts")
+	t.check(not stroller.visible, "and she is hidden the instant it does")
+	t.check(hut.is_its_guard_inside(), "with the guard, who takes her in")
 
-		await _pass_the_hold(t, EventCatalogue.CHECKPOINT_DETAIN_SECONDS)
-		t.check(not door.is_chatting(), "%s: the hold ends" % id)
-		t.check(stroller.visible, "%s: and she is visible again the same frame" % id)
-		t.check(not door.is_its_guard_inside(), "%s: with the guard back at his post" % id)
-		t.check(not EventFootprints.hidden_by_its_hold(door), "%s: and the whole of it drawn" % id)
+	await _pass_the_hold(t, EventCatalogue.CHECKPOINT_DETAIN_SECONDS)
+	t.check(not hut.is_chatting(), "the hold ends")
+	t.check(stroller.visible, "and she is visible again the same frame")
+	t.check(not hut.is_its_guard_inside(), "with the guard back at his post")
 
-		stroller.free()
-		_free_manager(manager)
+	stroller.free()
+	_free_manager(manager)
 
 ## The whole hold's ticks: the manager steps every live instance's own clock, starts and releases the
 ## hold, and her tick moves her camera, in the order a real tick runs them. A camera fault is
@@ -1499,7 +1488,6 @@ func _test_the_whole_hold_reads_as_one_move(t: TestRunner) -> void:
 			+ "that is already smoothing the move")
 
 	# **The hut vanishing.** Only the guard goes in with her.
-	t.check(not EventFootprints.hidden_by_its_hold(hut), "the hut is still drawn through the hold")
 	t.check(hut.is_its_guard_inside(), "and its guard is not")
 
 	# And no second body picks the hold up on the next real tick, which is a different rule from the
@@ -1619,7 +1607,7 @@ func _test_crossing_the_street_at_the_door_still_puts_her_through_it(t: TestRunn
 		_free_manager(manager)
 
 ## *"It works in both directions with the same cost each time."* Having just been released on the
-## far side, **leaving** the post's own reach re-arms it, and walking back in costs her the same
+## far side, **leaving** the hut's own reach re-arms it, and walking back in costs her the same
 ## hold and returns her to the original side. The two halves are the whole of the latch's contract:
 ## standing where she was let out is free, and the walk out and back is what pays again.
 func _test_walking_back_redetains_her(t: TestRunner) -> void:
@@ -1629,27 +1617,27 @@ func _test_walking_back_redetains_her(t: TestRunner) -> void:
 
 	var axis := Vector2.DOWN
 	var centre := Vector2(5000.0, 5000.0)
-	var post := _door_instance(manager, "checkpoint_post", centre, axis)
+	var hut := _door_instance(manager, "checkpoint_hut", centre, axis)
 
 	stroller.global_position = centre + axis * 60.0
 	await PhysicsTicks.pass_ticks(t, 1)
-	t.check(post.is_chatting(), "the first approach detains her")
+	t.check(hut.is_chatting(), "the first approach detains her")
 	await _pass_the_hold(t, EventCatalogue.CHECKPOINT_DETAIN_SECONDS)
 	var first_release := stroller.global_position
 	var out_side := (first_release - centre).normalized()
 	t.check((first_release - centre).dot(axis) < 0.0, "released on the far side, first crossing")
 
-	# Standing where she was let out, inside the post's own reach, is free for as long as she likes.
+	# Standing where she was let out, inside the hut's own reach, is free for as long as she likes.
 	await _pass_the_hold(t, EventCatalogue.CHECKPOINT_DETAIN_SECONDS * 3.0)
-	t.check(not post.is_chatting(), "and standing there is not a second toll")
+	t.check(not hut.is_chatting(), "and standing there is not a second toll")
 
 	# Walking out of its reach re-arms it, and walking back in pays again.
-	stroller.global_position = centre + out_side * (post.detain_distance() + 4.0)
+	stroller.global_position = centre + out_side * (hut.detain_distance() + 4.0)
 	await PhysicsTicks.pass_ticks(t, 1)
-	t.check(not post.is_chatting(), "one step outside its reach is not a toll either")
+	t.check(not hut.is_chatting(), "one step outside its reach is not a toll either")
 	stroller.global_position = centre + out_side * 60.0
 	await PhysicsTicks.pass_ticks(t, 1)
-	t.check(post.is_chatting(), "but walking back in from there detains her again — detains_again(), in "
+	t.check(hut.is_chatting(), "but walking back in from there detains her again — detains_again(), in "
 			+ "either direction")
 	await _pass_the_hold(t, EventCatalogue.CHECKPOINT_DETAIN_SECONDS)
 	var second_release := stroller.global_position
@@ -2471,15 +2459,15 @@ func _test_the_guard_who_warned_is_the_guard_who_comes(t: TestRunner) -> void:
 			if guard else "nobody came"))
 	_free_street_door_rig(rig)
 
-## **The answer to a crossing, walked at the door's own geometry**, a street door's and an alley
-## door's. Once she has crossed, `ChargerTiming.warning()` runs (the hand across the road, or the
-## post's, raised) and then the guard steps out of that hut or post and charges at once; going back
+## **The answer to a crossing, walked at the door's own geometry.** Once she has crossed,
+## `ChargerTiming.warning()` runs (the hand across the road raised) and then the guard steps out of
+## that hut and charges at once; going back
 ## within it is the answer that brings nobody (`_test_walking_under_the_boom_sets_a_guard_on_her`).
 ## Staying across, what she does through the warning decides it: walking on is caught, standing is
 ## caught, and going on at a run — on along the street, or away across it — escapes, and he gives up
-## rather than tailing her. From a street door's far hut he steps out 32px along the street from its
-## centre, 80px across from the near lane she crossed in; from an alley's post, 32px along, 16px to
-## 48px across.
+## rather than tailing her. From the far hut he steps out 32px along the street from its
+## centre, 80px across from the near lane she crossed in; from the nearer hut, which warns where the
+## far one's hand would be hidden, 32px along and 16px to 48px across.
 func _test_the_guard_leaves_room_to_answer(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("door_guard")
 	t.check(def != null and def.pursues() and def.ends_the_day() and def.starts_by(PursuitSpec.Start.CHARGES_AT_ONCE),

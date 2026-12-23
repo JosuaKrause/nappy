@@ -120,23 +120,14 @@ func is_still_named(thing: SeenThing) -> bool:
 	return false
 
 ## **Whether a district door she may walk through (`EventInstance.inspects_her()`) is one she is walking to**: she sees the
-## whole of it, ahead of her, and it stands on her way through: a hut on her own sidewalk of the street she walks, a guard at an
-## alley's mouth where she is in the alley's line and faces along it. What the thought about it is held to
-## (`WalkThroughHutWatcher`).
+## whole of it, ahead of her, and it stands on her way through: a hut on her own sidewalk of the street she walks.
+## What the thought about it is held to (`WalkThroughHutWatcher`).
 func is_a_door_on_her_way(door: EventInstance, frame: HintFrame) -> bool:
 	var at := door.body_position()
 	if not _events.sees_plainly(door) or not is_ahead(at, frame):
 		return false
-	var alley := _map.alley_at(_map.world_to_tile(at))
-	if not alley.has_area():
-		var way := her_way(frame)
-		return _is_on_her_sidewalk(at, way) and not is_left_behind(door, way.direction_at(at), frame)
-	var ground := _map.tile_rect_to_world(alley)
-	var here := frame.position()
-	var heading := frame.heading()
-	if ground.size.y > ground.size.x:
-		return absf(heading.y) > absf(heading.x) and here.x >= ground.position.x and here.x <= ground.end.x
-	return absf(heading.x) > absf(heading.y) and here.y >= ground.position.y and here.y <= ground.end.y
+	var way := her_way(frame)
+	return _is_on_her_sidewalk(at, way) and not is_left_behind(door, way.direction_at(at), frame)
 
 ## Whether she sees `thing` whole and ahead of her on this tick and is not walking away from it, what a thought about it has to be
 ## to go up.

@@ -20,8 +20,8 @@ extends RefCounted
 ## lookup and nothing here knows what a `CrowdAgent` is beyond identity, which is what keeps the two
 ## scripts from referring to each other in a circle.
 
-## The hut's own ground point, in world space — the same position its `checkpoint_hut` (or
-## `checkpoint_post`) instance stands at, and what `Crowd` measures a walker's distance from.
+## The hut's own ground point, in world space — the same position its `checkpoint_hut`
+## instance stands at, and what `Crowd` measures a walker's distance from.
 var position := Vector2.ZERO
 
 ## The walker inside the hut right now, or `null`. One at a time, so the queue behind it is the
@@ -42,13 +42,10 @@ var queue: Array[Node2D] = []
 ## 58px or more off the lane nearest to it.
 const LANE_TOLERANCE := 32.0
 
-var _lattice: StreetLattice
 var _seen_from: float
 
-## Handed how the city's streets are laid out, which says whether the hut stands in one
-## (`in_front_of()`) and how far off it is seen (`seen_from()`).
+## Handed how the city's streets are laid out, which says how far off the hut is seen (`seen_from()`).
 func _init(lattice: StreetLattice) -> void:
-	_lattice = lattice
 	_seen_from = LaneMover.lookahead(lattice)
 
 ## How far off a body walking toward the hut sees it, in px: the crowd's own look-ahead
@@ -57,25 +54,16 @@ func seen_from() -> float:
 	return _seen_from
 
 ## **How far ahead of `place` this hut stands as the hut in front of a body walking along `forward`**,
-## or `INF` where it is not in front: behind it, past `reach`, further than `LANE_TOLERANCE` off its
-## line, or not in a corridor. `vertical` says the body travels north or south, so which coordinate
+## or `INF` where it is not in front: behind it, past `reach`, or further than
+## `LANE_TOLERANCE` off its line. `vertical` says the body travels north or south, so which coordinate
 ## is across its line. **The one place the question is answered**, for a crowd walker and for an event
 ## figure that queues as a walker does.
-##
-## **The hut has to stand in a corridor** (`StreetSection.offset_at()` of the tile across the body's
-## line). An alley door's guards stand at the alley's two mouths, inside the block rather than on the
-## street, a tile past the corridor's own edge, which is also about a tile from the nearest sidewalk
-## lane: without this test a guard at an alley mouth stops the people walking past it on the street
-## outside, who are not crossing anything.
 func in_front_of(place: Vector2, forward: Vector2, vertical: bool, reach: float) -> float:
 	var offset := position - place
 	var along := offset.dot(forward)
 	if along < 0.0 or along > reach:
 		return INF
 	if (offset - forward * along).length() > LANE_TOLERANCE:
-		return INF
-	var street := _lattice.streets(vertical)
-	if street.offset_at(street.coordinate_at(position.x if vertical else position.y)) < 0:
 		return INF
 	return along
 

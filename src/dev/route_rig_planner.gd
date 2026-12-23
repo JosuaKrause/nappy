@@ -618,7 +618,7 @@ func _door_now(plan: EventPlan) -> Vector2:
 			else BodyStance.of_plan(_map, plan).center()
 
 ## Every tile whose centre lies within a door's reach — `EventPlan.detain_distance()` from a
-## `checkpoint_hut` or `checkpoint_post` (`EventPlan.detains_again()`, the two that inspect her),
+## `checkpoint_hut` (`EventPlan.detains_again()`, the one that inspects her),
 ## plus `ARRIVE_RADIUS` for the corner she cuts at a waypoint — except the tiles on any door body's own
 ## crossing line, the row or column through it along its facing, which is the axis the door sets her
 ## down across. Every door of the day, for the streaming reason `body_clear_tiles()` gives: a door
@@ -723,7 +723,7 @@ func _gate_ground() -> Dictionary:
 	_gate_ground_ready = true
 	_gate_ground_tiles = {}
 	var doors: Array[EventPlan] = []
-	# Every door body (`EventPlan.is_door()`: the huts, the posts and the boom), since the ground
+	# Every door body (`EventPlan.is_door()`: the huts and the boom), since the ground
 	# kept off is the ground nearer the boom than any of the others.
 	for plan: EventPlan in _events.walk_events().placed_and_unspent():
 		if plan.is_door():
@@ -1266,7 +1266,7 @@ func unstick_order(away: Vector2, reach: float) -> Array[Vector2]:
 	return clear_of_doors
 
 ## Whether `point` lies inside the circle a door body takes her in from
-## (`EventPlan.detain_distance()` of a hut or a post, `EventPlan.detains_again()`).
+## (`EventPlan.detain_distance()` of a hut, `EventPlan.detains_again()`).
 func _into_a_door(point: Vector2) -> bool:
 	for planned: EventPlan in _events.walk_events().placed_and_unspent():
 		if not planned.detains_again():

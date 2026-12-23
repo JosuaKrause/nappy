@@ -50,11 +50,6 @@ var _casts_a_shadow := true
 ## (`EventPictures.trails_along_its_heading()`), drawn by the look the picture picks.
 var _trails_behind := 0.0
 
-## **Whether its own hold hides the whole of it**: `checkpoint_post`, one guard at an alley mouth
-## and nothing else, who goes in with her (`EventFootprints.hidden_by_its_hold()`). A hut or a
-## gate is a structure, drawn through its hold.
-var _vanishes_into_its_hold := false
-
 ## **Whether a rider on it may be drawn as the pelican** (`EventSpawner.rolls_a_pelican()`): the
 ## cyclist, about one in 400 drawn as a pelican on the same bike. Only the picture changes.
 var _may_be_a_pelican := false
@@ -133,12 +128,6 @@ func trailing(reach: float) -> LookSpec:
 	spec._trails_behind = reach
 	return spec
 
-## The same look, its whole figure hidden while its hold has it.
-func hiding_in_its_hold() -> LookSpec:
-	var spec := _copy()
-	spec._vanishes_into_its_hold = true
-	return spec
-
 ## The same look, a rider of it drawn as the pelican about one time in 400.
 func maybe_a_pelican() -> LookSpec:
 	var spec := _copy()
@@ -196,10 +185,6 @@ func casts_a_shadow() -> bool:
 func trails_behind() -> float:
 	return _trails_behind
 
-## Whether its own hold hides the whole of it: one guard at an alley mouth.
-func vanishes_into_its_hold() -> bool:
-	return _vanishes_into_its_hold
-
 ## Whether a rider of it may be the run's one pelican: the cyclist, which is the only row that
 ## draws from the run's pelican bag.
 func may_be_drawn_as_a_pelican() -> bool:
@@ -240,7 +225,6 @@ func _copy() -> LookSpec:
 	spec._warning_picture = _warning_picture
 	spec._casts_a_shadow = _casts_a_shadow
 	spec._trails_behind = _trails_behind
-	spec._vanishes_into_its_hold = _vanishes_into_its_hold
 	spec._may_be_a_pelican = _may_be_a_pelican
 	spec._guard_sides = _guard_sides.duplicate()
 	spec._flashes = _flashes

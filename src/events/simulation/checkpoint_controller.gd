@@ -1,6 +1,6 @@
 class_name CheckpointController
 extends RefCounted
-## **The district doors as she meets them**: a hut's or a post's hold, the release on the far side
+## **The district doors as she meets them**: a hut's hold, the release on the far side
 ## and its latch, a walk under a raised boom, the crossing's warning and the one guard it sets on
 ## her. Everything about a door that is not one door body's own: which body takes her in, which
 ## hut's guard warns her, when a crossing counts (`door_crossed`). Each body's own clock and drawing
@@ -86,7 +86,7 @@ var _last_outright_moves := 0
 ## `_set_a_guard_on_her()`.
 var _guard_after_her: EventInstance = null
 ## **A crossing still warning her** (`watch_the_door_lines()`): the door body whose line she walked
-## across, the hut or post whose guard raises his hand at her, which side of the line she crossed
+## across, the hut whose guard raises his hand at her, which side of the line she crossed
 ## to, and for how long she has stood across it. `null` with no crossing pending.
 var _crossing: EventInstance = null
 var _crossing_hut: EventInstance = null
@@ -173,9 +173,9 @@ func door_holding_her_at(world_position: Vector2) -> EventInstance:
 ## back through the door she has just come out of.
 ##
 ## **A `detains_again()` row is armed again once released, and what re-arms it is her leaving** — in
-## either direction. `checkpoint_hut` and `checkpoint_post` are the two, and this is the whole of
+## either direction. `checkpoint_hut` is the one, and this is the whole of
 ## what makes a door a toll rather than a one-time gate. The boom between a street door's huts is
-## not a third: it never inspects her (`BodySpec.SolidWhen.WHILE_LOWERED`).
+## not a second: it never inspects her (`BodySpec.SolidWhen.WHILE_LOWERED`).
 ##
 ## **And a hut never takes her in from the carriageway its own door's boom spans.** A hut's trigger
 ## reaches a reach past its wall, which is further than the kerb, so without this a hut would reach
@@ -271,8 +271,6 @@ func hold_that_would_begin(at: Vector2) -> EventInstance:
 ## The boom is laid over exactly the carriageway, so its reach is the carriageway's half-width and
 ## this is "she is in the road at this door" stated over the door's own geometry rather than over
 ## the map's tiles — the same datum the huts and the boom were placed from.
-##
-## `false` for an alley door, which has no boom, so a post's trigger is untouched.
 func _on_a_booms_carriageway(door_body: EventInstance, at: Vector2) -> bool:
 	for instance in world.door_parts():
 		if not instance.is_a_boom():
@@ -285,7 +283,7 @@ func _on_a_booms_carriageway(door_body: EventInstance, at: Vector2) -> bool:
 			return true
 	return false
 
-## The other half of `checkpoint_hut`/`checkpoint_post`'s own toll: the moment a redetaining
+## The other half of `checkpoint_hut`'s own toll: the moment a redetaining
 ## instance's conversation ends, teleport her to the mirror of where she stood, reflected through
 ## the crossing's own cross-street line and set down **just clear of the body**, as close to the
 ## door as she can stand — see `CHECKPOINT_RELEASE_MARGIN`. Run *before* the ordinary
@@ -376,7 +374,7 @@ func _update_door_release_latches(her: Vector2) -> void:
 # ------------------------------------------------------------ under the boom ---
 # *(2026-09-24, the player: "If a car opens it for her and she walks through she would probably get
 # hit by the car, no?" · "A yes".)* A raised boom is ground she may walk under, and that skips the
-# huts' inspection. **It is detected, not guessed**: a door's huts, its posts and a lowered boom are
+# huts' inspection. **It is detected, not guessed**: a door's huts and a lowered boom are
 # solid, and an inspection's release is a teleport, so a crossing of a door's own line that she
 # *walked* is a crossing under a raised boom and nothing else. Nothing here asks where the arm is.
 #
@@ -392,8 +390,8 @@ func _update_door_release_latches(her: Vector2) -> void:
 ## `check_detentions()`, so a release that teleports her this frame is seen by the next look as
 ## the outright move it is.
 ##
-## **A door's line is its bodies' line, one body's width at a time.** Each door body — a hut, a
-## post, the boom — stands on the crossing's own cross-street line (the one an inspection's release
+## **A door's line is its bodies' line, one body's width at a time.** Each door body — a hut, the
+## boom — stands on the crossing's own cross-street line (the one an inspection's release
 ## is reflected through, `facing_now()`'s axis), and the crossing counts against the body whose own
 ## reach across that line it happened inside, so the three bodies of a street door cover the street
 ## kerb to kerb between them and a line through a door never extends past the door.
@@ -449,7 +447,7 @@ func watch_the_door_lines(delta := 0.0) -> void:
 ## **A crossing warns first, on a clock** *(inbox #788 in minty-lemur, the player: "The actual
 ## crossing will start the timer and if the player goes back no charge happens but if they stay
 ## crossed the charge will start. Warning starts when the player is crossing")*: the guard at
-## the hut across the road from her (or an alley door's post) raises his hand at her
+## the hut across the road from her raises his hand at her
 ## (`EventInstance.raise_its_guards_hand()`, drawn by `warn_at_the_doors()`) from the frame she
 ## crosses, or the nearer hut's guard where the far one's hand would not be all in her sight
 ## (`_hut_that_warns()`).
@@ -540,15 +538,14 @@ func _call_off_the_crossing(why: String) -> void:
 ##
 ## **One at a time.** A second walk under the same boom while he is still after her sets nobody else
 ## on her; once he has caught her, given up or run out his chase, the next walk under sets the next
-## one. A crossed alley post is its own door and its own guard, so he steps out of the post.
+## one.
 ##
 ## **He charges at once** (`PursuitSpec.Start.CHARGES_AT_ONCE`): the guard at that hut raised
 ## his hand from her crossing for `_crossing_warns_for` (`_start_the_crossing_warning()`,
 ## `warn_at_the_doors()`), which was his warning, and he is set on her only once it has run with
 ## her still across. **The hut across the road, not the nearer one**: from the nearer hut's wall
 ## (about 57px from her as she crosses the near lane, 16px if she crosses beside it) his charge
-## comes with almost no ground to answer it in. An alley's door has only its post, so its guard
-## steps out of it. Where the far hut's raised hand would not be all in her sight (under a corner
+## comes with almost no ground to answer it in. Where the far hut's raised hand would not be all in her sight (under a corner
 ## the joystick's controls cover, or past the view's edge), the nearer hut's guard warns and comes
 ## instead, since a warning she cannot see is none (feathery-lynx #581; bouncy-owl #1774). *The far
 ## hut, and the nearer one where the far guard's hand is hidden, are chosen while building, open to
@@ -561,7 +558,7 @@ func _set_a_guard_on_her(hut: EventInstance, crossed: EventInstance, here: Vecto
 	var at := hut.global_position + axis * side * hut.solid_reach()
 	_guard_after_her = _spawn.call(_guard, at)
 
-## **The hut or post whose guard warns her** of a crossing of `door`'s own cross-street line at
+## **The hut whose guard warns her** of a crossing of `door`'s own cross-street line at
 ## `here`: the farthest from `here` whose raised hand is all in her sight
 ## (`EventFootprints.raised_hand_rect()` on `EventInstance.its_guards_feet()`, asked of the world's
 ## `VisibleView.sees_all()`: inside the camera's view and, in the joystick scheme, clear of the two
@@ -609,7 +606,7 @@ func _hut_that_warns(door: EventInstance, here: Vector2) -> EventInstance:
 ## **The checkpoint's warning**: while a crossing is warning her (`_start_the_crossing_warning()`),
 ## the guard at the hut on its line `_hut_that_warns()` chose — across the road from her unless that
 ## hand would be hidden from her, and the one who would come for her —
-## raises his hand, or an alley's post's own guard, its post being its whole door, and the page
+## raises his hand, and the page
 ## counts each time he does (`EventBus.pursuit_warned`, `door-guard-warned`;
 ## `EventInstance.raise_its_guards_hand()`). Every other guard stands as he always does. A drawing
 ## only: it changes nothing a hut does.
@@ -628,7 +625,7 @@ func warn_at_the_doors() -> void:
 
 ## *(2026-09-24, the player, answering whether a hold should end the chase: "we can try b. if she
 ## voluntarily goes to a hut the whole pursuit has been accomplished".)* Called from
-## `check_detentions()` the moment any `detains_again()` row — a checkpoint hut or an alley post, the one
+## `check_detentions()` the moment any `detains_again()` row — a checkpoint hut, the one
 ## `_guard_after_her` stepped out of included — starts a hold: he gives up exactly as
 ## `EventPursuit` has him give up when she outruns it, same state, same drawing, same
 ## telemetry, through `EventInstance.give_up_the_chase()` — the smallest reading of "the whole

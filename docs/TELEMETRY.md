@@ -146,7 +146,7 @@ The events:
     robber and the guards drawn from him, the hunting roadblock's guard), the masked man on the escape's
     stairs on the tick he comes, with his charge, since his badge was his warning, and the raised hand of the man a vehicle lets out
     and of day 13's guard set on her in her view — each once per instance — and the checkpoint
-    guard's, `door-guard-warned`, each time the guard at a hut or an alley's post raises his hand
+    guard's, `door-guard-warned`, each time the guard at a hut raises his hand
     from her crossing of the door's line (`CheckpointController.warn_at_the_doors()`).
   - `-chased` — its charge (`EventBus.pursuit_began`), never its warning: a waiting charger when
     its warning has run with her still inside its radius; a vehicle's man and day 13's guard in her

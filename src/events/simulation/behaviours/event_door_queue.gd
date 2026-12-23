@@ -17,8 +17,7 @@ extends RefCounted
 ## skill).
 ##
 ## A hut is in front of him as it is in front of a walker, by the one question both ask
-## (`WalkerDoorHold.in_front_of()`): within the lookahead along his heading, near his line, and in a
-## corridor, so the guard at an alley mouth he only walks past never holds him.
+## (`WalkerDoorHold.in_front_of()`): within the lookahead along his heading, and near his line.
 
 enum State { WALKING, WAITING, INSIDE, EMERGING }
 

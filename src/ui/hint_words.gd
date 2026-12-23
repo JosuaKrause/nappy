@@ -20,7 +20,7 @@ var _plain := {}
 ## What each case of a thing she has seen says, by the case's id: a sentence with her name for the thing and the
 ## sound it makes.
 var _by_case := {}
-## What she says of a door she may walk through, by what she calls it (`WalkThroughHutWatcher.HUT`, `POST`).
+## What she says of a door she may walk through, by what she calls it (`WalkThroughHutWatcher.HUT`).
 var _doors := {}
 
 func _init() -> void:
@@ -29,13 +29,12 @@ func _init() -> void:
 	_plain[HintKind.id_of(HintKind.Kind.WAY_TO_PARK)] = Texts.THOUGHT_PARK
 	_plain[HintKind.id_of(HintKind.Kind.CHALK_MARK)] = Texts.THOUGHT_CHALK_MARK
 	_doors[WalkThroughHutWatcher.HUT] = Texts.THOUGHT_GUARD_HUT
-	_doors[WalkThroughHutWatcher.POST] = Texts.THOUGHT_GUARD_POST
 	_by_case[SeenCase.id_of(SeenCase.Kind.CROSS)] = Texts.THOUGHT_CROSS
 	_by_case[SeenCase.id_of(SeenCase.Kind.KEEP_AWAY)] = Texts.THOUGHT_KEEP_AWAY
 
 ## The line hint `hint` says while its bubble stands with its arrow pointing `direction` on the screen
 ## (`Vector2i.ZERO` for no arrow), about a thing of case `about` (empty for none) that she calls `called` (a key of
-## `Texts.THING_NAMES`, or for a door she may walk through, `WalkThroughHutWatcher.HUT` or `POST`), or "" for an id no hint
+## `Texts.THING_NAMES`, or for a door she may walk through, `WalkThroughHutWatcher.HUT`), or "" for an id no hint
 ## has. A thought about a thing she has seen says its case's line with her name for the thing; with no case or no name it says nothing.
 func line_for(hint: StringName, direction: Vector2i, about := &"", called := &"") -> String:
 	if hint == HintKind.id_of(HintKind.Kind.WALK_WIDE):

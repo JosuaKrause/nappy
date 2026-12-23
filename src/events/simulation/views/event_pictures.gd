@@ -347,8 +347,7 @@ static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 			return [ModelledFigure.robber(), ModelledFigure.policeman()]
 		EventDef.Look.MASKED_PURSUER, EventDef.Look.DOOR_GUARD, EventDef.Look.VAN_GUARD_GIVING_CHASE, \
 				EventDef.Look.GUARDSMAN_GIVING_CHASE, EventDef.Look.ROADBLOCK, \
-				EventDef.Look.CLOSING_ROADBLOCK, EventDef.Look.CHECKPOINT_HUT, \
-				EventDef.Look.CHECKPOINT_POST:
+				EventDef.Look.CLOSING_ROADBLOCK, EventDef.Look.CHECKPOINT_HUT:
 			return [ModelledFigure.guard()]
 		_:
 			return []
@@ -372,8 +371,6 @@ static func stands_as(look: EventDef.Look) -> Vector2:
 		EventDef.Look.MASKED_PURSUER, EventDef.Look.DOOR_GUARD, EventDef.Look.VAN_GUARD_GIVING_CHASE, \
 				EventDef.Look.GUARDSMAN_GIVING_CHASE:
 			return CHASING_GUARD_STANDS_AS
-		EventDef.Look.CHECKPOINT_POST:
-			return GUARD_STANDS_POSTED_AS
 	var icon := icon_for(look)
 	return Vector2.ZERO if icon.is_empty() else native_size(icon)
 
@@ -387,8 +384,7 @@ const ROBBER_WARNS_AS := Vector2(26.0, 44.0)
 const GUARD_WARNS_AS := Vector2(26.0, 44.0)
 
 ## **The size a guard is taken to fill standing at his post**, in px, on his feet: what keeps him clear of his
-## barrier (`EventFootprints.guard_post_offset()`) and how much of one at an alley's door has to be in view
-## (`stands_as()`). A number of its own for the same reason, so that the canvas
+## barrier (`EventFootprints.guard_post_offset()`). A number of its own for the same reason, so that the canvas
 ## of his pictures does not say where he is posted.
 const GUARD_STANDS_POSTED_AS := Vector2(22.0, 44.0)
 
@@ -400,10 +396,9 @@ const POLICEMAN_AT_HER := "illustrated/policeman/lunge_east"
 const ROBBER_AT_HER := "illustrated/robber/lunge_south-east"
 const SENT_ROBBER_AT_HER := "illustrated/robber/lunge_east"
 const ROBBER_RUNNING_AWAY := "illustrated/robber/flee_east_3"
-## The guard's badges (`icon_for()`): standing, for the one at an alley's door, and one for each who comes
+## The guard's badges (`icon_for()`): one for each who comes
 ## after her, reaching for her: the masked man from the front, the one out of a checkpoint's door from the
 ## side, the one a task sends from behind and the guardsman from the front diagonal.
-const GUARD_AT_HIS_POST := "illustrated/guard/stand_south"
 const MASKED_MAN_AT_HER := "illustrated/guard/lunge_south"
 const DOOR_GUARD_AT_HER := "illustrated/guard/lunge_east"
 const SENT_GUARD_AT_HER := "illustrated/guard/lunge_north"
@@ -1038,7 +1033,6 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.WORKS_FENCE: return WORKS_FENCE
 		EventDef.Look.CHECKPOINT_HUT: return HUT_SOUTH
 		EventDef.Look.CHECKPOINT_GATE: return BOOM_GATE_NS_LOWERED
-		EventDef.Look.CHECKPOINT_POST: return GUARD_AT_HIS_POST
 		EventDef.Look.IMPACT_CRATER: return IMPACT_CRATER
 		EventDef.Look.LANE_CRATER: return LANE_CRATER
 		EventDef.Look.EXPLOSION: return EXPLOSION

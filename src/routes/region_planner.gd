@@ -65,7 +65,7 @@ extends RefCounted
 ## so she doesn't accidentally trigger it")*, so a gatehouse takes her in walking along the main
 ## road's sidewalk past it and never at the junction, where her route crosses the main road at a
 ## corner without meeting the door. Two tiles in is where a through-alley opens, so a body at an
-## alley's mouth beside a gatehouse stands a tile deeper (`SealPlanner.alley_mouth_body_rect()`).
+## alley's mouth beside a gatehouse stands a tile deeper (`SealPlanner.alley_mouth_wall()`).
 ## The tree runs along the spine only when its trunk search falls back to it, so a main-road door
 ## usually decides no route; its sidewalks reach every region the spine crosses, at a toll. The
 ## escape, the one walk that seals the main road (`DaySpec.seals_off_the_main_road()`, for
@@ -596,7 +596,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 		var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
 		plan.add_wall_plans(SealPlanner.place_hard_on(rows, map, segment, _WALL_DEF_ID, at_a))
 	# The street doors' bodies, all stood by now: an alley's mouth body stands clear of them
-	# (`SealPlanner.alley_mouth_body_rect()`).
+	# (`SealPlanner.alley_mouth_wall()`).
 	var street_doors := plan.door_plans().duplicate()
 	for rect in plan.walled_alleys():
 		var info := _alley_border_segments(map, rect)
@@ -609,7 +609,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 
 ## The wall's own body at one mouth of a crossing alley — `SealPlanner.alley_mouth_wall()`'s own
 ## placement, a tile deeper where a street door's body in `doors` stands beside the mouth
-## (`SealPlanner.alley_mouth_body_rect()`), with its def's shape then overridden to a point of half
+## (`SealPlanner.alley_mouth_wall()`), with its def's shape then overridden to a point of half
 ## the alley's own width (`SealPlanner.alley_mouth_body_reach()`, 32px) rather than left at the
 ## catalogue row's own reach. The row is a redraft of the catalogue's (`SealPlanner.sealed_draft()`), so
 ## this touches nothing the catalogue or another instance shares.
@@ -683,7 +683,7 @@ static func stand_door(rows: EventCatalogue, map: CityMap, segment: StreetNetwor
 ## junction box's 16 sidewalk tiles. Two tiles in puts the nearest box tile's centre 100px or more from
 ## a hut's centre. Doors off the main road stand on the mouth tile. The inset row is where a through-alley
 ## opens on the street beside it, so an alley's mouth body there stands a tile deeper
-## (`SealPlanner.alley_mouth_body_rect()`).
+## (`SealPlanner.alley_mouth_wall()`).
 const MAIN_ROAD_DOOR_INSET := 2
 
 ## The three points a street door on `segment` stands its bodies at, a hut on each sidewalk and the

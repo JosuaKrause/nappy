@@ -100,8 +100,7 @@ func _a_day(t: TestRunner, seed_value: int, day: int, city: City, kinds: Diction
 	var sent: Dictionary[String, EventDef] = {}
 	for plan: EventPlan in events.plans().duplicate():
 		var id := plan.row_id()
-		var door := plan.row().thought().called_as() == WalkThroughHutWatcher.HUT \
-				or plan.row().thought().called_as() == WalkThroughHutWatcher.POST
+		var door := plan.row().thought().called_as() == WalkThroughHutWatcher.HUT
 		if not (door or plan.row().thought().raises()) or plan.is_spent() or (not only.is_empty() and not only.has(id)):
 			continue
 		if not kinds.has(id):
