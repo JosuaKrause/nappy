@@ -1,0 +1,142 @@
+{
+ "reach": {
+  "shut": [
+   [
+    -23.0,
+    23.0
+   ],
+   [
+    -11.9,
+    11.9
+   ],
+   [
+    -0.4,
+    17.4
+   ]
+  ],
+  "hood": [
+   [
+    -23.1,
+    23.1
+   ],
+   [
+    -12.7,
+    12.3
+   ],
+   [
+    -0.4,
+    17.8
+   ]
+  ],
+  "trunk": [
+   [
+    -23.1,
+    23.1
+   ],
+   [
+    -12.1,
+    12.1
+   ],
+   [
+    -0.4,
+    17.6
+   ]
+  ],
+  "rusted": [
+   [
+    -23.0,
+    23.0
+   ],
+   [
+    -11.9,
+    11.9
+   ],
+   [
+    -0.4,
+    17.6
+   ]
+  ]
+ },
+ "shadow": {
+  "burnt_out_car_shut": {
+   "canvas": [
+    93,
+    43
+   ],
+   "anchor": [
+    52,
+    34
+   ]
+  },
+  "burnt_out_car_hood": {
+   "canvas": [
+    93,
+    43
+   ],
+   "anchor": [
+    52,
+    34
+   ]
+  },
+  "burnt_out_car_trunk": {
+   "canvas": [
+    93,
+    43
+   ],
+   "anchor": [
+    52,
+    34
+   ]
+  },
+  "burnt_out_car_rusted": {
+   "canvas": [
+    93,
+    43
+   ],
+   "anchor": [
+    52,
+    34
+   ]
+  },
+  "burnt_out_car_vertical_shut": {
+   "canvas": [
+    57,
+    64
+   ],
+   "anchor": [
+    34,
+    61
+   ]
+  },
+  "burnt_out_car_vertical_hood": {
+   "canvas": [
+    57,
+    64
+   ],
+   "anchor": [
+    34,
+    61
+   ]
+  },
+  "burnt_out_car_vertical_trunk": {
+   "canvas": [
+    57,
+    64
+   ],
+   "anchor": [
+    34,
+    61
+   ]
+  },
+  "burnt_out_car_vertical_rusted": {
+   "canvas": [
+    57,
+    64
+   ],
+   "anchor": [
+    34,
+    61
+   ]
+  }
+ }
+}

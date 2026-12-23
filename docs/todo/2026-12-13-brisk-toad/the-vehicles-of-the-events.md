@@ -44,4 +44,10 @@
 
 **How it is judged:** on the master pull request, each vehicle by itself.
 
-**The fire truck is modelled again at the scale of the people** (the record brisk-toad-freckled-hare), 7.40 m long, since the player found it smaller than the mail truck (inbox #2512 in olive-hawk). They said of it: "firetruck looks good" (inbox #2525 in golden-lemur). What is left is to put it into the game: its eight directions, its wheels in three steps, its long shadow, its footprint of 185 by 56 pixels, and the arrival at the fire with the hose and the firefighters' places laid out for that length (the entry crisp-toad).
+**The fire truck is modelled again at the scale of the people** (the record brisk-toad-freckled-hare), 7.40 m long, since the player found it smaller than the mail truck (inbox #2512 in olive-hawk). They said of it: "firetruck looks good" (inbox #2525 in golden-lemur). What is left is to put it into the game: its eight directions, its wheels in three steps, its long shadow, its footprint of 185 by 56 pixels, its lamps, and the arrival at the fire with the hose and the firefighters' places laid out for that length (the entry crisp-toad). It comes with step J of golden-pelican's plan (the event vehicles that drive, at real size).
+
+**The fire truck's lamps flash in the game, as the small drawn one's do** (the record lilac-lemur-bouncy-ibis), and the install brings them along, or the truck would stand there dark:
+
+- **The pictures** are the 106 of `docs/evidence/lilac-lemur-the-larger-trucks-lamps-2026-12-23/models/1.00/fire_truck/`, `fire_truck_<way>_<lamp>.png`, each laid over the truck's picture of that way. They have four lamps on each side of the cab's roof; whether it is to have two is the review item lilac-lemur-speckled-lark, on which nothing here waits.
+- **A row and speeds of its own in `VehicleLamps`**: the lamps 5, 7, 4, 2, 6, 8, 3, 1, a tenth of a second each, with the short glow over two turns, and by turns, 0.3 seconds each, `m_left` and `m_right`, `front_left` and `front_right`, `rear_red` and `rear_blue`. What `VehicleLamps` has for the fire engine is the small truck's, with four lamps in its row, an eighth of a second each, and pairs at a quarter.
+- **The drawing in play goes**: `art/events/fire_engine*.svg`, the small truck with its wheels and its lamps, whose place the model's pictures take.
