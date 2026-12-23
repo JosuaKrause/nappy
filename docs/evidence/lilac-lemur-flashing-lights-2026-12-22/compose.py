@@ -36,13 +36,14 @@ BAR = "bar_3_red bar_2_white bar_4_white bar_1_blue bar_5_blue bar_3_red bar_2_r
 
 
 def police_rows(after=FADE):
-    """The bar's row and the grille's: seconds a turn, the turns, and what a lamp gives after its own."""
+    """The bar's row with one run, and the grille's: seconds a turn, the turns, and what a lamp gives after its own."""
     return ((0.1, BAR, after), (0.35, "grille_left grille_right", OFF))
 
 
 def two_runs(turn):
-    """The bar with a second run half a round behind the first, `turn` seconds a turn. The first has one color of every
-    lamp and the second the other, so a lamp shows them by turns, and each fades until it comes on in the other run."""
+    """The bar as it is in the game: a second run half a round behind the first, `turn` seconds a turn. The first has one
+    color of every lamp and the second the other, so a lamp shows them by turns, and each fades until it comes on in the
+    other run."""
     turns, after = BAR.split(), fade(1.5, 2)
     runs = ((turn, " ".join(turns[:5]), after), (turn, " ".join(turns[5:]), after, 2.5 * turn))
     return (*runs, (0.35, "grille_left grille_right", OFF))
@@ -122,7 +123,7 @@ def police(renders, cuts, size, rows=None):
         return whole
 
     return Vehicle(
-        rows or police_rows(),
+        rows or two_runs(0.1),
         cached(body),
         cached(lambda way, lamp: opened(cuts / f"police-{size}" / f"police_car_{way}_{lamp}.png")),
     )
@@ -249,17 +250,19 @@ def police_sheets(renders, cuts):
     for size, vehicle, times in (("The size in the game today", today, 6), ("The size to come", larger, 3)):
         for what, seconds in (
             ("dark", None),
-            ("red at the tip", 0.05),
-            ("blue at an end", 0.35),
-            ("red beside the tip", 0.65),
+            ("red at the tip, white at an end", 0.05),
+            ("blue at an end, red beside the tip", 0.35),
+            ("two white ones", 0.15),
         ):
             bands.append((f"{size}, {times} times as large: {what}", cars(vehicle, seconds, times)))
     bands.append(
         ("Both as large as on the screen", beside([cars(today, 0.35, 2), cars(larger, 0.35, 2)], 1, 12, PAPER))
     )
-    keep(stacked(bands), "police-car-lamps.png")
+    keep(stacked(bands), "police-car-two-runs-lamps.png")
 
-    names = [turn.removeprefix("bar_").replace("_", " ") for turn in BAR.split()]
+    # The lamps of the two runs that are at full in each step: the number, and the color's first letter.
+    turns = [f"{turn.split('_')[1]}{turn.split('_')[2][0]}" for turn in BAR.split()]
+    names = [f"{turns[n // 2]}+{turns[5 + (n - 5) // 2 % 5]}" for n in range(10)]
 
     def roof(way, frame):
         high = {"east": 0.55, "north-west": 0.62}.get(way, 1.0)
@@ -270,13 +273,13 @@ def police_sheets(renders, cuts):
         stacked(
             [
                 (
-                    "The ten turns of two rounds, 0.1 seconds each, in the game today, 4 times as large",
-                    steps(today, ways, 0.1, 10, 4, names, roof),
+                    "The ten steps of a round, 0.05 seconds each, in the game today, 4 times as large",
+                    steps(today, ways, 0.05, 10, 4, names, roof),
                 ),
-                ("The same at the size to come, twice as large", steps(larger, ways, 0.1, 10, 2, names, roof)),
+                ("The same at the size to come, twice as large", steps(larger, ways, 0.05, 10, 2, names, roof)),
             ]
         ),
-        "police-car-ten-turns.png",
+        "police-car-ten-steps.png",
     )
 
     fades = (("before: the two before it glow", SHORT), ("now: each fades until it comes on again", FADE))
@@ -339,8 +342,8 @@ def police_runs(renders, cuts):
     """One run of the lamps above two at once. The clips are seven seconds long, in which the one run's colors come
     round seven times, the two runs fourteen times and the grille ten times."""
     kinds = (
-        ("A, one run, each lamp comes on twice a second", None),
-        ("B, two runs, each lamp four times a second", two_runs(0.1)),
+        ("A, one run, each lamp comes on twice a second", police_rows()),
+        ("B, two runs, each lamp four times a second", None),
     )
     sizes = {
         "today": ("In the game today, 4 times as large", "1.00", 4),

@@ -3778,8 +3778,13 @@ on a call (`VehicleSpec.answers_a_call()`). **The patrol car** has them on from 
 back in, and dark while it drives by and while it drives on; the raid's car, pacing before her door, has them on throughout. **The fire
 engine** has them on from the moment it is in the world, on its way to the fire and parked there. A car that leaves for good has them
 off. They run on the vehicle's own clock, so they stand while the game is paused, two cars are in step only by chance, and the
-blackout leaves them on. One lamp comes on after another, each at once and at full, and fades or glows after its turn (`VehicleLamps`), **none more than three
-times a second**, for people whom flashing harms, and they lay no light on the street.
+blackout leaves them on. One lamp comes on after another, each at once and at full, and fades or glows after its turn (`VehicleLamps`), and they lay no light
+on the street.
+
+**The police car's bar runs two rounds at once, half a round apart, so each of its lamps comes on four times a second.** That is the player's choice over the
+one run (inbox #2698), made knowing that the guidance on seizures from flashing light warns of red that flashes more than three times a second, and open until
+they have seen it in a clip that plays evenly. The same guidance (WCAG 2.3.1) holds safe a flash whose area is under a quarter of a ten-degree field of view,
+which all of a car's lamps together are far under. No other lamp on either vehicle comes on more than three times a second.
 
 **The traffic pays for its own warning.** The vocabulary's first row is *the entity itself carries
 most of it*, and the traffic is the place that is easiest to miss: the caret is drawn by
