@@ -1,7 +1,9 @@
 # What is picked from the clip moves in the game
 
-**What the player gets:** seldom, in one or two windows on a screen, something that moves: what they
-say yes to in the clip.
+**What the player gets:** now and then something that moves behind a window: what they say yes to in
+the clip. That it is seldom, and in one or two windows on a screen, is proposed, not asked for: their
+word is "sometimes". That the clip and their yes come first is the assistant's reading, which the
+entry's README gives.
 
 **The player's words it rests on:** "(and maybe some animation sometimes, too?)" (inbox #2619 in
 merry-alpaca) and "I'm thinking tv flickering, pot boiling on the stove, silhouette on the shower

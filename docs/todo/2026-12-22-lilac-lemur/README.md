@@ -47,6 +47,8 @@ fluffy-chipmunk).
   over the two pictures of the first words, and it may be simplified.
 - At its back the fire truck has a pair of lamps on each side, red outside and blue inside, which go
   by turns.
+- Lamps that go by turns switch hard between two pictures with no fade, as the first of these words
+  say; the afterglow of the police car's lamps is steps of brightness and no fade.
 - Both vehicles' lamps flash in the game.
 (The assistant's reading, not the player's words.)
 

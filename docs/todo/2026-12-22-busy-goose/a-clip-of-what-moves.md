@@ -1,7 +1,8 @@
 # A clip shows what moves behind a window
 
 **What the player gets:** a clip of a house front where now and then something moves behind a window,
-to say yes or no to before anything is built into the game. It is being made on the branch
+to say yes or no to before anything is built into the game (the assistant's reading of "a wish to
+see", which the entry's README gives; the player asked for no clip). It is being made on the branch
 `art-something-moves-in-the-rooms`.
 
 **The player's words it rests on:** "I'm thinking tv flickering, pot boiling on the stove, silhouette
