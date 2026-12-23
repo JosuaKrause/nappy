@@ -1647,6 +1647,12 @@ func _passes_the_doors_while_its_badge_is_up(def: EventDef, place: Vector2, at: 
 	if _doors.is_empty():
 		return true
 	var reach := PendingWarning.reach_during_the_badge(def)
+	# The one line every such route lies on, which is nearly always clear of the doors: from the furthest place to as
+	# far past the furthest back she may be.
+	var furthest := PendingWarning.further_along_the_line(_map, def, place, at, at + direction * reach, direction)
+	if furthest != Vector2.INF and clear_to_send(PackedVector2Array([furthest,
+			furthest - direction * (((furthest - at).dot(direction) + reach) * 2.0)]), def):
+		return true
 	var shift := -reach
 	while shift <= reach:
 		var her := at + direction * shift
