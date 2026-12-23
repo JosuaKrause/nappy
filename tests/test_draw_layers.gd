@@ -98,6 +98,12 @@ func _test_the_layers_keep_their_reasons(t: TestRunner) -> void:
 	t.check(z.call(DrawLayer.Layer.GROUND_MARKS) < z.call(DrawLayer.Layer.ENTITIES)
 			and z.call(DrawLayer.Layer.HALO) < z.call(DrawLayer.Layer.ENTITIES),
 			"a mark on the ground and the halo's glow are under everything standing on them")
+	t.check(z.call(DrawLayer.Layer.GROUND) < z.call(DrawLayer.Layer.GROUND_LIGHT)
+			and z.call(DrawLayer.Layer.GROUND_LIGHT) < z.call(DrawLayer.Layer.GROUND_MARKS)
+			and z.call(DrawLayer.Layer.GROUND_LIGHT) < z.call(DrawLayer.Layer.HALO)
+			and z.call(DrawLayer.Layer.GROUND_LIGHT) < z.call(DrawLayer.Layer.SHADOWS)
+			and z.call(DrawLayer.Layer.GROUND_LIGHT) < z.call(DrawLayer.Layer.ENTITIES),
+			"a lamp's light lies on the ground, under every mark, halo, shadow and standing thing")
 	t.check(z.call(DrawLayer.Layer.ENTITIES) < z.call(DrawLayer.Layer.WARNING)
 			and z.call(DrawLayer.Layer.WARNING) < z.call(DrawLayer.Layer.OVERHEAD),
 			"a warning figure is over the street's figures and under the tunnel's dark")

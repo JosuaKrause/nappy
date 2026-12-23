@@ -15,6 +15,14 @@ Between the end of the walk's green and the cars' green lie 2.4 s in which nobod
 
 The step was described as saying what the walkers of the game do. They read no light, by an earlier decision (`tools/decisions.sh jolly-penguin-tiny-trout`). In 180 s at the main road's crossings in two cities (`tests/probes/spotted_moose_walkers_at_the_lights.gd`), 1117 stepped onto the road: 240 on green, 149 in the amber and 728 while the cars may go, so four in five on red. The light is true for her and the cars. Nothing is changed in the crowd here. The player has answered it: "jaywalkers are fine -- I guess as long as they time their crossing to not get hit I guess. but let's have some people who stop at the red light so the player gets the hint that the light is red." (inbox #2693). Some walkers waiting at the red light is a pull request of its own.
 
+## With the power out nothing is red or green
+
+The player, on this work: "during blackout all streetlights should be off -- no red lights no green lights". Nothing was lit there, but the glass of a lamp that is off was modelled a dim red, amber or green, and at the game's size it read as lit.
+
+- **The glass of a lamp that is off is near black and of no hue** (`OFF_GLASS` in `lights.py`), and the figure on a dark lens a little lighter, for the lights for people on foot and, the same, for the cars' traffic lights, whose dark pictures showed the three colors: in their dark pictures and for the lamps that are off beside a lit one. All their pictures were rendered again; their shapes and shadows are unchanged by it.
+- **The street lamps are dark there already** (lilac-elk): their unlit glass is pale and of no hue, and neither glass nor light on the ground is shown.
+- **Held**: the dark picture of both kinds of light has no pixel whose channels differ by more than the paint does (`tests/test_walk_light.gd`, `tests/test_traffic_light.gd`, `tests/picture_hue.gd`), and no glow shows with the power out.
+
 ## Beside the open work on cars at crosswalks (#2597)
 
 It gives her the right to the main road's crosswalk from the side street's green (`seconds_until_green()` of the arm that crosses, which is nothing exactly while that arm is green) and keeps it until she is off the road. That is the moment this light turns green, read from the same phase, and the two edits of `traffic_signals.gd` stand side by side.

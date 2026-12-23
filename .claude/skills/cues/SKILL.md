@@ -11,6 +11,11 @@ description: The visual danger vocabulary — what may be drawn to signal danger
 - **The vocabulary is short on purpose**: a new cue picks a row that exists, or is a design decision.
 - **The halo is one narrow exception**: traced from the thing's own silhouette, for the cost it is
   charging now, never sized to its reach, and nothing else gets one by analogy.
+- **A lit street lamp is no cue**: its light on the ground is a picture of light, the same at every
+  lamp, and nothing about her moves it ("A lamp shines, and says nothing", below).
+- **The lit lamp of a light for people on foot glows**, and it is a light's color and no danger's mark ("A light for
+  people on foot glows", below).
+- **With the power out nothing on a light is red, amber or green**, neither a glow nor the glass (inbox #2693).
 - **Text in play is her thought put into words, never an explanation** (inbox #2073 in striped-hare), "Text in play is her thought and nothing else" in the thought bubble's section.
 - **One picture per row**: no two rows share a look, no two looks a silhouette.
 - **A mark shows what a thing is projected to net her**, computed on its own source, never a second table.
@@ -107,6 +112,46 @@ How each of the four is built, with the whole crowd in the candidate set
 
 If something new wants a glow of its own, that is a design conversation this one has not already
 settled.
+
+## A lamp shines, and says nothing
+
+**A lit street lamp is the one thing that glows without saying anything about her** (inbox #2655 in
+silky-bison): its glass keeps its own color when the day's light dims the city, and a soft warm light lies
+on the ground under its head, from half the day's light on. In the escape glass and light are off with the
+power (the same note).
+
+*The builder's readings, open to the player's overturn* ("Proposed, not asked for"): a glow has otherwise
+meant one thing, what upsets the baby, so this light is kept unlike the halo on every count.
+
+- **The rim is drawn over it, and is never changed for it.** In the light a rim's head and arms read, and rims of
+  15 points and up read whole. The palest rim is a yellowish tan, the color a road takes under about three quarters
+  of this light, so **the feet of a rim of 5 points and fewer are lost on the road and the crosswalk for about half a
+  minute late in the day**, at its very end on day 1 and a little before it on day 9. A change to the light's color,
+  strength or shape, or to the rim's, is measured with `tests/probes/spotted_moose_rims_in_the_lamp_light.tscn` at
+  its nine moments and looked at, since a pale rim is lost at whichever moment the lit ground passes through its color.
+- **It is the same at every lamp**, and never changed by her, the baby or the meter: only the day's light
+  and the city's power reach it (`StreetLamps`).
+- **It never moves, pulses or flickers**, and its strength grows with the dusk in steps too small to see.
+- **It lies on the ground**, under every mark, halo, shadow, figure and vehicle
+  (`DrawLayer.Layer.GROUND_LIGHT`).
+- **It fades to nothing at its rim**: no edge, no ring, and no size that means a reach.
+- **Nothing else gets a light by analogy.**
+
+`FixtureSprite` draws it (`LampShine`).
+
+## A light for people on foot glows
+
+**The lit lamp of a light for people on foot glows**, a soft light of its own color a px or two round its glass, over
+the housing and the air beside it, so that red is told from green from the side, which is how the main road's
+crossings show it. **It is a light's and no danger's mark**: a few px on a post, smaller and calmer than a caret,
+still, with no badge; it lays nothing on the ground or on anybody; the cars' lights beside it have none. It is shown
+for the lit figure alone and is off with the power. It is the orchestrating session's pick ("Proposed, not asked for").
+`WalkLight` draws it (`LampShine`, the `_glow` picture of the way it is turned).
+
+**With the power out nothing of any light of the street is red, amber or green** (inbox #2693): no glow, no lit
+picture, and the glass of a lamp that is off, on both kinds of light, is near black and of no hue, since a dim red or
+green glass reads as lit at the game's size. `tests/test_walk_light.gd` and `tests/test_traffic_light.gd` hold it on
+the pictures' own pixels.
 
 ## The rules that make a short vocabulary work
 
@@ -382,6 +427,23 @@ picture and layout runs, and the engine's own data before any drawing — is
 `_draw()`.
 
 ## Proposed, not asked for
+
+- **The glow of a light for people on foot** ("A light for people on foot glows"). The player asked for no glow: the
+  question whether the lights should get one, so that they can be seen, was put to them with yes as the pick and their
+  answer did not speak of it (inbox #2693). The pick is the orchestrating session's, open to the player's overturn, and
+  with it that the glass, not the figure alone, is bright, and that the lens stands out under its hood. The alternatives
+  are no glow, which leaves two or three px of color seen from the side, and a larger light.
+
+- **A lamp's light** ("A lamp shines, and says nothing"). The player chose a lit lamp whose glass shines with
+  a soft light on the ground, said it is off in the escape and that halfway through the day is fine (inbox #2655
+  in silky-bison), and named nothing else. The builder's, open to the player's overturn: every point of
+  that section's list; and the size, the color and the growth: the player approved a picture (the record
+  spotted-moose-woolly-llama) of the light as first built, an ellipse 96 by 64 px in a warm yellow (`#ffc46e`) of which
+  full dusk adds 0.42 at its middle, 0.35 of that strength as the lamp comes on and growing evenly to dusk
+  (`art/props/street_lamp_light.svg`, `StreetLamps.GLOW_AT_FIRST`). That the light stays so although the feet of a pale
+  rim are lost in it for a while is the orchestrating session's reading of that approval, not put to the player as such.
+  The alternatives are an even middle, which moves the loss earlier in the day and not away, and a weak orange light,
+  which keeps the pale rims and reads pink and dull, a red cast in a game whose red means danger.
 
 - **The amber caret over the man a patrol car lets out counts his stop whole, on every ground**: the
   planners' pick (the record gentle-tapir), open to the player's overturn. The words it extends are

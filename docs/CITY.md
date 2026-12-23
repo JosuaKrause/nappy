@@ -1247,7 +1247,8 @@ sabotage is done (`run.resistance().sabotage_went_through()`) and she is `Blacko
 station's lot — far enough that no part of it, stacks included, is on screen whichever way she
 leaves — `Blackout` puts out everything that runs on it in one frame: every lit window
 (`Building.switch_power()`), every traffic light on the spine (`TrafficSignals.use_power()`, see "Traffic
-signals") and every loudspeaker mast (`EventManager.silence_all_masts()`). *(The player,
+signals"), every street lamp (`StreetLamps.switch_power()`) and every loudspeaker mast
+(`EventManager.silence_all_masts()`). *(The player,
 2026-09-20: "just wait until a certain distance away -- then everything is off at once".)* The
 station's own hall goes with them: on the last night its clerestory is dimly lit while the power
 is on and dark after, so the hall is seen to go out; on every other day it is unlit. The city stays
@@ -3290,7 +3291,19 @@ Top-down camera with a fake vertical extrusion:
   box corner to corner, the lamp may stand at one of the other two and she passes it. A lamp has
   no body, like a street tree and a traffic light: she and the walkers pass through it, behind its shaft when
   their feet are north of its foot and in front of it when they are south. It is a `FixtureSprite`, drawn near the
-  camera and never again while it stands there, with the long shadow of its own shape. It is dark at every hour.
+  camera, with the long shadow of its own shape, and drawn again only when it comes on or goes out. **It is lit
+  once less than half the day's light is left** (`StreetLamps.LIT_BELOW_DAYLIGHT`), on every day alike: with 1:45 of
+  the 3:30 of days 1 to 5 left on the clock, and 1:30 of the 3:00 from day 6 on; a day won before then ends with the
+  lamps still dark. It is dark with the city's power off, in the last night's blackout and the whole escape (see "The
+  power station"). **Lit, its glass keeps its own color and it lays a soft warm light on the ground** under its
+  head, not under its foot: an ellipse 96 by 64px, 17px out from the foot toward the side the arm reaches across the
+  screen and 11px up or down it, over sidewalk, road and crosswalk alike and under every mark, halo, shadow and
+  standing thing (`DrawLayer.Layer.GROUND_LIGHT`). The light is faint as the lamp comes on and grows as the day's
+  light goes (`StreetLamps.GLOW_AT_FIRST`, 0.35 of full). The rim round what costs her is drawn over it: its
+  head and arms read, and late in the day the feet of its palest steps are lost on the road and the crosswalk for up to
+  half a minute. Both are unshaded children of the lamp's sprite
+  (`LampShine`), so the day's light does not dim them, nothing of them is drawn for a lamp far from the view, and a
+  stronger light redraws nothing. The light costs nothing and tells nothing: it is no cue.
   `RowGround` offers no row the lamp's own tile, and no mast is sited on it
   (`MastSites.is_eligible()`). **A body that stands still stays off the foot itself, in px**, wherever its tile is
   (`FixtureGroundRule`, which asks `CityFixtures.has_a_foot_under()`): a plan the dawn or her walk sites is refused
@@ -3298,18 +3311,22 @@ Top-down camera with a fake vertical extrusion:
   where it asks the same question and the van keeps off a foot, so a parked van never stands over a lamp. The one
   van a director stands without asking is the raid's, two at fixed places beside her door, where no lamp's foot has been
   found to reach (`tests/probes/spotted_moose_task_lamps.gd` asks it of every city it sweeps).
+  **Two rows may**: a protest and a firefight, people in ranks from curb to curb of a crossing
+  (`EventDef.stands_in_ranks()`), reach onto its corners, and a lamp may stand among them. A scene recipe's own ground has none.
 - **A crossing of the main road has eight poles**: its four traffic lights and four **lights for people on foot**
   (`WalkLight`), one at each end of the two walks over the main road, 6px behind both roads and turned toward whoever
   comes over the main road to it, 54px high against the traffic light's 72. The figure is green while the walk is open
   (`TrafficSignals.walk_is_open()`), which is while the side street has its green, and red otherwise. **It turns red with
   that green and not when the cars go**: through the side street's amber the main road's cars still stand, and red says
   *do not set out*, while whoever set out on the green has the amber to get over. The red figure is above the green one,
-  so its place tells it apart as well as its color, and with the power out neither is lit. **The crowd's walkers read
+  so its place tells it apart as well as its color. **The lit lamp glows**: its lens stands out under a short hood, so
+  that it is seen from the side, and a soft light of its own color lies a px or two round it, over the housing and the
+  air beside, which the day's light does not dim (`LampShine`); it lights neither the ground nor anybody. **With the
+  power out neither figure is lit and nothing glows**, and the glass of a lamp that is off, on these and on the traffic
+  lights, is near black and of no hue. **The crowd's walkers read
   no light** and go over on red. Neither kind of pole has a body, each casts the long shadow of its own shape and is
   drawn again only when its lamp changes, and the day keeps its bodies off their feet and its rows off their tiles as
   it does for a lamp.
-  **Two rows may**: a protest and a firefight, people in ranks from curb to curb of a crossing
-  (`EventDef.stands_in_ranks()`), reach onto its corners, and a lamp may stand among them. A scene recipe's own ground has none.
 - Everything is `y_sort_enabled`, so the player passes behind and in front of props
   correctly. **A building is one of them: it stands whole, walls and roof, in the city's y-sorted
   `Entities` at the south edge of its lot**, the origin of `Building`. Its mass extends a whole block

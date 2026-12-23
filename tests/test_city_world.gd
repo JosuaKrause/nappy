@@ -29,7 +29,35 @@ func run(t: TestRunner) -> void:
 	_test_the_camera_framing_is_less_the_look_ahead_it_is_handed(t, city)
 	_test_carrying_the_package_halves_every_streets_decay(t, city, run)
 	_test_a_walk_is_handed_only_while_its_park_is_unused(t, city, run)
+	_test_the_light_and_the_power_reach_every_street_lamp(t, city)
 	city.free()
+
+## **The city wires its lamps**: every lamp it stands hears the one switch, the day's light reaches that
+## switch, and a scene set in the blackout cuts it with the signals' power, the glass and the light on the
+## ground of every lamp with it.
+func _test_the_light_and_the_power_reach_every_street_lamp(t: TestRunner, city: City) -> void:
+	var lamps := city.map().fixtures().of_kind(Fixture.Kind.STREET_LAMP).size()
+	var switch := city.street_lamps()
+	t.check(lamps > 0 and switch.glowing.get_connections().size() == lamps,
+			"every one of the city's %d lamps hears its switch (%d)"
+			% [lamps, switch.glowing.get_connections().size()])
+	# The street lamps' own: a light for people on foot lays its glow through the same class (`test_walk_light.gd`).
+	var shines := city.find_children("*", "LampShine", true, false).filter(
+			func(shine: Node) -> bool: return shine.get_parent() is FixtureSprite)
+	t.check(shines.size() == lamps * 2, "each with its glass and its light on the ground (%d)" % shines.size())
+	city.set_daylight(1.0)
+	t.check(_shown(shines) == 0, "by day none is shown (%d)" % _shown(shines))
+	city.set_daylight(0.0)
+	t.check(_shown(shines) == shines.size(), "at dusk every one is (%d)" % _shown(shines))
+	city.start_the_signals(0.0, true)
+	t.check(_shown(shines) == 0, "and a blackout takes glass and ground light together (%d)" % _shown(shines))
+
+## How many of `shines` are shown.
+static func _shown(shines: Array[Node]) -> int:
+	var count := 0
+	for shine: LampShine in shines:
+		count += 1 if shine.visible else 0
+	return count
 
 ## **A day's tutorial route is handed only while its park is unused** (what the city dresses the day
 ## with, `DayStreets.tutorial_route()`, read after `City.start_day()`): day 2's ends at the second

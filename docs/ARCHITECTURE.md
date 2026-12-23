@@ -137,7 +137,12 @@ src/
 	                      placer (StreetFixturePlan)
 	street_spots.gd       which sides have a spot for the things with a body and what each holds, asked by
 	                      that plan (StreetSpots)
-	fixture_sprite.gd     one street fixture drawn: its picture by its foot and its long shadow (FixtureSprite)
+	fixture_sprite.gd     one street fixture drawn: its picture, lit or dark, by its foot and its long
+	                      shadow, and while lit its glass and its light on the ground (FixtureSprite)
+	lamp_shine.gd         one picture of a lit lamp the day's light does not dim: a street lamp's glass or
+	                      light on the ground, or a walk light's glass and the glow round it (LampShine)
+	street_lamps.gd       whether the street lamps are lit and how strong their light is, from the day's
+	                      light and the power, decided once for all of them (StreetLamps)
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
 	                      that lasts: each walk's junctions and park, the blocks kept plain and the
 	                      marked streets; the map holds it and the generator's later placements
@@ -226,7 +231,8 @@ src/
 	traffic_signals.gd    which arm of a signalled junction is let through, and when
 	crossing_light.gd     a light on a post at a main-road crossing: its picture, its shadow, redrawn when its lamp changes
 	traffic_light.gd      one signal head on a junction corner, facing the arm it controls
-	walk_light.gd         a light for people on foot, green while the walk over the main road is open
+	walk_light.gd         a light for people on foot, green while the walk over the main road is open; its lit
+	                      lamp glows
 	traffic_light_drawer.gd  what a signal head draws itself through; the city hands it in
   routes/
 	street_network.gd     the lattice as a graph: junctions, streets, distinct-route counts;
@@ -330,8 +336,8 @@ src/
 	  sidewalk_stance.gd    where a body stands across a sidewalk of any width and what it leaves free
 	                        on either side: the one function the stance, the role and the row's check ask
 	  vehicle_door.gd       the door somebody gets out of a vehicle through: which, which picture of it
-	                        shows, when he is outside and where he stands; the vehicles' installs ask
-	                        it, and the game not yet
+	                        shows, when he is outside, where he stands and when it is shut again; the
+	                        vehicles' installs ask it, and the game not yet
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -1564,6 +1570,14 @@ by `FixtureGroundRule` (model layer) alone, which the day's placement asks of ev
 director asks of the van it stands for a task. Its lists and sets are read-only, so a
 reader that takes something out of one duplicates it, and a copy of a map shares it.
 
+**Whether the street lamps are lit, and how strong their light on the ground is, is one object's,
+`StreetLamps`** (`src/city/street_lamps.gd`, world layer). The city holds it, tells it the day's light
+(`City.set_daylight()`) and connects every lamp's sprite to its `glowing` signal; `Blackout` is handed it
+through the world (`CityDressing.street_lamps()`) and cuts and restores its power. It speaks only on a
+change, so a lamp is drawn again only when it comes on or goes out, and a stronger light is a `modulate`.
+Every lamp's glass and light (`LampShine`) share two materials, which the boot draws once with the other canvas
+shaders (`main._warm_the_canvas_shaders()`), and a fixture whose row has no light has neither.
+
 ## WorldContext
 
 `Baby` never learns what a tile or an event is. It asks a `WorldContext` four questions —
@@ -1666,13 +1680,13 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
   bottom: the building's stairwell backdrop, the ground, the building's walls and the city's bridge, the building's
-  doors, marks on the ground, the halo, the shadows drawn from the shadow page, the entities, a figure warning and her
+  doors, the street lamps' light on the ground, marks on the ground, the halo, the shadows drawn from the shadow page, the entities, a figure warning and her
   marks over the street, the tunnel's overhead dark, and the debug view. It is the only place a `z_index` is written
   (`tests/test_draw_layers.gd` reads `src/` and `scenes/` for any other). A world holds a node per
   layer it draws on (`WorldLayers`) and adds what it is handed through `add_entity(node, layer)`
   (`WorldContext`), `ENTITIES` unless another is named; the city's are `city.tscn`'s `Buildings`
   and `Entities`, both y-sorted, and the building's are its own. Whatever is not a world's own —
-  the halo, the debug view, the warning roadblock guard — asks `DrawLayer.draw_on()` for its layer.
+  the halo, a lamp's light, the debug view, the warning roadblock guard — asks `DrawLayer.draw_on()` for its layer.
   Everything that stands on the ground goes in `ENTITIES`. **A city building is an entity like any
   other**, walls and roof in one, its feet the south edge of its lot: whatever stands beside or
   behind it is under it and whatever stands in front of its wall is over it. The marks that warn are
@@ -1876,13 +1890,16 @@ field with its value before and after (`tests/shared_state.gd`).
   its touched picture once read, and the task's destination draws none, untouched or done, while
   the red arrow ends on it.
 - `test_blackout.gd` — the last night's blackout over the parts `Blackout` is handed (a map,
-  buildings, signals, the run's resistance and a fake event manager), no city built: nothing off
-  without the sabotage or beside the station, every window, light and mast told off in one call
+  buildings, signals, street lamps, the run's resistance and a fake event manager), no city built: nothing off
+  without the sabotage or beside the station, every window, light, lamp and mast told off in one call
   past the distance, dark for as long as the sabotage stands and lit again on a retry, and the
   escape's blackout dark from its first frame. What the switched parts do dark is theirs:
   `test_traffic_light.gd` (a signal head in its dark picture), `test_traffic_signals.gd` (a dark junction
-  left to the box rule) and `test_crowd_streets.gd` (the dark spine still carrying its traffic, on a
-  real city and crowd).
+  left to the box rule), `test_fixture_sprite.gd` (a lamp's lit and dark pictures, its glass and light, and a kind with none) and
+  `test_crowd_streets.gd` (the dark spine still carrying its traffic, on a real city and crowd).
+- `test_street_lamps.gd` — whether the street lamps are lit and how strong their light is
+  (`StreetLamps`): from which share of the day's light, how it grows to dusk, out with the power off,
+  and said only on a change.
 - `test_full_run_a.gd`, `_b.gd` and `_c.gd` — three seeds, one per part (`tests/full_run_rig.gd`), each
   played through all 14 days with the real City, EventManager and ResistanceDirector, each day started
   by the real DayDirector, with time actually advancing. This is the check
