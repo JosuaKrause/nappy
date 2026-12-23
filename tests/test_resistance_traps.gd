@@ -711,7 +711,8 @@ func _test_the_van_handover_sets_a_guard_on_her_from_off_screen(t: TestRunner) -
 	for attempt in 2:
 		_build_city_in_a_new_run(t)
 		var director := _director_on_the_van_perform(t)
-		var her := director.contact_position()
+		var her := _beside_the_van(director.rider())
+		t.check(her != Vector2.INF, "there is ground beside the van to hand it over from")
 		_watch_the_screen_round(director, her)
 		var player := _rig_player(t, her)
 		director.use_player(player)
@@ -726,6 +727,19 @@ func _test_the_van_handover_sets_a_guard_on_her_from_off_screen(t: TestRunner) -
 			starts.append(start)
 		player.free()
 		director.free()
+
+## Ground she can stand on against a side of `van`'s body, at the middle of that side, where she hands
+## the package over: the contact is at the middle of the van, under its body, where she never stands.
+## `Vector2.INF` when none of its four sides has walkable ground.
+func _beside_the_van(van: EventInstance) -> Vector2:
+	var box := van.solid_box()
+	var round_it := box.grow(Tuning.PLAYER_BODY_RADIUS + 2.0)
+	var middle := box.get_center()
+	for at: Vector2 in [Vector2(round_it.position.x, middle.y), Vector2(round_it.end.x, middle.y),
+			Vector2(middle.x, round_it.position.y), Vector2(middle.x, round_it.end.y)]:
+		if _city.map().is_walkable(_city.map().world_to_tile(at)):
+			return at
+	return Vector2.INF
 
 ## The robber and the van's guard with something shut all round her as she hands it over: no badge and nobody, and once it
 ## is open and she has walked a tile, the badge, since the trap is owed and not lost.
