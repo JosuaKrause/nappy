@@ -123,6 +123,8 @@ FILES: dict[str, str] = {
     "src/city/city_kit.gd": "data",
     "src/city/city_map.gd": "model",
     "src/city/city_state.gd": "model",
+    # how many windows have cooling machines, and which cages: shares over the parts' names
+    "src/city/cooling_machines.gd": "data",
     "src/city/fixture.gd": "data",
     "src/city/fixture_kinds.gd": "data",
     "src/city/ground_kit.gd": "data",

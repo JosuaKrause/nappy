@@ -2542,7 +2542,13 @@ blocked under the day's obstruction, and stands clear of every body and field, t
 where she stood. The ground that check reads, walked from home with the park blocked, is swept at the dawn with the park shut (`ParkCordonGround`) and made over, as she nears the park, only where a unit's draw has shut more ground since, so the cordon's first tick finds it made unless the day's obstruction has changed since, when it is made again. It closes `ParkCordon.PARK_CLOSING_SECONDS` after the touch, or later where the first
 officer would come into her view too late for her to walk to it with
 `ParkCordon.PARK_CLOSING_WARNING` to spare. A taped stretch is solid and obstructs its edge tiles; she
-is shut in, which ends the day, if she is still inside when the last gap closes. The
+is shut in, which ends the day, if she is still inside when the last gap closes. **What is seen of the taping
+decides none of it**: the officer drops a pole as he walks (`CordonPole`), pulls the tape along behind him
+(`CordonRibbon`, which stops nobody and sinks to the ground where somebody is about to cross it), and the stretch
+is taut and solid from the tick his round has passed it (`CordonTape`). At the last gap each officer stops beside
+it, `ParkCordon.SHORT_OF_THE_GAP` before his last pole's place, so the way out between the two is free, while his
+round runs on by the clock (`CordonTrail`); once the gap is closed they come on, put down its middle pole and
+leave one behind the other. The
 tape stands for the rest of that day; no tile changes. `docs/NARRATIVE.md` says what each is; `ResistanceHappenings` is where they
 live.
 
