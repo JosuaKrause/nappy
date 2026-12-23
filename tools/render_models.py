@@ -319,6 +319,18 @@ def _named(folder: str, names: Sequence[str], into: str) -> tuple[Take, ...]:
     return tuple(Take(f"{folder}/{name}.png", into) for name in names)
 
 
+STONE_FRONTS = "pebbly-sparrow-stone-fronts-2026-12-22"
+STONE_PARTS = tuple(  # the stone of the public buildings' fronts, each whole and burnt
+    f"{name}{end}"
+    for name in (
+        *("stone_wall", "base", "stone_ledge", "balustrade", "quoins_west", "quoins_east"),
+        *("surround_round", "surround_pointed", "surround_garland", "relief_horns", "relief_roundel"),
+        *("relief_horns_small", "relief_roundel_small"),
+        *("entrance_vase", "entrance_framed", "entrance_face"),
+    )
+    for end in ("", "_burnt")
+)
+
 FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-walkers",
@@ -465,6 +477,7 @@ FAMILIES: tuple[Family, ...] = (
                 ("--front", "{work}/fronts-hers/front.json", *_out("fronts-hers")),
             ),
             Blender(_record(FRONTS_AS_PICTURES, "places.py"), ("--hers", "{work}/fronts-hers", *_out("fronts-places"))),
+            Blender(_record(STONE_FRONTS, "stone.py"), _out("fronts-stone"), card=True),
             Blender(_record(CARVED_STONE, "carved.py"), _out("fronts-carved"), card=True),
         ),
         (
@@ -480,6 +493,8 @@ FAMILIES: tuple[Family, ...] = (
             Take("fronts-carved/places_carved.json", "house-fronts"),
             # Where each part stands, from its model: what `tests/test_city_kit.gd` holds the game's table to.
             Take("fronts-places/places.json", "house-fronts"),
+            *_named("fronts-stone", STONE_PARTS, "house-fronts"),
+            Take("fronts-stone/places_stone.json", "house-fronts"),
         ),
         ("house-fronts/*",),
     ),
@@ -504,9 +519,25 @@ FAMILIES: tuple[Family, ...] = (
                 ),
                 ("numpy==2.3.5",),
             ),
+            # The same fire in a public building's stone: windows with no frame of their own, and three doorways.
+            Blender(_record(STONE_FRONTS, "doorways.py"), _out("front-fire-doorways"), card=True),
+            Python(
+                _record(STONE_FRONTS, "fire.py"),
+                (
+                    *("--seen", "{work}/fire-seen"),
+                    *("--openings", "{work}/front-fire-openings"),
+                    *("--doorways", "{work}/front-fire-doorways"),
+                    *_out("front-fire-stone"),
+                ),
+                ("numpy==2.3.5",),
+            ),
         ),
         # Where each loop lies on what burns: what `tests/test_kit_fire.gd` holds the game's table to.
-        (Take("front-fire/*.png", "front-fire"), Take("front-fire/places.json", "front-fire")),
+        (
+            *(Take(f"{made}/*.png", "front-fire") for made in ("front-fire", "front-fire-stone")),
+            Take("front-fire/places.json", "front-fire"),
+            Take("front-fire-stone/places_stone.json", "front-fire"),
+        ),
         ("front-fire/*",),
     ),
     Family(
