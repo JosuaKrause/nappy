@@ -117,7 +117,7 @@ func begin() -> void:
 		# goes, so he is gone only at its door or out of her sight.
 		_must_clear_sight = true
 
-## **It stands facing her for `seconds` before it goes**: a chaser whose way to her is shut, who barks at her over the
+## **It stands facing her for `seconds` before it goes**: a chaser whose way to her is shut, who stares at her over the
 ## barrier and then turns away (`EventPursuit`).
 func stands_facing_her_first(seconds: float) -> void:
 	_stands_for = seconds

@@ -3,13 +3,13 @@ extends RefCounted
 ## **The way a walker follows toward somebody who may be a city away**, round the buildings between
 ## them: a `WalkField` sweep out from her over the ground a figure on foot can walk, kept fresh as she
 ## moves and read a step at a time (`Navigator.way_to()` makes one for a mover). Two pursuers have
-## one: day 13's task guard, set on her from wherever he stands (`EventInstance.notice_her_at()`;
+## one from the first: day 13's task guard, set on her from wherever he stands (`EventInstance.notice_her_at()`;
 ## *curly-gecko, the player: "as long as he starts pursuing when you hit the task it's fine"*), and
 ## the roadblock's posted guard, whose row asks for it (`PursuitSpec.walks_round_buildings()`), so
 ## turning the next corner past his post is no way past him *(inbox #1534 in velvet-alpaca, "sure,
 ## your pick", the pick being that he follows her round the corner)*. Every other pursuer starts
 ## within sight of her with a straight run at her and keeps the straight line the navigator's step
-## slides along walls.
+## slides along walls, and has one only once something shut has stopped it (`EventPursuit`).
 ##
 ## **Where there is a clear line to her the walker goes straight at her**, exactly as without a way;
 ## only where a building stands between them does it follow the walk instead. The walk is a sweep out
@@ -90,7 +90,8 @@ func keep_fresh(her_at: Vector2, from: Vector2) -> void:
 			stale = maxi(stale, floori(float(his) / REFRESH_SHARE))
 		var moved := absi(her.x - _field_from.x) >= stale \
 				or absi(her.y - _field_from.y) >= stale
-		if _field != null and not moved and _field.started_under() == versions:
+		if _field != null and not moved and not _has_not_reached(from) \
+				and _field.started_under() == versions:
 			return
 		var target: Array[Dictionary] = [{"key": 0, "at": her_at, "reach": 0.0,
 				"beat": PackedVector2Array()}]
@@ -119,13 +120,32 @@ func _ground_for_the_way(versions: Vector2i) -> PackedInt32Array:
 	_ground_versions = versions
 	return _ground_laid
 
+## Whether the sweep followed was taken up before it had run out and never came as far as `from`: the walker has gone
+## further out than it stood then, and nothing is known of its way until another has.
+func _has_not_reached(from: Vector2) -> bool:
+	return not _field.is_done() and _field.length_at(_map.world_to_tile(from)) == WalkField.UNREACHED
+
 ## What `tiles_from()` answers while no sweep has reached the walker or run out.
 const NOT_KNOWN := -2
 
 ## How many tiles the walk to her from `from` is, by the sweep followed; `WalkField.UNREACHED` where there is no way,
 ## a sweep having run out without reaching it, and `NOT_KNOWN` until one has reached it or run out.
 func tiles_from(from: Vector2) -> int:
-	return _field.length_at(_map.world_to_tile(from)) if _field != null else NOT_KNOWN
+	if _field == null or _has_not_reached(from):
+		return NOT_KNOWN
+	return _field.length_at(_map.world_to_tile(from))
+
+## How many tiles that walk would be with nothing in the way, a step at a time as the sweep counts them, so the two can
+## be set beside each other; `NOT_KNOWN` before the first sweep.
+func tiles_straight_from(from: Vector2) -> int:
+	if _field == null:
+		return NOT_KNOWN
+	var off := (_field_from - _map.world_to_tile(from)).abs()
+	return off.x + off.y
+
+## The whole walk to her from `from`, tile by tile from the next one on, as world points: empty where none is known.
+func way_from(from: Vector2) -> PackedVector2Array:
+	return _down_the_way(_map.world_to_tile(from), tiles_from(from))
 
 ## Which way the walker at `from` goes toward `her_at`: `straight` where it has a clear line to her
 ## or no sweep has reached it yet, else toward the farthest of the next `LOOKAHEAD_TILES` tiles down
@@ -135,7 +155,7 @@ func toward(from: Vector2, her_at: Vector2, straight: Vector2) -> Vector2:
 		return straight
 	var here := _map.world_to_tile(from)
 	if here != _chain_from or _field != _chain_field:
-		_chain = _down_the_way(here)
+		_chain = _down_the_way(here, LOOKAHEAD_TILES)
 		_chain_from = here
 		_chain_field = _field
 	if _chain.is_empty():
@@ -148,16 +168,18 @@ func toward(from: Vector2, her_at: Vector2, straight: Vector2) -> Vector2:
 	var to_aim := aim - from
 	return to_aim.normalized() if to_aim.length() >= 1.0 else straight
 
-## Up to `LOOKAHEAD_TILES` tiles down `_field` from `from`, each the open neighbour one step
+## Up to `at_most` tiles down `_field` from `from`, each the open neighbour one step
 ## nearer her, as tile centres: empty where `from` is no part of the walk or is already where the
 ## sweep began.
-func _down_the_way(from: Vector2i) -> PackedVector2Array:
+func _down_the_way(from: Vector2i, at_most: int) -> PackedVector2Array:
 	var chain := PackedVector2Array()
+	if _field == null:
+		return chain
 	var tile := from
 	var length := _field.length_at(tile)
 	if length < 0:
 		return chain
-	for i in LOOKAHEAD_TILES:
+	for i in at_most:
 		var best := tile
 		var best_length := length
 		for offset: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:

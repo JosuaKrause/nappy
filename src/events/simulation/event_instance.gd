@@ -1050,12 +1050,12 @@ func _door_at(his_reach: float, side: float, along: float) -> Vector2:
 
 # ------------------------------------------------------------------- the stop ---
 
-## How long a chaser whose way to her is shut stands facing her before it turns away, in seconds: the dog barks at her
-## over the barrier. It emits nothing by then, as nothing that is over does.
+## How long a chaser whose way to her is shut stands facing her before it turns away, in seconds: the dog stares at her
+## over the barrier. It emits nothing and carries no caret by then, as nothing that is over does.
 const FACES_HER_SHUT_OFF := 1.2
 
 ## Whether its chase was shut off and it still stands facing her (`Figure.is_shut_off()`), which the dog is drawn
-## barking in.
+## alert in.
 func is_facing_her_shut_off() -> bool:
 	return is_on_its_way_out() and _composed.departure().is_facing_her()
 
@@ -1128,8 +1128,8 @@ func notice_her_at(her: Vector2, notice := -1.0, stand := false) -> void:
 ## done task calls, for the waiting guard it sets on her from wherever he stands — at another
 ## roadblock, a city away, with blocks between them. Every other pursuer starts within sight of her
 ## or just off screen with a straight run at her, so it keeps the straight line its step through the
-## navigator slides along walls (`Navigator.step()`) until something shut stops it, and has one from
-## then on (`EventPursuit`, `Figure.looks_for_a_way_round()`).
+## navigator slides along walls (`Navigator.step()`) until something shut stops it, and looks for one
+## then, which it takes only where it is short and in her view (`EventPursuit._is_a_short_way()`).
 var _chase_way: ChaseWay
 ## Whether `notice_her_at()` set it on her, by what she did rather than by what it saw (day 13's
 ## task guard): a pursuer set on her so keeps a timed notice rather than warning by radius
@@ -2354,7 +2354,7 @@ class Figure:
 		_of._gave_up = true
 		_of._be_done()
 
-	## It looks for a way round what has stopped it (`ChaseWay`), and walks it from the tick it is found.
+	## It looks for a way round what has stopped it (`ChaseWay`).
 	func looks_for_a_way_round() -> void:
 		_of._chase_way = _of._navigator.way_to(_of._mover, _of._sight)
 

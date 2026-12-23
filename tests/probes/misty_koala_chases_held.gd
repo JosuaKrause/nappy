@@ -32,9 +32,13 @@ class Watched:
 	var at := Vector2.ZERO
 	var held := 0.0
 	var longest := 0.0
+	## The longest before it caught her: past a catch the day would be over, and this walker walks on.
+	var before_a_catch := 0.0
 	var whole := 0.0
 	var chased := 0.0
 	var caught := false
+	var was_going_round := false
+	var was_let_go := false
 
 var _totals := {}
 var _usec: Array[int] = []
@@ -162,6 +166,8 @@ func _let_it_run(events: EventManager, her: Stroller, focus: FakeViewFocus, navi
 		her.global_position += moved
 		focus.move_to(her.global_position + way * Stroller.CAMERA_LOOK_AHEAD, 0.0)
 		events._physics_process(STEP)
+		if is_instance_valid(dog) and not dog.is_gone():
+			_watch_the_way_round(watched, dog)
 		if not is_instance_valid(dog) or dog.is_gone() or dog.is_on_its_way_out():
 			break
 		_watch(watched, dog, her.global_position, navigator)
@@ -172,6 +178,7 @@ func _let_it_run(events: EventManager, her: Stroller, focus: FakeViewFocus, navi
 		dog.end_now()
 
 func _watch(watched: Watched, chaser: EventInstance, her: Vector2, navigator: Navigator) -> void:
+	_watch_the_way_round(watched, chaser)
 	var moved := chaser.global_position.distance_to(watched.at)
 	watched.at = chaser.global_position
 	var gap := chaser.global_position.distance_to(her)
@@ -188,8 +195,40 @@ func _watch(watched: Watched, chaser: EventInstance, her: Vector2, navigator: Na
 		watched.held += STEP
 		watched.whole += STEP
 		watched.longest = maxf(watched.longest, watched.held)
+		if not watched.caught:
+			watched.before_a_catch = watched.longest
 	else:
 		watched.held = 0.0
+
+## Counts a way round taken, once each time one is, and a chase let go because its way was shut: with the ways it had, in
+## tiles beside the straight way, and whether she saw it stand there.
+func _watch_the_way_round(watched: Watched, chaser: EventInstance) -> void:
+	var pursuit := chaser._composed.pursuit()
+	if pursuit == null:
+		return
+	# Past a catch the day would be over; this walker walks on, and is counted apart.
+	var past := ", past a catch" if watched.caught else ""
+	if pursuit._goes_round and not watched.was_going_round:
+		_count(watched.row + " way round taken" + past)
+		print("MK TAKEN %s%s %s" % [watched.row, past, _way_told(chaser)])
+	watched.was_going_round = pursuit._goes_round
+	if chaser.is_facing_her_shut_off() and not watched.was_let_go:
+		watched.was_let_go = true
+		_count(watched.row + " let go" + past)
+		print("MK LET GO %s%s %s" % [watched.row, past, _way_told(chaser)])
+
+func _way_told(chaser: EventInstance) -> String:
+	var way := chaser._chase_way
+	var at := chaser.global_position
+	if way == null:
+		return "no way asked"
+	var seen := 0
+	var view := chaser._where.view()
+	var tiles := way.way_from(at)
+	for tile in tiles:
+		seen += int(view == null or view.sees(tile))
+	return "%d px off, %d tiles, straight %d, %d of %d seen, itself %s" % [at.distance_to(chaser._where.at()), way.tiles_from(at), way.tiles_straight_from(at), seen,
+			tiles.size(), "seen" if view == null or view.sees(at) else "not seen"]
 
 func _tell(watched: Watched) -> void:
 	if watched.chased <= 0.0:
@@ -199,6 +238,7 @@ func _tell(watched: Watched) -> void:
 	_count(watched.row + " held sec", watched.whole)
 	for bound: float in [0.5, 1.2, 2.0, 5.0]:
 		_count("%s held over %.1f" % [watched.row, bound], float(watched.longest > bound))
+		_count("%s held over %.1f before a catch" % [watched.row, bound], float(watched.before_a_catch > bound))
 	_totals[watched.row + " longest"] = maxf(float(_totals.get(watched.row + " longest", 0.0)), watched.longest)
 
 func _walk_the_day(events: EventManager, her: Stroller, focus: FakeViewFocus, start: Vector2, seconds: float) -> void:

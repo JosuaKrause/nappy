@@ -913,16 +913,20 @@ in his alley), not theirs.
 long time) stop pursuing if she walks -- that will make it impossible to walk away".)* Every chase
 lasts `Tuning.PURSUIT_TIME`, a long cap (30s) rather than an end a walk can outlast, so walking away
 loses by construction from any start; running ends it, at `Tuning.PURSUIT_SHAKEN_OFF`'s rate. The cap
-is the last end of any chase. A way that is open but long is no reason to give up.
+is the last end of any chase, but for one something shut has stopped (below).
 
 **A chase never stands running against something shut.** *("I saw a dog stuck behind a barrier trying to run to me",
 inbox #2666 in fluffy-panda.)* A chaser that has made no ground for half a second (`EventPursuit.LOOKS_ROUND_AFTER`)
-looks for a way round, as the roadblock's guard walks round buildings (`ChaseWay`), and takes it however long it is.
-Where there is none, it stops after about a second, faces her over what is shut for a moment, the dog in its alert pose,
-barking at her, and turns away; its noise is over with its chase, and she has not outrun it
-(`EventInstance.Figure.is_shut_off()`). A dog that waits on the map notices her only along a clear line, so it takes
+looks for a way round (`ChaseWay`) and takes it only where it is short, at most twice the way straight to her and at most
+six tiles longer (`EventPursuit.ROUND_AT_MOST_TIMES`, `ROUND_AT_MOST_LONGER`), and she sees the whole of it from where
+she stands: one that left her view and came back from another side would come at her with no warning, which the fairness
+contract does not allow. Once on it, it lets go where she has walked on until the way is neither. With no such way it
+stops after about a second, faces her over what is shut for a moment, the dog in its alert pose, and turns away; its
+noise and its caret are over with its chase, and she has not outrun it (`EventInstance.Figure.is_shut_off()`). **The two
+guards who walk round buildings from the first keep their own rule** and come however far it is: the roadblock's posted
+guard and day 13's task guard once set on her. A dog that waits on the map notices her only along a clear line, so it takes
 up no chase from behind a barrier. The one that stands on purpose is a held lunge: within its stand-off with a wall
-between them and a way round open, it waits for the line to clear (`docs/MECHANICS.md`).
+between them and such a short way round open, it waits for the line to clear (`docs/MECHANICS.md`).
 
 **One kind of thing that comes from off screen is not warned first:**
 
