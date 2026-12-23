@@ -290,7 +290,7 @@ static func room_around(candidate: EventPlan, already: Array[EventPlan],
 		var asked := maxf(EventScheduler.EVENT_SPACING_ANY, EventScheduler.EVENT_SPACING_SAME)
 		if candidate.keeps_its_field_clear():
 			asked = maxf(asked, candidate.field_reach())
-		among = boxes.near(candidate.bounds_with_its_body(), asked, already)
+		among = boxes.near(candidate.bounds(), asked, already)
 	var room_same := INF
 	for plan in among:
 		if not plan.is_placed():

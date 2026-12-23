@@ -1,5 +1,5 @@
 extends RefCounted
-## Measurement probe: **where the raid's two vans may stand across from her door** (`ResistanceHappenings.raid_vans_on()`)
+## Measurement probe: **where the raid's two vans may stand across from her door** (`RaidVans.stand_on()`)
 ## in `CITIES` cities. Prints, for each city, the tiles the two stand on counted from her door, and under them a line of
 ## the far sidewalk: `.` a tile the van can stand on, `x` one where it would stand in a tree's pit or on a lamp's foot, `-`
 ## one that is no open sidewalk. Not a suite: it runs by name:
@@ -20,7 +20,7 @@ func run(t: TestRunner) -> void:
 		var street := map.lattice().across()
 		var far_side := door.y - street.offset_at(door.y) + street.road_end()
 		var stands: Array[int] = []
-		for at in ResistanceHappenings.raid_vans_on(map, van):
+		for at in RaidVans.stand_on(map, van):
 			stands.append(map.world_to_tile(at).x - door.x)
 		stand_in_all += stands.size()
 		var line := ""

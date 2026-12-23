@@ -754,6 +754,8 @@ src/
 	                         mornings, day 10's raid, day 11's market, day 12's park, day 13's
 	                         column); owned by the director, built and ticked on its own over a
 	                         city (`setup()`, `start_day()`, `tick()`)
+	raid_vans.gd            where day 10's two riot vans stand across from her door, clear of its street's
+	                         trees and lamps
 	resistance_steps.gd     the calendar: a mark and the perform step it unlocks share one day,
 	                         plus the finale
 	park_leaver.gd          one of a park's people walking out of day 12's park ahead of the tape,

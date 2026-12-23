@@ -371,6 +371,9 @@ func _test_the_box_round_what_it_measures_from(t: TestRunner) -> void:
 	var still := EventPlan.new(def, Vector2(320, 480))
 	t.check(still.bounds() == Rect2(still.body_at(), Vector2.ZERO),
 			"a plan standing still is boxed at the place it stands")
+	var van := EventPlan.new(Shipped.rows().by_id("moving_van"), Vector2(320, 480))
+	t.check(van.bounds() == van.body_ground().box().expand(van.body_at()) and van.bounds().has_area(),
+			"one with a body is boxed round the ground it covers: %s" % van.bounds())
 	var route := PackedVector2Array([Vector2(100, 400), Vector2(100, 160), Vector2(260, 160)])
 	var going := EventPlan.new(def, route[0], route)
 	t.check(going.bounds() == Rect2(Vector2(100, 160), Vector2(160, 240)),

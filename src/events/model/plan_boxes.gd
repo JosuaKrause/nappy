@@ -1,7 +1,7 @@
 class_name PlanBoxes
 extends RefCounted
 ## **Which placed plans could matter to a stretch of ground**: each plan's box (the box round
-## everything it measures a distance from and its body, `EventPlan.bounds_with_its_body()`), the reach of its field
+## everything it measures a distance from and its body, `EventPlan.bounds()`), the reach of its field
 ## (`EventPlan.field_reach()`) and whether it is placed, kept for each plan asked of by its
 ## `line_version()` (which moves wherever a plan's place or route does) and made again only where it
 ## changed. `near()` leaves out the plans whose box is at least their reach from a box: **exact, not
@@ -103,7 +103,7 @@ func _entry_of(plan: EventPlan) -> PackedFloat64Array:
 static func _make(plan: EventPlan) -> PackedFloat64Array:
 	var entry := PackedFloat64Array([plan.line_version(), 0.0, 0.0, 0.0, 0.0, plan.field_reach(), 0.0])
 	if plan.is_placed():
-		var box := plan.bounds_with_its_body()
+		var box := plan.bounds()
 		entry[_LEFT] = box.position.x
 		entry[_TOP] = box.position.y
 		entry[_RIGHT] = box.end.x

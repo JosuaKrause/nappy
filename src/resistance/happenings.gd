@@ -36,9 +36,6 @@ const NEIGHBOR_BESIDE_HER := 1.5 * Tuning.TILE_SIZE
 ## How far along her street either van of the raid stands from her door, in tiles: far enough
 ## apart that the doorstep between them is plainly open, near enough that both are at her building.
 const RAID_VAN_OFFSET_TILES := 3
-## The furthest from her door either stands, in tiles, where a street tree or a lamp takes its place: the last of her
-## street's own tiles on the side where it is longer.
-const RAID_VAN_FURTHEST_TILES := 7
 ## How far along her street the raid's patrol car paces either way from her door, in tiles.
 const RAID_PATROL_REACH_TILES := 7
 
@@ -308,7 +305,7 @@ func _make_the_park_ground_current(reach: DayReach) -> void:
 
 ## Where day 10's raid stands at her building: **vans in the street at her building with a patrol,
 ## and the doorstep stays reachable** (PLAYTEST-122). Two `night_raid` vans on the far sidewalk of
-## her own street, `RAID_VAN_OFFSET_TILES` either side of her door (`raid_vans_on()`), and a patrol car pacing the
+## her own street, `RAID_VAN_OFFSET_TILES` either side of her door (`RaidVans.stand_on()`), and a patrol car pacing the
 ## carriageway between them. The far sidewalk rather than hers, because a van's body closes the
 ## sidewalk it stands on (`SidewalkStance`), and on her own side two of them would leave the
 ## door reachable only across the traffic; on the far side her own sidewalk runs past the door
@@ -319,45 +316,12 @@ func _plan_the_raid() -> void:
 	var door := _map.world_to_tile(_map.doorstep_world_position())
 	var street := _map.lattice().across()
 	var corridor := door.y - street.offset_at(door.y)
-	_raid_vans = raid_vans_on(_map, _rows.by_id("night_raid"))
+	_raid_vans = RaidVans.stand_on(_map, _rows.by_id("night_raid"))
 	var lane := corridor + street.road_start()
 	var from := Vector2i(door.x - RAID_PATROL_REACH_TILES, lane)
 	var to := Vector2i(door.x + RAID_PATROL_REACH_TILES, lane)
 	if _map.is_walkable(from) and _map.is_walkable(to):
 		_raid_beat = PackedVector2Array([_map.tile_to_world(from), _map.tile_to_world(to)])
-
-## **Where the two vans of `van`'s row stand across the street from her door on `map`**: `RAID_VAN_OFFSET_TILES` either
-## side of it, or, where a van there would stand over a street tree's pit or a lamp's foot
-## (`FixtureGroundRule.stands_over_a_foot()`), on the two open sidewalk tiles that take the pair the fewest tiles from
-## there and leave the two clear of each other. One where the sidewalk has room for one alone, none where it has none.
-static func raid_vans_on(map: CityMap, van: EventDef) -> PackedVector2Array:
-	var door := map.world_to_tile(map.doorstep_world_position())
-	var street := map.lattice().across()
-	var far_side := door.y - street.offset_at(door.y) + street.road_end()
-	var fixtures := FixtureGroundRule.new(map)
-	var may: Array[EventPlan] = []
-	for along in range(-RAID_VAN_FURTHEST_TILES, RAID_VAN_FURTHEST_TILES + 1):
-		var tile := Vector2i(door.x + along, far_side)
-		if map.tile_at(tile) != GameEnums.TileType.SIDEWALK or map.is_closed(tile):
-			continue
-		var plan := EventPlan.new(van, map.tile_to_world(tile))
-		PlanBuilder.park_along(map, plan)
-		if not fixtures.stands_over_a_foot(van, plan.placed_at(), plan.faces()):
-			may.append(plan)
-	var wanted := func(plan: EventPlan, side: int) -> int:
-		return absi(map.world_to_tile(plan.placed_at()).x - door.x - side * RAID_VAN_OFFSET_TILES)
-	var least := 0
-	var stand := PackedVector2Array()
-	for left in may:
-		for right in may:
-			var steps: int = wanted.call(left, -1) + wanted.call(right, 1)
-			if left.placed_at().x < right.placed_at().x and (stand.is_empty() or steps < least) \
-					and not left.shares_ground_with(right):
-				stand = PackedVector2Array([left.placed_at(), right.placed_at()])
-				least = steps
-	if stand.is_empty() and not may.is_empty():
-		stand.append(may[0].placed_at())
-	return stand
 
 ## **What she comes home to**: the raid arrives once she has left, is `Tuning.OUT_OF_SIGHT` from
 ## her door and none of it would be on screen — each van's and the patrol car's whole drawing, at

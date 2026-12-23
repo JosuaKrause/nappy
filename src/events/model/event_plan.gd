@@ -475,22 +475,17 @@ func catch_shuts_within() -> float:
 func _ends() -> PackedVector2Array:
 	return _path if _path.size() >= 2 else PackedVector2Array([body_at()])
 
-## **The box round everything `distance_from()` and `gap_to()` measure from**: its route's points, or
-## the one place it stands. A plan whose box is at least a reach from a box is at least that far from
-## everything inside it, which a caller asking many routes of the same ground uses to ask only the
+## **The box round everything `distance_from()` and `gap_to()` measure from and the ground its body covers**: its route's
+## points, or the one place it stands with its body (`body_ground()`). A plan whose box is at least a reach from a box is at
+## least that far from everything inside it, which a caller asking many routes of the same ground uses to ask only the
 ## plans that could matter (`NearbyPlans`).
 func bounds() -> Rect2:
 	var ends := _ends()
 	var box := Rect2(ends[0], Vector2.ZERO)
 	for point in ends:
 		box = box.expand(point)
-	return box
-
-## The box round `bounds()` and the ground its body covers (`body_ground()`): what a question that reads both
-## (`shares_ground_with()` beside a distance) looks for the plans near it by.
-func bounds_with_its_body() -> Rect2:
 	var ground := body_ground()
-	return bounds() if ground.is_empty() else bounds().merge(ground.box())
+	return box if ground.is_empty() else box.merge(ground.box())
 
 ## Distance from a point to the nearest part of this event — the point it stands at, or the
 ## nearest point of the route it will travel. A fire engine two streets away that is going

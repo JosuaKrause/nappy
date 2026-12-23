@@ -1369,7 +1369,7 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 		var map := CityGenerator.generate(city, Lattices.game())
 		var sites := _sites_of(map)
 		var riot_van := Shipped.rows().by_id("night_raid")
-		for at in ResistanceHappenings.raid_vans_on(map, riot_van):
+		for at in RaidVans.stand_on(map, riot_van):
 			t.check(not _reaches_a_lamp(map.fixtures().of_kind(Fixture.Kind.STREET_LAMP),
 					BodyStance.of(map, riot_van, at, Vector2.RIGHT)),
 					"seed %d: the riot van across from her door at %s is clear of every lamp's foot" % [city, at])

@@ -45,7 +45,7 @@ func run(t: TestRunner) -> void:
 	ranks.sort()
 	t.check(ranks == (["firefight", "protest"] as Array[String]), "two rows stand in ranks: %s" % [ranks])
 
-## The raid's two vans (`ResistanceHappenings.raid_vans_on()`) stand over no lamp's foot and in no tree's pit across from
+## The raid's two vans (`RaidVans.stand_on()`) stand over no lamp's foot and in no tree's pit across from
 ## her door, whichever tile of her street the door is on: one steps along where its own place is taken, and stays clear of
 ## the other.
 func _test_the_raids_vans_step_clear_of_what_stands_at_their_places(t: TestRunner) -> void:
@@ -55,7 +55,7 @@ func _test_the_raids_vans_step_clear_of_what_stands_at_their_places(t: TestRunne
 		var map := CityGenerator.generate(seed_value, Lattices.game())
 		var rule := FixtureGroundRule.new(map)
 		var door := map.world_to_tile(map.doorstep_world_position())
-		var stand := ResistanceHappenings.raid_vans_on(map, van)
+		var stand := RaidVans.stand_on(map, van)
 		t.check(stand.size() == 2, "seed %d: both vans stand (%s)" % [seed_value, stand])
 		for at in stand:
 			t.check(not rule.stands_over_a_foot(van, at, PlanBuilder.unplanned_heading(map, van, at)),

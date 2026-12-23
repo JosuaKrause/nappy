@@ -63,7 +63,7 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 		placed: Array[EventPlan], around: Array[EventPlan]) -> bool:
 	var at := candidate.body_at()
 	var walks := not candidate.stands_still()
-	for plan in _standing_near(candidate.bounds_with_its_body().expand(at), placed, around):
+	for plan in _standing_near(candidate.bounds().expand(at), placed, around):
 		if plan == candidate:
 			continue
 		if candidate.shares_ground_with(plan):
@@ -109,7 +109,7 @@ func _keep(tail: Array[EventPlan]) -> void:
 		_versions[i] = plan.line_version()
 		if plan.is_placed():
 			_kept.append(plan)
-			grown.append(plan.bounds_with_its_body().grow(EventScheduler.EVENT_SPACING_ANY + _SLACK))
+			grown.append(plan.bounds().grow(EventScheduler.EVENT_SPACING_ANY + _SLACK))
 	_cells = RectBuckets.new(grown)
 
 ## Whether `tail` is the tail kept, plan for plan, each at the version it was read at.
