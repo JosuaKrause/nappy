@@ -745,7 +745,9 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 	# The fourth street up is a precinct for a block and the sixth across one for three, so the crowd has one each
 	# way to walk on and to drive round, and turns round in the street before the junctions the second one shuts.
 	var map := StreetMap.full(5, [Vector4i(1, 3, 2, 3), Vector4i(0, 5, 5, 7)] as Array[Vector4i], lattice)
-	var crowd := a_crowd(t, map)
+	var lights := TrafficSignals.new(map)
+	var curbs := CurbPlaces.new(map, lights)
+	var crowd := a_crowd(t, map, null, lights)
 	var middle := map.world_size() * 0.5
 	crowd.start_day(2, _rng(1), middle)
 	crowd.use_focus(FakeCrowdFocus.new(middle))
@@ -758,6 +760,7 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 	var idle: Array[String] = []
 	for frame in roundi(60.0 / TICK):
 		crowd.step(TICK)
+		curbs.refresh()
 		for agent in crowd.agents():
 			var at := agent.position
 			stood[agent] = stood.get(agent, 0.0) + TICK if at.distance_to(stands_at.get(agent, Vector2.INF)) < 0.05 else 0.0
@@ -765,7 +768,7 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 			if headed.get(agent, agent.travelling_vertically()) != agent.travelling_vertically():
 				turned[agent] = true
 			headed[agent] = agent.travelling_vertically()
-			if stood[agent] > STANDS and not (agent.is_car() and _has_to_wait(crowd, agent)):
+			if stood[agent] > STANDS and not (_has_to_wait(crowd, agent) if agent.is_car() else _is_at_a_red_light(curbs, agent)):
 				idle.append("%s at %s" % ["a car" if agent.is_car() else "a walker", at])
 			if frame % 5 != 0:
 				continue
@@ -779,6 +782,14 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 	t.check(astray.is_empty(), "on %s streets nobody is where they may not be: %d times, %s" % [streets, astray.size(), astray.slice(0, 4)])
 	t.check(idle.is_empty(), "on %s streets nobody stands still for no reason: %d times, %s" % [streets, idle.size(), idle.slice(0, 4)])
 	free_crowd(crowd)
+
+## Whether a walker that stands is at the main road's curb while its light for people on foot is red (`WaitAtTheCurb`).
+func _is_at_a_red_light(curbs: CurbPlaces, walker: CrowdAgent) -> bool:
+	# One who waits reports that he goes nowhere; one who is stuck behind something does not.
+	if walker.travelling_vertically() or walker.velocity() != Vector2.ZERO:
+		return false
+	var ahead := curbs.distance_to_the_curb(walker.position.x, walker.lane().direction())
+	return ahead > -WaitAtTheCurb.PUSHED_OVER and ahead < curbs.reach() and curbs.is_red(walker.lane().corridor_index())
 
 ## Whether a car that stands is at the line before a junction or has another car a gap ahead of it in its lane. A car
 ## on the arc of a turn has neither: it is past the line, and a car standing there is in the way of whoever it turns

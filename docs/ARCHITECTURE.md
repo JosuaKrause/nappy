@@ -332,6 +332,10 @@ src/
 	lane_strategy.gd      the questions the mover asks its kind, with the neutral answers
 	walker_strategy.gd    a walker's rules: footways, sidesteps, corners, a precinct's end, checkpoint huts
 	car_strategy.gd       a car's rules: give-way, planned turns, the spine's tunnel and bridge
+	wait_at_the_curb.gd   what one walker does at the main road's curb while its light for people on foot is red
+	                      (`WaitAtTheCurb`): waits for green, or for a gap in the traffic
+	curb_places.gd        those curbs (`CurbPlaces`): whether the light there is red, and who stands at which place
+	gap_in_the_traffic.gd whether the main road's cars leave somebody the time to walk over it (`GapInTheTraffic`)
 	crowd_lanes.gd        the lane geometry of the street grid
 	crowd_field.gd        the box around the player the crowd is simulated in
 	streets_coming_in.gd  the walkers the streets the box comes to are owed while the opening shot
