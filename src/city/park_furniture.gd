@@ -1,0 +1,262 @@
+class_name ParkFurniture
+extends RefCounted
+## **What stands in one park, and where**: its benches and its trees, each where it has a reason to stand by the paths
+## *(inbox #2672 in round-heron: "park benches and playgrounds should go next to paths", "right now everything is just
+## randomly placed")*. Worked out once, when it is made, from how the park is laid out (`ParkLayout`) and a number drawn from
+## the city's seed; `CityMap.park_furniture()` holds one for each park and hands it around, so a park looks the same every
+## morning and nobody places a thing of a park a second time.
+##
+## **In this order, each step keeping off what the earlier ones laid.** A place that breaks a rule is not taken, and nothing is
+## moved or thinned afterwards:
+##
+## 1. The open lawn, the largest round of grass: no bench and no tree stands on it.
+## 2. The benches, each on the edge of a path, of the open place or of the sand, and facing it (`ParkLayout.bench_spots()`):
+##    first one for the playground, then those round the open place, then along the paths.
+## 3. The trees, in groups, by the edges before the middle. A crown hides nothing of a path, the sand, a bench or the open lawn,
+##    and hangs over no more than the sidewalk beside the park.
+##
+## Each kind has a stream of numbers of its own, so a change to the trees moves no bench.
+
+## The trees a block's worth of ground is owed at the most. They hide what is behind them, so a park has fewer where its paths
+## leave no room.
+const TREES_PER_BLOCK := 10
+## Benches in a park of one block, how many more each block's worth of ground brings, and the most.
+const FEWEST_BENCHES := 3
+const BENCHES_PER_BLOCK := 1.5
+const MOST_BENCHES := 12
+## How far apart benches along the paths stand where there is room, in a park of one block and in a larger one, and the least
+## that is free between any two.
+const _APART := 90.0
+const _APART_IN_A_LARGE_PARK := 150.0
+const BETWEEN_BENCHES := 40.0
+## How many of the benches may stand round the open place, in a park of one block and in a larger one.
+const _ROUND_THE_PLACE := 1
+const _ROUND_A_LARGE_PLACE := 4
+## The grass between a bench's foot and the park's edge, so that she can walk round it.
+const _FROM_THE_EDGE := 28.0
+## The grass between what is drawn of a bench and what is drawn of anything else.
+const ROOM := 4.0
+
+## How many places are tried in looking for the open lawn, and how much of the round found is kept open, in px at the most.
+const _PLACES_TRIED := 200.0
+const _KEPT_OPEN := 0.6
+const _WIDEST_LAWN := 140.0
+
+## The trees of a group: how many, how far from its middle, and how close two trunks may stand.
+const _IN_A_GROUP := Vector2i(2, 5)
+const _GROUP_REACH := Vector2(58.0, 40.0)
+const _BETWEEN_TRUNKS := 34.0
+## How far apart the middles of two groups are, and how far in from the park's edge a trunk stands.
+const _BETWEEN_GROUPS := 96.0
+const _TRUNK_INSET := 16.0
+## The share of the groups looked for along the edges, and how far in those reach.
+const _BY_THE_EDGE := 0.75
+const _EDGE_BAND := 80.0
+## How far a crown may hang over the sidewalk beside the park.
+const _OVER_THE_SIDEWALK := 24.0
+const _GROUP_TRIES := 80
+const _TREE_TRIES := 8
+
+## What grows by a park's edge, and what grows farther in, by how often; the pine only by the edge, since its boughs hide most.
+const _KINDS_BY_THE_EDGE: Array[StringName] = [&"wood_pine", &"park_oak", &"wood_beech", &"park_maple", &"park_birch"]
+const _KINDS_WITHIN: Array[StringName] = [&"park_maple", &"park_birch", &"park_oak", &"park_birch"]
+## How often a group has a bush at its foot.
+const _BUSHES := 0.4
+
+## One bench: the middle of its foot, and the way it faces (`ParkSeat.SOUTH` and the others).
+class Bench extends RefCounted:
+	var _at: Vector2
+	var _way: StringName
+
+	func _init(at: Vector2, way: StringName) -> void:
+		_at = at
+		_way = way
+
+	func at() -> Vector2:
+		return _at
+
+	func way() -> StringName:
+		return _way
+
+	## The ground its foot stands on.
+	func foot() -> Rect2:
+		var foot := ParkSeat.foot(_way)
+		return Rect2(_at + foot.position, foot.size)
+
+	## What it is drawn over, with somebody on it.
+	func drawn() -> Rect2:
+		var drawn := ParkSeat.drawn(_way)
+		return Rect2(_at + drawn.position, drawn.size)
+
+## One tree: the middle of its foot, and which of `ParkThings.TREES` it is.
+class Planted extends RefCounted:
+	var _at: Vector2
+	var _kind: StringName
+
+	func _init(at: Vector2, kind: StringName) -> void:
+		_at = at
+		_kind = kind
+
+	func at() -> Vector2:
+		return _at
+
+	func kind() -> StringName:
+		return _kind
+
+	## What it is drawn over.
+	func drawn() -> Rect2:
+		var drawn := ParkThings.tree_drawn(_kind)
+		return Rect2(_at + drawn.position, drawn.size)
+
+var _layout: ParkLayout
+var _lots: float
+var _open_lawn_at: Vector2
+var _open_lawn_reach := 0.0
+var _benches: Array[Bench] = []
+var _trees: Array[Planted] = []
+## What everything placed later keeps off: the swing's picture, and the benches'.
+var _drawn: Array[Rect2] = []
+
+## The things of the park laid out as `layout`, drawn from `number`; `lots` is how many blocks' worth of ground it has, and
+## `swing` what the swing frame is drawn over, empty where there is none.
+func _init(layout: ParkLayout, number: int, lots: float, swing: Rect2) -> void:
+	_layout = layout
+	_lots = maxf(1.0, lots)
+	if swing.has_area():
+		_drawn.append(swing)
+	_find_the_open_lawn()
+	_stand_the_benches(_stream("benches", number))
+	_plant_the_trees(_stream("trees", number))
+
+func benches() -> Array[Bench]:
+	return _benches
+
+func trees() -> Array[Planted]:
+	return _trees
+
+## The trees that stand clear of a fence `depth` px deep round the park's edge.
+func trees_within_a_fence(depth: float) -> Array[Planted]:
+	var inside := _layout.lawn().grow(-_TRUNK_INSET - depth)
+	var found: Array[Planted] = []
+	found.assign(_trees.filter(func(tree: Planted) -> bool: return inside.has_point(tree.at())))
+	return found
+
+## What is drawn of everything that stands here, the swing frame among it.
+func pictures() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	found.assign(_drawn)
+	for tree in _trees:
+		found.append(tree.drawn())
+	return found
+
+## Whether `ground` reaches onto the open lawn.
+func is_on_the_open_lawn(ground: Rect2) -> bool:
+	return _open_lawn_at.distance_to(_open_lawn_at.clamp(ground.position, ground.end)) < _open_lawn_reach
+
+static func _stream(what: String, number: int) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("park_furniture:%s:%d" % [what, number])
+	return rng
+
+# ------------------------------------------------------------------------------ the open lawn ---
+
+func _find_the_open_lawn() -> void:
+	var lawn := _layout.lawn()
+	var step := maxf(16.0, sqrt(lawn.get_area() / _PLACES_TRIED))
+	var widest := 0.0
+	for row in floori(lawn.size.y / step):
+		for column in floori(lawn.size.x / step):
+			var at := lawn.position + Vector2(column + 0.5, row + 0.5) * step
+			var reach := minf(_layout.clear_round(at), minf(minf(at.x - lawn.position.x, lawn.end.x - at.x),
+					minf(at.y - lawn.position.y, lawn.end.y - at.y)))
+			if reach > widest:
+				widest = reach
+				_open_lawn_at = at
+	_open_lawn_reach = minf(widest * _KEPT_OPEN, _WIDEST_LAWN)
+
+# -------------------------------------------------------------------------------- the benches ---
+
+func _stand_the_benches(rng: RandomNumberGenerator) -> void:
+	var is_large := _lots > 1.5
+	var wanted := clampi(roundi(_lots * BENCHES_PER_BLOCK), FEWEST_BENCHES, MOST_BENCHES)
+	var inside := _layout.lawn().grow(-_FROM_THE_EDGE)
+	var by_the_sand: Array[Bench] = []
+	var by_the_place: Array[Bench] = []
+	var by_a_path: Array[Bench] = []
+	for spot in _layout.bench_spots():
+		var bench := Bench.new(spot.at(), spot.way())
+		if not inside.encloses(bench.foot()) or is_on_the_open_lawn(bench.foot()) or _is_drawn_over(bench.drawn()):
+			continue
+		if spot.looks_at_the_sand():
+			by_the_sand.append(bench)
+		elif spot.is_by_the_place():
+			by_the_place.append(bench)
+		else:
+			by_a_path.append(bench)
+	var apart := _APART_IN_A_LARGE_PARK if is_large else _APART
+	_take(rng, by_the_sand, 1, BETWEEN_BENCHES)
+	_take(rng, by_the_place, mini(wanted, _benches.size() + (_ROUND_A_LARGE_PLACE if is_large else _ROUND_THE_PLACE)), BETWEEN_BENCHES)
+	_take(rng, by_a_path, wanted, apart)
+	# Whatever is still owed stands wherever a bench can.
+	by_the_place.append_array(by_the_sand)
+	by_the_place.append_array(by_a_path)
+	_take(rng, by_the_place, FEWEST_BENCHES, BETWEEN_BENCHES)
+
+## Stands benches of `offered`, in an order drawn on `rng`, until the park has `until` of them, each `apart` from every other.
+func _take(rng: RandomNumberGenerator, offered: Array[Bench], until: int, apart: float) -> void:
+	var left: Array[Bench] = []
+	left.assign(offered)
+	while _benches.size() < until and not left.is_empty():
+		var pick := rng.randi_range(0, left.size() - 1)
+		var bench: Bench = left[pick]
+		left[pick] = left[-1]
+		left.pop_back()
+		var free := _benches.all(func(other: Bench) -> bool: return not other.foot().grow(apart).intersects(bench.foot()))
+		if free and not _is_drawn_over(bench.drawn()):
+			_benches.append(bench)
+			_drawn.append(bench.drawn())
+
+func _is_drawn_over(ground: Rect2) -> bool:
+	var roomy := ground.grow(ROOM)
+	return _drawn.any(func(other: Rect2) -> bool: return other.intersects(roomy))
+
+# ---------------------------------------------------------------------------------- the trees ---
+
+func _plant_the_trees(rng: RandomNumberGenerator) -> void:
+	var owed := roundi(TREES_PER_BLOCK * _lots)
+	var lawn := _layout.lawn()
+	var middles: Array[Vector2] = []
+	var tries := 0
+	while _trees.size() < owed and tries < _GROUP_TRIES * _lots:
+		tries += 1
+		var at := Vector2(rng.randf_range(lawn.position.x, lawn.end.x), rng.randf_range(lawn.position.y, lawn.end.y))
+		var is_by_the_edge := not lawn.grow(-_EDGE_BAND).has_point(at)
+		if not is_by_the_edge and rng.randf() < _BY_THE_EDGE:
+			continue
+		if middles.any(func(other: Vector2) -> bool: return other.distance_to(at) < _BETWEEN_GROUPS):
+			continue
+		if _plant_a_group(rng, at, _KINDS_BY_THE_EDGE if is_by_the_edge else _KINDS_WITHIN, owed):
+			middles.append(at)
+
+## Plants a group round `middle` of one of `kinds`, the park never having more than `owed`. Whether one tree of it stands.
+func _plant_a_group(rng: RandomNumberGenerator, middle: Vector2, kinds: Array[StringName], owed: int) -> bool:
+	var kind := kinds[rng.randi_range(0, kinds.size() - 1)]
+	var many := rng.randi_range(_IN_A_GROUP.x, _IN_A_GROUP.y)
+	var bush := rng.randf() < _BUSHES
+	var planted := 0
+	for _try in many * _TREE_TRIES:
+		if planted == many or _trees.size() == owed:
+			break
+		var at := (middle + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * _GROUP_REACH).round()
+		var tree := Planted.new(at, &"bush" if bush and planted == many - 1 else kind)
+		if _may_be_planted(tree):
+			_trees.append(tree)
+			planted += 1
+	return planted > 0
+
+func _may_be_planted(tree: Planted) -> bool:
+	var lawn := _layout.lawn()
+	var crown := tree.drawn()
+	return lawn.grow(-_TRUNK_INSET).has_point(tree.at()) and lawn.grow(_OVER_THE_SIDEWALK).encloses(crown) \
+			and _layout.is_clear(crown) and not is_on_the_open_lawn(crown) and not _is_drawn_over(crown) \
+			and _trees.all(func(other: Planted) -> bool: return other.at().distance_to(tree.at()) >= _BETWEEN_TRUNKS)

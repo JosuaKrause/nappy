@@ -71,6 +71,13 @@ const GROUND: Dictionary[StringName, Vector2] = {
 	&"way_in_e_last": Vector2(42.0, 16.0), &"way_in_e_path": Vector2(76.0, 30.0),
 }
 
+# What each tree of `TREES` is drawn over, from its ground point.
+const _TREES_DRAWN: Dictionary[StringName, Rect2] = {
+	&"park_oak": Rect2(-44.0, -100.0, 89.0, 108.0), &"park_maple": Rect2(-28.0, -88.0, 56.0, 95.0),
+	&"park_birch": Rect2(-27.0, -89.0, 54.0, 92.0), &"wood_pine": Rect2(-28.0, -95.0, 57.0, 104.0),
+	&"wood_beech": Rect2(-32.0, -106.0, 63.0, 113.0), &"bush": Rect2(-21.0, -20.0, 42.0, 24.0),
+}
+
 ## The same for the shadows.
 const SHADOW_GROUND: Dictionary[StringName, Vector2] = {
 	&"tree": Vector2(91.0, 12.0), &"fountain": Vector2(39.0, 21.0), &"fountain_large": Vector2(68.0, 39.0),
@@ -135,6 +142,10 @@ static func way_in(side: StringName, part: StringName) -> StringName:
 ## The clump of reeds `clump`, a thing of its own that stands before whoever is north of it.
 static func reeds(clump: StringName) -> StringName:
 	return picture(StringName("pond_reeds_%s" % clump))
+
+## What the tree `kind` of `TREES` is drawn over, from its ground point.
+static func tree_drawn(kind: StringName) -> Rect2:
+	return _TREES_DRAWN[kind]
 
 static func shadow(thing: StringName) -> StringName:
 	return StringName(_SHADOWS % thing)

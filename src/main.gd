@@ -44,7 +44,7 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## the finale's crater and the policeman, the guard and the robber, and a day can stream any row drawn
 ## from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
 const RESIDENT_GROUPS: Array[StringName] = [
-	&"ui", &"stroller", &"buildings", &"street_kit", &"ground", &"decoration", &"crowd", &"events",
+	&"ui", &"stroller", &"buildings", &"street_kit", &"ground", &"decoration", &"crowd", &"park", &"events",
 	&"men", &"shadows",
 ]
 ## What an ordinary day's boot holds on top of `RESIDENT_GROUPS`: nothing. Declared rather than

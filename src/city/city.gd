@@ -209,10 +209,9 @@ var _props: Array[Node2D] = []
 ## Today's park's people (`ParkFigure`), stood by `people_the_parks()` once the day's plan is made
 ## and taken down with yesterday's props (`_dress_blocks()`).
 var _park_people: Array[ParkFigure] = []
-## What each park dressed today already stands, its trees and its swing frame, each the ground its
-## picture is drawn over (`Array[Rect2]`), keyed by block: what `people_the_parks()` keeps the
-## park's people clear of. Only a park is keyed. Rebuilt with the props.
-var _park_pictures := {}
+## The parks dressed today, each with its benches by where they stand (`ParkThing`), which people come to sit on.
+## Rebuilt with the props.
+var _park_benches: Dictionary[Vector2i, Dictionary] = {}
 ## The barriers and wreckage that say which streets today closed (`_streets.closures()`). Rebuilt
 ## daily.
 var _closure_nodes: Array[Node] = []
@@ -416,6 +415,7 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	# loads synchronously on `acquire()`, so every draw below already has a region to ask for —
 	# see `AtlasLibrary`.
 	_atlas.acquire(CityDecals.DECORATION_ATLAS)
+	_atlas.acquire(ParkThing.PARK_ATLAS)
 	_paint_ground()
 	# Buildings first: the door sits in the wall of the building above the notch, at exactly
 	# the same y. A y-sort tie is broken by tree order, so the door has to be added second
@@ -451,13 +451,14 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	scenery.update(_home_scenery_view(), true)
 	queue_redraw()
 
-## Hands the decoration atlas back. `build()`'s `acquire()` is the city's one reference on the
+## Hands the decoration's page and the parks' back. `build()`'s `acquire()` is the city's one reference on each
 ## group, so a city freed without the matching `release()` here would leave the page counted, and
 ## resident, for a city that no longer exists. The event families are `EventManager`'s own and are
 ## released by its own `_exit_tree()`.
 func _exit_tree() -> void:
 	if _atlas != null:
 		_atlas.release(CityDecals.DECORATION_ATLAS)
+		_atlas.release(ParkThing.PARK_ATLAS)
 
 ## Which act's cast the city is under. See Palette.act_tint.
 ##
@@ -1589,7 +1590,7 @@ func _dress_blocks(state: CityState) -> void:
 		prop.queue_free()
 	_props.clear()
 	_take_down_the_park_people()
-	_park_pictures.clear()
+	_park_benches.clear()
 	if _map.has_stretch():
 		_dress_the_stretch()
 	else:
@@ -1646,10 +1647,8 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 	var layout: BlockLayout = _map.layout_of(block)
 	if not layout or not layout.has_open_ground():
 		return
-	var trees := ParkTrees.planted(_map, block, purpose)
-	# What the park's people keep clear of (`people_the_parks()`): only a park has them.
 	if purpose == GameEnums.BlockPurpose.PARK:
-		_park_pictures[block] = ParkPeople.pictures_round(_map, layout, trees)
+		_furnish_the_park(block, layout)
 	if layout.has_monument():
 		var monument := Prop.new()
 		monument.dress(_atlas, Prop.Kind.FOUNTAIN
@@ -1662,16 +1661,35 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 		frame.position = _map.swing_position(layout.playground_rect())
 		_add_prop(frame)
 
-	for planted in trees:
+	for planted in ParkTrees.planted(_map, block, purpose):
 		var tree := Prop.new()
 		tree.dress(_atlas, Prop.Kind.TREE, planted.variant(), planted.scale())
+		tree.position = planted.at()
+		_add_prop(tree)
+
+## Stands the park's benches and trees where its one owner has them (`CityMap.park_furniture()`); in the park this run fences,
+## only the trees clear of the fence.
+func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
+	var furniture := _map.park_furniture(block)
+	var benches: Dictionary[Vector2, ParkThing] = {}
+	for bench in furniture.benches():
+		if not _recipe_contains(bench.at()):
+			continue
+		var stands := ParkThing.bench(_atlas, _scenery_drawer, bench.way())
+		stands.position = bench.at()
+		benches[bench.at()] = stands
+		_add_prop(stands)
+	_park_benches[block] = benches
+	var is_fenced := _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground()
+	for planted in furniture.trees_within_a_fence(Tuning.CLOSURE_BARRIER_DEPTH) if is_fenced else furniture.trees():
+		var tree := ParkThing.tree(_atlas, _scenery_drawer, planted.kind())
 		tree.position = planted.at()
 		_add_prop(tree)
 
 # ----------------------------------------------------------- the park's people ---
 
 ## **The park's people stood in every park the day leaves open** (`ParkPeople`, `ParkFigure`):
-## every park dressed today (`_dress_block()`), kept clear of its trees and its swing frame, unless
+## every park dressed today (`_dress_block()`), on its benches and beside its paths, unless
 ## it is the park this run fences, whose fence is the whole of what it shows, or calm ground today's
 ## dawn spoils (`spoiled`, tile rects: `EventManager.spoiled_ground()`), whose things standing in
 ## it are what the park is busy with today, so the spoiler empties it from the first frame rather
@@ -1687,18 +1705,19 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 ## Overrides CityDressing.people_the_parks.
 func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> void:
 	_take_down_the_park_people()
-	for block: Vector2i in _park_pictures:
+	for block in _park_benches:
 		var layout: BlockLayout = _map.layout_of(block)
 		if block == _map.fenced_park_block() or _is_spoiled(layout.open_ground(), spoiled):
 			continue
-		var standing: Array[Rect2] = []
-		standing.assign(_park_pictures[block])
-		standing.append_array(kept_clear)
-		for placed in ParkPeople.placed(_map, block, layout, standing):
+		var benches := _park_benches[block]
+		for placed in ParkPeople.placed(_map, block, layout, kept_clear):
 			if not _recipe_contains(placed.at()):
 				continue
 			var figure := ParkFigure.new()
 			figure.dress(_atlas, placed, _drawn_view, _scenery_drawer)
+			if placed.pose() == ParkPeople.Pose.SITTING:
+				var bench: ParkThing = benches[placed.at()]
+				bench.seat_somebody(true)
 			_park_people.append(figure)
 			add_entity(figure)
 			scenery.register(figure.residence())
@@ -1719,6 +1738,9 @@ func _take_down_the_park_people() -> void:
 		if is_instance_valid(figure):
 			figure.queue_free()
 	_park_people.clear()
+	for benches: Dictionary in _park_benches.values():
+		for bench: ParkThing in benches.values():
+			bench.seat_somebody(false)
 
 ## Whether `ground` overlaps any of `spoiled`, the calm areas the day's dawn spoiled.
 static func _is_spoiled(ground: Rect2i, spoiled: Array[Rect2i]) -> bool:
