@@ -1029,8 +1029,14 @@ a shut street is the street with nobody on it, and that is legible from a block 
   `GroundLayers.ROUTE_KERB_TINT_ALPHA`). The tint marks the whole street the day's route tree runs
   along, both kerb lines, from intersection to intersection (`Corridor.depth() == 0`) — never a
   street the tree only crosses at a junction, since a junction cell belongs to no street segment
-  (`StreetNetwork.segment_containing`). In the escape it marks the streets the two chains run
-  through. Both are one tint, `City.tint_the_route()`, asking the walk it is handed which kerbs it
+  (`StreetNetwork.segment_containing`). **One case ends short of the street's end, on trial**
+  (inbox #2690, `ArchwayTintEnd`): a route to a courtyard turns off its street at the court's
+  archway, and where no route walks on past it, the yellow runs from the end the route leaves
+  toward home to the archway's far jamb, so the opening itself has yellow before it, on both curb
+  lines, and the rest of the street is plain. A route that walks past the archway keeps the street
+  whole, and so does a second one that turns in from the other end. A way to a park never ends
+  partway along a street (below), so nothing else is cut. In the escape the tint marks the streets
+  the two chains run through, whole. Both are one tint, `City.tint_the_route()`, asking the walk it is handed which kerbs it
   marks (`RouteSource.marks_the_kerb_at()`). **It is drawn on every day, day 1's included**
   ("The streets point the way on days 1 and 2"). The trial's question is whether a hint this quiet can stay
   below being noticed as one; alpha zero is the off switch the moment it cannot. "Planning-time
@@ -1595,7 +1601,7 @@ sentence one grain finer: *"on the side of the street where the path was chosen 
 can be bypassed should be possible."* A branch runs along one sidewalk of a street — the growth
 graph has no mid-block carriageway in it — and that sidewalk is what a row closing it has taken
 the line the day is pointing at, even where the street as a whole is still walkable and the kerb
-tint (which marks the whole street, not the one sidewalk) still reads as open. The far side
+tint (which marks both sidewalks, not the one) still reads as open. The far side
 staying open is not an answer to that; it is the ground she would have to have been sent down
 instead.
 
