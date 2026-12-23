@@ -1112,7 +1112,7 @@ func _test_a_flock_is_scenery(t: TestRunner) -> void:
 
 ## What a row denies along a line (`EventDef.line_reach()`): a lethal row keeps its whole
 ## outer radius, since nothing about being quiet at the rim makes walking into it survivable, and
-## no row reaches less than its own body.
+## no row reaches less than its own body but a parked vehicle, whose rectangle the plan denies beside it.
 func _test_a_lethal_rows_line_reach_is_its_whole_field(t: TestRunner) -> void:
 	var lethal := 0
 	for def in CatalogueRows.every():
@@ -1124,7 +1124,7 @@ func _test_a_lethal_rows_line_reach_is_its_whole_field(t: TestRunner) -> void:
 				% [def.id(), def.line_reach()])
 	t.check(lethal > 0, "the catalogue has lethal rows to ask (%d)" % lethal)
 	for def in CatalogueRows.every():
-		t.check(def.line_reach() >= def.obstructs_within(),
+		t.check(def.line_reach() >= def.obstructs_within() or def.body().is_a_vehicle(),
 				"%s: no row reaches less than its own body" % def.id())
 
 ## Playtest 07, finding 7: *"there is also a car obstacle on the road that is basically a still

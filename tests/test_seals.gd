@@ -938,10 +938,11 @@ func _test_thinning_leaves_a_walkable_line(t: TestRunner) -> void:
 			if not def:
 				continue
 			checked += 1
-			t.check(def.obstructs_within() * 2.0 <= own_pavement,
+			var across := def.body().half_across_its_street(true) if def.body().is_a_vehicle() else def.obstructs_within()
+			t.check(across * 2.0 <= own_pavement,
 					("seal candidate %s's row %s obstructs %.0fpx across, more than its own " +
 					"%.0fpx pavement — it could reach the side thinning opens")
-					% [candidate.id, id, def.obstructs_within() * 2.0, own_pavement])
+					% [candidate.id, id, across * 2.0, own_pavement])
 	t.check(checked > 0, "at least one soft candidate's geometry was checked (%d)" % checked)
 
 ## **The sense of the thinning roll**: a pair loses one body when the roll falls *under*
@@ -1705,8 +1706,7 @@ func _ask_each_mouth_of_a_tutorial_day(t: TestRunner, day: int) -> void:
 				var at := plan.body_at()
 				var nearest := Vector2(clampf(at.x, box.position.x, box.end.x),
 						clampf(at.y, box.position.y, box.end.y))
-				t.check(at.distance_to(nearest) + 0.5
-						>= plan.blocking_radius() + Tuning.PLAYER_BODY_RADIUS,
+				t.check(not plan.shut_ground().is_within(nearest, Tuning.PLAYER_BODY_RADIUS - 0.5),
 						"seed %d: the %s at %s's mouth keeps out of the route's junction box"
 						% [map.city_seed(), plan.row_id(), segment.key()])
 	t.check(mouths > 0, "there were side streets off day %d's tutorial route to ask (%d)" % [day, mouths])

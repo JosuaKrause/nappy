@@ -875,18 +875,17 @@ func _solid_across(shape: GroundShape, stands: Vector2, axis: Vector2, placed: V
 	var spine := Vector2(local.dot(axis), local.dot(axis.orthogonal()))
 	return shape.distance_to_spine(spine) <= shape.rounding_radius()
 
-## Stationary vehicles have a side picture and an end picture of their own, and a vehicle drawn in
-## several pictures of the same thing (the repair van's three crews, every picture its look draws along
-## a street, `LookSpec.variant_at()`) has both for each, none shared with another. Side art fits the circular body's diameter, while end
+## A stationary vehicle that is still a drawing has a side picture and an end picture of its own (a parked one is drawn
+## from its model, `tests/test_vehicle_kit.gd`). Side art fits the circular body's diameter, while end
 ## art keeps the narrower projection instead of stretching into a square. Which of the two a vehicle
 ## shows on its street is `tests/test_body_stance.gd`'s, and which crew a repair van is drawn as
 ## is `tests/test_event_views.gd`'s.
 func _test_stationary_vehicles_have_a_side_and_an_end_picture(t: TestRunner) -> void:
-	for id: String in ["moving_van", "burnt_out_car", "repair_van"]:
+	for id: String in ["burnt_out_car"]:
 		var def := Shipped.rows().by_id(id)
 		var drawn: Array[String] = []
 		var crews := _pictures_drawn(def.look())
-		t.check(crews.size() == (3 if id == "repair_van" else 1),
+		t.check(crews.size() == 1,
 				"'%s' is drawn in its pictures %s along a street" % [def.id(), crews])
 		for variant in crews:
 			var side := EventPictures.stationary_vehicle_texture(def.picture(), true, variant)

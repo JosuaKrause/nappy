@@ -1001,7 +1001,7 @@ func _test_a_body_spanning_the_road_blocks_with_its_own_shape(t: TestRunner) -> 
 				"%s and not 40 px along it" % name)
 		if lattice == Lattices.square_tiles():
 			var one: Array[Vector3] = [Vector3(at.x, at.y, 32.0)]
-			t.check(discs == one, "on square tiles' road it is the one disc of its reach (%s)" % [discs])
+			t.check(ground.as_discs() == one, "on square tiles' road it is the one disc of its reach (%s)" % [ground.as_discs()])
 
 # ------------------------------------------------------- a spoiler beside a route ---
 
