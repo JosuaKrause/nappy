@@ -12,3 +12,6 @@
 | `on-the-screen-large-today-and-now.webp` | Her in the park of four blocks (`tools/shot.sh large.png 10.5 --seed 4242 --spawn zone --invincible --walk 1s5.6e3.2s`), cut the same way |
 | `more-seeds-now.webp` | Parks of one block of seeds 102 and 117, and one of 10 by 12 tiles of seed 4242 |
 | `four-blocks-of-ten-by-twelve-now.webp` | A park of four blocks of 10 by 12 tiles, seed 4242 |
+| `a-bench-in-every-park-before-and-now.webp` | Three parks of one block that had no bench (seeds 3, 4 and 19, blocks of 10 by 12), at one px to a px of the city: on the left this branch at 2116b8242 with `park_people.gd` and `park_trees.gd` as at 77fc95709, on the right as at 2116b8242, where each has its bench by the open place |
+
+The pictures of the first set are of blocks of 10 by 10 tiles, the game's at the commits above, but for those that say 10 by 12.
