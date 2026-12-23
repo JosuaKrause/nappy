@@ -1430,7 +1430,8 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 ## says *this street*, not *this sidewalk*.** Both pavements of every street the walk runs along are
 ## tinted, from intersection to intersection, whichever of the street's own cells the walk actually
 ## used: a tree that only uses part of a segment — leaving it through an alley or a park — still tints
-## the whole segment, and a chain tints every street it walks
+## the whole segment (but past a courtyard's archway that no route walks past, on trial:
+## `ArchwayTintEnd`), and a chain tints every street it walks
 ## (`SealPlanner.runs_through()`), the same set the escape's events stand on and its seals spare.
 ##
 ## **Never the street a route to a park ends beside** (the end cell on it is route ground, not a route
