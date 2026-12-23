@@ -16,4 +16,6 @@ red with the side street's green, while the main road's cars still stand. Four s
 --no-save --no-telemetry --walk 1.1w40p`, 500 by 285 px of the frame doubled: 18.6 s with `--invincible`, 6.5 s with `--day-length 7.5`,
 18.6 s with `--invincible --blackout`. The numbers are the record's (`docs/decisions/2026-12-19-spotted-moose-tiny-goose.md`).
 
+Captured from the game's code at 312e00048036372ddf53617b1021ed1da496a4c0, which the pull request's head on this branch carries.
+
 - Footprint: 3 files: this README, the clip and the still.
