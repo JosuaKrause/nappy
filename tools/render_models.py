@@ -252,6 +252,7 @@ GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
 WINDOW_ROOMS = "sandy-penguin-rooms-behind-the-windows-2026-12-22"
 CAGES = "curly-marten-cages-round-the-cooling-machines-2026-12-22"
+BOARDED_DOORS = "polite-moose-boarded-house-doors-2026-12-22"
 CARVED_STONE = "sandy-penguin-carved-stone-on-public-buildings-2026-12-22"
 SIGNS = ("sprout", "two_birds", "closed_eye")
 SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
@@ -303,7 +304,6 @@ FRONT_PARTS = (
     *(f"sign_{sign}_{pair}_wall" for sign in SIGNS for pair in range(4)),
 )
 HER_FRONT = (
-    "her_steps",
     *(f"her_garden_{side}" for side in ("west", "east")),
     *(f"her_door_{state}" for state in ("shut", "open", "sealed", "sealed_open")),
 )
@@ -313,7 +313,7 @@ UNLIT_DOORS = tuple(f"door_{which}" for which in ("green", "black", "blue", "ste
 UNLIT_HERS = tuple(name for name in HER_FRONT if name.startswith("her_door_"))
 FRONT_REST = (
     *("window_burnt_top_bars", "window_tall_burnt_top", "portico_burnt", "portico_burnt_top", "edge"),
-    *(f"window_{state}{bars}" for state in ("boarded", "broken") for bars in ("", "_bars")),
+    *("window_boarded", "window_broken", "window_broken_bars"),
     *(f"poster_{sheet}_torn_{tear}" for sheet in SHEETS for tear in "abc"),
     *(f"sign_{sign}_{pair}_{on}" for on in ("shutter", "boards") for sign in SIGNS for pair in range(4)),
     *(f"sign_{sign}_{pair}_paper" for sign in (*SIGNS, "small_sprout") for pair in range(4)),
@@ -741,6 +741,7 @@ FAMILIES: tuple[Family, ...] = (
                 card=True,
             ),
             Blender(_record(FRONTS_AS_PICTURES, "unlit.py"), (*_out("fronts-unlit-hers"), "--only", *UNLIT_HERS)),
+            Blender(_record(BOARDED_DOORS, "boarded.py"), _out("fronts-boarded-doors"), card=True),
             Blender(_record(GROUND, "make_front.py"), (*_out("fronts-hers"), "--only", "stone-fence")),
             Python(
                 _record(FRONTS_AS_PICTURES, "gardens_shadow.py"),
@@ -760,6 +761,7 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
             *_named("fronts-unlit-doors", [f"{name}_dark" for name in UNLIT_DOORS], "house-fronts"),
             *_named("fronts-unlit-hers", [f"{name}_dark" for name in UNLIT_HERS], "house-fronts"),
+            *_named("fronts-boarded-doors", [f"{name}_boarded" for name in UNLIT_DOORS], "house-fronts"),
             *_named("fronts-carved", CARVED, "house-fronts"),
             Take("fronts-carved/places_carved.json", "house-fronts"),
             # Where each part stands, from its model: what `tests/test_city_kit.gd` holds the game's table to.
@@ -813,7 +815,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "burning-building",
-        "the burning building's fire and smoke (Blender simulates it, Godot draws its still parts)",
+        "the smoke along a burning building's wall (Blender simulates it, Godot draws its still parts)",
         (
             *(_burn(scene) for scene in ("big", "small", "roof", "smoke")),
             _fire("pixels.py", "--seen", "{work}/fire-seen", *_out("fire-simulated")),
@@ -832,11 +834,9 @@ FAMILIES: tuple[Family, ...] = (
                 *_out("fire-merged"),
             ),
         ),
-        # The `glow_` loops it also writes are its parts and not the game's.
-        tuple(
-            Take(f"fire-merged/{loop}_*@1x.png", "burning-building", ((r"@1x\.png$", ".png"),))
-            for loop in ("window", "smoke", "roof", "door", "shop")
-        ),
+        # The windows, the roof, the door and the shop it also writes fit fronts of a tile a bay: the game's are
+        # `front-fire`'s.
+        (Take("fire-merged/smoke_*@1x.png", "burning-building", ((r"@1x\.png$", ".png"),)),),
         ("burning-building/*.png",),
     ),
     *REAL_SIZE_FAMILIES,

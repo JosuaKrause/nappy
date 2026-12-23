@@ -261,6 +261,8 @@ static func _validate_stretch(stretch: Dictionary, errors: Array[String]) -> voi
 				or not integer(building.get("variant")) or not integer(building.get("height")) \
 				or int(building.get("height", 0)) < 1 or not building.get("condition") in conditions:
 			errors.append("stretch.buildings: requires lot [x,y,w,h], a district, an integer variant, a height in tiles and a condition")
+		elif int(building.height) > 1 and int(building.height) % FrontGrid.FLOOR_TILES != 0:
+			errors.append("stretch.buildings: a height is whole floors of %d tiles, or a front yard's one" % FrontGrid.FLOOR_TILES)
 	for tree: Variant in stretch.get("trees", []):
 		if not tuple(tree, 2, true):
 			errors.append("stretch.trees: a street tree is its pit tile [x,y]")

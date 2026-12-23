@@ -118,12 +118,12 @@ func _test_twelve_in_a_row_wear_twelve_looks(t: TestRunner) -> void:
 		shifts[look.shift()] = true
 		if i > 0:
 			var before := places.look(i - 1)
-			if before.which_sign() == look.which_sign() or before.fill() == look.fill():
+			if before.which_sign() == look.which_sign() or before.pair() == look.pair():
 				neighbors_alike += 1
 		var seen := {}
 		for j in range(i, mini(i + 12, places.size())):
 			var other := places.look(j)
-			seen["%d %s" % [other.which_sign(), other.fill()]] = true
+			seen["%d %d" % [other.which_sign(), other.pair()]] = true
 		if seen.size() != mini(12, places.size() - i):
 			repeats.append(i)
 	t.check(places.size() >= 12 and repeats.is_empty() and neighbors_alike == 0,

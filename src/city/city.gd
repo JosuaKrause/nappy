@@ -23,15 +23,15 @@ extends CityDressing
 ## `DrawLayer.Layer.WARNING`. Roof equipment and the power station's two stacks are children of
 ## their building, so they sort with it.
 
-## Wall height per district, in whole tiles. Heights are quantised because the facade is
-## assembled from 32px tiles now; a float height would mean a stretched tile. Clamped
-## against the lot depth so a roof always shows.
-const _HEIGHT_TILES := {
+## How many floors a building rolls, by its district: one to three for every house and public building
+## *(inbox #2568: "I think one to three floors are okay. four might be too much")*. The lot's depth takes floors
+## from it, never the roof's rows (`LEAST_ROOF_ROWS`).
+const _FLOORS := {
 	GameEnums.BlockPurpose.RESIDENTIAL: Vector2i(2, 3),
 	GameEnums.BlockPurpose.COURTYARD: Vector2i(2, 3),
 	GameEnums.BlockPurpose.COMMERCIAL: Vector2i(2, 3),
 	GameEnums.BlockPurpose.INDUSTRIAL: Vector2i(1, 2),
-	GameEnums.BlockPurpose.CIVIC: Vector2i(3, 4),
+	GameEnums.BlockPurpose.CIVIC: Vector2i(3, 3),
 	# The tallest thing in the city, and it is meant to be: a big building is what a player
 	# navigates by, so its lowest is higher than any other district's highest.
 	GameEnums.BlockPurpose.BIG_BUILDING: Vector2i(5, 6),
@@ -41,26 +41,13 @@ const _HEIGHT_TILES := {
 }
 ## **The fewest rows of roof a building keeps**, whatever height its district rolls: a house is as deep as its
 ## roof, and three rows are 5.5 m, a room and a hallway behind the front *(inbox #2506: "the block sizes need
-## to be bigger to fit some reasonable house size")*. The wall gives way, but never its one floor
-## (`ONE_FLOOR_ROWS`), so a lot of four rows keeps two of each.
+## to be bigger to fit some reasonable house size")*. The wall gives way, but never its one floor,
+## so a lot of four rows keeps two of each.
 const LEAST_ROOF_ROWS := 3
-## How many rows of wall one floor is at people's scale: the wall the roof's rule never takes.
-const ONE_FLOOR_ROWS := 2
-## Wall rows the door's own home-block building always gets — fixed rather than rolled
-## (`docs/DECISIONS.md`, M185, a ground floor is blank wall or shops), so the block looks the same
-## on every seed, and one for each floor of the escape's building from the street up: the lobby,
-## which is the ground floor, and its three hallways above it (`tests/test_home_block.gd` counts them off the escape's own plan). The
-## ground floor is row 0, so four rows reach the third floor, where she lives
-## and where the escape begins (PLAYTEST-131) — the same floor `Building.neighbor_window_floor()`
-## boards the neighbor's window on, down the hall from her own door. It is in frame from the first
-## frame, since she starts just below her door with the view centred on her and the building's
-## whole front above her (PLAYTEST-134, statement 4 revisited).
-const HOME_BUILDING_WALL_ROWS := 4
-## Wall rows every other home-block building (the two lots flanking the door notch) gets, fixed
-## the same way. Each lot is only `CityGenerator.HOME_SIZE_TILES.y` (2) deep, so `Building.wall_tiles()`'s
-## own cap (`Building.wall_tiles()`) always clamps this down to one row regardless of the value here — the
-## constant only has to be something that cap can act on.
-const HOME_FLANKING_WALL_ROWS := 2
+## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed:
+## the lobby and the hallways over it, the top one hers and the neighbor's
+## (`Building.neighbor_window_floor()`).
+const HOME_BUILDING_FLOORS := 3
 const BOUNDARY_THICKNESS := 64.0
 
 const EXCITEMENT_DECAY_ALLEY_MULTIPLIER := 0.58
@@ -185,6 +172,9 @@ var _timing := FrameTiming.new()
 ## advanced by `Crowd`, which is the thing a rig steps — see `Crowd.step()`.
 var _signals: TrafficSignals
 var _daylight: CanvasModulate
+## How many times a day more of the city's windows light up, and the step of the light they last did at.
+const _LIGHT_STEPS := 12.0
+var _windows_lit_for := -1.0
 ## Whether the street lamps are lit and how strong their light is, which each of them hears
 ## (`_spawn_street_lamps()`).
 var _street_lamps := StreetLamps.new()
@@ -250,20 +240,14 @@ var _street_trees: Array[Prop] = []
 ## the planners hand back, and a float position is not a key.
 var _street_tree_pits := {}
 
-## Region name of the door's own picture in the "decoration" atlas group.
-const DOOR_TEXTURE := &"props/door"
-## Region name of her street door once day 10's raid has sealed it — `art/buildings/
-## home_door_sealed.svg`, the same 26×34 canvas and feet anchor as `DOOR_TEXTURE` (`docs/
-## GRAPHICS.md`), so swapping `_home_door`'s texture needs no change to its offset or position.
-const SEALED_DOOR_TEXTURE := &"buildings/home_door_sealed"
-## Region name of her street door standing open, for the moment she steps out of it as a day begins
-## (`DoorOpening`) — `art/buildings/home_door_open.svg`, the same 26×34 canvas and feet anchor as
-## `DOOR_TEXTURE`, so the swing needs no change to the sprite's offset either.
-const OPEN_DOOR_TEXTURE := &"buildings/home_door_open"
-## Region name of the sealed door standing open (`SEALED_DOOR_TEXTURE`'s own swing), which she steps
-## out of on every day from day 11: `art/buildings/home_door_sealed_open.svg`, on the same canvas and
-## anchor, with the frame halves of the cut seal strips left on the jamb.
-const SEALED_OPEN_DOOR_TEXTURE := &"buildings/home_door_sealed_open"
+## Her street door, shut.
+const DOOR_TEXTURE := &"illustrated/house-fronts/her_door_shut"
+## The same door sealed after the raid, on the same canvas (`CityKit.her_door()`).
+const SEALED_DOOR_TEXTURE := &"illustrated/house-fronts/her_door_sealed"
+## It standing open.
+const OPEN_DOOR_TEXTURE := &"illustrated/house-fronts/her_door_open"
+## The sealed one standing open for her to step out of, in its own state.
+const SEALED_OPEN_DOOR_TEXTURE := &"illustrated/house-fronts/her_door_sealed_open"
 ## `run.attempt_spend().scars()` id for the sealed street door, recorded at the doorstep by
 ## `ResistanceHappenings._maybe_raid()` once the raid actually arrives. No `since_day` comparison
 ## is needed the way `DawnMasts.SILENCED_MAST` reads one: `_spawn_home()` and `start_day()`'s
@@ -288,10 +272,13 @@ class HomeDoor extends Sprite2D:
 	var atlas: AtlasLibrary
 	## Its standing with the scenery residency, which the city registers it with (`residence()`).
 	var _residence := SceneryResidence.new(self, _scenery_bounds, _apply_residence)
+	## Which of its four states it stands in, named by that state's lit picture; with the power out it shows the
+	## same state's dark one (`switch_power()`).
 	var picture: StringName:
 		set(value):
 			picture = value
-			texture = atlas.region(picture) if _residence.is_resident() else null
+			_apply_residence(_residence.is_resident())
+	var _powered := true
 
 	## What the scenery residency asks of the door: whether its picture is resident, the ground it
 	## covers, and the switch between the two.
@@ -301,10 +288,19 @@ class HomeDoor extends Sprite2D:
 	## Takes the door's picture back from the atlas when it turns resident, and drops it when it
 	## stops being.
 	func _apply_residence(resident: bool) -> void:
-		texture = atlas.region(picture) if resident else null
+		texture = atlas.region(_shown()) if resident else null
 
 	func _scenery_bounds() -> Rect2:
 		return Rect2(global_position + offset, Vector2(AtlasTable.baked().native_size(picture)))
+
+	## Puts the lamps behind its panes out, or back on.
+	func switch_power(on: bool) -> void:
+		_powered = on
+		_apply_residence(_residence.is_resident())
+
+	func _shown() -> StringName:
+		return CityKit.her_door(picture in [OPEN_DOOR_TEXTURE, SEALED_OPEN_DOOR_TEXTURE],
+				picture in [SEALED_DOOR_TEXTURE, SEALED_OPEN_DOOR_TEXTURE], not _powered).picture()
 
 	## Shows the door standing open for her to step out of: the ordinary door as `OPEN_DOOR_TEXTURE`,
 	## the sealed one as `SEALED_OPEN_DOOR_TEXTURE`, so the raid's seal is never lost to a swing.
@@ -416,6 +412,8 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	# see `AtlasLibrary`.
 	_atlas.acquire(CityDecals.DECORATION_ATLAS)
 	_atlas.acquire(ParkThing.PARK_ATLAS)
+	# Her door, its steps and its gardens are the city's own nodes, whatever buildings it stands.
+	_atlas.acquire(CityKit.ATLAS_GROUP)
 	_paint_ground()
 	# Buildings first: the door sits in the wall of the building above the notch, at exactly
 	# the same y. A y-sort tie is broken by tree order, so the door has to be added second
@@ -426,7 +424,7 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	# Footprints are fixed for the run (`docs/DECISIONS.md`, M61); streamed shadow chunks derive
 	# their geometry from this source as they become resident.
 	var shown_rects: Array[Rect2i] = []
-	for footprint in _lots_with_a_building():
+	for footprint in _map.building_lots():
 		if _recipe_shows_building(footprint):
 			shown_rects.append(footprint)
 	if _map.has_stretch():
@@ -451,12 +449,13 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	scenery.update(_home_scenery_view(), true)
 	queue_redraw()
 
-## Hands the decoration's page and the parks' back. `build()`'s `acquire()` is the city's one reference on each
-## group, so a city freed without the matching `release()` here would leave the page counted, and
-## resident, for a city that no longer exists. The event families are `EventManager`'s own and are
+## Hands the decoration atlas, the fronts' and the parks' page back. `build()`'s `acquire()` is the city's one
+## reference on each group, so a city freed without the matching `release()` here would leave the page counted,
+## and resident, for a city that no longer exists. The event families are `EventManager`'s own and are
 ## released by its own `_exit_tree()`.
 func _exit_tree() -> void:
 	if _atlas != null:
+		_atlas.release(CityKit.ATLAS_GROUP)
 		_atlas.release(CityDecals.DECORATION_ATLAS)
 		_atlas.release(ParkThing.PARK_ATLAS)
 
@@ -477,6 +476,12 @@ func set_daylight(fraction: float) -> void:
 	var tint := Palette.act_tint(_act)
 	_light_of_the_day = Color(light.r * tint.r, light.g * tint.g, light.b * tint.b)
 	_show_the_light()
+	# The windows' lights go on in steps, since a front that changes is drawn again.
+	var step := ceilf(fraction * _LIGHT_STEPS) / _LIGHT_STEPS
+	if step != _windows_lit_for:
+		_windows_lit_for = step
+		for building in _buildings:
+			building.show_daylight(step)
 	_street_lamps.use_daylight(fraction)
 
 ## **The sky lit by a blast**, `level` of the way from the day's own light to
@@ -574,14 +579,29 @@ func _spawn_home() -> void:
 	_home_door.centered = false
 	# Both door pictures share one canvas (`SEALED_DOOR_TEXTURE`'s own doc), so this size and
 	# offset stay correct whichever one is showing, today or after a live swap.
-	var door_size := AtlasTable.baked().native_size(DOOR_TEXTURE)
-	_home_door.offset = Vector2(-door_size.x * 0.5, -door_size.y)
+	_home_door.offset = -CityKit.her_door(false, false).ground_point() - Vector2(CityKit.BAY * 0.5, 0.0)
 	# Same centre-x `_door_world_x_range()` hands the building behind it, so the sprite and the
-	# blanked window column can never disagree about where the door actually is.
+	# bays without a window can never disagree about where the door actually is.
 	var x_range := _door_world_x_range()
 	_home_door.position = Vector2((x_range.x + x_range.y) * 0.5, stoop.position.y)
 	add_entity(_home_door)
 	scenery.register(_home_door.residence())
+	_lay_the_shadow_of_her_yards(stoop)
+
+## The shadow her two front yards throw on the sidewalk, on the ground under whoever walks there. The yards
+## themselves are the lots' own (`Building.show_as_a_front_yard()`), and the steps between them the ground's
+## (`GroundPaving`).
+func _lay_the_shadow_of_her_yards(stoop: Rect2) -> void:
+	if _map.front_yard_lots().is_empty():
+		return
+	var part := CityKit.her_gardens_shadow()
+	var laid := Sprite2D.new()
+	laid.name = "ShadowOfHerYards"
+	laid.texture = _atlas.region(part.picture())
+	laid.centered = false
+	laid.position = Vector2(stoop.get_center().x - CityKit.BAY * 2.5, stoop.end.y) - part.ground_point()
+	laid.modulate = Palette.SHADOW
+	add_entity(laid, DrawLayer.Layer.GROUND_MARKS)
 
 ## Her street door, which opens for her to step out of at the start of every day and shuts behind her
 ## (`DoorOpening`, handed it by `main`).
@@ -602,15 +622,14 @@ func _sync_home_door() -> void:
 	if _home_door:
 		_home_door.picture = _door_texture_for_today()
 
-## The door's own world-space x-span, `[min, max)` — `DOOR_TEXTURE`'s native width, centred on
-## `map.home_tile_rect()` the way `_spawn_home()`'s own sprite is. Read before the door itself
-## exists (`_spawn_buildings()` runs first — see `build()`), so it stands on
-## `map.home_tile_rect()` and `AtlasTable` rather than on the door node, and handed to every
-## home-block `Building` so it can blank the ground-floor column(s) standing behind the door
-## instead of drawing a window there.
+## The door's own world-space x-span, `[min, max)`: the width of the opening in its picture (`CityKit.her_door()`),
+## centred on `map.home_tile_rect()` the way `_spawn_home()`'s own sprite is. Read before the door itself
+## exists (`_spawn_buildings()` runs first, see `build()`), so it stands on the map and the kit's table rather
+## than on the door node, and handed to every home-block `Building` so it can leave the window out of the
+## ground-floor bays standing behind the door.
 func _door_world_x_range() -> Vector2:
 	var centre_x := _map.tile_rect_to_world(_map.home_tile_rect()).get_center().x
-	var half_width := AtlasTable.baked().native_size(DOOR_TEXTURE).x * 0.5
+	var half_width := CityKit.her_door(false, false).openings()[0].size.x * 0.5
 	return Vector2(centre_x - half_width, centre_x + half_width)
 
 ## The street trees among the map's fixtures, drawn as `Prop`s once for the whole run — never
@@ -884,6 +903,8 @@ func _spawn_buildings() -> void:
 		# `assign_roof_extensions()` needs to know which buildings are the power station to keep an
 		# extension off its yard (no roof stands there to extend).
 		_dress_the_power_station(building, rect)
+		if _map.front_yard_lots().has(rect):
+			building.show_as_a_front_yard(world.get_center().x > _door_world_x_range().y)
 		buildings.append(building)
 	# Coverage and the roof extension it needs both read every lot's own `wall_tiles()`, fixed by
 	# the generated or authored values above, so both run before any of them enters the tree — see
@@ -892,6 +913,7 @@ func _spawn_buildings() -> void:
 	# as home and stays as it is, and the home block's own doorstep already exempts it from the
 	# route-redundancy guarantee the same way.
 	for i in buildings.size():
+		buildings[i].stand_at_an_alley(_alley_cols(buildings[i]))
 		if not buildings[i].is_on_home_block():
 			buildings[i].mark_covered_ground_cols(
 					_covered_ground_cols(buildings[i], lots[i]))
@@ -906,7 +928,7 @@ func _spawn_buildings() -> void:
 		if not _recipe_shows_building(building.lot_rect()):
 			building.free()
 			continue
-		if _roof_shadows != null:
+		if _roof_shadows != null and not building.is_a_front_yard():
 			_roof_shadows.add(building.as_a_roof(courtyard_of[i]))
 			building.stand_in_the_light(_roof_shadows, _shadow_drawer)
 		# Among the entities, at the south edge of its lot — see the note at the top of this file.
@@ -937,6 +959,17 @@ func _covered_ground_cols(building: Building, rect: Rect2i) -> Array[bool]:
 		for x in _tiles_under(building, col):
 			covered = covered or not _map.is_walkable(Vector2i(x, south_row))
 		result.append(covered)
+	return result
+
+## `Building.stand_at_an_alley()` for `building`: true at each column of its front where any tile right before it is
+## alley ground, a through-alley's or a courtyard's passage, which are one kind of tile. The court itself is
+## another, so a wall on it stays a front.
+func _alley_cols(building: Building) -> Array[bool]:
+	var result: Array[bool] = []
+	var before := building.lot_rect().end.y
+	for col in building.columns():
+		result.append(_tiles_under(building, col).any(
+				func(x: int) -> bool: return Tile.is_alley(_map.tile_at(Vector2i(x, before)))))
 	return result
 
 ## **How far `building`'s roof reaches over what lies right behind it**, in px for each column of its front
@@ -1211,16 +1244,18 @@ func _rows_of_wall_and_roof(rect: Rect2i) -> int:
 func _height_for(rect: Rect2i, lot_depth_tiles: int) -> float:
 	if _map.is_on_home_block(rect.position):
 		return _home_building_height(rect, lot_depth_tiles)
-	var range_tiles: Vector2i = _HEIGHT_TILES[_map.starting_purpose(_block_of(rect))]
+	var floors: Vector2i = _FLOORS[_map.starting_purpose(_block_of(rect))]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("h:%d:%d:%d" % [_map.city_seed(), rect.position.x, rect.position.y])
-	var tiles := rng.randi_range(range_tiles.x, range_tiles.y)
-	return mini(tiles, _most_wall_rows(lot_depth_tiles)) * float(Tuning.TILE_SIZE)
+	return _wall_of(rng.randi_range(floors.x, floors.y), lot_depth_tiles)
 
-## The most rows of wall a building on a lot of `rows` rows shows: what leaves `LEAST_ROOF_ROWS` of roof, never
-## under one floor, and always a row of roof.
-static func _most_wall_rows(rows: int) -> int:
-	return clampi(rows - LEAST_ROOF_ROWS, mini(ONE_FLOOR_ROWS, rows - 1), maxi(1, rows - 1))
+## The height of a wall of `floors` floors on a lot of `rows` rows, in px: as many whole ones as leave
+## `LEAST_ROOF_ROWS` of roof and never less than one, whose lot keeps what is left of it for a roof. A lot no floor
+## and roof fit on (a front yard beside her door) stands one row high.
+func _wall_of(floors: int, rows: int) -> float:
+	if rows <= _front_grid.tiles_of_floors(1):
+		return Building.TILE
+	return mini(floors, maxi(1, _front_grid.floors_in(rows - LEAST_ROOF_ROWS))) * _front_grid.floor_height()
 
 ## Whether the lot `rect` is the one the door's own world-space span stands in front of, which is
 ## her building: the one place the city works that out, read by the height and handed to the
@@ -1232,14 +1267,10 @@ func _is_door_lot(rect: Rect2i) -> bool:
 	var door_x_range := _door_world_x_range()
 	return world.position.x < door_x_range.y and world.end.x > door_x_range.x
 
-## `HOME_BUILDING_WALL_ROWS` for the one lot the door's own world-space span stands in front of,
-## `HOME_FLANKING_WALL_ROWS` for the other home-block lots — fixed, never rolled, so
-## `_height_for()`'s home branch moves no RNG stream at all. The roof's rule holds here too
-## (`_most_wall_rows()`): her building's lot is a block deep less the doorstep's two rows, eight on the least
-## block a city can have, so its four wall rows are always there.
+## `HOME_BUILDING_FLOORS` for the lot her door stands in front of, one for the home block's others: fixed, so
+## `_height_for()`'s home branch moves no RNG stream at all.
 func _home_building_height(rect: Rect2i, lot_depth_tiles: int) -> float:
-	var tiles := HOME_BUILDING_WALL_ROWS if _is_door_lot(rect) else HOME_FLANKING_WALL_ROWS
-	return mini(tiles, _most_wall_rows(lot_depth_tiles)) * float(Tuning.TILE_SIZE)
+	return _wall_of(HOME_BUILDING_FLOORS if _is_door_lot(rect) else 1, lot_depth_tiles)
 
 ## The city today. Repaints the ground from the block purposes `state` currently holds,
 ## then re-dresses it: the props a block has and the condition its buildings are in both

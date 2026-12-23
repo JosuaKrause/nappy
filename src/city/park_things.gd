@@ -5,8 +5,9 @@ extends RefCounted
 ## `art/illustrated/park-things/` (`docs/GRAPHICS.md`, "The things of a park"), and the long shadows are beside everybody
 ## else's. The bench is `ParkKit`'s.
 ##
-## **Data, with no scene and no choice**: the pictures are named and never loaded, and nothing draws them yet. Where each
-## stands is the park's layout's.
+## **Data, with no scene and no choice**: the pictures are named and never loaded here. A park's trees are drawn from this
+## table (`ParkThing`), where `ParkFurniture` stands them; nothing draws the rest yet, and where each would stand is the
+## park's layout's.
 ##
 ## **Each picture has one point that lies on its place on the ground** (`ground()`), and so has each shadow
 ## (`shadow_ground()`): the middle of a thing's foot, of the hedge's tile, of the pond, of a round of gravel, and for the
