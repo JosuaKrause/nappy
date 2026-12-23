@@ -11,7 +11,7 @@ The player accepted all six movers of the clip, and said "all the other ones can
 - **Each kind once in a house at most, and the kinds of a first bay are not those of a last one.** So two of a kind are never beside each other, without a house knowing its neighbor. The share of the light's rooms is a half.
 - **The light changes a room of its own, never one with a loop**, and lays the glass of the window's other picture over it. When dusk turns that light on, it is on, and changes anew from there.
 - **Its time stands still behind the title**, where the city's own clock runs on.
-- **The page is the city's own** (`moving_rooms`): 81 small pictures, taken while the boot loads and given back with the city, where every other page of a day is held for the process.
+- **The page is the city's own** (`moving_rooms`): 81 small pictures, 110 kB on the graphics card, taken while the boot loads and given back with the city, where every other page of a day is held for the process.
 
 **Measured.** With one mover a house, at most, most places had none. With the rule above, of 630 places in 45 cities (14 of the developer's spawn targets each) 139 have a room that moves in view, 22 have two or more, and the fullest has four. That is fewer than the two to four a full screen of houses the entry had in mind; many of those places are parks and squares, with few fronts.
 

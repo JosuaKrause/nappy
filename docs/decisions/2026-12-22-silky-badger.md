@@ -33,7 +33,7 @@ The windows of the modelled fronts showed four rooms with a lamp on and three wi
 - A house with a floor of tall windows has them two by two, for one living room or bedroom.
 - A house of four bays or more has two homes on a floor, one the other way round, one on each side of the stairs in its middle.
 - No room is seen twice on a floor, and no window shows what the one beside it or under it shows, cooling machines apart.
-- A bedroom over a bedroom is furnished the other way round, since there is one bedroom and none would ever stand over another.
+- A room that fits only the other way round from its home stands so, whatever its kind, as behind a fire escape's landing, where a box of flowers may not stand. Most often it is a bedroom over a bedroom, since there is one bedroom and none would ever stand over another.
 - A cooling machine may hang over an alley.
 - Where a room is not what its column says, half the time it is another room as wide, and half the time its windows are covered.
 

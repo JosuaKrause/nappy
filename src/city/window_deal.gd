@@ -152,7 +152,9 @@ func _deal(column: Column, level: int, cooled: Array[bool], tall: bool, rng: Ran
 				and rng.randf() < WindowRooms.stays_in_its_column(WindowRooms.Kind.COOLED):
 			_looks[cell] = WindowRooms.rooms(WindowRooms.Kind.COOLED, false)[0].looks()[0]
 			free.erase(cell)
-	# There is one bedroom, so over a bedroom it is furnished the other way round, or none would ever stand there.
+	# A room that does not fit the way its home is turned stands the other way round, whatever its kind: beside or
+	# under the same picture, or where a box of flowers may not stand. Over a bedroom is the common case, since there
+	# is one bedroom and none would ever stand there.
 	for kind in _kinds_to_try(column, rng):
 		if _put_one_of(WindowRooms.rooms(kind, column.mirrored), free, rng) \
 				or _put_one_of(WindowRooms.rooms(kind, not column.mirrored), free, rng):

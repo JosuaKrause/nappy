@@ -12,10 +12,3 @@ priority: now
 1. [glass-lamps-and-soot.md](glass-lamps-and-soot.md).
 
 **The band `now`** is the filer's proposal, as for every note on what the player has just looked at.
-
-**Open, proposed, not asked for** (the filer's, from the pictures of the houses in the game): at dusk a
-lit window is as dim as its wall, so no window reads as lit from the street
-(`docs/evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/one-house-and-its-rooms-by-day-and-at-dusk.png`).
-The mechanism there is for a thing that shines is the street lamps' (`LampShine`, `src/city/lamp_shine.gd`,
-the record spotted-moose woolly-llama), a picture the day's light does not dim: a lit window would lay its lit picture
-the same way. The plainer alternative is that dusk stays as it is.

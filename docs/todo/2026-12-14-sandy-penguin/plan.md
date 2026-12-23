@@ -1252,11 +1252,16 @@ What `BuildingFire` lays over `KitFire`, as `house.py` in `docs/evidence/crisp-t
 - **Every loop is laid with its point on the ground point of the part it burns in**, over the whole part; nothing of the
   part is taken away first. The exceptions are a window boarded up and the neighbor's sealed one, whose boards are wider than
   the burnt frame, and one with a cooling machine in its cage, whose foot hangs lower than it (35 to 52 px stay in sight, of the
-  other barred windows 16 at most): a house that burns lays its burnt window under the fire there, or has none.
+  other barred windows 15 at most): a house that burns lays its burnt window under the fire there, or has none.
 - **The order**: the smoke of the top floor's openings, the hole in the roof, the door, the shops and a portico's porch, then the
   windows from the top floor down and each floor from its east end, and last the fire escape again.
 - **A ground floor's window** burns with `KitFire.Opening.BARRED`: the player had the bars put between the fire in the room
   and the flame that comes out (inbox #2613 in merry-alpaca).
+- **Open: the barred windows' loops still have the bars that bellied out** (`window_barred_*` and `window_open_barred_*`
+  of `art/illustrated/front-fire/`). The windows' own bars stand flat (inbox #2702 in spry-marten), and a house that burns
+  lays these loops over its ground floor's windows, so they are made again from the flat model with
+  `tools/render-models.sh front-fire`, which runs the fire's simulation. Until then
+  `tools/render-models.sh --check front-fire` names them as differing from what the scripts make.
 - **Which flame**: the rule `BuildingFire._flame_in()` has, by the bay and the floor, the ground floor's windows among them. The last window of each floor before the wall ends or a lower roof begins has `KitFire.Flame.SMALL`, and on the top
   floor so have the one or two under the hole in the roof (`KitFire.beside_the_hole()`), on a house of one floor too.
 - **The hole in the roof** lies `KitFire.HOLE_OVER_THE_HEAD` over the wall's head, and where equipment stands it moves
