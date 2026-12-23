@@ -23,8 +23,7 @@ extends "res://tests/resistance_rig.gd"
 ##
 ## **Lists of cities that stay pinned, and why**: `ROAD_CASES`, the seeds `[1, 2, 4]` of the hut case and
 ## `[15, 19, 25, 28, 30]` of the day-9 case are cities the generator lays a body on a door tile, a hut on the
-## way or an alley mouth's guard beside it. `DrawnStreetMap.drawn()` does draw through-alleys, so an alley
-## mouth is not what keeps these off it: what it lacks is the power station, the day the generator plans and
+## way. `DrawnStreetMap.drawn()` lacks the power station, the day the generator plans and
 ## the units its start draws round the door, which every case needs. A seed of these that fails is
 ## investigated and never swapped.
 ## Every case builds one city per seed in a run of its own
@@ -187,13 +186,6 @@ func _tiles_on(walks: PackedVector2Array) -> int:
 func _fewest_road_tiles(from: Vector2, mover: Mover) -> int:
 	return _least_of(from, mover, 1, 0)
 
-## The length in tiles of the shortest way from `from` to the door's pavement that steps on no
-## carriageway tile, asked only where one reaches it.
-func _way_round(from: Vector2, mover: Mover) -> int:
-	# Priced past any way's length, so that the least cost takes the fewest carriageway tiles first.
-	const PAST_ANY_WAY := 1000000
-	return _least_of(from, mover, PAST_ANY_WAY, 1) % PAST_ANY_WAY
-
 ## The least any way from `from` to the door's pavement costs, over the ground the figure may stand on
 ## now, where a carriageway tile costs `on_the_road` and any other `elsewhere`, or -1 where no way
 ## reaches it.
@@ -336,10 +328,9 @@ func _test_a_station_door_no_way_reaches_has_him_leave_as_a_route_that_ran_out(t
 	t.check(kept_walking.is_empty(), "and the walk ends where the way does, leaving (still walking in %s)"
 			% [kept_walking])
 
-## **A carriageway tile costs him `StationWay.ROAD_COST` tiles of any other ground**: he walks one only
-## where every way of sidewalks, crossings and open ground to the door costs more than the way he is
-## given, and where no such way reaches the door he takes the fewest carriageway tiles the ground
-## leaves. Asked of the way he is given at the dawn, on cities with a body on a door tile and without.
+## **He keeps off the carriageway wherever a way of sidewalks, crossings and open ground reaches the
+## door**, and where none does the way takes a carriageway tile only at the fewest the ground leaves.
+## Asked of the way he is given at the dawn, on cities with a body on a door tile and without.
 func _test_he_keeps_off_the_carriageway_where_a_way_of_sidewalks_reaches_the_door(t: TestRunner) -> void:
 	var walked_the_road: Array[int] = []
 	var more_than_fewest: Array[int] = []
@@ -351,16 +342,14 @@ func _test_he_keeps_off_the_carriageway_where_a_way_of_sidewalks_reaches_the_doo
 			_free_the_directors()
 			continue
 		var on_the_road := _road_tiles_on(walker.walks())
-		var mover := EventInstance.mover_for(walker.row())
-		var fewest := _fewest_road_tiles(walker.walks()[0], mover)
-		var cost := _tiles_on(walker.walks()) + on_the_road * (StationWay.ROAD_COST - 1)
-		if fewest == 0 and on_the_road > 0 and _way_round(walker.walks()[0], mover) <= cost:
+		var fewest := _fewest_road_tiles(walker.walks()[0], EventInstance.mover_for(walker.row()))
+		if fewest == 0 and on_the_road > 0:
 			walked_the_road.append(case[0])
 		if fewest > 0 and on_the_road > fewest:
 			more_than_fewest.append(case[0])
 		_free_the_directors()
 	t.check(without.is_empty(), "a way is laid in every one of the road cases (none in %s)" % [without])
-	t.check(walked_the_road.is_empty(), "no carriageway tile is walked where a way without one costs no more (in %s)"
+	t.check(walked_the_road.is_empty(), "no carriageway tile is walked where sidewalks reach the door (in %s)"
 			% [walked_the_road])
 	t.check(more_than_fewest.is_empty(), "and where they do not, no more carriageway than the ground needs (in %s)"
 			% [more_than_fewest])
