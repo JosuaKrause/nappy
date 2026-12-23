@@ -72,7 +72,8 @@ or a simulation is a direct family too, held by its scripts in the place of a pr
 the police car's `art/illustrated/event-vehicles/`, the taxi among the crowd's cars `art/illustrated/crowd-taxi/`
 (inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/`, the smoke over a burning building,
 `art/illustrated/burning-building/`, and the street's lamps, traffic lights, lights for people on foot, hydrant, mailboxes, newspaper boxes, bicycle stands
-and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`), and the houses' fronts,
+and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`), the ground of the streets, alleys,
+squares, courtyards and parks' paths, `art/illustrated/ground/`, and the houses' fronts,
 `art/illustrated/house-fronts/`, part by part (inbox #2439 in bouncy-llama), with the fire in their openings,
 `art/illustrated/front-fire/`.
 
@@ -193,8 +194,8 @@ graphics documentation (`docs/GRAPHICS.md`) so it can be found again.
 Distinguish nondeterministic image generation from reproducible extraction and assembly of its
 saved output. A temporary script or chat-only command is insufficient provenance.
 
-For opaque ground tiles, extraction, boundary joints and the layered variant/damage/grass
-composition are in [the ground-tile reference](references/ground-tiles.md).
+For ground, the modelled family's floors and what lies on them, and the extraction and grass composition of the tiles that have
+no model, are in [the ground-tile reference](references/ground-tiles.md).
 
 For a transfer without an approved placement change, resolve textures only. Keep original scale,
 offsets, animation, mirroring, sorting, shadows, camera and gameplay behavior. A missing transfer

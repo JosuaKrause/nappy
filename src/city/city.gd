@@ -50,24 +50,6 @@ const LEAST_ROOF_ROWS := 3
 const HOME_BUILDING_FLOORS := 3
 const BOUNDARY_THICKNESS := 64.0
 
-## Trees per *block* of open ground, by what the block currently is. A forest is a park with
-## more trees in it and no swings, which is most of what the difference between them is on the
-## ground.
-##
-## Per block rather than per lot: a four-block calm zone is seven and a half blocks'
-## worth of ground once the absorbed streets are counted, and ten trees spread over that is a
-## field with some shrubs in it rather than a park. `_dress_block` scales by the lot's area.
-const _TREES := {
-	GameEnums.BlockPurpose.PARK: 10,
-	GameEnums.BlockPurpose.FOREST: 22,
-	GameEnums.BlockPurpose.QUIET_SQUARE: 4,
-	GameEnums.BlockPurpose.COURTYARD: 3,
-}
-
-
-## The smallest and largest scale a park tree's `scale_factor()` is rolled at in `_dress_block()`.
-const PARK_TREE_SCALES := Vector2(0.75, 1.25)
-
 const EXCITEMENT_DECAY_ALLEY_MULTIPLIER := 0.58
 
 ## Layered on top of the ground's own multiplier for the rest of a day once the resistance's
@@ -599,23 +581,21 @@ func _spawn_home() -> void:
 	_home_door.position = Vector2((x_range.x + x_range.y) * 0.5, stoop.position.y)
 	add_entity(_home_door)
 	scenery.register(_home_door.residence())
-	_lay_her_steps(stoop)
+	_lay_the_shadow_of_her_yards(stoop)
 
-## The steps up to her door and the shadow her two front yards throw on the sidewalk, on the ground under
-## whoever walks there. The yards themselves are the lots' own (`Building.show_as_a_front_yard()`).
-func _lay_her_steps(stoop: Rect2) -> void:
-	var foot := Vector2(stoop.get_center().x - CityKit.BAY * 0.5, stoop.end.y)
-	if not _map.front_yard_lots().is_empty():
-		_lay_on_the_ground(CityKit.her_gardens_shadow(), foot - Vector2(2.0 * CityKit.BAY, 0.0), Palette.SHADOW)
-	_lay_on_the_ground(CityKit.her_steps(), foot, Color.WHITE)
-
-func _lay_on_the_ground(part: CityKit.Part, at: Vector2, color: Color) -> void:
+## The shadow her two front yards throw on the sidewalk, on the ground under whoever walks there. The yards
+## themselves are the lots' own (`Building.show_as_a_front_yard()`), and the steps between them the ground's
+## (`GroundPaving`).
+func _lay_the_shadow_of_her_yards(stoop: Rect2) -> void:
+	if _map.front_yard_lots().is_empty():
+		return
+	var part := CityKit.her_gardens_shadow()
 	var laid := Sprite2D.new()
-	laid.name = String(part.picture()).get_file().to_pascal_case()
+	laid.name = "ShadowOfHerYards"
 	laid.texture = _atlas.region(part.picture())
 	laid.centered = false
-	laid.position = at - part.ground_point()
-	laid.modulate = color
+	laid.position = Vector2(stoop.get_center().x - CityKit.BAY * 2.5, stoop.end.y) - part.ground_point()
+	laid.modulate = Palette.SHADOW
 	add_entity(laid, DrawLayer.Layer.GROUND_MARKS)
 
 ## Her street door, which opens for her to step out of at the start of every day and shuts behind her
@@ -845,7 +825,7 @@ func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 ## that approach's right, which is where a driver would look for it and where a person waiting to
 ## cross that road is already standing.
 ##
-## `TrafficLight.place_of()` answers the place, measured **from the kerb and not from the frontage**: a
+## `TrafficSignals.heads()` answers the places, measured **from the kerb and not from the frontage**: a
 ## head standing against the frontage is the full width of the footway away from the road it is
 ## talking about, which is a light that has stopped saying which road it means. Half a tile of
 ## pavement out from the carriageway, the post stands on the footway rather than in the gutter.
@@ -853,27 +833,17 @@ func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 ## Only the spine's junctions are signalled, so this is a few dozen nodes that redraw two or three
 ## times a minute each. Fixed for the run: a light is part of the lattice, not part of the day.
 func _spawn_signal_heads() -> void:
-	var lattice := _map.lattice()
 	# One drawer for every head: it holds nothing but the atlas the heads draw from.
 	var drawer := TrafficLightDrawer.new(_atlas)
-	for x in CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.x):
-		for y in CrowdLanes.corridor_count(Tuning.CITY_BLOCKS.y):
-			var junction := Vector2i(x, y)
-			if not _signals.has_lights(junction):
-				continue
-			var arms: Array[Vector2] = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
-			for heading in arms:
-				var at := TrafficLight.place_of(lattice, junction, heading)
-				if not _recipe_contains(at):
-					continue
-				if not _map.is_walkable(_map.world_to_tile(at)):
-					continue
-				var light := TrafficLight.new()
-				light.mount(_atlas, drawer, junction, _signals)
-				light.faces(heading)
-				light.position = at
-				add_entity(light)
-				scenery.register(light.residence())
+	for head in _signals.heads():
+		if not _recipe_contains(head.place()):
+			continue
+		var light := TrafficLight.new()
+		light.mount(_atlas, drawer, head.junction(), _signals)
+		light.faces(head.heading())
+		light.position = head.place()
+		add_entity(light)
+		scenery.register(light.residence())
 
 ## **The lots a `Building` stands on**: the map's building lots, and after them the front yards beside her doorstep, which
 ## have no picture of their own, so a low building stands there as it does on sizes whose pieces hold one, and the
@@ -1418,8 +1388,8 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 ## it be different in the last section?")*
 ##
 ## No second layer: `GroundLayers.build_tile_set()` already gave every kerb source
-## (`GroundTiles.ROUTE_KERB_SOURCES`) a tinted twin (`GroundTiles.route_twin_of`), composed with the
-## `curbstone` component (or, where the bake carries whole authored tiles, the stone's own fill) blended toward
+## (`GroundTiles.ROUTE_KERB_SOURCES`) a tinted twin (`GroundTiles.route_twin_of`), and every curb picture
+## one whose three px along the road (`GroundKit.tinted_part()`) are blended toward
 ## `Palette.ROUTE_KERB_TINT` by `GroundLayers.ROUTE_KERB_TINT_ALPHA` — so the paving around the stone is
 ## untouched. This only ever decides *which* cells qualify and re-sets each straight onto `scenery_ground`
 ## at its twin, same atlas coordinates: the two can never disagree about a cell's coordinates,
@@ -1684,98 +1654,27 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 	var layout: BlockLayout = _map.layout_of(block)
 	if not layout or not layout.has_open_ground():
 		return
+	var trees := ParkTrees.planted(_map, block, purpose)
 	# What the park's people keep clear of (`people_the_parks()`): only a park has them.
-	var pictures: Array[Rect2] = []
 	if purpose == GameEnums.BlockPurpose.PARK:
-		_park_pictures[block] = pictures
-	var monument_at := Vector2.INF
+		_park_pictures[block] = ParkPeople.pictures_round(_map, layout, trees)
 	if layout.has_monument():
-		monument_at = _map.tile_rect_to_world(layout.monument_rect()).get_center()
 		var monument := Prop.new()
 		monument.dress(_atlas, Prop.Kind.FOUNTAIN
 				if layout.monument() == BlockLayout.Monument.FOUNTAIN else Prop.Kind.STATUE)
-		monument.position = monument_at
+		monument.position = _map.tile_rect_to_world(layout.monument_rect()).get_center()
 		_add_prop(monument)
 	if purpose == GameEnums.BlockPurpose.PARK and layout.has_playground():
-		var playground := _map.tile_rect_to_world(layout.playground_rect())
 		var frame := Prop.new()
 		frame.dress(_atlas, Prop.Kind.PLAYGROUND_FRAME, block.x * 31 + block.y)
-		frame.position = Vector2(playground.get_center().x, playground.end.y - 8.0)
+		frame.position = ParkPeople.swing_at(_map, layout)
 		_add_prop(frame)
-		pictures.append(Sprites.standing_rect(Vector2(playground.get_center().x, playground.end.y - 8.0),
-				Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))))
 
-	var per_block: int = _TREES.get(purpose, 0)
-	if per_block == 0:
-		return
-	# A block's worth of open ground is the unit the table above is written in, so the count
-	# follows the area actually being dressed. Clamped at one block from below rather than
-	# scaled down: a courtyard is a quarter of a block and its three trees are what makes it
-	# read as a court rather than as a yard, which is a tuned number and not an area.
-	var block_area := float(_map.lattice().block_size().x * _map.lattice().block_size().y)
-	var open := layout.open_ground()
-	var lots := maxf(1.0, float(open.size.x * open.size.y) / block_area)
-	var wanted := roundi(per_block * lots)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("props:%d:%d:%d" % [_map.city_seed(), block.x, block.y])
-	var lot := _map.tile_rect_to_world(layout.open_ground())
-	var placed := 0
-	var attempts := 0
-	# Every tree already placed in this lot, so a candidate too close to one of them is rejected
-	# the same way one landing off calm ground already is — checked before it is ever added rather
-	# than thinned out afterwards, the same rule closures and events are already held to.
-	var planted: Array[Vector2] = []
-	var spacing := _min_tree_spacing()
-	# **The one exception to "the same every morning" is the one park this run ever fences.**
-	# `ParkClosure`'s line stands on the lot's own edge row, and a tree seeded there before the
-	# fence existed would stand on the fence line — cleared for the barrier the same way the
-	# ground itself was, on the one occasion the ground changes at all. `margin` only widens past
-	# the ordinary 16px inset while `block` is `map.fenced_park_block()`, so every other park's trees are
-	# untouched by this at every reading.
-	var margin := 16.0
-	if _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground():
-		margin += Tuning.CLOSURE_BARRIER_DEPTH
-	while placed < wanted and attempts < wanted * 8:
-		attempts += 1
-		var at := Vector2(rng.randf_range(lot.position.x + margin, lot.end.x - margin),
-				rng.randf_range(lot.position.y + margin, lot.end.y - margin))
-		# Keep the playground clear so the swing frame reads.
-		if not Tile.is_calm(_map.tile_type_at_world(at)):
-			continue
-		if _map.tile_type_at_world(at) == GameEnums.TileType.PLAYGROUND:
-			continue
-		if _too_close_to_a_planted_tree(at, planted, spacing):
-			continue
-		# Clear of the statue or the fountain by a whole canopy past its base, so no tree stands
-		# in front of it or grows out of it: rejected before it is planted, like the two above.
-		if at.distance_to(monument_at) < Prop.MONUMENT_FOOTING_RADIUS + spacing:
-			continue
+	for planted in trees:
 		var tree := Prop.new()
-		var variant := rng.randi()
-		var scaled := rng.randf_range(PARK_TREE_SCALES.x, PARK_TREE_SCALES.y)
-		tree.dress(_atlas, Prop.Kind.TREE, variant, scaled)
-		tree.position = at
+		tree.dress(_atlas, Prop.Kind.TREE, planted.variant(), planted.scale())
+		tree.position = planted.at()
 		_add_prop(tree)
-		planted.append(at)
-		pictures.append(Sprites.standing_rect(at, TreePictures.drawn_size(variant, scaled)))
-		placed += 1
-
-## The least two trees in one lot may stand apart, centre to centre — read off the pictures rather
-## than asked for: the widest tree picture at its own size (`TreePictures.widest_canopy()`) times
-## the largest scale `_dress_block()` rolls (`PARK_TREE_SCALES`), the widest either canopy is ever
-## drawn. Two canopies planted any closer than their own width overlap and read as one shape rather
-## than as two trees, which is the clump this spacing exists to stop.
-static func _min_tree_spacing() -> float:
-	return TreePictures.widest_canopy() * PARK_TREE_SCALES.y
-
-## Whether `at` lands within `spacing` (`_min_tree_spacing()`) of a tree this lot has already
-## planted — pulled out from the loop above so the spacing rule is one line to read.
-static func _too_close_to_a_planted_tree(at: Vector2, planted: Array[Vector2],
-		spacing: float) -> bool:
-	for other in planted:
-		if at.distance_to(other) < spacing:
-			return true
-	return false
 
 # ----------------------------------------------------------- the park's people ---
 
@@ -1790,7 +1689,7 @@ static func _too_close_to_a_planted_tree(at: Vector2, planted: Array[Vector2],
 ## **Every figure's picture keeps clear of `kept_clear`**, world rects of what the dawn stood in the
 ## parks before them (the squirrels' group: `EventManager.ambient_ground()`), so a person and an
 ## animal never share ground; the people yield because the animals' place is the day's and theirs is
-## the city's, so what moves is a figure's spot, rolled again as for a tree.
+## the city's, so what moves is a figure's spot, rolled again as for a tree. A bench rolled again keeps off the park's paths too.
 ## Yesterday's are taken down first, so asking again for the same day stands the same people.
 ##
 ## Overrides CityDressing.people_the_parks.
@@ -1803,7 +1702,13 @@ func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> 
 		var standing: Array[Rect2] = []
 		standing.assign(_park_pictures[block])
 		standing.append_array(kept_clear)
-		for placed in ParkPeople.placed(_map, block, layout, standing):
+		# Only where the day keeps some ground of this park are its benches placed otherwise than its paths know them.
+		var park := _map.tile_rect_to_world(layout.open_ground())
+		var made_room := kept_clear.any(func(kept: Rect2) -> bool: return kept.intersects(park))
+		var gravel: Array[Rect2] = []
+		if made_room:
+			gravel = scenery_ground.gravel_of(block)
+		for placed in ParkPeople.placed(_map, block, layout, standing, gravel):
 			if not _recipe_contains(placed.at()):
 				continue
 			var figure := ParkFigure.new()
@@ -1895,9 +1800,8 @@ func _spawn_boundary() -> void:
 
 ## Configures the ground from `assets/ground_tileset.tres` and prepares its initial nearby chunks.
 ##
-## Kerbs, centre lines and zebra crossings are authored art, chosen per cell by GroundTiles, so
-## they can be edited in a drawing program instead of by changing arithmetic, and they have one
-## place.
+## Which floor a cell has, whether it is cracked and which curb runs on it is GroundTiles'; the curbs,
+## lines and crossings that lie on the floors are pictures laid by the px of the street (GroundPaving).
 func _paint_ground() -> void:
 	_tinted_route = null
 	scenery_ground.configure(_map, scenery_ground_source, _composed_ground_tile_set())
@@ -1920,9 +1824,7 @@ func scenery_ground_source(tile: Vector2i) -> int:
 		return _paint_outside_the_map(tile)
 	var source := GroundTiles.source_for(_map, tile, _day)
 	if source in GroundTiles.ROUTE_KERB_SOURCES and _is_on_the_tinted_route(tile):
-		var twin := GroundTiles.route_twin_of(source)
-		if twin >= 0 and scenery_ground.tile_set().has_source(twin):
-			return twin
+		return GroundTiles.route_twin_of(source)
 	return source
 
 func _recipe_contains(at: Vector2) -> bool:

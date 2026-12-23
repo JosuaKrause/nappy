@@ -59,7 +59,7 @@ ROWS = (
      ["bricks", "plinth", "course", "cornice", "plinth_burnt", "course_burnt_a", "course_burnt_b", "cornice_burnt_a",
       "cornice_burnt_b", "pipe", "pipe_on", "pipe_burnt", "pipe_on_burnt", "edge"]),
     ("her front", ["door", "home_door_open", "home_door_sealed", "home_door_sealed_open"],
-     ["her_garden_west", "her_steps", "her_garden_east", "her_gardens_shadow",
+     ["her_garden_west", "her_garden_east", "her_gardens_shadow",
       *and_dark(HER_DOORS)]),
     ("sheets", [f"poster_{sheet}" for sheet in SHEETS],
      [f"poster_{sheet}{end}" for end in ("", "_torn_a", "_torn_b", "_torn_c") for sheet in SHEETS]),

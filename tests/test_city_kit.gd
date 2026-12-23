@@ -34,6 +34,7 @@ func run(t: TestRunner) -> void:
 	_test_what_fills_the_wall_fits_the_grid(t, parts)
 	_test_strips_and_bricks_meet_themselves(t)
 	_test_a_sheet_hangs_where_there_is_room(t)
+	_test_the_shadow_of_her_gardens_leaves_her_steps_out(t)
 	_test_the_bare_wall_is_bare(t)
 	_test_soot_under_the_ledge_ends_on_it(t)
 	_test_the_power_out_puts_out_every_light(t)
@@ -56,7 +57,7 @@ func run(t: TestRunner) -> void:
 func _every_part() -> Array[CityKit.Part]:
 	var parts: Array[CityKit.Part] = _doors() + _boarded_doors()
 	parts.append_array([CityKit.portico(), CityKit.portico(true), CityKit.portico(true, true),
-			CityKit.burnt_shop(), CityKit.bricks(), CityKit.edge(), CityKit.her_steps(), CityKit.her_gardens_shadow()])
+			CityKit.burnt_shop(), CityKit.bricks(), CityKit.edge(), CityKit.her_gardens_shadow()])
 	for goods: CityKit.Goods in CityKit.Goods.values():
 		for trade: CityKit.Trade in CityKit.Trade.values():
 			parts.append(CityKit.shop(goods, trade))
@@ -317,7 +318,6 @@ func _body_of(part: CityKit.Part) -> Rect2:
 		"surround_garland": Rect2(9.0, -68.0, 46.0, 56.0),
 		"relief_horns": Rect2(8.0, -53.0, 48.0, 35.0), "relief_roundel": Rect2(11.0, -56.0, 42.0, 43.0),
 		"relief_horns_small": Rect2(-11.0, -43.0, 22.0, 13.0), "relief_roundel_small": Rect2(-11.0, -47.0, 22.0, 22.0),
-		"her_steps": Rect2(0.0, -63.0, 64.0, 63.0),
 		"her_garden_west": Rect2(0.0, -99.0, 128.0, 99.0), "her_garden_east": Rect2(0.0, -75.0, 128.0, 75.0),
 		"her_gardens_shadow": Rect2(-11.0, -43.0, 331.0, 74.0),
 	}
@@ -403,6 +403,19 @@ func _px_that_are_no_board(part: CityKit.Part, within: Rect2) -> int:
 			var px := image.get_pixel(x, y)
 			found += int(px.a8 < SURE or px.b8 > px.r8)
 	return found
+
+## Her steps are the ground's and lie under the shadow of her two gardens, which leaves them out.
+func _test_the_shadow_of_her_gardens_leaves_her_steps_out(t: TestRunner) -> void:
+	var part := CityKit.her_gardens_shadow()
+	var shadow := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(part)])
+	var steps := Image.load_from_file("res://art/%sher_steps.png" % GroundKit.FOLDER)
+	var from := Vector2i(Vector2(CityKit.BAY * 2.0, -steps.get_height()) + part.ground_point())
+	var shaded := 0
+	for y in range(maxi(0, -from.y), steps.get_height()):
+		for x in steps.get_width():
+			shaded += int(steps.get_pixel(x, y).a8 == 255 and shadow.get_pixel(from.x + x, from.y + y).a8 > 0)
+	t.check(shaded == 0 and shadow.get_pixel(from.x - 1, from.y + steps.get_height()).a8 > 0,
+			"no shadow of the gardens on her steps (%d px), and some beside them" % shaded)
 
 ## What the table calls bare wall holds nothing of the part at a sheet's height but the shade it throws.
 func _test_the_bare_wall_is_bare(t: TestRunner) -> void:

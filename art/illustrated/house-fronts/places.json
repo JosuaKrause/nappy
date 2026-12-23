@@ -36,7 +36,6 @@
  "her_garden_east": {"ground_point": [0, 116]},
  "her_garden_west": {"ground_point": [4, 116]},
  "her_gardens_shadow": {"ground_point": [12, 44]},
- "her_steps": {"ground_point": [0, 64]},
  "pipe": {"ground_point": [0, 64], "bays": 1, "openings": []},
  "pipe_burnt": {"ground_point": [0, 64], "bays": 1, "openings": []},
  "pipe_on": {"ground_point": [0, 64], "bays": 1, "openings": []},

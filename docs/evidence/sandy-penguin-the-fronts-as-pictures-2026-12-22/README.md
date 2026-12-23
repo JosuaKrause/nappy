@@ -30,7 +30,7 @@ captures of a run.
 | Portico, whole on a burnt building too | portico; burnt portico, with soot on the floor above it and without |
 | Wall, its foot, its two edges, the roof's south edge burnt | bricks, foot, band, ledge and rain pipe, each whole and burnt but the bricks; the dark line down a house's side |
 | Her door in four states | the same four, in the light of her steps and gardens, each also with the power out |
-| Two low houses beside her doorstep | steps, two gardens with their gates, and their shadow |
+| Two low houses beside her doorstep | two gardens with their gates, and their shadow; the steps between them are the ground's (`art/illustrated/ground/her_steps.png`) |
 | Six sheets, three tears laid over any of them while the game runs | six sheets, each whole and torn three ways |
 | Three signs in four pairs of colors, tinted while the game runs | the same twelve, on bricks, on a shutter, on boards and on paper; the small sprout on paper |
 | none | a house window boarded up, and one with its panes broken |

@@ -111,11 +111,19 @@ size, `--up-the-screen` (`docs/ARCHITECTURE.md`, "A setting a run is started on"
 **The city's fixtures are one object's, `CityFixtures`**: the map lays it once, when the city is
 finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
 that is no city). It holds a `Fixture` for each, the street trees and the lamps at the crossings (a precinct's posts are in the
-map's own record and the main road's traffic lights are the city's), and answers the ones of a kind, the tiles
-the day is refused for them, whether a body reaches over a lamp's foot, the streets that have one and the one nearest a place. Where a thing stands is decided by its
-placer (`StreetTrees`, `StreetFixturePlan`), which only that object asks; the city's drawing, the closures, the seals, the
+map's own record and the main road's traffic lights are drawn by the city, where `TrafficSignals.heads()` says), and answers the ones of a kind, the tiles
+the day is refused for them, whether a body reaches over a lamp's foot, whether a piece of ground may stand beside them, what a picture hides, the tiles the walkers go round, how far a figure steps aside, the streets that have one and the one nearest a place. Where a thing stands is decided by its
+placer (`StreetTrees`, `StreetFixturePlan`, `StreetSpots`), which only that object asks; the city's drawing, the closures, the seals, the
 masts' sites and the ground a row is offered all ask the map's fixtures. **A lamp stands in a junction's box, which is no
 street's ground**: its `Fixture` says it is on no street (`Fixture.is_on_a_street()`), so no street is counted as having one.
+
+**Every other street fixture has its place too, and the game lays none of them** (`FixtureKinds.laid()` names the kinds it
+lays): the lights for people on foot, a lamp on each sidewalk of each block of the main road, the lamps along the sides and
+the **spots**, where hydrants, mailboxes, newspaper boxes, bicycle stands and bins stand. A side, one sidewalk of a street
+between two crossings (`StreetSide`), has one spot at most, its third and fourth tile from one end; none is on her own
+street, the main road, a precinct, a lesson's street of the first two days, a side with a tree or within a tile of an alley or
+an archway. Sites are settled before kinds, so a kind the game starts to lay moves nothing. The rules are
+`docs/todo/2026-12-19-spotted-moose/plan.md`, section 1.1, and `tests/probes/spotted_moose_sites.gd` prints a city's list.
 
 **Odd on both axes, and that is a constraint.** An odd lattice has a middle block, and the home goes
 in it — see "The home" below. Everything downstream is stated over `CITY_BLOCKS` rather than over a
@@ -2605,8 +2613,8 @@ rather than smuggled in.
   the curve pushes further past it, so the same tile shows the same crack on the same day every
   time and the share of cracked ground only ever grows. **Pavement cracks before road** — a lower
   threshold, since she walks the pavement and looks at it while the carriageway is behind her — a
-  kerb, a road line, a crossing and the main road keep their own markings regardless, since no
-  cracked variant of those exists.
+  kerb, a road line, a crossing and the main road stay whole. A crack lies on the floor under everything
+  that is laid on it, so at a block's corner it ends under the lowered curb.
 - **Loose litter.** Small ground decals — an eaten apple, a newspaper, a crushed cup, a torn bag,
   a rolled can — placed at generation from the curve and a seeded roll, on pavements, alleys and
   squares. Never on the road's own lanes and never inside a calm area, which falls out of the
@@ -2959,17 +2967,15 @@ never count as a route to a calm area.
 
 Top-down camera with a fake vertical extrusion:
 
-- Ground is freeable nearby `SceneryRegion` chunks drawn from the sheet `assets/ground_tileset.tres` names. Kerbs, centre lines and
-  zebra crossings are authored tiles chosen per cell by `GroundTiles`, not geometry
-  recomputed on every redraw.
-  `GroundLayers` builds their illustrated textures from shared bases and transparent details
-  when the TileSet is prepared, taking every one of them out of the baked `ground` page's image
-  and uploading one composed sheet. Grass clump arrangements vary by city seed and cell
-  coordinates; the source IDs, tile types and walkable geometry stay fixed. Which art the tiles
-  are drawn from is the bake's, and so is what the page holds: a default bake composes the
-  illustrated components and carries whole tiles only for the twelve sources it composes nothing
-  for, and a `tools/bake-atlases.sh --svg` bake carries the authored vector tiles whole and no
-  components at all.
+- Ground is freeable nearby `SceneryRegion` chunks drawn from the sheet `GroundLayers` puts together from the baked `ground` page.
+  `GroundTiles` says what each cell is, `GroundPieces` which floor it is paved with, and `GroundPaving` what lies on
+  that floor and where: curbs, a road's line, crossings, a block's corners, covers and patches, cracks, an alley's
+  gutter, her steps and a park's paths, worked out in px of the street's section for a whole junction, street beside a
+  block, alley or park, of which each tile draws the part over it. So the ground is the same on streets of any width.
+  Where the park's trees stand is asked of `ParkTrees`, by the city that stands them and by `ParkPaths`, which finds the
+  ways round them at dawn, before any region is prepared. A bench keeps off those ways too where the day's animals keep some of
+  the park's ground and its people are placed anew (`City.people_the_parks()`). Grass clump arrangements vary by city seed and cell coordinates; the source IDs, tile types and walkable
+  geometry stay fixed. The pictures are `docs/GRAPHICS.md`'s, "The modelled ground".
 - Scenery residency follows the full camera view plus an offscreen preparation margin. A wider
   retention margin preserves loaded chunks on reversals; absent chunks in that band stay absent.
   Ground, shadows, decals and water release their distant drawing nodes. Building identities,

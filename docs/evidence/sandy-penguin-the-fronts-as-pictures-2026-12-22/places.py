@@ -120,7 +120,7 @@ def main():
     places["edge"] = {"ground_point": [0, FLOOR], "bays": 0, "openings": []}
     hers = json.loads((options.hers / "front.json").read_text())
     for name, told in hers.items():
-        if name.startswith("her_"):
+        if name.startswith("her_") and name != "her_steps":  # those are the ground's
             places[name] = {"ground_point": told["foot"]}
             if name.startswith("her_door_"):
                 places[name] |= {"bays": 1, "openings": [seen(*HouseDoor.hole(make.MIDDLE))]}

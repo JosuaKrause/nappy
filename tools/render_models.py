@@ -286,7 +286,6 @@ FRONT_PARTS = (
     *(f"sign_{sign}_{pair}_wall" for sign in SIGNS for pair in range(4)),
 )
 HER_FRONT = (
-    "her_steps",
     *(f"her_garden_{side}" for side in ("west", "east")),
     *(f"her_door_{state}" for state in ("shut", "open", "sealed", "sealed_open")),
 )
@@ -437,6 +436,37 @@ FAMILIES: tuple[Family, ...] = (
         ),
         ("street-fixtures/*.png", *(f"long-shadows/{name}.png" for name in FIXTURE_SHADOWS)),
         tuple(Entry("fixture-shadows/shadows_fixtures.json", kind, kind) for kind in FIXTURE_KINDS),
+    ),
+    Family(
+        "ground",
+        "the ground: streets, alleys, squares, her steps and a park's paths",
+        (
+            Blender(_record(GROUND, "make.py"), _out("ground-pieces"), card=True),
+            # Her steps alone are of the ground, so of her home's front one version with its door shut is enough.
+            Blender(
+                _record(GROUND, "make_front.py"),
+                (*_out("ground-pieces"), "--only", "stone-fence", "--doors", "shut"),
+            ),
+            Blender(
+                _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "make_alley.py"),
+                _out("ground-alley"),
+                card=True,
+            ),
+            Blender(
+                _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "make_paths.py"),
+                _out("ground-paths"),
+                card=True,
+            ),
+            Python(
+                _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "family.py"),
+                (
+                    *("--pieces", "{work}/ground-pieces", "--alley", "{work}/ground-alley"),
+                    *("--paths", "{work}/ground-paths", *_out("ground")),
+                ),
+            ),
+        ),
+        (Take("ground/*.png", "ground"),),
+        ("ground/*.png",),
     ),
     Family(
         "house-fronts",

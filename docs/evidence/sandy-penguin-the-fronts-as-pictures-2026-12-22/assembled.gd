@@ -173,4 +173,6 @@ func _hers(foot: Vector2) -> void:
 	_lay(CityKit.her_door(false, false, _dark), wall + Vector2(2 * CityKit.BAY, 0))
 	_lay(CityKit.her_garden(false), foot)
 	_lay(CityKit.her_garden(true), foot + Vector2(3 * CityKit.BAY, 0))
-	_lay(CityKit.her_steps(), foot + Vector2(2 * CityKit.BAY, 0))
+	var steps := Image.load_from_file(ART + "ground/her_steps.png")
+	steps.convert(Image.FORMAT_RGBA8)
+	_canvas.blend_rect(steps, Rect2i(Vector2i.ZERO, steps.get_size()), Vector2i(foot + Vector2(2 * CityKit.BAY, -steps.get_height())))

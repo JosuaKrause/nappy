@@ -595,17 +595,14 @@ static func her_door(open: bool, sealed: bool, dark := false) -> Part:
 	var name := "her_door_" + ("sealed_open" if open and sealed else "open" if open else "sealed" if sealed else "shut")
 	return Part.new(name + (_DARK if dark else ""), Vector2(0.0, 84.0)).with_openings([_DOORWAY]).with_bare_wall(10.0, 3.0)
 
-## The steps up to her door, a bay wide. Their ground point is on the edge of the sidewalk, 64 px before the
-## wall's foot, as her gardens' are.
-static func her_steps() -> Part:
-	return Part.new("her_steps", Vector2(0.0, 64.0))
-
-## The front garden on one side of her steps, two bays wide, with the foot of the house behind it and its gate.
+## The front garden on one side of her steps, two bays wide, with the foot of the house behind it and its gate. Its
+## ground point is on the edge of the sidewalk, 64 px before the wall's foot. The steps between the two are the
+## ground's (`GroundPaving`).
 static func her_garden(east: bool) -> Part:
 	return Part.new("her_garden_" + ("east" if east else "west"), Vector2(0.0 if east else 4.0, 116.0), 2)
 
 ## The shadow of both gardens on the sidewalk, white, to be tinted as every long shadow is. It is laid from
-## the western garden's ground point, under everything that stands there.
+## the western garden's ground point, under everything that stands there, and has a gap where her steps lie.
 static func her_gardens_shadow() -> Part:
 	return Part.new("her_gardens_shadow", Vector2(12.0, 44.0), 5)
 
