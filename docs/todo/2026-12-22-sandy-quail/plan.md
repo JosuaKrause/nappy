@@ -112,10 +112,8 @@ soon after it is the cheapest time.
 - A thought means that she has to do something, only when she can: at the bend she can turn, at the dog the crosswalk is beside her.
 
 ## 6. The build, one mechanism a pull request
-1. **Turn here** (small; nothing else needs to land first). `TutorialRoute.turn_at(tile)`; a new `TurnHereWatcher`, listed after
-   `UseZebraWatcher` in `SimulationBuilder._hint_watchers()`; `HintKind.TURN_HERE`, `Texts`, `HintWords`. `HintPictures` and `HintSigns` need no
-   case: a subject and a way already draw the barrier and the arrow. Counted under its own name, so the park's shows stay for day 2.
-   Suites: `test_tutorial_route`, `test_hint_watchers`, `test_hint_words`, `test_hint_watch`. `docs/EVENTS.md` ("What each thought teaches") first.
+1. **Turn here** is in the game: `TurnHereWatcher`, asking `TutorialRoute.bend()` (`docs/EVENTS.md`, "What each thought
+   teaches"; the record sandy-quail-tidy-lark).
 2. **He waits at the curb across the next crossing.** `TutorialRoute` answers the place; `EventDirector._send_the_lessons_dog_walker()` sends
    him once she is on his street; `LESSON_WALKER_SEND_SECONDS`, `LESSON_WALKER_SEARCH_STEP`, `_corner_onto()` and
    `_is_far_from_the_dog_walkers_corner()` go; `what_the_route_will_send()` lets the opening shot show him standing there. `RouteSpec` and

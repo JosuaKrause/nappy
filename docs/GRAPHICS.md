@@ -421,7 +421,8 @@ again at most thirty times a second, so they would flicker, or run backward on a
 its picture, its bob and its redraw key from there, as the police car does.
 
 The event vehicles but the police car keep their drawings, and so do the two crashed cars of a crash
-closure, which are still the SVG crowd car's. The scripts, the settings, the parts at sixteen times the
+closure, which are still the SVG crowd car's. Their pictures at real size stand in pages of their own that
+nothing loads ("The vehicles at real size", below). The scripts, the settings, the parts at sixteen times the
 size and the captures are in the
 [modelled car's record](evidence/tiny-badger-blender-car-parts-2026-12-13/README.md), and those of
 the wheels and the arches closed over them in the
@@ -635,6 +636,37 @@ The benches from four sides are `benches.py`'s, in
 
 `tools/render-models.sh park-things` makes them; the models and the sheets are in
 [their record](evidence/sandy-penguin-the-parks-things-as-pictures-2026-12-22/README.md).
+
+### The vehicles at real size
+
+The event vehicles as modelled, 25 px to a metre beside her, stand in the game's pages: the unmarked
+van, the army truck, the riot van, the delivery row's delivery van, boxy truck and parked mail truck,
+the moving van with its ramp down, the ice cream truck with its seller, the sewer crew's repair van with
+its site, its worker and its cones, the truck that backs across a sidewalk, and four burnt-out cars.
+**Nothing draws them**: each event's look draws its picture in the table above until the step of
+golden-pelican's plan that brings that vehicle to real size takes its row.
+
+`VehicleKit` (`src/events/data/vehicle_kit.gd`) is their table, one row a vehicle: the names of its
+pictures, its page, the point its shadow is laid by, and where its doors and the person who moves in it lie
+on it. No size is written in it: the step that draws a vehicle works out the box it is in her view by from
+the plan's one table of the vehicles' sizes, `VehicleFootprint` (golden-pelican's plan, section 4.1).
+`VehicleKit` names a modelled vehicle's body, wheels and shadow, the police car's included
+(`ModelledVehicle`); the police car's numbers are in `EventPictures.MODELLED_VEHICLES`.
+`art/illustrated/event-vehicles/<name>_<way>.png` is the whole vehicle, or the body of one that drives
+(the unmarked van and the army truck, in all eight ways, with `_wheels`, `_wheels_1` and `_wheels_2` as
+the police car has), `<name>_<way>_door_…` and `_seller_…`, `_worker_…` the small pictures laid on it,
+`<name>_places.json` the numbers the table is held to, and `art/illustrated/long-shadows/<name>_<way>.png`
+its long shadow, on the vehicle's own page. `tools/render-models.sh <family>` renders one again; what
+lays a model's renders out under these names is
+[collect.py](evidence/golden-pelican-the-vehicles-pictures-at-real-size-2026-12-23/README.md), and
+[the sheet](evidence/golden-pelican-the-vehicles-pictures-at-real-size-2026-12-23/sheet.png) sets each
+beside her and beside today's picture.
+
+A page is what a step loads when its vehicle is on the day's plan: `vehicle_unmarked_van`,
+`vehicle_riot_van`, `vehicle_army_truck`, `vehicle_delivery_and_moving`, `vehicle_ice_cream_truck`,
+`vehicle_repair_van`, `vehicle_backing_truck` and `vehicle_burnt_out_cars`. The long shadow is on the
+vehicle's page and `GroundShadow` holds only the shadow page, so what draws a vehicle holds its page for as
+long as its shadow is drawn.
 
 ### The modelled policeman
 
