@@ -152,7 +152,9 @@ uv run python docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-1
 
 `cages.py` alone, with `--card --out DIR`, renders the twelve pictures of windows and machines; with `--card --models --out DIR`
 it makes what is in `models/`, the lengths of `sections.json` among it. `bars.py`, with `--card --out DIR`, prints the counts
-above. `every-21-cm/` is of `cages.py` at bc9cd1916994fdecd7a2a03eecea3af0c414543b and `fourth/` of that at
+above. The mesh's two windows, `models/` for the mesh, the counts above and every sheet but those of the four colorings are of
+`cages.py` at 1b42efc4537a3cceed282b4bd72ff894d5b4dd11; `gray-mesh/` is the mesh as it was installed before that.
+`every-21-cm/` is of `cages.py` at bc9cd1916994fdecd7a2a03eecea3af0c414543b and `fourth/` of that at
 f54fc021b04b99cf86f09711dc554b27deb117bb (`refs/pull/2675/head` holds both). The bare windows it renders now differ from the
 installed ones by 1 of 255 in a few pixels, a renderer's noise, and stay as installed; the machines through the wall are the
 same.
