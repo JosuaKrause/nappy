@@ -1,0 +1,175 @@
+{
+ "pictures": {
+  "bench": {
+   "canvas": [
+    50,
+    49
+   ],
+   "ground": [
+    25,
+    34
+   ],
+   "pictures": 7
+  },
+  "sitter": {
+   "canvas": [
+    42,
+    30
+   ],
+   "ground": [
+    21,
+    24
+   ],
+   "pictures": 144
+  }
+ },
+ "shadows": {
+  "bench": {
+   "canvas": [
+    60,
+    42
+   ],
+   "ground": [
+    36,
+    15
+   ],
+   "pictures": 16
+  }
+ },
+ "heads": {
+  "sitter_east_crosses": [
+   -3,
+   -21
+  ],
+  "sitter_east_leans": [
+   5,
+   -20
+  ],
+  "sitter_east_rests": [
+   -3,
+   -21
+  ],
+  "sitter_east_to_cross_1": [
+   -3,
+   -21
+  ],
+  "sitter_east_to_cross_2": [
+   -3,
+   -21
+  ],
+  "sitter_east_to_cross_3": [
+   -3,
+   -21
+  ],
+  "sitter_east_to_lean_1": [
+   -1,
+   -22
+  ],
+  "sitter_east_to_lean_2": [
+   1,
+   -21
+  ],
+  "sitter_east_to_lean_3": [
+   3,
+   -21
+  ],
+  "sitter_north_crosses": [
+   0,
+   -20
+  ],
+  "sitter_north_leans": [
+   0,
+   -23
+  ],
+  "sitter_north_rests": [
+   0,
+   -20
+  ],
+  "sitter_north_to_cross_1": [
+   0,
+   -20
+  ],
+  "sitter_north_to_cross_2": [
+   0,
+   -20
+  ],
+  "sitter_north_to_cross_3": [
+   0,
+   -20
+  ],
+  "sitter_north_to_lean_1": [
+   0,
+   -21
+  ],
+  "sitter_north_to_lean_2": [
+   0,
+   -22
+  ],
+  "sitter_north_to_lean_3": [
+   0,
+   -23
+  ],
+  "sitter_west_crosses": [
+   3,
+   -21
+  ],
+  "sitter_west_leans": [
+   -5,
+   -20
+  ],
+  "sitter_west_rests": [
+   3,
+   -21
+  ],
+  "sitter_west_to_cross_1": [
+   3,
+   -21
+  ],
+  "sitter_west_to_cross_2": [
+   3,
+   -21
+  ],
+  "sitter_west_to_cross_3": [
+   3,
+   -21
+  ],
+  "sitter_west_to_lean_1": [
+   1,
+   -22
+  ],
+  "sitter_west_to_lean_2": [
+   -1,
+   -21
+  ],
+  "sitter_west_to_lean_3": [
+   -3,
+   -21
+  ]
+ },
+ "covers": {
+  "south": [
+   -24.0,
+   -6.8,
+   24.0,
+   5.2
+  ],
+  "east": [
+   -10.5,
+   -15.4,
+   8.1,
+   15.4
+  ],
+  "west": [
+   -8.1,
+   -15.4,
+   10.5,
+   15.4
+  ],
+  "north": [
+   -24.0,
+   -5.2,
+   24.0,
+   6.8
+  ]
+ }
+}
