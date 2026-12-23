@@ -47,6 +47,7 @@ func run(t: TestRunner) -> void:
 	_test_no_other_placement_is_refused_for_a_group(t)
 	_test_the_park_the_opening_shot_shows_reaches_deeper_and_no_other_group_moves(t)
 	_test_a_group_stands_on_the_open_lawn_and_leaves_the_benches(t)
+	_test_the_shown_parks_group_leaves_a_bench_in_a_small_park(t)
 	_test_a_day_past_the_rows_days_has_none(t)
 	_test_a_group_whose_field_reaches_a_doors_clear_ground_is_not_made(t)
 
@@ -322,3 +323,37 @@ func _test_a_group_stands_on_the_open_lawn_and_leaves_the_benches(t: TestRunner)
 			if not park.is_on_the_open_lawn(Rect2(at, Vector2.ZERO)) or not park.is_free(Rect2(at, Vector2.ZERO)) or free.is_empty():
 				elsewhere.append(at)
 	t.check(asked > 0 and elsewhere.is_empty(), "each of %d groups stands on the open lawn and leaves a bench (not %s)" % [asked, elsewhere])
+
+## **The animals of the opening shot's park leave a bench, however small the park**: in parks of one block, each laid out from its
+## own number with its playground, the group of the park the shot shows stands on none of the benches' ground but one at the most.
+func _test_the_shown_parks_group_leaves_a_bench_in_a_small_park(t: TestRunner) -> void:
+	var asked := 0
+	var without: Array[Vector2i] = []
+	var room := Lattices.game().block_size()
+	for column in range(0, Tuning.CITY_BLOCKS.x):
+		for row in range(0, Tuning.CITY_BLOCKS.y):
+			var block := Vector2i(column, row)
+			var map := CityMap.new(Lattices.game())
+			var lot := Rect2i(Lattices.game().block_rect(block).position, room)
+			map.fill_rect(lot, GameEnums.TileType.PARK)
+			var layout := BlockLayout.new()
+			layout.carve_open_ground(lot)
+			map.carve_block(block, layout)
+			layout.carve_playground(map.park_layout(block).sand())
+			map.fill_rect(layout.playground_rect(), GameEnums.TileType.PLAYGROUND)
+			var calm := FakeCalmAreas.new()
+			calm.set_area(block, map.tile_rect_to_world(lot), false).set_tiles(block, lot)
+			var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(1), SEED, map, RouteSource.new(), calm, null, Callable())
+			context.use_the_run([], [], 0)
+			context.use_the_tutorial_route(_Shown.new(block))
+			context.use_the_doors(PackedVector2Array())
+			DawnAmbient.new().run(context)
+			for plan in context.events().placements():
+				if plan.row_id() != ROW:
+					continue
+				asked += 1
+				var animals := plan.flock_ground(EventManager.AMBIENT_ROOM).grow(ParkPeople.ROOM)
+				var benches := map.park_furniture(block).benches()
+				if benches.all(func(bench: ParkFurniture.Bench) -> bool: return bench.drawn().intersects(animals)):
+					without.append(block)
+	t.check(asked > 50 and without.is_empty(), "each of %d groups leaves a bench of its park free (not in %s)" % [asked, without])
