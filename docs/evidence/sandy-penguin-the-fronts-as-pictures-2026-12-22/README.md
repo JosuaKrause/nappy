@@ -25,18 +25,18 @@ captures of a run.
 | Four shops, open (two pictures each, with an awning and without), shut, burnt | five, under an awning, under a board, shut, boarded up; burnt; the ten open ones also with the power out |
 | House door in one color, workshop door, burnt door | three colors, steel, burnt; the first four also with the power out |
 | Window dark, lit, shuttered, tall, burnt, the neighbor's boarded one | four rooms through twelve windows, dark and lit (`sandy-penguin-rooms-behind-the-windows-2026-12-22`), a blind, flowers, a cooling machine, shutters; tall; burnt, also under the roof's ledge, plain, barred and tall; the neighbor's |
-| Ground floor windows, bare | each of those behind bars, but the tall ones and the neighbor's; the one with a cooling machine has one of three cages instead |
+| Ground floor windows, bare | each of those behind bars, but the tall ones and the neighbor's; the one with a cooling machine has one of three cages instead, and a boarded one's boards hide its bars |
 | Fire escape, two kinds of a floor and of a platform | a flight and a lowest landing, each with a pot or none, and a ladder to the roof |
 | Portico, whole on a burnt building too | portico; burnt portico, with soot on the floor above it and without |
 | Wall, its foot, its two edges, the roof's south edge burnt | bricks, foot, band, ledge and rain pipe, each whole and burnt but the bricks; the dark line down a house's side |
 | Her door in four states | the same four, in the light of her steps and gardens, each also with the power out |
-| Two low houses beside her doorstep | steps, two gardens with their gates, and their shadow |
+| Two low houses beside her doorstep | two gardens with their gates, and their shadow; the steps between them are the ground's (`art/illustrated/ground/her_steps.png`) |
 | Six sheets, three tears laid over any of them while the game runs | six sheets, each whole and torn three ways |
 | Three signs in four pairs of colors, tinted while the game runs | the same twelve, on bricks, on a shutter, on boards and on paper; the small sprout on paper |
 | none | a house window boarded up, and one with its panes broken |
 
 **Modelled here** (`missing.py`), since the first folder had them not or in part: the torn sheets (it has 3 of 18), the signs on
-shutters and boards (3 of 24) and on paper (5 of 16), the window boarded up and the one with broken panes, each plain and behind
+shutters and boards (3 of 24) and on paper (5 of 16), the window boarded up, and the one with broken panes plain and behind
 bars; the burnt windows whose soot ends on the ledge behind bars and tall; the burnt portico, a second time without soot, for a public building
 of one floor, where the ledge and the roof are behind its pediment; and the line down a house's side, which the first folder's
 `sheets.py` draws and has no picture of. **With the power out** (`unlit.py`): the models of the two folders with their lamps taken
@@ -49,6 +49,9 @@ and behind one box of bars. The windows with cooling machines that the family ho
 
 **The paper of a sign over a sheet is one picture for all six sheets.** The sheets lie nearly alike; what differs is the corner
 that came off.
+
+**A boarded window has one picture for every floor**, its boards nailed on from outside, before a ground floor's bars, so that a
+sheet pasted on it hangs on boards and never on iron. The boarded window behind bars that `the-family*.png` show is not in the family.
 
 **The half bay of blank wall has no picture.** The strips and the bricks are the same all along, so the first 32 pixels of
 each are it, and `assembled.png` shows it at the end of two houses.

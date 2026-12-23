@@ -49,8 +49,8 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## first. The backing truck (from day 3, 0.3 MB) and the burnt-out cars (from act II, 0.4 MB) are the two an early day
 ## cannot draw, and letting them go there would save under a megabyte on two or three days of the run.
 const RESIDENT_GROUPS: Array[StringName] = [
-	&"ui", &"stroller", &"buildings", &"street_kit", &"ground", &"decoration", &"crowd", &"events",
-	&"men", &"shadows",
+	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"ground", &"decoration", &"crowd", &"events",
+	&"men", &"front_fire", &"shadows",
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
 	&"vehicle_backing_truck", &"vehicle_burnt_out_cars",
 ]
@@ -166,10 +166,6 @@ var _halo: ExcitementHalo
 ## carries its line, the last slow frame's three largest costs, so a stutter caught on a phone shows
 ## as caught.
 var _frame_recorder: FrameRecorder
-## The torn posters' textures, composed from the baked page by the first city this boot builds and
-## handed to every day's city after it (`PosterArt`), so a city rebuilt daily does not compose them
-## again. Held here, not on the `Sitting`: a scene reload composes them once more.
-var _poster_art := PosterArt.new()
 ## The pointer controls, on their own layer for the same reason the danger edge is: they have to
 ## sit above the world they are drawn over. Built in `_ready()`, alongside `_touch_layer`.
 var _touch_controls: TouchControls
@@ -975,7 +971,6 @@ func _simulation_builder() -> SimulationBuilder:
 	# The thought bubble that hints at the chalk mark asks the resistance where today's mark is, and
 	# the resistance stands after the city's simulation: a narrow reader, read when it is asked.
 	_simulations.use_the_mark(_todays_mark)
-	_simulations.use_poster_art(_poster_art)
 	var drawn := _the_drawn_view()
 	_simulations.use_the_drawn_view(drawn)
 	_simulations.use_the_crowds_screen(ScreenCrowdView.new(self, drawn),

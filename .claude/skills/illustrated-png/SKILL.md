@@ -70,12 +70,12 @@ authorization does not make PNG-first the default for another family. What a scr
 or a simulation is a direct family too, held by its scripts in the place of a prompt:
 `art/illustrated/crowd-walkers/`, `art/illustrated/park-people/`, `art/illustrated/park-benches/`, `art/illustrated/policeman/`, `art/illustrated/{mother,father,stroller}/`,
 the police car and the event vehicles at real size, `art/illustrated/event-vehicles/`, the taxi among the crowd's cars `art/illustrated/crowd-taxi/`
-(inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/`, the burning building's fire,
+(inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/`, the smoke over a burning building,
 `art/illustrated/burning-building/`, and the street's lamps, traffic lights, lights for people on foot, hydrant, mailboxes, newspaper boxes, bicycle stands
 and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`), the ground of the streets, alleys,
 squares, courtyards and parks' paths, `art/illustrated/ground/`, and the houses' fronts,
-`art/illustrated/house-fronts/`, part by part, which no house is drawn from yet (inbox #2439 in bouncy-llama), with the fire in their openings,
-`art/illustrated/front-fire/`, which nothing draws yet either.
+`art/illustrated/house-fronts/`, part by part (inbox #2439 in bouncy-llama), with the fire in their openings,
+`art/illustrated/front-fire/`.
 
 Read `docs/VISUALS.md` and
 [the integration procedure](references/texture-integration.md) before working on this presentation.

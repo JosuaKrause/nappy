@@ -6,9 +6,8 @@ extends RefCounted
 ## pictures of `CityKit`'s: the same room with its lamp on and with it off, so a window keeps its room as the light goes,
 ## with the power out too.
 ##
-## **Data, with no choice in it, and no house reads it yet**: which window gets which room will be the house's to deal,
-## since the deal reads the house's rolls, what stands beside a window and what its fire escape lets stand there. The
-## step that builds it is docs/todo/2026-12-22-silky-badger/the-houses-deal-their-windows-from-the-rooms.md.
+## **Data, with no choice in it**: which window gets which room is `WindowDeal`'s, since the deal reads the house's rolls,
+## what stands beside a window and what its fire escape lets stand there.
 
 ## What kind of room a window shows. `COVERED` is a window whose room does not tell, behind a blind, curtains or
 ## shutters, and `COOLED` one with a cooling machine in it.
@@ -135,15 +134,27 @@ const _STAYS: Dictionary[Kind, float] = {
 ## Every room of a kind. **`mirrored` are the same rooms in the same order the other way round**, for the homes on the
 ## other side of a house's stairs; a covered window and one with a machine have no side.
 static func rooms(kind: Kind, mirrored: bool) -> Array[Room]:
-	return _made(_MIRRORED[kind] if mirrored and _MIRRORED.has(kind) else _ROOMS[kind])
+	var made: Array[Room] = _the_other_way_round[kind] if mirrored and _the_other_way_round.has(kind) else _one_way_round[kind]
+	return made.duplicate()
 
 ## The rooms with tall windows, which stand on upper floors alone.
 static func tall_rooms() -> Array[Room]:
-	return _made(_TALL_ROOMS)
+	return _tall.duplicate()
 
 ## The share of a column's windows, over each other, that show the column's kind of room, 0 to 1.
 static func stays_in_its_column(kind: Kind) -> float:
 	return _STAYS[kind]
+
+# The tables as rooms, made once: a city deals thousands of windows from them.
+static var _one_way_round := _made_by_kind(_ROOMS)
+static var _the_other_way_round := _made_by_kind(_MIRRORED)
+static var _tall := _made(_TALL_ROOMS)
+
+static func _made_by_kind(table: Dictionary[Kind, Array]) -> Dictionary[Kind, Array]:
+	var made: Dictionary[Kind, Array] = {}
+	for kind in table:
+		made[kind] = _made(table[kind])
+	return made
 
 static func _made(rows: Array) -> Array[Room]:
 	var result: Array[Room] = []

@@ -133,9 +133,10 @@ func _init(rows: EventCatalogue, surroundings: EventSurroundings) -> void:
 	_checkpoints.holds_her.connect(_hold_her)
 	_checkpoints.lets_her_out.connect(_let_her_out)
 
-## Takes the one reference on each of the two baked pages every `EventInstance` draws from — the whole
-## catalogue, the checkpoint kit and the crater (`EventPictures.ATLAS_GROUP`), and the men drawn from a
-## model (`ModelledFigure.ATLAS_GROUP`) — for the manager's own life rather than one per family per instant: a page that came and went with the last instance
+## Takes the one reference on each of the baked pages every `EventInstance` draws from — the whole
+## catalogue, the checkpoint kit and the crater (`EventPictures.ATLAS_GROUP`), the men drawn from a
+## model (`ModelledFigure.ATLAS_GROUP`), the fire in a house's front (`KitFire.ATLAS_GROUP`) and the vehicles that
+## park (`EventPictures.VEHICLE_PAGES`) — for the manager's own life rather than one per family per instant: a page that came and went with the last instance
 ## of a family would be a blocking read from disk in a played frame the next time one streamed in
 ## (PLAYTEST-109). In a booted game the count is on pages `main.RESIDENT_GROUPS` already holds; the
 ## pair is what proves they are there while a day's events draw from them.
@@ -145,6 +146,7 @@ func _enter_tree() -> void:
 	var atlas := world.surroundings().atlas()
 	atlas.acquire(EventPictures.ATLAS_GROUP)
 	atlas.acquire(ModelledFigure.ATLAS_GROUP)
+	atlas.acquire(KitFire.ATLAS_GROUP)
 	for page in EventPictures.VEHICLE_PAGES + _the_days_pages:
 		atlas.acquire(page)
 
@@ -152,6 +154,7 @@ func _exit_tree() -> void:
 	var atlas := world.surroundings().atlas()
 	for page in EventPictures.VEHICLE_PAGES + _the_days_pages:
 		atlas.release(page)
+	atlas.release(KitFire.ATLAS_GROUP)
 	atlas.release(ModelledFigure.ATLAS_GROUP)
 	atlas.release(EventPictures.ATLAS_GROUP)
 

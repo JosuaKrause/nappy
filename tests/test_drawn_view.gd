@@ -334,12 +334,12 @@ func _test_a_wide_burning_front_redraws_while_any_of_it_shows(t: TestRunner) -> 
 	var at := Vector2(0.0, 180.0)
 	var open: Array[Vector2i] = [Vector2i(0, 20)]
 	var windows: Dictionary[Vector2i, Vector2] = {}
-	for col in 20:
-		for row: int in [1, 2]:
-			windows[Vector2i(col, row)] = Vector2(col, -row - 1) * BuildingFacade.TILE
+	for bay in 10:
+		for level: int in [1, 2]:
+			windows[Vector2i(bay, level)] = Vector2(bay, -level) * 2.0 * BuildingFacade.TILE
 	var fronts := FakeCityFronts.new()
-	fronts.behind = BuildingFacade.new(at + Vector2(-16.0, -16.0), 3, 5, open) \
-			.with_windows(windows, false).with_an_entrance(BuildingFacade.TILE)
+	fronts.behind = BuildingFacade.new(at + Vector2(-16.0, -16.0), 6, 5, open) \
+			.with_windows(windows, [] as Array[Vector2i], [] as Array[Vector2i]).with_an_entrance(Vector2(64.0, 0.0))
 	# What the front draws, from a fire before the same front drawn on real frames in the window's own
 	# tree: every picture it tells its drawer to paint, fire and smoke, merged, in its own space.
 	var reference := await DrawnEvent.stand(t, def, false, null, null, at, Vector2.RIGHT, null, fronts)
@@ -348,7 +348,10 @@ func _test_a_wide_burning_front_redraws_while_any_of_it_shows(t: TestRunner) -> 
 	for entry in DrawnEvent.shown(reference):
 		var rect := RecordingEventDrawer.rect_about(entry, reference)
 		if entry.kind == &"faded":
-			rect = entry.band
+			var outline := RecordingEventDrawer.outline_about(entry, reference)
+			rect = Rect2(outline[0], Vector2.ZERO)
+			for corner in outline:
+				rect = rect.expand(corner)
 		drawn = rect if not any else drawn.merge(rect)
 		any = true
 	# The fire the gate is asked about is a fake standing where the reference does, answering what

@@ -56,14 +56,16 @@ func run(t: TestRunner) -> void:
 ## free it with `_free()`.
 func _city(t: TestRunner, builder: SimulationBuilder = null, bus: _BUS = null,
 		dark_from_the_start := false, buildings: Array[Building] = [],
-		map: CityMap = null, run_seed := RUN_SEED, world := CityDressing.new()) -> Dictionary:
+		map: CityMap = null, run_seed := RUN_SEED, world: CityDressing = null) -> Dictionary:
 	if map == null:
 		map = StreetMap.full()
+	var run := RunState.new()
+	run.start_run(run_seed)
+	if world == null:
+		world = FrontedDressing.new(CityFronts.over(buildings, null, Vector2.ZERO, map, run, RunTrace.new()))
 	t.add_child(world)
 	for building in buildings:
 		world.add_child(building)
-	var run := RunState.new()
-	run.start_run(run_seed)
 	var streets := DayStreets.new()
 	var signals := TrafficSignals.new(map)
 	if builder == null:
@@ -85,16 +87,17 @@ class FrontedDressing extends CityDressing:
 	func fronts() -> CityFronts:
 		return _given
 
-## A dressing whose street lamps are the switch it was made with.
-class LitDressing extends CityDressing:
-	var _given: StreetLamps
+## A dressing whose street lamps are the switch it was made with, and whose fronts hold no building.
+class LitDressing extends FrontedDressing:
+	var _lamps: StreetLamps
 
-	func _init(given: StreetLamps) -> void:
-		_given = given
+	func _init(lamps: StreetLamps) -> void:
+		super(CityFronts.new())
+		_lamps = lamps
 
 	## Overrides CityDressing.street_lamps.
 	func street_lamps() -> StreetLamps:
-		return _given
+		return _lamps
 
 ## Frees the world `_city()` or `_building()` made, and the simulation under it with it.
 static func _free(made: Dictionary) -> void:
@@ -323,21 +326,21 @@ func _test_the_dressed_day_pastes_the_walls(t: TestRunner) -> void:
 	_free(made)
 
 ## **The resistance's tags are counted on the dressed day's word, before the walls are dressed by
-## it**: a city of twelve fronts, far enough apart that each holds one of the run's places, stood over a run with three tasks done, draws no
+## it**: a city of twelve fronts, each wide enough for a gap between two windows and far enough apart to hold one of the run's places, stood over a run with three tasks done, draws no
 ## tag before its first dawn and twelve after it, four a task, which a count made after the walls
 ## were dressed would leave at none until the next dawn. The tags are read off what the fronts
 ## paint, each watched through a recording drawer.
 func _test_the_tags_are_counted_before_the_walls_are_dressed(t: TestRunner) -> void:
 	var map := StreetMap.full()
-	var fronts := _fronts(map, 6, 12)
+	var fronts := _fronts(map, 8, 12)
 	t.check(fronts.size() == 12, "the hand-drawn map has twelve fronts far apart (%d)" % fronts.size())
 	var buildings: Array[Building] = []
 	for front in fronts:
 		var building := FrontReads.new_building()
-		building.stand_on(Rect2i(), Vector2(6, 4) * Building.TILE, 0,
+		building.stand_on(Rect2i(), Vector2(8, 4) * Building.TILE, 0,
 				GameEnums.BlockPurpose.RESIDENTIAL, 2.0 * Building.TILE)
 		var face := map.tile_rect_to_world(Rect2i(front, Vector2i.ONE)).position
-		building.position = Vector2(face.x + 3.0 * Building.TILE, face.y)
+		building.position = Vector2(face.x + 4.0 * Building.TILE, face.y)
 		buildings.append(building)
 	var made := _city(t, null, null, false, buildings, map)
 	var run: RunState = made["run"]
@@ -359,12 +362,12 @@ func _test_the_tags_are_counted_before_the_walls_are_dressed(t: TestRunner) -> v
 func _test_the_walls_know_the_list_before_their_first_pasting(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var buildings: Array[Building] = []
-	for front in _fronts(map, 6, 12):
+	for front in _fronts(map, 8, 12):
 		var building := FrontReads.new_building()
-		building.stand_on(Rect2i(), Vector2(6, 4) * Building.TILE, 0,
+		building.stand_on(Rect2i(), Vector2(8, 4) * Building.TILE, 0,
 				GameEnums.BlockPurpose.RESIDENTIAL, 2.0 * Building.TILE)
 		var face := map.tile_rect_to_world(Rect2i(front, Vector2i.ONE)).position
-		building.position = Vector2(face.x + 3.0 * Building.TILE, face.y)
+		building.position = Vector2(face.x + 4.0 * Building.TILE, face.y)
 		buildings.append(building)
 	var made := _city(t, null, null, false, buildings, map)
 	var run: RunState = made["run"]
@@ -388,13 +391,16 @@ func _test_the_walls_know_the_list_before_their_first_pasting(t: TestRunner) -> 
 			% [wall_places, elsewhere, on_wall_places])
 	_free(made)
 
-## How many tags `buildings` drew when last drawn: two paints each.
+## How many tags `buildings` drew when last drawn, each once, whether on a wall or on a wall and the sheet over it.
 static func _tags_drawn(buildings: Array[Building]) -> int:
-	var paints := 0
+	var tags := 0
 	for building in buildings:
+		var places := {}
 		for entry in SheetsInTheRecord.drawn(building):
-			paints += 1 if SheetsInTheRecord.is_a_tag(entry.picture) else 0
-	return paints / 2
+			if SheetsInTheRecord.is_a_tag(entry.picture):
+				places[entry.at] = true
+		tags += places.size()
+	return tags
 
 ## The west ends of up to `count` runs of `length` front tiles on `map` (the sidewalk in front of
 ## a block's south face), in the order they are read, west to east and north to south: on each row,
