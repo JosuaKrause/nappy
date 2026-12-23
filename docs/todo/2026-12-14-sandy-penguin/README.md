@@ -39,7 +39,7 @@ wall; what moves in a room is the entry busy-goose's.
 - A wall at an alley is no front: no door, shop or portico, no window on the ground floor and no sheet.
 - The same holds for a wall at a courtyard's passage, which no word of theirs names: it is part of the reading, open to the player's overturn, as is that a wall on the court itself stays a front.
 
-Pull request #2638, step N, builds it. **Open:** whether the windows above the ground floor stay. Their question names windows without saying which; the pick is that plain ones stay, the assistant's and open to the player's overturn.
+The game has it (`docs/CITY.md`). **Open:** whether the windows above the ground floor stay. Their question names windows without saying which; the pick is that plain ones stay, the assistant's and open to the player's overturn.
 
 **Their word on the order of the work**, direct quote: "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in spry-marten). **Read as** (the assistant's reading, not the player's words): what is modelled and accepted goes into the game ahead of new things, the accepted models of this entry's kit too. The order it sets is written in golden-pelican's entry, whose vehicles go first.
 
