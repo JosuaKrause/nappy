@@ -186,10 +186,6 @@ func road_end() -> int:
 func is_road(offset: int) -> bool:
 	return offset >= _sidewalk and offset < _width - _sidewalk
 
-## How far into its own sidewalk `offset`, a sidewalk's tile, lies: `0` for the low tile of either.
-func into_sidewalk(offset: int) -> int:
-	return offset if offset < _sidewalk else offset - road_end()
-
 ## The lane the tile at `offset` names, `null` for a road's tile that names none.
 func lane(offset: int) -> StreetLane:
 	return _lanes[offset]
