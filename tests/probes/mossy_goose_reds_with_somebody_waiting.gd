@@ -1,6 +1,6 @@
 extends RefCounted
 ## How many reds of a light for people on foot show her somebody of the crowd who stands at the curb, and what the ones do
-## who do not wait. Not a suite: it prints. She stands at a corner of the main road, and the crowd's box is round her; a red
+## who do not wait; `ms` is the middle tick of the crowd. Not a suite: it prints. She stands at a corner of the main road, and the crowd's box is round her; a red
 ## counts as showing somebody where one stands in the picture for a second on end or longer.
 ##
 ## The share of those who wait is the game's own (`Tuning.CROWD_WAITS_AT_RED`); change it there and run it again. All six
@@ -53,6 +53,7 @@ func _watch(t: TestRunner, seed_value: int, day: int) -> Dictionary:
 	var view := Rect2(her - VIEW * 0.5, VIEW)
 	var found := {"reds": 0, "with somebody": 0, "one until green": 0, "red ticks": 0, "ticks with somebody": 0,
 		"standing ticks": 0, "most": 0, "over on green": 0, "over on red": 0, "met by a car on red": 0, "ms": 0.0}
+	var took: Array[float] = []
 	var stood := {}
 	var on_the_road := {}
 	var shown := false
@@ -61,7 +62,7 @@ func _watch(t: TestRunner, seed_value: int, day: int) -> Dictionary:
 	for tick in int(SECONDS / STEP):
 		var began := Time.get_ticks_usec()
 		crowd.step(STEP)
-		found["ms"] += float(Time.get_ticks_usec() - began) / 1000.0 / (SECONDS / STEP)
+		took.append(float(Time.get_ticks_usec() - began) / 1000.0)
 		var red := not signals.walk_is_open(at)
 		if red and not was_red:
 			shown = false
@@ -100,6 +101,8 @@ func _watch(t: TestRunner, seed_value: int, day: int) -> Dictionary:
 			found["standing ticks"] += standing
 			found["most"] = maxi(found["most"] as int, standing)
 			last = standing
+	took.sort()
+	found["ms"] = took[floori(took.size() * 0.5)]
 	print("REDS day %d seed %d: %s" % [day, seed_value, found])
 	city.free()
 	return found

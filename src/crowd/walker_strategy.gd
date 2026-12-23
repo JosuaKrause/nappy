@@ -773,7 +773,7 @@ func _band_to_step_aside_in() -> Vector2:
 func _pavement_band(offsets: Array[int]) -> Vector2:
 	# A precinct has one footway and it is the whole street, so there is no far side to be on.
 	var street := _lane.street()
-	var footway := footway_of(street, offsets, _lane.lane_index())
+	var footway := _footway_of(street, offsets, _lane.lane_index())
 	# A footway is whole tiles, so it reaches from the low edge of its first to the high edge of its last.
 	return Vector2.ONE * street.start_px(_lane.corridor_index()) \
 			+ Vector2(street.px_of(footway[0]), street.px_of(footway[footway.size() - 1] + 1))
@@ -960,7 +960,7 @@ func _footway_is_shut(vertical: bool, tile: Vector2i) -> bool:
 			and corridor == _lane.corridor_index():
 		return _precinct_way_is_shut_cached(vertical, corridor)
 	var base := street.start_of(corridor)
-	for lane_offset in footway_of(street, offsets, offset):
+	for lane_offset in _footway_of(street, offsets, offset):
 		var lane_tile := Vector2i(base + lane_offset, along_tile) if vertical \
 				else Vector2i(along_tile, base + lane_offset)
 		if _walker_lane_is_open(lane_tile):
@@ -1049,7 +1049,7 @@ func _spread_through_open_lanes(vertical: bool, base: int, row: int,
 
 ## The lanes of one footway: the pair `offset` belongs to on an ordinary street, and the whole
 ## width of a precinct, which has one footway and it is the street.
-static func footway_of(street: StreetSection, offsets: Array[int], offset: int) -> Array[int]:
+static func _footway_of(street: StreetSection, offsets: Array[int], offset: int) -> Array[int]:
 	if offsets.size() != street.sidewalk_lanes().size():
 		return offsets
 	if offset < street.road_start():
@@ -1104,7 +1104,7 @@ func _step_around_a_body(here: Vector2i) -> void:
 	if best_clear > WALKER_BODY_SIDESTEP_TILES:
 		_stop_going_round_a_body()
 		return
-	for lane_offset in footway_of(street, offsets, lane):
+	for lane_offset in _footway_of(street, offsets, lane):
 		if lane_offset == lane:
 			continue
 		var clear := _open_tiles_ahead(base + lane_offset, along_tile, _lane.is_vertical(), _lane.direction(),
@@ -1165,7 +1165,7 @@ func _sidewalk_after_a_turn(vertical: bool, corridor: int, direction: float) -> 
 		return lane
 	if best_clear < BODY_TURN_CLEARANCE_TILES:
 		return -1
-	for lane_offset in footway_of(street, offsets, lane):
+	for lane_offset in _footway_of(street, offsets, lane):
 		var clear := _open_tiles_ahead(base + lane_offset, along_tile, vertical, direction)
 		if clear > best_clear:
 			best = lane_offset

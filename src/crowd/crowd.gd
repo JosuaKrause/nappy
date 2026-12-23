@@ -391,7 +391,7 @@ func setup(rows: EventCatalogue, world: WorldContext, map: CityMap, signals: Tra
 	_map = map
 	_wish = CrosswalkWish.new(map, signals)
 	_curbs = CurbPlaces.new(map, signals)
-	_gap = GapInTheTraffic.new(_cars, map, signals)
+	_gap = GapInTheTraffic.new(_cars, signals)
 	_asks_within = Tuning.CAR_JUNCTION_SIGHT + map.lattice().longest_period_px()
 	_horn_watch = Tuning.car_horn_watch(map.lattice().widest_road_px())
 	_navigator = navigator if navigator else Navigator.new(map)
@@ -772,6 +772,8 @@ func _advance_the_world(delta: float) -> void:
 		_map.course_keepers().gather()
 	if _signals:
 		_signals.advance(delta)
+	_curbs.refresh()
+	_gap.refresh()
 	# A no-op on every frame but the one after a seal moves — see `CrowdPockets.refresh()`. Beside
 	# the signal clock rather than inside `space_out_the_traffic()`, since it is a fact about the
 	# day's map that both kinds read and not part of resolving a queue.

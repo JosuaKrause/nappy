@@ -17,20 +17,29 @@ const PASSES_WITHIN := 0.8
 
 ## The crowd's cars, which the crowd sorts anew every tick into the same list.
 var _cars: Array[CrowdAgent]
-var _map: CityMap
 var _signals: TrafficSignals
+## The cars that drive on the main road or turn, gathered when somebody first asks in a tick (`refresh()`).
+var _near_it: Array[CrowdAgent] = []
+var _is_gathered := false
 
-func _init(cars: Array[CrowdAgent], map: CityMap, signals: TrafficSignals) -> void:
+func _init(cars: Array[CrowdAgent], signals: TrafficSignals) -> void:
 	_cars = cars
-	_map = map
 	_signals = signals
+
+## Forgets the last tick's cars.
+func refresh() -> void:
+	_is_gathered = false
 
 ## Whether somebody at `from` who walks across the main road at `junction`, `direction` along x at `pace` px/s, meets no car.
 func is_there(from: Vector2, direction: float, pace: float, junction: Vector2i) -> bool:
 	if pace <= 0.0:
 		return false
+	if not _is_gathered:
+		_is_gathered = true
+		_near_it.assign(_cars.filter(func(car: CrowdAgent) -> bool:
+			return car.is_turning() or car.lane().is_vertical() and car.lane().corridor_index() == junction.x))
 	var starts_in := _signals.seconds_until_green(junction, true)
-	for car in _cars:
+	for car in _near_it:
 		if not _leaves_the_way(car, from, direction, pace, junction, starts_in):
 			return false
 	return true

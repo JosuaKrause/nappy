@@ -30,6 +30,13 @@ var _east: float
 ## How wide its sidewalk is, in px, and how far from the curb a place is taken.
 var _corner: float
 var _reach: float
+## The two sidewalks of a street that crosses it: the first lane of the southern one, both lanes of each, and the line each
+## lane is walked on, from the street's low edge, in px.
+var _south: int
+var _sidewalks: Array[PackedInt32Array] = []
+var _lines: Array[PackedFloat32Array] = []
+## Which of those streets has its light for people on foot red on this tick (`refresh()`).
+var _red := PackedByteArray()
 ## Who stands where: a curb (`curb_of()`) to the walkers' ids, a place each, 0 where nobody stands.
 var _taken: Dictionary[Vector3i, PackedInt64Array] = {}
 
@@ -42,6 +49,41 @@ func _init(map: CityMap, signals: TrafficSignals) -> void:
 	_east = street.middle_px(_main) + street.road_px() * 0.5
 	_corner = street.sidewalk_px()
 	_reach = stop_before_the_curb((ROWS - 1) * 2) + ROW
+	var crossing := _lattice.streets(false)
+	var lanes := crossing.sidewalk_lanes()
+	_south = crossing.road_end()
+	for first: int in [0, _south]:
+		_sidewalks.append(PackedInt32Array([first, first + 1]))
+		_lines.append(PackedFloat32Array([CrowdLanes.walker_lane_centre(crossing, 0, first, lanes) - crossing.start_px(0),
+				CrowdLanes.walker_lane_centre(crossing, 0, first + 1, lanes) - crossing.start_px(0)]))
+	_red.resize(StreetNetwork.junction_count().y)
+
+## Reads the lights, once a tick.
+func refresh() -> void:
+	for street in _red.size():
+		var at := junction(street)
+		_red[street] = int(_signals != null and _signals.is_signalled(at) and not _signals.walk_is_open(at))
+
+## How far `along` is from the ground where anything here matters, on whichever side of the main road, in px.
+func distance_to_the_crossing(along: float) -> float:
+	return maxf(_west - _reach - along, along - _east - _reach)
+
+## The sidewalk of a street that crosses the main road `lane` is in: 0 the northern one, 1 the southern, -1 none.
+func sidewalk_of(lane: int) -> int:
+	return 0 if lane == 0 or lane == 1 else 1 if lane == _south or lane == _south + 1 else -1
+
+func first_lane(sidewalk: int) -> int:
+	return _sidewalks[sidewalk][0]
+
+## The line a walker of the `file`th lane of that sidewalk walks on, across the `street`th street, in px.
+func line(street: int, sidewalk: int, file: int) -> float:
+	return _lattice.streets(false).start_px(street) + _lines[sidewalk][file]
+
+## The ground of that sidewalk across the `street`th street, from its low edge to its high one, in px.
+func band(street: int, sidewalk: int) -> Vector2:
+	var crossing := _lattice.streets(false)
+	return Vector2.ONE * crossing.start_px(street) \
+			+ Vector2(crossing.px_of(_sidewalks[sidewalk][0]), crossing.px_of(_sidewalks[sidewalk][1] + 1))
 
 ## How far ahead of somebody at `along` going `direction` along a street that crosses the main road its curb is, in px:
 ## less than nothing once they are over it.
@@ -64,8 +106,7 @@ func junction(street: int) -> Vector2i:
 
 ## Whether the light for people on foot is red there. Never where no light decides, so nobody waits in the blackout.
 func is_red(street: int) -> bool:
-	var at := junction(street)
-	return _signals != null and _signals.is_signalled(at) and not _signals.walk_is_open(at)
+	return _red[street] != 0
 
 ## The curb somebody comes to who goes `direction` along the `street`th street, on the sidewalk whose first lane is `first`.
 static func curb_of(street: int, direction: float, first: int) -> Vector3i:
@@ -134,7 +175,7 @@ func stands_in_the_way(lane: int, along_tile: int) -> bool:
 	var offset := crossing.offset_at(along_tile)
 	if side < 0 or offset < 0 or crossing.is_road(offset):
 		return false
-	var first := 0 if offset < crossing.road_start() else crossing.road_end()
+	var first := 0 if offset < crossing.road_start() else _south
 	var curb := curb_of(crossing.index_at(along_tile), 1.0 if side == 0 else -1.0, first)
 	var file := offset - first
 	return file < 2 and _taken.has(curb) and _taken[curb][file] != 0
