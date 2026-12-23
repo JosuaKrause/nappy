@@ -140,7 +140,7 @@ src/
 	fixture_sprite.gd     one street fixture drawn: its picture, lit or dark, by its foot and its long
 	                      shadow, and while lit its glass and its light on the ground (FixtureSprite)
 	lamp_shine.gd         one picture of a lit lamp the day's light does not dim, its glass or its light
-	                      on the ground (LampShine)
+	                      on the ground (LampShine); a vehicle's lamps that shine are drawn with its material
 	street_lamps.gd       whether the street lamps are lit and how strong their light is, from the day's
 	                      light and the power, decided once for all of them (StreetLamps)
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city

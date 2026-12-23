@@ -437,8 +437,8 @@ the street.
 - **A car is a taxi or not afresh each time the traffic brings it in** (`CarLook.come_in_anew()`, from the same state, no
   further draw), and the paint it rolled when it was placed stays under the yellow, so a car that is not a taxi wears it.
 - **The sign dims at dusk with the city**, since the one light of the day (`City._daylight`, a `CanvasModulate`) multiplies
-  everything drawn there, windows and a taxi's sign alike; a lit street lamp's glass and light are the exception
-  (`LampShine`). A sign that stays lit through it would be far brighter than the danger mark over a car, and is not
+  everything drawn there, windows and a taxi's sign alike; a lit street lamp's glass and light (`LampShine`) and a
+  vehicle's lamps that shine ("The lamps that flash" below) are the exceptions. A sign that stays lit through it would be far brighter than the danger mark over a car, and is not
   drawn.
 - **Where a taxi shows**: wherever the live crowd draws its cars, which is the streets of a day, the pan under the title
   and the opening shot (the crowd's own cars driving), a car that has been struck and stands, and the cars of a scene
@@ -484,6 +484,10 @@ turns, and of two that go by turns, in the grille, over the headlights and at th
 its roof, red outside and white inside, `m_left` and `m_right` between them, `front_left` and `front_right` over the headlights, and
 `rear_red` and `rear_blue`, each the lamps of both sides, at its back. They are left off the canvas its rim is traced on (`EntityHalo`),
 since the light round a lamp is no part of its silhouette.
+
+**A lamp that shines keeps its color at dusk and on the darker days.** The shining lamps are on a canvas item of their own over the body
+(`EventVehicleLook.Shine`) with the material a lit street lamp's glass has (`LampShine.laid_material()`), which the day's light does not dim.
+A dark lens is part of the body's picture and dims with it.
 
 **The next vehicle of the events comes in through the same door.** `EventPictures.modelled_vehicle()`
 answers a look's `ModelledVehicle`: the name of its pictures, the wheels' rolling ones included, its

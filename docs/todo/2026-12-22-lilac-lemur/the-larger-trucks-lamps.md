@@ -20,7 +20,7 @@ fluffy-chipmunk).
 **Proposed, not asked for:** two on each side, the assistant's pick for a simpler truck, open to the player's
 overturn.
 
-**What is begun:** the branch `art-the-larger-trucks-lights` has the model with these lamps, two or four on a side
+**What is begun:** the branch `art-the-larger-trucks-lamps` (pull request #2710) has the model with these lamps, two or four on a side
 (`SIDE_LAMPS`) and any of them lit (`SHINING`), in `fire_truck.py` of
 `docs/evidence/brisk-toad-a-larger-fire-truck-2026-12-21/`. Its pictures there show an earlier bar and are rendered again.
 

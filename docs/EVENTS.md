@@ -3784,7 +3784,7 @@ back in, and dark while it drives by and while it drives on; the raid's car, pac
 engine** has them on from the moment it is in the world, on its way to the fire and parked there. A car that leaves for good has them
 off. They run on the vehicle's own clock, so they stand while the game is paused, two cars are in step only by chance, and the
 blackout leaves them on. One lamp comes on after another, each at once and at full, and fades or glows after its turn (`VehicleLamps`), and they lay no light
-on the street.
+on the street. A lamp that shines keeps its color at dusk and on the darker days, as a lit street lamp does; a dark lens dims with everything else.
 
 **The police car's bar runs two rounds at once, half a round apart, so each of its lamps comes on four times a second.** That is the player's choice over the
 one run (inbox #2698), made knowing that the guidance on seizures from flashing light warns of red that flashes more than three times a second, and open until
