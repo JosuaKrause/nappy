@@ -151,10 +151,12 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		var at := Vector2(rng.randf_range(grass.position.x, grass.end.x),
 				rng.randf_range(grass.position.y, grass.end.y))
 		if pose == Pose.SITTING:
+			# All that is asked of a spot is asked here, so that no place is picked and then refused. A place as far in as
+			# `EDGE_INSET` is far enough in from the east and south edges too, which `has_point()` would leave out.
 			var free := bench_places.filter(func(place: Vector2) -> bool:
 					var bench := bench_at(place)
-					return grass.has_point(place) and not _crowds(bench, taken) and not benches.any(func(other: Rect2) -> bool:
-							return other.grow(BETWEEN_BENCHES).intersects(bench)))
+					return place == place.clamp(grass.position, grass.end) and _may_stand(map, place, bench, park, taken, off_the_sand) \
+							and not benches.any(func(other: Rect2) -> bool: return other.grow(BETWEEN_BENCHES).intersects(bench)))
 			var pick := rng.randf()
 			if free.is_empty():
 				continue
@@ -162,12 +164,8 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		var coat := _coat(rng)
 		# One number of the stream goes unused, so that everybody after this one is where they are.
 		rng.randf()
-		if map.tile_type_at_world(at) != GameEnums.TileType.PARK:
-			continue
-		if not map.is_open(map.world_to_tile(at)):
-			continue
 		var rect := _room_at(pose, at)
-		if not park.encloses(rect) or _crowds(rect, taken) or _crowds(rect, off_the_sand):
+		if not _may_stand(map, at, rect, park, taken, off_the_sand):
 			continue
 		if pose == Pose.SITTING:
 			benches.append(rect)
@@ -215,6 +213,12 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		found.append(Placed.new(spots[number], coats[number], ParkPersonLook.new(Pose.CHILD, dealt[number], way,
 				ParkPersonClock.PLAYS[absi(roll / 8) % ParkPersonClock.PLAYS.size()]), roll))
 	return found
+
+## Whether a grown-up may be at `at` with `room` kept for them: on the grass of the open `park`, with their room inside
+## it, clear of what is `taken` and off the sand.
+static func _may_stand(map: CityMap, at: Vector2, room: Rect2, park: Rect2, taken: Array[Rect2], off_the_sand: Array[Rect2]) -> bool:
+	return map.tile_type_at_world(at) == GameEnums.TileType.PARK and map.is_open(map.world_to_tile(at)) \
+			and park.encloses(room) and not _crowds(room, taken) and not _crowds(room, off_the_sand)
 
 ## Which of `models` each of the people at `spots` is, in the order of `spots`, so that nobody is the double
 ## of the one nearest them: of two who look alike somebody else always stands nearer to each.

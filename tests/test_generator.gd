@@ -361,11 +361,10 @@ func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
 
 ## **Every park is laid out, its playground beside a path and nothing on one** (inbox #2672 in round-heron): each has an open
 ## place its ways run to, sand that borders on one of them with a whole side and that no path runs under
-## (`tests/test_park_layout.gd`, `faults()`), lying on the park's own tiles off its edge, no more trees than its ground is owed, and no
+## (`tests/test_park_layout.gd`, `faults()`), lying on the park's own tiles off its edge, at least one bench, and no
 ## crown and no bench over gravel or sand. The object the map hands out is one and the same each time.
 func _test_every_park_is_laid_out(t: TestRunner) -> void:
 	var parks := 0
-	var benches := 0
 	var wrong: Array[String] = []
 	for i in CACHED_SEEDS:
 		var map := _map(i)
@@ -385,14 +384,17 @@ func _test_every_park_is_laid_out(t: TestRunner) -> void:
 			for tree in trees:
 				if not park.is_clear(Sprites.standing_rect(tree.at(), TreePictures.drawn_size(tree.variant(), tree.scale()))):
 					why.append("a tree over a path")
+			var benches := 0
 			for somebody in ParkPeople.placed(map, block, layout, ParkPeople.pictures_round(map, layout, trees)):
 				if somebody.pose() == ParkPeople.Pose.SITTING:
 					benches += 1
 					if not park.is_clear(ParkPeople.bench_at(somebody.at())):
 						why.append("a bench on a path")
+			if benches == 0:
+				why.append("no bench")
 			if not why.is_empty():
 				wrong.append("%d %s: %s" % [_seed(i), block, why])
-	t.check(parks > 0 and benches > parks / 2, "there are parks and benches to ask (%d, %d)" % [parks, benches])
+	t.check(parks > 0, "there are parks to ask (%d)" % parks)
 	t.check(wrong.is_empty(), "every park is laid out (not %s)" % [wrong.slice(0, 6)])
 
 ## **No building is shallower than its own lot's least rows: every piece has a wall and a roof, courtyards

@@ -67,7 +67,8 @@ static func planted(map: CityMap, block: Vector2i, purpose: GameEnums.BlockPurpo
 	var benches: Array[Rect2] = []
 	if park != null:
 		for place in park.bench_places(ParkPeople.ROOM_FOR[ParkPeople.Pose.SITTING]):
-			benches.append(ParkPeople.bench_at(place))
+			# With the room a bench keeps round it, since a crown inside that room would shut the place too.
+			benches.append(ParkPeople.bench_at(place).grow(ParkPeople.ROOM))
 	var attempts := 0
 	# A candidate too close to a tree already found is rejected before it is added rather than thinned out
 	# afterwards, the same rule closures and events are held to.
