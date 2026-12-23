@@ -613,10 +613,10 @@ func _test_the_real_sweep_keeps_roof_furniture_off_every_lip(t: TestRunner) -> v
 			"the sweep met a unit on the extension of a roof too shallow on its own (%d)"
 			% on_shallow_extension)
 
-## How many things stand on the ground floor in `bay`: a window, a door, a shop, a portico.
+## How many things stand on the ground floor in `bay`: a window, a door, a shop, a public building's way in.
 static func _things_in(front: FrontReads, bay: int) -> int:
 	var here := int(front.windows().has(Vector2i(bay, 0))) + int(front.doors().has(bay))
-	for first: int in front.shops().keys() + front.porticos().keys():
+	for first: int in front.shops().keys() + front.public_ways_in().keys():
 		here += int(bay == first or bay == first + 1)
 	return here
 
@@ -625,7 +625,7 @@ static func _things_in(front: FrontReads, bay: int) -> int:
 ## `covered_ground_cols()` off `CityMap.home_block_coordinate()`, `map.home_tile_rect()` and `map.is_walkable()`,
 ## rather than a fixture set directly: a covered bay has nothing on its ground floor and its windows on the floors
 ## over the roof before it, a wall at an alley has nothing on its ground floor either and plain windows over it, a house of
-## any height with any other bay in the open has a way in, and her building has a window in every bay her door is not in.
+## any height with any other bay in the open has a way in, no two public buildings of a city wear the same front, and her building has a window in every bay her door is not in.
 func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> void:
 	var met := {}
 	for i in SWEEP_SEEDS:
@@ -639,10 +639,13 @@ func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> 
 		var courtyards := _courtyard_lots(map)
 		var standing := _by_north_tile(city.buildings())
 		var wrong: Array[String] = []
+		var looks: Array[String] = []
 		for building: Building in city.buildings():
 			var front := _front_of(fronts, building)
 			if building.is_a_front_yard():
 				continue
+			if not front.public_ways_in().is_empty() and not _stands_on_two_blocks(building, map):
+				looks.append(_look_of(front))
 			_check_the_facade(t, building, front, map.city_seed(), met)
 			if building.is_power_station():
 				continue
@@ -653,12 +656,30 @@ func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> 
 				wrong.append_array(_faults_of_a_front(building, front, map, standing, courtyards, met))
 		t.check(wrong.is_empty(), "seed %d: every front has its things in the open (%d faults, first %s)"
 				% [map.city_seed(), wrong.size(), wrong.slice(0, 3)])
+		for look in looks:
+			_count(met, "public")
+			_count(met, "in stone" if look.begins_with("entrance_") else "with a portico")
+			t.check(looks.count(look) == 1 or looks.size() > PublicFront.Look.size(),
+					"seed %d: no two public buildings are alike (%s)" % [map.city_seed(), looks])
 		city.free()
-	for kind: String in ["windows", "tall", "door", "shops", "standing out", "covered", "roof units", "her door",
+	for kind: String in ["public", "in stone", "with a portico", "windows", "tall", "door", "shops", "standing out", "covered", "roof units", "her door",
 			"low way in", "high way in",
 			"covered bays", "windows over a roof", "wholly covered",
 			"bays at an alley", "windows over an alley"]:
 		t.check(met.get(kind, 0) > 0, "the sweep met %s (%d)" % [kind, met.get(kind, 0)])
+
+## What tells a public building's front from the six others: its entrance, or what stands on its ledge, or neither.
+static func _look_of(front: FrontReads) -> String:
+	for sign_of: String in ["entrance_", "gargoyle", "head_", "lion"]:
+		var found := front.parts_named([sign_of])
+		if not found.is_empty():
+			return String(found[0].name) if sign_of == "entrance_" else sign_of
+	return "portico"
+
+## Whether it is the big building over two blocks, which keeps its portico and is dealt no look.
+static func _stands_on_two_blocks(building: Building, map: CityMap) -> bool:
+	return map.big_building_pairs().any(func(pair: Rect2i) -> bool:
+		return map.lattice().blocks_rect(pair) == building.lot_rect())
 
 static func _count(met: Dictionary, kind: String) -> void:
 	met[kind] = met.get(kind, 0) + 1
@@ -734,7 +755,7 @@ func _faults_of_a_front(building: Building, front: FrontReads, map: CityMap, sta
 				_count(met, "windows over a roof")
 			if shows != (level * FrontGrid.FLOOR_TILES >= from):
 				wrong.append("%s bay %d floor %d behind a roof up to row %d" % [building.lot_rect(), bay, level, from])
-	var ways_in := front.doors().size() + front.shops().size() + front.porticos().size()
+	var ways_in := front.doors().size() + front.shops().size() + front.public_ways_in().size()
 	if open == 0:
 		_count(met, "wholly covered" if cover.has(true) else "none before it")
 		if ways_in > 0:

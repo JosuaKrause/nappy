@@ -29,6 +29,10 @@ const SMALL_HORNS := 0.6
 ## The fewest bays of a front with heads on piers, with corner stones or with a big relief: beside the way in's two
 ## there is one on each side.
 const _LEAST_BAYS := 4
+## No bay and floor.
+const _NOWHERE := Vector2i(-1, -1)
+## How far under the roof's last row the picture of the notched edge's corner ends.
+const _CORNER_REACHES := 24.0
 
 const _RELIEFS: Dictionary[Look, CityKit.Relief] = {
 	Look.OX: CityKit.Relief.OX, Look.EAGLE: CityKit.Relief.EAGLE, Look.LION: CityKit.Relief.WREATHS,
@@ -50,12 +54,9 @@ var _corners := false
 var _line := CityKit.StoneStrip.CORNICE
 var _surrounds: Dictionary[Vector2i, CityKit.Surround] = {}
 var _big_relief := CityKit.BayRelief.HORNS_OF_PLENTY
-var _big_relief_at := NOWHERE
-var _figure_east_of := NOWHERE
-var _horns_over := NOWHERE
-
-## No bay and floor.
-const NOWHERE := Vector2i(-1, -1)
+var _big_relief_at := _NOWHERE
+var _figure_east_of := _NOWHERE
+var _horns_over := _NOWHERE
 
 ## The front of a building `width` px wide with `floors` floors, divided by `grid`, whose way in takes the bays `way_in`
 ## and the one after it, as `look` and the building's own `roll` have it. `is_open` says of a bay whether it is a front's,
@@ -150,17 +151,17 @@ func _roll_the_reliefs(rng: RandomNumberGenerator) -> void:
 		var at := Vector2i(bay, 1)
 		if big:
 			var beside_corners := _corners and _stone_floors > 1 and (bay == 0 or bay == bays - 1)
-			if _floors > 1 and bays >= _LEAST_BAYS and not beside_corners and _big_relief_at == NOWHERE:
+			if _floors > 1 and bays >= _LEAST_BAYS and not beside_corners and _big_relief_at == _NOWHERE:
 				_big_relief_at = at
 				_big_relief = CityKit.BayRelief.HORNS_OF_PLENTY if rng.randf() < 0.5 else CityKit.BayRelief.WINGED_FIGURE
 				_surrounds.erase(at)
 			continue
-		if horns and _horns_over == NOWHERE:
+		if horns and _horns_over == _NOWHERE:
 			for level in range(_stone_floors, _floors - 1):
 				if not _surrounds.has(Vector2i(bay, level)) and not _surrounds.has(Vector2i(bay, level + 1)):
 					_horns_over = Vector2i(bay, level)
 					break
-		if figure and _figure_east_of == NOWHERE and bay + 1 < bays and _is_open[bay + 1] and not _is_the_way_in(bay + 1):
+		if figure and _figure_east_of == _NOWHERE and bay + 1 < bays and _is_open[bay + 1] and not _is_the_way_in(bay + 1):
 			for level in range(1, _floors):
 				if not _surrounds.has(Vector2i(bay, level)) and not _surrounds.has(Vector2i(bay + 1, level)):
 					_figure_east_of = Vector2i(bay, level)
@@ -255,11 +256,11 @@ func in_the_wall(burnt: bool) -> Array[HouseFront.Laid]:
 		for level in range(1, _floors):
 			for line in _beside_the_way_in():
 				_add(found, CityKit.pier(level == 1, burnt), line, level)
-	if _big_relief_at != NOWHERE:
+	if _big_relief_at != _NOWHERE:
 		_add(found, CityKit.bay_relief(_big_relief, burnt), _big_relief_at.x, _big_relief_at.y)
-	if _figure_east_of != NOWHERE:
+	if _figure_east_of != _NOWHERE:
 		_add(found, CityKit.small_relief(CityKit.BayRelief.WINGED_FIGURE, burnt), _figure_east_of.x + 1, _figure_east_of.y)
-	if _horns_over != NOWHERE:
+	if _horns_over != _NOWHERE:
 		_add(found, CityKit.small_relief(CityKit.BayRelief.HORNS_OF_PLENTY, burnt), _horns_over.x, _horns_over.y,
 				CityKit.window(CityKit.WindowLook.DARK_BLIND, _horns_over.y == 0).horns_place())
 	return found
@@ -304,26 +305,24 @@ func _add(found: Array[HouseFront.Laid], part: CityKit.Part, bay: int, level: in
 ## front's foot: its two sides from the wall's head up to the corners, then the back with a corner at each end.
 func round_the_roof(head: float, end: float, burnt: bool) -> Array[HouseFront.Laid]:
 	var found: Array[HouseFront.Laid] = []
-	var tile := float(Tuning.TILE_SIZE)
+	# A piece of the edge is half a bay long each way.
+	var piece := CityKit.HALF_BAY
 	var sides_end := end + _CORNER_REACHES
-	var east := _width - tile
+	var east := _width - piece
 	var at := head
 	while at > sides_end:
-		var height := minf(tile, at - sides_end)
+		var height := minf(piece, at - sides_end)
 		for side: Vector2 in [Vector2(CityKit.RoofEdge.WEST, 0.0), Vector2(CityKit.RoofEdge.EAST, east)]:
 			found.append(HouseFront.Laid.new(CityKit.round_the_roof(int(side.x) as CityKit.RoofEdge, burnt),
 					Vector2(side.y, at), Vector2(0.0, _width), Color.WHITE, height))
-		at -= tile
-	var x := tile
+		at -= piece
+	var x := piece
 	while x < east:
 		found.append(HouseFront.Laid.new(CityKit.round_the_roof(CityKit.RoofEdge.BACK, burnt), Vector2(x, end),
 				Vector2(0.0, east)))
-		x += tile
+		x += piece
 	found.append(HouseFront.Laid.new(CityKit.round_the_roof(CityKit.RoofEdge.CORNER_WEST, burnt), Vector2(0.0, end),
 			Vector2(0.0, _width)))
 	found.append(HouseFront.Laid.new(CityKit.round_the_roof(CityKit.RoofEdge.CORNER_EAST, burnt), Vector2(east, end),
 			Vector2(0.0, _width)))
 	return found
-
-## How far under the roof's last row a corner's picture ends.
-const _CORNER_REACHES := 24.0

@@ -205,6 +205,12 @@ func shops() -> Dictionary[int, String]:
 func porticos() -> Dictionary[int, String]:
 	return _by_bay("portico")
 
+## The way into a public building, a portico or an entrance of stone (`PublicFront`), by the first of its bays: one or none.
+func public_ways_in() -> Dictionary[int, String]:
+	var found := porticos()
+	found.merge(_by_bay("entrance_"))
+	return found
+
 ## The fire escapes by their first bay, each its pieces from the lowest landing up.
 func escapes() -> Dictionary[int, Array]:
 	var found: Dictionary[int, Array] = {}

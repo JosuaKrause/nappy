@@ -35,6 +35,7 @@ func run(t: TestRunner) -> void:
 	_test_no_tall_flame_runs_into_the_hole_in_the_roof(t)
 	_test_a_window_left_out_does_not_burn(t)
 	_test_each_way_in_burns_where_it_stands(t)
+	_test_a_front_of_stone_burns_in_loops_of_its_own(t)
 	_test_the_loops_run_round_and_out_of_step(t)
 
 ## A front `bays` wide and `floors` high under `roof` rows of roof, with a window in every bay of every floor but
@@ -373,6 +374,30 @@ func _test_each_way_in_burns_where_it_stands(t: TestRunner) -> void:
 		t.check(places == wanted[1], "the %s burns where it stands (%s)" % [wanted[0], places])
 	var two := _pieces(fire, "shop")
 	t.check(two[0].picture_at(0) != two[1].picture_at(0), "two shops burn out of step")
+
+## A window in heavy stone burns in the loops with no frame, behind bars on the ground floor, and those beside it in the
+## plain ones; and in a public building's entrance burns its own hall, on its ground point, and no porch.
+func _test_a_front_of_stone_burns_in_loops_of_its_own(t: TestRunner) -> void:
+	var in_stone: Array[Vector2i] = [Vector2i(1, 0), Vector2i(2, 1)]
+	for which: CityKit.Entrance in CityKit.Entrance.values():
+		var at := Vector2(192.0, 0.0)
+		var fire := BuildingFire.new(_front(6, 2).with_windows_in_stone(in_stone).with_a_stone_entrance(which, at))
+		for piece in _pieces(fire, "window"):
+			var cell := _cell(piece)
+			var ground := cell.y == 0
+			var opening := (KitFire.Opening.BARRED_IN_STONE if ground else KitFire.Opening.IN_STONE) if cell in in_stone \
+					else KitFire.Opening.BARRED if ground else KitFire.Opening.PLAIN
+			var loops := KitFire.Flame.values().map(func(flame: KitFire.Flame) -> String:
+				return _name_of(KitFire.window(opening, flame)))
+			t.check(_named(piece) in loops, "%s burns in one of %s (%s)" % [cell, loops, _named(piece)])
+		var hall := KitFire.entrance(which)
+		var halls := _pieces(fire, _name_of(hall))
+		t.check(halls.size() == 1 and halls[0].rect().position + hall.ground_point() == at,
+				"entrance %d burns once, where it stands (%d)" % [which, halls.size()])
+		t.check(_pieces(fire, "porch").is_empty(), "and no portico's porch does")
+
+static func _name_of(loop: KitFire.Loop) -> String:
+	return String(loop.picture(0)).get_file().rsplit("_", true, 1)[0]
 
 ## A loop goes on from its last picture into its first, the fire shows a new one ten times a second, no
 ## two windows beside each other show the same one, and the smoke rolls at half the pace.

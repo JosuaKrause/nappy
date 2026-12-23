@@ -6,7 +6,8 @@ extends RefCounted
 ## house in front draws its own roof up the wall instead (`Building.extend_roof_over()`), as far as it is high
 ## (`Building.rows_up_the_wall_of()`), and its roof furniture may stand on that part. Where an alley lies before a
 ## column (`Building.stand_at_an_alley()`) the wall is plain. And what a front has by its own
-## rolls: a fire escape or two, its pots, and none on her block.
+## rolls: a fire escape or two, its pots, and none on her block. A public building has the front it is handed
+## (`Building.wear()`); what of stone each of them is, is `tests/test_public_front.gd`'s.
 ##
 ## What stands in each bay of a front in the open, its windows, its sheets and what burns on it are
 ## `tests/test_front_grid_readers.gd`'s, and in what order the parts are laid is `tests/test_house_front.gd`'s.
@@ -27,6 +28,9 @@ func run(t: TestRunner) -> void:
 	await _test_what_a_front_has_stands_only_in_the_open(t)
 	await _test_a_fully_covered_front_has_nothing_on_it(t)
 	await _test_a_covered_portico_gives_way_to_a_door(t)
+	await _test_a_public_building_wears_the_look_it_is_handed(t)
+	_test_a_window_in_stone_keeps_to_its_opening(t)
+	_test_only_a_public_building_with_its_way_in_open_may_wear_stone(t)
 	await _test_a_wall_is_plain_along_an_alley_and_a_front_beside_it(t)
 	await _test_a_lot_laid_over_a_street_is_covered_edge_to_edge(t)
 	await _test_a_courts_edge_has_its_lip_along_all_of_it(t)
@@ -203,6 +207,77 @@ func _test_a_covered_portico_gives_way_to_a_door(t: TestRunner) -> void:
 	t.check(front.porticos().is_empty() and front.doors().size() == 1 and not front.doors().has(at[0]),
 			"with a bay of it covered there is a door in another (%s, %s)" % [front.porticos(), front.doors()])
 	behind.free()
+
+## A public building of five bays and `floors` floors that wears `look`, its rolls by `at`.
+static func _new_public_building(t: TestRunner, look: PublicFront.Look, floors: int, at: Vector2) -> Building:
+	var building := _new_building(t, GameEnums.BlockPurpose.CIVIC, Vector2(10, 9) * Building.TILE,
+			floors * CityKit.FLOOR, false, at)
+	building.wear(look)
+	return building
+
+## The way in that is drawn is the one its look has, whole and burnt, and the same one is told to the fire.
+func _test_a_public_building_wears_the_look_it_is_handed(t: TestRunner) -> void:
+	var ways_in: Dictionary[PublicFront.Look, String] = {PublicFront.Look.VASE: "entrance_vase",
+			PublicFront.Look.FRAMED: "entrance_framed", PublicFront.Look.FACE: "entrance_face"}
+	for look: PublicFront.Look in PublicFront.Look.values():
+		var building := _new_public_building(t, look, 3, Vector2.ZERO)
+		var wanted: String = ways_in.get(look, "portico")
+		for burnt: bool in [false, true]:
+			if burnt:
+				building.show_condition(Building.Condition.BURNT)
+			var name := wanted + ("_burnt" if burnt else "")
+			var front: FrontReads = await _see(t, building)
+			var drawn := front.parts_named([wanted]).map(func(part: Dictionary) -> String: return part.name)
+			t.check(drawn == [name], "look %d has one %s (%s)" % [look, name, drawn])
+		building.show_condition(Building.Condition.LIVED_IN)
+		var told := building.facade()
+		t.check((told.stone_entrance() != Vector2.INF) == ways_in.has(look)
+				and (told.portico() != Vector2.INF) != ways_in.has(look), "the fire is told of look %d's way in" % look)
+		building.free()
+
+## In heavy stone, over an entrance and beside a corner's stones there is a window with nothing that stands out of its
+## opening, on any day and in the dark: no flowers, machine, balcony or boards, which are wider than it.
+func _test_a_window_in_stone_keeps_to_its_opening(t: TestRunner) -> void:
+	var looked_at := 0
+	for look: PublicFront.Look in [PublicFront.Look.VASE, PublicFront.Look.FRAMED, PublicFront.Look.FACE]:
+		for i in 25:
+			var building := _new_public_building(t, look, 2 + i % 2, Vector2(i * 401.0, i * 293.0))
+			for day: int in [1, 13]:
+				building.show_day(day)
+				building.switch_power(day == 1 or i % 3 > 0)
+				var stone := building.facade()
+				var plain := _pictures_of_plain_windows()
+				for laid in building.front().laid():
+					var name := String(laid.part().picture()).get_file()
+					var cell := Vector2i(roundi(laid.at().x / CityKit.BAY - 0.25), roundi(-laid.at().y / CityKit.FLOOR))
+					if name.begins_with("window") and stone.has_a_window_in_stone(cell):
+						looked_at += 1
+						t.check(name in plain, "%s in stone at %s on day %d keeps to its opening" % [name, cell, day])
+			building.free()
+	t.check(looked_at > 300, "there were windows in stone to look at (%d)" % looked_at)
+
+static func _pictures_of_plain_windows() -> Array[String]:
+	var names: Array[String] = []
+	for look: CityKit.WindowLook in CityKit.WindowLook.values():
+		if CityKit.stands_in_a_surround(look):
+			for on_the_ground: bool in [false, true]:
+				if not on_the_ground or CityKit.has_bars(look):
+					names.append(String(CityKit.window(look, on_the_ground).picture()).get_file())
+	return names
+
+## A house has no stone to choose from, nor has a public building whose way in stands behind another house.
+func _test_only_a_public_building_with_its_way_in_open_may_wear_stone(t: TestRunner) -> void:
+	var size := Vector2(10, 9) * Building.TILE
+	var covered: Array[bool] = []
+	covered.resize(10)
+	covered.fill(true)
+	var open := _new_building(t, GameEnums.BlockPurpose.CIVIC, size, 3 * CityKit.FLOOR)
+	var house := _new_building(t, GameEnums.BlockPurpose.RESIDENTIAL, size, 3 * CityKit.FLOOR)
+	var behind := _new_building(t, GameEnums.BlockPurpose.CIVIC, size, 3 * CityKit.FLOOR, false, Vector2.ZERO, covered)
+	t.check(open.looks_it_may_wear().size() == PublicFront.Look.size(), "one in the open may wear all of them")
+	t.check(house.looks_it_may_wear().is_empty() and behind.looks_it_may_wear().is_empty(), "the two others none")
+	for building: Building in [open, house, behind]:
+		building.free()
 
 ## **A wall is plain along an alley, bay by bay** (inbox #2699: "alleyways wouldn't have doors... or windows?"): in a
 ## bay with an alley before any of its columns the ground floor has nothing, no sheet either, and the floors over it
