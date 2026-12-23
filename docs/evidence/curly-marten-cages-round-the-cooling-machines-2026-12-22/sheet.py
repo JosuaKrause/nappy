@@ -4,15 +4,15 @@ the cages beside their photographs.
     uv run python sheet.py [--parts DIR] [--out DIR]
 
 Run from the root of the repository. The parts are read from `art/illustrated/house-fronts/`, and from `--parts` first
-where it has them; `gray-wire/` beside this file has the mesh with gray wire, which the game does not have, `models/`
-the models as `cages.py --models` renders and measures them, and `every-21-cm/` the set before them, with a level bar every
-21 cm. It writes `models-as-on-the-photographs.png`, each model beside its photograph, from the side, from straight in
-front, in section, and the set with more bars from the side; `mesh-wire.png`, the mesh with
-black and with gray wire, five times as large and at the game's size;
-`cages.png`, each kind at the game's size and four times as large, by day and with its lamp on; `beside.png`, each cage
-beside a cut-out of the photograph it is after, from `docs/reference/`;
-`burnt.png`, the machines through the wall of a burnt house between its charred windows; and `fronts.png` with
-`fronts-large.png`, four houses at the game's size and twice as large. Nothing here is a capture of the game.
+where it has them; `models/` beside this file has the models as `cages.py --models` renders and measures them, and
+`every-21-cm/` the set before them, with a level bar every 21 cm. It writes `game-pictures-from-the-models.png`, each cage
+as photograph, as model from the side and as the game's picture beside a barred window on three walls, at its size and
+three times as large, then twelve times with a tick at each level bar, placed from `models/sections.json`; `models-as-on-the-photographs.png`, each model beside its photograph, from the side, from straight in
+front, in section, and the set with more bars from the side; `cages.png`, each kind at the game's size and four times as
+large, by day and with its lamp on; `beside.png`, each cage beside a cut-out of the photograph it is after, from
+`docs/reference/`; `burnt.png`, the machines through the wall of a burnt house between its charred windows; and
+`fronts.png` with `fronts-large.png`, four houses at the game's size and twice as large. Nothing here is a capture of the
+game.
 """
 
 import argparse
@@ -208,6 +208,7 @@ def compared(rows, heads):
 
 
 CM = 4  # a length of the model is so many centimeters
+PITCH = 40  # how far the camera of the fronts looks down, in degrees
 RED_BAR = (178, 58, 53)  # a level bar in a section
 
 
@@ -302,17 +303,65 @@ def in_few_colors(picture):
     return picture.quantize(palette=chosen, dither=Image.Dither.NONE)
 
 
-def wires(parts):
-    """The mesh with its wire in black, as the game has it, and in the gray of the bars."""
-    rows = []
-    for light, barred, color, line in (
-        ("dark", "dark_cat", RED, "By day: where does one still see the diamonds?"),
-        ("lit", "lit_books", YELLOW, "With the lamp on"),
-    ):
-        name, plain = f"window_{light}_cooler_mesh", parts.picture(f"window_{barred}_bars")
-        gray = Image.open(HERE / f"gray-wire/{name}.png").convert("RGBA")
-        rows.append((line, [on_one_house(parts, plain, caged, color) for caged in (parts.picture(name), gray)]))
-    return compared(rows, ("Black wire in a gray frame (the one installed)", "Gray wire, a little thicker, and a darker machine behind it"))
+# What `bars.py` finds of the level bars at the game's size, said over each cage's row.
+AT_THE_GAMES_SIZE = {
+    "box": "Faint: the bar where the flat bars meet the box, the one across its top and the one at its front's upper edge"
+    " (each over two rows, before the white machine).",
+    "mesh": "The diamonds become a checker of pixels, and the machine behind them is hard to make out. The screen's bar reads.",
+    "belly": "All but gone: the third level bar, before the machine. The first two are faint, each over two rows.",
+}
+
+
+def marked(parts, kind, times=12):
+    """A caged window so many times as large, with a tick at both sides where each of its level bars falls in the picture."""
+    place = json.loads((FAMILY / "places.json").read_text(encoding="utf-8"))[f"window_dark_cooler_{kind}"]
+    _x, top, _wide, high = place["openings"][0]
+    sill = place["ground_point"][1] + top + high  # the row of the window's foot
+    cos, sin = math.cos(math.radians(PITCH)), math.sin(math.radians(PITCH))
+    window = on_a_wall(parts, parts.picture(f"window_dark_cooler_{kind}"), YELLOW, 1)
+    west, head = 17, 10
+    made = window.crop((west, head, BAY - west, 62)).resize(((BAY - 2 * west) * times, (62 - head) * times),
+                                                           Image.Resampling.NEAREST).convert("RGB")  # fmt: skip
+    draw = ImageDraw.Draw(made)
+    sections = json.loads((HERE / "models/sections.json").read_text(encoding="utf-8"))
+    for z, out in sections[kind]["level"]:
+        y = (sill - (z * cos - out * sin) - head) * times
+        for x in (0, made.width - 22):
+            draw.rectangle((x, y - 2, x + 22, y + 2), fill=RED_BAR)
+    return made
+
+
+def in_the_game(parts):
+    """Each cage as its photograph, as its model from the side, and as the game has it: beside a plain barred window of its
+    house on three walls, three times as large and at the game's size."""
+    font, rows = ImageFont.load_default(size=16), []
+    walls = (RED, YELLOW, BROWN)
+    plain = parts.picture("window_dark_cat_bars")
+    high = len(walls) * 210 + (len(walls) - 1) * 8
+    for (kind, title), (_title, photograph, box, *_rest) in zip(KINDS, AFTER, strict=False):
+        cut = Image.open(PHOTOGRAPHS / f"ac-cage-{photograph}-01.jpg").convert("RGB").crop(box)
+        cut = cut.resize((round(cut.width * high / cut.height), high), Image.Resampling.LANCZOS)
+        model = Image.open(HERE / f"models/side_{kind}.png").convert("RGB").crop((76, 0, 436, 512))
+        model = model.resize((round(360 * high / 512), high), Image.Resampling.LANCZOS)
+        pairs = [on_one_house(parts, plain, parts.picture(f"window_dark_cooler_{kind}"), color, 3) for color in walls]
+        game = Image.new("RGB", (pairs[0].width, high), PAPER)
+        for k, pair in enumerate(pairs):
+            game.paste(pair, (0, k * 218))
+        rows.append((f"{title[0].upper()}{title[1:]}. {AT_THE_GAMES_SIZE[kind]}", [cut, model, game, marked(parts, kind)]))
+    wide = [max(pictures[k].width for _title, pictures in rows) for k in range(4)]
+    heads = ("The photograph", "The model from the side", "In the game, three times as large and at its size (right)",
+             "Twelve times, a tick per level bar")  # fmt: skip
+    made = Image.new("RGB", (sum(wide) + 16 * 5, 34 + len(rows) * (high + 40)), PAPER)
+    draw = ImageDraw.Draw(made)
+    for n, (title, pictures) in enumerate(rows):
+        y = 34 + n * (high + 40)
+        draw.text((16, y + 4), title, fill=INK, font=font)
+        for k, picture in enumerate(pictures):
+            x = 16 + sum(wide[:k]) + 16 * k
+            if n == 0:
+                draw.text((x, 8), heads[k], fill=INK, font=font)
+            made.paste(picture, (x, y + 28))
+    return made
 
 
 def charred(parts):
@@ -339,8 +388,8 @@ def main():
     options = parser.parse_args()
     parts = Parts(options.parts)
     options.out.mkdir(parents=True, exist_ok=True)
+    in_few_colors(in_the_game(parts)).save(options.out / "game-pictures-from-the-models.png", optimize=True)
     in_few_colors(models()).save(options.out / "models-as-on-the-photographs.png", optimize=True)
-    wires(parts).save(options.out / "mesh-wire.png", optimize=True)
     cages(parts).save(options.out / "cages.png", optimize=True)
     beside(parts).save(options.out / "beside.png", optimize=True)
     charred(parts).save(options.out / "burnt.png", optimize=True)

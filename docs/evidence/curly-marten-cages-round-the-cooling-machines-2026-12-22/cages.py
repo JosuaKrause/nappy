@@ -5,7 +5,7 @@ Run by Blender, with no window and nothing installed beside it, from the root of
 
     blender --background --factory-startup --threads 8 --python-exit-code 1 \
         --python cages.py -- --out DIR [--only NAME ...] [--samples N] [--card]
-        [--gray-wire] [--models]
+        [--models]
 
 The wall, the stone, the camera and the light are those of `azure-lynx-all-the-fronts-2026-12-19`, run from there and
 changed in nothing. DIR gets NAME.png at the game's size, on the canvas every window has. The cages are modelled after the
@@ -45,14 +45,13 @@ TALL = 15.6  # how high a box is
 DEEP = OUT - 2.0  # how far out of the wall a caged machine stands
 UPRIGHT, LEVEL = 1.0, 0.6  # half the thickness of an upright bar and of a level one, as the house's other bars have them
 DIAMOND = (2.4, 3.8)  # how wide and how high the diamonds of a mesh are, on every face
+WIRE = 0.3  # half the thickness of its wire
 SLAT = 2.6108  # from one slat of a machine's grille to the next
 
 
 class CooledWindow(houses.Window):
     """A window with a machine in it. `cage` is None or the name of a method that sets one round it: with it goes where
     in the window the machine stands."""
-
-    WIRE = BLACK  # of the mesh
 
     def __init__(self, scene, middle, floor, lit, cage):
         self.cage_kind = cage
@@ -109,8 +108,8 @@ class CooledWindow(houses.Window):
         scene, x, half, (z0, z1, out), opening = self.scene, self.at, self.half, self.body, self.WIDE / 2 - 1.1
         y = -out
         case, grille = BRIGHT if self.cage_kind else (CASE, GRILLE)
-        if self.cage_kind == "mesh":  # black wire shows before a gray grille, gray wire before a dark one alone
-            grille = GRILLE if self.WIRE == BLACK else GAP
+        if self.cage_kind == "mesh":  # behind the black wire of the mesh the grille is as gray as on an upper floor
+            grille = GRILLE
         scene.thing(4, 2)
         scene.frame(x - half, x + half, z0, z1 - 0.5, y, y + 1.6, (2.0, 2.0, 1.4, 2.6), case, 0.15)
         scene.box((x - half, y + 1.6, z0), (x + half, 4.2, z1 - 0.5), case)
@@ -229,7 +228,7 @@ class CooledWindow(houses.Window):
         """Mesh of iron drawn out into diamonds, in the flat that `along` and `rise` span from the corner `at`. The
         diamonds are the same on every face. `begun` is how much of the mesh, along
         and up, lies before that corner, on the faces it has come round from."""
-        long, high, thick = math.hypot(*along), math.hypot(*rise), 0.3 if self.WIRE == BLACK else 0.4
+        long, high = math.hypot(*along), math.hypot(*rise)
         steep = DIAMOND[0] / DIAMOND[1]  # so far aside for each step up
 
         def point(u, v):
@@ -244,7 +243,7 @@ class CooledWindow(houses.Window):
                 a, b = max(0.0, ends[0]), min(high, ends[1])
                 if b - a > 0.2:
                     self.scene.thing(0, 0)
-                    self.scene.tube([point(k * DIAMOND[0] - first + way * steep * v, v) for v in (a, b)], thick, self.WIRE, 5)
+                    self.scene.tube([point(k * DIAMOND[0] - first + way * steep * v, v) for v in (a, b)], WIRE, BLACK, 5)
 
 
 def evenly(path, count):
@@ -380,7 +379,6 @@ def main():
     parser.add_argument("--only", nargs="*", help="these pictures alone")
     parser.add_argument("--samples", type=int, default=24, help="rays of light to a fine pixel")
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
-    parser.add_argument("--gray-wire", action="store_true", help="the mesh in its frame's gray, which the game has not")
     parser.add_argument("--models", action="store_true", help="the three cages alone, large, from the side and from straight in front")
     parser.add_argument("--fine", type=Path, help="a folder for the same eight times finer")
     options = parser.parse_args(argv)
@@ -396,8 +394,6 @@ def main():
         sections = json.dumps({cage: told(cage) for cage in CAGES}, indent=1)
         (options.out / "sections.json").write_text(sections + "\n", encoding="utf-8")
         return
-    if options.gray_wire:
-        CooledWindow.WIRE = houses.BARS
     for folder in (options.out, options.fine):
         if folder:
             folder.mkdir(parents=True, exist_ok=True)
