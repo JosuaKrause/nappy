@@ -183,7 +183,7 @@ var _nearby: NearbyPlans = null
 ## The box round each of the walk's plans, for a director with no siting (a rig's walk): the siting's own
 ## where there is one (`_plan_boxes()`), so the day holds one reading of the plans' boxes.
 var _own_boxes := PlanBoxes.new()
-## Where today's region-door bodies stand — a hut, a boom or an alley post. Read off the day's own
+## Where today's region-door bodies stand — a hut or a boom. Read off the day's own
 ## plan in `start_day()` below, so the director needs no second channel to the region plan, and
 ## used by `due()` to refuse a siting whose path would run through a door's own clear ground. Empty
 ## on every day before `Tuning.REGION_WALL_FIRST_DAY`.

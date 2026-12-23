@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_a_row_a_mark_rigs_is_laid_just_ahead_out_of_her_view(t)
 	_test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t)
 	_test_her_path_reaches_the_far_sidewalk_of_the_widest_street(t)
+	_test_a_row_a_mark_rigs_passes_over_a_place_she_would_walk_past_unseen(t)
 	_test_a_row_a_mark_rigs_waits_where_nothing_just_ahead_is_out_of_her_view(t)
 	_test_a_days_start_has_the_judge_do_what_its_first_ask_would(t)
 
@@ -592,6 +593,26 @@ func _test_a_row_a_mark_rigs_passes_over_a_side_street_of_her_branch(t: TestRunn
 	rig.siting.end_look()
 	t.check(laid and _asked(rig.judge) == [ahead],
 			"the location up the side street is never offered, and the man is laid on her line (%s)"
+			% [_asked(rig.judge)])
+
+## **A place her view never reaches as she walks past it is not on her way**: her view ends 180 px below
+## her, so along the screen a far sidewalk 192 px or more below her line is out of it the whole way, though
+## her path reaches it; the man is laid on the place behind it that she walks up to.
+func _test_a_row_a_mark_rigs_passes_over_a_place_she_would_walk_past_unseen(t: TestRunner) -> void:
+	var rig := _rig(5, 40)
+	var below := _location(24, ROW_Y + 6)
+	for y in range(below.tiles().position.y, below.tiles().end.y):
+		for x in range(below.tiles().position.x, below.tiles().end.x):
+			rig.ground.set_of_tiles[Vector2i(x, y)] = 1
+	var ahead := _location(28, ROW_Y)
+	rig.locations.table = [below, ahead] as Array[Location]
+	var man := _unplaced("homeless_yeller")
+	rig.walk.set_plans([man] as Array[EventPlan])
+	rig.siting.begin_look(_her(), Vector2.RIGHT)
+	var laid := rig.siting.lay_just_ahead(man)
+	rig.siting.end_look()
+	t.check(laid and _asked(rig.judge) == [ahead],
+			"the place below her view is never offered, and the man is laid where she sees him (%s)"
 			% [_asked(rig.judge)])
 
 ## **Where nothing just ahead of her is out of her view, it waits and says so**: a location in her

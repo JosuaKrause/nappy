@@ -631,8 +631,8 @@ func _bring_the_column(def: EventDef, place: Vector2, lane_x: float, going: floa
 ## station is made for him**: a closure or a body shut on his way has him given a way again from where
 ## he stands, over the ground as it is then and at a bounded cost (`StationWay.way_from()`); where
 ## none reaches the door he walks as far as the way reaches and leaves as a route that ran out leaves
-## (`EventInstance._be_done()`). He keeps off the carriageway wherever a sidewalk or crossing way
-## exists, and he queues at a checkpoint's hut as a walker does (`EventDoorQueue`).
+## (`EventInstance._be_done()`). A carriageway tile costs him `StationWay.ROAD_COST` tiles of any
+## other ground, so he keeps to sidewalks and crossings unless the way round is far longer, and he queues at a checkpoint's hut as a walker does (`EventDoorQueue`).
 ##
 ## **Which side of her door he comes out on** is the coin flip between the two directions along her
 ## street the happenings' stream has always drawn here, and **the units along that street draw as they
@@ -669,9 +669,9 @@ func _send_the_neighbor_to_work() -> EventInstance:
 	instance.go_in_at(station_way, _events.door_holds())
 	var walk := 0.0
 	for k in way.size() - 1:
-		walk += way[k].distance_to(way[k + 1])
+		walk += _map.ground_rule().travel().length(way[k + 1] - way[k])
 	trace.note("contact", "the neighbor leaves for work, %d tiles of walk %s" % [
-			roundi(walk / _map.lattice().sizes().mean_tile_px()),
+			roundi(walk / _map.mean_tile_of_walk()),
 			"to the station door" if station_way.reaches_the_door() \
 			else "ending short of the station door"])
 	return instance

@@ -187,6 +187,13 @@ func _tiles_on(walks: PackedVector2Array) -> int:
 func _fewest_road_tiles(from: Vector2, mover: Mover) -> int:
 	return _least_of(from, mover, 1, 0)
 
+## The length in tiles of the shortest way from `from` to the door's pavement that steps on no
+## carriageway tile, asked only where one reaches it.
+func _way_round(from: Vector2, mover: Mover) -> int:
+	# Priced past any way's length, so that the least cost takes the fewest carriageway tiles first.
+	const PAST_ANY_WAY := 1000000
+	return _least_of(from, mover, PAST_ANY_WAY, 1) % PAST_ANY_WAY
+
 ## The least any way from `from` to the door's pavement costs, over the ground the figure may stand on
 ## now, where a carriageway tile costs `on_the_road` and any other `elsewhere`, or -1 where no way
 ## reaches it.
@@ -329,9 +336,10 @@ func _test_a_station_door_no_way_reaches_has_him_leave_as_a_route_that_ran_out(t
 	t.check(kept_walking.is_empty(), "and the walk ends where the way does, leaving (still walking in %s)"
 			% [kept_walking])
 
-## **He keeps off the carriageway wherever a way of sidewalks, crossings and open ground reaches the
-## door**, and where none does the way takes a carriageway tile only at the fewest the ground leaves.
-## Asked of the way he is given at the dawn, on cities with a body on a door tile and without.
+## **A carriageway tile costs him `StationWay.ROAD_COST` tiles of any other ground**: he walks one only
+## where every way of sidewalks, crossings and open ground to the door costs more than the way he is
+## given, and where no such way reaches the door he takes the fewest carriageway tiles the ground
+## leaves. Asked of the way he is given at the dawn, on cities with a body on a door tile and without.
 func _test_he_keeps_off_the_carriageway_where_a_way_of_sidewalks_reaches_the_door(t: TestRunner) -> void:
 	var walked_the_road: Array[int] = []
 	var more_than_fewest: Array[int] = []
@@ -343,14 +351,16 @@ func _test_he_keeps_off_the_carriageway_where_a_way_of_sidewalks_reaches_the_doo
 			_free_the_directors()
 			continue
 		var on_the_road := _road_tiles_on(walker.walks())
-		var fewest := _fewest_road_tiles(walker.walks()[0], EventInstance.mover_for(walker.row()))
-		if fewest == 0 and on_the_road > 0:
+		var mover := EventInstance.mover_for(walker.row())
+		var fewest := _fewest_road_tiles(walker.walks()[0], mover)
+		var cost := _tiles_on(walker.walks()) + on_the_road * (StationWay.ROAD_COST - 1)
+		if fewest == 0 and on_the_road > 0 and _way_round(walker.walks()[0], mover) <= cost:
 			walked_the_road.append(case[0])
 		if fewest > 0 and on_the_road > fewest:
 			more_than_fewest.append(case[0])
 		_free_the_directors()
 	t.check(without.is_empty(), "a way is laid in every one of the road cases (none in %s)" % [without])
-	t.check(walked_the_road.is_empty(), "no carriageway tile is walked where sidewalks reach the door (in %s)"
+	t.check(walked_the_road.is_empty(), "no carriageway tile is walked where a way without one costs no more (in %s)"
 			% [walked_the_road])
 	t.check(more_than_fewest.is_empty(), "and where they do not, no more carriageway than the ground needs (in %s)"
 			% [more_than_fewest])
@@ -458,13 +468,12 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 	t.check(not_in.is_empty(), "and comes out the far side and goes in at the door while a way to it is left (not in %s)" % [not_in])
 
 ## **A real day-9 door holds him only where it holds a walker**: the huts of the day's region plan,
-## made as the crowd makes them (a hut for each door body that detains, an alley door's guards at the
-## alley mouths among them), are handed in, and wherever he is hidden for a hold the hut stands in a
-## corridor across his line, as the crowd's walkers' own test asks. A guard at an alley mouth, which
-## stops nobody walking past it on the street outside, never holds him; and he still goes in at the
-## station's door. Seeds 15, 19, 25, 28 and 30 have such guards beside his way.
+## made as the crowd makes them (a hut for each door body that detains), are handed in, and wherever
+## he is hidden for a hold the hut stands in a corridor across his line, as the crowd's walkers' own
+## test asks; and he still goes in at the station's door, or leaves where no way to it is left
+## (`_ended_as_it_may()`).
 func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestRunner) -> void:
-	var at_a_mouth: Array[int] = []
+	var off_a_corridor: Array[int] = []
 	var not_in: Array[int] = []
 	var held_at_a_corridor_hut := 0
 	for seed_value: int in [15, 19, 25, 28, 30]:
@@ -476,8 +485,13 @@ func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestR
 		RunCity.events(_city).door_holds().use(func() -> Array[WalkerDoorHold]: return huts)
 		var time := 0.0
 		var was_hidden := false
+		var stood := Vector2.INF
 		while time < LONGEST_WALK and not walker.is_gone():
+			var before := walker.global_position
 			walker.step(0.1)
+			if walker.is_gone() or walker.is_on_its_way_out():
+				stood = before
+				break
 			time += 0.1
 			var hidden := not walker.visible
 			if hidden and not was_hidden:
@@ -486,16 +500,17 @@ func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestR
 				var across := walker.global_position.x if vertical else walker.global_position.y
 				var street := Lattices.game().streets(vertical)
 				if street.offset_at(street.coordinate_at(across)) < 0:
-					at_a_mouth.append(seed_value)
+					off_a_corridor.append(seed_value)
 				else:
 					held_at_a_corridor_hut += 1
 			was_hidden = hidden
-		if not walker.is_gone() or not _is_at_the_station_door(walker.global_position):
+		if not _is_at_the_station_door(walker.global_position) \
+				and (stood == Vector2.INF or _fewest_road_tiles(stood, EventInstance.mover_for(walker.row())) != -1):
 			not_in.append(seed_value)
 		_free_the_directors()
-	t.check(at_a_mouth.is_empty(), "no hut he is held in stands outside a corridor, as an alley mouth's guard does (held at one in %s)" % [at_a_mouth])
+	t.check(off_a_corridor.is_empty(), "no hut he is held in stands outside a corridor (held at one in %s)" % [off_a_corridor])
 	t.check(held_at_a_corridor_hut > 0, "a hut in a corridor on his way does hold him (held %d times)" % held_at_a_corridor_hut)
-	t.check(not_in.is_empty(), "and he goes in at the station's door all the same (not in %s)" % [not_in])
+	t.check(not_in.is_empty(), "and he goes in at the station's door all the same, while a way to it is left (not in %s)" % [not_in])
 
 ## The huts the crowd makes of the day's region plan: one for each door body that detains her.
 func _the_days_huts() -> Array[WalkerDoorHold]:

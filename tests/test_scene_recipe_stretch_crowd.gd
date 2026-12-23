@@ -153,7 +153,11 @@ func _walk_every_end_off(crowd: Crowd, map: CityMap, camera: Camera2D, view: Cro
 					continue
 				var body: CrowdAgent = placed.actor
 				bodies.append({"agent": body, "from": body.position,
+						# In view where it stands and a tile on, past where it leaves: one put down at the
+						# view's edge has walked out of it by then, and may leave.
 						"seen": not view.beyond_every_view(body.position,
+								CrowdAgent.ENTRY_PICTURE_ROOM, looking) \
+								and not view.beyond_every_view(body.position + heading * Tuning.TILE_SIZE,
 								CrowdAgent.ENTRY_PICTURE_ROOM, looking)})
 				break
 	# Marked once all are placed: placing a body resets every drawing in the crowd.

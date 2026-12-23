@@ -67,13 +67,13 @@ class _NoGround extends RowGround:
 	func offers_for_role(_def: EventDef, _role: GameEnums.BlockerRole) -> Dictionary:
 		return {}
 
-## **Past the two fields lies a block and the wider street**, 608px on the game's lattice (a block of 320px and the
-## street of 288 up the screen) and 480 on square tiles with a street up the screen seven tiles wide, so no section a
+## **Past the two fields lies the longer period**, 624px on the game's lattice (a block 384px deep and the
+## street of 240 across the screen) and 480 on square tiles with a street up the screen seven tiles wide, so no section a
 ## rule could ask about is left out on either axis.
 func _test_the_room_asked_again_is_two_fields_and_the_longer_period(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("roadblock")
 	var fields := 2.0 * maxf(def.field_reach(), EventScheduler.EVENT_SPACING_ANY)
-	var past := {Lattices.game(): 608.0, Lattices.seven_up_six_across(8, 2): 480.0}
+	var past := {Lattices.game(): 624.0, Lattices.seven_up_six_across(8, 2): 480.0}
 	for lattice: StreetLattice in past:
 		var map := CityMap.new(lattice)
 		var events := DayEvents.new()

@@ -2030,7 +2030,9 @@ func _test_the_shots_walkers_are_on_the_way_and_the_day_keeps_its_count(t: TestR
 	crowd.use_focus(FakeCrowdFocus.new(far))
 	crowd.place_the_walkers_anew()
 	var placed := _walkers_at()
-	var reach := Tuning.CROWD_FIELD_RADIUS + _city.map().lattice().widest_street_px()
+	# A morning also peoples the street before a block the box's edge lies in (`CrowdField.corridor_range()`),
+	# whose far side is at most a street and its block outside the box.
+	var reach := Tuning.CROWD_FIELD_RADIUS + _city.map().lattice().longest_period_px()
 	var outside := placed.values().filter(func(spot: Vector2) -> bool:
 			return maxf(absf(spot.x - far.x), absf(spot.y - far.y)) > reach).size()
 	t.check(not placed.is_empty() and outside == 0,

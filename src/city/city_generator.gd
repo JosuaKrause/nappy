@@ -73,7 +73,7 @@ const ALLEY_CHANCE := {
 
 ## How many tiles a side the footing of a quiet square's statue or fountain covers: two by two, as
 ## near the lot's middle as whole tiles let it stand (`_raise_the_monument()`). On a side of even length
-## (a lot of one block, 10 tiles, or of two blocks and a street running across, 26) the footing's shared
+## (a lot of one block, 10 tiles by 12, or of two blocks and a street running across, 30) the footing's shared
 ## corner is the lot's centre; on a side of odd length (two blocks and a street running up,
 ## 27) no whole-tile footing of two has an exact middle, so it stands half a tile
 ## to the low side of it. `Prop.MONUMENT_FOOTING_RADIUS` is the circle on it that stops her body, drawn
@@ -139,15 +139,15 @@ const MIN_CALM_BLOCKS := 5
 ##
 ## **It is a calm zone's mechanism with the opposite ground.** A zone absorbs the streets between
 ## four blocks and paints park over them; this absorbs them and builds over them, so what comes out
-## is a mass 27 tiles by 26 with a court in the middle and its archways in (`CitySizes.archways()`). That is what makes it calm
+## is a mass 27 tiles by 30 with a court in the middle and its archways in (`CitySizes.archways()`). That is what makes it calm
 ## you have to *find* rather than calm you can see from the street — the courtyard's whole idea, at
 ## the size where the block around it is a landmark.
 ##
 ## The court is a block's side and two tiles (`_apartment_court_tiles()`) rather than the four a
 ## single-block courtyard gets, because a hole four tiles wide in a mass that wide is a light
-## well rather than somewhere to stand. On blocks of 10 that is twelve tiles, which leaves fifteen tiles of
-## building across the mass and fourteen down it, the court's place among them rolled (`_court_rect()`). A walk
-## straight across it is a little over 4s and the meter fills in 7.4s there, so she fills it in under two traverses.
+## well rather than somewhere to stand. On blocks of 10 by 12 that is twelve tiles by fourteen, which leaves fifteen tiles
+## of building across the mass and sixteen down it, the court's place among them rolled (`_court_rect()`). A walk
+## straight across it is 4.6 to 4.9s, or 5.4s up it, and the meter fills in 7.9s there, so she fills it in under two traverses.
 ##
 ## One per city at most. It is a landmark and a secret, and two of them in a city is neither.
 ##
@@ -162,7 +162,7 @@ static func _apartment_court_tiles(lattice: StreetLattice) -> Vector2i:
 const CUL_DE_SAC_WALL_TILES := 2
 
 ## Big buildings: two neighbouring blocks plus the one street between them, built as a single mass
-## twenty-seven tiles long, or twenty-six where one stands above the other. Every other street around the pair stays — it takes one road out of the
+## twenty-seven tiles long, or thirty where one stands above the other. Every other street around the pair stays — it takes one road out of the
 ## lattice, not the ring. One or two per city, because this is a **landmark** — a thing a player
 ## says "past the big grey one" about — and a city with five of them has landmarks the way a forest
 ## has notable trees. **The count includes the power station**, which every city has and which is
@@ -203,8 +203,8 @@ const HOME_TO_PARK_REFERENCE_PERIOD_TILES := 14
 
 ## The least walk from her doorstep to calm ground on `lattice`, in tiles: `MIN_HOME_TO_PARK_TILES` over
 ## the reference period, taken over the lattice's mean period and rounded up, so that the walk is the
-## same number of periods whatever the block and the streets are (30 on the game's lattice, 36 on
-## blocks of 10 on streets of 7 and 6).
+## same number of periods whatever the block and the streets are (30 on the reference lattice, 38 on
+## blocks of 10 by 12 on streets of 7 and 6).
 static func _min_home_to_park_tiles(lattice: StreetLattice) -> int:
 	var periods := lattice.up().period() + lattice.across().period()
 	var reference := 2 * HOME_TO_PARK_REFERENCE_PERIOD_TILES
@@ -562,7 +562,7 @@ static func _place_one_zone(purposes: Dictionary, zones: Dictionary, shuffled: A
 ##
 ## **The same pass as a calm zone and the opposite ground.** A zone absorbs the streets between its
 ## blocks and paints park over them; this absorbs them and *builds over* them, so what comes out is
-## a mass 27 tiles by 26 with a court in the middle and its archways in. Nothing here is a
+## a mass 27 tiles by 30 with a court in the middle and its archways in. Nothing here is a
 ## new mechanism: the footprint test, the absorb, the lot rect and the daily repaint are a calm
 ## zone's.
 ##
@@ -1069,7 +1069,7 @@ const _REACHED := 2
 
 static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.BlockPurpose,
 		rng: RandomNumberGenerator) -> Array[Rect2i]:
-	# The whole lot, which for a four-block calm zone is 27 tiles by 26 and takes in the
+	# The whole lot, which for a four-block calm zone is 27 tiles by 30 and takes in the
 	# corridors between its own blocks. Everything below is written against the lot rather than
 	# the block, so a zone is a big park and not a special case.
 	var lot := map.lot_rect(block)
@@ -1093,7 +1093,7 @@ static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.Block
 
 	if purpose == GameEnums.BlockPurpose.COURTYARD:
 		# The court is sized from the **lot**, not from a constant: a four-block apartment complex
-		# is a mass 27 tiles by 26, and a hole four tiles wide in it is a light well
+		# is a mass 27 tiles by 30, and a hole four tiles wide in it is a light well
 		# rather than somewhere to stand. See `_apartment_court_tiles()`.
 		var one_block := lot.size.x <= map.lattice().block_size().x
 		var court := Vector2i.ONE * COURTYARD_SIZE_TILES if one_block else _apartment_court_tiles(map.lattice())
@@ -1173,7 +1173,7 @@ static func _rows_beside_court(least: int, rows: int, size: int = COURTYARD_SIZE
 ##
 ## **Both spans are the lot's own**, and rolling the offset twice against `lot.size.x` is the trap:
 ## it is the same number on both axes for exactly as long as every lot is square. A 2x1 calm zone is
-## 27 tiles by 10, so a playground would land up to seventeen tiles south of a lot ten tiles deep.
+## 27 tiles by 12, so a playground would land up to fifteen tiles south of a lot twelve tiles deep.
 static func _inset_rect(lot: Rect2i, size: Vector2i, rng: RandomNumberGenerator) -> Rect2i:
 	var span := lot.size - size - Vector2i.ONE * 2
 	var offset := Vector2i(rng.randi_range(1, maxi(1, span.x)), rng.randi_range(1, maxi(1, span.y)))
@@ -1397,8 +1397,8 @@ static func _home_rect(block: Vector2i, lattice: StreetLattice) -> Rect2i:
 ## its own kind (`CityMap.front_yard_lots()`). Its tiles stay unwalkable on the map, but the map does not
 ## stop her: the body that does is the `Building` that `City` stands over a yard as over a building lot
 ## (`City._lots_with_a_building()`). It is kept out of the block's pieces, so the join pass does not recut it into the
-## band above. On the game's lattice, where the pieces are two rows and the
-## least is two, every one of them stays the building it is.
+## band above. The pieces are the doorstep's two rows deep, so on the game's sizes, whose least is four, both
+## are front yards, and in a run on a least of two each stays the building it is.
 static func _carve_home(map: CityMap, block_rects: Dictionary, block: Vector2i,
 		home: Rect2i) -> void:
 	map.fill_rect(home, GameEnums.TileType.HOME)
@@ -1545,7 +1545,7 @@ static func _runs_beside_calm(segment: StreetNetwork.Segment, calm: Dictionary) 
 ##
 ## **The bigger of the two hard blockers, and the one that is a landmark.** A dead end takes a
 ## street out of the lattice and walls one end of it; this takes one out and builds over the whole
-## of it, joining the blocks either side into a mass twenty-six or twenty-seven tiles long that a player navigates
+## of it, joining the blocks either side into a mass twenty-seven or thirty tiles long that a player navigates
 ## by and walks round. Everything else about the grid there is untouched: the four streets round
 ## each block, and every junction, still exist and still turn.
 ##
