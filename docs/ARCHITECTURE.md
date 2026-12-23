@@ -220,7 +220,8 @@ src/
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
 	sea_wall_splash.gd    the strips over the wall's foot that draw the water up to there
 	ground_tiles.gd       which ground tile a cell gets
-	park_paths.gd         where a park's paths run, curve and meet, off its trees, its benches and its sand
+	park_layout.gd        how one park is laid out: ways in, open place, paths, the playground beside one, and where a bench may stand
+	park_paths.gd         a park's paths as they are drawn: the round place, the ways and their curves
 	park_trees.gd         where a park's, a forest's, a square's and a court's trees stand, from the city's seed
 	tile.gd               TileType enum + per-tile metadata
 	city_edge.gd          where the main road leaves the map: the tunnel, the bridge, the spine's ends

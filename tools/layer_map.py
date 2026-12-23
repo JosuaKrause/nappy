@@ -141,6 +141,8 @@ FILES: dict[str, str] = {
     "src/city/graffiti_look.gd": "data",
     "src/city/graffiti_places.gd": "model",
     "src/city/held_streets.gd": "model",
+    "src/city/park_layout.gd": "model",
+    "src/city/park_paths.gd": "model",
     "src/city/ground_tiles.gd": "model",
     "src/city/litter.gd": "model",
     "src/city/marble_bag.gd": "model",
