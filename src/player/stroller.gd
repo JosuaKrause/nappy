@@ -571,7 +571,7 @@ func _physics_process(delta: float) -> void:
 static func eased(travel: UnshortenedGround, from: Vector2, heading: Vector2, speed: float, delta: float) -> Vector2:
 	var going := travel.of_seen(from)
 	var wanted := travel.of_seen(travel.step(heading, speed))
-	var rate := Tuning.quickness(going.dot(wanted), speed)
+	var rate := Tuning.quickness(going, wanted)
 	return travel.seen(going.move_toward(wanted, rate * delta))
 
 ## **Walking with the stroller, she is drawn anew in every drawn frame**, since the engine draws her between

@@ -384,7 +384,7 @@ This makes the walk home a real second act rather than a victory lap.
 | Walk speed | `124.2 px/s` |
 | Run speed | `226.8 px/s` |
 | Acceleration | `945 px/s²` |
-| Friction (letting go, or steering back the way she came) | `1640 px/s²` |
+| Friction (letting go, or steering aside or back) | `1640 px/s²` |
 | Idle threshold | speed `< 12 px/s` counts as idle |
 
 **The walk is what the player chose by playing** *(inbox #2565, #2566 in fluffy-koala)*: a block and the street beside it

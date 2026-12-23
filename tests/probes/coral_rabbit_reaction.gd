@@ -163,7 +163,7 @@ static func _late(encounter: Dictionary, reaction: float, walking: bool, from: F
 			var target := -heading * (Tuning.WALK_SPEED if encounter.has("back") else Tuning.RUN_SPEED)
 			if def.id() == "cyclist":
 				target = Vector2(-heading.y, heading.x) * Tuning.WALK_SPEED
-			velocity = velocity.move_toward(target, Tuning.quickness(velocity.dot(target), target.length()) * STEP)
+			velocity = velocity.move_toward(target, Tuning.quickness(velocity, target) * STEP)
 		her += velocity * STEP
 		camera.step(her, velocity)
 		clock += STEP

@@ -53,7 +53,7 @@ func _test_with_both_shares_at_one_she_walks_in_plain_px(t: TestRunner) -> void:
 		var speed := Tuning.RUN_SPEED if &"run" in leg else Tuning.WALK_SPEED
 		var after_a_tick := func(_ran: int) -> void:
 			var velocity: Vector2 = plain.velocity
-			velocity = velocity.move_toward(pressed * speed, Tuning.quickness(velocity.dot(pressed), pressed.length()) * tick)
+			velocity = velocity.move_toward(pressed * speed, Tuning.quickness(velocity, pressed * speed) * tick)
 			plain.velocity = velocity
 			plain.at += velocity * tick
 			plain.ticks += 1

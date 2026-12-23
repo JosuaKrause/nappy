@@ -901,7 +901,7 @@ func _walk_the_trap(t: TestRunner, def: EventDef, start: Vector2, speed: float,
 		var wanted := speed
 		if elapsed >= turn_to_run_after:
 			wanted = -Tuning.RUN_SPEED
-		velocity = move_toward(velocity, wanted, Tuning.quickness(velocity, wanted) * STEP)
+		velocity = move_toward(velocity, wanted, Tuning.quickness(Vector2(velocity, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her += bearing * velocity * STEP
 		stroller.position = her
 		stroller.velocity = bearing * velocity

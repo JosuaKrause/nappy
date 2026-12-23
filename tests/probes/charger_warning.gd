@@ -104,7 +104,7 @@ static func _walk(t: TestRunner, def: EventDef, walk: String) -> Dictionary:
 					wanted = 0.0
 					if charged_at != INF and elapsed - charged_at >= REACTION:
 						wanted = Tuning.RUN_SPEED
-		speed = move_toward(speed, wanted, Tuning.quickness(speed, wanted) * STEP)
+		speed = move_toward(speed, wanted, Tuning.quickness(Vector2(speed, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her.y += speed * STEP
 		instance_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 		instance.step(STEP)

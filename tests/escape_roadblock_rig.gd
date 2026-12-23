@@ -477,7 +477,7 @@ static func lure(t: Node, map: CityMap, group: Array[EventPlan], from: Vector2,
 		for instance in instances:
 			warned = warned or (not instance.is_waiting() and not instance.has_lost_its_guard())
 		var at_most := 0.0 if warned else Tuning.WALK_SPEED
-		speed = move_toward(speed, at_most, Tuning.quickness(speed, at_most) * STEP)
+		speed = move_toward(speed, at_most, Tuning.quickness(Vector2(speed, 0.0), Vector2(at_most, 0.0)) * STEP)
 		her += heading * speed * STEP
 		if warned:
 			frames += 1
@@ -490,7 +490,7 @@ static func lure(t: Node, map: CityMap, group: Array[EventPlan], from: Vector2,
 				lured[instance] = true
 				nearest = minf(nearest, instance.global_position.distance_to(her))
 		var wanted := 0.0 if since < REACTION else -Tuning.RUN_SPEED
-		speed = move_toward(speed, wanted, Tuning.quickness(speed, wanted) * STEP)
+		speed = move_toward(speed, wanted, Tuning.quickness(Vector2(speed, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her += heading * speed * STEP
 		var running := speed < -Tuning.WALK_SPEED
 		if tick(where, instances, her, running, heading if speed >= 0.0 else -heading):

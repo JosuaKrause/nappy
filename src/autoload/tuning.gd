@@ -16,7 +16,7 @@ const RUN_SPEED := 226.8
 ## How quickly she gets up to speed, in px a second each second: a walk from standing in 0.13 s. In proportion to her
 ## speeds, so a tap of a key moves her as many of the city's tiles as its length says and no more.
 const ACCELERATION := 945.0
-## How quickly she slows, in px a second each second, whether she lets go or is steered back the way she came
+## How quickly she slows, in px a second each second, whether she lets go or is steered aside or back the way she came
 ## (`quickness()`): down from a walk in 0.08 s, and round from a walk into a run the other way in 0.32 s, which every
 ## chase's answer is counted with. **What counts here is the ground it takes**, 5 px from a walk: what comes at her
 ## closes at a multiple of her speeds, so a turn that takes more ground is a late answer that is caught.
@@ -24,11 +24,14 @@ const FRICTION := 1640.0
 ## Below this speed the player counts as idle (sleepiness drains).
 const IDLE_SPEED_THRESHOLD := 12.0
 
-## How quickly her speed changes, in px a second each second, while she goes at `going` along the way she is steered
-## and is steered at `wanted` along it: she slows by `FRICTION` with nothing pressed or going against her steering, and
-## speeds up by `ACCELERATION`.
-func quickness(going: float, wanted: float) -> float:
-	return FRICTION if is_zero_approx(wanted) or going * wanted < 0.0 else ACCELERATION
+## How quickly her velocity changes, in px a second each second, while she goes `going` and is steered `steered`, both
+## over the ground: by `ACCELERATION` from standing and along the way she goes, by `FRICTION` with nothing pressed or
+## steered straight across it or back, and between the two for a turn between, so a step aside takes no more ground
+## than a stop.
+func quickness(going: Vector2, steered: Vector2) -> float:
+	if going == Vector2.ZERO:
+		return ACCELERATION
+	return lerpf(FRICTION, ACCELERATION, maxf(going.normalized().dot(steered.normalized()), 0.0))
 
 # ------------------------------------------------------------- sleepiness ---
 

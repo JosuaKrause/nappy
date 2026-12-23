@@ -122,7 +122,7 @@ func _caught(def: EventDef, mode: String, rng: RandomNumberGenerator) -> bool:
 			wanted = Tuning.RUN_SPEED
 		elif mode == "turn_at_notice" and since_notice != INF and since_notice >= reaction:
 			wanted = Tuning.RUN_SPEED
-		speed = move_toward(speed, wanted, Tuning.quickness(speed, wanted) * STEP)
+		speed = move_toward(speed, wanted, Tuning.quickness(Vector2(speed, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her.x += speed * STEP
 		instance_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 		instance.step(STEP)

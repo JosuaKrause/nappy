@@ -139,7 +139,7 @@ func _answer_rig(def: EventDef, reaction: float) -> Dictionary:
 		var wanted := -Tuning.WALK_SPEED
 		if since_the_lunge != INF and since_the_lunge >= reaction:
 			wanted = Tuning.RUN_SPEED
-		speed = move_toward(speed, wanted, Tuning.quickness(speed, wanted) * STEP)
+		speed = move_toward(speed, wanted, Tuning.quickness(Vector2(speed, 0.0), Vector2(wanted, 0.0)) * STEP)
 		if speed > Tuning.WALK_SPEED:
 			result["running"] = float(result["running"]) + STEP
 		her.x += speed * STEP
@@ -935,9 +935,9 @@ func _run_inside_the_warning_rig(t: TestRunner, def: EventDef) -> Dictionary:
 	var elapsed := 0.0
 	while elapsed < 10.0 and not instance.is_gone() and not result["caught"]:
 		if noticed_for >= 0.0 and noticed_for < 0.5:
-			speed = move_toward(speed, Tuning.RUN_SPEED, Tuning.quickness(speed, Tuning.RUN_SPEED) * STEP)
+			speed = move_toward(speed, Tuning.RUN_SPEED, Tuning.quickness(Vector2(speed, 0.0), Vector2(Tuning.RUN_SPEED, 0.0)) * STEP)
 		else:
-			speed = move_toward(speed, 0.0, Tuning.quickness(speed, 0.0) * STEP)
+			speed = move_toward(speed, 0.0, Tuning.quickness(Vector2(speed, 0.0), Vector2(0.0, 0.0)) * STEP)
 		her.x += speed * STEP
 		instance_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 		if instance_where.is_running():
@@ -1019,7 +1019,7 @@ func _standing_rig(t: TestRunner, def: EventDef, player_speed: float, reaction :
 	while elapsed < seconds and not instance.is_gone() and not instance.is_on_its_way_out() \
 			and not result["caught"]:
 		if since_the_lunge != INF and since_the_lunge >= reaction:
-			speed = move_toward(speed, then_speed, Tuning.quickness(speed, then_speed) * STEP)
+			speed = move_toward(speed, then_speed, Tuning.quickness(Vector2(speed, 0.0), Vector2(then_speed, 0.0)) * STEP)
 		if stop_at >= 0.0 and speed < 0.0 \
 				and instance.global_position.distance_to(her) + speed * STEP <= stop_at:
 			speed = 0.0
@@ -1324,7 +1324,7 @@ func _test_a_late_notice_is_answered_by_his_warning(t: TestRunner) -> void:
 			var caught := false
 			while elapsed < 8.0 and not caught and not instance.is_gone():
 				if answer == "run" and elapsed >= 0.3:
-					speed = move_toward(speed, Tuning.RUN_SPEED, Tuning.quickness(speed, Tuning.RUN_SPEED) * STEP)
+					speed = move_toward(speed, Tuning.RUN_SPEED, Tuning.quickness(Vector2(speed, 0.0), Vector2(Tuning.RUN_SPEED, 0.0)) * STEP)
 				her += Navigator.new(map).step(her, d1 * speed * STEP, Mover.lattice())
 				instance_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 				instance.step(STEP)
@@ -1528,7 +1528,7 @@ func _answer_a_man_put_down(man: EventDef, gap: float, reaction: float) -> Dicti
 	var result := {"caught": false, "closest": INF}
 	while elapsed < 8.0 and not instance.is_gone() and not result["caught"]:
 		var wanted := Tuning.RUN_SPEED if elapsed >= reaction else -Tuning.WALK_SPEED
-		speed = move_toward(speed, wanted, Tuning.quickness(speed, wanted) * STEP)
+		speed = move_toward(speed, wanted, Tuning.quickness(Vector2(speed, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her.x += speed * STEP
 		man_where.tell(her, Vector2.INF, null, speed > Tuning.WALK_SPEED)
 		instance.step(STEP)

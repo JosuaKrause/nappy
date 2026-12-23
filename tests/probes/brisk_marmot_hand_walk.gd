@@ -178,7 +178,7 @@ func _street_walk(t: TestRunner, vertical: bool, along: float, answer: Answer, r
 				and not man.is_on_its_way_out():
 			var away := 1.0 if (her - man.global_position).dot(axis) >= 0.0 else -1.0
 			wanted = away * Tuning.RUN_SPEED
-		state["speed"] = move_toward(float(state["speed"]), wanted, Tuning.quickness(float(state["speed"]), wanted) * dt)
+		state["speed"] = move_toward(float(state["speed"]), wanted, Tuning.quickness(Vector2(float(state["speed"]), 0.0), Vector2(wanted, 0.0)) * dt)
 		her += axis * float(state["speed"]) * dt
 		state["her"] = her
 		rig.global_position = her

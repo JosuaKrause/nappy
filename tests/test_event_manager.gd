@@ -1232,9 +1232,9 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 	if created.size() == 1:
 		var bike := created[0]
 		var view := VisibleView.around(her, null)
-		t.check(ground.has(map.tile_at(map.world_to_tile(bike.global_position))),
-				"on a sidewalk")
-		# Where he is created, before the step of the same frame that starts him onto the screen.
+		# Where he is created, before the step of the same frame that starts him onto the screen: from the last
+		# pixels of a sidewalk that step takes him onto the crosswalk he rides over to her.
+		t.check(ground.has(map.tile_at(map.world_to_tile(placed[0]))), "on a sidewalk")
 		t.check(SpawnSiting.is_out_of_sight(view, EventFootprints.footprint_of(def), her,
 				placed[0]),
 				"at a place wholly out of sight the frame he exists (%s, now %s)" % [placed[0], bike.global_position])
