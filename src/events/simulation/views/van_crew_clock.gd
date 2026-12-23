@@ -64,6 +64,24 @@ func step_at(now: float) -> String:
 func begun() -> int:
 	return _begun
 
+## Of `people`, the pictures of him on a van heading `way` (`VehicleKit.people()`), the one of `step`, or null for a step that shows nobody. **Of the ice cream truck seen from an
+## end he is seen on the side of the houses alone**, right heading up the screen and left heading down, and with his arm in
+## or out: `holds_out`, and every other step as `still`.
+static func shown(people: Array[VehicleKit.Overlay], way: String, step: String) -> VehicleKit.Overlay:
+	if step.is_empty():
+		return null
+	var found: VehicleKit.Overlay = null
+	var by_the_houses := "_right_" if way == "north" else "_left_"
+	for one in people:
+		var is_end_on := one.picture().contains("_seller_left_") or one.picture().contains("_seller_right_")
+		if is_end_on and not one.picture().contains(by_the_houses):
+			continue
+		if one.picture().ends_with("_" + step):
+			return one
+		if one.picture().ends_with("_still") and is_end_on:
+			found = one
+	return found
+
 func _begin() -> void:
 	_begun = 0
 	_chance.seed = hash([_roll, "van crew"])

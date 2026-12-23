@@ -17,7 +17,7 @@ func run(t: TestRunner) -> void:
 			met[step] = true
 			apart += 1 if other.step_at(now) != step else 0
 			for way in kit.headings():
-				if (kit.person(way, step) == null) != (step == VanCrewClock.GONE) and step not in without_a_picture:
+				if (VanCrewClock.shown(kit.people(way), way, step) == null) != (step == VanCrewClock.GONE) and step not in without_a_picture:
 					without_a_picture.append(step)
 		var who := "the seller" if sells else "the man in the manhole"
 		t.check(without_a_picture.is_empty(), "%s has a picture for every step he is seen in (%s)" % [who, without_a_picture])
@@ -26,6 +26,6 @@ func run(t: TestRunner) -> void:
 		t.check(apart > 600, "two of them do not move in step (%d ticks apart)" % apart)
 		t.check(again.step_at(59.0) == clock.step_at(59.0), "%s is where he would be however often he is asked" % who)
 	for way: String in ["north", "south"]:
-		var arm := VehicleKit.of(&"ice_cream_truck").person(way, "holds_out")
+		var arm := VanCrewClock.shown(VehicleKit.of(&"ice_cream_truck").people(way), way, "holds_out")
 		t.check(arm.picture().contains("_right_" if way == "north" else "_left_"),
 				"heading %s the seller holds his cone out toward the houses" % way)

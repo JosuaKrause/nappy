@@ -265,24 +265,6 @@ func people(way: String) -> Array[Overlay]:
 	return found
 
 
-## The picture of him in `step` heading `way`, or null for a step that shows nobody. **Of the ice cream truck seen from an
-## end he is seen on the side of the houses alone**, right heading up the screen and left heading down, and with his arm in
-## or out: `holds_out`, and every other step as `still`.
-func person(way: String, step: String) -> Overlay:
-	if step.is_empty():
-		return null
-	var found: Overlay = null
-	var by_the_houses := "_right_" if way == "north" else "_left_"
-	for one in people(way):
-		var is_end_on := one.picture().contains("_seller_left_") or one.picture().contains("_seller_right_")
-		if is_end_on and not one.picture().contains(by_the_houses):
-			continue
-		if one.picture().ends_with("_" + step):
-			return one
-		if one.picture().ends_with("_still") and is_end_on:
-			found = one
-	return found
-
 ## The lamps it has pictures of, by their names in `VehicleLamps`.
 func lamps() -> Array[StringName]:
 	return _lamps.keys()

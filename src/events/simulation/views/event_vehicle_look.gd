@@ -297,7 +297,7 @@ func _draw_parked_vehicle(canvas: CanvasItem) -> void:
 	else:
 		_drawer.stand(canvas, picture, foot)
 	var corner := foot - Vector2(size.x * 0.5, size.y)
-	var person := kit.person(way, _crew_step())
+	var person := VanCrewClock.shown(kit.people(way), way, _crew_step())
 	if person != null:
 		_drawer.paint(canvas, person.picture(),
 				Rect2(corner + person.at(), EventPictures.native_size(person.picture())))

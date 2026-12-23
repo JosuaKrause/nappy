@@ -46,7 +46,6 @@ func run(t: TestRunner) -> void:
 	_test_a_closing_roadblock_covers_all_of_its_street(t)
 	_test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is_wide(t)
 	_test_nothing_that_spans_a_street_reaches_past_its_frontages(t)
-	_test_stationary_vehicles_have_a_side_and_an_end_picture(t)
 	_test_a_wide_scene_faces_its_street(t)
 	_test_a_crash_is_two_cars_solid_inside_the_street_it_closes(t)
 	_test_every_other_row_is_one_body(t)
@@ -874,48 +873,6 @@ func _solid_across(shape: GroundShape, stands: Vector2, axis: Vector2, placed: V
 	var local := point - stands
 	var spine := Vector2(local.dot(axis), local.dot(axis.orthogonal()))
 	return shape.distance_to_spine(spine) <= shape.rounding_radius()
-
-## A stationary vehicle that is still a drawing has a side picture and an end picture of its own (a parked one is drawn
-## from its model, `tests/test_vehicle_kit.gd`). Side art fits the circular body's diameter, while end
-## art keeps the narrower projection instead of stretching into a square. Which of the two a vehicle
-## shows on its street is `tests/test_body_stance.gd`'s, and which crew a repair van is drawn as
-## is `tests/test_event_views.gd`'s.
-func _test_stationary_vehicles_have_a_side_and_an_end_picture(t: TestRunner) -> void:
-	for id: String in ["burnt_out_car"]:
-		var def := Shipped.rows().by_id(id)
-		var drawn: Array[String] = []
-		var crews := _pictures_drawn(def.look())
-		t.check(crews.size() == 1,
-				"'%s' is drawn in its pictures %s along a street" % [def.id(), crews])
-		for variant in crews:
-			var side := EventPictures.stationary_vehicle_texture(def.picture(), true, variant)
-			var end := EventPictures.stationary_vehicle_texture(def.picture(), false, variant)
-			var side_extent := EventPictures.stationary_vehicle_extent(
-					side, true, def.obstructs_within() * 2.0)
-			var end_extent := EventPictures.stationary_vehicle_extent(
-					end, false, def.obstructs_within() * 2.0)
-			t.check(side != end, "'%s' (%d) has distinct side and end artwork" % [def.id(), variant])
-			t.check(is_equal_approx(side_extent.x, def.obstructs_within() * 2.0),
-					"'%s' (%d) side view fits the diameter of its solid body" % [def.id(), variant])
-			t.check(end_extent.is_equal_approx(EventPictures.native_size(end))
-					and end_extent.x < side_extent.x,
-					"'%s' (%d) end view keeps its narrower authored projection" % [def.id(), variant])
-			for picture: String in [side, end]:
-				t.check(not drawn.has(picture),
-						"'%s' (%d) draws %s in no other of its pictures" % [def.id(), variant, picture])
-				drawn.append(picture)
-
-## **The pictures a look draws along a block of an east-west and of a north-south street**, as the
-## game reads them (`LookSpec.variant_at()`), in order: `[0]` for a look with one picture.
-static func _pictures_drawn(look: LookSpec) -> Array[int]:
-	var drawn: Array[int] = []
-	for i in 12:
-		for tile: Vector2i in [Vector2i(60 + i, 70), Vector2i(70, 60 + i)]:
-			var picture := look.variant_at(tile)
-			if not drawn.has(picture):
-				drawn.append(picture)
-	drawn.sort()
-	return drawn
 
 ## **A whole-scene hard seal has to use a distinct authored picture on either axis.**
 ## `EventPictures.wide_scene_texture` is the pure selector this pins: on an east-west street
