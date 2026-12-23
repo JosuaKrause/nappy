@@ -1,0 +1,31 @@
+# feathery-hawk — One object says where a park can be entered · 2026-12-22
+
+Step 2 of the entry's plan (hedged parks, park by park, from the player's "are the hedges blocking? That might give a twist to some parks because you can only enter in a few places", inbox #2388 in jolly-otter, and "we can even do four way entrances for the parks", inbox #2442 in plush-yak). Nothing changes in play: no hedge is laid and there is no setting for one.
+
+**Built.** `CalmEdge` answers the ground that touches a calm area, its ways in (`ways_in()`) and where a route that comes to a junction ends (`end_cells_at()`). A way in is a stretch of the area's sides she can step in along, read off the walkable ground, so an open park has one, its whole edge, a court one at each archway, and a park shut along its sides but for two or four gaps has two or four, by the same reading. The map lays the edges when it is finished and hands them out (`CityMap.calm_edge()`).
+
+**Who walked a park's rim for themselves and asks the edge instead:**
+
+| Reader | Asks |
+|---|---|
+| the day's tree (`RouteTree`), where a route may start and which streets are the park's | `frontage()`, `cells()`, `streets()`, `junctions()` |
+| the tutorial route (`TutorialRoute`), where it ends and what is beside its park; her thoughts on the way to the park and back to the route read it there | `end_cells_at()`, `touches()` |
+| the streets an area is entered from (`ClosurePlanner.CalmArea.access`), which the count of ways to an area, the street closures, the regions and the generator's checks read | `frontage()` |
+| the fence that shuts a park (`ParkClosure`), and through it day 12's cordon | `ways_in()` |
+| the developer's route overlay (`RouteLines`), its last point | `tile_inside_from()` |
+
+**Who does not read the rim, looked at and left:** the seals and the day's line rules read a route's end off the tree (`RouteSource.end_tiles()`); whoever chases her, the red arrow and the escape's planner walk the map's own ground, which will hold a hedge as it holds a statue's footing; what stands in a park (`CalmAreas`, the spoilers, the masts, the people, the trees) asks for the lot, which is step 5's; the generator keeps dead ends off a street beside calm ground by blocks; the drawn paths (`ParkPaths`) run to the four sides of the lawn whatever is outside it, and are handed the ways in by the park's layout (step P2 of the parks' plan).
+
+**Measured beside main:**
+
+- 48 generated cities on all fourteen days (672 days): every tree, every street an area is entered from, every fence that would shut one, every closure and seal, and the escape's two chains are equal, line for line (`tests/probes/route_fingerprint.gd`, which now prints the parks' streets and fences as well; its whole-map hashes of the grid, the floods and the corridor, which read nothing of this, were left out of the run for time).
+- After main was merged: every placement of the sampled days and escapes (18823 lines, `placement_fingerprint.gd`) and every officer of day 12's cordon on eleven cities (5892 lines, `cordon_placement_fingerprint.gd` over its first ten seeds and its large park) are equal too.
+- Planning a day took 1283 ms here against 1412 on main and making a city 1006 against 1056, one run each on a loaded machine: no slower, and no more is claimed.
+
+**Chosen, open to overturning:**
+
+- **Edges are laid when the map is finished, not kept from the first ask.** The generator asks about calm areas while dead ends and big buildings still go down, and an edge kept from then would be stale. Before that, and in an authored scene that shows a part of a map, each ask reads the ground as it stands.
+- **Where no way in lies at a junction's box, a route there ends at the nearest one along that side.** For an open park this never comes up, since the ground beside the box is always a way in; it is what makes a park with gaps an answer of the same question.
+- **Two of the plan's answers are left to the steps that read them**: the cells walked along a hedge to its gap (step 4) and the ground the day may stand a thing on (step 5). Until then nothing in the game would ask, and the tree still starts its routes at the corners it always did.
+
+**Tried and dropped:** `tile_inside_from()` first asked for a tile she steps onto across the rim. A court's archway shares its cell with the court, so for a route to a court there was none and the overlay lost its last point; it asks for the area's tile beside the cell.
