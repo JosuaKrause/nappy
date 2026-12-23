@@ -50,6 +50,14 @@ The plan gives the boxes out by the value `hash("fixture_relay:<city>:<street>:<
 
 **The value is the first number of a generator seeded with that hash**, as every other roll here is drawn: 520 of the 528 sides come first, none more than 10 times, and the values of a street's two sides lie 0.333 apart on average, which is what two unrelated numbers do. Mixing the seed once more, by a second generator or by MD5, gave the same figures and is left out. `tests/test_seeded_order.gd` holds the evenness on names alone and fails three checks on the raw hash.
 
+**The day's units are ranked by a raw hash too** (`PlacementUnit`), and nothing is changed there: the orchestrating session ran 1500 days and no unit came first more often than by chance, since the tile positions in a unit's name stand far from the end of the text.
+
 ## Open for later steps
 
 **A side lamp may stand on a lesson's street**, none to five a city: the plan bars spots there and not lamps. A lamp refuses the day its own tile, so step 15 checks that every lesson still stands.
+
+**A way into a park is not kept clear of yet.** Rule 7 of the plan keeps a tile clear of one, and today a park is open along its whole side, so none is built. A hedged park's gap in the middle of a side (the entry feathery-hawk) lies directly beside both places a spot can take there, so the step that lays the gaps hands them to `StreetSpots.openings()` and the spots leave those ends; its item says so.
+
+## The player on the map
+
+Shown one city with every site marked: "Map of the street things -- cool" (inbox #2657 in silky-bison). Read as: the places and how many there are stand as they are, newspaper boxes before shops and civic blocks alone, so no review item is left for this step; open to their overturn.

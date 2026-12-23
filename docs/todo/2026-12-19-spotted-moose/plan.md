@@ -131,8 +131,8 @@ All of it is placed once, before any closure, seal, parked vehicle or event of a
 | 3 | a crossing's lamp | `fixture_lamp:<city>:<crossing>` |
 | 4 | the main road's lamps | `fixture_side_lamp:<city>:<street>:<lane>` |
 | 5 | **spot sites, with no kind**: has one, which end; a site is tested for both of its tiles | `fixture_spot:<city>:<street>:<lane>` |
-| 6 | mailboxes: field by field in reading order, the site of the field with the lowest value takes it | the value `hash("fixture_mailbox:<city>:<street>:<lane>")`, no stream |
-| 7 | relay mailboxes: sites in rising value, each tested against the mailboxes laid | the value `hash("fixture_relay:<city>:<street>:<lane>")` |
+| 6 | mailboxes: field by field in reading order, the site of the field with the lowest value takes it | the first number of a generator seeded with `hash("fixture_mailbox:<city>:<street>:<lane>")` (`SeededOrder`) |
+| 7 | relay mailboxes: sites in rising value, each tested against the mailboxes laid | the first number of a generator seeded with `hash("fixture_relay:<city>:<street>:<lane>")` (`SeededOrder`) |
 | 8 | every other site draws its kind; then every site its bin, its stands and their bicycle, and its shift | the site's own stream of order 5, drawn in this fixed order |
 | 9 | the other sides' lamps | `fixture_side_lamp`, as order 4 |
 | 10 | a bin's fixed roll for its state | `fixture_bin:<city>:<street>:<lane>` |
