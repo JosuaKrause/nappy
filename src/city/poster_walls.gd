@@ -4,7 +4,7 @@ extends Node
 ## while she watches, and the sheet she tears down by pushing against it.
 ##
 ## **A poster hangs where `Building.sheet_places()` has a place for one**, in one row ("why do you want two rows of
-## posters? that looks wrong", inbox #2663): side by side on the bare brick between windows and doors, on
+## posters? that looks wrong", inbox #2663 in silky-bison): side by side on the bare brick between windows and doors, on
 ## a shop's shutter or its boards, on an open shop's glass, and over the boards of a house's window or door that is
 ## boarded up, never on a window with glass or a door in use and never on her own home block. A front is the south
 ## face of a lot, the only face the city draws, so every poster faces an east-west street and is
@@ -69,7 +69,7 @@ const KIND_WEIGHTS := [
 ## the main road runs north-south, so act IV's "most walls on a main street" is read as the routes
 ## too. How many sheets that puts in her view `tests/probes/merry_elk_poster_density.gd` prints, and no test holds a
 ## number: the player's wish that "the poster density should be higher" (inbox #563 in busy-quail) is withdrawn for these
-## houses, it "obviously doesn't apply anymore since the fundamentals have changed" (inbox #2664). Taste, open to
+## houses, it "obviously doesn't apply anymore since the fundamentals have changed" (inbox #2664 in silky-bison). Taste, open to
 ## overturn.
 const DAWN_SHARE_ON_ROUTES := [0.0, 0.65, 0.90, 0.95]
 const DAWN_SHARE_OFF_ROUTES := [0.0, 0.40, 0.65, 0.70]

@@ -3155,7 +3155,7 @@ Top-down camera with a fake vertical extrusion:
   four sheets on a worked wall in act II (the rules and the leader's portrait, the curfew sheet
   among them from day 6), whole walls of the dark uniform sheet from day 8, and from day 12 the
   wanted notice and the portrait nearly everywhere. **The sheets hang in one row**, never two over
-  each other *(the player: "why do you want two rows of posters? that looks wrong", inbox #2663)*.
+  each other *(the player: "why do you want two rows of posters? that looks wrong", inbox #2663 in silky-bison)*.
   How many she passes in a minute of walking `tests/probes/merry_elk_poster_density.gd` prints
   (`docs/evidence/polite-moose-poster-density-2026-12-22/`); no number is asked for and no test holds one.
   A new sheet on an old one mostly covers it exactly; a quarter of the time the older one shows beneath, offset enough to
