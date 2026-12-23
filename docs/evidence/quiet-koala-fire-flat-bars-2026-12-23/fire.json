@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "A burning house with a barred ground floor, from beside it",
+  "seed": 11,
+  "extent": {"scope":"full"},
+  "city": {"context_seed":1917501},
+  "anchors": {"fire":{"world":[2896,3762]},"start":{"world":[2960,3790]}},
+  "setup": {
+    "tutorial_complete": true,
+    "day": 3,
+    "parent": "mother",
+    "player": {"at":"start","facing":"west"},
+    "events": [{"name":"fire","row":"burning_building","at":"fire"}]
+  },
+  "playback": {"walk": "4p", "duration": 4, "capture_at": 2}
+}
