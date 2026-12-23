@@ -22,6 +22,8 @@ extends RefCounted
 ## by the look itself: a ground shadow, a dog's lead, a muzzle flash. The danger caret goes
 ## through `caret()`, so a recording drawer holds its colour, its width and its form.
 
+const _HALF_A_PIXEL := Vector2(0.5, 0.5)
+
 var _atlas: AtlasLibrary
 ## What the scenery this builds lays its pictures through (`SceneryDrawer`, handed in
 ## `EventScenery.draw_through()`): it holds nothing, so this drawer's own serves every scenery it
@@ -76,7 +78,10 @@ func paint_faded(canvas: CanvasItem, picture: String, whole: Rect2, outline: Pac
 	var on_the_page := PackedVector2Array()
 	var colours := PackedColorArray()
 	for i in outline.size():
-		on_the_page.append((texture.region.position + (outline[i] - whole.position) * texels) / page)
+		# A corner on the picture's own edge reads the middle of its last pixel, since past it lies what is no picture
+		# and a cut there would show as a thin line.
+		var texel := ((outline[i] - whole.position) * texels).clamp(_HALF_A_PIXEL, texture.region.size - _HALF_A_PIXEL)
+		on_the_page.append((texture.region.position + texel) / page)
 		colours.append(Color(1.0, 1.0, 1.0, shares[i]))
 	canvas.draw_polygon(outline, colours, on_the_page, texture.atlas)
 

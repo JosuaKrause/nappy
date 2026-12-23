@@ -27,8 +27,9 @@ extends Node
 ## - **A crew on her way.** `poster_crew` is sited on her walk, in front of such a place
 ##   (`WalkSiting`, `fronts()`), and pastes its wall a sheet at a time while it is in
 ##   her view — see `_work_the_crews()`.
-## - **Pasting over.** A new sheet on an old one covers it exactly most of the time and shows it
-##   beneath, offset enough to read, the rest (`OVERPASTE_SHARE`).
+## - **Pasting over.** A new sheet on an old one covers it exactly most of the time and keeps it
+##   beneath, offset enough to read, the rest (`OVERPASTE_SHARE`); the front shows the older one only where
+##   both have room (`Building._paste()`).
 ##
 ## What takes one down is her, and nothing else: **pushing against the wall** — see
 ## `_push_to_tear()`. A torn sheet stays torn until a crew or a dawn pastes that wall again.

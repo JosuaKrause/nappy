@@ -3066,7 +3066,9 @@ Top-down camera with a fake vertical extrusion:
   - **A shop takes two bays** and stands on every complete pair of a `COMMERCIAL` front. Each front samples the kinds of goods
     in seeded, shuffled groups, each once before any repeats, and keeps its order for the run; it is under an awning or under a
     board with lamps, and shut or boarded up as the city degrades.
-  - **A public building has a portico over two bays**, with no window on the floor its gable reaches into.
+  - **A public building has a portico over two bays**, with no window on the floor its gable reaches into, where
+    a relief is carved over it, one of three by the building's own roll (`Building._relief()`): no wall over a portico is bare
+    (inbox #2674).
   - **One house in three or so carries a fire escape** (`FIRE_ESCAPE_SHARE`), on a `RESIDENTIAL` front of two floors or more: over two bays, a landing on
     every floor line over the ground floor, each with its flight, and a ladder from the top one to the roof. The lowest
     ends over the sidewalk, and nothing comes down to it. A landing has a flower pot by its own roll. A wide front may carry a second, a
@@ -3158,8 +3160,9 @@ Top-down camera with a fake vertical extrusion:
   each other *(the player: "why do you want two rows of posters? that looks wrong", inbox #2663 in silky-bison)*.
   How many she passes in a minute of walking `tests/probes/merry_elk_poster_density.gd` prints
   (`docs/evidence/polite-moose-poster-density-2026-12-22/`); no number is asked for and no test holds one.
-  A new sheet on an old one mostly covers it exactly; a quarter of the time the older one shows beneath, offset enough to
-  read as pasted over. What is on the walls is run state
+  A new sheet on an old one covers it exactly. **A gap holds one sheet**, and none lies half on a lintel, a cage, a door
+  or half under another; only inside a row of places, as on a shut shop's front, does the older one show beneath a quarter of the time,
+  offset enough to read as pasted over (PLAYTEST-123 31). What is on the walls is run state
   (`run.posters()`, a `PosterState`): it is saved, and a lost day gives it back like the rest
   of what the attempt spent, so the retry's dawn pastes the same sheets again. A burnt front shows
   none. Nothing takes a sheet down but her: pushing against the wall tears it (`docs/MECHANICS.md`,

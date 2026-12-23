@@ -1407,10 +1407,20 @@ func front() -> HouseFront:
 		below[_drawn_door_bay()] = _door()
 	if _portico_is_drawn():
 		below[_civic_entrance_bays()[0]] = CityKit.portico(_condition == Condition.BURNT, _has_one_floor())
+	var over_the_way_in: Dictionary[int, CityKit.Part] = {}
+	if _portico_is_drawn() and not _has_one_floor():
+		over_the_way_in[_civic_entrance_bays()[0]] = CityKit.over_the_portico(_relief(), _condition == Condition.BURNT)
 	var shown := _bare_front().seen_from_floor(_first_floor_in_sight()).with_a_ledge_along(_ledge_stretches()) \
 			.with_pipes(_pipe_ends()).with_windows(windows).with_a_ground_floor(below) \
+			.with_over_the_portico(over_the_way_in) \
 			.with_on_the_wall(_on_the_wall()).with_escapes(_fire_escape_parts())
 	return shown.after_a_fire() if _condition == Condition.BURNT else shown
+
+## What is carved over this building's portico, on the first floor over it, whose two bays have no window
+## (`_draws_window_at()`): one of three by the building's own roll, so that **no wall over a portico is bare** (inbox
+## #2674).
+func _relief() -> CityKit.Relief:
+	return posmod(hash([_variant, _lot.position, "relief"]), CityKit.Relief.size()) as CityKit.Relief
 
 ## The lowest floor of which any of the wall shows: what lies under it is behind another house's roof.
 func _first_floor_in_sight() -> int:
@@ -1455,14 +1465,18 @@ func _on_the_wall() -> Array[HouseFront.Laid]:
 	if _condition == Condition.BURNT or (_posters.is_empty() and _graffiti_over.is_empty() and _graffiti_under.is_empty()):
 		return found
 	var there: Dictionary[int, SheetPlace] = {}
-	for place in sheet_places():
-		there[place.column()] = place
+	var in_a_row: Dictionary[int, bool] = {}
+	var places := sheet_places()
+	for i in places.size():
+		there[places[i].column()] = places[i]
+		in_a_row[places[i].column()] = i > 0 and i < places.size() - 1 \
+				and places[i].is_beside(places[i - 1]) and places[i].is_beside(places[i + 1])
 	for col: int in _graffiti_under:
 		if there.has(col):
 			_spray(found, _graffiti_under[col] as GraffitiLook, there[col], there[col].ground())
 	for col: int in _posters:
 		if there.has(col):
-			_paste(found, _posters[col] as Dictionary, there[col].at())
+			_paste(found, _posters[col] as Dictionary, there[col].at(), in_a_row[col])
 	for col: int in _graffiti_over:
 		if there.has(col):
 			var tag: GraffitiLook = _graffiti_over[col]
@@ -1480,10 +1494,15 @@ func _spray(found: Array[HouseFront.Laid], tag: GraffitiLook, place: SheetPlace,
 		return
 	_pin(found, CityKit.sprayed(tag.which_sign(), tag.pair(), on), place.at() + Vector2(place.shift_of_a_sign(tag.shift()), 0.0))
 
-func _paste(found: Array[HouseFront.Laid], cell: Dictionary, at: Vector2) -> void:
+## Lays the sheets of `cell` at `at`: the newer one, and beside its edge the older one it was pasted over only
+## `in_a_row`, with a sheet's place next to it on each side, where the two lie whole on the ground of the row. In a gap
+## between two windows, before a window's boards and at the end of a row the newer one covers the older, since the older
+## one's edge would lie on a lintel, a cage or a door's stones there: a gap holds one sheet (inbox #2651: "posters only
+## go in the gaps").
+func _paste(found: Array[HouseFront.Laid], cell: Dictionary, at: Vector2, in_a_row: bool) -> void:
 	var side := float(cell["side"])
 	var over := Vector2.ZERO
-	if int(cell["under"]) != PosterState.NONE:
+	if in_a_row and int(cell["under"]) != PosterState.NONE:
 		_pin(found, _sheet(int(cell["under"]), int(cell["under_tear"])), at + PosterArt.UNDER_OFFSET * Vector2(side, 1.0))
 		over = PosterArt.OVER_OFFSET * Vector2(side, 1.0)
 	_pin(found, _sheet(int(cell["kind"]), int(cell["tear"])), at + over)
@@ -1914,6 +1933,10 @@ class SheetPlace extends RefCounted:
 
 	func ground() -> CityKit.Ground:
 		return _ground
+
+	## Whether it is the next place to `other` in one row on the same ground, with nothing between their two sheets.
+	func is_beside(other: SheetPlace) -> bool:
+		return _ground == other._ground and absf(_at.x - other._at.x) <= TILE
 
 	## Whether a sign of the resistance may be sprayed there: on a wall where it stays on the bricks, on a shop at
 	## the one place its part has for it.

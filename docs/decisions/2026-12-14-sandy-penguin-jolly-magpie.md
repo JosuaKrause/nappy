@@ -10,6 +10,8 @@ Step N of the entry's plan (`docs/todo/2026-12-14-sandy-penguin/plan.md`, sectio
 - Every window of a house is dealt its own look, so no two beside or over each other are alike, but for cooling machines, which stand over each other. Bricks are yellow, red and brown by house, hers brown.
 - With the power out every window, door and shop is dark, hers too, a lit window keeping its kind. In the late days windows break, houses and shops are boarded, shops are shut, with the kit's pictures.
 - The burning house burns in the new openings, from `KitFire`; 88 pictures of the old fire are gone.
+- Its smoke rises from the heads of what burns on the top floor, one column over each opening, before the wall and the ledge: "hmm, can it be that the smoke is hidden behind the wall or crenelations?" (inbox #2665 in silky-bison). It began on the ledge, with clear wall under it.
+- A public building of two floors or more has one of the three carved reliefs over its portico (`Building._relief()`, the building's own roll), burnt with it, so that no wall over a portico is bare. The player of a picture with such a wall: "contains one portico with a blank wall above just confirming that this is not going into the game like this but we use whatever ornaments / windows / balconies we planned earlier" (inbox #2674).
 
 **Two defects it showed.** The fire was drawn from the row's own feet, half a tile out on the sidewalk, so whoever walked along the wall passed behind the burning shop and was cut in half; it is drawn at the wall now (`FireLook.OnTheFront`), and that was so with the old fire at its doors. And a city that draws no building printed errors for her door's picture, so the city holds the fronts' page itself.
 
@@ -27,6 +29,7 @@ Step N of the entry's plan (`docs/todo/2026-12-14-sandy-penguin/plan.md`, sectio
 - Tall windows on 45% of the houses; cooling machines in 25% of the columns of windows, on 75% of their floors; a column keeps its kind of room half the time.
 - With the power out the lamp's and the kitchen's window show the plant, the books' the cat, the blind's the curtains, since those rooms have no dark picture of their own.
 - Where a fire escape hangs in a house's first bay the rain pipe there is left out.
+- Only the smoke of the fire on the roof rises behind the front's edge: the assistant's reading of the words on the smoke, which do not say it. The windows' smoke is drawn behind the flames of the hole in the roof, so that they stay in sight.
 
 **Turned down by the player: a ground floor where every other window makes way for a wall of posters.** It was built first and shown beside the way with every window kept, with the words "A means more posters, B means more windows. I'd go with A". Their answer, direct quote: "B all the windows stay and posters only go in the gaps", and then "but you can place posters on boarded up windows / doors" (inbox #2651 in crisp-panda). So no ground-floor window gives way on any house, of one floor or more; sheets hang in the gaps, on shops, and over the boards of a window or a house's door, in one row everywhere (polite-moose).
 
@@ -34,4 +37,4 @@ Step N of the entry's plan (`docs/todo/2026-12-14-sandy-penguin/plan.md`, sectio
 
 **Tried and rejected.** One window style for a house, as the old fronts had: the player's words above. The dark of a power cut as a tint over the lit pictures: a lit room stays lit under a tint. The fire's smaller pictures stretched to the new windows.
 
-**Left to entries of their own:** more kinds of rooms (silky-badger), cages (plaid-lynx), stone below brick (pebbly-sparrow), and the escape's hallways, which still belong to a taller house (azure-bison). **Open in the plan's step N:** the carved stone on the public buildings.
+**Left to entries of their own:** more kinds of rooms (silky-badger), cages (plaid-lynx), stone below brick (pebbly-sparrow), and the escape's hallways, which still belong to a taller house (azure-bison). **Open in the plan's step N:** the rest of the carved stone on the public buildings, the heads, the eagles and the notched edge that go with a relief, and the entrances with a window over them.

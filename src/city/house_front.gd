@@ -9,8 +9,8 @@ extends RefCounted
 ## y down the screen, as `FrontGrid`'s are.
 ##
 ## **The order** (docs/todo/2026-12-14-sandy-penguin/plan.md, section 13): the bricks, the stone at the foot,
-## a band at each floor's line, the rain pipes, the dark line down each side, the whole windows, the roof's
-## ledge with its shade on them; then what stands out farther than the ledge or stains it, from the burnt
+## a band at each floor's line, the rain pipes, the dark line down each side, the whole windows, the relief over
+## a portico, the roof's ledge with its shade on them; then what stands out farther than the ledge or stains it, from the burnt
 ## windows to the ground floor's doors and shops; what is pasted and sprayed on the ground floor; and the
 ## fire escapes before all of it.
 
@@ -63,6 +63,7 @@ var _ledge: Array[Vector2] = []
 var _pipes: Array[bool] = []
 var _windows: Dictionary[Vector2i, CityKit.Part] = {}
 var _ground_floor: Dictionary[int, CityKit.Part] = {}
+var _over_the_portico: Dictionary[int, CityKit.Part] = {}
 var _on_the_wall: Array[Laid] = []
 var _escapes: Dictionary[int, Array] = {}
 
@@ -106,6 +107,11 @@ func with_a_ground_floor(parts: Dictionary[int, CityKit.Part]) -> HouseFront:
 	_ground_floor = parts
 	return self
 
+## What is carved in the wall on the first floor over a portico, by the portico's first bay.
+func with_over_the_portico(parts: Dictionary[int, CityKit.Part]) -> HouseFront:
+	_over_the_portico = parts
+	return self
+
 ## What is pasted and sprayed on the ground floor, in the order it is laid.
 func with_on_the_wall(laid_there: Array[Laid]) -> HouseFront:
 	_on_the_wall = laid_there
@@ -123,13 +129,15 @@ func laid() -> Array[Laid]:
 	var found: Array[Laid] = []
 	_lay_the_wall(found)
 	_lay_the_windows(found, false)
+	for bay in _over_the_portico:
+		found.append(_one(_over_the_portico[bay], _on_floor(bay, 1)))
 	for stretch in _ledge:
 		for bay in ceili(_width / _grid.bay_width()):
 			var west := bay * _grid.bay_width()
 			if west < stretch.y and west + _grid.bay_width() > stretch.x:
 				found.append(Laid.new(CityKit.strip(CityKit.Strip.LEDGE, _burnt, bay), _on_floor(bay, _floors), stretch))
 	_lay_the_windows(found, true)
-	# What stands over a portico, and what carves a public building's top edge over its ledge, belong here.
+	# What carves a public building's top edge over its ledge belongs here.
 	for bay in _ground_floor:
 		found.append(_one(_ground_floor[bay], _on_floor(bay, 0)))
 	found.append_array(_on_the_wall)

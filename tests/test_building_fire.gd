@@ -14,13 +14,10 @@ const BAY := 64.0
 const WIDEST := 11
 const HIGHEST := 6
 
-## The least of a wall's head that lies under smoke at its full strength, in pixels: what is left
-## between its two faded ends on a front of two tiles.
-const LEAST_SMOKE := 22.0
-
-## What is left of the smoke at an end of it at the most: nothing at the height of the wall's head, and a little at
-## the picture's own foot, which is under it.
-const FADED := 0.2
+## How far over the wall's head the top of its ledge is, and how far under the head of an opening the smoke's own
+## ragged foot ends.
+const LEDGE_TOP := 7.0
+const UNDER_THE_HEAD := 12.0
 
 ## How far the burning hole's foot reaches to each side of where it stands, off its pictures.
 const HOLE_WEST := 32.0
@@ -29,8 +26,8 @@ const HOLE_EAST := 31.0
 func run(t: TestRunner) -> void:
 	_test_every_picture_is_on_the_page_and_a_loop_keeps_one_size(t)
 	_test_every_front_burns_in_every_window(t)
-	_test_every_wall_has_smoke_over_it(t)
-	_test_every_part_of_the_smoke_fades_at_both_its_ends(t)
+	_test_smoke_rises_from_each_opening_that_burns_under_the_ledge(t)
+	_test_a_column_of_smoke_fades_at_both_its_sides(t)
 	_test_the_roof_burns_where_nothing_stands(t)
 	_test_a_covered_column_parts_the_fire(t)
 	_test_a_lower_roof_before_the_front_has_no_flame_over_it(t)
@@ -114,7 +111,8 @@ func _test_every_picture_is_on_the_page_and_a_loop_keeps_one_size(t: TestRunner)
 			var name := piece.picture_at(step)
 			t.check(AtlasTable.baked().group_of(StringName(name)) == KitFire.ATLAS_GROUP, "%s is on the fire's page" % name)
 			t.check(EventPictures.native_size(name) == piece.rect().size, "%s is as large as its loop" % name)
-	t.check(met.size() == KitFire.Opening.size() * KitFire.Flame.size() + 4, "every loop is met (%s)" % [met.keys()])
+	# The windows of a front without stone round them: an upper floor's, a tall one and a barred one.
+	t.check(met.size() == 3 * KitFire.Flame.size() + 4, "every loop is met (%s)" % [met.keys()])
 	for part in BuildingFire.new(_front(4, 3)).smoke():
 		for step in KitFire.FRAMES * 2:
 			t.check(AtlasTable.baked().group_of(StringName(part.picture_at(step))) == EventPictures.ATLAS_GROUP
@@ -160,75 +158,94 @@ func _test_every_front_burns_in_every_window(t: TestRunner) -> void:
 	t.check(wrong.is_empty(), "every front burns as it should (%s)" % [wrong.slice(0, 4)])
 	t.check(quiet > 40, "and some windows burn only inside (%d)" % quiet)
 
-## **No wall burns under a clean sky**: on every front, with its roof burning or
-## without, dark smoke stands over the wall's head, and where there is no fire on the roof it stands
-## over all of it but the ends.
-func _test_every_wall_has_smoke_over_it(t: TestRunner) -> void:
+## **The smoke comes out of what burns on the top floor and rises before the wall and its ledge** (inbox #2665 in
+## silky-bison): over every such opening, from its head past the ledge, it is there at its full strength, on every
+## front, one of a single floor with its door and shops among them, with a hole in the roof or without. Nothing under those
+## heads has any, nor the wall between two of them, nor a window that does not burn; and it stays over its own wall.
+func _test_smoke_rises_from_each_opening_that_burns_under_the_ledge(t: TestRunner) -> void:
+	var wrong: Array[String] = []
+	var openings := 0
 	for bays in range(1, WIDEST + 1):
-		for roof: int in [1, 4]:
-			var fire := BuildingFire.new(_front(bays, 3, roof))
-			var dark := _dark_over_the_wall(fire, -3 * BAY, bays)
-			t.check(dark >= LEAST_SMOKE, "%d bays under %d rows of roof have dark smoke over %d px"
-					% [bays, roof, roundi(dark)])
-			var widest := bays * BAY + 16.0
-			for part in fire.smoke():
-				for corner in part.outline():
-					t.check(corner.x >= 0.0 and corner.x <= widest,
-							"the smoke of %d bays stays over its wall (%s)" % [bays, corner])
+		for floors: int in [1, 2, 3]:
+			for roof: int in [1, 4]:
+				var front := _front(bays, floors, roof, 0 if bays > 2 else -1)
+				var quiet := Vector2i(bays - 1, floors - 1)
+				if bays > 1:
+					front.with_windows(front.windows(), [] as Array[Vector2i], [quiet] as Array[Vector2i])
+				var fire := BuildingFire.new(front)
+				var said := "%dx%d under %d rows of roof" % [bays, floors, roof]
+				for bay in bays:
+					var opening := CityKit.door(CityKit.Door.BURNT).openings()[0] if floors == 1 and bay == 0 and bays > 2 \
+							else CityKit.window(CityKit.WindowLook.BURNT, floors == 1).openings()[0]
+					var over := Vector2(bay * BAY + opening.get_center().x, -(floors - 1) * BAY + opening.position.y)
+					for y: float in [over.y - 1.0, front.head(), front.head() - LEDGE_TOP - 2.0]:
+						var left := _smoke_at(fire, Vector2(over.x, y))
+						if bays > 1 and bay == quiet.x:
+							if left > 0.0:
+								wrong.append("%s: smoke over a window that does not burn" % said)
+						elif left < 0.999:
+							wrong.append("%s: %.2f of the smoke over bay %d at %d" % [said, left, bay, y])
+					if _smoke_at(fire, Vector2(bay * BAY, over.y)) > 0.0:
+						wrong.append("%s: smoke at the foot of the bare wall west of bay %d" % [said, bay])
+					openings += 1
+				for part in fire.smoke():
+					for corner in part.outline():
+						if corner.x < 0.0 or corner.x > bays * BAY + 16.0:
+							wrong.append("%s: smoke past the wall's end at %s" % [said, corner])
+						if corner.y > -(floors - 1) * BAY + CityKit.window(CityKit.WindowLook.BURNT, false).openings()[0].position.y + UNDER_THE_HEAD:
+							wrong.append("%s: smoke under a window's head at %s" % [said, corner])
+	t.check(openings > 200, "there were openings to ask (%d)" % openings)
+	t.check(wrong.is_empty(), "smoke rises from what burns alone (%d faults, first %s)" % [wrong.size(), wrong.slice(0, 3)])
+	var shop := BuildingFire.new(_front(1, 1, 1, -1, false, [Vector2i(0, 3)] as Array[Vector2i])
+			.with_shops([Vector2(BAY, 0.0)] as Array[Vector2]))
+	for opening in CityKit.burnt_shop().openings():
+		t.check(_smoke_at(shop, Vector2(BAY + opening.get_center().x, -BAY - LEDGE_TOP)) >= 0.999,
+				"a shop on a house of one floor smokes over its door and its window")
 
-## How many pixels of the wall's head lie under smoke that is not faded.
-static func _dark_over_the_wall(fire: BuildingFire, head: float, bays: int) -> float:
-	var dark := 0.0
-	for x in range(0, roundi(bays * BAY)):
-		for part in fire.smoke():
-			var whole := true
-			for share in part.shares():
-				whole = whole and share >= 0.999
-			if whole and Geometry2D.is_point_in_polygon(Vector2(x + 0.5, head), part.outline()):
-				dark += 1.0
-				break
-	return dark
+## How much of the smoke is left at `at`, the most of any part there: 0 with none.
+static func _smoke_at(fire: BuildingFire, at: Vector2) -> float:
+	var most := 0.0
+	for part in fire.smoke():
+		if Geometry2D.is_point_in_polygon(at, part.outline()):
+			var weights := 0.0
+			var left := 0.0
+			for i in part.outline().size():
+				var weight := 1.0 / maxf(part.outline()[i].distance_to(at), 0.01)
+				weights += weight
+				left += weight * part.shares()[i]
+			most = maxf(most, left / weights)
+	return most
 
-## **Every part of the smoke is drawn from one end of it to the other**: along its foot and along its top,
-## its first corner and its last are where it has faded away. A part that begins or ends in full strength has
-## lost its end, and shows as an upright cut where it meets the next; along the foot, since the smoke leans
-## away from the cut as it rises. On every width, with the roof burning in its middle, beside equipment, or
-## nowhere, so that a part is met at each place in the strip it can begin at.
-func _test_every_part_of_the_smoke_fades_at_both_its_ends(t: TestRunner) -> void:
+## **A column of smoke fades away on both its sides**, along its foot, where it opens over the ledge and along its top:
+## a side that keeps its strength shows as a hard cut. On every width up to where two columns show the same
+## picture, so that a column is met at each place in the strip it can begin at and cut where the strip begins again.
+func _test_a_column_of_smoke_fades_at_both_its_sides(t: TestRunner) -> void:
 	var cut: Array[String] = []
-	var most_parts := 0
-	for bays in range(1, WIDEST + 1):
-		var aside: Array[Vector2i] = []
-		for col in range(floori(bays * 0.5), ceili(bays * 1.5)):
-			aside.append(Vector2i(col, 1))
-		for front: Array in [["no hole", _front(bays, 3, 1)], ["a hole", _front(bays, 3)],
-				["a hole aside", _front(bays, 3, 4, -1, false, [], aside)]]:
-			# The first and the last corner of each part along its foot and along its top, with what is left of
-			# the smoke there. The parts of one front start at pictures of their own.
-			var parts := {}
-			var ends := {}
-			for smoke in BuildingFire.new(front[1] as BuildingFacade).smoke():
-				parts[smoke.picture_at(0)] = true
-				for i in smoke.outline().size():
-					var corner := smoke.outline()[i]
-					if not is_equal_approx(corner.y, smoke.rect().position.y) \
-							and not is_equal_approx(corner.y, smoke.rect().end.y):
-						continue
-					var edge: Array = ends.get_or_add([smoke.picture_at(0), roundi(corner.y)],
-							[INF, 1.0, -INF, 1.0])
-					if corner.x < edge[0]:
-						edge[0] = corner.x
-						edge[1] = smoke.shares()[i]
-					if corner.x > edge[2]:
-						edge[2] = corner.x
-						edge[3] = smoke.shares()[i]
-			most_parts = maxi(most_parts, parts.size())
-			for edge: Array in ends.values():
-				if edge[1] > FADED or edge[3] > FADED:
-					cut.append("%d bays with %s, from %d to %d (%.2f, %.2f)" % [bays, front[0], edge[0], edge[2], edge[1], edge[3]])
-	t.check(cut.is_empty(), "no part of the smoke has lost an end (%d have, first %s)"
-			% [cut.size(), cut.slice(0, 3)])
-	t.check(most_parts == 5, "up to five parts stand over one wall (%d)" % most_parts)
+	var columns := 0
+	for bays in range(1, KitFire.FRAMES + 1):
+		# The first and the last corner of each column at each height it has corners at, with what is left of the
+		# smoke there. The columns of one front start at pictures of their own.
+		var ends := {}
+		for smoke in BuildingFire.new(_front(bays, 3)).smoke():
+			for i in smoke.outline().size():
+				var corner := smoke.outline()[i]
+				var edge: Array = ends.get_or_add([smoke.picture_at(0), roundi(corner.y)], [INF, 1.0, -INF, 1.0])
+				if corner.x < edge[0]:
+					edge[0] = corner.x
+					edge[1] = smoke.shares()[i]
+				if corner.x > edge[2]:
+					edge[2] = corner.x
+					edge[3] = smoke.shares()[i]
+		# A height with one corner alone is where the strip begins again on a line inside the column.
+		for at: Array in ends.keys():
+			if ends[at][0] == ends[at][2]:
+				ends.erase(at)
+		columns += ends.size() / 3
+		for edge: Array in ends.values():
+			if edge[1] > 0.01 or edge[3] > 0.01:
+				cut.append("%d bays, from %d to %d (%.2f, %.2f)" % [bays, edge[0], edge[2], edge[1], edge[3]])
+	t.check(columns == KitFire.FRAMES * (KitFire.FRAMES + 1) / 2, "one column over each window (%d)" % columns)
+	t.check(cut.is_empty(), "no column of smoke has lost a side (%d have, first %s)" % [cut.size(), cut.slice(0, 3)])
 
 ## The hole in the roof stands just west of the middle and never on equipment: it moves aside, and with no room
 ## left nothing burns on the roof. A roof of one row and a front of one bay have none.

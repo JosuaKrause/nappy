@@ -29,7 +29,7 @@ static func _covered(laid: HouseFront.Laid) -> Rect2:
 	var piece := laid.piece(Vector2(AtlasTable.baked().native_size(laid.part().picture())))
 	return Rect2(laid.at() - laid.part().ground_point() + piece.position, piece.size)
 
-## An ordinary window lies under the ledge's shade and a burnt one's soot over it; a door's lintel over the band
+## An ordinary window and the relief over a portico lie under the ledge's shade and a burnt one's soot over it; a door's lintel over the band
 ## and the windows; a sheet on the door's wall; and a fire escape before everything.
 func _test_the_parts_are_laid_in_the_order_they_cover_each_other(t: TestRunner) -> void:
 	var sheet := HouseFront.Laid.new(CityKit.sheet(CityKit.Sheet.values()[0] as CityKit.Sheet), Vector2(BAY, 0.0),
@@ -39,9 +39,10 @@ func _test_the_parts_are_laid_in_the_order_they_cover_each_other(t: TestRunner) 
 			.with_windows({Vector2i(0, 1): CityKit.window(CityKit.WindowLook.DARK_PLANT, false),
 					Vector2i(2, 1): CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, false)})
 			.with_a_ground_floor({0: CityKit.door(CityKit.Door.BLUE)})
+			.with_over_the_portico({0: CityKit.over_the_portico(CityKit.Relief.OX)})
 			.with_on_the_wall([sheet]).with_escapes({1: escape}))
 	var last := -1
-	for beginning: String in ["bricks", "plinth", "course", "pipe", "edge", "window_dark_plant", "cornice", "window_burnt",
+	for beginning: String in ["bricks", "plinth", "course", "pipe", "edge", "window_dark_plant", "over_portico_ox", "cornice", "window_burnt",
 			"door_blue", String(sheet.part().picture()).get_file(), "escape_landing", "escape_roof"]:
 		var first := -1
 		for i in names.size():

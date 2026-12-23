@@ -26,6 +26,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_front_without_power_shows_no_light(t)
 	await _test_a_burnt_front_is_burnt_all_over(t)
 	await _test_a_sheet_and_a_tag_hang_where_the_front_says(t)
+	await _test_an_older_sheet_shows_only_where_it_covers_nothing(t)
 	await _test_a_boarded_house_takes_sheets_on_its_boards(t)
 	await _test_her_door_takes_the_window_of_the_bay_it_stands_in(t)
 	await _test_the_neighbors_window_is_boarded_in_the_nearest_bay(t)
@@ -51,6 +52,20 @@ static func _fronts_of_every_size(t: TestRunner, turns: int) -> Array[Building]:
 					found.append(_stand(t, purpose, cols, floors, AT + Vector2(found.size() * 416.0, 0.0), turn))
 	return found
 
+## **No wall over a portico is bare** (inbox #2674): on a front of two floors or more a relief is carved right over it, on the
+## first floor and over its two bays, and all three kinds are met; on one of one floor there is no wall for it, and on a
+## front without a portico there is none.
+func _faults_over_the_portico(front: FrontReads, floors: int, kinds: Dictionary) -> Array[String]:
+	var wrong: Array[String] = []
+	var over := front.parts_named(["over_portico_"])
+	for part in over:
+		kinds[part.name] = true
+	var wanted := front.porticos().keys() if floors > 1 else []
+	if over.map(func(part: Dictionary) -> int: return part.bay) != wanted \
+			or not over.all(func(part: Dictionary) -> bool: return part.level == 1):
+		wrong.append("%d floors: reliefs %s over porticos %s" % [floors, over, front.porticos()])
+	return wrong
+
 ## Every whole bay of the ground floor holds one thing, a window, a door, or a part of a shop or a portico, none is bare
 ## brick, and every one over it a window, but the two over a portico; nothing stands in part of a bay; a front
 ## with a whole bay has a way in; a fire escape hangs in two whole bays; and the facade answers the windows, the
@@ -60,6 +75,7 @@ func _test_a_front_of_any_size_stands_in_its_whole_bays(t: TestRunner) -> void:
 	await UI.frames(t, 2)
 	var wrong: Array[String] = []
 	var escapes := 0
+	var reliefs := {}
 	for building in fronts:
 		var front := FrontReads.look(building)
 		var bays := building.columns() / FrontGrid.BAY_TILES
@@ -89,6 +105,7 @@ func _test_a_front_of_any_size_stands_in_its_whole_bays(t: TestRunner) -> void:
 			escapes += 1
 			if first < 0 or first + 2 > bays or front.escapes()[first].size() != floors:
 				wrong.append("%s: an escape in bay %d of %s" % [said, first, front.escapes()[first]])
+		wrong.append_array(_faults_over_the_portico(front, floors, reliefs))
 		var facade := building.facade()
 		var drawn: Array[Vector2i] = windows.keys()
 		var told: Array[Vector2i] = facade.windows().keys()
@@ -99,6 +116,7 @@ func _test_a_front_of_any_size_stands_in_its_whole_bays(t: TestRunner) -> void:
 			wrong.append("%s: the facade answers another front" % said)
 		building.free()
 	t.check(escapes > 0, "some of the fronts carry an escape (%d)" % escapes)
+	t.check(reliefs.size() == CityKit.Relief.size(), "every relief is met (%s)" % [reliefs.keys()])
 	t.check(wrong.is_empty(), "every front stands in its whole bays (%d faults, first %s)"
 			% [wrong.size(), wrong.slice(0, 3)])
 
@@ -188,7 +206,7 @@ func _test_a_burnt_front_is_burnt_all_over(t: TestRunner) -> void:
 	await UI.frames(t, 2)
 	var whole: Array[String] = []
 	for building in fronts:
-		for part in FrontReads.look(building).parts_named(["window_", "door_", "shop_", "portico", "pipe", "cornice"]):
+		for part in FrontReads.look(building).parts_named(["window_", "door_", "shop_", "portico", "over_portico", "pipe", "cornice"]):
 			if not String(part.name).contains("burnt"):
 				whole.append(part.name)
 		building.free()
@@ -230,6 +248,59 @@ func _test_a_sheet_and_a_tag_hang_where_the_front_says(t: TestRunner) -> void:
 		building.free()
 	t.check(places > 50 and sprayed >= places, "the fronts have places, and each its tag (%d, %d)" % [places, sprayed])
 	t.check(wrong.is_empty(), "each sheet and tag hangs at its place (%s)" % [wrong.slice(0, 2)])
+
+## **One gap holds one sheet, and no sheet lies half behind a part of the front** (inbox #2651 in crisp-panda), with an older sheet under
+## every one: the older one's edge shows only where the two lie clear of every window, door and other sheet, or on a
+## shop's shut front inside its row of places. On a boarded window or door there is one sheet with boards round it.
+func _test_an_older_sheet_shows_only_where_it_covers_nothing(t: TestRunner) -> void:
+	var fronts := _fronts_of_every_size(t, 2)
+	for i in fronts.size():
+		# Half of them as they are lived in late in the run, half boarded up.
+		fronts[i].show_day(Tuning.RUN_LENGTH_DAYS - 1)
+		if i % 2 == 1:
+			fronts[i].show_condition(Building.Condition.BOARDED)
+		var sheets := {}
+		for place in fronts[i].sheet_places():
+			sheets[place.column()] = {"kind": PosterArt.Kind.RULES, "tear": PosterState.INTACT, "under": PosterArt.Kind.LEADER,
+					"under_tear": PosterState.INTACT, "side": 1 if place.column() % 3 == 0 else -1}
+		fronts[i].hand_over_posters(sheets, false)
+	await UI.frames(t, 2)
+	var wrong: Array[String] = []
+	var pairs := 0
+	var sheets_hung := 0
+	for building in fronts:
+		var front := FrontReads.look(building)
+		var taken: Array[Rect2] = []
+		for part in front.parts_named(["window_", "door_", "portico"]):
+			if part.level == 0:
+				taken.append(_solid(part))
+		var hung := front.parts_named(["poster_"])
+		sheets_hung += hung.size()
+		for i in hung.size():
+			var here := _solid(hung[i])
+			for part in taken:
+				if here.intersects(part) and not (part.grow(-2.0).encloses(here)):
+					wrong.append("a sheet at %s on a part at %s" % [here, part])
+			for j in i:
+				if here.intersects(_solid(hung[j])):
+					if hung[j].name == hung[i].name or j != i - 1:
+						wrong.append("a sheet at %s on the next one's" % here)
+					pairs += 1
+		building.free()
+	t.check(sheets_hung > 200 and pairs > 0, "there are sheets, and some on an older one (%d, %d)" % [sheets_hung, pairs])
+	t.check(wrong.is_empty(), "each sheet lies clear or on boards (%d faults, first %s)" % [wrong.size(), wrong.slice(0, 3)])
+
+## The px of a part's picture that are the thing and no shade, at the height sheets hang at, from the front's foot.
+static func _solid(part: Dictionary) -> Rect2:
+	var name := String(part.name)
+	var at: Vector2 = part.at
+	if name.begins_with("poster_"):
+		return Rect2(at.x - 10.0, -46.0, 20.0, 22.0)
+	if name.begins_with("window_"):
+		return Rect2(at.x + 15.0, -59.0, 33.0, 46.0)
+	if name.begins_with("door_"):
+		return Rect2(at.x + 10.0, -64.0, 51.0, 64.0)
+	return Rect2(at.x + 19.0, -64.0, 89.0, 64.0)
 
 ## A boarded up house keeps the places it has lived in and has one more on its boarded door and on each window of its
 ## ground floor that is boarded, but where the wall beside it has the

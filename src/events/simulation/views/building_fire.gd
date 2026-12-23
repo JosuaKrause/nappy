@@ -2,8 +2,8 @@ class_name BuildingFire
 extends RefCounted
 ## **Where every picture of a burning building stands**, worked out once from what shows on its front
 ## (`BuildingFacade`): a fire in each window, the entrance or the shops burning on the ground floor,
-## one burning hole in the roof, and smoke along the head of the wall. `FireLook` paints it, and asks
-## it which picture of its loop each piece shows.
+## one burning hole in the roof, and smoke from the head of everything that burns on the top floor. `FireLook`
+## paints it, and asks it which picture of its loop each piece shows.
 ##
 ## **Every piece is one loop of eight pictures** at ten a second, whose last goes on into its first:
 ## the light on the wall, the burnt frame, the fire in the room and the flame are one picture, put
@@ -20,9 +20,9 @@ extends RefCounted
 ## How many pictures of a loop a fire shows in a second.
 const PICTURES_A_SECOND := 10.0
 
-## The smoke's strip, and the point of it that lies on the head of the wall.
+## The smoke's strip, and the height on it that lies on the head of the opening the smoke comes from.
 const _SMOKE := "illustrated/burning-building/smoke_%d"
-const _SMOKE_POINT := Vector2(0.0, 120.0)
+const _SMOKE_FOOT := 120.0
 
 # What burns on the roof: how far west of the middle of the front the hole is, how far its picture's
 # foot reaches to each side of it, and what room it needs.
@@ -34,18 +34,18 @@ const _HOLE_LEAST_WIDTH := 96.0
 const _HOLE_LEAST_ROWS := 2
 const _HOLE_ROW := 1
 
-# The smoke: the strip is two columns wide and goes on into itself; a stretch of it is never cut
-# narrower than `_NARROWEST` beside the fire on the roof, for which `_ROOF_WEST` and `_ROOF_EAST` are
-# left free; its foot stands `_SMOKE_SINKS` under the wall's head; and it leans east as it rises, for
-# which `_LEANS_OVER` is left free at the wall's east end.
+# The smoke: the strip is `_STRIP` wide and goes on into itself, two columns of smoke with the middle of each foot
+# at `_COLUMNS`. **A column stands with its foot on the head of what burns** and is no wider there than the opening
+# with its stone (`_FOOT_HALF` to each side of its middle); `_OPENS_OVER` px higher, over the wall's ledge, it is as wide
+# as a bay and the fade it shares with the next one (`_HALF`). It leans east as it rises, for which `_LEANS_OVER` is
+# left free at the wall's east end.
 const _STRIP := 160.0
-const _COLUMN := 80.0
-const _NARROWEST := 48.0
-const _ROOF_WEST := 34.0
-const _ROOF_EAST := 35.0
+const _COLUMNS: Array[float] = [38.0, 121.0]
+const _FOOT_HALF := 26.0
+const _HALF := 39.0
+const _OPENS_OVER := 18.0
 const _LEANS_OVER := 14.0
-const _SMOKE_SINKS := 4.0
-## How far the smoke leans for each pixel it rises, and how far each end of it fades.
+## How far the smoke leans for each pixel it rises, and how far each side of it fades.
 const _LEAN := 0.22
 const _FADE := 14.0
 
@@ -72,9 +72,9 @@ class Piece extends RefCounted:
 	func picture_at(step: int) -> String:
 		return String(_loop.picture(step + _starts_at))
 
-## One part of a stretch of smoke that is drawn at once: the part of the strip laid into `rect()`
-## that is inside `outline()`, at `shares()` of its own strength at each corner, so that the ends of
-## a stretch fade along the smoke's lean. The smoke rolls at half the pace of the flames.
+## One part of a column of smoke that is drawn at once: the part of the strip laid into `rect()`
+## that is inside `outline()`, at `shares()` of its own strength at each corner, so that the sides of
+## a column fade along the smoke's lean. The smoke rolls at half the pace of the flames.
 class Smoke extends RefCounted:
 	var _rect: Rect2
 	var _outline: PackedVector2Array
@@ -104,13 +104,38 @@ class Smoke extends RefCounted:
 	func picture_at(step: int) -> String:
 		return BuildingFire._smoke_picture(floori(step / 2.0) + _starts_at)
 
+## A line up a column of smoke, along which the same share of the smoke is left: out from its place at the foot to its
+## place over the ledge, and leaning all the way.
+class UpALine extends RefCounted:
+	var _head: Vector2
+	var _bottom: float
+	var _foot_x: float
+	var _wide_x: float
+	var _share: float
+
+	## A line of the column over `head` whose picture ends at `bottom`: `aside` px from the head's middle at the foot, at
+	## `wide_x` before its lean from `_OPENS_OVER` on, with `share` of the smoke left on it.
+	func _init(head: Vector2, bottom: float, aside: float, wide_x: float, share_left: float) -> void:
+		_head = head
+		_bottom = bottom
+		_foot_x = head.x + aside
+		_wide_x = wide_x
+		_share = share_left
+
+	func x_at(y: float) -> float:
+		var up := clampf((_bottom - y) / (_bottom - _head.y + _OPENS_OVER), 0.0, 1.0)
+		return lerpf(_foot_x, _wide_x, up) + _LEAN * (_head.y - y)
+
+	func share() -> float:
+		return _share
+
 var _smoke: Array[Smoke] = []
 var _pieces: Array[Piece] = []
 var _standing_out: Array[HouseFront.Laid] = []
 
 func _init(facade: BuildingFacade) -> void:
 	var hole := _hole_in(facade)
-	_lay_the_smoke(facade, hole)
+	_lay_the_smoke(facade)
 	if hole != Vector2.INF:
 		_pieces.append(Piece.new(KitFire.roof(), hole, 0))
 	_light_the_ground_floor(facade)
@@ -119,7 +144,8 @@ func _init(facade: BuildingFacade) -> void:
 
 # --------------------------------------------------------------------- asked for ---
 
-## Every stretch of smoke, drawn before anything else of the fire.
+## Every column of smoke, drawn before anything else of the fire and so before the front, its ledge and whatever
+## stands on it, and behind the flames. The fire on the roof has its own smoke in its loop.
 func smoke() -> Array[Smoke]:
 	return _smoke
 
@@ -226,83 +252,71 @@ static func _hole_in(facade: BuildingFacade) -> Vector2:
 
 # --------------------------------------------------------------------- the smoke ---
 
-## Lays the smoke over every stretch of the front. Beside what burns on the roof, which has its own
-## smoke, stand as many columns of it as come nearest to the room there is, the outer ones cut where
-## they do not fit. Two columns to a part, each part at another picture of the loop, so that no two
-## columns roll in step; where two parts meet, each runs on until the other is there in full.
-func _lay_the_smoke(facade: BuildingFacade, hole: Vector2) -> void:
-	var foot := facade.head() + _SMOKE_SINKS
-	var laid := 0
-	for stretch in facade.open_wall():
-		var first := stretch.x
-		var last := stretch.y - _LEANS_OVER
-		for side in _sides_of(first, last, hole.x):
-			var columns := maxi(1, roundi((side.y - side.x) / _COLUMN))
-			var long := minf(side.y - side.x, columns * _COLUMN)
-			var west := (side.x + side.y - long) * 0.5
-			var cut := (columns * _COLUMN - long) * 0.5
-			for k in range(0, columns, 2):
-				var goes_on := k + 2 < columns
-				var start := west + (k * _COLUMN - cut if k > 0 else 0.0)
-				var end := west + (minf(long, (k + 2) * _COLUMN - cut) if goes_on else long)
-				var turn := _COLUMN * (laid % 2) + (0.0 if k > 0 else cut)
-				var before := _FADE if k > 0 else 0.0
-				var after := _FADE if goes_on else 0.0
-				_lay_a_part(roundf(start - before), roundf(end + after), roundf(turn - before), foot,
-						3 * laid)
-				laid += 1
+## A column of smoke over every opening that burns on the top floor, from its head up; what does not burn has
+## none. Each shows another picture of the loop than the one beside it, so that no two roll in step.
+func _lay_the_smoke(facade: BuildingFacade) -> void:
+	var heads := _burning_heads(facade)
+	heads.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	for i in heads.size():
+		for stretch in facade.open_wall():
+			if heads[i].x > stretch.x and heads[i].x < stretch.y:
+				_lay_a_column(heads[i], stretch, i)
 
-## The stretches between `first` and `last` with room for smoke, each as its two ends: all of it, or
-## what is left beside a hole in the roof at `hole_x`. Where neither side has room for a narrow
-## column, one stands at the wall's end that is farther from the hole and runs on behind its smoke,
-## so that no wall burns without smoke over it.
-static func _sides_of(first: float, last: float, hole_x: float) -> Array[Vector2]:
-	if hole_x < first or hole_x > last:
-		return [Vector2(first, last)]
-	var sides: Array[Vector2] = []
-	for side: Vector2 in [Vector2(first, hole_x - _ROOF_WEST), Vector2(hole_x + _ROOF_EAST, last)]:
-		if side.y - side.x >= _NARROWEST:
-			sides.append(side)
-	if sides.is_empty():
-		var wide := minf(_COLUMN, last - first)
-		sides.append(Vector2(first, first + wide) if 2.0 * hole_x >= first + last
-				else Vector2(last - wide, last))
-	return sides
+## The middle of the head of every opening that burns right under the wall's head: the windows of the top floor, and
+## on a house of one floor the door, the shops' doors and windows, and a portico's porch.
+static func _burning_heads(facade: BuildingFacade) -> Array[Vector2]:
+	var heads: Array[Vector2] = []
+	var windows := facade.windows()
+	for cell in windows:
+		if not facade.leaves_out_of_a_fire(cell):
+			var look := CityKit.WindowLook.TALL_BURNT if facade.has_a_tall_window(cell) else CityKit.WindowLook.BURNT
+			_add_heads(facade, CityKit.window(look, false), windows[cell], heads)
+	for shop in facade.shops():
+		_add_heads(facade, CityKit.burnt_shop(), shop, heads)
+	if facade.entrance() != Vector2.INF:
+		_add_heads(facade, CityKit.door(CityKit.Door.BURNT), facade.entrance(), heads)
+	if facade.portico() != Vector2.INF:
+		_add_heads(facade, CityKit.portico(true), facade.portico(), heads)
+	return heads
 
-## One part of the smoke from `west` to `east` at its foot, at height `foot`, beginning `turn` pixels
-## into the strip: cut where the strip begins again, and where an end begins to fade. The cuts of an
-## end lean with the smoke; the part's own west edge is upright.
-func _lay_a_part(west: float, east: float, turn: float, foot: float, starts_at: int) -> void:
+static func _add_heads(facade: BuildingFacade, part: CityKit.Part, at: Vector2, heads: Array[Vector2]) -> void:
+	if at.y - CityKit.FLOOR > facade.head():
+		return
+	for opening in part.openings():
+		heads.append(at + Vector2(opening.get_center().x, opening.position.y))
+
+## The column number `which` of a front's smoke, its foot on the `head` of an opening in the `stretch` of wall that
+## shows: narrow at the foot, and from `_OPENS_OVER` on as wide as it goes, within the stretch there, so that no
+## smoke begins over another building. It is cut into its two faded sides and its middle, each under that height and
+## over it.
+func _lay_a_column(head: Vector2, stretch: Vector2, which: int) -> void:
+	var opens := head.y - _OPENS_OVER
+	var top := head.y - _SMOKE_FOOT
+	var bottom := top + EventPictures.native_size(_smoke_picture(0)).y
+	var west := maxf(head.x - _HALF, stretch.x - _LEAN * _OPENS_OVER)
+	var east := minf(head.x + _HALF, stretch.y - _LEANS_OVER)
+	var lines: Array[UpALine] = [UpALine.new(head, bottom, -_FOOT_HALF, west, 0.0),
+			UpALine.new(head, bottom, -_FOOT_HALF + _FADE, west + _FADE, 1.0),
+			UpALine.new(head, bottom, _FOOT_HALF - _FADE, east - _FADE, 1.0),
+			UpALine.new(head, bottom, _FOOT_HALF, east, 0.0)]
+	for i in lines.size() - 1:
+		for level: Vector2 in [Vector2(opens, bottom), Vector2(top, opens)]:
+			_lay_between(lines[i], lines[i + 1], level, Vector2(head.x - _COLUMNS[which % _COLUMNS.size()], top), 3 * which)
+
+## The smoke between two lines from height `level.x` down to `level.y`, off a strip whose west end is at `strip`: cut
+## where the strip begins again.
+func _lay_between(west: UpALine, east: UpALine, level: Vector2, strip: Vector2, starts_at: int) -> void:
 	var size := EventPictures.native_size(_smoke_picture(0))
-	var top := foot - _SMOKE_POINT.y
-	var bottom := top + size.y
-	var fade := minf(_FADE, (east - west) * 0.5)
-	var bands: Array[Vector2] = [Vector2(west, west + fade), Vector2(west + fade, east - fade),
-			Vector2(east - fade, east)]
-	for band in bands:
-		if band.y - band.x <= 0.0:
-			continue
-		var leaning := PackedVector2Array([
-				Vector2(band.x + _LEAN * (foot - top), top), Vector2(band.y + _LEAN * (foot - top), top),
-				Vector2(band.y + _LEAN * (foot - bottom), bottom),
-				Vector2(band.x + _LEAN * (foot - bottom), bottom)])
-		# The strip that holds the part's west edge, also where `turn` is before the strip's own beginning.
-		var strip := west - fposmod(turn, _STRIP)
-		while strip < leaning[1].x:
-			var from := maxf(strip, west)
-			var shown := PackedVector2Array([Vector2(from, top), Vector2(strip + _STRIP, top),
-					Vector2(strip + _STRIP, bottom), Vector2(from, bottom)])
-			if from < strip + _STRIP:
-				for outline in Geometry2D.intersect_polygons(leaning, shown):
-					_smoke.append(Smoke.new(Rect2(strip, top, size.x, size.y), outline,
-							_shares_at(outline, west, east, foot), starts_at))
-			strip += _STRIP
-
-## How much of the smoke is left at each corner of `outline`, in a part from `west` to `east`.
-static func _shares_at(outline: PackedVector2Array, west: float, east: float,
-		foot: float) -> PackedFloat32Array:
-	var shares := PackedFloat32Array()
-	for corner in outline:
-		var along := corner.x - _LEAN * (foot - corner.y)
-		shares.append(clampf(minf(along - west, east - along) / _FADE, 0.0, 1.0))
-	return shares
+	var part := PackedVector2Array([Vector2(west.x_at(level.x), level.x), Vector2(east.x_at(level.x), level.x),
+			Vector2(east.x_at(level.y), level.y), Vector2(west.x_at(level.y), level.y)])
+	var x := strip.x + floorf((minf(part[0].x, part[3].x) - strip.x) / _STRIP) * _STRIP
+	while x < maxf(part[1].x, part[2].x):
+		var shown := PackedVector2Array([Vector2(x, level.x), Vector2(x + _STRIP, level.x),
+				Vector2(x + _STRIP, level.y), Vector2(x, level.y)])
+		for outline in Geometry2D.intersect_polygons(part, shown):
+			var shares := PackedFloat32Array()
+			for corner in outline:
+				var across := inverse_lerp(west.x_at(corner.y), east.x_at(corner.y), corner.x)
+				shares.append(clampf(lerpf(west.share(), east.share(), across), 0.0, 1.0))
+			_smoke.append(Smoke.new(Rect2(Vector2(x, strip.y), size), outline, shares, starts_at))
+		x += _STRIP
