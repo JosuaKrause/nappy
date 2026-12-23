@@ -6,7 +6,7 @@ extends "res://tests/crowd_rig.gd"
 ##   `inside`, how many pairs of cars from crossing arms stood inside one junction box and inside each other, summed
 ##   over the frames (the count *Cars do not enter a junction they cannot leave* bounds); `stopped`, the share of the
 ##   cars' frames they stood still in; `turns`, how many turns were begun; `bodies`, how many pairs of cars in one
-##   junction box had their 52 by 28 bodies, turned to where each is seen pointing, overlap on a frame, and `of them
+##   junction box had their bodies, turned to where each is seen pointing, overlap on a frame, and `of them
 ##   turning`, how many of those pairs had a car in its arc (`inside` counts a pair from two crossing arms that
 ##   point along an axis each, and so counts no car in a turn); and `walked`, a digest of where every agent stood on
 ##   every frame. Two revisions whose digests agree moved the same crowd.
@@ -110,7 +110,7 @@ func _pairs_inside_each_other(crowd: Crowd) -> int:
 	return pairs
 
 ## How many pairs of cars in one junction box have their bodies overlap now, and of them how many have a car in its
-## arc: x and y. A body is the strike box's 52 by 28 px turned to the car's heading.
+## arc: x and y. A body is what `TheCar` has, along the car's heading and across it.
 func _bodies_overlapping(crowd: Crowd) -> Vector2i:
 	var boxes: Dictionary[Vector2i, Array] = {}
 	for agent in crowd.agents():
@@ -130,7 +130,6 @@ func _bodies_overlapping(crowd: Crowd) -> Vector2i:
 
 ## Whether the bodies of two cars overlap, by the separating axis of two rectangles.
 func _bodies_cross(one: CrowdAgent, other: CrowdAgent) -> bool:
-	var half := Vector2(TheCar.half_length(Vector2.DOWN), TheCar.half_width(Vector2.DOWN))
 	var between := other.position - one.position
 	for body: CrowdAgent in [one, other]:
 		var along := body.heading()
@@ -138,6 +137,7 @@ func _bodies_cross(one: CrowdAgent, other: CrowdAgent) -> bool:
 			var reach := 0.0
 			for car: CrowdAgent in [one, other]:
 				var forward := car.heading()
+				var half := Vector2(TheCar.half_length(forward), TheCar.half_width(forward))
 				reach += absf(axis.dot(forward)) * half.x + absf(axis.dot(Vector2(-forward.y, forward.x))) * half.y
 			if absf(axis.dot(between)) > reach:
 				return false

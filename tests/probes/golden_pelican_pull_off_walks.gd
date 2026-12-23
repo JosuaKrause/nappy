@@ -182,10 +182,10 @@ func _walk(city: City, her: Stroller, which: Vector2i, walk: String) -> Dictiona
 			var ahead := offset.dot(forward)
 			var across := absf(offset.dot(Vector2(-forward.y, forward.x)))
 			# In the horn's band beside its line, and in its path: as near its line as the strike reaches.
-			var in_front := on_the_road and ahead > 0.0 and across <= TheCar.half_width(Vector2.DOWN) * 2.0
-			var in_its_path := in_front and across <= TheCar.half_width(Vector2.DOWN)
+			var in_front := on_the_road and ahead > 0.0 and across <= TheCar.half_width(forward) * 2.0
+			var in_its_path := in_front and across <= TheCar.half_width(forward)
 			var own := agent.lane().cruise_speed()
-			var nose := TheCar.half_length(Vector2.DOWN)
+			var nose := TheCar.half_length(forward)
 			var from_a_stand := in_its_path and ahead <= nose + _covered(horn, 0.0, own)
 			# A stand with her in front of it, from its first tick to its last.
 			var stands_for_her := from_a_stand and speed < STILL

@@ -1606,11 +1606,10 @@ func _test_cars_do_not_drive_through_each_other(t: TestRunner) -> void:
 		for agent in RunCity.crowd(_city).agents():
 			agent.step(STEP)
 		RunCity.crowd(_city).space_out_the_traffic(STEP)
-		var closest := _closest_two_cars_in_a_lane()
+		var closest := _least_road_between_two_cars_in_a_lane()
 		worst = minf(worst, closest)
-		if closest < TheCar.half_length(Vector2.DOWN) * 2.0:
+		if closest < 0.0:
 			overlapping += 1
-	# A car is two tiles long. Anything closer than that is one car inside another.
 	t.check(overlapping == 0,
 			"no frame of a minute's traffic has one car inside another (%d did, worst %.0fpx)"
 			% [overlapping, worst])
@@ -2363,13 +2362,15 @@ func _test_the_traffic_index_is_emptied_every_frame(t: TestRunner) -> void:
 	t.check(haunted == 0,
 			"and no lane with nobody in it or turning into it still holds a place (%d do)" % haunted)
 
-## The tightest two cars sharing a lane got, in px.
-func _closest_two_cars_in_a_lane() -> float:
+## The least road between the back of a car and the nose of the one behind it in a lane, in px: below 0 for one inside the other.
+func _least_road_between_two_cars_in_a_lane() -> float:
 	var lanes: Dictionary[int, Array] = {}
+	var long: Dictionary[int, float] = {}
 	for agent in RunCity.crowd(_city).agents():
 		if agent.lane().kind() != CrowdAgent.Kind.CAR:
 			continue
 		var key := agent.lane_key()
+		long[key] = 2.0 * TheCar.half_length(Vector2.DOWN if agent.lane().is_vertical() else Vector2.RIGHT)
 		if not lanes.has(key):
 			lanes[key] = [] as Array[float]
 		var queued: Array = lanes[key]
@@ -2379,7 +2380,7 @@ func _closest_two_cars_in_a_lane() -> float:
 		var queue: Array[float] = lanes[key]
 		queue.sort()
 		for i in queue.size() - 1:
-			closest = minf(closest, queue[i + 1] - queue[i])
+			closest = minf(closest, queue[i + 1] - queue[i] - long[key])
 	return closest
 
 ## The relationship the headway rests on, stated rather than measured: a car has to be able to
