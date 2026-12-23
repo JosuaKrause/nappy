@@ -20,7 +20,7 @@ would be variation for each type as well (and maybe some animation sometimes, to
   offices.
 - Each kind of room has several looks, so that three kitchens over each other are not the same
   picture.
-- "maybe some animation sometimes": the entry busy-goose's (now and then something moves behind a
+- "maybe some animation sometimes": the entry busy-goose's (something moves behind a
   window), and no part of this one.
 (The assistant's reading, not the player's words.)
 
