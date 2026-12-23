@@ -4,7 +4,7 @@ The city's ground is the new, modelled one: sidewalks, curbs, roads, crossings, 
 
 ![Eight places of the city, on the left with the ground as it was, on the right with the new ground](../evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/before-and-now.webp)
 
-You found its first pictures good ("Everything else looks good", inbox #2613 in merry-alpaca; that it covers the ground is our reading). Since then one thing in it changed that we had named as a flaw. How the parks are laid out is a question of its own (minty-ibis, the parks laid out from their paths):
+You found its first pictures good ("Everything else looks good", inbox #2613 in merry-alpaca; that it covers the ground is our reading). Since then one thing in it changed that we had named as a flaw. The parks are laid out anew too, from their paths, which you have found good, so the park in the picture above is not how they look now:
 
 - **The alley** is paved in stones that are warmer and clearly lighter than the road, in the shade too. You had found the old one almost the color of the street (inbox #2451 in bouncy-finch).
 

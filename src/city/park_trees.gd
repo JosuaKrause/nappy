@@ -8,7 +8,7 @@ extends RefCounted
 
 ## Trees per *block* of open ground, by what the block currently is. A forest is a park with more trees in it and no
 ## swings, which is most of what the difference between them is on the ground. Per block rather than per lot: a four-block
-## calm zone is seven and a half blocks' worth of ground once the absorbed streets are counted, and ten trees spread over
+## calm zone is nearly seven blocks' worth of ground once the absorbed streets are counted, and ten trees spread over
 ## that is a field with some shrubs in it rather than a park.
 const _PER_BLOCK := {
 	GameEnums.BlockPurpose.PARK: 10,

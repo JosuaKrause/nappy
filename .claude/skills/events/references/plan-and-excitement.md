@@ -31,7 +31,7 @@ that unit draws round it** (`WalkSiting`; the location says the beat stands on i
 the location and its draw, and the draws of the units touching it, are judged among the beat
 (`UnitDraw`); nothing is drawn round a beat first. **A row a mark rigs** (day 6's man shouting,
 day 7's van) is a marble of her route's bag (`EventManager.rig_her_route()`, with `just_ahead`); when
-it is handed out her walk lays it as a beat, just ahead of her, straight ahead and out of her view
+it is handed out her walk lays it as a beat, just ahead of her, straight ahead, out of her view and where her view reaches it as she walks past
 (`WalkSiting.lay_just_ahead()`), where the ground has drawn (inbox #1520 in breezy-magpie). So a unit a beat stands in or beside draws by her path,
 on purpose, as can a unit touching one whose draw that changed, since a unit is judged among the
 draws of the touching units drawn before it: a beat is a marble, and a day replayed the same way

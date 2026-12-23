@@ -360,10 +360,12 @@ static func _spans_the_map(crowd: Crowd, map: CityMap) -> bool:
 			and hi.y > map.world_size().y - block.y
 
 ## How far from `at` a body of a field centred there may legitimately be: the field's half extent
-## there (`CrowdField.half_extent()`), plus the depth of the band bodies enter through, plus a tile
-## of slack, as `tests/crowd_rig.gd` measures the field she walks.
+## there (`CrowdField.half_extent()`), plus the longer of two: the depth of the band bodies enter through and a tile
+## of slack, or a street and its block, since a day also peoples the street before a block the box's edge lies in
+## (`CrowdField.corridor_range()`), as `tests/crowd_rig.gd` measures the field she walks.
 static func _reach(map: CityMap, at: Vector2) -> float:
-	return CrowdField.new(map, at).half_extent() + CrowdAgent.ENTRY_SPREAD + Tuning.TILE_SIZE
+	return CrowdField.new(map, at).half_extent() \
+			+ maxf(CrowdAgent.ENTRY_SPREAD + Tuning.TILE_SIZE, map.lattice().longest_period_px())
 
 ## The larger of the two axis distances between two points, the distance the field's box measures.
 static func _offset(a: Vector2, b: Vector2) -> float:

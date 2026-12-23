@@ -9,7 +9,7 @@ const HUNDRED := [1, 100]
 
 func run(_t: TestRunner) -> void:
 	_measure(FORTY, {})
-	_measure(FORTY, {"block": "10x12"})
+	_measure(FORTY, {"block": "10x10"})
 	_measure(HUNDRED, {})
 
 func _measure(seeds: Array, sizes: Dictionary) -> void:

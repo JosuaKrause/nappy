@@ -1013,6 +1013,16 @@ func street_kind_at(vertical: bool, tile: Vector2i) -> GameEnums.StreetKind:
 		return GameEnums.StreetKind.ORDINARY
 	return street_kind(vertical, index, tile.y if vertical else tile.x)
 
+## A tile of walk as long as it is on average over a block and the street beside it, both ways, in the px a mover covers
+## (`GroundRule.travel()`): what a walk through the city is counted in tiles by. A street's tiles are longer than a
+## block's, so a block's own tile would count a walk shorter than it is.
+func mean_tile_of_walk() -> float:
+	var up := _lattice.up()
+	var across := _lattice.across()
+	var ground := ground_rule().travel()
+	return (ground.length(Vector2(up.period_px(), 0.0)) + ground.length(Vector2(0.0, across.period_px()))) \
+			/ (up.period() + across.period())
+
 ## How deep the framed border band outside the finite map is, in tiles: a block's longer side, on every side. The
 ## southern bridge's road and the unwalkable landscape beneath and beyond that band are drawn wherever
 ## the view asks for them, the player's camera included.
@@ -1566,8 +1576,8 @@ func lot_blocks(block: Vector2i) -> Rect2i:
 ## function of.
 ##
 ## It is the lot for open calm and **one** for a courtyard, however big the lot is, because what a
-## courtyard offers is its court: a four-block apartment complex is 27 tiles by 26 of building
-## with twelve tiles of ground a side in the middle of it, and paying it the rate of a four-block park would
+## courtyard offers is its court: a four-block apartment complex is 27 tiles by 30 of building
+## with a court of twelve tiles by fourteen in the middle of it, and paying it the rate of a four-block park would
 ## make the smallest calm area in the city the slowest one in it.
 ##
 ## The answer is unchanged for every lot that existed before apartment complexes did — a
@@ -1694,7 +1704,7 @@ func starting_purpose(block: Vector2i) -> GameEnums.BlockPurpose:
 	var plan: BlockPlan = _block_plans.get(block)
 	return plan.starting_purpose() if plan else GameEnums.BlockPurpose.RESIDENTIAL
 
-## The lot nearest a world position, named by its anchor block. Events happen on streets,
+## The lot nearest a world position, named by one of its blocks. Events happen on streets,
 ## between blocks, so "which block did this happen to" is nearest-centre rather than
 ## containment — and it is nearest *lot* centre, so a fire on the edge of a four-block park is
 ## attributed to the park rather than to one quarter of it that has no arc of its own.
@@ -1708,6 +1718,13 @@ func block_at(world_position: Vector2) -> Vector2i:
 			closest = distance
 			best = block
 	return best
+
+## The lot whose ground `world_position` is on, named by its anchor block: what asks which park she is in asks this.
+## `block_at()` names the lot with the nearest middle, which along the rim of a park of several blocks is a house block
+## across the street. A place on a street answers the block before it, which for a street a zone absorbed is the
+## zone's own.
+func lot_holding(world_position: Vector2) -> Vector2i:
+	return anchor_of(_lattice.block_of(world_to_tile(world_position)))
 
 ## Repaints every block interior for the purposes `state` currently holds, and re-derives
 ## the things that follow from them.
