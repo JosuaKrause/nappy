@@ -163,8 +163,8 @@ installed ones by 1 of 255 in a few pixels, a renderer's noise, and stay as inst
 same.
 
 The sheets that set a barred window beside a cage or a machine, `game-pictures-from-the-models.png`, `burnt.png`,
-`fronts.png`, `fronts-large.png` and `the-cages-now.png`, are of `sheet.py` at bc333cfcf7ef3b435da6512c3d6c849f1ff5ab6d, where
-the other barred windows have their flat bars (inbox #2702), the windows of the rooms behind the windows stand beside the
-cages, and `cages.py` renders the caged windows as they are installed.
+`fronts.png`, `fronts-large.png` and `the-cages-now.png`, are of `sheet.py` at bc333cfcf7ef3b435da6512c3d6c849f1ff5ab6d
+(`refs/pull/2716/head` holds it), where the other barred windows have their flat bars (inbox #2702), the windows of the
+rooms behind the windows stand beside the cages, and `cages.py` renders the caged windows as they are installed.
 `places.py` of `docs/evidence/sandy-penguin-the-fronts-as-pictures-2026-12-22/` writes where they stand. The whole family's run was
 not made.

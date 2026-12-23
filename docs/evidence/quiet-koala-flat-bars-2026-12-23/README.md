@@ -12,9 +12,10 @@ shows three of the 62 barred windows of `art/illustrated/house-fronts/`.
 |---|---|
 | `flat-bars.png` | A lit kitchen, closed shutters and a burnt window, before and now, on two colors of brick, at the game's size and six times as large. Look at the shadow at the left of the bars |
 
-**Where it comes from.** The pictures of now are those of commit `9aa4080a4555f71547a343e259dd28b604f110c1`, which has the model
-and the windows rendered from it; those of before are of commit `7e08c4a6f0e22d416755b83ddcda4558ffe88a95`, which `sheet.py`
-reads with `git show`. The sheet:
+**Where it comes from.** The pictures of now are those of commit `9aa4080a4555f71547a343e259dd28b604f110c1`, which has the
+model and the windows rendered from it; those of before are of commit `7e08c4a6f0e22d416755b83ddcda4558ffe88a95`, which
+`sheet.py` reads with `git show`. Neither commit is on `main`: `refs/pull/2716/head` holds both, and a clone fetches that
+ref before the sheet is made. The sheet:
 
     uv run python docs/evidence/quiet-koala-flat-bars-2026-12-23/sheet.py
 
@@ -23,7 +24,7 @@ names (`tools/render-models.sh` takes families, not pictures), on the graphics c
 
     blender -t 4 --background --factory-startup --python-exit-code 1 --python SCRIPT -- --out DIR --only NAME ... --card
 
-`SCRIPT` being `make.py` of `azure-lynx-all-the-fronts-2026-12-19` (the four covered windows of its `COVERED` and
-`window_burnt_bars`), `missing.py` of `sandy-penguin-the-fronts-as-pictures-2026-12-22` (boarded, broken, burnt under the ledge;
-it asks for `--today DIR`, which these three parts read nothing from) and `rooms.py` of
-`sandy-penguin-rooms-behind-the-windows-2026-12-22` (the other 54).
+`SCRIPT` being `make.py` of `azure-lynx-all-the-fronts-2026-12-19` (the four covered windows of `COVERED` in
+`tools/render_models.py`, and `window_burnt_bars`), `missing.py` of `sandy-penguin-the-fronts-as-pictures-2026-12-22`
+(boarded, broken, burnt under the ledge; it asks for `--today DIR`, which these three parts read nothing from) and
+`rooms.py` of `sandy-penguin-rooms-behind-the-windows-2026-12-22` (the other 54).
