@@ -6,7 +6,7 @@ extends RefCounted
 ## **A sweep over generated cities, on the game's blocks and on longer ones**, since each case is an exact rule every
 ## city keeps, about ground only the generator lays (alleys, archways, the lessons' streets, her own street, the
 ## trees); how many there are of each is a measurement (`tests/probes/spotted_moose_sites.gd`). Where a rule turns on one
-## thing beside one side, the map is drawn (`StreetMap`).
+## thing beside one side, on one field's sites or on what the blocks are, the map is drawn (`StreetMap`).
 
 const StreetMap := preload("res://tests/fixtures/street_map.gd")
 
@@ -30,6 +30,8 @@ func run(t: TestRunner) -> void:
 			_test_every_field_with_a_spot_has_a_mailbox(t, map, spots)
 	_test_a_side_with_a_tree_has_none(t)
 	_test_an_alley_moves_no_other_sides_spot(t)
+	_test_a_field_with_one_site_has_a_mailbox(t)
+	_test_newspaper_boxes_stand_only_before_shops_and_civic_blocks(t)
 
 static func _every_kind() -> Array[Fixture.Kind]:
 	var every: Array[Fixture.Kind] = []
@@ -141,21 +143,77 @@ func _test_every_field_with_a_spot_has_a_mailbox(t: TestRunner, map: CityMap,
 			return other == relay or blocks.x + blocks.y > 2.0 - spot),
 				"and from every other relay mailbox")
 
-## With a tree on it a side that had a spot has none, and every spot of another side is where it was.
+## With a tree on it a side that had a spot has none, and every other side that had a spot has it at the same end.
 func _test_a_side_with_a_tree_has_none(t: TestRunner) -> void:
 	var bare := _drawn()
-	var spots := _spots(bare)
-	var at: Vector4i = spots.keys()[0]
-	var side: StreetSide = (spots[at][0] as Fixture).side()
-	var tree := side.tile_at(side.curb_lane().get_center())
-	var section := bare.lattice().streets(side.runs_up())
-	var planted := {at: true}
-	var sides: Array[StreetSide] = [side, StreetSide.new(bare.lattice(), side.street(), section.curb_lanes()[0]),
-			StreetSide.new(bare.lattice(), side.street(), section.curb_lanes()[1])]
-	t.check(side.tiles().has_point(tree) and not StreetSpots.laid_on(bare, [side] as Array[StreetSide], {}).is_empty(),
-			"the side %s has a spot" % at)
-	t.check(StreetSpots.laid_on(bare, sides, planted).all(func(fixture: Fixture) -> bool:
-		return fixture.side().identity() != at), "and none with a tree on it")
+	var sides := _sides_of(bare)
+	var before := _by_side(StreetSpots.laid_on(bare, sides, {}))
+	var at: Vector4i = before.keys()[0]
+	var after := _by_side(StreetSpots.laid_on(bare, sides, {at: true}))
+	t.check(not after.has(at), "the side %s has no spot with a tree on it" % at)
+	t.check(before.size() > 1 and after.size() == before.size() - 1, "and no other side gains or loses one")
+	for other in before:
+		if other != at:
+			t.check(after.has(other) and _end_of(after[other]) == _end_of(before[other]),
+					"the spot of %s stands at its end" % other)
+
+## A field of 4 by 4 blocks with one site alone has its mailbox there, whatever value the site drew: the other fields
+## have far more sites than the city has mailboxes, so boxes handed out by value alone pass lone ones over.
+func _test_a_field_with_one_site_has_a_mailbox(t: TestRunner) -> void:
+	var field := Vector2i.ZERO
+	for city in 8:
+		var map := StreetMap.full()
+		map.generated_from(city)
+		var sides: Array[StreetSide] = []
+		var alone: StreetSide = null
+		for side in _sides_of(map):
+			if Vector2i(side.street().x, side.street().y) / 4 != field:
+				sides.append(side)
+			elif alone == null and not StreetSpots.laid_on(map, [side] as Array[StreetSide], {}).is_empty():
+				alone = side
+		sides.append(alone)
+		var found := StreetSpots.laid_on(map, sides, {})
+		t.check(found.any(func(fixture: Fixture) -> bool:
+			return fixture.kind() == MAILBOX and fixture.side().identity() == alone.identity()),
+				"city %d: the one site of its field, %s, has a mailbox" % [city, alone.identity()])
+
+## On streets where some blocks are shops, some civic and the rest housing, newspaper boxes stand before the first two
+## alone.
+func _test_newspaper_boxes_stand_only_before_shops_and_civic_blocks(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	map.generated_from(4242)
+	for x in Tuning.CITY_BLOCKS.x:
+		for y in Tuning.CITY_BLOCKS.y:
+			if (x + y) % 2 == 0:
+				map.plan_block(Vector2i(x, y), BlockPlan.of(GameEnums.BlockPurpose.COMMERCIAL if x % 2 == 0
+						else GameEnums.BlockPurpose.CIVIC))
+	map.lay_fixtures(_every_kind())
+	var before := {}
+	for boxes in map.fixtures().of_kind(Fixture.Kind.NEWS_BOXES):
+		var purpose := map.starting_purpose(boxes.side().block())
+		before[purpose] = true
+		t.check(purpose in [GameEnums.BlockPurpose.COMMERCIAL, GameEnums.BlockPurpose.CIVIC],
+				"the newspaper boxes at %s stand before a shop or a civic block (%s)"
+				% [boxes.place(), GameEnums.BlockPurpose.find_key(purpose)])
+	t.check(before.has(GameEnums.BlockPurpose.COMMERCIAL) and before.has(GameEnums.BlockPurpose.CIVIC),
+			"there are boxes before both")
+
+## Both sides of every street of `map`.
+static func _sides_of(map: CityMap) -> Array[StreetSide]:
+	var found: Array[StreetSide] = []
+	for segment in map.street_segments():
+		for lane in segment.section().curb_lanes():
+			found.append(StreetSide.new(map.lattice(), segment.key(), lane))
+	return found
+
+## `fixtures` by the side each stands on.
+static func _by_side(fixtures: Array[Fixture]) -> Dictionary[Vector4i, Array]:
+	var found: Dictionary[Vector4i, Array] = {}
+	for fixture in fixtures:
+		if not found.has(fixture.side().identity()):
+			found[fixture.side().identity()] = []
+		found[fixture.side().identity()].append(fixture)
+	return found
 
 ## An alley opened on a side moves the spots of its own side alone: every other side has its spot at the end it had.
 func _test_an_alley_moves_no_other_sides_spot(t: TestRunner) -> void:

@@ -27,6 +27,7 @@ func run(t: TestRunner) -> void:
 		_test_the_main_road_has_a_lamp_on_each_sidewalk_of_each_block(t, lattice)
 		_test_a_sides_lamp_stands_where_no_tree_and_no_spot_is(t, lattice)
 	_test_a_kind_left_out_moves_no_other(t)
+	_test_her_own_street_holds_nothing(t)
 
 static func _streets(lattice := Lattices.game(), precincts: Array[Vector4i] = []) -> CityMap:
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, precincts, lattice)
@@ -252,3 +253,31 @@ func _test_a_kind_left_out_moves_no_other(t: TestRunner) -> void:
 	var again := StreetFixturePlan.laid_on(_streets(), [] as Array[Fixture], _every_kind())
 	t.check(again.map(func(fixture: Fixture) -> Rect2: return fixture.foot())
 			== all.map(func(fixture: Fixture) -> Rect2: return fixture.foot()), "and the same city lays the same list")
+
+## Neither sidewalk of the street her door opens onto has a spot or a lamp, though the same street of the same cities has
+## both when she does not live on it. Over several cities, since which of its sides would have one is each city's roll.
+func _test_her_own_street_holds_nothing(t: TestRunner) -> void:
+	var home := Vector2i(2, 4)
+	var hers := Vector3i(home.x, home.y + 1, 0)
+	var lot := Lattices.game().block_rect(home)
+	var door := Rect2i(lot.position.x + lot.size.x / 2 - 1, lot.end.y - 2, 2, 2)
+	var spots := 0
+	var lamps := 0
+	for city in 12:
+		var map := _streets()
+		map.generated_from(city)
+		for fixture in _on_the_street(map, hers):
+			if fixture.kind() == Fixture.Kind.SIDE_LAMP:
+				lamps += 1
+			else:
+				spots += 1
+		map.lay_home(door)
+		var found := _on_the_street(map, hers).map(func(fixture: Fixture) -> String:
+			return Fixture.Kind.find_key(fixture.kind()))
+		t.check(found.is_empty(), "city %d: nothing stands on her own street %s" % [city, found])
+	t.check(spots > 0 and lamps > 0,
+			"it has spots (%d) and lamps (%d) where it is not hers" % [spots, lamps])
+
+static func _on_the_street(map: CityMap, key: Vector3i) -> Array[Fixture]:
+	return StreetFixturePlan.laid_on(map, [] as Array[Fixture], _every_kind()).filter(
+			func(fixture: Fixture) -> bool: return fixture.is_on(key))
