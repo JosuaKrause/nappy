@@ -1,10 +1,12 @@
 extends RefCounted
 ## Measurement probe for minty-ibis: **what the solid benches of a park do to whoever walks there**, on `CITIES` cities of
-## `PlacementProbeDay` and the days of `DAYS`, the benches' own bodies and the day's standing as they stand in play.
+## `PlacementProbeDay` and the days of `DAYS`, the benches' own bodies and the day's standing as they stand in play, every
+## second calm area used, so that the spoilers and the units' own rows stand in half of the parks.
 ##
 ## Prints, per day and city:
 ##
-## - `PG`: how many pairs of solid things in a park, a bench among them, leave less than her way (28 px) between them;
+## - `PG`: how many pairs of solid things in a park, a bench among them, leave less than her way (28 px) between them, how many
+##   of the parks are used ones, and how many solid things the day stands in the parks;
 ## - `PW`: her walks. She is the game's own `Stroller`, walked by her own tick over the physics bodies from the middle of each
 ##   side of every park to the middle of each other side, steered straight at the next point of the walk that a field over
 ##   the ground gives: how many of them arrive, and the longest she gained no ground, in seconds;
@@ -44,7 +46,7 @@ func run(t: TestRunner) -> void:
 	t.check(true, "ran")
 
 func _a_city(t: TestRunner, day: int, i: int) -> void:
-	var the_day := PlacementProbeDay.prepared(day, i, "placement_rows", t, day < 3)
+	var the_day := PlacementProbeDay.prepared(day, i, "placement_rows", t, false, true)
 	var map := the_day.map
 	var plans := the_day.placements()
 	for standing in the_day.standing():
@@ -71,6 +73,8 @@ func _a_city(t: TestRunner, day: int, i: int) -> void:
 	await t.get_tree().physics_frame
 	var tight := 0
 	var benches := 0
+	var used := 0
+	var solid := 0
 	var walks := 0
 	var arrived := 0
 	var stood := 0.0
@@ -88,7 +92,9 @@ func _a_city(t: TestRunner, day: int, i: int) -> void:
 				map.obstruct_tiles(bench.get_instance_id(), _tiles(map, bench))
 		benches += feet.size()
 		tight += _tight(feet, pieces)
+		used += int(the_day.used().has(block))
 		var ground := map.tile_rect_to_world(map.layout_of(block).open_ground())
+		solid += pieces.filter(func(piece: StandingPiece) -> bool: return ground.has_point(piece.center())).size()
 		var field := ParkField.new(map, ground.grow(64.0), feet, pieces)
 		var ends: Array[Vector2] = [Vector2(ground.get_center().x, ground.position.y + 4.0), Vector2(ground.end.x - 4.0, ground.get_center().y),
 				Vector2(ground.get_center().x, ground.end.y - 4.0), Vector2(ground.position.x + 4.0, ground.get_center().y)]
@@ -142,7 +148,8 @@ func _a_city(t: TestRunner, day: int, i: int) -> void:
 					came.append(_chase(events, her, focus, sent, true, from, at))
 	_tell(day, i, "waiting", waited)
 	_tell(day, i, "sent", came)
-	print("PG day %d city %d benches %d pairs under her way %d" % [day, i, benches, tight])
+	print("PG day %d city %d benches %d pairs under her way %d, %d used parks, %d solid things of the day in the parks" % [day, i, benches,
+			tight, used, solid])
 	print("PW day %d city %d walks %d arrived %d longest without gaining %.2f s" % [day, i, walks, arrived, stood])
 	print("PC day %d city %d reached her %d of %d, held up %d, steps on a bench %d" % [day, i, caught, walks, held_up, on_a_bench])
 	the_day.city.free()

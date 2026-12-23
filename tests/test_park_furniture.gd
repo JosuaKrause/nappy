@@ -26,6 +26,7 @@ func run(t: TestRunner) -> void:
 		_test_she_has_her_way_past_every_bench(t, size, parks)
 		_test_the_trees_hide_nothing_and_are_no_more_than_before(t, size, parks)
 		_test_a_walk_goes_round_the_benches(t, size, parks)
+		_test_a_crown_hides_who_stands_behind_it(t, size, parks)
 	_test_the_same_number_furnishes_the_same_park(t)
 	_test_only_trees_clear_of_a_fence_stand_behind_it(t)
 	_test_something_solid_leaves_her_way_past_a_bench(t)
@@ -136,6 +137,28 @@ func _test_a_walk_goes_round_the_benches(t: TestRunner, size: Vector2i, parks: A
 	t.check(led > 0 and led < walks, "%s: some of the walks are led round a bench (%d of %d)" % [size, led, walks])
 	t.check(through == 0, "%s: no walk goes through a bench (%d do)" % [size, through])
 	t.check(backwards == 0, "%s: nobody gets up through their back rest (%d do)" % [size, backwards])
+
+## A tree is drawn over whoever stands farther up the screen than its foot, and over nobody nearer the viewer. A small figure
+## in the middle of a crown is hidden whole, and the same figure is not once it stands nearer than every tree; one as wide as
+## the park is hidden in part.
+func _test_a_crown_hides_who_stands_behind_it(t: TestRunner, size: Vector2i, parks: Array[ParkFurniture]) -> void:
+	var small := Vector2(4.0, 4.0)
+	var wrong: Array[String] = []
+	for number in parks.size():
+		var lawn := _layout(size, number).lawn()
+		var nearest := -INF
+		for tree in parks[number].trees():
+			nearest = maxf(nearest, tree.at().y)
+			var behind := tree.at() + Vector2(0.0, tree.drawn().size.y * -0.6 if tree.kind() != &"bush" else -6.0)
+			if parks[number].hidden_behind_the_trees(behind, small) < 1.0:
+				wrong.append("%d shows who is behind the %s at %s" % [number, tree.kind(), tree.at()])
+		for tree in parks[number].trees():
+			if parks[number].hidden_behind_the_trees(Vector2(tree.at().x, nearest), small) > 0.0:
+				wrong.append("%d hides who stands before every tree" % number)
+		var wide := parks[number].hidden_behind_the_trees(Vector2(lawn.get_center().x, lawn.position.y), Vector2(lawn.size.x, 90.0))
+		if wide >= 1.0:
+			wrong.append("%d hides the whole width of the park" % number)
+	t.check(wrong.is_empty(), "the trees of a park of %s hide who is behind them and nobody else (not %s)" % [size, wrong.slice(0, 4)])
 
 func _crosses(from: Vector2, to: Vector2, ground: Rect2) -> bool:
 	var steps := ceili(from.distance_to(to))

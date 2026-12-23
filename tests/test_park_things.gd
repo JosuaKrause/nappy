@@ -26,6 +26,7 @@ func run(t: TestRunner) -> void:
 	_test_the_places_are_the_ones_the_render_wrote(t, written, pictures, shadows)
 	_test_a_tile_gets_the_piece_built_for_it(t, written)
 	_test_the_water_is_timed_as_it_was_shown(t, written)
+	_test_a_trees_outline_is_its_pictures(t)
 
 func _pictures() -> Array[StringName]:
 	var named: Array[StringName] = []
@@ -118,6 +119,22 @@ func _test_the_water_is_timed_as_it_was_shown(t: TestRunner, written: Dictionary
 	var times: Dictionary = written.get("times", {})
 	t.check(times.get("picture_seconds") == ParkThings.PICTURE_SECONDS and times.get("breath_every") == float(ParkThings.BREATH_EVERY)
 			and times.get("breath_step") == float(ParkThings.BREATH_STEP), "the water moves as fast as in the clip the player judges")
+
+# What a tree hides is asked of its outline (`ParkThings.tree_covers()`): it covers what the picture's own px do, but for the
+# roughness of strips 8 px high, a tenth of the picture or for the small bush a strip's worth.
+func _test_a_trees_outline_is_its_pictures(t: TestRunner) -> void:
+	for kind in ParkThings.TREES:
+		var region := ParkThings.picture(kind)
+		var picture := Image.load_from_file(ProjectSettings.globalize_path("res://art/%s.png" % region))
+		var drawn := 0
+		var unlike := 0
+		for y in picture.get_height():
+			for x in picture.get_width():
+				var is_drawn := picture.get_pixel(x, y).a > 0.5
+				drawn += int(is_drawn)
+				unlike += int(is_drawn != ParkThings.tree_covers(kind, Vector2(x + 0.5, y + 0.5) - ParkThings.ground(region)))
+		t.check(drawn > 0 and unlike <= maxf(drawn * 0.13, 8.0 * ParkThings.tree_drawn(kind).size.x),
+				"'%s' covers what its picture does (%d of %d px differ)" % [kind, unlike, drawn])
 
 func _test_the_places_are_the_ones_the_render_wrote(t: TestRunner, written: Dictionary, pictures: Array[StringName],
 		shadows: Array[StringName]) -> void:
