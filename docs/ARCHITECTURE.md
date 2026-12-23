@@ -196,9 +196,9 @@ src/
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
 	                      it
 	park_kit.gd           the park bench from four sides and who sits on it (`ParkKit`): each picture's name,
-	                      ground point and head; nothing reads it yet
+	                      ground point and head
 	park_things.gd        what stands and lies in a park as pictures (`ParkThings`): hedge, lamp, beds, fountains,
-	                      statue, playground, trees, pond, gravel, with their ground points; nothing reads it yet
+	                      statue, playground, trees, pond, gravel, with their ground points; the trees are drawn, nothing else yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -228,9 +228,12 @@ src/
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
 	sea_wall_splash.gd    the strips over the wall's foot that draw the water up to there
 	ground_tiles.gd       which ground tile a cell gets
+	park_furniture.gd     what stands in one park and where: its open lawn, its benches, its trees (`ParkFurniture`)
+	park_seat.gd          the ground a park's bench takes, by the way it faces
+	park_thing.gd         one bench or tree of a park, drawn, with the bench's body
 	park_layout.gd        how one park is laid out: ways in, open place, paths, the playground beside one, and where a bench may stand
 	park_paths.gd         a park's paths as they are drawn: the round place, the ways and their curves
-	park_trees.gd         where a park's, a forest's, a square's and a court's trees stand, from the city's seed
+	park_trees.gd         where a forest's, a square's and a court's trees stand, from the city's seed
 	tile.gd               TileType enum + per-tile metadata
 	city_edge.gd          where the main road leaves the map: the tunnel, the bridge, the spine's ends
 	quay_rail.gd          the guard rail along the southern bulkhead, one run each side of the bridge
@@ -527,7 +530,8 @@ src/
 	                        junction box she crosses, her walked sidewalk, a
 	                        pacing beat's opening, a route's ground off the streets kept free of
 	                        bodies and of cost, the ground the seals and the region wall's bodies take
-	                        kept free of rows, a lamp's foot kept clear of standing bodies, one
+	                        kept free of rows, a lamp's foot kept clear of standing bodies, her
+	                        way past a park's benches and a place no tree of it hides, one
 	                        sidewalk of a street of her routes kept open
 	                        past its bodies, and the escape's one notice at a time and its walk kept
 	                        open
@@ -1808,7 +1812,11 @@ one figure a slice, a wide scene one
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
-  look-ahead in the movement direction. A run with no screen, or one given `--steady-camera`,
+  look-ahead in the movement direction, longer straight up the screen than down it by a grown figure's
+  height (`Stroller.lead_for()`), since what comes down the screen is seen whole that much later; that
+  further reach eases in more slowly than the rest (`CAMERA_UP_REACH_EASE`), to keep a turn soft. The
+  distance past which things are taken away (`Tuning.OUT_OF_SIGHT`) is derived from the view's size,
+  the leads and the shake, so a longer lead moves it. A run with no screen, or one given `--steady-camera`,
   has neither smoothing nor physics interpolation on it (`Stroller.use_a_steady_camera()`,
   handed by `main` from `RunConfig` and the platform); a scene recipe's headless walk asks for both
   back, since its observations read the picture. The steady camera has smoothing off, so it needs no

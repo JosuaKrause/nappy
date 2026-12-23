@@ -44,8 +44,8 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## the finale's crater and the policeman, the guard and the robber, and a day can stream any row drawn
 ## from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
 const RESIDENT_GROUPS: Array[StringName] = [
-	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"ground", &"decoration", &"crowd", &"events",
-	&"men", &"front_fire", &"shadows",
+	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"ground", &"decoration", &"crowd", &"park",
+	&"events", &"men", &"front_fire", &"shadows",
 ]
 ## What an ordinary day's boot holds on top of `RESIDENT_GROUPS`: nothing. Declared rather than
 ## written as a literal at the call site, because an untyped `[]` passed into an
@@ -607,7 +607,7 @@ func _ready() -> void:
 	_retire_the_boot_camera()
 
 	if config.asks_for_the_overview() and _city:
-		DevRig.make_overview_camera(self, _city.camera_bounds(Stroller.CAMERA_LOOK_AHEAD), get_viewport_rect().size)
+		DevRig.make_overview_camera(self, _city.camera_bounds(Tuning.CAMERA_LOOK_AHEAD), get_viewport_rect().size)
 	if walks_a_day:
 		_dev_rig.setup_follow_camera(self, config.follow_target(), config.zoom_override())
 	_add_trailer_rigs()
@@ -894,7 +894,7 @@ func _add_trailer_rigs() -> void:
 	var seconds := config.zoom_out_seconds()
 	var bounds := Rect2()
 	if _city:
-		bounds = _city.camera_bounds(Stroller.CAMERA_LOOK_AHEAD)
+		bounds = _city.camera_bounds(Tuning.CAMERA_LOOK_AHEAD)
 	elif _interior:
 		bounds = _interior.camera_bounds()
 	if seconds > 0.0 and bounds.has_area():

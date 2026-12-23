@@ -25,7 +25,7 @@ const STROLLER_SCENE := preload("res://scenes/player/stroller.tscn")
 ## Ticks left out at the start of each walk: the camera settling from where it was put.
 const SETTLE := 10
 const RUN_TICKS := 70
-## The walks: a steady walk and run, a run reversed and turned a quarter, dodges every 9 and every 3
+## The walks: a steady walk and run, a run reversed, turned a quarter and turned about from down the screen to up, dodges every 9 and every 3
 ## ticks, the camera's ease onto a hut 200 x 120 px off (she walks on) and its release, the release
 ## from that hut with her standing and running, a checkpoint's own moves (an ease onto a door 40 x 20 px
 ## off and, let out on its far side 30 x 15 px on, back onto her) standing, walking and running, and a
@@ -34,7 +34,7 @@ const RUN_TICKS := 70
 ## her step (`CameraMoves`).
 const WALKS: Array[String] = ["walk", "run", "reversal", "turn", "dodges", "dodges_quick", "ease",
 		"release_standing", "release_running", "checkpoint_standing", "checkpoint_walking",
-		"checkpoint_running", "reset_standing", "reset_running"]
+		"checkpoint_running", "reset_standing", "reset_running", "about_turn_up"]
 ## Where a checkpoint's door stands from her, and how far on its far side she is let out.
 const DOOR := Vector2(40.0, 20.0)
 const LET_OUT := Vector2(30.0, 15.0)
@@ -101,7 +101,7 @@ func run(t: TestRunner) -> void:
 		t.check(float(seen["excess"]) <= 0.0,
 				"%s: on every drawn frame the camera stands within the margin of the view the decisions read "
 				% walk + "(worst %.2f px past it, over %d frames)" % [float(seen["excess"]), int(seen["frames"])])
-	t.check(VisibleView.MARGIN_FLOOR >= Stroller.CAMERA_LOOK_AHEAD * Stroller.CAMERA_LOOK_AHEAD_EASE
+	t.check(VisibleView.MARGIN_FLOOR >= Tuning.CAMERA_LOOK_AHEAD * Stroller.CAMERA_LOOK_AHEAD_EASE
 			/ float(Engine.physics_ticks_per_second),
 			"the margin's floor covers the look-ahead's first step from rest")
 	t.check(int((worst["run"] as Dictionary)["frames"]) > int((worst["run"] as Dictionary)["ticks"]),
@@ -174,6 +174,9 @@ func _drive(walk: String, tick: int, _stroller: Stroller) -> void:
 			running = false
 		"reversal":
 			x = 1.0 if tick < RUN_TICKS / 2 else -1.0
+		"about_turn_up":
+			x = 0.0
+			y = 1.0 if tick < RUN_TICKS / 2 else -1.0
 		"turn":
 			if tick >= RUN_TICKS / 2:
 				x = 0.0

@@ -15,9 +15,10 @@ extends RefCounted
 ##
 ## **Steady walk only: the start from rest, the run and the turn are not measured** against the drawn camera
 ## (the evidence folder of feathery-sparrow's probe-camera item says how a reading is made again). The east and
-## west, north and south and the squashed-axis checks hold by construction, since the rig's lead is linear in her
-## facing and `Stroller.OBLIQUE_Y` is below 1: they catch a sign error in the rig, and they do not say that the
-## game leads her alike both ways, which no windowed number here measures.
+## west, up and down and squashed-axis checks hold by construction, since the rig takes her lead from
+## `Stroller.lead_for()` and `Stroller.OBLIQUE_Y` is below 1: they catch a sign error in the rig and a rig that
+## leaves out the further reach up the screen, and they do not say what the game's camera does, which no
+## windowed number here measures.
 ##
 ## Not combined: the camera is the rig's own `FollowCamera`, handed a plain body and a camera that is not
 ## the viewport's, and no city is built.
@@ -50,7 +51,8 @@ func _test_the_lead_follows_her_facing_in_every_way(t: TestRunner) -> void:
 	var north := _steady_lead(t, Vector2.UP)
 	var south := _steady_lead(t, Vector2.DOWN)
 	t.close_to(east.x, -west.x, "east and west lead her alike", 0.01)
-	t.close_to(north.y, -south.y, "north and south lead her alike", 0.01)
+	t.close_to(-north.y - south.y, Tuning.CAMERA_LOOK_AHEAD_UP,
+			"up the screen leads her further than down it, by the further reach up", TOLERANCE)
 	t.check(absf(east.x) > absf(south.y),
 			"the look-ahead is squashed on the screen's up-down axis: a walk along it leads less")
 

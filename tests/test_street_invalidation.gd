@@ -79,6 +79,7 @@ func run(t: TestRunner) -> void:
 	_test_a_day_and_the_escape_compose_their_rules(t)
 	_test_a_day_keeps_the_main_road_open_and_the_escape_does_not(t)
 	_test_every_walk_keeps_a_standing_body_off_a_lamps_foot(t)
+	_test_every_walk_keeps_a_park_open_past_its_benches(t)
 	_test_every_walk_keeps_a_row_off_what_stands(t)
 
 ## **A way across is asked, and counted under its own rule** (inbox #2139 in curly-bison): her route comes
@@ -242,6 +243,23 @@ func _test_every_walk_keeps_a_standing_body_off_a_lamps_foot(t: TestRunner) -> v
 		var rules := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null, keeps_the_main_road)
 		t.check(rules.room(van, GameEnums.BlockerRole.WALL, tile, NONE, NONE) == -INF
 				and rules.refusals().has("FixtureGroundRule"), "a van beside a lamp has no room, by the fixtures' rule")
+
+## **Every walk keeps what it stands in a park off its benches**: a musician on a bench's tile has no room, the refusal
+## counted under `ParkGroundRule`. The rule's own suite holds what it refuses.
+func _test_every_walk_keeps_a_park_open_past_its_benches(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var block := Vector2i(4, 4)
+	var layout := BlockLayout.new()
+	layout.carve_open_ground(Lattices.game().block_rect(block))
+	map.carve_block(block, layout)
+	map.fill_rect(Lattices.game().block_rect(block), GameEnums.TileType.PARK)
+	var tile := map.world_to_tile(map.park_furniture(block).benches()[0].at())
+	var musician := EventPlan.new(Shipped.rows().by_id("busker"), map.tile_to_world(tile))
+	var none: Array[Rect2] = []
+	for keeps_the_main_road: bool in [true, false]:
+		var rules := StreetInvalidation.new(map, null, none, PackedVector2Array(), null, null, keeps_the_main_road)
+		t.check(rules.room(musician, GameEnums.BlockerRole.FRICTION, tile, NONE, NONE) == -INF
+				and rules.refusals().has("ParkGroundRule"), "a musician on a bench has no room, by the park's rule")
 
 ## **What stands besides the placed rows is asked for its ground** by every walk, the day's and the
 ## escape's: cafe tables on the tile of a van that stands have no room though nothing is placed near

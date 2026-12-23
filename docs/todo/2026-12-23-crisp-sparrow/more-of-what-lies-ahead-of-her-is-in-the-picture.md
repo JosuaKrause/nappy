@@ -1,6 +1,6 @@
 # More of what lies ahead of her is in the picture
 
-**Waits on:** pull request #2727, the further reach when she walks up the screen, being in the game.
+**Builds on:** the further reach when she walks up the screen (the record sandy-quail).
 
 **What the player gets:** walking any way, the picture moves smoothly so that more of what lies ahead of her is in it.
 

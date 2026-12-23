@@ -9,12 +9,12 @@ priority: now
 - "smoothly move": the camera moves, and it gets there without a jump. Nothing is drawn smaller.
 - How far it moves and how fast are not said.
 
-**It waits on pull request #2727**, the trial the "I like it" is of (the picture reaches further ahead when she walks up the screen). That pull request puts the further reach up into the game and writes its own record; it has no entry in the queue, so no `after:` line names it.
+**It builds on the further reach up the screen** (the record sandy-quail), which the "I like it" is of: the picture reaches further ahead when she walks up the screen.
 
-**What it starts from.** The camera already leads her a little the way she faces (`Stroller.CAMERA_LOOK_AHEAD`, 46 px, squashed up and down the screen as the ground is), eases toward a new facing, and keeps that lead while she stands.
+**What it starts from.** The camera already leads her a little the way she faces (`Tuning.CAMERA_LOOK_AHEAD`, 46 px, squashed up and down the screen as the ground is) and 42 px more straight up (`CAMERA_LOOK_AHEAD_UP`), eases toward a new facing, the further reach up more slowly than the rest, in and out alike, and keeps that lead while she stands. `Tuning.OUT_OF_SIGHT` is derived from the view's size, the leads and the shake, so a longer lead moves it, and with it what is taken away by distance.
 
 **What it has to hold to** (the assistant's, from what the game already promises):
-- **Nobody appears in view, and nothing vanishes in it**, however far the camera leads. What is created is placed outside the whole view with the lead in it (`docs/EVENTS.md`, "Everything arrives from off screen"; `tests/test_no_pop_in.gd`), and what is removed or streamed by distance from her (`Tuning.OUT_OF_SIGHT`, 420 px, past which a thing may be taken away, among them) is kept past the furthest the view reaches, for the people, the cars and the city's pictures as for the events.
+- **Nobody appears in view, and nothing vanishes in it**, however far the camera leads. What is created is placed outside the whole view with the lead in it (`docs/EVENTS.md`, "Everything arrives from off screen"; `tests/test_no_pop_in.gd`), and what is removed or streamed by distance from her (`Tuning.OUT_OF_SIGHT`, past which a thing may be taken away, among them) is kept past the furthest the view reaches, for the people, the cars and the city's pictures as for the events.
 - **The warnings and the screen-edge badges.** A badge is up for a thing until she can see it, so a longer lead takes it down sooner for what is ahead and keeps it up longer for what is behind. Every warning keeps its notice, and whatever asks where her view can be while a badge is up asks with the longest lead. Behind her the picture holds less, so what comes from behind her is seen later.
 - **No jerk at a turn.** The view does not jump, and does not start or stop sharply, when she turns or turns about, however far the lead has grown.
 - **Her pace of 1.35 times** (pull request #2615, the speed the player picked, inbox #2566 in fluffy-koala): how far and how fast are judged at that pace.

@@ -7,8 +7,7 @@ extends DawnPhase
 ##
 ## - `EventDef.AmbientSource.PLAYGROUND`: one plan for each playground, at the playground's middle.
 ## - `EventDef.AmbientSource.PARK_LAWN`: one plan in each park she has not settled in this act
-##   (`CalmAreas.used()`), on a lawn tile chosen on this phase's own stream (`_on_the_lawns()`). In the
-##   park the opening shot shows the tile is one that leaves the park a bench (`_leaving_a_bench()`).
+##   (`CalmAreas.used()`), on a lawn tile chosen on this phase's own stream (`_on_the_lawns()`).
 ##
 ## **A plan whose field would reach inside a door's clear ground is not made**
 ## (`DoorClearanceRule.clear_of_the_doors()`, what nothing the dawn places may do): a playground stands
@@ -71,8 +70,7 @@ static func _plans(context: DawnContext) -> Array[EventPlan]:
 
 ## **One plan of `def` on the lawn of each park she has not settled in this act**, at the middle of
 ## a tile drawn from the park's lawn (`_lawn_of()`; the park the opening shot shows reaches deeper for
-## it, `SQUIRRELS_LEAST_INSET_TILES`, and draws from the tiles that leave it a bench, since its people
-## alone stand clear of the group). **One draw for every calm area, in the order
+## it, `SQUIRRELS_LEAST_INSET_TILES`). **One draw for every calm area, in the order
 ## the areas come, used or not and lawn or not**, so where a park's group stands depends on the day
 ## and the park and never on which other parks she has settled in. A park with no lawn tile has
 ## none; a courtyard, a forest or a quiet square has no park grass, so none either.
@@ -87,43 +85,34 @@ static func _on_the_lawns(def: EventDef, context: DawnContext) -> Array[EventPla
 		var roll := rng.randf()
 		if used.has(block):
 			continue
-		var is_shown := shown != null and shown.park_block() == block
-		var least := SQUIRRELS_LEAST_INSET_TILES if is_shown else SQUIRRELS_INSET_TILES
+		var least := SQUIRRELS_LEAST_INSET_TILES if shown != null and shown.park_block() == block \
+				else SQUIRRELS_INSET_TILES
 		var lawn := _lawn_of(map, calm.rect_of(block), least)
 		if lawn.is_empty():
 			continue
-		lawn = _off_the_paths(lawn, map, block)
-		if is_shown:
-			lawn = _leaving_a_bench(lawn, def, map, context.shot_park_benches())
+		lawn = _off_the_parks_things(lawn, map, block)
 		var tile := lawn[mini(int(roll * lawn.size()), lawn.size() - 1)]
-		planned.append(EventPlan.new(def, _middle_of(map, tile)))
+		planned.append(EventPlan.new(def,
+				map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).get_center()))
 	return planned
 
-static func _middle_of(map: CityMap, tile: Vector2i) -> Vector2:
-	return map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).get_center()
-
-## **Those of `lawn` a group of `def` leaves its park a bench from, or all of them where none does**: from such a tile the
-## group's ground (`EventPlan.flock_ground()`, what the park's people stand clear of) stays out of at least one of
-## `benches`, the ground each bench that could stand there keeps to itself (`DawnContext.shot_park_benches()`).
-static func _leaving_a_bench(lawn: Array[Vector2i], def: EventDef, map: CityMap,
-		benches: Array[Rect2]) -> Array[Vector2i]:
-	var leaving: Array[Vector2i] = []
-	for tile in lawn:
-		var ground := EventPlan.new(def, _middle_of(map, tile)).flock_ground(EventPlan.AMBIENT_ROOM)
-		if benches.any(func(bench: Rect2) -> bool: return not bench.intersects(ground)):
-			leaving.append(tile)
-	return leaving if not leaving.is_empty() else lawn
-
-## Those of `lawn` no path of the park at `block` runs over, or all of them where it runs over each.
-static func _off_the_paths(lawn: Array[Vector2i], map: CityMap, block: Vector2i) -> Array[Vector2i]:
-	var park := map.park_layout(block)
+## Those of `lawn` on the open lawn of the park at `block`, where nothing else stands (`ParkFurniture`); where none is, those no
+## path runs over and nothing stands on; and all of them where there is none of those either.
+static func _off_the_parks_things(lawn: Array[Vector2i], map: CityMap, block: Vector2i) -> Array[Vector2i]:
+	var park := map.park_furniture(block)
 	if park == null:
 		return lawn
-	var grass: Array[Vector2i] = []
+	var open: Array[Vector2i] = []
 	for tile in lawn:
-		if park.is_clear(map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))):
-			grass.append(tile)
-	return grass if not grass.is_empty() else lawn
+		if park.is_on_the_open_lawn(Rect2(map.tile_to_world(tile), Vector2.ZERO)):
+			open.append(tile)
+	if not open.is_empty():
+		return open
+	var free: Array[Vector2i] = []
+	for tile in lawn:
+		if park.is_free(map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))):
+			free.append(tile)
+	return free if not free.is_empty() else lawn
 
 ## **The tiles of `calm_ground` a group may stand on**, in the map's order: park grass that is open
 ## ground (`CityMap.is_open()`, which leaves out a statue's or a fountain's footing), so no

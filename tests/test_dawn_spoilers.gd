@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_the_grid_is_the_same_with_and_without_it(t, map, lot, without)
 	_test_a_grid_spoiler_on_the_tile_it_is_seen_from_leaves_nothing_more(t, map, without)
 	_test_the_thing_stands_where_the_routes_allow_it(t, map, lot, without)
+	_test_nothing_stands_against_a_bench_or_behind_a_tree(t, map, lot)
 
 ## Two one-block parks on a street map with a home, as the generator's calm blocks are planned.
 func _map_with_two_parks() -> CityMap:
@@ -232,3 +233,68 @@ func _test_the_thing_stands_where_the_routes_allow_it(t: TestRunner, map: CityMa
 		every[tile] = true
 	t.check(_planned(map, box, every).is_empty(),
 			"where every tile of the park is refused no body stands, the grid's included")
+
+## **In a park with benches and trees every spoiler leaves her way past each bench and stands where no tree hides it**
+## (`ParkGroundRule`), the grid's and the one she sees from the box. **Where the routes leave only ground the trees hide, they
+## stand there rather than not at all**, and never against a bench.
+func _test_nothing_stands_against_a_bench_or_behind_a_tree(t: TestRunner, bare: CityMap, lot: Rect2i) -> void:
+	var map := bare.copy()
+	var layout := BlockLayout.new()
+	layout.carve_open_ground(lot)
+	map.carve_block(USED, layout)
+	var park := map.park_furniture(USED)
+	var stood := 0
+	var against: Array[Vector2i] = []
+	var hidden: Array[Vector2i] = []
+	var seen_from: Array[Array] = [[]]
+	for bench in park.benches():
+		seen_from.append([map.world_to_tile(bench.at())])
+	for from in seen_from:
+		var tiles: Array[Vector2i] = []
+		tiles.assign(from)
+		for planned in _planned(map, tiles, {}):
+			stood += 1
+			var tile: Vector2i = planned[1]
+			if not park.leaves_her_way(map.tile_to_world(tile), Shipped.rows().by_id(planned[0]).obstructs_within()):
+				against.append(tile)
+			if park.hidden_behind_the_trees(map.tile_to_world(tile), ParkGroundRule.SOMEBODY) > 0.0:
+				hidden.append(tile)
+	t.check(park.benches().size() >= 3 and stood > 0 and against.is_empty(),
+			"none of %d spoilers stands against a bench (not at %s)" % [stood, against])
+	t.check(park.trees().size() >= 3 and hidden.is_empty(), "and no tree hides one (not at %s)" % [hidden])
+	var in_sight := {}
+	for tile in map.rect_tiles(lot):
+		if park.hidden_behind_the_trees(map.tile_to_world(tile), ParkGroundRule.SOMEBODY) == 0.0:
+			in_sight[tile] = true
+	var none: Array[Vector2i] = []
+	var behind := _planned(map, none, in_sight)
+	t.check(not behind.is_empty(), "with only hidden ground left the park is spoiled on that (%d)" % behind.size())
+	t.check(behind.all(func(planned: Array) -> bool:
+		return park.leaves_her_way(map.tile_to_world(planned[1] as Vector2i), Shipped.rows().by_id(planned[0] as String).obstructs_within())),
+			"and none of them stands against a bench")
+	_test_a_cell_its_benches_fill_gives_its_thing_to_the_ground_beside_it(t, map, lot)
+
+## **A used park keeps as many things as its grid has cells where only its benches are in the way**: with every tile of one quarter
+## that is clear of the benches refused, as tiles a route runs along are, the quarter's thing stands elsewhere in the park, two
+## tiles or more from the others.
+func _test_a_cell_its_benches_fill_gives_its_thing_to_the_ground_beside_it(t: TestRunner, map: CityMap, lot: Rect2i) -> void:
+	var park := map.park_furniture(USED)
+	var none: Array[Vector2i] = []
+	var many := _planned(map, none, {}).size()
+	var asked := 0
+	for quarter: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
+		var ground := Rect2i(lot.position + quarter * lot.size / 2, lot.size / 2)
+		var refused := {}
+		for tile in map.rect_tiles(ground):
+			if park.leaves_her_way(map.tile_to_world(tile), 1.0):
+				refused[tile] = true
+		if refused.size() == ground.get_area():
+			continue
+		asked += 1
+		var planned := _planned(map, none, refused)
+		t.check(planned.size() == many, "with only a bench's ground left in quarter %s the park still has its %d things (%d)" % [quarter, many, planned.size()])
+		for one in planned.size():
+			for other in one:
+				t.check(Vector2((planned[one][1] as Vector2i) - (planned[other][1] as Vector2i)).length() >= 2.0,
+						"no two of them stand on each other")
+	t.check(asked > 0, "a quarter of the park has a bench (%d)" % asked)
