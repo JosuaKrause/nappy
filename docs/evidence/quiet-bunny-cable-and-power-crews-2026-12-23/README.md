@@ -6,8 +6,11 @@ minty-hedgehog). Nothing in the game changes here.
 
 **Claim.** Both crews stand on the sewer crew's ground (van and site 196 by 54.4 pixels, 25 a metre) in the sewer crew's canvases, with
 the same barrier, cones, camera and light, so the game can take them the way it takes that one. Each worker moves in a round of
-8.2 or 8.45 seconds, his feet or knees where they are planted. **Limits.** The streets are the running game's, at #2714, with these pictures in the place of the sewer
-crew's; the two workers in the clip are laid on captures of it and not run by the game's clock. Daylight only. No photo of a power
+8.2 or 8.45 seconds, his feet or knees where they are planted. 
+**Limits.** The streets are the running game's, at #2714, with these pictures in the place of the sewer crew's;
+the two workers in the clip are laid on captures of it in the game's
+daylight and not run by the game's clock (laid standing still, they are the capture but for at most 110 of 83,200 pixels, the tips of the cones
+before them). Daylight only. No photo of a power
 crew was at hand.
 
 | Picture | What it shows |
@@ -25,7 +28,7 @@ picture to lay on it (the drum's turn is in the cable worker's), the long shadow
 
 | Part | From |
 |---|---|
-| The van's body, the barrier, the four cones of the site, the manhole's ring and shaft, the workers' bodies | the sewer crew's (`repair_van.py`, `work_site.py`) |
+| The van's body, the barrier, the three cones of the site, the manhole's ring and shaft, the workers' bodies | the sewer crew's (`repair_van.py`, `work_site.py`) |
 | Cable: white with blue panels aslant and a darker one over them, the rack with its ladder | the photo, `docs/reference/cable-repair-van-01.jpg`, without its lettering |
 | Cable: the blue stripe, the drum on a stand, yellow hat and orange vest | today's drawing, `art/events/repair_van_cable*.svg` |
 | Cable: small spools in the side and on shelves in the room, a bench, a step ladder | what such a crew has |
@@ -41,7 +44,7 @@ picture to lay on it (the drum's turn is in the cable worker's), the long shadow
 
 ## Tried and left
 
-- The lamp on a mast over the generator: from the side it stood before the worker's chest, on the way it is now it is over the cabinet.
+- The lamp on a mast over the generator: from the side it stood before the worker's chest. It is over the cabinet now.
 - The lamp at the corner of the cabinet's lid: from the side it covered his face.
 - A larger manhole at the power worker's feet: he seemed to stand in it.
 

@@ -166,6 +166,7 @@ PLACES = {
     "up": ("south", (520, 270, 740, 716)),
     "up-right": ("north", (552, 270, 772, 716)),
 }
+ON_SCREEN = 2  # how large the screen shows a pixel of a picture
 INK, PAPER = (240, 236, 226), (38, 35, 41)
 NAMES = {"sewer": "sewer crew (as in #2714)", "cable": "cable crew, new", "power": "power crew, new"}
 
@@ -203,23 +204,37 @@ def captured(streets, kind, place):
     return opened(streets / kind / f"repair_van-{place}.png")
 
 
-def found(capture, empty, picture):
-    """Where the corner of a picture lies in a capture: the place at which it, laid on the same street without it, is
-    nearest to the capture."""
-    seen, bare = (np.asarray(image.convert("RGB")).astype(int) for image in (capture, empty))
-    changed = np.argwhere(np.abs(seen - bare).max(axis=2) > 24)
-    low, high = changed.min(axis=0), changed.max(axis=0)
-    solid = np.asarray(picture)
-    alpha = solid[..., 3] == 255
-    box = picture.getchannel("A").getbbox()
-    best = (10**12, (0, 0))
-    for y in range(low[0] - box[1] - 3, high[0] - box[3] + 5):
-        for x in range(low[1] - box[0] - 3, high[1] - box[2] + 5):
-            part = seen[y : y + picture.height, x : x + picture.width]
-            if part.shape[:2] != alpha.shape or x < 0 or y < 0:
-                continue
-            best = min(best, (int(np.abs(part - solid[..., :3])[alpha].sum()), (x, y)))
-    return best[1]
+def found(capture, picture, part):
+    """Where the corner of a picture lies in this part of a capture: the place at which its solid pixels are nearest."""
+    seen, own = np.asarray(capture.convert("RGB")).astype(int), np.asarray(picture).astype(int)
+    rows, columns = np.nonzero(own[..., 3] == 255)
+    rows, columns = rows[::97], columns[::97]
+    colors = own[rows, columns, :3]
+    left, top, right, low = part
+    spots = [
+        (int(np.abs(seen[y + rows, x + columns] - colors).sum()), (x, y))
+        for y in range(top - 8, min(low, capture.height) - rows.max())
+        for x in range(left - 8, right - columns.max())
+    ]
+    return min(spots)[1]
+
+
+def daylight(capture, picture, corner):
+    """What the game's daylight leaves of red, green and blue, read off the solid pixels of a picture in a capture."""
+    own = np.asarray(picture).astype(float)
+    x, y = corner
+    seen = np.asarray(capture.crop((x, y, x + picture.width, y + picture.height)).convert("RGB")).astype(float)
+    solid = (own[..., 3] == 255) & (own[..., :3].min(axis=2) > 60)
+    return [float(np.median(seen[solid][:, n] / own[solid][:, n])) for n in range(3)]
+
+
+def lit(picture, light):
+    red, green, blue, alpha = picture.split()
+    bands = [
+        band.point([min(255, round(value * share)) for value in range(256)])
+        for band, share in zip((red, green, blue), light, strict=True)
+    ]
+    return Image.merge("RGBA", (*bands, alpha))
 
 
 class Street:
@@ -228,18 +243,24 @@ class Street:
     def __init__(self, streets, crew, place):
         self.crew, self.way = crew, PLACES[place][0]
         self.capture, self.empty = captured(streets, f"{crew}-still", place), captured(streets, f"{crew}-shadow", place)
-        still = drawn(crew, self.way, "still")
-        self.corner = found(self.capture, self.empty, still)
+        still = larger(drawn(crew, self.way, "still"), ON_SCREEN)
+        self.corner = found(self.capture, still, PLACES[place][1])
+        self.light = daylight(self.capture, still, self.corner)
         # What stands before the van, the cones on the road, is where the capture is not van on street.
-        self.before = steps.changed(self.laid(still), self.capture).point(lambda value: 255 if value > 3 else 0)
+        off = steps.changed(self.laid(still), self.capture)
+        self.before = off.point(lambda value: 255 if value > 3 else 0)
+        box = (*self.corner, self.corner[0] + still.width, self.corner[1] + still.height)
+        others = sum(self.before.crop(box).histogram()[1:])
+        light = [round(share, 3) for share in self.light]
+        print(f"{crew} {place}: at {self.corner}, light {light}, {others} pixels are not the van's")
 
     def laid(self, picture):
         made = self.empty.copy()
-        made.alpha_composite(picture, self.corner)
+        made.alpha_composite(lit(picture, self.light), self.corner)
         return made
 
     def at(self, step):
-        made = self.laid(drawn(self.crew, self.way, step))
+        made = self.laid(larger(drawn(self.crew, self.way, step), ON_SCREEN))
         made.paste(self.capture, (0, 0), self.before)
         return made
 
@@ -305,12 +326,12 @@ def beside_today(streets, today, crew):
     cells = []
     for place, end in (("across-upper", ""), ("up", "_end")):
         street, part = Street(streets, crew, place), PLACES[place][1]
-        old = opened(today / f"repair_van_{crew}{end}_1.png")
-        still = drawn(crew, street.way, "still")
+        old = larger(opened(today / f"repair_van_{crew}{end}_1.png"), ON_SCREEN)
+        still = larger(drawn(crew, street.way, "still"), ON_SCREEN)
         box = still.getchannel("A").getbbox()
         middle = street.corner[0] + (box[0] + box[2]) // 2, street.corner[1] + box[3]
         bare = captured(streets, "blank", place)
-        bare.alpha_composite(old, (middle[0] - old.width // 2, middle[1] - old.height - 8))
+        bare.alpha_composite(lit(old, street.light), (middle[0] - old.width // 2, middle[1] - old.height - 12))
         cells += [("today's drawing", bare.crop(part)), ("new", street.capture.crop(part))]
     return cells
 
