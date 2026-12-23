@@ -4,4 +4,4 @@
 
 **How:** `tools/record.sh -- --seed 2 --day 1 --after 24 --walk "0.3@225@3.6w1.9s7.9w4.2n2.4e3n" --no-title`, seconds 13 to 20.2, and the same with `7.9w5n` in place of `7.9w4.2n2.4e3n`, seconds 16.2 to 19.1. With the day's crowd, at the game's 640 by 360, 50 ms a picture.
 
-**Where:** commit 5d8206a17f9c1aa01ba402c2d5499184feca8416, `refs/pull/N/head`.
+**Where:** commit 5d8206a17f9c1aa01ba402c2d5499184feca8416, `refs/pull/2724/head`.
