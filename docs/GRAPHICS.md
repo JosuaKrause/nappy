@@ -169,6 +169,7 @@ shows the water beside the earlier one, and
 | `art/props/tree_pit.svg` | `src/city/city_decals.gd` draws this tile-sized bed centered beneath the street tree, below buildings and upright entities. `src/city/street_trees.gd` decides placement on the residential/commercial street-tree runs. `City.refresh_street_trees()` refreshes both layers; a pit a fallen tree took is hidden for the day. |
 | `art/props/{swing_frame,bollard}.svg` | `src/city/prop.gd` draws playground swing frames and perimeter bollards. |
 | `art/illustrated/park-people/`: `{sitter,stander,child}_{way}_{pose}_{coat,trim_{who}}.png`, `head_{way}_{who}_{open,shut,left,right}.png`, `child_{way}_{digs,smooths}_left.png`, `park_bench.png`, and `places.json` beside them | `ParkPersonLook` (`src/city/park_person_look.gd`), held by each of a park's people (`src/city/park_figure.gd`), placed by `ParkPeople` and stood by `City.people_the_parks()`, and by a child walking out of a closed park (`src/resistance/park_leaver.gd`). One canvas and one ground point for each kind: who sits 18×33 at (9, 22), who stands 22×35 at (11, 30), a child at play 30×22 at (15, 12) and on foot 16×21 at (8, 17), a head 16×18 at its middle (8, 7), the bench 32×31 at (16, 25). See "The park's people" below. |
+| `art/illustrated/park-benches/`: `bench_{way}.png`, `bench_{way}_before.png`, `sitter_{way}_{pose}{,_in}_coat.png`, `sitter_{way}_{pose}_trim_{who}.png`, `head_north_{who}_{open,left,right}.png`, and `places.json` beside them | `ParkKit` (`src/city/park_kit.gd`), which nothing draws from yet: the park bench from four sides, 48px long, and who sits on it from three, on a page of their own that nothing takes (`park`). One canvas and one ground point, under the middle of the bench, for each kind: the bench 50×49 at (25, 34), who sits 42×30 at (21, 24), a shadow 60×42 at (36, 15). See "The park's people" below. |
 | `art/props/{statue,fountain}.svg` | `src/city/prop.gd` draws one at the centre of every quiet square (`Prop.Kind.STATUE`/`FOUNTAIN`, which of the two from the block's layout, dressed by `City._dress_block()`). 60×98 and 60×76, each in the city's 2.5D projection, the ground seen from above and an upright face rising from its footprint: drawn on its base's ground circle, 26px in radius round the square's centre (`Prop.MONUMENT_FOOTING_RADIUS`), which is the circle its body is, with the picture's bottom edge 2px below that circle's south point, so it is not bottom-centre anchored. The prop stands at the circle's centre, so it sorts against her at the middle of its base. The statue is a green bronze figure with one arm raised, on a square stone pedestal with a plaque on its south face, on two round stone steps; the fountain a round stone basin of water with a column carrying a small bowl whose jet falls back into it. Both are in the civic portico's stone, lit from the west, and each draws its own shadow round its base and casts no `GroundShadow`. |
 | `art/props/litter_{apple,newspaper,cup,bag,can}.svg` | `src/city/litter.gd` (`Litter.placed()`, a pure function of `CityMap` and the day) rolls one decal per qualifying pavement, alley or square tile from `Tuning.degradation_for(day)`; `src/city/city_decals.gd` (`CityDecals`, the scene's `Decals` node, between `Ground` and `Buildings`) draws every one flat, with no body, field or y-sort. |
 | `art/props/garbage_sack.svg`/`garbage_sacks_pile.svg` | `src/city/garbage_sacks.gd` (`GarbageSacks.placed()`, a pure function of `CityMap` and the day) rolls a sack in alleys from `Tuning.DEGRADATION_FIRST_DAY` and beside building fronts a couple of days later; `src/city/city.gd` (`_place_garbage_sacks()`) adds each as a `Prop` (`Kind.SACK`/`SACK_PILE`) with a `GroundShape` for its shadow and no body. |
@@ -551,6 +552,11 @@ playground, which about two playgrounds in five have, looks like one of the othe
   the person gets up; so do a child's pail and dug sand.
 - **On day 12 the cordon walks the swing park's people out**: a child on their own feet, in two steps and a stand from
   four sides, with the head they played with; a grown-up as the crowd's walker (`WalkerFigure`) in their own coat.
+- **The bench beside a path is 48px long and faces any of the four ways** (`ParkKit`, `art/illustrated/park-benches/`);
+  nothing lays one yet, and the 30px one is what the game draws. Who sits there is the same four people in the same
+  poses and motions, seen from the three sides `park-people/` does not have. What of the bench stands before them (the
+  near arm rest from a side, the back rest from behind) is a picture laid last. From behind a blink does not show. A
+  bench's shadow is one picture with its sitter's.
 - **How much room each is given is no picture's size** (`ParkPeople.ROOM_FOR`), so a new picture moves nobody.
 
 `people.py` renders the pictures and, given `--game art/illustrated`, installs those the game shows with
@@ -559,6 +565,8 @@ code to. The script and what the motions are is the
 [park's people's record](evidence/jolly-penguin-the-parks-people-move-2026-12-19/README.md); the captures, the
 placing compared and what it costs are in
 [their record in the game](evidence/jolly-penguin-park-people-in-the-game-2026-12-19/README.md).
+The benches from four sides are `benches.py`'s, in
+[the benches' record](evidence/dappled-gecko-benches-as-pictures-2026-12-22/README.md).
 
 ### The modelled policeman
 
