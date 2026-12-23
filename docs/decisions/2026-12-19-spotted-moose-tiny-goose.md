@@ -46,4 +46,4 @@ Set aside: a glow on the cars' lights too (not asked, and the walk light would t
 
 ## Evidence
 
-`docs/evidence/spotted-moose-lights-for-people-on-foot-2026-12-22/`: a clip of her waiting and walking over, the crossing by day, at dusk and in the blackout, and the script that cuts the glows.
+`docs/evidence/spotted-moose-lights-for-people-on-foot-2026-12-22/`: a clip of her waiting and walking over, the crossing by day, at dusk and in the last night, the last night before and now, and the script that cuts the glows.
