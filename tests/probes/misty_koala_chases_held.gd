@@ -1,0 +1,240 @@
+extends RefCounted
+## Measurement probe for misty-koala and golden-bunny: how often a chase runs against something shut, and for how
+## long. Not a suite: it prints rather than asserting, so it lives under `tests/probes/` and runs only by name:
+##
+##     MISTY_KOALA_MODE=sent MISTY_KOALA_FROM=0 MISTY_KOALA_CITIES=5 tools/test.sh probes/misty_koala_chases_held.gd
+##
+## Generated cities as the game stands them, the day started by the events' manager and ticked by it, city `i` on day
+## 3 to 14 in turn. Three modes:
+## - **`sent`**: the dog sent down her heading (`PendingWarning.along_her_heading()`), asked at `ASKS` sidewalk
+##   places a city with the day's bodies round her standing, and each one that has a place let run at her for `RUNS`
+##   seconds while she walks on, turning where her way is shut;
+## - **`waiting`**: the dog that waits on the map, stood in her view with a clear line to her at as many places, while she
+##   walks on past him and turns the next corner she can;
+## - **`days`**: nothing forced: she walks the main road's sidewalk for the whole day, and every chase of every row is
+##   watched.
+##
+## **Held** is a tick in which a chaser past its notice, or still closing through it, more than `NEAR` from her, moves
+## less than a quarter of its own speed (`Navigator.reaches()`'s measure of a chaser standing at a wall). The longest
+## unbroken stretch is a chase's own figure.
+
+const CITY_SCENE := preload("res://scenes/world/city.tscn")
+const STEP := 1.0 / 20.0
+const EDGE := 200.0
+const ASKS := 20
+const RUNS := 10.0
+const NEAR := 45.0
+
+## One chase watched: where it was, its held stretch now, the longest one, and all of them.
+class Watched:
+	extends RefCounted
+	var row := ""
+	var at := Vector2.ZERO
+	var held := 0.0
+	var longest := 0.0
+	var whole := 0.0
+	var chased := 0.0
+	var caught := false
+
+var _totals := {}
+var _usec: Array[int] = []
+
+func run(t: TestRunner) -> void:
+	var from := int(OS.get_environment("MISTY_KOALA_FROM"))
+	var cities := maxi(1, int(OS.get_environment("MISTY_KOALA_CITIES")))
+	var mode := OS.get_environment("MISTY_KOALA_MODE")
+	for i in range(from, from + cities):
+		_one_city(t, absi(hash("misty-koala:%d" % i)), 3 + i % (Tuning.RUN_LENGTH_DAYS - 2), mode)
+	_usec.sort()
+	if not _usec.is_empty():
+		print("MK TICK usec median %d p95 %d p999 %d worst %d of %d" % [_usec[_usec.size() / 2],
+				_usec[_usec.size() * 95 / 100], _usec[_usec.size() * 999 / 1000], _usec[-1], _usec.size()])
+	print("MK TOTAL %s from %d, %d cities: %s" % [mode, from, cities, _totals])
+	t.check(true, "printed")
+
+func _count(key: String, by := 1.0) -> void:
+	_totals[key] = float(_totals.get(key, 0.0)) + by
+
+func _one_city(t: TestRunner, city_seed: int, day: int, mode: String) -> void:
+	var run_state := RunCity.started_run(city_seed)
+	run_state.header().set_day(day)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	RunCity.build(city, run_state, CityGenerator.generate(city_seed, Lattices.game()), RunCity.new_builder())
+	var events := RunCity.events(city)
+	events.set_physics_process(false)
+	events.stream_within(Tuning.EVENT_STREAM_RADIUS)
+	var her := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.enabled = false
+	her.add_child(camera)
+	t.add_child(her)
+	her.set_physics_process(false)
+	events.use_player(her)
+	var focus := FakeViewFocus.new()
+	events.use_view_focus(focus)
+	var spec := DaySpec.for_day(day)
+	RigStreets.begin(city.streets(), city.map(), spec)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = city_seed
+	var consumed: Array[String] = []
+	var start := CrowdLanes.arterial_pavement(city.map())
+	start.y = city.map().world_size().y * 0.5
+	her.global_position = start
+	events.start_day(spec, rng, consumed, start)
+	if mode == "days":
+		_walk_the_day(events, her, focus, start, Tuning.day_length(day))
+	else:
+		_forced(events, her, focus, day, city_seed, mode)
+	her.free()
+	city.free()
+
+func _forced(events: EventManager, her: Stroller, focus: FakeViewFocus, day: int, city_seed: int, mode: String) -> void:
+	var map := events.world.city_map()
+	var navigator := Navigator.new(map)
+	var walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("misty-koala:asks:%d" % city_seed)
+	var ways: Array[Vector2] = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
+	var size := map.size_in_tiles()
+	var asked := 0
+	while asked < ASKS:
+		var tile := Vector2i(rng.randi_range(0, size.x - 1), rng.randi_range(0, size.y - 1))
+		var way := ways[rng.randi_range(0, 3)]
+		if map.tile_at(tile) != GameEnums.TileType.SIDEWALK or not map.passable(tile, walks) \
+				or not _runs_on(map, tile, Vector2i(way)):
+			continue
+		asked += 1
+		_count("asked")
+		var at := map.tile_to_world(tile)
+		her.global_position = at
+		her.velocity = way * Tuning.WALK_SPEED
+		focus.move_to(at + way * Stroller.CAMERA_LOOK_AHEAD, 0.0)
+		events.stream_around(at)
+		var dog: EventInstance
+		if mode == "sent":
+			var row := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
+			var place := PendingWarning.along_her_heading(map, row, at, way, events.visible_view())
+			if place == Vector2.INF:
+				_count("no place")
+				continue
+			_count("sited")
+			if not navigator.is_open_way(place, at, EventInstance.mover_for(row)):
+				_count("its way shut")
+			dog = events.spawn_warned(row, PackedVector2Array([place]))
+		else:
+			var row := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY + 1)
+			var place := at + way.rotated(rng.randf_range(-1.2, 1.2)) * rng.randf_range(70.0, 150.0)
+			if not map.passable(map.world_to_tile(place), EventInstance.mover_for(row)):
+				_count("no place")
+				continue
+			_count("stood")
+			dog = events._spawner.spawn(row, place)
+		_let_it_run(events, her, focus, navigator, walks, dog, way, rng)
+
+## Whether the sidewalk runs on from `tile` along `way`, as it does the way she walks down a street.
+static func _runs_on(map: CityMap, tile: Vector2i, way: Vector2i) -> bool:
+	for on in range(1, 5):
+		if map.tile_at(tile + way * on) != GameEnums.TileType.SIDEWALK:
+			return false
+	return true
+
+## Runs the manager with her walking on, `mode`'s dog watched, until it is over or `RUNS` have passed.
+func _let_it_run(events: EventManager, her: Stroller, focus: FakeViewFocus, navigator: Navigator, walks: Mover,
+		dog: EventInstance, way: Vector2, rng: RandomNumberGenerator) -> void:
+	var watched := Watched.new()
+	watched.row = dog.row_id()
+	watched.at = dog.global_position
+	for tick in int(RUNS / STEP):
+		if tick % 30 == 29:
+			# She turns the corner where there is one.
+			var side := way.orthogonal() * (1.0 if rng.randf() < 0.5 else -1.0)
+			if navigator.is_open_way(her.global_position, her.global_position + side * 90.0, walks):
+				way = side
+		var moved := navigator.step(her.global_position, way * Tuning.WALK_SPEED * STEP, walks)
+		if moved.length() < 1.0:
+			way = way.orthogonal() * (1.0 if rng.randf() < 0.5 else -1.0)
+		her.velocity = way * Tuning.WALK_SPEED
+		her.global_position += moved
+		focus.move_to(her.global_position + way * Stroller.CAMERA_LOOK_AHEAD, 0.0)
+		events._physics_process(STEP)
+		if not is_instance_valid(dog) or dog.is_gone() or dog.is_on_its_way_out():
+			break
+		_watch(watched, dog, her.global_position, navigator)
+		if watched.caught:
+			break
+	_tell(watched)
+	if is_instance_valid(dog):
+		dog.end_now()
+
+func _watch(watched: Watched, chaser: EventInstance, her: Vector2, navigator: Navigator) -> void:
+	var moved := chaser.global_position.distance_to(watched.at)
+	watched.at = chaser.global_position
+	var gap := chaser.global_position.distance_to(her)
+	if chaser.is_waiting() or chaser.is_on_its_way_out() or chaser.is_standing_for_its_notice() \
+			or chaser.has_stopped_her():
+		watched.held = 0.0
+		return
+	watched.chased += STEP
+	if gap <= 26.0:
+		watched.caught = true
+	var is_kept_off := not chaser.is_telegraphing() or gap > chaser.row().pursuit().speed() * STEP \
+			+ chaser._charge_radius() or not navigator.clear_line(chaser.global_position, her, Mover.on_foot())
+	if gap > NEAR and is_kept_off and moved < chaser.row().pursuit().speed() * STEP * 0.25:
+		watched.held += STEP
+		watched.whole += STEP
+		watched.longest = maxf(watched.longest, watched.held)
+	else:
+		watched.held = 0.0
+
+func _tell(watched: Watched) -> void:
+	if watched.chased <= 0.0:
+		return
+	_count(watched.row + " chases")
+	_count(watched.row + " caught", float(watched.caught))
+	_count(watched.row + " held sec", watched.whole)
+	for bound: float in [0.5, 1.2, 2.0, 5.0]:
+		_count("%s held over %.1f" % [watched.row, bound], float(watched.longest > bound))
+	_totals[watched.row + " longest"] = maxf(float(_totals.get(watched.row + " longest", 0.0)), watched.longest)
+
+func _walk_the_day(events: EventManager, her: Stroller, focus: FakeViewFocus, start: Vector2, seconds: float) -> void:
+	var map := events.world.city_map()
+	var navigator := Navigator.new(map)
+	var way := Vector2.UP
+	var margin := VisibleView.margin_after(Tuning.WALK_SPEED / Engine.physics_ticks_per_second)
+	var chases: Dictionary[int, Watched] = {}
+	for _tick in int(seconds / STEP):
+		if her.global_position.y < EDGE:
+			way = Vector2.DOWN
+		elif her.global_position.y > map.world_size().y - EDGE:
+			way = Vector2.UP
+		her.velocity = way * Tuning.WALK_SPEED
+		her.global_position = _open_beside(map, Vector2(start.x, her.global_position.y + way.y * Tuning.WALK_SPEED * STEP))
+		focus.move_to(her.global_position + way * Stroller.CAMERA_LOOK_AHEAD, margin)
+		var begun := Time.get_ticks_usec()
+		events._physics_process(STEP)
+		_usec.append(Time.get_ticks_usec() - begun)
+		for instance in events.instances():
+			if not instance.row().pursues() or instance.is_gone():
+				continue
+			var id := instance.get_instance_id()
+			if not chases.has(id):
+				chases[id] = Watched.new()
+				chases[id].row = instance.row_id()
+				chases[id].at = instance.global_position
+			_watch(chases[id], instance, her.global_position, navigator)
+	for id in chases:
+		_tell(chases[id])
+
+## `at`, or the nearest place level with it that is open to her where that one is not, or `at` where none within a
+## street's width is.
+static func _open_beside(map: CityMap, at: Vector2) -> Vector2:
+	var walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+	for off in range(0, 200, 8):
+		for side: float in [1.0, -1.0]:
+			var there := at + Vector2(side * off, 0.0)
+			if map.in_bounds(map.world_to_tile(there)) and map.passable(map.world_to_tile(there), walks):
+				return there
+	return at
