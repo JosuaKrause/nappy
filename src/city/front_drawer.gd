@@ -44,13 +44,17 @@ func paint_across(canvas: CanvasItem, picture: StringName, at: Vector2, across: 
 	var part := Rect2(across.x, 0.0, across.y - across.x, region.get_height())
 	canvas.draw_texture_rect_region(region, Rect2(at + part.position, part.size), part, colour)
 
-## Hangs `sheet`, a poster as `PosterArt.texture_for()` makes it, on `canvas` with its top-left
-## corner at `at`, in `canvas`'s own space and the sheet's own colours.
-func hang(canvas: CanvasItem, sheet: Texture2D, at: Vector2) -> void:
-	canvas.draw_texture(sheet, at)
-
 ## Stands `picture` on `canvas` with the middle of its bottom edge at `foot`, in `canvas`'s own
 ## space, mirrored about that foot when `mirrored` (`Sprites.draw_standing()`, the one place that
 ## mirrors).
 func stand(canvas: CanvasItem, picture: StringName, foot: Vector2, mirrored := false) -> void:
 	Sprites.draw_standing(canvas, _atlas.region(picture), foot, Vector2.ZERO, mirrored)
+
+## Lays one part of a house's front (`HouseFront.laid()`) on `canvas`, the front's foot at `foot` in
+## `canvas`'s own space: the piece of its picture that shows, in its color.
+func lay(canvas: CanvasItem, laid: HouseFront.Laid, foot: Vector2) -> void:
+	var region := _atlas.region(laid.part().picture())
+	var piece := laid.piece(region.get_size())
+	if piece.has_area():
+		var corner := foot + laid.at() - laid.part().ground_point() + piece.position
+		canvas.draw_texture_rect_region(region, Rect2(corner, piece.size), piece, laid.color())
