@@ -37,6 +37,11 @@ const CURB_PAST_THE_PAINT := 12.0
 ## away from it): within 45 degrees.
 const TOWARD := 0.7
 
+## How far past the end of the paint the ground she comes to next is hers, in px: a third of a second of her run, so that a
+## car has as long to stop for a corner she cuts at whatever pace she goes. Standing there she is not at the crosswalk
+## (`GiveWay.CAR_ZEBRA_WAIT_RADIUS`).
+const CUTS_THE_CORNER_BY := Tuning.RUN_SPEED / 3.0
+
 ## What is known of her on the street of one direction.
 class AtAStreet extends RefCounted:
 	## Seconds she has stood at the curb, wrapped at the two halves together.
@@ -190,8 +195,8 @@ func _find_the_crossings(vertical: bool, side: AtAStreet, goes_along: float, kep
 		var ends := paint
 		var steps_out := side.steps_out and is_at_it
 		if (on_the_road and is_at_it) or (steps_out and gap == 0.0):
-			var next := clampf(along + goes_along * VehicleTouch.SEES_HER_COME, paint.x - GiveWay.CAR_ZEBRA_WAIT_RADIUS,
-					paint.y + GiveWay.CAR_ZEBRA_WAIT_RADIUS)
+			var next := clampf(along + goes_along * VehicleTouch.SEES_HER_COME, paint.x - CUTS_THE_CORNER_BY,
+					paint.y + CUTS_THE_CORNER_BY)
 			ends = Vector2(minf(paint.x, minf(along, next)), maxf(paint.y, maxf(along, next)))
 		# Where a light decides, it tells her when, and standing there is no wish.
 		var wants := steps_out or (side.wants and side.beside and gap <= CURB_PAST_THE_PAINT and not is_lit and not is_main)

@@ -15,10 +15,9 @@ extends RefCounted
 ##
 ## What she means to a car at a crosswalk is `WayPastHer`'s, asked of the way it drives.
 
-## How far along the street from the paint somebody may be and still be crossing at it: a third of a second of her run, so
-## that a car has as long to stop for her cutting a corner at whatever pace she goes. Whether she wants to is
+## How far along the street from the paint somebody may be and still be crossing at it. Whether she wants to is
 ## `CrosswalkWish`'s answer.
-const CAR_ZEBRA_WAIT_RADIUS := Tuning.RUN_SPEED / 3.0
+const CAR_ZEBRA_WAIT_RADIUS := 56.0
 
 ## **The junction box a body at `along` travelling `direction` is in or coming to**, as its index
 ## along the axis: inside a corridor the one it is in, in the block band between two the one that

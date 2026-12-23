@@ -721,8 +721,9 @@ The rules, and they are separable:
   of its way before it could stand there? Its way is where its whole body goes from here on: its lane, or the straight up
   to its turn, the arc and the lane it lands in, until it is past her. She is asked for on the ground she may go over
   (`CrosswalkWish.crossings()`): the crosswalks near her, from as far off as she runs while the fastest car comes to a stand
-  (146 px off the street), and while she is on that road the road up to 76 px beside the paint, a third of a second of her
-  run, to either side, so a corner she cuts is hers too, from her last steps to the curb on where she walks to it aslant. So a car that turns owes her the crosswalk it turns onto and the
+  (146 px off the street), and while she is on that road the road up to 56 px beside the paint, and 76 px where she
+  is going there, a third of a second of her run, to either side, so a corner she cuts is hers too, from her last steps to
+  the curb on where she walks to it aslant. So a car that turns owes her the crosswalk it turns onto and the
   one it turns off over, and not the one straight past the junction, where it never comes.
 - **Whether she has the right there is a fact about her and her light, not about the car.** Over an ordinary street she
   always has it. Over the main road she has it from her green, and a car that is still driving counts the seconds until
