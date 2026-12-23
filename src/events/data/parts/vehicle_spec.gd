@@ -26,10 +26,32 @@ extends RefCounted
 ## it drives — a route wall, a field kept clear, the doubled telegraph margin — is about a place
 ## that ends the day, and this is a car on a road.
 
-## **It holds no setting of its own**: its presence on a row is the car that drives. Whether its field is
+## **Its one setting is what calls it out** (`answers_a_call()`), which is when the lamps on its roof
+## flash (`VehicleLamps`); its presence on a row is the car that drives. Whether its field is
 ## priced from its centre rather than from its body is the field's (`FieldSpec.from_its_centre()`,
 ## `fire_truck` alone).
+
+## What calls a car out: nothing, her as it stops for her, or a scene it was sent to from the start.
+enum Call { NOTHING, HER, A_SCENE }
+
+var _call := Call.NOTHING
 
 ## A car that drives.
 static func driving() -> VehicleSpec:
 	return VehicleSpec.new()
+
+## It is on a call while it stands for her and its men are out, and drives by on none otherwise: the
+## patrol car.
+func called_by_her() -> VehicleSpec:
+	_call = Call.HER
+	return self
+
+## It is on a call from the moment it is in the world: the fire engine, and the patrol car of the raid
+## at her door.
+func called_to_a_scene() -> VehicleSpec:
+	_call = Call.A_SCENE
+	return self
+
+## Whether it is on a call now, given whether it `stands_for_her` with its men out or on their way.
+func answers_a_call(stands_for_her: bool) -> bool:
+	return _call == Call.A_SCENE or (_call == Call.HER and stands_for_her)

@@ -2,15 +2,22 @@ shader_type canvas_item;
 render_mode blend_disabled;
 // The wall's present moment, in one row: how high the risen water's edge stands now (red and green, as a record keeps
 // it), worked out from the south water's pattern (`sea_wall_rise.gdshaderinc`), and how far a splash over it has come,
-// from 0 to 1 (blue). A splash stands for `splash_seconds` from the moment a white line touched the edge there
-// (`sea_wall_touch.gdshader`).
+// from 0 to 1 of the tallest that could stand there (blue). A splash starts the moment a white line touches the edge
+// (`sea_wall_touch.gdshader`), and the splashes come in surges with the water's slide: one started in the push stands
+// tall and long, one started in the ease stays low and is soon gone.
 
 #include "res://assets/shaders/sea_wall_rise.gdshaderinc"
 #include "res://assets/shaders/sea_wall_moment.gdshaderinc"
 
 // When a line last came to touch the edge, a texel for every pixel along the wall.
 uniform sampler2D touch_record : filter_nearest, repeat_enable;
+// How long a splash stands where the water slides evenly, and, as shares, what the surge makes of it: how long one
+// stands that started at the slowest of the slide and at the fastest, and how tall one of the slowest is, beside one of
+// the fastest, which is whole.
 uniform float splash_seconds;
+uniform float ease_stay;
+uniform float push_stay;
+uniform float ease_size;
 
 // The farthest up the pattern an edge is looked for, in its pixels, in steps no wider than the thinnest cell.
 const float HIGHEST = 48.0;
@@ -32,24 +39,31 @@ void vertex() {
 	picture = VERTEX;
 }
 
-// How far up a splash stands at `share` of its life, `from` where it began: quickly up at first and slower toward its top,
-// then back down over a longer time.
-float standing(float share, float from) {
+// How far up a splash stands at `share` of its life, `from` where it began, on the way to `top`: quickly up at first and
+// slower toward its top, then back down over a longer time.
+float standing(float share, float from, float top) {
 	float left = 1.0 - min(share / RISING, 1.0);
-	return share < RISING ? 1.0 - (1.0 - from) * left * left : 1.0 - smoothstep(RISING, 1.0, share);
+	return share < RISING ? top - (top - from) * left * left : top * (1.0 - smoothstep(RISING, 1.0, share));
 }
 
-// How far the splash around the pixel `along` the wall has come: the highest of those that began near it, each lower the
-// farther it began.
-float splashing(int along) {
+// How far the splash around the pixel `along` the wall, where the edge stands at `height`, has come: the highest of those
+// that began near it, each lower the farther it began.
+float splashing(int along, float height) {
 	int across = textureSize(touch_record, 0).x;
+	// However small the ease makes a splash, it stands as high as one at the waterline, so every touch is seen.
+	float least = splash_least / splash_over(height);
+	float surging = min(surge, 1.0);
 	float most = 0.0;
 	for (int i = 1 - SHOULDER; i < SHOULDER; i++) {
 		vec4 kept = texelFetch(touch_record, ivec2((along + i + across) % across, 0), 0);
-		float share = (elapsed - moment_kept(kept)) / splash_seconds;
+		// The push as it was when the line touched, so a splash keeps its size and stay while the water goes on.
+		float push = pushing(moment_kept(kept));
+		float stay = splash_seconds * mix(1.0, mix(ease_stay, push_stay, push), surging);
+		float share = (elapsed - moment_kept(kept)) / stay;
 		if (kept.a > 0.0 && share < 1.0) {
 			float off = float(i) / float(SHOULDER);
-			most = max(most, standing(max(share, 0.0), share_kept(kept)) * (1.0 - off * off));
+			float size = max(mix(1.0, mix(ease_size, 1.0, push), surging), least);
+			most = max(most, standing(max(share, 0.0), share_kept(kept), size) * (1.0 - off * off));
 		}
 	}
 	return most;
@@ -145,6 +159,7 @@ float height_in(float x) {
 
 void fragment() {
 	float x = picture.x * column;
-	COLOR = packed(height_in(x), ceiling);
-	COLOR.b = splashing(int(x));
+	float height = height_in(x);
+	COLOR = packed(height, ceiling);
+	COLOR.b = splashing(int(x), height);
 }

@@ -625,6 +625,8 @@ func _test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t: Te
 		var car_moved := 0.0
 		var turned_round := false
 		var drove_on := 0.0
+		var called_while_driving := 0
+		var not_called_while_out := 0
 		var struck := [""]
 		var on_struck := func(id: String) -> void: struck[0] = id
 		EventBus.hard_fail_triggered.connect(on_struck)
@@ -657,8 +659,12 @@ func _test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t: Te
 				var out := officer != null and is_instance_valid(officer) and not officer.is_gone()
 				if out:
 					car_moved = maxf(car_moved, car.global_position.distance_to(stopped_at))
+					not_called_while_out += 0 if car.is_on_a_call() else 1
 				else:
 					drove_on = car.global_position.x - stopped_at.x
+			if stopped_at == Vector2.INF or drove_on > 0.0:
+				# The one frame it stops on may come before the frame its man is out.
+				called_while_driving += 1 if car.is_on_a_call() and car.covered_in_the_last_tick() > 0.0 else 0
 		EventBus.hard_fail_triggered.disconnect(on_struck)
 		var expected := "guardsman_giving_chase" if day >= 9 else "policeman_giving_chase"
 		t.check(off_its_lane < 0.01, "day %d: the car kept to its lane (%.2fpx off it)"
@@ -670,6 +676,9 @@ func _test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t: Te
 		t.check(officer != null and is_instance_valid(officer) and officer.row_id() == expected,
 				"day %d: and %s got out" % [day, expected])
 		t.check(car_moved < 0.01, "day %d: the car stood while he was out" % day)
+		t.check(not_called_while_out == 0 and called_while_driving == 0,
+				"day %d: it is on a call while he is out and on none as it drives (%d ticks out without, %d driving with)"
+				% [day, not_called_while_out, called_while_driving])
 		var named_by_its_row := told.filter(func(line: String) -> bool:
 			return line.begins_with("ahead police_patrol stops at ") and line.ends_with("and a %s gets out"
 					% Shipped.rows().on_foot_on(DaySpec.for_day(day)).noun_for(1)))
