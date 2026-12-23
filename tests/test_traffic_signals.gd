@@ -1,5 +1,5 @@
 extends RefCounted
-## `TrafficSignals`' power: a lit spine junction holds its own traffic for part of the cycle, and once
+## `TrafficSignals`: where its heads stand (`heads()`), and its power: a lit spine junction holds its own traffic for part of the cycle, and once
 ## the power is out (what `Blackout` does, `tests/test_blackout.gd`) a light decides nothing though it
 ## still stands there, which leaves the junction to the crowd's own give-way rule exactly as a side
 ## street's is.
@@ -14,6 +14,8 @@ func run(t: TestRunner) -> void:
 	_test_amber_is_a_clearance_period(t)
 	_test_the_cycle_is_timed_by_the_streets_that_cross_the_spine(t)
 	_test_the_seconds_to_a_green_are_the_ones_until_it_comes(t)
+	_test_a_head_stands_on_the_curb_tile_at_its_drivers_right(t)
+	_test_the_main_roads_junctions_have_a_head_to_each_way(t)
 
 ## With no light, nothing but the crowd's own box rule decides a spine junction: a car with nobody
 ## crossing is let through on the spine exactly as on a side street, rather than held at a red that no
@@ -129,3 +131,43 @@ func _test_the_seconds_to_a_green_are_the_ones_until_it_comes(t: TestRunner) -> 
 	var dark := TrafficSignals.new(map)
 	dark.use_power(false)
 	t.check(dark.seconds_until_green(Vector2i(map.main_road_corridor(), 1), true) == INF, "with the power out, never")
+
+## **A head stands on the sidewalk tile against the curb, at the right of the traffic it stops and just short of
+## the junction box**, whichever way that traffic drives: on the game's streets, seven tiles wide up the screen and
+## six across it, where a head placed by the other direction's numbers is a tile off and a head placed by tiles of
+## 32px is off the middle of its tile, and on square tiles, six to a street both ways.
+func _test_a_head_stands_on_the_curb_tile_at_its_drivers_right(t: TestRunner) -> void:
+	var junction := Vector2i(StreetMap.MAIN_ROAD, 3)
+	for lattice: StreetLattice in [Lattices.game(), Lattices.square_tiles()]:
+		var heads := TrafficSignals.new(StreetMap.full(StreetMap.MAIN_ROAD, [], lattice)).heads()
+		var box := lattice.box_rect(junction)
+		var expected: Dictionary[Vector2, Vector2i] = {
+			Vector2.UP: Vector2i(box.end.x - 2, box.end.y),
+			Vector2.DOWN: Vector2i(box.position.x + 1, box.position.y - 1),
+			Vector2.RIGHT: Vector2i(box.position.x - 1, box.end.y - 2),
+			Vector2.LEFT: Vector2i(box.end.x, box.position.y + 1)}
+		for heading: Vector2 in expected:
+			var here := heads.filter(func(head: TrafficSignals.Head) -> bool:
+				return head.junction() == junction and head.heading() == heading)
+			var at := (here[0] as TrafficSignals.Head).place()
+			var middle := Lattices.px_at(Vector2(expected[heading]) + Vector2(0.5, 0.5), lattice)
+			t.check(at.is_equal_approx(middle),
+					"a head for traffic driving %s at the box %s stands in the middle of tile %s (%s, the middle %s)"
+					% [heading, box, expected[heading], at, middle])
+
+## Four heads at every junction of the main road and none elsewhere, but the ones whose tile lies off the city's edge,
+## with the power out as with it on.
+func _test_the_main_roads_junctions_have_a_head_to_each_way(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var signals := TrafficSignals.new(map)
+	signals.use_power(false)
+	var ways := {}
+	for head in signals.heads():
+		t.check(head.junction().x == StreetMap.MAIN_ROAD,
+				"the head at %s stands at the main road's junction %s" % [head.place(), head.junction()])
+		ways[[head.junction().y, head.heading()]] = true
+	for y in StreetNetwork.junction_count().y:
+		for heading in TrafficSignals.HEADINGS:
+			var on_the_map := not (y == 0 and heading == Vector2.DOWN) \
+					and not (y == Tuning.CITY_BLOCKS.y and heading == Vector2.UP)
+			t.check(ways.has([y, heading]) == on_the_map, "the junction %d has a head for %s: %s" % [y, heading, on_the_map])

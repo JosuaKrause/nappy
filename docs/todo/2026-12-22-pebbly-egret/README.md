@@ -62,6 +62,9 @@ their overturn.
 (The assistant's reading, not the player's words.)
 
 **What it bears on.**
+- The order at the door is in the rule: all who get out are there at once, and the door shuts before
+  they run (inbox #2659 in silky-bison; the record minty-squirrel). It begins to shut in the picture
+  in which they are first seen outside, direct quote: "in general doors should close immediately after the person appeared" (inbox #2673).
 - The entry brisk-toad's item "the vehicles of the events" puts the modelled vehicles into the
   game, and says what each owes its door.
 - The entry crisp-toad's arrival of the firefighters at the burning building: the man who gets out
@@ -84,7 +87,7 @@ their overturn.
 **Proposed, not asked for:** an entry of its own; doors modelled at the scale of the people; a
 sliding door at 0.15 seconds instead of 0.6; on a hinged door, the person there about 0.2 seconds
 after the door opens; the vans' back doors in place of the sliding one on a street running up,
-where the side is seen edge on; the second of the riot van's two men 0.4 seconds behind the first; one rule kept as data for
+where the side is seen edge on; one rule kept as data for
 every vehicle (which door, its pictures, how long it takes, where the person stands), which each
 vehicle's install into the game asks; that the game changes with those installs and not before; and
 that she never gets less notice than today, and may get more where a door takes time. The plainer
