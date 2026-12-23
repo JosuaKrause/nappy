@@ -251,7 +251,8 @@ FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
 MOVING_ROOMS = "busy-goose-something-moves-in-the-rooms-2026-12-22"
-# The two windows that stand so for what moves in them alone, by the frame each is: plain curtain along the tub, open sash.
+# The windows that stand so for what moves in them alone, by the frame each is:
+# a plain curtain along the tub, an open sash.
 MOVING_WINDOWS = (
     ("shadow_0", "window_lit_bathroom_washing"),
     ("shadow_dark", "window_dark_bathroom_washing"),
@@ -734,7 +735,11 @@ FAMILIES: tuple[Family, ...] = (
             ),
             Blender(_record(FRONTS_AS_PICTURES, "missing.py"), (*_out("fronts-rest"), *FRONT_PRINTS), card=True),
             Blender(_record(WINDOW_ROOMS, "rooms.py"), _out("fronts-rooms"), card=True),
-            Blender(_record(MOVING_ROOMS, "moving.py"), (*_out("fronts-moving"), "--only", "shadow", "mirrored_shadow", "draft"), card=True),
+            Blender(
+                _record(MOVING_ROOMS, "moving.py"),
+                (*_out("fronts-moving"), "--only", "shadow", "mirrored_shadow", "draft"),
+                card=True,
+            ),
             Blender(_record(CAGES, "cages.py"), _out("fronts-cooled"), card=True),
             Blender(
                 _record(FRONTS_AS_PICTURES, "unlit.py"),
