@@ -19,7 +19,7 @@ priority: now
 
 | Round | Built side by side | She sees |
 |---|---|---|
-| 3 | 4, 5 | the lamps lit at dusk |
+| 3 | 4 | the lamps lit at dusk |
 | 4 | 6, 7a, 7b, 7c, 8, 9, 10 | **the lights for people on foot** |
 | 5 | 11 | **hydrants and mailboxes** |
 | 6 | 12, then 13, then 15; 14 beside 15 | newspaper boxes, bicycle stands, bins, the other lamps |
@@ -27,28 +27,27 @@ priority: now
 
 **No release is cut before the lamps are lit (step 4)**: they stand at the crossings, dark (`tools/decisions.sh gray-quail`). Every step up to 15 is built before the flip (step G of the entry curly-marmot), on today's streets; all of it survives the flip, since every place is px from the road's edge and px from the side's end. Steps 7b and 8 sit beside steps of curly-marmot that write the same files (their items say which).
 
-**Items,** in the plan's order, each one step (the step's number and letter are the plan's). They build on the owner of the fixed things, `CityFixtures` (`tools/decisions.sh olive-marten`). Their pictures are the files of `art/illustrated/street-fixtures/`, with each one's foot and ground point in `docs/evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19/` (`tools/decisions.sh spotted-moose-azure-rabbit`):
+**Items,** in the plan's order, each one step (the step's number and letter are the plan's). They build on the owner of the fixed things, `CityFixtures` (`tools/decisions.sh olive-marten`), which has sited every street fixture and answers for each (`tools/decisions.sh spotted-moose-woolly-sparrow`): a step that shows a kind adds it to `FixtureKinds.laid()`. Their pictures are the files of `art/illustrated/street-fixtures/`, with each one's foot and ground point in `docs/evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19/` (`tools/decisions.sh spotted-moose-azure-rabbit`):
 1. [a-lamp-is-lit-at-dusk-and-dark-in-the-blackout.md](a-lamp-is-lit-at-dusk-and-dark-in-the-blackout.md) (4).
-2. [the-owner-sites-every-street-fixture.md](the-owner-sites-every-street-fixture.md) (5).
-3. [the-lights-for-people-on-foot-show-the-walks-phase.md](the-lights-for-people-on-foot-show-the-walks-phase.md) (6).
-4. [the-rule-keeps-the-days-ground-off-a-fixture.md](the-rule-keeps-the-days-ground-off-a-fixture.md) (7a).
-5. [a-seal-steps-off-a-fixture.md](a-seal-steps-off-a-fixture.md) (7b).
-6. [the-named-askers-ask-the-owner.md](the-named-askers-ask-the-owner.md) (7c).
-7. [a-walker-changes-lane-at-a-fixtures-tile.md](a-walker-changes-lane-at-a-fixtures-tile.md) (8).
-8. [a-figure-on-a-route-steps-aside-at-a-body.md](a-figure-on-a-route-steps-aside-at-a-body.md) (9).
-9. [a-free-step-is-carried-round-a-body.md](a-free-step-is-carried-round-a-body.md) (10).
-10. [the-first-bodies-hydrants-and-mailboxes.md](the-first-bodies-hydrants-and-mailboxes.md) (11).
-11. [newspaper-boxes-and-bicycle-stands.md](newspaper-boxes-and-bicycle-stands.md) (12).
-12. [the-bin-stands-nearly-empty.md](the-bin-stands-nearly-empty.md) (13).
-13. [lamps-on-the-sides-and-on-the-main-road.md](lamps-on-the-sides-and-on-the-main-road.md) (15).
-14. [doors-are-a-fact-of-the-map.md](doors-are-a-fact-of-the-map.md) (16).
-15. [marks-are-drawn-over-crowns.md](marks-are-drawn-over-crowns.md) (17).
-16. [street-trees-of-three-kinds-at-real-size.md](street-trees-of-three-kinds-at-real-size.md) (18).
-17. [the-owner-takes-over-a-parks-dressing.md](the-owner-takes-over-a-parks-dressing.md) (19a).
-18. [park-lamps-gateposts-and-bins.md](park-lamps-gateposts-and-bins.md) (19b).
-19. [benches-and-the-parks-people-on-them.md](benches-and-the-parks-people-on-them.md) (19c).
-20. [flower-beds-and-the-playground.md](flower-beds-and-the-playground.md) (19d).
-21. [park-trees.md](park-trees.md) (19e).
+2. [the-lights-for-people-on-foot-show-the-walks-phase.md](the-lights-for-people-on-foot-show-the-walks-phase.md) (6).
+3. [the-rule-keeps-the-days-ground-off-a-fixture.md](the-rule-keeps-the-days-ground-off-a-fixture.md) (7a).
+4. [a-seal-steps-off-a-fixture.md](a-seal-steps-off-a-fixture.md) (7b).
+5. [the-named-askers-ask-the-owner.md](the-named-askers-ask-the-owner.md) (7c).
+6. [a-walker-changes-lane-at-a-fixtures-tile.md](a-walker-changes-lane-at-a-fixtures-tile.md) (8).
+7. [a-figure-on-a-route-steps-aside-at-a-body.md](a-figure-on-a-route-steps-aside-at-a-body.md) (9).
+8. [a-free-step-is-carried-round-a-body.md](a-free-step-is-carried-round-a-body.md) (10).
+9. [the-first-bodies-hydrants-and-mailboxes.md](the-first-bodies-hydrants-and-mailboxes.md) (11).
+10. [newspaper-boxes-and-bicycle-stands.md](newspaper-boxes-and-bicycle-stands.md) (12).
+11. [the-bin-stands-nearly-empty.md](the-bin-stands-nearly-empty.md) (13).
+12. [lamps-on-the-sides-and-on-the-main-road.md](lamps-on-the-sides-and-on-the-main-road.md) (15).
+13. [doors-are-a-fact-of-the-map.md](doors-are-a-fact-of-the-map.md) (16).
+14. [marks-are-drawn-over-crowns.md](marks-are-drawn-over-crowns.md) (17).
+15. [street-trees-of-three-kinds-at-real-size.md](street-trees-of-three-kinds-at-real-size.md) (18).
+16. [the-owner-takes-over-a-parks-dressing.md](the-owner-takes-over-a-parks-dressing.md) (19a).
+17. [park-lamps-gateposts-and-bins.md](park-lamps-gateposts-and-bins.md) (19b).
+18. [benches-and-the-parks-people-on-them.md](benches-and-the-parks-people-on-them.md) (19c).
+19. [flower-beds-and-the-playground.md](flower-beds-and-the-playground.md) (19d).
+20. [park-trees.md](park-trees.md) (19e).
 
 **Two steps are other entries' items, which wait on this one's:** step 14, the bin's state follows the day, is the item of the entry spotted-stork and waits for step 13 here; step 20, the mail truck stands at a mailbox, is the item of the entry plaid-stork and waits for step 11 here. Step G, the flip, is the entry curly-marmot's.
 
