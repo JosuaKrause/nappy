@@ -478,6 +478,13 @@ The model's script, its settings and its measurements are in the
 commands that render its pictures with these wheels, and the captures of it in the game, are in
 [its rolling wheels' record](evidence/busy-koala-police-car-wheels-2026-12-15/README.md).
 
+### A door somebody comes out of
+
+**A door somebody comes out of shuts as soon as they are there** (inbox #2673): it begins to shut with no time standing open
+behind them. It holds for every door the game draws somebody coming out of. A door of two pictures, shut and open, is shut at
+once: her street door swings shut on the tick she is shown, so the first picture with her in it has it shut (`DoorOpening`).
+She is drawn over that door, standing south of it, so the leaf is behind her and nothing shuts across her.
+
 ### The doors of the vehicles
 
 A vehicle that lets somebody out opens a door for them where it is in view. `VehicleDoor` is the one rule: which door the fire
