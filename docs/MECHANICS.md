@@ -216,8 +216,8 @@ obstacle in each half of a day. See docs/EVENTS.md for the row itself.
 
 ## A checkpoint
 
-`checkpoint_hut` and `checkpoint_post` — the gatehouses and the alley guard a region wall's own door
-stands, see docs/DECISIONS.md, "M62 — Checkpoints that divide the map" — reuse the conversation
+`checkpoint_hut` — the gatehouse a region wall's own door stands,
+see docs/DECISIONS.md, "M62 — Checkpoints that divide the map" — reuses the conversation
 mechanism above at a shorter hold, `EventCatalogue.CHECKPOINT_DETAIN_SECONDS` (2s): a toll paid at every
 crossing of the wall has to stay cheap to repeat, where a conversation is spent once.
 
@@ -268,7 +268,7 @@ lift it I expect it to remain active".)* The release zeroes her velocity. A key,
 joystick drag still down at the release steer her from that frame on; one let go during the hold is
 gone, so she stands still until the player chooses again. A tap's or a drag's locked heading whose
 finger is already up counts as let go and is dropped (`TouchControls.stand_still_after_hold()`). It
-is one mechanism for every `detains_again()` hold: the street doors' gatehouses and the alley guard.
+is one mechanism for every `detains_again()` hold: the region doors' gatehouses.
 `tests/test_checkpoints.gd` holds both halves for a key, a tap's finger and a joystick drag's.
 
 **The hold charges its toll and nothing else.** While she is inside a door — inside the trigger of
@@ -285,10 +285,7 @@ of them still drawn, so a lorry reversing beside them is part of what it costs.
 
 **The gatehouse, the boom and the shadow under them stay exactly where they are.** The guard is what goes
 inside, not the building he works in: a checkpoint that blinks out for two seconds reads as the
-door having been removed rather than as her having gone through it. The one row where the whole
-picture goes is `checkpoint_post`, an alley guard standing alone, since he *is* all of it —
-`EventFootprints.hidden_by_its_hold()` is that narrower question and the halo gates on it
-too.
+door having been removed rather than as her having gone through it.
 
 **The crowd is held at the same gatehouses, and none of it is her machinery.** *(Playtest 58: "walkers
 walk through checkpoints..."; asked which rule they get, "Held at the hut like her"; then "a small

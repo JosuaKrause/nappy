@@ -6,21 +6,13 @@ extends HintWatcher
 ## #2587 in tiny-pelican): she sees the whole of it, ahead of her, on her way
 ## (`SeenThings.is_a_door_on_her_way()`). The thought is obsolete once nothing of its door is in her view or the door has held her,
 ## and comes back from under the exclamation mark only for a door still ahead. A door's bodies in view when the bubble goes
-## up are all met; the next door she sees asks again, within the lesson's few shows.
-##
-## **The picture is the hut where the door has one, and the guard alone only at an alley's post**: an
-## unmet hut in sight is the door the bubble is about before any post, and while a hut is in sight no
-## post is, so the guard who stands at a post is never the picture of a door that has a hut she walks
-## through (inbox #2066 in velvet-kestrel: a bubble's picture is altered until it teaches its lesson). A post seen
-## while a hut is in sight is met, as the hut speaks for it, so its thought does not go up later for a door she
-## has already passed; and a door that has held her (`EventInstance.has_chatted()`) asks nothing, since she has
-## already walked through it.
+## up are all met; the next door she sees asks again, within the lesson's few shows. A door that has held her
+## (`EventInstance.has_chatted()`) asks nothing, since she has already walked through it.
 
-## What she calls a district door (`called()`): a checkpoint hut, which she walks through, and an alley's post, a guard
-## alone, who lets her pass. The door's row says which it is (`ThoughtSpec.called()` on its `checkpoint_hut` and
-## `checkpoint_post`; `EventDef.validate()` refuses a door that does not), and `HintWords` says each its own line.
+## What she calls a district door (`called()`): a checkpoint hut, which she walks through. The door's row says so
+## (`ThoughtSpec.called()` on `checkpoint_hut`; `EventDef.validate()` refuses a door that does not), and `HintWords`
+## says its line.
 const HUT := &"hut"
-const POST := &"post"
 
 var _events: EventManager
 ## What answers whether a door is on her way.
@@ -58,7 +50,7 @@ func begin_walk(route: TutorialRoute) -> void:
 func subject() -> ThoughtPicture:
 	return _subject
 
-## What she calls the door the bubble is about, `HUT` or `POST`.
+## What she calls the door the bubble is about, `HUT`.
 ##
 ## Overrides HintWatcher.called.
 func called() -> StringName:
@@ -90,31 +82,14 @@ func is_obsolete(_frame: HintFrame) -> bool:
 func comes_back(frame: HintFrame) -> bool:
 	return not is_obsolete(frame) and _things.is_a_door_on_her_way(_standing, frame)
 
-## The door on her way the bubble is about, or null: an unmet one with a picture that has not held her, a hut (`HUT`,
-## as its row calls it) before a post, and no post while any hut is in sight, met or not: each post in sight then
-## counts as met.
+## The door on her way the bubble is about, or null: an unmet one with a picture that has not held her.
 func _door_to_show(frame: HintFrame) -> EventInstance:
-	var doors: Array[EventInstance] = []
-	var a_hut_in_sight := false
 	for door in _events.doors_in_sight():
-		if not door.silhouette().is_empty():
-			doors.append(door)
-			a_hut_in_sight = a_hut_in_sight or _is_a_hut(door)
-	var post: EventInstance = null
-	for door in doors:
-		if a_hut_in_sight and not _is_a_hut(door):
-			_met[door.get_instance_id()] = true
-		if _met.has(door.get_instance_id()) or door.has_chatted() \
+		if door.silhouette().is_empty() or _met.has(door.get_instance_id()) or door.has_chatted() \
 				or not _things.is_a_door_on_her_way(door, frame):
 			continue
-		if _is_a_hut(door):
-			return door
-		if post == null:
-			post = door
-	return post
-
-func _is_a_hut(door: EventInstance) -> bool:
-	return door.thought().called_as() == HUT
+		return door
+	return null
 
 ## Overrides HintWatcher.shown.
 func shown() -> void:

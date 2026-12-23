@@ -89,8 +89,6 @@ func _count_day(map: CityMap, day: int) -> Dictionary:
 		boundary[segment.key()] = true
 	for rect: Rect2i in region_plan.walled_alleys():
 		boundary[rect.position] = true
-	for rect: Rect2i in region_plan.door_alleys():
-		boundary[rect.position] = true
 
 	var off_tree := 0
 	for segment in map.street_network().segments():

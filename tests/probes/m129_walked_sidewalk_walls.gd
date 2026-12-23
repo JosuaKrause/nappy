@@ -301,8 +301,6 @@ func _gather_bodies(map: CityMap, day: int, tree: RouteTree) -> Dictionary:
 		boundary[segment.key()] = true
 	for rect: Rect2i in region_plan.walled_alleys():
 		boundary[rect.position] = true
-	for rect: Rect2i in region_plan.door_alleys():
-		boundary[rect.position] = true
 
 	var seals := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree,
 			_rng(map, day, "seals"), boundary, map.held_streets())

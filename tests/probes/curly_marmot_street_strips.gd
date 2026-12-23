@@ -58,7 +58,7 @@ func _read_a_day(rows: EventCatalogue, map: CityMap, day: int, walks: TutorialWa
 	var skip := {}
 	for segment in region.wall_segments() + region.door_segments():
 		skip[segment.key()] = true
-	for rect in region.walled_alleys() + region.door_alleys():
+	for rect in region.walled_alleys():
 		skip[rect.position] = true
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])

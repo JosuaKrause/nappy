@@ -59,7 +59,7 @@ func crossed_for() -> ThoughtSpec:
 
 ## The same thought, with her name for the thing under `key` (`Texts.THING_NAMES`; its sound, where the thing
 ## is loud, under the same key in `Texts.THING_SOUNDS`). A district door's row is called too (`&"hut"`,
-## `&"post"`, the keys `WalkThroughHutWatcher` hands on), though it raises no thought of a thing.
+## the key `WalkThroughHutWatcher` hands on), though it raises no thought of a thing.
 func called(key: StringName) -> ThoughtSpec:
 	assert(is_declared(), "a name goes on a thought the row has declared")
 	var spec := _copy()

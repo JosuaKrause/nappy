@@ -1510,6 +1510,13 @@ func alley_at(tile: Vector2i) -> Rect2i:
 			return rect
 	return Rect2i()
 
+## Whether `tile` is walkable ground of a through-alley: an alley from one street to another
+## (`alley_at()`), not a courtyard's archway, which is paved as an alley too, nor an alley a later
+## pass of the generation built over. The ground no route the game plans for her goes through
+## (`RouteTree`, `FinalePlanner`).
+func is_in_a_through_alley(tile: Vector2i) -> bool:
+	return tile_at(tile) == GameEnums.TileType.ALLEY and alley_at(tile).has_area()
+
 ## The `_building_rects` entry holding `tile`, or an empty rect.
 ##
 ## Overrides WorldMap.lot_at.

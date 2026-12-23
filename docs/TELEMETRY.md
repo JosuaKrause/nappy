@@ -146,7 +146,7 @@ The events:
     robber and the guards drawn from him, the hunting roadblock's guard), the masked man on the escape's
     stairs on the tick he comes, with his charge, since his badge was his warning, and the raised hand of the man a vehicle lets out
     and of day 13's guard set on her in her view — each once per instance — and the checkpoint
-    guard's, `door-guard-warned`, each time the guard at a hut or an alley's post raises his hand
+    guard's, `door-guard-warned`, each time the guard at a hut raises his hand
     from her crossing of the door's line (`CheckpointController.warn_at_the_doors()`).
   - `-chased` — its charge (`EventBus.pursuit_began`), never its warning: a waiting charger when
     its warning has run with her still inside its radius; a vehicle's man and day 13's guard in her
@@ -1482,7 +1482,7 @@ draws the tree it is handed, the one the city grew at dawn (`DayStreets.route_tr
 none of its own; the escape's city hands none, since its walk is two chains and not a tree.
 
 **Cells rather than a stroke down the middle of every street.** `RouteTree` grows on
-`ReachabilityGrid` cells, so a strand can cut a corner through a park or take an alley — a tree
+`ReachabilityGrid` cells, so a strand can cut a corner over a square and end at one cell of a park — a tree
 made of whole streets could only ever be drawn as one, and drawing cells instead is what lets the
 picture show exactly the ground a branch actually uses rather than the street it happens to run
 beside.
