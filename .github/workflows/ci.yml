@@ -622,6 +622,57 @@ jobs:
           fi
           echo "OK: the failed check was reported beside its suite's name"
 
+      # tests/runner_fixtures/prints_without_end.gd prints one line far past the log limit and then
+      # only waits, as a run that repeats an error every frame does. tools/test.sh must kill it at
+      # the limit, set to 1 MB here, and say so; a runner that does not hangs until `timeout`.
+      - name: Endless fixture must be stopped at the log limit
+        run: |
+          set +e
+          TEST_LOG_LIMIT_MB=1 GODOT="$HOME/godot/godot-bin" timeout 60 ./tools/test.sh runner_fixtures/prints_without_end.gd \
+            > endless_fixture.log 2>&1
+          status=$?
+          set -e
+          tail -n 25 endless_fixture.log
+          if [[ $status -eq 124 ]]; then
+            echo "FAILED: runner_fixtures/prints_without_end.gd ran until timeout -- the log limit did not stop it" >&2
+            exit 1
+          fi
+          if [[ $status -eq 0 ]]; then
+            echo "FAILED: runner_fixtures/prints_without_end.gd exited 0 -- a log past the limit passed the gate" >&2
+            exit 1
+          fi
+          if ! grep -qF "the log passed 1 MB: the run repeats an error" endless_fixture.log; then
+            echo "FAILED: the gate did not name the log limit" >&2
+            exit 1
+          fi
+          echo "OK: the endless fixture was stopped at the limit"
+
+      # A script under src/ that does not compile leaves `null` where a suite expects an object, and
+      # a suite waiting on it waits for ever. The runner loads every script before any suite and
+      # ends the run there. The script is written for this step alone and removed again.
+      - name: A script that does not compile must end the run before any suite
+        run: |
+          set +e
+          printf 'extends RefCounted\n\nfunc broken() -> void:\n\tno_such_function()\n' > src/zz_does_not_compile.gd
+          GODOT="$HOME/godot/godot-bin" timeout 120 ./tools/test.sh test_quit_option.gd > not_compiling_fixture.log 2>&1
+          status=$?
+          rm -f src/zz_does_not_compile.gd src/zz_does_not_compile.gd.uid
+          set -e
+          cat not_compiling_fixture.log
+          if [[ $status -eq 124 || $status -eq 0 ]]; then
+            echo "FAILED: a script that does not compile ended the run with status $status" >&2
+            exit 1
+          fi
+          if ! grep -qF "res://src/zz_does_not_compile.gd does not compile, so no suite was run" not_compiling_fixture.log; then
+            echo "FAILED: the runner did not name the script that does not compile" >&2
+            exit 1
+          fi
+          if grep -qE '^-- test_' not_compiling_fixture.log; then
+            echo "FAILED: a suite ran on code that does not compile" >&2
+            exit 1
+          fi
+          echo "OK: the run ended before any suite, naming the script"
+
   # The timings every shard plans from, frozen once per run before any shard starts. Every shard
   # must plan the same split or a suite runs twice or not at all, so the shards never look the
   # file up themselves: a lookup per shard could see two different files (a cache saved between

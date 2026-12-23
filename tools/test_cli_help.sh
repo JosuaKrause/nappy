@@ -1016,6 +1016,102 @@ check_that "test.sh --plan gives the light shard a lower limit" \
 check_that "TEST_SHARD_TIMEOUT_S replaces every shard's limit in --plan" \
     '[[ "$(GODOT=/usr/bin/true TEST_SUITE_COSTS="$tsl_costs" TEST_SHARDS=2 TEST_SHARD_TIMEOUT_S=77 ./tools/test.sh --plan 2>&1)" == *"limit   77s"*"limit   77s"* ]]'
 
+# ------------------------------------------------- test.sh stops a run whose log passes the limit ---
+# A stand-in engine prints one error far past the limit of 1 MB and then waits, so a runner that
+# does not stop it hangs for `lim_wait` seconds. What it writes is bounded, so no regression fills a
+# disk. Run in the scratch project above, with a TMPDIR of its own that must be empty afterwards,
+# by each path: named suites (`tee`), one shard, and the local shards.
+: > "$pt_root/tests/test_a.gd"
+: > "$pt_root/tests/test_b.gd"
+printf 'test_a.gd 1000\ntest_b.gd 1000\n' > "$pt_root/tests/suite_costs.txt"
+lim_tmp="$work_dir/limit-tmp"
+lim_pids="$work_dir/limit-pids"
+lim_wait=60
+lim_stub="$work_dir/limit-stub.sh"
+cat > "$lim_stub" <<'STUB'
+#!/usr/bin/env bash
+case " $* " in *" --import "*|*" --version "*) exit 0 ;; esac
+echo $$ >> "$STUB_PIDS"
+echo "-- test_a.gd 1 ms"
+[[ "$STUB_MODE" != flood ]] || yes 'SCRIPT ERROR: limit stub sentinel' | head -n 100000
+exec sleep "$STUB_WAIT"
+STUB
+chmod +x "$lim_stub"
+
+# $1 label  $2 the arguments of test.sh, one word each in a single string
+assert_log_limit() {
+    local label="$1" out status pid alive=0 started=$SECONDS
+    rm -rf "$lim_tmp" "$lim_pids"
+    mkdir -p "$lim_tmp"
+    # shellcheck disable=SC2086
+    out="$(GODOT="$lim_stub" STUB_PIDS="$lim_pids" STUB_MODE=flood STUB_WAIT="$lim_wait" TMPDIR="$lim_tmp" \
+        TEST_LOG_LIMIT_MB=1 TEST_ALLOW_PARALLEL_RUN=1 TEST_SHARDS=2 "$pt_root/tools/test.sh" $2 2>&1)"
+    status=$?
+    while read -r pid; do
+        kill -0 "$pid" 2>/dev/null && alive=1
+    done < "$lim_pids"
+    checks=$(( checks + 1 ))
+    if [[ $status -eq 1 && "$out" == *"the log passed 1 MB: the run repeats an error"*"limit stub sentinel"* \
+            && $alive -eq 0 && -z "$(ls -A "$lim_tmp")" && $(( SECONDS - started )) -lt $lim_wait ]]; then
+        echo "ok   $label"
+    else
+        echo "FAIL $label: exit $status, engine still alive $alive, left in TMPDIR: $(ls -A "$lim_tmp" | tr '\n' ' ')" >&2
+        printf '%s\n' "$out" | head -n 40 | cut -c1-200 | sed 's/^/    /' >&2
+        failures=$(( failures + 1 ))
+    fi
+}
+assert_log_limit "test.sh stops a named suite's run at the log limit" "test_a"
+assert_log_limit "test.sh stops --serial at the log limit" "--serial"
+assert_log_limit "test.sh stops one shard at the log limit" "--shard 1/2"
+assert_log_limit "test.sh stops the local shards at the log limit" ""
+
+check_that "test.sh refuses a TEST_LOG_LIMIT_MB that is not whole MB before any work" \
+    '[[ "$(GODOT=/nonexistent TEST_LOG_LIMIT_MB=0 ./tools/test.sh 2>&1; echo "rc $?")" == *"TEST_LOG_LIMIT_MB must be"*"rc 2" ]]'
+
+# A run that is stopped from outside takes its engine and its scratch with it. `set -m` gives the
+# background job a process group of its own, without which bash starts it with INT ignored; the
+# signal goes to the script alone, so what ends the engine is the script's own trap.
+# $1 label  $2 signal  $3 expected exit status  $4 arguments  $5 engines to wait for
+assert_stopped_run() {
+    local label="$1" signal="$2" expect="$3" run status pid alive=0 i started=$SECONDS
+    rm -rf "$lim_tmp" "$lim_pids"
+    mkdir -p "$lim_tmp"
+    : > "$lim_pids"
+    set -m
+    # shellcheck disable=SC2086
+    GODOT="$lim_stub" STUB_PIDS="$lim_pids" STUB_MODE=wait STUB_WAIT="$lim_wait" TMPDIR="$lim_tmp" \
+        TEST_ALLOW_PARALLEL_RUN=1 TEST_SHARDS=2 "$pt_root/tools/test.sh" $4 >/dev/null 2>&1 &
+    run=$!
+    set +m
+    for (( i = 0; i < 200; i++ )); do
+        [[ "$(wc -l < "$lim_pids")" -ge "$5" ]] && break
+        sleep 0.1
+    done
+    kill -"$signal" "$run" 2>/dev/null
+    wait "$run" 2>/dev/null
+    status=$?
+    while read -r pid; do
+        kill -0 "$pid" 2>/dev/null && alive=1
+    done < "$lim_pids"
+    checks=$(( checks + 1 ))
+    if [[ $status -eq $expect && $alive -eq 0 && -z "$(ls -A "$lim_tmp")" && $(( SECONDS - started )) -lt $lim_wait ]]; then
+        echo "ok   $label"
+    else
+        echo "FAIL $label: exit $status (want $expect), engine still alive $alive, left in TMPDIR: $(ls -A "$lim_tmp" | tr '\n' ' ')" >&2
+        failures=$(( failures + 1 ))
+    fi
+}
+assert_stopped_run "test.sh stopped by TERM leaves no engine and no scratch" TERM 143 "test_a" 1
+assert_stopped_run "test.sh stopped by INT leaves no engine and no scratch" INT 130 "test_a" 1
+assert_stopped_run "test.sh stopped by HUP leaves no engine and no scratch" HUP 129 "--shard 1/2" 1
+assert_stopped_run "the local shards stopped by TERM leave no engine and no scratch" TERM 143 "" 2
+
+# The shard timeout still ends a shard that only waits, and names why.
+lim_out="$(GODOT="$lim_stub" STUB_PIDS="$lim_pids" STUB_MODE=wait STUB_WAIT="$lim_wait" \
+    TEST_SHARD_TIMEOUT_S=1 TEST_ALLOW_PARALLEL_RUN=1 TEST_SHARDS=1 "$pt_root/tools/test.sh" 2>&1)"
+check_that "test.sh kills a shard at its timeout and says so" \
+    '[[ "$lim_out" == *"killed at the shard timeout (1s)"* ]]'
+
 # ------------------------------------------------ audit-pck.sh reads the artefact, not the tree ---
 # A minimal format-4 pack keeps this regression independent of Godot and export templates while
 # exercising the same directory and file bytes a real export exposes. The dirty fixture carries

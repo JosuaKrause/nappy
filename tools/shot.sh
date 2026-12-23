@@ -181,7 +181,7 @@ fi
 # script itself stops running first. Set right after arming, with no watcher yet, so no failure
 # between the launch and the watcher's start leaves the restore unrun.
 FOCUS_WATCHER_PID=""
-trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"' EXIT
+trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"; quiet_machine_cleanup' EXIT
 # A measuring run's output goes through tee into a log, where the game names the record it wrote.
 if [[ -n "${QUIET_MACHINE_GAME_LOG:-}" ]]; then
 	"$GODOT" --path "$PROJECT_DIR" --resolution "$RESOLUTION" --disable-vsync \

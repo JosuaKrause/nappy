@@ -2,7 +2,8 @@
 
 Part of **verify**. Read it when a run fails in a way the one-line rules in `SKILL.md` do not
 explain (a `LEAK` line, a `QUIT` line, a run with no closing line, a `SCRIPT ERROR` under a green
-count, a file `check.sh` says it reverted), and before changing the runner or its fixtures.
+count, a log that passed its limit, a script that does not compile, a file `check.sh` says it
+reverted), and before changing the runner or its fixtures.
 
 ## A suite leaves nothing changed
 
@@ -74,6 +75,31 @@ test that feeds the game bad input on purpose has to reach a code path that repo
 value: `JSON.new().parse()` rather than the static `JSON.parse_string()`, which prints.
 `tests/runner_fixtures/engine_error.gd` raises one on purpose, runs only when named, and CI
 requires it to go red.
+
+## A log past its limit is stopped
+
+**`tools/test.sh` kills a Godot process whose log passes 50 MB, removes the log, exits non-zero and
+prints the first error lines** ("the log passed 50 MB: the run repeats an error"), in every kind of
+run alike. An error raised every frame by a suite that waits for something which then never happens
+repeats without end, and the copy of the output in `$TMPDIR` fills the volume, which stops
+everything on the machine that writes there. A whole run that works prints about 1 MB, its largest
+CI shard about 0.3 MB; the size is read every 0.2 s, so a log can pass the limit by what the engine
+writes in that time. `TEST_LOG_LIMIT_MB` replaces the limit. A measurement probe that means to
+print more redirects its figures to a file of its own. `tests/runner_fixtures/prints_without_end.gd`
+proves it, CI's step "Endless fixture must be stopped at the log limit" runs it, and
+`tools/test_cli_help.sh` holds each path (named suites, `--serial`, a shard, the local shards) and
+a run stopped by TERM, INT or HUP, with a stand-in engine.
+
+**Everything `tools/test.sh` writes to scratch goes on every way out**: its `EXIT` trap, which a
+signal reaches through `exit`, ends the engine and removes the folders.
+
+## A script under `src/` that does not compile ends the run before any suite
+
+**The runner loads every script under `src/` before the first suite, and ends the run with a
+`FAIL` line for each that cannot be instantiated**, those that only depend on a broken one among
+them. A suite run on such code gets `null` where a class should be, and one that waits for the
+thing to do something waits for ever while an error prints every frame. CI's step "A script that
+does not compile must end the run before any suite" writes such a script and requires it.
 
 ## A leak at exit is a failed run, whatever the checks say
 

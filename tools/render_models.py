@@ -20,6 +20,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -1149,8 +1150,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     work = (options.scratch or Path(tempfile.mkdtemp(prefix="render-models-"))).resolve()
+    try:
+        return render(work, families, blender, options)
+    except BaseException:
+        # A call that is stopped removes the folder it made for itself. A failed render keeps it
+        # (`render` returns for that one), since its message names it for whoever looks.
+        if options.scratch is None:
+            shutil.rmtree(work, ignore_errors=True)
+        raise
+
+
+def render(work: Path, families: Sequence[Family], blender: str, options: argparse.Namespace) -> int:
+    """Renders `families` in `work`, compares and installs them; the exit status."""
     work.mkdir(parents=True, exist_ok=True)
     if not headroom(work, len(families)):
+        if options.scratch is None:
+            shutil.rmtree(work)
         return 1
     if options.scratch is not None:
         # A folder of this call's own: what an earlier call left beside it is never taken for this one's.
@@ -1205,4 +1220,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # A TERM or a hangup ends the call through `SystemExit`, so `main` removes its scratch folder.
+    for stop in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(stop, lambda number, _frame: sys.exit(128 + number))
     sys.exit(main())

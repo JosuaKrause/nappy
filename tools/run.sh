@@ -203,7 +203,7 @@ if rig_flag_present "$@"; then
     # Dies with the rig on every exit path: stopped explicitly once Godot is done with, and this
     # trap catches every other way this script itself stops running first (a kill from outside
     # included).
-    trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"' EXIT
+    trap 'rig_focus_watch_stop "$FOCUS_WATCHER_PID"; quiet_machine_cleanup' EXIT
     if ! wait_or_kill "$GODOT_PID" "$KILL_AFTER"; then
         echo "run.sh: killed Godot after ${KILL_AFTER}s -- it did not quit on its own" >&2
         exit 1

@@ -38,6 +38,12 @@ quiet_machine_before() {
         --record "$QUIET_MACHINE_DIR/before.json") >&2 || true
 }
 
+# Removes the readings' scratch folder, for the caller's EXIT trap: `quiet_machine_after` removes it
+# at the end of a run that got that far, and a run stopped before it would leave the folder behind.
+quiet_machine_cleanup() {
+    [[ -z "${QUIET_MACHINE_DIR:-}" ]] || rm -rf "$QUIET_MACHINE_DIR"
+}
+
 # The path the game printed for the record or trace this run wrote ("Frame record: <path>" or
 # "Frame trace: <path>"), the last one in the log; empty when it printed none.
 quiet_machine_record_from_log() {

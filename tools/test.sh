@@ -55,6 +55,9 @@
 # A shard that hangs is killed after a limit that follows the plan (see SHARD_TIMEOUT_OVERRIDE_S
 # below) and reported by name rather than left to block the run forever -- see
 # `run_one_process`'s own docstring.
+#
+# A process whose log passes LOG_LIMIT_MB is killed and reported in every mode (see below), and
+# everything this script writes to scratch is removed on every way out, INT, TERM and HUP included.
 set -uo pipefail
 shopt -s nullglob
 
@@ -85,6 +88,14 @@ SHARD_TIMEOUT_OVERRIDE_S="${TEST_SHARD_TIMEOUT_S:-}"
 SHARD_LIMIT_FACTOR_PCT=250
 SHARD_LIMIT_FLOOR_S=120
 
+# **The most one test process may print before it is killed**, in MiB. An error raised every frame by
+# a suite that waits for something which then never happens repeats without end, and the copy of
+# the output in $TMPDIR fills the volume, which stops everything else on the machine that writes
+# there. The limit is far above what a run that works prints: the whole suite together is about
+# 1 MB, its largest CI shard about 0.3 MB. The size is read every 0.2 s, so a log can end up past
+# the limit by what the engine writes in that time. TEST_LOG_LIMIT_MB replaces it.
+LOG_LIMIT_MB="${TEST_LOG_LIMIT_MB:-50}"
+
 # Where the measured per-suite costs live and what an unmeasured suite is assumed to cost. See
 # tests/suite_costs.txt's own header for what the file is and how it is refreshed.
 COST_FILE="${TEST_SUITE_COSTS:-$PROJECT_DIR/tests/suite_costs.txt}"
@@ -98,7 +109,10 @@ Runs the headless test suite (tests/tests.tscn). With no arguments, runs everyth
 across TEST_SHARDS (default 4) Godot processes, planned from tests/suite_costs.txt (or the
 file TEST_SUITE_COSTS names). A shard is killed and reported hung after 2.5x its own planned
 time plus 120 s, so the limit follows the plan; TEST_SHARD_TIMEOUT_S=<whole seconds> replaces
-the limit of every shard. --serial and --shard I/N are never bounded by it. A
+the limit of every shard. --serial and --shard I/N are never bounded by it. In every mode a
+Godot process whose log passes 50 MB is killed and the run fails, naming the first error lines:
+an error that repeats every frame would otherwise fill the temporary volume. A whole run prints
+about 1 MB; TEST_LOG_LIMIT_MB=<whole MB, 1 or more> replaces the limit. A
 suite-name-substring argument filters to the suites whose file name contains it and runs
 unfiltered/unsharded, in one process; that filtered run also accepts any flag the test scene
 itself reads off OS.get_cmdline_user_args(), which is why this script does not
@@ -147,6 +161,11 @@ esac
 # `--help`, so the usage prints whatever the environment holds.
 if [[ -n "$SHARD_TIMEOUT_OVERRIDE_S" && ! "$SHARD_TIMEOUT_OVERRIDE_S" =~ ^[0-9]+$ ]]; then
     echo "tools/test.sh: TEST_SHARD_TIMEOUT_S must be whole seconds, got '$SHARD_TIMEOUT_OVERRIDE_S'" >&2
+    exit 2
+fi
+
+if [[ ! "$LOG_LIMIT_MB" =~ ^[1-9][0-9]{0,8}$ ]]; then
+    echo "tools/test.sh: TEST_LOG_LIMIT_MB must be a whole number of MB, 1 or more, got '$LOG_LIMIT_MB'" >&2
     exit 2
 fi
 
@@ -275,6 +294,58 @@ if [[ $plan_only -eq 0 && -z "$shard_arg" && $# -eq 0 && "${TEST_ALLOW_PARALLEL_
     fi
 fi
 
+# --------------------------------------------------------------- every way out ---
+# What this shell has going, for `on_exit`: the engine and the `tee` of the process being run, its
+# scratch folder, the shard subshells, the staged fixtures and the shards' log folder.
+godot_pid=""
+tee_pid=""
+run_dir=""
+shard_pids=()
+staged=()
+work_dir=""
+
+## Ends the process being run, if one is, and removes its scratch folder.
+stop_run() {
+	if [[ -n "$godot_pid" ]]; then
+		kill -KILL "$godot_pid" 2>/dev/null
+		wait "$godot_pid" 2>/dev/null
+		godot_pid=""
+	fi
+	if [[ -n "$tee_pid" ]]; then
+		kill "$tee_pid" 2>/dev/null
+		wait "$tee_pid" 2>/dev/null
+		tee_pid=""
+	fi
+	[[ -z "$run_dir" ]] || rm -rf "$run_dir"
+	run_dir=""
+}
+
+on_exit() {
+	local pid f
+	stop_run
+	# Each shard subshell ends its own engine and removes its own folder on TERM; the log folder
+	# goes after they have.
+	for pid in ${shard_pids[@]+"${shard_pids[@]}"}; do
+		kill -TERM "$pid" 2>/dev/null
+	done
+	for pid in ${shard_pids[@]+"${shard_pids[@]}"}; do
+		wait "$pid" 2>/dev/null
+	done
+	for f in ${staged[@]+"${staged[@]}"}; do
+		rm -f "$f" "$f.uid"
+	done
+	[[ -z "$work_dir" ]] || rm -rf "$work_dir"
+}
+
+# A signal ends the script through `exit`, so the one EXIT trap covers every way out.
+install_traps() {
+	trap on_exit EXIT
+	trap 'exit 129' HUP
+	trap 'exit 130' INT
+	trap 'exit 143' TERM
+}
+install_traps
+
 # shellcheck source=tools/lib_godot_import.sh
 source "$PROJECT_DIR/tools/lib_godot_import.sh"
 # shellcheck source=tools/lib_suite_costs.sh
@@ -305,12 +376,16 @@ fi
 ## count" branch further down turns a kill into a diagnosed failure rather than a silent one.
 ## `--serial` and `--shard I/N` run more suites in this one process than any single shard carries
 ## and must never be cut short by a limit sized for a shard's share of the work, so they leave it
-## unset and wait however long the whole run actually takes.
+## unset and wait however long the whole run actually takes. The log limit above bounds every
+## process, whatever the caller.
 ##
-## Piped through a process substitution rather than a plain `| tee` so that, when a timeout is
-## set, `$!` right after backgrounding is Godot's own PID and not `tee`'s -- the watchdog has to
-## kill the engine, not the thing copying its output to a file, and a bare `| tee` in the
-## foreground gives no PID to kill at all.
+## Without a timeout the output goes through `tee`, by way of a FIFO rather than a `|`, so that
+## `$!` is Godot's own PID and `tee`'s is known too: what has to be killed is the engine, and `tee`
+## has to be waited for before the log is read. With one, it goes straight to the scratch file and
+## is printed once the process has ended, since a shard's output goes to a log anyway.
+##
+## **The wait is a loop of short sleeps**, reading the log's size and the clock: a signal to this
+## script is then handled within one sleep, so the engine is never left behind writing.
 ## Godot's own leak reports at shutdown, one regular expression for both places that read a log: a
 ## RID the process never freed (`WARNING: 1 RID of type "CanvasItem" was leaked.`), ObjectDB
 ## instances (`WARNING: ObjectDB instances leaked at exit`) and a resource or an allocator page
@@ -342,50 +417,80 @@ report_exit_leaks() {
 	return 0
 }
 
+## Whether the file named by $1 is larger than the log limit.
+log_over_limit() {
+	local size
+	size="$(wc -c 2>/dev/null < "$1")"
+	[[ "${size:-0}" -gt $(( LOG_LIMIT_MB * 1048576 )) ]]
+}
+
+## Says, on stderr, that the log named by $1 passed the limit, with its first error lines, or its
+## first lines when it holds no engine error.
+report_log_overrun() {
+	local log="$1" what="error lines" lines
+	lines="$(grep -E -m 10 -A 1 "SCRIPT ERROR|Parse Error|ERROR:" "$log")"
+	if [[ -z "$lines" ]]; then
+		what="lines"
+		lines="$(head -n 20 "$log")"
+	fi
+	echo "tools/test.sh: the log passed ${LOG_LIMIT_MB} MB: the run repeats an error; the first $what are:" >&2
+	printf '%s\n' "$lines" | cut -c1-300 | sed 's/^/    /' >&2
+}
+
 run_one_process() {
-	local scratch status killed_marker=""
-	scratch="$(mktemp)"
+	local scratch status over=0 timed_out=0 started kill_at=0
+	run_dir="$(mktemp -d "${TMPDIR:-/tmp}/nappy-test.XXXXXX")" || return 1
+	scratch="$run_dir/log"
+	# Everything after `--` reaches the runner as OS.get_cmdline_user_args().
 	if [[ -n "${RUN_TIMEOUT_S:-}" ]]; then
-		# Everything after `--` reaches the runner as OS.get_cmdline_user_args().
-		# Straight to the scratch file, then `cat` once the process has ended, so there is no `tee`
-		# still flushing when the checks below read the file. This path's output goes to a shard
-		# log anyway, so nothing is lost by printing it at the end.
 		"$GODOT" --headless --path "$PROJECT_DIR" res://tests/tests.tscn -- "$@" \
 				${runner_flags[@]+"${runner_flags[@]}"} > "$scratch" 2>&1 &
-		local godot_pid=$!
-		killed_marker="$scratch.killed"
-		# TERM first, then KILL after a short grace period for a process that is not merely slow
-		# but genuinely will not respond -- SIGTERM's default disposition ends a hung process too
-		# in every case that matters here, but the escalation costs nothing when it is not needed.
-		#
-		# **The watchdog is a timed `read` on a FIFO, not a `sleep`**, for the reason that
-		# `wait_or_kill` in tools/lib_dev_flags.sh gives: a `sleep` outlives a `kill` of the
-		# watchdog's subshell and keeps the caller's stdout/stderr open for the whole timeout. A
-		# line written to the FIFO releases the watchdog, in either of its two waits.
-		local fifo
-		fifo="$(mktemp -u)"
-		mkfifo "$fifo"
-		{
-			(
-				if ! read -r -t "$RUN_TIMEOUT_S" <&9; then
-					: > "$killed_marker"
-					kill -TERM "$godot_pid" 2>/dev/null
-					read -r -t 5 <&9 || kill -KILL "$godot_pid" 2>/dev/null
-				fi
-			) &
-			local watchdog_pid=$!
-			wait "$godot_pid"
-			status=$?
-			echo >&9
-			wait "$watchdog_pid" 2>/dev/null
-		} 9<>"$fifo"
-		rm -f "$fifo"
-		cat "$scratch"
+		godot_pid=$!
 	else
+		mkfifo "$run_dir/pipe" || return 1
+		tee "$scratch" < "$run_dir/pipe" &
+		tee_pid=$!
 		"$GODOT" --headless --path "$PROJECT_DIR" res://tests/tests.tscn -- "$@" \
-				${runner_flags[@]+"${runner_flags[@]}"} 2>&1 | tee "$scratch"
-		status="${PIPESTATUS[0]}"
+				${runner_flags[@]+"${runner_flags[@]}"} > "$run_dir/pipe" 2>&1 &
+		godot_pid=$!
 	fi
+	started=$SECONDS
+	while kill -0 "$godot_pid" 2>/dev/null; do
+		if log_over_limit "$scratch"; then
+			over=1
+			kill -KILL "$godot_pid" 2>/dev/null
+			break
+		fi
+		# TERM first, then KILL after a short grace period for a process that is not merely slow
+		# but genuinely will not respond.
+		if [[ $kill_at -gt 0 ]]; then
+			[[ $SECONDS -lt $kill_at ]] || kill -KILL "$godot_pid" 2>/dev/null
+		elif [[ -n "${RUN_TIMEOUT_S:-}" ]] && (( SECONDS - started > RUN_TIMEOUT_S )); then
+			timed_out=1
+			kill_at=$(( SECONDS + 5 ))
+			kill -TERM "$godot_pid" 2>/dev/null
+		fi
+		sleep 0.2
+	done
+	wait "$godot_pid" 2>/dev/null
+	status=$?
+	godot_pid=""
+	if [[ -n "$tee_pid" ]]; then
+		wait "$tee_pid" 2>/dev/null
+		tee_pid=""
+	fi
+	# A process that printed past the limit and ended between two reads is the same failure.
+	if [[ $over -eq 1 ]] || log_over_limit "$scratch"; then
+		# A shard's output is not on the screen yet: the lines the report below reads go out, not
+		# the whole log.
+		if [[ -n "${RUN_TIMEOUT_S:-}" ]]; then
+			grep -E -m 300 '^(-- |FAIL |LEAK |ORDER |REPLAY |pass [0-9]+/[0-9]+ \| )' "$scratch" | cut -c1-300
+		fi
+		report_log_overrun "$scratch"
+		stop_run
+		return 1
+	fi
+	[[ -z "${RUN_TIMEOUT_S:-}" ]] || cat "$scratch"
 	if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" "$scratch"; then
 		status=1
 	fi
@@ -407,7 +512,7 @@ run_one_process() {
 		# last timing line is the fallback and names the suite before it.
 		quit_line="$(grep -E '^QUIT  ' "$scratch" | tail -n 1)"
 		last_suite="$(grep -E '^(-- |pass [0-9]+/[0-9]+ \| )test_' "$scratch" | tail -n 1 | sed -E 's/^(-- |pass [0-9]+\/[0-9]+ \| )//' | awk '{print $1}')"
-		if [[ -n "$killed_marker" && -f "$killed_marker" ]]; then
+		if [[ $timed_out -eq 1 ]]; then
 			why="the process was killed at the shard timeout (${RUN_TIMEOUT_S}s)"
 		elif [[ -n "$quit_line" ]]; then
 			why="the tree was quit before the run finished"
@@ -417,8 +522,7 @@ run_one_process() {
 		echo "tools/test.sh: the run did not finish cleanly (no closing \"N checks, M failures\" line after the last timing line, or a QUIT line) -- $why; ${quit_line:-last suite to print its timing line: ${last_suite:-none}}" >&2
 		status=1
 	fi
-	[[ -n "$killed_marker" ]] && rm -f "$killed_marker"
-	rm -f "$scratch"
+	stop_run
 	return "$status"
 }
 
@@ -455,16 +559,8 @@ stage_runner_fixture() {
 # A filtered run is one process and says so loudly, which is the runner's own rule: a partial pass
 # has to be impossible to mistake for a green build. `--serial` is the same path, unfiltered.
 if [[ $# -gt 0 || $serial -eq 1 ]]; then
-    staged=()
-    # Removed on every exit from this branch -- a normal return, an error return, or a signal --
-    # so a staged fixture never survives the one process it was staged for.
-    cleanup_staged() {
-		local f
-		for f in "${staged[@]+"${staged[@]}"}"; do
-			rm -f "$f" "$f.uid"
-		done
-    }
-    trap cleanup_staged EXIT
+    # `on_exit` removes what is staged here, so a fixture never survives the one process it was
+    # staged for.
     for arg in "$@"; do
         staged_path="$(stage_runner_fixture "$arg")" || exit 1
         if [[ -n "$staged_path" ]]; then
@@ -603,8 +699,7 @@ if [[ -n "$shard_index" ]]; then
 	exit $?
 fi
 
-work_dir="$(mktemp -d)"
-trap 'rm -rf "$work_dir"' EXIT
+work_dir="$(mktemp -d "${TMPDIR:-/tmp}/nappy-test-shards.XXXXXX")" || exit 1
 
 pids=()
 for ((i = 0; i < SHARDS; i++)); do
@@ -614,11 +709,18 @@ for ((i = 0; i < SHARDS; i++)); do
 	# The filters are file names and are meant to word-split. `RUN_TIMEOUT_S` is what makes the
 	# "produced no count -- it crashed or hung" branch below reachable: without it, a hung shard
 	# blocks the `wait` loop forever and that branch is dead code with a comment claiming
-	# otherwise.
+	# otherwise. The subshell has traps and state of its own, so the TERM `on_exit` sends it ends
+	# its engine and removes its folder.
+	limit_s="$(_limit_of "$i")"
 	# shellcheck disable=SC2086
-	RUN_TIMEOUT_S="$(_limit_of "$i")" run_one_process ${shard_filters[i]} \
-			> "$work_dir/shard-$i.log" 2>&1 &
+	(
+		shard_pids=()
+		work_dir=""
+		install_traps
+		RUN_TIMEOUT_S="$limit_s" run_one_process ${shard_filters[i]}
+	) > "$work_dir/shard-$i.log" 2>&1 &
 	pids+=("$i:$!")
+	shard_pids+=("$!")
 done
 
 status=0
@@ -627,6 +729,7 @@ for entry in "${pids[@]}"; do
 		status=1
 	fi
 done
+shard_pids=()
 
 # ------------------------------------------------------------------ reporting ---
 
@@ -664,7 +767,7 @@ for ((i = 0; i < SHARDS; i++)); do
 		# here means the process crashed outright, was killed at the shard timeout, or a suite
 		# quit the tree (the runner prints a `QUIT` line naming it) -- which is why this is a
 		# hard failure rather than a shard contributing zero.
-		echo "shard $i produced no count — it crashed, hung, was killed at the timeout or had a suite quit the tree. Its output:" >&2
+		echo "shard $i produced no count — it crashed, hung, was killed at the timeout or at the log limit, or had a suite quit the tree. Its output:" >&2
 		sed 's/^/    /' "$log" >&2
 		status=1
 		continue
