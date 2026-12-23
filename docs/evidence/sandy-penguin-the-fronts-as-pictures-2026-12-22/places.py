@@ -128,6 +128,8 @@ def main():
         places[name] = {"ground_point": foot}
     for name in (*unlit.HOUSE_DOORS, *unlit.OPEN_SHOPS, *unlit.HERS):  # the same model on the same canvas
         places[f"{name}_dark"] = places[name]
+    for name in unlit.HOUSE_DOORS:  # and under its boards
+        places[f"{name}_boarded"] = places[name] | {"openings": []}
     options.out.mkdir(parents=True, exist_ok=True)
     rows = (f" {json.dumps(name)}: {json.dumps(places[name])}" for name in sorted(places))
     (options.out / "places.json").write_text("{\n" + ",\n".join(rows) + "\n}\n")

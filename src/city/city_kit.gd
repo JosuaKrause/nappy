@@ -174,7 +174,7 @@ class Part extends RefCounted:
 		return _bare_east
 
 	## Where on it a sheet may hang: each the ground point of the sheet's own picture. None on a house
-	## window or a house door, where no sheet hangs.
+	## window, or on a house door but a boarded one.
 	func sheet_places() -> Array[Vector2]:
 		return _sheets
 
@@ -284,6 +284,13 @@ static func door(which: Door, dark := false, under_the_ledge := false) -> Part:
 	var end := _DARK if dark and which != Door.BURNT else ""
 	var made := Part.new("door_" + _DOORS[which] + end, foot).with_openings([_DOORWAY]).with_bare_wall(10.0, 3.0)
 	return made.up_to(_LEDGE_TOP) if under_the_ledge and which == Door.BURNT else made
+
+## A house's door boarded up from its sill to right under the glass over it, where nobody lives any more: no light, and
+## a sheet hangs on its boards, or two over each other (`two_high()`).
+static func boarded_door(which: Door) -> Part:
+	assert(which != Door.BURNT, "a burnt door has boards of its own")
+	return Part.new("door_" + _DOORS[which] + "_boarded", Vector2(0.0, 84.0)).with_bare_wall(10.0, 3.0) \
+			.with_places([Vector2(32.0, 5.0)])
 
 ## The portico of a public building, over two bays. It rises 17 px over its floor, and the soot over the burnt
 ## one 36, so on the floor above no window stands in its two bays. A public building of one floor has one too,

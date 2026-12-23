@@ -49,7 +49,7 @@ func run(t: TestRunner) -> void:
 
 ## Every part there is, by asking the table for each in turn.
 func _every_part() -> Array[CityKit.Part]:
-	var parts: Array[CityKit.Part] = _doors()
+	var parts: Array[CityKit.Part] = _doors() + _boarded_doors()
 	parts.append_array([CityKit.portico(), CityKit.portico(true), CityKit.portico(true, true),
 			CityKit.burnt_shop(), CityKit.bricks(), CityKit.edge(), CityKit.her_steps(), CityKit.her_gardens_shadow()])
 	for goods: CityKit.Goods in CityKit.Goods.values():
@@ -105,6 +105,13 @@ func _doors() -> Array[CityKit.Part]:
 	for which: CityKit.Door in CityKit.Door.values():
 		doors.append(CityKit.door(which))
 		doors.append(CityKit.door(which, true))
+	return doors
+
+func _boarded_doors() -> Array[CityKit.Part]:
+	var doors: Array[CityKit.Part] = []
+	for which: CityKit.Door in CityKit.Door.values():
+		if which != CityKit.Door.BURNT:
+			doors.append(CityKit.boarded_door(which))
 	return doors
 
 func _ground_floor_windows() -> Array[CityKit.Part]:
@@ -334,6 +341,13 @@ func _test_a_sheet_hangs_where_there_is_room(t: TestRunner) -> void:
 					"and over the same tile of sidewalk on %s as on the open shop" % _name_of(shop))
 	for window_part in _ground_floor_windows():
 		t.check(window_part.sheet_places().is_empty(), "no sheet hangs on %s" % _name_of(window_part))
+	var doorway := CityKit.door(CityKit.Door.GREEN).openings()[0]
+	for boarded in _boarded_doors():
+		t.check(boarded.openings().is_empty() and boarded.sheet_places().size() == 1, "a sheet hangs on %s" % _name_of(boarded))
+		for hung: Vector2 in [Vector2.ZERO] + CityKit.two_high(CityKit.Ground.BOARDS):
+			var at := boarded.sheet_places()[0] + hung
+			var sheet := Rect2(at.x - SHEET_HALF, at.y - SHEET_ROWS.y, SHEET_HALF * 2.0, SHEET_ROWS.y - SHEET_ROWS.x)
+			t.check(doorway.encloses(sheet), "and one alone or two over each other stay in the doorway (%s)" % sheet)
 
 ## The two sheets of a place pasted two high do not touch, and on bare brick they hang between the stone at the wall's
 ## foot and the band at the floor's head.
@@ -351,7 +365,7 @@ func _test_two_sheets_fit_over_each_other(t: TestRunner) -> void:
 
 ## What the table calls bare wall holds nothing of the part at a sheet's height but the shade it throws.
 func _test_the_bare_wall_is_bare(t: TestRunner) -> void:
-	var parts: Array[CityKit.Part] = _doors() + _ground_floor_windows()
+	var parts: Array[CityKit.Part] = _doors() + _boarded_doors() + _ground_floor_windows()
 	parts.append_array([CityKit.portico(), CityKit.portico(true), CityKit.portico(true, true),
 			CityKit.her_door(false, false)])
 	for part: CityKit.Part in parts:

@@ -249,6 +249,7 @@ FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
 CAGES = "curly-marten-cages-round-the-cooling-machines-2026-12-22"
+BOARDED_DOORS = "polite-moose-boarded-house-doors-2026-12-22"
 CARVED_STONE = "sandy-penguin-carved-stone-on-public-buildings-2026-12-22"
 SIGNS = ("sprout", "two_birds", "closed_eye")
 SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
@@ -459,6 +460,7 @@ FAMILIES: tuple[Family, ...] = (
                 card=True,
             ),
             Blender(_record(FRONTS_AS_PICTURES, "unlit.py"), (*_out("fronts-unlit-hers"), "--only", *UNLIT_HERS)),
+            Blender(_record(BOARDED_DOORS, "boarded.py"), _out("fronts-boarded-doors"), card=True),
             Blender(_record(GROUND, "make_front.py"), (*_out("fronts-hers"), "--only", "stone-fence")),
             Python(
                 _record(FRONTS_AS_PICTURES, "gardens_shadow.py"),
@@ -476,6 +478,7 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
             *_named("fronts-unlit-doors", [f"{name}_dark" for name in UNLIT_DOORS], "house-fronts"),
             *_named("fronts-unlit-hers", [f"{name}_dark" for name in UNLIT_HERS], "house-fronts"),
+            *_named("fronts-boarded-doors", [f"{name}_boarded" for name in UNLIT_DOORS], "house-fronts"),
             *_named("fronts-carved", CARVED, "house-fronts"),
             Take("fronts-carved/places_carved.json", "house-fronts"),
             # Where each part stands, from its model: what `tests/test_city_kit.gd` holds the game's table to.

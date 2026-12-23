@@ -2622,7 +2622,7 @@ rather than smuggled in.
   an alley she has to use, not before. The mouse in the alley (`alley_mouse`) prefers a tile beside
   a standing pile once both exist, as extra copies in the scheduler's own candidate roll rather
   than as a new placement rule.
-- **The storefronts shutter.** A `BOARDED_UP` block's shops are boarded up under their signs, its doors are dark, and
+- **The storefronts shutter.** A `BOARDED_UP` block's shops are boarded up under their signs, its doors under boards (`CityKit.boarded_door()`), and
   every window above is boarded or broken, with nobody behind it: services gone the same day the block itself went dark.
   Short of a block actually boarding, a share of ordinary `COMMERCIAL` ground floors is shut behind its shutters too
   as the curve rises past each shop's own fixed roll, which is the city thinning out ahead of any
@@ -3142,8 +3142,8 @@ Top-down camera with a fake vertical extrusion:
   makes. The ordinary front-and-back case (two genuinely separate buildings) keeps the one line between the two
   and each its own colour.
 - **Posters go on the bare brick between a ground floor's windows and on its shops, and nowhere else** (`PosterWalls`,
-  `Building.sheet_places()`): one in the gap between two windows, side by side where a stretch is wider, one over the boards of a window that is
-  boarded up today (inbox #2651: "you can place posters on boarded up windows / doors"), four on a shop that is
+  `Building.sheet_places()`): one in the gap between two windows, side by side where a stretch is wider, one over the boards of a window and two over
+  each other on those of a house door that is boarded up today (inbox #2651: "you can place posters on boarded up windows / doors"), four on a shop that is
   shut or boarded up, two on an open one's glass; never on a window with glass or a door in use (inbox #2412 in woolly-hedgehog). A place
   carries one only if the sidewalk tile in front of it is the north sidewalk of an east-west
   street (the front is a lot's south face, the one face the city draws), so a lot facing an

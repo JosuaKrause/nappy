@@ -1021,7 +1021,7 @@ func _has_one_floor() -> bool:
 ## Whether a window is showing a light: a lived-in block's do, more of them the later the day, and none with
 ## the power out.
 func _lit(index: int) -> bool:
-	if _is_unlit() or _condition == Condition.BURNT:
+	if not _powered or _condition != Condition.LIVED_IN:
 		return false
 	return _windows[index] < _lit_share if index < _windows.size() else false
 
@@ -1254,17 +1254,15 @@ func _drawn_door_bay() -> int:
 	var left := bays() - 1
 	return left if bays() % _grid.shop_bays() == 1 and _bay_is_open(left) else -1
 
-## Whether nobody has a light on behind this front: the power is out, or its block is boarded up.
-func _is_unlit() -> bool:
-	return not _powered or _condition == Condition.BOARDED
-
-## The door of this front: burnt with its house, a workshop's of steel, and else one of three colors.
+## The door of this front: burnt with its house, boarded up with it, a workshop's of steel, and else one of three colors.
 func _door() -> CityKit.Part:
 	if _condition == Condition.BURNT:
 		return CityKit.door(CityKit.Door.BURNT, false, _has_one_floor())
-	if _district == GameEnums.BlockPurpose.INDUSTRIAL:
-		return CityKit.door(CityKit.Door.STEEL, _is_unlit())
-	return CityKit.door(_STREET_DOORS[posmod(_variant / DOOR_TURNS_AFTER, _STREET_DOORS.size())], _is_unlit())
+	var which := CityKit.Door.STEEL if _district == GameEnums.BlockPurpose.INDUSTRIAL \
+			else _STREET_DOORS[posmod(_variant / DOOR_TURNS_AFTER, _STREET_DOORS.size())]
+	if _condition == Condition.BOARDED:
+		return CityKit.boarded_door(which)
+	return CityKit.door(which, not _powered)
 
 ## Where this front's way in stands, as a local x on its ground line: the entrance door's column
 ## (`_entrance_door_bay()`), else the middle of the civic portico (`_civic_entrance_bays()`),
@@ -1798,9 +1796,9 @@ func _portico_is_drawn() -> bool:
 
 ## **Where a sheet may hang on this ground floor**, from the west: beside each other along every stretch of bare
 ## brick, from one part's edge to the next's or to the house's end (`_sheets_along()`), and on a shop, where its
-## part has the places; and over the boards of a window that is boarded up today (inbox #2651: "you can place posters on
-## boarded up windows / doors"), but where the wall beside it has the sheet of the same tile. Never on a window with glass
-## or a door. Each is named by the tile column it hangs over,
+## part has the places; and over the boards of a window or a door that is boarded up today (inbox #2651: "you can place
+## posters on boarded up windows / doors"), a window but where the wall beside it has the sheet of the same tile. Never on
+## a window with glass or a door somebody uses. Each is named by the tile column it hangs over,
 ## no two by one, since a sheet is pasted and torn from the sidewalk tile before it (`PosterWalls`). None on the
 ## power station, which draws its own front, on the home block, which no crew pastes on, and before a front nobody
 ## can stand at.
@@ -1827,6 +1825,9 @@ func sheet_places() -> Array[SheetPlace]:
 			elif _draws_window_at(0, bay) and _window_look(bay, 0) == CityKit.WindowLook.BOARDED:
 				over_boards.append(SheetPlace.new(Vector2(_grid.width_of(bay) + _grid.bay_width() * 0.5, 0.0),
 						CityKit.Ground.BOARDS, SheetPlace.NO_SIGN).alone())
+			elif bay == _drawn_door_bay():
+				for place in here.sheet_places():
+					result.append(SheetPlace.new(place + Vector2(west, 0.0), CityKit.Ground.BOARDS, SheetPlace.NO_SIGN))
 			bay += here.bays()
 			bare_from = _grid.width_of(bay) - here.bare_east()
 			continue

@@ -279,8 +279,8 @@ block. Three is a size the city makes nowhere else.**
   photographs `ac-cage-*` (inbox #2631 in grassy-walrus). Tall
   windows, upper floors, shop windows and doors have none.
 - **A sheet hangs in three places** (inbox #2412 in woolly-hedgehog): on the wall between two windows, on a
-  shop that is shut or boarded up, and on an open shop's window; never on a house window, on any
-  floor. The wall between a window and a portico, and the half bay of blank wall at the end of a
+  shop that is shut or boarded up, and on an open shop's window; on a house window or a house door only over the boards of one that is boarded
+  up (inbox #2651). The wall between a window and a portico, and the half bay of blank wall at the end of a
   house of odd width, count as wall between windows (the orchestrator's reading). On a wall 5 px
   stay free on each side of a sheet, 30 with it; the fronts in the game hang sheets side by side on
   bare brick, 24 px from middle to middle (`docs/CITY.md`, "Posters go on the bare brick").
