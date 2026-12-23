@@ -21,7 +21,12 @@ PARTS = {
     "mirrored_shadow": ((21, 17, 37, 27), ("0", "nobody", "dark")),
     "cat": ((23, 33, 34, 42), ("still",)),
     "draft": ((20, 14, 44, 43), ("00", "dark")),
+    "mirrored_draft": ((20, 14, 44, 43), ("00", "dark")),
+    "straight_film_shelves": ((21, 14, 43, 42), ("still", "dark")),
+    "straight_film_doorway": ((21, 14, 43, 42), ("still", "dark")),
 }
+# Behind a ground floor's bars the same part of the same room moves, seen between them.
+PARTS |= {f"barred_{mover}": part for mover, part in PARTS.items()}
 
 
 def main():

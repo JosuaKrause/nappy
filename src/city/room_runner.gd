@@ -13,6 +13,22 @@ extends Node
 const LOOKS_EVERY := 0.4
 const BEYOND_THE_VIEW := 160.0
 const _WINDOW := Vector2(64.0, 64.0)
+## The most rooms with a loop that run at once, where more houses than usual are in view.
+const MOST_ROOMS := 6
+
+## One room near the view: its windows there, each with its picture's corner on its building, and how much it matters that it
+## runs.
+class RoomInView extends RefCounted:
+	var building: Building
+	var windows: Dictionary[Vector2i, Vector2] = {}
+	var rank := 0
+
+	func _init(of_the_building: Building) -> void:
+		building = of_the_building
+
+	func add(cell: Vector2i, corner: Vector2, matters: int) -> void:
+		windows[cell] = corner
+		rank = maxi(rank, matters)
 
 ## One window in which something moves, on the front it belongs to: a child of its building, drawn right over the front.
 class MovingWindow extends Node2D:
@@ -84,23 +100,20 @@ func _process(delta: float) -> void:
 	if _looks_in <= 0.0:
 		_looks_in = LOOKS_EVERY
 		var view: Rect2 = _view.call()
-		_follow(view.grow(BEYOND_THE_VIEW))
+		_follow(view.grow(BEYOND_THE_VIEW), view)
 	for window in _in_view:
 		window.show_at(_seconds)
 
-func _follow(area: Rect2) -> void:
+func _follow(area: Rect2, view: Rect2) -> void:
 	var stay: Array[MovingWindow] = []
 	var come: Array[Callable] = []
-	for building in _buildings:
-		var windows := building.windows_that_may_move()
-		for cell in windows:
-			if not area.intersects(Rect2(building.global_position + windows[cell], _WINDOW)):
-				continue
-			var at := _in_view.find_custom(func(window: MovingWindow) -> bool: return window.is_at(building, cell))
+	for seen in _rooms_to_run(area, view):
+		for cell in seen.windows:
+			var at := _in_view.find_custom(func(window: MovingWindow) -> bool: return window.is_at(seen.building, cell))
 			if at >= 0:
 				stay.append(_in_view[at])
 			else:
-				come.append(func(window: MovingWindow) -> void: window.stand_at(building, cell, windows[cell]))
+				come.append(func(window: MovingWindow) -> void: window.stand_at(seen.building, cell, seen.windows[cell]))
 	for window in _in_view:
 		if window not in stay:
 			window.get_parent().remove_child(window)
@@ -110,3 +123,28 @@ func _follow(area: Rect2) -> void:
 		take.call(window)
 		stay.append(window)
 	_in_view = stay
+
+## The rooms with a window in `area`, at most `MOST_ROOMS` of those with a loop: first the ones already running in `view`,
+## then the others in it, then those round it. A room that is left out is as the front has it.
+func _rooms_to_run(area: Rect2, view: Rect2) -> Array[RoomInView]:
+	var found: Array[RoomInView] = []
+	for building in _buildings:
+		var windows := building.windows_that_may_move()
+		var rooms: Dictionary[Vector2i, RoomInView] = {}
+		for cell in windows:
+			var place := Rect2(building.global_position + windows[cell], _WINDOW)
+			if not area.intersects(place):
+				continue
+			var first := building.first_window_of_the_room_at(cell)
+			if not rooms.has(first):
+				rooms[first] = RoomInView.new(building)
+				found.append(rooms[first])
+			var runs := _in_view.any(func(window: MovingWindow) -> bool: return window.is_at(building, cell))
+			rooms[first].add(cell, windows[cell], 0 if not view.intersects(place) else 2 if runs else 1)
+	found.sort_custom(func(one: RoomInView, other: RoomInView) -> bool: return one.rank > other.rank)
+	var loops := 0
+	return found.filter(func(room: RoomInView) -> bool:
+		if room.building.is_only_a_light(room.windows.keys()[0]):
+			return true
+		loops += 1
+		return loops <= MOST_ROOMS)

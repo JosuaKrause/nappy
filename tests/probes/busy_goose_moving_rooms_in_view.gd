@@ -20,14 +20,6 @@ class Seen extends RefCounted:
 	var kind: RoomMoves.Kind
 
 func run(t: TestRunner) -> void:
-	for how: Array in [[false, 9.0, .5], [false, 0.2, 0.5], [true, 9.0, .5], [true, 0.15, .5], [true, 0.2, .5], [true, 0.25, .5]]:
-		RoomMoves.GROUND = how[0]
-		RoomMoves.SHARE = how[1]
-		RoomMoves.START = how[2]
-		print("IN_VIEW ==== ground, lean, share ", how)
-		_run(t)
-
-func _run(t: TestRunner) -> void:
 	var by_windows: Dictionary[int, int] = {}
 	var by_rooms: Dictionary[int, int] = {}
 	var kinds: Dictionary[RoomMoves.Kind, int] = {}
@@ -106,8 +98,6 @@ func _read(house: Building, windows: Array[Vector2], moving: Array[Seen], kinds:
 		var one := Seen.new()
 		one.room = house._deal.mover_at(cell)
 		one.kind = one.room.kind()
-		if counted.is_empty() and moving.size() < 2:
-			print("IN_VIEW AT ", foot + where[cell] + Vector2(32.0, 32.0), house.bay_centre_x(cell.x))
 		one.at = foot + where[cell] + Vector2(32.0, 32.0)
 		moving.append(one)
 		if not counted.has(one.room):

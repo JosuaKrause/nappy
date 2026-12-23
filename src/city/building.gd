@@ -1093,6 +1093,14 @@ func windows_that_may_move() -> Dictionary[Vector2i, Vector2]:
 					- CityKit.window(_window_look(cell.x, cell.y), false).ground_point()
 	return found
 
+## The first window of the room behind the one at `cell`, which may be itself.
+func first_window_of_the_room_at(cell: Vector2i) -> Vector2i:
+	return _deal.lights_with(cell)
+
+## Whether nothing loops in the room behind the window at `cell`, where something may move, and only its light goes on and off.
+func is_only_a_light(cell: Vector2i) -> bool:
+	return _deal.mover_at(cell).kind() == RoomMoves.Kind.LIGHT
+
 ## What lies over the window at `cell` now, `seconds` into the city's own time, or null where it is as the front has it.
 ## **Whatever else has happened to the house or its window wins**: only a room of a lived-in house with the power on moves,
 ## behind a window that shows it, so not one that is boarded, broken or burnt.

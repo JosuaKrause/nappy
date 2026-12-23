@@ -260,6 +260,18 @@ MOVING_WINDOWS = (
     ("mirrored_shadow_dark", "window_dark_bathroom_washing_mirrored"),
     ("draft_00", "window_lit_bedroom_airing"),
     ("draft_dark", "window_dark_bedroom_airing"),
+    ("mirrored_draft_00", "window_lit_bedroom_airing_mirrored"),
+    ("mirrored_draft_dark", "window_dark_bedroom_airing_mirrored"),
+    ("straight_film_shelves_still", "window_lit_living_shelves_film"),
+    ("straight_film_shelves_dark", "window_dark_living_shelves_film"),
+    ("straight_film_doorway_still", "window_lit_living_doorway_film"),
+    ("straight_film_doorway_dark", "window_dark_living_doorway_film"),
+)
+# What `moving.py` renders for them: the shadow's frames are laid on one another, so all of them.
+MOVING_FRAMES = tuple(
+    f"{bars}{frame}"
+    for bars in ("", "barred_")
+    for frame in ("shadow", "mirrored_shadow", *(frame for frame, _window in MOVING_WINDOWS if "shadow" not in frame))
 )
 WINDOW_ROOMS = "sandy-penguin-rooms-behind-the-windows-2026-12-22"
 CAGES = "curly-marten-cages-round-the-cooling-machines-2026-12-22"
@@ -737,7 +749,7 @@ FAMILIES: tuple[Family, ...] = (
             Blender(_record(WINDOW_ROOMS, "rooms.py"), _out("fronts-rooms"), card=True),
             Blender(
                 _record(MOVING_ROOMS, "moving.py"),
-                (*_out("fronts-moving"), "--only", "shadow", "mirrored_shadow", "draft"),
+                (*_out("fronts-moving"), "--only", *MOVING_FRAMES),
                 card=True,
             ),
             Blender(_record(CAGES, "cages.py"), _out("fronts-cooled"), card=True),
@@ -769,7 +781,10 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-rooms", MORE_WINDOWS, "house-fronts"),
             *(
                 Take(f"fronts-moving/{frame}.png", "house-fronts", ((rf"^{frame}$", window),))
-                for frame, window in MOVING_WINDOWS
+                for frame, window in (
+                    *MOVING_WINDOWS,
+                    *((f"barred_{frame}", f"{window}_bars") for frame, window in MOVING_WINDOWS),
+                )
             ),
             *_named("fronts-cooled", COOLED, "house-fronts"),
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
