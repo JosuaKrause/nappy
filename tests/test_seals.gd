@@ -1175,7 +1175,7 @@ func _test_a_soft_seal_leaves_the_roadway_of_a_street_of_any_width(t: TestRunner
 
 ## `fallen_tree`, `car_accident`, `burst_water_main`, `works_fence` and `collapsed_frontage` reach
 ## half the street (`BodySpec.Span.WHOLE_STREET`: 120px of a street of 240px, 144 of one of 288), so
-## `StreetSpread.by_reach()` places exactly one body spanning it edge to edge, rather than repeating the
+## `StreetSpread.of_a_row()` places exactly one body spanning it edge to edge, rather than repeating the
 ## scene several times across the street. See each row's own class doc in `event_catalogue.gd`; the
 ## street of any width is `_test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width()`.
 func _test_whole_scene_hard_seals_place_a_single_body(t: TestRunner) -> void:
@@ -1356,7 +1356,7 @@ func _test_no_seal_body_stands_in_a_street_tree(t: TestRunner) -> void:
 ## **No seal stands over a building**, with its body or with the ground its picture is drawn over
 ## (`tests/seal_reach_rig.gd`'s measure). *(Inbox #785 in minty-lemur, 2026-10-18: "I saw wood on the roof for
 ## example")* A street's cross-section ends at the buildings either side, so a hard seal's outer
-## pieces stand flush with its edges (`StreetSpread.by_reach()`); the barricade, wider than
+## pieces stand flush with its edges (`StreetSpread.of_a_row()`); the barricade, wider than
 ## half a share of the street, is the row that reached over them. Every seal of every day, on every
 ## map.
 func _test_no_seal_reaches_over_a_building(t: TestRunner) -> void:
