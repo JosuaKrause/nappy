@@ -2041,11 +2041,12 @@ func _exit_tree() -> void:
 ## before their first real drawings. **Godot 4.7 has no precompile call for this renderer** — `RenderingServer`'s own
 ## pipeline cache is a Forward+/Mobile (RenderingDevice) feature, and the engine's own proposal
 ## tracker still carries "Add shader precompilation to the Compatibility rendering method" as an
-## open request — so the only lever left is a real draw call. Three throwaway `Node2D`s draw the
-## halo material, the lost-day grey and the south water's lines (`SouthWaterTile.lines_material()`, the material its
-## tile draws with), then are freed after the frame reaches the renderer. Their shader outputs are
-## transparent (the water's draws a transparent colour its shader multiplies in), so the boot
-## cannot flash either probe even though both sit inside the visible canvas. The sea wall's shaders
+## open request — so the only lever left is a real draw call. Throwaway `Node2D`s draw the
+## halo material, the lost-day grey, the south water's lines (`SouthWaterTile.lines_material()`, the material its
+## tile draws with) and a lit street lamp's two (`LampShine.warm_materials()`, which every lamp shares), then
+## are freed after the frame reaches the renderer. Their shader outputs are
+## transparent (the water's and the lamps' draw a transparent colour), so the boot
+## cannot flash any probe even though all sit inside the visible canvas. The sea wall's shaders
 ## (`SeaWallSplash.warm_materials()`) write their own opacity whatever they are drawn in, so they draw into a
 ## small viewport of their own, which nothing shows.
 ##
@@ -2107,12 +2108,27 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	add_child(grey_probe)
 	_pauses_with_the_game(grey_probe)
 	grey_probe.queue_redraw()
+
+	var lamp_probes: Array[Node2D] = []
+	for shining in LampShine.warm_materials():
+		var lamp_probe := Node2D.new()
+		lamp_probe.name = "LampWarm%d" % lamp_probes.size()
+		lamp_probe.global_position = ground
+		lamp_probe.material = shining
+		lamp_probe.draw.connect(func() -> void:
+			lamp_probe.draw_rect(Rect2(Vector2.ZERO, Vector2.ONE), Color.TRANSPARENT))
+		add_child(lamp_probe)
+		_pauses_with_the_game(lamp_probe)
+		lamp_probe.queue_redraw()
+		lamp_probes.append(lamp_probe)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	halo_probe.queue_free()
 	water_probe.queue_free()
 	wall_probe.queue_free()
 	grey_probe.queue_free()
+	for lamp_probe in lamp_probes:
+		lamp_probe.queue_free()
 
 ## The developer's furniture over the run — see `DebugReadout`, which is handed the run's
 ## configuration, the readout's label and layer from this scene, the run, the session its snapshots
