@@ -27,17 +27,20 @@ them, seed 4242, taken the same way at `--zoom 0.5` to `0.7`: the fire on day 3 
 the line named above; dusk is day 2 with `--day-length 12`, a second and four before its end; the blackout is day 14
 with `--blackout`.
 
-**The fronts with their posters** are three pictures, taken with
-`RESOLUTION=2560x1440 tools/shot.sh <file> 3 --no-save --no-focus-pause --player-view --no-title --invincible --zoom 0.25`:
+**The fronts on the modelled ground, with their posters**, at the commit that adds them, taken with
+`RESOLUTION=2560x1440 tools/shot.sh <file> <seconds> --no-save --no-focus-pause --player-view --no-title --invincible`. Each color is
+rounded to a step of 5 in 255, for the file's size.
 
-- `street-of-seed-1234-on-day-14-one-sheet-a-gap.png` and `street-of-seed-1234-on-day-1.png`: `--seed 1234 --spawn arterial`, the
-  whole screen. Day 1 is taken after nine seconds with `--walk 1s`, so that the line on how to walk is gone; no car drives
-  yet that early on day 1. Each color is rounded to a step of 5 in 255, for the file's size.
-- `row-of-one-floor-houses-days-2-and-13-one-sheet-a-gap.png`: `--seed 909 --spawn corner:sw`, cut to two blocks and enlarged twice.
+- `street-of-seed-4242-on-day-2-on-the-new-ground.png` and `street-of-seed-4242-on-day-13-on-the-new-ground.png`: seven seconds, `--zoom 0.28`,
+  her stood by a start tile (169, 60) that is no flag of the game, cut to six blocks: houses of one, two and three floors, shops and a
+  public building. On day 13 two house windows of the ground floor are boarded up, one with a poster over its boards.
+- `boarded-window-with-its-poster-before-and-now.png`: `--seed 909 --day 13 --spawn corner:sw --zoom 0.25`, three seconds, one house four
+  times enlarged in hard pixels, at commit b4e3dfbd08784b52b3bdd8b0119c951f5012b44b and at the one that adds the picture.
+- `street-of-seed-1234-on-day-1.png`: `--spawn arterial --zoom 0.25`, the whole screen at commit 5b190fd80cede5011213e96a456b7b1dbde3d823, on
+  the ground of that commit. It is taken after nine seconds with `--walk 1s`, so that the line on how to walk is gone; no car drives
+  yet that early on day 1.
 
-The days without posters are at commit 5b190fd80cede5011213e96a456b7b1dbde3d823, days 13 and 14 at the commit that adds
-their pictures. They do not show a door boarded up in the game
-(`docs/evidence/polite-moose-boarded-house-doors-2026-12-22/`).
+They do not show a door boarded up in the game (`docs/evidence/polite-moose-boarded-house-doors-2026-12-22/`).
 
 `smoke-from-the-windows-before-and-now.png` is day 3's fire on three fronts of seed 4242, taken as the other fires, after six
 seconds at `--zoom 0.5` and cut to the house: on the left the smoke as the commit before drew it, on the right as the commit
