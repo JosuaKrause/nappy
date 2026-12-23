@@ -22,6 +22,8 @@
 - Alleys kept on routes and marked through: the player chose to take them out.
 - Dropping the walker hold's corridor test with the alley's guard. A door's hut stands half a tile past the junction box, within the hold's lane tolerance of the crossing street's nearest sidewalk lane, so without the test a walker passing on that street is held at the hut (`test_crowd_closures_a.gd` fails).
 
+**A fire on a pedestrian street.** A day-3 fire is sited on the routes, and a routed sidewalk may be a pedestrian street's (2.6% of the sidewalk tiles under day 3's routes, over 40 cities, run seeds 1 to 40, here as on `main`); the fire engine then comes up its paving, as before the change. The routes of the fire suite's seed move its fire onto one, so the suite's case of where the engine is created, on the carriageway and just out of sight, stands on drawn streets.
+
 **What is recorded anew, against the tree without the change.** In `tests/fixtures/observed_run_log.txt` the morning neighbor's walk to the station is 123 tiles for 121 on day 1 and 136 for 126 on day 2, the day's closed streets and event counts differ with the routes (day 1 lists four alley mice for two, day 2 five for six), and the escape opens 31 streets for 30. The route rig's three walks (day 6 of run seed 46, day 10 of seed 2, day 12 of seed 17) take other ways, since the day's placements follow the routes.
 
 **Not here.** A route that ends in a courtyard partway along a street is another case, settled on trial by breezy-dolphin (the yellow ends at a courtyard's archway).
@@ -51,4 +53,4 @@ The planning times are from one machine under a load that differed between the t
 
 **Robbers and mice.** Over 18 cities and 14 days (`tests/probes/placement_rows.gd`, this tree against commit `567520371aca3c322070148c399f27ac865ffef7` without the change, where the table above comes out city-day for city-day as it does against the later one): the alley robber stands 1.37 times a day where it stood 1.29 (days 9 to 14: 2.20 for 2.06), the mouse 4.19 for 3.74 (days 9 to 14: 4.41 for 4.28). Both stay within the day's counts.
 
-Maps of three days before and now: `docs/evidence/lilac-raven-routes-keep-out-of-alleys-2026-12-23/`.
+Maps of three days before and now, and the three moved scenes before and now: `docs/evidence/lilac-raven-routes-keep-out-of-alleys-2026-12-23/`.
