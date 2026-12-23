@@ -1790,29 +1790,20 @@ crossing the road with cars, (6) timing the yeller, then the park (gentle-owl #1
   the second dog walker has come, while she is on lesson (3)'s street or the route between it and
   the park, `EventDirector` hands out nothing but day one's two rigged dog walkers (PLAYTEST-05 6):
   the first toward her on lesson (3)'s street on her way out, the second on that street again on her
-  walk home. **Going to the park he is met on the street she has turned onto, on her side of it and in the picture**
-  (inbox #2578). He is sent once she is 3.5 s of walking short of the place she first faces his street from
-  (`EventDirector.LESSON_WALKER_SEND_SECONDS`: the middle of the junction's corner square where she turns there, its near
-  edge where she comes straight on over the street before), on the sidewalk nearer her (`TutorialRoute.way_toward_her_along()`:
-  the near side round the corner, the far one once she has crossed over), and created just outside the picture
-  she has there and outside the one she has then, looked for every 4 px, so that he walks into it and stands
-  there as she turns. The second is sent from the street's far end, on her side of it, or down her line where she is already on
-  the street. **Going to the park the first is asked what a further leg is asked**
-  (`EventDirector.clear_to_go_on()`: the region doors and the fields a placed plan keeps clear, not the start's
-  64px from a placed plan): he has one place and one moment, so a silent scaffolding near that point would otherwise
-  send him too late to be seen in time. He is never created inside a thing (`Navigator.trim()`
-  answers no route for a first point that is not ground he may stand on), and the dawn keeps what is loud off his
-  street (`QuietGroundRule`). Walking home the send keeps `clear_to_send()`. **Going to the park he stops to look at
-  the pram**: from the tick the whole of his drawn box is in her view and he is on a sidewalk, he stands for 3.5 s
-  (`EventDirector.LESSON_WALKER_STOP_SECONDS`, `LESSON_WALKER_STOP_SHARE`), the dog still barking, and then walks on,
-  once; he walks on the moment she is inside his noise (`EventRouteWalk._stands_to_look()`). His
-  street runs up or down the screen, so he is in view no further than about 145 px ahead going up and 190 going down,
-  and his noise reaches about 105: a player who walks on is in it within a second, and one who stops to read is not while he stands. The stop is a setting of the route the director hands out
-  (`RouteSpec.stopping_to_look()`, `EventDef.as_stopping_to_look()`); the catalogue's row has none, so the dog walker
-  of the walk home and every dog walker of days 2 to 14 walk as before. *Proposed, not asked for:* the stop's
-  details (a sidewalk only, once, ended early inside his noise) and the send's
-  rule are the orchestrator's pick on the planners' design, open to the player's overturn. That only the tutorial's
-  first dog walker stops is the player's (inbox #2392 in jolly-otter). `tests/test_tutorial_dog_walkers.gd`
+  walk home. **Going to the park he comes walking toward her down the street she has turned
+  onto, on the sidewalk she took** (inbox #2662, inbox #2688 in azure-sparrow). He is sent once she has turned
+  (`TutorialRoute.has_turned_onto_lesson()`: she is on the street, or walks down it from the junction's box), from the far end of
+  the sidewalk nearer her, which is out of the picture she has there, and he walks from the tick he is there. If she changes sides
+  after that he stays on his. He never stops. The start's 64px from a placed plan is not asked of him
+  (`EventDirector.clear_to_go_on()`), since he has one place; walking home the send keeps `clear_to_send()`.
+  **His dog is quiet at first** (inbox #2693 in azure-sparrow; `EventDef.as_coming_quietly()`, `EventSeenWarning`): it barks 2.5 s
+  after she sees the whole of him, or once she is within 32 px, whichever comes first, and its first bark is at its loudest. **It is
+  never loud at whoever gets out of its way**: while she walks across his line within its noise it is as quiet as before, so
+  crossing always costs less than walking on. The thought about him, "That dog is about to bark. I'll cross the street.", comes on the
+  tick the whole of him is in the picture, and the crosswalk's thought does not follow it while she crosses
+  (`SeenThingWatcher.sent_her_across()`, on every day). The catalogue's row has no such quiet, so the dog walker of the walk home
+  and every dog walker of days 2 to 14 bark as before. *Proposed, not asked for,* open to the player's overturn: the two figures,
+  that the first bark is at its loudest, and that it is quiet again for whoever crosses late. `tests/test_tutorial_dog_walkers.gd`
   walks the city suites' seeds and holds both met close enough to pass before her door. Off the
   route, and homeward of lesson (3)'s street, the bag runs at its ordinary pace. *Proposed, not
   asked for:* the hold and the second dog walker's street; the player's words name dawn placement

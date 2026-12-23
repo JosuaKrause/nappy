@@ -394,6 +394,7 @@ func run(t: TestRunner) -> void:
 	_test_the_arrow_stays_on_a_day_with_no_route_as_she_turns_toward_the_far_side(t)
 	_test_a_cross_thought_stands_while_she_walks_along_her_street_through_a_junctions_stripes(t)
 	_test_a_cross_thought_is_obsolete_while_she_crosses_its_street_on_its_stripes(t)
+	_test_the_zebra_stays_down_for_a_crossing_a_thought_sent_her_on(t)
 	_test_a_seen_things_thought_is_counted_named_and_spent(t)
 	_test_a_seen_things_thought_is_obsolete_once_it_is_out_of_her_view(t)
 	_test_a_seen_things_thought_comes_back_only_for_what_she_sees_ahead(t)
@@ -2024,6 +2025,30 @@ func _test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t: TestR
 	var plain := _seeing(quiet, her)
 	t.check(not _asked_after_a_step(_avoid(plain), her), "nor is a quiet one on her sidewalk")
 	plain.free_all()
+
+## **The crosswalk's thought does not scold her for a crossing a thought about a thing sent her on** ("I'll cross the
+## street", then "I shouldn't walk in the road", would each undo the other): on the road headed for the far sidewalk it
+## stays down, and the same step off the curb with no such thought, or down the road, brings it as ever.
+func _test_the_zebra_stays_down_for_a_crossing_a_thought_sent_her_on(t: TestRunner) -> void:
+	var made := _crossed_for(Vector2.DOWN)
+	var told: SeenThingWatcher = made[0]
+	var seen: _Seen = made[1]
+	t.check(not told.way().is_none(), "she is told to cross")
+	var zebra := UseZebraWatcher.new(seen.map, NearestCrossing.new(seen.map), told)
+	var on_the_road := _on_the_road_beside(seen.map, _her_at(6))
+	var across := HintFrame.new(on_the_road, Vector2.RIGHT, 0.1, true)
+	t.check(zebra.asks(across), "before the thought is up, a step onto the road is answered with the crosswalk")
+	told.shown()
+	t.check(not zebra.asks(HintFrame.new(on_the_road, Vector2.RIGHT, 0.1, true)), "sent across, it is not")
+	t.check(zebra.asks(HintFrame.new(on_the_road, Vector2.DOWN, 0.1, true)), "walking down the road, it is")
+	seen.free_all()
+
+## The first point of the carriageway east of `her`.
+static func _on_the_road_beside(map: CityMap, her: Vector2) -> Vector2:
+	var at := her
+	while map.tile_at(map.world_to_tile(at)) != GameEnums.TileType.ROAD:
+		at.x += 4.0
+	return at
 
 ## **A thought is counted under the hint and the thing's row, once a run; the shown thought names its case and its thing and is not asked again; given back
 ## it is offered again**.

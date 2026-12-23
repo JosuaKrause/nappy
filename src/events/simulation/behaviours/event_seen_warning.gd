@@ -14,16 +14,20 @@ const THE_WHOLE := 0.999
 
 var _warning: WarningSpec
 var _heard_within := 0.0
+var _ground: GroundRule
 var _seen_for := 0.0
 var _is_over := false
 
-## Handed, as its event is set up, the figure it is about, where she is, how the row warns and how far its noise is heard.
-func _init(figure: EventInstance.Figure, where: WhereSheIs, warning: WarningSpec, heard_within: float) -> void:
+## Handed, as its event is set up, the figure it is about, where she is, how the row warns, how far its noise is heard and how
+## long a reach over the ground is.
+func _init(figure: EventInstance.Figure, where: WhereSheIs, warning: WarningSpec, heard_within: float,
+		ground: GroundRule) -> void:
 	_steps_each_tick = false
 	_figure = figure
 	_where = where
 	_warning = warning
 	_heard_within = heard_within
+	_ground = ground
 
 ## Runs the clock on by `delta` where she sees the whole of it, and ends the warning where it has run or she is near.
 func run_on(delta: float) -> void:
@@ -45,7 +49,9 @@ func spares_her() -> bool:
 
 func _gap() -> float:
 	var her := _where.at()
-	return _figure.place().distance_to(her) if her != Vector2.INF else INF
+	if her == Vector2.INF:
+		return INF
+	return _ground.reach().length(her - _figure.place())
 
 ## Whether the warning has run.
 func is_over() -> bool:
