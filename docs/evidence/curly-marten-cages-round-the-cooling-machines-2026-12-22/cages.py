@@ -60,6 +60,7 @@ class CooledWindow(houses.Window):
     # The rows the machine's front shows at over the window's foot, its middle, and half its width, by cage.
     PLACES = {"top": (16, 28, 0.0, 10.0), "white": (16, 28, 0.0, 10.0), "mesh": (-3, 9, -3.0, 9.0)}
     LOW_ONE = (-3, 10, 0.0, 10.0)
+    which = "slats"  # what stands behind it, whatever its light, as `places.py` tells it
     FRONT = -4.4  # where the machine's front stands
 
     def __init__(self, scene, middle, floor, lit, cage):

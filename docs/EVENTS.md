@@ -1117,12 +1117,12 @@ one created in her lane within its warning waits where it was created until she 
 rather than driving off at her: being put into her path is not her stepping into its path. **A turn that would newly put her in front of it** within its
 warning — the raid's pacing car reversing at the end of its beat with her standing behind it — is
 refused the same way, and the car stands. **It gives way where the crowd's cars do**: short of a
-zebra she is waiting at on a street whose traffic gives way, and at a red light, where
+zebra she wants to cross at (`CrosswalkWish`, the crowd's own answer) on a street whose traffic gives way, and at a red light, where
 `Crowd._give_way_at_junctions()` stops the crowd's cars (`EventCarDriving._room_to_its_line()`,
 asking the same `GiveWay` rules the crowd's cars do).
 For a zebra on the far side of a junction it holds at the junction's entry line, where a red light
 stops it: nothing enters a box it cannot leave, and a patrol car standing in it holds up the crossing street (the crowd's cars stop short of a standing event car in their lane, `CarStrategy.road_before_a_figure()`). That is decided before its nose reaches the box, from `Tuning.CAR_JUNCTION_SIGHT`
-(200px) short of it, with her waiting at either tile of that zebra — within
+(200px) short of it, with her wanting to cross at either tile of that zebra — within
 `GiveWay.CAR_ZEBRA_WAIT_RADIUS` along of it and half a street across from the car's lane — however
 far that is in a straight line; only a car whose nose is already in the box, committed, stands
 short of the zebra's paint instead. **And the investigating car never stops in a box**: one that

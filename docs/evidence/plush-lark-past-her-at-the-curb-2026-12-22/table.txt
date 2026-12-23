@@ -1,0 +1,216 @@
+# table-main-seed-1
+TABLE ordinary: 1024 cases, struck 24, by one that had stood 2, touched 69
+TABLE an arm missing: 432 cases, struck 8, by one that had stood 0, touched 29
+TABLE dark: 1024 cases, struck 58, by one that had stood 4, touched 128
+TABLE main green: 1024 cases, struck 25, by one that had stood 2, touched 67
+TABLE main amber: 1024 cases, struck 16, by one that had stood 1, touched 47
+TABLE side green: 1024 cases, struck 24, by one that had stood 1, touched 62
+TABLE side amber: 1024 cases, struck 23, by one that had stood 4, touched 48
+# table-main-seed-2
+TABLE ordinary: 1024 cases, struck 40, by one that had stood 2, touched 98
+TABLE an arm missing: 432 cases, struck 16, by one that had stood 0, touched 36
+TABLE dark: 1024 cases, struck 53, by one that had stood 1, touched 116
+TABLE main green: 1024 cases, struck 49, by one that had stood 2, touched 93
+TABLE main amber: 1024 cases, struck 23, by one that had stood 2, touched 47
+TABLE side green: 1024 cases, struck 18, by one that had stood 0, touched 49
+TABLE side amber: 1024 cases, struck 18, by one that had stood 4, touched 54
+# table-branch-seed-1
+TABLE ordinary: 1024 cases, struck 0, by one that had stood 0, touched 9
+TABLE an arm missing: 432 cases, struck 0, by one that had stood 0, touched 4
+TABLE dark: 1024 cases, struck 13, by one that had stood 2, touched 34
+TABLE main green: 1024 cases, struck 4, by one that had stood 1, touched 20
+TABLE main amber: 1024 cases, struck 1, by one that had stood 0, touched 10
+TABLE side green: 1024 cases, struck 0, by one that had stood 0, touched 3
+TABLE side amber: 1024 cases, struck 4, by one that had stood 0, touched 11
+STRUCK cell 129 case 0: dark, the car down straight on, her at the lower, goes on; out 13, (36.99817, -23.54785) at 148 px/s, turning false
+STRUCK cell 132 case 14: dark, the car down to the low end, her at the upper, goes on; out 19, from a stand
+STRUCK cell 136 case 10: dark, the car down to the high end, her at the upper, goes on; out 21, (-99.70593, 57.70239) at 59 px/s, turning true
+STRUCK cell 140 case 2: dark, the car down turns round, her at the upper, goes on; out 41, (106.3398, 80.5885) at 60 px/s, turning false
+STRUCK cell 140 case 11: dark, the car down turns round, her at the upper, stops half way; out 24, (36.49353, -21.0249) at 156 px/s, turning true
+STRUCK cell 140 case 12: dark, the car down turns round, her at the upper, stops half way; out 22, (-32.56921, 14.86487) at 60 px/s, turning false
+STRUCK cell 140 case 15: dark, the car down turns round, her at the upper, cuts the corner; out 13, (52.09985, 42.12769) at 36 px/s, turning true
+STRUCK cell 144 case 3: dark, the car up straight on, her at the upper, turns back; out 11, (-33.70288, 33.66907) at 135 px/s, turning false
+STRUCK cell 144 case 13: dark, the car up straight on, her at the upper, stops half way; out 37, from a stand
+STRUCK cell 145 case 1: dark, the car up straight on, her at the lower, goes on; out 9, (-32.57959, 6.13623) at 167 px/s, turning false
+STRUCK cell 147 case 15: dark, the car up straight on, her at the right, turns back; out 70, (-36.21448, -35.78577) at 114 px/s, turning false
+STRUCK cell 153 case 8: dark, the car up to the high end, her at the lower, goes on; out 7, (-34.0592, 0.46582) at 83 px/s, turning true
+STRUCK cell 188 case 7: dark, the car to the left turns round, her at the upper, stops half way; out 40, (92.60547, 36.24121) at 56 px/s, turning true
+STRUCK cell 193 case 13: main green, the car down straight on, her at the lower, turns back; out 20, (37.11658, -1.906982) at 166 px/s, turning false
+STRUCK cell 208 case 3: main green, the car up straight on, her at the upper, cuts the corner; out 16, (-54.8894, 82.39868) at 106 px/s, turning false
+STRUCK cell 208 case 12: main green, the car up straight on, her at the upper, stops half way; out 34, (100.1694, 28.12085) at 163 px/s, turning false
+STRUCK cell 222 case 2: main green, the car up turns round, her at the left, cuts the corner; out 29, from a stand
+STRUCK cell 285 case 15: main amber, the car up turns round, her at the lower, goes on; out 7, (33.6228, -14.86841) at 147 px/s, turning false
+STRUCK cell 384 case 10: side amber, the car down straight on, her at the upper, stops half way; out 61, (-99.94702, 9.436768) at 22 px/s, turning false
+STRUCK cell 396 case 6: side amber, the car down turns round, her at the upper, stops half way; out 40, (34.37146, 8.154297) at 126 px/s, turning true
+STRUCK cell 401 case 7: side amber, the car up straight on, her at the lower, cuts the corner; out 43, (97.63342, -62.23926) at 48 px/s, turning false
+STRUCK cell 415 case 11: side amber, the car up turns round, her at the right, goes on; out 38, (-35.00635, 218.1196) at 34 px/s, turning true
+# table-branch-seed-2
+TABLE ordinary: 1024 cases, struck 0, by one that had stood 0, touched 5
+TABLE an arm missing: 432 cases, struck 0, by one that had stood 0, touched 1
+TABLE dark: 1024 cases, struck 11, by one that had stood 0, touched 28
+TABLE main green: 1024 cases, struck 14, by one that had stood 1, touched 34
+TABLE main amber: 1024 cases, struck 5, by one that had stood 0, touched 12
+TABLE side green: 1024 cases, struck 0, by one that had stood 0, touched 5
+TABLE side amber: 1024 cases, struck 0, by one that had stood 0, touched 8
+STRUCK cell 128 case 8: dark, the car down straight on, her at the upper, stops half way; out 13, (33.56067, -26.18494) at 140 px/s, turning false
+STRUCK cell 129 case 13: dark, the car down straight on, her at the lower, goes on; out 40, (-99.30103, -90.10962) at 69 px/s, turning false
+STRUCK cell 129 case 15: dark, the car down straight on, her at the lower, turns back; out 9, (35.00305, 10.36609) at 138 px/s, turning false
+STRUCK cell 140 case 0: dark, the car down turns round, her at the upper, stops half way; out 8, (33.08032, 6.11499) at 155 px/s, turning true
+STRUCK cell 140 case 1: dark, the car down turns round, her at the upper, stops half way; out 47, (-52.86145, 36.11047) at 60 px/s, turning false
+STRUCK cell 140 case 2: dark, the car down turns round, her at the upper, goes on; out 18, (99.45923, -3.166138) at 160 px/s, turning false
+STRUCK cell 140 case 14: dark, the car down turns round, her at the upper, stops half way; out 13, (45.45386, -10.25879) at 135 px/s, turning true
+STRUCK cell 144 case 1: dark, the car up straight on, her at the upper, goes on; out 35, (117.588, 4.140503) at 164 px/s, turning false
+STRUCK cell 149 case 2: dark, the car up to the low end, her at the lower, goes on; out 8, (-35.54553, 5.381714) at 105 px/s, turning true
+STRUCK cell 149 case 15: dark, the car up to the low end, her at the lower, stops half way; out 20, (-32.573, 43.24268) at 137 px/s, turning true
+STRUCK cell 189 case 7: dark, the car to the left turns round, her at the lower, cuts the corner; out 82, (55.43481, -76.93616) at 60 px/s, turning true
+STRUCK cell 192 case 10: main green, the car down straight on, her at the upper, goes on; out 11, (36.15845, -15.80847) at 145 px/s, turning false
+STRUCK cell 193 case 1: main green, the car down straight on, her at the lower, stops half way; out 42, (37.38196, -31.43555) at 179 px/s, turning false
+STRUCK cell 201 case 5: main green, the car down to the high end, her at the lower, cuts the corner; out 50, from a stand
+STRUCK cell 204 case 13: main green, the car down turns round, her at the upper, cuts the corner; out 68, (-38.29688, 61.00854) at 60 px/s, turning false
+STRUCK cell 208 case 8: main green, the car up straight on, her at the upper, goes on; out 22, (109.402, 47.13293) at 140 px/s, turning false
+STRUCK cell 208 case 15: main green, the car up straight on, her at the upper, cuts the corner; out 17, (-48.11548, 36.66846) at 48 px/s, turning false
+STRUCK cell 209 case 1: main green, the car up straight on, her at the lower, goes on; out 13, (-55.88074, 18.64246) at 140 px/s, turning false
+STRUCK cell 209 case 7: main green, the car up straight on, her at the lower, goes on; out 19, (98.81714, 6.267944) at 154 px/s, turning false
+STRUCK cell 209 case 14: main green, the car up straight on, her at the lower, turns back; out 9, (-39.92395, 26.34277) at 177 px/s, turning false
+STRUCK cell 213 case 13: main green, the car up to the low end, her at the lower, cuts the corner; out 12, (-34.63513, -40.40942) at 38 px/s, turning true
+STRUCK cell 221 case 6: main green, the car up turns round, her at the lower, cuts the corner; out 9, (-37.74951, -25.62805) at 117 px/s, turning true
+STRUCK cell 221 case 8: main green, the car up turns round, her at the lower, turns back; out 12, (49.1626, -40.03687) at 131 px/s, turning false
+STRUCK cell 221 case 11: main green, the car up turns round, her at the lower, goes on; out 16, (-55.0968, 0.311157) at 148 px/s, turning true
+STRUCK cell 222 case 9: main green, the car up turns round, her at the left, goes on; out 46, (109.9062, 235.9027) at 31 px/s, turning true
+STRUCK cell 257 case 9: main amber, the car down straight on, her at the lower, goes on; out 9, (48.16699, -28.50415) at 148 px/s, turning false
+STRUCK cell 268 case 8: main amber, the car down turns round, her at the upper, cuts the corner; out 9, (34.8916, 28.63904) at 31 px/s, turning true
+STRUCK cell 268 case 11: main amber, the car down turns round, her at the upper, stops half way; out 37, (102.6099, 68.52869) at 60 px/s, turning false
+STRUCK cell 285 case 5: main amber, the car up turns round, her at the lower, turns back; out 19, (51.36328, -3.692749) at 151 px/s, turning false
+STRUCK cell 285 case 7: main amber, the car up turns round, her at the lower, goes on; out 9, (33.05469, 2.439209) at 105 px/s, turning false
+# more-cases-of-five-cells
+branch CELL 144 dark, the car up straight on, her at the upper: of 200 struck 26, by one that had stood 0, touched 46
+main CELL 144 dark, the car up straight on, her at the upper: of 200 struck 31, by one that had stood 0, touched 54
+branch CELL 147 dark, the car up straight on, her at the right: of 200 struck 2, by one that had stood 0, touched 6
+main CELL 147 dark, the car up straight on, her at the right: of 200 struck 7, by one that had stood 0, touched 11
+branch CELL 153 dark, the car up to the high end, her at the lower: of 200 struck 5, by one that had stood 0, touched 15
+main CELL 153 dark, the car up to the high end, her at the lower: of 200 struck 13, by one that had stood 0, touched 46
+branch CELL 208 main green, the car up straight on, her at the upper: of 200 struck 13, by one that had stood 0, touched 34
+main CELL 208 main green, the car up straight on, her at the upper: of 200 struck 19, by one that had stood 0, touched 42
+branch CELL 285 main amber, the car up turns round, her at the lower: of 200 struck 8, by one that had stood 1, touched 19
+main CELL 285 main amber, the car up turns round, her at the lower: of 200 struck 19, by one that had stood 1, touched 37
+# corner-main
+OFF before, seed 3, all: 300 cases, 35 with a car standing, struck 3, by one that had stood 0, touched 25
+OFF before, seed 3, all: 300 cases, 17 with a car standing, struck 1, by one that had stood 0, touched 22
+OFF before, seed 4, all: 300 cases, 13 with a car standing, struck 2, by one that had stood 0, touched 12
+OFF before, seed 4, all: 300 cases, 21 with a car standing, struck 1, by one that had stood 0, touched 17
+OFF dark, seed 3, all: 300 cases, 6 with a car standing, struck 17, by one that had stood 1, touched 63
+OFF dark, seed 3, all: 300 cases, 7 with a car standing, struck 20, by one that had stood 0, touched 59
+OFF dark, seed 4, all: 300 cases, 11 with a car standing, struck 16, by one that had stood 1, touched 61
+OFF dark, seed 4, all: 300 cases, 2 with a car standing, struck 22, by one that had stood 2, touched 62
+OFF green, seed 3, all: 300 cases, 15 with a car standing, struck 0, by one that had stood 0, touched 10
+OFF green, seed 3, all: 300 cases, 16 with a car standing, struck 0, by one that had stood 0, touched 10
+OFF green, seed 4, all: 300 cases, 23 with a car standing, struck 0, by one that had stood 0, touched 11
+OFF green, seed 4, all: 300 cases, 23 with a car standing, struck 0, by one that had stood 0, touched 10
+# corner-branch
+OFF before, seed 3, all: 300 cases, 48 with a car standing, struck 0, by one that had stood 0, touched 1
+OFF before, seed 3, all: 300 cases, 42 with a car standing, struck 0, by one that had stood 0, touched 0
+OFF before, seed 4, all: 300 cases, 38 with a car standing, struck 0, by one that had stood 0, touched 1
+OFF before, seed 4, all: 300 cases, 51 with a car standing, struck 0, by one that had stood 0, touched 1
+OFF dark, seed 3, all: 300 cases, 37 with a car standing, struck 0, by one that had stood 0, touched 3
+OFF dark, seed 3, all: 300 cases, 30 with a car standing, struck 0, by one that had stood 0, touched 4
+OFF dark, seed 4, all: 300 cases, 35 with a car standing, struck 1, by one that had stood 0, touched 8
+OFF dark, seed 4, all: 300 cases, 31 with a car standing, struck 1, by one that had stood 0, touched 4
+OFF green, seed 3, all: 300 cases, 44 with a car standing, struck 0, by one that had stood 0, touched 0
+OFF green, seed 3, all: 300 cases, 44 with a car standing, struck 0, by one that had stood 0, touched 0
+OFF green, seed 4, all: 300 cases, 53 with a car standing, struck 0, by one that had stood 0, touched 0
+OFF green, seed 4, all: 300 cases, 49 with a car standing, struck 0, by one that had stood 0, touched 0
+# stands-before-a-car
+main BEFORE a car on a crosswalk: 21 points by 5 s, 41 points by 10 s, 83 points by 20 s, 124 points by 30 s, a horn for 4.0 s
+main BEFORE a car in mid-block: 54 points by 5 s, struck after 6.6 s, a horn for 3.7 s
+main BEFORE a car in mid-block of the main road: 54 points by 5 s, struck after 6.6 s, a horn for 3.7 s
+branch BEFORE a car on a crosswalk: 21 points by 5 s, 41 points by 10 s, 83 points by 20 s, 124 points by 30 s, a horn for 1.1 s
+branch BEFORE a car in mid-block: 54 points by 5 s, 114 points by 10 s, 240 points by 20 s, 387 points by 30 s, a horn for 19.9 s
+branch BEFORE a car in mid-block of the main road: 54 points by 5 s, 114 points by 10 s, 240 points by 20 s, 387 points by 30 s, a horn for 19.9 s
+# walks-main
+WALK {"day": 1, "far": 8, "horn_count": 41, "in_a_box": 0.0, "places": 3266361335, "points": 549.5, "seed": 4242, "sounding": 55.8, "standing": 610.9, "stood_for_her": 1.8, "strikes": 1, "walk": "over the main road mid-block"}
+WALK {"day": 1, "far": 7, "horn_count": 50, "in_a_box": 0.1, "places": 526084201, "points": 672.3, "seed": 4242, "sounding": 70.63, "standing": 567.3, "stood_for_her": 7.23, "strikes": 1, "walk": "over the main road at a crosswalk"}
+WALK {"day": 1, "far": 8, "horn_count": 18, "in_a_box": 1.9, "places": 63468624, "points": 449.3, "seed": 4242, "sounding": 36.87, "standing": 663.2, "stood_for_her": 42.37, "strikes": 1, "walk": "over the main road at a crosswalk, standing in its lane"}
+WALK {"day": 1, "far": 5, "horn_count": 27, "in_a_box": 0.3, "places": 2713130396, "points": 457.4, "seed": 4242, "sounding": 39.9, "standing": 547.1, "stood_for_her": 0.0, "strikes": 1, "walk": "over a street mid-block"}
+WALK {"day": 1, "far": 9, "horn_count": 41, "in_a_box": 0.1, "places": 1269619664, "points": 542.7, "seed": 4242, "sounding": 57.37, "standing": 477.1, "stood_for_her": 3.27, "strikes": 1, "walk": "over a street at a crosswalk"}
+WALK {"day": 1, "far": 7, "horn_count": 26, "in_a_box": 0.2, "places": 1871493376, "points": 648.8, "seed": 4242, "sounding": 47.33, "standing": 458.2, "stood_for_her": 5.47, "strikes": 1, "walk": "over a street, stopping in its middle"}
+WALK {"day": 1, "far": 1, "horn_count": 4, "in_a_box": 0.0, "places": 3078778164, "points": 442.4, "seed": 4242, "sounding": 5.53, "standing": 545.5, "stood_for_her": 1.2, "strikes": 0, "walk": "down the main road"}
+WALK {"day": 1, "far": 3, "horn_count": 5, "in_a_box": 15.2, "places": 3171182228, "points": 237.8, "seed": 4242, "sounding": 6.47, "standing": 481.3, "stood_for_her": 2.1, "strikes": 1, "walk": "down a street"}
+WALK {"day": 9, "far": 1, "horn_count": 11, "in_a_box": 0.0, "places": 2984590650, "points": 119.0, "seed": 90210, "sounding": 16.03, "standing": 133.3, "stood_for_her": 0.0, "strikes": 1, "walk": "over the main road mid-block"}
+WALK {"day": 9, "far": 2, "horn_count": 19, "in_a_box": 0.0, "places": 81460315, "points": 166.4, "seed": 90210, "sounding": 26.37, "standing": 104.8, "stood_for_her": 0.3, "strikes": 1, "walk": "over the main road at a crosswalk"}
+WALK {"day": 9, "far": 2, "horn_count": 10, "in_a_box": 0.0, "places": 800673095, "points": 140.4, "seed": 90210, "sounding": 19.27, "standing": 114.3, "stood_for_her": 10.8, "strikes": 1, "walk": "over the main road at a crosswalk, standing in its lane"}
+WALK {"day": 9, "far": 0, "horn_count": 7, "in_a_box": 0.0, "places": 4059274179, "points": 46.2, "seed": 90210, "sounding": 10.93, "standing": 12.7, "stood_for_her": 0.0, "strikes": 0, "walk": "over a street mid-block"}
+WALK {"day": 9, "far": 0, "horn_count": 10, "in_a_box": 0.0, "places": 342441245, "points": 124.2, "seed": 90210, "sounding": 14.13, "standing": 31.2, "stood_for_her": 0.0, "strikes": 1, "walk": "over a street at a crosswalk"}
+WALK {"day": 9, "far": 0, "horn_count": 6, "in_a_box": 0.0, "places": 1381611605, "points": 62.3, "seed": 90210, "sounding": 13.6, "standing": 9.0, "stood_for_her": 0.0, "strikes": 0, "walk": "over a street, stopping in its middle"}
+WALK {"day": 9, "far": 2, "horn_count": 1, "in_a_box": 0.0, "places": 3111503589, "points": 110.9, "seed": 90210, "sounding": 1.3, "standing": 122.7, "stood_for_her": 0.6, "strikes": 0, "walk": "down the main road"}
+WALK {"day": 9, "far": 0, "horn_count": 0, "in_a_box": 0.0, "places": 1114288022, "points": 37.7, "seed": 90210, "sounding": 0.0, "standing": 23.6, "stood_for_her": 0.0, "strikes": 0, "walk": "down a street"}
+WALK {"day": 13, "far": 5, "horn_count": 33, "in_a_box": 0.0, "places": 615743137, "points": 442.2, "seed": 478156010, "sounding": 45.5, "standing": 247.0, "stood_for_her": 0.9, "strikes": 1, "walk": "over the main road mid-block"}
+WALK {"day": 13, "far": 4, "horn_count": 41, "in_a_box": 0.0, "places": 2078972984, "points": 528.4, "seed": 478156010, "sounding": 58.13, "standing": 257.8, "stood_for_her": 6.03, "strikes": 1, "walk": "over the main road at a crosswalk"}
+WALK {"day": 13, "far": 7, "horn_count": 18, "in_a_box": 2.7, "places": 249210499, "points": 408.7, "seed": 478156010, "sounding": 42.03, "standing": 256.6, "stood_for_her": 33.77, "strikes": 1, "walk": "over the main road at a crosswalk, standing in its lane"}
+WALK {"day": 13, "far": 0, "horn_count": 10, "in_a_box": 0.1, "places": 2341667665, "points": 100.7, "seed": 478156010, "sounding": 14.53, "standing": 123.7, "stood_for_her": 0.0, "strikes": 1, "walk": "over a street mid-block"}
+WALK {"day": 13, "far": 1, "horn_count": 17, "in_a_box": 0.1, "places": 3500521357, "points": 132.9, "seed": 478156010, "sounding": 23.0, "standing": 125.5, "stood_for_her": 0.0, "strikes": 1, "walk": "over a street at a crosswalk"}
+WALK {"day": 13, "far": 0, "horn_count": 8, "in_a_box": 0.1, "places": 3609646036, "points": 95.2, "seed": 478156010, "sounding": 17.47, "standing": 112.5, "stood_for_her": 0.0, "strikes": 1, "walk": "over a street, stopping in its middle"}
+WALK {"day": 13, "far": 0, "horn_count": 2, "in_a_box": 0.0, "places": 3249166337, "points": 201.6, "seed": 478156010, "sounding": 2.6, "standing": 219.2, "stood_for_her": 0.6, "strikes": 0, "walk": "down the main road"}
+WALK {"day": 13, "far": 3, "horn_count": 6, "in_a_box": 1.3, "places": 877931033, "points": 79.4, "seed": 478156010, "sounding": 8.77, "standing": 122.7, "stood_for_her": 0.3, "strikes": 0, "walk": "down a street"}
+WALK {"day": 5, "far": 9, "horn_count": 40, "in_a_box": 0.0, "places": 1684796833, "points": 510.9, "seed": 31337, "sounding": 56.1, "standing": 377.2, "stood_for_her": 1.2, "strikes": 1, "walk": "over the main road mid-block"}
+WALK {"day": 5, "far": 12, "horn_count": 37, "in_a_box": 0.0, "places": 1552627626, "points": 339.6, "seed": 31337, "sounding": 50.1, "standing": 357.6, "stood_for_her": 3.0, "strikes": 1, "walk": "over the main road at a crosswalk"}
+WALK {"day": 5, "far": 6, "horn_count": 16, "in_a_box": 0.0, "places": 1891295748, "points": 282.5, "seed": 31337, "sounding": 35.9, "standing": 441.3, "stood_for_her": 35.53, "strikes": 1, "walk": "over the main road at a crosswalk, standing in its lane"}
+WALK {"day": 5, "far": 7, "horn_count": 30, "in_a_box": 0.0, "places": 2912346021, "points": 337.4, "seed": 31337, "sounding": 41.27, "standing": 302.7, "stood_for_her": 0.0, "strikes": 1, "walk": "over a street mid-block"}
+WALK {"day": 5, "far": 4, "horn_count": 42, "in_a_box": 0.1, "places": 2412422959, "points": 498.7, "seed": 31337, "sounding": 57.93, "standing": 286.2, "stood_for_her": 3.4, "strikes": 1, "walk": "over a street at a crosswalk"}
+WALK {"day": 5, "far": 8, "horn_count": 30, "in_a_box": 0.0, "places": 3577083046, "points": 716.2, "seed": 31337, "sounding": 53.4, "standing": 280.8, "stood_for_her": 0.13, "strikes": 1, "walk": "over a street, stopping in its middle"}
+WALK {"day": 5, "far": 2, "horn_count": 4, "in_a_box": 0.0, "places": 2654133424, "points": 321.5, "seed": 31337, "sounding": 5.1, "standing": 411.7, "stood_for_her": 1.2, "strikes": 0, "walk": "down the main road"}
+WALK {"day": 5, "far": 1, "horn_count": 5, "in_a_box": 2.6, "places": 1682332595, "points": 246.4, "seed": 31337, "sounding": 6.5, "standing": 304.2, "stood_for_her": 0.6, "strikes": 0, "walk": "down a street"}
+# walks-branch
+WALK {"day": 1, "far": 9, "horn_count": 41, "in_a_box": 0.0, "places": 1836677980, "points": 534.2, "seed": 4242, "sounding": 55.17, "standing": 614.4, "stood_for_her": 2.1, "strikes": 1, "walk": "over the main road mid-block"}
+WALK {"day": 1, "far": 7, "horn_count": 35, "in_a_box": 0.0, "places": 648763271, "points": 397.4, "seed": 4242, "sounding": 49.17, "standing": 579.0, "stood_for_her": 4.13, "strikes": 1, "walk": "over the main road at a crosswalk"}
+WALK {"day": 1, "far": 4, "horn_count": 17, "in_a_box": 0.0, "places": 2363533201, "points": 443.7, "seed": 4242, "sounding": 38.4, "standing": 673.5, "stood_for_her": 41.6, "strikes": 1, "walk": "over the main road at a crosswalk, standing in its lane"}
+WALK {"day": 1, "far": 5, "horn_count": 26, "in_a_box": 0.3, "places": 3208174422, "points": 432.5, "seed": 4242, "sounding": 38.1, "standing": 549.2, "stood_for_her": 0.67, "strikes": 1, "walk": "over a street mid-block"}
+WALK {"day": 1, "far": 3, "horn_count": 36, "in_a_box": 9.4, "places": 1487303654, "points": 461.4, "seed": 4242, "sounding": 47.37, "standing": 549.1, "stood_for_her": 10.63, "strikes": 0, "walk": "over a street at a crosswalk"}
+WALK {"day": 1, "far": 7, "horn_count": 28, "in_a_box": 0.1, "places": 422939748, "points": 657.8, "seed": 4242, "sounding": 47.2, "standing": 490.1, "stood_for_her": 10.23, "strikes": 1, "walk": "over a street, stopping in its middle"}
+WALK {"day": 1, "far": 0, "horn_count": 3, "in_a_box": 5.1, "places": 3812691834, "points": 429.7, "seed": 4242, "sounding": 3.93, "standing": 623.8, "stood_for_her": 1.5, "strikes": 0, "walk": "down the main road"}
+WALK {"day": 1, "far": 0, "horn_count": 2, "in_a_box": 6.0, "places": 3374861602, "points": 232.9, "seed": 4242, "sounding": 2.63, "standing": 584.7, "stood_for_her": 2.7, "strikes": 0, "walk": "down a street"}
+WALK {"day": 9, "far": 1, "horn_count": 12, "in_a_box": 0.0, "places": 3249579824, "points": 125.9, "seed": 90210, "sounding": 16.97, "standing": 133.5, "stood_for_her": 0.0, "strikes": 1, "walk": "over the main road mid-block"}
+WALK {"day": 9, "far": 0, "horn_count": 16, "in_a_box": 0.0, "places": 413069522, "points": 154.3, "seed": 90210, "sounding": 22.0, "standing": 106.0, "stood_for_her": 2.13, "strikes": 0, "walk": "over the main road at a crosswalk"}
+WALK {"day": 9, "far": 1, "horn_count": 11, "in_a_box": 0.0, "places": 1378149889, "points": 192.3, "seed": 90210, "sounding": 24.97, "standing": 124.5, "stood_for_her": 15.83, "strikes": 1, "walk": "over the main road at a crosswalk, standing in its lane"}
+WALK {"day": 9, "far": 0, "horn_count": 7, "in_a_box": 0.0, "places": 4059274179, "points": 46.2, "seed": 90210, "sounding": 10.93, "standing": 12.7, "stood_for_her": 0.0, "strikes": 0, "walk": "over a street mid-block"}
+WALK {"day": 9, "far": 0, "horn_count": 10, "in_a_box": 1.7, "places": 4197969473, "points": 108.7, "seed": 90210, "sounding": 12.93, "standing": 23.4, "stood_for_her": 1.2, "strikes": 0, "walk": "over a street at a crosswalk"}
+WALK {"day": 9, "far": 0, "horn_count": 6, "in_a_box": 0.0, "places": 1381611605, "points": 62.3, "seed": 90210, "sounding": 13.6, "standing": 9.0, "stood_for_her": 0.0, "strikes": 0, "walk": "over a street, stopping in its middle"}
+WALK {"day": 9, "far": 0, "horn_count": 0, "in_a_box": 2.7, "places": 3786729449, "points": 163.4, "seed": 90210, "sounding": 0.0, "standing": 128.2, "stood_for_her": 0.6, "strikes": 0, "walk": "down the main road"}
+WALK {"day": 9, "far": 0, "horn_count": 0, "in_a_box": 0.8, "places": 1762212909, "points": 54.3, "seed": 90210, "sounding": 0.0, "standing": 29.2, "stood_for_her": 0.0, "strikes": 0, "walk": "down a street"}
+WALK {"day": 13, "far": 6, "horn_count": 32, "in_a_box": 0.0, "places": 1584229892, "points": 434.6, "seed": 478156010, "sounding": 44.23, "standing": 246.1, "stood_for_her": 0.9, "strikes": 1, "walk": "over the main road mid-block"}
+WALK {"day": 13, "far": 4, "horn_count": 35, "in_a_box": 0.0, "places": 216214001, "points": 395.8, "seed": 478156010, "sounding": 47.0, "standing": 246.5, "stood_for_her": 4.5, "strikes": 1, "walk": "over the main road at a crosswalk"}
+WALK {"day": 13, "far": 1, "horn_count": 11, "in_a_box": 2.5, "places": 810475465, "points": 214.9, "seed": 478156010, "sounding": 26.5, "standing": 327.6, "stood_for_her": 42.2, "strikes": 1, "walk": "over the main road at a crosswalk, standing in its lane"}
+WALK {"day": 13, "far": 0, "horn_count": 10, "in_a_box": 0.1, "places": 2341667665, "points": 100.7, "seed": 478156010, "sounding": 14.53, "standing": 123.7, "stood_for_her": 0.0, "strikes": 1, "walk": "over a street mid-block"}
+WALK {"day": 13, "far": 1, "horn_count": 17, "in_a_box": 7.3, "places": 1105710739, "points": 152.9, "seed": 478156010, "sounding": 21.03, "standing": 119.3, "stood_for_her": 3.93, "strikes": 1, "walk": "over a street at a crosswalk"}
+WALK {"day": 13, "far": 0, "horn_count": 8, "in_a_box": 0.1, "places": 3609646036, "points": 95.2, "seed": 478156010, "sounding": 17.47, "standing": 112.5, "stood_for_her": 0.0, "strikes": 1, "walk": "over a street, stopping in its middle"}
+WALK {"day": 13, "far": 0, "horn_count": 2, "in_a_box": 4.1, "places": 3682640787, "points": 321.8, "seed": 478156010, "sounding": 2.93, "standing": 281.2, "stood_for_her": 0.6, "strikes": 0, "walk": "down the main road"}
+WALK {"day": 13, "far": 0, "horn_count": 2, "in_a_box": 4.6, "places": 3551045682, "points": 86.3, "seed": 478156010, "sounding": 2.43, "standing": 141.2, "stood_for_her": 0.9, "strikes": 0, "walk": "down a street"}
+WALK {"day": 5, "far": 11, "horn_count": 37, "in_a_box": 0.0, "places": 3507792213, "points": 443.0, "seed": 31337, "sounding": 51.07, "standing": 381.4, "stood_for_her": 2.4, "strikes": 1, "walk": "over the main road mid-block"}
+WALK {"day": 5, "far": 6, "horn_count": 27, "in_a_box": 0.0, "places": 3941526455, "points": 293.9, "seed": 31337, "sounding": 38.97, "standing": 364.4, "stood_for_her": 5.17, "strikes": 1, "walk": "over the main road at a crosswalk"}
+WALK {"day": 5, "far": 2, "horn_count": 16, "in_a_box": 0.0, "places": 441121582, "points": 485.8, "seed": 31337, "sounding": 37.8, "standing": 432.0, "stood_for_her": 41.83, "strikes": 1, "walk": "over the main road at a crosswalk, standing in its lane"}
+WALK {"day": 5, "far": 6, "horn_count": 29, "in_a_box": 1.2, "places": 2357965551, "points": 292.3, "seed": 31337, "sounding": 40.03, "standing": 306.4, "stood_for_her": 0.3, "strikes": 1, "walk": "over a street mid-block"}
+WALK {"day": 5, "far": 5, "horn_count": 31, "in_a_box": 8.3, "places": 4239350428, "points": 480.1, "seed": 31337, "sounding": 39.0, "standing": 389.4, "stood_for_her": 15.1, "strikes": 0, "walk": "over a street at a crosswalk"}
+WALK {"day": 5, "far": 6, "horn_count": 20, "in_a_box": 0.0, "places": 2036165293, "points": 380.4, "seed": 31337, "sounding": 38.4, "standing": 304.6, "stood_for_her": 0.03, "strikes": 1, "walk": "over a street, stopping in its middle"}
+WALK {"day": 5, "far": 0, "horn_count": 4, "in_a_box": 5.0, "places": 2464851704, "points": 432.4, "seed": 31337, "sounding": 4.93, "standing": 468.2, "stood_for_her": 2.1, "strikes": 0, "walk": "down the main road"}
+WALK {"day": 5, "far": 0, "horn_count": 1, "in_a_box": 8.3, "places": 2792107047, "points": 171.8, "seed": 31337, "sounding": 1.23, "standing": 322.7, "stood_for_her": 2.83, "strikes": 0, "walk": "down a street"}
+# tick-cost
+least yard 2.285 all figures in ms at it
+day 1 of 4242, over the main road | main mean [6.32, 6.45] dearest [10.03, 12.02] | head mean [6.66, 7.25] dearest [10.59, 11.68] asks mean [0.57, 0.64] dearest [1.11, 1.24] | more 0.34
+day 5 of 31337, over the main road | main mean [4.85, 4.82] dearest [8.01, 8.73] | head mean [5.17, 5.55] dearest [7.18, 8.08] asks mean [0.54, 0.58] dearest [1.02, 1.16] | more 0.35
+day 9 of 777, over the main road | main mean [1.49, 1.67] dearest [3.15, 3.16] | head mean [1.68, 1.74] dearest [3.72, 3.21] asks mean [0.26, 0.26] dearest [0.61, 0.54] | more 0.19
+day 11 of 9001, over the main road | main mean [1.35, 1.7] dearest [2.46, 2.83] | head mean [1.61, 1.79] dearest [2.57, 3.59] asks mean [0.26, 0.27] dearest [0.52, 0.63] | more 0.26
+day 13 of 60606, over the main road | main mean [2.33, 2.88] dearest [3.41, 4.68] | head mean [2.83, 2.91] dearest [4.78, 4.22] asks mean [0.38, 0.37] dearest [0.81, 0.74] | more 0.50
+day 14 of 1234567, over the main road | main mean [2.31, 2.72] dearest [4.02, 4.8] | head mean [2.62, 2.99] dearest [4.43, 4.63] asks mean [0.37, 0.38] dearest [0.72, 0.74] | more 0.31
+day 9 of 4242, over the main road, dark | main mean [1.39, 1.52] dearest [3.0, 2.52] | head mean [1.68, 1.64] dearest [2.75, 2.98] asks mean [0.2, 0.19] dearest [0.55, 0.42] | more 0.25
+day 14 of 1234567, over the main road, dark | main mean [2.33, 2.7] dearest [3.71, 4.64] | head mean [2.76, 2.85] dearest [4.63, 4.73] asks mean [0.32, 0.33] dearest [0.64, 0.62] | more 0.43
+mean more 0.33
+[exited with code 0]
+# tick-cost-full-junction-branch
+TICK a full junction of the main road, her at the corner: whole mean 3.63, 1 in 100 7.35, dearest 8.09, a yard 2.824; asks mean 2.18, 1 in 100 5.39, dearest 6.19, 18 cars at most
+TICK a full junction of ordinary streets, her at the corner: whole mean 4.23, 1 in 100 6.82, dearest 8.83, a yard 3.040; asks mean 2.68, 1 in 100 5.60, dearest 6.65, 18 cars at most
+TICK a full junction of the main road, her walking over: whole mean 5.23, 1 in 100 11.15, dearest 12.18, a yard 3.084; asks mean 2.47, 1 in 100 5.19, dearest 6.36, 20 cars at most
+TICK a full junction of ordinary streets, her walking over: whole mean 5.69, 1 in 100 11.27, dearest 11.87, a yard 3.151; asks mean 2.80, 1 in 100 4.92, dearest 5.62, 21 cars at most
+# tick-cost-full-junction-main
+TICK a full junction of the main road, her at the corner: whole mean 1.34, 1 in 100 1.98, dearest 2.29, a yard 2.969
+TICK a full junction of ordinary streets, her at the corner: whole mean 1.32, 1 in 100 1.99, dearest 2.23, a yard 2.780
+TICK a full junction of the main road, her walking over: whole mean 2.52, 1 in 100 6.01, dearest 6.61, a yard 3.014
+TICK a full junction of ordinary streets, her walking over: whole mean 2.51, 1 in 100 6.42, dearest 7.06, a yard 2.766

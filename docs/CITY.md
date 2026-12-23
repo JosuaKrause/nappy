@@ -141,8 +141,8 @@ and decided before a tile is laid — see `CityGenerator._assign_street_kinds`.
 
 | Kind | How many | What it is |
 | --- | --- | --- |
-| `ORDINARY` | everything else | Two lanes, a zebra at every junction with a carriageway on the far side, and traffic that gives way to somebody standing at the kerb. Where the far side is a precinct there is no carriageway to zebra: the street ends at the precinct's edge instead, a T rather than a crossroads. |
-| `MAIN` | **one**, north to south | The spine. Five times the traffic, signalled at every junction, and **it does not give way**: what stops it is the light. Every crossing at one of its junctions — the side street's two arms as well as its own — is two dotted lines rather than a zebra, because one light governs all four and a zebra on any of them is a promise the traffic there does not make. `CityMap.main_road_corridor()`. |
+| `ORDINARY` | everything else | Two lanes, a zebra at every junction with a carriageway on the far side, and traffic that gives way to somebody who wants to cross there (docs/MECHANICS.md, "The zebra is a negotiation"). Where the far side is a precinct there is no carriageway to zebra: the street ends at the precinct's edge instead, a T rather than a crossroads. |
+| `MAIN` | **one**, north to south | The spine. Five times the traffic, signalled at every junction, and **what drives along it does not give way**: what stops it is the light (what turns onto it does, `docs/MECHANICS.md`). Every crossing at one of its junctions — the side street's two arms as well as its own — is two dotted lines rather than a zebra, because one light governs all four and a zebra on any of them is a promise the traffic there does not make. `CityMap.main_road_corridor()`. |
 | `PEDESTRIAN` | **two stretches of three blocks** | A retail precinct: paving frontage to frontage, no kerb, no cars, the busiest pavement in the city, and the best ground outside a park to bring a meter down on. `CityMap.precinct_stretches()`. |
 
 **With one kind of street the only route question is *which way*; with three it is also *which
@@ -1029,8 +1029,14 @@ a shut street is the street with nobody on it, and that is legible from a block 
   `GroundLayers.ROUTE_KERB_TINT_ALPHA`). The tint marks the whole street the day's route tree runs
   along, both kerb lines, from intersection to intersection (`Corridor.depth() == 0`) — never a
   street the tree only crosses at a junction, since a junction cell belongs to no street segment
-  (`StreetNetwork.segment_containing`). In the escape it marks the streets the two chains run
-  through. Both are one tint, `City.tint_the_route()`, asking the walk it is handed which kerbs it
+  (`StreetNetwork.segment_containing`). **One case ends short of the street's end, on trial**
+  (inbox #2690 in azure-sparrow, `ArchwayTintEnd`): a route to a courtyard turns off its street at
+  the court's archway, and where no route walks on past it, the yellow runs from the end the route leaves
+  toward home to the archway's far jamb, so the opening itself has yellow before it, on both curb
+  lines, and the rest of the street is plain. A route that walks past the archway keeps the street
+  whole, and so does a second one that turns in from the other end. A way to a park never ends
+  partway along a street (below), so nothing else is cut. In the escape the tint marks the streets
+  the two chains run through, whole. Both are one tint, `City.tint_the_route()`, asking the walk it is handed which kerbs it
   marks (`RouteSource.marks_the_kerb_at()`). **It is drawn on every day, day 1's included**
   ("The streets point the way on days 1 and 2"). The trial's question is whether a hint this quiet can stay
   below being noticed as one; alpha zero is the off switch the moment it cannot. "Planning-time
@@ -1596,7 +1602,7 @@ sentence one grain finer: *"on the side of the street where the path was chosen 
 can be bypassed should be possible."* A branch runs along one sidewalk of a street — the growth
 graph has no mid-block carriageway in it — and that sidewalk is what a row closing it has taken
 the line the day is pointing at, even where the street as a whole is still walkable and the kerb
-tint (which marks the whole street, not the one sidewalk) still reads as open. The far side
+tint (which marks both sidewalks, not the one) still reads as open. The far side
 staying open is not an answer to that; it is the ground she would have to have been sent down
 instead.
 
@@ -2780,7 +2786,7 @@ is loud, and the reason a park is quiet.
 
 - **Bodies are solid, and cars are lethal.** Walking into somebody displaces you both and startles
   them; stepping into the carriageway in front of a moving car ends the day; traffic gives way at a
-  zebra somebody is waiting at. **A contact deflects rather than blocking** — the separation is
+  zebra somebody wants to cross at. **A contact deflects rather than blocking** — the separation is
   resolved positionally, so nothing can ever be walked into and stuck on, because stopping her dead
   in a crowd would fight the one verb the game has. See docs/MECHANICS.md, "The street has
   physics", for the geometry and the traffic fairness contract.
@@ -2874,8 +2880,8 @@ throughout, because each car's own lane was legal.
 - **Of the cars that can go, nearest first, then right before left.** Distance alone leaves a
   symmetric arrival undecided; right-before-left alone deadlocks four cars in a ring. In that order
   there is at most one winner per box per frame, and a light overrides the whole negotiation where
-  there is one. A car waiting at its line for room beyond the box is no winner, so the crossing
-  street does not wait for it.
+  there is one. A car waiting at its line for room beyond the box is no winner, and neither is one that waits
+  for her at a crosswalk, before the junction or past it, so the crossing street does not wait for it.
 
 A collision stays possible because the commit rule is deliberate, and when it happens it
 **startles the cars it happened to** — loud where it happened, composing by addition like every

@@ -1,6 +1,6 @@
 // Where the risen water's edge stands on the sea wall: which cells of the south water's pattern hold it up, how the wall
-// squeezes them, and the swell that lifts and lowers them; and how a record keeps its height (`sea_wall_now.gdshader`
-// draws the one there is).
+// squeezes them, and the swell that lifts and lowers them; how high a splash stands over it; and how a record keeps its
+// height (`sea_wall_now.gdshader` draws the one there is).
 
 #include "res://assets/shaders/south_water_cells.gdshaderinc"
 
@@ -21,6 +21,10 @@ uniform float swell_share;
 uniform float swell_low;
 // A record of the edge holds a texel for every `column` pixels along the wall.
 uniform float column;
+// How high the splash stands over the edge at its tallest, in pixels of the wall: `splash_most` where the edge stands at
+// `ceiling`, less the lower it stands, and `splash_least` where it lies at the waterline.
+uniform float splash_most;
+uniform float splash_least;
 
 bool is_water(Cell cell) {
 	return cell.centroid.y * cell_size > foot - rise;
@@ -36,6 +40,13 @@ float swell(float x, float seconds) {
 float up_the_wall(float up, float lift) {
 	float height = up / squeeze;
 	return lift * height / sqrt(1.0 + height * height / (ceiling * ceiling));
+}
+
+// The tallest splash over an edge that stands at `height`: highest on the highest crest, and less to either side as the
+// edge falls.
+float splash_over(float height) {
+	float share = clamp(height / ceiling, 0.0, 1.0);
+	return mix(splash_least, splash_most, share * sqrt(share));
 }
 
 // A height on the wall in the two channels of eight bits a record keeps it in, as a share of `most`, and back.
