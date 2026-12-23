@@ -20,11 +20,11 @@ would be variation for each type as well (and maybe some animation sometimes, to
   offices.
 - Each kind of room has several looks, so that three kitchens over each other are not the same
   picture.
-- "maybe some animation sometimes": now and then something moves behind a window. It is a question
-  and a wish to see, not a fixed ask: it is shown as a clip before it goes in everywhere.
+- "maybe some animation sometimes": the entry busy-goose's (now and then something moves behind a
+  window), and no part of this one.
 (The assistant's reading, not the player's words.)
 
-**The newest word** (the playtest file is `docs/playtests/2026-12-22-sunny-walrus.md`). Of a clip of
+**Their word on the first rooms** (the playtest file is `docs/playtests/2026-12-22-sunny-walrus.md`). Of a clip of
 a house front of three floors and six windows a floor, in which four things move, asked "Do the four
 little movements stay?" (a television, curtains, a light that goes on, a cat's tail); its top row
 from the left was a bedroom whose curtains sway in a closed window, a kitchen with pans hung behind
@@ -48,6 +48,11 @@ again with the model a proper room first approach" (inbox #2633 in sunny-walrus)
 - They could not tell what the third column is (they guess a bathroom): it too is modelled first as a
   real room, as the kitchen is, and nothing is put there just so that it can be seen.
 (The assistant's reading, not the player's words.)
+
+**Their yes to the rooms** (the playtest file is `docs/playtests/2026-12-22-fluffy-chipmunk.md`), of
+the pictures of the four rooms modelled whole, direct quote: "rooms look good now" (inbox #2679 in
+fluffy-chipmunk). Read as: the rooms of pull request #2629 are accepted as drawn. What moves in them
+is the entry busy-goose's.
 
 **Context.** The rooms belong to the new house fronts, the entry sandy-penguin's (the city drawn and
 modelled at people's scale): their pictures are pull request #2606, and its step N puts them on the
