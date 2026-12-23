@@ -40,6 +40,8 @@ const EXEMPT: Dictionary[String, String] = {
 	"event_footprints._warning_sizes": "warning sizes, a pure function of the footprint tables",
 	"event_footprints._warning_guard": "the memo's guard for those sizes",
 	"entity_halo._shared_material": "the shared halo material, created on first use",
+	"lamp_shine._laid": "a lit lamp's shared material for its glass, created on first use",
+	"lamp_shine._added": "a lit lamp's shared material for its light, created on first use",
 	"mover._shared": "movers shared by their flags, a pure function of the flags",
 }
 
