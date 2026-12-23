@@ -156,7 +156,7 @@ func _two_stand_side_by_side(t: TestRunner) -> void:
 			t.check(is_equal_approx(first.y, one.y) and is_equal_approx(second.y, one.y), "neither stands farther out")
 		else:
 			t.check(is_equal_approx(first.x, one.x) and is_equal_approx(second.x, one.x), "neither stands farther back")
-			t.check(absf(first.y) + REACH < 20.0 and absf(second.y) + REACH < 20.0, "both are before the open back")
+			t.check(absf(first.y) < 20.0 and absf(second.y) < 20.0, "each stands before the open back")
 	var turns := doors[0]
 	t.check(turns.stands_at(REACH, 1, 2).x + REACH < leaf, "the front one is clear of the leaf of a door that turns")
 	var slides := doors[1]

@@ -47,7 +47,8 @@ TRAVELS = told("SLIDE_TAKES") if VAN else 0.0  # how long it is on its way
 THROUGH = told("SLIDE_TAKES") if VAN else told("THROUGH_AFTER")  # he is through it so long after it starts to open
 SHUTS = told("SHUTS_AFTER")  # and it starts to shut so long after he is outside, or back in
 REACH = 9.0  # how far a man reaches round his feet
-SIDE_BY = 2 * REACH + told("CLEAR")  # from one man to the other, of two who stand before a door
+# from one man to the other, of two who stand before a door
+SIDE_BY = max(told("TWO_APART"), 2 * REACH + told("CLEAR"))
 OUT = 0.8  # when the driver is there, in seconds after the truck stands: as long as his arrival has him wait
 STANDS = -67.0  # where along the truck he stands, clear of the open leaf
 arrival.LAYOUT["arrival"]["second"]["after"] = arrival.LAYOUT["arrival"]["lead"]["after"] = OUT
@@ -161,13 +162,14 @@ class Car:
 
 
 def man(t):
-    """The policeman: at the door, his hand up for his second, his run down the street, and the way back."""
+    """The policeman: at the door, his hand up for his second from the picture he is first seen in, his run down the
+    street, and the way back."""
     out, sets_off, back = CAR["opens"] + THROUGH, SETS_OFF, CAR["back"]
     if t < out - 1e-6 or t >= back + THROUGH - 1e-6:
         return []
     turns = (sets_off + back) / 2
     if t < sets_off:
-        pose, (x, y) = ("stand_south" if t < out + 0.15 else "alert_south-west"), SPOT
+        pose, (x, y) = "alert_south-west", SPOT
     elif t < back:
         gone = (t - sets_off if t < turns else back - t) * RUN * 0.7071
         x, y = SPOT[0] - gone, SPOT[1] + gone * 0.643
@@ -183,13 +185,13 @@ def man(t):
 
 
 def two(t):
-    """The riot van's men: both are there in the same picture, side by side before the door, both hands go up, and both run."""
+    """The riot van's men: both are there in the same picture, side by side before the door with a hand up, and both run."""
     out, made = CAR["opens"] + THROUGH, []
     if t < out - 1e-6:
         return made
     for side in (-0.5, 0.5):
         x, y = SPOT[0] + SIDE_BY * side, SPOT[1]
-        pose = "stand_south" if t < out + 0.15 else "alert_south-west"
+        pose = "alert_south-west"
         if t >= SETS_OFF:
             gone = (t - SETS_OFF) * RUN
             pose = f"sprint_south-west_{math.floor(gone / STRIDE * 8) % 8}"

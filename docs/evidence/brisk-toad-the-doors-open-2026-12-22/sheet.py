@@ -4,20 +4,23 @@
 
 Run from the root of the repository. Each picture is the shut vehicle with the patch laid over it, as the game would draw it.
 `doors-side.png` has the view from the side, and last whoever gets out beside the open door, the riot van's two men side by
-side. `doors-ends.png` has the views heading down and up the screen: the fire truck and the police car
-with the doors of both sides, and the vans, which heading down let nobody be seen getting out, with the doors at their back,
-and whoever gets out there. In the fire truck two men sit in front until one of them stands outside. `--men` is where the
-arrival's `men.zip` is unpacked.
+side; the policemen have their hand up, as they get out. `doors-ends.png` has the views heading down and up the screen: the
+fire truck and the police car with the doors of both sides, and the vans, which heading down let nobody be seen getting out,
+with the doors at their back, and whoever gets out there. In the fire truck two men sit in front until one of them stands
+outside. `--men` is where the arrival's `men.zip` is unpacked.
 """
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 ROAD, GAP = (104, 101, 106), 4
-SIDE_BY = 19.0  # from one man to the other, of the riot van's two before its door (`VehicleDoor.stands_at()`)
+# from one man to the other, of the riot van's two before its door (`VehicleDoor.stands_at()`), read from the rule
+RULE = Path("src/events/data/vehicle_door.gd").read_text(encoding="utf-8")
+SIDE_BY = float(re.search(r"^const TWO_APART := ([\d.]+)$", RULE, re.MULTILINE)[1])
 # How far a man at its door in the side stands along the vehicle and out of its middle, and the rows of ground under that
 # middle; for a van also how far behind it he stands at its back, and the rows there.
 VEHICLES = {
@@ -39,7 +42,7 @@ class Sheet:
         self.places = json.loads((patches / "doors.json").read_text(encoding="utf-8"))
         x, y = json.loads((men / "report.json").read_text(encoding="utf-8"))["anchor"]["standing"]["front"]
         self.men = {"fire_truck": (opened(men / "standing_front_0.png"), x, y)}
-        self.other = (opened(Path("art/illustrated/policeman/stand_south.png")), 22, 43)
+        self.other = (opened(Path("art/illustrated/policeman/alert_south-west.png")), 22, 43)
 
     def vehicle(self, name: str, way: str, step: int, man: bool = False) -> Image.Image:
         told = json.loads((self.renders / name / "whole.json").read_text(encoding="utf-8"))[way]

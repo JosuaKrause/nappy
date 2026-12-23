@@ -7,10 +7,12 @@ was still open. It changes the order the record brisk-toad-leafy-hedgehog set; t
 look right. can they both appear at the same time?" and "also the door should close before they start running".
 
 **Built.**
-- **Two who get out of one door are outside in the same picture**, side by side before it and 1 px apart, and neither steps
-  aside. `VehicleDoor.stands_at()` takes which of how many; the wait for the second and the step aside are gone.
+- **Two who get out of one door are outside in the same picture**, side by side before it, and neither steps aside.
+  `VehicleDoor.stands_at()` takes which of how many; the wait for the second and the step aside are gone. They stand
+  28 px apart, feet to feet (`TWO_APART`), which keeps each one's raised hand, cap and arms off the other.
 - **The door shuts before anybody sets off**, for every vehicle, on hinges or sliding. It opens, they are there, it stands open
-  for 0.2 seconds, and it shuts (`shuts_after()`, `shut_by()`). The raised hand goes up as before and may be up while it shuts.
+  for 0.2 seconds, and it shuts (`shuts_after()`, `shut_by()`). The raised hand is up from the picture he is first seen in,
+  as in the game, and may be up while it shuts.
   Back in by the same order: it opens, they are in, it shuts, and only then the vehicle drives on.
 - The clips and sheets of `docs/evidence/brisk-toad-the-doors-open-2026-12-22/`, made again. **The game still draws no door.**
 
@@ -52,13 +54,17 @@ install checks the fairness contract of the man who gets out with these pixels i
 - 0.2 seconds from their being outside, or back in, until the door begins to shut, in place of 0.4. At 0.4 the fire truck's
   driver, who walks off a quarter of a second after he is there, would have to wait longer, and the arrival's whole sequence with
   him; at 0.2 his door is shut before he goes and nobody's times but the door's change.
-- The two stand 1 px apart along the side, about the middle of the opening, which is 24 px wide where they cover 37: each stands
-  half before the opening and half beside it. At the back they cover 37 px of an opening 45 wide. Today in the game they are
-  28 px apart; the install moves them.
+- The two stand 28 px apart about the middle of the opening, the distance the game puts between two who get out of one
+  vehicle, so the install moves neither along it. The raised hand reaches 17 px ahead of its man's feet, and at 23 px or less
+  one man's hand lies on the other's cap. The sliding door's opening is 24 px wide, so each has 7 of his 18 px before it
+  and the rest beside it; at the back they cover 46 px of an opening 45 wide.
 - That the door shuts first for every vehicle, the fire truck and the police car too, is read from "We should be consistent
   there" (inbox #2614 in merry-alpaca), as the queue's entry reads it.
 
 **Rejected.** The two one behind the other at the same place with the first stepping aside, which the player did not like. The
+two 1 px apart, each half before the sliding door's opening: the rear one's raised hand lay on the front one's cap, and
+the hand is the warning. Keeping them that close with the rear one raising his other hand, for which there is a picture: it
+turns him away from where both run, and in the game a man turns to her, so it would hold for one direction only. The
 door beginning to shut in the picture they stand outside: it would never be seen open with them before it. Holding the raised hand
 until the door is shut, which would add to the time before the run for nothing.
 

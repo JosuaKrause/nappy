@@ -18,7 +18,8 @@ extends RefCounted
 ## - **Where the vehicle hides that wall no door is seen** (`is_in_view()`): they come out from behind it, as long after as
 ##   through a door in view.
 ## - **Two who get out of one door are outside in the same picture, side by side before it** (`stands_at()`), and neither
-##   steps aside for the other *(inbox #2659 in silky-bison: "can they both appear at the same time?")*.
+##   steps aside for the other *(inbox #2659 in silky-bison: "can they both appear at the same time?")*. They stand
+##   `TWO_APART`, so that neither's raised hand, cap or arm lies on the other.
 ##
 ## **A van heading up or down the screen lets them out at its back.** Its sliding door is seen edge on there, where no opening
 ## can show; its two back doors show whole heading up, and heading down the van hides them.
@@ -49,8 +50,12 @@ const THROUGH_AFTER := 0.2
 const SHUTS_AFTER := 0.2
 ## How far a door in a side that turns stands open, in radians.
 const OPEN_ANGLE := deg_to_rad(70.0)
-## What stays free between a man and the vehicle, an open door's edge, or the man before him.
+## What stays free between a man and the vehicle, an open door's edge, or the man beside him.
 const CLEAR := 1.0
+## How far two who get out together stand from each other, feet to feet: the distance the game puts between two who get
+## out of one vehicle. A raised hand reaches far past its man's reach round his feet, and closer than this it can lie on the
+## other man's cap, which hides the warning it gives.
+const TWO_APART := 28.0
 
 var _way: Way
 var _wall: Wall
@@ -146,10 +151,10 @@ func is_outside(goes: Goes, seconds: float) -> bool:
 
 ## Where whoever comes through it stands, reaching `reach` round their feet: before the opening, and clear of the leaf of a
 ## door in a side that turns, which stands out at its front edge. `of` who get out together stand side by side along the
-## wall, `CLEAR` apart and about the place one alone would take; `place` says which of them, from 0, counted toward the nose
-## along a side and across the back.
+## wall, `TWO_APART` from each other (farther where `reach` needs it to keep `CLEAR` between them) and about the place one
+## alone would take; `place` says which of them, from 0, counted toward the nose along a side and across the back.
 func stands_at(reach: float, place: int = 0, of: int = 1) -> Vector2:
-	var apart := 2.0 * reach + CLEAR
+	var apart := maxf(TWO_APART, 2.0 * reach + CLEAR)
 	var across := apart * float(of - 1)
 	var aside := apart * float(place) - across * 0.5
 	var out := _off + _proud + reach + CLEAR

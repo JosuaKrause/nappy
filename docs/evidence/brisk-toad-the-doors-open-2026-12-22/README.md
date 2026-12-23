@@ -13,7 +13,8 @@ same time?" and "also the door should close before they start running" (inbox #2
 **Claim.** The fire truck, the police car, the riot van and the unmarked van each open the door somebody comes out through, at the size of
 the people. In the firefighters' arrival the one man who gets out toward the viewer sits behind his open door until the picture in which he
 stands outside; the others get out behind the truck and need no door. The riot van's two men are there in the same picture, side by
-side. Each door is shut before anybody runs or walks off. The clips take the doors' times from `src/events/data/vehicle_door.gd`.
+side. A policeman has his hand up from the picture he is first seen in until he runs, a second later. Each door is shut before
+anybody runs or walks off. The clips take the doors' times from `src/events/data/vehicle_door.gd`.
 **Limits.** Nothing here is in the game. The vehicles, their doors and the men are laid over pictures of the running game by a script.
 Daylight only. Nothing measures how it plays.
 
@@ -23,8 +24,8 @@ Daylight only. Nothing measures how it plays.
 | `arrives-1.webp`, `arrives-2.webp` | The whole arrival, 11.3 seconds in two files, at the size on screen |
 | `police-car.webp` | The police car stops, lets its man out, he runs to her and back, gets in, and it drives on; the size on screen |
 | `unmarked-van.webp` | The same with the unmarked van and its sliding door, the police car's man standing in for its own |
-| `riot-van.webp` | The riot van slides its door open, its two men are there together, raise their hands as the door shuts, and run; the size on screen |
-| `doors-side.png` | Each vehicle from the side, shut and open, the sliding doors on their way too, and whoever gets out beside the open door, the riot van's two men both; the size on screen and twice as large |
+| `riot-van.webp` | The riot van slides its door open, its two men are there together with a hand up, the door shuts, and they run; the size on screen |
+| `doors-side.png` | Each vehicle from the side, shut and open, the sliding doors on their way too, and whoever gets out beside the open door, the riot van's two men both, the policemen with their hand up; the size on screen and twice as large |
 | `doors-ends.png` | The same heading down and then up the screen: the fire truck and the police car with the doors of both sides, the vans with the doors at their back |
 | `patches.zip`, `doors.json` | The doors as the game would take them, and where each is laid |
 | `counted.json` | What they cost, by folder of `patches.zip` |
@@ -64,6 +65,8 @@ Daylight only. Nothing measures how it plays.
 - Heading up the screen a man in front of the open back doors hides about half of the opening.
 - The police car's door is 14 pixels wide and its man 18: beside the car, which stays 3.3 m long, he is large for it.
 - A man in front of an open door hides most of it.
+- The riot van's two stand 28 px apart, more than its sliding door's opening is wide (24 px), so each has 7 of his 18 px
+  before it.
 - Of the seated men one sees little: a helmet, a chin and a coat, cut by the window's edge and by the glare on the glass.
 - The long shadow stays the shut vehicle's: a leaf that stands out casts none of its own.
 - In `police-car.webp`, `unmarked-van.webp` and `riot-van.webp` the men's run and way back are laid by the script and not the game's.
