@@ -21,8 +21,7 @@ extends RefCounted
 ##
 ## **Met** is a live dog walker inside that view (`Tuning.VIEW_HALF_EXTENT` about the camera's centre).
 ## For each dog walker `walk()` says where she was when it came nearest, on the leg it was first seen
-## on (`OUT_ON_THREE`, `OUT_ELSEWHERE` or `HOME`), how near that was, whether she was still short of
-## lesson (3)'s street (the junction box before it, where its crosswalk is, is not yet that street) when it was first seen, and whether
+## on (`OUT_ON_THREE`, `OUT_ELSEWHERE` or `HOME`), how near that was, and whether
 ## the director sent it: created on a step that spent one of the moments she is owed
 ## (`EventManager.owed_ahead()`), rather than placed at dawn and streamed in.
 
@@ -53,8 +52,7 @@ static func seeds() -> Array[int]:
 		found.append(71717 + i * 91)
 	return found
 
-## Each dog walker met on the walk of `seed_value`, in the order first met: `{where, nearest, sent,
-## short_of_his_street}`;
+## Each dog walker met on the walk of `seed_value`, in the order first met: `{where, nearest, sent}`;
 ## empty with no route to walk. `watching`, when given, is called with the city's map and the route
 ## and answers the callable that is called with her position, her facing and the step's seconds before
 ## each step of the way out to the park (not the way home), for a suite that holds what a watcher asks
@@ -137,10 +135,8 @@ static func walk(t: TestRunner, seed_value: int, ahead := AS_IN_PLAY,
 				if not seen.has(key):
 					if not in_view:
 						continue
-					var tile := city.map().world_to_tile(her)
 					seen[key] = {"where": "", "nearest": INF, "phase": phase[0],
-							"sent": sent.has(key), "short_of_his_street": not route.is_on_lesson(
-									TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, tile)}
+							"sent": sent.has(key)}
 					met.append(seen[key])
 				var entry: Dictionary = seen[key]
 				var gap := instance.global_position.distance_to(her)

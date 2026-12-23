@@ -30,6 +30,8 @@ const ONCE_A_RUN := 1
 var _things: SeenThings
 var _candidate: SeenThing = null
 var _standing: SeenThing = null
+## The thing the last thought to cross for spoke for, while its leave to cross lasts (`sent_her_across()`); null for none.
+var _leave: SeenThing = null
 ## Her heading on the tick `asks()` was last called: it picks the arrow's drawing for a thing to cross for.
 var _heading := Vector2.DOWN
 ## Whether the standing thing's arrow has come off as untrue: it stays off until the next `shown()`.
@@ -48,6 +50,7 @@ func begin_walk(route: TutorialRoute) -> void:
 	_things.begin_walk(route)
 	_candidate = null
 	_standing = null
+	_leave = null
 	_came_off = false
 	_heading = Vector2.DOWN
 
@@ -114,16 +117,30 @@ func is_over(frame: HintFrame) -> bool:
 	_came_off = not _things.is_still_to_cross_for(_standing)
 	return _came_off
 
-## **Whether she crosses as the last thought about a thing told her to** (inbox #2393 in jolly-otter): on the carriageway of
+## **Whether she crosses as the last thought to cross told her to** (inbox #2393 in jolly-otter): on the carriageway of
 ## the street that thing stands on, headed for the far sidewalk. A thought that follows does not undo it: she is not told
-## to stay off the road she was told to cross (`UseZebraWatcher`).
+## to stay off the road she was told to cross (`UseZebraWatcher`). **The leave is for that one crossing**: it ends once she
+## is past the thing or has crossed once (`_end_the_leave()`), so a later step off the curb is her own. The thing walking
+## past her while she is on her way over does not end it.
 func sent_her_across(frame: HintFrame) -> bool:
-	return _standing != null and _standing.is_standing() and _standing.case() == SeenCase.Kind.CROSS \
-			and _standing.place().at(frame) == HerPlace.Kind.CROSSING_IT
+	_end_the_leave(frame)
+	return _leave != null and _leave.place().at(frame) == HerPlace.Kind.CROSSING_IT
+
+## Drops the leave to cross once she stands on the far sidewalk of its street, or, while she is not on her way over, once
+## its thing is gone or behind her. Asked every tick (`asks()`), and again where the leave is read, which `HintWatch`
+## does before it asks this watcher.
+func _end_the_leave(frame: HintFrame) -> void:
+	if _leave == null:
+		return
+	var place := _leave.place().at(frame)
+	if place == HerPlace.Kind.ACROSS_IT \
+			or (place == HerPlace.Kind.ON_HER_SIDE and (not _leave.is_standing() or _is_behind(_leave, frame))):
+		_leave = null
 
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
 	_heading = frame.heading()
+	_end_the_leave(frame)
 	_things.look(frame)
 	_candidate = _things.nearest()
 	return _candidate != null and not _holds(_candidate, frame)
@@ -146,6 +163,8 @@ func shown() -> void:
 	_came_off = false
 	if _standing != null:
 		_things.spend(_standing)
+		if _standing.case() == SeenCase.Kind.CROSS:
+			_leave = _standing
 
 ## Overrides HintWatcher.show_given_back.
 func show_given_back() -> void:
@@ -157,9 +176,12 @@ func show_given_back() -> void:
 func _holds(thing: SeenThing, frame: HintFrame) -> bool:
 	if not thing.is_standing():
 		return true
-	var to_it := thing.event().body_position() - frame.position()
-	if to_it.dot(thing.way()) < 0.0:
+	if _is_behind(thing, frame):
 		return true
 	if thing.case() != SeenCase.Kind.CROSS:
 		return thing.place().at(frame) == HerPlace.Kind.ACROSS_IT
 	return thing.place().at(frame) != HerPlace.Kind.ON_HER_SIDE
+
+## Whether `thing`, which stands, is behind her along the way it was sorted on.
+func _is_behind(thing: SeenThing, frame: HintFrame) -> bool:
+	return (thing.event().body_position() - frame.position()).dot(thing.way()) < 0.0

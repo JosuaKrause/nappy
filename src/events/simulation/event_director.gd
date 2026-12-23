@@ -1268,7 +1268,7 @@ func _send_the_lessons_dog_walker(delta: float, at: Vector2, heading: Vector2,
 func _down_the_lessons_street(def: EventDef, at: Vector2, view: VisibleView,
 		homeward: bool) -> PackedVector2Array:
 	var way := _tutorial.way_toward_her_along(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, at, homeward)
-	if way.size() < 2 or PendingWarning.furthest_out_of_sight_along(_map, def, at, way[0], way[0], view) == Vector2.INF:
+	if way.size() < 2 or not PendingWarning.may_stand_out_of_sight(_map, def, at, way[0], view):
 		return PackedVector2Array()
 	if homeward:
 		var centre := view.camera_view().get_center() \
