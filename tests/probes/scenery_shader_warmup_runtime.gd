@@ -62,9 +62,7 @@ func _run() -> void:
 	_finish()
 
 func _observe_boot(main: Node, ready_member: StringName, filename: String) -> Dictionary:
-	var probes_before_draw := main.get_node_or_null("HaloWarm") != null \
-			and main.get_node_or_null("WaterWarm") != null \
-			and main.get_node_or_null("SeaWallWarm") != null
+	var probes_before_draw := _every_probe_stands(main)
 	# The render loop's own frame, not `DrawnFrame.wait()`, on purpose: what this probe
 	# measures is the engine's warmup draw, which a forced frame would stand in for. Run it with its
 	# window in view.
@@ -72,9 +70,7 @@ func _observe_boot(main: Node, ready_member: StringName, filename: String) -> Di
 		await get_tree().process_frame
 	else:
 		await RenderingServer.frame_post_draw
-	var probes_during_draw := main.get_node_or_null("HaloWarm") != null \
-			and main.get_node_or_null("WaterWarm") != null \
-			and main.get_node_or_null("SeaWallWarm") != null
+	var probes_during_draw := _every_probe_stands(main)
 	while is_instance_valid(main) and main.get(ready_member) == null:
 		if Time.get_ticks_msec() - _started_msec > int(DEADLINE_SECONDS * 1000.0):
 			return {"complete": false, "reason": "deadline"}
@@ -93,6 +89,12 @@ func _observe_boot(main: Node, ready_member: StringName, filename: String) -> Di
 		"warm_nodes_present_at_frame_post_draw": probes_during_draw,
 		"frame": filename if DisplayServer.get_name() != "headless" else "",
 	}
+
+static func _every_probe_stands(main: Node) -> bool:
+	for probe: String in ["HaloWarm", "WaterWarm", "SeaWallWarm", "GreyWarm", "LampWarm0", "LampWarm1"]:
+		if main.get_node_or_null(probe) == null:
+			return false
+	return true
 
 func _finish() -> void:
 	_finished = true
