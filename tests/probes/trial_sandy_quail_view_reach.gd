@@ -15,18 +15,23 @@ extends RefCounted
 const STROLLER_SCENE := preload("res://scenes/player/stroller.tscn")
 const ROWS: Array[String] = ["dog_walker", "cyclist", "loose_dog", "charging_dog",
 		"policeman_giving_chase", "robber_giving_chase", "street_chase", "schoolchildren"]
-const TICKS := 90
+const TICKS := 150
 
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
-	for running: bool in [false, true]:
-		for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.RIGHT]:
-			await _walk(t, way, running)
-	for turn: Array in [[Vector2.RIGHT, Vector2.UP], [Vector2.RIGHT, Vector2.DOWN],
-			[Vector2.RIGHT, Vector2.LEFT], [Vector2.DOWN, Vector2.UP]]:
+	for up: float in [0.0, Stroller.CAMERA_LOOK_AHEAD_UP]:
+		print("LEAD UP %.0f px" % up)
+		for running: bool in [false, true]:
+			for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.RIGHT]:
+				await _walk(t, way, running, up)
+		for turn: Array in [[Vector2.RIGHT, Vector2.UP], [Vector2.DOWN, Vector2.UP]]:
+			var from: Vector2 = turn[0]
+			var to: Vector2 = turn[1]
+			await _turn(t, from, to, up)
+	for turn: Array in [[Vector2.RIGHT, Vector2.DOWN], [Vector2.RIGHT, Vector2.LEFT]]:
 		var from: Vector2 = turn[0]
 		var to: Vector2 = turn[1]
-		await _turn(t, from, to)
+		await _turn(t, from, to, Stroller.CAMERA_LOOK_AHEAD_UP)
 	for id in ROWS:
 		for way: Vector2 in [Vector2.DOWN, Vector2.UP]:
 			_box(id, way)
@@ -50,8 +55,9 @@ func _press(way: Vector2, running: bool) -> void:
 	else:
 		Input.action_release("run")
 
-func _walk(t: TestRunner, way: Vector2, running: bool) -> void:
+func _walk(t: TestRunner, way: Vector2, running: bool, up: float) -> void:
 	var stroller := _rig(t)
+	stroller.use_look_ahead_up(up)
 	_press(way, running)
 	for i in TICKS:
 		await t.get_tree().physics_frame
@@ -79,8 +85,9 @@ func _walk(t: TestRunner, way: Vector2, running: bool) -> void:
 	_press(Vector2.ZERO, false)
 	stroller.free()
 
-func _turn(t: TestRunner, from: Vector2, to: Vector2) -> void:
+func _turn(t: TestRunner, from: Vector2, to: Vector2, up: float) -> void:
 	var stroller := _rig(t)
+	stroller.use_look_ahead_up(up)
 	_press(from, false)
 	for i in TICKS:
 		await t.get_tree().physics_frame

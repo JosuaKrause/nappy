@@ -324,7 +324,7 @@ class FollowCamera:
 			var weight := clampf(tick * Stroller.CAMERA_LOOK_AHEAD_EASE, 0.0, 1.0)
 			# The further reach up the screen is eased once by itself, as the camera eases it.
 			var reach := Stroller.lead_for(facing) - Stroller.lead_for(facing, 0.0)
-			_up_reach = _up_reach.lerp(reach, weight)
+			_up_reach = _up_reach.lerp(reach, clampf(tick * Stroller.CAMERA_UP_REACH_EASE, 0.0, 1.0))
 			_offset = _offset.lerp(Stroller.lead_for(facing, 0.0) + _up_reach, weight)
 			var share := clampf(_smoothing * tick, 0.0, 1.0) if _smoothing > 0.0 else 1.0
 			_smoothed += (_place_behind(DRAWN_PLACE_LAG_TICKS) - _smoothed) * share
