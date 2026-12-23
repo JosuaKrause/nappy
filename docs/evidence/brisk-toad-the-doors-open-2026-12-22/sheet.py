@@ -3,21 +3,24 @@
     uv run python sheet.py --renders DIR --patches DIR --men DIR --out DIR
 
 Run from the root of the repository. Each picture is the shut vehicle with the patch laid over it, as the game would draw it.
-`doors-side.png` has the view from the side, and last whoever gets out beside the open door, of the riot van's two men the second
-as the first has stepped aside. `doors-ends.png` has the views heading down and up the screen: the fire truck and the police car
-with the doors of both sides, and the vans, which heading down let nobody be seen getting out, with the doors at their back,
-and whoever gets out there. In the fire truck two men sit in front until one of them stands outside. `--men` is where the
-arrival's `men.zip` is unpacked.
+`doors-side.png` has the view from the side, and last whoever gets out beside the open door, the riot van's two men side by
+side; the policemen have their hand up, as they get out. `doors-ends.png` has the views heading down and up the screen: the
+fire truck and the police car with the doors of both sides, and the vans, which heading down let nobody be seen getting out,
+with the doors at their back, and whoever gets out there. In the fire truck two men sit in front until one of them stands
+outside. `--men` is where the arrival's `men.zip` is unpacked.
 """
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 ROAD, GAP = (104, 101, 106), 4
-ASIDE = "alert_south-west", 19.0  # the first of two men as the second is there, and how far he has stepped
+# from one man to the other, of the riot van's two before its door (`VehicleDoor.stands_at()`), read from the rule
+RULE = Path("src/events/data/vehicle_door.gd").read_text(encoding="utf-8")
+SIDE_BY = float(re.search(r"^const TWO_APART := ([\d.]+)$", RULE, re.MULTILINE)[1])
 # How far a man at its door in the side stands along the vehicle and out of its middle, and the rows of ground under that
 # middle; for a van also how far behind it he stands at its back, and the rows there.
 VEHICLES = {
@@ -39,7 +42,7 @@ class Sheet:
         self.places = json.loads((patches / "doors.json").read_text(encoding="utf-8"))
         x, y = json.loads((men / "report.json").read_text(encoding="utf-8"))["anchor"]["standing"]["front"]
         self.men = {"fire_truck": (opened(men / "standing_front_0.png"), x, y)}
-        self.other = (opened(Path("art/illustrated/policeman/stand_south.png")), 22, 43)
+        self.other = (opened(Path("art/illustrated/policeman/alert_south-west.png")), 22, 43)
 
     def vehicle(self, name: str, way: str, step: int, man: bool = False) -> Image.Image:
         told = json.loads((self.renders / name / "whole.json").read_text(encoding="utf-8"))[way]
@@ -61,12 +64,8 @@ class Sheet:
                 along, (out, middle) = 0.0, back
             him, x, y = self.men.get(name, self.other)
             feet = made.width / 2 - along, told["shut"][1] - middle + out * 0.643
-            page.alpha_composite(him, (round(feet[0] - x), round(feet[1] - y)))
-            if name == "riot_van":
-                pose, far = ASIDE
-                aside, down = (far * 0.7071, far * 0.7071 * 0.643) if way == "north" else (far, 0.0)
-                first = opened(Path(f"art/illustrated/policeman/{pose}.png"))
-                page.alpha_composite(first, (round(feet[0] - aside - x), round(feet[1] + down - y)))
+            for side in (-0.5, 0.5) if name == "riot_van" else (0.0,):
+                page.alpha_composite(him, (round(feet[0] + SIDE_BY * side - x), round(feet[1] - y)))
         return page
 
     def row(self, name: str, ways: tuple[str, ...]) -> list[Image.Image]:
