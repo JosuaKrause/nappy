@@ -206,10 +206,9 @@ func offers_for(def: EventDef, side: int = -1) -> Dictionary:
 ## question, since the wall band has a gradient, and so is whether a wall is one by cost, since two
 ## rows alike in everything else can still disagree about the rim.
 ##
-## **No row that stands only in alleys stands in one she has to walk down**
-## (`EventDef.stands_only_in_alleys()`: the robber and the mouse). An alley the day's corridor runs
-## through is ground she has no way around, and a robbery has no telegraph she could see coming: a
-## risk with no warning is only fair on ground she chose to enter.
+## **No row that stands only in alleys stands in one she has to walk down**, and nothing here has to
+## refuse it: no route goes through an alley (`RouteTree`), so every alley is ground she chooses to
+## enter, which is where a risk with no telegraph she could see coming, a robbery, is fair.
 ##
 ## With no corridor, or for a row the day does not place for a role
 ## (`GameEnums.BlockerRole.NONE`), the answer is `offers_for()`'s.
@@ -222,10 +221,7 @@ func offers_for_role(def: EventDef, role: GameEnums.BlockerRole) -> Dictionary:
 	if not _role_offers.has(question):
 		var offers := {}
 		var open := offers_for(def)
-		var only_in_alleys := def.stands_only_in_alleys()
 		for tile: Vector2i in open:
-			if only_in_alleys and _corridor.depth(tile) == 0:
-				continue
 			var times := _times_for_role(tile, role, def.ends_the_day(), by_cost)
 			if times > 0:
 				offers[tile] = int(open[tile]) * times
@@ -245,8 +241,6 @@ func offers_for_role_at(def: EventDef, role: GameEnums.BlockerRole, tile: Vector
 		return false
 	if _corridor == null or role == GameEnums.BlockerRole.NONE:
 		return true
-	if def.stands_only_in_alleys() and _corridor.depth(tile) == 0:
-		return false
 	return _times_for_role(tile, role, def.ends_the_day(), is_a_wall_by_cost(def)) > 0
 
 # ------------------------------------------------------------------ the scan ---

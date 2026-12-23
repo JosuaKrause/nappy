@@ -14,7 +14,7 @@ extends RefCounted
 const PEOPLE: Array[String] = ["neighbor", "homeless_yeller", "dog_walker", "schoolchildren",
 		"street_chase", "chatting_mother", "busker", "leaf_blower", "poster_crew", "poster_crew_square",
 		"cafe_tables", "market_stall", "food_cart", "construction", "repair_van", "protest",
-		"checkpoint_post", "cyclist", "firefight", "alley_robbery", "door_guard", "masked_pursuer"]
+		"cyclist", "firefight", "alley_robbery", "door_guard", "masked_pursuer"]
 const STROLLER_SCENE := preload("res://scenes/player/stroller.tscn")
 const FROM := 110.0
 const SECONDS := 4.0

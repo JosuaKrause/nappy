@@ -231,7 +231,7 @@ static func _mark_the_spine(image: Image, map: CityMap) -> void:
 ##
 ## **Cells rather than a stroke down the middle of every street, since M69.** A tree made of whole
 ## streets could only ever be drawn as one; a tree grown on `ReachabilityGrid` cells can cut a
-## corner through a park or take an alley, and the picture has to be able to show exactly that
+## corner over a square and end at one cell of a park, and the picture has to be able to show exactly that
 ## ground rather than the two-tile-wide street it happens to run beside. `RouteTree.cells()` is the
 ## whole of the tree's footprint, so this is every one of them filled at cell size.
 ##

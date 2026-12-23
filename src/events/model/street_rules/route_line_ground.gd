@@ -144,7 +144,7 @@ class _Reading extends RefCounted:
 	func _init(of_version: int) -> void:
 		version = of_version
 
-## One opening a route runs through next to a piece: an alley's mouth, a park cut, the end cell of a
+## One opening a route runs through next to a piece: a square's cut, a courtyard's archway, the end cell of a
 ## route to a park.
 class _Mouth extends RefCounted:
 	var tiles: Array[Vector2i] = []
@@ -478,7 +478,7 @@ func _a_beat_stands_on(street: StreetNetwork.Segment, standing: Array[EventPlan]
 ## ground: a few dozen boxes, its own facts about the routes. **A box is a piece only where she
 ## crosses it**: a route cell stands in it (`_is_a_crossing()`). The corridor's list
 ## (`Corridor.route_junctions()`) also names the far end of every street on the tree, which a route can
-## leave by an alley or a park cut before it gets there, or end beside; such a box is guarded by
+## leave by a square's cut or an archway before it gets there, or end beside; such a box is guarded by
 ## nothing here, since her line joins the arm's far end to the mouth without it. The home street's two
 ## boxes are pieces whether or not a route crosses one, since her line starts on that street.
 func _route_pieces() -> Array[_Piece]:
@@ -524,8 +524,8 @@ func _is_a_crossing(junction: Vector2i, home: StreetNetwork.Segment) -> bool:
 ## each route street's walked bands, by its key (`Corridor.walked_sidewalks()`); the home street
 ## (`home`, null for none) has both its sidewalks walked, since she leaves the door onto it with
 ## no route drawn down either. **A route street's arm is the part of its walked sidewalks that
-## runs on from the box** (`_joined_part()`): where the route leaves the street by an alley or a park
-## cut, the arm ends, and the stretch past it, which she never walks, is no ground of her line. A
+## runs on from the box** (`_joined_part()`): where the route leaves the street by a square's cut
+## or an archway, the arm ends, and the stretch past it, which she never walks, is no ground of her line. A
 ## route street no walked cell of which touches the box is no arm of it; every sidewalk of a street
 ## that is not joined to the box, another route's included, is the sidewalk across from the arm's.
 func _piece_at(junction: Vector2i, walked: Dictionary, home: StreetNetwork.Segment) -> _Piece:

@@ -100,7 +100,7 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 ## before the row is accepted and never repaired after — each row in turn is asked whether the day
 ## it is joining still has a line along every walked sidewalk.
 ##
-## **Only a street has sidewalks.** Where a route's cells stand on an alley, a park cut or a square
+## **Only a street has sidewalks.** Where a route's cells stand on a square or a courtyard's archway
 ## there is no band to walk along and no two ends to walk between, so the rule says nothing about
 ## that ground rather than inventing an answer for it — a row there is answered by the route's
 ## ground rule (`RouteGroundRule`) and by the line rule where the ground opens off a route's box or

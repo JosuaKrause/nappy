@@ -38,7 +38,7 @@ const PULSE_MEAN := 0.625
 const _SCENERY: Array[String] = ["burnt_shell", "poster_crew", "poster_crew_square"]
 ## Ids priced through their own capture rather than a field — see the **balance** skill,
 ## "Two short lists hold every row that is allowed to be free."
-const _DETAINERS: Array[String] = ["chatting_mother", "checkpoint_hut", "checkpoint_post"]
+const _DETAINERS: Array[String] = ["chatting_mother", "checkpoint_hut"]
 
 func run(t: TestRunner) -> void:
 	print("\n== walk-beside net rate, at inner_radius, averaged over the pulse ==")

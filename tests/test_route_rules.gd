@@ -28,7 +28,7 @@ extends RefCounted
 ##   refused, and the same barricade on the same alley four tiles beside the route stands; an
 ##   abduction, whose 22px body stops short of the route a tile away and whose 54px lethal inner
 ##   disc reaches it, standing there is refused; a dog walker, who has no body and is passed by
-##   crossing, stands on the route itself, and so does a region door's post, whose body does not
+##   crossing, stands on the route itself, and so does a region door's hut, whose body does not
 ##   block the way.
 ## - **The route's ground, at her line:** a man shouting, who has no body, pacing the alley four
 ##   tiles beside the route, covers the route's tiles with his lens and is refused; pacing the far
@@ -369,10 +369,10 @@ func _test_a_body_on_a_routes_ground_off_the_streets_is_refused(t: TestRunner) -
 	t.check(not walker.obstructs() and not walker.counts_against_the_line(),
 			"the dog walker has no body and is passed by crossing")
 	t.check(rule.allows(walker, on_it, NONE, NONE), "a row with no body stands on the route itself")
-	var door := _standing(map, "checkpoint_post", on_it)
+	var door := _standing(map, "checkpoint_hut", on_it)
 	door.stand_as_a_door()
 	t.check(door.blocking_radius() >= Tuning.TILE_SIZE * 0.5 and not door.obstructs(),
-			"a region door's post has a body that covers its own tile and does not block the way")
+			"a region door's hut has a body that covers its own tile and does not block the way")
 	t.check(rule.allows(door, on_it, NONE, NONE),
 			"a region door's body on the route's alley stands: she walks through a door")
 

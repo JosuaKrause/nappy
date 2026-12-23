@@ -72,7 +72,7 @@ const CHARGER_REACH := 1.25
 ## every pram: 48px clears her own body's 14px stand-off and the widest the pram has reached ahead
 ## of her, and starts the inspection while she is still walking up. See `HoldSpec.past_its_edge()`.
 const CHECKPOINT_DETAIN_REACH := 48.0
-## Seconds a `checkpoint_hut`/`checkpoint_post` detention holds her. Short rather than heavier than
+## Seconds a `checkpoint_hut` detention holds her. Short rather than heavier than
 ## `chatting_mother`'s 5s: a toll paid at every crossing of a region wall has to stay cheap to
 ## repeat, where a conversation is spent once. See `HoldSpec.detains_for()`.
 const CHECKPOINT_DETAIN_SECONDS := 2.0
@@ -506,7 +506,6 @@ func _build() -> Array[EventDef]:
 		_closing_roadblock(),
 		_checkpoint_hut(),
 		_checkpoint_gate(),
-		_checkpoint_post(),
 		_door_guard(),
 
 		# Act III - vans.
@@ -743,16 +742,13 @@ func _cat_dash() -> EventDef:
 ## she walks into range of it.
 ##
 ## **`MAP`, not `AHEAD_OF_PLAYER`.** `_cat_dash` needs the director because a road tile picked at
-## dawn could be anywhere and she may never cross it; alleys are rare, and one she is routed through
-## she is about to walk down. Placing it on the tile itself lets `EventScheduler._refuses_required_
-## alleys` reach it: that check is stated over `def.ground_kinds() == [ALLEY]` rather than over
-## `alley_robbery`'s id, so a required alley (one the day's corridor runs down with no way round)
-## never offers one; only an alley she chose to detour into can.
+## dawn could be anywhere and she may never cross it; an alley she
+## turns into is ground she is about to walk down. No route goes through an alley (`RouteTree`), so
+## every one she meets the mouse in is one she chose.
 ##
 ## **Days and cap, derived from the cat's.** The first and last day are left at their defaults (1,
 ## and none), as `_cat_dash` leaves them: everyday background texture. The cap is half of
-## the cat's 8; an `ALLEY` tile is scarcer than every `ROAD` and `CROSSING` tile a cat may cross,
-## and `EventDef.stands_only_in_alleys()` narrows the pool further.
+## the cat's 8; an `ALLEY` tile is scarcer than every `ROAD` and `CROSSING` tile a cat may cross.
 ##
 ## **Lower intensity than the cat's 17, because it is a startle rather than a threat**: 9, roughly
 ## half, on the same 4:1 outer:inner ratio scaled down to the alley's smaller stage (60:15). The
@@ -2258,7 +2254,7 @@ func _curfew_announce() -> EventDef:
 ## the road with its body and costs nothing to walk beside, while the guard posted at it warns her with his
 ## raised hand and catches her if she walks on into his charge. A region wall stands as hard seals
 ## of this row (`RegionPlanner._WALL_DEF_ID`), so a wall's bands cost nothing either; a door's own
-## structures (`checkpoint_hut`, `checkpoint_gate`, `checkpoint_post`) keep their rates. The row
+## structures (`checkpoint_hut`, `checkpoint_gate`) keep their rates. The row
 ## keeps its radii: outer radius is what the hunting guard's notice may not reach past and what the
 ## `SOON` mark over her is drawn out to. The resistance's checkpoint task ("Don't go around it this
 ## time. Go through") is priced by the body and by the guard.
@@ -3195,14 +3191,13 @@ func _collapsed_frontage() -> EventDef:
 	return row.build()
 
 # ------------------------------------------------------ the region door's own structure ---
-# Three bodies `RegionPlanner` stands at every open crossing of today's region wall, from
-# `Tuning.REGION_WALL_FIRST_DAY`: a hut on each sidewalk and a gate over the road at a street door,
-# a single guard at each mouth of an alley door. All three are `SCRIPTED`, `scripted_day 0`, like
-# the seal pictures above: the ordinary catalogue roll never schedules one, and
-# `RegionPlanner.plan_day` places each fresh every morning at the door geometry decides. See
-# docs/CITY.md, "Regions and the wall", and docs/EVENTS.md, "Checkpoints".
+# The bodies `RegionPlanner` stands at every open crossing of today's region wall, from
+# `Tuning.REGION_WALL_FIRST_DAY`: a hut on each sidewalk and a gate over the road. Both rows are
+# `SCRIPTED`, `scripted_day 0`, like the seal pictures above: the ordinary catalogue roll never
+# schedules one, and `RegionPlanner.plan_day` places each fresh every morning at the door geometry
+# decides. See docs/CITY.md, "Regions and the wall", and docs/EVENTS.md, "Checkpoints".
 #
-# All three count as one barrier (`FieldSpec.as_one_barrier()`), as does the `roadblock` the wall stands as: a door is one
+# A door's bodies count as one barrier (`FieldSpec.as_one_barrier()`), as does the `roadblock` the wall stands as: a door is one
 # thing to walk through however many bodies it is built from, and where a door and a wall meet at a
 # corner their fields are one barrier rather than five. See `FieldSpec.as_one_barrier()`.
 
@@ -3294,26 +3289,6 @@ func _checkpoint_gate() -> EventDef:
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
-## The alley half of a door: a single guard where a through-alley crosses a region boundary,
-## standing in for the hut and gate a full street gets; the alley is one lane wide, so one body
-## covers its whole 64px mouth. Detains exactly like `checkpoint_hut`, with the same numbers and the
-## same `HoldSpec.detains_again()`, because the toll is the crossing itself, not the width of the street it stands
-## on.
-func _checkpoint_post() -> EventDef:
-	var row := _draft("checkpoint_post")
-	row.scripted_on(0, 2)
-	row.look(LookSpec.of(EventDef.Look.CHECKPOINT_POST).hiding_in_its_hold())
-	row.body(BodySpec.solid(GroundShape.point(32.0)).walked_through().parked())
-	row.field(FieldSpec.of(4.0, 84.0, 98.0).as_one_barrier())
-	row.warning(WarningSpec.lasting(1.0))
-	row.hold(HoldSpec.for_seconds(CHECKPOINT_DETAIN_SECONDS)
-			.from(CHECKPOINT_DETAIN_REACH)
-			.again())
-	# **Thought**: a district door has its own thought and its own warning (inbox #2066 in
-	# velvet-kestrel).
-	row.thought(ThoughtSpec.none().called(&"post"))
-	return row.build()
-
 ## The guard a door sets on her when she walks across its line and stays. Not
 ## going through the checkpoint is a clear unlawful thing, independent of the resistance: one guard
 ## is enough. Nothing places it but `CheckpointController._set_a_guard_on_her()`: `SCRIPTED` on day 0
@@ -3334,10 +3309,9 @@ func _checkpoint_post() -> EventDef:
 ## **He charges at once** (`PursuitSpec.Start.CHARGES_AT_ONCE`): his warning came before he was set
 ## on her. From the frame she crosses the door's line, the guard at the hut across the road from her
 ## (the nearer hut's, where that hand would not be all in her sight; `CheckpointController`)
-## raises his hand (`EventInstance.is_its_guard_warning()` is then true), or an alley post's guard;
-## back across before his warning (`ChargerTiming.warning()`) has run, nobody comes, and still
-## across once it has, this man steps out of that hut or post and charges from his first frame
-## (inbox #788 in minty-lemur). The answer is the warning, go back or go on running, which
+## raises his hand (`EventInstance.is_its_guard_warning()` is then true); back across before his
+## warning (`ChargerTiming.warning()`) has run, nobody comes, and still across once it has, this man
+## steps out of that hut and charges from his first frame (inbox #788 in minty-lemur). The answer is the warning, go back or go on running, which
 ## `tests/test_checkpoints.gd` walks.
 func _door_guard() -> EventDef:
 	var row := _draft("door_guard")
