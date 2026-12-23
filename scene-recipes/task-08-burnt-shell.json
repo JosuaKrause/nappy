@@ -11,7 +11,7 @@
     "parent": "mother",
     "player": {"at":"start","facing":"east"},
     "task": {"mark":"mark"},
-    "posters": [{"at":[3376,2514],"kind":"leader"},{"at":[3472,2514],"kind":"leader"}],
+    "posters": [{"at":[3376,2514],"kind":"leader"},{"at":[3536,2514],"kind":"leader"}],
     "actors": [
       {"name":"car_1","kind":"car","at":[3824,2601.64],"direction":"north","speed":171.45},
       {"name":"walker_1","kind":"walker","at":[3837.12,2506],"direction":"west","speed":51.7306},

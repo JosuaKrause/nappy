@@ -140,7 +140,7 @@ func _test_a_front_behind_houses_of_several_heights_shows_what_each_leaves(t: Te
 		for bay in 6:
 			for level in 3:
 				var cell := Vector2i(bay, level)
-				# The open ground floor has a door or bare brick as well as windows.
+				# The open ground floor has a door as well as windows.
 				if level == 0 and bay >= 4:
 					continue
 				if windows.has(cell) != (level >= first_floor[bay]) or burns.has(cell) != windows.has(cell):

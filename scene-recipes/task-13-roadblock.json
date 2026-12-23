@@ -13,9 +13,7 @@
     "task": {"mark":"mark"},
     "events": [{"name":"roadblock","row":"roadblock","at":[3226,2880]}],
     "posters": [
-      {"at":[3344,3138],"kind":"leader"},
       {"at":[3376,3138],"kind":"leader"},
-      {"at":[3504,3138],"kind":"leader"},
       {"at":[3536,3138],"kind":"leader"},
       {"at":[3600,3138],"kind":"leader"}
     ],

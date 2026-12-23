@@ -11,7 +11,7 @@
     "parent": "mother",
     "player": {"at":"start","facing":"east"},
     "task": {},
-    "posters": [{"at":[4848,1266],"kind":"rules"}],
+    "posters": [{"at":[4816,1266],"kind":"rules"}],
     "actors": [
       {"name":"walker_1","kind":"walker","at":[4554.21,1258],"direction":"east","speed":60.0558},
       {"name":"walker_2","kind":"walker","at":[4412.82,1310],"direction":"east","speed":56.8709},

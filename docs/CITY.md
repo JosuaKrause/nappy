@@ -3072,10 +3072,8 @@ Top-down camera with a fake vertical extrusion:
     is a commercial front's way in and the portico a public building's; a commercial front of two floors or more with an odd bay has
     a house's door in it, to the homes over the shops. Her block has her own door, and the power station draws
     its own. The door keeps off the corners where there is a choice, and may stand under a fire escape's landing.
-  - **Every other free bay of a ground floor is bare brick with no window** (`Building._is_bare_brick()`), so that a crew has
-    wall to paste on: the player wants more posters (busy-quail) and none on a house's window (inbox #2412 in woolly-hedgehog). None
-    on the home block, where nobody pastes. **A house of one floor gives up one window at most**, and none where it has only the
-    one, since those are all the windows it has. Both are picks, open to the player's overturn.
+  - **Every bay with nothing else in it has its window**, and none gives way to the posters *(the player: "all the windows
+    stay and posters only go in the gaps", inbox #2651)*.
 - **A column with another building directly south of it has no ground floor** — no shop, blank
   wall, door, portico or fire escape — since every rule above only ever describes ground
   she can actually stand on. The building standing there instead draws its own roof up that wall, in its
@@ -3139,8 +3137,9 @@ Top-down camera with a fake vertical extrusion:
   makes. The ordinary front-and-back case (two genuinely separate buildings) keeps the one line between the two
   and each its own colour.
 - **Posters go on the bare brick between a ground floor's windows and on its shops, and nowhere else** (`PosterWalls`,
-  `Building.sheet_places()`): side by side along every bare stretch, up to four between two windows, four on a shop that is
-  shut or boarded up, two on an open one's glass; never on a house's window or a door (inbox #2412 in woolly-hedgehog). A place
+  `Building.sheet_places()`): one in the gap between two windows, side by side where a stretch is wider, one over the boards of a window that is
+  boarded up today (inbox #2651: "you can place posters on boarded up windows / doors"), four on a shop that is
+  shut or boarded up, two on an open one's glass; never on a window with glass or a door in use (inbox #2412 in woolly-hedgehog). A place
   carries one only if the sidewalk tile in front of it is the north sidewalk of an east-west
   street (the front is a lot's south face, the one face the city draws), so a lot facing an
   alley or a park carries none, and neither does her home block or the power station. Nothing is
@@ -3149,11 +3148,11 @@ Top-down camera with a fake vertical extrusion:
   so many sheets are already up that first morning and each day's walls add to the last: two to
   four sheets on a worked wall in act II (the rules and the leader's portrait, the curfew sheet
   among them from day 6), whole walls of the dark uniform sheet from day 8, and from day 12 the
-  wanted notice and the portrait nearly everywhere. **From day 10 on the walls are pasted two sheets high**, front by
-  front, all of them by day 12 (`PosterWalls._is_two_high()`): the upper sheet shows the same notice as the one under it, belongs
-  to the same place and hangs out of her reach. An open shop's glass and the places of the resistance's signs stay one
-  high. The rates are set against what she sees along
-  her routes, no fewer sheets in a minute of walking than she passed on the walls of tile-wide windows
+  wanted notice and the portrait nearly everywhere. **From day 4 on the walls are pasted two sheets high**, front by
+  front, all of them by day 7 (`PosterWalls._is_two_high()`): the upper sheet shows the same notice as the one under it, belongs
+  to the same place and hangs out of her reach. An open shop's glass, a window's boards and the places of the resistance's signs stay one
+  high. The rates are read against what she sees along
+  her routes, the sheets in a minute of walking; the gaps are nearly all taken from day 8 on, which is what bounds them
   (`docs/evidence/polite-moose-poster-density-2026-12-22/`), and `tests/probes/merry_elk_poster_density.gd`
   prints that figure, and the last day's, for every city it reads; no test holds a density. A new sheet on an old one
   mostly covers it exactly; a quarter of the time the older one shows beneath, offset enough to

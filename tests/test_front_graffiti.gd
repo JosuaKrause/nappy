@@ -14,14 +14,14 @@ const FrontReads := preload("res://tests/front_reads.gd")
 const SheetsInTheRecord := preload("res://tests/sheets_in_the_record.gd")
 const UI := preload("res://tests/ui_screens.gd")
 
-const COLUMNS := 10
+const COLUMNS := 14
 const AT := Vector2(0.0, 256.0)
 
 func run(t: TestRunner) -> void:
 	await _test_a_front_draws_its_tags_round_its_sheets(t)
 	await _test_a_shop_takes_a_tag_on_what_it_shows(t)
 
-## A house of two floors in `district`, watched, in the tree.
+## A house of two floors in `district`, wide enough for signs in three gaps, watched, in the tree.
 func _front(t: TestRunner, district: GameEnums.BlockPurpose) -> Building:
 	var building := FrontReads.new_building()
 	building.position = AT

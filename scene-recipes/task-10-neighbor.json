@@ -12,12 +12,9 @@
     "player": {"at":"start","facing":"west"},
     "task": {"mark":"mark","neighbor":"neighbor"},
     "posters": [
-      {"at":[2768,5634],"kind":"uniform"},
       {"at":[2800,5634],"kind":"uniform"},
       {"at":[2864,5634],"kind":"uniform"},
-      {"at":[2896,5634],"kind":"uniform"},
-      {"at":[2992,5634],"kind":"uniform"},
-      {"at":[3024,5634],"kind":"uniform"}
+      {"at":[2896,5634],"kind":"uniform"}
     ],
     "actors": [
       {"name":"car_1","kind":"car","at":[2608,4431.84],"direction":"north","speed":180.4859},

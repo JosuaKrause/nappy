@@ -329,7 +329,7 @@ class _Front extends Building:
 				GameEnums.BlockPurpose.RESIDENTIAL, Building.TILE)
 		for i in count:
 			_drawn_places.append(SheetPlace.new(Vector2((i + 0.5) * Building.TILE, 0.0), CityKit.Ground.WALL,
-					i > 0 and i < count - 1))
+					0.0 if i > 0 and i < count - 1 else SheetPlace.NO_SIGN))
 
 	## Overrides Building.sheet_places.
 	func sheet_places() -> Array[SheetPlace]:

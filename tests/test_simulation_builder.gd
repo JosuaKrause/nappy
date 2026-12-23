@@ -303,21 +303,21 @@ func _test_the_dressed_day_pastes_the_walls(t: TestRunner) -> void:
 	_free(made)
 
 ## **The resistance's tags are counted on the dressed day's word, before the walls are dressed by
-## it**: a city of twelve fronts, far enough apart that each holds one of the run's places, stood over a run with three tasks done, draws no
+## it**: a city of twelve fronts, each wide enough for a gap between two windows and far enough apart to hold one of the run's places, stood over a run with three tasks done, draws no
 ## tag before its first dawn and twelve after it, four a task, which a count made after the walls
 ## were dressed would leave at none until the next dawn. The tags are read off what the fronts
 ## paint, each watched through a recording drawer.
 func _test_the_tags_are_counted_before_the_walls_are_dressed(t: TestRunner) -> void:
 	var map := StreetMap.full()
-	var fronts := _fronts(map, 6, 12)
+	var fronts := _fronts(map, 8, 12)
 	t.check(fronts.size() == 12, "the hand-drawn map has twelve fronts far apart (%d)" % fronts.size())
 	var buildings: Array[Building] = []
 	for front in fronts:
 		var building := FrontReads.new_building()
-		building.stand_on(Rect2i(), Vector2(6, 4) * Building.TILE, 0,
+		building.stand_on(Rect2i(), Vector2(8, 4) * Building.TILE, 0,
 				GameEnums.BlockPurpose.RESIDENTIAL, 2.0 * Building.TILE)
 		var face := map.tile_rect_to_world(Rect2i(front, Vector2i.ONE)).position
-		building.position = Vector2(face.x + 3.0 * Building.TILE, face.y)
+		building.position = Vector2(face.x + 4.0 * Building.TILE, face.y)
 		buildings.append(building)
 	var made := _city(t, null, null, false, buildings, map)
 	var run: RunState = made["run"]
@@ -339,12 +339,12 @@ func _test_the_tags_are_counted_before_the_walls_are_dressed(t: TestRunner) -> v
 func _test_the_walls_know_the_list_before_their_first_pasting(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var buildings: Array[Building] = []
-	for front in _fronts(map, 6, 12):
+	for front in _fronts(map, 8, 12):
 		var building := FrontReads.new_building()
-		building.stand_on(Rect2i(), Vector2(6, 4) * Building.TILE, 0,
+		building.stand_on(Rect2i(), Vector2(8, 4) * Building.TILE, 0,
 				GameEnums.BlockPurpose.RESIDENTIAL, 2.0 * Building.TILE)
 		var face := map.tile_rect_to_world(Rect2i(front, Vector2i.ONE)).position
-		building.position = Vector2(face.x + 3.0 * Building.TILE, face.y)
+		building.position = Vector2(face.x + 4.0 * Building.TILE, face.y)
 		buildings.append(building)
 	var made := _city(t, null, null, false, buildings, map)
 	var run: RunState = made["run"]

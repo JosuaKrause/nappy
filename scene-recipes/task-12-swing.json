@@ -12,15 +12,10 @@
     "player": {"at":"start","facing":"west"},
     "task": {"mark":"mark"},
     "posters": [
-      {"at":[1552,5010],"kind":"leader"},
       {"at":[1584,5010],"kind":"leader"},
       {"at":[1616,5010],"kind":"leader"},
-      {"at":[1744,5010],"kind":"rules"},
       {"at":[1776,5010],"kind":"rules"},
-      {"at":[1808,5010],"kind":"rules"},
       {"at":[2192,5010],"kind":"uniform"},
-      {"at":[2352,5010],"kind":"rules"},
-      {"at":[2384,5010],"kind":"rules"},
       {"at":[2416,5010],"kind":"rules"}
     ],
     "actors": [
