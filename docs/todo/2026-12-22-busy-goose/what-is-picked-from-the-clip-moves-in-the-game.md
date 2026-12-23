@@ -7,7 +7,7 @@ on and off, and the curtains at a window that stands open.
 **How they run** (the assistant's reading of the player's words, which the entry's README quotes):
 - The television, the pot, the shadow, the cat and the curtains loop without a break, wherever a
   window has one.
-- A window's light alone waits: it goes on or off at random moments, and not constantly.
+- A room's light alone waits: it goes on or off at random moments, and not constantly.
 
 **The player's words it rests on:** "A B C D E F all look good. the light one is a bit borderline since
 who would turn on/off their light constantly", "no, I'm not saying the loop should only play once. we
@@ -64,14 +64,15 @@ and none is installed:
 frames, and the time of a frame measured in an empty project. In the game it is measured again.
 
 **Picks** (proposed, not asked for):
-- A few windows on a screen have something that moves. Which of them is asked of the seed, so that a
+- A few rooms on a screen have something that moves. Which of them is asked of the seed, so that a
   house is the same each day.
-- Between two changes of the same window's light a wait is drawn, from 2 to 6 minutes, each
-  window's own, and its first wait from nothing up to 6 minutes, so that windows do not change
-  together and one window seldom changes while she looks.
-- Each looping window starts at a point of its turn that is its own, so that two are not in step.
-- While a window is dark its mover stops and it shows its dark picture, so a cat and curtains move
-  in a lit window alone.
+- Between two changes of the same room's light a wait is drawn, from 2 to 6 minutes, each room's
+  own, and its first wait from nothing up to 6 minutes, so that rooms do not change together and one
+  room seldom changes while she looks.
+- Each looping room starts at a point of its turn that is its own, so that two rooms are not in
+  step; the two windows of one room run together, as the television's do.
+- While a room is dark its mover stops and its windows show their dark pictures, so a cat and
+  curtains move in a lit room alone.
 - A node of its own over the front for each moving window in view, taken from one that leaves it, so
   that the front is not drawn again and nothing runs or is drawn out of view.
 - With the power out, the pot, the cat and the curtains stop as well as what has a light.

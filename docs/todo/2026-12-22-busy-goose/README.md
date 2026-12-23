@@ -31,7 +31,7 @@ more the indirect light of the tv..." and "try all again with the model a proper
 - All six movements of the clip go into the game, the shadow on the shower curtain as the clip shows
   it.
 - The television, the pot, the shower's shadow, the cat and the curtains loop without a break.
-- Only the light waits: a window's light goes on or off at random moments, and not constantly.
+- Only the light waits: a room's light goes on or off at random moments, and not constantly.
 - "At most once a day", the assistant's proposal, is turned down.
 - The silhouette is a soft shadow on the curtain, not a figure to be seen at the glass.
 (The assistant's reading, not the player's words.)
@@ -53,6 +53,6 @@ has the record. Nothing moves in a window of the game.
 
 **The `after:` lines** are the build's: it waits on the houses that wear these windows.
 
-**Proposed, not asked for:** a few windows on a screen have something that moves; no face at a
+**Proposed, not asked for:** a few rooms on a screen have something that moves; no face at a
 window; a node of its own for each moving window. The plainer alternative is that every window whose
 room has something that moves runs it for as long as it is in view.
