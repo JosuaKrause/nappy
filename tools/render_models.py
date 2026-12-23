@@ -381,6 +381,22 @@ FAMILIES: tuple[Family, ...] = (
         (Take("park-art/park-people/*", "park-people"), Take("park-art/long-shadows/park_*.png", "long-shadows")),
         ("park-people/*", "long-shadows/park_*.png"),
     ),
+    Family(
+        "park-benches",
+        "the park bench from four sides, who sits on it from three, and their long shadows",
+        (
+            Blender(
+                _record("dappled-gecko-benches-as-pictures-2026-12-22", "benches.py"),
+                (*_out("benches"), "--game", "{work}/benches-art"),
+                card=True,
+            ),
+        ),
+        (
+            Take("benches-art/park-benches/*", "park-benches"),
+            Take("benches-art/long-shadows/bench_*.png", "long-shadows"),
+        ),
+        ("park-benches/*", "long-shadows/bench_*.png"),
+    ),
     _figure("policeman", "the policeman on foot, and his long shadows", "quiet-puffin-policeman-in-game-2026-12-14"),
     Family(
         "policeman-carrying",
@@ -456,6 +472,37 @@ FAMILIES: tuple[Family, ...] = (
         ),
         ("street-fixtures/*.png", *(f"long-shadows/{name}.png" for name in FIXTURE_SHADOWS)),
         tuple(Entry("fixture-shadows/shadows_fixtures.json", kind, kind) for kind in FIXTURE_KINDS),
+    ),
+    Family(
+        "ground",
+        "the ground: streets, alleys, squares, her steps and a park's paths",
+        (
+            Blender(_record(GROUND, "make.py"), _out("ground-pieces"), card=True),
+            # Her steps alone are of the ground, so of her home's front one version with its door shut is enough.
+            Blender(
+                _record(GROUND, "make_front.py"),
+                (*_out("ground-pieces"), "--only", "stone-fence", "--doors", "shut"),
+            ),
+            Blender(
+                _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "make_alley.py"),
+                _out("ground-alley"),
+                card=True,
+            ),
+            Blender(
+                _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "make_paths.py"),
+                _out("ground-paths"),
+                card=True,
+            ),
+            Python(
+                _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "family.py"),
+                (
+                    *("--pieces", "{work}/ground-pieces", "--alley", "{work}/ground-alley"),
+                    *("--paths", "{work}/ground-paths", *_out("ground")),
+                ),
+            ),
+        ),
+        (Take("ground/*.png", "ground"),),
+        ("ground/*.png",),
     ),
     Family(
         "house-fronts",

@@ -17,6 +17,7 @@ func run(t: TestRunner) -> void:
 	for lattice: StreetLattice in [Lattices.square_tiles(), _odd(), _deep()]:
 		_test_every_coordinate_is_in_one_street_or_one_block(t, lattice)
 		_test_a_street_is_sidewalk_road_sidewalk(t, lattice)
+		_test_a_sidewalk_is_one_side_of_one_street(t, lattice)
 		_test_the_lanes_are_the_tiles_they_name(t, lattice)
 		_test_px_agree_with_tiles(t, lattice)
 		_test_the_blocks_fill_the_map_between_the_streets(t, lattice)
@@ -118,11 +119,24 @@ func _test_a_street_is_sidewalk_road_sidewalk(t: TestRunner, lattice: StreetLatt
 				"%s: two sidewalks with the road between: %s" % [_name(lattice, section), read])
 		t.check(not section.is_road(-1), "%s: off the street is no road" % _name(lattice, section))
 		var last := section.width() - 1
-		t.check(section.into_sidewalk(0) == 0 and section.into_sidewalk(1) == 1
-				and section.into_sidewalk(last - 1) == 0 and section.into_sidewalk(last) == 1,
-				"%s: a sidewalk is counted from its own low tile" % _name(lattice, section))
 		t.check(section.sidewalk_middle_px(0) == float(PX) and section.sidewalk_middle_px(last) == float(section.width() - 1) * PX,
 				"%s: each sidewalk's middle is between its two tiles" % _name(lattice, section))
+
+## **Two tiles are on one sidewalk where both are sidewalk tiles of one street with no road between them**: asked of
+## every pair from the block before a street to the block after it.
+func _test_a_sidewalk_is_one_side_of_one_street(t: TestRunner, lattice: StreetLattice) -> void:
+	for section in _sections(lattice):
+		var wrong := 0
+		var alike := 0
+		for one in range(section.start_of(1) - section.block(), section.end_of(1) + section.block()):
+			for other in range(section.start_of(1) - section.block(), section.end_of(1) + section.block()):
+				var expected := section.street_at(one) == 1 and section.street_at(other) == 1
+				for tile in range(mini(one, other), maxi(one, other) + 1):
+					expected = expected and not section.is_road(section.offset_at(tile))
+				alike += int(expected)
+				wrong += int(section.is_on_the_sidewalk_of(one, other) != expected)
+		t.check(alike > 0 and wrong == 0, "%s: %d pairs are on one sidewalk, %d answered otherwise"
+				% [_name(lattice, section), alike, wrong])
 
 func _test_the_lanes_are_the_tiles_they_name(t: TestRunner, lattice: StreetLattice) -> void:
 	for section in _sections(lattice):

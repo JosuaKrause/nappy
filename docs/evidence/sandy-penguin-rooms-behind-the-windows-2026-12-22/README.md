@@ -46,7 +46,7 @@ sees; with the windows in the back wall both have the lamp.
 
 **Not kept,** since one could not tell them at the game's size: the kitchen's doorway and low cupboard, the bathroom's door, the sofa from its end, the television's
 chest, the bedroom's mirror alone and the pillows alone. A stove with four dark knobs over its door looked like a face, and the bedroom's lamp with a round shade right
-over the pillow like somebody's head: nobody's face or figure is at a window, since the neighbor who watches her is a danger the player has to find.
+over the pillow like somebody's head: no face or figure is at a window in these pictures, since the neighbor who watches her is a danger the player has to find.
 
 **Lamps off.** An eye that looks into an unlit room is used to its little light, so `kit.py` has steps of light of its own for a room with no lamp on
 (`UNLIT_ROOM_STEPS`). Before that a dark window showed next to nothing.
@@ -186,9 +186,9 @@ moving window would be a node of its own over the front, which draws one picture
 | Television, not with the power out | 3 | 0.05 MB | 1 to 3 times a second, uneven, while it is on | one lit television on a screen |
 | Curtain in a draft | 7 | 0.12 MB | 8 times a second for about a second or four | one breath, then nothing for a long while |
 | The cat's tail | 8 | 0.14 MB | 4 to 8 times a second for four seconds | the same |
-| Steam in a kitchen, a shade that passes behind frosted glass | not made | | | a shade is the nearest to somebody at a window, so it is not proposed |
+| A pot boiling on a stove, a silhouette on the shower curtain | not made, no figure worked out | | | the player's (inbox #2679 in fluffy-chipmunk), the entry busy-goose's |
 
 Where she puts the power out on the last night, every light goes out at once (PLAYTEST-119 16, PLAYTEST-119 17): from then on no window is lit, no television runs and no light goes on.
-The page's figure is what the 70 pictures here added, 1.2 MB, by picture. Behind bars each has its pictures a second time. **Out of view it stops**:
+The figure for the page is worked out from the first rooms' 70 pictures, 1.2 MB, by picture. Behind bars each has its pictures a second time. **Out of view it stops**:
 the city would give one or two windows near the view such a node, and a window that leaves the view loses it, so nothing runs for the rest of
 the city.

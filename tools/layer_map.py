@@ -88,6 +88,7 @@ FILES: dict[str, str] = {
     "src/frame_timing.gd": "data",
     "src/game_enums.gd": "data",
     "src/ground_shape.gd": "data",
+    "src/her_ground.gd": "data",
     "src/tile_axis.gd": "data",
     "src/tile_grid.gd": "data",
     "src/main.gd": "root",
@@ -96,9 +97,12 @@ FILES: dict[str, str] = {
     "src/palette.gd": "data",
     "src/run_config.gd": "data",
     "src/run_trace.gd": "model",
+    # an order drawn from names: a function of texts alone
+    "src/seeded_order.gd": "data",
     "src/sprites.gd": "world",
     "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",
+    "src/vehicle_touch.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting
     # keeps across a scene reload, which the view and the observers are handed.
@@ -128,6 +132,7 @@ FILES: dict[str, str] = {
     "src/city/cooling_machines.gd": "data",
     "src/city/fixture.gd": "data",
     "src/city/fixture_kinds.gd": "data",
+    "src/city/ground_kit.gd": "data",
     # how a front is divided into bays and floors is a value every reader of a front is handed, data
     "src/city/front_grid.gd": "data",
     "src/city/garbage_sacks.gd": "model",
@@ -145,6 +150,10 @@ FILES: dict[str, str] = {
     "src/city/traffic_signals.gd": "model",
     "src/city/shut_lanes.gd": "data",
     "src/city/street_fixture_plan.gd": "model",
+    # one sidewalk of one street between two crossings, in px: a value over the lattice
+    "src/city/street_side.gd": "data",
+    # which sides have a spot for the things with a body, and what each holds: a placer over the map
+    "src/city/street_spots.gd": "model",
     "src/city/street_lane.gd": "data",
     "src/city/city_sizes.gd": "data",
     "src/city/street_lattice.gd": "data",
@@ -227,6 +236,8 @@ STATIC_CACHES: dict[str, str] = {
     "WalkerFigure._shadows": "picture names made from constants, never written",
     "ResistanceSteps._all": "the calendar, built once from constants",
     "EntityHalo._shared_material": "one shader material every halo shares",
+    "LampShine._laid": "one material every lit lamp's glass shares",
+    "LampShine._added": "one material every lit lamp's light on the ground shares",
     "EventInstance._NO_BIRDS": "an empty list, never written",
     "EventExcitement._NO_WALLS": "open ground, never written",
     "AtlasTable._baked": "the baked region table, read once from the bake's file and never written",

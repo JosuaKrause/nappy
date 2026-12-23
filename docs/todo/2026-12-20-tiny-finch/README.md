@@ -7,11 +7,16 @@ after: 2026-12-19-curly-marmot
 
 **Read as** (the assistant's reading, not the player's words):
 - No calm zone of any kind is one block: parks, courtyards, woods and quiet squares alike, the park of day 1 and the one with the swing included. The ordinary one is two blocks by two.
-- One by two and two by one are open until the player has seen a model.
+- One by two and two by one are both parks of the city, the narrow one too: shown a model of each, the
+  player said "long parks look good, too" (inbox #2672 in round-heron).
 - A city has as many parks as today, and as many blocks as that takes: 13 by 13, or more.
 - The market squares with the stalls are no calm zone and keep their size.
 
 **It starts once the new streets are on** (step G, which is golden-pelican's, so this line holds also where curly-marmot closes before and its `after:` lifts), and everything is measured on them: "most important for now is getting the rectangular tiles and the new street / sidewalk design we agreed upon" and "without that we won't get useful numbers from any park decisions" (inbox #2475 in lilac-hedgehog).
+
+**An aim for the new city, not an item of this entry:** the player expects its design to do without the
+yellow lines, "the plan is that the new city design makes the yellow lines completely obsolete" (inbox
+#2690 in azure-sparrow).
 
 **Context.**
 - A city has 11 by 11 blocks (`Tuning.CITY_BLOCKS`), odd on both axes so that her home is the middle one. Its calm places are 8.7 on average, 3.2 of them parks; most are one block. One area of four blocks always stands and at most one more large one (`Tuning.MAX_CALM_ZONES`).

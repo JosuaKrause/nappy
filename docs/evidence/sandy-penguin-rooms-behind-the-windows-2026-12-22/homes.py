@@ -2,13 +2,14 @@
 to change its class here and run that again.
 
 A room has its size, its floor, its walls, a ceiling, a door and its furniture where it stands in life, at true size: one
-unit is 4 cm. Nothing is moved, turned, enlarged or lit for the window's sake. The window, its stone, its sashes and the day
-are those of the family (`azure-lynx-all-the-fronts-2026-12-19`).
+unit is 4 cm. Everything stands where it would in life and at true size, and among what is usual there, things are chosen so
+that one can tell them through the window. The window, its stone, its sashes and the day are those of the family
+(`azure-lynx-all-the-fronts-2026-12-19`).
 
-Each room is seen from several places: `WINDOWS` says where its window is, at other places of its front wall or in its west
-one, so that each shows something else of it. A room two bays wide has two windows beside each other. What stands or hangs on
-the wall that gets the window moves as it would in life, and only that. `mirrored` builds the same room the other way round, as
-in the home on the other side of a house's stairs. `ROOMS` has them all.
+Each room is seen from several places: `WINDOWS` says where its window is, at other places of its front wall or in its west,
+east or back one, so that each shows something else of it. A room two bays wide has two windows beside each other. What stands
+or hangs on the wall that gets the window moves as it would in life, and only that. `mirrored` builds the same room the other
+way round, as in the home on the other side of a house's stairs. `ROOMS` has them all.
 """
 
 import math

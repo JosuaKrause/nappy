@@ -48,7 +48,7 @@ Feet are from the pictures' `renders/parts.json` (the box named `under`); a foot
 |---|---|---|---|---|---|---|
 | Street tree (today's; from step 18 linden, acacia, birch) | none | pit 32 by 27, trunk 15 by 9 | on the curb lane's line | its crown (1.4) | about 27, as today | today's six runs; two periods apart |
 | Street lamp | none | 12 by 8 | 18 / 14 | nothing is refused for it | about 125 at corners, 70 on sides, 22 on the main road | below |
-| Traffic light (72 px high) | none | 10 by 6 | as today | nothing | 4 to each of the main road's 12 crossings, as today | `TrafficLight.place_of()` |
+| Traffic light (72 px high) | none | 10 by 6 | as today | nothing | 4 to each of the main road's 12 crossings, as today | `TrafficSignals.heads()` |
 | Light for people on foot (54 px high, so it comes after the taller traffic light) | none | 10 by 6 | 16 / 12 | nothing | 4 to each crossing of the main road | at both ends of each of the two walks over the main road, beside the walk, facing the walker |
 | Hydrant with two posts | one long body | 50 by 10 | 21 / 16 | nothing | 50 | a spot of two tiles, alone |
 | Mailbox | body | 15 by 10 | 22 / 16 | 20 px behind it | 25, one at least in each field of 4 by 4 blocks | a spot |
@@ -83,7 +83,7 @@ A hedged park's lawn is 8 by 8 tiles inside its hedge, with paths 40 px wide fro
 |---|---|---|---|---|
 | Gatepost | none of its own | 14 by 9 | on the hedge's last piece each side of a way in, which is shut anyway | two a way in |
 | Park lamp | none | 12 by 8 | on the lawn, 6 px off a path's edge; one a tile inside each way in, one at the middle | 2 or 3 in a small park, 4 or 5 in a large one |
-| Bench | body | 47 by 11 beside a path across, 30 by 18 beside a path up | on the lawn, its front on the path's edge, facing the path; a tile from a way in's cell and from the middle | 1 to 3 a park, one to an arm of the path |
+| Bench | body | 47 by 11 beside a path across, 30 by 18 beside a path up | on the lawn, set and turned as minty-ibis has it; a tile from a way in's cell and from the middle | 1 to 3 a park, one to an arm of the path |
 | Park bin | body | 15 by 10 | 8 px beside a bench's end | one to two benches |
 | Flower bed, round or long | body | 58 by 37, 66 by 20 | on the lawn, 8 px off a path | 0 to 2 a park |
 | Slide | body | 65 by 10 | the playground's ground | once at most |
@@ -126,13 +126,13 @@ All of it is placed once, before any closure, seal, parked vehicle or event of a
 
 | Order | What | Seed |
 |---|---|---|
-| 1 | what stands for the run already: street trees, traffic lights (their places asked of `TrafficSignals`, the model, where `TrafficLight.place_of()` moves in step 5), posts and footings, the alleys' mouths, the ways in | the trees' own, unchanged: `street_tree_runs:<city>` and `street_tree:<city>:<direction>:<line>:<first>:<lane>` |
+| 1 | what stands for the run already: street trees, traffic lights (their places asked of `TrafficSignals`, the model), posts and footings, the alleys' mouths, the ways in | the trees' own, unchanged: `street_tree_runs:<city>` and `street_tree:<city>:<direction>:<line>:<first>:<lane>` |
 | 2 | lights for people on foot | none: from the main road's crossings |
 | 3 | a crossing's lamp | `fixture_lamp:<city>:<crossing>` |
 | 4 | the main road's lamps | `fixture_side_lamp:<city>:<street>:<lane>` |
 | 5 | **spot sites, with no kind**: has one, which end; a site is tested for both of its tiles | `fixture_spot:<city>:<street>:<lane>` |
-| 6 | mailboxes: field by field in reading order, the site of the field with the lowest value takes it | the value `hash("fixture_mailbox:<city>:<street>:<lane>")`, no stream |
-| 7 | relay mailboxes: sites in rising value, each tested against the mailboxes laid | the value `hash("fixture_relay:<city>:<street>:<lane>")` |
+| 6 | mailboxes: field by field in reading order, the site of the field with the lowest value takes it | the first number of a generator seeded with `hash("fixture_mailbox:<city>:<street>:<lane>")` (`SeededOrder`) |
+| 7 | relay mailboxes: sites in rising value, each tested against the mailboxes laid | the first number of a generator seeded with `hash("fixture_relay:<city>:<street>:<lane>")` (`SeededOrder`) |
 | 8 | every other site draws its kind; then every site its bin, its stands and their bicycle, and its shift | the site's own stream of order 5, drawn in this fixed order |
 | 9 | the other sides' lamps | `fixture_side_lamp`, as order 4 |
 | 10 | a bin's fixed roll for its state | `fixture_bin:<city>:<street>:<lane>` |
@@ -224,8 +224,6 @@ One mechanism and one pull request each. A round is built side by side: no two s
 | 6 | 12, then 13, then 15; 14 beside 15 | newspaper boxes, bicycle stands, bins, the other lamps |
 | after the flip | 16 and 17, then 18; 19a to 19e in order; 20 any time after 11 | larger trees, the parks, the mail truck |
 
-No release is cut before step 4: the lamps stand at the crossings, dark.
-
 | # | Mechanism | Files | Waits for |
 |---|---|---|---|
 | 4 | **A lamp is lit at dusk and dark in the blackout** | `fixture_sprite.gd`, `city.gd`, `blackout.gd` | nothing |
@@ -248,7 +246,7 @@ No release is cut before step 4: the lamps stand at the crossings, dark.
 | 18 | **Street trees of three kinds at real size**, one kind a run; rules 5 and 6 begin for trees | `tree_pictures.gd`, `street_trees.gd`, `fixture_kinds.gd` | G, 16, 17 |
 | 19a | **The owner takes over a park's dressing**, nothing changed | new `park_fixture_plan.gd`; `city_fixtures.gd`, `city.gd` (`_dress_block()` moves into the owner) | feathery-hawk's step 8 |
 | 19b | Park lamps, gateposts and bins | `park_fixture_plan.gd`, `fixture_kinds.gd` | 19a, their pictures |
-| 19c | Benches, and the park's people on them | the same, `park_people.gd` | 19b; dappled-gecko, a bench from the side, joins |
+| 19c | Benches, and the park's people on them | the same, `park_people.gd` | 19b; the bench from the side is dappled-gecko's pictures |
 | 19d | Flower beds and the playground | the same | 19c |
 | 19e | Park trees | the same | 19d |
 | 20 | **The mail truck stands at a mailbox** | plaid-stork's | 11 |

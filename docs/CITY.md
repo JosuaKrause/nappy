@@ -111,11 +111,19 @@ size, `--up-the-screen` (`docs/ARCHITECTURE.md`, "A setting a run is started on"
 **The city's fixtures are one object's, `CityFixtures`**: the map lays it once, when the city is
 finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
 that is no city). It holds a `Fixture` for each, the street trees and the lamps at the crossings (a precinct's posts are in the
-map's own record and the main road's traffic lights are the city's), and answers the ones of a kind, the tiles
-the day is refused for them, whether a body reaches over a lamp's foot, the streets that have one and the one nearest a place. Where a thing stands is decided by its
-placer (`StreetTrees`, `StreetFixturePlan`), which only that object asks; the city's drawing, the closures, the seals, the
+map's own record and the main road's traffic lights are drawn by the city, where `TrafficSignals.heads()` says), and answers the ones of a kind, the tiles
+the day is refused for them, whether a body reaches over a lamp's foot, whether a piece of ground may stand beside them, what a picture hides, the tiles the walkers go round, how far a figure steps aside, the streets that have one and the one nearest a place. Where a thing stands is decided by its
+placer (`StreetTrees`, `StreetFixturePlan`, `StreetSpots`), which only that object asks; the city's drawing, the closures, the seals, the
 masts' sites and the ground a row is offered all ask the map's fixtures. **A lamp stands in a junction's box, which is no
 street's ground**: its `Fixture` says it is on no street (`Fixture.is_on_a_street()`), so no street is counted as having one.
+
+**Every other street fixture has its place too, and the game lays none of them** (`FixtureKinds.laid()` names the kinds it
+lays): the lights for people on foot, a lamp on each sidewalk of each block of the main road, the lamps along the sides and
+the **spots**, where hydrants, mailboxes, newspaper boxes, bicycle stands and bins stand. A side, one sidewalk of a street
+between two crossings (`StreetSide`), has one spot at most, its third and fourth tile from one end; none is on her own
+street, the main road, a precinct, a lesson's street of the first two days, a side with a tree or within a tile of an alley or
+an archway. Sites are settled before kinds, so a kind the game starts to lay moves nothing. The rules are
+`docs/todo/2026-12-19-spotted-moose/plan.md`, section 1.1, and `tests/probes/spotted_moose_sites.gd` prints a city's list.
 
 **Odd on both axes, and that is a constraint.** An odd lattice has a middle block, and the home goes
 in it — see "The home" below. Everything downstream is stated over `CITY_BLOCKS` rather than over a
@@ -133,8 +141,8 @@ and decided before a tile is laid — see `CityGenerator._assign_street_kinds`.
 
 | Kind | How many | What it is |
 | --- | --- | --- |
-| `ORDINARY` | everything else | Two lanes, a zebra at every junction with a carriageway on the far side, and traffic that gives way to somebody standing at the kerb. Where the far side is a precinct there is no carriageway to zebra: the street ends at the precinct's edge instead, a T rather than a crossroads. |
-| `MAIN` | **one**, north to south | The spine. Five times the traffic, signalled at every junction, and **it does not give way**: what stops it is the light. Every crossing at one of its junctions — the side street's two arms as well as its own — is two dotted lines rather than a zebra, because one light governs all four and a zebra on any of them is a promise the traffic there does not make. `CityMap.main_road_corridor()`. |
+| `ORDINARY` | everything else | Two lanes, a zebra at every junction with a carriageway on the far side, and traffic that gives way to somebody who wants to cross there (docs/MECHANICS.md, "The zebra is a negotiation"). Where the far side is a precinct there is no carriageway to zebra: the street ends at the precinct's edge instead, a T rather than a crossroads. |
+| `MAIN` | **one**, north to south | The spine. Five times the traffic, signalled at every junction, and **what drives along it does not give way**: what stops it is the light (what turns onto it does, `docs/MECHANICS.md`). Every crossing at one of its junctions — the side street's two arms as well as its own — is two dotted lines rather than a zebra, because one light governs all four and a zebra on any of them is a promise the traffic there does not make. `CityMap.main_road_corridor()`. |
 | `PEDESTRIAN` | **two stretches of three blocks** | A retail precinct: paving frontage to frontage, no kerb, no cars, the busiest pavement in the city, and the best ground outside a park to bring a meter down on. `CityMap.precinct_stretches()`. |
 
 **With one kind of street the only route question is *which way*; with three it is also *which
@@ -1239,7 +1247,8 @@ sabotage is done (`run.resistance().sabotage_went_through()`) and she is `Blacko
 station's lot — far enough that no part of it, stacks included, is on screen whichever way she
 leaves — `Blackout` puts out everything that runs on it in one frame: every lit window
 (`Building.switch_power()`), every traffic light on the spine (`TrafficSignals.use_power()`, see "Traffic
-signals") and every loudspeaker mast (`EventManager.silence_all_masts()`). *(The player,
+signals"), every street lamp (`StreetLamps.switch_power()`) and every loudspeaker mast
+(`EventManager.silence_all_masts()`). *(The player,
 2026-09-20: "just wait until a certain distance away -- then everything is off at once".)* The
 station's own hall goes with them: on the last night its clerestory is dimly lit while the power
 is on and dark after, so the hall is seen to go out; on every other day it is unlit. The city stays
@@ -2598,8 +2607,8 @@ rather than smuggled in.
   the curve pushes further past it, so the same tile shows the same crack on the same day every
   time and the share of cracked ground only ever grows. **Pavement cracks before road** — a lower
   threshold, since she walks the pavement and looks at it while the carriageway is behind her — a
-  kerb, a road line, a crossing and the main road keep their own markings regardless, since no
-  cracked variant of those exists.
+  kerb, a road line, a crossing and the main road stay whole. A crack lies on the floor under everything
+  that is laid on it, so at a block's corner it ends under the lowered curb.
 - **Loose litter.** Small ground decals — an eaten apple, a newspaper, a crushed cup, a torn bag,
   a rolled can — placed at generation from the curve and a seeded roll, on pavements, alleys and
   squares. Never on the road's own lanes and never inside a calm area, which falls out of the
@@ -2771,7 +2780,7 @@ is loud, and the reason a park is quiet.
 
 - **Bodies are solid, and cars are lethal.** Walking into somebody displaces you both and startles
   them; stepping into the carriageway in front of a moving car ends the day; traffic gives way at a
-  zebra somebody is waiting at. **A contact deflects rather than blocking** — the separation is
+  zebra somebody wants to cross at. **A contact deflects rather than blocking** — the separation is
   resolved positionally, so nothing can ever be walked into and stuck on, because stopping her dead
   in a crowd would fight the one verb the game has. See docs/MECHANICS.md, "The street has
   physics", for the geometry and the traffic fairness contract.
@@ -2865,8 +2874,8 @@ throughout, because each car's own lane was legal.
 - **Of the cars that can go, nearest first, then right before left.** Distance alone leaves a
   symmetric arrival undecided; right-before-left alone deadlocks four cars in a ring. In that order
   there is at most one winner per box per frame, and a light overrides the whole negotiation where
-  there is one. A car waiting at its line for room beyond the box is no winner, so the crossing
-  street does not wait for it.
+  there is one. A car waiting at its line for room beyond the box is no winner, and neither is one that waits
+  for her at a crosswalk, before the junction or past it, so the crossing street does not wait for it.
 
 A collision stays possible because the commit rule is deliberate, and when it happens it
 **startles the cars it happened to** — loud where it happened, composing by addition like every
@@ -2953,17 +2962,15 @@ never count as a route to a calm area.
 
 Top-down camera with a fake vertical extrusion:
 
-- Ground is freeable nearby `SceneryRegion` chunks drawn from the sheet `assets/ground_tileset.tres` names. Kerbs, centre lines and
-  zebra crossings are authored tiles chosen per cell by `GroundTiles`, not geometry
-  recomputed on every redraw.
-  `GroundLayers` builds their illustrated textures from shared bases and transparent details
-  when the TileSet is prepared, taking every one of them out of the baked `ground` page's image
-  and uploading one composed sheet. Grass clump arrangements vary by city seed and cell
-  coordinates; the source IDs, tile types and walkable geometry stay fixed. Which art the tiles
-  are drawn from is the bake's, and so is what the page holds: a default bake composes the
-  illustrated components and carries whole tiles only for the twelve sources it composes nothing
-  for, and a `tools/bake-atlases.sh --svg` bake carries the authored vector tiles whole and no
-  components at all.
+- Ground is freeable nearby `SceneryRegion` chunks drawn from the sheet `GroundLayers` puts together from the baked `ground` page.
+  `GroundTiles` says what each cell is, `GroundPieces` which floor it is paved with, and `GroundPaving` what lies on
+  that floor and where: curbs, a road's line, crossings, a block's corners, covers and patches, cracks, an alley's
+  gutter, her steps and a park's paths, worked out in px of the street's section for a whole junction, street beside a
+  block, alley or park, of which each tile draws the part over it. So the ground is the same on streets of any width.
+  Where the park's trees stand is asked of `ParkTrees`, by the city that stands them and by `ParkPaths`, which finds the
+  ways round them at dawn, before any region is prepared. A bench keeps off those ways too where the day's animals keep some of
+  the park's ground and its people are placed anew (`City.people_the_parks()`). Grass clump arrangements vary by city seed and cell coordinates; the source IDs, tile types and walkable
+  geometry stay fixed. The pictures are `docs/GRAPHICS.md`'s, "The modelled ground".
 - Scenery residency follows the full camera view plus an offscreen preparation margin. A wider
   retention margin preserves loaded chunks on reversals; absent chunks in that band stay absent.
   Ground, shadows, decals and water release their distant drawing nodes. Building identities,
@@ -3284,7 +3291,19 @@ Top-down camera with a fake vertical extrusion:
   box corner to corner, the lamp may stand at one of the other two and she passes it. A lamp has
   no body, like a street tree and a traffic light: she and the walkers pass through it, behind its shaft when
   their feet are north of its foot and in front of it when they are south. It is a `FixtureSprite`, drawn near the
-  camera and never again while it stands there, with the long shadow of its own shape. It is dark at every hour.
+  camera, with the long shadow of its own shape, and drawn again only when it comes on or goes out. **It is lit
+  once less than half the day's light is left** (`StreetLamps.LIT_BELOW_DAYLIGHT`), on every day alike: with 1:45 of
+  the 3:30 of days 1 to 5 left on the clock, and 1:30 of the 3:00 from day 6 on; a day won before then ends with the
+  lamps still dark. It is dark with the city's power off, in the last night's blackout and the whole escape (see "The
+  power station"). **Lit, its glass keeps its own color and it lays a soft warm light on the ground** under its
+  head, not under its foot: an ellipse 96 by 64px, 17px out from the foot toward the side the arm reaches across the
+  screen and 11px up or down it, over sidewalk, road and crosswalk alike and under every mark, halo, shadow and
+  standing thing (`DrawLayer.Layer.GROUND_LIGHT`). The light is faint as the lamp comes on and grows as the day's
+  light goes (`StreetLamps.GLOW_AT_FIRST`, 0.35 of full). The rim round what costs her is drawn over it: its
+  head and arms read, and late in the day the feet of its palest steps are lost on the road and the crosswalk for up to
+  half a minute. Both are unshaded children of the lamp's sprite
+  (`LampShine`), so the day's light does not dim them, nothing of them is drawn for a lamp far from the view, and a
+  stronger light redraws nothing. The light costs nothing and tells nothing: it is no cue.
   `RowGround` offers no row the lamp's own tile, and no mast is sited on it
   (`MastSites.is_eligible()`). **A body that stands still stays off the foot itself, in px**, wherever its tile is
   (`FixtureGroundRule`, which asks `CityFixtures.has_a_foot_under()`): a plan the dawn or her walk sites is refused

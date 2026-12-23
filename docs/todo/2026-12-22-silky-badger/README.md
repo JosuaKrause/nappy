@@ -20,8 +20,8 @@ would be variation for each type as well (and maybe some animation sometimes, to
   offices.
 - Each kind of room has several looks, so that three kitchens over each other are not the same
   picture.
-- "maybe some animation sometimes": now and then something moves behind a window. It is a question
-  and a wish to see, not a fixed ask: it is shown as a clip before it goes in everywhere.
+- "maybe some animation sometimes": the entry busy-goose's (something moves behind a
+  window), and no part of this one.
 (The assistant's reading, not the player's words.)
 
 **Their word on the first rooms** (the playtest file is `docs/playtests/2026-12-22-sunny-walrus.md`). Of a clip of
@@ -53,6 +53,11 @@ again with the model a proper room first approach" (inbox #2633 in sunny-walrus)
 locations to show different details -- that way we don't have to model multiple apartments -- can also be a different wall
 eg for the kitchen or bath" (inbox #2656 in silky-bison). They are built so.
 
+**Their yes to the rooms** (the playtest file is `docs/playtests/2026-12-22-fluffy-chipmunk.md`), of
+the pictures of the four rooms modelled whole, direct quote: "rooms look good now" (inbox #2679 in
+fluffy-chipmunk). Read as: the rooms of pull request #2629 are accepted as drawn. What moves in them
+is the entry busy-goose's.
+
 **Context.** The rooms are pictures of the new house fronts, and `WindowRooms` (`src/city/window_rooms.gd`) is the
 table of the kinds, their looks and how strongly each keeps to its column of windows (the record:
 `tools/decisions.sh silky-badger`). No house of the game reads it, and nothing moves in a window. The houses are the
@@ -60,8 +65,6 @@ entry sandy-penguin's (the city drawn and modelled at people's scale), whose ste
 
 **Items.**
 1. [the-houses-deal-their-windows-from-the-rooms.md](the-houses-deal-their-windows-from-the-rooms.md).
-2. [now-and-then-something-moves-behind-a-window.md](now-and-then-something-moves-behind-a-window.md), the next one to be
-   made.
 
 **The band `now`** is the filer's proposal; the player named none.
 

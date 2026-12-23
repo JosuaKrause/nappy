@@ -163,6 +163,8 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	crowd.setup(_rows, world, map, signals, streets, navigator)
 	# A body placed on her walk that stands on a lane takes the car there away, where she cannot see.
 	events.use_body_listener(crowd.recycle_cars_on)
+	# The events' cars wait at a crosswalk for what the crowd's cars wait for.
+	events.use_crosswalk_wish(crowd.crosswalk_wish())
 	# The morning neighbor queues at a checkpoint hut as a walker does.
 	events.door_holds().use(crowd.door_holds)
 	# The man a van lets out for a passer-by asks the crowd for the walker he runs at and is handed the one it
@@ -173,8 +175,8 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	blackout.name = "Blackout"
 	blackout.use_bus(_bus)
 	simulation.add_child(blackout)
-	blackout.setup(map, buildings, signals, events, run.resistance(), _blackout_forced,
-			dark_from_the_start)
+	blackout.setup(map, buildings, signals, world.street_lamps(), events, run.resistance(),
+			_blackout_forced, dark_from_the_start)
 
 	var hints := HintWatch.new()
 	hints.name = "Hints"

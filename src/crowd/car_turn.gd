@@ -218,6 +218,22 @@ func point_at(distance: float) -> Vector2:
 func heading_at(distance: float) -> Vector2:
 	return _tangent_seen_at(distance).normalized()
 
+## Where a car on this turn is once it has gone `on` px further: round the rest of its arc, then straight down the lane it
+## lands in; and which way it points there (`heading_further_on()`).
+func place_further_on(on: float) -> Vector2:
+	var at := _travelled + on
+	return point_at(at) if at < length() else lands_at() + landing_heading() * (at - length())
+
+func heading_further_on(on: float) -> Vector2:
+	return heading_at(minf(_travelled + on, length()))
+
+## Where the arc ends, on the line of the lane it lands in, and which way the car then points.
+func lands_at() -> Vector2:
+	return point_at(length())
+
+func landing_heading() -> Vector2:
+	return heading_at(length())
+
 ## How far the car is seen to go for each px its wheels roll there: 1 heading across the screen,
 ## the pictures' share heading up it.
 func seen_pace_at(distance: float) -> float:
