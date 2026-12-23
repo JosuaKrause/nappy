@@ -31,6 +31,10 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
 - What is left over of a row of wrecks, 5 to 6 px, lies at each of the two walls.
 - The pages of the vehicles that stand on many days are held on all of them, 4.4 MB of texture; the raid's van's on its
   day alone. The day's events hold them, so a city built without the game's own start draws them too.
+- A vehicle may stand on the sidewalk in front of the power station's door on the days before the station's own, and
+  then the neighbor who leaves for work stops short of the door and is gone as one whose way ran out. No way to the
+  station is promised to him, and on the last night, when she is sent to that door, it is open. The alternative is a rule
+  that keeps the parked vehicles off the door's two tiles every day.
 
 **Tried and rejected.**
 
@@ -67,6 +71,13 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
 - The repair van of day 2's first walk stands one tile further from its junction in the recorded log of
   `tests/test_observers.gd`, by the rule of the tile beside a junction.
 - The warnings' times (`tests/probes/m207_warning_lead.gd`) are the same to the digit.
+
+- **The power station's door** is shut to her on day 2 in 5 of 20 cities, where it is in 2 with only the crowd's cars at
+  real size; on day 14 both its tiles are reached in all 20. In the recorded log of `tests/test_observers.gd` the
+  neighbor's walk on seed 4243 ends one tile short, a delivery van covering the door.
+- **Day 7's task van** has thousands of places: in the city of `tests/test_resistance_placement_kinds.gd`, 808 of 13,990
+  sidewalk tiles would put it over a fixture's foot and 249 over a street tree's pit. From every walkable point round it
+  where she touches it, the guard the hand-over sends has a start.
 
 **Not measured:** what the units draw while she walks, and the routes one by one.
 
