@@ -9,9 +9,9 @@ priority: now
 - "smoothly move": the camera moves, and it gets there without a jump. Nothing is drawn smaller.
 - How far it moves and how fast are not said.
 
-**It waits on pull request #2727**, the trial the "I like it" is of (the picture reaches further ahead when she walks up the screen). That pull request puts the further reach up into the game and writes its own record; it has no entry in the queue, so no `after:` line names it.
+**It builds on the further reach up the screen** (the record sandy-quail), which the "I like it" is of: the picture reaches further ahead when she walks up the screen.
 
-**What it starts from.** The camera already leads her a little the way she faces (`Stroller.CAMERA_LOOK_AHEAD`, 46 px, squashed up and down the screen as the ground is), eases toward a new facing, and keeps that lead while she stands.
+**What it starts from.** The camera already leads her a little the way she faces (`Stroller.CAMERA_LOOK_AHEAD`, 46 px, squashed up and down the screen as the ground is) and 42 px more straight up (`CAMERA_LOOK_AHEAD_UP`), eases toward a new facing, the further reach up more slowly in than out, and keeps that lead while she stands. The view's far corner is then up to 418 px from her, 2 px inside `Tuning.OUT_OF_SIGHT`, so a longer lead moves that distance too.
 
 **What it has to hold to** (the assistant's, from what the game already promises):
 - **Nobody appears in view, and nothing vanishes in it**, however far the camera leads. What is created is placed outside the whole view with the lead in it (`docs/EVENTS.md`, "Everything arrives from off screen"; `tests/test_no_pop_in.gd`), and what is removed or streamed by distance from her (`Tuning.OUT_OF_SIGHT`, 420 px, past which a thing may be taken away, among them) is kept past the furthest the view reaches, for the people, the cars and the city's pictures as for the events.

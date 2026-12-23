@@ -1232,7 +1232,8 @@ density where somebody is looking is not.
 figure's height (`Stroller.lead_for()`). A figure stands upward from its feet, so what comes down the
 screen at her is whole in the picture that much later than what comes up it; with the further reach
 the two are seen whole equally far off. The further reach eases in more slowly than the rest of the
-lead, so a turn up the screen stays soft.
+lead, so a turn up the screen stays soft, and out faster than it, so that no turn takes a corner of
+the view past the distance at which things are taken away (`Tuning.OUT_OF_SIGHT`).
 
 **The crowd is a field.** `CrowdField` is a `CROWD_FIELD_RADIUS` box centred on the player.
 Agents that pass the edge they are heading for — or fall further behind the edge they came in

@@ -37,10 +37,15 @@ const CAMERA_LOOK_AHEAD := 46.0
 const CAMERA_LOOK_AHEAD_UP := 42.0
 ## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second).
 const CAMERA_LOOK_AHEAD_EASE := 3.0
-## How fast the further reach up the screen (`CAMERA_LOOK_AHEAD_UP`) comes in and goes, per second: slower
+## How fast the further reach up the screen (`CAMERA_LOOK_AHEAD_UP`) comes in, per second: slower
 ## than the rest of the lead, so that a turn up the screen sweeps the view little faster than it did
 ## without it. Half of it is there 0.9s after she turns, nine tenths after 2.3s.
 const CAMERA_UP_REACH_EASE := CAMERA_LOOK_AHEAD_EASE * 0.4
+## How fast it goes again as she turns away from up, per second: faster than it came, since the lead
+## across comes out at the rest's rate, and with that out and the reach up still in the view's far corner
+## would get past `Tuning.OUT_OF_SIGHT` from her, where things are taken out of the world. At this rate it
+## stays within, and no turn sweeps the view faster than turning about across the screen does.
+const CAMERA_UP_REACH_LEAVE_EASE := CAMERA_LOOK_AHEAD_EASE * 5.0 / 3.0
 
 ## `_update_view()` selects one of eight upright projections, indexed clockwise from east. Each
 ## 22.5° boundary has a five-degree hold so float noise cannot chatter the artwork while the
@@ -1088,7 +1093,7 @@ func _update_camera(delta: float) -> void:
 	var share := clampf(delta * CAMERA_LOOK_AHEAD_EASE, 0.0, 1.0)
 	# The further reach up the screen is eased once by itself before the follow takes it, so it
 	# starts from rest at a turn and the view starts no faster than without it.
-	_up_reach_now = lerpf(_up_reach_now, _up_reach(), clampf(delta * CAMERA_UP_REACH_EASE, 0.0, 1.0))
+	_up_reach_now = up_reach_after(_up_reach_now, _up_reach(), delta)
 	var target := _lead() + Vector2(0.0, -_up_reach_now)
 	_camera.offset = (_camera.offset - _shaken_by).lerp(target, share) + shake
 	_shaken_by = shake
@@ -1107,6 +1112,12 @@ static func lead_for(facing: Vector2, up := CAMERA_LOOK_AHEAD_UP) -> Vector2:
 static func _share_up(facing: Vector2) -> float:
 	var up := maxf(-facing.y, 0.0)
 	return up * up
+
+## The further reach up the screen eased in after `delta` seconds, from `now` toward `owed`, in px: in at
+## `CAMERA_UP_REACH_EASE`, out at `CAMERA_UP_REACH_LEAVE_EASE`.
+static func up_reach_after(now: float, owed: float, delta: float) -> float:
+	var pace := CAMERA_UP_REACH_EASE if owed > now else CAMERA_UP_REACH_LEAVE_EASE
+	return lerpf(now, owed, clampf(delta * pace, 0.0, 1.0))
 
 ## The look-ahead's part along the way she faces, without the further reach up the screen
 ## (`_up_reach()`): nothing while she has not stepped since `reset_at()` (turning on the spot leads

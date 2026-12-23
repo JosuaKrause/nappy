@@ -16,6 +16,8 @@ const STROLLER_SCENE := preload("res://scenes/player/stroller.tscn")
 const ROWS: Array[String] = ["dog_walker", "cyclist", "loose_dog", "charging_dog",
 		"policeman_giving_chase", "robber_giving_chase", "street_chase", "schoolchildren"]
 const TICKS := 150
+## Drawn frames watched after a change of heading.
+const TURN_TICKS := 75
 
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
@@ -23,10 +25,13 @@ func run(t: TestRunner) -> void:
 		for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.RIGHT]:
 			await _walk(t, way, running)
 	for turn: Array in [[Vector2.RIGHT, Vector2.UP], [Vector2.DOWN, Vector2.UP],
-			[Vector2.RIGHT, Vector2.DOWN], [Vector2.RIGHT, Vector2.LEFT]]:
+			[Vector2.UP, Vector2.RIGHT], [Vector2.UP, Vector2.DOWN], [Vector2.RIGHT, Vector2.DOWN],
+			[Vector2.RIGHT, Vector2.LEFT]]:
 		var from: Vector2 = turn[0]
 		var to: Vector2 = turn[1]
 		await _turn(t, from, to)
+	for running: bool in [false, true]:
+		await _corner(t, running)
 	for id in ROWS:
 		for way: Vector2 in [Vector2.DOWN, Vector2.UP]:
 			_box(id, way)
@@ -102,6 +107,47 @@ func _turn(t: TestRunner, from: Vector2, to: Vector2) -> void:
 			_word(from), _word(to), top_speed, top_change])
 	_press(Vector2.ZERO, false)
 	stroller.free()
+
+## The furthest any point of her view gets from where she is drawn, over every change from a heading
+## with some of up in it to any of the eight, settled in the first: what `Tuning.OUT_OF_SIGHT` has to stay
+## beyond.
+func _corner(t: TestRunner, running: bool) -> void:
+	var ways: Array[Vector2] = []
+	for i in 8:
+		ways.append(Vector2.RIGHT.rotated(TAU * i / 8.0))
+	var worst := 0.0
+	var worst_said := ""
+	var worst_offset := 0.0
+	for from: int in [5, 6, 7]:
+		for to in 8:
+			var stroller := _rig(t)
+			_press(ways[from], running)
+			for i in TICKS:
+				await t.get_tree().physics_frame
+			_press(ways[to], running)
+			var before := stroller.global_position
+			var after := before
+			var turned_at := Engine.get_physics_frames()
+			var i := 0
+			while Engine.get_physics_frames() - turned_at < TURN_TICKS:
+				i += 1
+				await t.get_tree().process_frame
+				if stroller.global_position != after:
+					before = after
+					after = stroller.global_position
+				var drawn := before.lerp(after, Engine.get_physics_interpolation_fraction())
+				var off := stroller.camera().get_screen_center_position() - drawn
+				var corner := (off.abs() + Tuning.VIEW_HALF_EXTENT).length()
+				if i > 2 and corner > worst:
+					worst = corner
+					worst_said = "%d to %d degrees, frame %d, centre %.1f, %.1f from her" % [from * 45,
+							to * 45, i, off.x, off.y]
+				worst_offset = maxf(worst_offset, (stroller.camera().offset.abs()
+						+ Tuning.VIEW_HALF_EXTENT).length())
+			_press(Vector2.ZERO, false)
+			stroller.free()
+	print("CORNER %s | drawn %.1f px (%s) | by the lead alone %.1f px" % ["run" if running else "walk",
+			worst, worst_said, worst_offset])
 
 func _box(id: String, way: Vector2) -> void:
 	var row := Shipped.rows().by_id(id)

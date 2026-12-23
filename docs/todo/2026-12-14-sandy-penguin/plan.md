@@ -615,8 +615,10 @@ two outer stretches of the screen:
 - **Today's look-ahead** (`Stroller.CAMERA_LOOK_AHEAD`: the view leads her by 46 px the way she
   faces, 0.7 of it up and down the screen) moves the view along the street only while she walks
   straight along it. When she faces up the screen, as she does to cross, it lifts the view
-  32.2 px: the table's last row. Turning to cross is the moment she leaves her sidewalk, and the
-  rule does not ask for it then.
+  32.2 px, the table's last row, and on to 74.2 px, the further 42 px
+  (`Stroller.CAMERA_LOOK_AHEAD_UP`) eased in slowly; what the thumbs cover with all of it in is
+  not measured. Turning to cross is the moment she leaves her sidewalk, and the rule does not ask
+  for it then.
 - **What the player asked of that camera** (inbox #2336 in amber-lemur):
   - "like moving it towards the middle etc": on the lower sidewalk a camera on the street's middle
     puts her sidewalk 32 to 96 px under the screen's middle, nearly all of it in the rings' rows.
