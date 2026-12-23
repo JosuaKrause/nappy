@@ -37,6 +37,8 @@ func run(t: TestRunner) -> void:
 	_test_a_recycle_gives_the_place_back(t)
 	_test_the_opening_shots_walkers_give_their_places_back(t)
 	_test_the_days_end_gives_the_places_back(t)
+	_test_setting_out_on_red_gives_the_place_back(t)
+	_test_stepping_onto_the_road_gives_the_place_back(t)
 
 ## The first seed from `from` on whose walker heeds the light, or does not.
 func _a_seed(heeds: bool, from := 1) -> int:
@@ -398,4 +400,33 @@ func _test_the_days_end_gives_the_places_back(t: TestRunner) -> void:
 	var off_line := absf(walker.position.y - _curbs.line(STREET, 0, 0))
 	t.check(off_line <= WaitAtTheCurb.APART and absf(_short(walker) - _curbs.stop_before_the_curb(0)) <= WaitAtTheCurb.THERE,
 			"with the day over, the next one gets it (%.0f px short, %.0f px off his line)" % [_short(walker), off_line])
+	free_crowd(crowd)
+
+func _test_setting_out_on_red_gives_the_place_back(t: TestRunner) -> void:
+	var lights := FakeWalkLight.new(_map)
+	var crowd := _crowd(t, lights)
+	var walker := _walker(crowd, false, 30.0)
+	var places := _with_places(walker, lights)
+	var was_held := false
+	for tick in 90:
+		if _short(walker) < _curbs.stop_before_the_curb(0) - 2.0:
+			break
+		_run_with(crowd, places, STEP)
+		was_held = was_held or _is_held(places)
+	t.check(was_held and _short(walker) > 0.0, "he held a place and has set out, still short of the curb")
+	t.check(not _is_held(places), "and holds none from then on")
+	free_crowd(crowd)
+
+func _test_stepping_onto_the_road_gives_the_place_back(t: TestRunner) -> void:
+	var lights := FakeWalkLight.new(_map)
+	var crowd := _crowd(t, lights)
+	var walker := _walker(crowd, true, 30.0)
+	var places := _with_places(walker, lights)
+	_run_with(crowd, places, 3.0)
+	t.check(_is_held(places), "he holds a place")
+	# Pushed over the curb, as by somebody who comes up behind him: moved, and told to get out of the way with it.
+	walker.lane().be_placed_at(walker.position + Vector2(_short(walker) + 20.0, 0.0))
+	walker.step_aside(Vector2.RIGHT, Tuning.BUMP_STEP_ASIDE, Tuning.BUMP_STEP_ASIDE_TIME)
+	_run_with(crowd, places, STEP)
+	t.check(_short(walker) < 0.0 and not _is_held(places), "on the road he holds none")
 	free_crowd(crowd)
