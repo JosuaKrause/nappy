@@ -8,7 +8,8 @@ extends Node2D
 ##
 ## **Every lamp shares the two materials**, one for a picture laid over what is under it and one for a picture
 ## added to it, since neither holds anything of a lamp. The boot draws both once (`warm_materials()`), so the
-## renderer does not build their shaders in the frame the first lamp comes on.
+## renderer does not build their shaders in the frame the first lamp comes on. The one a picture is laid with is
+## also what a vehicle's lamps that shine are drawn with (`EventVehicleLook.Shine`, `laid_material()`).
 
 static var _laid: CanvasItemMaterial
 static var _added: CanvasItemMaterial
@@ -28,14 +29,15 @@ func _init(atlas: AtlasLibrary, drawer: SceneryDrawer, picture: StringName, rect
 	_drawer = drawer
 	_picture = picture
 	_rect = rect
-	material = _added_material() if added else _laid_material()
+	material = _added_material() if added else laid_material()
 	visible = false
 
 ## Both materials, for the boot's warm pass to draw once (`main.gd`).
 static func warm_materials() -> Array[CanvasItemMaterial]:
-	return [_laid_material(), _added_material()]
+	return [laid_material(), _added_material()]
 
-static func _laid_material() -> CanvasItemMaterial:
+## The material that lays a picture over what is under it in the picture's own color, whatever the day's light.
+static func laid_material() -> CanvasItemMaterial:
 	if _laid == null:
 		_laid = _unshaded(CanvasItemMaterial.BLEND_MODE_MIX)
 	return _laid

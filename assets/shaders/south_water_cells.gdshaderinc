@@ -28,12 +28,33 @@ uniform int wrap_cells = 0;
 // The water's clock, in seconds; the caller advances it, and holds it still to pause.
 uniform float elapsed = 0.0;
 
-// How fast the pattern comes in toward the wall, northward, in pixels a second.
+// How fast the pattern comes in toward the wall, northward, in pixels a second, taken over a whole surge.
 uniform float inflow = 0.0;
+// The slide pushes in and eases off along a sine: its speed at `seconds` is
+// `inflow * (1 - surge * cos(TAU * seconds / surge_period))`. At 0 it is even; at 1 it comes to a stop and pushes at
+// twice `inflow`, never back; above 1 it draws back for a moment between two pushes.
+uniform float surge = 0.0;
+// The seconds from one push to the next.
+uniform float surge_period = 5.0;
+
+// How much of its surge has gone by `seconds` into the clock, from 0 to 1. It stays small however long the clock has
+// run, so a sine is asked of it: a phone's GPU loses a large angle.
+float through_surge(float seconds) {
+	return mod(seconds, surge_period) / surge_period;
+}
+
+// How hard the water pushes `seconds` into the clock, along the sine of the slide's speed: from 0 where the slide is
+// slowest to 1 where it is fastest. What else comes and goes with the push asks this (`sea_wall_now.gdshader`).
+float pushing(float seconds) {
+	return 0.5 - 0.5 * cos(TAU * through_surge(seconds));
+}
 
 // Where in the pattern the place `at` is `seconds` into the clock, in cells: the pattern slides north under it.
 vec2 slid(vec2 at, float seconds) {
-	return at + vec2(0.0, mod(inflow * seconds, cell_size * float(max(wrap_cells, 1))) / cell_size);
+	// The distance slid is the even one less a sine, the speed's sum over the clock.
+	float even = mod(inflow * seconds, cell_size * float(max(wrap_cells, 1)));
+	float swayed = surge * inflow * surge_period / TAU * sin(TAU * through_surge(seconds));
+	return at + vec2(0.0, (even - swayed) / cell_size);
 }
 
 // Four uniform values in [0, 1) from a cell's coordinates, without sin(), whose precision on a
