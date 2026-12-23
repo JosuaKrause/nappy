@@ -21,3 +21,8 @@ static func direction(away: Vector2, heading: Vector2) -> Vector2:
 		return out
 	var side := Vector2(-heading.y, heading.x)
 	return side if side.dot(away) >= 0.0 else -side
+
+## **How much of a startle is left**, from 1 as it begins down to 0 in a straight line, `seconds` before the end
+## of one that lasts `lasts`.
+static func startle_left(seconds: float, lasts: float) -> float:
+	return clampf(seconds / lasts, 0.0, 1.0)

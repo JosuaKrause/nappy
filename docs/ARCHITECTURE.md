@@ -176,6 +176,8 @@ src/
 	                      and hands it to every building, and no other reader of a front needs it
 	house_front.gd        one house's front put together from the kit's parts (`HouseFront`): which is laid
 	                      where and in what order; the building says what its front has
+	public_front.gd       what of stone one public building wears (`PublicFront`): which of the seven fronts,
+	                      dealt over the city, and by its own roll its stone, reliefs and way in
 	city_kit.gd           the modelled parts of a front (`CityKit`): each part's picture, ground point,
 	                      bays, openings and places for a sheet or a sign
 	window_rooms.gd       the rooms behind a house's windows (`WindowRooms`): the kinds, each kind's rooms by
@@ -376,9 +378,9 @@ src/
 	    passer_by.gd          a passer-by the crowd gave up to the man who took them: where they stood and their coat
 	    lethal_spec.gd        whether contact ends her day and the reach it is measured from
 	    hold_spec.gd          whether a row holds her when she comes to it: its seconds, its reach, whether it holds again
-	    warning_spec.gd       what a row does before it acts: its telegraph, whether it holds still, whether its coming is announced, whether it is warned first
+	    warning_spec.gd       what a row does before it acts: its telegraph, whether it holds still, whether its coming is announced, whether it is warned first, whether it begins when she sees the thing
 	    thought_spec.gd       which thought about a thing she has seen a row may raise: a thing to avoid, with crossing the street an answer to it or not, or none; every row declares one
-	    route_spec.gd         how a row travels: whether it moves, how fast, how its route is built and how long, whether it paces a beat, whether it parks where it arrives, whether it stops to look at her
+	    route_spec.gd         how a row travels: whether it moves, how fast, how its route is built and how long, whether it paces a beat, whether it parks where it arrives
 	    flock_spec.gd         how many creatures a row is and how far they spread
 	    look_spec.gd          how a row is drawn: its picture, its warning picture, its shadow, its lead, whether its hold hides it, the pelican, its guards' sides
 	model/                the day's plans and everything that builds them: the scheduler, the draws,

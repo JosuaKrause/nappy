@@ -32,10 +32,6 @@ var _queue: EventDoorQueue = null
 var _into_the_doorway := Vector2.INF
 ## How many times it has been given a way again.
 var _reroutes := 0
-## **Seconds it has stood to look at her** (`RouteSpec.looks_for()`): 0 before it first stood, and the
-## whole stop once it has stood or been let off it, so it stops once.
-var _stood_for := 0.0
-
 ## How many times a figure going to a door is given a way again, at most: a way is only asked
 ## again where ground shut on the one it had, so a figure stopped over and over where the search
 ## finds ground open is not asked for ever.
@@ -65,9 +61,9 @@ func step(delta: float) -> void:
 func advance(delta: float) -> void:
 	if _steps_into_the_doorway(delta):
 		return
-	if _queue != null and _queue.holds_still(delta):
+	if _bump != null and _bump.steps_back(delta):
 		return
-	if _stands_to_look(delta):
+	if _queue != null and _queue.holds_still(delta):
 		return
 	var path := _figure.walks()
 	# Movement starts when the telegraph does, so an approaching siren is audible and
@@ -97,10 +93,13 @@ func advance(delta: float) -> void:
 			if back:
 				heading = -heading
 			_figure.turn_to(heading)
-			_keep_to(path[i - 1] + segment.normalized() * remaining)
+			_keep_to(path[i - 1] + segment.normalized() * remaining, delta)
 			return
 		remaining -= segment_length
-	if not _keep_to(path[path.size() - 1]):
+	# Its end, a door or the start of a further leg, is come to on its route and not beside it.
+	if _bump != null and not _course.paces_a_beat() and _bump.goes_back_to(path[path.size() - 1]):
+		return
+	if not _keep_to(path[path.size() - 1], delta):
 		return
 	if _course.paces_a_beat():
 		return
@@ -113,45 +112,21 @@ func advance(delta: float) -> void:
 	# dead on the pavement she is walking down. See `EventInstance._end_its_route()`.
 	_figure.end_its_route()
 
-## **Whether it stands still this tick to look at her** (`RouteSpec.stopping_to_look()`): from the first
-## tick `looks_from_share()` of its drawn box is in her view and it is on a sidewalk, for the stop's
-## seconds, once. Its field goes on while it stands and its speed is its row's, so the cost of a pass and
-## the caret's projection are those of a thing that is coming, which it is within the stop.
-##
-## **It walks on the moment she is inside its noise** (`EventDef.heard_within()`): it has had its look,
-## and a pass of it is a pass of a row that walks. **A stand begins only off the carriageway and off a
-## crossing**: a third of it in view while it is on one, it walks on and stands on the first tile past
-## it if enough of it is still in view and she is not yet inside its noise; a stand once begun is where
-## it is. A row that walks may stand still with no solid body (**events**): it is still that row, stopped
-## for seconds, and not held back by its telegraph, which is spent.
-##
-## The stand does not say it has seen her: his thought (`SeenThings`) goes up on part of him in view for
-## half a second and is rationed with the other thoughts, the stand is not, and a thought held back
-## never changes how he walks.
-func _stands_to_look(delta: float) -> bool:
-	var stop := _course.looks_for()
-	if delta <= 0.0 or stop <= 0.0 or _stood_for >= stop:
-		return false
-	var her: Vector2 = _where.at()
-	if her != Vector2.INF and _figure.place().distance_to(her) <= _row.heard_within():
-		_stood_for = stop
-		return false
-	if _stood_for == 0.0 and (_figure.stands_on_the_road()
-			or _figure.share_in_her_view() < _course.looks_from_share()):
-		return false
-	_stood_for += delta
-	return true
-
 ## **Moves this figure to `on_the_route`, the point its route has reached, through the navigator**:
 ## the whole way where nothing solid stands between (`Navigator.move_to()`), which is every frame of
 ## a route checked before it was accepted. Where a solid put down since stands in the way, a figure
 ## that paces a beat holds where it is until the beat brings the point back to its side, and any
 ## other has come to the end of its route there (`EventInstance._end_its_route()`), leaving from it the way every route
 ## that runs out leaves. Answers whether it reached the point.
-func _keep_to(on_the_route: Vector2) -> bool:
+##
+## One she has bumped into goes as far beside its route as it has stepped (`EventBump.beside()`), and nowhere on
+## a tick it has to walk back to it.
+func _keep_to(on_the_route: Vector2, delta: float) -> bool:
 	if _bump != null:
-		var beside := _bump.beside(on_the_route)
-		if beside != on_the_route and _navigator.move_to(_figure.place(), beside, _mover) == beside:
+		var beside := _bump.beside(on_the_route, delta)
+		if beside == Vector2.INF:
+			return false
+		if beside != on_the_route:
 			_figure.arrive_at(beside)
 			return true
 	var reached: Vector2 = _navigator.move_to(_figure.place(), on_the_route, _mover)
@@ -236,22 +211,6 @@ func _goes_on() -> bool:
 		return false
 	_figure.walk_further(leg)
 	return true
-
-## Its own state for a plan carried out of the world: how long it has stood to look at her, so a dog
-## walker streamed out mid-stand finishes the rest of it and one streamed out after it does not stand again.
-## A walk whose stop has neither begun nor been spent keeps nothing.
-##
-## Overrides EventBehaviour.save.
-func save() -> Dictionary:
-	if _stood_for == 0.0:
-		return {}
-	return {"stood_for": _stood_for}
-
-## Puts back what `save()` gave.
-##
-## Overrides EventBehaviour.restore.
-func restore(state: Dictionary) -> void:
-	_stood_for = float(state.get("stood_for", 0.0))
 
 ## **The way it will drive from `at`, where it is**, for whoever asks what is on it (`DrivenWay`): what is left of its route,
 ## its corners with it, up to `sees` px in all, and straight on past the end of a route it does not stop at. A beat turns

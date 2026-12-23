@@ -839,10 +839,10 @@ func _alley_mouse() -> EventDef:
 ## routing one, as his pulse is at a larger scale.
 ##
 ## **The cost of pacing is the body.** Anything mobile is exempt from *solid things are solid*, since a
-## moving wall on a two-tile sidewalk pins her against a building, so
-## what stops you walking through him is the meter alone: he is one of the two rows on day 1 a
-## player is most likely to walk *into* rather than around, and a quiet one reads as a man who does
-## nothing.
+## moving wall on a two-tile sidewalk pins her against a building, so walking into him is a bump, as into
+## a walker of the crowd (`BodySpec.walked_into()`), and what keeps her away is the meter: he is one of
+## the two rows on day 1 a player is most likely to walk *into* rather than around, and a quiet one reads
+## as a man who does nothing.
 ##
 ## **The pass, not standing beside him, is the measure.** `tests/probes/m174_pass.gd` walks a real
 ## `EventInstance` of this row past a straight line at `Tuning.WALK_SPEED`, offset by a few fixed
@@ -916,9 +916,9 @@ func _homeless_yeller() -> EventDef:
 ##
 ## **Not given a solid body**: a mobile static body wide enough to matter on a two-tile
 ## sidewalk can pin the player against a building, a different game from being priced out of a
-## street. The lead is drawn (`FigureLook._draw_dog_walker`) so the span it owns is visible; what
-## stops you walking through it is the meter, and it is slower than walking, so it can always be
-## left.
+## street. The lead is drawn (`FigureLook._draw_dog_walker`) so the span it owns is visible; he is
+## bumped into as a walker of the crowd is (`BodySpec.walked_into()`), what keeps her away is the meter,
+## and it is slower than walking, so it can always be left.
 ##
 ## **The pass, not standing beside it, is the measure.** `tests/probes/m174_pass.gd` walks a real
 ## instance of this row past her at `Tuning.WALK_SPEED`. At the intensity of **27.5** (field 26),

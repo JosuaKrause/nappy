@@ -21,3 +21,7 @@ func run(t: TestRunner) -> void:
 				"somebody met along his own way goes to the side he is on, heading %s" % heading)
 	t.close_to(Bump.direction(Vector2.ZERO, Vector2.DOWN).length(), 1.0,
 			"and somebody she stands right on goes to some side")
+
+	t.check(Bump.startle_left(1.2, 1.2) == 1.0 and Bump.startle_left(0.0, 1.2) == 0.0,
+			"a startle is whole as it begins and gone at its end")
+	t.close_to(Bump.startle_left(0.6, 1.2), 0.5, "and half gone half way")
