@@ -345,16 +345,18 @@ static func along_her_heading(map: CityMap, row: EventDef, her: Vector2, directi
 ## just out of sight ahead of her, and walking away past the fire leaves it on the first stretch of its
 ## road she cannot see — a tile up from the fire, once the fire itself is out of view, where it
 ## arrives and parks unseen. `Vector2.INF` when no point of the road up from her is out of sight,
-## which is only ever her standing at its far end.
-static func on_its_route(row: EventDef, her: Vector2, stop: Vector2, travel: Vector2,
+## which is only ever her standing at its far end, **or where its way from that point to `stop` is shut**
+## (`SpawnSiting.has_an_open_way()`): it would stop at what stands there and the fire would have no engine, and every
+## point further up comes back through the same ground. `map` null is open ground.
+static func on_its_route(map: CityMap, row: EventDef, her: Vector2, stop: Vector2, travel: Vector2,
 		reach: float, in_view: VisibleView = null) -> Vector2:
-	var siting := SpawnSiting.over(null, in_view)
-	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row), null, her)
+	var siting := _siting_in_sight(map, in_view)
+	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row), EventInstance.mover_for(row), her)
 	var up := maxf(float(Tuning.TILE_SIZE), (stop - her).dot(travel))
 	while up <= reach:
 		var at := stop - travel * up
 		if siting.allows(SpawnSiting.Rule.OUT_OF_SIGHT, asked, at):
-			return at
+			return at if siting.has_an_open_way(asked, at, stop) else Vector2.INF
 		up += ROUTE_STEP
 	return Vector2.INF
 

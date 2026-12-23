@@ -12,7 +12,12 @@ extends RefCounted
 ## - **`waiting`**: the dog that waits on the map, stood in her view with a clear line to her at as many places, while she
 ##   walks on past him and turns the next corner she can;
 ## - **`days`**: nothing forced: she walks the main road's sidewalk for the whole day, and every chase of every row is
-##   watched.
+##   watched. Everything created near her that chases or comes at her is counted once more as it starts ("started"), and
+##   each one with its way to her shut then ("started shut"): one that waits, as it notices her;
+## - **`starts`**: at as many sidewalk places a city, where each thing that is no dog would start: the pursuer a torn poster
+##   sends, the fire engine called to a front near her, day 13's column on the main road beside her. Counted: a
+##   place, no place, and a place with something shut on its way (the engine's to its kerb, the column's to her level and
+##   to the end of its road).
 ##
 ## **Held** is a tick in which a chaser past its notice, or still closing through it, more than `NEAR` from her, moves
 ## less than a quarter of its own speed (`Navigator.reaches()`'s measure of a chaser standing at a wall). The longest
@@ -88,7 +93,9 @@ func _one_city(t: TestRunner, city_seed: int, day: int, mode: String) -> void:
 	start.y = city.map().world_size().y * 0.5
 	her.global_position = start
 	events.start_day(spec, rng, consumed, start)
-	if mode == "days":
+	if mode == "starts":
+		_starts(events, her, focus, city_seed, day)
+	elif mode == "days":
 		_walk_the_day(events, her, focus, start, Tuning.day_length(day))
 	else:
 		_forced(events, her, focus, day, city_seed, mode)
@@ -139,6 +146,69 @@ func _forced(events: EventManager, her: Stroller, focus: FakeViewFocus, day: int
 			_count("stood")
 			dog = events._spawner.spawn(row, place)
 		_let_it_run(events, her, focus, navigator, walks, dog, way, rng)
+
+## Where the pursuer of a torn poster, a fire engine and the column would start with her at `ASKS` places, and what
+## stands on the way from there.
+func _starts(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: int, day: int) -> void:
+	var map := events.world.city_map()
+	var navigator := Navigator.new(map)
+	var walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("misty-koala:starts:%d" % city_seed)
+	var man := Shipped.rows().on_foot_on(DaySpec.for_day(maxi(day, 9)))
+	var engine := Shipped.rows().by_id("fire_truck")
+	var fire := Shipped.rows().by_id("burning_building")
+	var truck := Shipped.rows().by_id("military_convoy")
+	var size := map.size_in_tiles()
+	var spine := map.lattice().up()
+	var asked := 0
+	while asked < ASKS:
+		var tile := Vector2i(rng.randi_range(0, size.x - 1), rng.randi_range(0, size.y - 1))
+		if map.tile_at(tile) != GameEnums.TileType.SIDEWALK or not map.passable(tile, walks):
+			continue
+		asked += 1
+		var at := map.tile_to_world(tile)
+		_stand(events, her, focus, at)
+		var start := events._ahead._where_the_sent_pursuer_starts(man, at, Vector2.ZERO, asked % 2 == 0)
+		_count_a_start("sent man", start.at, start.at != Vector2.INF
+				and navigator.is_open_way(start.at, at, EventInstance.mover_for(man)))
+		if start.at != Vector2.INF:
+			_count("sent man open but for her own tile", float(navigator.clear_line(start.at, at, EventInstance.mover_for(man))
+					and not navigator.is_open_way(start.at, at, EventInstance.mover_for(man))))
+		if map.pavement_inward(tile) != Vector2i.ZERO:
+			events._warnings.clear()
+			events._spawner._summon_the_sighted_row(fire, at)
+			var up := events._warnings.pending_warnings()
+			var place: Vector2 = up[0]._place if not up.is_empty() else Vector2.INF
+			_count_a_start("fire engine", place, place != Vector2.INF and navigator.is_open_way(place,
+					map.kerb_across_from(at), EventInstance.mover_for(engine)))
+			events._warnings.clear()
+		if map.main_road_corridor() < 0:
+			continue
+		at.x = CrowdLanes.arterial_pavement(map).x
+		_stand(events, her, focus, at)
+		var going := 1.0 if asked % 2 == 0 else -1.0
+		var lane := CrowdLanes.lane_centre(spine, map.main_road_corridor(), CrowdLanes.road_lane(spine, going))
+		var bottom := map.world_size().y - Tuning.TILE_SIZE * 0.5
+		var front := PendingWarning.in_its_lane(truck, at, Vector2(lane, 0.0), Vector2(0.0, going),
+				Tuning.TILE_SIZE * 0.5, bottom, events.visible_view())
+		var drives := EventInstance.mover_for(truck)
+		_count_a_start("column", front, front != Vector2.INF and navigator.is_open_way(front, Vector2(lane, at.y), drives))
+		if front != Vector2.INF:
+			_count("column shut before its road ends", float(not navigator.is_open_way(front,
+					Vector2(lane, bottom if going > 0.0 else Tuning.TILE_SIZE * 0.5), drives)))
+
+func _stand(events: EventManager, her: Stroller, focus: FakeViewFocus, at: Vector2) -> void:
+	her.global_position = at
+	her.velocity = Vector2.ZERO
+	focus.move_to(at, 0.0)
+	events.stream_around(at)
+	events._physics_process(STEP)
+
+func _count_a_start(who: String, place: Vector2, is_open: bool) -> void:
+	_count("%s asked" % who)
+	_count("%s no place" % who, float(place == Vector2.INF))
+	_count("%s its way shut" % who, float(place != Vector2.INF and not is_open))
 
 ## Whether the sidewalk runs on from `tile` along `way`, as it does the way she walks down a street.
 static func _runs_on(map: CityMap, tile: Vector2i, way: Vector2i) -> bool:
@@ -217,6 +287,27 @@ func _watch_the_way_round(watched: Watched, chaser: EventInstance) -> void:
 		_count(watched.row + " let go" + past)
 		print("MK LET GO %s%s %s" % [watched.row, past, _way_told(chaser)])
 
+## The instances counted as started, by instance id.
+var _started := {}
+
+## Counts `instance` once, as it starts at her: created for it, or done waiting. What only stands is not counted.
+func _count_as_it_starts(instance: EventInstance, her: Vector2, navigator: Navigator) -> void:
+	var row := instance.row()
+	if _started.has(instance.get_instance_id()) or not row.pursues() and not row.comes_toward_her() \
+			or row.pursues() and instance.is_waiting() or instance.is_on_its_way_out():
+		return
+	_started[instance.get_instance_id()] = true
+	var at := instance.global_position
+	var to := her
+	if not row.pursues():
+		# What passes her by is asked as far as her level.
+		var way := instance.facing_now()
+		to = at + way * maxf((her - at).dot(way), 0.0)
+	_count(row.id() + " started")
+	if not navigator.clear_line(at, to, EventInstance.mover_for(row), instance._body.tiles()):
+		_count(row.id() + " started shut")
+		print("MK SHUT %s %.0f px off, way %s" % [row.id(), at.distance_to(her), instance.facing_now()])
+
 func _way_told(chaser: EventInstance) -> String:
 	var way := chaser._chase_way
 	var at := chaser.global_position
@@ -259,7 +350,10 @@ func _walk_the_day(events: EventManager, her: Stroller, focus: FakeViewFocus, st
 		events._physics_process(STEP)
 		_usec.append(Time.get_ticks_usec() - begun)
 		for instance in events.instances():
-			if not instance.row().pursues() or instance.is_gone():
+			if instance.is_gone():
+				continue
+			_count_as_it_starts(instance, her.global_position, navigator)
+			if not instance.row().pursues():
 				continue
 			var id := instance.get_instance_id()
 			if not chases.has(id):

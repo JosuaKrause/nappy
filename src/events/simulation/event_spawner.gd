@@ -388,7 +388,8 @@ func summon_what_has_been_sighted(plans: Array[EventPlan]) -> void:
 ## `EventDirector._onto_her_side()` uses for the same reason: it is the corridor's own axis, not
 ## whichever way she happens to be facing. Which end it comes from is a coin flip on the day's own
 ## stream. Returns false, and puts nothing up, when neither way along that axis has any road off
-## screen to wait on.
+## screen to wait on from which its way to the kerb is open: she keeps the fire in sight and it is asked again
+## every tick, so a road shut both ways where she stands calls the engine from where one of them is open.
 ##
 ## **Warned first, like everything else that arrives from off screen** (`_warnings.warn_first()`):
 ## the badge goes up the moment the fire is seen, with no engine in the world, pointing up the road
@@ -415,7 +416,8 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 		var reach := _road_left(road_at, heading)
 		var travel := -heading
 		var where := func(standing: Vector2) -> Vector2:
-			return PendingWarning.on_its_route(summoned, standing, road_at, travel, reach, world.visible_view())
+			return PendingWarning.on_its_route(world.city_map(), summoned, standing, road_at, travel, reach,
+					world.visible_view())
 		var arrive := func(place: Vector2, _standing: Vector2) -> bool:
 			spawn_warned(summoned, PackedVector2Array([place, road_at]))
 			return true

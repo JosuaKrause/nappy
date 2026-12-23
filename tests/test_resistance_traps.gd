@@ -485,7 +485,7 @@ func _check_day_nines_trap_from_where_she_is_let_out(t: TestRunner, first: Resis
 
 ## When a done task sends nobody (the director found no start for him), none of the fixed starts
 ## — just out of sight straight above, straight below, and either side along her street
-## (`_fixed_starts()`) — was legal ground whose run at her keeps out of the region's wall and doors,
+## (`_fixed_starts()`) — was legal ground whose run at her is open and keeps out of the region's wall and doors,
 ## so the director passed over none it could have taken.
 func _check_no_start_was_passed_over(t: TestRunner, her: Vector2, label: String) -> void:
 	var def := Shipped.rows().by_id("robber_giving_chase")
@@ -493,7 +493,8 @@ func _check_no_start_was_passed_over(t: TestRunner, her: Vector2, label: String)
 	var asked := siting.ask(EventFootprints.footprint_of(def), Mover.on_foot(EventInstance.FIGURE_RADIUS), her)
 	for candidate in _fixed_starts(def, her):
 		t.check(not (siting.allows(SpawnSiting.Rule.LEGAL_GROUND, asked, candidate)
-				and siting.allows(SpawnSiting.Rule.CLEAR_OF_THE_BOUNDARY, asked, candidate)),
+				and siting.allows(SpawnSiting.Rule.CLEAR_OF_THE_BOUNDARY, asked, candidate)
+				and siting.allows(SpawnSiting.Rule.CLEAR_RUN, asked, candidate)),
 				"%s: nobody is sent, and no start %v off her was passed over" % [label, candidate - her])
 
 ## The four starts `_draw_arrival_position()` tries before any drawn bearing: just out of sight
@@ -622,13 +623,7 @@ func _check_the_trap_comes_from_off_screen(t: TestRunner, her: Vector2, row_id: 
 	t.check(siting.allows(SpawnSiting.Rule.LEGAL_GROUND, asked, start),
 			"%s: on walkable ground nothing refuses" % label)
 	var clear := siting.allows(SpawnSiting.Rule.CLEAR_RUN, asked, start)
-	if not clear and not across:
-		for candidate in _fixed_starts(chaser.row(), her):
-			t.check(not (siting.allows(SpawnSiting.Rule.LEGAL_GROUND, asked, candidate)
-					and siting.allows(SpawnSiting.Rule.CLEAR_RUN, asked, candidate)
-					and siting.allows(SpawnSiting.Rule.CLEAR_OF_THE_BOUNDARY, asked, candidate)),
-					"%s: with no clear run from %s, none from %v off her either"
-					% [label, _city.map().world_to_tile(start), candidate - her])
+	t.check(clear or across, "%s: from %s his way to her is open" % [label, _city.map().world_to_tile(start)])
 	t.check(not chaser.is_waiting(), "%s: never waiting, even before his first frame" % label)
 	# The tick that made him stepped him once: that step is his first frame.
 	var closed := start.distance_to(her) - chaser.global_position.distance_to(her)

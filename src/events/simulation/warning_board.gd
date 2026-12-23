@@ -32,6 +32,7 @@ func _init(the_world: EventWorld) -> void:
 ## Takes every warning down: a day's end, or a section's.
 func clear() -> void:
 	_pending.clear()
+	_owed.clear()
 
 ## Warnings that are up for something not yet in the world — see `PendingWarning` and
 ## `warn_first()`. Each is dropped the frame the thing it warns about is created.
@@ -84,13 +85,44 @@ func warn_first(def: EventDef, her: Vector2, where: Callable,
 ## first, and he is created where it answers, so he comes from where the badge said wherever that
 ## still serves. Only putting the badge up reuses the first answer: the camera can settle while she
 ## stands still, so the start he is created at is asked against the view of the moment he exists.
-## Returns the warning, or null when the first search found no start, in which case nothing is up
-## and nobody is sent; the caller says so in the run log.
+##
+## **Where no start has an open way at her he is owed, never sent from behind something shut and never lost**: he is
+## asked again as she walks on (`_ask_again_for_the_owed()`), until the day is over, and so is one whose starts were all
+## shut when his badge's time was up. `when_up` is called once, as his badge first goes up.
 func send_from_out_of_sight(def: EventDef, her: Vector2, search: Callable,
-		arrive: Callable) -> PendingWarning:
-	var first: SpawnSiting.Start = search.call(her, Vector2.ZERO)
+		arrive: Callable, when_up := Callable()) -> void:
+	var sent := Sent.new()
+	sent.def = def
+	sent.search = search
+	sent.arrive = arrive
+	sent.when_up = when_up
+	_send(sent, her)
+
+## A pursuer sent from out of her sight, as `send_from_out_of_sight()` was handed him.
+class Sent:
+	extends RefCounted
+	var def: EventDef
+	var search: Callable
+	var arrive: Callable
+	## Called as his badge first goes up; empty from then on.
+	var when_up: Callable
+	## Where she stood when no start was found for him, and how long until he may be asked again.
+	var refused_at := Vector2.INF
+	var retry_in := 0.0
+
+## The sent pursuers no way at her was open for yet.
+var _owed: Array[Sent] = []
+
+## How long after a refusal an owed pursuer is asked again at the soonest, in seconds: the director's own cadence for
+## a placement that failed.
+const ASKED_AGAIN_AFTER := 1.0
+
+## Puts up the badge of `sent` for her standing at `her`, or owes him where no start has an open way at her.
+func _send(sent: Sent, her: Vector2) -> void:
+	var first: SpawnSiting.Start = sent.search.call(her, Vector2.ZERO)
 	if first.at == Vector2.INF:
-		return null
+		_owe(sent, her)
+		return
 	var bearing := (first.at - her).normalized()
 	var drawn: Array[SpawnSiting.Start] = [first]
 	var putting_up := [true]
@@ -98,17 +130,41 @@ func send_from_out_of_sight(def: EventDef, her: Vector2, search: Callable,
 		if putting_up[0]:
 			putting_up[0] = false
 			return first.at
-		drawn[0] = search.call(standing, bearing)
+		drawn[0] = sent.search.call(standing, bearing)
+		if drawn[0].at == Vector2.INF:
+			_owe(sent, standing)
 		return drawn[0].at
 	var on_arrival := func(place: Vector2, standing: Vector2) -> bool:
-		arrive.call(place, standing, drawn[0])
+		sent.arrive.call(place, standing, drawn[0])
 		return true
-	return warn_first(def, her, where, on_arrival)
+	warn_first(sent.def, her, where, on_arrival)
+	if sent.when_up.is_valid():
+		sent.when_up.call()
+		sent.when_up = Callable()
+
+func _owe(sent: Sent, her: Vector2) -> void:
+	if sent.refused_at == Vector2.INF:
+		world.trace().note("ahead", "%s has no open way at her from out of her sight at %s; asked again as she walks on"
+				% [sent.def.id(), RunTrace.tile(world.map().world_to_tile(her))])
+	sent.refused_at = her
+	sent.retry_in = ASKED_AGAIN_AFTER
+	_owed.append(sent)
+
+## Asks each owed pursuer's start again, a second after the last refusal at the soonest and only once she has walked
+## a tile from where it was refused: standing still she would be answered the same.
+func _ask_again_for_the_owed(delta: float, here: Vector2) -> void:
+	for sent: Sent in _owed.duplicate():
+		sent.retry_in -= delta
+		if sent.retry_in <= 0.0 and sent.refused_at.distance_to(here) >= Tuning.TILE_SIZE:
+			_owed.erase(sent)
+			_send(sent, here)
 
 ## Moves every warning's place with her, standing at `here`, and creates what is due. Run every
 ## frame there is a player. A warning withdrawn — its ground had no place for the thing when its
 ## time was up — says so in the run log and hands its caller the chance to ask again.
 func run(delta: float, here: Vector2) -> void:
+	if not _owed.is_empty():
+		_ask_again_for_the_owed(delta, here)
 	if _pending.is_empty():
 		return
 	var still_up: Array[PendingWarning] = []

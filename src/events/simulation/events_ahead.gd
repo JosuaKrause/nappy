@@ -195,7 +195,7 @@ func clear() -> void:
 	_pursuer_retry_in = 0.0
 	_pursuer_failure_logged = false
 	_sent_after_her = null
-	_sent_warning = null
+	_is_sending = false
 
 ## What sites rows ahead of her on a day, over the city (`EventDirector`); none in a world with no
 ## city (`EventSurroundings.city_map()` is null), where nothing is sited while she walks.
@@ -244,8 +244,9 @@ func force(row: String, interval: float) -> void:
 ## The pursuer on foot a torn poster sent, once he is in the world, or null. Kept only so a second
 ## pursuit marble while he is still after her sends nobody more (`_a_pursuer_is_after_her()`).
 var _sent_after_her: EventInstance = null
-## His warning while it is up, before he exists, or null.
-var _sent_warning: PendingWarning = null
+## Whether one has been sent and is not in the world yet: his warning is up, or no way at her is open and he is
+## asked again as she walks on (`WarningBoard.send_from_out_of_sight()`).
+var _is_sending := false
 
 ## **A torn poster drew the pursuit marble** (`PosterWalls`): the pursuer on foot is sent at her at
 ## once — a policeman through day 8, a guardsman from day 9 (`EventCatalogue.on_foot_on()`). He is
@@ -280,20 +281,16 @@ func send_a_pursuer() -> void:
 			world.run().posters().tears_made()]), 2) == 0
 	var search := func(standing: Vector2, prefer: Vector2) -> SpawnSiting.Start:
 		return _where_the_sent_pursuer_starts(def, standing, prefer, first_up)
-	var arrive := func(place: Vector2, standing: Vector2, start: SpawnSiting.Start) -> void:
+	var arrive := func(place: Vector2, standing: Vector2, _start: SpawnSiting.Start) -> void:
 		_sent_after_her = _spawner.spawn_warned(def, PackedVector2Array([place]))
+		_is_sending = false
 		var who := "a %s" % def.noun_for(1)
-		world.trace().note("roll", "poster tear: %s sent after her from %s, %.0fpx off (%s)"
+		world.trace().note("roll", "poster tear: %s sent after her from %s, %.0fpx off (a clear run at her)"
 				% [who, RunTrace.tile(world.map().world_to_tile(place)),
-				standing.distance_to(place), "a clear run at her" if start.clear
-						else "no clear run at her"])
-	_sent_warning = _warnings.send_from_out_of_sight(def, her, search, arrive)
-	if not _sent_warning:
-		world.trace().note("roll", "poster tear sends nobody: no walkable ground out of sight of her "
-				+ "at %s" % RunTrace.tile(world.map().world_to_tile(her)))
-		return
+				standing.distance_to(place)])
+	_is_sending = true
 	# `VisitCounter`'s own "poster-pursuit" — see docs/TELEMETRY.md, "The page counts visits".
-	world.reports().tell_poster_pursuit_sent()
+	_warnings.send_from_out_of_sight(def, her, search, arrive, world.reports().tell_poster_pursuit_sent)
 
 ## **The men an investigating vehicle lets out.** *(merry-stork, the player: "an investigating
 ## police car should not leave the street. it should stop if close to her and a policeman should
@@ -305,7 +302,7 @@ func send_a_pursuer() -> void:
 ## earliest and the hunting vans theirs from day 10; out of a vehicle whose live hunt presses, the patrol car's, his catch is a stop, out of a hunting
 ## van it ends the day) put down at its door on her side, spread along its flank `EventInstance.OFFICER_SPACING`
 ## apart when there are two, or on the other side where hers is not ground he may stand on
-## (`SpawnSiting.Rule.OPEN_TO_IT`), or at the vehicle itself where neither is
+## (`_where_he_gets_out()`), or at the vehicle itself where neither is
 ## (`EventInstance.where_its_officer_may_get_out()`, in that order). Every vehicle that lets men out
 ## is handed its man's row here each tick (`EventInstance.lets_out_as()`), so the same places are
 ## the ones its stop asks about. They appear in her view, since a vehicle stops for her only where
@@ -314,7 +311,7 @@ func send_a_pursuer() -> void:
 ## raised (`PursuitSpec.Start.SETS_OFF_BESIDE_HER`, `PursuitSpec.stands_for_its_notice()`). Outside the day's plan,
 ## like everything put down after dawn by a director.
 func let_the_officers_out() -> void:
-	var siting := _spawn_siting if _spawn_siting else SpawnSiting.over(world.city_map())
+	var siting := _spawn_siting if _spawn_siting else SpawnSiting.new(world.city_map(), world.navigator())
 	for vehicle: EventInstance in world.instances().duplicate():
 		if not vehicle.lets_men_out():
 			continue
@@ -325,15 +322,10 @@ func let_the_officers_out() -> void:
 		var owed := vehicle.officers_owed()
 		if owed <= 0:
 			continue
-		var stands := siting.ask_of_ground(Rect2(), EventInstance.mover_for(def))
+		var stands := siting.ask_in_sight(Rect2(), EventInstance.mover_for(def), world.player().global_position)
 		for i in owed:
 			var places := vehicle.where_its_officer_may_get_out(def, i, owed)
-			var at := places[places.size() - 1]
-			for k in places.size() - 1:
-				if siting.allows(SpawnSiting.Rule.OPEN_TO_IT, stands, places[k]):
-					at = places[k]
-					break
-			var officer := _spawner.spawn(def, at)
+			var officer := _spawner.spawn(def, _where_he_gets_out(siting, stands, places))
 			vehicle.let_out(officer)
 		# Under `ahead`: men put down from her walk, where she stood — no seed says where a vehicle
 		# noticed her. See docs/TELEMETRY.md, "The entry kinds".
@@ -351,12 +343,21 @@ func let_the_officers_out() -> void:
 				RunTrace.tile(world.map().world_to_tile(vehicle.global_position)),
 				vehicle.global_position.distance_to(world.player().global_position), who])
 
-## Whether a torn poster's pursuer is on his way or after her: his warning is up, or he is in the
-## world and neither finished nor leaving.
+## Which of `places` a man gets out at: the first his way to her is open from (`SpawnSiting.Rule.CLEAR_RUN`), so the
+## vehicle he got out of or what stands beside it is not between them; where none is, the first he may stand on; and the last, the vehicle's own place, where he may stand on neither side.
+func _where_he_gets_out(siting: SpawnSiting, stands: SpawnSiting.Ask, places: PackedVector2Array) -> Vector2:
+	for place in places:
+		if siting.allows(SpawnSiting.Rule.CLEAR_RUN, stands, place):
+			return place
+	for place in places:
+		if siting.allows(SpawnSiting.Rule.OPEN_TO_IT, stands, place):
+			return place
+	return places[places.size() - 1]
+
+## Whether a torn poster's pursuer is on his way or after her: he is sent and not in the world yet, or he is in
+## the world and neither finished nor leaving.
 func _a_pursuer_is_after_her() -> bool:
-	if _sent_warning != null and _warnings.pending_warnings().has(_sent_warning):
-		return true
-	return is_instance_valid(_sent_after_her) and not _sent_after_her.is_gone() \
+	return _is_sending or is_instance_valid(_sent_after_her) and not _sent_after_her.is_gone() \
 			and not _sent_after_her.is_on_its_way_out()
 
 ## How far either side of straight up or straight down a start is tried, in radians — the robber's
@@ -366,7 +367,7 @@ const SENT_CONE := PI / 6.0
 ## **Where the pursuer a torn poster sends starts: just out of sight of her, under the task
 ## robber's rules** (`SpawnSiting.start_out_of_sight()`): on legal ground, nowhere on the camera's
 ## whole view, never with a run at her through the day's region wall or a district door, and a clear
-## run at her deciding it, the first start that passes the rest standing in where none has one.
+## run at her deciding it.
 ## Nothing is drawn from a stream: `prefer`, the bearing his badge already points along, first when
 ## it is asked again; then straight above or below her (`first_up` says which first), since the view
 ## is shorter that way; then at `SENT_CONE` either side of each; then straight along her street

@@ -1001,10 +1001,9 @@ func warn_first(def: EventDef, her: Vector2, where: Callable,
 
 ## Sends `def` at her from out of her sight, warned first, where `search` says he starts and
 ## `arrive` creates him (`WarningBoard.send_from_out_of_sight()`): a task's trap and day 13's task
-## guard, as the resistance sends them.
-func send_from_out_of_sight(def: EventDef, her: Vector2, search: Callable,
-		arrive: Callable) -> PendingWarning:
-	return _warnings.send_from_out_of_sight(def, her, search, arrive)
+## guard, as the resistance sends them. One no way at her is open for yet is asked again as she walks on.
+func send_from_out_of_sight(def: EventDef, her: Vector2, search: Callable, arrive: Callable) -> void:
+	_warnings.send_from_out_of_sight(def, her, search, arrive)
 
 ## Creates `def` on `path` for a row whose warning ran before it existed
 ## (`EventSpawner.spawn_warned()`).
