@@ -72,7 +72,7 @@ built. One thing speaks against it: in the game a mark that flashes means a dang
 - The wheels of the fire truck are the ones before, byte for byte, with and without the men in it.
 - The patches of the fire truck's doors and of the men seen in it (`patches.zip` of `../brisk-toad-the-doors-open-2026-12-22/`) lie nowhere on a
   pixel that changed by more than 10 of 255, so they fit the truck as it is now. The police car's do too but for one pixel: the left
-  door open heading north has a dull red one of the old bar, until that patch is rendered again.
+  door open heading north has a dull red one of the old bar, which that patch, rendered again since, no longer has.
 - Every picture keeps its canvas, with at least one row of pixels free over the vehicle.
 
 **Which pictures elsewhere show the fire truck's plain red block**: `arrives-close.webp`, `arrives-1.webp`, `arrives-2.webp`, `doors-side.png` and

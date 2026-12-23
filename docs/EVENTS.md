@@ -3778,7 +3778,7 @@ on a call (`VehicleSpec.answers_a_call()`). **The patrol car** has them on from 
 back in, and dark while it drives by and while it drives on; the raid's car, pacing before her door, has them on throughout. **The fire
 engine** has them on from the moment it is in the world, on its way to the fire and parked there. A car that leaves for good has them
 off. They run on the vehicle's own clock, so they stand while the game is paused, two cars are in step only by chance, and the
-blackout leaves them on. One lamp comes on after another in a hard switch with no fade (`VehicleLamps`), **none more than three
+blackout leaves them on. One lamp comes on after another, each at once and at full, and fades or glows after its turn (`VehicleLamps`), **none more than three
 times a second**, for people whom flashing harms, and they lay no light on the street.
 
 **The traffic pays for its own warning.** The vocabulary's first row is *the entity itself carries

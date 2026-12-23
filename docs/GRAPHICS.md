@@ -476,12 +476,12 @@ family with no SVG, rendered by the same camera in the same line and colors.
 **The lamps that flash.** The police car and the fire engine flash while they are on a call (`EventInstance.is_on_a_call()`;
 [EVENTS.md](EVENTS.md), "The visual vocabulary", says when that is). `VehicleLamps` says which lamps shine at a moment of the
 vehicle's own clock and how brightly, and `EventVehicleLook` lays each one's picture over the body at that strength: a lamp comes on
-in a hard switch, and the two before it still glow, in two steps and with no fade. The fire engine's are
+at once and at full. After its turn one on the police car's roof fades evenly until just before it comes on again, one on the fire engine's glows for two
+turns, and of two that go by turns, in the grille, over the headlights and at the back, the other is off. The fire engine's are
 `fire_engine<view>_lamp_<name>.svg` on the canvas of their view (`EventPictures.FIRE_ENGINE_LAMPS`): `1` to `4` on the front corners of
 its roof, red outside and white inside, `m_left` and `m_right` between them, `front_left` and `front_right` over the headlights, and
 `rear_red` and `rear_blue`, each the lamps of both sides, at its back. They are left off the canvas its rim is traced on (`EntityHalo`),
-since the light round a lamp is no part of its silhouette. The larger fire truck, which is in no day yet, has its own in
-`docs/evidence/lilac-lemur-flashing-lights-2026-12-22/models/`.
+since the light round a lamp is no part of its silhouette.
 
 **The next vehicle of the events comes in through the same door.** `EventPictures.modelled_vehicle()`
 answers a look's `ModelledVehicle`: the name of its pictures, the wheels' rolling ones included, its
