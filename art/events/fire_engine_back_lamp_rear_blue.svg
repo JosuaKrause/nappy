@@ -1,0 +1,11 @@
+<!-- The blue lamps at the back of fire_engine_back.svg while they shine, laid over it on the same canvas. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="34" height="50" viewBox="0 0 34 50" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M7.4 22.0 L10.0 22.0 L10.0 24.8 L7.4 24.8 Z" fill="#4a9cff" stroke="#4a9cff" stroke-width="3.6" opacity="0.2"/>
+  <path d="M7.4 22.0 L10.0 22.0 L10.0 24.8 L7.4 24.8 Z" fill="#4a9cff" stroke="#4a9cff" stroke-width="1.8" opacity="0.5"/>
+  <path d="M7.4 22.0 L10.0 22.0 L10.0 24.8 L7.4 24.8 Z" fill="#4a9cff" stroke="none"/>
+  <path d="M8.0 22.7 L9.3 22.7 L9.3 24.1 L8.0 24.1 Z" fill="#f0f8ff" stroke="none"/>
+  <path d="M24.0 22.0 L26.6 22.0 L26.6 24.8 L24.0 24.8 Z" fill="#4a9cff" stroke="#4a9cff" stroke-width="3.6" opacity="0.2"/>
+  <path d="M24.0 22.0 L26.6 22.0 L26.6 24.8 L24.0 24.8 Z" fill="#4a9cff" stroke="#4a9cff" stroke-width="1.8" opacity="0.5"/>
+  <path d="M24.0 22.0 L26.6 22.0 L26.6 24.8 L24.0 24.8 Z" fill="#4a9cff" stroke="none"/>
+  <path d="M24.6 22.7 L26.0 22.7 L26.0 24.1 L24.6 24.1 Z" fill="#f0f8ff" stroke="none"/>
+</svg>

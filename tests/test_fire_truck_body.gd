@@ -347,6 +347,7 @@ func _test_parked_it_is_solid_and_harmless(t: TestRunner) -> void:
 		if engine.has_parked():
 			break
 	t.check(engine.has_parked(), "the truck parks where its route ends")
+	t.check(engine.is_on_a_call(), "and is still on its call, standing at the fire")
 	t.check(not engine.source().will_be_lethal(Vector2(40.0, 0.0)),
 			"and a parked truck is not lethal ahead of it")
 	for place: Vector2 in [Vector2(40.0, 0.0), Vector2(-40.0, 0.0), Vector2(0.0, 30.0), Vector2(0.0, -30.0)]:

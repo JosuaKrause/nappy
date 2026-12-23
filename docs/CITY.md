@@ -1040,8 +1040,14 @@ a shut street is the street with nobody on it, and that is legible from a block 
   `GroundLayers.ROUTE_KERB_TINT_ALPHA`). The tint marks the whole street the day's route tree runs
   along, both kerb lines, from intersection to intersection (`Corridor.depth() == 0`) — never a
   street the tree only crosses at a junction, since a junction cell belongs to no street segment
-  (`StreetNetwork.segment_containing`). In the escape it marks the streets the two chains run
-  through. Both are one tint, `City.tint_the_route()`, asking the walk it is handed which kerbs it
+  (`StreetNetwork.segment_containing`). **One case ends short of the street's end, on trial**
+  (inbox #2690 in azure-sparrow, `ArchwayTintEnd`): a route to a courtyard turns off its street at
+  the court's archway, and where no route walks on past it, the yellow runs from the end the route leaves
+  toward home to the archway's far jamb, so the opening itself has yellow before it, on both curb
+  lines, and the rest of the street is plain. A route that walks past the archway keeps the street
+  whole, and so does a second one that turns in from the other end. A way to a park never ends
+  partway along a street (below), so nothing else is cut. In the escape the tint marks the streets
+  the two chains run through, whole. Both are one tint, `City.tint_the_route()`, asking the walk it is handed which kerbs it
   marks (`RouteSource.marks_the_kerb_at()`). **It is drawn on every day, day 1's included**
   ("The streets point the way on days 1 and 2"). The trial's question is whether a hint this quiet can stay
   below being noticed as one; alpha zero is the off switch the moment it cannot. "Planning-time
@@ -1373,7 +1379,13 @@ in `main` and handed to `City`, which grows the tree with it at dawn and hands b
 **A route to a park ends where it touches the park** *(inbox #1950 in lilac-koala, the player: route calculations
 stop when they touch a park, and a street adjacent to a park is not on a route)*. The park's edge is
 the cells outside it that touch it (`CalmEdge`); the park's streets are the streets holding a cell
-of the edge, and its junctions their ends. A route to the park starts on a cell of the edge beside
+of the edge, and its junctions their ends. **One object a calm area says where it can be entered**, made once when
+the map is finished and handed to whoever asks (`CityMap.calm_edge()`): the edge, its ways in and where a route
+that comes to a junction ends. A way in is a stretch of the area's sides she can step in along, read off the
+walkable ground, so an open park has one, its whole edge, and a court one at each archway. The day's tree, the
+tutorial route, the streets a calm area is entered from (`ClosurePlanner.CalmArea.access`), the regions
+(`RegionPlanner`, which keeps the streets round a calm area in one) and the fence that shuts a park (`ParkClosure`,
+which day 12's cordon tapes along) all ask it. A route to the park starts on a cell of the edge beside
 the box of one of its junctions, the **end cell**, steps into that box and leaves it, and from there
 stands on no cell of the park's ground, none of its edge or streets (either sidewalk), and in no box
 of another of its junctions (`RouteTree._is_barred()`). So a branch holds exactly one cell touching
@@ -1607,7 +1619,7 @@ sentence one grain finer: *"on the side of the street where the path was chosen 
 can be bypassed should be possible."* A branch runs along one sidewalk of a street — the growth
 graph has no mid-block carriageway in it — and that sidewalk is what a row closing it has taken
 the line the day is pointing at, even where the street as a whole is still walkable and the kerb
-tint (which marks the whole street, not the one sidewalk) still reads as open. The far side
+tint (which marks both sidewalks, not the one) still reads as open. The far side
 staying open is not an answer to that; it is the ground she would have to have been sent down
 instead.
 

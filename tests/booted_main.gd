@@ -224,10 +224,9 @@ static func press_title_button(t: TestRunner, main: Node, button_name := "Tap") 
 ## nothing, and the title starts the run two frames after its own press, so this is called a frame
 ## or two after the title's press. The title's fade to black is waited out first
 ## (`wait_for_the_opening_shot()`), so the shot has begun, and two frames of it are drawn before the
-## key. The old synchronous start left that gap between the shot's start and the skip, and
-## `test_frame_record_wiring` reads its frames through it: its walk stops on the first stored row
-## holding a scenery update and its ticks, and a skip in the frame right after the shot's heavy
-## set-up frame gives such a row before the baby's influence sweep has run.
+## key, as a player sees the shot before pressing. The frame the key is pushed in can still hold
+## physics ticks that ran under the shot's pause, so a suite that wants a tick of the day awaits
+## what that tick does.
 static func skip_the_opening_shot(main: Node) -> void:
 	if a_fade_stands(main) and not _a_shot_runs(main):
 		await wait_for_the_opening_shot(main)
