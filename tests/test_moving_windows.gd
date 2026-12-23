@@ -15,11 +15,17 @@ class Drawer extends FrontDrawer:
 
 const VIEW := Rect2(-400.0, -400.0, 800.0, 800.0)
 const FLOORS := 3
+const TILES_WIDE := 12
 
 var _view := VIEW
 
 func run(t: TestRunner) -> void:
 	await _test_what_happens_to_a_house_wins(t)
+	_test_no_light_goes_on_with_the_power_out(t)
+	_test_a_boarded_or_broken_window_stays_still(t)
+	_test_a_room_with_a_loop_is_lit_all_day(t)
+	_test_each_city_begins_at_its_own_moment(t)
+	_test_nothing_is_laid_over_what_moves(t)
 	_test_nothing_moves_where_no_window_is_drawn(t)
 	await _test_it_runs_what_is_in_view(t)
 	await _test_it_runs_so_many_rooms_and_no_more(t)
@@ -33,7 +39,7 @@ func _new_house(at: Vector2, variant: int) -> Building:
 	var building := FrontReads.new_building()
 	building.let_rooms_move()
 	building.position = at
-	var tiles := Vector2i(12, FLOORS * FrontGrid.FLOOR_TILES + 2)
+	var tiles := Vector2i(TILES_WIDE, FLOORS * FrontGrid.FLOOR_TILES + 2)
 	building.stand_on(Rect2i(Vector2i.ZERO, tiles), Vector2(tiles) * Building.TILE, variant,
 			GameEnums.BlockPurpose.RESIDENTIAL, FLOORS * FrontGrid.FLOOR_TILES * Building.TILE)
 	return building
@@ -105,6 +111,122 @@ func _test_what_happens_to_a_house_wins(t: TestRunner) -> void:
 	t.check(drawer.laid.size() <= before + 1, "it stands still with the game")
 	runner.free()
 	house.free()
+
+## The first cell of some house's windows of which `wanted` says yes, with the house. Empty where none of many houses has one.
+func _find_a_window(t: TestRunner, wanted: Callable) -> Array:
+	for variant in 200:
+		var building := _house(t, Vector2.ZERO, variant)
+		for cell in building.windows_that_may_move():
+			if wanted.call(building, cell):
+				return [building, cell]
+		building.free()
+	return []
+
+## Whether something shows in the window at `cell` at any of `count` moments from 0 on, `step` s apart.
+func _ever_shows(building: Building, cell: Vector2i, step: float, count: int) -> bool:
+	return range(count).any(func(at: int) -> bool: return building.seen_moving_in(cell, at * step) != null)
+
+## The power out leaves no light to go on: a light that goes on and off by itself is one that "the other way" would turn on.
+func _test_no_light_goes_on_with_the_power_out(t: TestRunner) -> void:
+	var found := _find_a_window(t, func(building: Building, cell: Vector2i) -> bool: return building.is_only_a_light(cell))
+	t.check(not found.is_empty(), "some house has a light that goes on and off")
+	if found.is_empty():
+		return
+	var house: Building = found[0]
+	var cell: Vector2i = found[1]
+	t.check(_ever_shows(house, cell, 30.0, 40), "it is the other way at some moment of the day")
+	house.switch_power(false)
+	t.check(not _ever_shows(house, cell, 30.0, 60), "with the power out it is at none")
+	house.free()
+
+## One window worn late in the run, in a house lived in, is boarded or broken whatever room is behind it.
+func _test_a_boarded_or_broken_window_stays_still(t: TestRunner) -> void:
+	var found := _find_a_window(t, func(building: Building, cell: Vector2i) -> bool:
+		building.show_day(1)
+		var moves := not building.is_only_a_light(cell) and _ever_shows(building, cell, 0.125, 200)
+		building.show_day(Tuning.POWER_STATION_DAY)
+		return moves and _is_worn(building, cell))
+	t.check(not found.is_empty(), "some house has a moving window that is worn late in the run")
+	if found.is_empty():
+		return
+	var house: Building = found[0]
+	var cell: Vector2i = found[1]
+	t.check(not _ever_shows(house, cell, 0.125, 200), "nothing moves over its boards or its broken pane")
+	house.free()
+
+func _is_worn(building: Building, cell: Vector2i) -> bool:
+	var shown := _picture_in(building, cell)
+	return [CityKit.WindowLook.BOARDED, CityKit.WindowLook.BROKEN].any(func(look: CityKit.WindowLook) -> bool:
+		return shown == CityKit.window(look, cell.y == 0).picture())
+
+## The picture the front lays in the window at `cell`.
+func _picture_in(building: Building, cell: Vector2i) -> StringName:
+	var corner := building.windows_that_may_move()[cell]
+	for laid in building.front().laid():
+		if _corner_of(laid).is_equal_approx(corner):
+			return laid.part().picture()
+	return &""
+
+## Where `laid`, a part of `building`'s front, has the top left corner of its picture in the building's own space.
+func _corner_of(laid: HouseFront.Laid) -> Vector2:
+	return Vector2(-0.5 * TILES_WIDE * Building.TILE, 0.0) + laid.at() - laid.part().ground_point()
+
+## By day hardly one window is lit, but somebody is in a room where something moves: it moves behind one of its windows.
+func _test_a_room_with_a_loop_is_lit_all_day(t: TestRunner) -> void:
+	var still := 0
+	var loops := 0
+	for variant in 30:
+		var house := _house(t, Vector2.ZERO, variant)
+		house.show_daylight(1.0)
+		var rooms := _rooms_with_a_loop(house, house.windows_that_may_move().keys())
+		for first in rooms:
+			loops += 1
+			still += int(not house.windows_that_may_move().keys().any(func(cell: Vector2i) -> bool:
+					return house.first_window_of_the_room_at(cell) == first and _ever_shows(house, cell, 0.125, 200)))
+		house.free()
+	t.check(loops > 0 and still == 0, "every room with a loop moves at full daylight (%d of %d stand still)" % [still, loops])
+
+## The houses round her home are the same in every run, so each city's time begins at a moment of its own.
+func _test_each_city_begins_at_its_own_moment(t: TestRunner) -> void:
+	t.check(RoomRunner.begins_in(1) != RoomRunner.begins_in(2), "two cities begin apart")
+	t.check(RoomRunner.begins_in(1) == RoomRunner.begins_in(1), "one city begins the same each time")
+
+## A window that moves is drawn over its whole front, so nothing the front lays after the window, a landing's shade among it,
+## may lie on what moves there.
+func _test_nothing_is_laid_over_what_moves(t: TestRunner) -> void:
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(CityKit.ATLAS_GROUP)
+	var covered := 0
+	var asked := 0
+	var with_an_escape := 0
+	for variant in 120:
+		var house := _house(t, Vector2.ZERO, variant)
+		var laid := house.front().laid()
+		with_an_escape += int(not house.front().standing_out().is_empty())
+		var cells := house.windows_that_may_move()
+		for cell in cells:
+			asked += 1
+			var glass := Rect2(cells[cell] + RoomMoves.THE_GLASS.position, RoomMoves.THE_GLASS.size)
+			var after := false
+			for part in laid:
+				if after and _lies_on(atlas, part, glass):
+					covered += 1
+				after = after or _corner_of(part).is_equal_approx(cells[cell])
+		house.free()
+	t.check(with_an_escape > 0 and asked > 0, "there are fire escapes (%d) and windows that move (%d) to ask" % [with_an_escape, asked])
+	t.check(covered == 0, "nothing is laid over a window that moves (%d parts are)" % covered)
+	atlas.release(CityKit.ATLAS_GROUP)
+
+## Whether any pixel of `part`'s picture that shows lies on `glass`, in the space of its building.
+func _lies_on(atlas: AtlasLibrary, part: HouseFront.Laid, glass: Rect2) -> bool:
+	var region := atlas.region(part.part().picture())
+	var piece := part.piece(region.get_size())
+	var corner := _corner_of(part)
+	var over := Rect2(corner + piece.position, piece.size).intersection(glass)
+	if not over.has_area():
+		return false
+	var image := region.get_image().get_region(Rect2i(Rect2(over.position - corner, over.size)))
+	return not image.is_invisible()
 
 ## The power station and a front yard are buildings to the city too, with walls of their own and no window.
 func _test_nothing_moves_where_no_window_is_drawn(t: TestRunner) -> void:

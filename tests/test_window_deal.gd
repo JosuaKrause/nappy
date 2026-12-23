@@ -189,12 +189,13 @@ func _dealt_moving(bays: int, floors: int, seed_value: int, windows: Dictionary[
 	rng.seed = seed_value
 	return WindowDeal.new(bays, floors, windows, rng, true, to_the_west)
 
-## Nothing moves behind a landing or a tall window, and two of a kind are never beside or over each other, across the wall to the
+## Nothing moves behind a landing, in the ground floor's window under one or in a tall window, and two of a kind are never beside or over each other, across the wall to the
 ## next house too: each house here stands on the east of the one before it.
 func _test_what_moves_stands_free_and_never_two_of_a_kind(t: TestRunner) -> void:
 	var seen: Dictionary[RoomMoves.Kind, bool] = {}
 	var behind_bars := 0
 	var in_the_way := 0
+	var under_a_landing := 0
 	var together := 0
 	var alone := 0
 	var to_the_west: Dictionary[int, RoomMoves.Kind] = {}
@@ -209,6 +210,8 @@ func _test_what_moves_stands_free_and_never_two_of_a_kind(t: TestRunner) -> void
 			behind_bars += int(cell.y == 0)
 			if windows[cell] == WindowDeal.Place.BEHIND_A_LANDING or deal.is_tall(cell):
 				in_the_way += 1
+			if cell.y == 0 and windows.get(cell + Vector2i(0, 1), WindowDeal.Place.OPEN) == WindowDeal.Place.BEHIND_A_LANDING:
+				under_a_landing += 1
 			if deal.mover_at(deal.lights_with(cell)) != mover:
 				alone += 1
 			if mover.kind() == RoomMoves.Kind.LIGHT:
@@ -221,6 +224,7 @@ func _test_what_moves_stands_free_and_never_two_of_a_kind(t: TestRunner) -> void
 	t.check(seen.size() == RoomMoves.Kind.size(), "every kind moves somewhere (%d)" % seen.size())
 	t.check(behind_bars > 0, "something moves behind a ground floor's bars too (%d windows)" % behind_bars)
 	t.check(in_the_way == 0, "nothing moves behind a landing or a tall window (%d do)" % in_the_way)
+	t.check(under_a_landing == 0, "nor in a ground floor's window under a landing, whose shade lies on it (%d do)" % under_a_landing)
 	t.check(together == 0, "no two of a kind are beside or over each other (%d are)" % together)
 	t.check(alone == 0, "both windows of a room move together (%d do not)" % alone)
 

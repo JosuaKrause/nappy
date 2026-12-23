@@ -285,9 +285,14 @@ func _let_it_move(first: Vector2i, looks: Array[WindowRooms.Look], kind: RoomMov
 	for cell in there:
 		_movers[cell] = mover
 
-## Whether nothing stands before the glass of the room at `first`: no landing, and no rail of a tall window.
+## Whether nothing lies over the glass of the room at `first`: no landing, no rail of a tall window, and on the ground floor
+## no shade of the landing right over it, which the front lays on the glass and a moving picture would take off again.
 func _stands_free(first: Vector2i) -> bool:
-	return _room_at(first).all(func(cell: Vector2i) -> bool: return not _tall.has(cell) and _windows[cell] != Place.BEHIND_A_LANDING)
+	return _room_at(first).all(func(cell: Vector2i) -> bool:
+		return not _tall.has(cell) and _windows[cell] != Place.BEHIND_A_LANDING and not _is_under_a_landing(cell))
+
+func _is_under_a_landing(cell: Vector2i) -> bool:
+	return cell.y == 0 and _windows.get(cell + Vector2i(0, 1), Place.OPEN) == Place.BEHIND_A_LANDING
 
 ## Whether no window round the room at `first` has a room of `kind` in which that moves, in this house or the next one.
 func _is_alone_in(first: Vector2i, kind: RoomMoves.Kind) -> bool:
