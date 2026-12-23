@@ -110,15 +110,15 @@ size, `--up-the-screen` (`docs/ARCHITECTURE.md`, "A setting a run is started on"
 
 **The city's fixtures are one object's, `CityFixtures`**: the map lays it once, when the city is
 finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
-that is no city). It holds a `Fixture` for each, the street trees and the lamps at the crossings (a precinct's posts are in the
-map's own record and the main road's traffic lights are drawn by the city, where `TrafficSignals.heads()` says), and answers the ones of a kind, the tiles
+that is no city). It holds a `Fixture` for each, the street trees, the lamps at the crossings, and the main road's traffic lights
+(which stand where `TrafficSignals.heads()` says) and lights for people on foot (a precinct's posts are in the map's own record), and answers the ones of a kind, the tiles
 the day is refused for them, whether a body reaches over a lamp's foot, whether a piece of ground may stand beside them, what a picture hides, the tiles the walkers go round, how far a figure steps aside, the streets that have one and the one nearest a place. Where a thing stands is decided by its
 placer (`StreetTrees`, `StreetFixturePlan`, `StreetSpots`), which only that object asks; the city's drawing, the closures, the seals, the
 masts' sites and the ground a row is offered all ask the map's fixtures. **A lamp stands in a junction's box, which is no
 street's ground**: its `Fixture` says it is on no street (`Fixture.is_on_a_street()`), so no street is counted as having one.
 
 **Every other street fixture has its place too, and the game lays none of them** (`FixtureKinds.laid()` names the kinds it
-lays): the lights for people on foot, a lamp on each sidewalk of each block of the main road, the lamps along the sides and
+lays): a lamp on each sidewalk of each block of the main road, the lamps along the sides and
 the **spots**, where hydrants, mailboxes, newspaper boxes, bicycle stands and bins stand. A side, one sidewalk of a street
 between two crossings (`StreetSide`), has one spot at most, its third and fourth tile from one end; none is on her own
 street, the main road, a precinct, a lesson's street of the first two days, a side with a tree or within a tile of an alley or
@@ -3298,6 +3298,16 @@ Top-down camera with a fake vertical extrusion:
   where it asks the same question and the van keeps off a foot, so a parked van never stands over a lamp. The one
   van a director stands without asking is the raid's, two at fixed places beside her door, where no lamp's foot has been
   found to reach (`tests/probes/spotted_moose_task_lamps.gd` asks it of every city it sweeps).
+- **A crossing of the main road has eight poles**: its four traffic lights and four **lights for people on foot**
+  (`WalkLight`), one at each end of the two walks over the main road, 6px behind both roads and turned toward whoever
+  comes over the main road to it, 54px high against the traffic light's 72. The figure is green while the walk is open
+  (`TrafficSignals.walk_is_open()`), which is while the side street has its green, and red otherwise. **It turns red with
+  that green and not when the cars go**: through the side street's amber the main road's cars still stand, and red says
+  *do not set out*, while whoever set out on the green has the amber to get over. The red figure is above the green one,
+  so its place tells it apart as well as its color, and with the power out neither is lit. **The crowd's walkers read
+  no light** and go over on red. Neither kind of pole has a body, each casts the long shadow of its own shape and is
+  drawn again only when its lamp changes, and the day keeps its bodies off their feet and its rows off their tiles as
+  it does for a lamp.
   **Two rows may**: a protest and a firefight, people in ranks from curb to curb of a crossing
   (`EventDef.stands_in_ranks()`), reach onto its corners, and a lamp may stand among them. A scene recipe's own ground has none.
 - Everything is `y_sort_enabled`, so the player passes behind and in front of props

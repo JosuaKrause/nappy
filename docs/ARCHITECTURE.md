@@ -224,7 +224,9 @@ src/
 	tree_pictures.gd      the pictures a tree is drawn as and the ground its trunk takes; the
 	                      props draw with it and the street trees' placer keeps it clear
 	traffic_signals.gd    which arm of a signalled junction is let through, and when
+	crossing_light.gd     a light on a post at a main-road crossing: its picture, its shadow, redrawn when its lamp changes
 	traffic_light.gd      one signal head on a junction corner, facing the arm it controls
+	walk_light.gd         a light for people on foot, green while the walk over the main road is open
 	traffic_light_drawer.gd  what a signal head draws itself through; the city hands it in
   routes/
 	street_network.gd     the lattice as a graph: junctions, streets, distinct-route counts;
@@ -1550,8 +1552,8 @@ it gets. `Stroller`, `WalkPlan` and `EventDirector.is_under_way()` ask the first
 screen's, with its reason.
 
 **The city's fixtures are one object's, `CityFixtures`** (`src/city/city_fixtures.gd`, model layer), a `Fixture`
-(`src/city/fixture.gd`, data layer) for each, the street trees and the crossings' lamps (a precinct's posts are in the map's own record
-and the main road's traffic lights are the city's). The map lays it once when
+(`src/city/fixture.gd`, data layer) for each, the street trees, the crossings' lamps and the main road's two kinds of light (a precinct's posts are in the map's
+own record). The map lays it once when
 it is finished (`CityMap.lay_fixtures()`, called by the generator, by `CityMap.restored()` and by the scene recipes' city
 builder after it changes the trees) and `WorldMap.fixtures()` hands it out, one that holds nothing on a map that is no city.
 It asks each placer once (`StreetTrees.planted()`, `StreetFixturePlan.laid_on()`) for the kinds it is told to lay, the game's
