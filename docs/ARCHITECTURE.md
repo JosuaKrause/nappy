@@ -175,6 +175,8 @@ src/
 	                      and hands it to every building, and no other reader of a front needs it
 	house_front.gd        one house's front put together from the kit's parts (`HouseFront`): which is laid
 	                      where and in what order; the building says what its front has
+	public_front.gd       what of stone one public building wears (`PublicFront`): which of the seven fronts,
+	                      dealt over the city, and by its own roll its stone, reliefs and way in
 	city_kit.gd           the modelled parts of a front (`CityKit`): each part's picture, ground point,
 	                      bays, openings and places for a sheet or a sign
 	window_rooms.gd       the rooms behind a house's windows (`WindowRooms`): the kinds, each kind's rooms by

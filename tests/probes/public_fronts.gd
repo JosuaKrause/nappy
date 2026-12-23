@@ -1,5 +1,5 @@
 extends RefCounted
-## **Which of its seven fronts (`PublicFront`) each public building of six cities wears**, and which of them one sees
+## **Which of its seven fronts (`PublicFront`) each public building of 22 cities wears**, and which of them one sees
 ## from where a run may start (`--spawn`). Not a suite: it prints. Run by name:
 ##
 ##     tools/test.sh probes/public_fronts.gd | grep '^PF '
