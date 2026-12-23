@@ -363,34 +363,11 @@ func _first_shut_leg(route: PackedVector2Array, mover: Mover) -> int:
 			return i
 	return route.size()
 
-## **Whether `trim()` keeps a first leg of `route`**: two points or more of what it hands back, which
-## is all a caller asking only whether a route can be walked at all reads of the cut. `trim()` keeps
-## the leg whole where its whole sweep is open and otherwise cuts it at the largest share
-## `_farthest_along()` finds open, keeping a leg only where that share is above zero, so the leg
-## is kept exactly when the whole sweep or one of the shares that search tries in turn (a half, a
-## quarter, down to the last of at most a pixel) is open. Asked here for the shortest share first,
-## a sweep of at most a pixel and the body's reach, which is open wherever the mover stands in the clear, so
-## the answer is nearly always one short sweep rather than the leg's whole length and then the
-## search's every step; where it is not open, each of the others is asked in turn, so the answer is
-## `trim()`'s whatever the ground. A route of fewer than two points keeps none.
-func keeps_a_leg(route: PackedVector2Array, mover: Mover) -> bool:
-	if not _map.has_ground():
-		return route.size() >= 2
-	if route.size() < 2 or not passable_at(route[0], mover):
-		return false
-	var from := route[0]
-	var leg := route[1] - from
-	var length := leg.length()
-	var share := 1.0
-	while share * length > 1.0:
-		share *= 0.5
-	if _sweep_is_clear(from, leg * share, mover):
-		return true
-	while share < 1.0:
-		share *= 2.0
-		if _sweep_is_clear(from, leg * share, mover):
-			return true
-	return false
+## **Whether the way straight from `from` to `to` is open to `mover`**: it may stand at `from` and on every tile
+## of the line, the last one's included. What stands past `to` is not asked, so `trim()` keeps a route down that
+## line and on to `to` less the body's reach at the least. One sweep whatever the answer, for a caller asking many ways.
+func is_open_way(from: Vector2, to: Vector2, mover: Mover) -> bool:
+	return not _map.has_ground() or passable_at(from, mover) and _map.step_is_clear(from, to, mover)
 
 ## **Whether `trim()` keeps `route` whole**: every leg open (`_first_shut_leg()`), or only the last
 ## shut and cut by `_farthest_along()` within the tolerance of `Vector2.is_equal_approx()` of its end.

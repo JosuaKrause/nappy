@@ -1693,18 +1693,23 @@ func _toward_her(at: Vector2, site_heading: Vector2, def: EventDef,
 ## takes the place off the map, and across it, where she turns into a cross street and the place has
 ## no sidewalk to stand on. Her own spot and the centre of every other tile of that ground she may
 ## stand on, taken alternately (the tiles of one colour on a chessboard: every strip of ground two
-## tiles wide holds some), are each asked for a place down her line and a route of two points that
-## `Navigator.keeps_a_leg()` keeps, what the arrival asks of its trim, so a row is refused at siting,
-## before any badge goes up, where any of them has none. A badge is never raised for a thing that
-## cannot come: "a badge shouldn't disappear
-## before the entity is visible" (minty-dolphin #852). Ground within that distance but a building
-## away is asked too, which can refuse a cyclist he would not need to be. Only the ground is asked:
-## the region doors and a placed plan's room are `clear_to_send()`'s, which refuses nothing drawn here
-## (inbox #1836 in crisp-hedgehog). `direction` is the line the thing comes down. The shifted places
+## tiles wide holds some), are each asked for a place down her line, what the arrival asks: ground the
+## thing may stand on out of her sight, its way from there to her open
+## (`PendingWarning.down_her_line()`), so a row is refused at siting, before any badge goes up, where any
+## of them has none. **The spots between the middles are left to the place itself**: a body standing
+## where one of them puts him moves him to the next place rather than leaving him none, so what a spot
+## answers seldom turns on where in its tile it is. Where it does and she is at such a spot when the
+## badge has run, the arrival finds no place and the badge comes down with nothing after it
+## (`PendingWarning.was_withdrawn()`). A badge is not to be raised for a thing that cannot
+## come: "a badge shouldn't disappear before the entity is visible" (minty-dolphin #852). Ground within
+## that distance but a building away is asked too, which can refuse a cyclist he would not need to be.
+## **The region doors are asked of every spot too** (`_may_come_past_the_doors()`), since the arrival asks
+## them again of the route he is created on, and a door she has walked nearer to would take the badge
+## down. Nothing drawn refuses him (inbox #1836 in crisp-hedgehog). `direction` is the line the thing comes down. The shifted places
 ## are asked against the view round her, the camera not being where it will be.
 ##
 ## **Asked one spot at a time, stopping at the first that refuses**: the answer is that every spot has
-## a place and a route, so it does not depend on the order they are asked in, and a refusal ends the
+## a place, so it does not depend on the order they are asked in, and a refusal ends the
 ## question at the first spot that gives it. A row refused here is asked again every second while she
 ## walks (`due()`). `_badge_found_no_ground_at`, the spot that refused last, is asked first, **but
 ## only where it is among this ask's spots**: they are the tiles of one colour of a chessboard
@@ -1730,15 +1735,22 @@ func _has_a_route_while_its_badge_is_up(def: EventDef, at: Vector2, direction: V
 	if refused_before > 0:
 		spots.remove_at(refused_before)
 		spots.push_front(_badge_found_no_ground_at)
-	var place_from := PendingWarning.down_her_line_from_each_spot(_map, def, direction)
-	var mover := EventInstance.mover_for(def)
+	var place_from := PendingWarning.down_her_line_from_each_spot(_map, def, direction, at)
 	for spot in spots:
 		var place: Vector2 = place_from.call(spot)
-		if place == Vector2.INF or not _navigator.keeps_a_leg(
-				PendingWarning.route_down_her_line(_map, place, spot, direction), mover):
+		if place == Vector2.INF or not _doors.is_empty() \
+				and not _may_come_past_the_doors(def, place, spot, direction):
 			_badge_found_no_ground_at = spot
 			return false
 	return true
+
+## Whether the route a row is created on from `place`, down her line for her standing at `her`, stays out of the
+## clear ground round today's region doors (`clear_to_send()`): the whole line first, which is nearly always clear
+## of them, and only where it is not, the line cut at the first solid, as the arrival cuts it.
+func _may_come_past_the_doors(def: EventDef, place: Vector2, her: Vector2, direction: Vector2) -> bool:
+	var route := PendingWarning.route_down_her_line(_map, place, her, direction)
+	return clear_to_send(route, def) \
+			or clear_to_send(_navigator.trim(route, EventInstance.mover_for(def)), def)
 
 ## **How old a row the director sends ahead of her down her line is as it is created** (the dog
 ## walker, `EventDef.is_sent_ahead()`; `EventsAhead._send_down_her_line()`): its telegraph spent, at
