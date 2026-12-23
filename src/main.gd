@@ -922,6 +922,7 @@ func _make_player() -> Stroller:
 	player.step_at(config.step_rate())
 	# A screen draws her camera eased; a run with none, or one asked for it, looks from the tick's own place.
 	player.use_a_steady_camera(config.forces_steady_camera() or config.is_headless())
+	player.use_lead_growth(config.lead_growth())
 	var baby := player.get_node("Baby") as Baby
 	baby.use_bus(EventBus)
 	baby.use_frame_timing(_sitting.kept_frame_timing())

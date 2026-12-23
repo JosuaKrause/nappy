@@ -1807,7 +1807,11 @@ one figure a slice, a wide scene one
   further reach eases in more slowly than the rest (`CAMERA_UP_REACH_EASE`), to keep a turn soft. The
   smoothing and the ease are worked from her walking speed (`Stroller.CAMERA_SMOOTHING`,
   `CAMERA_LOOK_AHEAD_EASE`), so at a steady walk the view stands the same way ahead of her, and a turn swings
-  it over in the same ground, whatever her pace. A run with no screen, or one given `--steady-camera`,
+  it over in the same ground, whatever her pace. The longer she keeps going one way, the further the
+  lead reaches that way (`LeadGrowth`, told her way tick by tick by `Stroller`): nothing for the first
+  half second, whole after three, up to `--lead-grows` px across the screen and, down and up it, the
+  same share of what the picture holds behind her. A turn or a stop leaves it as it is for a moment,
+  so a step round somebody does not move the view, then carries it over or takes it away. A run with no screen, or one given `--steady-camera`,
   has neither smoothing nor physics interpolation on it (`Stroller.use_a_steady_camera()`,
   handed by `main` from `RunConfig` and the platform); a scene recipe's headless walk asks for both
   back, since its observations read the picture. The steady camera has smoothing off, so it needs no

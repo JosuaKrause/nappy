@@ -80,6 +80,7 @@ extends RefCounted
 ##   --tap           2
 ##   --touch         0
 ##   --steady-camera 0
+##   --lead-grows    1
 ##   --web           0
 ##   --title         0
 ##   --no-title      0
@@ -648,6 +649,22 @@ static func _parse_building_flash_gap(raw: String) -> float:
 	push_warning(("--building-flash-gap: '%s' is not a number of seconds, zero or more, "
 			+ "ignoring the flag") % raw)
 	return 0.0
+
+## How much further the camera leads her across the screen once she has kept going one way, where the
+## run asks for no other (`--lead-grows`), in px.
+const DEFAULT_LEAD_GROWTH := 40.0
+
+## `--lead-grows PX`: how much further the camera leads her across the screen once she has kept going one
+## way, `DEFAULT_LEAD_GROWTH` where the flag is not given; 0 leaves the growing lead out.
+func lead_growth() -> float:
+	var index := active_args().find("--lead-grows")
+	if index == -1 or index + 1 >= active_args().size():
+		return DEFAULT_LEAD_GROWTH
+	var raw := active_args()[index + 1]
+	if raw.is_valid_float() and float(raw) >= 0.0:
+		return float(raw)
+	push_warning("--lead-grows: '%s' is not a number of px, zero or more, ignoring the flag" % raw)
+	return DEFAULT_LEAD_GROWTH
 
 ## `--ground-mode 1|2|3` (or `?groundmode=` in the open bundle): how a needed nearby ground region
 ## is scheduled, as `SceneryGround.Mode` numbers it — `1` every needed region whole in its frame

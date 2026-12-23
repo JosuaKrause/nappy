@@ -48,6 +48,10 @@ const CAMERA_UP_REACH_EASE := CAMERA_LOOK_AHEAD_EASE * 0.4
 ## sees as far ahead of her; a fixed one leaves her further along the view the faster she goes.
 const CAMERA_SMOOTHING := Tuning.WALK_SPEED / 14.4
 
+## How fast she must be going, as a share of her walk, for the growing lead (`LeadGrowth`) to read it as going
+## a way at all. Low enough for her walk straight up the screen, which is seen to be slower.
+const GOING_AT := 0.3
+
 ## `_update_view()` selects one of eight upright projections, indexed clockwise from east. Each
 ## 22.5° boundary has a five-degree hold so float noise cannot chatter the artwork while the
 ## physical facing remains continuous — `EightDirection.SECTOR_DEGREES` and
@@ -845,6 +849,7 @@ func focus_camera_on(point: Vector2) -> void:
 	_camera.top_level = true
 	_camera.offset = Vector2.ZERO
 	_up_reach_now = 0.0
+	_growth.reset()
 	_shaken_by = Vector2.ZERO
 	_camera.global_position = drawn_from
 	# Stops a one-tick slide from the old place: `top_level` just changed how this position is
@@ -1101,7 +1106,9 @@ func _update_camera(delta: float) -> void:
 	# The further reach up the screen is eased once by itself before the follow takes it, so it
 	# starts from rest at a turn and the view starts no faster than without it.
 	_up_reach_now = lerpf(_up_reach_now, _up_reach(), clampf(delta * CAMERA_UP_REACH_EASE, 0.0, 1.0))
-	var target := _lead() + Vector2(0.0, -_up_reach_now)
+	_growth.step(velocity.normalized() if velocity.length() > Tuning.WALK_SPEED * GOING_AT \
+			else Vector2.ZERO, delta)
+	var target := _lead() + Vector2(0.0, -_up_reach_now) + _growth.offset()
 	_camera.offset = (_camera.offset - _shaken_by).lerp(target, share) + shake
 	_shaken_by = shake
 
@@ -1132,6 +1139,23 @@ func _up_reach() -> float:
 
 ## The part of the further reach up the screen eased in so far, in px.
 var _up_reach_now := 0.0
+
+## The lead that grows the longer she keeps going one way; none until `use_lead_growth()`.
+var _growth := LeadGrowth.new()
+
+## **Leads her up to `across` px further the longer she keeps going one way**, on top of the rest of the
+## lead: that much across the screen, and down and up it the same share of what the picture holds behind
+## her. `main` hands the run's answer (`RunConfig.lead_growth()`).
+func use_lead_growth(across: float) -> void:
+	var held := _held_behind(Vector2.RIGHT)
+	_growth = LeadGrowth.new(across, across * _held_behind(Vector2.DOWN) / held,
+			across * _held_behind(Vector2.UP) / held)
+
+## How far the picture reaches behind her feet, in px, walking `way` (along an axis) with the camera
+## settled: half the view, less how far the lead stands ahead of her once the smoothing's trail is taken off.
+static func _held_behind(way: Vector2) -> float:
+	var half := Tuning.VIEW_HALF_EXTENT.x if way.x != 0.0 else Tuning.VIEW_HALF_EXTENT.y
+	return half - (lead_for(way).dot(way) - Tuning.WALK_SPEED / CAMERA_SMOOTHING)
 
 ## **Shakes her view a little for an explosion landing `share` of its full strength on her** (0
 ## to 1; `ViewShake`): eased, small, and on the walking follow only, so a focus on a hut is never
@@ -1172,6 +1196,7 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	_shake = ViewShake.new()
 	_shaken_by = Vector2.ZERO
 	_up_reach_now = 0.0
+	_growth.reset()
 	if _camera:
 		_camera.top_level = false
 		_camera.position = Vector2.ZERO
