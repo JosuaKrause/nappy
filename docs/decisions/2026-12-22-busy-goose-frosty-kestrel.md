@@ -15,4 +15,6 @@ The player accepted all six movers of the clip, and said "all the other ones can
 
 **Measured.** With one mover a house, at most, most places had none. With the rule above, of 630 places in 45 cities (14 of the developer's spawn targets each) 139 have a room that moves in view, 22 have two or more, and the fullest has four. That is fewer than the two to four a full screen of houses the entry had in mind; many of those places are parks and squares, with few fronts.
 
+**Cost, in the game** at a street with four windows in view (`--seed 4 --day 2 --spawn arterial --frame-record --after 20`, twice in turn with nothing let move, medians, the machine at a load of 11): 97 and 98 draw calls in a frame beside 95, and a frame of 24.9 ms both times beside 25.6 and 25.1, so the time is lost in the noise.
+
 **Rejected:** houses taking turns along a row, each with three of the kinds: it took half the rooms away. Dealing more kitchens with a stove or bathrooms with a tub so that more moves: it would change the rooms the player has accepted.
