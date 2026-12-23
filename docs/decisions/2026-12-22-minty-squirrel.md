@@ -1,5 +1,4 @@
-# pebbly-egret — Two get out of a door together, and it shuts before they run · 2026-12-22
-
+# minty-squirrel — Two who get out of a vehicle are there at once, and its door shuts before they run · 2026-12-22
 
 Of the clip of the riot van's door, in which the first policeman stood there, walked aside, and the second followed while the door
 was still open. It changes the order the record brisk-toad-leafy-hedgehog set; the rest of that record holds.

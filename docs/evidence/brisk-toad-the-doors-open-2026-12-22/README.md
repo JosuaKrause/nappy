@@ -8,7 +8,7 @@ open" (inbox #2614 in merry-alpaca). Of two ways a door on hinges may open, "Pol
 and open; of the vans' sliding doors, "They need to be faster too though"; of one that took 0.3 seconds, "the sliding door needs to move faster"
 (inbox #2635); "In both fire truck clips the driver disappears (from the seat)
 with a gap before they reappear standing" (inbox #2623 in merry-alpaca); and, of the riot van's clip, "can they both appear at the
-same time?" and "also the door should close before they start running" (inbox #2659 in silky-bison, the record pebbly-egret).
+same time?" and "also the door should close before they start running" (inbox #2659 in silky-bison, the record minty-squirrel).
 
 **Claim.** The fire truck, the police car, the riot van and the unmarked van each open the door somebody comes out through, at the size of
 the people. In the firefighters' arrival the one man who gets out toward the viewer sits behind his open door until the picture in which he
