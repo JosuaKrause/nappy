@@ -682,8 +682,8 @@ src/
 	loss_focus.gd         what the beat takes down (every halo, caret and her exclamation mark)
 	                      and keeps (the cause's white rim), put back when it ends
 	loss_cause_copy.gd    the cause's own picture, drawn in colour over the grey
-	door_opening.gd       her door opening for her to step out at a day's start and shutting behind
-	                      her: the one sequence every day's start runs (`main`; the shot ends in it)
+	door_opening.gd       her door opening at a day's start and shutting a picture after she
+	                      steps out: the one sequence every day's start runs (`main`; the shot ends in it)
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, a rest there, then back
 	                      along the tutorial route at one speed to her own view at her door, which opens for her to step
 	                      out (`door_opening.gd`); a tap skips to that; `main` runs it from the title

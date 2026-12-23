@@ -7,14 +7,15 @@ core, and headless laps of the same ticks, `rank.py --laps`). None of the 42 run
 over 4.6 ms after the day's first second, so what is left is the poster crew's siting and, smaller, the cyclist's sending ask.
 
 **Left:**
-- **What is left of the ask that sends the cyclist: 4.0 to 5.9 ms in the events' bucket, a frame of 10.9 to 11.9 ms** (day 11 seed 67 tick 703 and day 14
-  seed 4242 tick 1153, windowed; `docs/evidence/merry-walrus-cyclist-send-2026-12-02/`). The `cyclist` row's badge check
-  (`EventDirector._has_a_route_while_its_badge_is_up()`) asks a place down her line and a route of two points of each of the spots she may stand on
-  while the badge is up (69 and 34 in the two asks lapped), and sends him only when every spot has both, so the ask that sends him asks them all, and the
-  first refusal after a stretch with none asks the scan to the spot that refuses. What is left is the lap's 2.6 to 3.1 ms: the places' search
-  (`PendingWarning._down_her_line()`'s candidate loop, 1.2 ms, about 4.7 places a spot), the spots' enumeration (0.4 ms), the routes' short sweeps
-  (`Navigator.keeps_a_leg()`, 0.56 ms) and the view each spot builds (`SpawnSiting.ask_in_sight()`, 0.26 ms). A cheaper spot that answers the same is a cut;
-  a send spread over ticks changes when he arrives and goes back as a fork.
+- **What is left of the ask that sends the cyclist, once a second while he waits and once to send him.** The `cyclist` row's badge check
+  (`EventDirector._has_a_route_while_its_badge_is_up()`) asks a place down her line that he can ride to her from of each of the spots she may stand on
+  while the badge is up, and sends him only when every spot has one. Headless on a busy desktop a whole ask is 2.6 ms at the median and 14.8 at p95
+  where he is refused, and 10.1 and 20.4 where he is sent (`tests/probes/merry_owl_badges_kept.gd`; the record merry-owl). No windowed frame of this
+  search is taken, and the lap of its parts is to be taken again: the windowed walks whose ticks sent him are day 11 seed 67 tick 703 and day 14 seed
+  4242 tick 1153 (`docs/evidence/merry-walrus-cyclist-send-2026-12-02/`). Its parts are the places' search (`PendingWarning._down_her_line()`'s
+  candidate loop, and in it the way asked as far as her, `SpawnSiting.comes_to_her()`), the spots' enumeration and the view each spot builds
+  (`SpawnSiting.ask_in_sight()`). Many spots ask the same sidewalk lane again, so one sweep of each lane could answer for all of them. A cheaper spot
+  that answers the same is a cut; a send spread over ticks changes when he arrives and goes back as a fork.
 - **The poster crew's first siting, `WalkSiting.lay_ahead()`: 6 to 11 ms headless, a windowed frame of 14 to 18 ms**, once a crew at a fixed tick
   (day 8 seeds 4242 and 1234 at ticks 736 and 706, day 10 seeds 4242 and 67 at 1121 and 1155, day 12 seeds 4242 and 1234 at 1169 and 2235, day 14
   seed 4242 at 967; day 8 seed 67's crew is sited at tick 990 headless and a frame of 20 and 21 ms at 773 in the windowed walks is not
