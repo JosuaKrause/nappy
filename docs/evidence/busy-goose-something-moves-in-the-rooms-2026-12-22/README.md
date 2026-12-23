@@ -12,14 +12,14 @@ game: no picture is installed and no code reads one.
 
 | File | What it shows |
 |---|---|
-| `first-front.webp` | A front of three floors at the game's size and twice as large, 12 seconds, one or two windows moving at a time |
+| `first-front.webp` | A front of three floors at the game's size and twice as large, 12 seconds, one or two movers at a time, the television's two windows counting as one |
 | `first-each-alone.webp` | Each of the six alone, five times as large and beside it at the game's size, with its letter |
 | `frames/` | The frames as rendered, each a whole window; `clip.py` lays only the part that moves over the window at rest |
 
 ## What moves, and how
 
 - **A, the television.** The living room lit by its television alone. The room is rendered at five moments of a film: its usual blue, a night, a bright day, a room in
-  lamplight, a gray street. What changes is how strong the light is and a little its color, by cuts 0.1 to 1.1 seconds apart and in no beat. No red is among them. Both windows of
+  lamplight, a gray street. What changes is how strong the light is and a little its color, by cuts 0.1 to 1.1 seconds apart and in no beat; the clip then ends on its usual blue for 3.5 seconds, which with the first cut after it stands for 4.4. No red is among them. Both windows of
   the room change together. No screen is in sight.
 - **B, the pot.** Steam rises from the rim, 24 frames that begin again where they end, three seconds. Each puff has its place in the room: it is lit white, stands before
   the tiles, widens, and is gone where the hood draws it in. Twice in the three seconds the lid lifts at one side, by up to 7 cm: 2 cm would not show at the game's size.
@@ -28,7 +28,7 @@ game: no picture is installed and no code reads one.
   lamp of its own on the wall over it, 1.9 m up, and the one at the mirror is off; the curtain is drawn along the whole tub, nearly flat, and is of plain cream in place of the broad
   stripes, on which one could not make out the head. The curtain glows a little and reads as a curtain still. The window at rest that the
   player has seen, with its striped curtain, is not changed.
-- **D, the cat** (proposed). It turns its head aside and lifts the end of its tail, two seconds, once.
+- **D, the cat** (proposed). It turns its head aside and lifts the end of its tail, two seconds, once in the clip.
 - **E, the light** (proposed). The window's lit picture and its dark one, which the houses have already.
 - **F, the curtains** (proposed). The lower sash stands open by 60 cm, the bedroom's curtains are let down from their ties, and a breath of air blows them into the room for 1.4 seconds.
 
@@ -45,12 +45,12 @@ could go on.
 
 | Mover | Frames | The part that moves | On the graphics card | As a file, about | Changes |
 |---|---|---|---|---|---|
-| A, television | 4 for each of its two windows | 22 by 28 px | 20 kB | 6 kB | 1 to 8 times a second, uneven |
+| A, television | 4 for each of its two windows | 22 by 28 px | 20 kB | 6 kB | 1 to 8 times a second, uneven; in the clip, then at rest to its end |
 | B, pot | 24 | 14 by 10 px | 13 kB | 5 kB | 8 times a second |
 | C, shower | 6, one of them a whole window | 16 by 9 px | 19 kB | 5 kB | 4 times a second |
-| D, cat | 5 | 11 by 9 px | 2 kB | 1 kB | 8 times a second for two seconds, then not for long |
+| D, cat | 5 | 11 by 9 px | 2 kB | 1 kB | in the clip 8 times a second for two seconds, then at rest |
 | E, light | none | the whole window | nothing | nothing | once |
-| F, curtains | 11, one of them a whole window | 24 by 29 px | 44 kB | 11 kB | 8 times a second for 1.4 seconds, then not for long |
+| F, curtains | 11, one of them a whole window | 24 by 29 px | 44 kB | 11 kB | in the clip 8 times a second for one breath of 1.4 seconds, two in a row where it is alone, then at rest |
 
 **Per frame.** A moving window would be a node of its own over the front, which draws one part of one picture, and draws it again when the frame changes. `cost.gd` measured
 4000 such nodes that change eight times a second in an empty project, at 1280 by 720, three times in turn with none: about 5 µs of a frame for each, of it 0.25 µs of drawing on the

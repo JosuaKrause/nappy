@@ -12,10 +12,10 @@ The player, of the pictures of the rooms behind the windows: "rooms look good no
 - **Where somebody showers, three things in that window differ from the bathroom at rest**: a lamp burns on the wall over the tub and the mirror's is off, the curtain is drawn along the whole tub, and it is of plain cream. The bathroom at rest keeps its striped curtain.
 - **The shadow is one clear tone**, cast through a plain figure by rays to the lamp: head, raised arms and shoulders over the frosted sash, and nothing below.
 - **With the power out the pot stops too**, though a gas stove could go on: gray steam in a dark window would look like the smoke of a fire. The television, the lamps and the shadow are off with the power (PLAYTEST-119 16, PLAYTEST-119 17). The cat and the curtains need no light; that they stop too in play is proposed in the entry.
-- **In the clip one or two windows move at a time** and the others stand still.
+- **In the clip one or two movers move at a time**, the television's two windows counting as one, and the others stand still.
 
 **What it costs:** 2 to 44 kB on the graphics card for a window's frames, where the fronts' page takes 7.5 MB, and about 5 µs of a frame for each moving window as a node of its own, measured in an empty project and not in the game.
 
-**The shadow and nobody at a window.** The record of the rooms says that no face or figure is at a window in their pictures (silky-badger), and their evidence did not propose a shade behind frosted glass, as the nearest to somebody there. The player asks for this one. It stays on the curtain, 1.8 m behind the glass, and has no face; the neighbor who watches her stays the only one at a window.
+**The shadow and nobody at a window.** The record of the rooms says that no face or figure is at a window in their pictures (silky-badger). The player asks for a shadow. It stays on the curtain, 1.8 m behind the glass, and has no face; the neighbor who watches her stays the only one at a window.
 
 **Rejected:** the shadow as the renderer throws it, with the light the white tub gives back filled in: at the game's size nothing of it could be made out. The striped curtain behind it: its broad stripes break the head up. Arms close to the head and a wide body, which looked like a potted plant. A cat that moves its eyes and ears alone, which is less than a pixel. A window that changes its light at most once a day, the assistant's proposal, which the player turned down.
