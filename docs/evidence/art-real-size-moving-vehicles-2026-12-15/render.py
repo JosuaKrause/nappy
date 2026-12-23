@@ -106,19 +106,23 @@ def shadows(police, build, directions, out, raised=0.0):
 # ------------------------------------------------------------------ the crowd's car, the police car ---
 
 
-def with_spokes(name, options):
-    """The crowd's car or the police car, with the crowd's wheels in their three steps and the arches closed, as
-    `wheels.py` makes them."""
-    wheels = script(WHEELS, "wheels", "options = arguments()\nmain()\n")
-    wheels.options = types.SimpleNamespace(out=options.out)
-    plain, size = wheels.model, options.size
+def larger(plain, size):
+    """What gives a car of `wheels.py`, its canvases and its every point `size` times as large."""
 
     def model(which):
         police, build, half = plain(which)
         police.car.VIEWS = {way: canvas(view, size) for way, view in police.car.VIEWS.items()}
         return police, grown(build, size), half * size
 
-    wheels.model = model
+    return model
+
+
+def with_spokes(name, options):
+    """The crowd's car or the police car, with the crowd's wheels in their three steps and the arches closed, as
+    `wheels.py` makes them."""
+    wheels = script(WHEELS, "wheels", "options = arguments()\nmain()\n")
+    wheels.options = types.SimpleNamespace(out=options.out)
+    model = wheels.model = larger(wheels.model, options.size)
     police, root, rendered, _moved = wheels.stage(name, True, options.scale)
     muted = wheels.DESIGNS["muted"]
     for view in police.car.VIEWS:

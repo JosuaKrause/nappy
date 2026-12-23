@@ -1,6 +1,6 @@
 priority: now
 
-# lilac-lemur — The siren lights of the police car and the fire truck after the photographs · filed 2026-12-22
+# lilac-lemur — The siren lights of the larger fire truck after the real ones · filed 2026-12-22
 
 **The player's words** (inbox #2661 in silky-bison), direct quote: "btw what happened to the firetruck and policecar siren lights? they now look very simple and not great. I remember them looking better? if not, have a look at the references"
 
@@ -52,7 +52,30 @@ fluffy-chipmunk).
 - Both vehicles' lamps flash in the game.
 (The assistant's reading, not the player's words.)
 
-**Context.** The police car drawn before the modelled one had a long flat strip of lamps along its roof. The modelled car has one block across the roof, half blue and half red (`docs/evidence/brisk-toad-blender-police-car-2026-12-14/`), and the larger fire truck one plain red block over its cab (`docs/evidence/brisk-toad-a-larger-fire-truck-2026-12-21/`). Neither flashes, and none did before. The photographs are `docs/reference/police-car-lights-flashing-01.jpg`, the other `police-car-*` and `toy-police-car-*`, `toy-fire-truck-front-*` and `fire-trucks-from-above-*`.
+**Their newest words, on the police car's lamps and on which truck** (the playtest file is
+`docs/playtests/2026-12-23-spry-marten.md`), in the order said. Of clips of the five lamps coming on
+one after another, direct quote: "re police car let the lights fade out so slow that they just turn off
+completely before they get activated again"; of the slow fade, direct quote: "police -- can we try one
+more thing? have two runs run in parallel (shifted by a half run) and adjust the fadeout accordingly
+(so it just turns off before the next one starts)"; and of one run beside two at once, with a clip of
+the fire truck's lights on the small drawn truck, direct quote: "parks look good. police Im towards B
+but the video is stuttering. why is the fire truck modeled on the old model?" (all inbox #2698 in
+spry-marten).
+
+**Read as** (the assistant's reading, not the player's words):
+- Each lamp of the police car's bar fades all the way and is dark just before it is lit again. This
+  holds over the fade in steps read above.
+- They lean to B: two runs at once at 0.1 s a turn, the second half a round behind the first. The clip
+  they answered had A, one run, and C, two runs at 0.14 s a turn, the slower one they did not name. B
+  is built on that leaning and shown in a clip that runs evenly (pull request #2678), and their last
+  word on it is open.
+- The fire truck's lamps go on the large modelled truck, on the branch `art-the-larger-trucks-lamps`
+  (pull request #2710), and come with step J of golden-pelican (vehicles at real size), waiting on no
+  answer. The old, small truck keeps the lamps it has, and no more work goes into them.
+
+**Context.** The police car and the fire truck in the game have their lamps, and those flash while the vehicle is on a
+call (the record lilac-lemur). The larger fire truck, which is in no day yet, has one plain red block over its cab
+(`docs/evidence/brisk-toad-a-larger-fire-truck-2026-12-21/`).
 
 **Items.**
-1. [light-bars-after-the-photographs.md](light-bars-after-the-photographs.md)
+1. [the-larger-trucks-lamps.md](the-larger-trucks-lamps.md)

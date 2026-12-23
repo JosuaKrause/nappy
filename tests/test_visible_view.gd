@@ -12,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_test_just_out_of_sight_is_the_edge_of_the_view_on_each_side(t)
 	_test_just_out_of_sight_may_be_a_covered_corner(t)
 	_test_just_out_of_sight_is_never_nearer_than_its_floor(t)
+	_test_how_far_a_thing_goes_before_it_is_in_the_view(t)
 	_test_the_view_is_about_the_centre_it_is_handed_and_follows_the_scheme(t)
 	_test_a_tick_view_is_placed_against_with_the_drawn_cameras_margin(t)
 	_test_a_rotated_window_shows_the_same_world_under_the_same_corners(t)
@@ -191,6 +192,29 @@ func _test_just_out_of_sight_may_be_a_covered_corner(t: TestRunner) -> void:
 	t.close_to(joystick.clear_of_sight(Vector2.ZERO, Vector2.UP, box),
 			tap.clear_of_sight(Vector2.ZERO, Vector2.UP, box),
 			"straight up, away from the corners, the two schemes agree", 0.01)
+
+## **A thing going straight on comes into the view where the first of its box crosses an edge**
+## (`comes_into_view_after()`): from above, once its feet are down to the top edge; from the side, once half its
+## box is past it; at once where some of it is in the view already; and never where it goes the other way, goes
+## by beside the view, or slants past a corner of it.
+func _test_how_far_a_thing_goes_before_it_is_in_the_view(t: TestRunner) -> void:
+	var view := VisibleView.around(Vector2.ZERO, null)
+	var box := Rect2(-10.0, -30.0, 20.0, 30.0)
+	var half := Tuning.VIEW_HALF_EXTENT
+	t.close_to(view.comes_into_view_after(Vector2(0.0, -half.y - 50.0), Vector2.DOWN, box), 50.0,
+			"from above, its feet reach the top edge", 0.01)
+	t.close_to(view.comes_into_view_after(Vector2(half.x + 50.0, 0.0), Vector2.LEFT, box), 40.0,
+			"from the side, half its box is nearer the edge than its feet", 0.01)
+	t.close_to(view.comes_into_view_after(Vector2(half.x + 5.0, 0.0), Vector2.LEFT, box), 0.0,
+			"in the view already, it has nowhere to go", 0.01)
+	t.check(view.comes_into_view_after(Vector2(0.0, -half.y - 50.0), Vector2.UP, box) == INF,
+			"going away it never comes into it")
+	t.check(view.comes_into_view_after(Vector2(half.x + 20.0, -half.y - 50.0), Vector2.DOWN, box) == INF,
+			"nor on a line beside it")
+	var slant := Vector2(-1.0, 1.0).normalized()
+	t.check(view.comes_into_view_after(Vector2(half.x + 20.0, half.y - 10.0), slant, box) < INF
+			and view.comes_into_view_after(Vector2(half.x + 60.0, half.y - 10.0), slant, box) == INF,
+			"on the slant it cuts a corner of the view or misses it")
 
 ## The floor holds whatever the corners allow: no direction, in either scheme, places a thing
 ## nearer than `Offscreen.min_boundary()` when asked for it, which is the worst case

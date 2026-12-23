@@ -140,7 +140,8 @@ src/
 	fixture_sprite.gd     one street fixture drawn: its picture, lit or dark, by its foot and its long
 	                      shadow, and while lit its glass and its light on the ground (FixtureSprite)
 	lamp_shine.gd         one picture of a lit lamp the day's light does not dim: a street lamp's glass or
-	                      light on the ground, or a walk light's glass and the glow round it (LampShine)
+	                      light on the ground, or a walk light's glass and the glow round it (LampShine);
+	                      a vehicle's lamps that shine are drawn with its material
 	street_lamps.gd       whether the street lamps are lit and how strong their light is, from the day's
 	                      light and the power, decided once for all of them (StreetLamps)
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
@@ -174,10 +175,15 @@ src/
 	                      and hands it to every building, and no other reader of a front needs it
 	city_kit.gd           the modelled parts of a front (`CityKit`): each part's picture, ground point,
 	                      bays, openings and places for a sheet or a sign; no building reads it yet
+	window_rooms.gd       the rooms behind a house's windows (`WindowRooms`): the kinds, each kind's rooms by
+	                      their windows, a window as the kit's lit and dark picture, and how strongly a kind
+	                      keeps to its column of windows; no building reads it yet
 	cooling_machines.gd   how many columns of windows have cooling machines, of which kind, and which cage a
 	                      house has round them (`CoolingMachines`); no building reads it yet
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
 	                      it; nothing reads it yet
+	park_kit.gd           the park bench from four sides and who sits on it (`ParkKit`): each picture's name,
+	                      ground point and head; nothing reads it yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -251,6 +257,8 @@ src/
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
+	archway_tint_end.gd   where a street's yellow stops at a courtyard's archway, a trial the route
+	                      tree's tint question asks
 	calm_edge.gd          the edge of one calm area: every cell outside it that touches it, and the
 	                      cells of the edge beside a junction's box, where a route steps off to it
 	tutorial_walks.gd     the run's two tutorial routes, each built once with its own lessons
@@ -575,9 +583,11 @@ src/
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
 	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
 	                         and a vehicle rendered from a model as a `ModelledVehicle`
-	                         (`views/modelled_vehicle.gd`: its body, rolling wheels and long shadow for each of
+	                         (`views/modelled_vehicle.gd`: its body, rolling wheels, lamps and long shadow for each of
 	                         eight ways and the numbers that stand them), which the vehicles' look, the
-	                         badge and the measurements all ask;
+	                         badge and the measurements all ask, and the lamps a vehicle flashes on a call as
+	                         `VehicleLamps` (`views/vehicle_lamps.gd`: which shine at a moment of its own clock and
+	                         how brightly), which the vehicles' look asks;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
@@ -684,8 +694,8 @@ src/
 	loss_focus.gd         what the beat takes down (every halo, caret and her exclamation mark)
 	                      and keeps (the cause's white rim), put back when it ends
 	loss_cause_copy.gd    the cause's own picture, drawn in colour over the grey
-	door_opening.gd       her door opening for her to step out at a day's start and shutting behind
-	                      her: the one sequence every day's start runs (`main`; the shot ends in it)
+	door_opening.gd       her door opening at a day's start and shutting a picture after she
+	                      steps out: the one sequence every day's start runs (`main`; the shot ends in it)
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, a rest there, then back
 	                      along the tutorial route at one speed to her own view at her door, which opens for her to step
 	                      out (`door_opening.gd`); a tap skips to that; `main` runs it from the title

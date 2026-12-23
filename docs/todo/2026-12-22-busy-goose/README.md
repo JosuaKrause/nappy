@@ -31,34 +31,28 @@ more the indirect light of the tv..." and "try all again with the model a proper
 - All six movements of the clip go into the game, the shadow on the shower curtain as the clip shows
   it.
 - The television, the pot, the shower's shadow, the cat and the curtains loop without a break.
-- Only the light waits: a window's light goes on or off at random moments, and not constantly.
+- Only the light waits: a room's light goes on or off at random moments, and not constantly.
 - "At most once a day", the assistant's proposal, is turned down.
 - The silhouette is a soft shadow on the curtain, not a figure to be seen at the glass.
 (The assistant's reading, not the player's words.)
 
-**What the silhouette goes against, and what gives way.** Three texts keep a shadow or a body out of
-a window, each the assistant's and none the player's: "no face at a window" in the items of the entry
-silky-badger (the rooms behind the windows), the one on what moves that pull request #2629 writes for
-it included; "Nobody is at a window" in the record silky-badger, which that pull request carries; and
-that pull request's evidence, where a shade
-that passes behind frosted glass is "not proposed" as the nearest to somebody at a window. The
-player asks for the shadow, so what kept it out gives way to it. No face at a window stays as the
+**The shadow on the curtain.** The player asks for the shadow. No face at a window stays as the
 filer's proposal, open to the player's overturn, since the neighbor who watches her is a danger she
 has to find.
 
-**Context.** The rooms are the entry silky-badger's (the rooms behind the windows), their pictures
-pull request #2629's. The clip is pull request #2685's, which is open.
+**Context.** The rooms are the entry silky-badger's (the rooms behind the windows): their pictures are
+in the game's files and no house shows them yet. The clip, its frames and how each is made are in
+`docs/evidence/busy-goose-something-moves-in-the-rooms-2026-12-22/`, and `tools/decisions.sh busy-goose`
+has the record. Nothing moves in a window of the game.
 
 **Items.**
-1. [a-clip-of-what-moves.md](a-clip-of-what-moves.md), in pull request #2685 and answered.
-2. [what-is-picked-from-the-clip-moves-in-the-game.md](what-is-picked-from-the-clip-moves-in-the-game.md),
+1. [what-is-picked-from-the-clip-moves-in-the-game.md](what-is-picked-from-the-clip-moves-in-the-game.md),
    once the houses show the rooms.
 
 **The band `now`** is the filer's proposal; the player named none.
 
-**The `after:` lines** are the build's: it waits on the houses that wear these windows. The clip waits
-on neither.
+**The `after:` lines** are the build's: it waits on the houses that wear these windows.
 
-**Proposed, not asked for:** how many windows on a screen move, one or two; no face at a window; a
-node of its own for each moving window. The plainer alternative is that every window whose room has
-something that moves runs it for as long as it is in view.
+**Proposed, not asked for:** a few rooms on a screen have something that moves; no face at a
+window; a node of its own for each moving window. The plainer alternative is that every window whose
+room has something that moves runs it for as long as it is in view.
