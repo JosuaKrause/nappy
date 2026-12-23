@@ -1,13 +1,15 @@
 extends RefCounted
 ## A light for people on foot: which picture it shows for the way it is turned and for whether the walk is open, the
 ## dark one with the power out; when it is drawn again; and that it stands on its post and casts the long shadow of
-## its shape; and the glow of the lit lamp, laid over it where the day's light does not dim it.
+## its shape; the glow of the lit lamp, laid over it where the day's light does not dim it; and that with the power out
+## nothing of it is red or green, neither a glow nor the glass in its picture.
 ##
 ## It is handed the drawers, which record what they are told to lay, and signals whose answer a check sets, as the city
 ## hands it all of them:
 ## when a walk is open is `TrafficSignals`' (`tests/test_traffic_signals.gd`). Where the post lies is judged by the
 ## pictures' own pixels and never by the table the light keeps.
 
+const PictureHue := preload("res://tests/picture_hue.gd")
 const RecordingSceneryDrawer := preload("res://tests/recording_scenery_drawer.gd")
 const RecordingTrafficLightDrawer := preload("res://tests/recording_traffic_light_drawer.gd")
 const ShadowChildren := preload("res://tests/shadow_children.gd")
@@ -60,6 +62,9 @@ func _test_its_figure_says_whether_the_walk_is_open(t: TestRunner, way: Vector2i
 	signals.use_power(false)
 	await UI.frames(t, 3)
 	_check_shown(t, drawer, way, "dark", "with the power out")
+	var unlit: StringName = drawer.shown().get("picture", &"")
+	var hue := PictureHue.most(unlit)
+	t.check(hue <= PictureHue.UNLIT, "and no glass in it is red or green (%s holds %d)" % [unlit, hue])
 	light.residence().set_resident(false)
 	var far := drawer.heads.size()
 	signals.use_power(true)

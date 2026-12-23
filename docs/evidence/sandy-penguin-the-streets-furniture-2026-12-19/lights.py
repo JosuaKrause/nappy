@@ -16,8 +16,11 @@ SOUTH, EAST, NORTH, WEST = 0.0, TAU / 4, TAU / 2, -TAU / 4  # a thing is built f
 # How far the lens of a light for people on foot stands out of its pane, and the color of the figure on a lit one.
 LENS_OUT = 2.2
 FIGURE_LIT = {"stop": "ffac90", "walk": "c2ffb4"}
-# Each lamp of a traffic light from the top: its color lit (`Palette.SIGNAL_RED` and so on) and dark.
-LAMPS = {"red": ("e04a3f", "5a3533"), "amber": ("f0a92e", "5c4a30"), "green": ("5fc46a", "32503a")}
+# The glass of a lamp that is off, and the figure on a dark lens: near black and of no hue, so that a lamp with no power
+# or out of turn reads as dark and never as a dim red, amber or green.
+OFF_GLASS, OFF_FIGURE = "1c1c1c", "2e2e2e"
+# Each lamp of a traffic light from the top: its color lit (`Palette.SIGNAL_RED` and so on).
+LAMPS = {"red": "e04a3f", "amber": "f0a92e", "green": "5fc46a"}
 
 
 def ring(r, z, sides=28):
@@ -223,12 +226,12 @@ def traffic_light(scene, way=SOUTH, lit=None):
     scene.box((-6.6, y + 0.9, 61.6), (6.6, y + 1.9, 93.8), HOUSING_DARK, 0.3)
     scene.thing(3, 1)
     scene.box((-4.9, y - 1.4, 62.4), (4.9, y + 2.6, 93.0), HOUSING, 0.7)
-    for n, (name, (bright, dull)) in enumerate(LAMPS.items()):
+    for n, (name, bright) in enumerate(LAMPS.items()):
         z = 87.8 - 10.0 * n
         on = name == lit
         scene.thing(1.2, 0)
         scene.ball(
-            (0, y - 1.4, z - 0.4), (4.2, 4.0, 4.2), bright if on else dull, kind="glow" if on else "solid", around=20
+            (0, y - 1.4, z - 0.4), (4.2, 4.0, 4.2), bright if on else OFF_GLASS, kind="glow" if on else "solid", around=20
         )
         if on:
             scene.thing(0, 0)
@@ -280,16 +283,15 @@ def lens(scene, face, z0, name, lit, out=LENS_OUT, across=12, up=12):
         for j in range(up)
         for i in range(across)
     ]
-    bright, _dull = LAMPS["red" if name == "stop" else "green"]
+    bright = LAMPS["red" if name == "stop" else "green"]
     scene.thing(0, 0)
-    scene.add(points, faces, bright if lit == name else HOUSING_DARK, True, "glow" if lit == name else "solid")
+    scene.add(points, faces, bright if lit == name else OFF_GLASS, True, "glow" if lit == name else "solid")
     return surface
 
 
 def figure(scene, surface, z, name, lit):
     """The figure on a lens, its feet at `z`, lying on the lens's surface."""
-    _bright, dull = LAMPS["red" if name == "stop" else "green"]
-    color, kind = (FIGURE_LIT[name], "glow") if lit == name else (dull, "solid")
+    color, kind = (FIGURE_LIT[name], "glow") if lit == name else (OFF_FIGURE, "solid")
     scene.thing(0, 0)
     head = z + 8.7
     scene.ball((0, surface(0, head), head), (1.35, 0.4, 1.35), color, kind=kind, around=12, down=8)
