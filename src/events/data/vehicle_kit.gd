@@ -43,6 +43,7 @@ const _MARGINS: Dictionary = {"side": 0.0, "front": 2.0, "back": 2.0}
 const _EIGHT_MARGINS: Dictionary = {"side": 0.0, "front": 2.0, "back": 2.0, "front_diagonal": 2.0,
 		"back_diagonal": 2.0}
 const _BOTTOM_ROW: Dictionary = {"side": 0.0, "front": 0.0, "back": 0.0}
+
 ## The pictures of the ice cream truck's seller seen beside the window, and those of the arm that comes out on either side
 ## of the truck seen from an end.
 const _SELLING: Array[String] = ["still", "blink", "looks", "holds_out", "puts_away", "digs_near", "digs_far", "lifts",
@@ -110,11 +111,13 @@ static func all() -> Array[VehicleKit]:
 	var repair := EventDef.Look.REPAIR_VAN
 	var wrecks := &"vehicle_burnt_out_cars"
 	return [
-		VehicleKit.new("unmarked_van", unmarked, &"vehicle_unmarked_van", EIGHT_WAYS, _EIGHT_MARGINS, Vector2(95.0, 79.0))._driving() \
+		VehicleKit.new("unmarked_van", unmarked, &"vehicle_unmarked_van",
+				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(95.0, 79.0))._driving() \
 				._with_sliding_doors(Vector2(27.0, 42.0), Vector2(61.0, 42.0), Vector2(4.0, 106.0)),
 		VehicleKit.new("army_truck", EventDef.Look.ARMY_TRUCK, &"vehicle_army_truck",
 				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(120.0, 92.0))._driving(),
-		VehicleKit.new("riot_van", riot, &"vehicle_riot_van", STREET_WAYS, _MARGINS, Vector2(104.0, 85.0)) \
+		VehicleKit.new("riot_van", riot, &"vehicle_riot_van",
+				STREET_WAYS, _MARGINS, Vector2(104.0, 85.0)) \
 				._with_sliding_doors(Vector2(38.0, 42.0), Vector2(62.0, 42.0), Vector2(0.0, 110.0)),
 		VehicleKit.new("delivery_van", delivery, &"vehicle_delivery_and_moving",
 				STREET_WAYS, _MARGINS, Vector2(100.0, 85.0)),
@@ -125,11 +128,12 @@ static func all() -> Array[VehicleKit]:
 		# The moving van's ground is the van's with its ramp down.
 		VehicleKit.new("moving_van", EventDef.Look.MOVING_VAN, &"vehicle_delivery_and_moving",
 				STREET_WAYS, _MARGINS, Vector2(125.0, 138.0)),
-		VehicleKit.new("ice_cream_truck", EventDef.Look.ICE_CREAM_VAN, &"vehicle_ice_cream_truck", STREET_WAYS, _MARGINS, Vector2(106.0, 83.0))._with_seller(),
+		VehicleKit.new("ice_cream_truck", EventDef.Look.ICE_CREAM_VAN, &"vehicle_ice_cream_truck",
+				STREET_WAYS, _MARGINS, Vector2(106.0, 83.0))._with_seller(),
 		# The van and its work site in one picture.
 		VehicleKit.new("repair_van", repair, &"vehicle_repair_van",
 				STREET_WAYS, _BOTTOM_ROW, Vector2(111.0, 123.0))._with_worker(),
-		# The row of cones on the road beside the repair van: how far it reaches along the curb and out from it.
+		# The row of cones on the road beside the repair van has pictures of its own.
 		VehicleKit.new("repair_van_cones", repair, &"vehicle_repair_van",
 				STREET_WAYS, _BOTTOM_ROW, Vector2(102.0, 124.0)),
 		# It backs across a sidewalk east or west into the building that takes its tail.
@@ -170,7 +174,6 @@ func drives() -> bool:
 ## The ways it has pictures for, as words of `EIGHT_WAYS`.
 func headings() -> Array[String]:
 	return _ways
-
 
 
 ## The body of the vehicle named `vehicle` heading `way`, or the whole of one that only stands.

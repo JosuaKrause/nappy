@@ -25,7 +25,6 @@ func run(t: TestRunner) -> void:
 	_test_the_pages_hold_nothing_else(t, vehicles)
 	for vehicle in vehicles:
 		_test_the_canvases(t, vehicle)
-		_test_the_box_in_view_lies_in_the_side_picture(t, vehicle)
 		_test_the_shadow_is_laid_by_the_renders_point(t, vehicle)
 		_test_the_margins_and_corners_are_the_renders(t, vehicle)
 		_test_a_driving_one_has_its_wheels(t, vehicle)

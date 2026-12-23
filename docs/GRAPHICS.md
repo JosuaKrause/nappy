@@ -593,9 +593,11 @@ its site, its worker and its cones, the truck that backs across a sidewalk, and 
 golden-pelican's plan that brings that vehicle to real size takes its row.
 
 `VehicleKit` (`src/events/data/vehicle_kit.gd`) is their table, one row a vehicle: the names of its
-pictures, its page, the point its shadow is laid by, the box it is in her view by, and where its doors
-and the person who moves in it lie on it. It names a modelled vehicle's body, wheels and shadow, the police
-car's included (`ModelledVehicle`); the police car's numbers are in `EventPictures.MODELLED_VEHICLES`.
+pictures, its page, the point its shadow is laid by, and where its doors and the person who moves in it lie
+on it. No size is written in it: the step that draws a vehicle works out the box it is in her view by from
+the plan's one table of the vehicles' sizes, `VehicleFootprint` (golden-pelican's plan, section 4.1).
+`VehicleKit` names a modelled vehicle's body, wheels and shadow, the police car's included
+(`ModelledVehicle`); the police car's numbers are in `EventPictures.MODELLED_VEHICLES`.
 `art/illustrated/event-vehicles/<name>_<way>.png` is the whole vehicle, or the body of one that drives
 (the unmarked van and the army truck, in all eight ways, with `_wheels`, `_wheels_1` and `_wheels_2` as
 the police car has), `<name>_<way>_door_…` and `_seller_…`, `_worker_…` the small pictures laid on it,
