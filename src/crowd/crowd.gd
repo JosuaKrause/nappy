@@ -465,7 +465,8 @@ func start_day(day: int, rng: RandomNumberGenerator, focus := Vector2.INF,
 	if _streets:
 		var plan := _streets.region_plan()
 		if plan:
-			# Every door body that **detains** — the hut on each sidewalk. The boom over the road detains nobody (`BodySpec.SolidWhen.WHILE_LOWERED`), and it
+			# Every door body that **detains** — the hut on each sidewalk. The boom over the road
+			# detains nobody (`BodySpec.SolidWhen.WHILE_LOWERED`), and it
 			# is the cars' in any case: `_stop_for_gates()` is its answer. Which hut a given walker
 			# can be held at is a question about that walker's own line of travel rather than about
 			# the row, and `_hold_walkers_at_doors()` answers it.
@@ -1251,11 +1252,15 @@ func _near_a_line(lines: Array[Dictionary], count: int, forward: Vector2, here: 
 ## are the walker's own** — see `WalkerStrategy.advance_the_door_hold()` — and what is decided here is
 ## only the two facts a walker cannot work out for itself: which hut is its, and how far away.
 ##
-## The filter is `WalkerDoorHold.in_front_of()`, which an event figure that queues as a walker asks
-## too, and its clause on the walker's line is load-bearing: **a hut has to be on the walker's own
-## line**, within `WALKER_DOOR_LANE_TOLERANCE` of it. That is what makes a door's two huts one each
-## rather than both belonging to everybody, and what leaves the boom to the cars on an ordinary
-## street.
+## Two clauses in the filter, `WalkerDoorHold.in_front_of()` (which an event figure that queues as a walker
+## does asks too), are load-bearing:
+##
+## - **A hut has to be on the walker's own line**, within `WALKER_DOOR_LANE_TOLERANCE` of
+##   it. That is what makes a door's two huts one each rather than both belonging to everybody, and
+##   what leaves the boom to the cars on an ordinary street.
+## - **And it has to stand in a corridor across that line.** A hut at its street's mouth is half a tile
+##   from the junction, near enough to the crossing street's sidewalk lane to stop the people walking
+##   past it there, who are not crossing anything.
 func _hold_walkers_at_doors(delta: float) -> void:
 	# **A day with no hut is a day this whole pass changes nothing**, which is every day before the
 	# wall stands (`Tuning.REGION_WALL_FIRST_DAY`) and the busiest ones. `door_ahead` is only ever

@@ -32,6 +32,7 @@ func run(t: TestRunner) -> void:
 	_test_a_morning_of_even_walkers_fills_every_sidewalk_lane(t)
 	_test_an_agent_knows_its_street_and_the_one_it_crosses(t)
 	_test_a_third_tile_of_road_leads_out_of_a_pocket(t)
+	_test_a_door_is_in_front_of_whoever_walks_its_street(t)
 	_test_a_sidewalk_is_shut_by_a_body_on_each_of_its_lanes(t)
 	_test_a_precinct_is_shut_by_bodies_all_the_way_across(t)
 	_test_a_shut_lane_stops_its_own_cars_alone(t)
@@ -213,6 +214,22 @@ func _test_a_third_tile_of_road_leads_out_of_a_pocket(t: TestRunner) -> void:
 	pockets.refresh(map)
 	t.check(pockets.holds(Vector2i(32, 51)) and not pockets.holds(Vector2i(32, 48)),
 			"and is in a pocket with the whole road closed, and in none on the way to the junction")
+
+## A hut on the outer sidewalk tile of a street is in front of whoever walks down that street, and of nobody whose
+## street does not lie there.
+func _test_a_door_is_in_front_of_whoever_walks_its_street(t: TestRunner) -> void:
+	var hold := WalkerDoorHold.new(Lattices.seven_up_six_across(8, 2))
+	# The second street up lies on tiles 15 to 21 and the second across on 14 to 19.
+	hold.stand_at(Vector2(21.5, 25.5) * 32.0)
+	t.check(hold.in_front_of(hold.stands_at() + Vector2(0, -60), Vector2.DOWN, true, 200.0) == 60.0,
+			"a door on tile 21 is on the street up")
+	t.check(hold.in_front_of(hold.stands_at() + Vector2(-60, 0), Vector2.RIGHT, false, 200.0) == INF,
+			"and row 25 on none across")
+	hold.stand_at(Vector2(25.5, 14.5) * 32.0)
+	t.check(hold.in_front_of(hold.stands_at() + Vector2(-60, 0), Vector2.RIGHT, false, 200.0) == 60.0,
+			"a door on row 14 is on the street across")
+	t.check(hold.in_front_of(hold.stands_at() + Vector2(0, -60), Vector2.DOWN, true, 200.0) == INF,
+			"and tile 25 on none up")
 
 ## A walker's way down a sidewalk is shut by a body on each of its two lanes in one row, and by a body on one it is not.
 func _test_a_sidewalk_is_shut_by_a_body_on_each_of_its_lanes(t: TestRunner) -> void:
