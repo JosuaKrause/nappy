@@ -127,6 +127,7 @@ FILES: dict[str, str] = {
     "src/city/cooling_machines.gd": "data",
     "src/city/fixture.gd": "data",
     "src/city/fixture_kinds.gd": "data",
+    "src/city/ground_kit.gd": "data",
     # how a front is divided into bays and floors is a value every reader of a front is handed, data
     "src/city/front_grid.gd": "data",
     "src/city/garbage_sacks.gd": "model",

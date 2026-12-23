@@ -8,7 +8,7 @@ mention in a design document is not evidence that a picture appears in the game.
 The SVG set below supplies the editable source graphics, under `art/`, which the engine ignores:
 nothing here is loaded by the game, and every path in this document is an authoring path. What
 the game draws is the baked atlas page a picture is on, under the region name its path gives it —
-`art/tiles/road.svg` is the region `tiles/road`. A sprite is on its page cut to the part of its canvas
+`art/tiles/sand.svg` is the region `tiles/sand`. A sprite is on its page cut to the part of its canvas
 that is not empty and drawn as the whole canvas (`docs/VISUALS.md`, "Baked atlases"), so a size or an
 anchor in this document is the canvas's. Registered PNG replacements under
 `art/illustrated/svg-transfer/` are what the default bake takes where one exists. SVG-first is
@@ -157,7 +157,7 @@ shows the water beside the earlier one, and
 
 | Assets | Runtime binding and behaviour |
 |---|---|
-| The pictures named by `assets/ground_tileset.tres` | `scenes/world/city.tscn` binds this TileSet to the `Ground` layer, and `GroundTiles` chooses the source for roads, main-road lines, crossings, pavements and kerbs, alleys, open grounds, water edges and the city boundary. Each source carries its picture's baked region name (`tiles/road` for `art/tiles/road.svg`) rather than a texture, and `GroundLayers` composes the pixels out of the `ground` page; this indirect binding is why the tile filenames do not appear in the caller. `art/tiles/mountain.svg` is also repeated directly by `src/city/city_edge.gd` above the north edge. `art/tiles/{road,sidewalk,alley}_cracked_{hairline,cracked,broken}_{a,b}.svg` are eighteen further sources in the same set (ids 40–57): `GroundTiles._cracked()` swaps a plain road, sidewalk or alley tile for one of them from `Tuning.degradation_for(day)` and a fixed per-tile roll, never a kerb, line, crossing or main-road source — those keep their own markings. |
+| `art/illustrated/ground/*.png`, and the pictures named by `assets/ground_tileset.tres` | The ground of the streets, alleys, squares, courtyards, the precinct, her steps and a park's paths is the modelled family `art/illustrated/ground/`, a direct PNG family ("The modelled ground", below); the grass, the sand, the forest, the spoiled calm ground, the sea wall, the fence, the mountain and the scree are SVG tiles (`art/tiles/`). `GroundTiles` chooses each tile's source, `GroundPieces` says which floor it is paved with, and `GroundPaving` lays what lies on that floor. A source of `assets/ground_tileset.tres` carries its picture's baked region name rather than a texture, and `GroundLayers` builds the one sheet out of the `ground` page. `art/tiles/mountain.svg` is also repeated directly by `src/city/city_edge.gd` above the north edge. |
 | `art/buildings/wall.svg`, `wall_base.svg`, `wall_edge_{e,w}.svg`, `roof.svg`, `roof_edge_{n,s,e,w}.svg`, `window_{dark,lit}.svg`, `window_tall_{dark,lit}.svg`, `window_shuttered_{dark,lit}.svg` | `src/city/building.gd` composes and tints these wall, roof and window textures; no complete-building sprite exists. Each building rolls one of three upper-floor window styles once — plain, tall sash or shuttered — and a `BOARDED` block overrides the roll and forces the shuttered pair, dark. The wall is brick in running bond and the roof weathered membrane, both in neutral greys, white where the variant's colour is multiplied in, and both seamless in both directions. The plinth is an untinted stone base course from y 26 to the ground line, and the corner and parapet overlays are a dark outline with translucent light and shade inside it, so they read on any tint and on the power station's cladding. **Her own building is the one front that draws a window on its ground floor**, in every column but the two her street door stands in front of, and in every column of the floors above it. The windows share their stone lintels and sills with the entrance door's surround: a pair of casements (plain), four sash panes under a keystone (tall sash) and closed louvred shutters in green-gray paint (shuttered), each in a painted frame with its sill's shadow on the brick. A lit window registers exactly with its dark one, and only the light changes; with the city's power out (`Building.switch_power()`) every window is drawn dark. Every window stays between y 2 and y 31 of its cell, so the two-pixel lift over a storefront or a door keeps it inside its own row. |
 | `art/illustrated/roof-equipment/{water_tank,hvac_large,condenser,skylight_long,skylight_pyramid,vent_stack,duct_run,industrial_vent,service_bulkhead,exhaust_fan,pipe_manifold}.png` | `src/city/building.gd` seeds one roof-furniture table per district (`Building.district()`, the block's starting purpose): installed HVAC, vents and connected mounted duct networks on `INDUSTRIAL`; low skylights and a service bulkhead on `CIVIC`; water tanks, vents, exhaust fans, service bulkheads and pipe manifolds on `RESIDENTIAL`/`COMMERCIAL`. Ordinary equipment keeps its complete generated silhouette and bottom-center roof-foot anchor. Duct cells reuse registered straight spans of the accepted source. Each casts its picture's own outline, pressed flat, on the roof (`RoofSilhouettes`; `docs/CITY.md`, "What stands on a roof casts its shadow there too"), so no picture carries a cast shadow of its own. Roof objects stand on their building at that foot and sort with it at its lot's south edge, so full-height equipment reaching north of the lot is drawn over whatever stands behind the building. They are visual-only and retain the existing furniture density. Bases wider than 32px are centered in two reserved horizontal roof cells, while compact condensers, pyramidal skylights and exhaust fans fit one; a broad roll falls back to its district's compact kind when only one cell remains, so narrow and shuffled roofs keep their ordinary-unit count. A seeded connected tree reserves eligible interior cells, including extensions, before ordinary equipment; it leaves at least one ordinary roll, and tiny roofs retain compact furniture. Every rendered link corresponds to an adjacent reserved duct cell. The industrial housing remains stationary; a separate retained child draws only the two authored rotor phases at the existing 1.4s cadence and preserves phase across a roof rebuild. Scenery eviction frees the roof objects and reentry restores them at the city clock's phase. Their [generation record](evidence/roof-obstruction-pngs-2026-09-30/GENERATION.md) preserves approved sources, the rejected first connected duct, prompts, hashes and deterministic registration. The [network context still and crop recipe](evidence/roof-networks-2026-10-03/README.md) show reused components at native scale. |
 | `art/buildings/storefront_{a,b,c,d}.svg`/`storefront_{a,b,c,d}_awning.svg`/`storefront_{a,b,c,d}_shuttered.svg` | `src/city/building.gd` gives each complete two-column span of a `COMMERCIAL` building one of the four 64×36px storefronts, as a substitution for `wall_base.svg`; each has a 26×34px entrance aligned to the shared ground line. The four kinds are a grocer (`a`, green, produce crates), a cafe (`b`, dark wood and maroon, a warm room with lamps and a cake stand), a pharmacy (`c`, off-white and teal, lit shelves and a green cross) and a sign shop (`d`, oxblood and mustard, lettered boards and an arrow), drawn in one style with the entrance doors: outlined, a glazed shop door and side light in the entrance, a fascia sign with the kind's icon over a display window that reads as glass — the goods behind it, a sheen and reflections in front — above a stall riser. The awning variant puts a striped canopy with a scalloped valance in the kind's colours over the display bay, in place of the fascia and inside the picture's own footprint; the shuttered variant brings roller shutters down over both the entrance and the display, padlocked, with the paint dulled, a tag sprayed across the shutter and the fascia left up so the kind still reads. Each facade uses seeded, shuffled groups of the four types, consuming each type once before repeating and avoiding an immediate repeat across groups; its order stays fixed across days. An odd final column is blank wall rather than a window, and a one-row facade keeps its wall base so the complete store fits. The ground floor of a multi-story building draws no window on a column she can stand in front of (`_draws_window_at()`); the storefront's own opaque fill simply replaces the plinth the same way `wall_base.svg` does elsewhere. A pair whose own two columns are not both reachable draws neither: see `docs/CITY.md`, "A column with another building directly south of it has no ground floor" — the covering building's roof runs up the wall there instead. The shuttered variant replaces it outright on a `BOARDED` block, and — beneath the curve's own threshold — on a share of ordinary `LIVED_IN` commercial ground too; short of either, a seeded share gets the awning variant instead of the plain one. |
@@ -836,8 +836,8 @@ the logo flattened onto opaque white; the rounded slate icon plate remains part 
 
 ## PNG replacements
 
-`art/illustrated/svg-transfer/tiles/` contains native 32×32 replacements for the outdoor
-ground SVG family. `GroundLayers` builds the city's presentation TileSet by composing regions of
+`art/illustrated/svg-transfer/tiles/` contains native 32×32 replacements for the ground that has no model: the grass, the forest,
+the sand, the spoiled ground and the land round the city. `GroundLayers` builds the city's presentation TileSet from regions of
 the baked `ground` page, retaining source IDs and native cell geometry. `CityEdge` draws the mountain from the
 `ground` atlas group's own baked region (`AtlasLibrary.region(&"tiles/mountain")`, acquired and
 released alongside `street_kit`) for its separate repeated drawing. The prepared `alley_draft` has
@@ -899,45 +899,36 @@ artwork for contact and together poses. The female PNG presentation uses the acc
 [male player recipe](evidence/male-player-2026-09-19/GENERATION.md) preserves its
 SVG-first sources, two generated sheets, native extraction and complete eight-facing comparisons.
 
-Ground components live under `art/illustrated/svg-transfer/tiles/layers/`, paired with SVGs
-under `art/tiles/layers/`. The component manifest, `assets/ground_layers.json`, maps each ground source to a shared sidewalk,
-asphalt or alley base and transparent curbstones, red edge paint, yellow lines, crosswalks or
-damage. The engine composites those layers when building the TileSet. Clear overlay pixels
-leave the base intact, so neighboring variants share the same floor material.
-The asphalt and soft grass bases are prepared offline by equally blending four quarter-turn
-orientations. Parks and forests use that soft green base and three extracted clumps; the engine makes sparse arrangements
-and selects them deterministically from the city seed and cell coordinates.
-The [component recipe](evidence/layered-ground-2026-09-12/GENERATION.md) preserves the source
-artwork, stencils and base preparation. The
-[engine layout recipe](evidence/layered-ground-layout-2026-09-12/GENERATION.md) reviews composed
-tiles in generated streets, junctions and parks.
+**The modelled ground.** `art/illustrated/ground/` is rendered from the models of
+`docs/evidence/sandy-penguin-the-ground-2026-12-19/`, whose README lists every piece, and cut into the game's pictures by
+[family.py](evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/README.md), beside which the alley's stones are rendered
+again, warmer and lighter than the road. `GroundKit` (`src/city/ground_kit.gd`) is its table: each picture's name, its size,
+and the part of a curb that takes the yellow of her route.
 
-Each bake's `ground` page holds what that bake draws. A default one carries the 31 layers and
-the twelve whole tiles the recipe composes nothing for, and no whole picture of a composed
-source — so the cracked tiles, `tiles/grass` and `tiles/forest` are not in a default build at
-all, and a source whose composition fails is a `push_error` rather than a quiet fall back to its
-whole authored tile. A `tools/bake-atlases.sh --svg` bake gives the authored vector tiles whole,
-carries no layer, and composes nothing but the route-kerb tint.
-Baked damage-and-floor PNGs are excluded from runtime assets; the accepted source artwork lives
-in the component recipe's frozen inputs. Runtime damage uses transparent stencils over the base.
-Hairline, cracked and broken damage each share a variation pool across all three surfaces,
-selected deterministically by city seed and cell. The
-[damage atlas review](evidence/shared-damage-2026-09-12/GENERATION.md) shows every combination.
-The [paving joint recipe](evidence/paving-boundary-joints-2026-09-12/GENERATION.md) preserves the
-accepted sidewalk material and complete boundary joints across all rectangular paving. It owns
-the final runtime registration after the quiet-square and plaza material generation steps below.
-The [stoop step-face recipe](evidence/stoop-bottom-face-2026-09-12/GENERATION.md) adds its bottom
-brown riser from an existing band and compresses the taller image back to 32×32. Its verifier
-checks that derivative and the rest of the unchanged registered paving together.
+- **A floor** (asphalt, the sidewalk's slabs, the alley, the square, the quiet square, the courtyard, the precinct) is a
+  picture of 128 to 320 px a side laid by its place in the city, so it has no seam at a tile's line and no thing in it that
+  the eye finds again. The sidewalk's slabs start at the houses' walls in every street.
+- **What lies on a floor** is transparent round itself and laid by px of the street's section (`GroundPaving`): curbs, the dirt
+  along them and the main road's double line are strips that repeat; every other line is whole dashes on the middle of its
+  block, a crossing is as many whole bars as its road has room for, and the bar before it fills its half of the road; a block's
+  corner is one picture at the road's corner; covers, patches, seams, drains and plates are few, at places drawn by lot.
+  Nothing is stretched, so a street of any width `CitySizes` allows is laid by the same rules.
+- **Damage** is six transparent stencils for each of three degrees, one pool for road, sidewalk and alley, chosen by city
+  seed and tile, over the floor and under everything that lies on it.
+- **A park's paths** are worn gravel with an uneven edge and no rim. They meet in a round place near the middle of its lawn, clear
+  of the trees (`ParkTrees`), the benches and the sand. Usually two of the park's sides reach it, seldom all four; it may have a way
+  to the sand, and a side it does not reach may have a short path to the sand instead, which then often touches nothing else. Of
+  the three sizes of round place the one is taken that joins the most sides, so a smaller one where more sides reach it. A path
+  runs straight where it can and swings aside in one of three long curves where something is in its way (`ParkPaths.CURVES`), two
+  pictures of each for a path up the screen and two for one across; it turns no corner. `ParkPaths` finds all of it once a day,
+  when the ground is painted. A lawn with no room for the smallest round place (92 by 64 px, with grass round it) and two ways out
+  has plain grass. `make_paths.py` in the same folder renders the straight lengths, the curves and the round places.
 
-`art/illustrated/svg-transfer/tiles/quiet_square.png` supplies muted cool-stone paving with
-large slab joints. Its [generation and registration recipe](evidence/quiet-square-2026-09-12/GENERATION.md)
-preserves the SVG subject, style references, raw image and repeated-tile comparisons beside the
-shared ground bases.
-
-`art/illustrated/svg-transfer/tiles/plaza.png` supplies darker muted stone with the plaza's
-larger slab layout. Its [generation and registration recipe](evidence/plaza-paving-2026-09-12/GENERATION.md)
-retains the raw artwork, SVG subject, quiet-square material reference and neighboring floor inputs.
+Parks and forests share a soft green base and three clumps under `art/illustrated/svg-transfer/tiles/layers/`, paired with
+SVGs under `art/tiles/layers/`: the engine composes eight sparse tiles of them (`assets/ground_layers.json`) and selects one by
+city seed and tile. The [component recipe](evidence/layered-ground-2026-09-12/GENERATION.md) preserves their source. A
+`tools/bake-atlases.sh --svg` bake carries `tiles/grass` and `tiles/forest` whole instead and composes only the tint of the
+route's curbs; the modelled family is in both bakes.
 
 `art/illustrated/svg-transfer/props/` supplies `garbage_sack.png` (28×34) and
 `garbage_sacks_pile.png` (42×34), bottom-center anchored, plus `litter_{can,apple,bag,newspaper,cup}.png`
