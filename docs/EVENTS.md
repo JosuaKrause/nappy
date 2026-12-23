@@ -1101,11 +1101,15 @@ player's own *"lethal != noise"*.
   danger to touch is bumped into instead**, as a walker of the crowd is (`BodySpec.walked_into()`,
   `EventBump`; inbox #2669 in fluffy-panda): the neighbor, the man who shouts, the dog walker, the
   schoolchildren, the robber and the policeman who run past, the talking mother once she has talked,
-  and the unmarked van's man who is after a passer-by. The two are moved apart, he steps aside where
-  the ground lets him, never off the curb, and goes back to his way, the children behind after him, and one contact
+  and the unmarked van's man who is after a passer-by. The two are moved apart, and one contact
   startles once, at the crowd's cost ("The bump is a source, not a write" in
-  [MECHANICS.md](MECHANICS.md)). Where he has no ground to step onto he walks on and only she is
-  pushed, so nobody is ever held against a wall. An animal that runs is run past, and whoever ends the
+  [MECHANICS.md](MECHANICS.md)). **He steps aside no further than a walker of the crowd does**
+  (`Tuning.BUMP_STEP_ASIDE`) and never onto more of a road than his way is on, so never off the
+  curb, the children behind going after him. He walks back to his way at the crowd's pace
+  (`LaneMover.STEER_SPEED`), never in one tick, and where the ground beside his way ends, at a corner,
+  a curb or a wall, his way waits while he does. At the bound, or once he has had to come back, he is
+  moved no more until she is clear of him: only she is pushed, as where he has no ground to step
+  onto, so nobody is ever held against a wall. An animal that runs is run past, and whoever ends the
   day by touching her, or stops her, does that and is not bumped. The patrol car is solid
   anyway, because it answers the pin itself — see "A car is solid and never drives into her" below.
 - **`AHEAD_OF_PLAYER`**, refused outright by `validate()` — see rule 3 above.

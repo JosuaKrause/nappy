@@ -6,8 +6,8 @@ You asked that people who walk around are bumped into as the crowd is, and that 
 
 Compare the moment she meets each one: above she walks through him, below he steps aside and she is pushed a little the other way.
 
-**What to do.** Run `tools/run.sh --recipe scene-recipes/walk-into-people.json` and walk east along the sidewalk: the man who shouts comes toward you. Walk into him, from the front and from behind, and stand in his way.
+**What to do.** Run `tools/run.sh --recipe scene-recipes/walk-into-people.json` and walk east along the sidewalk: the man who shouts comes toward you. Walk into him, from the front and from behind, stand in his way, and keep walking at him: he gives a short step, walks back, and from then on only you are pushed.
 
 **Does he give way as somebody of the crowd does, and is one bump a fair price on top of his shouting?**
 
-Our picks, any of which can go: nobody who walks is ever a wall, so where he has no room, at a house or at the curb, he walks on and only you are pushed; the schoolchildren cost one bump, however many of them you touch; a dog, a cat or a mouse that runs is still run past.
+Our picks, any of which can go: nobody who walks is ever a wall, so where he has no room, at a house or at the curb, he walks on and only you are pushed; the schoolchildren cost one bump, however many of them you touch; a dog, a cat or a mouse that runs is still run past. On day 1, walking on into the man with the dog after you have been told to cross now costs a bump more than it did; crossing within a second of the thought still costs nothing.
