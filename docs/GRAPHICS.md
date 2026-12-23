@@ -659,9 +659,10 @@ lays a model's renders out under these names is
 [the sheet](evidence/golden-pelican-the-vehicles-pictures-at-real-size-2026-12-23/sheet.png) sets each
 beside her and beside today's picture.
 
-A page is what a step loads when its vehicle is on the day's plan: `vehicle_unmarked_van`,
-`vehicle_riot_van`, `vehicle_army_truck`, `vehicle_delivery_and_moving`, `vehicle_ice_cream_truck`,
-`vehicle_repair_van`, `vehicle_backing_truck` and `vehicle_burnt_out_cars`. The long shadow is on the
+Each family has a page. `vehicle_delivery_and_moving`, `vehicle_ice_cream_truck`, `vehicle_repair_van`,
+`vehicle_backing_truck` and `vehicle_burnt_out_cars` are held on every day (`EventPictures.VEHICLE_PAGES`),
+`vehicle_riot_van` on the day of the raid alone (`ResistanceHappenings.pages_of()`), and
+`vehicle_unmarked_van` and `vehicle_army_truck` are read by nothing until their rows are drawn from them. The long shadow is on the
 vehicle's page and `GroundShadow` holds only the shadow page, so what draws a vehicle holds its page for as
 long as its shadow is drawn.
 
