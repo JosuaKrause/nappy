@@ -10,7 +10,8 @@ description: Rules for the crowd and the traffic — separation, lanes and junct
 - **The traffic fairness contract**: a car is lethal and is not an event, so the painted
   carriageway and a horn long enough to walk its whole width stand in for the telegraph.
 - **A crowd car is lethal only in front of it, while it drives**: horn, caret and strike share one box.
-- **Whether a car covers her is asked once, of the way it will drive**, and its stand and every horn read that answer.
+- **What she means to a car is asked of the way it will drive**, never of a street, a light or a turn.
+- **A standing car sets off only where its way touches her neither where she is nor where she walks**, whoever has the right.
 - **On the main road the light is the contract**: the side street's green is long enough to cross.
 - **Anything else that becomes lethal outside the catalogue needs its own stated contract.**
 - **Separation between bodies is positional, never a force**: move them apart.
@@ -62,32 +63,25 @@ moving while she walks behind it is driving away from her. Keep the horn, the ca
 on the same box, and do not widen it back to the body.
 
 **The horn can only be as early as the car is watching her, so it gets its own watch.** The crowd's
-tick hands the strike and the give-way scan (`LaneMover.pedestrian_ahead`) only the cars within
-`Tuning.CAR_ZEBRA_SIGHT` of her — both are about a car that has already noticed her, and neither
-needs more — but the horn's own contract needs more warning than that much travel gives a fast car,
+tick hands the strike only the cars within `Tuning.CAR_ZEBRA_SIGHT` of her — it is about a car that has already
+noticed her — but the horn's own contract needs more warning than that much travel gives a fast car,
 so it is checked against a second, wider watch instead: `Tuning.car_horn_watch()`, the fastest car's
 travel over the longest horn the map's roads need and the half of it in front, so the watch is never
 what clips a car's horn short.
 
-**Whether a car reaches her is asked of the way it will drive, and nothing else asks it.**
+**Whether a car's strike reaches her is asked of the way it will drive as well.**
 `CarStrategy._way_to()` answers how far the car goes before a box in front of it (`CarStrike.covers()`, from its
-centre forward the strike's length) first covers her where she stands, or never: straight on for a car on no turn,
-worked out as within the box's half width of its line and not behind its centre (`CarStrike.straight_on_until()`,
-which `tests/test_car_strike.gd` holds to the box asked along a straight way); for a car committed to a turn, its
-straight run-up, then the rest of its arc (`CarTurn.covered_after()`, the box asked at each px) and the line of the
-lane it lands in, its arc already begun included. It is asked at two widths, once each: **the strike's**
-(`Tuning.CAR_STRIKE_HALF_WIDTH`, 14px) for whether the car stands for her, since only a car whose strike reaches her
-has a reason to, and **the horn's band** (`CarStrategy.HORN_HALF_WIDTH`, twice that) for whether and when it sounds its
-horn, so somebody at the edge of its path hears it before she steps into it, a straight car's horn is the band along
-its line and a turning car's follows its arc. The crowd hands every car in the horn's watch her offset, ahead or
-behind and to either side (`LaneStrategy.find_her_ahead()`), and asks it whether it sounds its horn
-(`LaneStrategy.sounds_its_horn_at()`). **Never answer "is she in its way" with a stand-in for the way**: a band beside
-its line holds cars for somebody they pass, a car's straight line misses an arc that swings its box over her beside
-it and holds a car for somebody its turn leaves behind, and a run-up alone misses the arc's first moments and the
-lane it lands in. So a car stands for nobody its strike will not reach, a car turning off short of her neither stands
-nor sounds for her, and a car whose arc swings over her does both. **Nor narrow the horn to the strike**: the band is
-the warning somebody beside a car's path gets before she steps in front of it, and narrowing it takes horn lead
-from the strikes of somebody stepping in.
+centre forward the strike's length) first covers her where she stands, or never: straight on for a car on no turn
+(`CarStrike.straight_on_until()`, which `tests/test_car_strike.gd` holds to the box asked along a straight way); for a car
+committed to a turn, its straight run-up, then the rest of its arc (`CarTurn.covered_after()`) and the line of the lane it
+lands in. It is asked at the strike's half width (`Tuning.CAR_STRIKE_HALF_WIDTH`, 14px) and at **the horn's band**
+(`CarStrategy.HORN_HALF_WIDTH`, twice that), which decides whether and when it sounds its horn, so somebody at the edge of
+its path hears it before she steps into it. The crowd hands every car in the horn's watch her offset
+(`LaneStrategy.find_her_ahead()`) and asks it whether it sounds its horn (`LaneStrategy.sounds_its_horn_at()`). **Never
+answer "is she in its way" with a stand-in for the way**: a band beside its line holds cars for somebody they pass, a
+car's straight line misses an arc that swings its box over her beside it and holds a car for somebody its turn leaves
+behind, and a run-up alone misses the arc's first moments and the lane it lands in. **Nor narrow the horn to the
+strike**: the band is the warning somebody beside a car's path gets before she steps in front of it.
 
 **The horn is as long as the road she stands on is wide, and timed by that way.**
 `Tuning.car_horn_time()` is asked for the road under her (`WorldMap.road_px_at()`, the wider of the two
@@ -102,13 +96,14 @@ at every stop, so a car queueing beside her stays silent. So does one that slow 
 band over her, a queue car inching into a gap beside her, as on main. Never write the horn's seconds or the watch's px down
 a second time.
 
-**Nearer than that reach, a car does not start toward her** (`CarStrategy._stand_for_her()`): a crowd car
-not yet speeding up, whose way covers her within the way it would cover speeding up in her road's horn,
-keeps the speed it has instead of speeding up, so a standing car stays standing. It sounds its horn once it has
-stood a horn's length for her, and drives off once it has stood two (`CarStrategy.STANDS_FOR_HER_HORNS`), so a
-stand never holds its queue for good while she stands still there — the patience an event car has not
-(`EventCarDriving` stands for as long as she stays in its lane), and it is counted only while nothing
-else holds the car. Where its way does not cover her she holds no car: it drives past her, or turns away.
+**A car that stands does not set off while its way touches her** (`WayPastHer.ask_to_set_off()`): where she is, within the
+way it would cover speeding up in her road's horn, or where she walks to within `VehicleTouch.SEES_HER_COME`. **No right
+and no light is in that question**: a car that stood for her on the paint must not start into her because her light has
+changed. It asks where she is and goes, never where she could be, or somebody at the curb would hold a green. One that
+has not come to its lane's speed since brakes as hard as it can for somebody who turns back into its way. It stands
+for as long as she is there, sounds its horn once it has stood a horn's length for her while nothing else holds it, and
+goes on sounding and pausing for a horn's length each. Where its way does not touch her she holds no car: it drives past
+her, or turns away.
 `tests/test_tuning_fairness.gd`'s traffic check holds the horn against `Tuning.required_horn_time()` and
 the watch against the fastest car, and drives cars at her and lets standing ones go in front of her to
 read the warning she gets, and `tests/way_table_rig.gd`, a suite a road width, lets a standing car go at every place
@@ -126,8 +121,33 @@ check too. Where an event car gives way (a zebra she waits at, a red light, neve
 box) is the **events** skill's rule, in its `references/event-cars.md`, which an edit to the car's
 code loads.
 
-**The main road replaces the courtesy with a clock, so the clock is the contract.** Traffic on the
-spine does not give way at a zebra — what stops it is the light — so the thing standing between her
+**A car gives way at a crosswalk to somebody who plainly wants to cross there, never to somebody near it**
+(inbox #2566 in fluffy-koala): on its road, walking toward it, or standing at the curb for the first seconds
+of every turn, and where a light decides not for standing there at all. `CrosswalkWish` is the one answer, followed by the
+crowd once a tick and read by the crowd's cars and the events'. **It holds no car for good for somebody who stands on the
+sidewalk, and always one for somebody on the road.**
+
+**Two halves that know nothing of each other, and one question that joins them.** She has **ground she may go over**
+(`HerCrossing`): each crosswalk near her, from when it is hers, kept until she is at a curb. A car has **a way**
+(`DrivenWay`, laid by `CarStrategy.its_way()` and `EventRouteWalk.its_way()`): the places its whole body goes over from here
+on. `WayPastHer` asks whether she could touch it at a place of its way before it could stand, and answers its pace, whether it
+holds before the junction, how far it may go and whether it may set off. **A case that goes wrong is mended in that question,
+never by a branch**: a rule that first decides which crosswalk counts (by the street, by the main road, by before or past the
+junction, by turning or not) has a case beside every case it names (the record plush-lark). **What the question has to count**: every angle she can step off at; all of
+her ground, the stroller turned to the road included (`HerGround`), and not her middle; the car's body until its tail is past
+her; and the ground beside the paint, since she cuts corners.
+
+**One car standing in a box for her locks the streets for blocks round it**, so a car whose way goes over ground she wants to
+cross waits before the box. **The crowd asks every car that drives every tick** (`Crowd._tell_the_cars_of_her()`) **and the
+standing ones in turns**, `Crowd.MOST_ASKED` in all: an ask is dear, and a car that stands one tick longer hurts nobody.
+
+`tests/test_way_past_her.gd` holds the question; `tests/test_crosswalk_step_out.gd`,
+`tests/test_crosswalk_step_out_past_a_junction.gd` and `tests/test_event_car_step_out.gd` a part of the steps off a curb.
+**Before a merge that touches any of these files, run `tests/probes/plush_lark_table.gd` on it and on `main`** (its header says
+how, in parts): every arm, way, light and crosswalk of a junction, and no cell may have more strikes than `main`.
+
+**The main road replaces the courtesy with a clock, so the clock is the contract.** Traffic along the
+spine does not give way at a zebra but on her green, which is its red, so the thing standing between her
 and a hard fail is the length of the **side street's** green, and `tests/test_tuning_fairness.gd`'s
 signals check states it in the same shape: long enough to walk the carriageway with the doubled
 margin.

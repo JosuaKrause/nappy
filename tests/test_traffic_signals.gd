@@ -14,6 +14,7 @@ func run(t: TestRunner) -> void:
 	_test_a_walk_over_the_main_road_is_open_on_the_side_green(t)
 	_test_amber_is_a_clearance_period(t)
 	_test_the_cycle_is_timed_by_the_streets_that_cross_the_spine(t)
+	_test_the_seconds_to_a_green_are_the_ones_until_it_comes(t)
 	_test_a_head_stands_on_the_curb_tile_at_its_drivers_right(t)
 	_test_the_main_roads_junctions_have_a_head_to_each_way(t)
 
@@ -137,6 +138,31 @@ func _test_the_cycle_is_timed_by_the_streets_that_cross_the_spine(t: TestRunner)
 	var expected := Tuning.signal_main_green_seconds(448.0, 192.0)
 	t.check(absf(green - expected) <= 2.0 * step,
 			"the main arm is green for %.2f s, the 448 px between two junctions of the spine give %.2f s" % [green, expected])
+
+## **The seconds to an arm's green are the ones that pass until it comes**, asked over two whole cycles, so across the
+## wrap of the clock, at three junctions the wave reaches at different moments; and never where no light decides.
+func _test_the_seconds_to_a_green_are_the_ones_until_it_comes(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var step := 0.05
+	for row: int in [0, 1, 4]:
+		var junction := Vector2i(map.main_road_corridor(), row)
+		for vertical: bool in [true, false]:
+			var signals := TrafficSignals.new(map)
+			var said: Array[float] = []
+			var worst := 0.0
+			for i in 900:
+				if signals.green_for(junction, vertical):
+					for k in said.size():
+						worst = maxf(worst, absf(said[k] - (said.size() - k) * step))
+					said.clear()
+					worst = maxf(worst, signals.seconds_until_green(junction, vertical))
+				else:
+					said.append(signals.seconds_until_green(junction, vertical))
+				signals.advance(step)
+			t.check(worst <= step + 0.001, "junction %d, %s arm: off by %.2f s at most" % [row, "main" if vertical else "side", worst])
+	var dark := TrafficSignals.new(map)
+	dark.use_power(false)
+	t.check(dark.seconds_until_green(Vector2i(map.main_road_corridor(), 1), true) == INF, "with the power out, never")
 
 ## **A head stands on the sidewalk tile against the curb, at the right of the traffic it stops and just short of
 ## the junction box**, whichever way that traffic drives: on the game's streets, seven tiles wide up the screen and

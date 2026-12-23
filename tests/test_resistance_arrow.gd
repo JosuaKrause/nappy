@@ -291,6 +291,10 @@ func _walk_until_the_route_mast(at_the_mark: Dictionary, player: Stroller) -> St
 	RunCity.events(_city).use_player(player)
 	if path.size() < 2:
 		return ""
+	# Not the viewport's current camera, so what she sees is drawn from her own position
+	# (`Stroller.view_centre_of()`): no frame runs in this walk to move a current one off the map's
+	# corner, and a row that comes down her line is only put where its way crosses her view.
+	(player.get_node("Camera2D") as Camera2D).enabled = false
 	var index := 0
 	var direction := 1
 	player.global_position = path[0]

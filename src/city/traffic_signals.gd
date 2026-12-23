@@ -184,6 +184,19 @@ func green_for(junction: Vector2i, vertical: bool) -> bool:
 func walk_is_open(junction: Vector2i) -> bool:
 	return is_signalled(junction) and green_for(junction, not main_arm_is_vertical(junction))
 
+## In how many seconds one arm of a junction has green next: nothing while it has, and never (`INF`) where no light
+## decides. What a car that comes to a crosswalk she waits at for her light has to know before the light changes
+## (`HerCrossing`).
+func seconds_until_green(junction: Vector2i, vertical: bool) -> float:
+	if not is_signalled(junction):
+		return INF
+	if green_for(junction, vertical):
+		return 0.0
+	var begins := 0.0
+	if main_arm_is_vertical(junction) != vertical:
+		begins = Tuning.signal_main_green_seconds(_apart, _box) + Tuning.signal_amber_seconds(_box)
+	return fposmod(begins - _elapsed - _offset(junction), Tuning.signal_cycle_seconds(_apart))
+
 ## Whether the light is telling this arm to stop — red, or the amber that precedes its own red.
 ## Split out from `green_for` because a car and a person want opposite halves of it: a driver on
 ## amber may carry on if it cannot stop, and a person must never step out on one.
