@@ -1,0 +1,112 @@
+{
+ "window_open_a": {
+  "canvas": [
+   88,
+   148
+  ],
+  "ground_point": [
+   -1,
+   149
+  ]
+ },
+ "window_open_b": {
+  "canvas": [
+   88,
+   148
+  ],
+  "ground_point": [
+   -1,
+   149
+  ]
+ },
+ "window_open_c": {
+  "canvas": [
+   68,
+   98
+  ],
+  "ground_point": [
+   -1,
+   99
+  ]
+ },
+ "window_open_alight": {
+  "canvas": [
+   62,
+   68
+  ],
+  "ground_point": [
+   -1,
+   70
+  ]
+ },
+ "window_open_barred_a": {
+  "canvas": [
+   88,
+   148
+  ],
+  "ground_point": [
+   -1,
+   149
+  ]
+ },
+ "window_open_barred_b": {
+  "canvas": [
+   88,
+   148
+  ],
+  "ground_point": [
+   -1,
+   149
+  ]
+ },
+ "window_open_barred_c": {
+  "canvas": [
+   68,
+   98
+  ],
+  "ground_point": [
+   -1,
+   99
+  ]
+ },
+ "window_open_barred_alight": {
+  "canvas": [
+   62,
+   68
+  ],
+  "ground_point": [
+   -1,
+   70
+  ]
+ },
+ "entrance_vase": {
+  "canvas": [
+   32,
+   45
+  ],
+  "ground_point": [
+   -48,
+   51
+  ]
+ },
+ "entrance_framed": {
+  "canvas": [
+   34,
+   41
+  ],
+  "ground_point": [
+   -47,
+   50
+  ]
+ },
+ "entrance_face": {
+  "canvas": [
+   34,
+   33
+  ],
+  "ground_point": [
+   -47,
+   42
+  ]
+ }
+}
