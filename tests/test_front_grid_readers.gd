@@ -1,475 +1,414 @@
 extends RefCounted
-## **What reads a building's front on a grid that is not one tile to a bay**: the windows, the door,
-## the shops, the portico, the fire escapes, the way in, the neighbor's boarded window, the sheets and
-## the tags on fronts whose bays and floors are two tiles and more, on fronts that do not come out even
-## and on fronts partly covered by another building. So a later change of `FrontGrid`'s two numbers moves
-## no reader but by them.
+## **What reads a building's front on fronts of every width, height and kind**: the windows, the door, the shops,
+## the portico, the fire escapes, the way in, the neighbor's boarded window, the sheets and the tags stand in the
+## front's whole bays and on its floors, and what the front answers (`facade()`, `sheet_places()`,
+## `way_in_local_point()`) is what it draws.
 ##
-## **One suite across the readers, for one reason**: the guarantee is that no reader takes a tile for a
-## bay or a floor, nor a bay for a tile, which spans `Building` (what it draws and what it answers),
-## `CityFronts` (the neighbor's window), `PosterWalls` (the tile a sheet is torn from) and the last touch of
-## day 8 (`Building.door_reach()`), and no one reader's own suite can say it of the others. The
-## grid is a value, so it is built as it is; the fronts are real `Building`s stood by hand, read off the
-## pictures they are drawn with (`tests/front_reads.gd`), and the street the sheets hang over is a
-## `FakeStreetMap`. The fire over a front asks no grid, and is `tests/test_building_fire.gd`'s.
+## **One suite across the readers, for one reason**: the guarantee is that no reader takes a tile for a bay or a
+## floor, nor a bay for a tile, which spans `Building` (what it draws and what it answers) and `CityFronts` (the
+## neighbor's window), and no one reader's own suite can say it of the others. The fronts are real `Building`s
+## stood by hand and read off the parts they are drawn with (`tests/front_reads.gd`). Which part lies over which
+## is `tests/test_house_front.gd`'s, and the fire over a front `tests/test_building_fire.gd`'s.
 
 const UI := preload("res://tests/ui_screens.gd")
 const FrontReads := preload("res://tests/front_reads.gd")
-const SheetsInTheRecord := preload("res://tests/sheets_in_the_record.gd")
 
 const TILE := Building.TILE
+const BAY := CityKit.BAY
 const AT := Vector2(500.0, 700.0)
 const PURPOSES: Array[GameEnums.BlockPurpose] = [GameEnums.BlockPurpose.RESIDENTIAL,
-		GameEnums.BlockPurpose.COMMERCIAL, GameEnums.BlockPurpose.CIVIC,
-		GameEnums.BlockPurpose.INDUSTRIAL]
+		GameEnums.BlockPurpose.COMMERCIAL, GameEnums.BlockPurpose.CIVIC, GameEnums.BlockPurpose.INDUSTRIAL]
 
 func run(t: TestRunner) -> void:
-	await _test_a_front_of_any_width_stands_in_its_whole_bays(t)
-	await _test_a_bay_partly_covered_is_blank_wall(t)
-	await _test_a_shop_is_as_wide_as_its_bays(t)
-	await _test_a_portico_stands_in_the_middle_of_the_bays(t)
-	await _test_the_way_in_is_within_reach_of_the_sidewalk(t)
-	await _test_a_sheet_hangs_over_the_tile_it_is_torn_from(t)
-	await _test_a_tag_is_sprayed_on_its_tile(t)
-	await _test_a_fire_escape_stands_in_a_bay_on_the_floor_lines(t)
-	await _test_two_escapes_keep_their_gap_in_pixels(t)
-	await _test_a_door_stands_beside_an_escape_that_hides_none_of_it(t)
+	await _test_a_front_of_any_size_stands_in_its_whole_bays(t)
+	await _test_no_window_looks_like_the_one_beside_it_or_under_it(t)
+	await _test_a_window_keeps_its_room_as_its_light_goes(t)
+	await _test_a_house_has_one_cage_round_its_machines(t)
+	await _test_a_front_without_power_shows_no_light(t)
+	await _test_a_burnt_front_is_burnt_all_over(t)
+	await _test_a_sheet_and_a_tag_hang_where_the_front_says(t)
+	await _test_an_older_sheet_shows_only_where_it_covers_nothing(t)
+	await _test_a_boarded_house_takes_sheets_on_its_boards(t)
 	await _test_her_door_takes_the_window_of_the_bay_it_stands_in(t)
 	await _test_the_neighbors_window_is_boarded_in_the_nearest_bay(t)
 
-## A building `cols` tiles wide with `wall` tiles of wall under two of roof, divided by `grid`, its
-## tiles in `covered` behind another building's roof, standing at `at` in the tree.
-static func _stand(t: TestRunner, grid: FrontGrid, purpose: GameEnums.BlockPurpose, cols: int, wall: int,
-		covered: Array[int] = [], at := AT) -> Building:
-	var building := FrontReads.new_building(grid)
+## A building `cols` tiles wide with `floors` floors under two rows of roof, at `at` in the tree.
+static func _stand(t: TestRunner, purpose: GameEnums.BlockPurpose, cols: int, floors: int, at := AT,
+		variant := 0) -> Building:
+	var building := FrontReads.new_building()
 	building.position = at
-	building.stand_on(Rect2i(), Vector2(cols, wall + 2) * TILE, 0, purpose, wall * TILE)
-	if not covered.is_empty():
-		var marks: Array[bool] = []
-		for col in cols:
-			marks.append(covered.has(col))
-		building.mark_covered_ground_cols(marks)
+	var wall := floors * FrontGrid.FLOOR_TILES
+	building.stand_on(Rect2i(Vector2i(at / TILE), Vector2i(cols, wall + 2)), Vector2(cols, wall + 2) * TILE, variant,
+			purpose, wall * TILE)
 	t.add_child(building)
 	return building
 
-static func _west_of(building: Building) -> float:
-	return -building.columns() * TILE * 0.5
-
-## Where each window is drawn, its picture's corner from the front's foot.
-static func _windows_drawn(front: FrontReads) -> Array[Vector2]:
-	var found: Array[Vector2] = []
-	for entry in front.painted():
-		if FrontReads.window_pictures().has(entry.picture):
-			found.append(entry.at - Vector2(_west_of(front.building), 0.0))
-	found.sort()
+## Fronts of every kind, one to three floors high and one to eleven tiles wide, `turns` of each.
+static func _fronts_of_every_size(t: TestRunner, turns: int) -> Array[Building]:
+	var found: Array[Building] = []
+	for purpose in PURPOSES:
+		for cols in range(1, 12):
+			for floors in range(1, 4):
+				for turn in turns:
+					found.append(_stand(t, purpose, cols, floors, AT + Vector2(found.size() * 416.0, 0.0), turn))
 	return found
 
-## Where each picture of `pictures` is drawn, from the front's foot: the corner of a painted one, the
-## foot of a standing one.
-static func _places_of(front: FrontReads, pictures: Array[StringName]) -> Array[Vector2]:
-	var found: Array[Vector2] = []
-	var foot := Vector2(_west_of(front.building), 0.0)
-	for entry in front.painted():
-		if pictures.has(entry.picture):
-			found.append(entry.at - foot)
-	for entry in front.stood():
-		if pictures.has(entry.picture):
-			found.append(entry.foot - foot)
-	found.sort()
-	return found
+## **No wall over a portico is bare** (inbox #2674): on a front of two floors or more a relief is carved right over it, on the
+## first floor and over its two bays, and all three kinds are met; on one of one floor there is no wall for it, and on a
+## front without a portico there is none.
+func _faults_over_the_portico(front: FrontReads, floors: int, kinds: Dictionary) -> Array[String]:
+	var wrong: Array[String] = []
+	var over := front.parts_named(["over_portico_"])
+	for part in over:
+		kinds[part.name] = true
+	var wanted := front.porticos().keys() if floors > 1 else []
+	if over.map(func(part: Dictionary) -> int: return part.bay) != wanted \
+			or not over.all(func(part: Dictionary) -> bool: return part.level == 1):
+		wrong.append("%d floors: reliefs %s over porticos %s" % [floors, over, front.porticos()])
+	return wrong
 
-static func _shop_pictures() -> Array[StringName]:
-	return FrontReads.ground_pictures().filter(
-			func(picture: StringName) -> bool: return picture != Building.WALL_BASE)
-
-## The whole bays, `bay_tiles` tiles wide, of a front of `cols` tiles that no tile in `covered` is in,
-## from the west.
-static func _whole_bays(bay_tiles: int, cols: int, covered: Array[int]) -> Array[int]:
-	var found: Array[int] = []
-	for bay in floori(float(cols) / bay_tiles):
-		var parted := covered.any(func(col: int) -> bool: return floori(float(col) / bay_tiles) == bay)
-		if not parted:
-			found.append(bay)
-	return found
-
-## What is wrong with how `front` is drawn, divided by a bay of `bay_tiles` and a floor of `floor_tiles`:
-## a window in every whole open bay of every upper floor and nowhere else, after the wall under it and in
-## its bay's cell; a door, a shop and a portico on the wall and in whole open bays, and no door, shop or
-## poster's place on a front of fewer than two floors; wall and plinth in every open tile; the facade it
-## answers the same as what it draws, the style of its windows included.
-static func _faults(front: FrontReads, bay_tiles: int, floor_tiles: int, covered: Array[int]) -> Array[String]:
-	var building := front.building
-	var cols := building.columns()
-	var bays := _whole_bays(bay_tiles, cols, covered)
-	var floors := floori(float(building.wall_tiles()) / floor_tiles)
-	var faults: Array[String] = []
-	var wanted: Array[Vector2] = []
-	for level in range(1 if floors > 1 else 0, floors):
-		for bay in bays:
-			wanted.append(Vector2(bay * bay_tiles, -(level + 1) * floor_tiles) * TILE)
-	wanted.sort()
-	var windows := _windows_drawn(front)
-	if windows != wanted:
-		faults.append("windows at %s, not %s" % [windows, wanted])
-	var facade := building.facade()
-	var answered: Array[Vector2] = facade.windows().values()
-	answered.sort()
-	if answered != windows:
-		faults.append("the facade answers windows at %s" % [answered])
-	if not windows.is_empty() and facade.has_tall_windows() != (_tall_windows_drawn(front) == windows.size()):
-		faults.append("the facade says %s windows, the pictures drawn are not" % (
-				"tall" if facade.has_tall_windows() else "plain"))
-	if _wall_over_a_window(front, Vector2(bay_tiles, floor_tiles) * TILE):
-		faults.append("wall is painted over a window")
-	faults.append_array(_wall_faults(front, covered))
-	var doors := _places_of(front, FrontReads.door_pictures())
-	var shops := _places_of(front, _shop_pictures())
-	var porticos := _places_of(front, [Building.CIVIC_PORTICO])
-	# A front of fewer than two floors keeps its windows alone: no door, no shop, no place for a poster.
-	if floors < 2 and doors.size() + shops.size() + building.blank_ground_floor_cells().size() > 0:
-		faults.append("a front of %d floors has a door, a shop or a poster's place" % floors)
-	for door in doors:
-		if not bays.has(floori(door.x / (bay_tiles * TILE))) \
-				or not is_equal_approx(fposmod(door.x, bay_tiles * TILE), bay_tiles * TILE * 0.5):
-			faults.append("a door at %s is in the middle of no whole bay" % door)
-	if doors.size() > 1 or is_finite(facade.entrance()) != (doors.size() == 1) \
-			or doors.size() == 1 and facade.entrance() != doors[0].x - TILE * 0.5:
-		faults.append("the facade answers a door at %s, drawn at %s" % [facade.entrance(), doors])
-	var wests: Array[float] = []
-	for shop in shops:
-		wests.append(shop.x)
-		var first := roundi(shop.x / (bay_tiles * TILE))
-		if first * bay_tiles * TILE != shop.x or not bays.has(first) or not bays.has(first + 1):
-			faults.append("a shop at %s is not in two whole bays" % shop)
-	if PackedFloat32Array(wests) != facade.shops():
-		faults.append("the facade answers shops at %s, drawn at %s" % [facade.shops(), wests])
-	# A house one bay wide whose only bay a fire escape stands in has no bay left for a door.
-	var only_an_escape := bays.size() == 1 and not front.escape_cols().is_empty()
-	if floors > 1 and not bays.is_empty() and not only_an_escape \
-			and doors.size() + shops.size() + porticos.size() == 0:
-		faults.append("no way in")
-	if bays.is_empty() and doors.size() + shops.size() + porticos.size() > 0:
-		faults.append("a way in and no bay")
-	return faults
-
-## How many of the windows `front` draws are the tall ones.
-static func _tall_windows_drawn(front: FrontReads) -> int:
-	var tall: Array[StringName] = [Building.WINDOW_TALL_DARK, Building.WINDOW_TALL_LIT, Building.WINDOW_TALL_BURNT]
-	var found := 0
-	for entry in front.painted():
-		found += int(tall.has(entry.picture))
-	return found
-
-## Whether `front` paints a tile of wall over the cell, `cell` large, of a window it painted before.
-static func _wall_over_a_window(front: FrontReads, cell: Vector2) -> bool:
-	var cells: Array[Rect2] = []
-	for entry in front.painted():
-		if FrontReads.window_pictures().has(entry.picture):
-			cells.append(Rect2(entry.at, cell))
-		elif entry.picture == Building.WALL:
-			for window in cells:
-				if window.intersects(Rect2(entry.at, Vector2(TILE, TILE))):
-					return true
-	return false
-
-## What is wrong with the wall `front` draws: every open tile of it is wall with its plinth or a shop, a
-## covered one nothing, and the facade's stretches are those tiles.
-static func _wall_faults(front: FrontReads, covered: Array[int]) -> Array[String]:
-	var faults: Array[String] = []
-	var building := front.building
-	var walls := {}
-	var plinths := {}
-	for entry in front.painted():
-		if entry.picture == Building.WALL:
-			walls[Vector2i(entry.col, entry.row)] = true
-		elif entry.picture == Building.WALL_BASE:
-			plinths[entry.col] = entry.at.y
-	var shops := _places_of(front, _shop_pictures())
-	var in_the_open: Array[int] = []
-	for stretch in building.facade().open_wall():
-		in_the_open.append_array(range(ceili(stretch.x / TILE), ceili(stretch.y / TILE)))
-	for col in building.columns():
-		var open := not covered.has(col)
-		if in_the_open.has(col) != open:
-			faults.append("the facade's wall is wrong in column %d" % col)
-		for row in building.wall_tiles():
-			if walls.has(Vector2i(col, row)) != open:
-				faults.append("no wall in (%d, %d)" % [col, row] if open else "wall in the covered (%d, %d)" % [col, row])
-		if plinths.has(col) and (not open or plinths[col] != -TILE):
-			faults.append("a plinth in column %d at %s" % [col, plinths[col]])
-		if open and not plinths.has(col) and shops.is_empty():
-			faults.append("column %d has no plinth" % col)
-	return faults
-
-## **Nothing stands in part of a bay**: on every width from one tile to nine, of every kind of front, on
-## bays of two and three tiles and floors of two and three, the windows, the door, the shops and the
-## portico are in the front's whole bays and inside its wall, and what is left of it is blank wall with
-## its plinth. A front narrower than a bay is blank wall alone.
-func _test_a_front_of_any_width_stands_in_its_whole_bays(t: TestRunner) -> void:
-	var fronts: Array[Array] = []
-	for size: Vector2i in [Vector2i(2, 2), Vector2i(3, 2), Vector2i(2, 3)]:
-		for purpose in PURPOSES:
-			for cols in range(1, 10):
-				for wall: int in [2, 5, 6]:
-					fronts.append([_stand(t, FrontGrid.new(size.x, size.y), purpose, cols, wall, [],
-							AT + Vector2(fronts.size() * 37.0, 0.0)), size])
+## Every whole bay of the ground floor holds one thing, a window, a door, or a part of a shop or a portico, none is bare
+## brick, and every one over it a window, but the two over a portico; nothing stands in part of a bay; a front
+## with a whole bay has a way in; a fire escape hangs in two whole bays; and the facade answers the windows, the
+## shops and the door that are drawn.
+func _test_a_front_of_any_size_stands_in_its_whole_bays(t: TestRunner) -> void:
+	var fronts := _fronts_of_every_size(t, 2)
 	await UI.frames(t, 2)
 	var wrong: Array[String] = []
-	for made in fronts:
-		var building: Building = made[0]
-		var size: Vector2i = made[1]
-		for fault in _faults(FrontReads.look(building), size.x, size.y, []):
-			wrong.append("%s tiles, district %d, bay and floor %s: %s" % [
-					Vector2i(building.columns(), building.wall_tiles()), building.district(), size, fault])
+	var escapes := 0
+	var reliefs := {}
+	for building in fronts:
+		var front := FrontReads.look(building)
+		var bays := building.columns() / FrontGrid.BAY_TILES
+		var floors := building.wall_tiles() / FrontGrid.FLOOR_TILES
+		var taken: Array[int] = []
+		taken.append_array(front.doors().keys())
+		for first: int in front.shops().keys() + front.porticos().keys():
+			taken.append_array([first, first + 1])
+		var windows := front.windows()
+		for cell in windows:
+			if cell.y == 0:
+				taken.append(cell.x)
+		taken.sort()
+		var said := "%d tiles, %d floors, district %d" % [building.columns(), floors, building.district()]
+		for bay in bays:
+			if taken.count(bay) != 1:
+				wrong.append("%s: the ground floor's bays hold %s" % [said, taken])
+		for level in range(1, floors):
+			for bay in bays:
+				var over_a_portico := level == 1 and front.porticos().keys().any(
+						func(first: int) -> bool: return bay == first or bay == first + 1)
+				if windows.has(Vector2i(bay, level)) == over_a_portico:
+					wrong.append("%s: bay %d of floor %d" % [said, bay, level])
+		if bays > 0 and front.doors().size() + front.shops().size() + front.porticos().size() == 0:
+			wrong.append("%s: no way in" % said)
+		for first in front.escapes():
+			escapes += 1
+			if first < 0 or first + 2 > bays or front.escapes()[first].size() != floors:
+				wrong.append("%s: an escape in bay %d of %s" % [said, first, front.escapes()[first]])
+		wrong.append_array(_faults_over_the_portico(front, floors, reliefs))
+		var facade := building.facade()
+		var drawn: Array[Vector2i] = windows.keys()
+		var told: Array[Vector2i] = facade.windows().keys()
+		drawn.sort()
+		told.sort()
+		if drawn != told or facade.shops().size() != front.shops().size() \
+				or (facade.entrance() == Vector2.INF) != front.doors().is_empty():
+			wrong.append("%s: the facade answers another front" % said)
 		building.free()
+	t.check(escapes > 0, "some of the fronts carry an escape (%d)" % escapes)
+	t.check(reliefs.size() == CityKit.Relief.size(), "every relief is met (%s)" % [reliefs.keys()])
 	t.check(wrong.is_empty(), "every front stands in its whole bays (%d faults, first %s)"
 			% [wrong.size(), wrong.slice(0, 3)])
 
-## **A bay with a covered tile is blank wall where it is still seen**: the tiles of it that are open are
-## wall with their plinth, with no window, door, shop or portico; what is drawn and what the facade
-## answers agree, so no window burns that is not there. Every run of covered tiles of an eight-tile front.
-func _test_a_bay_partly_covered_is_blank_wall(t: TestRunner) -> void:
-	var fronts: Array[Array] = []
-	for purpose in PURPOSES:
-		for first in 8:
-			for last in range(first, 8):
-				var covered: Array[int] = []
-				covered.assign(range(first, last + 1))
-				fronts.append([_stand(t, FrontGrid.new(2, 2), purpose, 8, 4, covered,
-						AT + Vector2(fronts.size() * 41.0, 0.0)), covered])
+## The windows of one house vary: none shows what the one west of it does, nor the one under it unless it is a
+## cooling machine, which likely hangs in the same column on every floor, neither by day nor with most of them lit;
+## and one front has at least four kinds where it has a dozen windows.
+func _test_no_window_looks_like_the_one_beside_it_or_under_it(t: TestRunner) -> void:
+	for light: float in [1.0, 0.0]:
+		var alike: Array[String] = []
+		var fewest := 99
+		var stacked := 0
+		var fronts := _fronts_of_every_size(t, 2)
+		for building in fronts:
+			building.show_daylight(light)
+		await UI.frames(t, 2)
+		for building in fronts:
+			var windows := FrontReads.look(building).windows()
+			var kinds := {}
+			for cell in windows:
+				kinds[windows[cell]] = true
+				for other: Vector2i in [cell + Vector2i.LEFT, cell + Vector2i.UP]:
+					var over_a_cooler := other.y < cell.y and windows[cell].contains("cooler")
+					if windows.get(other, "") == windows[cell]:
+						if over_a_cooler:
+							stacked += 1
+							continue
+						alike.append("%s beside %s" % [windows[cell], other])
+			if windows.size() >= 12:
+				fewest = mini(fewest, kinds.size())
+			building.free()
+		t.check(alike.is_empty(), "no two neighbors are alike in light %.0f (%s)" % [light, alike.slice(0, 3)])
+		t.check(fewest >= 4 and fewest < 99, "and a dozen windows are of four kinds or more (%d)" % fewest)
+		t.check(stacked > 0, "and cooling machines hang over each other (%d)" % stacked)
+
+## Every window has the same room behind it as its light goes: what it shows by night has its dark picture once the power
+## is out, and two windows of one room are lit together.
+func _test_a_window_keeps_its_room_as_its_light_goes(t: TestRunner) -> void:
+	var dark_of: Dictionary[CityKit.WindowLook, CityKit.WindowLook] = {}
+	var beside_it: Dictionary[CityKit.WindowLook, CityKit.WindowLook] = {}
+	var rooms := WindowRooms.tall_rooms()
+	for kind: WindowRooms.Kind in WindowRooms.Kind.values():
+		rooms.append_array(WindowRooms.rooms(kind, false) + WindowRooms.rooms(kind, true))
+	for room in rooms:
+		for look in room.looks():
+			dark_of[look.lit()] = look.dark()
+		if room.looks().size() > 1:
+			beside_it[room.looks()[0].lit()] = room.looks()[1].lit()
+			beside_it[room.looks()[0].dark()] = room.looks()[1].dark()
+	var fronts := _fronts_of_every_size(t, 1)
+	for building in fronts:
+		building.show_daylight(0.5)
+	await UI.frames(t, 2)
+	var by_night: Array[Dictionary] = []
+	for building in fronts:
+		by_night.append(FrontReads.look(building).windows())
+		building.switch_power(false)
 	await UI.frames(t, 2)
 	var wrong: Array[String] = []
-	var parted := 0
-	for made in fronts:
-		var building: Building = made[0]
-		var covered: Array[int] = made[1]
-		parted += int(covered[0] % 2 == 1 or covered[-1] % 2 == 0)
-		for fault in _faults(FrontReads.look(building), 2, 2, covered):
-			wrong.append("columns %s covered, district %d: %s" % [covered, building.district(), fault])
+	var went_out := 0
+	for i in fronts.size():
+		var dark := FrontReads.look(fronts[i]).windows()
+		for cell: Vector2i in dark:
+			var was := FrontReads.look_of(by_night[i][cell] as String)
+			went_out += int(dark_of.has(was))
+			if dark_of.get(was, was) != FrontReads.look_of(dark[cell]):
+				wrong.append("%s became %s" % [by_night[i][cell], dark[cell]])
+			var other: String = by_night[i].get(cell + Vector2i.RIGHT, "")
+			if beside_it.has(was) and (other == "" or beside_it[was] != FrontReads.look_of(other)):
+				wrong.append("%s beside %s" % [by_night[i][cell], other])
+		fronts[i].free()
+	t.check(went_out > 100, "lights went out (%d)" % went_out)
+	t.check(wrong.is_empty(), "and each window kept its room (%d faults, first %s)" % [wrong.size(), wrong.slice(0, 3)])
+
+## A cooling machine on a ground floor stands behind its house's cage, one kind to a house, and every kind is some
+## house's (`CoolingMachines`).
+func _test_a_house_has_one_cage_round_its_machines(t: TestRunner) -> void:
+	var fronts := _fronts_of_every_size(t, 4)
+	await UI.frames(t, 2)
+	var met := {}
+	var mixed: Array[String] = []
+	for building in fronts:
+		var cages := FrontReads.look(building).cages()
+		for cage: String in cages.values():
+			met[cage] = true
+			if cage != cages.values()[0]:
+				mixed.append("%s" % [cages])
 		building.free()
-	t.check(parted > 50, "the sweep parts a bay (%d)" % parted)
-	t.check(wrong.is_empty(), "a bay partly covered is blank wall (%d faults, first %s)"
+	t.check(met.size() == CityKit.Cage.size(), "every cage is on some house (%s)" % [met.keys()])
+	t.check(mixed.is_empty(), "and one kind on each (%s)" % [mixed.slice(0, 3)])
+
+## With the power out no window, door or shop shows a lit picture, and a boarded house's door never does.
+func _test_a_front_without_power_shows_no_light(t: TestRunner) -> void:
+	for boarded: bool in [false, true]:
+		var fronts := _fronts_of_every_size(t, 1)
+		for building in fronts:
+			if boarded:
+				building.show_condition(Building.Condition.BOARDED)
+			else:
+				building.switch_power(false)
+		await UI.frames(t, 2)
+		var lit: Array[String] = []
+		for building in fronts:
+			var front := FrontReads.look(building)
+			for part in front.parts_named(["window_lit", "window_tall_lit"]):
+				lit.append(part.name)
+			for name: String in front.doors().values() + front.shops().values():
+				if not name.ends_with("_dark") and not name.contains("boarded"):
+					lit.append(name)
+			building.free()
+		t.check(lit.is_empty(), "nothing is lit on a front %s (%s)"
+				% ["boarded up" if boarded else "without power", lit.slice(0, 3)])
+
+func _test_a_burnt_front_is_burnt_all_over(t: TestRunner) -> void:
+	var fronts := _fronts_of_every_size(t, 1)
+	for building in fronts:
+		building.show_condition(Building.Condition.BURNT)
+	await UI.frames(t, 2)
+	var whole: Array[String] = []
+	for building in fronts:
+		for part in FrontReads.look(building).parts_named(["window_", "door_", "shop_", "portico", "over_portico", "pipe", "cornice"]):
+			if not String(part.name).contains("burnt"):
+				whole.append(part.name)
+		building.free()
+	t.check(whole.is_empty(), "no part of a burnt front is whole (%s)" % [whole.slice(0, 3)])
+
+## A sheet and a tag handed for a place's column are drawn at that place, on every place of every front.
+func _test_a_sheet_and_a_tag_hang_where_the_front_says(t: TestRunner) -> void:
+	var fronts := _fronts_of_every_size(t, 1)
+	var places := 0
+	var sprayed := 0
+	for building in fronts:
+		var sheets := {}
+		var tags := {}
+		for place in building.sheet_places():
+			sheets[place.column()] = {"kind": PosterArt.Kind.RULES, "tear": 0,
+					"under": PosterState.NONE, "under_tear": 0, "side": 1}
+			tags[place.column()] = GraffitiLook.of(GraffitiLook.Sign.SPROUT, 0, 2.0)
+		building.hand_over_posters(sheets, false)
+		building.hand_over_graffiti(tags, {})
+	await UI.frames(t, 2)
+	var wrong: Array[String] = []
+	for building in fronts:
+		var front := FrontReads.look(building)
+		var wanted: Array[Vector2] = []
+		for place in building.sheet_places():
+			wanted.append(place.at())
+		places += wanted.size()
+		var hung: Array[Vector2] = []
+		for part in front.parts_named(["poster_"]):
+			hung.append(part.at)
+		if hung != wanted:
+			wrong.append("sheets at %s, not %s" % [hung, wanted])
+		for part in front.parts_named(["sign_"]):
+			sprayed += 1
+			var most := 0.0 if String(part.name).begins_with("sign_small") else 2.0
+			var at: Vector2 = part.at
+			if not wanted.any(func(place: Vector2) -> bool: return at.x >= place.x and at.x - place.x <= most):
+				wrong.append("a tag at %s" % part.at)
+		building.free()
+	t.check(places > 50 and sprayed >= places, "the fronts have places, and each its tag (%d, %d)" % [places, sprayed])
+	t.check(wrong.is_empty(), "each sheet and tag hangs at its place (%s)" % [wrong.slice(0, 2)])
+
+## **One gap holds one sheet, and no sheet lies half behind a part of the front** (inbox #2651 in crisp-panda), with an older sheet under
+## every one: the older one's edge shows only where the two lie clear of every window, door and other sheet, or on a
+## shop's shut front inside its row of places. On a boarded window or door there is one sheet with boards round it, and
+## **none lies on a window or a door that shows no boards**, on iron bars, a cage or glass, on whatever floor it is.
+func _test_an_older_sheet_shows_only_where_it_covers_nothing(t: TestRunner) -> void:
+	var fronts := _fronts_of_every_size(t, 2)
+	for i in fronts.size():
+		# Half of them as they are lived in late in the run, half boarded up.
+		fronts[i].show_day(Tuning.RUN_LENGTH_DAYS - 1)
+		if i % 2 == 1:
+			fronts[i].show_condition(Building.Condition.BOARDED)
+		var sheets := {}
+		for place in fronts[i].sheet_places():
+			sheets[place.column()] = {"kind": PosterArt.Kind.RULES, "tear": PosterState.INTACT, "under": PosterArt.Kind.LEADER,
+					"under_tear": PosterState.INTACT, "side": 1 if place.column() % 3 == 0 else -1}
+		fronts[i].hand_over_posters(sheets, false)
+	await UI.frames(t, 2)
+	var wrong: Array[String] = []
+	var pairs := 0
+	var sheets_hung := 0
+	var on_boards := 0
+	for building in fronts:
+		var front := FrontReads.look(building)
+		var taken: Array[Rect2] = []
+		var boarded: Array[bool] = []
+		for part in front.parts_named(["window_", "door_", "portico"]):
+			if part.level == 0:
+				taken.append(_solid(part))
+				boarded.append(String(part.name).ends_with("_boarded"))
+		var hung := front.parts_named(["poster_"])
+		sheets_hung += hung.size()
+		for i in hung.size():
+			var here := _solid(hung[i])
+			for k in taken.size():
+				if not here.intersects(taken[k]):
+					continue
+				on_boards += int(boarded[k])
+				if not (boarded[k] and taken[k].grow(-2.0).encloses(here)):
+					wrong.append("a sheet at %s on a part at %s" % [here, taken[k]])
+			for j in i:
+				if here.intersects(_solid(hung[j])):
+					if hung[j].name == hung[i].name or j != i - 1:
+						wrong.append("a sheet at %s on the next one's" % here)
+					pairs += 1
+		building.free()
+	t.check(sheets_hung > 200 and pairs > 0 and on_boards > 0,
+			"there are sheets, some on an older one and some on boards (%d, %d, %d)" % [sheets_hung, pairs, on_boards])
+	t.check(wrong.is_empty(), "each sheet lies clear or on boards (%d faults, first %s)" % [wrong.size(), wrong.slice(0, 3)])
+
+## The px of a part's picture that are the thing and no shade, at the height sheets hang at, from the front's foot.
+static func _solid(part: Dictionary) -> Rect2:
+	var name := String(part.name)
+	var at: Vector2 = part.at
+	if name.begins_with("poster_"):
+		return Rect2(at.x - 10.0, -46.0, 20.0, 22.0)
+	if name.begins_with("window_"):
+		return Rect2(at.x + 15.0, -59.0, 33.0, 46.0)
+	if name.begins_with("door_"):
+		return Rect2(at.x + 10.0, -64.0, 51.0, 64.0)
+	return Rect2(at.x + 19.0, -64.0, 89.0, 64.0)
+
+## A boarded up house keeps the places it has lived in and has one more on its boarded door and on each window of its
+## ground floor that is boarded, but where the wall beside it has the
+## sheet of the same tile; a window with broken glass has none.
+func _test_a_boarded_house_takes_sheets_on_its_boards(t: TestRunner) -> void:
+	var fronts := _fronts_of_every_size(t, 1)
+	var before: Array[Array] = []
+	for building in fronts:
+		before.append(building.sheet_places().map(func(place: Building.SheetPlace) -> int: return place.column()))
+		building.show_condition(Building.Condition.BOARDED)
+	await UI.frames(t, 2)
+	var wrong: Array[String] = []
+	var on_doors := 0
+	var on_windows := 0
+	for i in fronts.size():
+		var front := FrontReads.look(fronts[i])
+		var places: Dictionary[int, Building.SheetPlace] = {}
+		for place in fronts[i].sheet_places():
+			places[place.column()] = place
+		for column: int in before[i]:
+			if not places.has(column):
+				wrong.append("the place of column %d is gone" % column)
+		var windows := front.windows()
+		for cell in windows:
+			if cell.y > 0:
+				continue
+			var middle := floori((cell.x + 0.5) * BAY / TILE)
+			var on_the_boards := places.has(middle) and places[middle].ground() == CityKit.Ground.BOARDS
+			if windows[cell] == "boarded" and not places.has(middle) or windows[cell] != "boarded" and on_the_boards:
+				wrong.append("the %s window over column %d" % [windows[cell], middle])
+			on_windows += int(on_the_boards)
+		var doors := front.doors()
+		for bay in doors:
+			var middle := floori((bay + 0.5) * BAY / TILE)
+			if not doors[bay].ends_with("_boarded") or not places.has(middle):
+				wrong.append("%s has no sheet" % doors[bay])
+			on_doors += 1
+		fronts[i].free()
+	t.check(on_doors > 20 and on_windows > 50, "there are doors and windows to paste (%d, %d)" % [on_doors, on_windows])
+	t.check(wrong.is_empty(), "a boarded house is pasted on its boards (%d faults, first %s)"
 			% [wrong.size(), wrong.slice(0, 3)])
 
-## A commercial front's shops are two bays wide: eight tiles hold two, one at each end of the front, and the
-## way in leads to the nearer one's middle.
-func _test_a_shop_is_as_wide_as_its_bays(t: TestRunner) -> void:
-	var building := _stand(t, FrontGrid.new(2, 2), GameEnums.BlockPurpose.COMMERCIAL, 8, 4)
-	await UI.frames(t, 2)
-	var shops := _places_of(FrontReads.look(building), _shop_pictures())
-	t.check(shops.size() == 2 and shops[0].x == 0.0 and shops[1].x == 128.0,
-			"two shops, 128 px apart (%s)" % [shops])
-	var west := _west_of(building)
-	t.check(building.way_in_local_point(west + 10.0).x == west + 64.0
-			and building.way_in_local_point(west + 250.0).x == west + 192.0,
-			"the way in is the middle of the nearer shop")
-	t.check(building.blank_ground_floor_cells().is_empty(), "no tile of a shop is a poster's place")
-	building.free()
-
-## The portico stands in the middle of the front's whole bays, which is the middle of one or the line
-## between two, with the way in on it and no sheet in a bay it reaches into.
-func _test_a_portico_stands_in_the_middle_of_the_bays(t: TestRunner) -> void:
-	for front: Array in [[8, 128.0, [0, 1, 6, 7]], [6, 96.0, [0, 1, 4, 5]], [7, 96.0, [0, 1, 4, 5, 6]]]:
-		var building := _stand(t, FrontGrid.new(2, 2), GameEnums.BlockPurpose.CIVIC, front[0], 4)
-		await UI.frames(t, 2)
-		var porticos := _places_of(FrontReads.look(building), [Building.CIVIC_PORTICO])
-		t.check(porticos == ([Vector2(front[1], 0.0)] as Array[Vector2]),
-				"the portico of %d tiles stands %d px along (%s)" % [front[0], front[1], porticos])
-		t.check(is_equal_approx(building.way_in_local_point(0.0).x, _west_of(building) + front[1]),
-				"and is its way in")
-		t.check(building.facade().standing_out().size() == 1
-				and building.facade().standing_out()[0].foot() == Vector2(front[1], 0.0),
-				"and stands out from the facade there")
-		var blank := building.blank_ground_floor_cells().map(building.column_of_cell)
-		t.check(blank == front[2], "the blank tiles of %d are %s (%s)" % [front[0], front[2], blank])
-		building.free()
-
-## **Day 8's door is touched from the whole tile of sidewalk below it** (`Building.door_reach()`),
-## however high a floor is and however deep that tile is: the way in's point is as near the sidewalk on every
-## front, and the reach goes to the tile's far corners, 32 px down on the game's streets and 36 on a street across
-## of the widths the player chose, where √(16² + 52²) is 54.4 px.
-func _test_the_way_in_is_within_reach_of_the_sidewalk(t: TestRunner) -> void:
-	for size: Vector2i in [Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 3)]:
-		for purpose in PURPOSES:
-			var building := _stand(t, FrontGrid.new(size.x, size.y), purpose, 6, 6)
-			await UI.frames(t, 1)
-			var door := building.way_in_local_point(0.0)
-			for pair: Array in [[Lattices.game(), 32.0], [Lattices.the_players_streets(), 36.0]]:
-				for aside: float in [-TILE * 0.5, TILE * 0.5]:
-					var corner := Vector2(door.x + aside, float(pair[1]))
-					t.check(door.distance_to(corner) <= Building.door_reach(pair[0]) + 0.01,
-							"district %d, bay and floor %s: the door's point %s reaches %s" % [purpose, size, door, corner])
-			t.check(door.y < 0.0 and door.y >= -36.0, "and is on the door's picture (%s)" % door)
-			building.free()
-	t.close_to(Building.door_reach(Lattices.the_players_streets()), 54.406, "and no further than that", 0.01)
-	t.close_to(Building.door_over_frontage(Lattices.the_players_streets()), 34.0,
-			"a door's point is 34 px over the middle of a tile 36 px deep")
-
-## A street with one real front on its north side, `cols` tiles wide, and the real `PosterWalls` over it:
-## the building and the walls, for a case to paste and spray on. The walls are the case's to free.
-static func _front_on_a_street(t: TestRunner, purpose: GameEnums.BlockPurpose, cols: int, run: RunState) -> Array:
-	var map := FakeStreetMap.new()
-	map.lay_a_street(Lattices.game().box_origin(Vector2i(1, 1)), Lattices.up().period() * 3, false)
-	var first := Lattices.game().street_rect(Vector2i(1, 1), true).position
-	var west := map.tile_rect_to_world(Rect2i(first, Vector2i.ONE)).position
-	var building := _stand(t, FrontGrid.new(2, 2), purpose, cols, 4, [],
-			west + Vector2(cols * TILE * 0.5, 0.0))
-	var walls := PosterWalls.new()
-	walls.equip(RunTrace.new(), SheetsInTheRecord.new(), AtlasLibrary.new())
-	walls.setup([building] as Array[Building], map, run, DayStreets.new())
-	return [building, walls, map]
-
-## **A sheet hangs over the tile of sidewalk she tears it from**: for every tile `PosterWalls` offers of a
-## front of eight and of seven tiles, the sheet pasted there is drawn straight above that tile, the tile
-## beside a bay's middle and the blank half bay at the end included; and every open tile with no door,
-## shop, portico or escape in its bay is offered.
-func _test_a_sheet_hangs_over_the_tile_it_is_torn_from(t: TestRunner) -> void:
-	for front: Array in [[GameEnums.BlockPurpose.INDUSTRIAL, 8, 6], [GameEnums.BlockPurpose.INDUSTRIAL, 7, 5],
-			[GameEnums.BlockPurpose.COMMERCIAL, 7, 3], [GameEnums.BlockPurpose.CIVIC, 7, 5]]:
-		var run := RunCity.started_run(1)
-		var made := _front_on_a_street(t, front[0], front[1], run)
-		var building: Building = made[0]
-		var walls: PosterWalls = made[1]
-		var map: CityMap = made[2]
-		var tiles: Array = walls.fronts().keys()
-		t.check(tiles.size() == front[2], "district %d: %d of %d tiles are blank (%s)"
-				% [front[0], front[2], front[1], tiles])
-		var astray: Array[String] = []
-		var pasted: Array[Vector2] = []
-		for tile: Vector2i in tiles:
-			run.posters().paste(tile, PosterArt.Kind.RULES, false, 1)
-			walls.refresh()
-			await UI.frames(t, 2)
-			pasted.append(map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).position - Vector2(0.0, TILE))
-			var drawn: Array[Vector2] = []
-			for entry in SheetsInTheRecord.drawn(building):
-				if entry.picture == SheetsInTheRecord.SHEET:
-					drawn.append(building.position + entry.at)
-			drawn.sort()
-			pasted.sort()
-			if drawn != pasted:
-				astray.append("%s: %s, not %s" % [tile, drawn, pasted])
-		t.check(astray.is_empty(), "district %d of %d tiles: each sheet hangs over its tile (%s)"
-				% [front[0], front[1], astray.slice(0, 2)])
-		building.free()
-		walls.free()
-
-## A tag of the resistance is sprayed on the wall tile it was handed, as a sheet is pasted on it.
-func _test_a_tag_is_sprayed_on_its_tile(t: TestRunner) -> void:
-	var building := _stand(t, FrontGrid.new(2, 2), GameEnums.BlockPurpose.INDUSTRIAL, 8, 4)
-	var layers: Array[StringName] = []
-	layers.assign(Building.GRAFFITI_LAYERS[GraffitiLook.Sign.SPROUT])
-	for col: int in [3, 6]:
-		building.hand_over_graffiti({col: GraffitiLook.of(GraffitiLook.Sign.SPROUT, 0, 4.0)}, {})
-		await UI.frames(t, 2)
-		var tags := _places_of(FrontReads.look(building), layers)
-		var at := Vector2(col * TILE + 4.0, -TILE) + Building.GRAFFITI_ON_WALL
-		t.check(tags == ([at, at] as Array[Vector2]), "the tag of column %d is sprayed at %s (%s)" % [col, at, tags])
-	building.free()
-
-## Fronts of `cols` tiles at `count` places, as many rolls of where their escapes stand.
-static func _a_row_of_houses(t: TestRunner, grid: FrontGrid, cols: int, wall: int, count: int) -> Array[Building]:
-	var houses: Array[Building] = []
-	for i in count:
-		houses.append(_stand(t, grid, GameEnums.BlockPurpose.RESIDENTIAL, cols, wall, [],
-				Vector2(i * 71.0, i * 97.0)))
-	return houses
-
-## Where along the front each fire escape stands, its pictures' feet in one column counted once.
-static func _escapes_of(front: FrontReads) -> Array[float]:
-	var found: Array[float] = []
-	for foot in _places_of(front, FrontReads.escape_pictures()):
-		if not found.has(foot.x):
-			found.append(foot.x)
-	return found
-
-## A fire escape stands in the middle of a bay with a balcony on each floor line above the ground
-## floor's: on a front three floors high, two balconies to an escape, whose pictures stand on the
-## sidewalk and on the first floor's line.
-func _test_a_fire_escape_stands_in_a_bay_on_the_floor_lines(t: TestRunner) -> void:
-	var carrying := 0
-	var houses := _a_row_of_houses(t, FrontGrid.new(2, 2), 8, 6, 24)
-	await UI.frames(t, 2)
-	for building in houses:
-		var front := FrontReads.look(building)
-		for x in _escapes_of(front):
-			carrying += 1
-			t.check(x == 96.0 or x == 160.0, "an escape stands in the middle of an inner bay (%d)" % x)
-			var feet: Array[Vector2] = _places_of(front, FrontReads.escape_pictures()).filter(
-					func(foot: Vector2) -> bool: return foot.x == x)
-			t.check(feet == ([Vector2(x, -64.0), Vector2(x, 0.0)] as Array[Vector2]),
-					"its balconies are on the floor lines (%s)" % [feet])
-			t.check(not building.blank_ground_floor_cells().map(building.column_of_cell).has(floori(x / TILE)),
-					"and no sheet hangs under it")
-		building.free()
-	t.check(carrying > 0, "some of the fronts carry an escape (%d)" % carrying)
-	var low := _a_row_of_houses(t, FrontGrid.new(2, 2), 8, 5, 24)
-	await UI.frames(t, 2)
-	for building in low:
-		t.check(_escapes_of(FrontReads.look(building)).is_empty(), "two floors and a part of one carry none")
-		building.free()
-
-## Two escapes of one front stand 120 px apart at least, which is two bays of two tiles: a front of five
-## such bays carries a second one, as a front of seven bays of one tile does, and one of four never.
-func _test_two_escapes_keep_their_gap_in_pixels(t: TestRunner) -> void:
-	for width: Array in [[10, true], [9, false], [8, false]]:
-		var pairs := 0
-		var houses := _a_row_of_houses(t, FrontGrid.new(2, 2), width[0], 6, 160)
-		await UI.frames(t, 2)
-		for building in houses:
-			var escapes := _escapes_of(FrontReads.look(building))
-			if escapes.size() > 1:
-				pairs += 1
-				t.check(escapes.size() == 2 and absf(escapes[1] - escapes[0]) >= 120.0,
-						"two escapes keep 72 px of wall between their pictures (%s)" % [escapes])
-			building.free()
-		t.check((pairs > 0) == width[1], "a front of %d tiles carries two escapes: %s (%d of 160 do)"
-				% [width[0], width[1], pairs])
-
-## A door keeps 40 px from a fire escape, half of each picture, which the next bay of two tiles is far
-## enough for: beside an escape in one of a front's two inner bays, the door stands in the other.
-func _test_a_door_stands_beside_an_escape_that_hides_none_of_it(t: TestRunner) -> void:
-	var met := 0
-	var houses := _a_row_of_houses(t, FrontGrid.new(2, 2), 8, 6, 24)
-	await UI.frames(t, 2)
-	for building in houses:
-		var front := FrontReads.look(building)
-		var escapes := _escapes_of(front)
-		if not escapes.is_empty():
-			met += 1
-			var doors := _places_of(front, FrontReads.door_pictures())
-			t.check(doors.size() == 1 and doors[0].x == 256.0 - escapes[0],
-					"the door is in the other inner bay (%s, %s)" % [doors, escapes])
-		building.free()
-	t.check(met > 0, "some of the fronts carry an escape (%d)" % met)
-
-## Her building draws a ground-floor window in every bay but the one her street door stands in, though the
-## door stands on that bay's second tile alone.
 func _test_her_door_takes_the_window_of_the_bay_it_stands_in(t: TestRunner) -> void:
-	var building := _stand(t, FrontGrid.new(2, 2), GameEnums.BlockPurpose.RESIDENTIAL, 8, 4)
-	var west := building.position.x + _west_of(building)
-	building.mark_as_her_building(true, Vector2(west + 163.0, west + 189.0))
+	var building := _stand(t, GameEnums.BlockPurpose.RESIDENTIAL, 10, 3)
+	building.stand_on_home_block(true)
+	var middle := building.position.x
+	building.mark_as_her_building(true, Vector2(middle - 16.0, middle + 16.0))
 	await UI.frames(t, 2)
-	var below: Array[float] = []
-	for corner in _windows_drawn(FrontReads.look(building)):
-		if corner.y == -64.0:
-			below.append(corner.x)
-	t.check(below == ([0.0, 64.0, 192.0] as Array[float]), "bay 2 has no window at the sidewalk (%s)" % [below])
+	var front := FrontReads.look(building)
+	var below: Array[int] = []
+	for cell in front.windows():
+		if cell.y == 0:
+			below.append(cell.x)
+	below.sort()
+	t.check(below == ([0, 1, 3, 4] as Array[int]), "every bay beside her door has a window (%s)" % [below])
+	t.check(front.doors().is_empty() and front.escapes().is_empty(), "and the wall has no other door and no escape")
 	building.free()
 
-## The neighbor's window is boarded on the third floor in the bay whose middle is nearest her door, and
-## drawn so: with the door's middle 184 px along a front, that is bay 2, whose middle is at 160 px, and
-## not bay 3, whose first tile's middle is nearer than bay 2's.
+## The neighbor's window is boarded on the top floor in the bay beside her door, and drawn so.
 func _test_the_neighbors_window_is_boarded_in_the_nearest_bay(t: TestRunner) -> void:
-	var building := _stand(t, FrontGrid.new(2, 2), GameEnums.BlockPurpose.RESIDENTIAL, 8, 8)
-	var west := building.position.x + _west_of(building)
-	var door := Vector2(west + 171.0, west + 197.0)
+	var building := _stand(t, GameEnums.BlockPurpose.RESIDENTIAL, 10, 3)
+	building.stand_on_home_block(true)
+	var door := Vector2(building.position.x - 16.0, building.position.x + 16.0)
 	building.mark_as_her_building(true, door)
 	await UI.frames(t, 2)
 	var fronts := CityFronts.over([building] as Array[Building], null, door, null, null, RunTrace.new())
 	fronts.board_neighbor_window()
 	await UI.frames(t, 2)
-	var boards := _places_of(FrontReads.look(building), [Building.NEIGHBOR_WINDOW_SEALED])
-	t.check(boards == ([Vector2(128.0, -256.0)] as Array[Vector2]),
-			"one boarded window is drawn, in the cell of bay 2 on floor 3 (%s)" % [boards])
+	var boards := FrontReads.look(building).parts_named(["window_sealed"])
+	t.check(boards.size() == 1 and boards[0].level == 2 and boards[0].bay == building.neighbor_window_bay(),
+			"one sealed window is drawn on the top floor (%s)" % [boards])
 	building.free()

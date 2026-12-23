@@ -1,6 +1,4 @@
 priority: now
-after: 2026-12-22-silky-badger
-after: 2026-12-14-sandy-penguin
 
 # busy-goose — Something moves behind a window: the television, the pot, a shadow on the shower curtain, a cat, a light, the curtains · filed 2026-12-22
 
@@ -40,18 +38,17 @@ more the indirect light of the tv..." and "try all again with the model a proper
 filer's proposal, open to the player's overturn, since the neighbor who watches her is a danger she
 has to find.
 
-**Context.** The rooms are the entry silky-badger's (the rooms behind the windows): their pictures are
-in the game's files and no house shows them yet. The clip, its frames and how each is made are in
+**Context.** The houses of the game wear the rooms behind the windows: `WindowDeal`
+(`src/city/window_deal.gd`) deals each window of a house its room from `WindowRooms`
+(`tools/decisions.sh silky-badger`). The clip, its frames and how each is made are in
 `docs/evidence/busy-goose-something-moves-in-the-rooms-2026-12-22/`, and `tools/decisions.sh busy-goose`
 has the record. Nothing moves in a window of the game.
 
 **Items.**
 1. [what-is-picked-from-the-clip-moves-in-the-game.md](what-is-picked-from-the-clip-moves-in-the-game.md),
-   once the houses show the rooms.
+   in the houses, which show the rooms.
 
 **The band `now`** is the filer's proposal; the player named none.
-
-**The `after:` lines** are the build's: it waits on the houses that wear these windows.
 
 **Proposed, not asked for:** a few rooms on a screen have something that moves; no face at a
 window; a node of its own for each moving window. The plainer alternative is that every window whose

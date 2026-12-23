@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ##     tools/test.sh probes/crisp_toad_fire_cost.gd
 ##
-## `FIRE_COST` is one front of a generated city, drawn as the game draws it: how many pictures, and the
+## `FIRE_COST` is one front of each size in a generated city, drawn as the game draws it: how many pictures, and the
 ## area they blend in screens, 1 being all the camera shows, with as much of the fire in view as fits.
 ## A picture counts its rectangle and a part of the smoke its outline, which is what the engine fills;
 ## the box round an outline that leans is larger. `FIRE_REACH` is every front of the cities of
@@ -18,12 +18,8 @@ const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 ## What the camera shows, in the game's own pixels.
 const VIEW := Vector2(640.0, 360.0)
 
-## The fronts counted, by the city's seed: a tile of the sidewalk before each.
-const COSTS: Dictionary[int, Array] = {
-	1917501: [Vector2i(22, 112), Vector2i(107, 14), Vector2i(79, 14), Vector2i(69, 154),
-			Vector2i(51, 140), Vector2i(26, 28)],
-	4242: [Vector2i(40, 154)],
-}
+## The city whose fronts are counted: one of each width and height the fire may be sited at.
+const COST_SEED := 4242
 const REACH_SEEDS: Array[int] = [1917501, 4242, 101, 104, 107, 108, 113, 123, 1, 2, 3, 4, 5, 6, 7, 8]
 
 ## The least of a pixel's strength that counts as seen, of 1.
@@ -32,11 +28,18 @@ const SEEN := 0.03
 var _ends := {}
 
 func run(t: TestRunner) -> void:
-	for seed_value in COSTS:
-		var city := _city(t, seed_value)
-		for tile: Vector2i in COSTS[seed_value]:
-			await _print_the_cost(t, city, seed_value, tile)
-		city.free()
+	var city := _city(t, COST_SEED)
+	var sizes := {}
+	for tile in EventScheduler.row_ground(city.map()).tiles_for(Shipped.rows().by_id("burning_building")):
+		var front := city.fronts().facade_behind(city.map().tile_to_world(tile))
+		if front == null:
+			continue
+		var size := Vector2i(roundi(front.open_wall()[-1].y / BuildingFacade.TILE), roundi(-front.head() / BuildingFacade.TILE))
+		if not sizes.has(size):
+			sizes[size] = tile
+	for size: Vector2i in sizes:
+		await _print_the_cost(t, city, COST_SEED, sizes[size])
+	city.free()
 	_print_the_reach(t)
 	t.check(true, "the probe ran")
 
@@ -60,8 +63,10 @@ func _print_the_cost(t: TestRunner, city: City, seed_value: int, tile: Vector2i)
 		var shape := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end,
 				Vector2(rect.position.x, rect.end.y)])
 		if entry.kind == &"faded":
-			shape = entry.outline
-			rect = entry.band
+			shape = RecordingEventDrawer.outline_about(entry, fire)
+			rect = Rect2(shape[0], Vector2.ZERO)
+			for corner in shape:
+				rect = rect.expand(corner)
 		shapes.append(shape)
 		of_smoke.append(entry.kind == &"faded")
 		bounds = rect if not bounds.has_area() else bounds.merge(rect)
@@ -109,9 +114,10 @@ func _print_the_reach(t: TestRunner) -> void:
 			var reach := {}
 			var fire := BuildingFire.new(front)
 			for piece in fire.pieces():
-				var kind := String(piece.loop()).get_slice("_", 0)
+				var loop := piece.picture_at(0).rsplit("_", true, 1)[0]
+				var kind := loop.get_file().get_slice("_", 0)
 				reach[kind] = maxf(reach.get(kind, -INF),
-						piece.rect().position.x + _end_of(piece.loop()) - wall)
+						piece.rect().position.x + _end_of(loop) - wall)
 			for smoke in fire.smoke():
 				for i in smoke.outline().size():
 					reach["smoke"] = maxf(reach.get("smoke", -INF), smoke.outline()[i].x - wall)
@@ -126,12 +132,12 @@ func _print_the_reach(t: TestRunner) -> void:
 				% [kind, farthest[kind], past[kind]])
 
 ## How far into its picture a loop is seen, from the west, over its eight pictures.
-func _end_of(loop: StringName) -> float:
+func _end_of(loop: String) -> float:
 	if not _ends.has(loop):
 		var end := 0
-		for frame in BuildingFire.FRAMES:
+		for frame in KitFire.FRAMES:
 			var picture := Image.load_from_file(ProjectSettings.globalize_path(
-					"res://art/illustrated/burning-building/%s_%d.png" % [loop, frame]))
+					"res://art/%s_%d.png" % [loop, frame]))
 			for x in range(end, picture.get_width()):
 				for y in picture.get_height():
 					if picture.get_pixel(x, y).a > SEEN:

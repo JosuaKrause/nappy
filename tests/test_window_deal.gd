@@ -1,0 +1,181 @@
+extends RefCounted
+## `WindowDeal`: what the windows of a house show beside each other, over each other and as a light goes, on houses of
+## every size it deals. The rooms (`WindowRooms`), the machines' shares (`CoolingMachines`) and what may stand where
+## (`CityKit`) are data and read as they are.
+
+const HOUSES := 400
+
+func run(t: TestRunner) -> void:
+	_test_every_window_shows_what_may_stand_there(t)
+	_test_a_room_with_two_windows_has_both(t)
+	_test_kitchens_and_bathrooms_stand_over_each_other_the_most(t)
+	_test_tall_windows_stand_in_pairs_on_one_floor(t)
+	_test_one_house_has_one_cage(t)
+	_test_the_same_rolls_deal_the_same_house(t)
+
+## A house of `bays` by `floors` with all its windows but every seventh, as doors and shops take some, dealt by
+## `seed_value`. Every fifth house has a landing before its first two bays and every fifth an alley.
+func _windows_of(bays: int, floors: int, seed_value: int) -> Dictionary[Vector2i, WindowDeal.Place]:
+	var windows: Dictionary[Vector2i, WindowDeal.Place] = {}
+	for level in floors:
+		for bay in bays:
+			if level == 0 and posmod(bay + seed_value, 7) == 0:
+				continue
+			var there := WindowDeal.Place.OPEN
+			if seed_value % 5 == 0 and bay < 2 and level > 0:
+				there = WindowDeal.Place.BEHIND_A_LANDING
+			elif seed_value % 5 == 1:
+				there = WindowDeal.Place.PLAIN
+			windows[Vector2i(bay, level)] = there
+	return windows
+
+func _dealt(bays: int, floors: int, seed_value: int, windows: Dictionary[Vector2i, WindowDeal.Place]) -> WindowDeal:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return WindowDeal.new(bays, floors, windows, rng)
+
+static func _bays_of(house: int) -> int:
+	return 1 + house % 12
+
+static func _floors_of(house: int) -> int:
+	return 1 + house / 12 % 3
+
+## Each window's kind of room by its dark look; a tall one's is not told.
+func _kinds() -> Dictionary[CityKit.WindowLook, WindowRooms.Kind]:
+	var kinds: Dictionary[CityKit.WindowLook, WindowRooms.Kind] = {}
+	for kind: WindowRooms.Kind in WindowRooms.Kind.values():
+		for mirrored: bool in [false, true]:
+			for room in WindowRooms.rooms(kind, mirrored):
+				for look in room.looks():
+					kinds[look.dark()] = kind
+	return kinds
+
+## No two windows beside each other are alike, nor two over each other but the machines, and no room is seen twice on
+## one floor; over an alley and behind a landing stands nothing that hangs out before the window, but a machine over an alley.
+func _test_every_window_shows_what_may_stand_there(t: TestRunner) -> void:
+	var wrong: Array[String] = []
+	var shown := {}
+	var kinds := _kinds()
+	for house in HOUSES:
+		var on_a_floor := {}
+		var windows := _windows_of(_bays_of(house), _floors_of(house), house)
+		var deal := _dealt(_bays_of(house), _floors_of(house), house, windows)
+		for cell in windows:
+			var look := deal.look_at(cell, false)
+			shown[look] = true
+			shown[deal.look_at(cell, true)] = true
+			var room_again: bool = on_a_floor.has([look, cell.y]) \
+					and kinds.get(look, WindowRooms.Kind.BEDROOM) not in [WindowRooms.Kind.COVERED, WindowRooms.Kind.COOLED]
+			on_a_floor[[look, cell.y]] = true
+			if room_again:
+				wrong.append("house %d: %s is on floor %d twice" % [house, CityKit.WindowLook.find_key(look), cell.y])
+			for beside: Vector2i in [cell + Vector2i.LEFT, cell + Vector2i.UP]:
+				var machines := beside.x == cell.x and CityKit.has_a_machine(look)
+				if windows.has(beside) and deal.look_at(beside, false) == look and not machines:
+					wrong.append("house %d: %s is like %s" % [house, cell, beside])
+			if windows[cell] != WindowDeal.Place.OPEN and not CityKit.stands_behind_an_escape(look) \
+					and not (windows[cell] == WindowDeal.Place.PLAIN and CityKit.has_a_machine(look)):
+				wrong.append("house %d: %s at %s" % [house, CityKit.WindowLook.find_key(look), cell])
+	t.check(wrong.is_empty(), "every window shows what may stand there (%d faults, first %s)" % [wrong.size(), wrong.slice(0, 3)])
+	var never: Array[String] = []
+	for kind: WindowRooms.Kind in WindowRooms.Kind.values():
+		for room in WindowRooms.rooms(kind, false) + WindowRooms.rooms(kind, true) + WindowRooms.tall_rooms():
+			for look in room.looks():
+				if not shown.has(look.lit()) or not shown.has(look.dark()):
+					never.append(CityKit.WindowLook.find_key(look.dark()) as String)
+	t.check(never.is_empty(), "every room there is is behind some window (%s)" % [never])
+
+## A room two bays wide shows its two windows beside each other in its own order, and one light is behind both; every
+## other window has a light of its own.
+func _test_a_room_with_two_windows_has_both(t: TestRunner) -> void:
+	var east_of := {}
+	for kind: WindowRooms.Kind in WindowRooms.Kind.values():
+		for mirrored: bool in [false, true]:
+			for room in WindowRooms.rooms(kind, mirrored) + WindowRooms.tall_rooms():
+				if room.looks().size() == 2:
+					east_of[room.looks()[0].dark()] = room.looks()[1].dark()
+	var wrong: Array[String] = []
+	var pairs := 0
+	for house in HOUSES:
+		var windows := _windows_of(_bays_of(house), _floors_of(house), house)
+		var deal := _dealt(_bays_of(house), _floors_of(house), house, windows)
+		for cell in windows:
+			var look := deal.look_at(cell, false)
+			var east := cell + Vector2i.RIGHT
+			var west := cell + Vector2i.LEFT
+			var due := cell
+			if east_of.has(look):
+				pairs += 1
+				if not windows.has(east) or deal.look_at(east, false) != east_of[look]:
+					wrong.append("house %d: %s has half a room" % [house, cell])
+			elif look in east_of.values():
+				due = west
+				if not windows.has(west) or east_of.get(deal.look_at(west, false)) != look:
+					wrong.append("house %d: %s has the other half" % [house, cell])
+			if deal.lights_with(cell) != due:
+				wrong.append("house %d: %s lights with %s" % [house, cell, deal.lights_with(cell)])
+	t.check(pairs > HOUSES / 4, "rooms with two windows are dealt (%d)" % pairs)
+	t.check(wrong.is_empty(), "and each has both, with one light (%d faults, first %s)" % [wrong.size(), wrong.slice(0, 3)])
+
+## "Actually kitchen and bathrooms would be stronger since they need water access which is defining the line. Bedrooms
+## and living rooms and offices would be weaker" (inbox #2619 in merry-alpaca): over most kitchens is a kitchen, and
+## over a living room or a bedroom less often one of its kind, though it happens.
+func _test_kitchens_and_bathrooms_stand_over_each_other_the_most(t: TestRunner) -> void:
+	var kinds := _kinds()
+	var met: Dictionary[WindowRooms.Kind, int] = {}
+	var same: Dictionary[WindowRooms.Kind, int] = {}
+	for house in HOUSES * 2:
+		var windows: Dictionary[Vector2i, WindowDeal.Place] = {}
+		for i in 18:
+			windows[Vector2i(i % 6, i / 6)] = WindowDeal.Place.OPEN
+		var deal := _dealt(6, 3, house, windows)
+		for cell in windows:
+			var under := cell + Vector2i.UP
+			if cell.y == 0 or deal.is_tall(cell) or deal.is_tall(under):
+				continue
+			var below := kinds[deal.look_at(under, false)]
+			met[below] = met.get(below, 0) + 1
+			same[below] = same.get(below, 0) + int(kinds[deal.look_at(cell, false)] == below)
+	var share := {}
+	for kind in met:
+		share[kind] = float(same[kind]) / met[kind]
+	var said := "%s" % [share]
+	for wet: WindowRooms.Kind in [WindowRooms.Kind.KITCHEN, WindowRooms.Kind.BATHROOM]:
+		t.check(share[wet] > 0.5, "over most of the kitchens and bathrooms is another (%s)" % said)
+		t.check(share[wet] > share[WindowRooms.Kind.LIVING_ROOM] and share[wet] > share[WindowRooms.Kind.BEDROOM],
+				"more often than over living rooms and bedrooms (%s)" % said)
+	for dry: WindowRooms.Kind in [WindowRooms.Kind.LIVING_ROOM, WindowRooms.Kind.BEDROOM]:
+		t.check(share[dry] > 0.15, "over some of those is another too (%s)" % said)
+
+## Tall windows are on one floor of a house, over the ground, and beside each other two by two.
+func _test_tall_windows_stand_in_pairs_on_one_floor(t: TestRunner) -> void:
+	var houses := 0
+	var wrong: Array[String] = []
+	for house in HOUSES:
+		var windows := _windows_of(_bays_of(house), _floors_of(house), house)
+		var deal := _dealt(_bays_of(house), _floors_of(house), house, windows)
+		var tall: Array[Vector2i] = []
+		for cell in windows:
+			if deal.is_tall(cell):
+				tall.append(cell)
+		houses += int(not tall.is_empty())
+		if tall.any(func(cell: Vector2i) -> bool: return cell.y != tall[0].y or cell.y == 0 \
+				or windows[cell] != WindowDeal.Place.OPEN or not tall.has(deal.lights_with(cell))) or tall.size() % 2 == 1:
+			wrong.append("house %d: %s" % [house, tall])
+	t.check(houses > 0 and houses < HOUSES / 2, "some houses have tall windows (%d)" % houses)
+	t.check(wrong.is_empty(), "on one floor, two by two (%s)" % [wrong.slice(0, 3)])
+
+func _test_one_house_has_one_cage(t: TestRunner) -> void:
+	var cages := {}
+	for house in HOUSES:
+		var cage := _dealt(4, 1, house, _windows_of(4, 1, house)).cage()
+		cages[cage] = cages.get(cage, 0) + 1
+	t.check(cages.size() == CityKit.Cage.size(), "every cage is some house's (%s)" % [cages])
+
+func _test_the_same_rolls_deal_the_same_house(t: TestRunner) -> void:
+	var windows := _windows_of(9, 3, 4)
+	var one := _dealt(9, 3, 4, windows)
+	var again := _dealt(9, 3, 4, windows)
+	t.check(windows.keys().all(func(cell: Vector2i) -> bool:
+			return one.look_at(cell, false) == again.look_at(cell, false) and one.is_tall(cell) == again.is_tall(cell)),
+			"the same rolls deal the same windows")
