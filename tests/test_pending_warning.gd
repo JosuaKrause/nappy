@@ -81,19 +81,25 @@ func _test_no_dog_is_sent_from_behind_a_barrier(t: TestRunner) -> void:
 	var loose := Shipped.rows().by_id("loose_dog")
 	var charging := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
 	var places := [PendingWarning.down_her_line(map, loose, her, Vector2.DOWN),
-			PendingWarning.along_her_heading(map, charging, her, Vector2.DOWN)]
+			_dog_place(map, charging, her)]
 	var nearest := mini(map.world_to_tile(places[0]).y, map.world_to_tile(places[1]).y)
 	# Past the ground the charging dog's line is asked to run on open over, beyond its place.
 	var past := maxi(map.world_to_tile(places[0]).y, map.world_to_tile(places[1]).y) \
 			+ ceili(PendingWarning.reach_during_the_badge(charging) / Tuning.TILE_SIZE) + 3
 	map.obstruct_tiles(1, [Vector2i(column, past), Vector2i(column + 1, past)])
 	t.check(places[0] != Vector2.INF and PendingWarning.down_her_line(map, loose, her, Vector2.DOWN) == places[0]
-			and PendingWarning.along_her_heading(map, charging, her, Vector2.DOWN) == places[1],
+			and _dog_place(map, charging, her) == places[1],
 			"a barrier past them takes no place from either")
 	map.obstruct_tiles(2, [Vector2i(column, nearest - 1), Vector2i(column + 1, nearest - 1)])
 	t.check(PendingWarning.down_her_line(map, loose, her, Vector2.DOWN) == Vector2.INF, "the loose dog has none behind it")
-	t.check(PendingWarning.along_her_heading(map, charging, her, Vector2.DOWN) == Vector2.INF,
+	t.check(_dog_place(map, charging, her) == Vector2.INF,
 			"nor has the charging dog")
+
+## Where the dog sent down her heading, going down the map, is warned of from: the first answer of its warning's
+## `_where`, no camera's view.
+func _dog_place(map: CityMap, row: EventDef, her: Vector2) -> Vector2:
+	var no_camera := func() -> VisibleView: return null
+	return PendingWarning.kept_down_her_heading(map, row, Vector2.DOWN, no_camera).call(her)
 
 ## The line the charging dog is warned down runs on open past its place for as far as her view can come while the badge
 ## is up: a body just beyond the place takes it.
@@ -103,10 +109,10 @@ func _test_the_dog_has_no_place_where_its_line_ends_just_behind_it(t: TestRunner
 	var map := _map_with(lattice, Rect2i(column, 0, 2, lattice.box_rect(Vector2i(2, 2)).end.y))
 	var her := map.tile_to_world(Vector2i(column, 3))
 	var row := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
-	var place := PendingWarning.along_her_heading(map, row, her, Vector2.DOWN)
+	var place := _dog_place(map, row, her)
 	var beyond := map.world_to_tile(place).y + 3
 	map.obstruct_tiles(1, [Vector2i(column, beyond), Vector2i(column + 1, beyond)])
-	t.check(place != Vector2.INF and PendingWarning.along_her_heading(map, row, her, Vector2.DOWN) == Vector2.INF,
+	t.check(place != Vector2.INF and _dog_place(map, row, her) == Vector2.INF,
 			"a body three tiles behind its place, where she could walk it into sight, takes it")
 
 ## **The sidewalk the charging dog's badge chose is kept**, and only how far along it is found when the badge ends:

@@ -31,7 +31,7 @@ extends RefCounted
 ## for ground the way a longer warning could.
 ##
 ## Each kind of place below answers "its ground" differently: a cyclist on a sidewalk
-## (`down_her_line()`), a pursuer sent down her heading on anything walkable (`along_her_heading()`),
+## (`down_her_line()`), a pursuer sent down her heading on anything walkable (`kept_down_her_heading()`),
 ## the fire engine on the road on its way to the fire (`on_its_route()`), the day-13 column and a
 ## convoy the director sends in their lane of the road (`in_its_lane()`); a pursuer sent at her from
 ## out of her sight — a task's trap, the torn poster's man on foot — is placed by a `SpawnSiting`
@@ -313,14 +313,14 @@ static func route_down_her_line(map: CityMap, place: Vector2, her: Vector2,
 # ---------------------------------------------------------- along her heading ---
 
 ## **The `_where` of a pursuer's warning down her heading**, `func(her: Vector2) -> Vector2`: the first answer it gives
-## is `along_her_heading()`'s, and the line down `direction` through that place is held from then on, so every later
+## is `_along_her_heading()`'s, and the line down `direction` through that place is held from then on, so every later
 ## ask is `further_along_the_line()` of it from wherever she then stands. `in_view` is `func() -> VisibleView`, the
 ## view as it is at each ask.
 static func kept_down_her_heading(map: CityMap, row: EventDef, direction: Vector2, in_view: Callable) -> Callable:
 	var chosen := [Vector2.INF]
 	return func(her: Vector2) -> Vector2:
 		if chosen[0] == Vector2.INF:
-			chosen[0] = along_her_heading(map, row, her, direction, in_view.call())
+			chosen[0] = _along_her_heading(map, row, her, direction, in_view.call())
 			return chosen[0]
 		return further_along_the_line(map, row, chosen[0], her, direction, in_view.call())
 
@@ -335,7 +335,7 @@ static func kept_down_her_heading(map: CityMap, row: EventDef, direction: Vector
 ## from (`further_along_the_line()`) and the badge does not come down with nothing. The first place it may stand
 ## on answers for every one further out, whose way comes back through it. `Vector2.INF` where there is none; `map` null
 ## is open ground.
-static func along_her_heading(map: CityMap, row: EventDef, her: Vector2, direction: Vector2,
+static func _along_her_heading(map: CityMap, row: EventDef, her: Vector2, direction: Vector2,
 		in_view: VisibleView = null) -> Vector2:
 	var siting := _siting_in_sight(map, in_view)
 	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row),
@@ -366,7 +366,7 @@ static func _how_far_her_view_can_come(row: EventDef, asked: SpawnSiting.Ask, di
 ## badge chose: the first point from just out of her sight, level with where she now stands, that is open to it, out of
 ## her sight, and from which its way down the line to `chosen` is open. `chosen`'s own way to where she stood was open
 ## as the badge went up, so that is its way to her, however she has turned since. `Vector2.INF` where there is none,
-## which `along_her_heading()` asks enough of the line to rule out; `map` null is open ground.
+## which `_along_her_heading()` asks enough of the line to rule out; `map` null is open ground.
 static func further_along_the_line(map: CityMap, row: EventDef, chosen: Vector2, her: Vector2, direction: Vector2,
 		in_view: VisibleView = null) -> Vector2:
 	var siting := _siting_in_sight(map, in_view)

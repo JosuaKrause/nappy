@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## Generated cities as the game stands them, the day started by the events' manager and ticked by it, city `i` on day
 ## 3 to 14 in turn, or on `MISTY_KOALA_DAY` where it is set. Five modes:
-## - **`sent`**: the dog sent down her heading (`PendingWarning.along_her_heading()`), asked at `ASKS` sidewalk
+## - **`sent`**: the dog sent down her heading (`PendingWarning.kept_down_her_heading()`), asked at `ASKS` sidewalk
 ##   places a city with the day's bodies round her standing, and each one that has a place let run at her for `RUNS`
 ##   seconds while she walks on, turning where her way is shut;
 ## - **`waiting`**: the dog that waits on the map, stood in her view with a clear line to her at as many places, while she
@@ -133,7 +133,8 @@ func _forced(events: EventManager, her: Stroller, focus: FakeViewFocus, day: int
 		var dog: EventInstance
 		if mode == "sent":
 			var row := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
-			var place := PendingWarning.along_her_heading(map, row, at, way, events.visible_view())
+			var place: Vector2 = PendingWarning.kept_down_her_heading(map, row, way,
+					func() -> VisibleView: return events.visible_view()).call(at)
 			if place == Vector2.INF:
 				_count("no place")
 				continue

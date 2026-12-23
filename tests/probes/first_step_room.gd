@@ -12,7 +12,7 @@ extends RefCounted
 ##   it is made in px, and whether its footprint holds a danger caret;
 ## - `FS BOX row rect` per row: its footprint;
 ## - `FS OPEN row kind view bearing x y` over open ground: `just_out_of_sight()` for every row sent at
-##   her, and where `down_her_line()` and `along_her_heading()` make it for the rows that come that way,
+##   her, and where `down_her_line()` and `kept_down_her_heading()` make it for the rows that come that way,
 ##   `x` and `y` relative to her; `INF` for no place;
 ## - `FS CITY seed row way her view x y` on a real city, down her line from points along the arterial.
 ## The camera views are `tests/test_no_pop_in.gd`'s: on her and led each way her look-ahead leads it, in
@@ -42,7 +42,8 @@ func run(t: TestRunner) -> void:
 				if row.comes_down_her_line():
 					kinds["line"] = PendingWarning.down_her_line(null, row, her, way, views[v])
 				if row.pursues():
-					kinds["heading"] = PendingWarning.along_her_heading(null, row, her, way, views[v])
+					kinds["heading"] = PendingWarning.kept_down_her_heading(null, row, way,
+							func() -> VisibleView: return views[v]).call(her)
 				for kind: String in kinds:
 					var at: Vector2 = kinds[kind]
 					print("FS OPEN %s %s %d %d %s" % [row.id(), kind, v, i, _rel(at, her)])

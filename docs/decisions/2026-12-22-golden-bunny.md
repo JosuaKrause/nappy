@@ -17,7 +17,7 @@ The loose dog runs a route cut where it is shut, so it turns away there and does
 
 ## What was built
 
-- **The place** (`PendingWarning.along_her_heading()`): the first place it may stand on counts only where its way straight
+- **The place** (`PendingWarning.kept_down_her_heading()`): the first place it may stand on counts only where its way straight
   to her is open (`SpawnSiting.comes_to_her()`, the cyclist's question of the same navigator). With none it is owed and
   asked again as she walks on.
 - **The line is kept from the badge on** (`PendingWarning.kept_down_her_heading()`). When the half second ends only how far
