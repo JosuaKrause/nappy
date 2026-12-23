@@ -161,22 +161,27 @@ func _test_straight_paths_have_no_curve(t: TestRunner) -> void:
 	t.check(int(curves[ParkLayout.Style.STRAIGHT]) == 0 and int(curves[ParkLayout.Style.SWINGING]) > 0,
 			"straight paths have no curve and swinging ones do (%s)" % [curves])
 
+## A bench's front is at gravel or sand and none of its foot is on it, whichever way it faces, and there are places for each way.
 func _test_a_bench_stands_before_a_path_and_not_on_it(t: TestRunner) -> void:
-	var room := Vector2(32.0, 31.0)
 	for size in SIZES:
+		var ways := {}
 		var without := 0
 		var on_it := 0
 		var away := 0
 		for number in NUMBERS:
 			var park := _park(size, number)
-			var places := park.bench_places(room)
-			without += int(places.is_empty())
-			for at in places:
-				on_it += int(not park.is_clear(Rect2(at.x - room.x * 0.5, at.y - room.y, room.x, room.y)))
-				away += int(park.is_clear(Rect2(at.x - room.x * 0.5, at.y, room.x, 6.0)))
+			var spots := park.bench_spots()
+			without += int(spots.is_empty())
+			for spot in spots:
+				ways[spot.way()] = true
+				var foot := ParkSeat.foot(spot.way())
+				foot.position += spot.at()
+				on_it += int(not park.is_clear(foot))
+				away += int(park.is_clear(Rect2(foot.position + ParkSeat.FACES[spot.way()] * 10.0, foot.size)))
 		t.check(without == 0 and on_it == 0 and away == 0,
 				"every park of %s has places for benches, off gravel and sand and with one of them right before it (%d, %d, %d)"
 				% [size, without, on_it, away])
+		t.check(ways.size() == ParkSeat.FACES.size(), "facing every way (%s)" % [ways.keys()])
 
 func _test_ground_with_no_room_has_no_paths(t: TestRunner) -> void:
 	for size: Vector2i in [Vector2i(3, 3), Vector2i(30, 3), Vector2i(5, 5)]:

@@ -1365,6 +1365,9 @@ func _test_a_run_on_another_seed_opens_on_the_shot(t: TestRunner) -> void:
 
 ## The room `figure` is given, as world ground.
 func _room_of(figure: ParkFigure) -> Rect2:
+	if figure.look().kind() == ParkPeople.Pose.SITTING:
+		var drawn := ParkSeat.drawn(figure.look().way())
+		return Rect2(figure.position + drawn.position, drawn.size)
 	var room: Vector2 = ParkPeople.ROOM_FOR[figure.look().kind()]
 	return Sprites.standing_rect(figure.position, room)
 

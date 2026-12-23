@@ -2714,11 +2714,20 @@ is loud, and the reason a park is quiet.
 - **Nobody walks through a park.** The crowd lives on the street lattice only, which is the
   structural half of a park being quiet: no crowd walks it. `tests/crowd_rig.gd`
   asserts the middle of every park is out of earshot.
+- **A park's benches stand by its paths and its trees in groups** (inbox #2672 in round-heron; `ParkFurniture`, which
+  `CityMap.park_furniture()` holds one of for each park): each bench has its front to a path, the open place or the sand, one
+  of them at the playground where there is room; three in a park of one block, up to twelve in a larger one. A bench is solid
+  as wide as it stands, with her own width free round it. **Whatever a day stands in a park she used keeps that way free
+  too, and stands where no tree hides it** (`ParkGroundRule`, asked by the units' draw and by the spoilers alike), since trees
+  make an event harder to spot (PLAYTEST-58); where the trees hide all the ground a spoiler could have, it stands on the tile
+  they hide least. She herself, a child or a dog can still stand behind a crown and not be seen.
+  The trees, ten a block's worth of ground at the most, hide no path, no bench, no sand and not the open lawn, the widest round
+  of grass, where the squirrels are.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
-  Every park the day leaves open holds a handful of figures, seated on benches beside the paths, standing on
-  the grass and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
+  Every park the day leaves open holds a handful of figures, seated on its benches, standing beside a path,
+  the open place or the sand, and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
   grown-ups for each block's worth (120 tiles) of its open ground, 3 in a one-block park and 20 in a
-  four-block one, whose lot takes in the streets it absorbs, as many as fit clear of its trees, and
+  four-block one, whose lot takes in the streets it absorbs, as many as have a reason to stand clear of its trees, and
   `CHILDREN` or one more children where it has a playground, placed from the city seed as its trees are, so a park holds the same
   people on a retry and every morning, but for a morning when the squirrels keep some of its ground: somebody
   stands elsewhere then, most of the other grown-ups keep their places and coats but may have another head, and

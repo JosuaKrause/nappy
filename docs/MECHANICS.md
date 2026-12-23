@@ -1190,8 +1190,8 @@ ends in it.
   stand clear of the group (`EventManager.ambient_ground()`, asked of that park's ground and handed to
   `City.people_the_parks()`): the people yield, since the animals' place is the day's and theirs is
   the city's, and every other park's people stand where they stood before. The group leaves that park
-  its bench: `DawnAmbient` draws its tile from those whose ground stays out of at least one place a
-  bench could stand (`ParkPeople.bench_room()`), and from the whole lawn only where no tile does.
+  a bench with somebody on it: `DawnAmbient` draws its tile from the park's open lawn, where no bench
+  stands (`ParkFurniture.is_on_the_open_lawn()`).
 - **A morning fade takes the title into the park** (inbox #2098 and #2102 in tiny-swan). A new
   game's press on the title starts a fade (`MorningFade`, `src/day/morning_fade.gd`, timed by
   `MorningFadeClock`, `src/day/morning_fade_clock.gd`) that runs in two phases: the title goes to
