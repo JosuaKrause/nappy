@@ -1,21 +1,23 @@
-# Playtest azure-sparrow — Cages by real distances, what moves loops, she crosses before she thinks to turn, the yellow ends at an archway, and the benches look good
+# Playtest azure-sparrow — Cages by real distances, what moves loops, she crosses before she thinks to turn, the yellow ends at an archway, the benches look good, and some wait at red
 
 2026-12-22.
 
-Five notes from the session chat, filed from the inbox: the cages of the cooling machines (#2686), what moves behind the windows (#2687), the tutorial (#2688), the yellow line (#2690) and the park benches (#2691), with the words appended to them. All that is quoted from the player is each note's `>` lines; the rest is the assistant's. "#2231" is the pull request page on which the player is shown the new pictures and clips.
+Six notes from the session chat, filed from the inbox: the cages of the cooling machines (#2686), what moves behind the windows (#2687), the tutorial (#2688), the yellow line (#2690), the park benches (#2691) and the lights for people on foot (#2693, which also answers on the cages and on the tutorial's dog), with the words appended to them. All that is quoted from the player is each note's `>` lines; the rest is the assistant's. "#2231" is the pull request page on which the player is shown the new pictures and clips.
 
 **Which readings fell.** The words of each note stand in the order they were said, and a later one corrects a reading before it:
 
 - #2687: the first reading, that no window's light may go on and off again and again, and the assistant's proposal that every window changes at most once a day, are both gone. The movements loop, and a light goes on or off at random moments.
-- #2688: the first reading, that she crosses the street because the sidewalk ahead of her is blocked and thinks to turn once she sees the other one blocked too, is gone as far as the crossing's reason goes. She walks straight on across the crossing street, and on its far side both sidewalks of her own street are blocked. That the thought comes on the far side, and that the dog walker comes on the side she walks, stand.
+- #2688: the first reading, that she crosses the street because the sidewalk ahead of her is blocked and thinks to turn once she sees the other one blocked too, is gone as far as the crossing's reason goes. She walks straight on across the crossing street, and on its far side both sidewalks of her own street are blocked. That the thought comes on the far side, and that the dog walker comes on the side she walks, stand. Whether the tutorial's dog may be quiet at first, which #2688 leaves open, is answered by the words appended to #2693: it barks a moment later.
+- #2693: the first reading has the dog's barking still to be explained. The words appended to the note, said after it was explained, answer it.
 
 **What they become:**
 
-- #2686 is taken into bouncy-rabbit's entry (the cages of the cooling machines), with the words of #2676 (playtest round-heron), which that entry does not carry. The cages are pull request #2675, open as this is filed.
+- #2686 is taken into bouncy-rabbit's entry (the cages of the cooling machines), with the words of #2676 (playtest round-heron), which that entry does not carry, and with the yes of #2693 to the models' shape. The cages are pull request #2675, open as this is filed.
 - #2687 is taken into busy-goose's entry (what moves behind the windows). The clip they answer is pull request #2685, open as this is filed.
 - #2688 is taken into sandy-quail's entry (the tutorial's dog walker), whose items are written again to it.
 - #2690 is an entry of its own, breezy-dolphin (the yellow ends at a courtyard's archway). Their aim for the new city design is also noted in the entries curly-marmot and tiny-finch.
 - #2691 files no entry. The yes is to the pictures of pull request #2689 (the entry dappled-gecko), open as this is filed, and what is left of that entry is in that pull request.
+- #2693: that some people stop at the red light is an entry of its own, mossy-goose (some of the crowd wait at the main road's red light). Its yes to the cages goes into bouncy-rabbit's entry, and its word on the dog into sandy-quail's. The lights are those of pull request #2692, open as this is filed. The first question, a glow for the lights, is not answered.
 
 ## #2686
 
@@ -157,3 +159,31 @@ Five notes from the session chat, filed from the inbox: the cages of the cooling
 2. **The note.**
 
    > Park benches -- lgtm
+
+## #2693
+
+1. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22 in answer to four questions: "1. Pedestrian lights: should they get a small glow so you can actually see them? My pick: yes. 2. Should people wait for green? Right now, four out of five cross on red. My pick: yes, most of them. 3. AC cages, the models: is the shape right now? 4. The dog in the tutorial: can it wait a moment before it starts barking? My pick: yes." The lights are those of pull request #2692 at the main road's crossings; the cages' models are "AC cages, models" on the page #2231 (#2675 at bc9cd1916), of which the assistant had said that there are too many bars and that a set with fewer is being made.
+
+2. **The note.**
+
+   > AC looks good. jaywalkers are fine -- I guess as long as they time their crossing to not get hit I guess. but let's have some people who stop at the red light so the player gets the hint that the light is red. can you explain the difference between barking again?
+
+3. **Read as:** (the assistant's interpretation, not the player's words)
+
+   - The cages' shape is right. How many level bars they have is settled when the set with fewer is shown.
+   - Whoever crosses on red may go on doing so, as long as they pick a moment in which no car hits them. Some people stop at the red light and wait, so that the player learns from them that it is red.
+   - The glow of the lights is not spoken of. The dog's barking is to be explained again before it is answered.
+
+4. **Context** (the assistant's):
+
+   Said in the session chat on 2026-12-22 after the assistant had explained the two ways for the tutorial's dog, who walks toward her from the start in both: "Barking right away (like now)": it barks as soon as it is seen, the baby is upset while one reads, and crossing right away still costs something; "Barking a moment later": it comes quietly at first, crossing right away costs nothing, and who walks on toward it has it bark in front of them. Only this one dog, on the first day.
+
+5. **The player's words.**
+
+   > okay let's do the "moment later" for the dog
+
+6. **Read as:** (the assistant's interpretation, not the player's words)
+
+   The tutorial's dog, on day 1 only, does not bark at first: it begins after a moment in the picture or when it is near.

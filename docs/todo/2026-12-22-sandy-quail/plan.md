@@ -14,8 +14,9 @@ these hold.
   azure-sparrow). He comes on whichever sidewalk of the new street she walks, already walking toward
   her. So his standing place at the curb (sections 2, 5 and 6) and section 3's standing and table do not
   hold, and the walk has to be measured with him walking.
-- Quiet at first: not answered ("what does that mean?", inbox #2688 in azure-sparrow), and explained to
-  them.
+- Quiet at first: yes. "okay let's do the "moment later" for the dog" (inbox #2693 in azure-sparrow). Day 1's
+  dog only: it walks toward her and barks after a moment in the picture or when it is near. This answers
+  the first question of section 7, and the quiet dog of section 3 holds, for a man who walks.
 - Always down: "let's see with the bigger blocks -- up or down shouldn't really matter, no?" (inbox
   #2688 in azure-sparrow). Not built; asked again with figures once #2625 is in.
 

@@ -6,6 +6,8 @@ priority: now
 
 **Their words on how the cages are made**, newer. Of the cages cut to the window in the picture, direct quote: "now the ACs just look flat. my only ask is to make the cage closer to the AC so that it doesn't stick out. maybe make the AC smaller if it doesn't fit but the cage doesn't go outside the boundary of the window in 3d. how it looks like projected is independent of that" (inbox #2676 in round-heron). Of the models seen from the side, direct quote: "you're correcting for perspective in the mesh one which obviously makes it look wrong from that perspective. the left one has no horizontal bar on top of the ac which makes it look like a flat bar in 2d and the same with the bulging one. -- the horizontal bars help make out the shape when drawn from up front so if they're missing or distorted to show the wrong shape the shape doesn't read how it should" (inbox #2676 in round-heron). The newest, of the picture "AC cages, fourth try", direct quote: "for the ac cages it looks like you're modeling while looking at the 2d picture. that will give uniform spacing on the 2d picture which is *not* what we want. there is still no horizontal bar on top of the first ac. there is no support horizontal bar for the mesh one and the bulged one spaces the horizontal bars for 2d instead of just spacing them how it would make sense in 3d" (inbox #2686 in azure-sparrow).
 
+**Their yes to the shape**, of the models made by real distances, direct quote: "AC looks good" (inbox #2693 in azure-sparrow). The assistant had said with them that there are too many bars and that a set with fewer is being made.
+
 **Read as:**
 - The cage with the machine at the head of the window goes, and the white one goes.
 - The bellied one stays, with bars of the same style as the bars at the house's other windows; which of the two changes to match is open.
@@ -14,6 +16,8 @@ priority: now
 - A cage is modelled in three dimensions alone, with the distances a real one has, and the game's picture is only what comes of it. Nothing in a model is bent or spaced to look right from the game's camera.
 - In the model, seen from straight in front, a cage stays within the window's width, close round the machine, which may be smaller so that it fits. Toward the street it stands out, and where that depth lands in the game's picture is not limited.
 - Level bars show each shape: the box at the foot has one across its top, over the machine; the mesh has one that supports it; on the bellied cage they stand at even distances along the bars themselves.
+- The three models have the shape wanted. How many level bars they have is settled when the set with fewer
+  is shown.
 
 (The assistant's reading, not the player's words.)
 

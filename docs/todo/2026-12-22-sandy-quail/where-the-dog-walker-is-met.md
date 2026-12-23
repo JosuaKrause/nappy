@@ -1,7 +1,7 @@
 # The dog walker comes walking toward her on the side she takes
 
 **The player's words** are in the entry's README (inbox #2662 in silky-bison, inbox #2688 in
-azure-sparrow).
+azure-sparrow, inbox #2693 in azure-sparrow).
 
 **What the player gets:**
 - After the turn he comes on whichever sidewalk of the new street she walks.
@@ -9,20 +9,22 @@ azure-sparrow).
   standing" (inbox #2688 in azure-sparrow). He does not stand at the curb and wait.
 - He is well down the street ("I would place the dog further down", inbox #2662 in silky-bison), and
   is seen before any thought about him.
+- His dog comes quietly at first and barks a moment later: "okay let's do the "moment later" for the
+  dog" (inbox #2693 in azure-sparrow). It begins after a moment in the picture or when it is near
+  (the assistant's reading), so that crossing right away costs nothing and who walks on toward it has it
+  bark in front of them. This is day 1's dog alone.
 
 **Offered and answered:** the assistant's idea that he comes round the corner toward her, onto the
 street she is walking. The player answered it with "I would place the dog further down", so he does
 not come from the corner.
 
 **Picks, open to the player's overturn:** the thought "That dog is about to bark. I'll cross the
-street."; that he comes into the picture walking with a crosswalk beside or before her when the thought
-comes, and as much time to read and cross as can be had; that he is never seen appearing.
+street."; how long the moment is and how near is near (the plan's figures, 2.5 s and 32 px, are of a man
+who stands); that he comes into the picture walking with a crosswalk beside or before her when the
+thought comes, and as much time to read and cross as can be had; that he is never seen appearing.
 
-**Open:** whether the dog may be quiet, not barking, for a moment at first, in the tutorial alone.
-Asked, the player did not understand the word ("the dog quite? what does that mean?", inbox #2688 in
-azure-sparrow); it is explained to them and not answered. The figures in [plan.md](plan.md) are for a
-man who stands, so they do not hold: the walk is measured with him walking, with the dog loud from the
-start and with a dog that is quiet for its first moment in the picture.
+**To be measured:** the figures in [plan.md](plan.md) are for a man who stands, so they do not hold. The
+walk is measured with him walking and his dog quiet at first.
 
 **Where it stands:** built after the thought to turn, and after pull requests #2625 (the bigger blocks)
 and #2627 (the cyclist) are in, which change the same places. That order is the plan's.

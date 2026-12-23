@@ -35,14 +35,20 @@ the next crossing; the words stand in the order they were said, all from inbox #
 - Asked whether the first walk may always go down the screen, direct quote: "let's see with the bigger
   blocks -- up or down shouldn't really matter, no?"
 
+**The quiet dog**, direct quotes: asked whether the tutorial's dog can wait a moment before it starts
+barking, "can you explain the difference between barking again?"; and, the two ways explained to them,
+for this one dog on the first day (barking as soon as it is seen, or coming quietly at first so that
+crossing right away costs nothing, and barking in front of whoever walks on toward it), "okay let's do
+the "moment later" for the dog" (inbox #2693 in azure-sparrow).
+
 **Read as** (the assistant's reading, not the player's words):
 - She comes along the street she walks on, crosses the crossing street straight on, and on its far
   side sees both sidewalks of her own street blocked. There, and not before, comes the thought to
   turn. She does not cross because a sidewalk is blocked.
 - The dog walker comes on whichever sidewalk of the new street she walks, and is already walking
   toward her from the moment he is there. He does not stand and wait.
-- Whether the dog may be quiet at first, not barking for a moment, is not answered: the word was not
-  understood, and is explained to them.
+- The tutorial's dog, on day 1 only, does not bark at first: it begins after a moment in the picture or
+  when it is near. Every other dog barks as it does.
 - Whether the first walk always goes down the screen waits for the bigger blocks (pull request #2625).
   Until then it goes either way.
 
