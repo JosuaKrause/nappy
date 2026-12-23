@@ -248,7 +248,7 @@ func _test_the_road_and_the_lane(t: TestRunner) -> void:
 	for up in range(0, 400, 16):
 		var her := kerb - Vector2.DOWN * float(up) + Vector2(48.0, 0.0)
 		for view in _views(her):
-			var at := PendingWarning.on_its_route(truck, her, kerb, Vector2.DOWN, 4000.0, view)
+			var at := PendingWarning.on_its_route(null, truck, her, RoadToAStop.straight(kerb, Vector2.DOWN, 4000.0), view)
 			if at != Vector2.INF:
 				var engine := _arrival(truck, at, her, PackedVector2Array([at, kerb]))
 				placed += 1

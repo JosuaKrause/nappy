@@ -62,6 +62,7 @@ func run(t: TestRunner) -> void:
 	_test_a_dog_shut_off_from_her_stares_and_turns_away(t)
 	_test_a_dog_led_against_a_barrier_goes_round_it_by_a_short_way(t)
 	_test_a_dog_takes_no_way_round_that_is_long_or_out_of_her_view(t)
+	_test_a_man_out_of_a_vehicle_takes_a_way_round_up_to_twice_as_long(t)
 	_test_a_dog_on_its_way_round_lets_go_only_once_it_is_long_and_unseen(t)
 	_test_a_dog_that_waits_does_not_take_up_the_chase_through_a_barrier(t)
 
@@ -1614,15 +1615,16 @@ func _barred_map(rows: int) -> CityMap:
 	map.obstruct_tiles(1, tiles)
 	return map
 
-## The dog of the lesson sent from left of the barrier with her standing right of it, stepped `seconds`: the longest it
-## stood without ground made before it was at her or its chase was over, how near it came, and the dog. `view`, given, is
-## what she sees.
-func _shut_off_rig(t: TestRunner, map: CityMap, seconds: float, view: VisibleView = null) -> Dictionary:
+## The dog of the lesson, or `def` where one is given, sent from left of the barrier with her standing right of it,
+## stepped `seconds`: the longest it stood without ground made before it was at her or its chase was over, how near it
+## came, and the dog. `view`, given, is what she sees.
+func _shut_off_rig(t: TestRunner, map: CityMap, seconds: float, view: VisibleView = null,
+		def: EventDef = null) -> Dictionary:
 	var where := WhereSheIs.new()
 	var her := map.tile_to_world(Vector2i(26, 12))
 	where.tell(her, Vector2.INF, view)
-	var dog := _instance(t, Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY),
-			map.tile_to_world(Vector2i(12, 12)), PackedVector2Array(), map, where)
+	var sent := def if def != null else Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
+	var dog := _instance(t, sent, map.tile_to_world(Vector2i(12, 12)), PackedVector2Array(), map, where)
 	var result := {"dog": dog, "her": her, "stood": 0.0, "nearest": INF, "stared": 0.0, "faced": true}
 	var stood := 0.0
 	for i in int(seconds / STEP):
@@ -1679,6 +1681,26 @@ func _test_a_dog_takes_no_way_round_that_is_long_or_out_of_her_view(t: TestRunne
 				and dog.is_on_its_way_out() and not dog.has_given_up(),
 				"the way round %s, it stood %.2fs, faced her and turned away" % [case, cases[case]["stood"]])
 		dog.free()
+
+## **A man out of a vehicle takes a way round up to twice as long as anything else does**, all of it in her view, since
+## what stands between them is as a rule the van he got out of: a way the dog turns from brings him to her, and one
+## longer than twice it he turns from too.
+func _test_a_man_out_of_a_vehicle_takes_a_way_round_up_to_twice_as_long(t: TestRunner) -> void:
+	var man := Shipped.rows().man_out_of(Shipped.rows().by_id("night_raid"), DaySpec.for_day(10))
+	var longer := _barred_map(17)
+	var seen := _view_of(longer, Rect2i(0, 0, 40, 24))
+	var dog_rig := _shut_off_rig(t, longer, 5.0, seen)
+	var rig := _shut_off_rig(t, longer, 8.0, seen, man)
+	t.check((dog_rig["dog"] as EventInstance).is_on_its_way_out() and dog_rig["nearest"] > Tuning.TILE_SIZE,
+			"a way the dog turns away from, %.0fpx off" % dog_rig["nearest"])
+	t.check(rig["stared"] == 0.0 and rig["nearest"] < Tuning.TILE_SIZE,
+			"brings the man out of the van to her, %.0fpx away" % rig["nearest"])
+	var too_long := _barred_map(22)
+	var far_rig := _shut_off_rig(t, too_long, 5.0, _view_of(too_long, Rect2i(0, 0, 40, 24)), man)
+	t.check(far_rig["stared"] > 0.0 and (far_rig["dog"] as EventInstance).is_on_its_way_out(),
+			"and one longer than twice it he turns from")
+	for each: Dictionary in [dog_rig, rig, far_rig]:
+		(each["dog"] as EventInstance).free()
 
 ## On its way round, with her view gone on from it: it comes on while the way is still short, and lets go once she stands
 ## where it is long as well.

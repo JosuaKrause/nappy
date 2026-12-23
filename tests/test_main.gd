@@ -1471,7 +1471,7 @@ func _test_the_shot_drives_cars_sits_squirrels_and_fades_into_play(t: TestRunner
 	t.check(squirrels_every_frame, "the squirrels sit in the park on every frame of the shot that shows it")
 	var overlaps := 0
 	if squirrels_at != Vector2.INF:
-		var group := Rect2(squirrels_at, Vector2.ZERO).grow(36.0 + EventManager.AMBIENT_ROOM)
+		var group := Rect2(squirrels_at, Vector2.ZERO).grow(36.0 + EventPlan.AMBIENT_ROOM)
 		for figure in city.park_people_within(park):
 			if _room_of(figure).intersects(group):
 				overlaps += 1

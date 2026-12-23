@@ -1287,8 +1287,8 @@ static func _sets_a_trap_on_her(step: ResistanceSteps.Step) -> bool:
 ##
 ## From `TRAP_FIRST_DAY`, like the guard. Where she is, or the contact she has just touched when
 ## no player is in the tree (a bare director in a rig): she is within the contact's own reach of
-## it, or crossing its door. Nothing is sent when `_draw_arrival_position()` finds no ground, then
-## or when the badge's time is up, which the run log says.
+## it, or crossing its door. Where `_draw_arrival_position()` finds no start his way to her is open from, then or
+## when the badge's time is up, he is asked again as she walks on (`WarningBoard.send_from_out_of_sight()`).
 func _set_the_trap_on_her(step: ResistanceSteps.Step) -> void:
 	if _day < TRAP_FIRST_DAY or not _events:
 		return
@@ -1315,9 +1315,7 @@ func _send_at_her(def: EventDef, front_door: bool, who := "a robber") -> void:
 	var arrive := func(place: Vector2, standing: Vector2, start: SpawnSiting.Start) -> void:
 		_events.spawn_warned(def, PackedVector2Array([place]))
 		_note_the_trap(who, place, standing, start)
-	if not _events.send_from_out_of_sight(def, her, search, arrive):
-		_trace.note("roll", "task handed over unguarded: no walkable ground out of sight of her "
-				+ "in %d draws" % (TRAP_DRAW_LIMIT + 4))
+	_events.send_from_out_of_sight(def, her, _spawn_siting, search, arrive)
 
 ## The run log's line for the pursuer a task has just sent at her, created at `at` with her at `her`,
 ## from the `_draw_arrival_position()` answer `arrival` that placed it.
@@ -1336,7 +1334,7 @@ func _note_the_trap(who: String, at: Vector2, her: Vector2, arrival: SpawnSiting
 ## (`SpawnSiting.start_out_of_sight()`): on legal ground, nowhere on the camera's whole view, his
 ## run at her through no body of the day's region wall or a district door, and a clear run at her
 ## deciding it. Its `at` is `Vector2.INF` when no start qualifies; `clear` when the straight line
-## from there to her is walkable; `beside` when he starts to her side rather than above or below
+## from there to her is open; `beside` when he starts to her side rather than above or below
 ## her; `across` when he comes from across the street at a front door
 ## (`SpawnSiting.across_the_street()`). `prefer`, when given, is a bearing tried before any other:
 ## the one his badge already points along.
@@ -1349,7 +1347,7 @@ func _note_the_trap(who: String, at: Vector2, her: Vector2, arrival: SpawnSiting
 ##
 ## **Never through the region's wall or a door** (`SpawnSiting.Rule.CLEAR_OF_THE_BOUNDARY`): a start
 ## whose straight run at her passes through a body of the day's region wall or of a district door is
-## refused outright, as a fallback too. He chases in a straight line and nothing solid in the wall
+## refused outright. He chases in a straight line and nothing solid in the wall
 ## or the door stops him, so such a start is a man walking through the checkpoint she has just been
 ## inspected at — on day 9 she is let out 54px past the door's line, where a start straight above,
 ## below or beside her is often on the door's far side.
@@ -1367,14 +1365,13 @@ func _note_the_trap(who: String, at: Vector2, her: Vector2, arrival: SpawnSiting
 ## needs them.
 ##
 ## **A clear run at her is what decides it**, since he chases in a straight line
-## (`EventPursuit`), sliding along whatever wall is in the way: a start behind a building
-## is a man stuck against its back wall while the badge says he is coming. Where there is no clear
+## (`EventPursuit`): a start behind a building or a barrier
+## is a man stuck against it while the badge says he is coming. Where there is no clear
 ## run from above or below — she is on a street that runs sideways, with no crossing street near
 ## enough — and at a front door with no start across the street, where the building stands straight
 ## above her (`tests/probes/grassy_goose_target_traps.gd` measures how often), **he comes along her
-## own street**, straight left or right just out of sight. Only when neither has a clear run does the
-## first legal start of all of them stand in, and then he cannot come straight at her: held, he gives
-## up after about a second unless a short way round is in her view (`EventPursuit`).
+## own street**, straight left or right just out of sight. Where neither has a clear
+## run there is no start.
 ##
 ## **He arrives chasing** (`PursuitSpec.Start.ARRIVES_CHASING`, amendment 7 of M226), so from
 ## any start here walking straight away is caught within his long `Tuning.PURSUIT_TIME` cap, as
@@ -1385,12 +1382,9 @@ func _draw_arrival_position(rng: RandomNumberGenerator, her: Vector2, def: Event
 	var asked := _spawn_siting.ask(EventFootprints.arriving_footprint_of(def), _chaser, her)
 	if prefer != Vector2.ZERO:
 		var preferred: Array[Vector2] = [prefer]
-		var kept := _spawn_siting.start_out_of_sight(asked, preferred)
-		if kept.clear:
+		var kept := _spawn_siting.start_out_of_sight(asked, preferred, front_door)
+		if kept.at != Vector2.INF:
 			return kept
-		if kept.at != Vector2.INF and front_door and kept.at.y > her.y \
-				and _spawn_siting.allows(SpawnSiting.Rule.REACHES_HER, asked, kept.at):
-			return SpawnSiting.Start.new(kept.at, false, false, true)
 	if front_door:
 		var across := _spawn_siting.across_the_street(asked)
 		if across != Vector2.INF:

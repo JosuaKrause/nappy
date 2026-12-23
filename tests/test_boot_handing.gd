@@ -161,15 +161,22 @@ func _test_polygon_shadows_reaches_the_library_every_shadow_is_built_from(t: Tes
 			"a boot given --polygon-shadows leaves her no shadow node")
 	polygons.end()
 
-## **The city is handed the one view the game draws with** (`City.use_the_drawn_view()`): at a large park, its people
-## on the screen are drawn as they move, and those prepared round it and off it not once, where a person whose
-## view is no screen's moves everywhere. Read off the figures' own drawing in the booted game.
+## **The city is handed the one view the game draws with** (`City.use_the_drawn_view()`): in a large park, beside the one of its
+## people nearest its corner, those on the screen are drawn as they move, and those prepared round it and off it not once, where a
+## person whose view is no screen's moves everywhere. Read off the figures' own drawing in the booted game.
 func _test_the_citys_people_are_handed_the_screens_view(t: TestRunner) -> void:
 	var played := await _boot(t, Callable(), ["--seed", str(SEED), "--day", "3", "--spawn", "zone", "--invincible"])
 	var main := played.booted.main
 	await Boot.press_title(t, main, "Tap")
-	for _frame in 5:
-		await t.get_tree().process_frame
+	# From the corner of the park, where the start puts her, to the nearest of its people.
+	var everyone := Boot.city(main).park_people_within(Rect2(Vector2.ZERO, Boot.city(main).map().world_size()))
+	var her := Boot.player(main)
+	everyone.sort_custom(func(a: ParkFigure, b: ParkFigure) -> bool:
+		return a.position.distance_squared_to(her.position) < b.position.distance_squared_to(her.position))
+	her.global_position = everyone[0].position
+	her.reset_physics_interpolation()
+	for _frame in 60:
+		await t.get_tree().physics_frame
 	var viewport := main.get_viewport()
 	var shown := viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()
 	var beyond := shown.grow(DrawnView.MARGIN + maxf(ParkPersonLook.REACH.size.x, ParkPersonLook.REACH.size.y))

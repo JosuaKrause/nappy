@@ -26,7 +26,8 @@ extends EventBehaviour
 ## **It never stands running against something shut** (`_held_for`): "I saw a dog stuck behind a barrier trying to run
 ## to me" (inbox #2666 in fluffy-panda). Making no ground for `LOOKS_ROUND_AFTER`, it looks for a way round
 ## (`ChaseWay`) and takes one that is short and that she sees the whole of (`_is_a_short_way()`, `_she_sees()`), since
-## one that left her view and came back from another side would come at her with no warning. Once on it, it lets go only
+## one that left her view and came back from another side would come at her with no warning. A man a vehicle let out takes
+## one twice as long as short, seen whole the same. Once on it, it lets go only
 ## where she has walked on until it is neither of the two. Where there is none it stops,
 ## faces her over what is shut for a moment, and turns away (`EventInstance.Figure.is_shut_off()`). **A guard who walks
 ## round buildings from the first keeps his own rule** and goes however far it is.
@@ -42,6 +43,9 @@ const MAKES_GROUND := 0.25
 ## How many times the straight way to her a way round is at the most, and how many tiles longer than it.
 const ROUND_AT_MOST_TIMES := 2.0
 const ROUND_AT_MOST_LONGER := 6
+## How many times that most a man a vehicle let out (`PursuitSpec.Start.SETS_OFF_BESIDE_HER`) takes: he stands in her
+## view, and what keeps him from her is as a rule the van he got out of, whose way round is just past the short one.
+const OUT_OF_A_VEHICLE_TIMES := 2.0
 
 ## How long something shut has kept it from making any ground, in seconds; put back to zero by ground made.
 var _held_for := 0.0
@@ -223,11 +227,15 @@ func _let_go_of_what_is_shut(delta: float, is_stopped: bool) -> void:
 		return
 	_figure.is_shut_off()
 
-## Whether there is a way round, not much longer than the way straight to her.
+## Whether there is a way round, not much longer than the way straight to her, or up to `OUT_OF_A_VEHICLE_TIMES` that
+## for a man a vehicle let out.
 func _is_a_short_way(way_round: ChaseWay) -> bool:
 	var tiles := way_round.tiles_from(_figure.place())
 	var straight := way_round.tiles_straight_from(_figure.place())
-	return tiles >= 0 and tiles <= minf(straight * ROUND_AT_MOST_TIMES, straight + ROUND_AT_MOST_LONGER)
+	var most := minf(straight * ROUND_AT_MOST_TIMES, straight + ROUND_AT_MOST_LONGER)
+	if _row.starts_by(PursuitSpec.Start.SETS_OFF_BESIDE_HER):
+		most *= OUT_OF_A_VEHICLE_TIMES
+	return tiles >= 0 and tiles <= most
 
 ## Whether she sees the whole of the way round from where it stands, itself included; of no view told, true, as a waiting
 ## charger's warning is (`EventInstance.Figure.would_stand_in_her_view()`).
