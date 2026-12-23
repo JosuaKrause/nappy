@@ -39,7 +39,7 @@ func _test_the_parts_are_laid_in_the_order_they_cover_each_other(t: TestRunner) 
 			.with_windows({Vector2i(0, 1): CityKit.window(CityKit.WindowLook.DARK_BATHROOM_TOWELS, false),
 					Vector2i(2, 1): CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, false)})
 			.with_a_ground_floor({0: CityKit.door(CityKit.Door.BLUE)})
-			.with_over_the_portico({0: CityKit.over_the_portico(CityKit.Relief.OX)})
+			.wearing(PublicFront.new(PublicFront.Look.OX, 1, FrontGrid.new(), 3.0 * BAY, 2, 0, [true, true, true]))
 			.with_on_the_wall([sheet]).with_escapes({1: escape}))
 	var last := -1
 	for beginning: String in ["bricks", "plinth", "course", "pipe", "edge", "window_dark_bathroom_towels", "over_portico_ox", "cornice", "window_burnt",

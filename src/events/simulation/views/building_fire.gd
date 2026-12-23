@@ -194,8 +194,9 @@ func _light_the_windows(facade: BuildingFacade, hole: Vector2) -> void:
 		var flame := _flame_in(cell, not windows.has(cell + Vector2i.RIGHT), cells.size() >= _QUIET_FROM)
 		if hole != Vector2.INF and cell.y == cells[0].y:
 			flame = KitFire.beside_the_hole(flame, hole.x - windows[cell].x)
-		var which := KitFire.Opening.BARRED if cell.y == 0 \
-				else KitFire.Opening.TALL if facade.has_a_tall_window(cell) else KitFire.Opening.PLAIN
+		var in_stone := facade.has_a_window_in_stone(cell)
+		var which := (KitFire.Opening.BARRED_IN_STONE if in_stone else KitFire.Opening.BARRED) if cell.y == 0 \
+				else KitFire.Opening.IN_STONE if in_stone else KitFire.Opening.TALL if facade.has_a_tall_window(cell) else KitFire.Opening.PLAIN
 		_pieces.append(Piece.new(KitFire.window(which, flame), windows[cell], 3 * cell.x + 2 * cell.y))
 
 ## Which of the four window fires burns in the window `cell`, its bay and its floor: two big flames,
@@ -222,6 +223,8 @@ func _light_the_ground_floor(facade: BuildingFacade) -> void:
 		_light(KitFire.shop(), shop)
 	if facade.portico() != Vector2.INF:
 		_light(KitFire.porch(), facade.portico())
+	if facade.stone_entrance() != Vector2.INF:
+		_light(KitFire.entrance(facade.which_entrance()), facade.stone_entrance())
 
 ## One way in burning with `loop`, out of step with those lit before it.
 func _light(loop: KitFire.Loop, at: Vector2) -> void:
