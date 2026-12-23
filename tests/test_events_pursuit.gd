@@ -836,7 +836,7 @@ func _test_a_waiting_charger_under_a_covered_corner_does_not_warn(t: TestRunner)
 	var corner_width := cover.left_corner().end.x * Tuning.VIEW_HALF_EXTENT.x * 2.0 \
 			/ cover.design_box().x
 	var heading := Vector2(1.0, -1.0).normalized()
-	var lead := Vector2(heading.x, heading.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+	var lead := Stroller.lead_for(heading)
 	var size := EventFootprints.warning_picture_size(def.look())
 	var warning := Rect2(Vector2(-size.x * 0.5, -size.y), size)
 	for joystick: bool in [true, false]:

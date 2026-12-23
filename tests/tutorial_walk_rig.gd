@@ -299,6 +299,7 @@ class FollowCamera:
 	var _smoothing: float
 	var _smoothed := Vector2.INF
 	var _offset := Vector2.ZERO
+	var _up_reach := Vector2.ZERO
 
 	func _init(camera: Camera2D, ahead: float, smoothing: float) -> void:
 		_camera = camera
@@ -320,7 +321,11 @@ class FollowCamera:
 		for i in ticks:
 			player.global_position += facing * (stride / float(ticks))
 			_trail.append(player.global_position)
-			_offset = _offset.lerp(lead * Stroller.CAMERA_LOOK_AHEAD, clampf(tick * 3.0, 0.0, 1.0))
+			var weight := clampf(tick * Stroller.CAMERA_LOOK_AHEAD_EASE, 0.0, 1.0)
+			# The further reach up the screen is eased once by itself, as the camera eases it.
+			var reach := Stroller.lead_for(facing) - Stroller.lead_for(facing, 0.0)
+			_up_reach = _up_reach.lerp(reach, weight)
+			_offset = _offset.lerp(Stroller.lead_for(facing, 0.0) + _up_reach, weight)
 			var share := clampf(_smoothing * tick, 0.0, 1.0) if _smoothing > 0.0 else 1.0
 			_smoothed += (_place_behind(DRAWN_PLACE_LAG_TICKS) - _smoothed) * share
 		_camera.position = _smoothed + _offset - player.global_position

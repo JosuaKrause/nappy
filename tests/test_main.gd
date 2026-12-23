@@ -2245,7 +2245,7 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 		var toward: Vector2 = corners[name]
 		var glance := Vector2(
 				lead if toward.x > size.x * 0.5 else -lead,
-				lead if toward.y > size.y * 0.5 else -lead)
+				lead if toward.y > size.y * 0.5 else Stroller.lead_for(Vector2.UP).y)
 		var window := Rect2(toward + glance - half, half * 2.0)
 		if not Rect2(Vector2.ZERO, size).encloses(window):
 			past_the_map += 1

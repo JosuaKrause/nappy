@@ -32,9 +32,10 @@ extends Node
 ## wait until a certain distance away -- then everything is off at once".)* Far enough that no part
 ## of the station is on screen whichever way she leaves it, so the blackout is something she sees
 ## happen to the city around her rather than to the building: the view is 640×360 at the camera's
-## zoom and leads her by `Stroller.CAMERA_LOOK_AHEAD` (46px), and the stacks rise four tiles past
-## the lot's north edge, so leaving past a corner needs the diagonal of (320 + 46) by
-## (180 + 46 + 128), which is 509px. Chosen where the design was silent, open to overturn.
+## zoom and leads her by `Stroller.lead_for()` (46px across, up to 74px up the screen), and the stacks
+## rise four tiles past the lot's north edge, so the diagonal of (320 + 46) by (180 + 46 + 128), 509px,
+## and every lead up the screen with the stacks above it stay under it. Chosen where the design was
+## silent, open to overturn.
 const BLACKOUT_DISTANCE := 512.0
 
 ## True from the frame the city went dark.

@@ -765,8 +765,8 @@ const EVENT_STREAM_HYSTERESIS := 260.0
 ## you are looking at it* is measured against.
 ##
 ## The camera sits on her at zoom 2 over a 1280x720 viewport, so the visible world is 640x360 and
-## its far corner is 367px away; `Stroller.CAMERA_LOOK_AHEAD` can push that to about 410 on the
-## trailing side. 420 is the first round number outside it.
+## its far corner is 367px away; the camera's lead (`Stroller.lead_for()`) can push that to about 410
+## across the screen and 418 at a slant up it. 420 is the first round number outside it.
 ##
 ## Not to be confused with `EVENT_STREAM_RADIUS`, which is deliberately more than twice this: an
 ## event is put in the world *long* before it can be seen, so that nothing is ever watched into

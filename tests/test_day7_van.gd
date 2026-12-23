@@ -142,7 +142,7 @@ func _a_mark_puts_a_van_on_her_way(t: TestRunner, seed_value: int) -> bool:
 		# (`Stroller.CAMERA_LOOK_AHEAD` along her heading, `Stroller.OBLIQUE_Y` of it up or down).
 		var box := EventFootprints.footprint_of(plan.row())
 		var drawn := Rect2(where_laid + box.position, box.size)
-		var lead := Vector2(heading.x, heading.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+		var lead := Stroller.lead_for(heading)
 		var view := Rect2(her + lead - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 		t.check(not view.intersects(drawn, true),
 				"seed %d: no part of it is in the camera's view on the tick it is laid, so it is never seen to appear (%s, view %s)"
