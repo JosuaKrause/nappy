@@ -77,7 +77,7 @@ So the design counts redraws. Measured on a desktop computer, a view with 18 of 
 
 First the kinds with no motion at all that she sees most. A kind does not wait for the player's yes to its clip before the next is built, since the player wants to see everything planned in the game (inbox #2451 in bouncy-finch; the filer's reading of it for this item); they judge each kind in the game.
 
-1. **The accident's onlookers** (4), who stand on the seal the player meets from day 6. They are what is left of this step: whoever of the crowd stands moves already, and nobody of the crowd waits at a light, since only cars obey the lights. The onlookers are inside the accident's picture, so they need to be drawn apart from it first.
+1. **The accident's onlookers** (4), who stand on the seal the player meets from day 6. They are what is left of this step: whoever of the crowd stands moves already, those who wait at a red light included. The onlookers are inside the accident's picture, so they need to be drawn apart from it first.
 2. **The guards** (17, 18, 19, 20): at huts, posts and roadblocks, with the rule above: a breath only, and nothing that reads as the raised hand.
 3. **The animals** (21, 22, 23): sitting squirrels, the crouched cat and the waiting dog, a breath only.
 4. **Those that stand baked into a picture** (24, 25): the food cart's vendor and the crew in the manhole, which need the picture split and so a new render.
