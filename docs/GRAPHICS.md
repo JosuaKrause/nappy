@@ -103,7 +103,10 @@ TileSet and composed sheet, repeats that tile over its cells in world coordinate
 ground streams in meet without a seam; only the tile runs the shader, so the water costs one
 textured draw per surface plus the shader over the tile's 384×384 texels each frame, whatever the
 screen size. Every other water, the burst water main's spray included, keeps its own drawing.
-The whole pattern slides north, toward the sea wall, at five world pixels a second (`SouthWaterTile.INFLOW`).
+The whole pattern slides north, toward the sea wall, at five world pixels a second on the mean (`SouthWaterTile.INFLOW`),
+and the slide follows a sine, so that the water pushes in and then eases off: once in every five seconds
+(`SURGE_PERIOD`) it comes to a stop, and halfway to the next it runs at twice the mean, never back (`SURGE`). The
+distance slid is worked out whole from the clock (`slid()`), so it has no jump at any clock value.
 
 The water rises against the sea wall as a whole, blue and white together: `SeaWallSplash`
 (`src/city/sea_wall_splash.gd`) lays a strip over the foot of each wall cell that has a `SceneryWater` cell directly
@@ -122,8 +125,13 @@ waterline without a seam. Where the water ends on the stone is one picture for a
 - **The splash** is white over the edge. It begins in the moment a white line of the water touches the edge from below, a frame or two
   after at most: where three neighboring pixels of the water's own drawing, side by side right under the edge, are all white. So
   a level line makes one, as wide as the stretch that touches, and an upright line makes none, and a line that lies at the edge for
-  many frames makes one. It is gone after 1.6 seconds (`SPLASH_SECONDS`), up faster than down. Its height follows the edge's at each
-  place, from 2.5 pixels where the edge is at the waterline (`SPLASH_LEAST`) to 9 over the highest edge there can be.
+  many frames makes one. It is up faster than down. Its height follows the edge's at each place, from 2.5 pixels where the
+  edge is at the waterline (`SPLASH_LEAST`) to 10.5 over the highest edge there can be (`SPLASH_MOST`).
+- **The splashes come in surges** with the slide, on the same sine (`pushing()`). How far the water pushes as a line touches
+  says how tall and how long its splash is: one that begins where the slide is fastest is whole and stands 2 seconds, and
+  one that begins where the water has all but stopped stands about a third as tall (`SPLASH_EASE_SIZE`) and about 1 second,
+  from `SPLASH_SECONDS`, 1.6, times `SPLASH_PUSH_STAY` and `SPLASH_EASE_STAY`. None is lower than one at the waterline, so
+  every line that touches is seen to splash, and which lines splash does not depend on the surge.
 - **The wet stone** is wherever water or splash was: each pixel of the wall is dark from the moment one was last drawn on it, and
   dries in twenty seconds (`WET_SECONDS`), slower the drier it is, so that only a fresh mark is near the most, 0.35 of black
   (`WET_DARKNESS`). Marks that lie over one another are no darker than one. Along the water, where lines come often, the stone is wet
