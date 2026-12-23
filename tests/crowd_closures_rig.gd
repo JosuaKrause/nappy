@@ -432,6 +432,17 @@ func _test_nobody_is_placed_in_a_sealed_junction(t: TestRunner) -> void:
 
 	_city.map().clear_day_holds()
 
+## How long the pocket's test waits for room for its car, in seconds: several times what a queue takes to drive on.
+const ROOM_WITHIN := 30.0
+
+## Whether a car may stand at `here`, in a lane that runs down the screen: none of that lane is within a queue's gap of it.
+func _has_room_for_a_car(here: Vector2) -> bool:
+	for agent: CrowdAgent in RunCity.crowd(_city).agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and absf(agent.position.x - here.x) < TheCar.half_width(Vector2.DOWN) \
+				and absf(agent.position.y - here.y) <= TheCar.footprint().least_gap(true):
+			return false
+	return true
+
 ## M119, item 2: a car sealed in leaves — but not while she is looking at it. And while she is
 ## looking, it stands rather than pacing (M146, "a pocketed agent stands, then leaves unseen" —
 ## the player's own *"it looks very weird otherwise"* about the pacing this replaces).
@@ -456,6 +467,11 @@ func _test_a_pocket_empties_once_it_is_out_of_view(t: TestRunner) -> void:
 	_advance_watching(4.0, at)
 	var down := CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var lane := CrowdLanes.lane_centre(Lattices.up(), CrowdLanes.corridor_at(Lattices.up(), at.x), down)
+	# Once the day's own cars of that lane leave room for one more there.
+	for _tick in roundi(ROOM_WITHIN / STEP):
+		if _has_room_for_a_car(Vector2(lane, at.y)):
+			break
+		RunCity.crowd(_city).step(STEP)
 	var pinned: CrowdAgent = _rig.a_car_at(RunCity.crowd(_city), Vector2(lane, at.y), Vector2.DOWN)
 	for arm: StreetNetwork.Segment in sealed["arms"]:
 		_city.map().hold_segment(arm.key(), HeldStreets.Why.SEAL)
