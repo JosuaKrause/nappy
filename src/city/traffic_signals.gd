@@ -190,6 +190,13 @@ func seconds_until_green(junction: Vector2i, vertical: bool) -> float:
 		begins = Tuning.signal_main_green_seconds(_apart, _box) + Tuning.signal_amber_seconds(_box)
 	return fposmod(begins - _elapsed - _offset(junction), Tuning.signal_cycle_seconds(_apart))
 
+## **Whether the walk over the main road at a junction is open to people on foot**: while the street that crosses it has
+## its green, which is while the main road's cars are held. What the light for people on foot shows (`WalkLight`). It
+## closes with that green and not when the cars go: they stand on through the amber, which is the time somebody who set
+## out in the last moment has to get over. Never open with the power out.
+func walk_is_open(junction: Vector2i) -> bool:
+	return is_signalled(junction) and green_for(junction, not main_arm_is_vertical(junction))
+
 ## Whether the light is telling this arm to stop — red, or the amber that precedes its own red.
 ## Split out from `green_for` because a car and a person want opposite halves of it: a driver on
 ## amber may carry on if it cannot stop, and a person must never step out on one.

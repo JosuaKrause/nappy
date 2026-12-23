@@ -117,6 +117,9 @@ func _test_every_street_kit_region_is_baked_on_its_group(t: TestRunner) -> void:
 		for state: String in ["dark", "red", "amber", "green"]:
 			names.append(StringName(TrafficLight.PICTURES % [way, state]))
 	names.append(StringName(TrafficLight.PICTURES % ["north", "dark"]))
+	for way: String in ["east", "west"]:
+		for state: String in ["dark", "stop", "walk"]:
+			names.append(StringName(WalkLight.PICTURES % [way, state]))
 	_check_regions(t, names, &"street_kit", "the street kit")
 	t.check(AtlasTable.baked().group_of(CityEdge.MOUNTAIN) == &"ground",
 			"the city edge's mountain tile is on the ground page, not street_kit")

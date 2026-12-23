@@ -842,10 +842,13 @@ func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 ## talking about, which is a light that has stopped saying which road it means. Half a tile of
 ## pavement out from the carriageway, the post stands on the footway rather than in the gutter.
 ##
-## Only the spine's junctions are signalled, so this is a few dozen nodes that redraw two or three
-## times a minute each. Fixed for the run: a light is part of the lattice, not part of the day.
+## Only the spine's junctions are signalled, so these are the lights of one road, each redrawn only when
+## the lamp it shows changes, a few times a minute. Fixed for the run: a light is part of the lattice,
+## not part of the day.
+##
+## **And the lights for people on foot** (`WalkLight`), four to a junction, where the map's fixtures say.
 func _spawn_signal_heads() -> void:
-	# One drawer for every head: it holds nothing but the atlas the heads draw from.
+	# One drawer for every light: it holds nothing but the atlas the lights draw from.
 	var drawer := TrafficLightDrawer.new(_atlas)
 	for head in _signals.heads():
 		if not _recipe_contains(head.place()):
@@ -856,6 +859,16 @@ func _spawn_signal_heads() -> void:
 		light.position = head.place()
 		add_entity(light)
 		scenery.register(light.residence())
+	for standing in _map.fixtures().of_kind(Fixture.Kind.WALK_LIGHT):
+		if not _recipe_contains(standing.place()):
+			continue
+		var walk := WalkLight.new()
+		walk.mount(_atlas, drawer, _map.lattice().junction_at(standing.tile()), _signals)
+		walk.faces(standing.faces())
+		walk.shines_through(_scenery_drawer)
+		walk.position = standing.place()
+		add_entity(walk)
+		scenery.register(walk.residence())
 
 ## **The lots a `Building` stands on**: the map's building lots, and after them the front yards beside her doorstep, which
 ## have no picture of their own, so a low building stands there as it does on sizes whose pieces hold one, and the
