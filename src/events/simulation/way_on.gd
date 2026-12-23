@@ -334,7 +334,7 @@ func _down_the_road(row: EventDef, at: Vector2, heading: Vector2,
 	for out in outs:
 		if not _roads.goes_on(box, out):
 			continue
-		var leg := driven(row, _through(at, way, box, out))
+		var leg := driven(row, through(_map, at, way, box, out))
 		if leg.is_empty() or (may_take.is_valid() and not bool(may_take.call(leg, row))):
 			continue
 		if not looks_on or not _down_the_road(row, leg[leg.size() - 1], Vector2(out), her,
@@ -473,7 +473,7 @@ static func _axis_of(piece: Vector2) -> Vector2:
 		return Vector2.ZERO
 	return piece.normalized()
 
-## The points from `at`, driving `way`, to where a car leaves `box` by `out`: straight to the box's
+## The points on `map` from `at`, driving `way`, to where a car leaves `box` by `out`: straight to the box's
 ## far edge in its own lane, or down its lane to where the turn into the lane that drives `out` begins, the
 ## turn in `TURN_PIECES` straight pieces, and on in the new lane to the box's edge on that side. Empty where the
 ## turn would begin behind it.
@@ -482,10 +482,10 @@ static func _axis_of(piece: Vector2) -> Vector2:
 ## two lanes, seen flat up the screen, whose nose's middle and tail's middle stay on the road it turns in. A corner of
 ## the body can pass the far curb by a few px, where a precinct's paving can start: it touches no one, since the strike
 ## asks for her on the carriageway.
-func _through(at: Vector2, way: Vector2i, box: Vector2i,
+static func through(map: CityMap, at: Vector2, way: Vector2i, box: Vector2i,
 		out: Vector2i) -> PackedVector2Array:
 	var vertical := way.y != 0
-	var lattice := _map.lattice()
+	var lattice := map.lattice()
 	if out == way:
 		var edge := JunctionBoxes.exit(lattice.cross_streets(vertical),
 				box.y if vertical else box.x, (way.x + way.y) > 0)

@@ -51,4 +51,4 @@ The same streets early and late in the story:
 
 ![Dusk and the blackout](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/dusk-and-blackout.png)
 
-Still to come on these fronts: what moves in the rooms, machines that go through the wall, heads and eagles at the top of the public buildings and stone below with brick above. The escape on the last night still has the hallways of a taller building.
+Still to come on these fronts: what moves in the rooms, and machines that go through the wall. The escape on the last night still has the hallways of a taller building.

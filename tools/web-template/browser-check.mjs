@@ -4,9 +4,9 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { constants } from 'node:fs';
+import { constants, rmSync } from 'node:fs';
 import { access, mkdtemp, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { constants as osConstants, tmpdir } from 'node:os';
 import { resolve, join, extname, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { BrowserScratch, cloneRoot } from './browser-scratch.mjs';
@@ -136,6 +136,18 @@ const stopBrowser = async () => {
   await waitExit(5000);
   return exited ? 'killed' : 'still running after SIGKILL';
 };
+// A run that is stopped (Ctrl-C, TERM, a hangup) never reaches the `finally` below, so its
+// temporary profile is removed here.
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+  process.once(signal, () => {
+    try {
+      browser?.kill('SIGKILL');
+      if (profile) rmSync(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
+    } finally {
+      process.exit(128 + osConstants.signals[signal]);
+    }
+  });
+}
 try {
   await access(options.browser, constants.X_OK);
   profile = await mkdtemp(join(tmpdir(), 'nappy-web-check-'));

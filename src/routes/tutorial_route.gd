@@ -433,6 +433,22 @@ func is_coming_to_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i,
 		before = _streets[index - 1] if index > 0 else _home
 	return box.has_point(tile) or (before != null and before.tile_rect().has_point(tile))
 
+## **Whether she on `tile`, walking `heading`, has turned onto `lesson`'s street** on her way to the park: she stands on it, or
+## in the junction box she comes onto it by and walks down it. Before that she has taken neither of its sidewalks: she may
+## yet walk straight on over the street, or stand on its corner. False for a crossing, or on a route too short for it.
+func has_turned_onto_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i, heading: Vector2) -> bool:
+	var index := _index_of(lesson)
+	if index < 0:
+		return false
+	if _streets[index].tile_rect().has_point(tile):
+		return true
+	return _box(_junctions[index]).has_point(tile) \
+			and heading.dot(Vector2(_junctions[index + 1] - _junctions[index])) >= TURNED_COSINE
+
+## How closely her heading lies along a street for her to have turned onto it: the cosine of the angle between them, the one
+## the thought to turn is over by (`TurnHereWatcher.ALONG_COSINE`).
+const TURNED_COSINE := 0.7
+
 ## **The steps count one past `street`'s last tile along the route** (`steps_along()`).
 func _steps_through(street: StreetNetwork.Segment) -> int:
 	for unit in _route_units():

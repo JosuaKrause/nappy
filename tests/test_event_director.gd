@@ -26,7 +26,7 @@ extends RefCounted
 ## 3's lesson, and on no other day, nor under `--force`; and lesson (3)'s send going to the park, which asks
 ## what a further leg is asked (the doors and the fields a plan keeps clear, not the start's spacing from a
 ## placed plan, so a plan standing beside the place he is created at does not send him late), where walking home
-## it asks what every sent row is asked, and whose row stops to look at the pram where the walk home's does not.
+## it asks what every sent row is asked, and whose dog is quiet at first where the walk home's is not.
 ## That he is never created inside a solid is held here by two cases of the send: the search for his start skips ground
 ## a solid body shuts (the siting's open-to-it rule, so his first point is never on a shut tile), and the route he is
 ## handed is cut by `Navigator.trim()` before a solid on his way (the case that fails with the untrimmed path).
@@ -153,13 +153,13 @@ func run(t: TestRunner) -> void:
 	_test_the_hold_reaches_ground_that_touches_the_park_until_she_has_stood_in_it(t)
 	_test_after_the_park_the_second_dog_walker_comes_first(t)
 	_test_walking_home_the_dog_walker_is_sent_from_the_far_end_at_the_plain_reach(t)
-	_test_going_to_the_park_he_waits_for_her_in_the_corners_picture(t)
+	_test_going_to_the_park_he_comes_down_the_sidewalk_she_took(t)
 	_test_going_to_the_park_a_plan_beside_the_place_he_is_created_at_does_not_hold_him_back(t)
 	_test_walking_home_the_same_plan_still_holds_him_back(t)
 	_test_going_to_the_park_a_field_kept_clear_across_his_way_still_refuses_him(t)
 	_test_going_to_the_park_he_is_not_created_on_a_tile_a_solid_body_shuts(t)
 	_test_going_to_the_park_his_route_stops_short_of_a_solid_body_on_his_way(t)
-	_test_going_to_the_park_the_dog_walker_handed_out_stops_to_look_and_walking_home_he_does_not(t)
+	_test_going_to_the_park_his_dog_is_quiet_at_first_and_walking_home_it_is_not(t)
 	_test_an_ordinary_day_one_is_not_held(t)
 	_test_a_route_with_nothing_rigged_hands_out_nothing_before_the_park(t)
 	_test_the_schoolchildren_are_in_her_routes_bag_from_day_2_to_7(t)
@@ -1784,6 +1784,11 @@ class FakeTutorialRoute extends TutorialRoute:
 	func is_on_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i) -> bool:
 		return lesson == TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM \
 				and tile.y >= LESSON_ROWS.x and tile.y < LESSON_ROWS.y
+	## On the lesson's rows, or short of them and walking up toward them.
+	##
+	## Overrides TutorialRoute.has_turned_onto_lesson.
+	func has_turned_onto_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i, heading: Vector2) -> bool:
+		return is_on_lesson(lesson, tile) or (tile.y >= LESSON_ROWS.y and heading.y < -0.7)
 	## Overrides TutorialRoute.is_coming_to_lesson.
 	func is_coming_to_lesson(lesson: TutorialLessons.Lesson, tile: Vector2i,
 			homeward := false) -> bool:
@@ -1961,42 +1966,33 @@ static func _first_sent_from_the_far_end(lead: float, placed: Array[EventPlan] =
 			return [row, due]
 	return [-1, []]
 
-## **Going to the park he is created out of the picture she has where she first faces his street, and not before
-## she is `EventDirector.LESSON_WALKER_SEND_SECONDS` of walking from there** (inbox #2578: he is on the street she walks
-## when his thought comes, and she can see him), on the junction's corner square: its near edge where she comes straight
-## on over the street before, and its middle where she comes along that street and turns. He has walked into
-## that picture by the time she is there; the look-ahead up his street, which the camera takes as she turns, shows the rest.
-func _test_going_to_the_park_he_waits_for_her_in_the_corners_picture(t: TestRunner) -> void:
+## **Going to the park he is sent once she has turned onto his street, on the sidewalk she took, from its far end, already
+## walking toward her** (inbox #2662, "I would place the dog further down"; inbox #2688, "it should be walking towards her
+## not standing"). On the corner, walking straight on over the street or standing there, she has taken neither of its
+## sidewalks and nobody is sent.
+func _test_going_to_the_park_he_comes_down_the_sidewalk_she_took(t: TestRunner) -> void:
 	var near := _turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)
-	var sidewalk := Lattices.game().streets(false).sidewalk_px()
-	var corner_square := near + Vector2.DOWN * (Tuning.TILE_SIZE * 0.5 + sidewalk * 0.5)
-	_he_waits_in_the_picture_at(t, corner_square + Vector2.DOWN * sidewalk * 0.5, Vector2.UP, "straight on")
-	_he_waits_in_the_picture_at(t, corner_square, Vector2.LEFT, "turning")
-
-func _he_waits_in_the_picture_at(t: TestRunner, corner: Vector2, heading: Vector2, how: String) -> void:
+	var far := _turned(_on_her_sidewalk(LESSON_ROWS.x), true)
+	var corner := near + Vector2.DOWN * Tuning.TILE_SIZE * 1.5
 	var route := FakeTutorialRoute.new()
-	route.way = PackedVector2Array([_turned(_on_her_sidewalk(LESSON_ROWS.x), true),
-			_turned(_on_her_sidewalk(LESSON_ROWS.y - 1), true)])
+	route.way = PackedVector2Array([far, near])
 	var director := _day_one(_street(), route)
-	var reach := EventDirector.LESSON_WALKER_SEND_SECONDS * Tuning.WALK_SPEED
-	var early := corner - heading * (reach + 8.0)
-	t.check(director.due(30.0, early, heading * Tuning.WALK_SPEED, VisibleView.around(early, null)).is_empty(),
-			"%s: farther from the corner than that he is not sent" % how)
-	var her := corner - heading * (reach - 8.0)
-	var due := director.due(30.0, her, heading * Tuning.WALK_SPEED, VisibleView.around(her, null))
-	t.check(due.size() >= 2, "%s: within it he is" % how)
+	var view := VisibleView.around(corner, null)
+	t.check(director.due(30.0, corner, Vector2.LEFT * Tuning.WALK_SPEED, view).is_empty(),
+			"walking straight on over his street she has not turned: nobody is sent")
+	t.check(director.due(30.0, corner, Vector2.ZERO, view).is_empty(), "nor while she stands on its corner")
+	var due := director.due(30.0, corner, Vector2.UP * Tuning.WALK_SPEED, view)
+	t.check(due.size() >= 2, "turned, he is sent")
 	if due.size() < 2:
 		return
-	var row: EventDef = due[0]
 	var path: PackedVector2Array = due[1]
 	var drawing := _his_drawing()
-	var picture := VisibleView.around(corner, null).placement_view()
-	var there := path[0] + path[0].direction_to(path[1]) * row.speed() * EventDirector.LESSON_WALKER_SEND_SECONDS
-	t.check(not picture.intersects(Rect2(path[0] + drawing.position, drawing.size)),
-			"%s: he is created outside the picture she has at the corner (%v)" % [how, path[0]])
-	t.check(picture.intersects(Rect2(there + drawing.position, drawing.size)),
-			"%s: and has walked into it by the time she is there (%v)" % [how, there])
-	t.check(path[1].y > path[0].y, "%s: and walks toward her" % how)
+	t.check(route.asked_from == corner, "on the side she is on as she turns")
+	t.check(path[0].is_equal_approx(far) and path[1].y > path[0].y,
+			"from the far end of it, walking toward her (%s)" % [path])
+	t.check(not view.placement_view().intersects(Rect2(path[0] + drawing.position, drawing.size)),
+			"out of her picture")
+	t.check((due[0] as EventDef).speed() > 0.0 and not (due[0] as EventDef).holds_still(), "he never stands")
 
 ## **Going to the park, a plan beside the place he is created at does not hold lesson (3)'s dog walker back.** A
 ## café that keeps no field clear stands closer than `EventScheduler.EVENT_SPACING_ANY` to where he is created
@@ -2109,20 +2105,21 @@ func _test_going_to_the_park_his_route_stops_short_of_a_solid_body_on_his_way(t:
 	t.check(reaches < float(TILE) * 6.0,
 			"a route he is handed is cut before the solid (%.0f px of the %.0f to it)" % [reaches, float(TILE) * 6.0])
 
-## **Going to the park the dog walker handed out stops to look at the pram, and walking home he does not.** The
-## scope of the stop: the row the director hands out for lesson (3) on the way out answers a stop and the one handed
-## out after the park answers none, so the catalogue's row and every other dog walker walk as they did.
-func _test_going_to_the_park_the_dog_walker_handed_out_stops_to_look_and_walking_home_he_does_not(
-		t: TestRunner) -> void:
+## **Going to the park the dog he walks is quiet at first, and walking home it is not** (inbox #2693, "okay let's do the
+## "moment later" for the dog"): the row the director hands out on the way out begins its noise once she has seen it, and
+## the one handed out after the park, as the catalogue's, does not.
+func _test_going_to_the_park_his_dog_is_quiet_at_first_and_walking_home_it_is_not(t: TestRunner) -> void:
 	var out := _first_sent_from_the_far_end(0.0)[1] as Array
 	var home := _sent_walking_home([])
 	t.check(out.size() >= 2 and home.size() >= 2, "he is sent both ways")
 	if out.size() < 2 or home.size() < 2:
 		return
-	t.check((out[0] as EventDef).route().looks_for() > 0.0 and (home[0] as EventDef).route().looks_for() == 0.0
-			and Shipped.square_tile_rows().by_id("dog_walker").route().looks_for() == 0.0,
-			"going to the park his row stops to look; walking home it does not, nor does the catalogue's")
-
+	t.check((out[0] as EventDef).warning().begins_when_she_sees_it()
+			and not (home[0] as EventDef).warning().begins_when_she_sees_it()
+			and not Shipped.square_tile_rows().by_id("dog_walker").warning().begins_when_she_sees_it(),
+			"going to the park his dog is quiet until she has seen it; walking home it is not, nor is the catalogue's")
+	t.check((out[0] as EventDef).thought().called_as() != (home[0] as EventDef).thought().called_as(),
+			"and a dog that does not bark yet is not thought of as barking")
 
 ## **A route with nothing rigged hands out nothing while she is on it before the park, and runs its
 ## bag from the park on** (day 2's, which teaches no lesson (3)): handed a route whose lesson answers

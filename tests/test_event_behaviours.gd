@@ -283,7 +283,7 @@ func _test_the_pack_trail_round_trips(t: TestRunner) -> void:
 # ----------------------------------------------------------------- route walk ---
 
 ## The route and how far along it are the event's own body, which `restore()` carries; the walk
-## itself keeps nothing until it has stood to look at her (`tests/test_event_route_walk.gd`).
+## itself keeps nothing.
 func _test_the_route_walk_has_no_state_of_its_own(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("dog_walker")
 	var path := PackedVector2Array([Vector2.ZERO, Vector2(600.0, 0.0)])

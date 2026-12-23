@@ -37,7 +37,7 @@ const BEARINGS := 48
 func run(t: TestRunner) -> void:
 	_test_open_ground_over_every_bearing_and_camera(t)
 	_test_her_own_sidewalk_on_real_cities(t)
-	_test_the_lessons_dog_walker_created_along_his_way_at_the_edge_of_her_view(t)
+	_test_the_lessons_dog_walker_created_at_the_far_end_of_his_street(t)
 	_test_the_road_and_the_lane(t)
 	_test_the_patrol_sent_down_the_road(t)
 	_test_the_lane_at_the_ends_of_the_road(t)
@@ -202,35 +202,31 @@ func _test_her_own_sidewalk_on_real_cities(t: TestRunner) -> void:
 			"on real cities, nothing any of %d sidewalk arrivals draws is in view on its first frame%s"
 			% [placed, "" if popped.is_empty() else ": " + "; ".join(popped)])
 
-## **Lesson (3)'s dog walker, created along his way at the edge of her view, every 4 px, from a corner past his street's
-## far end** (`PendingWarning.furthest_out_of_sight_along()`, `EventDirector.LESSON_WALKER_SEARCH_STEP`): on the real cities'
-## arterial sidewalk, a way from a point out of her sight toward her, with her at each of the places along it and every
-## camera: wherever he is created, nothing he draws is in view on his first frame.
-func _test_the_lessons_dog_walker_created_along_his_way_at_the_edge_of_her_view(t: TestRunner) -> void:
+## **Lesson (3)'s dog walker, created at the far end of his street where that is out of her sight**
+## (`PendingWarning.may_stand_out_of_sight()`): on the real cities' arterial sidewalk, with her at each of the places toward
+## it and every camera, wherever he may be created, nothing he draws is in view on his first frame.
+func _test_the_lessons_dog_walker_created_at_the_far_end_of_his_street(t: TestRunner) -> void:
 	var placed := 0
 	var popped: Array[String] = []
 	var row := Shipped.rows().by_id("dog_walker").as_sent_ahead()
 	for seed_value in SEEDS:
 		var map := CityGenerator.generate(seed_value, Lattices.game())
-		var start := CrowdLanes.arterial_pavement(map)
-		var from := start
-		var to := start + Vector2(0.0, Tuning.TILE_SIZE * 12.0)
+		var far := CrowdLanes.arterial_pavement(map)
+		var near := far + Vector2(0.0, Tuning.TILE_SIZE * 12.0)
 		for k in range(1, 16):
-			var her := start + Vector2(0.0, float(k) * Tuning.TILE_SIZE * 3.0)
+			var her := far + Vector2(0.0, float(k) * Tuning.TILE_SIZE * 3.0)
 			if not map.in_bounds(map.world_to_tile(her)):
 				continue
 			for view in _views(her):
-				var at := PendingWarning.furthest_out_of_sight_along(map, row, her, from, to, view,
-						EventDirector.LESSON_WALKER_SEARCH_STEP)
-				if at == Vector2.INF:
+				if not PendingWarning.may_stand_out_of_sight(map, row, her, far, view):
 					continue
-				var instance := _arrival(row, at, her, PackedVector2Array([at, to * 2.0 - from]))
+				var instance := _arrival(row, far, her, PackedVector2Array([far, near * 2.0 - far]))
 				placed += 1
 				if _drawn_in(view, instance) and popped.size() < 3:
-					popped.append("seed %d at %v, her at %v" % [seed_value, at, her])
+					popped.append("seed %d at %v, her at %v" % [seed_value, far, her])
 				instance.free()
 	t.check(placed > 20 and popped.is_empty(),
-			"on real cities, nothing he draws, created along his way every 4 px, is in view on his first frame (%d placed)%s"
+			"on real cities, nothing he draws, created at the far end of his street, is in view on his first frame (%d placed)%s"
 			% [placed, "" if popped.is_empty() else ": " + "; ".join(popped)])
 
 ## The fire engine on its road, from every point up its street she may stand at, day 13's column
@@ -248,7 +244,7 @@ func _test_the_road_and_the_lane(t: TestRunner) -> void:
 	for up in range(0, 400, 16):
 		var her := kerb - Vector2.DOWN * float(up) + Vector2(48.0, 0.0)
 		for view in _views(her):
-			var at := PendingWarning.on_its_route(truck, her, kerb, Vector2.DOWN, 4000.0, view)
+			var at := PendingWarning.on_its_route(null, truck, her, RoadToAStop.straight(kerb, Vector2.DOWN, 4000.0), view)
 			if at != Vector2.INF:
 				var engine := _arrival(truck, at, her, PackedVector2Array([at, kerb]))
 				placed += 1

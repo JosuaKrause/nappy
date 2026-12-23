@@ -70,15 +70,6 @@ var _paces := false
 ## exclamation mark over her reads that as a closing speed).
 var _parks := false
 
-## **Seconds it stands still to look at her, once, and walks on** (`stopping_to_look()`): 0 for a row
-## that never stops. Its field goes on while it stands, so a stop is time given to her, not a quieter
-## street. The stop is one setting with `_looks_from_share`, which says when it begins.
-var _looks_for := 0.0
-
-## **How much of its drawn box is in her view when the stop begins**, above 0 and at most 1; 0 for a
-## row that never stops.
-var _looks_from_share := 0.0
-
 ## A row that stays where it is placed.
 static func none() -> RouteSpec:
 	return RouteSpec.new()
@@ -118,18 +109,6 @@ func parking_where_it_arrives() -> RouteSpec:
 	spec._parks = true
 	return spec
 
-## **The same route, stood still for `seconds` the first time `share` of the thing that walks it is in
-## her view**, and then walked on: a refinement that returns a copy, as `pacing()` and
-## `parking_where_it_arrives()` do. The two numbers are one setting.
-func stopping_to_look(seconds: float, share: float) -> RouteSpec:
-	assert(_moves, "a row that never moves has no walk to stop")
-	assert(seconds > 0.0, "a stop is a stretch of time")
-	assert(share > 0.0 and share <= 1.0, "a stop begins when some of it, and at most all of it, is in view")
-	var spec := _copy()
-	spec._looks_for = seconds
-	spec._looks_from_share = share
-	return spec
-
 ## Whether it moves along a route of its own.
 func moves() -> bool:
 	return _moves
@@ -154,15 +133,6 @@ func paces_a_beat() -> bool:
 func parks_where_it_arrives() -> bool:
 	return _parks
 
-## Seconds it stands still to look at her the first time `looks_from_share()` of it is in her view, or 0
-## for a route that never stops.
-func looks_for() -> float:
-	return _looks_for
-
-## How much of its drawn box is in her view when its stop begins, or 0 for a route that never stops.
-func looks_from_share() -> float:
-	return _looks_from_share
-
 func _copy() -> RouteSpec:
 	var spec := RouteSpec.new()
 	spec._moves = _moves
@@ -172,6 +142,4 @@ func _copy() -> RouteSpec:
 	spec._tiles_up = _tiles_up
 	spec._paces = _paces
 	spec._parks = _parks
-	spec._looks_for = _looks_for
-	spec._looks_from_share = _looks_from_share
 	return spec

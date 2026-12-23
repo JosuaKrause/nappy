@@ -43,6 +43,7 @@ func run(t: TestRunner) -> void:
 	_test_the_lessons_stand_on_the_streets_the_layout_names(t, map)
 	_test_the_quiet_ground_is_lesson_three_s_street_and_the_box_at_each_end(t, map)
 	_test_she_is_coming_to_lesson_threes_street_from_her_front_step_on_her_way_out(t, map)
+	_test_she_has_turned_onto_lesson_threes_street_once_she_walks_down_it(t, map)
 	_test_the_line_crosses_every_lesson_street_where_she_comes_onto_it(t, map)
 	_test_the_way_toward_her_is_on_the_sidewalk_nearer_her(t, map)
 	_test_the_ground_past_the_crossing_with_no_cars(t, map)
@@ -647,6 +648,28 @@ func _test_she_is_coming_to_lesson_threes_street_from_her_front_step_on_her_way_
 	t.check(not home.call(doorstep) and not home.call(streets[0].tile_rect().get_center())
 			and not home.call(_box(junctions[1]).get_center()),
 			"and not from the ground nearer the doorstep, which she has walked past")
+
+## **She has turned onto lesson (3)'s street once she stands on it, or in the junction box before it walking down it**:
+## walking straight on over the street there, or on the street before, she has taken neither of its sidewalks, and its dog
+## walker is not sent (inbox #2688, "they will cross the street and not immediately turn upwards").
+func _test_she_has_turned_onto_lesson_threes_street_once_she_walks_down_it(t: TestRunner, map: CityMap) -> void:
+	var route := _lesson_route(map)
+	var lesson := TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM
+	var streets := route.lesson_streets()
+	var junctions := route.junctions()
+	var box := _box(junctions[1]).get_center()
+	var down := Vector2(junctions[2] - junctions[1])
+	var on := Vector2(junctions[1] - junctions[0])
+	t.check(down.dot(on) == 0.0, "fixture: the route turns into the street")
+	t.check(not route.has_turned_onto_lesson(lesson, box, on), "walking straight on over the street she has not turned")
+	t.check(route.has_turned_onto_lesson(lesson, box, down), "walking down it in the box before it, she has")
+	t.check(route.has_turned_onto_lesson(lesson, streets[1].tile_rect().get_center(), on),
+			"and on the street, whichever way she faces")
+	t.check(not route.has_turned_onto_lesson(lesson, streets[0].tile_rect().get_center(), down),
+			"on the street before it she has not")
+	var bare := _route(map)
+	t.check(not bare.has_turned_onto_lesson(lesson, bare.lesson_streets()[1].tile_rect().get_center(), down),
+			"nor on a route that teaches no lesson")
 
 ## **The line changes side across every lesson street of day 1 where she comes onto it** (inbox #2578), her own front
 ## door's sidewalk first: the sidewalk she comes by is the far one, where each lesson's obstacle stands. The line's ground

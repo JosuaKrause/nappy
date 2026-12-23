@@ -9,10 +9,11 @@ extends RefCounted
 ## y down the screen, as `FrontGrid`'s are.
 ##
 ## **The order** (docs/todo/2026-12-14-sandy-penguin/plan.md, section 13): the bricks, the stone at the foot,
-## a band at each floor's line, the rain pipes, the dark line down each side, the whole windows, the relief over
-## a portico, the roof's ledge with its shade on them; then what stands out farther than the ledge or stains it, from the burnt
+## a band at each floor's line, the rain pipes, the dark line down each side, the whole windows, what is carved in a public
+## building's wall, the roof's ledge with its shade on them; then what stands out farther than the ledge or stains it, from the burnt
 ## windows to the ground floor's doors and shops; what is pasted and sprayed on the ground floor; and the
-## fire escapes before all of it.
+## fire escapes before all of it. **A public building's smooth stone** (`PublicFront`) lies on the bricks, with its own foot
+## and its own line over it in place of the band there, and the stone round a window right after that window.
 
 ## How many bays and floors the bricks' picture covers.
 const _BRICK_BAYS := 4
@@ -63,7 +64,7 @@ var _ledge: Array[Vector2] = []
 var _pipes: Array[bool] = []
 var _windows: Dictionary[Vector2i, CityKit.Part] = {}
 var _ground_floor: Dictionary[int, CityKit.Part] = {}
-var _over_the_portico: Dictionary[int, CityKit.Part] = {}
+var _stone: PublicFront = null
 var _on_the_wall: Array[Laid] = []
 var _escapes: Dictionary[int, Array] = {}
 
@@ -107,9 +108,9 @@ func with_a_ground_floor(parts: Dictionary[int, CityKit.Part]) -> HouseFront:
 	_ground_floor = parts
 	return self
 
-## What is carved in the wall on the first floor over a portico, by the portico's first bay.
-func with_over_the_portico(parts: Dictionary[int, CityKit.Part]) -> HouseFront:
-	_over_the_portico = parts
+## What of stone a public building wears, null for a house.
+func wearing(stone: PublicFront) -> HouseFront:
+	_stone = stone
 	return self
 
 ## What is pasted and sprayed on the ground floor, in the order it is laid.
@@ -129,15 +130,17 @@ func laid() -> Array[Laid]:
 	var found: Array[Laid] = []
 	_lay_the_wall(found)
 	_lay_the_windows(found, false)
-	for bay in _over_the_portico:
-		found.append(_one(_over_the_portico[bay], _on_floor(bay, 1)))
+	if _stone != null:
+		found.append_array(_stone.in_the_wall(_burnt))
+	var edge := CityKit.Strip.NOTCHED if _stone != null and _stone.is_notched() else CityKit.Strip.LEDGE
 	for stretch in _ledge:
 		for bay in ceili(_width / _grid.bay_width()):
 			var west := bay * _grid.bay_width()
 			if west < stretch.y and west + _grid.bay_width() > stretch.x:
-				found.append(Laid.new(CityKit.strip(CityKit.Strip.LEDGE, _burnt, bay), _on_floor(bay, _floors), stretch))
+				found.append(Laid.new(CityKit.strip(edge, _burnt, bay), _on_floor(bay, _floors), stretch))
 	_lay_the_windows(found, true)
-	# What carves a public building's top edge over its ledge belongs here.
+	if _stone != null:
+		found.append_array(_stone.on_the_ledge(_burnt))
 	for bay in _ground_floor:
 		found.append(_one(_ground_floor[bay], _on_floor(bay, 0)))
 	found.append_array(_on_the_wall)
@@ -164,17 +167,56 @@ func _lay_the_wall(found: Array[Laid]) -> void:
 		for bay in range(0, bays, _BRICK_BAYS):
 			found.append(Laid.new(CityKit.bricks(), _on_floor(bay, level), _ends(), _color,
 					mini(_BRICK_FLOORS, _floors - level) * _grid.floor_height()))
+	_lay_smooth_stone(found, bays)
 	for bay in bays:
 		if _from_floor == 0:
-			found.append(_one(CityKit.strip(CityKit.Strip.FOOT, _burnt), _on_floor(bay, 0)))
+			_on_bricks(found, CityKit.strip(CityKit.Strip.FOOT, _burnt), bay, 0)
 		for level in range(maxi(1, _from_floor), _floors):
-			found.append(_one(CityKit.strip(CityKit.Strip.BAND, _burnt, bay + level), _on_floor(bay, level - 1)))
+			_on_bricks(found, CityKit.strip(CityKit.Strip.BAND, _burnt, bay + level), bay, level - 1)
 	for level in range(_from_floor, _floors):
 		for east in _pipes:
 			if level > 0 or not _a_shop_is_at_the_end(east):
 				_lay_at_the_end(found, CityKit.pipe(level == 0, _burnt), east, level)
 		for east: bool in [false, true]:
 			_lay_at_the_end(found, CityKit.edge(), east, level)
+	_lay_the_stones_foot(found, bays)
+
+## The floors of smooth stone, and at the uppermost of them the line where the brick begins.
+func _lay_smooth_stone(found: Array[Laid], bays: int) -> void:
+	for stretch in _stone_stretches():
+		for level in _stone.stone_floors():
+			for bay in range(0, bays, _BRICK_BAYS):
+				_on_stone(found, CityKit.smooth_stone(_burnt), bay, level, stretch)
+		for bay in bays:
+			_on_stone(found, CityKit.stone_strip(_stone.line_over_the_stone(), _burnt), bay, _stone.stone_floors() - 1, stretch)
+
+## The stones of its corners and, after them, its round foot, which stands out farther and runs on under them.
+func _lay_the_stones_foot(found: Array[Laid], bays: int) -> void:
+	for stretch in _stone_stretches():
+		if _stone.has_corner_stones():
+			for level in _stone.stone_floors():
+				for east: bool in [false, true]:
+					_lay_at_the_end(found, CityKit.corner_stones(east, _burnt), east, level)
+		for bay in bays:
+			_on_stone(found, CityKit.stone_strip(CityKit.StoneStrip.ROUND_FOOT, _burnt), bay, 0, stretch)
+
+func _stone_stretches() -> Array[Vector2]:
+	return _stone.stone_stretches() if _stone != null and _stone.stone_floors() > 0 else [] as Array[Vector2]
+
+## Lays `part` from `bay` on, on floor `level`, as much of it as lies in `stretch`.
+func _on_stone(found: Array[Laid], part: CityKit.Part, bay: int, level: int, stretch: Vector2) -> void:
+	var at := _on_floor(bay, level)
+	if at.x < stretch.y and at.x + part.bays() * _grid.bay_width() > stretch.x:
+		found.append(Laid.new(part, at, stretch))
+
+## Lays `part` in `bay` on floor `level`, but where the wall there is smooth stone.
+func _on_bricks(found: Array[Laid], part: CityKit.Part, bay: int, level: int) -> void:
+	if _stone != null and level < _stone.stone_floors():
+		var middle := _grid.width_of(bay) + 1.0
+		for stretch in _stone.stone_stretches():
+			if middle > stretch.x and middle < stretch.y:
+				return
+	found.append(_one(part, _on_floor(bay, level)))
 
 func _lay_at_the_end(found: Array[Laid], part: CityKit.Part, east: bool, level: int) -> void:
 	found.append(_one(part, Vector2(part.at_the_end(east, _width), -level * _grid.floor_height())))
@@ -190,7 +232,11 @@ func _a_shop_is_at_the_end(east: bool) -> bool:
 func _lay_the_windows(found: Array[Laid], over_the_ledge: bool) -> void:
 	for cell in _windows:
 		if _windows[cell].goes_over_the_ledge() == over_the_ledge:
-			found.append(_one(_windows[cell], _on_floor(cell.x, cell.y)))
+			var by := _stone.shift_of_a_window(cell) if _stone != null else Vector2.ZERO
+			found.append(_one(_windows[cell], _on_floor(cell.x, cell.y) + by))
+			var round_it := _stone.surround_at(cell, _burnt) if _stone != null else null
+			if round_it != null:
+				found.append(_one(round_it, _on_floor(cell.x, cell.y) + by))
 
 func _one(part: CityKit.Part, at: Vector2) -> Laid:
 	return Laid.new(part, at, _ends())

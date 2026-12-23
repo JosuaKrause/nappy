@@ -52,7 +52,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_real_sweep_of_cities_puts_everything_in_the_open(t)
 	_test_a_dawn_replaces_no_building_and_no_collision(t)
 	_test_every_building_stands_among_the_entities_at_its_south_edge(t)
-	_test_the_city_stands_one_lamp_for_each_the_map_holds(t)
+	_test_the_city_stands_a_lamp_and_a_light_for_each_the_map_holds(t)
 	_test_she_walks_through_no_solid_tile_beside_her_door(t)
 	await _test_the_scarred_building_shows_burnt(t)
 
@@ -151,15 +151,20 @@ func _body_of(building: Building) -> Rect2:
 
 ## One `FixtureSprite` among the y-sorted entities for each lamp the map's owner holds, at its place, and no
 ## other.
-func _test_the_city_stands_one_lamp_for_each_the_map_holds(t: TestRunner) -> void:
+func _test_the_city_stands_a_lamp_and_a_light_for_each_the_map_holds(t: TestRunner) -> void:
 	var map := MapCache.of(4242)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
 	RunCity.build(city, RunCity.started_run(RUN_SEED), map)
 	var standing: Array[Vector2] = []
+	var walks: Array[Vector2] = []
+	var astray := 0
 	for node in city.layers().node(DrawLayer.Layer.ENTITIES).get_children():
 		if node is FixtureSprite:
 			standing.append((node as FixtureSprite).position)
+		elif node is WalkLight:
+			walks.append((node as WalkLight).position)
+			astray += 0 if city.traffic_signals().has_lights((node as WalkLight).junction) else 1
 	var held: Array[Vector2] = []
 	for lamp in map.fixtures().of_kind(Fixture.Kind.STREET_LAMP):
 		held.append(lamp.place())
@@ -167,6 +172,14 @@ func _test_the_city_stands_one_lamp_for_each_the_map_holds(t: TestRunner) -> voi
 	held.sort()
 	t.check(not held.is_empty() and standing == held,
 			"the city stands a lamp at each of the %d places the map holds one (%d)" % [held.size(), standing.size()])
+	var walked: Array[Vector2] = []
+	for light in map.fixtures().of_kind(Fixture.Kind.WALK_LIGHT):
+		walked.append(light.place())
+	walks.sort()
+	walked.sort()
+	t.check(not walked.is_empty() and walks == walked and astray == 0,
+			"and a light for people on foot at each of its %d places, asking its own crossing (%d, %d astray)"
+			% [walked.size(), walks.size(), astray])
 	city.free()
 
 ## The physics shape the building keeps for its complete collision, found among its children.
@@ -468,7 +481,9 @@ func _check_the_roofs_reach(t: TestRunner, map: CityMap) -> void:
 				var tile := map.world_to_tile(Vector2(x, north - 1.0))
 				behind["the map's edge" if not map.in_bounds(tile) else str(GameEnums.TileType.find_key(map.tile_at(tile)))] = true
 			var over_sidewalk := behind.keys() == ["SIDEWALK"] and not on_a_road
-			var reach := front.roof_reach_at(col)
+			# The teeth of a notched edge stand over the roof, and end where another roof would.
+			var teeth := CityKit.NOTCHES_OVER_THE_ROOF if not front.parts_named(["notched_"]).is_empty() else 0.0
+			var reach := front.roof_reach_at(col) + (teeth if over_sidewalk else 0.0)
 			if over_sidewalk:
 				reaches[reach] = true
 			else:
@@ -613,10 +628,10 @@ func _test_the_real_sweep_keeps_roof_furniture_off_every_lip(t: TestRunner) -> v
 			"the sweep met a unit on the extension of a roof too shallow on its own (%d)"
 			% on_shallow_extension)
 
-## How many things stand on the ground floor in `bay`: a window, a door, a shop, a portico.
+## How many things stand on the ground floor in `bay`: a window, a door, a shop, a public building's way in.
 static func _things_in(front: FrontReads, bay: int) -> int:
 	var here := int(front.windows().has(Vector2i(bay, 0))) + int(front.doors().has(bay))
-	for first: int in front.shops().keys() + front.porticos().keys():
+	for first: int in front.shops().keys() + front.public_ways_in().keys():
 		here += int(bay == first or bay == first + 1)
 	return here
 
@@ -625,7 +640,7 @@ static func _things_in(front: FrontReads, bay: int) -> int:
 ## `covered_ground_cols()` off `CityMap.home_block_coordinate()`, `map.home_tile_rect()` and `map.is_walkable()`,
 ## rather than a fixture set directly: a covered bay has nothing on its ground floor and its windows on the floors
 ## over the roof before it, a wall at an alley has nothing on its ground floor either and plain windows over it, a house of
-## any height with any other bay in the open has a way in, and her building has a window in every bay her door is not in.
+## any height with any other bay in the open has a way in, no two public buildings of a city wear the same front, and her building has a window in every bay her door is not in.
 func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> void:
 	var met := {}
 	for i in SWEEP_SEEDS:
@@ -639,10 +654,13 @@ func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> 
 		var courtyards := _courtyard_lots(map)
 		var standing := _by_north_tile(city.buildings())
 		var wrong: Array[String] = []
+		var looks: Array[String] = []
 		for building: Building in city.buildings():
 			var front := _front_of(fronts, building)
 			if building.is_a_front_yard():
 				continue
+			if not front.public_ways_in().is_empty():
+				looks.append(_over_the_way_in(front))
 			_check_the_facade(t, building, front, map.city_seed(), met)
 			if building.is_power_station():
 				continue
@@ -653,12 +671,26 @@ func _test_a_real_sweep_of_cities_puts_everything_in_the_open(t: TestRunner) -> 
 				wrong.append_array(_faults_of_a_front(building, front, map, standing, courtyards, met))
 		t.check(wrong.is_empty(), "seed %d: every front has its things in the open (%d faults, first %s)"
 				% [map.city_seed(), wrong.size(), wrong.slice(0, 3)])
+		for look in looks:
+			_count(met, "public")
+			_count(met, "in stone" if look.begins_with("entrance_") else "with a portico")
+			t.check(looks.count(look) == 1,
+					"seed %d: no two public buildings are alike (%s)" % [map.city_seed(), looks])
 		city.free()
-	for kind: String in ["windows", "tall", "door", "shops", "standing out", "covered", "roof units", "her door",
+	for kind: String in ["public", "in stone", "with a portico", "windows", "tall", "door", "shops", "standing out", "covered", "roof units", "her door",
 			"low way in", "high way in",
 			"covered bays", "windows over a roof", "wholly covered",
 			"bays at an alley", "windows over an alley"]:
 		t.check(met.get(kind, 0) > 0, "the sweep met %s (%d)" % [kind, met.get(kind, 0)])
+
+## What whoever stands before a public building tells it from another by: its entrance, or the relief over its portico; on
+## one floor, which has no relief, what stands on its ledge.
+static func _over_the_way_in(front: FrontReads) -> String:
+	for sign_of: String in ["entrance_", "over_portico_", "gargoyle", "head_", "lion"]:
+		var found := front.parts_named([sign_of])
+		if not found.is_empty():
+			return String(found[0].name)
+	return "portico"
 
 static func _count(met: Dictionary, kind: String) -> void:
 	met[kind] = met.get(kind, 0) + 1
@@ -734,7 +766,7 @@ func _faults_of_a_front(building: Building, front: FrontReads, map: CityMap, sta
 				_count(met, "windows over a roof")
 			if shows != (level * FrontGrid.FLOOR_TILES >= from):
 				wrong.append("%s bay %d floor %d behind a roof up to row %d" % [building.lot_rect(), bay, level, from])
-	var ways_in := front.doors().size() + front.shops().size() + front.porticos().size()
+	var ways_in := front.doors().size() + front.shops().size() + front.public_ways_in().size()
 	if open == 0:
 		_count(met, "wholly covered" if cover.has(true) else "none before it")
 		if ways_in > 0:

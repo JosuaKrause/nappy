@@ -110,15 +110,15 @@ size, `--up-the-screen` (`docs/ARCHITECTURE.md`, "A setting a run is started on"
 
 **The city's fixtures are one object's, `CityFixtures`**: the map lays it once, when the city is
 finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
-that is no city). It holds a `Fixture` for each, the street trees and the lamps at the crossings (a precinct's posts are in the
-map's own record and the main road's traffic lights are drawn by the city, where `TrafficSignals.heads()` says), and answers the ones of a kind, the tiles
+that is no city). It holds a `Fixture` for each, the street trees, the lamps at the crossings, and the main road's traffic lights
+(which stand where `TrafficSignals.heads()` says) and lights for people on foot (a precinct's posts are in the map's own record), and answers the ones of a kind, the tiles
 the day is refused for them, whether a body reaches over a lamp's foot, whether a piece of ground may stand beside them, what a picture hides, the tiles the walkers go round, how far a figure steps aside, the streets that have one and the one nearest a place. Where a thing stands is decided by its
 placer (`StreetTrees`, `StreetFixturePlan`, `StreetSpots`), which only that object asks; the city's drawing, the closures, the seals, the
 masts' sites and the ground a row is offered all ask the map's fixtures. **A lamp stands in a junction's box, which is no
 street's ground**: its `Fixture` says it is on no street (`Fixture.is_on_a_street()`), so no street is counted as having one.
 
 **Every other street fixture has its place too, and the game lays none of them** (`FixtureKinds.laid()` names the kinds it
-lays): the lights for people on foot, a lamp on each sidewalk of each block of the main road, the lamps along the sides and
+lays): a lamp on each sidewalk of each block of the main road, the lamps along the sides and
 the **spots**, where hydrants, mailboxes, newspaper boxes, bicycle stands and bins stand. A side, one sidewalk of a street
 between two crossings (`StreetSide`), has one spot at most, its third and fourth tile from one end; none is on her own
 street, the main road, a precinct, a lesson's street of the first two days, a side with a tree or within a tile of an alley or
@@ -2853,7 +2853,8 @@ which must not say *"at a zebra"* on a street that has none.
   (`Tuning.signal_amber_seconds()`): as long as the slowest car takes to drive the last distance it can
   stop in, the box along the main road and the front half of its own body, the half that kills. That
   is 2.4 s on a box of 240px and 2.8 s on one of 288.
-- **Four heads per junction, each beside the carriageway it stops.** From directly above a head has
+- **Up to four heads per junction, each beside the carriageway it stops**, and none where the city has no
+  sidewalk under it. From directly above a head has
   no face to point with, so *where it stands* is what says which road it is talking about — and
   what you can see of it says the rest. The head facing down the screen is drawn face-on with its
   lamp, the two facing across it are drawn edge-on with the lamp as a cone under the visor, and the
@@ -3098,9 +3099,25 @@ Top-down camera with a fake vertical extrusion:
   - **A shop takes two bays** and stands on every complete pair of a `COMMERCIAL` front. Each front samples the kinds of goods
     in seeded, shuffled groups, each once before any repeats, and keeps its order for the run; it is under an awning or under a
     board with lamps, and shut or boarded up as the city degrades.
-  - **A public building has a portico over two bays**, with no window on the floor its gable reaches into, where
-    a relief is carved over it, one of three by the building's own roll (`Building._relief()`): no wall over a portico is bare
-    (inbox #2674).
+  - **A public building wears one of seven fronts** (`PublicFront.Look`), and no two of a city are alike to whoever stands
+    before them, by the carving over the portico or by the entrance (`PublicFront.are_alike()`): the city deals each a look the fewest are
+    like so far (`PublicFront.dealt()`, handed over by `Building.wear()`). What is rolled within a look is the building's own.
+    - **Four have a portico** over two bays, with no window on the floor its gable reaches into, where a relief is carved: no wall over
+      a portico is bare (inbox #2674). One has that alone, under any of the three reliefs. The others are the carved sets: the ox's skull
+      with giant heads on piers beside it; an eagle, with a notched edge round the whole roof and crouched eagles on it that look
+      outward; and a lion between wreaths, with lions along the ledge.
+    - **Three have an entrance of stone** that joins the window over it, in the portico's place: under a broken pediment with a vase, framed by
+      columns, or a woman's face with a balcony over it. Four in five of them have smooth stone on the ground floor, a few of three
+      floors on two (inbox #2650: "typically goes only one floor"), with a cornice or a balustrade where the brick begins. Some have stones at the
+      corners, stone round their windows, and a relief: horns of plenty over a window and never over the way in (inbox #2649), or a
+      winged figure.
+    - **A window in heavy stone, or beside a corner's, keeps to its opening**: no flowers, machine, balcony or boards. It breaks as others do, and
+      when the house burns it burns in loops of its own, as an entrance's doorway does, and the stone stays whole.
+    - **Where a front does not fit it is not dealt** (`PublicFront.fits()`): an entrance needs two floors, the notched edge a roof that ends at
+      one height all round. A big building over two blocks is no public building and wears a house's front, and the power station has one of its own.
+    - **Between two teeth of the notched edge one sees the ground behind the house.** Over a sidewalk the teeth end where another roof
+      does, so the roof ends 8 px earlier (`CityKit.NOTCHES_OVER_THE_ROOF`); over a road or any other ground the roof ends with its lot, as
+      another does, and the teeth stand those 8 px past it, since no ground is drawn under a building.
   - **One house in three or so carries a fire escape** (`FIRE_ESCAPE_SHARE`), on a `RESIDENTIAL` front of two floors or more: over two bays, a landing on
     every floor line over the ground floor, each with its flight, and a ladder from the top one to the roof. The lowest
     ends over the sidewalk, and nothing comes down to it. A landing has a flower pot by its own roll. A wide front may carry a second, a
@@ -3331,6 +3348,21 @@ Top-down camera with a fake vertical extrusion:
   found to reach (`tests/probes/spotted_moose_task_lamps.gd` asks it of every city it sweeps).
   **Two rows may**: a protest and a firefight, people in ranks from curb to curb of a crossing
   (`EventDef.stands_in_ranks()`), reach onto its corners, and a lamp may stand among them. A scene recipe's own ground has none.
+- **A crossing of the main road has up to eight poles**: up to four traffic lights (none where there is no
+  sidewalk under one) and four **lights for people on foot** (`WalkLight`), one at each end of the two walks
+  over the main road, 6px behind both roads and turned toward whoever
+  comes over the main road to it, 54px high against the traffic light's 72. The figure is green while the walk is open
+  (`TrafficSignals.walk_is_open()`), which is while the side street has its green, and red otherwise. **It turns red with
+  that green and not when the cars go**: through the side street's amber the main road's cars still stand, and red says
+  *do not set out*, while whoever set out on the green has the amber to get over. The red figure is above the green one,
+  so its place tells it apart as well as its color. **The lit lamp glows**: its lens stands out under a short hood, so
+  that it is seen from the side, and a soft light of its own color lies a px or two round it, over the housing and the
+  air beside, which the day's light does not dim (`LampShine`); it lights neither the ground nor anybody. **With the
+  power out neither figure is lit and nothing glows**, and the glass of a lamp that is off, on these and on the traffic
+  lights, is near black and of no hue. **The crowd's walkers read
+  no light** and go over on red. Neither kind of pole has a body, each casts the long shadow of its own shape and is
+  drawn again only when its lamp changes, and the day keeps its bodies off their feet and its rows off their tiles as
+  it does for a lamp.
 - Everything is `y_sort_enabled`, so the player passes behind and in front of props
   correctly. **A building is one of them: it stands whole, walls and roof, in the city's y-sorted
   `Entities` at the south edge of its lot**, the origin of `Building`. Its mass extends a whole block
