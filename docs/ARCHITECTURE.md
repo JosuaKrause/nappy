@@ -96,6 +96,7 @@ src/
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
 	                        through the scenery drawer
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,
+	  turn_here_watcher.gd (day 1's bend),
 	  seen_thing_watcher.gd (a thing to avoid on her sidewalk),
 	  way_to_park_watcher.gd, chalk_mark_watcher.gd,
 	  walk_through_hut_watcher.gd   the watchers, in the order they win in
@@ -259,8 +260,9 @@ src/
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
 	archway_tint_end.gd   where a street's yellow stops at a courtyard's archway, a trial the route
 	                      tree's tint question asks
-	calm_edge.gd          the edge of one calm area: every cell outside it that touches it, and the
-	                      cells of the edge beside a junction's box, where a route steps off to it
+	calm_edge.gd          the edge of one calm area, laid once by the map (`CityMap.calm_edge()`): the
+	                      ground outside that touches it, its ways in, and where a route that comes
+	                      to a junction ends
 	tutorial_walks.gd     the run's two tutorial routes, each built once with its own lessons
 	tutorial_route.gd     one walk's tutorial route (day 1's, or day 2's), read off the ground the
 	                      generator laid: its lesson streets, the streets it leaves open, the side
@@ -350,6 +352,9 @@ src/
 	  vehicle_door.gd       the door somebody gets out of a vehicle through: which, which picture of it
 	                        shows, when he is outside, where he stands and when it is shut again; the
 	                        vehicles' installs ask it, and the game not yet
+	  vehicle_kit.gd        the vehicles at real size, one row each: its pictures, the page they are on,
+	                        where its doors and the person inside lie on it, and how a modelled
+	                        vehicle's pictures are named; the vehicles' installs read it
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements

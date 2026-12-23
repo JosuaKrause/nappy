@@ -50,9 +50,8 @@ Flower beds stop her, as spotted-moose's plan gives them a body.
 | 2 | **P2, paths and playground** (`ParkLayout`), written from the start for ways in handed to it, a middle, corners and a larger sand | 19a | #2637, the player's pick |
 | 3 | **P3, benches, trees, people**, with beds, bins and lamps | 19b without gateposts, 19c, 19d, 19e | 1, 2 |
 | 4 | **P4, bodies** | plush-badger's parks | 3 |
-| 5 | **The edge of a park says its ways in**; nothing changes in play. Can start today, beside the others | feathery-hawk 2 | nothing |
 | 6 | **The sizes**: the plan for two by two and the larger city | tiny-finch | the new streets, the player on the long shapes |
-| 7 | **The hedge stands**, switched off, with gateposts; what is inside keeps off the ways in | feathery-hawk 3 and 5, the gateposts of 19b | 2, 5, 6 |
+| 7 | **The hedge stands**, switched off, with gateposts; what is inside keeps off the ways in | feathery-hawk 3 and 5, the gateposts of 19b | 2, 6 |
 | 8 | **Routes end at a way in; her thought at a closed side** | feathery-hawk 4 and 7 | 7 |
 | 9 | **Large parks and hedges switched on together** | feathery-hawk 8, tiny-finch | 4, 8 |
 | 10 | **P5, quiet squares and woods**, with the low hedge | | 3, 9 |

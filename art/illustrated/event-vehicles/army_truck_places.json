@@ -1,0 +1,47 @@
+{
+ "canvas": {
+  "east": [
+   176,
+   96
+  ],
+  "south-east": [
+   172,
+   168
+  ],
+  "south": [
+   66,
+   176
+  ],
+  "south-west": [
+   172,
+   168
+  ],
+  "west": [
+   176,
+   96
+  ],
+  "north-west": [
+   172,
+   168
+  ],
+  "north": [
+   66,
+   176
+  ],
+  "north-east": [
+   172,
+   168
+  ]
+ },
+ "empty rows": {
+  "east": 0,
+  "south-east": 2,
+  "south": 2,
+  "south-west": 2,
+  "west": 0,
+  "north-west": 2,
+  "north": 2,
+  "north-east": 2
+ },
+ "overlays": {}
+}

@@ -1373,7 +1373,8 @@ func _note_the_trap(who: String, at: Vector2, her: Vector2, arrival: SpawnSiting
 ## enough — and at a front door with no start across the street, where the building stands straight
 ## above her (`tests/probes/grassy_goose_target_traps.gd` measures how often), **he comes along her
 ## own street**, straight left or right just out of sight. Only when neither has a clear run does the
-## first legal start of all of them stand in, and then he may never reach her.
+## first legal start of all of them stand in, and then he cannot come straight at her: held, he gives
+## up after about a second unless a short way round is in her view (`EventPursuit`).
 ##
 ## **He arrives chasing** (`PursuitSpec.Start.ARRIVES_CHASING`, amendment 7 of M226), so from
 ## any start here walking straight away is caught within his long `Tuning.PURSUIT_TIME` cap, as

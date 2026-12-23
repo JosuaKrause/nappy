@@ -290,10 +290,10 @@ func _search(start: Vector2i, mover: Mover, avoid: Rect2i, arrived: Callable,
 				queue.append(next)
 	return PackedVector2Array()
 
-## **A way for `mover` to follow somebody round the buildings between them** (`ChaseWay`), seeing
-## along `sight`: made once by a pursuer that walks round buildings to her (the roadblock's posted
-## guard, from the start; day 13's task guard, when he is set on her from a city away), and kept by
-## it.
+## **A way for `mover` to follow somebody round what stands between them** (`ChaseWay`), seeing
+## along `sight`: made once by a chaser that needs one (the roadblock's posted guard, from the start;
+## day 13's task guard, when he is set on her from a city away; any other, when something shut first
+## holds him), and kept by it.
 func way_to(mover: Mover, sight: Mover) -> ChaseWay:
 	return ChaseWay.new(self, mover, sight)
 
@@ -313,8 +313,9 @@ const REACH_STEP := Tuning.TILE_SIZE / 8.0
 ## one coming round it.
 ##
 ## **The straight chase is the one a start is sited for.** Every pursuer sent at her from a start
-## chases straight; only the roadblock's posted guard and day 13's task guard walk round buildings
-## (`way_to()`), and both are in the world already when they come for her, so no start is sited for
+## chases straight. Ways round (`way_to()`) come later: a chaser something shut holds takes a short one
+## (`EventPursuit`), and the roadblock's posted guard and day 13's task guard walk round buildings
+## however far it is, both in the world already when they come for her, so no start is sited for
 ## their way.
 func reaches(from: Vector2, to: Vector2, mover: Mover, limit: float,
 		avoid := Callable()) -> bool:
