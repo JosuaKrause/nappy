@@ -89,9 +89,6 @@ var _no_title_requested := false
 var _touch_forced := false
 ## `--steady-camera`: her camera looks from the tick's own place (`Stroller.use_a_steady_camera()`).
 var _steady_camera_forced := false
-## `--look-ahead-up`: how much further her view leads straight up the screen, or -1 for the game's own
-## (`Stroller.use_look_ahead_up()`).
-var _look_ahead_up := -1.0
 ## `--web`: the quit question answers as the web export does (`QuitOption.available()`).
 var _web_preview := false
 
@@ -215,7 +212,6 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._no_title_requested = flags.no_title_requested()
 	config._touch_forced = flags.touch_forced()
 	config._steady_camera_forced = flags.steady_camera_forced()
-	config._look_ahead_up = flags.look_ahead_up_override()
 	config._web_preview = flags.web_preview()
 
 	config._spawn_target = flags.spawn_target()
@@ -376,11 +372,6 @@ func forces_touch() -> bool:
 ## `main` answers the question with the platform (no screen drawn) and this.
 func forces_steady_camera() -> bool:
 	return _steady_camera_forced
-
-## How much further her view leads straight up the screen in this run, in px (`--look-ahead-up`), or
-## -1.0 where it was not given and the game's own holds.
-func look_ahead_up() -> float:
-	return _look_ahead_up
 
 ## Whether `--web` previews the web shape from a desktop debug build.
 func previews_the_web() -> bool:

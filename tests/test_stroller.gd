@@ -638,30 +638,23 @@ func _test_her_camera_leads_her_less_along_the_screens_up_down_axis(t: TestRunne
 ## **Something coming down the screen at her is whole in the picture as far off as something coming up
 ## at her**: a figure stands upward from its feet, so the camera leads her up the screen further than
 ## down by at least what the man with the dog stands above his feet, less what he draws below them.
-## Handed no further reach (`--look-ahead-up 0`), it leads her as far up as down.
 func _test_her_camera_leads_her_further_up_by_a_figures_height(t: TestRunner) -> void:
 	var box := EventFootprints.drawn_box_of(Shipped.rows().by_id("dog_walker"), true)
 	var height := -box.position.y - box.end.y
-	for handed: bool in [false, true]:
-		var rig := _rig(t)
-		var camera := rig.get_node("Camera2D") as Camera2D
-		camera.make_current()
-		if handed:
-			rig.use_look_ahead_up(0.0)
-		var lead := {}
-		for way: Vector2 in [Vector2.UP, Vector2.DOWN]:
-			rig.reset_at(Vector2(2000.0, 2000.0), way)
-			_steer(way)
-			await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
-			lead[way] = camera.offset.dot(way)
-			_steer(Vector2.ZERO)
-		var further: float = float(lead[Vector2.UP]) - float(lead[Vector2.DOWN])
-		if handed:
-			t.close_to(further, 0.0, "handed no further reach, she is led as far up as down", 0.1)
-		else:
-			t.check(height > 0.0 and further >= height - 0.1,
-					"she is led %.1f px further up than down, a figure standing %.1f px" % [further, height])
-		rig.free()
+	var rig := _rig(t)
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	var lead := {}
+	for way: Vector2 in [Vector2.UP, Vector2.DOWN]:
+		rig.reset_at(Vector2(2000.0, 2000.0), way)
+		_steer(way)
+		await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+		lead[way] = camera.offset.dot(way)
+		_steer(Vector2.ZERO)
+	var further: float = float(lead[Vector2.UP]) - float(lead[Vector2.DOWN])
+	t.check(height > 0.0 and further >= height - 0.1,
+			"she is led %.1f px further up than down, a figure standing %.1f px" % [further, height])
+	rig.free()
 
 ## **The view stays centred on her while she stands at the start of a day**: put down facing south
 ## (`reset_at()`, as the day does from its third on), with nothing pressed, the camera's look-ahead

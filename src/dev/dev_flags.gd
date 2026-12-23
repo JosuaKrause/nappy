@@ -80,7 +80,6 @@ extends RefCounted
 ##   --tap           2
 ##   --touch         0
 ##   --steady-camera 0
-##   --look-ahead-up 1
 ##   --web           0
 ##   --title         0
 ##   --no-title      0
@@ -993,20 +992,6 @@ func touch_forced() -> bool:
 ## one a screen draws (`Stroller.use_a_steady_camera()`), so a window shows what a headless run plays.
 func steady_camera_forced() -> bool:
 	return "--steady-camera" in active_args()
-
-## `--look-ahead-up <px>`: how much further her view leads straight up the screen than the look-ahead
-## (`Stroller.CAMERA_LOOK_AHEAD_UP`), so the two can be played against each other; 0 leads her up no
-## further than down. `-1.0` is "not given"; anything that is not a number from 0 refuses the flag.
-func look_ahead_up_override() -> float:
-	var args := active_args()
-	var index := args.find("--look-ahead-up")
-	if index == -1 or index + 1 >= args.size():
-		return -1.0
-	var raw := args[index + 1]
-	if not raw.is_valid_float() or float(raw) < 0.0:
-		push_warning("--look-ahead-up: '%s' is not a number from 0, ignoring the flag" % raw)
-		return -1.0
-	return float(raw)
 
 ## `--web` answers the quit question as the web export does (`QuitOption.available()`) on a debug
 ## build, so the hidden-`Q` shape can be looked at without exporting. It changes what a screen

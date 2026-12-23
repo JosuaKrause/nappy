@@ -1228,6 +1228,12 @@ which is how a hundred cars read as a street you can ignore. The licence for spe
 locally is that continuity of a car you cannot see is unobservable, so it is free to give away, and
 density where somebody is looking is not.
 
+**The camera leads her the way she walks, and further up the screen than down it** by a grown
+figure's height (`Stroller.lead_for()`). A figure stands upward from its feet, so what comes down the
+screen at her is whole in the picture that much later than what comes up it; with the further reach
+the two are seen whole equally far off. The further reach eases in more slowly than the rest of the
+lead, so a turn up the screen stays soft.
+
 **The crowd is a field.** `CrowdField` is a `CROWD_FIELD_RADIUS` box centred on the player.
 Agents that pass the edge they are heading for — or fall further behind the edge they came in
 at than the entry band is deep, or end up on a street the box no longer reaches — are recycled

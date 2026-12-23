@@ -34,7 +34,6 @@ const CAMERA_LOOK_AHEAD := 46.0
 ## at her is whole in the picture that much later than something coming up at her. With this the two
 ## are whole in the picture equally far off (*inbox #2688 in azure-sparrow, the player: "up or down
 ## shouldn't really matter, no?"*). Turned part of the way up, the share is `_share_up()`'s.
-## `--look-ahead-up` tries another (`use_look_ahead_up()`).
 const CAMERA_LOOK_AHEAD_UP := 42.0
 ## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second).
 const CAMERA_LOOK_AHEAD_EASE := 3.0
@@ -1117,16 +1116,9 @@ func _lead() -> Vector2:
 
 ## The further reach up the screen she is owed now, in px; nothing before her first step, as `_lead()`.
 func _up_reach() -> float:
-	return _look_ahead_up * _share_up(_facing) if _has_stepped else 0.0
+	return CAMERA_LOOK_AHEAD_UP * _share_up(_facing) if _has_stepped else 0.0
 
-## Hands in how much further her view leads straight up the screen, in px, in place of
-## `CAMERA_LOOK_AHEAD_UP` (`--look-ahead-up`). Where things may be placed is worked out with the
-## constant, so a larger one is for looking at.
-func use_look_ahead_up(px: float) -> void:
-	_look_ahead_up = px
-
-## The further reach up the screen this run has, and the part of it eased in so far.
-var _look_ahead_up := CAMERA_LOOK_AHEAD_UP
+## The part of the further reach up the screen eased in so far, in px.
 var _up_reach_now := 0.0
 
 ## **Shakes her view a little for an explosion landing `share` of its full strength on her** (0

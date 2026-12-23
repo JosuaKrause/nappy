@@ -1,10 +1,10 @@
 extends RefCounted
-## Measurement probe for the trial of a picture that reaches further ahead when she walks up (the
-## entry sandy-quail): how far her camera sees ahead of her walking up, down and across, how fast
-## the view moves at a turn, and how far the drawing of something coming at her stands above and
-## below its feet. Not a suite; it asserts nothing and runs only by name:
+## Measurement probe for how far her picture reaches ahead of her (the entry sandy-quail): how far
+## her camera sees ahead of her walking up, down and across, how fast the view moves at a turn, and
+## how far the drawing of something coming at her stands above and below its feet. Not a suite; it
+## asserts nothing and runs only by name:
 ##
-##     tools/test.sh probes/trial_sandy_quail_view_reach.gd
+##     tools/test.sh probes/sandy_quail_view_reach.gd
 ##
 ## A `REACH` line is one walk or run of the real `Stroller` and its camera: the distance from her
 ## feet to the picture's edge ahead of her once the camera has settled, and the lag the smoothing
@@ -19,19 +19,14 @@ const TICKS := 150
 
 func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
-	for up: float in [0.0, Stroller.CAMERA_LOOK_AHEAD_UP]:
-		print("LEAD UP %.0f px" % up)
-		for running: bool in [false, true]:
-			for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.RIGHT]:
-				await _walk(t, way, running, up)
-		for turn: Array in [[Vector2.RIGHT, Vector2.UP], [Vector2.DOWN, Vector2.UP]]:
-			var from: Vector2 = turn[0]
-			var to: Vector2 = turn[1]
-			await _turn(t, from, to, up)
-	for turn: Array in [[Vector2.RIGHT, Vector2.DOWN], [Vector2.RIGHT, Vector2.LEFT]]:
+	for running: bool in [false, true]:
+		for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.RIGHT]:
+			await _walk(t, way, running)
+	for turn: Array in [[Vector2.RIGHT, Vector2.UP], [Vector2.DOWN, Vector2.UP],
+			[Vector2.RIGHT, Vector2.DOWN], [Vector2.RIGHT, Vector2.LEFT]]:
 		var from: Vector2 = turn[0]
 		var to: Vector2 = turn[1]
-		await _turn(t, from, to, Stroller.CAMERA_LOOK_AHEAD_UP)
+		await _turn(t, from, to)
 	for id in ROWS:
 		for way: Vector2 in [Vector2.DOWN, Vector2.UP]:
 			_box(id, way)
@@ -55,9 +50,8 @@ func _press(way: Vector2, running: bool) -> void:
 	else:
 		Input.action_release("run")
 
-func _walk(t: TestRunner, way: Vector2, running: bool, up: float) -> void:
+func _walk(t: TestRunner, way: Vector2, running: bool) -> void:
 	var stroller := _rig(t)
-	stroller.use_look_ahead_up(up)
 	_press(way, running)
 	for i in TICKS:
 		await t.get_tree().physics_frame
@@ -85,9 +79,8 @@ func _walk(t: TestRunner, way: Vector2, running: bool, up: float) -> void:
 	_press(Vector2.ZERO, false)
 	stroller.free()
 
-func _turn(t: TestRunner, from: Vector2, to: Vector2, up: float) -> void:
+func _turn(t: TestRunner, from: Vector2, to: Vector2) -> void:
 	var stroller := _rig(t)
-	stroller.use_look_ahead_up(up)
 	_press(from, false)
 	for i in TICKS:
 		await t.get_tree().physics_frame

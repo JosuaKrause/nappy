@@ -1,8 +1,8 @@
-# The picture reaches further ahead when she walks up (sandy-quail, a trial)
+# The picture reaches further ahead when she walks up (sandy-quail)
 
 **Why.** A figure stands upward from its feet, so something coming down the screen at her is whole in
-the picture later than something coming up at her. The trial leads her view 42 px further straight
-up, for the player to judge by eye.
+the picture later than something coming up at her. Her view leads 42 px further straight up, and
+these are what the player judged it from: "today" is the picture without that further reach.
 
 **Source.** Commit `18be5d9ad3d1c6de340b6361e2f710c99f5a6af9` (the pull request's `refs/pull/N/head`
 holds it). Recorded with `tools/record.sh`, frame-locked, on a D3D12 display.
@@ -13,7 +13,8 @@ holds it). Recorded with `tools/record.sh`, frame-locked, on a D3D12 display.
 | `from-above-still.png` | The same moment of a walk up with a walker coming down at her: today only their feet are in the picture, with the longer lead the whole figure is. |
 | `walk.json`, `from-above.json` | The two scene recipes. |
 
-**How.** Each recipe recorded twice, the second time with the flag:
+**How.** Each recipe recorded twice at the source commit, the second time with that commit's
+`--look-ahead-up 0`:
 
 ```sh
 tools/record.sh --out with.mp4 -- --recipe docs/evidence/sandy-quail-look-ahead-up-2026-12-23/walk.json
@@ -33,7 +34,7 @@ the views differ. The still's walker is placed, not met.
 
 Seconds from a walker coming straight at her being whole in the picture to reaching her, she walking
 at it, the camera settled: the picture's edge ahead of her feet (from the windowed probe
-`tests/probes/trial_sandy_quail_view_reach.gd`), less the 42 px a figure stands above its feet where
+`tests/probes/sandy_quail_view_reach.gd`), less the 42 px a figure stands above its feet where
 it comes from above, over her speed and the walker's 32 px/s.
 
 | Her pace | Up today | Down today | Up with the longer lead |
