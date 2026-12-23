@@ -15,7 +15,9 @@ extends RefCounted
 ## **Checked before it is accepted, never thinned out afterwards**: a figure stands only where the room
 ## it keeps (`ROOM_FOR`) is clear of every picture already standing in the park (its trees, its swing
 ## frame) and of every other figure's room, and stays on the park's open ground; a grown-up's feet stand
-## on the grass and a child's on the playground's sand. A spot that fails is rolled again, a bounded
+## on the grass and a child's on the playground's sand. **A bench stands beside a path**, the open place or the playground, its
+## front to it and never on it *(inbox #2672 in round-heron: "park benches and playgrounds should go next to paths")*: where
+## one may stand is the park's layout's to say (`ParkLayout.bench_places()`), and who finds none free is not there. A spot that fails is rolled again, a bounded
 ## number of times, and a park too full of trees for every figure it is owed holds fewer.
 ##
 ## Pure: handed the map, the block, its layout and what already stands in it, it answers where each
@@ -42,6 +44,8 @@ const SAND_INSET := 6.0
 ## The room a figure's picture keeps from every other picture in the park, in px each way, so no
 ## two read as one shape.
 const ROOM := 4.0
+## The grass between one bench and the next, in px, so that two do not read as one long one.
+const BETWEEN_BENCHES := 40.0
 ## How many spots are rolled for each figure a park is owed before it makes do with fewer.
 const TRIES := 12
 
@@ -103,26 +107,20 @@ static func bench_at(at: Vector2) -> Rect2:
 static func pictures_round(map: CityMap, layout: BlockLayout, trees: Array[ParkTrees.Planted]) -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	if layout.has_playground():
-		found.append(Sprites.standing_rect(swing_at(map, layout), Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))))
+		found.append(Sprites.standing_rect(map.swing_position(layout.playground_rect()), Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))))
 	for tree in trees:
 		found.append(Sprites.standing_rect(tree.at(), TreePictures.drawn_size(tree.variant(), tree.scale())))
 	return found
 
-## Where the swing frame of the playground of `layout` stands.
-static func swing_at(map: CityMap, layout: BlockLayout) -> Vector2:
-	var sand := map.tile_rect_to_world(layout.playground_rect())
-	return Vector2(sand.get_center().x, sand.end.y - 8.0)
-
 ## **The people of the park on `block`**, laid out as `layout` carves it on `map`, kept clear of
 ## `standing`, the pictures the park already stands (its trees and its swing frame, each the
 ## ground it is drawn over): the grown-ups first, on the grass, then the children on the
-## playground's sand where it has one. No bench stands on any of `no_bench_on`, the gravel of the park's paths, which the paths
-## themselves keep off the benches of every day that keeps no ground for anything else. The same answer for the same city every time it is asked.
+## playground's sand where it has one. The same answer for the same city every time it is asked.
 ##
 ## **Who they are and the way they face move nobody**: both are worked out from the place, after it is found
 ## and on no stream of the city's, so where people are and in which coat is what the placing alone decides.
 static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
-		standing: Array[Rect2], no_bench_on: Array[Rect2] = []) -> Array[Placed]:
+		standing: Array[Rect2]) -> Array[Placed]:
 	var found: Array[Placed] = []
 	if not layout or not layout.has_open_ground():
 		return found
@@ -140,15 +138,27 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		off_the_sand.append(map.tile_rect_to_world(layout.playground_rect()))
 	var grass := park.grow(-EDGE_INSET)
 	var adults := roundi(ADULTS_PER_BLOCK * lots)
+	var bench_places := map.park_layout(block).bench_places(ROOM_FOR[Pose.SITTING])
+	var benches: Array[Rect2] = []
 	var spots: Array[Vector2] = []
 	var coats: Array[Color] = []
 	var poses: Array[Pose] = []
 	var tries := 0
 	while spots.size() < adults and tries < adults * TRIES:
 		tries += 1
-		var pose := Pose.SITTING if rng.randf() < SITTING_SHARE else Pose.STANDING
+		# Whoever comes first sits, while every place beside the paths is still free, so that a small park has its bench.
+		var pose := Pose.SITTING if rng.randf() < SITTING_SHARE or tries == 1 else Pose.STANDING
 		var at := Vector2(rng.randf_range(grass.position.x, grass.end.x),
 				rng.randf_range(grass.position.y, grass.end.y))
+		if pose == Pose.SITTING:
+			var free := bench_places.filter(func(place: Vector2) -> bool:
+					var bench := bench_at(place)
+					return grass.has_point(place) and not _crowds(bench, taken) and not benches.any(func(other: Rect2) -> bool:
+							return other.grow(BETWEEN_BENCHES).intersects(bench)))
+			var pick := rng.randf()
+			if free.is_empty():
+				continue
+			at = free[int(pick * free.size())]
 		var coat := _coat(rng)
 		# One number of the stream goes unused, so that everybody after this one is where they are.
 		rng.randf()
@@ -159,8 +169,8 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 		var rect := _room_at(pose, at)
 		if not park.encloses(rect) or _crowds(rect, taken) or _crowds(rect, off_the_sand):
 			continue
-		if pose == Pose.SITTING and no_bench_on.any(func(gravel: Rect2) -> bool: return gravel.intersects(rect)):
-			continue
+		if pose == Pose.SITTING:
+			benches.append(rect)
 		taken.append(rect)
 		spots.append(at)
 		coats.append(coat)

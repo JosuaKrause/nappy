@@ -96,8 +96,8 @@ static func _on_the_lawns(def: EventDef, context: DawnContext) -> Array[EventPla
 	return planned
 
 ## **The tiles of `calm_ground` a group may stand on**, in the map's order: park grass that is open
-## ground (`CityMap.is_open()`, which leaves out a statue's or a fountain's footing), so neither a
-## playground nor a path, `SQUIRRELS_INSET_TILES` inside every edge of the calm ground, or where
+## ground (`CityMap.is_open()`, which leaves out a statue's or a fountain's footing), so no
+## playground, `SQUIRRELS_INSET_TILES` inside every edge of the calm ground, or where
 ## that leaves no grass, one tile less at a time down to `least` (the inset itself for a park with no
 ## fallback).
 static func _lawn_of(map: CityMap, calm_ground: Rect2i, least: int) -> Array[Vector2i]:

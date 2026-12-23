@@ -79,11 +79,9 @@ var _map: CityMap
 var _lattice: StreetLattice
 var _up: StreetSection
 var _across: StreetSection
-## What lies in each park of today's city, by the block its lot is anchored at. **Worked out when this is made**, at dawn: a
-## park's paths are searched for, and a region of the ground is prepared in play, within a small part of a frame.
+## What lies in each park of today's city, by the block its lot is anchored at. **Worked out when this is made**, at dawn,
+## since a region of the ground is prepared in play, within a small part of a frame.
 var _parks: Dictionary = {}
-## The paths of each of those parks, by the same block.
-var _paths: Dictionary = {}
 ## What was worked out so far, by junction, and by the street running up and the street running across beside a block.
 var _junctions: Dictionary = {}
 var _streets_up: Dictionary = {}
@@ -98,10 +96,6 @@ func _init(map: CityMap) -> void:
 		var layout := _map.layout_of(block)
 		if layout != null and layout.has_open_ground() and _has_grass(layout.open_ground()):
 			_parks[block] = _park(block, layout)
-
-## The ground the gravel of the park anchored at block `anchor` lies on, empty where it has none today.
-func gravel_of(anchor: Vector2i) -> Array[Rect2]:
-	return (_paths[anchor] as ParkPaths).ground() if _paths.has(anchor) else [] as Array[Rect2]
 
 ## Whether any of `tiles` is a park's grass today.
 func _has_grass(tiles: Rect2i) -> bool:
@@ -490,15 +484,14 @@ func _her_steps() -> Array[Lying]:
 	return [_whole(&"her_steps", Vector2(floorf(ground.get_center().x - size.x * 0.5), ground.end.y - size.y),
 			GroundTiles.SIDEWALK)]
 
-## The park of the lot anchored at block `anchor`, carved as `layout`: a low stone round the lawn, and its paths (`ParkPaths`), the round place
+## The park of the lot anchored at block `anchor`, carved as `layout`: a low stone round the lawn, and its paths (`ParkLayout`), the round place
 ## where they meet drawn over them and opened where one leaves it, and at last the stones where a path comes out.
 func _park(anchor: Vector2i, layout: BlockLayout) -> Array[Lying]:
 	var found: Array[Lying] = []
 	var lawn := _map.tile_rect_to_world(layout.open_ground())
 	for side in _SIDES:
 		found.append(_strip(StringName("lawn_edge_" + _name_of(side)), _along(lawn, side, _LAWN_STONE), GroundTiles.GRASS))
-	var paths := ParkPaths.of_park(_map, anchor)
-	_paths[anchor] = paths
+	var paths := _map.park_layout(anchor).paths()
 	if paths.place() == &"":
 		return found
 	for way in paths.runs():
@@ -512,9 +505,9 @@ func _park(anchor: Vector2i, layout: BlockLayout) -> Array[Lying]:
 		# Farther out than the place's own rim, since the place widens softly into the path.
 		var out := ((GroundKit.size_of(StringName(picture)) - size) * 0.5 + Vector2.ONE * _WIDENS) * Vector2(side)
 		found.append(_whole(opening, at + out - size * 0.5, GroundTiles.GRASS))
-	# Over all the gravel, since an opening reaches past the place's rim and the sand may be nearer than that.
+	# Over all the gravel, since an opening reaches past the place's rim.
 	for way in paths.runs():
-		_add_mouths(found, way)
+		found.append(_mouth_of(way))
 	return found
 
 ## The straight lengths of `way`, and a curve's picture between two of them.
@@ -532,15 +525,10 @@ func _add_way(found: Array[Lying], way: ParkPaths.Way) -> void:
 			continue
 		found.append(_strip(&"path_up" if up else &"path_across", run, GroundTiles.GRASS))
 
-## A row of setts where `way` comes to the lawn's edge or to the sand, at both its ends where it begins at the sand.
-static func _add_mouths(found: Array[Lying], way: ParkPaths.Way) -> void:
-	var ends := [[way.points().size() - 1, way.toward()]]
-	if way.begins_at_the_sand():
-		ends.append([1, -way.toward()])
-	for end: Array in ends:
-		var side: Vector2i = end[1]
-		found.append(_strip(StringName("mouth_" + _name_of(side)), _along(_length_of(way, int(end[0])), side, _STRIP),
-				GroundTiles.GRASS))
+## A row of setts where `way` comes to the lawn's edge.
+static func _mouth_of(way: ParkPaths.Way) -> Lying:
+	return _strip(StringName("mouth_" + _name_of(way.toward())),
+			_along(_length_of(way, way.points().size() - 1), way.toward(), _STRIP), GroundTiles.GRASS)
 
 ## The ground of the length of `way` that comes to its point `index`, as wide as the path beside it.
 static func _length_of(way: ParkPaths.Way, index: int) -> Rect2:

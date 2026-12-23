@@ -4,6 +4,8 @@ extends RefCounted
 ## A city that violates these is not merely ugly — it makes a run unwinnable in ways the
 ## player cannot see, so it is checked across many seeds rather than by looking at one.
 
+const ParkLayoutSuite := preload("res://tests/test_park_layout.gd")
+
 ## Seeds the guarantee sweep validates. Two hundred is the one long loop in this suite that earns
 ## its minutes: `CityGenerator.validation_problems()` is the whole of `docs/CITY.md`'s layout
 ## contract, the failures it exists to catch are one-seed-in-a-hundred arrangements, and a city that
@@ -111,6 +113,7 @@ func _run_on_the_lattice(t: TestRunner) -> void:
 	_test_determinism(t)
 	_test_buildings_tile_the_blocks(t)
 	_test_no_building_is_shallower_than_its_lots_least(t)
+	_test_every_park_is_laid_out(t)
 	_test_a_one_row_piece_is_a_validation_problem(t)
 	_test_home_opens_onto_the_street(t)
 	_test_a_precincts_own_ground_is_never_built_over(t)
@@ -355,6 +358,42 @@ func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
 				if map.tile_at(tile) != GameEnums.TileType.BUILDING:
 					stray += 1
 		t.check(stray == 0, "seed %d: no building sits on a walkable tile (%d did)" % [_seed(i), stray])
+
+## **Every park is laid out, its playground beside a path and nothing on one** (inbox #2672 in round-heron): each has an open
+## place its ways run to, sand that borders on one of them with a whole side and that no path runs under
+## (`tests/test_park_layout.gd`, `faults()`), lying on the park's own tiles off its edge, no more trees than its ground is owed, and no
+## crown and no bench over gravel or sand. The object the map hands out is one and the same each time.
+func _test_every_park_is_laid_out(t: TestRunner) -> void:
+	var parks := 0
+	var benches := 0
+	var wrong: Array[String] = []
+	for i in CACHED_SEEDS:
+		var map := _map(i)
+		for block: Vector2i in map.blocks_with_plans():
+			if map.starting_purpose(block) != GameEnums.BlockPurpose.PARK:
+				continue
+			parks += 1
+			var layout := map.layout_of(block)
+			var park := map.park_layout(block)
+			var why := ParkLayoutSuite.faults(park, map.tile_rect_to_world(layout.open_ground()),
+					map.tile_rect_to_world(layout.playground_rect()))
+			if park.sand() != layout.playground_rect() or not layout.open_ground().grow(-1).encloses(park.sand()):
+				why.append("its sand is not the one laid")
+			if map.park_layout(block) != park:
+				why.append("laid out twice")
+			var trees := ParkTrees.planted(map, block, GameEnums.BlockPurpose.PARK)
+			for tree in trees:
+				if not park.is_clear(Sprites.standing_rect(tree.at(), TreePictures.drawn_size(tree.variant(), tree.scale()))):
+					why.append("a tree over a path")
+			for somebody in ParkPeople.placed(map, block, layout, ParkPeople.pictures_round(map, layout, trees)):
+				if somebody.pose() == ParkPeople.Pose.SITTING:
+					benches += 1
+					if not park.is_clear(ParkPeople.bench_at(somebody.at())):
+						why.append("a bench on a path")
+			if not why.is_empty():
+				wrong.append("%d %s: %s" % [_seed(i), block, why])
+	t.check(parks > 0 and benches > parks / 2, "there are parks and benches to ask (%d, %d)" % [parks, benches])
+	t.check(wrong.is_empty(), "every park is laid out (not %s)" % [wrong.slice(0, 6)])
 
 ## **No building is shallower than its own lot's least rows: every piece has a wall and a roof, courtyards
 ## included** (the player's rule for every building the city draws, inbox #1957 in minty-gecko). The
