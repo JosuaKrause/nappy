@@ -31,6 +31,7 @@ func run(t: TestRunner) -> void:
 	_test_the_raid_waits_until_none_of_it_would_be_drawn(t)
 	_free_city()
 
+const BakedRegions := preload("res://tests/baked_regions.gd")
 const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
 
 ## The bus script, so a recording bus of the suite's own is the class the director takes.
@@ -329,9 +330,10 @@ func _test_a_robber_who_waits_is_kept_out_of_her_view_with_his_shadow(t: TestRun
 	var shadow := RecordingGroundShadow.new(atlas)
 	var outside: Array[String] = []
 	for sector in 8:
-		var region := EventPictures.drawn(atlas, figure.picture(ModelledFigure.Pose.STANDING, sector, 0.0))
-		var body := Rect2(region.atlas.get_image().get_region(Rect2i(region.region)).get_used_rect())
-		body.position += figure.foot() - Vector2(region.get_width() * 0.5, region.get_height())
+		var picture := BakedRegions.picture(atlas.page_image(ModelledFigure.ATLAS_GROUP),
+				StringName(figure.picture(ModelledFigure.Pose.STANDING, sector, 0.0)))
+		var body := Rect2(picture.get_used_rect())
+		body.position += figure.foot() - Vector2(picture.get_width() * 0.5, picture.get_height())
 		if figure.is_mirrored(ModelledFigure.Pose.STANDING, sector):
 			body.position.x = -body.end.x
 		if not ResistanceDirector.GUARD_BOX.encloses(body):
