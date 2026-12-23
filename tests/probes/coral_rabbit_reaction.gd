@@ -11,7 +11,14 @@ extends "res://tests/probes/m207_warning_lead.gd"
 ## thing is created just out of that view. `CAMERA=smoothing,ease` (per second) asks the same of another camera.
 ##
 ##     tools/test.sh probes/coral_rabbit_reaction.gd
+##
+## **`LAST=1` prints instead the last moment an answer still gets away**, for an answer every thirtieth of a second: how
+## long after the warning, and after the thing first shows, she may still turn and run (or step aside).
+##
+##     LAST=1 tools/test.sh probes/coral_rabbit_reaction.gd
 
+## The game's own physics tick, in seconds.
+const TICK := 1.0 / 30.0
 const REACTIONS: Array[float] = [0.3, 0.5, 0.8, 1.0]
 const REACTIONS_TO_THE_LUNGE: Array[float] = [0.0, 0.1, 0.2, 0.3]
 
@@ -41,7 +48,7 @@ class Led:
 		_stood.append(_smoothed)
 		while _stood.back() != her:
 			var at: Vector2 = _stood.back()
-			step(at.move_toward(her, velocity.length() * STEP), velocity)
+			step(at.move_toward(her, velocity.length() * TICK), velocity)
 			if velocity == Vector2.ZERO:
 				break
 
@@ -51,10 +58,10 @@ class Led:
 	func step(her: Vector2, velocity: Vector2) -> void:
 		if velocity.length() > 1.0:
 			_facing = velocity.normalized()
-		_offset = _offset.lerp(_lead(), 1.0 - exp(-_tick_rate(_ease) * STEP))
+		_offset = _offset.lerp(_lead(), 1.0 - exp(-_tick_rate(_ease) * TICK))
 		_stood.append(her)
-		var behind := maxi(_stood.size() - 1 - roundi(BEHIND_SECONDS / STEP), 0)
-		_smoothed = _smoothed.lerp(_stood[behind], 1.0 - exp(-_tick_rate(_smoothing) * STEP))
+		var behind := maxi(_stood.size() - 1 - roundi(BEHIND_SECONDS / TICK), 0)
+		_smoothed = _smoothed.lerp(_stood[behind], 1.0 - exp(-_tick_rate(_smoothing) * TICK))
 
 	## The rate that goes as far over a tick of the game as the game's own share of `rate` does.
 	static func _tick_rate(rate: float) -> float:
@@ -91,6 +98,14 @@ static func _waiting() -> Array[EventDef]:
 			Shipped.rows().by_id("alley_robbery"),
 			Shipped.rows().heated(Shipped.rows().by_id("roadblock"), Tuning.RESISTANCE_GOAL)]
 
+## The longest she may wait after `from` and still get away, in seconds, every shorter wait getting away too; under 0
+## where none does.
+static func _last_answer(encounter: Dictionary, walking: bool, from: From) -> float:
+	for ticks in 90:
+		if _late(encounter, ticks / 30.0, walking, from).begins_with("CAUGHT"):
+			return (ticks - 1) / 30.0
+	return INF
+
 static func _print_one(encounter: Dictionary, def: EventDef, how: String) -> void:
 	for walking: bool in [true, false]:
 		if encounter.has("waits") and not walking:
@@ -101,11 +116,16 @@ static func _print_one(encounter: Dictionary, def: EventDef, how: String) -> voi
 			if from == From.LUNGE and (not def.pursues() or encounter.has("waits") or encounter.has("put_down") \
 					or def.starts_by(PursuitSpec.Start.ARRIVES_CHASING)):
 				continue
+			var asked := "%s, %s, %s" % [def.id(), how, "walking into it" if walking else "standing"]
+			if not OS.get_environment("LAST").is_empty():
+				if from != From.LUNGE:
+					print("LAST %s, after %s | %.2f s" % [asked, ["the warning", "it shows"][from],
+							_last_answer(encounter, walking, from)])
+				continue
 			var cells: Array[String] = []
 			for reaction in REACTIONS_TO_THE_LUNGE if from == From.LUNGE else REACTIONS:
 				cells.append("%.1f: %s" % [reaction, _late(encounter, reaction, walking, from)])
-			print("REACT %s, %s, %s, answered after %s | %s" % [def.id(), how,
-					"walking into it" if walking else "standing",
+			print("REACT %s, answered after %s | %s" % [asked,
 					["the warning", "it shows", "it lunges"][from], " | ".join(cells)])
 
 ## What becomes of her: `away` with the nearest it came, how long she ran and the meter's rise, or `CAUGHT` with when, in seconds from the warning.
@@ -163,16 +183,16 @@ static func _late(encounter: Dictionary, reaction: float, walking: bool, from: F
 			var target := -heading * (Tuning.WALK_SPEED if encounter.has("back") else Tuning.RUN_SPEED)
 			if def.id() == "cyclist":
 				target = Vector2(-heading.y, heading.x) * Tuning.WALK_SPEED
-			velocity = velocity.move_toward(target, Tuning.quickness(velocity, target) * STEP)
-		her += velocity * STEP
+			velocity = velocity.move_toward(target, Tuning.quickness(velocity, target) * TICK)
+		her += velocity * TICK
 		camera.step(her, velocity)
-		clock += STEP
+		clock += TICK
 		if made.is_empty():
-			warning.tick(STEP, her)
+			warning.tick(TICK, her)
 			continue
 		var it := made[0]
 		hears.tell(her, Vector2.INF, null, velocity.length() > Tuning.WALK_SPEED * 1.05)
-		it.step(STEP)
+		it.step(TICK)
 		if warned_at == INF and not it.is_waiting():
 			warned_at = clock
 		if seen_at == INF and VisibleView.around(camera.centre(), null).sees_any(Rect2(it.global_position + box.position, box.size)):
@@ -180,10 +200,10 @@ static func _late(encounter: Dictionary, reaction: float, walking: bool, from: F
 		if lunged_at == INF and not it.is_waiting() and not it.is_telegraphing():
 			lunged_at = clock
 		var over := maxf(velocity.length() - Tuning.WALK_SPEED, 0.0) / (Tuning.RUN_SPEED - Tuning.WALK_SPEED)
-		ran += STEP if over > 0.001 else 0.0
+		ran += TICK if over > 0.001 else 0.0
 		meter += (it.source().contribution_at(her) + Baby.EXCITEMENT_FROM_RUNNING * over
 				- (Baby.EXCITEMENT_DECAY_RUNNING if over > 0.001 else 0.0 if velocity.length() < 1.0
-				else Tuning.EXCITEMENT_DECAY_WALKING)) * STEP
+				else Tuning.EXCITEMENT_DECAY_WALKING)) * TICK
 		rise = maxf(rise, meter)
 		closest = minf(closest, it.global_position.distance_to(her))
 		if it.is_lethal_at(her) or it.has_stopped_her():

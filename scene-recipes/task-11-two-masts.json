@@ -69,8 +69,8 @@
       {"tick":70,"subject":"task","condition":"near","at":"south_mast","distance":2},
       {"tick":686,"subject":"task","condition":"near","at":"south_mast","distance":2},
       {"tick":686,"subject":"task","condition":"arrowed"},
-      {"tick":716,"subject":"task","condition":"near","at":"north_mast","distance":2},
-      {"tick":716,"subject":"task","condition":"arrowed"},
+      {"tick":722,"subject":"task","condition":"near","at":"north_mast","distance":2},
+      {"tick":722,"subject":"task","condition":"arrowed"},
       {"tick":817,"subject":"task","condition":"done"},
       {"tick":831,"subject":"row:cat_dash","condition":"appeared"},
       {"tick":390,"subject":"player","condition":"crowd","walkers":2,"cars":1}

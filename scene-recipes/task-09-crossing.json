@@ -66,7 +66,7 @@
   },
   "playback": {
     "walk": "1.58e0.35s0.35n6.5e5.01w16.75s",
-    "duration": 24.89,
+    "duration": 23.9,
     "capture_at": 19.95,
     "observations": [
       {"tick":1,"subject":"mark","condition":"offered"},
@@ -79,10 +79,10 @@
       {"tick":65,"subject":"task","condition":"beyond","at":"mark","distance":540},
       {"tick":65,"subject":"task","condition":"near","at":"mark","distance":900},
       {"tick":595,"subject":"task","condition":"offered"},
-      {"tick":719,"subject":"task","condition":"done"},
-      {"tick":719,"subject":"row:cat_dash","condition":"appeared"},
-      {"tick":736,"subject":"row:robber_giving_chase","condition":"pursuing"},
-      {"tick":743,"subject":"row:robber_giving_chase","condition":"near_player","distance":240},
+      {"tick":695,"subject":"task","condition":"done"},
+      {"tick":695,"subject":"row:cat_dash","condition":"appeared"},
+      {"tick":706,"subject":"row:robber_giving_chase","condition":"pursuing"},
+      {"tick":713,"subject":"row:robber_giving_chase","condition":"near_player","distance":240},
       {"tick":397,"subject":"player","condition":"crowd","walkers":1,"cars":1}
     ]
   },

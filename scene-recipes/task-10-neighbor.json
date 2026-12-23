@@ -57,7 +57,7 @@
   "playback": {
     "walk": "1.64w0.42s0.42n0.3p1.58w2.85n11.33n",
     "duration": 14.22,
-    "capture_at": 9.83,
+    "capture_at": 9.35,
     "observations": [
       {"tick":1,"subject":"mark","condition":"offered"},
       {"tick":1,"subject":"mark","condition":"unarrowed"},
@@ -68,8 +68,8 @@
       {"tick":70,"subject":"task","condition":"off_screen"},
       {"tick":70,"subject":"task","condition":"beyond","at":"mark","distance":364},
       {"tick":70,"subject":"task","condition":"near","at":"mark","distance":520},
-      {"tick":297,"subject":"task","condition":"offered"},
-      {"tick":349,"subject":"task","condition":"done"},
+      {"tick":280,"subject":"task","condition":"offered"},
+      {"tick":300,"subject":"task","condition":"done"},
       {"tick":418,"subject":"row:cat_dash","condition":"appeared"},
       {"tick":237,"subject":"player","condition":"crowd","walkers":1,"cars":1}
     ]
