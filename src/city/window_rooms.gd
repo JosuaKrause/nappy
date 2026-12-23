@@ -137,6 +137,16 @@ static func rooms(kind: Kind, mirrored: bool) -> Array[Room]:
 	var made: Array[Room] = _the_other_way_round[kind] if mirrored and _the_other_way_round.has(kind) else _one_way_round[kind]
 	return made.duplicate()
 
+## The rooms of the same kind and the same way round as the one whose windows show `looks`, that one among them.
+static func of_the_kind_of(looks: Array[Look]) -> Array[Room]:
+	for by_kind: Dictionary[Kind, Array] in [_one_way_round, _the_other_way_round]:
+		for kind in by_kind:
+			var rooms_of_it: Array[Room] = by_kind[kind]
+			for room in rooms_of_it:
+				if room.looks().size() == looks.size() and room.looks()[0].dark() == looks[0].dark():
+					return rooms_of_it
+	return []
+
 ## The rooms with tall windows, which stand on upper floors alone.
 static func tall_rooms() -> Array[Room]:
 	return _tall.duplicate()

@@ -253,6 +253,29 @@ FIXTURE_KINDS = (
 FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
+MOVING_ROOMS = "busy-goose-something-moves-in-the-rooms-2026-12-22"
+# The windows that stand so for what moves in them alone, by the frame each is:
+# a plain curtain along the tub, an open sash.
+MOVING_WINDOWS = (
+    ("shadow_0", "window_lit_bathroom_washing"),
+    ("shadow_dark", "window_dark_bathroom_washing"),
+    ("mirrored_shadow_0", "window_lit_bathroom_washing_mirrored"),
+    ("mirrored_shadow_dark", "window_dark_bathroom_washing_mirrored"),
+    ("draft_00", "window_lit_bedroom_airing"),
+    ("draft_dark", "window_dark_bedroom_airing"),
+    ("mirrored_draft_00", "window_lit_bedroom_airing_mirrored"),
+    ("mirrored_draft_dark", "window_dark_bedroom_airing_mirrored"),
+    ("straight_film_shelves_still", "window_lit_living_shelves_film"),
+    ("straight_film_shelves_dark", "window_dark_living_shelves_film"),
+    ("straight_film_doorway_still", "window_lit_living_doorway_film"),
+    ("straight_film_doorway_dark", "window_dark_living_doorway_film"),
+)
+# What `moving.py` renders for them: the shadow's frames are laid on one another, so all of them.
+MOVING_FRAMES = tuple(
+    f"{bars}{frame}"
+    for bars in ("", "barred_")
+    for frame in ("shadow", "mirrored_shadow", *(frame for frame, _window in MOVING_WINDOWS if "shadow" not in frame))
+)
 WINDOW_ROOMS = "sandy-penguin-rooms-behind-the-windows-2026-12-22"
 CAGES = "curly-marten-cages-round-the-cooling-machines-2026-12-22"
 BOARDED_DOORS = "polite-moose-boarded-house-doors-2026-12-22"
@@ -732,6 +755,11 @@ FAMILIES: tuple[Family, ...] = (
             ),
             Blender(_record(FRONTS_AS_PICTURES, "missing.py"), (*_out("fronts-rest"), *FRONT_PRINTS), card=True),
             Blender(_record(WINDOW_ROOMS, "rooms.py"), _out("fronts-rooms"), card=True),
+            Blender(
+                _record(MOVING_ROOMS, "moving.py"),
+                (*_out("fronts-moving"), "--only", *MOVING_FRAMES),
+                card=True,
+            ),
             Blender(_record(CAGES, "cages.py"), _out("fronts-cooled"), card=True),
             Blender(
                 _record(FRONTS_AS_PICTURES, "unlit.py"),
@@ -759,6 +787,13 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-parts", FRONT_PARTS, "house-fronts"),
             *_named("fronts-rest", FRONT_REST, "house-fronts"),
             *_named("fronts-rooms", MORE_WINDOWS, "house-fronts"),
+            *(
+                Take(f"fronts-moving/{frame}.png", "house-fronts", ((rf"^{frame}$", window),))
+                for frame, window in (
+                    *MOVING_WINDOWS,
+                    *((f"barred_{frame}", f"{window}_bars") for frame, window in MOVING_WINDOWS),
+                )
+            ),
             *_named("fronts-cooled", COOLED, "house-fronts"),
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
@@ -773,6 +808,16 @@ FAMILIES: tuple[Family, ...] = (
             Take("fronts-stone/places_stone.json", "house-fronts"),
         ),
         ("house-fronts/*",),
+    ),
+    Family(
+        "moving-rooms",
+        "what moves behind the houses' windows: of each frame the part of the window that changes",
+        (
+            Blender(_record(MOVING_ROOMS, "moving.py"), _out("moving-frames"), card=True),
+            Python(_record(MOVING_ROOMS, "cut.py"), ("--frames", "{work}/moving-frames", *_out("moving-rooms"))),
+        ),
+        (Take("moving-rooms/*.png", "moving-rooms"),),
+        ("moving-rooms/*.png",),
     ),
     Family(
         "front-fire",

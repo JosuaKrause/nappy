@@ -33,10 +33,14 @@ func _every_room() -> Array[WindowRooms.Room]:
 			rooms.append_array(WindowRooms.rooms(kind, true))
 	return rooms
 
+## Every look of a room, and the one that stands in its place where something moves in it.
 func _every_look() -> Array[WindowRooms.Look]:
 	var looks: Array[WindowRooms.Look] = []
 	for room in _every_room():
-		looks.append_array(room.looks())
+		for look in room.looks():
+			looks.append(look)
+			if RoomMoves.stands_as(look).lit() != look.lit():
+				looks.append(RoomMoves.stands_as(look))
 	return looks
 
 ## Each picture of a window somebody lives behind is one look's and on one side of it, so no picture is left that no

@@ -139,6 +139,15 @@ def whole_rooms():
     for name, view in rooms.views().items():
         alone = make.bay(None, view.kind.hole(make.MIDDLE, 1))
         places[name] = of_part(name, alone, *make.WINDOW, told=False) | {"room": view.room, "bay": view.bay}
+    # The windows that stand otherwise for what moves in them (`busy-goose-something-moves-in-the-rooms-2026-12-22/moving.py`): the same
+    # frame in the same hole.
+    stand_ins = {"bathroom_shower": "bathroom_washing", "bathroom_shower_mirrored": "bathroom_washing_mirrored",
+                 "bedroom_drawers": "bedroom_airing", "bedroom_drawers_mirrored": "bedroom_airing_mirrored",
+                 "living_shelves": "living_shelves_film", "living_doorway": "living_doorway_film"}  # fmt: skip
+    for light in ("window_lit_", "window_dark_"):
+        for bars in ("", "_bars"):
+            for room, stands in stand_ins.items():
+                places[light + stands + bars] = places[light + room + bars]
     return places
 
 
