@@ -66,7 +66,7 @@ an angle, its inner end ahead.
 - **The lamp before still glows** at 40 in 100, the one before that at 15. The long fade is the second row of the clip.
 - **By turns, a quarter of a second each**: the two in the middle, two red ones over the headlights, and at the back a pair on each
   corner, the red outer ones of both sides and then the blue inner ones.
-- It is the drawn truck of the game. The larger one, which is in no day yet, has its plain red block still.
+- It is the drawn truck of the game. The larger one, which is in no day yet, has its own (`../lilac-lemur-the-larger-trucks-lamps-2026-12-23/`).
 
 ## No harm from the flashing
 

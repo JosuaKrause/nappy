@@ -11,7 +11,7 @@ runs="$(mkdir -p "$1" && cd "$1" && pwd)"
 run() {
     local name="$1"; shift
     echo "$name"
-    blender --background --factory-startup --python-exit-code 1 --python "$here/fire_truck.py" -- \
+    blender -t 4 --background --factory-startup --python-exit-code 1 --python "$here/fire_truck.py" -- \
         --out "$runs/$name" "$@" >"$runs/$name.log" 2>&1
 }
 keep() {

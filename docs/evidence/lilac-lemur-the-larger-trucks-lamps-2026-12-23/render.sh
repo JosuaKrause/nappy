@@ -3,8 +3,8 @@
 #   render.sh DIR [WAY...]     from the repository, its docs/evidence whole; DIR is a folder outside it
 #
 # Writes DIR/renders and DIR/cuts, a folder `4` and a folder `2` in each for so many lamps on a corner of the cab, for each
-# WAY it heads (all eight). Two renders have every lamp shine once, `odd` and `even`, with no two neighbors in one.
-# A render whose log ends well is not made again.
+# WAY it heads (all eight); CORNERS=4 in the environment makes those of the one alone. Two renders have every lamp shine
+# once, `odd` and `even`, with no two neighbors in one. A render whose log ends well is not made again.
 set -euo pipefail
 case "${1:-}" in '' | -h | --help) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 0 ;; esac
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -18,7 +18,7 @@ declare -A shining=(
     [odd]="1 3 5 7 m_right front_left rear_red"
     [even]="2 4 6 8 m_left front_right rear_blue"
 )
-for corner in 4 2; do
+for corner in ${CORNERS:-4 2}; do
     for state in dark odd even; do
         out="$runs/renders/$corner/$state"
         [ -e "$out.done" ] && continue
