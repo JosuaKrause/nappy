@@ -7,6 +7,12 @@ Step 6 of the plan (`docs/todo/2026-12-19-spotted-moose/plan.md`, sections 1.2 a
 - **`WalkLight`** (world), four at each crossing of the main road where the map's fixtures say, green while `TrafficSignals.walk_is_open()`, red otherwise, unlit with the power out. What it shares with `TrafficLight` (the post, the shadow of its own shape, drawing only on a change) is their base, `CrossingLight`.
 - **The game lays both kinds of the main road's lights** (`FixtureKinds.laid()`), so the day keeps its rows off their tiles and its standing bodies off their feet, as it does for a lamp. Today's traffic lights were refused nothing before. The 8 px round every foot come for every kind with the step that owns the rule (7a).
 
+## A seed's day is dealt differently
+
+The ground the day draws from has lost the tiles the eight poles stand on, so a draw over it can land elsewhere, and what is placed after it with it. The traffic lights stood on the street before this and the day did not keep off them; the plan begins that for them here (`plan.md`, section 1.1, "Rules 5 and 6 begin for a kind with the step that lays it", and step 6, which names the main road's lights). No car and no walker asks for a fixture.
+
+**The recorded walk of day 10 on run seed 2** (`tests/test_route_rig.gd`) moved and is recorded again. Laid one kind at a time: the traffic lights' tiles move it, the walk lights' alone do not (they move a pigeon flock and two of the men shouting, away from her walk). With the traffic lights' tiles refused the night raid stands elsewhere in the city and so does the neighbor she is to warn, so from the walk's 24th sample the rig heads east after them where it headed west. The new walk meets a district door, whose hut holds the rig three times until it gives the leg up, and the leg after it the same way; no body of the crowd pushes her in it. The other two recorded walks did not move.
+
 ## Red begins with the amber
 
 Between the end of the walk's green and the cars' green lie 2.4 s in which nobody should set out and the cars still stand. The light is red there: green would send her out with no time left. Whoever set out in the last moment has the amber to get over, which takes 1.4 s on 128 px; `tests/test_traffic_signals.gd` holds it. A blinking figure would say it too, and is set aside: nothing on the street blinks but a danger.
