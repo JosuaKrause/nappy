@@ -76,7 +76,7 @@ Daylight only. Nothing measures how it plays.
 The game and its art are at `363acaf8e5b49e15d51efa1f9e8b278623f82df6`, the house and its fire of the arrival at `3e1abb60d6dff94dae85d8b4aad5734263ecf163`
 (`docs/evidence/crisp-toad-the-fire-in-the-new-fronts-2026-12-22/`, `refs/pull/2620/head`), the scripts here at the head of the pull request
 that adds this folder (`refs/pull/2622/head`). The clips and the two sheets are of `arrival.py`, `sheet.py` and
-`vehicle_door.gd` at `be0bf560d56b00e8679fcb4aeaa457c60f7842a0` (`refs/pull/2671/head`), from the same renders, street and men.
+`vehicle_door.gd` at `fe3ef7bb89b29db7d55f1bf7153a06a389ba448a` (`refs/pull/2671/head`), from the same renders, street and men.
 Blender 5.2.5. From the root of a checkout with `docs/evidence/`, with `RUN`, `PATCHES`, `CAR`
 and `OUT` folders outside the repository, `MEN` the arrival's `men.zip` and `shadows.zip` unpacked and `STREET` the pictures of the street,
 made as that folder's README says:
