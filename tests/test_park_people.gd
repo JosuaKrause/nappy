@@ -11,6 +11,7 @@ func run(t: TestRunner) -> void:
 	_test_every_park_is_peopled_the_same_every_time(t)
 	_test_each_figure_stands_on_its_own_ground_clear_of_the_others(t)
 	_test_a_figure_keeps_clear_of_what_the_park_already_stands(t)
+	_test_no_bench_stands_on_the_gravel(t)
 	_test_a_parks_people_are_not_each_others_twins(t)
 	_test_a_child_plays_on_the_sand(t)
 
@@ -24,8 +25,8 @@ func _parks(map: CityMap) -> Array[Vector2i]:
 			found.append(block)
 	return found
 
-func _people(map: CityMap, block: Vector2i, standing: Array[Rect2] = []) -> Array[ParkPeople.Placed]:
-	return ParkPeople.placed(map, block, map.layout_of(block), standing)
+func _people(map: CityMap, block: Vector2i, standing: Array[Rect2] = [], gravel: Array[Rect2] = []) -> Array[ParkPeople.Placed]:
+	return ParkPeople.placed(map, block, map.layout_of(block), standing, gravel)
 
 func _key(placed: ParkPeople.Placed) -> String:
 	var look := placed.look()
@@ -122,6 +123,29 @@ func _test_a_figure_keeps_clear_of_what_the_park_already_stands(t: TestRunner) -
 	t.check(stood_there > 0, "with nothing standing, people stand in the parks' middles (%d)"
 			% stood_there)
 	t.check(inside.is_empty(), "with a picture there, nobody does (%s)" % [inside])
+
+## **A bench keeps off the gravel of the park's paths and somebody standing need not**: with gravel over the middle of each park
+## no bench is there, where the same park handed none has one, and people still stand on it.
+func _test_no_bench_stands_on_the_gravel(t: TestRunner) -> void:
+	var benches := [0, 0]
+	var standing_there := 0
+	for seed_value in SEEDS:
+		var map := MapCache.of(seed_value)
+		for block in _parks(map):
+			var park := map.tile_rect_to_world(map.layout_of(block).open_ground())
+			var gravel: Array[Rect2] = [Rect2(park.position + park.size * 0.25, park.size * 0.5)]
+			var none: Array[Rect2] = []
+			for with_gravel: int in 2:
+				for placed in _people(map, block, none, gravel if with_gravel == 1 else none):
+					if not _room_of(placed).intersects(gravel[0]):
+						continue
+					if placed.pose() == ParkPeople.Pose.SITTING:
+						benches[with_gravel] += 1
+					elif with_gravel == 1 and placed.pose() == ParkPeople.Pose.STANDING:
+						standing_there += 1
+	t.check(int(benches[0]) > 0, "with no gravel, benches stand in the parks' middles (%d)" % benches[0])
+	t.check(int(benches[1]) == 0, "with gravel there, none does (%d)" % benches[1])
+	t.check(standing_there > 0, "and people still stand on it (%d)" % standing_there)
 
 ## **Nobody's nearest neighbor is their own double**: of the grown-ups of a park, and of its children, the one
 ## standing nearest to somebody is always somebody else, and each of the modelled people is there before any is
