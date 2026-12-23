@@ -239,8 +239,8 @@ func _bend_at(junction: Vector2i, came: Vector2i, way_on: Vector2i, straight_on:
 
 ## **The junction the route turns at, as she meets it**: she comes along one of the street's two sidewalks, walks
 ## straight on over the crossing street, and on the far corner has both sidewalks of her own street blocked right
-## ahead of her (inbox #2688). There, on either of the two corner squares, the turn has its reason; before the
-## crossing street she has not come to it yet. A value: the route lays it and `TurnHereWatcher` reads it.
+## ahead of her (inbox #2688 in azure-sparrow). There, on either of the two corner squares, the turn has its reason;
+## before the crossing street she has not come to it yet. A value: the route lays it and `TurnHereWatcher` reads it.
 class Bend extends RefCounted:
 	var _came: Vector2i
 	var _way_on: Vector2i

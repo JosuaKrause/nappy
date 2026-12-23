@@ -1,6 +1,6 @@
 # sandy-quail, the turn has its reason — She thinks of turning where both sidewalks ahead are blocked · 2026-12-22
 
-The first step of sandy-quail; the dog walker is the second. The player: "there is no reason I would turn in the first place" (inbox #2662) and "after the side switch tutorial comes the turn here tutorial then the dog tutorial" (inbox #2667). On where it comes: "not that sidewalk -- the horizontal one" and "the player comes from the bottom right walking left. they will cross the street and not immediately turn upwards" (inbox #2688).
+The first step of sandy-quail; the dog walker is the second. The player: "there is no reason I would turn in the first place" (inbox #2662) and "after the side switch tutorial comes the turn here tutorial then the dog tutorial" (inbox #2667). On where it comes: "not that sidewalk -- the horizontal one" and "the player comes from the bottom right walking left. they will cross the street and not immediately turn upwards" (inbox #2688 in azure-sparrow).
 
 **Built.** On day 1 she walks straight on over the crossing street where the route turns. On its far corner, on either sidewalk, both sidewalks of her own street are blocked right ahead, and there the thought comes: the barrier before her, the slim blue arrow down the street the route takes, "Both sidewalks are blocked. I'll turn here." `TutorialRoute.bend()` is the one answer to where; `TurnHereWatcher` says it only with both barriers at least half in the picture.
 
@@ -14,4 +14,4 @@ The first step of sandy-quail; the dog walker is the second. The player: "there 
 
 **Accepted by the player** (inbox #2702), shown the clip and asked whether it is the right place and the right moment and whether the two vans on the side street's other arm stay: "lgtm".
 
-**Open.** The dog walker comes down the near sidewalk of the new street, so whoever turns on the far corner passes him across the street until the second step.
+**Open.** The sentence, the barrier's picture with the slim blue arrow, and its being a kind of thought apart from day 2's turn-around are picks, open to the player's overturn. The dog walker comes down the near sidewalk of the new street, so whoever turns on the far corner passes him across the street until the second step.

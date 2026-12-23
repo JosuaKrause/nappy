@@ -1,9 +1,9 @@
 class_name TurnHereWatcher
 extends HintWatcher
 ## **Turn here**: on day 1 she has walked straight on over the crossing street where the route turns, and on its far
-## corner both sidewalks of her own street are blocked right ahead of her (inbox #2688). The bubble shows the barrier on
-## the sidewalk before her with the slim blue arrow down the street the route takes, so that the turn has a reason she
-## can see (inbox #2662: "there is no reason I would turn in the first place").
+## corner both sidewalks of her own street are blocked right ahead of her (inbox #2688 in azure-sparrow). The bubble
+## shows the barrier on the sidewalk before her with the slim blue arrow down the street the route takes, so that the
+## turn has a reason she can see (inbox #2662: "there is no reason I would turn in the first place").
 ##
 ## **Where it belongs is the route's one answer** (`TutorialRoute.bend()`), null on every other day. **It is true or it
 ## is not said**: a body that leaves her no room must stand on each of the two sidewalks, each at least half in the
