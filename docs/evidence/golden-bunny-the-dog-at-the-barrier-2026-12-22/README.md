@@ -14,4 +14,4 @@ off for the recording, so the dog runs straight at her as a sent one does. In th
 that there is no way, since that street has one. They prove how it looks, not how often it happens.
 
 Recorded with `tools/record.sh --recipe`, cut with ffmpeg to the street at 15 pictures a second. Source:
-SOURCE_SHA, `refs/pull/PULL/head`; `main`'s half from 074cf19a2c7ad3b3c5a91ad7bbf2be901d59be19 with pull request 2627's head, 7c401c370a7e6a00c02a75c57bccdb7abf0d713d, which holds the same chase.
+33d5c5db0e6302b993871bd48026704aa4bb103a, `refs/pull/2684/head`; `main`'s half from 074cf19a2c7ad3b3c5a91ad7bbf2be901d59be19 with pull request 2627's head, 7c401c370a7e6a00c02a75c57bccdb7abf0d713d, which holds the same chase.
