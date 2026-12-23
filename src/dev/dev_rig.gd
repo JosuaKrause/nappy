@@ -255,7 +255,7 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 	# `--walk` in the direction it faces (`faces()`) closes the distance toward it — the trailer's
 	# "walking towards a gatehouse" shot. Doors exist only from `Tuning.REGION_WALL_FIRST_DAY`;
 	# `door:<n>` picks which one of the day's, the way `closure:<n>` and `zone:<n>` already do.
-	# `checkpoint_gate` (the boom over the road) and `checkpoint_post` (an alley mouth) are
+	# `checkpoint_gate` (the boom over the road) is
 	# skipped: the hut is the picture, standing on the pavement rather than the carriageway.
 	if target.begins_with("door"):
 		var huts: Array[EventPlan] = []
@@ -314,7 +314,7 @@ static func for_spawn_target(target: String, map: CityMap, events: EventManager,
 ## width of clearance, so a rig can photograph the silence before it notices her rather than
 ## always finding it already noticing.
 ##
-## **A row that detains her** (`EventPlan.detains_her()`, a checkpoint's hut or post) stands back
+## **A row that detains her** (`EventPlan.detains_her()`, a checkpoint's hut) stands back
 ## along its facing axis, a tile outside the longest hold beside it: that is nearer than its
 ## field's step, and clear of the other bodies of its door.
 ##

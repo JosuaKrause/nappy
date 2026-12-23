@@ -502,8 +502,8 @@ bodies never seal it off:
   line through its junctions, a way across the street at each, its walked sidewalk and a pacing
   beat's opening open (`RouteLineRule`, `WayAcrossRule`, `RouteSidewalkRule`, `PacingOpeningRule`) and by the one that keeps its ground off the streets
   free (`RouteGroundRule`: no obstructing body's disc, no deadly row's catch round where it
-  holds its place and no counted row's line reach covers a tile a route runs along on an alley, a
-  park cut or a square), asked against everything already down, the seals and the region wall's own
+  holds its place and no counted row's line reach covers a tile a route runs along on a
+  square or a courtyard's archway), asked against everything already down, the seals and the region wall's own
   bodies included. The run's scars and the park spoilers are asked `RouteGroundRule`, with
   a street's route tiles and the street she starts on counted too, and the two line questions
   (`RouteLineRule`, `WayAcrossRule`) among what is placed and stands so far, since they stand where
@@ -1454,8 +1454,8 @@ intersections. in block crossings are possible in game but shouldn't be counted 
 algorithm."*
 
 So the growth walks a **smaller graph**, and the player named the shape of the fix: *"why not just
-remove the street tiles and main street blocks from the graph entirely?"* Three kinds of cell are
-out of it. All three are out for every branch; the trunk and the spur take the parks' streets and then the main
+remove the street tiles and main street blocks from the graph entirely?"* Four kinds of cell are
+out of it. All four are out for every branch; the trunk and the spur take the parks' streets and then the main
 road back, only where they have no way without them:
 
 - **a carriageway between two junctions**, so a route crosses a street only where crossing is legal;
@@ -1465,9 +1465,17 @@ road back, only where they have no way without them:
 - **the ground of every open park and the cells of its streets** (R2), the doorstep's own street
   excepted, so no route crosses a park she can still use or walks beside one on its way somewhere
   else, the street a destination's door stands on excepted. The trunk and the spur take the streets back, never
-  the ground, before they take the main road.
+  the ground, before they take the main road;
+- **every through-alley** (`CityMap.is_in_a_through_alley()`), which no search takes back, so a route runs
+  along streets alone and goes on at every corner *(inbox #2668 in fluffy-panda, the player: "if you exit an
+  alley there is no obvious next direction to go"; "let's take the alleys out of the route planning")*. An
+  alley is a shortcut she takes by choice and the place of the chalk marks, and every check of what can be
+  reached counts it. A courtyard's archway is no through-alley, so a route still ends in one. The escape's two
+  chains keep out of them too (`FinalePlanner.route()`), which is a reading and no word of the player's. The
+  generator's sample tree (`RouteTree.for_the_run()`) may take one: it is no route of hers, and the hard
+  blockers are placed against it.
 
-**A junction box is kept whole**, all nine cells of it, and is out of none of the three. No cell is
+**A junction box is kept whole**, all nine cells of it, and is out of none of the four. No cell is
 half in it, a box being three by three cells; keeping only the crosswalk cells would refuse the corner cells a
 route turning at that junction has to pass through.
 
@@ -1516,14 +1524,14 @@ has to go back the way it came.
 
 So **her line is followed from a junction the day's routes cross onto the sidewalks she walks to it
 and from it** — a box with a route cell in it, of the junctions at each end of every street the tree runs
-along and any the tree cuts through from a park or an alley (`RouteTree.junctions()`), and the ends of the
-home street; a route that leaves a street by an alley or a park cut before its far box, or ends beside it,
+along and any the tree cuts through from a square (`RouteTree.junctions()`), and the ends of the
+home street; a route that leaves a street by a square's cut or a courtyard's archway before its far box, or ends beside it,
 guards neither that box nor the stretch past where it left, and a sidewalk is ground of her line only as
 far as a route runs on along it from the box — and the box and those sidewalks
 are flooded as one piece of ground (`RouteLineRule`). A row is refused ground where its reach,
 together with everything the morning has already put down, would leave no free walk from the far
 end of one route street meeting the box, through the box, to the far end of every other, and to
-every alley mouth, park cut or end cell of a route to a park a route runs into beside the box or a
+every square's cut, archway or end cell of a route to a park a route runs into beside the box or a
 walked sidewalk. A row that
 leaves the box a free region and the sidewalk a free line is still refused if the two do not touch:
 a free region and a free line that do not meet leave her no line, and no rule that checks one piece
@@ -1540,7 +1548,7 @@ of every route, and the tree does not carry it, since a door is not a route. So 
 junction boxes the rule takes it as an arm like a route street, with both its sidewalks as the
 sidewalks she walks, whether or not a route crosses that box: the free-line probe takes the home
 street as ground from the doorstep the same way. A row on a street beside the home that cuts the
-mouth of the alley or park her route leaves the home street by, or the home street's way to its
+mouth of the square or courtyard her route leaves the home street by, or the home street's way to its
 boxes, is refused. *Read as* (the player's "sure" to a rule that follows her line the way the probe
 does, inbox #1461 in silky-lemur): the home street is part of her line. This widens the ground the line rule
 floods and nothing else: the doorstep's exemption from the route-redundancy guarantee, which is about
@@ -1633,7 +1641,7 @@ and rolls again, landing where it fits or off the corridor entirely.
 closed by a pair rather than by one row, and a rule that only asked *does this row alone take it*
 would accept both of them. Checked before the row is accepted, never repaired after.
 
-**Only a street has sidewalks.** Where a route's cells stand on an alley, a park cut or a square
+**Only a street has sidewalks.** Where a route's cells stand on a square or a courtyard's archway
 there is no band to walk along and no two ends to walk between, so the rule says nothing about that
 ground rather than inventing an answer for it. A **precinct** needs no special case: it is paved
 frontage to frontage with no carriageway in it, so a band of it is walked like any other.
@@ -2174,8 +2182,8 @@ ground in the game to stand on (0.35× decay against an ordinary street's 1.0), 
 it *not a route* is the whole of the fix.
 
 **Alleys are not streets, so they are never sealed — a through-alley's *mouth* can be, and only
-sometimes.** An alley that touches the tree at either end stays open outright, which is the way
-round a wall the design asks for; one that touches it at neither end is a *candidate* to be walled
+sometimes.** No route goes through an alley, but one that opens onto a street of the tree
+at either end stays open outright, which is the way round a wall the design asks for; one that touches it at neither end is a *candidate* to be walled
 at both mouths, so it can never bridge two sealed streets into a second city behind them — but only
 `SealPlanner.ALLEY_MOUTH_SEAL_CHANCE` of those candidates actually are, rolled once per qualifying alley,
 so an alley reads as the occasional exception rather than a wall of its own.
@@ -2407,9 +2415,9 @@ walled at both ends where she can never reach (`RegionPlanner._alley_mouth_wall_
 is never `EventCatalogue.heated()` — so this is drawing only.
 
 **The wall is the day's, not the absent streets'.** From `Tuning.REGION_WALL_FIRST_DAY` every morning,
-a crossing — a boundary segment or a crossing alley — the day's `RouteTree` uses is a **door**, and
+a boundary segment the day's `RouteTree` uses is a **door**, and
 so is every crossing of the main road, whether or not the tree uses it; every other crossing is
-**wall**, placed as hard seals of the roadblock row. Before that day nothing
+**wall**, a crossing alley always, since no route goes through an alley, placed as hard seals of the roadblock row. Before that day nothing
 is drawn at all — the partition exists from generation, but the milestone's own words are
 "checkpoints in the later acts."
 
@@ -2437,8 +2445,8 @@ sets the door's guard on her. **The door stands `RegionPlanner.MAIN_ROAD_DOOR_IN
 from the junction**, so crossing the main road at a corner never takes her in (inbox #1186: "move it
 in so she doesn't accidentally trigger it"); its three points are `RegionPlanner.door_positions()`.
 A through-alley opens on tiles 2-3 or 4-5 of the street beside it, so the body at an alley's mouth
-beside a gatehouse stands a tile deeper (`SealPlanner.alley_mouth_body_rect()`), whoever stands it: the
-region wall, an alley door's posts or a seal. **Nothing else closes it on any ordinary day, from day 1** (the closures, seals and placed rows
+beside a gatehouse stands a tile deeper (`SealPlanner.alley_mouth_wall()`), whoever stands it: the
+region wall or a seal. **Nothing else closes it on any ordinary day, from day 1** (the closures, seals and placed rows
 are kept off it on days 1-8 as on days 9-14, since only the doors wait for the wall's first day): no
 road closure is laid on the main road (`ClosurePlanner`'s candidate pool lacks its segments), a
 seal never is (`SealPlanner`), and `MainRoadOpenRule` refuses any placed row that closes ground
@@ -2449,9 +2457,8 @@ and whose body reaches its carriageway. The escape is exempt: it seals the main 
 door gets a `checkpoint_hut` on each pavement lane and a `checkpoint_gate` over the road between
 them, at the wall's own three positions (`StreetSpread.by_bands()`: one on the middle of each sidewalk and
 one on the middle of the road, on a street of any width), except on the main road, where all three stand
-`RegionPlanner.MAIN_ROAD_DOOR_INSET` (2) tiles further in (`RegionPlanner.door_positions()`); an alley door gets a single `checkpoint_post` at
-each of its two mouths. `RegionPlanner._add_door_bodies`/`_add_alley_door_bodies` build them
-alongside the wall's own bodies, among the region plan's door plans (`RegionPlan.door_plans()`). The toll is paid at a gatehouse or a post —
+`RegionPlanner.MAIN_ROAD_DOOR_INSET` (2) tiles further in (`RegionPlanner.door_positions()`). `RegionPlanner._add_door_bodies` builds them
+alongside the wall's own bodies, among the region plan's door plans (`RegionPlan.door_plans()`). The toll is paid at a gatehouse —
 see docs/EVENTS.md, "Checkpoints" — and the gate never inspects her: lowered it is a wall across the
 carriageway, and raised for a car it is ground she may walk under.
 

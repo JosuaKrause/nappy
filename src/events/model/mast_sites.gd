@@ -244,10 +244,8 @@ static func _reaches_a_calm_interior(rows: EventCatalogue, at: Vector2, map: Cit
 ## exactly as day-independent as `MastSites` itself, and refusing near it here keeps "the same
 ## places every day" rather than trading it for a per-day check. The three points a street door
 ## would stand at (two huts and a gate) are `RegionPlanner.door_positions()`, the same call the
-## door's bodies are stood from; an alley door is not checked here, since a through-alley's
-## own crossing needs `RegionPlanner`'s private detection of which alleys actually cross a
-## boundary — `DawnMasts`'s own `DoorClearanceRule.clear_of_the_doors()` check is the safety net
-## for that and for anything this misses, exactly as it is for held ground.
+## door's bodies are stood from; `DawnMasts`'s own `DoorClearanceRule.clear_of_the_doors()` check is
+## the safety net for anything this misses, exactly as it is for held ground.
 ## *(2026-09-23, CI on PR 292, tests/test_checkpoints.gd: "nothing the day placed reaches inside a
 ## door's 176px gap" — the gap this had never checked at all.)*
 static func _reaches_a_possible_door(rows: EventCatalogue, at: Vector2,

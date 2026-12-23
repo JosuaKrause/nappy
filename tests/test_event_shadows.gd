@@ -242,10 +242,10 @@ func _test_the_far_guard_walks_off_over_his_shadow(t: TestRunner) -> void:
 	atlas.release(&"events")
 
 ## **A checkpoint's guard casts the long shadow rendered of him from his own feet**, beside the hut, whose
-## own oval stays under it; an alley's door has him alone, and he casts his from its middle.
+## own oval stays under it.
 func _test_the_guard_of_a_hut_casts_his_from_where_he_stands(t: TestRunner) -> void:
 	var atlas := _atlas()
-	for id: String in ["checkpoint_hut", "checkpoint_post"]:
+	for id: String in ["checkpoint_hut"]:
 		var door := await DrawnEvent.stand(t, Shipped.rows().by_id(id), false, atlas)
 		var shadow := _shadow_of(door)
 		var feet := door.its_guards_feet() - door.global_position

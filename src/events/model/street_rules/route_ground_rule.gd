@@ -5,8 +5,8 @@ extends StreetRule
 ## ground where its row holds its place, `EventDef.catch_shuts_within()`) is refused when its disc
 ## (`EventPlan.blocking_radius()` round where its body stands, `EventPlan.body_at()`, painted as
 ## `EventScheduler.block_a_disc()` paints it) covers a tile a route runs along
-## (`Corridor.carries_a_route()`) that is off the streets (`is_ground_off_the_street()`: an alley,
-## a park cut, a square); and a row that counts against her line is refused when its line reach
+## (`Corridor.carries_a_route()`) that is off the streets (`is_ground_off_the_street()`: a
+## square, a courtyard's archway); and a row that counts against her line is refused when its line reach
 ## covers one (`_denies_a_route_off_the_streets()`).
 ##
 ## **With it a route cannot be closed, so nothing floods the city to see whether one is.** On a

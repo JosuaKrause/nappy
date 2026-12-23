@@ -6,7 +6,7 @@ extends RefCounted
 ## new value). `none()` is a row that holds nobody.
 ##
 ## **The one mechanic in the catalogue that takes the controls away rather than costing a meter**:
-## `chatting_mother`'s conversation and a door's hut or post. Everything else that stops her is a
+## `chatting_mother`'s conversation and a door's hut. Everything else that stops her is a
 ## choice, which is why `EventDef.validate()` refuses a hold on a row that ends the day or pursues:
 ## the hold spans parts, so the check stays on the row.
 

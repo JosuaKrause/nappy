@@ -356,7 +356,7 @@ func _test_an_influence_from_off_screen_waits_to_be_seen(t: TestRunner) -> void:
 
 ## *(Inbox #577, the player: "let's count chases and catches as influenced always".)* A dog coming
 ## for her is an influence the moment it chases, with nothing landed; a lorry that can end the day
-## is one the moment she is inside its reach, and a checkpoint post the moment she is inside its
+## is one the moment she is inside its reach, and a checkpoint hut the moment she is inside its
 ## hold — neither with anything landed.
 func _test_a_chase_or_a_catch_is_always_an_influence(t: TestRunner) -> void:
 	_clear()
@@ -392,25 +392,25 @@ func _test_a_chase_or_a_catch_is_always_an_influence(t: TestRunner) -> void:
 			"reversing_lorry: her inside its reach is, with nothing landed (%d)" % _influenced.size())
 	lorry.free()
 
-	# A hold: the answer `CheckpointController.hold_that_would_begin()` gives for a lone post
-	# (the post itself with her inside its `detain_distance()`, nothing outside it), handed in as
+	# A hold: the answer `CheckpointController.hold_that_would_begin()` gives for a lone hut
+	# (the hut itself with her inside its `detain_distance()`, nothing outside it), handed in as
 	# the watch is given it.
 	_clear()
 	var manager := _manager(t)
 	manager.set_physics_process(false)
-	var post := manager.spawn_extra(Shipped.rows().by_id("checkpoint_post"),
+	var hut := manager.spawn_extra(Shipped.rows().by_id("checkpoint_hut"),
 			Vector2.ZERO)
-	post.set_process(false)
-	var hold_reach := post.detain_distance()
-	_run(watch, [post] as Array[EventInstance], Vector2(0.0, hold_reach + 40.0), 0.5)
+	hut.set_process(false)
+	var hold_reach := hut.detain_distance()
+	_run(watch, [hut] as Array[EventInstance], Vector2(0.0, hold_reach + 40.0), 0.5)
 	t.check(_seen.size() == 1 and _influenced.is_empty(),
-			"checkpoint_post: seen outside its hold is no influence (%s)" % [_influenced])
+			"checkpoint_hut: seen outside its hold is no influence (%s)" % [_influenced])
 	var held := Vector2(0.0, hold_reach - 2.0)
-	var hold_of_the_post := func(at: Vector2) -> EventInstance:
-		return post if at.distance_to(post.global_position) <= hold_reach else null
-	_stand(watch, [post] as Array[EventInstance], held, hold_of_the_post)
-	t.check(_influenced.size() == 1 and post.source().landed_ever() == 0.0,
-			"checkpoint_post: her inside its hold is, with nothing landed (%d)" % _influenced.size())
+	var hold_of_the_hut := func(at: Vector2) -> EventInstance:
+		return hut if at.distance_to(hut.global_position) <= hold_reach else null
+	_stand(watch, [hut] as Array[EventInstance], held, hold_of_the_hut)
+	t.check(_influenced.size() == 1 and hut.source().landed_ever() == 0.0,
+			"checkpoint_hut: her inside its hold is, with nothing landed (%d)" % _influenced.size())
 	manager.stand_down()
 	_free_manager(manager)
 
@@ -477,16 +477,16 @@ func _test_influenced_follows_the_real_catch_and_hold(t: TestRunner) -> void:
 	var mother := manager.spawn_extra(Shipped.rows().by_id("chatting_mother"),
 			Vector2.ZERO)
 	mother.set_process(false)
-	var post := manager.spawn_extra(Shipped.rows().by_id("checkpoint_post"),
+	var hut := manager.spawn_extra(Shipped.rows().by_id("checkpoint_hut"),
 			Vector2(0.0, 500.0))
-	post.set_process(false)
+	hut.set_process(false)
 	mother.start_chat()
-	var at_post := Vector2(0.0, 500.0 + post.detain_distance() - 2.0)
-	var both: Array[EventInstance] = [mother, post]
+	var at_hut := Vector2(0.0, 500.0 + hut.detain_distance() - 2.0)
+	var both: Array[EventInstance] = [mother, hut]
 	var no_other_hold := func(_at: Vector2) -> EventInstance: return null
-	_stand(_watch(), both, at_post, no_other_hold)
+	_stand(_watch(), both, at_hut, no_other_hold)
 	t.check(_influenced.is_empty(),
-			"inside a post's reach while another hold runs is no hold (%s)" % [_influenced])
+			"inside a hut's reach while another hold runs is no hold (%s)" % [_influenced])
 	manager.stand_down()
 	_free_manager(manager)
 

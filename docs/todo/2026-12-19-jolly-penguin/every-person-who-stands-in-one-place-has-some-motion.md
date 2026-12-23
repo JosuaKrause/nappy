@@ -22,7 +22,6 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 | 15 | Protesters | `RankLook`, `protester_*`, `protester_point_*` | nothing; parked, so the first picture, or a pointing pose when a task's objective exists | none |
 | 16 | The two gunmen of the firefight | `RankLook`, `gunman_*`, one picture | the bodies nothing; the muzzle flash is two circles sized in code, redrawn every frame | none for the bodies |
 | 17 | The guard of the checkpoint hut | `CheckpointLook`, `art/illustrated/guard/stand_*.png` and `alert_*.png` | nothing; `alert` (his raised hand) replaces `stand` while he warns | none |
-| 18 | The guard at the checkpoint post | the same | nothing | none |
 | 19 | The guards posted at a roadblock | `RoadblockLook`, `guard/stand_*.png` | nothing while posted | none |
 | 20 | The robber waiting in his alley (`alley_robbery`, and the task's and the mark's guards) | `PursuerPose`, `robber/stand_*.png`, `alert_*.png` | nothing | none |
 | 21 | The charging dog while it waits | `charging_dog_resting_*`, then `charging_dog_alert_*` | nothing | none |
@@ -78,7 +77,7 @@ So the design counts redraws. Measured on a desktop computer, a view with 18 of 
 First the kinds with no motion at all that she sees most. A kind does not wait for the player's yes to its clip before the next is built, since the player wants to see everything planned in the game (inbox #2451 in bouncy-finch; the filer's reading of it for this item); they judge each kind in the game.
 
 1. **The accident's onlookers** (4), who stand on the seal the player meets from day 6. They are what is left of this step: whoever of the crowd stands moves already, those who wait at a red light included. The onlookers are inside the accident's picture, so they need to be drawn apart from it first.
-2. **The guards** (17, 18, 19, 20): at huts, posts and roadblocks, with the rule above: a breath only, and nothing that reads as the raised hand.
+2. **The guards** (17, 19, 20): at huts and roadblocks, and the robber in his alley, with the rule above: a breath only, and nothing that reads as the raised hand.
 3. **The animals** (21, 22, 23): sitting squirrels, the crouched cat and the waiting dog, a breath only.
 4. **Those that stand baked into a picture** (24, 25): the food cart's vendor and the crew in the manhole, which need the picture split and so a new render.
 5. **The rest of the people** (8, 9, 10, 11, 12, 13, 14, 15, 16): the poster crew from the other views, the man who shouts, the neighbor, the dog walker stopped, the chatting mother, the leaf blower, the protesters and the gunmen's bodies.

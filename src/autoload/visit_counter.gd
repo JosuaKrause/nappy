@@ -269,8 +269,8 @@ static func _controls_event_name(joystick: bool, by_key: bool) -> String:
 ## `EventBus.player_detained`'s own `id` (`nearest.row_id()` in
 ## `CheckpointController.check_detentions()`), named the way the day brief already tells the two
 ## kinds of stop apart: `chatting_mother` is a `chat`, and every other id that can reach here
-## (`checkpoint_hut`, `checkpoint_post` — `checkpoint_gate`'s own boom never detains, see
-## `EventCatalogue`) is a `checkpoint`.
+## (`checkpoint_hut` — `checkpoint_gate`'s own boom never detains, see `EventCatalogue`) is a
+## `checkpoint`.
 static func _detention_suffix(id: String) -> String:
 	return "chat" if id == "chatting_mother" else "checkpoint"
 

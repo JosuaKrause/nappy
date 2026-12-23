@@ -23,8 +23,7 @@ extends "res://tests/resistance_rig.gd"
 ##
 ## **Lists of cities that stay pinned, and why**: `ROAD_CASES`, the seeds `[1, 2, 4]` of the hut case and
 ## `[15, 19, 25, 28, 30]` of the day-9 case are cities the generator lays a body on a door tile, a hut on the
-## way or an alley mouth's guard beside it. `DrawnStreetMap.drawn()` does draw through-alleys, so an alley
-## mouth is not what keeps these off it: what it lacks is the power station, the day the generator plans and
+## way. `DrawnStreetMap.drawn()` lacks the power station, the day the generator plans and
 ## the units its start draws round the door, which every case needs. A seed of these that fails is
 ## investigated and never swapped.
 ## Every case builds one city per seed in a run of its own
@@ -458,13 +457,12 @@ func _test_he_waits_his_turn_at_a_checkpoint_hut_as_a_walker_does(t: TestRunner)
 	t.check(not_in.is_empty(), "and comes out the far side and goes in at the door while a way to it is left (not in %s)" % [not_in])
 
 ## **A real day-9 door holds him only where it holds a walker**: the huts of the day's region plan,
-## made as the crowd makes them (a hut for each door body that detains, an alley door's guards at the
-## alley mouths among them), are handed in, and wherever he is hidden for a hold the hut stands in a
-## corridor across his line, as the crowd's walkers' own test asks. A guard at an alley mouth, which
-## stops nobody walking past it on the street outside, never holds him; and he still goes in at the
-## station's door, or leaves where no way to it is left (`_ended_as_it_may()`). Seeds 15, 19, 25, 28 and 30 have such guards beside his way.
+## made as the crowd makes them (a hut for each door body that detains), are handed in, and wherever
+## he is hidden for a hold the hut stands in a corridor across his line, as the crowd's walkers' own
+## test asks; and he still goes in at the station's door, or leaves where no way to it is left
+## (`_ended_as_it_may()`).
 func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestRunner) -> void:
-	var at_a_mouth: Array[int] = []
+	var off_a_corridor: Array[int] = []
 	var not_in: Array[int] = []
 	var held_at_a_corridor_hut := 0
 	for seed_value: int in [15, 19, 25, 28, 30]:
@@ -491,7 +489,7 @@ func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestR
 				var across := walker.global_position.x if vertical else walker.global_position.y
 				var street := Lattices.game().streets(vertical)
 				if street.offset_at(street.coordinate_at(across)) < 0:
-					at_a_mouth.append(seed_value)
+					off_a_corridor.append(seed_value)
 				else:
 					held_at_a_corridor_hut += 1
 			was_hidden = hidden
@@ -499,7 +497,7 @@ func _test_a_real_day_nines_huts_hold_him_only_where_they_hold_a_walker(t: TestR
 				and (stood == Vector2.INF or _fewest_road_tiles(stood, EventInstance.mover_for(walker.row())) != -1):
 			not_in.append(seed_value)
 		_free_the_directors()
-	t.check(at_a_mouth.is_empty(), "no hut he is held in stands outside a corridor, as an alley mouth's guard does (held at one in %s)" % [at_a_mouth])
+	t.check(off_a_corridor.is_empty(), "no hut he is held in stands outside a corridor (held at one in %s)" % [off_a_corridor])
 	t.check(held_at_a_corridor_hut > 0, "a hut in a corridor on his way does hold him (held %d times)" % held_at_a_corridor_hut)
 	t.check(not_in.is_empty(), "and he goes in at the station's door all the same, while a way to it is left (not in %s)" % [not_in])
 

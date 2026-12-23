@@ -812,7 +812,7 @@ static func view_centre_of(player: Node2D) -> Vector2:
 	var stroller := player as Stroller
 	return stroller._camera_screen_center() if stroller else player.global_position
 
-## Eases the camera onto `point` instead of following her — a checkpoint's hut, gate or post,
+## Eases the camera onto `point` instead of following her — a checkpoint's hut or gate,
 ## currently the only caller — over `CAMERA_EASE_SECONDS`, smooth-stepped rather than
 ## snapped or slid. `release_camera_focus()` is what hands it back.
 ##

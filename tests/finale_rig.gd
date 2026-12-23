@@ -93,6 +93,7 @@ const CASES: Array[String] = [
 	"_test_a_walk_past_every_roadblock_is_left_where_a_court_has_two_archways",
 	"_test_no_calm_place_of_the_walk_is_shut_by_a_seal_on_the_last_days_ground",
 	"_test_a_chain_walks_the_ground_of_no_park_it_is_not_going_to",
+	"_test_no_chain_goes_through_an_alley",
 ]
 
 ## The cases at `indices` of `CASES`, in the order given. A case may be a coroutine.
@@ -147,6 +148,25 @@ func _test_the_two_chains_part_at_the_door_and_never_meet_again(t: TestRunner) -
 		t.check(plan.chains[0].cells.size() > 20 and plan.chains[1].cells.size() > 20,
 				"seed %d: both chains are real walks (%d and %d cells)"
 				% [seed_value, plan.chains[0].cells.size(), plan.chains[1].cells.size()])
+
+## **Neither chain goes through an alley**, as no route of a day does (inbox #2668 in fluffy-panda, the
+## player: "let's take the alleys out of the route planning"), and both still arrive.
+func _test_no_chain_goes_through_an_alley(t: TestRunner) -> void:
+	for seed_value: int in SEEDS:
+		var map := MapCache.of(seed_value)
+		_paint_day_one(map)
+		var walk := FinalePlanner.route(map)
+		for chain in walk.chains:
+			t.check(chain.complete, "seed %d: the %s chain arrives" % [seed_value, CityExit.name_of(chain.exit_kind)])
+		var asked := 0
+		for rect in map.alley_lots():
+			for tile in map.rect_tiles(rect):
+				if map.tile_at(tile) != GameEnums.TileType.ALLEY:
+					continue
+				asked += 1
+				t.check(not walk.open_cells.has(map.route_cells().cell_of(tile)),
+						"seed %d: no chain holds the alley tile %s" % [seed_value, tile])
+		t.check(asked > 0, "seed %d: there were alley tiles to ask (%d)" % [seed_value, asked])
 
 ## *"A single path through the city that crosses three parks (the player can use them to calm down
 ## or get the baby back to sleep if it wakes up)."* Distinct is the load-bearing word: three stops

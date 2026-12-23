@@ -783,8 +783,7 @@ func _test_the_door_guard_raises_his_hand_at_the_hut_and_charges_at_once(t: Test
 	guard.free()
 	var hut := _drawn_at_the_origin(t, Shipped.rows().by_id("checkpoint_hut"),
 			WhereSheIs.nowhere())
-	var post := _drawn_at_the_origin(t, Shipped.rows().by_id("checkpoint_post"), WhereSheIs.nowhere())
-	for door: EventInstance in [hut, post]:
+	for door: EventInstance in [hut]:
 		t.check(await _stood_pictures(t, door) == ["illustrated/guard/stand_south"],
 				"%s: its guard stands with his hands down until a crossing warns her" % door.row_id())
 		door.raise_its_guards_hand(true)

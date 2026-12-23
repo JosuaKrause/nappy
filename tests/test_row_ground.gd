@@ -23,8 +23,6 @@ extends RefCounted
 ##   under 28px of it is refused the tile beside the junction and offered the next one, on the game's
 ##   streets and on the player's, where each street's tiles and sidewalks are another width. No row of
 ##   the catalogue is that long, so the vehicle is drafted here.
-## - **A row that stands only in alleys is refused an alley the routes run down**, and offered one
-##   a turning away.
 
 const StreetMap := preload("res://tests/fixtures/street_map.gd")
 const MapCache := preload("res://tests/city_map_cache.gd")
@@ -80,7 +78,6 @@ func run(t: TestRunner) -> void:
 	_test_no_role_and_no_routes_offer_every_tile_once(t)
 	_test_friction_is_drawn_onto_the_routes_streets(t)
 	_test_a_wall_never_stands_on_a_route(t)
-	_test_an_alley_row_is_refused_an_alley_the_routes_run_down(t)
 	_test_a_long_vehicle_keeps_a_corner_open(t)
 	_test_a_tile_asked_alone_is_answered_as_the_whole_map_is(t)
 
@@ -209,31 +206,6 @@ func _test_a_wall_never_stands_on_a_route(t: TestRunner) -> void:
 			and int(for_fit[tiles[3]]) == 1 and int(for_fit[tiles[4]]) == 1,
 			"a wall by its fit alone is offered what friction is, off the route's own tiles")
 	_by_fit = []
-
-func _test_an_alley_row_is_refused_an_alley_the_routes_run_down(t: TestRunner) -> void:
-	var routes := _Routes.new()
-	var robber := _row(GameEnums.TileType.ALLEY)
-	var alley := _ground(null).tiles_for(robber)
-	t.check(alley.size() >= 2, "the painted block is alley ground (%d tiles)" % alley.size())
-	if alley.size() < 2:
-		return
-	var required := alley[0]
-	var a_turning_away := alley[alley.size() - 1]
-	routes.put(required, 0)
-	routes.put(a_turning_away, 1)
-	var ground := _ground(routes)
-	var roles: Array[GameEnums.BlockerRole] = [GameEnums.BlockerRole.FRICTION,
-			GameEnums.BlockerRole.WALL, GameEnums.BlockerRole.SET_PIECE]
-	for role in roles:
-		var offers := ground.offers_for_role(robber, role)
-		t.check(not offers.has(required) and offers.has(a_turning_away),
-				"a row that stands only in alleys is refused an alley the routes run down (role %d)"
-				% role)
-	var elsewhere_too := EventDraft.new("", Lattices.game())
-	elsewhere_too.ground([GameEnums.TileType.ALLEY, GameEnums.TileType.SIDEWALK] as Array[int])
-	var anywhere := elsewhere_too.build()
-	t.check(ground.offers_for_role(anywhere, GameEnums.BlockerRole.FRICTION).has(required),
-			"and a row that stands elsewhere too is offered it")
 
 ## A silent vehicle parked along its street that reaches `reach` px along it either way.
 func _parked(reach: float, lattice: StreetLattice) -> EventDef:

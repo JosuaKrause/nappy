@@ -20,7 +20,7 @@ extends RefCounted
 ##   picture), not drawn, behind her or beside her (a cosine under 0.3), or off her side of the street: with a carriageway between
 ##   her line and the nearest of its body (in a junction's box, more than half a lane past the line of her sidewalk's curb), more than
 ##   `BESIDE_THE_ROAD` to a side of her as she walks along the road, or on the side her heading leads her away from
-##   (`Rule.leaves_the_side_of()`); for a guard at an alley, with her outside the alley's line.
+##   (`Rule.leaves_the_side_of()`).
 ## - `SUMMARY`: the counts of a seed.
 ##
 ## The thoughts are made to come often: a ledger that never runs out, and the walk begun again every `AFRESH` seconds, so a
@@ -303,7 +303,7 @@ class _Day:
 		_say("BAD" if bad else "UP", "%s/%s/%s" % [hint, about, event.row_id()], share, to_it.length(), cosine, side)
 
 	## Whether no carriageway of the street she walks lies between her line and the nearest of the event's body and her heading does
-	## not lead her away from it (`Rule.leaves_the_side_of()`); for a guard at an alley, whether she is in line with it. In a junction's
+	## not lead her away from it (`Rule.leaves_the_side_of()`). In a junction's
 	## box, whose ground is all carriageway or corner (a man paces across it, over the line of her sidewalk and back), it is whether he
 	## stands within the line of her sidewalk or half a lane past its curb. With her on the road it is the sidewalk her heading leads her onto,
 	## and straight along the road the one within a lane of her.
@@ -321,8 +321,6 @@ class _Day:
 		var to_it := event.body_position() - here
 		var offset := to_it.dot(across)
 		var left := maxf(0.0, absf(offset) - Rule.half_across(event, across))
-		if _map.alley_at(_map.world_to_tile(event.body_position())).has_area():
-			return left < 40.0
 		if Rule.leaves_the_side_of(event, here, facing, along, _map):
 			return false
 		var on_the_road := _map.is_carriageway(_map.world_to_tile(here))
