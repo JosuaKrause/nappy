@@ -1,21 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="64" viewBox="0 0 96 64">
-  <!-- The light a lit street lamp lays on the ground: a level ellipse, warm, even over its middle and
-       fading to nothing at its rim with no edge. The game adds it to the ground's color and sets its
-       strength by the light of the day; its opacity at the middle is how much of that color full dusk
-       adds. The rim round whatever costs her is drawn over it and has to read there: the palest rim is
-       a yellowish tan, so the light is an orange and not a yellow, and no stronger than leaves each
-       step of the rim about half the contrast it has on dark ground. -->
+  <!-- The light a lit street lamp lays on the ground: a level ellipse, a warm yellow, even over its
+       middle and fading to nothing at its rim with no edge. The game adds it to the ground's color and
+       sets its strength by the light of the day; its opacity at the middle is how much of that color
+       full dusk adds. The rim round whatever costs her is drawn over it and has to read there: the
+       palest rim is a yellowish tan, the color a road takes under about three quarters of this light,
+       so the middle is even and full, which keeps the ground at a figure's feet brighter than the rim
+       and the rim an edge against it. -->
   <defs>
     <radialGradient id="light" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#ff9e66" stop-opacity="0.190"/>
-      <stop offset="0.15" stop-color="#ff9e66" stop-opacity="0.190"/>
-      <stop offset="0.3" stop-color="#ff9e66" stop-opacity="0.188"/>
-      <stop offset="0.45" stop-color="#ff9e66" stop-opacity="0.157"/>
-      <stop offset="0.6" stop-color="#ff9e66" stop-opacity="0.104"/>
-      <stop offset="0.7" stop-color="#ff9e66" stop-opacity="0.067"/>
-      <stop offset="0.8" stop-color="#ff9e66" stop-opacity="0.033"/>
-      <stop offset="0.9" stop-color="#ff9e66" stop-opacity="0.009"/>
-      <stop offset="1" stop-color="#ff9e66" stop-opacity="0.000"/>
+      <stop offset="0" stop-color="#ffc46e" stop-opacity="0.420"/>
+      <stop offset="0.15" stop-color="#ffc46e" stop-opacity="0.420"/>
+      <stop offset="0.3" stop-color="#ffc46e" stop-opacity="0.415"/>
+      <stop offset="0.45" stop-color="#ffc46e" stop-opacity="0.330"/>
+      <stop offset="0.6" stop-color="#ffc46e" stop-opacity="0.190"/>
+      <stop offset="0.75" stop-color="#ffc46e" stop-opacity="0.080"/>
+      <stop offset="0.9" stop-color="#ffc46e" stop-opacity="0.015"/>
+      <stop offset="1" stop-color="#ffc46e" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <ellipse cx="48" cy="32" rx="48" ry="32" fill="url(#light)"/>

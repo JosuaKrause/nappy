@@ -7,7 +7,10 @@ extends Node2D
 ##
 ## The contrast is the distance of the two colors in CIELAB (dE, where about 2 is the least an eye tells apart),
 ## the median over the rim's solid pixels: `middle` those within `MIDDLE` px of the light's middle, `whole` all
-## of them. Which pixels those are is read off one picture with every rim at its strongest.
+## of them, `upper` those in the top two thirds of the outline's height (head, arms and shoulders) and `feet`
+## those in the bottom third. `kept` is the share of the upper pixels that read as with no light: at least
+## `KEPT` of their own contrast without it, or less than `JUST_SEEN` short of it. Which pixels the rim's are is
+## read off one picture with every rim at its strongest.
 ##
 ## Not a suite: a headless run makes no pixels, so it runs as a scene in a window:
 ##
@@ -15,8 +18,9 @@ extends Node2D
 ##         res://tests/probes/spotted_moose_rims_in_the_lamp_light.tscn -- --no-save
 ##
 ## `LAMP_RIMS_LIGHTS` names other lights to measure beside the game's own: `name=file.svg=share`, comma
-## separated, `share` being what `StreetLamps.GLOW_AT_FIRST` is for it. It saves each picture and prints a
-## line a rim.
+## separated, `share` being what `StreetLamps.GLOW_AT_FIRST` is for it. `LAMP_RIMS_FOOT` is how far below the
+## light's middle the man's foot stands, in world px (6 without it). It saves each picture and prints a line a
+## rim.
 
 const POINTS: Array[float] = [1.0, 5.0, 15.0, 25.0, 40.0]
 const GROUNDS: Array[String] = ["road", "sidewalk", "crosswalk"]
@@ -25,6 +29,8 @@ const CELL := Vector2(124.0, 118.0)
 ## How far from the light's middle a pixel counts as in it, in world px.
 const MIDDLE := Vector2(18.0, 11.0)
 const ZOOM := 2.0
+const KEPT := 0.8
+const JUST_SEEN := 2.0
 const MAN := &"events/yeller_side"
 
 ## A light to stand the men in: null for the game's own picture, and how strong it is as the lamp comes on.
@@ -56,6 +62,8 @@ var _rims: Array[EntityHalo] = []
 ## Where each light's middle lies, cell by cell.
 var _middles: Array[Vector2] = []
 var _mask: Array[PackedVector2Array] = []
+## Each rim pixel's contrast with no light, by day, moment and cell.
+var _unlit: Dictionary[String, PackedFloat32Array] = {}
 
 func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
@@ -124,7 +132,8 @@ func _stand_one(standing: Node2D, foot: Vector2) -> void:
 	add_child(pool)
 	_pools.append(pool)
 	var man := Node2D.new()
-	man.position = middle + Vector2(0.0, 6.0)
+	var below := OS.get_environment("LAMP_RIMS_FOOT")
+	man.position = middle + Vector2(0.0, 6.0 if below == "" else below.to_float())
 	var draw_him := func(canvas: CanvasItem) -> void:
 		Sprites.draw_standing(canvas, _atlas.region(MAN), Vector2.ZERO)
 	man.draw.connect(func() -> void: draw_him.call(man))
@@ -208,19 +217,39 @@ func _measure(light: Light, day: int, at_dusk: bool) -> void:
 	_show_the_rims(true)
 	var rimmed := await _shot(light, lit, light.strength(at_dusk), name)
 	for i in _rims.size():
+		var key := "%d-%s-%d" % [day, at_dusk, i]
+		var top := INF
+		var bottom := -INF
+		for pixel in _mask[i]:
+			top = minf(top, pixel.y)
+			bottom = maxf(bottom, pixel.y)
+		var split := top + (bottom - top) * 2.0 / 3.0
 		var middle: Array[float] = []
 		var whole: Array[float] = []
+		var upper: Array[float] = []
+		var feet: Array[float] = []
+		var kept := 0
 		for pixel in _mask[i]:
 			var at := Vector2i(pixel)
 			var apart := _apart(bare.get_pixelv(at), rimmed.get_pixelv(at))
 			whole.append(apart)
+			if pixel.y < split:
+				upper.append(apart)
+				var unlit := apart if not lit else _unlit[key][whole.size() - 1]
+				if apart >= unlit * KEPT or apart > unlit - JUST_SEEN:
+					kept += 1
+			else:
+				feet.append(apart)
 			var off := ((pixel - _origin()) / ZOOM - _middles[i]).abs()
 			if off.x <= MIDDLE.x and off.y <= MIDDLE.y:
 				middle.append(apart)
+		if not lit:
+			_unlit[key] = PackedFloat32Array(whole)
 		var spot := Vector2i(_middles[i] * ZOOM + _origin()) + Vector2i(24, 8)
-		print("RIM %s %s points=%d middle=%.1f whole=%.1f pixels=%d ground=%s" % [name,
+		print("RIM %s %s points=%d middle=%.1f whole=%.1f upper=%.1f kept=%d feet=%.1f pixels=%d ground=%s" % [name,
 				GROUNDS[i / POINTS.size()], int(POINTS[i % POINTS.size()]), _median(middle), _median(whole),
-				middle.size(), bare.get_pixelv(spot).to_html(false)])
+				_median(upper), roundi(100.0 * kept / maxi(upper.size(), 1)), _median(feet), middle.size(),
+				bare.get_pixelv(spot).to_html(false)])
 
 static func _median(values: Array[float]) -> float:
 	if values.is_empty():
