@@ -1083,7 +1083,10 @@ static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.Block
 		# Only a park has a playground: a forest with a swing frame in it is a park, and a
 		# quiet square with one is not quiet.
 		if purpose == GameEnums.BlockPurpose.PARK:
-			layout.carve_playground(_inset_rect(lot, Vector2i.ONE * 3, rng))
+			# Where the sand lies is the park's own rule to say, beside a path (`ParkLayout`). The two numbers are drawn from
+			# the city's stream all the same, so that every block carved after this one is what it would be without them.
+			_inset_rect(lot, ParkLayout.SAND, rng)
+			layout.carve_playground(map.park_layout(block).sand())
 			map.fill_rect(layout.playground_rect(), GameEnums.TileType.PLAYGROUND)
 		if purpose == GameEnums.BlockPurpose.QUIET_SQUARE:
 			_raise_the_monument(map, block, lot, layout)
@@ -1173,8 +1176,8 @@ static func _rows_beside_court(least: int, rows: int, size: int = COURTYARD_SIZE
 ## A rect of `size` tiles somewhere inside `lot`, never touching its edge.
 ##
 ## **Both spans are the lot's own**, and rolling the offset twice against `lot.size.x` is the trap:
-## it is the same number on both axes for exactly as long as every lot is square. A 2x1 calm zone is
-## 27 tiles by 12, so a playground would land up to fifteen tiles south of a lot twelve tiles deep.
+## it is the same number on both axes for exactly as long as every lot is square. A 2x1 lot is
+## 27 tiles by 12, so a court would land up to fifteen tiles south of a lot twelve tiles deep.
 static func _inset_rect(lot: Rect2i, size: Vector2i, rng: RandomNumberGenerator) -> Rect2i:
 	var span := lot.size - size - Vector2i.ONE * 2
 	var offset := Vector2i(rng.randi_range(1, maxi(1, span.x)), rng.randi_range(1, maxi(1, span.y)))
