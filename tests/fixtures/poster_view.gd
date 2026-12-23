@@ -3,21 +3,9 @@ extends RefCounted
 ## density measurement) and `tests/probes/cozy_raven_food_cart_density.gd`.
 ##
 ## Walks every route of every branch of the day's route tree cell by cell. The screen at a cell is
-## the `Tuning.VIEW_HALF_EXTENT` box around it, and the sheets in view are the intact ones inside, both of a
-## place pasted two high.
+## the `Tuning.VIEW_HALF_EXTENT` box around it, and the sheets in view are the intact ones inside.
 ## A sheet is *underfoot* when its front tile (the sidewalk tile she must stand on to push it
 ## down) is one of the route's own tiles: the only sheets she can tear by accident.
-
-## The front of a sheet no push reaches: no tile of any city.
-const _OUT_OF_REACH := Vector2i(-1, -1)
-
-## Whether the place before `tile` shows a second sheet over its first today. Asked of the walls' own rule, a private
-## one: the game hands the answer to the fronts alone, and the state holds the lower sheets alone.
-static func _is_two_high(walls: PosterWalls, tile: Vector2i) -> bool:
-	if not walls._by_tile.has(tile):
-		return false
-	var at: Vector2i = walls._by_tile[tile]
-	return walls._is_two_high(walls._walls[at.x], at.y)
 
 ## `{"cells", "with_sheet", "view_sum", "routes", "underfoot", "minutes"}`: route cells walked, those with a
 ## sheet in view, the sum of sheets in view over all cells, then per route the distinct sheets
@@ -26,14 +14,10 @@ static func _is_two_high(walls: PosterWalls, tile: Vector2i) -> bool:
 static func walk(city: City, run: RunState, map: CityMap) -> Dictionary:
 	var fronts: Array[Vector2i] = []
 	var sheets: Array[Vector2] = []
-	var walls := RunCity.poster_walls(city)
 	for tile: Vector2i in run.posters().cells():
 		if run.posters().has_intact_sheet(tile):
 			fronts.append(tile)
 			sheets.append(map.tile_to_world(tile) + Vector2(0, -Tuning.TILE_SIZE * 0.5))
-			if _is_two_high(walls, tile):
-				fronts.append(_OUT_OF_REACH)
-				sheets.append(sheets[-1])
 	var found := {"cells": 0, "with_sheet": 0, "view_sum": 0, "routes": [], "underfoot": [],
 			"minutes": []}
 	var tree := city.streets().route_tree()

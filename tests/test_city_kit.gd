@@ -34,7 +34,6 @@ func run(t: TestRunner) -> void:
 	_test_what_fills_the_wall_fits_the_grid(t, parts)
 	_test_strips_and_bricks_meet_themselves(t)
 	_test_a_sheet_hangs_where_there_is_room(t)
-	_test_two_sheets_fit_over_each_other(t)
 	_test_the_bare_wall_is_bare(t)
 	_test_soot_under_the_ledge_ends_on_it(t)
 	_test_the_power_out_puts_out_every_light(t)
@@ -344,24 +343,9 @@ func _test_a_sheet_hangs_where_there_is_room(t: TestRunner) -> void:
 	var doorway := CityKit.door(CityKit.Door.GREEN).openings()[0]
 	for boarded in _boarded_doors():
 		t.check(boarded.openings().is_empty() and boarded.sheet_places().size() == 1, "a sheet hangs on %s" % _name_of(boarded))
-		for hung: Vector2 in [Vector2.ZERO] + CityKit.two_high(CityKit.Ground.BOARDS):
-			var at := boarded.sheet_places()[0] + hung
-			var sheet := Rect2(at.x - SHEET_HALF, at.y - SHEET_ROWS.y, SHEET_HALF * 2.0, SHEET_ROWS.y - SHEET_ROWS.x)
-			t.check(doorway.encloses(sheet), "and one alone or two over each other stay in the doorway (%s)" % sheet)
-
-## The two sheets of a place pasted two high do not touch, and on bare brick they hang between the stone at the wall's
-## foot and the band at the floor's head.
-func _test_two_sheets_fit_over_each_other(t: TestRunner) -> void:
-	for ground: CityKit.Ground in [CityKit.Ground.WALL, CityKit.Ground.SHUTTER, CityKit.Ground.BOARDS]:
-		var hung := CityKit.two_high(ground)
-		t.check(hung[0].y - hung[1].y >= SHEET_ROWS.y - SHEET_ROWS.x, "the upper sheet on %s is clear of the lower"
-				% CityKit.Ground.keys()[ground])
-	var on_brick := CityKit.two_high(CityKit.Ground.WALL)
-	var stone := -_drawn(CityKit.strip(CityKit.Strip.FOOT)).position.y
-	var band := -_drawn(CityKit.strip(CityKit.Strip.BAND)).end.y
-	t.check(SHEET_ROWS.x - on_brick[0].y >= stone and SHEET_ROWS.y - on_brick[1].y <= band,
-			"both hang on the bricks, from %.0f to %.0f over the sidewalk (%.0f, %.0f)"
-			% [stone, band, SHEET_ROWS.x - on_brick[0].y, SHEET_ROWS.y - on_brick[1].y])
+		var at := boarded.sheet_places()[0]
+		var sheet := Rect2(at.x - SHEET_HALF, at.y - SHEET_ROWS.y, SHEET_HALF * 2.0, SHEET_ROWS.y - SHEET_ROWS.x)
+		t.check(doorway.encloses(sheet) and at.y == 0.0, "in the doorway, as high as on the wall (%s)" % sheet)
 
 ## What the table calls bare wall holds nothing of the part at a sheet's height but the shade it throws.
 func _test_the_bare_wall_is_bare(t: TestRunner) -> void:

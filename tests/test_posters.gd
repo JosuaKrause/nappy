@@ -71,7 +71,6 @@ func run(t: TestRunner) -> void:
 	_test_a_working_takes_the_cells_its_kind_takes(t)
 	_test_the_walls_fill_day_by_day_and_a_retry_pastes_the_same_dawn(t)
 	_test_a_burnt_wall_takes_nothing_and_the_walls_before_it_are_unmoved(t)
-	_test_the_last_days_walls_are_pasted_two_sheets_high(t)
 	_test_every_front_of_a_generated_city_is_a_sheets_place(t)
 	_test_the_marble_bag_is_exact_and_reproducible(t)
 	await _test_a_push_tears_and_walking_past_does_not(t)
@@ -231,7 +230,7 @@ func _sheet_of(kind: PosterArt.Kind, run: RunState) -> StringName:
 ## `PosterWalls` asks the run whether the neighbor was taken and hands each `Building` the answer
 ## with its cells, at dawn and after a tear, and the building lays its sheets by it. So a taken neighbor in the run is
 ## a crossed notice on the wall, intact at dawn and torn after a tear, and a warned one is the plain notice. The tear
-## is made by a push, on real ticks. That late every place is pasted two sheets high, the second over the first.
+## is made by a push, on real ticks.
 func _test_the_wall_draws_the_crossed_notice_from_the_run(t: TestRunner) -> void:
 	var day := ResistanceSteps.NEIGHBOR_DAY + 2
 	await _open(t, SEEDS[0], day)
@@ -248,13 +247,13 @@ func _test_the_wall_draws_the_crossed_notice_from_the_run(t: TestRunner) -> void
 	GivenRun.completed_steps(_run, [])
 	_walls.dress_for(day, DaySpec.for_day(day))
 	await UI.frames(t, 2)
-	t.check(_sheets_on(building) == ["poster_wanted_crossed", "poster_wanted_crossed"],
+	t.check(_sheets_on(building) == ["poster_wanted_crossed"],
 			"at dawn, a taken neighbor in the run is the crossed notice on the front (%s)" % [_sheets_on(building)])
 
 	GivenRun.completed_steps(_run, [ResistanceSteps.warning_step().index])
 	_walls.dress_for(day, DaySpec.for_day(day))
 	await UI.frames(t, 2)
-	t.check(_sheets_on(building) == ["poster_wanted", "poster_wanted"],
+	t.check(_sheets_on(building) == ["poster_wanted"],
 			"a warned neighbor's front has the plain notice at dawn (%s)" % [_sheets_on(building)])
 
 	GivenRun.completed_steps(_run, [])
@@ -264,8 +263,8 @@ func _test_the_wall_draws_the_crossed_notice_from_the_run(t: TestRunner) -> void
 	await UI.frames(t, 2)
 	var which := int(_run.posters().sheet_at(tile)["tear"])
 	var scrap := String(CityKit.torn_sheet(CityKit.Sheet.WANTED_CROSSED, which).picture()).get_file()
-	t.check(_sheets_on(building) == [scrap, "poster_wanted_crossed"],
-			"after a tear, the torn sheet is the crossed notice torn, and the one over it is whole (%s)" % [_sheets_on(building)])
+	t.check(_sheets_on(building) == [scrap],
+			"after a tear, the torn sheet is the crossed notice torn (%s)" % [_sheets_on(building)])
 	_close()
 
 ## The names of the sheets `building` last drew, in order.
@@ -314,8 +313,6 @@ class _Front extends Building:
 	var _drawn_places: Array[SheetPlace] = []
 	var _drawn_burnt := false
 	var handed: Dictionary = {}
-	## The columns it was last told are pasted two sheets high.
-	var handed_two_high: Dictionary = {}
 
 	func _init() -> void:
 		super(FrontGrid.new())
@@ -340,9 +337,8 @@ class _Front extends Building:
 		return _drawn_burnt
 
 	## Overrides Building.hand_over_posters.
-	func hand_over_posters(cells: Dictionary, _taken: bool, two_high: Dictionary) -> void:
+	func hand_over_posters(cells: Dictionary, _taken: bool) -> void:
 		handed = cells
-		handed_two_high = two_high
 
 	## The tags it was last handed, over the sheets and beneath them, column -> `GraffitiLook`.
 	var tags_over: Dictionary = {}
@@ -587,49 +583,6 @@ func _test_a_burnt_wall_takes_nothing_and_the_walls_before_it_are_unmoved(t: Tes
 			% str(moved.slice(0, 5)))
 	whole.release()
 	charred.release()
-
-## **The last days' walls are pasted two sheets high**: a front told so has a second sheet at each of its places with a
-## sheet but where the run's list has a sign, goes on having it, and none of it is state: the run holds one sheet a
-## place, as many as on a wall one sheet high. None before the first such day, all from the last on.
-func _test_the_last_days_walls_are_pasted_two_sheets_high(t: TestRunner) -> void:
-	var drawn := _DrawnWalls.new(1)
-	drawn.wear_tags(8)
-	var begun := {}
-	var wrong: Array[String] = []
-	var signs := 0
-	var partly := 0
-	for day in range(PosterWalls.FIRST_TWO_HIGH - 1, Tuning.RUN_LENGTH_DAYS + 1):
-		drawn.dawn(day)
-		var high := 0
-		var hung := 0
-		for wall in drawn.tiles.size():
-			var front := drawn.fronts[wall]
-			var may := {}
-			for i in drawn.tiles[wall].size():
-				if front.handed.has(i) and not drawn.tags.has_a_place_at(drawn.tiles[wall][i]):
-					may[i] = true
-				signs += 1 if front.handed.has(i) and drawn.tags.has_a_place_at(drawn.tiles[wall][i]) else 0
-			var two_high := front.handed_two_high
-			if may.is_empty():
-				if not two_high.is_empty():
-					wrong.append("day %d wall %d: a second sheet over no first" % [day, wall])
-				continue
-			hung += 1
-			if two_high.is_empty():
-				if begun.has(wall) or day >= PosterWalls.ALL_TWO_HIGH:
-					wrong.append("day %d wall %d: one sheet high" % [day, wall])
-				continue
-			begun[wall] = true
-			high += 1
-			if two_high != may:
-				wrong.append("day %d wall %d: %s two high of %s" % [day, wall, two_high.keys(), may.keys()])
-		t.check(day >= PosterWalls.FIRST_TWO_HIGH or high == 0, "day %d: no wall is two sheets high yet" % day)
-		partly += 1 if high > 0 and high < hung else 0
-	t.check(wrong.is_empty(), "a front begins on a day of its own and has every place but a sign's two high (%s)"
-			% ", ".join(wrong.slice(0, 4)))
-	t.check(signs > 0 and partly > 0, "some sheets hung at a sign's place (%d) and some days had both kinds of front (%d)"
-			% [signs, partly])
-	drawn.release()
 
 ## Every front of a generated city is before a place its building has for a sheet, off her block and off the power
 ## station: a guarantee over real buildings, which no drawn front holds.

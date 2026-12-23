@@ -1,5 +1,5 @@
 """Lays the boarded house doors on a wall at the game's size and four times enlarged in hard pixels: each whole door
-above the same one boarded up, then with one sheet on it and with two, and beside them a window boarded up.
+above the same one boarded up, then with a sheet on it, and beside them a window boarded up.
 
     uv run --with pillow python docs/evidence/polite-moose-boarded-house-doors-2026-12-22/sheet.py --doors DIR --out FILE
 
@@ -16,7 +16,7 @@ BAY, TALL, TIMES = 64, 100, 4
 BRICK = (150, 92, 74)
 # The ground points of a door, a window and a sheet on their pictures (`places.json`), and where the sheets hang.
 DOOR, WINDOW, SHEET = (0, 84), (0, 66), (16, 54)
-ON_A_DOOR, LOWER, UPPER = 5, 21, -1
+ON_A_DOOR = 0
 
 
 def tile(parts):
@@ -36,7 +36,7 @@ def main():
     def of(name, folder=PICTURES):
         return Image.open(folder / f"{name}.png").convert("RGBA")
 
-    rules, leader = of("poster_rules"), of("poster_leader")
+    rules = of("poster_rules")
     columns = []
     for which in ("green", "black", "blue", "steel"):
         shut = (of(f"door_{which}_boarded", options.doors), DOOR, (0, 0))
@@ -45,7 +45,6 @@ def main():
                 tile([(of(f"door_{which}"), DOOR, (0, 0))]),
                 tile([shut]),
                 tile([shut, (rules, SHEET, (32, ON_A_DOOR))]),
-                tile([shut, (leader, SHEET, (32, LOWER)), (leader, SHEET, (32, UPPER))]),
             ]
         )
     given_up = (of("window_boarded_bars"), WINDOW, (0, 0))
@@ -54,10 +53,9 @@ def main():
             tile([(of("window_dark_plant_bars"), WINDOW, (0, 0))]),
             tile([given_up]),
             tile([given_up, (rules, SHEET, (32, 0))]),
-            tile([given_up]),
         ]
     )
-    sheet = Image.new("RGBA", (BAY * len(columns), TALL * 4))
+    sheet = Image.new("RGBA", (BAY * len(columns), TALL * 3))
     for x, column in enumerate(columns):
         for y, wall in enumerate(column):
             sheet.paste(wall, (x * BAY, y * TALL))

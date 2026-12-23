@@ -1,8 +1,7 @@
 extends RefCounted
 ## What a `Building`'s front draws of the resistance's tags it is handed (`Building.hand_over_graffiti()`): each on
 ## what is behind its place, the bricks, a boarded shop's boards or an open shop's glass, and once more on the sheet
-## it lies over; the tags beneath the sheets before them and the rest after; none on a burnt front. And of a place it is told is
-## pasted two sheets high, the second sheet.
+## it lies over; the tags beneath the sheets before them and the rest after; none on a burnt front.
 ##
 ## **The front draws through a drawer that records** (`tests/recording_front_drawer.gd`, handed in
 ## by `FrontReads`, as the city hands the real one): one record holds the order of everything the front drew. Which
@@ -59,7 +58,7 @@ func _test_a_front_draws_its_tags_round_its_sheets(t: TestRunner) -> void:
 	if cols.size() < 3:
 		building.free()
 		return
-	building.hand_over_posters({cols[0]: _sheet(PosterArt.Kind.RULES), cols[1]: _sheet(PosterArt.Kind.LEADER)}, false, {})
+	building.hand_over_posters({cols[0]: _sheet(PosterArt.Kind.RULES), cols[1]: _sheet(PosterArt.Kind.LEADER)}, false)
 	building.hand_over_graffiti({cols[1]: GraffitiLook.of(GraffitiLook.Sign.TWO_BIRDS, 1),
 			cols[2]: GraffitiLook.of(GraffitiLook.Sign.CLOSED_EYE, 2, 2.0)},
 			{cols[0]: GraffitiLook.of(GraffitiLook.Sign.SPROUT, 0, -2.0)})
@@ -71,10 +70,10 @@ func _test_a_front_draws_its_tags_round_its_sheets(t: TestRunner) -> void:
 	building.hand_over_graffiti({}, {})
 	var torn := _sheet(PosterArt.Kind.RULES)
 	torn["tear"] = 1
-	building.hand_over_posters({cols[0]: torn, cols[1]: _sheet(PosterArt.Kind.LEADER)}, false, {cols[0]: true})
+	building.hand_over_posters({cols[0]: torn, cols[1]: _sheet(PosterArt.Kind.LEADER)}, false)
 	await UI.frames(t, 2)
-	t.check(_names(building) == ["poster_rules_torn_b", "poster_rules", "poster_leader"],
-			"two sheets high, the lower one is torn and the one over it whole (%s)" % [_names(building)])
+	t.check(_names(building) == ["poster_rules_torn_b", "poster_leader"],
+			"a torn sheet hangs torn beside a whole one (%s)" % [_names(building)])
 	building.show_condition(Building.Condition.BURNT)
 	await UI.frames(t, 2)
 	t.check(_names(building).is_empty(), "a burnt front draws neither (%s)" % [_names(building)])
@@ -93,11 +92,11 @@ func _test_a_shop_takes_a_tag_on_what_it_shows(t: TestRunner) -> void:
 	building.hand_over_graffiti(tag, {})
 	await UI.frames(t, 2)
 	t.check(_names(building).is_empty(), "nothing is painted on bare glass (%s)" % [_names(building)])
-	building.hand_over_posters({glass[0]: _sheet(PosterArt.Kind.RULES)}, false, {})
+	building.hand_over_posters({glass[0]: _sheet(PosterArt.Kind.RULES)}, false)
 	await UI.frames(t, 2)
 	t.check(_names(building) == ["poster_rules", "sign_small_sprout_3_paper"],
 			"the small sprout is on the sheet before the glass (%s)" % [_names(building)])
-	building.hand_over_posters({}, false, {})
+	building.hand_over_posters({}, false)
 	building.show_condition(Building.Condition.BOARDED)
 	await UI.frames(t, 2)
 	t.check(_names(building) == ["sign_closed_eye_3_boards"], "boarded up, its sign is on the boards (%s)" % [_names(building)])

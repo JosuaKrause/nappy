@@ -3,9 +3,10 @@ extends Node
 ## The posters on the city's walls: where they can go, what goes up each dawn, what a crew pastes
 ## while she watches, and the sheet she tears down by pushing against it.
 ##
-## **A poster hangs where `Building.sheet_places()` has a place for one**, one row to a front: side by side on the
-## bare brick between windows and doors, on a shop's shutter or its boards, on an open shop's glass, and over the boards of
-## a house's window that is boarded up, never on a window with glass or a door of a house and never on her own home block. A front is the south
+## **A poster hangs where `Building.sheet_places()` has a place for one**, in one row ("why do you want two rows of
+## posters? that looks wrong", inbox #2663): side by side on the bare brick between windows and doors, on
+## a shop's shutter or its boards, on an open shop's glass, and over the boards of a house's window or door that is
+## boarded up, never on a window with glass or a door in use and never on her own home block. A front is the south
 ## face of a lot, the only face the city draws, so every poster faces an east-west street and is
 ## pasted and torn from the sidewalk tile directly in front of it. That tile is what names a cell
 ## everywhere: `PosterState` keys by it, a crew is sited on it, she pushes from it.
@@ -28,9 +29,6 @@ extends Node
 ##   her view — see `_work_the_crews()`.
 ## - **Pasting over.** A new sheet on an old one covers it exactly most of the time and shows it
 ##   beneath, offset enough to read, the rest (`OVERPASTE_SHARE`).
-##
-## **Soon after the first posters a place is pasted two sheets high** (`_is_two_high()`): an upper sheet over the lower, the same
-## notice, which is no sheet of its own here, only drawn with it.
 ##
 ## What takes one down is her, and nothing else: **pushing against the wall** — see
 ## `_push_to_tear()`. A torn sheet stays torn until a crew or a dawn pastes that wall again.
@@ -69,11 +67,10 @@ const KIND_WEIGHTS := [
 ## them. Denser towards the end, and weighted to "the streets she uses most" — which are the day's
 ## own routes, the one reading of that a morning can make. A front faces an east-west street and
 ## the main road runs north-south, so act IV's "most walls on a main street" is read as the routes
-## too. Raised after a playtest ("on the first day with posters it's very hard to find one --
-## increase the probability throughout"): measured along the routes she walks (`tests/probes/
-## merry_elk_poster_density.gd`), a sheet is in view along about two fifths of the way, pooled over
-## the routes, on the first poster day (one route can pass as few as one sheet); the probe prints
-## that figure for every city it reads, and no test holds it. Taste, open to overturn.
+## too. How many sheets that puts in her view `tests/probes/merry_elk_poster_density.gd` prints, and no test holds a
+## number: the player's wish that "the poster density should be higher" (inbox #563 in busy-quail) is withdrawn for these
+## houses, it "obviously doesn't apply anymore since the fundamentals have changed" (inbox #2664). Taste, open to
+## overturn.
 const DAWN_SHARE_ON_ROUTES := [0.0, 0.65, 0.90, 0.95]
 const DAWN_SHARE_OFF_ROUTES := [0.0, 0.40, 0.65, 0.70]
 ## Extra share of the walls the first morning of each act beyond the first works, on top of the
@@ -84,13 +81,6 @@ const ACT_MORNING_SHARE := 0.25
 ## covering it exactly. The exception: "if it's visibly over pasted for all of them then it will
 ## look weird" (PLAYTEST-123, statement 33). Taste, open to overturn.
 const OVERPASTE_SHARE := 0.25
-
-## The day the first fronts are pasted two sheets high, and the day all of them are: each front begins on a day of its
-## own between the two, told by the run's seed (`_is_two_high()`), so the walls fill up over the first days of the posters
-## rather than in one night. The player: "the poster density should be higher ... even the end doesn't have many
-## posters" (busy-quail), where the gaps between the windows hold one sheet beside another nowhere. Taste, open to overturn.
-const FIRST_TWO_HIGH := 4
-const ALL_TWO_HIGH := 7
 
 ## A crew pastes one sheet this often while it is in her view, and its first one this soon after
 ## she first sees it — so the sheets go up while she watches, which is what "the crew is seen
@@ -134,9 +124,8 @@ var _map: CityMap
 ## marble it draws; the run's, handed in before `setup()` (`equip()`).
 var trace := RunTrace.new()
 ## One entry per front with a place for a sheet: `{"building": Building, "cols": Array[int],
-## "tiles": Array[Vector2i], "signs": Array[bool], "glass": Array[bool],
-## "for_two": Array[bool]}`, the cells in column order, west to east,
-## with whether a sign may go on each, whether it is an open shop's glass and whether a second sheet fits over the first.
+## "tiles": Array[Vector2i], "signs": Array[bool], "glass": Array[bool]}`,
+## the cells in column order, west to east, with whether a sign may go on each and whether it is an open shop's glass.
 var _walls: Array[Dictionary] = []
 ## Front tile -> `Vector2i(wall index, cell index)`.
 var _by_tile: Dictionary = {}
@@ -245,7 +234,6 @@ func _read_the_places() -> void:
 		var tiles: Array[Vector2i] = []
 		var signs: Array[bool] = []
 		var glass: Array[bool] = []
-		var for_two: Array[bool] = []
 		for place in building.sheet_places():
 			var col := place.column()
 			var front := _map.world_to_tile(Vector2(building.front_x(place.at().x), building.global_position.y + Building.TILE * 0.5))
@@ -256,13 +244,11 @@ func _read_the_places() -> void:
 			tiles.append(front)
 			signs.append(place.takes_a_sign())
 			glass.append(place.ground() == CityKit.Ground.GLASS)
-			for_two.append(place.holds_two())
 		if cols.is_empty():
 			continue
 		for i in tiles.size():
 			_by_tile[tiles[i]] = Vector2i(_walls.size(), i)
-		_walls.append({"building": building, "cols": cols, "tiles": tiles, "signs": signs, "glass": glass,
-				"for_two": for_two})
+		_walls.append({"building": building, "cols": cols, "tiles": tiles, "signs": signs, "glass": glass})
 
 ## Whether `tile` is the sidewalk directly in front of a building's front: the frontage lane of an
 ## east-west street's north sidewalk, with the building's lot just north of it. A lot's south edge
@@ -341,15 +327,12 @@ func _refresh_wall(index: int) -> void:
 	var cells := {}
 	var over := {}
 	var under := {}
-	var two_high := {}
 	for i in (wall["tiles"] as Array).size():
 		var tile: Vector2i = wall["tiles"][i]
 		var col: int = wall["cols"][i]
 		var hangs := state.has_sheet(tile)
 		if hangs:
 			cells[col] = state.sheet_at(tile)
-			if _is_two_high(wall, i):
-				two_high[col] = true
 		var tag := _graffiti.tag_at(tile)
 		if tag == null:
 			continue
@@ -358,19 +341,8 @@ func _refresh_wall(index: int) -> void:
 		else:
 			over[col] = tag
 	var building := wall["building"] as Building
-	building.hand_over_posters(cells, taken, two_high)
+	building.hand_over_posters(cells, taken)
 	building.hand_over_graffiti(over, under)
-
-## Whether the `i`th place of `wall` is pasted two sheets high today: on brick, a shutter and a shop's boards, from the front's
-## own day on, and never where the run's list has a sign, which stands where it was sprayed. The upper sheet belongs to
-## the place and to its one sheet in `PosterState`: it goes up with it and shows the same notice, and since it hangs out
-## of her reach, a tear takes the lower one alone.
-func _is_two_high(wall: Dictionary, i: int) -> bool:
-	var tiles: Array[Vector2i] = wall["tiles"]
-	if not wall["for_two"][i] or _graffiti.has_a_place_at(tiles[i]):
-		return false
-	var spread := ALL_TWO_HIGH - FIRST_TWO_HIGH + 1
-	return _day >= FIRST_TWO_HIGH + posmod(hash([_run.header().run_seed(), tiles[0], "stacked"]), spread)
 
 # ------------------------------------------------------------------- dawn ---
 

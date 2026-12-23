@@ -286,11 +286,11 @@ static func door(which: Door, dark := false, under_the_ledge := false) -> Part:
 	return made.up_to(_LEDGE_TOP) if under_the_ledge and which == Door.BURNT else made
 
 ## A house's door boarded up from its sill to right under the glass over it, where nobody lives any more: no light, and
-## a sheet hangs on its boards, or two over each other (`two_high()`).
+## a sheet hangs on its boards, as high as on the wall.
 static func boarded_door(which: Door) -> Part:
 	assert(which != Door.BURNT, "a burnt door has boards of its own")
 	return Part.new("door_" + _DOORS[which] + "_boarded", Vector2(0.0, 84.0)).with_bare_wall(10.0, 3.0) \
-			.with_places([Vector2(32.0, 5.0)])
+			.with_places([Vector2(32.0, 0.0)])
 
 ## The portico of a public building, over two bays. It rises 17 px over its floor, and the soot over the burnt
 ## one 36, so on the floor above no window stands in its two bays. A public building of one floor has one too,
@@ -486,14 +486,6 @@ static func sprayed(which: GraffitiLook.Sign, pair: int, on: Ground) -> Part:
 ## The small sprout, which stays on the sheet: the one sign over a sheet on an open shop's glass.
 static func small_sprout(pair: int) -> Part:
 	return Part.new("sign_small_sprout_%d_paper" % _pair(pair), Vector2(11.0, 45.0), 0)
-
-## Where the two sheets of a place pasted two high hang, the lower one and the upper one, each from where a single
-## sheet hangs there: over the stone at the wall's foot and under the floor's band, or on a closed shop under its
-## board, with a little brick between the two. None on glass, where a sheet hangs alone.
-static func two_high(on: Ground) -> Array[Vector2]:
-	assert(on != Ground.GLASS, "a sheet on glass hangs alone")
-	var down := 0.0 if on == Ground.WALL else 3.0
-	return [Vector2(0.0, 13.0 + down), Vector2(0.0, -9.0 + down)]
 
 static func _pair(pair: int) -> int:
 	return posmod(pair, Palette.GRAFFITI_PAIRS.size())

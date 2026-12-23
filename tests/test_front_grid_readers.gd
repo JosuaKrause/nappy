@@ -206,7 +206,7 @@ func _test_a_sheet_and_a_tag_hang_where_the_front_says(t: TestRunner) -> void:
 			sheets[place.column()] = {"kind": PosterArt.Kind.RULES, "tear": 0,
 					"under": PosterState.NONE, "under_tear": 0, "side": 1}
 			tags[place.column()] = GraffitiLook.of(GraffitiLook.Sign.SPROUT, 0, 2.0)
-		building.hand_over_posters(sheets, false, {})
+		building.hand_over_posters(sheets, false)
 		building.hand_over_graffiti(tags, {})
 	await UI.frames(t, 2)
 	var wrong: Array[String] = []
@@ -231,8 +231,8 @@ func _test_a_sheet_and_a_tag_hang_where_the_front_says(t: TestRunner) -> void:
 	t.check(places > 50 and sprayed >= places, "the fronts have places, and each its tag (%d, %d)" % [places, sprayed])
 	t.check(wrong.is_empty(), "each sheet and tag hangs at its place (%s)" % [wrong.slice(0, 2)])
 
-## A boarded up house keeps the places it has lived in and has one more on its boarded door, for two sheets over each
-## other, and on each window of its ground floor that is boarded, for one alone, but where the wall beside it has the
+## A boarded up house keeps the places it has lived in and has one more on its boarded door and on each window of its
+## ground floor that is boarded, but where the wall beside it has the
 ## sheet of the same tile; a window with broken glass has none.
 func _test_a_boarded_house_takes_sheets_on_its_boards(t: TestRunner) -> void:
 	var fronts := _fronts_of_every_size(t, 1)
@@ -258,15 +258,14 @@ func _test_a_boarded_house_takes_sheets_on_its_boards(t: TestRunner) -> void:
 				continue
 			var middle := floori((cell.x + 0.5) * BAY / TILE)
 			var on_the_boards := places.has(middle) and places[middle].ground() == CityKit.Ground.BOARDS
-			if windows[cell] == "boarded" and not places.has(middle) or windows[cell] != "boarded" and on_the_boards \
-					or on_the_boards and places[middle].holds_two():
+			if windows[cell] == "boarded" and not places.has(middle) or windows[cell] != "boarded" and on_the_boards:
 				wrong.append("the %s window over column %d" % [windows[cell], middle])
 			on_windows += int(on_the_boards)
 		var doors := front.doors()
 		for bay in doors:
 			var middle := floori((bay + 0.5) * BAY / TILE)
-			if not doors[bay].ends_with("_boarded") or not places.has(middle) or not places[middle].holds_two():
-				wrong.append("%s has no two sheets" % doors[bay])
+			if not doors[bay].ends_with("_boarded") or not places.has(middle):
+				wrong.append("%s has no sheet" % doors[bay])
 			on_doors += 1
 		fronts[i].free()
 	t.check(on_doors > 20 and on_windows > 50, "there are doors and windows to paste (%d, %d)" % [on_doors, on_windows])
