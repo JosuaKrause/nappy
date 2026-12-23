@@ -6,7 +6,7 @@
 
 **Limits.** Three city-days picked for having alleys on their routes. No day of a played run is shown: the calm areas a player has used are not taken off, and the tutorial's routes are not among the three.
 
-**Source.** NOW: commit `225548463085e97a8ba300cd43513e7cbf0444ce` of `refs/pull/N/head`. BEFORE: commit `cca8ed4fa80f0408443b921a2246e1a639e515c9`, the same tree without this change. Seeds and days: 4400 day 3, 5150 day 2, 5163 day 10.
+**Source.** NOW: commit `225548463085e97a8ba300cd43513e7cbf0444ce` of `refs/pull/2725/head`. BEFORE: commit `cca8ed4fa80f0408443b921a2246e1a639e515c9`, the same tree without this change. Seeds and days: 4400 day 3, 5150 day 2, 5163 day 10.
 
 **How.** `tests/probes/lilac_raven_route_maps.gd`, run on each of the two commits:
 
