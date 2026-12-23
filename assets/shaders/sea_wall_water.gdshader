@@ -15,10 +15,6 @@ uniform float foot_row;
 uniform sampler2D now_record : filter_nearest, repeat_enable;
 // When water or splash was last drawn on each pixel of this picture (`sea_wall_mark.gdshader`).
 uniform sampler2D wet_record : filter_nearest;
-// How high the splash stands over the edge at its tallest, in pixels of the wall: `splash_most` where the edge stands at
-// `ceiling`, less the lower it stands, and `splash_least` where it lies at the waterline.
-uniform float splash_most;
-uniform float splash_least;
 // How many seconds after water or splash was last drawn on it the stone is dry again, how many of them pass before it
 // starts to dry, and how dark it is till then.
 uniform float wet_seconds;
@@ -29,13 +25,6 @@ varying vec2 picture;
 
 void vertex() {
 	picture = VERTEX;
-}
-
-// The splash over an edge that stands at `height`: highest on the highest crest, and less to either side as the edge
-// falls.
-float splash_over(float height) {
-	float share = clamp(height / ceiling, 0.0, 1.0);
-	return mix(splash_least, splash_most, share * sqrt(share));
 }
 
 // How far the splash over the place `x` has come now, from 0 to 1, between the two texels beside it.
