@@ -1,5 +1,5 @@
 class_name TrafficLight
-extends ScenerySprite
+extends CrossingLight
 ## One signal head, standing on the corner of a junction and facing the arm it controls.
 ##
 ## It is the only thing in the game that tells the player when a main road is safe to cross, so
@@ -13,8 +13,7 @@ extends ScenerySprite
 
 ## The modelled head, as a region of the `street_kit` page, for each of the four ways a head faces and
 ## each of its states (`_picture()`): `signal_<way>_<state>` of `art/illustrated/street-fixtures/`, 72 px
-## high, with its lamp lit in the picture itself. `_enter_tree()`/`_exit_tree()` take and give back the
-## page, matching `ClosureMarker`'s own pairing since both belong to the same group.
+## high, with its lamp lit in the picture itself.
 const PICTURES := "illustrated/street-fixtures/signal_%s_%s"
 ## The long shadow of the head facing `way`, `signal_<way>` of `art/illustrated/long-shadows/`: one for
 ## every state of a head, since a lamp's color moves it by at most 7 levels of 255 in two pixels.
@@ -41,9 +40,8 @@ const LAMP_WORDS: Array[String] = ["red", "amber", "green"]
 ## all. What a player sees of a head is *which street it means*, and the face-on head across the
 ## junction already carries the whole of that arm's message.
 
-## The junction this head belongs to and which of its two arms it is showing. A head faces the
+## Which of its junction's two arms this head is showing. A head faces the
 ## traffic it stops, so one junction has up to four of them and each says something different.
-var junction := Vector2i.ZERO
 var arm_is_vertical := false
 ## Which way an edge-on head faces, so its visors point at the traffic they are stopping rather
 ## than away from it. Meaningless for a face-on one.
@@ -52,70 +50,12 @@ var _mirrored := false
 ## lamp is painted. Meaningless for an edge-on one.
 var _faces_away := false
 
-var signals: TrafficSignals
-## The baked atlas pages this head draws from (`AtlasLibrary`), handed by the city before it is
-## added; a head nobody handed one (a suite's) makes its own when it first enters the tree.
-var _atlas: AtlasLibrary = null
-## What the head and its lit lamp are drawn through (`TrafficLightDrawer`), handed by the city
-## before the head is added, the same one to every head it stands; a head nobody handed one makes
-## its own over its `_atlas` when it first enters the tree.
-var drawer: TrafficLightDrawer = null
-
-## Mounts the head at `at_junction`, drawing from `library` through `heads` and showing what `lights`
-## says, before the city adds it. See `_atlas`, `drawer`, `junction` and `signals`.
-func mount(library: AtlasLibrary, heads: TrafficLightDrawer, at_junction: Vector2i,
-		lights: TrafficSignals) -> void:
-	_atlas = library
-	drawer = heads
-	junction = at_junction
-	signals = lights
-
-func _ready() -> void:
-	_shadow = GroundShadow.under(self, _atlas)
-	if _shadow != null:
-		_shadow.cast_picture(StringName(SHADOWS % _way()), -SHADOW_FOOT)
-
-## The head's shadow, drawn from the shadow page (`GroundShadow`) as a child, or null while the
-## library draws shadows as polygons (`--polygon-shadows`) and the head fills its own.
-var _shadow: GroundShadow = null
-
-## The oval a head fills under `--polygon-shadows`, where no shadow picture is drawn: a point of this
-## radius, small enough to be one oval.
-const SHADOW_RADIUS := 5.0
-
-func _shadow_ovals() -> Array[Rect2]:
-	return GroundShape.point(SHADOW_RADIUS).shadow_ovals(Vector2.ZERO)
-
-func _enter_tree() -> void:
-	if _atlas == null:
-		_atlas = AtlasLibrary.new()
-	if drawer == null:
-		drawer = TrafficLightDrawer.new(_atlas)
-	_atlas.acquire(&"street_kit")
-
-func _exit_tree() -> void:
-	_atlas.release(&"street_kit")
-
-## Overrides ScenerySprite._apply_residence.
-func _apply_residence(resident: bool) -> void:
-	super._apply_residence(resident)
-	set_process(resident and not _faces_away)
-
 ## Overrides ScenerySprite._scenery_bounds.
 ##
 ## The ground the head and its long shadow cover: the tallest picture reaches 80 px above the foot, the
 ## widest 12 px to its sides, and the shadow 56 px to the west and 53 to the south of it.
 func _scenery_bounds() -> Rect2:
 	return Rect2(global_position - Vector2(60, 86), Vector2(84, 142))
-
-## `_lamp()`'s answer while the power is out: no lamp at all, which is what a dead light looks like
-## and the whole of how the blackout reaches a signal head.
-const DARK := -2
-
-## What was drawn last, so a head redraws on the two or three frames a minute its lamp changes
-## rather than on every frame of the day. The lights are the one piece of scenery in this city
-## that animates, and there are four at every junction on the spine.
-var _lit := -1
 
 ## Points an edge-on head at the traffic it stops. `heading` is the way that traffic travels, so
 ## the visors have to face back down it.
@@ -125,18 +65,17 @@ func faces(heading: Vector2) -> void:
 	# Traffic heading down the screen is stopped by a head that looks back up it.
 	_faces_away = heading.y > 0.0
 
-func _process(_delta: float) -> void:
-	# Nothing on the back of a head changes with the phase, so it never needs redrawing.
-	if _faces_away:
-		return
-	var lit := _lamp()
-	if lit != _lit:
-		_lit = lit
-		queue_redraw()
+## Nothing on the back of a head changes with the phase, so it never needs redrawing.
+##
+## Overrides CrossingLight._shows_its_lamp.
+func _shows_its_lamp() -> bool:
+	return not _faces_away
 
 ## 0 red, 1 amber, 2 green, or `DARK` with the power out. Amber belongs to the arm losing its
 ## green, so an arm that is neither green nor ambering is simply red — there is no separate
 ## red-amber.
+##
+## Overrides CrossingLight._lamp.
 func _lamp() -> int:
 	if not signals:
 		return 0
@@ -157,6 +96,8 @@ func _way() -> String:
 
 ## The region the head is drawn with now: its way and the lamp it shows. From the north it is the back,
 ## the same picture in every state.
+##
+## Overrides CrossingLight._picture.
 func _picture() -> StringName:
 	var way := _way()
 	if _faces_away:
@@ -164,10 +105,14 @@ func _picture() -> StringName:
 	var lamp := _lamp()
 	return StringName(PICTURES % [way, "dark" if lamp == DARK else LAMP_WORDS[lamp]])
 
-func _draw() -> void:
-	if not residence().is_resident():
-		return
-	if _shadow == null:
-		for oval in _shadow_ovals():
-			draw_colored_polygon(GroundShape.oval_outline(oval), Palette.SHADOW)
-	drawer.draw_head(self, _picture(), FEET[_way()])
+## Overrides CrossingLight._foot.
+func _foot() -> Vector2:
+	return FEET[_way()]
+
+## Overrides CrossingLight._shadow_picture.
+func _shadow_picture() -> StringName:
+	return StringName(SHADOWS % _way())
+
+## Overrides CrossingLight._foot_on_shadow.
+func _foot_on_shadow() -> Vector2:
+	return SHADOW_FOOT

@@ -49,7 +49,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_real_sweep_of_cities_never_shows_a_ground_floor_window(t)
 	_test_a_dawn_replaces_no_building_and_no_collision(t)
 	_test_every_building_stands_among_the_entities_at_its_south_edge(t)
-	_test_the_city_stands_one_lamp_for_each_the_map_holds(t)
+	_test_the_city_stands_a_lamp_and_a_light_for_each_the_map_holds(t)
 	_test_she_walks_through_no_solid_tile_beside_her_door(t)
 	await _test_the_scarred_building_shows_burnt(t)
 
@@ -148,15 +148,20 @@ func _body_of(building: Building) -> Rect2:
 
 ## One `FixtureSprite` among the y-sorted entities for each lamp the map's owner holds, at its place, and no
 ## other.
-func _test_the_city_stands_one_lamp_for_each_the_map_holds(t: TestRunner) -> void:
+func _test_the_city_stands_a_lamp_and_a_light_for_each_the_map_holds(t: TestRunner) -> void:
 	var map := MapCache.of(4242)
 	var city: City = RunCity.new_city(CITY_SCENE)
 	t.add_child(city)
 	RunCity.build(city, RunCity.started_run(RUN_SEED), map)
 	var standing: Array[Vector2] = []
+	var walks: Array[Vector2] = []
+	var astray := 0
 	for node in city.layers().node(DrawLayer.Layer.ENTITIES).get_children():
 		if node is FixtureSprite:
 			standing.append((node as FixtureSprite).position)
+		elif node is WalkLight:
+			walks.append((node as WalkLight).position)
+			astray += 0 if city.traffic_signals().has_lights((node as WalkLight).junction) else 1
 	var held: Array[Vector2] = []
 	for lamp in map.fixtures().of_kind(Fixture.Kind.STREET_LAMP):
 		held.append(lamp.place())
@@ -164,6 +169,14 @@ func _test_the_city_stands_one_lamp_for_each_the_map_holds(t: TestRunner) -> voi
 	held.sort()
 	t.check(not held.is_empty() and standing == held,
 			"the city stands a lamp at each of the %d places the map holds one (%d)" % [held.size(), standing.size()])
+	var walked: Array[Vector2] = []
+	for light in map.fixtures().of_kind(Fixture.Kind.WALK_LIGHT):
+		walked.append(light.place())
+	walks.sort()
+	walked.sort()
+	t.check(not walked.is_empty() and walks == walked and astray == 0,
+			"and a light for people on foot at each of its %d places, asking its own crossing (%d, %d astray)"
+			% [walked.size(), walks.size(), astray])
 	city.free()
 
 ## The physics shape the building keeps for its complete collision, found among its children.

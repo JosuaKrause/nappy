@@ -14,7 +14,8 @@ extends RefCounted
 ## a street running across and on one running up, where the same thing turned a quarter is as long as the camera shows it.
 
 ## The kinds the game lays. A step that shows a kind adds it here; a suite or a probe hands in every kind.
-const _LAID: Array[Fixture.Kind] = [Fixture.Kind.STREET_TREE, Fixture.Kind.STREET_LAMP]
+const _LAID: Array[Fixture.Kind] = [Fixture.Kind.STREET_TREE, Fixture.Kind.STREET_LAMP,
+		Fixture.Kind.TRAFFIC_LIGHT, Fixture.Kind.WALK_LIGHT]
 
 ## One kind's row: values set once and read through their methods.
 class Row extends RefCounted:
