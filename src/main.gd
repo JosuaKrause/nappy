@@ -1565,8 +1565,8 @@ func _the_opening_shot_route() -> TutorialRoute:
 	return _city.streets().tutorial_route() if _city and _city.streets() else null
 
 ## **Day 1's opening shot** (`OpeningShot`): the
-## view cuts to the tutorial park and comes back along `route` to her door, which opens, and shuts as
-## she steps out and is handed to the day. The crowd's box follows its camera, the streets it
+## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
+## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, the streets it
 ## comes to get their people before they are in view (`Crowd.seat_walkers_for_the_shot()`), cars
 ## are seated to be in view across the pan and kept coming (`Crowd.seat_cars_for_the_shot()`), and
 ## the picture the shot ends on, with the ground a car could drive to it from before the hand-over, is held for new cars
@@ -1758,8 +1758,8 @@ func _engage_the_day() -> void:
 ## **Her door opens as a day that starts at it begins, and she steps out of it** (`DoorOpening`;
 ## inbox #2153 in misty-llama: "no, the door opening should happen every day."): she stands aside
 ## with the view on the spot just below the door, the game waits, the door opens and stands open for
-## `DoorOpening.OPEN_SECONDS`, and then the door shuts, she is shown and the day begins
-## (`_on_she_steps_out_of_her_door()`). Day 1's opening shot ends in the
+## `DoorOpening.OPEN_SECONDS`, and then she is shown, the day begins
+## (`_on_she_steps_out_of_her_door()`) and the door shuts behind her. Day 1's opening shot ends in the
 ## same sequence (`OpeningShot`), so this is every other start at her door: the next day after a
 ## day's end, a resumed day's brief continued, a checkpoint carried on. **True when it took the start**,
 ## and the day is engaged when she steps out; false leaves it to the caller, for a start that is not
@@ -1785,8 +1785,8 @@ func _open_her_door_for_the_day() -> bool:
 	return true
 
 ## Her street door's sequence, made when first needed from the city's own door, and kept running
-## while the tree is paused (its open beat runs behind the day's pause, and it has nothing to run once
-## she is out). Null when the city has no door to open.
+## while the tree is paused: its open beat runs behind the day's pause, and a pause that opens as she
+## steps out does not hold the door open behind her. Null when the city has no door to open.
 func _the_door_opening() -> DoorOpening:
 	if _door_opening == null:
 		_door_opening = DoorOpening.new()
@@ -1796,7 +1796,8 @@ func _the_door_opening() -> DoorOpening:
 		_door_opening.process_mode = Node.PROCESS_MODE_ALWAYS
 	return _door_opening
 
-## The door's open beat is over and the door has shut: she is shown and the day begins.
+## The door's open beat is over: she is shown and the day begins, the door open in her first picture
+## and shut in the next (`DoorOpening`).
 func _on_she_steps_out_of_her_door() -> void:
 	_engage_the_day()
 	_pause_if_the_window_was_left_while_waiting()

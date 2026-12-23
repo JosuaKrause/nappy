@@ -552,7 +552,7 @@ func _test_a_lost_day_ten_restores_the_ordinary_door(t: TestRunner) -> void:
 	t.check(not HomeDoorReads.is_sealed(city), "a lost day 10 restores the ordinary door")
 	city.free()
 
-## **Her door swings open for her to step out and shuts as she does** (every day's start asks it,
+## **Her door swings open for her to step out and shut behind her** (every day's start asks it,
 ## `DoorOpening`), on the city's own door: the open picture, then the ordinary one. **A sealed door
 ## opens and shuts in its own pictures**: from the raid on, the open door is still the sealed one's,
 ## with the seal strips cut, and it shuts back to the sealed picture, never to the ordinary door.

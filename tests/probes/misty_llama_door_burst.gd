@@ -1,8 +1,8 @@
 extends Node
 ## Evidence for her street door at a day's start (`DoorOpening`): every drawn picture from the door's
-## opening until `AFTER_TICKS` after it, one per physics tick, so the open door, the first picture she
-## is in and the door shut behind her can be read one by one, and a clip cut from them plays at the
-## game's own speed.
+## opening until `AFTER_PICTURES` after the open beat, so the open door, the first picture she is in and
+## the door shut behind her can be read one by one, and a clip cut from them plays at the game's own
+## speed.
 ##
 ## A shot rig cannot reach this start: it skips the title and its clock is the day's own, which stands
 ## still behind the title and while the door holds the day, so a `--press` never fires. This scene boots
@@ -14,13 +14,13 @@ extends Node
 ##   DOOR_BURST_OUTPUT=/tmp/door-burst godot --path . --resolution 1280x720 --fixed-fps 60 \
 ##     --disable-vsync res://tests/probes/misty_llama_door_burst.tscn -- --no-save
 ##
-## `--fixed-fps 60` gives one drawn frame to each physics tick whatever the machine does, and is what
-## makes picture N the game's tick N. A fresh checkout first needs `./tools/check.sh`, which bakes the
+## `--fixed-fps 60` makes each picture a sixtieth of a second of the game whatever the machine does, two
+## to each of the game's physics ticks. A fresh checkout first needs `./tools/check.sh`, which bakes the
 ## atlases and imports them. Each picture's line in the output says whether the door is still in its
 ## open beat.
 
 ## Pictures saved once the open beat has ended.
-const AFTER_TICKS := 60
+const AFTER_PICTURES := 60
 const SEED := 4242
 
 const MainScript := preload("res://src/main.gd")
@@ -61,7 +61,7 @@ func _record() -> void:
 	_title.start_requested.emit(ControlsMode.Mode.TAP, true, ControlsMode.Side.LEFT)
 	var saved := 0
 	var after := 0
-	while after < AFTER_TICKS:
+	while after < AFTER_PICTURES:
 		# The picture the wait hands back is of the frame the door is read in here, before the wait.
 		var opening := _main.get_node_or_null("DoorOpening") as DoorOpening
 		var holding := opening != null and opening.is_holding()

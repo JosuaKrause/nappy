@@ -641,13 +641,14 @@ func _check_the_game_walks_her_down_and_turns_her(t: TestRunner, main: Node, cit
 	t.check(player.facing_direction().is_equal_approx(route.facing_from(doorstep)),
 			"facing the way the route goes (%s)" % player.facing_direction())
 
-## **Her door opens at the start of a day with no shot in front of it, and shuts as she appears** (inbox
+## **Her door opens at the start of a day with no shot in front of it, and shuts behind her** (inbox
 ## #2153 in misty-llama: "no, the door opening should happen every day."). Day 3 is started through the
 ## title (a `--day 3` boot), day 4 through the day's end and the summary's continue, the two ways a day
 ## starts at her door when no shot does, and the view each frame draws is read as day 1's is
 ## (`_drawn_frames()`): her door stands open with her not yet shown and the view already centred on the
-## spot just below it, and she is then shown there facing south with the door already shut (inbox #2673:
-## "in general doors should close immediately after the person appeared"). Days from the third on have no walk, so she stays where she appeared.
+## spot just below it, she is then shown there facing south with the door still open, and it shuts
+## right after (inbox #2673: "in general doors should close immediately after the person appeared"; the
+## picture-by-picture rule is `tests/test_door_opening.gd`'s). Days from the third on have no walk, so she stays where she appeared.
 func _test_her_door_opens_and_shuts_on_a_day_that_opens_on_no_shot(t: TestRunner) -> void:
 	var seat := Seat.new(t)
 	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE,
@@ -703,9 +704,10 @@ func _check_her_door_opens_and_shuts(t: TestRunner, main: Node, city: City, spot
 	t.check(not out.is_empty() and (out[0][4] as Vector2).distance_to(spot) < 3.0
 			and (out[0][5] as Vector2).is_equal_approx(Vector2.DOWN),
 			"%s: she is shown there facing south" % start)
-	t.check(not out.is_empty() and out.all(func(frame: Array) -> bool:
-				return frame[3] == City.DOOR_TEXTURE),
-			"%s: and the door is shut in every frame she is shown in" % start)
+	t.check(not out.is_empty() and out[0][3] == City.OPEN_DOOR_TEXTURE,
+			"%s: with the door still open behind her as she appears" % start)
+	t.check(frames.back()[3] == City.DOOR_TEXTURE and frames.back()[2],
+			"%s: and the door has shut behind her" % start)
 	t.check((frames.back()[4] as Vector2).distance_to(spot) < 3.0,
 			"%s: and she has not been walked anywhere (%s)" % [start, frames.back()[4]])
 
@@ -1644,8 +1646,9 @@ func _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t: TestRunner)
 					return frame[0] == "ShotCamera" and not frame[2]),
 				"her door stands open while the shot's view holds on it, she not yet shown (%d frames)"
 				% beat.size())
-		t.check(frames[at][2] and frames[at][3] == City.DOOR_TEXTURE,
-				"she is shown as the view comes back, her door shut")
+		t.check(frames[at][2] and frames[at][3] == City.OPEN_DOOR_TEXTURE,
+				"she is shown as the view comes back, her door open")
+		t.check(frames.back()[3] == City.DOOR_TEXTURE, "and it is shut once the shot has gone")
 		await _check_the_game_walks_her_down_and_turns_her(t, main, city)
 	t.check(city.park_people_within(whole) == people,
 			"the same park people stand once the shot has gone, none added or taken away (%d)"

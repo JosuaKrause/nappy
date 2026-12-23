@@ -480,10 +480,12 @@ commands that render its pictures with these wheels, and the captures of it in t
 
 ### A door somebody comes out of
 
-**A door somebody comes out of shuts as soon as they are there** (inbox #2673): it begins to shut with no time standing open
-behind them. It holds for every door the game draws somebody coming out of. A door of two pictures, shut and open, is shut at
-once: her street door swings shut on the tick she is shown, so the first picture with her in it has it shut (`DoorOpening`).
-She is drawn over that door, standing south of it, so the leaf is behind her and nothing shuts across her.
+**A door somebody comes out of shuts as soon as they are there** (inbox #2673), for every door the game draws somebody
+coming out of: it stands open in the first picture they are seen outside in, so that nobody comes through a shut door, and
+begins to shut with the next. A door of two pictures, shut and open, is shut in that next picture. Which picture is the first
+depends on the clock that draws them, so the rule is counted in pictures and not in seconds or ticks. Her street door keeps it
+by the process frame (`DoorOpening`). She is drawn over that door, standing south of it, so the leaf is behind her and nothing
+shuts across her.
 
 ### The doors of the vehicles
 
