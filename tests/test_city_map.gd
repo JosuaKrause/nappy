@@ -106,30 +106,52 @@ func _check_the_tiles_of_a_type_are_a_scan(t: TestRunner, map: CityMap, when: St
 		t.check(map.tiles_of_type(type) == scan,
 				"%s: the tiles of type %d are a fresh scan" % [when, type])
 
-## **A finished map hands out one edge a calm area** (`calm_edge()`), the same object on every ask, and an
-## authored scene that shows other ground gets the edge of the ground it shows: here a stretch that
-## holds the park and the sidewalk west of it alone.
+## **A finished map hands out one edge a calm area** (`calm_edge()`), the same object on every ask and after
+## whatever shows the map otherwise has been taken off again (`witness_only()`, `restore_edges()`, which a
+## city does while it is built). While an authored scene shows a part of the map it gets the edge of the
+## ground it shows: a recipe's window that holds the park and nothing round it, and a stretch that holds the
+## park and the sidewalk west of it alone, laid again after the stretch wrote the ground, as its builder does.
 func _test_a_calm_areas_edge_is_one_object_until_the_ground_shown_changes(t: TestRunner) -> void:
-	var map := CityMap.new(Lattices.game(), _SCENE_EDGE_SIZE)
 	var park := Rect2i(12, 4, 4, 4)
+	var map := _park_with_sidewalk_round_it(park)
+	var edge := map.calm_edge(Vector2i.ZERO)
+	t.check(is_same(edge, map.calm_edge(Vector2i.ZERO)) and edge.frontage().size() == 16,
+			"one edge, with the ground on all four sides (%d tiles)" % edge.frontage().size())
+	var shown := map.witness_only()
+	t.check(is_same(edge, map.calm_edge(Vector2i.ZERO)), "the same one while a scene's edges are off")
+	map.restore_edges(shown)
+	t.check(is_same(edge, map.calm_edge(Vector2i.ZERO)), "and the same one once they are back")
+	map.show_recipe_window(park)
+	t.check(not is_same(edge, map.calm_edge(Vector2i.ZERO)), "a recipe's window gets the edge of what it shows")
+	shown = map.witness_only()
+	t.check(is_same(edge, map.calm_edge(Vector2i.ZERO)), "a whole-city rule of that scene the one laid")
+	map.restore_edges(shown)
+	map = _park_with_sidewalk_round_it(park)
+	map.begin_stretch()
+	for tile in map.rect_tiles(park):
+		map.add_stretch_tile(tile, GameEnums.TileType.PARK)
+	for tile in map.rect_tiles(Rect2i(park.position + Vector2i.LEFT, Vector2i(1, park.size.y))):
+		map.add_stretch_tile(tile, GameEnums.TileType.SIDEWALK)
+	map.lay_calm_edges()
+	map.show_stretch()
+	t.check(map.calm_edge(Vector2i.ZERO).frontage().size() == park.size.y,
+			"in a stretch with one of them, that side alone (%d tiles)"
+			% map.calm_edge(Vector2i.ZERO).frontage().size())
+	shown = map.witness_only()
+	t.check(is_same(map.calm_edge(Vector2i.ZERO), map.calm_edge(Vector2i.ZERO)),
+			"and a whole-city rule of the stretch one laid edge")
+	map.restore_edges(shown)
+
+## A map with the park `park` as the first block's open ground, two tiles of sidewalk round it, its edges laid.
+func _park_with_sidewalk_round_it(park: Rect2i) -> CityMap:
+	var map := CityMap.new(Lattices.game(), _SCENE_EDGE_SIZE)
 	map.fill_rect(park.grow(2), GameEnums.TileType.SIDEWALK)
 	map.fill_rect(park, GameEnums.TileType.PARK)
 	var layout := BlockLayout.new()
 	layout.carve_open_ground(park)
 	map.carve_block(Vector2i.ZERO, layout)
 	map.lay_calm_edges()
-	var edge := map.calm_edge(Vector2i.ZERO)
-	t.check(is_same(edge, map.calm_edge(Vector2i.ZERO)) and edge.frontage().size() == 16,
-			"one edge, with the ground on all four sides (%d tiles)" % edge.frontage().size())
-	map.begin_stretch()
-	for tile in map.rect_tiles(park):
-		map.add_stretch_tile(tile, GameEnums.TileType.PARK)
-	for tile in map.rect_tiles(Rect2i(park.position + Vector2i.LEFT, Vector2i(1, park.size.y))):
-		map.add_stretch_tile(tile, GameEnums.TileType.SIDEWALK)
-	map.show_stretch()
-	t.check(map.calm_edge(Vector2i.ZERO).frontage().size() == park.size.y,
-			"in a stretch with one of them, that side alone (%d tiles)"
-			% map.calm_edge(Vector2i.ZERO).frontage().size())
+	return map
 
 ## A new day repaints the map, which replaces the day's records with no closure to write them, so
 ## the day record's version moves and whatever kept the records (`CrowdPockets`, `ClearGround`)

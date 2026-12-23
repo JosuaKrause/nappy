@@ -1366,8 +1366,9 @@ of the edge, and its junctions their ends. **One object a calm area says where i
 the map is finished and handed to whoever asks (`CityMap.calm_edge()`): the edge, its ways in and where a route
 that comes to a junction ends. A way in is a stretch of the area's sides she can step in along, read off the
 walkable ground, so an open park has one, its whole edge, and a court one at each archway. The day's tree, the
-tutorial route, the streets a calm area is entered from (`ClosurePlanner.CalmArea.access`) and the fence that shuts a park (`ParkClosure`, which
-day 12's cordon tapes along) all ask it. A route to the park starts on a cell of the edge beside
+tutorial route, the streets a calm area is entered from (`ClosurePlanner.CalmArea.access`), the regions
+(`RegionPlanner`, which keeps the streets round a calm area in one) and the fence that shuts a park (`ParkClosure`,
+which day 12's cordon tapes along) all ask it. A route to the park starts on a cell of the edge beside
 the box of one of its junctions, the **end cell**, steps into that box and leaves it, and from there
 stands on no cell of the park's ground, none of its edge or streets (either sidewalk), and in no box
 of another of its junctions (`RouteTree._is_barred()`). So a branch holds exactly one cell touching

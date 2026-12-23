@@ -231,6 +231,7 @@ static func _build_authored(rows: EventCatalogue, data: Dictionary,
 		map.add_stretch_crack(tile, Vector2i(int(crack[2]), int(crack[3])))
 	map.keep_dawn_ground()
 	map.lay_fixtures()
+	map.lay_calm_edges()
 	_plan_closures(rows, data, map, errors)
 	map.show_stretch()
 	for label: String in data.get("anchors", {}):

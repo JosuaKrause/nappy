@@ -10,9 +10,9 @@ extends RefCounted
 ##
 ## **Everybody who asks where a calm area can be entered asks this**: the day's tree
 ## (`RouteTree`), the tutorial route (`TutorialRoute`), the streets an area is entered from
-## (`ClosurePlanner.CalmArea.access`) and the fence that shuts a park (`ParkClosure`), which the
-## police cordon tapes along. The map makes one for each area and hands it out
-## (`CityMap.calm_edge()`).
+## (`ClosurePlanner.CalmArea.access`), the regions, which keep the streets round an area together
+## (`RegionPlanner`), and the fence that shuts a park (`ParkClosure`), which the police cordon tapes
+## along. The map makes one for each area and hands it out (`CityMap.calm_edge()`).
 ##
 ## **Two things are told apart.** The *edge* is all of the ground along the area's sides, whether or
 ## not she can step in from it: `cells()`, `frontage()`, `streets()`, `junctions()` and `touches()`,
@@ -22,8 +22,8 @@ extends RefCounted
 ## its whole edge; a court has one at each archway; and an area with something solid along its sides
 ## would have one at each opening. Nothing here asks which of these an area is.
 ##
-## **It reads only what never changes in a run**: the area's rect and which ground can be walked,
-## never what a block is that day, so one edge serves every day (**city**: no purpose change moves a
+## **It reads only what never changes in a run**: the area's rect, which ground can be walked and which
+## streets the city has, never what a block is that day, so one edge serves every day (**city**: no purpose change moves a
 ## walkable tile). It keeps no map, so a test hands it a hand-drawn one.
 
 const _NEIGHBOUR_OFFSETS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP,
@@ -103,6 +103,8 @@ var _cells: Array[Vector2i] = []
 var _cell_set := {}
 var _street_keys: Array[Vector3i] = []
 var _junction_list: Array[Vector2i] = []
+## The junctions a route can come to: those of `_junction_list` that a street of the city reaches.
+var _come_to := {}
 var _ways_in: Array[Entrance] = []
 ## Side -> the cells in front of a way in on that side, in the edge's order.
 var _in_front := {}
@@ -171,6 +173,11 @@ func _find_the_streets_and_junctions(map: CityMap) -> void:
 				if not junctions.has(end):
 					junctions[end] = true
 					_junction_list.append(end)
+	for junction in _junction_list:
+		for street in map.street_network().at_junction(junction):
+			if map.has_street(street.key()):
+				_come_to[junction] = true
+				break
 
 ## The ways in: each side cut into the stretches she can step in along, and the stretches that meet at
 ## a corner of the area put together.
@@ -290,8 +297,11 @@ func ways_in() -> Array[Entrance]:
 ## coordinates in the edge's order. On each side of the area the junction is on, they are the cells in
 ## front of a way in that lie in or beside the junction's box, so an open park is entered right at the
 ## corner; and where a side has none there, the nearest one along it. None at a junction that is on
-## no side with a way in.
+## no side with a way in, and none at one no route comes to for this area: one that is not of
+## `junctions()`, or has no street, as in the middle of a lot that took its streets in.
 func end_cells_at(junction: Vector2i) -> Array[Vector2i]:
+	if not _come_to.has(junction):
+		return []
 	var box := _lattice.box_rect(junction)
 	var beside := [box.grow_individual(1, 0, 1, 0), box.grow_individual(0, 1, 0, 1)]
 	var ends := {}

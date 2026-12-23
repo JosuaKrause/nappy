@@ -2,7 +2,7 @@
 
 Step 2 of the entry's plan (hedged parks, park by park, from the player's "are the hedges blocking? That might give a twist to some parks because you can only enter in a few places", inbox #2388 in jolly-otter, and "we can even do four way entrances for the parks", inbox #2442 in plush-yak). Nothing changes in play: no hedge is laid and there is no setting for one.
 
-**Built.** `CalmEdge` answers the ground that touches a calm area, its ways in (`ways_in()`) and where a route that comes to a junction ends (`end_cells_at()`). A way in is a stretch of the area's sides she can step in along, read off the walkable ground, so an open park has one, its whole edge, a court one at each archway, and a park shut along its sides but for two or four gaps has two or four, by the same reading. The map lays the edges when it is finished and hands them out (`CityMap.calm_edge()`).
+**Built.** `CalmEdge` answers the ground that touches a calm area, its ways in (`ways_in()`) and where a route that comes to a junction ends (`end_cells_at()`). A way in is a stretch of the area's sides she can step in along, read off the walkable ground, so an open park has one, its whole edge, a court one at each archway, and a park shut along its sides but for two or four gaps has two or four, by the same reading. The map lays the edges when it is finished, holds them for the run and hands them out (`CityMap.calm_edge()`); taking an authored scene's own edges off and on again, which every city does while it is built, drops none. No route ends at a junction that is not one of the area's or that has no street, as in the middle of a lot of four blocks that took its streets in.
 
 **Who walked a park's rim for themselves and asks the edge instead:**
 
@@ -10,7 +10,8 @@ Step 2 of the entry's plan (hedged parks, park by park, from the player's "are t
 |---|---|
 | the day's tree (`RouteTree`), where a route may start and which streets are the park's | `frontage()`, `cells()`, `streets()`, `junctions()` |
 | the tutorial route (`TutorialRoute`), where it ends and what is beside its park; her thoughts on the way to the park and back to the route read it there | `end_cells_at()`, `touches()` |
-| the streets an area is entered from (`ClosurePlanner.CalmArea.access`), which the count of ways to an area, the street closures, the regions and the generator's checks read | `frontage()` |
+| the streets an area is entered from (`ClosurePlanner.CalmArea.access`), which the count of ways to an area, the street closures and the generator's checks read | `frontage()` |
+| the regions (`RegionPlanner`), whose own walk round a calm area records the streets that are gone as well; a commercial square has no edge and is walked from its rect | `frontage()` |
 | the fence that shuts a park (`ParkClosure`), and through it day 12's cordon | `ways_in()` |
 | the developer's route overlay (`RouteLines`), its last point | `tile_inside_from()` |
 
@@ -24,7 +25,7 @@ Step 2 of the entry's plan (hedged parks, park by park, from the player's "are t
 
 **Chosen, open to overturning:**
 
-- **Edges are laid when the map is finished, not kept from the first ask.** The generator asks about calm areas while dead ends and big buildings still go down, and an edge kept from then would be stale. Before that, and in an authored scene that shows a part of a map, each ask reads the ground as it stands.
+- **Edges are laid when the map is finished, not kept from the first ask.** The generator asks about calm areas while dead ends and big buildings still go down, and an edge kept from then would be stale. Before that, and while an authored scene shows a part of a map, each ask reads the ground as it stands; the scene recipes' builder lays the edges again after it writes a stretch's ground.
 - **Where no way in lies at a junction's box, a route there ends at the nearest one along that side.** For an open park this never comes up, since the ground beside the box is always a way in; it is what makes a park with gaps an answer of the same question.
 - **Two of the plan's answers are left to the steps that read them**: the cells walked along a hedge to its gap (step 4) and the ground the day may stand a thing on (step 5). Until then nothing in the game would ask, and the tree still starts its routes at the corners it always did.
 

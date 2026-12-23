@@ -83,14 +83,12 @@ func witness_only() -> Array[bool]:
 	_recipe_exterior = false
 	_stretch_active = false
 	_tiles_by_type.clear()
-	_calm_edges.clear()
 	return was
 
 func restore_edges(was: Array[bool]) -> void:
 	_recipe_exterior = was[0]
 	_stretch_active = was[1]
 	_tiles_by_type.clear()
-	_calm_edges.clear()
 ## Block coordinate -> BlockPlan. The arc each block may travel, fixed at generation.
 ##
 ## Keyed by the block that **anchors a lot**, which is not always one block: a four-block calm zone
@@ -260,8 +258,9 @@ var _closed_tiles: Dictionary:
 		_blocked.replace_closed_tiles(value)
 
 ## Block -> the edge of its open ground (`CalmEdge`), laid when the map is finished
-## (`lay_calm_edges()`). Empty on a map still being built, and from the moment an authored scene
-## changes which ground the map shows.
+## (`lay_calm_edges()`) and held for the run, whatever part of itself the map shows. Empty on a map
+## still being built, and once ground is written over (`restore_tiles()`, `add_stretch_tile()`)
+## until the edges are laid again.
 var _calm_edges := {}
 
 ## The calm areas taken off today's route tree, as the blocks that anchor them — the ones she has
@@ -717,7 +716,6 @@ func show_recipe_window(window: Rect2i) -> void:
 	_recipe_bounds = window
 	_recipe_exterior = true
 	_tiles_by_type.clear()
-	_calm_edges.clear()
 
 ## Lists the road closure `closure` among those a recipe hands the city (`_recipe_closures`).
 func add_recipe_closure(closure: RoadClosure) -> void:
@@ -775,7 +773,6 @@ func keep_dawn_ground() -> void:
 func show_stretch() -> void:
 	_stretch_active = true
 	_tiles_by_type.clear()
-	_calm_edges.clear()
 
 ## Empties the stretch and stops showing it, so the single-tile questions answer the whole map
 ## again (`_stretch`, `_stretch_active`).
@@ -783,7 +780,6 @@ func drop_the_stretch() -> void:
 	_stretch_active = false
 	_stretch = PackedByteArray()
 	_tiles_by_type.clear()
-	_calm_edges.clear()
 
 # ------------------------------------------------------ what the generator fixes in it ---
 # The generator and the recipe builders fill a map in as they decide each fact; each fact has a
@@ -1318,9 +1314,10 @@ func index_posts() -> void:
 func lay_fixtures(kinds: Array[Fixture.Kind] = FixtureKinds.laid()) -> void:
 	_fixtures = CityFixtures.laid_for(self, kinds)
 
-## Lays the edge of every block's open ground (`calm_edge()`). Whatever finishes the map calls it once
-## the streets and the blocks are final: from there no tile's walkability changes, so an edge serves
-## every day of the run.
+## Lays the edge of every block's open ground (`calm_edge()`). Whatever finishes the map calls it
+## while the map shows itself whole, once the streets and the blocks are final: from there no tile's
+## walkability changes, so an edge serves every day of the run. The scene recipes' city builder calls it
+## again after it has written a stretch's ground.
 func lay_calm_edges() -> void:
 	_calm_edges.clear()
 	for block: Vector2i in _block_layouts:
@@ -1330,11 +1327,14 @@ func lay_calm_edges() -> void:
 
 ## **The edge of the calm area `block` anchors** (`CalmEdge`): the ground that touches it, its ways in
 ## and where a route to it ends. The one laid when the map was finished (`lay_calm_edges()`), handed to
-## whoever asks; on a map still being built, or one showing a part of itself, whose ground is not that
-## map's, the edge as the ground stands now.
+## whoever asks; on a map still being built, or while it shows a part of itself (a recipe's window, a
+## stretch), whose ground is not the whole map's, the edge as the ground shown stands now.
 func calm_edge(block: Vector2i) -> CalmEdge:
-	var laid: CalmEdge = _calm_edges.get(block)
-	return laid if laid else CalmEdge.of(self, ClosurePlanner.calm_area_rect(self, block))
+	if not _recipe_exterior and not _stretch_active:
+		var laid: CalmEdge = _calm_edges.get(block)
+		if laid:
+			return laid
+	return CalmEdge.of(self, ClosurePlanner.calm_area_rect(self, block))
 
 ## Where each of a precinct's posts stands, in world space: a row of them across the carriageway
 ## band at each end of every precinct span, `BOLLARD_SPACING` apart and centred in the band. What
