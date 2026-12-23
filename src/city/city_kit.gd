@@ -58,8 +58,8 @@ enum WindowLook {
 }
 ## The cage a ground floor's bars are round a cooling machine: a box of bars at the window's foot under flat ones, a
 ## screen of mesh with a box of it at the foot in the west, and bars that belly out at the foot. Each has the bars of
-## the house's other ground floor windows, and shows nothing beside the window's opening. Which a house has is
-## `CoolingMachines`'.
+## the house's other ground floor windows, and stands out toward the street but not past the sides of the window's
+## opening. Which a house has is `CoolingMachines`'.
 enum Cage { BOX, MESH, BELLY }
 ## A fire escape's pieces, over two bays: a landing with the flight down to the one below, the lowest, with
 ## its ladder drawn up, each bare or with a pot, and the ladder from the top one to the roof.

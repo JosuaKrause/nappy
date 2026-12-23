@@ -5,7 +5,7 @@ Run by Blender, with no window and nothing installed beside it, from the root of
 
     blender --background --factory-startup --threads 8 --python-exit-code 1 \
         --python cages.py -- --out DIR [--only NAME ...] [--samples N] [--card]
-        [--gray-wire]
+        [--gray-wire] [--turned]
 
 The wall, the stone, the camera and the light are those of `azure-lynx-all-the-fronts-2026-12-19`, run from there and
 changed in nothing. DIR gets NAME.png at the game's size, on the canvas every window has. The cages are modelled after the
@@ -35,23 +35,19 @@ CASE, TOP, GRILLE, GAP, PANEL = "f2efe6", "979489", "9b9d9b", "5d5f60", "b7af9a"
 BRIGHT = ("ffffff", "b9bbb7")  # the case and the grille behind bars, whose shade takes some of it away again
 BLIND, BLIND_LIT = "dcdbd2", "ecd3a2"  # the slats of the blind, by day and with a lamp behind them
 FLAT = 1.9  # how far out of the wall the flat bars stand
-# How far out the front of a box stands: with more, its shade grays the machine and draws a second box on the wall.
-OUT = 5.8
+DEEP = 9.5  # how far out of the wall a caged machine stands
+OUT = DEEP + 2.0  # and the cage round it, whose bars are 1 thick to each side: a few centimeters off the machine
 
 
 class CooledWindow(houses.Window):
     """A window with a machine in it. `cage` is None or the name of a method that sets one round it: with it goes where
     in the window the machine stands."""
 
-    # The rows the machine's front shows at over the window's foot, its middle, and half its width, by cage.
-    PLACES = {"mesh": (-3, 9, -3.0, 8.0)}
-    LOW_ONE = (-3, 10, 0.0, 10.0)
     WIRE = BLACK  # of the mesh
-    FRONT = -4.4  # where the machine's front stands
 
     def __init__(self, scene, middle, floor, lit, cage):
         self.cage_kind = cage
-        self.foot, self.head, self.at, self.half = self.PLACES.get(cage, self.LOW_ONE)
+        self.at, self.half = (-3.0, 7.8) if cage == "mesh" else (0.0, 9.8 if cage else 10.0)
         super().__init__(scene, middle, floor, f"{'lit' if lit else 'dark'} slats")
         scene.dx = middle
         self.machine()
@@ -59,6 +55,14 @@ class CooledWindow(houses.Window):
             scene.sun = houses.SIDE_SUN
             getattr(self, cage)()
         scene.dx = 0.0
+
+    @property
+    def body(self):
+        """The machine's foot, its head and how far out its front stands, in the model. A caged one lies within the
+        opening in all but its depth; one with no cage shows its front from 3 rows under the opening to 10 over it."""
+        if self.cage_kind:
+            return self.z0 + 2.2, self.z0 + 15.4, DEEP
+        return self.shown(-3, -4.4), self.shown(10, -4.4), 4.4
 
     # ------------------------------------------------ the window ---
 
@@ -81,7 +85,7 @@ class CooledWindow(houses.Window):
         middle, dark = (z0 + z1) / 2, blend(SASH, "000000", 0.12)
         scene.thing(4, 2)
         scene.frame(-half, half, z0 - 0.2, z1, 1.0, 5.4, (1.1, 1.1, 0.8, 1.0), dark, 0.15)
-        rest = self.shown(self.head, self.FRONT) + 0.1
+        rest = self.body[1] + 0.1
         panes = ((middle - 0.6, z1 - 0.8, 1.6), (rest, min(rest + middle + 0.4 - z0, z1 - 0.4), 3.5))
         for low, high, y in panes:
             scene.thing(3, 2)
@@ -92,8 +96,8 @@ class CooledWindow(houses.Window):
     def machine(self):
         """A pale case with a gray grille sunk in its front, whose slats are a row each, darker on top, since it is
         its front one knows it by; pale panels close the opening beside it, and two struts hold it."""
-        scene, y, x, half = self.scene, self.FRONT, self.at, self.half
-        z0, z1, opening = self.shown(self.foot, y), self.shown(self.head, y), self.WIDE / 2 - 1.1
+        scene, x, half, (z0, z1, out), opening = self.scene, self.at, self.half, self.body, self.WIDE / 2 - 1.1
+        y = -out
         case, grille = BRIGHT if self.cage_kind else (CASE, GRILLE)
         if self.cage_kind == "mesh":  # black wire shows before a gray grille, gray wire before a dark one alone
             grille = GRILLE if self.WIRE == BLACK else GAP
@@ -101,10 +105,11 @@ class CooledWindow(houses.Window):
         scene.frame(x - half, x + half, z0, z1 - 0.5, y, y + 1.6, (2.0, 2.0, 1.4, 2.6), case, 0.15)
         scene.box((x - half, y + 1.6, z0), (x + half, 4.2, z1 - 0.5), case)
         scene.thing(3, 0)
-        scene.box((x - half, y + 0.2, z1 - 0.5), (x + half, 4.2, z1), TOP)
+        scene.box((x - half, y + 0.2, z1 - 0.5), (x + half, 4.2, z1), case if self.cage_kind else TOP)
         scene.thing(0, 0)
         scene.box((x - half + 2.0, y + 1.0, z0 + 1.4), (x + half - 2.0, y + 1.6, z1 - 3.0), GAP)
-        for row in range(self.foot + 1, self.head - 2, 2):
+        foot, head = (math.ceil(z * C - out * S - self.row - 0.01) for z in (z0, z1))
+        for row in range(foot + 1, head - 2, 2):
             a, b = self.shown(row, y + 0.4), self.shown(row + 1, y + 0.4)
             scene.box((x - half + 2.0, y + 0.4, a), (x + half - 2.0, y + 1.2, b), grille)
         for a, b in ((-opening, x - half), (x + half, opening)):
@@ -137,23 +142,24 @@ class CooledWindow(houses.Window):
     def box(self):
         """The house's grille over the window, and at its foot a box: each of its bars bends out from the wall over the
         machine, down before it and back under it."""
-        low, high = self.shown(self.foot, self.FRONT) - 1.6, self.shown(self.head, self.FRONT) + 4.0
-        seam = high + 2.0
-        profile = [(low, 0.4), (low + 0.4, OUT), (high, OUT), (seam, FLAT), (self.z1 - 0.9, FLAT)]
-        self.barred(profile, (low + 1.0, high, (seam + self.z1) / 2, self.z1 - 1.4))
+        low, high = self.body[0] - 1.6, self.body[1] + 1.8
+        top = self.z1 - 0.9
+        profile = [(low, 0.4), (low + 0.1, OUT - 0.8), (low + 0.9, OUT), (high - 0.9, OUT), (high - 0.1, OUT - 0.8)]
+        profile += [(high, FLAT), (top, FLAT)]
+        self.barred(profile, (low + 0.9, high - 0.9, high + 0.2, (high + top) / 2, top - 0.5))
 
     def belly(self):
         """The house's grille with a foot that bellies out farther, round the machine."""
-        low, high = self.z0 - 2.4, self.z1 - 0.9
-        profile = []
-        for k in range(33):
-            t = k / 32
-            if t < 0.12:  # round the foot, back to the wall
-                share = math.sin(math.pi / 2 * t / 0.12)
-            else:
-                share = 0.5 + 0.5 * math.cos(math.pi * min(1.0, (t - 0.12) / 0.55))
-            profile.append((low + (high - low) * t, FLAT + (OUT - FLAT) * share))
-        self.barred(profile, (low + 1.4, low + (high - low) * 0.66, high - 0.5))
+        low, high = self.body[0] - 1.6, self.z1 - 0.9
+        full, flat = self.body[1] - 3.0, self.body[1] + 14.0  # it begins to fall back to the wall, and is there
+        profile = [(low, 0.4)]
+        for k in range(1, 9):  # round the foot
+            turn = math.pi / 16 * k
+            profile.append((low + 3.0 * (1.0 - math.cos(turn)), OUT - 3.0 * (1.0 - math.sin(turn))))
+        for k in range(1, 17):
+            share = 0.5 + 0.5 * math.cos(math.pi * k / 16)
+            profile.append((full + (flat - full) * k / 16, FLAT + (OUT - FLAT) * share))
+        self.barred([*profile, (high, FLAT)], (low + 1.4, flat, high - 0.5))
 
     def barred(self, profile, rails):
         """The grille the house has at its other windows, with `profile` and `rails` at heights and not at shares."""
@@ -165,7 +171,7 @@ class CooledWindow(houses.Window):
         the machine, both framed in the bars of the house's other windows and standing where those stand."""
         edge = self.WIDE / 2 - 1.0
         west, east = -edge, edge / 2  # at the first and the fourth of the five bars there are elsewhere
-        low, high = self.shown(self.foot, self.FRONT) - 1.4, self.shown(self.head, self.FRONT) + 1.6
+        low, high = self.body[0] - 1.6, self.body[1] + 1.8
         head, foot = self.rail(self.z1 - 1.4, FLAT, edge), self.rail(self.z0 + 0.6, FLAT, edge)
         for x in (-edge, edge):
             self.bar([(x, -FLAT, foot), (x, -FLAT, head)], thick=1.0)
@@ -181,6 +187,8 @@ class CooledWindow(houses.Window):
             self.bar([(x, -OUT, low), (x, -OUT, high)], thick=1.0)
         self.netting((west - 0.5, -OUT, low), (east - west + 1.0, 0, 0), (0, 0, high - low))
         self.netting((west - 0.5, -OUT, high), (east - west + 1.0, 0, 0), (0, OUT - FLAT, 0))
+        for x in (west, east):
+            self.netting((x, -OUT, low), (0, OUT - FLAT, 0), (0, 0, high - low))
 
     def netting(self, at, along, rise, pitch=6.0):
         """Mesh of iron drawn out into diamonds, `pitch` pixels of the picture wide and high, in the flat that `along`
@@ -255,6 +263,18 @@ def parts():
     return made
 
 
+def turned(cage, out, samples):
+    """Writes a caged window and its piece of wall turned by 40 degrees, so that one sees how far it stands out; the game
+    never shows it so."""
+    turn, wide = math.radians(40.0), 2 * make.BAY
+    scene = kit.standing(lambda s: CooledWindow(s, wide / 2, 1, False, cage), wide, 128, [CooledWindow.hole(wide / 2, 1)])
+    kit.swung(scene, 0, (wide / 2, 0.0), turn)
+    x, y, z = scene.sun
+    scene.sun = type(scene.sun)((x * math.cos(turn) - y * math.sin(turn), x * math.sin(turn) + y * math.cos(turn), z))
+    part = kit.Part(scene, wide / 2 - 32, 64 + 2, (64, 64), out, samples)
+    save(part.whole, out / f"turned_{cage}.png")
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -263,6 +283,7 @@ def main():
     parser.add_argument("--samples", type=int, default=24, help="rays of light to a fine pixel")
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
     parser.add_argument("--gray-wire", action="store_true", help="the mesh in its frame's gray, which the game has not")
+    parser.add_argument("--turned", action="store_true", help="the three cages alone, large and seen from the side")
     parser.add_argument("--fine", type=Path, help="a folder for the same eight times finer")
     options = parser.parse_args(argv)
     made = parts()
@@ -270,6 +291,11 @@ def main():
     if unknown:
         parser.error(f"no such picture: {', '.join(sorted(unknown))}")
     kit.Rendered.CARD = options.card
+    if options.turned:
+        options.out.mkdir(parents=True, exist_ok=True)
+        for cage in CAGES:
+            turned(cage, options.out, options.samples)
+        return
     if options.gray_wire:
         CooledWindow.WIRE = houses.BARS
     for folder in (options.out, options.fine):

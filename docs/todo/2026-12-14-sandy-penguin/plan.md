@@ -1267,8 +1267,8 @@ What N builds over `KitFire`, as `house.py` in `docs/evidence/crisp-toad-the-fir
 
 - **Every loop is laid with its point on the ground point of the part it burns in**, over the whole part; nothing of the
   part is taken away first. The exceptions are a window boarded up and the neighbor's sealed one, whose boards are wider than
-  the burnt frame: a house that burns lays its burnt window under the fire there, or has none. A cooling machine in its cage is none:
-  the fire of a barred window leaves no more of it in sight than of the other barred windows, 7 px.
+  the burnt frame, and one with a cooling machine in its cage, whose foot hangs lower than it (28 to 35 px stay in sight, of the
+  other barred windows 16 at most): a house that burns lays its burnt window under the fire there, or has none.
 - **The order**: the smoke along the wall's head, the hole in the roof, the door, the shops and a portico's porch, then the
   windows from the top floor down and each floor from its east end, and last the fire escape again.
 - **A ground floor's window** burns with `KitFire.Opening.BARRED`: the player had the bars put between the fire in the room

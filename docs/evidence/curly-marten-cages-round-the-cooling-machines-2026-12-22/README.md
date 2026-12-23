@@ -5,14 +5,15 @@ house fronts that have a cooling machine in them, modelled after the player's ph
 bars of the house's other windows (inbox #2658 in silky-bison), and the machine that goes through a wall.
 
 **Claim.** At the game's size one sees a pale machine behind the same gray bars the house's other ground floor windows have, or behind
-mesh in a frame of them, on red, yellow and brown brick, by day and with the lamp on; and no cage shows beside its window's opening.
+mesh in a frame of them, on red, yellow and brown brick, by day and with the lamp on; that machine and cage stand out of
+the wall; and that no cage shows beside its window's opening.
 
 **Limits.** Put together from the family's pictures; nothing here is a capture of the game, and no house is drawn from them yet.
 
 | Picture | What it shows |
 |---|---|
-| `beside-the-bars.png` | Each cage beside a barred window of the same house, in black iron as it was (`before/`) and as it is, five times as large and at the game's size |
-| `mesh-wire.png` | The mesh with black wire, which is installed, and with gray wire (`gray-wire/`), in the same way. The gray wire is a little thicker (0.4 for 0.3) and the machine behind it has a darker grille, to give it its best chance, so the two differ in more than the color of the wire |
+| `beside-the-bars.png` | Each cage beside a barred window of the same house, in three states: in black iron and too wide (`before/`), flat, which the player turned down (inbox #2676), and as it is, four times as large and at the game's size. Under them the three models seen from the side (`turned/`), as the game never shows them |
+| `mesh-wire.png` | The mesh with black wire, which is installed, and with gray wire (`gray-wire/`), five times as large and at the game's size. The gray wire is a little thicker (0.4 for 0.3) and the machine behind it has a darker grille, to give it its best chance, so the two differ in more than the color of the wire |
 | `beside.png` | Each cage, and the machine through the wall, beside a cut-out of the photograph it is after, five times as large and at the game's size. The cut-outs are of the committed files in `docs/reference/`, with their covers |
 | `burnt.png` | Two burnt houses with machines through the wall between charred windows, the grille below and none above, three times as large and at the game's size |
 | `cages.png` | Each kind four times as large and at the game's size, on red and yellow brick by day, on brown with the lamp on |
@@ -35,8 +36,11 @@ mesh in a frame of them, on red, yellow and brown brick, by day and with the lam
 
 - **The bars are the other windows' own**: the box and the bellied bars are `houses.Window.grille()` with another profile, five bars
   two pixels wide and six apart, in columns 19 to 44 of the bay, which are the opening's. The frame of the mesh stands where they stand.
-- **A box stands 5.8 out of the wall.** With 9.6 its shade drew a second box on the wall, and with 6.6 it made the machine gray.
-  The shade begins in column 11, where a barred window's begins in 12.
+- **The sides are held in the model, and the depth is free.** Machine and cage lie between the two sides of the opening, the sill's
+  foot and the lintel, and stand out toward the street: the machine 9.5, the cage 11.5, where the opening is 26 wide. On the
+  slanted picture that depth lands lower, over the sill. The machine is 19.6 wide (15.6 behind the mesh) and the cage's bars are a
+  few centimeters off it. With the machine 4.4 out and the cage 5.8, the two looked flat.
+- **One sees the machine's top**, white in the sun, over its front, which is in the shade of the bars.
 - **The machine** has a pale rim round a gray grille and a dark top. The one before had slats from side to side, and behind bars the two
   made a pattern.
 - **Behind bars the case is white and its grille lighter** than on an upper floor, since the bars' shade takes that away again.
@@ -60,6 +64,8 @@ uv run python docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-1
 ```
 
 `cages.py` alone, with `--card --out DIR`, renders these twelve pictures, and with `--gray-wire --only window_dark_cooler_mesh
-window_lit_cooler_mesh` the two of `gray-wire/`. The six it renders beside the caged windows came out byte for byte as installed.
+window_lit_cooler_mesh` the two of `gray-wire/`; with `--card --turned --out DIR` it renders the three of `turned/`. The flat cages
+are in no folder: `sheet.py` reads them from 4fae7ac14e0f89a7dda0c99a6646f24a5f03539b, a commit of `refs/pull/2675/head`, which has
+to be fetched for it. The six it renders beside the caged windows came out byte for byte as installed.
 `places.py` of `docs/evidence/sandy-penguin-the-fronts-as-pictures-2026-12-22/` writes where they stand. The whole family's run was
 not made.

@@ -5,15 +5,19 @@ whole fronts.
 
 Run from the root of the repository. The parts are read from `art/illustrated/house-fronts/`, and from `--parts` first
 where it has them; `before/` beside this file has the three cages as they were in black iron, and `gray-wire/` the mesh
-as `cages.py --gray-wire` renders it, which the game does not have. It writes `beside-the-bars.png`, each cage beside a
-barred window of its house, before and now, five times as large and at the game's size; `mesh-wire.png`, the mesh with
-black and with gray wire in the same way; `cages.png`, each kind at the game's size and four times as large, by day and
-with its lamp on; `beside.png`, each cage beside a cut-out of the photograph it is after, from `docs/reference/`;
+as `cages.py --gray-wire` renders it, which the game does not have. `turned/` has the models seen from the side
+(`cages.py --turned`). It writes `beside-the-bars.png`, each cage beside a barred window of its house as it was first, as it
+was when it was flat (read out of git) and as it is, four times as large and at the game's size, over the models
+seen from the side; `mesh-wire.png`, the mesh with black and with gray wire, five times as large and at the game's size;
+`cages.png`, each kind at the game's size and four times as large, by day and with its lamp on; `beside.png`, each cage
+beside a cut-out of the photograph it is after, from `docs/reference/`;
 `burnt.png`, the machines through the wall of a burnt house between its charred windows; and `fronts.png` with
 `fronts-large.png`, four houses at the game's size and twice as large. Nothing here is a capture of the game.
 """
 
 import argparse
+import io
+import subprocess
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -149,6 +153,8 @@ AFTER = (
     ("bellied bars", "bellied-bars", (28, 96, 392, 660), "window_dark_cooler_belly", YELLOW),
     ("through the wall", "mesh-screen", (84, 14, 240, 122), "wall_cooler_caged", RED),
 )
+# The flat cages, which the player turned down, are in no folder: the head of the pull request that had them (#2675).
+FLAT = "4fae7ac14e0f89a7dda0c99a6646f24a5f03539b"
 TALL = 70 * 5  # a window's piece of wall, five times as large
 
 
@@ -174,12 +180,19 @@ def beside(parts):
     return titled(cells, 2)
 
 
-def on_one_house(parts, barred, caged, color):
-    """A barred window of a house and its caged one, five times as large, and the same at the game's size."""
+def flat(name):
+    """A caged window as it was when its machine stood hardly out of the wall."""
+    path = f"{FAMILY.relative_to(HERE.parents[2])}/{name}.png"
+    told = subprocess.run(["git", "show", f"{FLAT}:{path}"], cwd=HERE, capture_output=True, check=True)
+    return Image.open(io.BytesIO(told.stdout)).convert("RGBA")
+
+
+def on_one_house(parts, barred, caged, color, times=5):
+    """A barred window of a house and its caged one, so many times as large, and the same at the game's size."""
     wall = tinted(parts.picture("bricks"), color).crop((0, 0, 2 * BAY, 70))
     for bay, picture in enumerate((barred, caged)):
         lay(wall, picture, bay * BAY, 0)
-    large = wall.resize((wall.width * 5, wall.height * 5), Image.Resampling.NEAREST)
+    large = wall.resize((wall.width * times, wall.height * times), Image.Resampling.NEAREST)
     made = Image.new("RGB", (large.width + 8 + wall.width, large.height), PAPER)
     made.paste(large.convert("RGB"), (0, 0))
     made.paste(wall.convert("RGB"), (large.width + 8, 0))
@@ -187,10 +200,10 @@ def on_one_house(parts, barred, caged, color):
 
 
 def compared(rows, heads):
-    """Rows of (what to compare, its two pictures) under the `heads` of the two columns."""
+    """Rows of (what to compare, its pictures) under the `heads` of the columns."""
     font = ImageFont.load_default(size=15)
     wide, high = rows[0][1][0].size
-    made = Image.new("RGB", (2 * wide + 48, 34 + len(rows) * (high + 40)), PAPER)
+    made = Image.new("RGB", (len(heads) * (wide + 16) + 16, 34 + len(rows) * (high + 40)), PAPER)
     draw = ImageDraw.Draw(made)
     for k, head in enumerate(heads):
         draw.text((16 + k * (wide + 16), 10), head, fill=INK, font=font)
@@ -203,17 +216,29 @@ def compared(rows, heads):
 
 
 def beside_the_bars(parts):
-    """Each cage beside a barred window of its house, as it was and as it is."""
+    """Each cage beside a barred window of its house: the first one, the flat one and the one there is; and under them the
+    three models seen from the side."""
     rows = []
     for kind, light, barred, color, line in (
-        ("box", "dark", "dark_cat", RED, "Box at the foot: the same bars at both windows? Does the box end where its window ends?"),
-        ("mesh", "lit", "lit_books", YELLOW, "Mesh: the same frame as the bars beside it? Does its box end where its window ends?"),
-        ("belly", "dark", "dark_plant", BROWN, "Bellied bars: the same bars at both windows? Is the machine seen behind them?"),
+        ("box", "dark", "dark_cat", RED, "Box at the foot: does it stand out of the wall at once, and stay between the sides of its window?"),
+        ("mesh", "lit", "lit_books", YELLOW, "Mesh: does it stand out of the wall at once, and stay between the sides of its window?"),
+        ("belly", "dark", "dark_plant", BROWN, "Bellied bars: do they come out toward the street, and stay between the sides of the window?"),
     ):  # fmt: skip
         name, plain = f"window_{light}_cooler_{kind}", parts.picture(f"window_{barred}_bars")
         before = Image.open(HERE / f"before/{name}.png").convert("RGBA")
-        rows.append((line, [on_one_house(parts, plain, caged, color) for caged in (before, parts.picture(name))]))
-    return compared(rows, ("Before", "Now"))
+        states = (before, flat(name), parts.picture(name))
+        rows.append((line, [on_one_house(parts, plain, caged, color, 4) for caged in states]))
+    made = compared(rows, ("First: too wide", "Then: flat (turned down)", "Now"))
+    seen = [Image.open(HERE / f"turned/turned_{kind}.png").convert("RGB") for kind, _title in KINDS]
+    sheet = Image.new("RGB", (made.width, made.height + seen[0].height + 40), PAPER)
+    sheet.paste(made, (0, 0))
+    line = "The three models as they are now, seen from the side: how far each stands out of the wall. The game never shows them so."
+    ImageDraw.Draw(sheet).text((16, made.height + 4), line, fill=INK, font=ImageFont.load_default(size=15))
+    for k, picture in enumerate(seen):
+        named = (picture.width - 124, picture.height - 28)
+        ImageDraw.Draw(picture).text(named, KINDS[k][1], fill=PAPER, font=ImageFont.load_default(size=15))
+        sheet.paste(picture, (16 + k * (made.width - 16) // 3, made.height + 26))
+    return sheet
 
 
 def wires(parts):

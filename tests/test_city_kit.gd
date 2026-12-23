@@ -756,7 +756,8 @@ func _test_a_cage_is_round_a_machine_alone(t: TestRunner) -> void:
 	t.check(caged > 0, "some windows are caged")
 
 ## **A cage shows nothing beside its window's opening**, on neither side, but its shade: what is solid there is so on the
-## same window with no cage, whose stone and its soft edge it is *(inbox #2658 in silky-bison: "the cage sticks out to the side")*.
+## same window with no cage, whose stone and its soft edge it is. How low a cage hangs before the wall is free, since it
+## stands out toward the street *(inbox #2658 in silky-bison: "the cage sticks out to the side")*.
 func _test_a_cage_stays_within_its_window(t: TestRunner) -> void:
 	for look: CityKit.WindowLook in [CityKit.WindowLook.DARK_COOLER, CityKit.WindowLook.LIT_COOLER]:
 		var bare := CityKit.window(look, false)
