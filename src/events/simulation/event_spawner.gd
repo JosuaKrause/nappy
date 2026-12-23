@@ -23,6 +23,7 @@ func _init(the_world: EventWorld, warnings: WarningBoard) -> void:
 ## Forgets the day: what has been summoned and sighted, and the pelicans not yet seen.
 func clear() -> void:
 	_sighted.clear()
+	_summons.clear()
 	_sight_reported.clear()
 	_unseen_pelicans.clear()
 
@@ -32,6 +33,8 @@ func clear() -> void:
 ## `EventPlan` rather than by instance for exactly that reason, and cleared with the rest of the
 ## day in `clear()`.
 var _sighted: Dictionary = {}
+## When the row a sighted plan calls in is asked again, by plan (`AskedAgain`).
+var _summons: Dictionary = {}
 
 ## Which planned events have already told `EventBus.event_sighted` they were seen — kept apart from
 ## `_sighted` above because that one only marks a *successful* summon and keeps retrying every frame
@@ -366,7 +369,7 @@ static func as_warned(def: EventDef) -> EventDef:
 ## Whether a live instance whose def calls a row in has been seen yet, and if it just
 ## has, creates the row it names entering along its own street. Run every frame there is a
 ## player, as `EventsAhead.place_what_is_owed_ahead()` is.
-func summon_what_has_been_sighted(plans: Array[EventPlan]) -> void:
+func summon_what_has_been_sighted(delta: float, plans: Array[EventPlan]) -> void:
 	for plan in plans:
 		if not plan.is_in_the_world() or plan.calls_in() == "" or _sighted.get(plan, false):
 			continue
@@ -379,16 +382,28 @@ func summon_what_has_been_sighted(plans: Array[EventPlan]) -> void:
 		if not _sight_reported.get(plan, false):
 			_sight_reported[plan] = true
 			world.reports().tell_event_sighted(plan.row_id())
+		# A fire with no road open for its engine is asked again as an owed pursuer is, not each tick.
+		if not _summons.has(plan):
+			_summons[plan] = AskedAgain.new()
+		var again: AskedAgain = _summons[plan]
+		var her := world.player().global_position
+		if not again.is_due(delta, her):
+			continue
 		if _summon_the_sighted_row(plan.row(), plan.where_it_stands_now(), plan):
 			_sighted[plan] = true
+		else:
+			again.refuse(her)
 
 ## Warns of the row `source.calls_in()` names, coming along `at`'s own street to `at` — `at`
 ## is a sidewalk point (`burning_building` is placed `AT_THE_FRONT`), so the along-street
 ## axis is `CityMap.pavement_inward()` turned a quarter turn, the construction
 ## `EventDirector._onto_her_side()` uses for the same reason: it is the corridor's own axis, not
 ## whichever way she happens to be facing. Which end it comes from is a coin flip on the day's own
-## stream. Returns false, and puts nothing up, when neither way along that axis has any road off
-## screen to wait on.
+## stream. **Where neither way along the street is open it comes round the corner of the next crossing**, up the street
+## first the coin's way and then the other, from either side of it (`_roads_to()`). Returns false, and puts nothing up,
+## when none of those roads has a place off screen from which its way to the kerb is open: she keeps the fire in sight and
+## it is asked again as she walks (`AskedAgain`), so a road shut every way where she stands calls the engine from where one
+## of them is open.
 ##
 ## **Warned first, like everything else that arrives from off screen** (`_warnings.warn_first()`):
 ## the badge goes up the moment the fire is seen, with no engine in the world, pointing up the road
@@ -411,19 +426,44 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 	if world.run().calendar().day_rng(world.day(), "sighted:%s" % source.id()).randf() < 0.5:
 		headings.reverse()
 	var her := world.player().global_position if world.player() else at
-	for heading in headings:
-		var reach := _road_left(road_at, heading)
-		var travel := -heading
-		var where := func(standing: Vector2) -> Vector2:
-			return PendingWarning.on_its_route(summoned, standing, road_at, travel, reach, world.visible_view())
+	for road in _roads_to(road_at, headings):
+		var where := _on_its_road(summoned, road)
 		var arrive := func(place: Vector2, _standing: Vector2) -> bool:
-			spawn_warned(summoned, PackedVector2Array([place, road_at]))
+			spawn_warned(summoned, road.way_down(road.level_with(place)))
 			return true
 		var warning := _warnings.warn_first(summoned, her, where, arrive)
 		if warning:
 			warning.when_withdrawn(func() -> void: _sighted.erase(sighted_by))
 			return true
 	return false
+
+## The roads a car may come to `stop` by, in the order they are tried: straight up its street each of `headings`, then
+## up it that way to the next crossing and round the corner there, from either side.
+func _roads_to(stop: Vector2, headings: Array[Vector2]) -> Array[RoadToAStop]:
+	var roads: Array[RoadToAStop] = []
+	for heading in headings:
+		roads.append(RoadToAStop.straight(stop, -heading, _road_left(stop, heading)))
+	for heading in headings:
+		for along_it: Vector2 in [heading.orthogonal(), -heading.orthogonal()]:
+			var round_the_corner := RoadToAStop.round_the_next_crossing(world.city_map(), stop, -heading, along_it)
+			if round_the_corner:
+				roads.append(round_the_corner)
+	return roads
+
+## **The `_where` of the fire engine's warning**, `func(her: Vector2) -> Vector2`: the first answer is
+## `PendingWarning.on_its_route()`'s with its way down `road` open, and with the road open on past it for as far as her
+## view can come while the badge is up (`PendingWarning.reach_during_the_badge()` and a tile); every later one is the
+## same road's first point out of her sight, whatever has shut since, so the badge does not come down with no engine
+## (minty-dolphin #852).
+func _on_its_road(row: EventDef, road: RoadToAStop) -> Callable:
+	var chosen := [false]
+	return func(her: Vector2) -> Vector2:
+		if chosen[0]:
+			return PendingWarning.on_its_route(world.city_map(), row, her, road, world.visible_view(), 0.0, false)
+		var at := PendingWarning.on_its_route(world.city_map(), row, her, road, world.visible_view(),
+				PendingWarning.reach_during_the_badge(row) + Tuning.TILE_SIZE)
+		chosen[0] = at != Vector2.INF
+		return at
 
 ## How far the road runs from `from` along the axis-aligned `heading` before the map's edge, less
 ## half a tile — as far up its street as a summoned row may wait.

@@ -102,10 +102,6 @@ var _walk: RouteSource = null
 
 ## Authored scenes install a complete event plan; ambient directors cannot replace its actors.
 var _recipe_plan := false
-## How far past a group's spread its animals' pictures reach, in px: a squirrel sitting up is under
-## thirty px tall and wide, so half of that and some air.
-const AMBIENT_ROOM := 16.0
-
 ## The calm ground the walk's dawn spoiled (`spoiled_ground()`), taken with each walk's plan.
 var _spoiled_ground: Array[Rect2i] = []
 
@@ -657,7 +653,7 @@ func _tick_the_events(delta: float) -> void:
 	var she_is_here := world.has_player()
 	if she_is_here:
 		step_what_is_ahead(delta)
-		_spawner.summon_what_has_been_sighted(_walk_events.plans_that_call_in())
+		_spawner.summon_what_has_been_sighted(delta, _walk_events.plans_that_call_in())
 		_spawner.report_the_pelicans_in_view()
 		_watch_the_encounters(delta)
 		# A place she has reached sets its row off before the warnings run, so a row set off at once
@@ -928,14 +924,14 @@ func spoiled_ground() -> Array[Rect2i]:
 	return _spoiled_ground
 
 ## **The ground the day's ambient groups standing in `within` stand on**, each plan's own answer
-## (`EventPlan.flock_ground()`: its flock's spread and `AMBIENT_ROOM` for the animals' own pictures).
+## (`EventPlan.flock_ground()`: its flock's spread and `EventPlan.AMBIENT_ROOM` for the animals' own pictures).
 ## The city stands the park's people clear of it (`City.people_the_parks()`), for the one park the
 ## opening shot shows.
 func ambient_ground(within: Rect2) -> Array[Rect2]:
 	var ground: Array[Rect2] = []
 	for plan in _walk_events.plans():
 		if plan.row().is_ambient() and within.has_point(plan.placed_at()):
-			var stands_on := plan.flock_ground(AMBIENT_ROOM)
+			var stands_on := plan.flock_ground(EventPlan.AMBIENT_ROOM)
 			if stands_on.has_area():
 				ground.append(stands_on)
 	return ground
@@ -1010,10 +1006,10 @@ func warn_first(def: EventDef, her: Vector2, where: Callable,
 
 ## Sends `def` at her from out of her sight, warned first, where `search` says he starts and
 ## `arrive` creates him (`WarningBoard.send_from_out_of_sight()`): a task's trap and day 13's task
-## guard, as the resistance sends them.
-func send_from_out_of_sight(def: EventDef, her: Vector2, search: Callable,
-		arrive: Callable) -> PendingWarning:
-	return _warnings.send_from_out_of_sight(def, her, search, arrive)
+## guard, as the resistance sends them. One no way at her is open for yet is asked again as she walks on.
+func send_from_out_of_sight(def: EventDef, her: Vector2, siting: SpawnSiting, search: Callable,
+		arrive: Callable) -> void:
+	_warnings.send_from_out_of_sight(def, her, siting, search, arrive)
 
 ## Creates `def` on `path` for a row whose warning ran before it existed
 ## (`EventSpawner.spawn_warned()`).

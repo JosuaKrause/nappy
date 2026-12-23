@@ -110,15 +110,15 @@ size, `--up-the-screen` (`docs/ARCHITECTURE.md`, "A setting a run is started on"
 
 **The city's fixtures are one object's, `CityFixtures`**: the map lays it once, when the city is
 finished (`CityMap.lay_fixtures()`), and hands it out (`WorldMap.fixtures()`, which answers one that holds nothing on a map
-that is no city). It holds a `Fixture` for each, the street trees and the lamps at the crossings (a precinct's posts are in the
-map's own record and the main road's traffic lights are drawn by the city, where `TrafficSignals.heads()` says), and answers the ones of a kind, the tiles
+that is no city). It holds a `Fixture` for each, the street trees, the lamps at the crossings, and the main road's traffic lights
+(which stand where `TrafficSignals.heads()` says) and lights for people on foot (a precinct's posts are in the map's own record), and answers the ones of a kind, the tiles
 the day is refused for them, whether a body reaches over a lamp's foot, whether a piece of ground may stand beside them, what a picture hides, the tiles the walkers go round, how far a figure steps aside, the streets that have one and the one nearest a place. Where a thing stands is decided by its
 placer (`StreetTrees`, `StreetFixturePlan`, `StreetSpots`), which only that object asks; the city's drawing, the closures, the seals, the
 masts' sites and the ground a row is offered all ask the map's fixtures. **A lamp stands in a junction's box, which is no
 street's ground**: its `Fixture` says it is on no street (`Fixture.is_on_a_street()`), so no street is counted as having one.
 
 **Every other street fixture has its place too, and the game lays none of them** (`FixtureKinds.laid()` names the kinds it
-lays): the lights for people on foot, a lamp on each sidewalk of each block of the main road, the lamps along the sides and
+lays): a lamp on each sidewalk of each block of the main road, the lamps along the sides and
 the **spots**, where hydrants, mailboxes, newspaper boxes, bicycle stands and bins stand. A side, one sidewalk of a street
 between two crossings (`StreetSide`), has one spot at most, its third and fourth tile from one end; none is on her own
 street, the main road, a precinct, a lesson's street of the first two days, a side with a tree or within a tile of an alley or
@@ -261,7 +261,10 @@ Tile types:
    block is exempt too**, unconditionally rather than through its own `RESIDENTIAL` chance: an
    alley there is a second, unguarded way onto ground nothing on it may ever threaten. See
    "The home" below.
-5. **Place playgrounds** — every `PARK` district gets 1 playground, inset from the edge.
+5. **Lay out the parks** — every `PARK` district is laid out from its paths (`ParkLayout`): a way in on each side (a park
+   of one block leaves out its west or its east side), an open place near the middle, a path between the two, and one
+   playground whose sand borders on a path with one whole side, inset from the lot's edge. It is worked out once from the
+   lot and the seed, and `CityMap.park_layout()` hands the same object to whoever asks where a park's things are.
 6. **Place home** — a 2×2 notch centred on the south edge of the **middle block**. The middle
    block is claimed as `RESIDENTIAL` before step 3, so nothing calm can be rolled into it and no
    zone can absorb it; exempted from step 4, every tile of its lot is still `BUILDING` when the
@@ -2692,7 +2695,7 @@ is loud, and the reason a park is quiet.
   structural half of a park being quiet: no crowd walks it. `tests/crowd_rig.gd`
   asserts the middle of every park is out of earshot.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
-  Every park the day leaves open holds a handful of figures, seated on benches, standing on
+  Every park the day leaves open holds a handful of figures, seated on benches beside the paths, standing on
   the grass and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
   grown-ups for each block's worth (120 tiles) of its open ground, 3 in a one-block park and 20 in a
   four-block one, whose lot takes in the streets it absorbs, as many as fit clear of its trees, and
@@ -2844,7 +2847,8 @@ which must not say *"at a zebra"* on a street that has none.
   (`Tuning.signal_amber_seconds()`): as long as the slowest car takes to drive the last distance it can
   stop in, the box along the main road and the front half of its own body, the half that kills. That
   is 2.4 s on a box of 240px and 2.8 s on one of 288.
-- **Four heads per junction, each beside the carriageway it stops.** From directly above a head has
+- **Up to four heads per junction, each beside the carriageway it stops**, and none where the city has no
+  sidewalk under it. From directly above a head has
   no face to point with, so *where it stands* is what says which road it is talking about — and
   what you can see of it says the rest. The head facing down the screen is drawn face-on with its
   lamp, the two facing across it are drawn edge-on with the lamp as a cone under the visor, and the
@@ -2985,9 +2989,8 @@ Top-down camera with a fake vertical extrusion:
   that floor and where: curbs, a road's line, crossings, a block's corners, covers and patches, cracks, an alley's
   gutter, her steps and a park's paths, worked out in px of the street's section for a whole junction, street beside a
   block, alley or park, of which each tile draws the part over it. So the ground is the same on streets of any width.
-  Where the park's trees stand is asked of `ParkTrees`, by the city that stands them and by `ParkPaths`, which finds the
-  ways round them at dawn, before any region is prepared. A bench keeps off those ways too where the day's animals keep some of
-  the park's ground and its people are placed anew (`City.people_the_parks()`). Grass clump arrangements vary by city seed and cell coordinates; the source IDs, tile types and walkable
+  Where a park's paths run is asked of its layout (`CityMap.park_layout()`), which was worked out before anything stood in it.
+  Grass clump arrangements vary by city seed and cell coordinates; the source IDs, tile types and walkable
   geometry stay fixed. The pictures are `docs/GRAPHICS.md`'s, "The modelled ground".
 - Scenery residency follows the full camera view plus an offscreen preparation margin. A wider
   retention margin preserves loaded chunks on reversals; absent chunks in that band stay absent.
@@ -3334,6 +3337,21 @@ Top-down camera with a fake vertical extrusion:
   found to reach (`tests/probes/spotted_moose_task_lamps.gd` asks it of every city it sweeps).
   **Two rows may**: a protest and a firefight, people in ranks from curb to curb of a crossing
   (`EventDef.stands_in_ranks()`), reach onto its corners, and a lamp may stand among them. A scene recipe's own ground has none.
+- **A crossing of the main road has up to eight poles**: up to four traffic lights (none where there is no
+  sidewalk under one) and four **lights for people on foot** (`WalkLight`), one at each end of the two walks
+  over the main road, 6px behind both roads and turned toward whoever
+  comes over the main road to it, 54px high against the traffic light's 72. The figure is green while the walk is open
+  (`TrafficSignals.walk_is_open()`), which is while the side street has its green, and red otherwise. **It turns red with
+  that green and not when the cars go**: through the side street's amber the main road's cars still stand, and red says
+  *do not set out*, while whoever set out on the green has the amber to get over. The red figure is above the green one,
+  so its place tells it apart as well as its color. **The lit lamp glows**: its lens stands out under a short hood, so
+  that it is seen from the side, and a soft light of its own color lies a px or two round it, over the housing and the
+  air beside, which the day's light does not dim (`LampShine`); it lights neither the ground nor anybody. **With the
+  power out neither figure is lit and nothing glows**, and the glass of a lamp that is off, on these and on the traffic
+  lights, is near black and of no hue. **The crowd's walkers read
+  no light** and go over on red. Neither kind of pole has a body, each casts the long shadow of its own shape and is
+  drawn again only when its lamp changes, and the day keeps its bodies off their feet and its rows off their tiles as
+  it does for a lamp.
 - Everything is `y_sort_enabled`, so the player passes behind and in front of props
   correctly. **A building is one of them: it stands whole, walls and roof, in the city's y-sorted
   `Entities` at the south edge of its lot**, the origin of `Building`. Its mass extends a whole block

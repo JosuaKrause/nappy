@@ -1,13 +1,14 @@
 extends RefCounted
 ## A signal head: which of the four modelled
 ## pictures it shows for the way it faces and the lamp the signals give it, the dark one with the power
-## out (what the last night's blackout does to it, `tests/test_blackout.gd`); and that it casts the long
-## shadow of its own way.
+## out (what the last night's blackout does to it, `tests/test_blackout.gd`), in which no glass is red,
+## amber or green; and that it casts the long shadow of its own way.
 ##
 ## The head is handed the signals and a drawer that records what it draws, as the city hands it both;
 ## the signals are a stand-in whose phase a check sets, since which lamp the clock picks is
 ## `TrafficSignals`' (`tests/test_traffic_signals.gd`) and no city or map is built.
 
+const PictureHue := preload("res://tests/picture_hue.gd")
 const RecordingTrafficLightDrawer := preload("res://tests/recording_traffic_light_drawer.gd")
 const UI := preload("res://tests/ui_screens.gd")
 const ShadowChildren := preload("res://tests/shadow_children.gd")
@@ -61,25 +62,30 @@ func _test_a_head_shows_the_picture_of_its_way_and_its_lamp(t: TestRunner) -> vo
 					"a head for traffic going %s shows %s in phase %d (%s)" % [heading, expected, phase, shown])
 		light.free()
 
-## With the power out a head is drawn again in its dark picture, every lens unlit.
+## With the power out a head of every way is drawn again in its dark picture, or shows the back it showed, and no
+## glass in that picture is red, amber or green.
 func _test_a_head_is_drawn_dark_when_the_power_goes(t: TestRunner) -> void:
-	var signals := PhasedSignals.new()
-	var light := TrafficLight.new()
-	var drawer := RecordingTrafficLightDrawer.new()
-	light.mount(null, drawer, Vector2i.ZERO, signals)
-	light.faces(Vector2.UP)
-	t.add_child(light)
-	await UI.frames(t, 2)
-	var lit := drawer.shown()
-	signals.use_power(false)
-	await UI.frames(t, 2)
-	var dark := drawer.shown()
-	t.check(lit.get("picture") == &"illustrated/street-fixtures/signal_south_green",
-			"a head with power shows its green lamp (%s)" % [lit])
-	t.check(dark.get("frame", -1) > lit.get("frame", -1)
-			and dark.get("picture") == &"illustrated/street-fixtures/signal_south_dark",
-			"a head is drawn again in its dark picture (%s)" % [dark])
-	light.free()
+	for heading: Vector2 in WAY_OF:
+		var signals := PhasedSignals.new()
+		var light := TrafficLight.new()
+		var drawer := RecordingTrafficLightDrawer.new()
+		light.mount(null, drawer, Vector2i.ZERO, signals)
+		light.faces(heading)
+		t.add_child(light)
+		await UI.frames(t, 2)
+		var way: String = WAY_OF[heading]
+		var lit := drawer.shown()
+		signals.use_power(false)
+		await UI.frames(t, 2)
+		var dark := drawer.shown()
+		var expected := StringName("illustrated/street-fixtures/signal_%s_dark" % way)
+		# A head seen from behind shows no lamp with the power on either, and is not drawn again for losing it.
+		t.check(dark.get("picture") == expected
+				and (way == "north" or dark.get("frame", -1) > lit.get("frame", -1)),
+				"a head facing %s with no power shows its dark picture (%s)" % [way, dark])
+		var hue := PictureHue.most(expected)
+		t.check(hue <= PictureHue.UNLIT, "no glass of the head facing %s is colored there (%d)" % [way, hue])
+		light.free()
 
 ## **A head's shadow is a node of its own on the shadow page**, not a polygon between its picture and
 ## the next: built under the head, drawn from the long shadow of the way it faces, and left out under
