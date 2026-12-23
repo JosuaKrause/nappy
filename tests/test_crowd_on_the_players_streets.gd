@@ -298,7 +298,8 @@ func _test_a_walker_goes_round_a_body_at_a_precincts_end(t: TestRunner) -> void:
 		t.check(went_on >= 1, "fixture: some go on past a body on the rows %s (%d)" % [rows, went_on])
 
 ## On a map that shows the block of the third street up and nothing else, a car comes in at its two ends, in the middle
-## of the last row of each and in the lane that leads in, but not at one she can see: 420px or less from where she is.
+## of the last row of each and in the lane that leads in, but not at one she can see: `Tuning.OUT_OF_SIGHT` or less
+## from where she is.
 func _test_a_car_comes_in_at_a_stretchs_ends(t: TestRunner) -> void:
 	var map := _map()
 	var types: Dictionary[Vector2i, GameEnums.TileType] = {}
@@ -309,8 +310,9 @@ func _test_a_car_comes_in_at_a_stretchs_ends(t: TestRunner) -> void:
 	for tile in types:
 		map.add_stretch_tile(tile, types[tile])
 	map.show_stretch()
-	# The north end is the middle of the street, 1360, at 1376: 430px from the first place and 410 from the second.
-	for row: Array in [[946.0, true], [966.0, false]]:
+	# The north end is the middle of the street, 1360, at 1376: 10px past out of sight from the first place and 10
+	# short of it from the second.
+	for row: Array in [[1376.0 - Tuning.OUT_OF_SIGHT - 10.0, true], [1376.0 - Tuning.OUT_OF_SIGHT + 10.0, false]]:
 		var field := CrowdField.new(map, Vector2.ZERO)
 		field.use_stretch()
 		field.centre_on(Vector2(1360.0, row[0]))
