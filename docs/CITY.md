@@ -3059,7 +3059,8 @@ Top-down camera with a fake vertical extrusion:
   - **Every window is dealt its own room** (`Building._deal_the_rooms()`): shutters, flowers, curtains, a lamp, books, a kitchen,
     a cooling machine. No window looks like the one beside it or the one under it, but homes over each other are laid out
     alike, so cooling machines stand over each other and a column tends to one kind of room (inbox #2616). Some houses have one
-    upper floor with a tall window and its small balcony in every other bay. On a ground floor every window is behind bars.
+    upper floor with a tall window and its small balcony in every other bay. On a ground floor every window is behind bars,
+    which a boarded one's boards hide.
   - **The lights** come on by the day's clock: a few windows are lit in full day, more of them one after another until
     dusk (`Building.show_daylight()`). With the power out every window, door and shop is dark, hers among them
     (`CityFronts.switch_power()`; "yes all lights should go out", PLAYTEST-119).
@@ -3147,7 +3148,8 @@ Top-down camera with a fake vertical extrusion:
   `Building.sheet_places()`): one in the gap between two windows, side by side where a stretch is wider, one over the
   boards of a window or a house's door that is boarded up today (inbox #2651 in crisp-panda: "you can place posters on boarded up
   windows / doors"), four side by side on a shop that is shut or boarded up, two on an open one's glass; never on a
-  window with glass or a door in use (inbox #2412 in woolly-hedgehog). A place
+  window with glass, bars or a cage in sight or a door in use (inbox #2412 in woolly-hedgehog). A boarded window's boards are
+  nailed on from outside, before its bars, so that a sheet there hangs on wood. A place
   carries one only if the sidewalk tile in front of it is the north sidewalk of an east-west
   street (the front is a lot's south face, the one face the city draws), so a lot facing an
   alley or a park carries none, and neither does her home block or the power station. Nothing is

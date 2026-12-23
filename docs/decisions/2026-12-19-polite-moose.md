@@ -8,11 +8,13 @@ The last quote is withdrawn for these houses: "my earlier comment about density 
 
 Of a ground floor where every other window makes way for a wall of posters, and of one with every window kept: "B all the windows stay and posters only go in the gaps", and "but you can place posters on boarded up windows / doors" (inbox #2651 in crisp-panda). Of the gaps pasted two sheets high: "why do you want two rows of posters? that looks wrong" (inbox #2663 in silky-bison).
 
-**Built.** A ground floor has windows behind bars in every bay with nothing else in it, and none gives way to a poster. Sheets hang in one row: one in the middle of each gap between windows, one over the boards of a boarded window or a boarded house's door, four on a shut or boarded shop, two on an open one's glass; none on her block, on a window with glass or on a door in use. The resistance's signs stand in the gaps and on a shop at one place that is the same tile open or shut, 32 of them as before.
+**Built.** A ground floor has windows behind bars in every bay with nothing else in it, and none gives way to a poster. Sheets hang in one row: one in the middle of each gap between windows, one over the boards of a boarded window or a boarded house's door, four on a shut or boarded shop, two on an open one's glass; none on her block, on a window with glass, bars or a cage in sight or on a door in use. The resistance's signs stand in the gaps and on a shop at one place that is the same tile open or shut, 32 of them as before.
 
 **Measured** (`docs/evidence/polite-moose-poster-density-2026-12-22/`, ten cities), sheets she passes in a minute of walking, days 4 to 14: 10.1, 13.1, 14.2, 15.1, 17.2, 16.6, 17.3, 18.8, 19.2, 18.1, 18.6.
 
 **Picks, open to the player's overturn.** A dawn works more walls than with the old fronts (`PosterWalls.DAWN_SHARE_ON_ROUTES` 0.65, 0.90, 0.95 for 0.55, 0.65, 0.80; `DAWN_SHARE_OFF_ROUTES` 0.40, 0.65, 0.70 for 0.30, 0.35, 0.40), set while the number of posters was still looked at; it was left where it is.
+
+**A boarded window of a ground floor has its boards nailed on from outside, before its bars** (a pick of the orchestrating session, open to the player's overturn). So no bar is seen, the boards show round the sheet, and the picture is the one the upper floors have. With the boards behind the bars, as they were first, the paper hung on iron, where nobody can paste one. The other way was no sheet on any window with bars; since every house window down there has them, no boarded window would have taken one, against "you can place posters on boarded up windows / doors".
 
 **Turned down by the player.**
 - Every other free bay bare brick, for a wall of sheets side by side, by the first of the words above.

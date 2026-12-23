@@ -296,7 +296,7 @@ UNLIT_DOORS = tuple(f"door_{which}" for which in ("green", "black", "blue", "ste
 UNLIT_HERS = tuple(name for name in HER_FRONT if name.startswith("her_door_"))
 FRONT_REST = (
     *("window_burnt_top_bars", "window_tall_burnt_top", "portico_burnt", "portico_burnt_top", "edge"),
-    *(f"window_{state}{bars}" for state in ("boarded", "broken") for bars in ("", "_bars")),
+    *("window_boarded", "window_broken", "window_broken_bars"),
     *(f"poster_{sheet}_torn_{tear}" for sheet in SHEETS for tear in "abc"),
     *(f"sign_{sign}_{pair}_{on}" for on in ("shutter", "boards") for sign in SIGNS for pair in range(4)),
     *(f"sign_{sign}_{pair}_paper" for sign in (*SIGNS, "small_sprout") for pair in range(4)),

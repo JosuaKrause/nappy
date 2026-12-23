@@ -251,7 +251,8 @@ func _test_a_sheet_and_a_tag_hang_where_the_front_says(t: TestRunner) -> void:
 
 ## **One gap holds one sheet, and no sheet lies half behind a part of the front** (inbox #2651 in crisp-panda), with an older sheet under
 ## every one: the older one's edge shows only where the two lie clear of every window, door and other sheet, or on a
-## shop's shut front inside its row of places. On a boarded window or door there is one sheet with boards round it.
+## shop's shut front inside its row of places. On a boarded window or door there is one sheet with boards round it, and
+## **none lies on a window or a door that shows no boards**, on iron bars, a cage or glass, on whatever floor it is.
 func _test_an_older_sheet_shows_only_where_it_covers_nothing(t: TestRunner) -> void:
 	var fronts := _fronts_of_every_size(t, 2)
 	for i in fronts.size():
@@ -268,26 +269,33 @@ func _test_an_older_sheet_shows_only_where_it_covers_nothing(t: TestRunner) -> v
 	var wrong: Array[String] = []
 	var pairs := 0
 	var sheets_hung := 0
+	var on_boards := 0
 	for building in fronts:
 		var front := FrontReads.look(building)
 		var taken: Array[Rect2] = []
+		var boarded: Array[bool] = []
 		for part in front.parts_named(["window_", "door_", "portico"]):
 			if part.level == 0:
 				taken.append(_solid(part))
+				boarded.append(String(part.name).ends_with("_boarded"))
 		var hung := front.parts_named(["poster_"])
 		sheets_hung += hung.size()
 		for i in hung.size():
 			var here := _solid(hung[i])
-			for part in taken:
-				if here.intersects(part) and not (part.grow(-2.0).encloses(here)):
-					wrong.append("a sheet at %s on a part at %s" % [here, part])
+			for k in taken.size():
+				if not here.intersects(taken[k]):
+					continue
+				on_boards += int(boarded[k])
+				if not (boarded[k] and taken[k].grow(-2.0).encloses(here)):
+					wrong.append("a sheet at %s on a part at %s" % [here, taken[k]])
 			for j in i:
 				if here.intersects(_solid(hung[j])):
 					if hung[j].name == hung[i].name or j != i - 1:
 						wrong.append("a sheet at %s on the next one's" % here)
 					pairs += 1
 		building.free()
-	t.check(sheets_hung > 200 and pairs > 0, "there are sheets, and some on an older one (%d, %d)" % [sheets_hung, pairs])
+	t.check(sheets_hung > 200 and pairs > 0 and on_boards > 0,
+			"there are sheets, some on an older one and some on boards (%d, %d, %d)" % [sheets_hung, pairs, on_boards])
 	t.check(wrong.is_empty(), "each sheet lies clear or on boards (%d faults, first %s)" % [wrong.size(), wrong.slice(0, 3)])
 
 ## The px of a part's picture that are the thing and no shade, at the height sheets hang at, from the front's foot.

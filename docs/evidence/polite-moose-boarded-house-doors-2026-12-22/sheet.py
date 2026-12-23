@@ -47,7 +47,7 @@ def main():
                 tile([shut, (rules, SHEET, (32, ON_A_DOOR))]),
             ]
         )
-    given_up = (of("window_boarded_bars"), WINDOW, (0, 0))
+    given_up = (of("window_boarded"), WINDOW, (0, 0))
     columns.append(
         [
             tile([(of("window_dark_plant_bars"), WINDOW, (0, 0))]),

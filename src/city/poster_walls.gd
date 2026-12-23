@@ -6,7 +6,7 @@ extends Node
 ## **A poster hangs where `Building.sheet_places()` has a place for one**, in one row ("why do you want two rows of
 ## posters? that looks wrong", inbox #2663 in silky-bison): side by side on the bare brick between windows and doors, on
 ## a shop's shutter or its boards, on an open shop's glass, and over the boards of a house's window or door that is
-## boarded up, never on a window with glass or a door in use and never on her own home block. A front is the south
+## boarded up, never on a window with glass, bars or a cage in sight or a door in use and never on her own home block. A front is the south
 ## face of a lot, the only face the city draws, so every poster faces an east-west street and is
 ## pasted and torn from the sidewalk tile directly in front of it. That tile is what names a cell
 ## everywhere: `PosterState` keys by it, a crew is sited on it, she pushes from it.

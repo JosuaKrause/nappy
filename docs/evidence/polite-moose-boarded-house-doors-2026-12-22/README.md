@@ -3,7 +3,7 @@
 **Claim.** The four doors a house or a workshop has, each boarded up from its sill to right under the glass over it, read
 as given up beside the same door in use, and hold one sheet on their boards, as high as on the wall beside them. The player: "you can
 place posters on boarded up windows / doors" (inbox #2651 in crisp-panda). `doors.png` shows, from the top, each door in use, boarded
-up and with its sheet; the last column is a ground floor's window in use, boarded up and with its sheet. On the left the game's own size, on the right four
+up and with its sheet; the last column is a ground floor's window in use, boarded up over its bars and with its sheet. On the left the game's own size, on the right four
 times enlarged in hard pixels.
 
 **Limits.** The sheet is put together from the game's pictures on a flat color, not taken in the game. The bells and the

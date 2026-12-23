@@ -52,7 +52,7 @@ ROWS = (
      ["window_tall_dark", "window_tall_lit", "window_burnt", "window_tall_burnt", "window_boarded_sealed"],
      [f"window_{which}" for which in ("tall_dark", "tall_lit", "burnt", "burnt_bars", "burnt_top",
                                       "burnt_top_bars", "tall_burnt", "tall_burnt_top",
-                                      "boarded", "boarded_bars", "broken", "broken_bars", "sealed")]),
+                                      "boarded", "broken", "broken_bars", "sealed")]),
     ("fire escape", ["fire_escape_a", "fire_escape_b", "fire_escape_platform_a", "fire_escape_platform_b"],
      [f"escape_{which}" for which in ("a", "b", "landing_a", "landing_b", "roof")]),
     ("wall and stone", ["wall", "wall_base", "wall_edge_w", "wall_edge_e", "roof_edge_s_burnt", "roof_edge_s_burnt_b"],

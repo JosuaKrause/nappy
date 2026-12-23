@@ -4,7 +4,7 @@ Every house, shop and public building wears the new fronts: doors she fits throu
 
 Play day 1 as it comes, day 3 for the fire and day 6 or later for the posters, with `tools/run.sh --day 6 --no-save` for the last. Walk one block of houses and one of shops, and look at the ground floor as you pass.
 
-**Do the posters sit right?** Every window stays and they hang in one row, one to a gap, between the windows, on shops, and on boarded windows and doors. The same street late in the story:
+**Do the posters sit right?** Every window stays and they hang in one row, one to a gap, between the windows, on shops, and on boarded windows and doors. A boarded window down on the street has its boards nailed over its bars, so that its poster hangs on wood: is that right? The same street late in the story:
 
 ![A street on day 14](../evidence/sandy-penguin-the-houses-in-the-game-2026-12-22/street-of-seed-1234-on-day-14-one-sheet-a-gap.png)
 

@@ -146,7 +146,7 @@ func _ground_floor_windows() -> Array[CityKit.Part]:
 		if CityKit.has_a_machine(look):
 			for cage: CityKit.Cage in CityKit.Cage.values():
 				windows.append(CityKit.window(look, true, cage))
-		elif CityKit.has_bars(look):
+		elif CityKit.has_bars(look) or look == CityKit.WindowLook.BOARDED:
 			windows.append(CityKit.window(look, true))
 	return windows
 
@@ -374,14 +374,35 @@ func _test_a_sheet_hangs_where_there_is_room(t: TestRunner) -> void:
 			var open := CityKit.shop(goods, CityKit.Trade.AWNING)
 			t.check(floori(shop.sign_place().x / Tuning.TILE_SIZE) == floori(open.sign_place().x / Tuning.TILE_SIZE),
 					"and over the same tile of sidewalk on %s as on the open shop" % _name_of(shop))
+	var boards := 0
 	for window_part in _ground_floor_windows():
-		t.check(window_part.sheet_places().is_empty(), "no sheet hangs on %s" % _name_of(window_part))
+		if window_part.sheet_places().is_empty():
+			continue
+		boards += 1
+		var hung := window_part.sheet_places()[0]
+		var covered := Rect2(hung.x - SHEET_HALF, hung.y - SHEET_ROWS.y, SHEET_HALF * 2.0, SHEET_ROWS.y - SHEET_ROWS.x).grow(3.0)
+		var bare := _px_that_are_no_board(window_part, covered)
+		t.check(bare == 0, "a sheet on %s has boards behind it and round it (%d px of iron, glass or wall)"
+				% [_name_of(window_part), bare])
+	t.check(boards == 1, "a sheet hangs on the boarded window alone (%d)" % boards)
 	var doorway := CityKit.door(CityKit.Door.GREEN).openings()[0]
 	for boarded in _boarded_doors():
 		t.check(boarded.openings().is_empty() and boarded.sheet_places().size() == 1, "a sheet hangs on %s" % _name_of(boarded))
 		var at := boarded.sheet_places()[0]
 		var sheet := Rect2(at.x - SHEET_HALF, at.y - SHEET_ROWS.y, SHEET_HALF * 2.0, SHEET_ROWS.y - SHEET_ROWS.x)
 		t.check(doorway.encloses(sheet) and at.y == 0.0, "in the doorway, as high as on the wall (%s)" % sheet)
+
+## How many px of `part`'s picture in `within`, from its ground point, are not wood or the dark between two planks: iron
+## and glass have more blue than red, and wall has nothing drawn on it.
+func _px_that_are_no_board(part: CityKit.Part, within: Rect2) -> int:
+	var image := Image.load_from_file("%s/%s.png" % [FOLDER, _name_of(part)])
+	var found := 0
+	var from := Vector2i(within.position + part.ground_point())
+	for y in range(from.y, from.y + int(within.size.y)):
+		for x in range(from.x, from.x + int(within.size.x)):
+			var px := image.get_pixel(x, y)
+			found += int(px.a8 < SURE or px.b8 > px.r8)
+	return found
 
 ## What the table calls bare wall holds nothing of the part at a sheet's height but the shade it throws.
 func _test_the_bare_wall_is_bare(t: TestRunner) -> void:

@@ -158,7 +158,6 @@
  "wall_cooler_caged": {"ground_point": [-16, 16], "bays": 1, "openings": []},
  "wall_cooler_caged_burnt": {"ground_point": [-16, 16], "bays": 1, "openings": []},
  "window_boarded": {"ground_point": [0, 66], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]]},
- "window_boarded_bars": {"ground_point": [0, 66], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]]},
  "window_broken": {"ground_point": [0, 66], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]]},
  "window_broken_bars": {"ground_point": [0, 66], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]]},
  "window_burnt": {"ground_point": [0, 90], "bays": 1, "openings": [[19.0, -53.0, 26.0, 33.0]]},

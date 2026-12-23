@@ -1806,7 +1806,7 @@ func _portico_is_drawn() -> bool:
 ## brick, from one part's edge to the next's or to the house's end (`_sheets_along()`), and on a shop, where its
 ## part has the places; and over the boards of a window or a door that is boarded up today (inbox #2651: "you can place
 ## posters on boarded up windows / doors"), a window but where the wall beside it has the sheet of the same tile. Never on
-## a window with glass or a door somebody uses. Each is named by the tile column it hangs over,
+## a window with glass, bars or a cage in sight or a door somebody uses. Each is named by the tile column it hangs over,
 ## no two by one, since a sheet is pasted and torn from the sidewalk tile before it (`PosterWalls`). None on the
 ## power station, which draws its own front, on the home block, which no crew pastes on, and before a front nobody
 ## can stand at.
@@ -1830,12 +1830,10 @@ func sheet_places() -> Array[SheetPlace]:
 				for place in here.sheet_places():
 					var room := float(GraffitiPlaces.MOST_SHIFT) if place.x == here.sign_place().x else SheetPlace.NO_SIGN
 					result.append(SheetPlace.new(place + Vector2(west, 0.0), _ground_of_shop(bay), room))
-			elif _draws_window_at(0, bay) and _window_look(bay, 0) == CityKit.WindowLook.BOARDED:
-				over_boards.append(SheetPlace.new(Vector2(_grid.width_of(bay) + _grid.bay_width() * 0.5, 0.0),
-						CityKit.Ground.BOARDS, SheetPlace.NO_SIGN))
-			elif bay == _drawn_door_bay():
+			else:
+				var onto := over_boards if _draws_window_at(0, bay) else result
 				for place in here.sheet_places():
-					result.append(SheetPlace.new(place + Vector2(west, 0.0), CityKit.Ground.BOARDS, SheetPlace.NO_SIGN))
+					onto.append(SheetPlace.new(place + Vector2(west, 0.0), CityKit.Ground.BOARDS, SheetPlace.NO_SIGN))
 			bay += here.bays()
 			bare_from = _grid.width_of(bay) - here.bare_east()
 			continue
@@ -1895,7 +1893,7 @@ static func _evenly_apart(middles: Array[float]) -> Array[float]:
 ## the rest of a shop or a portico, and a bay behind another house's roof.
 func _ground_floor_part(bay: int) -> CityKit.Part:
 	if _draws_window_at(0, bay):
-		return CityKit.window(CityKit.WindowLook.DARK_DRAWN, true)
+		return CityKit.window(_window_look(bay, 0), true)
 	if bay == _drawn_door_bay():
 		return _door()
 	if _portico_is_drawn() and bay == _civic_entrance_bays()[0]:

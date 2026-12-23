@@ -277,10 +277,11 @@ block. Three is a size the city makes nowhere else.**
   with flowers or a cooling machine, hers, the public building's and a burnt house's too. Round a
   machine they are a cage that stands out of the wall (inbox #2426 in woolly-hedgehog), of five kinds after the
   photographs `ac-cage-*` (inbox #2631 in grassy-walrus). Tall
-  windows, upper floors, shop windows and doors have none.
+  windows, upper floors, shop windows and doors have none. A boarded window shows none: its boards are nailed on from
+  outside, before the bars (the orchestrator's pick, open to the player's overturn), so that a sheet on it hangs on wood.
 - **A sheet hangs in three places** (inbox #2412 in woolly-hedgehog): on the wall between two windows, on a
   shop that is shut or boarded up, and on an open shop's window; on a house window or a house door only over the boards of one that is boarded
-  up (inbox #2651 in crisp-panda), always in one row (inbox #2663 in silky-bison). The wall between a window and a portico, and the half bay of blank wall at the end of a
+  up (inbox #2651 in crisp-panda), never on bars or a cage, always in one row (inbox #2663 in silky-bison). The wall between a window and a portico, and the half bay of blank wall at the end of a
   house of odd width, count as wall between windows (the orchestrator's reading). On a wall 5 px
   stay free on each side of a sheet, 30 with it (`docs/CITY.md`, "Posters go on the bare brick").
 - **The resistance's signs go where the sheets go** (the orchestrator's pick, open to the player's

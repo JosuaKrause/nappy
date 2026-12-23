@@ -57,7 +57,7 @@ enum Goods { BREAD, GROCER, CAFE, PHARMACY, SIGNS }
 ## How a shop stands: open under its awning or under a board with lamps, shut behind its shutters, boarded up.
 enum Trade { AWNING, BOARD, SHUT, BOARDED }
 ## What a window shows. The ones up to `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a
-## ground floor; the neighbor's sealed one and the tall ones stand on upper floors alone. The two under the
+## ground floor but the boarded one, which is the same there (`window()`); the neighbor's sealed one and the tall ones stand on upper floors alone. The two under the
 ## ledge are for a burnt house's top floor, which on a house of one floor is the ground floor: their soot is
 ## so low that it ends on the ledge, where the others' would stand on the roof behind it.
 enum WindowLook {
@@ -201,8 +201,8 @@ class Part extends RefCounted:
 	func bare_east() -> float:
 		return _bare_east
 
-	## Where on it a sheet may hang: each the ground point of the sheet's own picture. None on a house
-	## window, or on a house door but a boarded one.
+	## Where on it a sheet may hang: each the ground point of the sheet's own picture. None on a house's
+	## window or door but a boarded one.
 	func sheet_places() -> Array[Vector2]:
 		return _sheets
 
@@ -390,21 +390,26 @@ static func burnt_shop(under_the_ledge := false) -> Part:
 	return made.up_to(_LEDGE_TOP) if under_the_ledge else made
 
 ## A window, on a ground floor behind its bars (`has_bars()`), on any other without. One with a cooling machine has
-## its house's `cage` for bars there, and every other look is the same for each cage.
+## its house's `cage` for bars there, and every other look is the same for each cage. **A boarded one is the same on every
+## floor**: its boards are nailed on from outside, before a ground floor's bars, so that a sheet hangs on boards there and
+## never on iron.
 static func window(look: WindowLook, on_the_ground_floor: bool, cage := Cage.BOX) -> Part:
-	assert(not on_the_ground_floor or has_bars(look), "a ground floor's window is behind bars")
-	var bars := "_" + _CAGES[cage] if has_a_machine(look) else "_bars"
+	assert(not on_the_ground_floor or has_bars(look) or look == WindowLook.BOARDED, "no ground floor has such a window")
+	var bars := "_" + _CAGES[cage] if has_a_machine(look) else "_bars" if has_bars(look) else ""
 	var name := "window_" + _WINDOWS[look] + (bars if on_the_ground_floor else "")
 	var burnt := look in [WindowLook.BURNT, WindowLook.BURNT_UNDER_THE_LEDGE, WindowLook.TALL_BURNT,
 			WindowLook.TALL_BURNT_UNDER_THE_LEDGE]
 	var made := Part.new(name, Vector2(0.0, 90.0 if burnt else 66.0)) \
 			.with_openings([_TALL_SASHES if _is_tall(look) else _SASHES]).with_bare_wall(15.0, 15.0) \
 			.with_horns(Vector2(HALF_BAY, -33.0))
+	if look == WindowLook.BOARDED:
+		made.with_bare_wall(14.0, 14.0).with_places([Vector2(HALF_BAY, 0.0)])
 	return made if burnt else made.behind_the_ledge()
 
-## Whether a window has a picture behind the bars of a ground floor, where every house window has them.
+## Whether a window shows the bars of a ground floor: every one that stands there but a boarded one, whose boards
+## hide them.
 static func has_bars(look: WindowLook) -> bool:
-	return look <= WindowLook.BURNT_UNDER_THE_LEDGE
+	return look <= WindowLook.BURNT_UNDER_THE_LEDGE and look != WindowLook.BOARDED
 
 ## Whether a cooling machine stands in a window.
 static func has_a_machine(look: WindowLook) -> bool:
