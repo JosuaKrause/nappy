@@ -11,8 +11,11 @@ extends RefCounted
 ## - `PC`: a chase over the same walks, 70 px behind her at 130 px/s straight at her as every pursuer chases
 ##   (`Navigator.step()`): how often he reached her, how often he stood at something solid for a second or longer, and how many
 ##   of his steps lay on a bench;
-## - `PS`: she stands still with a bench between her and him, straight across it from either side: how often he reaches her
-##   within eight seconds.
+## - `PS`: she stands still with a bench between her and him, straight across it from either side: how often the game's own
+##   charging dog, run by the day's `EventManager` with its own notice, charge and way round (`ChaseWay`), comes within
+##   reach of her in ten seconds, how often it moved at all, took a way round or gave up, and the mean seconds of those
+##   that reached her. Once for a dog that waits there and must notice her (`waiting`), once for one already sent at
+##   her (`sent`).
 ##
 ## `PROBE_RECORD=1` puts the benches' tiles on the map's record of bodies as well, which the game does not: a chaser is then
 ## stopped by a bench as she is.
@@ -30,6 +33,8 @@ const BEHIND := 70.0
 const CHASER_SPEED := 130.0
 const CHASER_REACH := 26.0
 const STROLLER_SCENE := preload("res://scenes/player/stroller.tscn")
+const DOG_TICK := 1.0 / 30.0
+const DOG_RUNS := 10.0
 const KEYS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 
 func run(t: TestRunner) -> void:
@@ -103,8 +108,22 @@ func _a_city(t: TestRunner, day: int, i: int) -> void:
 				caught += 1 if told.caught else 0
 				held_up += 1 if told.held_up else 0
 				on_a_bench += told.on_a_bench
-	var stands := 0
-	var stood_reached := 0
+	var events := RunCity.events(the_day.city)
+	events.set_physics_process(false)
+	events.stream_within(Tuning.EVENT_STREAM_RADIUS)
+	var focus := FakeViewFocus.new()
+	events.use_player(her)
+	events.use_view_focus(focus)
+	var spec := DaySpec.for_day(day)
+	RigStreets.begin(the_day.city.streets(), map, spec)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = i + day
+	var consumed: Array[String] = []
+	events.start_day(spec, rng, consumed, map.doorstep_world_position())
+	var waiting := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY + 1)
+	var sent := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
+	var waited: Array[Chase] = []
+	var came: Array[Chase] = []
 	for block: Vector2i in map.blocks_with_layouts():
 		if map.anchor_of(block) != block or state.purpose_of(map.plans_by_block(), block) != GameEnums.BlockPurpose.PARK \
 				or map.fenced_park_block() == block or map.park_furniture(block) == null:
@@ -116,10 +135,13 @@ func _a_city(t: TestRunner, day: int, i: int) -> void:
 			var across := Vector2.DOWN if bench.foot().size.x > bench.foot().size.y else Vector2.RIGHT
 			for side: float in [-1.0, 1.0]:
 				for off: float in [0.0, 6.0]:
-					stands += 1
 					var aside := across.orthogonal() * off
-					stood_reached += 1 if _reaches(map, bench.at() - across * side * 100.0, bench.at() + across * side * 34.0 + aside) else 0
-	print("PS day %d city %d reached her behind a bench %d of %d" % [day, i, stood_reached, stands])
+					var from := bench.at() - across * side * 100.0
+					var at := bench.at() + across * side * 34.0 + aside
+					waited.append(_chase(events, her, focus, waiting, false, from, at))
+					came.append(_chase(events, her, focus, sent, true, from, at))
+	_tell(day, i, "waiting", waited)
+	_tell(day, i, "sent", came)
 	print("PG day %d city %d benches %d pairs under her way %d" % [day, i, benches, tight])
 	print("PW day %d city %d walks %d arrived %d longest without gaining %.2f s" % [day, i, walks, arrived, stood])
 	print("PC day %d city %d reached her %d of %d, held up %d, steps on a bench %d" % [day, i, caught, walks, held_up, on_a_bench])
@@ -132,15 +154,54 @@ func _tiles(map: CityMap, bench: ParkFurniture.Bench) -> Array[Vector2i]:
 	return GroundShape.segment(maxf(size.x, size.y) * 0.5 - thin, thin).tiles_under(map.grid(), bench.foot().get_center(),
 			Vector2.RIGHT if lies_across else Vector2.DOWN)
 
-func _reaches(map: CityMap, from: Vector2, her: Vector2) -> bool:
-	var navigator := Navigator.new(map)
-	var mover := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
-	var at := from
-	for tick in 60 * 8:
-		if at.distance_to(her) < CHASER_REACH:
-			return true
-		at += navigator.step(at, (her - at).normalized() * CHASER_SPEED * TICK, mover)
-	return false
+class Chase extends RefCounted:
+	var set_off := false
+	var reached := false
+	var went_round := false
+	var gave_up := false
+	var seconds := 0.0
+
+func _tell(day: int, i: int, which: String, chases: Array[Chase]) -> void:
+	var reached := chases.filter(func(one: Chase) -> bool: return one.reached)
+	var seconds := 0.0
+	for one: Chase in reached:
+		seconds += one.seconds
+	print("PS day %d city %d %s dog reached her behind a bench %d of %d, moved %d, way round %d, gave up %d, mean %.2f s" % [day,
+			i, which, reached.size(), chases.size(), chases.filter(func(one: Chase) -> bool: return one.set_off).size(),
+			chases.filter(func(one: Chase) -> bool: return one.went_round).size(),
+			chases.filter(func(one: Chase) -> bool: return one.gave_up).size(), seconds / maxi(1, reached.size())])
+
+## One charging dog put at `from` while she stands at `at`, until it reaches her, leaves or `DOG_RUNS` is over: one that
+## waits there, or with `is_sent` one already set on her as the warned dog is.
+func _chase(events: EventManager, her: Stroller, focus: FakeViewFocus, row: EventDef, is_sent: bool, from: Vector2,
+		at: Vector2) -> Chase:
+	var chase := Chase.new()
+	her.global_position = at
+	her.velocity = Vector2.ZERO
+	focus.move_to(at, 0.0)
+	events.stream_around(at)
+	# One tick, so the view is looked through where she stands now.
+	events._physics_process(DOG_TICK)
+	var dog: EventInstance = events.spawn_warned(row, PackedVector2Array([from])) if is_sent \
+			else events._spawner.spawn(row, from)
+	var began := dog.global_position
+	for tick in int(DOG_RUNS / DOG_TICK):
+		events._physics_process(DOG_TICK)
+		if not is_instance_valid(dog) or dog.is_gone():
+			break
+		chase.set_off = chase.set_off or dog.global_position.distance_to(began) > 8.0
+		var pursuit := dog._composed.pursuit()
+		chase.went_round = chase.went_round or (pursuit != null and pursuit._goes_round)
+		chase.gave_up = chase.gave_up or dog.is_facing_her_shut_off()
+		if dog.is_on_its_way_out():
+			break
+		if dog.global_position.distance_to(at) <= CHASER_REACH:
+			chase.reached = true
+			chase.seconds = (tick + 1) * DOG_TICK
+			break
+	if is_instance_valid(dog):
+		dog.end_now()
+	return chase
 
 func _stand(city: City, piece: StandingPiece) -> void:
 	var shape := CapsuleShape2D.new()
