@@ -250,13 +250,33 @@ FIXTURE_KINDS = (
 FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
+WINDOW_ROOMS = "sandy-penguin-rooms-behind-the-windows-2026-12-22"
 CAGES = "curly-marten-cages-round-the-cooling-machines-2026-12-22"
 CARVED_STONE = "sandy-penguin-carved-stone-on-public-buildings-2026-12-22"
 SIGNS = ("sprout", "two_birds", "closed_eye")
 SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
-ROOMS = (
-    *("dark_plant", "dark_cat", "dark_drawn", "dark_flowers", "dark_shutters"),
-    *("lit_lamp", "lit_kitchen", "lit_books", "lit_blind", "lit_flowers", "lit_shutters"),
+COVERED = ("dark_cat", "dark_flowers", "lit_blind", "lit_shutters")
+# The other light of those covered windows, and the shutters and the drawn curtains in the dark, as the same model as
+# their lit pictures.
+MORE_COVERED = ("dark_blind", "dark_shutters", "dark_drawn", "lit_cat", "lit_drawn", "lit_flowers")
+# What one sees of the four rooms through their windows, each room both ways round.
+VIEWS = (
+    *(f"kitchen_{seen}" for seen in ("table", "refrigerator", "stove")),
+    *(f"bathroom_{seen}" for seen in ("towels", "mirror", "shower")),
+    *(f"living_{seen}" for seen in ("shelves", "doorway", "lamp", "books")),
+    *(f"bedroom_{seen}" for seen in ("drawers", "bed")),
+)
+TALL_VIEWS = ("living_shelves", "living_doorway", "bedroom_drawers", "bedroom_bed")
+MORE_WINDOWS = (
+    *(f"window_{room}{bars}" for room in MORE_COVERED for bars in ("", "_bars")),
+    *(
+        f"window_{light}_{view}{way}{bars}"
+        for view in VIEWS
+        for way in ("", "_mirrored")
+        for light in ("lit", "dark")
+        for bars in ("", "_bars")
+    ),
+    *(f"window_tall_{light}_{view}" for view in TALL_VIEWS for light in ("lit", "dark")),
 )
 # The windows with a cooling machine, bare for an upper floor and in each cage of a ground floor, and the machine that
 # goes through the wall.
@@ -277,8 +297,8 @@ FRONT_PARTS = (
     "bricks",
     *(f"door_{which}" for which in ("green", "black", "blue", "steel", "burnt")),
     "portico",
-    *(f"window_{room}{bars}" for room in ROOMS for bars in ("", "_bars")),
-    *(f"window_{which}" for which in ("sealed", "tall_dark", "tall_lit", "tall_burnt")),
+    *(f"window_{room}{bars}" for room in COVERED for bars in ("", "_bars")),
+    *(f"window_{which}" for which in ("sealed", "tall_burnt")),
     *(f"window_burnt{end}" for end in ("", "_bars", "_top")),
     *(f"escape_{which}" for which in ("a", "b", "landing_a", "landing_b", "roof")),
     *(f"{strip}{end}" for strip in ("plinth", "pipe", "pipe_on") for end in ("", "_burnt")),
@@ -362,6 +382,22 @@ FAMILIES: tuple[Family, ...] = (
         ),
         (Take("park-art/park-people/*", "park-people"), Take("park-art/long-shadows/park_*.png", "long-shadows")),
         ("park-people/*", "long-shadows/park_*.png"),
+    ),
+    Family(
+        "park-benches",
+        "the park bench from four sides, who sits on it from three, and their long shadows",
+        (
+            Blender(
+                _record("dappled-gecko-benches-as-pictures-2026-12-22", "benches.py"),
+                (*_out("benches"), "--game", "{work}/benches-art"),
+                card=True,
+            ),
+        ),
+        (
+            Take("benches-art/park-benches/*", "park-benches"),
+            Take("benches-art/long-shadows/bench_*.png", "long-shadows"),
+        ),
+        ("park-benches/*", "long-shadows/bench_*.png"),
     ),
     _figure("policeman", "the policeman on foot, and his long shadows", "quiet-puffin-policeman-in-game-2026-12-14"),
     Family(
@@ -489,6 +525,7 @@ FAMILIES: tuple[Family, ...] = (
                 card=True,
             ),
             Blender(_record(FRONTS_AS_PICTURES, "missing.py"), (*_out("fronts-rest"), *FRONT_PRINTS), card=True),
+            Blender(_record(WINDOW_ROOMS, "rooms.py"), _out("fronts-rooms"), card=True),
             Blender(_record(CAGES, "cages.py"), _out("fronts-cooled"), card=True),
             Blender(
                 _record(FRONTS_AS_PICTURES, "unlit.py"),
@@ -514,6 +551,7 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-shops", FRONT_SHOPS, "house-fronts"),
             *_named("fronts-parts", FRONT_PARTS, "house-fronts"),
             *_named("fronts-rest", FRONT_REST, "house-fronts"),
+            *_named("fronts-rooms", MORE_WINDOWS, "house-fronts"),
             *_named("fronts-cooled", COOLED, "house-fronts"),
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
