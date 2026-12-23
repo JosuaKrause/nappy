@@ -1,7 +1,7 @@
 # The lights of the police car and of the fire truck
 
 The player: "btw what happened to the firetruck and policecar siren lights? they now look very simple and not great. I remember them
-looking better? if not, have a look at the references" (inbox #2661). Before, the modelled police car had one block across its roof, half
+looking better? if not, have a look at the references" (inbox #2661 in silky-bison). Before, the modelled police car had one block across its roof, half
 blue and half red, and the fire truck modelled larger had one plain red block over its cab. The drawn police car, before the
 modelled one, had a long strip of lamps on a stand.
 
@@ -19,7 +19,7 @@ dusk and no blackout.
 | `checked.json` | What was counted (below) |
 | `compose.py`, `render.sh` | What makes them |
 
-Footprint: @FILES@ files.
+Footprint: 45 files.
 
 ## The police car's bar
 
@@ -78,7 +78,7 @@ has no lamps on its roof, which the player said yes to (inbox #2336 in amber-lem
 
 ## Make it again
 
-Source revision: before is `30afb539f22b93fb1606b2e1c460d07ba10e47b8`; the models and the scripts are at `@HEAD@`, reachable
+Source revision: before is `30afb539f22b93fb1606b2e1c460d07ba10e47b8`; the models and the scripts are at `8fb8c6cb104e0cade812bb1b3ebd2da5f3a8f0a2`, reachable
 through `refs/pull/@PR@/head`. Blender 5.2.5 LTS, with no window. From the root of the repository, `DIR` a folder outside it:
 
 ```sh
