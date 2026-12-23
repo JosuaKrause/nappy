@@ -40,7 +40,7 @@ of its step.
 
 | Dog sent at 400 places on sidewalks, 20 cities, 10 s each | main | now |
 |---|---|---|
-| has a place | 397 | 234 |
+| has a place | 397 | 195 |
 | of those, its way to her shut | 175 | 0 |
 | held longer than 1.2 s | 118 | 0 |
 
@@ -53,12 +53,21 @@ of its step.
 | a way round taken, before and after | - | 0 and 18 |
 | given up, before and after | - | 0 and 0 |
 
-**The whole days do not show the player's dog.** The probe's walker keeps one line and walks on past a catch, where a played
-day is over, and every long hold on main came after one. What shows the fault is the first table. The 18 ways taken were 4 to
-6 tiles where the straight way was 2 to 4, all in her view. The first table's figures for this change are the first build's;
-ten of its cities run again gave 123 places of 200 and none held.
+**A day played from home does show the player's dog on main.** With nothing forced on day 3, a walker who sets off from
+home and turns corners is sent the lesson's dog from behind something shut in 4 of 30 cities; it is held 13 to 30 s and
+catches her in none of the four (measured by the pull request's review, with a walker of its own). The second table's
+walker keeps one line of the main road and walks on past a catch, where a played day is over, and every long hold it saw
+on main came after one. The ways taken are 4 to 6 tiles where the straight way is 2 to 4, all in her view.
 
-A single ask is refused more often, and is asked again as she walks. The tick on whole days: median 1.3 to 1.6 ms on main and
+**A single ask is refused far more often, and no fewer dogs come**: it is asked again each second as she walks on. With
+the dog sent down her heading every 8 s on fifteen walks of 110 s (days 6, 9 and 12, the probe's `badges` mode), 197
+dogs come.
+
+**No badge comes down with no dog.** With only the way to her asked at the place, and the place found again from scratch
+when the badge ended, 4 of 202 badges on those walks and 4 of 67 on day 3's walks from home (the `corners` mode, 30
+cities) went down with nothing, the lesson's dog among them. With the line kept and asked past the place it is 0 of 197
+and 0 of 66. The lesson's dog comes in all 30 cities both ways; in two it comes up to 2 s later and in two 0.5 s
+earlier. The tick on whole days: median 1.3 to 1.6 ms on main and
 1.6 to 1.7 ms now, p95 2.5 to 3.0 and 3.2 to 3.8, run one after the other on a machine whose load moved, so a small cost
 cannot be ruled out. No cap on asks in one tick was needed: a sent dog asks one way, and a sweep is 500 tiles a frame.
 
@@ -71,12 +80,19 @@ cannot be ruled out. No cap on asks in one tick was needed: a sent dog asks one 
 - **Once on its way it keeps going while the way is still short, though she has walked its tiles out of her view.** Letting go
   at the first tile out of view was tried: a dog four tiles behind her stopped for one tile below the picture's edge, where a
   dog with nothing in its way comes on.
+- **The line is asked past the place only as far as her view can come down it**: her running that way for the half second,
+  the camera's lead swinging from where it is, and a tile. The dog is created on the one line its badge chose, a lane of
+  her sidewalk, rather than on any lane of it, since it comes straight at her from there.
 - **The stare** is the dog's alert pose, the one a waiting dog has before it charges; no sound and no bark drawn. What says it
   is over is the double red caret and the rim gone, and that it stands still. The pose alone says "about to charge", so the
   review item asks.
 
 ## Rejected
 
+- **Asking the line open for the widest her view could come in any direction** (176px and a tile): 155 places of 400.
+- **Asking at every spot she could reach under the badge**, as the cyclist's badge does: for a held line it is the same
+  question at far greater cost.
+- **Creating the dog at the badge's own place where the line has none**: she may have walked it into sight.
 - **A way round however long**, the first build: the dog came back from another side unannounced.
 - **Giving up at every barrier**: a walker would lose a dog at each corner.
 - **`Navigator.path()` for the way**: one search of up to 4096 tiles in a single tick, where `ChaseWay` spreads it.
