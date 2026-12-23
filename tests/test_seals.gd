@@ -1054,8 +1054,10 @@ func _test_hard_seals_cover_the_street_edge_to_edge(t: TestRunner) -> void:
 	t.check(checked >= 5, "and every hard candidate was checked (%d)" % checked)
 
 ## **The burnt-out cars of a seal stand in a row from house to house, none over the next and no two neighbors the same
-## wreck**, on a street of any width running either way: read off the seal the day's pass sites and the ground each
-## wreck's own model covers.
+## wreck, and nobody gets through**, on a street of any width running either way: read off the seal the day's pass sites
+## and the ground each wreck's own model covers. What is left over lies at the two walls, narrower than she is wide. A
+## walker of the crowd goes down a lane whose tile has its middle open (`GroundShape.tiles_under()`), so on the streets
+## the game has a wreck stands over the middle of every tile from wall to wall.
 func _test_the_wrecks_of_a_seal_stand_one_after_the_other(t: TestRunner) -> void:
 	var candidate := _candidate_of("burnt_out_car")
 	for lattice in SpanningStreets.lattices():
@@ -1071,6 +1073,8 @@ func _test_the_wrecks_of_a_seal_stand_one_after_the_other(t: TestRunner) -> void
 			t.check(bodies.size() >= 3, "%s: there is a row of wrecks (%d)" % [name, bodies.size()])
 			var ends := 0.0
 			var before := &""
+			var open_to_the_crowd: Array[int] = []
+			open_to_the_crowd.assign(range(segment.section().width()))
 			for plan in bodies:
 				var wreck := plan.row().body().vehicles()[0]
 				var ground := VehicleFootprint.of(wreck)
@@ -1084,7 +1088,15 @@ func _test_the_wrecks_of_a_seal_stand_one_after_the_other(t: TestRunner) -> void
 				t.check(wreck != before, "%s: the wreck at %.1f is another than the one before it (%s)" % [name, middle, wreck])
 				ends = middle + half
 				before = wreck
-			t.check(absf(width - ends) < 0.01, "%s: the last one stands at the wall (%.1f of %.1f)" % [name, ends, width])
+				open_to_the_crowd = open_to_the_crowd.filter(func(offset: int) -> bool:
+					var tile := segment.tile_rect().position + (Vector2i(0, offset) if horizontal else Vector2i(offset, 0))
+					var at_its_middle := map.tile_to_world(tile) - starts
+					return absf((at_its_middle.y if horizontal else at_its_middle.x) - middle) > half + 0.01)
+			t.check(ends <= width + 0.01 and width - ends < 2.0 * Tuning.PLAYER_BODY_RADIUS,
+					"%s: she does not fit between the last one and the wall (%.1f of %.1f)" % [name, ends, width])
+			if lattice == Lattices.game():
+				t.check(open_to_the_crowd.is_empty(), "%s: no walker finds a lane open past the row (tiles %s)"
+						% [name, open_to_the_crowd])
 
 ## **What shuts a street leaves no strip of 28px across it, on a street of any width, and a whole
 ## scene stands once**: every hard seal as the day's pass sites it (`SealPlanner.seal_street()`),

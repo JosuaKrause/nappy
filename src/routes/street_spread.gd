@@ -15,17 +15,16 @@ static func of_a_row(world: Rect2, horizontal: bool, body: BodySpec) -> Array[Ve
 	var half := body.half_of_a_place_in_a_row(not horizontal)
 	return _end_to_end(world, horizontal, half) if half > 0.0 else _by_reach(world, horizontal, body.obstructs_within())
 
-## **The most bodies reaching `half` either way that fit across `world` with none over another**, the outer two flush
-## with its edges and what is left over, less than one body's length, shared out between them. One that does not fit is
-## centered.
+## **The most bodies reaching `half` either way that fit across `world` with none over another**, each touching the next
+## and the row in the middle, so that what is left over, less than one body's length, lies half at either wall. Shared out
+## between them it would open a gap over the middle of a lane, which the crowd's walkers read as a way through. One that
+## does not fit is centered.
 static func _end_to_end(world: Rect2, horizontal: bool, half: float) -> Array[Vector2]:
 	var width: float = world.size.y if horizontal else world.size.x
 	var copies := maxi(1, floori(width / (2.0 * half)))
-	if copies == 1:
-		return _laid(world, horizontal, [width * 0.5] as Array[float])
 	var offsets: Array[float] = []
 	for i in copies:
-		offsets.append(lerpf(half, width - half, float(i) / float(copies - 1)))
+		offsets.append(width * 0.5 + (i - (copies - 1) * 0.5) * 2.0 * half)
 	return _laid(world, horizontal, offsets)
 
 ## **The fewest bodies of `radius_in` whose circles still touch across `world`**, a street's cross-section

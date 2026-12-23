@@ -606,9 +606,10 @@ func _planned_body_tiles(plan: EventPlan) -> Dictionary:
 func _planned_pieces(plan: EventPlan) -> Array[StandingPiece]:
 	return BodyStance.of_plan(_map, plan).pieces()
 
-## The angle a piece's spine lies at: its axis for a shape with a spine, none for a disc.
+## The angle a piece lies at: its axis for a shape with a spine and for a rectangle, none for a disc.
 func _angle_of(piece: StandingPiece) -> float:
-	return piece.axis().angle() if piece.ground_shape().spine_half_length() > 0.0 else 0.0
+	var shape := piece.ground_shape()
+	return piece.axis().angle() if shape.is_rect() or shape.spine_half_length() > 0.0 else 0.0
 
 ## Where a door body stands now: its live event's place while it is in the world
 ## (`EventPlan.where_it_stands_now()`), where its instance will stand otherwise
@@ -807,8 +808,8 @@ func _tiles_near_body(instance: EventInstance, margin: float) -> Dictionary:
 	return _tiles_near_pieces(instance.standing_pieces(), margin)
 
 ## The tiles whose centre lies within `margin` of any of a body's `StandingPiece`s, each measured
-## against its real shape: a segment turned along its axis the way `EventBody.go_down()` turns its
-## capsule, and a rectangle left square.
+## against its real shape: a segment or a rectangle turned along its axis the way `EventBody.go_down()` turns
+## its body.
 func _tiles_near_pieces(pieces: Array[StandingPiece], margin: float) -> Dictionary:
 	var near := {}
 	for piece in pieces:

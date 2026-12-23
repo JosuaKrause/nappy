@@ -1141,6 +1141,12 @@ static func largest_mark_rect() -> Rect2:
 
 ## The one baked page everything in this file draws from.
 const ATLAS_GROUP := &"events"
+## The pages of the vehicles that stand and may come on any day (`VehicleKit`), held as long as the two above; the raid's
+## van has its page on its own day alone (`ResistanceHappenings.pages_of()`).
+const VEHICLE_PAGES: Array[StringName] = [
+	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van", &"vehicle_backing_truck",
+	&"vehicle_burnt_out_cars",
+]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
 ## (`EventSurroundings.drawn_from()`), whose own `get_size()` is the source picture's size, so every offset,

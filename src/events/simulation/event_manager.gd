@@ -145,11 +145,32 @@ func _enter_tree() -> void:
 	var atlas := world.surroundings().atlas()
 	atlas.acquire(EventPictures.ATLAS_GROUP)
 	atlas.acquire(ModelledFigure.ATLAS_GROUP)
+	for page in EventPictures.VEHICLE_PAGES + _the_days_pages:
+		atlas.acquire(page)
 
 func _exit_tree() -> void:
 	var atlas := world.surroundings().atlas()
+	for page in EventPictures.VEHICLE_PAGES + _the_days_pages:
+		atlas.release(page)
 	atlas.release(ModelledFigure.ATLAS_GROUP)
 	atlas.release(EventPictures.ATLAS_GROUP)
+
+## The pages today draws and other days do not (`hold_the_days_pages()`).
+var _the_days_pages: Array[StringName] = []
+
+## **Holds `pages`, what today's events draw and other days' do not, in place of the last day's**, from whoever sends
+## those events (`ResistanceHappenings.start_day()`, the raid's vans), for as long as the manager holds its own. In a
+## booted game `main` holds them already and nothing is read here.
+func hold_the_days_pages(pages: Array[StringName]) -> void:
+	var before := _the_days_pages
+	_the_days_pages = pages
+	if not is_inside_tree():
+		return
+	var atlas := world.surroundings().atlas()
+	for page in pages:
+		atlas.acquire(page)
+	for page in before:
+		atlas.release(page)
 
 ## **Lets go of the warnings when the manager goes**, so the parts go with it. A warning still up
 ## holds the callbacks that put its row in the world or owe it again (`PendingWarning.arrive`,

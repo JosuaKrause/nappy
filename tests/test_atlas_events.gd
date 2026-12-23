@@ -42,6 +42,7 @@ func run(t: TestRunner) -> void:
 	_test_both_dog_families_draw_their_accepted_transfers(t)
 	_test_the_pelican_has_no_illustrated_png(t)
 	_test_the_manager_holds_its_page_for_its_own_life(t)
+	_test_the_manager_holds_the_days_own_pages_for_that_day(t)
 	_test_a_manager_freed_mid_day_still_gives_its_page_back(t)
 
 # ------------------------------------------------------------- the whole page ---
@@ -256,6 +257,26 @@ func _test_the_manager_holds_its_page_for_its_own_life(t: TestRunner) -> void:
 		t.check(pages.releases(group) == 1,
 				"freeing the manager is what finally gives the page back, with no reference left over")
 		pages.stop()
+
+## **What one day alone draws is held for that day** (`EventManager.hold_the_days_pages()`, the raid's vans, handed in
+## by the resistance's happenings): read once as the day is started, held through a second hand-in of the same day,
+## dropped when the next day hands in none, and given back by a manager torn down with it held.
+func _test_the_manager_holds_the_days_own_pages_for_that_day(t: TestRunner) -> void:
+	var raid := ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY)
+	var page := raid[0]
+	var atlas := AtlasLibrary.new()
+	var pages := PageLog.new(atlas)
+	var manager := _manager(t, atlas)
+	t.check(not pages.held(page), "an ordinary day does not hold '%s'" % page)
+	manager.hold_the_days_pages(raid)
+	manager.hold_the_days_pages(ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY))
+	t.check(pages.held(page) and pages.loads(page) == 1, "its own day holds it, read once")
+	manager.hold_the_days_pages(ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY + 1))
+	t.check(not pages.held(page), "and the day after lets it go")
+	manager.hold_the_days_pages(raid)
+	manager.free()
+	t.check(not pages.held(page), "a manager torn down on that day gives it back")
+	pages.stop()
 
 ## The leak `clear()` cannot catch, since it never releases: a manager torn down mid-day — quitting to
 ## the title screen with a day still running. The library's counts outlive the freed node (in a

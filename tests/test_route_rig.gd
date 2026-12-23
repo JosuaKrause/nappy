@@ -507,13 +507,18 @@ func _test_plan_never_steps_on_a_plain_road_tile_when_the_sidewalk_reaches(t: Te
 # ---------------------------------------------------------------- bodies ---
 
 ## A `delivery_van` held on the middle of the kerb tile `kerb`, the lane a seal holds a body in
-## (`SealPlanner.sealed_variant()`): a 22px body with a lane on either side of it whose middle is nearer
+## (`SealPlanner.sealed_variant()`): a body along the curb with a lane on either side of it whose middle is nearer
 ## its side than her radius, which is the ground these checks are about. The van a day parks stands across its
 ## sidewalk (`SidewalkStance`) and leaves no such lane beside it.
 func _a_van_held_at(kerb: Vector2i) -> EventInstance:
 	return RunCity.events(_city).spawn_extra(
 			SealPlanner.sealed_variant(Shipped.rows().by_id("delivery_van"), true),
 			_city.map().tile_to_world(kerb))
+
+## How far `point` lies from the side of `van`, the rectangle it keeps her off (`EventInstance.solid_box()`); 0 inside it.
+func _off_the_side_of(van: EventInstance, point: Vector2) -> float:
+	var ground := van.solid_box()
+	return point.distance_to(point.clamp(ground.position, ground.end))
 
 ## A kerb tile with a two-lane pavement behind it and a building behind that, the carriageway in
 ## front, and the same on the three tiles either side along the street — the site the van is held
@@ -602,10 +607,9 @@ func _check_clearance_beside_a_kerbed_van(t: TestRunner, planner: RouteRigPlanne
 			"the tile record has the van's kerb tile and not the frontage tile beside it")
 	var clear := planner.body_clear_tiles()
 	# A tile is kept clear of exactly where its middle is nearer the van's side than her radius: the frontage
-	# and the carriageway's first lane are where the streets' tiles across put them, 10px from the van's side
-	# on tiles of 32px and further on the game's.
+	# and the carriageway's first lane are where the streets' tiles across put them.
 	var surface := func(tile: Vector2i) -> float:
-		return van.global_position.distance_to(_city.map().tile_to_world(tile)) - van.ground_shape().reach()
+		return _off_the_side_of(van, _city.map().tile_to_world(tile))
 	for named: Array in [[frontage, "the frontage tile beside the van"],
 			[kerb - inward, "the carriageway's first lane beside the van"]]:
 		var tile: Vector2i = named[0]
@@ -653,9 +657,9 @@ func _test_a_crossed_clearance_tile_is_walked_at_its_roomiest_point(t: TestRunne
 	# the street's tiles across are.
 	var van_row := SealPlanner.sealed_variant(Shipped.rows().by_id("delivery_van"), true)
 	var van := RunCity.events(_city).spawn_extra(van_row, _city.map().tile_to_world(lane)
-			+ Vector2(inward) * (van_row.ground_shape().reach() + 10.0))
+			+ Vector2(inward) * (van_row.body().half_across_its_street(inward.x != 0) + 10.0))
 	var surface := func(point: Vector2) -> float:
-		return van.global_position.distance_to(point) - van.ground_shape().reach()
+		return _off_the_side_of(van, point)
 	var centre := _city.map().tile_to_world(lane)
 	t.check(surface.call(centre) < Tuning.PLAYER_BODY_RADIUS,
 			"the lane's centre is nearer the van's side than her radius (%.1fpx)" % surface.call(centre))

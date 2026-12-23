@@ -110,7 +110,8 @@ var _market_owed := false
 var _hand_places: HandPlaces = null
 ## The atlas pages `day` draws and no other: the raid's vans, on the day they come, and the policemen carrying the
 ## barrier's poles, on the day of the park. `main` holds them for that day, taken at its boot, at a resumed day's brief or at the end of the day
-## before, and lets them go at the end of that day, so none is read while she walks.
+## before, and lets them go at the end of that day, so none is read while she walks; the day's events hold them too
+## (`EventManager.hold_the_days_pages()`), whoever builds the city.
 static func pages_of(day: int) -> Array[StringName]:
 	var pages: Array[StringName] = []
 	if day == ResistanceSteps.NEIGHBOR_DAY:
@@ -204,6 +205,8 @@ func use_park_ground(ground: ParkCordonGround) -> void:
 ## 12's park is taken when its swing is reached (`take_the_park()`).
 func start_day(day: int, with_its_events := true) -> void:
 	_day = day
+	if _events:
+		_events.hold_the_days_pages(pages_of(day))
 	_rng = _run.calendar().day_rng(day, "happenings")
 	morning_neighbor = null
 	_raid.clear()
