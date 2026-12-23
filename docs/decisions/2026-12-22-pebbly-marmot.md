@@ -1,6 +1,5 @@
 # pebbly-marmot — Her door shuts as soon as she is out · 2026-12-22
 
-
 **The player's words.** After a clip of the riot van's door, which stands open behind its two men (inbox #2673): "in general doors should close immediately after the person appeared". Of her own door before (inbox #2081 in dappled-otter): "the door should open, then the player should spawn, and the door should close again". "In general" is read as covering her own street door.
 
 ## What is built
