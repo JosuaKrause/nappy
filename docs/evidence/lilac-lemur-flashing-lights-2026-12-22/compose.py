@@ -1,6 +1,6 @@
 """Puts the sheets, the rows of steps and the clips of the flashing lamps together.
 
-    uv run --with resvg_py python compose.py --renders DIR --cuts DIR police|truck
+    uv run --with resvg_py python compose.py --renders DIR --cuts DIR police|runs|truck
 
 `--renders` is where `render.sh` wrote and `--cuts` where `cut_lamps.py` did, a folder for each of `police-1.00`
 and `police-1.90`. Everything is written beside this script. The turns are those of
@@ -9,6 +9,7 @@ and `police-1.90`. Everything is written beside this script. The turns are those
 
 import argparse
 import io
+import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -24,7 +25,8 @@ ROAD, PAPER, INK, FAINT = (92, 92, 98), (244, 241, 234), (42, 38, 44), (112, 106
 
 def fade(turns, parts):
     """An even fade over `turns` turns, dark on its last step, `parts` steps to a turn."""
-    return tuple(1 - (step + 1) / (turns * parts) for step in range(turns * parts)), parts
+    count = round(turns * parts)
+    return tuple(1 - (step + 1) / count for step in range(count)), parts
 
 
 # How brightly a lamp shines after its turn, one share for each step, and into how many steps a turn is parted.
@@ -36,6 +38,14 @@ BAR = "bar_3_red bar_2_white bar_4_white bar_1_blue bar_5_blue bar_3_red bar_2_r
 def police_rows(after=FADE):
     """The bar's row and the grille's: seconds a turn, the turns, and what a lamp gives after its own."""
     return ((0.1, BAR, after), (0.35, "grille_left grille_right", OFF))
+
+
+def two_runs(turn):
+    """The bar with a second run half a round behind the first, `turn` seconds a turn. The first has one color of every
+    lamp and the second the other, so a lamp shows them by turns, and each fades until it comes on in the other run."""
+    turns, after = BAR.split(), fade(1.5, 2)
+    runs = ((turn, " ".join(turns[:5]), after), (turn, " ".join(turns[5:]), after, 2.5 * turn))
+    return (*runs, (0.35, "grille_left grille_right", OFF))
 
 
 def truck_rows(after=SHORT):
@@ -61,7 +71,7 @@ class Vehicle:
     """A vehicle whose pictures `body` and `lamp` look up, and which lamps of `rows` shine on it at a moment."""
 
     def __init__(self, rows, body, lamp, room=(4, 4)):
-        self.rows = [(seconds, turns.split(), *after) for seconds, turns, after in rows]
+        self.rows = [(seconds, turns.split(), *after, *(late or (0,))) for seconds, turns, after, *late in rows]
         self.body, self.lamp, self.room = body, lamp, room
 
     def at(self, way, seconds):
@@ -70,9 +80,10 @@ class Vehicle:
         aside, over = self.room
         made = Image.new("RGBA", (body.width + 2 * aside, body.height + over + 4), (*ROAD, 255))
         made.alpha_composite(body, (aside, over))
-        for long, turns, after, parts in self.rows if seconds is not None else ():
-            turn, into = divmod(int(seconds * parts / long + 0.0001), parts)
-            glowing = [(ago, after[(ago - 1) * parts + into]) for ago in range(len(after) // parts, 0, -1)]
+        for long, turns, after, parts, late in self.rows if seconds is not None else ():
+            turn, into = divmod(math.floor((seconds - late) * parts / long + 0.0001), parts)
+            glowing = [(ago, (ago - 1) * parts + into) for ago in range(math.ceil(len(after) / parts), 0, -1)]
+            glowing = [(ago, after[since]) for ago, since in glowing if since < len(after)]
             for ago, share in [*(one for one in glowing if one[1] > 0), (0, 1.0)]:
                 lit = self.lamp(way, turns[(turn - ago) % len(turns)])
                 if lit is None:
@@ -98,7 +109,7 @@ def cached(find):
     return found
 
 
-def police(renders, cuts, size, after=FADE):
+def police(renders, cuts, size, rows=None):
     wheels = GAME if size == "1.00" else renders / "police-1.90-car"
 
     def body(way):
@@ -108,7 +119,7 @@ def police(renders, cuts, size, after=FADE):
         return whole
 
     return Vehicle(
-        police_rows(after),
+        rows or police_rows(),
         cached(body),
         cached(lambda way, lamp: opened(cuts / f"police-{size}" / f"police_car_{way}_{lamp}.png")),
     )
@@ -274,18 +285,39 @@ def police_sheets(renders, cuts):
         ("today", "In the game today, 4 times as large", "1.00", 4),
         ("to-come", "At the size to come, twice as large", "1.90", 2),
     ):
-        both = [(f"{size}, {what}", police(renders, cuts, folder, after), times) for what, after in fades]
+        both = [(f"{size}, {what}", police(renders, cuts, folder, police_rows(after)), times) for what, after in fades]
         clip(f"police-car-fade-{name}-true-speed.webp", scene(both), 7.0, 0.05)
         clip(f"police-car-fade-{name}-quarter-speed.webp", scene(both), 2.0, 0.05, 4)
     halves = [
         (
             f"In the game today, 4 times as large: the fade in steps of {what} seconds",
-            police(renders, cuts, "1.00", after),
+            police(renders, cuts, "1.00", police_rows(after)),
             4,
         )
         for what, after in (("0.05", FADE), ("0.1", COARSE))
     ]
     clip("police-car-fade-steps.webp", scene(halves), 7.0, 0.05)
+
+
+def police_runs(renders, cuts):
+    """One run of the lamps beside two at once. In half of seven seconds all three rows come round, but for the colors
+    of the one run, which then show one of their two sets twice."""
+    kinds = (
+        ("A, one run, each lamp comes on twice a second", None),
+        ("B, two runs, each lamp four times a second", two_runs(0.1)),
+        ("C, two slower runs, each lamp not quite three times a second", two_runs(0.14)),
+    )
+    for name, size, folder, times in (
+        ("today", "In the game today, 4 times as large", "1.00", 4),
+        ("to-come", "At the size to come, twice as large", "1.90", 2),
+    ):
+        cars = [(f"{size}: {what}", police(renders, cuts, folder, rows)) for what, rows in kinds]
+
+        def scene(seconds, cars=cars, times=times):
+            return stacked([(what, beside([car.at(way, seconds) for way in SHOWN], times)) for what, car in cars])
+
+        clip(f"police-car-two-runs-{name}-true-speed.webp", scene, 3.5, 0.01)
+        clip(f"police-car-two-runs-{name}-quarter-speed.webp", scene, 3.5, 0.01, 4)
 
 
 def truck_sheets(renders, cuts):
@@ -342,9 +374,9 @@ def main():
     parser.formatter_class = argparse.RawDescriptionHelpFormatter
     parser.add_argument("--renders", type=Path, required=True, help="where render.sh wrote")
     parser.add_argument("--cuts", type=Path, required=True, help="where cut_lamps.py wrote, a folder for each render")
-    parser.add_argument("what", choices=("police", "truck"), help="whose sheets and clips to make")
+    parser.add_argument("what", choices=("police", "runs", "truck"), help="whose sheets and clips to make")
     options = parser.parse_args()
-    {"police": police_sheets, "truck": truck_sheets}[options.what](options.renders, options.cuts)
+    {"police": police_sheets, "runs": police_runs, "truck": truck_sheets}[options.what](options.renders, options.cuts)
 
 
 if __name__ == "__main__":
