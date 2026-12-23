@@ -85,7 +85,7 @@ func _it_opens_and_shuts(t: TestRunner) -> void:
 			t.check(now >= before, "it never goes back as it opens")
 			before = now
 	var turns := _both_ways()[0]
-	t.check(turns.opening(0.0) == turns.pictures() and turns.shutting(0.0) == 0, "a door on hinges is shut or open")
+	t.check(turns.opening(0.0) == turns.pictures() and turns.shutting(FRAME) == 0, "a door on hinges is shut or open")
 	var slides := _both_ways()[1]
 	var seen: Dictionary[int, bool] = {}
 	for n in ceili(slides.through_after() / FRAME) + 1:
@@ -129,11 +129,18 @@ func _he_stands_clear(t: TestRunner) -> void:
 	t.check(_both_ways()[0].stands_at(REACH).x + REACH < leaf, "he is clear of the leaf of a door that turns")
 	t.close_to(_both_ways()[1].stands_at(REACH).x, 10.0, "a door that slides leaves him the middle of its opening")
 
-## It begins to shut once they are through it, out or in, and is shut before a man who got out with his hand raised runs.
+## It begins to shut as soon as they are through it, out or in, stands open in no picture after that one, and is shut before
+## a man who got out with his hand raised runs.
 func _it_is_shut_before_anybody_sets_off(t: TestRunner) -> void:
 	for door in _both_ways():
-		t.check(door.shuts_after() > door.through_after(), "it stands open with him outside before it begins to shut")
-		t.check(door.shutting(door.shut_by() - door.shuts_after()) == 0, "it is shut by the time it says")
+		t.check(is_equal_approx(door.shuts_after(), door.through_after()), "it begins to shut as soon as he is outside")
+		t.check(door.shutting(0.0) == door.pictures(), "it stands open in the picture he is first seen in")
+		var stands_open := 0
+		for n in range(1, 120):
+			if door.shutting(n * FRAME) >= door.pictures():
+				stands_open += 1
+		t.check(stands_open == 0, "and in no picture after that one (%d)" % stands_open)
+		t.check(door.shutting(door.shut_by() - door.shuts_after() + FRAME) == 0, "it is shut by the time it says")
 		t.check(door.shut_by() < door.through_after() + Tuning.WARNING_ALONE_MAX,
 				"and while his hand is still up, so it is shut before he runs")
 

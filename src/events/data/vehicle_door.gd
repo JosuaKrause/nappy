@@ -6,10 +6,12 @@ extends RefCounted
 ##
 ## - **On a side in view the door opens first, and whoever comes through is there in full size** from one picture to the
 ##   next, with no growing and no fading.
-## - **It shuts before anybody sets off** *(inbox #2659 in silky-bison: "also the door should close before they start
-##   running")*: it begins to shut once they are outside (`shuts_after()`), and nobody runs or walks off before it is shut
-##   (`shut_by()`); a raised hand may be up while it shuts. Back in by the same order: it opens, they are in, it shuts, and
-##   only then the vehicle drives on.
+## - **It shuts as soon as they are there** *(inbox #2673: "in general doors should close immediately after the person
+##   appeared")*: it begins to shut in the picture they are first seen outside (`shuts_after()`), so a door on hinges is shut
+##   in the next one and a sliding one has slid shut `SLIDE_TAKES` later. Back in by the same order: it opens, they are in, it
+##   shuts, and only then the vehicle drives on.
+## - **Nobody sets off before it is shut** (`shut_by()`) *(inbox #2659 in silky-bison: "also the door should close before
+##   they start running")*; a raised hand may be up while it shuts.
 ## - **Nobody is in neither place and nobody in both** (`is_outside()`): whoever is seen in the vehicle sits there behind the
 ##   open door too, and the picture in which they stand outside is the first with the seat empty. Back in, the other way round
 ##   *(inbox #2623 in merry-alpaca)*.
@@ -45,9 +47,6 @@ const SLIDE_PICTURES := 3
 ## How long a door that turns stands open before somebody is through it, in seconds. One that slides lets them through as
 ## soon as it stands open.
 const THROUGH_AFTER := 0.2
-## How long it stays open once they are outside, or back in, before it begins to shut, in seconds: short enough that it is
-## shut before the man on the near side of the fire truck walks off.
-const SHUTS_AFTER := 0.2
 ## How far a door in a side that turns stands open, in radians.
 const OPEN_ANGLE := deg_to_rad(70.0)
 ## What stays free between a man and the vehicle, an open door's edge, or the man beside him.
@@ -127,20 +126,23 @@ func opening(seconds: float) -> int:
 		return pictures()
 	return 1 + floori(seconds / SLIDE_TAKES * float(pictures() - 1))
 
-## Which picture shows `seconds` after it began to shut.
+## Which picture shows `seconds` after it began to shut: in the picture it begins in it still stands open, the one whoever
+## went through it is first seen outside in, or first gone from; in every later one it is on its way, or shut.
 func shutting(seconds: float) -> int:
+	if seconds <= 0.0:
+		return pictures()
 	return pictures() - opening(seconds)
 
 ## How long after it began to open somebody is through it, in seconds.
 func through_after() -> float:
 	return SLIDE_TAKES if _way == Way.SLIDES else THROUGH_AFTER
 
-## How long after it began to open it begins to shut behind them, in seconds.
+## How long after it began to open it begins to shut behind them, in seconds: as soon as they are through it.
 func shuts_after() -> float:
-	return through_after() + SHUTS_AFTER
+	return through_after()
 
-## How long after it began to open it is shut again, in seconds: the earliest anybody runs or walks off, or the vehicle
-## drives on.
+## How long after it began to open it has finished shutting, in seconds, a door on hinges taking no time but the step to the
+## next picture: nobody runs or walks off, and the vehicle does not drive on, before this.
 func shut_by() -> float:
 	return shuts_after() + (SLIDE_TAKES if _way == Way.SLIDES else 0.0)
 

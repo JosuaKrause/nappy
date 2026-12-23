@@ -3,7 +3,7 @@
 **What the player gets:** in the game nobody gets out of or into a vehicle through a shut door that is in view.
 The fire truck's man on the side toward the viewer, the police car's policeman, the riot van's two
 men, the unmarked van's man and the passer-by he takes each come through an open door, and the door
-shuts behind them before they run or walk off. The riot van's two men are there at once. A hinged door (the fire truck, the police car) is only shut and open; a sliding one
+begins to shut behind them as soon as they are outside, so that it is shut before they run or walk off. The riot van's two men are there at once. A hinged door (the fire truck, the police car) is only shut and open; a sliding one
 slides. On a street running up, where a van's side is seen edge on, the two vans use the doors at
 their back. Where the vehicle hides the door they come out from behind it. Whoever is seen in
 the vehicle leaves the seat in the same picture in which they stand outside, and takes it again the
@@ -15,7 +15,7 @@ appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca)
 to sliding doors", "They need to be faster too though" and "Police door a looks better" (inbox #2623
 in merry-alpaca); of a sliding door, "the sliding door needs to move faster" (inbox #2635); and "can
 they both appear at the same time?" and "also the door should close before they start running" (inbox
-#2659 in silky-bison).
+#2659 in silky-bison); and "in general doors should close immediately after the person appeared" (inbox #2673).
 
 **What there is:** the one rule as data (`VehicleDoor`, held by `tests/test_vehicle_door.gd`), and every
 door's pictures, with those of the men seen in the fire truck, in

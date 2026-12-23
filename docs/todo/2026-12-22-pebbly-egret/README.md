@@ -63,7 +63,8 @@ their overturn.
 
 **What it bears on.**
 - The order at the door is in the rule: all who get out are there at once, and the door shuts before
-  they run (inbox #2659 in silky-bison; the record minty-squirrel).
+  they run (inbox #2659 in silky-bison; the record minty-squirrel). It begins to shut in the picture
+  in which they are first seen outside, direct quote: "in general doors should close immediately after the person appeared" (inbox #2673).
 - The entry brisk-toad's item "the vehicles of the events" puts the modelled vehicles into the
   game, and says what each owes its door.
 - The entry crisp-toad's arrival of the firefighters at the burning building: the man who gets out

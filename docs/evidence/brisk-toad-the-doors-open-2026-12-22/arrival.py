@@ -5,13 +5,13 @@
 Run from the root of the repository. The arrival is `arrival.py` of `crisp-toad-the-fire-in-the-new-fronts-2026-12-22`, run from
 there and changed in nothing: the house and its fire, the truck, the men, the hose and their ways are its own, and so are its
 options. `--doors` is what `patches.py` wrote. What differs: the driver's door opens, he sits behind it until the picture in
-which he stands beside it, and it is shut before he walks off; he stands clear of its leaf, and the man beside him, whom the
+which he stands beside it, and it begins to shut in that picture; he stands clear of its leaf, and the man beside him, whom the
 truck hides, leaves with him. Both sit there in the coat and the helmet they wear outside. No other door opens. The doors'
 times are those of `src/events/data/vehicle_door.gd`, read from it.
 
 `--police DIR` writes the clip of the police car instead, DIR being what `police.py` rendered, with `--van` that of the
 unmarked van, whose door slides, and with `--riot` that of the riot van, which stands and lets two men out together, DIR being
-its pictures in its own folder. In each the door is shut before anybody runs. Their street is the same pictures of the running
+its pictures in its own folder. In each the door begins to shut in the picture somebody is first seen in, or first gone from. Their street is the same pictures of the running
 game, with the front the game draws.
 """
 
@@ -45,7 +45,6 @@ def told(name):
 PICTURES = round(told("SLIDE_PICTURES")) if VAN else 1  # the last one is open
 TRAVELS = told("SLIDE_TAKES") if VAN else 0.0  # how long it is on its way
 THROUGH = told("SLIDE_TAKES") if VAN else told("THROUGH_AFTER")  # he is through it so long after it starts to open
-SHUTS = told("SHUTS_AFTER")  # and it starts to shut so long after he is outside, or back in
 REACH = 9.0  # how far a man reaches round his feet
 # from one man to the other, of two who stand before a door
 SIDE_BY = max(told("TWO_APART"), 2 * REACH + told("CLEAR"))
@@ -63,9 +62,19 @@ def opening(seconds):
     return 1 + math.floor(seconds / TRAVELS * (PICTURES - 1))
 
 
+def first_picture(moment, start=0.0):
+    """The time of the first picture drawn at `moment` or after it, both counted from `start`: the one that first shows
+    somebody who is there from `moment` on, or gone from then on."""
+    n = 0
+    while n / arrival.FPS - start < moment:
+        n += 1
+    return n / arrival.FPS - start
+
+
 def door(t, opens, shuts):
-    """Which picture of a door shows that starts to open and to shut then: 0 is shut."""
-    return opening(t - opens) if t < shuts - 1e-6 else PICTURES - opening(t - shuts)
+    """Which picture of a door shows that starts to open then and begins to shut in the picture drawn at `shuts`, in which it
+    still stands open, as `VehicleDoor.shutting()` says: 0 is shut."""
+    return opening(t - opens) if t < shuts + 1e-6 else PICTURES - opening(t - shuts)
 
 
 class Doors:
@@ -97,7 +106,7 @@ class Truck(arrival.Truck):
             x, y, _wide, _high = self.doors.places[called]["west"]["seated"]
             seated = arrival.opened(self.doors.folder / called / "fire_truck_west_seated.png")
             made.append(arrival.Laid(arrival.NEAR_SIDE, seated, made[1].x + x, made[1].y + y))
-        step, corner = door(self.since, OUT - THROUGH, OUT + SHUTS), (made[1].x, made[2].y)
+        step, corner = door(self.since, OUT - THROUGH, first_picture(OUT, arrival.STOPS)), (made[1].x, made[2].y)
         return made + self.doors.laid(called, "west", "left_front", step, corner, arrival.NEAR_SIDE)
 
 
@@ -219,10 +228,8 @@ def police(options, doors):
     scene.street = street
 
     def drawn(t):
-        if t < CAR["back"] - 1e-6:
-            step = door(t, CAR["opens"], CAR["opens"] + THROUGH + SHUTS)
-        else:
-            step = door(t, CAR["back"], CAR["back"] + THROUGH + SHUTS)
+        opens = CAR["opens"] if t < CAR["back"] - 1e-6 else CAR["back"]
+        step = door(t, opens, first_picture(opens + THROUGH - 1e-6))
         him = two(t) if RIOT else man(t)
         scene.truck = type("Car", (), {"laid": staticmethod(lambda _a, _b: car.laid(away(t), step) + him)})
         scene.arrival = type("Nobody", (), {"things": staticmethod(lambda _since: [])})
