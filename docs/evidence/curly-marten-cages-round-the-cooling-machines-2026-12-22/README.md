@@ -55,7 +55,7 @@ compare many and few.
 |---|---|---|
 | `flat/` | The second, in the house's bars, the machine 4.4 and the cage 5.8 out of the wall | The machines look flat (inbox #2676) |
 | `third/` | The third, as far out as the fourth, with thin level bars at the box's edges, none over the belly between its foot and where it is flat, and diamonds stretched on the mesh's top; the models from the side (`turned_*`) are of these | The level bars are missing or bent, so the shape cannot be read (inbox #2676) |
-| `fourth/` | The fourth, with level bars set by where they show in the game's picture; the models from the side (`turned_*`) are of these. With it the mesh with black wire and with gray wire (`mesh-wire.png`, `gray-wire/`) | Modelled while looking at the 2D picture: no bar across the top of the box, none that holds up the mesh, and the belly's spaced for 2D (the player's words on the fourth try) |
+| `fourth/` | The fourth, with level bars set by where they show in the game's picture; the models from the side (`turned_*`) are of these. With it the mesh with black wire and with gray wire (`mesh-wire.png`, `gray-wire/`) | Modelled while looking at the 2D picture: no bar across the top of the box, none that holds up the mesh, and the belly's spaced for 2D (the player's words on the fourth try, inbox #2686) |
 | `gray-mesh/` | The mesh as it is in coloring A: the same model as now, its frame and screen bar gray | "I like the darker mesh", of the sheet with the black frame (inbox #2702) |
 
 The first cages, which were in the game's art before these, in thin black iron and wider than their window (they stick out to the side and the bars are not the house's, inbox #2658 in silky-bison), and the two that went altogether are in `docs/evidence/archive/rejected-graphics/cooling-machine-cages-2026-12-22/`.
@@ -109,13 +109,15 @@ one level bar left out, for every bar that is no edge of a frame, and counts wha
 | box | across the top, over the machine | 49 | 20 | faint, over two rows |
 | box | the front's upper edge | 37 | 13 | faint, over two rows |
 | box | the foot | 70 | 30 | clear |
-| mesh | holding up the screen | 18 | 2 | all but gone, black before black mesh |
+| mesh | holding up the screen | 18 | 2 | thin, but an unbroken dark line |
 | belly | first | 25 | 7 | faint, over two rows |
 | belly | second | 52 | 21 | faint, over two rows |
 | belly | third, before the machine | 33 | 2 | all but gone |
 | belly | the foot | 35 | 22 | clear |
 
 The counts include the bar's own shade. "Faint" and "clear" are the builder's reading of the pictures twelve times as large.
+The count says little about the mesh's bar: half of the checker it lies in is dark already, so few pixels change by much,
+while the bar's whole row is dark from one upright to the other.
 
 - **The mesh's diamonds are a checker of pixels there**, on the screen and on the box, and the machine behind the box's mesh is
   hard to make out. Its black frame outlines the screen and the box.
@@ -141,8 +143,9 @@ tools/render-models.sh house-fronts      # the whole family; its row in tools/re
 uv run python docs/evidence/curly-marten-cages-round-the-cooling-machines-2026-12-22/sheet.py
 ```
 
-The four colorings are of `cages.py` at f9d12f80dc66d64e67613a0ebbc34c425cd5fbb3 (`refs/pull/2675/head` holds it). `ways.py`
-renders B, C and D into a folder outside the repository, and `ways_sheet.py` reads it, with A from the installed pictures:
+The four colorings are of `cages.py` at f03bb2af7b3ba71bd81448901eb02b056da979cc, the commit that has `ways.py` and
+`ways_sheet.py` (`refs/pull/2675/head` holds it). `ways.py` renders B, C and D into a folder outside the repository, and
+`ways_sheet.py` reads it, with A from the installed pictures. Both commands are run at that commit:
 
 ```bash
 blender --background --factory-startup --threads 4 --python-exit-code 1 \
