@@ -1467,15 +1467,16 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 ## **A kerb tile qualifies when the walk marks it** (`RouteSource.marks_the_kerb_at()`) **— the mark
 ## says *this street*, not *this sidewalk*.** Both pavements of every street the walk runs along are
 ## tinted, from intersection to intersection, whichever of the street's own cells the walk actually
-## used: a tree that only uses part of a segment — leaving it through an alley or a park — still tints
-## the whole segment (but past a courtyard's archway that no route walks past, on trial:
-## `ArchwayTintEnd`), and a chain tints every street it walks
+## used: a tree that only uses part of a segment — leaving it over a square, say — still tints the
+## whole segment (but past a courtyard's archway that no route walks past, on trial:
+## `ArchwayTintEnd`; no route leaves a street by an alley: `RouteTree`), and a chain tints every
+## street it walks
 ## (`SealPlanner.runs_through()`), the same set the escape's events stand on and its seals spare.
 ##
 ## **Never the street a route to a park ends beside** (the end cell on it is route ground, not a route
 ## street: the yellow stops at the box on the park's corner), **never a street the walk only crosses
 ## at a junction, and never an unwalked stretch of the main road.** A junction cell resolves to no segment at all (`StreetNetwork.segment_containing`), so
-## crossing one — a route switching pavements, or cutting through from a park or an alley — marks
+## crossing one — a route switching pavements, or cutting through from a square — marks
 ## no street; `RouteTree.junctions()`'s own doc says the same thing from the other side, that such a
 ## crossing "contributes a junction no on-tree street names", and a chain's street it only turns at
 ## is sealed and carries no tint. And the main road's own cells, anywhere but at a junction, are off
@@ -1829,7 +1830,7 @@ func _add_prop(prop: Node2D) -> void:
 ## stands, and the ground past the edge is painted for whatever view asks
 ## (`scenery_ground_source()`). The rectangle is the map grown by the band painted outside it,
 ## less `look_ahead`, the reach a glance toward a corner costs, which the caller hands in because it
-## is the player camera's own number (`Stroller.CAMERA_LOOK_AHEAD`), not the city's.
+## is the player camera's own number (`Tuning.CAMERA_LOOK_AHEAD`), not the city's.
 func camera_bounds(look_ahead: float) -> Rect2:
 	if _map.has_recipe_exterior() or _map.has_stretch():
 		return Rect2(-100000000, -100000000, 200000000, 200000000)

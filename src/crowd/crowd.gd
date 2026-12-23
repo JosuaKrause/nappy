@@ -474,8 +474,8 @@ func start_day(day: int, rng: RandomNumberGenerator, focus := Vector2.INF,
 	if _streets:
 		var plan := _streets.region_plan()
 		if plan:
-			# Every door body that **detains** — the hut on each sidewalk and the alley door's
-			# guard. The boom over the road detains nobody (`BodySpec.SolidWhen.WHILE_LOWERED`), and it
+			# Every door body that **detains** — the hut on each sidewalk. The boom over the road
+			# detains nobody (`BodySpec.SolidWhen.WHILE_LOWERED`), and it
 			# is the cars' in any case: `_stop_for_gates()` is its answer. Which hut a given walker
 			# can be held at is a question about that walker's own line of travel rather than about
 			# the row, and `_hold_walkers_at_doors()` answers it.
@@ -1277,12 +1277,9 @@ func _near_a_line(lines: Array[Dictionary], count: int, forward: Vector2, here: 
 ## - **A hut has to be on the walker's own line**, within `WALKER_DOOR_LANE_TOLERANCE` of
 ##   it. That is what makes a door's two huts one each rather than both belonging to everybody, and
 ##   what leaves the boom to the cars on an ordinary street.
-## - **And it has to stand in a corridor.** An alley door's guards stand at the alley's two mouths,
-##   which are inside the block rather than on the street — a tile past the corridor's own edge,
-##   which is *also* about a tile from the nearest sidewalk lane. Without this test a guard at an
-##   alley mouth stops the people walking past it on the street outside, who are not crossing
-##   anything. Nobody in the crowd ever walks an alley, so this leaves those guards holding nobody,
-##   which is correct rather than a gap.
+## - **And it has to stand in a corridor across that line.** A hut at its street's mouth is half a tile
+##   from the junction, near enough to the crossing street's sidewalk lane to stop the people walking
+##   past it there, who are not crossing anything.
 func _hold_walkers_at_doors(delta: float) -> void:
 	# **A day with no hut is a day this whole pass changes nothing**, which is every day before the
 	# wall stands (`Tuning.REGION_WALL_FIRST_DAY`) and the busiest ones. `door_ahead` is only ever
@@ -1619,7 +1616,7 @@ func _horn(agent: CrowdAgent, here: Vector2) -> bool:
 ## 13's swapped roadblock, a mast put up, a place put on her route and a siting moved.
 ##
 ## **Where the car comes from.** A unit draws only while no part of it is within the 900px stream
-## radius of her, so a draw's bodies land about 870px or more from her, twice `OUT_OF_SIGHT`. The
+## radius of her, so a draw's bodies land about 870px or more from her, far past `OUT_OF_SIGHT`. The
 ## crowd's field reaches that far: its box's corners are 1,131px from her and a lane's entry band
 ## runs 420px (`LaneMover.ENTRY_SPREAD`) beyond the box's edge, up to 1,220px along a street. On a
 ## played day every car a draw reaches is out of her view and is recycled. A body put down near her

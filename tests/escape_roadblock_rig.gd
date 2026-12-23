@@ -280,11 +280,11 @@ class Meter extends RefCounted:
 			asleep = false
 
 ## The camera's view round her once it has settled on her walking `heading`: `Tuning.VIEW_HALF_EXTENT`
-## either way of her, led by `Stroller.CAMERA_LOOK_AHEAD` the way `Stroller` leads it (its
+## either way of her, led by `Tuning.CAMERA_LOOK_AHEAD` the way `Stroller` leads it (its
 ## `OBLIQUE_Y` squash on the vertical): the camera's view of what `EventManager` hands a waiting
 ## charger as `WhereSheIs.view()`; the view round her alone for no heading.
 static func view_round(her: Vector2, heading: Vector2) -> Rect2:
-	var lead := Vector2(heading.x, heading.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+	var lead := Stroller.lead_for(heading)
 	return Rect2(her + lead - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 
 ## One frame of the world round her: `where` (the one the instances were handed) told where

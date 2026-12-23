@@ -5,7 +5,7 @@ extends RefCounted
 ## along its street, until she is abreast of it. A thing whose centre is on a sidewalk is walked at on that one, any other on
 ## every sidewalk of its street beside it. A thing nothing places at dawn (the director sends it) is made down the sidewalk of a
 ## thing that stands on one, coming at her, or down the lane beside it where it goes on the road. A district door she may walk through is
-## walked at too, a hut along its sidewalk and an alley's guard along his alley.
+## walked at too, a hut along its sidewalk.
 ##
 ## Not a suite: it prints rather than asserts, and runs only by name, one Godot at a time:
 ##
@@ -100,8 +100,7 @@ func _a_day(t: TestRunner, seed_value: int, day: int, city: City, kinds: Diction
 	var sent: Dictionary[String, EventDef] = {}
 	for plan: EventPlan in events.plans().duplicate():
 		var id := plan.row_id()
-		var door := plan.row().thought().called_as() == WalkThroughHutWatcher.HUT \
-				or plan.row().thought().called_as() == WalkThroughHutWatcher.POST
+		var door := plan.row().thought().called_as() == WalkThroughHutWatcher.HUT
 		if not (door or plan.row().thought().raises()) or plan.is_spent() or (not only.is_empty() and not only.has(id)):
 			continue
 		if not kinds.has(id):
@@ -170,15 +169,6 @@ func _clear_stretches(map: CityMap, seed_value: int, count: int) -> Array[_Way]:
 func _ways_at(map: CityMap, plan: EventPlan) -> Array[_Way]:
 	var at := plan.body_at()
 	var ways: Array[_Way] = []
-	var alley := map.alley_at(map.world_to_tile(at))
-	if alley.has_area() and plan.is_door():
-		for toward: float in [1.0, -1.0]:
-			var along := Vector2.DOWN * toward if alley.size.y > alley.size.x else Vector2.RIGHT * toward
-			var clear := 0.0
-			while clear < FROM and map.is_open(map.world_to_tile(at - along * (clear + 16.0))):
-				clear += 16.0
-			ways.append(_Way.new(at - along * clear, along, clear))
-		return ways
 	for heading: Vector2 in [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]:
 		if plan.walks().size() >= 2 and plan.walks()[0].direction_to(plan.walks()[1]).dot(heading) > -0.7:
 			continue

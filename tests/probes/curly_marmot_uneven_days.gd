@@ -567,7 +567,7 @@ func _she_fits(map: CityMap, at: Vector2, on_route: Dictionary, blockers: Dictio
 ## `Stroller.PRAM_BODY_RADIUS` past her body into ground the path keeps clear of her body only. A leg that ends with
 ## the pram against what is ahead, no further short than that, has met what she turns at, as a player turns at the
 ## end of a street, and is counted as `WALK turned-at`. One held by a door's body is `WALK through-a-door`: the planned
-## way goes through a door, as she is let through one, and the game holds her there, at its hut or post until it sets
+## way goes through a door, as she is let through one, and the game holds her there, at its hut until it sets
 ## her down past it, at its lowered boom until a car raises it (`_is_a_door_part()`), so the rig sets her down at the
 ## first end of a leg past the door's bodies, where her body stands in none (`_stands_in_a_door()`), and walks on. One that ends any other way short of its end is
 ## `WALK stopped`, counted too by whether her body or the pram was held. The rig turns her pram at once where the game
@@ -655,7 +655,7 @@ static func _stands_in_a_door(her: Stroller) -> bool:
 			return true
 	return false
 
-## Whether `collider` is a body of a door's: a hut or a post, which in the game holds her and sets her down past the
+## Whether `collider` is a body of a door's: a hut, which in the game holds her and sets her down past the
 ## door (`CheckpointController`), or the boom between the huts, a wall across the carriageway while it is lowered, where
 ## no hut takes her in, which a car raises (`Crowd._stop_for_gates()`).
 static func _is_a_door_part(collider: Object) -> bool:

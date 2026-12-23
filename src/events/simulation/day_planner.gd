@@ -193,8 +193,6 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 		boundary[segment.key()] = true
 	for rect in region_plan.walled_alleys():
 		boundary[rect.position] = true
-	for rect in region_plan.door_alleys():
-		boundary[rect.position] = true
 	# **Planned before `build_day`.** `SealPlanner.plan_day` is a pure function of the map, the day,
 	# `tree` and its own RNG stream (`world.run().calendar().day_rng(day, "seals")`, never shared
 	# with the catalogue's), so planning it first changes which seals a day gets not at all —
@@ -267,8 +265,7 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	# wants to know where the wall stands reads `region_plan.wall_plans()` directly rather than
 	# filtering it back out of the whole day's plan.
 	placements.append_array(region_plan.wall_plans())
-	# The door structure — a hut on each pavement and a gate over the road at a street door, a
-	# guard at each mouth of an alley door. Same reasoning as `wall_plans()` just above: kept as
+	# The door structure — a hut on each pavement and a gate over the road. Same reasoning as `wall_plans()` just above: kept as
 	# its own list on `region_plan` and appended here rather than merged into `SealPlanner`'s, so
 	# `region_plan.door_plans()` stays the one place that answers "where do today's doors stand"
 	# without filtering.

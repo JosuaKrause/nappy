@@ -9,7 +9,8 @@ white lines of the open water under them. Then stand at the sea wall in the game
 water pushes in and then eases off and the splashes at the wall come in surges, judged on a clip beside today's.
 
 Both are in: a splash is tall and stays in the push, and is low and soon gone in the ease. About as many lines still hit the
-wall in the ease as in the push, since the cells of the water move on their own.
+wall in the ease as in the push, since the cells of the water move on their own. They can be made to gather too, but then the open
+water breathes in surges as well; I left that out.
 
 **The questions.**
 

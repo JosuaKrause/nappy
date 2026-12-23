@@ -1448,7 +1448,7 @@ const BRIDGE_RUN := CityEdge.BRIDGE_DECK_PX - _LONG_ON_THE_SPINE
 ## How far past the south edge a car coming onto the bridge is put at the least: further than
 ## the player's camera reaches past the edge (half the view's height, the look-ahead and a car),
 ## so a car is never put onto the deck where anybody standing at the map's edge can see it arrive.
-const BRIDGE_ENTRY_MIN := Tuning.VIEW_HALF_EXTENT.y + Stroller.CAMERA_LOOK_AHEAD + _LONG_ON_THE_SPINE + 24.0
+const BRIDGE_ENTRY_MIN := Tuning.VIEW_HALF_EXTENT.y + Tuning.CAMERA_LOOK_AHEAD + _LONG_ON_THE_SPINE + 24.0
 
 ## How long a car is seen on the spine, which runs up the screen.
 const _LONG_ON_THE_SPINE := VehicleFootprint.CROWD_CAR_LONG * Tuning.PICTURES_UP_THE_SCREEN

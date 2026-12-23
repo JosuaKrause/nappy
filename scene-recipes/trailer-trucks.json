@@ -4,23 +4,24 @@
   "seed": 11,
   "extent": {"scope":"full"},
   "city": {"context_seed":1917501},
-  "anchors": {"start":{"world":[2472,2962]}},
+  "anchors": {"start":{"world":[2472,1090]}},
   "setup": {
     "tutorial_complete": true,
     "day": 13,
     "parent": "mother",
+    "signal_time": 9,
     "player": {"at":"start","facing":"south"},
     "background": {"crowd":true},
-    "barriers": [{"segment":[3,5,0],"end":"a"}],
+    "barriers": [{"segment":[3,2,0],"end":"a"}],
     "posters": [
-      {"at":[2224,3138],"kind":"rules"},
-      {"at":[2384,3138],"kind":"curfew"},
-      {"at":[2416,3138],"kind":"wanted"},
-      {"at":[2800,3138],"kind":"leader"},
-      {"at":[2864,3138],"kind":"rules"},
-      {"at":[2896,3138],"kind":"uniform"}
+      {"at":[2160,1266],"kind":"rules"},
+      {"at":[2320,1266],"kind":"curfew"},
+      {"at":[2384,1266],"kind":"wanted"},
+      {"at":[2768,1266],"kind":"leader"},
+      {"at":[2896,1266],"kind":"rules"},
+      {"at":[2928,1266],"kind":"uniform"}
     ],
-    "column": {"at":[2608,3124],"direction":"north"}
+    "column": {"at":[2608,1252],"direction":"north"}
   },
   "playback": {
     "settled_camera": true,

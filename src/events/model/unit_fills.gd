@@ -95,8 +95,8 @@ func _work_out(view: PlacementView.View, ground: PlacementGround.Kind) -> Dictio
 ## - **a wall that ends the day** is pulled past the rim: `deep()` times over off the route, once
 ##   nearer;
 ## - **anything else** (scenery) once everywhere;
-## - a row with no place on the route (`EventDef.stands_off_the_route()`: one refused an alley the
-##   routes run down, and the closing roadblock, which no street of her routes takes) has no
+## - a row with no place on the route (`EventDef.stands_off_the_route()`: one that stands
+##   only in alleys, which no route goes through, and the closing roadblock, which no street of her routes takes) has no
 ##   marble there, so its share of the route's bag is not a share that comes back empty.
 func _in_view(def: EventDef, view: PlacementView.View, wall_share: float) -> float:
 	var on := view == PlacementView.View.ON_THE_ROUTE

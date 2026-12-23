@@ -146,7 +146,7 @@ The events:
     robber and the guards drawn from him, the hunting roadblock's guard), the masked man on the escape's
     stairs on the tick he comes, with his charge, since his badge was his warning, and the raised hand of the man a vehicle lets out
     and of day 13's guard set on her in her view — each once per instance — and the checkpoint
-    guard's, `door-guard-warned`, each time the guard at a hut or an alley's post raises his hand
+    guard's, `door-guard-warned`, each time the guard at a hut raises his hand
     from her crossing of the door's line (`CheckpointController.warn_at_the_doors()`).
   - `-chased` — its charge (`EventBus.pursuit_began`), never its warning: a waiting charger when
     its warning has run with her still inside its radius; a vehicle's man and day 13's guard in her
@@ -719,7 +719,7 @@ is made as the warning goes up, so the first line already knows.
 | `cross` | observer | Did the player have to cross the street, and at a zebra? |
 | `road` | observer | Did they *walk down* the road rather than across it? Only written when a stretch outlasts a crossing, so the entry existing is the answer |
 | `path` | observer | **Was she on the day's corridor?** A line each way as she crosses on or off it, and one at dusk with the share of her street time she spent on it. It is what makes *"going off the paths lets me skip events and is safer than going on the path"* a measurement rather than an argument. Time in a park or an alley is counted separately from "off it": the corridor is made of streets and the destination is not one, so folding them together would credit every won day with a long safe stretch off the paths |
-| `crowd` | `Crowd` → observer | Contact with the street: somebody she walked into, or a car that had to sound its horn at her standing in the road, with a timestamp on it |
+| `crowd` | `Crowd`, `EventInstance` → observer | Contact with the street: somebody she walked into, of the crowd or walking in the events, or a car that had to sound its horn at her standing in the road, with a timestamp on it |
 | `calm` / `left` | observer, the run's calendar (`RunCalendar`) | Same park every day? It also says which block she settled in, so the log shows what tomorrow's plan is reacting to |
 | `near` | observer | How many entities were nearby, which, and how close — the cost table as what happened to a person. And the pelican's own two: the first frame it is on screen, which may be far outside its 90px, and its lethal reach covering her, which under `--invincible` is the only line that says so |
 | `closure` | observer | Are the closures a decision or scenery? |
@@ -1482,7 +1482,7 @@ draws the tree it is handed, the one the city grew at dawn (`DayStreets.route_tr
 none of its own; the escape's city hands none, since its walk is two chains and not a tree.
 
 **Cells rather than a stroke down the middle of every street.** `RouteTree` grows on
-`ReachabilityGrid` cells, so a strand can cut a corner through a park or take an alley — a tree
+`ReachabilityGrid` cells, so a strand can cut a corner over a square and end at one cell of a park — a tree
 made of whole streets could only ever be drawn as one, and drawing cells instead is what lets the
 picture show exactly the ground a branch actually uses rather than the street it happens to run
 beside.

@@ -2,7 +2,7 @@ class_name LookSpec
 extends RefCounted
 ## **How a row is drawn and what its drawing owes**, as one value: its picture, the warning picture
 ## it stands in while it warns, whether a shadow is put down under its body, how far behind it what
-## it trails reaches, whether its own hold hides the whole of it, whether a rider of it may be the run's
+## it trails reaches, whether a rider of it may be the run's
 ## pelican, which sides of its band a guard stands on, and how many pictures of it there are. A row
 ## holds one (`EventDef.look()`); nothing changes it once it exists (a refinement returns a new
 ## value), so a row's copies share it by reference. `none()` is a row with no picture of its own.
@@ -49,11 +49,6 @@ var _casts_a_shadow := true
 ## Whether what trails is a lead or figures, and which way it lies, is the picture's
 ## (`EventPictures.trails_along_its_heading()`), drawn by the look the picture picks.
 var _trails_behind := 0.0
-
-## **Whether its own hold hides the whole of it**: `checkpoint_post`, one guard at an alley mouth
-## and nothing else, who goes in with her (`EventFootprints.hidden_by_its_hold()`). A hut or a
-## gate is a structure, drawn through its hold.
-var _vanishes_into_its_hold := false
 
 ## **Whether a rider on it may be drawn as the pelican** (`EventSpawner.rolls_a_pelican()`): the
 ## cyclist, about one in 400 drawn as a pelican on the same bike. Only the picture changes.
@@ -133,12 +128,6 @@ func trailing(reach: float) -> LookSpec:
 	spec._trails_behind = reach
 	return spec
 
-## The same look, its whole figure hidden while its hold has it.
-func hiding_in_its_hold() -> LookSpec:
-	var spec := _copy()
-	spec._vanishes_into_its_hold = true
-	return spec
-
 ## The same look, a rider of it drawn as the pelican about one time in 400.
 func maybe_a_pelican() -> LookSpec:
 	var spec := _copy()
@@ -196,10 +185,6 @@ func casts_a_shadow() -> bool:
 func trails_behind() -> float:
 	return _trails_behind
 
-## Whether its own hold hides the whole of it: one guard at an alley mouth.
-func vanishes_into_its_hold() -> bool:
-	return _vanishes_into_its_hold
-
 ## Whether a rider of it may be the run's one pelican: the cyclist, which is the only row that
 ## draws from the run's pelican bag.
 func may_be_drawn_as_a_pelican() -> bool:
@@ -240,7 +225,6 @@ func _copy() -> LookSpec:
 	spec._warning_picture = _warning_picture
 	spec._casts_a_shadow = _casts_a_shadow
 	spec._trails_behind = _trails_behind
-	spec._vanishes_into_its_hold = _vanishes_into_its_hold
 	spec._may_be_a_pelican = _may_be_a_pelican
 	spec._guard_sides = _guard_sides.duplicate()
 	spec._flashes = _flashes

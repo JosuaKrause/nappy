@@ -99,7 +99,7 @@ class _Body extends FakeEvent:
 		_names = names
 		solid = true
 
-	## Makes the body a checkpoint's hut or post she may walk through.
+	## Makes the body a checkpoint's hut she may walk through.
 	func be_a_hut() -> void:
 		inspecting = true
 
@@ -224,7 +224,7 @@ class _Events extends EventManager:
 		var piece_shape := shape if shape != null else GroundShape.point(reach)
 		_bodies.append(_Body.new(at, reach, piece_shape, axis, names))
 
-	## Stands a checkpoint's hut or post at `at`, or its boom.
+	## Stands a checkpoint's hut at `at`, or its boom.
 	func stand_a_hut(at: Vector2, boom := false) -> void:
 		stand_a_body(at)
 		var door: _Body = _bodies.back()
@@ -380,9 +380,9 @@ func run(t: TestRunner) -> void:
 	_test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t)
 	_test_the_hut_asks_for_a_door_she_has_not_met(t)
 	_test_the_hut_thought_is_held_to_a_door_on_her_way(t)
-	_test_the_hut_watcher_calls_a_hut_a_hut_and_an_alleys_guard_a_post(t)
+	_test_the_hut_watcher_calls_a_hut_a_hut(t)
 	_test_the_hut_asks_only_for_a_thing_with_a_picture(t)
-	_test_the_hut_thought_shows_the_hut_and_never_the_guard_while_a_hut_is_in_sight(t)
+	_test_a_hut_that_has_held_her_asks_nothing(t)
 	_test_cross_the_street_is_not_for_a_body_she_can_pass_or_one_beside_her_sidewalk(t)
 	_test_a_seen_thing_is_asked_by_the_watcher_for_its_cases_and_place(t)
 	_test_a_thing_to_cross_for_is_asked_once_she_has_turned_into_its_street(t)
@@ -1466,7 +1466,7 @@ func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: Tes
 			"on another street's sidewalk the arrow points another way: it is over")
 	events.free()
 
-## **A checkpoint's hut, post or boom closes no sidewalk for crossing**: the hut she may walk through is
+## **A checkpoint's hut or boom closes no sidewalk for crossing**: the hut she may walk through is
 ## answered by its own bubble, so cross the street asks nothing of one on her sidewalk, and still asks
 ## of a body that closes beside it; a hut on the far sidewalk keeps that one from being open.
 func _test_cross_the_street_does_not_answer_a_checkpoint_piece(t: TestRunner) -> void:
@@ -1499,7 +1499,7 @@ func _test_cross_the_street_does_not_answer_a_checkpoint_piece(t: TestRunner) ->
 	far.free()
 
 ## **A roadblock closes her sidewalk, and with the far one open crossing is the true move**: a solid body
-## that is neither a checkpoint's hut, post nor boom on her sidewalk ahead raises cross the street with the
+## that is neither a checkpoint's hut nor boom on her sidewalk ahead raises cross the street with the
 ## arrow across to the open side, and with the far sidewalk shut too it raises nothing.
 func _test_cross_the_street_answers_a_roadblock_with_the_far_sidewalk_open(t: TestRunner) -> void:
 	var corner := Lattices.game().box_origin(Vector2i.ONE)
@@ -1619,65 +1619,30 @@ func _test_the_hut_thought_is_held_to_a_door_on_her_way(t: TestRunner) -> void:
 	t.check(watcher.thing() == 0 and watcher.is_obsolete(here), "a door that is gone is no thing, and obsolete")
 	events.free()
 
-## **The hut watcher says what she calls the door, as the door's row says it** (`ThoughtSpec.called()` on `checkpoint_hut`
-## and `checkpoint_post`, not a comparison of pictures): a checkpoint's hut is a hut, and the guard alone at an alley's post is
-## a post, so the words say what is true of the place (the post has no hut to walk through).
-func _test_the_hut_watcher_calls_a_hut_a_hut_and_an_alleys_guard_a_post(t: TestRunner) -> void:
+## **The hut watcher says what she calls the door, as the door's row says it** (`ThoughtSpec.called()` on
+## `checkpoint_hut`).
+func _test_the_hut_watcher_calls_a_hut_a_hut(t: TestRunner) -> void:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var hut := _Door.new(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT), Shipped.rows().by_id("checkpoint_hut").thought().called_as())
-	var post := _Door.new(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_POST), Shipped.rows().by_id("checkpoint_post").thought().called_as())
 	var watcher := WalkThroughHutWatcher.new(events, _OnHerWay.new())
 	watcher.begin_walk(null)
 	t.check(watcher.called() == &"", "before a door is met she calls nothing")
 	events.show_doors([hut] as Array[EventInstance])
 	t.check(watcher.asks(_frame_at(Vector2i.ZERO)) and watcher.called() == WalkThroughHutWatcher.HUT,
 			"a checkpoint's hut is called a hut")
-	watcher.begin_walk(null)
-	events.show_doors([post] as Array[EventInstance])
-	t.check(watcher.asks(_frame_at(Vector2i.ZERO)) and watcher.called() == WalkThroughHutWatcher.POST,
-			"an alley's post is called a post")
 	hut.free()
-	post.free()
 	events.free()
 
-## **The hut thought shows the hut where the door has one, and the guard alone only at an alley's post**
-## (inbox #2066 in velvet-kestrel): with a hut and a post both in sight, the bubble is about the hut, whichever
-## the events list first; while a hut is in sight, met or not, the post asks nothing, and a post held back so
-## asks nothing once the hut has gone, since she has passed that door; a post with no hut in sight is shown as
-## its guard; and a door that has held her, a post or a hut, asks nothing.
-func _test_the_hut_thought_shows_the_hut_and_never_the_guard_while_a_hut_is_in_sight(t: TestRunner) -> void:
+## A door that has held her asks nothing, since she has already walked through it.
+func _test_a_hut_that_has_held_her_asks_nothing(t: TestRunner) -> void:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var hut_names := EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT)
-	var guard := EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_POST)
-	var hut := _Door.new(hut_names, Shipped.rows().by_id("checkpoint_hut").thought().called_as())
-	var post := _Door.new(guard, Shipped.rows().by_id("checkpoint_post").thought().called_as())
+	var hut := _Door.new(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT), Shipped.rows().by_id("checkpoint_hut").thought().called_as())
 	var watcher := WalkThroughHutWatcher.new(events, _OnHerWay.new())
 	watcher.begin_walk(null)
-	events.show_doors([post, hut] as Array[EventInstance])
-	t.check(watcher.asks(_frame_at(Vector2i.ZERO)) and watcher.subject().names() == hut_names
-			and watcher.called() == WalkThroughHutWatcher.HUT,
-			"a hut and a post in sight, the post listed first: the bubble shows the hut (%s)" % [watcher.subject().names()])
-	t.check(not watcher.subject().names().has(guard[0]), "and never the guard")
-	watcher.begin_walk(null)
-	events.show_doors([hut] as Array[EventInstance])
-	watcher.asks(_frame_at(Vector2i.ZERO))
-	watcher.shown()
-	events.show_doors([hut, post] as Array[EventInstance])
-	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "a post she has not met asks nothing while a hut she has met is in sight")
-	events.show_doors([post] as Array[EventInstance])
-	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)),
-			"a post held back while a hut was in sight asks nothing once the hut has gone: she has passed that door")
-	watcher.begin_walk(null)
-	events.show_doors([post] as Array[EventInstance])
-	t.check(watcher.asks(_frame_at(Vector2i.ZERO)) and watcher.subject().names() == guard
-			and watcher.called() == WalkThroughHutWatcher.POST, "a post with no hut in sight is shown as its guard")
-	post.held = true
-	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "a post that has held her asks nothing")
 	hut.held = true
 	events.show_doors([hut] as Array[EventInstance])
 	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "a hut that has held her asks nothing")
 	hut.free()
-	post.free()
 	events.free()
 
 ## **A thing with no silhouette puts no bubble up**: a door that is shown as nothing asks nothing.

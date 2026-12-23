@@ -393,7 +393,7 @@ src/
 	    thought_spec.gd       which thought about a thing she has seen a row may raise: a thing to avoid, with crossing the street an answer to it or not, or none; every row declares one
 	    route_spec.gd         how a row travels: whether it moves, how fast, how its route is built and how long, whether it paces a beat, whether it parks where it arrives
 	    flock_spec.gd         how many creatures a row is and how far they spread
-	    look_spec.gd          how a row is drawn: its picture, its warning picture, its shadow, its lead, whether its hold hides it, the pelican, its guards' sides
+	    look_spec.gd          how a row is drawn: its picture, its warning picture, its shadow, its lead, the pelican, its guards' sides
 	model/                the day's plans and everything that builds them: the scheduler, the draws,
 	                      the locations, the grounds, the street rules, the plan and the save of a live event
 	  event_scheduler.gd    the dawn as an ordered list of phases over the dawn's context, the escape
@@ -562,7 +562,7 @@ src/
 	                        asked by the director's convoy and by the way a sent car goes on
 	  event_footprints.gd   where a row's pictures and body stand, off the pictures themselves: the
 	                        box it draws, all it can put on the screen, its solid footprint and its
-	                        spine, the roadblock guard's post, a warning's picture, its hold's hiding
+	                        spine, the roadblock guard's post, a warning's picture
 	  event_scenery.gd      pipe and crash static spans interleaved with independently moving parts
 	  event_instance.gd     runtime node: position, its phase (one `_transition()`), telegraph,
 	                         its field (`field_at()`), and the behaviours it is composed of, stepped
@@ -1812,7 +1812,11 @@ one figure a slice, a wide scene one
   `GroundShape.shadow_outline()` gives, filled inside its own drawing, where it is a capsule or a
   rectangle and under `--polygon-shadows`.
 - A single `Camera2D` on the player, with `position_smoothing_enabled` and a small
-  look-ahead in the movement direction. A run with no screen, or one given `--steady-camera`,
+  look-ahead in the movement direction, longer straight up the screen than down it by a grown figure's
+  height (`Stroller.lead_for()`), since what comes down the screen is seen whole that much later; that
+  further reach eases in more slowly than the rest (`CAMERA_UP_REACH_EASE`), to keep a turn soft. The
+  distance past which things are taken away (`Tuning.OUT_OF_SIGHT`) is derived from the view's size,
+  the leads and the shake, so a longer lead moves it. A run with no screen, or one given `--steady-camera`,
   has neither smoothing nor physics interpolation on it (`Stroller.use_a_steady_camera()`,
   handed by `main` from `RunConfig` and the platform); a scene recipe's headless walk asks for both
   back, since its observations read the picture. The steady camera has smoothing off, so it needs no
