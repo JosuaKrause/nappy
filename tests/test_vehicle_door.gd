@@ -19,7 +19,8 @@ func run(t: TestRunner) -> void:
 	_nobody_is_in_neither_place(t)
 	_which_side_shows(t)
 	_he_stands_clear(t)
-	_two_come_through_it(t)
+	_it_is_shut_before_anybody_sets_off(t)
+	_two_stand_side_by_side(t)
 
 ## Every row whose hunt lets men out of a vehicle, the escape's own van among them, is drawn as one that has a door, so no
 ## install can miss one.
@@ -76,15 +77,13 @@ func _it_opens_and_shuts(t: TestRunner) -> void:
 		t.check(door.opening(-FRAME) == 0, "a door is shut until it begins to open")
 		t.check(door.opening(0.0) > 0, "and moves in the picture in which it begins")
 		t.check(door.opening(door.through_after()) == door.pictures(), "it stands open when somebody comes through it")
-		t.check(door.shutting(-FRAME) == door.pictures(), "it is open until it begins to shut")
-		t.check(door.shutting(9.0) == 0, "and is shut in the end")
 		var before := 0
 		for n in ceili(door.through_after() / FRAME) + 1:
 			var now := door.opening(float(n) * FRAME)
 			t.check(now >= before, "it never goes back as it opens")
 			before = now
 	var turns := _both_ways()[0]
-	t.check(turns.opening(0.0) == turns.pictures() and turns.shutting(0.0) == 0, "a door on hinges is shut or open")
+	t.check(turns.opening(-FRAME) == 0 and turns.opening(0.0) == turns.pictures(), "a door on hinges is shut or open")
 	var slides := _both_ways()[1]
 	var seen: Dictionary[int, bool] = {}
 	for n in ceili(slides.through_after() / FRAME) + 1:
@@ -128,17 +127,67 @@ func _he_stands_clear(t: TestRunner) -> void:
 	t.check(_both_ways()[0].stands_at(REACH).x + REACH < leaf, "he is clear of the leaf of a door that turns")
 	t.close_to(_both_ways()[1].stands_at(REACH).x, 10.0, "a door that slides leaves him the middle of its opening")
 
-## The second is there while the first stands aside of him, still beside the vehicle, and got there no faster than she walks.
-func _two_come_through_it(t: TestRunner) -> void:
+## **Drawn by a clock that need not land on any of the door's moments**, at the game's 30 ticks a second and at 60, from
+## the tick it opens in or from between two ticks: the door stands open in the first picture somebody is through it in and
+## in no later one, a door on hinges is shut in the very next, a sliding one within its slide, and all of it long before a
+## man who got out with his hand raised runs.
+func _it_is_shut_before_anybody_sets_off(t: TestRunner) -> void:
+	for door in _both_ways():
+		for rate: float in [30.0, 60.0]:
+			var step := 1.0 / rate
+			for late: float in [0.0, 0.37, 0.99]:
+				var passage := door.passage()
+				var first := -1.0
+				var open_in_the_first := false
+				var open_later := 0
+				var next := -1
+				var shut_from := INF
+				for n in ceili((door.through_after() + Tuning.WARNING_ALONE_MAX) / step):
+					var at := (float(n) + late) * step
+					var through := door.is_outside(VehicleDoor.Goes.OUT, at)
+					var picture := passage.picture(at)
+					if not through:
+						t.check(picture == door.opening(at), "until they are through it, it shows its opening")
+					elif first < 0.0:
+						first = at
+						open_in_the_first = picture == door.pictures()
+					else:
+						if next < 0:
+							next = picture
+						if picture == door.pictures():
+							open_later += 1
+						if picture == 0:
+							shut_from = minf(shut_from, at)
+				var told := "(%d ticks a second, %.2f of one late)" % [roundi(rate), late]
+				t.check(first >= 0.0 and open_in_the_first, "it stands open in the first picture %s" % told)
+				t.check(open_later == 0, "and in no later one %s" % told)
+				if door.pictures() == 1:
+					t.check(next == 0, "a door on hinges is shut in the very next %s" % told)
+				t.check(shut_from - first < VehicleDoor.SLIDE_TAKES + step, "it is soon shut %s" % told)
+				t.check(shut_from - first < Tuning.WARNING_ALONE_MAX, "and before he runs %s" % told)
+
+## Two who get out of one door: apart from each other, as far out as one alone and so no farther into the street, about
+## the place one alone takes, beside the vehicle, and clear of the leaf of a door that turns in a side.
+func _two_stand_side_by_side(t: TestRunner) -> void:
 	var doors := _both_ways()
 	doors.append(VehicleDoor.new(VehicleDoor.Way.TURNS, VehicleDoor.Wall.BACK, BODY, -20.0, 20.0))
-	for door in doors:
-		var second := door.through_after(1)
-		t.check(second > door.through_after(), "the second comes after the first")
-		t.check(not door.is_outside(VehicleDoor.Goes.OUT, second - FRAME, 1)
-				and door.is_outside(VehicleDoor.Goes.OUT, second, 1), "he is outside from his own moment on")
-		var stepped := door.stands_at(REACH).distance_to(door.steps_aside_to(REACH))
-		t.check(stepped > 2.0 * REACH, "the first is out of the way of the second")
-		t.check(stepped <= Tuning.WALK_SPEED * (second - door.through_after()), "at no more than a walk")
-		var clear := door.steps_aside_to(REACH).abs() - BODY * 0.5
-		t.check(maxf(clear.x, clear.y) > REACH, "and beside the vehicle, not in it")
+	var leaf := 20.0 - 20.0 * cos(VehicleDoor.OPEN_ANGLE)
+	for i in doors.size():
+		var door := doors[i]
+		var one := door.stands_at(REACH)
+		var first := door.stands_at(REACH, 0, 2)
+		var second := door.stands_at(REACH, 1, 2)
+		t.check(first.distance_to(second) > 2.0 * REACH, "neither stands over the other")
+		for spot: Vector2 in [first, second]:
+			var clear := spot.abs() - BODY * 0.5
+			t.check(maxf(clear.x, clear.y) > REACH, "each stands beside the vehicle and not in it")
+		if i < 2:
+			t.check(is_equal_approx(first.y, one.y) and is_equal_approx(second.y, one.y), "neither stands farther out")
+		else:
+			t.check(is_equal_approx(first.x, one.x) and is_equal_approx(second.x, one.x), "neither stands farther back")
+			t.check(absf(first.y) < 20.0 and absf(second.y) < 20.0, "each stands before the open back")
+	var turns := doors[0]
+	t.check(turns.stands_at(REACH, 1, 2).x + REACH < leaf, "the front one is clear of the leaf of a door that turns")
+	var slides := doors[1]
+	t.close_to((slides.stands_at(REACH, 0, 2).x + slides.stands_at(REACH, 1, 2).x) * 0.5, slides.stands_at(REACH).x,
+			"the two are about the middle of the opening")
