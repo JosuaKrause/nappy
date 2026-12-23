@@ -229,8 +229,7 @@ func _test_every_sector_picture_agrees_with_the_strike_box(t: TestRunner) -> voi
 		# * |heading.x|`, which is 26 along a vertical lane, 14 along a horizontal one and
 		# `(L+W)/sqrt(2)` at exactly 45 degrees — plus whatever empty canvas that view leaves below
 		# its own alpha content, so it is the drawn corner that lands on the box rather than the edge.
-		var south_reach := Tuning.CAR_STRIKE_HALF_LENGTH * absf(heading.y) \
-				+ Tuning.CAR_STRIKE_HALF_WIDTH * absf(heading.x)
+		var south_reach := CarLook.ground_line(heading)
 		var margin: float = CarLook.CANVAS_BOTTOM_MARGIN[view]
 		t.check(is_equal_approx(anchor.y, south_reach + margin),
 				("sector %d's %s anchor sits the rotated strike box's own south point, plus that "
@@ -726,10 +725,10 @@ func _test_a_driving_car_draws_its_wheels_rolling(t: TestRunner) -> void:
 	agent.advance_the_picture(agent.velocity() * one_step * 0.5)
 	agent.end_the_frame(0.0)
 	var shown: Array[StringName] = await _wheels_drawn(t, atlas)
-	t.check(shown == ([&"crowd/car_side_wheels"] as Array[StringName]),
+	t.check(shown == ([&"illustrated/crowd-car/car_side_wheels"] as Array[StringName]),
 			"a car that has just set off shows its wheels as they start (%s)" % [shown])
-	var in_order: Array[StringName] = [&"crowd/car_side_wheels", &"crowd/car_side_wheels_1",
-			&"crowd/car_side_wheels_2"]
+	var in_order: Array[StringName] = [&"illustrated/crowd-car/car_side_wheels", &"illustrated/crowd-car/car_side_wheels_1",
+			&"illustrated/crowd-car/car_side_wheels_2"]
 	for step in range(1, roundi(RollingWheels.CYCLE / RollingWheels.STEP) + 2):
 		agent.advance_the_picture(agent.velocity() * one_step)
 		agent.end_the_frame(0.0)
@@ -1014,7 +1013,7 @@ func _test_a_taxi_draws_its_own_pictures_through_every_view(t: TestRunner) -> vo
 		for name in seen:
 			if name.begins_with("illustrated/crowd-taxi/"):
 				taxi_pictures += 1
-			elif name.begins_with("crowd/car_") and not "_wheels" in name:
+			elif name.begins_with("illustrated/crowd-car/car_") and not "_wheels" in name:
 				ordinary_pictures += 1
 		var who := "a taxi" if a_taxi else "a car that is not"
 		if a_taxi:
@@ -1027,7 +1026,7 @@ func _test_a_taxi_draws_its_own_pictures_through_every_view(t: TestRunner) -> vo
 			t.check(agent.clothing_colour() in Palette.CAR_PAINT, "%s tints its body in one of the six paints" % who)
 		var wheels_are_the_crowd_cars := true
 		for name in seen:
-			if "_wheels" in name and not name.begins_with("crowd/car_"):
+			if "_wheels" in name and not name.begins_with("illustrated/crowd-car/car_"):
 				wheels_are_the_crowd_cars = false
 		t.check(wheels_are_the_crowd_cars, "%s rolls on the crowd car's wheels" % who)
 		var diagonal := "illustrated/crowd-taxi/taxi_front_diagonal_body" in seen \

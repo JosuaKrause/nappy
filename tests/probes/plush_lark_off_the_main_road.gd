@@ -253,9 +253,9 @@ func _drives_into(car: CrowdAgent, at: Vector2) -> bool:
 	if not is_instance_valid(car) or car.speed() < Tuning.CAR_STRIKE_MIN_SPEED:
 		return false
 	var local := (at - car.position).rotated(-car.heading().angle())
-	var spine := Tuning.CAR_STRIKE_HALF_LENGTH - Tuning.CAR_STRIKE_HALF_WIDTH
-	return local.x > -Tuning.CAR_STRIKE_HALF_LENGTH \
-			and local.distance_to(Vector2(clampf(local.x, -spine, spine), 0.0)) < Tuning.CAR_STRIKE_HALF_WIDTH + Tuning.PLAYER_BODY_RADIUS
+	var spine := TheCar.half_length(Vector2.DOWN) - TheCar.half_width(Vector2.DOWN)
+	return local.x > -TheCar.half_length(Vector2.DOWN) \
+			and local.distance_to(Vector2(clampf(local.x, -spine, spine), 0.0)) < TheCar.half_width(Vector2.DOWN) + Tuning.PLAYER_BODY_RADIUS
 
 func _the_crowd(t: TestRunner) -> Crowd:
 	if _crowd == null:

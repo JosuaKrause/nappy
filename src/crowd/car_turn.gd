@@ -30,6 +30,8 @@ extends RefCounted
 ## swept body before the car commits to it, because the answer is about ground rather than
 ## about geometry.
 
+var _car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+
 ## The axis the car is travelling along when the arc begins, and which way it points along it.
 var entry_vertical := false
 var entry_direction := 1.0
@@ -84,6 +86,7 @@ func _init(ground: UnshortenedGround) -> void:
 ## its lane still ends exactly on the lane it is joining.
 static func into_an_arm(lattice: StreetLattice, vertical: bool, direction: float, corridor: int, cross: float,
 		band: int, lane: int, turning: float, box: Vector2i) -> CarTurn:
+	var car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 	var turn := CarTurn.new(lattice.ground_rule().drawn())
 	var street := lattice.streets(vertical)
 	turn._exit_street = lattice.cross_streets(vertical)
@@ -104,8 +107,8 @@ static func into_an_arm(lattice: StreetLattice, vertical: bool, direction: float
 	# **And its nose swings out over the far kerb of the street it joins as it straightens**, so the same
 	# arm is done turning while the nose is still inside the junction, a half length short of its edge.
 	if turning == -_kerb_side(street, CrowdLanes.road_lane(street, direction)):
-		entry += direction * Tuning.CAR_STRIKE_HALF_LENGTH
-		leaves_at -= turning * Tuning.CAR_STRIKE_HALF_LENGTH
+		entry += direction * car.half_length(vertical)
+		leaves_at -= turning * car.half_length(not vertical)
 	turn._radius = minf(turn._ground.length_of_seen(vertical, absf(lane_along - entry)),
 			turn._ground.length_of_seen(not vertical, absf(leaves_at - own_line)))
 	turn._tightest = lattice.tightest_turn()
@@ -243,23 +246,22 @@ func _tangent_seen_at(distance: float) -> Vector2:
 	var angle := _start_angle + _spin * distance / _radius
 	return _ground.seen(Vector2(-sin(angle), cos(angle)) * _spin)
 
-## **How far a car on this turn goes, from where it has got to on the arc, before its box `half_width` either side of
-## its line (`CarStrike.covers()`) first covers somebody standing at `here`**, or `INF` for not within `within` px:
+## **How far a car on this turn goes, from where it has got to on the arc, before its box `widths` times its width (`CarStrike.covers()`) first covers somebody standing at `here`**, or `INF` for not within `within` px:
 ## round the rest of the arc, the box asked at each px of it, and then straight on down the line of the lane it lands
 ## in, which it steers onto from wherever its arc ends (`CarStrike.straight_on_until()`). Measured as the car's wheels
 ## roll it, which is what its speed covers. What a car committed to a turn stands for her by, at the strike's width,
 ## and sounds its horn by, at its horn's band (`CarStrategy._way_to()`): the arc carries its box sideways off its old
 ## line, over somebody beside it on the side it swings to and off somebody on it further on.
-func covered_after(here: Vector2, within: float, half_width: float) -> float:
+func covered_after(here: Vector2, within: float, widths: float) -> float:
 	var at := _travelled
 	while at < length() and at - _travelled <= within:
-		if CarStrike.covers(point_at(at), heading_at(at), here, half_width):
+		if CarStrike.covers(point_at(at), heading_at(at), here, widths):
 			return at - _travelled
 		at += 1.0
 	var heading := heading_at(length())
 	var line := CrowdLanes.lane_centre(_exit_street, exit_corridor, exit_lane)
-	var on := CarStrike.straight_on_until((here - point_at(length())).dot(heading),
-			(here.x if exit_vertical else here.y) - line, half_width)
+	var on := CarStrike.straight_on_until(exit_vertical, (here - point_at(length())).dot(heading),
+			(here.x if exit_vertical else here.y) - line, widths)
 	return length() - _travelled + on if length() - _travelled + on <= within else INF
 
 ## Where the car ends up along the corridor it is joining, as that lane's own queue position — what
@@ -292,37 +294,28 @@ func tighten_to(along: float, cross: float) -> bool:
 ## seen, on the `ground` the cars' pictures show (`GroundRule.drawn()`).
 ##
 ## The furthest a corner of the swept body gets from the entry point over the whole half turn, the body
-## being the strike box as it is seen at every heading: about a car's own length, longer on a street running
+## being the ground it stands on (`VehicleFootprint`): under a car's own length, further on a street running
 ## across the screen, where the half circle is seen at its full depth. **A car has to stop this far short of a
 ## barrier to have anywhere to turn round in**, which is why the brake aims at that point rather than at the
 ## barrier.
 static func about_face_reach(street: StreetSection, ground: UnshortenedGround) -> float:
+	var car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 	var vertical := street.runs_up()
 	var lanes := street.road_lanes()
 	var between := street.lane(lanes[1]).line() - street.lane(lanes[0]).line()
 	var radius := ground.length_of_seen(not vertical, between) * 0.5
-	var deep := ground.seen_length(vertical, radius)
-	var reach := 0.0
-	# The first quarter is the whole of it: past broadside the body is on its way back.
-	for step in REACH_ASKS + 1:
-		var turned := PI * 0.5 * float(step) / float(REACH_ASKS)
-		var heading := Vector2(deep * cos(turned), between * 0.5 * sin(turned)).normalized()
-		reach = maxf(reach, deep * sin(turned) + heading.x * Tuning.CAR_STRIKE_HALF_LENGTH
-				+ heading.y * Tuning.CAR_STRIKE_HALF_WIDTH)
-	return reach
+	# On the ground, where the car is as long and as wide at every heading, its corner is `radius + wide` in front of the
+	# entry broadside and `long` at the start, and between the two the sum of both shares: furthest at their hypotenuse.
+	return ground.seen_length(vertical, Vector2(car.half_length(false), radius + car.half_width(true)).length())
 
 ## How much further behind its landing than the usual gap a half turn needs kept free, in px of queue: its swept
-## body reaches `about_face_reach()` back past the landing, and a car held `CAR_GAP_MIN` behind the landing has its
-## nose `CAR_GAP_MIN - CAR_STRIKE_HALF_LENGTH` from it. Nothing for a quarter turn, which sweeps no further back than a
+## body reaches `about_face_reach()` back past the landing, and a car held the least gap of a queue behind the
+## landing has its nose half a car less than that from it. Nothing for a quarter turn, which sweeps no further back than a
 ## car drives.
 func room_behind_landing() -> float:
 	if not is_about_face():
 		return 0.0
-	return maxf(0.0, about_face_reach(_exit_street, _ground) - (Tuning.CAR_GAP_MIN - Tuning.CAR_STRIKE_HALF_LENGTH))
-
-## How many places of a quarter turn `about_face_reach()` asks the body's corner at: the corner's furthest is
-## flat, so this many find it to a small part of a pixel.
-const REACH_ASKS := 32
+	return maxf(0.0, about_face_reach(_exit_street, _ground) - (_car.least_gap(exit_vertical) - _car.half_length(exit_vertical)))
 
 ## Which way across a corridor the kerb on a car's own side of the road lies, as +1 or -1 on the
 ## cross axis. A lane is one side of a two-lane carriageway, so this is which side.

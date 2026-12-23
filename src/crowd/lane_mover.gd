@@ -71,13 +71,12 @@ func is_car() -> bool:
 ## `LaneStrategy`.
 var _strategy: LaneStrategy
 
-## This agent's own ground shape, set once in `setup()`: a point for a walker, a capsule along the
-## travel axis for a car (`CarStrategy._shadow_shape()`). Read for the room the agent takes beside
+## This agent's own ground shape, a point for a walker, and for a car the ground it stands on as its street
+## shows it (`CarStrategy.ground_shape()`). Read for the room the agent takes beside
 ## others and the tiles it stands on, and for the ovals that are its shadow under `--polygon-shadows`;
 ## the long shadow it casts otherwise is rendered from its model (`AgentLook.cast_on()`) and reads no
 ## shape. There is no body for either. It is the ground a car takes up, not what it hits:
-## `will_be_lethal()`'s strike box (the front half of the body, `Tuning.CAR_STRIKE_HALF_LENGTH` and
-## `CAR_STRIKE_HALF_WIDTH`) is the lethal rectangle, since lethal is not noise (M61).
+## `will_be_lethal()`'s strike box (the front half of that ground) is the lethal rectangle, since lethal is not noise (M61).
 var _shape: GroundShape
 
 ## This agent's own ground shape (`GroundShape`): the live one it took at its setup, not a copy,
@@ -619,14 +618,14 @@ func _install(rules: LaneStrategy) -> void:
 	_scans_from_its_lane = rules.scans_from_its_lane_centre()
 
 ## `_strategy.nose`, `_strategy.acts_within` and `_strategy.scans_from_its_lane`, kept here by
-## `_install()`.
+## `_install()`, the nose again whenever it turns to run the other way (`_face()`).
 var _nose := 0.0
 var _acts_within := 1
 var _scans_from_its_lane := false
 
 ## Takes its kind's ground shape (`shape()`), and the reach round its centre its move carries
-## for whoever gives way or is given way to (`MoveProposal.body_radius()`): once, at either
-## setup, a rolled morning's or a pinned actor's.
+## for whoever gives way or is given way to (`MoveProposal.body_radius()`): at either
+## setup, a rolled morning's or a pinned actor's, and whenever it turns to run the other way.
 func _take_the_shape() -> void:
 	_shape = _strategy.ground_shape()
 	_move.use_body_radius(_shape.reach())
@@ -864,7 +863,7 @@ func _out_of_view() -> bool:
 		return true
 	if _field.has_stretch():
 		return beyond_every_view(position)
-	return position.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT
+	return position.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT + _nose
 
 ## **On a stretch, the camera's own view, in both presentations, with a body's room round it.** A
 ## stretch's ends are often in the picture — the street runs into the void a few tiles from her — so
@@ -876,7 +875,7 @@ func _out_of_view() -> bool:
 ## hand — the played day's radius answers.
 func beyond_every_view(at: Vector2, room := ENTRY_PICTURE_ROOM) -> bool:
 	if _view == null or not is_inside_tree():
-		return at.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT
+		return at.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT + _nose
 	return _view.beyond_every_view(at, room, _field.looking_at())
 
 ## How far past a body's centre its picture may reach, for `beyond_every_view()`: two tiles,
@@ -1088,7 +1087,7 @@ func travelling_vertically() -> bool:
 # see it. **Look before committing.**
 
 ## The junction this agent's **body** is standing in, or `(-1, -1)`. Nose and tail, not the
-## centre: a car is 52px long against a box 240 or 288px across, so half a length of it is still in the way
+## centre: a car is 57 or 89px long against a box 240 or 288px across, so half a length of it is still in the way
 ## after its middle has left.
 ##
 ## The end nearer the lattice's origin is asked first and the other second, each written out
@@ -1288,6 +1287,10 @@ func _face(vertical: bool) -> void:
 	_vertical = vertical
 	_street_now = _lattice.streets(vertical)
 	_crossing_now = _lattice.cross_streets(vertical)
+	_strategy.run_along(vertical)
+	_nose = _strategy.body_nose()
+	if _shape != null:
+		_take_the_shape()
 	_crossed_to = -INF
 
 ## Takes the corridor its lane crosses at `along`, or the block between two, and the stretch of the lane it is.

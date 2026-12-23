@@ -72,7 +72,7 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 	# short of where its turn into the side street ahead begins: placed further back still, it drives up to the
 	# figure in front of that place.
 	var along := lattice.cross_streets(vertical).end_px(3) + lattice.cross_streets(vertical).block() * Tuning.TILE_SIZE * 0.5 \
-			- direction * (Tuning.CAR_STRIKE_HALF_LENGTH + from_nose)
+			- direction * (TheCar.half_length(heading) + from_nose)
 	if way == Way.INTO_A_SIDE_STREET:
 		along = _into_the_side_street(lattice, vertical, lane, line, -to_middle, Vector2i(-1, -1)).entry_point_along() \
 				- direction * 10.0
@@ -83,7 +83,7 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 	var figure := MoveProposal.new()
 	figure.use_body_radius(8.0)
 	figure.be_walked_round(true)
-	var figure_at := stands_at + heading * (Tuning.CAR_STRIKE_HALF_LENGTH + CarStrategy.FIGURE_SETBACK + 8.0)
+	var figure_at := stands_at + heading * (TheCar.half_length(heading) + CarStrategy.FIGURE_SETBACK + 8.0)
 	# Stepped into place from beside the lane on the second tick, as a figure that has moved: the crowd gives way
 	# to a figure that moved and not to one that was only put there.
 	map.list_move(figure, figure_at + heading.orthogonal() * 6.0)
@@ -114,7 +114,7 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 				return false
 			at["let go"] = ticks
 			map.unlist_move(figure)
-			her.global_position = car.global_position + heading * (Tuning.CAR_STRIKE_HALF_LENGTH + from_nose) \
+			her.global_position = car.global_position + heading * (TheCar.half_length(heading) + from_nose) \
 					+ inward * beside
 			off = her.global_position + inward * street.road_px()
 			at["on the road"] = Tile.is_road(map.tile_type_at_world(her.global_position))

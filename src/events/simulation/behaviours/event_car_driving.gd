@@ -142,7 +142,7 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, cours
 	_investigation = investigation
 	_move = move
 	_lights = lights
-	_touch = VehicleTouch.new(row.ground_shape()) if row.ground_shape() != null else null
+	_touch = VehicleTouch.new(VehicleFootprint.drawn_at(row.ground_shape())) if row.ground_shape() != null else null
 
 ## **Stands it for her while she is in its lane within `within` px ahead**: a car that stood for its
 ## men (`EventInvestigation`), which pulls away only once she is out of its way. `within` is the
@@ -295,7 +295,7 @@ func _asks_its_way(at: Vector2) -> WayPastHer:
 		return WayPastHer.new()
 	var her := _where.ground()
 	var street := _map.lattice().widest_street_px() if _map.has_street_lattice() else 0.0
-	var half := _touch.half_extents().x
+	var half := _touch.reach()
 	var sees := Tuning.CAR_JUNCTION_SIGHT + street + GiveWay.CAR_ZEBRA_WAIT_RADIUS + half
 	if _touch.is_out_of_reach(at, her, sees + GiveWay.CAR_ZEBRA_WAIT_RADIUS, 0.0):
 		return WayPastHer.new()

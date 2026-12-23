@@ -145,6 +145,9 @@ var _agents: Array[CrowdAgent] = []
 ## this crowd walks (`WorldContext.use_excitement_sources()`) and to the halo through it.
 var _sources := CrowdSources.new(self)
 
+## The ground a car stands on, a taxi's the same.
+var _car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+
 ## The crowd as one set of things that charge the baby (`CrowdSources`): the live set, which
 ## every agent this crowd makes is heard in, so a caller holding it sees today's crowd.
 func sources() -> CrowdSources:
@@ -179,8 +182,8 @@ var _shot_cars_wanted := 0
 ## first frame, which the player waits through.
 const SHOT_CAR_TRIES := 60
 ## The room a seated car has in its lane, ahead and behind, in px: a few cars' gaps
-## (`Tuning.CAR_GAP_MIN`).
-const SHOT_CAR_ROOM := 3.0 * Tuning.CAR_GAP_MIN
+## (`VehicleFootprint.least_gap()`).
+var _shot_car_room := 3.0 * _car.least_gap(false)
 
 ## How many new places are asked for in one tick, each for a seated car that is no use where it is. **A
 ## place asked for and not found counts**: it costs the most, every roll of `SHOT_CAR_RESEAT_TRIES`, and
@@ -507,7 +510,7 @@ func start_day(day: int, rng: RandomNumberGenerator, focus := Vector2.INF,
 	# left, and there is nothing for it to correct.
 	#
 	# **This is not spacing the crowd in `start_day`**, which is a different thing and stays refused:
-	# that would place cars at `Tuning.CAR_GAP_MIN` headway and turn a random morning into platoons,
+	# that would place cars at `VehicleFootprint.least_gap()` headway and turn a random morning into platoons,
 	# which the balance suites read as a street busier than the day asked for. Nothing here chooses a
 	# position. It is the front-to-back overlap resolve and only that, so a car that was not inside
 	# another one does not move at all.
@@ -566,7 +569,7 @@ func add_recipe_actor(actor_name: String, kind: int, at: Vector2, heading: Vecto
 			return {"error": "walker placement overlaps an existing walker"}
 		if placed.kind() == CrowdAgent.Kind.CAR and there.kind() == CrowdAgent.Kind.CAR \
 				and agent.lane_key() == other.lane_key() \
-				and absf(agent.queue_position() - other.queue_position()) < Tuning.CAR_GAP_MIN:
+				and absf(agent.queue_position() - other.queue_position()) < _car.least_gap(agent.travelling_vertically()):
 			agent.free()
 			return {"error": "car placement overlaps an existing traffic queue"}
 	agent.name = actor_name
@@ -891,11 +894,12 @@ func _resolve_the_queues() -> Dictionary:
 			return a.queue_position() < b.queue_position())
 		# Front to back, so a car pushed back is pushed against a neighbour that has not been
 		# placed yet rather than one that has.
+		var least := _car.least_gap(queue[0].travelling_vertically())
 		for i in range(queue.size() - 2, -1, -1):
 			var gap := queue[i + 1].queue_position() - queue[i].queue_position()
-			if gap < Tuning.CAR_GAP_MIN:
-				queue[i].nudge_back(Tuning.CAR_GAP_MIN - gap)
-				gap = Tuning.CAR_GAP_MIN
+			if gap < least:
+				queue[i].nudge_back(least - gap)
+				gap = least
 			queue[i].lane().follow_at_a_gap(gap, queue[i + 1].speed())
 	return lanes
 
@@ -1137,7 +1141,6 @@ func _stop_for_gates(delta: float) -> void:
 	var count := _gates.size()
 	if count == 0:
 		return
-	var car_length := Tuning.CAR_STRIKE_HALF_LENGTH * 2.0
 	# **Each car looks only at the gates on its own line**, those within the lane tolerance of the
 	# line it is driving along (`_gates_near_a_line()`), instead of every gate looking at every
 	# car. The accumulators below are per gate and every gate sees the cars in the crowd's own
@@ -1160,7 +1163,7 @@ func _stop_for_gates(delta: float) -> void:
 			var across := (offset - forward * along).length()
 			if across > GATE_LANE_TOLERANCE:
 				continue
-			if absf(along) <= car_length:
+			if absf(along) <= 2.0 * agent.nose():
 				anybody_within_a_length[index] = 1
 			if along <= 0.0 or along > Tuning.CAR_JUNCTION_SIGHT:
 				continue
@@ -1178,11 +1181,11 @@ func _stop_for_gates(delta: float) -> void:
 				gate.release_hold()
 			continue
 		if not closest or nearest_along[index] >= CarStrategy.braking_distance(closest.speed()) \
-				+ Tuning.CAR_STOP_LINE_SETBACK:
+				+ _car.stop_line_setback(closest.travelling_vertically()):
 			gate.release_hold()
 			continue
 		closest.lane().find_a_gate_to_hold_at(
-				maxf(0.0, nearest_along[index] - Tuning.CAR_STOP_LINE_SETBACK))
+				maxf(0.0, nearest_along[index] - _car.stop_line_setback(closest.travelling_vertically())))
 		if closest.speed() < Tuning.CAR_STOPPED_SPEED:
 			gate.hold_for(delta)
 			if gate.held_for() >= GATE_STOP_SECONDS:
@@ -1336,10 +1339,10 @@ func _can_clear_the_box(agent: CrowdAgent, distance: float) -> bool:
 	# (inbox #909 in freckled-moose), so a car that would have to stand in the box holds at the line instead, and no
 	# leader's speed is credited. Looked for as far as the box's far side and a gap past it, which is
 	# further than a car's brake looks.
-	var needed := far_side + Tuning.CAR_GAP_MIN
+	var needed := far_side + _car.least_gap(agent.travelling_vertically())
 	if agent.lane().strategy().road_before_a_figure(needed + agent.nose()) < needed:
 		return false
-	return CarStrategy.has_room_past_a_box(far_side, agent.lane().gap_ahead(), agent.lane().leader_speed())
+	return CarStrategy.has_room_past_a_box(agent.travelling_vertically(), far_side, agent.lane().gap_ahead(), agent.lane().leader_speed())
 
 ## Two cars from crossing arms that have ended up in the same box anyway.
 ##
@@ -1363,8 +1366,9 @@ func _collide_in_the_box(here: Array[CrowdAgent]) -> void:
 			var two := here[b]
 			if one.travelling_vertically() == two.travelling_vertically():
 				continue
-			if one.global_position.distance_to(two.global_position) \
-					> Tuning.CAR_STRIKE_HALF_LENGTH + Tuning.CAR_STRIKE_HALF_WIDTH:
+			var apart := (one.global_position - two.global_position).abs()
+			if apart.y > _car.half_length(true) + _car.half_width(false) \
+					or apart.x > _car.half_width(true) + _car.half_length(false):
 				continue
 			one.crashed_into()
 			two.crashed_into()
@@ -1590,7 +1594,7 @@ func car_that_struck_her() -> CrowdAgent:
 ## **The crowd finds her near the car**, which is a question about the pair of them, and tells the car where she is
 ## against its line (`LaneStrategy.find_her_ahead()`), ahead or behind and to either side, since a car that turns
 ## goes where its line does not. **Whether it sounds, and when, is the car's own** (`LaneStrategy.sounds_its_horn_at()`):
-## by how far its own way goes before its horn's band (`CarStrategy.HORN_HALF_WIDTH`, twice the strike's width) covers
+## by how far its own way goes before its horn's band (`CarStrategy.HORN_WIDTHS`, twice the strike's width) covers
 ## her, counted while it speeds up over the way it covers speeding up to its own speed.
 func _horn(agent: CrowdAgent, here: Vector2) -> bool:
 	var forward := agent.heading()
@@ -1883,14 +1887,14 @@ func _seat_a_shot_car(lead: float, unseen: bool, tries := SHOT_CAR_TRIES) -> Cro
 	_shot_cars.append(agent)
 	return agent
 
-## Whether no other car stands within `SHOT_CAR_ROOM` of `agent` along its own lane: a car seated among a
+## Whether no other car stands within `_shot_car_room` of `agent` along its own lane: a car seated among a
 ## queue would be pushed apart from it by the next resolve, a jump the player could see.
 func _has_room_in_its_lane(agent: CrowdAgent) -> bool:
 	var key := agent.lane_key()
 	var along := agent.queue_position()
 	for other in _agents:
 		if other != agent and other.lane().kind() == CrowdAgent.Kind.CAR \
-				and other.lane_key() == key and absf(other.queue_position() - along) < SHOT_CAR_ROOM:
+				and other.lane_key() == key and absf(other.queue_position() - along) < _shot_car_room:
 			return false
 	return true
 

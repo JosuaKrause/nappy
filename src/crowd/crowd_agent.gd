@@ -12,10 +12,10 @@ extends LaneMover
 ## rim and the caret drawn on it, the jolt a contact or a horn leaves, and the drawing.
 
 ## Where a car's own caret sits, and how big it is. Matched to `EventInstance`'s so the two carets
-## are the same cue rather than two similar ones, but lower, because a car is 26px of sprite
-## against a standing figure's 46.
-const MARK_HEIGHT := 30.0
+## are the same cue rather than two similar ones; it is drawn over the car's roof (`CarLook.caret_height()`),
+## and `HIGHEST_MARK` is as high as that is for any heading.
 const MARK_WIDTH := 15.0
+const HIGHEST_MARK := 58.0
 
 ## The coat or paint colour, rolled from its look's palette as it is placed.
 var _colour := Color.WHITE
@@ -102,9 +102,9 @@ var _rim := SourceRim.new(_build_rim)
 ## `end_the_frame()` asks `CrowdView.drawn_box()` about, its long shadow to the west and the south
 ## included, which is therefore there as the agent comes into view. `ENTRY_PICTURE_ROOM` either side, and
 ## above that a car's doubled caret at its tallest (`_draw_mark()`): the upper chevron's top stands
-## `MARK_HEIGHT + 10 + 1.65 × MARK_WIDTH` above the node, about 65px, with its outline's width on top.
-const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(MARK_HEIGHT + 10.0 + MARK_WIDTH * 1.65 + 4.0),
-		ENTRY_PICTURE_ROOM * 2.0, MARK_HEIGHT + 10.0 + MARK_WIDTH * 1.65 + 4.0 + ENTRY_PICTURE_ROOM)
+## `HIGHEST_MARK + 10 + 1.65 × MARK_WIDTH` above the node, about 93px, with its outline's width on top.
+const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(HIGHEST_MARK + 10.0 + MARK_WIDTH * 1.65 + 4.0),
+		ENTRY_PICTURE_ROOM * 2.0, HIGHEST_MARK + 10.0 + MARK_WIDTH * 1.65 + 4.0 + ENTRY_PICTURE_ROOM)
 
 ## Asks for a redraw when what this agent is showing has actually changed, and answers whether it
 ## had to be redrawn for this tick.
@@ -402,7 +402,7 @@ func _draw_mark() -> void:
 	var swell := _excitement.jolt_swell_after(ahead)
 	set_process(_excitement.is_startled())
 	var scale := 0.55 + 0.45 * swell
-	var at := Vector2(0.0, -(MARK_HEIGHT + 10.0 * swell))
+	var at := Vector2(0.0, -(_look.caret_height() + 10.0 * swell))
 	var colour := Palette.MARK_LETHAL if strength == 2 else Palette.MARK_COSTLY
 	Sprites.draw_caret(self, at, MARK_WIDTH * scale, colour)
 	if strength == 2:

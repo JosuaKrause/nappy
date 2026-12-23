@@ -138,7 +138,7 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 			drives_along, way[0], [], Tuning.CAR_SPEED.y)
 	if turning != 0.0:
 		_have_it_turn(car, way[0], drives_along, turning)
-	_touch = VehicleTouch.new(car.shape())
+	_touch = VehicleTouch.new(TheCar.footprint())
 	var out_at := stands_for + after
 	if stands_for == 0 and comes_fast:
 		wish.follow(CrosswalkWish.HOLDS_SECONDS, from, Vector2.ZERO)
@@ -173,7 +173,7 @@ func stepped_out(t: TestRunner, map: CityMap, way: Array, after: int, step: Step
 			have_met = true
 			if car.speed() >= 1.0:
 				met["touched"] = car.speed()
-				met["at_its_side"] = (her.global_position - car.position).dot(forward) < Tuning.CAR_STRIKE_HALF_LENGTH
+				met["at_its_side"] = (her.global_position - car.position).dot(forward) < TheCar.half_length(forward)
 				met["waiting"] = ran < out_at
 		if met["struck"]:
 			break

@@ -105,7 +105,7 @@ func _pairs_inside_each_other(crowd: Crowd) -> int:
 			for b in range(a + 1, here.size()):
 				if (here[a] as CrowdAgent).heading().dot((here[b] as CrowdAgent).heading()) == 0.0 \
 						and (here[a] as CrowdAgent).position.distance_to((here[b] as CrowdAgent).position) \
-						<= Tuning.CAR_STRIKE_HALF_LENGTH + Tuning.CAR_STRIKE_HALF_WIDTH:
+						<= TheCar.half_length(Vector2.DOWN) + TheCar.half_width(Vector2.DOWN):
 					pairs += 1
 	return pairs
 
@@ -130,7 +130,7 @@ func _bodies_overlapping(crowd: Crowd) -> Vector2i:
 
 ## Whether the bodies of two cars overlap, by the separating axis of two rectangles.
 func _bodies_cross(one: CrowdAgent, other: CrowdAgent) -> bool:
-	var half := Vector2(Tuning.CAR_STRIKE_HALF_LENGTH, Tuning.CAR_STRIKE_HALF_WIDTH)
+	var half := Vector2(TheCar.half_length(Vector2.DOWN), TheCar.half_width(Vector2.DOWN))
 	var between := other.position - one.position
 	for body: CrowdAgent in [one, other]:
 		var along := body.heading()

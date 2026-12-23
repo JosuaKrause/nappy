@@ -15,7 +15,7 @@ func run(t: TestRunner) -> void:
 	_test_one_that_stands_does_not_set_off_at_her_whoever_has_the_right(t)
 
 func _touch() -> VehicleTouch:
-	return VehicleTouch.new(GroundShape.segment(11.0, 15.0))
+	return VehicleTouch.new(VehicleFootprint.drawn_at(GroundShape.segment(11.0, 15.0)))
 
 func _brakes() -> WayPastHer.Brakes:
 	return WayPastHer.Brakes.new(320.0, 90.0, CRAWL)

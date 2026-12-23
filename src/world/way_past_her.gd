@@ -159,13 +159,12 @@ static func of(way: DrivenWay, touch: VehicleTouch, brakes: Brakes, her: HerGrou
 func _ask(way: DrivenWay, touch: VehicleTouch, brakes: Brakes, her: HerGround, going: Vector2,
 		crossing: HerCrossing) -> void:
 	var ground := crossing.ground()
-	var half := touch.half_extents()
 	var comes_over_it := INF
 	# She may lean over the edge of it, so a vehicle still coming to it counts from as far off as her ground reaches.
 	var leans_over := ground.grow(her.reach() + STANDS_SHORT)
-	var pieces := way.pieces_near(leans_over, half.x)
+	var pieces := way.pieces_near(leans_over, touch.reach())
 	for piece in pieces:
-		var over := piece.over(ground, half)
+		var over := piece.over(ground, touch.half_extents(piece.heading()))
 		if over.x <= over.y:
 			comes_over_it = piece.begins_after() + over.x
 			break
@@ -188,6 +187,7 @@ func _ask(way: DrivenWay, touch: VehicleTouch, brakes: Brakes, her: HerGround, g
 		var is_a_place := piece.length() == 0.0
 		if is_a_place and piece.begins_after() < goes_on_at:
 			continue
+		var half := touch.half_extents(piece.heading())
 		var over := piece.over(leans_over, half)
 		if over.x > over.y:
 			continue
@@ -218,7 +218,7 @@ func _ask(way: DrivenWay, touch: VehicleTouch, brakes: Brakes, her: HerGround, g
 static func _is_too_far_off(piece: DrivenWay.Piece, first: float, last: float, touch: VehicleTouch, brakes: Brakes,
 		her: HerGround) -> bool:
 	var level := clampf((her.middle() - piece.place(0.0)).dot(piece.heading()), first, last)
-	var gap := piece.place(level).distance_to(her.middle()) - touch.half_extents().x - her.reach()
+	var gap := piece.place(level).distance_to(her.middle()) - touch.reach() - her.reach()
 	return gap > 0.0 and brakes.stands_in(gap / Tuning.RUN_SPEED) >= FASTEST
 
 ## The least seconds before she could touch it at one place of an arc, with nothing said of her right: worked out once for

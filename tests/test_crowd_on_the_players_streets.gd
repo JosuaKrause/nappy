@@ -788,7 +788,7 @@ func _has_to_wait(crowd: Crowd, car: CrowdAgent) -> bool:
 		return true
 	for other in crowd.agents():
 		var ahead := (other.position - car.position).dot(car.heading())
-		if other.is_car() and ahead > 0.0 and ahead < Tuning.CAR_GAP_MIN + 10.0 \
+		if other.is_car() and ahead > 0.0 and ahead < TheCar.least_gap(other.heading()) + 10.0 \
 				and absf((other.position - car.position).cross(car.heading())) < 20.0:
 			return true
 	return false

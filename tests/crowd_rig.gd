@@ -552,7 +552,7 @@ func _mean_excitement(at: Vector2, seconds: float) -> float:
 ## before the car does, at the slowest a car ever goes. The horn's length against the carriageway
 ## and the horn's watch are that suite's.
 func _test_the_slowest_cars_horn_outruns_its_own_length(t: TestRunner) -> void:
-	t.check(Tuning.CAR_SPEED.x * Tuning.car_horn_time(Lattices.game().widest_road_px()) > Tuning.CAR_STRIKE_HALF_LENGTH * 2.0,
+	t.check(Tuning.CAR_SPEED.x * Tuning.car_horn_time(Lattices.game().widest_road_px()) > TheCar.half_length(Vector2.RIGHT) * 2.0,
 			"even the slowest car sounds its horn from further off than its own length")
 
 ## Giving way has to be *visible from the kerb*, which means the braking starts well before
@@ -569,9 +569,9 @@ func _test_a_car_can_always_stop_for_a_zebra_it_can_see(t: TestRunner) -> void:
 			"and with enough room left over that the slowing reads as giving way")
 	# The car's nose ends up short of the paint rather than over it, which is the half of
 	# finding 1 that made the zebra unreadable.
-	t.check(Tuning.CAR_STOP_LINE_SETBACK > Tuning.CAR_STRIKE_HALF_LENGTH,
+	t.check(Tuning.CAR_STOP_LINE_SETBACK > TheCar.half_length(Vector2.DOWN),
 			"a car giving way stops with its nose %.0fpx clear of the zebra"
-			% (Tuning.CAR_STOP_LINE_SETBACK - Tuning.CAR_STRIKE_HALF_LENGTH))
+			% (Tuning.CAR_STOP_LINE_SETBACK - TheCar.half_length(Vector2.DOWN)))
 	# The approach has to *start* in sight of the kerb, or giving way is invisible until it has
 	# already happened. Shaped by the gentle rate, not by `CAR_BRAKE` — with the hard rate the
 	# onset of braking and the commit point are the same instant and no car ever stops.
@@ -699,7 +699,7 @@ func _test_every_car_drives_on_its_own_right(t: TestRunner) -> void:
 ## indistinguishable from a bug in the pavement.
 func _test_the_strike_box_never_crosses_the_kerb(t: TestRunner) -> void:
 	# The far edge of a car in its own lane, measured from the middle of the carriageway.
-	var reach := Tuning.TILE_SIZE * 0.5 + Tuning.CAR_STRIKE_HALF_WIDTH
+	var reach := Tuning.TILE_SIZE * 0.5 + TheCar.half_width(Vector2.DOWN)
 	t.check(reach < Lattices.widest_road_px() * 0.5,
 			"a car's strike box stops %.0fpx short of the kerb"
 			% [Lattices.widest_road_px() * 0.5 - reach])
@@ -724,10 +724,10 @@ func _test_the_car_picture_agrees_with_its_strike_box(t: TestRunner) -> void:
 	var front_anchor: Vector2 = CarLook.body_anchor("front", Vector2.DOWN)
 	var front_drawn := Rect2(front_anchor - Vector2(front_extent.x * 0.5, front_extent.y),
 			front_extent)
-	t.check(is_equal_approx(front_drawn.end.y - front_margin, Tuning.CAR_STRIKE_HALF_LENGTH),
+	t.check(is_equal_approx(front_drawn.end.y - front_margin, TheCar.half_length(Vector2.DOWN)),
 			("the front/back picture's own drawn bottom edge lands on the strike box's south edge "
 			+ "(%.1f against %.1f)")
-			% [front_drawn.end.y - front_margin, Tuning.CAR_STRIKE_HALF_LENGTH])
+			% [front_drawn.end.y - front_margin, TheCar.half_length(Vector2.DOWN)])
 	t.check(front_drawn.position.y < 0.0 and front_drawn.end.y > 0.0,
 			"and the node — where the strike box, the shadow and the field are all centred — falls "
 			+ "inside the drawn footprint rather than at its southern edge")
@@ -741,10 +741,10 @@ func _test_the_car_picture_agrees_with_its_strike_box(t: TestRunner) -> void:
 	var side_margin: float = CarLook.CANVAS_BOTTOM_MARGIN["side"]
 	var side_anchor: Vector2 = CarLook.body_anchor("side", Vector2.RIGHT)
 	var side_drawn := Rect2(side_anchor - Vector2(side_extent.x * 0.5, side_extent.y), side_extent)
-	t.check(is_equal_approx(side_drawn.end.y - side_margin, Tuning.CAR_STRIKE_HALF_WIDTH),
+	t.check(is_equal_approx(side_drawn.end.y - side_margin, TheCar.half_width(Vector2.RIGHT)),
 			("the side picture's own drawn bottom edge lands on its box's south edge too (%.1f "
 			+ "against %.1f)")
-			% [side_drawn.end.y - side_margin, Tuning.CAR_STRIKE_HALF_WIDTH])
+			% [side_drawn.end.y - side_margin, TheCar.half_width(Vector2.RIGHT)])
 	var side_along_centre := side_drawn.position.x + side_drawn.size.x * 0.5
 	t.check(is_equal_approx(side_along_centre, 0.0),
 			"and the side view's own along-axis centre sits on the node too (%.1fpx off)"
@@ -921,9 +921,9 @@ func _test_a_car_strikes_what_is_in_front_of_it_and_nothing_else(t: TestRunner) 
 
 	var driving := car.speed()
 	t.check(CarStrike.hits(at, forward, driving, at), "standing where the car is ends the day")
-	t.check(not CarStrike.hits(at, forward, driving, at + forward * (Tuning.CAR_STRIKE_HALF_LENGTH + 4.0)),
+	t.check(not CarStrike.hits(at, forward, driving, at + forward * (TheCar.half_length(forward) + 4.0)),
 			"standing beyond its bumper does not")
-	t.check(not CarStrike.hits(at, forward, driving, at + across * (Tuning.CAR_STRIKE_HALF_WIDTH + 4.0)),
+	t.check(not CarStrike.hits(at, forward, driving, at + across * (TheCar.half_width(forward) + 4.0)),
 			"and neither does standing beside it")
 
 	# A car halted at a zebra is scenery. Walking into one must never end the day, or giving
@@ -1179,7 +1179,7 @@ func _spine_cars_ignore_the_kerb(t: TestRunner) -> int:
 		if crossing == Vector2.INF:
 			continue
 		var cruising := agent.speed()
-		if (agent.lane().gap_ahead() - Tuning.CAR_GAP_MIN) / Tuning.CAR_HEADWAY_TIME < cruising:
+		if (agent.lane().gap_ahead() - TheCar.least_gap(agent.heading())) / Tuning.CAR_HEADWAY_TIME < cruising:
 			continue
 		tested += 1
 		RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(agent.global_position))
@@ -1375,7 +1375,7 @@ func _crossing_pairs_inside_each_other() -> int:
 				if here[a].heading().dot(here[b].heading()) != 0.0:
 					continue
 				if here[a].global_position.distance_to(here[b].global_position) \
-						<= Tuning.CAR_STRIKE_HALF_LENGTH + Tuning.CAR_STRIKE_HALF_WIDTH:
+						<= TheCar.half_length(Vector2.DOWN) + TheCar.half_width(Vector2.DOWN):
 					pairs += 1
 	return pairs
 
@@ -1663,7 +1663,7 @@ func _test_cars_do_not_drive_through_each_other(t: TestRunner) -> void:
 		RunCity.crowd(_city).space_out_the_traffic(STEP)
 		var closest := _closest_two_cars_in_a_lane()
 		worst = minf(worst, closest)
-		if closest < Tuning.CAR_STRIKE_HALF_LENGTH * 2.0:
+		if closest < TheCar.half_length(Vector2.DOWN) * 2.0:
 			overlapping += 1
 	# A car is two tiles long. Anything closer than that is one car inside another.
 	t.check(overlapping == 0,
@@ -2301,13 +2301,13 @@ func _test_a_car_looks_before_it_turns(t: TestRunner) -> void:
 	var vertical_lane := CrowdAgent.make_lane_key(true, 3, 2, 1.0)
 	var horizontal_lane := CrowdAgent.make_lane_key(false, 1, 2, 1.0)
 	index.rebuild({vertical_lane: PackedFloat32Array([0.0, 400.0])})
-	t.check(not index.room_at(vertical_lane, 20.0, Tuning.CAR_GAP_MIN),
+	t.check(not index.room_at(vertical_lane, 20.0, TheCar.least_gap(Vector2.DOWN)),
 			"there is no room a fifth of a car length behind a car")
-	t.check(not index.room_at(vertical_lane, -30.0, Tuning.CAR_GAP_MIN),
+	t.check(not index.room_at(vertical_lane, -30.0, TheCar.least_gap(Vector2.DOWN)),
 			"nor just in front of one — a turn lands *in* a queue, so both sides count")
-	t.check(index.room_at(vertical_lane, 200.0, Tuning.CAR_GAP_MIN),
+	t.check(index.room_at(vertical_lane, 200.0, TheCar.least_gap(Vector2.DOWN)),
 			"and there is room in the gap between the two of them")
-	t.check(index.room_at(horizontal_lane, 0.0, Tuning.CAR_GAP_MIN),
+	t.check(index.room_at(horizontal_lane, 0.0, TheCar.least_gap(Vector2.RIGHT)),
 			"a lane with nobody in it is free")
 	# A box is looked at the same way: only the crossing arm's cars make it unfit.
 	var box := Vector2i(3, 4)
@@ -2360,7 +2360,7 @@ func _test_a_car_looks_before_it_turns(t: TestRunner) -> void:
 			continue
 		for agent: CrowdAgent in was:
 			worst = maxf(worst, agent.global_position.distance_to(was[agent]))
-	t.check(worst <= Tuning.CAR_GAP_MIN,
+	t.check(worst <= TheCar.least_gap(Vector2.DOWN),
 			"the separation pass never moves a running car more than its own length in one frame "
 			+ "(worst %.0fpx)" % worst)
 
@@ -2445,9 +2445,9 @@ func _test_a_car_can_honour_the_headway_it_keeps(t: TestRunner) -> void:
 	t.check(Tuning.CAR_HEADWAY_TIME > braking,
 			"the headway (%.2fs) outlasts the time to stop from full speed (%.2fs)"
 			% [Tuning.CAR_HEADWAY_TIME, braking])
-	t.check(Tuning.CAR_GAP_MIN > Tuning.CAR_STRIKE_HALF_LENGTH * 2.0,
+	t.check(TheCar.least_gap(Vector2.DOWN) > TheCar.half_length(Vector2.DOWN) * 2.0,
 			"and a stopped queue leaves a car's length between bumpers (%.0f > %.0f)"
-			% [Tuning.CAR_GAP_MIN, Tuning.CAR_STRIKE_HALF_LENGTH * 2.0])
+			% [TheCar.least_gap(Vector2.DOWN), TheCar.half_length(Vector2.DOWN) * 2.0])
 
 ## `--skip motion` (docs/DECISIONS.md, M140, "the crowd's scripts parked"):
 ## the crowd left out of motion (`Crowd.leave_out()`) steps nobody on its physics tick, and with

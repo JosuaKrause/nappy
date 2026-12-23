@@ -53,7 +53,7 @@ static func is_red(signals: TrafficSignals, junction: Vector2i, vertical: bool) 
 	return signals != null and signals.is_signalled(junction) \
 			and not signals.green_for(junction, vertical)
 
-## **The line a car holds at**, for something `distance` ahead of its centre it gives way at: a
+## **The line a car holds at**, for something `distance` ahead of its nose it gives way at: a
 ## setback short of it (`Tuning.CAR_STOP_LINE_SETBACK`), so the car stops a little before the paint
 ## or the box rather than on it. Not clamped: one already inside the setback is a negative room.
 static func stop_line(distance: float) -> float:

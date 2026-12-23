@@ -110,9 +110,9 @@ func _test_the_turn_constants_hold_their_relationships(t: TestRunner) -> void:
 		t.check(lateral <= Tuning.CAR_BRAKE,
 				"a car is never asked to corner harder than it can brake (%.0f against %.0f px/s²)"
 				% [lateral, Tuning.CAR_BRAKE])
-		t.check(tightest > Tuning.CAR_STRIKE_HALF_WIDTH,
+		t.check(tightest > TheCar.half_width(Vector2.DOWN),
 				"the tightest arc is wider than the body's own half width, so no turn is a pivot "
-				+ "(%.0f over %.0f)" % [tightest, Tuning.CAR_STRIKE_HALF_WIDTH])
+				+ "(%.0f over %.0f)" % [tightest, TheCar.half_width(Vector2.DOWN)])
 	t.check(Tuning.CAR_TURN_SPEED > Tuning.CAR_STRIKE_MIN_SPEED,
 			"a car taking a corner is still fast enough to be lethal, so a junction is not a safe "
 			+ "place to stand (%.0f over %.0f)"
@@ -255,7 +255,7 @@ func _test_a_half_turn_is_a_half_circle_on_the_ground(t: TestRunner) -> void:
 				% [what, furthest, CarTurn.about_face_reach(street, Lattices.game().ground_rule().drawn())])
 		# A car held `CAR_GAP_MIN` behind the landing has its nose `CAR_GAP_MIN - 26` from it: the lane keeps the rest of what the
 		# body sweeps free as well, and nothing more where the gap is enough.
-		var nose_gap := Tuning.CAR_GAP_MIN - Tuning.CAR_STRIKE_HALF_LENGTH
+		var nose_gap := TheCar.least_gap(Vector2.DOWN) - TheCar.half_length(Vector2.DOWN)
 		t.check(furthest <= nose_gap + arc.room_behind_landing() + 0.01
 				and arc.room_behind_landing() <= maxf(0.0, furthest - nose_gap) + 0.01,
 				"%s: sweeps %.1fpx back past the landing and the lane keeps %.1f free beyond the %.1f its gap leaves"
@@ -382,13 +382,13 @@ func _test_a_car_waits_for_the_lane_its_half_turn_lands_in(t: TestRunner) -> voi
 	# entry on the other lane. See `CarTurn.about_face()` — the semicircle moves the car across the
 	# carriageway and not along it.
 	var barrier := Lattices.across().start_px(_junction.y)
-	var rests_at := barrier - Tuning.CAR_STRIKE_HALF_LENGTH - CarTurn.about_face_reach(Lattices.up(), Lattices.game().ground_rule().drawn()) \
+	var rests_at := barrier - TheCar.half_length(Vector2.DOWN) - CarTurn.about_face_reach(Lattices.up(), Lattices.game().ground_rule().drawn()) \
 			- CarStrategy.TURN_ROOM_MARGIN
 	# A car stood on the landing, in the oncoming lane, held there by a figure standing just ahead of
 	# it: what stops a car in the game. The figure keeps its place until it is asked to go.
 	var blocker := _place_a_car(true, -1.0, -1, 0.0, rests_at)
 	var figure_at := Vector2(blocker.position.x,
-			rests_at - Tuning.CAR_STRIKE_HALF_LENGTH - CarStrategy.FIGURE_SETBACK - 2.0)
+			rests_at - TheCar.half_length(Vector2.DOWN) - CarStrategy.FIGURE_SETBACK - 2.0)
 	# Joined beside the lane and stepped into it on the second frame. It is built standing its ground
 	# (`stood_round`), so the separation pass keeps it in the lane whether or not it has moved.
 	var figure := _a_figure(figure_at + Vector2(6.0, 0.0))
@@ -488,7 +488,7 @@ func _lane_line(vertical: bool, direction: float) -> float:
 
 ## Whether the strike boxes of two cars overlap, each turned to its heading: the separating axis of two rectangles.
 func _bodies_cross(one: CrowdAgent, other: CrowdAgent) -> bool:
-	var half := Vector2(Tuning.CAR_STRIKE_HALF_LENGTH, Tuning.CAR_STRIKE_HALF_WIDTH)
+	var half := Vector2(TheCar.half_length(Vector2.DOWN), TheCar.half_width(Vector2.DOWN))
 	var between := other.position - one.position
 	for body: CrowdAgent in [one, other]:
 		var along := body.heading()
@@ -574,8 +574,8 @@ func _test_a_car_against_a_barrier_is_not_shunted_later(t: TestRunner) -> void:
 	# leader is then backed onto the follower by the same nudge the separation pass uses
 	# (`nudge_back()`), which leaves it a fraction of a car's length in front.
 	var follower := _place_a_car(true, 1.0, -1, 0.0, past_the_barrier + 40.0)
-	var leader := _place_a_car(true, 1.0, -1, 0.0, past_the_barrier + 40.0 + 4.0 * Tuning.CAR_GAP_MIN)
-	leader.nudge_back(4.0 * Tuning.CAR_GAP_MIN - 20.0)
+	var leader := _place_a_car(true, 1.0, -1, 0.0, past_the_barrier + 40.0 + 4.0 * TheCar.least_gap(Vector2.DOWN))
+	leader.nudge_back(4.0 * TheCar.least_gap(Vector2.DOWN) - 20.0)
 	for car: CrowdAgent in [follower, leader]:
 		car.crashed_into()
 	RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(follower.position))
@@ -595,7 +595,7 @@ func _test_a_car_against_a_barrier_is_not_shunted_later(t: TestRunner) -> void:
 		RunCity.crowd(_city).step(STEP)
 		worst = maxf(worst, was.distance_to(follower.position))
 		leader_went = leader.position.y - past_the_barrier
-	t.check(leader_went > Tuning.CAR_GAP_MIN,
+	t.check(leader_went > TheCar.least_gap(Vector2.DOWN),
 			"the leader drove clear of where a whole slide would have been legal (%.0fpx)"
 			% leader_went)
 	t.check(worst <= a_frames_travel,
@@ -669,7 +669,7 @@ func _test_a_queue_keeps_its_distance_behind_a_turning_car(t: TestRunner) -> voi
 	var leader := _place_a_car(true, 1.0)
 	var followers: Array[CrowdAgent] = []
 	for i in 2:
-		var follower := _place_a_car(true, 1.0, -1, float(i + 1) * Tuning.CAR_GAP_MIN * 1.6)
+		var follower := _place_a_car(true, 1.0, -1, float(i + 1) * TheCar.least_gap(Vector2.DOWN) * 1.6)
 		followers.append(follower)
 	var closest := INF
 	var worst_jump := 0.0
@@ -689,9 +689,9 @@ func _test_a_queue_keeps_its_distance_behind_a_turning_car(t: TestRunner) -> voi
 				if followers[i].lane_key() == followers[j].lane_key():
 					closest = minf(closest, followers[i].position.distance_to(followers[j].position))
 	t.check(turned, "the leader turned while the queue was behind it")
-	t.check(closest >= Tuning.CAR_STRIKE_HALF_LENGTH * 2.0,
+	t.check(closest >= TheCar.half_length(Vector2.DOWN) * 2.0,
 			"no two cars in the queue are inside each other (closest %.0fpx)" % closest)
-	t.check(worst_jump <= Tuning.CAR_GAP_MIN,
+	t.check(worst_jump <= TheCar.least_gap(Vector2.DOWN),
 			"and nobody is moved more than its own length in a frame (worst %.0fpx)" % worst_jump)
 	var moving := 0
 	for car in followers:
@@ -738,7 +738,7 @@ func _test_a_turn_merges_into_a_lane_without_resetting_it(t: TestRunner) -> void
 			booked = turner.turn_landing()
 			for i in 3:
 				queue.append(_place_a_car_in_lane(turner.turn_lane_key(),
-						booked - 150.0 - float(i) * Tuning.CAR_GAP_MIN * 1.6))
+						booked - 150.0 - float(i) * TheCar.least_gap(Vector2.DOWN) * 1.6))
 			break
 		RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(turner.position))
 		RunCity.crowd(_city).step(STEP)
@@ -766,7 +766,7 @@ func _test_a_turn_merges_into_a_lane_without_resetting_it(t: TestRunner) -> void
 			if follower:
 				var to_the_booking := turner.turn_landing() - follower.queue_position()
 				room_made = room_made or absf(follower.lane().gap_ahead() - to_the_booking) < 0.5
-				came_for_the_spot = came_for_the_spot or to_the_booking < Tuning.CAR_GAP_MIN * 2.0
+				came_for_the_spot = came_for_the_spot or to_the_booking < TheCar.least_gap(Vector2.DOWN) * 2.0
 		else:
 			landed = landed or turner.lane_key() == queue[0].lane_key()
 		for i in queue.size():
@@ -793,9 +793,9 @@ func _test_a_turn_merges_into_a_lane_without_resetting_it(t: TestRunner) -> void
 	var tightest := INF
 	for car in queue:
 		tightest = minf(tightest, absf(car.queue_position() - turner.queue_position()))
-	t.check(tightest >= Tuning.CAR_GAP_MIN - 1.0,
+	t.check(tightest >= TheCar.least_gap(Vector2.DOWN) - 1.0,
 			"and the car that joined ends up a full gap clear of everybody that was already there "
-			+ "(%.0fpx against %.0f)" % [tightest, Tuning.CAR_GAP_MIN])
+			+ "(%.0fpx against %.0f)" % [tightest, TheCar.least_gap(Vector2.DOWN)])
 
 ## Places a car in the lane `key` names, at `at` on that lane's own queue axis, through the entry
 ## `_place_a_car()` takes. The lane is one a turn has just booked a place in, which the placement
@@ -858,7 +858,7 @@ func _test_two_cars_arriving_together_do_not_share_the_box(t: TestRunner) -> voi
 		turned = turned or turner.is_turning()
 		closest = minf(closest, turner.position.distance_to(crossing.position))
 	t.check(turned, "the turning car took the box")
-	t.check(closest > Tuning.CAR_STRIKE_HALF_LENGTH + Tuning.CAR_STRIKE_HALF_WIDTH,
+	t.check(closest > TheCar.half_length(Vector2.DOWN) + TheCar.half_width(Vector2.DOWN),
 			"and the crossing car never got inside it (closest %.0fpx)" % closest)
 	t.check(turner.speed() > Tuning.CAR_STOPPED_SPEED
 			or crossing.speed() > Tuning.CAR_STOPPED_SPEED,
@@ -1023,8 +1023,8 @@ func _the_body_is_on_drivable_ground(car: CrowdAgent, over_the_kerb: bool) -> bo
 		for b in 3:
 			var across := lerpf(-1.0, 1.0, float(b) / 2.0)
 			var tile := _city.map().world_to_tile(car.position
-					+ forward * (along * Tuning.CAR_STRIKE_HALF_LENGTH)
-					+ side * (across * Tuning.CAR_STRIKE_HALF_WIDTH))
+					+ forward * (along * TheCar.half_length(Vector2.DOWN))
+					+ side * (across * TheCar.half_width(Vector2.DOWN)))
 			if _city.map().is_closed(tile) or _city.map().is_obstructed(tile) \
 					or _city.map().is_held_at(tile):
 				return false
