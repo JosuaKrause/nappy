@@ -59,6 +59,9 @@ class Light:
 		return lerpf(_at_first, 1.0, 1.0 - left / StreetLamps.LIT_BELOW_DAYLIGHT)
 
 var _out := OS.get_environment("LAMP_RIMS_OUT")
+## How far below the light's middle each man's foot stands, in world px (`LAMP_RIMS_FOOT`).
+var _below := OS.get_environment("LAMP_RIMS_FOOT").to_float() \
+		if OS.get_environment("LAMP_RIMS_FOOT") != "" else 6.0
 var _atlas := AtlasLibrary.new()
 var _daylight := CanvasModulate.new()
 var _lamps: Array[FixtureSprite] = []
@@ -137,8 +140,7 @@ func _stand_one(standing: Node2D, foot: Vector2) -> void:
 	add_child(pool)
 	_pools.append(pool)
 	var man := Node2D.new()
-	var below := OS.get_environment("LAMP_RIMS_FOOT")
-	man.position = middle + Vector2(0.0, 6.0 if below == "" else below.to_float())
+	man.position = middle + Vector2(0.0, _below)
 	var draw_him := func(canvas: CanvasItem) -> void:
 		Sprites.draw_standing(canvas, _atlas.region(MAN), Vector2.ZERO)
 	man.draw.connect(func() -> void: draw_him.call(man))
@@ -148,14 +150,14 @@ func _stand_one(standing: Node2D, foot: Vector2) -> void:
 	standing.add_child(man)
 
 func _lay_the_ground(row: int) -> void:
-	var layers: Array[String] = ["asphalt_base"]
+	var layers: Array[String] = ["asphalt"]
 	if GROUNDS[row] == "sidewalk":
-		layers = ["sidewalk_base"]
+		layers = ["sidewalk"]
 	if GROUNDS[row] == "crosswalk":
-		layers.append("crosswalk")
+		layers.append("crossing_up_a")
 	var page := _atlas.page_image(&"ground")
 	for layer in layers:
-		var picture := page.get_region(AtlasTable.baked().region_rect(StringName("tiles/layers/" + layer)))
+		var picture := page.get_region(AtlasTable.baked().region_rect(StringName(GroundKit.FOLDER + layer)))
 		var tile := Sprite2D.new()
 		tile.texture = ImageTexture.create_from_image(picture)
 		tile.centered = false
@@ -199,7 +201,7 @@ func _shot(light: Light, lit: bool, strength: float, file: String) -> Image:
 func _find_the_rims(bare: Image, full: Image) -> void:
 	for middle in _middles:
 		var solid := PackedVector2Array()
-		var box := Rect2i((middle - Vector2(34, 60)) * ZOOM + _origin(), Vector2(68, 78) * ZOOM) \
+		var box := Rect2i((middle + Vector2(-34, _below - 66)) * ZOOM + _origin(), Vector2(68, 78) * ZOOM) \
 				.intersection(Rect2i(Vector2i.ZERO, bare.get_size()))
 		for y in range(box.position.y, box.end.y):
 			for x in range(box.position.x, box.end.x):

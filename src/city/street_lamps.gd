@@ -4,7 +4,8 @@ extends RefCounted
 ## of them in one place. They are lit once less than `LIT_BELOW_DAYLIGHT` of the day's light is left and the
 ## city has power, so the last night's blackout and the whole escape have them dark *(inbox #2655 in
 ## silky-bison: "duing escape they're gonna be off due to the power outage"; PLAYTEST-119, "yes all lights
-## should go out")*. The ground light is weaker as a lamp comes on and grows as the day's light goes. The city hands this the day's
+## should go out")*. The
+## ground light is faint as a lamp comes on and grows as the day's light goes. The city hands this the day's
 ## light (`City.set_daylight()`), the blackout the power (`Blackout`), and whatever draws a lamp hears
 ## `glowing`.
 ##
@@ -18,7 +19,7 @@ extends RefCounted
 const LIT_BELOW_DAYLIGHT := 0.5
 ## **How strong the ground light is as a lamp comes on**, as a share of its strength at dusk, from which it
 ## grows evenly as the light goes. A pick, open to overturn.
-const GLOW_AT_FIRST := 0.6
+const GLOW_AT_FIRST := 0.35
 ## The steps the strength changes in, between nothing and full: a step is a few levels of color, too little
 ## to see, and nothing is told anything between two of them.
 const GLOW_STEPS := 32
