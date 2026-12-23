@@ -43,6 +43,11 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## **`events` and `men` are held like every other one.** They carry the whole catalogue, the checkpoint kit,
 ## the finale's crater and the policeman, the guard and the robber, and a day can stream any row drawn
 ## from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
+##
+## **The five pages of the vehicles that park are held on every day**, about 4.4 MB of texture in all: the delivery and
+## moving vans come from day 1, the repair van and the ice cream truck from day 2, and each comes on every day after its
+## first. The backing truck (from day 3, 0.3 MB) and the burnt-out cars (from act II, 0.4 MB) are the two an early day
+## cannot draw, and letting them go there would save under a megabyte on two or three days of the run.
 const RESIDENT_GROUPS: Array[StringName] = [
 	&"ui", &"stroller", &"buildings", &"street_kit", &"ground", &"decoration", &"crowd", &"events",
 	&"men", &"shadows",

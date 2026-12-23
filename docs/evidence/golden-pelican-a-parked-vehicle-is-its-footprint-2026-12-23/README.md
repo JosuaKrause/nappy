@@ -22,3 +22,11 @@ end to end and no two neighbors are the same. `ice-cream-seller-and-sewer-worker
 truck and the repair van beside each other, a picture every 50 ms (`CLIP=20 PLACES=across-upper
 ROWS=ice_cream_van,repair_van`), a picture that is the same as the last one joined to it.
 "Now" is 4d6b0c719ae4807095c622b847d96d41132ff10a, of refs/pull/2714/head; "before" is f3fd140db, as above.
+
+## The vehicles in a thought and in a badge
+
+`thoughts-and-badges-before-and-now.webp` is `tests/probes/golden_pelican_vehicle_marks_sheet.gd`, in the running game at
+its own size: the clouds of the two vehicles that raise a thought, the ice cream truck and the raid's van, laid by the
+game's own bubble, and a badge for each vehicle drawn by the game's own edge. No vehicle that parks has a badge in play;
+the edge is handed them here to be looked at.
+"Before" is f3fd140db, as above, and "now" the commit that adds the picture.

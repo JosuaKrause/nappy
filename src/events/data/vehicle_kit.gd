@@ -5,9 +5,9 @@ extends RefCounted
 ## it. The pictures are modelled, 25 px to a metre beside her (`art/illustrated/event-vehicles/`, their long shadows in
 ## `art/illustrated/long-shadows/`; `docs/GRAPHICS.md`, "The vehicles at real size").
 ##
-## **Data, with no scene and no choice**: the pictures are named and never loaded. A vehicle that parks is drawn from its
-## row where its event's body names it (`BodySpec.vehicles()`), and one that drives where its row says that the game draws
-## it (`driving_as()`). The others wait for the step of golden-pelican's plan that brings them to real size
+## **Data, with no scene and no choice**: the pictures are named and never loaded. A vehicle that stands is drawn from its
+## row where its event's body names it (`BodySpec.vehicles()`), its picture in a badge or a thought too
+## (`icon()`), and one that drives where its row says that the game draws it (`driving_as()`). The others wait for the step of golden-pelican's plan that brings them to real size
 ## (`docs/todo/2026-12-14-golden-pelican/plan.md`, section 8: J and K); until then their pages are loaded by nothing and
 ## the game draws what their event's look draws.
 ##

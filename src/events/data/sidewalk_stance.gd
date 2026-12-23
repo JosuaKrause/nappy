@@ -11,7 +11,8 @@ extends RefCounted
 ## - **on a street running up the screen** the middle of the body is on the middle of its sidewalk;
 ## - **on one running across** it stands low on its sidewalk, `CLEAR_OF_THE_CURB_PX` free in front of it on the upper
 ##   one and `CLEAR_OF_THE_ROOF_PX` on the lower one (inbox #2554 in fluffy-koala), and the rest behind it, up the
-##   screen, where its drawn body hides the strip and a vehicle's solid one takes it (`hidden_behind()`);
+##   screen: a vehicle's drawn body hides that strip and its solid one takes it (`hidden_behind()`), and the skip, which
+##   is no vehicle, leaves at most `BEHIND_PX` of it;
 ## - **never into a house behind it**: where that strip does not fit in front, none lies behind, and a body deeper than
 ##   its sidewalk is centered on it.
 ##
@@ -24,7 +25,7 @@ extends RefCounted
 
 ## How wide she is, and so the narrowest strip she fits through.
 const HER_WIDTH := 2.0 * Tuning.PLAYER_BODY_RADIUS
-## The widest strip that shuts her out, in whole px: what a parked vehicle leaves behind it.
+## The widest strip that shuts her out, in whole px: what the skip leaves behind it and the backing truck at its nose.
 const BEHIND_PX := HER_WIDTH - 1.0
 ## What a parked vehicle leaves free in front of it, down the screen, on a street running across: of the upper sidewalk
 ## toward the curb, and of the lower one toward the houses, whose roof reaches over their edge of it. A vehicle of any
@@ -154,9 +155,9 @@ func shuts_the_sidewalk() -> bool:
 ## **The lanes of its sidewalk whose line lies in a strip it leaves free that is narrower than she is**, as offsets
 ## across the street: lanes the crowd's walkers keep off beside it, so that they turn round where she has to. A lane
 ## whose line the body covers is not among them, since that is the body's own ground (`GroundShape.tiles_under()`).
-## On a street running across, a parked van leaves up to `BEHIND_PX` up the screen of it, and the lane in that strip is
-## shut: the one along the houses on the north sidewalk, the one at the curb on the south. A body that leaves a lane she
-## fits through (`EventDef.leaves_a_lane()`) shuts none.
+## On a street running across, a parked vehicle's solid body takes all that is up the screen of it (`hidden_behind()`), and
+## the lane in that strip is shut: the one along the houses on the upper sidewalk, the one at the curb on the lower. A body
+## that leaves a lane she fits through (`EventDef.leaves_a_lane()`) shuts none.
 func lanes_she_cannot_pass() -> Array[int]:
 	return _lanes_shut
 
