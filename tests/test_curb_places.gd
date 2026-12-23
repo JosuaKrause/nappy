@@ -24,7 +24,9 @@ func _places(map: CityMap, lights: TrafficSignals, how_many: int, within: float)
 func _test_the_first_ones_stand_beside_each_other_at_the_curb(t: TestRunner, map: CityMap, lights: TrafficSignals) -> void:
 	var curbs := CurbPlaces.new(map, lights)
 	var taken := _places(map, lights, 4, curbs.corner_px())
-	var stops := taken.map(func(place: int) -> float: return curbs.stop_before_the_curb(place))
+	var stops: Array[float] = []
+	for place in taken:
+		stops.append(curbs.stop_before_the_curb(place))
 	t.check(CurbPlaces.file_of(taken[0]) == 0 and CurbPlaces.file_of(taken[1]) == 1 and stops[0] == stops[1],
 			"the second one stands in the other lane, as near the curb as the first")
 	t.check(stops[2] == stops[3] and stops[2] > stops[0], "the next two stand behind them")
@@ -39,9 +41,9 @@ func _test_she_has_room_between_and_behind_them(t: TestRunner, map: CityMap, lig
 	var street := map.lattice().streets(true)
 	var main := map.main_road_corridor()
 	var curb_x := street.middle_px(main) - street.road_px() * 0.5
-	var lanes := [0, 1].map(func(lane: int) -> float:
-		return curb_x - CrowdLanes.walker_lane_centre(street, main, lane, street.sidewalk_lanes()))
-	for off: float in [lanes[0], lanes[1], (lanes[0] + lanes[1]) * 0.5]:
+	var by_the_wall := curb_x - CrowdLanes.walker_lane_centre(street, main, 0, street.sidewalk_lanes())
+	var by_the_curb := curb_x - CrowdLanes.walker_lane_centre(street, main, 1, street.sidewalk_lanes())
+	for off: float in [by_the_wall, by_the_curb, (by_the_wall + by_the_curb) * 0.5]:
 		for place in _places(map, lights, 4, curbs.corner_px()):
 			var stands := curbs.stop_before_the_curb(place)
 			t.check(absf(stands - off) >= Crowd.BUMP_RADIUS,
