@@ -1,2 +1,23 @@
-# lilac-raven — No route goes through an alley · 2026-12-23
+# lilac-raven — No route goes through an alley · 2026-12-22
 
+**The player's words** (inbox #2668 in fluffy-panda): "so going from yellow markings I just had a route that led my into a dead end which later I found out was trying to send me through an alley -- not sure if we should include alleys in regular routes though. I'm a bit undecided on that mostly if you exit an alley there is no obvious next direction to go"; and, told two ways (no alleys on regular routes, or alleys kept and marked), "yeah, let's take the alleys out of the route planning".
+
+**Built.** `CityMap.is_in_a_through_alley()` is the one question: walkable alley ground of an alley from one street to another, not a courtyard's archway. `RouteTree` refuses that ground to every search of a day's tree (branches, trunk, spur, and the nodes that count as arriving at a calm area), and `FinalePlanner` forbids those cells to both chains of the escape. So the yellow runs along streets alone and goes on at every corner. Alleys stay in the city as shortcuts and for the chalk marks, and every check of what can be reached counts them.
+
+**What it replaces.** A branch of the day's tree took an alley where the ground allowed it (the finer route grid, M69), and a street the route left halfway through an alley was marked to its end, since a street is marked whole (PLAYTEST-97). The same was decided for parks (rosy-swan).
+
+**What goes with it.**
+- A crossing alley (its two ends in different districts) is a wall on every day the region wall stands. There is no alley door, so the guard who stood alone at an alley's mouth (`checkpoint_post`), its thought and what only it reached are deleted. The player's "one guard in alleys on each end" (PLAYTEST-135) is about the wall's bodies at a walled alley's mouths, which stay; no recorded words ask for a guard in an alley by itself.
+- The robber and the mouse were refused an alley of the routes; no route has one, so they may stand in every alley.
+- On day 2 a pedestrian street that holds a route's end cell at both ends takes no seal, and the street is rightly open: a seal there would shut the way onto the park.
+- The morning neighbor's walk to the station is priced, a carriageway tile as `StationWay.ROAD_COST` (24) other tiles. On run seed 2, day 4, he walks three carriageway tiles although a way without one reaches the door, 76 tiles longer. The suite and the comment that said he never does so now state the price.
+
+**Picks, open to the player's overturn.**
+- The escape's two chains and the last night's way follow the rule too (the queue entry's proposal): the same yellow and the same complaint.
+- The generator's witness (`RouteTree.for_the_run()`) may still go through an alley. It draws nothing she sees, and keeping it out would move every city's hard blockers.
+
+**Rejected.** Alleys kept on routes and marked through: the player chose to take them out.
+
+**Not here.** A route that ends in a courtyard partway along a street is another case, settled on trial by breezy-dolphin (the yellow ends at a courtyard's archway).
+
+## Measured
