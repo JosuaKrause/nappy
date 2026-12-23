@@ -1433,9 +1433,10 @@ owed by an ordinary pursuer is `PURSUIT_MIN_NOTICE` seconds of visibly being clo
 whole contract and it runs on load.
 
 **And it stops at walls.** A chase is a straight line at whatever is chasing her (all but two, who
-walk the way to her round buildings where no clear line runs to her: day 13's task guard, set on her
+walk the way to her round buildings from the first, where no clear line runs to her: day 13's task guard, set on her
 from wherever he stands, `docs/EVENTS.md`, the resistance's trap; and the roadblock's posted guard,
-so turning a corner past his post is no way past him), and every step of it goes through
+so turning a corner past his post is no way past him; the others take a short one in her view once something shut has stopped them,
+`docs/EVENTS.md`, "A chase never stands running against something shut"), and every step of it goes through
 the one navigator every mover moves by (`Navigator.step()`): it is refused where it would enter
 ground a figure on foot may not stand on — a building, a precinct's post, a closure, a soft seal or
 a stationary body (`CityMap.passable()`) — sliding along whichever single axis is still open when

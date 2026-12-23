@@ -218,15 +218,15 @@
       ]
     },
     "buildings": [
-      {"lot":[109,42,10,12],"district":"residential","variant":2597239345,"height":3,"condition":"lived_in"},
-      {"lot":[92,60,10,12],"district":"residential","variant":2595083162,"height":3,"condition":"lived_in"},
-      {"lot":[109,60,10,12],"district":"residential","variant":2597239382,"height":2,"condition":"lived_in"},
+      {"lot":[109,42,10,12],"district":"residential","variant":2597239345,"height":6,"condition":"lived_in"},
+      {"lot":[92,60,10,12],"district":"residential","variant":2595083162,"height":6,"condition":"lived_in"},
+      {"lot":[109,60,10,12],"district":"residential","variant":2597239382,"height":4,"condition":"lived_in"},
       {"lot":[109,72,3,6],"district":"residential","variant":2597239413,"height":2,"condition":"lived_in"},
-      {"lot":[92,78,10,12],"district":"residential","variant":2595083222,"height":3,"condition":"lived_in"},
-      {"lot":[109,78,3,12],"district":"residential","variant":2597239442,"height":3,"condition":"lived_in"},
-      {"lot":[114,78,5,12],"district":"residential","variant":2597383190,"height":3,"condition":"lived_in"},
-      {"lot":[92,96,10,9],"district":"residential","variant":3724313276,"height":4,"condition":"lived_in"},
-      {"lot":[109,96,10,7],"district":"commercial","variant":2597239479,"height":2,"condition":"lived_in"}
+      {"lot":[92,78,10,12],"district":"residential","variant":2595083222,"height":6,"condition":"lived_in"},
+      {"lot":[109,78,3,12],"district":"residential","variant":2597239442,"height":6,"condition":"lived_in"},
+      {"lot":[114,78,5,12],"district":"residential","variant":2597383190,"height":6,"condition":"lived_in"},
+      {"lot":[92,96,10,9],"district":"residential","variant":3724313276,"height":6,"condition":"lived_in"},
+      {"lot":[109,96,10,7],"district":"commercial","variant":2597239479,"height":4,"condition":"lived_in"}
     ],
     "trees": [],
     "props": [],

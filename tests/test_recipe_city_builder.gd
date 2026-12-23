@@ -99,6 +99,7 @@ func _test_a_stretch_is_built_as_its_recipe_lists_it(t: TestRunner) -> void:
 		return
 	var map: CityMap = built.map
 	_test_the_stretch_is_the_only_ground(t, map, data)
+	_test_the_stretchs_parks_have_their_edges_laid(t, map)
 	_test_the_saved_layout_ignores_the_drafting_inputs(t, data)
 	_test_a_hand_edited_tile_survives_the_dawns_repaint(t, data)
 	_test_a_resized_lot_and_a_planted_tree_are_the_authors(t, data)
@@ -109,6 +110,19 @@ func _test_a_stretch_is_built_as_its_recipe_lists_it(t: TestRunner) -> void:
 	var strip := RecipeCityBuilder.build(Shipped.rows(), _with_a_one_row_lot(data))
 	t.check("\n".join(_errors(strip)).contains("1 rows deep"),
 			"a building one row deep is refused")
+
+## **The builder lays the calm areas' edges again after it has written the stretch's ground**, so a
+## whole-city rule of the scene is handed one object a park and none works it out again (`CityMap.calm_edge()`).
+func _test_the_stretchs_parks_have_their_edges_laid(t: TestRunner, map: CityMap) -> void:
+	var edges := map.witness_only()
+	var asked := 0
+	var laid := 0
+	for block: Vector2i in map.plans_by_block():
+		if map.layout_of(block).has_open_ground():
+			asked += 1
+			laid += 1 if is_same(map.calm_edge(block), map.calm_edge(block)) else 0
+	map.restore_edges(edges)
+	t.check(asked > 0 and laid == asked, "every one of the %d parks' edges is laid (%d)" % [asked, laid])
 
 ## The live map against the recipe's own lists, never against a generated city *(mossy-marmot,
 ## inbox #618, the player's choice: "Finish fully handcrafted layouts now")*: each stretch tile
@@ -239,7 +253,11 @@ func _test_a_resized_lot_and_a_planted_tree_are_the_authors(t: TestRunner,
 	var first: Dictionary = building.stretch.buildings[0]
 	first.lot[1] = int(first.lot[1]) + 1
 	first.lot[3] = int(first.lot[3]) - 1
-	first.height = int(first.height) + 1
+	var tall := int(first.height)
+	first.height = tall + 1
+	t.check(not _errors(RecipeCityBuilder.build(Shipped.rows(), building)).is_empty(),
+			"a wall that is no whole number of floors is refused")
+	first.height = tall + FrontGrid.FLOOR_TILES
 	var rebuilt := RecipeCityBuilder.build(Shipped.rows(), building)
 	var rebuilt_map: CityMap = rebuilt.map
 	t.check(_errors(rebuilt).is_empty()

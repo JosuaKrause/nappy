@@ -11,7 +11,7 @@
     "parent": "mother",
     "player": {"at":"start","facing":"east"},
     "task": {},
-    "posters": [{"at":[4848,1266],"kind":"rules"}],
+    "posters": [{"at":[4816,1266],"kind":"rules"}],
     "actors": [
       {"name":"walker_1","kind":"walker","at":[4554.21,1258],"direction":"east","speed":60.0558},
       {"name":"walker_2","kind":"walker","at":[4412.82,1310],"direction":"east","speed":56.8709},
@@ -110,13 +110,13 @@
       ]
     },
     "buildings": [
-      {"lot":[109,24,10,12],"district":"residential","variant":2597239308,"height":2,"condition":"lived_in"},
-      {"lot":[126,24,10,12],"district":"residential","variant":3791228600,"height":2,"condition":"lived_in"},
-      {"lot":[143,24,27,12],"district":"big_building","variant":3792558269,"height":4,"condition":"lived_in"},
-      {"lot":[109,42,10,12],"district":"residential","variant":2597239345,"height":3,"condition":"lived_in"},
-      {"lot":[126,42,10,12],"district":"residential","variant":3791228637,"height":2,"condition":"lived_in"},
-      {"lot":[143,42,16,7],"district":"courtyard","variant":3792558306,"height":2,"condition":"lived_in"},
-      {"lot":[160,42,10,7],"district":"residential","variant":3794714526,"height":2,"condition":"lived_in"}
+      {"lot":[109,24,10,12],"district":"residential","variant":2597239308,"height":4,"condition":"lived_in"},
+      {"lot":[126,24,10,12],"district":"residential","variant":3791228600,"height":4,"condition":"lived_in"},
+      {"lot":[143,24,27,12],"district":"big_building","variant":3792558269,"height":8,"condition":"lived_in"},
+      {"lot":[109,42,10,12],"district":"residential","variant":2597239345,"height":6,"condition":"lived_in"},
+      {"lot":[126,42,10,12],"district":"residential","variant":3791228637,"height":4,"condition":"lived_in"},
+      {"lot":[143,42,16,7],"district":"courtyard","variant":3792558306,"height":4,"condition":"lived_in"},
+      {"lot":[160,42,10,7],"district":"residential","variant":3794714526,"height":4,"condition":"lived_in"}
     ],
     "trees": [],
     "props": [

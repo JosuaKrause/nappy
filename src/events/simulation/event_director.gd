@@ -1577,7 +1577,7 @@ func _roll_interval() -> float:
 ## **The site is a direction and a check, not where the pursuer is created.** `EventManager` warns
 ## of it first (`EventsAhead._warn_down_her_heading()`, M226): its badge is up alone for its own
 ## `warned_for()`, pointing down the way this site lies from her, and it is then created just out
-## of sight that way on walkable ground (`PendingWarning.along_her_heading()`), its approach still to
+## of sight that way on walkable ground (`PendingWarning.kept_down_her_heading()`), its approach still to
 ## run. The lunge is still fired by **proximity** (`EventPursuit`).
 ##
 ## **This function only ever sites `charging_dog` on `Tuning.RUN_TAUGHT_DAY`.** Every day after,

@@ -116,7 +116,7 @@ static func assign(map: CityMap, rng: RandomNumberGenerator) -> void:
 ## other, decided the same way a segment's is.
 static func _union_atoms(map: CityMap, dsu: _DSU) -> void:
 	for area in ClosurePlanner.calm_areas(map):
-		_union_touch_points(map, area.rect, dsu)
+		_union_touch_points(map, area.rect, map.calm_edge(area.block).frontage(), dsu)
 	# A commercial square is the same shape of problem a calm area is — open, non-street ground
 	# that can border more than one street — and is not itself calm, so `ClosurePlanner.calm_areas`
 	# never offers it. A square touching two streets the growth put in different regions is exactly
@@ -124,7 +124,7 @@ static func _union_atoms(map: CityMap, dsu: _DSU) -> void:
 	# mouth placement (see `ground_region_of`) stops a walk that never sets foot on the segment the
 	# wall actually stands on.
 	for rect in map.square_lots():
-		_union_touch_points(map, rect, dsu)
+		_union_touch_points(map, rect, _ground_beside(map, rect), dsu)
 	var home := ClosurePlanner.home_street(map)
 	if home:
 		dsu.union(StreetNetwork.node_of(home.a), StreetNetwork.node_of(home.b))
@@ -133,17 +133,30 @@ static func _union_atoms(map: CityMap, dsu: _DSU) -> void:
 		for i in range(1, junctions.size()):
 			dsu.union(StreetNetwork.node_of(junctions[0]), StreetNetwork.node_of(junctions[i]))
 
-## Unions every junction `_area_touch_points(map, rect)` finds into one atom — a calm area's or a
-## commercial square's own rect.
-static func _union_touch_points(map: CityMap, rect: Rect2i, dsu: _DSU) -> void:
+## Unions every junction `_area_touch_points()` finds into one atom — a calm area's or a commercial
+## square's: its rect, and the walkable ground beside it that the walk starts on.
+static func _union_touch_points(map: CityMap, rect: Rect2i, beside: Array[Vector2i],
+		dsu: _DSU) -> void:
 	var first := -1
-	for pair: Array in _area_touch_points(map, rect):
+	for pair: Array in _area_touch_points(map, rect, beside):
 		for junction: Vector2i in pair:
 			var node := StreetNetwork.node_of(junction)
 			if first < 0:
 				first = node
 			else:
 				dsu.union(first, node)
+
+## The walkable ground next to a tile of `rect` and outside it, in the reading order of the tiles it
+## is next to: where the walk from a commercial square starts. A calm area's is its edge's
+## (`CalmEdge.frontage()`); a square has no edge.
+static func _ground_beside(map: CityMap, rect: Rect2i) -> Array[Vector2i]:
+	var visited := {}
+	for tile in map.rect_tiles(rect):
+		visited[tile] = true
+	var found: Array[Vector2i] = []
+	for tile in map.rect_tiles(rect):
+		ClosurePlanner._queue_walkable_neighbours(map, tile, visited, found)
+	return found
 
 ## Every segment `area`'s own walkable buffer touches, real or not, as `[junction, junction]`
 ## pairs to union — `ClosurePlanner.calm_areas().access` is not enough on its own.
@@ -160,19 +173,19 @@ static func _union_touch_points(map: CityMap, rect: Rect2i, dsu: _DSU) -> void:
 ## boundary segment was ever placed to guard, because neither dead end is a real segment
 ## `boundary_segments()` can even see.
 ##
-## Same walk `_access_segments` uses — flood the area's own tiles outward through non-street
-## ground — except every segment the walk meets is recorded (its own two junctions, to union
+## Same walk `_access_segments` uses — flood outward through non-street ground from `beside`, the
+## walkable ground next to the area — except every segment the walk meets is recorded (its own two junctions, to union
 ## together) and only a **real** one stops the walk in that direction; an absent one is walked
 ## through, the same as `_access_segments` does, so a stub two dead ends deep is still covered.
-static func _area_touch_points(map: CityMap, rect: Rect2i) -> Array:
+static func _area_touch_points(map: CityMap, rect: Rect2i, beside: Array[Vector2i]) -> Array:
 	var found: Array = []
 	var seen_keys := {}
 	var visited := {}
 	for tile in map.rect_tiles(rect):
 		visited[tile] = true
-	var queue: Array[Vector2i] = []
-	for tile in map.rect_tiles(rect):
-		ClosurePlanner._queue_walkable_neighbours(map, tile, visited, queue)
+	var queue: Array[Vector2i] = beside.duplicate()
+	for tile in queue:
+		visited[tile] = true
 	var head := 0
 	while head < queue.size():
 		var tile: Vector2i = queue[head]

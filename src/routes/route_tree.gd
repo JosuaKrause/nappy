@@ -491,23 +491,15 @@ func _grow_a_branch(map: CityMap, area: ClosurePlanner.CalmArea, rng: RandomNumb
 func _is_no_route(path: Array[int]) -> bool:
 	return path.is_empty() or (path.size() == 1 and _home.has(path[0]))
 
-## The nodes that count as having arrived at a calm area: every node that borders the area's own
-## calm ground from outside it. Found by walking the area's own tiles rather than by reasoning
-## about the lot — a park's every frontage tile is a way in and a courtyard's is the one tile its
-## archway lands on, and neither needs a special case here because the tiles already say so. A
-## through-alley beside the area is no way in for a route (`_is_a_barred_alley()`).
+## The nodes that count as having arrived at a calm area: every node on the ground that touches it
+## (`CalmEdge.frontage()`), so a park's every frontage tile is one and a court's is where its archway
+## lands. A through-alley beside the area is no way in for a route (`_is_a_barred_alley()`).
 func _access_nodes(map: CityMap, area: ClosurePlanner.CalmArea) -> Array[int]:
 	var found := {}
-	for tile in _rect_tiles(area.rect):
-		if not Tile.is_calm(map.tile_at(tile)):
-			continue
-		for offset in _NEIGHBOUR_OFFSETS:
-			var neighbour := tile + offset
-			if area.rect.has_point(neighbour):
-				continue
-			var node := _grid.node_at(neighbour)
-			if node >= 0 and not _is_a_barred_alley(neighbour):
-				found[node] = true
+	for tile in map.calm_edge(area.block).frontage():
+		var node := _grid.node_at(tile)
+		if node >= 0 and not _is_a_barred_alley(tile):
+			found[node] = true
 	var result: Array[int] = []
 	for node: int in found:
 		result.append(node)
@@ -592,7 +584,7 @@ func _bars_for(map: CityMap, area: ClosurePlanner.CalmArea) -> AreaBars:
 	for tile in _rect_tiles(area.rect):
 		if Tile.is_calm(map.tile_at(tile)):
 			_put_node_of(tile, bars.ground)
-	var edge := CalmEdge.of(map, area.rect)
+	var edge := map.calm_edge(area.block)
 	for cell in edge.cells():
 		for tile in _rect_tiles(map.route_cells().rect_of(cell)):
 			_put_node_of(tile, bars.streets)
