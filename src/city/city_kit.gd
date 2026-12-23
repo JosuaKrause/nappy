@@ -47,26 +47,33 @@ enum Goods { BREAD, GROCER, CAFE, PHARMACY, SIGNS }
 ## How a shop stands: open under its awning or under a board with lamps, shut behind its shutters, boarded up.
 enum Trade { AWNING, BOARD, SHUT, BOARDED }
 ## What a window shows. **Which two are one room with its lamp on and off, and what kind of room it is, is
-## `WindowRooms`'**; `_OTHER` is the second window of a room two bays wide, `_MIRRORED` the room the other way round.
-## The ones up to `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a
-## ground floor; the neighbor's sealed one and the tall ones, from `TALL_LIT` on, stand on upper floors alone. The two under the
-## ledge are for a burnt house's top floor, which on a house of one floor is the ground floor: their soot is
-## so low that it ends on the ledge, where the others' would stand on the roof behind it.
+## `WindowRooms`'**; a name says what of the room one sees, and `_MIRRORED` is the room the other way round. The
+## ones up to `BURNT_UNDER_THE_LEDGE` have a second picture behind the bars of a ground floor; the neighbor's
+## sealed one and the tall ones, which come last, from `TALL_LIT_LIVING_SOFA` on, stand on upper floors alone. The
+## two under the ledge are for a burnt house's top floor, which on a house of one floor is the ground floor: their
+## soot is so low that it ends on the ledge, where the others' would stand on the roof behind it.
 enum WindowLook {
-	LIT_KITCHEN, DARK_KITCHEN, LIT_KITCHEN_MIRRORED, DARK_KITCHEN_MIRRORED, LIT_KITCHEN_TABLE, DARK_KITCHEN_TABLE,
-	LIT_KITCHEN_TABLE_MIRRORED, DARK_KITCHEN_TABLE_MIRRORED, LIT_BATHROOM, DARK_BATHROOM, LIT_BATHROOM_MIRRORED,
-	DARK_BATHROOM_MIRRORED, LIT_BATHROOM_TUB, DARK_BATHROOM_TUB, LIT_BATHROOM_TUB_MIRRORED,
-	DARK_BATHROOM_TUB_MIRRORED, LIT_LIVING, DARK_LIVING, LIT_LIVING_OTHER, DARK_LIVING_OTHER, LIT_LIVING_MIRRORED,
-	DARK_LIVING_MIRRORED, LIT_LIVING_OTHER_MIRRORED, DARK_LIVING_OTHER_MIRRORED, LIT_LOUNGE, DARK_LOUNGE,
-	LIT_LOUNGE_OTHER, DARK_LOUNGE_OTHER, LIT_LOUNGE_MIRRORED, DARK_LOUNGE_MIRRORED, LIT_LOUNGE_OTHER_MIRRORED,
-	DARK_LOUNGE_OTHER_MIRRORED, LIT_BEDROOM, DARK_BEDROOM, LIT_BEDROOM_OTHER, DARK_BEDROOM_OTHER,
-	LIT_BEDROOM_MIRRORED, DARK_BEDROOM_MIRRORED, LIT_BEDROOM_OTHER_MIRRORED, DARK_BEDROOM_OTHER_MIRRORED,
-	LIT_BEDROOM_SMALL, DARK_BEDROOM_SMALL, LIT_BEDROOM_SMALL_MIRRORED, DARK_BEDROOM_SMALL_MIRRORED, LIT_STUDY,
-	DARK_STUDY, LIT_STUDY_MIRRORED, DARK_STUDY_MIRRORED,
+	LIT_KITCHEN_DOOR, DARK_KITCHEN_DOOR, LIT_KITCHEN_DOOR_MIRRORED, DARK_KITCHEN_DOOR_MIRRORED, LIT_KITCHEN_TABLE,
+	DARK_KITCHEN_TABLE, LIT_KITCHEN_TABLE_MIRRORED, DARK_KITCHEN_TABLE_MIRRORED, LIT_KITCHEN_REFRIGERATOR,
+	DARK_KITCHEN_REFRIGERATOR, LIT_KITCHEN_REFRIGERATOR_MIRRORED, DARK_KITCHEN_REFRIGERATOR_MIRRORED,
+	LIT_KITCHEN_STOVE, DARK_KITCHEN_STOVE, LIT_KITCHEN_STOVE_MIRRORED, DARK_KITCHEN_STOVE_MIRRORED,
+	LIT_BATHROOM_DOOR, DARK_BATHROOM_DOOR, LIT_BATHROOM_DOOR_MIRRORED, DARK_BATHROOM_DOOR_MIRRORED,
+	LIT_BATHROOM_TOWELS, DARK_BATHROOM_TOWELS, LIT_BATHROOM_TOWELS_MIRRORED, DARK_BATHROOM_TOWELS_MIRRORED,
+	LIT_BATHROOM_SINK, DARK_BATHROOM_SINK, LIT_BATHROOM_SINK_MIRRORED, DARK_BATHROOM_SINK_MIRRORED,
+	LIT_LIVING_SOFA, DARK_LIVING_SOFA, LIT_LIVING_SOFA_MIRRORED, DARK_LIVING_SOFA_MIRRORED, LIT_LIVING_DOOR,
+	DARK_LIVING_DOOR, LIT_LIVING_DOOR_MIRRORED, DARK_LIVING_DOOR_MIRRORED, LIT_LIVING_SHELVES, DARK_LIVING_SHELVES,
+	LIT_LIVING_SHELVES_MIRRORED, DARK_LIVING_SHELVES_MIRRORED, LIT_LIVING_CHEST, DARK_LIVING_CHEST,
+	LIT_LIVING_CHEST_MIRRORED, DARK_LIVING_CHEST_MIRRORED, LIT_BEDROOM_DRAWERS, DARK_BEDROOM_DRAWERS,
+	LIT_BEDROOM_DRAWERS_MIRRORED, DARK_BEDROOM_DRAWERS_MIRRORED, LIT_BEDROOM_BED, DARK_BEDROOM_BED,
+	LIT_BEDROOM_BED_MIRRORED, DARK_BEDROOM_BED_MIRRORED, LIT_BEDROOM_MIRROR, DARK_BEDROOM_MIRROR,
+	LIT_BEDROOM_MIRROR_MIRRORED, DARK_BEDROOM_MIRROR_MIRRORED, LIT_BEDROOM_PILLOWS, DARK_BEDROOM_PILLOWS,
+	LIT_BEDROOM_PILLOWS_MIRRORED, DARK_BEDROOM_PILLOWS_MIRRORED,
 	LIT_BLIND, DARK_BLIND, LIT_CAT, DARK_CAT, LIT_DRAWN, DARK_DRAWN, LIT_FLOWERS, DARK_FLOWERS, LIT_SHUTTERS,
 	DARK_SHUTTERS, LIT_COOLER, DARK_COOLER,
 	BOARDED, BROKEN, BURNT, BURNT_UNDER_THE_LEDGE, SEALED,
-	TALL_LIT, TALL_DARK, TALL_LIT_OTHER, TALL_DARK_OTHER, TALL_BURNT, TALL_BURNT_UNDER_THE_LEDGE,
+	TALL_LIT_LIVING_SOFA, TALL_DARK_LIVING_SOFA, TALL_LIT_LIVING_DOOR, TALL_DARK_LIVING_DOOR,
+	TALL_LIT_BEDROOM_DRAWERS, TALL_DARK_BEDROOM_DRAWERS, TALL_LIT_BEDROOM_BED, TALL_DARK_BEDROOM_BED, TALL_BURNT,
+	TALL_BURNT_UNDER_THE_LEDGE,
 }
 ## The cage a ground floor's bars are round a cooling machine: a box of bars at the window's foot under flat ones, a
 ## screen of mesh with a box of it at the foot in the west, bars that belly out at the foot, a box at the window's
@@ -211,37 +218,52 @@ const _TRADES: Dictionary[Trade, String] = {
 	Trade.AWNING: "", Trade.BOARD: "_board", Trade.SHUT: "_shut", Trade.BOARDED: "_boarded",
 }
 const _WINDOWS: Dictionary[WindowLook, String] = {
-	WindowLook.LIT_KITCHEN: "lit_kitchen", WindowLook.DARK_KITCHEN: "dark_kitchen",
-	WindowLook.LIT_KITCHEN_MIRRORED: "lit_kitchen_mirrored",
-	WindowLook.DARK_KITCHEN_MIRRORED: "dark_kitchen_mirrored", WindowLook.LIT_KITCHEN_TABLE: "lit_kitchen_table",
-	WindowLook.DARK_KITCHEN_TABLE: "dark_kitchen_table",
+	WindowLook.LIT_KITCHEN_DOOR: "lit_kitchen_door", WindowLook.DARK_KITCHEN_DOOR: "dark_kitchen_door",
+	WindowLook.LIT_KITCHEN_DOOR_MIRRORED: "lit_kitchen_door_mirrored",
+	WindowLook.DARK_KITCHEN_DOOR_MIRRORED: "dark_kitchen_door_mirrored",
+	WindowLook.LIT_KITCHEN_TABLE: "lit_kitchen_table", WindowLook.DARK_KITCHEN_TABLE: "dark_kitchen_table",
 	WindowLook.LIT_KITCHEN_TABLE_MIRRORED: "lit_kitchen_table_mirrored",
-	WindowLook.DARK_KITCHEN_TABLE_MIRRORED: "dark_kitchen_table_mirrored", WindowLook.LIT_BATHROOM: "lit_bathroom",
-	WindowLook.DARK_BATHROOM: "dark_bathroom", WindowLook.LIT_BATHROOM_MIRRORED: "lit_bathroom_mirrored",
-	WindowLook.DARK_BATHROOM_MIRRORED: "dark_bathroom_mirrored", WindowLook.LIT_BATHROOM_TUB: "lit_bathroom_tub",
-	WindowLook.DARK_BATHROOM_TUB: "dark_bathroom_tub",
-	WindowLook.LIT_BATHROOM_TUB_MIRRORED: "lit_bathroom_tub_mirrored",
-	WindowLook.DARK_BATHROOM_TUB_MIRRORED: "dark_bathroom_tub_mirrored", WindowLook.LIT_LIVING: "lit_living",
-	WindowLook.DARK_LIVING: "dark_living", WindowLook.LIT_LIVING_OTHER: "lit_living_other",
-	WindowLook.DARK_LIVING_OTHER: "dark_living_other", WindowLook.LIT_LIVING_MIRRORED: "lit_living_mirrored",
-	WindowLook.DARK_LIVING_MIRRORED: "dark_living_mirrored",
-	WindowLook.LIT_LIVING_OTHER_MIRRORED: "lit_living_other_mirrored",
-	WindowLook.DARK_LIVING_OTHER_MIRRORED: "dark_living_other_mirrored", WindowLook.LIT_LOUNGE: "lit_lounge",
-	WindowLook.DARK_LOUNGE: "dark_lounge", WindowLook.LIT_LOUNGE_OTHER: "lit_lounge_other",
-	WindowLook.DARK_LOUNGE_OTHER: "dark_lounge_other", WindowLook.LIT_LOUNGE_MIRRORED: "lit_lounge_mirrored",
-	WindowLook.DARK_LOUNGE_MIRRORED: "dark_lounge_mirrored",
-	WindowLook.LIT_LOUNGE_OTHER_MIRRORED: "lit_lounge_other_mirrored",
-	WindowLook.DARK_LOUNGE_OTHER_MIRRORED: "dark_lounge_other_mirrored", WindowLook.LIT_BEDROOM: "lit_bedroom",
-	WindowLook.DARK_BEDROOM: "dark_bedroom", WindowLook.LIT_BEDROOM_OTHER: "lit_bedroom_other",
-	WindowLook.DARK_BEDROOM_OTHER: "dark_bedroom_other", WindowLook.LIT_BEDROOM_MIRRORED: "lit_bedroom_mirrored",
-	WindowLook.DARK_BEDROOM_MIRRORED: "dark_bedroom_mirrored",
-	WindowLook.LIT_BEDROOM_OTHER_MIRRORED: "lit_bedroom_other_mirrored",
-	WindowLook.DARK_BEDROOM_OTHER_MIRRORED: "dark_bedroom_other_mirrored",
-	WindowLook.LIT_BEDROOM_SMALL: "lit_bedroom_small", WindowLook.DARK_BEDROOM_SMALL: "dark_bedroom_small",
-	WindowLook.LIT_BEDROOM_SMALL_MIRRORED: "lit_bedroom_small_mirrored",
-	WindowLook.DARK_BEDROOM_SMALL_MIRRORED: "dark_bedroom_small_mirrored", WindowLook.LIT_STUDY: "lit_study",
-	WindowLook.DARK_STUDY: "dark_study", WindowLook.LIT_STUDY_MIRRORED: "lit_study_mirrored",
-	WindowLook.DARK_STUDY_MIRRORED: "dark_study_mirrored",
+	WindowLook.DARK_KITCHEN_TABLE_MIRRORED: "dark_kitchen_table_mirrored",
+	WindowLook.LIT_KITCHEN_REFRIGERATOR: "lit_kitchen_refrigerator",
+	WindowLook.DARK_KITCHEN_REFRIGERATOR: "dark_kitchen_refrigerator",
+	WindowLook.LIT_KITCHEN_REFRIGERATOR_MIRRORED: "lit_kitchen_refrigerator_mirrored",
+	WindowLook.DARK_KITCHEN_REFRIGERATOR_MIRRORED: "dark_kitchen_refrigerator_mirrored",
+	WindowLook.LIT_KITCHEN_STOVE: "lit_kitchen_stove", WindowLook.DARK_KITCHEN_STOVE: "dark_kitchen_stove",
+	WindowLook.LIT_KITCHEN_STOVE_MIRRORED: "lit_kitchen_stove_mirrored",
+	WindowLook.DARK_KITCHEN_STOVE_MIRRORED: "dark_kitchen_stove_mirrored",
+	WindowLook.LIT_BATHROOM_DOOR: "lit_bathroom_door", WindowLook.DARK_BATHROOM_DOOR: "dark_bathroom_door",
+	WindowLook.LIT_BATHROOM_DOOR_MIRRORED: "lit_bathroom_door_mirrored",
+	WindowLook.DARK_BATHROOM_DOOR_MIRRORED: "dark_bathroom_door_mirrored",
+	WindowLook.LIT_BATHROOM_TOWELS: "lit_bathroom_towels", WindowLook.DARK_BATHROOM_TOWELS: "dark_bathroom_towels",
+	WindowLook.LIT_BATHROOM_TOWELS_MIRRORED: "lit_bathroom_towels_mirrored",
+	WindowLook.DARK_BATHROOM_TOWELS_MIRRORED: "dark_bathroom_towels_mirrored",
+	WindowLook.LIT_BATHROOM_SINK: "lit_bathroom_sink", WindowLook.DARK_BATHROOM_SINK: "dark_bathroom_sink",
+	WindowLook.LIT_BATHROOM_SINK_MIRRORED: "lit_bathroom_sink_mirrored",
+	WindowLook.DARK_BATHROOM_SINK_MIRRORED: "dark_bathroom_sink_mirrored",
+	WindowLook.LIT_LIVING_SOFA: "lit_living_sofa", WindowLook.DARK_LIVING_SOFA: "dark_living_sofa",
+	WindowLook.LIT_LIVING_SOFA_MIRRORED: "lit_living_sofa_mirrored",
+	WindowLook.DARK_LIVING_SOFA_MIRRORED: "dark_living_sofa_mirrored",
+	WindowLook.LIT_LIVING_DOOR: "lit_living_door", WindowLook.DARK_LIVING_DOOR: "dark_living_door",
+	WindowLook.LIT_LIVING_DOOR_MIRRORED: "lit_living_door_mirrored",
+	WindowLook.DARK_LIVING_DOOR_MIRRORED: "dark_living_door_mirrored",
+	WindowLook.LIT_LIVING_SHELVES: "lit_living_shelves", WindowLook.DARK_LIVING_SHELVES: "dark_living_shelves",
+	WindowLook.LIT_LIVING_SHELVES_MIRRORED: "lit_living_shelves_mirrored",
+	WindowLook.DARK_LIVING_SHELVES_MIRRORED: "dark_living_shelves_mirrored",
+	WindowLook.LIT_LIVING_CHEST: "lit_living_chest", WindowLook.DARK_LIVING_CHEST: "dark_living_chest",
+	WindowLook.LIT_LIVING_CHEST_MIRRORED: "lit_living_chest_mirrored",
+	WindowLook.DARK_LIVING_CHEST_MIRRORED: "dark_living_chest_mirrored",
+	WindowLook.LIT_BEDROOM_DRAWERS: "lit_bedroom_drawers", WindowLook.DARK_BEDROOM_DRAWERS: "dark_bedroom_drawers",
+	WindowLook.LIT_BEDROOM_DRAWERS_MIRRORED: "lit_bedroom_drawers_mirrored",
+	WindowLook.DARK_BEDROOM_DRAWERS_MIRRORED: "dark_bedroom_drawers_mirrored",
+	WindowLook.LIT_BEDROOM_BED: "lit_bedroom_bed", WindowLook.DARK_BEDROOM_BED: "dark_bedroom_bed",
+	WindowLook.LIT_BEDROOM_BED_MIRRORED: "lit_bedroom_bed_mirrored",
+	WindowLook.DARK_BEDROOM_BED_MIRRORED: "dark_bedroom_bed_mirrored",
+	WindowLook.LIT_BEDROOM_MIRROR: "lit_bedroom_mirror", WindowLook.DARK_BEDROOM_MIRROR: "dark_bedroom_mirror",
+	WindowLook.LIT_BEDROOM_MIRROR_MIRRORED: "lit_bedroom_mirror_mirrored",
+	WindowLook.DARK_BEDROOM_MIRROR_MIRRORED: "dark_bedroom_mirror_mirrored",
+	WindowLook.LIT_BEDROOM_PILLOWS: "lit_bedroom_pillows", WindowLook.DARK_BEDROOM_PILLOWS: "dark_bedroom_pillows",
+	WindowLook.LIT_BEDROOM_PILLOWS_MIRRORED: "lit_bedroom_pillows_mirrored",
+	WindowLook.DARK_BEDROOM_PILLOWS_MIRRORED: "dark_bedroom_pillows_mirrored",
 	WindowLook.LIT_BLIND: "lit_blind", WindowLook.DARK_BLIND: "dark_blind", WindowLook.LIT_CAT: "lit_cat",
 	WindowLook.DARK_CAT: "dark_cat", WindowLook.LIT_DRAWN: "lit_drawn", WindowLook.DARK_DRAWN: "dark_drawn",
 	WindowLook.LIT_FLOWERS: "lit_flowers", WindowLook.DARK_FLOWERS: "dark_flowers",
@@ -249,9 +271,15 @@ const _WINDOWS: Dictionary[WindowLook, String] = {
 	WindowLook.LIT_COOLER: "lit_cooler", WindowLook.DARK_COOLER: "dark_cooler",
 	WindowLook.BOARDED: "boarded", WindowLook.BROKEN: "broken", WindowLook.BURNT: "burnt",
 	WindowLook.BURNT_UNDER_THE_LEDGE: "burnt_top", WindowLook.SEALED: "sealed",
-	WindowLook.TALL_LIT: "tall_lit", WindowLook.TALL_DARK: "tall_dark",
-	WindowLook.TALL_LIT_OTHER: "tall_lit_other", WindowLook.TALL_DARK_OTHER: "tall_dark_other",
-	WindowLook.TALL_BURNT: "tall_burnt", WindowLook.TALL_BURNT_UNDER_THE_LEDGE: "tall_burnt_top",
+	WindowLook.TALL_LIT_LIVING_SOFA: "tall_lit_living_sofa",
+	WindowLook.TALL_DARK_LIVING_SOFA: "tall_dark_living_sofa",
+	WindowLook.TALL_LIT_LIVING_DOOR: "tall_lit_living_door",
+	WindowLook.TALL_DARK_LIVING_DOOR: "tall_dark_living_door",
+	WindowLook.TALL_LIT_BEDROOM_DRAWERS: "tall_lit_bedroom_drawers",
+	WindowLook.TALL_DARK_BEDROOM_DRAWERS: "tall_dark_bedroom_drawers",
+	WindowLook.TALL_LIT_BEDROOM_BED: "tall_lit_bedroom_bed",
+	WindowLook.TALL_DARK_BEDROOM_BED: "tall_dark_bedroom_bed", WindowLook.TALL_BURNT: "tall_burnt",
+	WindowLook.TALL_BURNT_UNDER_THE_LEDGE: "tall_burnt_top",
 }
 const _CAGES: Dictionary[Cage, String] = {
 	Cage.BOX: "box", Cage.MESH: "mesh", Cage.BELLY: "belly", Cage.TOP: "top", Cage.WHITE: "white",
@@ -366,7 +394,7 @@ static func stands_behind_an_escape(look: WindowLook) -> bool:
 			and look not in [WindowLook.DARK_FLOWERS, WindowLook.LIT_FLOWERS]
 
 static func _is_tall(look: WindowLook) -> bool:
-	return look >= WindowLook.TALL_LIT
+	return look >= WindowLook.TALL_LIT_LIVING_SOFA
 
 # ------------------------------------------------------------------ on the wall ---
 

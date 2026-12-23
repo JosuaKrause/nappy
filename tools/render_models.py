@@ -254,24 +254,27 @@ CARVED_STONE = "sandy-penguin-carved-stone-on-public-buildings-2026-12-22"
 SIGNS = ("sprout", "two_birds", "closed_eye")
 SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
 COVERED = ("dark_cat", "dark_flowers", "lit_blind", "lit_shutters")
-# The other light of those covered windows, and the shutters and the drawn curtains in the dark, as the same model as their
-# lit pictures.
+# The other light of those covered windows, and the shutters and the drawn curtains in the dark, as the same model as
+# their lit pictures.
 MORE_COVERED = ("dark_blind", "dark_shutters", "dark_drawn", "lit_cat", "lit_drawn", "lit_flowers")
-# The rooms, each modelled whole: those of a bay and those of two, whose second window is `_other`, both ways round.
-HOMES = (
-    *("kitchen", "kitchen_table", "bathroom", "bathroom_tub", "bedroom_small", "study"),
-    *(f"{room}{which}" for room in ("living", "lounge", "bedroom") for which in ("", "_other")),
+# What one sees of the four rooms through their windows, each room both ways round.
+VIEWS = (
+    *(f"kitchen_{seen}" for seen in ("door", "table", "refrigerator", "stove")),
+    *(f"bathroom_{seen}" for seen in ("door", "towels", "sink")),
+    *(f"living_{seen}" for seen in ("sofa", "door", "shelves", "chest")),
+    *(f"bedroom_{seen}" for seen in ("drawers", "bed", "mirror", "pillows")),
 )
+TALL_VIEWS = ("living_sofa", "living_door", "bedroom_drawers", "bedroom_bed")
 MORE_WINDOWS = (
     *(f"window_{room}{bars}" for room in MORE_COVERED for bars in ("", "_bars")),
     *(
-        f"window_{light}_{room}{way}{bars}"
-        for room in HOMES
+        f"window_{light}_{view}{way}{bars}"
+        for view in VIEWS
         for way in ("", "_mirrored")
         for light in ("lit", "dark")
         for bars in ("", "_bars")
     ),
-    *(f"window_tall_{light}{which}" for light in ("lit", "dark") for which in ("", "_other")),
+    *(f"window_tall_{light}_{view}" for view in TALL_VIEWS for light in ("lit", "dark")),
 )
 # The windows with a cooling machine, bare for an upper floor and in each cage of a ground floor, and the machine that
 # goes through the wall.

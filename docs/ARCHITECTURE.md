@@ -163,9 +163,9 @@ src/
 	                      and hands it to every building, and no other reader of a front needs it
 	city_kit.gd           the modelled parts of a front (`CityKit`): each part's picture, ground point,
 	                      bays, openings and places for a sheet or a sign; no building reads it yet
-	window_rooms.gd       the rooms behind a house's windows (`WindowRooms`): the kinds, each kind's looks as
-	                      the kit's lit and dark picture, and how strongly a kind keeps to its column of
-	                      windows; no building reads it yet
+	window_rooms.gd       the rooms behind a house's windows (`WindowRooms`): the kinds, each kind's rooms by
+	                      their windows, a window as the kit's lit and dark picture, and how strongly a kind
+	                      keeps to its column of windows; no building reads it yet
 	cooling_machines.gd   how many columns of windows have cooling machines, of which kind, and which cage a
 	                      house has round them (`CoolingMachines`); no building reads it yet
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on

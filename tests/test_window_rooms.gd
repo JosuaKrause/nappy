@@ -88,7 +88,7 @@ func _test_a_mirrored_room_is_the_same_the_other_way_round(t: TestRunner) -> voi
 		for n in mini(plain.size(), mirrored.size()):
 			var due := _room_of(_place_of(places, CityKit.window(plain[n].looks()[0].lit(), false)))
 			var shown := _room_of(_place_of(places, CityKit.window(mirrored[n].looks()[0].lit(), false)))
-			t.check(shown == (due if kind in NO_SIDE else due + "_mirrored"), "%s is %s mirrored" % [shown, due])
+			t.check(shown == (due if kind in NO_SIDE else due + ", mirrored"), "%s is %s mirrored" % [shown, due])
 
 func _models_places() -> Dictionary:
 	var json := JSON.new()

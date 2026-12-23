@@ -1,28 +1,72 @@
 # The rooms behind the houses' windows
 
-For the record `docs/decisions/2026-12-22-silky-badger.md`: more kinds of rooms, several looks of each, every one with its
-lamp on and off, and what a window that moves would look like. The player asked for "variation for each type as well (and maybe some
-animation sometimes, too?)" (inbox #2619 in merry-alpaca).
+For the record `docs/decisions/2026-12-22-silky-badger.md`: four rooms of an apartment modelled whole, a kitchen, a bathroom, a living room and a
+bedroom, and what one sees of each through windows at several places of its walls, with its lamp on and off.
 
-**Claim.** Every window somebody lives behind is one room of 23, or one of two tall ones, with a picture for its lamp on and one for it off, so a window
-keeps its room when the light goes; each but the tall ones also stands behind the bars of a ground floor. The pictures are in
-`art/illustrated/house-fronts/`, and `WindowRooms` (`src/city/window_rooms.gd`) says which two are one room and of what kind.
+**Claim.** Every window somebody lives behind shows one of these rooms, or a blind, curtains, shutters or a cooling machine; and its lit and its dark picture are
+one model. Nothing in a room was moved, turned, enlarged or lit so that it can be seen. The pictures are in `art/illustrated/house-fronts/`, and `WindowRooms`
+(`src/city/window_rooms.gd`) says which belong together.
 
-**Limits.** The fronts and the clip are put together from the pictures by `sheet.py` and are no captures of a run; which window has which
-room was set there by hand. No house of the game reads the table, and nothing in the game moves in a window. What a moving window
-costs, below, is worked out and not measured.
+**Limits.** The houses are put together from the pictures by `sheet.py` and are no capture of a run; which window has which room was set there by hand. No house of
+the game reads the table, and nothing moves in a window.
 
 | Picture | What it shows |
 |---|---|
-| `second-looks.png`, `second-looks-twice.png` | Every look by its kind, with its lamp on and beside it off, at the game's size and twice as large |
-| `second-looks-behind-bars.png`, `second-looks-behind-bars-twice.png` | The same behind the bars of a ground floor |
-| `second-front.png`, `second-front-twice.png` | A front of three floors, every lamp off, the house door's too, and under it with half its windows lit. The second column from the west is kitchens and the third bathrooms on every floor; the others change more |
-| `front-moving.gif` | The half lit front for 12 seconds, twice as large: a television, curtains in a draft, a light that goes on, a cat's tail |
+| `fifth-every-room.png` | Each room opened, its windows numbered, and beside it what each window shows, lit and dark, four times as large, at the game's size and behind bars |
+| `fifth-houses-before-and-now.png` | Two houses with the windows the family had before, and with these |
 
-## Four rooms modelled whole, and how one looks into them
+## What each window shows
 
-Three sheets, one after the other: `third-four-whole-rooms.png`, `third-flatter-look.png` and, the current one,
-`fourth-back-walls.png`. **None of the four rooms is installed.**
+One looks into a room by 20 degrees (inbox #2645 in dappled-toad), a choice of the drawing: the front has the game's camera, 40 degrees.
+
+| Room | Window | What one sees |
+|---|---|---|
+| Kitchen, 2.5 by 3.6 m | in the middle of the front, over the sink | the dark doorway, the low cupboard with its tins |
+| | 56 cm west of it | the table and a chair before the open door |
+| | 40 cm east of it | the cupboard and the refrigerator |
+| | in the west wall, over the table | the stove with its kettle, the tiles, the hood's edge |
+| Bathroom, 2.5 by 2.8 m, lower sash frosted | in the middle of the front | the door, a towel, tiles and their band |
+| | 56 cm east of it | both towels |
+| | in the west wall | the mirror over the sink, the tiles |
+| Living room, 5 by 4.1 m, two windows | in the middle of its western bay, and a bay further | the sofa's corner and the shelves; the open door |
+| | 64 cm further east, both | the shelves whole; the doorway and the end of the chest the television is on |
+| Bedroom, 5 by 3.6 m, two windows | a bay from the eastern one, and in the middle of the eastern bay | the doorway and the chest of drawers; the bed, books and a picture |
+| | 44 cm further east for one, both | the mirror over the drawers; the pillows |
+
+Each also the other way round, as in the home on the other side of a house's stairs. **What moved for a window in another wall:** the bathroom's tub stood along the west wall, so
+with the window there it stands along the front, which has none then. Nothing else stood in the way: the kitchen's table is lower than the sill, and nothing hangs on its west wall.
+
+**Left out, since one could not tell what one saw:** the bathroom from over the tub (the bare end wall of the tub and half a door), the bedroom from its west end (the
+side of the wardrobe, a brown field), and the bedroom from its east end, where the second lamp over the pillows read as somebody's head. Nobody's face or figure is at a window,
+since the neighbor who watches her is a danger the player has to find.
+
+**Lamps off.** An eye that looks into an unlit room is used to its little light, so `kit.py` has steps of light of its own for a room with no lamp on
+(`UNLIT_ROOM_STEPS`), and the living room's walls are a paler green. Before that its dark window showed next to nothing.
+
+**What looks weak:** behind a ground floor's bars a dark room is still mostly a grid with some color. The bars are the family's and stand on the same pixels; nothing in
+the rooms was changed for them.
+
+## Make them again
+
+Made from SOURCE (`refs/pull/2629/head`) with Blender 5.2.5 LTS. A room is changed in its class in `homes.py`. From the root of the
+repository, with `docs/evidence/` in the checkout:
+
+```bash
+here=docs/evidence/sandy-penguin-rooms-behind-the-windows-2026-12-22
+tools/render-models.sh house-fronts    # renders the whole family, these with it, installs and bakes; --check compares
+blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/rooms.py -- --out /tmp/rooms --card    # the windows alone
+blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/rooms.py -- --out /tmp/opened --opened --card
+uv run python $here/sheet.py --opened /tmp/opened --before /tmp/before --out /tmp    # before: the family's windows at 30afb539fea
+```
+
+`rooms.py` is a step of the family's row in `tools/render_models.py`; `places.py` of `sandy-penguin-the-fronts-as-pictures-2026-12-22` writes where the
+windows stand, which room each is of and which of its windows from the west.
+
+## How the rooms came to be
+
+Three earlier sheets, one after the other: `third-four-whole-rooms.png`, `third-flatter-look.png` and `fourth-back-walls.png`. The scripts of each
+are in the branch at the commit named with it; `proper_rooms.py` there is what `homes.py` and `rooms.py` are now. The player saw the
+last one and said "the apartment models look good" (inbox #2656).
 
 ### The back walls
 
@@ -48,9 +92,6 @@ At 20 degrees a window shows the back wall from the floor to between 1.1 and 1.6
 **One look for every floor.** `fourth-upper-floor.png` has the front once with 20 degrees everywhere and once with 10 on its upper floor, as from
 further below. Side by side the 10 degrees lose the floor and the bed and look like another kind of house, so 20 stays for all.
 
-**What looks weak:** with the lamps off the back walls are told by their furniture more than by themselves, least in the living room, and behind a ground
-floor's bars little of any room is left.
-
 `PartWithRoom` in `kit.py` of `azure-lynx-all-the-fronts-2026-12-19` renders a window this way for whichever room it is given. Three installed pictures rendered
 again with that `kit.py` are the same bytes, and so are eight of the new windows rendered twice. Made from eae628f420f9befb88684d95395648045ac8a0bd (`refs/pull/2629/head`), and "before" from
 b4d78857e96ebb2a89e7b605a79b7e2e76b25a0b by its `flatter.py`, its pictures renamed without their `_20`:
@@ -65,10 +106,10 @@ uv run python $here/back_wall_sheet.py --before /tmp/before --rooms /tmp/rooms -
 
 ### The four rooms, first
 
-The player turned down the rooms and the movements below, since things stood behind the glass to be seen, and asked for a proper room to be
+The player turned down the first rooms and their movements (last below), since things stood behind the glass to be seen, and asked for a proper room to be
 modelled first (inbox #2633). `third-four-whole-rooms.png` shows four such rooms, for them to judge before more are made:
 each room with its front wall, its curtains and its ceiling taken away, and beside it its window lit and dark, four times as large
-and at the game's size. The pictures in `art/illustrated/house-fronts/` are those of `rooms.py`. What this
+and at the game's size. What this
 part and the next say of the rooms is how they stood on those two sheets, before their back walls were worked on.
 
 | Room | Size | Where things stand | What the window shows |
@@ -116,31 +157,13 @@ blender --background --factory-startup --threads 8 --python-exit-code 1 --python
 uv run python $here/flatter_sheet.py --rooms /tmp/flatter --out /tmp/sheet.png
 ```
 
-## The looks
+## The rooms that were turned down
 
-| Kind | Looks | Which are new |
-|---|---|---|
-| Kitchen | checked cloth on a table; white tiles, a blue counter and plates; copper pans over a half curtain in blue checks | the last two |
-| Bathroom | white frosted glass with the shades of bottles; sea-green glass in lozenges with the shade of a towel; ribbed glass under a white valance | all |
-| Living room | a red chair and a lamp; a blue sofa under a wide picture; a television; a plant and a green chair; the first with flowers outside | the sofa, the television |
-| Bedroom | a bed with a blue blanket; thin white curtains nearly closed; a child's room with flags, a boat and a round lamp | all |
-| Study, office | shelves of books; a map over a desk with a green lamp; a blind of slats, a cabinet and a typewriter | the last two |
-| Covered | a blind; the cat; drawn curtains; the cat with flowers outside; shutters | none |
-| Cooling machine | one, on these sheets; its pictures are now those of `curly-marten-cages-round-the-cooling-machines-2026-12-22` | none |
-| Tall | the red chair and the lamp; the plant | none |
-
-Of those that are not new, only one of the two lights was modelled, but for the shutters. **A dark picture is the lit room's model with its
-lamps taken out, and nothing else is changed**; where only a dark room was there, its lit picture is that model with a lamp at the ceiling,
-over what the window shows. So the slats of the shutters stand level with the lamp on and off, and the drawn curtains are one linen, lighter than the family's first: the renderer keeps a cloth's own color, and with a lamp behind them the darker
-ones looked like brown wood. The render writes which model a window is of into `places.json`, and `tests/test_window_rooms.gd` holds the two
-pictures of a room to one.
-
-**Changed after looking at them:** a lamp in the office that read as a head with a hat (a typewriter now), and a bed between the thin
-curtains that read as somebody standing there (a strip of wallpaper now). Nobody's face or figure is at a window, since the neighbor who
-watches her is a danger the player has to find.
-
-**What looks weak:** behind the bars most dark rooms look alike. The bed with the blue blanket is the least plain of the bedrooms. Five looks have a
-red or an orange that the family had before: the chair, the table's cloth, the flowers, the pot, the cat.
+`second-looks-twice.png`, `second-looks-behind-bars-twice.png`, `second-front-twice.png` and `front-moving.gif` show twelve rooms, each lit and dark, and four things that move. The player turned them down:
+pans hung behind a kitchen's glass, a television stood in front of the window with its screen to the street, curtains moved in a closed window, and
+the bathroom could not be told (inbox #2633 in sunny-walrus). They were built to be seen, which is what is wrong with them. Their script is `rooms.py` at
+b89b5ab580bdb42bbee8da724cf6617553079fd0 (`refs/pull/2629/head`). Five further whole rooms, a second kitchen, bathroom, living room and bedroom and a study, were
+modelled before the player asked for more windows in place of more rooms; they are in `homes.py` at 3ed45ada6 of the same branch.
 
 ## What a window that moves would cost
 
@@ -159,21 +182,3 @@ Where she puts the power out on the last night, every light goes out at once (PL
 The page's figure is what the 70 pictures here added, 1.2 MB, by picture. Behind bars each has its pictures a second time. **Out of view it stops**:
 the city would give one or two windows near the view such a node, and a window that leaves the view loses it, so nothing runs for the rest of
 the city.
-
-## Make them again
-
-Made on the branch at 50b024cd19c4e29d69e033b791890866078282d4 (`refs/pull/2629/head`) with Blender 5.2.5 LTS; the dark pictures of the shutters, the
-drawn curtains and the cooling machine, and the sheets, at b0a7d64192b32ad3a24deda4b7ab809d06a9e36e. From the root of the repository, with
-`docs/evidence/` in the checkout:
-
-```bash
-here=docs/evidence/sandy-penguin-rooms-behind-the-windows-2026-12-22
-tools/render-models.sh house-fronts    # renders the whole family, these with it, installs and bakes; --check compares
-blender --background --factory-startup --threads 8 --python-exit-code 1 --python $here/rooms.py -- --out /tmp/moving --moving --card
-uv run python $here/sheet.py --moving /tmp/moving --out /tmp/sheets
-```
-
-`rooms.py` builds the rooms in the window of `azure-lynx-all-the-fronts-2026-12-19` and is a step of the family's row in
-`tools/render_models.py`; `places.py` of `sandy-penguin-the-fronts-as-pictures-2026-12-22` writes where they stand with the rest. Rendered a second
-time from the committed script, 68 of the 70 were the same bytes; the two of the ribbed glass on an upper floor had been made before its last color, and the second
-render's are installed and on the sheets. The clip has none of the pictures that were made again.

@@ -6,16 +6,17 @@ Run by Blender, with no window and nothing installed beside it, from the root of
     blender --background --factory-startup --threads 8 --python-exit-code 1 \
         --python rooms.py -- --out DIR [--only NAME ...] [--opened] [--samples N] [--card] [--list]
 
-DIR gets NAME.png at the game's size, on the canvas and with the ground point of every other window: window_lit_ROOM and
-window_dark_ROOM, the second window of a room two bays wide as ROOM_other, the room the other way round as ROOM_mirrored, and
-a ground floor's as `_bars`. The window has the game's camera and into the room one looks more flatly, as `kit.PartWithRoom` has it.
+DIR gets NAME.png at the game's size, on the canvas and with the ground point of every other window: window_lit_VIEW and
+window_dark_VIEW, a VIEW being one of a room's `WINDOWS`, the room the other way round as VIEW_mirrored, and a ground floor's
+as `_bars`. The window has the game's camera and into the room one looks more flatly, as `kit.PartWithRoom` has it.
 A dark picture is the lit one's model with its lamps out, and nothing else changed.
 
 `--opened` renders the rooms themselves instead, for a person to look at: opened_ROOM.png, its lamps on, the front wall, the
-curtains and the ceiling taken away, and opened_ROOM.json, where on that picture its windows are.
+curtains and the ceiling taken away, and opened_ROOM.json, where on that picture each of its windows is.
 """
 
 import argparse
+import itertools
 import json
 import math
 import sys
@@ -60,29 +61,33 @@ COVERED = {
 
 @dataclass(frozen=True)
 class View:
-    """One window of a room. `off` is how far east of the window it is told from this one stands, and `bay` which of the
-    room's windows it is, from the west."""
+    """What one sees through a window of a room. `windows` are those the room has at once and `which` is this one; `room` names
+    the model: the room, its windows, and which way round it is."""
 
     kind: type
-    lit: bool
-    barred: bool
-    mirrored: bool
-    off: int
-    bay: int
+    windows: tuple
+    which: int
     room: str
+    lit: bool
+    barred: bool = False
+    mirrored: bool = False
+
+    @property
+    def bay(self):
+        """Which of the room's windows it is on a front, from the west."""
+        return len(self.windows) - 1 - self.which if self.mirrored else self.which
 
     def scene(self):
         kept = []
 
         def build(scene):
-            kept.append(self.kind(scene, self.lit, self.barred, self.mirrored))
+            kept.append(self.kind(scene, self.lit, self.windows, self.which, self.barred, self.mirrored))
 
-        return kit.standing(build, BAY, 240, self.kind.holes(self.mirrored)), kept[0]
+        return kit.standing(build, BAY, 240, self.kind.holes(self.windows, self.which, self.mirrored)), kept[0]
 
     def picture(self, out, samples):
-        _west, foot, size = make.WINDOW
         with own_light(self.kind.LIGHT):
-            return kit.PartWithRoom(self.scene, self.off, foot, size, out, samples).small
+            return kit.PartWithRoom(self.scene, *make.WINDOW, out, samples).small
 
 
 @dataclass(frozen=True)
@@ -129,18 +134,15 @@ class own_light:
 def views():
     """Every picture of a room, by its name."""
     made = {}
-    rooms = [(name, kind, turned) for name, kind in homes.ROOMS.items() for turned in (False, True)]
-    for name, kind, turned in [*rooms, *((name, kind, False) for name, kind in homes.TALL_ROOMS.items())]:
-        way = "_mirrored" if turned else ""
-        for other in (False, True) if kind.OTHER else (False,):
-            off = kind.off(turned) if other else 0
-            bay = sorted({0, kind.off(turned)}).index(off)
-            for light, lit in LIGHTS.items():
-                # A tall window's name says so first, as the family's has it, and no ground floor has one.
-                here = f"tall_{light}{'_other' * other}" if kind.TALL else f"{light}_{name}{'_other' * other}{way}"
+    for kind in (*homes.ROOMS.values(), *homes.TALL_ROOMS):
+        for windows, turned in itertools.product(kind.WINDOWS, (False,) if kind.TALL else (False, True)):
+            seen = " and ".join(place.shows for place in windows)
+            room = f"{'tall ' * kind.TALL}{seen}{', mirrored' * turned}"
+            for (which, place), light in itertools.product(enumerate(windows), LIGHTS):
                 for end, barred in BARS.items():
-                    if not (barred and kind.TALL):
-                        made[f"window_{here}{end}"] = View(kind, lit, barred, turned, off, bay, name + way)
+                    if not (barred and kind.TALL):  # no ground floor has a tall window
+                        shown = f"{'tall_' * kind.TALL}{light}_{place.shows}{'_mirrored' * turned}{end}"
+                        made[f"window_{shown}"] = View(kind, windows, which, room, LIGHTS[light], barred, turned)
     return made
 
 
@@ -164,20 +166,21 @@ class Opened(kit.Rendered):
         super()._camera()
         room, camera = self.room, bpy.context.scene.camera
         wide = room.EAST - room.WEST
-        middle = make.MIDDLE + (room.WEST + room.EAST) / 2
+        middle = make.MIDDLE + (room.WEST + room.EAST) / 2 - room.place.at
         reach = 1.2 * max(wide, 96.0)
         camera.location = (middle, homes.INSIDE - reach, room.level + 84.0)
         look = Vector((middle, homes.INSIDE + 0.36 * (room.BACK - homes.INSIDE), room.level + 27.0)) - camera.location
         camera.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
         camera.data.type, camera.data.angle, camera.data.clip_start = "PERSP", math.radians(58.0), 1.0
 
-    def opening(self, off):
+    def opening(self, place):
         """Where a window's opening is on the picture, in shares from its west and its upper edge."""
         bpy.context.view_layer.update()
         room, (wide, high), found = self.room, self.size, []
-        half, middle = room.WIDE / 2, make.MIDDLE + off
-        for x, z in ((-half, room.z0), (half, room.z0), (half, room.z1), (-half, room.z1)):
-            spot = Vector((middle + x, homes.INSIDE, z))
+        half = room.WIDE / 2
+        for along, z in ((-half, room.z0), (half, room.z0), (half, room.z1), (-half, room.z1)):
+            x, y = (room.WEST, place.at + along) if place.west else (place.at + along, homes.INSIDE)
+            spot = Vector((make.MIDDLE + x - room.place.at, y, z))
             at = world_to_camera_view(bpy.context.scene, bpy.context.scene.camera, spot)
             found.append([(at.x * wide - EDGE) / (wide - 2 * EDGE), ((1 - at.y) * high - EDGE) / (high - 2 * EDGE)])
         return found
@@ -188,12 +191,13 @@ class Opened(kit.Rendered):
 
 
 def opened(kind, out, samples):
-    """The whole room, and where its windows are on that picture."""
-    scene, room = View(kind, True, False, False, 0, 0, "").scene()
+    """The whole room, and where each of its windows is on that picture, by what it shows."""
+    scene, room = View(kind, kind.WINDOWS[0], 0, "", True).scene()
     scene.lines[room.floor] = (0, 4)  # at so flat a look its boards would be dotted with lines
     renders = Opened(scene, room, (150, 112), out)
+    places = [place for windows in kind.WINDOWS for place in windows]
     with own_light(kind.LIGHT):
-        return kit.RoomPicture(renders, samples).fine, [renders.opening(off) for off in sorted({0, kind.OTHER})]
+        return kit.RoomPicture(renders, samples).fine, {place.shows: renders.opening(place) for place in places}
 
 
 def main():

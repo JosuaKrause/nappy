@@ -24,7 +24,7 @@ would be variation for each type as well (and maybe some animation sometimes, to
   and a wish to see, not a fixed ask: it is shown as a clip before it goes in everywhere.
 (The assistant's reading, not the player's words.)
 
-**The newest word** (the playtest file is `docs/playtests/2026-12-22-sunny-walrus.md`). Of a clip of
+**Their word on the first rooms** (the playtest file is `docs/playtests/2026-12-22-sunny-walrus.md`). Of a clip of
 a house front of three floors and six windows a floor, in which four things move, asked "Do the four
 little movements stay?" (a television, curtains, a light that goes on, a cat's tail); its top row
 from the left was a bedroom whose curtains sway in a closed window, a kitchen with pans hung behind
@@ -49,17 +49,19 @@ again with the model a proper room first approach" (inbox #2633 in sunny-walrus)
   real room, as the kitchen is, and nothing is put there just so that it can be seen.
 (The assistant's reading, not the player's words.)
 
+**Their word on the four rooms modelled whole:** "the apartment models look good we can place the window in different
+locations to show different details -- that way we don't have to model multiple apartments -- can also be a different wall
+eg for the kitchen or bath" (inbox #2656). They are built so.
+
 **Context.** The rooms are pictures of the new house fronts, and `WindowRooms` (`src/city/window_rooms.gd`) is the
 table of the kinds, their looks and how strongly each keeps to its column of windows (the record:
 `tools/decisions.sh silky-badger`). No house of the game reads it, and nothing moves in a window. The houses are the
 entry sandy-penguin's (the city drawn and modelled at people's scale), whose step N puts the new fronts on them.
-The work of this entry is in pull request #2629, which is open.
 
 **Items.**
-1. [the-rooms-vary-and-stand-in-lines.md](the-rooms-vary-and-stand-in-lines.md).
-2. [the-houses-deal-their-windows-from-the-rooms.md](the-houses-deal-their-windows-from-the-rooms.md).
-3. [now-and-then-something-moves-behind-a-window.md](now-and-then-something-moves-behind-a-window.md), which waits on
-   the player's pick (`docs/review/2026-12-22-silky-badger.md`).
+1. [the-houses-deal-their-windows-from-the-rooms.md](the-houses-deal-their-windows-from-the-rooms.md).
+2. [now-and-then-something-moves-behind-a-window.md](now-and-then-something-moves-behind-a-window.md), the next one to be
+   made.
 
 **The band `now`** is the filer's proposal; the player named none.
 
