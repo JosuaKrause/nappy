@@ -91,12 +91,12 @@ def cooled(kind, lit="dark", upper=("dark", "dark")):
 
 
 def fronts(parts):
-    books = ("window_dark_cat_bars", "window_lit_books", "window_dark_drawn")
-    lamp = ("window_lit_lamp_bars", "window_dark_plant", "window_lit_kitchen")
-    cat = ("window_dark_plant_bars", "window_dark_flowers", "window_lit_blind")
+    books = ("window_dark_cat_bars", "window_lit_living_books", "window_dark_drawn")
+    lamp = ("window_lit_living_lamp_bars", "window_dark_living_shelves", "window_lit_kitchen_table")
+    cat = ("window_dark_bathroom_towels_bars", "window_dark_flowers", "window_lit_blind")
 
     def door(which):
-        return (f"door_{which}", "window_lit_lamp", "window_dark_cat")
+        return (f"door_{which}", "window_lit_living_lamp", "window_dark_cat")
 
     return [
         ("box at the foot", front(parts, RED, [cooled("box"), lamp, door("green"), books, cat], [])),
@@ -111,9 +111,9 @@ def five_bays(parts):
     """A front of five bays: the three cages, a lit barred window and a dark one between them."""
     bays = [
         cooled("box", upper=("dark", None)),
-        ("window_lit_lamp_bars", "window_dark_plant", "window_lit_kitchen"),
+        ("window_lit_living_lamp_bars", "window_dark_living_shelves", "window_lit_kitchen_table"),
         cooled("mesh", upper=(None, None)),
-        ("window_dark_cat_bars", "window_lit_books", "window_dark_drawn"),
+        ("window_dark_cat_bars", "window_lit_living_books", "window_dark_drawn"),
         cooled("belly", upper=(None, None)),
     ]
     return front(parts, RED, bays, [])

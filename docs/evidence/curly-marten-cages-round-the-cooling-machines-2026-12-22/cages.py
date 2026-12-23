@@ -53,6 +53,7 @@ class CooledWindow(houses.Window):
     """A window with a machine in it. `cage` is None or the name of a method that sets one round it: with it goes where
     in the window the machine stands."""
 
+    which = "slats"  # what stands behind it, whatever its light, as `places.py` tells it
     def __init__(self, scene, middle, floor, lit, cage):
         self.cage_kind = cage
         self.at, self.half = (-3.0, 7.8) if cage == "mesh" else (0.0, 9.8 if cage else 10.0)
