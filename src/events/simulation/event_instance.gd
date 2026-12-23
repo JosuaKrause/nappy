@@ -132,8 +132,19 @@ func age() -> float:
 ## **A telegraph or notice that has run its time is over**: asked wherever the notice clock or
 ## the age moves, so the stored phase is never behind the clock.
 func _settle_the_notice() -> void:
-	if _phase == Phase.WARNING and _chase_age() >= _notice_time():
+	if _phase != Phase.WARNING:
+		return
+	var seen := _composed.seen_warning() if _composed else null
+	if seen.is_over() if seen else _chase_age() >= _notice_time():
 		_transition(Phase.ACTIVE)
+		if seen:
+			_age = _next_top_of_its_beat()
+
+## Its age at the next top of its beat, its own age for a row that does not pulse: a warning that begins when she sees the thing
+## ends with the noise at its loudest, so that whoever walks on toward it is never let past between two barks.
+func _next_top_of_its_beat() -> float:
+	var beat := _def.pulses_every()
+	return (ceilf(_age / beat - 0.5) + 0.5) * beat if beat > 0.0 else _age
 
 ## Whether this cyclist is drawn as the pelican (`EventPictures.PELICAN_BY_VIEW`) rather than the
 ## kid. Set once, by `EventManager` as it creates the rider, and never changed afterwards, so a
@@ -480,7 +491,7 @@ func _would_stand_in_her_view() -> bool:
 
 ## **How much of its drawn box is in her view this tick**, 0 to 1 (`VisibleView.share_of()` on
 ## `WhereSheIs.view()`, the day's one view, the corners the touch controls cover left out as that view
-## leaves them out): what a route that stops to look at her waits for (`RouteSpec.looks_from_share()`).
+## leaves them out): what a warning that begins when she sees it runs on (`EventSeenWarning`).
 ## 0 where nobody has handed the instance a view, or the row draws nothing: a row nobody looks at is
 ## not one she has seen.
 func _share_in_her_view() -> float:
@@ -488,15 +499,6 @@ func _share_in_her_view() -> float:
 	if view == null or not view.camera_view().has_area():
 		return 0.0
 	return view.share_of(drawn_rect())
-
-## **Whether it stands on carriageway or on a crossing** (`WorldMap.is_carriageway()`, `is_crossing()`),
-## where nobody stops to look at anything. False off the streets, where a map answers the carriageway
-## question for a car and has neither.
-func _stands_on_the_road() -> bool:
-	if _map == null:
-		return false
-	var tile := _map.world_to_tile(global_position)
-	return _map.is_street(tile) and (_map.is_carriageway(tile) or _map.is_crossing(tile))
 
 ## Whether this vehicle and every place each of its men may get out stand whole in sight in `view`
 ## (`_would_stand_in_her_view()`).
@@ -1552,6 +1554,9 @@ func _charge_radius() -> float:
 func _hold_the_notice_clock(delta: float) -> void:
 	if _telegraph_ended or is_waiting():
 		return
+	if _composed.seen_warning():
+		_composed.seen_warning().run_on(delta)
+		return
 	var her := _where.at()
 	if warns_by_radius() and _def.pursues() and her != Vector2.INF \
 			and _chase_age() >= _notice_time() and _chase_age() - delta < _notice_time() \
@@ -1649,6 +1654,8 @@ func _notice_damping() -> float:
 	if is_waiting():
 		return TELEGRAPH_INTENSITY_FRACTION if _def.warns_quietly() else 1.0
 	if is_telegraphing() and _def.warns_quietly():
+		return TELEGRAPH_INTENSITY_FRACTION
+	if _composed.seen_warning() and _composed.seen_warning().spares_her():
 		return TELEGRAPH_INTENSITY_FRACTION
 	return 1.0
 
@@ -2232,10 +2239,6 @@ class Figure:
 	## How much of its drawn box is in her view this tick, 0 to 1 (`EventInstance._share_in_her_view()`).
 	func share_in_her_view() -> float:
 		return _of._share_in_her_view()
-
-	## Whether it stands on carriageway or a crossing (`EventInstance._stands_on_the_road()`).
-	func stands_on_the_road() -> bool:
-		return _of._stands_on_the_road()
 
 	## Whether every place the men a vehicle lets out may get out is at least his least gap from her
 	## (`EventInstance._would_let_its_men_out_clear_of_her()`).

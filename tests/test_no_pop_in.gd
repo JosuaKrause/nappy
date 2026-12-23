@@ -202,8 +202,8 @@ func _test_her_own_sidewalk_on_real_cities(t: TestRunner) -> void:
 			"on real cities, nothing any of %d sidewalk arrivals draws is in view on its first frame%s"
 			% [placed, "" if popped.is_empty() else ": " + "; ".join(popped)])
 
-## **Lesson (3)'s dog walker, created along his way at the edge of her view, every 4 px, from a corner past his street's
-## far end** (`PendingWarning.furthest_out_of_sight_along()`, `EventDirector.LESSON_WALKER_SEARCH_STEP`): on the real cities'
+## **Lesson (3)'s dog walker, created along his way at the edge of her view, from a corner past his street's
+## far end** (`PendingWarning.furthest_out_of_sight_along()`): on the real cities'
 ## arterial sidewalk, a way from a point out of her sight toward her, with her at each of the places along it and every
 ## camera: wherever he is created, nothing he draws is in view on his first frame.
 func _test_the_lessons_dog_walker_created_along_his_way_at_the_edge_of_her_view(t: TestRunner) -> void:
@@ -220,8 +220,7 @@ func _test_the_lessons_dog_walker_created_along_his_way_at_the_edge_of_her_view(
 			if not map.in_bounds(map.world_to_tile(her)):
 				continue
 			for view in _views(her):
-				var at := PendingWarning.furthest_out_of_sight_along(map, row, her, from, to, view,
-						EventDirector.LESSON_WALKER_SEARCH_STEP)
+				var at := PendingWarning.furthest_out_of_sight_along(map, row, her, from, to, view)
 				if at == Vector2.INF:
 					continue
 				var instance := _arrival(row, at, her, PackedVector2Array([at, to * 2.0 - from]))
@@ -230,7 +229,7 @@ func _test_the_lessons_dog_walker_created_along_his_way_at_the_edge_of_her_view(
 					popped.append("seed %d at %v, her at %v" % [seed_value, at, her])
 				instance.free()
 	t.check(placed > 20 and popped.is_empty(),
-			"on real cities, nothing he draws, created along his way every 4 px, is in view on his first frame (%d placed)%s"
+			"on real cities, nothing he draws, created along his way, is in view on his first frame (%d placed)%s"
 			% [placed, "" if popped.is_empty() else ": " + "; ".join(popped)])
 
 ## The fire engine on its road, from every point up its street she may stand at, day 13's column

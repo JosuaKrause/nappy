@@ -1,0 +1,65 @@
+class_name EventSeenWarning
+extends EventBehaviour
+## **A warning that begins when she sees the thing** (`WarningSpec.from_the_moment_she_sees_it()`): the seconds the whole
+## of its drawn box has been in her view, and whether they have run or it has come near her. Until then the event is in its
+## warning (`EventInstance.is_telegraphing()`): it moves on, its noise is a warning's, and its caret and the thought about
+## it are those of the thing it will be. **Once over it stays over.** Unseen, the clock stands. **And it
+## is never loud at who gets out of its way** (`spares_her()`): the noise is for whoever walks on toward it, so that crossing
+## the street from it is always cheaper than walking on, however late she begins.
+##
+## It moves nothing: the event asks it as it settles its phase, once a tick (`EventInstance._hold_the_notice_clock()`).
+
+## The share of its drawn box in her view that is the whole of it, short of 1 by what a moving camera's rounding takes.
+const THE_WHOLE := 0.999
+
+var _warning: WarningSpec
+var _heard_within := 0.0
+var _seen_for := 0.0
+var _is_over := false
+
+## Handed, as its event is set up, the figure it is about, where she is, how the row warns and how far its noise is heard.
+func _init(figure: EventInstance.Figure, where: WhereSheIs, warning: WarningSpec, heard_within: float) -> void:
+	_steps_each_tick = false
+	_figure = figure
+	_where = where
+	_warning = warning
+	_heard_within = heard_within
+
+## Runs the clock on by `delta` where she sees the whole of it, and ends the warning where it has run or she is near.
+func run_on(delta: float) -> void:
+	if _is_over:
+		return
+	if _figure.share_in_her_view() >= THE_WHOLE:
+		_seen_for += delta
+	if spares_her():
+		return
+	_is_over = _seen_for >= _warning.telegraphs_for() or _gap() <= _warning.over_within()
+
+## **Whether she gets out of its way within its noise**: she walks at least as much across the line it goes along as down
+## it. While she does its noise is a warning's, before the warning is over and after it (`EventInstance._notice_damping()`).
+func spares_her() -> bool:
+	var along := _figure.heading()
+	var going := _where.going()
+	return going != Vector2.ZERO and _gap() < _heard_within \
+			and absf(going.dot(along.orthogonal())) >= absf(going.dot(along))
+
+func _gap() -> float:
+	var her := _where.at()
+	return _figure.place().distance_to(her) if her != Vector2.INF else INF
+
+## Whether the warning has run.
+func is_over() -> bool:
+	return _is_over
+
+## How long she has seen it, and whether its warning is over, so one streamed out does not come back quiet.
+##
+## Overrides EventBehaviour.save.
+func save() -> Dictionary:
+	return {"seen_for": _seen_for, "is_over": _is_over}
+
+## Puts back what `save()` gave.
+##
+## Overrides EventBehaviour.restore.
+func restore(state: Dictionary) -> void:
+	_seen_for = float(state.get("seen_for", 0.0))
+	_is_over = bool(state.get("is_over", false))

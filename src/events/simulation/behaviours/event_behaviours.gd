@@ -18,6 +18,7 @@ var _notice_run: EventNoticeRun = null
 var _on_foot: EventOfficer = null
 var _pursuit: EventPursuit = null
 var _route: EventRouteWalk = null
+var _seen_warning: EventSeenWarning = null
 var _trail: EventTrail = null
 
 ## A barrier its guards stand at and walk out of, null for a row with no post.
@@ -59,6 +60,10 @@ func pursuit() -> EventPursuit:
 ## Following its route or pacing its beat, null for a row that does not move.
 func route() -> EventRouteWalk:
 	return _route
+
+## A warning that begins when she sees it, null for a row whose warning runs from the moment it exists.
+func seen_warning() -> EventSeenWarning:
+	return _seen_warning
 
 ## The ground it covered, which what it trails stands along, null for a row whose look trails
 ## nothing along its heading.
@@ -119,6 +124,9 @@ static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figu
 	if investigation != null and car != null:
 		investigation.take_its_car(car)
 	var out: Array[EventBehaviour] = []
+	if row.warning().begins_when_she_sees_it():
+		made._seen_warning = EventSeenWarning.new(figure, where, row.warning(), row.heard_within())
+		out.append(made._seen_warning)
 	made._departure = EventDeparture.new(figure, where, row, row.route(), map, navigator, mover,
 			barrier_post, on_foot)
 	out.append(made._departure)

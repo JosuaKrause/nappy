@@ -56,7 +56,7 @@ extends RefCounted
 ## and heading, the thing's stretch, how far it is, how much of it is in view, and its noise on her at the top of its beat.
 ##
 ## `WALK_CAMTRACK=1` prints a `CAMTRACK` line every tick: where she stands, where the camera's view is centred and where the
-## dog walker stands, which is what `tests/dog_walker_tracks.gd` was read off (seeds 1 and 2).
+## dog walker stands.
 ##
 ## `PARKUP`, `PARKOFF`, `PARKWRONG`, `PARKWALK`, `PARKWAY`, `PARKFOLLOW` (feathery-sparrow, step A2): the way to the park's thought and its
 ## arrow (when it goes up and with which direction, when it comes off and what her next step is then, whether she then walked it

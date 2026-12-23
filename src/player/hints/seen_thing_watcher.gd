@@ -114,6 +114,13 @@ func is_over(frame: HintFrame) -> bool:
 	_came_off = not _things.is_still_to_cross_for(_standing)
 	return _came_off
 
+## **Whether she crosses as the last thought about a thing told her to** (inbox #2393 in jolly-otter): on the carriageway of
+## the street that thing stands on, headed for the far sidewalk. A thought that follows does not undo it: she is not told
+## to stay off the road she was told to cross (`UseZebraWatcher`).
+func sent_her_across(frame: HintFrame) -> bool:
+	return _standing != null and _standing.is_standing() and _standing.case() == SeenCase.Kind.CROSS \
+			and _standing.place().at(frame) == HerPlace.Kind.CROSSING_IT
+
 ## Overrides HintWatcher.asks.
 func asks(frame: HintFrame) -> bool:
 	_heading = frame.heading()
