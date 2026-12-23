@@ -56,6 +56,9 @@ var _modelled: ModelledVehicle
 ## The vehicle a parked row stands as, at its real size (`BodySpec.vehicles()`, the one its plan's place picked), or all
 ## it may be, picked by `EventInstance.picture_variant()`, where no plan placed it; empty for a row that does not stand on its own footprint (`BodySpec.vehicle()`).
 var _parked: Array[VehicleKit] = []
+## What the person who works at it does when, made the first time it is asked (`_crew_step()`); null for a vehicle nobody
+## works at.
+var _crew: VanCrewClock
 ## The lamps it flashes on a call (`EventInstance.is_on_a_call()`), null for a vehicle with none.
 var _lamps: VehicleLamps
 
@@ -209,9 +212,23 @@ func current_bob() -> float:
 ##
 ## Overrides EventLook._step_in_key.
 func _step_in_key() -> int:
+	if _look.picture() in WITH_A_CREW:
+		_crew_step()
+		return _crew.begun()
 	if _modelled == null:
 		return super()
 	return RollingWheels.drawing(event.path_travelled(), _share_of_its_bob())
+
+## The looks somebody works at: the seller at his window and the man in the manhole.
+const WITH_A_CREW: Array[EventDef.Look] = [EventDef.Look.ICE_CREAM_VAN, EventDef.Look.REPAIR_VAN]
+
+## What the person who works at it does now, a step of `VanCrewClock`; nobody for a vehicle without one.
+func _crew_step() -> String:
+	if _look.picture() not in WITH_A_CREW:
+		return VanCrewClock.GONE
+	if _crew == null:
+		_crew = VanCrewClock.new(_look.picture() == EventDef.Look.ICE_CREAM_VAN, hash(event.idle_offset()))
+	return _crew.step_at(event.clock())
 
 ## No picture of a vehicle rendered from a model has a second frame for a stride, so the stride asks
 ## for no drawing between two steps of its wheels.
@@ -280,10 +297,10 @@ func _draw_parked_vehicle(canvas: CanvasItem) -> void:
 	else:
 		_drawer.stand(canvas, picture, foot)
 	var corner := foot - Vector2(size.x * 0.5, size.y)
-	for overlay in kit.people(way):
-		if overlay.picture().ends_with("_still"):
-			_drawer.paint(canvas, overlay.picture(),
-					Rect2(corner + overlay.at(), EventPictures.native_size(overlay.picture())))
+	var person := kit.person(way, _crew_step())
+	if person != null:
+		_drawer.paint(canvas, person.picture(),
+				Rect2(corner + person.at(), EventPictures.native_size(person.picture())))
 	if row.has_area() and row.get_center().y > 0.0:
 		_draw_the_row_on_the_road(canvas, row, way)
 
