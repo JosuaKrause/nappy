@@ -18,6 +18,7 @@ func run(t: TestRunner) -> void:
 	_test_every_window_is_one_looks(t)
 	_test_a_window_keeps_its_room_as_its_light_goes(t)
 	_test_two_windows_of_a_room_stand_as_it_has_them(t)
+	_test_a_kinds_rooms_are_of_its_kind(t)
 	_test_a_mirrored_room_is_the_same_the_other_way_round(t)
 	_test_a_window_keeps_its_place_as_its_light_goes(t)
 	_test_the_light_is_brighter_than_the_dark(t)
@@ -77,6 +78,21 @@ func _test_two_windows_of_a_room_stand_as_it_has_them(t: TestRunner) -> void:
 			t.check(_room_of(place) == _room_of(_place_of(places, CityKit.window(looks[0].lit(), false))),
 					"%s is in the room of the window beside it" % _name_of(looks[bay].lit()))
 	t.check(wide > 0, "some rooms have two windows")
+
+## A house stacks a column's kind of room, so each room stands under its own kind: its model's name begins with the
+## kind's. A covered window and one with a machine are no modelled room, and their models are named for what hangs.
+func _test_a_kinds_rooms_are_of_its_kind(t: TestRunner) -> void:
+	var places := _models_places()
+	for kind: WindowRooms.Kind in WindowRooms.Kind.values():
+		if kind in NO_SIDE:
+			continue
+		var word := String(WindowRooms.Kind.find_key(kind)).to_lower().get_slice("_", 0)
+		for mirrored: bool in [false, true]:
+			for room in WindowRooms.rooms(kind, mirrored):
+				for look in room.looks():
+					var model := _room_of(_place_of(places, CityKit.window(look.lit(), false)))
+					t.check(model.begins_with(word + "_"),
+							"%s, a room of kind %s, is of the model '%s'" % [_name_of(look.lit()), word, model])
 
 ## A home on the other side of the stairs has the same rooms, so a kind's rooms come in the same order both ways.
 func _test_a_mirrored_room_is_the_same_the_other_way_round(t: TestRunner) -> void:
