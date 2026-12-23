@@ -15,12 +15,15 @@ description: The visual danger vocabulary — what may be drawn to signal danger
   lamp, and nothing about her moves it ("A lamp shines, and says nothing", below).
 - **The lit lamp of a light for people on foot glows**, and it is a light's color and no danger's mark ("A light for
   people on foot glows", below).
-- **With the power out nothing on a light is red, amber or green**, neither a glow nor the glass (inbox #2703).
+- **With the power out nothing on a light of the street is red, amber or green**, neither a glow nor the glass (inbox #2703).
 - **Text in play is her thought put into words, never an explanation** (inbox #2073 in striped-hare), "Text in play is her thought and nothing else" in the thought bubble's section.
 - **One picture per row**: no two rows share a look, no two looks a silhouette.
 - **A mark shows what a thing is projected to net her**, computed on its own source, never a second table.
 - **Only an event that ends the day (`LethalSpec.ends_the_day()`) and a closing car raise the exclamation mark; the one exception is the man an unmarked van lets out (the escape van's included, `WarningSpec.by_the_raised_hand_alone()`), who raises neither it nor the doubled caret while his hand is up.**
 - **Every caret is `Sprites.draw_caret()`**: no second hand-drawn chevron.
+- **The lamps of a vehicle on a call flash** (inbox #2681 in fluffy-chipmunk): on its roof, and lower down on its
+  front and its back. *Read as no mark, and as no licence for another thing that blinks* ("Proposed, not asked for"): they stand on the
+  vehicle, in its own picture, and say only that it is on a call (`docs/EVENTS.md`, "The visual vocabulary").
 - **A picture is an asset, never code** (PLAYTEST-29 3): a new symbol is an image file. Three
   symbols are drawn in code today (the caret, the home arrow, the badge's pointer).
 - **Everything the game tells the player reaches them through at least two channels that work
@@ -115,12 +118,12 @@ settled.
 
 ## A lamp shines, and says nothing
 
-**A lit street lamp glows and says nothing about her** (inbox #2655 in silky-bison): its glass keeps its
-own color when the day's light dims the city, and a soft warm light lies on the ground under its head, from
-half the day's light on. In the escape glass and light are off with the power (the same note). The lit lamp
-of a light for people on foot is the other thing that glows without saying anything about her: its glow
-tells whether the walk is open, and neither she, the baby nor the meter changes it ("A light for people on
-foot glows", below).
+**A lit street lamp glows without saying anything about her** (inbox #2655 in silky-bison): its glass keeps
+its own color when the day's light dims the city, and a soft warm light lies on the ground under its head, from
+half the day's light on. In the escape glass and light are off with the power (the same note). The lit lamp of a
+light for people on foot says nothing about her either: its glow tells whether the walk is open, and neither she,
+the baby nor the meter changes it ("A light for people on foot glows", below). Nor does a lit lamp of a vehicle
+on a call; *that nothing besides these three glows so* is a reading ("Proposed, not asked for").
 
 *The builder's readings, open to the player's overturn* ("Proposed, not asked for"): a glow that says
 something about her means one thing, what upsets the baby, so this light is kept unlike the halo on every
@@ -148,7 +151,7 @@ count.
 **The lit lamp of a light for people on foot glows**, a soft light of its own color a px or two round its glass, over
 the housing and the air beside it, so that red is told from green from the side, which is how the main road's
 crossings show it. **It is a light's and no danger's mark**: a few px on a post, smaller and calmer than a caret,
-still, with no badge; it lays nothing on the ground or on anybody; the cars' lights beside it have none. It is shown
+still, with no badge; it lays nothing on the ground or on anybody; the traffic lights beside it have none. It is shown
 for the lit figure alone and is off with the power. It is the orchestrating session's pick ("Proposed, not asked for").
 `WalkLight` draws it (`LampShine`, the `_glow` picture of the way it is turned).
 
@@ -448,6 +451,12 @@ picture and layout runs, and the engine's own data before any drawing — is
   rim are lost in it for a while is the orchestrating session's reading of that approval, not put to the player as such.
   The alternatives are an even middle, which moves the loss earlier in the day and not away, and a weak orange light,
   which keeps the pale rims and reads pink and dull, a red cast in a game whose red means danger.
+
+- **The lamps of a vehicle on a call are no mark, and nothing else glows or blinks by analogy to them**: the
+  player said which lamps the real vehicles have and that they flash (inbox #2681 in fluffy-chipmunk). That they are
+  no row of the vocabulary, that nothing else that blinks is added by analogy, and that nothing besides them, a lit
+  street lamp and the lit lamp of a light for people on foot glows without saying anything about her, are the filer's
+  and the builder's readings, open to the player's overturn. The alternative is a row of the vocabulary for the lamps.
 
 - **The amber caret over the man a patrol car lets out counts his stop whole, on every ground**: the
   planners' pick (the record gentle-tapir), open to the player's overturn. The words it extends are

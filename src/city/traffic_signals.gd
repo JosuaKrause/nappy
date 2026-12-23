@@ -10,9 +10,12 @@ extends RefCounted
 ##
 ## Two things follow from that and neither is decoration:
 ##
-## - **Traffic on a main road does not give way at a zebra.** The paint is still there and it is
-##   still where a person on that road is meant to be, but what stops the cars is the light. See
-##   `CarStrategy._crossing_ahead_somebody_is_waiting_at`.
+## - **Traffic along a main road gives way at a crosswalk on her green, not for her standing there.** The paint is
+##   still where a person on that road is meant to be, and the light says when it is hers: from the green of the
+##   street that crosses it, and, once she is on the road with it, until she is at a curb again. With the power out
+##   it is never hers there against a car that drives along. A car that turns onto the main road gives way to her
+##   whatever the light says, and none that stands sets off into her. `CrosswalkWish` says when a crosswalk is
+##   hers, `WayPastHer` what that means to a car.
 ## - **The clock is simulated, and it starts again with the day.** Running off wall time would
 ##   make a run irreproducible from its seed, and *not* resetting at dawn breaks the same thing
 ##   one step along: two attempts at the same day would find the same cars at different lights
