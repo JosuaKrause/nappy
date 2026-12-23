@@ -8,6 +8,9 @@ priority: next
 
 **Context.** The game has one bench picture, seen from the front (`art/illustrated/park-people/park_bench.png`, drawn under the person who sits on it, `src/city/park_person_look.gd`). The parks of the bigger city have a path in from each side (the first pictures, #2366), so half of their paths run north and south and a bench from the front stands wrong beside them. A bench holds a seated person, so the seated people need a side view too.
 
+**Goes with** the entry minty-ibis (a park is laid out, not strewn), whose first item makes the bench and
+its sitter from all four sides; that is this entry's item, built once.
+
 **Items.**
 1. [a-bench-and-its-sitter-seen-from-the-side.md](a-bench-and-its-sitter-seen-from-the-side.md).
 

@@ -25,7 +25,7 @@ extends RefCounted
 enum Pose { SITTING, STANDING, CHILD }
 
 ## **Grown-ups per block's worth of a park's open ground**: three for every block's area of tiles
-## (10 by 10), the unit the park's trees are counted in (`City._TREES`). A four-block calm zone's
+## (10 by 10), the unit the park's trees are counted in (`ParkTrees`). A four-block calm zone's
 ## lot takes in the streets it absorbs, 27 tiles by 26, so it stands 21 grown-ups against a
 ## one-block park's 3. A handful, not a crowd: a park is still the empty-looking answer to a noisy
 ## street.
@@ -94,15 +94,35 @@ static func _room_at(pose: Pose, at: Vector2) -> Rect2:
 	var room: Vector2 = ROOM_FOR[pose]
 	return Sprites.standing_rect(at, room)
 
+## The ground the bench of somebody who sits at `at` is given.
+static func bench_at(at: Vector2) -> Rect2:
+	return _room_at(Pose.SITTING, at)
+
+## The pictures the park carved as `layout` stands before its people come: its swing frame and `trees`, each the ground it is
+## drawn over.
+static func pictures_round(map: CityMap, layout: BlockLayout, trees: Array[ParkTrees.Planted]) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if layout.has_playground():
+		found.append(Sprites.standing_rect(swing_at(map, layout), Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))))
+	for tree in trees:
+		found.append(Sprites.standing_rect(tree.at(), TreePictures.drawn_size(tree.variant(), tree.scale())))
+	return found
+
+## Where the swing frame of the playground of `layout` stands.
+static func swing_at(map: CityMap, layout: BlockLayout) -> Vector2:
+	var sand := map.tile_rect_to_world(layout.playground_rect())
+	return Vector2(sand.get_center().x, sand.end.y - 8.0)
+
 ## **The people of the park on `block`**, laid out as `layout` carves it on `map`, kept clear of
 ## `standing`, the pictures the park already stands (its trees and its swing frame, each the
 ## ground it is drawn over): the grown-ups first, on the grass, then the children on the
-## playground's sand where it has one. The same answer for the same city every time it is asked.
+## playground's sand where it has one. No bench stands on any of `no_bench_on`, the gravel of the park's paths, which the paths
+## themselves keep off the benches of every day that keeps no ground for anything else. The same answer for the same city every time it is asked.
 ##
 ## **Who they are and the way they face move nobody**: both are worked out from the place, after it is found
 ## and on no stream of the city's, so where people are and in which coat is what the placing alone decides.
 static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
-		standing: Array[Rect2]) -> Array[Placed]:
+		standing: Array[Rect2], no_bench_on: Array[Rect2] = []) -> Array[Placed]:
 	var found: Array[Placed] = []
 	if not layout or not layout.has_open_ground():
 		return found
@@ -138,6 +158,8 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout,
 			continue
 		var rect := _room_at(pose, at)
 		if not park.encloses(rect) or _crowds(rect, taken) or _crowds(rect, off_the_sand):
+			continue
+		if pose == Pose.SITTING and no_bench_on.any(func(gravel: Rect2) -> bool: return gravel.intersects(rect)):
 			continue
 		taken.append(rect)
 		spots.append(at)
