@@ -6,12 +6,15 @@ extends EventLook
 
 ## The pictures of the model this vehicle is drawn from, null for one drawn another way.
 var _modelled: ModelledVehicle
+## The lamps it flashes on a call (`EventInstance.is_on_a_call()`), null for a vehicle with none.
+var _lamps: VehicleLamps
 
 ## Handed, as its event is set up, what every look is handed.
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
 		skip_draw: bool, drawn_view: DrawnView) -> void:
 	super(owner, look, body, drawer, skip_draw, drawn_view)
 	_modelled = EventPictures.modelled_vehicle(look.picture())
+	_lamps = VehicleLamps.of(look.picture())
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
@@ -32,6 +35,14 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_eight_view(EventPictures.FIRE_ENGINE_BY_VIEW, event.facing_now(), canvas, true,
 					{}, false,
 					body_anchor(engine_view))
+			# The side's picture faces west, as `side_faces_west` says above.
+			var shining := _shining_on(canvas)
+			for lamp in shining:
+				var picture := EventPictures.fire_engine_lamp(lamp, engine_view)
+				if not picture.is_empty():
+					_drawer.stand(canvas, picture, body_anchor(engine_view), Vector2.ZERO,
+							is_mirrored() != (engine_view == "side"),
+							Color(1.0, 1.0, 1.0, shining[lamp]))
 		EventDef.Look.ICE_CREAM_VAN:
 			# Headed along its street as `DELIVERY_VAN` above is, but `ice_cream_van.svg` is one of
 			# the sources that face east, so no `side_faces_west`.
@@ -87,6 +98,25 @@ func _draw_modelled_vehicle(canvas: CanvasItem) -> void:
 				Vector2(0.0, _ground_line()) - _modelled.ground_point_on_the_shadow())
 	_drawer.stand(canvas, _modelled.body(_view_sector), at)
 	_drawer.stand(canvas, _modelled.wheels(_view_sector, event.path_travelled()), at + back_down)
+	var shining := _shining_on(canvas)
+	for lamp in shining:
+		if _modelled.shows_lamp(_view_sector, lamp):
+			_drawer.stand(canvas, _modelled.lamp(_view_sector, lamp), at, Vector2.ZERO, false,
+					Color(1.0, 1.0, 1.0, shining[lamp]))
+
+## The lamps to lay over it on `canvas` now, and how brightly each shines: none while it is on no call,
+## and none on the canvas its rim is traced on (`EntityHalo`), since the light round a lamp is not part
+## of the vehicle's silhouette. Its copy on the lost day has them, standing as they stood.
+func _shining_on(canvas: CanvasItem) -> Dictionary[StringName, float]:
+	if _lamps == null or canvas is EntityHalo or not event.is_on_a_call():
+		return {}
+	return _lamps.shining_at(event.clock())
+
+## Overrides EventLook._lamps_in_key.
+func _lamps_in_key() -> int:
+	if _lamps == null or not event.is_on_a_call():
+		return 0
+	return _lamps.drawing_at(event.clock())
 
 ## A vehicle rendered from a model rides the bob of its wheels with spokes (`RollingWheels.lift()`),
 ## which moves where the wheels take a step and nowhere between, and is back down on them the tick it
