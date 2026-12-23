@@ -2,11 +2,12 @@ class_name TrafficLight
 extends CrossingLight
 ## One signal head, standing on the corner of a junction and facing the arm it controls.
 ##
-## It is the only thing in the game that tells the player when a main road is safe to cross, so
-## it is held to the vocabulary's first rule — *the entity itself carries it* — rather than being
-## a coloured dot: the head is drawn with its live lamp lit in the picture, and
-## which lamp is lit is the whole message. There is no caret and no badge, because a signal is
-## not a danger that changes over time; it is an instruction that is either given or not.
+## It is the light the cars of that arm stop at, and she can read it too; the one that speaks to her
+## at a crossing of the main road is `WalkLight`. It is held to the vocabulary's first rule — *the
+## entity itself carries it* — rather than being a coloured dot: the head is drawn with its live lamp
+## lit in the picture, and which lamp is lit is the whole message. There is no caret and no badge,
+## because a signal is not a danger that changes over time; it is an instruction that is either given
+## or not.
 ##
 ## Feet-anchored like everything else and added to the y-sorted layer, so she walks in front of a
 ## head on the near kerb and behind one on the far side of the junction.

@@ -115,13 +115,16 @@ settled.
 
 ## A lamp shines, and says nothing
 
-**A lit street lamp is the one thing that glows without saying anything about her** (inbox #2655 in
-silky-bison): its glass keeps its own color when the day's light dims the city, and a soft warm light lies
-on the ground under its head, from half the day's light on. In the escape glass and light are off with the
-power (the same note).
+**A lit street lamp glows and says nothing about her** (inbox #2655 in silky-bison): its glass keeps its
+own color when the day's light dims the city, and a soft warm light lies on the ground under its head, from
+half the day's light on. In the escape glass and light are off with the power (the same note). The lit lamp
+of a light for people on foot is the other thing that glows without saying anything about her: its glow
+tells whether the walk is open, and neither she, the baby nor the meter changes it ("A light for people on
+foot glows", below).
 
-*The builder's readings, open to the player's overturn* ("Proposed, not asked for"): a glow has otherwise
-meant one thing, what upsets the baby, so this light is kept unlike the halo on every count.
+*The builder's readings, open to the player's overturn* ("Proposed, not asked for"): a glow that says
+something about her means one thing, what upsets the baby, so this light is kept unlike the halo on every
+count.
 
 - **The rim is drawn over it, and is never changed for it.** In the light a rim's head and arms read, and rims of
   15 points and up read whole. The palest rim is a yellowish tan, the color a road takes under about three quarters
@@ -135,7 +138,8 @@ meant one thing, what upsets the baby, so this light is kept unlike the halo on 
 - **It lies on the ground**, under every mark, halo, shadow, figure and vehicle
   (`DrawLayer.Layer.GROUND_LIGHT`).
 - **It fades to nothing at its rim**: no edge, no ring, and no size that means a reach.
-- **Nothing else gets a light by analogy.**
+- **Nothing else gets a light by analogy**: no other thing lays a light on the ground, and the glow of a
+  light for people on foot, which stays on its post, is no licence for another.
 
 `FixtureSprite` draws it (`LampShine`).
 

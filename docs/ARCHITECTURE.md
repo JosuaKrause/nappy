@@ -233,7 +233,7 @@ src/
 	traffic_light.gd      one signal head on a junction corner, facing the arm it controls
 	walk_light.gd         a light for people on foot, green while the walk over the main road is open; its lit
 	                      lamp glows
-	traffic_light_drawer.gd  what a signal head draws itself through; the city hands it in
+	traffic_light_drawer.gd  what a light at a main-road crossing draws itself through; the city hands it in
   routes/
 	street_network.gd     the lattice as a graph: junctions, streets, distinct-route counts;
 	                      an instance per city map, read through the map it is handed

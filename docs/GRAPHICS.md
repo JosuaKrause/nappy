@@ -437,9 +437,9 @@ the street.
 - **A car is a taxi or not afresh each time the traffic brings it in** (`CarLook.come_in_anew()`, from the same state, no
   further draw), and the paint it rolled when it was placed stays under the yellow, so a car that is not a taxi wears it.
 - **The sign dims at dusk with the city**, since the one light of the day (`City._daylight`, a `CanvasModulate`) multiplies
-  everything drawn there, windows and a taxi's sign alike; a lit street lamp's glass and light are the exception
-  (`LampShine`). A sign that stays lit through it would be far brighter than the danger mark over a car, and is not
-  drawn.
+  everything drawn there, windows and a taxi's sign alike; a lit street lamp's glass and light, and the glow of a
+  lit light for people on foot, are the exception (`LampShine`). A sign that stays lit through it would be far
+  brighter than the danger mark over a car, and is not drawn.
 - **Where a taxi shows**: wherever the live crowd draws its cars, which is the streets of a day, the pan under the title
   and the opening shot (the crowd's own cars driving), a car that has been struck and stands, and the cars of a scene
   recipe, which are dressed as any placed car is. It looks as a crowd car does there. Nothing else draws a crowd car or
