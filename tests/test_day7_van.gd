@@ -87,6 +87,7 @@ func _a_mark_puts_a_van_on_her_way(t: TestRunner, seed_value: int) -> bool:
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.enabled = false  # no frame moves a current camera: her view is drawn from her
 	player.add_child(camera)
 	t.add_child(player)
 	player.set_physics_process(false)
