@@ -7,7 +7,8 @@ extends Node
 ## see a rolling blackout anyway"; "yes all lights should go out".)* Once the sabotage is done
 ## (`ResistanceRunState.sabotage_went_through()`) and she is `BLACKOUT_DISTANCE` from the power station, one
 ## call to `_go_dark()` puts out every lit window and the station's own hall (`Building.switch_power()`),
-## every traffic light (`TrafficSignals.use_power()`), and every loudspeaker mast
+## every traffic light (`TrafficSignals.use_power()`), every street lamp (`StreetLamps.switch_power()`),
+## and every loudspeaker mast
 ## (`EventManager.silence_all_masts()`), because the masts have no power of their own. The
 ## distance is what the story needs as well as what the picture needs: the station is off screen, so
 ## the moment is the city going dark around her rather than one building, and the minutes it takes
@@ -38,9 +39,10 @@ const BLACKOUT_DISTANCE := 512.0
 ## True from the frame the city went dark.
 var _is_dark := false
 
-## What it switches and watches, handed in by `setup()`: the signals, the events whose masts it
-## silences and the resistance's progress whose `sabotage_done` it watches.
+## What it switches and watches, handed in by `setup()`: the signals, the street lamps, the events whose
+## masts it silences and the resistance's progress whose `sabotage_done` it watches.
 var _signals: TrafficSignals
+var _lamps: StreetLamps
 var _events: EventManager
 var _resistance: ResistanceRunState
 var _buildings: Array[Building] = []
@@ -71,13 +73,14 @@ func use_player(player: Node2D) -> void:
 	_player = player
 
 ## Called once by whoever stands the city's simulation (`SimulationBuilder`), after the buildings,
-## the signals and the events exist. `forced` is `--blackout`; a city `dark_from_the_start`, the
+## the signals, the city's lamps and the events exist. `forced` is `--blackout`; a city `dark_from_the_start`, the
 ## escape's, goes dark here, before its first frame is drawn.
-func setup(map: CityMap, buildings: Array[Building], signals: TrafficSignals,
+func setup(map: CityMap, buildings: Array[Building], signals: TrafficSignals, lamps: StreetLamps,
 		events: EventManager, resistance: ResistanceRunState, forced: bool,
 		dark_from_the_start: bool) -> void:
 	_buildings = buildings
 	_signals = signals
+	_lamps = lamps
 	_events = events
 	_resistance = resistance
 	_forced = forced
@@ -125,6 +128,7 @@ func _go_dark() -> void:
 	for building in _buildings:
 		building.switch_power(false)
 	_signals.use_power(false)
+	_lamps.switch_power(false)
 	if _events.silence_all_masts() > 0 and _bus:
 		_bus.city_went_quiet.emit()
 
@@ -135,6 +139,7 @@ func restore() -> void:
 	for building in _buildings:
 		building.switch_power(true)
 	_signals.use_power(true)
+	_lamps.switch_power(true)
 
 func _sabotaged() -> bool:
 	return _resistance.sabotage_went_through() or _forced

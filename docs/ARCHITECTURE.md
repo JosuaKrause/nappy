@@ -137,7 +137,12 @@ src/
 	                      placer (StreetFixturePlan)
 	street_spots.gd       which sides have a spot for the things with a body and what each holds, asked by
 	                      that plan (StreetSpots)
-	fixture_sprite.gd     one street fixture drawn: its picture by its foot and its long shadow (FixtureSprite)
+	fixture_sprite.gd     one street fixture drawn: its picture, lit or dark, by its foot and its long
+	                      shadow, and while lit its glass and its light on the ground (FixtureSprite)
+	lamp_shine.gd         one picture of a lit lamp the day's light does not dim, its glass or its light
+	                      on the ground (LampShine); a vehicle's lamps that shine are drawn with its material
+	street_lamps.gd       whether the street lamps are lit and how strong their light is, from the day's
+	                      light and the power, decided once for all of them (StreetLamps)
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
 	                      that lasts: each walk's junctions and park, the blocks kept plain and the
 	                      marked streets; the map holds it and the generator's later placements
@@ -173,6 +178,8 @@ src/
 	                      house has round them (`CoolingMachines`); no building reads it yet
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
 	                      it; nothing reads it yet
+	park_kit.gd           the park bench from four sides and who sits on it (`ParkKit`): each picture's name,
+	                      ground point and head; nothing reads it yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -563,9 +570,11 @@ src/
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
 	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
 	                         and a vehicle rendered from a model as a `ModelledVehicle`
-	                         (`views/modelled_vehicle.gd`: its body, rolling wheels and long shadow for each of
+	                         (`views/modelled_vehicle.gd`: its body, rolling wheels, lamps and long shadow for each of
 	                         eight ways and the numbers that stand them), which the vehicles' look, the
-	                         badge and the measurements all ask;
+	                         badge and the measurements all ask, and the lamps a vehicle flashes on a call as
+	                         `VehicleLamps` (`views/vehicle_lamps.gd`: which shine at a moment of its own clock and
+	                         how brightly), which the vehicles' look asks;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
@@ -672,8 +681,8 @@ src/
 	loss_focus.gd         what the beat takes down (every halo, caret and her exclamation mark)
 	                      and keeps (the cause's white rim), put back when it ends
 	loss_cause_copy.gd    the cause's own picture, drawn in colour over the grey
-	door_opening.gd       her door opening for her to step out at a day's start and shutting behind
-	                      her: the one sequence every day's start runs (`main`; the shot ends in it)
+	door_opening.gd       her door opening at a day's start and shutting a picture after she
+	                      steps out: the one sequence every day's start runs (`main`; the shot ends in it)
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, a rest there, then back
 	                      along the tutorial route at one speed to her own view at her door, which opens for her to step
 	                      out (`door_opening.gd`); a tap skips to that; `main` runs it from the title
@@ -1562,6 +1571,14 @@ by `FixtureGroundRule` (model layer) alone, which the day's placement asks of ev
 director asks of the van it stands for a task. Its lists and sets are read-only, so a
 reader that takes something out of one duplicates it, and a copy of a map shares it.
 
+**Whether the street lamps are lit, and how strong their light on the ground is, is one object's,
+`StreetLamps`** (`src/city/street_lamps.gd`, world layer). The city holds it, tells it the day's light
+(`City.set_daylight()`) and connects every lamp's sprite to its `glowing` signal; `Blackout` is handed it
+through the world (`CityDressing.street_lamps()`) and cuts and restores its power. It speaks only on a
+change, so a lamp is drawn again only when it comes on or goes out, and a stronger light is a `modulate`.
+Every lamp's glass and light (`LampShine`) share two materials, which the boot draws once with the other canvas
+shaders (`main._warm_the_canvas_shaders()`), and a fixture whose row has no light has neither.
+
 ## WorldContext
 
 `Baby` never learns what a tile or an event is. It asks a `WorldContext` four questions —
@@ -1664,13 +1681,13 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
   bottom: the building's stairwell backdrop, the ground, the building's walls and the city's bridge, the building's
-  doors, marks on the ground, the halo, the shadows drawn from the shadow page, the entities, a figure warning and her
+  doors, the street lamps' light on the ground, marks on the ground, the halo, the shadows drawn from the shadow page, the entities, a figure warning and her
   marks over the street, the tunnel's overhead dark, and the debug view. It is the only place a `z_index` is written
   (`tests/test_draw_layers.gd` reads `src/` and `scenes/` for any other). A world holds a node per
   layer it draws on (`WorldLayers`) and adds what it is handed through `add_entity(node, layer)`
   (`WorldContext`), `ENTITIES` unless another is named; the city's are `city.tscn`'s `Buildings`
   and `Entities`, both y-sorted, and the building's are its own. Whatever is not a world's own —
-  the halo, the debug view, the warning roadblock guard — asks `DrawLayer.draw_on()` for its layer.
+  the halo, a lamp's light, the debug view, the warning roadblock guard — asks `DrawLayer.draw_on()` for its layer.
   Everything that stands on the ground goes in `ENTITIES`. **A city building is an entity like any
   other**, walls and roof in one, its feet the south edge of its lot: whatever stands beside or
   behind it is under it and whatever stands in front of its wall is over it. The marks that warn are
@@ -1874,13 +1891,16 @@ field with its value before and after (`tests/shared_state.gd`).
   its touched picture once read, and the task's destination draws none, untouched or done, while
   the red arrow ends on it.
 - `test_blackout.gd` — the last night's blackout over the parts `Blackout` is handed (a map,
-  buildings, signals, the run's resistance and a fake event manager), no city built: nothing off
-  without the sabotage or beside the station, every window, light and mast told off in one call
+  buildings, signals, street lamps, the run's resistance and a fake event manager), no city built: nothing off
+  without the sabotage or beside the station, every window, light, lamp and mast told off in one call
   past the distance, dark for as long as the sabotage stands and lit again on a retry, and the
   escape's blackout dark from its first frame. What the switched parts do dark is theirs:
   `test_traffic_light.gd` (a signal head in its dark picture), `test_traffic_signals.gd` (a dark junction
-  left to the box rule) and `test_crowd_streets.gd` (the dark spine still carrying its traffic, on a
-  real city and crowd).
+  left to the box rule), `test_fixture_sprite.gd` (a lamp's lit and dark pictures, its glass and light, and a kind with none) and
+  `test_crowd_streets.gd` (the dark spine still carrying its traffic, on a real city and crowd).
+- `test_street_lamps.gd` — whether the street lamps are lit and how strong their light is
+  (`StreetLamps`): from which share of the day's light, how it grows to dusk, out with the power off,
+  and said only on a change.
 - `test_full_run_a.gd`, `_b.gd` and `_c.gd` — three seeds, one per part (`tests/full_run_rig.gd`), each
   played through all 14 days with the real City, EventManager and ResistanceDirector, each day started
   by the real DayDirector, with time actually advancing. This is the check

@@ -1,6 +1,6 @@
 # The lamps of the larger fire truck
 
-The player, of a clip with the lamps on the small drawn truck: "why is the fire truck modeled on the old model?" (inbox #2698). This is the
+The player, of a clip with the lamps on the small drawn truck: "why is the fire truck modeled on the old model?" (inbox #2698 in spry-marten). This is the
 truck that is to take its place (`../brisk-toad-a-larger-fire-truck-2026-12-21/`), with the lamps they described from footage: "firetruck has also
 two alternating red lights above the regular forward facing lights. on the top there are four lights on each side diagonally and two in
 the middle (we can simplify this, too). the four ones on the side are red white red white with white in the innermost. the two in the
@@ -32,7 +32,7 @@ Footprint: 113 files.
 
 ## Make it again
 
-Source revision: the truck's script as it was committed with these clips, on top of 231792b5c848fd2fee64041e8309c601ef65779f. Blender 5.2.5 LTS, with no
+Source revision: the scripts and the truck are at 14ad47f30925dfb5af863735bd60dd93a4061ac2, reachable through `refs/pull/2710/head`. Blender 5.2.5 LTS, with no
 window. From the root of the repository with its `docs/evidence` whole, `DIR` a folder outside it:
 
 ```sh

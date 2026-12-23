@@ -36,13 +36,14 @@ BAR = "bar_3_red bar_2_white bar_4_white bar_1_blue bar_5_blue bar_3_red bar_2_r
 
 
 def police_rows(after=FADE):
-    """The bar's row and the grille's: seconds a turn, the turns, and what a lamp gives after its own."""
+    """The bar's row with one run, and the grille's: seconds a turn, the turns, and what a lamp gives after its own."""
     return ((0.1, BAR, after), (0.35, "grille_left grille_right", OFF))
 
 
 def two_runs(turn):
-    """The bar with a second run half a round behind the first, `turn` seconds a turn. The first has one color of every
-    lamp and the second the other, so a lamp shows them by turns, and each fades until it comes on in the other run."""
+    """The bar as it is in the game: a second run half a round behind the first, `turn` seconds a turn. The first has one
+    color of every lamp and the second the other, so a lamp shows them by turns, and each fades until it comes on in the
+    other run."""
     turns, after = BAR.split(), fade(1.5, 2)
     runs = ((turn, " ".join(turns[:5]), after), (turn, " ".join(turns[5:]), after, 2.5 * turn))
     return (*runs, (0.35, "grille_left grille_right", OFF))
@@ -80,17 +81,20 @@ class Vehicle:
         aside, over = self.room
         made = Image.new("RGBA", (body.width + 2 * aside, body.height + over + 4), (*ROAD, 255))
         made.alpha_composite(body, (aside, over))
+        shining = []
         for long, turns, after, parts, late in self.rows if seconds is not None else ():
             turn, into = divmod(math.floor((seconds - late) * parts / long + 0.0001), parts)
             glowing = [(ago, (ago - 1) * parts + into) for ago in range(math.ceil(len(after) / parts), 0, -1)]
-            glowing = [(ago, after[since]) for ago, since in glowing if since < len(after)]
-            for ago, share in [*(one for one in glowing if one[1] > 0), (0, 1.0)]:
-                lit = self.lamp(way, turns[(turn - ago) % len(turns)])
-                if lit is None:
-                    continue
-                lit = lit.copy()
-                lit.putalpha(lit.getchannel("A").point(lambda a, share=share: round(a * share)))
-                made.alpha_composite(lit, (aside - (lit.width - body.width) // 2, over - (lit.height - body.height)))
+            glowing = [(after[since], turns[(turn - ago) % len(turns)]) for ago, since in glowing if since < len(after)]
+            shining += [*(one for one in glowing if one[0] > 0), (1.0, turns[turn % len(turns)])]
+        # The faintest first over all rows, as the game lays them, so no fading lamp lies over a brighter one.
+        for share, name in sorted(shining, key=lambda one: one[0]):
+            lit = self.lamp(way, name)
+            if lit is None:
+                continue
+            lit = lit.copy()
+            lit.putalpha(lit.getchannel("A").point(lambda a, share=share: round(a * share)))
+            made.alpha_composite(lit, (aside - (lit.width - body.width) // 2, over - (lit.height - body.height)))
         return made
 
 
@@ -119,7 +123,7 @@ def police(renders, cuts, size, rows=None):
         return whole
 
     return Vehicle(
-        rows or police_rows(),
+        rows or two_runs(0.1),
         cached(body),
         cached(lambda way, lamp: opened(cuts / f"police-{size}" / f"police_car_{way}_{lamp}.png")),
     )
@@ -246,17 +250,19 @@ def police_sheets(renders, cuts):
     for size, vehicle, times in (("The size in the game today", today, 6), ("The size to come", larger, 3)):
         for what, seconds in (
             ("dark", None),
-            ("red at the tip", 0.05),
-            ("blue at an end", 0.35),
-            ("red beside the tip", 0.65),
+            ("red at the tip, white at an end", 0.05),
+            ("blue at an end, red beside the tip", 0.35),
+            ("two white ones", 0.15),
         ):
             bands.append((f"{size}, {times} times as large: {what}", cars(vehicle, seconds, times)))
     bands.append(
         ("Both as large as on the screen", beside([cars(today, 0.35, 2), cars(larger, 0.35, 2)], 1, 12, PAPER))
     )
-    keep(stacked(bands), "police-car-lamps.png")
+    keep(stacked(bands), "police-car-two-runs-lamps.png")
 
-    names = [turn.removeprefix("bar_").replace("_", " ") for turn in BAR.split()]
+    # The lamps of the two runs that are at full in each step: the number, and the color's first letter.
+    turns = [f"{turn.split('_')[1]}{turn.split('_')[2][0]}" for turn in BAR.split()]
+    names = [f"{turns[n // 2]}+{turns[5 + (n - 5) // 2 % 5]}" for n in range(10)]
 
     def roof(way, frame):
         high = {"east": 0.55, "north-west": 0.62}.get(way, 1.0)
@@ -267,13 +273,13 @@ def police_sheets(renders, cuts):
         stacked(
             [
                 (
-                    "The ten turns of two rounds, 0.1 seconds each, in the game today, 4 times as large",
-                    steps(today, ways, 0.1, 10, 4, names, roof),
+                    "The ten steps of a round, 0.05 seconds each, in the game today, 4 times as large",
+                    steps(today, ways, 0.05, 10, 4, names, roof),
                 ),
-                ("The same at the size to come, twice as large", steps(larger, ways, 0.1, 10, 2, names, roof)),
+                ("The same at the size to come, twice as large", steps(larger, ways, 0.05, 10, 2, names, roof)),
             ]
         ),
-        "police-car-ten-turns.png",
+        "police-car-ten-steps.png",
     )
 
     fades = (("before: the two before it glow", SHORT), ("now: each fades until it comes on again", FADE))
@@ -299,25 +305,64 @@ def police_sheets(renders, cuts):
     clip("police-car-fade-steps.webp", scene(halves), 7.0, 0.05)
 
 
-def police_runs(renders, cuts):
-    """One run of the lamps beside two at once. In half of seven seconds all three rows come round, but for the colors
-    of the one run, which then show one of their two sets twice."""
-    kinds = (
-        ("A, one run, each lamp comes on twice a second", None),
-        ("B, two runs, each lamp four times a second", two_runs(0.1)),
-        ("C, two slower runs, each lamp not quite three times a second", two_runs(0.14)),
+def even_clip(name, scene, long, slower=1):
+    """`scene(seconds)` from 0 to `long`, a picture every 0.05 seconds (`slower` times that), and each one its own, so
+    that a browser plays them all for the same time. The file is read back, and it is an error if any was merged."""
+    count = round(long / 0.05)
+    frames = [scene((n + 0.5) * 0.05) for n in range(count)]
+    # One palette for all of them keeps the file small; no dithering, so a still pixel stays still.
+    sample = Image.new("RGB", (frames[0].width, frames[0].height * len(frames[::7])))
+    for n, frame in enumerate(frames[::7]):
+        sample.paste(frame, (0, n * frame.height))
+    palette = sample.quantize(192, dither=Image.Dither.NONE)
+    frames = [frame.quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB") for frame in frames]
+    path = HERE / name
+    frames[0].save(
+        path,
+        save_all=True,
+        append_images=frames[1:],
+        duration=50 * slower,
+        loop=0,
+        lossless=True,
+        method=4,
+        minimize_size=True,
     )
-    for name, size, folder, times in (
-        ("today", "In the game today, 4 times as large", "1.00", 4),
-        ("to-come", "At the size to come, twice as large", "1.90", 2),
-    ):
-        cars = [(f"{size}: {what}", police(renders, cuts, folder, rows)) for what, rows in kinds]
+    times = []
+    with Image.open(path) as written:
+        for n in range(written.n_frames):
+            written.seek(n)
+            written.load()
+            times.append(written.info["duration"])
+    if times != [50 * slower] * count:
+        raise SystemExit(f"{name}: {len(times)} pictures of {sorted(set(times))} ms, not {count} of {50 * slower}")
+    print(f"{name}: {count} pictures of {50 * slower} ms, {sum(times) / 1000:.1f} s, {path.stat().st_size / 1024:.0f} KiB")
 
-        def scene(seconds, cars=cars, times=times):
-            return stacked([(what, beside([car.at(way, seconds) for way in SHOWN], times)) for what, car in cars])
 
-        clip(f"police-car-two-runs-{name}-true-speed.webp", scene, 3.5, 0.01)
-        clip(f"police-car-two-runs-{name}-quarter-speed.webp", scene, 3.5, 0.01, 4)
+def police_runs(renders, cuts):
+    """One run of the lamps above two at once. The clips are seven seconds long, in which the one run's colors come
+    round seven times, the two runs fourteen times and the grille ten times."""
+    kinds = (
+        ("A, one run, each lamp comes on twice a second", police_rows()),
+        ("B, two runs, each lamp four times a second", None),
+    )
+    sizes = {
+        "today": ("In the game today, 4 times as large", "1.00", 4),
+        "to-come": ("At the size to come, twice as large", "1.90", 2),
+    }
+
+    def scene(names):
+        cars = [
+            (f"{size}: {what}", police(renders, cuts, folder, rows), times)
+            for size, folder, times in (sizes[name] for name in names)
+            for what, rows in kinds
+        ]
+        return lambda seconds: stacked(
+            [(what, beside([car.at(way, seconds) for way in SHOWN], times)) for what, car, times in cars]
+        )
+
+    for name in sizes:
+        even_clip(f"police-car-one-and-two-runs-{name}.webp", scene([name]), 7.0)
+    even_clip("police-car-one-and-two-runs-quarter-speed.webp", scene(["to-come"]), 7.0, 4)
 
 
 def truck_sheets(renders, cuts):
