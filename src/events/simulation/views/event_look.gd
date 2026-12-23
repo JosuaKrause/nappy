@@ -343,9 +343,8 @@ func stand_its_shadow() -> void:
 	if _shadow == null:
 		_shadow = _drawer.shadow_under(event)
 
-## Whether nothing of the event is drawn this frame: under `--skip events`, once it is gone, and
-## while its hold hides it. `--skip events` answers before anything else is asked, so a frame
-## under the flag differs from an ordinary one by drawing alone — the excitement field, the
+## Whether nothing of the event is drawn this frame: under `--skip events`, and once it is gone.
+## `--skip events` answers before anything else is asked, so a frame under the flag differs from an ordinary one by drawing alone — the excitement field, the
 ## telegraph and everything else `EventInstance` does keep running.
 func _draws_nothing_now() -> bool:
 	return _skip_draw or event.is_gone()
@@ -724,7 +723,7 @@ func drawn_rect_now() -> Rect2:
 	return rect
 
 ## Draws the body onto `canvas`: the event itself for the ordinary frame, or `EntityHalo` once per
-## ring offset to trace the silhouette. Nothing while its own hold hides it.
+## ring offset to trace the silhouette.
 func draw_body(canvas: CanvasItem) -> void:
 	_draw_figure(canvas)
 
@@ -926,9 +925,8 @@ func _shows_its_nodes(_reach: Rect2) -> bool:
 func _update_scenery() -> void:
 	pass
 
-## Whether anything of the event is shown: it is drawn at all (not `--skip events`), it is not
-## gone, and its own hold does not hide it. What a drawing node of its own (a slice, the scenery
-## behind one) is shown by.
+## Whether anything of the event is shown: it is drawn at all (not `--skip events`) and it is not
+## gone. What a drawing node of its own (a slice, the scenery behind one) is shown by.
 func _shows_anything() -> bool:
 	return not (_skip_draw or event.is_gone())
 

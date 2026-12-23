@@ -2,7 +2,7 @@ class_name LookSpec
 extends RefCounted
 ## **How a row is drawn and what its drawing owes**, as one value: its picture, the warning picture
 ## it stands in while it warns, whether a shadow is put down under its body, how far behind it what
-## it trails reaches, whether its own hold hides the whole of it, whether a rider of it may be the run's
+## it trails reaches, whether a rider of it may be the run's
 ## pelican, which sides of its band a guard stands on, and how many pictures of it there are. A row
 ## holds one (`EventDef.look()`); nothing changes it once it exists (a refinement returns a new
 ## value), so a row's copies share it by reference. `none()` is a row with no picture of its own.

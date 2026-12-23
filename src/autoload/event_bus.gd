@@ -111,7 +111,7 @@ signal event_lit_unmet(id: String)
 ## A charger's warning going up, the level below its charge, which `pursuit_began` is sent for: a
 ## waiting charger noticing her (`EventInstance.warns_by_radius()`), the masked man on the tick he
 ## comes (his badge was his warning), the raised hand of the man a vehicle lets out and of day 13's guard in her view — once per
-## instance — and a checkpoint hut's or post's guard raising his hand from her crossing of its
+## instance — and a checkpoint hut's guard raising his hand from her crossing of its
 ## door's line (`CheckpointController.warn_at_the_doors()`, `door_guard`), each time he does.
 signal pursuit_warned(id: String)
 ## `EventPursuit`'s own moment a pursuer comes for her: its charge, never its warning — a
@@ -200,7 +200,7 @@ signal resistance_contact_available(step: int)
 ## step index. Listen-only, for `VisitCounter` — see docs/TELEMETRY.md, "The page counts visits".
 signal resistance_mark_seen(step: int)
 ## `CheckpointController.check_detentions()`'s own catch — `chatting_mother`, or a checkpoint's
-## hut or post — named by the catching row's own `id()`; `VisitCounter` turns that into `chat` or
+## hut — named by the catching row's own `id()`; `VisitCounter` turns that into `chat` or
 ## `checkpoint`. Listen-only — see docs/TELEMETRY.md, "The page counts visits".
 signal player_detained(id: String)
 ## `PosterWalls._tear()`'s own moment a sheet actually tears (never a tear that missed, which

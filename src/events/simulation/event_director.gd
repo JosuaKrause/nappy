@@ -285,8 +285,8 @@ func start_day(day: int, walk: WalkEvents,
 	for plan in walk.plans():
 		# A door body is read off the same list, so "where do today's doors stand" is answered once,
 		# by the plan (`EventPlan.is_door()`), rather than by a second wire from the region planner to
-		# here. The huts and posts are the bodies that inspect her and the boom is the one that does
-		# not; all three keep their clear ground.
+		# here. The huts are the bodies that inspect her and the boom is the one that does
+		# not; all of them keep their clear ground.
 		if plan.is_door() and plan.is_placed():
 			_doors.append(plan.placed_at())
 		# A place the day planned and left unsited, read off the same list for the same reason.

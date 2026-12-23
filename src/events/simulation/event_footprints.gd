@@ -1,9 +1,9 @@
 class_name EventFootprints
 extends RefCounted
 ## **Where a row's pictures and body stand, measured off the pictures themselves**: the box its
-## picture fills, everything it can put on the screen, its solid footprint, the posted roadblock guard's feet and his warning picture, and whether a row's own
-## hold hides it. Static and stateless, so the spawner and the scheduler ask it of
-## a row before any instance exists, and an instance asks it of its own row with the street it stands
+## picture fills, everything it can put on the screen, its solid footprint, the posted roadblock
+## guard's feet and his warning picture. Static and stateless, so the spawner and the scheduler ask
+## it of a row before any instance exists, and an instance asks it of its own row with the street it stands
 ## on (`EventInstance.drawn_box()`). Where a body stands and which way it lies is `BodyStance`'s.
 ##
 ## Everything here reads the row's data and `EventPictures`' measurements; nothing reads a look or an

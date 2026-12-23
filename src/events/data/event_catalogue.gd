@@ -3191,13 +3191,12 @@ func _collapsed_frontage() -> EventDef:
 
 # ------------------------------------------------------ the region door's own structure ---
 # The bodies `RegionPlanner` stands at every open crossing of today's region wall, from
-# `Tuning.REGION_WALL_FIRST_DAY`: a hut on each sidewalk and a gate over the road at a street door,
-# Both are `SCRIPTED`, `scripted_day 0`, like
-# the seal pictures above: the ordinary catalogue roll never schedules one, and
-# `RegionPlanner.plan_day` places each fresh every morning at the door geometry decides. See
-# docs/CITY.md, "Regions and the wall", and docs/EVENTS.md, "Checkpoints".
+# `Tuning.REGION_WALL_FIRST_DAY`: a hut on each sidewalk and a gate over the road. Both rows are
+# `SCRIPTED`, `scripted_day 0`, like the seal pictures above: the ordinary catalogue roll never
+# schedules one, and `RegionPlanner.plan_day` places each fresh every morning at the door geometry
+# decides. See docs/CITY.md, "Regions and the wall", and docs/EVENTS.md, "Checkpoints".
 #
-# All three count as one barrier (`FieldSpec.as_one_barrier()`), as does the `roadblock` the wall stands as: a door is one
+# A door's bodies count as one barrier (`FieldSpec.as_one_barrier()`), as does the `roadblock` the wall stands as: a door is one
 # thing to walk through however many bodies it is built from, and where a door and a wall meet at a
 # corner their fields are one barrier rather than five. See `FieldSpec.as_one_barrier()`.
 
@@ -3309,10 +3308,9 @@ func _checkpoint_gate() -> EventDef:
 ## **He charges at once** (`PursuitSpec.Start.CHARGES_AT_ONCE`): his warning came before he was set
 ## on her. From the frame she crosses the door's line, the guard at the hut across the road from her
 ## (the nearer hut's, where that hand would not be all in her sight; `CheckpointController`)
-## raises his hand (`EventInstance.is_its_guard_warning()` is then true), ;
-## back across before his warning (`ChargerTiming.warning()`) has run, nobody comes, and still
-## across once it has, this man steps out of that hut and charges from his first frame
-## (inbox #788 in minty-lemur). The answer is the warning, go back or go on running, which
+## raises his hand (`EventInstance.is_its_guard_warning()` is then true); back across before his
+## warning (`ChargerTiming.warning()`) has run, nobody comes, and still across once it has, this man
+## steps out of that hut and charges from his first frame (inbox #788 in minty-lemur). The answer is the warning, go back or go on running, which
 ## `tests/test_checkpoints.gd` walks.
 func _door_guard() -> EventDef:
 	var row := _draft("door_guard")
