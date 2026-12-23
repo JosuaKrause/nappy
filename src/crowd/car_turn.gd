@@ -99,10 +99,9 @@ static func into_an_arm(lattice: StreetLattice, vertical: bool, direction: float
 			+ street.px_of(street.road_end() if turning > 0.0 else street.road_start())
 	# **A car's back swings to the outside of its turn**, and on the arm that turns *away* from its
 	# own kerb the outside is that kerb. Beginning the arc at the carriageway's edge then drags the
-	# tail over the pavement of the street it is still leaving — two pixels of it, measured, which is
-	# all a 28px body in a 32px lane has to give. So that arm waits until the tail is past the kerb,
-	# which is a body's half length into the junction. The other arm swings its tail into the far lane,
-	# which is road, and starts at the edge.
+	# tail over the pavement of the street it is still leaving, since a lane leaves a car a few pixels
+	# beside it. So that arm waits until the tail is past the kerb, which is a body's half length into
+	# the junction. The other arm swings its tail into the far lane, which is road, and starts at the edge.
 	#
 	# **And its nose swings out over the far kerb of the street it joins as it straightens**, so the same
 	# arm is done turning while the nose is still inside the junction, a half length short of its edge.
