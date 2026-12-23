@@ -2,7 +2,7 @@
 
 Benches for the park paths that run up and down the screen, facing the path, some with somebody on them. They are modelled
 in Blender in the style of the new city (`docs/evidence/sandy-penguin-the-corner-at-peoples-scale-2026-12-14/`). Nothing in the
-game changes: these are pictures to look at, for the queue entry `docs/todo/2026-12-19-dappled-gecko/`.
+game changes: these are pictures to look at, for the queue entry dappled-gecko.
 
 **What is asked:**
 
