@@ -400,7 +400,8 @@ func _test_draws_are_counted_by_listening(t: TestRunner) -> void:
 	var nodes: Array[CanvasItem] = [someone, Prop.new(), SceneryLayer.new(), SceneryWater.new(),
 		TrafficLight.new(), ParkFenceMarker.new(), MeterBar.new(), HomeArrow.new(),
 		ModeButton.new(), DangerEdge.new(), FixtureSprite.new(Fixture.in_a_crossing(Fixture.Kind.STREET_LAMP,
-		Vector2.ZERO, Vector2i.ZERO, Vector2i.RIGHT), AtlasLibrary.new(), SceneryDrawer.new()), Label.new()]
+		Vector2.ZERO, Vector2i.ZERO, Vector2i.RIGHT), FixtureKinds.of(Fixture.Kind.STREET_LAMP),
+		AtlasLibrary.new(), SceneryDrawer.new()), Label.new()]
 	var expected: Array[int] = [FrameTiming.Draw.SCENERY, FrameTiming.Draw.SCENERY,
 		FrameTiming.Draw.SCENERY, FrameTiming.Draw.SCENERY, FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER,
 		FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER, FrameTiming.Draw.OTHER,
