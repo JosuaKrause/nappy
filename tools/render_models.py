@@ -280,11 +280,7 @@ MORE_WINDOWS = (
 # The windows with a cooling machine, bare for an upper floor and in each cage of a ground floor, and the machine that
 # goes through the wall.
 COOLED = (
-    *(
-        f"window_{light}_cooler{end}"
-        for light in ("dark", "lit")
-        for end in ("", "_box", "_mesh", "_belly", "_top", "_white")
-    ),
+    *(f"window_{light}_cooler{end}" for light in ("dark", "lit") for end in ("", "_box", "_mesh", "_belly")),
     *(f"wall_cooler{cage}{burnt}" for cage in ("", "_caged") for burnt in ("", "_burnt")),
 )
 FRONT_SHOPS = (
