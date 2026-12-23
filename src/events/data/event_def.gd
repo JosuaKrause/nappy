@@ -114,7 +114,6 @@ enum Look {
 	# ---- the region door's own structure (see RegionPlanner) ----
 	CHECKPOINT_HUT,  ## The guard's hut at a region door, doorway facing the carriageway.
 	CHECKPOINT_GATE, ## The boom over the roadway between a door's two huts.
-	CHECKPOINT_POST, ## A single guard where a through-alley crosses a region boundary.
 	# ---- the finale ----
 	IMPACT_CRATER,   ## A hole in the road where an off-screen burst landed. Ground, not an object:
 	                 ## the only look in the catalogue drawn flat and centred rather than standing
@@ -303,7 +302,7 @@ func is_of_kind(kind: GameEnums.EventKind) -> bool:
 	return _kind == kind
 
 ## **How it is drawn** (`LookSpec`): its picture, the picture it warns in, whether it casts a
-## shadow, how far behind it what it trails reaches, whether its hold hides all of it, whether a rider of it may be
+## shadow, how far behind it what it trails reaches, whether a rider of it may be
 ## the pelican and the sides its guards stand on. Written by the draft (`EventDraft.look()`); asked
 ## through `look()` and the questions below. Every visible row states its own picture;
 ## `tests/test_events_catalogue.gd` names the two that are legitimately invisible.
@@ -1087,7 +1086,7 @@ var _pavement_side: Pavement
 ## **What the row holds her for when she comes to it** (`HoldSpec`): the seconds her controls are
 ## taken, how far past its own solid edge she has to come, and whether it takes her again. Written
 ## by the draft (`EventDraft.hold()`); asked through the questions below.
-## `HoldSpec.none()` holds nobody, which is every row but `chatting_mother` and a door's hut and post.
+## `HoldSpec.none()` holds nobody, which is every row but `chatting_mother` and a door's hut.
 ##
 ## **The one mechanic in the catalogue that takes the controls away rather than costing a meter.**
 ## Everything else that stops her is a choice, which is why `validate()` refuses it on anything
@@ -1385,7 +1384,7 @@ func validate() -> bool:
 	if _thought.raises() and _thought.called_as() == &"":
 		push_error("event '%s' raises a thought but does not say what she calls the thing (`ThoughtSpec....called(key)`)" % _id)
 		return false
-	# **A door's row says which door it is** (`ThoughtSpec.called()`: `&"hut"` or `&"post"`), which is what the hint that she may
+	# **A door's row says which door it is** (`ThoughtSpec.called()`: `&"hut"`), which is what the hint that she may
 	# walk through it reads to say the right line.
 	if _hold != null and _hold.detains_again() and _thought.called_as() == &"":
 		push_error("event '%s' is a door she may walk through but does not say which (`ThoughtSpec.none().called(key)`)" % _id)
@@ -2065,7 +2064,7 @@ func stands_mid_street() -> bool:
 	return _is_an_unpinned_standing_body() and _spans_the_street and _closes_its_street
 
 ## **Whether the row has no marble on the route** (`UnitFills`): it stands only in alleys
-## (`stands_only_in_alleys()`), and an alley the routes run down is ground she has no way around;
+## (`stands_only_in_alleys()`), and no route goes through an alley (`RouteTree`);
 ## or it closes its whole street (`stands_mid_street()`, the closing roadblock), and every street
 ## of her routes keeps a sidewalk open (`OneSidewalkOpenRule`), so no unit there could stand it
 ## and a marble of it would only come back empty (inbox #1185 in gentle-owl: a view's bag holds
@@ -2082,11 +2081,9 @@ func stands_off_the_route() -> bool:
 func _is_an_unpinned_standing_body() -> bool:
 	return not _route.moves() and obstructs_within() > 0.0 and _pavement_side == Pavement.ANY
 
-## Whether the row stands in alleys and on no other ground: the robber and the mouse. Such a row is
-## refused an alley the day's routes run down (`RowGround.offers_for_role()`) and has no marble on
-## the route (`stands_off_the_route()`), since that alley is ground she has no way around
-## rather than one she may choose to detour into. Stated over the ground the row lists rather than
-## its id, so a row that shares the shape inherits the refusal.
+## Whether the row stands in alleys and on no other ground: the robber and the mouse. Such a row has
+## no marble on the route (`stands_off_the_route()`), since no route goes through an alley. Stated over the ground the row lists rather than
+## its id, so a row that shares the shape inherits the answer.
 func stands_only_in_alleys() -> bool:
 	return _placement.size() == 1 and _placement[0] == GameEnums.TileType.ALLEY
 
@@ -2387,7 +2384,7 @@ func is_a_flock() -> bool:
 	return _flock.is_a_flock()
 
 ## Whether it holds her when she comes to it (`HoldSpec.detains_her()`): a chatting mother's conversation,
-## a door's hut or post. What the crowd's walkers are held at.
+## a door's hut. What the crowd's walkers are held at.
 func detains_her() -> bool:
 	return _hold.detains_her()
 
@@ -2395,7 +2392,7 @@ func detains_her() -> bool:
 func detains_for() -> float:
 	return _hold.detains_for()
 
-## Whether it is a door's hut or post: armed again once she has been let out and has walked away,
+## Whether it is a door's hut: armed again once she has been let out and has walked away,
 ## where a chatting mother's conversation is spent for good (`HoldSpec.again()`).
 func detains_again() -> bool:
 	return _hold.detains_again()
@@ -2407,9 +2404,9 @@ func is_a_boom() -> bool:
 ## **Whether its body is recorded on the ground for the whole day**: a standing body that stops her
 ## (a `ground_shape()` and `has_a_body()`), that does not move (`moves()`), since a mover is
 ## somewhere else by the time a route gets there (a moving wall pins her, so the catalogue exempts
-## anything mobile from being solid at all), and is no door's: a hut or a post that holds her
+## anything mobile from being solid at all), and is no door's: a hut that holds her
 ## (`detains_her()`) or the boom (`is_a_boom()`), a crossing the day keeps open, answered for a
-## walker by `WalkerDoorHold` at a hut or a post and for a car by `Crowd._stop_for_gates()` at the
+## walker by `WalkerDoorHold` at a hut and for a car by `Crowd._stop_for_gates()` at the
 ## boom, which detains nobody, so it is named by its own flag rather than by its hold. The rows whose
 ## ground the map's record of blocked tiles holds (`EventSpawner.footprint_of()` asks it),
 ## and the bodies the route rig keeps clear of before they are streamed in.

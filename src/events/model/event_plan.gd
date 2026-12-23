@@ -176,7 +176,7 @@ func body_at() -> Vector2:
 	return _body_at
 
 ## **Whether this body is one of a region door's**: a `checkpoint_hut` or the `checkpoint_gate`
-## at a street door's mouth, or a `checkpoint_post` at an alley door's. What makes a body a door
+## at a street door's mouth. What makes a body a door
 ## is `RegionPlanner` standing it at one, not anything on its def, so the placement says it once
 ## and every reader asks it here: the zero-cost line (`counts_against_the_line()`), the
 ## director's clear ground round the doors (`EventDirector.start_day()`) and the resistance's
@@ -184,8 +184,8 @@ func body_at() -> Vector2:
 func is_door() -> bool:
 	return _is_door
 
-## Makes this body a region door's. Called by `RegionPlanner._add_door_bodies()` and
-## `_add_alley_door_bodies()` as they make each one, and by nothing else.
+## Makes this body a region door's. Called by `RegionPlanner._add_door_bodies()` as it
+## makes each one, and by nothing else.
 func stand_as_a_door() -> void:
 	_is_door = true
 	_line_version += 1
@@ -565,7 +565,7 @@ func line_version() -> int:
 ##   instead; so does anything the director sites (`AHEAD_OF_PLAYER`, `TOWARD_PLAYER`), which
 ##   reaches here as a plan with no position at all.
 ## - **a region door** costs by design — *"it costs by design"* — so a door's bodies (`is_door()`:
-##   its huts and gate, or an alley door's posts) are never a block. The region wall's own body is
+##   its huts and gate) are never a block. The region wall's own body is
 ##   not a door and still counts.
 ## - **a mobile row that does not pace** is passed by crossing, waiting and crossing back — *"the
 ##   player can cross the street, wait, then come back without ever getting excited by it"*. A row
@@ -751,7 +751,7 @@ func field_reaches(point: Vector2) -> bool:
 func is_a_boom() -> bool:
 	return _def.is_a_boom()
 
-## Whether it is a door's hut or post, armed again once she has walked away
+## Whether it is a door's hut, armed again once she has walked away
 ## (`EventDef.detains_again()`): a gatehouse of its door.
 func detains_again() -> bool:
 	return _def.detains_again()
@@ -809,7 +809,7 @@ func heard_within() -> float:
 	return _def.heard_within()
 
 ## How far from its centre her own centre has to come for a hold of its to begin
-## (`EventDef.detain_distance()`): a door's hut or post takes her in from there.
+## (`EventDef.detain_distance()`): a door's hut takes her in from there.
 func detain_distance() -> float:
 	return _def.detain_distance()
 

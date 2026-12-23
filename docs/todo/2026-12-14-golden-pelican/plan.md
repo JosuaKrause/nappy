@@ -262,7 +262,7 @@ reaches over the curb or into the house.
 | Truck backing in (on the pick of section 11) | disc 56 at the house: 20 / -12 | it stands on no such street | its back in the wall, at most 27 px free at its nose and 3 px of its body in the wall; from I, at real size, its nose is at the curb |
 | A soft seal's pair of vans | two delivery vans | as the delivery van | as the delivery van |
 | Skip | disc 44 at the curb: -6 / 26 | the vehicles' stance | the vehicles' stance |
-| Scaffolding, roadworks, checkpoint hut and post, impact crater | 64 across: 0 / 0 | unchanged | unchanged |
+| Scaffolding, roadworks, checkpoint hut, impact crater | 64 across: 0 / 0 | unchanged | unchanged |
 | Market stall | 56: 4 / 4 | unchanged | unchanged |
 | Café tables | 48: 8 / 8 | unchanged | unchanged |
 | A hard seal's wreck on a sidewalk (`burnt_out_car`, which lies across its street) | 48: 8 / 8 | a car's footprint, placed by band (section 6), centered; the wrecks stand edge to edge across the street, 5 on 240 px and 6 on 288 and leave nothing free (4 today) | the same; where lying across would be longer than the sidewalk it lies along its street |

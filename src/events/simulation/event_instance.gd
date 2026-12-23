@@ -915,15 +915,14 @@ func is_chatting() -> bool:
 
 ## Whether the guard this instance draws is inside with her for its own hold right now — he is the
 ## one taking her in, so he is not also standing in the street, see
-## `Stroller.hide_for_inspection()`. `HoldSpec.detains_again()` is the flag only `checkpoint_hut` and
-## `checkpoint_post` carry (the boom, `checkpoint_gate`, blocks rather than inspects), so
-## `chatting_mother`, which holds her by the same mechanism without it, keeps her ordinary
+## `Stroller.hide_for_inspection()`. `HoldSpec.detains_again()` is the flag only `checkpoint_hut` carries
+## (the boom, `checkpoint_gate`, blocks rather than inspects), so `chatting_mother`, which holds her by the same mechanism without it, keeps her ordinary
 ## talking posture for the whole of her own conversation instead.
 func is_its_guard_inside() -> bool:
 	return _def.detains_again() and is_chatting()
 
 ## Whether this is a district door's body that takes her in for an inspection and lets her out on
-## its far side, so she may walk through it: a checkpoint hut or post (`HoldSpec.detains_again()`).
+## its far side, so she may walk through it: a checkpoint hut (`HoldSpec.detains_again()`).
 func inspects_her() -> bool:
 	return _def.detains_again()
 
@@ -953,7 +952,7 @@ var _charge: ChargeRecord
 ## **A checkpoint hut's guard raising his hand**: true while a crossing of this hut's door is
 ## warning her and this hut is the one whose guard warns her
 ## (`CheckpointController._hut_that_warns()`: across the road from her, or the nearer where that
-## hand would be hidden from her), or this alley post's
+## hand would be hidden from her)
 ## (`CheckpointController.warn_at_the_doors()`, which sets it every frame, through
 ## `raise_its_guards_hand()`); once the crossing's warning has run with her still across, this hut's
 ## guard comes out and charges at once (`PursuitSpec.Start.CHARGES_AT_ONCE`). Drawn with
@@ -995,9 +994,8 @@ func report_the_charge_cut_short() -> void:
 		_charge.cut_short()
 
 ## Sends `EventBus.pursuit_warned` once for this instance: its warning has gone up. Never for one
-## that charges at once (the checkpoint guard): his warning was the hut's or the post's guard's
-## raised hand, counted where it went up (`CheckpointController`), so a crossing counts one warning
-## at an alley's door as at a boom.
+## that charges at once (the checkpoint guard): his warning was the hut guard's
+## raised hand, counted where it went up (`CheckpointController`), so a crossing counts one warning.
 func _report_the_warning() -> void:
 	if counts_a_charge() and not _def.starts_by(PursuitSpec.Start.CHARGES_AT_ONCE):
 		_charge.warn()
@@ -1274,9 +1272,9 @@ func caret_velocity() -> Vector2:
 
 ## Which way this instance was sited facing (`setup()`'s own `face`), unmoved for anything
 ## stationary that never turns. A door body's own facing is the street's along-axis rather than
-## the direction it is drawn — `RegionPlanner` sites every `checkpoint_hut`/`checkpoint_gate`/
-## `checkpoint_post` at a crossing facing the same way — so `EventManager`'s detention teleport can
-## read this back as which side of the crossing she is on, whichever of the three bodies actually
+## the direction it is drawn — `RegionPlanner` sites every `checkpoint_hut`/`checkpoint_gate`
+## at a crossing facing the same way — so `EventManager`'s detention teleport can
+## read this back as which side of the crossing she is on, whichever of the door's bodies actually
 ## detained her.
 func facing_now() -> Vector2:
 	return _heading
@@ -2717,7 +2715,7 @@ func has_given_up() -> bool:
 	return _gave_up
 
 ## Whether it holds her when she comes to it (`EventDef.detains_her()`): a chatting mother's
-## conversation, a door's hut or post.
+## conversation, a door's hut.
 func detains_her() -> bool:
 	return _def.detains_her()
 
@@ -2730,7 +2728,7 @@ func detain_distance() -> float:
 func detains_for() -> float:
 	return _def.detains_for()
 
-## Whether it is a door's hut or post, armed again once she has been let out and has walked away
+## Whether it is a door's hut, armed again once she has been let out and has walked away
 ## (`EventDef.detains_again()`).
 func detains_again() -> bool:
 	return _def.detains_again()
@@ -2780,13 +2778,11 @@ func raise_its_guards_hand(on: bool) -> void:
 func is_its_guard_warning() -> bool:
 	return _guard_warns_her
 
-## **Where its guard stands**, in world px: a checkpoint hut's beside the hut on the pavement
-## (`EventFootprints.hut_guard_beside()`, where `CheckpointLook` draws him), anyone else's, an alley
-## post's, on its own place. Where the hand he raises at her stands
+## **Where a checkpoint hut's guard stands**, in world px: beside the hut on the pavement
+## (`EventFootprints.hut_guard_beside()`, where `CheckpointLook` draws him). Where the hand he raises
+## at her stands
 ## (`CheckpointController`, which raises only a hand she can see all of).
 func its_guards_feet() -> Vector2:
-	if _def.picture() != EventDef.Look.CHECKPOINT_HUT:
-		return global_position
 	return global_position + EventFootprints.hut_guard_beside(
 			EventFootprints.hut_doorway(_map, global_position))
 

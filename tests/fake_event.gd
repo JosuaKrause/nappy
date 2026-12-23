@@ -80,7 +80,7 @@ var core_asked: Array[Vector2] = []
 ## `loudest_reach` of its body and zero beyond, or, with `loudest_falls_off`, the rate times `1 - (d / reach)^2`
 ## at a distance `d` from its body, as a row's field does; whether it is solid now
 ## (`is_solid()`) and the id of its row (`row_id()`).
-## Whether it is a checkpoint's hut or post she may walk through (`inspects_her()`) and its boom
+## Whether it is a checkpoint's hut she may walk through (`inspects_her()`) and its boom
 ## (`is_a_boom()`).
 var inspecting := false
 var boom := false

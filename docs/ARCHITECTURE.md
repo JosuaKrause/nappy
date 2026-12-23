@@ -393,7 +393,7 @@ src/
 	    thought_spec.gd       which thought about a thing she has seen a row may raise: a thing to avoid, with crossing the street an answer to it or not, or none; every row declares one
 	    route_spec.gd         how a row travels: whether it moves, how fast, how its route is built and how long, whether it paces a beat, whether it parks where it arrives
 	    flock_spec.gd         how many creatures a row is and how far they spread
-	    look_spec.gd          how a row is drawn: its picture, its warning picture, its shadow, its lead, whether its hold hides it, the pelican, its guards' sides
+	    look_spec.gd          how a row is drawn: its picture, its warning picture, its shadow, its lead, the pelican, its guards' sides
 	model/                the day's plans and everything that builds them: the scheduler, the draws,
 	                      the locations, the grounds, the street rules, the plan and the save of a live event
 	  event_scheduler.gd    the dawn as an ordered list of phases over the dawn's context, the escape
@@ -564,7 +564,7 @@ src/
 	                        asked by the director's convoy and by the way a sent car goes on
 	  event_footprints.gd   where a row's pictures and body stand, off the pictures themselves: the
 	                        box it draws, all it can put on the screen, its solid footprint and its
-	                        spine, the roadblock guard's post, a warning's picture, its hold's hiding
+	                        spine, the roadblock guard's post, a warning's picture
 	  event_scenery.gd      pipe and crash static spans interleaved with independently moving parts
 	  event_instance.gd     runtime node: position, its phase (one `_transition()`), telegraph,
 	                         its field (`field_at()`), and the behaviours it is composed of, stepped

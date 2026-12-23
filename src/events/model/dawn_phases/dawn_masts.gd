@@ -24,7 +24,7 @@ extends DawnPhase
 ## day-independent as the sites themselves, and it is `MastSites`' own count that shows how few
 ## sites it actually costs. `DawnContext.doors()` is only today's *open* doors, narrower than
 ## every boundary segment could ever be, so this second check is a safety net for whatever the
-## siting-time exclusion cannot see (an alley door among them) rather than the rule's main work
+## siting-time exclusion cannot see rather than the rule's main work
 ## — see `DoorClearanceRule.clear_of_the_doors()`, the same guarantee
 ## `tests/test_checkpoints.gd` holds for every row.
 ##

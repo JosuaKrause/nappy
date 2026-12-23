@@ -287,9 +287,6 @@ func _test_detention_suffix(t: TestRunner) -> void:
 	counter.sent.clear()
 	counter.bus.player_detained.emit("checkpoint_hut")
 	t.check(counter.sent == ["nappy-day-%d-checkpoint" % day], "a checkpoint's hut")
-	counter.sent.clear()
-	counter.bus.player_detained.emit("checkpoint_post")
-	t.check(counter.sent == ["nappy-day-%d-checkpoint" % day], "a checkpoint's post")
 	_done(counter)
 
 ## The mark/task split comes from `ResistanceSteps` itself — index 1 is day 6's chalk mark and
@@ -1186,7 +1183,7 @@ func _test_an_escape_section_is_counted_as_a_day_of_its_own(t: TestRunner) -> vo
 	var city := DaySpec.CITY_DAY
 	counter.begin(city)
 	counter.bus.city_gone_dark.emit()
-	counter.bus.player_detained.emit("checkpoint_post")
+	counter.bus.player_detained.emit("checkpoint_hut")
 	counter.bus.day_ended.emit(city, GameEnums.DayResult.WON, "", 90.0)
 	counter.bus.escape_out.emit(CityExit.Kind.BRIDGE)
 	var b := "nappy-day-%d-" % building

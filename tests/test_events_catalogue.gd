@@ -326,7 +326,7 @@ func _test_a_protest_stays_something_she_can_be_routed_through(t: TestRunner) ->
 ## toll, the field is what a door costs and the detention is the decoration — which is the
 ## arrangement the player met coming out of a gate into three roadblocks and a patrol.
 ##
-## The three detainers are already exempt from "nothing is cheaper to walk through than around" for
+## The two detainers are already exempt from "nothing is cheaper to walk through than around" for
 ## exactly this reason, `_PRICED_BY_THEIR_CAPTURE`; this is the same sentence said about the
 ## strongest thing standing at the same place, which is the one that actually bills her.
 func _test_one_barrier_costs_less_than_the_hold_it_stands_at(t: TestRunner) -> void:
@@ -1148,12 +1148,11 @@ func _test_every_row_declares_its_thought(t: TestRunner) -> void:
 			% ", ".join(unnamed))
 	t.check(voiceless.is_empty(), "and has a sound she says (not: %s)" % ", ".join(voiceless))
 	# A door she may walk through says which it is, the key its hint's line is chosen by.
-	t.check(Shipped.rows().by_id("checkpoint_hut").thought().called_as() == WalkThroughHutWatcher.HUT
-			and Shipped.rows().by_id("checkpoint_post").thought().called_as() == WalkThroughHutWatcher.POST,
-			"the checkpoint's hut and the alley's post say which door they are")
+	t.check(Shipped.rows().by_id("checkpoint_hut").thought().called_as() == WalkThroughHutWatcher.HUT,
+			"the checkpoint's hut says which door it is")
 	var nameless_doors: Array[String] = []
 	for def in _every_row_and_copy():
-		if def.detains_again() and not [WalkThroughHutWatcher.HUT, WalkThroughHutWatcher.POST].has(def.thought().called_as()):
+		if def.detains_again() and def.thought().called_as() != WalkThroughHutWatcher.HUT:
 			nameless_doors.append(def.id())
 	t.check(nameless_doors.is_empty(), "every door she may walk through says which it is, as `validate()` requires (not: %s)"
 			% ", ".join(nameless_doors))

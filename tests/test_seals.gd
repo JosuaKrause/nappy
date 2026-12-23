@@ -1522,8 +1522,6 @@ func _test_the_catalogue_sees_a_seal_at_a_route_junction(t: TestRunner) -> void:
 				boundary[segment.key()] = true
 			for rect in region_plan.walled_alleys():
 				boundary[rect.position] = true
-			for rect in region_plan.door_alleys():
-				boundary[rect.position] = true
 			var seals := SealPlanner.plan_day(Shipped.rows(), map,
 					DaySpec.for_day(day), tree, _seal_rng(map, day), boundary,
 					map.held_streets(), _tutorial_for(map, day))
@@ -1901,8 +1899,7 @@ func _test_a_tree_across_the_crash_tile_leaves_the_mouth_a_soft_pair(t: TestRunn
 
 ## Every through-alley mouth on a lesson street is walled on day 1, with no roll: the alley touches
 ## the tree, so the ordinary rule would leave it open as a way off the route. The wall stands in the alley's end row, or
-## one tile deeper where a seal's parked vehicle in front of the alley reaches into that row's body
-## (`SealPlanner.alley_mouth_body_rect()`).
+## one tile deeper where a seal's parked vehicle in front of the alley reaches into that row's body.
 func _test_day_one_walls_every_alley_mouth_on_a_lesson_street(t: TestRunner) -> void:
 	for map in _maps:
 		var tutorial := _tutorial_for(map, 1)
@@ -1913,8 +1910,13 @@ func _test_day_one_walls_every_alley_mouth_on_a_lesson_street(t: TestRunner) -> 
 		for mouth in tutorial.alley_mouths():
 			var rect: Rect2i = mouth[0]
 			var at_start: bool = mouth[1]
-			var centre := map.tile_rect_to_world(SealPlanner.alley_mouth_body_rect(map, rect,
-					rect.size.x < rect.size.y, at_start, vehicles)).get_center()
+			var vertical := rect.size.x < rect.size.y
+			var row := SealPlanner.alley_mouth_rect(rect, vertical, at_start)
+			var body := ShutGround.disc(map.tile_rect_to_world(row).get_center(),
+					SealPlanner.alley_mouth_body_reach(map.lattice(), vertical))
+			if vehicles.any(func(plan: EventPlan) -> bool: return plan.body_ground().overlaps(body)):
+				row.position += (Vector2i.DOWN if vertical else Vector2i.RIGHT) * (1 if at_start else -1)
+			var centre := map.tile_rect_to_world(row).get_center()
 			var walled := false
 			for plan in seals:
 				walled = walled or plan.placed_at().distance_to(centre) < 1.0
@@ -2198,7 +2200,10 @@ func _test_the_car_accident_seals_from_day_two(t: TestRunner) -> void:
 ## still leads to the second park and the spur is a way to nowhere she can take, while every other street
 ## off the tree still carries a seal and a step off the route meets one (the mouths and the flood,
 ## `_test_day_two_seals_each_side_street_at_its_mouth` and
-## `_test_nothing_leaves_the_tutorial_route_past_its_first_block`).
+## `_test_nothing_leaves_the_tutorial_route_past_its_first_block`). The one street that may carry none
+## is the one every day's plan may leave unsealed (`_may_go_unsealed_beside_an_end_cell()`): a
+## pedestrian or tree-lined street holding a route's end cell, where no picture of the day stands clear
+## of that cell, since a seal over it would shut the one way onto the park.
 func _test_day_two_walk_is_left_open(t: TestRunner) -> void:
 	var day := 2
 	var asked := 0
@@ -2213,9 +2218,10 @@ func _test_day_two_walk_is_left_open(t: TestRunner) -> void:
 		for segment in route.lesson_streets():
 			if sealed.has(segment.key()):
 				on_the_walk += 1
+		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 		var missing := 0
 		for key: Vector3i in _candidate_segments(map, tree, ClosurePlanner.home_street(map), route):
-			if sealed.has(key):
+			if sealed.has(key) or _may_go_unsealed_beside_an_end_cell(map, key, tree, lined):
 				continue
 			var segment := map.street_network().by_key(key)
 			if segment != null and (route.leaves_open(segment) or _is_on(route, key)):

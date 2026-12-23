@@ -172,7 +172,8 @@ var _carriageway := 0.0
 ## same tree. Null in the escape, whose chains are not a route tree, which keeps `path` silent.
 var _tree: RouteTree
 ## The tile-level translation of `_tree` — since M69 the tree grows on `ReachabilityGrid` cells, so
-## a park cut or an alley the tree actually took answers `on` here exactly like a street would.
+## a square's cut the tree actually took answers `on` here exactly like a street would. An alley never
+## does: no route goes through one.
 var _corridor: Corridor
 ## `on` the corridor, `off` it, or `away` from ground the grid cannot reach today. Held across a
 ## junction rather than answered there: `_corridor.depth` still answers for one, but the state is
@@ -544,7 +545,7 @@ static func _shares_a_branch(a: Array[int], b: Array[int]) -> bool:
 ## `away` is calm ground — a destination rather than a route choice, so a won day spent in a park
 ## does not count as leaving the corridor (see `_flush_corridor`). Everything else answers `on` or
 ## `off` straight from `_corridor.depth`, which M69 gives a real answer at every cell rather than
-## only on a named street: a junction or an alley the tree actually uses now reads `on` directly,
+## only on a named street: a junction or a square's cut the tree actually uses now reads `on` directly,
 ## where it used to hold whatever state she was already in for lack of a segment to ask.
 func _corridor_state(here: Vector2) -> String:
 	var tile := _map.world_to_tile(here)

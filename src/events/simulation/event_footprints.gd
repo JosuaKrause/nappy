@@ -1,9 +1,9 @@
 class_name EventFootprints
 extends RefCounted
 ## **Where a row's pictures and body stand, measured off the pictures themselves**: the box its
-## picture fills, everything it can put on the screen, its solid footprint, the posted roadblock guard's feet and his warning picture, and whether a row's own
-## hold hides it. Static and stateless, so the spawner and the scheduler ask it of
-## a row before any instance exists, and an instance asks it of its own row with the street it stands
+## picture fills, everything it can put on the screen, its solid footprint, the posted roadblock
+## guard's feet and his warning picture. Static and stateless, so the spawner and the scheduler ask
+## it of a row before any instance exists, and an instance asks it of its own row with the street it stands
 ## on (`EventInstance.drawn_box()`). Where a body stands and which way it lies is `BodyStance`'s.
 ##
 ## Everything here reads the row's data and `EventPictures`' measurements; nothing reads a look or an
@@ -311,19 +311,3 @@ static func hut_guard_beside(doorway: Vector2i) -> Vector2:
 
 ## How far from a checkpoint hut's own place its guard stands (`hut_guard_beside()`), in px.
 const HUT_GUARD_BESIDE := 22.0
-
-# ------------------------------------------------------------------- the hold ---
-
-## Whether a checkpoint's own hold suppresses *every* drawing of `event`, halo included.
-##
-## **True only where the guard is the whole of what this row draws**
-## (`LookSpec.vanishes_into_its_hold()`): `checkpoint_post` is one man at an alley mouth and nothing
-## else, so when he goes in there is nothing left to draw. A hut is a building and a gate is a boom
-## across a road, and a structure that blinks out while she is inside it reads as the door having
-## been removed rather than as her having gone through it (PLAYTEST-57).
-##
-## Read by `EventLook.draw()`, by `EventLook.draw_body()` (the halo's own re-draw entry point — see
-## that function's doc for why the halo needs its own guard rather than inheriting
-## `EventLook.draw()`'s), and by a test, so the three can never drift apart from each other.
-static func hidden_by_its_hold(event: EventInstance) -> bool:
-	return event.row().look().vanishes_into_its_hold() and event.is_its_guard_inside()

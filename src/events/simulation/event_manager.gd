@@ -573,7 +573,7 @@ func bodies_on(stretch: Rect2) -> Array[EventInstance]:
 	return found
 
 ## **The district doors' bodies she may walk through that she can see this frame**: a checkpoint
-## hut or post, which takes her in and lets her out on its far side (`EventInstance.inspects_her()`),
+## hut, which takes her in and lets her out on its far side (`EventInstance.inspects_her()`),
 ## in her view (`visible_view()`). The thought bubble that tells her she may walk through a hut asks
 ## it (`WalkThroughHutWatcher`).
 func doors_in_sight() -> Array[EventInstance]:
