@@ -1354,11 +1354,6 @@ const LESSON_SEND_RETRY := 0.2
 ## room (`_send_what_waited()`). Emptied by `start_day()`.
 var _sent_waiting: Array[EventDef] = []
 
-## Where she may stand under a cyclist's badge and a row has no place down her line, the last time
-## `_has_a_route_while_its_badge_is_up()` refused one: the spot its next ask starts with. Where
-## the ask starts, nothing more; no answer is read from it.
-var _badge_found_no_ground_at := Vector2.INF
-
 ## **What waited for room takes the clock's turn** (`due()`, once its wait is over): the first row of
 ## `_sent_waiting` that has room now, asked in the order they were drawn, answered as `due()` answers
 ## and the next wait rolled; the empty array where none has, and the turn goes to the next marble.
@@ -1417,10 +1412,8 @@ func _sited(next: EventDef, at: Vector2, heading: Vector2, view: VisibleView) ->
 		crossing_point = crossing[2]
 	if not path.is_empty() and not clear_to_send(path, next):
 		path = PackedVector2Array()
-	# The dearest question last: a refusal the doors or a plan's room give is the cheaper one, and
-	# the row is refused whichever of the two says so.
 	if not path.is_empty() and toward_her_on_foot and next.warns_before_it_exists() \
-			and not _has_a_route_while_its_badge_is_up(next, at, straightened):
+			and not _passes_the_doors_while_its_badge_is_up(next, path[0], at, straightened):
 		path = PackedVector2Array()
 	return [path, crouch, crossing_point]
 
@@ -1641,63 +1634,26 @@ func _toward_her(at: Vector2, site_heading: Vector2, def: EventDef,
 		return PackedVector2Array()
 	return path
 
-## **Whether a row warned of first, sent down her line, still has a route to be created on once its
-## badge has been up**, wherever she may stand then: its badge is up alone for `warned_for()` and
-## the thing is created just out of sight of where she is then
-## (`EventsAhead._warn_down_her_line()`), a place that moves with her. She can be on any ground within
-## `PendingWarning.reach_during_the_badge()` of where she is now: along her line, where the map's edge
-## takes the place off the map, and across it, where she turns into a cross street and the place has
-## no sidewalk to stand on. Her own spot and the centre of every other tile of that ground she may
-## stand on, taken alternately (the tiles of one colour on a chessboard: every strip of ground two
-## tiles wide holds some), are each asked for a place down her line, what the arrival asks: ground the
-## thing may stand on out of her sight, its way from there to her open
-## (`PendingWarning.down_her_line()`), so a row is refused at siting, before any badge goes up, where any
-## of them has none. **The spots between the middles are left to the place itself**: a body standing
-## where one of them puts him moves him to the next place rather than leaving him none, so what a spot
-## answers seldom turns on where in its tile it is. Where it does and she is at such a spot when the
-## badge has run, the arrival finds no place and the badge comes down with nothing after it
-## (`PendingWarning.was_withdrawn()`). A badge is not to be raised for a thing that cannot
-## come: "a badge shouldn't disappear before the entity is visible" (minty-dolphin #852). Ground within
-## that distance but a building away is asked too, which can refuse a cyclist he would not need to be.
-## **The region doors are asked of every spot too** (`_may_come_past_the_doors()`), since the arrival asks
-## them again of the route he is created on, and a door she has walked nearer to would take the badge
-## down. Nothing drawn refuses him (inbox #1836 in crisp-hedgehog). `direction` is the line the thing comes down. The shifted places
-## are asked against the view round her, the camera not being where it will be.
-##
-## **Asked one spot at a time, stopping at the first that refuses**: the answer is that every spot has
-## a place, so it does not depend on the order they are asked in, and a refusal ends the
-## question at the first spot that gives it. A row refused here is asked again every second while she
-## walks (`due()`). `_badge_found_no_ground_at`, the spot that refused last, is asked first, **but
-## only where it is among this ask's spots**: they are the tiles of one colour of a chessboard
-## anchored to her own tile, so her tile moved by an even sum of tiles and the spot still within the
-## badge's reach. After a step of one tile, or a spot out of reach, the ask starts where a fresh one
-## does. It is where the next ask starts and never what it answers, and the speed-up it gives is not
-## separated here from asking the doors first (`_sited()`) and the early stop.
-func _has_a_route_while_its_badge_is_up(def: EventDef, at: Vector2, direction: Vector2) -> bool:
-	var she_walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
+## **Whether a row warned of first, sent down her line from `place`, stays out of the clear ground round today's region
+## doors wherever along that line it is created once its badge has been up.** The arrival asks the doors again of the
+## route it is created on (`EventsAhead._warn_down_her_line()`), and a door she has walked nearer to would take the
+## badge down with nothing after it: "a badge shouldn't disappear before the entity is visible" (minty-dolphin #852).
+## Its street and sidewalk are the ones its badge chose, so only her going along the line, `direction`, moves the place
+## (`PendingWarning.further_along_the_line()`): each half tile of that is asked, back and on, to
+## `PendingWarning.reach_during_the_badge()`. **That the line has a place wherever she goes is asked as it is chosen**
+## (`PendingWarning.down_her_line()`), and so before any badge goes up. Nothing drawn refuses him
+## (inbox #1836 in crisp-hedgehog).
+func _passes_the_doors_while_its_badge_is_up(def: EventDef, place: Vector2, at: Vector2, direction: Vector2) -> bool:
+	if _doors.is_empty():
+		return true
 	var reach := PendingWarning.reach_during_the_badge(def)
-	var spots: Array[Vector2] = [at]
-	var start := _map.world_to_tile(at)
-	var span := _map.grid().most_tiles_in(reach)
-	for dy in range(-span, span + 1):
-		for dx in range(-span, span + 1):
-			var tile := start + Vector2i(dx, dy)
-			if (dx + dy) % 2 != 0 or not _map.in_bounds(tile) or not _map.passable(tile, she_walks):
-				continue
-			var spot := _map.tile_to_world(tile)
-			if spot.distance_to(at) <= reach:
-				spots.append(spot)
-	var refused_before := spots.find(_badge_found_no_ground_at)
-	if refused_before > 0:
-		spots.remove_at(refused_before)
-		spots.push_front(_badge_found_no_ground_at)
-	var place_from := PendingWarning.down_her_line_from_each_spot(_map, def, direction, at)
-	for spot in spots:
-		var place: Vector2 = place_from.call(spot)
-		if place == Vector2.INF or not _doors.is_empty() \
-				and not _may_come_past_the_doors(def, place, spot, direction):
-			_badge_found_no_ground_at = spot
+	var shift := -reach
+	while shift <= reach:
+		var her := at + direction * shift
+		var from := PendingWarning.further_along_the_line(_map, def, place, her, direction)
+		if from != Vector2.INF and not _may_come_past_the_doors(def, from, her, direction):
 			return false
+		shift += Tuning.TILE_SIZE * 0.5
 	return true
 
 ## Whether the route a row is created on from `place`, down her line for her standing at `her`, stays out of the
