@@ -11,6 +11,14 @@ extends EventLook
 ## for the fire to come out of the windows and potentially have some stuff on the roof, too"*
 ## (inbox #2272 in sandy-heron), which has no body and no shadow to draw, only the picture. With no
 ## building behind it (a rig's open ground), it burns where it stands like the other.
+##
+## **A fire on a front stands at the wall and not at the row's own feet**, which are out on the sidewalk: it is
+## drawn on a node of its own at the front's foot (`OnTheFront`), so whoever walks between the row and the wall
+## passes before the burning shop and not behind it.
+
+## How far before the wall's foot the fire sorts: over the building, whose foot that is, and under everybody on
+## the sidewalk.
+const _BEFORE_THE_WALL := 1.0
 
 ## The fire on the building it stands before, or null where it burns where it stands, and where that
 ## building's front has its foot in this event's own space: found on the first ask, since a sited fire
@@ -21,15 +29,67 @@ var _front_foot := Vector2.ZERO
 
 var _looked_for_a_front := false
 
+## The node the fire on a front is drawn on, from the first drawn frame it is in the tree, or null.
+var _at_the_wall: OnTheFront = null
+
+## **The fire on a front, at the foot of its wall**: it draws through the look that made it
+## (`draw_at_the_wall()`), which it holds weakly, as a café's slice does, so with its look gone it draws nothing.
+class OnTheFront extends Node2D:
+	var _look: WeakRef
+
+	func _init(look: FireLook) -> void:
+		_look = weakref(look)
+
+	func _draw() -> void:
+		var look := _look.get_ref() as FireLook
+		if look != null:
+			look.draw_at_the_wall(self)
+
+## The fire on `canvas`, the node at the wall, as it lies about the row's own feet.
+func draw_at_the_wall(canvas: OnTheFront) -> void:
+	_draw_fire_on_a_front(canvas, _fire_on_a_front(), Vector2.UP * _BEFORE_THE_WALL)
+
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
-	if _look.picture() != EventDef.Look.BURNING_BUILDING:
+	if _look.picture() != EventDef.Look.BURNING_BUILDING or (canvas == event and _at_the_wall != null):
 		return
 	var fire := _fire_on_a_front()
 	if fire == null:
 		_draw_fire_where_it_stands(canvas)
 	else:
-		_draw_fire_on_a_front(canvas, fire)
+		_draw_fire_on_a_front(canvas, fire, _front_foot)
+
+## Stands the fire's node at the wall on the first drawn frame the event is in the tree, shows it while the event
+## is and draws it again for its next pictures.
+##
+## Overrides EventLook.move_nodes.
+func move_nodes(redraw := false) -> void:
+	if _at_the_wall == null:
+		if not event.is_inside_tree() or event.get_parent() == null or _fire_on_a_front() == null:
+			return
+		var at := event.global_position + _front_foot + Vector2.DOWN * _BEFORE_THE_WALL
+		_at_the_wall = OnTheFront.new(self)
+		_at_the_wall.name = "FireOnTheFront"
+		_at_the_wall.position = at
+		event.add_beside_it(_at_the_wall)
+		_at_the_wall.global_position = at
+		_at_the_wall.reset_physics_interpolation()
+		event.queue_redraw()
+	_at_the_wall.visible = _shows_anything()
+	if redraw:
+		_at_the_wall.queue_redraw()
+
+## Overrides EventLook.release_nodes.
+func release_nodes() -> void:
+	if _at_the_wall != null and is_instance_valid(_at_the_wall):
+		_at_the_wall.queue_free()
+	_at_the_wall = null
+
+## A rim round the fire stands behind the fire, at the wall.
+##
+## Overrides EventLook.rim_holder.
+func rim_holder() -> Node2D:
+	return _at_the_wall
 
 ## `_on_a_front`, found on its first ask.
 func _fire_on_a_front() -> BuildingFire:
@@ -41,18 +101,19 @@ func _fire_on_a_front() -> BuildingFire:
 			_front_foot = facade.foot() - event.global_position
 	return _on_a_front
 
-func _draw_fire_on_a_front(canvas: CanvasItem, fire: BuildingFire) -> void:
+## `fire` on `canvas`, with the front's foot at `foot` in the canvas's own space.
+func _draw_fire_on_a_front(canvas: CanvasItem, fire: BuildingFire, foot: Vector2) -> void:
 	var step := BuildingFire.step_at(event.age())
 	for part in fire.smoke():
-		_drawer.paint_faded(canvas, part.picture_at(step), _moved(part.rect()),
-				Transform2D(0.0, _front_foot) * part.outline(), part.shares())
+		_drawer.paint_faded(canvas, part.picture_at(step), _moved(part.rect(), foot),
+				Transform2D(0.0, foot) * part.outline(), part.shares())
 	for piece in fire.pieces():
-		_drawer.paint(canvas, piece.picture_at(step), _moved(piece.rect()))
+		_drawer.paint(canvas, piece.picture_at(step), _moved(piece.rect(), foot))
 	for overlay in fire.standing_out():
-		_drawer.stand(canvas, overlay.shows(), _front_foot + overlay.foot())
+		_drawer.lay(canvas, overlay, foot)
 
-func _moved(rect: Rect2) -> Rect2:
-	return Rect2(rect.position + _front_foot, rect.size)
+static func _moved(rect: Rect2, foot: Vector2) -> Rect2:
+	return Rect2(rect.position + foot, rect.size)
 
 ## Flames scaled by what the event is currently emitting, so a fire visibly roars, over the body's
 ## own shadow: five flames 11px apart, spanning the ±31px the 30px body is half of.
@@ -87,4 +148,4 @@ func _step_in_key() -> int:
 ## Overrides EventLook._front_box.
 func _front_box() -> Rect2:
 	var fire := _fire_on_a_front()
-	return _moved(fire.box()).grow(1.0) if fire != null else Rect2()
+	return _moved(fire.box(), _front_foot).grow(1.0) if fire != null else Rect2()

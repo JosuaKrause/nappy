@@ -5,7 +5,8 @@
 The outlines are the ones of `sandy-penguin-the-ground-2026-12-19/make_front.py`: its models pressed flat by the game's
 sun, in pixels from the ground point of the western garden. The picture is made as the long shadows are
 (`art/illustrated/long-shadows/`): sixteen points to a pixel each way, the share of a pixel the shadow covers as the
-alpha of a white picture. DIR gets `her_gardens_shadow.png` and `shadow.json`, the ground point on it.
+alpha of a white picture. Her steps lie in the ground under it, so it is cut where `her_steps.png`, which `make_front.py`
+writes beside its outlines, covers it. DIR gets `her_gardens_shadow.png` and `shadow.json`, the ground point on it.
 """
 
 import argparse
@@ -13,9 +14,9 @@ import json
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
-FINE = 16
+FINE, BAY = 16, 64
 
 
 def main():
@@ -35,7 +36,14 @@ def main():
             if len(outline) > 2:
                 draw.polygon([((x - west) * FINE, (y - north) * FINE) for x, y in outline], fill=tone)
     made = Image.new("RGBA", size, (255, 255, 255, 0))
-    made.putalpha(fine.resize(size, Image.Resampling.BOX))
+    alpha = fine.resize(size, Image.Resampling.BOX)
+    steps = Image.open(options.front.parent / "her_steps.png").convert("RGBA").getchannel("A")
+    foot = json.loads(options.front.read_text())["her_steps"]["foot"]
+    # The steps begin two bays east of the western garden.
+    at = (2 * BAY - foot[0] - west, -foot[1] - north)
+    over = Image.new("L", size, 0)
+    over.paste(steps, at)
+    made.putalpha(ImageChops.multiply(alpha, ImageChops.invert(over)))
     options.out.mkdir(parents=True, exist_ok=True)
     made.save(options.out / "her_gardens_shadow.png")
     (options.out / "shadow.json").write_text(json.dumps({"her_gardens_shadow": [-west, -north]}) + "\n")

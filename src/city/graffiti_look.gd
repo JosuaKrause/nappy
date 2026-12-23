@@ -14,35 +14,26 @@ extends RefCounted
 enum Sign { SPROUT, TWO_BIRDS, CLOSED_EYE }
 
 var _sign: Sign
-var _fill: Color
-var _outline: Color
 var _shift: float
+var _pair: int
 
-func _init(which: Sign, fill_colour: Color, outline_colour: Color, along: float) -> void:
+func _init(which: Sign, color_pair: int, along: float) -> void:
 	_sign = which
-	_fill = fill_colour
-	_outline = outline_colour
+	_pair = color_pair
 	_shift = along
 
 ## Sign `which` in color pair `pair` of `Palette.GRAFFITI_PAIRS` (taken round the four), shifted
 ## `shift` pixels along the wall, east positive.
 static func of(which: Sign, pair: int, shift := 0.0) -> GraffitiLook:
-	var colours: Array = Palette.GRAFFITI_PAIRS[posmod(pair, Palette.GRAFFITI_PAIRS.size())]
-	var fill_colour: Color = colours[0]
-	var outline_colour: Color = colours[1]
-	return GraffitiLook.new(which, fill_colour, outline_colour, shift)
+	return GraffitiLook.new(which, posmod(pair, Palette.GRAFFITI_PAIRS.size()), shift)
 
 ## Which of the three signs this is.
 func which_sign() -> Sign:
 	return _sign
 
-## The color the sign's fill layer is tinted.
-func fill() -> Color:
-	return _fill
-
-## The color the sign's outline layer, with its mist, is tinted.
-func outline() -> Color:
-	return _outline
+## Which of `Palette.GRAFFITI_PAIRS` it is sprayed in.
+func pair() -> int:
+	return _pair
 
 ## How many pixels along the wall the sign is shifted from its cell, east positive.
 func shift() -> float:

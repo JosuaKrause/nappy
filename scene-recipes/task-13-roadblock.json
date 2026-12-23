@@ -13,11 +13,9 @@
     "task": {"mark":"mark"},
     "events": [{"name":"roadblock","row":"roadblock","at":[3226,2880]}],
     "posters": [
-      {"at":[3344,3138],"kind":"leader"},
-      {"at":[3408,3138],"kind":"leader"},
-      {"at":[3440,3138],"kind":"leader"},
-      {"at":[3504,3138],"kind":"leader"},
-      {"at":[3632,3138],"kind":"leader"}
+      {"at":[3376,3138],"kind":"leader"},
+      {"at":[3536,3138],"kind":"leader"},
+      {"at":[3600,3138],"kind":"leader"}
     ],
     "actors": [
       {"name":"car_1","kind":"car","at":[3311.8,2640],"direction":"east","speed":170.1817},
@@ -181,16 +179,16 @@
       ]
     },
     "buildings": [
-      {"lot":[75,60,10,12],"district":"residential","variant":2593753493,"height":2,"condition":"lived_in"},
-      {"lot":[92,60,10,12],"district":"residential","variant":2595083162,"height":3,"condition":"lived_in"},
+      {"lot":[75,60,10,12],"district":"residential","variant":2593753493,"height":4,"condition":"lived_in"},
+      {"lot":[92,60,10,12],"district":"residential","variant":2595083162,"height":6,"condition":"lived_in"},
       {"lot":[109,72,3,6],"district":"residential","variant":2597239413,"height":2,"condition":"lived_in"},
-      {"lot":[75,78,10,12],"district":"residential","variant":2593753553,"height":2,"condition":"lived_in"},
-      {"lot":[92,78,10,12],"district":"residential","variant":2595083222,"height":3,"condition":"lived_in"},
-      {"lot":[109,78,3,12],"district":"residential","variant":2597239442,"height":3,"condition":"lived_in"},
-      {"lot":[114,78,5,12],"district":"residential","variant":2597383190,"height":3,"condition":"lived_in"},
-      {"lot":[75,96,10,12],"district":"residential","variant":2593753590,"height":3,"condition":"lived_in"},
-      {"lot":[92,96,10,9],"district":"residential","variant":3724313276,"height":4,"condition":"lived_in"},
-      {"lot":[109,96,10,7],"district":"commercial","variant":2597239479,"height":2,"condition":"boarded"}
+      {"lot":[75,78,10,12],"district":"residential","variant":2593753553,"height":4,"condition":"lived_in"},
+      {"lot":[92,78,10,12],"district":"residential","variant":2595083222,"height":6,"condition":"lived_in"},
+      {"lot":[109,78,3,12],"district":"residential","variant":2597239442,"height":6,"condition":"lived_in"},
+      {"lot":[114,78,5,12],"district":"residential","variant":2597383190,"height":6,"condition":"lived_in"},
+      {"lot":[75,96,10,12],"district":"residential","variant":2593753590,"height":6,"condition":"lived_in"},
+      {"lot":[92,96,10,9],"district":"residential","variant":3724313276,"height":6,"condition":"lived_in"},
+      {"lot":[109,96,10,7],"district":"commercial","variant":2597239479,"height":4,"condition":"boarded"}
     ],
     "trees": [],
     "props": [
