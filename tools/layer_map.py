@@ -96,6 +96,8 @@ FILES: dict[str, str] = {
     "src/palette.gd": "data",
     "src/run_config.gd": "data",
     "src/run_trace.gd": "model",
+    # an order drawn from names: a function of texts alone
+    "src/seeded_order.gd": "data",
     "src/sprites.gd": "world",
     "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",
@@ -127,6 +129,7 @@ FILES: dict[str, str] = {
     "src/city/cooling_machines.gd": "data",
     "src/city/fixture.gd": "data",
     "src/city/fixture_kinds.gd": "data",
+    "src/city/ground_kit.gd": "data",
     # how a front is divided into bays and floors is a value every reader of a front is handed, data
     "src/city/front_grid.gd": "data",
     "src/city/garbage_sacks.gd": "model",
@@ -144,6 +147,10 @@ FILES: dict[str, str] = {
     "src/city/traffic_signals.gd": "model",
     "src/city/shut_lanes.gd": "data",
     "src/city/street_fixture_plan.gd": "model",
+    # one sidewalk of one street between two crossings, in px: a value over the lattice
+    "src/city/street_side.gd": "data",
+    # which sides have a spot for the things with a body, and what each holds: a placer over the map
+    "src/city/street_spots.gd": "model",
     "src/city/street_lane.gd": "data",
     "src/city/city_sizes.gd": "data",
     "src/city/street_lattice.gd": "data",

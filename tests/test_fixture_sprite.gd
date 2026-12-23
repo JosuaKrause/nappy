@@ -30,8 +30,9 @@ static func _lamp(way: Vector2i, library: AtlasLibrary, drawer: SceneryDrawer) -
 
 ## A hydrant's pictures under a row that says nothing of a light.
 static func _hydrant(library: AtlasLibrary, drawer: SceneryDrawer) -> FixtureSprite:
-	var row := FixtureKinds.Row.new(Vector2(15.0, 10.0), 6.0, "illustrated/street-fixtures/hydrant_%s",
-			{Vector2i.DOWN: Vector2(8.0, 20.0)}, "illustrated/long-shadows/hydrant_%s", Vector2(20.0, 4.0))
+	var row := FixtureKinds.Row.new(Vector2(15.0, 10.0), Vector2(15.0, 10.0), 6.0).drawn_as(
+			"illustrated/street-fixtures/hydrant_%s", {Vector2i.DOWN: Vector2(8.0, 20.0)},
+			"illustrated/long-shadows/hydrant_%s", Vector2(20.0, 4.0))
 	return FixtureSprite.new(Fixture.in_a_crossing(Fixture.Kind.STREET_LAMP, AT, Vector2i(38, 26), Vector2i.DOWN),
 			row, library, drawer)
 

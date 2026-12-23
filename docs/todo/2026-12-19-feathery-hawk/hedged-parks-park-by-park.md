@@ -6,6 +6,8 @@
 
 **Constraints.** Every guarantee of `docs/CITY.md` holds with the hedges standing: at least two calm areas reachable, every route to a hedged park ends at a way in, and a way in is never the place a danger is stood so that she cannot get out. The hedge blocks exactly what it is drawn on. The sentence of the plan's section 2 is the route's rule, and the tests of that section hold it.
 
+**The gaps lie beside the things of the streets.** A hydrant, a mailbox or another thing with a body stands in a **spot**, the third and fourth tile of a sidewalk from one of its ends, and a spot keeps a tile clear of every opening onto its side. A gap in the middle of a north or south side, the fifth and sixth tile of ten, lies directly beside both places a spot can take there, so whoever lays the gaps asks the owner of the city's fixed things (`CityFixtures`, whose spots `StreetSpots` sites) and hands it the gaps as openings (`StreetSpots.openings()`), which takes the spots from the ends they touch.
+
 **It waits on** nothing the player has to answer. Step 6 waits for the bigger city's art; step 8 waits for the bigger city's switch (the plan of sandy-penguin, its pull request G), since the parks' size and paths change with it. Step 3 also waits for the plan of tiny-finch, which says which park gets which hedge; step L is not built.
 
 **What is judged:** by the player, in the game: that choosing the side to come from is a decision, and that a hedge reads as something she cannot push through.
