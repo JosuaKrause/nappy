@@ -34,6 +34,12 @@ const CREW_DAY := 4
 static func _city() -> CityMap:
 	return DrawnStreetMap.drawn(StreetMap.MAIN_ROAD, [], [], HOME_BLOCK)
 
+## A sidewalk tile halfway along the home block's west side, where she may stand and its street runs on open both
+## ways: a pursuer is sent at her only from where his way is open.
+static func _on_her_street(map: CityMap) -> Vector2i:
+	var block := map.lattice().block_rect(HOME_BLOCK)
+	return Vector2i(block.position.x - 1, block.get_center().y)
+
 func run(t: TestRunner) -> void:
 	_test_the_director_reads_the_rule_off_the_walks_spec(t)
 	_test_the_events_ask_the_maker_they_are_handed_for_every_siting(t)
@@ -87,7 +93,7 @@ func _test_the_escape_buildings_spec_holds_the_streets_and_sends_no_pursuer(
 		manager.use_sitings(maker)
 		var her := Node2D.new()
 		t.add_child(her)
-		her.global_position = map.tile_to_world(Vector2i(16, 16))
+		her.global_position = map.tile_to_world(_on_her_street(map))
 		manager.use_player(her)
 		manager.use_the_spec(spec)
 		var offered: Array[Vector2i] = [Vector2i(1, 1)]

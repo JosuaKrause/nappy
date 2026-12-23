@@ -386,14 +386,16 @@ wait_or_kill() {
     # only when the read timed out. The caller holds the FIFO open read-write (fd 9) until the
     # watchdog has been reaped, so a line written before the watchdog opened it is not lost, and a
     # watchdog that already timed out leaves no writer blocked.
-    # A call interrupted inside `wait` leaves its FIFO in $TMPDIR: a trap to remove it would have to
-    # replace the caller's own INT/TERM/EXIT traps from inside a sourced function, so there is none.
+    # The FIFO's name is removed as soon as fd 9 holds it: both ends go through the descriptor, so a
+    # call interrupted inside `wait` leaves nothing in $TMPDIR, with no trap that would have to
+    # replace the caller's own INT/TERM/EXIT traps from inside a sourced function.
     local fifo
     fifo="$(mktemp -u)"
     mkfifo "$fifo"
     # The brace group's `9<>` is scoped to it: the caller's own fd 9, if it has one, is back as it
     # was afterwards.
     {
+        rm -f "$fifo"
         (
             # Any failed `read` kills: a timeout (1 on bash 3.2, above 128 on bash 4+) or an error
             # such as an unusable FIFO. A released one returns 0.
@@ -410,7 +412,6 @@ wait_or_kill() {
         echo >&9
         wait "$watchdog" 2>/dev/null
     } 9<>"$fifo"
-    rm -f "$fifo"
     if [[ -f "$marker" ]]; then
         rm -f "$marker"
         return 1

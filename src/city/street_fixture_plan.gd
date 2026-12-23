@@ -25,6 +25,9 @@ extends RefCounted
 
 ## The four corners of a junction box, as `StreetLattice.corner_rect()` names them.
 const _CORNERS: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]
+## The kinds that stand by the crossings and the trees, whose places ask nothing of what stands along the sides.
+const _AT_A_CROSSING: Array[Fixture.Kind] = [Fixture.Kind.STREET_TREE, Fixture.Kind.STREET_LAMP,
+		Fixture.Kind.TRAFFIC_LIGHT, Fixture.Kind.WALK_LIGHT]
 ## The share of the sides with no tree and no spot that have a lamp.
 const _SHARE_WITH_A_LAMP := 0.25
 ## The tile of a side its lamp stands in, counted from the end it rolls, and the most it is shifted along it, in px.
@@ -40,16 +43,18 @@ static func laid_on(map: CityMap, planted: Array[Fixture], kinds: Array[Fixture.
 		return found
 	if kinds.has(Fixture.Kind.STREET_LAMP):
 		found.append_array(_lamps_at_crossings(map))
-	if kinds.any(func(kind: Fixture.Kind) -> bool:
-			return kind != Fixture.Kind.STREET_TREE and kind != Fixture.Kind.STREET_LAMP):
-		found.append_array(_past_the_crossings_lamps(map, planted).filter(func(fixture: Fixture) -> bool:
+	if kinds.has(Fixture.Kind.TRAFFIC_LIGHT):
+		found.append_array(_traffic_lights(map))
+	if kinds.has(Fixture.Kind.WALK_LIGHT):
+		found.append_array(_walk_lights(map))
+	if kinds.any(func(kind: Fixture.Kind) -> bool: return not _AT_A_CROSSING.has(kind)):
+		found.append_array(_along_the_sides(map, planted).filter(func(fixture: Fixture) -> bool:
 			return kinds.has(fixture.kind())))
 	return found
 
-## The lights at the main road and everything along the sides.
-static func _past_the_crossings_lamps(map: CityMap, planted: Array[Fixture]) -> Array[Fixture]:
-	var found := _traffic_lights(map)
-	found.append_array(_walk_lights(map))
+## Everything along the sides: the main road's lamps, the spots and the sides' lamps.
+static func _along_the_sides(map: CityMap, planted: Array[Fixture]) -> Array[Fixture]:
+	var found: Array[Fixture] = []
 	var opened := StreetSpots.openings(map)
 	for side in _sides(map, GameEnums.StreetKind.MAIN):
 		_add_a_lamp(map, side, 1.0, opened, found)

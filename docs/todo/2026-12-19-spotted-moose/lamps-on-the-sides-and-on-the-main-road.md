@@ -1,6 +1,6 @@
 # Lamps on the sides and on the main road
 
-**Step 15 of the plan** (section 1.2). **She sees:** more lamps: one more on one side in four that has no tree and no spot, and on the main road one on each sidewalk of each block, none at its crossings, where eight poles stand already.
+**Step 15 of the plan** (section 1.2). **She sees:** more lamps: one more on one side in four that has no tree and no spot, and on the main road one on each sidewalk of each block, none at its crossings, where up to eight poles stand already.
 
 **The player's words:** the player likes the "street lights" among the new additions (inbox #2445 in plush-yak) and wants to see "everything we planned in game" (inbox #2451 in bouncy-finch).
 

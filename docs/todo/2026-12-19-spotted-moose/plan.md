@@ -71,7 +71,7 @@ Feet are from the pictures' `renders/parts.json` (the box named `under`); a foot
 - **Why the third tile and not the second.** The first two tiles are the mouth's (rule 7). And a walker rounding the corner counts the open tiles of the lane ahead from its own tile and makes no turn into a lane with under three (`WalkerStrategy._sidewalk_after_a_turn()`, `BODY_TURN_CLEARANCE_TILES` 3). A body in the third tile leaves it three, so it still turns in, into the lane along the houses. A body in the second tile would turn it away.
 - **What a spot holds.** A hydrant with its posts stands alone. A bin may stand 8 px beside a mailbox, a relay mailbox, the newspaper boxes or a stand, on every second such spot; **the bin is rolled first**. A spot of stands with a bin holds one empty stand (24 + 8 + 15 = 47 px). Without a bin it holds two empty stands (56 px) or one with a bicycle (44 px), half and half. A stand with a bicycle and a bin would be 67 px and does not occur.
 - **No spot stands** on her street, the main road, a pedestrian street, an alley, a passage, a street with one sidewalk, a side with trees, a side a lesson of days 1 and 2 stands on, or where rule 7 forbids. A lesson is stood on the tiles of its slot and is not placed when none takes it (`DawnTutorial`), so a spot there could take a lesson away for the run. The route is a pure function of the map (`TutorialRoute.on()`), and the map holds the ground both walks stand on (`CityMap.tutorial_ground()`). Where the lesson's side is not known when the owner is built, neither side of a lesson street (`TutorialGround.Walk.lesson_street_keys()`) holds a spot.
-- **Lamps.** One at one corner of every ordinary crossing, the corner rolled, 6 px behind both road edges, between the ends of the two walks. One more on one side in four that has no tree and no spot, in the fourth tile from a rolled end, shifted up to 6 px. On the main road one on each sidewalk of each block, in the fourth tile, and none at its crossings, where eight poles stand already. A lamp keeps 16 px from a tree's pit.
+- **Lamps.** One at one corner of every ordinary crossing, the corner rolled, 6 px behind both road edges, between the ends of the two walks. One more on one side in four that has no tree and no spot, in the fourth tile from a rolled end, shifted up to 6 px. On the main road one on each sidewalk of each block, in the fourth tile, and none at its crossings, where up to eight poles stand already. A lamp keeps 16 px from a tree's pit.
 - **What varies from side to side**: whether a side has a spot, which end, the shift, the kind, whether a bin stands beside it, how many stands and which hold a bicycle, which corner a crossing's lamp takes, which sides have a lamp. One kind of tree to a run (step 18). Nothing stands on the tile grid's middles but the trees.
 - **The numbers are start values.** The player judges how many on pictures (section 5).
 
@@ -257,7 +257,7 @@ One mechanism and one pull request each. A round is built side by side: no two s
 |---|---|
 | 4 | lit below a share of the day's light that the step names, dark in the blackout and with `--blackout`; nothing redraws while she stands still |
 | 5 | the game's fingerprint equal to main's, since nothing more is laid. A census suite with every kind handed in: every rule of 1.1 on the suite's seeds, the same seed the same list, a kind left out moves no other, a mailbox in every field that has a site, no spot on a lesson's side |
-| 6 | a figure green while the walk over the main road is open to walkers and red otherwise, dark in the blackout; the day's count beside main with rule 5 on for the eight poles |
+| 6 | a figure green while the walk over the main road is open to walkers and red otherwise, dark in the blackout; the day's count beside main with rule 5 on for the poles, up to eight at a crossing |
 | 7a | with every kind handed in, `placement_rows.gd` on the same six cities and four days. Start values: 2215 or more of 2241 (the reading for a wider refusal, three tiles of both lanes on every side), each day within 2% of main's 580, 634, 487 and 540; each row printed beside main. No ground of the day within 8 px of a foot and no body in a body's cross-section, as a test. **On days 1 and 2 every lesson main places stands**, on the suite's seeds and on 18 cities. The game's own fingerprint equal to main's but for the lamps |
 | 7b, 7c | a seal, an ambient figure, and a walker or a run the director sends, each sited beside every kind, stand clear of it; six masts on every seed with every kind handed in |
 | 8 | a suite with tiles laid by hand: a walker steps over and back, none ends a tick in the tile, a walker pushed by her is not pushed into it, a side whose other lane is shut too turns its walkers round, a walker rounding the corner toward a body in the third tile turns in |
@@ -278,7 +278,7 @@ One mechanism and one pull request each. A round is built side by side: no two s
 - **How many**: four blocks from above with the numbers of 1.2, with half and with twice, before step 11 is merged.
 - **Whether the walkers' step to the other lane looks natural**, on a street running up and one running across, and whether a hydrant she slides off in a chase feels fair: step 11's clip.
 - **Whether the bins tell the decline**: one bin on days 3, 8 and 14.
-- **A crossing of the main road with its eight poles**; a stretch of curb with a spot and a parked van; a park's path with bench, lamp, bin and bed.
+- **A crossing of the main road with its poles**, up to eight; a stretch of curb with a spot and a parked van; a park's path with bench, lamp, bin and bed.
 
 ## 6. Weighed and set aside
 
@@ -296,7 +296,7 @@ One mechanism and one pull request each. A round is built side by side: no two s
 - **The pictures left to the kit's own line** (M4 and R1 of sandy-penguin): that line runs after the flip, so nothing would be seen before it.
 - **Masts asked at dawn**: a mast gone for the run.
 - **A lamp in the middle of a side, and one on every side**: no place left for a long van.
-- **A cap on a crossing's poles**: the main road's crossing has eight.
+- **A cap on a crossing's poles**: the main road's crossing has up to eight.
 - **Kinds laid one after another from shuffled lists**: a kind added later moves what stood.
 - **Fixtures along the houses**: they hide doors and windows and stand in the other lane.
 - **Draws from the city generator's stream; places in the save; places on tile middles; thinning after placing; a keep-clear list in each row.**

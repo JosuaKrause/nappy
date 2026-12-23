@@ -12,8 +12,8 @@ extends RefCounted
 ## **It is handed everything it asks**, by whoever makes it: the day's planner (`DayPlanner`), or
 ## `tests/game_dawn.gd` for a suite. What every dawn has comes with the constructor. What a walk
 ## may be without is handed in after it (`use_the_run()`, `use_the_doors()`, `use_what_stands()`,
-## `use_mast_sites()`, `use_trace()`, `use_the_roadblock_row()`, `use_the_tutorial_route()`), all
-## before the dawn is planned:
+## `use_mast_sites()`, `use_trace()`, `use_the_roadblock_row()`, `use_the_tutorial_route()`,
+## `use_the_shot_parks_benches()`), all before the dawn is planned:
 ## no phase calls one.
 ##
 ## **The constructor derives nothing.** Each built thing is made the first time it is asked for
@@ -42,6 +42,8 @@ var _rows: EventCatalogue
 var _roadblock_row: EventDef = null
 ## The tutorial route on the day whose spec walks one and whose park is unused, else null.
 var _tutorial: TutorialRoute = null
+## The ground each bench that could stand in the opening shot's park keeps to itself, empty on every other day.
+var _shot_park_benches: Array[Rect2] = []
 
 var _corridor: Corridor = null
 ## Whether `_corridor` was asked of the walk yet: a walk that is not a tree answers null.
@@ -122,6 +124,12 @@ func use_the_line_ground(ground: RouteLineGround) -> void:
 ## null on every other day: the lessons stand on it (`DawnTutorial`).
 func use_the_tutorial_route(route: TutorialRoute) -> void:
 	_tutorial = route
+
+## Hands the dawn, on the day that opens on a shot, the ground each bench that could stand in the shot's park keeps to
+## itself (`ParkPeople.bench_room()`, world rects), none on every other day. Where a bench may stand is the park's
+## layout's and its people's to say; the dawn is only asked to leave one (`DawnAmbient`).
+func use_the_shot_parks_benches(room: Array[Rect2]) -> void:
+	_shot_park_benches = room
 
 # ------------------------------------------------------------ what it was handed ---
 
@@ -227,6 +235,10 @@ func mast_sites() -> Array[MastSites.Site]:
 ## The tutorial route of the day whose spec walks one (`use_the_tutorial_route()`), else null.
 func tutorial_route() -> TutorialRoute:
 	return _tutorial
+
+## The ground each bench that could stand in the opening shot's park keeps to itself (`use_the_shot_parks_benches()`).
+func shot_park_benches() -> Array[Rect2]:
+	return _shot_park_benches
 
 ## **The tiles the park of calm area `block` is to be seen from**: the junction box the day's
 ## tutorial route passes at that park's corner, for the one park the route remembers
