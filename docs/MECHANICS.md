@@ -546,7 +546,8 @@ meter, none of which a data-level test can see:
 
 **Excitement stays a pure query.** A contact does not touch the baby's excitement meter (`Baby.excitement_level()` reads it); it *startles
 the person she walked into*, and the crowd's set (`CrowdSources`) sums that agent like it sums
-every other one. So contacts still compose by plain addition, there is still no ordering to get
+every other one. An event's figure who walks is met by the same rule (`Bump`, `EventBump`; [EVENTS.md](EVENTS.md),
+"Solid things are solid") and heard through the events' set. So contacts still compose by plain addition, there is still no ordering to get
 wrong, and `WorldContext.excitement_sources_at` still adds its sets (the events' and, in the city, the crowd's). See the **events** skill.
 
 ### The crowd gives way to event figures
