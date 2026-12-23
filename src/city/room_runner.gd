@@ -15,6 +15,8 @@ const BEYOND_THE_VIEW := 160.0
 const _WINDOW := Vector2(64.0, 64.0)
 ## The most rooms with a loop that run at once, where more houses than usual are in view.
 const MOST_ROOMS := 6
+## Within how many seconds a city's time begins.
+const _BEGINS_WITHIN := 3600.0
 
 ## One room near the view: its windows there, each with its picture's corner on its building, and how much it matters that it
 ## runs.
@@ -80,14 +82,22 @@ var _seconds := 0.0
 var _looks_in := 0.0
 
 ## `buildings` are the city's, `view` answers the world rectangle on the screen (`func() -> Rect2`), and `drawer` is what the
-## fronts are painted through.
-func _init(buildings: Array[Building], view: Callable, drawer: FrontDrawer) -> void:
+## fronts are painted through. Its time begins at `began` seconds (`begins_in()`).
+func _init(buildings: Array[Building], view: Callable, drawer: FrontDrawer, began := 0.0) -> void:
 	name = "RoomRunner"
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	process_priority = 100
 	_buildings = buildings
 	_view = view
 	_drawer = drawer
+	_seconds = began
+
+## When the time of the city of `city_seed` begins. The houses round her home are the same in every run, so with one
+## beginning for all their lights would go on in the same second each time.
+static func begins_in(city_seed: int) -> float:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("rooms:%d" % city_seed)
+	return rng.randf() * _BEGINS_WITHIN
 
 func _exit_tree() -> void:
 	for window in _spare:

@@ -20,17 +20,22 @@ var _view := VIEW
 
 func run(t: TestRunner) -> void:
 	await _test_what_happens_to_a_house_wins(t)
+	_test_nothing_moves_where_no_window_is_drawn(t)
 	await _test_it_runs_what_is_in_view(t)
 	await _test_it_runs_so_many_rooms_and_no_more(t)
 
 func _house(t: TestRunner, at: Vector2, variant: int) -> Building:
+	var building := _new_house(at, variant)
+	t.add_child(building)
+	return building
+
+func _new_house(at: Vector2, variant: int) -> Building:
 	var building := FrontReads.new_building()
 	building.let_rooms_move()
 	building.position = at
 	var tiles := Vector2i(12, FLOORS * FrontGrid.FLOOR_TILES + 2)
 	building.stand_on(Rect2i(Vector2i.ZERO, tiles), Vector2(tiles) * Building.TILE, variant,
 			GameEnums.BlockPurpose.RESIDENTIAL, FLOORS * FrontGrid.FLOOR_TILES * Building.TILE)
-	t.add_child(building)
 	return building
 
 ## A house with a pot on some stove, which steams without a rest, at `at`.
@@ -100,6 +105,22 @@ func _test_what_happens_to_a_house_wins(t: TestRunner) -> void:
 	t.check(drawer.laid.size() <= before + 1, "it stands still with the game")
 	runner.free()
 	house.free()
+
+## The power station and a front yard are buildings to the city too, with walls of their own and no window.
+func _test_nothing_moves_where_no_window_is_drawn(t: TestRunner) -> void:
+	var dressed: Dictionary[String, Callable] = {
+		"power station": func(building: Building) -> void: building.dress_as_power_station(0, Vector2i(6, 0)),
+		"front yard": func(building: Building) -> void: building.show_as_a_front_yard(true),
+	}
+	for what in dressed:
+		var moving := 0
+		for variant in 20:
+			var building := _new_house(Vector2.ZERO, variant)
+			dressed[what].call(building)
+			t.add_child(building)
+			moving += building.windows_that_may_move().size()
+			building.free()
+		t.check(moving == 0, "nothing moves on a %s (%d windows)" % [what, moving])
 
 func _test_it_runs_what_is_in_view(t: TestRunner) -> void:
 	_view = VIEW

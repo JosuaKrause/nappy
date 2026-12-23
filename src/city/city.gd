@@ -948,7 +948,7 @@ func _spawn_buildings() -> void:
 			scenery.register(stack.residence())
 	if not _buildings.is_empty():
 		_atlas.acquire(RoomMoves.ATLAS_GROUP)
-		_room_runner = RoomRunner.new(_buildings, scenery.view, front_drawer)
+		_room_runner = RoomRunner.new(_buildings, scenery.view, front_drawer, RoomRunner.begins_in(_map.city_seed()))
 		add_child(_room_runner)
 
 ## Lets something move in the rooms of `buildings`, each knowing the one wall to wall with it on the west.

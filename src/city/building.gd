@@ -1073,8 +1073,12 @@ func _deal_the_windows(lights: PackedFloat32Array, wear: PackedFloat32Array) -> 
 	var beside: Dictionary[int, RoomMoves.Kind] = {}
 	if _west_neighbor != null:
 		beside = _west_neighbor.moving_at_its_east_end()
-	_deal = WindowDeal.new(bays(), _floors(), places, rng, _rooms_move, beside)
+	_deal = WindowDeal.new(bays(), _floors(), places, rng, _rooms_move and _has_rooms(), beside)
 	return places
+
+## Whether there are rooms behind its front: the power station draws a front of its own, and a yard has none.
+func _has_rooms() -> bool:
+	return not _power_station and not _is_a_yard
 
 ## What moves behind the windows of its last bay, by floor: what the house wall to wall with it there may not have beside them.
 ## It is asked whether the house is resident or not.
