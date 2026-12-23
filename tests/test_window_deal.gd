@@ -13,6 +13,7 @@ func run(t: TestRunner) -> void:
 	_test_one_house_has_one_cage(t)
 	_test_the_same_rolls_deal_the_same_house(t)
 	_test_what_moves_stands_free_and_never_two_of_a_kind(t)
+	_test_what_a_floor_cannot_take_moves_on_another(t)
 	_test_the_rooms_are_the_same_where_something_moves(t)
 
 ## A house of `bays` by `floors` with all its windows but every seventh, as doors and shops take some, dealt by
@@ -227,6 +228,29 @@ func _test_what_moves_stands_free_and_never_two_of_a_kind(t: TestRunner) -> void
 	t.check(under_a_landing == 0, "nor in a ground floor's window under a landing, whose shade lies on it (%d do)" % under_a_landing)
 	t.check(together == 0, "no two of a kind are beside or over each other (%d are)" % together)
 	t.check(alone == 0, "both windows of a room move together (%d do not)" % alone)
+
+## A floor that can take nothing passes its rooms that move to the floors that can, the ones under it too: a house whose top
+## floor is behind a landing has more of them than a house of the two floors below it has of its own.
+func _test_what_a_floor_cannot_take_moves_on_another(t: TestRunner) -> void:
+	var with_the_top := 0
+	var without_it := 0
+	for house in HOUSES:
+		var below: Dictionary[Vector2i, WindowDeal.Place] = {}
+		for level in 2:
+			for bay in 8:
+				below[Vector2i(bay, level)] = WindowDeal.Place.OPEN
+		var landed := below.duplicate()
+		for bay in 8:
+			landed[Vector2i(bay, 2)] = WindowDeal.Place.BEHIND_A_LANDING
+		without_it = maxi(without_it, _rooms_that_loop(_dealt_moving(8, 2, house, below)))
+		with_the_top = maxi(with_the_top, _rooms_that_loop(_dealt_moving(8, 3, house, landed)))
+	t.check(with_the_top > without_it,
+			"what the top floor cannot take moves under it (%d rooms at the most, %d with no top floor)" % [with_the_top, without_it])
+
+## How many rooms of the house have something that loops in them.
+func _rooms_that_loop(deal: WindowDeal) -> int:
+	return deal.moving_windows().filter(func(cell: Vector2i) -> bool:
+		return deal.lights_with(cell) == cell and deal.mover_at(cell).kind() != RoomMoves.Kind.LIGHT).size()
 
 ## Where something moves a room may be seen from another of its windows, or stand as that needs, but it is of the same kind and the
 ## same way round, and every other window is what it is with nothing moving.
