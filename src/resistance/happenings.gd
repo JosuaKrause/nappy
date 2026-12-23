@@ -570,6 +570,8 @@ func _send_the_column(her: Vector2) -> PendingWarning:
 		return true
 	var warning := _events.warn_first(def, her, where, arrive)
 	if warning:
+		# Her running up the road for the whole of it can leave the lane no place: then it is owed again.
+		warning.when_withdrawn(func() -> void: _column_owed = true)
 		trace.note("contact", "a column of %d trucks is coming down the main road %s" % [
 			Tuning.COLUMN_TRUCKS, "south" if going > 0.0 else "north"])
 	return warning

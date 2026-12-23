@@ -38,7 +38,7 @@ func run(t: TestRunner) -> void:
 		# Rotate the factory's (-48,150) kerb and southbound travel through a quarter turn.
 		var kerb := Vector2(-150.0, -Tuning.TILE_SIZE * 1.5)
 		var where := func(her: Vector2) -> Vector2:
-			return PendingWarning.on_its_route(null, row, her, kerb, Vector2.LEFT, 4000.0)
+			return PendingWarning.on_its_route(null, row, her, RoadToAStop.straight(kerb, Vector2.LEFT, 4000.0))
 		var route := func(place: Vector2, _her: Vector2) -> PackedVector2Array:
 			return PackedVector2Array([place, kerb])
 		encounters.append(M207Lead._warned(row, "warned, on its road to the fire, horizontal",

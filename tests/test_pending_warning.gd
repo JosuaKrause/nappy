@@ -108,15 +108,15 @@ func _test_no_engine_is_sent_from_behind_a_barrier(t: TestRunner) -> void:
 	var row := map.size_in_tiles().y - 4
 	var kerb := map.tile_to_world(Vector2i(column, row))
 	var her := kerb + Vector2(-60.0, 0.0)
-	var place := PendingWarning.on_its_route(map, engine, her, kerb, Vector2.DOWN, 1200.0)
+	var place := PendingWarning.on_its_route(map, engine, her, RoadToAStop.straight(kerb, Vector2.DOWN, 1200.0))
 	t.check(place != Vector2.INF and place.y < kerb.y, "the engine has a place up its road (%s)" % place)
 	var at := map.world_to_tile(place)
 	map.obstruct_tiles(1, [at + Vector2i.UP * 2, Vector2i(column, row + 2)])
-	t.check(PendingWarning.on_its_route(map, engine, her, kerb, Vector2.DOWN, 1200.0) == place,
+	t.check(PendingWarning.on_its_route(map, engine, her, RoadToAStop.straight(kerb, Vector2.DOWN, 1200.0)) == place,
 			"a barrier behind it or past its kerb takes no place from it")
 	for between: int in [1, row - at.y - 1]:
 		map.obstruct_tiles(2, [at + Vector2i.DOWN * between])
-		t.check(PendingWarning.on_its_route(map, engine, her, kerb, Vector2.DOWN, 1200.0) == Vector2.INF,
+		t.check(PendingWarning.on_its_route(map, engine, her, RoadToAStop.straight(kerb, Vector2.DOWN, 1200.0)) == Vector2.INF,
 				"one %d tiles down its road leaves it none" % between)
 		map.release_obstruction(2)
 

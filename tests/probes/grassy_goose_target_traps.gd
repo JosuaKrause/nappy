@@ -232,7 +232,7 @@ func _how_late(city: City, director: ResistanceDirector, her: Vector2, def: Even
 		came[1] = clock[0]
 		came[2] = int(navigator.clear_line(place, standing, Mover.on_foot(EventInstance.FIGURE_RADIUS)))
 	var badge := func() -> void: came[0] = clock[0]
-	events._warnings.send_from_out_of_sight(def, her, search, arrive, badge)
+	events._warnings.send_from_out_of_sight(def, her, events.spawn_siting(), search, arrive, badge)
 	var leg := 0
 	# Where no whole way home is found (the search is bounded), she walks the streets instead, turning where hers ends.
 	var heading := Vector2.LEFT if her.x > city.map().doorstep_world_position().x else Vector2.RIGHT

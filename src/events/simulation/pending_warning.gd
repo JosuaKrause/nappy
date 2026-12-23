@@ -26,9 +26,9 @@ extends RefCounted
 ## with her own walking (`_offset`): it is never re-planned while it is up, so it neither jumps
 ## between pieces of ground nor slides along a road as she walks.
 ##
-## **Where its ground has no place for it when its time is up, it is withdrawn** (`was_withdrawn()`): the
-## badge goes down and nothing comes. A second is the most it may be up alone, so it does not wait
-## for ground the way a longer warning could.
+## **Where its ground has no place for it when its time is up, the place is asked again as she walks, for at most as
+## long once more** (`tick()`), and then it is withdrawn (`was_withdrawn()`): the badge goes down and nothing comes. So a
+## badge is up alone for two of the row's `warned_for()` at the very most, "never longer than 2s".
 ##
 ## Each kind of place below answers "its ground" differently: a cyclist on a sidewalk
 ## (`down_her_line()`), a pursuer sent down her heading on anything walkable (`kept_down_her_heading()`),
@@ -49,6 +49,9 @@ var _offset := Vector2.INF
 var _shown := 0.0
 ## The badge's clock, `EventDef.warned_for()` long from the moment it is made.
 var _clock := Warning.new()
+## When the place is asked again once its time is up and there was none: each tile she walks, no wait besides, since the
+## badge is up meanwhile.
+var _again := AskedAgain.new(0.0)
 ## Whether it came to nothing: when its time was up its ground had no place for the thing, or the
 ## thing could not be created there, so the badge went down with nothing in the world.
 var _withdrawn := false
@@ -89,17 +92,22 @@ func put_up(her: Vector2) -> bool:
 	return true
 
 ## Runs the clock with her standing at `her`, the place moving with her, and once its time is up
-## creates the thing where its ground now has a place for it, or withdraws the warning. True once it
+## creates the thing where its ground now has a place for it. **Where there is none the badge stays up and the place is
+## asked again, each tile she walks, for at most as long once more**; then the warning is withdrawn. True once it
 ## is over, either way.
 func tick(delta: float, her: Vector2) -> bool:
 	_place = her + _offset
 	_shown += delta
 	if not _clock.has_run(_shown):
 		return false
-	var at: Vector2 = _where.call(her)
-	if at == Vector2.INF or not bool(_arrive.call(at, her)):
-		_withdrawn = true
-	return true
+	if _again.is_due(delta, her):
+		var at: Vector2 = _where.call(her)
+		if at != Vector2.INF:
+			_withdrawn = not bool(_arrive.call(at, her))
+			return true
+		_again.refuse(her)
+	_withdrawn = _shown >= _def.warned_for() * 2.0
+	return _withdrawn
 
 ## How far down her line, past just out of sight, a place may be moved to reach its ground or a
 ## walkable tile, in tiles — two streets' widths, which carries it across the carriageway of a
@@ -384,54 +392,11 @@ static func further_along_the_line(map: CityMap, row: EventDef, chosen: Vector2,
 			return at
 	return Vector2.INF
 
-# ------------------------------------------------------- sent from out of sight ---
-
-## Where a pursuer sent from out of her sight is created once his badge has run, `chosen` being the start the badge
-## chose, open to her then, and `bearing` the way it lay from her: **there, while that is still out of her sight**,
-## whatever has shut since (his chase then takes its own short way round, `EventPursuit`), so turning away moves him
-## nowhere else. Where she has walked so far that it is not: on the line through it along `bearing`, just out of sight
-## and with the way to it open (`further_along_the_line()`); else where `search` finds him a start now
-## (`func(standing: Vector2, prefer: Vector2) -> SpawnSiting.Start`); else on the nearest legal ground just out of
-## sight, along `bearing` first and then round from it, no way asked. **A badge once up never comes down with
-## nobody** (minty-dolphin #852), and nothing of him is drawn on the frame he exists. `map` null is open ground.
-static func held_start(map: CityMap, row: EventDef, chosen: Vector2, her: Vector2, bearing: Vector2,
-		search: Callable, in_view: VisibleView = null) -> Vector2:
-	var siting := _siting_in_sight(map, in_view)
-	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row), EventInstance.mover_for(row), her)
-	if siting.allows(SpawnSiting.Rule.OUT_OF_SIGHT, asked, chosen):
-		return chosen
-	var on := further_along_the_line(map, row, chosen, her, bearing, in_view)
-	if on != Vector2.INF:
-		return on
-	var fresh: SpawnSiting.Start = search.call(her, bearing)
-	if fresh.at != Vector2.INF:
-		return fresh.at
-	return _any_ground_out_of_sight(siting, asked, map, bearing)
-
-## How many ways round from his bearing `_any_ground_out_of_sight()` looks.
-const WAYS_ROUND := 8
-
-## The first legal ground out of her sight, stepping out from just out of sight along `bearing` and then round from it.
-static func _any_ground_out_of_sight(siting: SpawnSiting, asked: SpawnSiting.Ask, map: CityMap,
-		bearing: Vector2) -> Vector2:
-	for turn in WAYS_ROUND:
-		var way := bearing.rotated(TAU * float(turn) / WAYS_ROUND)
-		var ahead := SpawnSiting.just_out_of_sight(asked.view, asked.box, asked.her, way)
-		var step := way * (Tuning.TILE_SIZE * 0.5)
-		for further in map.grid().most_tiles_in(map.world_size().length()) * 2:
-			var at := ahead + step * float(further)
-			if siting.allows(SpawnSiting.Rule.LEGAL_GROUND, asked, at) \
-					and siting.allows(SpawnSiting.Rule.OUT_OF_SIGHT, asked, at):
-				return at
-	return Vector2.INF
-
 # -------------------------------------------------------------- on its route ---
 
-## Where a row that drives a fixed route to a place of its own is created — the fire engine, on the
-## fire's street, coming to the kerb at `stop`: on the road up from `stop`, against the way it travels
-## (`travel`, unit), **level with her or further up it**, the nearest such point that is out of sight
-## (`SpawnSiting.is_out_of_sight()`). No further up the road than `reach`, which is as far as the
-## road runs inside the map.
+## Where a row that drives a fixed route to a place of its own is created — the fire engine, coming to the kerb at the
+## fire by `road` (`RoadToAStop`): on that road, **level with her or further up it**, the nearest such point that is out
+## of sight (`SpawnSiting.is_out_of_sight()`).
 ##
 ## So the engine is always on its way to the fire and never past it, and never between her and the
 ## fire unless she is past the fire herself: walking up the street toward where it comes from keeps it
@@ -439,23 +404,29 @@ static func _any_ground_out_of_sight(siting: SpawnSiting, asked: SpawnSiting.Ask
 ## road she cannot see — a tile up from the fire, once the fire itself is out of view, where it
 ## arrives and parks unseen. `Vector2.INF` when no point of the road up from her is out of sight,
 ## which is only ever her standing at its far end. With `asks_the_way`, `Vector2.INF` as well **where its way to
-## `stop` is shut** (`SpawnSiting.is_open_way()`), asked from `runs_on` further up the road than the point, and where the
-## map holds no such length: it would stop at what stands there and the fire would have no engine, and every point
-## further up comes back through the same ground. `map` null is open ground.
-static func on_its_route(map: CityMap, row: EventDef, her: Vector2, stop: Vector2, travel: Vector2,
-		reach: float, in_view: VisibleView = null, runs_on := 0.0, asks_the_way := true) -> Vector2:
+## the stop is shut** (`SpawnSiting.is_open_way()`, each leg of the road), asked from `runs_on` further up the road than the
+## point, and where the road is no such length: it would stop at what stands there and the fire would have no engine, and
+## every point further up comes back through the same ground. `map` null is open ground.
+static func on_its_route(map: CityMap, row: EventDef, her: Vector2, road: RoadToAStop,
+		in_view: VisibleView = null, runs_on := 0.0, asks_the_way := true) -> Vector2:
 	var siting := _siting_in_sight(map, in_view)
 	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row), EventInstance.mover_for(row), her)
-	var up := maxf(float(Tuning.TILE_SIZE), (stop - her).dot(travel))
+	var up := maxf(float(Tuning.TILE_SIZE), road.level_with(her))
+	var reach := road.length()
 	while up <= reach:
-		var at := stop - travel * up
+		var at := road.at(up)
 		if siting.allows(SpawnSiting.Rule.OUT_OF_SIGHT, asked, at):
 			if not asks_the_way:
 				return at
-			var far := up + runs_on
-			return at if far <= reach and siting.is_open_way(asked, stop - travel * far, stop) else Vector2.INF
+			return at if up + runs_on <= reach and _is_open_down(siting, asked, road.way_down(up + runs_on)) else Vector2.INF
 		up += ROUTE_STEP
 	return Vector2.INF
+
+static func _is_open_down(siting: SpawnSiting, asked: SpawnSiting.Ask, way: PackedVector2Array) -> bool:
+	for i in range(1, way.size()):
+		if not siting.is_open_way(asked, way[i - 1], way[i]):
+			return false
+	return true
 
 ## How finely `on_its_route()` walks the road looking for its place, in px. A quarter of a tile: the
 ## place is then at most that much further out of sight than it has to be.

@@ -1315,7 +1315,7 @@ func _send_at_her(def: EventDef, front_door: bool, who := "a robber") -> void:
 	var arrive := func(place: Vector2, standing: Vector2, start: SpawnSiting.Start) -> void:
 		_events.spawn_warned(def, PackedVector2Array([place]))
 		_note_the_trap(who, place, standing, start)
-	_events.send_from_out_of_sight(def, her, search, arrive)
+	_events.send_from_out_of_sight(def, her, _spawn_siting, search, arrive)
 
 ## The run log's line for the pursuer a task has just sent at her, created at `at` with her at `her`,
 ## from the `_draw_arrival_position()` answer `arrival` that placed it.

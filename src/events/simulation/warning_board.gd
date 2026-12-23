@@ -82,16 +82,20 @@ func warn_first(def: EventDef, her: Vector2, where: Callable,
 ## clear now and on which side of her the badge chose it, for the run log.
 ##
 ## The badge goes up alone at once, pointing where the first search put him, along a bearing fixed
-## now, and **that start is kept**: when its time is up he is created there, or further along the same line where she
-## has walked it into sight (`PendingWarning.held_start()`), so a badge once up always brings him.
+## now, and **that start is kept while it is still one** (`SpawnSiting.still_stands()`, asked of `siting`, the search's
+## own): when its time is up he is created there, wherever she has turned meanwhile. **A place she can see by then, or
+## from which his run at her now goes through a checkpoint, is no place**: `search` is asked again from where she is,
+## that bearing first, and while it finds him none the badge stays up, for at most as long once more
+## (`PendingWarning.tick()`). Only then does it come down with nobody, and he is owed.
 ##
 ## **Where no start has an open way at her he is owed, with no badge, never sent from behind something shut and never
 ## lost**: he is asked again as she walks on (`_ask_again_for_the_owed()`), until the day is over. `when_up` is called
-## once, as his badge goes up.
-func send_from_out_of_sight(def: EventDef, her: Vector2, search: Callable,
+## once, as his badge first goes up.
+func send_from_out_of_sight(def: EventDef, her: Vector2, siting: SpawnSiting, search: Callable,
 		arrive: Callable, when_up := Callable()) -> void:
 	var sent := Sent.new()
 	sent.def = def
+	sent.siting = siting
 	sent.search = search
 	sent.arrive = arrive
 	sent.when_up = when_up
@@ -101,20 +105,21 @@ func send_from_out_of_sight(def: EventDef, her: Vector2, search: Callable,
 class Sent:
 	extends RefCounted
 	var def: EventDef
+	var siting: SpawnSiting
 	var search: Callable
 	var arrive: Callable
-	## Called as his badge goes up.
+	## Called as his badge first goes up, and empty from then on.
 	var when_up: Callable
-	## Where she stood when no start was found for him, and how long until he may be asked again.
-	var refused_at := Vector2.INF
-	var retry_in := 0.0
+	## When he is asked again after a refusal.
+	var again := AskedAgain.new()
+
+	## The start his badge chose, where he is still held to it with her at `standing`, else what his search answers now.
+	func start_for(chosen: SpawnSiting.Start, standing: Vector2, bearing: Vector2) -> SpawnSiting.Start:
+		var asked := siting.ask(EventFootprints.footprint_of(def), EventInstance.mover_for(def), standing)
+		return chosen if siting.still_stands(asked, chosen.at) else search.call(standing, bearing)
 
 ## The sent pursuers no way at her was open for yet.
 var _owed: Array[Sent] = []
-
-## How long after a refusal an owed pursuer is asked again at the soonest, in seconds: the director's own cadence for
-## a placement that failed.
-const ASKED_AGAIN_AFTER := 1.0
 
 ## Puts up the badge of `sent` for her standing at `her`, or owes him where no start has an open way at her.
 func _send(sent: Sent, her: Vector2) -> void:
@@ -123,35 +128,34 @@ func _send(sent: Sent, her: Vector2) -> void:
 		_owe(sent, her)
 		return
 	var bearing := (first.at - her).normalized()
-	var putting_up := [true]
+	# The start in hand and where she stood when it was last asked: none asked since the badge went up.
+	var starts: Array[SpawnSiting.Start] = [first]
+	var stood := PackedVector2Array([Vector2.INF])
 	var where := func(standing: Vector2) -> Vector2:
-		if putting_up[0]:
-			putting_up[0] = false
-			return first.at
-		return PendingWarning.held_start(world.city_map(), sent.def, first.at, standing, bearing, sent.search,
-				world.visible_view())
+		if stood[0] != Vector2.INF:
+			starts[0] = sent.start_for(first, standing, bearing)
+		stood[0] = standing
+		return starts[0].at
 	var on_arrival := func(place: Vector2, standing: Vector2) -> bool:
 		var is_clear := world.navigator().clear_line(place, standing, EventInstance.mover_for(sent.def))
-		sent.arrive.call(place, standing, SpawnSiting.Start.new(place, is_clear, first.beside, first.across))
+		sent.arrive.call(place, standing, SpawnSiting.Start.new(place, is_clear, starts[0].beside, starts[0].across))
 		return true
-	warn_first(sent.def, her, where, on_arrival)
+	warn_first(sent.def, her, where, on_arrival).when_withdrawn(func() -> void: _owe(sent, stood[0]))
 	if sent.when_up.is_valid():
 		sent.when_up.call()
+		sent.when_up = Callable()
 
 func _owe(sent: Sent, her: Vector2) -> void:
-	if sent.refused_at == Vector2.INF:
+	if not sent.again.was_refused():
 		world.trace().note("ahead", "%s has no open way at her from out of her sight at %s; asked again as she walks on"
 				% [sent.def.id(), RunTrace.tile(world.map().world_to_tile(her))])
-	sent.refused_at = her
-	sent.retry_in = ASKED_AGAIN_AFTER
+	sent.again.refuse(her)
 	_owed.append(sent)
 
-## Asks each owed pursuer's start again, a second after the last refusal at the soonest and only once she has walked
-## a tile from where it was refused: standing still she would be answered the same.
+## Asks each owed pursuer's start again once it is due (`AskedAgain`).
 func _ask_again_for_the_owed(delta: float, here: Vector2) -> void:
 	for sent: Sent in _owed.duplicate():
-		sent.retry_in -= delta
-		if sent.retry_in <= 0.0 and sent.refused_at.distance_to(here) >= Tuning.TILE_SIZE:
+		if sent.again.is_due(delta, here):
 			_owed.erase(sent)
 			_send(sent, here)
 

@@ -400,6 +400,12 @@ func start_out_of_sight(asked: Ask, bearings: Array[Vector2], may_walk_round := 
 			return Start.new(candidate, false, false, true)
 	return Start.new()
 
+## **Whether a start chosen a moment ago is still one for her where `asked` has her now**: out of her sight, and every
+## rule of `STANDS`, the one its search asked of it. His way to her is not asked again: what has shut since, or her having
+## gone round a corner, his chase takes its own short way round (`EventPursuit`).
+func still_stands(asked: Ask, at: Vector2) -> bool:
+	return allows(Rule.OUT_OF_SIGHT, asked, at) and allows_every(STANDS, asked, at)
+
 ## **Across the street at a front door**: on the far side of her street, below her, out of view,
 ## with a walk at her — he comes out of the block opposite and crosses at her. The nearest tile
 ## centre that is below her and passes `OUT_OF_SIGHT`, `LEGAL_GROUND`, `OFF_THE_VIEW` and

@@ -239,7 +239,7 @@ func _test_the_engine_waits_on_its_road_to_the_fire(t: TestRunner) -> void:
 	var behind_her := 0
 	for i in int(round(8.0 / Rig.WALK_STEP)):
 		her += Vector2.UP * Tuning.WALK_SPEED * Rig.WALK_STEP
-		var place := PendingWarning.on_its_route(null, truck, her, kerb, Vector2.DOWN, 4000.0)
+		var place := PendingWarning.on_its_route(null, truck, her, RoadToAStop.straight(kerb, Vector2.DOWN, 4000.0))
 		if place == Vector2.INF or place.y > her.y:
 			behind_her += 1
 	t.check(behind_her == 0,

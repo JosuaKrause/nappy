@@ -290,7 +290,7 @@ func send_a_pursuer() -> void:
 				"a clear run at her" if start.clear else "no clear run at her"])
 	_is_sending = true
 	# `VisitCounter`'s own "poster-pursuit" — see docs/TELEMETRY.md, "The page counts visits".
-	_warnings.send_from_out_of_sight(def, her, search, arrive, world.reports().tell_poster_pursuit_sent)
+	_warnings.send_from_out_of_sight(def, her, _spawn_siting, search, arrive, world.reports().tell_poster_pursuit_sent)
 
 ## **The men an investigating vehicle lets out.** *(merry-stork, the player: "an investigating
 ## police car should not leave the street. it should stop if close to her and a policeman should

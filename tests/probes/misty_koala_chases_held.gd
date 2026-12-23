@@ -22,6 +22,9 @@ extends RefCounted
 ##   toward the place it chose, away from it, or across, as far as the ground lets her. Counted: badges up, down with
 ##   nobody, who came where the badge chose, further along the same line or elsewhere, and with a shut way to her
 ##   (the engine's: to its kerb);
+## - **`walls`** (`MISTY_KOALA_DAY` 10 or 13): `held` for the pursuer alone, she 60 to 420px from a body of the day's wall
+##   or a district's door and running at the place the badge chose, three in four. In both, counted besides: who came
+##   with his run at her through such a body, on ground no start may stand on, or in her view;
 ## - **`corners`**: nothing forced: the same day's length walked from her home, turning corners, the dog's badges
 ##   counted beside its chases;
 ## - **`badges`**: the same walker for `FORCED_WALK` seconds with the dog sent down her heading every `FORCED_EVERY`,
@@ -114,8 +117,8 @@ func _one_city(t: TestRunner, city_seed: int, day: int, mode: String) -> void:
 		_starts(events, her, focus, city_seed, day)
 	elif mode == "doors":
 		_doors(events, her, focus, city_seed)
-	elif mode == "held":
-		_held(events, her, focus, city_seed, day)
+	elif mode == "held" or mode == "walls":
+		_held(events, her, focus, city_seed, day, mode == "walls")
 	elif mode == "days":
 		_walk_the_day(events, her, focus, start, Tuning.day_length(day))
 	elif mode == "corners":
@@ -225,7 +228,7 @@ func _starts(events: EventManager, her: Stroller, focus: FakeViewFocus, city_see
 					Vector2(lane, bottom if going > 0.0 else Tuning.TILE_SIZE * 0.5), drives)))
 
 ## The sent pursuer and the fire engine under their badges, she running while each is up.
-func _held(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: int, day: int) -> void:
+func _held(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed: int, day: int, by_a_wall: bool) -> void:
 	var map := events.world.city_map()
 	var navigator := Navigator.new(map)
 	var walks := Mover.on_foot(Tuning.PLAYER_BODY_RADIUS)
@@ -235,9 +238,16 @@ func _held(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed:
 	var fire := Shipped.rows().by_id("burning_building")
 	var size := map.size_in_tiles()
 	var asked := 0
-	while asked < ASKS:
+	var bodies := events.spawn_siting()._region_today()
+	if by_a_wall and (bodies == null or bodies.centres.is_empty()):
+		_count("cities with no wall")
+		return
+	while asked < ASKS * (2 if by_a_wall else 1):
 		var tile := Vector2i(rng.randi_range(0, size.x - 1), rng.randi_range(0, size.y - 1))
-		if map.tile_at(tile) != GameEnums.TileType.SIDEWALK or not map.passable(tile, walks):
+		if by_a_wall:
+			tile = map.world_to_tile(bodies.centres[rng.randi_range(0, bodies.centres.size() - 1)]
+					+ Vector2.RIGHT.rotated(rng.randf() * TAU) * rng.randf_range(60.0, 420.0))
+		if not map.in_bounds(tile) or map.tile_at(tile) != GameEnums.TileType.SIDEWALK or not map.passable(tile, walks):
 			continue
 		asked += 1
 		var at := map.tile_to_world(tile)
@@ -249,8 +259,18 @@ func _held(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed:
 			return events._ahead._where_the_sent_pursuer_starts(man, standing, prefer, up_first)
 		var arrive := func(place: Vector2, _standing: Vector2, _start: SpawnSiting.Start) -> void:
 			came.append(place)
-		events._warnings.send_from_out_of_sight(man, at, search, arrive)
-		_under_the_badge(events, her, focus, navigator, walks, "sent man", came, asked)
+		events._warnings.send_from_out_of_sight(man, at, events.spawn_siting(), search, arrive)
+		# By a wall she runs at the place, three in four, as the run that brings it into view does.
+		_under_the_badge(events, her, focus, navigator, walks, "sent man", came, asked * 4 + (3 if asked % 4 == 3 else 0)
+				if by_a_wall else asked)
+		if not came.is_empty():
+			var siting := events.spawn_siting()
+			var now := siting.ask(EventFootprints.footprint_of(man), EventInstance.mover_for(man), her.global_position)
+			for rule: SpawnSiting.Rule in [SpawnSiting.Rule.CLEAR_OF_THE_BOUNDARY, SpawnSiting.Rule.LEGAL_GROUND,
+					SpawnSiting.Rule.OUT_OF_SIGHT]:
+				_count("sent man came against " + str(SpawnSiting.Rule.find_key(rule)), float(not siting.allows(rule, now, came[0])))
+		if by_a_wall:
+			continue
 		if not came.is_empty() and not navigator.clear_line(came[0], her.global_position, Mover.on_foot()):
 			_chase_her_standing(events, her, events.spawn_warned(man, PackedVector2Array([came[0]])))
 		if map.pavement_inward(tile) == Vector2i.ZERO:
@@ -299,6 +319,7 @@ func _under_the_badge(events: EventManager, her: Stroller, focus: FakeViewFocus,
 	if came.is_empty():
 		_count(who + " down with nobody")
 		return
+	_count(who + " came after a wait", float(warning.shown_for() > warning.row().warned_for() + STEP))
 	var off := came[0] - chosen
 	# The line the badge chose it on: from her then to the place.
 	var along := (chosen - stood).normalized()
