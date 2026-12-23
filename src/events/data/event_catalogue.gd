@@ -1133,7 +1133,7 @@ func _repair_van() -> EventDef:
 	# Its contact shadows are drawn in its pictures, under the van, the frame and each cone: one
 	# shadow under the body would lay the van's wheel ovals across the manhole.
 	row.look(LookSpec.of(EventDef.Look.REPAIR_VAN).casting_no_shadow())
-	row.body(BodySpec.vehicle([&"repair_van"]).walked_round().parked()
+	row.body(BodySpec.vehicle([&"repair_van"]).with_a_row_on_the_road(&"repair_van_cones").walked_round().parked()
 			.parked_along_its_street())
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
@@ -1831,7 +1831,7 @@ func _food_cart() -> EventDef:
 func _reversing_lorry() -> EventDef:
 	var row := _draft("reversing_lorry")
 	row.look(LookSpec.of(EventDef.Look.LORRY))
-	row.body(BodySpec.solid(GroundShape.point(28.0)).walked_round().parked())
+	row.body(BodySpec.solid(GroundShape.point(28.0)).drawn_as([&"backing_truck"]).walked_round().parked())
 	row.from_day(3)
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.AGAINST_THE_BUILDING)
@@ -3162,8 +3162,9 @@ func _moving_van() -> EventDef:
 func _burnt_out_car() -> EventDef:
 	var row := _draft("burnt_out_car")
 	row.scripted_on(0, 2)
-	row.look(LookSpec.of(EventDef.Look.BURNT_OUT_CAR))
+	row.look(LookSpec.of(EventDef.Look.BURNT_OUT_CAR).in_variants(4))
 	row.body(BodySpec.solid(GroundShape.band(24.0))
+			.drawn_as([&"burnt_out_car_shut", &"burnt_out_car_hood", &"burnt_out_car_trunk", &"burnt_out_car_rusted"])
 			.walked_round()
 			.parked()
 			.across_its_street())

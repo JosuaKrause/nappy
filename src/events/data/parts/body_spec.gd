@@ -186,6 +186,9 @@ var _solid := false
 var _shape_up: GroundShape = null
 ## The vehicles it may be drawn as (`vehicle()`), empty for every other body.
 var _vehicles: Array[StringName] = []
+## What stands on the road along a parked vehicle's street side (`with_a_row_on_the_road()`), by its name in
+## `VehicleFootprint`; empty for none.
+var _row_on_the_road := &""
 ## The pieces its body is declared in, in the scene's own frame; empty means one piece at the origin
 ## (`BodyPiece`).
 var _pieces: Array[BodyPiece] = []
@@ -228,7 +231,24 @@ static func vehicle(drawn_as: Array[StringName]) -> BodySpec:
 
 ## The same body as `named` alone, one of the vehicles it may be (`vehicles()`).
 func as_the_vehicle(named: StringName) -> BodySpec:
-	return _copy()._on_the_ground_of([named])
+	return drawn_as([named]) if not is_a_vehicle() else _copy()._on_the_ground_of([named])
+
+## **The same body drawn as one of `vehicles`, and solid on the ground that one covers where it stands**
+## (`BodyStance`), for a vehicle that does not park along its street: the truck backed into a building, of which the
+## sidewalk holds the front, and the burnt-out cars of a hard seal. What the day's rules clear for it stays its own
+## shape's.
+func drawn_as(these: Array[StringName]) -> BodySpec:
+	var spec := _copy()
+	spec._vehicles = these
+	return spec._made()
+
+## **The same parked vehicle with a row of things on the road beside the curb**, along its street side: the repair van's
+## cones (inbox #2572 in frosty-elk), named as their ground is in `VehicleFootprint`. She is stopped by the row as by the
+## vehicle; a car's lane stays open, since its line and its sides pass the row (`StandingPiece.leaves_its_lane_open()`).
+func with_a_row_on_the_road(named: StringName) -> BodySpec:
+	var spec := _copy()
+	spec._row_on_the_road = named
+	return spec._made()
 
 func _on_the_ground_of(drawn_as: Array[StringName]) -> BodySpec:
 	var across := Vector2.ZERO
@@ -252,6 +272,7 @@ func reshaped(shape: GroundShape) -> BodySpec:
 	spec._shape = shape
 	spec._shape_up = null
 	spec._vehicles = []
+	spec._row_on_the_road = &""
 	spec._span = Span.NONE
 	return spec._made()
 
@@ -397,6 +418,10 @@ func is_a_vehicle() -> bool:
 func vehicles() -> Array[StringName]:
 	return _vehicles
 
+## What stands on the road along its street side, by its name in `VehicleFootprint`; empty for none.
+func row_on_the_road() -> StringName:
+	return _row_on_the_road
+
 ## How far its body reaches from its middle along its street, one running up the screen where `runs_up`: half its length
 ## as seen for a vehicle, and all it reaches (`obstructs_within()`) for every other body.
 func half_along_its_street(runs_up: bool) -> float:
@@ -525,6 +550,7 @@ func _copy() -> BodySpec:
 	spec._shape = _shape
 	spec._shape_up = _shape_up
 	spec._vehicles = _vehicles
+	spec._row_on_the_road = _row_on_the_road
 	spec._solid = _solid
 	spec._pieces = _pieces
 	spec._solid_when = _solid_when

@@ -22,10 +22,13 @@ const _GUARD_POST_CLEARANCE := 2.0
 static func box_of(row: EventDef) -> Rect2:
 	if not row.look().is_drawn_in_the_world():
 		return Rect2()
-	if row.body().is_a_vehicle():
+	if not row.body().vehicles().is_empty():
 		var size := Vector2.ZERO
 		for vehicle in row.body().vehicles():
 			size = size.max(VehicleFootprint.seen_from_the_side(vehicle))
+		# Of one with its back in a house the street shows what stands on the sidewalk.
+		if row.sidewalk_lane() == EventDef.Pavement.AGAINST_THE_BUILDING:
+			size.x = minf(size.x, row.lattice().streets(true).sidewalk_px())
 		return _standing_box(row.picture(), size)
 	var modelled := EventPictures.modelled_vehicle(row.picture())
 	if modelled != null:
@@ -154,9 +157,9 @@ static func wherever_he_stands(row: EventDef, box: Rect2) -> Rect2:
 static func _moved(box: Rect2, by: Vector2) -> Rect2:
 	return Rect2(box.position + by, box.size)
 
-## Every picture `row` can be drawn in: its look's family, or for a parked vehicle those of the vehicles it may be.
+## Every picture `row` can be drawn in: its look's family, or for a vehicle that stands those of the vehicles it may be.
 static func _pictures_of(row: EventDef) -> Array[String]:
-	if not row.body().is_a_vehicle():
+	if row.body().vehicles().is_empty():
 		return EventPictures.family_sources(row.picture())
 	var found: Array[String] = []
 	for vehicle in row.body().vehicles():

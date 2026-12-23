@@ -53,15 +53,25 @@ func _picture(t: TestRunner, events: EventManager, id: String, place: String) ->
 	var lane := streets.road_start() - 1 if place != "across-lower" else streets.road_end()
 	var across := streets.start_px(corridor) + (streets.px_of(lane) + streets.px_of(lane + 1)) * 0.5
 	var row := Shipped.rows().by_id(id)
+	if row.sidewalk_lane() == EventDef.Pavement.AGAINST_THE_BUILDING:
+		across = streets.start_px(corridor) + (streets.px_of(0) + streets.px_of(1)) * 0.5
 	var stands := _at(vertical, middle, across)
-	var stood := events.spawn_extra(row, stands)
+	var stood: Array[EventInstance] = []
+	if row.id() == "burnt_out_car":
+		# A hard seal's row of them, from house to house.
+		var run := Rect2(_at(vertical, middle, streets.start_px(corridor)), _at(vertical, 1.0, streets.width_px()))
+		for at in StreetSpread.by_reach(run, not vertical, row.obstructs_within()):
+			stood.append(events.spawn_extra(SealPlanner.sealed_variant(row, true).on_the_street_at(at), at))
+	else:
+		stood.append(events.spawn_extra(row, stands))
 	await _stand_her(t, _at(vertical, middle - (BESIDE.y if vertical else BESIDE.x), across), _at(vertical, 1.0, 0.0))
 	_crowd.clear()
 	await _pass(t, 120)
 	await RenderingServer.frame_post_draw
-	print("SHOT %s %s at %s, asked for %s" % [id, place, stood.global_position, stands])
+	print("SHOT %s %s at %s, asked for %s" % [id, place, stood[0].global_position, stands])
 	t.get_viewport().get_texture().get_image().save_png("%s/%s-%s.png" % [OS.get_environment("SHOTS"), id, place])
-	events.retire(stood)
+	for one in stood:
+		events.retire(one)
 	await _pass(t, 5)
 
 func _stand_her(t: TestRunner, at: Vector2, facing: Vector2) -> void:

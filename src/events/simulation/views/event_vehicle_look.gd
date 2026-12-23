@@ -64,9 +64,8 @@ func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDr
 		skip_draw: bool, drawn_view: DrawnView) -> void:
 	super(owner, look, body, drawer, skip_draw, drawn_view)
 	_modelled = EventPictures.modelled_vehicle(look.picture())
-	if body.is_a_vehicle():
-		for named in body.vehicles():
-			_parked.append(VehicleKit.of(named))
+	for named in body.vehicles():
+		_parked.append(VehicleKit.of(named))
 	_lamps = VehicleLamps.of(look.picture())
 
 ## With nothing drawn of the event, its lamps go too: they stand on a canvas of their own, which would keep them.
@@ -238,22 +237,65 @@ func _casts_a_long_shadow() -> bool:
 func _parked_kit() -> VehicleKit:
 	return _parked[event.picture_variant() % _parked.size()]
 
+## The view each way a standing vehicle heads is seen in, as `VehicleKit.canvas_margins()` names them.
+const VIEW_OF_A_WAY := {"east": "side", "west": "side", "south": "front", "north": "back"}
+
+## The way a standing vehicle's picture heads: the way it is parked, and for a wreck, which lies up and down the screen
+## on every street, the one of its ends it has a picture of.
+func _parked_way() -> String:
+	if _body.lies() == BodySpec.Lie.ACROSS:
+		return "north" if "north" in _parked_kit().headings() else "south"
+	return GroundShadow.WAYS[_view_sector]
+
+## How far along the screen from its node the middle of a vehicle lies that stands across `house`
+## (`BodyStance.backs_in_over()`) with its nose at the curb; 0 for every other.
+func _middle_of_a_backed_in_one(house: Rect2, way: String) -> float:
+	if not house.has_area():
+		return 0.0
+	var half := VehicleFootprint.of(StringName(_parked_kit().name())).half_length(false)
+	return house.position.x + half if way == "west" else house.end.x - half
+
 ## A parked vehicle at real size: its one picture for the way it heads, the nearest edge of its ground on the footprint's
 ## own, whoever moves in it over that, and its long shadow.
 func _draw_parked_vehicle(canvas: CanvasItem) -> void:
 	var kit := _parked_kit()
-	var way := GroundShadow.WAYS[_view_sector]
-	var foot := Vector2(0.0, _ground_line() + float(kit.canvas_margins()[select_view(event.facing_now())]))
+	var way := _parked_way()
+	# What lies further down the screen is drawn over the other: the row in front of a vehicle on an upper sidewalk.
+	var row := _stance.row_on_the_road()
+	if row.has_area() and row.get_center().y <= 0.0:
+		_draw_the_row_on_the_road(canvas, row, way)
+	var house := _stance.backs_in_over()
+	var middle := _middle_of_a_backed_in_one(house, way)
+	var foot := Vector2(middle, _ground_line() + float(kit.canvas_margins()[VIEW_OF_A_WAY[way]]))
 	if _shadow != null and _stands_on(canvas):
-		_shadow.cast_picture_more(kit.shadow(way), Vector2(0.0, _ground_line()) - kit.ground_point_on_the_shadow())
+		_shadow.cast_picture_more(kit.shadow(way), Vector2(middle, _ground_line()) - kit.ground_point_on_the_shadow())
 	var picture := kit.body(way)
-	_drawer.stand(canvas, picture, foot)
 	var size := EventPictures.native_size(picture)
+	if house.has_area():
+		# The house has what is behind the wall's line.
+		var whole := Rect2(foot - Vector2(size.x * 0.5, size.y), size)
+		var cut := whole.position.x if way == "west" else house.position.x
+		var ends := house.end.x if way == "west" else whole.end.x
+		_drawer.paint_band(canvas, picture, whole, Rect2(cut, whole.position.y, ends - cut, size.y))
+	else:
+		_drawer.stand(canvas, picture, foot)
 	var corner := foot - Vector2(size.x * 0.5, size.y)
 	for overlay in kit.people(way):
 		if overlay.picture().ends_with("_still"):
 			_drawer.paint(canvas, overlay.picture(),
 					Rect2(corner + overlay.at(), EventPictures.native_size(overlay.picture())))
+	if row.has_area() and row.get_center().y > 0.0:
+		_draw_the_row_on_the_road(canvas, row, way)
+
+## The row that stands on the road beside it, over the ground `row`: its picture's middle is on the edge of the road
+## where the street runs up, beside the vehicle's own middle where it runs across, and its last px row on the ground's
+## near edge.
+func _draw_the_row_on_the_road(canvas: CanvasItem, row: Rect2, way: String) -> void:
+	var kit := VehicleKit.of(_body.row_on_the_road())
+	var foot := Vector2(clampf(0.0, row.position.x, row.end.x), row.end.y)
+	if _shadow != null and _stands_on(canvas):
+		_shadow.cast_picture_more(kit.shadow(way), foot - kit.ground_point_on_the_shadow())
+	_drawer.stand(canvas, kit.body(way), foot)
 
 ## A vehicle's shadow lies where its wheels meet the ground (minty-hedgehog 1; azure-koala 10): one
 ## oval per wheel pair of the body its wheels stand under (`_wheel_shape()`,
@@ -354,7 +396,8 @@ const MOVING_VAN_END_TYRE_FOOT_ROWS := {
 ## Overrides EventLook._ground_line.
 func _ground_line() -> float:
 	if not _parked.is_empty():
-		return VehicleFootprint.of(StringName(_parked_kit().name())).southern_reach(event.facing_now())
+		return VehicleFootprint.of(StringName(_parked_kit().name())).southern_reach(
+				Vector2.DOWN if _body.lies() == BodySpec.Lie.ACROSS else event.facing_now())
 	if _look.picture() == EventDef.Look.MOVING_VAN and not event.stands_side_on():
 		var picture := _stationary_picture()
 		return float(MOVING_VAN_END_TYRE_FOOT_ROWS[picture]) - EventPictures.native_size(picture).y
