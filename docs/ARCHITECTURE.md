@@ -178,6 +178,8 @@ src/
 	                      house has round them (`CoolingMachines`); no building reads it yet
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
 	                      it; nothing reads it yet
+	park_kit.gd           the park bench from four sides and who sits on it (`ParkKit`): each picture's name,
+	                      ground point and head; nothing reads it yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
