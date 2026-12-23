@@ -847,8 +847,9 @@ on the sidewalk".)* Each kind of row has its own ground:
   alone, and is the place only where her side has no ground for it at all as far as the search reaches (two streets'
   widths further on). Once her side has ground that is taken or that it cannot ride to her from, there is no place.
   If she has crossed under the badge, it comes down the sidewalk she crossed to where that is open, and the one she
-  left where it is not. Where she is on no street's sidewalk (a road, a square, a park, open ground) there are no
-  sides and nothing is kept aside. It is created on a route back down that line and on past her by the same distance, so a
+  left where it is not. On the carriageway her
+  side is still the one she was on when the badge went up. Only where she was on no street's sidewalk then and is on
+  none now (a road, a square, a park, open ground) are there no sides, and nothing is kept aside. It is created on a route back down that line and on past her by the same distance, so a
   bike she stepped off the pavement for rides past on his own. The region doors are asked of that
   route again when it is created, the same refusal the director's siting makes.
 - **The day-3 dog, down her heading on walkable ground** (`PendingWarning.along_her_heading()`): just
