@@ -345,7 +345,8 @@ func _test_a_lost_days_sentence_stands_where_the_screens_title_does_in_portrait(
 
 ## **A phone turned while the beat runs turns the sentence with the other screens**: the layer is
 ## handed the orientation the window has when the beat begins and follows each change after it, as
-## every layer `main` names does, so it neither lies sideways nor stands in the wrong box.
+## every layer `main` names does, so it neither lies sideways nor stands in the wrong box. The world
+## behind them turns too, during the beat and behind the screen that follows it.
 func _test_a_phone_turned_during_the_beat_turns_the_sentence_with_it(t: TestRunner) -> void:
 	var window: Window = t.get_window()
 	var original_size: Vector2i = window.size
@@ -391,6 +392,15 @@ func _test_a_phone_turned_during_the_beat_turns_the_sentence_with_it(t: TestRunn
 		t.check(is_instance_valid(layer) and layer.transform == Transform2D.IDENTITY,
 				"and turned back, it stands upright again")
 	await Boot.wait_out_the_loss_beat(t, main)
+	# The beat's camera keeps the view behind the lost day's screen, so a turn there turns it too.
+	window.size = Vector2i(400, 900)
+	await UI.frames(t, 4)
+	var hers := Boot.player(main).camera()
+	var holds := main.get_viewport().get_camera_2d()
+	t.check(holds != hers and holds.name == &"LossCamera" and not holds.ignore_rotation
+			and is_equal_approx(holds.rotation, hers.rotation),
+			"turned to portrait behind the lost day's screen, the camera holding the view is the beat's, "
+			+ "turned as hers is (%s at %.2f, hers %.2f)" % [holds.name, holds.rotation, hers.rotation])
 	window.size = original_size
 	window.content_scale_size = original_scale
 	booted.free_all()
