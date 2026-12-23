@@ -9,6 +9,7 @@
     "tutorial_complete": true,
     "day": 13,
     "parent": "mother",
+    "signal_time": 9,
     "player": {"at":"start","facing":"south"},
     "background": {"crowd":true},
     "barriers": [{"segment":[3,2,0],"end":"a"}],

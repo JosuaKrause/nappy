@@ -1324,7 +1324,7 @@ precondition rather than a repair, since the arm never moves while she is there.
 `CheckpointController.watch_the_door_lines()` asks whether she has crossed a door body's own cross-street
 line — the one an inspection's release is reflected through — within that body's own reach along
 it, since the last frame, with no `Stroller.teleport_to()` or `reset_at()` in between
-(`Stroller.times_put_down()` counts them). The gatehouses, the posts and a lowered boom are solid and a
+(`Stroller.times_put_down()` counts them). The gatehouses and a lowered boom are solid and a
 release is a teleport, so a crossing she walked is a crossing under a raised boom and nothing else;
 nothing asks where the arm is. The run log's `checkpoint` line records each one
 (`docs/TELEMETRY.md`), which is what a rig counts them on.
@@ -1340,8 +1340,8 @@ the guard drawn at the gatehouse across the road from her raises his hand
 (`VisibleView.sees_all()` of it at `EventInstance.its_guards_feet()`), the nearer gatehouse's guard
 raises his, so the warning is never a hand under a corner the joystick's controls cover. Back across the line before the warning every charger keeps (`ChargerTiming.warning()`, 1.75s)
 has run, or held at a hut (gone through the lawful way), the crossing is called off and nobody
-comes. **Still across once it has run, one `door_guard` steps out of the wall of that gatehouse, or
-of the post, on the side she crossed to, and charges at once** (`PursuitSpec.Start.CHARGES_AT_ONCE`): the
+comes. **Still across once it has run, one `door_guard` steps out of the wall of that gatehouse,
+on the side she crossed to, and charges at once** (`PursuitSpec.Start.CHARGES_AT_ONCE`): the
 gatehouse whose guard raised his hand, wherever she has walked to through the warning, so the man
 who warned her is the man who comes (`CheckpointController._crossing_hut`); the
 guards drawn at the gatehouses stay at their posts, so the door stays manned. He is the roadblock's

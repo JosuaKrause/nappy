@@ -1208,7 +1208,7 @@ static func _mark_soft_sealed(map: CityMap, tiles: Array[Vector2i]) -> void:
 ## protection without anybody having to remember to ask for it.
 ##
 ## **Public rather than the file-private helper it started as**, because `RegionPlanner` needs the
-## same protection for the region door's own hut/gate/post bodies, which are not one of this
+## same protection for the region door's own hut and gate bodies, which are not one of this
 ## file's own candidates — see `place_hard_on()` and `RegionPlanner._alley_mouth_wall_body()`, which
 ## both go through `sealed_draft()`, for the precedent, and
 ## `RegionPlanner._add_door_bodies` for the new callers.

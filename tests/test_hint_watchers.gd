@@ -99,7 +99,7 @@ class _Body extends FakeEvent:
 		_names = names
 		solid = true
 
-	## Makes the body a checkpoint's hut or post she may walk through.
+	## Makes the body a checkpoint's hut she may walk through.
 	func be_a_hut() -> void:
 		inspecting = true
 
@@ -224,7 +224,7 @@ class _Events extends EventManager:
 		var piece_shape := shape if shape != null else GroundShape.point(reach)
 		_bodies.append(_Body.new(at, reach, piece_shape, axis, names))
 
-	## Stands a checkpoint's hut or post at `at`, or its boom.
+	## Stands a checkpoint's hut at `at`, or its boom.
 	func stand_a_hut(at: Vector2, boom := false) -> void:
 		stand_a_body(at)
 		var door: _Body = _bodies.back()
@@ -1466,7 +1466,7 @@ func _test_cross_the_street_points_across_from_each_of_the_four_sidewalks(t: Tes
 			"on another street's sidewalk the arrow points another way: it is over")
 	events.free()
 
-## **A checkpoint's hut, post or boom closes no sidewalk for crossing**: the hut she may walk through is
+## **A checkpoint's hut or boom closes no sidewalk for crossing**: the hut she may walk through is
 ## answered by its own bubble, so cross the street asks nothing of one on her sidewalk, and still asks
 ## of a body that closes beside it; a hut on the far sidewalk keeps that one from being open.
 func _test_cross_the_street_does_not_answer_a_checkpoint_piece(t: TestRunner) -> void:
@@ -1499,7 +1499,7 @@ func _test_cross_the_street_does_not_answer_a_checkpoint_piece(t: TestRunner) ->
 	far.free()
 
 ## **A roadblock closes her sidewalk, and with the far one open crossing is the true move**: a solid body
-## that is neither a checkpoint's hut, post nor boom on her sidewalk ahead raises cross the street with the
+## that is neither a checkpoint's hut nor boom on her sidewalk ahead raises cross the street with the
 ## arrow across to the open side, and with the far sidewalk shut too it raises nothing.
 func _test_cross_the_street_answers_a_roadblock_with_the_far_sidewalk_open(t: TestRunner) -> void:
 	var corner := Lattices.game().box_origin(Vector2i.ONE)

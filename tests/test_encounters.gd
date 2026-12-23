@@ -356,7 +356,7 @@ func _test_an_influence_from_off_screen_waits_to_be_seen(t: TestRunner) -> void:
 
 ## *(Inbox #577, the player: "let's count chases and catches as influenced always".)* A dog coming
 ## for her is an influence the moment it chases, with nothing landed; a lorry that can end the day
-## is one the moment she is inside its reach, and a checkpoint post the moment she is inside its
+## is one the moment she is inside its reach, and a checkpoint hut the moment she is inside its
 ## hold — neither with anything landed.
 func _test_a_chase_or_a_catch_is_always_an_influence(t: TestRunner) -> void:
 	_clear()
@@ -392,8 +392,8 @@ func _test_a_chase_or_a_catch_is_always_an_influence(t: TestRunner) -> void:
 			"reversing_lorry: her inside its reach is, with nothing landed (%d)" % _influenced.size())
 	lorry.free()
 
-	# A hold: the answer `CheckpointController.hold_that_would_begin()` gives for a lone post
-	# (the post itself with her inside its `detain_distance()`, nothing outside it), handed in as
+	# A hold: the answer `CheckpointController.hold_that_would_begin()` gives for a lone hut
+	# (the hut itself with her inside its `detain_distance()`, nothing outside it), handed in as
 	# the watch is given it.
 	_clear()
 	var manager := _manager(t)
