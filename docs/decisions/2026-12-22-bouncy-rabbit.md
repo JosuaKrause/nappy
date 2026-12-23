@@ -10,9 +10,9 @@
 
 **And of the models made anew**: "AC looks good" (inbox #2693), and of few level bars or many, "let's do the fewer cross bars" (inbox #2695).
 
-**And of the game's pictures**, of the three cages with gray bars as they come from the models, direct quote: "AC cages, in the game -- looks good" (inbox #2702). Read as: the look is accepted as it is in that picture, with gray bars, the bellied one too.
+**And of the game's pictures**, of the three cages with gray bars as they come from the models, direct quote: "AC cages, in the game -- looks good" (inbox #2702 in spry-marten). Read as: the look is accepted as it is in that picture, with gray bars, the bellied one too.
 
-**And of the sheet of four colorings** (below), direct quote: "the ac bars. I like the darker mesh." (inbox #2702). Read as: the mesh cage is the dark one, with a black frame; the box at the foot and the bellied bars stay gray.
+**And of the sheet of four colorings** (below), direct quote: "the ac bars. I like the darker mesh." (inbox #2702 in spry-marten). Read as: the mesh cage is the dark one, with a black frame; the box at the foot and the bellied bars stay gray.
 
 **What was built.**
 
@@ -41,7 +41,7 @@
 
 **Four colorings, of which the mesh's black is taken.** At the game's size the gray level bars all but vanish before the white machine, so the models as they were are rendered in other colors: the gray (A), a weathered machine darker than the bars (B), black iron for the cages alone (C) and black iron for every barred window (D). By eye at the true size, the builder's reading: black reads best before the white machine for the box and the belly; the mesh's black frame sinks into its black wire, so the mesh reads best in gray; B's machine sinks into the dark room behind it; D's bars nearly vanish before the darkest part of a dark window. The assistant's pick was D. The player takes the darker mesh, as C and D have it, and the box and the belly stay as in A, so no other barred window changes and a house with the mesh has two colors of bars. B, and black for the box, the belly and the other windows, are not taken. The sheets are `bars-four-ways.png` and `bars-four-ways-fronts.png` in the evidence folder.
 
-**The shadow of the other windows' bars**, which the same note asks about, is not this entry's work: those bars are not changed here.
+**The shadow of the other windows' bars**, which the same note asks about, is not this entry's work: those bars are not changed here. It is the queue entry quiet-koala (the bars of a ground floor are flat, their shadow straight).
 
 **As it was:** the machine through the wall with its black grille, the bare windows of the upper floors. The black grille stands on the first floor over gray bars; nobody asked for it to change.
 
