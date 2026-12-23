@@ -26,7 +26,7 @@ enum Pose { SITTING, STANDING, CHILD }
 
 ## **Grown-ups per block's worth of a park's open ground**: three for every block's area of tiles
 ## (10 by 12), the unit the park's trees are counted in (`ParkTrees`). A four-block calm zone's
-## lot takes in the streets it absorbs, 27 tiles by 30, so it stands 21 grown-ups against a
+## lot takes in the streets it absorbs, 27 tiles by 30, so it stands 20 grown-ups against a
 ## one-block park's 3. A handful, not a crowd: a park is still the empty-looking answer to a noisy
 ## street.
 const ADULTS_PER_BLOCK := 3

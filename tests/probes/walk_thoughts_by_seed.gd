@@ -20,6 +20,8 @@ extends RefCounted
 ##   or turning onto at each thought that tells her to, `WALK_REACT` seconds after it (standing until then with `WALK_STAND=1`),
 ##   and stays there until told again (`OBEY`). `ACT` prints, per thought about a thing, how far it is, the seconds until its
 ##   noise on her passes the walking decay, its loudest on her from the thought on, and the points its field nets her from then on. `WALK_PACE=<x>` walks x times as fast.
+##   `WALK_BEND` says what a `HOLD` or `OBEY` walk does where day 1's route turns: `over` walks straight on over the crossing
+##   street and turns on its far corner, `straight` walks on from there toward the barrier and `wrong` turns the other way.
 ## - `HIS` (only when named): she crosses likewise and walks the far side of the street he is on, not hers (the `HISCROSS` lines say where).
 ##
 ## Not a suite: it prints rather than asserts, so it lives under `tests/probes/`, where the runner never discovers
@@ -679,6 +681,18 @@ class Walk:
 					if n < least:
 						least = n
 						best = one
+			var at_the_bend := OS.get_environment("WALK_BEND") if i == 1 else ""
+			if at_the_bend != "":
+				# Her own sidewalk's corner past the crossing street, where the turn-here thought belongs.
+				var came := junctions[1] - junctions[0]
+				best = 1 if came.x + came.y > 0 else 0
+				corner = Vector2i(best, corner.y) if came.x != 0 else Vector2i(corner.x, best)
+				points.append(_corner_middle(junctions[1], corner))
+				if at_the_bend != "over":
+					var off := came if at_the_bend == "straight" else junctions[1] - junctions[2]
+					points.append(points[-1] + Vector2(off) * 130.0)
+					said.append("then off the route")
+					return said
 			said.append("%d:%s" % [i, "line" if best == line_side else "far"])
 			var leaving := TutorialRoute._corner(streets[i], best, junctions[i])
 			_round_the_box(route, points, junctions[i], corner, leaving)

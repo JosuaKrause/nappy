@@ -20,7 +20,7 @@ would be variation for each type as well (and maybe some animation sometimes, to
   offices.
 - Each kind of room has several looks, so that three kitchens over each other are not the same
   picture.
-- "maybe some animation sometimes": the entry busy-goose's (now and then something moves behind a
+- "maybe some animation sometimes": the entry busy-goose's (something moves behind a
   window), and no part of this one.
 (The assistant's reading, not the player's words.)
 
@@ -49,22 +49,25 @@ again with the model a proper room first approach" (inbox #2633 in sunny-walrus)
   real room, as the kitchen is, and nothing is put there just so that it can be seen.
 (The assistant's reading, not the player's words.)
 
+**Their word on the four rooms modelled whole:** "the apartment models look good we can place the window in different
+locations to show different details -- that way we don't have to model multiple apartments -- can also be a different wall
+eg for the kitchen or bath" (inbox #2656 in silky-bison). They are built so.
+
 **Their yes to the rooms** (the playtest file is `docs/playtests/2026-12-22-fluffy-chipmunk.md`), of
 the pictures of the four rooms modelled whole, direct quote: "rooms look good now" (inbox #2679 in
 fluffy-chipmunk). Read as: the rooms of pull request #2629 are accepted as drawn. What moves in them
 is the entry busy-goose's.
 
-**Context.** The rooms belong to the new house fronts, the entry sandy-penguin's (the city drawn and
-modelled at people's scale): their pictures are pull request #2606, and its step N puts them on the
-houses. The work of this entry is in pull request #2629, which is open.
+**Context.** The rooms are pictures of the new house fronts, and `WindowRooms` (`src/city/window_rooms.gd`) is the
+table of the kinds, their looks and how strongly each keeps to its column of windows (the record:
+`tools/decisions.sh silky-badger`). No house of the game reads it, and nothing moves in a window. The houses are the
+entry sandy-penguin's (the city drawn and modelled at people's scale), whose step N puts the new fronts on them.
 
 **Items.**
-1. [the-rooms-vary-and-stand-in-lines.md](the-rooms-vary-and-stand-in-lines.md).
+1. [the-houses-deal-their-windows-from-the-rooms.md](the-houses-deal-their-windows-from-the-rooms.md).
 
 **The band `now`** is the filer's proposal; the player named none.
 
-**Proposed, not asked for:** an entry of its own; the bathroom's glass frosted; how a bedroom is
-drawn; two or three looks of each kind; a window keeping its room when its light goes, with the
-power out too; how strongly a kind stands in a column written as data the houses' laying reads,
-kitchens and bathrooms about 0.8 and the others 0.5 or less. The plainer alternative is every kind
-they named with two looks each, in clear glass, and no strength written as data.
+**Proposed, not asked for:** an entry of its own; how strongly a kind stands in a column written as data the houses'
+laying reads, kitchens and bathrooms 0.8 and the others 0.5 or less; a window keeping its room when its light goes,
+with the power out too. The plainer alternative is every window dealt its room alone.

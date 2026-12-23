@@ -275,6 +275,8 @@ func _picture_key() -> Vector4i:
 	# crosses into another sector. Whole degrees, above the protest's own poses.
 	var turn := posmod(roundi(rad_to_deg(event.facing_now().angle())),
 			360) if event.drives() else 0
+	# The lamps a car on a call has on, below everything of the ground it covers.
+	flags = flags * LAMPS_STEP + _lamps_in_key()
 	var beside := _beside_the_figure(EventPictures.EIGHT_VIEW_BY_SECTOR[sector],
 			EightDirection.is_mirrored(sector))
 	return Vector4i(
@@ -290,6 +292,11 @@ func _picture_key() -> Vector4i:
 func _beside_the_figure(_view: String, _mirrored: bool) -> int:
 	return 0
 
+## Which of its lamps' drawings a vehicle shows now, for the key, below `LAMPS_STEP`: 0 for every look
+## with no lamp on.
+func _lamps_in_key() -> int:
+	return 0
+
 ## What the ground the event has covered has brought its figure to, for the key: the lift of its bob, in
 ## `BOB_STEPS_PER_PX`. A look whose figure walks in pictures answers which of them it is in, and one
 ## whose wheels roll the drawing those owe (`EventVehicleLook`).
@@ -299,6 +306,8 @@ func _step_in_key() -> int:
 ## What one step of `_beside_the_figure()` is worth in the key's `y`: above the largest `turn`
 ## (359 * 320) plus the sector, the caret and the protest pose below it.
 const BESIDE_STEP := 131072
+## How many drawings of its lamps the key tells apart (`_lamps_in_key()`).
+const LAMPS_STEP := 64
 
 ## The whole frame on the event's own canvas: the body, lifted by its bob, and the caret over it,
 ## unless a node of the look's own carries the caret over what stands on the event

@@ -11,7 +11,7 @@ For inbox #2672 in round-heron ("park benches and playgrounds should go next to 
 | [as-on-the-screen.webp](https://github.com/JosuaKrause/nappy/raw/2749a1b84d639669fbf0b2caa8b1a3f128b91a56/docs/evidence/park-laid-out-a-or-b-2026-12-22/as-on-the-screen.webp) | A and B at the size on the screen, with her |
 | [more-of-a.webp](https://github.com/JosuaKrause/nappy/raw/2749a1b84d639669fbf0b2caa8b1a3f128b91a56/docs/evidence/park-laid-out-a-or-b-2026-12-22/more-of-a.webp) | six more parks by A, two of them two blocks long |
 
-"Today" is cut from the evidence of #2637. The mock parks are other seeds, not the same park laid out again. The benches seen from the front, back and side are the models of dappled-gecko, which the game does not have yet; they are 48 px long where today's is 30. The scripts that made the pictures, the working sketch of the rule and the measurements are not in the repository.
+"Today" is cut from the evidence of #2637. The mock parks are other seeds, not the same park laid out again. The benches seen from the front, back and side are the models of dappled-gecko, which no park of the game draws yet; they are 48 px long where today's is 30. The scripts that made the pictures, the working sketch of the rule and the measurements are not in the repository.
 
 ## 1. The rule
 

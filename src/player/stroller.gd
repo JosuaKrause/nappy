@@ -25,7 +25,7 @@ const CAMERA_EASE_SECONDS := 0.5
 ## Vertical squash applied to ground-plane offsets, i.e. the obliqueness of the view.
 const OBLIQUE_Y := 0.7
 ## Radians per second the rig turns to face a new input direction.
-const FACING_TURN_SPEED := 12.0
+const FACING_TURN_SPEED := HerGround.TURNS_AT
 ## How far the camera leads the player, in px.
 const CAMERA_LOOK_AHEAD := 46.0
 ## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second):
@@ -318,6 +318,13 @@ func pram_shape() -> GroundShape:
 ## number; `tests/test_stroller.gd` checks the scene against it directly, the same way its
 ## `_test_the_pram_is_the_size_the_rules_think_it_is` does for her own body.
 const PRAM_BODY_RADIUS := 8.0
+
+## The ground she stands on now, her stroller's with it unless she carries the baby: what a vehicle must not touch
+## (`VehicleTouch`).
+func ground() -> HerGround:
+	if _carrying:
+		return HerGround.new(global_position)
+	return HerGround.new(global_position, global_position + _facing * Tuning.PLAYER_BODY_RADIUS, PRAM_BODY_RADIUS)
 
 ## The current eight-direction projection, shared by both draw calls so mother and pram cannot
 ## disagree about which way the rig faces. Starts south to match the default `_facing`.

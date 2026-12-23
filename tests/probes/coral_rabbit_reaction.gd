@@ -148,8 +148,8 @@ static func _late(encounter: Dictionary, reaction: float, walking: bool, from: F
 		if encounter.has("put_down"):
 			warned_at = 0.0
 	else:
-		var ahead: Callable = encounter["where"] if encounter.has("where") else func(at: Vector2) -> Vector2:
-			return PendingWarning.along_her_heading(null, def, at, heading)
+		var ahead: Callable = encounter["where"] if encounter.has("where") \
+				else PendingWarning.kept_down_her_heading(null, def, heading, func() -> VisibleView: return null)
 		# A siting asked with no view looks from the place it is handed: the camera's, along her heading.
 		var where := func(at: Vector2) -> Vector2:
 			return ahead.call(at + (camera.centre() - at).project(heading))

@@ -16,9 +16,67 @@ They had said both before: "the dog walker came from above and I was walking hor
 
 **Read as:** the lessons of day 1 come in this order: the food stand, which she passes by changing sides; a lesson of its own that tells her to turn here; then the dog walker, well down the street after the bend.
 
-**Context.** That a thought comes only for what is whole in the picture, ahead on her own side, is on `main` since pull request #2598 (the record grassy-kestrel); neither the page at `/rc/` nor the branch the player tries the bigger city on held it when they said this. What is open is the turn: day 1's lessons are one street along her doorstep's street, a bend, and three more, the dog walker stands after the bend, and nothing on the way tells her to turn there.
+**Their words on a clip of the walk** (the playtest file is `docs/playtests/2026-12-22-azure-sparrow.md`),
+in which the thought to turn came in the junction, on the crosswalk, and the dog walker stood across
+the next crossing; the words stand in the order they were said, all from inbox #2688 in azure-sparrow:
 
-**What it bears on.** The entry feathery-sparrow has the same man: that he stands and looks at the pram, how that looks (inbox #2392 in jolly-otter), and in its step D where he stands and when he is sent. Where and when is settled here, so its step D waits for this entry's design; its drawings of the man who looks do not. The entry itself gets no `after:` line for that, since its other steps do not wait.
+- Direct quote: "so the player would cross the street first and then see that both are blocked so I
+  would do the thought on the other side. then the dog spawns wherever the player walks up".
+- Of the dog walker, direct quote: "the dog should already be walking towards the player when it
+  spawns".
+- Of which sidewalk they meant, direct quote: "not that sidewalk -- the horizontal one"; and, with a
+  drawing of a street that runs up and one that leaves it to the right, direct quote: "to give an
+  example -- the player comes from the bottom right walking left. they will cross the street and not
+  immediately turn upwards".
+- Shown a map of the bend (she walks straight on across the street that runs up, thinks to turn on its
+  far side, walks up, and the dog comes walking on the side she takes) and asked whether the dog may
+  stay quiet at first, direct quote: "that interpretation is correct. the dog quite? what does that
+  mean? it should be walking towards her not standing".
+- Asked whether the first walk may always go down the screen, direct quote: "let's see with the bigger
+  blocks -- up or down shouldn't really matter, no?"
+
+**The quiet dog**, direct quotes: asked whether the tutorial's dog can wait a moment before it starts
+barking, "can you explain the difference between barking again?"; and, the two ways explained to them,
+for this one dog on the first day (barking as soon as it is seen, or coming quietly at first so that
+crossing right away costs nothing, and barking in front of whoever walks on toward it), "okay let's do
+the "moment later" for the dog" (inbox #2693 in azure-sparrow).
+
+**Read as** (the assistant's reading, not the player's words):
+- She comes along the street she walks on, crosses the crossing street straight on, and on its far
+  side sees both sidewalks of her own street blocked. There, and not before, comes the thought to
+  turn. She does not cross because a sidewalk is blocked.
+- The dog walker comes on whichever sidewalk of the new street she walks, and is already walking
+  toward her from the moment he is there. He does not stand and wait at the curb.
+- He does not stop to look into the stroller either: he keeps walking.
+- The tutorial's dog, on day 1 only, does not bark at first: it begins after a moment in the picture or
+  when it is near. Every other dog barks as it does.
+- Whether the first walk always goes down the screen waits for the bigger blocks (pull request #2625).
+  Until then it goes either way.
+
+**Context.** That a thought comes only for what is whole in the picture, ahead on her own side, is on
+`main` since pull request #2598 (the record grassy-kestrel). The turn has its reason in the game: she
+thinks of it on the far corner, where both sidewalks ahead are blocked (the record
+sandy-quail-tidy-lark). What is open is the dog walker, who comes down the near sidewalk of the new
+street, so whoever turns on the far corner passes him across the street.
+
+**Not decided:** whether the later corners of the two tutorial days need a reason of the same kind, and
+whether the van, the man who shouts and day 2's lessons have the same fault. The plan leaves out a
+thought to turn on day 2 and the man who shouts.
+
+**The plan** is [plan.md](plan.md), one plan made from two planners' plans; the player's answers at its
+top go before the rest of it.
+
+**The stop to look into the stroller goes.** Asked "The man with the dog, first day: should he keep
+walking toward her instead of stopping for three and a half seconds to look into the stroller? My pick:
+yes, he keeps walking. You already get the extra time because the dog doesn't bark right away.", direct
+quote: "yes, he keeps walking" (inbox #2697 in azure-sparrow). It replaces their yes to that stop, "we
+can do it but then it’ll have to look good. We can do things in the tutorial only if it teaches a
+general lesson which I think this does. Once the player learned about dogs we don’t need to stop in
+later cases anymore" (inbox #2392 in jolly-otter). The stop is built (`docs/EVENTS.md`, "Going to the
+park he stops to look at the pram") and comes out with the walker's item.
+
+**What it bears on.** The entry feathery-sparrow has the same man: its step C, the drawings of him
+standing and looking, is dropped by those words. Where and when he is sent is settled here.
 
 **Items.**
 1. [where-the-dog-walker-is-met.md](where-the-dog-walker-is-met.md)

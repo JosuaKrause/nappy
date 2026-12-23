@@ -96,6 +96,7 @@ src/
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
 	                        through the scenery drawer
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,
+	  turn_here_watcher.gd (day 1's bend),
 	  seen_thing_watcher.gd (a thing to avoid on her sidewalk),
 	  way_to_park_watcher.gd, chalk_mark_watcher.gd,
 	  walk_through_hut_watcher.gd   the watchers, in the order they win in
@@ -137,7 +138,12 @@ src/
 	                      placer (StreetFixturePlan)
 	street_spots.gd       which sides have a spot for the things with a body and what each holds, asked by
 	                      that plan (StreetSpots)
-	fixture_sprite.gd     one street fixture drawn: its picture by its foot and its long shadow (FixtureSprite)
+	fixture_sprite.gd     one street fixture drawn: its picture, lit or dark, by its foot and its long
+	                      shadow, and while lit its glass and its light on the ground (FixtureSprite)
+	lamp_shine.gd         one picture of a lit lamp the day's light does not dim, its glass or its light
+	                      on the ground (LampShine); a vehicle's lamps that shine are drawn with its material
+	street_lamps.gd       whether the street lamps are lit and how strong their light is, from the day's
+	                      light and the power, decided once for all of them (StreetLamps)
 	tutorial_ground.gd    where the tutorial's two walks stand, laid before anything else of the city
 	                      that lasts: each walk's junctions and park, the blocks kept plain and the
 	                      marked streets; the map holds it and the generator's later placements
@@ -169,10 +175,17 @@ src/
 	                      and hands it to every building, and no other reader of a front needs it
 	city_kit.gd           the modelled parts of a front (`CityKit`): each part's picture, ground point,
 	                      bays, openings and places for a sheet or a sign; no building reads it yet
+	window_rooms.gd       the rooms behind a house's windows (`WindowRooms`): the kinds, each kind's rooms by
+	                      their windows, a window as the kit's lit and dark picture, and how strongly a kind
+	                      keeps to its column of windows; no building reads it yet
 	cooling_machines.gd   how many columns of windows have cooling machines, of which kind, and which cage a
 	                      house has round them (`CoolingMachines`); no building reads it yet
 	kit_fire.gd           the fire in those parts (`KitFire`): the loop each burns with and where it lies on
 	                      it; nothing reads it yet
+	park_kit.gd           the park bench from four sides and who sits on it (`ParkKit`): each picture's name,
+	                      ground point and head; nothing reads it yet
+	park_things.gd        what stands and lies in a park as pictures (`ParkThings`): hedge, lamp, beds, fountains,
+	                      statue, playground, trees, pond, gravel, with their ground points; nothing reads it yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -243,8 +256,11 @@ src/
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
-	calm_edge.gd          the edge of one calm area: every cell outside it that touches it, and the
-	                      cells of the edge beside a junction's box, where a route steps off to it
+	archway_tint_end.gd   where a street's yellow stops at a courtyard's archway, a trial the route
+	                      tree's tint question asks
+	calm_edge.gd          the edge of one calm area, laid once by the map (`CityMap.calm_edge()`): the
+	                      ground outside that touches it, its ways in, and where a route that comes
+	                      to a junction ends
 	tutorial_walks.gd     the run's two tutorial routes, each built once with its own lessons
 	tutorial_route.gd     one walk's tutorial route (day 1's, or day 2's), read off the ground the
 	                      generator laid: its lesson streets, the streets it leaves open, the side
@@ -330,6 +346,9 @@ src/
 	  vehicle_door.gd       the door somebody gets out of a vehicle through: which, which picture of it
 	                        shows, when he is outside, where he stands and when it is shut again; the
 	                        vehicles' installs ask it, and the game not yet
+	  vehicle_kit.gd        the vehicles at real size, one row each: its pictures, the page they are on,
+	                        where its doors and the person inside lie on it, and how a modelled
+	                        vehicle's pictures are named; the vehicles' installs read it
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -563,9 +582,11 @@ src/
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
 	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
 	                         and a vehicle rendered from a model as a `ModelledVehicle`
-	                         (`views/modelled_vehicle.gd`: its body, rolling wheels and long shadow for each of
+	                         (`views/modelled_vehicle.gd`: its body, rolling wheels, lamps and long shadow for each of
 	                         eight ways and the numbers that stand them), which the vehicles' look, the
-	                         badge and the measurements all ask;
+	                         badge and the measurements all ask, and the lamps a vehicle flashes on a call as
+	                         `VehicleLamps` (`views/vehicle_lamps.gd`: which shine at a moment of its own clock and
+	                         how brightly), which the vehicles' look asks;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
@@ -672,8 +693,8 @@ src/
 	loss_focus.gd         what the beat takes down (every halo, caret and her exclamation mark)
 	                      and keeps (the cause's white rim), put back when it ends
 	loss_cause_copy.gd    the cause's own picture, drawn in colour over the grey
-	door_opening.gd       her door opening for her to step out at a day's start and shutting behind
-	                      her: the one sequence every day's start runs (`main`; the shot ends in it)
+	door_opening.gd       her door opening at a day's start and shutting a picture after she
+	                      steps out: the one sequence every day's start runs (`main`; the shot ends in it)
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, a rest there, then back
 	                      along the tutorial route at one speed to her own view at her door, which opens for her to step
 	                      out (`door_opening.gd`); a tap skips to that; `main` runs it from the title
@@ -830,6 +851,19 @@ src/
 	                      street at a front door, and the sight geometry; built by the city and
 	                      handed to the events and the resistance, which place every contact,
 	                      guard, mast, neighbor and raid by the same rules
+	crosswalk_wish.gd     whether she plainly wants to cross a street at its crosswalk
+	                      (`CrosswalkWish`): on its road, at the curb for a few seconds out of every
+	                      few more, or walking toward it; followed once a tick by the crowd and
+	                      handed by the simulation's builder to the events, and answered as the
+	                      crosswalks near her as ground she may go over
+	her_crossing.gd       one of those crosswalks: its ground, from when it is hers, whether she
+	                      wants to cross there
+	her_on_the_street.gd  what the crowd's cars are told of her once a tick: her ground, how she goes,
+	                      those crosswalks and her street's horn
+	driven_way.gd         the way a vehicle will drive from here, in straight pieces and places along
+	                      its arcs, laid by the crowd's cars and the events' alike
+	way_past_her.gd       what she means to a vehicle on that way (`WayPastHer`): how fast it may go,
+	                      whether it holds before the junction, whether it may set off
 	give_way.gd           where a car on a street gives way (`GiveWay`), stateless: the junction
 	                      box ahead, the red light, the zebra she waits at, the main road's
 	                      exemption, whether a zebra lies past the box; asked by the crowd's cars
@@ -964,6 +998,8 @@ src/
   seeded_order.gd         an order of things drawn from their names, even over many cities, which an order by the raw hash of a text is not (SeededOrder)
   ground_rule.gd          how a length up the screen counts beside one across it in this run: the shares of speeds, of distances and of the pictures, each an UnshortenedGround
   unshortened_ground.gd   the ground before it is shortened up the screen by one share, where a car's turn is a circle and her walk is as fast every way
+  her_ground.gd           the ground she stands on, her stroller's with it, and how soon it could be somewhere
+  vehicle_touch.gd        how soon she could be where a vehicle goes past her, and when it is past
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
   tile_grid.gd            where every tile of a map lies in px: two TileAxis, the columns along x and the rows along y; a place's tile, a tile's start, middle and size, a rect of tiles
   tile_axis.gd            one axis of the grid: a repeating pattern of integer tile sizes, the tile a place lies in and where each starts
@@ -1562,6 +1598,14 @@ by `FixtureGroundRule` (model layer) alone, which the day's placement asks of ev
 director asks of the van it stands for a task. Its lists and sets are read-only, so a
 reader that takes something out of one duplicates it, and a copy of a map shares it.
 
+**Whether the street lamps are lit, and how strong their light on the ground is, is one object's,
+`StreetLamps`** (`src/city/street_lamps.gd`, world layer). The city holds it, tells it the day's light
+(`City.set_daylight()`) and connects every lamp's sprite to its `glowing` signal; `Blackout` is handed it
+through the world (`CityDressing.street_lamps()`) and cuts and restores its power. It speaks only on a
+change, so a lamp is drawn again only when it comes on or goes out, and a stronger light is a `modulate`.
+Every lamp's glass and light (`LampShine`) share two materials, which the boot draws once with the other canvas
+shaders (`main._warm_the_canvas_shaders()`), and a fixture whose row has no light has neither.
+
 ## WorldContext
 
 `Baby` never learns what a tile or an event is. It asks a `WorldContext` four questions —
@@ -1664,13 +1708,13 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
   bottom: the building's stairwell backdrop, the ground, the building's walls and the city's bridge, the building's
-  doors, marks on the ground, the halo, the shadows drawn from the shadow page, the entities, a figure warning and her
+  doors, the street lamps' light on the ground, marks on the ground, the halo, the shadows drawn from the shadow page, the entities, a figure warning and her
   marks over the street, the tunnel's overhead dark, and the debug view. It is the only place a `z_index` is written
   (`tests/test_draw_layers.gd` reads `src/` and `scenes/` for any other). A world holds a node per
   layer it draws on (`WorldLayers`) and adds what it is handed through `add_entity(node, layer)`
   (`WorldContext`), `ENTITIES` unless another is named; the city's are `city.tscn`'s `Buildings`
   and `Entities`, both y-sorted, and the building's are its own. Whatever is not a world's own —
-  the halo, the debug view, the warning roadblock guard — asks `DrawLayer.draw_on()` for its layer.
+  the halo, a lamp's light, the debug view, the warning roadblock guard — asks `DrawLayer.draw_on()` for its layer.
   Everything that stands on the ground goes in `ENTITIES`. **A city building is an entity like any
   other**, walls and roof in one, its feet the south edge of its lot: whatever stands beside or
   behind it is under it and whatever stands in front of its wall is over it. The marks that warn are
@@ -1827,6 +1871,8 @@ field with its value before and after (`tests/shared_state.gd`).
   table of places beside and in front of her, straight on and committed to turns, one suite a road width
   (`way_table_rig.gd`); they and `test_tuning_fairness.gd` let their cars go on `pull_off_rig.gd` (helpers the
   runner does not load).
+- `test_vehicle_touch.gd` — how soon she could be where a vehicle goes past her, held against her walking there
+- `test_way_past_her.gd` — how fast a vehicle may go past her on its way, where it holds, and when it may set off
 - `test_car_strike.gd` — the strike box in front of a car, and its straight way worked out against the box asked
   along it.
 - `test_acts.gd` — act gating, protest growth, scar persistence, and walkability under
@@ -1876,13 +1922,16 @@ field with its value before and after (`tests/shared_state.gd`).
   its touched picture once read, and the task's destination draws none, untouched or done, while
   the red arrow ends on it.
 - `test_blackout.gd` — the last night's blackout over the parts `Blackout` is handed (a map,
-  buildings, signals, the run's resistance and a fake event manager), no city built: nothing off
-  without the sabotage or beside the station, every window, light and mast told off in one call
+  buildings, signals, street lamps, the run's resistance and a fake event manager), no city built: nothing off
+  without the sabotage or beside the station, every window, light, lamp and mast told off in one call
   past the distance, dark for as long as the sabotage stands and lit again on a retry, and the
   escape's blackout dark from its first frame. What the switched parts do dark is theirs:
   `test_traffic_light.gd` (a signal head in its dark picture), `test_traffic_signals.gd` (a dark junction
-  left to the box rule) and `test_crowd_streets.gd` (the dark spine still carrying its traffic, on a
-  real city and crowd).
+  left to the box rule), `test_fixture_sprite.gd` (a lamp's lit and dark pictures, its glass and light, and a kind with none) and
+  `test_crowd_streets.gd` (the dark spine still carrying its traffic, on a real city and crowd).
+- `test_street_lamps.gd` — whether the street lamps are lit and how strong their light is
+  (`StreetLamps`): from which share of the day's light, how it grows to dusk, out with the power off,
+  and said only on a change.
 - `test_full_run_a.gd`, `_b.gd` and `_c.gd` — three seeds, one per part (`tests/full_run_rig.gd`), each
   played through all 14 days with the real City, EventManager and ResistanceDirector, each day started
   by the real DayDirector, with time actually advancing. This is the check

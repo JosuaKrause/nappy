@@ -5,7 +5,7 @@ extends RefCounted
 ## `PendingWarning.down_her_line()` (the cyclist, the loose dog, the schoolchildren, the street chase
 ## and the dog walker the director sends, the last child of the pack and the policeman behind the
 ## robber included),
-## `along_her_heading()` (the day-3 dog), `on_its_route()` (the fire engine), `in_its_lane()` (day
+## `kept_down_her_heading()` (the day-3 dog), `on_its_route()` (the fire engine), `in_its_lane()` (day
 ## 13's column, and the convoy and the patrol the director sends) and
 ## `just_out_of_sight()` (the resistance's robber and guard) — puts the thing wholly outside the
 ## camera's whole view.
@@ -150,7 +150,8 @@ func _test_open_ground_over_every_bearing_and_camera(t: TestRunner) -> void:
 				if row.comes_down_her_line():
 					places.append(PendingWarning.down_her_line(null, row, her, way, view))
 				if row.pursues():
-					places.append(PendingWarning.along_her_heading(null, row, her, way, view))
+					places.append(PendingWarning.kept_down_her_heading(null, row, way,
+							func() -> VisibleView: return view).call(her))
 				for at in places:
 					var instance := _arrival(row, at, her)
 					placed += 1

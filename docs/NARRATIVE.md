@@ -120,7 +120,7 @@ trucks coming down the main road on her way, and on past her and out of the city
 
 **Day 14** is the last night — either the sabotage (good ending) or simply the last walk home
 (neutral ending). The sabotage is a hand-over at the power station's front door, and she is
-walking away from it when the city goes dark: every lit window, every traffic light and every
+walking away from it when the city goes dark: every lit window, every street lamp, every traffic light and every
 loudspeaker at once, the masts because they run on the same power. The walk home is under dead
 lights, harder than the day before it rather than easier. And it does not end on a screen:
 winning day 14 with every task complete goes on the same night to the escape, the building and
@@ -439,7 +439,7 @@ the same daily walk route, now empty of everything the player learned to avoid.
 
 She hands the key over at the station's door and walks away with someone sent after her; the
 lights stay on until the station is out of sight. Then the city goes dark around her in one frame: every lit window, every
-traffic light, the station's own hall. The loudspeakers cut out mid-sentence — the first real
+street lamp and traffic light, the station's own hall. The loudspeakers cut out mid-sentence — the first real
 silence in the run, and it is mechanical rather than described: the masts have no power of their
 own, so the blackout stops every one of them at once (`Blackout`, through
 `EventManager.silence_all_masts()`), and no mast anywhere in the city is speaking for the first

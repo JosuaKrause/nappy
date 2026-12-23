@@ -978,6 +978,14 @@ func is_quiet_for_its_man() -> bool:
 	var investigation := _composed.investigation()
 	return investigation != null and investigation.is_quiet_for_its_man()
 
+## **Whether it is a car on a call** (`EventDef.answers_a_call()`), which is when the lamps on its roof
+## flash: standing at its scene included, and no longer once it leaves.
+func is_on_a_call() -> bool:
+	if is_gone() or is_on_its_way_out():
+		return false
+	var investigation := _composed.investigation()
+	return _def.answers_a_call(investigation != null and investigation.stands_for_her())
+
 ## How many men this vehicle has stopped for and still owes (`EventInvestigation`). Read by
 ## `EventsAhead.let_the_officers_out()`.
 func officers_owed() -> int:
@@ -1050,6 +1058,15 @@ func _door_at(his_reach: float, side: float, along: float) -> Vector2:
 
 # ------------------------------------------------------------------- the stop ---
 
+## How long a chaser whose way to her is shut stands facing her before it turns away, in seconds: the dog stares at her
+## over the barrier. It emits nothing and carries no caret by then, as nothing that is over does.
+const FACES_HER_SHUT_OFF := 1.2
+
+## Whether its chase was shut off and it still stands facing her (`Figure.is_shut_off()`), which the dog is drawn
+## alert in.
+func is_facing_her_shut_off() -> bool:
+	return is_on_its_way_out() and _composed.departure().is_facing_her()
+
 ## Whether this man has reached her and stopped her (`EventOfficer`, `PursuitSpec.stop_excitement()`).
 func has_stopped_her() -> bool:
 	return _composed.on_foot() != null and _composed.on_foot().has_stopped_her()
@@ -1112,15 +1129,15 @@ func notice_her_at(her: Vector2, notice := -1.0, stand := false) -> void:
 # ------------------------------------------------------------- the way round to her ---
 
 ## The way he walks to her round buildings rather than straight at her (`ChaseWay`, made by
-## `Navigator.way_to()`), or null for a pursuer who chases straight. Two pursuers have one: the
+## `Navigator.way_to()`), or null for a pursuer who chases straight. Two pursuers have one from the first: the
 ## roadblock's posted guard, from `setup()`, since his row asks for it
 ## (`EventDef.walks_round_buildings()`), so a walker who turns the next corner past his post is
 ## caught as a straight walker is; and day 13's task guard, from `notice_her_at()`, which only the
 ## done task calls, for the waiting guard it sets on her from wherever he stands — at another
 ## roadblock, a city away, with blocks between them. Every other pursuer starts within sight of her
 ## or just off screen with a straight run at her, so it keeps the straight line its step through the
-## navigator slides along walls (`EventPursuit`, `Navigator.step()`). *Proposed, not asked for:* the
-## way round is for these two guards alone.
+## navigator slides along walls (`Navigator.step()`) until something shut stops it, and looks for one
+## then, which it takes only where it is short and in her view (`EventPursuit._is_a_short_way()`).
 var _chase_way: ChaseWay
 ## Whether `notice_her_at()` set it on her, by what she did rather than by what it saw (day 13's
 ## task guard): a pursuer set on her so keeps a timed notice rather than warning by radius
@@ -2344,6 +2361,17 @@ class Figure:
 	func give_up() -> void:
 		_of._gave_up = true
 		_of._be_done()
+
+	## It looks for a way round what has stopped it (`ChaseWay`).
+	func looks_for_a_way_round() -> void:
+		_of._chase_way = _of._navigator.way_to(_of._mover, _of._sight)
+
+	## Its way to her is shut: its chase is over (`EventInstance._be_done()`), and it stands facing her for
+	## `FACES_HER_SHUT_OFF` before it turns away. She has not outrun it, so `has_given_up()` stays false.
+	func is_shut_off() -> void:
+		_of._be_done()
+		if _of.is_on_its_way_out():
+			_of._composed.departure().stands_facing_her_first(FACES_HER_SHUT_OFF)
 
 	## Its notice's clock is held for `delta` seconds of its age: that much of it does not count.
 	func hold_the_notice(delta: float) -> void:

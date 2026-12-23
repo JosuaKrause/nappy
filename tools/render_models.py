@@ -118,6 +118,8 @@ def _out(name: str) -> tuple[str, str]:
     return ("--out", "{work}/" + name)
 
 
+FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
+PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
 # The mother, the father and the stroller are cut from one another's renders by one script, so each of the three
@@ -248,22 +250,38 @@ FIXTURE_KINDS = (
 FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
+WINDOW_ROOMS = "sandy-penguin-rooms-behind-the-windows-2026-12-22"
 CAGES = "curly-marten-cages-round-the-cooling-machines-2026-12-22"
 CARVED_STONE = "sandy-penguin-carved-stone-on-public-buildings-2026-12-22"
 SIGNS = ("sprout", "two_birds", "closed_eye")
 SHEETS = ("leader", "rules", "curfew", "uniform", "wanted", "wanted_crossed")
-ROOMS = (
-    *("dark_plant", "dark_cat", "dark_drawn", "dark_flowers", "dark_shutters"),
-    *("lit_lamp", "lit_kitchen", "lit_books", "lit_blind", "lit_flowers", "lit_shutters"),
+COVERED = ("dark_cat", "dark_flowers", "lit_blind", "lit_shutters")
+# The other light of those covered windows, and the shutters and the drawn curtains in the dark, as the same model as
+# their lit pictures.
+MORE_COVERED = ("dark_blind", "dark_shutters", "dark_drawn", "lit_cat", "lit_drawn", "lit_flowers")
+# What one sees of the four rooms through their windows, each room both ways round.
+VIEWS = (
+    *(f"kitchen_{seen}" for seen in ("table", "refrigerator", "stove")),
+    *(f"bathroom_{seen}" for seen in ("towels", "mirror", "shower")),
+    *(f"living_{seen}" for seen in ("shelves", "doorway", "lamp", "books")),
+    *(f"bedroom_{seen}" for seen in ("drawers", "bed")),
+)
+TALL_VIEWS = ("living_shelves", "living_doorway", "bedroom_drawers", "bedroom_bed")
+MORE_WINDOWS = (
+    *(f"window_{room}{bars}" for room in MORE_COVERED for bars in ("", "_bars")),
+    *(
+        f"window_{light}_{view}{way}{bars}"
+        for view in VIEWS
+        for way in ("", "_mirrored")
+        for light in ("lit", "dark")
+        for bars in ("", "_bars")
+    ),
+    *(f"window_tall_{light}_{view}" for view in TALL_VIEWS for light in ("lit", "dark")),
 )
 # The windows with a cooling machine, bare for an upper floor and in each cage of a ground floor, and the machine that
 # goes through the wall.
 COOLED = (
-    *(
-        f"window_{light}_cooler{end}"
-        for light in ("dark", "lit")
-        for end in ("", "_box", "_mesh", "_belly", "_top", "_white")
-    ),
+    *(f"window_{light}_cooler{end}" for light in ("dark", "lit") for end in ("", "_box", "_mesh", "_belly")),
     *(f"wall_cooler{cage}{burnt}" for cage in ("", "_caged") for burnt in ("", "_burnt")),
 )
 FRONT_SHOPS = (
@@ -275,8 +293,8 @@ FRONT_PARTS = (
     "bricks",
     *(f"door_{which}" for which in ("green", "black", "blue", "steel", "burnt")),
     "portico",
-    *(f"window_{room}{bars}" for room in ROOMS for bars in ("", "_bars")),
-    *(f"window_{which}" for which in ("sealed", "tall_dark", "tall_lit", "tall_burnt")),
+    *(f"window_{room}{bars}" for room in COVERED for bars in ("", "_bars")),
+    *(f"window_{which}" for which in ("sealed", "tall_burnt")),
     *(f"window_burnt{end}" for end in ("", "_bars", "_top")),
     *(f"escape_{which}" for which in ("a", "b", "landing_a", "landing_b", "roof")),
     *(f"{strip}{end}" for strip in ("plinth", "pipe", "pipe_on") for end in ("", "_burnt")),
@@ -331,6 +349,180 @@ STONE_PARTS = tuple(  # the stone of the public buildings' fronts, each whole an
     for end in ("", "_burnt")
 )
 
+# The events' vehicles at real size: each model's own scripts, and one script of the record that lays what they wrote
+# out under the game's names. `VehicleKit` (`src/events/data/vehicle_kit.gd`) is the game's table of them.
+REAL_SIZE = "golden-pelican-the-vehicles-pictures-at-real-size-2026-12-23"
+UNMARKED_VAN = "brisk-toad-unmarked-van-real-size-2026-12-21"
+ARMY_TRUCK = "brisk-toad-army-truck-real-size-2026-12-21"
+RIOT_VAN = "brisk-toad-riot-van-real-size-2026-12-21"
+LONG_VAN = "golden-pelican-a-van-fills-its-sidewalk-2026-12-19"
+BOXY_TRUCK = "busy-marten-boxy-delivery-truck-real-size-2026-12-21"
+MAIL_TRUCK = "brisk-toad-a-mail-truck-2026-12-19"
+MOVING_VAN = "brisk-toad-moving-vans-real-size-2026-12-21"
+ICE_CREAM = "rosy-kestrel-ice-cream-truck-real-size-2026-12-21"
+SELLER = "rosy-kestrel-the-seller-does-something-2026-12-21"
+REPAIR_VAN = "quiet-bunny-sewer-repair-van-real-size-2026-12-21"
+WORKER = "silver-alpaca-the-worker-goes-up-and-down-2026-12-21"
+BACKING_TRUCK = "brisk-toad-backing-truck-real-size-2026-12-21"
+STANDING = "art-real-size-standing-scenes-2026-12-15"
+DOORS = "brisk-toad-the-doors-open-2026-12-22"
+# The ways a wheel is seen turning, which are rendered again at its two later steps.
+TURNING = ("east", "south-east", "south-west", "west", "north-west", "north-east")
+
+
+def _collect(vehicle: str, *args: str, into: str = "") -> Python:
+    out = _out(f"real-{into or vehicle}")
+    return Python(_record(REAL_SIZE, "collect.py"), ("--vehicle", vehicle, *out, *args))
+
+
+def _doors(vehicle: str) -> tuple[Step, ...]:
+    """The pictures of one van's doors: rendered open and on their way, and cut into what is laid over the shut van."""
+    renders = f"{{work}}/doors-{vehicle}"
+    return (
+        Blender(_record(DOORS, "doors.py"), ("--vehicle", vehicle, "--out", f"{renders}/{vehicle}")),
+        Python(
+            _record(DOORS, "patches.py"),
+            ("--renders", renders, *_out(f"patches-{vehicle}")),
+            ("numpy==2.3.5",),
+        ),
+    )
+
+
+def _turning(vehicle: str, record: str) -> tuple[Step, ...]:
+    """A vehicle that drives: its pictures, and its wheels again at their two later steps."""
+    script = _record(record, f"{vehicle}.py")
+    views = tuple(word for way in TURNING for word in ("--view", way))
+    later = (Blender(script, (*_out(f"{vehicle}-{n}"), "--step", str(n), *views)) for n in (1, 2))
+    return (Blender(script, _out(vehicle)), *later)
+
+
+def _later_steps(vehicle: str) -> tuple[str, ...]:
+    return tuple(word for n in (1, 2) for word in ("--step", f"{n}={{work}}/{vehicle}-{n}"))
+
+
+def _real_size(family: str, holds: str, name: str, steps: tuple[Step, ...], also: tuple[str, ...] = ()) -> Family:
+    """One vehicle at real size: `name` is what its pictures are named by, `also` what else `collect.py` lays beside
+    them under that name's prefix."""
+    made = f"real-{name}"
+    return Family(
+        family,
+        holds,
+        steps,
+        (
+            Take(f"{made}/event-vehicles/{name}_*", "event-vehicles"),
+            Take(f"{made}/long-shadows/{name}_*.png", "long-shadows"),
+        ),
+        (f"event-vehicles/{name}_*", f"long-shadows/{name}_*.png"),
+        tuple(Entry(f"{made}/shadows.json", each, each) for each in (name, *also)),
+    )
+
+
+def _parked(family: str, holds: str, name: str, script: str) -> Family:
+    """A vehicle that only stands: its model's one script, and no overlay."""
+    steps = (Blender(script, _out(name)), _collect(name, "--models", f"{{work}}/{name}"))
+    return _real_size(family, holds, name, steps)
+
+
+WRECK_KINDS = ("shut", "hood", "trunk", "rusted")
+BURNT = Family(
+    "burnt-out-cars",
+    "the four burnt-out cars at real size",
+    (
+        Blender(
+            _record(STANDING, "standing.py"),
+            ("--vehicle", "burnt_out_cars", "--size", "1.9", *_out("wrecks")),
+        ),
+        _collect("burnt_out_cars", "--models", "{work}/wrecks"),
+    ),
+    (
+        Take("real-burnt_out_cars/event-vehicles/burnt_out_car_*", "event-vehicles"),
+        Take("real-burnt_out_cars/long-shadows/burnt_out_car_*.png", "long-shadows"),
+    ),
+    ("event-vehicles/burnt_out_car_*", "long-shadows/burnt_out_car_*.png"),
+    tuple(
+        Entry("real-burnt_out_cars/shadows.json", f"burnt_out_car_{kind}", f"burnt_out_car_{kind}")
+        for kind in WRECK_KINDS
+    ),
+)
+
+REAL_SIZE_FAMILIES = (
+    _real_size(
+        "unmarked-van",
+        "the unmarked van at real size, its wheels, doors and long shadows",
+        "unmarked_van",
+        (
+            *_turning("unmarked_van", UNMARKED_VAN),
+            *_doors("unmarked_van"),
+            _collect(
+                "unmarked_van",
+                *("--models", "{work}/unmarked_van", *_later_steps("unmarked_van")),
+                *("--doors", "{work}/patches-unmarked_van"),
+            ),
+        ),
+    ),
+    _real_size(
+        "army-truck",
+        "the army truck at real size, its wheels and long shadows",
+        "army_truck",
+        (
+            *_turning("army_truck", ARMY_TRUCK),
+            _collect("army_truck", "--models", "{work}/army_truck", *_later_steps("army_truck")),
+        ),
+    ),
+    _real_size(
+        "riot-van",
+        "the riot van at real size, its doors and long shadows",
+        "riot_van",
+        (
+            Blender(_record(RIOT_VAN, "riot_van.py"), _out("riot_van")),
+            *_doors("riot_van"),
+            _collect("riot_van", "--models", "{work}/riot_van", "--doors", "{work}/patches-riot_van"),
+        ),
+    ),
+    _parked("delivery-van", "the delivery van at real size", "delivery_van", _record(LONG_VAN, "long_van.py")),
+    _parked("boxy-truck", "the boxy delivery truck at real size", "boxy_truck", _record(BOXY_TRUCK, "boxy_truck.py")),
+    _parked("mail-truck", "the parked mail truck at real size", "mail_truck", _record(MAIL_TRUCK, "mail_truck.py")),
+    _parked("moving-van", "the moving van at real size", "moving_van", _record(MOVING_VAN, "moving_van.py")),
+    _real_size(
+        "ice-cream-truck",
+        "the ice cream truck at real size and its seller (the seller's render takes about half an hour)",
+        "ice_cream_truck",
+        (
+            Blender(_record(ICE_CREAM, "ice_cream_truck.py"), _out("ice_cream_truck")),
+            Blender(_record(SELLER, "seller.py"), _out("seller")),
+            _collect("ice_cream_truck", "--models", "{work}/ice_cream_truck", "--seller-renders", "{work}/seller"),
+        ),
+    ),
+    _real_size(
+        "repair-van",
+        "the sewer crew's repair van at real size, its worker and its cones (the worker's renders take about an hour)",
+        "repair_van",
+        (
+            Blender(_record(REPAIR_VAN, "repair_van.py"), _out("repair")),
+            Blender(_record(WORKER, "worker.py"), _out("worker")),
+            Blender(
+                _record(WORKER, "worker.py"),
+                (*_out("worker"), "--shadow", "--step", "still", "--step", "gone", "--step", "top"),
+            ),
+            Blender(_record(WORKER, "cones.py"), _out("cones")),
+            _collect(
+                "repair_van",
+                *("--models", "{work}/repair/repair_van", "--models", "{work}/repair/repair_van_ahead"),
+                *("--worker-renders", "{work}/worker"),
+            ),
+            _collect("repair_van_cones", "--models", "{work}/cones/repair_van_cones", into="repair_van"),
+        ),
+        also=("repair_van_cones",),
+    ),
+    _parked(
+        "backing-truck",
+        "the truck that backs across a sidewalk, at real size",
+        "backing_truck",
+        _record(BACKING_TRUCK, "backing_truck.py"),
+    ),
+    BURNT,
+)
+
 FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-walkers",
@@ -361,7 +553,41 @@ FAMILIES: tuple[Family, ...] = (
         (Take("park-art/park-people/*", "park-people"), Take("park-art/long-shadows/park_*.png", "long-shadows")),
         ("park-people/*", "long-shadows/park_*.png"),
     ),
+    Family(
+        "park-benches",
+        "the park bench from four sides, who sits on it from three, and their long shadows",
+        (
+            Blender(
+                _record("dappled-gecko-benches-as-pictures-2026-12-22", "benches.py"),
+                (*_out("benches"), "--game", "{work}/benches-art"),
+                card=True,
+            ),
+        ),
+        (
+            Take("benches-art/park-benches/*", "park-benches"),
+            Take("benches-art/long-shadows/bench_*.png", "long-shadows"),
+        ),
+        ("park-benches/*", "long-shadows/bench_*.png"),
+    ),
     _figure("policeman", "the policeman on foot, and his long shadows", "quiet-puffin-policeman-in-game-2026-12-14"),
+    Family(
+        "park-things",
+        "what stands and lies in a park: hedge, lamp, beds, fountains, statue, playground, trees, pond, gravel",
+        (
+            Blender(_record(PARK_THINGS, "render.py"), _out("park-models"), card=True),
+            Blender(_record(PARK_THINGS, "gravel.py"), _out("park-gravel"), card=True),
+            Python(
+                _record(PARK_THINGS, "family.py"),
+                ("--things", "{work}/park-models", "--gravel", "{work}/park-gravel", *_out("park-things-art")),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+        ),
+        (
+            Take("park-things-art/park-things/*", "park-things"),
+            Take("park-things-art/long-shadows/in_park_*.png", "long-shadows"),
+        ),
+        ("park-things/*", "long-shadows/in_park_*.png"),
+    ),
     Family(
         "policeman-carrying",
         "the policeman carrying the barrier's poles, and the arm that drops them",
@@ -401,13 +627,20 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "police-car",
-        "the police car and its wheels, and its long shadows",
+        "the police car and its wheels, its lamps while they shine, and its long shadows",
         (
             Blender(WHEELS, ("--car", "police_car", *_out("police"))),
             Blender(_record("busy-koala-police-car-wheels-2026-12-15", "police_shadows.py"), _out("police-shadows")),
+            Blender(_record(FLASHING, "police_lamps.py"), _out("police-lamps")),
+            Python(
+                _record(FLASHING, "cut_lamps.py"),
+                ("--renders", "{work}/police-lamps", "--vehicle", "police_car", *_out("police-lamps-cut")),
+                ("numpy==2.3.5",),
+            ),
         ),
         (
             Take("police/muted/police_car_*.png", "event-vehicles", ((r"_body\.png$", ".png"), FIRST_WHEELS)),
+            Take("police-lamps-cut/police_car_*.png", "event-vehicles"),
             Take("police-shadows/police_car_*.png", "long-shadows"),
         ),
         ("event-vehicles/police_car_*.png", "long-shadows/police_car_*.png"),
@@ -490,6 +723,7 @@ FAMILIES: tuple[Family, ...] = (
                 card=True,
             ),
             Blender(_record(FRONTS_AS_PICTURES, "missing.py"), (*_out("fronts-rest"), *FRONT_PRINTS), card=True),
+            Blender(_record(WINDOW_ROOMS, "rooms.py"), _out("fronts-rooms"), card=True),
             Blender(_record(CAGES, "cages.py"), _out("fronts-cooled"), card=True),
             Blender(
                 _record(FRONTS_AS_PICTURES, "unlit.py"),
@@ -515,6 +749,7 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-shops", FRONT_SHOPS, "house-fronts"),
             *_named("fronts-parts", FRONT_PARTS, "house-fronts"),
             *_named("fronts-rest", FRONT_REST, "house-fronts"),
+            *_named("fronts-rooms", MORE_WINDOWS, "house-fronts"),
             *_named("fronts-cooled", COOLED, "house-fronts"),
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
@@ -599,12 +834,13 @@ FAMILIES: tuple[Family, ...] = (
         ),
         ("burning-building/*.png",),
     ),
+    *REAL_SIZE_FAMILIES,
 )
 
 # Models in the records that have no picture in the game, so there is nothing to render them into. Not a full list.
 NOT_IN_GAME = (
-    "the delivery, unmarked and riot vans, the boxy delivery truck, the army, fire, mail and ice cream trucks, "
-    "the crashed and burnt-out cars and the firefighters"
+    "the larger fire truck, the police car at real size, the mail truck that drives with its driver, the crashed "
+    "cars and the firefighters"
 )
 
 

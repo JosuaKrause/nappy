@@ -276,6 +276,14 @@ var _kept := {}
 var _street_keys := {}
 var _street_keys_built := false
 
+## Every way adopted into the tree, in the order adopted, each as the cells `_adopt()` returned, from
+## its far end toward the doorstep: the branches' routes, and the trunk's and the spur's, which no
+## branch holds.
+var _adopted: Array[Array] = []
+## Where the streets' yellow ends short of their end, a trial (`ArchwayTintEnd`): null until the tint
+## first asks, and dropped when a cell is added.
+var _tint_end: ArchwayTintEnd = null
+
 ## Tile -> `true` for the tiles of the end cells (`end_tiles()`), derived the first time it is asked and
 ## dropped when a cell is added.
 var _end_tiles := {}
@@ -478,22 +486,15 @@ func _grow_a_branch(map: CityMap, area: ClosurePlanner.CalmArea, rng: RandomNumb
 func _is_no_route(path: Array[int]) -> bool:
 	return path.is_empty() or (path.size() == 1 and _home.has(path[0]))
 
-## The nodes that count as having arrived at a calm area: every node that borders the area's own
-## calm ground from outside it. Found by walking the area's own tiles rather than by reasoning
-## about the lot — a park's every frontage tile is a way in and a courtyard's is the one tile its
-## archway lands on, and neither needs a special case here because the tiles already say so.
+## The nodes that count as having arrived at a calm area: every node on the ground that touches it
+## (`CalmEdge.frontage()`), so a park's every frontage tile is one and a court's is where its archway
+## lands.
 func _access_nodes(map: CityMap, area: ClosurePlanner.CalmArea) -> Array[int]:
 	var found := {}
-	for tile in _rect_tiles(area.rect):
-		if not Tile.is_calm(map.tile_at(tile)):
-			continue
-		for offset in _NEIGHBOUR_OFFSETS:
-			var neighbour := tile + offset
-			if area.rect.has_point(neighbour):
-				continue
-			var node := _grid.node_at(neighbour)
-			if node >= 0:
-				found[node] = true
+	for tile in map.calm_edge(area.block).frontage():
+		var node := _grid.node_at(tile)
+		if node >= 0:
+			found[node] = true
 	var result: Array[int] = []
 	for node: int in found:
 		result.append(node)
@@ -578,7 +579,7 @@ func _bars_for(map: CityMap, area: ClosurePlanner.CalmArea) -> AreaBars:
 	for tile in _rect_tiles(area.rect):
 		if Tile.is_calm(map.tile_at(tile)):
 			_put_node_of(tile, bars.ground)
-	var edge := CalmEdge.of(map, area.rect)
+	var edge := map.calm_edge(area.block)
 	for cell in edge.cells():
 		for tile in _rect_tiles(map.route_cells().rect_of(cell)):
 			_put_node_of(tile, bars.streets)
@@ -1057,6 +1058,7 @@ func _adopt(path: Array[int], colour: int, ends_at_an_area := false) -> Array:
 		carried[colour] = true
 		_colours[node] = carried
 		route.append(_grid.cell_of(node))
+	_adopted.append(route)
 	_resettle_the_tails()
 	return route
 
@@ -1194,6 +1196,7 @@ func _grow_a_spur_to(tiles: Array[Vector2i]) -> void:
 	_street_keys_built = false
 	_street_keys.clear()
 	_end_tiles_built = false
+	_tint_end = null
 
 ## The nodes of the street each of `tiles` stands on. A street's rect holds no tile of a block, so none of
 ## them is a park's ground, whoever's street it is.
@@ -1346,14 +1349,25 @@ func carries_a_route(tile: Vector2i) -> bool:
 ## **The street grain, where a tile has a street**: every tile of a street the tree runs along, and
 ## a tile on no street (a junction's box, an alley the tree takes, a courtyard's archway) by its own
 ## cell —
-## `Corridor.depth()` at zero, the two halves it answers at.
+## `Corridor.depth()` at zero, the two halves it answers at — **but for the stretch past a courtyard's
+## archway that no route walks**, which is left plain (`ArchwayTintEnd`, a trial).
 ##
 ## Overrides RouteSource.marks_the_kerb_at.
 func marks_the_kerb_at(tile: Vector2i) -> bool:
 	var segment := _map.street_network().segment_containing(tile)
 	if segment:
-		return is_on_the_tree(segment.key())
+		return is_on_the_tree(segment.key()) and not _archway_tint_end().leaves_plain(segment, tile)
 	return carries_a_route(tile)
+
+## `_tint_end`, read off the adopted ways and the cells a way runs through the first time it is
+## asked.
+func _archway_tint_end() -> ArchwayTintEnd:
+	if _tint_end == null:
+		var run_through: Array[Vector2i] = []
+		for node: int in _through:
+			run_through.append(_grid.cell_of(node))
+		_tint_end = ArchwayTintEnd.of(_map, _adopted, run_through)
+	return _tint_end
 
 ## The home street, which the tree is grown from and nothing seals: the home is a notch with one
 ## exit, so sealing it seals her in.

@@ -958,15 +958,15 @@ func _send_down_her_line(def: EventDef, her: Vector2, path: PackedVector2Array) 
 ## run and when it is sprinkled into a later one — warned first *(M226, PLAYTEST-145: "the new
 ## system should be made to work to retain that timing for the pursuing dog")*: its badge is up
 ## alone for its own `warned_for()` (the dog's half second), pointing down the way `sited` lies
-## from her, and it is then created just off screen that way on walkable ground (`PendingWarning.
-## along_her_heading()`), its telegraph — the approach she watches — still to run. With nowhere to
-## stand then, or now, it is owed again (`_pursuer_owed`) and the run log says so.
+## from her, and it is then created just off screen on that same line, only how far along it found
+## then (`PendingWarning.kept_down_her_heading()`), its telegraph — the approach she watches — still
+## to run. With nowhere to stand then, or now, it is owed again (`_pursuer_owed`) and the run log says so.
 func _warn_down_her_heading(def: EventDef, her: Vector2, sited: Vector2) -> void:
 	var direction := (sited - her).normalized()
 	if direction == Vector2.ZERO:
 		return
-	var where := func(at: Vector2) -> Vector2:
-		return PendingWarning.along_her_heading(world.city_map(), def, at, direction, world.visible_view())
+	var where := PendingWarning.kept_down_her_heading(world.city_map(), def, direction,
+			func() -> VisibleView: return world.visible_view())
 	var arrive := func(place: Vector2, at: Vector2) -> bool:
 		_spawner.spawn_warned(def, PackedVector2Array([place]))
 		world.trace().note("ahead", "%s comes at her from %.0fpx in front of her at %s, its warning over"

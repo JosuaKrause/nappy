@@ -185,6 +185,9 @@ var _timing := FrameTiming.new()
 ## advanced by `Crowd`, which is the thing a rig steps — see `Crowd.step()`.
 var _signals: TrafficSignals
 var _daylight: CanvasModulate
+## Whether the street lamps are lit and how strong their light is, which each of them hears
+## (`_spawn_street_lamps()`).
+var _street_lamps := StreetLamps.new()
 ## The light of the day (`set_daylight()`) and how far a blast lifts it (`light_the_sky()`), which
 ## the daylight's colour is made of (`_show_the_light()`).
 var _light_of_the_day := Color.WHITE
@@ -473,6 +476,7 @@ func set_daylight(fraction: float) -> void:
 	var tint := Palette.act_tint(_act)
 	_light_of_the_day = Color(light.r * tint.r, light.g * tint.g, light.b * tint.b)
 	_show_the_light()
+	_street_lamps.use_daylight(fraction)
 
 ## **The sky lit by a blast**, `level` of the way from the day's own light to
 ## `Palette.ESCAPE_FLASH_LIGHT`, the light a hallway of the escape's building lifts to while its
@@ -639,9 +643,14 @@ func _spawn_street_lamps() -> void:
 	for standing in _map.fixtures().of_kind(Fixture.Kind.STREET_LAMP):
 		if not _recipe_contains(standing.place()):
 			continue
-		var lamp := FixtureSprite.new(standing, _atlas, _scenery_drawer)
+		var lamp := FixtureSprite.new(standing, FixtureKinds.of(standing.kind()), _atlas, _scenery_drawer)
 		add_entity(lamp)
 		scenery.register(lamp.residence())
+		_street_lamps.glowing.connect(lamp.shine)
+
+## Overrides CityDressing.street_lamps.
+func street_lamps() -> StreetLamps:
+	return _street_lamps
 
 ## Hides the street tree in every pit today's plan emptied, and shows every other one — so the
 ## tree lying across a closed street is the one missing from the row beside it.
@@ -689,6 +698,7 @@ func start_the_signals(into_the_cycle: float, dark: bool) -> void:
 	_signals.advance(into_the_cycle)
 	if dark:
 		_signals.use_power(false)
+		_street_lamps.switch_power(false)
 
 ## What is on the far side of the streets that run along the boundary.
 ##
@@ -1382,7 +1392,8 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 ## says *this street*, not *this sidewalk*.** Both pavements of every street the walk runs along are
 ## tinted, from intersection to intersection, whichever of the street's own cells the walk actually
 ## used: a tree that only uses part of a segment — leaving it through an alley or a park — still tints
-## the whole segment, and a chain tints every street it walks
+## the whole segment (but past a courtyard's archway that no route walks past, on trial:
+## `ArchwayTintEnd`), and a chain tints every street it walks
 ## (`SealPlanner.runs_through()`), the same set the escape's events stand on and its seals spare.
 ##
 ## **Never the street a route to a park ends beside** (the end cell on it is route ground, not a route
