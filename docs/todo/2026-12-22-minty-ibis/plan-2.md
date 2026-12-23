@@ -1,0 +1,80 @@
+# The parks with their hedges, fountains and the rest: what changes in the plan
+
+Adds to `plan.md` (its rule, sections 1 to 6, and its pull requests P1 to P5). For the player's "what happened to parks with hedges and fountains and stuff?" (inbox #2672 in round-heron).
+
+**Pictures**, on the branch of the page of pictures (#2231), each linked at the commit that holds it:
+
+| Picture | Shows |
+|---|---|
+| [parks-1-to-4-together.webp](https://github.com/JosuaKrause/nappy/raw/a07489379612b9511c9cad22c65d58c827fd7c08/docs/evidence/four-parks-hedges-fountain-pond-2026-12-22/parks-1-to-4-together.webp) | the four parks at one scale: 1 a hedge all round, four ways in, a fountain with benches round it, beds; 2 a hedge, two ways in, a pond in one corner, the playground in another, trees in groups; 3 no hedge, a wide lawn, the playground, lamps along the paths; 4 paved, a statue with benches facing it, trees in rows, a low hedge |
+| [parks-5-and-6-long-ones.webp](https://github.com/JosuaKrause/nappy/raw/a07489379612b9511c9cad22c65d58c827fd7c08/docs/evidence/four-parks-hedges-fountain-pond-2026-12-22/parks-5-and-6-long-ones.webp) | one block by two, two blocks by one |
+| [park-1-as-on-the-screen.webp](https://github.com/JosuaKrause/nappy/raw/a07489379612b9511c9cad22c65d58c827fd7c08/docs/evidence/four-parks-hedges-fountain-pond-2026-12-22/park-1-as-on-the-screen.webp) | her at a way in of the first, and at the fountain |
+
+Put together by script, not captured from a run; the scripts are not in the repository. A park of two by two is 928 by 880 px: blocks of 10 by 10 tiles with the street between them. With blocks 12 tiles deep (downy-bunny) it is 128 px deeper.
+
+## 1. Where each thing stands
+
+One order for every park; a park differs only in what it is given (hedge, ways in, what is in the middle, what its corners are for). New against `plan.md` in bold.
+
+1. **The hedge** on the lot's outer tile, 1.2 m high, or 60 cm round a square. **Its ways in** near the middle of a side, 64 px wide on the north and south, 72 on the west and east, a gatepost at each end of the high hedge. The gravel is as wide as the way in there.
+2. The open place, near the middle. **In it a fountain, a statue, a round bed or nothing.** With a fountain the round is 256 by 176 px, so she walks round it with 67 px or more between its foot and the grass.
+3. The paths, one from each way in. With two ways in there are two paths, and the far corners are reached over the grass.
+4. The playground on a path's edge. **In a large park 7 by 4 tiles**: slide, swings, seesaw, sandbox. In a narrow one 3 by 3 with the swings alone.
+5. **A pond**, one use of a corner, beside the open place.
+6. The open lawn.
+7. Benches: **first round the open place, facing the middle**, then at the sand, **at the pond**, then along the paths.
+8. **Beds** 8 px off a path, **a bin** at the end of every second bench, **lamps** 6 px off a path: one inside each way in, one at the open place, one about every 190 px where a park has them all along.
+9. Trees: groups in a garden, rows in a square. The new trees are up to three times as wide as today's, so 30 to 40 fill a park where today's count allows 80.
+10. People, as in `plan.md`.
+
+## 2. What stops her
+
+| Stops her | Does not |
+|---|---|
+| the hedge, for everybody on foot, not for sight or noise (feathery-hawk's plan, 1) | trees (spotted-moose's plan, 1.1 and 1.3) |
+| the gatepost, as part of the hedge's last tile (spotted-moose, 1.3) | lamps (the same) |
+| the fountain's and the statue's footing, today a circle of 26 px, fitted to the new foot of 64 by 41 and 54 by 35 | the swings and the sandbox (the same) |
+| benches, bins, **flower beds**, the slide, the seesaw (spotted-moose, 1.3) | the sand, the gravel |
+| who sits or stands (plush-badger) | |
+| the pond: new, my pick | |
+
+Beds are decided as bodies, so the brief's "beds as decided" is a yes.
+
+**Measured on the pictures** (one seed each): from the sidewalk she reaches all the ground of every park but one cell of 4 px in park 3. Her middle cannot be on 14% of the ground inside the hedge in park 1, 19% in park 2 (the pond), 6% in park 3, 14% in park 4, 26% in the narrow park, 7% in the wide one. In a hedged park of two by two about 7 of those points are the strip along the hedge. **Not measured:** many seeds, a chase, the dangers in a used park, the frame's time. The sketch does not refuse every gap under 28 px between two bodies; the build does.
+
+## 3. What comes forward, and the order
+
+| | Pull request | Takes in | Waits for |
+|---|---|---|---|
+| 1 | **The pictures**: bench and sitters (P1), then hedge, gatepost, park lamp, bin, beds, fountain, statue, playground, park trees, with their shadows | dappled-gecko's art; feathery-hawk 6; the pictures 19b, 19d and 19e wait for | nothing |
+| 2 | **P2, paths and playground** (`ParkLayout`), written from the start for ways in handed to it, a middle, corners and a larger sand | 19a | #2637, the player's pick |
+| 3 | **P3, benches, trees, people**, with beds, bins and lamps | 19b without gateposts, 19c, 19d, 19e | 1, 2 |
+| 4 | **P4, bodies** | plush-badger's parks | 3 |
+| 5 | **The edge of a park says its ways in**; nothing changes in play. Can start today, beside the others | feathery-hawk 2 | nothing |
+| 6 | **The sizes**: the plan for two by two and the larger city | tiny-finch | the new streets, the player on the long shapes |
+| 7 | **The hedge stands**, switched off, with gateposts; what is inside keeps off the ways in | feathery-hawk 3 and 5, the gateposts of 19b | 2, 5, 6 |
+| 8 | **Routes end at a way in; her thought at a closed side** | feathery-hawk 4 and 7 | 7 |
+| 9 | **Large parks and hedges switched on together** | feathery-hawk 8, tiny-finch | 4, 8 |
+| 10 | **P5, quiet squares and woods**, with the low hedge | | 3, 9 |
+| 11 | **The pond**, once it has a model | | 9 |
+
+- After 4 the player has parks like 3 in today's sizes; after 9 parks like 1 and 2; after 10 like 4.
+- Runs in progress end twice, with 2 and with 9. Holding 2 to 4 back until 9 makes it once, but the player then waits for all of it.
+- The old order had 19b to 19e wait for the hedges. They no longer do.
+
+**Two things the build has to settle:**
+- **The hedge's pieces are 24 px deep, a park's tile is 32.** The pieces are modelled again 32 deep, or the hedge stops her on less than its tile. The pictures squeeze the pieces to fit and do not show it. Pick: model them again.
+- **Two ways in on a large park are far apart.** feathery-hawk measured up to 41 tiles round a park of four blocks and gave large parks four ways in for it. When every park is large, somebody has to have two, or that kind is gone. tiny-finch's plan measures it again; ways in on two sides that meet, as drawn, are the shorter walk.
+
+## 4. What has no model
+
+- **The pond**: a plain drawing.
+- **The wider round of gravel** round a fountain, and **the gravel at a way in**: drawn by the script from the game's own gravel.
+- Everything else is modelled. In the game today are only the ground, the people, her, and older drawings of the fountain, statue, swings, bench and trees.
+- The fountain is small in so large a park (68 by 66 px). A larger one would be a new model.
+
+## 5. For the player
+
+1. **Which of the four they want**, and whether a city has all four. Pick: all four; what a park is given is rolled from the city's seed.
+2. **The long shapes**, now that they have seen one. Pick: two blocks wide by one deep yes, as an open park. One wide by two deep no: with a hedge the lawn is 8 tiles wide, the path and the playground fill it, and a quarter of it is lost to her.
+3. **A pond at all**: nobody asked for it by name but the filer of tiny-finch. Pick: yes, in some parks.
