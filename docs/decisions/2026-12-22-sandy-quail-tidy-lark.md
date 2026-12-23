@@ -1,0 +1,11 @@
+# sandy-quail, the turn has its reason — She thinks of turning where both sidewalks ahead are blocked · 2026-12-22
+
+The first step of sandy-quail; the dog walker is the second. The player: "there is no reason I would turn in the first place" (inbox #2662) and "after the side switch tutorial comes the turn here tutorial then the dog tutorial" (inbox #2667). On where it comes: "not that sidewalk -- the horizontal one" and "the player comes from the bottom right walking left. they will cross the street and not immediately turn upwards" (inbox #2688).
+
+**Built.** On day 1 she walks straight on over the crossing street where the route turns. On its far corner, on either sidewalk, both sidewalks of her own street are blocked right ahead, and there the thought comes: the barrier before her, the slim blue arrow down the street the route takes, "Both sidewalks are blocked. I'll turn here." `TutorialRoute.bend()` is the one answer to where; `TurnHereWatcher` says it only with both barriers at least half in the picture.
+
+**Measured** on run seeds 1 to 24, no crowd, a walker who keeps to her door's side and one who crosses at the stand, at today's pace and at 1.35 times it: the thought came once on each of the 96 walks, after the stand's thought had gone. She turned at the corner; the cloud went 1.4 to 1.5 s after it came up, one second after her turn.
+
+**Rejected.** The thought in the junction before she is across: she has not come to the turn. A crossing because her own sidewalk is blocked, and the second barrier found on the other side: an earlier reading of the player's words, corrected by them. The park's tree as the picture: the wrong way shows it.
+
+**Open.** A player who turns at the near corner by herself gets no thought. The dog walker comes down the near sidewalk of the new street, so whoever turns on the far corner passes him across the street until the second step.
