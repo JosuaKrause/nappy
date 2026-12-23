@@ -18,14 +18,14 @@ const _GUARD_POST_CLEARANCE := 2.0
 ## Empty for a row that draws nothing of its own in the world (`LookSpec.is_drawn_in_the_world()`:
 ## no picture, or the explosion's, drawn only in its badge). A vehicle rendered from a model says how
 ## big it is taken to be (`ModelledVehicle.standing_size()`), whatever canvas it is drawn on, and a parked one is the
-## longest and highest it may be as its ground's table has it (`VehicleFootprint.from_the_side()`).
+## longest and highest it may be as its ground's table has it (`VehicleFootprint.seen_from_the_side()`).
 static func box_of(row: EventDef) -> Rect2:
 	if not row.look().is_drawn_in_the_world():
 		return Rect2()
 	if row.body().is_a_vehicle():
 		var size := Vector2.ZERO
 		for vehicle in row.body().vehicles():
-			size = size.max(VehicleFootprint.of(vehicle).from_the_side())
+			size = size.max(VehicleFootprint.seen_from_the_side(vehicle))
 		return _standing_box(row.picture(), size)
 	var modelled := EventPictures.modelled_vehicle(row.picture())
 	if modelled != null:

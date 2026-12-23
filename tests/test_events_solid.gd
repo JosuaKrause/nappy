@@ -62,8 +62,15 @@ func _test_a_lethal_thing_can_still_be_reached(t: TestRunner) -> void:
 		if not def.ends_the_day() or def.obstructs_within() <= 0.0:
 			continue
 		lethal += 1
-		t.check(def.obstructs_within() + Tuning.PLAYER_BODY_RADIUS < def.core_within(),
+		t.check(def.body().nearest_side() + Tuning.PLAYER_BODY_RADIUS < def.core_within(),
 				"'%s' is solid to %.0f and lethal inside %.0f, so touching it still ends the day"
-				% [def.id(), def.obstructs_within(), def.core_within()])
+				% [def.id(), def.body().nearest_side(), def.core_within()])
 	t.check(lethal > 0, "and there are lethal solid things to check")
+	# A vehicle is asked by its side, where she can stand nearest its middle, and not by its nose.
+	var truck := BodySpec.vehicle([&"backing_truck"])
+	var on_the_road := VehicleFootprint.of(&"backing_truck")
+	t.check(is_equal_approx(truck.nearest_side(), on_the_road.half_width(false))
+			and on_the_road.half_width(false) < on_the_road.half_width(true),
+			"a truck stops her %.0fpx from its middle at the nearest, beside it on a street running across"
+			% truck.nearest_side())
 

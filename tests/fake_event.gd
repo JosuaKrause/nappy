@@ -432,6 +432,10 @@ func thought_picture() -> ThoughtPicture:
 func solid_box() -> Rect2:
 	return Rect2(body_position(), Vector2.ZERO).grow(solid_reach())
 
+## Overrides EventInstance.is_solid_within.
+func is_solid_within(at: Vector2, reach: float) -> bool:
+	return at.distance_to(body_position()) <= solid_reach() + reach
+
 ## Overrides EventInstance.solid_reach.
 func solid_reach() -> float:
 	return solid_extent

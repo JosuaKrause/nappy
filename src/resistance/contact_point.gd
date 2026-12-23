@@ -211,11 +211,13 @@ static func body_reach(instance: EventInstance, within := REACH) -> float:
 ## points to the van but touching the van doesn't solve the task"*): her centre within
 ## `body_reach()` of where the body stands (`EventInstance.body_position()`, which a roadblock's
 ## guard leaves behind when he sets off), wherever round it she is, rather than within `reach` of
-## the one point beside it the day's RNG chose. Pressed against the body she is at most its
+## the one point beside it the day's RNG chose. **A parked vehicle is asked by the ground it is solid on**, `within` and
+## her own body round it, since it is several times as long as it is wide and a circle round its length would complete
+## the task from the far side of the road. Pressed against the body she is at most its
 ## furthest reach plus her own body from its centre, `within` inside the circle, so she completes
 ## before she can touch it on every side.
 static func touches_the_body(instance: EventInstance, at: Vector2, within := REACH) -> bool:
-	return at.distance_to(instance.body_position()) <= body_reach(instance, within)
+	return instance.is_solid_within(at, Tuning.PLAYER_BODY_RADIUS + within)
 
 func _complete() -> void:
 	_is_done = true

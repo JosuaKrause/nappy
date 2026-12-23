@@ -1460,6 +1460,10 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 				t.check(not trees.has(tile),
 						"seed %d day %d: '%s' stands in a street tree at %s"
 						% [map.city_seed(), day, plan.row_id(), tile])
+				t.check(not plan.is_a_parked_vehicle()
+						or not map.fixtures().has_a_pit_under(plan.shut_ground().box()),
+						"seed %d day %d: the parked '%s' at %s lies over no tree's pit"
+						% [map.city_seed(), day, plan.row_id(), tile])
 				checked_trees += 1
 				if not REACHES_A_LAMP.has(plan.row_id()):
 					t.check(not _touching_a_lamp(map, lamps, plan),

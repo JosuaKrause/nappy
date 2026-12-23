@@ -136,16 +136,7 @@ func _casts_a_long_shadow() -> bool:
 		return _shadow != null
 	return _modelled != null and _shadow != null and _look.casts_a_shadow()
 
-## A vehicle's shadow lies where its wheels meet the ground (minty-hedgehog 1; azure-koala 10): one
-## oval per wheel pair of the body its wheels stand under (`_wheel_shape()`,
-## `GroundShape.paired_shadow_outlines()`), laid along the way its picture faces
-## (`_wheel_axis()`), the nearer pair on the picture's own ground line — the bottom of its body
-## for a car drawn over its body (`_ground_line()`), its node for every other vehicle — so no
-## shadow shows above a roof or behind a body with nothing under its tyres. One that casts the long
-## shadow of its model is traced as the crowd's are, by the box of its picture
-## (`GroundShadow.outlines()`).
-##
-## Overrides EventLook.shadow_outlines.
+## The vehicle this one is, of those its row may stand as.
 func _parked_kit() -> VehicleKit:
 	return _parked[event.picture_variant() % _parked.size()]
 
@@ -166,6 +157,16 @@ func _draw_parked_vehicle(canvas: CanvasItem) -> void:
 			_drawer.paint(canvas, overlay.picture(),
 					Rect2(corner + overlay.at(), EventPictures.native_size(overlay.picture())))
 
+## A vehicle's shadow lies where its wheels meet the ground (minty-hedgehog 1; azure-koala 10): one
+## oval per wheel pair of the body its wheels stand under (`_wheel_shape()`,
+## `GroundShape.paired_shadow_outlines()`), laid along the way its picture faces
+## (`_wheel_axis()`), the nearer pair on the picture's own ground line — the bottom of its body
+## for a car drawn over its body (`_ground_line()`), its node for every other vehicle — so no
+## shadow shows above a roof or behind a body with nothing under its tyres. One that casts the long
+## shadow of its model is traced as the crowd's are, by the box of its picture
+## (`GroundShadow.outlines()`).
+##
+## Overrides EventLook.shadow_outlines.
 func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
 	if _casts_a_long_shadow():
 		return _shadow.outlines(origin)

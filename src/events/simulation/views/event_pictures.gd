@@ -797,46 +797,18 @@ const WHEELS_BEHIND_THE_BODY: Array[String] = [
 	"events/lorry_front_wheels", "events/lorry_back_wheels",
 ]
 
-## **The vehicles rendered from a model** (`ModelledVehicle`), by look: each has pictures of its own
-## for all eight ways, a long shadow, and numbers of its own, and everything below that asks a table
-## about a vehicle asks this one first. A vehicle that gets a model hands over its family here and
-## leaves the tables of drawings above.
-##
-## - **The police car** (inbox #2242 in dappled-kestrel): the side's wheels touch the bottom row of
-##   its canvas, and every other view ends two rows above its own, the margins the crowd's car leaves
-##   (`CarLook.CANVAS_BOTTOM_MARGIN`). It stands as 46 by 26, its body seen from the side without the
-##   roof the picture shows over it.
-const MODELLED_VEHICLES := {
-	EventDef.Look.POLICE_CAR: {
-		"name": "police_car",
-		"canvas_margins": {
-			"front": 2.0,
-			"back": 2.0,
-			"side": 0.0,
-			"front_diagonal": 2.0,
-			"back_diagonal": 2.0,
-		},
-		"ground_point_on_the_shadow": Vector2(27.0, 24.0),
-		"stands_as": Vector2(46.0, 26.0),
-	},
-}
-
-## The pictures of the model `look` is drawn from, or null for a look that is drawn another way.
+## The pictures of the model `look` is drawn from while it drives, or null for a look that is drawn another way: the row
+## of the vehicles' table for it (`VehicleKit.driving_as()`). Everything below that asks a table about a vehicle asks
+## this one first. A vehicle that gets a model leaves the tables of drawings above.
 static func modelled_vehicle(look: EventDef.Look) -> ModelledVehicle:
-	if not MODELLED_VEHICLES.has(look):
-		return null
-	var family: Dictionary = MODELLED_VEHICLES[look]
-	var name: String = family["name"]
-	var canvas_margins: Dictionary = family["canvas_margins"]
-	var ground_point_on_the_shadow: Vector2 = family["ground_point_on_the_shadow"]
-	var stands_as: Vector2 = family["stands_as"]
-	return ModelledVehicle.new(name, canvas_margins, ground_point_on_the_shadow, stands_as)
+	var kit := VehicleKit.driving_as(look)
+	return ModelledVehicle.new(kit) if kit != null else null
 
 ## Whether `look` is a vehicle that rolls: its body rides `WheelBob.lift()` over wheels of their own
 ## that stay on the ground (`EventLook.current_bob()`), and those of one rendered from a model turn
 ## (`RollingWheels`).
 static func rolls_on_its_wheels(look: EventDef.Look) -> bool:
-	return MODELLED_VEHICLES.has(look) or WHEELS_BY_LOOK.has(look)
+	return VehicleKit.driving_as(look) != null or WHEELS_BY_LOOK.has(look)
 
 ## The region door's own kit — see `RegionPlanner` and `docs/CITY.md`, "Regions and the wall".
 const HUT_NORTH := "checkpoints/hut_north"

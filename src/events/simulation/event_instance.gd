@@ -455,6 +455,14 @@ func solid_box() -> Rect2:
 		return stance().parked_ground()
 	return Rect2(body_position(), Vector2.ZERO).grow(solid_reach())
 
+## Whether its body reaches within `reach` of `at`: the rectangle of a parked vehicle, and the circle of `solid_reach()`
+## round where its body stands for every other.
+func is_solid_within(at: Vector2, reach: float) -> bool:
+	if _def.body().is_a_vehicle():
+		var ground := stance().parked_ground()
+		return at.distance_to(at.clamp(ground.position, ground.end)) <= reach
+	return at.distance_to(body_position()) <= solid_reach() + reach
+
 ## **Whether a waiting charger would raise his warning in her view**: the whole of his warning
 ## picture (`warning_rect()`) in sight this frame (`VisibleView.sees_all()` on `WhereSheIs.view()`;
 ## inbox #788 in minty-lemur): inside the camera's view, look-ahead and trailing included, and in the

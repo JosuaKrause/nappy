@@ -1293,10 +1293,13 @@ func _crash_pass_cost(instance: EventInstance, offset: float) -> float:
 ## `SealPlanner._seal_along_tile` instead and this is what holds it. Stated over a whole run of
 ## days rather than one, since which street gets which picture is a daily roll.
 ##
+## A parked vehicle is asked for the whole ground it lies on as well as for its tile, since it is several tiles long.
+##
 ## `fallen_tree` is excluded by name and checked by the test below instead: it is the one body in
 ## the game that stands **on** a pit.
 func _test_no_seal_body_stands_in_a_street_tree(t: TestRunner) -> void:
 	var checked := 0
+	var vehicles := 0
 	for map in _maps:
 		var trees := map.fixtures().refused_tiles()
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
@@ -1308,7 +1311,13 @@ func _test_no_seal_body_stands_in_a_street_tree(t: TestRunner) -> void:
 				t.check(not trees.has(tile),
 						"seed %d day %d: seal '%s' stands in a street tree at %s"
 						% [map.city_seed(), day, plan.row_id(), tile])
-	t.check(checked > 0, "there were seal bodies to check (%d)" % checked)
+				if plan.is_a_parked_vehicle():
+					vehicles += 1
+					t.check(not map.fixtures().has_a_pit_under(plan.shut_ground().box()),
+							"seed %d day %d: the seal's '%s' at %s lies over no tree's pit"
+							% [map.city_seed(), day, plan.row_id(), tile])
+	t.check(checked > 0 and vehicles > 0,
+			"there were seal bodies to check (%d, %d of them parked vehicles)" % [checked, vehicles])
 
 ## **No seal stands over a building**, with its body or with the ground its picture is drawn over
 ## (`tests/seal_reach_rig.gd`'s measure). *(Inbox #785 in minty-lemur, 2026-10-18: "I saw wood on the roof for

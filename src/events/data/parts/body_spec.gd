@@ -429,6 +429,13 @@ func solid_reach() -> float:
 		furthest = maxf(furthest, piece.reach())
 	return furthest
 
+## **How near its middle her own middle can come, less her body**: `solid_reach()` for every body but a parked vehicle's,
+## which she can stand beside at half its width, on the street where that is least.
+func nearest_side() -> float:
+	if not is_a_vehicle():
+		return solid_reach()
+	return minf(half_across_its_street(true), half_across_its_street(false))
+
 ## **How far its body reaches from its middle across its street, in px**: its whole reach where it is laid across
 ## the street (a spread, a rank, a vehicle left broadside), and its rounding where its spine runs along it, as a
 ## parked vehicle's does. What says how much of its sidewalk it leaves (`SidewalkStance`). 0 for a row that stops

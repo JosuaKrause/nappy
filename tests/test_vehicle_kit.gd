@@ -7,6 +7,9 @@ extends RefCounted
 ## **A ground point, a margin and a corner are held twice**, so that neither a number nor a picture moves alone: to
 ## `<name>_places.json` and `shadows.json`, which lie beside the pictures and are written with them.
 ##
+## **The police car is not asked**: it is drawn at its old size from the events' own page, and `tests/test_modelled_vehicle.gd`
+## holds its pictures as the game stands them.
+##
 ## It reads the region table, the membership file and those two, and builds no game object.
 
 const LongShadowPoints := preload("res://tests/long_shadow_points.gd")
@@ -19,7 +22,10 @@ const VIEWS: Dictionary[String, String] = {
 }
 
 func run(t: TestRunner) -> void:
-	var vehicles := VehicleKit.all()
+	var vehicles: Array[VehicleKit] = []
+	for vehicle in VehicleKit.all():
+		if vehicle.page() != EventPictures.ATLAS_GROUP:
+			vehicles.append(vehicle)
 	_test_each_name_is_one_vehicle(t, vehicles)
 	_test_every_picture_is_on_the_vehicles_page(t, vehicles)
 	_test_the_pages_hold_nothing_else(t, vehicles)
@@ -100,7 +106,7 @@ func _test_the_canvases(t: TestRunner, vehicle: VehicleKit) -> void:
 func _test_the_box_in_view_lies_in_the_side_picture(t: TestRunner, vehicle: VehicleKit) -> void:
 	var side := "east" if "east" in vehicle.headings() else "west"
 	var size := Vector2(AtlasTable.baked().native_size(StringName(vehicle.body(side))))
-	var box := VehicleFootprint.of(StringName(vehicle.name())).from_the_side()
+	var box := VehicleFootprint.seen_from_the_side(StringName(vehicle.name()))
 	t.check(box.x <= size.x and box.x >= size.x * 0.8 and box.y < size.y and box.y >= size.y * 0.35,
 			"%s is in her view by a box of its side (%s in %s)" % [vehicle.name(), box, size])
 
