@@ -1,6 +1,6 @@
 # sandy-quail — She sees as far ahead going up as going down · 2026-12-23
 
-The player, of the street after day 1's turn: "up or down shouldn't really matter, no?" (inbox #2688). Shown a clip of today's picture beside one that reaches further up: "I like it" (inbox #2728). With it they asked for more: "in general we can let the camera smoothly move so she can see more ahead of her" (inbox #2728). That general lead is not built here.
+The player, of the street after day 1's turn: "up or down shouldn't really matter, no?" (inbox #2688). Shown a clip of today's picture beside one that reaches further up: "I like it" (inbox #2728 in silver-bunny). With it they asked for more: "in general we can let the camera smoothly move so she can see more ahead of her" (inbox #2728 in silver-bunny). That general lead is not built here: it is the entry crisp-sparrow.
 
 **Why it differed.** A figure is 42 px tall and stands on its feet, so coming down the screen the whole of him is in the picture that much later than coming up it.
 
