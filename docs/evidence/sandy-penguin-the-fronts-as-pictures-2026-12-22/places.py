@@ -164,7 +164,7 @@ def main():
     places["edge"] = {"ground_point": [0, FLOOR], "bays": 0, "openings": []}
     hers = json.loads((options.hers / "front.json").read_text())
     for name, told in hers.items():
-        if name.startswith("her_"):
+        if name.startswith("her_") and name != "her_steps":  # those are the ground's
             places[name] = {"ground_point": told["foot"]}
             if name.startswith("her_door_"):
                 places[name] |= {"bays": 1, "openings": [seen(*HouseDoor.hole(make.MIDDLE))]}
@@ -172,6 +172,8 @@ def main():
         places[name] = {"ground_point": foot}
     for name in (*unlit.HOUSE_DOORS, *unlit.OPEN_SHOPS, *unlit.HERS):  # the same model on the same canvas
         places[f"{name}_dark"] = places[name]
+    for name in unlit.HOUSE_DOORS:  # and under its boards
+        places[f"{name}_boarded"] = places[name] | {"openings": []}
     options.out.mkdir(parents=True, exist_ok=True)
     rows = (f" {json.dumps(name)}: {json.dumps(places[name])}" for name in sorted(places))
     (options.out / "places.json").write_text("{\n" + ",\n".join(rows) + "\n}\n")

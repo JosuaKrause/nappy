@@ -1,6 +1,6 @@
 # sandy-penguin — Is this the ground of the bigger city? · 2026-12-19
 
-The city's ground is the new, modelled one: sidewalks, curbs, roads, crossings, alleys, squares, her doorstep and a park's paths. Walk any day and look down. A late day (`--day 13`) shows it cracked and littered. The houses above it are the old ones until the new fronts come, and the sand, the forest, the grass and the land round the city are drawn as before.
+The city's ground is the new, modelled one: sidewalks, curbs, roads, crossings, alleys, squares, her doorstep and a park's paths. Walk any day and look down. A late day (`--day 13`) shows it cracked and littered. The houses above it have an item of their own (sandy-penguin-azure-magpie). The sand, the forest, the grass and the land round the city are drawn as before.
 
 ![Eight places of the city, on the left with the ground as it was, on the right with the new ground](../evidence/sandy-penguin-the-ground-in-the-game-2026-12-22/before-and-now.webp)
 
@@ -22,7 +22,7 @@ This is how the parks look now; the park in the first picture above still has th
 
 - the lowered curbs at every corner, with a pale pad of small bumps, and the white bar on the road where a car waits before a crossing;
 - large slabs on the sidewalk in place of small bricks, and rounded corners;
-- her steps in reddish brownstone, where the old ones were yellow; the landing, the side walls and a front garden on each side come with the new fronts;
+- her steps in reddish brownstone, where the old ones were yellow; the landing, the side walls and a front garden on each side stand with her new front;
 - gravel paths in the parks, from some of the sides to a round place near the middle or to the sand, with dark stones where a path meets the sidewalk or the sand. They are 40 pixels wide, which is our pick;
 - covers, drains, patches and tar seams in the road;
 - longer yellow dashes, half as many, and two yellow lines down the main road in place of three.

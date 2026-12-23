@@ -6,7 +6,8 @@ extends Node
 ## until a certain distance away -- then everything is off at once. the player wouldn't be able to
 ## see a rolling blackout anyway"; "yes all lights should go out".)* Once the sabotage is done
 ## (`ResistanceRunState.sabotage_went_through()`) and she is `BLACKOUT_DISTANCE` from the power station, one
-## call to `_go_dark()` puts out every lit window and the station's own hall (`Building.switch_power()`),
+## call to `_go_dark()` puts out every light in the city's houses, her street door's and the station's
+## own hall among them (`CityFronts.switch_power()`),
 ## every traffic light (`TrafficSignals.use_power()`), every street lamp (`StreetLamps.switch_power()`),
 ## and every loudspeaker mast
 ## (`EventManager.silence_all_masts()`), because the masts have no power of their own. The
@@ -45,7 +46,7 @@ var _signals: TrafficSignals
 var _lamps: StreetLamps
 var _events: EventManager
 var _resistance: ResistanceRunState
-var _buildings: Array[Building] = []
+var _fronts: CityFronts
 ## The station's lot in world space, which the distance is measured from, or an empty rect on a
 ## city with no station — where "far enough from it" is true everywhere.
 var _station := Rect2()
@@ -75,10 +76,10 @@ func use_player(player: Node2D) -> void:
 ## Called once by whoever stands the city's simulation (`SimulationBuilder`), after the buildings,
 ## the signals, the city's lamps and the events exist. `forced` is `--blackout`; a city `dark_from_the_start`, the
 ## escape's, goes dark here, before its first frame is drawn.
-func setup(map: CityMap, buildings: Array[Building], signals: TrafficSignals, lamps: StreetLamps,
+func setup(map: CityMap, fronts: CityFronts, signals: TrafficSignals, lamps: StreetLamps,
 		events: EventManager, resistance: ResistanceRunState, forced: bool,
 		dark_from_the_start: bool) -> void:
-	_buildings = buildings
+	_fronts = fronts
 	_signals = signals
 	_lamps = lamps
 	_events = events
@@ -125,8 +126,7 @@ func _go_dark() -> void:
 	# fires when there was a mast to silence. See docs/TELEMETRY.md, "The page counts visits".
 	if _bus:
 		_bus.city_gone_dark.emit()
-	for building in _buildings:
-		building.switch_power(false)
+	_fronts.switch_power(false)
 	_signals.use_power(false)
 	_lamps.switch_power(false)
 	if _events.silence_all_masts() > 0 and _bus:
@@ -136,8 +136,7 @@ func _go_dark() -> void:
 ## nothing: a day's masts are that day's own plans, and a retry plans them afresh.
 func restore() -> void:
 	_is_dark = false
-	for building in _buildings:
-		building.switch_power(true)
+	_fronts.switch_power(true)
 	_signals.use_power(true)
 	_lamps.switch_power(true)
 

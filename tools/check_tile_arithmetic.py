@@ -112,8 +112,6 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("src/city/roof_silhouettes.gd", "TILE", "alias"): INSIDE_A_BLOCK,
     ("src/interior/interior_scene.gd", "TILE", "alias"): INSIDE_A_BLOCK,
     ("src/interior/interior_map_plan.gd", "blocker_outline", "multiply"): INSIDE_A_BLOCK,
-    ("src/city/city.gd", "_height_for", "multiply"): "a building's height in rows of 32 px",
-    ("src/city/city.gd", "_home_building_height", "multiply"): "a building's height in rows of 32 px",
     ("src/city/city.gd", "_draw_as_the_recipe_says", "multiply"): "a building's height in rows of 32 px",
     ("src/city/city.gd", "camera_bounds", "multiply"): OUTSIDE,
     ("src/city/city.gd", "_border_source", "multiply"): "the depth of the tunnel's picture, in cells of 32 px",

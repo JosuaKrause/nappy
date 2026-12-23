@@ -458,6 +458,10 @@ class OrderedFront extends FrontDrawer:
 	func stand(_canvas: CanvasItem, picture: StringName, _foot: Vector2, _mirrored := false) -> void:
 		order.append(picture)
 
+	## Overrides FrontDrawer.lay.
+	func lay(_canvas: CanvasItem, laid: HouseFront.Laid, _foot: Vector2) -> void:
+		order.append(laid.part().picture())
+
 class OrderedShade extends ShadowDrawer:
 	const SHADE := &"the shade"
 	var order: Array[StringName]

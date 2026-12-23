@@ -56,28 +56,14 @@ func _check_regions(t: TestRunner, names: Array, group: StringName, label: Strin
 
 func _test_every_building_region_is_baked_on_its_group(t: TestRunner) -> void:
 	var names: Array = [
-		Building.WALL, Building.WALL_BASE, Building.WALL_EDGE_W, Building.WALL_EDGE_E,
+		Building.WALL_EDGE_W, Building.WALL_EDGE_E,
 		Building.ROOF, Building.ROOF_EDGE_N, Building.ROOF_EDGE_S, Building.ROOF_EDGE_W,
-		Building.ROOF_EDGE_E, Building.WINDOW_DARK, Building.WINDOW_LIT,
-		Building.WINDOW_TALL_DARK, Building.WINDOW_TALL_LIT, Building.WINDOW_SHUTTERED_DARK,
-		Building.WINDOW_SHUTTERED_LIT, Building.FIRE_ESCAPE_A, Building.FIRE_ESCAPE_B,
-		Building.CIVIC_PORTICO, Building.VENT_HOUSING, Building.VENT_ROTOR,
+		Building.ROOF_EDGE_E, Building.VENT_HOUSING, Building.VENT_ROTOR,
 		Building.VENT_ROTOR_B, Building.HVAC_A, Building.HVAC_B,
 		Building.DUCT_RUN, Building.SKYLIGHT_A, Building.SKYLIGHT_B, Building.VENT_STACK,
 		Building.WATER_TANK, Building.SERVICE_BULKHEAD, Building.EXHAUST_FAN,
 		Building.PIPE_MANIFOLD,
 	]
-	names.append_array(Building.STOREFRONT_TEXTURES)
-	names.append_array(Building.STOREFRONT_AWNING_TEXTURES)
-	names.append_array(Building.STOREFRONT_SHUTTERED_TEXTURES)
-	names.append_array([Building.WINDOW_BURNT, Building.WINDOW_TALL_BURNT,
-			Building.ENTRANCE_DOOR_BURNT, Building.STOREFRONT_BURNT])
-	names.append_array(Building.ROOF_EDGE_S_BURNT)
-	# The posters a building's wall carries, every picture `PosterArt` can hand it.
-	names.append_array(PosterArt.SHEETS.values())
-	names.append(PosterArt.WANTED_CROSSED)
-	names.append_array(PosterArt.TEAR_MASKS)
-	names.append_array(PosterArt.TEAR_OVERLAYS)
 	_check_regions(t, names, &"buildings", "Building")
 
 ## Acquired the moment a building enters the tree, shared by reference count rather than a page
