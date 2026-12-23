@@ -26,6 +26,9 @@ var _tall: Array[Vector2i] = []
 var _left_out: Array[Vector2i] = []
 var _entrance := Vector2.INF
 var _portico := Vector2.INF
+var _in_stone: Array[Vector2i] = []
+var _stone_entrance := Vector2.INF
+var _which_entrance := CityKit.Entrance.WITH_A_VASE
 var _shops: Array[Vector2] = []
 var _standing_out: Array[HouseFront.Laid] = []
 var _roof_units: Array[Vector2i] = []
@@ -64,6 +67,17 @@ func with_an_entrance(door: Vector2) -> BuildingFacade:
 ## A public building's portico, by its ground point.
 func with_a_portico(portico_at: Vector2) -> BuildingFacade:
 	_portico = portico_at
+	return self
+
+## A public building's entrance `which`, by its ground point, in the place of a portico.
+func with_a_stone_entrance(which: CityKit.Entrance, entrance_at: Vector2) -> BuildingFacade:
+	_which_entrance = which
+	_stone_entrance = entrance_at
+	return self
+
+## Which of its windows have heavy stone round them or an entrance under them, by bay and floor.
+func with_windows_in_stone(cells: Array[Vector2i]) -> BuildingFacade:
+	_in_stone = cells
 	return self
 
 ## Its shops, by the ground point of each.
@@ -124,6 +138,17 @@ func entrance() -> Vector2:
 ## The portico's ground point, `INF` with none.
 func portico() -> Vector2:
 	return _portico
+
+## The ground point of a public building's entrance of stone, `INF` with none, and which it is (`which_entrance()`).
+func stone_entrance() -> Vector2:
+	return _stone_entrance
+
+func which_entrance() -> CityKit.Entrance:
+	return _which_entrance
+
+## Whether the window at `cell` has stone round it that stays whole while it burns.
+func has_a_window_in_stone(cell: Vector2i) -> bool:
+	return cell in _in_stone
 
 ## The ground point of each shop.
 func shops() -> Array[Vector2]:

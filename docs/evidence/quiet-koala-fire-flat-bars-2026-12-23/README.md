@@ -8,8 +8,8 @@ the wall, its two middle bars bent by the heat. Nothing else in the fire changed
 
 **Limits.** At the game's size the change is slight: between the two captures a color moves by at most 41 of 255, at the
 foot of the grille and along the two bent bars in the middle. The captures are of one house, one day and one frame of the
-loop, on seed 11. The loops in a public building's stone (`window_open_barred_*`) are in no capture, since nothing in the
-game asks for them.
+loop, on seed 11. The loops for a barred window in a public building's stone (`window_open_barred_*`) are in neither
+capture, whose house has no stone.
 
 | File | What it is |
 |---|---|

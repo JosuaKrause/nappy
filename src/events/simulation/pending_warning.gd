@@ -270,33 +270,13 @@ static func _tiles_on(grid: TileGrid, from: Vector2, way: Vector2, tiles: int) -
 	return absf(axis.start_of(there) - axis.start_of(here)
 			+ (place - axis.start_of(here)) * (axis.size_of(there) / axis.size_of(here) - 1.0))
 
-## **How far along the way from `from` to `to` `row` may be created with every point of the way before it
-## out of her sight too**: the point nearest `to` that the run of places out of her sight, which starts
-## at `from`, reaches (lesson (3)'s dog walker on the line sidewalk of its street, `EventDirector`), so
-## that it is created at the edge of her view and walks into it. `Vector2.INF` where `from` itself is
-## not such a place; `to` where the run goes all the way. Looked at every `step` px.
-static func furthest_out_of_sight_along(map: CityMap, row: EventDef, her: Vector2, from: Vector2,
-		to: Vector2, in_view: VisibleView = null, step := Tuning.TILE_SIZE * 0.5) -> Vector2:
+## **Whether `row` may be created at `at` with her at `her`**: ground it stands on today, open to it, and wholly out of her
+## sight there (lesson (3)'s dog walker at the far end of his street, `EventDirector`).
+static func may_stand_out_of_sight(map: CityMap, row: EventDef, her: Vector2, at: Vector2,
+		in_view: VisibleView = null) -> bool:
 	var siting := SpawnSiting.over(map, in_view)
 	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row),
 			EventInstance.mover_for(row), her)
-	if not _may_stand(siting, asked, map, row, from):
-		return Vector2.INF
-	var length := from.distance_to(to)
-	var direction := from.direction_to(to)
-	var last := from
-	var walked := step
-	while walked < length:
-		var at := from + direction * walked
-		if not _may_stand(siting, asked, map, row, at):
-			return last
-		last = at
-		walked += step
-	return to if _may_stand(siting, asked, map, row, to) else last
-
-## Ground `row` stands on today, open to it, and wholly out of her sight there.
-static func _may_stand(siting: SpawnSiting, asked: SpawnSiting.Ask, map: CityMap, row: EventDef,
-		at: Vector2) -> bool:
 	return siting.allows(SpawnSiting.Rule.OPEN_TO_IT, asked, at) \
 			and row.stands_on(map.tile_at(map.world_to_tile(at))) \
 			and siting.allows(SpawnSiting.Rule.OUT_OF_SIGHT, asked, at)

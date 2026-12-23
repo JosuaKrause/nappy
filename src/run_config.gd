@@ -70,6 +70,7 @@ var _seed_override := 0
 var _day_override := 1
 ## `-1.0` for "not given"; see `day_length_for()`.
 var _day_length_override := -1.0
+var _daylight := 1.0
 var _parent_override := ""
 var _hard_mode_requested := false
 var _nerves_override := 0
@@ -198,6 +199,7 @@ static func parse(args: PackedStringArray, query: String, debug_build: bool,
 	config._seed_override = flags.seed_override()
 	config._day_override = flags.day_override()
 	config._day_length_override = flags.day_length_override()
+	config._daylight = flags.daylight()
 	config._parent_override = flags.parent_override()
 	config._hard_mode_requested = flags.hard_mode_requested()
 	config._nerves_override = flags.nerves_override()
@@ -332,6 +334,10 @@ func nerves_override() -> int:
 ## The tasks of the resistance `--tasks` starts the run with (0 to 8), or `-1` for the run's own.
 func tasks_override() -> int:
 	return _tasks_override
+
+## The share of its light a day starts with, `1.0` but for `--daylight`.
+func daylight() -> float:
+	return _daylight
 
 ## Whether `--invincible` was given.
 func is_invincible() -> bool:
