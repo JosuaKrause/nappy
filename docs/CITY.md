@@ -3324,8 +3324,9 @@ Top-down camera with a fake vertical extrusion:
   found to reach (`tests/probes/spotted_moose_task_lamps.gd` asks it of every city it sweeps).
   **Two rows may**: a protest and a firefight, people in ranks from curb to curb of a crossing
   (`EventDef.stands_in_ranks()`), reach onto its corners, and a lamp may stand among them. A scene recipe's own ground has none.
-- **A crossing of the main road has up to eight poles**: its three or four traffic lights (none where there is no
-  sidewalk under one) and four **lights for people on foot** (`WalkLight`), one at each end of the two walks over the main road, 6px behind both roads and turned toward whoever
+- **A crossing of the main road has up to eight poles**: up to four traffic lights (none where there is no
+  sidewalk under one) and four **lights for people on foot** (`WalkLight`), one at each end of the two walks
+  over the main road, 6px behind both roads and turned toward whoever
   comes over the main road to it, 54px high against the traffic light's 72. The figure is green while the walk is open
   (`TrafficSignals.walk_is_open()`), which is while the side street has its green, and red otherwise. **It turns red with
   that green and not when the cars go**: through the side street's amber the main road's cars still stand, and red says
