@@ -139,6 +139,8 @@ func _traffic(t: TestRunner) -> void:
 
 func _stand_her(t: TestRunner, at: Vector2, facing: Vector2) -> void:
 	_her.reset_at(at, facing)
+	# Nothing moves her, whatever the display's keys or pointer say.
+	_her.set_physics_process(false)
 	await _pass(t, 90)
 
 func _car(vertical: bool, corridor: int, direction: float, along: float) -> void:
