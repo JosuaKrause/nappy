@@ -410,8 +410,8 @@ func summon_what_has_been_sighted(delta: float, plans: Array[EventPlan]) -> void
 ## **Warned first, like everything else that arrives from off screen** (`_warnings.warn_first()`):
 ## the badge goes up the moment the fire is seen, with no engine in the world, pointing up the road
 ## it will come down, and once its second is up the engine is created on that road, on its way to
-## the fire, just out of sight from her (`PendingWarning.on_its_route()`), and drives to its stop, the kerb
-## (`CityMap.kerb_across_from()`) wherever a road leads there, where it parks. A warning withdrawn for want of road out of
+## the fire, just out of sight from her (`PendingWarning.on_its_route()`), and drives to its stop, on the
+## road before the fire in the lane it comes down wherever a road leads there, where it parks. A warning withdrawn for want of road out of
 ## sight is summoned again (`PendingWarning.when_withdrawn()`).
 func _summon_the_sighted_row(source: EventDef, at: Vector2,
 		sighted_by: EventPlan = null) -> bool:
@@ -421,12 +421,11 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 		return false
 	var the_other_way := world.run().calendar().day_rng(world.day(), "sighted:%s" % source.id()).randf() < 0.5
 	var her := world.player().global_position if world.player() else at
-	var half_length := summoned.ground_shape().reach()
-	for stop in RoadsToAFront.new(world.city_map()).stops_for(at, half_length, summoned.heard_within()):
+	for stop in RoadsToAFront.new(world.city_map()).stops_for(at, summoned.heard_within()):
 		var headings := stop.ways_out()
 		if the_other_way:
 			headings.reverse()
-		for road in _roads_to(stop.at(), headings, summoned.turns_on(), half_length):
+		for road in _roads_to(stop, headings, summoned.turns_on()):
 			var where := _on_its_road(summoned, road)
 			var arrive := func(place: Vector2, _standing: Vector2) -> bool:
 				spawn_warned(summoned, road.way_down(road.level_with(place)))
@@ -439,19 +438,19 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 
 ## The roads a car may come to `stop` by, in the order they are tried: straight up its street each of `headings`, then
 ## up it that way to the next crossing and round the corner there, from either side. Each only as far as it stays a road
-## for a `vehicle` reaching `half_length` about its point (`RoadToAStop.short_of_paving()`), and none that leaves nothing.
-func _roads_to(stop: Vector2, headings: Array[Vector2], vehicle: VehicleFootprint, half_length: float) -> Array[RoadToAStop]:
+## for `vehicle` (`RoadToAStop.short_of_paving()`), and none that leaves nothing.
+func _roads_to(stop: RoadsToAFront.Stop, headings: Array[Vector2], vehicle: VehicleFootprint) -> Array[RoadToAStop]:
 	var roads: Array[RoadToAStop] = []
 	for heading in headings:
-		roads.append(RoadToAStop.straight(stop, -heading, _road_left(stop, heading)))
+		roads.append(RoadToAStop.straight(stop.at(heading), -heading, _road_left(stop.at(heading), heading)))
 	for heading in headings:
 		for along_it: Vector2 in [heading.orthogonal(), -heading.orthogonal()]:
-			var round_the_corner := RoadToAStop.round_the_next_crossing(world.city_map(), stop, -heading, along_it, vehicle)
+			var round_the_corner := RoadToAStop.round_the_next_crossing(world.city_map(), stop.at(heading), -heading, along_it, vehicle)
 			if round_the_corner:
 				roads.append(round_the_corner)
 	var on_the_road: Array[RoadToAStop] = []
 	for road in roads:
-		var kept := road.short_of_paving(world.city_map(), half_length)
+		var kept := road.short_of_paving(world.city_map(), vehicle.half_length(false))
 		if kept:
 			on_the_road.append(kept)
 	return on_the_road

@@ -93,7 +93,7 @@ func _an_engine_comes_near(def: EventDef, tile: Vector2i) -> bool:
 	if not _engine_near.has(tile):
 		var engine := _rows.by_id(def.calls_in())
 		_engine_near[tile] = engine != null and not _ground.roads().stops_for(_map.tile_to_world(tile),
-				engine.ground_shape().reach(), engine.heard_within()).is_empty()
+				engine.heard_within()).is_empty()
 	return _engine_near[tile]
 
 func _a_mast_may_stand(tile: Vector2i) -> bool:

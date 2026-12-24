@@ -25,6 +25,10 @@ func _stop(map: CityMap) -> Vector2:
 	var across := map.lattice().across()
 	return Vector2(CrowdLanes.lane_centre(up, 2, CrowdLanes.road_lane(up, 1.0)), (across.end_px(2) + across.start_px(3)) * 0.5)
 
+## A car short enough for the corners of this map's narrow streets.
+func _car() -> VehicleFootprint:
+	return VehicleFootprint.of(VehicleFootprint.EVENTS_VEHICLE_TURNING)
+
 func _test_a_straight_road_is_read_from_its_stop_up(t: TestRunner) -> void:
 	var road := RoadToAStop.straight(Vector2(100.0, 900.0), Vector2.DOWN, 500.0)
 	t.close_to(road.length(), 500.0, "as long as it is asked to be")
@@ -37,7 +41,7 @@ func _test_the_road_round_the_next_crossing_is_driven_on_the_carriageway(t: Test
 	var map := _map()
 	var stop := _stop(map)
 	for along_it: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
-		var road := RoadToAStop.round_the_next_crossing(map, stop, Vector2.DOWN, along_it)
+		var road := RoadToAStop.round_the_next_crossing(map, stop, Vector2.DOWN, along_it, _car())
 		t.check(road != null, "there is a road round the crossing driven %s" % along_it)
 		if road == null:
 			continue
@@ -51,7 +55,7 @@ func _test_the_road_round_the_next_crossing_is_driven_on_the_carriageway(t: Test
 			off_the_road += int(not map.is_carriageway(map.world_to_tile(road.at(up))))
 			up += 8.0
 		t.check(off_the_road == 0, "every point of it is on the road (%d are not)" % off_the_road)
-	t.check(RoadToAStop.round_the_next_crossing(map, Vector2(stop.x, 40.0), Vector2.DOWN, Vector2.RIGHT) == null,
+	t.check(RoadToAStop.round_the_next_crossing(map, Vector2(stop.x, 40.0), Vector2.DOWN, Vector2.RIGHT, _car()) == null,
 			"and none where the street has no crossing further up")
 
 func _test_the_engine_comes_round_the_corner_where_its_street_is_shut(t: TestRunner) -> void:
@@ -65,7 +69,7 @@ func _test_the_engine_comes_round_the_corner_where_its_street_is_shut(t: TestRun
 	var straight := RoadToAStop.straight(stop, Vector2.DOWN, stop.y - Tuning.TILE_SIZE)
 	t.check(PendingWarning.on_its_route(map, engine, her, straight, null, runs_on) == Vector2.INF,
 			"its street shut past the crossing, there is no place straight up it")
-	var round_it := RoadToAStop.round_the_next_crossing(map, stop, Vector2.DOWN, Vector2.RIGHT)
+	var round_it := RoadToAStop.round_the_next_crossing(map, stop, Vector2.DOWN, Vector2.RIGHT, _car())
 	var place := PendingWarning.on_its_route(map, engine, her, round_it, null, runs_on)
 	t.check(place != Vector2.INF, "round the corner there is one (%s)" % place)
 
@@ -87,7 +91,7 @@ func _test_a_road_stops_short_of_paving(t: TestRunner) -> void:
 		t.check(map.is_driveable_at(false, map.world_to_tile(straight.at(straight.length()) + Vector2.UP * reach)),
 				"so a car at its far end has no part of itself on the paving")
 	for along_it: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
-		var round_it := RoadToAStop.round_the_next_crossing(map, stop, Vector2.DOWN, along_it)
+		var round_it := RoadToAStop.round_the_next_crossing(map, stop, Vector2.DOWN, along_it, _car())
 		var kept := round_it.short_of_paving(map, reach)
 		t.check(kept == null or kept.length() < stop.y - box_edge,
 				"the road round the paved box's corner does not run into it, driven %s" % along_it)
