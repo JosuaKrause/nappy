@@ -612,7 +612,7 @@ src/
 	                         badge and the measurements all ask, and the lamps a vehicle flashes on a call as
 	                         `VehicleLamps` (`views/vehicle_lamps.gd`: which shine at a moment of its own clock and
 	                         how brightly), which the vehicles' look asks, as it asks what the ice cream seller or
-	                         the sewer worker does now of a `VanCrewClock` (`views/van_crew_clock.gd`), told the time
+	                         a repair crew's worker does now of a `VanCrewClock` (`views/van_crew_clock.gd`), told the time
 	                         and never where she is;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a

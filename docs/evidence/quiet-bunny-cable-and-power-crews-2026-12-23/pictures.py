@@ -1,13 +1,15 @@
 """Lays the two crews' renders out as the game takes a vehicle's pictures, and makes the sheets and the clip of them.
 
-    uv run --with numpy==2.3.5 python pictures.py collect --renders DIR
-    uv run --with numpy==2.3.5 python pictures.py swap --checkout DIR --crew cable --kind still
-    uv run --with numpy==2.3.5 python pictures.py show --streets DIR --today DIR
+    uv run --with numpy==2.3.5 python pictures.py collect --renders DIR --out DIR
+    uv run --with numpy==2.3.5 python pictures.py swap --game DIR --checkout DIR --crew cable --kind still
+    uv run --with numpy==2.3.5 python pictures.py show --game DIR --streets DIR --today DIR
 
-Run from the repository root; the README says how the folders are made. `collect` writes `game/`: each crew's van with
+Run from the repository root; the README says how the folders are made. `collect` writes into `--out`, laid out as
+`art/illustrated/` is (`tools/render-models.sh repair-van` runs it and installs what it writes): each crew's van with
 nobody at its site, its worker in every step as a small picture laid on that, its long shadow, and the places of all of
 them, in the names and the form `collect.py` (golden-pelican, the vehicles' pictures at real size) gives the sewer
-crew's. `swap` puts a crew's pictures in the place of the sewer crew's in a checkout made for it, so that the running
+crew's, into whatever `--out` holds of another vehicle's. `swap` puts a crew's pictures, read from `--game` (a folder
+`collect` wrote), in the place of the sewer crew's in a checkout made for it, so that the running
 game draws them: `still` with the worker, `shadow` the long shadow alone, `blank` neither van nor cones. `show` puts
 the captures of that side by side and lays the steps on them for the clip.
 """
@@ -31,7 +33,8 @@ spec.loader.exec_module(steps)
 
 CREWS = ("cable", "power")
 WAYS = ("east", "south", "west", "north")
-GAME = FOLDER / "game"
+# The folder `collect` wrote, which `swap` and `show` are given.
+GAME = Path()
 # The sewer crew's long shadow in the game: its canvas and its ground point, which `swap` keeps.
 SHADOW, POINT = (210, 160), (111, 123)
 OFF = 32  # by how many steps of 255 a worker laid on the empty site may differ from the whole render
@@ -53,7 +56,7 @@ def whole(renders, crew, way, step, still):
     """The whole picture of a step: the part that was rendered of it, set into the still one."""
     name = model(crew, way)
     made = opened(renders / name / step / f"{name}_{way}.png")
-    if step in ("still", "gone"):
+    if still is None:
         return made
     part = PARTS[way]
     inner = tuple(edge + inset for edge, inset in zip(part, (2, 2, -2, -2), strict=True))
@@ -67,17 +70,22 @@ PARTS = {"east": (0, 28, 64, 104), "west": (136, 28, 200, 104), "north": (0, 100
 
 
 def collect(options):
-    vehicles, shadows = GAME / "event-vehicles", GAME / "long-shadows"
+    vehicles, shadows = options.out / "event-vehicles", options.out / "long-shadows"
     for folder in (vehicles, shadows):
         folder.mkdir(parents=True, exist_ok=True)
-        for old in folder.glob("*"):
-            old.unlink()
-    entries = {}
+        for crew in CREWS:
+            for old in folder.glob(f"repair_van_{crew}*"):
+                old.unlink()
+    shadows_json = options.out / "shadows.json"
+    entries = json.loads(shadows_json.read_text(encoding="utf-8")) if shadows_json.is_file() else {}
     for crew in CREWS:
         name, places, laid = f"repair_van_{crew}", {"canvas": {}, "empty rows": {}, "overlays": {}}, {}
         for way in WAYS:
             folder = options.renders / model(crew, way)
-            still, empty = (whole(options.renders, crew, way, step, None) for step in ("still", "gone"))
+            empty = whole(options.renders, crew, way, "gone", None)
+            # Set into the empty site as every step is set into this one: a pixel a renderer left a level off elsewhere
+            # in a whole render is not him, and would stretch each of his pictures to reach it.
+            still = whole(options.renders, crew, way, "still", empty)
             empty.save(vehicles / f"{name}_{way}.png", optimize=True)
             places["canvas"][way] = list(empty.size)
             places["empty rows"][way] = empty.height - still.getchannel("A").getbbox()[3]
@@ -85,7 +93,7 @@ def collect(options):
             for step in sorted(path.name for path in folder.iterdir() if path.is_dir()):
                 if step in ("gone", "shadow"):
                     continue
-                full = whole(options.renders, crew, way, step, still)
+                full = still if step == "still" else whole(options.renders, crew, way, step, still)
                 his[step] = steps.his(full, empty)
                 over = empty.copy()
                 over.alpha_composite(his[step])
@@ -111,7 +119,7 @@ def collect(options):
         entries[name] = {"canvas": [wide, high], "anchor": [left, top], "pictures": len(laid)}
         text = json.dumps(places, indent=1) + "\n"
         (vehicles / f"{name}_places.json").write_text(text, encoding="utf-8")
-    (GAME / "shadows.json").write_text(json.dumps(entries, indent=1) + "\n", encoding="utf-8")
+    shadows_json.write_text(json.dumps(entries, indent=1) + "\n", encoding="utf-8")
 
 
 def drawn(crew, way, step):
@@ -365,14 +373,20 @@ def main():
     given = parser.add_subparsers(dest="what", required=True)
     one = given.add_parser("collect", help="the renders as the game's pictures")
     one.add_argument("--renders", type=Path, required=True, help="the folder `crews.py` wrote to")
+    one.add_argument("--out", type=Path, required=True, help="the folder the game's pictures go to")
     one = given.add_parser("swap", help="a crew's pictures in the place of the sewer crew's")
+    one.add_argument("--game", type=Path, required=True, help="a folder `collect` wrote")
     one.add_argument("--checkout", type=Path, required=True, help="a checkout made for it")
     one.add_argument("--crew", choices=CREWS, default="cable")
     one.add_argument("--kind", choices=("still", "shadow", "blank"), required=True)
     one = given.add_parser("show", help="the sheets and the clip")
+    one.add_argument("--game", type=Path, required=True, help="a folder `collect` wrote")
     one.add_argument("--streets", type=Path, required=True, help="the folder of the captures")
     one.add_argument("--today", type=Path, required=True, help="the folder of today's drawings as pictures")
     options = parser.parse_args()
+    if options.what != "collect":
+        global GAME
+        GAME = options.game
     {"collect": collect, "swap": swap, "show": show}[options.what](options)
 
 

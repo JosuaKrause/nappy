@@ -366,8 +366,6 @@ POWER_STEPS = {
     "leans_2": replace(AT_THE_CABINET, lean=14.0, nod=0.0, look=-22.0),
     "looks_right_1": replace(AT_THE_CABINET, look=-36.0, nod=-6.0),
     "looks_right_2": replace(AT_THE_CABINET, look=-54.0, nod=-4.0),
-    "looks_left_1": replace(AT_THE_CABINET, look=6.0, nod=-6.0),
-    "looks_left_2": replace(AT_THE_CABINET, look=36.0, nod=-4.0),
 }
 
 
@@ -426,8 +424,8 @@ def lamp(here):
     here.pipe("lamp_arm", site.smooth(arm, 6), 0.75, flat(STEEL), sides=10)
     head = site.Place(here.root)
     head.to = here.to @ Matrix.Translation((x0 + 0.4, y, up + 8.6)) @ Matrix.Rotation(math.radians(-14.0), 4, "Y")
-    head.box("lamp", (-3.0, -4.8, 1.0), (3.0, 4.8, 2.6), car.material("lamp", "4a4650"))
-    head.box("lamp_glass", (-2.6, -4.2, -2.6), (2.6, 4.2, 1.0), flat("fff0b8"))
+    head.box("lamp", (-3.0, -4.8, 1.0), (3.0, 4.8, 2.6), car.material("lamp", "e4e0d0"))
+    head.box("lamp_glass", (-2.8, -4.4, -2.8), (2.8, 4.4, 1.0), flat("ffdf6a"))
 
 
 def power_site(place, ahead, step):

@@ -1,0 +1,36 @@
+# quiet-bunny — The cable crew and the power crew of the repair van are in the game · 2026-12-23
+
+The items `the-cable-repair-van.md` and `the-power-repair-van.md`: the second and third crew of the repair van (the row
+`repair_van`), asked for as "sewer/cable/electricity repair van with orange cones and manhole" (inbox #450 in
+minty-hedgehog). On #2733, which lands after #2714.
+
+**The yes**, direct quote, to the pictures of the two models: "New: the repair van's cable crew and electricity crew
+(not in the game yet) -- cool" (inbox #2734).
+
+**Built.**
+- The row is drawn as one of three vehicles, `repair_van`, `repair_van_cable` and `repair_van_power`
+  (`BodySpec.vehicle()`, `LookSpec.in_variants(3)`), picked by the tile it stands on, so the same van is the same crew
+  every time it streams in. The three have one footprint (196 by 54.4 pixels), one row of cones on the road, one place
+  on the sidewalk and one badge, the sewer crew's side.
+- A worker's round is data of his vehicle's row in `VehicleKit` (`worker_round()`): steps, each with the least and most
+  seconds it is held. `VanCrewClock` goes through it in order, takes it up at a step drawn once for that van, and draws
+  each rest anew, so no two move in step (inbox #2418 in speckled-marmot). The pulls of the cable and the swing of the
+  wrench are held 0.1 s a picture, as in the clip the player saw. A round is at least 7 s.
+- The pictures are under `art/illustrated/event-vehicles/`, made by
+  `docs/evidence/quiet-bunny-cable-and-power-crews-2026-12-23/` and rendered with the sewer crew's by
+  `tools/render-models.sh repair-van`. No old drawing of the three crews is left in `art/events/`.
+
+**Measured.**
+- The page `vehicle_repair_van` grows from 430x508 to 638x1070 (160 KB to 456 KB as a file; 0.87 MB to 2.73 MB as a
+  texture), and is held on every day, as before.
+- COUNTS
+
+**Changed from what the player saw.** The lamp over the power crew's cabinet has a light casing and a yellow glass: with
+the dark casing it read as a dark box.
+
+**Rejected.** Installing the power worker's two pictures of a look to his left, which his round does not use. A round
+of each new crew written into `VanCrewClock` beside the sewer crew's, which the clock would have had to pick by the
+vehicle's name.
+
+**Picks, open to the player's overturn.** The rests of each round vary by about 0.1 to 0.2 s either side of the clip's;
+the cabinet's door still hides the power worker's hands on a van heading right.
