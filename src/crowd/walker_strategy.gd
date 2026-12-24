@@ -263,7 +263,7 @@ func begin_frame(delta: float) -> bool:
 ##
 ## Overrides LaneStrategy.paced.
 func paced(speed: float) -> float:
-	if _stands_at_the_curb():
+	if _at_the_curb != null and _at_the_curb.holds():
 		return speed * _at_the_curb.goes()
 	return speed * (1.0 if _yield_left <= 0.0 else _yield_factor()) \
 			* (1.0 if _door_state == DoorState.WALKING else _hold_factor())
@@ -276,7 +276,7 @@ func paced(speed: float) -> float:
 ##
 ## Overrides LaneStrategy.paced_velocity.
 func paced_velocity(moving: Vector2) -> Vector2:
-	if _stands_at_the_curb():
+	if _at_the_curb != null and _at_the_curb.holds():
 		return moving if _at_the_curb.turns_to_the_road() else moving * _at_the_curb.goes()
 	return moving * (1.0 if _yield_left <= 0.0 else _yield_factor()) \
 			* (1.0 if _door_state == DoorState.WALKING else _hold_factor())
@@ -711,6 +711,8 @@ func give_way_on_the_step(delta: float) -> void:
 	var separation := _map.course_keepers()
 	var move := _move
 	var candidates := separation.walker_keepers_near(move.stands_at())
+	if candidates.is_empty():
+		return
 	var near := false
 	for keeper: SeparationPass.Keeper in candidates:
 		if keeper.at.distance_squared_to(move.stands_at()) > _FIGURE_NOTICE_SQUARED:

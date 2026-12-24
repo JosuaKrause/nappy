@@ -169,6 +169,11 @@ var _tile_ground := Rect2()
 var _crossed := -1
 var _crossed_from := INF
 var _crossed_to := -INF
+## The box ahead (`_box_ahead()`), the ground along the street it holds for and the way it was asked for.
+var _box := -1
+var _box_from := INF
+var _box_to := -INF
+var _box_direction := 0.0
 ## Its own RNG, seeded from the day and its own index. Per-agent rather than shared so a
 ## turn taken at a junction cannot depend on the order agents happen to reach junctions in
 ## — which frame timing would otherwise decide.
@@ -293,6 +298,10 @@ class Lane:
 	## How the streets that cross its lane are laid out: where the junctions lie along it.
 	func crossing_street() -> StreetSection:
 		return _of._crossing_now
+
+	## Which of the streets that cross its lane it is on the road of or comes to next (`GiveWay.box_index()`).
+	func box_ahead() -> int:
+		return _of._box_ahead()
 
 	## The corridor it stands in of the streets that cross its lane, or `-1` in the block between two:
 	## `CrowdLanes.corridor_at()` where it stands, asked of every walker every tick, so the street is asked only when
@@ -1081,6 +1090,8 @@ func speed() -> float:
 ## shortens as it runs up the screen (`CarTurn.seen_pace_at()`), and at its whole pace again the frame the arc
 ## ends, so the speed seen steps there where the arc meets a street running up the screen.
 func velocity() -> Vector2:
+	if _turn == null:
+		return _strategy.paced_velocity((Vector2(0.0, _direction) if _vertical else Vector2(_direction, 0.0)) * _speed)
 	var pace := _turn.seen_pace_at(_turn.distance_travelled()) if _is_in_the_arc() else 1.0
 	return _strategy.paced_velocity(heading() * _speed * pace)
 
@@ -1092,7 +1103,7 @@ func velocity() -> Vector2:
 ## diagonal is across the traffic it was queueing with. It ties to the axis it came in on,
 ## which is the half of the turn it has not yet finished.
 func travelling_vertically() -> bool:
-	if _is_in_the_arc():
+	if _turn != null and _is_in_the_arc():
 		var forward := heading()
 		return absf(forward.y) >= absf(forward.x)
 	return _vertical
@@ -1126,12 +1137,23 @@ func junction_occupied() -> Vector2i:
 
 ## The junction this agent is coming to, whether or not it is in it yet.
 func junction_ahead() -> Vector2i:
-	return GiveWay.junction_at(GiveWay.box_index(_crossing_now, _along(), _direction), _corridor,
-			_vertical)
+	return GiveWay.junction_at(_box_ahead(), _corridor, _vertical)
 
 ## Distance from this agent's nose to the near edge of that box. Negative once it is inside.
 func distance_to_junction() -> float:
-	return GiveWay.distance_to_box(_crossing_now, _along(), _direction, _nose)
+	return (GiveWay.box_near_edge(_crossing_now, _box_ahead(), _direction) - _along()) * _direction - _nose
+
+## Which road's box it is in or comes to next (`GiveWay.box_index()`), kept for as long as it is on the same tile and goes the
+## same way: the crowd, the lane and the brake ask it several times a tick.
+func _box_ahead() -> int:
+	var along := _along()
+	if along <= _box_from or along >= _box_to or _direction != _box_direction:
+		var tile := _crossing_now.coordinate_at(along)
+		_box_from = _crossing_now.px_of(tile)
+		_box_to = _crossing_now.px_of(tile + 1)
+		_box_direction = _direction
+		_box = GiveWay.box_index(_crossing_now, along, _direction)
+	return _box
 
 ## Which way it is pointing, in world space: a unit vector along its actual line of travel,
 ## **continuous through a turn**.
@@ -1144,7 +1166,7 @@ func distance_to_junction() -> float:
 ## that changed the axis without changing this would point every one of them at a car that is not
 ## there.
 func heading() -> Vector2:
-	if _is_in_the_arc():
+	if _turn != null and _is_in_the_arc():
 		return _turn.heading_at(_turn.distance_travelled())
 	return Vector2(0.0, _direction) if _vertical else Vector2(_direction, 0.0)
 
@@ -1312,6 +1334,7 @@ func _face(vertical: bool) -> void:
 	if _shape != null:
 		_take_the_shape()
 	_crossed_to = -INF
+	_box_to = -INF
 
 ## Takes the corridor its lane crosses at `along`, or the block between two, and the stretch of the lane it is.
 func _cross_at(along: float) -> void:
