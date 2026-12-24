@@ -133,7 +133,7 @@ Eighteen of the cases struck now and not on `main` were followed tick by tick on
 | The horn before a car that drives at her, on a road of 96 and of 128 px, at 130 to 185 px a second | 2.20 and 2.90 s | the same |
 | That she needs to walk over the road, and twice that, which the contract asks for | 1.04 and 1.39 s; 2.09 and 2.78 | 0.77 and 1.03 s; 1.55 and 2.06 |
 
-So no wait at the curb becomes a wait for good, and the horn leaves her more time than it did. The turning cars were counted before the mend, which asks nothing of a car that turns.
+So no wait at the curb becomes a wait for good, and the horn leaves her more time than it did. The turning cars were counted with the mend and without it, the same case for case.
 
 **The two struck beside a car, mended.** Both were struck on an ordinary street's crosswalk (seed 0, cases 299 and 487), by a car whose nose was over the paint already when she came level with its rear end. Up to then it took her for left behind, since she was wholly behind it; then it braked as hard as it can, and stood with its front where she turned onto the crosswalk. **She runs faster than any car drives, 227 px a second to 185, so one she is behind is not away from her for driving on**; at 168 she came level with the slower ones only, and seldom. A car drives on now where its middle is past the crosswalk before she could be level with it, however she runs (`CarStrategy._is_off_her_ground_first()`), and goes on when she turns toward it. Taken in steps: with that alone the car let go of it as she turned, and braked its front into her in 4 of the 1,500; counting the road beside the paint as ground it has to be off, 3; with the paint alone and going on once begun, none. `tests/test_car_strategy.gd` holds both halves.
 
