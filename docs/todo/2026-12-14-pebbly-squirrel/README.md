@@ -17,7 +17,7 @@ priority: next
 
 **Where the signs stand today.** They are on the walls of buildings and on the posters, four more for each task of the resistance done (`docs/CITY.md`, the posters' paragraph; the record amber-plover). This entry gives their look. The sprayed delivery truck of the entry quiet-bunny shows the same signs in place of the three leaning shapes and the line across the door of its first picture (inbox #2273 in sandy-heron).
 
-**Context.** The signs as plain shapes are in the pull request #2276; the two-color pieces are in the pull request #2281. Nothing is in the game before the player's yes.
+**Context.** The signs as plain shapes are in the pull request #2276; the two-color pieces are in the pull request #2281. The signs go into the game once built, reviewed and green, with no yes waited for: "So for now put everything in without waiting for my feedback but keep adding everything to the review PR, too" (inbox #2785 in velvet-sparrow). What the player has not answered stays a question, built on the assistant's pick: the sprout alone on the truck, the signs on the walls at the smaller size, and the sprout redrawn with smaller leaves on a longer stem.
 
 **Items.**
 1. [the-three-signs-in-two-color-pairs.md](the-three-signs-in-two-color-pairs.md).

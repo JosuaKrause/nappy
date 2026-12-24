@@ -44,12 +44,17 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
 - Of a barrier across a street: "the barrier itself also doesn't read as a continuous element. is it using the texture of the other orientation and concatenating that one?" (PLAYTEST-55), "vertical
   barriers look wrong (just sideways textures stacked on top of each other)" (PLAYTEST-64), and "only the barrier doesn't actually reach the full width/height is that intentional?" (PLAYTEST-135).
   **Met:** the row is one picture from wall to wall, and on a street running across it is the model seen from its end.
+- "barriers are still placed in odd ways that leave gaps and overlap with other things." (PLAYTEST-22), and "here is an example but it applies to every barrier they're always horizontal even when they should
+  be vertical." (PLAYTEST-19). **Met:** no gap at a wall, nothing else behind or in the barriers, and a picture of its own for each kind of street.
 - "roofs also should be drawn over objects. the barrier looks on top of the roof in those pictures." (PLAYTEST-57). **Met:** the row and the trench go on to the wall of the lower house, and its roof
   covers their last 16 px.
 - "the top construction pole is drawn above the barried when it should be behind" (PLAYTEST-124). **Met:** the row is rendered as a whole, so what is further away lies behind.
 - "a definite bug is that inside fully blocked streets (eg tree) restaurants etc can still spawn which is silly" (PLAYTEST-49). **Met for closed streets** here, as said above; the day's events were kept off before.
 - "barriers don't take into a account that parks can be entered where normally buildings would be making them ineffective. [...] the same applies to alleys." (PLAYTEST-20). **Met:** the trench asks for every
   opening of the street, and no ground off the closed street is lost by one.
+- "a blocked off alley must not have a chalk mark." (PLAYTEST-57). **Kept:** the trench shuts no alley.
+- "also cars go through the barriers and checkpoints" (PLAYTEST-55). **Kept:** a closed street is closed to cars as before.
+- "it should be clear that that road cannot be taken" (PLAYTEST-01). **Met:** the row, its sign and the road dug up stand across the whole street, and are seen from the junction.
 - Of whoever walks into a closed-off section: "instead walk until they are forced to turn around (by the environment)" (PLAYTEST-78). **Met:** a street that an alley opens on is walked as before, up to the trench's edge.
 - "road construction can be randomly with and without crew" (inbox #2736 in amber-marten). **Met for the dug-up sidewalk**, which it answered; the wider reading is open, as said above.
 - "why the zig zag?" and "Three rows of barricades -- A, straight but put the sign behind the barrier. sign angle is okay" (inbox #2763 in spry-hedgehog). **Met:** one straight row, the sign behind it at the
@@ -62,3 +67,4 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
   spry-marten). **Met:** the pictures are the running game's.
 - "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten), "but yeah don't skimp on models we don't need to worry about complexity of the
   model since it's rendered anyway" (inbox #2277 in sandy-heron). **Met** for the barriers, the sign and the trench.
+- Of shadows: "We will want better shadows anyway soon. The ellipse ones don't work well." (inbox #700 in velvet-marten). **Met:** each has the long shadow of its own shape.

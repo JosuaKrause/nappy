@@ -19,7 +19,7 @@
 - Water main B, still bursting, goes into the game; A is dropped. Its second pass is the entry freckled-otter.
 - A wall that fell outward leaves no brick on the roof of its house.
 
-**They have said nothing yet** of the fallen front and wall with no brick on their broken roofs, or of what pull request #2765 shows: the crash at real size on the wide streets, the fence and the crane.
+**They have said nothing yet** of the fallen front and wall with no brick on their broken roofs, or of what pull request #2765 shows: the crash at real size on the wide streets, the fence and the crane. None of this waits for them (inbox #2785 in velvet-sparrow): it goes into the game as built, on the pick, and what is not answered stays a question on the page (#2231).
 
 **For putting them into the game**, read off the pictures, in pixels along the street; a body across the street is 48 today. The README of each evidence folder has the rest.
 - **What lies behind barriers** is a row of `StreetFilling`, the table of what fills a whole street, and is drawn by `StreetFillingSprite`, as the barriers and the road dug up are. The row of barriers is 11 on a street running up and 17 on one running across, with the sign on the shut side 24 and 43. On a street running up, what lies between them lies nearer the barrier than mid-street, or it is out of view.

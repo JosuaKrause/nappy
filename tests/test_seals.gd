@@ -2092,7 +2092,7 @@ func _test_what_leans_on_a_house_has_one_behind_it(t: TestRunner) -> void:
 				var back := -1.0 if stance.sidewalk_place() != SidewalkFilling.Place.RIGHT else 1.0
 				for along: float in [0.02, 0.5, 0.98]:
 					var behind := Vector2(ground.position.x - 4.0 if back < 0.0 else ground.end.x + 4.0,
-							lerpf(ground.position.y, ground.end.y, along)) if stance.runs_up() \
+							lerpf(ground.position.y, ground.end.y, along)) if stance.sidewalk_place() in [SidewalkFilling.Place.LEFT, SidewalkFilling.Place.RIGHT] \
 							else Vector2(lerpf(ground.position.x, ground.end.x, along), ground.position.y - 4.0)
 					t.check(map.tile_at(map.world_to_tile(behind)) == GameEnums.TileType.BUILDING,
 							"seed %d day %d: the %s at %s has a house behind it"

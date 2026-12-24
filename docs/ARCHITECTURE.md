@@ -398,7 +398,10 @@ src/
 	                        is along its street and its picture on each of the four sidewalks
 	  street_filling.gd     what stands or lies across a whole closed street, one row a thing: its picture
 	                        on both kinds of street, where the street's middle is on it and its ground
-	  site_crew.gd          the two who may work at a dug-up sidewalk: which picture of each shows when
+	  place_person.gd       somebody who stays at one place and moves there: their pictures, and which of
+	                        them shows when, by the place's own clock
+	  site_crew.gd          the two who may work at a dug-up sidewalk
+	  sidewalk_people.gd    the guests and the waiter at the restaurant's tables and the market stall's seller
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements

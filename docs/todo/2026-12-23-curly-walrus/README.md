@@ -27,6 +27,8 @@ priority: now
 - For every step of this entry that puts something on a sidewalk: on the lower sidewalk of a street running across it is as deep as on the upper one. The sidewalk is measured whole, with the strip that the building's roof hides, and the thing goes on under the roof, which covers its near part. Nothing is made shorter to end at the roof's edge.
 - The hallway, the stairs, the lobby and the basement of the escape are modelled properly, as real rooms and stairs. The earlier instructions about single pixels of their drawings no longer bind how they look; what the rooms do in play stays.
 
+**No step waits for the player's yes.** Their words (the playtest file is `docs/playtests/2026-12-24-velvet-sparrow.md`), direct quote: "So for now put everything in without waiting for my feedback but keep adding everything to the review PR, too. I will comment on everything eventually but it's not a problem to have the initial version in the game" (inbox #2785 in velvet-sparrow). **Read as** (the assistant's reading): every model goes into the game as soon as it is built, reviewed and green, on the assistant's pick where a question about it is open; the pictures and questions keep going onto the page (#2231), also for what is in the game, and what the player says there is then changed in the game. A question they have not answered stays a question, built on the pick. It holds "for now", until they say otherwise.
+
 **The list** of what still has the old graphics, with its pictures, what is modelled already and which entry plans what, is `docs/evidence/what-still-has-the-old-graphics-2026-12-23/README.md`.
 
 **The order** is the one the player was shown on the page of pictures (#2231), one item a step, and they said of it "go ahead" (inbox #2752 in calm-gecko). **Read as** (the assistant's reading): the order stands as shown.
@@ -48,8 +50,6 @@ Then, from step 4:
 10. [roadblocks-and-the-checkpoints-hut-and-boom.md](roadblocks-and-the-checkpoints-hut-and-boom.md)
 11. [the-whole-escape.md](the-whole-escape.md)
 12. [everything-else-that-is-still-flat.md](everything-else-that-is-still-flat.md)
-
-**First of all, in the assistant's order of work,** what is left of step 1: [the-guests-the-waiter-and-the-seller-move.md](the-guests-the-waiter-and-the-seller-move.md).
 
 **The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
 
