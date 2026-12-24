@@ -59,7 +59,7 @@ func _test_it_lies_between_the_barriers_from_wall_to_wall(t: TestRunner, runs_up
 	var map := _Map.new()
 	var closure := _closed(runs_up)
 	var road := _dug_up(closure, map)
-	t.check(road != null and road.street_key() == closure.street_key(), "a street between houses is dug up")
+	t.check(road != null, "a street between houses is dug up")
 	var wide := closure.mouth_rects()[0].get_area()
 	for row: int in _rows(road.tiles(), runs_up).values():
 		t.check(row == wide, "every row it takes is taken from wall to wall (%d of %d)" % [row, wide])

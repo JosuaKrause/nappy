@@ -2,9 +2,11 @@
 
 **Step 4 of the order.**
 
-**What the player gets:** the fallen tree, the crashed cars, the burst water main, the fence round works, the fallen house front, and what lies behind the barriers of a street closed by a fallen wall or a crane are each rendered from a model. The barriers with their sign and the road dug up are in the game.
+**What the player gets:** the fallen tree, the crashed cars, the burst water main, the fence round works, the fallen house front, and what lies behind the barriers of a street closed by a fallen wall or a crane are each rendered from a model. The barriers with their sign and the road dug up are in the game, and at some of the roads dug up a crew is at work.
 
 **Modelled, and putting them into the game is what is left:** the fallen tree, the fallen house front and the fallen wall behind the barriers of a shut street (pull request #2762); the crash with its people, the fence round works and the crane (pull request #2765); the burst water main (pull request #2770).
+
+**The crew at a closed road.** The player: "road construction can be randomly with and without crew" (inbox #2736 in amber-marten). The road dug up from wall to wall has none. **Read as:** the two workers of the dug-up sidewalk (`SiteCrew`), one who digs and one who looks on, stand at some of the closed roads and not at others, by chance.
 
 **Planned in other entries:** the crash goes into the game by the entry sunny-trout and step K of the entry golden-pelican, which hold the burnt-out cars too. The works fence is in the plan of the entry sandy-penguin (section 3.8), and the crane in its kit. Those are built there. The barricade of the last days is listed with the escape, which shows it too.
 

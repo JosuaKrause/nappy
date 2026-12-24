@@ -51,6 +51,7 @@ func run(t: TestRunner) -> void:
 ## A line a closed street: how much of its ground somebody can still walk on, by an alley or an archway between the two
 ## barriers, and whether the road of one closed for roadworks is dug up (`RoadDugUp`).
 func _say_what_is_open(day: PlacementProbeDay, city: int, named: String) -> void:
+	var dug_up := day.city._roads_dug_up(day.closures())
 	for closure in day.closures():
 		if closure is ParkClosure:
 			continue
@@ -59,7 +60,7 @@ func _say_what_is_open(day: PlacementProbeDay, city: int, named: String) -> void
 		for tile in ground:
 			open += 0 if day.map.is_closed(tile) else 1
 		var dug := "" if closure.kind() != RoadClosure.Kind.ROADWORKS else ", dug up" \
-				if day.map.is_dug_up(closure.street_key()) else ", not dug up"
+				if dug_up.any(func(road: RoadDugUp) -> bool: return closure.covers_tile(road.tiles()[0])) else ", not dug up"
 		print("OPEN city %d day %s %s %s %s: %d of %d%s" % [city, named, closure.street_key(), RoadClosure.display_name(closure.kind()),
 				"up" if closure.barrier_runs_across() else "across", open, ground.size(), dug])
 	_say_what_is_lost(day, city, named)

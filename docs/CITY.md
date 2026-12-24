@@ -1937,8 +1937,11 @@ closed ground to everybody and its body stops her. *(The builder's picks, open t
 
 On a street running up it lies beside the lower barrier, or the upper one where it does not fit there, and on one running
 across nearest the middle. **A street with no such place keeps its barriers and its signs and has no trench**: a street running across with an alley in it
-is one, being hardly longer than the trench. Nothing else stands on a street that is dug up (`CityMap.is_dug_up()`): `SealPlanner` puts no
-seal there, and the morning's garbage sacks are gone from under it.
+is one, being hardly longer than the trench. The morning's garbage sacks are gone from under it.
+
+**Nothing else shuts a closed street.** Its barriers do, at both ends, so `SealPlanner` puts no seal between them or at its mouth, whatever
+closed it: *"inside fully blocked streets (eg tree) restaurants etc can still spawn which is silly"* (PLAYTEST-49). The seal is drawn all the same
+and not put down, so that no other street's changes, and one fewer only adds ground she can reach from an alley.
 
 **One kind, `PARK`, closes no street.** It is the fence `ParkClosure` stands at `CityMap.
 fenced_park`'s entrances — the one used area a run ever physically closes (see "Shutting a spent
@@ -2142,8 +2145,8 @@ gatehouse day on a share of that (`ClosureDraw.GATEHOUSE_DAY_CLOSURE_SHARE`, app
 wall around the whole city. `SealPlanner` (`src/routes/seal_planner.gd`) is the
 separate pass that does that: every street off the day's tree, real and not the home's own —
 about 187 of the lattice's 264 on a typical day — carries a **seal** (a share of them from the
-gatehouse day on, and none on a street where no picture of the day stands clear of a route's end
-cell, both below), so the corridor stops being the *cheapest* way through and becomes the
+gatehouse day on, none on a street a road closure shuts, and none on one where no picture of the day stands clear of a route's end
+cell, the first and the last below), so the corridor stops being the *cheapest* way through and becomes the
 *only* free one. It is planned the same morning as the
 closures, off the same tree, and counted apart from the day's events: a seal is a fact about
 where she may walk, not a piece of the catalogue's variety.

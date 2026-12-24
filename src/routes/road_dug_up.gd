@@ -10,7 +10,7 @@ extends RefCounted
 ## nor on a pedestrian street, since what is dug up here is asphalt with its yellow line. A street with no such place keeps its
 ## barriers and is not dug up.
 ##
-## Nothing else stands on a street that is dug up (`CityMap.is_dug_up()`): it takes most of the ground between the barriers.
+## Nothing else stands between the barriers of a closed street (`SealPlanner`), so what a day places never stands in a trench.
 
 ## How far above the middle of the lower barrier the middle of a trench lies on a street running up, and how far below the upper
 ## one's where it does not fit there: beside a barrier and not half way between the two, where nobody before either would see it.
@@ -30,10 +30,8 @@ const _SLIVER := 4.0
 var _filling: StreetFilling.Picture
 var _middle: Vector2
 var _tiles: Array[Vector2i]
-var _street: Vector3i
 
-func _init(street: Vector3i, filling: StreetFilling.Picture, at: Vector2, tiles_taken: Array[Vector2i]) -> void:
-	_street = street
+func _init(filling: StreetFilling.Picture, at: Vector2, tiles_taken: Array[Vector2i]) -> void:
 	_filling = filling
 	_middle = at
 	_tiles = tiles_taken
@@ -49,16 +47,12 @@ static func in_the_street(closure: RoadClosure, map: CityMap, doors: Array[float
 		var taken := _tiles_under(filling, middle, closure, map)
 		if _is_under_a_fixture(filling, middle, map) or not _is_in_nobodys_way(taken, closure, map):
 			continue
-		var dug_up := RoadDugUp.new(closure.street_key(), filling, middle, taken)
+		var dug_up := RoadDugUp.new(filling, middle, taken)
 		if not doors.any(func(door: float) -> bool: return absf(door - middle.x) < _CLEAR_OF_A_DOOR):
 			return dug_up
 		if beside_a_door == null:
 			beside_a_door = dug_up
 	return beside_a_door
-
-## The street it lies in (`StreetNetwork.Segment.key()`).
-func street_key() -> Vector3i:
-	return _street
 
 ## What it is drawn from.
 func filling() -> StreetFilling.Picture:

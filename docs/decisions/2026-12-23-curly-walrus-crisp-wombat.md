@@ -17,6 +17,9 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
   first pictures ("also what is the black pile of rubble?", inbox #2763 in spry-hedgehog) is gone.
 - **The thought of turning back shows what she is stopped by**: the new barriers across the road with their sign, or, at the shut park, the park's own fence
   with its own sign. It showed one panel for both.
+- **Nothing but its barriers shuts a closed street.** Of a street fully blocked the player had said that "inside fully blocked streets (eg tree) restaurants etc can still spawn
+  which is silly" (PLAYTEST-49). The day's events were kept off such a street then (M100), and the seals were not: tables, a van or a dumpster stood behind the barriers, and in the new
+  trench. Now no seal stands on a closed street, whatever closed it, nor a garbage sack where the road is dug up. The seal is still drawn and not put down, so that no other street's changes.
 - **The old drawings are out**, in the archive of rejected graphics (`what-shuts-a-whole-street-2026-12-24`), with their code. `barrier_across`
   stays as the shut park's fence.
 
@@ -30,7 +33,9 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
 - **Where there is no such place the street has its barriers and signs and no trench.** A street running across is hardly longer than the
   trench, so with an alley in it it has none.
 - **A pedestrian street is never dug up**: what lies there is paving, and the pictures show asphalt with its yellow line.
-- **Nothing else stands on a street that is dug up**: no seal, and no garbage sack where it lies. Seen in the game first: tables and a van stood in the trench. The seal is drawn all the same and
-  not put down, so that no other street's changes.
 - **On a street running up, seen from above, the trench is out of view** behind the barrier and the back of its sign. It lies beside the lower
   barrier, where the player saw it, and before neither if it lay half way.
+
+**Not built.** No crew works at the road dug up. "road construction can be randomly with and without crew" (inbox #2736 in amber-marten) holds for it as for the dug-up sidewalk, whose two workers
+would stand at some of the closed roads; it is in the entry's item what-shuts-a-whole-street.
+

@@ -361,12 +361,12 @@ func _test_a_copy_taken_in_act_three_carries_the_closures_and_the_fence(t: TestR
 	var street := _a_street_tile(map)
 	var closures: Array[RoadClosure] = [RoadClosure.new(RoadClosure.Kind.ROADWORKS,
 			map.street_network().segment_containing(street))]
-	var road := RoadDugUp.new(closures[0].street_key(), StreetFilling.roadworks(closures[0].barrier_runs_across()),
+	var road := RoadDugUp.new(StreetFilling.roadworks(closures[0].barrier_runs_across()),
 			closures[0].cause_centre(map), [street] as Array[Vector2i])
 	map.close_streets(closures, [road] as Array[RoadDugUp])
 	map.set_fenced_park_state(map.fenced_park_block(), map.fenced_park_act(), Tuning.act_for_day(day))
-	t.check(map.fenced_park_block().x >= 0 and map.is_closed(street) and map.is_dug_up(closures[0].street_key()),
-			"seed %d: the act III map has a fenced park and a closed street whose road is dug up" % seed_value)
+	t.check(map.fenced_park_block().x >= 0 and map.is_closed(street),
+			"seed %d: the act III map has a fenced park and a street closed where its road is dug up" % seed_value)
 	var twin := map.copy()
 	t.check(twin.fenced_park_block() == map.fenced_park_block()
 			and twin.fenced_park_act() == map.fenced_park_act(),
