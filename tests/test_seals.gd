@@ -2052,11 +2052,16 @@ static func _doors_on(map: CityMap) -> FrontPlaces:
 
 ## **The burst water main has room for all of its ground, and stands before a house's door only where its street has no
 ## other place for it**: it ends inside its street, reaches no tree's pit, and leaves her a place before every door handed in, or, on a
-## street with no pit and no alley, every place along it is before one. With none handed in the same streets are sealed.
+## street with no pit and no alley, every place along it is before one. With none handed in the same streets are sealed, and
+## every street that has another picture has that one.
+##
+## **What takes its place is quiet where the day has a quiet one**: from day 4 on a row of burnt-out cars fits any street, so
+## no crash does, the one loud picture that shuts a street.
 func _test_the_burst_main_stands_before_no_door_where_its_street_has_room(t: TestRunner) -> void:
 	var stood := 0
 	var moved := 0
 	var elsewhere := 0
+	var gave_way := 0
 	for map in _maps:
 		var doors := _doors_on(map)
 		for day: int in [1, 5]:
@@ -2070,6 +2075,13 @@ func _test_the_burst_main_stands_before_no_door_where_its_street_has_room(t: Tes
 			var name := "seed %d day %d" % [map.city_seed(), day]
 			t.check(_sealed_segments(map, plain).keys() == _sealed_segments(map, seals).keys(),
 					"%s: the same streets are sealed with doors as with none" % name)
+			var was := _pictures_by_street(map, plain)
+			var now := _pictures_by_street(map, seals)
+			for key: Vector3i in was:
+				if was[key] != now[key]:
+					gave_way += 1
+					t.check(was[key] == "burst_water_main", "%s: only a main gives way (%s)" % [name, was[key]])
+					t.check(day < 5 or now[key] != "car_accident", "%s: and no crash takes its place" % name)
 			var before := {}
 			for body in plain:
 				if body.row_id() == "burst_water_main":
@@ -2083,13 +2095,25 @@ func _test_the_burst_main_stands_before_no_door_where_its_street_has_room(t: Tes
 				stood += 1
 				moved += int(before.get(segment.key(), body.placed_at()) != body.placed_at())
 				t.check(street.encloses(ground), "%s: the main at %s ends inside its street" % [name, body.placed_at()])
+				t.check(ground.size.y >= street.size.y - 0.01 if segment.horizontal else ground.size.x >= street.size.x - 0.01,
+						"%s: and reaches from house to house (%s of %s)" % [name, ground, street])
 				t.check(not map.fixtures().has_a_pit_under(ground), "%s: and reaches no tree's pit" % name)
 				if segment.horizontal and not _doors_before(doors, street, ground).is_empty():
 					elsewhere += 1
 					t.check(not _has_a_place_before_no_door(map, segment, doors, ground.size.x),
 							"%s: the main at %s stands before a door for want of another place" % [name, body.placed_at()])
-	t.check(stood > 20 and moved > 0 and elsewhere * 4 < stood,
-			"mains stood, some were moved and few stand before a door (%d, %d, %d)" % [stood, moved, elsewhere])
+	t.check(stood > 20 and moved > 0 and gave_way > 0 and elsewhere * 4 < stood,
+			"mains stood, some were moved, some gave way and few stand before a door (%d, %d, %d, %d)"
+			% [stood, moved, gave_way, elsewhere])
+
+## The row that seals each street of `map`, by the street: a hard seal's one, and the first of a pair's.
+static func _pictures_by_street(map: CityMap, seals: Array[EventPlan]) -> Dictionary[Vector3i, String]:
+	var found: Dictionary[Vector3i, String] = {}
+	for body in seals:
+		var segment := map.street_network().segment_containing(map.world_to_tile(body.placed_at()))
+		if segment != null and not found.has(segment.key()):
+			found[segment.key()] = body.row_id()
+	return found
 
 ## The doors of `doors` on the upper side of `street` that `ground` leaves her no place before.
 static func _doors_before(doors: FrontPlaces, street: Rect2, ground: Rect2) -> Array[float]:

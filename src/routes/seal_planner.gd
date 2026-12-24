@@ -414,9 +414,12 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 		var sited := seal_street(rows, map, segment, candidate, route, trees, emptied,
 				not spec.seals_off_the_main_road(), region)
 		if not _leaves_the_ways_in_open(map, sited, house_doors, trees, route, region):
-			for other in _others_offered(rows, map, segment, candidate, day, lined.has(key), on_a_precinct):
+			var instead_of_it := _quiet_ones(rows, _others_offered(rows, map, segment, candidate, day,
+					lined.has(key), on_a_precinct))
+			instead_of_it.append(_what_the_next_number_draws(rows, pictures, day, rng, lined.has(key), on_a_precinct))
+			for other in instead_of_it:
 				var emptied_by_it: Array[Vector2i] = []
-				if other.strength != Strength.HARD or not _has_a_site_clear_of_the_walk(rows, map, segment, other,
+				if other.id == candidate.id or other.strength != Strength.HARD or not _has_a_site_clear_of_the_walk(rows, map, segment, other,
 						trees, not spec.seals_off_the_main_road(), route, region):
 					continue
 				var instead := seal_street(rows, map, segment, other, route, trees, emptied_by_it,
@@ -1014,6 +1017,21 @@ static func _others_offered(rows: EventCatalogue, map: CityMap, segment: StreetN
 		return _widest_reach(rows, map, segment, a) < _widest_reach(rows, map, segment, b))
 	return pictures
 
+## The pictures of `offered` that shut a whole street and cost her nothing to be near, in the order they stand in.
+static func _quiet_ones(rows: EventCatalogue, offered: Array[Candidate]) -> Array[Candidate]:
+	return offered.filter(func(other: Candidate) -> bool:
+		return other.strength == Strength.HARD and other.def_ids.all(func(id: String) -> bool:
+			return not rows.by_id(id).has_a_field()))
+
+## What the day would seal such a street with next (`_pick_candidate()`), read off a copy of `rng`, so that every street
+## after it is sealed as it would have been.
+static func _what_the_next_number_draws(rows: EventCatalogue, pictures: Array[Candidate], day: int, rng: RandomNumberGenerator,
+		street_has_trees: bool, on_a_precinct: bool) -> Candidate:
+	var next := RandomNumberGenerator.new()
+	next.seed = rng.seed
+	next.state = rng.state
+	return _pick_candidate(rows, pictures, day, next, street_has_trees, on_a_precinct)
+
 ## How far the widest body of `candidate` on `segment` reaches: its blocking radius and her body's.
 static func _widest_reach(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate) -> float:
@@ -1317,9 +1335,11 @@ static func _hang_the_chutes(map: CityMap, sited: SitedSeal, windows: FrontPlace
 ## to where it does**: to the place nearest where it was sited that has room for all of its ground (`_may_stand_moved()`: no
 ## tree, no fixture, clear of both crossing streets' sidewalks) and stands before no house's door and across no alley's mouth
 ## (`_shuts_a_way_in()`). False where the street has no such place: it is moved to the nearest one with room, if there is
-## one, and `plan_day()` asks for another hard picture that leaves them open, so that it stands before a door or a mouth only
-## where every other one would too. Every other seal is as short along its street as a door is wide, stands where it was
-## sited and is not asked.
+## one, and `plan_day()` asks for another hard picture that leaves them open: the quiet ones first, the narrowest before the
+## others (`_quiet_ones()`), then the one the day would draw next (`_what_the_next_number_draws()`), so that a crash, the one
+## loud picture that shuts a street, stands in its place no more often than the day draws one. Where none of those does it
+## stands before the door or the mouth. No other seal is asked: those that shut a street in one row are as short along it as
+## a door is wide, and a soft seal's bodies leave the road open.
 static func _leaves_the_ways_in_open(map: CityMap, sited: SitedSeal, house_doors: FrontPlaces, trees: Dictionary,
 		route: RouteSource, standing: Array[EventPlan]) -> bool:
 	var bodies := sited.bodies()

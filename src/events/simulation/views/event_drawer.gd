@@ -54,9 +54,11 @@ func material_of(picture: String) -> ShaderMaterial:
 	return _atlas.material_of(StringName(picture))
 
 ## Lays on `canvas` the part of `picture` that falls inside `band` when the whole picture fills
-## `whole`, both in `canvas`'s own space: one slice's share of a wide scene.
+## `whole`, both in `canvas`'s own space: one slice's share of a wide scene. A picture that holds numbers in place of colors
+## is laid by this alone, on a canvas that wears `material_of()` it.
 func paint_band(canvas: CanvasItem, picture: String, whole: Rect2, band: Rect2) -> void:
-	var texture := EventPictures.drawn(_atlas, picture)
+	var name := StringName(picture)
+	var texture := _atlas.region_by_number(name, canvas) if _atlas.is_by_number(name) else _atlas.region(name)
 	var texels := texture.get_size() / whole.size
 	canvas.draw_texture_rect_region(texture, band,
 			Rect2((band.position - whole.position) * texels, band.size * texels))

@@ -139,13 +139,14 @@ func on_a_street(runs_up: bool, is_paved: bool) -> Loop:
 	return _loops[(1 if runs_up else 0) + (2 if is_paved else 0)]
 
 
-## The picture that stands for it. It is one of the pages by number, so nothing draws it in a badge or a thought: its row
-## has neither.
+## The picture that stands for it in a thought bubble and in a badge: the middle of the break, cut out of its pictures, in
+## its colors on the events' own page. Those lay every picture as it is on its page, and no picture of a loop is one that can
+## be laid so.
 func icon() -> String:
-	return _loops[0].picture(0)
+	return _FOLDER + "icon"
 
 
-## Every picture it is drawn from, shadows apart.
+## Every picture it is drawn from in the street, shadows apart.
 func pictures() -> Array[String]:
 	var found: Array[String] = []
 	for loop in _loops:

@@ -252,8 +252,13 @@ func _test_a_page_by_number_is_gray_and_answers_the_colors_of_its_pictures(t: Te
 	var table := AtlasTable.baked()
 	var groups: Dictionary = membership.get("groups", {})
 	var asked := 0
+	var atlas := AtlasLibrary.new()
+	var canvas := Node2D.new()
 	for group: String in groups.keys():
 		var record: Dictionary = groups[group]
+		t.check((record.members as Array).all(func(one: String) -> bool:
+			return atlas.is_by_number(AtlasLibrary.region_name_for(one)) == bool(record.get("by_number", false))),
+				"%s: the library knows which of its pictures are by number" % group)
 		if not record.get("by_number", false):
 			continue
 		asked += 1
@@ -283,6 +288,14 @@ func _test_a_page_by_number_is_gray_and_answers_the_colors_of_its_pictures(t: Te
 					others += 1
 					break
 		t.check(others == 0, "%s: every pixel of %s has its own color (%d have another)" % [group, member, others])
+		atlas.acquire(StringName(group))
+		canvas.material = atlas.material_of(name)
+		var cut := atlas.region_by_number(name, canvas)
+		t.check(cut != null and cut.region == Rect2(table.region_rect(name)) and atlas.region_by_number(name, canvas) == cut,
+				"%s: a canvas that wears its colors draws %s" % [group, member])
+		canvas.material = null
+		atlas.release(StringName(group))
+	canvas.free()
 	t.check(asked > 0, "there were pages by number to ask about (%d)" % asked)
 
 # -------------------------------------------------------------- the lifetime ---

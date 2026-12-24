@@ -154,6 +154,7 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 ## a silhouette missing from the page is an arrow that says nothing on a day the row appears.
 func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 	var checked := 0
+	var atlas := AtlasLibrary.new()
 	for def in CatalogueRows.every():
 		if def.picture() == EventDef.Look.NONE:
 			continue
@@ -168,10 +169,13 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 			pages.append(standing.page())
 		if SidewalkFilling.drawn_as(def.picture()) != null:
 			pages.append(SidewalkFilling.PAGE)
-		if StreetLoop.drawn_as(def.picture()) != null:
-			pages.append(StringName(def.id() + "_across"))
 		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"
 				% [def.id(), icon.get_file(), pages])
+		var small := EventPictures.silhouette_of(def.picture())
+		small.append_array(EventPictures.thought_picture_of(def.picture()).names())
+		for part in small:
+			t.check(not atlas.is_by_number(part), "'%s' is shown small by %s in its colors, never by a picture of numbers"
+					% [def.id(), part])
 	t.check(checked > 0, "some row offered a badge silhouette to check (%d)" % checked)
 
 ## Both dog families draw the comic pictures the player accepted *(2026-09-27, dotted-panda: "the

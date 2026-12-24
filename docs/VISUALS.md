@@ -159,7 +159,11 @@ colors and 6.2 MB by number, one byte a pixel in place of four.
   where the picture is quite clear, and in four rows below the pictures the red, the green, the blue and the clearness of each
   number. A 256th color fails the bake.
 - **`AtlasLibrary.material_of()`** answers what a canvas item has to wear to draw a picture, null for one from a page of
-  colors, and is the only place that hands out the shader, `assets/shaders/colors_by_number.gdshader`.
+  colors, and is the only place that hands out the shader, `assets/shaders/colors_by_number.gdshader`. It is also the only one that
+  hands out such a picture, by `region_by_number()`, to a canvas that wears that material: `region()` refuses it with an error, since
+  whoever lays it like any other picture shows black and white noise. The boot draws the shader once (`warm_material()`).
+- **What is shown small is never one of them.** A thought bubble and a badge lay every picture as it is on its page and filter it, so
+  the water main has a small picture of its own for those, in its colors (`StreetLoop.icon()`).
 - **The shader reads whole pixels**, whatever filter the canvas has, since a mix of two numbers is the number of some third
   color. So a page by number suits pictures drawn at their own size, and its colors keep the day's light, the dye of the canvas
   item and the draw order of any other picture.

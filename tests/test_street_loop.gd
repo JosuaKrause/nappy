@@ -7,7 +7,7 @@ const THINGS: Array[StringName] = [&"burst_water_main"]
 func run(t: TestRunner) -> void:
 	_test_every_picture_is_on_a_page_by_number_and_holds_the_middle_of_its_ground(t)
 	_test_a_round_shows_every_picture_and_begins_again(t)
-	_test_it_reaches_from_house_to_house_on_whatever_street_it_stands(t)
+	_test_it_stands_for_itself_by_a_small_picture_in_its_colors(t)
 	_test_each_kind_of_street_has_pictures_of_its_own(t)
 
 func _loops_of(thing: StringName) -> Array[StreetLoop.Loop]:
@@ -42,12 +42,15 @@ func _test_a_round_shows_every_picture_and_begins_again(t: TestRunner) -> void:
 			t.check(shown.size() == loop.pictures().size(), "a round shows every picture (%d of %d)"
 					% [shown.size(), loop.pictures().size()])
 
-func _test_it_reaches_from_house_to_house_on_whatever_street_it_stands(t: TestRunner) -> void:
+## A thought bubble and a badge lay a picture as it is on its page, where one of a loop holds no colors.
+func _test_it_stands_for_itself_by_a_small_picture_in_its_colors(t: TestRunner) -> void:
+	var table := AtlasTable.baked()
 	for thing in THINGS:
-		for wide: float in [192.0, 240.0, 288.0]:
-			for runs_up: bool in [false, true]:
-				t.check(is_equal_approx(StreetLoop.of(thing).half_extents(runs_up, wide).y * 2.0, wide),
-						"%s covers a street of %.0f px" % [thing, wide])
+		var icon := StreetLoop.of(thing).icon()
+		t.check(table.has_region(StringName(icon)) and not icon in StreetLoop.of(thing).pictures(),
+				"%s has a small picture of its own" % thing)
+		t.check(not table.has_region(StringName(AtlasLibrary.COLORS_OF % table.group_of(StringName(icon)))),
+				"%s is on a page of colors" % icon)
 
 func _test_each_kind_of_street_has_pictures_of_its_own(t: TestRunner) -> void:
 	for thing in THINGS:
