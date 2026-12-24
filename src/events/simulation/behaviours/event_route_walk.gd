@@ -21,6 +21,8 @@ var _mover: Mover
 ## What moves it aside of its route while she is in its way (`EventBump`), null for a row she does not
 ## bump into.
 var _bump: EventBump = null
+## How it goes past her at the curb (`EventCarBerth`), null for what keeps to its route's line at its own speed.
+var _berth: EventCarBerth = null
 ## What gives it a further leg at the end of its route (`WayOn`), or null for a row whose route ends
 ## where it ends.
 var _way_on: WayOn = null
@@ -68,7 +70,10 @@ func advance(delta: float) -> void:
 	var path := _figure.walks()
 	# Movement starts when the telegraph does, so an approaching siren is audible and
 	# visible while it is still far away — which is what makes the warning usable.
-	_figure.walk_on(_course.speed() * delta)
+	var walked := _course.speed() * delta if _berth == null else _berth.pace(_course.speed(), delta) * delta
+	_figure.walk_on(walked)
+	if _berth != null:
+		_berth.drives(walked)
 	var remaining := _figure.travelled()
 	# **A beat rather than a journey.** The distance covered is folded back and forth over
 	# the route, so the same walk up and down happens for ever and the end of the path is never
@@ -120,8 +125,10 @@ func advance(delta: float) -> void:
 ## that runs out leaves. Answers whether it reached the point.
 ##
 ## One she has bumped into goes as far beside its route as it has stepped (`EventBump.beside()`), and nowhere on
-## a tick it has to walk back to it.
+## a tick it has to walk back to it. A car goes as far beside it as it keeps over for her (`EventCarBerth`).
 func _keep_to(on_the_route: Vector2, delta: float) -> bool:
+	if _berth != null:
+		on_the_route += _berth.beside(_figure.heading())
 	if _bump != null:
 		var beside := _bump.beside(on_the_route, delta)
 		if beside == Vector2.INF:
@@ -147,6 +154,14 @@ func go_in_at(way_in: WayIn, holds: DoorHolds) -> void:
 ## Has it walk as far beside its route as `bump` says, told as its event is composed.
 func step_aside_by(bump: EventBump) -> void:
 	_bump = bump
+
+## Has it go past her at the curb as `berth` says, told as its car is made.
+func keep_over_by(berth: EventCarBerth) -> void:
+	_berth = berth
+
+## Where its route is beside it: where it is, for all but a car that keeps over.
+func _on_its_route() -> Vector2:
+	return _figure.place() if _berth == null else _figure.place() - _berth.beside(_figure.heading())
 
 ## Gives back the hut it stands in the line of, if any: a way out of the world is one too.
 func let_go_of_the_hut() -> void:
@@ -206,7 +221,7 @@ func _goes_on() -> bool:
 	var her: Vector2 = _where.at()
 	if her == Vector2.INF or _figure.place().distance_to(her) > Tuning.OUT_OF_SIGHT:
 		return false
-	var leg := _way_on.next_leg(_row, _figure.place(), _figure.heading(), her)
+	var leg := _way_on.next_leg(_row, _on_its_route(), _figure.heading(), her)
 	if leg.size() < 2:
 		return false
 	_figure.walk_further(leg)
@@ -227,8 +242,8 @@ func its_way(at: Vector2, sees: float, leaves_after: float) -> DrivenWay:
 		for i in range(points.size() - 2, -1, -1):
 			points.append(points[i])
 	var was := Vector2.ZERO
-	var from := at
 	var heading := _figure.heading()
+	var from := at if _berth == null else at - _berth.beside(heading)
 	for i in range(1, points.size()):
 		var leg := points[i - 1].distance_to(points[i])
 		if leg <= 0.0:
@@ -240,13 +255,19 @@ func its_way(at: Vector2, sees: float, leaves_after: float) -> DrivenWay:
 			was = along
 		if left < leg:
 			heading = along
-			way.goes_straight(from, heading, leg - maxf(left, 0.0))
+			_lay(way, from, heading, leg - maxf(left, 0.0))
 			from = points[i]
 			if way.length() >= sees:
 				return way
 		left -= leg
-	way.goes_straight(from, heading, 0.0 if _course.parks_where_it_arrives() else sees - way.length())
+	_lay(way, from, heading, 0.0 if _course.parks_where_it_arrives() else sees - way.length())
 	return way
+
+func _lay(way: DrivenWay, from: Vector2, heading: Vector2, length: float) -> void:
+	if _berth == null:
+		way.goes_straight(from, heading, length)
+	else:
+		_berth.lay(way, from, heading, length)
 
 ## The length of the whole route, in px.
 func length() -> float:

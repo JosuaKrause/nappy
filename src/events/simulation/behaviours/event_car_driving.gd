@@ -60,6 +60,10 @@ extends EventBehaviour
 ## box, the red light and what she means to its way are asked of them, and what is
 ## the event car's alone stays here, the refusal of a step past the line.
 ##
+## **It goes past somebody at the curb as the crowd's cars do** (`EventCarBerth`), one at its real size: over toward the
+## middle inside its lane by what leaves her clear (`LaneBerth.beside()`), and at the crowd's crawl where she could step into
+## its side (`WayPastHer.of()`), so it never stands there for as long as she does.
+##
 ## **It saves nothing across a stream-out**: whether it stands is decided again every step, and a
 ## car comes into the world standing, streamed back in as when it is first made.
 
@@ -100,6 +104,8 @@ var _warning := 0.0
 var _known := false
 ## When it could touch her (`VehicleTouch`), of its row's ground; null for a row with none.
 var _touch: VehicleTouch
+## How it goes past her at the curb; null for one whose picture is not at its real size yet.
+var _berth: EventCarBerth = null
 var _ahead_before := false
 var _was_leaving := false
 ## How far past the touch, in px, a car that stood for its men goes on standing while she is in its
@@ -143,6 +149,9 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, cours
 	_move = move
 	_lights = lights
 	_touch = VehicleTouch.new(row.vehicle_ground()) if row.vehicle_ground() != null else null
+	if row.drives_at_its_real_size() and route != null:
+		_berth = EventCarBerth.new()
+		route.keep_over_by(_berth)
 
 ## **Stands it for her while she is in its lane within `within` px ahead**: a car that stood for its
 ## men (`EventInvestigation`), which pulls away only once she is out of its way. `within` is the
@@ -167,7 +176,12 @@ func note_the_pose() -> void:
 	_known = _where.at() != Vector2.INF
 	_warning = short_of_its_stop(_warns_for(_where.at()), _left) if _known else 0.0
 	_ahead_before = _known and meets_her(at, _heading_was, _where.at(), _warning)
+	if _berth != null:
+		_berth.note()
+		_berth.keep(_berth_for_her(at))
 	_past_her = _asks_its_way(at)
+	if _berth != null:
+		_berth.go_at(_past_her.pace())
 	_line = _room_to_its_line(at, _heading_was)
 	_asked_at = at
 	_was_leaving = _figure.is_on_its_way_out()
@@ -208,6 +222,8 @@ func check(ends_its_route: bool) -> bool:
 			and gap_to_her(at, departing) >= minf(_was, DRIVEN_CLEARANCE) - 0.001:
 		facing = departing
 	_figure.take_back_its_step(facing, _travelled, _gait_phase)
+	if _berth != null:
+		_berth.take_back()
 	var strikes_her := into_her and on_its_route and not _standing and not turns_onto_her \
 			and not past_its_line and meets_her(at, _heading_was, _where.at(),
 					short_of_its_stop(PATROL_STRIKE_LEAD, _left))
@@ -305,11 +321,35 @@ func _asks_its_way(at: Vector2) -> WayPastHer:
 	if _touch.is_out_of_reach(at, her, sees + GiveWay.CAR_ZEBRA_WAIT_RADIUS, 0.0):
 		return WayPastHer.new()
 	var way := _route.its_way(at, sees, street + half)
-	var brakes := WayPastHer.StandsAtOnce.new(_course.speed() * WayPastHer.NOTICES_WITHIN)
+	var notices_in := _course.speed() * WayPastHer.NOTICES_WITHIN
+	var brakes := WayPastHer.StandsAtOnce.new(notices_in) if _berth == null else WayPastHer.StandsAtOnce.new(notices_in,
+			CarStrategy.CAR_ZEBRA_APPROACH_BRAKE, CarStrategy.CRAWLS_AT)
 	var answer := WayPastHer.of(way, _touch, brakes, her, _where.going(), _where.crossings())
 	if _standing:
 		answer.ask_to_set_off(way, _touch, her, _where.going(), _course.speed() * _warning)
 	return answer
+
+## How far over it keeps for her at the curb of a street its way goes along, from `at` on: the first stretch of its route
+## that is beside her says it, round a corner too, so it comes out of its turn as far over as it is to be.
+func _berth_for_her(at: Vector2) -> float:
+	if not _known or not _map.has_street_lattice() or not drives_its_route():
+		return 0.0
+	var sees := Tuning.CAR_JUNCTION_SIGHT + _map.lattice().widest_street_px()
+	if at.distance_to(_where.at()) > sees + _touch.reach() + _where.ground().reach():
+		return 0.0
+	for piece in _route.its_way(at, sees, 0.0).pieces():
+		var heading := piece.heading()
+		if maxf(absf(heading.x), absf(heading.y)) < 0.99:
+			continue
+		var up := absf(heading.y) > absf(heading.x)
+		var street := _map.lattice().streets(up)
+		var from := piece.place(0.0)
+		var lane := CrowdLanes.road_lane(street, heading.y if up else heading.x)
+		var line := CrowdLanes.lane_centre(street, street.index_at_px(from.x if up else from.y), lane)
+		var by := LaneBerth.beside(_where.ground(), _row.vehicle_ground(), street.lane(lane), up, line, from, heading, piece.length())
+		if by > 0.0:
+			return by
+	return 0.0
 
 ## What is left of the line of this step (`_line`) from where the car is now: its warning and its strike read the one
 ## answer of the pose before the step.
