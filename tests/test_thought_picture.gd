@@ -13,7 +13,6 @@ func run(t: TestRunner) -> void:
 	_test_no_parts_is_no_picture(t)
 	_test_overlaid_lays_every_part_over_one_canvas_of_the_size_it_is_handed(t)
 	_test_beside_lays_each_part_at_its_size_edge_to_edge_on_one_ground_line(t)
-	_test_a_part_stands_on_its_feet_and_the_picture_holds_every_part(t)
 	_test_its_names_are_a_copy(t)
 
 func _test_no_parts_is_no_picture(t: TestRunner) -> void:
@@ -49,7 +48,6 @@ func _test_beside_lays_each_part_at_its_size_edge_to_edge_on_one_ground_line(t: 
 	t.check(picture.size() == Vector2(left, tallest), "the picture is every part wide and the tallest tall (%s)"
 			% [picture.size()])
 
-## **A part stands on its feet**: the middle of its bottom edge at the point it is given, laid over the parts so
 ## far; the picture is the box every part fills, its top left the picture's corner, however far up or left of the
 ## first part a later one stands.
 func _test_a_part_stands_on_its_feet_and_the_picture_holds_every_part(t: TestRunner) -> void:

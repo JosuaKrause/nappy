@@ -628,7 +628,8 @@ const _MOUTH_STEP := 8.0
 ##
 ## **She meets it within the half of the street nearest the mouth**, the route's kept ground
 ## (`TutorialRoute.kept_ground()`): her middle gets no further in than that. And it ends short of the street's other
-## junction as it does of this one. What it stands in, over or against is `_has_no_room_for()`'s to say, and it
+## junction as it does of this one. On a street closed for the day it keeps off the barrier too, which stands on the first
+## tile at either end. What it stands in, over or against is `_has_no_room_for()`'s to say, and it
 ## covers no cell the walk carries, a branch along the street's far half among them.
 static func _body_in_a_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment, at_a: bool,
 		id: String, side: int, trees: Dictionary, route: RouteSource, standing: Array[EventPlan]) -> EventPlan:
@@ -637,6 +638,10 @@ static func _body_in_a_mouth(rows: EventCatalogue, map: CityMap, segment: Street
 	var axis := Vector2.RIGHT if segment.horizontal else Vector2.DOWN
 	var inward := axis if at_a else -axis
 	var long := absf(axis.dot(street.size))
+	var clear := Tuning.PLAYER_BODY_RADIUS
+	var first_tile := segment.mouth_rect(at_a).position
+	if map.is_closed(first_tile):
+		clear = absf(axis.dot(map.grid().rect_of(Rect2i(first_tile, Vector2i.ONE)).size))
 	var at := 0.0
 	while at < long:
 		at += _MOUTH_STEP
@@ -645,9 +650,9 @@ static func _body_in_a_mouth(rows: EventCatalogue, map: CityMap, segment: Street
 		var ends := [inward.dot(box.position - from), inward.dot(box.end - from)]
 		var starts: float = ends.min()
 		var stops: float = ends.max()
-		if starts > long * 0.5 + Tuning.PLAYER_BODY_RADIUS or stops > long - Tuning.PLAYER_BODY_RADIUS:
+		if starts > long * 0.5 + Tuning.PLAYER_BODY_RADIUS or stops > long - clear:
 			return null
-		if starts < Tuning.PLAYER_BODY_RADIUS or _has_no_room_for(map, body, trees, standing):
+		if starts < clear or _has_no_room_for(map, body, trees, standing):
 			continue
 		if not _reaches_a_tile(map, [body], func(tile: Vector2i) -> bool:
 				return route != null and route.carries_a_route(tile)):
@@ -1285,11 +1290,14 @@ static func _below_a_window(map: CityMap, body: EventPlan) -> EventPlan:
 	below.face(Vector2.UP)
 	return body if _has_no_front_to_lean_on(map, below) else below
 
-## Whether `body` leans on a house (`SidewalkFilling.Picture.leans_on_a_front()`) and has none at its back all along it.
+## Whether `body` leans on a house (`SidewalkFilling.Picture.leans_on_a_front()`) and has none at its back all along it, or
+## stands on a sidewalk that shows no front, so that there is no picture of it there.
 static func _has_no_front_to_lean_on(map: CityMap, body: EventPlan) -> bool:
 	if body.row().body().fills_as() == &"":
 		return false
 	var stance := BodyStance.of_plan(map, body)
+	if not SidewalkFilling.of(body.row().body().fills_as()).stands_at(stance.sidewalk_place()):
+		return true
 	if not stance.filling_picture().leans_on_a_front():
 		return false
 	var ground := stance.footprint()
@@ -1572,6 +1580,13 @@ static func _alley_mouth_plan(map: CityMap, rect: Rect2i, vertical: bool, at_sta
 		# Its front looks out of the alley, at whoever comes along the street.
 		var out := Vector2.UP if vertical else Vector2.LEFT
 		plan.face(out if at_start else -out)
+		# Begun where the alley does: what is longer than the mouth's tile goes on into the alley and not out of it.
+		var alley := map.tile_rect_to_world(mouth)
+		var ground := plan.shut_ground().box()
+		var before := alley.position - ground.position if at_start else alley.end - ground.end
+		var further := EventPlan.new(def, plan.placed_at() + (Vector2(0.0, before.y) if vertical else Vector2(before.x, 0.0)))
+		further.face(plan.faces())
+		return further
 	return plan
 
 ## The public entry point to the same alley-mouth placement, for `RegionPlanner`'s own crossing-

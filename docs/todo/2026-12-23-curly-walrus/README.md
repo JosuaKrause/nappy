@@ -29,7 +29,7 @@ priority: now
 
 **The list** of what still has the old graphics, with its pictures, what is modelled already and which entry plans what, is `docs/evidence/what-still-has-the-old-graphics-2026-12-23/README.md`.
 
-**The order** is the one the player was shown on the page of pictures (#2231), one item a step, and they said of it "go ahead" (inbox #2752 in calm-gecko). **Read as** (the assistant's reading): the order stands as shown. The last two items are not of it: they are what is left of its first step, what shuts a sidewalk, which is in the game.
+**The order** is the one the player was shown on the page of pictures (#2231), one item a step, and they said of it "go ahead" (inbox #2752 in calm-gecko). **Read as** (the assistant's reading): the order stands as shown. Its first step, what shuts a sidewalk, is in the game, with its people standing still.
 
 **Where a step's work is planned in another entry it is built there and not filed twice**: the item names the entry, holds what that entry does not, and is deleted when its step is in the game.
 
@@ -45,8 +45,8 @@ priority: now
 9. [roadblocks-and-the-checkpoints-hut-and-boom.md](roadblocks-and-the-checkpoints-hut-and-boom.md)
 10. [the-whole-escape.md](the-whole-escape.md)
 11. [everything-else-that-is-still-flat.md](everything-else-that-is-still-flat.md)
-12. [the-guests-the-waiter-and-the-seller-move.md](the-guests-the-waiter-and-the-seller-move.md)
-13. [the-market-stall-with-more-detail.md](the-market-stall-with-more-detail.md)
+
+**First of all, in the assistant's order of work:** [the-guests-the-waiter-and-the-seller-move.md](the-guests-the-waiter-and-the-seller-move.md).
 
 **The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
 

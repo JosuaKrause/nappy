@@ -194,16 +194,16 @@ const _SPREAD_LOOKS: Array[EventDef.Look] = [
 ## geometry, phase and finish checks only guard against a future unrelated writer.
 func _test_spread_classification_follows_every_look_and_copy(t: TestRunner) -> void:
 	var def := EventDraft.new("", Lattices.game()).build()
-	t.check(not def.lies_as_a_spread(), "a default invisible definition has no spread")
+	t.check(def.body().lies() != BodySpec.Lie.SPREAD, "a default invisible definition has no spread")
 	var barricade := EventDraft.new("", Lattices.game())
 	barricade.look(LookSpec.of(EventDef.Look.BARRICADE))
 	def = barricade.build()
-	t.check(not def.lies_as_a_spread(), "drawing a spread's picture does not make a row a spread by itself")
+	t.check(def.body().lies() != BodySpec.Lie.SPREAD, "drawing a spread's picture does not make a row a spread by itself")
 
 	for source in CatalogueRows.every():
 		var expected := _SPREAD_LOOKS.has(source.picture()) \
 				and source.picture() != EventDef.Look.PROTEST and source.picture() != EventDef.Look.FIREFIGHT
-		t.check(source.lies_as_a_spread() == expected,
+		t.check((source.body().lies() == BodySpec.Lie.SPREAD) == expected,
 				"catalogue row '%s' says it is a spread exactly when its picture is one" % source.id())
 
 	var stacked := Shipped.rows().by_id("barricade")
@@ -211,7 +211,7 @@ func _test_spread_classification_follows_every_look_and_copy(t: TestRunner) -> v
 	reshaped.body(stacked.body().reshaped(GroundShape.band(22.0)))
 	reshaped.field(stacked.field().holding_to(15.0).reaching(90.0))
 	def = reshaped.build()
-	t.check(def.lies_as_a_spread(),
+	t.check(def.body().lies() == BodySpec.Lie.SPREAD,
 			"changing body and field geometry leaves a barricade's spread answer true")
 
 	_test_a_copy_of_a_row_lies_as_the_row_does(t)
@@ -224,7 +224,7 @@ func _test_spread_classification_follows_every_look_and_copy(t: TestRunner) -> v
 ## made of it; the last check, the source scan, holds that no game code deep-copies a resource.
 func _test_a_copy_of_a_row_lies_as_the_row_does(t: TestRunner) -> void:
 	var barricade := Shipped.rows().by_id("barricade")
-	t.check(barricade.lies_as_a_spread(), "the barricade is a spread, so the copies below have an answer to keep")
+	t.check(barricade.body().lies() == BodySpec.Lie.SPREAD, "the barricade is a spread, so the copies below have an answer to keep")
 
 	var drafts: Array[EventDef] = []
 	for source in CatalogueRows.every():

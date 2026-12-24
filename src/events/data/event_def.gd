@@ -960,14 +960,10 @@ var _shuts_its_sidewalk := false
 ## Under 0 until it is read.
 var _off_its_tile_by := -1.0
 
-## Whether the row draws itself as a spread laid along its street's axis (`BodySpec.Lie.SPREAD`), so a
-## corner, which belongs to two streets at once, is no ground for it.
-func lies_as_a_spread() -> bool:
-	return _body.lies() == BodySpec.Lie.SPREAD
-
-## Whether no corner of a sidewalk takes it, since it is made for one street: a spread, and what fills its sidewalk.
+## Whether no corner of a sidewalk takes it, which belongs to two streets at once, since the row is made for one: a spread
+## laid along its street's axis (`BodySpec.Lie.SPREAD`), and what fills its sidewalk.
 func takes_no_corner() -> bool:
-	return lies_as_a_spread() or _body.fills_as() != &""
+	return _body.lies() == BodySpec.Lie.SPREAD or _body.fills_as() != &""
 
 ## Whether the row is people standing in ranks along their street (`BodySpec.Lie.ALONG`): the protest's
 ## placards and the firefight's two sides, a crowd as wide as the crossing it stands on.

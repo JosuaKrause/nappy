@@ -401,12 +401,12 @@ func _test_a_live_event_leaves_its_rows_spread_classification_alone(t: TestRunne
 	var instance := EventInstance.new()
 	instance.setup(def, Vector2.ZERO)
 	instance.step(EMISSION_STEP * 2.0)
-	t.check(not instance.is_telegraphing() and def.lies_as_a_spread(),
+	t.check(not instance.is_telegraphing() and def.body().lies() == BodySpec.Lie.SPREAD,
 			"crossing an instance phase leaves its definition's classification true")
 	# The way the game ends one early: a resistance step's contact completing, which runs the
 	# instance's own `_be_done()` and, for a café that has no departure speed, finishes it.
 	instance.leave_for_a_completed_task()
-	t.check(instance.is_gone() and def.lies_as_a_spread(),
+	t.check(instance.is_gone() and def.body().lies() == BodySpec.Lie.SPREAD,
 			"finishing the instance leaves the classification true")
 	instance.free()
 

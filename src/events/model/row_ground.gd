@@ -161,7 +161,7 @@ func is_a_wall_by_cost(def: EventDef) -> bool:
 ## (`_keeps_the_corner_open()`), which only a vehicle longer than any of today's does, and kept under a question of its
 ## own for the same reason as the next.
 ##
-## **Anything `EventDef.lies_as_a_spread()` is refused a corner**, kept under a question of its own so the
+## **Anything `EventDef.takes_no_corner()` is refused a corner**, kept under a question of its own so the
 ## scan stays shared with every row that has no orientation to get wrong on one: a tile whose two
 ## coordinates are both inside a street belongs to two streets at once, and there is no single
 ## street left for a spread to lie across or be centered on.

@@ -1,0 +1,20 @@
+# What shuts a sidewalk, in the running game
+
+For step 1 of the queue entry curly-walrus: the five things that fill a sidewalk from the houses to the curb, as the game
+itself puts them down and draws them.
+
+**Claim.** On day 1 of seeds 1 to 10 both sidewalks of the street straight on, where the tutorial's route turns, are shut by
+something as wide as its sidewalk; the two at a dug-up sidewalk go round in 10.8 seconds.
+**Limits.** The crowd is taken off and she is put down by the probe, so how near she stands says nothing about where a body
+stops her. Daylight alone.
+
+| Picture | What it shows |
+|---|---|
+| `where-she-is-to-turn-day-1.webp` | Seeds 1 to 10, left to right and down: the two sidewalks straight on at the route's last turn |
+| `dumpster-chute-below-a-window.webp` | Seed 5: a dumpster on the upper sidewalk, its chute hung from a window |
+| `crew-digging-street-across.webp`, `crew-digging-street-up.webp` | The site with its crew, seed 4242, one round, a picture every 50 ms |
+
+Everything at the size the game shows it at 1280 by 720. Made with `tests/probes/curly_walrus_day_one_mouths.gd` (`SEED=1` to
+`10`) and `tests/probes/curly_walrus_what_shuts_a_sidewalk.gd` (`CLIP=216 ROW=construction ONLY=upper` and `left`), at the
+commit that adds this folder's pictures, whose code is that of 3897cca9916610ae4dacb0813d2179069f4949d4, of the branch
+feature-curly-walrus-what-shuts-a-sidewalk.

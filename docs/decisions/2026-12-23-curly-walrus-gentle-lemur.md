@@ -63,5 +63,5 @@ all, most of which stand at the other end of the same street instead.
 the two. On the street the power station's door faces that is impossible at real sizes, since nothing may stand across the
 door in its middle either; the case leaves that street out, and the door has a case of its own.
 
-**Not built.** The guests, the waiter and the seller stand still: no picture of their steps is rendered. That, and a second
-model of the stall, are items of the entry.
+**Not built.** The guests, the waiter and the seller stand still: no picture of their steps is rendered. That is an item of
+the entry; the stall with more detail is an entry of its own.
