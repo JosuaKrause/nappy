@@ -33,7 +33,7 @@ class Thing:
 		side = beside
 
 var _things := {
-	"fallen_tree": Thing.new({"across-upper": 146.0, "across-lower": 66.0, "up": 78.0, "up-from-above": 100.0},
+	"fallen_tree": Thing.new({"across-upper": 146.0, "across-lower": 100.0, "up": 78.0, "up-from-above": 100.0},
 			{"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}, "fallen_tree"),
 	"burst_main": Thing.new({"across-upper": 120.0, "across-lower": 120.0, "up": 96.0, "up-from-above": 96.0},
 			{"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}, "burst_water_main"),
