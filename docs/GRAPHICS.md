@@ -733,8 +733,9 @@ stand and no collar.
   first 24 px, so that no tip of it is in her view as it is put down.
 - **What each is in play is not what its picture fills**: the sizes play reads are constants (`EventPictures.stands_as()`,
   `CHARGING_DOG_WARNS_AS`, `CHARGING_DOG_ARRIVES_AS`).
-- Their badge and thought pictures are one picture of each (`EventPictures.DOG_WALKER`, `WALKED_DOG`, `LOOSE_DOG`,
-  `CHARGING_DOG`).
+- **On a badge and in a thought** each dog is one of its own pictures, `badge.png` in its folder, cut to what is drawn on it so
+  that it is shown as large as there is room for (`EventPictures.WALKED_DOG`, `LOOSE_DOG`, `CHARGING_DOG`). The black dog's
+  has a pale line round it: the badge's ground is dark too. The walker's badge is a picture of his walk (`DOG_WALKER`).
 
 `render.py` and `pack.py` in [their record](evidence/curly-walrus-the-dogs-and-the-dog-walker-2026-12-24/README.md) make all of
 it, by `tools/render-models.sh dog-walker walked-dog loose-dog charging-dog`.

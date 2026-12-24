@@ -23,6 +23,22 @@ day's other events taken off; she is held still or walked by the probe. In the p
 game's (city 4242, day 1) and the pictures are laid into it by a probe, so nothing there is played; the crowd, the cars and the drawn street trees are taken
 off. No phone was looked at. The leash is a line drawn by code, made from the table below.
 
+## In the running game
+
+Every clip is as fast as the game, a picture every 50 ms; above or to the left it is as large as on the screen, and the rest is the same pixels three
+times as large. Seed 4242, day 1, with the game's own crowd and cars.
+
+| File in `in-game/` | What it shows |
+|---|---|
+| `dog-walker-in-game-{across,up,at-dusk}.webp` | He walks past her. Going up he turns off the sidewalk at the end, where something shuts it |
+| `loose-dog-in-game-{across,up,at-dusk}.webp` | It runs past her, the leash after it |
+| `charging-dog-in-game-across.webp`, `charging-dog-in-game-at-dusk.webp` | One that waits: she comes near, it stands up and warns, comes, and lets go of her as she runs |
+| `charging-dog-in-game-down.webp` | The same, coming down the street |
+| `badge-and-thoughts.png` | The charging dog's badge at the edge of the screen and her thoughts about the other two, three and two times as large as on the screen |
+
+The charging dog's clips by day are of 5d1499c25bdecb9fe6d521775ce6d4d47305d1b6, the rest of 4be2d2388cf8580c908d407e4b9d6f6fca4ff83a; the pictures shown are the same in both. The cuts leave out the
+roofs' tanks and pipes, which are still old drawings.
+
 ## The pictures
 
 | File | What it shows |
@@ -95,6 +111,9 @@ Together, everything rendered, cut to what is on each as the bake cuts them (`pa
 Him standing and holding against the pull, the walked dog and the loose one standing, looking round and sniffing, and every turn on the spot are rendered and left out: over
 13000 ticks of days walked neither the man nor the loose dog ever stood.
 
+**`badge.png`** in each dog's folder is one of its pictures cut to what is drawn on it, for the badge and the thought: with the empty part of the canvas
+round it the dog was shown a third smaller there. The black dog's has a pale line of one pixel round it, since it was hardly seen on the badge's dark ground.
+
 ## Made after
 
 Photographs on Wikimedia Commons, looked at and not kept: Rottweilers walking and standing, a Dobermann, a Boxer and small mongrels running, a
@@ -114,8 +133,16 @@ uv run python $here/scenes.py --from DIR --out DIR/timelines
 cp $here/street.gd tests/probes/street.gd  # taken away again afterwards
 SHOTS=DIR/shots TIMELINES=DIR/timelines godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/street.gd
 uv run python $here/sheets.py --shots DIR/shots --out $here
+
+# the game's own files, into art/illustrated/ (renders all of it first; --check compares and installs nothing)
+tools/render-models.sh dog-walker walked-dog loose-dog charging-dog
+
+# a clip of the running game
+SHOTS=DIR/game CLIP=5 MEN=dog_walker,loose_dog,waits PLACES=upper godot --path . --resolution 1280x720 --fixed-fps 60 \
+    res://tests/tests.tscn -- probes/curly_walrus_dogs_shots.gd > DIR/game/log.txt  # PLACES=right WAY=-1 is up the street, DAYLIGHT=0.12 dusk
+uv run python $here/game.py --shots DIR/game --name dog_walker-upper --out dog-walker-in-game-across.webp --cut 200 170 760 230
 ```
 
 `shapes.py` grows limbs together into one skin and makes the pictures, `dog.py` is the dog, its gaits and its breeds, `man.py` the man,
-`render.py` every picture and shadow, `pack.py` the sheets and the table, `scenes.py` who is where in each clip, `street.gd` the probe in the
-game, `sheets.py` the stills and the clips.
+`render.py` every picture and shadow, `pack.py` the sheets, the table and the game's own files, `scenes.py` who is where in each clip, `street.gd` the probe in the
+game, `sheets.py` the stills and the clips, `game.py` the clips of the running game.

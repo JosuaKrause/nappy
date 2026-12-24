@@ -79,13 +79,14 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 				_hold(toward, runs)
 				_hold("run", runs)
 			await _pass(t, 1)
-		if not is_instance_valid(thing):
-			print("SHOT %s gone at picture %d" % [id, n])
-			break
-		_clear(events, thing)
+		if is_instance_valid(thing):
+			_clear(events, thing)
 		for bubble: Node in t.get_tree().root.find_children("*", "ThoughtBubble", true, false):
 			(bubble as CanvasItem).visible = false
 		await RenderingServer.frame_post_draw
+		if not is_instance_valid(thing):
+			print("SHOT %s gone at picture %d" % [id, n])
+			break
 		var on_the_screen := Vector2i((t.get_viewport().get_canvas_transform() * thing.global_position).round())
 		var cut := Rect2i(Vector2i.ZERO, Vector2i(t.get_viewport().get_visible_rect().size))
 		if OS.get_environment("FOLLOW") != "":

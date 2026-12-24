@@ -25,6 +25,9 @@ ANCHOR = (38, 46)  # `render.py`'s
 DOWN = math.sin(math.radians(40.0))
 WAYS = ("east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east")
 FAMILIES = ("man", "walked", "loose", "charging")
+# The picture that stands for a dog on a badge and in a thought (`badge.png`), and the line round the dark one.
+BADGES = {"walked": "walk-bark_east_4", "loose": "sprint-bark_east_6", "charging": "sprint_east_6"}
+EDGE = (214, 205, 190, 255)
 FOLDERS = {"man": "dog-walker", "walked": "walked-dog", "loose": "loose-dog", "charging": "charging-dog"}
 # The poses the game shows, by the word its file carries.
 GAME = {
@@ -138,6 +141,19 @@ def main():
             print(kind, len(pictures), "pictures,", area * 4, "bytes in memory,", path.stat().st_size, "bytes as a page")
 
 
+def for_a_badge(picture, edged):
+    """The picture cut to what is drawn on it, so that a badge or a thought shows it as large as it can, and with a pale line of
+    one pixel round it for a dog too dark for the badge's own dark ground."""
+    cut = picture.crop(picture.getbbox())
+    if not edged:
+        return cut
+    made, solid = Image.new("RGBA", (cut.width + 2, cut.height + 2)), cut.getchannel("A").point(lambda a: 255 if a > 96 else 0)
+    for at in ((0, 1), (1, 0), (2, 1), (1, 2)):
+        made.paste(Image.new("RGBA", cut.size, EDGE), at, solid)
+    made.alpha_composite(cut, (1, 1))
+    return made
+
+
 def for_the_game(raw, out):
     """Every picture and shadow the game shows, a file each, and what its code has to say of them."""
     for family, words in GAME.items():
@@ -156,6 +172,8 @@ def for_the_game(raw, out):
         box = (ANCHOR[0] - half, box[1], ANCHOR[0] + half, box[3])
         for name, picture in shown.items():
             picture.crop(box).save(folder / f"{name}.png", optimize=True)
+        if family in BADGES:
+            for_a_badge(shown[BADGES[family]], family == "charging").save(folder / "badge.png", optimize=True)
         cast = box_of(dark.values())
         for name, picture in dark.items():
             picture.crop(cast).save(long / f"{FOLDERS[family]}_{name}.png", optimize=True)

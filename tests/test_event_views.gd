@@ -1732,8 +1732,8 @@ func _test_a_thought_about_the_dog_walker_shows_the_dog_alone(t: TestRunner) -> 
 	var dog: Array[StringName] = [StringName(EventPictures.WALKED_DOG)]
 	var names := EventPictures.thought_picture_of(EventDef.Look.DOG_WALKER).names()
 	t.check(names == dog, "a thought about the dog walker shows the dog alone (%s)" % [names])
-	t.check(_dog_in(ModelledFigure.walked_dog(), ModelledFigure.Pose.WALKING_BARKING).has(EventPictures.WALKED_DOG),
-			"and the dog is one of the pictures the street draws as it barks at the end of his leash")
+	t.check(EventPictures.WALKED_DOG.begins_with("illustrated/walked-dog/"),
+			"and the dog is the one at the end of his leash")
 	t.check(not names.has(StringName(EventPictures.DOG_WALKER)), "no walker is in it")
 	t.check(EventPictures.silhouette_of(EventDef.Look.DOG_WALKER).has(StringName(EventPictures.DOG_WALKER)),
 			"while the screen-edge badge still draws the walker")

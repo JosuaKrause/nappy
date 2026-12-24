@@ -3279,7 +3279,9 @@
       "consumers": [
         "src/events/simulation/views/dog_walker_look.gd",
         "src/events/simulation/views/loose_dog_look.gd",
-        "src/events/simulation/views/charging_dog_look.gd"
+        "src/events/simulation/views/charging_dog_look.gd",
+        "src/ui/danger_edge.gd",
+        "src/player/hints/thought_bubble.gd"
       ],
       "members": [
         "art/illustrated/charging-dog/alert-bark_east_0.png",
@@ -3332,6 +3334,7 @@
         "art/illustrated/charging-dog/alert_south_5.png",
         "art/illustrated/charging-dog/alert_south_6.png",
         "art/illustrated/charging-dog/alert_south_7.png",
+        "art/illustrated/charging-dog/badge.png",
         "art/illustrated/charging-dog/jog_east_0.png",
         "art/illustrated/charging-dog/jog_east_1.png",
         "art/illustrated/charging-dog/jog_east_10.png",
@@ -3642,6 +3645,7 @@
         "art/illustrated/charging-dog/sprint_south_7.png",
         "art/illustrated/charging-dog/sprint_south_8.png",
         "art/illustrated/charging-dog/sprint_south_9.png",
+        "art/illustrated/loose-dog/badge.png",
         "art/illustrated/loose-dog/sprint-bark_east_0.png",
         "art/illustrated/loose-dog/sprint-bark_east_1.png",
         "art/illustrated/loose-dog/sprint-bark_east_10.png",
@@ -3882,6 +3886,7 @@
         "art/illustrated/loose-dog/sprint_south_7.png",
         "art/illustrated/loose-dog/sprint_south_8.png",
         "art/illustrated/loose-dog/sprint_south_9.png",
+        "art/illustrated/walked-dog/badge.png",
         "art/illustrated/walked-dog/walk-bark_east_0.png",
         "art/illustrated/walked-dog/walk-bark_east_1.png",
         "art/illustrated/walked-dog/walk-bark_east_10.png",

@@ -255,6 +255,8 @@ func _test_every_picture_of_the_dogs_and_the_man_who_walks_one_is_baked(t: TestR
 		var names := {}
 		for name: String in shown.values():
 			names[name] = true
+		# What stands for a dog on a badge and in a thought.
+		names["illustrated/%s/badge" % word] = true
 		var page := ModelledFigure.DOGS_ATLAS_GROUP if word.ends_with("-dog") else ModelledFigure.ATLAS_GROUP
 		var held := BakedRegions.on(page).filter(func(name: StringName) -> bool:
 				return String(name).begins_with("illustrated/%s/" % word))

@@ -81,17 +81,19 @@ const GUARD_SHADOW_RADIUS := 9.0
 
 const BARRICADE_PILE := "events/barricade_pile"
 const CAFE_TABLE := "events/cafe_table"
-## The dog he walks, barking, and the dog that runs loose, from the side.
-const WALKED_DOG := "illustrated/walked-dog/walk-bark_east_4"
-const LOOSE_DOG := "illustrated/loose-dog/sprint-bark_east_6"
+## The dog he walks, barking, and the dog that runs loose, from the side, for a thought and a badge: one of the pictures the
+## street shows of each, cut to what is drawn on it, since the empty part of a canvas would make it small there.
+const WALKED_DOG := "illustrated/walked-dog/badge"
+const LOOSE_DOG := "illustrated/loose-dog/badge"
 const CYCLIST := "events/cyclist"
 const STALL := "events/stall"
 ## The man with the leaf blower, the tube straight ahead of him.
 const LEAF_BLOWER := "illustrated/sweeper/stand_east_10"
 const PIGEON := "events/pigeon"
 const PIGEON_DOWN := "events/pigeon_down"
-## The dog that comes at her, in its run from the side.
-const CHARGING_DOG := "illustrated/charging-dog/sprint_east_6"
+## The dog that comes at her, in its run from the side, in the same way, with a pale line round it: it is black and so is
+## the badge's ground.
+const CHARGING_DOG := "illustrated/charging-dog/badge"
 const CHATTING_MOTHER_WALKING := "events/chatting_mother_walking"
 ## Seal pictures — see `SealPlanner` and `docs/DECISIONS.md`, "Eight seal pictures".
 const FALLEN_TREE := "events/fallen_tree"
