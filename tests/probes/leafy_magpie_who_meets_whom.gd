@@ -141,7 +141,7 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 		for agent: CrowdAgent in crowd.agents():
 			if agent.lane().kind() == CrowdAgent.Kind.CAR:
 				cars.append(agent)
-				_count_a_stand(map, signals, agent, stood, found)
+				_count_a_stand(crowd, map, signals, agent, stood, found)
 				if OS.has_environment("MEET"):
 					_remember(agent, history)
 		for agent: CrowdAgent in crowd.agents():
@@ -247,7 +247,7 @@ func _why(signals: TrafficSignals, one: OnFoot, walker: CrowdAgent, car: CrowdAg
 		return "b"
 	return "d" if not signals.walk_is_open(junction) else "f"
 
-func _count_a_stand(map: CityMap, signals: TrafficSignals, car: CrowdAgent, stood: Dictionary[int, float], found: Dictionary) -> void:
+func _count_a_stand(crowd: Crowd, map: CityMap, signals: TrafficSignals, car: CrowdAgent, stood: Dictionary[int, float], found: Dictionary) -> void:
 	var id := car.get_instance_id()
 	if car.speed() >= 1.0 or car.lane().strategy().is_in_a_pocket() or car.lane().gate_hold() < INF \
 			or car.lane().gap_ahead() < 2.0 * _half(car.heading()).x + 40.0 \
@@ -257,7 +257,8 @@ func _count_a_stand(map: CityMap, signals: TrafficSignals, car: CrowdAgent, stoo
 	var paint := false
 	for px in range(0, int(AT_PAINT), 16):
 		paint = paint or map.is_crossing(map.world_to_tile(car.position + car.heading() * (_half(car.heading()).x + px)))
-	if not paint:
+	# One with no room beyond the junction waits for the queue there and not at the crosswalk.
+	if not paint or car.distance_to_junction() >= 0.0 and not crowd._can_clear_the_box(car, car.distance_to_junction()):
 		return
 	var was: float = stood.get(id, 0.0)
 	stood[id] = was + STEP
@@ -268,6 +269,14 @@ func _count_a_stand(map: CityMap, signals: TrafficSignals, car: CrowdAgent, stoo
 		print("STANDS car at %s heads %s, junction %s %.0f off, holds %.0f, room %.0f, waits for people %s, %.0f s, for her %.0f, turn %s" % [
 				car.position.round(), car.heading().snappedf(0.1), car.junction_ahead(), car.distance_to_junction(), car.lane().junction_hold(),
 				rules._room_before_people, rules.waits_for_people(), rules.has_stood_before_the_junction(), rules.past_her().room(), car.is_turning()])
+	if fmod(stood[id], 1.0) < STEP and stood[id] > 4.0 and OS.has_environment("MEET"):
+		var strategy: CarStrategy = car.lane().strategy() as CarStrategy
+		var whom := ""
+		for way: WalkOver in crowd._people._on_it.get(car.junction_ahead(), []):
+			if crowd._people._over.look(car, way) and crowd._people._is_in_the_way(car, way, way.goes()):
+				whom += " [ahead %.0f goes %.0f waited %.1f up %s]" % [way.ahead_to(crowd._people._over.across()), way.goes(), way.has_waited(), way.road_runs_up()]
+		print("  LONG %s heads %s stood %.0f turn %s free %s turns %s waits %s:%s" % [car.position.round(), car.heading().snappedf(0.1), stood[id],
+				strategy.has_its_turn(), strategy._is_free_but_for_people, car.is_turning(), strategy.waits_for_people(), whom])
 
 func _covers(car: CrowdAgent, off: Vector2) -> bool:
 	var half := _half(car.heading())
