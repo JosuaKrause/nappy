@@ -17,7 +17,8 @@ extends "res://tests/resistance_rig.gd"
 func run(t: TestRunner) -> void:
 	_test_an_unseen_mark_moves_to_the_nearest_alley_she_comes_near(t)
 	_test_a_mark_within_notice_radius_does_not_move(t)
-	_test_an_onscreen_but_far_mark_is_not_seen_and_still_relocates(t)
+	_test_an_onscreen_but_far_mark_is_not_seen_and_moves_only_out_of_her_view(t)
+	_test_a_mark_ahead_of_her_never_moves_out_of_the_picture(t)
 	_test_a_relocated_mark_never_lands_where_she_can_see_it_appear(t)
 	_test_the_siting_reads_the_days_region_off_the_streets(t)
 	_test_a_guard_never_lands_within_his_own_reach_of_her(t)
@@ -134,9 +135,10 @@ func _test_a_mark_within_notice_radius_does_not_move(t: TestRunner) -> void:
 ## a relocation needs to still offer a candidate (never a tile she can currently
 ## see, brisk-wombat's "the mark and its robber never appear in front of her"); standing
 ## at `far_alley` (beyond `NOTICE_RADIUS`, so certainly beyond the far narrower `SEEN_DISTANCE`)
-## reproduces the distance. A single frame is enough to show the old bug is gone: the old rule
-## pinned the mark on this exact frame, and the new one still relocates it.
-func _test_an_onscreen_but_far_mark_is_not_seen_and_still_relocates(t: TestRunner) -> void:
+## reproduces the distance. While any of its picture is in her view the mark stays, however far it is,
+## since nothing vanishes while she is looking at it; it is not seen for that, so the tick it is out of
+## her view moves it.
+func _test_an_onscreen_but_far_mark_is_not_seen_and_moves_only_out_of_her_view(t: TestRunner) -> void:
 	var director := _on_day_six(t)
 	var mark_at := director.contact_position()
 	# The mark's own picture on screen and nothing else: its corners are 23px from its centre,
@@ -149,10 +151,61 @@ func _test_an_onscreen_but_far_mark_is_not_seen_and_still_relocates(t: TestRunne
 	var player := _rig_player(t, _outside_the_alley_at(far_alley))
 	director.use_player(player)
 
+	for passed in ceili(ResistanceDirector.SEEN_DWELL_SECONDS * 2.0 / STEP):
+		director.tick(STEP)
+	t.check(director.contact_position() == mark_at, "far from her and on her screen, the mark stays where it is")
+	_look_at(Rect2(mark_at + Vector2(ResistanceDirector.MARK_BOX.end.x - 2.0, -20.0), Vector2(40.0, 40.0)))
+	director.tick(STEP)
+	t.check(director.contact_position() == mark_at, "and with only an edge of its picture in her view")
+	_look_at(Rect2(mark_at + Vector2(ResistanceDirector.MARK_BOX.end.x + 2.0, -20.0), Vector2(40.0, 40.0)))
 	director.tick(STEP)
 	t.check(director.contact_position().distance_to(far_alley) < 0.5,
-			"on screen but far outlasts nothing: it still relocates to the alley she has come near")
+			"it was not seen for that: out of her view it moves to the alley she has come near")
 
+	player.free()
+	director.free()
+
+## **A mark ahead of her stays in the picture however far her view leads her**: she walks at each alley's
+## mark tile from either side, from beyond the view to where a mark holds still
+## (`ResistanceDirector.NOTICE_RADIUS`), her view led as far as the game's own reach and as far as a run may
+## ask for, with the mark pinned there. Wherever it goes on a tick, none of it was in her view on that
+## tick. Both the ticks it stood in her view beyond that distance and the moves are counted, so
+## neither half is held by a walk that never met it.
+func _test_a_mark_ahead_of_her_never_moves_out_of_the_picture(t: TestRunner) -> void:
+	_build_city_in_a_new_run(t)
+	var map := _city.map()
+	var director := _director(t)
+	var player := _rig_player(t, Vector2.ZERO)
+	director.use_player(player)
+	director.set_sight(RunCity.events(_city).visible_view())
+	var far_in_view := 0
+	var moves := 0
+	var out_of_the_picture := 0
+	for tile in _through_alleys():
+		if not _is_one_in_from_a_mouth(map, tile):
+			continue
+		var mark_at := map.tile_to_world(tile)
+		for reach: float in [Tuning.CAMERA_LEAD_GROWS_ACROSS, Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST]:
+			for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+				if not director.start_recipe_task(6, _rng(6, "resistance"), 300.0, mark_at).is_empty():
+					continue
+				var lead := Stroller.lead_for(way) + way * reach
+				var off := Tuning.OUT_OF_SIGHT
+				while off > ResistanceDirector.NOTICE_RADIUS:
+					player.global_position = mark_at - way * off
+					_look_at(Rect2(player.global_position + lead - Tuning.VIEW_HALF_EXTENT,
+							Tuning.VIEW_HALF_EXTENT * 2.0))
+					var stood := director.contact_position()
+					var shows := _would_show(ResistanceDirector.MARK_BOX, stood)
+					far_in_view += int(shows)
+					director.tick(STEP)
+					if director.contact_position() != stood:
+						moves += 1
+						out_of_the_picture += int(shows)
+					off -= 16.0
+	t.check(far_in_view > 0 and moves > 0,
+			"marks stood in her view beyond that distance (%d ticks) and marks moved (%d)" % [far_in_view, moves])
+	t.check(out_of_the_picture == 0, "and none moved out of the picture (%d did)" % out_of_the_picture)
 	player.free()
 	director.free()
 

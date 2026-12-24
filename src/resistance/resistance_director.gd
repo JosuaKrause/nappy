@@ -18,9 +18,8 @@ extends Node
 ##
 ## **The mark itself needs no physics-interpolation opt-out.** `ContactPoint` follows a rider on
 ## the physics tick (correctly interpolated, like the player), and this director's own `tick()`
-## only ever relocates an unseen mark (`_move_the_mark()`) while it is beyond `NOTICE_RADIUS` —
-## which exceeds the screen's own half-diagonal, so the jump is never on screen to be drawn
-## sliding in the first place.
+## only ever relocates an unseen mark (`_move_the_mark()`) while its picture is wholly out of her
+## view, to a place out of it, so the jump is never on screen to be drawn sliding in the first place.
 
 ## How long the neighbor's walk home takes on day 10, from the moment her mark is touched: the
 ## director starts them this far from her door along the walk (`ResistanceDirector.
@@ -37,17 +36,13 @@ const TRAP_FIRST_DAY := 6
 
 ## A mark is "seen" once she has actually noticed it — see `SEEN_DISTANCE` and
 ## `SEEN_DWELL_SECONDS` for what that takes — and only then does it stop following the player.
-## Below that, moving it only when she is this far from it is what turns *"placed but never
-## on screen"* into *"placed just off screen"* rather than *"placed wherever is convenient
-## right now"*.
-##
-## The camera sits on her at zoom 2 over a 1280x720 viewport, so the visible world is
-## 640x360: 320px to the edge sideways, 180px vertically (docs/EVENTS.md, "Everything
-## arrives from off screen"). The half-diagonal — the worst case, a corner of the screen —
-## is `sqrt(320² + 180²)` ≈ 367px. 400px sits just past that, so a mark placed or re-placed
-## at this distance walks into view rather than appearing in it, the same reasoning M77 uses
-## to site every arrival off screen (docs/DECISIONS.md, M77). Smallest reading of the
-## player's own sentence, open to overturn: a single constant here is one edit to move it.
+## Below that it moves once she is further than this from it, to an alley no further than this
+## from her, so the mark she has left behind is found again where she is going. **It says how far a
+## mark lets her get before it follows, and never whether she can see it**: her view reaches further
+## than this ahead of her, so neither the place it leaves nor the one it goes to is judged by it.
+## Both are asked of the view itself (`_track_sight_and_reposition()`, `_nearest_alley_among()`).
+## Smallest reading of the player's own sentence, open to overturn: a single constant here is one
+## edit to move it.
 const NOTICE_RADIUS := 400.0
 
 ## How close she has to stand to a mark — on top of it being on screen — before it counts as
@@ -57,16 +52,12 @@ const NOTICE_RADIUS := 400.0
 ## choice", and also of the player's own second pass on this milestone: *"they should only get
 ## pinned whenever you see them (and not at the edge of the screen really)"*.
 ##
-## **Chosen below 180, the visible world's own vertical half-extent** (`NOTICE_RADIUS`'s own doc:
-## the camera at zoom 2 over a 1280x720 viewport shows 320px sideways and 180px vertically from
-## her). A circle of this radius is the shape the euclidean check actually draws, so the binding
-## constraint is the *shorter* axis: at 150, any point inside the circle is on screen on **every**
-## bearing, not merely a favourable one — the corner case a distance under the wider, 320px
-## sideways half-extent would still have let through, sitting right at the top or bottom edge with
-## little sideways offset. That makes "well inside the camera's view" a geometric guarantee rather
-## than a typical case. It is not a guarantee of being in sight: in the joystick scheme a mark down
-## and to one side within 150px can be under a corner its controls cover, which is what
-## `_sight.call(at)` below (the visible area) answers, so the dwell does not run there.
+## **Chosen below 180, the visible world's own vertical half-extent** (`Tuning.VIEW_HALF_EXTENT`), so
+## that a mark ahead of her or beside her at this distance is well inside the camera's view whichever
+## way she walks. It is no guarantee of being in sight: walking up the screen her view reaches as
+## little as 80px behind her, and in the joystick scheme a mark down and to one side can be under a
+## corner its controls cover. The visible area answers that (`_sight.sees()`), and the dwell does not
+## run where it says no.
 ## Felt, open to overturn against a played day.
 const SEEN_DISTANCE := 150.0
 
@@ -1199,9 +1190,9 @@ static func _shuffle(items: Array, rng: RandomNumberGenerator) -> void:
 		items[j] = kept
 
 ## The least a roadblock's guard may stand from its body when its band is all refused
-## (`task_guard_farthest()`): past the camera's half-width and its lead along the street from a
-## pram beside the roadblock — 320 + 46px, and his own half-width, 14px — with a tile to spare.
-const TASK_GUARD_FARTHEST_LEAST := 14.0 * Tuning.TILE_SIZE
+## (`task_guard_farthest()`): as far as nothing can be seen from a pram beside the roadblock, however far
+## her view leads her along the street, so that the ring reaches ground out of her view.
+const TASK_GUARD_FARTHEST_LEAST := Tuning.OUT_OF_SIGHT
 ## How many whole tiles past his band's edge a roadblock's guard may stand when its band is all
 ## refused (`task_guard_farthest()`): the ring a move takes while the band is in her view.
 const TASK_GUARD_RING_TILES := 3
@@ -2595,9 +2586,10 @@ func _silence_the_mast() -> void:
 		_run.add_scar(DawnMasts.SILENCED_MAST, foot)
 	_trace.note("contact", "mast %s is silenced for the rest of the run" % _mast_id)
 
-## How far from where she touched the mark the neighbor has to start, at least: off screen, so they
-## walk into view rather than appear in it — the same distance an unseen mark is kept at.
-const NEIGHBOR_CLEAR_OF_HER := NOTICE_RADIUS
+## How far from where she touched the mark the neighbor has to start, at least. That they walk into her
+## view rather than appear in it is asked of the view itself besides (`NeighborStarts`), which reaches
+## further than this ahead of her.
+const NEIGHBOR_CLEAR_OF_HER := 400.0
 ## How far either side of the walk `NEIGHBOR_WALK_HOME_SECONDS` asks for a start may be, in
 ## tiles of walk: the band a draw is made from, rather than the one ring of tiles at exactly that
 ## distance, which a closure or a park can leave empty. The walk itself is held to the same band in px, a mean
@@ -2639,7 +2631,7 @@ func _send_the_neighbor_home() -> EventInstance:
 	var def := _rows.neighbor_heading_home()
 	var door := _map.world_to_tile(_map.doorstep_world_position())
 	var wanted := _neighbor_walk_asked_for()
-	var ground := _spawn_siting.ask_of_ground()
+	var ground := _spawn_siting.ask_of_ground(EventFootprints.footprint_of(def))
 	var kept := NO_TILE
 	# The walk is laid over the sidewalks and crossings alone (`which` 0), then over every walkable
 	# tile (1). A field is kept (`_neighbor_walks`): the dawn's is the one a pass starts from, made
@@ -3500,8 +3492,9 @@ static func _live_instance(key: Variant) -> EventInstance:
 ## walks from it afterwards.
 ##
 ## While unseen, walking away from it is corrected rather than left standing where she can
-## no longer find it: if she is further than `NOTICE_RADIUS` from the mark and a reachable
-## alley tile is within `NOTICE_RADIUS` of her, the mark jumps to the nearest eligible one — the
+## no longer find it: if she is further than `NOTICE_RADIUS` from the mark, none of its picture is in
+## her view (*nothing vanishes while she is looking at it*: ahead of her the view reaches past that
+## distance) and a reachable alley tile is within `NOTICE_RADIUS` of her, the mark jumps to the nearest eligible one — the
 ## alley's own mouth, which is "on the path where the player can see it". Staying within the
 ## mark's own radius does nothing, which is the hysteresis that stops it chasing her step by
 ## step.
@@ -3541,7 +3534,8 @@ func _track_sight_and_reposition(delta: float) -> void:
 					SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, _guard_drawn, _guard.global_position)):
 		return
 	var here := _player.global_position
-	if here.distance_to(at) <= NOTICE_RADIUS:
+	if here.distance_to(at) <= NOTICE_RADIUS \
+			or not _spawn_siting.allows(SpawnSiting.Rule.DRAWING_OFF_THE_VIEW, _mark_drawn, at):
 		return
 	var nearest := _nearest_alley_within(here)
 	if nearest == Vector2.INF:

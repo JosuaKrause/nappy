@@ -906,9 +906,9 @@ const ON_HER_WAY_LOOK := 1.0
 ## recorded its scar and moved its block along its arc (`EventSpawner.create`), so the city already
 ## remembers it burning there; moving it then would mean repairing a fact, which is the one thing
 ## this repository does not do to a guarantee. `EventPlan.has_been_in_the_world()` is that line, and it
-## is drawn at the streaming radius rather than at the screen edge — which is 900px out against a view half
-## diagonal of about 367, so in practice it stops moving a good six seconds of walking before she
-## could ever have seen it.
+## is drawn at the streaming radius rather than at the screen edge — which is 900px out against a view that
+## never reaches `Tuning.OUT_OF_SIGHT` from her, about 550, so in practice it stops moving a good three
+## seconds of walking before she could ever have seen it.
 ##
 ## **Nothing is moved to satisfy the guarantee, and nothing is ever sited off the path.** When the
 ## branch ahead of her offers no legal tile of the row's own ground — she has stepped off the tree
