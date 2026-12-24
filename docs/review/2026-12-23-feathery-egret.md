@@ -1,6 +1,6 @@
 # feathery-egret — Does day 1 start smoothly now? · 2026-12-23
 
-The shot comes to rest with her door in the picture. The door opens, she comes out with the stroller and walks down to the sidewalk while the picture stands still, and the door shuts once she is clear of it. Then she is yours, and the meters and the clock come in.
+The shot comes to rest with her door in the picture. The door opens, she comes out with the stroller and walks down to the sidewalk while the picture stands still, and the door shuts just after she is clear of it. Then she is yours, and the meters and the clock come in.
 
 Play it: `tools/run.sh --seed 2 --day 1 --no-save`, and `--day 3` for a day with no shot, where play begins with the door still open behind her and it shuts as she walks off.
 

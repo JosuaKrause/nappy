@@ -1031,8 +1031,9 @@ with her still inside. **Then she walks out of it with the stroller**, seen from
 walking pace, and is never put down before it at once (inbox #2742 in amber-marten: "no getting out of the home is
 the point"). She waits behind the wall (`DoorStepOut.wait_behind()`); as long as her feet are inside, she is drawn over the house but only where the
 doorway shows her (`Stroller.come_from_behind()`, `assets/shaders/doorway.gdshader`), dark in the hall and lit by the time she is
-through. **The door shuts in the first picture in which nothing of her or the stroller is drawn over the doorway any more**
-(`Stroller.draws_over()` asked of `City.HomeDoor.doorway()`): a door somebody comes out of shuts as soon as they are out
+through. **The door shuts `DoorOpening.EMPTY_SECONDS` (0.1 s) after the first picture in which nothing of her or the stroller
+is drawn over the doorway** (`Stroller.draws_over()` asked of `City.HomeDoor.doorway()`), so the open doorway is seen empty
+behind her and then shuts behind her, never over her: a door somebody comes out of shuts as soon as they are out
 (inbox #2673), and out is what one sees, since she is drawn upright and her feet pass the door's sill well before her head
 does. Where play begins on the sidewalk (days 1 and 2) that is on her way out; where it begins just below the door (day 3
 on) she is still drawn over the doorway there, so **the door stands open behind her into play** and shuts as she steps off
@@ -1064,7 +1065,7 @@ one, by the same rule. A save of a continued day is written as she steps out, wh
 
 A day 1's first attempt (`DaySpec.opens_on_a_shot()`: day 1 alone) does not start on her. When the title is dismissed (or, for a resumed day
 1, when its brief is continued) the view cuts to the tutorial park (a new game's press under the morning fade below), rests there, follows the
-tutorial route back at one pace to her door, her door opens, she walks out of it, it shuts once she is clear of it, and once she stands on the sidewalk the view goes to her own
+tutorial route back at one pace to her door, her door opens, she walks out of it, it shuts just after she is clear of it, and once she stands on the sidewalk the view goes to her own
 camera and play begins (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
 the park's centre and the junctions the route passes back to the one it leaves the doorstep's street
 at, is `OpeningShot.line_for()`, and `OpeningShot.begin()` ends it on her own camera's view). **Every leg of it runs

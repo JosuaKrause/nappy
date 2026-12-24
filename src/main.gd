@@ -1778,7 +1778,7 @@ func _hold_the_hud_back() -> void:
 ## **Her door opens as a day that starts at it begins, and she steps out of it** (`DoorOpening`;
 ## inbox #2153 in misty-llama: "no, the door opening should happen every day."): she waits inside
 ## with the view on the spot play begins on, the game waits, the door opens and stands open for
-## `DoorOpening.OPEN_SECONDS`, she walks out of it, it shuts once nothing of her is drawn over it, and once she is where
+## `DoorOpening.OPEN_SECONDS`, she walks out of it, it shuts just after nothing of her is drawn over it, and once she is where
 ## play begins the day begins
 ## (`_on_she_steps_out_of_her_door()`). Day 1's opening shot ends in the
 ## same sequence (`OpeningShot`), so this is every other start at her door: the next day after a

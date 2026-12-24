@@ -624,7 +624,8 @@ func _drawn_frames(t: TestRunner, main: Node, done: Callable, after: int) -> Arr
 	return frames
 
 ## Each picture of a booted game as it is drawn, read after everything else in its process frame has run:
-## `[her door stands open, how far in px her feet are past the foot of its wall, the day's start is held]`.
+## `[her door stands open, how far in px her feet are past the foot of its wall, the day's start is held,
+## anything of her is drawn over the doorway]`.
 class DoorPictures extends Node:
 	var _main: Node
 	var _seen: Array[Array] = []
@@ -640,7 +641,8 @@ class DoorPictures extends Node:
 		var opening := _main.get_node_or_null("DoorOpening") as DoorOpening
 		_seen.append([door != null and door.get("picture") == City.OPEN_DOOR_TEXTURE,
 				Boot.player(_main).global_position.y - city.home_door().doorway().end.y,
-				opening != null and opening.is_holding()])
+				opening != null and opening.is_holding(),
+				Boot.player(_main).draws_over(city.home_door().doorway())])
 
 	func seen() -> Array[Array]:
 		return _seen
@@ -650,8 +652,9 @@ class DoorPictures extends Node:
 const _CLEAR_OF_THE_DOOR := Stroller.FIGURE_HEIGHT - PushingFigure.PARENT_BELOW_THE_GROUND
 
 ## **Her door is not shut while her picture still stands before it** (the player: "in the clip where she walks out
-## the door the door closes too early"): the first shut picture after an open one has her feet her own drawn
-## height past the foot of the wall, or she would be drawn over a shut door. Returns that picture's index, -1 when
+## the door the door closes too early"): before it shuts the open doorway is seen empty behind her, and the first
+## shut picture after an open one has her feet her own drawn height past the foot of the wall, or she would be
+## drawn over a shut door. Returns that picture's index, -1 when
 ## the door was never seen to shut.
 func _check_the_door_waits_for_her_picture(t: TestRunner, seen: Array[Array], start: String) -> int:
 	var opened := false
@@ -659,6 +662,9 @@ func _check_the_door_waits_for_her_picture(t: TestRunner, seen: Array[Array], st
 		if seen[i][0]:
 			opened = true
 		elif opened:
+			var before: Array = seen[i - 1]
+			t.check(before[0] and not before[3] and not seen[i][3],
+					"%s: the open doorway is seen empty behind her before the door shuts" % start)
 			t.check((seen[i][1] as float) >= _CLEAR_OF_THE_DOOR,
 					"%s: her door shuts only once her picture is past it (feet %.1f px past its foot, at least %.0f)"
 					% [start, seen[i][1], _CLEAR_OF_THE_DOOR])
@@ -1440,8 +1446,8 @@ func _test_a_skip_during_the_rise_leaves_no_cover_over_her_view(t: TestRunner) -
 	booted.free_all()
 	seat.end()
 
-## **A press while she is on her way out cuts the walk short**: she stands where play begins and her door is
-## shut, in the very next picture, since on day 1 that is clear of it.
+## **A press while she is on her way out cuts the walk short**: she stands where play begins, clear of her door on
+## day 1, and it shuts by the same rule, a moment later.
 func _test_a_press_while_she_walks_out_cuts_the_walk_short(t: TestRunner) -> void:
 	var seat := Seat.new(t)
 	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, false,
@@ -1463,8 +1469,7 @@ func _test_a_press_while_she_walks_out_cuts_the_walk_short(t: TestRunner) -> voi
 			"she is on her way through her open door (%.1f px past its foot)"
 			% (Boot.player(main).global_position.y - doorway_foot))
 	Boot.press_a_key(main)
-	for _frame in 3:
-		await t.get_tree().process_frame
+	await t.get_tree().create_timer(DoorOpening.EMPTY_SECONDS * 3.0, true).timeout
 	var last: Array = pictures.seen().back()
 	t.check(not last[0] and (last[1] as float) >= _CLEAR_OF_THE_DOOR and not last[2],
 			"cut short, she stands clear of her door, it is shut and play has begun (%.1f px past its foot)" % last[1])
