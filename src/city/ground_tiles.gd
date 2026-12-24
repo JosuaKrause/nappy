@@ -153,7 +153,10 @@ static func source_for(map: CityMap, tile: Vector2i, day: int) -> int:
 
 ## The floor of the playground in the lot anchored at block `lot`: one or the other by the city's seed, half and half.
 static func play_floor_of(map: CityMap, lot: Vector2i) -> int:
-	return PLAY_FLOORS[posmod(hash("play_floor:%d:%d:%d" % [map.city_seed(), lot.x, lot.y]), PLAY_FLOORS.size())]
+	# Drawn and not read off the hash's last bit, which is no more than the parity of the digits hashed.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("play_floor:%d:%d:%d" % [map.city_seed(), lot.x, lot.y])
+	return PLAY_FLOORS[rng.randi_range(0, PLAY_FLOORS.size() - 1)]
 
 ## Picks a cracked replacement for `source`, or leaves it alone. `source` only ever becomes
 ## `plain` (`ROAD`, `SIDEWALK` or `ALLEY`) here — a kerb is a different source and

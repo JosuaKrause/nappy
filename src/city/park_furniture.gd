@@ -37,7 +37,7 @@ const FEWEST_BENCHES := 3
 const BENCHES_PER_BLOCK := 1.5
 const MOST_BENCHES := 12
 ## How far apart benches along the paths stand where there is room, in a park of one block and in a larger one, and the least
-## that is free between any two.
+## that is free between any two, but for the last bench a park is owed, which leaves her way.
 const _APART := 90.0
 const _APART_IN_A_LARGE_PARK := 150.0
 const BETWEEN_BENCHES := 40.0
@@ -459,6 +459,7 @@ func _stand_the_benches(rng: RandomNumberGenerator) -> void:
 		_take(rng, by_a_path, wanted, apart)
 		# Whatever is still owed stands wherever a bench can.
 		_take(rng, anywhere, owed, BETWEEN_BENCHES)
+		_take(rng, anywhere, owed, _HER_WAY)
 		if _benches.size() > most.size():
 			most.assign(_benches)
 		if most.size() >= owed:

@@ -49,8 +49,10 @@ const FIXTURE_LEAST_ROWS := 4
 ## (`Tuning.COURTYARD_ARCHWAYS`, one): the city the courts are written for has two, a way in by one
 ## street and out by another.
 const FIXTURE_ARCHWAYS := 2
-## The least side of a block, in tiles, whose park has room for three benches whatever its paths are.
-const LEAST_BLOCK_FOR_THREE_BENCHES := 10
+## How deep a block is at the least, in tiles, for a park on it to have three benches, the game's own depth, and for two: on
+## shallower ones the playground, its path and what stands in the middle leave no ground for more.
+const LEAST_BLOCK_FOR_THREE_BENCHES := 12
+const LEAST_BLOCK_FOR_TWO_BENCHES := 10
 ## The least rows on blocks of 8, as a number and not the game's own (`Tuning.MIN_BUILDING_ROWS`): four rows on each
 ## side of an alley across it do not fit a block of 8.
 const LEAST_ROWS_ON_BLOCKS_OF_EIGHT := 2
@@ -364,10 +366,11 @@ func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
 ## **Every park is laid out, its playground beside a path and nothing on one** (inbox #2672 in round-heron): each has an open
 ## place its ways run to, a playground that lies along one of them with a whole side and that no path runs under
 ## (`tests/test_park_layout.gd`, `faults()`), lying on the park's own tiles off its edge, and three benches at the
-## least, two on the fixture's blocks of eight by eight, whose playground and paths leave no ground for a third (where they and the trees may stand is `tests/test_park_furniture.gd`'s). The objects the map hands out are one and the
+## least on the game's blocks, fewer on shallower ones (where they and the trees may stand is `tests/test_park_furniture.gd`'s). The objects the map hands out are one and the
 ## same each time.
 func _test_every_park_is_laid_out(t: TestRunner) -> void:
-	var fewest := 3 if minf(_lattice.block_size().x, _lattice.block_size().y) >= LEAST_BLOCK_FOR_THREE_BENCHES else 2
+	var deep := _lattice.block_size().y
+	var fewest := 3 if deep >= LEAST_BLOCK_FOR_THREE_BENCHES else 2 if deep >= LEAST_BLOCK_FOR_TWO_BENCHES else 1
 	var parks := 0
 	var wrong: Array[String] = []
 	for i in CACHED_SEEDS:
