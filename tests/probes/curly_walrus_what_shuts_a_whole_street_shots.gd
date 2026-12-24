@@ -5,10 +5,9 @@ extends RefCounted
 ##
 ## Not a suite: it draws rather than asserts. `SHOTS` is the folder the pictures go to and `PICTURES` the one the scripts of
 ## `docs/evidence/curly-walrus-what-shuts-a-whole-street-2026-12-23/` wrote. A picture is
-## `<thing>-<across-upper|across-lower|up|up-from-above>-<today|new>.png`. A fallen front and a fallen wall are taken new alone, where a house
+## `<thing>-<across-upper|across-lower|across-right|up|up-from-above>-<today|new>.png`. A fallen front and a fallen wall are taken new alone, where a house
 ## can carry the break in its roof. `ONLY` names one place, `THING` one thing, `AT` how many streets that would
-## do are passed over first, `ROW` the way the barricades stand on a street running across, `straight` or `slats`
-## in place of the zigzag, and `CLIP` how many pictures of 50 ms to take of a thing that moves, `<thing>-<place>-<number>.png`.
+## do are passed over first, and `CLIP` how many pictures of 50 ms to take of a thing that moves, `<thing>-<place>-<number>.png`.
 ##
 ##     SHOTS=<folder> PICTURES=<folder> godot --path . --resolution 1280x720 --fixed-fps 60 \
 ##             res://tests/tests.tscn -- probes/curly_walrus_what_shuts_a_whole_street_shots.gd
@@ -17,7 +16,7 @@ const Seat := preload("res://tests/seat.gd")
 const Boot := preload("res://tests/booted_main.gd")
 const SEED := 4242
 const DAY := 1
-const PLACES: Array[String] = ["across-upper", "across-lower", "up", "up-from-above"]
+const PLACES: Array[String] = ["across-upper", "across-lower", "across-right", "up", "up-from-above"]
 const TICKS_A_PICTURE := 3
 
 ## A thing: the row or the closure it is today, its pictures, and where she stands: how far from the middle of the thing along the
@@ -41,7 +40,7 @@ var _things := {
 			{"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}, "burst_water_main"),
 	"fallen_front": Thing.new({"across-upper": 128.0, "across-lower": 118.0, "up": 90.0, "up-from-above": 90.0},
 			{"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}, "collapsed_frontage"),
-	"roadworks": Thing.new({}, {"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}, "", RoadClosure.Kind.ROADWORKS),
+	"roadworks": Thing.new({}, {"across-right": -76.0, "across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}, "", RoadClosure.Kind.ROADWORKS),
 	"fallen_wall": Thing.new({}, {"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}, "", RoadClosure.Kind.RUBBLE),
 }
 
@@ -84,7 +83,7 @@ func run(t: TestRunner) -> void:
 func _take(t: TestRunner, events: EventManager, id: String, place: String) -> void:
 	var thing: Thing = _things[id]
 	var kind := "up" if place.begins_with("up") else "across"
-	if not _table.has("%s_%s" % [id, kind]):
+	if not _table.has("%s_%s" % [id, kind]) or place == "across-right" and id != "roadworks":
 		return
 	var vertical := kind == "up"
 	var junction := _junction(vertical)
@@ -105,8 +104,9 @@ func _take(t: TestRunner, events: EventManager, id: String, place: String) -> vo
 					continue
 				var from := crossing.start_px(y if vertical else x) + crossing.width_px()
 				var to := crossing.start_px((y if vertical else x) + 1)
+				var first := 70 if thing.closure < 0 else 94 if vertical else 114
 				var line := streets.start_px(x if vertical else y) + streets.width_px() * 0.5
-				for step: float in range(int(from) + (100 if thing.closure >= 0 else 70), int(to) - 70, 8):
+				for step: float in range(int(from) + first, mini(int(to) - 70, int(from) + first + 64), 8):
 					var found := _house_for(vertical, step, line)
 					if house == null and found != null and _skip == 0:
 						house = found
@@ -121,12 +121,13 @@ func _take(t: TestRunner, events: EventManager, id: String, place: String) -> vo
 	# Behind its barrier a wall lies too far from the lower end of a street running up to be seen from there, since the house's front
 	# takes that end; so she comes to it from above twice, once on either sidewalk.
 	var from_below := place == "up" and id != "fallen_wall"
-	var side := 1.0 if from_below else -1.0
+	var side := 1.0 if from_below or place == "across-right" else -1.0
 	var before: float = thing.stand.get(place, 0.0)
 	if shut != null:
 		# Before the barrier at the mouth she comes to.
 		var mouths := shut.mouth_centres(_city.map())
-		var far := absf((mouths[0].y if vertical else mouths[0].x) - middle)
+		var mouth: Vector2 = mouths[1 if side > 0.0 else 0]
+		var far := absf((mouth.y if vertical else mouth.x) - middle)
 		before = far + (48.0 if from_below else 64.0)
 	_her.reset_at(_at(vertical, middle + side * before, over + float(thing.side[place])), _at(vertical, -side, 0.0))
 	await _pass(t, 90)
@@ -156,7 +157,6 @@ func _take(t: TestRunner, events: EventManager, id: String, place: String) -> vo
 			if not there.has(node) and node is CanvasItem:
 				(node as CanvasItem).visible = false
 	var laid: Array[Sprite2D] = []
-	var row := OS.get_environment("ROW")
 	var where := _at(vertical, middle, over)
 	laid.append_array(_lay("%s_%s" % [id, kind], where))
 	if broken:
@@ -164,9 +164,9 @@ func _take(t: TestRunner, events: EventManager, id: String, place: String) -> vo
 	if shut != null:
 		for n in 2:
 			var end := shut.mouth_centres(_city.map())[n]
-			laid.append_array(_lay("barrier_%s_%s" % [kind, row if row != "" else "near" if n else "far"], end))
+			laid.append_array(_lay("barrier_%s_%s" % [kind, "near" if n else "far"], end))
 	await _pass(t, 5)
-	await _save(t, "%s-%s-%s" % [id, place, row if row != "" else "new"])
+	await _save(t, "%s-%s-%s" % [id, place, "new"])
 	for n in int(OS.get_environment("CLIP")):
 		_move("%s_%s" % [id, kind], laid, n)
 		await _pass(t, TICKS_A_PICTURE)
@@ -313,7 +313,7 @@ func _house_for(vertical: bool, along: float, over: float) -> Building:
 			found = house
 		if absf(house.global_position.y - (over - 120.0)) < 2.0 and lot.has_point(Vector2(along, over - 125.0)):
 			opposite = true
-			if absf(house.to_global(house.way_in_local_point(0.0)).x - along) < 72.0:
+			if absf(house.to_global(house.way_in_local_point(0.0)).x - along) < 60.0:
 				return null
 	if found == null or not opposite or vertical and posmod(found.look_variant(), 6) not in [1, 4]:
 		return null

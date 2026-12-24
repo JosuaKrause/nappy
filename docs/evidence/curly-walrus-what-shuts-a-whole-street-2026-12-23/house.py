@@ -15,7 +15,7 @@ import numpy as np
 import bench
 from bench import EDGE, FINE, C, Picture, Rendered, S, outlines, rgb, smaller
 from drawing import INK
-from front import BRICK, BRICK_DARK, BRICK_LIGHT, GLASS, MORTAR, PLASTER, RUBBLE, SASH, SASH_DARK, STONE, STONE_LIGHT, block, lying
+from front import BRICK, BRICK_DARK, BRICK_LIGHT, MORTAR, PLASTER, RUBBLE, block, lying
 from pieces import BOARD, BOARD_DARK, BOARD_LIGHT, IRON, beam, blend
 from street import ACROSS_WALL, SLAB, UP_WALL
 
@@ -180,7 +180,7 @@ def room(scene, chance, bite):
     else:
         x0, x1, y0, y1 = -150.0, 150.0, -ACROSS_WALL - 150, -ACROSS_WALL - 2
         scene.thing(0, 0)
-        scene.box((-150, -ACROSS_WALL, -1.0), (150, -ACROSS_WALL + 40, 0.2), SLAB)
+        scene.box((-150, -ACROSS_WALL, -1.0), (150, -ACROSS_WALL + 16.0 / S - 0.2, 0.2), SLAB)
     y = y0
     while y < y1:
         scene.thing(0.8, 0.8)
@@ -216,11 +216,11 @@ def room(scene, chance, bite):
 
 
 def spilled(scene, chance, bite, count):
-    """Bricks and plaster that fell in, thick at the broken wall and thin on the floor behind it."""
+    """Bricks and plaster that fell in, thick on the broken wall and to both sides of it, thin on the floor behind."""
     for _ in range(count):
-        a, d = chance.gauss(0, bite.half * 0.42), abs(chance.gauss(0, 15.0))
+        a, d = chance.gauss(0, bite.half * 0.42), abs(chance.gauss(0, 18.0)) - 10.0
         x, y = (UP_WALL + 4 + d, bite.at(0, 0)[1] + bite.roof * C / S * 0.55 + a / S) if bite.up else (a, -ACROSS_WALL - 4 - d)
-        z = 1.2 + max(17.0 * (1 - d / 22.0), 0.0) * max(1 - (a / (bite.half * 0.95)) ** 2, 0.0) * chance.uniform(0.6, 1.0)
+        z = 1.2 + max(17.0 * (1 - max(d, 0.0) / 22.0), 0.0) * max(1 - (a / (bite.half * 0.95)) ** 2, 0.0) * chance.uniform(0.6, 1.0)
         scene.thing(1, 0.6)
         long = chance.choice((3.4, 3.4, 1.8))
         block(scene, lying((x, y), chance.uniform(0, math.tau), chance.uniform(-0.7, 0.7), z), (-long, -1.6, 0), (long, 1.6, 2.4),

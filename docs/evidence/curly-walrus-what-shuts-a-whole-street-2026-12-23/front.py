@@ -122,9 +122,11 @@ def bank(scene, fall):
     def ground(x, y):
         return max(up((x - at[0]) / half[0], (y - at[1]) / half[1]) for at, half, up in ups)
 
-    for n in range(3100):
-        p = chance.random() ** 1.4 if n < 2500 else chance.uniform(0.0, 0.32)
+    for n in range(3600):
+        p = chance.random() ** 1.4 if n < 2500 else chance.uniform(0.0, 0.5)
         q = chance.choice((-1, 1)) * (chance.random() ** 0.75 * (64 - 34 * p) if chance.random() < 0.94 else chance.uniform(0.7, 1.35) * (64 - 24 * p))
+        if n >= 2500:  # over the foot of the bank, which would else lie bare
+            q = chance.uniform(-1, 1) * (68 - 30 * p)
         if p > 0.92 and chance.random() < 0.85:
             continue
         x, y = fall.at(p, q)

@@ -1,18 +1,19 @@
 """The barriers at the two ends of a shut street, with their sign, and the roadworks between them.
 
 The barriers are the barricades of the dug-up sidewalk (`pieces.py`), a higher one of three boards on the road, side by side from house
-wall to house wall. On a street running up they stand in a line. On one running across a line of them would be seen from its end, as a
-stroke with no stripes, so there they stand in a zigzag, each at an angle to whoever looks."""
+wall to house wall in one straight line, and behind them, on the shut side, the sign, read over them from outside."""
 
 import math
 import random
 
-from pieces import C, IRON, IRON_LIGHT, PIPE, PIPE_LIGHT, STONES, S, barricade, beam, blend, cone, flat, rock, turned
+from pieces import C, IRON, IRON_LIGHT, PIPE, PIPE_LIGHT, S, barricade, beam, blend, cone, flat, rock, turned
 from street import (
-    ACROSS_CURB, ACROSS_WALL, ASPHALT, ASPHALT_DARK, ASPHALT_LIGHT, EARTH, EARTH_DARK, EARTH_LIGHT, SLAB, SLAB_DARK, SLAB_LIGHT, UP_CURB, UP_WALL, crumbs, slab,
+    ACROSS_CURB, ACROSS_WALL, ASPHALT, ASPHALT_DARK, ASPHALT_LIGHT, EARTH, EARTH_DARK, EARTH_LIGHT, SLAB, SLAB_DARK, SLAB_LIGHT, UP_CURB, UP_WALL, crumbs, outline,
 )  # fmt: skip
 
 HIGH, LOW = 39.0, 28.0  # on the road and on a sidewalk
+ROAD_TOP, ROAD_EDGE, ROAD_BED, ROAD_LINE = "6b6666", "56514f", "a0978a", "d6a94a"  # the street's own gray, its concrete, its yellow line
+BEHIND, FOOT = 18.0, 54.0  # how far behind the barricades the sign stands, and how high the foot of its plate, which is read over them
 LETTERS = {
     "R": ("110", "101", "110", "101", "101"), "O": ("111", "101", "101", "101", "111"), "A": ("010", "101", "111", "101", "101"),
     "D": ("110", "101", "101", "101", "110"), "C": ("111", "100", "100", "100", "111"), "L": ("100", "100", "100", "100", "111"),
@@ -35,9 +36,9 @@ def sign(scene, at, turn=0.0, back=False):
 
     for u in (-9.0, 9.0):
         scene.thing(2.5, 1)
-        plate(u - 1.2, u + 1.2, 0.0, 40.0, 0.6, 2.6, IRON_LIGHT)
+        plate(u - 1.2, u + 1.2, 0.0, FOOT, 0.6, 2.6, IRON_LIGHT)
         plate(u - 1.6, u + 1.6, 0.0, 1.6, -9.0, 11.0, IRON)
-    low, high = 40.0, 40.0 + 17 * row
+    low, high = FOOT, FOOT + 17 * row
     scene.thing(4, 1)
     plate(-15.0, 15.0, low, high, 0.0, 0.8, "9aa09f" if back else "2f2c30")
     if back:
@@ -60,30 +61,15 @@ def sign(scene, at, turn=0.0, back=False):
 def barrier_up(scene, back=False):
     """Across a street running up, `back` the one at its upper end."""
     flat(scene)
-    out = 1.0 if back else -1.0
     for a, b in ((-UP_WALL + 1, -UP_CURB - 1), (UP_CURB + 1, UP_WALL - 1)):
         barricade(scene, (a, 0.0), (b, 0.0), LOW, (0.1, 0.9))
     for a, b, lamp in ((-UP_CURB + 1, -1.0, 0.08), (1.0, UP_CURB - 1, 0.92)):
         barricade(scene, (a, 0.0), (b, 0.0), HIGH, (lamp,), 3)
-    sign(scene, (0.0, out * 9.0), 0.0, back)
+    sign(scene, (0.0, -BEHIND if back else BEHIND), 0.0, back)
 
 
-def barrier_across(scene):
-    """Across a street running left to right, the same at either end."""
-    flat(scene)
-    count = 8
-    long = 2 * (ACROSS_WALL - 1.5) / count
-    for n in range(count):
-        y = -ACROSS_WALL + 1.5 + n * long
-        x = -14.0 if n % 2 else 14.0
-        road = abs(y + long / 2) < ACROSS_CURB
-        gap = 1.0
-        barricade(scene, (x, y + gap), (-x, y + long - gap), HIGH if road else LOW, (0.5,) if n % 2 else (), 3 if road else 2)
-    sign(scene, (-20.0, -22.0), math.radians(-24.0))
-
-
-def barrier_across_straight(scene):
-    """The same barricades in one straight line, as a crew sets them up: seen from its end."""
+def barrier_across(scene, right=False):
+    """Across a street running left to right, in one straight line as a crew sets it up, `right` the one at its right end."""
     flat(scene)
     count, gap = 8, 1.0
     long = 2 * (ACROSS_WALL - 1.5) / count
@@ -91,21 +77,8 @@ def barrier_across_straight(scene):
         y = -ACROSS_WALL + 1.5 + n * long
         road = abs(y + long / 2) < ACROSS_CURB
         barricade(scene, (0.0, y + gap), (0.0, y + long - gap), HIGH if road else LOW, (0.12, 0.88), 3 if road else 2)
-    sign(scene, (-20.0, -22.0), math.radians(-24.0))
-
-
-def barrier_across_slats(scene, turn=22.0, over=9.0):
-    """The same barricades one behind the other, each turned by `turn` degrees out of the row, and each reaching `over` past the next one's
-    beginning, so that nobody gets through between two."""
-    flat(scene)
-    count = 8
-    step = (2 * (ACROSS_WALL - 1.5) - over) / count
-    x = (step + over) / 2 * math.tan(math.radians(turn))
-    for n in range(count):
-        y = -ACROSS_WALL + 1.5 + n * step
-        road = abs(y + step / 2) < ACROSS_CURB
-        barricade(scene, (-x, y), (x, y + step + over), HIGH if road else LOW, (0.5,) if n % 2 else (), 3 if road else 2)
-    sign(scene, (-20.0, -22.0), math.radians(-24.0))
+    way = -1.0 if right else 1.0
+    sign(scene, (way * (BEHIND + 2.0), -22.0), math.radians(-24.0 * way))
 
 
 def ditch(scene, box, paved, seed=8, deep=22.0):
@@ -208,16 +181,57 @@ def paved_across(_x, y):
     return (ASPHALT, ASPHALT_LIGHT, ASPHALT_LIGHT) if abs(y) < ACROSS_CURB else (SLAB, SLAB_LIGHT, SLAB_DARK)
 
 
-SOIL, ROAD = (EARTH_LIGHT, EARTH_LIGHT, EARTH_DARK, "b0a591"), (ASPHALT_LIGHT, ASPHALT, ASPHALT_DARK, STONES[1])
+SOIL = (EARTH_LIGHT, EARTH_LIGHT, EARTH_DARK, "b0a591")
 
 
-def taken_up(scene, spots, color, seed):
-    """Pieces of the road's surface, stacked as the breaker left them."""
+def road_piece(scene, chance, at, half, turn, lean, toward, foot, line=False):
+    """A large flat piece of the road as it was broken out: the asphalt on its bed of concrete, both seen at its broken edge. `lean`, `toward`
+    and `foot` are `slab`'s. `line` leaves a length of the road's yellow line on it."""
+    a, b = half
+    ring = []
+    for (x0, y0), (x1, y1) in (((-a, -b), (a, -b)), ((a, -b), (a, b)), ((a, b), (-a, b)), ((-a, b), (-a, -b))):
+        for t in (0.0, 0.34, 0.68):
+            short = chance.uniform(0.86, 1.02)
+            ring.append(((x0 + (x1 - x0) * t) * short, (y0 + (y1 - y0) * t) * short))
+    ring = [turned(p, turn) for p in ring]
+    c, s = math.cos(lean), math.sin(lean)
+
+    def tip(p):
+        out, side = turned((p[0], p[1]), -toward)
+        out, up = out * c - p[2] * s, out * s + p[2] * c
+        x, y = turned((out, side), toward)
+        return x, y, up
+
+    lowest = min(tip((x, y, 0.0))[2] for x, y in ring)
+
+    def put(p):
+        return tuple(q + o for q, o in zip(tip(p), (at[0], at[1], foot - lowest), strict=True))
+
+    scene.thing(3.5, 2)
+    outline(scene, ring, 0.0, 4.4, ROAD_BED, put)
+    outline(scene, ring, 4.4, 8.4, ROAD_EDGE, put)
+    scene.thing(0, 1)
+    outline(scene, ring, 8.4, 8.6, ROAD_TOP, put)
+    if line:
+        scene.thing(0, 0)
+        strip = [turned(p, turn) for p in ((-a * 0.86, -2.8), (a * 0.86, -2.8), (a * 0.86, 2.8), (-a * 0.86, 2.8))]
+        outline(scene, strip, 8.6, 8.9, ROAD_LINE, put)
+
+
+def taken_up(scene, at, pieces, seed, loose=16):
+    """The road out of the trench, a few large pieces of it stacked and leaning. `pieces` are (x, y, half, turn, lean, toward, foot, line)
+    from the middle of the stack."""
     chance = random.Random(seed)
-    for n, (x, y) in enumerate(spots):
-        for k in range(3):
-            slab(scene, chance, (x + chance.uniform(-3, 3), y + chance.uniform(-3, 3)), (chance.uniform(9, 13), chance.uniform(8, 11)), chance.uniform(-0.5, 0.5) + n,
-                 chance.uniform(0.02, 0.22), chance.uniform(0, 6.2), chance.choice(color), 4.0, 4.2 * k, 0.45)  # fmt: skip
+    for x, y, *how in pieces:
+        road_piece(scene, chance, (at[0] + x, at[1] + y), *how)
+    crumbs(scene, chance, [(at[0] + chance.gauss(0, 26), at[1] + chance.gauss(-6, 22)) for _ in range(loose)], (ROAD_TOP, ROAD_BED, ROAD_EDGE), (1.0, 2.6))
+
+
+STACK = (
+    (0, 6, (28, 21), 0.12, 0.03, 0.0, 0.0, False), (3, 9, (24, 18), -0.22, 0.10, 0.6, 9.5, True), (-3, 13, (17, 13), 0.35, 0.16, 2.4, 22.0, False),
+    (-17, -21, (20, 15), 0.10, 0.80, math.pi / 2 + 0.15, 0.0, True), (26, -15, (16, 13), -0.3, 0.62, math.pi / 2 + 0.7, 0.0, False),
+)  # fmt: skip
+PAIR = ((0, 0, (18, 14), 0.3, 0.05, 0.0, 0.0, False), (3, -8, (15, 12), -0.2, 0.55, math.pi / 2 + 0.3, 2.0, False))
 
 
 def roadworks_up(scene):
@@ -225,8 +239,8 @@ def roadworks_up(scene):
     flat(scene, box)
     ditch(scene, box, paved_up)
     mound(scene, (-100.0, 58.0), (42.0, 32.0), 32.0, EARTH, 21, SOIL, 80)
-    mound(scene, (-18.0, 56.0), (42.0, 29.0), 22.0, ASPHALT, 5, ROAD, 110, (1.6, 5.0))
-    taken_up(scene, ((44.0, 46.0), (52.0, 72.0)), (ASPHALT_LIGHT, ASPHALT), 4)
+    taken_up(scene, (-16.0, 66.0), STACK, 5)
+    taken_up(scene, (44.0, 58.0), PAIR, 4, 5)
     pipes(scene, (106.0, 50.0), 0.12)
     for x, y in ((-122.0, -40.0), (-78.0, -42.0), (-30.0, -41.0), (18.0, -42.0), (66.0, -40.0), (114.0, -42.0)):
         cone(scene, (x, y))
@@ -238,8 +252,8 @@ def roadworks_across(scene):
     flat(scene, box)
     ditch(scene, box, paved_across)
     mound(scene, (60.0, 142.0), (34.0, 40.0), 32.0, EARTH, 21, SOIL, 80)
-    mound(scene, (62.0, 20.0), (35.0, 46.0), 22.0, ASPHALT, 5, ROAD, 110, (1.6, 5.0))
-    taken_up(scene, ((48.0, -52.0), (74.0, -46.0)), (ASPHALT_LIGHT, ASPHALT), 4)
+    taken_up(scene, (66.0, 28.0), STACK, 5)
+    taken_up(scene, (58.0, -44.0), PAIR, 4, 5)
     pipes(scene, (58.0, -134.0), math.pi / 2 + 0.06, 62.0)
     for y in (166.0, 120.0, 72.0, 24.0, -24.0, -72.0, -118.0, -160.0):
         cone(scene, (-42.0 + 3 * math.sin(y), y))
@@ -259,7 +273,6 @@ def ladder(scene, foot, head):
         scene.tube([a, b], 0.8, "e8b64a", 7)
 
 
-THINGS = {"barrier_up_near": barrier_up, "barrier_up_far": lambda scene: barrier_up(scene, True), "barrier_across_near": barrier_across,
-          "barrier_across_far": barrier_across, "barrier_across_straight": barrier_across_straight,
-          "barrier_across_slats": barrier_across_slats, "roadworks_up": roadworks_up, "roadworks_across": roadworks_across}  # fmt: skip
+THINGS = {"barrier_up_near": barrier_up, "barrier_up_far": lambda scene: barrier_up(scene, True), "barrier_across_far": barrier_across,
+          "barrier_across_near": lambda scene: barrier_across(scene, True), "roadworks_up": roadworks_up, "roadworks_across": roadworks_across}  # fmt: skip
 assert S < C and beam and crumbs

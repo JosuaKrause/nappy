@@ -13,17 +13,18 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[3]
 PAGE, INK = (38, 36, 42), (236, 232, 224)
-THINGS = {"fallen_tree": "fallen-tree", "roadworks": "barrier-and-roadworks", "burst_main": "burst-water-main"}
-# A fall and the house it came off, new alone; `came_off()` makes their sheets.
-FALLS = {"fallen_front": "the-front-and-the-house-it-fell-off", "fallen_wall": "the-wall-and-the-house-it-fell-off"}
+THINGS = {"fallen_tree": "fallen-tree", "burst_main": "burst-water-main"}
+# What is shown new alone; `alone()` makes the sheets. A fall is shown with the house it came off.
+ALONE = {"roadworks": "straight-barricades-and-the-sign-behind", "fallen_front": "the-front-and-the-house-it-fell-off", "fallen_wall": "the-wall-and-the-house-it-fell-off"}
 PLACES = {
     "across-upper": "street across, she is on the upper sidewalk",
     "across-lower": "street across, she is on the lower sidewalk",
+    "across-right": "street across, its right end",
     "up": "street up, she comes from below",
     "up-from-above": "street up, she comes from above",
 }
-CLOSE = {("fallen_front", "across"): (700, 200, 1060, 530), ("fallen_front", "up"): (540, 20, 860, 320),
-         ("fallen_wall", "across"): (700, 200, 1060, 530), ("fallen_wall", "up"): (540, 20, 860, 320)}  # fmt: skip
+CLOSE = {("roadworks", "across"): (900, 380, 1280, 720), ("roadworks", "up"): (300, 20, 700, 360), ("fallen_front", "across"): (700, 200, 1060, 530), ("fallen_front", "up"): (540, 20, 860, 320),
+         ("fallen_wall", "across"): (760, 200, 1120, 530), ("fallen_wall", "up"): (540, 440, 860, 720)}  # fmt: skip
 CUTS = {"across": (800, 720), "up": (800, 560)}
 
 
@@ -92,29 +93,29 @@ def close(pictures, thing, out, times=6):
         whole.save(out / f"{THINGS[thing]}-close-street-{way}.webp", quality=90, method=6)
 
 
-def came_off(shots, thing, out, times=3):
+def alone(shots, thing, out, times=3):
     """The new state alone, as large as on the screen, once for each sidewalk or each way she comes, and out of the same captures the broken
     house with the heap before it three times as large."""
     gap, head = 10, 26
     for way in ("across", "up"):
-        places = [place for place in PLACES if place.startswith(way)]
+        places = [place for place in PLACES if place.startswith(way) and (shots / f"{thing}-{place}-new.png").exists()]
         pictures = [Image.open(shots / f"{thing}-{place}-new.png").convert("RGB") for place in places]
         size = {"across": (900, 720), "up": (900, 560)}[way]
         sheet = Image.new("RGB", (len(places) * (size[0] + gap) - gap, size[1] + head), PAGE)
         draw = ImageDraw.Draw(sheet)
         for n, (place, picture) in enumerate(zip(places, pictures, strict=True)):
             x, y = n * (size[0] + gap), {"up-from-above": picture.height - size[1]}.get(place, 0)
-            left = {"across-upper": 380, "across-lower": 380, "up": 100, "up-from-above": picture.width - size[0]}[place]
+            left = {"across-upper": 380, "across-lower": 380, "across-right": 0, "up": 100, "up-from-above": picture.width - size[0]}[place]
             named = PLACES[place]
             if (thing, place) == ("fallen_wall", "up"):  # from below the front of the house lies between her and it
                 named, y = "street up, she comes from above on the other sidewalk", picture.height - size[1]
             draw.text((x + 6, 4), named, INK, font(15))
             sheet.paste(picture.crop((left, y, left + size[0], y + size[1])), (x, head))
-        sheet.save(out / f"{FALLS[thing]}-street-{way}.webp", quality=92, method=6)
+        sheet.save(out / f"{ALONE[thing]}-street-{way}.webp", quality=92, method=6)
         picture = pictures[places.index("across-lower" if way == "across" else "up")]
         box = CLOSE[thing, way]
         near = picture.crop(box)
-        near.resize((near.width * times, near.height * times), Image.Resampling.NEAREST).save(out / f"{FALLS[thing]}-close-street-{way}.webp", quality=88, method=6)
+        near.resize((near.width * times, near.height * times), Image.Resampling.NEAREST).save(out / f"{ALONE[thing]}-close-street-{way}.webp", quality=88, method=6)
 
 
 def clip(shots, thing, out):
@@ -127,10 +128,11 @@ def clip(shots, thing, out):
 
 
 def barriers(pictures, out, times=6):
-    """The barriers three times as large as on the screen: the near and the far one of a street running up, and one running across."""
+    """The barriers three times as large as on the screen: the lower and the upper one of a street running up, the left and the right one of a street
+    running across."""
     table = json.loads((pictures / "things.json").read_text())
-    whole = Image.new("RGBA", (470, 250), (157, 137, 112, 255))
-    for name, (x, y) in (("barrier_up_near", (148, 70)), ("barrier_up_far", (148, 190)), ("barrier_across_near", (400, 126))):
+    whole = Image.new("RGBA", (550, 280), (157, 137, 112, 255))
+    for name, (x, y) in (("barrier_up_near", (148, 90)), ("barrier_up_far", (148, 200)), ("barrier_across_far", (350, 150)), ("barrier_across_near", (480, 150))):
         shade = Image.open(pictures / f"{name}_shadow.png").convert("RGBA")
         dark = Image.new("RGBA", shade.size, (0, 0, 0, 0))
         dark.putalpha(shade.getchannel("A").point(lambda v: v * 77 // 255))
@@ -138,20 +140,7 @@ def barriers(pictures, out, times=6):
             layer = Image.new("RGBA", whole.size, (0, 0, 0, 0))
             layer.paste(part, (x - table[name][foot][0], y - table[name][foot][1]))
             whole.alpha_composite(layer)
-    whole.resize((whole.width * times, whole.height * times), Image.Resampling.NEAREST).convert("RGB").save(out / "barrier-close.webp", quality=90, method=6)
-
-
-def rows(shots, out):
-    """Three ways the barricades could stand on a street running across, beside each other, as large as on the screen."""
-    size, gap, head = (640, 720), 10, 26
-    states = (("new", "zigzag"), ("straight", "A: straight"), ("slats", "B: like slats"))
-    sheet = Image.new("RGB", (len(states) * (size[0] + gap) - gap, size[1] + head), PAGE)
-    draw = ImageDraw.Draw(sheet)
-    for n, (state, named) in enumerate(states):
-        picture = Image.open(shots / f"roadworks-across-upper-{state}.png").convert("RGB")
-        draw.text((n * (size[0] + gap) + 6, 2), named, INK, font(18))
-        sheet.paste(picture.crop((580, 0, 580 + size[0], size[1])), (n * (size[0] + gap), head))
-    sheet.save(out / "three-ways-to-set-up-the-barricades.webp", quality=92, method=6)
+    whole.resize((whole.width * times, whole.height * times), Image.Resampling.NEAREST).convert("RGB").save(out / "straight-barricades-and-the-sign-behind-close.webp", quality=90, method=6)
 
 
 def main():
@@ -159,19 +148,18 @@ def main():
     parser.add_argument("--shots", type=Path, required=True)
     parser.add_argument("--pictures", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--only", nargs="*", choices=[*THINGS, *FALLS], help="these things alone")
+    parser.add_argument("--only", nargs="*", choices=[*THINGS, *ALONE], help="these things alone")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
-    for thing in options.only or [*THINGS, *FALLS]:
-        if thing in FALLS:
-            came_off(options.shots, thing, options.out)
+    for thing in options.only or [*THINGS, *ALONE]:
+        if thing in ALONE:
+            alone(options.shots, thing, options.out)
             continue
         before_and_now(options.shots, thing, options.out)
         close(options.pictures, thing, options.out)
         clip(options.shots, thing, options.out)
     if not options.only or "roadworks" in options.only:
         barriers(options.pictures, options.out)
-        rows(options.shots, options.out)
 
 
 if __name__ == "__main__":
