@@ -607,11 +607,11 @@ static func eased(travel: UnshortenedGround, from: Vector2, heading: Vector2, sp
 	var rate := Tuning.ACCELERATION if heading != Vector2.ZERO else Tuning.FRICTION
 	return travel.seen(travel.of_seen(from).move_toward(travel.of_seen(travel.step(heading, speed)), rate * delta))
 
-## **Walking, she is drawn anew in every drawn frame**, since the engine draws her between
-## two ticks and the picture of her step goes with the ground she is drawn on
-## (`ParentFigure.show_between_ticks()`). Standing and running she changes with a tick alone.
+## **Planted (`ParentFigure.is_planted()`), she is drawn anew in every drawn frame**, since the engine draws her
+## between two ticks and the picture of her step goes with the ground she is drawn on
+## (`ParentFigure.show_between_ticks()`). Otherwise she changes with a tick alone.
 func _process(_delta: float) -> void:
-	if not ParentFigure.walks(_pace(), _runs_at(_pace())):
+	if not _figure.is_planted(_pace(), _runs_at(_pace())):
 		return
 	_figure.show_between_ticks(DrawnStep.into_the_tick(self))
 	_stand_the_shadows()
@@ -1352,7 +1352,7 @@ func gait_frame(gait: float) -> int:
 
 ## What she is drawn as this frame, the one thing `_draw()` draws from and the one thing a test
 ## reads to know what was drawn. `gait` is her speed over `Tuning.WALK_SPEED`; at or below
-## `ParentFigure.STANDS_UP_TO` she stands, whatever the phase of her stride. Walking, she is put down off her own
+## `ParentFigure.STANDS_UP_TO` she stands, whatever the phase of her stride. Planted, she is put down off her own
 ## ground by `ParentFigure.off_their_ground()`, and the stroller with her, so her hands stay on its bar.
 func pose(gait: float) -> Pose:
 	var drawn := Pose.new()

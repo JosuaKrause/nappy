@@ -10,12 +10,14 @@ extends RefCounted
 ## **A picture is the ground covered, never the time**, as it is for the crowd's walkers
 ## (`WalkerFigure`): a parent who is slowed steps slower, and one who is stopped stands.
 ##
-## **Walking, they are drawn where the picture that shows belongs** (`off_their_ground()`), so that a
+## **A planted parent is drawn where the picture that shows belongs** (`off_their_ground()`), so that a
 ## foot going sideways stays where it was put down until it lifts: *"only the 32 images going westward
-## [...] actually have her feet properly planted"* (inbox #2515). The engine draws them between two ticks,
-## and more than one picture goes by in a tick, so the picture is picked for the moment that is drawn
-## (`show_between_ticks()`, `DrawnStep`). Up and down the screen the camera shortens a step and the foot slides a little
-## (the same note: *"with vertical movement the planting requirements are less strict"*).
+## [...] actually have her feet properly planted"* (inbox #2515), *"I don't think we need to have any
+## sliding at all"* (inbox #2499). Everybody is planted walking, and whoever carries the baby running too
+## (`is_planted()`), since each cycle is the ground their own legs cover in it. The engine draws them between two
+## ticks, and more than one picture goes by in a tick, so the picture is picked for the moment that is drawn
+## (`show_between_ticks()`, `DrawnStep`). Up and down the screen the camera shortens a step and the foot slides a
+## little (inbox #2515: *"with vertical movement the planting requirements are less strict"*).
 
 ## The share of her walking speed up to which a parent is drawn standing.
 const STANDS_UP_TO := 0.05
@@ -33,6 +35,8 @@ var _folder := ""
 var _below_the_ground := 0.0
 var _walk: Stride
 var _run: Stride
+## Whether they are planted at a run as they are at a walk.
+var _plants_the_run := false
 ## How much quicker they step than the models' own legs ask, going sideways (x) and up and down the screen
 ## (y), walking.
 var _step_rate := Vector2.ONE
@@ -43,11 +47,13 @@ var _step := DrawnStep.new()
 var _cycle_ahead := Vector2.ZERO
 
 ## The father when `father` and the mother otherwise, out of `folder`, whose pictures end `below_the_ground` px
-## under the ground point, with `run` as their run.
-func _init(father: bool, folder: String, below_the_ground: float, run: Stride) -> void:
+## under the ground point, with `run` as their run, planted when `plants_the_run`: its cycle is then the ground
+## their legs cover in it.
+func _init(father: bool, folder: String, below_the_ground: float, run: Stride, plants_the_run: bool) -> void:
 	_folder = folder
 	_below_the_ground = below_the_ground
 	_run = run
+	_plants_the_run = plants_the_run
 	_walk = Stride.new(WALK_PICTURES, FATHERS_WALK_CYCLE if father else MOTHERS_WALK_CYCLE)
 
 ## Has them step `rate` times as quickly when they walk, sideways (x) and up and down the screen (y), as
@@ -72,25 +78,30 @@ func cover(moved: Vector2, runs: bool, travel: UnshortenedGround) -> void:
 		_cycle_ahead = moved / stepped
 	_step.take(stepped)
 
-## Shows the walk as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is where
+## Shows the step as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is where
 ## the engine draws a body it interpolates.
 func show_between_ticks(into_the_tick: float) -> void:
 	_step.show_between_ticks(into_the_tick)
 
-## Whether a parent at `speed`, a share of her walking speed, walks, so that what is drawn of them changes
-## from one drawn frame to the next and not only with a tick.
-static func walks(speed: float, runs: bool) -> bool:
-	return speed > STANDS_UP_TO and not runs
+## Whether a parent at `speed`, a share of her walking speed, is planted: moving at a walk, or at a run that
+## is planted. What is drawn of them then changes from one drawn frame to the next and not only with a tick.
+func is_planted(speed: float, runs: bool) -> bool:
+	return speed > STANDS_UP_TO and (_plants_the_run or not runs)
 
-## The picture of the run or of the walk that the ground covered has come to.
+## The picture of the run or of the walk that the ground covered has come to: in the frame that is drawn where
+## the gait is planted, and otherwise as of the last tick.
 func frame(runs: bool) -> int:
-	return _run.picture_at(_step.at_the_tick()) if runs else _walk.picture_at(_step.shown())
+	if not runs:
+		return _walk.picture_at(_step.shown())
+	return _run.picture_at(_step.shown() if _plants_the_run else _step.at_the_tick())
 
-## How far from where they are the parent at `speed` is drawn, and what goes with them, in px: walking, to
+## How far from where they are the parent at `speed` is drawn, and what goes with them, in px: planted, to
 ## the ground the picture shown belongs on, along the way they go and never further than half a picture's
 ## ground, and otherwise nothing.
 func off_their_ground(speed: float, runs: bool) -> Vector2:
-	return _cycle_ahead * _walk.to_its_picture(_step.shown()) if walks(speed, runs) else Vector2.ZERO
+	if not is_planted(speed, runs):
+		return Vector2.ZERO
+	return _cycle_ahead * (_run if runs else _walk).to_its_picture(_step.shown())
 
 ## Where the middle of the picture's lower edge stands from where they are, at `speed`, in px.
 func foot(speed: float, runs: bool) -> Vector2:

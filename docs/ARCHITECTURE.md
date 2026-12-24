@@ -1077,7 +1077,6 @@ art/                      the authoring pictures, behind a .gdignore: the engine
                           from here. Only tools/bake_atlases.gd reads them, with FileAccess
   tiles/                  ground tiles, 32x32 SVG
   buildings/              roof tiles, 32x32 SVG, and the power station
-  rig/                    each parent carrying the baby, per direction
   props/                  trees, the bollard, the door
   events/                 one body per EventDef.Look
   checkpoints/            the region door: hut, boom gate
@@ -1097,6 +1096,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/robber/     the robber in every pose, rendered from a Blender model
   illustrated/guard/      the guard in every pose, rendered from a Blender model
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
+  illustrated/{mother,father}-carrying/  each parent with the baby in their arms, as the escape has them, rendered from the same models
   illustrated/event-vehicles/  the police car, rendered from a Blender model in all eight directions
   illustrated/long-shadows/  the shadows the crowd's people and cars, a park's people, the policeman, the robber, the guard and the police car cast, rendered from the same models
   illustrated/burning-building/  the smoke along a burning building's wall, computed by a fire simulation

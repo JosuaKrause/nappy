@@ -4,6 +4,9 @@ extends ParentFigure
 ## of the stroller the ground they have covered comes to, where the stroller stands before
 ## the parent, and which of the two is nearer the viewer. Walking, the two are drawn off their ground together.
 ##
+## **Their run is not planted**: its cycle is no ground their legs cover, and its 8 pictures are too few to draw
+## them on each one's own ground.
+##
 ## The stroller in these pictures is one solid thing that turns with the parent, both hands where its
 ## bar is in every one of them: going south the bar is left out and they rest on the hood. The hands
 ## and the bar meet only where the two pictures show the same way and the stroller stands at that way's
@@ -35,7 +38,7 @@ const STROLLER_PLACES: Array[Vector2] = [
 var _rolled := 0.0
 
 func _init(father: bool) -> void:
-	super(father, "father" if father else "mother", PARENT_BELOW_THE_GROUND, Stride.new(RUN_PICTURES, RUN_CYCLE))
+	super(father, "father" if father else "mother", PARENT_BELOW_THE_GROUND, Stride.new(RUN_PICTURES, RUN_CYCLE), false)
 
 ## Puts the parent at the start of a step, and the wheels with them.
 ## Overrides ParentFigure.restart.

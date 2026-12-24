@@ -1,8 +1,10 @@
 extends RefCounted
 ## `CarryingFigure`: the parent with the baby in their arms, which walks as the one pushing the stroller does and has pictures
 ## of its own. No scene: it answers in names and places, and the bake is asked for the names. What every `ParentFigure` does with
-## the ground is `tests/test_pushing_figure.gd`'s.
+## the ground is `tests/test_pushing_figure.gd`'s, but for the run this one is planted in.
 
+## Her speed at a run, as a share of her walking speed.
+const RUNNING := Tuning.RUN_SPEED / Tuning.WALK_SPEED
 ## Ground that is walked as it is seen, a px up the screen a px across it.
 var _as_seen := UnshortenedGround.new(1.0)
 
@@ -10,6 +12,7 @@ func run(t: TestRunner) -> void:
 	_test_every_picture_it_names_is_baked_on_the_parents_carrying_page(t)
 	_test_it_steps_as_the_parent_pushing_does(t)
 	_test_a_cycle_of_the_run_shows_each_of_its_pictures(t)
+	_test_running_they_are_drawn_where_the_picture_belongs(t)
 	_test_the_shoes_stand_where_the_parents_pushing_do(t)
 
 func _test_every_picture_it_names_is_baked_on_the_parents_carrying_page(t: TestRunner) -> void:
@@ -58,6 +61,36 @@ func _test_a_cycle_of_the_run_shows_each_of_its_pictures(t: TestRunner) -> void:
 		for i in shown.size():
 			in_order = in_order and shown[i] == i % CarryingFigure.RUN_PICTURES
 		t.check(in_order, "one cycle of the run is each of its pictures in order (%s)" % [shown])
+
+## While one picture of the run shows, they are drawn on one place of the ground, and the next picture one picture's ground
+## further on, so that the foot in the pictures stays where it stands; and that place is never further than half a
+## picture's ground from where they are. The picture is the one of the moment drawn, between two ticks too, and a parent
+## who stands is drawn where they are.
+func _test_running_they_are_drawn_where_the_picture_belongs(t: TestRunner) -> void:
+	var a_tick := Tuning.RUN_SPEED / Engine.physics_ticks_per_second
+	for father: bool in [false, true]:
+		var a_picture := _cycle(father, true) / CarryingFigure.RUN_PICTURES
+		for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2(-1.0, 1.0).normalized()]:
+			var figure := CarryingFigure.new(father)
+			var ground := 0.0
+			var astray := 0.0
+			var furthest := 0.0
+			for _tick in 60:
+				figure.cover(way * a_tick, true, _as_seen)
+				ground += a_tick
+				for into: float in [0.0, 0.5, 1.0]:
+					figure.show_between_ticks(into)
+					var drawn := way * (ground - a_tick * (1.0 - into)) + figure.off_their_ground(RUNNING, true)
+					var pictures_gone := roundf(drawn.dot(way) / a_picture)
+					astray = maxf(astray, drawn.distance_to(way * pictures_gone * a_picture))
+					astray = maxf(astray, 0.0 if posmod(int(pictures_gone), CarryingFigure.RUN_PICTURES)
+							== figure.frame(true) else INF)
+					furthest = maxf(furthest, figure.off_their_ground(RUNNING, true).length())
+			t.check(astray < 0.01, "running %s they are on the picture's own place (%.3f px off it)" % [way, astray])
+			t.check(furthest > 0.25 * a_picture and furthest <= 0.5 * a_picture + 0.001,
+					"which is up to half a picture from where they are (%.2f px)" % furthest)
+			t.check(figure.is_planted(RUNNING, true) and figure.off_their_ground(0.0, true) == Vector2.ZERO,
+					"and nothing of it standing")
 
 ## The lowest row with anything on it of the standing pictures, measured from the ground point, is the pushing parent's in
 ## every way, so they stand on a floor, a stair and a sidewalk as they do everywhere else.
