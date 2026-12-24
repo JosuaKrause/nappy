@@ -8,7 +8,8 @@ The player, of ten seconds of traffic at a corner of the main road: "a lot of pe
 - **A car that has stood 4 s has its turn**: whoever comes to the curb after it lets it go, and it goes before the crossing cars.
 - **Only one of the two ever waits for the other**: he at the curb for a car, a car for who is on the road. A car asks nothing of who stands at a curb.
 - At the main road's lights as before (mossy-goose); over the side street beside it people go in a gap while its cars have green.
-- A car that turns stops short of the crosswalk it turns over; no car is put down in a junction with somebody on the road there.
+- A car that turns stops short of the crosswalk it turns over, and whoever is on the road stands clear of its tail as that comes round; a car that turns round in the street stops short of him too. No car is put down in a junction with somebody on the road there while there is any other place.
+- No roll puts a walker on a crosswalk; a scene may, and he is on his way over from there.
 - What a car does for her is unchanged: she is nobody in this rule.
 
 ## Measured
@@ -31,7 +32,13 @@ Her at three corners a day, 40 s each, the crowd's own tick (`tests/probes/leafy
 - The crowd's middle tick, in turn with the head before, twice on a busy machine: 14.1 and 12.6 ms before, 13.2 and 10.4 now. A walker who stands in his place is stepped every third tick, and a car is asked about people every third.
 - **Her way along the main road**, people she walks into past five junctions, city 4242, day 2, four walks each, held on her line (`tests/probes/mossy_goose_at_the_light.gd`): by the wall 39 before and 45 now, down the middle 2 and 0, by the curb 73 and 85. One walk differs from the next by 5 to 10, so what is added by the curb, three a walk past ten corners, is small beside that.
 
+**Beside those nine, five other cities** (1701, 8812, 555, 777 and 2024 on days 1, 3 and 6, three corners each, 60 s a corner, the same probe), measured before the last two mends to cars that turn. Two people driven through, both by one car that turned round before a junction and that nothing held there; its cause is mended, and that corner counts none since. Three meetings the first pass of the same corners had, each of another cause, are gone too: a recycled car put down in a junction with somebody in it (two), and the tail of a turning car.
+
+**The waits are longer there than the nine days show.** With no light the longest wait at a curb is under 24 s at 42 of the 45 corners and 36, 49 and 52 s at the other three, all near the map's western edge, where cars that turn come out of a queue one after another and each has its turn before anybody could set out. The longest a car stood first in line at a crosswalk is 18.5 s, over 10 s at 9 of the 45.
+
 ## Tried and left
+
+- **A car lets somebody go first who has stood at the curb for over 6 s.** At the worst corner his wait went from 49 to 44 s: a rule more for next to nothing.
 
 - **People at the curb who claim a turn and cars that wait for them.** Cars stood up to 32 s and people up to 60: each waited for the other, and a car creeping in a queue counted as one that comes at full speed.
 - Every car asked about people on every tick, and every walker at a curb on every tick: 3 to 4 ms more a tick on the same busy machine.
@@ -39,7 +46,7 @@ Her at three corners a day, 40 s each, the crowd's own tick (`tests/probes/leafy
 
 ## Not held by a suite
 
-That a car which turns waits for somebody on the crosswalk it turns over: every case tried in `tests/test_wait_at_the_curb.gd` had him out of its way in time with the rule taken out, too. The probe above counts it (its causes `b`, `c` and `g`).
+That a car finds another place than a held junction when all its first rolls fail; two corners of the probe (1701 day 1, 777 day 3) show it. That a car which turns waits for somebody on the crosswalk it turns over: every case tried in `tests/test_wait_at_the_curb.gd` had him out of its way in time with the rule taken out, too. The probe above counts it (its causes `b`, `c` and `g`).
 
 ## Picks, open to the player's overturn
 
