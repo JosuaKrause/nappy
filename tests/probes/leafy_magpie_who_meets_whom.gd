@@ -14,7 +14,7 @@ extends RefCounted
 ##
 ## A `MEET` line each, a `WHO` line a corner. `stand` is the longest a car stood at the head of its queue for no red light
 ## with a crosswalk within `AT_PAINT` before its nose, and `stands` how many did so for longer than `LONG`; `wait` is the
-## longest somebody on foot stood at a curb, `over` how many stepped onto a road, and `ms` the middle tick.
+## longest somebody on foot stood at a curb with no light, `red` at the main road's, `over` how many stepped onto a road, and `ms` the middle tick.
 ##
 ##     SEEDS=4242 DAYS=1 tools/test.sh probes/leafy_magpie_who_meets_whom.gd
 ##
@@ -23,7 +23,7 @@ extends RefCounted
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STEP := 1.0 / 30.0
 const AT_PAINT := 110.0
-const LONG := 15.0
+const LONG := 10.0
 const CAUSES: Array[String] = ["a", "b", "c", "d", "e", "f", "g"]
 
 class OnFoot extends RefCounted:
@@ -60,7 +60,7 @@ func run(t: TestRunner) -> void:
 				for key: String in found:
 					var was: float = all.get(key, 0.0)
 					var here: float = found[key]
-					all[key] = maxf(was, here) if key in ["stand", "wait", "ms"] else was + here
+					all[key] = maxf(was, here) if key in ["stand", "wait", "red", "ms"] else was + here
 		city.free()
 	print("WHO all: ", all)
 	t.check(true, "measured")
@@ -125,12 +125,13 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 	crowd.set_gates(city.streets().region_plan().gate_states())
 	crowd.use_focus(FakeCrowdFocus.new(her.position))
 	crowd.use_player(her)
-	var found := {"stand": 0.0, "stands": 0.0, "wait": 0.0, "over": 0.0, "ms": 0.0}
+	var found := {"stand": 0.0, "stands": 0.0, "wait": 0.0, "red": 0.0, "over": 0.0, "ms": 0.0}
 	for cause in CAUSES:
 		found[cause] = 0.0
 	var afoot: Dictionary[int, OnFoot] = {}
 	var met: Dictionary[Vector2i, bool] = {}
 	var stood: Dictionary[int, float] = {}
+	var history: Dictionary[int, Array] = {}
 	var took: Array[float] = []
 	for tick in ceili(seconds / STEP):
 		var began := Time.get_ticks_usec()
@@ -141,6 +142,8 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 			if agent.lane().kind() == CrowdAgent.Kind.CAR:
 				cars.append(agent)
 				_count_a_stand(map, signals, agent, stood, found)
+				if OS.has_environment("MEET"):
+					_remember(agent, history)
 		for agent: CrowdAgent in crowd.agents():
 			if agent.lane().kind() != CrowdAgent.Kind.WALKER:
 				continue
@@ -155,8 +158,14 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 			one.was_at = agent.position
 			var on_a_road := Tile.is_road(map.tile_at(map.world_to_tile(agent.position)))
 			one.stood = one.stood + STEP if still and not on_a_road and agent.visible else 0.0
-			found["wait"] = maxf(found["wait"] as float, one.stood)
-			if OS.has_environment("MEET") and one.stood >= 20.0 and one.stood < 20.0 + STEP:
+			if one.stood > 0.0:
+				var street := agent.lane().corridor_index()
+				var ahead_of := GiveWay.box_index(map.lattice().cross_streets(agent.travelling_vertically()),
+						agent.lane().position_along(), agent.lane().direction())
+				var lit := signals.is_signalled(Vector2i(street, ahead_of) if agent.travelling_vertically() else Vector2i(ahead_of, street))
+				var kind_of := "red" if lit else "wait"
+				found[kind_of] = maxf(found[kind_of] as float, one.stood)
+			if OS.has_environment("MEET") and one.stood >= 12.0 and one.stood < 12.0 + STEP:
 				_say_why_he_stands(agent, signals)
 			if not on_a_road:
 				one.is_on_the_road = false
@@ -186,6 +195,9 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 					print("MEET %d day %d %s %.1f s %s at %s: walks %s %.0f, car at %s heads %s %.0f turns %s, junction %s" % [city_seed, day, which,
 							tick * STEP, why, agent.position.round(), agent.velocity().round(), agent.speed(), car.position.round(),
 							car.heading().snappedf(0.01), car.speed(), car.is_turning(), junction])
+					var at: WaitAtTheCurb = (agent.lane().strategy() as WalkerStrategy)._at_the_curb
+					print("   he: out %s way %s ahead %.0f; the car's last ticks: %s" % [at._set_out, at._way != null, at._to_the_curb(agent.lane().position_along()),
+							" | ".join(history[car.get_instance_id()] as Array)])
 	took.sort()
 	found["ms"] = took[floori(took.size() * 0.5)]
 	print("WHO %d day %d %s %s: %s" % [city_seed, day, which, at, found])
@@ -193,13 +205,24 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 	her.free()
 	return found
 
+## What each car did in its last ticks, for a `MEET` line.
+func _remember(car: CrowdAgent, history: Dictionary[int, Array]) -> void:
+	var rules: CarStrategy = car.lane().strategy() as CarStrategy
+	if not history.has(car.get_instance_id()):
+		history[car.get_instance_id()] = []
+	var last := history[car.get_instance_id()]
+	last.append("%s v%.0f off%.0f J%s room%.0f w%s" % [car.position.round(), car.speed(), car.distance_to_junction(), car.junction_ahead(),
+			rules._room_before_people, rules.waits_for_people()])
+	if last.size() > 24:
+		last.pop_front()
+
 func _say_why_he_stands(walker: CrowdAgent, signals: TrafficSignals) -> void:
 	var at: WaitAtTheCurb = (walker.lane().strategy() as WalkerStrategy)._at_the_curb
 	var way := at._way
 	var blockers := ""
 	if way != null:
 		for car: CrowdAgent in at._gap._at.get(way.junction(), []):
-			if at._gap._over.look(car, way) and not at._gap._leaves_the_way(car, way, false) or at._gap._turns_round_on_it(car, way):
+			if at._gap._over.look(car, way) and not at._gap._leaves_the_way(car, way, at._gap._is_the_cars_right(way)) or at._gap._turns_round_on_it(car, way):
 				blockers += " [car %s v %.0f off %.0f stood %.0f turn %s waits %s]" % [car.position.round(), car.speed(), car.distance_to_junction(),
 						car.lane().strategy().has_waited_for_people(), car.is_turning(), car.lane().strategy().waits_for_people()]
 	print("WAITS walker at %s up %s dir %.0f, place %d, settled %s, before him %s, aside %.1f, claims %s, lit %s, out %s stands %s goes %.1f yields %.1f asks %d blocked %d ahead %.1f red %s:%s" % [walker.position.round(),

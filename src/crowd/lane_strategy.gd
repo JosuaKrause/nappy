@@ -375,10 +375,19 @@ func way_past(_her: HerOnTheStreet) -> WayPastHer:
 func be_told_of_the_people(_room: float, _waits_before_the_junction: bool) -> void:
 	pass
 
+## Whether nothing but people keeps it out of the junction ahead: told once a tick to a car that comes to one.
+func be_free_but_for_people(_is_free: bool) -> void:
+	pass
+
+## Whether it has its turn: it has stood its time for people of the crowd, and nothing else keeps it there. Whoever comes to
+## the curb lets it go.
+func has_its_turn() -> bool:
+	return false
+
 ## Whether it waits before the junction for somebody of the crowd.
 func waits_for_people() -> bool:
 	return false
 
-## Seconds a car has stood for people of the crowd.
+## Seconds a car has stood for people of the crowd at the junction it is at.
 func has_waited_for_people() -> float:
 	return 0.0

@@ -4,14 +4,20 @@ extends RefCounted
 ## the player: "as long as they time their crossing to not get hit", inbox #2693 in azure-sparrow). The one answer for every
 ## crossing: the main road's and a side street's, with a light and without.
 ##
-## Read off what each car already says of itself: where it is, the way it will drive (`CarOverALine`), how fast it is and will
-## be again (`LaneMover.Lane.cruise_speed()`). A car that comes is taken to come at its own speed at once, so a gap is never
-## longer than it looks. **One that stands before the junction is no hindrance**: it looks at who is on the road before it
-## goes (`PeopleOnTheRoad`), unless it has waited its time for people and has its turn. At a red light it is taken to start
-## the moment it turns green.
+## **Where no light gives the cars the right, whoever is on foot goes first**: a car that comes and can still stop calmly before
+## the junction is no hindrance, moving or standing, since it stops for whoever is on the road (`PeopleOnTheRoad`). So the ones
+## at the curb go over together. **Only a car that has its turn is let go** (`LaneStrategy.has_its_turn()`), and not by
+## somebody who has waited longer than it has.
+##
+## Any other car is reckoned with: where it is, the way it will drive (`CarOverALine`), how fast it is and will be again
+## (`LaneMover.Lane.cruise_speed()`). It is taken to come at its own speed at once, so a gap is never longer than it looks,
+## and one that stands at a red light to start the moment it turns green.
 
 ## Within how much of the time he takes to come to its lane a car has to be past, to be counted as past.
 const PASSES_WITHIN := 0.8
+## How long somebody stands at the main road's curb in the blackout before the cars let him over, in seconds: with no light
+## the main road's cars have the right (`TrafficSignals`), and nobody stands for good.
+const A_WALKER_WAITS := 5.0
 
 var _car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 var _over := CarOverALine.new()
@@ -32,15 +38,26 @@ func refresh() -> void:
 	_is_gathered = false
 
 ## Whether somebody who walks `way` from where he is, at his own pace, meets no car.
-func is_there(way: WalkOver, on_red: bool) -> bool:
+func is_there(way: WalkOver) -> bool:
 	if way.pace() <= 0.0:
 		return false
 	if not _is_gathered:
 		_gather()
+	var is_theirs := _is_the_cars_right(way)
 	for car: CrowdAgent in _at.get(way.junction(), []):
-		if _over.look(car, way) and not _leaves_the_way(car, way, on_red) or _turns_round_on_it(car, way):
+		if _over.look(car, way) and not _leaves_the_way(car, way, is_theirs) or _turns_round_on_it(car, way):
 			return false
 	return true
+
+## Whether the cars on the road he walks over go before him: by their light, or by the main road's when it is dark.
+func _is_the_cars_right(way: WalkOver) -> bool:
+	if _signals == null:
+		return false
+	if not way.road_runs_up():
+		return _signals.is_signalled(way.junction()) and _signals.green_for(way.junction(), false)
+	if _signals.is_signalled(way.junction()):
+		return not _signals.walk_is_open(way.junction())
+	return _signals.has_lights(way.junction()) and way.has_waited() <= A_WALKER_WAITS
 
 func _gather() -> void:
 	_is_gathered = true
@@ -57,7 +74,7 @@ func _put(car: CrowdAgent, junction: Vector2i) -> void:
 		_at[junction] = []
 	_at[junction].append(car)
 
-func _leaves_the_way(car: CrowdAgent, way: WalkOver, on_red: bool) -> bool:
+func _leaves_the_way(car: CrowdAgent, way: WalkOver, is_theirs: bool) -> bool:
 	var ahead := way.ahead_to(_over.across())
 	if ahead + _over.half_strip() < 0.0:
 		return true
@@ -66,11 +83,17 @@ func _leaves_the_way(car: CrowdAgent, way: WalkOver, on_red: bool) -> bool:
 	var before := car.distance_to_junction()
 	var lane := car.lane()
 	var comes_after := maxf(0.0, _over.room()) / maxf(speed, lane.cruise_speed())
-	if not moves and before >= 0.0 and car.junction_ahead() == way.junction():
-		if on_red:
-			comes_after += _signals.seconds_until_green(way.junction(), lane.is_vertical())
-		elif lane.strategy().has_waited_for_people() <= maxf(PeopleOnTheRoad.A_CAR_WAITS, way.has_waited()):
+	if car.junction_ahead() == way.junction() and not lane.is_in_the_arc() \
+			and before >= speed * speed / (2.0 * CarStrategy.CAR_ZEBRA_APPROACH_BRAKE):
+		if is_theirs:
+			if _signals.is_signalled(way.junction()):
+				comes_after += _signals.seconds_until_green(way.junction(), lane.is_vertical())
+		elif not lane.strategy().has_its_turn() or lane.strategy().has_waited_for_people() <= way.has_waited():
 			return true
+	# One that stands short of his line behind another that stands beyond it cannot come.
+	if not moves and _over.room() >= 0.0 and lane.turn() == null and not VehicleTouch.moves(lane.leader_speed()) \
+			and lane.gap_ahead() - _car.least_gap(lane.is_vertical()) < _over.clears():
+		return true
 	if comes_after > (ahead + _over.half_strip()) / way.pace():
 		return true
 	# It is over the crosswalk before he comes to its lane: at the speed it has, with nothing on the way it would brake for,

@@ -193,7 +193,6 @@ func advance(delta: float, may_steer: bool, at_his_pace: bool) -> void:
 			_way.waits_for(delta)
 	if (_stands or _place != CurbPlaces.NONE) and _way == null and not is_red:
 		_way = WalkOver.new(_mover, ground, road)
-		_people.waits(_way)
 	if not may_steer:
 		_settled = false
 	if _stands and _settled and _aside_left <= 0.0 and _place != CurbPlaces.NONE:
@@ -231,7 +230,7 @@ func advance(delta: float, may_steer: bool, at_his_pace: bool) -> void:
 			var stops := _curbs.stop_before_the_curb(ground, 0)
 			if not is_red and ahead > stops + LOOKS_BEFORE:
 				return
-			if ahead <= stops + LOOKS_BEFORE and at_his_pace and may_steer and not _curbs.has_somebody_in(curb, file) and _is_there_a_gap(is_red):
+			if ahead <= stops + LOOKS_BEFORE and at_his_pace and may_steer and not _curbs.has_somebody_in(curb, file) and _is_there_a_gap():
 				_set_out_from_here()
 				_keep_the_line()
 				return
@@ -277,12 +276,12 @@ func _consider_setting_out(is_red: bool) -> void:
 	if is_red and _heeds or _place != CurbPlaces.NONE and _curbs.has_somebody_before(_curb, _place):
 		return
 	_looks = (_looks + 1) % LOOKS_EVERY
-	if _looks == 0 and _is_there_a_gap(is_red):
+	if _looks == 0 and _is_there_a_gap():
 		_set_out_from_here()
 		_keep_the_line()
 
-func _is_there_a_gap(is_red: bool) -> bool:
-	return _gap.is_there(_way if _way != null else WalkOver.new(_mover, _ground, _road), is_red)
+func _is_there_a_gap() -> bool:
+	return _gap.is_there(_way if _way != null else WalkOver.new(_mover, _ground, _road))
 
 ## He is on his way over, and the cars know of him.
 func _set_out_from_here() -> void:

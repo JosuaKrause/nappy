@@ -865,7 +865,7 @@ func _tell_the_cars_of_her(delta: float) -> void:
 		if _ask(_cars[which], her):
 			left -= 1
 
-## Tells every car what the people of the crowd who are on a road, or have waited long to be, ask of it
+## Tells every car what the people of the crowd who are on a road ask of it
 ## (`PeopleOnTheRoad`), which its brake and the junction's right of way read this tick.
 func _tell_the_cars_of_the_people() -> void:
 	_people.refresh()
@@ -1116,9 +1116,11 @@ func _give_way_at_junctions() -> void:
 		for i in queue.size():
 			var vertical := queue[i].travelling_vertically()
 			var crossing_is_in_the_box := (busy & (3 - (1 if vertical else 2))) != 0
-			can_go.append(not crossing_is_in_the_box and not GiveWay.is_red(_signals, junction, vertical) \
-					and not queue[i].lane().strategy().past_her().holds_before_the_junction() \
-					and not queue[i].lane().strategy().waits_for_people() and _can_clear_the_box(queue[i], distance_of[i]))
+			var strategy := queue[i].lane().strategy()
+			var is_free := not crossing_is_in_the_box and not GiveWay.is_red(_signals, junction, vertical) \
+					and not strategy.past_her().holds_before_the_junction() and _can_clear_the_box(queue[i], distance_of[i])
+			strategy.be_free_but_for_people(is_free)
+			can_go.append(is_free and not strategy.waits_for_people())
 		# Right of way is only negotiated where nothing is deciding it. A light decides it, and
 		# two answers to the same question is how a junction stops meaning anything.
 		var winner: CrowdAgent = null

@@ -70,6 +70,10 @@ const CRAWLS_AT := 30.0
 ## that catches it is the one that says *where* a car stops rather than whether.
 const CAR_ZEBRA_APPROACH_BRAKE := 90.0
 
+## How long it stands for people of the crowd before they let it go, in seconds (`has_its_turn()`).
+const STANDS_FOR_PEOPLE := 4.0
+const NOWHERE := Vector2i(-1, -1)
+
 ## Why each arc `_plan_a_turn()` tried on its last run was refused, one `TurnRefusal` per
 ## `TurnCandidate` slot — the planner's own record of a decision that otherwise leaves no trace.
 ##
@@ -117,6 +121,8 @@ var _over_for_her := 0.0
 var _room_before_people := INF
 var _waits_for_people := false
 var _stood_for_people := 0.0
+var _stood_at := NOWHERE
+var _is_free_but_for_people := false
 ## What the crowd last told of her, `null` before it did.
 var _her: HerOnTheStreet = null
 ## How it comes down from its speed for her.
@@ -310,6 +316,7 @@ func on_recycled() -> void:
 	_room_before_people = INF
 	_waits_for_people = false
 	_stood_for_people = 0.0
+	_is_free_but_for_people = false
 	_speeding_up = false
 	_past_her = WayPastHer.new()
 	_stopped_for_her = false
@@ -456,10 +463,11 @@ func _give_way(delta: float) -> void:
 	# its hold there says so.
 	if _room_before_people < INF and not _waits_for_people:
 		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * _room_before_people))
-	if _waits_for_people and not VehicleTouch.moves(_mover.speed()):
-		_stood_for_people += delta
-	elif _mover.distance_to_junction() < 0.0:
+	if _mover.junction_ahead() != _stood_at:
+		_stood_at = _mover.junction_ahead()
 		_stood_for_people = 0.0
+	if (_waits_for_people or _room_before_people < INF) and not VehicleTouch.moves(_mover.speed()):
+		_stood_for_people += delta
 	var beside_her := _room_to_turn_round_beside_her()
 	if beside_her < INF:
 		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * beside_her))
@@ -504,6 +512,14 @@ func be_told_of_her(answer: WayPastHer) -> void:
 func be_told_of_the_people(room: float, waits_before_the_junction: bool) -> void:
 	_room_before_people = room
 	_waits_for_people = waits_before_the_junction
+
+## Overrides LaneStrategy.be_free_but_for_people.
+func be_free_but_for_people(is_free: bool) -> void:
+	_is_free_but_for_people = is_free
+
+## Overrides LaneStrategy.has_its_turn.
+func has_its_turn() -> bool:
+	return _is_free_but_for_people and _stood_for_people >= STANDS_FOR_PEOPLE
 
 ## Overrides LaneStrategy.waits_for_people.
 func waits_for_people() -> bool:
