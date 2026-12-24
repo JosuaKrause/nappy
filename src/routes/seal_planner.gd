@@ -912,12 +912,17 @@ static func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment,
 ## only adds ground she can reach, so every reachability guarantee stays true (the **city** skill's one
 ## monotonic exception); it is decided before anything is placed, never a seal taken away. Draws nothing
 ## from the day's random stream.
+##
+## **The street the power station's door faces is asked too**, end cell or none: a vehicle too long to stand beside the
+## door (`_shuts_the_station_door()`), the moving van, has no site there, and the narrowest of the day's other pictures
+## stands in its place.
 static func _picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 		segment: StreetNetwork.Segment, candidate: Candidate, day: int, street_has_trees: bool,
 		on_a_precinct: bool, trees: Dictionary, keeps_the_main_road_open: bool,
 		route: RouteSource, region: Array[EventPlan]) -> Candidate:
-	if route == null or route.end_tiles().is_empty() \
-			or _has_a_site_clear_of_the_walk(rows, map, segment, candidate, trees,
+	var may_have_no_site := route != null and not route.end_tiles().is_empty() \
+			or _is_the_station_doors_street(map, segment)
+	if not may_have_no_site or _has_a_site_clear_of_the_walk(rows, map, segment, candidate, trees,
 			keeps_the_main_road_open, route, region):
 		return candidate
 	var pictures: Array[Candidate] = []
@@ -972,8 +977,8 @@ static func _has_a_site_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 ## axis — and, for a fallen tree, which pit that empties.
 ##
 ## **A seal never stands in a tree**, nor a parked vehicle of one on a fixture's foot or in a body of the wall and the
-## doors of the `region`, which stand already. A seal is one of the day's bodies like any other
-## (`docs/EVENTS.md`, "Where in the city, and why"), but it does not come through the scheduler's
+## doors of the `region`, which stand already, nor any vehicle of one across the power station's door. A seal is one of
+## the day's bodies like any other (`docs/EVENTS.md`, "Where in the city, and why"), but it does not come through the scheduler's
 ## candidate ground: `plan_day` puts one on each off-tree street it seals whether or not the scheduler
 ## would have offered that tile. So the refusal is applied here instead, at the one place a seal's
 ## site is chosen — the tile nearest the street's own midpoint whose cross-section carries no
@@ -1066,16 +1071,20 @@ static func _covers_the_main_road(rows: EventCatalogue, map: CityMap,
 
 ## Whether a seal of `candidate` standing at `along` on `segment` stands in a street tree: one of `trees` is on that line
 ## of tiles across the street. Or whether a parked vehicle of the seal, which lies over the tiles either side of it too,
-## reaches a tree's pit, a fixture's foot or a body of the wall and the doors of the `region`.
+## reaches a tree's pit, a fixture's foot or a body of the wall and the doors of the `region`. Or whether a vehicle of it, a
+## burnt-out car included, stands across the power station's door (`_shuts_the_station_door()`).
 static func _stands_in_something(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate, along: int, trees: Dictionary,
 		region: Array[EventPlan] = []) -> bool:
 	for tile in _cross_section_tiles(segment, along):
 		if trees.has(tile):
 			return true
-	if candidate.strength == Strength.HARD:
+	var is_at_the_station := _is_the_station_doors_street(map, segment)
+	if candidate.strength == Strength.HARD and not is_at_the_station:
 		return false
 	for body in _place(rows, map, segment, candidate, along):
+		if is_at_the_station and _shuts_the_station_door(map, segment, body):
+			return true
 		if not body.is_a_parked_vehicle():
 			continue
 		if map.fixtures().has_a_pit_under(body.shut_ground().box()) \
@@ -1085,6 +1094,30 @@ static func _stands_in_something(rows: EventCatalogue, map: CityMap, segment: St
 			if body.shares_ground_with(standing):
 				return true
 	return false
+
+## Whether `segment` is the street the power station's front door faces, which always runs across the screen.
+static func _is_the_station_doors_street(map: CityMap, segment: StreetNetwork.Segment) -> bool:
+	var street := map.power_station_door_street()
+	return street != null and street.key() == segment.key()
+
+## **Whether `body`, a vehicle on the street the power station's door faces, stands across the door or past an end of the
+## street.** The door is where the neighbor goes in to work every morning (minty-hedgehog #449), at the middle of its
+## street, where a seal stands first. Across it is with no tile of the door's left that she could stand on beside the
+## body. A vehicle moved off the door may not reach into the junction instead, over the crossing street's sidewalk, so one
+## too long to stand between the two has no place there and the street takes another picture
+## (`_picture_clear_of_the_walk()`). False for a body that is no vehicle.
+static func _shuts_the_station_door(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan) -> bool:
+	if not body.shuts_a_rectangle():
+		return false
+	var ground := body.shut_ground()
+	var box := ground.box()
+	var street := map.tile_rect_to_world(segment.tile_rect())
+	if box.position.x < street.position.x or box.end.x > street.end.x:
+		return true
+	for tile in map.rect_tiles(map.power_station_door_tiles()):
+		if not ground.is_within(map.tile_to_world(tile), Tuning.PLAYER_BODY_RADIUS):
+			return false
+	return true
 
 static func _place(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		candidate: Candidate, along: int) -> Array[EventPlan]:
