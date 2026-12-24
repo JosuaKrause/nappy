@@ -5,9 +5,9 @@ extends RefCounted
 ## `art/illustrated/park-things/` (`docs/GRAPHICS.md`, "The things of a park"), and the long shadows are beside everybody
 ## else's. The bench is `ParkKit`'s.
 ##
-## **Data, with no scene and no choice**: the pictures are named and never loaded here. A park's trees are drawn from this
-## table (`ParkThing`), where `ParkFurniture` stands them; nothing draws the rest yet, and where each would stand is the
-## park's layout's.
+## **Data, with no scene and no choice**: the pictures are named and never loaded here. A park's trees, its small fountain, its
+## statue, its beds and its lamps are drawn from this table (`ParkThing`), where `ParkFurniture` stands them; nothing draws the
+## rest yet.
 ##
 ## **Each picture has one point that lies on its place on the ground** (`ground()`), and so has each shadow
 ## (`shadow_ground()`): the middle of a thing's foot, of the hedge's tile, of the pond, of a round of gravel, and for the
@@ -46,6 +46,20 @@ const _HEDGES: Dictionary[int, String] = {
 }
 
 const TREES: Array[StringName] = [&"park_oak", &"park_maple", &"park_birch", &"wood_pine", &"wood_beech", &"bush"]
+
+## **The ground the foot of a thing covers**, from its ground point: what stops her, and for a lamp what nothing else stands
+## on. The render's (`covers` in `places.json`).
+const FEET: Dictionary[StringName, Rect2] = {
+	&"fountain": Rect2(-32.0, -20.6, 64.0, 41.2), &"statue": Rect2(-26.9, -17.3, 53.8, 34.6),
+	&"round_bed": Rect2(-29.1, -18.6, 58.2, 37.2), &"long_bed": Rect2(-32.9, -9.8, 65.8, 19.6),
+	&"park_lamp": Rect2(-6.2, -4.0, 12.4, 8.0),
+}
+
+## The size of the canvas of each of those, a fountain's with its water.
+const _CANVASES: Dictionary[StringName, Vector2] = {
+	&"fountain": Vector2(66.0, 60.0), &"statue": Vector2(56.0, 97.0), &"round_bed": Vector2(60.0, 41.0),
+	&"long_bed": Vector2(67.0, 25.0), &"park_lamp": Vector2(17.0, 82.0),
+}
 
 ## The ground point of each canvas, by the name its pictures begin with; `tree` is that of `TREES`.
 const GROUND: Dictionary[StringName, Vector2] = {
@@ -165,6 +179,10 @@ static func way_in(side: StringName, part: StringName) -> StringName:
 ## The clump of reeds `clump`, a thing of its own that stands before whoever is north of it.
 static func reeds(clump: StringName) -> StringName:
 	return picture(StringName("pond_reeds_%s" % clump))
+
+## What the thing `thing` of `FEET` is drawn over, from its ground point.
+static func drawn(thing: StringName) -> Rect2:
+	return Rect2(-GROUND[thing], _CANVASES[thing])
 
 ## What the tree `kind` of `TREES` is drawn over, from its ground point.
 static func tree_drawn(kind: StringName) -> Rect2:
