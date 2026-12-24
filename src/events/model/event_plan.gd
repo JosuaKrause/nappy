@@ -850,10 +850,6 @@ func is_sent_ahead() -> bool:
 func is_set_off_by_a_place() -> bool:
 	return _set_off_by_a_place
 
-## How near she comes to where it stands before its row is set off (`EventDef.sets_off_within()`).
-func sets_off_within() -> float:
-	return _def.sets_off_within()
-
 ## Whether its row is a one-shot, a set piece a day owes once (`EventDef.is_a_one_shot()`).
 func is_a_one_shot() -> bool:
 	return _def.is_a_one_shot()
