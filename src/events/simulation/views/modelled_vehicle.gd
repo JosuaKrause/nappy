@@ -37,6 +37,10 @@ func body(sector: int) -> String:
 func wheels(sector: int, travelled: float) -> String:
 	return _kit.wheels(GroundShadow.WAYS[sector], travelled)
 
+## The pictures of those who sit in it heading along `sector`, each with where its corner lies on `body()`'s.
+func people(sector: int) -> Array[VehicleKit.Overlay]:
+	return _kit.people(GroundShadow.WAYS[sector])
+
 ## Whether the lamp `named` is seen on it heading along `sector`.
 func shows_lamp(sector: int, named: StringName) -> bool:
 	return _kit.shows_lamp(GroundShadow.WAYS[sector], named)
@@ -73,7 +77,7 @@ func standing_size() -> Vector2:
 	return VehicleFootprint.seen_from_the_side(StringName(_kit.name()))
 
 ## Every picture of it the street shows, shadows aside: the body, each picture its wheels roll
-## through and each lamp that is seen, eight ways.
+## through, whoever sits in it and each lamp that is seen, eight ways.
 func pictures() -> Array[String]:
 	var all: Array[String] = []
 	for sector in GroundShadow.WAYS.size():
@@ -82,6 +86,8 @@ func pictures() -> Array[String]:
 			var rolled := wheels(sector, step * RollingWheels.STEP)
 			if rolled not in all:
 				all.append(rolled)
+		for person in people(sector):
+			all.append(person.picture())
 		for named in _kit.lamps():
 			if shows_lamp(sector, named):
 				all.append(lamp(sector, named))

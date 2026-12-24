@@ -1161,13 +1161,12 @@ func _fire_truck() -> EventDef:
 	var row := _draft("fire_truck")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.FIRE_ENGINE))
-	row.body(BodySpec.footprint(GroundShape.segment(16.0, 13.0)).walked_round().parked())
-	# **The body is the drawing's ground contact**: 58px long (`fire_engine.svg`, x 2 to 60, bumper
-	# to bumper) and 26px wide (`fire_engine_front.svg`, x 4 to 30, flank to flank), a capsule laid
-	# along its heading, the patrol car's own construction, which `vehicle` makes the body. It is
+	row.body(BodySpec.footprint(VehicleFootprint.of(&"fire_truck").shape(false)).walked_round().parked())
+	# **The body is the ground its model stands on** (`VehicleFootprint`), 185 px long and 56 wide on the
+	# ground, as that is seen at each heading, the patrol car's own construction. It is
 	# lethal only in front of it while it drives its route, and solid and harmless once it has
 	# parked at the kerb (`has_parked()` is not driving).
-	row.vehicle(VehicleSpec.driving().called_to_a_scene())
+	row.vehicle(VehicleSpec.driving().on_the_ground_of(&"fire_truck").called_to_a_scene())
 	# Its field stays a point's, priced from its centre: the body is not a reason for the street
 	# beside the parked engine to cost more (`FieldSpec.from_its_centre()`).
 	row.field(FieldSpec.of(26.0, 70.0, 340.0).from_its_centre())
