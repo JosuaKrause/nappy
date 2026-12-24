@@ -35,7 +35,30 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
 - **A pedestrian street is never dug up**: what lies there is paving, and the pictures show asphalt with its yellow line.
 - **On a street running up, seen from above, the trench is out of view** behind the barrier and the back of its sign. It lies beside the lower
   barrier, where the player saw it, and before neither if it lay half way.
+- **No crew works at the road dug up.** "road construction can be randomly with and without crew" (inbox #2736 in amber-marten) answered a question about the dug-up sidewalk, half of whose sites have
+  two workers. That it holds for the road dug up from wall to wall too is the orchestrating session's wider reading and not the player's word; the entry's item what-shuts-a-whole-street keeps it for a
+  later pull request.
 
-**Not built.** No crew works at the road dug up. "road construction can be randomly with and without crew" (inbox #2736 in amber-marten) holds for it as for the dug-up sidewalk, whose two workers
-would stand at some of the closed roads; it is in the entry's item what-shuts-a-whole-street.
+## What the player asked of it
 
+- Of a barrier across a street: "the barrier itself also doesn't read as a continuous element. is it using the texture of the other orientation and concatenating that one?" (PLAYTEST-55), "vertical
+  barriers look wrong (just sideways textures stacked on top of each other)" (PLAYTEST-64), and "only the barrier doesn't actually reach the full width/height is that intentional?" (PLAYTEST-135).
+  **Met:** the row is one picture from wall to wall, and on a street running across it is the model seen from its end.
+- "roofs also should be drawn over objects. the barrier looks on top of the roof in those pictures." (PLAYTEST-57). **Met:** the row and the trench go on to the wall of the lower house, and its roof
+  covers their last 16 px.
+- "the top construction pole is drawn above the barried when it should be behind" (PLAYTEST-124). **Met:** the row is rendered as a whole, so what is further away lies behind.
+- "a definite bug is that inside fully blocked streets (eg tree) restaurants etc can still spawn which is silly" (PLAYTEST-49). **Met for closed streets** here, as said above; the day's events were kept off before.
+- "barriers don't take into a account that parks can be entered where normally buildings would be making them ineffective. [...] the same applies to alleys." (PLAYTEST-20). **Met:** the trench asks for every
+  opening of the street, and no ground off the closed street is lost by one.
+- Of whoever walks into a closed-off section: "instead walk until they are forced to turn around (by the environment)" (PLAYTEST-78). **Met:** a street that an alley opens on is walked as before, up to the trench's edge.
+- "road construction can be randomly with and without crew" (inbox #2736 in amber-marten). **Met for the dug-up sidewalk**, which it answered; the wider reading is open, as said above.
+- "why the zig zag?" and "Three rows of barricades -- A, straight but put the sign behind the barrier. sign angle is okay" (inbox #2763 in spry-hedgehog). **Met:** one straight row, the sign behind it at the
+  angle shown.
+- "also what is the black pile of rubble?" (inbox #2763 in spry-hedgehog). **Met:** it is gone.
+- "New: the closed road, with your changes -- this can go in but look at the references on how things look like when you dig up the road a little bit" (inbox #2763 in spry-hedgehog). **Done after the photos** in
+  `docs/reference/` (`street-dig-pipes-and-cables-01.jpg`, `street-dig-fenced-01.jpg`): the cut edge of the road, pipes, ducts, cables, timber, sand and gravel. **Open** until the player has seen it in the game.
+- "this is a general rule. use the full sidewalk and include the part under the roof in the measurement" (inbox #2752 in calm-gecko). **Met:** both reach from house wall to house wall.
+- "why is it the small cars?" and "why do you keep adding small things?" (inbox #2752 in calm-gecko), "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in
+  spry-marten). **Met:** the pictures are the running game's.
+- "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten), "but yeah don't skimp on models we don't need to worry about complexity of the
+  model since it's rendered anyway" (inbox #2277 in sandy-heron). **Met** for the barriers, the sign and the trench.

@@ -9,8 +9,9 @@ extends RefCounted
 ##
 ## Data, with no scene: the pictures are named and never loaded.
 
-## The atlas group of the barriers of a closed street and its roadworks, which any day may have.
-const CLOSED_STREET := &"closed_street"
+## The atlas group of the barriers of a closed street and its roadworks: the street's own kit, held for the whole run, since any
+## day may close a street.
+const _STREET_KIT := &"street_kit"
 const _FOLDER := "illustrated/street-fillings/"
 
 
@@ -61,13 +62,13 @@ class Picture extends RefCounted:
 
 
 static var _every: Dictionary[StringName, Picture] = {
-	&"barrier_up_near": Picture.new("barrier_up_near", CLOSED_STREET, Vector2(145.0, 73.0), Vector2(160.0, 21.0), 8.0),
-	&"barrier_up_far": Picture.new("barrier_up_far", CLOSED_STREET, Vector2(145.0, 50.0), Vector2(160.0, 8.0), 8.0),
-	&"barrier_across_near": Picture.new("barrier_across_near", CLOSED_STREET, Vector2(37.0, 148.0), Vector2(75.0, 118.0), 118.0),
-	&"barrier_across_far": Picture.new("barrier_across_far", CLOSED_STREET, Vector2(11.0, 148.0), Vector2(34.0, 118.0), 118.0),
-	&"roadworks_up": Picture.new("roadworks_up", CLOSED_STREET, Vector2(145.0, 103.0), Vector2(145.0, 81.0), 24.0,
+	&"barrier_up_near": Picture.new("barrier_up_near", _STREET_KIT, Vector2(145.0, 73.0), Vector2(160.0, 21.0), 8.0),
+	&"barrier_up_far": Picture.new("barrier_up_far", _STREET_KIT, Vector2(145.0, 50.0), Vector2(160.0, 8.0), 8.0),
+	&"barrier_across_near": Picture.new("barrier_across_near", _STREET_KIT, Vector2(37.0, 148.0), Vector2(75.0, 118.0), 118.0),
+	&"barrier_across_far": Picture.new("barrier_across_far", _STREET_KIT, Vector2(11.0, 148.0), Vector2(34.0, 118.0), 118.0),
+	&"roadworks_up": Picture.new("roadworks_up", _STREET_KIT, Vector2(145.0, 103.0), Vector2(145.0, 81.0), 24.0,
 			Rect2(-142.0, -78.0, 284.0, 124.0)),
-	&"roadworks_across": Picture.new("roadworks_across", CLOSED_STREET, Vector2(59.0, 124.0), Vector2(64.0, 122.0), 118.0,
+	&"roadworks_across": Picture.new("roadworks_across", _STREET_KIT, Vector2(59.0, 124.0), Vector2(64.0, 122.0), 118.0,
 			Rect2(-56.0, -119.0, 182.0, 238.0)),
 }
 

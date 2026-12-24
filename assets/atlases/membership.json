@@ -9776,7 +9776,8 @@
         "src/city/quay_lantern.gd",
         "src/city/quay_rail.gd",
         "src/resistance/cordon_tape.gd",
-        "src/city/fixture_sprite.gd"
+        "src/city/fixture_sprite.gd",
+        "src/events/data/street_filling.gd"
       ],
       "members": [
         "art/closures/barrier_across.svg",
@@ -9794,6 +9795,18 @@
         "art/closures/fallen_tree_vertical.svg",
         "art/closures/rubble.svg",
         "art/closures/rubble_vertical.svg",
+        "art/illustrated/street-fillings/barrier_across_far.png",
+        "art/illustrated/street-fillings/barrier_across_far_shadow.png",
+        "art/illustrated/street-fillings/barrier_across_near.png",
+        "art/illustrated/street-fillings/barrier_across_near_shadow.png",
+        "art/illustrated/street-fillings/barrier_up_far.png",
+        "art/illustrated/street-fillings/barrier_up_far_shadow.png",
+        "art/illustrated/street-fillings/barrier_up_near.png",
+        "art/illustrated/street-fillings/barrier_up_near_shadow.png",
+        "art/illustrated/street-fillings/roadworks_across.png",
+        "art/illustrated/street-fillings/roadworks_across_shadow.png",
+        "art/illustrated/street-fillings/roadworks_up.png",
+        "art/illustrated/street-fillings/roadworks_up_shadow.png",
         "art/props/bridge_deck.svg",
         "art/props/quay_lantern.svg",
         "art/props/quay_rail.svg",
@@ -11768,27 +11781,6 @@
         "art/illustrated/sidewalk-fillings/crew/dug_up_up_looks_039_shadow.png",
         "art/illustrated/sidewalk-fillings/crew/dug_up_up_looks_040.png",
         "art/illustrated/sidewalk-fillings/crew/dug_up_up_looks_040_shadow.png"
-      ]
-    },
-    "closed_street": {
-      "lifetime": "resident (`main.RESIDENT_GROUPS`): a street may be closed on any day",
-      "padding": "transparent",
-      "consumers": [
-        "src/events/data/street_filling.gd"
-      ],
-      "members": [
-        "art/illustrated/street-fillings/barrier_across_far.png",
-        "art/illustrated/street-fillings/barrier_across_far_shadow.png",
-        "art/illustrated/street-fillings/barrier_across_near.png",
-        "art/illustrated/street-fillings/barrier_across_near_shadow.png",
-        "art/illustrated/street-fillings/barrier_up_far.png",
-        "art/illustrated/street-fillings/barrier_up_far_shadow.png",
-        "art/illustrated/street-fillings/barrier_up_near.png",
-        "art/illustrated/street-fillings/barrier_up_near_shadow.png",
-        "art/illustrated/street-fillings/roadworks_across.png",
-        "art/illustrated/street-fillings/roadworks_across_shadow.png",
-        "art/illustrated/street-fillings/roadworks_up.png",
-        "art/illustrated/street-fillings/roadworks_up_shadow.png"
       ]
     }
   }

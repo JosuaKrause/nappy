@@ -238,7 +238,7 @@ connected park fence. These are separate from the event pictures with similar no
 | Assets | Runtime behaviour |
 |---|---|
 | `art/closures/barrier_across.svg` | A panel of the shut park's fence, 22×24, laid edge to edge along a run that goes left to right on the screen and stretched to its share of it. Two white rails with amber diagonal stripes on posts, broadside on, one post per panel. The rails run edge to edge and the stripes repeat on a period that divides the panel, so the line reads as one continuous barrier. The turn-back thought at the fenced park shows three of them with the park's sign (`HintPictures.the_parks_fence()`). |
-| `art/illustrated/street-fillings/` | A closed street's barriers and the road dug up in one, on the page `closed_street`: "What shuts a whole street" below. |
+| `art/illustrated/street-fillings/` | A closed street's barriers and the road dug up in one, on `street_kit`: "What shuts a whole street" below. |
 | `art/closures/park_rail_along.svg` | The park's end-on rail, 6×22, on `street_kit`. `ParkFenceMarker` repeats its narrow top surface along the ground and keeps the near face's 5.6px height fixed. Both rails share X; their top edges stand 21px and 12.6px above the same ground line, matching `barrier_across.svg`. The upper rail occludes most of the lower in a long side run. No elevation picture is rotated. |
 | `art/closures/park_post.svg` | The park's upright support and corner joint, 18×27, bottom-center anchor, on `street_kit`. A square shaft, cap, two mounting collars and broad foot show the upright structure. Side rails mount 4px inward of the pole center so the shaft remains visible, with supports spaced about 44px apart. One post joins both axes at each corner; unjoined runs end on the same post. |
 | `art/closures/park_sign.svg` | The park's closed plate and its support as one 22×36 composite, bottom-center anchor, on `street_kit`. One stands at the exact midpoint of each run. The sign is drawn after the nearest rail panel that can overlap its plate, with an offset preserving the sign's ground point; later panels cannot cross its face. |
@@ -267,7 +267,7 @@ of its own standing on its base, so the base's shadow is read off the base and n
 What stands or lies across a closed street from house wall to house wall is one picture, rendered from a model at 25 px to a
 metre, for a street running across the screen (240 px from wall to wall, the last 16 of them under the roof of the house below) and one for a
 street running up (288 px). The pictures and their long shadows (`_shadow`) are in `art/illustrated/street-fillings/`, on the
-page `closed_street`, which the game holds for the whole run, since any day may close a street. `StreetFilling` names them,
+page `street_kit`, which the game holds for the whole run, since any day may close a street. `StreetFilling` names them,
 with where the middle of the street lies on each, where its nearest foot stands and what ground it covers; `StreetFillingSprite`
 draws one. The models are in `docs/evidence/curly-walrus-what-shuts-a-whole-street-2026-12-23/`, the family is `street-fillings` of
 `tools/render-models.sh`.

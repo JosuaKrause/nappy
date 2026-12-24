@@ -8,7 +8,7 @@ const BakedRegions := preload("res://tests/baked_regions.gd")
 
 ## A watcher's subject when it has no single thing in front of her: no parts.
 var _no_subject := ThoughtPicture.new()
-const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"stroller", StreetFilling.CLOSED_STREET]
+const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"stroller"]
 
 func run(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
