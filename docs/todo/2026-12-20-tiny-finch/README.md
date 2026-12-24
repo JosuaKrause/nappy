@@ -7,9 +7,8 @@ after: 2026-12-19-curly-marmot
 
 **Read as** (the assistant's reading, not the player's words):
 - No calm zone of any kind is one block: parks, courtyards, woods and quiet squares alike, the park of day 1 and the one with the swing included. The ordinary one is two blocks by two.
-- A park of one block is the one thing the later word leaves room for: it exists after this change only where the
-  game still has a reason for one (inbox #2735 in pebbly-hawk). Whether there is such a reason, day 1's park and
-  the swing's included, is open, and the plan settles it.
+- A park of one block exists after this change only where the game still has a reason for one that is no calm zone
+  or that the plan names (the later word, inbox #2735 in pebbly-hawk); the plan says which, or that there is none.
 - One by two and two by one are both parks of the city, the narrow one too: shown a model of each, the
   player said "long parks look good, too" (inbox #2672 in round-heron).
 - A city has as many parks as today, and as many blocks as that takes: 13 by 13, or more.
