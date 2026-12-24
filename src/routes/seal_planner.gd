@@ -937,8 +937,9 @@ static func _picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 		segment: StreetNetwork.Segment, candidate: Candidate, day: int, street_has_trees: bool,
 		on_a_precinct: bool, trees: Dictionary, keeps_the_main_road_open: bool,
 		route: RouteSource, region: Array[EventPlan]) -> Candidate:
+	# A pair's bodies are as long as their models, so trees on both curbs can leave one no place on any street.
 	var may_have_no_site := route != null and not route.end_tiles().is_empty() \
-			or _is_the_station_doors_street(map, segment)
+			or _is_the_station_doors_street(map, segment) or candidate.strength == Strength.SOFT
 	if not may_have_no_site or _has_a_site_clear_of_the_walk(rows, map, segment, candidate, trees,
 			keeps_the_main_road_open, route, region):
 		return candidate
@@ -1434,7 +1435,13 @@ static func _seal_alley_mouths(rows: EventCatalogue, map: CityMap, route: RouteS
 	var def_id := _alley_mouth_def(rows, _pictures_for(spec), day)
 	if def_id == "":
 		return planned
-	var mouth_def := sealed_variant(rows.by_id(def_id), true)
+	var mouth_draft := sealed_draft(rows.by_id(def_id), true)
+	var fills_as := rows.by_id(def_id).body().fills_as()
+	if fills_as != &"":
+		# As wide as the alley, where it is a sidewalk's width on a street.
+		mouth_draft.body(BodySpec.filling_a_sidewalk(fills_as, 2.0 * alley_mouth_body_reach(map.lattice(), false),
+				2.0 * alley_mouth_body_reach(map.lattice(), true)).walked_round().parked())
+	var mouth_def := mouth_draft.build()
 	var every := spec.seals_off_every_other_street()
 	# On a day the region wall stands, the same share `_seals_this_street` keeps of the streets,
 	# folded into the one roll each qualifying alley already gets rather than rolled a second time.

@@ -953,12 +953,16 @@ func _test_thinning_leaves_a_walkable_line(t: TestRunner) -> void:
 			var def := Shipped.rows().by_id(id)
 			if not def:
 				continue
-			checked += 1
-			var across := def.body().half_across_its_street(true) if def.body().stands_on_its_ground() else def.obstructs_within()
-			t.check(across * 2.0 <= own_pavement,
-					("seal candidate %s's row %s obstructs %.0fpx across, more than its own " +
-					"%.0fpx pavement — it could reach the side thinning opens")
-					% [candidate.id, id, across * 2.0, own_pavement])
+			for street: StreetSection in [Lattices.game().up(), Lattices.game().across()]:
+				checked += 1
+				# One solid on the ground its model covers is measured on each street, and every other by its disc.
+				var on_its_ground := def.body().stands_on_its_ground()
+				var across := def.body().half_across_its_street(street.runs_up()) if on_its_ground else def.obstructs_within()
+				var own := street.sidewalk_px() if on_its_ground else own_pavement
+				t.check(across * 2.0 <= own,
+						("seal candidate %s's row %s obstructs %.0fpx across, more than its own " +
+						"%.0fpx pavement — it could reach the side thinning opens")
+						% [candidate.id, id, across * 2.0, own])
 	t.check(checked > 0, "at least one soft candidate's geometry was checked (%d)" % checked)
 
 ## **The sense of the thinning roll**: a pair loses one body when the roll falls *under*
@@ -1168,16 +1172,15 @@ func _test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width(t: T
 
 ## **A soft seal leaves the roadway of a street of any width open**: the strip between the two bodies of each soft
 ## pair as the day's pass sites it, read off their solid pieces. **No body of one reaches over the curb's line**, so
-## the narrowest strip any pair leaves is the road and what the widest pair leaves of its sidewalks, worked out by
-## hand: the roadworks' bodies are as wide as the narrower of the two kinds of sidewalk and stand on the middle of
-## theirs, so they leave the road and, on the player's street running up, 4px of each sidewalk (80 less 72, halved).
+## the narrowest strip any pair leaves is the road, worked out by hand: what fills a sidewalk is as wide as it on either kind of
+## street.
 func _test_a_soft_seal_leaves_the_roadway_of_a_street_of_any_width(t: TestRunner) -> void:
 	# Each lattice's narrowest strip, for its street running up and then for the one running across.
 	var by_hand: Array[Array] = [
 		[Lattices.square_tiles(), 64.0, 64.0],
 		[Lattices.seven_up_six_across(8, 2), 96.0, 64.0],
 		[Lattices.nine_up_eight_across(8, 2), 160.0, 128.0],
-		[Lattices.the_players_streets(), 136.0, 96.0],
+		[Lattices.the_players_streets(), 128.0, 96.0],
 	]
 	for row: Array in by_hand:
 		var lattice: StreetLattice = row[0]
@@ -1960,7 +1963,8 @@ func _test_day_one_walls_every_alley_mouth_on_a_lesson_street(t: TestRunner) -> 
 		if not tutorial:
 			continue
 		var seals := _seals_for(map, 1)
-		var vehicles := seals.filter(func(plan: EventPlan) -> bool: return plan.stands_on_its_ground())
+		var vehicles := seals.filter(func(plan: EventPlan) -> bool: return plan.stands_on_its_ground() \
+				and not map.is_in_a_through_alley(map.world_to_tile(plan.placed_at())))
 		for mouth in tutorial.alley_mouths():
 			var rect: Rect2i = mouth[0]
 			var at_start: bool = mouth[1]
