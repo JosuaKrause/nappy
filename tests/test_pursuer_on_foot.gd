@@ -821,7 +821,7 @@ func _what_the_lane_gives(hot: EventDef, man: EventDef, route: PackedVector2Arra
 	var at := route[0]
 	while at.distance_to(her) > hot.notice_within():
 		at += drive * STEP
-		cost += hot.emission_at_distance(hot.ground_shape().field_distance(at, along, drive, her)) * STEP
+		cost += hot.emission_at_distance(GroundShape.eccentric_distance(at, drive, her)) * STEP
 	var stops_at := at
 	var across := along.orthogonal() * (1.0 if (her - at).dot(along.orthogonal()) > 0.0 else -1.0)
 	var his_reach := man.ground_shape().reach()

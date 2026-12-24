@@ -1952,8 +1952,7 @@ func as_warned_first() -> EventDef:
 ## `ExcitementSource.expected_gross_at()`'s early-out).
 ##
 ## The spine half-length plus `heard_within()` for a segment its field is priced from
-## (`datum()`); this does not grow with speed, so for the patrol car it is the reach of its
-## field standing. A row whose field is priced from its centre (`FieldSpec.from_its_centre()`,
+## (`datum()`); this does not grow with speed. A row whose field is priced from its centre (`FieldSpec.from_its_centre()`,
 ## the fire engine) is a point, whatever its body. Otherwise `heard_within() * Field.scale(e)`,
 ## `e` from whichever speed the row's own motion uses: its chase speed for a pursuer, its
 ## route's speed for an ordinary moving row, zero (the plain disc) for anything standing still.
@@ -2124,10 +2123,6 @@ func core_reach() -> float:
 ## shape.
 func datum() -> GroundShape:
 	return null if _field.is_priced_from_its_centre() or _body.is_a_vehicle() else ground_shape()
-
-## `datum()` as it lies heading along `heading` (`ground_shape_along()`): what a live event's field is priced from.
-func datum_along(heading: Vector2) -> GroundShape:
-	return ground_shape_along(heading) if datum() != null else null
 
 ## Whether what its field lands on her ignores every wall between, where every other field stops at
 ## one: the explosion outside the building.

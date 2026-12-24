@@ -33,7 +33,7 @@ var _where := WhereSheIs.nowhere()
 var _live_intensity := 0.0
 
 ## The field's datum, read once before the projection samples, since nothing about it moves while it
-## does: where it stands, the shape its field is priced from (`EventInstance.field_shape()`) and the axis its
+## does: where it stands, the shape its row prices it from (`EventDef.datum()`) and the axis its
 ## body lies along (`EventInstance.solid_axis()`), and whether a sample can be priced off them
 ## directly (`_direct`) — not for a flock, whose birds are each their own field, nor for a rate or
 ## a course `EventInstance.field_at()` would not take as given, which it then answers in full.
@@ -127,7 +127,7 @@ func _begin_the_projection(velocity: Vector2) -> void:
 	_live_intensity = _event.caret_intensity_over_horizon()
 	_flock = not _event.birds().is_empty()
 	_from = _event.global_position
-	_shape = _event.field_shape()
+	_shape = _row.datum()
 	_axis = _event.solid_axis()
 	_direct = not _flock and _live_intensity >= 0.0 and velocity != Vector2.INF
 

@@ -2040,7 +2040,8 @@ func _police_patrol() -> EventDef:
 	row.vehicle(VehicleSpec.driving().on_the_ground_of(&"police_car").called_by_her())
 	row.from_day(4)
 	row.ground([GameEnums.TileType.ROAD, GameEnums.TileType.CROSSING])
-	row.field(FieldSpec.of(10.0, 44.0, 185.0))
+	# Priced from its middle, as every vehicle at real size is, so that its size changes nothing of its noise.
+	row.field(FieldSpec.of(10.0, 44.0, 185.0).from_its_centre())
 	# Slower than a walk, so the escape distance is the falloff band stretched forward by the
 	# patrol's own eccentricity: `(outer radius - inner radius) · Field.scale(e)` at 74px/s
 	# (e = 0.148) is 165px, 1.80s, plus the row's margin.
