@@ -49,6 +49,9 @@ class Piece extends RefCounted:
 		var foot: Rect2 = ParkThings.FEET[_thing]
 		return Rect2(_at + foot.position, foot.size)
 
+## See `swing_reach()`.
+const _SWING_REACH := Vector2(60.0, 30.0)
+
 ## The room a child is given, in px across and up from its feet, as every other of a park's people has it (`ParkPeople.ROOM_FOR`).
 const CHILDS_ROOM := Vector2(14.0, 26.0)
 
@@ -105,10 +108,11 @@ func place_of(thing: StringName) -> Vector2:
 	return Vector2.INF
 
 ## **The ground round the swings that day 12's task is touched on** (`ResistanceDirector._shape_the_touch()`): the half axes of an
-## ellipse round the middle of their foot, as wide and as deep as the swings' picture, so that it reaches past what stops her on
-## every side.
+## ellipse round the middle of their foot. It is so much larger than the foot that her body is on it wherever the swings stop her,
+## at their ends and corners too, where her stroller, pushed before her, holds her 22 px off; and it
+## ends short of the middle of a path beside the playground.
 static func swing_reach() -> Vector2:
-	return ParkThings.drawn(&"swing").size * 0.5
+	return _SWING_REACH
 
 ## The middle of the light mat at the slide's end, where feet land; INF where there is no slide.
 func mat() -> Vector2:

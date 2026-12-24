@@ -1697,10 +1697,11 @@ func close_streets(closures: Array[RoadClosure]) -> void:
 
 # --------------------------------------------------------------- conversion ---
 
-## Where the swings of the playground on the tiles `playground` stand, the middle of the ground they cover, so that a caller can
-## point at them rather than at the whole playground. `Playground` says it for the pieces themselves as well.
-func swing_position(playground: Rect2i) -> Vector2:
-	return Playground.new(tile_rect_to_world(playground)).place_of(&"swing")
+## Where the swings of the park at `block` stand, the middle of the ground they cover, so that a caller can point at them rather
+## than at the whole playground: what the park's own playground says (`ParkLayout.laid_out()`), INF where it has none.
+func swing_position(block: Vector2i) -> Vector2:
+	var park := park_layout(block)
+	return park.laid_out().place_of(&"swing") if park != null and park.laid_out() != null else Vector2.INF
 
 func tile_type_at_world(world_position: Vector2) -> GameEnums.TileType:
 	return tile_at(world_to_tile(world_position))

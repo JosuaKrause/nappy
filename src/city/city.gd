@@ -1695,7 +1695,7 @@ func _dress_the_stretch() -> void:
 	for block: Vector2i in _map.blocks_with_plans():
 		var layout := _map.layout_of(block)
 		if layout != null and layout.has_playground() \
-				and _map.tile_type_at_world(_map.swing_position(layout.playground_rect())) == GameEnums.TileType.PLAYGROUND:
+				and _map.tile_type_at_world(_map.swing_position(block)) == GameEnums.TileType.PLAYGROUND:
 			for piece in _map.park_furniture(block).pieces():
 				_stand_in_the_park(piece)
 

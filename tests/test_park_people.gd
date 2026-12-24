@@ -134,7 +134,7 @@ func _test_a_figure_keeps_clear_of_what_the_park_already_stands(t: TestRunner) -
 	t.check(stood_there > 0, "with nothing standing, people stand in the parks' middles (%d)"
 			% stood_there)
 	t.check(inside.is_empty(), "with animals there, nobody does (%s)" % [inside])
-	t.check(in_a_thing == 0, "and nobody stands in a tree, a bench or the swing frame (%d do)" % in_a_thing)
+	t.check(in_a_thing == 0, "and nobody stands in a tree, a bench or the swings (%d do)" % in_a_thing)
 
 ## **Somebody sits in every park, each on a bench of their own and facing as it does, and who stands has a reason to**: they are
 ## on the grass, right beside a path, the open place or the playground.

@@ -1,5 +1,6 @@
 extends RefCounted
-## She walks between all the pieces of a playground with the stroller, and none of them holds her fast.
+## She walks between all the pieces of a playground with the stroller, and none of them holds her fast; and where the swings stop
+## her she has touched them, which is day 12's task.
 ##
 ## **Why her real body is here**: `tests/test_playground.gd` holds how far the pieces stand apart, and that she walks through what
 ## they leave is a promise between their bodies and hers with the pram before it, which only the physics engine answers. The
@@ -16,11 +17,15 @@ const TICKS := 28
 const GONE := 18.0
 ## How far the pram reaches past her own circle, so that she stops that much before a piece she walks at.
 const PRAM := 8.0
+## How far before the swings she sets out to walk at them, and how far apart the lines are she does it on.
+const SET_OFF := 50.0
+const ASIDE := 6.4
 const KEYS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 
 func run(t: TestRunner) -> void:
 	for size: Vector2 in [Vector2(256.0, 192.0), Vector2(96.0, 96.0)]:
 		await _test_she_walks_every_way_from_everywhere(t, size)
+	await _test_where_the_swings_stop_her_she_touches_them(t)
 
 func _clear_of(feet: Array[Rect2], at: Vector2) -> bool:
 	return feet.all(func(foot: Rect2) -> bool: return at.distance_to(at.clamp(foot.position, foot.end)) >= HALF_A_WAY)
@@ -86,3 +91,44 @@ func _test_she_walks_every_way_from_everywhere(t: TestRunner, size: Vector2) -> 
 	holder.free()
 	t.check(walks > hers.size(), "there are ways to walk on %s (%d of %d places)" % [size, walks, hers.size()])
 	t.check(held_up.is_empty(), "nothing on a playground of %s holds her up (not %s)" % [size, held_up.slice(0, 5)])
+
+## She walks straight at the swings from each side, at every `ASIDE` px of it, the pram before her, until they stop her: there her
+## body is on the ground day 12's task is touched on (`ContactPoint.overlaps_the_ellipse()`), at their ends and corners too.
+func _test_where_the_swings_stop_her_she_touches_them(t: TestRunner) -> void:
+	var holder := Node2D.new()
+	t.add_child(holder)
+	var swings: Playground.Piece = Playground.new(Rect2(Vector2(1000.0, 2000.0), Vector2(96.0, 96.0))).pieces()[0]
+	var foot := swings.foot()
+	_stand(holder, foot)
+	var walks := 0
+	var stopped := 0
+	var missed: Array[String] = []
+	for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
+		var starts := PackedVector2Array()
+		var hers: Array[Stroller] = []
+		var along := heading.abs()
+		var across := Vector2.ONE - along
+		var half := foot.size.dot(across) * 0.5
+		var aside := -half
+		while aside <= half:
+			var her: Stroller = STROLLER.instantiate()
+			her.collision_layer = 0
+			holder.add_child(her)
+			starts.append(foot.get_center() + across * aside - heading * (foot.size.dot(along) * 0.5 + SET_OFF))
+			her.reset_at(starts[-1])
+			hers.append(her)
+			aside += ASIDE
+		_steer(heading)
+		for _tick in TICKS:
+			await t.get_tree().physics_frame
+		for number in hers.size():
+			var at := hers[number].global_position
+			walks += 1
+			stopped += int((at - starts[number]).dot(heading) < SET_OFF)
+			if not ContactPoint.overlaps_the_ellipse(swings.at(), Playground.swing_reach(), at):
+				missed.append("toward %s at %s from their middle" % [heading, (at - swings.at()).round()])
+			hers[number].free()
+		_steer(Vector2.ZERO)
+	holder.free()
+	t.check(walks > 0 and stopped == walks, "the swings stop her on every line (%d of %d)" % [stopped, walks])
+	t.check(missed.is_empty(), "wherever the swings stop her she touches them (not %s)" % [missed])

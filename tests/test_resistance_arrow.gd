@@ -549,7 +549,7 @@ func _start_the_finale(t: TestRunner, seed_value: int) -> Array:
 ## Where the item a one-place task is about stands, found from the day itself rather than from the
 ## contact: the van's own instance, a gatehouse of today's district doors (the one nearest the
 ## contact, so the test asks that the contact is on one of them), the foot of the mast the task
-## named, the swing frame's base, the station's door point on its facade.
+## named, the middle of the ground the swings cover, the station's door point on its facade.
 func _the_item_of(director: ResistanceDirector, step: ResistanceSteps.Step) -> Vector2:
 	match step.target_kind:
 		ResistanceSteps.TargetKind.EVENT:
@@ -564,8 +564,7 @@ func _the_item_of(director: ResistanceDirector, step: ResistanceSteps.Step) -> V
 		ResistanceSteps.TargetKind.MAST:
 			return RunCity.events(_city).mast_foot(ResistanceReads.mast_at(director, RunCity.events(_city)))
 		ResistanceSteps.TargetKind.PARK_SWING:
-			var layout: BlockLayout = _city.map().layout_of(CityGenerator.swing_park(_city.map()))
-			return _city.map().swing_position(layout.playground_rect()) if layout else Vector2.INF
+			return _city.map().swing_position(CityGenerator.swing_park(_city.map()))
 		ResistanceSteps.TargetKind.STATION_DOOR:
 			# The door's point on its facade, over the frontage tile in front of it (`Building.door_over_frontage()`).
 			var door := _city.map().power_station_door_position()
@@ -592,11 +591,11 @@ func _test_the_contact_draws_from_the_library_its_director_is_handed(t: TestRunn
 
 ## feathery-marmot, day 12 — *"Not the drawn swing. Place an ellipse at its base. That's the area to
 ## touch"*. The swing's contact is touched by her body overlapping an ellipse round the swing's base,
-## whose semi-axes are half the swings' picture's width and half its height: the
+## `Playground.swing_reach()`: the
 ## contact the director offers on day 12 carries that ellipse as its `touch_ellipse`, and from
 ## eight bearings, standing with her edge a pixel inside the ellipse's outline completes it, at each
-## side and each corner, and standing two pixels clear of it does not. Standing before or
-## behind the swings, or at either end, stopped by their foot (`ParkThings.FEET`), she touches it too.
+## side and each corner, and standing two pixels clear of it does not. That her body is on
+## it wherever the swings stop her is `tests/test_playground_lanes.gd`'s, with her real body and the stroller before it.
 func _test_the_swings_touch_is_the_ellipse_at_its_base(t: TestRunner) -> void:
 	_build_city_in_a_new_run(t)
 	var read := _read_the_mark_on(t, 12, SEED)
@@ -610,9 +609,9 @@ func _test_the_swings_touch_is_the_ellipse_at_its_base(t: TestRunner) -> void:
 		player.free()
 		director.free()
 		return
-	# The places are derived from the swings' picture, the ellipse spanning it; the contact is
+	# The places are round the playground's own ellipse; the contact is
 	# asked about them below, which only answers right if it carries that ellipse.
-	var semi := Vector2(AtlasTable.baked().native_size(ParkThings.picture(&"swing"))) * 0.5
+	var semi := Playground.swing_reach()
 	var places: Array[Vector2] = []
 	for i in 8:
 		var angle := TAU * float(i) / 8.0
@@ -620,9 +619,6 @@ func _test_the_swings_touch_is_the_ellipse_at_its_base(t: TestRunner) -> void:
 		var outward := Vector2(cos(angle) / semi.x, sin(angle) / semi.y).normalized()
 		places.append(contact.global_position + edge + outward * (Tuning.PLAYER_BODY_RADIUS - 1.0))
 		places.append(contact.global_position + edge + outward * (Tuning.PLAYER_BODY_RADIUS + 2.0))
-	var foot: Rect2 = ParkThings.FEET[&"swing"]
-	for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-		places.append(contact.global_position + side * (absf(side.dot(foot.size)) * 0.5 + Tuning.PLAYER_BODY_RADIUS))
 	var touched := ContactTouches.touches_from(director, places)
 	var touching := 0
 	var clear := 0
@@ -634,7 +630,5 @@ func _test_the_swings_touch_is_the_ellipse_at_its_base(t: TestRunner) -> void:
 	t.check(touching == 8, "her body overlapping the swing's base ellipse completes it on every side and corner (%d of 8)" % touching)
 	t.check(clear == 8, "and two pixels clear of it, on every side and corner, does not (%d of 8)" % clear)
 	t.check(semi.x > semi.y and semi.y > 0.0, "the base is wider than it is deep, as the swings stand side-on")
-	t.check(touched.slice(16).all(func(one: bool) -> bool: return one),
-			"and stopped by the swings on any side she touches it (%s)" % [touched.slice(16)])
 	player.free()
 	director.free()

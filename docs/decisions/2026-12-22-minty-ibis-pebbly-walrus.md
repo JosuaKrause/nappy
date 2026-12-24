@@ -11,7 +11,7 @@ The playground's part of the entry's item on what a park is given, with what was
 - **It lies 18 px off its path**, and a short length of the path's gravel leads to where its floor is open from side to side, with a lamp beside it, as in the picture the player saw.
 - **The sandbox is 80 by 64 px and drawn in two**, sorted by its far and its near edge, so that two or three children kneel between its planks. In a small park two children stand beside the swings; nobody digs in rubber.
 - **The pieces are among a park's solid things** (`ParkFurniture`), stood before everything else, so every bench, can, bed and whatever a day puts there keeps her way past them. Each stops her on the ground its model covers (`ParkThings.FEET`). Whoever chases her comes round the slide as round a fountain, and runs over the rest and between the legs of the swings.
-- **Day 12's task is touched round the modelled swings**: an ellipse of 41 by 29.5 px round the middle of the ground they cover, which she reaches from any side she is stopped on.
+- **Day 12's task is touched round the modelled swings**: an ellipse of 60 by 30 px round the middle of the ground they cover, which her body is on wherever they stop her, the stroller pushed before her. Half their picture, 41 by 29.5 px, was tried first: walking at an end or a corner she was held 22 px off and never touched it.
 - **The save's format is 7.** The tiles of a playground are part of a seed's city, so a run in progress is dropped once.
 
 **Measured** beside the parks' middles without it (4cf44aa39).

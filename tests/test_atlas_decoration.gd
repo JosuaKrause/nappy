@@ -19,7 +19,7 @@ func run(t: TestRunner) -> void:
 ## A prop's shadow (`Prop.shadow_outlines()`, what it draws and the debug view traces) is sized from
 ## `AtlasTable.baked().native_size()`, not from `get_size()` on a loaded texture — the change
 ## `docs/TODO.md`'s M171 decoration item asks for by name: a point prop's oval reaches its radius to
-## either side, and the swing frame's two ovals stand under its two A-frames. Built off the scene
+## either side. Built off the scene
 ## tree, one `Prop` at a time, in the order `City` itself builds one: `Prop.new()`, then the
 ## exports, then `add_child()` — which is what fires `_ready()` and computes its ground shape.
 func _test_shadow_sizes_read_the_region_table(t: TestRunner) -> void:

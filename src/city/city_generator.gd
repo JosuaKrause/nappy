@@ -1080,7 +1080,7 @@ static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.Block
 	if _OPEN_CALM.has(purpose):
 		layout.carve_open_ground(lot)
 		map.fill_rect(lot, CityMap.open_tile_for(purpose))
-		# Only a park has a playground: a forest with a swing frame in it is a park, and a
+		# Only a park has a playground: a forest with swings in it is a park, and a
 		# quiet square with one is not quiet.
 		if purpose == GameEnums.BlockPurpose.PARK:
 			# Where the playground lies is the park's own rule to say, beside a path (`ParkLayout`). The two numbers are drawn from

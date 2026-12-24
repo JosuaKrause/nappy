@@ -812,8 +812,8 @@ static func _body_touch_reach(instance: EventInstance) -> float:
 ## - **day 11's mast** within its body reach (`ContactPoint.body_reach()`'s sum for the pole: 6 + 14
 ##   + 36 = 56px from the foot), so she completes it from any side before she is stopped by it;
 ## - **day 12's swing** by her body overlapping the ellipse at its base (`Playground.swing_reach()`,
-##   centred on `CityMap.swing_position()`, the middle of the ground the swings cover, its
-##   semi-axes half their picture's width and half its height, so it reaches past what stops her):
+##   centred on `CityMap.swing_position()`, the middle of the ground the swings cover, so
+##   much larger than it that her body is on it wherever they stop her):
 ##   *"Not the drawn swing. Place an ellipse at its base. That's the area to touch"*;
 ## - **the last night's station door** within `Building.door_reach()` of the door point on the facade, the rule
 ##   every door takes (sandy-egret: "the acceptance radius centered at the door should have a large
@@ -2313,8 +2313,7 @@ func _place_at_a_swing(rng: RandomNumberGenerator, her := Vector2.INF) -> Vector
 			_step_of_kind(ResistanceSteps.TargetKind.PARK_SWING), _map, null), rng, false, her)
 	if tile == Vector2.INF:
 		return Vector2.INF
-	var layout: BlockLayout = _map.layout_of(CityGenerator.swing_park(_map))
-	return _map.swing_position(layout.playground_rect()) if layout else tile
+	return _map.swing_position(CityGenerator.swing_park(_map))
 
 ## **The station's door point on its facade**: the middle of the drawn door
 ## (`Building._draw_station_facade()`, centred on the two pavement tiles of

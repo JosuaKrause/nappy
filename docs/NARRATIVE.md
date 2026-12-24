@@ -220,9 +220,9 @@ front of the station's two-tile door short of their two far outer corners (57.7p
 "the acceptance radius centered at the door should have a large enough radius for half the
 sidewalk to be covered"; the player, on the station's corners: "for now let's just use my word on
 the radii"), the
-ellipse at the swings' base, whose semi-axes are half their picture's width and half
-its height (`Playground.swing_reach()`, 41 by 29.5px round the middle of the ground they cover), so that it reaches past what
-stops her on every side, her body has to touch, and day 9's
+ellipse at the swings' base (`Playground.swing_reach()`, semi-axes of 60 by 30px round the middle of the ground they cover, 80 by
+26px), which her body has to touch and does wherever the swings stop her, at their ends and corners too, where the
+stroller before her holds her 22px off, and day 9's
 crossing, which is done by going through the door and never by standing near it. *(2026-10-03, [quiet-yak](playtests/2026-10-03-quiet-yak.md), inbox #484, #487, #489 and #492: "the red arrows should point to the actual item -- however, the radius of
 acceptance should be big enough to be possible to do" · "No! Never besides the item!" · "Should
 trigger on the action not on a proximity test" · "Place an ellipse at its base. That's the area to

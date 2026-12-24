@@ -1,12 +1,12 @@
 extends RefCounted
 ## The city's park people (`City.people_the_parks()`, `City.park_people_within()`): the
-## figures every park dressed today stands, kept clear of its trees and swing frame, none on the
+## figures every park dressed today stands, kept clear of its trees and swings, none on the
 ## ground the day's dawn spoiled, registered with the scenery residency, and the same on every
 ## dressing of the same day. Where each figure stands in a park is `tests/test_park_people.gd`'s.
 ##
 ## **A real `City`, built over a map from the cache** (`tests/city_map_cache.gd`), because this is a
 ## direct test of the city: what it stands is the city's own dressing of its parks, its trees and
-## swing frames placed from the city seed, and its own scenery residency.
+## swings placed from the city seed, and its own scenery residency.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const MapCache := preload("res://tests/city_map_cache.gd")

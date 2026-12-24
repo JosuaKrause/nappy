@@ -49,5 +49,5 @@ static func tiles(step: ResistanceSteps.Step, map: CityMap,
 		var park := CityGenerator.swing_park(map)
 		var layout: BlockLayout = map.layout_of(park)
 		if layout and layout.playground_rect() in map.playground_rects():
-			found.append(map.world_to_tile(map.swing_position(layout.playground_rect())))
+			found.append(map.world_to_tile(map.swing_position(park)))
 	return found
