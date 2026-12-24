@@ -11,10 +11,10 @@ stops her. Daylight alone.
 | Picture | What it shows |
 |---|---|
 | `where-she-is-to-turn-day-1.webp` | Seeds 1 to 10, left to right and down: the two sidewalks straight on at the route's last turn |
-| `dumpster-chute-below-a-window.webp` | Seed 5: a dumpster on the upper sidewalk, its chute hung from a window |
+| `two-chutes-each-from-a-window.webp` | Seeds 3 and 5: a dumpster on the upper sidewalk, its chute hung from a window that is there and beside the house's door |
 | `crew-digging-street-across.webp`, `crew-digging-street-up.webp` | The site with its crew, seed 4242, one round, a picture every 50 ms |
 
 Everything at the size the game shows it at 1280 by 720. Made with `tests/probes/curly_walrus_day_one_mouths.gd` (`SEED=1` to
 `10`) and `tests/probes/curly_walrus_what_shuts_a_sidewalk.gd` (`CLIP=216 ROW=construction ONLY=upper` and `left`), on the
-code of 8e9f9956238e5e2bd3f3e78575ce1d055e2d4698. The two clips are of 56f26be530c453736a81d7ba1b7e948c87a7ef5b, before the last
+code of 49ef3aea0801b2d27c4da9a2e177e2dba1e5a344. The two clips are of 56f26be530c453736a81d7ba1b7e948c87a7ef5b, before the last
 change to where a stall stands in an alley, which draws no site and no crew.

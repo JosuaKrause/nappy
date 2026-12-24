@@ -79,8 +79,11 @@ day 12 on run seed 17 is recorded again: other things stand on the day's streets
 **A stall in an alley's mouth begins where the alley does**, and nothing at a closed street's mouth stands in its barrier: at
 its real size the stall lay 37 px out on the sidewalk, and a scaffold and a van over the barrier. Whether something
 beside the mouth pushes the stall a tile deeper is asked of its rectangle: asked of a circle, a van 12 px clear of it did, and
-an open pocket was left before it. It is as wide as
-the alley there (64 px) and not as a sidewalk, whose 72 or 80 px reached into the houses.
+an open pocket was left before it. It is as wide as the alley there
+(64 px) and not as a sidewalk, whose 72 or 80 px reached into the houses.
+
+**The neighbor of the mornings** goes in at the power station's door on 28 of 30 mornings, as on main at bcdb7b3cf, and the
+two on which he does not are the same (`tests/probes/golden_pelican_the_neighbors_door.gd`, cities 2 and 17).
 
 **Not built.** The guests, the waiter and the seller stand still: no picture of their steps is rendered. That is an item of
 the entry; the stall with more detail is the entry feathery-owl.
