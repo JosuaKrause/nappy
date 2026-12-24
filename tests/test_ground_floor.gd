@@ -96,7 +96,7 @@ func _test_a_fire_escape_hangs_on_houses_and_never_on_her_block(t: TestRunner) -
 		for bay in bays:
 			var pieces: Array = escapes[bay]
 			var potted := pieces.filter(func(piece: String) -> bool: return piece.ends_with("_b")).size()
-			mixed += int(potted > 0 and potted < pieces.size() - 1)
+			mixed += int(potted > 0 and potted < pieces.size())
 		if not FrontReads.look(hers[i]).escapes().is_empty():
 			wrong.append("her block's house %d has an escape" % i)
 		houses[i].free()

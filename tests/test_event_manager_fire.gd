@@ -607,9 +607,12 @@ func _test_the_fire_she_meets_is_seen_coming(t: TestRunner) -> void:
 		# **It is aimed at where the fire actually is**, which is the half a runtime siting could
 		# break: the route is built from the live instance's position when it is first seen, and a
 		# plan stops being movable at its first stream-in, so the two can never be a fire that moved
-		# after the engine was sent to where it used to be. The end of the route is the near kerb
-		# across from the frontage it is burning against — `EventSpawner._summon_the_sighted_row()`.
-		var kerb: Vector2 = _stage.map().kerb_across_from(plan.placed_at())
+		# after the engine was sent to where it used to be. The end of the route is a place the engine
+		# may stop at for the frontage it is burning against (`RoadsToAFront.stops_for()`): the near kerb
+		# across from it, or, for a fire on a pedestrian street, the end of a road beside it.
+		var truck := warning.row()
+		var stops := RoadsToAFront.new(_stage.map()).stops_for(plan.placed_at(), truck.ground_shape().reach(),
+				truck.heard_within())
 		# She stands where she first saw the fire while the warning runs on the manager's own ticks.
 		var her_at := rig.global_position
 		while _stage.events().pending_warnings().has(warning) \
@@ -656,13 +659,14 @@ func _test_the_fire_she_meets_is_seen_coming(t: TestRunner) -> void:
 					("and from its badge to the earliest it reaches her is %.2fs, at least the "
 					% (warning.shown_for() + to_reach))
 					+ "%.2fs it is owed" % arrived.row().minimum_telegraph())
-			t.check(arrived.walks().size() == 2, "and it is given a route down the fire's own street")
+			t.check(arrived.walks().size() == 2, "and it is given a route straight down a street to the fire")
 			t.close_to(arrived.walks()[0].distance_to(warning.points_at()), 0.0,
 					"starting where its badge pointed", 1.0)
 			if arrived.walks().size() == 2:
-				t.close_to(arrived.walks()[1].distance_to(kerb), 0.0,
-						"ending at the near kerb across from where the fire is actually burning",
-						1.0)
+				var ends_at: Vector2 = arrived.walks()[1]
+				t.check(stops.any(func(stop: RoadsToAFront.Stop) -> bool: return stop.at().distance_to(ends_at) < 1.0),
+						"ending where a road comes nearest to where the fire is actually burning (%s for %s)"
+						% [ends_at, plan.placed_at()])
 	t.check(engines == 1, "seeing the fire calls in exactly one engine (%d)" % engines)
 
 	rig.free()

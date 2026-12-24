@@ -114,17 +114,6 @@ for name, flight, pot in (
     PARTS[f"escape_{name}"] = (escape, *size)
 
 
-def to_the_roof():
-    """The ladder before a wall that ends at the roof, with no line along that end."""
-    scene = kit.standing(lambda s: houses.RoofLadder(s, BAY, 128, 192), 2 * BAY, 192, [])
-    for wall in scene.things("wall"):
-        scene.lines[wall] = (0, 0)
-    return scene
-
-
-PARTS["escape_roof"] = (to_the_roof, 40, 136, (32, 88))
-
-
 # What runs along a wall, a bay of it, so that it meets itself at both ends.
 ENDS = (-BEYOND, BAY + BEYOND)
 PARTS["plinth"] = (bay(lambda s: plinth(s, -2 * BAY, 3 * BAY), None), 0, -4, (64, 16))
