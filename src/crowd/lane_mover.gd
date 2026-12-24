@@ -783,10 +783,11 @@ func _roll_a_place(axis_roll: float) -> void:
 				continue
 			# **A morning's car looks at the box too**: the draw does not consult the cars already
 			# placed, and two cars put into one box from crossing arms are inside each other from the
-			# first frame (`CarStrategy.is_clear_of_crossing_traffic()`). A roll refused for that is
+			# first frame (`CarStrategy.is_clear_of_crossing_traffic()`), and at the road before it, which may be
+			# shut too close to turn round in (`CarStrategy.can_go_on_from_here()`). A roll refused for either is
 			# kept as the fallback the way a pocket is.
 			var in_a_pocket := _strategy.is_in_a_pocket()
-			if not in_a_pocket and _strategy.is_clear_of_crossing_traffic():
+			if not in_a_pocket and _strategy.is_clear_of_crossing_traffic() and _strategy.can_go_on_from_here():
 				placed = true
 				break
 			if in_a_pocket:
@@ -1671,7 +1672,7 @@ func _recycle() -> void:
 		if not _entry_band_fits() or not _stands_on_a_street():
 			continue
 		if not _strategy.is_in_a_pocket() and _strategy.has_room_here() \
-				and _strategy.is_clear_of_crossing_traffic():
+				and _strategy.is_clear_of_crossing_traffic() and _strategy.can_go_on_from_here():
 			legal = []
 			break
 		if legal.is_empty():

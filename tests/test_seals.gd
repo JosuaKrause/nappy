@@ -46,6 +46,9 @@ const ONE_PIT_MAIN_ROAD := 8
 const ONE_PIT_STREET := Vector3i(8, 1, 0)
 const ONE_PIT_DAY := 11
 const BASE_SEED := 71717
+## The day the power station's street is sealed on, which offers every vehicle a seal stands, and by how many draws.
+const DOOR_DAY := 5
+const DOOR_DRAWS := 60
 ## No tile: what `_first_leak()` answers when the flood stays on the allowed ground.
 const NO_TILE := Vector2i(-1, -1)
 
@@ -86,6 +89,7 @@ func run(t: TestRunner) -> void:
 	_test_a_placed_crash_keeps_its_two_car_bodies(t)
 	_test_squeezing_past_a_crash_costs_more_than_half_the_meter(t)
 	_test_no_seal_body_stands_in_a_street_tree(t)
+	_test_no_vehicle_of_a_seal_stands_across_the_power_stations_door(t)
 	_test_no_seal_reaches_over_a_building(t)
 	_test_a_fallen_tree_seal_only_seals_a_tree_lined_street(t)
 	_test_the_catalogue_sees_a_seal_at_a_route_junction(t)
@@ -1364,6 +1368,44 @@ func _test_no_seal_body_stands_in_a_street_tree(t: TestRunner) -> void:
 							% [map.city_seed(), day, plan.row_id(), tile])
 	t.check(checked > 0 and vehicles > 0,
 			"there were seal bodies to check (%d, %d of them parked vehicles)" % [checked, vehicles])
+
+## **No vehicle a seal stands shuts the power station's door**, where the neighbor goes in to work every morning
+## (minty-hedgehog #449). The door lies at the middle of its street, where a seal stands first, and a parked vehicle or a
+## row of burnt-out cars there covers both its tiles. On a drawn city with the station on it, its door's street alone is
+## sealed, by `DOOR_DRAWS` draws of a day that offers the delivery van, the moving van and the burnt-out car: it is sealed
+## every time, each vehicle leaves her a tile of the door's to stand on, and none reaches over the crossing street
+## instead. The vans and the wrecks still stand there, and the moving van, which has no room beside the door, never.
+func _test_no_vehicle_of_a_seal_stands_across_the_power_stations_door(t: TestRunner) -> void:
+	var map := DrawnStreetMap.with_a_station(8, Vector2i(3, 5), Rect2i(5, 6, 2, 1))
+	var street := map.power_station_door_street()
+	var others := {}
+	for segment in map.street_network().segments():
+		if segment.key() != street.key():
+			others[segment.key()] = true
+	var along := map.tile_rect_to_world(street.tile_rect())
+	var unsealed := 0
+	var vehicles := {}
+	for draw in DOOR_DRAWS:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = draw
+		var bodies := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(DOOR_DAY), RouteSource.new(), rng, others)
+		if bodies.is_empty():
+			unsealed += 1
+		for body in bodies:
+			if not body.shuts_a_rectangle():
+				continue
+			vehicles[body.row_id()] = true
+			var open := 0
+			for tile in map.rect_tiles(map.power_station_door_tiles()):
+				if not body.shut_ground().is_within(map.tile_to_world(tile), Tuning.PLAYER_BODY_RADIUS):
+					open += 1
+			var box := body.shut_ground().box()
+			t.check(open > 0 and box.position.x >= along.position.x and box.end.x <= along.end.x,
+					"draw %d: the seal's '%s' at %s leaves a tile of the station's door (%d) and stays in its street"
+					% [draw, body.row_id(), map.world_to_tile(body.placed_at()), open])
+	t.check(unsealed == 0, "the station's street is sealed by every draw (%d of %d not)" % [unsealed, DOOR_DRAWS])
+	t.check(vehicles.has("delivery_van") and vehicles.has("burnt_out_car") and not vehicles.has("moving_van"),
+			"the delivery van and the burnt-out car stand there and the moving van does not (%s)" % [vehicles.keys()])
 
 ## **No seal stands over a building**, with its body or with the ground its picture is drawn over
 ## (`tests/seal_reach_rig.gd`'s measure). *(Inbox #785 in minty-lemur, 2026-10-18: "I saw wood on the roof for

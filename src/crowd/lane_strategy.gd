@@ -348,6 +348,10 @@ func hold_the_box_here() -> void:
 func is_clear_of_crossing_traffic() -> bool:
 	return true
 
+## Whether an agent put down here has a way to go on from: the road before it, or room to turn round.
+func can_go_on_from_here() -> bool:
+	return true
+
 ## Whether this agent stands in a piece of its own lane nobody else is in, and could leave the junction box it
 ## stands in.
 func has_room_here() -> bool:

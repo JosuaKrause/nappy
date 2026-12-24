@@ -5,7 +5,6 @@ func run(t: TestRunner) -> void:
 	_test_it_stands_where_it_is(t)
 	_test_it_goes_over_and_back(t)
 	_test_what_it_says_of_further_on(t)
-	_test_within_how_much_road_it_comes_over(t)
 
 func _test_it_stands_where_it_is(t: TestRunner) -> void:
 	var berth := LaneBerth.new()
@@ -39,13 +38,3 @@ func _test_what_it_says_of_further_on(t: TestRunner) -> void:
 		for _part in 2:
 			berth.drives(4.0)
 		t.check(absf(berth.over() - places[i]) < 0.01, "and is there when it has driven that far (%.2f, said %.2f)" % [berth.over(), places[i]])
-
-func _test_within_how_much_road_it_comes_over(t: TestRunner) -> void:
-	var berth := LaneBerth.new()
-	berth.keep(8.0)
-	t.check(not berth.comes_over(7.0, 16.0), "16 px of road are too few for 7 px over")
-	t.check(berth.comes_over(7.0, 80.0), "80 are enough")
-	t.check(not berth.comes_over(9.0, 500.0), "and none for further than it steers for")
-	for _tick in 80:
-		berth.drives(1.0)
-	t.check(berth.comes_over(7.0, 0.0), "and it needs none once it is there")

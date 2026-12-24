@@ -16,7 +16,7 @@ extends RefCounted
 ##
 ## **What is counted**, of every cyclist's badge: whether it was withdrawn, whether the cyclist it brought came level
 ## with her (`reached`), and of those how many did on her own side of the road (`on her side`: no road between his line
-## and hers).
+## and hers). Each who did not prints the columns of the street he, she and her line are in (`MET OFF`).
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STEP := 1.0 / 20.0
@@ -75,6 +75,7 @@ func _walk(events: EventManager, her: Stroller, start: Vector2, seconds: float, 
 	events.use_view_focus(focus)
 	var up: Array[PendingWarning] = []
 	var coming := {}
+	var warned_on := -1
 	for _tick in int(seconds / STEP):
 		if her.global_position.y < EDGE:
 			way = Vector2.DOWN
@@ -91,6 +92,7 @@ func _walk(events: EventManager, her: Stroller, start: Vector2, seconds: float, 
 			if warning.row().id() == "cyclist" and not up.has(warning):
 				up.append(warning)
 				counts["badges"] += 1
+				warned_on = _offset(map, her.global_position)
 		for warning: PendingWarning in up.duplicate():
 			if not events.pending_warnings().has(warning):
 				up.erase(warning)
@@ -105,7 +107,16 @@ func _walk(events: EventManager, her: Stroller, start: Vector2, seconds: float, 
 			elif coming.has(id) and ahead != coming[id]:
 				coming.erase(id)
 				counts["reached"] += 1
-				counts["on her side"] += int(_no_road_between(map, instance.global_position, her.global_position))
+				var is_beside := _no_road_between(map, instance.global_position, her.global_position)
+				counts["on her side"] += int(is_beside)
+				if not is_beside:
+					print("MET OFF: her line %d, she was on %d as his badge went up and is on %d, he is on %d" % [
+							_offset(map, start), warned_on, _offset(map, her.global_position),
+							_offset(map, instance.global_position)])
+
+## Which column of the street running up the screen `at` is in, from its left, or -1 for none.
+static func _offset(map: CityMap, at: Vector2) -> int:
+	return map.lattice().streets(true).offset_at(map.world_to_tile(at).x)
 
 ## `at`, or the nearest place level with it that is open to her where that one is not, or `at` where none within a
 ## street's width is.

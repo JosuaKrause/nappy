@@ -7,7 +7,13 @@ priority: now
 **Read as** (the assistant's reading, not the player's words):
 - "in general": not only going up. Whichever way she walks, more of what lies ahead of her is in the picture.
 - "smoothly move": the camera moves, and it gets there without a jump. Nothing is drawn smaller.
-- How far it moves and how fast are not said.
+
+**Their word on how far** (the playtest file is `docs/playtests/2026-12-23-amber-marten.md`), of three clips of one walk, without the growing reach and with it at "40 px" and "80 px" (the labels in the clips; in the clip labelled 80 px the picture moves 80 px across, 45 px down and 33 px up), direct quotes: "I would scale it differently on each axis 80px looks good vertically. can be proportionally more horizontally", and then "let's get it in the game" (inbox #2741 in amber-marten).
+
+**Read as** (the assistant's reading, not the player's words):
+- The growing reach goes into the game.
+- Down and up as in the clip labelled 80 px (45 and 33 px), further than 80 px to the sides; how much further is judged by playing.
+- How fast it moves is not said.
 
 **It builds on the further reach up the screen** (the record sandy-quail), which the "I like it" is of: the picture reaches further ahead when she walks up the screen.
 
@@ -27,7 +33,6 @@ priority: now
 1. [more-of-what-lies-ahead-of-her-is-in-the-picture.md](more-of-what-lies-ahead-of-her-is-in-the-picture.md).
 
 **Proposed, not asked for:**
-- **How far and how fast:** the lead grows the longer she keeps going one way. When she stands, only the added part goes away, softly; today's lead stays as it is, kept while she stands (the orchestrator's pick, open to the player's overturn).
-- **Two strengths are shown to the player in a clip first**, and the one they pick goes into the game.
+- **How it grows:** the lead grows the longer she keeps going one way. When she stands, only the added part goes away, softly; today's lead stays as it is, kept while she stands (the orchestrator's pick, open to the player's overturn).
 
 The plainer alternative is one fixed, longer lead in every direction, the same distance however long she has walked, with nothing that grows.

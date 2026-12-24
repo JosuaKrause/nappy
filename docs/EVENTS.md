@@ -783,7 +783,9 @@ from that frame, pointing at the place the thing will come from.
   more** (below), so no badge is up alone for more than two seconds, "never longer than 2s".
 - **The badge holds still.** Its place is fixed against her when it goes up and moves only with her
   own walking: never re-planned while it is up, so it neither jumps between pieces of ground nor
-  slides along a road, and walking on neither brings the thing sooner nor leaves it behind.
+  slides along a road, and walking on neither brings the thing sooner nor leaves it behind. The cyclist's and the
+  day-3 dog's stays on the line the thing will come down (`PendingWarning.keep_to_the_line()`): it moves along that
+  line with her, and where she turns off it, it goes on pointing at the street it is coming down.
 - **Then the thing is created just off screen, where its ground now has a place for it**, asked
   once more from where she is by then. A non-pursuer is created with its telegraph already spent
   (`EventManager.spawn_warned()`), since the warning was the telegraph: a lethal row is lethal
@@ -798,16 +800,14 @@ from that frame, pointing at the place the thing will come from.
   goes down, nothing comes, and the run log says so. **The fire engine and a pursuer sent from out of
   her sight keep the place their badge chose, so theirs comes down with nobody only in the rare case** (their
   bullets below), and then they are owed. **A cyclist the director sends is not given a badge that would be
-  withdrawn for want of a place**: he is sited only where there is a place down her line that he can ride
-  to her from for her standing on the ground within `PendingWarning.reach_during_the_badge()`
-  of where she is (her running the badge's time and the camera's lead swinging either side of her),
-  along her line and across it (`EventDirector._has_a_route_while_its_badge_is_up()`), so near the
-  map's edge, a cross street or a sidewalk barred across he waits for room, as a sent row with none
-  does, before any badge goes up (minty-dolphin #852). The region doors' clear ground is asked for each
-  of those spots too, since the arrival asks it, so a stretch of street near a door can be without a
-  cyclist for as long as she walks it; what is placed near his route is not asked. The spots are the
-  middles of every other tile, so seldom, from a point between them, there is no place after all, and
-  then his badge comes down with nothing after it as any other does.
+  withdrawn for want of a place**: his line, chosen as his badge goes up, is asked to have a place on it wherever she
+  goes along it meanwhile (`PendingWarning._has_a_start_wherever_she_goes()`: one past the furthest her view can come
+  down it, her running that way for the badge's time and the camera's lead swinging with her, and the way back from
+  there open), so near the map's edge or a sidewalk barred across he waits for room, as a sent row with none
+  does, before any badge goes up (minty-dolphin #852). What she does off that line takes nothing from it, so a side
+  street she could turn into holds nobody back. The region doors' clear ground is asked for each half tile she may go along it
+  too (`EventDirector._passes_the_doors_while_its_badge_is_up()`), since the arrival asks it, so a stretch of street
+  near a door can be without a cyclist for as long as she walks it; what is placed near his route is not asked.
 - **The warning time is the row's own number.** Nothing about where the thing is created is derived
   from its telegraph, its field or its speed *(PLAYTEST-145: "I don't like that the warning is tied
   to the size of the field or the speed.")*; the fairness contract holds the whole warning, from the
@@ -838,7 +838,15 @@ on the sidewalk".)* Each kind of row has its own ground:
   of sight still).
   The direction it comes from is chosen when the warning goes up — her heading, straightened onto the
   corridor of the pavement she is on (see "Where an event happens") — and kept, so a badge that said
-  *from there* keeps saying it and crossing the street or turning is an answer to it. The place is
+  *from there* keeps saying it and crossing the street or turning is an answer to it. **So are the street and the
+  sidewalk the cyclist comes down** (`PendingWarning.kept_down_her_line()`; *"the general location / direction should be
+  locked in"* and *"the placement shouldn't jump around because she chose a different direction"*, inbox #2481 in
+  cozy-puffin): when his second is up only how far along that sidewalk he starts is found, just out of sight from where
+  she then stands. She turns into the next street or crosses the road, and he rides down the one he was announced on, past
+  the corner she left, and is gone; his badge points down that street until he comes into sight, and where she has gone
+  too far to see him, until he has ridden it. Where something has shut that sidewalk between them while his badge was
+  up, there is no place on it, and he does not come down another: the place is asked again as above, and then his badge
+  comes down. The place is
   just off screen that way, moved sideways onto the nearest tile of the row's own `placement` within
   a street's width — and where there is none level with it, the carriageway of a cross street being
   ahead, further down her line, never nearer, so there it comes into sight once it has crossed that
@@ -847,16 +855,14 @@ on the sidewalk".)* Each kind of row has its own ground:
   nothing solid stands on the line back until it is level with her, so it is never behind a barrier, a
   closed street or a man with a leaf blower, nor on a line that passes her view by, and takes the next such
   place where the nearest is not one; what closes the way behind her is not asked. **And it is on her side of
-  the road**: only a place on her side is taken as soon as it is met, on the sidewalk she was on when the badge went
-  up or on the one she stands on (`StreetSection.is_on_the_sidewalk_of()`), or in her street's road where his way down
+  the road**: only a place on her side is taken as soon as it is met, on the sidewalk she stands on
+  (`StreetSection.is_on_the_sidewalk_of()`; the nearer one where she has stepped into the road), or in her street's road where his way down
   to her is paved, a square laid over the street being no carriageway. Every other place, the carriageway and the far
   sidewalk alike, is kept aside while the search goes on down her side, past a side street that opens on her side
   alone, and is the place only where her side has no ground for it at all as far as the search reaches (two streets'
   widths further on). Once her side has ground that is taken or that it cannot ride to her from, there is no place.
-  If she has crossed under the badge, it comes down the sidewalk she crossed to where that is open, and the one she
-  left where it is not. On the carriageway her
-  side is still the one she was on when the badge went up. Only where she was on no street's sidewalk then and is on
-  none now (a road, a square, a park, open ground) are there no sides, and nothing is kept aside. It is created on a route back down that line and on past her by the same distance, so a
+  Only where she is in no street (a square, a park, open ground) are there no sides, and
+  nothing is kept aside. It is created on a route back down that line and on past her by the same distance, so a
   bike she stepped off the pavement for rides past on his own. The region doors are asked of that
   route again when it is created, the same refusal the director's siting makes.
 - **The day-3 dog, down her heading on walkable ground** (`PendingWarning.kept_down_her_heading()`): just
@@ -2837,7 +2843,7 @@ One row the ordinary roll never reaches (`SCRIPTED`, `scripted_day` 0): the resi
 
 | id | kind | from | Behaviour |
 | --- | --- | --- | --- |
-| `neighbor` | SCRIPTED | day 1 | The neighbor down the hall, who works at the power station (`docs/NARRATIVE.md`, "What the tasks are for"): a figure in work clothes — steel-blue coveralls, a reflective band, a dark work cap — drawn in the passer-by's own five views and feet-passing frames. **Scenery, not a cost**: intensity 0 on a formal field drawn tight round the figure, mobile and therefore bodiless, walking at `EventCatalogue.NEIGHBOR_WALK_SPEED` (46px/s, half hers). On every morning before day 10, `ResistanceHappenings` walks it out of her building beside her and along the walkers' way to the power station's front door (`StationWay`, laid at the dawn: one weighted search in which a carriageway tile costs 27 and any other walkable tile 1, so it keeps to sidewalks, crossings and open ground and crosses a street with no crossing at its fewest carriageway tiles; a figure on the carriageway holds the cars behind it, since only the crowd moves round an event figure), where it steps into the doorway and is gone (`EventInstance.go_in_at()`, "Going away"); it is sent outside the streaming (`EventManager.spawn_extra()`), so it is never unloaded on the way and she can cross its path anywhere along it. No guarantee of a way to the station is made for it: ground that shuts on its way has it given a way again from where it stands, an A* guided by the dawn's search and bounded to `StationWay.REPLAN_EXPANSIONS` tiles, at most eight times, and where none is found, or none reaches the door, it walks as far as the way reaches and leaves the ordinary way a route that ran out leaves. **A checkpoint's hut holds it as it holds a walker** (`EventDoorQueue` over the crowd's own `WalkerDoorHold`): it stops in the line behind the walkers already committed, is let in when it is at the front and nobody is inside, is not drawn for `WalkerStrategy.WALKER_DOOR_HOLD_SECONDS`, and comes out the far side; it is always held where a walker's answer is rolled, and never refuses a long line. Nothing points at it. **On day 10 it is walking home**: once her mark is touched, `ResistanceDirector._send_the_neighbor_home()` spawns `EventCatalogue.neighbor_heading_home()` — the same row with a route that parks where it arrives — on a sidewalk about `ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS` (55s) of its own walk from her door and off screen from her, and hands it the walk home over the day's open ground as its path; the red arrow rides it. Reached first, it runs, away from her, at `departs_at` `EventCatalogue.NEIGHBOR_RUN_SPEED` (150px/s); reaching the door first, it stands there, the task is lost, and it is taken away with the raid once it is off screen. From day 11 it never appears. **He raises no thought about a thing seen** on any day (`ThoughtSpec.none()`): nothing points at him, and a passer-by is neither to avoid nor to point at (inbox #2066 in velvet-kestrel). |
+| `neighbor` | SCRIPTED | day 1 | The neighbor down the hall, who works at the power station (`docs/NARRATIVE.md`, "What the tasks are for"): a figure in work clothes — steel-blue coveralls, a reflective band, a dark work cap — drawn in the passer-by's own five views and feet-passing frames. **Scenery, not a cost**: intensity 0 on a formal field drawn tight round the figure, mobile and therefore bodiless, walking at `EventCatalogue.NEIGHBOR_WALK_SPEED` (46px/s, half hers). On every morning before day 10, `ResistanceHappenings` walks it out of her building beside her and along the walkers' way to the power station's front door (`StationWay`, laid at the dawn: one weighted search in which a carriageway tile costs 27 and any other walkable tile 1, so it keeps to sidewalks, crossings and open ground and crosses a street with no crossing at its fewest carriageway tiles; a figure on the carriageway holds the cars behind it, since only the crowd moves round an event figure), where it steps into the doorway and is gone (`EventInstance.go_in_at()`, "Going away"); it is sent outside the streaming (`EventManager.spawn_extra()`), so it is never unloaded on the way and she can cross its path anywhere along it. No guarantee of a way to the station is made for it, but no vehicle of a seal stands across that door (`docs/CITY.md`, "Sealing the tree"): ground that shuts on its way has it given a way again from where it stands, an A* guided by the dawn's search and bounded to `StationWay.REPLAN_EXPANSIONS` tiles, at most eight times, and where none is found, or none reaches the door, it walks as far as the way reaches and leaves the ordinary way a route that ran out leaves. **A checkpoint's hut holds it as it holds a walker** (`EventDoorQueue` over the crowd's own `WalkerDoorHold`): it stops in the line behind the walkers already committed, is let in when it is at the front and nobody is inside, is not drawn for `WalkerStrategy.WALKER_DOOR_HOLD_SECONDS`, and comes out the far side; it is always held where a walker's answer is rolled, and never refuses a long line. Nothing points at it. **On day 10 it is walking home**: once her mark is touched, `ResistanceDirector._send_the_neighbor_home()` spawns `EventCatalogue.neighbor_heading_home()` — the same row with a route that parks where it arrives — on a sidewalk about `ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS` (55s) of its own walk from her door and off screen from her, and hands it the walk home over the day's open ground as its path; the red arrow rides it. Reached first, it runs, away from her, at `departs_at` `EventCatalogue.NEIGHBOR_RUN_SPEED` (150px/s); reaching the door first, it stands there, the task is lost, and it is taken away with the raid once it is off screen. From day 11 it never appears. **He raises no thought about a thing seen** on any day (`ThoughtSpec.none()`): nothing points at him, and a passer-by is neither to avoid nor to point at (inbox #2066 in velvet-kestrel). |
 
 ### The resistance's trap — the robber and the guard sent after her
 
