@@ -11,3 +11,9 @@
 **Proposed, not asked for:** that the pond stops her, and which parks have one, rolled from the city's seed.
 
 **What is judged:** by the player, on sight: a park with it in the game.
+
+## What the player said of it
+
+- 2026-12-22: "ponds are fine, too" (inbox #2672 in round-heron). An approval of the model; open until parks have one.
+
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model.

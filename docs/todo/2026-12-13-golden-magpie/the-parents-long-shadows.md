@@ -11,3 +11,9 @@
 **What to decide while building.** Going south and north the parent's shadow lies partly under the stroller's, and two shadows over each other are darker than one (the review item coral-hedgehog asks the player whether that is fine); one picture of the two together has no darker patch and needs a shadow for every step. A parent who carries the baby has no model yet and keeps the oval until then (the item on carrying).
 
 **What it is judged on:** a walk in every direction beside the crowd's people, a turn and a stop, recorded before and after.
+
+## What the player said of it
+
+- 2026-12-14, of the long shadow everybody else has, and told that the parents get theirs too: nothing against it (inbox #2254 in freckled-pelican). Open for the parents.
+
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model.

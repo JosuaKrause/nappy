@@ -25,7 +25,7 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
 
 **The city's days are the same.** 30 cities on all 14 days beside main 5adba71637ac78fd5af885550c14fff47ad2493e (`tests/probes/curly_walrus_whole_streets.gd`): on each of the 420 days the
 same streets are closed for the same reasons (780 in all), the same streets are shut (53,518) and as many events placed (61,907). No trench takes ground outside its closed street. 154 of the 185
-streets closed for roadworks are dug up; 31 have no room for it, 26 of them running across. 1,148 of the seals' 102,494 bodies are gone, all from streets that were closed anyway.
+streets closed for roadworks are dug up; 31 are not, 26 of them running across, for an opening, a tree or a fixture in the way or because the street is a pedestrian one. 1,148 of the seals' 102,494 bodies are gone, all from streets that were closed anyway.
 
 **The pictures lie on the street's kit** (`street_kit`), which holds the crane and the shut park's fence and is in memory for the whole run. A page of their own was tried: twelve large pictures leave
 45 % of it empty, under the least a page has to be filled.
