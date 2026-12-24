@@ -10,17 +10,26 @@ extends "res://tests/probes/plush_lark_table.gd"
 ## many ticks are left until she is struck, how many the car's hardest braking (`Tuning.CAR_BRAKE`) needs to bring it
 ## under the least speed that strikes, whether it braked that hard from then on, and its speed each tick.
 ##
+## `BESIDE_PEOPLE=1` puts somebody of the crowd on that crosswalk as the car is put down, on his way over either way: the car
+## waits for him (`PeopleOnTheRoad`), so it may not come past her as fast as it drives. In how many cases it did is counted.
+##
+## `BESIDE_SLANT` is how far her line over the road may lean toward the car's way, as a share of a right angle (0.6).
+##
 ## Run it with `tools/test.sh probes/coral_rabbit_beside.gd`.
 
 const BESIDE: Array[int] = [0, 2, 5]
 
 var _trace: Array[Dictionary] = []
+## Whether the car of the case waited for somebody of the crowd, and in how many it did.
+var _waited := false
+var _waited_in := 0
 
 ## Overrides plush_lark_table.run.
 func run(t: TestRunner) -> void:
 	var rng := RandomNumberGenerator.new()
 	var cases := int(OS.get_environment("TABLE_CASES")) if OS.has_environment("TABLE_CASES") else 500
 	var only := OS.get_environment("TABLE_ONLY").split("/")
+	var slants := float(OS.get_environment("BESIDE_SLANT")) if OS.has_environment("BESIDE_SLANT") else 0.6
 	var total := PackedInt32Array([0, 0, 0])
 	for j: int in BESIDE:
 		var junction := JUNCTIONS[j]
@@ -39,15 +48,17 @@ func run(t: TestRunner) -> void:
 			case["stood_before"] = 0.0
 			case["does"] = "goes on"
 			var over: Vector2 = case["over"]
-			case["turned"] = rad_to_deg(over.angle_to(car_goes)) * rng.randf_range(0.0, 0.6)
+			case["turned"] = rad_to_deg(over.angle_to(car_goes)) * rng.randf_range(0.0, slants)
 			case["another"] = 0.0
 			var from := rng.randf_range(160.0, 260.0)
 			case["car_from"] = from
 			# Where the car would be as she turns, driving on: from 70 px short of the junction's edge to 50 past it.
 			case["car_leads"] = maxf(0.2, (from + rng.randf_range(-70.0, 50.0)) / float(case["car_speed"]))
 			_trace.clear()
+			_waited = false
 			var met := _crosses(t, case)
 			sums[0] += 1
+			_waited_in += int(_waited)
 			sums[1] += int(met["struck"])
 			sums[2] += int(met["touched"])
 			if not met["struck"]:
@@ -60,7 +71,8 @@ func run(t: TestRunner) -> void:
 		print("BESIDESUM %s: %d cases, struck %d, touched %d" % [junction, sums[0], sums[1], sums[2]])
 		for column in 3:
 			total[column] += sums[column]
-	print("BESIDESUM all: %d cases, struck %d, touched %d" % [total[0], total[1], total[2]])
+	print("BESIDESUM all: %d cases, struck %d, touched %d; the car waited for somebody in %d" % [total[0], total[1], total[2],
+			_waited_in])
 	_give_up_the_crowd()
 	t.check(true, "ran")
 
@@ -70,6 +82,7 @@ func run(t: TestRunner) -> void:
 ## Overrides plush_lark_off_the_main_road._is_near.
 func _is_near(car: CrowdAgent, her: Stroller) -> bool:
 	if is_instance_valid(car):
+		_waited = _waited or car.lane().strategy().waits_for_people()
 		var here := {"her": her.global_position, "car": car.position, "speed": car.speed(), "heading": car.heading()}
 		if _trace.is_empty() or here["her"] != _trace.back()["her"] or here["car"] != _trace.back()["car"]:
 			_trace.append(here)
@@ -106,3 +119,26 @@ func _say_the_trace(over: Vector2) -> void:
 			% [absf(beside.dot(heading)), "behind" if beside.dot(heading) < 0.0 else "ahead of",
 			absf(beside.dot(heading.orthogonal())), speed, ticks, needs, "braked" if braked_hardest else "did not brake",
 			" ".join(speeds)])
+
+## Overrides plush_lark_table._place_the_cars.
+func _place_the_cars(crowd: Crowd, case: Dictionary) -> Array[CrowdAgent]:
+	var cars := super(crowd, case)
+	if OS.get_environment("BESIDE_PEOPLE") == "1":
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([case["at"], case["car_from"], case["car_leads"]])
+		var over: Vector2 = case["over"]
+		var road: float = case["road"]
+		var goes := over if rng.randf() < 0.5 else -over
+		var at: Vector2 = case["at"]
+		var on := at + over * road * rng.randf_range(0.1, 0.9)
+		var pace := rng.randf_range(50.0, 70.0)
+		var his := rng.randi()
+		var placed := crowd.add_recipe_actor("somebody", CrowdAgent.Kind.WALKER, on, goes, pace, his)
+		if (placed["error"] as String).contains("lane center"):
+			# He is told which line of the sidewalk is nearest: he goes over on that.
+			var line := (placed["error"] as String).get_slice("lane center ", 1).to_float()
+			placed = crowd.add_recipe_actor("somebody", CrowdAgent.Kind.WALKER,
+					Vector2(on.x, line) if absf(goes.x) > 0.5 else Vector2(line, on.y), goes, pace, his)
+		if placed["error"] != "":
+			print("BESIDE nobody there: %s" % placed["error"])
+	return cars
