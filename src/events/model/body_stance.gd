@@ -196,14 +196,25 @@ func lies_vertically() -> bool:
 	return _vertical
 
 ## **Which of the four sidewalks it stands on**, for a thing that is drawn for each (`SidewalkFilling`): the upper one where
-## its middle is on no one street's sidewalk (a junction box, open ground), as that picture faces her.
+## its middle is on no one street's sidewalk (a junction box, open ground), as that picture faces her, or the left one where
+## it faces up or down the screen there (the mouth of an alley).
 func sidewalk_place() -> SidewalkFilling.Place:
 	if _on_its_sidewalk() == null:
-		return SidewalkFilling.Place.UPPER
+		return SidewalkFilling.Place.UPPER if _side_on else SidewalkFilling.Place.LEFT
 	var offsets := _lattice.offsets_at(_grid.tile_at(_center))
 	if offsets.x >= 0:
 		return SidewalkFilling.Place.LEFT if offsets.x < _lattice.streets(true).road_start() else SidewalkFilling.Place.RIGHT
 	return SidewalkFilling.Place.UPPER if offsets.y < _lattice.streets(false).road_start() else SidewalkFilling.Place.LOWER
+
+## The picture of what fills its sidewalk there, the way it faces; null for every other body.
+func filling_picture() -> SidewalkFilling.Picture:
+	if _row.body().fills_as() == &"":
+		return null
+	return SidewalkFilling.of(_row.body().fills_as()).at(sidewalk_place(), _facing)
+
+## Whether the ground of what stands on it lies along a street running up the screen (`BodySpec.shape_on()`).
+func runs_up() -> bool:
+	return not _side_on
 
 ## **The rectangle a parked vehicle, or what fills its sidewalk, keeps her off**, the strip hidden behind it included; no area for any other body.
 func parked_ground() -> Rect2:

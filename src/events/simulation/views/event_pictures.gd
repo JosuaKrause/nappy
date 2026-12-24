@@ -83,7 +83,6 @@ const GUARD_SHADOW_RADIUS := 9.0
 const BARRICADE_PILE := "events/barricade_pile"
 const DOG := "events/dog"
 const CYCLIST := "events/cyclist"
-const STALL := "events/stall"
 const LEAF_BLOWER := "events/leaf_blower"
 const PIGEON := "events/pigeon"
 const PIGEON_DOWN := "events/pigeon_down"
@@ -876,12 +875,10 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.YELLER: return YELLER
 		EventDef.Look.DOG_WALKER: return PERSON
 		EventDef.Look.BUSKER: return BUSKER
-		EventDef.Look.ROADWORKS: return BARRIER_SEGMENT
 		EventDef.Look.FIRE_ENGINE: return FIRE_ENGINE
 		EventDef.Look.BURNING_BUILDING: return FLAME
 		EventDef.Look.BURNT_SHELL: return RUBBLE
 		EventDef.Look.LOOSE_DOG: return DOG
-		EventDef.Look.STALL: return STALL
 		EventDef.Look.LEAF_BLOWER: return LEAF_BLOWER
 		EventDef.Look.BIRDS: return PIGEON
 		EventDef.Look.SQUIRRELS: return SQUIRREL_SITTING
@@ -1092,7 +1089,7 @@ const ATLAS_GROUP := &"events"
 ## van has its page on its own day alone (`ResistanceHappenings.pages_of()`).
 const VEHICLE_PAGES: Array[StringName] = [
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van", &"vehicle_backing_truck",
-	&"vehicle_burnt_out_cars", SidewalkFilling.PAGE,
+	&"vehicle_burnt_out_cars", SidewalkFilling.PAGE, SiteCrew.PAGE,
 ]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
@@ -1174,8 +1171,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 					DOG_BY_VIEW_C])
 		EventDef.Look.BUSKER:
 			_collect_views(sources, [BUSKER_BY_VIEW, BUSKER_BY_VIEW_B])
-		EventDef.Look.ROADWORKS:
-			_collect(sources, [BARRIER_SEGMENT, BARRIER_SEGMENT_VERTICAL, BARRIER_END])
 		EventDef.Look.FIRE_ENGINE:
 			_collect_views(sources, [FIRE_ENGINE_BY_VIEW, FIRE_ENGINE_WHEELS_BY_VIEW])
 			for lamp: StringName in FIRE_ENGINE_LAMPS:
@@ -1191,8 +1186,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect(sources, [RUBBLE])
 		EventDef.Look.LOOSE_DOG:
 			_collect_views(sources, [DOG_BY_VIEW, DOG_BY_VIEW_B, DOG_BY_VIEW_C])
-		EventDef.Look.STALL:
-			_collect(sources, [STALL])
 		EventDef.Look.LEAF_BLOWER:
 			_collect_views(sources, [LEAF_BLOWER_BY_VIEW, LEAF_BLOWER_BY_VIEW_B])
 		EventDef.Look.BIRDS:
@@ -1243,6 +1236,10 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 					BURST_MAIN_VERTICAL_B])
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_collect(sources, [COLLAPSED_FRONTAGE])
+		EventDef.Look.ROADWORKS:
+			for runs_up: bool in [false, true]:
+				for worker in SiteCrew.at(runs_up):
+					_collect(sources, worker.pictures())
 		EventDef.Look.WORKS_FENCE:
 			_collect(sources, [WORKS_FENCE, WORKS_FENCE_VERTICAL])
 		EventDef.Look.FOOD_CART:

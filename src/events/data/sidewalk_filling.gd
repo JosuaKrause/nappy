@@ -9,6 +9,9 @@ extends RefCounted
 ## either side (inbox #2736 in amber-marten), and its length alone is written here.
 ##
 ## **A thing need not have a picture for every place** (`stands_at()`): the seal that puts it down knows where it goes.
+## **One with a front has two for each** (`turns()`): the market stall's seller looks along the sidewalk, one way or the
+## other. One that leans on a house, or hangs from its window, says so (`Picture.leans_on_a_front()`,
+## `Picture.hangs_from_a_window()`), and is put down only where there is one.
 ##
 ## Data, with no scene: the pictures are named and never loaded.
 
@@ -25,11 +28,31 @@ class Picture extends RefCounted:
 	var _named: String
 	var _middle: Vector2
 	var _middle_of_the_shadow: Vector2
+	var _leans := false
+	var _hangs := false
 
 	func _init(named: String, on_the_picture: Vector2, on_the_shadow: Vector2) -> void:
 		_named = _FOLDER + named
 		_middle = on_the_picture
 		_middle_of_the_shadow = on_the_shadow
+
+	## The same picture of a thing that stands against a house.
+	func against_a_house() -> Picture:
+		_leans = true
+		return self
+
+	## The same picture of a thing that hangs from a window over its middle.
+	func below_a_window() -> Picture:
+		_hangs = true
+		return against_a_house()
+
+	## Whether it makes sense only with a house at its back, all along it.
+	func leans_on_a_front() -> bool:
+		return _leans
+
+	## Whether its middle has to be a window's.
+	func hangs_from_a_window() -> bool:
+		return _hangs
 
 	func picture() -> String:
 		return _named
@@ -51,14 +74,18 @@ var _look: EventDef.Look
 var _long_across: float
 var _long_up: float
 var _pictures: Dictionary[Place, Picture] = {}
+## Of a thing with a front, its pictures with that front to the right or down the screen, where `_pictures` has it to the
+## left or up; empty for every other.
+var _pictures_turned: Dictionary[Place, Picture] = {}
 
 
 func _init(look_of_it: EventDef.Look, long_across: float, long_up: float,
-		pictures: Dictionary[Place, Picture]) -> void:
+		pictures: Dictionary[Place, Picture], turned: Dictionary[Place, Picture] = {}) -> void:
 	_look = look_of_it
 	_long_across = long_across
 	_long_up = long_up
 	_pictures = pictures
+	_pictures_turned = turned
 
 
 static var _every: Dictionary[StringName, SidewalkFilling] = _make_all()
@@ -66,7 +93,13 @@ static var _every: Dictionary[StringName, SidewalkFilling] = _make_all()
 
 static func _make_all() -> Dictionary[StringName, SidewalkFilling]:
 	var dumpster_up := Picture.new("dumpster_up", Vector2(43.0, 82.0), Vector2(57.0, 55.0))
-	var scaffolding_up := Picture.new("scaffolding_up", Vector2(44.0, 152.0), Vector2(103.0, 50.0))
+	var scaffolding_up := Picture.new("scaffolding_up", Vector2(44.0, 152.0), Vector2(103.0, 50.0)).against_a_house()
+	var dug_up_across := Picture.new("dug_up_across", Vector2(71.0, 63.0), Vector2(83.0, 38.0))
+	var dug_up_up := Picture.new("dug_up_up", Vector2(44.0, 79.0), Vector2(55.0, 54.0))
+	var stall_west := Picture.new("stall_west", Vector2(59.0, 83.0), Vector2(107.0, 83.0))
+	var stall_east := Picture.new("stall_east", Vector2(59.0, 83.0), Vector2(107.0, 83.0))
+	var stall_north := Picture.new("stall_north", Vector2(45.0, 69.0), Vector2(93.0, 69.0))
+	var stall_south := Picture.new("stall_south", Vector2(45.0, 69.0), Vector2(93.0, 69.0))
 	return {
 		&"restaurant": SidewalkFilling.new(EventDef.Look.CAFE, 158.0, 88.7, {
 			Place.UPPER: Picture.new("restaurant_upper", Vector2(85.0, 77.0), Vector2(133.0, 77.0)),
@@ -75,15 +108,23 @@ static func _make_all() -> Dictionary[StringName, SidewalkFilling]:
 			Place.RIGHT: Picture.new("restaurant_right", Vector2(45.0, 82.0), Vector2(93.0, 82.0)),
 		}),
 		&"dumpster": SidewalkFilling.new(EventDef.Look.SKIP, 154.4, 106.0, {
-			Place.UPPER: Picture.new("dumpster_upper", Vector2(80.0, 53.0), Vector2(83.0, 36.0)),
-			Place.LOWER: Picture.new("dumpster_lower", Vector2(79.0, 66.0), Vector2(83.0, 36.0)),
+			Place.UPPER: Picture.new("dumpster_below_a_window", Vector2(80.0, 138.0), Vector2(83.0, 36.0)).below_a_window(),
+			Place.LOWER: Picture.new("dumpster_across", Vector2(80.0, 53.0), Vector2(83.0, 36.0)),
 			Place.LEFT: dumpster_up,
 			Place.RIGHT: dumpster_up,
 		}),
 		&"scaffolding": SidewalkFilling.new(EventDef.Look.SCAFFOLDING, 103.4, 96.0, {
-			Place.UPPER: Picture.new("scaffolding_upper", Vector2(54.0, 185.0), Vector2(148.0, 39.0)),
+			Place.UPPER: Picture.new("scaffolding_upper", Vector2(54.0, 185.0), Vector2(148.0, 39.0)).against_a_house(),
 			Place.LEFT: scaffolding_up,
 			Place.RIGHT: scaffolding_up,
+		}),
+		&"dug_up_sidewalk": SidewalkFilling.new(EventDef.Look.ROADWORKS, 137.2, 104.6, {
+			Place.UPPER: dug_up_across, Place.LOWER: dug_up_across, Place.LEFT: dug_up_up, Place.RIGHT: dug_up_up,
+		}),
+		&"market_stall": SidewalkFilling.new(EventDef.Look.STALL, 106.0, 34.1, {
+			Place.UPPER: stall_west, Place.LOWER: stall_west, Place.LEFT: stall_north, Place.RIGHT: stall_north,
+		}, {
+			Place.UPPER: stall_east, Place.LOWER: stall_east, Place.LEFT: stall_south, Place.RIGHT: stall_south,
 		}),
 	}
 
@@ -112,9 +153,16 @@ func stands_at(place: Place) -> bool:
 	return _pictures.has(place)
 
 
-## Its picture on `place`, and on a place it has none for the one of the upper sidewalk, which faces her.
-func at(place: Place) -> Picture:
-	return _pictures.get(place, _pictures[Place.UPPER])
+## Its picture on `place`, and on a place it has none for the one of the upper sidewalk, which faces her. Of a thing with a
+## front (`turns()`), the one that shows it facing `toward`.
+func at(place: Place, toward := Vector2.LEFT) -> Picture:
+	var pictures := _pictures_turned if turns() and toward.x + toward.y > 0.0 else _pictures
+	return pictures.get(place, pictures[Place.UPPER])
+
+
+## Whether it has a front, which looks along its street one way or the other.
+func turns() -> bool:
+	return not _pictures_turned.is_empty()
 
 
 ## The picture that stands for it at any size, in a badge or a thought.
@@ -125,7 +173,8 @@ func icon() -> String:
 ## Every picture it is drawn from, shadows apart.
 func pictures() -> Array[String]:
 	var found: Array[String] = []
-	for place in _pictures:
-		if _pictures[place].picture() not in found:
-			found.append(_pictures[place].picture())
+	for pictures: Dictionary[Place, Picture] in [_pictures, _pictures_turned]:
+		for place in pictures:
+			if pictures[place].picture() not in found:
+				found.append(pictures[place].picture())
 	return found

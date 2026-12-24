@@ -185,6 +185,9 @@ class Candidate extends RefCounted:
 	var id := ""
 	var strength := Strength.SOFT
 	var def_ids: Array[String] = []
+	## The rows of every second street that runs across the screen, where the picture has another pair for those; empty
+	## where it has one pair for all (`_rows_on()`).
+	var other_ids_across: Array[String] = []
 	## The first day the picture may seal a street, on top of its rows' own
 	## (`EventDef.own_first_day()`): a scripted row's first day is its act's, so a picture that
 	## waits past it says so here rather than in the row (`_eligible()`).
@@ -222,7 +225,9 @@ static func _build_candidates() -> Array[Candidate]:
 		# From day 2 *(minty-dolphin #834, the player: "yes, let's keep things light on day 1. move it
 		# to day 2")*: the row is act I's and offered from the act's first day, so the picture waits.
 		_candidate("car_accident_seal", Strength.HARD, ["car_accident"], 2),
-		_candidate("skip_scaffolding_pair", Strength.SOFT, ["scaffolding", "skip"]),
+		# On every second street across the screen a dumpster on either sidewalk, the upper one's chute below a window: the
+		# orchestrating session's pick, open to the player's overturn.
+		_a_pair_with_another("skip_scaffolding_pair", ["scaffolding", "skip"], ["skip", "skip"]),
 		_candidate("burst_main_seal", Strength.HARD, ["burst_water_main"]),
 		# Act I's second picture solid all across, so a pedestrian street has two on days 1 to 3
 		# (`_closes_a_precinct()`); offered there only, so every other street's draw is unchanged.
@@ -241,6 +246,18 @@ static func _candidate(id: String, strength: int, def_ids: Array[String],
 	found.first_day = first_day
 	found.pedestrian_streets_only = pedestrian_streets_only
 	return found
+
+static func _a_pair_with_another(id: String, def_ids: Array[String], other_ids_across: Array[String]) -> Candidate:
+	var found := _candidate(id, Strength.SOFT, def_ids)
+	found.other_ids_across = other_ids_across
+	return found
+
+## The rows `candidate` puts on `segment`, by the street alone, so that a day asks for no draw.
+static func _rows_on(candidate: Candidate, segment: StreetNetwork.Segment) -> Array[String]:
+	if candidate.other_ids_across.is_empty() or not segment.horizontal:
+		return candidate.def_ids
+	var at := segment.tile_rect().position
+	return candidate.def_ids if absi(hash(at)) % 2 == 0 else candidate.other_ids_across
 
 # ------------------------------------------------------------------- planning ---
 
@@ -1087,6 +1104,8 @@ static func _stands_in_something(rows: EventCatalogue, map: CityMap, segment: St
 			return true
 		if not body.stands_on_its_ground():
 			continue
+		if _has_no_front_to_lean_on(map, body):
+			return true
 		if map.fixtures().has_a_pit_under(body.shut_ground().box()) \
 				or map.fixtures().has_a_foot_under(BodyStance.of_plan(map, body).pieces()):
 			return true
@@ -1123,7 +1142,7 @@ static func _place(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Se
 		candidate: Candidate, along: int) -> Array[EventPlan]:
 	if candidate.strength == Strength.HARD:
 		return _place_hard(rows, map, segment, candidate.def_ids[0], along)
-	return _place_soft(rows, map, segment, candidate.def_ids, along)
+	return _place_soft(rows, map, segment, _rows_on(candidate, segment), along)
 
 ## A hard seal: the named row, repeated across the street's whole width so nothing can slip past
 ## on either side of it. See `_hard_positions` for how many copies that takes and why the count
@@ -1208,10 +1227,47 @@ static func _place_soft(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 	var planned: Array[EventPlan] = []
 	planned.append(EventPlan.new(def_a, map.tile_to_world(side_a)))
 	planned.append(EventPlan.new(def_b, map.tile_to_world(side_b)))
-	# A van of the pair heads the way the traffic beside its own sidewalk goes, so the two head apart.
-	for body in planned:
-		PlanBuilder.park_along(map, body)
+	for i in planned.size():
+		planned[i] = _below_a_window(map, planned[i])
+		# A van of the pair heads the way the traffic beside its own sidewalk goes, so the two head apart.
+		PlanBuilder.park_along(map, planned[i])
 	return planned
+
+## `body` moved along its street until its middle is a window's of the house at its back, where it hangs from one
+## (`SidewalkFilling.Picture.hangs_from_a_window()`): half a bay at most, since every bay of a front has its windows one
+## over the other (`FrontGrid`). `body` itself for every other, and where there is no house.
+static func _below_a_window(map: CityMap, body: EventPlan) -> EventPlan:
+	var stance := BodyStance.of_plan(map, body)
+	if stance.filling_picture() == null or not stance.filling_picture().hangs_from_a_window():
+		return body
+	var house := map.lot_at(map.world_to_tile(Vector2(stance.center().x, stance.footprint().position.y - 1.0)))
+	if not house.has_area():
+		return body
+	var grid := FrontGrid.new()
+	var from := map.tile_rect_to_world(house).position.x
+	var bays := grid.bays_in(house.size.x)
+	var bay := clampi(floori((body.placed_at().x - from) / grid.bay_width()), 0, maxi(0, bays - 1))
+	return EventPlan.new(body.row(), Vector2(from + (bay + 0.5) * grid.bay_width(), body.placed_at().y))
+
+## Whether `body` leans on a house (`SidewalkFilling.Picture.leans_on_a_front()`) and has none at its back all along it.
+static func _has_no_front_to_lean_on(map: CityMap, body: EventPlan) -> bool:
+	var stance := BodyStance.of_plan(map, body)
+	if stance.filling_picture() == null or not stance.filling_picture().leans_on_a_front():
+		return false
+	var ground := stance.footprint()
+	var behind := Rect2(ground.position + Vector2(0.0, -1.0), Vector2(ground.size.x, 1.0))
+	match stance.sidewalk_place():
+		SidewalkFilling.Place.LEFT:
+			behind = Rect2(ground.position + Vector2(-1.0, 0.0), Vector2(1.0, ground.size.y))
+		SidewalkFilling.Place.RIGHT:
+			behind = Rect2(Vector2(ground.end.x, ground.position.y), Vector2(1.0, ground.size.y))
+	var first := map.world_to_tile(behind.position)
+	var last := map.world_to_tile(behind.end - Vector2(0.5, 0.5))
+	for x in range(first.x, last.x + 1):
+		for y in range(first.y, last.y + 1):
+			if map.tile_at(Vector2i(x, y)) != GameEnums.TileType.BUILDING:
+				return true
+	return false
 
 ## The final pass: drop one body of `SEAL_THINNING_FRACTION` of the day's soft pairs, so a
 ## wrong turn stays open long enough to be taken and discovered. *(Playtest 22, finding 6: "removing
@@ -1469,7 +1525,12 @@ static func _alley_mouth_body_rect(map: CityMap, rect: Rect2i, vertical: bool, a
 static func _alley_mouth_plan(map: CityMap, rect: Rect2i, vertical: bool, at_start: bool,
 		def: EventDef, doors: Array[EventPlan]) -> EventPlan:
 	var mouth := _alley_mouth_body_rect(map, rect, vertical, at_start, doors)
-	return EventPlan.new(def, map.tile_rect_to_world(mouth).get_center())
+	var plan := EventPlan.new(def, map.tile_rect_to_world(mouth).get_center())
+	if def.body().fills_as() != &"":
+		# Its front looks out of the alley, at whoever comes along the street.
+		var out := Vector2.UP if vertical else Vector2.LEFT
+		plan.face(out if at_start else -out)
+	return plan
 
 ## The public entry point to the same alley-mouth placement, for `RegionPlanner`'s own crossing-
 ## alley wall — one body per mouth, of the sealed roadblock row `def` (`sealed_draft()`) rather
@@ -1505,6 +1566,10 @@ static func _alley_mouth_def(rows: EventCatalogue, pictures: Array[Candidate],
 			var def := rows.by_id(id)
 			if def and day >= def.own_first_day():
 				ids.append(id)
+	for id in ids:
+		# As wide as what it fills, a mouth as well as a sidewalk, and shut whichever way it is met.
+		if rows.by_id(id).body().fills_as() != &"" and SidewalkFilling.of(rows.by_id(id).body().fills_as()).turns():
+			return id
 	return _widest_that_fits_a_mouth(rows, ids)
 
 ## Of `ids`, the row with the widest `obstructs_within()` whose body still fits a through-alley's

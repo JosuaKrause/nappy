@@ -72,10 +72,27 @@ static func park_along(map: WorldMap, plan: EventPlan) -> void:
 ## (`park_along()`) and for an event placed with none (`EventSpawner.spawn()`, day 7's task van and
 ## the raid's vans at her door); it draws nothing, so a seed's day is the same day.
 static func parked_heading(map: WorldMap, row: EventDef, at: Vector2, otherwise: Vector2) -> Vector2:
+	if row.body().fills_as() != &"" and SidewalkFilling.of(row.body().fills_as()).turns():
+		return _toward_the_nearer_junction(map, at, otherwise)
 	if not row.is_parked_along_its_street():
 		return otherwise
 	var way := CrowdLanes.way_beside(map, map.world_to_tile(at))
 	return way if way != Vector2.ZERO else otherwise
+
+## The way along its street from `at` to the junction that is nearer, which is where the market stall's front looks; on open
+## ground the way to the nearer side of its block, and `otherwise` in a junction box.
+static func _toward_the_nearer_junction(map: WorldMap, at: Vector2, otherwise: Vector2) -> Vector2:
+	var offsets := map.corridor_offsets(map.world_to_tile(at))
+	if offsets.x >= 0 and offsets.y >= 0:
+		return otherwise
+	var vertical := offsets.x >= 0
+	var crossing := map.lattice().cross_streets(vertical)
+	var along := at.y if vertical else at.x
+	var before := crossing.index_at_px(along)
+	var is_nearer_the_one_before := along - crossing.end_px(before) < crossing.start_px(before + 1) - along
+	if vertical:
+		return Vector2.UP if is_nearer_the_one_before else Vector2.DOWN
+	return Vector2.LEFT if is_nearer_the_one_before else Vector2.RIGHT
 
 ## **The heading of `row` stood at `at` with no plan**: `parked_heading()` with the way a body faces
 ## when nothing sited it, to the right. The one answer for an event placed by hand

@@ -255,7 +255,7 @@ func sidewalk_spread_max() -> float:
 ## **The body of what fills its sidewalk from the houses to the curb** (`SidewalkFilling`), as wide as the city's sidewalks.
 func _filling_its_sidewalk(thing: StringName) -> BodySpec:
 	return BodySpec.filling_a_sidewalk(thing, _lattice.across().sidewalk_px(), _lattice.up().sidewalk_px()) \
-			.walked_round().parked().along_its_street()
+			.walked_round().parked()
 
 ## **A body that takes its length from the street it stands on, written for the widest street**
 ## (`BodySpec.spanning()`, `EventDef.on_the_street_at()`): `spec` as long as the widest street the
@@ -1082,17 +1082,13 @@ func _busker() -> EventDef:
 ## boards a street away with nothing to point at.
 func _construction() -> EventDef:
 	var row := _draft("construction")
-	row.look(LookSpec.of(EventDef.Look.ROADWORKS))
-	row.body(BodySpec.solid(GroundShape.band(sidewalk_spread_max()))
-			.walked_round()
-			.parked()
-			.as_a_spread())
+	# With its crew and without, by the place it is at.
+	row.look(LookSpec.of(EventDef.Look.ROADWORKS).in_variants(2))
+	row.body(_filling_its_sidewalk(&"dug_up_sidewalk"))
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.field(FieldSpec.of(0.0, 46.0, 200.0))
 	row.warning(WarningSpec.lasting(1.8))
-	# `sidewalk_spread_max()`: the widest silhouette that reads as roadworks is 2px over the full
-	# sidewalk band `EventInstance.setup()` centres it on.
 	row.drawn(1.5, 15)
 	# **Its weight on a kind of ground** (`EventDraft.weighed_on()`; `docs/EVENTS.md`, "The
 	# density, and why it is a declared table"):
@@ -1450,7 +1446,7 @@ func _street_chase() -> EventDef:
 func _market_stall() -> EventDef:
 	var row := _draft("market_stall")
 	row.look(LookSpec.of(EventDef.Look.STALL))
-	row.body(BodySpec.solid(GroundShape.band(28.0)).walked_round().parked().as_a_spread())
+	row.body(_filling_its_sidewalk(&"market_stall"))
 	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.SQUARE])
 	row.field(FieldSpec.of(14.0, 38.0, 64.0).pulsing_every(8.0))
 	row.warning(WarningSpec.lasting(1.7))

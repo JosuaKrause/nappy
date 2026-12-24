@@ -170,7 +170,7 @@ func is_a_wall_by_cost(def: EventDef) -> bool:
 func tiles_for(def: EventDef, side: int = -1) -> Array[Vector2i]:
 	var wanted: int = def.sidewalk_lane() if side < 0 else side
 	var scanned := _scanned(def, wanted)
-	if not def.lies_as_a_spread() and not _can_reach_a_corner(def):
+	if not def.takes_no_corner() and not _can_reach_a_corner(def):
 		return scanned
 	var question := _question(def, wanted)
 	if not _tiles.has(question):
@@ -261,7 +261,7 @@ func _is_open_to(def: EventDef, side: int, tile: Vector2i) -> bool:
 ## answer. A spread asks for no corner on top of what its scan asks (`_scan_question()`), and a parked vehicle
 ## long enough to reach over one for none near it.
 func _question(def: EventDef, side: int) -> String:
-	var question := _scan_question(def, side) + ("|no-corner" if def.lies_as_a_spread() else "")
+	var question := _scan_question(def, side) + ("|no-corner" if def.takes_no_corner() else "")
 	return question + ("|corner-clear-%s" % [def.body().vehicles()] if _can_reach_a_corner(def) else "")
 
 ## What `def` asks of the scan when it wants `side`: the kinds of tile it stands on, the lane of
@@ -331,7 +331,7 @@ func _is_a_corner(tile: Vector2i) -> bool:
 ## itself, and a parked vehicle where it leaves her too little of the crossing street's sidewalk
 ## (`_keeps_the_corner_open()`).
 func _is_refused_at_a_corner(def: EventDef, tile: Vector2i) -> bool:
-	if def.lies_as_a_spread() and _is_a_corner(tile):
+	if def.takes_no_corner() and _is_a_corner(tile):
 		return true
 	return _can_reach_a_corner(def) and not _keeps_the_corner_open(def, tile)
 

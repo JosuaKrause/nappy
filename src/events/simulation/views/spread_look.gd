@@ -1,7 +1,7 @@
 class_name SpreadLook
 extends EventLook
-## A row drawn as a run across its street — the roadworks, a stall, a barricade, a collapsed
-## frontage, scaffolding, and the four whole-street scenes (a fallen tree, a crash, a burst main, a
+## A row drawn as a run across its street — a barricade, a collapsed
+## frontage, and the four whole-street scenes (a fallen tree, a crash, a burst main, a
 ## works fence) —
 ## and the slices every long picture is drawn in, so each part sorts against her on its own. The
 ## ranks (`RankLook`) and the roadblock (`RoadblockLook`) are drawn in slices too.
@@ -9,10 +9,6 @@ extends EventLook
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
 	match _look.picture():
-		EventDef.Look.ROADWORKS:
-			_draw_the_spread(canvas)
-		EventDef.Look.STALL:
-			_draw_the_spread(canvas)
 		EventDef.Look.BARRICADE:
 			_draw_the_spread(canvas)
 		EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
@@ -150,11 +146,6 @@ func _half_run() -> float:
 ## empty list for a look that is not drawn as a spread.
 func _spread_pictures() -> PackedStringArray:
 	match _look.picture():
-		EventDef.Look.ROADWORKS:
-			return PackedStringArray([EventPictures.roadwork_segment_texture(event.runs_vertically()),
-					EventPictures.BARRIER_END])
-		EventDef.Look.STALL:
-			return PackedStringArray([EventPictures.STALL, ""])
 		EventDef.Look.BARRICADE:
 			return PackedStringArray([EventPictures.BARRICADE_PILE, ""])
 		EventDef.Look.COLLAPSED_FRONTAGE:

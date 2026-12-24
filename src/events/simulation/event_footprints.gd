@@ -83,7 +83,7 @@ static func parked_box_of(stance: BodyStance) -> Rect2:
 	var ground := stance.footprint()
 	if stance.row().body().fills_as() != &"":
 		# Its picture reaches as far over its ground as its canvas does.
-		var above := SidewalkFilling.of(stance.row().body().fills_as()).at(stance.sidewalk_place()).middle().y
+		var above := stance.filling_picture().middle().y
 		high = maxf(0.0, above - (stance.center().y - ground.position.y))
 	return Rect2(ground.position - stance.center(), ground.size).grow_side(SIDE_TOP, high)
 
