@@ -181,13 +181,13 @@ enum Look {
 	              ## end on a north-south one, its long side along the kerb either way. Badged by the
 	              ## side view.
 	# ---- the repair van across its sidewalk, its manhole open ----
-	REPAIR_VAN,   ## A utility crew's van on the sidewalk and its site: an open manhole in a yellow
-	              ## guard frame, the cover lifted, a worker in a hard hat waist-deep in it, orange
-	              ## cones. Three pictures of one look (`LookSpec.in_variants()`): the sewer crew's
-	              ## grey-green van and suction hose, the cable crew's white van and cable drum, the
-	              ## power crew's yellow van, roof ladder and generator, each side on on an
-	              ## east-west street and end on on a north-south one. Badged by the frame and two
-	              ## cones over the manhole, not a van: a plain parked van is another row.
+	REPAIR_VAN,   ## A utility crew's van on the sidewalk and its site behind it: an open manhole behind a
+	              ## yellow and red barrier, a worker at his work, orange cones, and a row of cones on the
+	              ## road. Three vehicles of one look (`LookSpec.in_variants()`), drawn from their
+	              ## models (`VehicleKit`): the sewer crew's gray-green van and the man climbing in the
+	              ## manhole, the cable crew's white and blue van, its drum and the man who feeds the
+	              ## cable down, the power crew's yellow van, its open cabinet and the man with a wrench.
+	              ## Badged by the sewer crew's side view.
 }
 
 ## Where AMBIENT instances come from. Ambient events are features of the map, not rolls.
