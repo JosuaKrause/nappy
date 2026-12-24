@@ -257,10 +257,11 @@ func _stood_for_her_ahead(at: Vector2) -> bool:
 	return meets_her(at, _heading_was, _where.at(),
 			short_of_its_stop(_stands_for_her_within / _course.speed(), _left))
 
-## Whether she is before its nose within its strike as it stands. One that is over for her at the curb steers back as it sets
-## off, so its way may leave her clear where its nose still points at her.
+## Whether she is so near before its nose that it would strike her as it sets off: within twice its strike's lead, since it
+## creeps on while she still walks out of its way. One that is over for her at the curb steers back as it sets off, so its
+## way may leave her clear where its nose still points at her.
 func _would_strike_her_at_once(at: Vector2) -> bool:
-	return _known and meets_her(at, _heading_was, _where.at(), short_of_its_stop(PATROL_STRIKE_LEAD, _left))
+	return _known and meets_her(at, _heading_was, _where.at(), short_of_its_stop(PATROL_STRIKE_LEAD * 2.0, _left))
 
 ## **Whether it strikes her at `her` now**: driving, with her in front of its nose on the carriageway
 ## within `PATROL_STRIKE_LEAD` of its travel past the touch, short of the end of a route it

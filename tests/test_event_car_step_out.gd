@@ -26,27 +26,38 @@ func run(t: TestRunner) -> void:
 
 ## **One that has stopped for her strikes nobody until it drives again**, nor as it sets off: she runs or walks out before its
 ## nose on the open street, it stops, and she is still within the reach of a strike as she comes out of its way on the far
-## side. Seen far ahead at the curb it is over for her by then, and its nose points at her longer.
+## side. Before a junction it turns at it is over for her by then and comes back onto its line, so its nose points at her longer
+## than its way does.
 func _test_one_that_stands_strikes_nobody(t: TestRunner, id: String, map: CityMap) -> void:
 	var row := Shipped.rows().by_id(id)
 	var struck: Array[String] = []
 	var stood := 0
 	for vertical: bool in [true, false]:
 		for before_its_nose: float in range(18, 48, 3):
-			stood += _she_goes_before(t, map, row, vertical, 60.0, before_its_nose, struck)
-		for before_its_nose: float in [60.0, 70.0, 80.0, 90.0, 100.0, 110.0]:
-			stood += _she_goes_before(t, map, row, vertical, 300.0, before_its_nose, struck)
+			stood += _she_goes_before(t, map, row, vertical, false, before_its_nose, struck)
+		for before_its_nose: float in range(60, 115, 5):
+			stood += _she_goes_before(t, map, row, vertical, true, before_its_nose, struck)
 	t.check(struck.is_empty(), "%s strikes nobody while it stands (%d: %s)" % [id, struck.size(), "; ".join(struck.slice(0, 4))])
 	t.check(stood > 0, "%s stood for her there (%d times)" % [id, stood])
 
-## She goes over the street from the curb once the car has driven `runs` px and its nose is `before_its_nose` px short of her,
-## walking and running: how often it stood for her, and into `struck` each time it struck her then.
-func _she_goes_before(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, runs: float, before_its_nose: float,
+## She goes over the street from the curb once the car's nose is `before_its_nose` px short of her, walking and running: just
+## past where it sets off, or `before_its_turn` at the next junction. How often it stood for her, and into `struck` each time
+## it struck her then.
+func _she_goes_before(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, before_its_turn: bool, before_its_nose: float,
 		struck: Array[String]) -> int:
 	var street := map.lattice().streets(vertical)
+	var crossing := map.lattice().cross_streets(vertical)
 	var line := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, 1.0))
-	var begins := map.lattice().cross_streets(vertical).end_px(2) + row.vehicle_ground().half_length(vertical) + 10.0
+	var half := row.vehicle_ground().half_length(vertical)
+	var runs := 160.0 if before_its_turn else 60.0
+	var stands := crossing.start_px(3) - 50.0 if before_its_turn else crossing.end_px(2) + 10.0 + 2.0 * half + runs + before_its_nose
+	var begins := stands - half - runs - before_its_nose
 	var path := PackedVector2Array([CarTurn.world(vertical, begins, line), CarTurn.world(vertical, begins + 800.0, line)])
+	if before_its_turn:
+		var way := Vector2i(CarTurn.world(vertical, 1.0, 0.0))
+		var out := Vector2i(way.y, -way.x)
+		path = WayOn.through(map, path[0], way, Vector2i(3, 2) if not vertical else Vector2i(2, 3), out, row.turns_on())
+		path.append(path[-1] + Vector2(out) * 260.0)
 	var stood := 0
 	for pace: float in [Tuning.WALK_SPEED, Tuning.RUN_SPEED]:
 		var where := WhereSheIs.nowhere()
@@ -58,8 +69,7 @@ func _she_goes_before(t: TestRunner, map: CityMap, row: EventDef, vertical: bool
 		var wish := CrosswalkWish.new(map)
 		var going := CarTurn.world(vertical, 0.0, -signf(line - street.middle_px(2)) * pace)
 		var over := -going.normalized() * (street.road_px() * 0.5 + 14.0)
-		var at := CarTurn.world(vertical, begins + runs + row.vehicle_ground().half_length(vertical) + before_its_nose,
-				street.middle_px(2)) + over
+		var at := CarTurn.world(vertical, stands, street.middle_px(2)) + over
 		var still := 0
 		var stood_at := -INF
 		var sets_out := INF
