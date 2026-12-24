@@ -11,6 +11,10 @@ entry's other half, stood in the game before this. The evidence is
 
 - **One table**, `CarCrash`: the scene on a street running up and on one running across, with the ground each car covers, where each person stands
   and which picture of each shows when. The cars are those of #2765, the people those of #2342 with other arms.
+- **The cars lie along the street they drove on**, on both kinds of street, as in #2342, whose clip has the player's yes: "a vertical car crash is
+  incorrect" (PLAYTEST-50 5). Nose to nose, the red one's hood up, each turned 14 degrees out of its lane with its middle 23 units to its own side,
+  where #2342 had 9 degrees and 16: its roads were 96 and 64 wide and the game's are 128 and 96, and at #2342's own numbers the crash would leave
+  the middle of the road's outer tiles free. The marks of the wheels run along the street too.
 - **The argument goes round in 9.8 seconds** and the steam in 2.4, on a clock of the scene's own that knows nothing of her. Whoever stands in one
   place and moves is a `PlacePerson`, as the restaurant's guests are.
 - **The arms of the two who look on are whole.** The player: "the arms of the other guys from the crash on the sidewalk (guy taking photos and the
@@ -23,7 +27,8 @@ entry's other half, stood in the game before this. The evidence is
   whose two pictures took turns every 1.2 s, 2.3 px a second. #2765's 24 pictures in 1.2 s made 25; here each shows for 0.1 s. The pick between
   the two is open to the player's overturn: at 3.6 px a second, one and a half times the clip, a picture would stand for 0.35 s, slower to the eye than the change of picture they called slow.
 - **The cars and each person are drawn at their own feet**, so she passes before or behind each of them. What lies on the road is on the ground's layer.
-- **The bodies are the cars' own ground**, 128 by 46 px on a street running up and 72 by 82 on one running across. A piece of a body has a ground for
+- **The bodies are the cars' own ground**, 102 px across the street by 82 along it on a street running up and 66 by 126 on one running across. They
+  leave 13 and 15 px of the road at each curb, where she needs 28 and the drawn crash left 8 and 11. A piece of a body has a ground for
   each kind of street now (`BodyPiece`), and is a thing of its own size: it is no longer stretched to the road it stands on.
 - **Whoever stands there is solid**, a circle of 8 px at the feet (`BodySpec.with_people_beside()`): the player asked that somebody who stands
   blocks her (inbox #2669 in fluffy-panda). The hints that ask how wide the crash is know nothing of them.
@@ -45,6 +50,8 @@ stood in the middle of the sidewalk, where a street tree's pit, a lamp or a mail
 
 **Rejected.**
 
+- *The cars across the street*, as #2765 had turned them: two cars that spun, each a quarter round. It overturns the player's words above, and
+  nobody had told them.
 - *People without a body*, as the drawn ones were: she would walk through them on the one lane that is open.
 - *People as pieces of the crash's own body*: the ground it is taken to close would reach over the sidewalks, and her thoughts would call the far
   sidewalk shut.

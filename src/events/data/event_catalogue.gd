@@ -41,7 +41,7 @@ const CAR_ACCIDENT_INTENSITY := 50.0
 ## own centre. Above how far the cars reach from it, corners included, plus her 14px body, so
 ## she can reach the thing that kills (`EventDef.validate()` refuses a lethal row whose body holds her
 ## outside its own inner radius), and inside the 96px the crash is heard within.
-const CAR_ACCIDENT_LETHAL_INNER_RADIUS := 84.0
+const CAR_ACCIDENT_LETHAL_INNER_RADIUS := 90.0
 ## **How long a charger that waits for her warns before he charges**, in seconds, while she stays
 ## inside his one radius (`PursuitSpec.warns_for()`, `EventInstance.warns_by_radius()`; inbox #788 in
 ## minty-lemur), and how long a door's guard warns once she has crossed its line

@@ -81,15 +81,15 @@ def steam(clip, out, times=4):
     folder, font = ART / "car-crash", ImageFont.load_default(20)
     cars, frames = opened(folder / "up.png"), []
     for tick in range(PUFFS * HOLDS):
-        page = Image.new("RGBA", (980, 470), PAPER)
+        page = Image.new("RGBA", (396 + (cars.width + 8) * times, 42 + (cars.height + 12) * times), PAPER)
         pen = ImageDraw.Draw(page)
         pen.text((8, 6), "The clip of 14 December", INK, font)
         pen.text((388, 6), "Now", INK, font)
         page.paste([picture for since, picture in shown if since <= tick * STEP][-1], (8, 34))
-        road = Image.new("RGBA", (146, 107), ROAD)
+        road = Image.new("RGBA", (cars.width + 8, cars.height + 12), ROAD)
         # Both have a point on the middle of the road (`CarCrash._on_a_street_up()`).
-        road.alpha_composite(cars, (0, 4))
-        road.alpha_composite(opened(folder / f"up_steam_{tick // HOLDS:03d}.png"), (80 - 38, 0), (0, 73 - 52 - 4))
+        road.alpha_composite(cars, (4, 8))
+        road.alpha_composite(opened(folder / f"up_steam_{tick // HOLDS:03d}.png"), (4 + 55 - 27, 8 + 65 - 71))
         page.alpha_composite(enlarged(road, times), (388, 34))
         frames.append(page.convert("RGB"))
     frames[0].save(out, save_all=True, append_images=frames[1:], duration=STEP, loop=0, quality=80, method=4)

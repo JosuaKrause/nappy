@@ -1,10 +1,10 @@
 """The crash that shuts a road, its two cars at the size the crowd's cars have, for today's streets.
 
 It is the crash of `brisk-toad-crash-with-people-2026-12-14` (pull request #2342), whose cars and arguing drivers the player said yes to: the two
-cars of `crashed_cars.py` (`brisk-toad-blender-crashed-cars-2026-12-14`), nose to nose, 1.9 times the model. They shut the road from curb to
-curb and stand on neither sidewalk, so that a lane for people stays open on each side. New here: the marks of the wheels on the road, the wet
-road, the glass and the steam as a loop. The people are its `people.py` and `scene.py`, which stand
-beside this file unchanged.
+cars of `crashed_cars.py` (`brisk-toad-blender-crashed-cars-2026-12-14`), nose to nose along the street, 1.9 times the model. They shut
+the road from curb to curb and stand on neither sidewalk, so that a lane for people stays open on each side. New here: the marks of the wheels
+on the road, the wet road, the glass and the steam as a loop. The people are its `people.py` and `scene.py`, which stand beside this file with
+other arms and the game's places.
 """
 
 import ast
@@ -118,15 +118,15 @@ def splinters(scene, chance, at, reach, count, size=(1.0, 2.4)):
         scene.add([(x + big * math.cos(b + k), y + 1.3 * big * math.sin(b + k), 0.4 + 0.5 * n) for n, k in enumerate((0.0, 1.9, 3.9))], [(0, 1, 2)], chance.choice(GLASS_BITS))
 
 
-def blot(scene, chance, at, reach, color):
-    """A wet stain."""
+def blot(scene, chance, at, reach, color, z=0.15):
+    """A wet stain, `z` above the road, which tells one that lies on another from it."""
     scene.thing(0, 0)
     waves = [(n, chance.uniform(0, math.tau), chance.uniform(0.04, 0.16)) for n in (2, 3, 5, 7)]
     ring = []
     for k in range(44):
         a = math.tau * k / 44
         r = 1.0 + sum(w * math.sin(n * a + p) for n, p, w in waves)
-        ring.append((at[0] + reach[0] * r * math.cos(a), at[1] + reach[1] * r * math.sin(a), 0.15))
+        ring.append((at[0] + reach[0] * r * math.cos(a), at[1] + reach[1] * r * math.sin(a), z))
     scene.add(ring, [tuple(range(44))], color)
 
 
@@ -164,9 +164,9 @@ def road_up(scene):
     tracks(scene, (36.0, -175.0), (37.0, -95.0), (27.0, -45.0))
     tracks(scene, (-36.0, 175.0), (-37.0, 95.0), (-27.0, 45.0))
     blot(scene, chance, (-8.0, -16.0), (21.0, 26.0), WET)
-    blot(scene, chance, (-22.0, -30.0), (10.0, 11.0), OIL)
+    blot(scene, chance, (-22.0, -30.0), (10.0, 11.0), OIL, 0.3)
     splinters(scene, chance, (-24.0, -38.0), (22.0, 34.0), 34)
-    parts_off(scene, chance, ((-38.0, -30.0), (-30.0, -62.0, 1.35)))
+    parts_off(scene, chance, ((-46.0, -50.0), (-26.0, -72.0, 1.35)))
 
 
 def road_across(scene):
@@ -176,9 +176,9 @@ def road_across(scene):
     tracks(scene, (-175.0, -36.0), (-95.0, -37.0), (-45.0, -27.0))
     tracks(scene, (175.0, 36.0), (95.0, 37.0), (45.0, 27.0))
     blot(scene, chance, (16.0, -12.0), (26.0, 20.0), WET)
-    blot(scene, chance, (30.0, -24.0), (12.0, 9.0), OIL)
+    blot(scene, chance, (30.0, -24.0), (12.0, 9.0), OIL, 0.3)
     splinters(scene, chance, (36.0, -26.0), (30.0, 22.0), 34)
-    parts_off(scene, chance, ((26.0, -44.0), (52.0, -50.0, 0.15)))
+    parts_off(scene, chance, ((22.0, -50.0), (56.0, -52.0, 0.15)))
 
 
 def wreck(name):
@@ -192,7 +192,7 @@ def wreck(name):
 
 
 # Where the steam leaves the hoods, in units: across, along and up.
-VENTS = {"crash_up": (2.0, 4.0, 30.0), "crash_across": (-4.0, 4.0, 32.0)}
+VENTS = {"crash_up": (13.0, 3.0, 28.0), "crash_across": (-3.0, -12.0, 32.0)}
 LOOP, PUFFS = 24, 9
 
 

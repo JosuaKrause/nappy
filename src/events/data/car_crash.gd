@@ -1,7 +1,7 @@
 class_name CarCrash
 extends RefCounted
-## **The car crash as its models have it, on each kind of street** (`on()`): two cars nose to nose across the road, what
-## lies on the road round them, their steam, the two drivers out of their cars and arguing beside them, and somebody
+## **The car crash as its models have it, on each kind of street** (`on()`): two cars nose to nose, each lying along the
+## street it drove on, what lies on the road round them, their steam, the two drivers out of their cars and arguing beside them, and somebody
 ## looking on from each sidewalk. The pictures are at 25 px to a metre (`art/illustrated/car-crash/`;
 ## `docs/GRAPHICS.md`, "Car-accident seal").
 ##
@@ -27,7 +27,7 @@ const _A_STANCE := 8.0
 const _STEAM := 24
 const _A_PUFF_HOLDS := 2
 ## Where the feet are on the canvas of everybody's pictures, and on the one of their shadows.
-const _FEET := Vector2(20.0, 39.0)
+const _FEET := Vector2(21.0, 39.0)
 const _FEET_OF_THE_SHADOW := Vector2(35.0, 4.0)
 
 # Which picture somebody shows and for how many steps, in turn.
@@ -45,11 +45,11 @@ const _FILMS: Array[int] = [0, 52, 1, 30, 0, 34, 2, 36, 0, 18, 3, 26]
 const _SHOCKED: Array[int] = [0, 46, 1, 9, 0, 5, 2, 9, 1, 9, 0, 52, 3, 40, 0, 26]
 
 ## The ground of each car as seen, its tires and sills, from the middle of the road: the red one's, then the blue one's.
-const _CARS_UP: Array[Rect2] = [Rect2(-2.0, -23.0, 66.0, 33.0), Rect2(-64.0, -10.0, 66.0, 33.0)]
-const _CARS_ACROSS: Array[Rect2] = [Rect2(-16.0, -2.0, 52.0, 43.0), Rect2(-36.0, -41.0, 52.0, 43.0)]
+const _CARS_UP: Array[Rect2] = [Rect2(-5.0, -2.0, 56.0, 43.0), Rect2(-51.0, -41.0, 53.0, 51.0)]
+const _CARS_ACROSS: Array[Rect2] = [Rect2(-63.0, -3.0, 66.0, 36.0), Rect2(-15.0, -33.0, 78.0, 34.0)]
 ## Where everybody stands: the red car's driver, the blue one's, who films and who holds a hand to the mouth.
 const _PEOPLE_UP: Array[Vector2] = [Vector2(24.0, -62.0), Vector2(-3.0, -64.0), Vector2(-112.0, 14.0), Vector2(112.0, -12.0)]
-const _PEOPLE_ACROSS: Array[Vector2] = [Vector2(92.0, 14.0), Vector2(65.0, 12.0), Vector2(6.0, 94.0), Vector2(30.0, -98.0)]
+const _PEOPLE_ACROSS: Array[Vector2] = [Vector2(102.0, 14.0), Vector2(75.0, 12.0), Vector2(6.0, 94.0), Vector2(30.0, -98.0)]
 
 
 ## The scene on one kind of street. A place is in px from the middle of the road, x to the right and y down.
@@ -161,20 +161,20 @@ static func people() -> Array[BodyPiece]:
 
 
 static func _on_a_street_up() -> Scene:
-	var scene := Scene.new("up", _PEOPLE_UP, Vector2(38.0, 73.0))
-	scene._middle = Vector2(80.0, 52.0)
-	scene._middle_of_the_shadow = Vector2(87.0, 25.0)
-	scene._middle_of_the_road = Vector2(60.0, 81.0)
-	scene._front = 16.0
-	scene._mark = Vector2(-44.0, -4.0)
+	var scene := Scene.new("up", _PEOPLE_UP, Vector2(27.0, 71.0))
+	scene._middle = Vector2(55.0, 65.0)
+	scene._middle_of_the_shadow = Vector2(64.0, 47.0)
+	scene._middle_of_the_road = Vector2(55.0, 115.0)
+	scene._front = 40.0
+	scene._mark = Vector2(-34.0, -22.0)
 	return scene
 
 
 static func _on_a_street_across() -> Scene:
-	var scene := Scene.new("across", _PEOPLE_ACROSS, Vector2(44.0, 75.0))
-	scene._middle = Vector2(39.0, 67.0)
-	scene._middle_of_the_shadow = Vector2(50.0, 48.0)
-	scene._middle_of_the_road = Vector2(142.0, 42.0)
-	scene._front = 40.0
-	scene._mark = Vector2(-12.0, -32.0)
+	var scene := Scene.new("across", _PEOPLE_ACROSS, Vector2(43.0, 64.0))
+	scene._middle = Vector2(78.0, 57.0)
+	scene._middle_of_the_shadow = Vector2(85.0, 34.0)
+	scene._middle_of_the_road = Vector2(178.0, 35.0)
+	scene._front = 32.0
+	scene._mark = Vector2(32.0, -16.0)
 	return scene

@@ -449,10 +449,11 @@ def main():
             boxes.setdefault(person.who, []).append(person.box())
             if max(abs(z) for z in person.soles()) > 0.02:
                 raise SystemExit(f"{person.who}, {person.poses[frame]}: a foot is off the ground")
-    # One canvas for everybody, the spot they stand on in the same pixel of it.
+    # One canvas for everybody, the spot they stand on in the same pixel of it, and in its middle, so that a mirrored one has it there too.
     every = [box for each in boxes.values() for box in each]
     left, top = (math.ceil(-min(box[n] for box in every)) for n in (0, 1))
     right, down = (math.ceil(max(box[n] for box in every)) for n in (2, 3))
+    left = right = max(left, right)
     walker.CANVAS, walker.ANCHOR = (left + right, top + down), (left, top)
     walker.set_up(SCALE, max(len(person.poses) for person in people))
     for person in people:
