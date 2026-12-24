@@ -1,6 +1,6 @@
 {
  "version": 1,
- "name": "Day 3 in city 15: the fire and its engine, before",
+ "name": "City 15, day 3: a fire on a pedestrian street and its engine",
  "seed": 11,
  "extent": {
   "scope": "full"
@@ -17,8 +17,8 @@
   },
   "start": {
    "world": [
-    6200,
-    6882
+    6096,
+    6914
    ]
   }
  },
@@ -39,8 +39,8 @@
   ]
  },
  "playback": {
-  "walk": "6p",
-  "duration": 6.0,
-  "capture_at": 2.4
+  "walk": "9p",
+  "duration": 9.0,
+  "capture_at": 7.0
  }
 }

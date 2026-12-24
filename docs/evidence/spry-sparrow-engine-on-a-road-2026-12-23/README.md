@@ -1,18 +1,19 @@
-# spry-sparrow: the fire engine on a road
+# spry-sparrow: the fire engine stops where the road ends
 
-Two stills of one city (seed 15), day 3, 2.6 seconds after the burning building is first seen.
+One burning building on a pedestrian street (city seed 15, day 3), and where its fire engine goes. She stands beside the fire by hand in all three, nothing else is placed, and she cannot lose (`--invincible`).
 
-- `before.png`: the branch with its two new checks switched off (`RowGround._is_a_fire_by_paving()` answering false, `RoadToAStop.short_of_paving()` answering the road whole), which is what the game did without them: the fire catches on a house front along a pedestrian street, and the engine drives up the paving to it.
-- `now.png`: the branch as it is: in the same city the fire catches on a front of a street with a road, and the engine drives up the road.
+- `pedestrian-street-engine-before.png`: what the game did before pull request #2732, 7 seconds in: the engine drove up the paving and parked in front of the building. Made on the branch with its rules for the engine switched off (its stop the kerb across from the fire, its road not cut at the paving).
+- `pedestrian-street-engine-now.png`: the branch, at the same moment: the engine stands on the road beside the pedestrian street, at the line before the crosswalk, 200px from the fire's front.
+- `pedestrian-street-engine-drives-in.webp`: the branch, the first six seconds at 20 frames a second (50 ms a frame, equal frames joined): the badge, the engine driving in, the engine parked.
 
-The two fire places are where the probe `tests/probes/spry_sparrow_engine_road.gd` found the day's fire sited on her walk in this city, without and with the checks. Each scene is then staged by hand: she stands 200px east of the fire, nothing else is placed. So the stills show where the engine drives, and nothing about how she comes to the fire or where the fire is likely to catch.
+They show where the engine goes for this one fire. They say nothing about how often a fire stands on a pedestrian street; `tests/probes/spry_sparrow_engine_road.gd` counts that, and its figures are in the record `docs/decisions/2026-12-23-spry-sparrow.md`.
 
-Source revision: commit 70dd2347d1b77000899c5c3d98411253f87b2837 of pull request #2732 (`refs/pull/2732/head`).
+Source revision: commit 19320ea007ec750588c20d46661dc065cf99ba87 of pull request #2732 (`refs/pull/2732/head`).
 
-Command, one for each scene file:
+Commands, from this folder's `scene.json` (the recipe's seed, 11, is the run's; the city's is `city.context_seed`, 15):
 
 ```sh
-tools/shot.sh before.png 2.6 --recipe before-scene.json --recipe-mode scripted --player-view --no-save
+tools/shot.sh now.png 7 --recipe scene.json --recipe-mode scripted --player-view --no-save --invincible
+tools/record.sh --out engine.mp4 -- --recipe scene.json --recipe-mode scripted --invincible --after 9
+ffmpeg -t 6 -i build/records/engine.mp4 -vf "fps=20,scale=640:-1" -c:v libwebp_anim -loop 0 -quality 60 out.webp
 ```
-
-The recipe seed (11) is the run's; the city's is `city.context_seed` (15).
