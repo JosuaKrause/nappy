@@ -17,6 +17,7 @@ const SEED := 4242
 
 func run(t: TestRunner) -> void:
 	_test_the_city_reads_the_group_once(t)
+	_test_the_garbage_is_held_on_its_days(t)
 	_test_the_group_is_released_when_the_city_is_freed(t)
 
 ## The "decoration" page arrives with `City.build()` and is read from disk once while the city
@@ -49,6 +50,22 @@ func _test_the_city_reads_the_group_once(t: TestRunner) -> void:
 			and door.get_size() == Vector2(AtlasTable.baked().native_size(City.DOOR_TEXTURE)),
 			"the door's region resolves to its own size while the city holds the group")
 	city.free()
+	pages.stop()
+
+## The garbage's page is held on a day that has any, let go of on one that has none, and given back with the city.
+func _test_the_garbage_is_held_on_its_days(t: TestRunner) -> void:
+	var atlas := AtlasLibrary.new()
+	var pages := PageLog.new(atlas)
+	var run := RunCity.started_run(RUN_SEED)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	RunCity.build(city, run, MapCache.of(SEED), null, false, atlas)
+	var state := run.attempt_spend().block_arcs()
+	for day: int in [Tuning.DEGRADATION_FIRST_DAY - 1, Tuning.RUN_LENGTH_DAYS, 1, Tuning.DEGRADATION_FIRST_DAY]:
+		city.start_day(state, day, RandomNumberGenerator.new())
+		t.check(pages.held(TrashKit.ATLAS_GROUP) == TrashKit.is_out_on(day), "day %d holds the garbage's page or not" % day)
+	city.free()
+	t.check(not pages.held(TrashKit.ATLAS_GROUP), "and no city holds none")
 	pages.stop()
 
 ## `City._exit_tree()` owes `build()`'s `acquire()` a matching `release()` — a city freed without

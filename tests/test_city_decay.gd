@@ -1,6 +1,6 @@
 extends RefCounted
 ## The city degrades: `Tuning.degradation_for()`, the cracked ground `GroundTiles` picks from it,
-## the litter and garbage sacks it places, and the storefronts and windows a building shutters.
+## the litter it lays, and the storefronts and windows a building shutters.
 ##
 ## None of this touches a walkable tile, a cost or a lane — it is presentation read off one curve
 ## — so what is checked here is the curve's own shape and that every downstream picker reads it
@@ -20,7 +20,6 @@ func run(t: TestRunner) -> void:
 	_test_pavement_cracks_before_road(t)
 	_test_litter_stays_off_roads_and_calm_ground(t)
 	_test_litter_grows_with_the_day(t)
-	_test_sacks_wait_for_the_curve_then_alleys_before_fronts(t)
 	await _test_a_boarded_house_has_nobody_behind_it(t)
 	await _test_a_tall_window_burns_out_tall(t)
 	await _test_ambient_shuttering_waits_for_the_curve(t)
@@ -146,25 +145,6 @@ func _test_litter_grows_with_the_day(t: TestRunner) -> void:
 		var count := Litter.placed(map, day).size()
 		t.check(count >= last, "litter count never drops from day to day")
 		last = count
-
-# ---------------------------------------------------------------------- sacks ---
-
-func _test_sacks_wait_for_the_curve_then_alleys_before_fronts(t: TestRunner) -> void:
-	var map := CityGenerator.generate(BASE_SEED, Lattices.game())
-	t.check(GarbageSacks.placed(map, Tuning.DEGRADATION_FIRST_DAY - 1).is_empty(),
-			"no sack stands before the curve starts")
-	var at_onset := GarbageSacks.placed(map, Tuning.DEGRADATION_FIRST_DAY)
-	for entry in at_onset:
-		var tile := map.world_to_tile(entry.position)
-		t.check(map.tile_at(tile) == GameEnums.TileType.ALLEY,
-				"on the curve's own first day, every sack stands in an alley")
-	if GarbageSacks.FRONT_DAY <= Tuning.RUN_LENGTH_DAYS:
-		var at_front_day := GarbageSacks.placed(map, GarbageSacks.FRONT_DAY)
-		for entry in at_front_day:
-			var tile := map.world_to_tile(entry.position)
-			var type := map.tile_at(tile)
-			t.check(type == GameEnums.TileType.ALLEY or type == GameEnums.TileType.SIDEWALK,
-					"a sack only ever stands in an alley or on a sidewalk")
 
 # ---------------------------------------------------------------------- buildings ---
 

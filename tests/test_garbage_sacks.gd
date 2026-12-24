@@ -1,0 +1,145 @@
+extends RefCounted
+## `GarbageSacks`: where a day's garbage stands along a wall, which picture it is on which day, and what it does where its
+## place is taken. The map is one drawn street running across the screen with houses on either side and an alley, and what
+## stands on it is a fake's (`FakeTakenGround`); what really takes ground is `tests/test_taken_ground.gd`'s.
+
+const LAST := Tuning.RUN_LENGTH_DAYS
+
+## The tile of the upper sidewalk against the houses, and its row.
+var _row := 0
+
+func run(t: TestRunner) -> void:
+	_test_garbage_waits_for_the_curve_then_alleys_before_fronts(t)
+	_test_it_leans_on_its_wall(t)
+	_test_a_place_has_the_same_garbage_and_more_of_it(t)
+	_test_it_stands_further_along_where_its_place_is_taken(t)
+	_test_a_heap_never_reaches_past_its_wall(t)
+	_test_two_of_them_never_share_ground(t)
+	_test_it_makes_way(t)
+
+## A street with a house along the whole of either side, and an alley up from the middle of the upper one, which `with_alley` says.
+func _street(with_alley := false) -> CityMap:
+	var lattice := Lattices.game()
+	var map := CityMap.new(lattice)
+	var size := map.size_in_tiles()
+	var streets := lattice.across()
+	var start := streets.start_of(1)
+	for y in size.y:
+		for x in size.x:
+			var across := y - start
+			var type := GameEnums.TileType.BUILDING
+			if across >= 0 and across < streets.width():
+				type = GameEnums.TileType.ROAD if across >= streets.road_start() and across < streets.road_end() \
+						else GameEnums.TileType.SIDEWALK
+			map.set_tile(Vector2i(x, y), type)
+	_row = start
+	if with_alley:
+		for y in range(start - 6, start):
+			map.set_tile(Vector2i(_middle(map).x, y), GameEnums.TileType.ALLEY)
+			map.set_tile(Vector2i(_middle(map).x + 1, y), GameEnums.TileType.ALLEY)
+	return map
+
+## The upper sidewalk's tile against the houses in the middle of a block.
+func _middle(map: CityMap) -> Vector2i:
+	var up := map.lattice().up()
+	return Vector2i(up.block_middle(1), _row)
+
+func _site(map: CityMap, tile: Vector2i, pile: bool, roll := 0) -> GarbageSacks.Site:
+	return GarbageSacks.Site.new(tile, GarbageSacks.wall_behind(map, tile), pile, roll,
+			map.tile_at(tile) == GameEnums.TileType.ALLEY)
+
+func _only(placed: Array[GarbageSacks.Placed]) -> GarbageSacks.Placed:
+	return placed[0] if placed.size() == 1 else null
+
+func _put(map: CityMap, day: int, taken: TakenGround, sites: Array[GarbageSacks.Site]) -> Array[GarbageSacks.Placed]:
+	return GarbageSacks.new(map, day, taken).put_out(sites)
+
+func _test_garbage_waits_for_the_curve_then_alleys_before_fronts(t: TestRunner) -> void:
+	var map := _street(true)
+	t.check(GarbageSacks.sites_on(map, Tuning.DEGRADATION_FIRST_DAY - 1).is_empty(), "none before the city falls apart")
+	var fronts := 0
+	for day in range(Tuning.DEGRADATION_FIRST_DAY, LAST + 1):
+		for site in GarbageSacks.sites_on(map, day):
+			var is_alley := map.tile_at(site.tile()) == GameEnums.TileType.ALLEY
+			t.check(is_alley or day >= GarbageSacks.FRONT_DAY and site.wall() != Vector2i.ZERO,
+					"in an alley, and from a later day before a house (day %d, %s)" % [day, site.tile()])
+			fronts += int(not is_alley)
+	t.check(fronts > 0, "some stand before a house by the end")
+
+func _test_it_leans_on_its_wall(t: TestRunner) -> void:
+	var map := _street()
+	var upper := _middle(map)
+	var lower := Vector2i(upper.x, _row + map.lattice().across().width() - 1)
+	for tile: Vector2i in [upper, lower]:
+		var placed := _only(_put(map, LAST, FakeTakenGround.new(map), [_site(map, tile, false, 50)]))
+		var wall := GarbageSacks.wall_behind(map, tile)
+		var line := map.tile_to_world(tile).y + wall.y * map.grid().size_of(tile).y * 0.5
+		t.check(placed != null and absf(absf(placed.at().y - line) - TrashKit.from_the_wall(placed.picture())) <= 1.0,
+				"a sack leans on the house %s of it" % ["over" if wall.y < 0 else "under"])
+
+func _test_a_place_has_the_same_garbage_and_more_of_it(t: TestRunner) -> void:
+	var map := _street()
+	var pile := _site(map, _middle(map), true, 0)
+	var last_width := 0.0
+	var last_at := Vector2.INF
+	for day: int in [GarbageSacks.FRONT_DAY, GarbageSacks.HEAP_DAY, GarbageSacks.LARGE_DAY]:
+		var placed := _only(_put(map, day, FakeTakenGround.new(map), [pile]))
+		t.check(placed.ground().size.x > last_width, "the pile is larger on day %d (%s)" % [day, placed.picture()])
+		t.check(last_at == Vector2.INF or absf(placed.at().x - last_at.x) <= 1.0, "and stands where it stood")
+		last_width = placed.ground().size.x
+		last_at = placed.at()
+	map = _street(true)
+	var in_alley := _only(_put(map, LAST, FakeTakenGround.new(map), [_site(map, _middle(map) + Vector2i(0, -3), true, 0)]))
+	t.check(in_alley != null and not String(in_alley.picture()).begins_with(TrashKit.LARGE_HEAP), "an alley has no large heap")
+
+func _test_it_stands_further_along_where_its_place_is_taken(t: TestRunner) -> void:
+	var map := _street()
+	var tile := _middle(map)
+	var taken := FakeTakenGround.new(map)
+	taken.take(map.grid().rect_of(Rect2i(tile, Vector2i.ONE)))
+	var placed := _only(_put(map, LAST, taken, [_site(map, tile, false, 50)]))
+	t.check(placed != null and map.world_to_tile(placed.at()).y == tile.y
+			and absi(map.world_to_tile(placed.at()).x - tile.x) in [1, 2], "beside what stands there, along the same wall")
+	taken = FakeTakenGround.new(map)
+	taken.take(map.grid().rect_of(Rect2i(tile + Vector2i(1, 0), Vector2i.ONE)))
+	taken.take(map.grid().rect_of(Rect2i(tile - Vector2i(5, 0), Vector2i(4, 1))))
+	taken.take(map.grid().rect_of(Rect2i(tile + Vector2i(3, 0), Vector2i(5, 1))))
+	placed = _only(_put(map, LAST, taken, [_site(map, tile, true, 0)]))
+	t.check(placed != null and not String(placed.picture()).begins_with(TrashKit.LARGE_HEAP),
+			"a large heap that finds no room is a smaller one")
+	taken = FakeTakenGround.new(map)
+	taken.take(map.grid().rect_of(Rect2i(tile - Vector2i(6, 0), Vector2i(13, 1))))
+	t.check(_put(map, LAST, taken, [_site(map, tile, false, 50)]).is_empty(), "and what finds none at all is not put out")
+
+func _test_a_heap_never_reaches_past_its_wall(t: TestRunner) -> void:
+	var map := _street(true)
+	var beside := _middle(map) + Vector2i(2, 0)
+	var placed := _only(_put(map, LAST, FakeTakenGround.new(map), [_site(map, beside, true, 0)]))
+	var mouth_ends := map.grid().rect_of(Rect2i(beside, Vector2i.ONE)).position.x
+	t.check(placed != null and placed.ground().position.x >= mouth_ends, "a heap beside an alley leaves its mouth open")
+
+func _test_two_of_them_never_share_ground(t: TestRunner) -> void:
+	var map := _street()
+	var sites: Array[GarbageSacks.Site] = []
+	for x in 9:
+		sites.append(_site(map, _middle(map) + Vector2i(x - 4, 0), x % 3 == 1, x * 10))
+	var placed := _put(map, LAST, FakeTakenGround.new(map), sites)
+	t.check(placed.size() > 3, "several stand side by side (%d)" % placed.size())
+	for a in placed.size():
+		for b in a:
+			t.check(not placed[a].ground().intersects(placed[b].ground()), "none stands in another")
+
+func _test_it_makes_way(t: TestRunner) -> void:
+	var map := _street()
+	var taken := FakeTakenGround.new(map)
+	var sacks := GarbageSacks.new(map, LAST, taken)
+	var near := _middle(map)
+	var out := sacks.put_out([_site(map, near, false, 50), _site(map, near + Vector2i(12, 0), false, 50)])
+	var van := EventPlan.new(Shipped.rows().by_id("food_cart"), out[0].at())
+	taken.take(van.body_ground().box())
+	var moved := sacks.make_way_for(van)
+	t.check(taken.told() == ([van] as Array[EventPlan]), "the ground is told what was put down")
+	t.check(moved.size() == 1 and moved.has(out[0]), "what stands on its ground goes, and nothing else")
+	var instead: GarbageSacks.Placed = moved.get(out[0])
+	t.check(instead == null or not van.body_ground().overlaps(ShutGround.rect(instead.ground())), "and stands clear of it")
+	t.check(sacks.make_way_for(van).is_empty(), "once")
