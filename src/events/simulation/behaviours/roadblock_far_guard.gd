@@ -79,7 +79,7 @@ func send_off(side: int, band: Vector2) -> void:
 		_gone = true
 		return
 	var vertical: bool = _figure.runs_vertically()
-	_at = band + EventFootprints.guard_post_offset(vertical, side)
+	_at = band + EventFootprints.guard_post_offset(_row, vertical, side)
 	_heading = EventFootprints.guard_post_heading(vertical, side)
 	var her: Vector2 = _where.at()
 	if her != Vector2.INF and not her.is_equal_approx(_at):

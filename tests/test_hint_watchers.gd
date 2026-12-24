@@ -1673,7 +1673,7 @@ func _test_each_watcher_names_the_thing_it_is_about(t: TestRunner) -> void:
 	t.check(turn_back.subject().is_empty(), "and nothing once the walk begins afresh")
 	mouth.free_all()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var hut: Array[StringName] = [&"events/hut_south"]
+	var hut: Array[StringName] = [&"a_door"]
 	var door := _Door.new(hut)
 	events.show_doors([door] as Array[EventInstance])
 	var through := WalkThroughHutWatcher.new(events, _OnHerWay.new())

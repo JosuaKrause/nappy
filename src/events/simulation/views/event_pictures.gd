@@ -257,13 +257,20 @@ const CHASING_GUARD_STANDS_AS := Vector2(36.0, 44.0)
 const SHOUTER_STANDS_AS := Vector2(26.0, 44.0)
 const LEAF_BLOWER_STANDS_AS := Vector2(34.0, 42.0)
 
+## The size a roadblock's row is taken to be high and deep over the length it closes, a checkpoint's booth without the
+## pipe and the lamps on its roof, and a boom with its arm down: she has met one of them once that much of it is in her view,
+## whatever stands above it (`EncounterWatch`, `EventManager.sees_plainly()`).
+const BARRIER_STANDS_AS := Vector2(22.0, 30.0)
+const BOOTH_STANDS_AS := Vector2(56.0, 56.0)
+const BOOM_STANDS_AS := Vector2(92.0, 62.0)
+
 ## **What `look` draws all round its feet**, whichever way it faces, that is in no picture standing on them: the man
 ## with the leaf blower, his leaves and what flies (`LeafBlowerLook.box()`). Empty for every other look.
 static func drawn_round_its_feet(look: EventDef.Look) -> Rect2:
 	return LeafBlowerLook.box() if look == EventDef.Look.LEAF_BLOWER else Rect2()
 
 ## **The size `look`'s picture is taken to fill on the ground it stands on** (`EventFootprints.box_of()`), in
-## px: its badge's, and for somebody drawn from a model a size of his own. Empty for a look with no picture.
+## px: its badge's, and for somebody drawn from a model, a roadblock and what stands at a checkpoint a size of its own. Empty for a look with no picture.
 static func stands_as(look: EventDef.Look) -> Vector2:
 	match look:
 		EventDef.Look.POLICEMAN_GIVING_CHASE, EventDef.Look.ROBBER, EventDef.Look.ROBBER_GIVING_CHASE, \
@@ -276,6 +283,12 @@ static func stands_as(look: EventDef.Look) -> Vector2:
 			return SHOUTER_STANDS_AS
 		EventDef.Look.LEAF_BLOWER:
 			return LEAF_BLOWER_STANDS_AS
+		EventDef.Look.ROADBLOCK, EventDef.Look.CLOSING_ROADBLOCK:
+			return BARRIER_STANDS_AS
+		EventDef.Look.CHECKPOINT_HUT:
+			return BOOTH_STANDS_AS
+		EventDef.Look.CHECKPOINT_GATE:
+			return BOOM_STANDS_AS
 	var icon := icon_for(look)
 	return Vector2.ZERO if icon.is_empty() else native_size(icon)
 

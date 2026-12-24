@@ -1013,8 +1013,7 @@ shape reaches, for the same reason in the other direction: a body that disagrees
 is a lie about where she can walk, whichever way it lies. On the screen a spread is drawn in
 slices, one per segment, each a node standing at its own feet along the row's solid footprint
 (`SpreadLook.Slice`, `DrawLayer.slice_feet()`), so a spread running away from the camera sorts
-slice by slice against her; the shadow and the far end cap go down with the first slice and the
-near cap with the last, and the slices stand ahead of the instance in the tree, so its caret is
+slice by slice against her; the shadow goes down with the first slice, and the slices stand ahead of the instance in the tree, so its caret is
 drawn over its own picture. The protest's
 rank and the firefight are drawn the same way, one slice a figure at its own feet, the protest's back rank up the screen
 of its front one.

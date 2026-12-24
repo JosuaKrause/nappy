@@ -585,11 +585,14 @@ func _test_the_guard_leaves_the_barrier_standing_and_catches_at_a_mans_reach(t: 
 	# A drawn frame passes with it in the tree, its own `_process()` and drawing with it.
 	await t.get_tree().process_frame
 	await t.get_tree().process_frame
-	var segments := 0
+	var pieces := 0
+	var its: Array[String] = []
+	for picture in BarrierKit.drawn_as(cold.picture()):
+		its.append(picture.picture())
 	for entry in DrawnEvent.drawer_of(band).draws:
-		if entry.picture == EventPictures.roadblock_segment_texture(band.runs_vertically()):
-			segments += 1
-	t.check(segments > 0, "the band was drawn in the frames that passed (%d segments)" % segments)
+		if entry.picture in its:
+			pieces += 1
+	t.check(pieces > 0, "the band was drawn in the frames that passed (%d pieces)" % pieces)
 	t.check(band.is_solid(), "a cold roadblock is a solid band")
 	t.check(not band.is_lethal_at(band_where.at()) and not band.is_lethal_at(post),
 			"and it takes nobody, at its own edge or standing in it")
@@ -689,7 +692,7 @@ func _test_only_the_guard_on_her_side_sets_off_from_his_post(t: TestRunner) -> v
 			guard_where.tell(her)
 			guard.step(STEP)
 			t.check(_has_set_off(guard), "%s: the guard on her side sets off" % what)
-			var his_post := post + EventFootprints.guard_post_offset(vertical, side)
+			var his_post := post + EventFootprints.guard_post_offset(guard.row(), vertical, side)
 			t.check(guard.global_position.is_equal_approx(his_post),
 					"%s: from his own post (%s, the post %s)" % [what, guard.global_position, his_post])
 			t.check(guard.body_position().is_equal_approx(post),

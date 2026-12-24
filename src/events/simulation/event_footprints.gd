@@ -169,7 +169,7 @@ static func wherever_he_stands(row: EventDef, box: Rect2) -> Rect2:
 			var all := box
 			for vertical: bool in [false, true]:
 				for side: int in [-1, 1]:
-					all = all.merge(_moved(box, guard_post_offset(vertical, side)))
+					all = all.merge(_moved(box, guard_post_offset(row, vertical, side)))
 			return all
 	return box
 
@@ -238,15 +238,21 @@ static func guard_side_toward(vertical: bool, toward: Vector2) -> int:
 ## his head stays clear of the barriers' foot.
 const GUARD_POST_BESIDE := 46.0
 const GUARD_POST_BEHIND := 32.0
-const GUARD_POST_BEFORE := 46.0
+## How far he stands to the left of the middle behind a row that closes its whole street: the sign of the road's piece stands
+## there, and he would be hidden by it.
+const GUARD_POST_ASIDE := 30.0
+const GUARD_POST_BEFORE := EventPictures.GUARD_STANDS_POSTED_AS.y + 2.0
 
 ## **Where a posted roadblock guard's feet stand relative to the band's centre: beside it, never
 ## over it** (PLAYTEST-135 2), on `side`: level with its middle to the east or west where the row lies down
-## the screen (`vertical`), and behind or before it where it lies across. The same for the police's and the army's.
-static func guard_post_offset(vertical: bool, side: int) -> Vector2:
+## the screen (`vertical`), and behind or before it where it lies across, beside its sign where `row` closes its whole
+## street. The same for the police's and the army's.
+static func guard_post_offset(row: EventDef, vertical: bool, side: int) -> Vector2:
 	if vertical:
 		return Vector2(signf(side) * GUARD_POST_BESIDE, 0.0)
-	return Vector2(0.0, -GUARD_POST_BEHIND if side < 0 else GUARD_POST_BEFORE)
+	if side > 0:
+		return Vector2(0.0, GUARD_POST_BEFORE)
+	return Vector2(-GUARD_POST_ASIDE if row.body().spans() == BodySpec.Span.WHOLE_STREET else 0.0, -GUARD_POST_BEHIND)
 
 ## Which way a posted guard faces: straight out from the barrier on his own side, towards where she
 ## would come from — so the turn to face her the frame the near one notices her is still a turn.
@@ -274,12 +280,12 @@ static func _dogs_alert_size() -> Vector2:
 		size = size.max(EventPictures.native_size(EventPictures.CHARGING_DOG_ALERT_BY_VIEW[view]))
 	return size
 
-## The world rect a roadblock's guard fills with his hand raised, standing at the post on `her` side
+## The world rect a guard of the roadblock `row` fills with his hand raised, standing at the post on `her` side
 ## of a band at `band_at` laid along `vertical` — what his warning draws
 ## (`RoadblockLook`), standing on his feet.
-static func warning_guard_rect(vertical: bool, band_at: Vector2, her: Vector2) -> Rect2:
+static func warning_guard_rect(row: EventDef, vertical: bool, band_at: Vector2, her: Vector2) -> Rect2:
 	return raised_hand_rect(band_at
-			+ guard_post_offset(vertical, guard_side_toward(vertical, her - band_at)))
+			+ guard_post_offset(row, vertical, guard_side_toward(vertical, her - band_at)))
 
 ## The world rect a man on foot fills drawn standing on `feet` with his hand raised
 ## (`EventPictures.GUARD_WARNS_AS`): a roadblock's guard warning at his post, a checkpoint's at his

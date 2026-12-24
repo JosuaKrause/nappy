@@ -102,7 +102,7 @@ func _set_off_from_the_near_post() -> void:
 	_chaser_side = EventFootprints.guard_side_toward(vertical, toward)
 	# Not a step: he already stands at this post, drawn there while he waits, and the event's own
 	# origin moves from the band he guards to his feet so his chase sets off from them.
-	_figure.arrive_at(_figure.place() + EventFootprints.guard_post_offset(vertical, _chaser_side))
+	_figure.arrive_at(_figure.place() + EventFootprints.guard_post_offset(_row, vertical, _chaser_side))
 	# Drawn from his post at once, not slid there between two ticks.
 	_figure.appear_where_it_stands()
 	if her != Vector2.INF and not her.is_equal_approx(_figure.place()):

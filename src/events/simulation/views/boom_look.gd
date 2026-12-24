@@ -21,7 +21,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 	if canvas == event:
 		if _shadow != null:
 			_shadow.cast_picture_more(here.shadow(), -here.middle_of_the_shadow())
-		else:
+		elif step() == 0:
 			_draw_body_shadow(canvas)
 	if not _drawn_by_its_slices(canvas):
 		_drawer.paint(canvas, here.picture(), _where(here, Vector2.ZERO))
@@ -81,8 +81,11 @@ func _front_box() -> Rect2:
 		box = box.merge(_where(BarrierKit.boom(_runs_up(), at), Vector2.ZERO))
 	return box
 
-## The long shadow of the picture it shows, and with none drawn (`--polygon-shadows`) its body's.
+## The long shadow of the picture it shows. With none drawn (`--polygon-shadows`) its body's while the arm is down, and none
+## once it moves: a band across a free road would be the shadow of nothing.
 ##
 ## Overrides EventLook.shadow_outlines.
 func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
-	return _shadow.outlines(origin) if _shadow != null else super(origin)
+	if _shadow != null:
+		return _shadow.outlines(origin)
+	return super(origin) if step() == 0 else []

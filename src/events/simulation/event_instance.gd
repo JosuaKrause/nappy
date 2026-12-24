@@ -571,7 +571,7 @@ func _has_someone_to_take() -> bool:
 ## (`EventFootprints.warning_guard_rect()`), anyone else where he stands.
 func warning_rect() -> Rect2:
 	if _composed.barrier_post():
-		return EventFootprints.warning_guard_rect(_body.runs_vertically(), body_position(),
+		return EventFootprints.warning_guard_rect(_def, _body.runs_vertically(), body_position(),
 				_where.at())
 	var size := EventFootprints.warning_picture_size(_def.look())
 	return Rect2(global_position - Vector2(size.x * 0.5, size.y), size)

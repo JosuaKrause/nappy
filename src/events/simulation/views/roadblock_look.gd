@@ -378,7 +378,7 @@ func _move_the_band(redraw := false) -> void:
 
 ## Where the guard posted on `side` stands his feet, from the band's centre.
 func _guard_post(side: int) -> Vector2:
-	return EventFootprints.guard_post_offset(event.runs_vertically(), side)
+	return EventFootprints.guard_post_offset(event.row(), event.runs_vertically(), side)
 
 ## The posted guard on each side, by the side (`-1` or `1`): one node for each that is still manned
 ## (`EventBarrierPost.sides_still_posted()`).

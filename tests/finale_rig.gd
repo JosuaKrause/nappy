@@ -1318,7 +1318,7 @@ func _test_an_escape_guard_warns_on_the_screen_and_on_top(t: TestRunner) -> void
 					if was_waiting and not radius_alone_seen and inside \
 							and map.clear_line(band, her):
 						radius_alone_seen = true
-						if not view.encloses(EventFootprints.warning_guard_rect(
+						if not view.encloses(EventFootprints.warning_guard_rect(guard.row(),
 								guard.runs_vertically(), band, her)):
 							off_by_the_radius += 1
 					RoadblockRig.tick(told, made[1], her, false, -toward)
@@ -1329,7 +1329,7 @@ func _test_an_escape_guard_warns_on_the_screen_and_on_top(t: TestRunner) -> void
 					if was_waiting and guard.is_standing_for_its_notice():
 						warned += 1
 						warned_here = true
-						t.check(view.encloses(EventFootprints.warning_guard_rect(
+						t.check(view.encloses(EventFootprints.warning_guard_rect(guard.row(),
 								guard.runs_vertically(), band, her)),
 								"%s: his raised hand goes up in her view" % where)
 						t.check(_is_drawn_on(guard, DrawLayer.Layer.WARNING),
