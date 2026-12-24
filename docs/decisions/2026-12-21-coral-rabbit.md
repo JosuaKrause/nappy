@@ -160,6 +160,10 @@ In all fifteen she errs, in front of a car she can see. In none did a car count 
 
 **Day 6's walk was recorded once more** after `main` was merged at b432a7247. Up to the day's mark it is the walk it was. #2714 gives the parked vehicles their real size, so the day's events are laid out anew, and the day's task lies at (5296, 810) where it was at (6416, 1890): from the mark she goes west and not back south. It ends a sample short of the task now. With #2713 alone merged in, all three walks held as they were.
 
+**The run log `tests/test_observers.gd` holds was recorded again** after `main` was merged at 4dc0b76c3. She comes out of her door on foot since #2756, before the day begins, and at this pace that takes about a quarter of a second less. The neighbor who leaves for work walks on meanwhile, so as day 1 begins he is 142 px from her and not 161, and as day 2 begins he is still near enough (36 px) for a line of his own. Nothing else in the log moved.
+
+**The 27 saved scenes play through** on that merge as they are, `trailer-city` past the 90 s the tool gives a scene.
+
 **The escape's walks, timed again** on the deeper blocks, four cities (555001, 8081, 31415, 77) and both ways out, by the route rig, which nothing can catch: seven get out after 61 to 156 s of the 180, where at her old pace seven took 88 to 173, so the longest has 24 s to spare and not 7. The eighth, 555001's tunnel, runs out of time through the rig's own fault, and is no place a player is stuck in: twice a roadblock's guard is on her heels, and while he runs beside her the rig goes on keeping off the ground round him as if he stood there, so every new way leads back; once he gives up she goes straight on, and the time ends some seconds before the exit. At her old pace that was the same city's bridge. The rig is older than this change, and the other seven times may be longer than they need be for the same reason.
 
 **What it replaces.** curly-marmot's plan, section 4, kept her at 92 px a second. One walk and one run stays (PLAYTEST-27).
