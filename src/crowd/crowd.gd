@@ -245,6 +245,8 @@ var _wish: CrosswalkWish
 ## for who does not wait for it (`WaitAtTheCurb`).
 var _curbs: CurbPlaces
 var _gap: GapInTheTraffic
+## Who of the crowd is on a road, which its cars look at.
+var _people := PeopleOnTheRoad.new()
 ## How long a horn is in the street she stands in, in seconds, read once a tick from her own tile.
 var _horn_time := 0.0
 ## How far from her a car's way can still come to a crosswalk near her, in px.
@@ -578,7 +580,7 @@ func add_recipe_actor(actor_name: String, kind: int, at: Vector2, heading: Vecto
 				and absf(agent.queue_position() - other.queue_position()) < _car.least_gap(agent.travelling_vertically()):
 			agent.free()
 			return {"error": "car placement overlaps an existing traffic queue"}
-	agent.lane().strategy().use_curbs(_curbs, _gap)
+	agent.lane().strategy().use_curbs(_curbs, _gap, _people)
 	agent.name = actor_name
 	_world.add_entity(agent)
 	_agents.append(agent)
@@ -640,6 +642,7 @@ func clear() -> void:
 		hold.empty()
 	if _curbs:
 		_curbs.empty()
+	_people.empty()
 	# With it, yesterday's traffic decides how many rolls one of today's cars needs to find a free
 	# lane, and "the same day and seed rebuild the same crowd in the same places" stops being true.
 	# The index is state about a frame, not about a run.
@@ -670,7 +673,7 @@ func _populate(kind: CrowdAgent.Kind, count: int, rng: RandomNumberGenerator) ->
 	for i in count:
 		var agent := _make_an_agent(kind)
 		agent.setup(kind, _map, _field, rng.randi(), 0.0 if i % 2 == 0 else 1.0)
-		agent.lane().strategy().use_curbs(_curbs, _gap)
+		agent.lane().strategy().use_curbs(_curbs, _gap, _people)
 		_world.add_entity(agent)
 		_agents.append(agent)
 
@@ -704,7 +707,7 @@ func _populate_uniform_walkers(count: int, rng: RandomNumberGenerator) -> void:
 					var agent := _make_an_agent(CrowdAgent.Kind.WALKER)
 					var problem := agent.setup_at(CrowdAgent.Kind.WALKER, _map, _field, rng.randi(), at, heading, -1)
 					if problem.is_empty():
-						agent.lane().strategy().use_curbs(_curbs, _gap)
+						agent.lane().strategy().use_curbs(_curbs, _gap, _people)
 						candidates.append(agent)
 					else:
 						agent.free()
@@ -815,6 +818,7 @@ func space_out_the_traffic(delta: float) -> void:
 	_index_the_queues(lanes)
 	_book_the_turns()
 	_tell_the_cars_of_her(delta)
+	_tell_the_cars_of_the_people()
 	_give_way_at_junctions()
 	_stop_for_gates(delta)
 
@@ -860,6 +864,14 @@ func _tell_the_cars_of_her(delta: float) -> void:
 			return
 		if _ask(_cars[which], her):
 			left -= 1
+
+## Tells every car what the people of the crowd who are on a road, or have waited long to be, ask of it
+## (`PeopleOnTheRoad`), which its brake and the junction's right of way read this tick.
+func _tell_the_cars_of_the_people() -> void:
+	_people.refresh()
+	for car in _cars:
+		_people.ask(car)
+		car.lane().strategy().be_told_of_the_people(_people.room(), _people.waits_before_the_junction())
 
 ## Asks one car, and answers whether its way had to be worked out.
 func _ask(agent: CrowdAgent, her: HerOnTheStreet) -> bool:
@@ -1105,7 +1117,8 @@ func _give_way_at_junctions() -> void:
 			var vertical := queue[i].travelling_vertically()
 			var crossing_is_in_the_box := (busy & (3 - (1 if vertical else 2))) != 0
 			can_go.append(not crossing_is_in_the_box and not GiveWay.is_red(_signals, junction, vertical) \
-					and not queue[i].lane().strategy().past_her().holds_before_the_junction() and _can_clear_the_box(queue[i], distance_of[i]))
+					and not queue[i].lane().strategy().past_her().holds_before_the_junction() \
+					and not queue[i].lane().strategy().waits_for_people() and _can_clear_the_box(queue[i], distance_of[i]))
 		# Right of way is only negotiated where nothing is deciding it. A light decides it, and
 		# two answers to the same question is how a junction stops meaning anything.
 		var winner: CrowdAgent = null
@@ -1855,7 +1868,7 @@ func _seat_the_walkers_coming_in(under_a_cut := false) -> void:
 func _seat_one_more_walker(stretch: StreetsComingIn.Stretch, under_a_cut: bool) -> void:
 	var agent := _make_an_agent(CrowdAgent.Kind.WALKER)
 	agent.setup(CrowdAgent.Kind.WALKER, _map, _field, _streets_coming_in.roll_a_seed(), 0.0)
-	agent.lane().strategy().use_curbs(_curbs, _gap)
+	agent.lane().strategy().use_curbs(_curbs, _gap, _people)
 	if not agent.seat_on(stretch.is_vertical(), stretch.corridor(), stretch.along(), under_a_cut):
 		agent.free()
 		return

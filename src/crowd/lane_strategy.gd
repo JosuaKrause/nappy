@@ -174,8 +174,8 @@ func may_stand_off_the_map(_tile: Vector2i) -> bool:
 func may_be_placed_on(_tile: Vector2i) -> bool:
 	return true
 
-## Hands this agent the main road's curbs and the gap in its traffic, for a kind that waits at them.
-func use_curbs(_curbs: CurbPlaces, _gap: GapInTheTraffic) -> void:
+## Hands this agent the curbs, the gaps in the traffic and the people on the roads, for a kind that waits at a curb.
+func use_curbs(_curbs: CurbPlaces, _gap: GapInTheTraffic, _people: PeopleOnTheRoad) -> void:
 	pass
 
 ## Whether a region door's segment, held for today, is shut to this agent.
@@ -369,3 +369,16 @@ func past_her() -> WayPastHer:
 ## What she means to it on the way it will drive from here: nothing, for a kind that is no danger to her.
 func way_past(_her: HerOnTheStreet) -> WayPastHer:
 	return WayPastHer.new()
+
+## The px a car may still drive for whoever of the crowd is on the road before it, `INF` for nobody, and whether it waits
+## before the junction for them (`PeopleOnTheRoad`): told once a tick.
+func be_told_of_the_people(_room: float, _waits_before_the_junction: bool) -> void:
+	pass
+
+## Whether it waits before the junction for somebody of the crowd.
+func waits_for_people() -> bool:
+	return false
+
+## Seconds a car has stood for people of the crowd.
+func has_waited_for_people() -> float:
+	return 0.0

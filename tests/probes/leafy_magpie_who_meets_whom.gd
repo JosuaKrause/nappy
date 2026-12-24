@@ -1,0 +1,239 @@
+extends RefCounted
+## Whom of the crowd a car of the crowd is driven through, and why (leafy-magpie). Not a suite: it prints.
+##
+## For each city of `SEEDS` on each day of `DAYS`, with the day's events standing, she stands `SECONDS` long at three corners
+## in turn, the crowd's box round her: one of the main road (`main`), and two of junctions no light decides (`side`, `far`).
+## A meeting is one walker and one car, from when his middle is inside the ground it stands on until it no longer is, and
+## is counted by its cause:
+##
+## - `a` over the main road, having set out on red; `b` over it on green, by a car that turns; `d` by one that drives on, the
+##   light having changed while he was on the road;
+## - `c` at a junction with no light; `g` over the side street beside the main road, where the light that lets him go also
+##   lets the main road's cars turn;
+## - `e` he walked into a car that stands; `f` anything else: a car that turns round in the street, one the crowd put down there.
+##
+## A `MEET` line each, a `WHO` line a corner. `stand` is the longest a car stood at the head of its queue for no red light
+## with a crosswalk within `AT_PAINT` before its nose, and `stands` how many did so for longer than `LONG`; `wait` is the
+## longest somebody on foot stood at a curb, `over` how many stepped onto a road, and `ms` the middle tick.
+##
+##     SEEDS=4242 DAYS=1 tools/test.sh probes/leafy_magpie_who_meets_whom.gd
+##
+## `CAR_BOX=26,14` measures a checkout whose cars have another size (half as long and wide, in px).
+
+const CITY_SCENE := preload("res://scenes/world/city.tscn")
+const STEP := 1.0 / 30.0
+const AT_PAINT := 110.0
+const LONG := 15.0
+const CAUSES: Array[String] = ["a", "b", "c", "d", "e", "f", "g"]
+
+class OnFoot extends RefCounted:
+	var was_at: Vector2
+	var stood := 0.0
+	var is_on_the_road := false
+	var set_out_on_red := false
+	var came_on_foot := false
+
+var _car_box := PackedFloat32Array()
+var _the_car: GDScript = null
+
+func run(t: TestRunner) -> void:
+	var box := OS.get_environment("CAR_BOX")
+	if box != "":
+		_car_box = PackedFloat32Array([box.get_slice(",", 0).to_float(), box.get_slice(",", 1).to_float()])
+	else:
+		_the_car = load("res://tests/the_car.gd")
+	var seconds := OS.get_environment("SECONDS").to_float() if OS.has_environment("SECONDS") else 60.0
+	var all := {}
+	for city_seed in _chosen("SEEDS", [4242, 90210, 31337]):
+		var map := CityGenerator.generate(city_seed, Lattices.game())
+		var city: City = RunCity.new_city(CITY_SCENE)
+		t.add_child(city)
+		RunCity.build(city, RunCity.started_run(city_seed), map)
+		for day in _chosen("DAYS", [1, 5, 9]):
+			_begin(city, map, city_seed, day)
+			var corners := _corners(map, city.traffic_signals())
+			for which: String in corners:
+				var only := OS.get_environment("ONLY")
+				if only != "" and which not in only.split(","):
+					continue
+				var found := _watch(city, map, city_seed, day, which, corners[which], seconds)
+				for key: String in found:
+					var was: float = all.get(key, 0.0)
+					var here: float = found[key]
+					all[key] = maxf(was, here) if key in ["stand", "wait", "ms"] else was + here
+		city.free()
+	print("WHO all: ", all)
+	t.check(true, "measured")
+
+func _chosen(named: String, otherwise: Array[int]) -> Array[int]:
+	var said := OS.get_environment(named)
+	if said.is_empty():
+		return otherwise
+	var chosen: Array[int] = []
+	for one in said.split(","):
+		chosen.append(one.to_int())
+	return chosen
+
+func _begin(city: City, map: CityMap, city_seed: int, day: int) -> void:
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), day)
+	var closures := RandomNumberGenerator.new()
+	closures.seed = hash("closures:%d:%d" % [city_seed, day])
+	city.start_day(state, day, closures)
+	var events := RandomNumberGenerator.new()
+	events.seed = hash("events:%d:%d" % [city_seed, day])
+	var consumed: Array[String] = []
+	RunCity.events(city).start_day(DaySpec.for_day(day), events, consumed)
+
+func _corners(map: CityMap, signals: TrafficSignals) -> Dictionary[String, Vector2i]:
+	var main := map.main_road_corridor()
+	var corners: Dictionary[String, Vector2i] = {"main": Vector2i(main, 5)}
+	for at: Vector2i in [Vector2i(main - 1, 5), Vector2i(main - 1, 6), Vector2i(main - 2, 5), Vector2i(main - 2, 4), Vector2i(main - 1, 4),
+			Vector2i(main + 1, 5), Vector2i(main + 1, 7), Vector2i(main + 2, 6), Vector2i(main + 2, 4), Vector2i(main + 1, 3)]:
+		if signals.is_signalled(at) or not _is_a_crossroads(map, at):
+			continue
+		if not corners.has("side"):
+			corners["side"] = at
+		elif not corners.has("far") and absi(at.x - corners["side"].x) + absi(at.y - corners["side"].y) > 1:
+			corners["far"] = at
+	return corners
+
+## Whether all four of its crosswalks are painted.
+func _is_a_crossroads(map: CityMap, at: Vector2i) -> bool:
+	var box := map.lattice().box_rect(at)
+	var painted := 0
+	for x in range(box.position.x, box.end.x):
+		painted += int(map.is_crossing(Vector2i(x, box.position.y))) + int(map.is_crossing(Vector2i(x, box.end.y - 1)))
+	for y in range(box.position.y, box.end.y):
+		painted += int(map.is_crossing(Vector2i(box.position.x, y))) + int(map.is_crossing(Vector2i(box.end.x - 1, y)))
+	return painted >= 8
+
+func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, at: Vector2i, seconds: float) -> Dictionary:
+	var signals := city.traffic_signals()
+	var crowd := RunCity.crowd(city)
+	var box := map.grid().rect_of(map.lattice().box_rect(at))
+	var her := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	her.add_child(camera)
+	her.position = box.position + Vector2(20.0, 20.0)
+	city.add_child(her)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d:%d:%s" % [city_seed, day, which])
+	crowd.start_day(day, rng, her.position)
+	crowd.set_gates(city.streets().region_plan().gate_states())
+	crowd.use_focus(FakeCrowdFocus.new(her.position))
+	crowd.use_player(her)
+	var found := {"stand": 0.0, "stands": 0.0, "wait": 0.0, "over": 0.0, "ms": 0.0}
+	for cause in CAUSES:
+		found[cause] = 0.0
+	var afoot: Dictionary[int, OnFoot] = {}
+	var met: Dictionary[Vector2i, bool] = {}
+	var stood: Dictionary[int, float] = {}
+	var took: Array[float] = []
+	for tick in ceili(seconds / STEP):
+		var began := Time.get_ticks_usec()
+		crowd.step(STEP)
+		took.append(float(Time.get_ticks_usec() - began) / 1000.0)
+		var cars: Array[CrowdAgent] = []
+		for agent: CrowdAgent in crowd.agents():
+			if agent.lane().kind() == CrowdAgent.Kind.CAR:
+				cars.append(agent)
+				_count_a_stand(map, signals, agent, stood, found)
+		for agent: CrowdAgent in crowd.agents():
+			if agent.lane().kind() != CrowdAgent.Kind.WALKER:
+				continue
+			var id := agent.get_instance_id()
+			var one: OnFoot = afoot.get(id)
+			if one == null:
+				one = OnFoot.new()
+				one.was_at = Vector2.INF
+				afoot[id] = one
+			var walked := one.was_at.distance_to(agent.position) < 10.0
+			var still := one.was_at.distance_to(agent.position) < 0.2
+			one.was_at = agent.position
+			var on_a_road := Tile.is_road(map.tile_at(map.world_to_tile(agent.position)))
+			one.stood = one.stood + STEP if still and not on_a_road and agent.visible else 0.0
+			found["wait"] = maxf(found["wait"] as float, one.stood)
+			if not on_a_road:
+				one.is_on_the_road = false
+				continue
+			var vertical := agent.travelling_vertically()
+			var crossed := agent.lane().corridor_crossed()
+			var junction := Vector2i(agent.lane().corridor_index(), crossed) if vertical else Vector2i(crossed, agent.lane().corridor_index())
+			var is_lit := crossed >= 0 and signals.is_signalled(junction)
+			if not one.is_on_the_road:
+				one.is_on_the_road = true
+				one.came_on_foot = walked
+				one.set_out_on_red = is_lit and not vertical and not signals.walk_is_open(junction)
+				found["over"] += 1.0
+			for car in cars:
+				var pair := Vector2i(id, car.get_instance_id())
+				var off := agent.position - car.position
+				var is_in := off.length_squared() < 10000.0 and _covers(car, off)
+				if not is_in:
+					met.erase(pair)
+					continue
+				if met.has(pair):
+					continue
+				met[pair] = true
+				var why := _why(signals, one, agent, car, junction, is_lit)
+				found[why] += 1.0
+				if OS.has_environment("MEET"):
+					print("MEET %d day %d %s %.1f s %s at %s: walks %s %.0f, car at %s heads %s %.0f turns %s, junction %s" % [city_seed, day, which,
+							tick * STEP, why, agent.position.round(), agent.velocity().round(), agent.speed(), car.position.round(),
+							car.heading().snappedf(0.01), car.speed(), car.is_turning(), junction])
+	took.sort()
+	found["ms"] = took[floori(took.size() * 0.5)]
+	print("WHO %d day %d %s %s: %s" % [city_seed, day, which, at, found])
+	crowd.clear()
+	her.free()
+	return found
+
+func _why(signals: TrafficSignals, one: OnFoot, walker: CrowdAgent, car: CrowdAgent, junction: Vector2i, is_lit: bool) -> String:
+	var turn := car.lane().turn()
+	if not one.came_on_foot or junction.x < 0 or junction.y < 0 or turn != null and turn.junction_box().x < 0:
+		return "f"
+	if car.speed() < 1.0:
+		return "e"
+	if not is_lit:
+		return "c"
+	if walker.travelling_vertically():
+		return "g"
+	if one.set_out_on_red:
+		return "a"
+	if car.is_turning() or not car.lane().is_vertical() or car.lane().has_just_turned_in():
+		return "b"
+	return "d" if not signals.walk_is_open(junction) else "f"
+
+func _count_a_stand(map: CityMap, signals: TrafficSignals, car: CrowdAgent, stood: Dictionary[int, float], found: Dictionary) -> void:
+	var id := car.get_instance_id()
+	if car.speed() >= 1.0 or car.lane().strategy().is_in_a_pocket() or car.lane().gate_hold() < INF \
+			or car.lane().gap_ahead() < 2.0 * _half(car.heading()).x + 40.0 \
+			or signals.is_signalled(car.junction_ahead()) and not signals.green_for(car.junction_ahead(), car.lane().is_vertical()):
+		stood.erase(id)
+		return
+	var paint := false
+	for px in range(0, int(AT_PAINT), 16):
+		paint = paint or map.is_crossing(map.world_to_tile(car.position + car.heading() * (_half(car.heading()).x + px)))
+	if not paint:
+		return
+	var was: float = stood.get(id, 0.0)
+	stood[id] = was + STEP
+	found["stand"] = maxf(found["stand"] as float, stood[id])
+	found["stands"] += float(was < LONG and stood[id] >= LONG)
+	if was < LONG and stood[id] >= LONG and OS.has_environment("MEET"):
+		var rules: CarStrategy = car.lane().strategy() as CarStrategy
+		print("STANDS car at %s heads %s, junction %s %.0f off, holds %.0f, room %.0f, waits for people %s, %.0f s, for her %.0f, turn %s" % [
+				car.position.round(), car.heading().snappedf(0.1), car.junction_ahead(), car.distance_to_junction(), car.lane().junction_hold(),
+				rules._room_before_people, rules.waits_for_people(), rules.has_waited_for_people(), rules.past_her().room(), car.is_turning()])
+
+func _covers(car: CrowdAgent, off: Vector2) -> bool:
+	var half := _half(car.heading())
+	return absf(off.dot(car.heading())) < half.x and absf(off.dot(car.heading().orthogonal())) < half.y
+
+func _half(heading: Vector2) -> Vector2:
+	if not _car_box.is_empty():
+		return Vector2(_car_box[0], _car_box[1])
+	return Vector2(_the_car.call("half_length", heading) as float, _the_car.call("half_width", heading) as float)
