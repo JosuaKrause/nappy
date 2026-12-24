@@ -418,10 +418,12 @@ func _candidate_of(row_id: String) -> SealPlanner.Candidate:
 func _hard_positions(map: CityMap, segment: StreetNetwork.Segment, def: EventDef) -> Array[Vector2]:
 	return StreetSpread.of_a_row(map.tile_rect_to_world(segment.tile_rect()), segment.horizontal, def.body())
 
+## A fresh morning on `map`: day `day`'s ground, with nothing held from the day a check before planned.
 func _repaint_for(map: CityMap, day: int) -> void:
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), day)
 	map.repaint(state)
+	map.clear_day_holds()
 
 func _seal_rng(map: CityMap, day: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
