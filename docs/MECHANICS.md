@@ -602,10 +602,13 @@ check (`MoveProposal`).
 
 ### A car is lethal
 
-Stepping into the carriageway in front of a moving car ends the day (`car_strike`). The strike volume is a **box** — 26px along the car, 14px either side of its
-axis — from the car's centre forward, so it is the front half of the car and its sides; behind a
-car that drives away from her she is safe. A box rather than a radius, because a car is two tiles
-long and one wide and a radius that covered its length would kill people standing beside it. It
+Stepping into the carriageway in front of a moving car ends the day (`car_strike`). A crowd car and a taxi
+stand on 88.5px of ground by 46.4 (`VehicleFootprint`, the one table of the vehicles' sizes); the camera shortens
+ground running up the screen, so one is seen 88.5px long and 29.8 wide heading across it and 56.9 by 46.4 heading up
+it. The strike volume is a **box**, the front half of that ground: from the car's centre forward to its nose, 44px
+heading across the screen and 28 heading up it, and as wide as the car, 15px either side of its axis and 23. Behind a
+car that drives away from her she is safe. A box rather than a radius, because a car is twice as
+long as it is wide and a radius that covered its length would kill people standing beside it. It
 only counts while she is standing on a road tile, and a car below `20 px/s` cannot run anybody
 over, so a car halted at a zebra is scenery.
 
@@ -621,9 +624,9 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
 2. **The horn.** A car sounds it at anybody standing in or beside its way, `2.2 s` of its own travel
    before its strike reaches her on a road of 96px and `2.9 s` on one of 128px. Its way is the way it will drive: straight on, or,
    committed to a turn or a turn round, up to the turn, round it and down the lane it lands in. Its horn
-   sounds where the horn's band in front of the car, 28px either side of its line, covers her somewhere on
-   that way, so she hears it before she steps into its path, and its strike reaches her where the strike's
-   box, 14px either side, does (`CarStrategy._way_to()`). The time comes from the width of the road she stands
+   sounds where the horn's band in front of the car, twice as wide as the car (30px either side of its line heading
+   across the screen, 46 heading up it), covers her somewhere on that way, so she hears it before she steps into its
+   path, and its strike reaches her where the strike's box, as wide as the car, does (`CarStrategy._way_to()`). The time comes from the width of the road she stands
    on (`Tuning.car_horn_time()`; in a junction box the wider of its two), since it must exceed the
    time to walk the whole width of the carriageway with the doubled margin every hard fail is owed:
 
@@ -678,13 +681,13 @@ above is the dark spine's check too. That night's roads are harder
 on purpose; see docs/CITY.md, "Traffic signals".
 
 Belt and braces: a car in its lane has a strike box geometrically incapable of reaching over the
-kerb. A car sits half a tile off the middle of the carriageway, so its far edge is `16 + 14 = 30 px`
-out and the kerb is at `32`. `tests/crowd_rig.gd` asserts it, because a box that reached the
+kerb. A car drives down the middle of its half of the road, 32px from the kerb on a street running up the screen and
+24 on one running across, so its side is 8.8px inside the kerb on the one and 9.1 on the other. `tests/crowd_rig.gd`
+asserts it, because a box that reached the
 pavement would kill people who never stepped off it and would look exactly like a fair death.
 
-**The one manoeuvre that puts a car's body over a kerb is an about-face in a street**, and it cannot
-kill anybody standing there: a strike only counts while she is on a road tile, which is the same
-kerb read from her side. See "How a car turns".
+**No manoeuvre puts a car's body over a kerb**, an about-face in a street included, and a strike only counts while she is
+on a road tile, which is the same kerb read from her side. See "How a car turns".
 
 ### The zebra is a negotiation
 
@@ -708,7 +711,8 @@ zebra exists to offer.
 **A car gives way *at a place*.** Braking toward **zero speed** from wherever it noticed leaves a
 car stopped wherever the curve ran out — with four times the room it needs, most of a block short —
 and says nothing about not stopping on the paint. Both halves of that are the same missing thing:
-somewhere to stop.
+somewhere to stop. A crowd car's nose stands 8px short of its line (`Tuning.CAR_STOP_LINE_SPARE`), just behind the
+painted stop line; an event's car, not yet at its real size, stands 34 short (`Tuning.CAR_STOP_LINE_SETBACK`).
 
 The rules, and they are separable:
 
@@ -736,8 +740,16 @@ The rules, and they are separable:
   steps out. A car too fast to hold at the line drives on at its pace.
 - **Where a light decides, standing at the curb is no wish to cross**, at the side street's crosswalk of that corner as well
   as the main road's: her light tells her when. Walking to the road and being on it are.
-- **Where her stroller, turned to the road, would be in a car's way, that lane waits for as long as she stands there**, at the
-  very edge of the curb, over the main road from her green on. She looks like somebody about to cross.
+- **Where her stroller, turned to the road, is out over the curb of a crosswalk in a car's way, that lane waits for as long as she
+  stands there**, over the main road from her green on. She looks like somebody about to cross.
+- **A crowd car goes by somebody who stands along the very edge of the curb, the stroller along it, and touches her nowhere**
+  (`LaneBerth`). On its
+  lane's line its side is under 10px from the curb, so it keeps over toward the middle inside its own lane, by up to 7.6px on a
+  street running up the screen and 8.1 on one running across, only while it drives, and goes past at its crawl. It does so
+  anywhere along the curb, for her and for no walker of the crowd. **Away from a crosswalk it does not wait for a stroller held
+  out over the road**: as far over as its lane lets it be, it passes over the stroller's front by about 2px on a street running up
+  and 3 on one running across. An event's car does not: it waits for her within about a px of
+  the edge for as long as she stands.
 - **The approach is shaped by `CAR_ZEBRA_APPROACH_BRAKE`, not by `CAR_BRAKE`.** The gentle rate
   is what makes the easing begin as the crossing comes into sight; `CAR_BRAKE` stays in reserve
   for the emergency. Shaping it with the hard brake makes the onset of braking and the commit
@@ -771,8 +783,9 @@ stay continuous through the step.
 parameter, and where the arc may lie fixes it: it begins and ends inside the junction it is taken
 at. The near-side arm takes the tightest circle the streets have, the distance of the nearer of the two
 directions' lanes from its own kerb (`StreetLattice.tightest_turn()`): 32px, a street running up's. The
-far-side arm is a circle of 54px of ground there, and an about-face is half the ground between the two
-lanes with no choice in it at all. `Tuning.CAR_TURN_SPEED` (60px/s of ground) is the speed the arc is
+far-side arm is a circle of 51.75px of ground there for a crowd car and of 70 for an event's, whose corners are laid for a
+shorter vehicle (`VehicleFootprint.EVENTS_VEHICLE_TURNING`). An about-face in a junction is half the ground between the two
+lanes, and one in the street the circle that keeps the whole car between the two curbs. `Tuning.CAR_TURN_SPEED` (60px/s of ground) is the speed the arc is
 taken at — 0.84s in the tightest quarter turn, where the 130px/s cruise would be through it in 0.39s —
 and the approach eases toward it from the moment the car knows it is turning.
 
@@ -782,11 +795,13 @@ from it, the tail swings over the pavement of the street it is still leaving, so
 begin until the tail is past the kerb — a body's half length into the junction. Its nose swings out
 the same way as it straightens, so the same arm is done turning half a body short of the far kerb.
 
-**Nothing is committed to before it has been checked.** The car's whole body (52×28px, not just its front-half strike box) swept along the curve is the
+**Nothing is committed to before it has been checked.** The car's whole ground (`VehicleFootprint`, not just its front-half strike box) swept along the curve is the
 footprint, and it is validated against the pavement, closures, seals, walls, precinct paving and the
 edge of the map; the lane the car lands in must have a car's length free, and that place is *held*
 for every frame of the manoeuvre so nothing else turns or recycles into it; and there must be road
-past the end of the arc for the car to leave by. A turn that fails any of those is not taken, and
+past the end of the arc for the car to leave by. Where the street a car leaves ends at the junction, as at the city's
+edge, its nose would come 3px over the sidewalk ahead as it swings round into the far lane, so there it ends its turn a few px
+nearer the middle of the road it joins (`CarStrategy._try_an_arm()`), and a half turn there begins that much sooner. A turn that fails any of those is not taken, and
 the separation pass is never asked to repair one — `Crowd.space_out_the_traffic()` refuses to slide
 a car that is on an arc.
 
@@ -800,9 +815,8 @@ deadlocks. Nor is anybody until the turning car has its junction: the landing is
 crossing car that stopped in the box behind it would be what the turning car is waiting for.
 
 **A half turn keeps more of the lane free than a quarter turn.** The gap leaves the nose of the car behind a landing
-`Tuning.CAR_GAP_MIN` less its half length from it, 40px. A half turn's body sweeps back past its landing further than
-that on a street running across, about 49px of the strike box, because the camera shortens the ground up the screen
-(on a street running up it is about 34, and the gap is enough), so the lane keeps the difference free as well
+the least gap of a queue less half its length from it: 58px on a street running across and 42 on one running up. A half
+turn's body sweeps back past its landing further than that, about 75px and 45 in a junction and 76 and 63 in the street, so the lane keeps the difference free as well
 (`CarTurn.room_behind_landing()`), for the follower's headway and for the landing the car books. The booking asks the
 whole stretch (`CarStrategy._has_room_to_land()`): the gap at the landing, which a car ahead of it too near refuses, and
 the gap at the landing less that room, which a car behind it refuses.
@@ -824,11 +838,19 @@ stops with precisely the arc's own length in front of it finds its own turn refu
 
 Three places a turn can happen, in order of preference: the arm the car picked, the other arm, an
 about-face in the middle of the junction box, and — only when a barrier leaves it no junction to
-reach — an about-face in the street. **That last one is the one manoeuvre whose swept body crosses a
-kerb**, and it is a fact about the city rather than a concession: a half turn between the two lanes
-of one road is as wide as they are apart, and a car's corners then reach past both kerbs. The
-alternative manoeuvre is a three-point turn, and the traffic has no reverse gear. Every hard blocker
-is still refused, so a car turning round in a dead end never touches what it stopped for.
+reach — an about-face in the street. **No turn takes any part of a car over a kerb, that one included**: on the circle from
+lane to lane its corners would come up to 6.8px past both kerbs of a street running up the screen, so there it steers over
+gently first, turns on the widest circle round the middle of the road that keeps it between them, and straightens out
+as gently into the other lane. That takes 63px of road before its middle on a street running up and 76 on one across, and it is
+what the car leaves itself when it stops. A junction whose other arms are shut is turned round in the same way. Every hard blocker is
+refused too, so a car turning round in a dead end never touches what it stopped for. **And no car is put down, in the morning or
+as it comes in, where a road shut close before it leaves it no such room** (`CarStrategy.can_go_on_from_here()`), while there is another place.
+
+**It never turns round into her.** The turn brings a car's corners to the very kerb, and somebody who stands at the edge
+reaches out over it with her stroller. So a car does not begin one while she stands where it would come within 3px of her
+however she turns her stroller, about 25px behind the kerb, or walks there (`CarStrategy._would_turn_into_her()`): it stands
+short of it for as long as she does, with its queue behind it. And one already on its arc stands before she and it meet, and
+does not set off again while she touches it.
 
 **And a car that finds no arc this frame waits, because most of the reasons an arc is refused go
 away on their own.** The lane a half turn lands in is the other side of the car's own carriageway
@@ -872,7 +894,8 @@ costs none — assume somebody may be coming the other way in any lane.
 ### Traffic queues
 
 A car keeps `CAR_HEADWAY_TIME` seconds of clear road in front of it and never closes to less
-than `CAR_GAP_MIN`, which is a car's own length plus a nose. The two wants compose by taking
+than its own length and 14px more, middle to middle (`VehicleFootprint.least_gap()`): 102.5px on a street running across
+the screen and 71 on one running up it. The two wants compose by taking
 the lower, so a queue at a zebra is the front car stopping and everybody behind it honouring
 the headway rather than a special case for queues.
 
@@ -952,7 +975,8 @@ however wide the road is, and a walker goes eight pixels either side of a sidewa
 lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 18px
 from the kerb overhangs the carriageway by four pixels: counting every tile it touches would hand the
 crowd a whole lane of road as taken, and turn every car on that street for something standing on
-the pavement.
+the pavement. The row of cones on the road beside the repair van stops her and shuts no lane: the cars pass it
+(`StandingPiece.leaves_its_lane_open()`).
 
 **A walker of the crowd does not go where she could not, so a sidewalk lane beside a body is shut to it
 where the strip the body leaves there is narrower than she is wide.** Each lane of the sidewalk a body
@@ -1027,10 +1051,24 @@ populated. Day 2 lets its cars in from the first frame: it has no car-free start
 
 **Every day that starts at her door opens it first** (inbox #2153 in misty-llama): her street door shows
 its open picture (`City.HomeDoor.swing_open()`) and stands open for `DoorOpening.OPEN_SECONDS` (0.5 s)
-with the view on the spot just below it and her not yet shown. Then she is shown there facing south and
-the day begins. In the first picture she is in the door behind her still stands open, and in the very
-next it is shut (`swing_shut()`): a door somebody comes out of shuts as soon as they are there (inbox
-#2673), and is seen open with them once, so that nobody comes through a shut door. No door sound plays.
+with her still inside. **Then she walks out of it with the stroller**, seen from the doorway on, at her own
+walking pace, and is never put down before it at once (inbox #2742 in amber-marten: "no getting out of the home is
+the point"). She waits behind the wall (`DoorStepOut.wait_behind()`); as long as her feet are inside, she is drawn over the house but only where the
+doorway shows her (`Stroller.come_from_behind()`, `assets/shaders/doorway.gdshader`), dark in the hall and lit by the time she is
+through. **The door shuts in the first picture in which nothing of her or the stroller is drawn over the doorway**
+(`Stroller.draws_over()` asked of `City.HomeDoor.doorway()`), behind her and never over her: a door somebody comes out of
+shuts as soon as they are out
+(inbox #2673), and out is what one sees, since she is drawn upright and her feet pass the door's sill well before her head
+does. Where play begins on the sidewalk (days 1 and 2) that is on her way out; where it begins just below the door (day 3
+on) she is still drawn over the doorway there, so **the door stands open behind her into play** and shuts as she steps off
+it, staying open while she stands before it or walks back up to it. A walk cut short by a press is held to the same. An
+open door is only a picture: coming home is decided by where she stands, nothing reads the door's state, and every dawn, a
+loaded save's included, puts it shut. **The view rests on the spot play begins on from before the door opens
+until she takes a step of her own**, so nothing in the picture moves but her. When she stands there the day
+begins and she is the player's. **A finger or a mouse button that goes down while her door holds the start and is still down
+when control begins walks her at once**, where it then is, without being lifted (`TouchControls.walk_with_the_held_finger()`);
+the press that dismissed a screen before the door, and the one that cut the shot short into play, walk nobody. **The meters, the clock and the pause button come in after that**, `SoftArrival.WAITS` (0.35 s)
+later and over `SoftArrival.COMES_IN` (0.6 s). No door sound plays.
 The sequence is one class (`DoorOpening`, `src/day/door_opening.gd`), held once: day 1's opening shot
 ends in it (below) and `Main._open_her_door_for_the_day()` runs it at every other start at her door: the
 title's press on a later day, a resumed day's brief continued, a checkpoint carried on, the summary's
@@ -1039,27 +1077,29 @@ station is its goal, not its start), so none is left out; the escape's two secti
 building and at its service exit (`Start.FLAT`, `Start.SERVICE_EXIT`) and have no door of hers to open.
 So do the rigs: a `--no-title` boot, an authored scene and the developer's `--spawn` away from her door
 start the day at once, as before. During the beat on a day with no shot the day waits as it waits behind day 1's
-shot (the day's clock and the resistance are paused with the tree, the city runs on: cars, walkers and
-pigeons move), she stands aside (hidden, out of the world, the camera on the spot) and the HUD waits; Esc is taken and does
-nothing, and a window losing focus opens its pause when she steps out. There is no skip: the beat is half
-a second. **Days 1 and 2 then walk her down and turn her** (`DoorStepOut`, below); from day 3 on she
-stays facing south where she appeared. **A sealed door (day 11 on) opens too**, in its own picture
+shot (the day's clock, the meters and the resistance are paused with the tree, the city runs on: cars, walkers and
+pigeons move, the walkers going round the sidewalk below her door), she is out of the world until it begins, and the HUD waits; Esc is taken and does
+nothing, and a window losing focus opens its pause when the day begins. There is no skip on such a day: the whole takes
+about a second and a half. **On days 1 and 2 she walks on down to the sidewalk and turns to the way the route goes**
+(below); from day 3 on play begins right below the door, she facing south. **A sealed door (day 11 on) opens too**, in its own picture
 (`City.SEALED_OPEN_DOOR_TEXTURE`: the open door with the notice and its red stamp on the leaf and the seal strips torn) and shuts back to the sealed
-one. A save of a continued day is written as she steps out, when the day is engaged.
+one, by the same rule. A save of a continued day is written as she steps out, when the day is engaged.
 
 ### The opening shot
 
 A day 1's first attempt (`DaySpec.opens_on_a_shot()`: day 1 alone) does not start on her. When the title is dismissed (or, for a resumed day
 1, when its brief is continued) the view cuts to the tutorial park (a new game's press under the morning fade below), rests there, follows the
-tutorial route back at one pace to her door, her door opens, the view goes back to her own camera as she
-steps out and play begins, and the door shuts behind her with the next picture (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
+tutorial route back at one pace to her door, her door opens, she walks out of it, it shuts once she is clear of it, and once she stands on the sidewalk the view goes to her own
+camera and play begins (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
 the park's centre and the junctions the route passes back to the one it leaves the doorstep's street
 at, is `OpeningShot.line_for()`, and `OpeningShot.begin()` ends it on her own camera's view). **Every leg of it runs
 along a street or straight across to one, never diagonally** (inbox #2579 in plush-magpie): out of the park straight to
 the street beside it, along that to the junction on the park's near corner where the route ends, home by the lesson
 streets, along her own street until it is level with her door, then straight up or down to the door. Its corners at the junctions are
 quarter circles of `CORNER_RADIUS` (120 px), so the view turns and does not jerk; the last one, from her street to her
-door, is square, along and then up. A tap or a key skips to her stepping out. It is part of day 1, with
+door, is square, along and then up. A tap or a key cuts to her door, which she comes out of; a second one starts play at once
+(one tap is one press: the mouse click a phone sends beside a touch is not a second, and of a mouse's buttons only the left
+one presses). It is part of day 1, with
 no flag (inbox #2588 in tiny-pelican; inbox #2601 in misty-hare): `OpeningShot`, its crowd focus
 `CameraFocus` and `Main._play_the_opening_shot()`; the door's sequence is every day's, and the shot
 ends in it.
@@ -1077,24 +1117,18 @@ ends in it.
   woolly-elk; inbox #2566 in fluffy-koala): a shot put up under the morning fade waits for the fade's `IN_SECONDS`
   first (`begin()`'s `whole_in`), and one with no fade begins its rest at once. **Then it travels at one speed,
   `TRAVEL_SPEED` (300 px a second, a little over three times her walk), however long the way is** (inbox #2493 in mossy-lark), so
-  a longer way takes longer; `tests/probes/pebbly_newt_way_length.gd` prints the shortest, the typical and the longest. The door's own beat, `DoorOpening.OPEN_SECONDS` (0.5 s on her
-  open door before she steps out), is held once, in the door sequence every day shares. The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
-  retired as she steps out (`CameraHandover`), which hands the view back to hers.
-- **The shot ends on the frame her own camera starts from, to the pixel, centred on where she
-  appears** (inbox #2078 in dappled-otter, inbox #2099 in tiny-swan). She is put down at her door
-  facing south with her camera on her and no look-ahead (`Stroller.reset_at()`), and the line ends on
-  that camera's screen centre, its limits applied: the hand-back frame does not move, and the view is
-  centred on the spot she appears at (the next bullet), with no look-ahead ahead of her toward the
-  route. The camera then follows her first steps as it follows any, its look-ahead easing in on her first
-  step toward the way she goes.
-- **Her door opens, she steps out, and the door shuts** (inbox #2081 in dappled-otter). When the camera
-  arrives, her street door shows its open picture (`City.HomeDoor.swing_open()`) and the view holds
-  on it, she not yet shown; then she is shown just below it (the next bullet), with the door open in
-  that first picture, the day's clock begins, and the door shuts behind her with the next picture
-  (`swing_shut()`; inbox #2673), so the door delays no play beyond its open beat. A skip opens the door
-  and hands the view back in the same frame, her ground and buildings already laid in it, and the door
-  shuts behind her the same way, with no fade. The swing is a picture swap on the
-  one sprite, as the raid's seal is; no sound is played.
+  a longer way takes longer; `tests/probes/pebbly_newt_way_length.gd` prints the shortest, the typical and the longest. Her door's own sequence is held once, by every day's (above). The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
+  retired as play begins (`CameraHandover`), which hands the view back to hers.
+- **The shot ends on the picture play begins with, to the pixel, centred on where play begins** (inbox #2078 in
+  dappled-otter, inbox #2099 in tiny-swan, inbox #2742 in amber-marten): the sidewalk below her door, the door in the picture above it. Her own camera
+  rests there with no look-ahead from before the shot begins (`DoorStepOut.wait_behind()`), and the line ends on
+  that camera's screen centre, its limits applied. The camera stands still while she comes out to the middle of its picture
+  and is hers without a movement. It goes to her softly with her own first step (`Stroller.release_camera_focus()`),
+  its look-ahead easing in after that; a step the game leads her brings none.
+- **Her door opens, she comes out, and the door shuts** (inbox #2081 in dappled-otter), as at every day's start (above),
+  the shot's view held until she stands where play begins. A press on the way back cuts the view to her door, the
+  street in that picture already laid and peopled, and she comes out of it all the same; a press then has her stand where
+  play begins at once.
 - **Cars drive the pan for most of its travel, and none is in the home block's picture from the
   moment it comes into view to the hand-over** (inbox #2088 in freckled-owl). The crowd's box follows
   the shot's camera (`CameraFocus`, a `CrowdFocus` answering where the camera looks), and the view
@@ -1199,16 +1233,13 @@ ends in it.
   resident round her door. On the days that walk a tutorial route (`DaySpec.walks_the_tutorial()`, days 1
   and 2) the game then leads her (`Stroller.lead()`) straight down at her walking pace onto the
   sidewalk and turns her on the spot to the way the route goes (`TutorialRoute.facing_from()`)
-  before the first press is hers (`DoorStepOut`, `src/day/door_step_out.gd`, started by
-  `Main._step_her_out_of_the_door()` as the day is planned, which every way into days 1 and 2 passes: the
-  title's press, a brief's continue, the opening shot, a summary's continue, a lost day's retry; the walk
-  waits behind whatever screen has the game paused). The walk is 66 px down (about 6 more of
-  overshoot) and she is turned after about a second. The day's clock runs through it and the camera
-  follows it. A skip of the opening shot hands her to the same walk. The developer's `--spawn`
-  starts her elsewhere and the walk is left out. Every other day she stands where she appeared, facing
+  before the first press is hers (`DoorStepOut`, `src/day/door_step_out.gd`): the same walk that brings her out of
+  her door, before the day begins and with its clock still. A start with no door sequence (a rig's) has her
+  stand before the door and leads her down in the running day (`Main._step_her_out_of_the_door()`), the camera following. The developer's `--spawn`
+  starts her elsewhere and the walk, and day 1's shot, are left out. Every other day play begins before her door, she facing
   south, and the view's look-ahead stays at nothing while she stands, so the view holds still, centred on her;
   it eases in on her first step (turning on the spot is not one), as it does on days 1 and 2.
-- **The day does not run during the shot.** She is handed to the day as she steps out, so the clock, the
+- **The day does not run during the shot.** She is handed to the day once she stands where play begins, so the clock, the
   save and the walking line wait for it: the walking line said at the title's choice waits whole behind the
   shot, because no HUD line's clock runs while the tree is paused.
 - **The window losing focus during it opens no pause over it** (the shot takes any key as its skip);
@@ -1264,7 +1295,7 @@ queue that leaves it no room past the box (docs/CITY.md, "Junctions"). A junctio
 recycle refuse a car a spot inside one, because a car cannot turn round against a barrier and one
 stopped nose-on holds the queue behind it. A car a seal goes up around while it is already standing
 there stands exactly where it caught it — no step, no steering, no turn — until it is recycled out,
-at the first frame it is further from the camera than `OUT_OF_SIGHT`: the field's own edge is off
+at the first frame it is further from the camera than `OUT_OF_SIGHT` and half its length: the field's own edge is off
 camera by hundreds of pixels, and this is one of the two recycles that have to check, the
 third below being the other. **A car can be caught
 one scale below a pocket** — on a stub of carriageway too short to turn round in, between a

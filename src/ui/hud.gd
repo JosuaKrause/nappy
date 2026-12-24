@@ -96,6 +96,10 @@ const _STATE_TEXT := {
 	GameEnums.BabyState.CRYING: "crying - day lost",
 }
 
+## Everything the HUD draws, under one item: what is made transparent to hold the HUD back.
+func whole() -> CanvasItem:
+	return _root
+
 func _ready() -> void:
 	ScreenOrientation.pin_to_design_box(_root)
 	_sleepiness.use_look(Texts.METER_SLEEPINESS, Color("4a5f9e"), Color("8fb4d9"))

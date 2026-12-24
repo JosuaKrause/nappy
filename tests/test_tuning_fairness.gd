@@ -58,7 +58,7 @@ func _test_the_horn_is_long_enough_to_cross_the_carriageway(t: TestRunner) -> vo
 		# The horn above is only as long as the crowd watches far enough to let the fastest car sound it,
 		# measured to the car's middle where the horn is timed from its nose.
 		var widest := maxf(lattice.up().road_px(), lattice.across().road_px())
-		var needs := Tuning.CAR_SPEED.y * Tuning.car_horn_time(widest) + Tuning.CAR_STRIKE_HALF_LENGTH
+		var needs := Tuning.CAR_SPEED.y * Tuning.car_horn_time(widest) + TheCar.half_length(Vector2.RIGHT)
 		t.check(Tuning.car_horn_watch(lattice.widest_road_px()) >= needs,
 				"Unfair traffic: the crowd watches %.0fpx out < %.0fpx the fastest car needs on a road of %.0fpx"
 				% [Tuning.car_horn_watch(lattice.widest_road_px()), needs, widest])
@@ -221,10 +221,10 @@ func _test_a_car_speeding_up_toward_a_turn_short_of_her_is_silent(t: TestRunner)
 
 ## **A car that would turn round and come back at her does not set off**: with a turn round whose arc begins 10px in
 ## front of its centre, and her 60px behind its centre on the line of the lane its turn lands it in, it stands for as
-## long as she is there, on all three roads. Its way to her is round its arc and back down the other lane, which its
-## line, ahead of it, never meets.
+## long as she is there, on the game's two roads, 96 and 128 px. Its way to her is round its arc and back down the other lane,
+## which its line, ahead of it, never meets. A road of 64 px has no half turn a car stays on the road in.
 func _test_a_car_turning_round_back_at_her_does_not_set_off(t: TestRunner) -> void:
-	for road: Array in roads_pulled_off_on():
+	for road: Array in [[Lattices.the_players_streets(), false], [Lattices.the_players_streets(), true]]:
 		var lattice: StreetLattice = road[0]
 		var vertical: bool = road[1]
 		var street := lattice.streets(vertical)
@@ -233,7 +233,7 @@ func _test_a_car_turning_round_back_at_her_does_not_set_off(t: TestRunner) -> vo
 		var lands := CrowdLanes.road_lane(street, -CrowdLanes.road_direction(street, lane))
 		var beside := absf(CrowdLanes.lane_centre(street, 3, lands) - line)
 		var met := await a_car_pulling_off_at_her(t, lattice, vertical, lane, Tuning.CAR_SPEED.x,
-				-Tuning.CAR_STRIKE_HALF_LENGTH - 60.0, false, beside, Way.ROUND_SOON)
+				-TheCar.half_length(Vector2.DOWN) - 60.0, false, beside, Way.ROUND_SOON)
 		t.check(met["strike"] < 0.0 and met["moves"] < 0.0,
 				"a car that would turn round on a road of %.0fpx and come back at her 60px behind it stands (moves %.2fs)"
 				% [street.road_px(), met["moves"]])
@@ -377,7 +377,7 @@ func _test_the_amber_clears_the_lethal_half_of_a_committed_car(t: TestRunner) ->
 	for lattice: StreetLattice in [Lattices.game(), Lattices.the_players_streets()]:
 		var slowest := Tuning.CAR_SPEED.x
 		var box := lattice.across().width_px()
-		var drives := CarStrategy.braking_distance(slowest) + box + Tuning.CAR_STRIKE_HALF_LENGTH
+		var drives := CarStrategy.braking_distance(slowest) + box + TheCar.half_length(Vector2.DOWN)
 		t.check(Tuning.signal_amber_seconds(box) * slowest > drives,
 				"Unfair signal: a car drives %.0fpx in an amber of %.2fs < the %.0fpx out of a box of %.0fpx"
 				% [Tuning.signal_amber_seconds(box) * slowest, Tuning.signal_amber_seconds(box), drives, box])

@@ -44,6 +44,20 @@ func _physics_process(_delta: float) -> void:
 func facing_direction() -> Vector2:
 	return _fake_faces if _fake_faces != Vector2.ZERO else super()
 
+## Where her view was last told to rest (`focus_camera_on()`), `Vector2.INF` while it follows her.
+var _fake_view_rests_on := Vector2.INF
+
+func view_rests_on() -> Vector2:
+	return _fake_view_rests_on
+
+## Overrides Stroller.focus_camera_on.
+func focus_camera_on(point: Vector2) -> void:
+	_fake_view_rests_on = point
+
+## Overrides Stroller.release_camera_focus.
+func release_camera_focus() -> void:
+	_fake_view_rests_on = Vector2.INF
+
 ## Overrides Stroller.release.
 func release() -> void:
 	_fake_led = Vector2.ZERO
@@ -60,6 +74,23 @@ func led_speed() -> float:
 ## How many times she was handed back.
 func releases() -> int:
 	return _fake_releases
+
+## Whether she is said to be drawn over whatever area is asked about, and the area last asked about.
+var _fake_drawn_over := false
+var _fake_asked_about := Rect2()
+
+## Says from now on whether she is drawn over an area she is asked about.
+func say_drawn_over(over: bool) -> void:
+	_fake_drawn_over = over
+
+## The area she was last asked about, empty before.
+func asked_about() -> Rect2:
+	return _fake_asked_about
+
+## Overrides Stroller.draws_over.
+func draws_over(area: Rect2) -> bool:
+	_fake_asked_about = area
+	return _fake_drawn_over
 
 ## Overrides Stroller.use_a_steady_camera.
 ## She has no camera here, so there is nothing to ease.

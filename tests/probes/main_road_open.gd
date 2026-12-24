@@ -122,7 +122,8 @@ func _day(t: TestRunner, map: CityMap, seed_value: int, day: int, totals: Dictio
 
 func _tiles_on_the_road(map: CityMap, body: EventPlan) -> int:
 	var disc: Dictionary[Vector2i, bool] = {}
-	EventScheduler.block_a_disc(map, disc, body.body_at(), body.blocking_radius())
+	for tile in body.shut_ground().tiles_within(map.grid()):
+		disc[tile] = true
 	var count := 0
 	for tile in disc:
 		if _carriageway(map, tile):

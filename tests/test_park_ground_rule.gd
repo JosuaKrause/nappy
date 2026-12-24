@@ -6,7 +6,6 @@ extends RefCounted
 
 const NONE: Array[EventPlan] = []
 const PARK := Vector2i(4, 4)
-const HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
 
 func run(t: TestRunner) -> void:
 	var map := _map_with_a_park()
@@ -45,9 +44,9 @@ func _test_it_stands_clear_of_the_benches_and_in_sight(t: TestRunner, map: CityM
 			if not rule.allows(EventPlan.new(row, at), tile, NONE, NONE):
 				continue
 			allowed[id] += 1
-			hidden += int(park.hidden_behind_the_trees(at, ParkGroundRule.SOMEBODY) > 0.0)
+			hidden += int(park.share_hidden(at, ParkGroundRule.SOMEBODY) > 0.0)
 			for bench in park.benches():
-				if row.has_a_body() and at.distance_to(at.clamp(bench.foot().position, bench.foot().end)) < row.obstructs_within() + HER_WAY:
+				if row.has_a_body() and at.distance_to(at.clamp(bench.foot().position, bench.foot().end)) < row.obstructs_within() + ParkLayout.HER_WAY:
 					tight += 1
 		t.check(allowed[id] > 0 and allowed[id] < lot.get_area(), "'%s' may stand on some of the park's tiles (%d of %d)" % [id, allowed[id], lot.get_area()])
 		t.check(tight == 0, "she passes every bench beside '%s' (%d tiles where not)" % [id, tight])

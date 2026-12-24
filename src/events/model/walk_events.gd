@@ -163,7 +163,7 @@ func is_clear_at(point: Vector2, her_reach: float, besides := Rect2()) -> bool:
 		var plan := _keeping_ground_clear[at]
 		if plan.is_spent() or not plan.is_placed() or besides.has_point(plan.placed_at()):
 			continue
-		if point.distance_to(plan.where_it_stands_now()) < reach:
+		if not plan.leaves_clear(point, her_reach, reach):
 			return false
 	return true
 

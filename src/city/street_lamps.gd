@@ -42,6 +42,10 @@ func switch_power(on: bool) -> void:
 	_powered = on
 	_decide()
 
+## How strong the light on the ground is now, as `glowing` last said it: for a lamp stood while they are lit.
+func strength() -> float:
+	return _strength
+
 func _decide() -> void:
 	var strength := 0.0
 	if _powered and _daylight < LIT_BELOW_DAYLIGHT:

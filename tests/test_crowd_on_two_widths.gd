@@ -125,13 +125,15 @@ func _test_the_ends_of_a_stretch(t: TestRunner) -> void:
 	t.check(ends == (["across 6 at 104, in -1", "across 6 at 97, in 1", "up 2 at 60, in 1", "up 2 at 89, in -1"]
 			as Array[String]), "the ends are the four the streets are cut off at: %s" % [ends])
 
-## Looked at from 10px past `Tuning.OUT_OF_SIGHT` west of its lane, a car may come in at the street's north end: 80px
-## nearer, where the street would lie were it one across the screen, it would be in view.
+## Looked at from 10px past out of sight west of its lane, `Tuning.OUT_OF_SIGHT` and half a car at its longest, a car may
+## come in at the street's north end: 80px nearer, where the street would lie were it one across the screen, it would be
+## in view.
 func _test_a_car_comes_in_at_a_stretchs_ends_out_of_view(t: TestRunner) -> void:
 	var map := _two_pieces()
 	var field := CrowdField.new(map, Vector2.ZERO)
 	field.use_stretch()
-	field.centre_on(Vector2(1048.0 - Tuning.OUT_OF_SIGHT - 10.0, 60.5 * 32.0))
+	var out_of_sight := Tuning.OUT_OF_SIGHT + TheCar.half_length(Vector2.RIGHT)
+	field.centre_on(Vector2(1048.0 - out_of_sight - 10.0, 60.5 * 32.0))
 	var came_in := {}
 	for i in 24:
 		var car := CrowdAgent.new()
@@ -327,8 +329,8 @@ func _test_a_walker_that_turns_lands_on_a_sidewalk(t: TestRunner) -> void:
 		t.check(turned >= 3, "fixture: walking %s, some of the walkers turn (%d)" % [row[1], turned])
 		t.check(astray.is_empty(), "walking %s, whoever turns keeps to the side it turned on: %s" % [row[1], astray])
 
-## **A car enters a box where it can stand past it**: 66px, a car's least gap, between the box's far side and somebody
-## standing in its lane. A box 192px deep leaves 82 before a figure 274px from its near side, and the car goes in; one
+## **A car enters a box where it can stand past it**: a car's least gap, 71px heading down and 103 heading east, between
+## the box's far side and somebody standing in its lane. A box 192px deep leaves 82 before a figure 274px from its near side, and the car goes in; one
 ## 224 deep leaves 50 before the same figure, and the car stays out.
 func _test_a_car_enters_a_box_it_can_clear(t: TestRunner) -> void:
 	# Down the third street up to the box that starts at 1344, and east along the third street across to the one at 1440.
@@ -351,7 +353,7 @@ func _test_a_car_enters_a_box_it_can_clear(t: TestRunner) -> void:
 			crowd.step(STEP)
 			if frame == 1:
 				figure.place(stands)
-			furthest = maxf(furthest, car.position.dot(way) + 26.0)
+			furthest = maxf(furthest, car.position.dot(way) + TheCar.half_length(way))
 		t.check(furthest > edge + 96.0 if row[3] else furthest <= edge,
 				"driving %s its nose comes %.0fpx into the box" % [way, furthest - edge])
 		free_crowd(crowd)
@@ -408,7 +410,7 @@ func _test_a_car_in_the_box_drives_on_past_a_booked_landing(t: TestRunner) -> vo
 		if booked_at == INF and turner.is_turning():
 			booked_at = crossing.position.x
 		turned = turned or (booked_at != INF and not turner.is_turning())
-	t.check(booked_at > 1024.0 + 26.0 and booked_at < 1184.0 + 26.0,
+	t.check(booked_at > 1024.0 + TheCar.half_length(Vector2.LEFT) and booked_at < 1184.0 + TheCar.half_length(Vector2.LEFT),
 			"fixture: the crossing car is in the box and short of the spot when it is booked, at %.0f" % booked_at)
 	t.check(crossing.position.x < 960.0, "it drives on out of the box: it is at %.0f" % crossing.position.x)
 	t.check(turned, "and the turning car takes the box after it: it is at %s" % turner.position)

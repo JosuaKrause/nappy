@@ -306,6 +306,11 @@ var _drag_pointer_index := -1
 var _drag_run := false
 
 var _was_paused := false
+## Whether her door holds the start of a day, and the pointers pressed since it began to: where each is now, and
+## the drawn frame it went down in (`wait_at_her_door()`).
+var _waits_at_her_door := false
+var _held_at_her_door: Dictionary[int, Vector2] = {}
+var _went_down_in: Dictionary[int, int] = {}
 ## The baked atlas pages the controls draw from (`AtlasLibrary`), handed by `main` before they
 ## enter the tree (`use_atlas()`); controls nobody handed one (a suite's) make their own when they
 ## first enter it.
@@ -374,6 +379,25 @@ func match_the_pause() -> bool:
 		_release_all()
 	_was_paused = paused
 	return showing
+
+## **Her door holds the start of a day from now**: a finger that goes down from here on and is still down when
+## control begins walks her then (`walk_with_the_held_finger()`), without being lifted and put down again. A finger
+## already down is the press that dismissed a screen, and stays forgotten.
+func wait_at_her_door() -> void:
+	_waits_at_her_door = true
+	_held_at_her_door.clear()
+	_went_down_in.clear()
+
+## **Control begins**: each finger that went down at her door and is still down presses now, where it is. One
+## that went down in this very frame does not, since it is the press that cut the opening shot short and started
+## play. Nothing when her door did not hold the start.
+func walk_with_the_held_finger() -> void:
+	if not _waits_at_her_door:
+		return
+	_waits_at_her_door = false
+	for index: int in _held_at_her_door:
+		if _went_down_in[index] != Engine.get_process_frames():
+			_on_pointer(_held_at_her_door[index], true, index)
 
 ## Every real touch, always; a mouse click stands in for one too, on every build including a
 ## release export — *(2026-09-06, on a laptop: "I still need to press space even in mouse mode",
@@ -445,6 +469,9 @@ func _on_pointer(position: Vector2, pressed: bool, index: int) -> void:
 			# as (2, 1)px, which is why the report reads as *always* rather than *sometimes* on
 			# a real touchscreen, where a finger held for even a couple of frames essentially
 			# never reports the exact same point twice.
+			if _waits_at_her_door:
+				_held_at_her_door[index] = position
+				_went_down_in[index] = Engine.get_process_frames()
 			return
 		# The one correction a rotated presentation needs on the input side — see
 		# `ScreenOrientation`'s own doc for why this is the only file in `src/ui/` that needs it.
@@ -479,6 +506,7 @@ func _on_pointer(position: Vector2, pressed: bool, index: int) -> void:
 		# world never saw is exactly the M127 leak: see the guard above this call.
 		_drag_pointer_index = index
 		return
+	_held_at_her_door.erase(index)
 	if index == _drag_pointer_index:
 		if _mode == ControlsMode.Mode.JOYSTICK:
 			# The release is the drag's last position. *(2026-10-10, the player: "make sure swiping
@@ -613,6 +641,8 @@ func _near_her(world: Vector2) -> bool:
 ## more with the release position in `Mode.JOYSTICK`, so the heading locks in toward where the
 ## pointer lifted.
 func _on_drag(screen_position: Vector2, index: int) -> void:
+	if _held_at_her_door.has(index):
+		_held_at_her_door[index] = screen_position
 	if index != _drag_pointer_index or get_tree().paused:
 		return
 	if not _rig:

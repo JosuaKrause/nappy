@@ -114,7 +114,7 @@ func _test_cardinal_headings_select_the_expected_view(t: TestRunner) -> void:
 func _arc_turned(degrees: float, direction := 1.0, turning := 1.0) -> CarTurn:
 	var lane := CrowdLanes.road_lane(Lattices.across(), direction)
 	var turn := CarTurn.into_an_arm(Lattices.game(), false, direction, 0, CrowdLanes.lane_centre(Lattices.across(), 0, lane), 0,
-			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO)
+			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO, TheCar.footprint())
 	turn.travel_on(turn.length() * atan(tan(deg_to_rad(degrees)) / 0.643) / (PI * 0.5))
 	return turn
 
@@ -203,7 +203,7 @@ func _test_a_fresh_heading_clears_the_previous_hold_in_one_step(t: TestRunner) -
 
 ## The pin the M110 footprint test made for the old two-view end/side family, generalised to all
 ## five authored views through every one of `EightDirection`'s eight sectors: the strike box
-## (`Tuning.CAR_STRIKE_HALF_LENGTH`/`CAR_STRIKE_HALF_WIDTH`, centred on the node and rotated onto
+## (the front half of its ground, `VehicleFootprint`, centred on the node and rotated onto
 ## the heading) and the drawn picture's own footprint agree at every sector, not only the two the
 ## old family drew. Sampled the way `Sprites.draw_standing` itself builds the rect, rather than by
 ## rasterising a frame.
@@ -211,11 +211,12 @@ func _test_a_fresh_heading_clears_the_previous_hold_in_one_step(t: TestRunner) -
 ## **One rule for all five views**, stated over the heading: the drawn content's bottom edge is the
 ## car's nearest ground contact and lands on the strike box's own southernmost point. The side view
 ## is in it on the same terms as the rest — an east-facing car's box reaches
-## `CAR_STRIKE_HALF_WIDTH` south of the node and its picture's wheels belong there, not on the node.
+## its own half width south of the node and its picture's wheels belong there, not on the node. Each is asked at the
+## heading it is rendered at: every 45 degrees on the ground, which the camera shows flatter.
 func _test_every_sector_picture_agrees_with_the_strike_box(t: TestRunner) -> void:
 	for sector in range(8):
 		var view: String = CarLook.VIEW_BY_SECTOR[sector]
-		var heading := Vector2.from_angle(deg_to_rad(sector * 45.0))
+		var heading := (Vector2.from_angle(deg_to_rad(sector * 45.0)) * Vector2(1.0, Tuning.PICTURES_UP_THE_SCREEN)).normalized()
 		var anchor := CarLook.body_anchor(view, heading)
 		var extent := Vector2(AtlasTable.baked().native_size(
 				StringName(CarLook.BODY_BY_VIEW[view])))
@@ -225,18 +226,15 @@ func _test_every_sector_picture_agrees_with_the_strike_box(t: TestRunner) -> voi
 		t.check(drawn.position.y < 0.0 and drawn.end.y > 0.0,
 				"sector %d's node falls inside its own drawn footprint (%.1f, %.1f)"
 				% [sector, drawn.position.y, drawn.end.y])
-		# The rotated strike box's own southernmost point — `HALF_LENGTH * |heading.y| + HALF_WIDTH
-		# * |heading.x|`, which is 26 along a vertical lane, 14 along a horizontal one and
-		# `(L+W)/sqrt(2)` at exactly 45 degrees — plus whatever empty canvas that view leaves below
-		# its own alpha content, so it is the drawn corner that lands on the box rather than the edge.
-		var south_reach := Tuning.CAR_STRIKE_HALF_LENGTH * absf(heading.y) \
-				+ Tuning.CAR_STRIKE_HALF_WIDTH * absf(heading.x)
+		# The lowest row it draws, over the empty canvas that view leaves below it, is the foot of its nearest tire: as
+		# far below the middle as the render has it for this heading, and inside the ground the car stands on.
 		var margin: float = CarLook.CANVAS_BOTTOM_MARGIN[view]
-		t.check(is_equal_approx(anchor.y, south_reach + margin),
-				("sector %d's %s anchor sits the rotated strike box's own south point, plus that "
-				+ "canvas's own alpha margin, south of the node (%.2f)") % [sector, view, anchor.y])
-		t.check(is_equal_approx(drawn.end.y - margin, south_reach),
-				"so sector %d's drawn content lands exactly on the box's south point" % sector)
+		var foot := drawn.end.y - margin
+		var rendered := LongShadowPoints.middle("car", GroundShadow.WAYS[sector])
+		t.check(absf(foot - rendered) < 0.01,
+				"sector %d's %s stands on the render's own ground line (%.2f, not %.2f)" % [sector, view, foot, rendered])
+		t.check(foot <= TheCar.footprint().southern_reach(heading),
+				"and sector %d's tire is on the ground the car covers (%.2f)" % [sector, foot])
 		if view == "side":
 			# The along-track axis is screen-horizontal for a side view, centred by
 			# `Sprites.draw_standing`'s own width handling — pinned so a correction added to the
@@ -726,10 +724,10 @@ func _test_a_driving_car_draws_its_wheels_rolling(t: TestRunner) -> void:
 	agent.advance_the_picture(agent.velocity() * one_step * 0.5)
 	agent.end_the_frame(0.0)
 	var shown: Array[StringName] = await _wheels_drawn(t, atlas)
-	t.check(shown == ([&"crowd/car_side_wheels"] as Array[StringName]),
+	t.check(shown == ([&"illustrated/crowd-car/car_side_wheels"] as Array[StringName]),
 			"a car that has just set off shows its wheels as they start (%s)" % [shown])
-	var in_order: Array[StringName] = [&"crowd/car_side_wheels", &"crowd/car_side_wheels_1",
-			&"crowd/car_side_wheels_2"]
+	var in_order: Array[StringName] = [&"illustrated/crowd-car/car_side_wheels", &"illustrated/crowd-car/car_side_wheels_1",
+			&"illustrated/crowd-car/car_side_wheels_2"]
 	for step in range(1, roundi(RollingWheels.CYCLE / RollingWheels.STEP) + 2):
 		agent.advance_the_picture(agent.velocity() * one_step)
 		agent.end_the_frame(0.0)
@@ -1014,7 +1012,7 @@ func _test_a_taxi_draws_its_own_pictures_through_every_view(t: TestRunner) -> vo
 		for name in seen:
 			if name.begins_with("illustrated/crowd-taxi/"):
 				taxi_pictures += 1
-			elif name.begins_with("crowd/car_") and not "_wheels" in name:
+			elif name.begins_with("illustrated/crowd-car/car_") and not "_wheels" in name:
 				ordinary_pictures += 1
 		var who := "a taxi" if a_taxi else "a car that is not"
 		if a_taxi:
@@ -1027,7 +1025,7 @@ func _test_a_taxi_draws_its_own_pictures_through_every_view(t: TestRunner) -> vo
 			t.check(agent.clothing_colour() in Palette.CAR_PAINT, "%s tints its body in one of the six paints" % who)
 		var wheels_are_the_crowd_cars := true
 		for name in seen:
-			if "_wheels" in name and not name.begins_with("crowd/car_"):
+			if "_wheels" in name and not name.begins_with("illustrated/crowd-car/car_"):
 				wheels_are_the_crowd_cars = false
 		t.check(wheels_are_the_crowd_cars, "%s rolls on the crowd car's wheels" % who)
 		var diagonal := "illustrated/crowd-taxi/taxi_front_diagonal_body" in seen \

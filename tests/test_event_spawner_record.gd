@@ -11,8 +11,8 @@ extends RefCounted
 const _ALONG := 3
 
 func run(t: TestRunner) -> void:
-	_test_a_van_on_a_street_across_hands_the_map_the_lane_behind_it(t)
-	_test_a_van_on_a_street_up_hands_the_map_only_its_own_tiles(t)
+	_test_a_van_hands_the_map_the_tiles_it_covers(t, true)
+	_test_a_van_hands_the_map_the_tiles_it_covers(t, false)
 	_test_a_man_with_a_leaf_blower_hands_the_map_both_lanes_he_stands_between(t)
 
 static func _spawner_on(map: CityMap) -> EventSpawner:
@@ -32,31 +32,27 @@ static func _recorded(id: String, horizontal: bool, offset: int) -> CityMap:
 			Vector2.RIGHT if horizontal else Vector2.DOWN)
 	return map
 
-## A delivery van on the north sidewalk of a street running across stands 27 to 71px into it, over the curb lane's tile
-## (its middle 54px in) and leaving 27px along the houses, where the houses' tile has its middle (18px in): the map holds the
-## curb tile as the van's and the houses' tile as kept off by the crowd's walkers only, in the van's own column.
-func _test_a_van_on_a_street_across_hands_the_map_the_lane_behind_it(t: TestRunner) -> void:
-	var map := _recorded("delivery_van", true, 1)
-	var segment := SpanningStreets.street_of(Lattices.game(), true)
+## A delivery van on either kind of street covers the middles of both lanes of its sidewalk, on a street running across
+## with the strip hidden behind it: both lanes' tiles are its own as far along as it reaches, and past its ends every
+## tile is free for the crowd's walkers. What it covers is asked of its own rectangle (`BodyStance.parked_ground()`).
+func _test_a_van_hands_the_map_the_tiles_it_covers(t: TestRunner, horizontal: bool) -> void:
+	var map := _recorded("delivery_van", horizontal, 1)
+	var segment := SpanningStreets.street_of(Lattices.game(), horizontal)
 	var walker := Mover.of(Mover.WALKER_GROUND)
-	t.check(map.is_obstructed(_tile(segment, _ALONG, 1)), "the curb lane's tile is the van's")
-	t.check(not map.is_obstructed(_tile(segment, _ALONG, 0)) and not map.passable(_tile(segment, _ALONG, 0), walker),
-			"the houses' lane beside it is no body's tile and is kept off by the crowd's walkers")
-	t.check(map.passable(_tile(segment, _ALONG - 1, 0), walker) and map.passable(_tile(segment, _ALONG + 1, 0), walker),
-			"in the van's own column and no other")
-
-## A delivery van on a street running up stands on the middle of its sidewalk and covers both lanes' lines: both tiles
-## are its own, and it shuts no lane beside it.
-func _test_a_van_on_a_street_up_hands_the_map_only_its_own_tiles(t: TestRunner) -> void:
-	var map := _recorded("delivery_van", false, 1)
-	var segment := SpanningStreets.street_of(Lattices.game(), false)
-	var walker := Mover.of(Mover.WALKER_GROUND)
-	t.check(map.is_obstructed(_tile(segment, _ALONG, 0)) and map.is_obstructed(_tile(segment, _ALONG, 1)),
-			"both lanes' tiles are the van's")
-	for along: int in [_ALONG - 1, _ALONG + 1]:
+	var ground := BodyStance.of(map, Shipped.rows().by_id("delivery_van"), map.tile_to_world(_tile(segment, _ALONG, 1)),
+			Vector2.RIGHT if horizontal else Vector2.DOWN).parked_ground()
+	var way := "across" if horizontal else "up"
+	var free := 0
+	for along in range(maxi(0, _ALONG - 4), _ALONG + 5):
 		for offset: int in [0, 1]:
-			t.check(map.passable(_tile(segment, along, offset), walker),
-					"and no tile beside it is kept off: %d along, %d across" % [along, offset])
+			var tile := _tile(segment, along, offset)
+			var its_own := ground.has_point(map.tile_to_world(tile))
+			free += 0 if its_own else 1
+			t.check(map.is_obstructed(tile) == its_own and map.passable(tile, walker) != its_own,
+					"a van on a street running %s: the tile %d along, %d across is %s" % [way, along, offset,
+					"the van's" if its_own else "free"])
+	t.check(map.is_obstructed(_tile(segment, _ALONG, 0)) and map.is_obstructed(_tile(segment, _ALONG, 1)) and free > 0,
+			"a van on a street running %s takes both lanes where it stands, and not the whole street" % way)
 
 ## The man with a leaf blower stands on the middle of a sidewalk of 72 and is 22px wide: he leaves 25px either side,
 ## both lanes' lines in them. His middle is on the line between the two tiles, 36px in, and a body always stands on the

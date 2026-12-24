@@ -71,6 +71,11 @@ func show_given_back() -> void:
 func begin_walk(_route: TutorialRoute) -> void:
 	pass
 
+## Called by `HintWatch` once the walk's day is planned and before she walks it, on a start that waits for
+## her: the watcher works out now what its first question would otherwise work out on play's first tick.
+func get_ready() -> void:
+	pass
+
 ## **The way this hint names for the thing it is asking about now**: one of the four screen directions and how
 ## she goes it, a way she can walk from where she stands, read from the world and never from the way she faces;
 ## `ThoughtWay.none()` where the hint names no way or none is true now. **Read the tick the hint applies**

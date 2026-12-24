@@ -193,7 +193,7 @@ func _end_a_stand(counts: Dictionary, seconds: float) -> void:
 func _why(agent: CrowdAgent, look: Array) -> String:
 	if agent.is_turning() or look.is_empty() or look[0] == INF:
 		return "other"
-	var needed: float = look[2] + 2.0 * Tuning.CAR_STRIKE_HALF_LENGTH + Tuning.CAR_GAP_MIN
+	var needed: float = look[2] + 2.0 * TheCar.half_length(Vector2.DOWN) + TheCar.least_gap(Vector2.DOWN)
 	var gap: float = look[0]
 	var pace: float = look[1]
 	if gap >= needed:
@@ -215,7 +215,7 @@ func _inside_each_other(boxes: Dictionary[Vector2i, Array]) -> int:
 				var one: CrowdAgent = here[a]
 				var other: CrowdAgent = here[b]
 				if one.heading().dot(other.heading()) == 0.0 and one.position.distance_to(other.position) \
-						<= Tuning.CAR_STRIKE_HALF_LENGTH + Tuning.CAR_STRIKE_HALF_WIDTH:
+						<= TheCar.half_length(Vector2.DOWN) + TheCar.half_width(Vector2.DOWN):
 					pairs += 1
 	return pairs
 

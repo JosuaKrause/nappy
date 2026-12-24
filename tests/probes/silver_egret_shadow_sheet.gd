@@ -39,14 +39,8 @@ func run(t: TestRunner) -> void:
 	_crowd_car_rows(rig)
 	rig.release_atlas()
 	_event_rows("fire-engine", "fire_truck", EventPictures.FIRE_ENGINE_BY_VIEW, true, true)
-	_event_rows("delivery-van", "delivery_van", EventPictures.DELIVERY_VAN_BY_VIEW, true)
 	_event_rows("army-truck", "military_convoy", EventPictures.ARMY_TRUCK_BY_VIEW, true)
-	_event_rows("ice-cream-van", "ice_cream_van", EventPictures.ICE_CREAM_VAN_BY_VIEW, false)
-	_event_rows("lorry", "reversing_lorry", EventPictures.LORRY_BY_VIEW, false)
 	_event_rows("unmarked-van", "abduction", EventPictures.UNMARKED_VAN_BY_VIEW, true)
-	_event_rows("riot-van", "night_raid", EventPictures.RIOT_VAN_BY_VIEW, true)
-	_stationary_rows("burnt-out-car", "burnt_out_car", EventDef.Look.BURNT_OUT_CAR)
-	_stationary_rows("moving-van", "moving_van", EventDef.Look.MOVING_VAN)
 	_swing_frame_rows(t)
 	print("silver_egret_shadow_sheet: rows written under %s"
 			% ProjectSettings.globalize_path(OUT_DIR))
@@ -64,7 +58,7 @@ func _turn_facing(sector: int) -> CarTurn:
 	var turning := 1.0 if sector in [1, 3] else -1.0
 	var lane := CrowdLanes.road_lane(Lattices.across(), direction)
 	var turn := CarTurn.into_an_arm(Lattices.game(), false, direction, 0, CrowdLanes.lane_centre(Lattices.across(), 0, lane), 0,
-			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO)
+			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO, TheCar.footprint())
 	turn.travel_on(turn.length() * atan(1.0 / Tuning.PICTURES_UP_THE_SCREEN) / (PI * 0.5))
 	return turn
 
@@ -144,34 +138,6 @@ func _event_rows(name: String, def_id: String, by_view: Dictionary, side_faces_w
 	_save_row(name + "-after", after)
 	if riding:
 		_save_row(name + "-after-riding", ridden)
-
-## A stationary wreck, standing side on and end on, before and after.
-func _stationary_rows(name: String, def_id: String, look_id: EventDef.Look) -> void:
-	var def := Shipped.rows().by_id(def_id)
-	var before: Array[Image] = []
-	var after: Array[Image] = []
-	for side_on: bool in [true, false]:
-		var instance := FakeEvent.new()
-		instance.side_on = side_on
-		instance.heading = Vector2.RIGHT
-		instance.solid_direction = Vector2.RIGHT if side_on else Vector2.DOWN
-		instance.shape = def.ground_shape()
-		var look := instance.look_for(def)
-		look.stand_as(BodyStance.new(def, Vector2.ZERO, false, side_on, instance.heading))
-		var region := EventPictures.stationary_vehicle_texture(look_id, side_on)
-		var extent := EventPictures.stationary_vehicle_extent(region, side_on,
-				def.body().drawn_width())
-		var picture := _svg(region)
-		if extent != Vector2.ZERO:
-			picture.resize(roundi(extent.x * SCALE), roundi(extent.y * SCALE),
-					Image.INTERPOLATE_NEAREST)
-		var old: Array[PackedVector2Array] = [
-				def.ground_shape().shadow_outline(Vector2.ZERO, instance.solid_axis())]
-		before.append(_cell(old, picture, Vector2.ZERO))
-		after.append(_cell(look.shadow_outlines(Vector2.ZERO), picture, Vector2.ZERO))
-		instance.free()
-	_save_row(name + "-before", before)
-	_save_row(name + "-after", after)
 
 ## The swing frame, the one picture it is ever drawn as: over the capsule it cast before (half its
 ## picture's height round a spine reaching half its width less that), over the ovals it casts now,

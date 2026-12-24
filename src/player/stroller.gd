@@ -340,8 +340,9 @@ var _led_heading := Vector2.ZERO
 ## *not led* while her collision mask is away.
 var _led := false
 var _led_speed := 0.0
-## Whether she has taken a step since `reset_at()` put her down: moved from where she stood by her own
-## input or by `lead()`; pressing into a wall turns her and moves her nowhere, so it is none. Her
+## Whether she has taken a step of her own since `reset_at()` put her down: moved from where she stood by her
+## own input; pressing into a wall turns her and moves her nowhere, and `lead()` is the game's walk, so neither is
+## one. Her
 ## view's look-ahead is for where she is going, so it stays at nothing until then.
 var _has_stepped := false
 ## The collision mask she had before `lead()` took it away.
@@ -508,6 +509,54 @@ func stand_aside() -> void:
 	_tick_place.process_mode = Node.PROCESS_MODE_ALWAYS
 	_camera.reset_smoothing()
 
+## The opening in a house's wall she is coming out through, in world px, down to the wall's foot; empty when
+## she is coming out of none.
+var _doorway := Rect2()
+## Where the engine draws her from, towards where she is, between two ticks: her place as the last tick began, or
+## where she was last put outright.
+var _drawn_from := Vector2.ZERO
+## How dark she is drawn deep inside the house, and at the wall's foot no more.
+const INDOORS := Color(0.3, 0.3, 0.38)
+const _DOORWAY_SHADER := preload("res://assets/shaders/doorway.gdshader")
+
+## The material that hides her behind the wall round a doorway, drawn once before play so that no frame of
+## it compiles the shader.
+static func doorway_material() -> ShaderMaterial:
+	var through := ShaderMaterial.new()
+	through.shader = _DOORWAY_SHADER
+	return through
+
+## **Puts her at `inside`, behind the wall `doorway` is in**, to walk out through it (`DoorStepOut`): until
+## her feet are past the wall's foot she is drawn over the house, but only where the doorway shows
+## her, out of the dark of the hall into the day's light. She is in the picture and not in the world yet:
+## `step_back_in()` is the day's start.
+func come_from_behind(doorway: Rect2, inside: Vector2) -> void:
+	_doorway = doorway
+	global_position = inside
+	var through := doorway_material()
+	through.set_shader_parameter("opening",
+			Vector4(doorway.position.x, doorway.position.y, doorway.end.x, doorway.end.y))
+	material = through
+	_marks.visible = false
+	visible = true
+	_reset_interpolation_if_shown()
+	DrawLayer.draw_on(self, DrawLayer.Layer.WARNING)
+	_come_through_the_doorway()
+
+## Lights her as she comes to the doorway, and draws her like anybody in the street once she is through.
+func _come_through_the_doorway() -> void:
+	if not _doorway.has_area():
+		return
+	if global_position.y <= _doorway.end.y:
+		self_modulate = INDOORS.lerp(Color.WHITE,
+				clampf(inverse_lerp(_doorway.position.y, _doorway.end.y, global_position.y), 0.0, 1.0))
+		return
+	_doorway = Rect2()
+	self_modulate = Color.WHITE
+	material = null
+	_marks.visible = true
+	DrawLayer.draw_on(self, DrawLayer.Layer.ENTITIES)
+
 ## And back in, when the day starts. The camera goes back to being part of the game, so that a real
 ## pause stops the view moving along with everything else.
 func step_back_in() -> void:
@@ -517,7 +566,28 @@ func step_back_in() -> void:
 	_camera.process_mode = Node.PROCESS_MODE_INHERIT
 	_tick_place.process_mode = Node.PROCESS_MODE_INHERIT
 
+## **Whether anything of her, or of the pram, is drawn over `area`** (world px) in this picture: the part of each
+## picture the atlas holds (what has anything on it and the pixel the bake keeps round that,
+## `AtlasLibrary.region()`), where the engine draws her between two ticks. What her street door waits on before it
+## shuts (`DoorOpening`).
+func draws_over(area: Rect2) -> bool:
+	var drawn := pose(clampf(_pace(), 0.0, 1.6))
+	var at := _drawn_from.lerp(global_position, DrawnStep.into_the_tick(self))
+	if _inked(drawn.parent_texture(), at + drawn.parent_foot, drawn.mirrored).intersects(area):
+		return true
+	return not _carrying and _inked(drawn.pram_texture(), at + drawn.pram_foot, false).intersects(area)
+
+## Where the page's part of a picture standing on `foot` lands: the picture's empty rows and columns, the region's
+## margin (`AtlasLibrary.region()`), left out.
+static func _inked(texture: AtlasTexture, foot: Vector2, mirrored: bool) -> Rect2:
+	var canvas := Sprites.standing_rect(foot, texture.get_size())
+	var inked := Rect2(canvas.position + texture.margin.position, texture.region.size)
+	if mirrored:
+		inked.position.x = 2.0 * foot.x - inked.end.x
+	return inked
+
 func _physics_process(delta: float) -> void:
+	_drawn_from = global_position
 	var input_dir := input_she_moves_by()
 	if _detained_for > 0.0:
 		_detained_for = maxf(0.0, _detained_for - delta)
@@ -546,9 +616,12 @@ func _physics_process(delta: float) -> void:
 	var before_the_slide := global_position
 	move_and_slide()
 	_went = (global_position - before_the_slide) / delta
-	# A step is a move her own steering (or the game's hand on her) made, not a turn against a wall.
-	if input_dir != Vector2.ZERO and not global_position.is_equal_approx(before_the_slide):
+	# A step is a move her own steering made: not a turn against a wall, and not one the game's hand led
+	# her, as out of her door, where the view follows her with no lead to take back as she turns.
+	if input_dir != Vector2.ZERO and not is_led() and not global_position.is_equal_approx(before_the_slide):
 		_has_stepped = true
+
+	_come_through_the_doorway()
 
 	# The deflection is moved separately rather than added to `velocity`, which stays what she
 	# is steering. Folding it in would have made `is_idle()` and `run_excess_ratio()` — the two
@@ -667,7 +740,7 @@ func is_led() -> bool:
 ## past the map's edge into the tunnel or across the bridge (`EscapeWalkIn`). Her body, her gait,
 ## her view and her camera are the ordinary ones; only the steering and the ground are not hers.
 ## Asked every tick the walk goes on; `release()` gives her back. Her collision mask is put away
-## for it and restored there, whatever the heading (a zero one stands her still, led).
+## for it and restored there, whatever the heading; at no speed she stands still at once, led, turning to it.
 func lead(heading: Vector2, speed: float) -> void:
 	if not is_led():
 		_led = true
@@ -675,6 +748,8 @@ func lead(heading: Vector2, speed: float) -> void:
 		collision_mask = 0
 	_led_heading = heading.normalized()
 	_led_speed = speed
+	if speed <= 0.0:
+		velocity = Vector2.ZERO
 
 ## Hands her back to her own input and her own ground after `lead()`, standing still.
 func release() -> void:
@@ -746,6 +821,7 @@ func press_for(heading: Vector2) -> Vector2:
 ## mechanism exists to prevent, but not gone. `reset_at()` calls this the same way, after its own
 ## `visible = true`, for a day boundary that lands mid-hold.
 func _reset_interpolation_if_shown() -> void:
+	_drawn_from = global_position
 	if is_visible_in_tree():
 		reset_physics_interpolation()
 
@@ -1162,6 +1238,7 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	_facing = look.normalized()
 	_has_stepped = false
 	_shove = Vector2.ZERO
+	_come_through_the_doorway()
 	_detained_for = 0.0
 	_alert = Alert.NONE
 	_alert_left = 0.0
@@ -1368,11 +1445,11 @@ class Pose extends RefCounted:
 
 	## The region she is drawn in; the run's own parent page is acquired for the whole run in
 	## `_enter_tree()`, so this is always the baked region and never the raw source.
-	func parent_texture() -> Texture2D:
+	func parent_texture() -> AtlasTexture:
 		return atlas.region(StringName(parent_source))
 
 	## The region of the pram, off the page the two parents share.
-	func pram_texture() -> Texture2D:
+	func pram_texture() -> AtlasTexture:
 		return atlas.region(StringName(pram_source))
 
 ## The authored carrying view this frame draws, as the path it is baked under.
