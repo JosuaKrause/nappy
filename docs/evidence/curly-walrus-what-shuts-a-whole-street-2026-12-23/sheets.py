@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PAGE, INK = (38, 36, 42), (236, 232, 224)
 THINGS = {"fallen_tree": "fallen-tree", "burst_main": "burst-water-main"}
 # What is shown new alone; `alone()` makes the sheets. A fall is shown with the house it came off.
-ALONE = {"roadworks": "straight-barricades-and-the-sign-behind", "fallen_front": "the-front-and-the-house-it-fell-off", "fallen_wall": "the-wall-and-the-house-it-fell-off"}
+ALONE = {"roadworks": "road-dug-up-after-the-photos", "fallen_front": "the-front-fell-outward-no-bricks-on-the-roof", "fallen_wall": "the-wall-fell-outward-no-bricks-on-the-roof"}
 PLACES = {
     "across-upper": "street across, she is on the upper sidewalk",
     "across-lower": "street across, she is on the lower sidewalk",
@@ -24,7 +24,7 @@ PLACES = {
     "up-from-above": "street up, she comes from above",
 }
 CLOSE = {  # the capture and the part of it that is shown close
-    ("roadworks", "across"): ("across-lower", (900, 40, 1280, 380)), ("roadworks", "up"): ("up-from-above", (640, 400, 1040, 720)),
+    ("roadworks", "across"): ("across-lower", (840, 10, 1230, 420)), ("roadworks", "up"): ("up", (140, 0, 740, 290)),
     ("fallen_front", "across"): ("across-lower", (700, 200, 1060, 530)), ("fallen_front", "up"): ("up", (540, 20, 860, 320)),
     ("fallen_wall", "across"): ("across-lower", (820, 200, 1180, 530)), ("fallen_wall", "up"): ("up", (540, 440, 860, 720)),
 }  # fmt: skip
@@ -146,6 +146,17 @@ def barriers(pictures, out, times=6):
     whole.resize((whole.width * times, whole.height * times), Image.Resampling.NEAREST).convert("RGB").save(out / "straight-barricades-and-the-sign-behind-close.webp", quality=90, method=6)
 
 
+def trench_before(out):
+    """The trench as it was at 1e10f265474fe493e01ab2ead270ed4d311fd7b4 above and as it is below, cut out of the two sheets of each street."""
+    for way, box in (("across", (910, 26, 1810, 446)), ("up", (0, 26, 900, 346))):
+        halves = [Image.open(out / f"{name}-street-{way}.webp").convert("RGB").crop(box) for name in ("straight-barricades-and-the-sign-behind", ALONE["roadworks"])]
+        sheet = Image.new("RGB", (halves[0].width, 2 * (halves[0].height + 26)), PAGE)
+        for n, (named, half) in enumerate(zip(("before", "after the photos"), halves, strict=True)):
+            ImageDraw.Draw(sheet).text((6, n * (half.height + 26) + 4), named, INK, font(15))
+            sheet.paste(half, (0, n * (half.height + 26) + 26))
+        sheet.save(out / f"trench-before-and-after-the-photos-street-{way}.webp", quality=90, method=6)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--shots", type=Path, required=True)
@@ -163,6 +174,7 @@ def main():
         clip(options.shots, thing, options.out)
     if not options.only or "roadworks" in options.only:
         barriers(options.pictures, options.out)
+        trench_before(options.out)
 
 
 if __name__ == "__main__":

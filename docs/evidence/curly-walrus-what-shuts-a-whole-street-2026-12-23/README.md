@@ -14,9 +14,12 @@ collides with them. Day 1, daylight, seed 4242. The drawn street trees and the c
 |---|---|
 | `<thing>-today-and-new-street-{across,up}.webp` | Today above and new below, as large as on the screen |
 | `<thing>-close-street-{across,up}.webp` | The new picture three times as large as on the screen |
-| `straight-barricades-and-the-sign-behind-street-{across,up}.webp`, `...-close-street-{across,up}.webp`, `...-close.webp` | The barricades, the sign and the roadworks, new alone, and three times as large |
-| `the-front-and-the-house-it-fell-off-street-{across,up}.webp`, `the-wall-and-the-house-it-fell-off-street-{across,up}.webp` | The heap and the broken house, new alone, as large as on the screen |
-| `the-front-...-close-street-{across,up}.webp`, `the-wall-...-close-street-{across,up}.webp` | The same captures at the broken roof, three times as large |
+| `road-dug-up-after-the-photos-street-{across,up}.webp`, `...-close-street-{across,up}.webp` | The closed road new alone, and three times as large |
+| `trench-before-and-after-the-photos-street-{across,up}.webp` | The trench as it was above, and after the photos below |
+| `straight-barricades-and-the-sign-behind-street-{across,up}.webp` | The closed road with the trench as it was; made at 1e10f265474fe493e01ab2ead270ed4d311fd7b4 |
+| `straight-barricades-and-the-sign-behind-close.webp` | The barricades and the sign, three times as large |
+| `the-front-fell-outward-no-bricks-on-the-roof-street-{across,up}.webp`, `the-wall-fell-outward-...-street-{across,up}.webp` | The heap and the broken house, new alone, as large as on the screen |
+| `the-front-fell-outward-...-close-street-{across,up}.webp`, `the-wall-fell-outward-...-close-street-{across,up}.webp` | The same captures at the broken roof, three times as large |
 | `three-ways-to-set-up-the-barricades.webp` | Three rows the player chose from: a zigzag, straight, and like slats; made at 7c5e5ba37c7d2c89e5e4c76cc352bc61a62aa2c7 |
 | `burst-water-main-moving-street-{across,up}.webp` | The water as it moves, 24 pictures of 50 ms and round again |
 | `one-old-linden-in-two-blocks.webp`, `the-day-it-has-fallen.webp` | A street with one old linden on its upper sidewalk, before and after |
@@ -34,7 +37,7 @@ Today a fallen tree, a burst main and a fallen front are a body right across the
 |---|---|---|---|
 | Fallen tree | 125, the trunk 20 | 244, at a slant | The body has to follow the roots, the trunk and the crown |
 | Barrier | 11, with the sign's feet 24 | 17, with the sign's feet 43 | 24 deep covers the barricades; the sign stands on the shut side |
-| Roadworks | 101 | 178 | None: it lies between the barriers |
+| Roadworks | 125 | 182 | None: it lies between the barriers |
 | Burst water main | 118, the broken road 78 | 164, the broken road 122 | More, or she wades; the barricades stand in the middle 48 |
 | Fallen front, fallen wall | 41 to 82, with loose bricks 112 | 64 to 128, with loose bricks 175 | The heap without the loose bricks, wide at the house it came off |
 
@@ -60,21 +63,39 @@ The street in the captures has two small trees in the game; six more are set out
   chose that row from three: "A, straight but put the sign behind the barrier. sign angle is okay" (2026-12-24, on #2762).
 - **The sign.** The white plate ROAD CLOSED behind the barricades, on the shut side, its foot 2.2 m up, so that it is read over them, mirrored
   at a street's right end. On a street running up it is the same, and at the upper end it faces away: whoever comes from above sees its back.
-- **Roadworks.** A trench with a main in it from wall to wall, the earth out of it, new pipes, a ladder, cones, and the road that was over it:
-  large flat pieces stacked and leaning, the asphalt in the street's gray on its concrete, two with a length of the yellow line. In the
-  captures of a street running up the site lies nearer the barrier than the middle of the street, where it would be out of view.
+- **Roadworks.** The next section. In the captures of a street running up the site lies nearer the barrier than the middle of the street,
+  where it would be out of view; on one running across the trench lies 54 pixels left of the middle, clear of the door there.
 - **Burst water main.** The road pushed up round the hole, the water in gushes, three to a loop, and a sheet of it over the whole width.
 - **Fallen front, fallen wall.** Pieces of brick wall with window heads, sills and sashes in them, lengths of cornice and beams on a bank of
   bricks. The fallen wall is lower and has no windows.
+
+## The trench
+
+Of the closed road the player said that it "can go in but look at the references on how things look like when you dig up the road a little
+bit" (inbox #2763). `trench.py` follows `docs/reference/street-dig-pipes-and-cables-01.jpg` and `street-dig-fenced-01.jpg`; barricades,
+sign and cones are as they were.
+
+- **The cut.** Asphalt broken off, a thick pale concrete base standing out under it, sand and stones below; the curb's own stone cut
+  through, the sidewalk's slabs on a thinner bed, and at either end the foot of the house's wall.
+- **In it.** The thick rusty main with its flanges, which is dug up; beside it the new green one with black wraps, a bolted valve and a
+  branch, which ends where it is laid to; white conduits out of the side with the cables hanging out of them; and orange, blue, yellow and
+  black cables, slung by yellow ropes from the beams and sagging between.
+- **Timber and steel.** Boards and posts against the side, beams laid across from ground to ground, a sheet of plywood over the conduits,
+  a steel plate over one part.
+- **The ground** is light sand with patches of gray gravel.
+- **Beside it.** The sand out of the trench with its stones, a white bulk bag of gravel for the new pipe's bed, the lengths of that pipe
+  still to be laid, and the road in large pieces, one turned over with its concrete up.
 
 ## The house it fell off
 
 On a street running across it is the house below, whose front is never seen, on one running up the house on the right. The bank is highest
 and widest there and thins out toward the house across, where nothing leans on the wall or the door and only loose bricks lie at its foot.
 
-`house.py` builds what is left of that house: the roof's edge bitten away over the width of the heap, the roof's boards and joists broken
-off round it, the stump of the wall, and the open top floor, with a bed and a bath behind a front and bare behind a wall. Heap and house are
-one scene, so the two pictures meet at the roof's edge without a seam.
+`house.py` builds what is left of that house: the roof's edge bitten away over the width of the heap, its felt torn and hanging in at the
+rim, the boards and joists broken off round it, the stump of the wall, and the open top floor, with a bed and a bath behind a front and
+bare behind a wall. The wall fell outward ("why would there be bricks on the roof?", inbox #2763), so no brick lies on the roof or farther
+in than the front edge of the rooms; the rest is in the street. Heap and house are one scene, so the two pictures meet at the roof's edge
+without a seam.
 
 - **It fits any roof.** The picture has none of the roof's covering in it, so it needs no color of its own for each.
 - **It stands clear of what is on a roof.** It is at most 46 pixels deep from the roof's edge: 16 that the roof reaches over the

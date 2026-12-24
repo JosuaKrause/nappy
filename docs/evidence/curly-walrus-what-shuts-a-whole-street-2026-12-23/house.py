@@ -83,7 +83,7 @@ def roof(scene, bite, ring):
 
 
 def torn(scene, chance, bite, ring):
-    """What is left round the bite: the roof's boards, broken off past its covering, the joists under them, and flaps of felt."""
+    """What is left round the bite: the roof's boards, broken off past its covering, the joists under them, and its felt."""
     z, k, edge = bite.roof, 0 if bite.up else 1, UP_WALL if bite.up else -ACROSS_WALL
     ys = [p[1] for p in ring]
     y = min(ys) + 3.0
@@ -108,23 +108,16 @@ def torn(scene, chance, bite, ring):
                 beam(scene, (x, start - way * 4, z - 7.5), (x + chance.uniform(-1.5, 1.5), start + way * long, z - 7.5 - chance.uniform(0, 5)), 5.0, 7.0, BOARD_DARK)
         x += 21.0
     middle = bite.at(0.0, bite.deep * 0.3)
-    for p, q in zip(ring, ring[1:], strict=False):
-        if chance.random() < 0.45:
-            continue
-        t, long = chance.uniform(0.25, 0.75), chance.uniform(5, 10)
-        x, y = (p[i] + (q[i] - p[i]) * t for i in (0, 1))
-        turn = math.atan2(middle[1] - y, middle[0] - x) - math.pi / 2
-        scene.thing(2, 1)
-        block(scene, lying((x, y), turn, -chance.uniform(0.2, 0.9), z + 0.6), (-long / 2, -3.0, 0.0), (long / 2, chance.uniform(4, 9), 0.9), chance.choice((FELT, FELT_LIGHT)))
-    for _ in range(16):  # bricks thrown back on the roof
-        p = chance.choice(ring[1:-1])
-        away = math.dist(p, middle)
-        out = 1.0 + chance.uniform(4, 9) / away
-        x, y = middle[0] + (p[0] - middle[0]) * out, middle[1] + (p[1] - middle[1]) * out
-        if (x < edge + 4) if bite.up else (y > edge - 4 or y < edge - 47 / S):
-            continue
-        scene.thing(1.5, 1)
-        block(scene, lying((x, y), chance.uniform(0, math.tau), 0.0, z), (-3.4, -1.6, 0.0), (3.4, 1.6, 2.4), chance.choice((BRICK, BRICK_LIGHT, BRICK_DARK)))
+    for p, q in zip(ring, ring[1:], strict=False):  # the covering, torn off over the boards and hanging in at its rim
+        count = max(2, round(math.dist(p, q) / 3.5))
+        rim, hang = [], []
+        for n in range(count + 1):
+            x, y = (p[i] + (q[i] - p[i]) * n / count for i in (0, 1))
+            away, into = math.dist((x, y), middle), chance.uniform(1.0, 5.5)
+            rim.append((x, y, z + 0.2))
+            hang.append((x + (middle[0] - x) / away * into, y + (middle[1] - y) / away * into, z - into * 0.35))
+        scene.thing(1.2, 0.8)
+        scene.add([*rim, *hang], [(n, n + 1, count + 2 + n, count + 1 + n) for n in range(count)], chance.choice((FELT, FELT, FELT_LIGHT)))
 
 
 def left_of_the_wall(scene, chance, bite, ring):
@@ -216,11 +209,11 @@ def room(scene, chance, bite):
 
 
 def spilled(scene, chance, bite, count):
-    """Bricks and plaster that fell in, thick on the broken wall and to both sides of it, thin on the floor behind."""
+    """Bricks and plaster on the stump of the wall and at the front edge of the rooms. The wall fell outward, so none lies farther in."""
     for _ in range(count):
-        a, d = chance.gauss(0, bite.half * 0.42), abs(chance.gauss(0, 18.0)) - 10.0
+        a, d = chance.gauss(0, bite.half * 0.42), chance.uniform(0, 1) ** 1.3 * 21.0 - 10.0
         x, y = (UP_WALL + 4 + d, bite.at(0, 0)[1] + bite.roof * C / S * 0.55 + a / S) if bite.up else (a, -ACROSS_WALL - 4 - d)
-        z = 1.2 + max(17.0 * (1 - max(d, 0.0) / 22.0), 0.0) * max(1 - (a / (bite.half * 0.95)) ** 2, 0.0) * chance.uniform(0.6, 1.0)
+        z = 1.2 + max(17.0 * (1 - max(d, 0.0) / 13.0), 0.0) * max(1 - (a / (bite.half * 0.95)) ** 2, 0.0) * chance.uniform(0.6, 1.0)
         scene.thing(1, 0.6)
         long = chance.choice((3.4, 3.4, 1.8))
         block(scene, lying((x, y), chance.uniform(0, math.tau), chance.uniform(-0.7, 0.7), z), (-long, -1.6, 0), (long, 1.6, 2.4),

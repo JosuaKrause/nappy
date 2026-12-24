@@ -24,11 +24,12 @@ import bench  # noqa: E402
 import front  # noqa: E402
 import house  # noqa: E402
 import tree  # noqa: E402
+import trench  # noqa: E402
 import water  # noqa: E402
 import works  # noqa: E402
 from pieces import C, Rendered, S, Scene, save, thing_picture  # noqa: E402
 
-THINGS = tree.THINGS | works.THINGS | front.THINGS
+THINGS = tree.THINGS | works.THINGS | trench.THINGS | front.THINGS
 # How far below the middle of the street each is sorted among whoever walks: at the lower wall on a street running across, which it
 # fills, and at its own front on one running up.
 SORTED = {"old_tree_across": 0.0, "small_tree": 0.0, "fallen_tree_up": 30.0, "barrier_up_near": 8.0, "barrier_up_far": 8.0}

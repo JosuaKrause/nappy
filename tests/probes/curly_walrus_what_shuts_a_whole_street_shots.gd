@@ -160,6 +160,8 @@ func _take(t: TestRunner, events: EventManager, id: String, place: String) -> vo
 	var where := _at(vertical, middle, over)
 	if id == "roadworks" and vertical:  # nearer to her barrier than the middle of the street, where she would not see them
 		where.y = shut.mouth_centres(_city.map())[1 if from_below else 0].y + (-70.0 if from_below else 95.0)
+	elif id == "roadworks":  # the trench clear of the door, which is in the middle of the block
+		where.x -= 54.0
 	laid.append_array(_lay("%s_%s" % [id, kind], where))
 	if broken:
 		laid.append(_lay_on_the_roof(house, "%s_%s" % [id, kind], where))
