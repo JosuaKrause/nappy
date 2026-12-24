@@ -428,6 +428,9 @@ func build(rows: EventCatalogue, city_map: CityMap) -> void:
 	_atlas.acquire(ParkThing.PARK_ATLAS)
 	# Her door, its steps and its gardens are the city's own nodes, whatever buildings it stands.
 	_atlas.acquire(CityKit.ATLAS_GROUP)
+	# And the garbage's where a recipe's stretch lists any: it may be of a day `main` holds no garbage for, and
+	# this is inside the boot's loading window, which the day's dressing is not.
+	_hold_the_garbage_page()
 	_paint_ground()
 	# Buildings first: the door sits in the wall of the building above the notch, at exactly
 	# the same y. A y-sort tie is broken by tree order, so the door has to be added second
@@ -1771,7 +1774,8 @@ func _take_away(prop: Prop) -> void:
 
 ## The page of the garbage held on a day that has any and let go on one that has none, a recipe's stretch by what it lists.
 func _hold_the_garbage_page() -> void:
-	var has_any := TrashKit.is_out_on(_day) or not _map.stretch_litter_list().is_empty()
+	var has_any := TrashKit.is_out_on(_day) or not _map.stretch_litter_list().is_empty() \
+			or (_map.has_stretch() and not _garbage_sites().is_empty())
 	if has_any == _holds_garbage:
 		return
 	_holds_garbage = has_any

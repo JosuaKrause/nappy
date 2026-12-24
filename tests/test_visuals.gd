@@ -16,10 +16,9 @@ extends RefCounted
 ## centre, real alpha where the source had it — and that is what `_transfer_rules` below gates. An
 ## SVG bake carries the thing being transferred *from*, where the same three are deliberately not
 ## true: an authored `tiles/layers/*.svg` is a whole opaque tile, because an SVG bake composes
-## nothing (`GroundLayers._layer_recipe()` returns `{}` for one); the authored `props/garbage_sack`
-## leaves a pixel under its own feet. The authored vectors are judged by eye under the **svg-art** skill. Every
-## release and every CI run is a default bake, so the gated half is asked on every tree that
-## matters and the suite says out loud when it is not.
+## nothing (`GroundLayers._layer_recipe()` returns `{}` for one). The authored vectors are judged by
+## eye under the **svg-art** skill. Every release and every CI run is a default bake, so the gated half
+## is asked on every tree that matters and the suite says out loud when it is not.
 ##
 ## The rest are about *placement and coverage* and hold for either bake.
 
