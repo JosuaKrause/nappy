@@ -80,11 +80,12 @@ func _test_a_car_with_room_stops_short_of_the_zebra_she_waits_at(t: TestRunner) 
 	t.check(ended["speed"] < 1.0 and not ended["on_the_paint"],
 			"a car with room to stop does, short of the paint (%.0f px/s)" % ended["speed"])
 
-## **She runs up from behind it over the road, faster than it drives**, slantwise onto the zebra its nose is over: it is
-## not past her for having her behind it. It slows before she is beside it, or it would brake then and stand with its front
+## **She runs up from behind it over the road, faster than it drives**, slantwise onto the zebra its nose is over, or
+## into its lane short of the zebra it still comes to: it is not past her for having her behind it. It slows before she is beside it, or it would brake then and stand with its front
 ## where she runs.
 func _test_a_car_does_not_strike_somebody_who_runs_up_on_it_over_the_road(t: TestRunner) -> void:
-	for case: Array in [[0.0, Vector2(50.0, -40.0), 130.0, 20.0], [30.0, Vector2(50.0, -40.0), 130.0, 30.0]]:
+	for case: Array in [[0.0, Vector2(50.0, -40.0), 130.0, 20.0], [30.0, Vector2(50.0, -40.0), 130.0, 30.0],
+			[90.0, Vector2(50.0, -20.0), 130.0, 38.0], [60.0, Vector2(50.0, -20.0), 150.0, 38.0]]:
 		var speed: float = case[2]
 		var slants: float = case[3]
 		var is_level: Vector2 = case[1]

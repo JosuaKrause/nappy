@@ -190,14 +190,18 @@ func _find_the_crossings(vertical: bool, side: AtAStreet, goes_along: float, kep
 		var is_at_it := gap <= GiveWay.CAR_ZEBRA_WAIT_RADIUS
 		keeps = keeps or (on_the_road and is_at_it and hers_in == 0.0)
 		# While she walks it she is waited for beside the paint too, the corner she cuts included, as far as she is and
-		# comes to next: a car's side beside her is in her way before she is level with it.
+		# comes to next: a car's side beside her is in her way before she is level with it. On its road she is waited for as
+		# she comes to it along the street, before she is there: she runs up on it faster than a car can stand.
 		# So is somebody who walks to the road at the paint and will leave it: a car has no time to spare for her step.
 		var ends := paint
 		var steps_out := side.steps_out and is_at_it
-		if (on_the_road and is_at_it) or (steps_out and gap == 0.0):
-			var next := clampf(along + goes_along * VehicleTouch.SEES_HER_COME, paint.x - CUTS_THE_CORNER_BY,
-					paint.y + CUTS_THE_CORNER_BY)
-			ends = Vector2(minf(paint.x, minf(along, next)), maxf(paint.y, maxf(along, next)))
+		var next := along + goes_along * VehicleTouch.SEES_HER_COME
+		var comes_to_it := absf(clampf(next, paint.x, paint.y) - next) <= GiveWay.CAR_ZEBRA_WAIT_RADIUS
+		if (on_the_road and (is_at_it or comes_to_it)) or (steps_out and gap == 0.0):
+			var beside := Vector2(paint.x - CUTS_THE_CORNER_BY, paint.y + CUTS_THE_CORNER_BY)
+			var here := clampf(along, beside.x, beside.y)
+			next = clampf(next, beside.x, beside.y)
+			ends = Vector2(minf(paint.x, minf(here, next)), maxf(paint.y, maxf(here, next)))
 		# Where a light decides, it tells her when, and standing there is no wish.
 		var wants := steps_out or (side.wants and side.beside and gap <= CURB_PAST_THE_PAINT and not is_lit and not is_main)
 		var at := Vector2(low, ends.x) if vertical else Vector2(ends.x, low)

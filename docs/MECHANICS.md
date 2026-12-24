@@ -733,7 +733,8 @@ The rules, and they are separable:
   (`CrosswalkWish.crossings()`): the crosswalks near her, from as far off as she runs while the fastest car comes to a stand
   (146 px off the street), and while she is on that road the road up to 56 px beside the paint, and 76 px where she
   is going there, a third of a second of her run, to either side, so a corner she cuts is hers too, from her last steps to
-  the curb on where she walks to it aslant. So a car that turns owes her the crosswalk it turns onto and the
+  the curb on where she walks to it aslant. Running along the road to a crosswalk she has that ground as she comes to it, before
+  she is within the 56 px. So a car that turns owes her the crosswalk it turns onto and the
   one it turns off over, and not the one straight past the junction, where it never comes.
 - **Whether she has the right there is a fact about her and her light, not about the car.** Over an ordinary street she
   always has it. Over the main road she has it from her green, and a car that is still driving counts the seconds until
