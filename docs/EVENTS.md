@@ -1524,6 +1524,9 @@ is drawn from the one picture its model has for the sidewalk it stands on, one o
   (`PlanBuilder.parked_heading()`), and out of an alley in whose mouth it stands, where it is as wide as the alley.
 - **Half of the dug-up sidewalks have two people at work** (`SiteCrew`), by the place a site is at, on a clock of the
   site's own: no two sites are in step, and a paused game holds them still.
+- **The restaurant's guests and waiter and the stall's seller move** (`SidewalkPeople`), in a round of eight seconds on a
+  clock of the place's own as well: they talk, eat, drink, wait and sell on their spot and no two of a restaurant do the same
+  at once. It says nothing about her and changes nothing the thing does.
 - **What leans on a house stands only where one is**: the scaffolding everywhere, and on the upper sidewalk of a street
   running across the dumpster with its chute.
 - **A chute hangs from a window that is there**, on the first floor over the ground, over no way in and behind no fire

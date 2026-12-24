@@ -13,3 +13,12 @@
 **It waits on** nothing the player has to answer. Of step 6 the pictures are done: the hedge a park's tile deep in two heights, its gatepost, their shadows, and the gravel of a way in are in the game's art (`ParkThings`, `src/city/park_things.gd`), and what is left of it is drawing them; step 8 waits for the bigger city's switch (the plan of sandy-penguin, its pull request G), since the parks' size and paths change with it. Step 3 also waits for the plan of tiny-finch, which says which park gets which hedge; step L is not built.
 
 **What is judged:** by the player, in the game: that choosing the side to come from is a decision, and that a hedge reads as something she cannot push through.
+
+## What the player said of it
+
+- 2026-12-19: "Regarding the park, two questions, are the hedges blocking? That might give a twist to some parks because you can only enter in a few places." (inbox #2388 in jolly-otter). Open: the hedge blocks, and does not look like something she can push through.
+- 2026-12-19: "we can even do four way entrances for the parks. it depends on each park -- there can be parks without hedge, too." · "the parks with an entrance need the side street be part of the route (only parks that can be entered from elsewhere don't need the street)" (inbox #2442 in plush-yak). Open.
+- 2026-12-19, of the hedge in the first picture of her street: "the hedge inside doesn't look like it came from a sensible small park inside there." (inbox #2451 in bouncy-finch). A hedge has to have a park behind it that explains it: paths that lead to its ways in.
+- 2026-12-22: "what happened to parks with hedges and fountains and stuff?" · "parks look good. long parks look good, too." (inbox #2672 in round-heron), of pictures with the modelled hedge in them. An approval of the model; open until the parks have it.
+
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model.
