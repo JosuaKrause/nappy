@@ -2,7 +2,9 @@
 
 **What the player gets:** no car of the crowd drives through a person of the crowd.
 
-**Proposed, not asked for** (the assistant's, open to the player's overturn): the cure needs both sides. A car waits for somebody who is on its lane or about to step onto it, and a walker waits at the curb for a gap. The car alone cannot do it, since a walker steps in front of one that cannot stop, and the walker alone cannot, since a car does not look. The plainer alternative is to leave it as it is, since the crowd's people are scenery.
+**The player's words:** "the movement logic and crossing wait logic and pedestrian logic needs updating. has nothing to do with the graphics" (inbox #2752 in calm-gecko).
+
+**The rule shown to them in clips, of which they said "cool"** (inbox #2752 in calm-gecko); the mechanism is the assistant's: a walker looks before stepping onto any road and waits at the curb; a car waits for who is on its lane; without a light whoever is on foot goes first, where a car can brake calmly; and a car that has stood for 4 seconds gets its turn, with the people at the curb letting it go.
 
 **What may not change:** the cars that stood without end at crosswalks (inbox #2566 in fluffy-koala) do not come back. With walkers always crossing, a car that waits for each of them never goes, so a car gets its turn.
 
