@@ -65,7 +65,7 @@ entry's other half, stood in the game before this. The evidence is
 
 **The noise, the warning and which streets have a crash are as they were.** Over 30 cities and days 1 to 14 every seal stands where it does on main (420 days, 5024 crashes), and none of a crash's cars or people is on the foot of a lamp or a tree (`tests/probes/sunny_trout_crash_places.gd`). `docs/COSTS.md` does not move.
 
-**In memory** the page is 517 by 584 px, 1.2 MB, held for the whole run as the other things that shut a street are.
+**In memory** the page is 517 by 584 px, 1.2 MB, held for the whole run as the other things that shut a street are. A crash in the world costs a tick 51 µs, as the drawn one did (52).
 
 **Picks, open to the player's overturn.** The marks of the wheels, the hubcap, the bumper and the water on the road, which are new since their yes; how
 fast the steam rises; and that the two who look on stand on the side of the houses. In #2765 they stood in the middle of the sidewalk, where a
@@ -79,7 +79,7 @@ street tree's pit, a lamp or a mailbox may be, and the way past them was 31 px w
 - *People as pieces of the crash's own body*: the ground it is taken to close would reach over the sidewalks, and her thoughts would call the far
   sidewalk shut.
 - *The halo round the people as well*: two of them only look on, and make no noise.
-- *Drawing the whole scene again in every step of the steam*: the people change about four times a second, the steam twenty.
+- *Drawing the whole scene again in every step of the steam*: the people change about four times a second, the steam ten.
 
 **Left.** The two cars behind the barriers of a shut street (`closures/crashed_car`) are a drawing of their own and stay as they are; the works
 fence and the crane are pull request #2765's.
