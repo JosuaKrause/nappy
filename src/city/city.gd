@@ -833,8 +833,9 @@ func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 	exit.position = at
 	add_entity(exit, exit.layer())
 	scenery.register(exit.residence())
-	_street_lamps.glowing.connect(exit.shine)
-	exit.shine(_street_lamps.strength())
+	if exit.has_lanterns():
+		_street_lamps.glowing.connect(exit.shine)
+		exit.shine(_street_lamps.strength())
 	_street_lamps.powered.connect(exit.use_power)
 
 ## A signal head on every arm of every junction the spine passes through.

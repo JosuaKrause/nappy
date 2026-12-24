@@ -161,6 +161,10 @@ func layer() -> int:
 			return DrawLayer.Layer.BUILDINGS
 	return DrawLayer.Layer.ENTITIES
 
+## Whether lanterns hang on this piece, which then hears the street lamps' switch.
+func has_lanterns() -> bool:
+	return not _lanterns.is_empty()
+
 ## Lights the lanterns or puts them out: `strength` is how strong their light on the ground is, 0 for out.
 func shine(strength: float) -> void:
 	for lantern in _lanterns:
