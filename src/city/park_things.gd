@@ -5,8 +5,9 @@ extends RefCounted
 ## `art/illustrated/park-things/` (`docs/GRAPHICS.md`, "The things of a park"), and the long shadows are beside everybody
 ## else's. The bench is `ParkKit`'s.
 ##
-## **Data, with no scene and no choice**: the pictures are named and never loaded, and nothing draws them yet. Where each
-## stands is the park's layout's.
+## **Data, with no scene and no choice**: the pictures are named and never loaded here. A park's trees are drawn from this
+## table (`ParkThing`), where `ParkFurniture` stands them; nothing draws the rest yet, and where each would stand is the
+## park's layout's.
 ##
 ## **Each picture has one point that lies on its place on the ground** (`ground()`), and so has each shadow
 ## (`shadow_ground()`): the middle of a thing's foot, of the hedge's tile, of the pond, of a round of gravel, and for the
@@ -69,6 +70,35 @@ const GROUND: Dictionary[StringName, Vector2] = {
 	&"way_in_w_last": Vector2(0.0, 16.0), &"way_in_w_path": Vector2(-26.0, 30.0),
 	&"way_in_e_first": Vector2(42.0, 0.0), &"way_in_e_middle": Vector2(42.0, 0.0),
 	&"way_in_e_last": Vector2(42.0, 16.0), &"way_in_e_path": Vector2(76.0, 30.0),
+}
+
+# What each tree of `TREES` is drawn over, from its ground point.
+const _TREES_DRAWN: Dictionary[StringName, Rect2] = {
+	&"park_oak": Rect2(-44.0, -100.0, 89.0, 108.0), &"park_maple": Rect2(-28.0, -88.0, 56.0, 95.0),
+	&"park_birch": Rect2(-27.0, -89.0, 54.0, 92.0), &"wood_pine": Rect2(-28.0, -95.0, 57.0, 104.0),
+	&"wood_beech": Rect2(-32.0, -106.0, 63.0, 113.0), &"bush": Rect2(-21.0, -20.0, 42.0, 24.0),
+}
+
+# Each tree's outline from the top of that box down: how far its picture reaches to the left and to the right of its ground
+# point in every strip `_STRIP` px high.
+const _STRIP := 8.0
+const _OUTLINES: Dictionary[StringName, Array] = {
+	&"park_oak": [Vector2(-14.0, 18.0), Vector2(-32.0, 31.0), Vector2(-41.0, 41.0), Vector2(-43.0, 42.0), Vector2(-42.0, 43.0),
+		Vector2(-40.0, 41.0), Vector2(-34.0, 34.0), Vector2(-15.0, 13.0), Vector2(-5.0, 5.0), Vector2(-6.0, 6.0),
+		Vector2(-6.0, 6.0), Vector2(-7.0, 7.0), Vector2(-10.0, 10.0), Vector2(-4.0, 5.0)],
+	&"park_maple": [Vector2(-12.0, 16.0), Vector2(-18.0, 19.0), Vector2(-26.0, 27.0), Vector2(-26.0, 24.0), Vector2(-27.0, 26.0),
+		Vector2(-25.0, 17.0), Vector2(-8.0, 6.0), Vector2(-4.0, 4.0), Vector2(-5.0, 5.0), Vector2(-5.0, 5.0),
+		Vector2(-7.0, 7.0), Vector2(-6.0, 6.0)],
+	&"park_birch": [Vector2(-6.0, 8.0), Vector2(-15.0, 16.0), Vector2(-24.0, 22.0), Vector2(-25.0, 24.0), Vector2(-26.0, 26.0),
+		Vector2(-24.0, 18.0), Vector2(-14.0, 14.0), Vector2(-6.0, 5.0), Vector2(-4.0, 4.0), Vector2(-3.0, 3.0),
+		Vector2(-4.0, 4.0), Vector2(-3.0, 4.0)],
+	&"wood_pine": [Vector2(-3.0, 3.0), Vector2(-7.0, 7.0), Vector2(-10.0, 9.0), Vector2(-12.0, 11.0), Vector2(-14.0, 15.0),
+		Vector2(-16.0, 17.0), Vector2(-21.0, 20.0), Vector2(-24.0, 21.0), Vector2(-24.0, 24.0), Vector2(-25.0, 25.0),
+		Vector2(-26.0, 27.0), Vector2(-24.0, 23.0), Vector2(-6.0, 20.0)],
+	&"wood_beech": [Vector2(-13.0, 9.0), Vector2(-18.0, 24.0), Vector2(-24.0, 24.0), Vector2(-28.0, 26.0), Vector2(-30.0, 30.0),
+		Vector2(-22.0, 18.0), Vector2(-12.0, 12.0), Vector2(-6.0, 3.0), Vector2(-5.0, 3.0), Vector2(-5.0, 4.0),
+		Vector2(-5.0, 4.0), Vector2(-5.0, 5.0), Vector2(-7.0, 7.0), Vector2(-7.0, 8.0)],
+	&"bush": [Vector2(-11.0, 17.0), Vector2(-20.0, 19.0), Vector2(-12.0, 12.0)],
 }
 
 ## The same for the shadows.
@@ -135,6 +165,19 @@ static func way_in(side: StringName, part: StringName) -> StringName:
 ## The clump of reeds `clump`, a thing of its own that stands before whoever is north of it.
 static func reeds(clump: StringName) -> StringName:
 	return picture(StringName("pond_reeds_%s" % clump))
+
+## What the tree `kind` of `TREES` is drawn over, from its ground point.
+static func tree_drawn(kind: StringName) -> Rect2:
+	return _TREES_DRAWN[kind]
+
+## Whether the picture of the tree `kind` lies over the point `at` from its ground point, crown and trunk alike.
+static func tree_covers(kind: StringName, at: Vector2) -> bool:
+	var outline: Array = _OUTLINES[kind]
+	var strip := floori((at.y - _TREES_DRAWN[kind].position.y) / _STRIP)
+	if strip < 0 or strip >= outline.size():
+		return false
+	var sides: Vector2 = outline[strip]
+	return at.x >= sides.x and at.x < sides.y
 
 static func shadow(thing: StringName) -> StringName:
 	return StringName(_SHADOWS % thing)

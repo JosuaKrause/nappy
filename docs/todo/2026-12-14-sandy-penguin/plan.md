@@ -612,11 +612,13 @@ two outer stretches of the screen:
   (27.5).
 - **With the lower rings the camera has 51.5 px** (12 to 63.5), and today's camera keeps the rule
   wherever she walks on her sidewalk.
-- **Today's look-ahead** (`Stroller.CAMERA_LOOK_AHEAD`: the view leads her by 46 px the way she
+- **Today's look-ahead** (`Tuning.CAMERA_LOOK_AHEAD`: the view leads her by 46 px the way she
   faces, 0.7 of it up and down the screen) moves the view along the street only while she walks
   straight along it. When she faces up the screen, as she does to cross, it lifts the view
-  32.2 px: the table's last row. Turning to cross is the moment she leaves her sidewalk, and the
-  rule does not ask for it then.
+  32.2 px, the table's last row, and on to 74.2 px, the further 42 px
+  (`Tuning.CAMERA_LOOK_AHEAD_UP`) eased in slowly; what the thumbs cover with all of it in is
+  not measured. Turning to cross is the moment she leaves her sidewalk, and the rule does not ask
+  for it then.
 - **What the player asked of that camera** (inbox #2336 in amber-lemur):
   - "like moving it towards the middle etc": on the lower sidewalk a camera on the street's middle
     puts her sidewalk 32 to 96 px under the screen's middle, nearly all of it in the rings' rows.
@@ -751,7 +753,7 @@ measured value of 5.0 or less re-sets those two rows in the same pull request or
 | The horn's time (2.2 s on a road of 96, 2.9 s on one of 128) | a road's width over her walking speed, by formula, as signed in F |
 | The side green (5 s) and the amber (2.4 s) | a person crossing a road of two cars' footprints; F holds their relations on both widths |
 | A pursuit's 30 s and its speeds; the two seconds of `AHEAD_LEAD_DISTANCE` (248 px); the telegraph of a row that chases her | a person's time to react, and a pursuer between her walk and her run |
-| `OUT_OF_SIGHT` (420), the crowd's box (800), the events' stream (900 and 260), a guard's farthest stand (14 tiles) and the ring he moves in (3), how far ahead her way is drawn (10 tiles) | the screen, which shows people at their size: 640 by 360 px at the same zoom |
+| `OUT_OF_SIGHT`, the crowd's box (800), the events' stream (900 and 260), a guard's farthest stand (14 tiles) and the ring he moves in (3), how far ahead her way is drawn (10 tiles) | the screen, which shows people at their size: 640 by 360 px at the same zoom |
 | How far back she walks before the hint to turn round (6 tiles, "two seconds of walking"), how much nearer a target must be for the arrow to leave its own (4 tiles), the neighbor's walk home in seconds and its band of 8 tiles | a time at a person's pace |
 | A court inside a block (`CityGenerator.COURTYARD_SIZE_TILES` 4, both ways) | two bays of a front; the 16 tiles under which the escape's planner counts no place to rest (`FinalePlanner._SMALLEST_CALM_AREA`) |
 | Her doorstep (2 by 2 tiles), a monument's footing (2 by 2), an alley (two tiles) | a door's bay; a statue's base; a way for people on foot, 2.6 m at K |

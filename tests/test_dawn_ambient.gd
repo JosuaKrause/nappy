@@ -43,10 +43,11 @@ const PLAY_GRASS := Vector2i(1, 0)
 
 func run(t: TestRunner) -> void:
 	_test_a_park_she_has_not_used_has_one_group_well_inside_on_grass(t)
-	_test_the_shown_parks_group_leaves_its_one_bench_place(t)
 	_test_where_a_group_stands_is_the_days_and_the_parks_alone(t)
 	_test_no_other_placement_is_refused_for_a_group(t)
 	_test_the_park_the_opening_shot_shows_reaches_deeper_and_no_other_group_moves(t)
+	_test_a_group_stands_on_the_open_lawn_and_leaves_the_benches(t)
+	_test_the_shown_parks_group_leaves_a_bench_in_a_small_park(t)
 	_test_a_day_past_the_rows_days_has_none(t)
 	_test_a_group_whose_field_reaches_a_doors_clear_ground_is_not_made(t)
 
@@ -86,14 +87,12 @@ static func _calm(map: CityMap, used: Array[Vector2i]) -> FakeCalmAreas:
 ## The groups the phase stands on `map` for `day` and `seed_value`, she having settled in
 ## `used` this act.
 static func _groups(map: CityMap, used: Array[Vector2i], day := DAY,
-		seed_value := SEED, doors := PackedVector2Array(), shown := Vector2i(-1, -1),
-		benches: Array[Rect2] = []) -> Array[EventPlan]:
+		seed_value := SEED, doors := PackedVector2Array(), shown := Vector2i(-1, -1)) -> Array[EventPlan]:
 	var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(day), seed_value, map,
 			RouteSource.new(), _calm(map, used), null, Callable())
 	context.use_the_run([], [], 0)
 	if shown != Vector2i(-1, -1):
 		context.use_the_tutorial_route(_Shown.new(shown))
-	context.use_the_shot_parks_benches(benches)
 	context.use_the_doors(doors)
 	DawnAmbient.new().run(context)
 	var groups: Array[EventPlan] = []
@@ -122,55 +121,6 @@ func _test_a_group_whose_field_reaches_a_doors_clear_ground_is_not_made(t: TestR
 	t.check(not areas.has(WIDE), "told a door inside the gap, the wide park has no group")
 	t.check(areas.has(PLAY) and shut.size() == open.size() - 1,
 			"and the playground park's group, far from the door, stands as before")
-
-## **In the park the opening shot shows the group leaves the park its bench**: handed the one place a bench could stand
-## there, right where the group would be with no bench handed, the group stands on a tile whose ground keeps out of it, on
-## every seed. Where no tile does, the group stands where it would anyway. No other park's group moves.
-func _test_the_shown_parks_group_leaves_its_one_bench_place(t: TestRunner) -> void:
-	var map := _map()
-	var calm := _calm(map, [])
-	var used: Array[Vector2i] = []
-	var spread := Shipped.rows().by_id(ROW).flock().spread()
-	var taken: Array[int] = []
-	var gone: Array[int] = []
-	var moved_elsewhere: Array[int] = []
-	var moved_for_nothing: Array[int] = []
-	for seed_value in range(1, 9):
-		var plain := _groups(map, used, 1, seed_value, PackedVector2Array(), WIDE)
-		var at := _group_in(map, calm, plain, WIDE)
-		var one: Array[Rect2] = [Rect2(at - Vector2(20.0, 20.0), Vector2(40.0, 40.0))]
-		var beside := _groups(map, used, 1, seed_value, PackedVector2Array(), WIDE, one)
-		var there := _group_in(map, calm, beside, WIDE)
-		if there == Vector2.INF:
-			gone.append(seed_value)
-		elif Rect2(there, Vector2.ZERO).grow(spread + EventPlan.AMBIENT_ROOM).intersects(one[0]):
-			taken.append(seed_value)
-		if _elsewhere(map, calm, beside) != _elsewhere(map, calm, plain):
-			moved_elsewhere.append(seed_value)
-		var everywhere: Array[Rect2] = [map.tile_rect_to_world(calm.rect_of(WIDE))]
-		var nowhere_free := _groups(map, used, 1, seed_value, PackedVector2Array(), WIDE, everywhere)
-		if _group_in(map, calm, nowhere_free, WIDE) != at:
-			moved_for_nothing.append(seed_value)
-	t.check(gone.is_empty(), "the shown park still has its group (not on seeds %s)" % [gone])
-	t.check(taken.is_empty(), "and its ground keeps out of the one bench place (not on seeds %s)" % [taken])
-	t.check(moved_elsewhere.is_empty(), "no other park's group moves (on seeds %s)" % [moved_elsewhere])
-	t.check(moved_for_nothing.is_empty(),
-			"where no tile leaves a place, the group stands as with none handed (not on seeds %s)" % [moved_for_nothing])
-
-## Where the group of `area` stands among `groups`, or `Vector2.INF` for none.
-static func _group_in(map: CityMap, calm: FakeCalmAreas, groups: Array[EventPlan], area: Vector2i) -> Vector2:
-	for group in groups:
-		if _area_at(map, calm, group.placed_at()) == area:
-			return group.placed_at()
-	return Vector2.INF
-
-## Where the groups of every park but `WIDE` stand.
-static func _elsewhere(map: CityMap, calm: FakeCalmAreas, groups: Array[EventPlan]) -> PackedVector2Array:
-	var found := PackedVector2Array()
-	for group in groups:
-		if _area_at(map, calm, group.placed_at()) != WIDE:
-			found.append(group.placed_at())
-	return found
 
 ## The calm area whose ground holds `at`, or `CalmAreas.NONE`.
 static func _area_at(map: CityMap, calm: FakeCalmAreas, at: Vector2) -> Vector2i:
@@ -349,3 +299,61 @@ func _test_a_day_past_the_rows_days_has_none(t: TestRunner) -> void:
 	var none: Array[Vector2i] = []
 	t.check(not _groups(map, none).is_empty(), "day %d has groups" % DAY)
 	t.check(_groups(map, none, 12).is_empty(), "day 12 has none")
+
+## **In a park that is laid out the group stands on its open lawn**, so on none of its paths, trees and benches, and somebody can
+## sit in the park the opening shot shows: on every seed one bench at the least is out of the ground the animals keep.
+func _test_a_group_stands_on_the_open_lawn_and_leaves_the_benches(t: TestRunner) -> void:
+	var map := _map()
+	var used: Array[Vector2i] = [USED]
+	var calm := _calm(map, used)
+	var layout := BlockLayout.new()
+	layout.carve_open_ground(calm.rect_of(WIDE))
+	map.carve_block(WIDE, layout)
+	var park := map.park_furniture(WIDE)
+	var asked := 0
+	var elsewhere: Array[Vector2] = []
+	for number in range(1, 40):
+		for plan in _groups(map, used, DAY, number):
+			var at := plan.placed_at()
+			if not calm.ground_of(WIDE).has_point(at):
+				continue
+			asked += 1
+			var free := park.benches().filter(func(bench: ParkFurniture.Bench) -> bool:
+				return not bench.drawn().intersects(plan.flock_ground(EventPlan.AMBIENT_ROOM)))
+			if not park.is_on_the_open_lawn(Rect2(at, Vector2.ZERO)) or not park.is_free(Rect2(at, Vector2.ZERO)) or free.is_empty():
+				elsewhere.append(at)
+	t.check(asked > 0 and elsewhere.is_empty(), "each of %d groups stands on the open lawn and leaves a bench (not %s)" % [asked, elsewhere])
+
+## **The animals of the opening shot's park leave a bench, however small the park**: in parks of one block, each laid out from its
+## own number with its playground, the group of the park the shot shows stands on none of the benches' ground but one at the most.
+func _test_the_shown_parks_group_leaves_a_bench_in_a_small_park(t: TestRunner) -> void:
+	var asked := 0
+	var without: Array[Vector2i] = []
+	var room := Lattices.game().block_size()
+	for column in range(0, Tuning.CITY_BLOCKS.x):
+		for row in range(0, Tuning.CITY_BLOCKS.y):
+			var block := Vector2i(column, row)
+			var map := CityMap.new(Lattices.game())
+			var lot := Rect2i(Lattices.game().block_rect(block).position, room)
+			map.fill_rect(lot, GameEnums.TileType.PARK)
+			var layout := BlockLayout.new()
+			layout.carve_open_ground(lot)
+			map.carve_block(block, layout)
+			layout.carve_playground(map.park_layout(block).sand())
+			map.fill_rect(layout.playground_rect(), GameEnums.TileType.PLAYGROUND)
+			var calm := FakeCalmAreas.new()
+			calm.set_area(block, map.tile_rect_to_world(lot), false).set_tiles(block, lot)
+			var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(1), SEED, map, RouteSource.new(), calm, null, Callable())
+			context.use_the_run([], [], 0)
+			context.use_the_tutorial_route(_Shown.new(block))
+			context.use_the_doors(PackedVector2Array())
+			DawnAmbient.new().run(context)
+			for plan in context.events().placements():
+				if plan.row_id() != ROW:
+					continue
+				asked += 1
+				var animals := plan.flock_ground(EventPlan.AMBIENT_ROOM).grow(ParkPeople.ROOM)
+				var benches := map.park_furniture(block).benches()
+				if benches.all(func(bench: ParkFurniture.Bench) -> bool: return bench.drawn().intersects(animals)):
+					without.append(block)
+	t.check(asked > 50 and without.is_empty(), "each of %d groups leaves a bench of its park free (not in %s)" % [asked, without])

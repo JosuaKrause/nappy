@@ -26,8 +26,6 @@ const CAMERA_EASE_SECONDS := 0.5
 const OBLIQUE_Y := 0.7
 ## Radians per second the rig turns to face a new input direction.
 const FACING_TURN_SPEED := HerGround.TURNS_AT
-## How far the camera leads the player, in px.
-const CAMERA_LOOK_AHEAD := 46.0
 ## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second):
 ## all but a third of the way over 31 px of her walk. Worked from her walk, so a turn shows her what lies the new
 ## way after the same ground whatever her pace.
@@ -36,6 +34,11 @@ const CAMERA_LOOK_AHEAD_EASE := Tuning.WALK_SPEED / 30.7
 ## more as a run is faster. Worked from her walk, so that she stands at the same place on the screen at any pace and
 ## sees as far ahead of her; a fixed one leaves her further along the view the faster she goes.
 const CAMERA_SMOOTHING := Tuning.WALK_SPEED / 14.4
+## How fast the further reach up the screen (`Tuning.CAMERA_LOOK_AHEAD_UP`) comes in and goes, per second: slower
+## than the rest of the lead, so that a turn up the screen sweeps the view little faster than it did
+## without it. Worked from her walk as the ease above is: half of it is there 0.7s after she turns, nine tenths
+## after 1.7s.
+const CAMERA_UP_REACH_EASE := CAMERA_LOOK_AHEAD_EASE * 0.4
 
 ## `_update_view()` selects one of eight upright projections, indexed clockwise from east. Each
 ## 22.5° boundary has a five-degree hold so float noise cannot chatter the artwork while the
@@ -833,6 +836,7 @@ func focus_camera_on(point: Vector2) -> void:
 	_camera.position_smoothing_enabled = false
 	_camera.top_level = true
 	_camera.offset = Vector2.ZERO
+	_up_reach_now = 0.0
 	_shaken_by = Vector2.ZERO
 	_camera.global_position = drawn_from
 	# Stops a one-tick slide from the old place: `top_level` just changed how this position is
@@ -1085,18 +1089,41 @@ func _update_camera(delta: float) -> void:
 	# The shake rides on the look-ahead and is taken off again before the next lerp, so it never
 	# drags the follow.
 	var shake := _shake.step(delta)
-	var follow := (_camera.offset - _shaken_by).lerp(_lead(), clampf(delta * CAMERA_LOOK_AHEAD_EASE, 0.0, 1.0))
-	_camera.offset = follow + shake
+	var share := clampf(delta * CAMERA_LOOK_AHEAD_EASE, 0.0, 1.0)
+	# The further reach up the screen is eased once by itself before the follow takes it, so it
+	# starts from rest at a turn and the view starts no faster than without it.
+	_up_reach_now = lerpf(_up_reach_now, _up_reach(), clampf(delta * CAMERA_UP_REACH_EASE, 0.0, 1.0))
+	var target := _lead() + Vector2(0.0, -_up_reach_now)
+	_camera.offset = (_camera.offset - _shaken_by).lerp(target, share) + shake
 	_shaken_by = shake
 
-## Where her walking follow's look-ahead comes to rest: `CAMERA_LOOK_AHEAD` px ahead of her in the
-## way she faces, squashed on the screen's up-down axis as the ground is, and nothing while she has
-## not stepped since `reset_at()` (turning on the spot leads nowhere), so the view stands still on her
-## from the day's first frame and eases in on her first step.
+## **Where her walking follow's look-ahead comes to rest, facing `facing`** (unit): `Tuning.CAMERA_LOOK_AHEAD`
+## px ahead of her, squashed on the screen's up-down axis as the ground is, and `up` px more straight
+## up the screen as far as she faces that way (`_share_up()`). What anything that has to know where her
+## view can be asks.
+static func lead_for(facing: Vector2, up := Tuning.CAMERA_LOOK_AHEAD_UP) -> Vector2:
+	return Vector2(facing.x, facing.y * OBLIQUE_Y) * Tuning.CAMERA_LOOK_AHEAD \
+			+ Vector2(0.0, -up * _share_up(facing))
+
+## How much of the further reach up the screen a way of facing takes: 1 straight up, none across or
+## down, and the square between them, so it comes in smoothly from a walk across and a walk at a
+## slant up leaves the view's far corner within `Tuning.OUT_OF_SIGHT` of her.
+static func _share_up(facing: Vector2) -> float:
+	var up := maxf(-facing.y, 0.0)
+	return up * up
+
+## The look-ahead's part along the way she faces, without the further reach up the screen
+## (`_up_reach()`): nothing while she has not stepped since `reset_at()` (turning on the spot leads
+## nowhere), so the view stands still on her from the day's first frame and eases in on her first step.
 func _lead() -> Vector2:
-	if not _has_stepped:
-		return Vector2.ZERO
-	return Vector2(_facing.x, _facing.y * OBLIQUE_Y) * CAMERA_LOOK_AHEAD
+	return lead_for(_facing, 0.0) if _has_stepped else Vector2.ZERO
+
+## The further reach up the screen she is owed now, in px; nothing before her first step, as `_lead()`.
+func _up_reach() -> float:
+	return Tuning.CAMERA_LOOK_AHEAD_UP * _share_up(_facing) if _has_stepped else 0.0
+
+## The part of the further reach up the screen eased in so far, in px.
+var _up_reach_now := 0.0
 
 ## **Shakes her view a little for an explosion landing `share` of its full strength on her** (0
 ## to 1; `ViewShake`): eased, small, and on the walking follow only, so a focus on a hut is never
@@ -1109,7 +1136,8 @@ func shake_the_view(share: float) -> void:
 ## camera). Her camera follows from there as it follows any walk.
 func rest_the_look_ahead() -> void:
 	_has_stepped = true
-	_camera.offset = _lead()
+	_up_reach_now = _up_reach()
+	_camera.offset = _lead() + Vector2(0.0, -_up_reach_now)
 
 ## Puts the rig back on the doorstep at the start of a day, stopped and facing the street.
 func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
@@ -1135,6 +1163,7 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	_camera_easing_back = false
 	_shake = ViewShake.new()
 	_shaken_by = Vector2.ZERO
+	_up_reach_now = 0.0
 	if _camera:
 		_camera.top_level = false
 		_camera.position = Vector2.ZERO

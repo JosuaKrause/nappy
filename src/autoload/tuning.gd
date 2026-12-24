@@ -797,17 +797,37 @@ const EVENT_STREAM_RADIUS := 900.0
 ## boundary does not flicker in and out as the player paces.
 const EVENT_STREAM_HYSTERESIS := 260.0
 
+## How far the camera leads the player, in px: across the screen, and `Stroller.OBLIQUE_Y` of it down
+## the screen or, before `CAMERA_LOOK_AHEAD_UP`, up it.
+const CAMERA_LOOK_AHEAD := 46.0
+## **How much further the camera leads her straight up the screen**, in px: the height of a grown
+## figure from its feet. Every figure stands upward from its feet, so something coming down the screen
+## at her is whole in the picture that much later than something coming up at her. With this the two
+## are whole in the picture equally far off (*inbox #2688 in azure-sparrow, the player: "up or down
+## shouldn't really matter, no?"*). Turned part of the way up, the share is `Stroller._share_up()`'s.
+const CAMERA_LOOK_AHEAD_UP := 42.0
+## The widest the view swings, in world px on either axis, for an explosion at full strength where she
+## stands (`ViewShake`): two screen pixels at zoom 2 for every one here. A first number, shown to the
+## player before it ships.
+const VIEW_SHAKE_PX := 3.0
+
+## What `OUT_OF_SIGHT` stands past the furthest corner of the view, in px, for the camera's smoothing,
+## which trails her by up to 10px at a run.
+const OUT_OF_SIGHT_SPARE := 10.0
 ## Far enough from the player that nothing there can be seen, which is what *nothing vanishes while
-## you are looking at it* is measured against.
+## you are looking at it* is measured against: `OUT_OF_SIGHT_SPARE` past the furthest corner the view
+## reaches from her. That corner is the view's own half extents (640x360 of world, the camera at zoom 2
+## over a 1280x720 viewport) with the lead across in full while the further reach up is still in, as
+## after turning aside from a walk up, and an explosion's shake on both axes.
 ##
-## The camera sits on her at zoom 2 over a 1280x720 viewport, so the visible world is 640x360 and
-## its far corner is 367px away; `Stroller.CAMERA_LOOK_AHEAD` can push that to about 410 on the
-## trailing side. 420 is the first round number outside it.
-##
-## Not to be confused with `EVENT_STREAM_RADIUS`, which is deliberately more than twice this: an
+## Not to be confused with `EVENT_STREAM_RADIUS`, which is deliberately about twice this: an
 ## event is put in the world *long* before it can be seen, so that nothing is ever watched into
 ## existence. This is the other end of the same rule — nothing is watched out of existence either.
-const OUT_OF_SIGHT := 420.0
+const OUT_OF_SIGHT := sqrt(
+		(VIEW_HALF_EXTENT.x + CAMERA_LOOK_AHEAD + VIEW_SHAKE_PX)
+		* (VIEW_HALF_EXTENT.x + CAMERA_LOOK_AHEAD + VIEW_SHAKE_PX)
+		+ (VIEW_HALF_EXTENT.y + CAMERA_LOOK_AHEAD_UP + VIEW_SHAKE_PX)
+		* (VIEW_HALF_EXTENT.y + CAMERA_LOOK_AHEAD_UP + VIEW_SHAKE_PX)) + OUT_OF_SIGHT_SPARE
 
 ## How far ahead of the player an `AHEAD` event crosses her line, in px. This is a *reaction
 ## window* stated as a distance: the ground she walks in the two seconds she gets between seeing

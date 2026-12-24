@@ -51,6 +51,8 @@ const _HALF_ACROSS := 21.0
 ## The grass left between a bench's foot and the path or the sand before it, and how far apart the places tried are.
 const _BEFORE_A_BENCH := 4.0
 const _STEP := 8.0
+## How far a bench looks to find the sand on the other side of a path.
+const _ACROSS_A_PATH := 72.0
 const _SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 ## One way into a park: the side of the lawn it is on, and where along that side its middle lies, in px of the city; INF where
@@ -124,35 +126,106 @@ func is_clear(ground: Rect2) -> bool:
 			return false
 	return true
 
-## **Where a bench that faces south may stand**: the middles of the feet of benches `room` px across and up, each with its front
-## to the edge of a path running across, of the open place or of the sand, and on none of them.
-func bench_places(room: Vector2) -> Array[Vector2]:
-	var edges: Array[Rect2] = []
-	for way in _paths.runs():
-		edges.append_array(way.straights_across())
-	var found: Array[Vector2] = []
-	var half := room.x * 0.5
-	for step in floori((_lawn.size.x - room.x) / _STEP) + 1:
-		var x := _lawn.position.x + half + step * _STEP
-		var fronts := PackedFloat32Array()
-		for edge in edges:
-			if x - half >= edge.position.x and x + half <= edge.end.x:
-				fronts.append(edge.position.y)
-		if _paths.place() != &"":
-			var rim: Vector2 = ParkPaths.PLACES[_paths.place()]
-			var off := absf(x - _paths.meets().x)
-			# With most of it before the place, at its shoulder where a path leaves by the north.
-			if off - half < rim.x * 0.85:
-				fronts.append(_paths.meets().y - rim.y * sqrt(1.0 - (maxf(off - half, 0.0) / rim.x) ** 2))
-		if _sand.has_area():
-			var sand_there := _grid.rect_of(_sand)
-			if x - half >= sand_there.position.x and x + half <= sand_there.end.x:
-				fronts.append(sand_there.position.y)
-		for front in fronts:
-			var at := Vector2(x, floorf(front) - _BEFORE_A_BENCH)
-			if is_clear(Rect2(at.x - half, at.y - room.y, room.x, room.y)):
-				found.append(at)
+## The park's ground, in px.
+func lawn() -> Rect2:
+	return _lawn
+
+## The ground of the playground, in px.
+func sand_ground() -> Rect2:
+	return _grid.rect_of(_sand)
+
+## How far from `at` the nearest gravel or sand lies.
+func clear_round(at: Vector2) -> float:
+	var nearest := INF
+	for taken in _taken:
+		nearest = minf(nearest, at.distance_to(at.clamp(taken.position, taken.end)))
+	return nearest
+
+## A place a bench may stand: the middle of its foot, the way it faces, and what lies before it.
+class BenchSpot extends RefCounted:
+	var _at: Vector2
+	var _way: StringName
+	var _by_the_place: bool
+	var _at_the_sand: bool
+
+	func _init(at: Vector2, way: StringName, by_the_place: bool, at_the_sand: bool) -> void:
+		_at = at
+		_way = way
+		_by_the_place = by_the_place
+		_at_the_sand = at_the_sand
+
+	func at() -> Vector2:
+		return _at
+
+	func way() -> StringName:
+		return _way
+
+	## Whether the open place lies before it.
+	func is_by_the_place() -> bool:
+		return _by_the_place
+
+	## Whether who sits there looks at the playground, before them or across a path.
+	func looks_at_the_sand() -> bool:
+		return _at_the_sand
+
+## **Where a bench may stand**, on every side: with its front to the edge of a straight length of path, of the open place or of
+## the sand, its back to the lawn, and on none of them.
+func bench_spots() -> Array[BenchSpot]:
+	var found: Array[BenchSpot] = []
+	for way: StringName in ParkSeat.FACES:
+		var face: Vector2 = ParkSeat.FACES[way]
+		var foot := ParkSeat.foot(way)
+		var along := Vector2(absf(face.y), absf(face.x))
+		var half := foot.size.dot(along) * 0.5
+		# From the middle of the foot to its front, and from its front to where the gravel begins.
+		var front := maxf((foot.position * face).dot(Vector2.ONE), (foot.end * face).dot(Vector2.ONE)) + _BEFORE_A_BENCH
+		var from := _lawn.position.dot(along) + half
+		for step in floori((_lawn.size.dot(along) - 2.0 * half) / _STEP) + 1:
+			var here := from + step * _STEP
+			for before in _before(face, along, here, half):
+				var at := (along * here + face.abs() * before.x - face * front).round()
+				if is_clear(Rect2(at + foot.position, foot.size)):
+					found.append(BenchSpot.new(at, way, before.y == _Before.PLACE, before.y == _Before.SAND
+							or before.y == _Before.PATH and _sand_lies_across(at, face, along)))
 	return found
+
+## What a bench has before it.
+enum _Before { PATH, PLACE, SAND }
+
+## The edges a bench facing `face` may stand at whose middle is `here` along `along` and which is `half` long to each side: each
+## where the edge lies the way the bench faces, and what it is the edge of (`_Before`).
+func _before(face: Vector2, along: Vector2, here: float, half: float) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for way in _paths.runs():
+		if Vector2(way.toward()).dot(face) == 0.0:
+			for run in way.straights():
+				if here - half >= run.position.dot(along) and here + half <= run.end.dot(along):
+					found.append(Vector2(_edge_toward(run, -face), _Before.PATH))
+	if _paths.place() != &"":
+		var rim: Vector2 = ParkPaths.PLACES[_paths.place()]
+		var off := absf(here - _paths.meets().dot(along))
+		# With most of it before the place, at its shoulder where a path leaves on that side.
+		if off - half < rim.dot(along) * 0.85:
+			found.append(Vector2(_paths.meets().dot(face.abs()) - (face * rim).dot(Vector2.ONE)
+					* sqrt(1.0 - (maxf(off - half, 0.0) / rim.dot(along)) ** 2), _Before.PLACE))
+	if _sand.has_area():
+		var sand_there := _grid.rect_of(_sand)
+		if here - half >= sand_there.position.dot(along) and here + half <= sand_there.end.dot(along):
+			found.append(Vector2(_edge_toward(sand_there, -face), _Before.SAND))
+	return found
+
+## The place of the edge of `ground` that lies toward `face`, along the way it faces.
+static func _edge_toward(ground: Rect2, face: Vector2) -> float:
+	return _edge_of(ground, Vector2i(face))
+
+## Whether the sand lies on the other side of the path that a bench at `at` faces.
+func _sand_lies_across(at: Vector2, face: Vector2, along: Vector2) -> bool:
+	if not _sand.has_area():
+		return false
+	var sand_there := _grid.rect_of(_sand)
+	var here := at.dot(along)
+	return here >= sand_there.position.dot(along) and here <= sand_there.end.dot(along) \
+			and sand_there.intersects(Rect2(at, Vector2.ZERO).expand(at + face * _ACROSS_A_PATH))
 
 # --------------------------------------------------------------------------------- the ways in ---
 

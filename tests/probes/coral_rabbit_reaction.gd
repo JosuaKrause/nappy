@@ -25,13 +25,15 @@ const REACTIONS_TO_THE_LUNGE: Array[float] = [0.0, 0.1, 0.2, 0.3]
 ## What her answer is counted from: the warning going up, the thing first showing, or its lunge.
 enum From { WARNING, SIGHT, LUNGE }
 
-## Her camera over the probe's steps: the look-ahead eased toward the way she faces, and the smoothing chasing the
+## Her camera over the probe's steps: the look-ahead eased toward the way she faces, the further reach up the screen
+## eased once by itself first, and the smoothing chasing the
 ## place she stood a moment ago, as the drawn camera does (`TutorialWalkRig.FollowCamera`, 1.88 of the game's ticks).
 class Led:
 	const BEHIND_SECONDS := 1.88 / 30.0
 	var _smoothing := Stroller.CAMERA_SMOOTHING
 	var _ease := Stroller.CAMERA_LOOK_AHEAD_EASE
 	var _offset := Vector2.ZERO
+	var _up_reach := Vector2.ZERO
 	var _smoothed := Vector2.ZERO
 	var _stood: Array[Vector2] = []
 	var _facing: Vector2
@@ -44,7 +46,8 @@ class Led:
 			_ease = asked[1].to_float()
 		_facing = facing
 		_smoothed = her - velocity * 20.0
-		_offset = _lead()
+		_up_reach = _reach_up()
+		_offset = _lead() + _up_reach
 		_stood.append(_smoothed)
 		while _stood.back() != her:
 			var at: Vector2 = _stood.back()
@@ -53,12 +56,17 @@ class Led:
 				break
 
 	func _lead() -> Vector2:
-		return Vector2(_facing.x, _facing.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+		return Stroller.lead_for(_facing, 0.0)
+
+	## The further reach up the screen that way of facing is owed.
+	func _reach_up() -> Vector2:
+		return Stroller.lead_for(_facing) - _lead()
 
 	func step(her: Vector2, velocity: Vector2) -> void:
 		if velocity.length() > 1.0:
 			_facing = velocity.normalized()
-		_offset = _offset.lerp(_lead(), 1.0 - exp(-_tick_rate(_ease) * TICK))
+		_up_reach = _up_reach.lerp(_reach_up(), 1.0 - exp(-_tick_rate(Stroller.CAMERA_UP_REACH_EASE) * TICK))
+		_offset = _offset.lerp(_lead() + _up_reach, 1.0 - exp(-_tick_rate(_ease) * TICK))
 		_stood.append(her)
 		var behind := maxi(_stood.size() - 1 - roundi(BEHIND_SECONDS / TICK), 0)
 		_smoothed = _smoothed.lerp(_stood[behind], 1.0 - exp(-_tick_rate(_smoothing) * TICK))

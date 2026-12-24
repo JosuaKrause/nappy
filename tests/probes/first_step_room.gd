@@ -89,7 +89,7 @@ static func _views(her: Vector2) -> Array[VisibleView]:
 	var leads: Array[Vector2] = [Vector2.ZERO]
 	for i in 8:
 		var way := Vector2.RIGHT.rotated(TAU * i / 8.0)
-		leads.append(Vector2(way.x, way.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD)
+		leads.append(Vector2(way.x, way.y * Stroller.OBLIQUE_Y) * Tuning.CAMERA_LOOK_AHEAD)
 	var margin := VisibleView.margin_after(Tuning.RUN_SPEED / float(Engine.physics_ticks_per_second))
 	for lead in leads:
 		for joystick: bool in [false, true]:

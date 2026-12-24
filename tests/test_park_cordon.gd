@@ -980,7 +980,7 @@ func _test_the_parks_people_are_walked_out_through_the_gap(t: TestRunner) -> voi
 ## has, `ParkFigure`, stood on the city's parks before the touch): nobody vanishes in her view, since
 ## whoever she can see is replaced in the same tick by a walker standing where they stood, and a
 ## walker is gone only where she cannot see it; whoever she cannot see is gone at once. Nobody walks
-## through tape that is up, everyone crosses the line within the last gap, and the gap closes only
+## through tape that is up or over a bench, everyone crosses the line within the last gap, and the gap closes only
 ## once none of them is inside it. On the suite's city the park is small and everyone is out long
 ## before the close, so the gap's wait for them is held by the four-block park's case below.
 func _test_the_parks_own_people_get_up_and_walk_out_ahead_of_the_tape(t: TestRunner) -> void:
@@ -1017,7 +1017,10 @@ func _the_parks_own_people_walk_out(t: TestRunner, at_least: int, view_scale: fl
 	var her := [fixture.swing]
 	var shows := _camera_on(her, view_scale)
 	var officer := Shipped.rows().by_id(ParkCordon.OFFICER_ROW)
-	var seen := {"vanished": 0, "gone_in_view": 0, "through_tape": 0, "crossed_wide": 0,
+	var benches := _city.map().park_furniture(park).benches()
+	# The bench each walker got up from, until they are off it.
+	var own := {}
+	var seen := {"vanished": 0, "gone_in_view": 0, "through_tape": 0, "crossed_wide": 0, "sat": 0, "over_a_bench": 0,
 			"walked": 0, "closed_with_them_inside": false, "closed_at": -1.0}
 	var last := {}
 	var waited := 0.0
@@ -1058,6 +1061,18 @@ func _the_parks_own_people_walk_out(t: TestRunner, at_least: int, view_scale: fl
 					seen.crossed_wide += 1
 			else:
 				seen.walked += 1
+				for bench in benches:
+					if bench.foot().has_point(walker.position):
+						own[walker] = bench
+						seen.sat += 1
+			for bench in benches:
+				if not bench.foot().has_point(walker.position):
+					if own.get(walker) == bench:
+						own.erase(walker)
+						# Off it by its back, where the back rest stands.
+						seen.over_a_bench += int((walker.position - bench.foot().get_center()).dot(ParkSeat.FACES[bench.way()]) < 0.0)
+				elif own.get(walker) != bench:
+					seen.over_a_bench += 1
 		last = now
 		if not was_closed and cordon != null and cordon.is_closed():
 			seen.closed_at = waited
@@ -1072,6 +1087,8 @@ func _the_parks_own_people_walk_out(t: TestRunner, at_least: int, view_scale: fl
 			"and nobody of the park's people is left standing in it")
 	t.check(seen.vanished == 0, "nobody vanishes in her view as they get up (%d)" % seen.vanished)
 	t.check(seen.gone_in_view == 0, "nor once they are walking (%d)" % seen.gone_in_view)
+	t.check(seen.sat > 0 and seen.over_a_bench == 0,
+			"whoever sat gets up by the front of their bench, and nobody walks over another (%d sat, %d steps)" % [seen.sat, seen.over_a_bench])
 	t.check(seen.through_tape == 0, "nobody walks through tape that is up (%d)" % seen.through_tape)
 	t.check(seen.crossed_wide == 0, "everyone leaves the park through the last gap (%d did not)"
 			% seen.crossed_wide)

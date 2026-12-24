@@ -171,12 +171,12 @@ func _in_the_world(events: EventManager, man: EventPlan) -> String:
 	return "kept"
 
 ## Whether any of what the man draws, standing where he was laid, meets the camera's view round
-## `her`, led `Stroller.CAMERA_LOOK_AHEAD` along her `heading` as the camera leads her.
+## `her`, led `Tuning.CAMERA_LOOK_AHEAD` along her `heading` as the camera leads her.
 func _in_the_cameras_view(man: EventPlan, her: Vector2, heading: Vector2) -> bool:
 	var box := EventFootprints.footprint_of(man.row())
 	var drawn := Rect2(man.placed_at() + box.position, box.size) if box.has_area() \
 			else Rect2(man.placed_at(), Vector2.ZERO)
-	var lead := Vector2(heading.x, heading.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+	var lead := Stroller.lead_for(heading)
 	return Rect2(her + lead - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0) \
 			.intersects(drawn, true)
 

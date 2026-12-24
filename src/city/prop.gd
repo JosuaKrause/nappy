@@ -9,7 +9,7 @@ enum Kind { TREE, PLAYGROUND_FRAME, BOLLARD, STREET_TREE, SACK, SACK_PILE, STATU
 ## is the city's: `City.build()` acquires the group on its library before any prop is spawned and
 ## `City._exit_tree()` releases it, so every region asked for below is always available. A tree's
 ## pictures and its ground shape are `TreePictures`', which the street trees' planner reads too.
-const SWING_FRAME := &"props/swing_frame"
+const SWING_FRAME := CityMap.SWING_FRAME
 const BOLLARD := &"props/bollard"
 const SACK := &"props/garbage_sack"
 const SACK_PILE := &"props/garbage_sacks_pile"

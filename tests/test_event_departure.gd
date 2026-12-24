@@ -268,7 +268,7 @@ func _test_a_completed_tasks_rider_does_not_vanish_while_she_is_watching(t: Test
 			"farther away than when he started, not stalled")
 
 	# She still has not moved. At `departs_at` (60px/s) from 20px away, he clears
-	# `Tuning.OUT_OF_SIGHT` (420px) in well under ten more seconds.
+	# `Tuning.OUT_OF_SIGHT` in well under ten more seconds.
 	instance.step(10.0)
 	t.check(instance.is_gone(), "gone once he is actually out of sight, not before")
 	instance.free()
