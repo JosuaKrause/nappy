@@ -61,7 +61,7 @@ func run(t: TestRunner) -> void:
 						hidden[number] += int(share > ([0.1, 0.25, 0.6, 0.9] as Array[float])[number])
 					if not plan.row().has_a_body():
 						continue
-					for bench in park.benches():
+					for bench in park.solids():
 						for piece in BodyStance.of_plan(map, plan).pieces():
 							if piece.ground_shape().reaches_over(bench.foot().grow(HER_WAY - 0.5), piece.center(), piece.axis()):
 								tight += 1

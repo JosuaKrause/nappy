@@ -317,24 +317,24 @@ func _led_round(from: Vector2, to: Vector2, deep: int) -> PackedVector2Array:
 	way.append(to)
 	return way
 
-## The solid thing nearest `from` that the straight walk to `to` comes too near, one `to` itself lies at left out; null for none.
+## The solid thing nearest `from` that the straight walk to `to` comes too near, one `to` itself lies in left out; null for none.
 func _first_between(from: Vector2, to: Vector2) -> Standing:
 	var first: Standing = null
 	for bench in _solids:
-		if bench.thing() == BIN or bench.walked_round().grow(_BESIDE_A_BENCH).has_point(to) or not _comes_near(bench, from, to):
+		if bench.thing() == BIN or bench.walked_round().has_point(to) or not _comes_near(bench, from, to):
 			continue
 		if first == null or from.distance_squared_to(bench.at()) < from.distance_squared_to(first.at()):
 			first = bench
 	return first
 
-## Whether the straight walk from `from` to `to` comes nearer `thing` than somebody walks by it; who stands beside it already may
-## go anywhere but over it.
+## Whether the straight walk from `from` to `to` comes nearer `thing` than somebody walks by it; a walk that begins or ends right
+## beside it may go anywhere but over it.
 static func _comes_near(thing: Standing, from: Vector2, to: Vector2) -> bool:
 	var foot := thing.walked_round()
 	if foot.has_point(from):
 		return true
 	var near := foot.grow(_BESIDE_A_BENCH)
-	var corners := _corners_of(foot if near.has_point(from) else near)
+	var corners := _corners_of(foot if near.has_point(from) or near.has_point(to) else near)
 	for number in corners.size():
 		if Geometry2D.segment_intersects_segment(from, to, corners[number], corners[(number + 1) % corners.size()]) != null:
 			return true

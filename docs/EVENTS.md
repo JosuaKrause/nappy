@@ -3146,8 +3146,8 @@ events placed in it (PLAYTEST-140 8), and where the two meet, a cell the rule le
 Everything placed in a park, a spoiler and a row a unit draws alike, is asked `ParkGroundRule` as well: her 28 px
 past everything solid that stands there (the fountain, statue or bed in its middle, benches, trash cans, flower beds), clear of
 a lamp's foot, and ground where no tree, fountain or statue hides somebody standing there. A drawn row takes another tile or
-another part of the same park; a spoiler with only hidden ground left takes the tile hidden least, and one whose cell the park's things fill stands on the nearest
-free ground of the park outside it. Two spoilers of one park stand 64 px apart or more (`EventScheduler.EVENT_SPACING_ANY`), so a
+another part of the same park; a spoiler whose cell has no such ground stands on the nearest free ground of the park outside it that does, and with only hidden
+ground left in the park it takes the tile hidden least. Two spoilers of one park stand 64 px apart or more (`EventScheduler.EVENT_SPACING_ANY`), so a
 cell whose only free tiles lie beside a neighbor's thing goes without.
 Nothing is dropped after planning, so the day is never illegal on the way. A walk's sitings (the dusk fire, day 6's
 second man shouting and day 7's second van, day 11's added mast and the rest) and an authored scene's row are asked the same rules.

@@ -230,7 +230,7 @@ func _test_the_trees_hide_nothing_and_are_no_more_than_before(t: TestRunner, siz
 	t.check(wrong.is_empty(), "the trees of a park of %s hide nothing she walks by (not %s)" % [size, wrong.slice(0, 4)])
 
 ## Whoever walks through a park goes through nothing solid: from every bench, sat on, and from every corner of the lawn, to the middle
-## of every side. Who sits leaves their own bench by its front.
+## of every side, and to a place right behind the first bench. Who sits leaves their own bench by its front.
 func _test_a_walk_goes_round_what_stands(t: TestRunner, size: Vector2i, parks: Array[ParkFurniture]) -> void:
 	var walks := 0
 	var led := 0
@@ -242,8 +242,9 @@ func _test_a_walk_goes_round_what_stands(t: TestRunner, size: Vector2i, parks: A
 		var starts := PackedVector2Array([lawn.position, lawn.end, Vector2(lawn.end.x, lawn.position.y), Vector2(lawn.position.x, lawn.end.y)])
 		for bench in benches:
 			starts.append(bench.at())
+		var behind := benches[0].foot().get_center() - ParkSeat.FACES[benches[0].way()] * (benches[0].foot().size * 0.5 + Vector2.ONE * 5.0)
 		for start in starts:
-			for to: Vector2 in [Vector2(lawn.get_center().x, lawn.position.y), Vector2(lawn.get_center().x, lawn.end.y),
+			for to: Vector2 in [behind, Vector2(lawn.get_center().x, lawn.position.y), Vector2(lawn.get_center().x, lawn.end.y),
 					Vector2(lawn.position.x, lawn.get_center().y), Vector2(lawn.end.x, lawn.get_center().y)]:
 				var way := parks[number].way_round_what_stands(start, to)
 				walks += 1
