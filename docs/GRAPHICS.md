@@ -8,7 +8,7 @@ mention in a design document is not evidence that a picture appears in the game.
 The SVG set below supplies the editable source graphics, under `art/`, which the engine ignores:
 nothing here is loaded by the game, and every path in this document is an authoring path. What
 the game draws is the baked atlas page a picture is on, under the region name its path gives it —
-`art/tiles/sand.svg` is the region `tiles/sand`. A sprite is on its page cut to the part of its canvas
+`art/tiles/scree.svg` is the region `tiles/scree`. A sprite is on its page cut to the part of its canvas
 that is not empty and drawn as the whole canvas (`docs/VISUALS.md`, "Baked atlases"), so a size or an
 anchor in this document is the canvas's. Registered PNG replacements under
 `art/illustrated/svg-transfer/` are what the default bake takes where one exists. SVG-first is
@@ -937,10 +937,18 @@ The [comic identity record](evidence/comic-identity-2026-09-12/GENERATION.md) ma
 derivatives and both exported stroller icon sizes to their SVG sources. The social card is
 the logo flattened onto opaque white; the rounded slate icon plate remains part of the mark.
 
+**A playground's floor** is of the same family and lies in a park as the paths do: soft rubber, as playgrounds have it, inside a
+band of concrete level with it. `Playground` (`src/city/playground.gd`) says which pieces a ground of its size has, where they
+stand, and which islands of a second color a poured floor has under the swings and the slide's end and under the seesaw.
+There are two floors, poured rubber in two colors (`play_poured` with a `play_shape_*`) and square rubber tiles (`play_tiles` with a
+few `play_tile_light`), and **one constant says which every playground has** (`GroundTiles.PLAY_FLOOR`). A rubber tile is 16 px wide
+and a third of a tile of the game deep. The floor begins at the playground's own corner. `make_play.py` in
+[its folder](evidence/minty-ibis-the-playground-floor-2026-12-23/README.md) renders it, and `make_swing.py` there the swings.
+
 ## PNG replacements
 
 `art/illustrated/svg-transfer/tiles/` contains native 32×32 replacements for the ground that has no model: the grass, the forest,
-the sand, the spoiled ground and the land round the city. `GroundLayers` builds the city's presentation TileSet from regions of
+the spoiled ground and the land round the city. `GroundLayers` builds the city's presentation TileSet from regions of
 the baked `ground` page, retaining source IDs and native cell geometry. `CityEdge` draws the mountain from the
 `ground` atlas group's own baked region (`AtlasLibrary.region(&"tiles/mountain")`, acquired and
 released alongside `street_kit`) for its separate repeated drawing. The prepared `alley_draft` has

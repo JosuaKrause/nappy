@@ -28,6 +28,10 @@ const _PATH := Vector2(40.0, 42.0)
 ## How far past the round place's rim the picture of an opening reaches.
 const _WIDENS := 12.0
 const _LAWN_STONE := 6.0
+## How wide the concrete round a playground is, a rubber tile's size, and how many of those there are to a lighter one.
+const _PLAY_EDGE := 5.0
+const _RUBBER := Vector2(16.0, 32.0 / 3.0)
+const _TILES_TO_A_LIGHT_ONE := 18.0
 const _SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 ## The step what lies along a street here and there is placed by.
 const _STEP := 32.0
@@ -82,6 +86,9 @@ var _across: StreetSection
 ## What lies in each park of today's city, by the block its lot is anchored at. **Worked out when this is made**, at dawn,
 ## since a region of the ground is prepared in play, within a small part of a frame.
 var _parks: Dictionary = {}
+## What lies on each playground's floor, by the same block, and where that floor begins.
+var _playgrounds: Dictionary[Vector2i, Array] = {}
+var _play_corners: Dictionary[Vector2i, Vector2] = {}
 ## What was worked out so far, by junction, and by the street running up and the street running across beside a block.
 var _junctions: Dictionary = {}
 var _streets_up: Dictionary = {}
@@ -96,6 +103,10 @@ func _init(map: CityMap) -> void:
 		var layout := _map.layout_of(block)
 		if layout != null and layout.has_open_ground() and _has_grass(layout.open_ground()):
 			_parks[block] = _park(block, layout)
+		if layout != null and layout.has_playground():
+			var ground := _map.tile_rect_to_world(layout.playground_rect())
+			_playgrounds[block] = _playground(ground)
+			_play_corners[block] = ground.position
 
 ## Whether any of `tiles` is a park's grass today.
 func _has_grass(tiles: Rect2i) -> bool:
@@ -109,7 +120,8 @@ func _has_grass(tiles: Rect2i) -> bool:
 
 ## Where the repeats of the floor under `source` start on `tile`: the city's corner for a road and a precinct, whose
 ## floors run on through every street; the street's own joints for a sidewalk, so a course of slabs starts at the houses'
-## walls whatever a block measures; and the corner of its block for what is paved inside one.
+## walls whatever a block measures; its own corner for a playground's; and the corner of its block for what else is paved
+## inside one.
 func floor_from(tile: Vector2i, source: int) -> Vector2:
 	var paved := GroundPieces.floor_under(source)
 	if paved == GroundTiles.SIDEWALK:
@@ -117,6 +129,8 @@ func floor_from(tile: Vector2i, source: int) -> Vector2:
 				fposmod(_across.start_px(_across.index_at(tile.y)), _SLABS.y))
 	if paved in [GroundTiles.ALLEY, GroundTiles.PLAZA, GroundTiles.QUIET_SQUARE, GroundTiles.COURTYARD]:
 		return Vector2(_up.end_px(_up.index_at(tile.x)), _across.end_px(_across.index_at(tile.y)))
+	if paved == GroundTiles.PLAY_FLOOR:
+		return _play_corners.get(_map.anchor_of(Vector2i(_up.index_at(tile.x), _across.index_at(tile.y))), Vector2.ZERO)
 	return Vector2.ZERO
 
 ## Lays on `region` the part of everything that is over `tile`, whose source is `source` and whose rectangle is `rect`:
@@ -146,6 +160,8 @@ func _lying_round(tile: Vector2i, rect: Rect2, paved: int) -> Array[Lying]:
 	match paved:
 		GroundTiles.GRASS:
 			return _parks.get(_map.anchor_of(number), [] as Array[Lying])
+		GroundTiles.PLAY_FLOOR:
+			return _playgrounds.get(_map.anchor_of(number), [] as Array[Lying])
 		GroundTiles.ALLEY:
 			return _alley(tile)
 	if _map.tile_at(tile) == GameEnums.TileType.HOME:
@@ -509,6 +525,30 @@ func _park(anchor: Vector2i, layout: BlockLayout) -> Array[Lying]:
 	for way in paths.runs():
 		found.append(_mouth_of(way))
 	return found
+
+## A playground's floor on `ground`: the second color of poured rubber, or here and there a lighter tile;
+## and round it all a band of concrete, level with the floor.
+func _playground(ground: Rect2) -> Array[Lying]:
+	var found: Array[Lying] = []
+	if GroundTiles.PLAY_FLOOR == GroundTiles.PLAY_POURED:
+		var laid := Playground.new(ground)
+		found.append(_whole(laid.shape(), laid.corner(), GroundTiles.PLAY_FLOOR))
+	else:
+		_add_light_tiles(found, ground)
+	for side in _SIDES:
+		found.append(_strip(StringName("play_edge_" + _name_of(side)), _along(ground, side, _PLAY_EDGE), GroundTiles.PLAY_FLOOR))
+	return found
+
+## One rubber tile in `_TILES_TO_A_LIGHT_ONE` is of the lighter color, drawn by lot, none of them under the concrete.
+func _add_light_tiles(found: Array[Lying], ground: Rect2) -> void:
+	var rng := _lot("playground", Vector2i(ground.position))
+	var tiles := Vector2i((ground.size / _RUBBER).floor())
+	var high := GroundKit.size_of(&"play_tile_light").y
+	for _tile in floori(tiles.x * tiles.y / _TILES_TO_A_LIGHT_ONE):
+		var place := Vector2(rng.randi_range(1, tiles.x - 2), rng.randi_range(1, tiles.y - 2))
+		# The seam is a tile's lowest row.
+		var at := Vector2(place.x * _RUBBER.x, roundf((place.y + 1.0) * _RUBBER.y) - high)
+		found.append(_whole(&"play_tile_light", ground.position + at, GroundTiles.PLAY_FLOOR))
 
 ## The straight lengths of `way`, and a curve's picture between two of them.
 func _add_way(found: Array[Lying], way: ParkPaths.Way) -> void:

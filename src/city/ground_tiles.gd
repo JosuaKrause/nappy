@@ -14,7 +14,11 @@ const SIDEWALK_KERB_S := 9
 const SIDEWALK_KERB_E := 10
 const SIDEWALK_KERB_W := 11
 const GRASS := 12
-const SAND := 13
+## The two soft floors a playground may have: rubber poured in one piece in two colors, and rubber tiles.
+const PLAY_POURED := 13
+const PLAY_TILES := 36
+## **The floor every playground has**, one of the two above: the one place that says which.
+const PLAY_FLOOR := PLAY_POURED
 const ALLEY := 14
 const PLAZA := 15
 const STOOP := 16
@@ -129,7 +133,7 @@ static func source_for(map: CityMap, tile: Vector2i, day: int) -> int:
 		GameEnums.TileType.PARK:
 			return GRASS
 		GameEnums.TileType.PLAYGROUND:
-			return SAND
+			return PLAY_FLOOR
 		GameEnums.TileType.ALLEY:
 			return _cracked(map, tile, day, ALLEY, ALLEY, _ALLEY_CRACKS, _ALLEY_CRACK_FACTOR)
 		GameEnums.TileType.SQUARE:

@@ -120,6 +120,12 @@ def _out(name: str) -> tuple[str, str]:
 
 
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
+PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
+# Both floors a playground may have; the mats that script makes too are not the game's.
+PLAY_FLOORS = (
+    *("play_poured", "play_shape_7x4", "play_shape_3x3", "play_tiles", "play_tile_light"),
+    *(f"play_edge_{side}" for side in "nsew"),
+)
 FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
@@ -606,6 +612,8 @@ FAMILIES: tuple[Family, ...] = (
         "what stands and lies in a park: hedge, lamp, beds, fountains, statue, playground, trees, pond, gravel",
         (
             Blender(_record(PARK_THINGS, "render.py"), _out("park-models"), card=True),
+            # The swings again, with brighter chains, over those of the step before.
+            Blender(_record(PLAYGROUND, "make_swing.py"), _out("park-models"), card=True),
             Blender(_record(PARK_THINGS, "gravel.py"), _out("park-gravel"), card=True),
             Python(
                 _record(PARK_THINGS, "family.py"),
@@ -703,7 +711,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "ground",
-        "the ground: streets, alleys, squares, her steps and a park's paths",
+        "the ground: streets, alleys, squares, her steps, a park's paths and a playground's floor",
         (
             Blender(_record(GROUND, "make.py"), _out("ground-pieces"), card=True),
             # Her steps alone are of the ground, so of her home's front one version with its door shut is enough.
@@ -721,6 +729,7 @@ FAMILIES: tuple[Family, ...] = (
                 _out("ground-paths"),
                 card=True,
             ),
+            Blender(_record(PLAYGROUND, "make_play.py"), (*_out("ground-play"), "--only", *PLAY_FLOORS), card=True),
             Python(
                 _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "family.py"),
                 (
@@ -729,7 +738,7 @@ FAMILIES: tuple[Family, ...] = (
                 ),
             ),
         ),
-        (Take("ground/*.png", "ground"),),
+        (Take("ground/*.png", "ground"), Take("ground-play/play_*.png", "ground")),
         ("ground/*.png",),
     ),
     Family(
