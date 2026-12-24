@@ -46,6 +46,8 @@ const BAKED_ROOT := "res://assets/atlases/baked/"
 ## this file in a headless `--script` run, where a checkout with no `.godot/` has no class-name
 ## cache for a `class_name` to resolve against.
 const AtlasTableScript := preload("res://src/visuals/atlas_table.gd")
+## Turns the numbers of a page into their colors (`material_of()`).
+const COLORS_BY_NUMBER: Shader = preload("res://assets/shaders/colors_by_number.gdshader")
 ## Where the authoring pictures live. `art/` carries a `.gdignore`, so the engine imports nothing
 ## under it and exports nothing from it; these two constants are read by the bake alone, through
 ## `FileAccess`, and never by a `load()`. The running game never sees a constituent picture.
@@ -112,6 +114,8 @@ class Page extends RefCounted:
 	var loaded_at_usec := -1
 	## The region names handed out over this page (`AtlasLibrary._textures`), dropped with it.
 	var handed_out: Array[StringName] = []
+	## What a page of numbers is drawn with (`AtlasLibrary.material_of()`), null until it is asked for.
+	var by_number: ShaderMaterial = null
 
 ## `--polygon-shadows`: whether the objects drawing from this library fill their shadows as polygons
 ## inside their own drawing instead of drawing them from the shadow page (`GroundShadow.under()`
@@ -568,6 +572,7 @@ func release(group: StringName) -> void:
 		_textures.erase(name)
 	page.handed_out.clear()
 	page.texture = null
+	page.by_number = null
 	var held := Time.get_ticks_usec() - page.loaded_at_usec
 	page.loaded_at_usec = -1
 	note("texture", "atlas page '%s' released after %.1f s: %d x %d"
@@ -611,6 +616,27 @@ func region(name: StringName) -> AtlasTexture:
 	_textures[name] = texture
 	page.handed_out.append(name)
 	return texture
+
+## Where the colors of `group` lie on its page, for one that holds numbers in place of colors
+## (`by_number` in `assets/atlases/membership.json`): the name of a region only such a group has.
+static func colors_of(group: StringName) -> StringName:
+	return StringName(String(group) + "_colors")
+
+## **What a canvas item that draws the picture `name` has to be drawn with**, for a picture whose page holds
+## numbers in place of colors (`assets/shaders/colors_by_number.gdshader`), and null for every other. One
+## for each page, dropped with it, so any number of things drawn from one page share it. The page has to
+## be acquired, as for `region()`.
+func material_of(name: StringName) -> ShaderMaterial:
+	var group := _table.group_of(name)
+	var colors := colors_of(group)
+	if not _table.has_region(colors):
+		return null
+	var page: Page = _pages.get(group)
+	if page.by_number == null:
+		page.by_number = ShaderMaterial.new()
+		page.by_number.shader = COLORS_BY_NUMBER
+		page.by_number.set_shader_parameter("colors_row", _table.region_rect(colors).position.y)
+	return page.by_number
 
 ## The whole page as a CPU image, for the ground compositor, which composes its TileSet out of
 ## the page's pixels rather than drawing regions. Loaded on demand and **not cached**: it is a

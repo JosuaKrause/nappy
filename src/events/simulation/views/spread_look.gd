@@ -19,11 +19,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 				_draw_wide_scene(EventPictures.wide_scene_texture(EventDef.Look.CAR_ACCIDENT,
 						event.runs_vertically(),
 						idle_is_stepping(EventPictures.CAR_ACCIDENT_SMOKE_PERIOD)), canvas)
-		EventDef.Look.BURST_MAIN:
-			if canvas != event or _slices.is_empty():
-				_draw_wide_scene(EventPictures.wide_scene_texture(EventDef.Look.BURST_MAIN,
-						event.runs_vertically(),
-						idle_is_stepping(EventPictures.BURST_MAIN_SPLASH_PERIOD)), canvas)
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_draw_the_spread(canvas)
 
@@ -50,12 +45,9 @@ func _update_scenery() -> void:
 		scenery.visible = shown
 		scenery.set_frame(frame_b)
 
-## The idle period the scenery its slices hold swaps its two frames on: the crash's smoke, else
-## the burst main's fountain.
+## The idle period the scenery its slices hold swaps its two frames on: the crash's smoke.
 func _scenery_period() -> float:
-	return EventPictures.CAR_ACCIDENT_SMOKE_PERIOD \
-			if _look.picture() == EventDef.Look.CAR_ACCIDENT \
-			else EventPictures.BURST_MAIN_SPLASH_PERIOD
+	return EventPictures.CAR_ACCIDENT_SMOKE_PERIOD
 
 ## The draw size for one slice of a spread: `along` is its length down the axis it spreads on,
 ## `thickness` is its extent across that axis, swapped into `(x, y)` for whichever axis that is —
@@ -261,7 +253,7 @@ func _drawn_by_its_slices(canvas: CanvasItem) -> bool:
 ## a look drawn on the event's node alone.
 func _slice_plan() -> PackedVector2Array:
 	match _look.picture():
-		EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN, \
+		EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, \
 				EventDef.Look.WORKS_FENCE:
 			var run := _wide_scene_run()
 			return DrawLayer.slice_feet(run[0], run[1], _wide_scene_slice_count())
@@ -318,7 +310,7 @@ func _build_the_slices() -> void:
 ## The scenery of a crash's or a burst main's slice, slice `index`: the part of every span over the
 ## slice's band, standing at the instance's origin, the first slice's with the contact shadow whole.
 func _build_the_scenery_of(slice: Slice, index: int) -> void:
-	if _look.picture() not in [EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN]:
+	if _look.picture() != EventDef.Look.CAR_ACCIDENT:
 		return
 	var picture := EventPictures.wide_scene_texture(_look.picture(), event.runs_vertically())
 	var half := _half_run()
@@ -381,7 +373,7 @@ func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 			_draw_wide_scene(EventPictures.wide_scene_texture(_look.picture(),
 					event.runs_vertically()), canvas, index,
 					origin)
-		EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN:
+		EventDef.Look.CAR_ACCIDENT:
 			pass
 		_:
 			var pictures := _spread_pictures()

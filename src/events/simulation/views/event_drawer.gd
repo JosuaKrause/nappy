@@ -48,6 +48,11 @@ func lay(canvas: CanvasItem, laid: HouseFront.Laid, foot: Vector2) -> void:
 func paint(canvas: CanvasItem, picture: String, rect: Rect2, colour := Color.WHITE) -> void:
 	canvas.draw_texture_rect(EventPictures.drawn(_atlas, picture), rect, false, colour)
 
+## What a canvas item has to wear to draw `picture`, for one whose page holds numbers in place of colors, and null for every
+## other (`AtlasLibrary.material_of()`).
+func material_of(picture: String) -> ShaderMaterial:
+	return _atlas.material_of(StringName(picture))
+
 ## Lays on `canvas` the part of `picture` that falls inside `band` when the whole picture fills
 ## `whole`, both in `canvas`'s own space: one slice's share of a wide scene.
 func paint_band(canvas: CanvasItem, picture: String, whole: Rect2, band: Rect2) -> void:

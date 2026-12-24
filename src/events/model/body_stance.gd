@@ -54,6 +54,8 @@ var _row_ground: GroundShape
 ## (`backs_in_over()`), round its middle as the origin; no area for every other body.
 var _backs_in_over := Rect2()
 
+## Whether it stands on a street with no road (`WorldMap.street_kind_at()`): false for a stance made with no map.
+var _is_paved := false
 ## From its center to the middle of the sidewalk it faces along (`aside_to_the_ground_ahead()`).
 var _aside := Vector2.ZERO
 
@@ -86,6 +88,8 @@ static func of(map: WorldMap, row: EventDef, at: Vector2, facing: Vector2) -> Bo
 	var center := _stood_at(map, row, at)
 	var stance := BodyStance.new(row, center, lies_vertically_at(map, center),
 			_stands_side_on(row.body(), map, center, facing), facing, map.grid(), map.lattice())
+	if row.body().loops_as() != &"":
+		stance._is_paved = map.street_kind_at(stance.runs_up(), map.world_to_tile(center)) == GameEnums.StreetKind.PEDESTRIAN
 	if row.look().has_ground_ahead() and map.is_street(map.world_to_tile(center)):
 		stance._aside = _to_the_middle_of_the_sidewalk_along(map, center, facing)
 	return stance
@@ -217,6 +221,12 @@ func filling_picture() -> SidewalkFilling.Picture:
 	if _row.body().fills_as() == &"":
 		return null
 	return SidewalkFilling.of(_row.body().fills_as()).at(sidewalk_place(), _facing)
+
+## The pictures of what shuts its whole street there; null for every other body.
+func street_loop() -> StreetLoop.Loop:
+	if _row.body().loops_as() == &"":
+		return null
+	return StreetLoop.of(_row.body().loops_as()).on_a_street(runs_up(), _is_paved)
 
 ## Whether the ground of what stands on it lies along a street running up the screen (`BodySpec.shape_on()`).
 func runs_up() -> bool:

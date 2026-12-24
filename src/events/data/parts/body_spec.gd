@@ -189,6 +189,8 @@ var _vehicles: Array[StringName] = []
 ## What it stands as where it fills its sidewalk from the houses to the curb (`filling_a_sidewalk()`), by its name in
 ## `SidewalkFilling`; empty for every other body.
 var _fills_as := &""
+## What it stands as where it shuts its street from house to house (`filling_a_street()`), by its name in `StreetLoop`.
+var _loops_as := &""
 ## What stands on the road along a parked vehicle's street side (`with_a_row_on_the_road()`), by its name in
 ## `VehicleFootprint`; empty for none.
 var _row_on_the_road := &""
@@ -245,6 +247,17 @@ static func filling_a_sidewalk(thing: StringName, across_px: float, up_px: float
 	spec._solid = true
 	return spec._made()
 
+## **A solid thing on all its street's width, from house to house** (`StreetLoop.of()`), a rectangle round its own middle as
+## seen on the street it stands on: `across_px` and `up_px` are how wide a street is that runs across the screen and one that
+## runs up it.
+static func filling_a_street(thing: StringName, across_px: float, up_px: float) -> BodySpec:
+	var spec := BodySpec.new()
+	spec._loops_as = thing
+	spec._shape = GroundShape.rect(StreetLoop.of(thing).half_extents(false, across_px))
+	spec._shape_up = GroundShape.rect(StreetLoop.of(thing).half_extents(true, up_px))
+	spec._solid = true
+	return spec._made()
+
 ## **The same body, of what fills its sidewalk, as wide as `px`** wherever it stands: in the mouth of an alley, which is
 ## narrower than a sidewalk, so that it reaches from house to house and into neither.
 func as_wide_as(px: float) -> BodySpec:
@@ -297,6 +310,7 @@ func reshaped(shape: GroundShape) -> BodySpec:
 	spec._shape_up = null
 	spec._vehicles = []
 	spec._fills_as = &""
+	spec._loops_as = &""
 	spec._row_on_the_road = &""
 	spec._span = Span.NONE
 	return spec._made()
@@ -441,14 +455,18 @@ func has_a_body() -> bool:
 func ground_shape() -> GroundShape:
 	return _shape
 
-## Whether it is solid on the rectangle its model covers as seen on its street: a parked vehicle (`vehicle()`), or what
-## fills its sidewalk (`filling_a_sidewalk()`).
+## Whether it is solid on the rectangle its model covers as seen on its street: a parked vehicle (`vehicle()`), what
+## fills its sidewalk (`filling_a_sidewalk()`) or what shuts its whole street (`filling_a_street()`).
 func stands_on_its_ground() -> bool:
 	return _shape_up != null
 
 ## What it stands as where it fills its sidewalk, by its name in `SidewalkFilling`; empty for every other body.
 func fills_as() -> StringName:
 	return _fills_as
+
+## What it stands as where it shuts its street from house to house, by its name in `StreetLoop`; empty for every other body.
+func loops_as() -> StringName:
+	return _loops_as
 
 ## The vehicles it may be drawn as, by the names of `VehicleFootprint`, one of them once it stands on a street
 ## (`EventDef.on_the_street_at()`); empty for every body that is no vehicle's.
@@ -475,7 +493,11 @@ func shape_on(runs_up: bool) -> GroundShape:
 ## (the crash), so *has a body* and *closes ground* differ for exactly one row and
 ## `solid_reach()` is the first of the two. Every planner reads this one: they clear, space and
 ## refuse ground, and an upper bound is the conservative answer.
+##
+## What shuts its whole street is written for both kinds of street, so this is the longer reach of the two.
 func obstructs_within() -> float:
+	if _loops_as != &"":
+		return maxf(_shape.reach(), _shape_up.reach())
 	return _shape.reach() if _solid and _shape != null else 0.0
 
 ## The furthest any actual body of this row reaches from its own centre: `obstructs_within()` for
@@ -606,6 +628,7 @@ func _copy() -> BodySpec:
 	spec._shape_up = _shape_up
 	spec._vehicles = _vehicles
 	spec._fills_as = _fills_as
+	spec._loops_as = _loops_as
 	spec._row_on_the_road = _row_on_the_road
 	spec._solid = _solid
 	spec._pieces = _pieces

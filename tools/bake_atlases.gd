@@ -33,6 +33,11 @@ extends SceneTree
 ## each of them is laid whole. So is a picture a group lists under `whole`: one drawn by coordinates
 ## on the page itself, as the burning building's smoke is, a strip that begins again where it ends.
 ##
+## **A group that says `"by_number": true` is written as a gray page**: one number a pixel in place of a
+## color, and under the pictures the colors those numbers stand for (`_by_number()`). It takes a quarter
+## of the memory and holds at most `MOST_COLORS` colors, all its pictures together; a member with more
+## fails the bake. Only `AtlasLibrary.material_of()` draws from it.
+##
 ## **Nothing here is repaired quietly.** An unreadable member, an illustrated PNG whose size
 ## disagrees with its SVG, two members claiming one region name, or a page over
 ## `AtlasLibrary.MAX_ATLAS_SIDE` exits non-zero and names the member. A bake that half-worked
@@ -63,18 +68,20 @@ const SHAPE_SCRIPT := "src/ground_shape.gd"
 ## `_hash_input()` below), so any change to either, this bump included, already makes every
 ## checkout's recorded hash disagree with the tree and forces a rebake without a second constant
 ## kept in step with this one in the wrapper's own Python.
-const TOOL_VERSION := 4
+const TOOL_VERSION := 5
 
 const MEMBERSHIP_PATH := "res://assets/atlases/membership.json"
 ## Every key a group record may carry. Checked rather than ignored, because a typo in one of the
 ## two mode lists — `members_svgs`, `members_png2` — would otherwise bake a group silently short
 ## of what a mode draws, and the missing region only shows up as a tile drawing nothing.
 const MEMBERSHIP_KEYS := ["lifetime", "padding", "consumers", "members", "members_png",
-		"members_svg", "drawn", "whole"]
+		"members_svg", "drawn", "whole", "by_number"]
 ## The empty border a cut picture keeps, where its canvas has one: a filtered sample beside the
 ## picture's last pixel mixes it with the empty one next to it, so that one is laid with it and the
 ## edge fades as it does on the whole canvas.
 const CUT_BORDER := 1
+## The most colors a page by number holds, number 0 being what is quite clear.
+const MOST_COLORS := 255
 const BAKED_DIR := "res://assets/atlases/baked"
 const REGIONS_PATH := BAKED_DIR + "/regions.json"
 const MANIFEST_PATH := BAKED_DIR + "/bake_manifest.json"
@@ -243,12 +250,12 @@ func _members_for_this_mode(group: String, record: Dictionary) -> Array[String]:
 ## and agrees on size, its SVG's raster otherwise. Returns null and records a failure for
 ## anything unreadable or mis-sized, because either is a defect in the tree rather than a
 ## picture to skip.
-func _member_image(member: String) -> Image:
+func _member_image(member: String, by_number: bool) -> Image:
 	var source_path := "res://" + member
 	if not FileAccess.file_exists(source_path):
 		_failures.append("member does not exist: %s" % member)
 		return null
-	var authored := _rasterize(source_path)
+	var authored := _rasterize(source_path, not by_number)
 	if authored == null:
 		return null
 	if _svg_mode or not member.ends_with(".svg"):
@@ -269,8 +276,9 @@ func _member_image(member: String) -> Image:
 	return transfer
 
 ## One picture, rasterized the way the import pass rasterizes it: SVG at scale 1.0 or PNG as it
-## is, RGBA8, and `fix_alpha_edges()` for the importer's own `process/fix_alpha_border`.
-func _rasterize(path: String) -> Image:
+## is, RGBA8, and `fix_alpha_edges()` for the importer's own `process/fix_alpha_border`. That one is left out for a
+## page by number, whose colors are counted and never mixed.
+func _rasterize(path: String, fixes_the_edges := true) -> Image:
 	var bytes := FileAccess.get_file_as_bytes(path)
 	if bytes.is_empty():
 		_failures.append("unreadable or empty: %s" % path)
@@ -289,7 +297,8 @@ func _rasterize(path: String) -> Image:
 		return null
 	if image.get_format() != Image.FORMAT_RGBA8:
 		image.convert(Image.FORMAT_RGBA8)
-	image.fix_alpha_edges()
+	if fixes_the_edges:
+		image.fix_alpha_edges()
 	_hash_input(path.trim_prefix("res://"))
 	return image
 
@@ -383,6 +392,11 @@ func _bake_group(group: String, record: Dictionary, regions: Dictionary,
 		regions[String(names[index])] = region
 		var bordered := rect.size + Vector2i.ONE * (2 * Library.PADDING)
 		member_area += bordered.x * bordered.y
+	if record.get("by_number", false):
+		page = _by_number(group, page, regions)
+		if page == null:
+			return Vector2i.ZERO
+		page_size = page.get_size()
 	var png_path := "%s/%s.png" % [BAKED_DIR, group]
 	if page.save_png(png_path) != OK:
 		_failures.append("could not write %s" % png_path)
@@ -402,6 +416,42 @@ func _bake_group(group: String, record: Dictionary, regions: Dictionary,
 			% [group, images.size(), page_size.x, page_size.y, padding, fill])
 	return page_size
 
+## **`page` as a gray one that holds a number for each pixel**, 0 where it is quite clear, and under the pictures the
+## colors, one a column and a row each for red, green, blue and how clear it is. Where those lie goes into `regions`
+## as `AtlasLibrary.colors_of()` names it, which is also what tells such a group from the others. Null, with the
+## failure recorded, for a page of more than `MOST_COLORS`.
+func _by_number(group: String, page: Image, regions: Dictionary) -> Image:
+	var wide := maxi(page.get_width(), MOST_COLORS + 1)
+	var high := page.get_height()
+	if high + 4 > Library.MAX_ATLAS_SIDE:
+		_failures.append("group %s has no room for its colors under its pictures" % group)
+		return null
+	var grown := Image.create(wide, high + 4, false, Image.FORMAT_RGBA8)
+	grown.blit_rect(page, Rect2i(Vector2i.ZERO, page.get_size()), Vector2i.ZERO)
+	var pixels := grown.get_data()
+	var numbers := PackedByteArray()
+	numbers.resize(wide * (high + 4))
+	var number_of: Dictionary[int, int] = {}
+	for pixel in wide * high:
+		if pixels[pixel * 4 + 3] == 0:
+			continue
+		var color := pixels.decode_u32(pixel * 4)
+		var number: int = number_of.get(color, 0)
+		if number == 0:
+			number = number_of.size() + 1
+			if number > MOST_COLORS:
+				_failures.append("group %s is by number and its pictures have more than %d colors together"
+						% [group, MOST_COLORS])
+				return null
+			number_of[color] = number
+			for part in 4:
+				numbers[wide * (high + part) + number] = pixels[pixel * 4 + part]
+		numbers[pixel] = number
+	regions[String(Library.colors_of(group))] = {
+		"group": group, "rect": [0, high, MOST_COLORS + 1, 4], "size": [MOST_COLORS + 1, 4],
+	}
+	return Image.create_from_data(wide, high + 4, false, Image.FORMAT_L8, numbers)
+
 ## The part of `image`'s canvas the page holds: everything on it that is not empty, and
 ## `CUT_BORDER` round that. The whole canvas for a picture with nothing on it.
 static func _cut_of(image: Image) -> Rect2i:
@@ -416,7 +466,7 @@ func _member_pictures(group: String, record: Dictionary, images: Array[Image],
 	var members := _members_for_this_mode(group, record)
 	members.sort()
 	for member: String in members:
-		var image := _member_image(member)
+		var image := _member_image(member, record.get("by_number", false))
 		if image == null:
 			return []
 		names.append(Library.region_name_for(member))
