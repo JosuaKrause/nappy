@@ -14,8 +14,8 @@
   },
   "playback": {
     "settled_camera": false,
-    "walk": "3.2e0.3@45@0.3e0.3@135@0.7e3.4n1.3p3.0s",
-    "duration": 12.8,
+    "walk": "3.2e0.3@45@0.3e0.3@135@2.8e3.6n1.4p3.0s",
+    "duration": 15.2,
     "capture_at": 6.5
   }
 }

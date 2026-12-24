@@ -780,8 +780,8 @@ const CAMERA_LOOK_AHEAD_UP := 42.0
 ## **How much further still the camera leads her the longer she keeps going one way** (`LeadGrowth`), in
 ## px, whole after `LeadGrowth.WHOLE_AFTER`: across the screen, down it and up it *(inbox #2728 in
 ## silver-bunny, the player: "in general we can let the camera smoothly move so she can see more ahead of
-## her"; inbox #2741: "80px looks good vertically. can be proportionally more horizontally")*. Down and up are
-## what the player saw as the 80 px clip. `--lead-grows` asks for another reach across and down.
+## her"; inbox #2741 in amber-marten: "80px looks good vertically. can be proportionally more horizontally")*.
+## Down and up are what the player saw as the 80 px clip. `--lead-grows` asks for another reach across and down.
 const CAMERA_LEAD_GROWS_ACROSS := 110.0
 const CAMERA_LEAD_GROWS_DOWN := 45.0
 const CAMERA_LEAD_GROWS_UP := 33.0
