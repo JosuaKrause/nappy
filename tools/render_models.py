@@ -572,6 +572,7 @@ REAL_SIZE_FAMILIES = (
 )
 
 BLOCKERS = "sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23"
+PLACE_PEOPLE = "curly-walrus-the-guests-the-waiter-and-the-seller-move-2026-12-24"
 TABLES_AND_STALL = "sandy-penguin-the-market-stall-and-the-restaurant-2026-12-23"
 WATER_MAIN = "curly-walrus-the-burst-water-main-2026-12-23"
 FILLED_PLACES = (
@@ -968,15 +969,32 @@ FAMILIES: tuple[Family, ...] = (
                 "sidewalk-fillings",
                 (("^scaffold_across", "scaffolding"), ("^scaffold_", "scaffolding_")),
             ),
+            # The places without anybody, whose people are `sidewalk-people`'s, and two with everybody at rest.
             *(
-                Take(f"tables-and-stall/{place}{part}.png", "sidewalk-fillings", (("^tables", "restaurant"),))
+                Take(
+                    f"tables-and-stall/{place}{part}.png",
+                    "sidewalk-fillings",
+                    (("^tables", "restaurant"), ("_empty", "")),
+                )
                 for place in FILLED_PLACES
-                for part in ("", "_shadow")
+                for part in ("_empty", "_shadow")
             ),
+            Take("tables-and-stall/tables_upper.png", "sidewalk-fillings", (("^tables_upper", "restaurant_whole"),)),
+            Take("tables-and-stall/stall_west.png", "sidewalk-fillings", (("^stall_west", "stall_whole"),)),
         ),
         tuple(
             f"sidewalk-fillings/{thing}_*.png" for thing in ("dug_up", "dumpster", "restaurant", "scaffolding", "stall")
         ),
+    ),
+    Family(
+        "sidewalk-people",
+        "the guests and the waiter at the restaurant's tables and the market stall's seller, a picture a step",
+        (Blender(_record(PLACE_PEOPLE, "moves.py"), _out("sidewalk-people")),),
+        (
+            Take("sidewalk-people/restaurant_*.png", "sidewalk-fillings/people"),
+            Take("sidewalk-people/stall_*.png", "sidewalk-fillings/people"),
+        ),
+        ("sidewalk-fillings/people/*.png",),
     ),
     # The digger's pictures come out as installed to the pixel. The installed ones of the man who looks on (`_looks_`)
     # differ from his render in about 120 pixels each, grain and a few strays: the same man in the same pose.
@@ -997,9 +1015,9 @@ FAMILIES: tuple[Family, ...] = (
         ),
         ("sidewalk-fillings/crew/*.png",),
     ),
-    # The colors are picked over all the pictures of a loop together, so a render whose grain differs moves many pixels by a
-    # step or two. The installed pictures of the street running across are the ones the player saw, and a render of them
-    # made again differs in its grain.
+    # The colors are picked over all the pictures of a loop together, so a render whose grain differs moves many
+    # pixels by a step or two. The installed pictures of the street running across are the ones the player saw, and a
+    # render of them made again differs in its grain.
     Family(
         "burst-water-main",
         "the burst water main: 24 pictures for each of the four kinds of street, in 255 colors a loop",

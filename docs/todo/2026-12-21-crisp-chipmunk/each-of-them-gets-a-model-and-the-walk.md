@@ -11,3 +11,5 @@
 **What stays:** who each of them is at a glance, and where and how fast they walk.
 
 **What is judged:** by the player: each model on the page, then the walk in the game.
+
+**No model here waits for the player's yes.** Each goes into the game once it is built, reviewed and green, and is shown on the page of pictures (#2231) too, whether that is before or after: "So for now put everything in without waiting for my feedback but keep adding everything to the review PR, too" (inbox #2785 in velvet-sparrow). It replaces, for now, showing each model on the page before it goes in.

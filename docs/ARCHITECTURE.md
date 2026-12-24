@@ -393,7 +393,10 @@ src/
 	                        vehicle's pictures are named; the vehicles' installs read it
 	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
 	                        is along its street and its picture on each of the four sidewalks
-	  site_crew.gd          the two who may work at a dug-up sidewalk: which picture of each shows when
+	  place_person.gd       somebody who stays at one place and moves there: their pictures, and which of
+	                        them shows when, by the place's own clock
+	  site_crew.gd          the two who may work at a dug-up sidewalk
+	  sidewalk_people.gd    the guests and the waiter at the restaurant's tables and the market stall's seller
 	  street_loop.gd        what shuts a street from house to house and never stands still, one row a thing: how
 	                        long its ground is and its loop of pictures on each of the four kinds of street
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw

@@ -21,11 +21,12 @@ it; she is put down by the probe. The river stands still in the clip beside the 
 (`docs/VISUALS.md`, "Colors by number"); it prints how far each loop moved from its full colors: 1.6 to 1.9 of 255 in the middle, 99 pixels of 100 within 11, the worst
 79. `tools/render-models.sh burst-water-main` renders the model again and runs it.
 
-**How the clips were made**, on the code of 99fc48095a8e6e3a3e7a7a6e6ab0f6f8d4a8f0aa:
+**How the clips were made**, on the code of ee2ed0fd1804df7e45c2fa131e76073fbb61a5b5:
 
 ```bash
-SHOTS=DIR CLIP=24 ON_SEED=4242 NTH=N ONLY=across-upper godot --path . --resolution 1280x720 --fixed-fps 60 \
-        res://tests/tests.tscn -- probes/curly_walrus_the_burst_water_main_in_the_game.gd  # and the other places; ON_SEED=2 for the paved ones
+SHOTS=DIR CLIP=24 ON_SEED=4242 NTH=3 ONLY=across-upper godot --path . --resolution 1280x720 --fixed-fps 60 \
+        res://tests/tests.tscn -- probes/curly_walrus_the_burst_water_main_in_the_game.gd  # and across-lower; NTH=5 for the two up; ON_SEED=2 for the paved ones, NTH=2 across, NTH=0 up
 DAYLIGHT=0.05 LIGHT=-dusk ...  # the same for dusk
+PICTURES=FOLDER ...  # the full colors laid in the place of the numbers, from the pictures of the other folder
 uv run clips.py --shots DIR --out .
 ```

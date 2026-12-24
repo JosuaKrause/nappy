@@ -124,15 +124,13 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 		if filling != null:
 			for picture in filling.pictures():
 				pages[picture] = SidewalkFilling.PAGE
+			for one in filling.people():
+				for picture in one.pictures():
+					pages[picture] = SiteCrew.PAGE if look == EventDef.Look.ROADWORKS else SidewalkPeople.PAGE
 		if StreetLoop.drawn_as(look) != null:
 			# Each of its loops is a page of its own, named for it.
 			for picture in StreetLoop.drawn_as(look).pictures():
 				pages[picture] = StringName("%s_%s" % [looks[look], picture.get_file().left(-3)])
-		if look == EventDef.Look.ROADWORKS:
-			for runs_up: bool in [false, true]:
-				for worker in SiteCrew.at(runs_up):
-					for picture in worker.pictures():
-						pages[picture] = SiteCrew.PAGE
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):
 				pages[picture] = ModelledFigure.ATLAS_GROUP

@@ -88,7 +88,7 @@ takes another of the day's hard pictures that leaves them open; where there is n
 - "for the water main don't use the previous graphic as reference. start from scratch" (inbox #2763 in spry-hedgehog). **Met** by the model of #2770, made from photographs of real breaks.
 - "need to see those as animation" and "but I'm leaning more towards B" (inbox #2763 in spry-hedgehog). **Met**: B, moving.
 - "it is better than what is currently in the game. we will have to revisit it later. maybe I'll get some reference footage" and "it can go in for now" (inbox #2763 in spry-hedgehog). **It is in**, by the pictures of that clip. The second pass is **open**: the entry freckled-otter, which waits for the footage.
-- "static blockages in general shouldn't increase excitement" (the record M64, eight seal pictures). **Met**: it is as silent as before.
+- "static blockages in general shouldn't increase excitement" (PLAYTEST-25). **Met**: it is as silent as before.
 
 Their words for every model of its kind:
 
