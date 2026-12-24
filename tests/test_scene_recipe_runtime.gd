@@ -217,7 +217,7 @@ func _probe_the_camera() -> void:
 	var settled := hers.get_screen_center_position()
 	var fixed := get_viewport().get_camera_2d()
 	hers.position += Vector2(200, 100)
-	if hers.offset != Vector2(Stroller.CAMERA_LOOK_AHEAD, 0) or fixed == hers \
+	if hers.offset != Vector2(Tuning.CAMERA_LOOK_AHEAD, 0) or fixed == hers \
 			or not settled.is_equal_approx(player.global_position + hers.offset) \
 			or not fixed.position.is_equal_approx(settled + Vector2(200, 0)) or fixed.zoom != hers.zoom:
 		get_tree().quit(18)

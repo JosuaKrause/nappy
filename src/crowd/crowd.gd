@@ -1616,7 +1616,7 @@ func _horn(agent: CrowdAgent, here: Vector2) -> bool:
 ## 13's swapped roadblock, a mast put up, a place put on her route and a siting moved.
 ##
 ## **Where the car comes from.** A unit draws only while no part of it is within the 900px stream
-## radius of her, so a draw's bodies land about 870px or more from her, twice `OUT_OF_SIGHT`. The
+## radius of her, so a draw's bodies land about 870px or more from her, far past `OUT_OF_SIGHT`. The
 ## crowd's field reaches that far: its box's corners are 1,131px from her and a lane's entry band
 ## runs 420px (`LaneMover.ENTRY_SPREAD`) beyond the box's edge, up to 1,220px along a street. On a
 ## played day every car a draw reaches is out of her view and is recycled. A body put down near her

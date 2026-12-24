@@ -855,9 +855,9 @@ func leave_if_unseen() -> void:
 ## **`CrowdField.centre_point()` is the camera.** The crowd puts it on its focus source
 ## (`CrowdFocus`, her in the game) every tick and a rig hands one standing wherever it is looking,
 ## so the distance from it is the distance from the
-## middle of the screen — and `Tuning.OUT_OF_SIGHT` (420px) is the round number outside the
-## viewport's own far corner at this zoom, which is what *nothing vanishes while you are looking at
-## it* has always been measured against.
+## middle of the screen — and `Tuning.OUT_OF_SIGHT` is past the viewport's own far corner at this
+## zoom with the camera's leads, which is what *nothing vanishes while you are looking at
+## it* is measured against.
 ##
 ## The field's own edge is nowhere near this: it is 800px out, so an agent recycled for leaving the
 ## box is out of sight several hundred pixels over. This is for the recycles that can happen

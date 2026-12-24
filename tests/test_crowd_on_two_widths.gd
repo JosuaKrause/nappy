@@ -125,13 +125,15 @@ func _test_the_ends_of_a_stretch(t: TestRunner) -> void:
 	t.check(ends == (["across 6 at 104, in -1", "across 6 at 97, in 1", "up 2 at 60, in 1", "up 2 at 89, in -1"]
 			as Array[String]), "the ends are the four the streets are cut off at: %s" % [ends])
 
-## Looked at from 490px west of the street's middle, 1072, a car may come in at its north end: 80px nearer, where the
-## street would lie were it one across the screen, it would be in view, 420px and half a car or less away.
+## Looked at from 10px past out of sight west of its lane, `Tuning.OUT_OF_SIGHT` and half a car at its longest, a car may
+## come in at the street's north end: 80px nearer, where the street would lie were it one across the screen, it would be
+## in view.
 func _test_a_car_comes_in_at_a_stretchs_ends_out_of_view(t: TestRunner) -> void:
 	var map := _two_pieces()
 	var field := CrowdField.new(map, Vector2.ZERO)
 	field.use_stretch()
-	field.centre_on(Vector2(1072.0 - 490.0, 60.5 * 32.0))
+	var out_of_sight := Tuning.OUT_OF_SIGHT + TheCar.half_length(Vector2.RIGHT)
+	field.centre_on(Vector2(1048.0 - out_of_sight - 10.0, 60.5 * 32.0))
 	var came_in := {}
 	for i in 24:
 		var car := CrowdAgent.new()
