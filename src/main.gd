@@ -43,9 +43,16 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## **`events` and `men` are held like every other one.** They carry the whole catalogue, the checkpoint kit,
 ## the finale's crater and the policeman, the guard and the robber, and a day can stream any row drawn
 ## from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
+##
+## **The five pages of the vehicles that park are held on every day**, about 4.4 MB of texture in all: the delivery and
+## moving vans come from day 1, the repair van and the ice cream truck from day 2, and each comes on every day after its
+## first. The backing truck (from day 3, 0.3 MB) and the burnt-out cars (from act II, 0.4 MB) are the two an early day
+## cannot draw, and letting them go there would save under a megabyte on two or three days of the run.
 const RESIDENT_GROUPS: Array[StringName] = [
 	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"ground", &"decoration", &"crowd", &"park",
 	&"events", &"men", &"front_fire", &"shadows",
+	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
+	&"vehicle_backing_truck", &"vehicle_burnt_out_cars",
 ]
 ## What an ordinary day's boot holds on top of `RESIDENT_GROUPS`: nothing. Declared rather than
 ## written as a literal at the call site, because an untyped `[]` passed into an
@@ -162,6 +169,8 @@ var _frame_recorder: FrameRecorder
 ## The pointer controls, on their own layer for the same reason the danger edge is: they have to
 ## sit above the world they are drawn over. Built in `_ready()`, alongside `_touch_layer`.
 var _touch_controls: TouchControls
+## What brings the HUD, the pause button and the developer's readout in softly as a day begins.
+var _arrival: SoftArrival
 ## Built in `_ready()` for `_touch_controls` to live on — `_apply_orientation()` needs somewhere to
 ## rotate, the same reason it exists before the controls question used to be answered.
 var _touch_layer: CanvasLayer
@@ -818,6 +827,12 @@ func _build_the_screens() -> void:
 	# above, so `_touch_controls` exists by now.
 	_pause.set_touch_controls(_touch_controls)
 
+	_arrival = SoftArrival.new()
+	add_child(_arrival)
+	_arrival.use(_hud.whole())
+	_arrival.use(_touch_controls)
+	_arrival.use(_status)
+
 	_connect_summary_and_pause_signals()
 
 	# Same reasoning, one screen further out. See `TitleScreen`.
@@ -1459,10 +1474,10 @@ func _open_the_title() -> void:
 		_city.process_mode = Node.PROCESS_MODE_ALWAYS
 		_player.process_mode = Node.PROCESS_MODE_PAUSABLE
 		_player.stand_aside()
-	_hud.visible = false
-	_edge_layer.visible = false
+	_hold_the_hud_back()
 	if _readout:
 		_readout.open_the_title()
+		_readout.stand_ready()
 	_title.open(again, _resume.is_empty(), not _resume.is_empty())
 
 ## The title screen has been pressed, which is also the start: hand the city back to the day it
@@ -1555,11 +1570,12 @@ func _begin_the_day() -> void:
 		_engage_the_day()
 
 ## The tutorial route day 1's opening shot follows, or null when there is no shot: a day that does
-## not open on one, a city with no route. The title's press asks it before the choice of
+## not open on one, a city with no route, a start the developer's `--spawn` has put away from her door, which the
+## shot ends at. The title's press asks it before the choice of
 ## controls is announced, and it holds on a resumed
 ## day 1 too, since a resumed day starts at her door at dawn as a fresh one does.
 func _the_opening_shot_route() -> TutorialRoute:
-	if not _flow.spec().opens_on_a_shot():
+	if not _flow.spec().opens_on_a_shot() or not _stands_at_her_door():
 		return null
 	return _city.streets().tutorial_route() if _city and _city.streets() else null
 
@@ -1592,10 +1608,12 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 	shot.name = "OpeningShot"
 	_opening_shot = shot
 	add_child(shot)
+	shot.cut_short.connect(_on_the_shot_is_cut_to_her_door)
 	shot.finished.connect(_on_opening_shot_finished.bind(shot))
 	shot.finished.connect(shot.queue_free)
-	# Her camera looks at her, no look-ahead yet (`Stroller.reset_at()`), so the shot ends on her
-	# door's foot, centred on where she appears, and her view does not slide once she is shown.
+	# Her camera rests where play begins and she waits inside (`DoorStepOut.wait_behind()`), so the shot ends on the
+	# picture she walks out into, and nothing in it moves but her.
+	_have_her_wait_inside()
 	# The rest is counted from the picture's being whole, so a shot put up under the fade's black waits for it.
 	shot.begin(_player.camera(), line, _the_door_opening(),
 			MorningFadeClock.IN_SECONDS if is_instance_valid(_morning_fade) else 0.0)
@@ -1613,11 +1631,7 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 		# her view's patch parks them at once rather than leaving them to drive on, unseen, in a box
 		# that has left them. Every other car drives the pan.
 		crowd.use_focus(shot.focus())
-		# Nobody walks where she comes out: the crowd goes round the sidewalk below her door until she is
-		# out of it.
-		var door_way := shot.get_instance_id()
-		_city.map().obstruct_tiles(door_way, _city.map().doorstep_tiles())
-		shot.finished.connect(_city.map().release_obstruction.bind(door_way))
+		_keep_the_crowd_off_her_doorstep()
 		var walkers := RandomNumberGenerator.new()
 		walkers.seed = hash("opening_shot_walkers:%d" % _city.map().city_seed())
 		crowd.seat_walkers_for_the_shot(walkers)
@@ -1631,8 +1645,23 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 		shot.car_patch_changed.connect(crowd.hold_new_cars_in)
 		shot.keep_cars_off(picture)
 
-## The shot ran out or was skipped: her own camera has the view back, she steps out of her door, and
-## play begins, which hands her to the crowd (`StrollerFocus` replaces the shot's focus). The shot is
+## A press cut the shot to her door from somewhere on the way: everything that picture needs is put there with
+## the cut, which hides it. The cars in it go, the crowd's box, which goes with the shot's camera, has its
+## people on her street, and her ground and buildings are prepared before it is drawn: the way back had left the
+## scenery to the view it moved through, which a frame drawn first would show black.
+func _on_the_shot_is_cut_to_her_door() -> void:
+	var events := _event_source()
+	if events:
+		events.show_no_more()
+	var picture := CameraView.shown_by(_opening_shot.camera(), get_viewport_rect().size)
+	var crowd := _crowd_now()
+	if crowd:
+		crowd.park_cars_in(picture)
+		crowd.place_the_walkers_anew()
+	_city.prepare_scenery_in(picture)
+
+## The shot ran out or was skipped: her own camera has the view back, showing what the shot's last frame
+## showed, and play begins, which hands her to the crowd (`StrollerFocus` replaces the shot's focus). The shot is
 ## then done and freed.
 func _on_opening_shot_finished(shot: OpeningShot) -> void:
 	if _opening_shot == shot:
@@ -1648,24 +1677,11 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 	# them from here (`CarFreeStart`).
 	var crowd := _crowd_now()
 	if crowd:
-		# The view is cut to hers, so what stands in her picture, a skip's cars, is taken out with it:
-		# the cut is what hides it. A shot that ran its length has none there.
-		crowd.park_cars_in(CameraView.shown_by(_player.camera(), get_viewport_rect().size))
 		# The pan's own cars go with the shot, the ones just off her screen too: left in sight (the
 		# crowd's radius reaches past the screen) they would drive into her first picture.
 		crowd.let_go_of_the_shot_cars()
 		crowd.hold_new_cars()
 		crowd.let_go_of_the_shot_walkers()
-		if not shot.has_arrived():
-			# Cut to her door from somewhere on the way: the box goes there with the view, and the street
-			# in her first picture has its people.
-			crowd.use_focus(StrollerFocus.new(_player))
-			crowd.place_the_walkers_anew()
-	# Her ground and buildings are prepared before the frame she is shown in draws, over what her
-	# camera shows: a skip cuts straight from the middle of the way back to her, and the shot's
-	# travel has left the scenery round her door to the view it moved through, which a frame drawn
-	# first would show black.
-	_city.prepare_scenery_in(CameraView.shown_by(_player.camera(), get_viewport_rect().size))
 	_engage_the_day()
 	_pause_if_the_window_was_left_while_waiting()
 
@@ -1733,12 +1749,14 @@ func _resume_gate_note() -> String:
 ## known to have lost its stretch of the run's total time (`RunFacts.total_time_is_short()`).
 func _engage_the_day() -> void:
 	_flow.engage()
+	_everybody_pauses_with_the_game_again()
 	_player.step_back_in()
 	_hand_the_streets_her()
 	if _city:
 		_pauses_with_the_game(_city)
 	_hud.visible = true
 	_edge_layer.visible = true
+	_arrival.come_in()
 	if _readout:
 		_readout.show_for_the_walk()
 	if is_inside_tree():
@@ -1747,6 +1765,7 @@ func _engage_the_day() -> void:
 	# unpaused: a press that ends the opening shot can land after the controls' own step has run.
 	if _touch_controls:
 		_touch_controls.match_the_pause()
+		_touch_controls.walk_with_the_held_finger()
 	if _flow.spec().title() != "":
 		_hud.say_once(_flow.spec().title())
 	if _flow.spec().is_saved_as_under_way():
@@ -1754,11 +1773,21 @@ func _engage_the_day() -> void:
 	elif _flow.spec().section_kind() != DaySpec.Section.NONE:
 		_save_now(false, true)
 
+## The day has not begun: the HUD, the pause button and the readout stand transparent until it does
+## (`SoftArrival`). The HUD and the readout are drawn all the same, so that the day's first frame draws no text for
+## the first time (the pause button is hidden while the tree is paused and is first drawn as play begins); the
+## badges at the screen's edge are off.
+func _hold_the_hud_back() -> void:
+	_hud.visible = true
+	_arrival.hold_back()
+	_edge_layer.visible = false
+
 ## **Her door opens as a day that starts at it begins, and she steps out of it** (`DoorOpening`;
-## inbox #2153 in misty-llama: "no, the door opening should happen every day."): she stands aside
-## with the view on the spot just below the door, the game waits, the door opens and stands open for
-## `DoorOpening.OPEN_SECONDS`, and then she is shown, the day begins
-## (`_on_she_steps_out_of_her_door()`) and the door shuts behind her. Day 1's opening shot ends in the
+## inbox #2153 in misty-llama: "no, the door opening should happen every day."): she waits inside
+## with the view on the spot play begins on, the game waits, the door opens and stands open for
+## `DoorOpening.OPEN_SECONDS`, she walks out of it, it shuts once nothing of her is drawn over it, and once she is where
+## play begins the day begins
+## (`_on_she_steps_out_of_her_door()`). Day 1's opening shot ends in the
 ## same sequence (`OpeningShot`), so this is every other start at her door: the next day after a
 ## day's end, a resumed day's brief continued, a checkpoint carried on. **True when it took the start**,
 ## and the day is engaged when she steps out; false leaves it to the caller, for a start that is not
@@ -1774,10 +1803,9 @@ func _open_her_door_for_the_day() -> bool:
 	# `_engage_the_day()` makes the city pause with the game again.
 	_city.process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
-	_player.process_mode = Node.PROCESS_MODE_PAUSABLE
-	_player.stand_aside()
-	_hud.visible = false
-	_edge_layer.visible = false
+	_hold_the_hud_back()
+	_have_her_wait_inside()
+	_keep_the_crowd_off_her_doorstep()
 	if not opening.stepped_out.is_connected(_on_she_steps_out_of_her_door):
 		opening.stepped_out.connect(_on_she_steps_out_of_her_door, CONNECT_ONE_SHOT)
 	opening.begin()
@@ -1792,11 +1820,53 @@ func _the_door_opening() -> DoorOpening:
 		_door_opening.name = "DoorOpening"
 		add_child(_door_opening)
 		_door_opening.use_the_door(_city.home_door())
+		_door_opening.use_the_walk(_step_out)
+		_door_opening.use_her(_player)
 		_door_opening.process_mode = Node.PROCESS_MODE_ALWAYS
 	return _door_opening
 
-## The door's open beat is over: she is shown and the day begins, the door open in her first picture
-## and shut in the next (`DoorOpening`).
+## **She waits inside her home for her door to open** (`DoorStepOut.wait_behind()`), out of the world, her view at
+## rest on the spot she will walk to: on a day that walks a tutorial route (days 1 and 2,
+## `DaySpec.walks_the_tutorial()`) the sidewalk, facing the way the route goes, and on every other day the
+## spot before her door the day was planned from, facing south. She and her walk run while the tree is
+## paused, and the baby, who is a child of hers, does not, so that no meter moves before the day does.
+func _have_her_wait_inside() -> void:
+	var map := _city.map()
+	var to := map.stepping_out_position()
+	var facing := Vector2.DOWN
+	var route: TutorialRoute = _city.streets().tutorial_route() \
+			if _flow.spec().walks_the_tutorial() and _city.streets() else null
+	if route != null:
+		to.y = map.doorstep_world_position().y
+		facing = route.facing_from(map.doorstep_world_position())
+	_the_door_opening()
+	if _touch_controls:
+		_touch_controls.wait_at_her_door()
+	_player.stand_aside()
+	_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	_baby.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_step_out.process_mode = Node.PROCESS_MODE_ALWAYS
+	_city_simulation.get_ready_for_her()
+	_step_out.wait_behind(_player, _city.home_door().doorway(), to, facing)
+
+## The day begins: a real pause stops her, her baby and a walk out of her door again.
+func _everybody_pauses_with_the_game_again() -> void:
+	_player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_baby.process_mode = Node.PROCESS_MODE_INHERIT
+	if _step_out:
+		_step_out.process_mode = Node.PROCESS_MODE_PAUSABLE
+
+## Nobody walks where she comes out: the crowd goes round the sidewalk below her door until she is
+## out of it.
+func _keep_the_crowd_off_her_doorstep() -> void:
+	var opening := _the_door_opening()
+	var door_way := opening.get_instance_id()
+	_city.map().obstruct_tiles(door_way, _city.map().doorstep_tiles())
+	var let_them_by := _city.map().release_obstruction.bind(door_way)
+	if not opening.stepped_out.is_connected(let_them_by):
+		opening.stepped_out.connect(let_them_by, CONNECT_ONE_SHOT)
+
+## She has walked out of her door and stands where play begins: the day begins.
 func _on_she_steps_out_of_her_door() -> void:
 	_engage_the_day()
 	_pause_if_the_window_was_left_while_waiting()
@@ -1808,7 +1878,7 @@ func _stands_at_her_door() -> bool:
 	return _city != null and _city.home_door() != null \
 			and _player.global_position.distance_to(_city.map().stepping_out_position()) <= 1.0
 
-## **The game walks her out of her door** on a day that walks a tutorial route (days 1 and 2,
+## **The game walks her down from her door in the running day, for a start that has no door sequence** (a rig's), on a day that walks a tutorial route (days 1 and 2,
 ## `DaySpec.walks_the_tutorial()`) when she stands where her door puts her
 ## (`CityMap.stepping_out_position()`; the developer's `--spawn` starts her elsewhere and she is
 ## left there): down onto the sidewalk, turned to the way the route goes, before the first press is
@@ -1975,7 +2045,7 @@ func _retire_the_boot_camera() -> void:
 func _hold_the_days_own_pages() -> void:
 	var atlas := _sitting.atlas()
 	var today := ResistanceHappenings.pages_of(_run.header().day())
-	for group in ResistanceHappenings.pages_of(ResistanceSteps.swing_day()):
+	for group in ResistanceHappenings.every_days_pages():
 		if group in today:
 			atlas.hold_for_the_process(group)
 		else:
@@ -2104,7 +2174,10 @@ func _warm_the_canvas_shaders(ground: Vector2) -> void:
 	grey_probe.queue_redraw()
 
 	var lamp_probes: Array[Node2D] = []
-	for shining in LampShine.warm_materials():
+	# The lamps' lights, and the doorway she comes out of her home through.
+	var shone: Array[Material] = [Stroller.doorway_material()]
+	shone.append_array(LampShine.warm_materials())
+	for shining in shone:
 		var lamp_probe := Node2D.new()
 		lamp_probe.name = "LampWarm%d" % lamp_probes.size()
 		lamp_probe.global_position = ground
@@ -3007,7 +3080,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _loss_hold and _loss_hold.is_running():
 		get_viewport().set_input_as_handled()
 		return
-	# Nor over the beat her door holds the start of a day for, which is half a second: Esc is taken.
+	# Nor over the time her door holds the start of a day for, its open beat and her walk out: Esc is taken.
 	if _door_opening and _door_opening.is_holding():
 		get_viewport().set_input_as_handled()
 		return

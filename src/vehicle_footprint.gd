@@ -32,6 +32,33 @@ const _AT_A_CORNER := Vector2(12.0, 14.0)
 ## mirror or an open door; the height without a taxi's sign.
 const _SIZES: Dictionary[StringName, Vector3] = {
 	CROWD_CAR: Vector3(CROWD_CAR_LONG, 46.4, 34.6),
+	&"unmarked_van": Vector3(138.0, 52.0, 58.0),
+	&"army_truck": Vector3(172.0, 55.0, 71.9),
+	&"riot_van": Vector3(148.0, 54.4, 69.0),
+	&"delivery_van": Vector3(142.3, 54.7, 62.7),
+	&"boxy_truck": Vector3(148.0, 54.2, 80.0),
+	&"mail_truck": Vector3(158.0, 54.4, 73.0),
+	# The van's with its ramp down.
+	&"moving_van": Vector3(220.1, 54.4, 77.3),
+	&"ice_cream_truck": Vector3(145.0, 53.6, 71.5),
+	# The van and its work site, one behind the other.
+	&"repair_van": Vector3(196.0, 54.4, 75.0),
+	# How far the row of cones on the road beside it reaches along the curb and out from it.
+	&"repair_van_cones": Vector3(191.8, 8.0, 16.4),
+	&"backing_truck": Vector3(176.0, 56.0, 82.2),
+	&"fire_truck": Vector3(185.0, 56.0, 0.0),
+	&"police_car": Vector3(85.5, 41.8, 0.0),
+	# A wreck covers what a car does, and stands as high.
+	&"burnt_out_car_shut": Vector3(88.5, 46.4, 34.6),
+	&"burnt_out_car_hood": Vector3(88.5, 46.4, 34.6),
+	&"burnt_out_car_trunk": Vector3(88.5, 46.4, 34.6),
+	&"burnt_out_car_rusted": Vector3(88.5, 46.4, 34.6),
+}
+
+## The box a vehicle whose pictures are not at its real size yet is in her view by, long and high as seen: the police car's
+## body without the roof the picture shows over it.
+const _DRAWN_SMALLER: Dictionary[StringName, Vector2] = {
+	&"police_car": Vector2(46.0, 26.0),
 }
 
 static var _made := _make_all()
@@ -66,9 +93,23 @@ static func drawn_at(shape: GroundShape) -> VehicleFootprint:
 	return VehicleFootprint.new(Vector2(shape.spine_half_length(), 0.0), shape.rounding_radius(), 0.0,
 			UnshortenedGround.new(1.0))
 
+## The ground it covers in px before the camera shortens it, long by wide.
+func on_the_ground() -> Vector2:
+	return (_core + Vector2(_rounding, _rounding)) * 2.0
+
+## How high it stands, in px of the ground's measure; 0 where its height is not measured.
+func high() -> float:
+	return _high
+
 ## How far up the screen its roof is seen over the ground under it.
 func high_as_seen() -> float:
 	return _high * _HEIGHTS_SHOWN
+
+## The box the vehicle named `vehicle` is in her view by, seen from the side: its length, and its body no higher than its
+## roof is seen over the ground, the roof itself left out.
+static func seen_from_the_side(vehicle: StringName) -> Vector2:
+	var small: Vector2 = _DRAWN_SMALLER.get(vehicle, Vector2.ZERO)
+	return small if small != Vector2.ZERO else Vector2(of(vehicle).on_the_ground().x, of(vehicle).high_as_seen())
 
 ## How much of a height the cars' camera shows, looking down at the slant that shows `Tuning.PICTURES_UP_THE_SCREEN` of
 ## the ground running up the screen.

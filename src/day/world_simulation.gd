@@ -65,6 +65,12 @@ func poster_walls() -> PosterWalls:
 func excitement_sources() -> Array[ExcitementSources]:
 	return _sources
 
+## Has what will watch her walk work out now what it needs from its first tick (`HintWatch.get_ready()`),
+## while she waits to come out of her door.
+func get_ready_for_her() -> void:
+	if _hints:
+		_hints.get_ready()
+
 ## **Hands her to what meets her on the streets**: the crowd, which makes way for her, bumps her
 ## and may strike her; the poster walls, whose sheets she tears and whose crews paste while she
 ## watches; and the blackout, which waits until she is far enough from the station. Called from the

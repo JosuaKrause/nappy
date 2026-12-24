@@ -870,18 +870,18 @@ func _lay(from: Vector2, points: PackedVector2Array, avoid: Rect2i,
 			way.append(to)
 		laid.append_array(way)
 		at = to
-	return _round_the_benches(from, laid)
+	return _round_what_stands(from, laid)
 
-## `points` walked from `from`, led round the park's benches where whoever walks can take the way round
-## (`ParkFurniture.way_round_the_benches()`): who sits gets up to the front of their bench, and nobody goes through one.
-func _round_the_benches(from: Vector2, points: PackedVector2Array) -> PackedVector2Array:
+## `points` walked from `from`, led round what stands in the park where whoever walks can take the way round
+## (`ParkFurniture.way_round_what_stands()`): who sits gets up to the front of their bench, and nobody goes through one, nor through a fountain.
+func _round_what_stands(from: Vector2, points: PackedVector2Array) -> PackedVector2Array:
 	var park := _map.park_furniture(_park)
 	if park == null:
 		return points
 	var led := PackedVector2Array()
 	var at := from
 	for point in points:
-		var way := park.way_round_the_benches(at, point)
+		var way := park.way_round_what_stands(at, point)
 		var is_open := true
 		for number in way.size() - 1:
 			is_open = is_open and _walks_whole(at if number == 0 else way[number - 1], way[number])

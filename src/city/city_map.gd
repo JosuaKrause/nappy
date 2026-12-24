@@ -100,6 +100,8 @@ var _block_plans := {}
 ## Block coordinate -> BlockLayout. The carves, also fixed at generation. Anchors only, for the
 ## same reason as `_block_plans`: an absorbed block has no ground of its own.
 var _block_layouts := {}
+## What may stand in the middle of a park, by how often (`_middle_of_the_park()`).
+const _PARK_MIDDLES: Array[StringName] = [&"fountain", &"fountain", &"statue", &"round_bed", &""]
 ## How each park asked for so far is laid out (`park_layout()`), by its block.
 var _park_layouts: Dictionary = {}
 ## What stands in each park asked for so far (`park_furniture()`), by its block.
@@ -650,10 +652,16 @@ func park_layout(block: Vector2i) -> ParkLayout:
 			return null
 		var none: Array[ParkLayout.Entrance] = []
 		_park_layouts[block] = ParkLayout.new(grid(), layout.open_ground(), hash("park_layout:%d:%d:%d" % [city_seed(), block.x,
-				block.y]), none, ParkLayout.Style.SWINGING, ParkLayout.SAND, layout.playground_rect())
+				block.y]), none, ParkLayout.Style.SWINGING, ParkLayout.SAND, layout.playground_rect(),
+				_middle_of_the_park(block))
 	return _park_layouts[block]
 
-## **What stands in the park of the lot anchored at `block`**: its benches and its trees (`ParkFurniture`), worked out the first
+## What should stand in the middle of the park at `block`, drawn from the city's seed: two parks of five a fountain, one a statue,
+## one a round bed and one nothing. `ParkLayout` says whether there is room.
+func _middle_of_the_park(block: Vector2i) -> StringName:
+	return _PARK_MIDDLES[posmod(hash("park_middle:%d:%d:%d" % [city_seed(), block.x, block.y]), _PARK_MIDDLES.size())]
+
+## **What stands in the park of the lot anchored at `block`** (`ParkFurniture`), worked out the first
 ## time it is asked and the same object from then on. Null for a block without open ground.
 func park_furniture(block: Vector2i) -> ParkFurniture:
 	if not _park_furniture.has(block):
@@ -985,26 +993,17 @@ func is_main_road(vertical: bool, corridor: int) -> bool:
 func is_main_road_segment(segment: StreetNetwork.Segment) -> bool:
 	return segment != null and is_main_road(not segment.horizontal, segment.a.x)
 
-## **Whether a disc of ground of `radius` round `at` covers a tile of the main road's carriageway or
-## crossing paint**, the tiles a body's disc paints (`EventScheduler.block_a_disc()`: a tile whose
-## centre lies within the radius). The one answer the main road's keepers ask: `MainRoadOpenRule`
-## for a placed row and the seal planner for the site of a seal. False for a city with no main road.
-func main_road_covered_by(at: Vector2, radius: float) -> bool:
-	if _main_road < 0 or radius <= 0.0:
+## **Whether any of `tiles` is a tile of the main road's carriageway or crossing paint**, asked of the tiles a body shuts
+## (`ShutGround.tiles_within()`). The one answer the main road's keepers ask: `MainRoadOpenRule` for a placed row and the
+## seal planner for the site of a seal. False for a city with no main road.
+func main_road_has_any_of(tiles: Array[Vector2i]) -> bool:
+	if _main_road < 0:
 		return false
 	var spine := _lattice.up()
 	var left := spine.start_of(_main_road)
-	var reach := grid().most_tiles_in(radius)
-	var centre := world_to_tile(at)
-	for dx in range(-reach, reach + 1):
-		var x := centre.x + dx
-		if x < left or x >= left + spine.width():
-			continue
-		for dy in range(-reach, reach + 1):
-			var tile := Vector2i(x, centre.y + dy)
-			if tile_to_world(tile).distance_to(at) <= radius \
-					and (is_carriageway(tile) or is_crossing(tile)):
-				return true
+	for tile in tiles:
+		if tile.x >= left and tile.x < left + spine.width() and (is_carriageway(tile) or is_crossing(tile)):
+			return true
 	return false
 
 ## What kind of street a stretch of corridor is: the axis, the corridor index, and how far along
