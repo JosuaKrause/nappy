@@ -124,11 +124,9 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 		if filling != null:
 			for picture in filling.pictures():
 				pages[picture] = SidewalkFilling.PAGE
-		if look == EventDef.Look.ROADWORKS:
-			for runs_up: bool in [false, true]:
-				for worker in SiteCrew.at(runs_up):
-					for picture in worker.pictures():
-						pages[picture] = SiteCrew.PAGE
+			for one in filling.people():
+				for picture in one.pictures():
+					pages[picture] = SiteCrew.PAGE if look == EventDef.Look.ROADWORKS else SidewalkPeople.PAGE
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):
 				pages[picture] = ModelledFigure.DOGS_ATLAS_GROUP if "-dog/" in picture else ModelledFigure.ATLAS_GROUP
