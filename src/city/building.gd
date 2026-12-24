@@ -1630,8 +1630,8 @@ func _draw() -> void:
 	# The columns the wall and roof are drawn over: all of them, except a power station's yard.
 	var hall := hall_cols()
 
-	# The roof goes first and the front over it, since the ledge at the wall's head, a burnt window's soot and
-	# a fire escape's ladder all reach up over the roof's first row.
+	# The roof goes first and the front over it, since the ledge at the wall's head and a burnt window's soot
+	# reach up over the roof's first row.
 	# A covered column's own extension (`_roof_extension_rows`) makes this roof taller than
 	# `roof_rows` there, continuing this same fill and colour north up the covered front's wall, so the row
 	# bound is read per column rather than once for the whole building. Which lips each cell draws is
@@ -2135,8 +2135,8 @@ func _fire_escape_landings() -> Array[int]:
 		result.append(level)
 	return result
 
-## Every fire escape's pieces by its first bay, from the lowest landing up and the ladder to the roof last: the
-## lowest, a flight for each floor over it, each bare or with a pot by its own roll (`_fire_escape_pots`).
+## Every fire escape's pieces by its first bay, from the lowest landing up: the lowest, a flight for each floor
+## over it, each bare or with a pot by its own roll (`_fire_escape_pots`).
 func _fire_escape_parts() -> Dictionary[int, Array]:
 	var found: Dictionary[int, Array] = {}
 	for bay in _fire_escape_bays:
@@ -2148,7 +2148,6 @@ func _fire_escape_parts() -> Dictionary[int, Array]:
 				pieces.append(CityKit.escape(CityKit.Escape.LOWEST_WITH_A_POT if pot else CityKit.Escape.LOWEST))
 			else:
 				pieces.append(CityKit.escape(CityKit.Escape.FLIGHT_WITH_A_POT if pot else CityKit.Escape.FLIGHT))
-		pieces.append(CityKit.escape(CityKit.Escape.TO_THE_ROOF))
 		found[bay] = pieces
 	return found
 
