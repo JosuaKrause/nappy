@@ -14,7 +14,7 @@ from works import mound
 
 STEEL, STEEL_LIGHT, WIRE = "9ba3a3", "c3c9c7", "aab1b0"
 ORANGE, ORANGE_DARK, CONCRETE, CONCRETE_DARK = "e0843a", "c46f2e", "a8a398", "8d887e"
-NEW = ("d6cbb6", "cbbfa8", "dfd5c2", "c3b69e")
+NEW = ("c6a780", "b99a73", "d0b38d", "bfa07a")  # the street's own stone, not walked on yet
 SAND, SAND_LIGHT, SAND_DARK, BED = "d9bf86", "e6d09c", "c2a76f", "9b9184"
 HIGH, HALF, WORKS = 50.0, 60.0, 50.0  # how high the fence is, how far it stands from the middle and how far the works reach
 

@@ -7,16 +7,18 @@ extends RefCounted
 
 const Seat := preload("res://tests/seat.gd")
 const Boot := preload("res://tests/booted_main.gd")
-const SEED := 4242
+## The city, 4242 unless `SEED` names another: it has no street for people on foot alone that runs across and would do.
+var _seed := int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 4242
 const DAY := 1
 const PLACES: Array[String] = ["across-upper", "across-lower", "up", "up-from-above"]
 const TICKS_A_PICTURE := 3
-## How far from the middle of the street she stands in each place, and how far from the middle of each thing along the street.
+## How far from the middle of the street she stands in each place, and how far from the middle of each thing along the street,
+## and of the crane from the barrier before it.
 const BESIDE := {"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}
 const STAND := {
 	"crash": {"across-upper": 84.0, "across-lower": 92.0, "up": 84.0, "up-from-above": 84.0},
-	"works_fence": {"across-upper": 70.0, "across-lower": 70.0, "up": 62.0, "up-from-above": 62.0},
-	"crane": {"across-upper": 150.0, "across-lower": 150.0},
+	"works_fence": {"across-upper": 116.0, "up": 70.0, "up-from-above": 88.0},
+	"crane": {"across-upper": 58.0, "across-lower": 58.0},
 }
 
 var _city: City
@@ -27,9 +29,9 @@ var _pictures := OS.get_environment("PICTURES")
 var _shots := OS.get_environment("SHOTS")
 
 func run(t: TestRunner) -> void:
-	var seat := Seat.new(t, func(fresh: RunState) -> void: fresh.start_run(SEED))
+	var seat := Seat.new(t, func(fresh: RunState) -> void: fresh.start_run(_seed))
 	var booted: Boot.Booted = await seat.boot(t, "user://curly_walrus_crash_fence_crane.json",
-			["--seed", str(SEED), "--day", str(DAY), "--player-view", "--no-focus-pause", "--invincible"])
+			["--seed", str(_seed), "--day", str(DAY), "--player-view", "--no-focus-pause", "--invincible"])
 	await Boot.press_title(t, booted.main)
 	await Boot.wait_out_her_door(t, booted.main)
 	_city = Boot.city(booted.main)
@@ -64,7 +66,11 @@ func _take(t: TestRunner, id: String, place: String, named: String) -> void:
 	var middle := (crossing.start_px(after) + crossing.width_px() + crossing.start_px(after + 1)) * 0.5
 	var over := streets.start_px(corridor) + streets.width_px() * 0.5
 	var side := 1.0 if place == "up" else -1.0
-	_her.reset_at(_at(vertical, middle + side * float(STAND[id][place]), over + float(BESIDE[place])), _at(vertical, -side, 0.0))
+	var barriers: Array[Vector2] = []
+	if id == "crane":
+		barriers.assign(RoadClosure.new(RoadClosure.Kind.CRANE, StreetNetwork.Segment.new(lattice, junction, not vertical)).mouth_centres(_city.map()))
+	var before := float(STAND[id][place]) + (absf(barriers[0].x - middle) if id == "crane" else 0.0)
+	_her.reset_at(_at(vertical, middle + side * before, over + float(BESIDE[place])), _at(vertical, -side, 0.0))
 	await _pass(t, 90)
 	var events := RunCity.events(_city)
 	RunCity.crowd(_city).clear()
@@ -74,6 +80,8 @@ func _take(t: TestRunner, id: String, place: String, named: String) -> void:
 		tree.visible = false
 	print("SHOT %s %s: junction %s, middle %s of the street, %s along it, wide %s" % [id, place, junction, over, middle, streets.width_px()])
 	var laid := _lay(named, _at(vertical, middle, over))
+	for n in barriers.size():
+		laid.append_array(_lay("barrier_across_" + ("near" if n else "far"), barriers[n]))
 	var people: Array = _people["up" if vertical else "across"] if id == "crash" else []
 	var standing: Array[Sprite2D] = []
 	for one: Dictionary in people:
@@ -165,7 +173,7 @@ func _junction(vertical: bool, wanted: GameEnums.StreetKind) -> Vector2i:
 	var count := StreetNetwork.junction_count()
 	var skipped := int(OS.get_environment("AT"))
 	for x in range(1, count.x - 1):
-		for y in range(1, count.y - 1):
+		for y in range(1, count.y):
 			if not _will_do(Vector2i(x, y), vertical, wanted):
 				continue
 			if skipped == 0:
@@ -186,7 +194,9 @@ func _will_do(junction: Vector2i, vertical: bool, wanted: GameEnums.StreetKind) 
 		if (house.is_power_station() or house.is_a_front_yard()) and house.global_position.distance_to(Vector2(mid) * 32.0) < 900.0:
 			return false
 	var out := Vector2i(tiles.size.x / 2 + 1, 0) if vertical else Vector2i(0, tiles.size.y / 2 + 1)
-	return _city.map().tile_at(mid + out) == GameEnums.TileType.BUILDING and _city.map().tile_at(mid - out) == GameEnums.TileType.BUILDING
+	# The one street for people on foot that runs across lies along the southern shore, with houses above it alone.
+	var shore := wanted == GameEnums.StreetKind.PEDESTRIAN and not vertical
+	return (shore or _city.map().tile_at(mid + out) == GameEnums.TileType.BUILDING) and _city.map().tile_at(mid - out) == GameEnums.TileType.BUILDING
 
 func _at(vertical: bool, along: float, across: float) -> Vector2:
 	return Vector2(across, along) if vertical else Vector2(along, across)

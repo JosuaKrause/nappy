@@ -36,6 +36,44 @@ over the other. It read well, and it is against the words above.
 | `two-cars-crashed-and-their-drivers-argue-close-street-{across,up}.webp` | Three times as large |
 | `two-cars-crashed-and-their-drivers-argue-moving-street-{across,up}.webp` | The argument and the steam, 9.8 seconds and round again |
 
+## The works fence
+
+How can it be explained: the street's stones are being laid anew. Steel mesh panels on concrete feet run from wall to wall on both sides of the
+works, with orange banners and the round sign that nobody goes on. Between them, from one wall to the other: new stones laid up to a stretched
+line, more on two pallets, a plate compactor, a mallet and a level; the bed of sand drawn off along two pipes; the old bed laid bare, a heap of
+sand with a shovel in it and a wheelbarrow. The new stones are the street's own, a little fresher.
+
+- **It stands on a pedestrian street alone**, as today. The one that runs across lies along the southern shore, with houses above and the quay's
+  rail below, so there it ends at the rail and goes under no roof. The rail and its lanterns are still drawn the old way, so that picture is
+  cut off above them.
+- **Seen from its end, on a street running across, the mesh is a line**; the works between the two rows are what shuts the way, and the sign is
+  turned toward her.
+- **Room for a crew**: the bed of sand is left clear, 92 by 64 pixels on a street running up and 100 by 77 on one running across. No people are
+  modelled here ("randomly with and without crew", inbox #2736 in amber-marten).
+
+Its ground along the street is 93 pixels deep on a street running up and 144 on one running across; today's body is 48.
+
+## The crane
+
+How can it be explained: a truck crane lifts a new water tank up the front of the house above, onto its roof. It stands on its four feet in
+the road; the beams for the tank's new stand lie on the upper sidewalk, the crane's spare weights and timber on the lower one, on under the roof.
+It stands behind the barriers and the sign of a shut street, those of pull request #2762.
+
+- **On a street running across alone**, as today: on one running up, the arm would lie over the street's own length.
+- **The arm is seen whole**: its head is 253 pixels above the middle of the street, in view from the barrier on the upper sidewalk. From the
+  lower one the tank is out of view, and the truck and the foot of the arm are seen. It hides nobody, being inside the barriers and over the house.
+- **It is no longer seen from the next street up**, as today's tower is (its top is 328 above the middle). That needs an arm that leaves her view
+  in the street itself. Open to the player's word.
+
+Its ground is 235 pixels along the street, wall to wall. It is a kind of closure, so the barriers shut the street.
+
+| Picture | What it shows |
+|---|---|
+| `fence-round-new-paving-street-{across,up}.webp`, `crane-lifts-a-water-tank-street-across.webp` | Her before it, as large as on the screen |
+| `fence-round-new-paving-close-street-{across,up}.webp`, `crane-lifts-a-water-tank-close-street-across.webp` | Three times as large |
+
+`pictures/` has each at the game's size, its long shadow as a mask, and in `things.json` the middle of the street on both and the ground covered.
+
 ## Make it again
 
 From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. Made on main at

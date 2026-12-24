@@ -24,7 +24,7 @@ PLACES = {
 CLOSE = {
     ("crash", "across"): ("across-upper", (540, 230, 1060, 690)),
     ("crash", "up"): ("up-from-above", (540, 270, 1100, 650)),
-    ("works_fence", "across"): ("across-lower", (560, 40, 1060, 560)),
+    ("works_fence", "across"): ("across-upper", (580, 230, 1060, 600)),
     ("works_fence", "up"): ("up", (240, 60, 860, 460)),
     ("crane", "across"): ("across-upper", (560, 0, 1280, 620)),
 }
@@ -36,11 +36,16 @@ def font(size):
     return ImageFont.truetype(str(found[0]), size) if found else ImageFont.load_default(size)
 
 
+# A capture that is cut off below: there the quay's rail and lantern begin, which are still drawn the old way.
+ENDS = {("works_fence", "across"): 600}
+
+
 def side_by_side(shots, thing, way, out):
     """She before the thing at each place, the whole screen."""
-    pictures = [(says, Image.open(shots / f"{thing}-{place}.png").convert("RGB")) for place, says in PLACES[way].items()]
+    pictures = [(says, Image.open(shots / f"{thing}-{place}.png").convert("RGB")) for place, says in PLACES[way].items() if (shots / f"{thing}-{place}.png").exists()]
     gap, head = 10, 26
     wide, high = pictures[0][1].size
+    high = ENDS.get((thing, way), high)
     sheet = Image.new("RGB", (len(pictures) * (wide + gap) - gap, high + head), PAGE)
     draw = ImageDraw.Draw(sheet)
     for n, (says, picture) in enumerate(pictures):
@@ -57,7 +62,7 @@ def main():
     options = parser.parse_args()
     for thing in options.only or NAMES:
         for way, places in PLACES.items():
-            if not all((options.shots / f"{thing}-{place}.png").exists() for place in places):
+            if not any((options.shots / f"{thing}-{place}.png").exists() for place in places):
                 continue
             side_by_side(options.shots, thing, way, options.out)
             place, box = CLOSE[thing, way]
