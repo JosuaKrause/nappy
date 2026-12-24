@@ -14,7 +14,7 @@ The transferred artwork covers both parents' carrying animation frames, five aut
 supplying eight directions through explicit east/west mirroring. The garbage
 sack, sack pile and five litter decals also use registered PNGs. The ground
 of the streets, alleys, squares, courtyards, her steps and the parks' paths is a family rendered from models
-(`art/illustrated/ground/`, `docs/GRAPHICS.md`, "The modelled ground"); the sand, the grass, the forest, the spoiled ground and the
+(`art/illustrated/ground/`, `docs/GRAPHICS.md`, "The modelled ground"); the grass, the forest, the spoiled ground and the
 land round the city are under `art/tiles/`, with registered PNGs but for the sea wall.
 Trees, the overhead bollard cap and the ground tree bed have comic transfers. The rooftop water
 tank, HVAC units, skylights, vents, service bulkhead, pipe manifold and mounted duct run are a

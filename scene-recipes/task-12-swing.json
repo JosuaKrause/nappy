@@ -169,7 +169,6 @@
     ],
     "trees": [[59,148],[63,145]],
     "props": [
-      {"kind":"playground_frame","at":[1616,5384],"variant":70,"scale":1},
       {"kind":"tree","at":[1627.36,5403.85],"variant":3709591609,"scale":1.2426},
       {"kind":"tree","at":[1533.29,5330.9],"variant":2996779955,"scale":1.0016},
       {"kind":"sack","at":[2256,4976],"variant":0,"scale":1},

@@ -1,6 +1,7 @@
 extends RefCounted
 ## How a playground is laid out (`Playground`): which pieces stand on a ground of a given size, and that she gets between
-## them. Its ground is a plain rectangle, so there is nothing to mock.
+## them, that the floor is open where a way in leads, and where the children are. Its ground is a plain rectangle, so there is
+## nothing to mock.
 
 const HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
 
@@ -9,6 +10,8 @@ func run(t: TestRunner) -> void:
 	_test_every_piece_stands_on_the_ground(t)
 	_test_she_gets_between_any_two_pieces(t)
 	_test_a_mat_lies_at_the_slides_end_alone(t)
+	_test_the_floor_is_open_where_a_way_in_leads(t)
+	_test_the_children_are_in_the_sand_or_beside_the_swings(t)
 
 func _of(size: Vector2) -> Playground:
 	return Playground.new(Rect2(Vector2(1000.0, 2000.0), size))
@@ -44,3 +47,41 @@ func _test_a_mat_lies_at_the_slides_end_alone(t: TestRunner) -> void:
 	for piece in large.pieces():
 		t.check(not piece.foot().has_point(mat), "and not under the %s" % piece.thing())
 	t.check(not _of(Vector2(96.0, 96.0)).mat().is_finite(), "the swings alone have no mat")
+
+## From the middle of a way in she walks straight on to the other side of the floor, or as far as a piece of a small one stands
+## from its edge, past every piece.
+func _test_the_floor_is_open_where_a_way_in_leads(t: TestRunner) -> void:
+	for size: Vector2 in [Vector2(256.0, 192.0), Vector2(272.0, 204.0), Vector2(96.0, 96.0)]:
+		var ground := Rect2(Vector2(1000.0, 2000.0), size)
+		var there := _of(size)
+		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var at := there.open_at(side)
+			var up := side.x == 0
+			var walked := Rect2(Vector2(at, ground.position.y) if up else Vector2(ground.position.x, at), Vector2.ZERO).grow(HER_WAY * 0.5)
+			var across := there.pieces().size() > 1 and not up
+			walked = walked.merge(Rect2(walked.position + (Vector2(ground.size.x, 0.0) if across else Vector2.ZERO), walked.size))
+			if up and side == Vector2i.DOWN:
+				walked.position.y = ground.end.y - HER_WAY * 0.5
+			for piece in there.pieces():
+				t.check(not piece.foot().intersects(walked), "a way in from %s on %s leads past the %s" % [side, size, piece.thing()])
+
+## Every pixel of what a kneeling child digs, whichever way it plays, is on the sand of the sandbox inside its planks; and a child
+## by the swings is on the floor and off the ground they cover.
+func _test_the_children_are_in_the_sand_or_beside_the_swings(t: TestRunner) -> void:
+	var planks := 3.0
+	for size: Vector2 in [Vector2(256.0, 192.0), Vector2(96.0, 96.0)]:
+		var there := _of(size)
+		var last := there.pieces()[-1]
+		t.check(there.children().size() >= 2, "two children or more have a place on %s" % size)
+		for spot in there.children():
+			t.check(spot.is_on_foot() == (last.thing() == &"swing"), "a child kneels where there is sand and nowhere else")
+			if spot.is_on_foot():
+				t.check(Rect2(Vector2(1000.0, 2000.0), size).has_point(spot.at()) and not last.foot().has_point(spot.at()),
+						"and stands beside the swings")
+				continue
+			for play in ParkPersonClock.PLAYS:
+				var picture := Image.load_from_file(ProjectSettings.globalize_path(
+						"res://art/illustrated/park-people/child_%s_%s_left.png" % [spot.way(), play]))
+				var digs := Rect2(picture.get_used_rect())
+				digs.position += spot.at() - (ParkPersonLook.GROUND[ParkPeople.Pose.CHILD] as Vector2)
+				t.check(digs.has_area() and last.foot().grow(-planks).encloses(digs), "what it digs %s to the %s is sand" % [play, spot.way()])

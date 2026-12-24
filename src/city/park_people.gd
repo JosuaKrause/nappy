@@ -1,8 +1,8 @@
 class_name ParkPeople
 extends RefCounted
 ## **Where a park's people are, and who they are**: about half of the grown-ups sit on its benches and the others stand where
-## there is a reason to, a parent at the sand, two talking beside a path, somebody alone at the open place, and children play in
-## the sand, so a park has people in it as everywhere else in the city does (inbox #2077 in dappled-otter: "when starting the
+## there is a reason to, a parent at the playground, two talking beside a path, somebody alone at the open place, and children play
+## in the sandbox or by the swings, so a park has people in it as everywhere else in the city does (inbox #2077 in dappled-otter: "when starting the
 ## park should have people around as anywhere else"). Placed from the *city* seed, as the park's benches and trees are, so a
 ## retried day stands the same people where they stood, and so does every morning on which the same things stand in the park.
 ## Where a day's animals keep some ground, somebody is placed elsewhere, or a bench there stays empty.
@@ -13,14 +13,14 @@ extends RefCounted
 ##
 ## **Checked before it is accepted, never thinned out afterwards**: somebody stands only where the room
 ## they keep (`ROOM_FOR`) is clear of every picture already standing in the park (`ParkFurniture.pictures()`) and of everybody
-## else's room, on the park's grass off its paths; a child kneels on the playground's sand. A spot that fails is rolled again,
+## else's room, on the park's grass off its paths; a child is where the playground has a place for one (`Playground.children()`). A spot that fails is rolled again,
 ## a bounded number of times, and a park with too few reasons to stand holds fewer.
 ##
 ## Pure: handed the map and the block, it answers where each figure is, with no node and no scene, so a suite asks it of a
 ## generated map.
 
-## The three ways one of the park's people is drawn: seated on a bench, standing, a child at play.
-enum Pose { SITTING, STANDING, CHILD }
+## The ways one of the park's people is drawn: seated on a bench, standing, a child kneeling in the sand, a child on foot.
+enum Pose { SITTING, STANDING, CHILD, CHILD_ON_FOOT }
 
 ## **Grown-ups per block's worth of a park's open ground**: three for every block's area of tiles
 ## (10 by 12), the unit the park's trees are counted in (`ParkTrees`). A four-block calm zone's
@@ -30,16 +30,14 @@ enum Pose { SITTING, STANDING, CHILD }
 const ADULTS_PER_BLOCK := 3
 ## Of the grown-ups, the share seated on a bench; the rest stand.
 const SITTING_SHARE := 0.5
-## Children at a playground: this many, and one more on half the parks.
+## Children at a playground: this many, and one more on half of those with room for a third.
 const CHILDREN := 2
-## The most who stand alone, and the parents at the sand of a larger park; a park of one block has one.
+## The most who stand alone, and the parents at the playground of a larger park; a park of one block has one.
 const ALONE := 2
 const PARENTS := 2
-## How far beside a path, the open place or the sand somebody stands, and how far apart two who talk are.
+## How far beside a path, the open place or the playground somebody stands, and how far apart two who talk are.
 const BESIDE := Vector2(8.0, 14.0)
 const BETWEEN_TWO := 22.0
-## How far a child's feet stand in from the playground's own edge.
-const SAND_INSET := 6.0
 ## The room a figure's picture keeps from every other picture in the park, in px each way, so no
 ## two read as one shape.
 const ROOM := 4.0
@@ -54,7 +52,8 @@ const TRIES_BESIDE := 60
 ## bench's (`ParkSeat.drawn()`).
 const ROOM_FOR := {
 	Pose.STANDING: Vector2(18.0, 38.0),
-	Pose.CHILD: Vector2(14.0, 26.0),
+	Pose.CHILD: Playground.CHILDS_ROOM,
+	Pose.CHILD_ON_FOOT: Playground.CHILDS_ROOM,
 }
 
 ## One figure: where they are placed, their coat, who they are and the way they face, and the number their
@@ -109,7 +108,7 @@ class _Stood extends RefCounted:
 		way = facing
 
 ## **The people of the park on `block`**, carved as `layout` on `map`, clear of what stands there and of `kept_clear`, the
-## ground the day's animals keep: the grown-ups first, then the children on the playground's sand where it has one. The same
+## ground the day's animals keep: the grown-ups first, then the children at its playground where it has one. The same
 ## answer for the same city every time it is asked.
 ##
 ## **Who they are moves nobody**: it is worked out from the place, after it is found and on no stream of the city's.
@@ -135,7 +134,7 @@ static func placed(map: CityMap, block: Vector2i, layout: BlockLayout, kept_clea
 		found.append(Placed.new(spots[number], _coat(rng), ParkPersonLook.new(stood[number].pose, dealt[number],
 				stood[number].way), _roll_of(map, spots[number])))
 	if layout.has_playground():
-		found.append_array(_at_play(rng, map, block, map.tile_rect_to_world(layout.playground_rect()), taken))
+		found.append_array(_at_play(rng, map, block, furniture.playground(), kept_clear))
 	return found
 
 ## Who sits: `many` at the most, each on a bench of their own, drawn on `rng`; nobody where the day's animals are.
@@ -149,13 +148,13 @@ static func _seated(rng: RandomNumberGenerator, benches: Array[ParkFurniture.Ben
 		found.append(_Stood.new(bench.at(), Pose.SITTING, bench.way()))
 	return found
 
-## Stands grown-ups into `stood` until there are `adults`, each with a reason to be there: at the sand, talking in pairs beside a
+## Stands grown-ups into `stood` until there are `adults`, each with a reason to be there: at the playground, talking in pairs beside a
 ## path, and at most `ALONE` at the open place. Their room goes into `taken`.
 static func _stand_the_others(rng: RandomNumberGenerator, park: ParkLayout, adults: int, lots: float, taken: Array[Rect2],
 		stood: Array[_Stood]) -> void:
-	var sand: Array[Rect2] = []
-	if park.sand().has_area():
-		sand.append(park.sand_ground())
+	var playground: Array[Rect2] = []
+	if park.playground().has_area():
+		playground.append(park.play_ground())
 	var runs: Array[Rect2] = []
 	for way in park.paths().runs():
 		runs.append_array(way.straights())
@@ -166,7 +165,7 @@ static func _stand_the_others(rng: RandomNumberGenerator, park: ParkLayout, adul
 	var parents := PARENTS if lots > 1.5 else 1
 	for _parent in parents:
 		if stood.size() < adults:
-			_stand_beside(rng, park, sand, 1, taken, stood)
+			_stand_beside(rng, park, playground, 1, taken, stood)
 	while stood.size() + 2 <= adults and _stand_beside(rng, park, runs, 2, taken, stood):
 		pass
 	for _one in ALONE:
@@ -214,32 +213,22 @@ static func _may_stand(park: ParkLayout, at: Vector2, taken: Array[Rect2]) -> bo
 	return park.lawn().encloses(room.merge(feet)) and park.is_clear(feet) \
 			and not _crowds(room, taken)
 
-## The children on the playground's `whole_sand`, in its northern half, so that the way to the swing is free.
-static func _at_play(rng: RandomNumberGenerator, map: CityMap, block: Vector2i, whole_sand: Rect2, taken: Array[Rect2]) -> Array[Placed]:
+## The children at `playground`, each at a place of its own but those where the day's animals are (`kept_clear`).
+static func _at_play(rng: RandomNumberGenerator, map: CityMap, block: Vector2i, playground: Playground,
+		kept_clear: Array[Rect2]) -> Array[Placed]:
 	var found: Array[Placed] = []
-	var sand := whole_sand.grow(-SAND_INSET)
 	var children := CHILDREN + rng.randi_range(0, 1)
+	var there: Array[Playground.Spot] = []
 	var spots: Array[Vector2] = []
-	var coats: Array[Color] = []
-	var tries := 0
-	while spots.size() < children and tries < children * TRIES:
-		tries += 1
-		var at := Vector2(rng.randf_range(sand.position.x, sand.end.x), rng.randf_range(sand.position.y, sand.get_center().y))
-		var coat := _coat(rng)
-		var rect := _room_at(Pose.CHILD, at)
-		if _crowds(rect, taken):
-			continue
-		taken.append(rect)
-		spots.append(at)
-		coats.append(coat)
-	# The way each child faces waits for all of them to be placed, so that nobody's sand is under another.
+	for spot in playground.children():
+		if there.size() < children and not _crowds(spot.room(), kept_clear):
+			there.append(spot)
+			spots.append(spot.at())
 	var dealt := _dealt(spots, ParkPersonLook.CHILDREN, _first_dealt(map, block))
-	for number in spots.size():
+	for number in there.size():
 		var roll := _roll_of(map, spots[number])
-		var way := _way_to_play(spots[number], roll, whole_sand, taken)
-		var play_ground: Rect2 = ParkPersonLook.PLAY_GROUND[way]
-		taken.append(Rect2(spots[number] + play_ground.position, play_ground.size))
-		found.append(Placed.new(spots[number], coats[number], ParkPersonLook.new(Pose.CHILD, dealt[number], way,
+		found.append(Placed.new(spots[number], _coat(rng), ParkPersonLook.new(
+				Pose.CHILD_ON_FOOT if there[number].is_on_foot() else Pose.CHILD, dealt[number], there[number].way(),
 				ParkPersonClock.PLAYS[absi(roll / 8) % ParkPersonClock.PLAYS.size()]), roll))
 	return found
 
@@ -296,24 +285,6 @@ static func _first_dealt(map: CityMap, block: Vector2i) -> int:
 ## The number everything of one person's own is drawn from: the run's city and the place they are in.
 static func _roll_of(map: CityMap, at: Vector2) -> int:
 	return hash("park_person:%d:%s" % [map.city_seed(), at])
-
-## The way a child at `at` faces: the first from the child's own `roll` on whose play (`PLAY_GROUND`) lies
-## wholly on the `sand` and under nothing of `taken`, or the first that lies on the sand, or simply the first.
-static func _way_to_play(at: Vector2, roll: int, sand: Rect2, taken: Array[Rect2]) -> StringName:
-	var ways := ParkPersonLook.WAYS
-	var on_the_sand := &""
-	for turn in ways.size():
-		var way := ways[(absi(roll) + turn) % ways.size()]
-		var ground: Rect2 = ParkPersonLook.PLAY_GROUND[way]
-		var there := Rect2(at + ground.position, ground.size)
-		if not sand.encloses(there):
-			continue
-		if on_the_sand == &"":
-			on_the_sand = way
-		var own := _room_at(Pose.CHILD, at)
-		if taken.all(func(other: Rect2) -> bool: return other == own or not there.intersects(other)):
-			return way
-	return on_the_sand if on_the_sand != &"" else ways[absi(roll) % ways.size()]
 
 ## One of the crowd's own coats, rolled on `rng`.
 static func _coat(rng: RandomNumberGenerator) -> Color:

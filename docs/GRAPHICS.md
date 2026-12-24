@@ -44,10 +44,9 @@ squashed oval per wheel pair (`GroundShape.paired_shadow_ovals()` and the same o
 the police car),
 the nearer pair on the bottom of its picture, so its shadow lies under its tyres and never above
 its roof; the riot van and the moving van, whose ground shapes are the scene round them, lay theirs
-under a body read off the length their side picture is drawn. The playground swing frame casts one
-oval under each of its two A-frames the same way (`Prop.shadow_outlines()`). Every shadow that is a level
+under a body read off the length their side picture is drawn. Every shadow that is a level
 oval, a point's or a wheel pair's, is a picture: hers, the pram's,
-the props' (trees, the swing frame, a post, sacks), the
+the props' (trees, a post, sacks), the
 cause of a closure lying across the screen and the events' (a figure drawn by hand, the dog a walker
 leads, a guard, a bird, a vehicle's wheel pairs). The atlas bake draws one circle onto the `shadows` page
 (`GroundShape.shadow_oval_image()`) and each oval is that circle drawn into the oval's own
@@ -171,10 +170,10 @@ shows the water beside the earlier one, and
 | `art/buildings/power_station_{wall,base,clerestory,clerestory_lit,door,stack,yard}.svg` | `src/city/building.gd` draws the city's one power station (`CityMap.power_station_blocks()`, dressed by `City._dress_the_power_station`) as two parts. The hall covers the door's block and the street the mass was built across: in place of the ordinary wall, windows and ground floor, its facade is `power_station_wall.svg` steel cladding cells over a `power_station_base.svg` ground course (hazard-striped band on a concrete plinth), with a `power_station_clerestory.svg` (32×64, top-left at the top wall row's cell) tall unlit window per column filling the top two wall rows — its own colours, never the variant's tint. On the last night, while the city still has power, `power_station_clerestory_lit.svg` takes its place: the same frame registering exactly, with the wired glass dimly lit from inside, brightest at the top and dullest at the grimy bottom pane, and the blackout puts the unlit band back (`Building._clerestory_texture()`); the roof is the ordinary roof tiles. `power_station_door.svg` (64×64, ground anchor (32, 64), two facade columns) as an overlay on the ground line over `CityMap.power_station_door_tiles()`, and two `power_station_stack.svg` (32×192, anchor (16, 192) at the plinth's foot) standing on its roof and rising past the lot's north edge. Each stack is its own `Building.StationStack` standing on the station at that foot, and sorts with it, so it stands in front of her wherever she walks behind it, north of the station (`docs/CITY.md`, "Rendering (2.5D)"). The other block is `power_station_yard.svg` (256×256, drawn with its bottom centre on the lot's south edge) in place of wall and roof — fenced gravel with transformers — over the roof picture in the gravel's own colour (`Palette.STATION_YARD_GRAVEL`), which carries the ground on to the edges of the block, 320 px a side, and mirrored when it lies west of the hall so its lines run toward it. The collision is the whole lot either way. |
 | `art/props/tree_{a,b}.svg` | `src/city/prop.gd` chooses a tree variant, scales it and may mirror it for forest, square, court and street trees; a park's own are `ParkThings.TREES`. Street-tree beds are drawn separately on the ground layer. |
 | `art/props/tree_pit.svg` | `src/city/city_decals.gd` draws this tile-sized bed centered beneath the street tree, below buildings and upright entities. `src/city/street_trees.gd` decides placement on the residential/commercial street-tree runs. `City.refresh_street_trees()` refreshes both layers; a pit a fallen tree took is hidden for the day. |
-| `art/props/{swing_frame,bollard}.svg` | `src/city/prop.gd` draws playground swing frames and perimeter bollards. |
+| `art/props/bollard.svg` | `src/city/prop.gd` draws perimeter bollards. |
 | `art/illustrated/park-people/`: `{sitter,stander,child}_{way}_{pose}_{coat,trim_{who}}.png`, `head_{way}_{who}_{open,shut,left,right}.png`, `child_{way}_{digs,smooths}_left.png`, and `places.json` beside them | `ParkPersonLook` (`src/city/park_person_look.gd`), held by each of a park's people (`src/city/park_figure.gd`), placed by `ParkPeople` and stood by `City.people_the_parks()`, and by a child walking out of a closed park (`src/resistance/park_leaver.gd`). One canvas and one ground point for each kind: who sits 18×33 at (9, 22), who stands 22×35 at (11, 30), a child at play 30×22 at (15, 12) and on foot 16×21 at (8, 17), a head 16×18 at its middle (8, 7), the bench 32×31 at (16, 25). See "The park's people" below. |
 | `art/illustrated/park-benches/`: `bench_{way}.png`, `bench_{way}_before.png`, `sitter_{way}_{pose}{,_in}_coat.png`, `sitter_{way}_{pose}_trim_{who}.png`, `head_north_{who}_{open,left,right}.png`, and `places.json` beside them | `ParkKit` (`src/city/park_kit.gd`), drawn by `ParkThing` while nobody sits there and by `ParkPersonLook` with who does: the park bench from four sides, 48px long, and who sits on it from three, on a page of their own that the city takes (`park`). One canvas and one ground point, under the middle of the bench, for each kind: the bench 50×49 at (25, 34), who sits 42×30 at (21, 24), a shadow 60×42 at (36, 15). See "The park's people" below. |
-| `art/illustrated/park-things/*.png` and `places.json` beside them | `ParkThings` (`src/city/park_things.gd`), of which the game draws the trees, the small fountain with its water, the statue, the two flower beds and the lamp (`ParkThing`) and nothing else yet: the hedge in two heights, its gatepost, the park lamp dark, lit and its glass alone, two flower beds, two fountains and their moving water, the statue, swings, slide, seesaw, sandbox, six trees and the grate one stands in on paved ground, the pond with its ripples and reeds, and the gravel of a wide round and of a way in. On the page `park`, which the city takes; their shadows are `art/illustrated/long-shadows/in_park_*.png`. See "The things of a park" below. |
+| `art/illustrated/park-things/*.png` and `places.json` beside them | `ParkThings` (`src/city/park_things.gd`), of which the game draws the trees, the small fountain with its water, the statue, the two flower beds, the lamp and the playground's swings, slide, seesaw and sandbox (`ParkThing`) and nothing else yet: the hedge in two heights, its gatepost, the park lamp dark, lit and its glass alone, two flower beds, two fountains and their moving water, the statue, swings, slide, seesaw, sandbox, six trees and the grate one stands in on paved ground, the pond with its ripples and reeds, and the gravel of a wide round and of a way in. On the page `park`, which the city takes; their shadows are `art/illustrated/long-shadows/in_park_*.png`. See "The things of a park" below. |
 | `art/props/{statue,fountain}.svg` | `src/city/prop.gd` draws one at the centre of every quiet square (`Prop.Kind.STATUE`/`FOUNTAIN`, which of the two from the block's layout, dressed by `City._dress_block()`). 60×98 and 60×76, each in the city's 2.5D projection, the ground seen from above and an upright face rising from its footprint: drawn on its base's ground circle, 26px in radius round the square's centre (`Prop.MONUMENT_FOOTING_RADIUS`), which is the circle its body is, with the picture's bottom edge 2px below that circle's south point, so it is not bottom-centre anchored. The prop stands at the circle's centre, so it sorts against her at the middle of its base. The statue is a green bronze figure with one arm raised, on a square stone pedestal with a plaque on its south face, on two round stone steps; the fountain a round stone basin of water with a column carrying a small bowl whose jet falls back into it. Both are in the civic portico's stone, lit from the west, and each draws its own shadow round its base and casts no `GroundShadow`. |
 | `art/props/litter_{apple,newspaper,cup,bag,can}.svg` | `src/city/litter.gd` (`Litter.placed()`, a pure function of `CityMap` and the day) rolls one decal per qualifying pavement, alley or square tile from `Tuning.degradation_for(day)`; `src/city/city_decals.gd` (`CityDecals`, the scene's `Decals` node, between `Ground` and `Buildings`) draws every one flat, with no body, field or y-sort. |
 | `art/props/garbage_sack.svg`/`garbage_sacks_pile.svg` | `src/city/garbage_sacks.gd` (`GarbageSacks.placed()`, a pure function of `CityMap` and the day) rolls a sack in alleys from `Tuning.DEGRADATION_FIRST_DAY` and beside building fronts a couple of days later; `src/city/city.gd` (`_place_garbage_sacks()`) adds each as a `Prop` (`Kind.SACK`/`SACK_PILE`) with a `GroundShape` for its shadow and no body. |
@@ -574,8 +573,8 @@ modelled pedestrian and from a child modelled beside it: `art/illustrated/park-p
 with no SVG. Four grown-ups (`ParkPersonLook.GROWN_UPS`: short brown hair, short gray hair, long hair, black
 curls) and two children (`CHILDREN`: short fair hair, brown pigtails), dealt in each park once the
 places are found (`ParkPeople`), so that the person of their kind nearest to anybody is never their own double and
-everybody is there once before anybody is there twice. A double further off is possible: a third child on a
-playground, which about two playgrounds in five have, looks like one of the other two
+everybody is there once before anybody is there twice. A double further off is possible: a third child in a
+sandbox, which half of them have, looks like one of the other two
 (`tests/probes/park_people_places.gd` counts them over thirty cities). None wears glasses, so that a blink shows.
 
 - **A person is three pictures, one over the other**: the coat in grays, the same for everybody and tinted
@@ -589,8 +588,9 @@ playground, which about two playgrounds in five have, looks like one of the othe
 - **It is drawn anew only when something of it changes, and only on the screen** (`DrawnView`): away from it
   a person keeps their time, and is run on to now on the first frame back in the view's margin.
 - **Who sits faces as their bench does, any of the four ways; who stands and who plays faces south, east or west.** Nobody
-  who stands shows their back, so there is no picture of it. None is mirrored. A child's play lies on the
-  playground's sand (`ParkPersonLook.PLAY_GROUND`).
+  who stands shows their back, so there is no picture of it. None is mirrored. A child kneels
+  in the sand of a sandbox, where all that it digs lies inside the planks, or stands on both feet beside the swings of a small
+  playground, where there is no sand (`Playground.children()`).
 - **The bench stays when the person gets up**; so do a child's pail and dug sand.
 - **On day 12 the cordon walks the swing park's people out**: a child on their own feet, in two steps and a stand from
   four sides, with the head they played with; a grown-up as the crowd's walker (`WalkerFigure`) in their own coat.
@@ -613,7 +613,7 @@ The benches from four sides are `benches.py`'s, in
 
 ### The things of a park
 
-`ParkThings` names each picture and holds its ground point; the parks' trees, the small fountain, the statue, the beds and the lamp are drawn from it (`ParkThing`), and nothing in the game draws the rest yet; a park's trash can is the streets' nearly empty one (`ParkBin`). All are rendered from models at
+`ParkThings` names each picture and holds its ground point; the parks' trees, the small fountain, the statue, the beds, the lamp and the playground's pieces are drawn from it (`ParkThing`), and nothing in the game draws the rest yet; a park's trash can is the streets' nearly empty one (`ParkBin`). All are rendered from models at
 25px a metre, a direct PNG family with no SVG.
 
 - **The hedge fills its tile**, 32px deep and as long as the tile is, 1.2m high, or 60cm round a square. A piece is asked for by
@@ -628,7 +628,7 @@ The benches from four sides are `benches.py`'s, in
   it can be laid over the lamp in its own color at dusk.
 - **A way in** is a strip of gravel from gatepost to gatepost, with a row of dark setts on the sidewalk's edge, in parts that fill a
   gap of any length: an end for each post, a middle that repeats and is cut, and the path that leaves it.
-- **The bin** is the streets' (`art/illustrated/street-fixtures/`), and the sand is the ground's.
+- **The bin** is the streets' (`art/illustrated/street-fixtures/`).
 
 `tools/render-models.sh park-things` makes them; the models and the sheets are in
 [their record](evidence/sandy-penguin-the-parks-things-as-pictures-2026-12-22/README.md).
@@ -939,12 +939,14 @@ the logo flattened onto opaque white; the rounded slate icon plate remains part 
 
 **A playground's floor** is of the same family and lies in a park as the paths do: soft rubber, as playgrounds have it, inside a
 band of concrete level with it. `Playground` (`src/city/playground.gd`) says which pieces a ground of its size has, where they
-stand, and where a light mat (`play_mat`) lies at the slide's end; no mat lies under the swings. There are two floors, poured rubber
+stand, where children may be, where the floor is open for the gravel that leads there, and where a light mat (`play_mat`) lies at
+the slide's end; no mat lies under the swings. There are two floors, poured rubber
 in one color (`play_poured`) and square rubber tiles (`play_tiles` with a few `play_tile_light`), and a park has one or the other by
 the city's seed, half of them each (`GroundTiles.play_floor_of()`). A rubber tile is 16 px wide and a third of a tile of the game
 deep. The floor begins at the playground's own corner. `make_play.py` in
 [its folder](evidence/minty-ibis-the-playground-floor-2026-12-23/README.md) renders it, `make_swing.py` there the swings, and `make_sandbox.py` the
-sandbox of 80 by 64 px, whose front plank is a picture of its own (`sandbox_front`) that lies over the children in it.
+sandbox of 80 by 64 px. The sandbox is two `ParkThing`s, the box sorted by its far edge and its front plank (`sandbox_front`) by its
+near one, so that the children in it are drawn between them.
 
 ## PNG replacements
 
@@ -1032,8 +1034,9 @@ and the part of a curb that takes the yellow of her route.
   from all four in a larger one. The round place is the smallest of the three sizes (92 by 64 px) unless the lawn is over
   500 px both ways, where the largest that finds room is taken. A path swings aside in one of the long curves
   (`ParkPaths.CURVES`) where there is room for it and runs straight where there is not, two pictures of each for a path up
-  the screen and two for one across; it turns no corner. The playground's sand lies just past the round place, one whole
-  side of it on the edge of a path. Where all of it lies is worked out once, when the city is made (`ParkLayout`, which
+  the screen and two for one across; it turns no corner. The playground lies just past the round place, one whole
+  side of it along a path with 18 px of grass between them, where a lamp stands, and a short length of the same gravel leads across
+  the grass to its floor. Where all of it lies is worked out once, when the city is made (`ParkLayout`, which
   `CityMap.park_layout()` hands to the ground's drawing); a lawn with no room for it has plain grass. `make_paths.py` in the
   same folder renders the straight lengths, the curves and the round places.
 

@@ -1083,10 +1083,10 @@ static func _build_block(map: CityMap, block: Vector2i, purpose: GameEnums.Block
 		# Only a park has a playground: a forest with a swing frame in it is a park, and a
 		# quiet square with one is not quiet.
 		if purpose == GameEnums.BlockPurpose.PARK:
-			# Where the sand lies is the park's own rule to say, beside a path (`ParkLayout`). The two numbers are drawn from
+			# Where the playground lies is the park's own rule to say, beside a path (`ParkLayout`). The two numbers are drawn from
 			# the city's stream all the same, so that every block carved after this one is what it would be without them.
-			_inset_rect(lot, ParkLayout.SAND, rng)
-			layout.carve_playground(map.park_layout(block).sand())
+			_inset_rect(lot, ParkLayout.SMALL, rng)
+			layout.carve_playground(map.park_layout(block).playground())
 			map.fill_rect(layout.playground_rect(), GameEnums.TileType.PLAYGROUND)
 		if purpose == GameEnums.BlockPurpose.QUIET_SQUARE:
 			_raise_the_monument(map, block, lot, layout)

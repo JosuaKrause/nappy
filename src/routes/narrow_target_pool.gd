@@ -19,7 +19,7 @@ extends RefCounted
 ##   names `is_held_at` as the other half) — so the filter here is what keeps such a door out.
 ## - **`PARK_SWING`**: the swing of the one park the city chose for the task
 ##   (`CityGenerator.swing_park()`), which is forced open on the task's day whatever its arc has
-##   reached (`CityState.purpose_of()`), at the point `City._dress_block()` draws the frame
+##   reached (`CityState.purpose_of()`), at the point `ParkFurniture` stands the swings
 ##   (`CityMap.swing_position()`). Empty while that park is not open — on any other day, or once
 ##   she has taken it.
 ## - **`STATION_DOOR`**: the pavement tiles in front of the power station's front door

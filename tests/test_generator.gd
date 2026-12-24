@@ -362,9 +362,9 @@ func _test_buildings_tile_the_blocks(t: TestRunner) -> void:
 		t.check(stray == 0, "seed %d: no building sits on a walkable tile (%d did)" % [_seed(i), stray])
 
 ## **Every park is laid out, its playground beside a path and nothing on one** (inbox #2672 in round-heron): each has an open
-## place its ways run to, sand that borders on one of them with a whole side and that no path runs under
+## place its ways run to, a playground that lies along one of them with a whole side and that no path runs under
 ## (`tests/test_park_layout.gd`, `faults()`), lying on the park's own tiles off its edge, and three benches at the
-## least, two on the fixture's blocks of eight by eight, whose sand and paths leave no ground for a third (where they and the trees may stand is `tests/test_park_furniture.gd`'s). The objects the map hands out are one and the
+## least, two on the fixture's blocks of eight by eight, whose playground and paths leave no ground for a third (where they and the trees may stand is `tests/test_park_furniture.gd`'s). The objects the map hands out are one and the
 ## same each time.
 func _test_every_park_is_laid_out(t: TestRunner) -> void:
 	var fewest := 3 if minf(_lattice.block_size().x, _lattice.block_size().y) >= LEAST_BLOCK_FOR_THREE_BENCHES else 2
@@ -380,8 +380,8 @@ func _test_every_park_is_laid_out(t: TestRunner) -> void:
 			var park := map.park_layout(block)
 			var why := ParkLayoutSuite.faults(park, map.tile_rect_to_world(layout.open_ground()),
 					map.tile_rect_to_world(layout.playground_rect()))
-			if park.sand() != layout.playground_rect() or not layout.open_ground().grow(-1).encloses(park.sand()):
-				why.append("its sand is not the one laid")
+			if park.playground() != layout.playground_rect() or not layout.open_ground().grow(-1).encloses(park.playground()):
+				why.append("its playground is not the one laid")
 			if map.park_layout(block) != park:
 				why.append("laid out twice")
 			var things := map.park_furniture(block)

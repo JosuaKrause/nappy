@@ -1,6 +1,6 @@
 class_name ParkFurniture
 extends RefCounted
-## **What stands in one park, and where**: its middle, its benches, its trash cans, flower beds,
+## **What stands in one park, and where**: its playground's pieces, its middle, its benches, its trash cans, flower beds,
 ## lamps and trees, each where it has a reason to stand by the paths
 ## *(inbox #2672 in round-heron: "park benches and playgrounds should go next to paths", "right now everything is just
 ## randomly placed")*. Worked out once, when it is made, from how the park is laid out (`ParkLayout`) and a number drawn from
@@ -10,19 +10,20 @@ extends RefCounted
 ## **In this order, each step keeping off what the earlier ones laid.** A place that breaks a rule is not taken, and nothing is
 ## moved or thinned afterwards:
 ##
-## 1. What the layout has made room for in the middle of the open place (`ParkLayout.middle()`): a fountain, a statue, a round
-##    bed or nothing.
+## 1. The playground's pieces, each where the playground has it (`Playground.pieces()`), and what the layout has made room for in
+##    the middle of the open place (`ParkLayout.middle()`): a fountain, a statue, a round bed or nothing.
 ## 2. The open lawn, the largest round of grass: nothing stands on it.
-## 3. The benches, each on the edge of a path, of the open place or of the sand, and facing it (`ParkLayout.bench_spots()`):
-##    first those round a middle with something in it, then one for the playground, then those round an empty open place, then
+## 3. The benches, each on the edge of a path, of the open place or of the playground, and facing it (`ParkLayout.bench_spots()`):
+##    first those round a middle with something in it, then one for the playground and round a large one one more on every side
+##    with room, then those round an empty open place, then
 ##    along the paths.
-## 4. The lamps, beside a path and well apart: one inside each way in, one by the open place, and in a large park more all along.
+## 4. The lamps, beside a path and well apart: one by the way to the playground, one inside each way in, one by the open place, and in a large park more all along.
 ## 5. A trash can at the end of every second bench.
 ## 6. The flower beds, beside a path.
-## 7. The trees, in groups, by the edges before the middle. A crown hides nothing of a path, the sand, the open lawn or anything
+## 7. The trees, in groups, by the edges before the middle. A crown hides nothing of a path, the playground, the open lawn or anything
 ##    that stands before it in this list, and hangs over no more than the sidewalk beside the park.
 ##
-## **Her 28 px stay free past everything solid** (`_solids`): the middle, the benches, the trash cans and the beds. A trash can
+## **Her 28 px stay free past everything solid** (`_solids`): the playground's pieces, the middle, the benches, the trash cans and the beds. A trash can
 ## and its bench are one thing to walk round. A lamp and a tree stop nobody.
 ##
 ## Each kind has a stream of numbers of its own, so a change to the trees moves no bench.
@@ -43,10 +44,12 @@ const BETWEEN_BENCHES := 40.0
 ## The trash can's name among what stands here (`Standing.thing()`).
 const BIN := &"bin"
 ## How many orders of picking the benches are tried until a park has its fewest.
-const _BENCH_ORDERS := 12
+const _BENCH_ORDERS := 40
 ## How many of the benches may stand round the open place, in a park of one block and in a larger one.
 const _ROUND_THE_PLACE := 1
 const _ROUND_A_LARGE_PLACE := 4
+## How many benches a large playground has round it, on a side each.
+const _ROUND_A_LARGE_PLAYGROUND := 3
 ## How many benches stand round an open place with something in its middle, which come first.
 const _ROUND_A_MIDDLE := 2
 ## How far from the gravel a bed and a lamp stand, and a trash can from the end of its bench.
@@ -116,9 +119,10 @@ class Standing extends RefCounted:
 		var foot: Rect2 = ParkBin.FOOT if _thing == BIN else ParkThings.FEET[_thing]
 		return Rect2(_at + foot.position, foot.size)
 
-	## Whether it is too high for whoever chases her to run over: a fountain and a statue.
+	## Whether it is too high for whoever chases her to run over: a fountain, a statue and a slide. He runs between the swings'
+	## legs.
 	func stops_a_chaser() -> bool:
-		return _thing == &"fountain" or _thing == &"statue"
+		return _thing == &"fountain" or _thing == &"statue" or _thing == &"slide"
 
 	## The tiles of `grid` its foot covers, as what a day stands covers its own (`GroundShape.tiles_under()`); its foot is wider
 	## than deep.
@@ -197,6 +201,9 @@ var _open_lawn_at: Vector2
 var _open_lawn_reach := 0.0
 var _benches: Array[Bench] = []
 var _trees: Array[Planted] = []
+## The playground, null where the park has none, and its pieces.
+var _playground: Playground
+var _pieces: Array[Standing] = []
 ## What stands in the middle, null for nothing.
 var _middle: Standing = null
 var _bins: Array[Standing] = []
@@ -204,16 +211,25 @@ var _beds: Array[Standing] = []
 var _lamps: Array[Standing] = []
 ## Everything that stops her.
 var _solids: Array[Standing] = []
-## What everything placed later keeps off: the swing's picture, and the benches'.
+## What everything placed later keeps off: the pictures of the pieces, the middle and the benches,
+## and the room of the children at the playground.
 var _drawn: Array[Rect2] = []
 
 ## The things of the park laid out as `layout`, drawn from `number`; `lots` is how many blocks' worth of ground it has, and
-## `swing` what the swing frame is drawn over, empty where there is none.
-func _init(layout: ParkLayout, number: int, lots: float, swing: Rect2) -> void:
+## `playground` its playground, null where it has none.
+func _init(layout: ParkLayout, number: int, lots: float, playground: Playground) -> void:
 	_layout = layout
 	_lots = maxf(1.0, lots)
-	if swing.has_area():
-		_drawn.append(swing)
+	_playground = playground
+	if playground != null:
+		for piece in playground.pieces():
+			_pieces.append(Standing.new(piece.at(), piece.thing()))
+	_solids.append_array(_pieces)
+	for piece in _pieces:
+		_drawn.append(piece.drawn())
+	if playground != null:
+		for spot in playground.children():
+			_drawn.append(spot.room())
 	if layout.middle() != &"":
 		_middle = Standing.new(layout.paths().meets(), layout.middle())
 		_solids.append(_middle)
@@ -227,15 +243,24 @@ func _init(layout: ParkLayout, number: int, lots: float, swing: Rect2) -> void:
 func benches() -> Array[Bench]:
 	return _benches
 
-## What stands beside the benches and the trees: the middle, the trash cans, the beds and the lamps.
+## The playground, whose pieces are among `others()`; null for a park without one.
+func playground() -> Playground:
+	return _playground
+
+## The playground's pieces, among `others()` too.
+func pieces() -> Array[Standing]:
+	return _pieces
+
+## What stands beside the benches and the trees: the playground's pieces, the middle, the trash cans, the beds and the lamps.
 func others() -> Array[Standing]:
 	var found: Array[Standing] = []
+	found.append_array(_pieces)
 	if _middle != null:
 		found.append(_middle)
 	found.append_array(_bins + _beds + _lamps)
 	return found
 
-## Everything that stops her: the middle, the benches, the trash cans and the beds.
+## Everything that stops her: the playground's pieces, the middle, the benches, the trash cans and the beds.
 func solids() -> Array[Standing]:
 	return _solids
 
@@ -249,7 +274,7 @@ func trees_within_a_fence(depth: float) -> Array[Planted]:
 	found.assign(_trees.filter(func(tree: Planted) -> bool: return inside.has_point(tree.at())))
 	return found
 
-## What is drawn of everything that stands here, the swing frame among it, and of a lamp the ground of its foot: its shaft hides
+## What is drawn of everything that stands here, with the room of the children at the playground, and of a lamp the ground of its foot: its shaft hides
 ## nobody.
 func pictures() -> Array[Rect2]:
 	var found: Array[Rect2] = []
@@ -260,7 +285,7 @@ func pictures() -> Array[Rect2]:
 		found.append(lamp.foot().grow(ROOM))
 	return found
 
-## Whether what is drawn over `ground` stands clear of the gravel, the sand and everything that stands here.
+## Whether what is drawn over `ground` stands clear of the gravel, the playground and everything that stands here.
 func is_free(ground: Rect2) -> bool:
 	return _layout.is_clear(ground) and not pictures().any(func(drawn: Rect2) -> bool: return drawn.intersects(ground))
 
@@ -400,16 +425,16 @@ func _stand_the_benches(rng: RandomNumberGenerator) -> void:
 	var is_large := _lots > 1.5
 	var wanted := clampi(roundi(_lots * BENCHES_PER_BLOCK), FEWEST_BENCHES, MOST_BENCHES)
 	var inside := _layout.lawn().grow(-_HER_WAY)
-	var by_the_sand: Array[Bench] = []
+	var by_the_playground: Array[Bench] = []
 	var by_the_place: Array[Bench] = []
 	var by_a_path: Array[Bench] = []
 	for spot in _layout.bench_spots():
 		var bench := Bench.new(spot.at(), spot.way())
 		if not inside.encloses(bench.foot()) or is_on_the_open_lawn(bench.foot()) or _is_drawn_over(bench.drawn()) \
-				or not _clears_the_middle(bench):
+				or not _clears_the_rest(bench):
 			continue
-		if spot.looks_at_the_sand():
-			by_the_sand.append(bench)
+		if spot.looks_at_the_playground():
+			by_the_playground.append(bench)
 		elif spot.is_by_the_place():
 			by_the_place.append(bench)
 		else:
@@ -417,7 +442,7 @@ func _stand_the_benches(rng: RandomNumberGenerator) -> void:
 	var apart := _APART_IN_A_LARGE_PARK if is_large else _APART
 	var owed := maxi(FEWEST_BENCHES, ceili(_lots))
 	var anywhere: Array[Bench] = []
-	for offered: Array[Bench] in [by_the_place, by_the_sand, by_a_path]:
+	for offered: Array[Bench] in [by_the_place, by_the_playground, by_a_path]:
 		anywhere.append_array(offered)
 	var before := _drawn.duplicate()
 	var most: Array[Bench] = []
@@ -427,7 +452,7 @@ func _stand_the_benches(rng: RandomNumberGenerator) -> void:
 		_drawn.assign(before)
 		if _middle != null:
 			_take_the_straightest(rng, by_the_place, _ROUND_A_LARGE_PLACE if is_large else _ROUND_A_MIDDLE)
-		_take(rng, by_the_sand, _benches.size() + 1, BETWEEN_BENCHES)
+		_stand_round_the_playground(rng, by_the_playground)
 		if _middle == null:
 			_take(rng, by_the_place, mini(wanted, _benches.size() + (_ROUND_A_LARGE_PLACE if is_large else _ROUND_THE_PLACE)),
 					BETWEEN_BENCHES)
@@ -445,6 +470,17 @@ func _stand_the_benches(rng: RandomNumberGenerator) -> void:
 	for bench in _benches:
 		_drawn.append(bench.drawn())
 		_solids.append(bench)
+
+## One bench of `offered` for the playground, or one on each side of a large one, as many as there is room for.
+func _stand_round_the_playground(rng: RandomNumberGenerator, offered: Array[Bench]) -> void:
+	if _pieces.size() <= 1:
+		_take(rng, offered, _benches.size() + 1, BETWEEN_BENCHES)
+		return
+	var until := _benches.size() + _ROUND_A_LARGE_PLAYGROUND
+	for way: StringName in ParkSeat.FACES:
+		var on_this_side: Array[Bench] = []
+		on_this_side.assign(offered.filter(func(bench: Bench) -> bool: return bench.way() == way))
+		_take(rng, on_this_side, mini(until, _benches.size() + 1), BETWEEN_BENCHES)
 
 ## Stands benches of `offered`, in an order drawn on `rng`, until the park has `until` of them, each `apart` from every other.
 func _take(rng: RandomNumberGenerator, offered: Array[Bench], until: int, apart: float) -> void:
@@ -483,10 +519,10 @@ func _is_drawn_over(ground: Rect2) -> bool:
 	var roomy := ground.grow(ROOM)
 	return _drawn.any(func(other: Rect2) -> bool: return other.intersects(roomy))
 
-## Whether `bench` leaves her way past what stands in the middle, and neither picture lies over the other.
-func _clears_the_middle(bench: Bench) -> bool:
-	return _middle == null or not _middle.foot().grow(_HER_WAY).intersects(bench.foot()) \
-			and not _middle.drawn().intersects(bench.drawn())
+## Whether `bench` leaves her way past the playground's pieces and what stands in the middle, and hides nothing of the middle.
+func _clears_the_rest(bench: Bench) -> bool:
+	return _solids.all(func(thing: Standing) -> bool: return not thing.foot().grow(_HER_WAY).intersects(bench.foot())) \
+			and (_middle == null or not _middle.drawn().intersects(bench.drawn()))
 
 # --------------------------------------------------------------- the trash cans, beds and lamps ---
 
@@ -521,6 +557,11 @@ func _lay_the_beds(rng: RandomNumberGenerator) -> void:
 			_drawn.append(bed.drawn())
 
 func _stand_the_lamps(rng: RandomNumberGenerator) -> void:
+	if _layout.way_in().has_area():
+		var by_the_way: Array[Standing] = []
+		for at in _layout.beside_the_way_in(ParkThings.FEET[&"park_lamp"]):
+			by_the_way.append(Standing.new(at, &"park_lamp"))
+		_stand_the_nearest_lamp(by_the_way, _layout.way_in().get_center())
 	var anywhere: Array[Standing] = []
 	for way in _layout.paths().runs():
 		var by_this: Array[Standing] = []
@@ -547,11 +588,11 @@ func _stand_a_lamp(lamp: Standing) -> void:
 	_lamps.append(lamp)
 
 func _may_be_lit(lamp: Standing) -> bool:
-	# Its shaft may cross a picture behind it, or the sand; its foot and its lantern may not.
+	# Its shaft may cross a picture behind it, or the playground; its foot and its lantern may not.
 	var lantern := _lantern_of(lamp)
 	return _layout.lawn().grow(-_HER_WAY).encloses(lamp.foot()) and _layout.lawn().grow(_OVER_THE_SIDEWALK).encloses(lantern) \
 			and _layout.is_clear(lamp.foot()) and not is_on_the_open_lawn(lamp.foot()) \
-			and not _is_drawn_over(lamp.foot()) and not _is_drawn_over(lantern) and not lantern.intersects(_layout.sand_ground()) \
+			and not _is_drawn_over(lamp.foot()) and not _is_drawn_over(lantern) and not lantern.intersects(_layout.play_ground()) \
 			and _lamps.all(func(other: Standing) -> bool: return other.at().distance_to(lamp.at()) >= _BETWEEN_LAMPS)
 
 static func _lantern_of(lamp: Standing) -> Rect2:

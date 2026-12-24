@@ -105,7 +105,7 @@ func _init(map: CityMap) -> void:
 			_parks[block] = _park(block, layout)
 		if layout != null and layout.has_playground():
 			var ground := _map.tile_rect_to_world(layout.playground_rect())
-			_playgrounds[block] = _playground(block, ground)
+			_playgrounds[block] = _playground(block, ground, _map.park_layout(block).laid_out())
 			_play_corners[block] = ground.position
 
 ## Whether any of `tiles` is a park's grass today.
@@ -500,18 +500,21 @@ func _her_steps() -> Array[Lying]:
 	return [_whole(&"her_steps", Vector2(floorf(ground.get_center().x - size.x * 0.5), ground.end.y - size.y),
 			GroundTiles.SIDEWALK)]
 
-## The park of the lot anchored at block `anchor`, carved as `layout`: a low stone round the lawn, and its paths (`ParkLayout`), the round place
+## The park of the lot anchored at block `anchor`, carved as `layout`: a low stone round the lawn, and its paths with the gravel that leads to the playground (`ParkLayout`), the round place
 ## where they meet drawn over them and opened where one leaves it, and at last the stones where a path comes out.
 func _park(anchor: Vector2i, layout: BlockLayout) -> Array[Lying]:
 	var found: Array[Lying] = []
 	var lawn := _map.tile_rect_to_world(layout.open_ground())
 	for side in _SIDES:
 		found.append(_strip(StringName("lawn_edge_" + _name_of(side)), _along(lawn, side, _LAWN_STONE), GroundTiles.GRASS))
-	var paths := _map.park_layout(anchor).paths()
+	var park := _map.park_layout(anchor)
+	var paths := park.paths()
 	if paths.place() == &"":
 		return found
 	for way in paths.runs():
 		_add_way(found, way)
+	if park.way_in().has_area():
+		found.append(_strip(&"path_up" if park.path_side().y != 0 else &"path_across", park.way_in(), GroundTiles.GRASS))
 	var picture := "round_%s" % paths.place()
 	var at := paths.meets()
 	found.append(_whole(StringName(picture), at - GroundKit.size_of(StringName(picture)) * 0.5, GroundTiles.GRASS))
@@ -526,14 +529,14 @@ func _park(anchor: Vector2i, layout: BlockLayout) -> Array[Lying]:
 		found.append(_mouth_of(way))
 	return found
 
-## What lies on the floor of the playground on `ground`, in the lot at `block`: here and there a lighter tile where it is of tiles,
+## What lies on the floor of the playground on `ground`, in the lot at `block`, laid out as `laid_out`: here and there a lighter tile where it is of tiles,
 ## a light mat at a slide's end, and round it all a band of concrete, level with the floor.
-func _playground(block: Vector2i, ground: Rect2) -> Array[Lying]:
+func _playground(block: Vector2i, ground: Rect2, laid_out: Playground) -> Array[Lying]:
 	var found: Array[Lying] = []
 	var paved := GroundTiles.play_floor_of(_map, block)
 	if paved == GroundTiles.PLAY_TILES:
 		_add_light_tiles(found, ground)
-	var mat := Playground.new(ground).mat()
+	var mat := laid_out.mat()
 	if mat.is_finite():
 		found.append(_whole(&"play_mat", mat - GroundKit.size_of(&"play_mat") * 0.5, paved))
 	for side in _SIDES:

@@ -148,6 +148,7 @@ FILES: dict[str, str] = {
     "src/city/park_layout.gd": "model",
     # what stands in a park and where, held by the map beside the layout it is laid by
     "src/city/park_furniture.gd": "model",
+    "src/city/playground.gd": "model",
     # the ground a bench takes, and which picture each thing of a park is: names and sizes alone
     "src/city/park_seat.gd": "data",
     "src/city/park_bin.gd": "data",

@@ -42,7 +42,7 @@ static func ground_colour(type: GameEnums.TileType) -> Color:
 		GameEnums.TileType.PARK:
 			return Palette.GRASS
 		GameEnums.TileType.PLAYGROUND:
-			return Palette.SAND
+			return Palette.PLAYGROUND
 		GameEnums.TileType.SQUARE:
 			return Palette.SQUARE_STONE
 		GameEnums.TileType.ALLEY:

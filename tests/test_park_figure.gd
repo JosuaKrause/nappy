@@ -35,7 +35,7 @@ func run(t: TestRunner) -> void:
 	await _test_nothing_is_drawn_once_its_pictures_are_freed(t)
 
 func _figure(t: TestRunner, kind: ParkPeople.Pose, atlas: AtlasLibrary, view: DrawnView) -> ParkFigure:
-	var who := ParkPersonLook.CHILDREN[0] if kind == ParkPeople.Pose.CHILD else ParkPersonLook.GROWN_UPS[0]
+	var who := ParkPersonLook.CHILDREN[0] if kind in [ParkPeople.Pose.CHILD, ParkPeople.Pose.CHILD_ON_FOOT] else ParkPersonLook.GROWN_UPS[0]
 	var figure := ParkFigure.new()
 	figure.dress(atlas, ParkPeople.Placed.new(PLACE, Color.WHITE,
 			ParkPersonLook.new(kind, who, ParkPersonLook.SOUTH), 7), view)
@@ -106,6 +106,7 @@ func _test_what_stays_when_they_have_gone(t: TestRunner, kind: ParkPeople.Pose) 
 	var stays := {
 		ParkPeople.Pose.SITTING: ["bench_south", "bench_south"],
 		ParkPeople.Pose.STANDING: [],
+		ParkPeople.Pose.CHILD_ON_FOOT: [],
 		ParkPeople.Pose.CHILD: ["child_south_digs_left", "park_child_south_digs_left"],
 	}
 	left.sort()

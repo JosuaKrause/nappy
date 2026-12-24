@@ -276,7 +276,7 @@ func _lay_a_park(map: CityMap, block: Vector2i) -> void:
 	var layout := BlockLayout.new()
 	layout.carve_open_ground(tiles)
 	map.carve_block(block, layout)
-	layout.carve_playground(map.park_layout(block).sand())
+	layout.carve_playground(map.park_layout(block).playground())
 	map.fill_rect(layout.playground_rect(), GameEnums.TileType.PLAYGROUND)
 	map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
 

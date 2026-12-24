@@ -810,9 +810,9 @@ static func _body_touch_reach(instance: EventInstance) -> float:
 ##   `_on_door_crossed()`): *"Should trigger on the action not on a proximity test"*;
 ## - **day 11's mast** within its body reach (`ContactPoint.body_reach()`'s sum for the pole: 6 + 14
 ##   + 36 = 56px from the foot), so she completes it from any side before she is stopped by it;
-## - **day 12's swing** by her body overlapping the ellipse at its base (`Prop.swing_frame_base()`,
-##   centred on `CityMap.swing_position()`, the bottom centre the frame is drawn standing on, its
-##   semi-axes half the frame's picture's width and half its height, so it spans the picture):
+## - **day 12's swing** by her body overlapping the ellipse at its base (`Playground.swing_reach()`,
+##   centred on `CityMap.swing_position()`, the middle of the ground the swings cover, its
+##   semi-axes half their picture's width and half its height, so it reaches past what stops her):
 ##   *"Not the drawn swing. Place an ellipse at its base. That's the area to touch"*;
 ## - **the last night's station door** within `Building.door_reach()` of the door point on the facade, the rule
 ##   every door takes (sandy-egret: "the acceptance radius centered at the door should have a large
@@ -825,7 +825,7 @@ func _shape_the_touch(contact: ContactPoint, step: ResistanceSteps.Step) -> void
 			contact.complete_within(_rows.mast().solid_reach()
 					+ Tuning.PLAYER_BODY_RADIUS + ContactPoint.REACH)
 		ResistanceSteps.TargetKind.PARK_SWING:
-			var base := Prop.swing_frame_base()
+			var base := Playground.swing_reach()
 			contact.complete_on_ellipse(base)
 			contact.complete_within(base.x + Tuning.PLAYER_BODY_RADIUS)
 		ResistanceSteps.TargetKind.STATION_DOOR:
@@ -2301,7 +2301,7 @@ var _walked_under_the_door := false
 
 ## Where day 12's task points: the swing of the one park the city chose for it
 ## (`CityGenerator.swing_park()`), forced open today whatever its arc has reached
-## (`CityState.purpose_of()`), at the same point `City._dress_block()` draws the swing frame at
+## (`CityState.purpose_of()`), at the same point `ParkFurniture` stands the swings at
 ## (`CityMap.swing_position()`). The pool is `NarrowTargetPool.tiles()`, one tile, which
 ## the day's planning keeps reachable from home; `Vector2.INF` only on a day that park is not open,
 ## which on its own day is a city `CityGenerator.validation_problems()` refused.

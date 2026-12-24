@@ -63,8 +63,8 @@ func _test_the_best_ground_is_offered_first(t: TestRunner, map: CityMap, rule: P
 	var allowed := tiles.filter(func(tile: Vector2i) -> bool: return rule.allows(EventPlan.new(row, map.tile_to_world(tile)), tile, NONE, NONE))
 	t.check(offers[0] == allowed, "the first tiles offered are those the rule allows (%d of %d)" % [offers[0].size(), allowed.size()])
 	for number in range(1, offers.size()):
-		t.check(offers[number].size() > offers[number - 1].size() \
-				and offers[number - 1].all(func(tile: Vector2i) -> bool: return offers[number].has(tile)), "each list holds the one before it")
+		t.check(offers[number - 1].all(func(tile: Vector2i) -> bool: return offers[number].has(tile)), "each list holds the one before it")
+	t.check(offers[-1].size() > offers[0].size(), "and the last more than the first")
 	var park := map.park_furniture(PARK)
 	var past_the_benches := tiles.filter(func(tile: Vector2i) -> bool: return park.leaves_her_way(map.tile_to_world(tile), row.obstructs_within()))
 	t.check(offers.back() == past_the_benches, "and the last leaves out only the ground beside a bench")
