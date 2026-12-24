@@ -9,3 +9,14 @@
 **Files:** `fixture_kinds.gd`, `fixture_sprite.gd`. **Waits for:** steps 7a, 7b, 7c, 8, 9 and 10. **crowd-traffic**, **city**, **events**, **godot**, **verify** and **writing-tests** govern the files.
 
 **Checks:** the walk of the run kept as a probe (the run's own, without its two bend modes), over two days' crowds: on her two careless lines, 32 and 36 px from the road, together at most 14 contacts in 626 s a line, and on all four lines together at most 48 (start values); streets running across and a body two tiles long read for the first time and written down; the strip of 28 px past every body, with the day's bodies of that side standing; the crowd's floor and contacts (`tests/crowd_rig.gd`) beside main; the frame's time on the long walk, read as **verify** says, with the build's own spread. Shown: a clip of the walkers' step to the other lane on a street running up and one running across, and of a hydrant she slides off in a chase.
+
+**One item for the three**, since they are one step of the signed plan: the first things of the street with a body, whose rules (where they stand, how the crowd steps round them, her way past) are built and measured once for all.
+
+## What the player said of it
+
+- 2026-12-19: "note, most of the fire hydrants that you included are broken, I think" (inbox #2401 in rosy-walrus), of the photos. Met in the model: whole ones, and some with a cap missing.
+- 2026-12-19: "we need to be careful about placing them. we can also do mailbox, hydrants, etc." (inbox #2445 in plush-yak). Open until they stand.
+- 2026-12-19: "bike rack, bike rack with bike, news boxes, fire hydrant with separators, mailboxes, mail distribution boxes I like." (inbox #2451 in bouncy-finch). An approval of the models.
+- 2026-12-22: "Map of the street things -- cool" (inbox #2657 in silky-bison). An approval of where they stand.
+
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, sizes.
