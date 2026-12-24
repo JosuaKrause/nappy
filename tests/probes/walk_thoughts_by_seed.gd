@@ -1496,7 +1496,7 @@ class Walk:
 		for body in _events.bodies_centred_on(street.her_stretch(way.length())):
 			if body.inspects_her() or body.is_a_boom() or not _events.sees_half_of(body):
 				continue
-			if street.room_beside(body.body_position(), body.solid_reach()) < FarSidewalk.ROOM:
+			if street.room_beside(body.solid_box()) < FarSidewalk.ROOM:
 				askers.append({"row": String(body.row_id()), "tile": _map.world_to_tile(body.body_position()),
 						"gap": frame.position().distance_to(body.body_position())})
 		return askers

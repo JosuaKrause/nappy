@@ -44,9 +44,7 @@ const WALK: PackedVector2Array = [
 ## own section rather than folded into the distance-driven gait checks every entry here shares.
 const GAIT_FAMILY_DICTS := {
 	"person": [EventPictures.PERSON_BY_VIEW, EventPictures.PERSON_BY_VIEW_B],
-	"yeller": [EventPictures.YELLER_BY_VIEW, EventPictures.YELLER_BY_VIEW_B],
 	"protester": [EventPictures.PROTESTER_BY_VIEW, EventPictures.PROTESTER_BY_VIEW_B],
-	"leaf_blower": [EventPictures.LEAF_BLOWER_BY_VIEW, EventPictures.LEAF_BLOWER_BY_VIEW_B],
 	"chatting_mother_walking":
 			[EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW, EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW_B],
 	"cat_running": [EventPictures.CAT_RUNNING_BY_VIEW, EventPictures.CAT_RUNNING_BY_VIEW_B],
