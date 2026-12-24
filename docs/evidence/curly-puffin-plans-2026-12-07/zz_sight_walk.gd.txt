@@ -1,0 +1,127 @@
+extends RefCounted
+## Scratch probe for the design tutorial-noise-bubbles (not committed): every thing of the street's events
+## that comes into view ahead of her on day 1's and day 2's tutorial walks, in the order she first sees
+## it: its row, its field's peak (loud or quiet), whether it is solid, how far it is at first sight, how
+## far off her line (on her side under 64 px), whether its tile is closed or barred, and how near she
+## passes it. The view is Tuning.VIEW_HALF_EXTENT round her. Prints SIGHT lines.
+##
+##     tools/test.sh probes/zz_sight_walk.gd
+
+const CITY_SCENE := preload("res://scenes/world/city.tscn")
+const Rig := preload("res://tests/tutorial_walk_rig.gd")
+const STEP := 0.1
+const SEEDS: Array[int] = [4400, 5152, 71717, 4431, 5165, 71808]
+const AHEAD_COSINE := 0.3
+const ON_HER_SIDE := 64.0
+
+func run(t: TestRunner) -> void:
+	for day: int in [1, 2]:
+		for seed_value in SEEDS:
+			_walk(t, seed_value, day)
+	t.check(true, "a probe asserts nothing")
+
+static func _rng(seed_value: int, stream: String) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("noisewalk:%d:%s" % [seed_value, stream])
+	return rng
+
+func _walk(t: TestRunner, seed_value: int, day: int) -> void:
+	var run := RunCity.started_run(2)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	var map := CityGenerator.generate(seed_value)
+	RunCity.build(city, run, map)
+	var walks := TutorialWalks.on(city.map())
+	var first := walks.route_for(DaySpec.TutorialWalk.FIRST)
+	var route := walks.route_for(DaySpec.TutorialWalk.FIRST if day == 1 else DaySpec.TutorialWalk.SECOND)
+	if first == null or route == null:
+		print("SIGHT day %d seed %d: no route" % [day, seed_value])
+		city.free()
+		return
+	if day == 2:
+		GivenRun.settled(run, 1, first.park_block())
+	city.use_tutorial_walks(walks)
+	var state := CityState.new()
+	state.begin_day(city.map().plans_by_block(), day)
+	city.start_day(state, day, _rng(seed_value, "closures"))
+	var consumed: Array[String] = []
+	var events := RunCity.events(city)
+	events.start_day(DaySpec.for_day(day), _rng(seed_value, "events"), consumed)
+	var path := Rig._to_the_park(city, route)
+	if path.size() < 2:
+		print("SIGHT day %d seed %d: no path" % [day, seed_value])
+		city.free()
+		return
+	var player := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.enabled = false
+	player.add_child(camera)
+	t.add_child(player)
+	player.set_physics_process(false)
+	events.use_player(player)
+	var focus := FakeViewFocus.new()
+	events.use_view_focus(focus)
+	var baby := Baby.new()
+	baby.name = "Baby"
+	baby.use_bus(EventBus)
+	baby.set_world(city)
+	player.add_child(baby)
+	baby.set_physics_process(false)
+	player.global_position = city.map().doorstep_world_position()
+	var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY, Rig._smoothing_speed())
+	var clock := [0.0]
+	var seen := {}
+	var order: Array = []
+	var tick := func() -> void:
+		events.step_what_is_ahead(STEP)
+		events.step_the_encounters(STEP)
+		RunCity.crowd(city).step(STEP)
+		baby._physics_process(STEP)
+		clock[0] += STEP
+		var her := player.global_position
+		var heading := player.velocity.normalized()
+		var found: Array = []
+		events.excitement_sources().every_source(found)
+		for item: ExcitementSource in found:
+			var body := item.body()
+			if not (body is EventInstance):
+				continue
+			var ev: EventInstance = body
+			if ev.is_gone():
+				continue
+			var to_it := ev.body_position() - her
+			var gap := to_it.length()
+			var id := ev.get_instance_id()
+			if seen.has(id):
+				var rec: Dictionary = seen[id]
+				if gap < float(rec["near"]):
+					rec["near"] = gap
+					rec["near_t"] = clock[0]
+				continue
+			if absf(to_it.x) > Tuning.VIEW_HALF_EXTENT.x or absf(to_it.y) > Tuning.VIEW_HALF_EXTENT.y:
+				continue
+			if gap < 1.0 or to_it.normalized().dot(heading) < AHEAD_COSINE:
+				continue
+			var lateral := absf(to_it.x * heading.y - to_it.y * heading.x)
+			var tile := city.map().world_to_tile(ev.body_position())
+			seen[id] = {"row": ev.row_id(), "t": clock[0], "gap": gap, "lateral": lateral, "near": gap,
+					"near_t": clock[0], "peak": ev.peak(), "solid": ev.is_solid(),
+					"shut": city.map().is_closed(tile) or city.map().is_barred_at(tile),
+					"pic": not ev.silhouette().is_empty(), "door": ev.inspects_her() or ev.is_a_boom(),
+					"chases": ev.pursues(),
+					"ground": GameEnums.TileType.keys()[city.map().tile_at(tile)]}
+			order.append(id)
+	Rig._along(player, path, tick, follow, Tuning.WALK_SPEED)
+	print("SIGHT day %d seed %d END t=%.1f" % [day, seed_value, clock[0]])
+	for id: int in order:
+		var rec: Dictionary = seen[id]
+		print("SIGHT day %d seed %d | t=%4.1f | %s | peak %.0f | solid %s | first seen %3.0f px ahead, %3.0f px off her line (%s) | on %s%s%s%s%s | nearest %3.0f px at t=%.1f" % [
+				day, seed_value, rec["t"], rec["row"], rec["peak"], rec["solid"], rec["gap"], rec["lateral"],
+				"her side" if float(rec["lateral"]) < ON_HER_SIDE else "clear", rec["ground"],
+				", shuts a street" if rec["shut"] else "", "" if rec["pic"] else ", no picture",
+				", door" if rec["door"] else "", ", chases" if rec["chases"] else "",
+				rec["near"], rec["near_t"]])
+	player.free()
+	city.free()

@@ -1,0 +1,163 @@
+extends RefCounted
+## Scratch probe for the design tutorial-noise-bubbles (not committed): what each noisy thing on day 1's
+## and day 2's tutorial walks shows the player. The real city, day order, events, crowd and Baby; she
+## walks the day's branch to the park at walking speed. Per source of an event row that comes within
+## NEAR px: how near, how long the halo would pick it (its rate at her above ExcitementHalo's floor),
+## the most it landed, the most its rim's net read (the halo's own arithmetic), the caret's projected
+## number at its highest, and a short time series for the lesson rows. Prints NOISEWALK lines.
+##
+##     tools/test.sh probes/zz_noise_walk.gd
+
+const CITY_SCENE := preload("res://scenes/world/city.tscn")
+const Rig := preload("res://tests/tutorial_walk_rig.gd")
+const STEP := 0.1
+const NEAR := 260.0
+const SEEDS: Array[int] = [4400, 5152, 71717, 4431, 5165, 71808]
+const SERIES_ROWS: Array[String] = ["homeless_yeller", "dog_walker", "market_stall", "food_cart"]
+
+func run(t: TestRunner) -> void:
+	for day: int in [1, 2]:
+		for seed_value in SEEDS:
+			_walk(t, seed_value, day)
+	t.check(true, "a probe asserts nothing")
+
+static func _rng(seed_value: int, stream: String) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("noisewalk:%d:%s" % [seed_value, stream])
+	return rng
+
+func _walk(t: TestRunner, seed_value: int, day: int) -> void:
+	var run := RunCity.started_run(2)
+	var city: City = RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	var map := CityGenerator.generate(seed_value)
+	RunCity.build(city, run, map)
+	var walks := TutorialWalks.on(city.map())
+	var first := walks.route_for(DaySpec.TutorialWalk.FIRST)
+	var route := walks.route_for(DaySpec.TutorialWalk.FIRST if day == 1 else DaySpec.TutorialWalk.SECOND)
+	if first == null or route == null:
+		print("NOISEWALK day %d seed %d: no route" % [day, seed_value])
+		city.free()
+		return
+	if day == 2:
+		GivenRun.settled(run, 1, first.park_block())
+	city.use_tutorial_walks(walks)
+	var state := CityState.new()
+	state.begin_day(city.map().plans_by_block(), day)
+	city.start_day(state, day, _rng(seed_value, "closures"))
+	var consumed: Array[String] = []
+	var events := RunCity.events(city)
+	events.start_day(DaySpec.for_day(day), _rng(seed_value, "events"), consumed)
+	var path := Rig._to_the_park(city, route)
+	if path.size() < 2:
+		print("NOISEWALK day %d seed %d: no path" % [day, seed_value])
+		city.free()
+		return
+	var player := Stroller.new()
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	camera.enabled = false
+	player.add_child(camera)
+	t.add_child(player)
+	player.set_physics_process(false)
+	events.use_player(player)
+	var focus := FakeViewFocus.new()
+	events.use_view_focus(focus)
+	var baby := Baby.new()
+	baby.name = "Baby"
+	baby.use_bus(EventBus)
+	baby.set_world(city)
+	player.add_child(baby)
+	baby.set_physics_process(false)
+	player.global_position = city.map().doorstep_world_position()
+	var follow := Rig.FollowCamera.new(camera, Rig.AS_IN_PLAY, Rig._smoothing_speed())
+	var sets: Array[ExcitementSources] = [events.excitement_sources(), RunCity.crowd(city).sources()]
+	var clock := [0.0]
+	var peak := [0.0]
+	var reach := {}
+	var crowd_lit := [0.0]
+	var most_lit := [0]
+	var next_series := {}
+	var tick := func() -> void:
+		events.step_what_is_ahead(STEP)
+		events.step_the_encounters(STEP)
+		RunCity.crowd(city).step(STEP)
+		baby._physics_process(STEP)
+		clock[0] += STEP
+		peak[0] = maxf(peak[0], baby.excitement_level())
+		var her := player.global_position
+		var heading := player.velocity.normalized()
+		var found: Array = []
+		for set_of in sets:
+			set_of.every_source(found)
+		var picked := ExcitementHalo._select_sources(found, her)
+		most_lit[0] = maxi(most_lit[0], picked.size())
+		var total_landed := 0.0
+		var total_gross := 0.0
+		for item: ExcitementSource in found:
+			total_landed += item.landed()
+			item.set_her_motion(player.velocity, baby.decay_rate(), baby.current_sensitivity())
+			if item is CrowdExcitement:
+				(item as CrowdExcitement).set_her_at(her)
+			total_gross += item.expected_gross_at(her)
+		var decay := baby.decay_in_window()
+		var any_crowd := false
+		for item: ExcitementSource in found:
+			item.set_expected_total_gross(total_gross)
+			var body := item.body()
+			if not (body is EventInstance):
+				if picked.has(item):
+					any_crowd = true
+				continue
+			var ev: EventInstance = body
+			var gap := ev.global_position.distance_to(her)
+			if gap > NEAR:
+				continue
+			var label := "%s#%d" % [ev.row_id(), ev.get_instance_id() % 1000]
+			var rate := item.contribution_at(her)
+			var net := ExcitementSource.net_landed(item.landed(), total_landed, decay)
+			var impact := item.expected_impact_at(her)
+			var gross := item.expected_gross_at(her)
+			var cos := 0.0
+			if gap > 1.0:
+				cos = (ev.global_position - her).normalized().dot(heading)
+			var rec: Dictionary = reach.get(label, {"near": INF, "lit_s": 0.0, "rate": 0.0, "landed": 0.0,
+					"net": 0.0, "impact": 0.0, "gross": 0.0, "caret": 0, "first_lit": -1.0, "first_lit_gap": -1.0,
+					"first_lit_cos": 0.0, "solid": ev.is_solid()})
+			rec["near"] = minf(float(rec["near"]), gap)
+			if picked.has(item):
+				rec["lit_s"] = float(rec["lit_s"]) + STEP
+				if float(rec["first_lit"]) < 0.0:
+					rec["first_lit"] = clock[0]
+					rec["first_lit_gap"] = gap
+					rec["first_lit_cos"] = cos
+			rec["rate"] = maxf(float(rec["rate"]), rate)
+			rec["landed"] = maxf(float(rec["landed"]), item.landed())
+			rec["net"] = maxf(float(rec["net"]), net)
+			rec["impact"] = maxf(float(rec["impact"]), impact)
+			rec["gross"] = maxf(float(rec["gross"]), gross)
+			rec["caret"] = maxi(int(rec["caret"]), item.caret_strength())
+			reach[label] = rec
+			if SERIES_ROWS.has(ev.row_id()) and clock[0] >= float(next_series.get(label, 0.0)):
+				next_series[label] = clock[0] + 0.5
+				print("NOISEWALK day %d seed %d t=%5.1f %s gap %3.0f cos %+.2f rate %4.1f/s landed %4.1f net %4.1f gross-ahead %4.1f impact %4.1f lit %s bar %4.1f on %s" % [
+						day, seed_value, clock[0], label, gap, cos, rate, item.landed(), net, gross, impact,
+						picked.has(item), baby.excitement_level(),
+						GameEnums.TileType.keys()[city.map().tile_at(city.map().world_to_tile(her))]])
+		if any_crowd:
+			crowd_lit[0] += STEP
+	Rig._along(player, path, tick, follow, Tuning.WALK_SPEED)
+	print("NOISEWALK day %d seed %d END t=%.1f in the park %s; peak bar %.1f; most rims picked at once %d; seconds a crowd body was picked %.1f" % [
+			day, seed_value, clock[0], route.has_in_its_park(city.map().world_to_tile(player.global_position)),
+			peak[0], most_lit[0], crowd_lit[0]])
+	for label: String in reach:
+		var rec: Dictionary = reach[label]
+		print("NOISEWALK day %d seed %d ROW %s: nearest %.0f px, solid %s, halo picked %.1f s (first at t=%.1f, %.0f px, cos %+.2f), top rate %.1f/s, top landed %.1f, top net %.1f (rim alpha %.2f of %.2f, colour %.2f), top projected gross %.1f, top caret number %.1f of %.0f, caret %d" % [
+				day, seed_value, label, rec["near"], rec["solid"], rec["lit_s"], rec["first_lit"], rec["first_lit_gap"],
+				rec["first_lit_cos"], rec["rate"], rec["landed"], rec["net"],
+				ExcitementHalo._magnitude_for(float(rec["net"])), EntityHalo.MAX_ALPHA,
+				clampf(float(rec["net"]) / Tuning.EXPECTED_IMPACT_POINTS, 0.0, 1.0), rec["gross"], rec["impact"],
+				Tuning.EXPECTED_IMPACT_POINTS, rec["caret"]])
+	player.free()
+	city.free()

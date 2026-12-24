@@ -1,0 +1,366 @@
+atlases: up to date (png mode), nothing baked
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[RunState] run started, seed=2
+SIGHT day 1 seed 4400 END t=25.5
+SIGHT day 1 seed 4400 | t= 0.1 | skip | peak 0 | solid true | first seen 218 px ahead, 145 px off her line (clear) | on SIDEWALK | nearest 144 px at t=2.1
+SIGHT day 1 seed 4400 | t= 0.1 | scaffolding | peak 0 | solid true | first seen 315 px ahead, 156 px off her line (clear) | on SIDEWALK | nearest 144 px at t=3.3
+SIGHT day 1 seed 4400 | t= 1.7 | market_stall | peak 14 | solid true | first seen 343 px ahead,  97 px off her line (clear) | on SIDEWALK | nearest 128 px at t=5.2
+SIGHT day 1 seed 4400 | t= 5.6 | skip | peak 0 | solid true | first seen 318 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest 209 px at t=6.8
+SIGHT day 1 seed 4400 | t= 5.6 | scaffolding | peak 0 | solid true | first seen 342 px ahead, 128 px off her line (clear) | on SIDEWALK | nearest 244 px at t=6.8
+SIGHT day 1 seed 4400 | t= 8.4 | cafe_tables | peak 12 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=10.3
+SIGHT day 1 seed 4400 | t= 8.6 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=10.5
+SIGHT day 1 seed 4400 | t= 8.6 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 138 px at t=13.1
+SIGHT day 1 seed 4400 | t= 9.6 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=11.5
+SIGHT day 1 seed 4400 | t= 9.6 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  82 px at t=13.1
+SIGHT day 1 seed 4400 | t=10.3 | delivery_van | peak 0 | solid true | first seen 177 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest  48 px at t=11.9
+SIGHT day 1 seed 4400 | t=11.9 | cafe_tables | peak 12 | solid true | first seen 342 px ahead, 128 px off her line (clear) | on SIDEWALK | nearest 244 px at t=13.1
+SIGHT day 1 seed 4400 | t=14.7 | scaffolding | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=16.6
+SIGHT day 1 seed 4400 | t=14.9 | delivery_van | peak 0 | solid true | first seen 295 px ahead, 240 px off her line (clear) | on SIDEWALK | nearest 158 px at t=19.4
+SIGHT day 1 seed 4400 | t=14.9 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 138 px at t=19.4
+SIGHT day 1 seed 4400 | t=15.9 | homeless_yeller | peak 20 | solid false | first seen 228 px ahead, 144 px off her line (clear) | on SIDEWALK | nearest 119 px at t=19.2
+SIGHT day 1 seed 4400 | t=15.9 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  82 px at t=19.4
+SIGHT day 1 seed 4400 | t=15.9 | skip | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=17.8
+SIGHT day 1 seed 4400 | t=20.1 | alley_mouse | peak 21 | solid false | first seen 249 px ahead, 176 px off her line (clear) | on ALLEY | nearest 176 px at t=22.0
+SIGHT day 1 seed 4400 | t=21.0 | scaffolding | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=22.9
+SIGHT day 1 seed 4400 | t=21.2 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=23.1
+SIGHT day 1 seed 4400 | t=22.2 | skip | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  75 px at t=25.5
+SIGHT day 1 seed 4400 | t=22.2 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=24.1
+SIGHT day 1 seed 4400 | t=24.0 | squirrels | peak 0 | solid false | first seen 246 px ahead, 176 px off her line (clear) | on PARK | nearest 163 px at t=25.5
+SIGHT day 1 seed 4400 | t=24.7 | playground | peak 0 | solid false | first seen 246 px ahead, 176 px off her line (clear) | on PLAYGROUND, no picture | nearest 207 px at t=25.5
+SIGHT day 1 seed 4400 | t=25.1 | scaffolding | peak 0 | solid true | first seen 322 px ahead, 177 px off her line (clear) | on SIDEWALK | nearest 292 px at t=25.5
+[RunState] run started, seed=2
+SIGHT day 1 seed 5152 END t=26.1
+SIGHT day 1 seed 5152 | t= 1.6 | scaffolding | peak 0 | solid true | first seen 337 px ahead, 302 px off her line (clear) | on ALLEY | nearest 176 px at t=5.3
+SIGHT day 1 seed 5152 | t= 1.8 | market_stall | peak 14 | solid true | first seen 328 px ahead, 277 px off her line (clear) | on SIDEWALK | nearest 128 px at t=5.5
+SIGHT day 1 seed 5152 | t= 2.4 | market_stall | peak 14 | solid true | first seen 221 px ahead,  45 px off her line (her side) | on SIDEWALK | nearest 176 px at t=3.9
+SIGHT day 1 seed 5152 | t= 2.4 | market_stall | peak 14 | solid true | first seen 178 px ahead, 131 px off her line (clear) | on SIDEWALK | nearest 176 px at t=2.5
+SIGHT day 1 seed 5152 | t= 6.2 | skip | peak 0 | solid true | first seen 337 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 236 px at t=7.4
+SIGHT day 1 seed 5152 | t= 6.2 | scaffolding | peak 0 | solid true | first seen 318 px ahead,   0 px off her line (her side) | on SIDEWALK | nearest 208 px at t=7.4
+SIGHT day 1 seed 5152 | t= 6.6 | leaf_blower | peak 19 | solid true | first seen 313 px ahead,   0 px off her line (her side) | on SIDEWALK | nearest 240 px at t=7.4
+SIGHT day 1 seed 5152 | t= 6.9 | cafe_tables | peak 12 | solid true | first seen 342 px ahead, 128 px off her line (clear) | on SIDEWALK | nearest 301 px at t=7.4
+SIGHT day 1 seed 5152 | t= 7.6 | scaffolding | peak 0 | solid true | first seen 180 px ahead,  48 px off her line (her side) | on ALLEY | nearest  48 px at t=9.5
+SIGHT day 1 seed 5152 | t= 8.1 | dog_walker | peak 33 | solid false | first seen 177 px ahead,   0 px off her line (her side) | on SIDEWALK | nearest   4 px at t=9.5
+SIGHT day 1 seed 5152 | t= 9.2 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  82 px at t=10.9
+SIGHT day 1 seed 5152 | t= 9.2 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=12.5
+SIGHT day 1 seed 5152 | t=10.2 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 138 px at t=10.9
+SIGHT day 1 seed 5152 | t=10.2 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=13.5
+SIGHT day 1 seed 5152 | t=10.4 | leaf_blower | peak 19 | solid true | first seen 350 px ahead, 304 px off her line (clear) | on SIDEWALK | nearest 176 px at t=13.7
+SIGHT day 1 seed 5152 | t=10.9 | scaffolding | peak 0 | solid true | first seen 311 px ahead, 176 px off her line (clear) | on ALLEY | nearest 128 px at t=14.2
+SIGHT day 1 seed 5152 | t=12.3 | delivery_van | peak 0 | solid true | first seen 209 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 112 px at t=14.2
+SIGHT day 1 seed 5152 | t=14.4 | alley_mouse | peak 21 | solid false | first seen 227 px ahead, 144 px off her line (clear) | on ALLEY | nearest 144 px at t=16.3
+SIGHT day 1 seed 5152 | t=14.8 | scaffolding | peak 0 | solid true | first seen 214 px ahead, 128 px off her line (clear) | on ALLEY | nearest 128 px at t=16.7
+SIGHT day 1 seed 5152 | t=15.3 | cafe_tables | peak 12 | solid true | first seen 323 px ahead, 272 px off her line (clear) | on SIDEWALK | nearest 272 px at t=17.2
+SIGHT day 1 seed 5152 | t=15.5 | skip | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=17.4
+SIGHT day 1 seed 5152 | t=15.5 | skip | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=17.4
+SIGHT day 1 seed 5152 | t=16.7 | market_stall | peak 14 | solid true | first seen 323 px ahead, 272 px off her line (clear) | on SIDEWALK | nearest 272 px at t=18.6
+SIGHT day 1 seed 5152 | t=16.7 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=18.6
+SIGHT day 1 seed 5152 | t=16.7 | scaffolding | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=18.6
+SIGHT day 1 seed 5152 | t=17.0 | homeless_yeller | peak 20 | solid false | first seen 174 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest  16 px at t=18.4
+SIGHT day 1 seed 5152 | t=17.2 | scaffolding | peak 0 | solid true | first seen 311 px ahead, 256 px off her line (clear) | on ALLEY | nearest 256 px at t=19.1
+SIGHT day 1 seed 5152 | t=18.6 | cafe_tables | peak 12 | solid true | first seen 365 px ahead, 320 px off her line (clear) | on SIDEWALK | nearest 320 px at t=20.5
+SIGHT day 1 seed 5152 | t=19.7 | scaffolding | peak 0 | solid true | first seen 308 px ahead, 256 px off her line (clear) | on ALLEY | nearest 137 px at t=23.5
+SIGHT day 1 seed 5152 | t=20.4 | skip | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  82 px at t=22.1
+SIGHT day 1 seed 5152 | t=20.4 | skip | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=23.7
+SIGHT day 1 seed 5152 | t=21.6 | scaffolding | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 151 px at t=22.1
+SIGHT day 1 seed 5152 | t=21.6 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=24.9
+SIGHT day 1 seed 5152 | t=24.2 | playground | peak 0 | solid false | first seen 227 px ahead, 144 px off her line (clear) | on PLAYGROUND, no picture | nearest 106 px at t=26.1
+SIGHT day 1 seed 5152 | t=24.4 | scaffolding | peak 0 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on ALLEY | nearest 187 px at t=25.6
+SIGHT day 1 seed 5152 | t=24.9 | squirrels | peak 0 | solid false | first seen 249 px ahead, 176 px off her line (clear) | on PARK | nearest 164 px at t=26.1
+[RunState] run started, seed=2
+SIGHT day 1 seed 71717 END t=26.1
+SIGHT day 1 seed 71717 | t= 2.3 | market_stall | peak 14 | solid true | first seen 336 px ahead, 299 px off her line (clear) | on SIDEWALK | nearest 128 px at t=5.8
+SIGHT day 1 seed 71717 | t= 2.4 | skip | peak 0 | solid true | first seen 179 px ahead, 120 px off her line (clear) | on SIDEWALK | nearest 176 px at t=2.7
+SIGHT day 1 seed 71717 | t= 2.4 | scaffolding | peak 0 | solid true | first seen 221 px ahead,  45 px off her line (her side) | on SIDEWALK | nearest 176 px at t=3.9
+SIGHT day 1 seed 71717 | t= 6.2 | skip | peak 0 | solid true | first seen 337 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 236 px at t=7.4
+SIGHT day 1 seed 71717 | t= 6.2 | scaffolding | peak 0 | solid true | first seen 318 px ahead,   0 px off her line (her side) | on SIDEWALK | nearest 208 px at t=7.4
+SIGHT day 1 seed 71717 | t= 7.9 | dog_walker | peak 33 | solid false | first seen 177 px ahead,   0 px off her line (her side) | on SIDEWALK | nearest   4 px at t=9.3
+SIGHT day 1 seed 71717 | t= 9.0 | leaf_blower | peak 19 | solid true | first seen 296 px ahead, 240 px off her line (clear) | on SIDEWALK | nearest 112 px at t=12.3
+SIGHT day 1 seed 71717 | t= 9.2 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  82 px at t=10.9
+SIGHT day 1 seed 71717 | t= 9.2 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=12.5
+SIGHT day 1 seed 71717 | t=10.2 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 138 px at t=10.9
+SIGHT day 1 seed 71717 | t=10.2 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=13.5
+SIGHT day 1 seed 71717 | t=12.3 | delivery_van | peak 0 | solid true | first seen 209 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 112 px at t=14.2
+SIGHT day 1 seed 71717 | t=15.3 | market_stall | peak 14 | solid true | first seen 226 px ahead, 144 px off her line (clear) | on SIDEWALK | nearest 144 px at t=17.2
+SIGHT day 1 seed 71717 | t=15.5 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=18.8
+SIGHT day 1 seed 71717 | t=15.5 | skip | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  82 px at t=17.2
+SIGHT day 1 seed 71717 | t=16.5 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=19.8
+SIGHT day 1 seed 71717 | t=16.6 | homeless_yeller | peak 20 | solid false | first seen 228 px ahead, 144 px off her line (clear) | on SIDEWALK | nearest  16 px at t=19.1
+SIGHT day 1 seed 71717 | t=16.7 | scaffolding | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 151 px at t=17.2
+SIGHT day 1 seed 71717 | t=16.7 | cafe_tables | peak 12 | solid true | first seen 207 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 170 px at t=17.2
+SIGHT day 1 seed 71717 | t=19.5 | scaffolding | peak 0 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on ALLEY | nearest 176 px at t=21.4
+SIGHT day 1 seed 71717 | t=21.8 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=23.7
+SIGHT day 1 seed 71717 | t=21.8 | delivery_van | peak 0 | solid true | first seen 321 px ahead, 272 px off her line (clear) | on SIDEWALK | nearest 272 px at t=23.7
+SIGHT day 1 seed 71717 | t=21.8 | skip | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=23.7
+SIGHT day 1 seed 71717 | t=22.8 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=24.7
+SIGHT day 1 seed 71717 | t=23.0 | scaffolding | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=24.9
+SIGHT day 1 seed 71717 | t=24.2 | playground | peak 0 | solid false | first seen 249 px ahead, 176 px off her line (clear) | on PLAYGROUND, no picture | nearest 137 px at t=26.1
+SIGHT day 1 seed 71717 | t=24.9 | squirrels | peak 0 | solid false | first seen 227 px ahead, 144 px off her line (clear) | on PARK | nearest 140 px at t=26.1
+SIGHT day 1 seed 71717 | t=25.8 | delivery_van | peak 0 | solid true | first seen 336 px ahead,   0 px off her line (her side) | on SIDEWALK | nearest 308 px at t=26.1
+[RunState] run started, seed=2
+SIGHT day 1 seed 4431 END t=25.5
+SIGHT day 1 seed 4431 | t= 1.2 | scaffolding | peak 0 | solid true | first seen 318 px ahead,  73 px off her line (clear) | on ALLEY | nearest  48 px at t=4.7
+SIGHT day 1 seed 4431 | t= 1.7 | market_stall | peak 14 | solid true | first seen 343 px ahead,  97 px off her line (clear) | on SIDEWALK | nearest 128 px at t=5.2
+SIGHT day 1 seed 4431 | t= 5.6 | skip | peak 0 | solid true | first seen 318 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest 209 px at t=6.8
+SIGHT day 1 seed 4431 | t= 5.6 | scaffolding | peak 0 | solid true | first seen 342 px ahead, 128 px off her line (clear) | on SIDEWALK | nearest 244 px at t=6.8
+SIGHT day 1 seed 4431 | t= 7.0 | scaffolding | peak 0 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on ALLEY | nearest 176 px at t=8.9
+SIGHT day 1 seed 4431 | t= 8.4 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 151 px at t=13.1
+SIGHT day 1 seed 4431 | t= 8.4 | market_stall | peak 14 | solid true | first seen 296 px ahead, 240 px off her line (clear) | on SIDEWALK | nearest 170 px at t=13.1
+SIGHT day 1 seed 4431 | t= 8.6 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=10.5
+SIGHT day 1 seed 4431 | t= 9.6 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=11.5
+SIGHT day 1 seed 4431 | t= 9.6 | skip | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  82 px at t=13.1
+SIGHT day 1 seed 4431 | t= 9.8 | market_stall | peak 14 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=11.7
+SIGHT day 1 seed 4431 | t=10.3 | delivery_van | peak 0 | solid true | first seen 177 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest  48 px at t=11.9
+SIGHT day 1 seed 4431 | t=12.6 | leaf_blower | peak 19 | solid true | first seen 342 px ahead, 128 px off her line (clear) | on SIDEWALK | nearest 301 px at t=13.1
+SIGHT day 1 seed 4431 | t=14.7 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 151 px at t=19.4
+SIGHT day 1 seed 4431 | t=14.7 | leaf_blower | peak 19 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on SIDEWALK | nearest 137 px at t=19.4
+SIGHT day 1 seed 4431 | t=14.9 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=16.8
+SIGHT day 1 seed 4431 | t=15.9 | skip | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  82 px at t=19.4
+SIGHT day 1 seed 4431 | t=15.9 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=17.8
+SIGHT day 1 seed 4431 | t=16.1 | cafe_tables | peak 12 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=19.4
+SIGHT day 1 seed 4431 | t=17.3 | homeless_yeller | peak 20 | solid false | first seen 231 px ahead, 144 px off her line (clear) | on SIDEWALK | nearest  17 px at t=21.3
+SIGHT day 1 seed 4431 | t=17.5 | scaffolding | peak 0 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on ALLEY | nearest  48 px at t=20.8
+SIGHT day 1 seed 4431 | t=21.0 | cafe_tables | peak 12 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on SIDEWALK | nearest 176 px at t=22.9
+SIGHT day 1 seed 4431 | t=21.0 | scaffolding | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=22.9
+SIGHT day 1 seed 4431 | t=21.2 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=23.1
+SIGHT day 1 seed 4431 | t=22.2 | skip | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  75 px at t=25.5
+SIGHT day 1 seed 4431 | t=22.2 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=24.1
+SIGHT day 1 seed 4431 | t=24.3 | playground | peak 0 | solid false | first seen 249 px ahead, 176 px off her line (clear) | on PLAYGROUND, no picture | nearest 183 px at t=25.5
+SIGHT day 1 seed 4431 | t=25.1 | scaffolding | peak 0 | solid true | first seen 322 px ahead, 177 px off her line (clear) | on SIDEWALK | nearest 292 px at t=25.5
+[RunState] run started, seed=2
+SIGHT day 1 seed 5165 END t=26.1
+SIGHT day 1 seed 5165 | t= 2.3 | market_stall | peak 14 | solid true | first seen 336 px ahead, 299 px off her line (clear) | on SIDEWALK | nearest 128 px at t=5.8
+SIGHT day 1 seed 5165 | t= 2.4 | burst_water_main | peak 0 | solid true | first seen 191 px ahead,  88 px off her line (clear) | on ROAD, shuts a street | nearest 176 px at t=3.2
+SIGHT day 1 seed 5165 | t= 6.2 | skip | peak 0 | solid true | first seen 337 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 236 px at t=7.4
+SIGHT day 1 seed 5165 | t= 6.2 | scaffolding | peak 0 | solid true | first seen 318 px ahead,   0 px off her line (her side) | on SIDEWALK | nearest 208 px at t=7.4
+SIGHT day 1 seed 5165 | t= 6.8 | chatting_mother | peak 4 | solid false | first seen 342 px ahead, 144 px off her line (clear) | on SIDEWALK | nearest 280 px at t=7.4
+SIGHT day 1 seed 5165 | t= 6.9 | market_stall | peak 14 | solid true | first seen 318 px ahead,   0 px off her line (her side) | on SIDEWALK | nearest 272 px at t=7.4
+SIGHT day 1 seed 5165 | t= 7.9 | dog_walker | peak 33 | solid false | first seen 177 px ahead,   0 px off her line (her side) | on SIDEWALK | nearest   4 px at t=9.3
+SIGHT day 1 seed 5165 | t= 9.2 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  82 px at t=10.9
+SIGHT day 1 seed 5165 | t= 9.2 | skip | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=12.5
+SIGHT day 1 seed 5165 | t=10.2 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 138 px at t=10.9
+SIGHT day 1 seed 5165 | t=10.4 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=13.7
+SIGHT day 1 seed 5165 | t=12.3 | delivery_van | peak 0 | solid true | first seen 209 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 112 px at t=14.2
+SIGHT day 1 seed 5165 | t=15.5 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=18.8
+SIGHT day 1 seed 5165 | t=15.5 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  82 px at t=17.2
+SIGHT day 1 seed 5165 | t=16.5 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=19.8
+SIGHT day 1 seed 5165 | t=16.5 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 138 px at t=17.2
+SIGHT day 1 seed 5165 | t=16.6 | homeless_yeller | peak 20 | solid false | first seen 228 px ahead, 144 px off her line (clear) | on SIDEWALK | nearest  16 px at t=19.1
+SIGHT day 1 seed 5165 | t=16.7 | leaf_blower | peak 19 | solid true | first seen 323 px ahead, 272 px off her line (clear) | on SIDEWALK | nearest 144 px at t=20.0
+SIGHT day 1 seed 5165 | t=18.6 | scaffolding | peak 0 | solid true | first seen 311 px ahead, 256 px off her line (clear) | on ALLEY | nearest 256 px at t=20.5
+SIGHT day 1 seed 5165 | t=21.1 | scaffolding | peak 0 | solid true | first seen 308 px ahead, 256 px off her line (clear) | on ALLEY | nearest 256 px at t=23.0
+SIGHT day 1 seed 5165 | t=21.8 | skip | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=23.7
+SIGHT day 1 seed 5165 | t=21.8 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=23.7
+SIGHT day 1 seed 5165 | t=22.8 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=24.7
+SIGHT day 1 seed 5165 | t=23.0 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=24.9
+SIGHT day 1 seed 5165 | t=24.2 | playground | peak 0 | solid false | first seen 249 px ahead, 176 px off her line (clear) | on PLAYGROUND, no picture | nearest 137 px at t=26.1
+SIGHT day 1 seed 5165 | t=24.9 | squirrels | peak 0 | solid false | first seen 227 px ahead, 144 px off her line (clear) | on PARK | nearest 140 px at t=26.1
+SIGHT day 1 seed 5165 | t=25.7 | scaffolding | peak 0 | solid true | first seen 330 px ahead,   5 px off her line (her side) | on SIDEWALK | nearest 293 px at t=26.1
+[RunState] run started, seed=2
+SIGHT day 1 seed 71808 END t=25.5
+SIGHT day 1 seed 71808 | t= 1.4 | market_stall | peak 14 | solid true | first seen 340 px ahead, 100 px off her line (clear) | on SIDEWALK | nearest 128 px at t=4.9
+SIGHT day 1 seed 71808 | t= 2.0 | scaffolding | peak 0 | solid true | first seen 357 px ahead, 176 px off her line (clear) | on ALLEY | nearest 176 px at t=5.4
+SIGHT day 1 seed 71808 | t= 5.6 | skip | peak 0 | solid true | first seen 318 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest 209 px at t=6.8
+SIGHT day 1 seed 71808 | t= 5.6 | scaffolding | peak 0 | solid true | first seen 342 px ahead, 128 px off her line (clear) | on SIDEWALK | nearest 244 px at t=6.8
+SIGHT day 1 seed 71808 | t= 6.7 | cafe_tables | peak 12 | solid true | first seen 313 px ahead,   0 px off her line (her side) | on SIDEWALK | nearest 304 px at t=6.8
+SIGHT day 1 seed 71808 | t= 8.4 | cafe_tables | peak 12 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=10.3
+SIGHT day 1 seed 71808 | t= 8.6 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 138 px at t=13.1
+SIGHT day 1 seed 71808 | t= 8.6 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=10.5
+SIGHT day 1 seed 71808 | t= 8.6 | delivery_van | peak 0 | solid true | first seen 295 px ahead, 240 px off her line (clear) | on SIDEWALK | nearest 158 px at t=13.1
+SIGHT day 1 seed 71808 | t= 9.6 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=11.5
+SIGHT day 1 seed 71808 | t= 9.6 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  82 px at t=13.1
+SIGHT day 1 seed 71808 | t= 9.8 | leaf_blower | peak 19 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on SIDEWALK | nearest 176 px at t=11.7
+SIGHT day 1 seed 71808 | t=10.3 | delivery_van | peak 0 | solid true | first seen 177 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest  48 px at t=11.9
+SIGHT day 1 seed 71808 | t=14.7 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=16.6
+SIGHT day 1 seed 71808 | t=14.7 | market_stall | peak 14 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=16.6
+SIGHT day 1 seed 71808 | t=14.7 | cafe_tables | peak 12 | solid true | first seen 323 px ahead, 272 px off her line (clear) | on SIDEWALK | nearest 272 px at t=16.6
+SIGHT day 1 seed 71808 | t=14.9 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=16.8
+SIGHT day 1 seed 71808 | t=15.9 | skip | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=17.8
+SIGHT day 1 seed 71808 | t=15.9 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=17.8
+SIGHT day 1 seed 71808 | t=16.1 | leaf_blower | peak 19 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on SIDEWALK | nearest 176 px at t=18.0
+SIGHT day 1 seed 71808 | t=16.4 | homeless_yeller | peak 20 | solid false | first seen 174 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest  16 px at t=17.8
+SIGHT day 1 seed 71808 | t=17.7 | scaffolding | peak 0 | solid true | first seen 363 px ahead, 320 px off her line (clear) | on SIDEWALK | nearest 320 px at t=19.6
+SIGHT day 1 seed 71808 | t=19.8 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 138 px at t=24.3
+SIGHT day 1 seed 71808 | t=19.8 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=21.7
+SIGHT day 1 seed 71808 | t=20.8 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  75 px at t=25.5
+SIGHT day 1 seed 71808 | t=20.8 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=22.7
+SIGHT day 1 seed 71808 | t=22.9 | playground | peak 0 | solid false | first seen 351 px ahead, 176 px off her line (clear) | on PLAYGROUND, no picture | nearest 183 px at t=25.5
+SIGHT day 1 seed 71808 | t=23.8 | cafe_tables | peak 12 | solid true | first seen 342 px ahead, 128 px off her line (clear) | on SIDEWALK | nearest 289 px at t=25.5
+SIGHT day 1 seed 71808 | t=25.2 | skip | peak 0 | solid true | first seen 330 px ahead, 182 px off her line (clear) | on SIDEWALK | nearest 307 px at t=25.5
+[RunState] run started, seed=2
+SIGHT day 2 seed 4400 END t=29.0
+SIGHT day 2 seed 4400 | t= 0.1 | moving_van | peak 0 | solid true | first seen 218 px ahead, 145 px off her line (clear) | on SIDEWALK | nearest 144 px at t=2.1
+SIGHT day 2 seed 4400 | t= 3.5 | food_cart | peak 10 | solid true | first seen 349 px ahead, 144 px off her line (clear) | on SIDEWALK | nearest  16 px at t=8.4
+SIGHT day 2 seed 4400 | t= 6.3 | car_accident | peak 50 | solid true | first seen 324 px ahead,  64 px off her line (her side) | on ROAD, shuts a street | nearest 279 px at t=6.8
+SIGHT day 2 seed 4400 | t= 8.4 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK, shuts a street | nearest 151 px at t=13.1
+SIGHT day 2 seed 4400 | t= 8.6 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=10.5
+SIGHT day 2 seed 4400 | t= 8.6 | delivery_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=10.5
+SIGHT day 2 seed 4400 | t= 9.6 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=11.5
+SIGHT day 2 seed 4400 | t= 9.6 | skip | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK, shuts a street | nearest  82 px at t=13.1
+SIGHT day 2 seed 4400 | t=10.3 | repair_van | peak 0 | solid true | first seen 177 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest  48 px at t=11.9
+SIGHT day 2 seed 4400 | t=14.7 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=16.6
+SIGHT day 2 seed 4400 | t=14.7 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=16.6
+SIGHT day 2 seed 4400 | t=14.7 | construction | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=16.6
+SIGHT day 2 seed 4400 | t=15.9 | skip | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=17.8
+SIGHT day 2 seed 4400 | t=16.1 | construction | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=18.0
+SIGHT day 2 seed 4400 | t=18.7 | alley_mouse | peak 21 | solid false | first seen 351 px ahead, 304 px off her line (clear) | on ALLEY | nearest 304 px at t=20.6
+SIGHT day 2 seed 4400 | t=19.6 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=21.5
+SIGHT day 2 seed 4400 | t=21.0 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=22.9
+SIGHT day 2 seed 4400 | t=22.6 | squirrels | peak 0 | solid false | first seen 349 px ahead, 304 px off her line (clear) | on PARK | nearest 336 px at t=22.9
+SIGHT day 2 seed 4400 | t=23.1 | moving_van | peak 0 | solid true | first seen 328 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=26.6
+SIGHT day 2 seed 4400 | t=24.2 | moving_van | peak 0 | solid true | first seen 323 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=27.6
+SIGHT day 2 seed 4400 | t=25.9 | playground | peak 0 | solid false | first seen 349 px ahead, 144 px off her line (clear) | on PLAYGROUND, no picture | nearest 120 px at t=29.0
+SIGHT day 2 seed 4400 | t=28.0 | moving_van | peak 0 | solid true | first seen 328 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 260 px at t=29.0
+[RunState] run started, seed=2
+SIGHT day 2 seed 5152 END t=29.6
+SIGHT day 2 seed 5152 | t= 1.6 | construction | peak 0 | solid true | first seen 337 px ahead, 302 px off her line (clear) | on ALLEY | nearest 176 px at t=5.3
+SIGHT day 2 seed 5152 | t= 4.1 | food_cart | peak 10 | solid true | first seen 337 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest  16 px at t=8.6
+SIGHT day 2 seed 5152 | t= 6.9 | car_accident | peak 50 | solid true | first seen 324 px ahead,  64 px off her line (clear) | on ROAD, shuts a street | nearest 279 px at t=7.4
+SIGHT day 2 seed 5152 | t= 7.6 | construction | peak 0 | solid true | first seen 180 px ahead,  48 px off her line (her side) | on ALLEY | nearest  48 px at t=9.5
+SIGHT day 2 seed 5152 | t= 9.0 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=12.3
+SIGHT day 2 seed 5152 | t= 9.2 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  82 px at t=10.9
+SIGHT day 2 seed 5152 | t=10.2 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 138 px at t=10.9
+SIGHT day 2 seed 5152 | t=10.4 | leaf_blower | peak 19 | solid true | first seen 207 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 170 px at t=10.9
+SIGHT day 2 seed 5152 | t=10.4 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=13.7
+SIGHT day 2 seed 5152 | t=10.9 | construction | peak 0 | solid true | first seen 311 px ahead, 176 px off her line (clear) | on ALLEY | nearest 128 px at t=14.2
+SIGHT day 2 seed 5152 | t=12.3 | repair_van | peak 0 | solid true | first seen 209 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 112 px at t=14.2
+SIGHT day 2 seed 5152 | t=13.7 | cafe_tables | peak 12 | solid true | first seen 365 px ahead, 320 px off her line (clear) | on SIDEWALK | nearest 320 px at t=15.6
+SIGHT day 2 seed 5152 | t=14.4 | alley_mouse | peak 21 | solid false | first seen 227 px ahead, 144 px off her line (clear) | on ALLEY | nearest 144 px at t=16.3
+SIGHT day 2 seed 5152 | t=14.8 | construction | peak 0 | solid true | first seen 214 px ahead, 128 px off her line (clear) | on ALLEY | nearest 128 px at t=16.7
+SIGHT day 2 seed 5152 | t=15.3 | leaf_blower | peak 19 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=17.2
+SIGHT day 2 seed 5152 | t=15.3 | market_stall | peak 14 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=17.2
+SIGHT day 2 seed 5152 | t=15.5 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=17.4
+SIGHT day 2 seed 5152 | t=15.5 | skip | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=17.4
+SIGHT day 2 seed 5152 | t=16.5 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=18.4
+SIGHT day 2 seed 5152 | t=16.7 | scaffolding | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=18.6
+SIGHT day 2 seed 5152 | t=16.7 | cafe_tables | peak 12 | solid true | first seen 323 px ahead, 272 px off her line (clear) | on SIDEWALK | nearest 272 px at t=18.6
+SIGHT day 2 seed 5152 | t=17.2 | construction | peak 0 | solid true | first seen 311 px ahead, 256 px off her line (clear) | on ALLEY | nearest 256 px at t=19.1
+SIGHT day 2 seed 5152 | t=19.3 | construction | peak 0 | solid true | first seen 365 px ahead, 320 px off her line (clear) | on SIDEWALK | nearest  80 px at t=25.6
+SIGHT day 2 seed 5152 | t=19.7 | construction | peak 0 | solid true | first seen 308 px ahead, 256 px off her line (clear) | on ALLEY | nearest 256 px at t=21.6
+SIGHT day 2 seed 5152 | t=20.4 | skip | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 209 px at t=22.1
+SIGHT day 2 seed 5152 | t=21.6 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 244 px at t=22.1
+SIGHT day 2 seed 5152 | t=23.5 | construction | peak 0 | solid true | first seen 330 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=27.0
+SIGHT day 2 seed 5152 | t=27.4 | moving_van | peak 0 | solid true | first seen 205 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 138 px at t=28.4
+SIGHT day 2 seed 5152 | t=27.4 | moving_van | peak 0 | solid true | first seen 172 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest  75 px at t=29.6
+SIGHT day 2 seed 5152 | t=27.9 | construction | peak 0 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on ALLEY | nearest 218 px at t=28.4
+SIGHT day 2 seed 5152 | t=28.4 | playground | peak 0 | solid false | first seen 227 px ahead, 176 px off her line (clear) | on PLAYGROUND, no picture | nearest 163 px at t=29.6
+SIGHT day 2 seed 5152 | t=28.6 | moving_van | peak 0 | solid true | first seen 328 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 284 px at t=29.1
+[RunState] run started, seed=2
+SIGHT day 2 seed 71717 END t=29.6
+SIGHT day 2 seed 71717 | t= 0.1 | burst_water_main | peak 0 | solid true | first seen 258 px ahead, 245 px off her line (clear) | on ROAD, shuts a street | nearest 245 px at t=1.0
+SIGHT day 2 seed 71717 | t= 4.1 | food_cart | peak 10 | solid true | first seen 363 px ahead, 176 px off her line (clear) | on SIDEWALK | nearest  16 px at t=9.3
+SIGHT day 2 seed 71717 | t= 6.9 | car_accident | peak 50 | solid true | first seen 324 px ahead,  64 px off her line (clear) | on ROAD, shuts a street | nearest 279 px at t=7.4
+SIGHT day 2 seed 71717 | t= 9.0 | cafe_tables | peak 12 | solid true | first seen 226 px ahead, 144 px off her line (clear) | on SIDEWALK | nearest 144 px at t=10.9
+SIGHT day 2 seed 71717 | t= 9.2 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  82 px at t=10.9
+SIGHT day 2 seed 71717 | t= 9.2 | skip | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=12.5
+SIGHT day 2 seed 71717 | t=10.2 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 138 px at t=10.9
+SIGHT day 2 seed 71717 | t=10.4 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=13.7
+SIGHT day 2 seed 71717 | t=12.3 | repair_van | peak 0 | solid true | first seen 209 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 112 px at t=14.2
+SIGHT day 2 seed 71717 | t=15.5 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=17.4
+SIGHT day 2 seed 71717 | t=15.5 | skip | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=17.4
+SIGHT day 2 seed 71717 | t=16.5 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=18.4
+SIGHT day 2 seed 71717 | t=16.7 | scaffolding | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=18.6
+SIGHT day 2 seed 71717 | t=16.7 | leaf_blower | peak 19 | solid true | first seen 323 px ahead, 272 px off her line (clear) | on SIDEWALK | nearest 272 px at t=18.6
+SIGHT day 2 seed 71717 | t=18.1 | construction | peak 0 | solid true | first seen 180 px ahead,  48 px off her line (her side) | on ALLEY | nearest  48 px at t=20.0
+SIGHT day 2 seed 71717 | t=20.2 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=22.1
+SIGHT day 2 seed 71717 | t=21.6 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 244 px at t=22.1
+SIGHT day 2 seed 71717 | t=22.1 | construction | peak 0 | solid true | first seen 260 px ahead, 176 px off her line (clear) | on ALLEY | nearest 176 px at t=24.2
+SIGHT day 2 seed 71717 | t=22.2 | leaf_blower | peak 19 | solid true | first seen 357 px ahead, 176 px off her line (clear) | on SIDEWALK | nearest 176 px at t=25.6
+SIGHT day 2 seed 71717 | t=22.3 | skip | peak 0 | solid true | first seen 328 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=25.8
+SIGHT day 2 seed 71717 | t=23.5 | scaffolding | peak 0 | solid true | first seen 330 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=27.0
+SIGHT day 2 seed 71717 | t=27.4 | moving_van | peak 0 | solid true | first seen 205 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 138 px at t=28.4
+SIGHT day 2 seed 71717 | t=27.4 | moving_van | peak 0 | solid true | first seen 172 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest  82 px at t=28.4
+SIGHT day 2 seed 71717 | t=27.7 | playground | peak 0 | solid false | first seen 227 px ahead, 144 px off her line (clear) | on PLAYGROUND, no picture | nearest  95 px at t=29.6
+SIGHT day 2 seed 71717 | t=28.4 | squirrels | peak 0 | solid false | first seen 249 px ahead, 176 px off her line (clear) | on PARK | nearest 164 px at t=29.6
+SIGHT day 2 seed 71717 | t=28.6 | skip | peak 0 | solid true | first seen 328 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 260 px at t=29.6
+[RunState] run started, seed=2
+SIGHT day 2 seed 4431 END t=29.0
+SIGHT day 2 seed 4431 | t= 1.2 | construction | peak 0 | solid true | first seen 318 px ahead,  73 px off her line (clear) | on ALLEY | nearest  48 px at t=4.7
+SIGHT day 2 seed 4431 | t= 3.5 | food_cart | peak 10 | solid true | first seen 349 px ahead, 144 px off her line (clear) | on SIDEWALK | nearest  16 px at t=8.4
+SIGHT day 2 seed 4431 | t= 6.3 | car_accident | peak 50 | solid true | first seen 324 px ahead,  64 px off her line (her side) | on ROAD, shuts a street | nearest 279 px at t=6.8
+SIGHT day 2 seed 4431 | t= 7.0 | construction | peak 0 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on ALLEY | nearest 176 px at t=8.9
+SIGHT day 2 seed 4431 | t= 8.4 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 151 px at t=13.1
+SIGHT day 2 seed 4431 | t= 8.4 | leaf_blower | peak 19 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 151 px at t=13.1
+SIGHT day 2 seed 4431 | t= 8.6 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=10.5
+SIGHT day 2 seed 4431 | t= 9.6 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=11.5
+SIGHT day 2 seed 4431 | t= 9.8 | leaf_blower | peak 19 | solid true | first seen 226 px ahead, 144 px off her line (clear) | on SIDEWALK | nearest 144 px at t=11.7
+SIGHT day 2 seed 4431 | t= 9.8 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=13.1
+SIGHT day 2 seed 4431 | t=10.3 | repair_van | peak 0 | solid true | first seen 177 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest  48 px at t=11.9
+SIGHT day 2 seed 4431 | t=11.9 | ice_cream_van | peak 13 | solid true | first seen 337 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 236 px at t=13.1
+SIGHT day 2 seed 4431 | t=14.7 | construction | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=16.6
+SIGHT day 2 seed 4431 | t=14.9 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK, shuts a street | nearest 208 px at t=16.8
+SIGHT day 2 seed 4431 | t=15.9 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK, shuts a street | nearest 208 px at t=17.8
+SIGHT day 2 seed 4431 | t=16.1 | construction | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=18.0
+SIGHT day 2 seed 4431 | t=17.5 | construction | peak 0 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on ALLEY | nearest 176 px at t=19.4
+SIGHT day 2 seed 4431 | t=19.6 | cafe_tables | peak 12 | solid true | first seen 350 px ahead, 304 px off her line (clear) | on SIDEWALK | nearest 304 px at t=21.5
+SIGHT day 2 seed 4431 | t=19.6 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=21.5
+SIGHT day 2 seed 4431 | t=21.0 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=22.9
+SIGHT day 2 seed 4431 | t=23.1 | skip | peak 0 | solid true | first seen 328 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=26.6
+SIGHT day 2 seed 4431 | t=24.3 | scaffolding | peak 0 | solid true | first seen 330 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=27.8
+SIGHT day 2 seed 4431 | t=26.3 | playground | peak 0 | solid false | first seen 359 px ahead, 176 px off her line (clear) | on PLAYGROUND, no picture | nearest 164 px at t=29.0
+SIGHT day 2 seed 4431 | t=26.4 | construction | peak 0 | solid true | first seen 365 px ahead, 176 px off her line (clear) | on ALLEY | nearest 218 px at t=28.5
+SIGHT day 2 seed 4431 | t=28.0 | skip | peak 0 | solid true | first seen 328 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 260 px at t=29.0
+[RunState] run started, seed=2
+SIGHT day 2 seed 5165 END t=29.6
+SIGHT day 2 seed 5165 | t= 4.1 | food_cart | peak 10 | solid true | first seen 363 px ahead, 176 px off her line (clear) | on SIDEWALK | nearest  16 px at t=9.3
+SIGHT day 2 seed 5165 | t= 6.9 | car_accident | peak 50 | solid true | first seen 324 px ahead,  64 px off her line (clear) | on ROAD, shuts a street | nearest 279 px at t=7.4
+SIGHT day 2 seed 5165 | t= 9.2 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  82 px at t=10.9
+SIGHT day 2 seed 5165 | t= 9.2 | skip | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=12.5
+SIGHT day 2 seed 5165 | t=10.2 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 138 px at t=10.9
+SIGHT day 2 seed 5165 | t=10.4 | leaf_blower | peak 19 | solid true | first seen 207 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 170 px at t=10.9
+SIGHT day 2 seed 5165 | t=10.4 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  80 px at t=13.7
+SIGHT day 2 seed 5165 | t=11.1 | ice_cream_van | peak 13 | solid true | first seen 337 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 208 px at t=13.5
+SIGHT day 2 seed 5165 | t=12.3 | repair_van | peak 0 | solid true | first seen 209 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 112 px at t=14.2
+SIGHT day 2 seed 5165 | t=15.3 | construction | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=17.2
+SIGHT day 2 seed 5165 | t=15.3 | leaf_blower | peak 19 | solid true | first seen 296 px ahead, 240 px off her line (clear) | on SIDEWALK | nearest 240 px at t=17.2
+SIGHT day 2 seed 5165 | t=15.5 | skip | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK, shuts a street | nearest 208 px at t=17.4
+SIGHT day 2 seed 5165 | t=16.7 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK, shuts a street | nearest 208 px at t=18.6
+SIGHT day 2 seed 5165 | t=16.7 | construction | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=18.6
+SIGHT day 2 seed 5165 | t=16.7 | construction | peak 0 | solid true | first seen 323 px ahead, 272 px off her line (clear) | on SIDEWALK | nearest 272 px at t=18.6
+SIGHT day 2 seed 5165 | t=17.2 | construction | peak 0 | solid true | first seen 218 px ahead, 128 px off her line (clear) | on ALLEY | nearest 128 px at t=19.1
+SIGHT day 2 seed 5165 | t=19.7 | construction | peak 0 | solid true | first seen 214 px ahead, 128 px off her line (clear) | on ALLEY | nearest  48 px at t=23.5
+SIGHT day 2 seed 5165 | t=20.4 | skip | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 209 px at t=22.1
+SIGHT day 2 seed 5165 | t=21.6 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 244 px at t=22.1
+SIGHT day 2 seed 5165 | t=22.2 | leaf_blower | peak 19 | solid true | first seen 357 px ahead, 176 px off her line (clear) | on SIDEWALK | nearest 176 px at t=25.6
+SIGHT day 2 seed 5165 | t=22.3 | moving_van | peak 0 | solid true | first seen 328 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=25.8
+SIGHT day 2 seed 5165 | t=23.4 | moving_van | peak 0 | solid true | first seen 323 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=26.8
+SIGHT day 2 seed 5165 | t=27.4 | moving_van | peak 0 | solid true | first seen 205 px ahead, 112 px off her line (clear) | on SIDEWALK | nearest 138 px at t=28.4
+SIGHT day 2 seed 5165 | t=27.4 | moving_van | peak 0 | solid true | first seen 172 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest  82 px at t=28.4
+SIGHT day 2 seed 5165 | t=28.1 | playground | peak 0 | solid false | first seen 224 px ahead, 144 px off her line (clear) | on PLAYGROUND, no picture | nearest 120 px at t=29.6
+SIGHT day 2 seed 5165 | t=28.6 | skip | peak 0 | solid true | first seen 328 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 260 px at t=29.6
+[RunState] run started, seed=2
+SIGHT day 2 seed 71808 END t=29.0
+SIGHT day 2 seed 71808 | t= 0.1 | market_stall | peak 14 | solid true | first seen 315 px ahead, 156 px off her line (clear) | on SIDEWALK | nearest 144 px at t=3.3
+SIGHT day 2 seed 71808 | t= 0.1 | market_stall | peak 14 | solid true | first seen 205 px ahead, 143 px off her line (clear) | on SIDEWALK | nearest 143 px at t=1.7
+SIGHT day 2 seed 71808 | t= 2.0 | construction | peak 0 | solid true | first seen 357 px ahead, 176 px off her line (clear) | on ALLEY | nearest 176 px at t=5.4
+SIGHT day 2 seed 71808 | t= 3.5 | food_cart | peak 10 | solid true | first seen 349 px ahead, 144 px off her line (clear) | on SIDEWALK | nearest  16 px at t=8.4
+SIGHT day 2 seed 71808 | t= 6.3 | car_accident | peak 50 | solid true | first seen 324 px ahead,  64 px off her line (her side) | on ROAD, shuts a street | nearest 279 px at t=6.8
+SIGHT day 2 seed 71808 | t= 8.4 | cafe_tables | peak 12 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=10.3
+SIGHT day 2 seed 71808 | t= 8.4 | construction | peak 0 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on SIDEWALK | nearest 137 px at t=13.1
+SIGHT day 2 seed 71808 | t= 8.6 | moving_van | peak 0 | solid true | first seen 269 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 138 px at t=13.1
+SIGHT day 2 seed 71808 | t= 8.6 | moving_van | peak 0 | solid true | first seen 189 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=10.5
+SIGHT day 2 seed 71808 | t= 9.6 | moving_van | peak 0 | solid true | first seen 193 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=11.5
+SIGHT day 2 seed 71808 | t= 9.6 | moving_van | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest  82 px at t=13.1
+SIGHT day 2 seed 71808 | t=10.3 | repair_van | peak 0 | solid true | first seen 177 px ahead,  16 px off her line (her side) | on SIDEWALK | nearest  48 px at t=11.9
+SIGHT day 2 seed 71808 | t=13.1 | scaffolding | peak 0 | solid true | first seen 351 px ahead, 320 px off her line (clear) | on SIDEWALK | nearest 320 px at t=14.7
+SIGHT day 2 seed 71808 | t=14.7 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=16.6
+SIGHT day 2 seed 71808 | t=14.7 | market_stall | peak 14 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=16.6
+SIGHT day 2 seed 71808 | t=14.7 | construction | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=16.6
+SIGHT day 2 seed 71808 | t=14.9 | delivery_van | peak 0 | solid true | first seen 295 px ahead, 240 px off her line (clear) | on SIDEWALK | nearest 240 px at t=16.8
+SIGHT day 2 seed 71808 | t=16.1 | leaf_blower | peak 19 | solid true | first seen 350 px ahead, 304 px off her line (clear) | on SIDEWALK | nearest 304 px at t=18.0
+SIGHT day 2 seed 71808 | t=16.1 | construction | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=18.0
+SIGHT day 2 seed 71808 | t=16.1 | construction | peak 0 | solid true | first seen 191 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  80 px at t=18.0
+SIGHT day 2 seed 71808 | t=16.1 | leaf_blower | peak 19 | solid true | first seen 247 px ahead, 176 px off her line (clear) | on SIDEWALK | nearest 176 px at t=18.0
+SIGHT day 2 seed 71808 | t=18.7 | construction | peak 0 | solid true | first seen 365 px ahead, 320 px off her line (clear) | on SIDEWALK | nearest 208 px at t=26.4
+SIGHT day 2 seed 71808 | t=19.6 | scaffolding | peak 0 | solid true | first seen 271 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=21.5
+SIGHT day 2 seed 71808 | t=20.8 | skip | peak 0 | solid true | first seen 272 px ahead, 208 px off her line (clear) | on SIDEWALK | nearest 208 px at t=22.7
+SIGHT day 2 seed 71808 | t=21.9 | scaffolding | peak 0 | solid true | first seen 363 px ahead, 320 px off her line (clear) | on SIDEWALK | nearest  80 px at t=26.4
+SIGHT day 2 seed 71808 | t=24.2 | skip | peak 0 | solid true | first seen 323 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest  75 px at t=29.0
+SIGHT day 2 seed 71808 | t=26.3 | squirrels | peak 0 | solid false | first seen 344 px ahead, 144 px off her line (clear) | on PARK | nearest 162 px at t=29.0
+SIGHT day 2 seed 71808 | t=26.4 | construction | peak 0 | solid true | first seen 365 px ahead, 176 px off her line (clear) | on ALLEY | nearest 218 px at t=28.5
+SIGHT day 2 seed 71808 | t=28.0 | moving_van | peak 0 | solid true | first seen 328 px ahead,  80 px off her line (clear) | on SIDEWALK | nearest 284 px at t=28.5
+SIGHT day 2 seed 71808 | t=28.9 | playground | peak 0 | solid false | first seen 196 px ahead, 142 px off her line (clear) | on PLAYGROUND, no picture | nearest 190 px at t=29.0
+-- zz_sight_walk.gd                       25252 ms
+
+1 checks, 0 failures
+PARTIAL RUN — only suites matching probes/zz_sight_walk.gd. Not a green build.

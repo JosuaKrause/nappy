@@ -1,0 +1,315 @@
+extends RefCounted
+## Scratch measurement for the route-rule design (never committed): **what main stands where the way-across rule
+## says no, and what the rule costs**, on the cities and streams of `placement_rows.gd` (`PlacementProbeDay`,
+## each day handed its tutorial route as the game hands it). Each day of each city is planned twice: as main plans
+## it, and with the prototype rule asked (zz_way_across_proto.gd through the scratch hook, EXP_WAY) of every row
+## the rules judge and of every spoiler and scar (EXP_WAY_SPOILERS). Prints ZW lines, a count a line, summed over
+## the cities of a day: `ZW day when key... count`.
+##
+## Environment: ZW_DAYS "1:14", ZW_SEEDS 18, ZW_FROM 0, ZW_AFTER "both" (the prototype's mode; "none" plans
+## main alone), ZW_SPOILERS "1", ZW_VARIANTS (a comma list of the variants counted on main, all unset),
+## ZW_WORKED (a seed: the rule's dawn draws its units worked ahead in a shuffled order, `PlacementProbeDay
+## .placements_worked_ahead()`), ZW_PRINT_UNWALKED "1" (prints a ZU line for each line with no way across on a
+## sidewalk her routes do not walk: the box, the line, its far column and the rows that alone take it).
+
+const PROTO := preload("res://tests/probes/zz_way_across_proto.gd")
+const VARIANTS: Array = [["both2", "both", 2, 0, 0], ["walked2", "walked", 2, 0, 0], ["both0", "both", 0, 0, 0],
+		["both8", "both", 8, 0, 0], ["either2", "both", 2, 1, 0], ["walked0", "walked", 0, 0, 0],
+		["phantoms2", "both", 2, 0, 1], ["masts2", "both", 2, 0, 0]]
+
+var _counts := {}
+var _rows := {}
+var _row_names: Array[String] = []
+
+func run(t: TestRunner) -> void:
+	var span := _env("ZW_DAYS", "1:14").split(":")
+	var seeds := int(_env("ZW_SEEDS", "18"))
+	var from := int(_env("ZW_FROM", "0"))
+	var after := _env("ZW_AFTER", "both")
+	var started := Time.get_ticks_msec()
+	for day in range(int(span[0]), int(span[1]) + 1):
+		_counts = {}
+		for i in range(from, from + seeds):
+			OS.unset_environment("EXP_WAY")
+			OS.unset_environment("EXP_WAY_SPOILERS")
+			var before := _one(t, day, i, "main", true)
+			if after != "none":
+				OS.set_environment("EXP_WAY", after)
+				OS.set_environment("EXP_WAY_SPOILERS", _env("ZW_SPOILERS", "1"))
+				var now := _one(t, day, i, "rule", false)
+				OS.unset_environment("EXP_WAY")
+				OS.unset_environment("EXP_WAY_SPOILERS")
+				for id: String in before:
+					var lost := int(before[id]) - int(now.get(id, 0))
+					if lost > 0:
+						_add("rule fewer-in-a-city %s" % id, lost)
+					elif lost < 0:
+						_add("rule more-in-a-city %s" % id, -lost)
+				for id: String in now:
+					if not before.has(id):
+						_add("rule more-in-a-city %s" % id, int(now[id]))
+			print("ZP day %d seed %d at %d s" % [day, i, (Time.get_ticks_msec() - started) / 1000])
+		var keys := _counts.keys()
+		keys.sort()
+		for key: String in keys:
+			print("ZW %d %s %s" % [day, key, _counts[key]])
+	t.check(true, "a probe asserts nothing")
+
+func _env(name: String, otherwise: String) -> String:
+	var value := OS.get_environment(name)
+	return value if value != "" else otherwise
+
+func _add(key: String, by: float = 1.0) -> void:
+	_counts[key] = float(_counts.get(key, 0.0)) + by
+
+## Plans one day and counts it under `when`; answers the placed rows by id.
+func _one(t: TestRunner, day: int, i: int, when: String, all_variants: bool) -> Dictionary:
+	var unjudged: Array = []
+	Engine.set_meta("zz_unjudged", unjudged)
+	var refused := {}
+	Engine.set_meta("zz_way_refused", refused)
+	var the_day := PlacementProbeDay.prepared(day, i, "placement_rows", t, true)
+	var map := the_day.map
+	var worked := int(_env("ZW_WORKED", "0"))
+	var plans: Array[EventPlan] = []
+	if worked != 0 and when == "rule":
+		# The units' draws worked ahead and taken in two shuffled orders, as a walk draws them.
+		plans = the_day.placements_worked_ahead(worked + day * 31 + i)
+	else:
+		plans = the_day.placements()
+	Engine.remove_meta("zz_unjudged")
+	Engine.remove_meta("zz_way_refused")
+	for id: String in refused:
+		_add("%s refusals %s" % [when, id], int(refused[id]))
+	var seals := {}
+	for seal in the_day._seals:
+		seals[seal] = true
+	var walls := {}
+	for body in the_day._standing:
+		if not seals.has(body):
+			walls[body] = true
+	var spoilers := {}
+	for plan: EventPlan in unjudged:
+		spoilers[plan] = true
+	var spoiled := {}
+	for plan: EventPlan in unjudged:
+		if plan.counts_against_the_line() or plan.row_id() == "pigeon_flock":
+			spoiled[map.block_at(plan.placed_at())] = true
+	_add("%s areas-with-a-spoiler" % when, spoiled.size())
+	_add("%s spoilers-and-scars" % when, unjudged.size())
+	var all: Array[EventPlan] = plans.duplicate()
+	all.append_array(the_day._standing)
+	_add("%s days" % when)
+
+	# The four measures, by row.
+	var placed: Array[EventPlan] = []
+	var by_id := {}
+	var index_of := PackedInt32Array()
+	for plan in plans:
+		if not plan.is_placed():
+			continue
+		placed.append(plan)
+		var id := plan.row_id()
+		by_id[id] = int(by_id.get(id, 0)) + 1
+		if not _rows.has(id):
+			_rows[id] = _row_names.size()
+			_row_names.append(id)
+		index_of.append(int(_rows[id]))
+		_add("%s placed %s" % [when, id])
+		_add("%s placed ALL" % when)
+		if spoilers.has(plan):
+			_add("%s placed-as-a-spoiler-or-scar %s" % [when, id])
+		if the_day.corridor.depth(map.world_to_tile(plan.placed_at())) == 0:
+			_add("%s on-route %s" % [when, id])
+			_add("%s on-route ALL" % when)
+	var stream := PackedInt32Array()
+	stream.resize(_row_names.size())
+	var screen := PackedInt32Array()
+	screen.resize(_row_names.size())
+	var tree := the_day.tree()
+	var most_stream := 0
+	var most_screen := 0
+	var cells := 0
+	var radius := Tuning.EVENT_STREAM_RADIUS
+	var half := Tuning.VIEW_HALF_EXTENT
+	for cell in tree.cells():
+		var her := tree.cell_centre(cell)
+		var in_stream := 0
+		var on_screen := 0
+		for k in placed.size():
+			var d := placed[k].placed_at() - her
+			if absf(d.x) > radius or absf(d.y) > radius:
+				continue
+			if d.length() <= radius:
+				in_stream += 1
+				stream[index_of[k]] += 1
+			if absf(d.x) <= half.x and absf(d.y) <= half.y:
+				on_screen += 1
+				screen[index_of[k]] += 1
+		most_stream = maxi(most_stream, in_stream)
+		most_screen = maxi(most_screen, on_screen)
+		_add("%s stream-sum ALL" % when, in_stream)
+		_add("%s screen-sum ALL" % when, on_screen)
+		cells += 1
+	_add("%s cells" % when, cells)
+	_add("%s stream-most" % when, most_stream)
+	_add("%s screen-most" % when, most_screen)
+	for k in _row_names.size():
+		if stream[k] > 0:
+			_add("%s stream-sum %s" % [when, _row_names[k]], stream[k])
+		if screen[k] > 0:
+			_add("%s screen-sum %s" % [when, _row_names[k]], screen[k])
+
+	# The lines.
+	for variant: Array in VARIANTS:
+		var name: String = variant[0]
+		if not all_variants and name != "both2":
+			continue
+		var wanted := _env("ZW_VARIANTS", "")
+		if wanted != "" and not name in wanted.split(","):
+			continue
+		var way: StreetRule = PROTO.new(map, the_day.corridor, variant[1], variant[2], variant[3], variant[4])
+		if name == "masts2":
+			way.call("count_masts")
+		_classify("%s %s" % [when, name], way, all, seals, walls, spoilers,
+				name == "both2" or name == "phantoms2" or name == "masts2")
+		if name == "both2":
+			_walls_by_distance(when, way, placed, map)
+	the_day.city.free()
+	return by_id
+
+func _class_of(plan: EventPlan, seals: Dictionary, walls: Dictionary, spoilers: Dictionary) -> String:
+	if plan.is_a_mast():
+		return "mast"
+	if seals.has(plan):
+		return "seal"
+	if walls.has(plan):
+		return "wall-plan"
+	if spoilers.has(plan):
+		return "spoiler"
+	return "judged"
+
+func _classify(tag: String, way: StreetRule, all: Array[EventPlan], seals: Dictionary, walls: Dictionary,
+		spoilers: Dictionary, detail: bool) -> void:
+	var blamed := {}
+	var count: int = way.call("piece_count")
+	for index in count:
+		var kind := "phantom"
+		if way.call("is_crossed", index):
+			kind = "crossed"
+		elif way.call("is_home", index):
+			kind = "home"
+		var near: Array[EventPlan] = way.call("near_of", index, all)
+		var found: int = way.call("ways", index, near)
+		_add("%s pieces %s" % [tag, kind])
+		if found == -1:
+			var cause := "nothing-stands" if near.is_empty() else "several"
+			if not near.is_empty():
+				for plan in near:
+					var without: Array[EventPlan] = near.duplicate()
+					without.erase(plan)
+					if int(way.call("ways", index, without)) != -1:
+						cause = _class_of(plan, seals, walls, spoilers)
+						if cause == "judged":
+							break
+			_add("%s line-cut %s %s" % [tag, kind, cause])
+			continue
+		if not way.call("is_asked", index):
+			continue
+		var lines: Array = way.call("lines_of", index)
+		var everything: int = way.call("all_ways", index)
+		var missing := everything & ~found
+		_add("%s lines" % tag, lines.size())
+		if missing == 0:
+			continue
+		var restorers: Array = []
+		for i in lines.size():
+			restorers.append([])
+		for plan in near:
+			var without: Array[EventPlan] = near.duplicate()
+			without.erase(plan)
+			var again: int = way.call("ways", index, without)
+			if again == -1:
+				continue
+			for i in lines.size():
+				if missing & (1 << i) and again & (1 << i):
+					var list: Array = restorers[i]
+					list.append(plan)
+		var none: Array[EventPlan] = []
+		var bare: int = way.call("ways", index, none)
+		for i in lines.size():
+			if not missing & (1 << i):
+				continue
+			var line: PROTO.Line = lines[i]
+			var side := "walked" if line.walked else "unwalked"
+			_add("%s no-way" % tag)
+			_add("%s no-way-side %s %s" % [tag, kind, side])
+			var who: Array = restorers[i]
+			var label := "several-rows"
+			if who.is_empty():
+				if bare == -1 or not bare & (1 << i):
+					label = "city-ground"
+			else:
+				var classes := {}
+				for plan: EventPlan in who:
+					var its := _class_of(plan, seals, walls, spoilers)
+					classes[its] = true
+					if its == "judged":
+						blamed[plan] = true
+					if detail:
+						_add("%s taker %s %s" % [tag, its, plan.row_id()])
+				for its: String in ["judged", "spoiler", "seal", "wall-plan", "mast"]:
+					if classes.has(its):
+						label = its
+						break
+			_add("%s no-way-by %s" % [tag, label])
+			if not line.walked and detail and _env("ZW_PRINT_UNWALKED", "") == "1":
+				var takers := ""
+				for plan: EventPlan in who:
+					takers += " %s at %s walks %s;" % [plan.row_id(), plan.body_at() / float(Tuning.TILE_SIZE),
+							plan.walks()]
+				var others := ""
+				for plan in near:
+					if not plan in who:
+						others += " %s at %s;" % [plan.row_id(), plan.body_at() / float(Tuning.TILE_SIZE)]
+				print("ZU %s junction %s line %s %d far %s | takes it:%s | also near:%s" % [tag,
+						way.call("junction_of", index), "row" if line.horizontal else "column", line.at, line.far,
+						takers, others])
+	for plan: EventPlan in blamed:
+		_add("%s rows-the-rule-refuses %s" % [tag, plan.row_id()])
+		_add("%s rows-the-rule-refuses ALL" % tag)
+
+## Walls by their distance in tiles from the nearest route box the rule asks.
+func _walls_by_distance(when: String, way: StreetRule, placed: Array[EventPlan], map: CityMap) -> void:
+	var boxes: Array[Rect2i] = []
+	var count: int = way.call("piece_count")
+	for index in count:
+		if way.call("is_asked", index):
+			var junction: Vector2i = way.call("junction_of", index)
+			boxes.append(CityMap.junction_box_rect(junction))
+	for plan in placed:
+		if plan.role() != GameEnums.BlockerRole.WALL:
+			continue
+		var tile := map.world_to_tile(plan.placed_at())
+		var nearest := 999
+		for box in boxes:
+			var dx := maxi(maxi(box.position.x - tile.x, tile.x - (box.end.x - 1)), 0)
+			var dy := maxi(maxi(box.position.y - tile.y, tile.y - (box.end.y - 1)), 0)
+			nearest = mini(nearest, maxi(dx, dy))
+		var band := "23+"
+		if nearest == 0:
+			band = "00 in the box"
+		elif nearest <= 2:
+			band = "01-02"
+		elif nearest <= 4:
+			band = "03-04"
+		elif nearest <= 6:
+			band = "05-06"
+		elif nearest <= 8:
+			band = "07-08"
+		elif nearest <= 14:
+			band = "09-14"
+		elif nearest <= 22:
+			band = "15-22"
+		_add("%s walls-by-distance %s" % [when, band])
+		_add("%s walls-by-distance-row %s %s" % [when, plan.row_id(), band])

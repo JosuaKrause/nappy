@@ -1,0 +1,47 @@
+diff --git i/tests/probes/curly_puffin_sight.gd w/tests/probes/curly_puffin_sight.gd
+index 91440b935..f6d77f207 100644
+--- i/tests/probes/curly_puffin_sight.gd
++++ w/tests/probes/curly_puffin_sight.gd
+@@ -58,18 +58,6 @@ func run(t: TestRunner) -> void:
+ 	for day: int in [1, 2]:
+ 		for seed_value in SEEDS:
+ 			Walk.new(t, seed_value, day, Mode.BARE).walk()
+-	for day: int in [1, 2]:
+-		for seed_value in SEEDS:
+-			Walk.new(t, seed_value, day, Mode.CROWD).walk()
+-	for seed_value in SEEDS:
+-		Walk.new(t, seed_value, 1, Mode.VIEW_UNTOLD).walk()
+-	# The city suites' other seeds, walked bare, for how far the six are typical.
+-	for day: int in [1, 2]:
+-		for seed_value in Rig.seeds():
+-			if not SEEDS.has(seed_value):
+-				Walk.new(t, seed_value, day, Mode.BARE).walk()
+-	_census(t)
+-	_yeller_passes()
+ 	t.check(true, "a probe asserts nothing")
+ 
+ ## The dog walker the director sends on day 1's second street, met or not, over the city suites' seeds
+@@ -535,6 +523,9 @@ class Walk:
+ 		_baby._physics_process(CurlyPuffinSight.STEP)
+ 		_clock += CurlyPuffinSight.STEP
+ 		_peak_bar = maxf(_peak_bar, _baby.excitement_level())
++		if int(round(_clock * 10.0)) % 5 == 0:
++			print("HER day %d seed %d | t=%.1f bar %.1f on %s (%s)" % [_day, _seed, _clock, _baby.excitement_level(),
++					GameEnums.TileType.keys()[CurlyPuffinSight._type_at(_city.map(), _player.global_position)], _place_of(_player.global_position)])
+ 		var her := _player.global_position
+ 		var heading := _player.velocity.normalized()
+ 		var view := VisibleView.around(Stroller.view_centre_of(_player), null)
+@@ -757,6 +748,13 @@ class Walk:
+ 			rec.lit += CurlyPuffinSight.STEP
+ 			rec.top_net = maxf(rec.top_net, net)
+ 			rec.top_rate = maxf(rec.top_rate, item.contribution_at(her))
++			var zz_to := ev.body_position() - her
++			var zz_box := ev.drawn_box()
++			print("RIM day %d seed %d | %s | t=%.1f gap %.0f px rate %.1f landed %.1f total %.1f decay %.1f net %.1f strength %.2f bar %.1f | she on %s (%s) ahead %s whole %s" % [
++					_day, _seed, rec.row, _clock, zz_to.length(), item.contribution_at(her), item.landed(), total_landed, decay, net, strength,
++					_baby.excitement_level(), GameEnums.TileType.keys()[CurlyPuffinSight._type_at(_city.map(), her)], _place_of(her),
++					zz_to.normalized().dot(heading) >= CurlyPuffinSight.AHEAD_COSINE,
++					zz_box.has_area() and view.sees_all(Rect2(ev.global_position + zz_box.position, zz_box.size))])
+ 			if strength >= CurlyPuffinSight.HALF_STRENGTH:
+ 				rec.half += CurlyPuffinSight.STEP
+ 				if rec.half_t < 0.0:
