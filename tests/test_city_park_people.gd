@@ -1,12 +1,12 @@
 extends RefCounted
 ## The city's park people (`City.people_the_parks()`, `City.park_people_within()`): the
-## figures every park dressed today stands, kept clear of its trees and swing frame, none on the
+## figures every park dressed today stands, kept clear of its trees and swings, none on the
 ## ground the day's dawn spoiled, registered with the scenery residency, and the same on every
 ## dressing of the same day. Where each figure stands in a park is `tests/test_park_people.gd`'s.
 ##
 ## **A real `City`, built over a map from the cache** (`tests/city_map_cache.gd`), because this is a
 ## direct test of the city: what it stands is the city's own dressing of its parks, its trees and
-## swing frames placed from the city seed, and its own scenery residency.
+## swings placed from the city seed, and its own scenery residency.
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const MapCache := preload("res://tests/city_map_cache.gd")
@@ -90,24 +90,19 @@ func _room_of(figure: ParkFigure) -> Rect2:
 	var room: Vector2 = ParkPeople.ROOM_FOR[figure.look().kind()]
 	return Sprites.standing_rect(figure.position, room)
 
-## The ground the parks' trees and swing frames are drawn over: the trees where the map has them, the frames read off the props
-## the city stands.
+## The ground the parks' trees and playgrounds' pieces are drawn over, where the map has them.
 func _park_pictures(parks: Array[Vector2i]) -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	for block in parks:
 		for tree in _city.map().park_furniture(block).trees():
 			found.append(tree.drawn())
-	for node in _city.props():
-		var prop := node as Prop
-		if prop == null or prop.kind() != Prop.Kind.PLAYGROUND_FRAME:
-			continue
-		var size := Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))
-		found.append(Rect2(prop.position - Vector2(size.x * 0.5, size.y), size))
+		for piece in _city.map().park_furniture(block).pieces():
+			found.append(piece.drawn())
 	return found
 
-## **Every park the day dresses has people, and none of them stands in a tree or the swing frame**
+## **Every park the day dresses has people, and none of them stands in a tree or a piece of the playground**
 ## (inbox #2077 in dappled-otter): each park block holds figures, and no figure's picture overlaps a
-## park tree's or a swing frame's, read off the props the city stood.
+## park tree's or a piece's; the children are at the pieces, each at a place of its own (`Playground.children()`).
 func _test_every_park_is_peopled_clear_of_its_trees_and_swing(t: TestRunner) -> void:
 	var parks := _dress(1)
 	var empty: Array[Vector2i] = []
@@ -119,12 +114,14 @@ func _test_every_park_is_peopled_clear_of_its_trees_and_swing(t: TestRunner) -> 
 	var pictures := _park_pictures(parks)
 	var crossing := 0
 	for figure in _everyone():
+		if figure.look().who() in ParkPersonLook.CHILDREN:
+			continue
 		var rect := _room_of(figure)
 		for picture in pictures:
 			if rect.intersects(picture):
 				crossing += 1
 	t.check(not pictures.is_empty() and crossing == 0,
-			"and none stands in a tree or a swing frame (%d of %d pictures crossed)"
+			"and no grown-up stands in a tree or a piece of the playground (%d of %d pictures crossed)"
 			% [crossing, pictures.size()])
 
 ## **A park stands what its one owner has, and no more** (`CityMap.park_furniture()`): a `ParkThing` at the place of each of its
@@ -141,20 +138,25 @@ func _test_a_park_stands_the_benches_and_trees_the_map_has(t: TestRunner) -> voi
 			owed.append(bench.at())
 		for thing in furniture.others():
 			owed.append(thing.at())
+			# Its front plank is a picture of its own.
+			if thing.thing() == ParkThing.SANDBOX:
+				owed.append(thing.at())
 		for solid in furniture.solids():
 			feet[solid.at()] = solid.foot()
 	var stood: Array[Vector2] = []
 	var unlike := 0
 	for node in _city.props():
-		if not node is ParkThing:
+		var thing := node as ParkThing
+		if thing == null:
 			continue
-		stood.append(node.position)
+		var at := thing.position - thing.sorts_at()
+		stood.append(at)
 		var bodies := node.find_children("*", "CollisionShape2D", true, false)
-		if bodies.is_empty() == feet.has(node.position):
+		if thing.sorts_at().y <= 0.0 and bodies.is_empty() == feet.has(at):
 			unlike += 1
 		for body: CollisionShape2D in bodies:
 			var solid := body.shape.get_rect()
-			var foot: Rect2 = feet.get(node.position, Rect2())
+			var foot: Rect2 = feet.get(at, Rect2())
 			unlike += int(not Rect2(body.global_position + solid.position, solid.size).grow(0.01).encloses(foot)
 					or not foot.grow(0.01).encloses(Rect2(body.global_position + solid.position, solid.size)))
 	owed.sort()

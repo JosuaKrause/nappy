@@ -35,7 +35,8 @@ func _measure(seeds: Array, sizes: Dictionary) -> void:
 			var kind := "big" if big else "one"
 			_count(counts, "%s parks" % kind)
 			_count(counts, "%s place=%s" % [kind, park.paths().place()])
-			if park.paths().place() == &"" or park.sand() != layout.playground_rect():
+			_count(counts, "%s playground=%s in %d by %d" % [kind, park.playground().size, roundi(park.lawn().size.x), roundi(park.lawn().size.y)])
+			if park.paths().place() == &"" or park.playground() != layout.playground_rect():
 				bare.append("%d %s" % [city_seed, block])
 			for way in park.paths().runs():
 				_count(counts, "%s ways" % kind)

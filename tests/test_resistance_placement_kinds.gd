@@ -768,18 +768,10 @@ func _test_the_swing_task_sits_at_an_open_playground(t: TestRunner) -> void:
 	t.check(director.rider() == null, "the swing sits on a bare point, not a rider")
 
 	var at := director.contact_position()
-	var on_a_swing := false
-	for rect in _city.map().playground_rects():
-		if _city.map().world_to_tile(_city.map().swing_position(rect)) \
-				== _city.map().world_to_tile(at):
-			on_a_swing = true
-			break
-	t.check(on_a_swing, "exactly at one open park's own swing")
 	var park := CityGenerator.swing_park(_city.map())
-	var layout: BlockLayout = _city.map().layout_of(park)
-	t.check(layout != null and _city.map().world_to_tile(_city.map().swing_position(
-			layout.playground_rect())) == _city.map().world_to_tile(at),
-			"and it is the park the city chose for day 12")
+	t.check(_city.map().layout_of(park).playground_rect() in _city.map().playground_rects(),
+			"the park the city chose for day 12 is open")
+	t.check(_city.map().swing_position(park) == at, "and the task is exactly at its swings")
 
 	director.free()
 
@@ -815,10 +807,8 @@ func _test_day_twelves_park_is_forced_open_whatever_its_state(t: TestRunner) -> 
 				% [seed_value, GameEnums.BlockPurpose.keys()[before]])
 		var step := _perform_on(day)
 		var pool := NarrowTargetPool.tiles(step, map, null)
-		var layout: BlockLayout = map.layout_of(park)
-		t.check(pool.size() == 1 and pool[0] == map.world_to_tile(map.swing_position(
-				layout.playground_rect())), "seed %d: its swing is the task's only place" %
-				seed_value)
+		t.check(pool.size() == 1 and pool[0] == map.world_to_tile(map.swing_position(park)),
+				"seed %d: its swing is the task's only place" % seed_value)
 		t.check(state.take(map.plans_by_block(), park, day)
 				and state.purpose_of(map.plans_by_block(), park) == GameEnums.BlockPurpose.REQUISITIONED,
 				"seed %d: reaching the swing takes it" % seed_value)
