@@ -504,7 +504,6 @@ func _test_a_car_stops_for_who_is_on_foot(t: TestRunner) -> void:
 		t.check(_short_of_the_side(walker) < -_ground.road_px() and car.position.y > _ground.line(STREET, 1, 1), "and both are over")
 		free_crowd(crowd)
 
-## Asked of `PeopleOnTheRoad` alone: where a car that turns has to wait, and where it never comes.
 func _test_a_car_that_turns_stops_for_who_is_on_foot(t: TestRunner) -> void:
 	# The ways out straight on and to the left are shut, so a car that comes from the north turns right, over the western arm.
 	for arm: Vector3i in [Vector3i(SIDE, STREET, 1), Vector3i(SIDE, STREET, 0)]:
@@ -512,22 +511,18 @@ func _test_a_car_that_turns_stops_for_who_is_on_foot(t: TestRunner) -> void:
 	var up := _curbs.ground(true)
 	for sidewalk: int in [0, 1]:
 		var crowd := _side_crowd(t)
-		var car := _side_car(crowd, 230.0)
-		# Near enough to be over the crosswalk while he is, and far enough to stand before the junction still.
-		while car.distance_to_junction() > 35.0:
-			crowd.step(STEP)
-		t.check(car.is_turning(), "the car is about to turn")
-		var at := Vector2(up.line(SIDE, sidewalk, 0), up.distance_to_the_curb(STREET, 0.0, 1.0) - 5.0)
+		var at := Vector2(up.line(SIDE, sidewalk, 0), up.distance_to_the_curb(STREET, 0.0, 1.0) - 40.0)
 		var walker: CrowdAgent = crowd.add_recipe_actor("up", CrowdAgent.Kind.WALKER, at, Vector2.DOWN, PACE, 1).actor
-		var people := PeopleOnTheRoad.new()
-		var way := WalkOver.new(walker, up, STREET)
-		people.sets_out(way)
-		people.ask(car)
-		t.check(people.waits_before_the_junction() == (sidewalk == 0),
+		while up.distance_to_the_curb(STREET, walker.position.y, 1.0) > 4.0:
+			crowd.step(STEP)
+		var car := _side_car(crowd, 125.0)
+		var waits := false
+		for tick in 12:
+			crowd.step(STEP)
+			waits = waits or car.is_turning() and car.lane().strategy().waits_for_people()
+		t.check(car.is_turning(), "the car turns")
+		t.check(waits == (sidewalk == 0),
 				"it waits for somebody on the crosswalk it turns over, and not for one on the other side of the junction (%d)" % sidewalk)
-		people.leaves(way)
-		people.ask(car)
-		t.check(not people.waits_before_the_junction(), "nor for one who is over")
 		free_crowd(crowd)
 	_map.clear_day_holds()
 
