@@ -209,7 +209,7 @@ func _test_a_middle_moves_no_path_and_no_sand(t: TestRunner) -> void:
 					var face: Vector2 = ParkSeat.FACES[spot.way()]
 					# Straight before it, where nothing but the room between them keeps the two apart.
 					if spot.is_by_the_place() and off.dot(face) > 0.0 and absf(off.dot(Vector2.ONE - face.abs())) < 24.0:
-						tight += int(foot.grow(Tuning.PLAYER_BODY_RADIUS * 2.0 - 1.0).intersects(bench))
+						tight += int(foot.grow(ParkLayout.HER_WAY).intersects(bench))
 	t.check(moved == 0, "nothing in the middle moves a path or the sand (%d did)" % moved)
 	t.check(tight == 0, "she passes between the middle and a bench before it (%d too near)" % tight)
 

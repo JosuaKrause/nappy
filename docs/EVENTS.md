@@ -3149,8 +3149,8 @@ a barricade the run left across a route's sidewalk or across her own street, or 
 across the street, is not stood that day, and a spoiler whose body would is stood on the nearest tile of its own
 cell of the park that it does not, and a cell with no such tile stands without one: a used park is shut by the
 events placed in it (PLAYTEST-140 8), and where the two meet, a cell the rule leaves no tile loses its spoiler.
-Everything placed in a park, a spoiler and a row a unit draws alike, is asked `ParkGroundRule` as well: her 28 px
-past everything solid that stands there (the fountain, statue or bed in its middle, benches, trash cans, flower beds), clear of
+Everything placed in a park, a spoiler and a row a unit draws alike, is asked `ParkGroundRule` as well: her way
+(`ParkLayout.HER_WAY`) past everything solid that stands there (the fountain, statue or bed in its middle, benches, trash cans, flower beds), clear of
 a lamp's foot, and ground where no tree, fountain or statue hides somebody standing there. A drawn row takes another tile or
 another part of the same park; a spoiler whose cell has no such ground stands on the nearest free ground of the park outside it that does, and with only hidden
 ground left in the park it takes the tile hidden least. Two spoilers of one park stand 64 px apart or more (`EventScheduler.EVENT_SPACING_ANY`), so a

@@ -10,6 +10,6 @@
 
 **Waits for:** nothing.
 
-**Constraints.** 28 px stay free past every body, checked before a place is accepted, never thinned out afterwards. From every way in she reaches the calm ground and the swing. Day 12's people who get up and leave take their bodies with them.
+**Constraints.** Her way (`ParkLayout.HER_WAY`) stays free past every body, checked before a place is accepted, never thinned out afterwards. From every way in she reaches the calm ground and the swing. Day 12's people who get up and leave take their bodies with them.
 
 **The check:** over generated cities, the ways through every park from every way in; the chases of that probe with a chaser who is stopped by benches, the waiting dog's and the sent one's.

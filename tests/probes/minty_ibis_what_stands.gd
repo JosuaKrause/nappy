@@ -1,7 +1,7 @@
 extends RefCounted
 ## Prints what stands in the parks of twenty cities (`ParkFurniture`): how often each middle is there and how often it was
 ## asked for with no room, the benches, trash cans, beds and lamps of a park, and every pair of solid things nearer than her
-## width, a trash can and its own bench left out.
+## way (`ParkLayout.HER_WAY`), a trash can and its own bench left out.
 ##
 ## Run with `tools/test.sh probes/minty_ibis_what_stands.gd`.
 
@@ -36,7 +36,7 @@ func run(t: TestRunner) -> void:
 			for one in solids.size():
 				for other in one:
 					var bin := solids[one].thing() == ParkFurniture.BIN
-					if solids[one].foot().grow(Tuning.PLAYER_BODY_RADIUS * 2.0 - 0.5).intersects(solids[other].foot()):
+					if solids[one].foot().grow(ParkLayout.HER_WAY).intersects(solids[other].foot()):
 						close += int(not bin)
 	print("[what stands] %d parks, %d pairs too near\n  %s\n  %s\n  parks by lamps of ways in: %s" % [parks, close, middles, counts, lamps])
 	t.check(close == 0, "her way is free between every two solid things")
