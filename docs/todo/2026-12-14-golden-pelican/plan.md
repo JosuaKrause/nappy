@@ -186,7 +186,7 @@ Long by wide in the unshortened ground at 1.9; "as seen" is x by y on the screen
 | Delivery van and truck (`delivery_van`) | drawing; model as evidence | 85.9 by 50.2 | 85.9 by 32.3 | 50.2 by 55.2 |
 | Ice cream truck (`ice_cream_van`) | drawing; model #2318 | 85.1 by 49.4 | 85.1 by 31.8 | 49.4 by 54.7 |
 | Repair van (`repair_van`) | drawing; model #2316 | 70.9 by 42.0 the van alone (89.3 by 50.2 with the cones and barrier of its work site) | 70.9 by 27.0 (89.3 by 32.3) | 42.0 by 45.6 (50.2 by 57.4) |
-| Fire truck (`fire_truck`) | drawing; model as evidence | 111.3 by 53.2 | 111.3 by 34.2 | 53.2 by 71.6 |
+| Fire truck (`fire_truck`) | model | 185 by 56 | 185 by 36 | 56 by 119 |
 | Unmarked van (`abduction`) | drawing; model as evidence | 87.4 by 49.4 | 87.4 by 31.8 | 49.4 by 56.2 |
 | Army truck (`military_convoy`) | drawing; model #2326 | 106.4 by 49.4 | 106.4 by 31.8 | 49.4 by 68.4 |
 | Riot van (`night_raid`) | drawing; model on its branch | measured at its install | | |

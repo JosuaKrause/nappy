@@ -3,7 +3,7 @@ extends RefCounted
 ## drawn streets of a full-size map with precincts of the suite's own.
 ##
 ## **One case asks the engine's warning as well** (`PendingWarning.on_its_route()` down a `RoadToAStop`), since the
-## length of road a front's street needs, `RoadsToAFront.room()`, is what that warning takes of it and nothing else: the
+## length of road a front's street needs, `RoadsToAFront.ROOM_BUT_FOR_ITS_LENGTH` and the engine's own, is what that warning takes of it and nothing else: the
 ## guarantee is that a front with that much road has a place for its engine wherever she sees the fire from, and it
 ## spans the two.
 
@@ -50,11 +50,11 @@ func _test_a_street_is_short_of_road_by_its_paving(t: TestRunner) -> void:
 	t.check(RoadsToAFront.new(between).is_short_of_road(_front(between, STREET, up.end_of(7) + 5)),
 			"a block with a paved box at either end is short of road")
 
-## **`room()` is the least road that always has a place for the engine**, on one side of the fire alone: with that much
+## **That much is the least road that always has a place for the engine**, on one side of the fire alone: with that much
 ## before the paving there is one from everywhere she sees the fire from, whichever way the camera leads, and with a
 ## tile less there is somewhere she has none.
 func _test_the_room_is_what_the_engines_warning_takes(t: TestRunner) -> void:
-	var room := RoadsToAFront.new(StreetMap.full()).room()
+	var room := RoadsToAFront.ROOM_BUT_FOR_ITS_LENGTH + 2.0 * _engine().vehicle_ground().half_length(false)
 	t.check(_places_without_an_engine(room) == 0,
 			"with %.0fpx of road the engine has a place wherever she sees the fire from" % room)
 	t.check(_places_without_an_engine(room - Tuning.TILE_SIZE) > 0, "with a tile less it has not")

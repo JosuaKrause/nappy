@@ -12,7 +12,8 @@ extends RefCounted
 ##   most paved cells, out to its calm area and back, which is where the fire is sited on her way; on a
 ##   fire she sees, its engine is warned of and created. A line each: whether the fire was sited, seen
 ##   and answered by an engine, whether it stands on paving, whether any part of the engine's way or of
-##   the engine at its end is over paving or in a junction box, and how far from the fire it stops.
+##   the engine at its end is over paving or in a junction box, how far from the fire it stops, how many corners it turns
+##   and, with her standing where she was as it was created, how long it drives until it has parked (-1: it never does).
 ## - **The fronts.** Every front the fire may catch on, first choice and second: how many, and, stood
 ##   level with, and `BESIDE` px to either side of, a sample of them and asked for the engine, how many
 ##   have no road for it. And how long the ground's scan for the fire takes, beside one that burns nothing.
@@ -22,6 +23,8 @@ const STEP := 1.0 / 10.0
 const WALK_SECONDS := 240.0
 ## How long past the fire first seen she walks on for the engine to be created.
 const AFTER_SEEN := 5.0
+## How long she stands there for the engine to come to its stop, once it is created.
+const ARRIVES_WITHIN := 60.0
 ## Every this many of a city's fronts is stood beside and asked for its engine.
 const FRONT_STRIDE := 23
 const SECOND_STRIDE := 7
@@ -151,6 +154,14 @@ func _walk_one(t: TestRunner, map: CityMap, seed_value: int, _index: int, cells:
 			out["off_the_road"] = _runs_over_paving(map, way, engine.row())
 			out["in_a_box"] = _ends_in_a_box(map, way, engine.row())
 			out["stops"] = int(way[way.size() - 1].distance_to(at))
+			out["fire"] = map.world_to_tile(at)
+			out["corners"] = way.size() - 2
+			rig.velocity = Vector2.ZERO
+			var drove := 0.0
+			while drove < ARRIVES_WITHIN and is_instance_valid(engine) and not engine.has_parked():
+				manager._physics_process(STEP)
+				drove += STEP
+			out["parks_after"] = snappedf(drove, 0.1) if is_instance_valid(engine) and engine.has_parked() else -1.0
 	rig.free()
 	manager.free()
 	return out

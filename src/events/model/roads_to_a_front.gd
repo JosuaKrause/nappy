@@ -11,7 +11,7 @@ extends RefCounted
 ## walk's ground makes its own).
 
 ## **How much unbroken road a front's street needs, on one side of it at least, but for the length of the engine**, in px,
-## for the engine to have a place on that side wherever she sees the fire from (`room()`). It is created out of her sight,
+## for the engine to have a place on that side wherever she sees the fire from (`_room()`). It is created out of her sight,
 ## level with her or further up the road. The most of the road that takes is with her as far up it as the fire still shows
 ## at the edge of her screen: the whole width of the view (640) to its other edge, what the engine's shadow reaches past
 ## the engine, the road its warning wants open beyond, for as far as her view can come in the badge's second
@@ -67,11 +67,11 @@ func _init(map: CityMap) -> void:
 	_map = map
 
 ## How much road that is for the engine, in px.
-func room() -> float:
+func _room() -> float:
 	return ROOM_BUT_FOR_ITS_LENGTH + 2.0 * _vehicle.half_length(false)
 
 ## **Whether paving leaves `front`'s own street too little road for the engine**: a pedestrian street's paving ends its
-## road within `room()` on one side or on both, the front's own stretch being paved included, and neither side has that much
+## road within `_room()` on one side or on both, the front's own stretch being paved included, and neither side has that much
 ## of road. A street with no paving that near is never short, however soon the map or a park ends it: the engine comes
 ## round the next crossing there (`RoadToAStop.round_the_next_crossing()`).
 func is_short_of_road(front: Vector2i) -> bool:
@@ -79,7 +79,7 @@ func is_short_of_road(front: Vector2i) -> bool:
 	if road.x < 0 or not _meets_paving(road.y):
 		return false
 	var left := _road_left(road)
-	if left.x >= room() or left.y >= room():
+	if left.x >= _room() or left.y >= _room():
 		return false
 	var street := _street(road.y)
 	return _is_paved(Vector2i(street.west[road.x], road.y)) or _is_paved(Vector2i(street.east[road.x], road.y))

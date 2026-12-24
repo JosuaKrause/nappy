@@ -174,7 +174,7 @@ func is_a_wall_by_cost(def: EventDef) -> bool:
 ##
 ## **A row that burns its front is refused one whose street has too little road for the engine it
 ## calls** (`RoadsToAFront.is_short_of_road()`): one on a pedestrian street, which has none, and one that
-## paving cuts off within `RoadsToAFront.ROOM` with no such length of road on the other side either.
+## paving cuts off within the road its engine needs (`RoadsToAFront.ROOM_BUT_FOR_ITS_LENGTH` and its length) with no such length of road on the other side either.
 ## They are kept apart (`fronts_short_of_road()`) for the fire her walk lays where it offers no other.
 func tiles_for(def: EventDef, side: int = -1) -> Array[Vector2i]:
 	var wanted: int = def.sidewalk_lane() if side < 0 else side

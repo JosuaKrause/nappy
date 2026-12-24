@@ -84,7 +84,7 @@ func _test_a_long_car_stops_where_it_is_round(t: TestRunner) -> void:
 			t.check(road != null, "coming %s it has a road to a stop close behind the corner, driven %s" % [travel, along_it])
 			if road == null:
 				continue
-			var there := road.stop()
+			var there := road.at(0.0)
 			later += int(there != stop)
 			t.check((there - stop).dot(travel) >= 0.0 and (furthest - there).dot(travel) >= 0.0
 					and absf((there - stop).dot(travel.orthogonal())) < 0.01,

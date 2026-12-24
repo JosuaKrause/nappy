@@ -69,10 +69,6 @@ func short_of_paving(map: CityMap, half_length: float) -> RoadToAStop:
 		up += PAVING_STEP
 	return self
 
-## Where it ends: the place it is a road to.
-func stop() -> Vector2:
-	return _points[0]
-
 func length() -> float:
 	var whole := 0.0
 	for i in range(1, _points.size()):

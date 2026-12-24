@@ -25,7 +25,8 @@ real size keeps over inside its lane and goes by at the crowd's crawl (`EventCar
 route is beside the route by that much, so whatever asks where on its route it is takes it off first
 (`EventRouteWalk._on_its_route()`). It holds at a red light, and **never inside a junction box** for
 somebody it can wait for before it: it holds at the box's entry line, since a car standing there holds up the crossing street
-(the crowd's cars stop short of a standing event car in their lane, `CarStrategy.road_before_a_figure()`). One already in the
+(the crowd's cars stop short of a standing event car in their lane, `CarStrategy.road_before_a_figure()`). **The long car** (the fire
+engine) waits at that line for the crowd's cars too, and behind them in its lane (`RoadShare`, **crowd-traffic**). One already in the
 box drives on past somebody who only stands at the curb, and stands where it is for one who steps out in front of it. **No
 branch by street, corner or distance belongs here**: a car asked about every crosswalk of its street stands blocks away for
 her, and one asked about the first corner alone stands in the box of the second. One that is leaving (`EventDeparture`) asks nothing: it

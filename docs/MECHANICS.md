@@ -550,7 +550,8 @@ wrong, and `WorldContext.excitement_sources_at` still adds its sets (the events'
 **When an event figure and the crowd meet, the crowd yields and the figure keeps its course and its
 timing** (inbox #884 in plaid-raven): a charging dog does not care, and a pedestrian does not want
 to be overrun. An event figure, an event car and day 12's cordon officers are given way to; nothing
-about them changes for the crowd, so every catch, notice and departure is timed as it is with an
+about them changes for the crowd, but for the fire engine, which is too long to be driven round and waits behind the crowd's cars
+and for a junction to be clear ([EVENTS.md](EVENTS.md)). So every catch, notice and departure is timed as it is with an
 empty street.
 
 - **A walker gives way to every figure under way, and to an object or a vehicle standing still,

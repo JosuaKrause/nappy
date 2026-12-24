@@ -208,9 +208,11 @@ FILES: dict[str, str] = {
     # building's plan extend WorldMap -- so they sit with the maps in the model. The map's separation
     # pass is the geometry over its list of moves, which the map holds and which reads only that list.
     "src/world/blocked_layer.gd": "model",
+    "src/world/driven_way.gd": "model",
     "src/world/move_proposal.gd": "model",
     "src/world/mover.gd": "model",
     "src/world/proposed_moves.gd": "model",
+    "src/world/road_share.gd": "model",
     "src/world/separation_pass.gd": "model",
     "src/world/world_map.gd": "model",
     # run: the day's director, the screens' flow and an authored scene's ask are flow.
