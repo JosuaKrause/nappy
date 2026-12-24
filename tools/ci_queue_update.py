@@ -38,6 +38,7 @@ import argparse
 import re
 import subprocess
 import sys
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -71,6 +72,15 @@ examples:
 class Dropped:
     path: str
     quote: str
+
+    def covers(self, path: str) -> bool:
+        """Whether the line names this file, or a folder it is in."""
+        return path == self.path or path.startswith(self.path + "/")
+
+    def quoted_in(self, normalized_playtests: Iterable[str]) -> bool:
+        """Whether a playtest holds the line's quoted words, both as `lib_ci.normalize` leaves them."""
+        quote = lib_ci.normalize(self.quote)
+        return any(quote in text for text in normalized_playtests)
 
 
 def parse_dropped(description: str) -> tuple[list[Dropped], list[str]]:
@@ -108,16 +118,14 @@ def check(
     failures: list[str] = []
     drops, malformed = parse_dropped(description)
     failures.extend(malformed)
-    normalized_playtests = {path: lib_ci.normalize(text) for path, text in playtests.items()}
+    normalized_playtests = [lib_ci.normalize(text) for text in playtests.values()]
     added_to_queue = {change.new_blob for change in changes if change.status == "A" and lib_ci.under(change.path, TODO)}
     deleted_paths = {change.path for change in changes if change.status == "D"}
 
     for drop in drops:
-        covers = [path for path in deleted_paths if path == drop.path or path.startswith(drop.path + "/")]
-        if not covers:
+        if not any(drop.covers(path) for path in deleted_paths):
             failures.append(f"Dropped: {drop.path}: the pull request deletes no such file or folder")
-        quote = lib_ci.normalize(drop.quote)
-        if not any(quote in text for text in normalized_playtests.values()):
+        if not drop.quoted_in(normalized_playtests):
             failures.append(
                 f"Dropped: {drop.path}: the quoted words appear in no file under {PLAYTESTS}/ "
                 "(a drop quotes the player's words verbatim from a playtest file)"
@@ -136,7 +144,7 @@ def check(
                 continue
             if has_record(entry, records):
                 continue
-            if any(path == drop.path or path.startswith(drop.path + "/") for drop in drops):
+            if any(drop.covers(path) for drop in drops):
                 continue
             failures.append(
                 f"{path}: deleted with no record for {entry} under {DECISIONS}/ on the base and no line "
