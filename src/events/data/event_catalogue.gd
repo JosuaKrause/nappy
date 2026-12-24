@@ -600,8 +600,8 @@ func neighbor_heading_home() -> EventDef:
 	draft.leaves_at(NEIGHBOR_RUN_SPEED)
 	return draft.build()
 
-## A permanent feature of the calmest ground in the city, and free: the swing frame it draws is
-## `map.playground_rects()`' own prop (`City._dress_blocks`), not this row.
+## A permanent feature of the calmest ground in the city, and free: the swings and the rest of
+## its pieces are the park's own (`ParkFurniture.pieces()`), which the city stands, and this row draws nothing.
 ##
 ## **Free because a one-block park otherwise has nowhere left to settle her.** outer radius
 ## (150) reaches all but 10px of the way from the middle of a 320px park block to its edge, so a playground with any real cost denied
@@ -615,7 +615,7 @@ func neighbor_heading_home() -> EventDef:
 func _playground() -> EventDef:
 	var row := _draft("playground")
 	row.ambient(EventDef.AmbientSource.PLAYGROUND)
-	row.look(LookSpec.none())  # The park's swing frame already draws it.
+	row.look(LookSpec.none())  # The park's own pieces are what is seen.
 	row.body(BodySpec.none().unmet().parked())
 	# Kept at their size for the debug field overlay, which still draws a disc here, although
 	# `Field.falloff` answers zero at every distance and nothing else reads them.

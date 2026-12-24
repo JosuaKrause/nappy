@@ -14,7 +14,10 @@ const SIDEWALK_KERB_S := 9
 const SIDEWALK_KERB_E := 10
 const SIDEWALK_KERB_W := 11
 const GRASS := 12
-const SAND := 13
+## The two soft floors a playground may have: rubber poured in one piece, and rubber tiles.
+const PLAY_POURED := 13
+const PLAY_TILES := 36
+const PLAY_FLOORS: Array[int] = [PLAY_POURED, PLAY_TILES]
 const ALLEY := 14
 const PLAZA := 15
 const STOOP := 16
@@ -129,7 +132,8 @@ static func source_for(map: CityMap, tile: Vector2i, day: int) -> int:
 		GameEnums.TileType.PARK:
 			return GRASS
 		GameEnums.TileType.PLAYGROUND:
-			return SAND
+			return play_floor_of(map, map.anchor_of(Vector2i(map.lattice().up().index_at(tile.x),
+					map.lattice().across().index_at(tile.y))))
 		GameEnums.TileType.ALLEY:
 			return _cracked(map, tile, day, ALLEY, ALLEY, _ALLEY_CRACKS, _ALLEY_CRACK_FACTOR)
 		GameEnums.TileType.SQUARE:
@@ -146,6 +150,13 @@ static func source_for(map: CityMap, tile: Vector2i, day: int) -> int:
 			return SPOILED
 		_:
 			return -1
+
+## The floor of the playground in the lot anchored at block `lot`: one or the other by the city's seed, half and half.
+static func play_floor_of(map: CityMap, lot: Vector2i) -> int:
+	# Drawn and not read off the hash's last bit, which is no more than the parity of the digits hashed.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("play_floor:%d:%d:%d" % [map.city_seed(), lot.x, lot.y])
+	return PLAY_FLOORS[rng.randi_range(0, PLAY_FLOORS.size() - 1)]
 
 ## Picks a cracked replacement for `source`, or leaves it alone. `source` only ever becomes
 ## `plain` (`ROAD`, `SIDEWALK` or `ALLEY`) here — a kerb is a different source and

@@ -1,7 +1,7 @@
 class_name ParkThing
 extends ScenerySprite
 ## **One thing that stands in a park, as it is drawn**: a bench nobody sits on, a tree, a fountain, a statue, a bed, a trash
-## can or a lamp. Its picture stands on its ground
+## can, a lamp or a piece of the playground. Its picture stands on its ground
 ## point, its long shadow lies under it, and what is solid of it is the foot it is drawn with. Where it stands is
 ## `ParkFurniture`'s, asked by the city that dresses the park (`City._furnish_the_park()`).
 ##
@@ -12,7 +12,12 @@ extends ScenerySprite
 const PARK_ATLAS := &"park"
 ## The lamp's name in `ParkThings`, and the light it lays on the ground, a street lamp's own.
 const LAMP := &"park_lamp"
+## The sandbox, which is drawn in two: the box where its far edge is and its front plank where its near one is, so that whoever
+## plays in it is between them.
+const SANDBOX := &"sandbox"
 const _POOL := &"props/street_lamp_light"
+## What stands on a foot as round as it.
+const _ROUND: Array[StringName] = [&"fountain", &"statue", &"round_bed"]
 ## The corners a round foot has.
 const _CORNERS := 16
 
@@ -26,6 +31,8 @@ var _shadow_at: Vector2
 var _foot := Rect2()
 var _shadow: GroundShadow = null
 var _is_taken := false
+## How far from the thing's ground point the place is that it is sorted by among everything that stands.
+var _sorts_at := Vector2.ZERO
 ## Whether the foot is as round as what stands on it, and not a rectangle.
 var _is_round := false
 ## The page its picture is on where that is not the parks' own, taken while it stands.
@@ -60,10 +67,20 @@ static func of(atlas: AtlasLibrary, drawer: SceneryDrawer, standing: ParkFurnitu
 				Rect2(-size * 0.5, size))
 		return thing
 	thing._foot = ParkThings.FEET[named]
-	thing._is_round = named != &"long_bed"
+	thing._is_round = named in _ROUND
+	if named == SANDBOX:
+		thing._sort_at(Vector2(0.0, thing._foot.position.y))
 	if named == &"fountain":
 		thing._water = FountainWater.new(atlas, drawer, named)
 		thing.add_child(thing._water)
+	return thing
+
+## The front plank of the sandbox, over whoever plays in it, with no shadow and nothing solid of its own.
+static func front_of_the_sandbox(atlas: AtlasLibrary, drawer: SceneryDrawer) -> ParkThing:
+	var thing := ParkThing.new()
+	var picture := ParkThings.picture(&"sandbox_front")
+	thing._dress(atlas, drawer, picture, -ParkThings.ground(picture), &"", Vector2.ZERO)
+	thing._sort_at(Vector2(0.0, ParkThings.FEET[SANDBOX].end.y))
 	return thing
 
 ## The tree `kind` of `ParkThings.TREES`, which stops nobody.
@@ -82,6 +99,17 @@ func _dress(atlas: AtlasLibrary, drawer: SceneryDrawer, picture: StringName, pic
 	_picture_at = picture_at
 	_shadow_picture = shadow
 	_shadow_at = shadow_at
+
+## Where it is put, from the ground point of what stands there: that point itself, but for what is sorted by another one.
+func sorts_at() -> Vector2:
+	return _sorts_at
+
+## Sorts it by `from` its ground point, with its pictures and its foot where they were.
+func _sort_at(from: Vector2) -> void:
+	_sorts_at = from
+	_picture_at -= from
+	_shadow_at -= from
+	_foot.position -= from
 
 ## Whether somebody sits here, whose own figure draws the bench under them.
 func seat_somebody(is_taken: bool) -> void:
@@ -140,7 +168,7 @@ func _shape_of_the_foot() -> Shape2D:
 func _cast() -> void:
 	if _shadow == null:
 		return
-	if _is_taken:
+	if _is_taken or _shadow_picture == &"":
 		var none: Array[Rect2] = []
 		_shadow.cast(none)
 	else:
@@ -157,8 +185,9 @@ func _draw() -> void:
 ## Overrides ScenerySprite._scenery_bounds.
 func _scenery_bounds() -> Rect2:
 	var table := AtlasTable.baked()
-	var covered := Rect2(global_position + _picture_at, table.native_size(_picture)).merge(
-			Rect2(global_position + _shadow_at, table.native_size(_shadow_picture)))
+	var covered := Rect2(global_position + _picture_at, table.native_size(_picture))
+	if _shadow_picture != &"":
+		covered = covered.merge(Rect2(global_position + _shadow_at, table.native_size(_shadow_picture)))
 	if _light != null:
 		var pool := table.native_size(_POOL)
 		covered = covered.merge(Rect2(global_position - pool * 0.5, pool))

@@ -239,7 +239,7 @@ Tile types:
 | `PARK` | yes | **Calm zone.** The sleepiness and decay multipliers above; the sleepiness one is a curve over the lot's size. |
 | `SQUARE` | yes | Open plaza. Neutral, high visibility, gathering events spawn here. |
 | `ALLEY` | yes | +3.0/s excitement. Shortcut between blocks. Resistance contact point. |
-| `PLAYGROUND` | yes | Calm ground, same as `PARK`. Sits inside parks; the `playground` ambient row that draws the swing frame there (see EVENTS) is free. |
+| `PLAYGROUND` | yes | Calm ground, same as `PARK`. Sits inside parks; the `playground` ambient row that stands there (see EVENTS) is free. |
 | `HOME` | yes | Start and goal tile. |
 
 ## Generation algorithm
@@ -263,9 +263,10 @@ Tile types:
    "The home" below.
 5. **Lay out the parks** — every `PARK` district is laid out from its paths (`ParkLayout`): a way in on each side (a park
    of one block leaves out its west or its east side), an open place near the middle, a path between the two, and one
-   playground whose sand borders on a path with one whole side, inset from the lot's edge. It is worked out once from the
+   playground that lies along a path with one whole side, inset from the lot's edge: 8 by 6 tiles with swings, a slide, a seesaw
+   and a sandbox where the park is two blocks wide (`ParkLayout.LARGE`), 3 by 3 with the swings alone elsewhere. It is worked out once from the
    lot and the seed, and `CityMap.park_layout()` hands the same object to whoever asks where a park's things are. What stands
-   in its middle is drawn from the seed too and moves no path and no sand, so it changes no tile of a city.
+   in its middle is drawn from the seed too and moves no path and no playground, so it changes no tile of a city.
 6. **Place home** — a 2×2 notch centred on the south edge of the **middle block**. The middle
    block is claimed as `RESIDENTIAL` before step 3, so nothing calm can be rolled into it and no
    zone can absorb it; exempted from step 4, every tile of its lot is still `BUILDING` when the
@@ -2727,38 +2728,43 @@ is loud, and the reason a park is quiet.
   structural half of a park being quiet: no crowd walks it. `tests/crowd_rig.gd`
   asserts the middle of every park is out of earshot.
 - **A park's benches stand by its paths and its trees in groups** (inbox #2672 in round-heron; `ParkFurniture`, which
-  `CityMap.park_furniture()` holds one of for each park): each bench has its front to a path, the open place or the sand, one
-  of them at the playground where there is room; three in a park of one block, up to twelve in a larger one. A bench is solid
+  `CityMap.park_furniture()` holds one of for each park): each bench has its front to a path, the open place or the playground, one
+  of them at a small playground and up to three round a large one, where there is room; three in a park of one block, up to twelve in a larger one. A bench is solid
   as wide as it stands, with her way free round it (`ParkLayout.HER_WAY`, her 28 px width and 4 px more: a lane
   of exactly her width holds her).
+- **A park's playground has a soft rubber floor and modelled pieces** (inbox #2736; `Playground`): swings, a slide, a seesaw and a
+  sandbox in a large one, the swings alone in a small one. **Each stops her on the ground its model covers**
+  (`ParkThings.FEET`), and between any two of them, and between them and whatever else is solid in the park, she has her way with
+  the stroller. No piece stands in the crowd's way, since nobody of it walks through a park. A lamp stands beside the gravel that
+  leads to the floor.
 - **A park has a fountain, a statue, a round flower bed or nothing in its middle**, where its paths meet
   (`CityMap._middle_of_the_park()`: two parks of five have a fountain, one a statue, one a bed and one nothing), and the first
   benches stand round it and face it. **Lamps, trash cans and flower beds stand beside the paths and never on one**: a lamp 6 px
   off, just inside a way in, by the open place and in a large park all along, any two 190 px apart or more, so that a park of one
-  block has one or two and one of four blocks six or seven; a trash can, the streets' own and nearly empty, at the end of every
+  block has one or two (one nearer its edge, 10 px in, where no other place is left) and one of four blocks six or seven; a trash can, the streets' own and nearly empty, at the end of every
   second bench; a bed 8 px off, one for each block's worth of ground and four at the most. **What stands in the middle, the
   trash cans and the beds stop her as the benches do**, each as wide as its foot, with her way free past every one of them, a
   can and its bench being one thing to walk round; a lamp and a tree stop nobody. The fountain runs while it is near the view
   (`FountainWater`). **A park's lamps are lit by the street lamps' own switch** (`StreetLamps`, "A street lamp stands at one
   corner" below): from half the day's light on, softly, with the same light on the ground, round the foot, and dark with the
-  power off. **Whoever chases her comes round a fountain and a statue** (`City._record_the_monuments()` puts them on the map's
+  power off. **Whoever chases her comes round a fountain, a statue and a slide** (`City._record_the_monuments()` puts them on the map's
   record of solid bodies once the day is planned), and one who waits across from her does not see her past it, as past those of a
-  quiet square; over a bench, a can and a bed he runs.
+  quiet square; over a bench, a can and a bed he runs, and between the legs of the swings.
 - **Whatever a day stands in a park she used keeps her way free past all of that
   too, and stands where no tree, fountain or statue hides it** (`ParkGroundRule`, asked by the units' draw and by the spoilers alike), since trees
   make an event harder to spot (PLAYTEST-58); where the trees hide all the ground a spoiler could have, it stands on the tile
   they hide least. She herself, a child or a dog can still stand behind a crown and not be seen.
-  The trees, ten a block's worth of ground at the most, hide no path, nothing that stands beside one, no sand and not the open lawn, the widest round
+  The trees, ten a block's worth of ground at the most, hide no path, nothing that stands beside one, no playground and not the open lawn, the widest round
   of grass, where the squirrels are.
 - **A park has its people all the same, and they make no sound** (inbox #2077 in dappled-otter).
   Every park the day leaves open holds a handful of figures, seated on its benches, standing beside a path,
-  the open place or the sand, and children at its playground (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
+  the open place or the playground, and children in its sandbox or beside its swings (`ParkPeople`, `ParkFigure`): `ADULTS_PER_BLOCK`
   grown-ups for each block's worth (120 tiles) of its open ground, 3 in a one-block park and 20 in a
   four-block one, whose lot takes in the streets it absorbs, as many as have a reason to stand clear of its trees, and
-  `CHILDREN` or one more children where it has a playground, placed from the city seed as its trees are, so a park holds the same
+  `CHILDREN` children where it has a playground, one more in half of the sandboxes, placed from the city seed as its trees are, so a park holds the same
   people on a retry and every morning, but for a morning when the squirrels keep some of its ground: somebody
   stands elsewhere then, most of the other grown-ups keep their places and coats but may have another head, and
-  the children may be placed anew. Each has a small motion by a clock of their own, a blink or a breath
+  a child whose place they keep is not there. Each has a small motion by a clock of their own, a blink or a breath
   (`ParkPersonClock`), that nothing in play sets off. They have no body, no field and no noise, and none is a
   crowd agent, so the park keeps its quiet: the noise floor is the crowd's sum and they are not in
   it. They stand once the day's plan is made and before her first frame

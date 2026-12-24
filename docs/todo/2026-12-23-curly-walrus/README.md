@@ -35,7 +35,7 @@ priority: now
 
 **Items.** Each keeps its step's number. Step 1, what shuts a sidewalk, and step 3, the parked vans and trucks at real size with the repair van's three crews, are in the game, so no item holds them.
 
-2. [the-playground-and-the-squares-fountain-and-statue.md](the-playground-and-the-squares-fountain-and-statue.md)
+2. [the-squares-fountain-and-statue.md](the-squares-fountain-and-statue.md)
 
 Then, from step 4:
 

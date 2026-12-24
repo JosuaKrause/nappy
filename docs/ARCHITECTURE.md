@@ -201,7 +201,7 @@ src/
 	                      ground point and head
 	park_things.gd        what stands and lies in a park as pictures (`ParkThings`): hedge, lamp, beds, fountains,
 	                      statue, playground, trees, pond, gravel, with their ground points; `ParkThing` draws the trees, the
-	                      small fountain, the statue, the beds and the lamp, nothing the rest yet
+	                      small fountain, the statue, the beds, the lamp and the playground's pieces, nothing the rest yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -231,7 +231,9 @@ src/
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
 	sea_wall_splash.gd    the strips over the wall's foot that draw the water up to there
 	ground_tiles.gd       which ground tile a cell gets
-	park_furniture.gd     what stands in one park and where: its middle, its open lawn, benches, lamps, trash cans,
+	playground.gd         how one playground is laid out: which pieces stand on it and where, the mat, the children's places and where
+	                      a way in may lead (`Playground`)
+	park_furniture.gd     what stands in one park and where: its playground's pieces, its middle, its open lawn, benches, lamps, trash cans,
 	                      flower beds and trees (`ParkFurniture`)
 	park_seat.gd          the ground a park's bench takes, by the way it faces
 	park_thing.gd         one thing of a park, drawn, with the body of what is solid and a lamp's light (`ParkThing`)
@@ -1060,7 +1062,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   tiles/                  ground tiles, 32x32 SVG
   buildings/              roof tiles, 32x32 SVG, and the power station
   rig/                    each parent carrying the baby, per direction
-  props/                  trees, the swing frame, the bollard, the door
+  props/                  trees, the bollard, the door
   events/                 one body per EventDef.Look
   checkpoints/            the region door: hut, boom gate
   interior/               the escape building's floor plan and stair parts

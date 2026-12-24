@@ -143,8 +143,8 @@ func _test_who_sits_and_who_stands_breathes(t: TestRunner) -> void:
 			fewest = minf(fewest, breaths)
 			most = maxf(most, breaths)
 		var named: String = ParkPeople.Pose.find_key(kind)
-		if kind == ParkPeople.Pose.CHILD:
-			t.check(most == 0.0, "a child at play has no breath drawn")
+		if kind in [ParkPeople.Pose.CHILD, ParkPeople.Pose.CHILD_ON_FOOT]:
+			t.check(most == 0.0, "a child has no breath drawn")
 		else:
 			t.check(fewest >= 10.0 and most <= 30.0,
 					"%s breathes every few seconds (%.0f to %.0f breaths in %.0fs)" % [named, fewest, most, WATCHED])
