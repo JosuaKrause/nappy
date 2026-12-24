@@ -346,7 +346,8 @@ func let_the_officers_out() -> void:
 ## Which of `places` a man gets out at: the first his way to her is open from (`SpawnSiting.Rule.CLEAR_RUN`), so the
 ## vehicle he got out of or what stands beside it is not between them; where none is, as with a van parked on her sidewalk
 ## between its doors and her, the first his own chase comes round to her from (`REACHES_HER`); then the first he may
-## stand on; and the last, the vehicle's own place, where he may stand on neither side.
+## stand on; and the last, where he may stand at none: the place of a vehicle that drives, the sidewalk in front of a
+## parked one.
 func _where_he_gets_out(siting: SpawnSiting, stands: SpawnSiting.Ask, places: PackedVector2Array) -> Vector2:
 	var stood_on: Array[Vector2] = []
 	for place in places:

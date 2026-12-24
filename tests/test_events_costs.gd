@@ -209,7 +209,8 @@ func _test_the_pavement_can_be_blocked_from_day_one(t: TestRunner) -> void:
 	# Sidewalk is two tiles; an obstruction wider than that would seal the pavement outright
 	# rather than making it the wrong side of the street.
 	for def in blockers:
-		t.check(def.obstructs_within() * 2.0 < Lattices.game().sidewalk() * Tuning.TILE_SIZE * 2.0,
+		var across := maxf(def.body().half_across_its_street(true), def.body().half_across_its_street(false))
+		t.check(across * 2.0 < Lattices.game().sidewalk() * Tuning.TILE_SIZE * 2.0,
 				"'%s' takes the pavement without sealing the street" % def.id())
 		t.check(not def.moves(),
 				"'%s' does not walk toward her: a moving wall on a two-tile pavement pins"

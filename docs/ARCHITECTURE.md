@@ -140,6 +140,8 @@ src/
 	                      that plan (StreetSpots)
 	fixture_sprite.gd     one street fixture drawn: its picture, lit or dark, by its foot and its long
 	                      shadow, and while lit its glass and its light on the ground (FixtureSprite)
+	lamp_light.gd         the glass and the light on the ground a lamp is lit with, whichever lamp it is: what a
+	                      street's and a park's are each composed of (LampLight)
 	lamp_shine.gd         one picture of a lit lamp the day's light does not dim: a street lamp's glass or
 	                      light on the ground, or a walk light's glass and the glow round it (LampShine);
 	                      a vehicle's lamps that shine are drawn with its material
@@ -198,7 +200,8 @@ src/
 	park_kit.gd           the park bench from four sides and who sits on it (`ParkKit`): each picture's name,
 	                      ground point and head
 	park_things.gd        what stands and lies in a park as pictures (`ParkThings`): hedge, lamp, beds, fountains,
-	                      statue, playground, trees, pond, gravel, with their ground points; the trees are drawn, nothing else yet
+	                      statue, playground, trees, pond, gravel, with their ground points; `ParkThing` draws the trees, the
+	                      small fountain, the statue, the beds and the lamp, nothing the rest yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -228,10 +231,14 @@ src/
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
 	sea_wall_splash.gd    the strips over the wall's foot that draw the water up to there
 	ground_tiles.gd       which ground tile a cell gets
-	park_furniture.gd     what stands in one park and where: its open lawn, its benches, its trees (`ParkFurniture`)
+	park_furniture.gd     what stands in one park and where: its middle, its open lawn, benches, lamps, trash cans,
+	                      flower beds and trees (`ParkFurniture`)
 	park_seat.gd          the ground a park's bench takes, by the way it faces
-	park_thing.gd         one bench or tree of a park, drawn, with the bench's body
-	park_layout.gd        how one park is laid out: ways in, open place, paths, the playground beside one, and where a bench may stand
+	park_thing.gd         one thing of a park, drawn, with the body of what is solid and a lamp's light (`ParkThing`)
+	park_bin.gd           a park's trash can: which of the streets' pictures it is, and the ground it takes
+	fountain_water.gd     the moving water over a park's fountain, run only near the view (`FountainWater`)
+	park_layout.gd        how one park is laid out: ways in, open place, what is asked for its middle, paths, the playground beside
+	                      one, and where a bench, a bed or a lamp may stand
 	park_paths.gd         a park's paths as they are drawn: the round place, the ways and their curves
 	park_trees.gd         where a forest's, a square's and a court's trees stand, from the city's seed
 	tile.gd               TileType enum + per-tile metadata
@@ -454,6 +461,8 @@ src/
 	                        pieces laid out there, the one layout the walk, the record, the live body
 	                        and its look and the rig ask
 	  standing_piece.gd     one solid piece of a body where it stands: its middle, shape and axis
+	  shut_ground.gd        the ground a planned body shuts, asked how far a point or a tile is from it: a
+	                        vehicle's rectangle, everything else's disc; every rule of the dawn asks it
 	  day_locations.gd      every street's locations for one day, and the ground beyond them (alleys, open
 	                        lots, junction boxes), laid out at dawn and handed round: each one's view,
 	                        what a fixed part holds, what is taken or drawn,
@@ -617,7 +626,9 @@ src/
 	                         eight ways and the numbers that stand them), which the vehicles' look, the
 	                         badge and the measurements all ask, and the lamps a vehicle flashes on a call as
 	                         `VehicleLamps` (`views/vehicle_lamps.gd`: which shine at a moment of its own clock and
-	                         how brightly), which the vehicles' look asks;
+	                         how brightly), which the vehicles' look asks, as it asks what the ice cream seller or
+	                         the sewer worker does now of a `VanCrewClock` (`views/van_crew_clock.gd`), told the time
+	                         and never where she is;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
@@ -710,9 +721,9 @@ src/
 	                      the tunnel or the bridge, leads her on by herself into the tunnel's
 	                      opening or across the deck and says when she is in; `main` freezes the
 	                      world for it and raises the ending after
-	door_step_out.gd      the first steps of day 1 and day 2: she appears below her door facing
-	                      south, the game leads her straight down onto the sidewalk and turns her
-	                      to the route's way, then gives her back; `main` starts it as play begins
+	door_step_out.gd      the game walking her out of her door at a day's start: she waits inside, comes out
+	                      with her view at rest where play begins, turns on days 1 and 2 to the
+	                      route's way, and is given back; a rig's day 1 or 2 starts it before the door
 	loss_cause.gd         what ended a hard-fail or crying day: pure rules over plain values, no
 	                      nodes and no globals; `DayDirector` reads the world and hands them in
 	loss_hold.gd          the beat a lost day holds before its summary: the world stops on a flash,
@@ -725,11 +736,12 @@ src/
 	loss_focus.gd         what the beat takes down (every halo, caret and her exclamation mark)
 	                      and keeps (the cause's white rim), put back when it ends
 	loss_cause_copy.gd    the cause's own picture, drawn in colour over the grey
-	door_opening.gd       her door opening at a day's start and shutting a picture after she
-	                      steps out: the one sequence every day's start runs (`main`; the shot ends in it)
+	door_opening.gd       her door opening at a day's start, her walk out of it set off, and the door shutting in
+	                      the first picture nothing of her is drawn over it: the one sequence every day's start runs
+	                      (`main`; the shot ends in it)
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, a rest there, then back
-	                      along the tutorial route at one speed to her own view at her door, which opens for her to step
-	                      out (`door_opening.gd`); a tap skips to that; `main` runs it from the title
+	                      along the tutorial route at one speed to her own view at her door, which opens for her to come
+	                      out (`door_opening.gd`); a tap cuts to that; `main` runs it from the title
 	morning_fade.gd       the morning fade from the title to the park: a cover over the whole screen
 	                      that goes black over the title, then comes up through morning colours;
 	                      `main` puts the shot up under its black; a skip lands on the normal picture
@@ -763,6 +775,8 @@ src/
 	                         mornings, day 10's raid, day 11's market, day 12's park, day 13's
 	                         column); owned by the director, built and ticked on its own over a
 	                         city (`setup()`, `start_day()`, `tick()`)
+	raid_vans.gd            where day 10's two riot vans stand across from her door, clear of its street's
+	                         trees and lamps
 	resistance_steps.gd     the calendar: a mark and the perform step it unlocks share one day,
 	                         plus the finale
 	park_leaver.gd          one of a park's people walking out of day 12's park ahead of the tape,
@@ -973,6 +987,8 @@ src/
 	screen_crowd_view.gd  the crowd's `CrowdView` answered from the viewport: drawn box, camera square
 	controls_mode.gd      which aiming origin a press is measured from
 	touch_input.gd        whether this device has a touchscreen, answered once, `--touch` handed in
+	soft_arrival.gd       the HUD, the pause button and the readout standing unseen until a day begins (the HUD
+	                      and the readout drawn all the same), and coming in softly after it has
 	screen_orientation.gd the one rotation applied when the window is portrait
 	quit_option.gd        whether the game can quit itself, answered once
 	return_window.gd      the half second of ignored input after the game gets focus back, and the
@@ -1328,7 +1344,10 @@ travel; `_run_held` and the double press's `_run_active` independently hold the 
 A steering drag keeps steering from the same focus wherever it travels, and never acquires Run;
 its release re-aims at the lift point in `Mode.JOYSTICK`, so a swipe that ends outside the dead
 zone walks toward where it ended. `_set_direction()` always normalizes, so every steering path gives
-a full-speed heading. Pause, hiding controls, and a change of mode or side release pointer holds.
+a full-speed heading. Pause, hiding controls, and a change of mode or side release pointer holds. A press on a paused
+tree does nothing, so that the press dismissing a screen is no heading; the one exception is a pointer that goes down
+while her door holds a day's start (`wait_at_her_door()`) and is still down when control begins, which presses then
+(`walk_with_the_held_finger()`, both said by `main`).
 
 `ButtonGeometry` shares the 1.05 visible-radius multiplier, the least a button catches; no catch is
 smaller than it was before that multiplier. Run's painted

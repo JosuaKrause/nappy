@@ -29,9 +29,9 @@ extends DawnPhase
 ## stands without one.
 ##
 ## **And in a park it keeps off what stands there** (`ParkGroundRule`, the rule everything a day stands in a park is asked): it
-## leaves her way past every bench, and no tree hides it. Where the trees hide every tile its cell has, it stands on the one that
-## hides it least, and where only benches stand in the way of all of them, on the nearest ground of the park outside the cell
-## (`_stand_beside_its_cell()`), since a used park is shut by what is seen and heard in it.
+## leaves her way past everything solid there, and no tree, fountain or statue hides it. Where its cell has no such tile it stands
+## on the nearest one of the park outside the cell, and where the whole park has none on the tile hidden least, since a used park is
+## shut by what is seen and heard in it.
 ##
 ## Three things keep it from being a punishment for playing well, and all three are load-bearing:
 ##
@@ -169,11 +169,20 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 	var standing: Array[Vector2i] = []
 	var cells := _spoiling_grid(ground, pool)
 	var park_ground := ParkGroundRule.new(map)
+	var is_a_park := park_ground.is_a_parks(open[0])
 	for cell in cells:
 		var def := _pick_by_what_it_denies(pool, rng)
-		var plan := _stand_in_its_cell(def, cell, cells, park_ground.best_first(def, open), context)
-		if plan == null and park_ground.is_a_parks(open[0]) and _beside_the_routes(def, cell, cells, open, context) != null:
-			plan = _stand_beside_its_cell(def, cell, park_ground.best_first(def, open), standing, context)
+		# What stands in a park leaves a cell few tiles, and they may be the ones beside a neighbor's.
+		var free := _apart_from(standing, open, map) if is_a_park else open
+		var may_leave_its_cell := is_a_park and _beside_the_routes(def, cell, cells, open, context) != null
+		var plan: EventPlan = null
+		# In sight beside its cell before hidden in it.
+		for offered: Array[Vector2i] in park_ground.best_first(def, free):
+			plan = _stand_in_its_cell(def, cell, cells, offered, is_a_park, context)
+			if plan == null and may_leave_its_cell:
+				plan = _first_that_stands(def, _nearest_first(offered, map.world_to_tile(cell)), context)
+			if plan != null:
+				break
 		if plan == null:
 			continue
 		events.add(plan)
@@ -255,45 +264,32 @@ static func _first_that_stands(def: EventDef, tiles: Array[Vector2i], context: D
 			return plan
 	return null
 
-## **`def` stood for `cell` on the tile nearest its middle, of the first of `offers` that has one in the cell** (the lists of
-## `ParkGroundRule.best_first()`), or null where no tile of any allows it. Snapped to an open tile of the lot, so nothing lands on a
+## **`def` stood for `cell` on the tile of `offered` nearest its middle that lies in the cell**, or null where none allows it. Snapped to an open tile of the lot, so nothing lands on a
 ## closed street or outside the calm ground the cell was measured from; a tile of another cell is taken only on ground that is no
-## park, which has one list.
+## park (`is_a_park`).
 ##
 ## **A body on a tile a route runs along stands beside the route instead, in its own cell**
 ## (`_beside_the_routes()`): the park is shut by what is placed in it (PLAYTEST-140 8), so a cell keeps its spoiler where
 ## any tile of it allows one; where none does (the two line questions also refuse a tile that takes
 ## her line or the last way across the street, inbox #2139 in curly-bison) the cell stands without.
-static func _stand_in_its_cell(def: EventDef, cell: Vector2, cells: Array[Vector2], offers: Array[Array],
+static func _stand_in_its_cell(def: EventDef, cell: Vector2, cells: Array[Vector2], offered: Array[Vector2i], is_a_park: bool,
 		context: DawnContext) -> EventPlan:
+	if offered.is_empty():
+		return null
 	var map := context.map()
-	for offered: Array[Vector2i] in offers:
-		if offered.is_empty():
-			continue
-		var at := map.tile_to_world(_nearest_of(offered, map.world_to_tile(cell)))
-		if offers.size() == 1 or _is_nearest_to(cell, at, cells):
-			var plan := EventPlan.new(def, at)
-			if context.keeps_the_routes(plan):
-				return plan
-		var beside := _beside_the_routes(def, cell, cells, offered, context)
-		if beside != null:
-			return beside
-	return null
-
-## **`def` stood for a `cell` that the park's benches leave no tile**: on the tile of the park nearest its middle, of the first of
-## `offers` that has one, that leaves the day's routes their ground and keeps `EventScheduler.EVENT_SPACING_ANY` from the spoilers on
-## `standing`, or null.
-static func _stand_beside_its_cell(def: EventDef, cell: Vector2, offers: Array[Array], standing: Array[Vector2i],
-		context: DawnContext) -> EventPlan:
-	var map := context.map()
-	for offered: Array[Vector2i] in offers:
-		var apart: Array[Vector2i] = []
-		apart.assign(offered.filter(func(tile: Vector2i) -> bool: return standing.all(func(other: Vector2i) -> bool:
-			return map.tile_to_world(tile).distance_to(map.tile_to_world(other)) >= EventScheduler.EVENT_SPACING_ANY)))
-		var plan := _first_that_stands(def, _nearest_first(apart, map.world_to_tile(cell)), context)
-		if plan != null:
+	var at := map.tile_to_world(_nearest_of(offered, map.world_to_tile(cell)))
+	if not is_a_park or _is_nearest_to(cell, at, cells):
+		var plan := EventPlan.new(def, at)
+		if context.keeps_the_routes(plan):
 			return plan
-	return null
+	return _beside_the_routes(def, cell, cells, offered, context)
+
+## Those of `tiles` that are `EventScheduler.EVENT_SPACING_ANY` or more from the spoilers on `standing`.
+static func _apart_from(standing: Array[Vector2i], tiles: Array[Vector2i], map: CityMap) -> Array[Vector2i]:
+	var apart: Array[Vector2i] = []
+	apart.assign(tiles.filter(func(tile: Vector2i) -> bool: return standing.all(func(other: Vector2i) -> bool:
+		return map.tile_to_world(tile).distance_to(map.tile_to_world(other)) >= EventScheduler.EVENT_SPACING_ANY)))
+	return apart
 
 ## `tiles`, those nearest `centre` first, and the same order on every run: ties go by row, then column.
 static func _nearest_first(tiles: Array[Vector2i], centre: Vector2i) -> Array[Vector2i]:

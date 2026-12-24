@@ -90,11 +90,29 @@ static func _on_the_lawns(def: EventDef, context: DawnContext) -> Array[EventPla
 		var lawn := _lawn_of(map, calm.rect_of(block), least)
 		if lawn.is_empty():
 			continue
-		lawn = _off_the_parks_things(lawn, map, block)
-		var tile := lawn[mini(int(roll * lawn.size()), lawn.size() - 1)]
-		planned.append(EventPlan.new(def,
-				map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE)).get_center()))
+		var off_the_things := _off_the_parks_things(lawn, map, block)
+		var plan := _standing(def, map, off_the_things, roll)
+		if _takes_every_bench(plan, map.park_furniture(block)):
+			for offered: Array[Vector2i] in [off_the_things, lawn]:
+				var leaving: Array[Vector2i] = []
+				leaving.assign(offered.filter(func(tile: Vector2i) -> bool:
+					return not _takes_every_bench(_standing(def, map, [tile] as Array[Vector2i], 0.0), map.park_furniture(block))))
+				if not leaving.is_empty():
+					plan = _standing(def, map, leaving, roll)
+					break
+		planned.append(plan)
 	return planned
+
+## `def` at the middle of the one of `tiles` that `roll`, from 0 to 1, falls on.
+static func _standing(def: EventDef, map: CityMap, tiles: Array[Vector2i], roll: float) -> EventPlan:
+	return EventPlan.new(def, map.tile_rect_to_world(Rect2i(tiles[mini(int(roll * tiles.size()), tiles.size() - 1)], Vector2i.ONE)).get_center())
+
+## Whether the ground `plan`'s animals keep reaches every bench of `park`, so that nobody could sit there.
+static func _takes_every_bench(plan: EventPlan, park: ParkFurniture) -> bool:
+	if park == null or park.benches().is_empty():
+		return false
+	var kept := plan.flock_ground(EventPlan.AMBIENT_ROOM).grow(ParkFurniture.ROOM)
+	return park.benches().all(func(bench: ParkFurniture.Bench) -> bool: return bench.drawn().intersects(kept))
 
 ## Those of `lawn` on the open lawn of the park at `block`, where nothing else stands (`ParkFurniture`); where none is, those no
 ## path runs over and nothing stands on; and all of them where there is none of those either.

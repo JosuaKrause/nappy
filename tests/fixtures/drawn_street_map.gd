@@ -54,6 +54,22 @@ static func drawn(main_road: int, trees: Array[Vector2i] = [], precincts: Array[
 	map.lay_fixtures()
 	return map
 
+## `drawn()` streets with the power station recorded over the two blocks of `station`, one beside the other, the street
+## between them built over, and its door on the middle two tiles of the first block's south street.
+static func with_a_station(main_road: int, home_block: Vector2i, station: Rect2i) -> CityMap:
+	var map := drawn(main_road, [], [], home_block)
+	var between := map.street_network().beside_block(station.position, StreetNetwork.Side.EAST)
+	map.mark_street_absent(between.key())
+	map.fill_rect(between.tile_rect(), GameEnums.TileType.BUILDING)
+	var lot := map.lattice().block_rect(station.position)
+	var door := Rect2i(lot.position.x + (lot.size.x - CityMap.POWER_STATION_DOOR_TILES) / 2, lot.end.y,
+			CityMap.POWER_STATION_DOOR_TILES, 1)
+	map.record_power_station(station,
+			map.street_network().beside_block(station.position, StreetNetwork.Side.SOUTH).key(), door)
+	map.keep_dawn_ground()
+	map.lay_fixtures()
+	return map
+
 ## Plans `anchor` as a park that stays one until the swing's day, is forced open on it and is taken once she
 ## reaches the swing (the arc `CityGenerator` ends the swing park's in), carves the lot of `blocks`
 ## blocks it anchors as open ground with a playground in its middle, and paints it for that day. A

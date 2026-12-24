@@ -270,6 +270,8 @@ var _fronts: CityFronts
 
 ## The sealed/unsealed fact survives unloading; only the Sprite's texture reference is resident.
 class HomeDoor extends Sprite2D:
+	## How much of the opening in the wall the window over the leaf takes, in px, which nobody comes out through.
+	const LIGHT_OVER_IT := 7.0
 	## The city's library, handed before `picture` is first set.
 	var atlas: AtlasLibrary
 	## Its standing with the scenery residency, which the city registers it with (`residence()`).
@@ -299,6 +301,11 @@ class HomeDoor extends Sprite2D:
 	func switch_power(on: bool) -> void:
 		_powered = on
 		_apply_residence(_residence.is_resident())
+
+	## The way through its open leaf, in world px, from under the light over it down to the foot of the wall it is in.
+	func doorway() -> Rect2:
+		var opening: Rect2 = CityKit.her_door(true, false).openings()[0].grow_side(SIDE_TOP, -LIGHT_OVER_IT)
+		return Rect2(global_position + opening.position - Vector2(CityKit.BAY * 0.5, 0.0), opening.size)
 
 	func _shown() -> StringName:
 		return CityKit.her_door(picture in [OPEN_DOOR_TEXTURE, SEALED_OPEN_DOOR_TEXTURE],
@@ -1744,7 +1751,7 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 		tree.position = planted.at()
 		_add_prop(tree)
 
-## Stands the park's benches and trees where its one owner has them (`CityMap.park_furniture()`); in the park this run fences,
+## Stands the park's benches, its trees and everything else of it where its one owner has them (`CityMap.park_furniture()`); in the park this run fences,
 ## only the trees clear of the fence.
 func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 	var furniture := _map.park_furniture(block)
@@ -1757,6 +1764,13 @@ func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 		benches[bench.at()] = stands
 		_add_prop(stands)
 	_park_benches[block] = benches
+	for standing in furniture.others():
+		var thing := ParkThing.of(_atlas, _scenery_drawer, standing)
+		thing.position = standing.at()
+		if standing.thing() == ParkThing.LAMP and _recipe_contains(standing.at()):
+			_street_lamps.glowing.connect(thing.shine)
+			thing.shine(_street_lamps.strength())
+		_add_prop(thing)
 	var is_fenced := _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground()
 	for planted in furniture.trees_within_a_fence(Tuning.CLOSURE_BARRIER_DEPTH) if is_fenced else furniture.trees():
 		var tree := ParkThing.tree(_atlas, _scenery_drawer, planted.kind())
@@ -1782,6 +1796,7 @@ func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 ## Overrides CityDressing.people_the_parks.
 func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> void:
 	_take_down_the_park_people()
+	_record_the_monuments()
 	for block in _park_benches:
 		var layout: BlockLayout = _map.layout_of(block)
 		if block == _map.fenced_park_block() or _is_spoiled(layout.open_ground(), spoiled):
@@ -1809,6 +1824,17 @@ func park_people_within(area: Rect2) -> Array[ParkFigure]:
 		if is_instance_valid(figure) and not figure.is_gone() and area.has_point(figure.position):
 			found.append(figure)
 	return found
+
+## **The fountain and the statue of every park dressed today are on the map's record of solid bodies**
+## (`CityMap.obstruct_tiles()`), as what the day stands is, so that whoever chases her comes round one and does not run across
+## the water. Asked with the people, once the day's plan is made, since the plan begins by clearing that record; asked
+## again it records them once.
+func _record_the_monuments() -> void:
+	for block in _park_benches:
+		for thing in _map.park_furniture(block).solids():
+			if thing.stops_a_chaser() and _recipe_contains(thing.at()):
+				_map.release_obstruction(thing.get_instance_id())
+				_map.obstruct_tiles(thing.get_instance_id(), thing.tiles_under(_map.grid()))
 
 func _take_down_the_park_people() -> void:
 	for figure in _park_people:

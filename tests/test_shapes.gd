@@ -266,8 +266,8 @@ func _test_a_hard_seal_capsule_spans_the_street_not_the_kerb(t: TestRunner) -> v
 				"the map has a real %s street to check" % ("horizontal" if horizontal else "vertical"))
 		if not segment:
 			continue
-		var positions := StreetSpread.by_reach(map.tile_rect_to_world(segment.tile_rect()),
-				segment.horizontal, def.obstructs_within())
+		var positions := StreetSpread.of_a_row(map.tile_rect_to_world(segment.tile_rect()),
+				segment.horizontal, def.body())
 		t.check(positions.size() > 0, "the seal places at least one body on this street")
 		if positions.is_empty():
 			continue

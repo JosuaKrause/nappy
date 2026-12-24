@@ -267,6 +267,8 @@ static func _a_side_route_opens_off(map: CityMap, tile: Vector2i) -> bool:
 ## - `EventScheduler.EVENT_SPACING_ANY` — nothing is ever drawn inside anything else. Two tiles, thousands of
 ##   candidates, so refusing costs a re-roll and nothing else. Asked here among the placed rows; what
 ##   stands besides them, the seals and the region wall's bodies, is `SharedGroundRule`'s to ask of.
+##   A parked vehicle is longer than that either way, so beside one the ground of the two bodies is asked as well
+##   (`EventPlan.shares_ground_with()`).
 ## - **Nothing else happens inside a lethal event's field.** `Tuning.validate_event()` states the
 ##   telegraph contract *per event* and the player experiences the sum, so at one event per block
 ##   "walk out of this radius" can quietly mean "walk into the next one". For a row that only costs
@@ -295,7 +297,7 @@ static func room_around(candidate: EventPlan, already: Array[EventPlan],
 		if not plan.is_placed():
 			continue
 		var gap := candidate.gap_to(plan)
-		if gap < EventScheduler.EVENT_SPACING_ANY:
+		if gap < EventScheduler.EVENT_SPACING_ANY or candidate.shares_ground_with(plan):
 			return -INF
 		if plan.keeps_its_field_clear() and gap < plan.field_reach():
 			return -INF

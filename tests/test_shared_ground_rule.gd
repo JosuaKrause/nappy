@@ -1,5 +1,6 @@
 extends RefCounted
-## `SharedGroundRule`: no row is put down within `EventScheduler.EVENT_SPACING_ANY` of what stands.
+## `SharedGroundRule`: no row is put down within `EventScheduler.EVENT_SPACING_ANY` of what stands, nor into the end of a
+## parked vehicle, which is longer.
 ## A row nearer than that to a standing body is refused and one at the distance allowed, whichever
 ## of the two is the cafe and whichever the van; a row that walks is refused where it sets out
 ## inside a body, where the body would stop her, and allowed where it sets out beside one or its
@@ -15,7 +16,8 @@ func run(t: TestRunner) -> void:
 	var rule := SharedGroundRule.new()
 	var spacing := EventScheduler.EVENT_SPACING_ANY
 	for pair: Array in [["cafe_tables", "moving_van"], ["delivery_van", "cafe_tables"],
-			["cafe_tables", "cafe_tables"]]:
+			["cafe_tables", "cafe_tables"], ["delivery_van", "moving_van"], ["ice_cream_van", "delivery_van"],
+			["roadblock", "moving_van"]]:
 		var row := Shipped.rows().by_id(pair[0] as String)
 		var standing: Array[EventPlan] = [
 				EventPlan.new(Shipped.rows().by_id(pair[1] as String), AT)]
@@ -24,18 +26,31 @@ func run(t: TestRunner) -> void:
 				and not rule.allows(_standing_at(row, stands + Vector2(spacing - 1.0, 0.0)),
 				Vector2i.ZERO, NOT_PLACED, standing),
 				"%s on a standing %s, or nearer than the spacing, is refused" % pair)
-		t.check(rule.allows(_standing_at(row, stands + Vector2(spacing, 0.0)), Vector2i.ZERO,
+		# Past the ends of the two and past where a vehicle stops her, where one is a vehicle.
+		var candidate := _standing_at(row, stands)
+		var half := standing[0].body_ground().box().end.x - stands.x
+		var half_its_own := candidate.body_ground().box().end.x - stands.x
+		var clear_of_it := maxf(spacing, 1.0 + maxf(half + half_its_own, maxf(half, half_its_own) + Tuning.PLAYER_BODY_RADIUS))
+		t.check(rule.allows(_standing_at(row, stands + Vector2(clear_of_it, 0.0)), Vector2i.ZERO,
 				NOT_PLACED, standing), "%s the spacing away from a standing %s is allowed" % pair)
+		if standing[0].is_a_parked_vehicle():
+			t.check(clear_of_it > spacing and not rule.allows(_standing_at(row, stands + Vector2(clear_of_it - 3.0, 0.0)),
+					Vector2i.ZERO, NOT_PLACED, standing),
+					"%s 2 px into the end of a standing %s is refused, past the spacing as it is" % pair)
 		t.check(rule.allows(_standing_at(row, stands), Vector2i.ZERO, NOT_PLACED, NOT_PLACED),
 				"and with nothing standing the same %s is allowed" % pair[0])
 	var yeller := Shipped.rows().by_id("homeless_yeller")
 	var van: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("delivery_van"), AT)]
 	var body := van[0].body_at()
-	var stops_her := van[0].blocking_radius() + Tuning.PLAYER_BODY_RADIUS
+	var stops_her := van[0].shut_ground().box(Tuning.PLAYER_BODY_RADIUS).end.x - body.x
 	var away := body + Vector2(256.0, 0.0)
 	var inside := body + Vector2(stops_her - 1.0, 0.0)
-	var beside := body + Vector2(stops_her, 0.0)
-	t.check(stops_her < spacing, "a van stops a person nearer than the spacing (%.0fpx)" % stops_her)
+	var beside := body + Vector2(stops_her + 1.0, 0.0)
+	var past_the_spacing := AT + Vector2(spacing + 10.0, 0.0)
+	var long_van: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id("moving_van"), AT)]
+	t.check(long_van[0].keeps_her_off(past_the_spacing) \
+			and not rule.allows(_standing_at(Shipped.rows().by_id("cafe_tables"), past_the_spacing), Vector2i.ZERO,
+			NOT_PLACED, long_van), "a moving van is longer than the spacing, and its end keeps tables off it too")
 	t.check(not rule.allows(EventPlan.new(yeller, inside, PackedVector2Array([inside, away])),
 			Vector2i.ZERO, NOT_PLACED, van), "a man setting out inside a standing van is refused")
 	t.check(rule.allows(EventPlan.new(yeller, beside, PackedVector2Array([beside, away])),
