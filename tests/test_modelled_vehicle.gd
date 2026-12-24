@@ -117,7 +117,10 @@ func _test_every_way_has_pictures_of_its_own(t: TestRunner, def: EventDef) -> vo
 			var grown := table.native_size(lamp) - table.native_size(StringName(modelled.body(sector)))
 			t.check(table.group_of(lamp) == PAGES[def.picture()] and grown.x == 2.0 * grown.y,
 					"'%s' sector %d: '%s' is on the page and lies on the body's foot" % [def.id(), sector, named_lamp])
-	t.check(modelled.pictures().size() == 28 + lamps.size(), "'%s' lists every one the street shows (%d)"
+	var sitting := 0
+	for sector in 8:
+		sitting += modelled.people(sector).size()
+	t.check(modelled.pictures().size() == 28 + lamps.size() + sitting, "'%s' lists every one the street shows (%d)"
 			% [def.id(), modelled.pictures().size()])
 
 ## The box the game asks about, for a badge going off or an investigating car stopping in her view,

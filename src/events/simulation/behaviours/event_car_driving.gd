@@ -370,7 +370,7 @@ func _stands_short_by() -> float:
 
 ## **What she means to it on the way it will drive from `at`** (`WayPastHer`), the crowd's own question and answer: asked
 ## only on its route, since one that is leaving or stands for its men cannot end the day. One that stands is asked too
-## whether it sets off, within its warning's reach (`_warning`).
+## whether it sets off, within its warning's reach (`_warning`), however far a fast one's is.
 func _asks_its_way(at: Vector2) -> WayPastHer:
 	if _touch == null or _route == null or not _known or not drives_its_route():
 		return WayPastHer.new()
@@ -378,15 +378,15 @@ func _asks_its_way(at: Vector2) -> WayPastHer:
 	var street := _map.lattice().widest_street_px() if _map.has_street_lattice() else 0.0
 	var half := _touch.reach()
 	var sees := Tuning.CAR_JUNCTION_SIGHT + street + GiveWay.CAR_ZEBRA_WAIT_RADIUS + half
-	if _touch.is_out_of_reach(at, her, sees + GiveWay.CAR_ZEBRA_WAIT_RADIUS, 0.0):
-		return WayPastHer.new()
-	var way := _route.its_way(at, sees, street + half)
-	var notices_in := _course.speed() * WayPastHer.NOTICES_WITHIN
-	var brakes := WayPastHer.StandsAtOnce.new(notices_in) if _berth == null else WayPastHer.StandsAtOnce.new(notices_in,
-			CarStrategy.CAR_ZEBRA_APPROACH_BRAKE, CarStrategy.CRAWLS_AT)
-	var answer := WayPastHer.of(way, _touch, brakes, her, _where.going(), _where.crossings())
-	if _standing:
-		answer.ask_to_set_off(way, _touch, her, _where.going(), _course.speed() * _warning)
+	var answer := WayPastHer.new()
+	if not _touch.is_out_of_reach(at, her, sees + GiveWay.CAR_ZEBRA_WAIT_RADIUS, 0.0):
+		var notices_in := _course.speed() * WayPastHer.NOTICES_WITHIN
+		var brakes := WayPastHer.StandsAtOnce.new(notices_in) if _berth == null else WayPastHer.StandsAtOnce.new(notices_in,
+				CarStrategy.CAR_ZEBRA_APPROACH_BRAKE, CarStrategy.CRAWLS_AT)
+		answer = WayPastHer.of(_route.its_way(at, sees, street + half), _touch, brakes, her, _where.going(), _where.crossings())
+	var warns := _course.speed() * _warning
+	if _standing and not _touch.is_out_of_reach(at, her, warns, _where.going().length() * VehicleTouch.SEES_HER_COME):
+		answer.ask_to_set_off(_route.its_way(at, warns, street + half), _touch, her, _where.going(), warns)
 	return answer
 
 ## How far over it keeps for her at the curb of a street its way goes along, from `at` on: the first stretch of its route

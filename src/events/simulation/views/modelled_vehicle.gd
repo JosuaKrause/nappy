@@ -58,6 +58,12 @@ func shadow(sector: int) -> StringName:
 func ground_point_on_the_shadow() -> Vector2:
 	return _kit.ground_point_on_the_shadow()
 
+## The box what is dark of `shadow()` fills about where the vehicle is, its ground line `below` px under that.
+func shadow_box(sector: int, below: float) -> Rect2:
+	var dark := AtlasTable.baked().region_rect(shadow(sector))
+	var from := Vector2(AtlasTable.baked().part_at(shadow(sector)))
+	return Rect2(Vector2(0.0, below) - ground_point_on_the_shadow() + from, dark.size)
+
 ## The empty rows below what each view draws, by view.
 func canvas_margins() -> Dictionary:
 	return _kit.canvas_margins()

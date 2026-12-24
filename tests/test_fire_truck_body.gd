@@ -95,10 +95,9 @@ func _what_stops(player: Stroller, heading: Vector2) -> Object:
 func _test_the_row_is_a_car_with_the_engines_body(t: TestRunner) -> void:
 	var def := _truck()
 	t.check(def.drives(), "fire_truck drives: solid in every state, lethal in front while driving")
-	t.check(def.ground_shape() != null and def.ground_shape().is_segment(),
-			"its body is a capsule laid along its heading")
-	t.check(def.ground_shape().reach() < def.core_within(),
-			"and the body lies inside the field's inner radius")
+	t.check(def.drives_at_its_real_size()
+			and def.vehicle_ground().on_the_ground() == VehicleFootprint.of(&"fire_truck").on_the_ground(),
+			"its body is the ground its model stands on (%s)" % def.vehicle_ground().on_the_ground())
 
 # ------------------------------------------------------------------ driving ---
 
@@ -155,11 +154,15 @@ func _test_in_front_of_it_the_warning_comes_first(t: TestRunner) -> void:
 		player.free()
 		engine.free()
 
-## How far ahead of its nose the truck `def` warns her (`EventCarDriving.PATROL_STRIKE_LEAD` and its horn on the widest
-## road, at its speed) from its middle.
-static func _warning_reach(def: EventDef) -> float:
-	return (EventCarDriving.PATROL_STRIKE_LEAD + Tuning.car_horn_time(Lattices.widest_road_px())) * def.speed() \
-			+ def.ground_shape().spine_half_length() + def.ground_shape().rounding_radius() + Tuning.PLAYER_BODY_RADIUS
+## How far from her its middle is when its nose, driving along `travel`, touches her.
+func _touch_of(travel: Vector2) -> float:
+	return _truck().vehicle_ground().half_extents(travel).x + Tuning.PLAYER_BODY_RADIUS
+
+## How far from its middle the truck driving along `travel` warns her ahead of it: `EventCarDriving.PATROL_STRIKE_LEAD` and
+## its horn on the widest road, at its speed, past the touch.
+func _warning_reach(travel: Vector2) -> float:
+	return (EventCarDriving.PATROL_STRIKE_LEAD + Tuning.car_horn_time(Lattices.widest_road_px())) * _truck().speed() \
+			+ _touch_of(travel)
 
 ## **Created where the game creates it**, just out of sight up its street
 ## (`PendingWarning.on_its_route()`, the place `EventSpawner._summon_the_sighted_row()` asks for),
@@ -173,14 +176,14 @@ static func _warning_reach(def: EventDef) -> float:
 ## after the full warning.
 func _test_where_it_is_created_she_is_warned_in_full(t: TestRunner) -> void:
 	var def := _truck()
-	var warning_reach := _warning_reach(def)
 	var nearer_than_its_warning := 0
 	var sides := {Vector2.DOWN: "the north", Vector2.UP: "the south", Vector2.RIGHT: "the west",
 			Vector2.LEFT: "the east"}
 	for travel: Vector2 in sides:
 		var side: String = sides[travel]
+		var warning_reach := _warning_reach(travel)
 		var her := Vector2.ZERO
-		var stop := her + travel * 600.0
+		var stop := her + travel * 900.0
 		var place := PendingWarning.on_its_route(null, def, her, RoadToAStop.straight(stop, travel, 4000.0),
 				VisibleView.around(her, null))
 		t.check(place != Vector2.INF, "from %s, there is a place out of sight to create it" % side)
@@ -200,6 +203,13 @@ func _test_where_it_is_created_she_is_warned_in_full(t: TestRunner) -> void:
 		t.check(not struck and not moved,
 				"from %s, created %.0fpx from her, it waits while she stands in its lane"
 				% [side, place.distance_to(her)])
+		# Just inside its warning, however far that is: it waits there too, since driving off it would strike her sooner.
+		player.global_position = place + travel * (warning_reach - 10.0)
+		for i in int(1.0 / STEP):
+			_step(engine, engine_where, player)
+			moved = moved or engine.global_position.distance_to(place) > 1.0
+		t.check(not moved, "from %s, it waits while she is %.0fpx down its lane, inside its warning"
+				% [side, warning_reach - 10.0])
 		# Further along its lane than its warning reaches her: it drives, and warns in full.
 		player.global_position = place + travel * (warning_reach + 40.0)
 		var warned_at := -1.0
@@ -230,11 +240,12 @@ func _test_where_it_is_created_she_is_warned_in_full(t: TestRunner) -> void:
 ## (its route parks where it arrives): past it, in its lane, she gets no mark and no doubled caret,
 ## is never struck by an engine that parks short of her, and does not hold it off screen.
 func _test_nothing_reaches_past_its_kerb(t: TestRunner) -> void:
-	# 120px past the kerb, the truck already driving: no warning that cannot come true.
+	# Well past where it parks, the truck already driving: no warning that cannot come true.
 	var engine_where := WhereSheIs.nowhere()
 	var engine := _engine(t, PackedVector2Array([Vector2(-600.0, 0.0), Vector2.ZERO]),
 			engine_where)
-	var player := _her(t, Vector2(120.0, 0.0), Vector2.LEFT)
+	var touch := _touch_of(Vector2.RIGHT)
+	var player := _her(t, Vector2(touch + 78.0, 0.0), Vector2.LEFT)
 	var warned := false
 	var lethal := false
 	for i in int(5.0 / STEP):
@@ -245,11 +256,11 @@ func _test_nothing_reaches_past_its_kerb(t: TestRunner) -> void:
 		if engine.has_parked():
 			break
 	t.check(engine.has_parked() and not warned and not lethal,
-			"120px past its kerb, no mark and no doubled caret over a truck that parks short of her")
+			"78px past where it would touch her parked, no mark and no doubled caret over a truck that parks short of her")
 	player.free()
 	engine.free()
-	# 50-60px past it, her pram on the far side: it parks short of her and ends nothing.
-	for past: float in [50.0, 55.0, 60.0]:
+	# A few px past where its nose parks, her pram on the far side: it parks short of her and ends nothing.
+	for past: float in [touch + 8.0, touch + 13.0, touch + 18.0]:
 		engine = _engine(t, PackedVector2Array([Vector2(-600.0, 0.0), Vector2.ZERO]),
 				engine_where)
 		player = _her(t, Vector2(past, 0.0), Vector2.RIGHT)
@@ -266,9 +277,9 @@ func _test_nothing_reaches_past_its_kerb(t: TestRunner) -> void:
 		player.free()
 		engine.free()
 	# Past it when it is created, clear of where its body parks: it does not wait for her, it
-	# drives on and parks. (Nearer than 43px its parked body would overlap hers, and it stands
+	# drives on and parks. (Nearer than the touch its parked body would overlap hers, and it stands
 	# against her there rather than driving into her.)
-	for past: float in [60.0, 120.0, 250.0]:
+	for past: float in [touch + 18.0, touch + 78.0, touch + 208.0]:
 		engine = _engine(t, PackedVector2Array([Vector2(-200.0, 0.0), Vector2.ZERO]),
 				engine_where)
 		player = _her(t, Vector2(past, 0.0), Vector2.RIGHT)
@@ -281,7 +292,7 @@ func _test_nothing_reaches_past_its_kerb(t: TestRunner) -> void:
 		player.free()
 		engine.free()
 	# And between it and its kerb she is still warned in full and struck, created beyond its warning of her.
-	var start := -100.0 - _warning_reach(_truck()) - 40.0
+	var start := -100.0 - _warning_reach(Vector2.RIGHT) - 40.0
 	engine = _engine(t, PackedVector2Array([Vector2(start, 0.0), Vector2.ZERO]), engine_where)
 	player = _her(t, Vector2(-100.0, 0.0), Vector2.LEFT)
 	var warned_at := -1.0
@@ -303,7 +314,8 @@ func _test_nothing_reaches_past_its_kerb(t: TestRunner) -> void:
 ## Behind it and beside it, driving, nothing strikes her.
 func _test_behind_and_beside_it_nothing_strikes(t: TestRunner) -> void:
 	var engine_where := WhereSheIs.nowhere()
-	var engine := _engine(t, PackedVector2Array([Vector2(40.0, 0.0), Vector2(1200.0, 0.0)]),
+	var starts := _truck().vehicle_ground().half_extents(Vector2.RIGHT).x + 14.0
+	var engine := _engine(t, PackedVector2Array([Vector2(starts, 0.0), Vector2(1200.0, 0.0)]),
 			engine_where)
 	var player := _her(t, Vector2.ZERO, Vector2.RIGHT)
 	var struck := false
@@ -314,7 +326,7 @@ func _test_behind_and_beside_it_nothing_strikes(t: TestRunner) -> void:
 		if player.move_and_collide(Vector2.RIGHT * Tuning.WALK_SPEED * STEP) != null:
 			touched = true
 	t.check(not struck, "a truck driving away from her never strikes her behind it")
-	t.check(engine.global_position.x > 41.0, "and it was driving (%.0fpx along)"
+	t.check(engine.global_position.x > starts + 1.0, "and it was driving (%.0fpx along)"
 			% engine.global_position.x)
 	player.free()
 	engine.free()
@@ -347,19 +359,20 @@ func _test_parked_it_is_solid_and_harmless(t: TestRunner) -> void:
 			break
 	t.check(engine.has_parked(), "the truck parks where its route ends")
 	t.check(engine.is_on_a_call(), "and is still on its call, standing at the fire")
-	t.check(not engine.source().will_be_lethal(Vector2(40.0, 0.0)),
+	var beside := _truck().vehicle_ground().half_extents(Vector2.RIGHT) + Vector2(14.0, 14.0)
+	t.check(not engine.source().will_be_lethal(Vector2(beside.x, 0.0)),
 			"and a parked truck is not lethal ahead of it")
-	for place: Vector2 in [Vector2(40.0, 0.0), Vector2(-40.0, 0.0), Vector2(0.0, 30.0), Vector2(0.0, -30.0)]:
+	for place: Vector2 in [Vector2(beside.x, 0.0), Vector2(-beside.x, 0.0), Vector2(0.0, beside.y), Vector2(0.0, -beside.y)]:
 		t.check(not engine.is_lethal_at(place), "a parked truck strikes nobody at %s" % place)
 	t.check(engine.is_solid() and _body_of(engine) != null, "and its body is still there")
 	# Her first rig goes before the walks: placed with no frame run, the physics server still has
 	# its body at the origin, under the truck, where it would stop a walker instead of the truck.
 	player.free()
 	for approach: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT]:
-		var from: Vector2 = engine.global_position - approach * 90.0
+		var from: Vector2 = engine.global_position - approach * (_touch_of(Vector2.RIGHT) + 30.0)
 		var walker := _her(t, from, approach)
-		var walked := _walk(walker, approach, 180.0)
-		t.check(walked < 180.0 and _what_stops(walker, approach) == _body_of(engine),
+		var walked := _walk(walker, approach, 200.0)
+		t.check(walked < 200.0 and _what_stops(walker, approach) == _body_of(engine),
 				"walking %s into the parked truck, its own body stops her (%.0fpx)"
 				% [approach, walked])
 		var stood := walker.global_position.distance_to(engine.global_position)
