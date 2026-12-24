@@ -76,3 +76,28 @@ under `sewer`, `blank` (`--kind blank`), and `cable-still`, `cable-shadow`, `pow
 pictures of their own size, `DIR/today/<name>_1.png`. Then
 `uv run --with numpy==2.3.5 python pictures.py show --game GAME --streets DIR/streets --today DIR/today`, where `GAME` is
 what `pictures.py collect --renders DIR/renders --out GAME` wrote.
+
+## In the game
+
+`in-game/` is the running game at eab51390c2b2e3d804494839d4ca4832f106a966 (`refs/pull/2733/head`), seed 4242 on day 2,
+each van put on the same spot of an ordinary street with the crowd taken off. **Claim:** each crew's van is drawn there
+from its own pictures, on both sidewalks of both kinds of street, by day and at dusk, and the two new workers move by
+the game's own clock. **Limits:** the vans are placed by the probe, not by the day's plan, and no crowd or car passes.
+
+| Picture | What it shows |
+|---|---|
+| `street-across.png` | The three crews on the upper and the lower sidewalk of a street running across |
+| `street-up.png` | The three on both sidewalks of a street running up |
+| `dusk.png` | The three on the upper sidewalk with a tenth of the day's light left |
+| `at-work-street-across.webp` | The cable crew and the power crew at work, nine seconds, a picture every 50 ms |
+| `at-work-street-up.webp` | The two on the two sidewalks of a street running up |
+
+The probe is `tests/probes/quiet_bunny_repair_crews_shots.gd` (as this folder's commit has it), in a window:
+
+```bash
+godot=(godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/quiet_bunny_repair_crews_shots.gd)
+SHOTS=DIR/day "${godot[@]}"
+SHOTS=DIR/dusk DAYLIGHT=0.1 PLACES=across-upper "${godot[@]}"
+SHOTS=DIR/clip CLIP=9 "${godot[@]}"
+uv run python docs/evidence/quiet-bunny-cable-and-power-crews-2026-12-23/in_game.py --day DIR/day --dusk DIR/dusk --clip DIR/clip
+```

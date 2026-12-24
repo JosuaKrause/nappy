@@ -17,8 +17,8 @@ const CREWS: Array[StringName] = [&"repair_van", &"repair_van_cable", &"repair_v
 ## How far the second van of a clip stands from the first along a street running across, and what of the screen round a
 ## van's place each cut holds.
 const APART := 232.0
-const ROUND_ACROSS := Rect2i(-220, -190, 440, 300)
-const ROUND_UP := Rect2i(-90, -250, 180, 420)
+const ROUND_ACROSS := Rect2i(-220, -166, 440, 240)
+const ROUND_UP := Rect2i(-130, -206, 260, 420)
 
 ## Overrides golden_pelican_parked_vehicles_shots.run.
 func run(t: TestRunner) -> void:
@@ -98,9 +98,10 @@ func _both_at_work(t: TestRunner, events: EventManager, place: String) -> void:
 		second = _stands("up-right")
 	var cable := events.spawn_extra(_as_crew(&"repair_van_cable", first), first)
 	var power := events.spawn_extra(_as_crew(&"repair_van_power", second), second)
-	# Down the road from them, or across it, where the cut does not reach her.
+	# Across the road from the two on a street running across, where the cut does not reach her, and on the road
+	# between them on one running up, where the view holds both.
 	var between := (first + second) * 0.5
-	var aside := _at(vertical, 150.0 if vertical else 0.0, 0.0 if vertical else 96.0)
+	var aside := _at(vertical, 30.0 if vertical else 0.0, 0.0 if vertical else 80.0)
 	await _stand_her(t, between + aside, _at(vertical, -1.0, 0.0))
 	_crowd.clear()
 	await _pass(t, 60)
