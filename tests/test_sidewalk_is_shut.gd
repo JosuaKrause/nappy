@@ -255,7 +255,7 @@ func _test_every_soft_seal_shuts_both_sidewalks(t: TestRunner) -> void:
 
 ## Of what fills a sidewalk (`SidewalkFilling`), a seal puts nothing on a sidewalk it has no picture for: the scaffold is
 ## never on the lower sidewalk of a street running across, where no front shows for it to stand against (inbox #2752 in
-## amber-marten).
+## calm-gecko).
 func _test_a_soft_seal_stands_nothing_where_it_has_no_picture(t: TestRunner) -> void:
 	for lattice in _lattices():
 		var map := SpanningStreets.map_of(lattice)
