@@ -6,7 +6,6 @@
 
 **What the player gets:** everything the escape shows is modelled.
 
-- **The parent carrying the baby**, mother and father, from the front, the back, the side and both diagonals.
 - **Hallways and lobby:** walls, the windows and their flash, floor, wall lamps, chandelier, dead elevator, apartment doors and doorways, the entrance door with its barricade, the fallen ceiling.
 - **Stairwell:** stairs, landings, doors, the shaft's wall, and the fire.
 - **Basement:** brick walls, floor, debris, puddles, the rat, the grate and its steam, the mouse, the emergency exit.
@@ -14,7 +13,7 @@
 
 **Their words on the rooms**, direct quote: "the hallway, stairs, lobby, and basement use models", and asked what that meant, "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). **Read as** (the assistant's reading): they are modelled as real rooms and stairs. The earlier instructions on single pixels of the drawings, the stairs' above all, no longer bind how they look. What the rooms do in play (where the doors, stairs, windows and lamps are, the ways through, the two hallways of the entry azure-bison) is not touched by these words and stays.
 
-**Planned in part:** the parent carrying the baby is the entry golden-magpie's, and its sixteen ways of turning the entry bouncy-lark's; both are built there. The fallen house front comes with step 4.
+**Planned in part:** the sixteen ways of turning of the parent carrying the baby are the entry bouncy-lark's, built there. The fallen house front comes with step 4.
 
 **The lobby's model exists**: `lobby.py` in `docs/evidence/her-lobby-behind-the-door-2026-12-23/`, the whole room with this item's layout, true to her size, seen today through her street door alone (the record `docs/decisions/2026-12-23-curly-walrus.md`). `room.py` beside it renders it as the escape looks into it. **Its floor is not the one the escape draws today**: square tiles of gray stone with a dark green runner, where `art/interior/hallway_floor.svg` is bare stone in staggered courses with no runner. That is the assistant's pick, open to the player's overturn: the escape takes the model's floor over with this step, so that the lobby behind her door and the lobby she flees through are one room. This step takes the model over and adds the night, the barricade, the flash in the windows and the notice on the dead elevator.
 

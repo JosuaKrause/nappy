@@ -10,7 +10,7 @@ after: 2026-12-13-tiny-badger
 - The player says yes or no to each there, one by one, directly. The pull requests that build them can be as many as the work needs.
 - For every model, the game's picture or a photo says who or what it is, and the way a real body stands or a real thing is built decides its shape where the picture is flat or could not exist.
 
-**What it covers.** The models already asked for, each still an entry of its own: the father and both parents carrying the baby (golden-magpie). The soldiers and police on foot and the people who chase are in the game (the records teal-osprey-amber-ibis and quiet-puffin-crisp-hawk). The rest of the game's graphics is the player's older idea, "using blender to model everything and then rasterize from there" (inbox #2176 in bouncy-trout).
+**What it covers.** The parents, pushing the stroller and carrying the baby, the soldiers and police on foot and the people who chase are in the game (the records teal-osprey-amber-ibis and quiet-puffin-crisp-hawk). The rest of the game's graphics is the player's older idea, "using blender to model everything and then rasterize from there" (inbox #2176 in bouncy-trout).
 
 **Items.**
 1. [the-master-pull-request.md](the-master-pull-request.md).

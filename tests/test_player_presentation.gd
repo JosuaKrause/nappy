@@ -35,18 +35,17 @@ func _test_seeded_equal_choice_and_lifetime(t: TestRunner) -> void:
 ## `tests/test_main.gd`'s** (`_test_main_binds_the_family_before_the_first_draw`).
 func _test_each_family_stays_in_its_own_poses(t: TestRunner) -> void:
 	for male: bool in [false, true]:
-		var rig: Stroller = STROLLER_SCENE.instantiate()
-		rig.draw_as_father(male)
-		var library := AtlasLibrary.new()
-		rig.use_atlas(library)
-		t.add_child(rig)
-		rig.set_physics_process(false)
-		rig.stand_aside()
-		rig.step_back_in()
-		rig.reset_at(Vector2.ZERO)
 		for carrying: bool in [false, true]:
+			var rig: Stroller = STROLLER_SCENE.instantiate()
+			rig.draw_as_father(male)
 			if carrying:
 				rig.use_carrying_rig()
+			rig.use_atlas(AtlasLibrary.new())
+			t.add_child(rig)
+			rig.set_physics_process(false)
+			rig.stand_aside()
+			rig.step_back_in()
+			rig.reset_at(Vector2.ZERO)
 			for direction in range(8):
 				rig.reset_at(Vector2.ZERO, Vector2.from_angle(direction * PI / 4.0))
 				for gait in GAITS:
@@ -58,25 +57,16 @@ func _test_each_family_stays_in_its_own_poses(t: TestRunner) -> void:
 							"the facing settles the view and the family resolves a picture for it")
 			t.check(rig.pose(1.0).parent_source.contains("father") == male,
 					"standing aside, continuing, resetting and resolving either state never reroll")
-		rig.free()
+			rig.free()
 
 ## Every path the rig can draw is a name the bake actually knows — the completeness check
-## `assets/atlases/membership.json` wants. **Which page each one is on is
+## `assets/atlases/membership.json` wants; those of a parent carrying the baby are `tests/test_carrying_figure.gd`'s. **Which page each one is on is
 ## `tests/test_atlas_loading.gd`'s**, since that is a claim about what a run loads rather than
 ## about the presentation choice this suite is for; what the pixels of a region owe their caller
 ## is `tests/test_visuals.gd`'s. The marks over her head are on the UI's page, which
 ## `tests/test_atlas_loading.gd` checks.
 func _test_every_family_source_is_a_baked_region(t: TestRunner) -> void:
 	var sources: Array[String] = []
-	for views: Array[String] in [
-			Stroller.MOTHER_CARRYING_FRONT, Stroller.MOTHER_CARRYING_BACK,
-			Stroller.MOTHER_CARRYING_SIDE, Stroller.MOTHER_CARRYING_FRONT_DIAGONAL,
-			Stroller.MOTHER_CARRYING_BACK_DIAGONAL,
-			Stroller.FATHER_CARRYING_FRONT, Stroller.FATHER_CARRYING_BACK,
-			Stroller.FATHER_CARRYING_SIDE, Stroller.FATHER_CARRYING_FRONT_DIAGONAL,
-			Stroller.FATHER_CARRYING_BACK_DIAGONAL]:
-		sources.append_array(views)
-	t.check(not sources.is_empty(), "the family exports at least one source")
 	for male: bool in [false, true]:
 		for sector in range(8):
 			for gait in GAITS:

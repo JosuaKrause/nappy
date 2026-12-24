@@ -192,7 +192,7 @@ shows the water beside the earlier one, and
 | Assets | Runtime binding and behaviour |
 |---|---|
 | `art/illustrated/{mother,father}/walk_{east,south-east,south,south-west,west,north-west,north,north-east}_{0..31}.png`, `run_{…}_{0..7}.png`, `stand_{…}.png` | `PushingFigure` (`src/player/pushing_figure.gd`), held by `src/player/stroller.gd`: the run's parent pushing the stroller, in the folder of the one the run draws. A picture for each of `EightDirection`'s sectors (`GroundShadow.WAYS`), none mirrored. They stand up to a twentieth of the walking speed, run whenever `Stroller.run_excess_ratio()` says she runs (any speed over a walk), and walk between. The frame follows the ground covered: walking, 32 frames to a cycle of two steps, 47px long for the mother and 48.5 for the father, and running, eight to one of 76px, which is 1.96, 1.90 and 2.2 cycles a second at full speed, and going from one gait to the other keeps the step. Walking, the parent and the stroller are drawn on the ground where the frame shown belongs, up to half a frame's ground (0.7px) from where they are. Every canvas is 50 high with the ground six rows over its lower edge and in the middle across: the mother's 34 wide from the side, 28 in the diagonals and 14 from the front and behind, the father's 36, 30 and 16. See "The modelled parents and the stroller" below. |
-| `art/rig/{mother,father}_carrying_{front,back,side,front_diagonal,back_diagonal}_{a,b,c}.svg` | `src/player/stroller.gd` selects the same parent's carrying family when she carries the baby (`Stroller.is_carrying()`), which `Main` sets for the whole of the escape — see "Interior (the escape scene)" below for how a run reaches it. Three distinct poses play A, C, B, C: open contact, feet together, opposite contact, feet together. Movement distance advances the loop; stopping selects C. Five authored views supply eight directions, the west ones mirrored. The baby's cue (`baby_{zzz,fuss,cry}.svg`) draws just above the parent's head on every facing (`Stroller.baby_cue_lift()`: her `FIGURE_HEIGHT` plus 6px), with no pram sprite. |
+| `art/illustrated/{mother,father}-carrying/walk_{east,…,north-east}_{0..31}.png`, `run_{…}_{0..15}.png`, `stand_{…}.png` | `CarryingFigure` (`src/player/carrying_figure.gd`), held by `src/player/stroller.gd` while she carries the baby (`Stroller.is_carrying()`), which `Main` sets for the whole of the escape — see "Interior (the escape scene)" below for how a run reaches it. The same parent as pushing, with the baby in the left arm; a picture for each sector, none mirrored. The walk is the pushing walk, step for step; the run has 16 frames to a cycle of 73px for the mother and 75 for the father. Every canvas is 52 high with the ground seven rows over its lower edge and in the middle across. The baby's cue (`baby_{zzz,fuss,cry}.svg`) draws just above the parent's head on every facing (`Stroller.baby_cue_lift()`: her `FIGURE_HEIGHT` plus 6px), with no pram sprite. See "The modelled parents carrying the baby" below. |
 | `art/illustrated/stroller/{east,…,north-east}.png`, `{east,south-east,south-west,west,north-west,north-east}_{1,2}.png` | The stroller, the same for both parents: a picture for each sector, none mirrored, and but for north and south two more with the wheels rolled on, picked by the ground covered (`RollingWheels.picture()`). `PushingFigure.stroller_place()` puts its ground ahead of the parent's by the offset of the view drawn: 27px ahead and 2 up east or west, 19 across and 6 down or 10 up in the diagonals, 10 down south and 13 up north. It is drawn over the parent, and under them going up the screen. Every canvas is 41 high with the ground seven rows over its lower edge: 38 wide from the side, 40 in the diagonals, 24 from the front and behind. The thought bubble's pram on the crosswalk is `east` or `south`. |
 | `art/props/baby_{zzz,fuss,cry}.svg` | `src/player/stroller.gd` chooses sleeping, awake/fussing or crying state above the pram. Their transparent canvases keep each outlined glyph inside its own source bounds: zzz is 32×28, fuss 26×25 and cry 28×35, each with its artwork 2px inside the left, top and right edges and a registration line 2, 3 or 7px above the canvas bottom, below which only the bottom of the lowest stroke falls. `Stroller._indicator_anchor()` puts that line, not the canvas bottom, on the cue's bottom-center anchor (`Stroller.INDICATOR_BOTTOM_PADDING`). |
 | `art/props/alert.svg`, `art/props/alert_close.svg` | `src/player/stroller.gd` draws the exclamation over the player when an event is about her, using the close variant at the nearer threshold. |
@@ -761,9 +761,8 @@ renders every picture and every shadow; the model itself is in
 ### The modelled parents and the stroller
 
 The run's parent pushing the stroller is drawn from models in Blender, by the crowd's camera and in its
-line: `art/illustrated/{mother,father,stroller}/`, a direct PNG family with no SVG. The people are the
-ones of the pictures that carry the baby: her red coat, jeans and brown hair, which the model wears in a
-ponytail, his blue overshirt and short brown hair.
+line: `art/illustrated/{mother,father,stroller}/`, a direct PNG family with no SVG. She wears a red coat and jeans, her
+brown hair in a ponytail, he a blue overshirt, and his brown hair is short.
 
 - **The stroller is one solid thing that only turns**, seen by the same camera as the parent, and both
   hands are where its bar is in every picture. So it stands at the place of the view that is drawn and never
@@ -794,6 +793,23 @@ The walk's 32 frames, how they are rendered and what they cost are in
 [record of the parents in the game](evidence/golden-magpie-parents-in-game-2026-12-14/README.md), and the model her
 pictures are rendered from, with her back upright, is in
 [a record of its own](evidence/amber-tapir-her-torso-upright-2026-12-15/README.md).
+### The modelled parents carrying the baby
+
+In the escape the run's parent has the baby in their arms: the same model as pushing the stroller, with the same face, hair,
+clothes, legs, walk and size, and arms as long; only the arms, the lean of the back and the turn of the head are posed
+anew. `art/illustrated/{mother,father}-carrying/`, a direct PNG family with no SVG.
+
+- **The baby lies in the bend of the left arm, its feet ahead, the right hand under it**, in the stroller's blanket and cap. Both palms lie on
+  the blanket in every picture; the script measures it and stops where one does not.
+- **The baby's face looks out at whoever sees it**: its head is turned by up to 28 degrees from view to view, less than the
+  parent turns, so that both its eyes show from the south, the south-east and the south-west. From behind one sees the bundle past the arm.
+- **She looks down at the baby as she stands** and ahead as she walks and runs; running she leans over it.
+- **The run has 16 frames**, for eight pushing: a tick at a run covers a little more than one of them.
+- **Each parent's carrying pictures are a page of their own** (`mother_carrying`, `father_carrying`), held in the escape in
+  the place of the pushing page.
+
+The model, the script and the captures are in the
+[record of the parents carrying the baby](evidence/golden-magpie-parents-carrying-the-baby-2026-12-24/README.md).
 ### The modelled guard
 
 The guard is one man modelled in Blender, in the green coat and the dark visored helmet he was drawn with,
@@ -1007,32 +1023,14 @@ whose size disagrees with its source fails the bake by name rather than being qu
 for the SVG, since the game has no second copy to fall back to. Existing draw transforms and
 animation still apply.
 
-The live replacement families are in `art/illustrated/svg-transfer/rig/`.
-The names below use `mother`; the complete male counterpart uses `father` with the same
-dimensions, poses, states and registration. `RunState.start_run()` makes an equal two-way
-choice through its independent seeded `player-presentation` stream, and `Main._make_player()`
+`RunState.start_run()` makes an equal two-way choice between the mother and the father
+through its independent seeded `player-presentation` stream, and `Main._make_player()`
 binds that choice before every ordinary or escape player enters the tree. Days, retries, pauses,
-carrying changes and texture resolution never reroll it. **Each complete family has a baked page
-of its own — `mother` and `father`, pushing and carrying — and a run loads only the one it draws**, since the choice
-is fixed for the run; the stroller they share is the `stroller` page, and the wife/event NPC artwork
-is independent.
-
-The pushing pictures are the rendered ones ("The modelled parents and the stroller"). The carrying set is
-`mother_carrying_{front,back}_{a,b,c}.png` (24×46) and
-`mother_carrying_{side,front_diagonal,back_diagonal}_{a,b,c}.png` (26×46), drawn the same way
-during the escape scene. All use bottom-center anchors and retain their redrawn
-silhouettes and true transparency, and west views mirror their east-authored partners.
-The female carrying family is **F — Hip motion**; its SVG sources, three whole-figure poses,
-closed idle frame, registration and eight-direction GIF recipe are in the
-[carrying hip-motion record](evidence/comic-carrying-hip-motion-2026-09-12/GENERATION.md).
-The named comparison versions and their preserved rollout are in the carrying redraw's own
-[versions](evidence/comic-carrying-redraw-2026-09-12/versions/README.md) and
-[rollout](evidence/comic-carrying-redraw-2026-09-12/rollout/README.md) records.
-The [player authoring directory](graphics-creation/player/README.md) holds the high-fidelity SVG
-generation targets and their runtime/PNG pairings. The runtime SVG catalogue supplies vector
-artwork for contact and together poses. The female PNG presentation uses the accepted F textures. The
-[male player recipe](evidence/male-player-2026-09-19/GENERATION.md) preserves its
-SVG-first sources, two generated sheets, native extraction and complete eight-facing comparisons.
+carrying changes and texture resolution never reroll it. **Each parent has a baked page
+pushing — `mother`, `father` — and one carrying the baby — `mother_carrying`, `father_carrying` — and a boot loads only the
+one it draws**; the stroller the two share is the `stroller` page, and the wife/event NPC artwork
+is independent. Both are rendered from models ("The modelled parents and the stroller", "The modelled parents carrying the
+baby"); the drawings they were made after are in the [player authoring directory](graphics-creation/player/README.md).
 
 **The modelled ground.** `art/illustrated/ground/` is rendered from the models of
 `docs/evidence/sandy-penguin-the-ground-2026-12-19/`, whose README lists every piece, and cut into the game's pictures by

@@ -123,8 +123,10 @@ func _test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t: TestRunne
 		t.check(rig.collision_mask == 5, "and a second release changes nothing")
 		rig.free()
 
-func _rig(t: TestRunner) -> Stroller:
+func _rig(t: TestRunner, carrying := false) -> Stroller:
 	var rig := Stroller.new()
+	if carrying:
+		rig.use_carrying_rig()
 	rig.use_atlas(_library)
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"
@@ -150,11 +152,9 @@ func _through_the_atlas(path: String) -> Texture2D:
 ## share, and the marks ride on the UI's, which is loaded before any city exists — see
 ## `Stroller.MOTHER_ATLAS`'s own doc and `tests/test_atlas_loading.gd`.
 func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
-	var atlas: Texture2D = null
 	for carrying: bool in [false, true]:
-		var rig := _rig(t)
-		if carrying:
-			rig.use_carrying_rig()
+		var atlas: Texture2D = null
+		var rig := _rig(t, carrying)
 		for direction in range(8):
 			rig.reset_at(Vector2.ZERO, _look(direction))
 			for gait: float in [0.0, 1.0, 1.8]:
@@ -244,7 +244,6 @@ func _test_every_facing_draws_its_own_pictures(t: TestRunner) -> void:
 		var pose := rig.pose(1.0)
 		hers[pose.parent_texture()] = true
 		prams[pose.pram_texture()] = true
-		t.check(not pose.mirrored, "direction %d is no other direction mirrored" % direction)
 		var way := GroundShadow.WAYS[direction]
 		t.check(pose.parent_source == "illustrated/mother/walk_%s_0" % way
 				and pose.pram_source == "illustrated/stroller/%s" % way,
