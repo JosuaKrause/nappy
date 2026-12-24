@@ -23,7 +23,10 @@ minty-hedgehog). On #2733, which lands after #2714.
 **Measured.**
 - The page `vehicle_repair_van` grows from 430x508 to 638x1070 (160 KB to 456 KB as a file; 0.87 MB to 2.73 MB as a
   texture), and is held on every day, as before.
-- COUNTS
+- How often the repair van comes does not change: the row, its ground and its weight are what they were.
+  Over 20 cities and days 2 to 14 (`tests/probes/quiet_bunny_repair_crews.gd`) the dawn places 580 vans,
+  182 of the sewer crew, 201 of the cable crew and 197 of the power crew; on days 2, 8 and 14 every van
+  stands where it stood before the two crews.
 
 **Changed from what the player saw.** The lamp over the power crew's cabinet has a light casing and a yellow glass: with
 the dark casing it read as a dark box.

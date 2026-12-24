@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ##     tools/test.sh probes/quiet_bunny_repair_crews.gd
 ##
-## Every day the row may stand, on `CITIES` cities planned as the placement probes plan them (`PlacementProbeDay`).
+## Every day the row may stand, or the days of `DAYS` (a list with commas), on `CITIES` cities planned as the placement probes plan them (`PlacementProbeDay`).
 ## Prints `VANS day count {vehicle: count}` for each day, `ALL count {vehicle: count}` over them all, and `PLACES` with
 ## a hash of every van's place in order, which two revisions compare to see that neither moves a van.
 
@@ -16,7 +16,7 @@ func run(t: TestRunner) -> void:
 	var all: Dictionary[StringName, int] = {}
 	var total := 0
 	var places: Array[Vector2i] = []
-	for day in range(2, 15):
+	for day in _days():
 		var of_the_day: Dictionary[StringName, int] = {}
 		var count := 0
 		for i in CITIES:
@@ -35,3 +35,11 @@ func run(t: TestRunner) -> void:
 	print("ALL %d %s" % [total, all])
 	print("PLACES %d" % hash(places))
 	t.check(total > 0, "the probe saw repair vans (%d)" % total)
+
+func _days() -> Array[int]:
+	var found: Array[int] = []
+	for word in OS.get_environment("DAYS").split(",", false):
+		found.append(word.to_int())
+	if found.is_empty():
+		found.assign(range(2, 15))
+	return found
