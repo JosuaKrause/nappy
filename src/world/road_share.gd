@@ -4,8 +4,11 @@ extends RefCounted
 ## junction boxes the event's car takes, which the crowd's cars stay out of, and where the crowd's cars are, which it
 ## neither drives through nor turns into. The crowd yields and the event keeps its course (inbox #884 in plaid-raven), but a
 ## car that is before a long one on one lane can go nowhere, and one in the middle of a junction has to be let out of it.
+## **So the crowd makes way as far as it can**: whoever is not before it in its lane waits for it, whoever is drives on first,
+## and nobody comes into the road it is about to drive.
 ##
-## **Two halves, told once a tick**: the event's car says which boxes it takes and that it is asking (`takes()`, `asks()`), as it steps, before
+## **Two halves, told once a tick**: the event's car says which boxes it takes, which it comes to behind others and that it is asking
+## (`takes()`, `clears()`, `asks()`), as it steps, before
 ## the crowd does; the crowd then keeps out of them and tells where its cars are and which boxes they hold (`Crowd`), only
 ## while somebody asks. So each reads the other as of the last step of it.
 
@@ -45,21 +48,33 @@ class Car extends RefCounted:
 var _asked := 0
 ## The event's car itself, for as long as it asks.
 var _it: Car = null
+## The way it drives from where it is, and its ground.
+var _way: DrivenWay = null
+var _ground: VehicleFootprint = null
 var _taken: Dictionary[Vector2i, bool] = {}
+## The boxes it comes to behind others, each with the way those before it drive into it.
+var _cleared: Dictionary[Vector2i, Vector2] = {}
 var _cars: Array[Car] = []
 ## The boxes the crowd's cars hold, by what they hold them on (`HELD_UP`, `HELD_ACROSS`).
 var _held: Dictionary = {}
 
 # -------------------------------------------------------------------------- the event's car ---
 
-## It asks where the crowd's cars are, and is itself where `it` says.
-func asks(it: Car) -> void:
+## It asks where the crowd's cars are, and is itself where `it` says, with `way` before it and `ground` under it.
+func asks(it: Car, way: DrivenWay, ground: VehicleFootprint) -> void:
 	_asked = _TELLS_FOR
 	_it = it
+	_way = way
+	_ground = ground
 
 ## It takes the junction `box`, for this tick.
 func takes(box: Vector2i) -> void:
 	_taken[box] = true
+
+## It comes to the junction `box` behind others, or will once they are through: for this tick only a car that drives into it along
+## `heading`, as it will itself, has the right to.
+func clears(box: Vector2i, heading: Vector2) -> void:
+	_cleared[box] = heading
 
 ## Whether a car of the crowd is in the way in `box` of one that drives through it straight on, up the screen where
 ## `vertical`; of one that `turns` there any car in it is.
@@ -117,9 +132,18 @@ func is_asked() -> bool:
 	return _asked > 0
 
 ## Whether a car of the crowd set down at `at`, or coming out of a turn there, facing `heading` and reaching `half`, would
-## be `gap` px clear of the event's car in its lane: the lanes' own index knows only the crowd's.
+## be `gap` px clear of the event's car in its lane, and out of the road it is about to drive: the lanes' own index knows only
+## the crowd's.
 func is_clear_of_it(at: Vector2, heading: Vector2, half: Vector2, gap: float) -> bool:
-	return _asked <= 0 or _it == null or _it.overlap(at, heading, half + Vector2(gap, 0.0)) <= 0.0
+	if _asked <= 0 or _it == null:
+		return true
+	if _it.overlap(at, heading, half + Vector2(gap, 0.0)) > 0.0:
+		return false
+	var there := Car.new(at, heading, half)
+	for piece in _way.pieces():
+		if _reaches(piece, _ground.half_extents(piece.heading()), there) <= piece.length():
+			return false
+	return true
 
 ## Its cars are at `cars` and hold the boxes `held`.
 func tell(cars: Array[Car], held: Dictionary) -> void:
@@ -131,4 +155,10 @@ func tell(cars: Array[Car], held: Dictionary) -> void:
 func boxes_taken() -> Array[Vector2i]:
 	var boxes: Array[Vector2i] = _taken.keys()
 	_taken.clear()
+	return boxes
+
+## The boxes it comes to behind others, each with the one way a car may drive into it, on the same terms.
+func boxes_cleared() -> Dictionary[Vector2i, Vector2]:
+	var boxes := _cleared.duplicate()
+	_cleared.clear()
 	return boxes

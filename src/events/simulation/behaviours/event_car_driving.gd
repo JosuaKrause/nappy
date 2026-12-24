@@ -323,33 +323,47 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 
 ## How far it may drive on its way before it is in one of the crowd's cars, less the few px it keeps from it, and the
 ## junctions it takes for itself: each its body is in, and the next on its way from as far off as the crowd's cars need to be out
-## of it, once no car of theirs is in its lane before it and neither the light nor she holds it at the line. `INF` for a car
+## of it, once no car of theirs is in its lane before it and neither the light nor she holds it at the line. Until then those before
+## it have the next one, and the one after that on either way (`_clears_its_way()`). `INF` for a car
 ## that keeps its course among them.
 func _asks_for_room(at: Vector2) -> float:
 	if _share == null or _route == null or not drives_its_route():
 		return INF
 	var ground := _row.vehicle_ground()
-	_share.asks(RoadShare.Car.new(at, _heading_was, ground.half_extents(_heading_was)))
 	var street := _map.lattice().widest_street_px()
 	var clears_in := (street + 2.0 * VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_length(false)) / Tuning.CAR_SPEED.x
 	var from := clears_in * _course.speed()
-	var way := _route.its_way(at, from + street, 0.0)
+	var way := _route.its_way(at, minf(from + street, _left), 0.0)
+	_share.asks(RoadShare.Car.new(at, _heading_was, ground.half_extents(_heading_was)), way, ground)
 	var room := _share.room_along(way, ground, from + street)
 	for end: float in [-1.0, 0.0, 1.0]:
 		var box := _map.lattice().junction_at(_map.world_to_tile(at + _heading_was * ground.half_extents(_heading_was).x * end))
 		if box.x >= 0:
 			_share.takes(box)
 	var vertical := absf(_heading_was.y) > absf(_heading_was.x)
-	if absf(_heading_was.y if vertical else _heading_was.x) > 0.99 and _past_her.pace() > 0.0 and not _past_her.holds_before_the_junction():
+	if absf(_heading_was.y if vertical else _heading_was.x) > 0.99:
 		var direction := signf(_heading_was.y if vertical else _heading_was.x)
 		var along := at.y if vertical else at.x
 		var crossing := _map.lattice().cross_streets(vertical)
 		var to_the_box := GiveWay.distance_to_box(crossing, along, direction, ground.half_length(vertical))
 		var box := GiveWay.junction_at(GiveWay.box_index(crossing, along, direction),
 				_map.lattice().streets(vertical).index_at_px(at.x if vertical else at.y), vertical)
-		if to_the_box >= 0.0 and to_the_box < minf(from, minf(room, _left)) and not GiveWay.is_red(_lights, box, vertical):
-			_share.takes(box)
+		# One past where it stops matters only for a queue that stands back from it into its way.
+		if to_the_box >= 0.0 and to_the_box < from and (to_the_box < _left or room < INF) and not GiveWay.is_red(_lights, box, vertical):
+			if to_the_box < minf(room, _left) and _past_her.pace() > 0.0 and not _past_her.holds_before_the_junction():
+				_share.takes(box)
+			_clears_its_way(box, _heading_was.round(), way)
 	return room - CarStrategy.FIGURE_SETBACK
+
+## The cars before it go first: at `box`, the next it comes to driving along `heading`, at the one after it straight on, where
+## their queue stands, and at the first one on the street its `way` turns into.
+func _clears_its_way(box: Vector2i, heading: Vector2, way: DrivenWay) -> void:
+	_share.clears(box, heading)
+	_share.clears(box + Vector2i(heading), heading)
+	if way.turns_after() < INF:
+		var out := way.pieces()[-1].heading()
+		if maxf(absf(out.x), absf(out.y)) > 0.99:
+			_share.clears(box + Vector2i(out.round()), out.round())
 
 ## Whether a car of the crowd is in its way in `box`, `to_the_box` px ahead, which it comes to `vertical` or not: any car
 ## where it turns there, one of the crossing street's where it goes straight on.

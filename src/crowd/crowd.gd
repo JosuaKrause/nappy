@@ -1100,19 +1100,22 @@ func _give_way_at_junctions() -> void:
 	for box in share.boxes_taken():
 		occupied[box] = 3
 		_traffic.hold_box(box, 3)
+	# And one it comes to behind others is theirs: the queue before it goes first and the other arms wait.
+	var cleared := share.boxes_cleared()
 
 	for junction: Vector2i in approaching:
 		var queue: Array[CrowdAgent] = approaching[junction]
 		var distance_of: Array[float] = distances[junction]
 		var busy := int(occupied.get(junction, 0))
 		var signalled := _signals != null and _signals.is_signalled(junction)
-		# What keeps a car out whoever has right of way: a crossing car in the box, a red light, her at
+		# What keeps a car out whoever has right of way: an event's long car coming along another arm, a crossing car in the box, a red light, her at
 		# the crosswalk beyond, no room beyond.
 		var can_go: Array[bool] = []
 		for i in queue.size():
 			var vertical := queue[i].travelling_vertically()
 			var crossing_is_in_the_box := (busy & (3 - (1 if vertical else 2))) != 0
-			can_go.append(not crossing_is_in_the_box and not GiveWay.is_red(_signals, junction, vertical) \
+			var makes_way := cleared.has(junction) and queue[i].heading().dot(cleared[junction]) < 0.5
+			can_go.append(not makes_way and not crossing_is_in_the_box and not GiveWay.is_red(_signals, junction, vertical) \
 					and not queue[i].lane().strategy().past_her().holds_before_the_junction() and _can_clear_the_box(queue[i], distance_of[i]))
 		# Right of way is only negotiated where nothing is deciding it. A light decides it, and
 		# two answers to the same question is how a junction stops meaning anything.
