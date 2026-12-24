@@ -1134,6 +1134,8 @@ func _arm_turn(band: int, turning: float, box: Vector2i) -> CarTurn:
 ## caller's next move depends on it: the lane the arc lands in empties by itself and the ground it
 ## sweeps does not. See `TurnRefusal`.
 func _commit_to_a_turn(turn: CarTurn) -> TurnRefusal:
+	if not turn.has_a_circle():
+		return TurnRefusal.TOO_TIGHT
 	var along := _lane.position_along()
 	var run_up := (turn.entry_point_along() - along) * _lane.direction()
 	# Further off than the car watches a junction from is further off than it can know the road is

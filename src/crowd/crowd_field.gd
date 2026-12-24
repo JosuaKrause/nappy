@@ -29,12 +29,16 @@ var _centre := Vector2.ZERO:
 			_centre = _map.world_size() * 0.5 if _city_view and _map else at
 			radius = maxf(_map.world_size().x, _map.world_size().y) * 0.5 \
 					if _city_view and _map else _grown_for(at)
+			_find_the_inside()
 			return
 		_centre = _stretch_box.get_center()
 		radius = maxf(_stretch_box.size.x, _stretch_box.size.y) * 0.5 + Tuning.TILE_SIZE
+		_find_the_inside()
 ## Half-extent of the box. Read by everything that places or recycles an agent; never set from
 ## outside, because it is a function of where the centre is.
 var radius := Tuning.CROWD_FIELD_RADIUS
+## The ground of the box that lies on the map, a px short of every edge (`is_well_inside()`).
+var _inside := Rect2()
 ## The view a seating is narrowed to and the seconds a car drives before it is wanted there
 ## (`seat_within()`); empty when placements are over the whole box.
 var _seating_view := Rect2()
@@ -75,6 +79,18 @@ func centre_point() -> Vector2:
 ## Half the box's extent: how far from its centre an agent is placed or recycled.
 func half_extent() -> float:
 	return radius
+
+## Whether `at` is on the map and in the box by both axes, and off their very edges: nobody there has left the box, whichever
+## way they go (`LaneMover._has_left_the_field()`). The one look that answers for nearly everybody on nearly every tick.
+func is_well_inside(at: Vector2) -> bool:
+	return _inside.has_point(at)
+
+func _find_the_inside() -> void:
+	if _map == null:
+		return
+	var box := Rect2(_centre - Vector2(radius, radius), Vector2(radius, radius) * 2.0)
+	var land := box.intersection(Rect2(Vector2.ZERO, _map.world_size()))
+	_inside = land.grow(-1.0) if land.size.x > 2.0 and land.size.y > 2.0 else Rect2()
 
 ## Whether the box covers the whole city, as a recipe's overview asks.
 func is_city_view() -> bool:
