@@ -400,13 +400,11 @@ func _test_a_kerbed_body_is_left_where_it_is_and_an_unpinned_one_is_centred(t: T
 ## **Where a parked vehicle stands across each sidewalk of each kind of street**, in px from its street's low edge,
 ## worked out by hand on streets of square tiles (sidewalks of 64, `Lattices.square_tiles()`) and the player's (80 on a street running up, 72 on one
 ## across): on a street up the middle of the sidewalk; on one across 6.5 free in front of it on the low sidewalk and 12.5
-## on the high one, whichever vehicle stands there, so its middle is half its own width as seen before that. The skip,
-## which is no vehicle, is 44px wide and has less than the 27 it may leave behind it there. A plan reads the same place with no map (`EventPlan.body_at()`).
+## on the high one, whichever vehicle stands there, so its middle is half its own width as seen before that. A plan reads the same place with no map (`EventPlan.body_at()`).
 func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
 	# The lattice, the row, then the low and the high sidewalk of a street up, and of one across: the middle, or for a
 	# vehicle the line its front side stands on.
 	var by_hand: Array[Array] = [
-		[Lattices.square_tiles(), "skip", 32.0, 160.0, 35.5, 157.5],
 		[Lattices.square_tiles(), "delivery_van", 32.0, 160.0, 57.5, 179.5],
 		[Lattices.square_tiles(), "ice_cream_van", 32.0, 160.0, 57.5, 179.5],
 		[Lattices.square_tiles(), "moving_van", 32.0, 160.0, 57.5, 179.5],

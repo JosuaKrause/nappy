@@ -1237,8 +1237,10 @@ static func _place_soft(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## (`SidewalkFilling.Picture.hangs_from_a_window()`): half a bay at most, since every bay of a front has its windows one
 ## over the other (`FrontGrid`). `body` itself for every other, and where there is no house.
 static func _below_a_window(map: CityMap, body: EventPlan) -> EventPlan:
+	if body.row().body().fills_as() == &"":
+		return body
 	var stance := BodyStance.of_plan(map, body)
-	if stance.filling_picture() == null or not stance.filling_picture().hangs_from_a_window():
+	if not stance.filling_picture().hangs_from_a_window():
 		return body
 	var house := map.lot_at(map.world_to_tile(Vector2(stance.center().x, stance.footprint().position.y - 1.0)))
 	if not house.has_area():
@@ -1251,8 +1253,10 @@ static func _below_a_window(map: CityMap, body: EventPlan) -> EventPlan:
 
 ## Whether `body` leans on a house (`SidewalkFilling.Picture.leans_on_a_front()`) and has none at its back all along it.
 static func _has_no_front_to_lean_on(map: CityMap, body: EventPlan) -> bool:
+	if body.row().body().fills_as() == &"":
+		return false
 	var stance := BodyStance.of_plan(map, body)
-	if stance.filling_picture() == null or not stance.filling_picture().leans_on_a_front():
+	if not stance.filling_picture().leans_on_a_front():
 		return false
 	var ground := stance.footprint()
 	var behind := Rect2(ground.position + Vector2(0.0, -1.0), Vector2(ground.size.x, 1.0))

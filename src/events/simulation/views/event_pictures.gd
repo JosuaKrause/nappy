@@ -63,9 +63,6 @@ const ARMY_TRUCK_BACK := "events/army_truck_back"
 const ARMY_TRUCK_FRONT_DIAGONAL := "events/army_truck_front_diagonal"
 const ARMY_TRUCK_BACK_DIAGONAL := "events/army_truck_back_diagonal"
 const FLAME := "events/flame"
-const BARRIER_SEGMENT := "events/barrier_segment"
-const BARRIER_SEGMENT_VERTICAL := "events/barrier_segment_vertical"
-const BARRIER_END := "events/barrier_end"
 const RUBBLE := "events/rubble"
 const CHECKPOINT_BLOCK := "events/checkpoint_block"
 const ROADBLOCK_SEGMENT := "events/roadblock_segment"
@@ -1033,13 +1030,7 @@ static func wide_scene_shadow(picture: String) -> String:
 		return CAR_ACCIDENT_VERTICAL_SHADOW
 	return ""
 
-## The roadworks panel source follows the spread's authored projection. The vertical source is
-## selected for an east-west street or horizontal alley; the ordinary source remains the broad
-## panel for a north-south street or vertical alley.
-static func roadwork_segment_texture(spread_vertical: bool) -> String:
-	return BARRIER_SEGMENT_VERTICAL if spread_vertical else BARRIER_SEGMENT
-
-## The roadblock's barrier follows the same projection rule as the roadworks one above: the
+## The roadblock's barrier follows the spread's authored projection: the
 ## end-on picture for a band stacked down a north-south column (an east-west street or a
 ## horizontal alley), the broadside one otherwise. Stacking the broadside picture down a column
 ## repeats a side view per segment rather than drawing one barrier running away from the camera.

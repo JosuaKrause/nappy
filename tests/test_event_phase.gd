@@ -392,10 +392,10 @@ func _test_a_core_is_a_disc_about_where_the_man_shouting_stands_now(t: TestRunne
 ## finishing are the instance's, and neither changes what the row it was set up from says it is,
 ## whatever geometry the row was reshaped to.
 func _test_a_live_event_leaves_its_rows_spread_classification_alone(t: TestRunner) -> void:
-	var cafe := Shipped.rows().by_id("cafe_tables")
-	var reshaped := cafe.redraft()
-	reshaped.body(cafe.body().reshaped(GroundShape.band(22.0)))
-	reshaped.field(cafe.field().holding_to(15.0).reaching(90.0))
+	var stacked := Shipped.rows().by_id("barricade")
+	var reshaped := stacked.redraft()
+	reshaped.body(stacked.body().reshaped(GroundShape.band(22.0)))
+	reshaped.field(stacked.field().holding_to(15.0).reaching(90.0))
 	reshaped.warning(WarningSpec.lasting(EMISSION_STEP))
 	var def := reshaped.build()
 	var instance := EventInstance.new()

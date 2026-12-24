@@ -111,7 +111,6 @@ const VEHICLE_SIDE_FACES_WEST := {
 func run(t: TestRunner) -> void:
 	_test_select_view_holds_and_mirrors(t)
 	_test_select_view_zero_heading_holds(t)
-	_test_roadwork_barrier_has_an_upright_vertical_source(t)
 	_test_roadblock_barrier_is_end_on_down_a_column(t)
 	await _test_roadblock_guard_stands_clear_of_the_band(t)
 	await _test_a_spread_covers_the_ground_its_body_closes(t)
@@ -199,31 +198,9 @@ func _test_select_view_zero_heading_holds(t: TestRunner) -> void:
 			"an exactly zero heading holds whatever sector was last drawn")
 	instance.free()
 
-## A roadworks panel stays upright when an east-west street lays the spread down local Y. The
-## directional source carries the red event-barrier palette in that projection; the closure's
-## amber panel is a different object and is not substituted here.
-func _test_roadwork_barrier_has_an_upright_vertical_source(t: TestRunner) -> void:
-	var horizontal := EventPictures.BARRIER_SEGMENT
-	var vertical := EventPictures.BARRIER_SEGMENT_VERTICAL
-	t.check(EventPictures.roadwork_segment_texture(false) == horizontal,
-			"north-south roadworks uses the broad panel source")
-	t.check(EventPictures.roadwork_segment_texture(true) == vertical,
-			"east-west roadworks uses the upright panel source")
-	# The sizes come from the baked region table (`AtlasTable.baked().native_size()`, which answers with
-	# nothing acquired and no texture loaded), since the panels are region names now rather than
-	# textures. A region's size is the source picture's own size, so this is the same projection
-	# question it always was.
-	var across := EventPictures.native_size(horizontal)
-	var upright := EventPictures.native_size(vertical)
-	t.check(across.x >= across.y - 1.0,
-			"the across panel is the broad projection")
-	t.check(upright.y > upright.x,
-			"the vertical panel is the upright projection")
-
 ## A roadblock stacked down a north-south column draws its own end-on picture rather than the
 ## broadside one repeated per segment *(2026-09-25: "the barrier is still the sideway view for
-## each segment in vertical")*. It is picked by the spread's axis the way the roadworks barrier's
-## is, and it is the roadblock's own picture, not the roadworks one's.
+## each segment in vertical")*. It is picked by the spread's axis.
 func _test_roadblock_barrier_is_end_on_down_a_column(t: TestRunner) -> void:
 	var broadside := EventPictures.ROADBLOCK_SEGMENT
 	var end_on := EventPictures.ROADBLOCK_SEGMENT_VERTICAL
@@ -231,8 +208,6 @@ func _test_roadblock_barrier_is_end_on_down_a_column(t: TestRunner) -> void:
 			"a roadblock across a north-south street draws the broadside segment")
 	t.check(EventPictures.roadblock_segment_texture(true) == end_on,
 			"a roadblock stacked down an east-west street draws the end-on segment")
-	t.check(end_on != EventPictures.roadwork_segment_texture(true),
-			"and it is the roadblock's own end-on picture, not the roadworks barrier's")
 	var upright := EventPictures.native_size(end_on)
 	t.check(upright.y > upright.x,
 			"the end-on segment is the upright projection (%s)" % upright)
@@ -298,16 +273,14 @@ func _test_roadblock_guard_stands_clear_of_the_band(t: TestRunner) -> void:
 ## intentional?")* Along the run, the repeated segments reach from one end of the body to the
 ## other — the body's own reach along its spine, `obstructs_within()` — broadside across the picture
 ## and end-on up it, where a segment standing on its middle would put the whole column half a
-## segment up the screen from its own ground. Asked of the roadblock and of the roadworks barrier,
-## the two rows that draw a capped band through `_draw_spread()`, each drawn with a recording
-## drawer handed in.
+## segment up the screen from its own ground. Asked of the roadblock, the row that draws a capped band
+## through `_draw_spread()`, drawn with a recording drawer handed in.
 func _test_a_spread_covers_the_ground_its_body_closes(t: TestRunner) -> void:
-	for id: String in ["roadblock", "construction"]:
+	for id: String in ["roadblock"]:
 		var def := Shipped.rows().by_id(id)
 		for vertical: bool in [false, true]:
 			var what := "%s %s" % [id, "end-on" if vertical else "broadside"]
-			var picture := EventPictures.roadblock_segment_texture(vertical) if id == "roadblock" \
-					else EventPictures.roadwork_segment_texture(vertical)
+			var picture := EventPictures.roadblock_segment_texture(vertical)
 			var instance: EventInstance = await DrawnEvent.stand(t, def, vertical)
 			var span := Rect2()
 			var first := true
@@ -1746,16 +1719,15 @@ func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner)
 
 ## **A spread's end cap is drawn at exactly the width it obstructs, not past it.**
 ## `SpreadLook._draw_spread`'s own docstring is the contract; the repeated segments already meet
-## it, and the cap is the half that used to break it — centred at `±half`, `barrier_end.svg` (6px
-## wide) hung 3px past each end of a `construction` barrier's 72px obstruction. A `construction`
-## barrier is drawn broadside and end-on with a recording drawer handed in, and the end posts it
+## it, and the cap is the half that is easy to break: centred at `±half`, a post hangs half its width past each
+## end of the barrier's obstruction. A `roadblock` is drawn broadside and end-on with a recording drawer handed in, and the end posts it
 ## stands are read off what it was told to draw: where each post's feet are, against the real
 ## asset size and the real `obstructs_within()`, and in which order each slice draws its post and
 ## its segment.
 func _test_a_spread_cap_matches_what_it_obstructs(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("construction")
+	var def := Shipped.rows().by_id("roadblock")
 	var half := maxf(11.0, def.obstructs_within())
-	var cap_size := EventPictures.native_size(EventPictures.BARRIER_END)
+	var cap_size := EventPictures.native_size(EventPictures.ROADBLOCK_END)
 	t.check(cap_size.y > cap_size.x * 2.0,
 			"the post is an upright picture (%s), so its height and width are different questions"
 			% cap_size)
@@ -1764,17 +1736,19 @@ func _test_a_spread_cap_matches_what_it_obstructs(t: TestRunner) -> void:
 		var along := Vector2.DOWN if vertical else Vector2.RIGHT
 		var instance: EventInstance = await DrawnEvent.stand(t, def, vertical)
 		var drawer: RecordingEventDrawer = DrawnEvent.drawer_of(instance)
-		var segment := EventPictures.roadwork_segment_texture(vertical)
+		var segment := EventPictures.roadblock_segment_texture(vertical)
 		# Each slice's draws in its own order, the slices far end first.
 		var slices: Array = []
 		for canvas in drawer.canvases():
-			slices.append(drawer.shown_on(canvas))
+			# The guards posted at it are drawn on nodes of their own, which hold no segment.
+			if not _entry_of(drawer.shown_on(canvas), segment).is_empty():
+				slices.append(drawer.shown_on(canvas))
 		slices.sort_custom(func(a: Array, b: Array) -> bool:
 			return _along_of(a, segment, instance, along) < _along_of(b, segment, instance, along))
 		var posts: Array[float] = []
 		for drawn: Array in slices:
 			for entry: Dictionary in drawn:
-				if entry.picture == EventPictures.BARRIER_END:
+				if entry.picture == EventPictures.ROADBLOCK_END:
 					posts.append(RecordingEventDrawer.foot_about(entry, instance).dot(along))
 		posts.sort()
 		t.check(posts.size() == 2 and is_equal_approx(posts[0] - cap_size.x * 0.5, -half)
@@ -1835,7 +1809,7 @@ static func _posts_drawn(drawn: Array, segment: String, behind: bool,
 	for entry: Dictionary in drawn:
 		if entry.picture == segment:
 			segment_seen = true
-		elif entry.picture == EventPictures.BARRIER_END and segment_seen != behind:
+		elif entry.picture == EventPictures.ROADBLOCK_END and segment_seen != behind:
 			feet.append(RecordingEventDrawer.foot_about(entry, instance))
 	return feet
 

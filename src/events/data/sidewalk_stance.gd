@@ -69,7 +69,8 @@ static func of(row: EventDef, street: StreetSection, offset: int) -> SidewalkSta
 			if not street.runs_up() and 2.0 * half < band:
 				var in_front := CLEAR_OF_THE_CURB_PX if offset < street.road_start() else CLEAR_OF_THE_ROOF_PX
 				var behind := maxf(band - in_front - 2.0 * half, 0.0)
-				middle = low_edge + half + behind
+				# A body that is no model's rectangle hides nothing behind it, so it leaves her none to fit through.
+				middle = low_edge + half + (behind if row.body().stands_on_its_ground() else minf(behind, BEHIND_PX))
 		EventDef.Pavement.AGAINST_THE_BUILDING:
 			middle = tile_middle
 			if not row.leaves_a_lane():

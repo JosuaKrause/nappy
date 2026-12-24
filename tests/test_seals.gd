@@ -280,10 +280,17 @@ func _has_row(bodies: Array[EventPlan], row_id: String) -> bool:
 func _covers(map: CityMap, bodies: Array[EventPlan], tiles: Dictionary) -> bool:
 	for body in bodies:
 		for tile: Vector2i in tiles:
-			if map.tile_to_world(tile).distance_to(body.body_at()) \
-					<= body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS:
+			if _keeps_her_off(map, body, map.tile_to_world(tile)):
 				return true
 	return false
+
+## Whether `body` as it stands on its street keeps her middle off `point`: with her own body beside its rectangle, for one
+## that is solid on the ground its model covers, and beside its blocking radius for every other.
+func _keeps_her_off(map: CityMap, body: EventPlan, point: Vector2) -> bool:
+	var ground := BodyStance.of_plan(map, body).parked_ground()
+	if ground.has_area():
+		return point.distance_to(point.clamp(ground.position, ground.end)) <= Tuning.PLAYER_BODY_RADIUS
+	return point.distance_to(body.body_at()) <= body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS
 
 ## **No seal covers a tile of a route's end cell, on any day** (inbox #1950 in lilac-koala: a route stops where it
 ## touches its park, and the end cell is where it touches): on every day of the run on the suite's cities, every seal body, with hers beside it, is clear of every tile `RouteTree.end_tiles()`
@@ -346,8 +353,8 @@ func _test_a_pedestrian_street_beside_an_end_cell_keeps_its_seal_clear_of_it(t: 
 				"day %d: the case is real, a pedestrian street beside an end cell carries a seal whose picture at its middle covers it and that reaches the walk where it stands (%d)"
 				% [day, shown])
 
-## The tiles of `ends` that `body`, with her own beside it, covers: within its blocking radius and hers
-## of the tile's centre, the measure `_covers()` uses.
+## The tiles of `ends` that `body`, with her own beside it, covers: the measure
+## `_covers()` uses (`_keeps_her_off()`).
 func _end_tiles_covered_by(map: CityMap, body: EventPlan, ends: Dictionary) -> Array[Vector2i]:
 	var reach := body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS
 	var around := int(ceil(reach / Tuning.TILE_SIZE))
@@ -356,7 +363,7 @@ func _end_tiles_covered_by(map: CityMap, body: EventPlan, ends: Dictionary) -> A
 	for y in range(at.y - around, at.y + around + 1):
 		for x in range(at.x - around, at.x + around + 1):
 			var tile := Vector2i(x, y)
-			if ends.has(tile) and map.tile_to_world(tile).distance_to(body.body_at()) <= reach:
+			if ends.has(tile) and _keeps_her_off(map, body, map.tile_to_world(tile)):
 				found.append(tile)
 	return found
 
@@ -369,8 +376,7 @@ func _reaches_the_walk(map: CityMap, bodies: Array[EventPlan], tree: RouteSource
 		for y in range(at.y - around, at.y + around + 1):
 			for x in range(at.x - around, at.x + around + 1):
 				var tile := Vector2i(x, y)
-				if tree.carries_a_route(tile) \
-						and map.tile_to_world(tile).distance_to(body.body_at()) <= reach:
+				if tree.carries_a_route(tile) and _keeps_her_off(map, body, map.tile_to_world(tile)):
 					return true
 	return false
 
