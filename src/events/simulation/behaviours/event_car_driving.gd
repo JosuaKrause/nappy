@@ -219,7 +219,7 @@ func check(ends_its_route: bool) -> bool:
 	var now := gap_to_her(to, departing)
 	var into_her := now < DRIVEN_CLEARANCE and now < _was - 0.001
 	var in_its_way := _standing and on_its_route \
-			and (not _past_her.may_set_off() or _stood_for_her_ahead(at))
+			and (not _past_her.may_set_off() or _stood_for_her_ahead(at) or _would_strike_her_at_once(at))
 	var turns_onto_her := on_its_route and _known and not _ahead_before \
 			and not departing.is_equal_approx(_heading_was) \
 			and meets_her(to, departing, _where.at(), _warning)
@@ -256,6 +256,11 @@ func _stood_for_her_ahead(at: Vector2) -> bool:
 		return false
 	return meets_her(at, _heading_was, _where.at(),
 			short_of_its_stop(_stands_for_her_within / _course.speed(), _left))
+
+## Whether she is before its nose within its strike as it stands. One that is over for her at the curb steers back as it sets
+## off, so its way may leave her clear where its nose still points at her.
+func _would_strike_her_at_once(at: Vector2) -> bool:
+	return _known and meets_her(at, _heading_was, _where.at(), short_of_its_stop(PATROL_STRIKE_LEAD, _left))
 
 ## **Whether it strikes her at `her` now**: driving, with her in front of its nose on the carriageway
 ## within `PATROL_STRIKE_LEAD` of its travel past the touch, short of the end of a route it

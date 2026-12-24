@@ -8,7 +8,7 @@ Step J of golden-pelican's plan, its second part, after the police car (golden-p
 - **It stops before the middle of what one sees burning**, in the lane it comes down, moved along only as far as keeps all of it off the crossings. In 40 cities 3,284 of 4,407 houses have it exactly before the middle, 1,123 beside it, nine in ten of those within 37 px. No house is without a stop. Before, 22,840 of 37,932 places a fire can stand had it over a crosswalk.
 - **Its lamps go as the player chose**: eight on the roof in one run, a tenth of a second each, with a long fade; the pairs in the middle of the roof, over the headlights and at the back by turns, 0.3 s each.
 - **It drives through no car, and the crowd makes way for it** (`RoadShare`). At the junctions it comes to, the other arms wait while the cars before it in its lane go first; no car is set down or turned into the road before it, and nobody on foot sets out over that road. A red light, she, and whoever is already on the road stand above that, and the lights keep their times, because her crossing rests on them.
-- **A car that has stopped for her strikes nobody until it drives again** (`EventCarDriving.check()`). At a pace of nothing it proposed no step that could be refused, which the check read as driving: the truck had stood 17 px short of her for a third of a second and struck her as she ran out of its way. The patrol car runs the same code but shows no such strike: none in 1,560 tries on main, where she crossed before its nose or walked up to it and out. At 74 px/s its strike reaches 7 px ahead of the touch, the truck's 19. `tests/test_event_car_step_out.gd` holds it for both.
+- **A car that has stopped for her strikes nobody until it drives again** (`EventCarDriving.check()`). At a pace of nothing it proposed no step that could be refused, which the check read as driving: the truck had stood 17 px short of her for a third of a second and struck her as she ran out of its way. The patrol car runs the same code but shows no such strike: none in 1,560 tries on main, where she crossed before its nose or walked up to it and out. At 74 px/s its strike reaches 7 px ahead of the touch, the truck's 19. Nor does one set off while she is within its strike straight ahead: one that is over the middle for her at the curb steers back as it goes, so its way may leave her clear where its nose still points at her, and it struck her twice in 640 so. `tests/test_event_car_step_out.gd` holds it for both.
 - **It goes past her at the curb's very edge** (`LaneBerth.beside()`), at a crawl. It is wider than a car and nearly fills its lane, which left it 3 px to keep over in up the screen and 5 across, so it stood for good for somebody within 8 px of the curb. It goes over the middle by what a car in the other lane leaves: 12 and 14 px. 2 px are then between them where she stands at the very edge of a street running up, and 6 on one running across. With her stroller out over the road it waits, as the police car does.
 
 **Beside main**, where the truck is the small one.
@@ -20,7 +20,7 @@ Step J of golden-pelican's plan, its second part, after the police car (golden-p
 - **The road a front needs** grows with the truck's length, 1313 px against 1157 (`RoadsToAFront`).
 
 **The orchestrator's reading, open to the player's overturn.**
-- **It waits behind a car stuck before it.** The player's rule is that the crowd yields and events keep their course (inbox #884 in plaid-raven). A car ahead of it in its lane has nowhere to go, so it waits for that one, and everybody else makes way.
+- **It waits behind a car stuck before it.** The player's rule is that the crowd yields and events keep their course (inbox #884 in plaid-raven). A car ahead of it in its lane has nowhere to go, so it waits for that one, and everybody else makes way. Open beside it: "faster cars should either slow down or when the opposite lane is clear overtake the slower car" (PLAYTEST-02 4), put off with the player's yes.
 - **There is no mark for its turn.** The mark says that a strike comes. A truck that turns stands for her on the street it turns into, so a mark there would promise a strike that never comes.
 - **7.3 s for a junction stands**: main's 4.3 s were driven through cars.
 - **It stops in the lane it comes down**, on whichever side of the road that is, and not at the curb across from the fire.
@@ -37,6 +37,8 @@ Step J of golden-pelican's plan, its second part, after the police car (golden-p
 - "In general when people exit from the cats do we open the doors or no? I remember we did that for the unmarked van but we don't do it for the fire truck. We should be consistent there" (inbox #2614 in merry-alpaca), "In both fire truck clips the driver disappears (from the seat) with a gap before they reappear standing" (inbox #2623 in merry-alpaca) and "Yeah the person can simply appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca). The pictures for it are in: the truck with empty seats, the men as a patch over them, the doors open.
 
 **Open, in the entry speckled-wombat, which comes after golden-pelican:** "new car rule should apply generally. the side is okay came from the smaller draw size earlier -- now this problem doesn't exist anymore" (inbox #2583 in plush-magpie). The truck's side still only stops her.
+
+**Open, to be an entry of its own:** "faster cars should either slow down or when the opposite lane is clear overtake the slower car" (PLAYTEST-02 4), put off with their yes. The truck slows down and waits behind a car that is stuck; it does not overtake.
 
 **Met: the body and the ladder.** The picture of the model shows each.
 
@@ -75,3 +77,18 @@ Step J of golden-pelican's plan, its second part, after the police car (golden-p
 - "why is it the small cars?" (inbox #2752 in calm-gecko): the cars in the clips have their real size.
 - "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten) and "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron): all eight ways, its wheels, lamps and long shadow are rendered from the one model.
 - "So for now put everything in without waiting for my feedback but keep adding everything to the review PR, too" (inbox #2785 in velvet-sparrow): it goes in now, and its clips belong on the page #2231 too.
+
+**Met: older words, of the fire truck and of every vehicle.**
+
+- "same with the fire truck" (PLAYTEST-17 5), said of things of which only the mark at the edge of the screen is ever seen: it drives to the fire she has seen.
+- "you're not supposed to go past it" and "when you see the fire the reaction should be to take a different route" (PLAYTEST-119 25), "The challenge is the fire truck not the fire." (PLAYTEST-144 12): its noise is as it was, and it stays.
+- "also create a scene to test the fire truck event" (inbox #498 in gray-egret): `scene-recipes/fire-truck.json` stands as before.
+- "it should have a diagonal graphic and transition between each direction" (PLAYTEST-07 6), "when a car turns or turns around it should make a proper turn (using also diagonal sprites)" (PLAYTEST-53), "I like the overcommit" (PLAYTEST-54), "when they turn in the final stretch the teleport a car length somewhere else." (PLAYTEST-76): it drives its whole turn, out over the far lane, in its diagonal pictures.
+- "cars should only be lethal in front of them while they're driving." and "if they're standing still they are good." (inbox #433 in minty-hedgehog): kept, and the strike by a truck that had stopped for her is mended.
+- "at the very least if something has a caret it needs a halo as well." (PLAYTEST-36 1), "so a turning car will have the original halo while turning" (PLAYTEST-66): its rim follows the picture of each way, as the clip of the turn shows.
+- "cars could bop up and down while the wheels stay in the same place" (PLAYTEST-56), "Bob looks good" (PLAYTEST-128 7): its body rides on its wheels.
+- "it should only be where the wheels would reasonably be." (inbox #423 in minty-hedgehog), "police car's shadow makes it look floating" (inbox #601 in azure-koala), "The ellipse ones don't work well." (inbox #700 in velvet-marten): the long shadow of its own model, from the ground it stands on.
+- "the scaling down becomes pixelated." (PLAYTEST-42): it is drawn at the size it is shown.
+- "cars should initiate a turn around if they stand behind a figure that won't move" (inbox #909 in freckled-moose): cars behind the parked truck still do.
+- "1s warning should be enough -- there is enough screen space to cross" (inbox #569 in busy-quail), "I don't want any pop in" (inbox #598 in olive-hedgehog): the badge stands for 1.03 s, and the truck is made further off by its own length, out of sight.
+- "the highlight on the loss screen should be a halo, not a color circle." (inbox #1947 in cozy-otter): kept.

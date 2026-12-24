@@ -7,6 +7,6 @@ comes on day 3, when you see the house on fire.
 
 - Does it turn the corner like a real fire truck? It swings over the far lane, since it is longer than the road is wide.
 - It stops before the burning windows in the lane it comes down, and not at the curb nearest the fire. Is that where it should stand?
-- A car stuck ahead of it holds it up: it waits behind that car and does not drive through. Is that right for a fire truck?
+- A car stuck ahead of it holds it up: it waits behind that car and does not drive through. Is that right for a fire truck? You asked long ago that a faster car overtakes when the opposite lane is clear; that is not built.
 
 Nobody gets out yet. The firefighters and the hose come with the entry crisp-toad.

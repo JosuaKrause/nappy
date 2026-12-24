@@ -13,6 +13,8 @@ const ANGLES: Array[float] = [0.0, 30.0, -30.0, 45.0, -45.0]
 const FROM := 106.0
 const CLOSE := 86.0
 const BOX := Vector2i(2, 2)
+## Within how many ticks of standing a car counts as only setting off.
+const JUST_STOOD := 12
 
 func run(t: TestRunner) -> void:
 	for id: String in ["police_patrol", "fire_truck"]:
@@ -22,49 +24,68 @@ func run(t: TestRunner) -> void:
 		# The street that runs up is the main road here, which only a car that turns onto it gives way on.
 		_test_no_step_off_the_curb_meets_it(t, id, StreetMap.full(BOX.x), true)
 
-## **One that has stopped for her strikes nobody until it drives again**: she runs or walks out before its nose on the open
-## street, it stops, and she is still within the reach of a strike as she comes out of its way on the far side.
+## **One that has stopped for her strikes nobody until it drives again**, nor as it sets off: she runs or walks out before its
+## nose on the open street, it stops, and she is still within the reach of a strike as she comes out of its way on the far
+## side. Seen far ahead at the curb it is over for her by then, and its nose points at her longer.
 func _test_one_that_stands_strikes_nobody(t: TestRunner, id: String, map: CityMap) -> void:
 	var row := Shipped.rows().by_id(id)
 	var struck: Array[String] = []
 	var stood := 0
 	for vertical: bool in [true, false]:
-		var street := map.lattice().streets(vertical)
-		var line := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, 1.0))
-		var begins := map.lattice().cross_streets(vertical).end_px(2) + row.vehicle_ground().half_length(vertical) + 10.0
-		var path := PackedVector2Array([CarTurn.world(vertical, begins, line), CarTurn.world(vertical, begins + 800.0, line)])
 		for before_its_nose: float in range(18, 48, 3):
-			for pace: float in [Tuning.WALK_SPEED, Tuning.RUN_SPEED]:
-				var where := WhereSheIs.nowhere()
-				var car := EventInstance.new()
-				car.setup(row, path[0], path, (path[1] - path[0]).normalized(),
-						EventSurroundings.new().reading(Shipped.rows()).on(map).hearing(where).stopping_at(null))
-				t.add_child(car)
-				car.set_process(false)
-				var wish := CrosswalkWish.new(map)
-				var going := CarTurn.world(vertical, 0.0, -signf(line - street.middle_px(2)) * pace)
-				var over := -going.normalized() * (street.road_px() * 0.5 + 14.0)
-				var at := CarTurn.world(vertical, begins + 60.0 + row.vehicle_ground().half_length(vertical) + before_its_nose,
-						street.middle_px(2)) + over
-				var still := 0
-				for i in 150:
-					# It is on its way at its own speed before she sets out.
-					var moves := going if car.global_position.distance_to(path[0]) >= 60.0 else Vector2.ZERO
-					at += moves * STEP
-					wish.follow(STEP, at, moves)
-					where.tell(at, at + going.normalized() * Tuning.PLAYER_BODY_RADIUS, null,
-							map.is_carriageway(map.world_to_tile(at)), true, false, wish, moves)
-					var was := car.global_position
-					car.step(STEP)
-					still = still + 1 if car.global_position == was else 0
-					stood += int(still == 3 and i > 10)
-					if car.is_lethal_at(at):
-						if still >= 3:
-							struck.append("%s, %.0f px before its nose at %.0f px/s" % ["up" if vertical else "across", before_its_nose, pace])
-						break
-				car.free()
+			stood += _she_goes_before(t, map, row, vertical, 60.0, before_its_nose, struck)
+		for before_its_nose: float in [60.0, 70.0, 80.0, 90.0, 100.0, 110.0]:
+			stood += _she_goes_before(t, map, row, vertical, 300.0, before_its_nose, struck)
 	t.check(struck.is_empty(), "%s strikes nobody while it stands (%d: %s)" % [id, struck.size(), "; ".join(struck.slice(0, 4))])
 	t.check(stood > 0, "%s stood for her there (%d times)" % [id, stood])
+
+## She goes over the street from the curb once the car has driven `runs` px and its nose is `before_its_nose` px short of her,
+## walking and running: how often it stood for her, and into `struck` each time it struck her then.
+func _she_goes_before(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, runs: float, before_its_nose: float,
+		struck: Array[String]) -> int:
+	var street := map.lattice().streets(vertical)
+	var line := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, 1.0))
+	var begins := map.lattice().cross_streets(vertical).end_px(2) + row.vehicle_ground().half_length(vertical) + 10.0
+	var path := PackedVector2Array([CarTurn.world(vertical, begins, line), CarTurn.world(vertical, begins + 800.0, line)])
+	var stood := 0
+	for pace: float in [Tuning.WALK_SPEED, Tuning.RUN_SPEED]:
+		var where := WhereSheIs.nowhere()
+		var car := EventInstance.new()
+		car.setup(row, path[0], path, (path[1] - path[0]).normalized(),
+				EventSurroundings.new().reading(Shipped.rows()).on(map).hearing(where).stopping_at(null))
+		t.add_child(car)
+		car.set_process(false)
+		var wish := CrosswalkWish.new(map)
+		var going := CarTurn.world(vertical, 0.0, -signf(line - street.middle_px(2)) * pace)
+		var over := -going.normalized() * (street.road_px() * 0.5 + 14.0)
+		var at := CarTurn.world(vertical, begins + runs + row.vehicle_ground().half_length(vertical) + before_its_nose,
+				street.middle_px(2)) + over
+		var still := 0
+		var stood_at := -INF
+		var sets_out := INF
+		for i in 900:
+			# It is on its way at its own speed before she sets out.
+			if sets_out == INF and car.global_position.distance_to(path[0]) >= runs:
+				sets_out = i
+			if i > sets_out + 150:
+				break
+			var moves := going if i >= sets_out else Vector2.ZERO
+			at += moves * STEP
+			wish.follow(STEP, at, moves)
+			where.tell(at, at + going.normalized() * Tuning.PLAYER_BODY_RADIUS, null,
+					map.is_carriageway(map.world_to_tile(at)), true, false, wish, moves)
+			var was := car.global_position
+			car.step(STEP)
+			still = still + 1 if car.global_position == was else 0
+			stood += int(still == 3 and i > 10)
+			if still >= 3:
+				stood_at = i
+			if car.is_lethal_at(at):
+				if i - stood_at <= JUST_STOOD:
+					struck.append("%s, %.0f px before its nose at %.0f px/s" % ["up" if vertical else "across", before_its_nose, pace])
+				break
+		car.free()
+	return stood
 
 func _test_no_step_off_the_curb_meets_it(t: TestRunner, id: String, map: CityMap, onto_the_main_road: bool) -> void:
 	var row := Shipped.rows().by_id(id)
