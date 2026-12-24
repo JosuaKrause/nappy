@@ -81,7 +81,7 @@ func _picture(t: TestRunner, thing: String, place: String, kind: String) -> void
 		print("LAID %s on %s: sidewalk %s to %s, foot %s" % [name, place, low, high, foot])
 	var beside := 88.0 if vertical else -120.0
 	if thing == "stall":
-		beside = 70.0 if vertical else -72.0
+		beside = 70.0 if vertical else -98.0
 	_her.reset_at(_at(vertical, middle + beside, across), _at(vertical, -signf(beside), 0.0))
 	await _pass(t, 210)
 	_crowd.clear()

@@ -28,7 +28,8 @@ S, C = corner.S, corner.C
 corner.COLORS.update({
     "tomato": "c4452f", "lettuce": "8fb052", "cabbage": "a9bd74", "eggplant": "5d4066", "carrot": "d97f35",
     "banana": "dfc255", "potato": "ab8a5c", "crate": "b98c58",
-    "crate dark": "94693f", "crate in": "5e4128", "cloth green": "5c7f61",
+    "crate dark": "94693f", "crate in": "5e4128", "cloth green": "5c7f61", "cloth light": "678d6b", "cloth dark": "4b6b51",
+    "cloth border": "d8ccb0",
     "pole": "8a6440", "linen": "efe8d8", "linen dark": "d9cfba", "plate": "fbf7ec",
     "wine": "8c2f3a", "water": "b9d0d6", "bottle": "3f5f48", "sauce": "b8503a", "bread": "c9965a", "slate": "35383f",
     "chalk": "d8d4c6", "iron": "3a3a40", "box": "6d4a35", "box rim": "825a40", "bush": "5f8248", "bush light": "74985a",
@@ -75,35 +76,12 @@ def crate(x0, y0, z, wide, deep, kind, chance, high=5.0):
     return model
 
 
-def cart(u0, u1):
-    """A two-wheeled hand cart pushed in beside the counter, its handles up."""
-    model, mid = Model(), (u0 + u1) / 2.0
-    model.box((u0 + 3.0, 8.0, 9.0), (u1 - 3.0, 33.0, 10.4), "wood")
-    for u in (u0 + 3.0, u1 - 4.0):
-        model.box((u, 8.0, 10.4), (u + 1.0, 33.0, 14.0), "wood dark")
-        model.stick((u + 0.5, 32.0, 11.0), (u + 0.5, 37.5, 21.0), 0.7, "wood dark")
-    model.box((u0 + 3.0, 7.6, 10.4), (u1 - 3.0, 8.6, 14.0), "wood dark")
-    model.stick((u0 + 3.0, 37.5, 21.0), (u1 - 3.0, 37.5, 21.0), 0.7, "wood dark")
-    for u in (u0 + 1.6, u1 - 1.6):  # the wheels stand beside the box, on one axle
-        rim = [(u, 22.0 + 7.0 * math.cos(math.tau * n / 24), 7.0 + 7.0 * math.sin(math.tau * n / 24)) for n in range(24)]
-        for a, b in zip(rim, rim[1:] + rim[:1], strict=True):
-            model.stick(a, b, 0.6, "iron")
-        for n in range(4):
-            model.stick(rim[3 * n], rim[3 * n + 12], 0.35, "wood dark")
-    model.stick((u0 + 1.0, 22.0, 7.0), (u1 - 1.0, 22.0, 7.0), 0.6, "iron")
-    for u in (mid - 4.0, mid + 4.0):
-        model.stick((u, 36.0, 0.0), (u, 31.0, 10.0), 0.6, "wood dark")
-    return placed(model, 0.0, (0.0, 5.0, 0.0))
-
-
 def stall(wide, near):
     """A counter across the whole sidewalk, its front and the seller toward the way somebody comes along it. Built with the
     front to -y and turned afterwards; `near` is the end, -1 or 1, that then lies toward the viewer. From that end: empty
-    crates with a sign board before them, the counter, and on the wider sidewalk a hand cart."""
+    crates with a sign board before them, the counter."""
     chance, things = random.Random(7), []
-    carted = wide > 90.0
-    first, last = (29.5, wide - 17.0) if carted else (17.0, wide - 0.8)
-    side, slate = (wide - 16.0, 7.0) if carted else (0.0, 0.0)  # where the empty crates and the board are
+    first, last = 17.0, wide - 0.8
 
     def at(u):
         return near * (wide / 2.0 - u)
@@ -116,16 +94,16 @@ def stall(wide, near):
         things.append((name, made))
 
     for k in range(3):
-        add(f"empty {k}", crate(side + 0.8 + 0.5 * (k % 2), 14.0, 5.4 * k, 14.6, 12.0, None, chance))
+        add(f"empty {k}", crate(0.8 + 0.5 * (k % 2), 14.0, 5.4 * k, 14.6, 12.0, None, chance))
     for k in range(2):
-        add(f"empty b{k}", crate(side + 0.8, 28.0, 5.4 * k, 14.6, 12.0, None, chance))
+        add(f"empty b{k}", crate(0.8, 28.0, 5.4 * k, 14.6, 12.0, None, chance))
     sign = Model()
-    for u in (slate + 2.0, slate + 14.6):
+    for u in (2.0, 14.6):
         sign.stick((u, 0.8, 0.0), (u, 5.8, 23.0), 0.8, "wood dark")
         sign.stick((u, 11.8, 0.0), (u, 6.2, 23.0), 0.8, "wood dark")
-    sign.prism([(slate + u, y, 5.0) for u, y in ((1.8, 0.8), (14.8, 0.8), (14.8, 1.8), (1.8, 1.8))],
-               [(slate + u, y, 22.0) for u, y in ((1.8, 4.4), (14.8, 4.4), (14.8, 5.4), (1.8, 5.4))], "slate")  # fmt: skip
-    sign.ball((slate + 8.3, 2.5, 14.0), (3.0, 0.8, 3.2), "apple", True)
+    sign.prism([(u, y, 5.0) for u, y in ((1.8, 0.8), (14.8, 0.8), (14.8, 1.8), (1.8, 1.8))],
+               [(u, y, 22.0) for u, y in ((1.8, 4.4), (14.8, 4.4), (14.8, 5.4), (1.8, 5.4))], "slate")  # fmt: skip
+    sign.ball((8.3, 2.5, 14.0), (3.0, 0.8, 3.2), "apple", True)
     add("sign", sign)
     # The counter: a table with a cloth down its front, one row of crates on it and a few before its foot.
     top, count = 16.0, round((last - first) / 14.6)
@@ -141,8 +119,6 @@ def stall(wide, near):
         add(f"crate {n}", crate(first + n * each + 0.4, 12.0, top, each - 0.8, 11.6, kind, chance))
     for n in (0, count - 1):
         add(f"below {n}", crate(first + n * each + 0.4, 0.6, 0.0, each - 0.8, 9.8, kinds[n], chance))
-    if carted:
-        add("cart", cart(0.8, first - 0.8))
     # What shuts it behind the seller: a low table from end to end with a cloth to the ground, its back closed too.
     shut = Model()
     shut.box((0.8, 43.6, 12.6), (wide - 0.8, 52.6, 13.8), "wood")
@@ -151,7 +127,7 @@ def stall(wide, near):
     # A small awning of one color over the counter alone.
     low, high, y0, y1 = 66.0, 71.0, 13.0, 37.0
     poles, cloth = Model(), Model()
-    a, b = first + (9.0 if carted else 1.0), last - 1.0
+    a, b = first + 1.0, last - 1.0
     for u in (a + 1.0, b - 1.0):
         poles.stick((u, 25.8, 0.0), (u, 25.8, 68.0), 0.9, "pole")
     cloth.prism([(a, y0, low - 0.8), (b, y0, low - 0.8), (b, y1, high - 0.8), (a, y1, high - 0.8)],
@@ -162,7 +138,7 @@ def stall(wide, near):
     return things, at
 
 
-STALLS = {"south": (0.0, 1), "north": (180.0, 1), "east": (90.0, -1), "west": (-90.0, 1)}
+STALLS = {"south": (0.0, 1), "north": (180.0, 1)}
 STALL_LONG = 53.0  # along the sidewalk
 
 
@@ -174,10 +150,110 @@ def facing(way, wide):
     corners = [(math.cos(a) * x - math.sin(a) * y, math.sin(a) * x + math.cos(a) * y)
                for x in (-wide / 2, wide / 2) for y in (0.0, STALL_LONG)]  # fmt: skip
     move = (-(min(x for x, _y in corners) + max(x for x, _y in corners)) / 2, -min(y for _x, y in corners), 0.0)
-    x, y = at(46.0 if way in ("east", "west") else wide * 0.62), 34.0
+    x, y = at(wide * 0.62), 34.0
     spot = (math.cos(a) * x - math.sin(a) * y + move[0], math.sin(a) * x + math.cos(a) * y + move[1])
     faces = (turned - 90.0 + 180.0) % 360.0 - 180.0
-    return [(name, placed(model, turned, move)) for name, model in things], [(seller(spot, faces, "apple" if wide > 90.0 else "orange", 1.8), SELLER, SELLS, 0.0)]
+    return [(name, placed(model, turned, move)) for name, model in things], [(seller(spot, faces, "orange", 1.8), SELLER, SELLS, 0.0)]
+
+
+def cart():
+    """A two-wheeled hand cart, its box from 0 to 22 and its handles after it, resting on its two legs."""
+    model = Model()
+    model.box((0.0, 0.0, 9.0), (22.0, 20.0, 10.2), "wood dark")
+    for low, high in (((0.0, 0.0), (22.0, 1.0)), ((0.0, 19.0), (22.0, 20.0)), ((0.0, 0.0), (1.0, 20.0)), ((21.0, 0.0), (22.0, 20.0))):
+        model.box((*low, 10.2), (*high, 16.0), "wood")
+    for y in (-1.6, 21.6):
+        rim = [(8.0 + 7.4 * math.cos(math.tau * n / 24), y, 7.6 + 7.4 * math.sin(math.tau * n / 24)) for n in range(24)]
+        for a, b in zip(rim, rim[1:] + rim[:1], strict=True):
+            model.stick(a, b, 0.7, "iron")
+        for n in range(4):
+            model.stick(rim[3 * n], rim[3 * n + 12], 0.4, "wood dark")
+    for y in (1.5, 18.5):
+        model.stick((20.0, y, 11.0), (33.0, y, 19.0), 0.8, "wood dark")
+        model.stick((20.0, y, 0.0), (20.0, y, 10.0), 0.8, "wood dark")
+    model.stick((33.0, 1.0, 19.0), (33.0, 19.0, 19.0), 0.8, "wood dark")
+    return model
+
+
+SIDE_LONG, SIDE_WIDE = 106.0, 109.0
+
+
+def stall_side(way):
+    """The stall on a street running across, seen from its side: from the left a sign board, two crates, the counter from
+    the wall to the curb, the seller under a roof of cloth on four posts, a table behind him and a hand cart after it. It
+    is built with its counter to the left, and mirrored for the other way."""
+    chance, things, other = random.Random(9), [], way == "east"
+
+    def add(name, model):
+        made = Model()
+        for (color, flat, smooth), (points, faces) in model.parts.items():
+            points = [((SIDE_LONG / 2 - x) if other else (x - SIDE_LONG / 2), y, z) for x, y, z in points]
+            made.mesh(points, [f[::-1] for f in faces] if other else faces, color, flat, smooth)
+        things.append((name, made))
+
+    sign = Model()
+    sign.prism([(-6.4, -3.4, 0.0), (6.4, -3.4, 0.0), (6.4, -2.4, 0.0), (-6.4, -2.4, 0.0)],
+               [(-6.4, 0.0, 22.0), (6.4, 0.0, 22.0), (6.4, 1.0, 22.0), (-6.4, 1.0, 22.0)], "wood dark")  # fmt: skip
+    sign.prism([(-5.2, -3.2, 3.6), (5.2, -3.2, 3.6), (5.2, -2.6, 3.6), (-5.2, -2.6, 3.6)],
+               [(-5.2, -0.6, 20.4), (5.2, -0.6, 20.4), (5.2, 0.2, 20.4), (-5.2, 0.2, 20.4)], "slate")  # fmt: skip
+    sign.ball((0.0, -1.9, 12.4), (3.0, 0.7, 3.2), "apple", True)
+    add("sign", placed(sign, -32.0, (7.2, 9.0, 0.0)))
+    # The counter, its cloth hanging down in front and at its ends, and one row of crates on it.
+    x0, x1, top = 15.0, 30.0, 16.0
+    counter = Model()
+    counter.box((x0, 1.0, top - 1.2), (x1, 108.0, top), "wood")
+    counter.box((x0 + 0.4, 1.4, 1.5), (x1 - 0.4, 107.6, top - 1.2), "linen")
+    add("counter", counter)
+    kinds = ("apple", "apple", "orange", "orange", "lettuce", "lettuce")
+    for n, kind in enumerate(kinds):
+        add(f"crate {n}", crate(x0 + 0.4, 6.5 + 16.2 * n, top, x1 - x0 - 0.8, 15.4, kind, chance))
+    for n, (y, kind) in enumerate(((36.0, "apple"), (74.0, "lettuce"))):
+        add(f"below {n}", crate(1.0, y, 0.0, 12.6, 14.6, kind, chance))
+    # A roof of cloth over counter and seller: two slopes, the one away from the light darker, a border hanging round it.
+    y0, y1, eaves, ridge = 33.0, 98.0, 47.0, 57.0
+    a, m, b = 11.0, 32.0, 53.0
+    for x in (a + 1.4, b - 1.4):
+        for y in (y0 + 1.6, y1 - 1.6):
+            post = Model()
+            post.stick((x, y, 0.0), (x, y, eaves), 1.0, "pole")
+            add(f"post {x} {y}", post)
+    for name, (p, zp), (q, zq), color in (("left", (a, eaves), (m, ridge), "cloth light"), ("right", (m, ridge), (b, eaves), "cloth dark")):
+        slope = Model()
+        slope.prism([(p, y0, zp - 1.0), (q, y0, zq - 1.0), (q, y1, zq - 1.0), (p, y1, zp - 1.0)],
+                    [(p, y0, zp), (q, y0, zq), (q, y1, zq), (p, y1, zp)], color, True)  # fmt: skip
+        add(f"slope {name}", slope)
+    border, parts = Model(), 8
+    for n in range(parts):
+        u, v = a + (b - a) * n / parts, a + (b - a) * (n + 1) / parts
+        zu, zv = (ridge - (ridge - eaves) * abs(x - m) / (m - a) for x in (u, v))
+        tongue = [(u, zu), (v, zv), (v, zv - 4.6), (u + (v - u) * 0.7, (zu + zv) / 2 - 6.6), (u + (v - u) * 0.3, (zu + zv) / 2 - 6.6), (u, zu - 4.6)]
+        border.prism([(x, y0 - 1.0, z) for x, z in tongue], [(x, y0 - 0.2, z) for x, z in tongue], "cloth border")
+    add("border", border)
+    # The table behind him: legs, a cloth over the top that hangs down a little, a box under it; bags and a scale on it.
+    x0, x1 = 57.0, 72.0
+    table_of, over = Model(), Model()
+    for x in (x0 + 1.6, x1 - 1.6):
+        for y in (3.0, 54.0, 106.0):
+            table_of.stick((x, y, 0.0), (x, y, top - 1.0), 1.0, "wood dark")
+    table_of.box((x0 + 0.6, 1.6, top - 2.4), (x1 - 0.6, 107.4, top - 0.8), "wood")
+    over.box((x0, 1.0, top - 0.8), (x1, 108.0, top), "linen")
+    over.box((x0, 1.0, top - 5.0), (x1, 1.8, top - 0.8), "linen dark")
+    for x in (x0, x1 - 0.8):
+        over.box((x, 1.0, top - 5.0), (x + 0.8, 108.0, top - 0.8), "linen dark")
+    add("legs", table_of)
+    add("cloth over", over)
+    add("box under", crate(x0 + 2.6, 6.0, 0.0, 9.8, 12.0, None, chance))
+    scale = Model()
+    scale.box((x0 + 3.0, 17.0, top), (x1 - 3.0, 25.0, top + 5.0), "steel")
+    scale.drum(((x0 + x1) / 2, 21.0), 1.0, 5.0, top + 6.0, top + 7.4, "steel", sides=24)
+    add("scale", scale)
+    for k in range(2):
+        add(f"empty {k}", crate(x0 + 1.2, 62.0, top + 5.2 * k, 12.6, 14.0, None, chance))
+    add("cart", placed(cart(), 0.0, (74.0, 28.0, 0.0)))
+    for k in range(3):
+        add(f"stack {k}", crate(77.0 + 0.4 * (k % 2), 80.0, 5.2 * k, 14.0, 12.0, None, chance))
+    x, faces = (SIDE_LONG / 2 - 40.0, 0.0) if other else (40.0 - SIDE_LONG / 2, 180.0)
+    return things, [(seller((x, 24.0), faces, "apple", 1.75), SELLER, SELLS, 0.0)]
 
 
 def bag(how, color, size):
@@ -479,8 +555,8 @@ def tables_up(curb, half=39.0, deep=138.0):
 
 
 PLACES = {  # how each is built, its canvas, the ground point on it, and the ground it covers in units
-    "stall_west": (lambda: facing("west", 109.0), (76, 128), (38, 122), (53.0, 109.0)),
-    "stall_east": (lambda: facing("east", 109.0), (76, 128), (38, 122), (53.0, 109.0)),
+    "stall_west": (lambda: stall_side("west"), (118, 124), (59, 118), (SIDE_LONG, SIDE_WIDE)),
+    "stall_east": (lambda: stall_side("east"), (118, 124), (59, 118), (SIDE_LONG, SIDE_WIDE)),
     "stall_south": (lambda: facing("south", 78.0), (90, 92), (45, 86), (78.0, 53.0)),
     "stall_north": (lambda: facing("north", 78.0), (90, 92), (45, 86), (78.0, 53.0)),
     "tables_upper": (lambda: tables_across(-1), (170, 118), (85, 112), (158.0, 109.0)),

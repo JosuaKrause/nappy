@@ -10,11 +10,11 @@ the game does not draw them by itself, and their bodies are still the old ones. 
 
 | Picture | What it shows |
 |---|---|
-| `stall-on-the-sidewalks-2.png`, `tables-on-the-sidewalks-2.png` | Today above and new below, at the game's own size: the upper and the lower sidewalk of a street running across, the left and the right one of a street running up |
-| `stall-close-2.png` | The stall in the same four places, three times as large |
+| `stall-on-the-sidewalks-3.png`, `tables-on-the-sidewalks-2.png` | Today above and new below, at the game's own size: the upper and the lower sidewalk of a street running across, the left and the right one of a street running up |
+| `stall-close-3.png` | The stall in the same four places, three times as large |
 | `tables-close-2.png` | The tables on the upper sidewalk and on the right one, three times as large |
-| `tables-moving.webp`, `stall-moving-2.webp` | The guests, the waiter and the seller on the upper sidewalk, a picture every 50 ms, at the game's own size |
-| `tables-moving-close.webp`, `stall-moving-close-2.webp` | The same, twice as large |
+| `tables-moving.webp`, `stall-moving-3.webp` | The guests, the waiter and the seller on the upper sidewalk, a picture every 50 ms, at the game's own size |
+| `tables-moving-close.webp`, `stall-moving-close-3.webp` | The same, twice as large |
 
 `game/` has for each model the picture with everybody at rest, `_empty` with nobody there, `_shadow`, and a `.json` with the canvases,
 the ground point (the middle of the front edge of the ground) and the ground covered in pixels of the map.
@@ -23,16 +23,17 @@ the ground point (the middle of the front edge of the ground) and the ground cov
 
 | Model | Ground, wide and deep on the map | For |
 |---|---|---|
-| `stall_west`, `stall_east` | 53 by 70.1 | both sidewalks of a street running across, the counter facing left or right; the open ground of a square |
+| `stall_west`, `stall_east` | 106 by 70.1 | both sidewalks of a street running across, the counter facing left or right; the open ground of a square |
 | `stall_south`, `stall_north` | 78 by 34.1 | both sidewalks of a street running up, the counter facing down or up; the open ground of a square |
 | `tables_upper`, `tables_lower` | 158 by 70.1 | the sidewalk of a street running across, the fence along the curb: the sidewalk alone |
 | `tables_left`, `tables_right` | 78 by 88.7 | the sidewalk of a street running up, the fence along the curb: the sidewalk alone |
 
-- **The stall:** a counter with one row of crates, three kinds of goods in it, and two crates at its foot; a small awning of one color; the
-  seller behind, who looks along the sidewalk toward whoever comes. A stack of empty crates, a sign board with a red dot and no letters and, on the
-  deeper sidewalk, a hand cart take up what the counter leaves, and a low table from the wall to the curb shuts it behind the seller. The front
-  faces the nearer junction, and from the other way she meets the closed back; the pictures show the front on the upper and the left
-  sidewalk and the back on the other two.
+- **The stall:** a counter with one row of crates, three kinds of goods in it, two crates at its foot, a small green awning, the seller
+  behind, who looks along the sidewalk toward whoever comes, a sign board with a red dot and no letters, a few empty crates, and a table
+  from the wall to the curb behind him, which shuts it there. On a street running across it is seen from its side and is twice as long: the
+  counter goes from the wall to the curb too, the awning is a roof of two slopes on four posts, and a hand cart stands after the table.
+  The front faces the nearer junction, and from the other way she meets the closed back; the pictures show the front on the upper and the
+  left sidewalk and the back on the other two.
 - **The tables:** a hedge in boxes from the wall to the curb at both ends, an iron fence along the curb, tables with cloths, plates and
   glasses, guests, a waiter with a tray at his stand, and a slate with lines of chalk that are no letters. Its wall side has no fence, as
   the restaurant is there, so it does not stand in the open.
@@ -52,8 +53,8 @@ round that person, with the order in the `.json`. Only the two of the clips were
 
 - A stall that showed its goods to the viewer, three tiers of them, with towers of crates at both sides under a large striped awning. The
   player found it a bit too much, and the seller is to look along the sidewalk and not at the wall or the street (inbox #2752).
-- The hand cart at the wall: from the side the awning hid it. It stands at the end toward the viewer.
-- Boards on edge behind the seller: from the side they were a thin line. A table is there now.
+- The stall of a street running up turned to its side: the awning was a flat patch without posts, the table behind a plank on end, the sign
+  board a black tangle, and nothing had room. The side is a model of its own.
 - A hat for the seller: seen from above, its brim hid his face.
 - A glass that is in the hand while somebody drinks and else is drawn on the table with everything laid: it was there twice.
 
