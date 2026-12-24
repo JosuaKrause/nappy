@@ -202,7 +202,7 @@ func _plan_a_day(spec: DaySpec, rng: RandomNumberGenerator, consumed: Array[Stri
 	# fully blocked street").
 	var seals := SealPlanner.plan_day(world.rows(), city_map, spec, tree,
 			world.run().calendar().day_rng(day, "seals"), boundary, city_map.held_streets(),
-			streets.tutorial_route(), region_plan.door_plans())
+			streets.tutorial_route(), region_plan.door_plans(), region_plan.wall_plans())
 	# What a mouth the day's tutorial route names a picture for took, in the run log: the picture, or the
 	# rolled soft pair where its tile was refused.
 	for note in SealPlanner.named_mouth_notes(city_map, seals, streets.tutorial_route(), day):

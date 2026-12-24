@@ -350,7 +350,13 @@ func body() -> BodySpec:
 ## the row before it stands anywhere (a placement's room, a rule's clearance) is the conservative
 ## reading, and a plan holds the copy for the street it stands on (`EventPlan`). A copy per
 ## direction is made once and kept.
+##
+## **A row drawn as one of several vehicles is one of them there** (`LookSpec.variant_at()` of its tile), so what the dawn
+## reads, what is solid and what is drawn are one vehicle's; before it stands anywhere its body is as long and as wide as
+## any of them.
 func on_the_street_at(at: Vector2) -> EventDef:
+	if at.is_finite() and _body.vehicles().size() > 1:
+		return _as_the_vehicle(_look.variant_at(_lattice.grid().tile_at(at)))
 	if not _body.spans_a_street() or not at.is_finite():
 		return self
 	var offsets := _lattice.offsets_at(_lattice.grid().tile_at(at))
@@ -369,9 +375,30 @@ func on_the_street_at(at: Vector2) -> EventDef:
 	var on_it: EventDef = _on_streets[street.runs_up()]
 	return on_it
 
+## **The row as the one at `place` of several that stand in a row from `first` on**: the vehicles it may be, in turn from
+## the one the tile under `first` picks, so no two beside each other are the same one. Itself for a row that is drawn as
+## one thing.
+func in_a_row_from(first: Vector2, place: int) -> EventDef:
+	var count := _body.vehicles().size()
+	if count <= 1:
+		return self
+	return _as_the_vehicle((_look.variant_at(_lattice.grid().tile_at(first)) + place) % count)
+
 ## The copy of the row for each direction of street it is not already the row for
 ## (`on_the_street_at()`), by whether that street runs up the screen.
 var _on_streets := {}
+
+## The copy of the row that is only the `index`th vehicle it may be, made once and kept.
+func _as_the_vehicle(index: int) -> EventDef:
+	if not _as_vehicles.has(index):
+		var draft := redraft()
+		draft.body(_body.as_the_vehicle(_body.vehicles()[index]))
+		var variant := draft.build()
+		variant.validate()
+		_as_vehicles[index] = variant
+	return _as_vehicles[index]
+
+var _as_vehicles: Dictionary[int, EventDef] = {}
 
 ## Its ground shape: the datum its shadow and its solid body are both derived from, or null for a
 ## row with no picture.
@@ -1609,9 +1636,10 @@ func validate() -> bool:
 	# a silent difficulty setting. Under it, the body is only ever felt during the telegraph, the
 	# phase where the event is not lethal yet.
 	#
-	# **Stated over `solid_reach()` rather than `obstructs_within()`**, because this is about where her
+	# **Stated over `BodySpec.nearest_side()` rather than `obstructs_within()`**, because this is about where her
 	# centre actually comes to rest: a row solid only in parts leaves ground inside its own disc that
-	# she can walk onto. The two numbers are the same for every row that is one piece.
+	# she can walk onto, and a parked vehicle is far narrower than it is long. The two numbers are the same for every
+	# other row that is one piece.
 	#
 	# **A pursuer is outside the rule rather than excepted from it**: the inference holds only while
 	# the body and the thing that kills are the same point, and a pursuer's is not, because it comes
@@ -1619,10 +1647,10 @@ func validate() -> bool:
 	# `PursuitSpec.leaves_its_body_standing()`, walks out of a body it leaves standing. `tests/test_heat.gd`
 	# holds that pair, so the exemption cannot become a loophole for a pursuer that kept its body
 	# and carried it along.
-	if ends_the_day() and _pursuit == null and solid_reach() > 0.0 \
-			and solid_reach() + Tuning.PLAYER_BODY_RADIUS >= lethal_reach():
+	if ends_the_day() and _pursuit == null and _body.nearest_side() > 0.0 \
+			and _body.nearest_side() + Tuning.PLAYER_BODY_RADIUS >= lethal_reach():
 		push_error("event '%s' is lethal inside %.0fpx and solid to %.0fpx: with her own %.0fpx "
-				% [_id, lethal_reach(), solid_reach(), Tuning.PLAYER_BODY_RADIUS]
+				% [_id, lethal_reach(), _body.nearest_side(), Tuning.PLAYER_BODY_RADIUS]
 				+ "she is stopped before she can ever reach it")
 		return false
 		# A catch out in the falloff band is a catch she can take while the thing is still quiet; the
@@ -2095,7 +2123,7 @@ func core_reach() -> float:
 ## field is priced from its centre (`FieldSpec.from_its_centre()`, the fire engine) or that has no
 ## shape.
 func datum() -> GroundShape:
-	return null if _field.is_priced_from_its_centre() else ground_shape()
+	return null if _field.is_priced_from_its_centre() or _body.is_a_vehicle() else ground_shape()
 
 ## Whether what its field lands on her ignores every wall between, where every other field stops at
 ## one: the explosion outside the building.
@@ -2159,7 +2187,7 @@ func _has_a_line_to_avoid() -> bool:
 		return false
 	if _route.moves() and not _route.paces_a_beat():
 		return false
-	return line_reach() > 0.0
+	return line_reach() > 0.0 or obstructs_within() > 0.0
 
 ## Whether the row's reach (`line_reach()`) is at least the far lane's, so the lane she would use
 ## to get past is itself billed. The far lane is the line a stroller needs across a sidewalk,
@@ -2208,12 +2236,13 @@ static func _curb_to_the_far_column(street: StreetSection) -> float:
 ## mobile row and only ahead of it. A flock would need its own answer, since its intensity is shared
 ## between bodies and the closed form below reads it far too wide; `pigeon_flock` is `Role.SCENERY`
 ## and `EventPlan.counts_against_the_line()` is done with it before this is asked.
+##
+## **A parked vehicle's is only the disc it charges for**: its body is a rectangle no disc stands for, which the plan
+## denies beside it (`EventPlan.denies()`).
 func line_reach() -> float:
 	if _line_reach < 0.0:
-		if ends_the_day():
-			_line_reach = maxf(heard_within(), obstructs_within())
-		else:
-			_line_reach = maxf(loud_within(), obstructs_within())
+		var body_reach := 0.0 if _body.is_a_vehicle() else obstructs_within()
+		_line_reach = maxf(heard_within() if ends_the_day() else loud_within(), body_reach)
 	return _line_reach
 
 ## `line_reach()`, `-1` until asked: worked out from settings that never change once the row is

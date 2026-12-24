@@ -100,13 +100,13 @@ func _init(way: Way, wall: Wall, body: Vector2, from: float, to: float, proud: f
 static func footprint(look: EventDef.Look) -> Vector2:
 	match look:
 		EventDef.Look.FIRE_ENGINE:
-			return Vector2(185.0, 56.0)
+			return VehicleFootprint.of(&"fire_truck").on_the_ground()
 		EventDef.Look.POLICE_CAR:
-			return Vector2(85.5, 41.8)
+			return VehicleFootprint.of(&"police_car").on_the_ground()
 		EventDef.Look.RIOT_VAN:
-			return Vector2(148.0, 54.4)
+			return VehicleFootprint.of(&"riot_van").on_the_ground()
 		EventDef.Look.UNMARKED_VAN:
-			return Vector2(138.0, 52.0)
+			return VehicleFootprint.of(&"unmarked_van").on_the_ground()
 	return Vector2.ZERO
 
 ## The door of the vehicle a row is drawn as that somebody comes through while it stands heading `heading`, the one in the
@@ -175,6 +175,10 @@ func stands_at(reach: float, place: int = 0, of: int = 1) -> Vector2:
 	if _way == Way.TURNS:
 		along = minf(along, _leaf_reaches_back_to() - reach - CLEAR - across * 0.5)
 	return Vector2(along + aside, out)
+
+## What stands out from its wall under it, a step or a board, which whoever gets out stands clear of.
+func stands_proud() -> float:
+	return _proud
 
 ## Whether it lies in its wall of a body `long` by `wide` px, its whole opening within that wall: what an install holds
 ## between a door here and the size its row's body has in the game.

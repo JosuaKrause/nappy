@@ -9,3 +9,5 @@
 **Files:** `tree_pictures.gd`, `street_trees.gd`, `fixture_kinds.gd`. **Waits for:** the widening (step G of curly-marmot), step 16, step 17 and the trees' family of step M4 of sandy-penguin's plan, which installs the trees' pictures once. This step is the one owner of the street trees (`tree_pictures.gd`, `street_trees.gd`); the parks' trees stand (`ParkFurniture`, the record minty-ibis-mossy-ibis). The pictures' modelling and the rule above are the entry freckled-magpie's; this step lays them. **city**, **cues**, **designing-classes** and **godot** govern the files.
 
 **Checks:** no crown over a door, a mouth or a way in on the suite's seeds; nothing that stands still in a `hides` box; `placement_rows.gd` beside main with rules 5 and 6 on for trees.
+
+Beside these three kinds, now and then a big old tree stands on an upper sidewalk: it is the one that falls and shuts a street, and the entry curly-walrus holds it (its item on what shuts a whole street).

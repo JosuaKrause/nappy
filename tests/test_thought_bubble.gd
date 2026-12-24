@@ -4,7 +4,7 @@ extends RefCounted
 ## through), and nothing once it is down. A picture alone is fitted into the middle of the cloud's paper
 ## and a picture with a sign beside it into a narrower box, by one scale for all its layers, never above
 ## 1; a picture too wide for the least scale is cut to its middle (the source rectangle the drawer is
-## given). A sign is laid at its own size in a seat beside the picture, the pair centred on the paper.
+## given), one too tall for it is laid whole. A sign is laid at its own size in a seat beside the picture, the pair centred on the paper.
 ## The pictures are plain textures of the sizes the cases name: which in-game picture and sign each
 ## hint shows is `HintPictures`' and `HintSigns`' suites; the frame and the signs are the baked `ui`
 ## page's (`AtlasLibrary`).
@@ -61,6 +61,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_frame_comes_first_then_every_layer_inside_the_paper(t, bubble, recorder, frame)
 	await _test_one_scale_for_every_layer_never_above_one(t, bubble, recorder)
 	await _test_a_picture_too_wide_is_cut_to_its_middle(t, bubble, recorder)
+	await _test_a_picture_too_tall_for_the_least_scale_is_laid_whole(t, bubble, recorder)
 	await _test_a_layer_is_laid_in_its_tint(t, bubble, recorder)
 	await _test_a_picture_alone_stands_in_the_middle_of_the_paper(t, bubble, recorder)
 	await _test_a_sign_stands_beside_the_picture_at_its_own_size(t, bubble, recorder, atlas)
@@ -153,6 +154,19 @@ func _test_a_picture_too_wide_is_cut_to_its_middle(t: TestRunner, bubble: Though
 	wide.with_layer(scene, Rect2(Vector2(0.0, 0.0), Vector2(20.0, 50.0)))
 	await _show(t, bubble, recorder, wide)
 	t.check(recorder.laid().size() == 2, "a layer outside the middle is not laid (%d)" % recorder.laid().size())
+
+## **A picture whose height alone takes it under the least scale is laid whole**, alone and beside a sign: a vehicle at
+## real size, which a cut would leave without its ends.
+func _test_a_picture_too_tall_for_the_least_scale_is_laid_whole(t: TestRunner, bubble: ThoughtBubble,
+		recorder: _Recorder) -> void:
+	var truck := _texture(Vector2(150.0, 98.0))
+	var picture := HintPicture.new(Vector2(150.0, 98.0)).with_layer(truck, Rect2(Vector2.ZERO, Vector2(150.0, 98.0)))
+	for sign: HintSign in [HintSign.new(), HintSign.new(HintSign.NOISE)]:
+		await _show(t, bubble, recorder, picture, sign)
+		var laid := recorder.rects()[1]
+		t.check(recorder.sources()[1] == Rect2(), "a 150x98 picture is laid whole (%s)" % [recorder.sources()[1]])
+		t.check(is_equal_approx(laid.size.x / laid.size.y, 150.0 / 98.0) and _paper().encloses(laid),
+				"in its own proportions, inside the paper (%s)" % [laid])
 
 ## **A layer is laid in the colour its picture gives it**, the frame and an untinted layer in white: a
 ## chalk mark is off-white in its art and the bubble lays it in ink.

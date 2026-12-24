@@ -1,10 +1,10 @@
 class_name EventBody
 extends RefCounted
 ## **What a live event is on the ground**: its collision body, the tiles that body is recorded on,
-## the axis it lies along on the street it landed on, the side a vehicle standing still shows, and
+## the axis it lies along on the street it landed on, and
 ## whether a boom's body follows its arm. A part the live event holds (`EventInstance`) and answers
 ## its outward questions about its body through (`is_solid()`, `runs_vertically()`,
-## `stands_side_on()`, `solid_axis()`, `standing_pieces()`).
+## `solid_axis()`, `standing_pieces()`).
 ##
 ## **It is handed what never changes under it** (its row, the row's body part, where she is, the
 ## node its collision body stands under, how it stands where it landed, and the boom state its
@@ -79,10 +79,6 @@ func has_parked_from_the_start() -> bool:
 ## Whether its spread runs down the screen rather than across it.
 func runs_vertically() -> bool:
 	return _stance.lies_vertically()
-
-## Whether a vehicle standing still shows its side rather than its end.
-func stands_side_on() -> bool:
-	return _stance.stands_side_on()
 
 ## How it stands on the street it landed on (`BodyStance`), for what is handed it on: its look,
 ## its footprint.

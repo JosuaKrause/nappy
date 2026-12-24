@@ -1,15 +1,19 @@
 extends RefCounted
 ## `RoadToAStop`: the roads a car sent to a place of its own comes by, on a drawn map of five by five junction boxes;
-## and `PendingWarning.on_its_route()` asked of the one round the corner, with its own street shut past the crossing.
+## and `PendingWarning.on_its_route()` asked of the one round the corner, with its own street shut past the crossing;
+## and how much of a road is left where a pedestrian street lies across it.
 
 func run(t: TestRunner) -> void:
 	_test_a_straight_road_is_read_from_its_stop_up(t)
 	_test_the_road_round_the_next_crossing_is_driven_on_the_carriageway(t)
 	_test_the_engine_comes_round_the_corner_where_its_street_is_shut(t)
+	_test_a_road_stops_short_of_paving(t)
 
-func _map() -> CityMap:
+func _map(precincts: Array[Vector4i] = []) -> CityMap:
 	var lattice := Lattices.square_tiles()
 	var map := CityMap.new(lattice, lattice.box_rect(Vector2i.ONE * 4).end)
+	for span in precincts:
+		map.add_precinct(span)
 	map.index_posts()
 	StreetLayout.lay(map)
 	return map
@@ -64,3 +68,30 @@ func _test_the_engine_comes_round_the_corner_where_its_street_is_shut(t: TestRun
 	var round_it := RoadToAStop.round_the_next_crossing(map, stop, Vector2.DOWN, Vector2.RIGHT)
 	var place := PendingWarning.on_its_route(map, engine, her, round_it, null, runs_on)
 	t.check(place != Vector2.INF, "round the corner there is one (%s)" % place)
+
+## A precinct along the middle street across the screen, which the stop's street crosses in a paved box: a road
+## up it is cut short of the box by the car's reach, the road round that crossing is cut where it enters it, a road that
+## meets no paving is the road itself, and a stop on paving has none.
+func _test_a_road_stops_short_of_paving(t: TestRunner) -> void:
+	var precincts: Array[Vector4i] = [Vector4i(0, 2, 0, 3)]
+	var map := _map(precincts)
+	var stop := _stop(map)
+	var reach := 29.0
+	var box_edge := map.lattice().across().end_px(2)
+	var straight := RoadToAStop.straight(stop, Vector2.DOWN, stop.y - Tuning.TILE_SIZE).short_of_paving(map, reach)
+	t.check(straight != null and straight.at(0.0) == stop, "a road with paving further up it is kept from its stop")
+	if straight:
+		var short := stop.y - box_edge - straight.length()
+		t.check(short >= reach and short <= reach + Tuning.TILE_SIZE,
+				"it ends the car's reach short of the paved box, and no more than a tile further (%.0fpx)" % short)
+		t.check(map.is_driveable_at(false, map.world_to_tile(straight.at(straight.length()) + Vector2.UP * reach)),
+				"so a car at its far end has no part of itself on the paving")
+	for along_it: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+		var round_it := RoadToAStop.round_the_next_crossing(map, stop, Vector2.DOWN, along_it)
+		var kept := round_it.short_of_paving(map, reach)
+		t.check(kept == null or kept.length() < stop.y - box_edge,
+				"the road round the paved box's corner does not run into it, driven %s" % along_it)
+	var clear := RoadToAStop.straight(stop, Vector2.UP, Tuning.TILE_SIZE * 2.0)
+	t.check(clear.short_of_paving(map, reach) == clear, "a road that meets no paving is the road it was")
+	t.check(RoadToAStop.straight(Vector2(stop.x, box_edge - 10.0), Vector2.DOWN, 500.0).short_of_paving(map, reach) == null,
+			"and a stop on paving has no road")

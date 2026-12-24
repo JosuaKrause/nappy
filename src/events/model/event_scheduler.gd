@@ -297,12 +297,16 @@ static func row_ground(map: CityMap, corridor: Corridor = null,
 static func clearance_around_her(def: EventDef) -> float:
 	var reach := 0.0
 	if def.obstructs_within() > 0.0:
-		reach = def.obstructs_within() + Tuning.PLAYER_BODY_RADIUS
+		reach = _body_reach_round_a_point(def) + Tuning.PLAYER_BODY_RADIUS
 	if def.ends_the_day():
 		reach = maxf(reach, def.heard_within())
 	if reach <= 0.0:
 		return 0.0
 	return reach + maxf(Tuning.TILE_SIZE * 0.5, def.stands_off_its_tile_by())
+
+## The furthest a body of `def` reaches from its middle: to a corner of its rectangle for a parked vehicle.
+static func _body_reach_round_a_point(def: EventDef) -> float:
+	return def.solid_reach() if def.body().is_a_vehicle() else def.obstructs_within()
 
 ## What the day is placing a row **for**, which is the only thing that makes *wall* and *friction*
 ## mean anything. See `docs/CITY.md`, "The words for it".
@@ -379,7 +383,8 @@ static func _is_a_wall_by_cost(def: EventDef) -> bool:
 ## **An authored scene's row at the location its tile names**, or null with the reason appended to
 ## `why`. A recipe keeps its data: `at` names the tile, and so the location holding it
 ## (`DayLocations.holding()`, of the ground under it), which is asked once, as a dawn phase asks a
-## location: the tile is one the location takes for the row (`LocationFit`), the candidate built
+## location: the tile is one the location takes for the row (`LocationFit`), or a front her walk may lay a
+## fire on as its second choice (`RowGround.fronts_short_of_road()`), the candidate built
 ## there on a private stream (`route_seed`, so unrelated actors cannot move a required path), a
 ## recurring row's route kept on its location's run as the day's unit draw keeps it
 ## (`Location.run()`), and the day's rules allow it (`StreetInvalidation`, the calm `calm` says
@@ -412,7 +417,7 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
 		why.append("no location holds tile %s" % tile)
 		return null
 	var fit := LocationFit.new(day, map, builder, ground)
-	if not tile in fit.tiles(def, location):
+	if not tile in fit.tiles(def, location) and not tile in ground.fronts_short_of_road(def):
 		why.append("the location holding tile %s does not take %s there" % [tile, def.id()])
 		return null
 	var rng := RandomNumberGenerator.new()
@@ -486,29 +491,31 @@ static func _takes_a_whole_sidewalk(def: EventDef) -> bool:
 
 # ---------------------------------------------------------------- park rules ---
 
-## Today's closures plus the ground every blocker blocks the way with (`discs_of()`: its obstruction circle, or a
-## body that spans the road as its own shape), each where its body stands
+## Today's closures plus the ground every blocker blocks the way with (`ground_of()`: its obstruction circle, a parked
+## vehicle's rectangle, or a body that spans the road as its own shape), each where its body stands
 ## (`EventPlan.body_at()`: a roadblock's band on the kerb beside its lane), as the `blocked` set
 ## `ReachabilityGrid.flood()` takes. Public because the probes that measure what a day closes paint
 ## the same set, and a second copy of this loop would be a second answer to the same question.
 static func blocked_by(map: CityMap, blockers: Array[EventPlan]) -> Dictionary:
 	var blocked := map.closed_tile_set().duplicate()
 	for plan in blockers:
-		for disc in discs_of(map, plan, plan.body_at(), plan.blocking_radius()):
-			block_a_disc(map, blocked, Vector2(disc.x, disc.y), disc.z)
+		for tile in ground_of(map, plan, plan.body_at(), plan.blocking_radius()).tiles_within(map.grid()):
+			blocked[tile] = true
 	return blocked
 
-## **The ground `plan` blocks the way with, as discs** `Vector3(x, y, radius)`, as the day's rules read a body: the one
-## disc of `radius` round `at`, where the reader reads the plan, for every body but one that takes its length from the
-## road (`BodySpec.spans_the_road()`: a door's boom, the road's barrier of a region's wall). That one is its own pieces
+## **The ground `plan` blocks the way with**, as the day's rules read a body: the plan's own answer for a parked vehicle
+## and a burnt-out car (`EventPlan.shut_ground()`), and the one disc of `radius` round `at`, where the reader reads the plan, for every other
+## body but one that takes its length from the road (`BodySpec.spans_the_road()`: a door's boom, the road's barrier of a region's wall). That one is its own pieces
 ## (`BodyStance.pieces()`), moved by as much as `at` lies off where its body stands and covered by discs as
 ## `WalkGround.Solid.discs()` lays them, with the disc of `radius` added where `radius` reaches past the body (a catch
 ## that shuts more ground). A disc of its reach would stand half its road along the street where the body is only as
 ## deep as its rounding: on a road of 128 px, 64 px where it is 32 for the barrier and 12 for the boom. On a road
 ## of 64 px the barrier is the one disc it always was.
-static func discs_of(map: WorldMap, plan: EventPlan, at: Vector2, radius: float) -> Array[Vector3]:
+static func ground_of(map: WorldMap, plan: EventPlan, at: Vector2, radius: float) -> ShutGround:
+	if plan.shuts_a_rectangle():
+		return plan.shut_ground().moved(at - plan.body_at())
 	if not plan.row().body().spans_the_road():
-		return [Vector3(at.x, at.y, radius)]
+		return ShutGround.disc(at, radius)
 	var found: Array[Vector3] = []
 	if radius > plan.obstructs_within():
 		found.append(Vector3(at.x, at.y, radius))
@@ -516,17 +523,4 @@ static func discs_of(map: WorldMap, plan: EventPlan, at: Vector2, radius: float)
 	for piece in stance.pieces():
 		var solid := WalkGround.Solid.new(piece.center() - stance.center() + at, piece.ground_shape(), piece.axis())
 		found.append_array(solid.discs())
-	return found
-
-## Paints one disc of ground into a `blocked` set — a body's obstruction, or a field treated as
-## ground she will not walk through.
-static func block_a_disc(map: CityMap, blocked: Dictionary, at: Vector2, radius: float) -> void:
-	if radius <= 0.0:
-		return
-	var reach := map.grid().most_tiles_in(radius)
-	var centre := map.world_to_tile(at)
-	for dy in range(-reach, reach + 1):
-		for dx in range(-reach, reach + 1):
-			var tile := centre + Vector2i(dx, dy)
-			if map.tile_to_world(tile).distance_to(at) <= radius:
-				blocked[tile] = true
+	return ShutGround.discs(found)

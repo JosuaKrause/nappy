@@ -42,6 +42,7 @@ func run(t: TestRunner) -> void:
 	_test_both_dog_families_draw_their_accepted_transfers(t)
 	_test_the_pelican_has_no_illustrated_png(t)
 	_test_the_manager_holds_its_page_for_its_own_life(t)
+	_test_the_manager_holds_the_days_own_pages_for_that_day(t)
 	_test_a_manager_freed_mid_day_still_gives_its_page_back(t)
 
 # ------------------------------------------------------------- the whole page ---
@@ -115,6 +116,9 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 		var pages: Dictionary[String, StringName] = {}
 		for picture in EventPictures.family_sources(look):
 			pages[picture] = EventPictures.ATLAS_GROUP
+		for standing in VehicleKit.standing_as(look):
+			for picture in standing.standing_pictures():
+				pages[picture] = standing.page()
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):
 				pages[picture] = ModelledFigure.ATLAS_GROUP
@@ -141,8 +145,11 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 			continue
 		checked += 1
 		var name := StringName(icon)
-		t.check(AtlasTable.baked().group_of(name) in PAGES, "'%s' badge draws %s from one of %s"
-				% [def.id(), icon.get_file(), PAGES])
+		var pages := PAGES.duplicate()
+		for standing in VehicleKit.standing_as(def.picture()):
+			pages.append(standing.page())
+		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"
+				% [def.id(), icon.get_file(), pages])
 	t.check(checked > 0, "some row offered a badge silhouette to check (%d)" % checked)
 
 ## Both dog families draw the comic pictures the player accepted *(2026-09-27, dotted-panda: "the
@@ -250,6 +257,26 @@ func _test_the_manager_holds_its_page_for_its_own_life(t: TestRunner) -> void:
 		t.check(pages.releases(group) == 1,
 				"freeing the manager is what finally gives the page back, with no reference left over")
 		pages.stop()
+
+## **What one day alone draws is held for that day** (`EventManager.hold_the_days_pages()`, the raid's vans, handed in
+## by the resistance's happenings): read once as the day is started, held through a second hand-in of the same day,
+## dropped when the next day hands in none, and given back by a manager torn down with it held.
+func _test_the_manager_holds_the_days_own_pages_for_that_day(t: TestRunner) -> void:
+	var raid := ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY)
+	var page := raid[0]
+	var atlas := AtlasLibrary.new()
+	var pages := PageLog.new(atlas)
+	var manager := _manager(t, atlas)
+	t.check(not pages.held(page), "an ordinary day does not hold '%s'" % page)
+	manager.hold_the_days_pages(raid)
+	manager.hold_the_days_pages(ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY))
+	t.check(pages.held(page) and pages.loads(page) == 1, "its own day holds it, read once")
+	manager.hold_the_days_pages(ResistanceHappenings.pages_of(ResistanceSteps.NEIGHBOR_DAY + 1))
+	t.check(not pages.held(page), "and the day after lets it go")
+	manager.hold_the_days_pages(raid)
+	manager.free()
+	t.check(not pages.held(page), "a manager torn down on that day gives it back")
+	pages.stop()
 
 ## The leak `clear()` cannot catch, since it never releases: a manager torn down mid-day — quitting to
 ## the title screen with a day still running. The library's counts outlive the freed node (in a

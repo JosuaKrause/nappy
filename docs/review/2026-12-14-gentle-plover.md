@@ -12,8 +12,7 @@ The question a run answers: does a van parked along a street running up read as 
 its nose the way the traffic beside it goes?
 
 What is told rather than asked, each open to the player's overturn:
-- The repair van has one end picture, from behind with the manhole in front of it, so on a street
-  running up it shows it on both sidewalks. The moving van shows its front where its lane goes down
+- The moving van shows its front where its lane goes down
   the screen and its ramp where it goes up.
 - The truck that backs into a building keeps standing across the sidewalk, its tail in the
   building: the entry's reading of "always", since it is backing into the wall.

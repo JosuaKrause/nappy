@@ -3,7 +3,11 @@ extends RefCounted
 ## **The road a car sent to a place of its own comes by**, the fire engine's to the kerb at the fire: its points from
 ## that stop outward, as far up as it may be created (`PendingWarning.on_its_route()`). Straight up the stop's own street
 ## (`straight()`), or up it to the next crossing and round the corner there (`round_the_next_crossing()`), which is
-## where it comes from when its street is shut or ends further up.
+## where it comes from when its street is shut or ends further up. A car keeps to a road all the way
+## (`short_of_paving()`).
+
+## How finely `short_of_paving()` walks the road, in px: a quarter of a tile, so a paved tile is met.
+const PAVING_STEP := Tuning.TILE_SIZE * 0.25
 
 var _points := PackedVector2Array()
 
@@ -45,6 +49,24 @@ static func round_the_next_crossing(map: CityMap, stop: Vector2, travel: Vector2
 	road.append(stop)
 	road.reverse()
 	return RoadToAStop.new(road)
+
+## **This road as far as a car stays off a pedestrian street's paving on it** (`CityMap.is_driveable_at()`): itself where
+## it meets none, else cut `half_length`, the car's reach about the point it is at, short of the first paved point up
+## from its stop, so no part of a car created on it is ever over paving. A precinct crossing the street it comes down
+## cuts it as one along it does, the box between them being paved. Null where nothing of it is left.
+func short_of_paving(map: CityMap, half_length: float) -> RoadToAStop:
+	var reach := length()
+	var up := 0.0
+	while up < reach + PAVING_STEP:
+		if not map.is_driveable_at(false, map.world_to_tile(at(minf(up, reach)))):
+			var left := up - PAVING_STEP - half_length
+			if left <= 0.0:
+				return null
+			var kept := way_down(left)
+			kept.reverse()
+			return RoadToAStop.new(kept)
+		up += PAVING_STEP
+	return self
 
 ## Where it ends: the place it is a road to.
 func stop() -> Vector2:
