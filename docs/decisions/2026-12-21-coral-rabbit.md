@@ -140,7 +140,7 @@ Eighteen of the cases struck now and not on `main` were followed tick by tick on
 | | Real cars, old pace | Real cars, this pace |
 |---|---|---|
 | Staged beside a car, 1,500 runs: struck, touched | 0, 13 | 0, 22 (11 and 142 with the small cars, before the mends above) |
-| A car turns at her corner, 3,328 cases: struck, touched | 10, 58 | 11, 59 |
+| A car turns at her corner, 3,328 cases: struck, touched | 9, 58 | 11, 59 |
 | A car goes straight on, 3,264 cases: struck, touched | 27, 76 | 30, 73 |
 | Of all these, struck on a crosswalk that was hers | 0 | 0 |
 | She stands 0 to 14 px behind the curb's edge, 120 places, three cars each: places every car goes past her at, and the nearest any comes | 120, 2.6 px | 120, 2.6 px |
@@ -149,7 +149,7 @@ Eighteen of the cases struck now and not on `main` were followed tick by tick on
 
 So no wait at the curb becomes a wait for good, and the horn leaves her more time than it did.
 
-**Struck at this pace and not at the old**, 14 of the 41, each followed tick by tick; 10 were struck at the old pace only.
+**Struck at this pace and not at the old**, 14 of the 41, each followed tick by tick; 9 were struck at the old pace only.
 
 | Cases | What happens |
 |---|---|
@@ -165,22 +165,42 @@ In all fourteen she errs, in front of a car she can see. In none did a car count
 
 **Tried: standing up to 76 px beside the paint as being at the crosswalk too.** It spared two more, both cutting over the middle of the main road's junction, in the dark and as the light had changed; but the middle of that junction was then hers for only standing there, and cars stood for her where they owe a horn (`tests/test_tuning_fairness.gd`).
 
-**With both mends, on `main` at 0ed23d209**, beside the crowd that looks (#2766) and at the cars' real size:
+**A car keeps over for her as she runs up beside it.** The earlier braking had a price of its own, and so had her pace without it. A car goes past somebody at the curb's very edge only by keeping over inside its lane, which it does while it drives (golden-pelican-tiny-llama), and it began to only once she was beside it. It slows for her before that now, and once it stands it cannot steer. So where she ran up along the curb and stopped at its edge ahead of a car, no more than 12 px from its road, it stood there for as long as she did: in 5 of 364 staged runs, and in none on `main`. It counts her now from where she comes to within the 0.6 s a car looks ahead for her as well, along the street and across it (`LaneBerth.beside()`, the events' cars too): none of 743 runs in two draws, nor of 757 at a walk. `tests/test_lane_berth.gd` holds what it counts, and `tests/test_car_past_the_curb.gd` has her run up on a car and stop, two of whose twelve cases fail without it.
 
-| | `main`, old pace | This pace, before | Now |
+**With all three, on `main` at 5adba7163**, beside the crowd that looks (#2766) and at the cars' real size. Both sides are asked with one probe, which ends a case by ground; `main`'s own ends it by time, so an earlier count had 10 for its turning car where this has 9.
+
+| | `main`, old pace | This pace, before the mends | Now |
 |---|---|---|---|
-| Staged beside a car, 1,500 runs, her line up to 54 degrees toward the car's way: struck, touched | 0, 13 | 0, 31 | 0, 22 |
-| The same up to 72 degrees (`BESIDE_SLANT=0.8`), as the last review staged it | 0, 13 | 7, 41 | 0, 22 |
-| With somebody of the crowd on the crosswalk too (`BESIDE_PEOPLE=1`) | 0, 13 | 7, 38 | 0, 21 |
-| The junction table, a car that turns: struck, touched | 10, 58 | 12, 63 | 11, 59 |
-| The junction table, a car that goes straight on | 27, 76 | 30, 78 | 30, 73 |
+| Staged beside a car, 1,500 runs, her line up to 54 degrees toward the car's way: struck, touched | 0, 13 | 0, 31 | 0, 18 |
+| The same up to 72 degrees (`BESIDE_SLANT=0.8`), as the last review staged it | 0, 13 | 7, 41 | 0, 18 |
+| With somebody of the crowd on the crosswalk too (`BESIDE_PEOPLE=1`) | 0, 13 | 7, 38 | 0, 18 |
+| With her stopping, turning back or waiting too, and a second car behind in half of them (`BESIDE_DOES=1`) | | | 0, 22 |
+| The junction table, both parts, four draws, 26,368 cases: struck, touched | 70, 258 | | 80, 271 |
 | She stands 0 to 14 px behind the curb's edge: places every car goes past her at, of 120, and the nearest | 120, 2.6 px | 120, 2.6 px | 120, 2.6 px |
 
-Nobody was struck either in a second draw of the 3,000 leaning runs, in 3,000 with her stopping, turning back or waiting and a second car behind in half of them (`BESIDE_DOES=1`), or in 1,500 at a walk; these were staged with the first mend alone.
+**Whether the table's strikes above `main`'s are chance.** The first two draws have 41 where `main` has 36. Two more were asked on both sides: 39 and 34. Draw by draw it is 24 and 17, 17 and 19, 25 and 21, 14 and 13. Of all 26,368 cases 29 are struck only here and 19 only on `main`; chance alone parts 48 cases as unevenly or more in one of five such counts, so the ten may be chance and may not. **What they are is the same in each**: the fifteen of the new draws were followed tick by tick like the fourteen above, and in every one she is on the main road, on red, in the dark or as her light ends, or in the middle of the junction, and runs into the way of a car she could see. By whose the crosswalk was as she set out: over an ordinary street 0 struck and 0 on `main`, over the main road on green 0 and 0, on red 46 and 40, in the dark 28 and 27, over the side street 6 and 3, all of these past that crosswalk and out on the main road. In none a car counted on her old pace.
 
-**Run up on a car with a good half second before it**, 720 places set by hand: along the curb and out onto the crosswalk at 20 to 75 degrees it struck her in 51 of 240 before and in none now, as on `main`; slantwise over the road from its far side in 109 of 480, 13 of them on the crosswalk, and in 38 now, none on it, where `main` strikes her in 43. What is left there is 25 to 86 px before the paint: she runs out of the middle of a block across a car's lane, and a car waits for her only as she comes near the crosswalk.
+**Run up on a car with a good half second before it**, 720 places set by hand: along the curb and out onto the crosswalk at 20 to 75 degrees it struck her in 51 of 240 before and in none now, as on `main`; slantwise over the road from its far side in 109 of 480, 13 of them on the crosswalk, and in 38 now, none on it, where `main` strikes her in 43. What is left there is 25 to 86 px before the paint: she runs out of the middle of a block across a car's lane, and a car waits for her only as she comes near the crosswalk. **Set down with a quarter of a second before it**, 60 px, beside a car at 185 px a second, 18 of 240 more are struck, 16 on the crosswalk, and none on `main`. No play comes to that: with her that near and running, the car would have slowed already. In the staged runs above she comes from 160 px and more behind.
 
-**What it costs.** The first mend can hold a car back only for somebody who runs up on it, or stands all but level with its rear end, at a crosswalk. No car stands longer for it: standing at three corners each of two cities on days 1 and 9 (`tests/probes/leafy_magpie_who_meets_whom.gd`), the longest a car stood at the head of its queue is 8.8 s and 8.5 on `main`, none as long as 10; the longest somebody of the crowd waited at a curb 10.6 s, once, and otherwise 5.8, and 6.6 on `main`; one of them was driven through on either side. With her walking round her block and back and forth over a crosswalk, two days of two minutes (`tests/probes/plush_lark_cars_at_crosswalks.gd`), the cars stood for her at the crosswalk 27 car-seconds of 14,404 and 30 on `main`, and on the road 23 and 17; 10 stands were longer than 12 s, 12 on `main`. These were measured with the first mend alone, and the second makes no car stand. A junction staged full of cars, her walking over it: 5.1 ms a tick in the mean on the main road and 5.8 on ordinary streets, 4.6 and 5.3 on `main`, with the first mend alone.
+**What a car loses to somebody it would never meet** (`tests/probes/coral_rabbit_never_meets.gd`): she goes along the sidewalk beside a car that drives straight on, and at the corner goes on over the other street or turns away, never onto its road. Every case is driven with her and with nobody there. It is slowed more often than on `main`, by more than a quarter of a second, and loses little:
+
+| | `main`, old pace | This pace, before the mends | Now |
+|---|---|---|---|
+| She runs, 387 cases: slowed, and lost on average | 205, 0.47 s | 283, 0.52 s | 331, 0.63 s |
+| She walks, 396 cases | 91, 0.38 s | 162, 0.57 s | 169, 0.61 s |
+
+Most of the difference is her pace: she comes up with more cars. The mends add a tenth of a second to a car she runs past. That is what it takes, since she may turn onto the crosswalk at any step.
+
+**No car stands longer for it.** Standing at three corners each of two cities on days 1 and 9 (`tests/probes/leafy_magpie_who_meets_whom.gd`), the longest a car stood at the head of its queue is 8.8 s and 8.4 on `main`, none as long as 10; the longest somebody of the crowd waited at a curb 10.6 s, once, and 7.2 on `main`; one of them was driven through on either side. With her walking back and forth over a crosswalk, six days of two minutes (`tests/probes/plush_lark_cars_at_crosswalks.gd`), cars stood for her 257 car-seconds, 143 of them inside a junction, where it is 344 and 362 in two runs on `main`, 160 and 166 of them inside; 53 stands were longer than 12 s, the longest 55, and 65 and 60 s on `main`. **Two runs of the same day are not the same there**: day 1 of city 4242 had 17 such stands once and 4 the next time, so one run of it says nothing.
+
+**The tick beside `main`'s** (#2779 on both sides), a junction staged full of cars, two rounds in turn on a busy machine (load 7 to 10 on 24 threads), the mean of the crowd's tick in ms (`tests/probes/plush_lark_tick_cost.gd`):
+
+| | `main` | Now |
+|---|---|---|
+| Her walking over: the main road; ordinary streets | 4.5 and 4.5; 5.2 and 5.3 | 4.9 and 5.1; 5.5 and 5.6 |
+| Her at the corner: the main road; ordinary streets | 2.9 and 2.8; 3.2 and 3.1 | 3.4 and 3.3; 4.0 and 4.0 |
+
+So the crowd's tick costs 0.3 to 0.9 ms more with sixteen cars round her, which is the cars asked of her. How a day's ordinary corner compares was not measured.
 
 **Tried and not needed:** the first mend beside the old rules of when a car drives on. The mend alone leaves nobody struck, so they went.
 
@@ -215,7 +235,7 @@ So who walks on is still reached and who runs still gets away. **For somebody wa
 
 **Rejected.** The old acceleration: the van's man's one second of notice was then shorter than her answer. Scaling it and the slowing with the speed alone (945 and 1215): a turn then takes a third more ground, and four late answers that got away before were caught. Both by 1.35 twice (1276 and 1640): a tap of up to a tenth of a second then moved her 1.8 times as far. A turn straight aside as slow as a start: the cyclist then caught her a full second after he shows sideways. The whole first step as room outside her view for what is sent at her: the day-3 dog's half second from badge to dog was then 0.67 s for somebody walking away. The masked man's distance worked from equal seconds: 575 px, which loses ways that got past him. Mending a missed badge with longer warnings: the times to a catch are the player's.
 
-**Picks, open to the player's overturn:** the run with the walk; that a car slows for her from farther off a corner (146 px); that a car slows for somebody who runs up behind it before she is level with it; every number in the table but the walk, the car crash's 64 in place of 50 among them; how quickly she gets up to speed and slows; the day-3 dog's 1.25 s; the van's speed; the robber's 143 px in place of the player's 116; the convoy's badge; the camera, and that its lead grows over the same stretch of street and not in the same seconds; the reaction after a missed badge as it is.
+**Picks, open to the player's overturn:** the run with the walk; that a car slows for her from farther off a corner (146 px); that a car slows for somebody who runs up behind it before she is level with it, and keeps over for them, so that it is a little slower past somebody who only runs by; every number in the table but the walk, the car crash's 64 in place of 50 among them; how quickly she gets up to speed and slows; the day-3 dog's 1.25 s; the van's speed; the robber's 143 px in place of the player's 116; the convoy's badge; the camera, and that its lead grows over the same stretch of street and not in the same seconds; the reaction after a missed badge as it is.
 
 **For the escape with two hallways** (#2586): its masked man needs his own distance, measured on her real body the same way.
 

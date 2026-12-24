@@ -764,7 +764,8 @@ The rules, and they are separable:
 - **A crowd car goes by somebody who stands along the very edge of the curb, the stroller along it, and touches her nowhere**
   (`LaneBerth`). On its
   lane's line its side is under 10px from the curb, so it keeps over toward the middle inside its own lane, by up to 7.6px on a
-  street running up the screen and 8.1 on one running across, only while it drives, and goes past at its crawl. It does so
+  street running up the screen and 8.1 on one running across, only while it drives, and goes past at its crawl. **It begins 0.6 s before she is beside it**, from where
+  she then is along the street and across it: it slows for somebody who runs up on it from behind, and once it stands it cannot steer. It does so
   anywhere along the curb, for her and for no walker of the crowd. **Away from a crosswalk it does not wait for a stroller held
   out over the road**: as far over as its lane lets it be, it passes over the stroller's front by about 2px on a street running up
   and 3 on one running across. An event's car does not: it waits for her within about a px of
