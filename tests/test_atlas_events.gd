@@ -1,5 +1,5 @@
 extends RefCounted
-## The events draw from the baked `events` page, and the men drawn from a model from the `men` page beside it, rather than from individually preloaded
+## The events draw from the baked `events` page, and those drawn from a model from the `men` and the `dogs` page beside it, rather than from individually preloaded
 ## textures or a runtime-packed group per family. `tests/test_event_views.gd`,
 ## `tests/test_event_strides.gd` and `tests/test_events_catalogue.gd` pin the drawing selection
 ## itself — which picture a look, a view, a stride frame or a checkpoint fixture reaches for;
@@ -33,7 +33,8 @@ const StreetMap := preload("res://tests/fixtures/street_map.gd")
 const PageLog := preload("res://tests/atlas_page_log.gd")
 
 ## The pages an event is drawn from.
-const PAGES: Array[StringName] = [EventPictures.ATLAS_GROUP, ModelledFigure.ATLAS_GROUP, &"vehicle_police_car"]
+const PAGES: Array[StringName] = [EventPictures.ATLAS_GROUP, ModelledFigure.ATLAS_GROUP,
+		ModelledFigure.DOGS_ATLAS_GROUP, &"vehicle_police_car"]
 
 func run(t: TestRunner) -> void:
 	_test_every_picture_the_events_can_draw_is_on_the_events_page(t)
@@ -121,7 +122,7 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 				pages[picture] = standing.page()
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):
-				pages[picture] = ModelledFigure.ATLAS_GROUP
+				pages[picture] = ModelledFigure.DOGS_ATLAS_GROUP if "-dog/" in picture else ModelledFigure.ATLAS_GROUP
 		if look == EventDef.Look.LEAF_BLOWER:
 			for way: String in ["east", "south", "west", "north"]:
 				pages["illustrated/leaves/heap_%s" % way] = ModelledFigure.ATLAS_GROUP

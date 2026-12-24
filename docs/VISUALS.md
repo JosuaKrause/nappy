@@ -138,9 +138,10 @@ already holding. `src/city/prop.gd`, `src/city/litter.gd` and `src/city/city_dec
 `region()` and `native_size()` on region names rather than on loaded textures. Buildings, the
 street kit (the city edge, closure markers, traffic lights), the UI (`ModeButton`,
 `TouchControls`, `SaveIndicator`) and the interior (`InteriorScene`, `InteriorTileSet`) each
-acquire their own group as they enter the tree and release it as they leave. The events are two
-pages, `events` (the whole catalogue, the checkpoint kit and the finale's crater) and `men` (the
-policeman, the guard and the robber, whose walks of 32 pictures do not fit beside the rest), and
+acquire their own group as they enter the tree and release it as they leave. The events are three
+pages, `events` (the whole catalogue, the checkpoint kit and the finale's crater), `men` (those
+drawn from a model, whose walks of 32 pictures do not fit beside the rest) and `dogs` (the three
+dogs, for which the men's has no room), and
 `EventManager` holds one reference on each for its own life, which the screen-edge badge's
 silhouettes draw from too, so the thing at the edge of the screen and the thing in the street are
 the same pixels. The policemen who carry the barrier's poles on day 12 are a page of that day alone,

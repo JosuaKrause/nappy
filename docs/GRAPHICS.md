@@ -265,7 +265,7 @@ of its own standing on its base, so the base's shadow is read off the base and n
 
 `EventPictures` (`src/events/simulation/views/event_pictures.gd`) names every asset in this table by its
 region of the baked `events` page (`AtlasLibrary.region()`), but for the policeman, the robber and the guard, whom
-`ModelledFigure` names and who are on a page of their own, `men`; the look `EventLooks.for_row()` picks
+`ModelledFigure` names and who are on a page of their own, `men`, and the dogs, which are on `dogs`; the look `EventLooks.for_row()` picks
 by `EventDef.Look` draws it, and `EventPictures.icon_for()` supplies the same row-specific
 silhouette to the screen-edge danger badge.
 Every unqualified filename in this table is relative to `art/events/`.

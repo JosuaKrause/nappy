@@ -255,7 +255,8 @@ func _test_every_picture_of_the_dogs_and_the_man_who_walks_one_is_baked(t: TestR
 		var names := {}
 		for name: String in shown.values():
 			names[name] = true
-		var held := BakedRegions.on(ModelledFigure.ATLAS_GROUP).filter(func(name: StringName) -> bool:
+		var page := ModelledFigure.DOGS_ATLAS_GROUP if word.ends_with("-dog") else ModelledFigure.ATLAS_GROUP
+		var held := BakedRegions.on(page).filter(func(name: StringName) -> bool:
 				return String(name).begins_with("illustrated/%s/" % word))
 		var unused := held.filter(func(name: StringName) -> bool: return not names.has(String(name)))
 		t.check(names.size() > 100 and missing.is_empty(), "every picture of the %s is baked (%s are not)" % [word, missing.keys()])

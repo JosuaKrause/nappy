@@ -620,7 +620,7 @@ src/
 	  views/                how an event looks, asked of the event and, in the family looks,
 	                         still partly read off its public state: `EventPictures` names
 	                         every picture (each a region of the baked `events` page, the men drawn
-	                         from a model on the `men` page beside it) and the
+	                         from a model on the `men` page beside it and the dogs on `dogs`) and the
 	                         tables that pick one, and a thought's picture as a `ThoughtPicture`
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
 	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
@@ -1120,7 +1120,7 @@ tools/
   bake_atlases.gd         the bake itself, run headless with --script; rasterizes every member
                           with the engine's own rasterizer, cuts a sprite to the part of its
                           canvas that is not empty, and packs it into its page with a
-                          greedy free-rectangle packer, roughly square
+                          greedy free-rectangle packer, tallest first, roughly square
   audit-pck.sh            list an exported .pck and report the baked constituents left in it,
                           and any page its own regions.json names no group for; --fatal makes
                           either an error, which is how export-web.sh runs it

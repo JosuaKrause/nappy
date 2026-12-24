@@ -26,6 +26,8 @@ extends RefCounted
 ## The baked page every picture of these men is on, whose holder every drawing of one has: a page beside the
 ## events', since the pictures of their walks do not fit on one with them.
 const ATLAS_GROUP := &"men"
+## The page the three dogs' pictures are on, held beside the men's: the men's own has no room for them.
+const DOGS_ATLAS_GROUP := &"dogs"
 
 ## What he is doing, or a dog.
 enum Pose {

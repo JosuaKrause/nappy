@@ -8,11 +8,12 @@ const BakedRegions := preload("res://tests/baked_regions.gd")
 const TOUCHES := 1.0
 
 func run(t: TestRunner) -> void:
-	var page := AtlasLibrary.new().page_image(ModelledFigure.ATLAS_GROUP)
-	_test_an_end(t, page, "the walker's hand", ModelledFigure.dog_walker(), [ModelledFigure.Pose.WALKING], Leash.HAND, 0.0)
-	_test_an_end(t, page, "the walked dog's collar", ModelledFigure.walked_dog(),
+	var men := AtlasLibrary.new().page_image(ModelledFigure.ATLAS_GROUP)
+	var dogs := AtlasLibrary.new().page_image(ModelledFigure.DOGS_ATLAS_GROUP)
+	_test_an_end(t, men, "the walker's hand", ModelledFigure.dog_walker(), [ModelledFigure.Pose.WALKING], Leash.HAND, 0.0)
+	_test_an_end(t, dogs, "the walked dog's collar", ModelledFigure.walked_dog(),
 			[ModelledFigure.Pose.WALKING, ModelledFigure.Pose.WALKING_BARKING], Leash.WALKED_COLLAR, 0.0)
-	_test_an_end(t, page, "the loose dog's collar", ModelledFigure.loose_dog(),
+	_test_an_end(t, dogs, "the loose dog's collar", ModelledFigure.loose_dog(),
 			[ModelledFigure.Pose.RUNNING, ModelledFigure.Pose.RUNNING_BARKING], Leash.LOOSE_COLLAR, Leash.RUNNING_BOB)
 
 func _test_an_end(t: TestRunner, page: Image, named: String, figure: ModelledFigure, poses: Array[ModelledFigure.Pose],
