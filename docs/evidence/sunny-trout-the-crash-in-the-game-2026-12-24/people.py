@@ -117,7 +117,7 @@ BLUE_DRIVER = {
     "shakes his head, the other way": pose(HIP, turn=-34.0, lean=-2.0, feet=(1.4, -1.8), head=26.0),
     "his hands half out": pose(HALF_OUT, turn=-40.0, feet=(1.6, -2.0)),
     "spreads his hands": pose(OPEN_WIDE, turn=-58.0, lean=-4.0, feet=(1.6, -2.0), head=-12.0),
-    "a hand on his chest": pose(held(4.6, 0.6, 26.4), DOWN_, turn=-30.0, lean=-5.0, feet=(1.4, -1.8)),
+    "a hand on his chest": pose(held(6.4, 0.2, 26.4), DOWN_, turn=-30.0, lean=-5.0, feet=(1.4, -1.8)),
     "points at the red car": pose(aimed("red"), HIP, lean=2.0, turn=-38.0, feet=(1.6, -2.0)),
     "points at the other man": pose(
         {"upper": (0.95, 0.12, -0.2), "fore": (1.0, 0.0, 0.12), "hand": "points"},
@@ -127,23 +127,33 @@ BLUE_DRIVER = {
         feet=(5.2, -2.4),
     ),
 }
-# The phone is in the left hand, which from the front is the one that leaves the face to be seen.
-UP_FRONT = held(8.2, 4.6, walker.HEAD + 0.4, "phone", lift=2.4)
+# An arm held before the body keeps its whole width in front of the coat: with the hand nearer the middle of the belly the
+# sleeve lies half inside the coat and shows as a thin strip.
+
+
+def before_the_belly(side):
+    """The arm on a side, -1 the right and 1 the left, bent with its hand before the body."""
+    return held(7.0, side * 4.4, 22.8, lift=0.0)
+
+
+# The phone is in the left hand, which from the front is the one that leaves the face to be seen, and out beside the head,
+# so that the arm that holds it is seen too.
+UP_FRONT = held(7.4, 9.0, walker.HEAD - 0.6, "phone", lift=2.4)
 PHONE_HOLDER = {
-    "holds the phone up": pose(HELD := held(4.6, 1.0, 22.4, lift=0.0), UP_FRONT, feet=(0.9, -0.9)),
-    "follows to the left": pose(HELD, UP_FRONT, turn=17.0, head=12.0, feet=(0.9, -0.9)),
-    "follows to the right": pose(HELD, UP_FRONT, turn=-17.0, head=-12.0, feet=(0.9, -0.9)),
+    "holds the phone up": pose(before_the_belly(-1.0), UP_FRONT, feet=(0.9, -0.9)),
+    "follows to the left": pose(before_the_belly(-1.0), UP_FRONT, turn=17.0, head=12.0, feet=(0.9, -0.9)),
+    "follows to the right": pose(before_the_belly(-1.0), UP_FRONT, turn=-17.0, head=-12.0, feet=(0.9, -0.9)),
     "looks at the picture": pose(
-        held(6.6, 1.2, 25.0, lift=0.0), held(7.6, 2.4, 27.4, "phone", lift=0.0), nod=20.0, feet=(0.9, -0.9)
+        held(7.8, -1.6, 24.8, lift=0.0), held(8.4, 3.6, 27.2, "phone", lift=0.0), nod=20.0, feet=(0.9, -0.9)
     ),
 }
 TO_MOUTH = held(6.4, -0.6, walker.HEAD - 1.2, of="head", lift=1.8)
 AGHAST = {
-    "a hand to the mouth": pose(TO_MOUTH, HELD, feet=(0.5, -0.5), lean=-2.0),
-    "shakes the head, one way": pose(TO_MOUTH, HELD, feet=(0.5, -0.5), lean=-2.0, head=26.0),
-    "shakes the head, the other way": pose(TO_MOUTH, HELD, feet=(0.5, -0.5), lean=-2.0, head=-26.0),
+    "a hand to the mouth": pose(TO_MOUTH, before_the_belly(1.0), feet=(0.5, -0.5), lean=-2.0),
+    "shakes the head, one way": pose(TO_MOUTH, before_the_belly(1.0), feet=(0.5, -0.5), lean=-2.0, head=26.0),
+    "shakes the head, the other way": pose(TO_MOUTH, before_the_belly(1.0), feet=(0.5, -0.5), lean=-2.0, head=-26.0),
     "a hand to the cheek": pose(
-        held(3.2, -5.6, walker.HEAD - 0.6, of="head", lift=1.8), HELD, feet=(0.5, -0.5), head=-8.0, nod=8.0
+        held(3.2, -5.6, walker.HEAD - 0.6, of="head", lift=1.8), before_the_belly(1.0), feet=(0.5, -0.5), head=-8.0, nod=8.0
     ),
 }
 POSES = {"red driver": RED_DRIVER, "blue driver": BLUE_DRIVER, "phone": PHONE_HOLDER, "mouth": AGHAST}

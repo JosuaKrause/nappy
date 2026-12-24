@@ -5,7 +5,7 @@ extends SpreadLook
 ## is under everybody.
 ##
 ## **It goes by a clock of its own that knows nothing of her**, and no two crashes begin their round together. A picture is
-## drawn again when somebody's changes, about four times a second, and the steam alone in every step of its loop.
+## drawn again when somebody's changes, about four times a second, and the steam alone when its own does, about three times.
 ##
 ## The caret stands over the cars and not on the event's own canvas, which they would cover (`CarCrash.Scene.mark_foot()`),
 ## and the rim traces the cars, the one thing of the scene that is loud, from behind them.
@@ -17,8 +17,9 @@ const _CARS := -1
 ## Which picture each of them shows, and how often any of those has changed.
 var _shown: Array[String] = []
 var _changes := 0
-## The step of the steam's loop that is drawn.
-var _puff := -1
+## The step of the scene's clock that was looked at last, and the picture of the steam that is drawn.
+var _looked_at := -1
+var _puff := ""
 
 func _scene() -> CarCrash.Scene:
 	return CarCrash.on(not event.runs_vertically())
@@ -89,21 +90,24 @@ func draw_the_slice_front(canvas: CanvasItem, index: int) -> void:
 	_draw_mark(canvas)
 	canvas.draw_set_transform(Vector2.ZERO)
 
-## Counts who has turned to another picture, and draws the steam in each step of its loop.
+## Counts who has turned to another picture, and draws the steam when it has.
 ##
 ## Overrides SpreadLook._update_scenery.
 func _update_scenery() -> void:
 	var scene := _scene()
 	var now := _now()
-	if scene.steam().step_at(now) == _puff:
+	if scene.steam().step_at(now) == _looked_at:
 		return
-	_puff = scene.steam().step_at(now)
+	_looked_at = scene.steam().step_at(now)
 	var shown: Array[String] = []
 	for one in scene.people():
 		shown.append(one.picture(now))
 	if shown != _shown:
 		_shown = shown
 		_changes += 1
+	if scene.steam().picture(now) == _puff:
+		return
+	_puff = scene.steam().picture(now)
 	var cars := _drawn_by.find(_CARS)
 	if cars >= 0 and cars < _slices.size():
 		_slices[cars].redraw_front()

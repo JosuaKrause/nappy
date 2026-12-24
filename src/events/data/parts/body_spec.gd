@@ -350,9 +350,9 @@ func in_pieces(pieces: Array[BodyPiece]) -> BodySpec:
 	spec._pieces = pieces
 	return spec._made()
 
-## **The same body with somebody standing at each of `people` beside it**: she is stopped by them as by it, and they
-## close no ground: a crowd walker walks through somebody who stands, a car's lane stays open, and what is asked of the
-## body's own reach (`solid_reach()`) knows nothing of them.
+## **The same body with somebody standing at each of `people` beside it**: she is stopped by them as by it, and a walker
+## of the crowd goes round them, since each takes the tile under his feet (`EventSpawner.footprint_of()`). What is asked
+## of the body's own reach (`solid_reach()`) knows nothing of them.
 func with_people_beside(people: Array[BodyPiece]) -> BodySpec:
 	var spec := _copy()
 	spec._people_beside = people

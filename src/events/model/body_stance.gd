@@ -450,7 +450,7 @@ func _laid_out(center: Vector2, spine: Vector2) -> Array[StandingPiece]:
 	for piece in _row.body().pieces():
 		laid.append(_standing(piece, center, spine))
 	for somebody in _row.body().people_beside():
-		laid.append(_standing(somebody, center, spine).leaves_its_lane_open())
+		laid.append(_standing(somebody, center, spine))
 	return laid
 
 ## `piece` of a body whose middle is `center`, as it lies on the kind of street the body stands on: a spread lies across

@@ -50,6 +50,10 @@ func _test_each_sidewalk_keeps_a_way_past_whoever_looks_on(t: TestRunner) -> voi
 			var beside: float = maxf(-box.y, box.x) - curb
 			t.check(beside >= 2.0 * Tuning.PLAYER_BODY_RADIUS, "%.0f px are left beside him on the curb's side" % beside)
 			t.check(maxf(-box.x, box.y) <= street.width_px() * 0.5, "he is in no house")
+			# Whoever stands takes the tile under his feet, so the crowd needs the other lane of the sidewalk.
+			var stands := one.middle_on(runs_up)
+			var lane := street.offset_at(street.coordinate_at(street.middle_px(0) + (stands.x if runs_up else stands.y)))
+			t.check(lane == 0 or lane == street.width() - 1, "he takes the lane along the houses (%d)" % lane)
 		t.check(looking_on == [1, 1], "somebody looks on from each sidewalk (%s)" % [looking_on])
 
 ## Every planner clears the disc the crash closes and knows nothing of who stands in it.

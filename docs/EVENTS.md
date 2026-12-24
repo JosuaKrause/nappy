@@ -1035,8 +1035,9 @@ should emanate an excitement field that prevents the player from walking past it
 draws two cars locked across the road, their drivers arguing beside them and an onlooker on each
 sidewalk, and it closes the whole street, 240px or 288px; its bodies are the two cars, each on the ground its
 model stands on (`CarCrash.cars()`), which shut the road, so both sidewalks are ground she can walk. **Whoever stands
-beside them is solid too and closes nothing** (`BodySpec.with_people_beside()`): she walks round him, a walker of the
-crowd walks through him as through anybody who stands, and what is asked of the crash's own reach knows nothing of him.
+beside them is solid too** (`BodySpec.with_people_beside()`): she walks round him, and so does the crowd, since he takes the
+tile under his feet. The onlooker takes his sidewalk's lane along the houses and leaves the one along the curb, and what is
+asked of the crash's own reach knows nothing of him.
 What stands in the gaps instead is a field — `EventCatalogue.CAR_ACCIDENT_INTENSITY`, stated over the scene's own band so the whole footprint is charged
 at the full rate and the shoulder outside it is short. **It is the one seal that emits at all**, and
 it is the one place `docs/CITY.md`'s *a closure is silent* does not hold; squeezing past costs more

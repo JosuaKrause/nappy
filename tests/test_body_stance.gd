@@ -81,6 +81,7 @@ func run(t: TestRunner) -> void:
 	_test_a_spread_rotates_with_the_street(t)
 	_test_stationary_vehicles_face_their_street(t)
 	_test_a_crash_is_solid_only_where_its_cars_are(t)
+	_test_whoever_stands_by_the_crash_takes_the_tile_under_his_feet(t)
 
 func _test_the_crash_lies_across_a_north_south_street(t: TestRunner) -> void:
 	var map: WorldMap = NorthSouthStreet.new()
@@ -109,6 +110,14 @@ func _test_the_crash_lies_down_an_east_west_street(t: TestRunner) -> void:
 				"piece %d stands where it does on that street" % k)
 		t.check(pieces[k].ground_shape() == parts[k].shape_on(false) and pieces[k].axis() == Vector2.RIGHT,
 				"piece %d covers its ground as seen there" % k)
+
+## The crowd goes round what the record of standing bodies holds, which is read off the pieces' tiles.
+func _test_whoever_stands_by_the_crash_takes_the_tile_under_his_feet(t: TestRunner) -> void:
+	var row := Shipped.rows().by_id("car_accident")
+	for map: WorldMap in [NorthSouthStreet.new(), EastWestStreet.new()]:
+		var pieces := BodyStance.of(map, row, _AT, Vector2.RIGHT).pieces()
+		for piece in pieces.slice(row.body().pieces().size()):
+			t.check(piece.tiles().has(map.world_to_tile(piece.center())), "somebody at %s takes his own tile" % piece.center())
 
 func _test_a_row_that_spans_the_street_stands_at_its_kerb(t: TestRunner) -> void:
 	var row := Shipped.rows().by_id("roadblock")

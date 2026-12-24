@@ -8,10 +8,11 @@ extends RefCounted
 ## **The cars shut the road and each sidewalk stays open** ("the car crash single pedestrian lane on each side is
 ## fine", the playtest amber-lemur): the ground of the cars reaches from curb to curb, less than she needs left over,
 ## and onto neither sidewalk (`cars()`). Everybody stands clear of them and of the way past, and is solid where his feet
-## are (`people()`): who looks on stands on the side of the houses, where no street tree, lamp or mailbox does.
+## are (`people()`): who looks on stands on the side of the houses, where no street tree, lamp or mailbox does, and takes
+## the lane there, so that whoever of the crowd comes past has the one along the curb.
 ##
-## The people and the steam go by one clock, the scene's own, in rounds that fit into one another: the argument and what
-## those looking on do take 9.8 seconds, the steam 1.2.
+## The people and the steam go by one clock, the scene's own: the argument and what those looking on do take 9.8
+## seconds, the steam 8.4.
 ##
 ## Data, with no scene: the pictures are named and never loaded.
 
@@ -22,10 +23,11 @@ const _FOLDER := "illustrated/car-crash/"
 const STEP := 0.05
 ## How much of the ground somebody stands on, in px from the middle of his feet.
 const _A_STANCE := 8.0
-## The pictures of the steam's loop.
+## The pictures of the steam's loop, and for how many steps each shows: a puff rises 31 px in a loop, 3.6 px a second.
 const _STEAM := 24
+const _A_PUFF_HOLDS := 7
 ## Where the feet are on the canvas of everybody's pictures, and on the one of their shadows.
-const _FEET := Vector2(20.0, 40.0)
+const _FEET := Vector2(20.0, 39.0)
 const _FEET_OF_THE_SHADOW := Vector2(35.0, 4.0)
 
 # Which picture somebody shows and for how many steps, in turn.
@@ -66,7 +68,9 @@ class Scene extends RefCounted:
 		_way = way
 		_feet = feet
 		var puffs: Array[int] = []
-		puffs.assign(range(_STEAM))
+		for n in _STEAM:
+			for step in _A_PUFF_HOLDS:
+				puffs.append(n)
 		_steam = PlacePerson.new(_FOLDER + way + "_steam", steam_middle, puffs, STEP)
 		var rounds: Array[PackedInt32Array] = [_RED, _BLUE, _FILMS, _SHOCKED]
 		for n in feet.size():

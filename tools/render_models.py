@@ -135,6 +135,8 @@ CRASH_PEOPLE = (
     (r"^(\w+)_north-south_(\d)\.png$", r"up_\1_00\2.png"),
     (r"^(\w+)_east-west_(\d)\.png$", r"across_\1_00\2.png"),
 )
+# What lies on the road is flat and casts nothing, so its shadow is not taken.
+CRASH_CARS = ((r"^crash_", ""), (r"_steam_(\d\d)\.png$", r"_steam_0\1.png"))
 FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
@@ -1012,7 +1014,10 @@ FAMILIES: tuple[Family, ...] = (
             Blender(_record(CAR_CRASH, "people.py"), (*_out("crash-people"), "--at", "real")),
         ),
         (
-            Take("crash/crash_*.png", "car-crash", ((r"^crash_", ""), (r"_steam_(\d\d)\.png$", r"_steam_0\1.png"))),
+            *(
+                Take(f"crash/crash_{which}.png", "car-crash", CRASH_CARS)
+                for which in ("up", "across", "*_road", "up_shadow", "across_shadow", "*_steam_??")
+            ),
             Take("crash-people/*.png", "car-crash/people", CRASH_PEOPLE),
             Take("crash-people/shadow/*.png", "car-crash/people", (*CRASH_PEOPLE, (r"\.png$", "_shadow.png"))),
         ),
