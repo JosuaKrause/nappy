@@ -1,6 +1,6 @@
 extends RefCounted
-## What `AtlasLibrary.plan()` places at one page width, written out plainly: the largest picture first,
-## each into the free rectangle it leaves the least of, and after every placement every free rectangle
+## What `AtlasLibrary.plan()` places at one page width, written out plainly: the tallest picture first, of
+## one height the largest, each into the free rectangle it leaves the least of, and after every placement every free rectangle
 ## compared with every other. The library asks only the pieces it has just cut whether they are
 ## redundant, which has to give the same free rectangles in the same order, since the order settles a tie
 ## between two that fit equally well. It has no path that compares them all, so this one is kept for
@@ -13,6 +13,8 @@ static func regions_at(sizes: Array[Vector2i], width: int) -> Array[Rect2i]:
 	for index in sizes.size():
 		order.append(index)
 	order.sort_custom(func(a: int, b: int) -> bool:
+		if sizes[a].y != sizes[b].y:
+			return sizes[a].y > sizes[b].y
 		var area_a := (sizes[a] + gap).x * (sizes[a] + gap).y
 		var area_b := (sizes[b] + gap).x * (sizes[b] + gap).y
 		return area_a > area_b or (area_a == area_b and a < b))
