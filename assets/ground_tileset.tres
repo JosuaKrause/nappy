@@ -12,9 +12,13 @@ texture_region_size = Vector2i(256, 320)
 resource_name = "tiles/grass"
 texture_region_size = Vector2i(32, 32)
 
-[sub_resource type="TileSetAtlasSource" id="atlas_sand"]
-resource_name = "tiles/sand"
-texture_region_size = Vector2i(32, 32)
+[sub_resource type="TileSetAtlasSource" id="atlas_play_poured"]
+resource_name = "illustrated/ground/play_poured"
+texture_region_size = Vector2i(128, 128)
+
+[sub_resource type="TileSetAtlasSource" id="atlas_play_tiles"]
+resource_name = "illustrated/ground/play_tiles"
+texture_region_size = Vector2i(128, 128)
 
 [sub_resource type="TileSetAtlasSource" id="atlas_alley"]
 resource_name = "illustrated/ground/alley"
@@ -65,7 +69,7 @@ tile_size = Vector2i(32, 32)
 sources/0 = SubResource("atlas_road")
 sources/7 = SubResource("atlas_sidewalk")
 sources/12 = SubResource("atlas_grass")
-sources/13 = SubResource("atlas_sand")
+sources/13 = SubResource("atlas_play_poured")
 sources/14 = SubResource("atlas_alley")
 sources/15 = SubResource("atlas_plaza")
 sources/17 = SubResource("atlas_forest")
@@ -77,3 +81,4 @@ sources/32 = SubResource("atlas_bulkhead")
 sources/33 = SubResource("atlas_fence")
 sources/34 = SubResource("atlas_mountain")
 sources/35 = SubResource("atlas_scree")
+sources/36 = SubResource("atlas_play_tiles")

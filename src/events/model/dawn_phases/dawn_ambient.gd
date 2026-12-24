@@ -28,8 +28,8 @@ const SALT := 9
 ## among, and a group's middle three tiles in (112px from the edge at the tile's centre) puts that
 ## whole disc inside the calm ground the unused-calm rule already refuses to every row, so a
 ## group refuses nothing that was not refused. **The park the opening shot shows, on the days it plays
-## one (`DaySpec.opens_on_a_shot()`), takes the least inset that still keeps the disc inside when its
-## lawn is all inside the deeper tiles** (a small park's middle is its playground),
+## one (`DaySpec.opens_on_a_shot()`), takes the least inset that still keeps the disc inside when it has
+## no lawn on the deeper tiles**,
 ## `SQUIRRELS_LEAST_INSET_TILES`: a group two tiles in stands 80px from the edge at the tile's
 ## centre, the disc's 64px inside it, so the guarantee of the calm ground holds, and the park the
 ## player is shown has its group *(inbox #2088 in freckled-owl)*. Every other park keeps the inset of

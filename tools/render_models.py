@@ -120,6 +120,13 @@ def _out(name: str) -> tuple[str, str]:
 
 
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
+PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
+# Both floors a playground may have and the mat at a slide's end. That script makes a second color for poured rubber,
+# which is not the game's.
+PLAY_FLOORS = (
+    *("play_poured", "play_tiles", "play_tile_light", "play_mat"),
+    *(f"play_edge_{side}" for side in "nsew"),
+)
 FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
@@ -255,6 +262,7 @@ FIXTURE_KINDS = (
 FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
+LOBBY = "her-lobby-behind-the-door-2026-12-23"
 MOVING_ROOMS = "busy-goose-something-moves-in-the-rooms-2026-12-22"
 # The windows that stand so for what moves in them alone, by the frame each is:
 # a plain curtain along the tub, an open sash.
@@ -617,6 +625,10 @@ FAMILIES: tuple[Family, ...] = (
         "what stands and lies in a park: hedge, lamp, beds, fountains, statue, playground, trees, pond, gravel",
         (
             Blender(_record(PARK_THINGS, "render.py"), _out("park-models"), card=True),
+            # The swings again, with brighter chains, over those of the step before.
+            Blender(_record(PLAYGROUND, "make_swing.py"), _out("park-models"), card=True),
+            # The larger sandbox over the small one, and its front plank.
+            Blender(_record(PLAYGROUND, "make_sandbox.py"), _out("park-models"), card=True),
             Blender(_record(PARK_THINGS, "gravel.py"), _out("park-gravel"), card=True),
             Python(
                 _record(PARK_THINGS, "family.py"),
@@ -711,7 +723,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "ground",
-        "the ground: streets, alleys, squares, her steps and a park's paths",
+        "the ground: streets, alleys, squares, her steps, a park's paths and a playground's floor",
         (
             Blender(_record(GROUND, "make.py"), _out("ground-pieces"), card=True),
             # Her steps alone are of the ground, so of her home's front one version with its door shut is enough.
@@ -729,6 +741,7 @@ FAMILIES: tuple[Family, ...] = (
                 _out("ground-paths"),
                 card=True,
             ),
+            Blender(_record(PLAYGROUND, "make_play.py"), (*_out("ground-play"), "--only", *PLAY_FLOORS), card=True),
             Python(
                 _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "family.py"),
                 (
@@ -737,7 +750,7 @@ FAMILIES: tuple[Family, ...] = (
                 ),
             ),
         ),
-        (Take("ground/*.png", "ground"),),
+        (Take("ground/*.png", "ground"), Take("ground-play/play_*.png", "ground")),
         ("ground/*.png",),
     ),
     Family(
@@ -779,9 +792,13 @@ FAMILIES: tuple[Family, ...] = (
                 (*_out("fronts-unlit-doors"), "--only", *UNLIT_DOORS),
                 card=True,
             ),
-            Blender(_record(FRONTS_AS_PICTURES, "unlit.py"), (*_out("fronts-unlit-hers"), "--only", *UNLIT_HERS)),
             Blender(_record(BOARDED_DOORS, "boarded.py"), _out("fronts-boarded-doors"), card=True),
-            Blender(_record(GROUND, "make_front.py"), (*_out("fronts-hers"), "--only", "stone-fence")),
+            # Her gardens alone are taken, so one state of the door is enough. The door comes from the lobby's script.
+            Blender(
+                _record(GROUND, "make_front.py"),
+                (*_out("fronts-hers"), "--only", "stone-fence", "--doors", "shut"),
+            ),
+            Blender(_record(LOBBY, "her_door.py"), _out("fronts-hers")),
             Python(
                 _record(FRONTS_AS_PICTURES, "gardens_shadow.py"),
                 ("--front", "{work}/fronts-hers/front.json", *_out("fronts-hers")),
@@ -806,7 +823,7 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
             *_named("fronts-unlit-doors", [f"{name}_dark" for name in UNLIT_DOORS], "house-fronts"),
-            *_named("fronts-unlit-hers", [f"{name}_dark" for name in UNLIT_HERS], "house-fronts"),
+            *_named("fronts-hers", [f"{name}_dark" for name in UNLIT_HERS], "house-fronts"),
             *_named("fronts-boarded-doors", [f"{name}_boarded" for name in UNLIT_DOORS], "house-fronts"),
             *_named("fronts-carved", CARVED, "house-fronts"),
             Take("fronts-carved/places_carved.json", "house-fronts"),
