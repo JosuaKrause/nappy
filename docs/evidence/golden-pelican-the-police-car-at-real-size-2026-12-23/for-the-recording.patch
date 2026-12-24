@@ -45,10 +45,10 @@ index 8d4edbe7c..fbe3cb574 100644
  
  # ----------------------------------------------------------------- the readout ---
 diff --git a/src/events/model/event_scheduler.gd b/src/events/model/event_scheduler.gd
-index af1e4ff27..d567e3f74 100644
+index b1b186d83..862a779e6 100644
 --- a/src/events/model/event_scheduler.gd
 +++ b/src/events/model/event_scheduler.gd
-@@ -425,7 +425,7 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
+@@ -426,7 +426,7 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
  	def = def.for_day(day)
  	var tile := map.world_to_tile(at)
  	if not map.tile_to_world(tile).is_equal_approx(at):
@@ -58,7 +58,7 @@ index af1e4ff27..d567e3f74 100644
  	if locations == null:
  		locations = DayLocations.lay_out(map, corridor if corridor else Corridor.of(null))
 diff --git a/src/events/simulation/behaviours/event_investigation.gd b/src/events/simulation/behaviours/event_investigation.gd
-index 2979eceb6..e6c28dcae 100644
+index a09742a84..4818da304 100644
 --- a/src/events/simulation/behaviours/event_investigation.gd
 +++ b/src/events/simulation/behaviours/event_investigation.gd
 @@ -75,7 +75,29 @@ func take_its_car(car: EventCarDriving) -> void:
@@ -101,12 +101,12 @@ index 2979eceb6..e6c28dcae 100644
  
  ## Takes one man `EventManager` put down at its door, so it stands until he is back; his event
 diff --git a/src/events/simulation/event_instance.gd b/src/events/simulation/event_instance.gd
-index 1a3f17ed0..25120bb24 100644
+index 839226fb0..665a36f53 100644
 --- a/src/events/simulation/event_instance.gd
 +++ b/src/events/simulation/event_instance.gd
 @@ -1813,6 +1813,13 @@ func field_shape() -> GroundShape:
  func ground_shape() -> GroundShape:
- 	return _def.ground_shape()
+ 	return _def.ground_shape_along(solid_axis())
  
 +func door_shown() -> int:
 +	var investigation := _composed.investigation()
@@ -119,7 +119,7 @@ index 1a3f17ed0..25120bb24 100644
  func vehicle_ground() -> VehicleFootprint:
  	return _def.vehicle_ground()
 diff --git a/src/events/simulation/views/event_vehicle_look.gd b/src/events/simulation/views/event_vehicle_look.gd
-index fb6e48a28..047057c0f 100644
+index 874179b86..5f982a447 100644
 --- a/src/events/simulation/views/event_vehicle_look.gd
 +++ b/src/events/simulation/views/event_vehicle_look.gd
 @@ -134,6 +134,16 @@ func _draw_modelled_vehicle(canvas: CanvasItem) -> void:
