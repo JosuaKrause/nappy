@@ -65,7 +65,7 @@ Each "no" is a finding:
   description names as open to overturn (the agent contract, "Forks come back, never guessed",
   `../orchestrating/references/agent-contract.md`). An unmarked
   addition is a finding; so is a game-wide one the player never agreed to.
-- **Does it meet every word the player has said of the model?** (inbox #2788) For a pull request that
+- **Does it meet every word the player has said of the model?** (inbox #2788 in olive-lemur) For a pull request that
   builds, changes or shows a model, the reviewer reads its work item whole (the brief's `Items:`
   line; an item the branch deletes as it stands on `main`, with the record that takes it over), and
   then searches the player's words for the model and each of its parts on their own, under every name they have
@@ -322,7 +322,7 @@ the player corrects them. The citation is the player's word each one extends, or
 proposes it:
 
 - **That the reviewer makes a search of their own beside the item, and that a missing sentence is a
-  finding on the work** ("Semantic correctness first"): the orchestrator's reading of inbox #2788.
+  finding on the work** ("Semantic correctness first"): the orchestrator's reading of inbox #2788 in olive-lemur.
 - **That a review names a carried-over defect it finds, so the orchestrator files it** ("Semantic
   correctness first", the defect question): the filer's addition to the rule of silky-lemur #1450.
 - **A refused reviewer spawn or review post is reported to the player and never worked around**
