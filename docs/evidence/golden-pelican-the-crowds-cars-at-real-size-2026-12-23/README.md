@@ -22,7 +22,7 @@ places at the same moments on both, by
 - `real-cars-traffic-before.webp` and `real-cars-traffic-now.webp`: ten seconds of the day's own traffic at a corner of the main road, a picture
   every 50 ms.
 
-- `real-cars-turns-round.webp`: a car turns round in mid-block before a road shut just below the picture (`SCENE=round`, `AT` left out),
+- `real-cars-turns-round-on-three-arcs.webp`: a car turns round in mid-block before a road shut just below the picture (`SCENE=round`, `AT` left out),
   seven moments of it: above main at 9f534b2ae3b9333c58581fb78441c1e1628b650f, below the branch at 318f0bbf089724efe589cc8b0b662e2d84fe8048 with main's
   7cac8c393 merged.
 
