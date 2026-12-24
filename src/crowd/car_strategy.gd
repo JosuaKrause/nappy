@@ -508,9 +508,11 @@ func way_past(her: HerOnTheStreet) -> WayPastHer:
 	return answer
 
 ## **Whether braking would only put its front where she runs**: she comes up from behind it, faster than it drives and
-## mostly along its way (`COMES_ALONG`), and could touch it before it stands. Then it drives on, and she is left behind
-## its front. Somebody who steps off the curb goes mostly across its way, and is not meant. **Only of a car on no turn**:
-## the way of one that turns is not where it heads now, so "behind it" says nothing of where its front will be.
+## mostly along its way (`COMES_ALONG`), could touch it before it stands, and were it to drive on would never be in front
+## of it (`_passes_her_driving_on()`). Then it drives on, and she is left behind its front. Somebody who steps off the curb goes mostly across its way, and is not meant. **Only where she is on the
+## road already**: on the sidewalk beside it she comes from behind just as much, and a car that drove on there would be
+## level with her as she turns onto the crosswalk ahead. **Only of a car on no turn**: the way of one that turns is not
+## where it heads now, so "behind it" says nothing of where its front will be.
 func _would_brake_into_her(her: HerOnTheStreet) -> bool:
 	var speed := _mover.speed()
 	var heading := _mover.heading()
@@ -518,7 +520,24 @@ func _would_brake_into_her(her: HerOnTheStreet) -> bool:
 	return _lane.turn() == null and speed > CRAWLS_AT and along > speed \
 			and along > COMES_ALONG * absf(her.going().dot(heading.orthogonal())) \
 			and (her.ground().middle() - _mover.position).dot(heading) < 0.0 \
-			and _brakes.stands_after(speed) > _touch.seconds_until_touched(_mover.position, heading, her.ground(), her.going())
+			and _map.is_carriageway(_map.world_to_tile(her.ground().middle())) \
+			and _brakes.stands_after(speed) > _touch.seconds_until_touched(_mover.position, heading, her.ground(), her.going()) \
+			and _passes_her_driving_on(her)
+
+## **Whether, driving on at the speed it has, she is never in the box it strikes with** (`CarStrike.hits()`), she going on
+## as she goes. Asked of somebody behind it who goes faster along its way than it drives: she is level with its front half
+## for a while, and must be to one side of it all that while. A car that has slowed for her already may no longer get past
+## her, and one that let go of its brake then would drive its front into her.
+func _passes_her_driving_on(her: HerOnTheStreet) -> bool:
+	var heading := _mover.heading()
+	var side := heading.orthogonal()
+	var off := her.ground().middle() - _mover.position
+	var gains := her.going().dot(heading) - _mover.speed()
+	var from := -off.dot(heading) / gains
+	var until := from + Tuning.CAR_STRIKE_HALF_LENGTH / gains
+	var first := off.dot(side) + her.going().dot(side) * from
+	var last := off.dot(side) + her.going().dot(side) * until
+	return minf(first, last) > Tuning.CAR_STRIKE_HALF_WIDTH or maxf(first, last) < -Tuning.CAR_STRIKE_HALF_WIDTH
 
 ## Ground that holds all it will drive over (`its_way()`), without laying its arc: no place of an arc is further than half
 ## its length from one of its ends.

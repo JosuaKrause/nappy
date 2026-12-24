@@ -1,8 +1,9 @@
 extends "res://tests/crowd_street_rig.gd"
 ## `CarStrategy`, what a crowd car does about the things on its road: it stops short of a zebra
 ## somebody waits at unless it is too close to stop, in which case it clears the paint (the commit
-## rule), it does not brake its front into somebody who comes up from behind it, and it stops for an
-## event figure in its own lane and not for one in the lane beside it, however long the figure is.
+## rule), it does not brake its front into somebody who comes up from behind it on the road, it brakes for one who does
+## so on the sidewalk and turns out onto its crosswalk, and it stops for an event figure in its own lane and not for one
+## in the lane beside it, however long the figure is.
 ##
 ## A car's strategy is the part of the car that reads its lane, its mover and the map, so each case
 ## stands one real car on a hand-drawn map of nothing but streets (`tests/fixtures/street_map.gd`; no
@@ -21,6 +22,8 @@ func run(t: TestRunner) -> void:
 	_test_a_car_too_close_to_stop_clears_the_zebra_she_waits_at(t)
 	_test_a_car_with_room_stops_short_of_the_zebra_she_waits_at(t)
 	_test_a_car_does_not_brake_into_somebody_who_comes_up_from_behind(t)
+	_test_a_car_brakes_for_somebody_who_runs_up_on_the_sidewalk_beside_it(t)
+	_test_a_car_that_cannot_get_past_her_keeps_braking(t)
 	_test_a_figure_in_the_next_lane_does_not_stop_a_car(t)
 	_test_a_figure_in_its_own_lane_does(t)
 
@@ -104,6 +107,66 @@ func _test_a_car_does_not_brake_into_somebody_who_comes_up_from_behind(t: TestRu
 		crowd.step(STEP)
 		was_struck = was_struck or CarStrike.hits(car.global_position, car.heading(), car.speed(), her)
 	t.check(not was_struck, "a car does not brake its front into somebody who runs up from behind it")
+	free_crowd(crowd)
+
+## **She runs along the sidewalk beside it, from behind, and turns slantwise onto the zebra ahead of both.** She is not on
+## the road yet as she comes up, so it brakes for the zebra she runs to: a car that drove on instead would be level with
+## her as she turns, and strike her where she steps out.
+func _test_a_car_brakes_for_somebody_who_runs_up_on_the_sidewalk_beside_it(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := _a_street_crowd(t, map)
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var paint := map.grid().rows().start_of(_first_zebra_row(map, lane, 10))
+	var start := paint - 270.0
+	var her := Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, lane) - 36.0, start - 60.0)
+	t.check(not map.is_carriageway(map.world_to_tile(her)), "she sets out on the sidewalk")
+	var going := Vector2.DOWN * Tuning.RUN_SPEED
+	crowd.use_focus(FakeCrowdFocus.new(her))
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, start, 1.0, true,
+			Lattices.up().sidewalk_lanes(), Tuning.CAR_SPEED.y)
+	var wish := CrosswalkWish.new(map)
+	var was_struck := false
+	var came_out := false
+	for frame in int(round(2.0 / STEP)):
+		if her.y >= paint - 20.0:
+			going = Stroller.eased(map.ground_rule().travel(), going, Vector2.DOWN.rotated(deg_to_rad(-30.0)),
+					Tuning.RUN_SPEED, STEP)
+		wish.follow(STEP, her, going)
+		var strategy := car.lane().strategy()
+		strategy.be_told_of_her(strategy.way_past(HerOnTheStreet.new(HerGround.new(her), going, wish.crossings(),
+				Tuning.car_horn_time(map.road_px_at(map.world_to_tile(her))))))
+		her += going * STEP
+		crowd.step(STEP)
+		came_out = came_out or map.is_crossing(map.world_to_tile(her))
+		was_struck = was_struck or CarStrike.hits(car.global_position, car.heading(), car.speed(), her)
+	t.check(came_out, "she comes out onto the zebra")
+	t.check(not was_struck, "a car brakes for somebody who runs up beside it on the sidewalk and turns out ahead of it")
+	free_crowd(crowd)
+
+## **She runs slantwise in from far to its other side, behind it, toward the zebra.** It brakes for her before she is
+## near enough to count as coming up from behind, and slowed it can no longer get past her: letting go of the brake would
+## bring its front to where she runs, so it goes on braking.
+func _test_a_car_that_cannot_get_past_her_keeps_braking(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var crowd := _a_street_crowd(t, map)
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var start := map.grid().rows().start_of(_first_zebra_row(map, lane, 10)) - 90.0
+	var her := Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, lane) + 80.0, start - 30.0)
+	var going := Vector2.DOWN.rotated(deg_to_rad(28.0)) * Tuning.RUN_SPEED
+	crowd.use_focus(FakeCrowdFocus.new(her))
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, start, 1.0, true,
+			Lattices.up().sidewalk_lanes(), 135.0)
+	var wish := CrosswalkWish.new(map)
+	var was_struck := false
+	for frame in int(round(1.5 / STEP)):
+		wish.follow(STEP, her, going)
+		var strategy := car.lane().strategy()
+		strategy.be_told_of_her(strategy.way_past(HerOnTheStreet.new(HerGround.new(her), going, wish.crossings(),
+				Tuning.car_horn_time(map.road_px_at(map.world_to_tile(her))))))
+		her += going * STEP
+		crowd.step(STEP)
+		was_struck = was_struck or CarStrike.hits(car.global_position, car.heading(), car.speed(), her)
+	t.check(not was_struck, "a car too slow to get past somebody who runs across behind it goes on braking")
 	free_crowd(crowd)
 
 ## The slowest speed of one car driving south down its lane past an event figure standing `lanes`
