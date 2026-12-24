@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[3]
 PAGE, INK = (38, 36, 42), (236, 232, 224)
 NAMES = {
     "crash": "two-cars-crashed-and-their-drivers-argue",
-    "works_fence": "fence-round-new-paving",
-    "crane": "crane-lifts-a-water-tank",
+    "works_fence": "fence-with-the-plate-street-closed",
+    "crane": "truck-crane-with-its-cabs-and-weights",
 }
 PLACES = {
     "across": {"across-upper": "street across, she is on the upper sidewalk", "across-lower": "street across, she is on the lower sidewalk"},
@@ -26,7 +26,7 @@ CLOSE = {
     ("crash", "up"): ("up-from-above", (540, 270, 1100, 650)),
     ("works_fence", "across"): ("across-upper", (580, 230, 1060, 600)),
     ("works_fence", "up"): ("up", (240, 60, 860, 460)),
-    ("crane", "across"): ("across-upper", (560, 0, 1280, 620)),
+    ("crane", "across"): ("across-upper", (700, 0, 1280, 720)),
 }
 CLIPS = {("crash", "across"): ("across-upper", (540, 230, 1060, 690)), ("crash", "up"): ("up-from-above", (540, 270, 1100, 650))}
 

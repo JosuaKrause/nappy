@@ -8,10 +8,11 @@ middle is left clear, so that a crew has room there."""
 import math
 import random
 
-from pieces import BOARD, BOARD_DARK, BOARD_LIGHT, IRON, IRON_LIGHT, RUBBER, blend, beam, flat, rock, turned
+from pieces import C, BOARD, BOARD_DARK, BOARD_LIGHT, IRON, IRON_LIGHT, RUBBER, blend, beam, flat, rock, turned
 from street import ACROSS_WALL, UP_WALL, crumbs
-from works import mound
+from works import LETTERS, mound
 
+ALPHABET = LETTERS | {"T": ("111", "010", "010", "010", "010")}
 STEEL, STEEL_LIGHT, WIRE = "9ba3a3", "c3c9c7", "aab1b0"
 ORANGE, ORANGE_DARK, CONCRETE, CONCRETE_DARK = "e0843a", "c46f2e", "a8a398", "8d887e"
 NEW = ("c6a780", "b99a73", "d0b38d", "bfa07a")  # the street's own stone, not walked on yet
@@ -86,23 +87,40 @@ def feet(on, us, v):
         on.block((u - 2.8, v - 1.6, 37.0), (u + 2.8, v + 1.6, 40.0), IRON)
 
 
-def no_entry(scene, at, turn, foot=26.0, r=10.5):
-    """The round sign that nobody goes on here, white in a red ring, hung on the fence. It is read from the side its `turn` faces."""
-    x, y = at
+def closed(scene, at, turn, foot, back=False, posts=False):
+    """The white plate that says STREET CLOSED in black, as American crews hang it: letters three pixels wide and five high, those of the sign
+    ROAD CLOSED of a shut street (`works.py`). It is read from the side its `turn` faces, its `back` is bare metal. `posts` stands it on two
+    of its own; without them it hangs on the fence."""
+    row = 1.0 / C
 
-    def disc(radius, v, color):
-        ring = [(radius * math.cos(math.tau * k / 36), radius * math.sin(math.tau * k / 36)) for k in range(36)]
+    def plate(u0, u1, z0, z1, v0, v1, color):
         points = []
-        for off in (v, v - 0.5):
-            for a, b in ring:
-                p, q = turned((a, off), turn)
-                points.append((x + p, y + q, foot + r + b))
-        scene.add(points, [tuple(range(36)), tuple(range(71, 35, -1)), *((k, (k + 1) % 36, 36 + (k + 1) % 36, 36 + k) for k in range(36))], color)
+        for z in (z0, z1):
+            for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1)):
+                p, q = turned((u, v), turn)
+                points.append((at[0] + p, at[1] + q, z))
+        scene.add(points, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], color)
 
-    scene.thing(3, 1)
-    disc(r, -1.8, "b8463a")
+    low, high = foot, foot + 17 * row
+    if posts:
+        for u in (-9.0, 9.0):
+            scene.thing(2.5, 1)
+            plate(u - 1.2, u + 1.2, 0.0, low, 0.6, 2.6, IRON_LIGHT)
+            plate(u - 1.6, u + 1.6, 0.0, 1.6, -9.0, 11.0, IRON)
+    scene.thing(4, 1)
+    plate(-15.0, 15.0, low, high, 0.0, 0.8, "9aa09f" if back else "2f2c30")
+    if back:
+        return
     scene.thing(0, 0)
-    disc(r * 0.66, -2.4, "f4efe4")
+    plate(-14.0, 14.0, low + row, high - row, -0.3, 0.0, "f4f1e8")
+    for n, word in enumerate(("STREET", "CLOSED")):
+        top, left = high - (3 + 7 * n) * row, -len(word) * 2.0 + 0.5
+        for k, letter in enumerate(word):
+            for r, line in enumerate(ALPHABET[letter]):
+                for i, on in enumerate(line):
+                    if on == "1":
+                        u, z = left + k * 4 + i, top - (r + 1) * row
+                        plate(u, u + 1.0, z, z + row, -0.6, -0.3, "242126")
 
 
 def fence(on, v, outer):
@@ -114,11 +132,12 @@ def fence(on, v, outer):
     for k, (a, b) in enumerate(zip(ends, ends[1:], strict=False)):
         panel(on, a + 1.6, b - 1.6, v, k != signed)
     middle = (ends[signed] + ends[signed + 1]) / 2
-    for u in (middle,):
-        if on.up:
-            no_entry(on.scene, on.at(u, v), 0.0 if outer < 0 else math.pi)
-        else:
-            no_entry(on.scene, on.at(u, v), math.radians(-24.0 if outer < 0 else 24.0))
+    if on.up:
+        # Hung on the fence's outer side at the lower end; at the upper end one sees it from behind.
+        closed(on.scene, on.at(middle, v + outer * 1.6), 0.0, 24.0, back=outer > 0)
+    else:
+        # The mesh is seen from its end there, so the sign stands behind it on posts of its own, turned as ROAD CLOSED is.
+        closed(on.scene, on.at(middle, v - outer * 18.0), math.radians(24.0 if outer > 0 else -24.0), 54.0, posts=True)
 
 
 def stone(on, u, v, half, z, color, thick=3.4):
@@ -272,7 +291,7 @@ def works(scene, up):
     scene.thing(1.5, 0.8)
     on.tube([(line - 24, -4, 1.4), (line - 10, -1, 1.4)], 0.9, BOARD, 8)
     on.tube([(line - 11, -5, 2.6), (line - 9, 3, 2.6)], 2.8, RUBBER, 12)
-    crumbs(scene, chance, [on.at(chance.gauss(heap[0], 26), chance.gauss(-4, 20)) for _ in range(20)], (SAND_LIGHT, SAND_DARK), (0.6, 1.3), 0.6)
+    crumbs(scene, chance, [on.at(min(chance.gauss(heap[0], 26), wide - 4), chance.gauss(-4, 20)) for _ in range(20)], (SAND_LIGHT, SAND_DARK), (0.6, 1.3), 0.6)
     fence(on, HALF, 1.0)
     fence(on, -HALF, -1.0)
 
