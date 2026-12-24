@@ -13,3 +13,9 @@
 **What has to hold:** the guarantees that keep every day winnable and its routes redundant (**city**, **balance**); no heap hides a poster or a mark she has to reach; no walker comes through a heap.
 
 **What is judged:** by the player, by playing a late day past a large heap.
+
+## What the player said of it
+
+Of the heap itself, nothing beyond the general word on putting everything in (inbox #2785 in velvet-sparrow), which was read as a yes.
+
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, whatever stands on a sidewalk.

@@ -26,7 +26,7 @@ Step 8 of the entry. **The player's words**, a direct quote: "in the end nothing
 ## What the player asked of it
 
 - "another idea maybe the city can visibly deterioate towards the end garbage starts accumulating" (PLAYTEST-30): met, more of it the later the day.
-- "loose papers etc flying around in the street" (PLAYTEST-30): **open**. The litter lies still; papers that fly are for an entry of their own.
+- "loose papers etc flying around in the street" (PLAYTEST-30): **open**. The litter lies still; papers that fly are an item of the entry curly-walrus, the papers that blow through the streets.
 - "we need loose garbage (eg eaten apple, newspaper, etc)" and "garbage sacks that can be placed in alleyways at first and at the side of buildings later on as the city degrades" (2026-09-10, the record M105): met, the apple and the newspaper among the litter, sacks in alleys from day 5 and before houses from day 6.
 - "it doesn't really feel that we would need to resist against anything since nothing really has visibly deterioated yet" (PLAYTEST-117 6), of the day of the first mark, day 6: sacks stood before houses from day 7 only; now a few do on day 6, a third of what day 7 has.
 - "I can freely walk over them" (PLAYTEST-07 16), of obstacles that do nothing: **open** for the large heap, the entry breezy-plover.
