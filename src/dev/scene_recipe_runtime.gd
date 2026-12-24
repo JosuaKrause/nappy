@@ -408,9 +408,12 @@ static func _validate_runtime(rows: EventCatalogue, recipe: Dictionary) -> Array
 			if check.get("condition") == "crowd":
 				if subject != "player":
 					errors.append("observation.condition crowd asks about the picture round the player")
+				var refused := errors.size()
 				for key: String in ["walkers", "cars"]:
 					_number(check.get(key, 0), "observation." + key, 0, 1000, errors, true)
-				if check.get("walkers", 0) == 0 and check.get("cars", 0) == 0:
+				# Asked only of two numbers: a count of another type cannot be compared with one.
+				if errors.size() == refused and float(check.get("walkers", 0)) == 0.0 \
+						and float(check.get("cars", 0)) == 0.0:
 					errors.append("observation.walkers or cars: crowd asks for at least one of either")
 			elif check.has("walkers") or check.has("cars"):
 				errors.append("observation.walkers and cars belong to crowd")
@@ -1489,10 +1492,10 @@ func _observe() -> void:
 			var watched := _subject_of(str(check.subject))
 			if watched and _she_can_see(watched):
 				_appeared[check.subject] = _tick
-	if not _crowd_watches.is_empty():
-		var moving := _moving_in_the_picture()
-		for watch: RecipeCrowdWatch in _crowd_watches.values():
-			watch.see(_tick, moving.walkers, moving.cars)
+	# Not at tick 0 (`begin()`): the crowd has had no step yet, so each body's velocity is its pace
+	# whether or not it will move.
+	if _tick > 0 and not _crowd_watches.is_empty():
+		_watch_who_moves_in_the_picture()
 	for index in _observations.size():
 		var check: Dictionary = _observations[index]
 		# A crowd is answered once, on the play's last tick, of every tick watched.
@@ -1622,15 +1625,17 @@ func _camera_world_rect() -> Rect2:
 	world = world.expand(to_world * Vector2(screen.position.x, screen.end.y))
 	return world
 
-## How many walkers and cars are moving in the picture now.
-func _moving_in_the_picture() -> Dictionary:
-	var counts := {"walkers": 0, "cars": 0}
-	if not _world or not _world.crowd():
-		return counts
-	for agent in _world.crowd().agents():
-		if not agent.velocity().is_zero_approx() and _in_the_picture(agent.global_position):
-			counts["cars" if agent.is_car() else "walkers"] += 1
-	return counts
+## Hands each `crowd` watch this tick's walkers and cars: how many the crowd holds, how many of
+## them are in the picture and how many of those move.
+func _watch_who_moves_in_the_picture() -> void:
+	var walkers := RecipeCrowdWatch.Seen.new()
+	var cars := RecipeCrowdWatch.Seen.new()
+	if _world and _world.crowd():
+		for agent in _world.crowd().agents():
+			var seen := cars if agent.is_car() else walkers
+			seen.add(_in_the_picture(agent.global_position), not agent.velocity().is_zero_approx())
+	for watch: RecipeCrowdWatch in _crowd_watches.values():
+		watch.see(_tick, walkers, cars)
 
 ## The node an observation names: a named actor, or for `row:<id>` the first live, unfinished
 ## instance of that catalogue row in the world. Null when there is none.

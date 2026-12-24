@@ -296,6 +296,11 @@ func _test_a_stretch_recipes_runtime_refusals(t: TestRunner) -> void:
 	(nobody.playback.observations as Array).append({"subject": "player", "condition": "crowd"})
 	t.check("\n".join(_errors.errors_of(t, nobody)).contains("at least one"),
 			"a crowd observation that asks for nobody would hold nothing, and is refused")
+	var worded := data.duplicate(true)
+	(worded.playback.observations as Array).append(
+			{"subject": "player", "condition": "crowd", "walkers": "two"})
+	t.check("\n".join(_errors.errors_of(t, worded)).contains("observation.walkers must be numeric"),
+			"a count that is not a number is refused, not compared with one")
 
 ## `hold` reproduces a plain walk away, so it is refused for every row whose departure is anything
 ## else, with a reason that fits the row.
@@ -1006,14 +1011,19 @@ func _test_a_crowd_is_met_at_some_time_in_the_play(t: TestRunner) -> void:
 			"name": "crowd", "seed": 1,
 			"extent": {"scope": "full"}, "city": {"context_seed": CONTEXT}}).map
 	var none := await _crowd_play(t, context, [], [NEAR, NEAR, NEAR])
-	t.check(none.status == [1] and str(none.said).contains(MET_NOBODY),
-			"a scene with no crowd fails, having met nobody: %s" % [none])
+	t.check(none.status == [1] and str(none.said).contains("the crowd held none"),
+			"a scene with no crowd fails, saying it held none: %s" % [none])
 	var still := await _crowd_play(t, context, _goers(Vector2.ZERO), [NEAR, NEAR, NEAR])
-	t.check(still.status == [1] and str(still.said).contains(MET_NOBODY),
+	t.check(still.status == [1] and str(still.said).contains("none in the picture ever moved"),
 			"a crowd that stands still in the picture is not met: %s" % [still])
 	var far := await _crowd_play(t, context, _goers(Vector2.RIGHT), [FAR, FAR, FAR])
-	t.check(far.status == [1] and str(far.said).contains(MET_NOBODY),
+	t.check(far.status == [1] and str(far.said).contains("ever came into the picture"),
 			"a crowd that never comes into the picture is not met: %s" % [far])
+	# In view only as the walk begins, before the crowd has had a step, where a body's velocity is
+	# its pace whether or not it moves.
+	var before := await _crowd_play(t, context, _goers(Vector2.RIGHT), [FAR, FAR, FAR], NEAR)
+	t.check(before.status == [1] and str(before.said).contains("ever came into the picture"),
+			"the first look, before anything has moved, is not counted: %s" % [before])
 	# In view for the middle of the play only: not at its first tick and not at the one it is
 	# answered on.
 	var passing := await _crowd_play(t, context, _goers(Vector2.RIGHT), [FAR, NEAR, FAR])
@@ -1031,10 +1041,11 @@ func _goers(velocity: Vector2) -> Array[Goer]:
 	return goers
 
 ## A scripted scene of one second asked for two walkers and a car, its crowd `goers`, each put
-## `stages[i]` px east of her for the i-th third of the play. The exit statuses it ended with and
-## what its manifest says it met.
+## `stages[i]` px east of her for the i-th third of the play, and `first_look` px east (where
+## `stages[0]` is, when none is given) as the walk begins. The exit statuses it ended with and what
+## its manifest says it met.
 func _crowd_play(t: TestRunner, context: CityMap, goers: Array[Goer],
-		stages: Array[float]) -> Dictionary:
+		stages: Array[float], first_look := INF) -> Dictionary:
 	var own_run := RunState.new()
 	own_run.start_run(4242)
 	own_run.header().set_day(3)
@@ -1068,7 +1079,8 @@ func _crowd_play(t: TestRunner, context: CityMap, goers: Array[Goer],
 	var said := ""
 	if errors.is_empty():
 		for index in goers.size():
-			goers[index].position = her + Vector2(stages[0], 16.0 * index)
+			var at := stages[0] if is_inf(first_look) else first_look
+			goers[index].position = her + Vector2(at, 16.0 * index)
 		runtime.begin()
 		var third := Engine.physics_ticks_per_second / 3
 		for stage in stages.size():
@@ -1087,8 +1099,6 @@ func _crowd_play(t: TestRunner, context: CityMap, goers: Array[Goer],
 	made.free_all()
 	return {"status": ended, "said": said}
 
-## What a watch of two walkers and a car says of walkers when none ever moved in the picture.
-const MET_NOBODY := "2 walkers asked and never that many, the most at once none"
 ## Where a `Goer` is put for a part of a crowd play: inside the picture at her camera's zoom of 1,
 ## and far outside it.
 const NEAR := 96.0

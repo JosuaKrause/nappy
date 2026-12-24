@@ -220,13 +220,16 @@ a recipe (`tools/scene-draft.sh`, "The task scenes" below).
 
 **The crowd is met within the play, never on a named tick.** Where the camera, her pace or a car's
 wait puts somebody at any one moment is not what a scene holds, so the runtime counts who moves in
-the picture on every tick and answers on the last one. The walkers asked for must be there at once,
-and so must the cars, but the walkers' tick need not be the cars'. It fails for a scene with no
-crowd, one whose crowd stands still, one whose crowd never comes into the picture and one that
-never has the asked number of a kind there at once. Its record in the manifest is `crowd`:
-`ticks_watched`; under `walkers` and `cars` each `asked`, `ticks` (on how many that number moved at
-once), `first_tick` of them, `most` on one tick and `most_tick`; and `said`, the same in one
-sentence. A capture, which stops at its moment, ends before the answer and records none.
+the picture on every tick of the walk, from the first the crowd has stepped, and answers on the last
+one. The walkers asked for must be there at once, and so must the cars, but the walkers' tick need
+not be the cars'. It fails for a scene with no crowd, one whose crowd stands still, one whose crowd
+never comes into the picture and one that never has the asked number of a kind there at once. Its
+record in the manifest is `crowd`: `ticks_watched`; under `walkers` and `cars` each `asked`, `ticks`
+(on how many that number moved at once), `first_tick` of them, `most` on one tick, `most_tick`,
+`held` (the most the crowd held) and `shown` (the most in the picture, moving or not); and `said`,
+the same in one sentence, which tells a crowd that held none from one that never came into the
+picture and from one that only stood there. A capture, which stops at its moment, ends before the
+answer and records none.
 
 ## The task scenes
 
