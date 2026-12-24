@@ -174,7 +174,7 @@ const MASKED_PURSUER_CATCH := 23.5
 const MAST_BODY := 6.0
 
 ## How far behind the loose dog its slack lead trails on the ground, in px
-## (`LookSpec.trailing()`): what `FigureLook._draw_loose_dog()` draws and everything the row can put
+## (`LookSpec.trailing()`): what `LooseDogLook` draws and everything the row can put
 ## on the screen includes.
 const LOOSE_LEAD_REACH := 26.0
 
@@ -912,7 +912,7 @@ func _homeless_yeller() -> EventDef:
 ##
 ## **Not given a solid body**: a mobile static body wide enough to matter on a two-tile
 ## sidewalk can pin the player against a building, a different game from being priced out of a
-## street. The lead is drawn (`FigureLook._draw_dog_walker`) so the span it owns is visible; he is
+## street. The lead is drawn (`DogWalkerLook`) so the span it owns is visible; he is
 ## bumped into as a walker of the crowd is (`BodySpec.walked_into()`), what keeps her away is the meter,
 ## and it is slower than walking, so it can always be left.
 ##

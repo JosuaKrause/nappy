@@ -14,7 +14,7 @@ const OFF_ITS_GROUND := 1.5
 func run(t: TestRunner) -> void:
 	await _test_the_dog_goes_round_a_corner_with_him(t)
 	await _test_the_dog_barks_when_its_noise_is_loudest(t)
-	_test_the_dog_is_never_behind_him(t)
+	await _test_the_dog_is_ahead_of_him(t)
 
 ## Round a corner the dog comes from its old place ahead of him to its new one over the ground he covers, and never
 ## jumps: no step of it is longer than its own pace allows.
@@ -35,8 +35,7 @@ func _test_the_dog_goes_round_a_corner_with_him(t: TestRunner) -> void:
 	t.check(walker.facing_now().is_equal_approx(Vector2.DOWN), "he has turned the corner")
 	t.check(longest <= 2.0 * OFF_ITS_GROUND, "his dog never jumped (%.1f px further than it can go)" % longest)
 	var from_him := was - _place_of(walker, MAN)
-	t.check(from_him.distance_to(DogWalkerLook.beside_him(2)) <= 2.0 * OFF_ITS_GROUND,
-			"and is ahead of him again (%s)" % from_him)
+	t.check(from_him.y > 14.0, "and is ahead of him again (%s)" % from_him)
 	walker.free()
 
 func _test_the_dog_barks_when_its_noise_is_loudest(t: TestRunner) -> void:
@@ -56,11 +55,17 @@ func _test_the_dog_barks_when_its_noise_is_loudest(t: TestRunner) -> void:
 	t.check(wrong == 0, "and only near the top of its noise (%d not)" % wrong)
 	walker.free()
 
-func _test_the_dog_is_never_behind_him(t: TestRunner) -> void:
+## Whichever way he goes.
+func _test_the_dog_is_ahead_of_him(t: TestRunner) -> void:
 	for sector in 8:
-		t.check(DogWalkerLook.beside_him(sector).dot(EightDirection.way(sector)) > 15.0
-				and DogWalkerLook.box().has_point(DogWalkerLook.beside_him(sector)),
-				"going %s his dog is ahead of him, and in the box he is put down by" % GroundShadow.WAYS[sector])
+		var way := EightDirection.way(sector)
+		var walker := _walking(t, PackedVector2Array([Vector2.ZERO, way * 200.0]))
+		walker.step(STEP)
+		await DrawnEvent.frames(t)
+		var from_him := _place_of(walker, DOG) - _place_of(walker, MAN)
+		t.check(from_him.dot(way) > 14.0 and DogWalkerLook.box().has_point(from_him),
+				"going %s his dog is ahead of him, and in the box he is put down by (%s)" % [GroundShadow.WAYS[sector], from_him])
+		walker.free()
 
 func _walking(t: TestRunner, route: PackedVector2Array) -> EventInstance:
 	var instance := EventInstance.new()

@@ -30,7 +30,7 @@ var _dogs_sector := 0
 var _his_ground := INF
 
 ## Where his dog walks from him while he goes the way of `sector`.
-static func beside_him(sector: int) -> Vector2:
+static func _beside_him(sector: int) -> Vector2:
 	var way := EightDirection.way(sector)
 	return way * AHEAD * ModelledFigure.ground_seen(sector) + Vector2(-way.y, way.x) * ASIDE[sector]
 
@@ -41,7 +41,7 @@ static func box() -> Rect2:
 	var its := dog.box().merge(dog.shadow_box())
 	var whole := Rect2()
 	for sector in ASIDE.size():
-		whole = whole.merge(Rect2(its.position + beside_him(sector), its.size))
+		whole = whole.merge(Rect2(its.position + _beside_him(sector), its.size))
 	return whole
 
 ## Overrides EventLook._front_box.
@@ -79,7 +79,7 @@ func _draw_the_leash(canvas: CanvasItem, ground: float) -> void:
 ## Takes the dog to where it is once he has covered `ground`: along with him, and where he has turned, round to its
 ## place ahead of him. A second ask for the same ground changes nothing, so his rim shows what he does.
 func _bring_the_dog_along(ground: float) -> void:
-	var its_place := beside_him(_view_sector)
+	var its_place := _beside_him(_view_sector)
 	if _his_ground == INF:
 		_dog_at = its_place
 		_dogs_sector = _view_sector

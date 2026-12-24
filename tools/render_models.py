@@ -174,6 +174,24 @@ def _figure(name: str, holds: str, folder: str) -> Family:
     )
 
 
+DOGS = "curly-walrus-the-dogs-and-the-dog-walker-2026-12-24"
+
+
+def _dog(name: str, holds: str) -> Family:
+    """The man who walks his dog, or one of the three dogs: one script renders all four on one canvas, and one cuts them to
+    the game's."""
+    return Family(
+        name,
+        holds,
+        (
+            Blender(_record(DOGS, "render.py"), _out("dogs")),
+            Python(_record(DOGS, "pack.py"), ("--from", "{work}/dogs", "--game", "{work}/dogs-cut")),
+        ),
+        (Take(f"dogs-cut/{name}/*.png", name), Take(f"dogs-cut/long-shadows/{name}_*.png", "long-shadows")),
+        (f"{name}/*.png", f"long-shadows/{name}_*.png"),
+    )
+
+
 WHEELS = _record("busy-koala-wheels-with-spokes-2026-12-14", "wheels.py")
 # Every modelled vehicle at 1.9 times the size it was made at, its real size beside people.
 CROWD_CARS = _record("art-real-size-moving-vehicles-2026-12-15", "render.py")
@@ -681,6 +699,11 @@ FAMILIES: tuple[Family, ...] = (
         ),
         ("sweeper/*.png", "leaves/*.png", "long-shadows/sweeper_*.png", "long-shadows/leaves_*.png"),
     ),
+    # One script makes all four.
+    _dog("dog-walker", "the man who walks his dog, and the long shadows"),
+    _dog("walked-dog", "the dog he walks, and the long shadows"),
+    _dog("loose-dog", "the dog that runs loose, dragging its leash, and the long shadows"),
+    _dog("charging-dog", "the dog that comes at her, and the long shadows"),
     _parent("mother", "the mother pushing the stroller"),
     _parent("father", "the father pushing the stroller"),
     _parent("stroller", "the stroller alone"),

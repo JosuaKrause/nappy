@@ -140,7 +140,7 @@ const EIGHT_VIEW_BY_SECTOR: Array[String] = [
 ]
 
 ## The neighbor, the passer-by's own body in work clothes (`docs/GRAPHICS.md`, the neighbor): the
-## same five views and the same feet-passing frames, so the gait is the dog walker's own.
+## same five views and the same feet-passing frames.
 const NEIGHBOR_BY_VIEW := {
 	"front": "events/neighbor_front",
 	"back": "events/neighbor_back",
@@ -148,6 +148,9 @@ const NEIGHBOR_BY_VIEW := {
 	"front_diagonal": "events/neighbor_front_diagonal",
 	"back_diagonal": "events/neighbor_back_diagonal",
 }
+## His feet passing, the rule every second frame of a figure on two legs follows: cardinal and side views lift the coat and
+## head one pixel and cross the legs and shoes, the two diagonals leave everything but the legs untouched. See
+## `EventLook.gait_is_stepping()`.
 const NEIGHBOR_BY_VIEW_B := {
 	"front": "events/neighbor_front_b",
 	"back": "events/neighbor_back_b",
@@ -234,7 +237,7 @@ const PROTESTER_BY_VIEW := {
 	"front_diagonal": "events/protester_front_diagonal",
 	"back_diagonal": "events/protester_back_diagonal",
 }
-## The plain rank's own stride — see `PERSON_BY_VIEW_B` for the rule. The eight
+## The plain rank's own stride — see `NEIGHBOR_BY_VIEW_B` for the rule. The eight
 ## `protester_point_*` poses stay single; `RankLook._draw_protest()` only reaches this table when
 ## `protester_texture()` answers its own `PROTESTER` sentinel.
 const PROTESTER_BY_VIEW_B := {
@@ -369,7 +372,7 @@ const CHATTING_MOTHER_WALKING_BY_VIEW := {
 	"front_diagonal": "events/chatting_mother_walking_front_diagonal",
 	"back_diagonal": "events/chatting_mother_walking_back_diagonal",
 }
-## The pacing walk's own stride — see `PERSON_BY_VIEW_B`. The talking posture stays single: she is
+## The pacing walk's own stride — see `NEIGHBOR_BY_VIEW_B`. The talking posture stays single: she is
 ## frozen for the whole of a conversation, `is_chatting()`'s own meaning.
 const CHATTING_MOTHER_WALKING_BY_VIEW_B := {
 	"front": "events/chatting_mother_walking_front_b",
@@ -422,7 +425,7 @@ const CAT_RUNNING_BY_VIEW := {
 	"front_diagonal": "events/cat_running_front_diagonal",
 	"back_diagonal": "events/cat_running_back_diagonal",
 }
-## The dash's own stride. Unlike the humanoid families (`PERSON_BY_VIEW_B`), a quadruped's low
+## The dash's own stride. Unlike the humanoid families (`NEIGHBOR_BY_VIEW_B`), a quadruped's low
 ## silhouette has no coat or head to lift, so every view here only shifts the leg marks — the
 ## distance-driven bob (`EventLook.current_bob()`) still supplies the vertical motion cue. The
 ## crouched posture stays single: it is the telegraph, held still.

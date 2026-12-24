@@ -1083,6 +1083,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/shouter/    the man who shouts, his round of two walks, rendered from a Blender model
   illustrated/sweeper/    the man with the leaf blower, and
   illustrated/leaves/     the leaves ahead of him and what flies over them, rendered from Blender models
+  illustrated/dog-walker/, walked-dog/, loose-dog/, charging-dog/  the man who walks a dog and the three dogs, rendered from Blender models
   illustrated/robber/     the robber in every pose, rendered from a Blender model
   illustrated/guard/      the guard in every pose, rendered from a Blender model
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
