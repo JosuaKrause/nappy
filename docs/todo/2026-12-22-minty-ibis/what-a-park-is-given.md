@@ -15,3 +15,5 @@
 **Waits for:** nothing for what the layout takes. What stands in a middle or a corner comes with [benches-trees-and-people.md](benches-trees-and-people.md) and [a-pond-in-some-parks.md](a-pond-in-some-parks.md); a hedged kind waits for the hedges (the entry feathery-hawk).
 
 **Shown to the player:** each kind of park captured from the game, with her in it.
+
+**The large playground is 8 by 6 tiles**, in place of the 7 by 4 above: of the layout shown at that size, with three children in the sandbox, the player said "looks good" (inbox #2752 in calm-gecko). What they said of its floor and its sandbox is in the entry curly-walrus (its item on the playground).

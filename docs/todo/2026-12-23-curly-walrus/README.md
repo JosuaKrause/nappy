@@ -2,7 +2,7 @@ priority: now
 
 # curly-walrus — Everything in the game gets a model, what still has the old graphics first · filed 2026-12-23
 
-**The player's words** (the playtest file is `docs/playtests/2026-12-23-amber-marten.md`), direct quotes, in the order said:
+**The player's words** (the playtest files are `docs/playtests/2026-12-23-amber-marten.md` and `docs/playtests/2026-12-23-calm-gecko.md`), direct quotes, in the order said:
 
 - Of what comes first: "it's nice to get some variation there but a lot of elements in the game have still the old graphics -- maybe let's focus on converting those first before going horizontal. for example the playground is still a super primitive drawing" (inbox #2736 in amber-marten).
 - Of what shuts a sidewalk: "so for new things to convert almost all of the stree blockers (market stall, restaurant, dumpster, etc.) that come up in the tutorial don't read as blocking the sidewalk. we need to properly model them and size them like we did with the van and construction" (inbox #2736 in amber-marten).
@@ -12,20 +12,24 @@ priority: now
 - Of the escape: "I think you forgot the whole escape in your list of things to model" · "the hallway, stairs, lobby, and basement use models" · "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten).
 - Of road construction: "road construction can be randomly with and without crew" (inbox #2736 in amber-marten).
 - Of what is modelled already: "let's the what is modeled in the game, like the vans and sewer, cable, electricity crews" (inbox #2736 in amber-marten).
+- Of the order below, asked whether it is right and told that without a word it is followed: "oh New: everything that still has the old graphics was a question? I thought it was informative. go ahead" (inbox #2752 in calm-gecko).
+- Of whatever stands on a sidewalk, said of the dug-up sidewalk on the lower one: "this is a general rule. use the full sidewalk and include the part under the roof in the measurement" (inbox #2752 in calm-gecko).
+- Of the flat pictures: "so, the flat graphics like symbols etc we said we don't need models but can you take another look at them later -- might be able to get something better looking" (inbox #2752 in calm-gecko).
 
 **Read as** (the assistant's reading, not the player's words):
 
 - What is still drawn the old way is replaced by its model before further variants of things that have one (more crews, more kinds) are made.
-- Everything that stands, lies, walks or drives in the game's world, the ground and the house from inside included, is rendered from a Blender model. Four things stay as they are: the signs on the screen (over her and the baby, the thought bubble, the danger badges at the edge), the buttons, meters and title, the chalk marks and sprayed signs, and the pelican on the bicycle.
+- Everything that stands, lies, walks or drives in the game's world, the ground and the house from inside included, is rendered from a Blender model. Four things keep no model: the signs on the screen (over her and the baby, the thought bubble, the danger badges at the edge), the buttons, meters and title, the chalk marks and sprayed signs, and the pelican on the bicycle. The first three get another look later at whether they can be drawn better (the entry breezy-puffin); the pelican stays as it is.
 - What shuts a sidewalk comes first, those of the tutorial before the rest, modelled and sized to the sidewalk so that one sees at a glance that nobody gets past.
 - Road construction has a crew at some sites and none at others, picked at random.
 - The yellow on the curb stays for now. Once what shuts a sidewalk reads as shut, whether the yellow is still needed is asked again; it is not a plan to take it out.
 - "let's the what is modeled in the game" has a word missing: put what is modelled already into the game first, like the vans at real size and the three crews of the repair van.
+- For every step of this entry that puts something on a sidewalk: on the lower sidewalk of a street running across it is as deep as on the upper one. The sidewalk is measured whole, with the strip that the building's roof hides, and the thing goes on under the roof, which covers its near part. Nothing is made shorter to end at the roof's edge.
 - The hallway, the stairs, the lobby and the basement of the escape are modelled properly, as real rooms and stairs. The earlier instructions about single pixels of their drawings no longer bind how they look; what the rooms do in play stays.
 
 **The list** of what still has the old graphics, with its pictures, what is modelled already and which entry plans what, is `docs/evidence/what-still-has-the-old-graphics-2026-12-23/README.md`.
 
-**The order** is the one the player was shown on the page of pictures (#2231), one item a step. What shuts a sidewalk first is their word; that the playground comes second, and every place from step 2 on, is the assistant's proposal, open to their change.
+**The order** is the one the player was shown on the page of pictures (#2231), one item a step, and they said of it "go ahead" (inbox #2752 in calm-gecko). **Read as** (the assistant's reading): the order stands as shown, the playground second.
 
 **Where a step's work is planned in another entry it is built there and not filed twice**: the item names the entry, holds what that entry does not, and is deleted when its step is in the game.
 
