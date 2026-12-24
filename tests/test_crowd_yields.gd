@@ -379,6 +379,9 @@ func _test_a_long_vehicle_moves_nobody_it_does_not_touch(t: TestRunner) -> void:
 	pass_over.gather()
 	t.close_to(pass_over.edge_ahead(at - Vector2(200.0, 0.0), Vector2.RIGHT, half.y, half.y, 300.0, 0.0), 200.0 - half.x,
 			"one that has stood since it was made is there for the queue behind it", 0.5)
+	t.check(pass_over.edge_ahead(at + Vector2(10.0, 0.0), Vector2.RIGHT, half.y, half.y, 300.0, 0.0) == INF
+			and pass_over.room_ahead(at + Vector2(10.0, 0.0), Vector2.RIGHT, half) == INF,
+			"and holds nobody it came into the world on who is before its middle, for whom it waits")
 	truck.place(at + Vector2.RIGHT * 6.0)
 	pass_over.gather()
 	at += Vector2.RIGHT * 6.0

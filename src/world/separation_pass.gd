@@ -232,7 +232,7 @@ func edge_ahead(at: Vector2, forward: Vector2, half_width: float, widest: float,
 			continue
 		var offset := keeper.at - at
 		var along := offset.dot(forward)
-		if along <= 0.0 or along - keeper.radius > reach:
+		if along <= 0.0 or along - keeper.radius > reach or keeper.has_its_middle_behind(at, forward, half_width):
 			continue
 		var width := half_width + minf(keeper.radius, widest)
 		var lateral := offset.dot(side)
@@ -263,7 +263,7 @@ func room_ahead(at: Vector2, forward: Vector2, half: Vector2) -> float:
 	for keeper in _for_cars:
 		var offset := keeper.at - at
 		var along := offset.dot(forward)
-		if along <= 0.0:
+		if along <= 0.0 or keeper.has_its_middle_behind(at, forward, half.y):
 			continue
 		var lateral := absf(offset.dot(side))
 		if lateral >= half.y + minf(keeper.radius, half.y):
@@ -284,6 +284,14 @@ class Keeper extends RefCounted:
 	## How far it moved between the last two gatherings, one tick apart in the game: its heading and
 	## its speed per tick.
 	var step := Vector2.ZERO
+	## Whether it is the front part of a vehicle whose middle is behind `at`, on the line driven along `forward`, `half_width`
+	## to each side: a car a long vehicle came into the world on drives out before it, and that one waits for it to.
+	func has_its_middle_behind(from: Vector2, forward: Vector2, half_width: float) -> bool:
+		if move.body_places().size() < 2:
+			return false
+		var middle := at - move.body_places()[_which] - from
+		return middle.dot(forward) <= 0.0 and absf(middle.dot(forward.orthogonal())) < half_width
+
 	## How many gatherings in a row it has stood still, or `NEVER_MOVED` while it has not moved since
 	## this pass first saw it.
 	var ticks_still := NEVER_MOVED
