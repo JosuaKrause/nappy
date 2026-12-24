@@ -1,0 +1,73 @@
+"""Puts the captures of `shots.gd` together into the pictures and clips of this record.
+
+    uv run python sheets.py --shots DIR --out DIR stills|clips
+"""
+
+import argparse
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[3]
+PAGE, INK = (38, 36, 42), (236, 232, 224)
+PLACES = {
+    "across-upper": "street across, she is on the upper sidewalk",
+    "across-lower": "street across, she is on the lower sidewalk",
+    "up": "street up, she comes from below",
+    "up-from-above": "street up, she comes from above",
+}
+LETTERS = {"water_main_a": "Water main A", "water_main_b": "Water main B"}
+# What of a capture is kept, from its left and its upper edge: the thing and her before it, in the screen's own pixels.
+CUTS = {"across-upper": (560, 0, 1280, 720), "across-lower": (560, 0, 1280, 720), "up": (290, 0, 1010, 720), "up-from-above": (290, 0, 1010, 720)}
+
+
+def font(size):
+    found = sorted((ROOT / "assets").rglob("*.ttf"))
+    return ImageFont.truetype(str(found[0]), size) if found else ImageFont.load_default(size)
+
+
+def stills(shots, out):
+    """For each design and each way a street runs, her on the one side of it and on the other."""
+    gap, head = 10, 28
+    for thing, letter in LETTERS.items():
+        for way in ("across", "up"):
+            places = [place for place in PLACES if place.startswith(way) and (shots / f"{thing}-{place}.png").exists()]
+            if not places:
+                continue
+            cuts = [Image.open(shots / f"{thing}-{place}.png").convert("RGB").crop(CUTS[place]) for place in places]
+            sheet = Image.new("RGB", (sum(cut.width + gap for cut in cuts) - gap, cuts[0].height + head), PAGE)
+            draw, x = ImageDraw.Draw(sheet), 0
+            for place, cut in zip(places, cuts, strict=True):
+                draw.text((x + 6, 5), f"{letter}: {PLACES[place]}", INK, font(16))
+                sheet.paste(cut, (x, head))
+                x += cut.width + gap
+            sheet.save(out / f"{letter.lower().replace(' ', '-')}-street-{way}.webp", quality=92, method=6)
+
+
+def clips(shots, out, quality=60):
+    """The water as it moves, every picture 50 ms, as large as on the screen."""
+    for thing, letter in LETTERS.items():
+        for place, box in CUTS.items():
+            names = sorted(shots.glob(f"{thing}-{place}-0*.png"))
+            frames = [Image.open(path).convert("RGB").crop(box) for path in names]
+            if not frames:
+                continue
+            path = out / f"{letter.lower().replace(' ', '-')}-moving-{place}.webp"
+            for q in range(quality, 9, -8):
+                frames[0].save(path, save_all=True, append_images=frames[1:], duration=50, loop=0, quality=q, method=6)
+                if path.stat().st_size < 1_000_000:
+                    break
+            print(path.name, len(frames), "pictures", path.stat().st_size, "bytes, quality", q)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("what", choices=("stills", "clips"))
+    parser.add_argument("--shots", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    options = parser.parse_args()
+    {"stills": stills, "clips": clips}[options.what](options.shots, options.out)
+
+
+if __name__ == "__main__":
+    main()
