@@ -31,3 +31,18 @@ The first four together, then the last two, by the engine's own count of time in
 - **Which junction a car or a walker comes to** (323 / under 50): kept for as long as he is on the same tile.
 - **Small calls on the way of every walker** (a car's arc asked of somebody with no turn, the figures near him where there are none).
 
+**With the power out**, on a busier machine (load 8 to 10), the middle before the rule / with it / now: day 1 of city 90210, two rounds, 8.1 to 12.2 / 9.8 to 11.0 / 7.3 to 8.5; day 14 of both cities 4.2 to 5.3 / 4.3 to 5.3 / 3.5 to 4.7. One earlier round of day 1 there read 10.0 to 11.6 for now, every part of the tick dearer alike, what is refreshed at its start included, which this work does not touch: the machine, so it was run again.
+
+**On day 9**, by day, 120 s a corner, load 8 to 9: 2.6 to 2.8 with the rule and 2.2 to 2.5 now.
+
+**The same play.** Everybody's place and speed, tick by tick, are the same with the rule as it was and now, at every corner run: both cities, three corners each, 60 s a corner on day 1 by day and with the power out and on day 14 with it out, and 120 s on day 9, whose crowd queues at huts and gates. So nobody is driven through who was not, and no wait is another.
+
+## A turn that is no turn
+
+"Vector2 cannot be normalized, the elements must be finite", four times in a run of CI: the half turn in the street, laid for a car that stands on the exact middle of its road. Its circle goes round that middle, so it had no radius, and every place on it was no number. Such a turn is refused before its ground is looked at (`CarTurn.has_a_circle()`); the car steers on toward its lane and asks again. That the car stood there is read off the turn's own sums, since that is the one case with no radius; the car of that run was not looked up.
+
+## Left
+
+- The cars asked of her (`WayPastHer`) are the dearest thing beside the steps, 0.3 to 0.9 ms, and were before the rule. Not touched: it is what keeps her from being struck.
+- Told of every change instead of comparing: the lists of cars and walkers stay right for a suite that adds somebody to the crowd directly.
+- No windowed frame was taken; the figures are of the tick alone.
