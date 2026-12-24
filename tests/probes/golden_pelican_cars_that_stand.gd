@@ -12,6 +12,7 @@ extends "res://tests/probes/m152_car_jumps.gd"
 const LONG := 20.0
 const STEP_OF := 1.0 / 30.0
 
+## Overrides m152_car_jumps.run.
 func run(t: TestRunner) -> void:
 	var said := OS.get_environment("SEEDS")
 	var most := OS.get_environment("PLACES").to_int() if OS.has_environment("PLACES") else 8
@@ -25,7 +26,7 @@ func run(t: TestRunner) -> void:
 		for day: int in [11, 13]:
 			_begin(city, map, city_seed, day)
 			for vertical: bool in [true, false]:
-				for place: Vector2 in ([Vector2(176, 4976)] if day == 11 else [Vector2(784, 4352)]) if OS.has_environment("ONLY") else _shut_past_a_junction(map, vertical).slice(0, most):
+				for place: Vector2 in _shut_past_a_junction(map, vertical).slice(0, most):
 					var found := _look_at(city, city_seed, day, place)
 					all[0] += 1
 					for i in 3:

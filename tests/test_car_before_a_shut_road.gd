@@ -21,6 +21,11 @@ func run(t: TestRunner) -> void:
 		for spare: float in [2.0, 20.0, 45.0, 70.0]:
 			_check_they_come_away(t, _one_stands_before_it(t, vertical, spare), "%s, a car that stands %.0f px further from what shuts it than its half turn needs"
 					% [street, spare])
+		for row: Array in [[-10.0, false], [120.0, true]]:
+			var spare: float = row[0]
+			var car := _one_before_it(t, vertical, spare)
+			t.check(car.lane().strategy().can_go_on_from_here() == row[1], "%s, %.0f px further from what shuts it than a half turn needs: a car may%s be put down there"
+					% [street, spare, "" if row[1] else " not"])
 	give_up_the_crowd()
 
 class Went extends RefCounted:
@@ -59,8 +64,13 @@ func _two_come_to_it(t: TestRunner, vertical: bool, turns: bool, rows: int) -> W
 					CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, 1.0))), CarTurn.world(vertical, 1.0, 0.0)))
 	return _watched(crowd, cars, street, crossing.end_px(4))
 
-## A car stands in mid-block with `spare` px more road before it than its half turn there takes.
 func _one_stands_before_it(t: TestRunner, vertical: bool, spare: float) -> Went:
+	var car := _one_before_it(t, vertical, spare)
+	var lattice := Lattices.the_players_streets()
+	return _watched(_crowd, [car] as Array[CrowdAgent], lattice.streets(vertical), lattice.cross_streets(vertical).end_px(4))
+
+## A car stands in mid-block with `spare` px more road before it than its half turn there takes.
+func _one_before_it(t: TestRunner, vertical: bool, spare: float) -> CrowdAgent:
 	var lattice := Lattices.the_players_streets()
 	var street := lattice.streets(vertical)
 	var map := StreetMap.full(5, [] as Array[Vector4i], lattice)
@@ -73,7 +83,7 @@ func _one_stands_before_it(t: TestRunner, vertical: bool, spare: float) -> Went:
 	var car := a_car_at(crowd, CarTurn.world(vertical, (shut.y if vertical else shut.x) - needs - spare,
 			CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, 1.0))), CarTurn.world(vertical, 1.0, 0.0))
 	car.crashed_into()
-	return _watched(crowd, [car] as Array[CrowdAgent], street, past)
+	return car
 
 func _shut_the_road(map: CityMap, vertical: bool, at: float) -> void:
 	var street := map.lattice().streets(vertical)

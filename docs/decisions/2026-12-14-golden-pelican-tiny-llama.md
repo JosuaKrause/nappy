@@ -39,7 +39,7 @@ Cars drive as fast or a little faster (on the main road on day 2 a mean of 65 px
 - Tried first and rejected: the car came over toward the middle before the turn, for which it needs 56 px of road more. Where the day shuts a street running up just past a junction it had not got them, and stood there for good with the street behind it, in 5 of 18 such places on days 11 and 13 (the delta review). Reversing in two parts was not built: the traffic has no reverse gear.
 - No car is put down where a road shut close before it leaves it no room to turn round, in the morning or coming in, while there is another place.
 
-@@COUNT@@
+**Counted** (`tests/probes/golden_pelican_cars_that_stand.gd`), six cities on days 11 and 13, 192 places where a lane is shut within five tiles past a junction, a minute at each: no car stood longer than 20 seconds with nothing in front of it. At one of the 192 places cars turned their heading round where they stood, 13 times, since the lane back was taken by cars that waited at the junction; in the two of these cities main was watched in, it did so 33 times at 64 places, where these cars did 13 times.
 
 **Found with it:** at a junction where the street a car comes by ends, as at the city's edge, the real car's nose came 3 px over the sidewalk ahead in the turn over the far lane, so that turn was refused and the car turned round over the sidewalk instead. It ends that turn nearer the middle of the road it joins now, and no turn is let over a curb any more.
 
