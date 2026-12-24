@@ -26,13 +26,15 @@ func _test_the_pieces_cover_the_body(t: TestRunner, id: String, street_runs_up: 
 	var meets := true
 	var on_its_own_part := true
 	var road := 0
+	var signed := false
 	for laid in RoadblockPieces.on(stance):
 		meets = meets and is_equal_approx(laid.along() - laid.length() * 0.5, at)
 		at = laid.along() + laid.length() * 0.5
 		var into := street.into_px((middle.x if street_runs_up else middle.y) + laid.along())
 		match laid.piece():
-			BarrierKit.Piece.ROAD:
+			BarrierKit.Piece.ROAD, BarrierKit.Piece.ROAD_OPEN:
 				road += 1
+				signed = laid.piece() == BarrierKit.Piece.ROAD
 				on_its_own_part = on_its_own_part and is_equal_approx(into, street.width_px() * 0.5)
 			BarrierKit.Piece.SIDEWALK:
 				on_its_own_part = on_its_own_part and into < street.sidewalk_px()
@@ -41,6 +43,8 @@ func _test_the_pieces_cover_the_body(t: TestRunner, id: String, street_runs_up: 
 	t.check(meets and is_equal_approx(at, to), "%s: the pieces lie end to end from one end of its body to the other (%.0f of %.0f..%.0f)"
 			% [what, at, from, to])
 	t.check(road == 1 and on_its_own_part, "%s: one lies on the road and the others each on its own sidewalk" % what)
+	t.check(signed == (id == "closing_roadblock"),
+			"%s: the sign of a shut street stands where the whole street is shut and nowhere else" % what)
 
 ## The middle of the tile of a street's road beside its upper or left curb, or beside the far one, away from every crossing:
 ## where a roadblock is placed.

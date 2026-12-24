@@ -12,13 +12,29 @@ func run(t: TestRunner) -> void:
 	for street_runs_up: bool in [false, true]:
 		await _test_the_arm_goes_up_and_down_by_its_pictures(t, street_runs_up)
 		await _test_a_boom_found_raised_is_raised(t, street_runs_up)
+	await _test_its_lamps_go_out_with_the_power(t)
 	await _test_its_upper_curb_sorts_behind_the_road_and_its_lower_one_before_it(t)
 
-func _boom(t: TestRunner, street_runs_up: bool, gate: GateState, atlas: AtlasLibrary) -> EventInstance:
+func _test_its_lamps_go_out_with_the_power(t: TestRunner) -> void:
+	var atlas := _atlas()
+	var surroundings := EventSurroundings.new()
+	var boom := _boom(t, true, GateState.new(DrawnEvent.AT), atlas, surroundings)
+	await DrawnEvent.frames(t)
+	surroundings.switch_power(false)
+	boom.step(STEP)
+	await DrawnEvent.frames(t)
+	var shown: Array = DrawnEvent.shown(boom).map(func(entry: Dictionary) -> String: return entry["picture"])
+	t.check(BarrierKit.boom(true, 0, false).picture() in shown and BarrierKit.boom(true, 0).picture() not in shown,
+			"with the city's power off the boom is drawn with its lamps out (%s)" % [shown])
+	boom.free()
+	atlas.release(BarrierKit.PAGE)
+
+func _boom(t: TestRunner, street_runs_up: bool, gate: GateState, atlas: AtlasLibrary,
+		surroundings := EventSurroundings.new()) -> EventInstance:
 	var instance := EventInstance.new()
 	instance.setup(Shipped.rows().by_id("checkpoint_gate"), DrawnEvent.AT, PackedVector2Array(),
 			Vector2.DOWN if street_runs_up else Vector2.RIGHT,
-			EventSurroundings.new().reading(Shipped.rows()).on(WorldMap.open_ground()).drawn_from(atlas) \
+			surroundings.reading(Shipped.rows()).on(WorldMap.open_ground()).drawn_from(atlas) \
 				.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new(atlas))), gate)
 	t.add_child(instance)
 	return instance

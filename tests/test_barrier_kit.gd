@@ -39,7 +39,7 @@ func _test_every_piece_is_there_for_both_forces(t: TestRunner) -> void:
 				continue
 			# *(2026-09-25: "only the barrier doesn't actually reach the full width/height is that intentional?")*
 			var street := Lattices.game().streets(runs_up)
-			var length := street.road_px() if piece == BarrierKit.Piece.ROAD else street.sidewalk_px()
+			var length := street.road_px() if piece in [BarrierKit.Piece.ROAD, BarrierKit.Piece.ROAD_OPEN] else street.sidewalk_px()
 			for force: BarrierKit.Force in BarrierKit.Force.values():
 				var its := BarrierKit.piece(force, piece, runs_up)
 				var size := AtlasTable.baked().native_size(StringName(its.picture()))

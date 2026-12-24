@@ -119,6 +119,7 @@ def _out(name: str) -> tuple[str, str]:
     return ("--out", "{work}/" + name)
 
 
+ROADBLOCKS = "curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24"
 SHOUTER_AND_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
 PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
@@ -156,9 +157,12 @@ def _parent(name: str, holds: str) -> Family:
     return Family(name, holds, PARENTS_STEPS, (Take(f"parents/{name}/*.png", name),), (f"{name}/*.png",))
 
 
-def _figure(name: str, holds: str, folder: str) -> Family:
+def _figure(
+    name: str, holds: str, folder: str, also: tuple[Step, ...] = (), takes: tuple[Take, ...] = ()
+) -> Family:
     """The policeman, the guard and the robber: his own script renders pictures and shadows in the game's layout, his
-    walks in 8 pictures, and the later record's puts the game's walks, of 32 with 16 shadows, over those."""
+    walks in 8 pictures, and the later record's puts the game's walks, of 32 with 16 shadows, over those. `also` and
+    `takes` are what a further record adds to him."""
     return Family(
         name,
         holds,
@@ -168,8 +172,9 @@ def _figure(name: str, holds: str, folder: str) -> Family:
                 _record("leafy-stork-men-walk-in-32-2026-12-21", "render.py"),
                 ("--man", name, "--only", "pictures", *_out(name)),
             ),
+            *also,
         ),
-        (Take(f"{name}/{name}/*.png", name), Take(f"{name}/long-shadows/{name}_*.png", "long-shadows")),
+        (Take(f"{name}/{name}/*.png", name), Take(f"{name}/long-shadows/{name}_*.png", "long-shadows"), *takes),
         (f"{name}/*.png", f"long-shadows/{name}_*.png"),
     )
 
@@ -629,7 +634,24 @@ FAMILIES: tuple[Family, ...] = (
         ),
         ("park-benches/*", "long-shadows/bench_*.png"),
     ),
-    _figure("policeman", "the policeman on foot, and his long shadows", "quiet-puffin-policeman-in-game-2026-12-14"),
+    _figure(
+        "policeman",
+        "the policeman on foot, and his long shadows",
+        "quiet-puffin-policeman-in-game-2026-12-14",
+        # The jog he leaves a roadblock at.
+        also=(Blender(_record(ROADBLOCKS, "policeman_jog.py"), _out("policeman-jog")),),
+        takes=(
+            Take("policeman-jog/policeman/jog_*.png", "policeman"),
+            Take("policeman-jog/long-shadows/policeman_jog_*.png", "long-shadows"),
+        ),
+    ),
+    Family(
+        "barrier-kit",
+        "what the police and the army put across a street, and a checkpoint's booths and boom",
+        (Blender(_record(ROADBLOCKS, "render.py"), _out("barrier-kit"), card=True),),
+        (Take("barrier-kit/*.png", "barrier-kit"),),
+        ("barrier-kit/*.png",),
+    ),
     Family(
         "park-things",
         "what stands and lies in a park: hedge, lamp, beds, fountains, statue, playground, trees, pond, gravel",

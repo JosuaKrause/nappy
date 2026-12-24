@@ -2811,6 +2811,10 @@ func let_a_guard_out() -> void:
 func is_its_door_open() -> bool:
 	return _clock - _door_opened_at < BarrierKit.DOOR_OPEN_SECONDS
 
+## Whether the city has power, which its lamps burn on.
+func has_power() -> bool:
+	return _surroundings.has_power()
+
 ## Whether it is a mast that has been reached and silenced (`silence()`): it still stands, with no
 ## arcs and no field.
 func is_silenced() -> bool:

@@ -33,7 +33,7 @@ func _runs_up() -> bool:
 	return EventPictures.gate_runs_north_south(event.facing_now())
 
 func _picture_now() -> BarrierKit.Picture:
-	return BarrierKit.boom(_runs_up(), step())
+	return BarrierKit.boom(_runs_up(), step(), event.has_power())
 
 ## Which of its pictures the arm is in now, 0 lowered.
 func step() -> int:
@@ -47,9 +47,11 @@ func step() -> int:
 		gone = 1 + floori((event.clock() - _moved_at) / BarrierKit.BOOM_STEP_SECONDS)
 	return gone if _up else last - gone
 
+## The arm's step, and whether its lamps are lit.
+##
 ## Overrides EventLook._step_in_key.
 func _step_in_key() -> int:
-	return step()
+	return step() * 2 + (1 if event.has_power() else 0)
 
 ## The upper curb and the lower one, on a street running across.
 ##

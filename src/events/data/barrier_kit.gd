@@ -11,8 +11,9 @@ extends RefCounted
 enum Force { POLICE, ARMY }
 
 ## The parts a roadblock is laid out of (`RoadblockPieces`): the upper or left sidewalk's, the far one's, the road's with
-## its sign, and an alley mouth's.
-enum Piece { SIDEWALK, SIDEWALK_BEYOND, ROAD, ALLEY }
+## its sign, an alley mouth's, and the road's with no sign, for the one that leaves a sidewalk free. *("there are two kinds of
+## roadblocks. one that is open and one that is closing the street", inbox #1491 in silky-lemur.)*
+enum Piece { SIDEWALK, SIDEWALK_BEYOND, ROAD, ALLEY, ROAD_OPEN }
 
 ## The atlas group that holds every picture here and its shadow.
 const PAGE := &"barrier_kit"
@@ -48,6 +49,13 @@ class Picture extends RefCounted:
 	func picture() -> String:
 		return _named
 
+	## The same one with its lamps out, for a city with no power: a booth or a boom, whose shadow is the same.
+	func without_power() -> Picture:
+		var dark := Picture.new("", _middle, _middle_of_the_shadow)
+		dark._named = _named + "_dark"
+		dark._shadow_named = _shadow_named
+		return dark
+
 	func shadow() -> StringName:
 		return StringName(_shadow_named)
 
@@ -64,16 +72,20 @@ static var _pieces: Dictionary[StringName, Picture] = {
 	&"police_sidewalk_up": Picture.new("police_sidewalk_up", Vector2(42.0, 33.0), Vector2(56.0, 9.0)),
 	&"police_sidewalk_beyond_up": Picture.new("police_sidewalk_beyond_up", Vector2(42.0, 33.0), Vector2(56.0, 9.0)),
 	&"police_road_up": Picture.new("police_road_up", Vector2(66.0, 62.0), Vector2(80.0, 19.0)),
+	&"police_road_open_up": Picture.new("police_road_open_up", Vector2(66.0, 33.0), Vector2(80.0, 9.0)),
 	&"police_alley_up": Picture.new("police_alley_up", Vector2(34.0, 33.0), Vector2(48.0, 9.0)),
 	&"police_sidewalk_across": Picture.new("police_sidewalk_across", Vector2(13.0, 59.0), Vector2(24.0, 38.0)),
 	&"police_sidewalk_beyond_across": Picture.new("police_sidewalk_beyond_across", Vector2(13.0, 59.0), Vector2(24.0, 38.0)),
-	&"police_road_across": Picture.new("police_road_across", Vector2(38.0, 79.0), Vector2(71.0, 50.0)),
+	&"police_road_across": Picture.new("police_road_across", Vector2(43.0, 79.0), Vector2(75.0, 50.0)),
+	&"police_road_open_across": Picture.new("police_road_open_across", Vector2(13.0, 71.0), Vector2(24.0, 50.0)),
 	&"police_alley_across": Picture.new("police_alley_across", Vector2(13.0, 55.0), Vector2(24.0, 34.0)),
 	&"army_sidewalk_up": Picture.new("army_sidewalk_up", Vector2(42.0, 42.0), Vector2(64.0, 23.0)),
 	&"army_road_up": Picture.new("army_road_up", Vector2(66.0, 67.0), Vector2(88.0, 23.0)),
+	&"army_road_open_up": Picture.new("army_road_open_up", Vector2(66.0, 41.0), Vector2(88.0, 23.0)),
 	&"army_alley_up": Picture.new("army_alley_up", Vector2(34.0, 41.0), Vector2(56.0, 23.0)),
 	&"army_sidewalk_across": Picture.new("army_sidewalk_across", Vector2(29.0, 73.0), Vector2(34.0, 38.0)),
-	&"army_road_across": Picture.new("army_road_across", Vector2(43.0, 85.0), Vector2(79.0, 50.0)),
+	&"army_road_across": Picture.new("army_road_across", Vector2(46.0, 85.0), Vector2(81.0, 50.0)),
+	&"army_road_open_across": Picture.new("army_road_open_across", Vector2(29.0, 85.0), Vector2(34.0, 50.0)),
 	&"army_alley_across": Picture.new("army_alley_across", Vector2(29.0, 69.0), Vector2(34.0, 34.0)),
 }
 
@@ -130,12 +142,15 @@ static func piece(force: Force, of_it: Piece, runs_up: bool) -> Picture:
 			part = "sidewalk_beyond" if force == Force.POLICE else "sidewalk"
 		Piece.ALLEY:
 			part = "alley"
+		Piece.ROAD_OPEN:
+			part = "road_open"
 	return _pieces[StringName("%s_%s_%s" % [whose, part, "up" if runs_up else "across"])]
 
 
-## The booth on `place`, its door open where it is and shows.
-static func booth(place: SidewalkFilling.Place, open := false) -> Picture:
-	return _booths_open[place] if open and _booths_open.has(place) else _booths[place]
+## The booth on `place`, its door open where it is and shows, its lamps lit where there is power.
+static func booth(place: SidewalkFilling.Place, open := false, powered := true) -> Picture:
+	var its := _booths_open[place] if open and _booths_open.has(place) else _booths[place]
+	return its if powered else its.without_power()
 
 
 ## How many pictures a boom's arm takes from lowered (0) to raised (the last).
@@ -143,10 +158,10 @@ static func boom_steps() -> int:
 	return _booms[true].size()
 
 
-## The boom at `step`, over the road of a street running up the screen where `runs_up`.
-static func boom(runs_up: bool, step: int) -> Picture:
+## The boom at `step`, over the road of a street running up the screen where `runs_up`, its lamps lit where there is power.
+static func boom(runs_up: bool, step: int, powered := true) -> Picture:
 	var its: Picture = _booms[runs_up][step]
-	return its
+	return its if powered else its.without_power()
 
 
 ## Every picture a row drawn as `look` can show, whichever force's it is; empty for a look that is drawn another way.
@@ -157,9 +172,18 @@ static func drawn_as(look: EventDef.Look) -> Array[Picture]:
 			found.assign(_pieces.values())
 		EventDef.Look.CHECKPOINT_HUT:
 			found.assign(_booths.values() + _booths_open.values())
+			found.append_array(_unpowered(found))
 		EventDef.Look.CHECKPOINT_GATE:
 			found.assign(_booms[true] + _booms[false])
+			found.append_array(_unpowered(found))
 	return found
+
+
+static func _unpowered(lit: Array[Picture]) -> Array[Picture]:
+	var dark: Array[Picture] = []
+	for its in lit:
+		dark.append(its.without_power())
+	return dark
 
 
 ## The picture that stands for a row drawn as `look` at any size, in a thought or a badge, for a roadblock of `force`: the

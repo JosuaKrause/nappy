@@ -948,6 +948,10 @@ func silence_mast(mast_id: String) -> bool:
 func silence_all_masts() -> int:
 	return _streaming.silence_all_masts()
 
+## Switches the city's power, which the lamps of its checkpoints burn on: the last night's blackout (`Blackout`).
+func switch_power(on: bool) -> void:
+	world.surroundings().switch_power(on)
+
 ## How many sited events the day is carrying (`EventStreaming.planned_count()`).
 func planned_count() -> int:
 	return _streaming.planned_count()

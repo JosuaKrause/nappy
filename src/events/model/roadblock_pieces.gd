@@ -2,7 +2,7 @@ class_name RoadblockPieces
 extends RefCounted
 ## **Which pieces of the kit a roadblock's body is laid out of, and where** (`on()`): worked out once from how the body
 ## stands (`BodyStance`), so the picture covers the ground the body closes. The one that closes its street is sidewalk, road
-## and sidewalk; the open one its own sidewalk and the road; the wall between two districts the three as bodies of
+## and sidewalk; the open one its own sidewalk and the road with no sign; the wall between two districts the three as bodies of
 ## their own, and an alley mouth's one.
 
 ## One piece, its middle `along()` px down the line it stands on from the body's own middle.
@@ -41,11 +41,11 @@ static func on(stance: BodyStance) -> Array[Laid]:
 			laid.append(Laid.new(BarrierKit.Piece.SIDEWALK_BEYOND, (road + sidewalk) * 0.5, sidewalk))
 		BodySpec.Span.KERB_AND_ROAD:
 			if _stands_beyond_the_middle(stance):
-				laid.append(Laid.new(BarrierKit.Piece.ROAD, -sidewalk * 0.5, road))
+				laid.append(Laid.new(BarrierKit.Piece.ROAD_OPEN, -sidewalk * 0.5, road))
 				laid.append(Laid.new(BarrierKit.Piece.SIDEWALK_BEYOND, road * 0.5, sidewalk))
 			else:
 				laid.append(Laid.new(BarrierKit.Piece.SIDEWALK, -road * 0.5, sidewalk))
-				laid.append(Laid.new(BarrierKit.Piece.ROAD, sidewalk * 0.5, road))
+				laid.append(Laid.new(BarrierKit.Piece.ROAD_OPEN, sidewalk * 0.5, road))
 		BodySpec.Span.ROAD:
 			laid.append(Laid.new(BarrierKit.Piece.ROAD, 0.0, road))
 		_:

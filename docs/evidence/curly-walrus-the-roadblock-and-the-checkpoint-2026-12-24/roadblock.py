@@ -163,6 +163,9 @@ def piece(kind, part, across, lit=False):
         flat(scene, far=900.0)
         on = Frame(scene, (0.0, 0.0, 0.0), -math.pi / 2 if across else 0.0)
         make, sign = (police, police_sign) if kind == "police" else (army, army_sign)
+        if part == "road_open":  # the one she can pass on the far sidewalk says nothing of a shut street
+            make(on, "road")
+            return
         if part == "road" and not across:
             sign(scene, (0.0, 15.0, 0.0) if kind == "police" else (0.0, 13.0, 0.0), 0.0)
         make(on, part, lit) if kind == "police" else make(on, part)
@@ -176,6 +179,6 @@ def piece(kind, part, across, lit=False):
 
 
 THINGS = {f"{kind}_{part}_{'across' if across else 'up'}": piece(kind, part, across)
-          for kind in ("police", "army") for part in SPANS for across in (False, True)
+          for kind in ("police", "army") for part in (*SPANS, "road_open") for across in (False, True)
           if kind == "police" or part != "sidewalk_beyond"}  # fmt: skip
 assert BAG_DARK and PIXEL_UP and STEEL and STEEL_LIGHT

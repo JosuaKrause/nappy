@@ -13,7 +13,8 @@ extends RefCounted
 ## the spawner asks on every roll (`rigging_the_pelican()`). It
 ## hears where she is through a handle on the one `WhereSheIs`, which the manager tells each tick.
 ## The game hands it nothing after the manager is set up but where a protest points, since the
-## resistance that answers is built over the events.
+## resistance that answers is built over the events, the day (`on_day()`) and the city's power
+## (`switch_power()`).
 ##
 ## **Built by chaining**: `EventSurroundings.new().on(map).hearing(where)` and so on, each call
 ## returning the same object. It is the one place each default is stated: what is not handed is
@@ -40,6 +41,7 @@ var _fronts: CityFronts = null
 var _rows: EventCatalogue = null
 var _day := 0
 var _guards_walk_the_city := false
+var _has_power := true
 var _passers_by := PassersBy.new()
 
 # ------------------------------------------------------------------- built with ---
@@ -76,6 +78,14 @@ func day() -> int:
 ## `EventCatalogue.on_foot_on()`).
 func guards_walk_the_city() -> bool:
 	return _guards_walk_the_city
+
+## Switches the city's power, which the lamps of a checkpoint's booths and boom burn on (`EventManager.switch_power()`).
+func switch_power(on: bool) -> void:
+	_has_power = on
+
+## Whether the city has power.
+func has_power() -> bool:
+	return _has_power
 
 ## Where she is (`WhereSheIs`), in place of the one it makes itself: the one its manager tells
 ## once a physics tick. Never null: hand none to keep its own.
@@ -163,6 +173,7 @@ func for_show() -> EventSurroundings:
 	show._draws = _draws
 	show._timing = _timing
 	show._lights = _lights
+	show._has_power = _has_power
 	show._fronts = fronts()
 	show._rows = _rows
 	return show

@@ -1,7 +1,7 @@
 class_name CheckpointLook
 extends EventLook
 ## The booth of a region door with its guard (`BarrierKit.booth()`): its picture for the sidewalk it stands on, the door
-## open while a guard comes out of it. `RegionPlanner` says where it stands and `CheckpointController` holds her at it. The
+## open while a guard comes out of it and its lamps out where the city has no power. `RegionPlanner` says where it stands and `CheckpointController` holds her at it. The
 ## boom between two of them is `BoomLook`'s.
 
 ## The disc under its guard where his long shadow cannot be drawn (`--polygon-shadows`).
@@ -21,7 +21,7 @@ func _draw_its_guard(canvas: CanvasItem, at: Vector2) -> void:
 
 func _picture_now() -> BarrierKit.Picture:
 	var doorway := EventFootprints.hut_doorway(event.world_map(), event.global_position)
-	return BarrierKit.booth(EventFootprints.hut_place(doorway), event.is_its_door_open())
+	return BarrierKit.booth(EventFootprints.hut_place(doorway), event.is_its_door_open(), event.has_power())
 
 ## The booth and the guard posted at it, where `EventInstance.its_guards_feet()` says he stands
 ## (`EventFootprints.hut_guard_beside()`).
@@ -42,11 +42,11 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		return
 	_draw_its_guard(canvas, event.its_guards_feet() - event.global_position)
 
-## Its door open or shut.
+## Its door open or shut, its lamps lit or out.
 ##
 ## Overrides EventLook._step_in_key.
 func _step_in_key() -> int:
-	return 1 if event.is_its_door_open() else 0
+	return (2 if event.is_its_door_open() else 0) + (1 if event.has_power() else 0)
 
 ## What it shows above its ground, from its feet.
 ##

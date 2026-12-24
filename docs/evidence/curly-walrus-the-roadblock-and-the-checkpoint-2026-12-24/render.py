@@ -74,12 +74,16 @@ def main():
         build(scene)
         small, _fine, at, _north = thing_picture(scene, out / "scratch", options.samples)
         save(small, out / f"{name}.png")
-        shade, foot = shadow_picture(scene, out / "scratch")
-        save(shade, out / f"{name}_shadow.png")
+        shadow = {}
+        # A booth with its door open and a thing with its lamps out have the shadow of the plain one.
+        if not name.endswith("_dark") and not (name.startswith("hut") and name.endswith("_open")):
+            shade, foot = shadow_picture(scene, out / "scratch")
+            save(shade, out / f"{name}_shadow.png")
+            shadow = {"shadow": [int(v) for v in foot]}
         points = [p for part, _f in solid(scene) for p in part]
         low = [(x, y) for x, y, z in points if 0.0 <= z < 3.0]
         xs, ys = zip(*low, strict=True)
-        table[name] = {"size": [small.shape[1], small.shape[0]], "foot": [int(v) for v in at], "shadow": [int(v) for v in foot],
+        table[name] = {"size": [small.shape[1], small.shape[0]], "foot": [int(v) for v in at], **shadow,
                        "covers": [round(v, 1) for v in (min(xs), -max(ys) * S, max(xs), -min(ys) * S)],
                        "high": round(max(p[2] for p in points) * C, 1)}  # fmt: skip
         listed.write_text(json.dumps(table, indent=1) + "\n")
