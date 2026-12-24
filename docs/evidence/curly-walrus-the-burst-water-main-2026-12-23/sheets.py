@@ -27,6 +27,7 @@ CUTS = {
     "across-upper": ACROSS, "across-lower": ACROSS, "up": UP, "up-from-above": UP_LEFT,
     "paved-across-upper": ACROSS, "paved-across-lower": ACROSS, "paved-up": PAVED_UP, "paved-up-from-above": PAVED_UP_LEFT,
 }  # fmt: skip
+RIVER = 462  # the row of the screen where the quay's wall begins in the capture beside the shore
 STREETS = {"across": "street-across", "up": "street-up", "paved-across": "pedestrian-street-across", "paved-up": "pedestrian-street-up"}
 
 
@@ -65,6 +66,9 @@ def clips(shots, out, quality=82):
             frames = [Image.open(path).convert("RGB").crop(box) for path in names]
             if not frames:
                 continue
+            if place == "paved-across-lower":  # the river moves at a pace of its own and would jump at the seam: here it stands still
+                for frame in frames[1:]:
+                    frame.paste(frames[0].crop((0, RIVER, frames[0].width, frames[0].height)), (0, RIVER))
             way = street_of(place)
             where = {"across-upper": "-upper-sidewalk", "across-lower": "-lower-sidewalk"}.get(place, place[len(way) :])
             path = out / f"{letter.lower().replace(' ', '-')}-moving-{STREETS[way]}{where}.webp"

@@ -23,7 +23,7 @@ running across the lower sidewalk down to the wall under the roof of the house b
 
 **Limits.** The street, the houses, her and the light are the running game's; the pictures are laid into it by a probe and nothing collides
 with them. Day 1, daylight, seed 4242. The drawn street trees, the cars and the people are taken off the streets for the captures. The
-loops were looked at picture by picture and across their seam, not on a phone. Under the shadow of a house the pictures are as bright as in
+loops were looked at in pictures and compared across their seam, not on a phone. Beside the shore the river stands still in the clip. Under the shadow of a house the pictures are as bright as in
 the open, as every other thing that lies on a sidewalk. A second pass over the water is to follow footage from the player.
 
 ## What it is made from
