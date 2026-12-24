@@ -4,10 +4,8 @@
 
 **What the player gets:** walking any way, the picture moves smoothly so that more of what lies ahead of her is in it.
 
-**First a clip, before anything goes into the game:** two strengths, each beside today's camera, on the same walk at her pace of 1.35 times, with a turn, an about-turn and a stop in it. Proposed, not asked for, and what the clip shows: the lead grows the longer she keeps going one way; when she stands, only the added part goes away, softly, and today's lead stays as it is (the orchestrator's pick, open to the player's overturn).
+**In the game:** the lead grows the longer she keeps going one way, down and up as far as in the clip labelled 80 px that the player was shown (45 px down, 33 px up) and further than its 80 px to the sides. When she stands, only the added part goes away, softly, and today's lead stays as it is (the orchestrator's pick, open to the player's overturn). It holds to what the entry's README names: nobody appears or vanishes in the picture, the warnings and badges keep their notice, there is no jerk at a turn, the day starts with the view still on her, and her sidewalk is not under the thumbs.
 
-**Then in the game:** the strength the player picks, holding to what the entry's README names: nobody appears or vanishes in the picture, the warnings and badges keep their notice, there is no jerk at a turn, the day starts with the view still on her, and her sidewalk is not under the thumbs.
+**The player's words it rests on:** "in general we can let the camera smoothly move so she can see more ahead of her" (inbox #2728 in silver-bunny); "I would scale it differently on each axis 80px looks good vertically. can be proportionally more horizontally" and "let's get it in the game" (inbox #2741 in amber-marten).
 
-**The player's words it rests on:** "in general we can let the camera smoothly move so she can see more ahead of her" (inbox #2728 in silver-bunny).
-
-**What is judged:** the two strengths in the clip, and then the chosen one played, going across, down and up, at a turn and at a stop.
+**What is judged:** the reach played, going across, down and up, at a turn and at a stop, and how much further to the sides is right.

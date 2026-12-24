@@ -1,0 +1,19 @@
+# The whole escape
+
+**Step 11 of the order, a step of its own at the player's word**: "I think you forgot the whole escape in your list of things to model" (inbox #2736 in amber-marten).
+
+**What the player gets:** everything the escape shows is modelled.
+
+- **The parent carrying the baby**, mother and father, from the front, the back, the side and both diagonals.
+- **Hallways and lobby:** walls, the windows and their flash, floor, wall lamps, chandelier, dead elevator, apartment doors and doorways, the entrance door with its barricade, the fallen ceiling.
+- **Stairwell:** stairs, landings, doors, the shaft's wall, and the fire.
+- **Basement:** brick walls, floor, debris, puddles, the rat, the grate and its steam, the mouse, the emergency exit.
+- **Outside:** the craters, the barricades, the collapsed houses, the tunnel and the bridge, with the gunmen of day 13.
+
+**Their words on the rooms**, direct quote: "the hallway, stairs, lobby, and basement use models", and asked what that meant, "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). **Read as** (the assistant's reading): they are modelled as real rooms and stairs. The earlier instructions on single pixels of the drawings, the stairs' above all, no longer bind how they look. What the rooms do in play (where the doors, stairs, windows and lamps are, the ways through, the two hallways of the entry azure-bison) is not touched by these words and stays.
+
+**Planned in part:** the parent carrying the baby is the entry golden-magpie's, and its sixteen ways of turning the entry bouncy-lark's; both are built there. The fallen house front comes with step 4.
+
+**In no other entry:** everything else above. It needs one kit for the house from inside and one for outside, and the parent on the modelled parents' bodies, so it is three pull requests or more.
+
+**Not decided:** an explosion has no picture in the street, only in its badge at the edge of the screen. Whether it gets one to see is a new thing, which the player's words do not ask for.

@@ -869,7 +869,8 @@ func rig_her_route(ids: Array[String], size: int, just_ahead := false) -> Array:
 
 ## A row the director sited down her own line, warned first: the badge goes up at once, pointing
 ## just out of sight in `direction` on a sidewalk or a square (`PendingWarning.down_her_line()`),
-## and once its second is up the thing is created where that now is, down her line.
+## and once its second is up the thing is created on that street and that sidewalk, wherever she has turned, only how
+## far along it found then (`PendingWarning.kept_down_her_line()`).
 ##
 ## **The route is asked of the region doors again when it is created**, the same refusal
 ## `EventDirector.due()` makes when it sites one — she has walked on since, and a cyclist coming
@@ -878,8 +879,7 @@ func _warn_down_her_line(def: EventDef, her: Vector2, direction: Vector2) -> voi
 	# Rolled as the warning goes up rather than when the rider is created, so the badge's own lines
 	# in the run log already name the pelican — see `_spawner.rolls_a_pelican()`.
 	var pelican := _spawner.rolls_a_pelican(def)
-	var where := func(at: Vector2) -> Vector2:
-		return PendingWarning.down_her_line(world.city_map(), def, at, direction, world.visible_view(), her)
+	var where := PendingWarning.kept_down_her_line(world.city_map(), def, direction, world.visible_view)
 	var arrive := func(place: Vector2, at: Vector2) -> bool:
 		var path := _route_down_her_line(def, place, at, direction)
 		if path.size() < 2 or not _director.clear_to_send(path, def):
@@ -891,6 +891,7 @@ func _warn_down_her_line(def: EventDef, her: Vector2, direction: Vector2) -> voi
 		return true
 	var warning := _warnings.warn_first(def, her, where, arrive)
 	if warning:
+		warning.keep_to_the_line(direction)
 		if pelican:
 			warning.be_logged_as_the_pelican()
 
@@ -970,8 +971,7 @@ func _warn_down_her_heading(def: EventDef, her: Vector2, sited: Vector2) -> void
 	var direction := (sited - her).normalized()
 	if direction == Vector2.ZERO:
 		return
-	var where := PendingWarning.kept_down_her_heading(world.city_map(), def, direction,
-			func() -> VisibleView: return world.visible_view())
+	var where := PendingWarning.kept_down_her_heading(world.city_map(), def, direction, world.visible_view)
 	var arrive := func(place: Vector2, at: Vector2) -> bool:
 		_spawner.spawn_warned(def, PackedVector2Array([place]))
 		world.trace().note("ahead", "%s comes at her from %.0fpx in front of her at %s, its warning over"
@@ -979,6 +979,7 @@ func _warn_down_her_heading(def: EventDef, her: Vector2, sited: Vector2) -> void
 		return true
 	var warning := _warnings.warn_first(def, her, where, arrive)
 	if warning:
+		warning.keep_to_the_line(direction)
 		_pursuer_failure_logged = false
 		warning.when_withdrawn(func() -> void: _owe_pursuer_again(def))
 		return
