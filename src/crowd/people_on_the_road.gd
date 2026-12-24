@@ -7,8 +7,9 @@ extends RefCounted
 ## paint; one that is in the junction already stands short of him. It waits for nobody who only stands at a curb: he looks
 ## at the car, so of the two only one ever waits for the other.
 
-## How near the strip a car takes somebody stops who lets it by, in px: a step.
-const STOPS_SHORT := 6.0
+## How near the strip a car takes somebody stops who lets it by, in px: more than he walks between two asks, and less than the
+## ground between the strips of two lanes, where he may stand.
+const STOPS_SHORT := 9.0
 ## Every how many ticks a car is asked for (`Crowd`): it goes no further in as many than the room it keeps.
 const ASKED_EVERY := 3
 

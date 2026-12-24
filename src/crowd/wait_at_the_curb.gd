@@ -151,6 +151,10 @@ func make_room(along: float) -> bool:
 func turns_to_the_road() -> bool:
 	return _turns
 
+## He has turned a corner or changed his lane: the road he comes to now may be a step away.
+func look_at_once() -> void:
+	_asks_in = 0
+
 ## Gives up the place and whatever they had in mind: on every way out.
 func let_go() -> void:
 	_asks_in = 0

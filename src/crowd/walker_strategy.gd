@@ -337,6 +337,8 @@ func forget_the_detour() -> void:
 	_detour_left = 0.0
 	_yield_left = 0.0
 	_body_detour_held = false
+	if _at_the_curb != null:
+		_at_the_curb.look_at_once()
 
 ## A recycled walker is a fresh person walking in from the edge of the box. Resetting its stride
 ## cannot be wrong the way holding a stale facing would be, and doing it anyway keeps its stride

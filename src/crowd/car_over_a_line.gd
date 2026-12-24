@@ -10,6 +10,8 @@ const BESIDE := 10.0
 const ROOM := 14.0
 const SWINGS_OUT := 6.0
 const HAIR := 2.0
+## Every how many px of an arc the car is looked at.
+const EVERY := 6.0
 const NO_JUNCTION := Vector2i(-1, -1)
 
 var _car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
@@ -54,13 +56,35 @@ func look(car: CrowdAgent, way: WalkOver) -> bool:
 	if (way.line() - from) * exit <= 0.0:
 		return false
 	var on := 0.0 if lane.is_in_the_arc() else lane.turn_run_up()
-	_distance = on + turn.length() - turn.distance_travelled() + (way.line() - (lands.y if up else lands.x)) * exit
-	if lane.is_in_the_arc():
-		# On its arc it is no further off than it stands from the line, turned as it is.
-		_distance = minf(_distance, (way.line() - (car.position.y if up else car.position.x)) * exit)
+	_distance = on + _until_it_touches(turn, way.line(), up, exit) + _half_long
 	_across = lands.x if up else lands.y
 	_half_strip += SWINGS_OUT
+	if lane.is_in_the_arc():
+		# On its arc it takes the ground it swings over too.
+		var heading := car.heading()
+		var seen := _car.half_extents(heading)
+		var stands := car.position.x if up else car.position.y
+		var reach := seen.x * absf(heading.x if up else heading.y) + seen.y * absf(heading.y if up else heading.x) + BESIDE
+		var low := minf(_across - _half_strip, stands - reach)
+		var high := maxf(_across + _half_strip, stands + reach)
+		_across = (low + high) * 0.5
+		_half_strip = (high - low) * 0.5
 	return true
+
+## How far on its way round the car is when its body first comes to the line, turned as it is then, in px.
+func _until_it_touches(turn: CarTurn, line: float, up: bool, exit: float) -> float:
+	var on := turn.distance_travelled()
+	while on < turn.length():
+		if _reaches(turn.point_at(on), turn.heading_at(on), line, up, exit):
+			return on - turn.distance_travelled() if on > turn.distance_travelled() else -HAIR
+		on += EVERY
+	var lands := turn.lands_at()
+	return turn.length() - turn.distance_travelled() + (line - (lands.y if up else lands.x)) * exit - _half_long
+
+func _reaches(at: Vector2, heading: Vector2, line: float, up: bool, exit: float) -> bool:
+	var seen := _car.half_extents(heading)
+	var ahead := seen.x * absf(heading.y if up else heading.x) + seen.y * absf(heading.x if up else heading.y)
+	return (line - (at.y if up else at.x)) * exit < ahead
 
 ## The junction whose crosswalk its tail may stand on still though its middle is out of it, (-1, -1) for none.
 static func left_behind(car: CrowdAgent) -> Vector2i:
