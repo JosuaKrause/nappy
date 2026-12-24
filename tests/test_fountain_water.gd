@@ -78,8 +78,9 @@ func _test_a_delta_below_zero_shows_no_picture_before_the_first(t: TestRunner, l
 	t.check(first.seconds < -ParkThings.PICTURE_SECONDS,
 			"the engine hands it a delta further below zero than a picture stands for (%f s)" % first.seconds)
 	var shown := drawer.shown_on(water)
-	var waters: Array = range(ParkThings.WATER_FRAMES).map(
-			func(number: int) -> Texture2D: return library.region(ParkThings.water(&"fountain", number)))
+	var waters: Array[Texture2D] = []
+	for number in ParkThings.WATER_FRAMES:
+		waters.append(library.region(ParkThings.water(&"fountain", number)))
 	t.check(shown.size() == 1 and shown[0].texture in waters, "and it shows one of its pictures (%s)" % [shown])
 	water.free()
 	first.free()
