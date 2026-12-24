@@ -1000,7 +1000,9 @@ FAMILIES: tuple[Family, ...] = (
                 card=True,
             ),
         ),
-        _named("whole-street", [f"{name}{part}" for name in CLOSED_STREET for part in ("", "_shadow")], "street-fillings"),
+        _named(
+            "whole-street", [f"{name}{part}" for name in CLOSED_STREET for part in ("", "_shadow")], "street-fillings"
+        ),
         ("street-fillings/*.png",),
     ),
     Family(
