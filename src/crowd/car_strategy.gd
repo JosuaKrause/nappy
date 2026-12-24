@@ -1448,12 +1448,12 @@ const BRIDGE_ENTRY_MIN := Tuning.VIEW_HALF_EXTENT.y + Tuning.CAMERA_LOOK_AHEAD \
 const _LONG_ON_THE_SPINE := VehicleFootprint.CROWD_CAR_LONG * Tuning.PICTURES_UP_THE_SCREEN
 
 ## How far past the map's edge a car on the spine may be put coming in: onto the bridge deck to the
-## south, and to the north under the roof over the portal (`CityMap.outside_depth()` rows of
-## mountain drawn over the traffic) less half a car, so it exists only under the roof or in the
+## south, and to the north under the roof over the portal (as deep as the border band, `CityMap.outside_depth()`, and no
+## deeper than the mountain drawn over the traffic, `CityEdge.ROOF_PX`) less half a car, so it exists only under the roof or in the
 ## dark, never in the open. `TUNNEL_ROOM` is how shallow it may be put there: front and rear already
 ## inside the opaque dark.
 func _spine_room(south: bool) -> float:
-	return BRIDGE_RUN if south else _map.outside_depth() * float(Tuning.TILE_SIZE) \
+	return BRIDGE_RUN if south else minf(_map.outside_depth() * float(Tuning.TILE_SIZE), CityEdge.ROOF_PX) \
 			- _car.half_length(true)
 
 ## Pushes a spine car that has just rolled its entry past the map's edge out of anybody's sight:

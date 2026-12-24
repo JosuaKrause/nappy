@@ -68,6 +68,8 @@ static func build_tile_set(authored: TileSet, recipe: GroundRecipe, atlas: Atlas
 	if not manifest.is_empty():
 		grass = _grass_atlas(manifest, page, grass_missing)
 	var pictures: Dictionary = {}
+	# One image for each region, so that two sources naming one picture are laid down once.
+	var read: Dictionary[String, Image] = {}
 	for source_index in result.get_source_count():
 		var source_id := result.get_source_id(source_index)
 		var source := result.get_source(source_id) as TileSetAtlasSource
@@ -82,7 +84,9 @@ static func build_tile_set(authored: TileSet, recipe: GroundRecipe, atlas: Atlas
 						+ "missing %s" % ", ".join(grass_missing))
 				continue
 		else:
-			picture = _source_image(page, source)
+			if not read.has(source.resource_name):
+				read[source.resource_name] = _source_image(page, source)
+			picture = read[source.resource_name]
 			if picture == null:
 				# A membership mistake rather than an unfinished art drop.
 				push_error("Ground source %d names '%s', which is not a region of the baked "
@@ -127,7 +131,7 @@ static func _layer_recipe(recipe: GroundRecipe) -> Dictionary:
 ## the run log for exactly that reason, written through the atlas library it was built from
 ## (`AtlasLibrary.note()`), where the page lines it sits beside go.
 ##
-## Two source ids sharing one picture — grass and forest — are laid down once and given the same
+## Two source ids sharing one picture — grass and forest, the mountain and its foot — are laid down once and given the same
 ## margin, since the authored TileSet is allowed to give two ids the same art.
 static func _upload_one_sheet(tile_set: TileSet, pictures: Dictionary, started: int,
 		atlas: AtlasLibrary) -> void:

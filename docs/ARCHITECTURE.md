@@ -247,9 +247,9 @@ src/
 	park_paths.gd         a park's paths as they are drawn: the round place, the ways and their curves
 	park_trees.gd         where a forest's, a square's and a court's trees stand, from the city's seed
 	tile.gd               TileType enum + per-tile metadata
-	city_edge.gd          where the main road leaves the map: the tunnel, the bridge, the spine's ends
+	city_edge.gd          where the main road leaves the map: the tunnel and the bridge in six pieces, with their lamps
 	quay_rail.gd          the guard rail along the southern bulkhead, one run each side of the bridge
-	quay_lantern.gd       one lantern on the southern bulkhead, standing in the rail's line
+	quay_lantern.gd       one lantern on the southern bulkhead, in the rail's line, lit with the street lamps
 	city_exit.gd          the two ways out of the city, the tunnel or the bridge, as a value (data:
 	                      the texts, the day's spec and the finale key on it)
 	prop.gd               small scenery, feet-anchored so it y-sorts against the player
@@ -1779,7 +1779,7 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
   bottom: the building's stairwell backdrop, the ground, the building's walls and the city's bridge, the building's
   doors, the street lamps' light on the ground, marks on the ground, the halo, the shadows drawn from the shadow page, the entities, a figure warning and her
-  marks over the street, the tunnel's overhead dark, and the debug view. It is the only place a `z_index` is written
+  marks over the street, the tunnel's dark and the bridge's beams, and the debug view. It is the only place a `z_index` is written
   (`tests/test_draw_layers.gd` reads `src/` and `scenes/` for any other). A world holds a node per
   layer it draws on (`WorldLayers`) and adds what it is handed through `add_entity(node, layer)`
   (`WorldContext`), `ENTITIES` unless another is named; the city's are `city.tscn`'s `Buildings`

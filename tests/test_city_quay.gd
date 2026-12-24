@@ -35,7 +35,7 @@ func run(t: TestRunner) -> void:
 	fittings.append_array(rails)
 	fittings.append_array(lanterns)
 	for fitting in fittings:
-		t.check(not fitting is CollisionObject2D and fitting.get_child_count() == 0,
+		t.check(not fitting is CollisionObject2D and fitting.find_children("*", "CollisionObject2D", true, false).is_empty(),
 				"a fitting on the bulkhead has no body, so nothing about the edge stops her differently")
 	_test_no_tile_changed(t, city)
 	city.free()

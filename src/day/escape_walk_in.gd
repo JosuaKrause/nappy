@@ -19,7 +19,7 @@ extends Node
 signal arrived
 
 ## How fast the game walks her in, by way out: into the tunnel at a walk, so that the dark ramp
-## inside its opening (`CityEdge.TUNNEL_DARK`) takes her a step at a time over most of a second
+## inside its opening (`CityEdge.Piece.TUNNEL_OVER`) takes her a step at a time over most of a second
 ## rather than in a blink; across the deck at a run, since it is a long way over open water.
 static func speed_for(exit_kind: int) -> float:
 	return Tuning.WALK_SPEED if exit_kind == CityExit.Kind.TUNNEL else Tuning.RUN_SPEED

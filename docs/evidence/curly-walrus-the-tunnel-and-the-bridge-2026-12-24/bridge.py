@@ -268,6 +268,7 @@ def over_the_road(scratch, samples):
     named = picture(scene, scratch, samples, (-128, -first - 60, (256, 60)), (256, 60))
     plain = whole[first : first + 60]
     named[np.abs(named - plain).max(axis=2) <= 0.02] = 0.0
+    named[:, :60] = named[:, 196:] = 0.0  # past the panel it is the beam, the same but for the light's noise
     return whole[first : first + TOWER_HIGH], named, np.hstack(ends)
 
 
@@ -279,12 +280,14 @@ def render(out, scratch, samples):
     scene = Scene()
     landing(scene)
     made = picture(scene, scratch, samples, (-124, -108, (248, 160)), (248, 160))
-    save(made, out / "bridge_landing.png")
+    save(made[:, :62], out / "bridge_landing_west.png")
+    save(made[:, 186:], out / "bridge_landing_east.png")
     scene = Scene()
     landing(scene, True)
     burning = picture(scene, scratch, samples, (-124, -108, (248, 160)), (248, 160))
     burning[(burning[..., :3] - made[..., :3]).max(axis=2) <= 0.05] = 0.0
-    save(burning, out / "bridge_glow.png")
+    save(burning[:, :62], out / "bridge_glow_west.png")
+    save(burning[:, 186:], out / "bridge_glow_east.png")
     for made, named in zip(over_the_road(scratch, samples), ("tower", "sign", "cables"), strict=True):
         save(made, out / f"bridge_{named}.png")
     scene = Scene()
@@ -301,7 +304,9 @@ def render(out, scratch, samples):
     save(half, out / "bridge_shadow.png")
     tower_foot = [128, round(-TOWERS[0] * S) - TOWER_TOP]
     return {
-        "bridge_deck": {"foot": [100, 0], "repeats": PIECE}, "bridge_landing": {"foot": [124, 52]}, "bridge_glow": {"foot": [124, 52]},
+        "bridge_deck": {"foot": [100, 0], "repeats": PIECE}, 
+        "bridge_landing_west": {"foot": [124, 52]}, "bridge_landing_east": {"foot": [-62, 52]},
+        "bridge_glow_west": {"foot": [124, 52]}, "bridge_glow_east": {"foot": [-62, 52]},
         "bridge_tower": {"foot": tower_foot, "first": round(-TOWERS[0] * S), "repeats": PERIOD}, "bridge_sign": {"foot": tower_foot},
         "bridge_cables": {"first": TOWER_TOP, "west": -89, "east": 77, "wide": 12},
         "bridge_shadow": {"first": SHADOW_FIRST, "repeats": PERIOD, "west": -290, "west_wide": 220, "east": 70, "scale": 2},

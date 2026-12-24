@@ -32,7 +32,10 @@ def slope(out, scratch, samples):
     scene = Scene()
     mountain.mountain(scene)
     made = picture(scene, scratch, samples, (-320, -1, (640, HIGH + 1)), plants=mountain.growing(scratch, samples))
-    save(made, out / "mountain.png")
+    # The last row before the sidewalk is the foot of the wall again: the picture is as high as the ground it covers, with no gap.
+    made[HIGH - 1] = made[HIGH - 2]
+    made[..., 3] = 1.0
+    save(made[:HIGH], out / "mountain.png")
     return {"mountain": {"foot": [320, HIGH], "repeats": 640}}
 
 
@@ -48,8 +51,9 @@ def tunnel(out, scratch, samples):
         if lit:  # what the burning lanterns alone change, laid over the front at night
             brighter = (made[..., :3] - by_day[-100:, 170:470, :3]).max(axis=2) > 0.05
             made[~brighter] = 0.0
-            save(made, out / "tunnel_glow.png")
-            table["tunnel_glow"] = {"foot": foot}
+            for named, first in (("west", 0), ("east", 200)):
+                save(made[:, first : first + 100], out / f"tunnel_glow_{named}.png")
+                table[f"tunnel_glow_{named}"] = {"foot": [foot[0] - first, foot[1]]}
             continue
         by_day = made.copy()
         made[portal.opening(made.shape[:2], foot, 0.5) & (made[..., 3] < 0.99)] = 0.0

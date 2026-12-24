@@ -115,8 +115,6 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("src/city/city.gd", "_draw_as_the_recipe_says", "multiply"): "a building's height in rows of 32 px",
     ("src/city/city.gd", "camera_bounds", "multiply"): OUTSIDE,
     ("src/city/city.gd", "_border_source", "multiply"): "the depth of the tunnel's picture, in cells of 32 px",
-    ("src/city/city_edge.gd", "_swallow_the_road", "multiply"): OUTSIDE,
-    ("src/city/city_edge.gd", "_roof_the_tunnel", "alias"): OUTSIDE,
     ("src/crowd/car_strategy.gd", "TUNNEL_ROOM", "multiply"): OUTSIDE,
     ("src/crowd/car_strategy.gd", "_spine_room", "multiply"): OUTSIDE,
     ("src/crowd/car_strategy.gd", "has_left_the_map", "alias"): OUTSIDE,

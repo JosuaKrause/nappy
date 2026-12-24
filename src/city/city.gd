@@ -762,8 +762,7 @@ func _spawn_the_edge_of_the_city() -> void:
 ## **The rail runs as far as anything can be seen from her**: past each end of the map by
 ## `Tuning.OUT_OF_SIGHT`, further than her camera looks from the corner of the promenade and
 ## further than the border band `camera_bounds()` frames, so no view finds the rail stopping short.
-## It is laid in two runs, one each side of the spine's corridor, where the bridge deck and its
-## parapets stand in the bulkhead row instead.
+## It is laid in two runs, one each side of the stone the bridge comes ashore on, and ends at it on either side.
 ##
 ## **A lantern stands opposite the axis of every street and the middle of every block**, half a
 ## lattice period apart, so the ones opposite a street end line up with the street; the spine's own
@@ -772,11 +771,12 @@ func _fit_out_the_bulkhead() -> void:
 	var edge := _map.world_size().y
 	var reach := ceilf(Tuning.OUT_OF_SIGHT)
 	var up := _map.lattice().up()
-	var runs: Array[Vector2] = [Vector2(-reach, up.start_px(_map.main_road_corridor())),
-		Vector2(up.end_px(_map.main_road_corridor()), _map.world_size().x + reach)]
+	var bridge := _spine_centre_x()
+	var runs: Array[Vector2] = [Vector2(-reach, bridge - CityEdge.BRIDGE_ENDS_HALF),
+		Vector2(bridge + CityEdge.BRIDGE_ENDS_HALF, _map.world_size().x + reach)]
 	for run in runs:
 		var rail := QuayRail.new()
-		rail.dress(_atlas, run.y - run.x)
+		rail.dress(_atlas, _scenery_drawer, run.y - run.x)
 		rail.position = Vector2(run.x, edge + QuayRail.FOOT_BELOW_EDGE)
 		add_entity(rail)
 		scenery.register(rail.residence())
@@ -789,10 +789,12 @@ func _fit_out_the_bulkhead() -> void:
 		if is_equal_approx(x, _spine_centre_x()):
 			continue
 		var lantern := QuayLantern.new()
-		lantern.dress(_atlas)
+		lantern.dress(_atlas, _scenery_drawer)
 		lantern.position = Vector2(x, edge + QuayLantern.ANCHOR_BELOW_EDGE)
 		add_entity(lantern)
 		scenery.register(lantern.residence())
+		_street_lamps.glowing.connect(lantern.shine)
+		lantern.shine(_street_lamps.strength())
 
 ## The two ways the spine leaves: a tunnel under the mountain to the north, a bridge over the water
 ## to the south.
@@ -806,9 +808,10 @@ func _fit_out_the_bulkhead() -> void:
 ## lethal for the same reason every other carriageway is. See `CityEdge` — *the city goes on and
 ## this is how you would leave it*.
 func _spawn_spine_exits() -> void:
-	_spawn_exit(CityEdge.Piece.TUNNEL, tunnel_world_position())
-	_spawn_exit(CityEdge.Piece.TUNNEL_DARK, tunnel_world_position())
-	_spawn_exit(CityEdge.Piece.BRIDGE, bridge_world_position())
+	for piece: CityEdge.Piece in [CityEdge.Piece.TUNNEL, CityEdge.Piece.TUNNEL_INSIDE, CityEdge.Piece.TUNNEL_OVER]:
+		_spawn_exit(piece, tunnel_world_position())
+	for piece: CityEdge.Piece in [CityEdge.Piece.BRIDGE, CityEdge.Piece.BRIDGE_ENDS, CityEdge.Piece.BRIDGE_OVER]:
+		_spawn_exit(piece, bridge_world_position())
 
 ## The spine's own centre line, in world space — where both exits are anchored, and the one place
 ## that arithmetic lives now that the finale asks where the ways out are as well as drawing them.
@@ -823,20 +826,16 @@ func tunnel_world_position() -> Vector2:
 func bridge_world_position() -> Vector2:
 	return Vector2(_spine_centre_x(), _map.world_size().y)
 
-## The dark inside the tunnel goes in a layer of its own above the entities, so it lands on a car
-## as the car drives in; the portal's face is y-sorted with them; the bridge and the road are
-## ground and go under them. `CityEdge` says why the dark cannot be y-sorted too.
+## Each piece says which layer it is in (`CityEdge.layer()`, which says why), and its lamps hear the city's switch.
 func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 	var exit := CityEdge.new()
-	exit.dress(_atlas, piece, _map.lattice().up(), _map.outside_depth())
+	exit.dress(_atlas, _scenery_drawer, piece)
 	exit.position = at
-	if exit.overhangs():
-		add_entity(exit, DrawLayer.Layer.OVERHEAD)
-	elif exit.occludes():
-		add_entity(exit)
-	else:
-		add_entity(exit, DrawLayer.Layer.BUILDINGS)
+	add_entity(exit, exit.layer())
 	scenery.register(exit.residence())
+	_street_lamps.glowing.connect(exit.shine)
+	exit.shine(_street_lamps.strength())
+	_street_lamps.powered.connect(exit.use_power)
 
 ## A signal head on every arm of every junction the spine passes through.
 ##
@@ -2058,16 +2057,17 @@ func _composed_ground_tile_set() -> TileSet:
 ## - **East and west — a fence, then grass going into forest.** The city runs out into open
 ##   country rather than stopping at anything, which is why the fence is palings and not a wall:
 ##   it has to say *the city ends here* without saying *you are shut in*.
-## - **North — scree, then the mountainside.** The one side that is a wall, and it should read as
-##   one: the city backs onto rock.
+## - **North — a low wall, then the mountainside.** The one side that is a wall, and it should read as
+##   one: the city backs onto rock. One picture 640 px wide comes round along the edge, counted from the
+##   tunnel's middle (`GroundPaving.floor_from()`), so the front's own piece of mountain takes the place of one.
 ##
 ## **Two exceptions, and they are the whole reason the exits exist.** The spine leaves by a tunnel
 ## north and a bridge south, so at the spine's own width the carriageway carries on through the
-## border instead of being buried in it — see `_spawn_spine_exits`, and `CityEdge._swallow_the_road`
+## border instead of being buried in it — see `_spawn_spine_exits`, and `CityEdge.Piece.TUNNEL_OVER`
 ## for the road going into the dark. Take the exceptions away and `CityEdge`'s whole sentence — *the
 ## city goes on and this is how you would leave it* — is a tunnel mouth set into a cliff with no
 ## road reaching it. **The two exceptions are not the same depth.** The bridge carries the road as
-## far as any view asks (the deck is `CityEdge.BRIDGE_DECK_PX` long), because a deck is in the open; the tunnel carries it only as far as the
+## far as any view asks (the deck is drawn over it, past `CityEdge.BRIDGE_DECK_PX`), because a deck is in the open; the tunnel carries it only as far as the
 ## portal's opening (`CityEdge.TUNNEL_DEPTH_TILES`), because past the mouth the road is inside the
 ## mountain and what is on top of it is rock.
 ##
@@ -2109,12 +2109,12 @@ func _border_source(x: int, y: int) -> int:
 		if on_to_the_bridge or into_the_tunnel:
 			return GroundTiles.source_for(_map, Vector2i(x, clampi(y, 0, _map.size_in_tiles().y - 1)), _day)
 	if north > 0:
-		return GroundTiles.SCREE if north == 1 else GroundTiles.MOUNTAIN
+		return GroundTiles.MOUNTAIN_FOOT if _map.grid().rows().start_of(y) >= -GroundPaving.MOUNTAIN_HIGH_PX else GroundTiles.MOUNTAIN
 	if south > 0:
 		return GroundTiles.BULKHEAD if south == 1 else GroundTiles.WATER
 	var out := maxi(west, east)
 	if out == 1:
-		return GroundTiles.FENCE
+		return GroundTiles.FENCE if west > east else GroundTiles.FENCE_EAST
 	return GroundTiles.GRASS if out <= 3 else GroundTiles.FOREST
 
 ## Whether this column is the carriageway of the spine, which is the one thing that crosses the

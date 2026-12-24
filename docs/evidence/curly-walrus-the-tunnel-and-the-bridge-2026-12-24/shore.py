@@ -71,8 +71,8 @@ def fence(scene):
     """The fence along the woods, running up the screen: a footing of concrete, posts that lean out at their heads and three strands of wire
     there, a rail, and the mesh between, of which one sees the edge alone. Out is west; at the east the picture is turned over."""
     chance = dice("fence")
-    stones = [(chance.uniform(-16, 14), chance.uniform(0, FENCE), chance.choice((1.6, 2.2, 3.0))) for _ in range(9)]
-    tufts = [(chance.choice((-1, -1, 1)) * chance.uniform(5, 13), chance.uniform(0, FENCE), chance.uniform(0.7, 1.2)) for _ in range(17)]
+    stones = [(chance.uniform(-11, 11), chance.uniform(0, FENCE), chance.choice((1.6, 2.2, 3.0))) for _ in range(9)]
+    tufts = [(chance.choice((-1, -1, 1)) * chance.uniform(5, 9), chance.uniform(0, FENCE), chance.uniform(0.6, 1.0)) for _ in range(17)]
     for around in (-FENCE, 0.0, FENCE):
         for n in range(2):
             y = around + n * FENCE / 2
@@ -109,12 +109,19 @@ def render(out, scratch, samples):
     scene = Scene()
     lights.quay_rail(scene)
     save(picture(scene, scratch, samples, (0, -3, (64, 28))), out / "quay_rail.png")
-    for name, lit in (("quay_lantern", False), ("quay_lantern_lit", True)):
+    made = []
+    for lit in (False, True):
         scene = Scene()
         lights.quay_lantern(scene, lit)
-        save(picture(scene, scratch, samples, (-16, -6, (32, 88))), out / f"{name}.png")
+        made.append(picture(scene, scratch, samples, (-16, -6, (32, 88))))
+    dark, glass = made
+    glass[(glass[..., :3] - dark[..., :3]).max(axis=2) <= 0.05] = 0.0  # what the burning lamp alone changes, laid over the dark one
+    save(dark, out / "quay_lantern.png")
+    save(glass, out / "quay_lantern_glass.png")
     scene = Scene()
     fence(scene)
-    save(picture(scene, scratch, samples, (-20, 0, (40, 64))), out / "fence.png")
+    made = picture(scene, scratch, samples, (-16, 0, (32, 64)))
+    save(made, out / "fence_west.png")
+    save(made[:, ::-1], out / "fence_east.png")
     return {"sea_wall": {"foot": [0, 0], "repeats": 320}, "quay_rail": {"foot": [0, 25], "repeats": 64}, "quay_lantern": {"foot": [16, 82]},
-            "quay_lantern_lit": {"foot": [16, 82]}, "fence": {"foot": [20, 64], "repeats": 64}}  # fmt: skip
+            "quay_lantern_glass": {"foot": [16, 82]}, "fence_west": {"foot": [16, 64], "repeats": 64}, "fence_east": {"foot": [16, 64], "repeats": 64}}  # fmt: skip

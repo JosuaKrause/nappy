@@ -10,7 +10,7 @@
 - **Hallways and lobby:** walls, the windows and their flash, floor, wall lamps, chandelier, dead elevator, apartment doors and doorways, the entrance door with its barricade, the fallen ceiling.
 - **Stairwell:** stairs, landings, doors, the shaft's wall, and the fire.
 - **Basement:** brick walls, floor, debris, puddles, the rat, the grate and its steam, the mouse, the emergency exit.
-- **Outside:** the craters, the barricades, the collapsed houses, the tunnel and the bridge, with the gunmen of day 13.
+- **Outside:** the craters, the barricades, the collapsed houses, and the gunmen of day 13. The tunnel and the bridge are in the game.
 
 **Their words on the rooms**, direct quote: "the hallway, stairs, lobby, and basement use models", and asked what that meant, "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). **Read as** (the assistant's reading): they are modelled as real rooms and stairs. The earlier instructions on single pixels of the drawings, the stairs' above all, no longer bind how they look. What the rooms do in play (where the doors, stairs, windows and lamps are, the ways through, the two hallways of the entry azure-bison) is not touched by these words and stays.
 

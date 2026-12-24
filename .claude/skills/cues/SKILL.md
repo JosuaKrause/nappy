@@ -142,7 +142,8 @@ count.
   (`DrawLayer.Layer.GROUND_LIGHT`).
 - **It fades to nothing at its rim**: no edge, no ring, and no size that means a reach.
 - **A park's lamp is lit by the same switch and lays the same light**, round its foot (`ParkThing`; the record minty-ibis).
-- **Nothing else gets a light by analogy**: no thing but the lamps of the streets and the parks lays a light on the ground, and the glow of a
+- **The lanterns at the city's edge are lamps of the street too**: the tunnel's, the bridge's and the quay's burn by the same switch and lay the same light (`CityEdge`, `QuayLantern`; the record curly-walrus-round-rabbit).
+- **Nothing else gets a light by analogy**: no thing but the lamps of the streets, the parks and the city's edge lays a light on the ground, and the glow of a
   light for people on foot, which stays on its post, is no licence for another.
 
 `FixtureSprite` and a park's `ParkThing` draw it, each through one `LampLight` (`LampShine`).
