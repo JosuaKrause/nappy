@@ -323,9 +323,10 @@ and how a task is sized so that it finishes well under an agent's limit: read it
 brief.
 
 **A brief names its work items on a line of its own** (inbox #2788):
-`Items: docs/todo/<entry>/<item>.md, docs/todo/<entry>/<other>.md`. `.claude/hooks/project-rules.sh` refuses the
-first edit in the brief's worktree until each has been read whole by the agent making the edit, as it
-does for a skill, and refuses every edit of a model's source (`art/`, `assets/atlases/`, a Blender script under
+`Items: docs/todo/<entry>/<item>.md, docs/todo/<entry>/<other>.md`. `.claude/hooks/project-rules.sh` refuses
+every edit in the brief's worktree until the agent making it has read each whole, with the Read tool or a plain
+`cat`, and again when an item has changed since, so that what the player says in the middle of the work
+reaches the builder once the worktree has it; it refuses every edit of a model's source (`art/`, `assets/atlases/`, a Blender script under
 `docs/evidence/`) while the brief has no such line; a brief that works on no model but edits one of
 those says `Items: none, <reason>`. `references/writing-a-brief.md` has the exact form. The hook sees
 edits alone, so **the orchestrating session reads the item itself, whole, before it shows the model to the
@@ -604,10 +605,11 @@ The rules in this file that are the filer's proposal or reading, not the player'
 to the player's correction:
 
 - **How the `Items:` line is held** ("The task description is the contract"): the player's words are
-  that an item is read before work on it goes on (inbox #2788). The builder's proposals: that an
-  item unread is let through at the third attempt, as a skill is, while a missing line has no such
-  cap, since no reading answers it; that a Blender script under `docs/evidence/` is a model's source
-  beside `art/` and `assets/atlases/`; and `Items: none, <reason>`.
+  that an item actually gets read before work on it goes on (inbox #2788). The orchestrator's reading:
+  that no number of attempts lets an unread item through, that a changed one is read again, and what
+  counts as a read. The builder's proposals: that a missing line is refused without end too; that a
+  Blender script under `docs/evidence/` is a model's source beside `art/` and `assets/atlases/`; and
+  `Items: none, <reason>`.
 - **What a slow machine calls for instead of a pause** ("Running agents in parallel"): the player's
   words are that the orchestrator does not need to pause things (inbox #2131 in calm-magpie). The
   orchestrator's readings, open to the player's overturn: that the rule covers stopping a running

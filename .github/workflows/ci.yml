@@ -338,8 +338,8 @@ jobs:
         run: uv run python tools/ci_fable_only.py --base "origin/${GITHUB_BASE_REF}"
 
       # A model's work item carries what the player said of the model, and its deletion moves that to a
-      # record, each sentence with how it was met (playtest-feedback, committing). It reads files
-      # alone, so it needs no token; any kind of pull request may delete an item, so it runs on every
+      # record, each sentence with how it was met (playtest-feedback, committing); an item deleted with
+      # none has the record say that the player said nothing of it. It reads files alone, so it needs no token; any kind of pull request may delete an item, so it runs on every
       # one.
       - name: A deleted model's item leaves every sentence of the player's answered in a record
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}

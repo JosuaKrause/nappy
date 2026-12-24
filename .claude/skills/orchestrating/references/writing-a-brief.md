@@ -36,8 +36,8 @@ it was told at spawn time.
   Items: docs/todo/2026-12-14-sunny-trout/the-two-drivers-of-the-crash-argue.md, docs/todo/<entry>/<item>.md
   ```
 
-  The rules hook reads that line (bold, backticks and a closing full stop are let through) and holds the agent to a
-  whole read of each file. Until a model's item is written, the line may name a local file that holds the
+  The rules hook reads that line (bold, backticks and a closing full stop are let through) and refuses the agent
+  every edit until it has read each file whole; an item that does not exist holds nobody. Until a model's item is written, the line may name a local file that holds the
   player's words on it, by its absolute path with no space in it. `Items: none, <reason>` is the line of a brief that
   edits `art/`, `assets/atlases/` or a Blender script and works on no model. A brief for docs or
   tooling needs no line.

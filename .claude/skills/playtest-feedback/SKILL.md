@@ -146,11 +146,12 @@ truck, the charging dog, the restaurant. An item that holds several is split.
   open item gets an item, in an entry of its own as any new work does.
 - **It is read whole before work starts or goes on**: by the builder, by one who takes over, by the
   reviewer, and by the orchestrating session before it shows the model to the player or asks about
-  it. The brief names it on its `Items:` line, and the rules hook refuses the first edit until it is
-  read (**orchestrating**).
+  it. The brief names it on its `Items:` line, and the rules hook refuses every edit until it is
+  read, and again when it has changed since (**orchestrating**).
 - **When the model is in the game the item is deleted as any other, and its record takes the whole
   section over**, each sentence with how it was met behind its citation; `tools/ci_model_items.py`
-  fails a pull request whose record leaves one out. A later item on the same model starts with that
+  fails a pull request whose record leaves one out, and one that deletes an item without the section
+  unless the record says that the player said nothing of it (**committing**). A later item on the same model starts with that
   section again, so finishing loses nothing.
 
 **An entry whose work is mostly built is closed, and what is left of it is filed fresh** (inbox #926 in

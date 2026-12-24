@@ -327,7 +327,10 @@ end-of-session pass (**session-cleanup**) deletes the line.
 deletes one has the item's section `## What the player said of it` whole, each quoted sentence with its citation
 and, behind it, how it was met, `- "<the sentence>" (<citation>): <how it was met, and the picture or test that shows it>`.
 CI fails the deletion otherwise, naming the sentence (`tools/ci_model_items.py`); one that is not met keeps the item
-open, or goes into the section of the item that carries it on.
+open, or goes into the section of the item that carries it on. **Any deleted item with no such sentence, a tool's
+or a doc's as much as a model's, has a line in the record naming its file**, once the player's words have been
+searched for it: `` `<item>.md`: the player said nothing of it``. A move of the file as it stands needs none, and an
+item split into several keeps its file as one of them.
 
 **The queue's order is each entry's band line**, the first lines of its `README.md`
 (`priority: bug|now|next|later|parked`, then any `after:` lines), and `tools/queue.sh` prints it.

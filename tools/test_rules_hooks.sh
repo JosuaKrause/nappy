@@ -25,16 +25,20 @@
 #     sub-agent's own transcript (beside the parent's, by agent_id) is the one read, and a payload
 #     naming the sub-agent's file itself is read as it is; a cut last line hides nothing, and a
 #     60 MB transcript is searched in well under the hook's timeout
-#   - the work items a brief names, in a repository of its own with a worktree and a brief: the first
-#     edit of any file there is refused naming each item with its path, size and title beside the
-#     skills; it passes after a Read of the whole item, not after one with a limit, an offset or a
-#     brief that names it, and at the third attempt with context; an absolute path to a file outside
-#     the repository is held the same way; an item the branch deleted is named with how to read it
-#     from main; a brief with no Items line refuses a model's source (art/, assets/atlases/, a
-#     Blender script under docs/evidence/) at every attempt and nothing else, and "Items: none"
-#     refuses nothing; with no brief, in the main checkout and in a detached checkout, nothing is
-#     said, and the Codex adapter is never refused. Every other case here runs the hook where git has
-#     no answer, so that a brief for the branch under test changes none of them
+#   - the work items a brief names, in a repository of its own with a worktree and a brief: every edit
+#     of any file there is refused, at any attempt, naming each unread item with its path, size and
+#     title beside the skills, which keep their own rule; it passes once the transcript shows the
+#     item as it stands now returned by a Read, whole or in parts that cover it, or by a plain cat;
+#     not by a part, a failed read, a cut output, or a command with a pipe, a redirection, an
+#     option or another program; where the result is not in the transcript the read's time is held against the
+#     file's; an item that changed is asked for again and the agent's own edit of it is not; an
+#     absolute path to a file outside the repository is held the same way; an item that does not
+#     exist, and a transcript that cannot be read, let the edit through with a line said once; a
+#     brief with no Items line refuses a model's source (art/, assets/atlases/, a Blender script
+#     under docs/evidence/) at every attempt and nothing else, and "Items: none" refuses nothing; with
+#     no brief, in the main checkout and in a detached checkout, nothing is said, and the Codex
+#     adapter is never refused. Every other case here runs the hook where git has no answer, so that
+#     a brief for the branch under test changes none of them
 #   - the window after a refusal, with the hook's clock set to the second: an edit in the same
 #     second or one second after is refused in one line that is true of a call of the same message
 #     and of an edit made again too soon, and is not counted from; from two seconds after, the same
@@ -915,7 +919,13 @@ mkdir -p "$items_main/.claude/briefs" "$items_main/docs/todo/2026-01-01-quiet-cr
 cp -R "$root/.claude/hooks" "$root/.claude/skills" "$items_main/.claude/"
 crash_item="docs/todo/2026-01-01-quiet-crab/the-crash.md"
 truck_item="docs/todo/2026-01-01-quiet-crab/the-fire-truck.md"
-printf '# The crash with its people\n\n## What the player said of it\n' > "$items_main/$crash_item"
+crash_text='# The crash with its people
+
+## What the player said of it
+
+- "thicker arms" (inbox #1 in quiet-crab)
+'
+printf '%s' "$crash_text" > "$items_main/$crash_item"
 printf '# The fire truck\n' > "$items_main/$truck_item"
 printf 'import math\nimport bpy\n' > "$items_main/docs/evidence/quiet-crab-a-model/model.py"
 printf 'import math\n' > "$items_main/docs/evidence/quiet-crab-a-model/measure.py"
@@ -940,85 +950,192 @@ rules_call items-no-brief "" Edit "$items_plain"
 assert_rules "a worktree whose branch has no brief, a file no skill governs -> nothing" none ""
 
 write_items_brief "Items: $crash_item, \`$truck_item\`."
-rules_call items-two "" Edit "$items_plain"
-assert_rules "a brief naming two items, the first edit of a file no skill governs -> refused, naming both" \
+rules_call items-two "" Edit "$items_plain" "$tx_none"
+assert_rules "a brief naming two items, an edit of a file no skill governs -> refused, naming both" \
     deny "$crash_item,$truck_item,"
-assert_rules_say "the refusal gives an item's path, size and title" "- $crash_item (1 KB): The crash with its people"
-assert_rules_say "the refusal says under which checkout the items are" "under $items_main/$items_tree where it is not absolute"
-rules_call items-beside "" Edit "$items_tree/zz_probe.gd"
+assert_rules_say "the refusal gives an item's path, size, title and reading" \
+    "- $crash_item (1 KB): The crash with its people [not read]"
+assert_rules_say "the refusal says under which checkout the items are" "under $items_main/$items_tree where its path is not absolute"
+rules_call items-two "" Edit "$items_plain" "$tx_none"
+rules_call items-two "" Edit "$items_plain" "$tx_none"
+rules_call items-two "" Edit "$items_plain" "$tx_none"
+assert_rules "the fourth attempt with neither read -> refused as the first was" deny "$crash_item,$truck_item,"
+rules_call items-no-payload "" Edit "$items_plain"
+assert_rules "a payload with no transcript -> let through, with context" context ""
+assert_rules_say "the refusal of a payload with no transcript lets nothing pass unsaid" "could not be checked for a whole read"
+rules_call items-no-payload "" Edit "$items_plain"
+assert_rules "said once, the next edit -> nothing" none ""
+rules_call items-lost "" Edit "$items_plain" "$tx_dir/not-there.jsonl"
+assert_rules "a transcript that is not there -> let through, with context" context ""
+assert_rules_say "saying where the hook looked" "cannot read this session's transcript at $tx_dir/not-there.jsonl"
+rules_call items-beside "" Edit "$items_tree/zz_probe.gd" "$tx_none"
 assert_rules "the first edit of a governed file -> refused, naming the skill and the items" \
     deny "godot,$crash_item,$truck_item,"
 
-# $1 the transcript's name  $2 the file read  $3 further Read input as JSON
-read_item() {
-    tx_call "$tx_dir/$1.jsonl" Read "$(jq -nc --arg p "$2" --argjson more "$3" '{file_path: $p} + $more')"
+# Appends to transcript $1 one call of a tool and what it returned, the shapes the harness writes.
+#   $2 the tool  $3 its input as JSON  $4 the message's own fields as JSON: when ("at"), and the
+#   result ("content", "is_error", "toolUseResult"), left out where the transcript has none
+item_call_count=0
+item_call() {
+    item_call_count=$((item_call_count + 1))
+    jq -nc --arg id "toolu_$item_call_count" --arg name "$2" --argjson input "$3" --argjson more "$4" '
+        {type: "assistant", timestamp: ($more.at // "2001-01-01T00:00:00.000Z"),
+            message: {content: [{type: "tool_use", id: $id, name: $name, input: $input}]}},
+        (if $more.content == null then empty else
+            {type: "user", message: {content: [{type: "tool_result", tool_use_id: $id, content: $more.content}
+                + (if $more.is_error then {is_error: true} else {} end)]}}
+                + (if $more.toolUseResult then {toolUseResult: $more.toolUseResult} else {} end) end)' >> "$tx_dir/$1.jsonl"
 }
+# A Read by transcript $1 of the file $2 as it stands, from line $3, $4 lines of it ("" for both: whole).
+item_read() {
+    item_call "$1" Read \
+        "$(jq -nc --arg p "$2" --arg from "$3" --arg many "$4" '{file_path: $p}
+            + (if $from == "" then {} else {offset: ($from | tonumber), limit: ($many | tonumber)} end)')" \
+        "$(jq -nc --rawfile text "$2" --arg p "$2" --argjson from "${3:-1}" --argjson many "${4:-1000}" '
+            ($text | split("\n")[$from - 1:$from - 1 + $many]) as $lines
+            | {content: ([$lines | to_entries[] | "\(.key + $from)\t\(.value)"] | join("\n")),
+               toolUseResult: {type: "text", file: {filePath: $p, startLine: $from, content: ($lines | join("\n"))}}}')"
+}
+# A shell command $2 by transcript $1 that printed the text $3.
+item_shell() {
+    item_call "$1" Bash "$(jq -nc --arg c "$2" '{command: $c}')" "$(jq -nc --arg t "$3" '{content: $t}')"
+}
+crash_file="$items_main/$items_tree/$crash_item"
 write_items_brief "Items: $crash_item"
-read_item item-whole "$items_main/$items_tree/$crash_item" '{}'
-read_item item-limit "$items_main/$items_tree/$crash_item" '{"limit": 3}'
-read_item item-offset "$items_main/$items_tree/$crash_item" '{"offset": 2}'
-tx_call "$tx_dir/item-named.jsonl" Agent "$(jq -nc --arg p "Read $crash_item" '{prompt: $p}')"
+
+item_read item-whole "$crash_file" "" ""
 rules_call item-whole "" Edit "$items_plain" "$tx_dir/item-whole.jsonl"
-assert_rules "the first edit -> refused, an item read before it counting at the retry, as a skill does" deny "$crash_item,"
-rules_age item-whole ""
-rules_call item-whole "" Edit "$items_plain" "$tx_dir/item-whole.jsonl"
-assert_rules "the retry after the whole item was read -> let through" none ""
-for item_read in item-limit item-offset item-named; do
-    rules_call "$item_read" "" Edit "$items_plain" "$tx_dir/$item_read.jsonl"
-    rules_age "$item_read" ""
-    rules_call "$item_read" "" Edit "$items_plain" "$tx_dir/$item_read.jsonl"
-    assert_rules "the retry whose transcript holds only an $item_read -> refused again" deny "$crash_item,"
+assert_rules "the whole item read before the first edit -> let through" none ""
+item_read item-parts "$crash_file" 1 2
+rules_call item-parts "" Edit "$items_plain" "$tx_dir/item-parts.jsonl"
+assert_rules "a part of the item read -> refused" deny "$crash_item,"
+assert_rules_say "saying that it was read in part" "[read in part, or changed since]"
+item_read item-parts "$crash_file" 3 9
+rules_call item-parts "" Edit "$items_plain" "$tx_dir/item-parts.jsonl"
+assert_rules "the parts together cover the item -> let through" none ""
+
+# Where the transcript does not hold what a Read returned, its time is compared with the file's.
+item_call item-later Read "$(jq -nc --arg p "$crash_file" '{file_path: $p}')" '{"at": "2099-01-01T00:00:00.000Z"}'
+rules_call item-later "" Edit "$items_plain" "$tx_dir/item-later.jsonl"
+assert_rules "a read whose result the transcript lacks, later than the file -> let through" none ""
+item_call item-earlier Read "$(jq -nc --arg p "$crash_file" '{file_path: $p}')" '{}'
+rules_call item-earlier "" Edit "$items_plain" "$tx_dir/item-earlier.jsonl"
+assert_rules "one earlier than the file -> refused" deny "$crash_item,"
+item_call item-later-part Read "$(jq -nc --arg p "$crash_file" '{file_path: $p, limit: 2}')" '{"at": "2099-01-01T00:00:00.000Z"}'
+rules_call item-later-part "" Edit "$items_plain" "$tx_dir/item-later-part.jsonl"
+assert_rules "a part later than the file -> refused" deny "$crash_item,"
+
+# The shell: a plain cat whose output holds the whole file, alone or in a row of commands.
+item_shell item-cat "cat $crash_file" "$crash_text"
+item_shell item-cat-row "cd /somewhere && cat $crash_item; ls" "$crash_text"$'\nnotes.txt'
+for item_kind in item-cat item-cat-row; do
+    rules_call "$item_kind" "" Edit "$items_plain" "$tx_dir/$item_kind.jsonl"
+    assert_rules "a read by $item_kind -> let through" none ""
 done
-assert_rules_say "the second refusal says how an item is looked for" "A work item is looked for in the same way"
-rules_age item-named ""
-rules_call item-named "" Edit "$items_plain" "$tx_dir/item-named.jsonl"
-assert_rules "the third attempt -> let through with context" context ""
-assert_rules_say "that context names the item" "$crash_item, which the transcript at"
+item_shell item-cat-cut "cat $crash_file" "${crash_text:0:40}"
+item_shell item-cat-piped "cat $crash_file | grep -v zz" "$crash_text"
+item_shell item-cat-redirected "cat $crash_file > copy.md; cat copy.md" "$crash_text"
+item_shell item-cat-numbered "cat -n $crash_file" "$crash_text"
+item_shell item-sed "sed -n 1,99p $crash_file" "$crash_text"
+item_shell item-head "head -99 $crash_file" "$crash_text"
+item_shell item-rg "rg . $crash_file" "$crash_text"
+item_shell item-listed "ls $crash_file" "$crash_file"
+item_call item-failed Read "$(jq -nc --arg p "$crash_file" '{file_path: $p}')" \
+    '{"at": "2099-01-01T00:00:00.000Z", "content": "File does not exist.", "is_error": true}'
+tx_call "$tx_dir/item-named.jsonl" Agent "$(jq -nc --arg p "Read $crash_item" '{prompt: $p}')"
+for item_kind in item-cat-cut item-cat-piped item-cat-redirected item-cat-numbered item-sed item-head item-rg \
+    item-listed item-failed item-named; do
+    rules_call "$item_kind" "" Edit "$items_plain" "$tx_dir/$item_kind.jsonl"
+    assert_rules "a transcript that holds only $item_kind -> refused" deny "$crash_item,"
+done
+
+# The skills keep their own rule beside it: refused once, let through unread at the third attempt.
+item_read item-skill "$crash_file" "" ""
+rules_call item-skill "" Edit "$items_tree/zz_probe.gd" "$tx_dir/item-skill.jsonl"
+assert_rules "the item read, the skill not -> refused, naming the skill alone" deny "godot,"
+rules_call item-skill-third "" Edit "$items_tree/zz_probe.gd" "$tx_none"
+rules_age item-skill-third ""
+rules_call item-skill-third "" Edit "$items_tree/zz_probe.gd" "$tx_none"
+rules_age item-skill-third ""
+rules_call item-skill-third "" Edit "$items_tree/zz_probe.gd" "$tx_none"
+assert_rules "the third attempt with neither read -> the skill is let go, the item still refuses" deny "$crash_item,"
+assert_rules_say "and the skill's own line stands beside it" "The edit passes at the third attempt, so that a skill"
 
 # A sub-agent is judged by its own transcript, the parent's read of the item not counting.
 mkdir -p "$tx_dir/item-whole/subagents"
 cp "$tx_none" "$tx_dir/item-whole/subagents/agent-builder-two.jsonl"
 rules_call item-whole builder-two Edit "$items_plain" "$tx_dir/item-whole.jsonl"
-rules_age item-whole builder-two
-rules_call item-whole builder-two Edit "$items_plain" "$tx_dir/item-whole.jsonl"
-assert_rules "a sub-agent that takes over, the item read by its parent only -> refused again" deny "$crash_item,"
+assert_rules "a sub-agent that takes over, the item read by its parent only -> refused" deny "$crash_item,"
+
+# An item that changes is asked for again; what the agent's own edit leaves in it is not.
+edit_item() {
+    rules_read "project-rules.sh, an edit of the item" "$(jq -nc --arg s "$1" --arg p "$crash_file" --arg tp "$tx_dir/$1.jsonl" \
+        --argjson input "$2" '{session_id: $s, tool_name: "Edit", transcript_path: $tp, tool_input: ({file_path: $p} + $input)}' \
+        | project_rules)"
+}
+item_read item-changes "$crash_file" "" ""
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+printf -- '- "and faster steam" (inbox #2 in quiet-crab)\n' >> "$crash_file"
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+assert_rules "a sentence added to the item after it was read -> refused again" deny "$crash_item,"
+assert_rules_say "saying that it changed" "[read in part, or changed since]"
+touch -t 200001010000 "$crash_file"
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+assert_rules "the change is seen in the content, whatever the file's time -> refused" deny "$crash_item,"
+item_read item-changes "$crash_file" 5 9
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+assert_rules "the changed part read -> let through" none ""
+touch "$crash_file"
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+assert_rules "a new time on the same content -> nothing" none ""
+rules_age item-changes ""
+edit_item item-changes '{"old_string": "thicker arms", "new_string": "much $& \"thicker\" arms"}'
+assert_rules "an edit of the item itself, its skill not read yet -> refused" deny "playtest-feedback,"
+rules_age item-changes ""
+tx_call "$tx_dir/item-changes.jsonl" Skill '{"skill":"playtest-feedback"}'
+edit_item item-changes '{"old_string": "thicker arms", "new_string": "much $& \"thicker\" arms"}'
+assert_rules "the edit made again -> let through" none ""
+jq -nj --rawfile now "$crash_file" '$now | split("thicker arms") | join("much $& \"thicker\" arms")' > "$work_dir/edited"
+cat "$work_dir/edited" > "$crash_file"
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+assert_rules "after the agent's own edit of the item -> not asked again" none ""
+printf -- '- "one more" (inbox #3 in quiet-crab)\n' >> "$crash_file"
+rules_call item-changes "" Edit "$items_plain" "$tx_dir/item-changes.jsonl"
+assert_rules "after somebody else's on top of it -> refused again" deny "$crash_item,"
+printf '%s' "$crash_text" > "$crash_file"
 
 # A file outside the repository that holds the player's words until the item is written.
 words_file="$work_dir/words-on-the-crash.md"
-printf '# What was said of the crash\n' > "$words_file"
+printf '# What was said of the crash\n\nthin arms\n' > "$words_file"
 write_items_brief "Items: $words_file, $crash_item"
-read_item words-part "$words_file" '{"limit": 1}'
-read_item words-part "$items_main/$items_tree/$crash_item" '{}'
-read_item words-whole "$words_file" '{}'
-read_item words-whole "$items_main/$items_tree/$crash_item" '{}'
-rules_call words-source "" Edit "$items_tree/art/props/bench.svg"
+rules_call words-source "" Edit "$items_tree/art/props/bench.svg" "$tx_none"
 assert_rules "an absolute path beside an item, a model's source -> refused, naming both" \
     deny "svg-art,$words_file,$crash_item,"
 assert_rules_say "with the file's size and title" "- $words_file (1 KB): What was said of the crash"
-rules_call words-whole "" Edit "$items_plain" "$tx_dir/words-whole.jsonl"
-rules_age words-whole ""
-rules_call words-whole "" Edit "$items_plain" "$tx_dir/words-whole.jsonl"
-assert_rules "the retry after both were read whole -> let through" none ""
+item_read words-part "$crash_file" "" ""
+item_read words-part "$words_file" 1 1
 rules_call words-part "" Edit "$items_plain" "$tx_dir/words-part.jsonl"
-rules_age words-part ""
+assert_rules "the file read in part -> refused, naming it alone" deny "$words_file,"
+item_read words-part "$words_file" "" ""
 rules_call words-part "" Edit "$items_plain" "$tx_dir/words-part.jsonl"
-assert_rules "the retry after the file was read in part -> refused again, naming it alone" deny "$words_file,"
-write_items_brief "Items: $work_dir/not-there.md"
-rules_call words-gone "" Edit "$items_plain"
-assert_rules_say "an absolute path with no file -> the refusal says so" "- $work_dir/not-there.md (no such file; report it)"
+assert_rules "the file read whole -> let through" none ""
 
 write_items_brief "Items: $crash_item"
-rm "$items_main/$items_tree/$crash_item"
-rules_call item-gone "" Edit "$items_plain"
-assert_rules "an item the branch has deleted -> still named" deny "$crash_item,"
-assert_rules_say "with the command that prints it" "git show origin/main:$crash_item prints it"
+rm "$crash_file"
+rules_call item-gone "" Edit "$items_plain" "$tx_none"
+assert_rules "an item the branch has deleted -> let through, with context" context ""
+assert_rules_say "saying that it does not exist, and what prints it" "does not exist in this checkout"
+assert_rules_say "with the command" "git show origin/main:$crash_item prints it"
+rules_call item-gone "" Edit "$items_plain" "$tx_none"
+assert_rules "said once, the next edit -> nothing" none ""
 
-rules_call items-main-checkout "" Edit "notes.txt"
+write_items_brief "Items: $truck_item"
+rules_call items-main-checkout "" Edit "notes.txt" "$tx_none"
 assert_rules "the main checkout on main -> nothing" none ""
-rules_call items-detached "" Edit ".claude/worktrees/a-review/notes.txt"
+rules_call items-detached "" Edit ".claude/worktrees/a-review/notes.txt" "$tx_none"
 assert_rules "a detached review checkout -> nothing" none ""
 rules_unbounded=1
-rules_call codex-items "" Edit "$items_plain"
+rules_call codex-items "" Edit "$items_plain" "$tx_none"
 assert_rules "the Codex adapter -> nothing" none ""
 rules_unbounded=""
 

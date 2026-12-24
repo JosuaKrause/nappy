@@ -134,7 +134,8 @@ request's own checks, which read its files, its description and its labels:
 - on a pull request touching `src/`, `tests/` or `tools/`, its description answers the
   architecture questions or says `No new piece or dependency: <what>` (`tools/ci_pr_questions.py`);
 - a deleted model's item leaves every sentence quoted in its `## What the player said of it` in a
-  record the pull request adds or changes, with an answer beside it (`tools/ci_model_items.py`);
+  record the pull request adds or changes, with an answer beside it, and an item deleted with no such
+  sentence has a line in the record saying that the player said nothing of it (`tools/ci_model_items.py`);
 - a pull request that adds a record of a queue entry whose `README.md` says `fable-only: true`
   carries the `fable-only` label, which the check reads through the API when it runs, and a label
   added or removed starts a new run (`tools/ci_fable_only.py`).

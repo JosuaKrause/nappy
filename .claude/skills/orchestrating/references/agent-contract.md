@@ -19,7 +19,8 @@ transcript for a tool call that reads each skill it named (a `Read` of the whole
 names the file), refuses again naming those with none, and lets the third attempt through whatever the
 transcript shows (the orchestrator's proposal, sandy-trout, which the player approved, inbox #1588 in teal-quail). A refusal is answered by reading every skill it names that is not already in your context, whole,
 before the edit is made again, and never by a helper that retries a refused edit on its own. The same refusal names the work items
-of the brief's `Items:` line, and is answered the same way; one that says the brief has no such line is
+of the brief's `Items:` line, and stands at every attempt until each is read whole as it stands now: with
+the Read tool, or a plain `cat` with no pipe, redirection or option. One that says the brief has no such line is
 a stop, reported to the orchestrator, whose line it is.
 This file carries what a builder needs of **verify** and **committing**, so neither is read for an
 ordinary task, and a tool the brief names explains itself: run `tools/<name> --help`.

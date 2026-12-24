@@ -20,8 +20,16 @@ An item is written, and a record answers it, as a list with one sentence to an e
 
 A block quote (`> `) in the item's section is read as one quoted sentence too.
 
+A deleted item with no quoted sentence in such a section fails as well, whatever it was an item of,
+unless a record says in a line that the player said nothing of it, naming the item's file:
+
+    - `the-item.md`: the player said nothing of it.
+
+An entry's `README.md`, `plan.md` and `design.md` are no items, and neither is a file whose text the
+branch adds again elsewhere under `docs/todo/`, which is moved and not deleted.
+
 What a script cannot see is the reviewer's still: that an answer is true, that the section held all
-the player said, and that an item with no such section belonged to no model.
+the player said, and that they said nothing where a record says so.
 """
 
 from __future__ import annotations
@@ -51,6 +59,8 @@ BLOCK_QUOTE = re.compile(r"^[ \t]*>")
 QUOTATION = re.compile(
     r"(?<![\w\"\u201c\u201d])[\"\u201c](?=\S)(.+?)(?<=\S)[\"\u201d](?=[\s.,;:!?)\]|*_\u2014\u2013-]|$)"
 )
+NOT_ITEMS = {"README.md", "plan.md", "design.md"}
+SAID_NOTHING = re.compile(r"\bthe player said nothing of it\b", re.IGNORECASE)
 CITATION = re.compile(r"\((?=[^()]*(?:#\d|PLAYTEST-\d|\b[a-z]+-[a-z]+\b))[^()]*\)")
 WORD = re.compile(r"\w")
 
@@ -166,7 +176,18 @@ def check(deleted: dict[str, str], open_items: dict[str, str], records: dict[str
     failures: list[str] = []
     checked = 0
     for path, text in sorted(deleted.items()):
+        name = path.rsplit("/", 1)[-1]
+        if name in NOT_ITEMS or text in open_items.values():
+            continue
         said = sentences(section(text))
+        if not said and not any(
+            SAID_NOTHING.search(block) and re.search(rf"(?<![\w.-]){re.escape(name)}", block) for block in record_blocks
+        ):
+            failures.append(
+                f"{path}: deleted with no sentence of the player's under `## {SECTION}`; search their words for it."
+                f" What they said goes into the item by a filing and is answered in the record; where there is nothing, a"
+                f" record this pull request adds or changes under {DECISIONS}/ says: `{name}`: the player said nothing of it"
+            )
         for sentence in said:
             checked += 1
             if sentence.words in still_open:
@@ -181,7 +202,7 @@ def check(deleted: dict[str, str], open_items: dict[str, str], records: dict[str
             )
             failures.append(f'{path}: deleted, and the player\'s sentence "{sentence.words}" is lost: {problem}')
     if not checked:
-        return failures, f"the pull request deletes no item with a sentence under `## {SECTION}`"
+        return failures, f"the pull request deletes no item whose `## {SECTION}` has a sentence to answer"
     return failures, f"every one of the {checked} sentence(s) of the player's in the deleted items is kept"
 
 
@@ -201,7 +222,8 @@ def parse(argv: list[str]) -> argparse.Namespace:
             f"Fails when the branch deletes a work item under {TODO}/ whose section `## {SECTION}` quotes a"
             f" sentence of the player's that no record the branch adds or changes under {DECISIONS}/ holds with"
             " an answer beside it, naming the sentence. A sentence that stands in the same section of an item"
-            " the branch adds or changes is still open and passes."
+            " the branch adds or changes is still open and passes. An item deleted with no such sentence fails"
+            " unless such a record says, naming its file, that the player said nothing of it."
         ),
         epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,

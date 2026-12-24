@@ -1066,8 +1066,30 @@ class ModelItemsTests(unittest.TestCase):
         elsewhere = split.replace("What the player said of it", "Context")
         self.assertEqual(len(self.check(f'- "{STEAM}": faster\n', open_item=elsewhere)), 1)
 
-    def test_an_item_with_no_such_section_owes_nothing(self) -> None:
-        self.assertEqual(self.check("", item='# Tooling\n\n"a quote" (inbox #1 in quiet-crab)\n'), [])
+    def test_an_item_with_no_sentence_in_the_section_needs_the_record_to_say_so(self) -> None:
+        empty = "# A tool\n\n## What the player said of it\n\nNothing yet.\n"
+        for item in ('# A tool\n\n"a quote" (inbox #1 in quiet-crab)\n', empty):
+            for record in (
+                "",
+                "The player said nothing of it.\n",
+                "- `other-capture.md`: the player said nothing of it.\n",
+            ):
+                with self.subTest(item=item, record=record):
+                    failures = self.check(record, item=item)
+                    self.assertEqual(len(failures), 1)
+                    self.assertTrue(failures[0].startswith(ITEM))
+            for record in (
+                "- `capture.md`: the player said nothing\n  of it.\n",
+                f"The player said nothing of it ({ITEM}).\n",
+            ):
+                with self.subTest(item=item, record=record):
+                    self.assertEqual(self.check(record, item=item), [])
+
+    def test_a_moved_item_and_an_entrys_other_files_owe_nothing(self) -> None:
+        moved = "# A tool\n"
+        self.assertEqual(self.check("", item=moved, open_item=moved), [])
+        for name in ("README.md", "plan.md", "design.md"):
+            self.assertEqual(ci_model_items.check({f"docs/todo/{ENTRY}/{name}": moved}, {}, {})[0], [])
 
     def test_curly_marks_inner_quotes_and_block_quotes_are_read(self) -> None:
         item = (
