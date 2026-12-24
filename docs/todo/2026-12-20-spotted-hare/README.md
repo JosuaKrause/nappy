@@ -1,6 +1,4 @@
 priority: next
-after: 2026-12-19-curly-marmot
-after: 2026-12-14-golden-pelican
 
 # spotted-hare — A day holds only the picture sheets it can use · filed 2026-12-20
 
@@ -19,7 +17,7 @@ after: 2026-12-14-golden-pelican
 
 **Proposed, not asked for:** the cut of the events sheet (by day, by act, or by the days a row's catalogue `max_per_day` and day gates allow) is the filer's; the player asked only that a day not hold what it cannot use. The plainer alternative is the split the day gates already say, with no further analysis. **Another mechanism is open to the builder**: a row that can appear on two days sits in a sheet each day holds, once, in a sheet of what both days can use, and the builder measures whether the cut leaves less in memory than the whole.
 
-**Waits:** the `after:` lines name curly-marmot, whose steps come before the new streets, and golden-pelican, whose step G switches them on. This is the orchestrator's reading of "most important for now is getting the rectangular tiles and the new street / sidewalk design we agreed upon" (inbox #2475 in lilac-hedgehog), that nothing else is built until they are on; golden-pelican's entry holds more than G, so the line holds the queue's print longer than the wait. If the player wants it started now, the lines go.
+**Waits for nothing.** The new streets and tiles, which the player wanted first ("most important for now is getting the rectangular tiles and the new street / sidewalk design we agreed upon", inbox #2475 in lilac-hedgehog), are the game's, so it can be started.
 
 **The band `next`** is the filer's proposal, since the player named none and the note is not from playing; it is a memory saving, not a change to the route decision.
 
