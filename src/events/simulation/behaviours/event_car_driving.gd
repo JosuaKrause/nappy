@@ -226,8 +226,10 @@ func check(ends_its_route: bool) -> bool:
 	var past_its_line := on_its_route and _line < INF \
 			and (to - at).dot(_heading_was) > maxf(_line, 0.0) + 0.001
 	if not (into_her or in_its_way or turns_onto_her or past_its_line):
-		_standing = false
-		_stands_for_her_within = 0.0
+		# One that stands and has no pace proposes no step that could be refused, and stands on.
+		_standing = _standing and to == at and departing == _heading_was
+		if not _standing:
+			_stands_for_her_within = 0.0
 		return true
 	_move.step_to(at)
 	var facing := _heading_was
