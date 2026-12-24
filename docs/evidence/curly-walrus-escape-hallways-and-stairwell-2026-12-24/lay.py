@@ -19,9 +19,9 @@ ANCHORS |= {f"{way}_diagonal{end}": (14, 44) for way in ("front", "back") for en
 CYCLE = 47.0  # the ground of two of her steps, `PushingFigure.MOTHERS_WALK_CYCLE`
 TILE = 32
 # What the game lays over her (`Palette.ESCAPE_*`), and where the floor's first pixel is in each room's picture.
-OVER = {"lamps-on": (1, 0.96, 0.86), "power-out": (0.46, 0.48, 0.62), "flash": (0.95, 0.94, 0.90), "red": (0.86, 0.34, 0.32)}
-HALL_CORNER = (9, 67)
-STAIR_CORNER = (-23, 24)
+OVER = {"lamps-on": (1, 0.96, 0.86), "power-out": (0.70, 0.72, 0.86), "flash": (0.95, 0.94, 0.90), "red": (0.86, 0.34, 0.32)}
+HALL_CORNER = (9, 82)
+STAIR_CORNER = (-23, 48)
 BLACK = (24, 23, 28, 255)
 
 
@@ -37,11 +37,11 @@ class Her:
             self.made[key] = large.resize(size, Image.Resampling.BOX).convert("RGBA")
         return self.made[key]
 
-    def stand(self, room, at, view, mood, gait="stand", frame=0):
+    def stand(self, room, at, view, mood, gait="stand", frame=0, wide=9):
         """Draws her with her feet at `at` in the room's picture, her shadow under her."""
         x, y = at
         shade = Image.new("RGBA", (room.width * 4, 60))
-        ImageDraw.Draw(shade).ellipse(((x - 9) * 4, 14, (x + 9) * 4, 46), fill=(10, 8, 14, 95))
+        ImageDraw.Draw(shade).ellipse(((x - wide) * 4, 14 if wide > 7 else 18, (x + wide) * 4, 46 if wide > 7 else 42), fill=(10, 8, 14, 95))
         room.alpha_composite(shade.resize((room.width, 15), Image.Resampling.BOX), (0, round(y) - 7))
         made = self.picture(view, gait, frame)
         bands = [band.point(lambda v, s=share: round(v * s)) for band, share in zip(made.split()[:3], OVER[mood], strict=True)]
@@ -69,7 +69,7 @@ def stairs(folder, her, mood, places):
     """The stairwell with her at `places`, each (where in pixels of the plan, view, gait, frame)."""
     made = room(folder, "stairwell", mood)
     for (x, y), view, gait, frame in places:
-        her.stand(made, (x + STAIR_CORNER[0], y + STAIR_CORNER[1]), view, "red" if mood == "power-out" else mood, gait, frame)
+        her.stand(made, (x + STAIR_CORNER[0], y + STAIR_CORNER[1]), view, "red" if mood == "power-out" else mood, gait, frame, 6)
     made.alpha_composite(Image.open(folder / f"stairwell-rails-{mood}.png").convert("RGBA"))
     return made
 

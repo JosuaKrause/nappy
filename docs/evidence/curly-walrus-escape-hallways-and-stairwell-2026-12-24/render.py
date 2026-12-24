@@ -9,6 +9,7 @@ drawn over her (the chandelier, the rails toward the eye) is a picture of its ow
 """
 
 import argparse
+import itertools
 import sys
 from pathlib import Path
 
@@ -21,50 +22,63 @@ import kit  # noqa: E402
 import numpy as np  # noqa: E402
 from drawing import C, S, Scene, save, smaller  # noqa: E402
 from hallway import Hallway  # noqa: E402
-from lobby import DEEP, HIGH, LONG  # noqa: E402
+from lobby import DEEP, LONG  # noqa: E402
 from stairwell import Stairwell  # noqa: E402
 
 MARGIN = 2
 
 
+PIXELS = 16000  # of the game's in one strip: a render holds every fine pixel many times over, and memory is short
+
+
+def in_strips(options, build, moods):
+    """Renders a room from its top down, a strip at a time, and puts the strips together. `build()` answers the scene, its
+    canvas (left edge, foot, size), its layers of light, and for every picture of `held` its name, what is unseen in it and
+    which things alone it shows, or None for all."""
+    _scene, (west, foot, (wide, high)), lights, pictures = build()
+    step, made = max(PIXELS // wide, 24), {}
+    for top in range(0, high, step):
+        rows = min(step, high - top)
+        scene, *_rest = build()
+        house = inside.House(scene, frozenset(), west, foot + high - top - rows, (wide, rows), options.out)
+        for name, unseen, alone in pictures:
+            house.look(unseen)
+            look = inside.Look(house, lights, options.samples)
+            for (mood, how), over in itertools.product(moods.items(), (True, False)):
+                fine = look.picture(how, over)
+                if alone is not None:
+                    fine[..., 3] *= look.of(alone)
+                made.setdefault((name, mood, over), []).append(smaller(fine))
+            del look
+    for (name, mood, over), strips in made.items():
+        folder = options.out if over else options.out / "held"
+        folder.mkdir(exist_ok=True)
+        save(np.concatenate(strips), folder / f"{name}-{mood}.png")
+
+
 def hallway(options, fallen, name):
-    scene = Scene()
-    room = Hallway(scene, fallen)
-    side = round(inside.THICK) + MARGIN
-    foot = -20
-    high = round((DEEP + inside.THICK) * S + HIGH * C) + MARGIN - foot
-    house = inside.House(scene, room.unseen | room.hanging, -side, foot, (round(LONG) + 2 * side, high), options.out)
-    look = inside.Look(house, room.lights(), options.samples)
-    moods = {"lamps-on": inside.LAMPS_ON, "power-out": inside.POWER_OUT, "flash": inside.FLASH}
-    keep(options, name, look, moods)
-    if name == "hallway":
-        house.look(room.unseen)
-        over_her(options, "chandelier", inside.Look(house, room.lights(), options.samples), room.hanging, moods)
+    def build():
+        scene = Scene()
+        room = Hallway(scene, fallen)
+        side = round(inside.THICK) + MARGIN
+        foot = -30
+        high = round((DEEP + inside.THICK) * S + inside.HIGH * C) + MARGIN - foot
+        pictures = [(name, room.unseen | room.hanging, None)]
+        if not fallen:
+            pictures.append(("chandelier", room.unseen, room.hanging))
+        return scene, (-side, foot, (round(LONG) + 2 * side, high)), room.lights(), pictures
+
+    in_strips(options, build, {"lamps-on": inside.LAMPS_ON, "power-out": inside.POWER_OUT, "flash": inside.FLASH})
 
 
 def stairwell(options):
-    scene = Scene()
-    room = Stairwell(scene)
-    house = inside.House(scene, room.unseen | room.rails, *room.canvas(), options.out)
-    moods = {"lamps-on": inside.LAMPS_ON, "power-out": inside.EMERGENCY}
-    keep(options, "stairwell", inside.Look(house, room.lights(), options.samples), moods)
-    house.look(room.unseen)
-    over_her(options, "stairwell-rails", inside.Look(house, room.lights(), options.samples), room.rails, moods)
+    def build():
+        scene = Scene()
+        room = Stairwell(scene)
+        pictures = [("stairwell", room.unseen | room.rails, None), ("stairwell-rails", room.unseen, room.rails)]
+        return scene, room.canvas(), room.lights(), pictures
 
-
-def keep(options, name, look, moods):
-    for mood, how in moods.items():
-        for folder, over in ((options.out, True), (options.out / "held", False)):
-            folder.mkdir(exist_ok=True)
-            save(smaller(look.picture(how, over)), folder / f"{name}-{mood}.png")
-
-
-def over_her(options, name, look, numbers, moods):
-    for mood, how in moods.items():
-        for folder, over in ((options.out, True), (options.out / "held", False)):
-            fine = look.picture(how, over)
-            fine[..., 3] *= look.of(numbers)
-            save(smaller(fine), folder / f"{name}-{mood}.png")
+    in_strips(options, build, {"lamps-on": inside.LAMPS_ON, "power-out": inside.EMERGENCY})
 
 
 def main():

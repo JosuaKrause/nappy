@@ -29,13 +29,24 @@ import kit  # noqa: E402
 from drawing import EDGE, FINE, INK, OPEN, WARM, _material, blend, outlines, rgb, seen, softened  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
-CUT, CUT_TOP = "2a2429", "54474a"  # a wall that is cut open: its face toward the eye, and its top
+CUT, CUT_TOP = "2f272b", "7d6c69"  # a wall that is cut open: its face toward the eye, and its top
 THICK = 7.0
+# Her picture is 45 pixels high, which is 59 units standing: people are drawn larger than the units say. So a door is the
+# size of the street doors beside her, and a room high enough for it.
+DOOR_HIGH, HIGH = 70.0, 98.0
 WOOD, WOOD_LIGHT, WOOD_DARK = lobby.WOOD, lobby.WOOD_LIGHT, lobby.WOOD_DARK
 PANE, PANE_LOW = "34364a", "24242f"  # a window by night: the sky, and under it the houses across the street
 FLASHED, FLASHED_LOW = "fff4d2", "5d4d58"
 RED_LAMP, RED_DEAD = "ff6a50", "7a4742"
 IRON, IRON_LIGHT = "3d3b41", "5d5b62"
+# The lobby's runner on the stairs: its cloth, the edge of a step in the light and its back in the riser's shade. Green is
+# black in red light, and the way down has to be seen in it, so the emergency lamps get a lighter one.
+STAIR_CLOTH = (
+    blend(lobby.RUNNER[0], "ffffff", 0.06),
+    blend(lobby.RUNNER[0], lobby.RUNNER[1], 0.9),
+    blend(lobby.RUNNER[0], "10181a", 0.55),
+)
+STAIR_CLOTH_RED = ("7d6460", "9c7f78", "3c2c2c")
 
 
 # ------------------------------------------------------------------------------------- the light ---
@@ -65,7 +76,9 @@ class Mood:
 
 
 LAMPS_ON = Mood({"lamps": 1.0}, kit.ROOM_STEPS, {"lamps": WARM}, swaps={RED_LAMP: RED_DEAD})
-DARK_STEPS = [(0.0, 0.66), (0.004, 0.76), (0.010, 0.86), (0.022, 0.96), (0.045, 1.08), (0.09, 1.20), (0.18, 1.34), (0.34, 1.5)]
+# The game's own color for the dark hallways, `ESCAPE_GLOOM` (0.46, 0.48, 0.62), is darker: she and the way have to read at a glance.
+GLOOM = (0.70, 0.72, 0.86)
+DARK_STEPS = [(0.0, 0.62), (0.004, 0.70), (0.010, 0.78), (0.022, 0.87), (0.045, 0.98), (0.09, 1.10), (0.18, 1.24), (0.34, 1.4)]
 UNLIT = {lobby.GLASS: lobby.DEAD_GLASS, lobby.GLASS_NEAR: blend(lobby.DEAD_GLASS, "ffffff", 0.2)}
 # Without lamps the stone and the plaster have the colors the lobby gives them when the power is out.
 GONE_DARK = {
@@ -80,7 +93,7 @@ POWER_OUT = Mood(
     {"windows": 0.10, "red": 0.028},
     DARK_STEPS,
     {"windows": np.array([1.0, 1.0, 1.0]), "red": np.array([1.6, 0.74, 0.56])},
-    (0.46, 0.48, 0.62),
+    GLOOM,
     {**UNLIT, **GONE_DARK},
 )
 FLASH_STEPS = [(0.0, 0.58), (0.03, 0.68), (0.07, 0.78), (0.13, 0.88), (0.22, 0.98), (0.36, 1.08), (0.8, 1.3), (1.6, 1.42)]
@@ -92,7 +105,7 @@ FLASH = Mood(
     {**UNLIT, PANE: FLASHED, PANE_LOW: FLASHED_LOW},
 )
 RED_STEPS = [(0.0, 0.26), (0.006, 0.33), (0.014, 0.40), (0.03, 0.48), (0.06, 0.57), (0.12, 0.67), (0.25, 0.79), (0.5, 0.94)]
-EMERGENCY = Mood({"red": 1.0}, RED_STEPS, {"red": np.array([1.05, 1.0, 0.95])}, (0.86, 0.34, 0.32), UNLIT)
+EMERGENCY = Mood({"red": 1.0}, RED_STEPS, {"red": np.array([1.05, 1.0, 0.95])}, (0.86, 0.34, 0.32), {**UNLIT, **dict(zip(STAIR_CLOTH, STAIR_CLOTH_RED, strict=True))})
 
 
 class House(kit.Rendered):
@@ -170,7 +183,7 @@ class Look:
             tint += (color - 1.0) * (np.round(part * 8) / 8)[..., None]
         made = own * share[..., None] * tint
         laid = np.array(mood.over)
-        made = np.where(self.cut[..., None], own / np.maximum(laid, 0.5) * 0.9, made)
+        made = np.where(self.cut[..., None], own / np.maximum(laid, 0.75) * 0.9, made)
         shining = self.glow | self.pane
         made = np.where(shining[..., None], own / np.maximum(laid, 0.6) if len(mood.swaps) < 3 else own, made)
         dead = self.glow & np.isin(own.round(3).view(), rgb(lobby.DEAD_GLASS).round(3)).all(axis=2)
@@ -241,14 +254,14 @@ def window(scene, x, y, half, z0, z1, plaster, thick=THICK):
     scene.box((x - half - 2.0, y - 1.2, z0 - 4.4), (x + half + 2.0, y + 0.2, z0 - 1.6), WOOD, 0.25)
 
 
-def radiator(scene, x, y, sections=8, high=15.0):
+def radiator(scene, x, y, sections=8, high=22.0):
     """A steam radiator of cast iron under a window: its sections, its feet, the pipe with the valve."""
-    pitch, wide = 2.5, sections * 2.5
+    pitch, wide = 3.0, sections * 3.0
     for n in range(sections):
         a = x - wide / 2 + (n + 0.5) * pitch
         scene.thing(1, 1)
         for b in (y - 2.0, y - 4.4):
-            scene.tube([(a, b, 2.2), (a, b, high - 1.0)], 0.95, "8f8c82", 8)
+            scene.tube([(a, b, 2.2), (a, b, high - 1.0)], 1.1, "8f8c82", 8)
         scene.ball((a, y - 3.2, high - 1.0), (1.1, 2.4, 1.3), "a5a297", around=10, down=6)
         scene.ball((a, y - 3.2, 2.6), (1.1, 2.4, 1.2), "8d8a81", around=10, down=6)
     for a in (x - wide / 2 + 1.0, x + wide / 2 - 1.0):
