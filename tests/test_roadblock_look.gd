@@ -38,7 +38,12 @@ func run(t: TestRunner) -> void:
 func _atlas() -> AtlasLibrary:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
+	atlas.acquire(BarrierKit.PAGE)
 	return atlas
+
+func _let_go_of(atlas: AtlasLibrary) -> void:
+	atlas.release(&"events")
+	atlas.release(BarrierKit.PAGE)
 
 ## The nodes standing beside `instance` that are a guard posted at it, by the side he stands on
 ## (`-1` for the one north or west of the barrier's middle, `1` for the other).
@@ -58,7 +63,7 @@ func _test_each_posted_guard_sorts_at_his_own_feet_across_the_street(t: TestRunn
 	var line := instance.body_position().y
 	t.check(posted.size() == 2, "a cold roadblock has a guard posted on each side (%d)" % posted.size())
 	for side: int in posted:
-		var feet := instance.body_position() + EventFootprints.guard_post_offset(instance.row(), false, side)
+		var feet := instance.body_position() + EventFootprints.guard_post_offset(false, side)
 		t.check(posted[side].global_position.is_equal_approx(feet),
 				"the guard on side %d stands his node at his own feet" % side)
 		t.check(posted[side].get_parent() == instance.get_parent(),
@@ -76,7 +81,7 @@ func _test_each_posted_guard_sorts_at_his_own_feet_across_the_street(t: TestRunn
 		slices += 1 if sibling is SpreadLook.Slice else 0
 	t.check(slices > 0, "the barrier's own slices stand beside them (%d)" % slices)
 	instance.free()
-	atlas.release(&"events")
+	_let_go_of(atlas)
 
 func _test_each_posted_guard_stands_level_with_the_barrier_along_the_street(t: TestRunner) -> void:
 	var atlas := _atlas()
@@ -87,7 +92,7 @@ func _test_each_posted_guard_stands_level_with_the_barrier_along_the_street(t: T
 		t.check(is_equal_approx(posted[side].global_position.y, instance.body_position().y),
 				"the guard on side %d stands level with the barrier's middle" % side)
 	instance.free()
-	atlas.release(&"events")
+	_let_go_of(atlas)
 
 ## Where his node stands is what he sorts by, and where the picture is drawn on it is what the
 ## player sees: a guard drawn away from his node's origin would be seen at one place and sorted at
@@ -107,7 +112,7 @@ func _test_each_posted_guard_is_drawn_at_the_origin_of_his_own_node(t: TestRunne
 		t.check(at_origin == standing, "%s: each is drawn with his feet at his node's origin (%d of %d)"
 				% [how, at_origin, standing])
 		instance.free()
-	atlas.release(&"events")
+	_let_go_of(atlas)
 
 ## Each faces out from his side of the barrier, in the picture his model has of that way, over the shadow rendered of it:
 ## the policeman's own west, and the guard's east mirrored.
@@ -141,7 +146,7 @@ func _each_faces_out_on(t: TestRunner, day: int) -> void:
 							shadow.picture_box().size)),
 					"and all of that shadow is in what a roadblock can put on the screen")
 		instance.free()
-	atlas.release(&"events")
+	_let_go_of(atlas)
 
 func _test_the_guard_who_sets_off_is_sorted_where_his_post_was(t: TestRunner) -> void:
 	var atlas := _atlas()
@@ -164,7 +169,7 @@ func _test_the_guard_who_sets_off_is_sorted_where_his_post_was(t: TestRunner) ->
 			"and he stands, sorted, where his post was (%s from it)"
 			% str(instance.global_position.distance_to(his_post)))
 	instance.free()
-	atlas.release(&"events")
+	_let_go_of(atlas)
 
 ## **What the guard on her side is seen doing, frame after frame**: his hand raised at his post, running at
 ## her, reaching for her only once his event says he is at her, and, shaken off, leaving at the jog, with the
@@ -208,7 +213,7 @@ func _runs_reaches_and_leaves_on(t: TestRunner, day: int) -> void:
 			and await _pose_drawn(t, instance, instance, man) == ModelledFigure.Pose.JOGGING,
 			"and so does he, from his first step")
 	instance.free()
-	atlas.release(&"events")
+	_let_go_of(atlas)
 
 ## The pose of the one picture of `man` `instance`'s look draws on `canvas`, or -1 where it is not one.
 func _pose_drawn(t: TestRunner, instance: EventInstance, canvas: Node2D, man: ModelledFigure) -> int:

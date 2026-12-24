@@ -16,6 +16,11 @@ LENS, LENS_LIT = "3f86d8", "a9dcff"
 CONCRETE, CONCRETE_LIGHT, CONCRETE_DARK, DAMP = "aaa69b", "bfbbb0", "8c887e", "7b776f"
 # How long the pieces are, in units along the row: on a street running up and on one running across. The police's sidewalk beyond the road, to
 # the right or below, has its two colors the other way round, so that blue and white go on taking turns; the army has one piece for both.
+# Where along a row that lies down the screen a man may stand beside it, in pixels down from the piece's middle: 23 from the row's middle
+# (`EventFootprints.GUARD_POST_BESIDE`), level with the middle of the body he belongs to. The army's wire on the ground leaves those places free.
+# A sidewalk's piece has men beside it only where it is a body of its own, in the wall between two districts.
+POSTS = {"sidewalk": (), "sidewalk_manned": (0.0,), "road": (0.0,), "alley": (0.0,), "road_open": (-36.0, 36.0)}
+BEFORE_HIM, BEHIND_HIM = 18.0, 10.0  # how much of the row he needs on the screen, below his feet and above them
 SPANS = {"sidewalk": (80.0, 72.0 / S), "road": (128.0, 96.0 / S), "alley": (64.0, 64.0 / S), "sidewalk_beyond": (80.0, 72.0 / S)}
 
 
@@ -120,21 +125,33 @@ def block(on, u0, u1, seed, word=None):
         rock(here.scene, x, chance.uniform(0.8, 1.4), CONCRETE_LIGHT, chance)
 
 
+def free_of_men(part, long):
+    """The stretches of a piece lying down the screen beside which nobody stands."""
+    at, stretches = -long / 2, []
+    for post in POSTS[part]:
+        stretches.append((at, (post - BEHIND_HIM) / S))
+        at = (post + BEFORE_HIM) / S
+    return [(a, b) for a, b in (*stretches, (at, long / 2)) if b - a > 12.0]
+
+
 def picket(on, u, v, high):
     """A steel picket the wire hangs on."""
     on.thing(1.5, 0.8)
     on.box((u - 0.8, v - 0.8, 0.0), (u + 0.8, v + 0.8, high), OLIVE)
 
 
-def army(on, part, _lit=False, bare=0.0):
+def army(on, part, _lit=False, bare=0.0, posts=None):
     """The army's piece for `part` of the street: concrete with wire on it, a wall of sandbags in the middle of the road, and wire on the ground
-    before and behind. Its first `bare` units have no wire on top."""
+    before and behind, but where a man stands beside a row that lies down the screen (`POSTS` of `posts`). Its first `bare` units have no
+    wire on top."""
     across = on.turn != 0.0
     long = SPANS[part][1 if across else 0]
     seed = {"sidewalk": 3, "road": 5, "alley": 7}[part]
     pitch, deep = (9.0, 17.0) if across else (7.5, 25.0)
     round_, side = (8.0, 8.5) if across else (9.5, 9.5)
-    coil(on, -long / 2, long / 2, deep, side * 0.93, side, pitch, seed)
+    on_the_ground = free_of_men(posts or part, long) if across else [(-long / 2, long / 2)]
+    for n, (a, b) in enumerate(on_the_ground):
+        coil(on, a, b, deep, side * 0.93, side, pitch, seed + 60 * n)
     if part == "road":
         wall = 56.0 if across else 46.0
         each = (long - wall) / 2
@@ -151,7 +168,8 @@ def army(on, part, _lit=False, bare=0.0):
         for u in (a + 2.0, b - 2.0):
             picket(on, u, 0.0, 46.0)
         coil(on, a, b, 0.0, 28.0 + round_ * 0.95, round_, pitch, seed + 20 + n)
-    coil(on, -long / 2, long / 2, -deep, side * 0.93, side, pitch, seed + 40)
+    for n, (a, b) in enumerate(on_the_ground):
+        coil(on, a, b, -deep, side * 0.93, side, pitch, seed + 40 + 60 * n)
 
 
 def army_sign(scene, at, turn):
@@ -165,18 +183,23 @@ def piece(kind, part, across, lit=False):
         make, sign = (police, police_sign) if kind == "police" else (army, army_sign)
         if part == "road_open":  # the one she can pass on the far sidewalk says nothing of a shut street
             if kind == "army" and across:  # wire at its upper end would lie over the upper sidewalk, which may be the free one
-                army(on, "road", bare=24.0)
+                army(on, "road", bare=24.0, posts=part)
             else:
                 make(on, "road")
             return
+        if part == "sidewalk_manned":
+            army(on, "sidewalk", posts=part)
+            return
         if part == "road" and not across:
-            sign(scene, (0.0, 15.0, 0.0) if kind == "police" else (0.0, 13.0, 0.0), 0.0)
+            # Beside the man who stands behind the middle of the row, so that neither hides the other.
+            sign(scene, (33.0, 15.0, 0.0) if kind == "police" else (31.0, 13.0, 0.0), 0.0)
         make(on, part, lit) if kind == "police" else make(on, part)
         if part == "road" and across:
             # Seen from its end a row shows no face, so a sign stands on either side of it, at the angle ROAD CLOSED has. Each is
-            # turned to whoever comes from beyond the row, so that they read it behind the barrier.
-            sign(scene, (-26.0 if kind == "police" else -30.0, 4.0, 0.0), math.radians(24.0))
-            sign(scene, (26.0 if kind == "police" else 30.0, 34.0, 0.0), math.radians(-24.0))
+            # turned to whoever comes from beyond the row, so that they read it behind the barrier, and far enough up the road that the
+            # man who stands level with the row's middle hides no word of it.
+            sign(scene, (-26.0 if kind == "police" else -30.0, 44.0, 0.0), math.radians(24.0))
+            sign(scene, (26.0 if kind == "police" else 30.0, 44.0, 0.0), math.radians(-24.0))
 
     return build
 
@@ -184,4 +207,5 @@ def piece(kind, part, across, lit=False):
 THINGS = {f"{kind}_{part}_{'across' if across else 'up'}": piece(kind, part, across)
           for kind in ("police", "army") for part in (*SPANS, "road_open") for across in (False, True)
           if kind == "police" or part != "sidewalk_beyond"}  # fmt: skip
+THINGS["army_sidewalk_manned_across"] = piece("army", "sidewalk_manned", True)
 assert BAG_DARK and PIXEL_UP and STEEL and STEEL_LIGHT

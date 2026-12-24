@@ -168,8 +168,14 @@ func _film_a_walk(t: TestRunner, named: String, at: Vector2, up: bool, side: flo
 	Input.action_press(there)
 	var stands := false
 	var ran_for := -1
+	var from := Vector2.ZERO
 	for n in 240:
+		if n == 5:
+			from = _her.global_position
 		await _film(t, "%s-%s-%03d" % [named, OS.get_environment("CLIP"), n])
+		if n == 24:
+			print("PACE %s: she walks %.1f px in a second of the clip, and %.1f in one of the game" % [named,
+					_her.global_position.distance_to(from), Tuning.WALK_SPEED])
 		if not stands and (_her.global_position - at).dot(out) < (130.0 if gate == null else -80.0):
 			stands = true
 			Input.action_release(there)

@@ -643,7 +643,7 @@ func _test_alley_wall_bodies_post_one_guard_each(t: TestRunner) -> void:
 							EventSurroundings.new().reading(Shipped.rows()).on(map))
 					var spread_vertical := standing.runs_vertically()
 					standing.free()
-					var offset := EventFootprints.guard_post_offset(body.row(), spread_vertical, sides[0])
+					var offset := EventFootprints.guard_post_offset(spread_vertical, sides[0])
 					var guard_pos := body.placed_at() + offset
 					var guard_along: float = guard_pos.y if vertical else guard_pos.x
 					t.check(guard_along < low if at_start else guard_along > high,

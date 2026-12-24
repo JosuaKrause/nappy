@@ -39,7 +39,7 @@ static func build(parent: Node, def: EventDef, vertical: bool,
 	var ground: WorldMap = map
 	if ground == null:
 		ground = EastWestStreet.new() if vertical else WorldMap.open_ground()
-	var surroundings := EventSurroundings.new().reading(Shipped.rows()).on(ground).on_day(day) \
+	var surroundings := EventSurroundings.new().reading(Shipped.rows()).on(ground).on_the_walk_of(DaySpec.for_day(day)) \
 			.drawn_from(atlas) \
 			.drawing_through(recording(instance, RecordingEventDrawer.new(atlas)))
 	if where != null:

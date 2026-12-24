@@ -129,10 +129,11 @@ func _init(rows: EventCatalogue, surroundings: EventSurroundings) -> void:
 	_checkpoints.holds_her.connect(_hold_her)
 	_checkpoints.lets_her_out.connect(_let_her_out)
 
-## Takes the one reference on each of the baked pages every `EventInstance` draws from — the whole
-## catalogue, the checkpoint kit and the crater (`EventPictures.ATLAS_GROUP`), the men drawn from a
-## model (`ModelledFigure.ATLAS_GROUP`), the fire in a house's front (`KitFire.ATLAS_GROUP`) and the vehicles at
-## real size (`EventPictures.VEHICLE_PAGES`) — for the manager's own life rather than one per family per instant: a page that came and went with the last instance
+## Takes the one reference on each of the baked pages every `EventInstance` draws from — the drawn things of the
+## catalogue and the crater (`EventPictures.ATLAS_GROUP`), the men drawn from a
+## model (`ModelledFigure.ATLAS_GROUP`), the fire in a house's front (`KitFire.ATLAS_GROUP`), and the vehicles at
+## real size, the roadblocks, the checkpoint's booths and boom and what else has a page of its own
+## (`EventPictures.VEHICLE_PAGES`) — for the manager's own life rather than one per family per instant: a page that came and went with the last instance
 ## of a family would be a blocking read from disk in a played frame the next time one streamed in
 ## (PLAYTEST-109). In a booted game the count is on pages `main.RESIDENT_GROUPS` already holds; the
 ## pair is what proves they are there while a day's events draw from them.
@@ -418,7 +419,8 @@ func stand_down() -> void:
 	set_physics_process(false)
 
 ## **The walk's own settings, out of the spec the run flow hands in**: whether falling asleep owes
-## her a return (`DaySpec.owes_her_a_return()`), and the two `EventsAhead` takes from the spec
+## her a return (`DaySpec.owes_her_a_return()`), whose roadblocks stand and who stands at them
+## (`EventSurroundings.on_the_walk_of()`), and the two `EventsAhead` takes from the spec
 ## itself (`use_the_walk_of()`): whether a torn poster sends a pursuer and whether what is sited
 ## after dawn keeps off the home's streets, which `EventsAhead` keeps as the rule it makes a ground
 ## under for a walk no dawn planned; a day's ground keeps the rule it was made under at dawn. Every
@@ -428,6 +430,7 @@ func stand_down() -> void:
 ## own defaults).
 func use_the_spec(spec: DaySpec) -> void:
 	_owes_a_return = spec.owes_her_a_return()
+	world.surroundings().on_the_walk_of(spec)
 	_ahead.use_the_walk_of(spec)
 
 ## **Every charge still running ends for its counter as cut short** (`EventInstance.

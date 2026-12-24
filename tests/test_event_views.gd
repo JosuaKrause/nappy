@@ -238,8 +238,14 @@ func _each_guard_is_seen(t: TestRunner, atlas: AtlasLibrary, id: String, day: in
 				covered += _opaque_over(atlas, part, slice, Rect2(feet - Vector2(11.0, 44.0), Vector2(22.0, 44.0)))
 		var off := feet - instance.body_position()
 		t.check(covered < 22 * 44 / 5, "%s: the one at %s is seen past it (%d px of him covered)" % [what, off, covered])
-		t.check((absf(off.x) if vertical else absf(off.y)) > Tuning.TILE_SIZE * 0.5 + 8.0,
-				"%s: and stands beside its ground, not on it" % what)
+		# Behind a row that lies across the screen its wire stands before his boots; beside one that lies down it, nothing does.
+		if vertical:
+			var under := 0
+			for part in row:
+				under += _opaque_over(atlas, part, part.canvas as Node2D, Rect2(feet - Vector2(7.0, 5.0), Vector2(14.0, 5.0)))
+			t.check(under == 0, "%s: and stands beside it, nothing of the row or its wire where his boots are (%d px)" % [what, under])
+		else:
+			t.check(absf(off.y) > Tuning.TILE_SIZE * 0.5 + 8.0, "%s: and stands beside its ground, not on it" % what)
 	instance.free()
 
 ## How many opaque pixels of what `drawn` put on `slice` lie over `box`, in world space.

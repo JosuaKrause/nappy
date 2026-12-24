@@ -76,7 +76,7 @@ static var _pieces: Dictionary[StringName, Picture] = {
 	&"police_alley_up": Picture.new("police_alley_up", Vector2(34.0, 33.0), Vector2(48.0, 9.0)),
 	&"police_sidewalk_across": Picture.new("police_sidewalk_across", Vector2(13.0, 59.0), Vector2(24.0, 38.0)),
 	&"police_sidewalk_beyond_across": Picture.new("police_sidewalk_beyond_across", Vector2(13.0, 59.0), Vector2(24.0, 38.0)),
-	&"police_road_across": Picture.new("police_road_across", Vector2(43.0, 79.0), Vector2(75.0, 50.0)),
+	&"police_road_across": Picture.new("police_road_across", Vector2(43.0, 85.0), Vector2(75.0, 50.0)),
 	&"police_road_open_across": Picture.new("police_road_open_across", Vector2(13.0, 71.0), Vector2(24.0, 50.0)),
 	&"police_alley_across": Picture.new("police_alley_across", Vector2(13.0, 55.0), Vector2(24.0, 34.0)),
 	&"army_sidewalk_up": Picture.new("army_sidewalk_up", Vector2(42.0, 42.0), Vector2(64.0, 23.0)),
@@ -84,7 +84,8 @@ static var _pieces: Dictionary[StringName, Picture] = {
 	&"army_road_open_up": Picture.new("army_road_open_up", Vector2(66.0, 41.0), Vector2(88.0, 23.0)),
 	&"army_alley_up": Picture.new("army_alley_up", Vector2(34.0, 41.0), Vector2(56.0, 23.0)),
 	&"army_sidewalk_across": Picture.new("army_sidewalk_across", Vector2(29.0, 73.0), Vector2(34.0, 38.0)),
-	&"army_road_across": Picture.new("army_road_across", Vector2(46.0, 85.0), Vector2(81.0, 50.0)),
+	&"army_sidewalk_manned_across": Picture.new("army_sidewalk_manned_across", Vector2(29.0, 73.0), Vector2(34.0, 38.0)),
+	&"army_road_across": Picture.new("army_road_across", Vector2(46.0, 91.0), Vector2(81.0, 50.0)),
 	&"army_road_open_across": Picture.new("army_road_open_across", Vector2(29.0, 72.0), Vector2(34.0, 50.0)),
 	&"army_alley_across": Picture.new("army_alley_across", Vector2(29.0, 69.0), Vector2(34.0, 34.0)),
 }
@@ -131,8 +132,12 @@ static func force_on(day: int) -> Force:
 	return Force.ARMY if day >= ARMY_FROM_DAY else Force.POLICE
 
 
-## The picture of `of_it` on a street running up the screen where `runs_up`. The army's two sidewalks have the same one.
-static func piece(force: Force, of_it: Piece, runs_up: bool) -> Picture:
+## The picture of `of_it` on a street running up the screen where `runs_up`. The army's two sidewalks have the same one, but
+## `men_beside_it` on a street running across: there the wire on the ground leaves their places free, as it does beside its
+## other pieces wherever a man may stand.
+static func piece(force: Force, of_it: Piece, runs_up: bool, men_beside_it := false) -> Picture:
+	if force == Force.ARMY and men_beside_it and not runs_up and of_it in [Piece.SIDEWALK, Piece.SIDEWALK_BEYOND]:
+		return _pieces[&"army_sidewalk_manned_across"]
 	var whose := "police" if force == Force.POLICE else "army"
 	var part := "road"
 	match of_it:

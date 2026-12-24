@@ -122,7 +122,7 @@ func _laid() -> Array[RoadblockPieces.Laid]:
 	return _pieces
 
 func _picture_of(piece: RoadblockPieces.Laid) -> BarrierKit.Picture:
-	return BarrierKit.piece(_force, piece.piece(), not event.runs_vertically())
+	return BarrierKit.piece(_force, piece.piece(), not event.runs_vertically(), piece.has_men_beside_it())
 
 ## Where the middle of `piece` lies from the row's own.
 func _middle_of(piece: RoadblockPieces.Laid) -> Vector2:
@@ -379,7 +379,7 @@ func _move_the_band(redraw := false) -> void:
 
 ## Where the guard posted on `side` stands his feet, from the band's centre.
 func _guard_post(side: int) -> Vector2:
-	return EventFootprints.guard_post_offset(event.row(), event.runs_vertically(), side)
+	return EventFootprints.guard_post_offset(event.runs_vertically(), side)
 
 ## The posted guard on each side, by the side (`-1` or `1`): one node for each that is still manned
 ## (`EventBarrierPost.sides_still_posted()`).

@@ -18,17 +18,19 @@ The drawings they replace are in `docs/evidence/archive/rejected-graphics/the-ro
   roadblock is read from the same rule (`EventSurroundings.guards_walk_the_city()`).
 - "We should us "gatehouse" instead of "hut"." (inbox #436 in minty-hedgehog). Her thought now says "I can walk through the
   gatehouse."; the names in the code stay.
-- "also the guards are on top of the barrier?" (PLAYTEST-135). On a street running across the men stand 46 px from the row's middle,
-  where they stood 23, which is inside the army's wire. Behind the closing one on a street running up he stands 30 px to the side,
-  where the sign would hide him.
+- "also the guards are on top of the barrier?" (PLAYTEST-135). The men stand where they stood: 23 px to either side of a row on a
+  street running across, 32 behind and 46 before one on a street running up. The pictures make room for them: the army's wire on the
+  ground has a gap wherever a man may stand beside a row that lies down the screen, and the sign stands to his right behind a row,
+  and farther up the road beside one. Rejected: the men 46 px out, clear of a wire with no gap, and 30 px beside the sign. It cost her
+  up to a fifth of a second of the time in which she can still turn and run.
 
-**What moving the men changes, measured beside main**: how far off he sees her and how long he warns are the same to the pixel and
-the hundredth of a second, since both are read from the row's middle: 224 px and 1.78 s, straight at him. Who turns away within the
-warning gets away as before. Only who walks on through the whole warning meets him nearer: he sets off 13 px from her where it was
-36, on a street running across, which is what it always was on one running up.
+**She gets away from him as before, walk for walk, measured beside main.** Both kinds of roadblock, both kinds of street, both sides,
+coming straight at him or 30 to 110 px beside the middle, walking or running in, turning round at every sixtieth of a second into his
+warning and walking or running away: the last turn that still gets her away is the same tick in all 288 cases. Straight before
+him on a street running across, that is 1.66 s into the warning for who walked up to him and 1.34 s for who ran. How far off he sees her (224 px) and how long he warns (1.78 s) are the same.
 
 **The rest beside main**: 30 cities by 14 days place and shut the same, plan for plan; the route rig on day 12 of seeds 3 and 21 sticks at the
-same door at the same moment (woolly-ibis); a roadblock's drawn frame costs no more; the pages take 4.7 MB more memory.
+same door at the same moment (woolly-ibis); a roadblock's drawn frame costs no more; the pages take 4.8 MB more memory.
 
 **The checkpoint's guard stands on the boards laid for him**: beside the booth on a street running across, 22 px from its middle, where the
 boom's cabinet does not cover him, and 15 px before its front on one running up. At 22 the people of the crossing street walked
@@ -37,6 +39,8 @@ across under the boom she sees the far one's on both kinds of street, as before.
 
 **Found and corrected on the way:**
 
+- The escape begun by its flag or the page's address stood the police's barriers and policemen, since the run it finds is on its first
+  day. Whose roadblocks stand and who stands at them follow from the walk she is on (`EventSurroundings.on_the_walk_of()`).
 - A higher booth counted as met from farther off, since the box that says so was read from the picture. The three have sizes of
   their own for it (`EventPictures.BARRIER_STANDS_AS`, `BOOTH_STANDS_AS`, `BOOM_STANDS_AS`), the old drawings'.
 - The lamps of the booth and the boom were painted lit and shone in the blackout. Each has a picture with its lamps out, switched with
@@ -61,11 +65,15 @@ no sign at all on the open roadblock; no steps of a roadblock being set up, sinc
 - "all good, only the barrier doesn't actually reach the full width/height is that intentional?" · "close the street fully" (PLAYTEST-135): the row covers its body from wall to wall, `test_roadblock_pieces`.
 - "okay let's use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road" (inbox #1465 in spry-plover), "one sidewalk must be open if they're en-route." (inbox #747 in woolly-penguin): the bodies are the ones on main.
 - "roofs also should be drawn over objects. the barrier looks on top of the roof in those pictures." (PLAYTEST-57): the row goes on under the lower house's roof. Two kinds B and D.
-- "also the guards are on top of the barrier?" (PLAYTEST-135): they stand clear of the row and of the army's wire. Two kinds A to D.
+- "also the guards are on top of the barrier?" (PLAYTEST-135): they stand clear of the row, and the army's wire leaves them a place. Two kinds A to D, `test_barrier_kit`.
 - "have one guard on each side?" · "maybe four? one on each sidewalk. would that cover everything?" · "one guard in alleys on each end" (PLAYTEST-135): unchanged from main.
 - "the guard needs to be at the barrier from the beginning, standing." (PLAYTEST-94), "the guard pursuer makes his barrier jump up and down and then dissappear" (inbox #601 in azure-koala): he is posted from the start, and the row stands still when he leaves. Clip Guard leaves A, `test_barrier_stays`.
-- "two roadblocks are right next to each other and the second guard is invisible (hidden) until it already charges" (inbox #771 in minty-lemur): the new sign hid the man behind a closing roadblock, so he stands 30 px beside it. Two kinds A, and `test_event_views` holds that less than a fifth of him is covered.
+- "two roadblocks are right next to each other and the second guard is invisible (hidden) until it already charges" (inbox #771 in minty-lemur): the new sign hid the man behind a closing roadblock, so it stands beside him. Two kinds A, and `test_event_views` holds that less than a fifth of him is covered.
 - "guards should lift their hand in warning." (inbox #748 in woolly-penguin): he does, from as far off and for as long as on main. Clip Guard leaves A.
+- "if you place it in the middle of the street it is blocking." · "The gaps are at either end not contiguous so they don't read as opening." (inbox #1182 in gray-dolphin): the shut kind reaches from wall to wall, and the open one leaves a whole sidewalk at one end. The bodies are the ones on main. Two kinds A to D.
+- "a blocked off alley must not have a chalk mark." (PLAYTEST-57): where marks and roadblocks go is unchanged, and no alley tile of ten cities lies behind a booth (the review's count).
+- "why does the column leave a roadblock behind?" · "yes remove them" (inbox #1183 in gentle-owl): it leaves none, on main and here.
+- "right now the barrier guard in escape has a radius so short that it is impossible to bait him." · "No cost at all, ever" · "Days too" (inbox #788 in minty-lemur): his radius, his warning and the last moment she can turn and run are main's, and the row costs nothing. Measured walk by walk, below.
 - "the challenge is the guard not the concrete" (inbox #788 in minty-lemur), "there shouldn't be any barricades on the main road ever." (inbox #1186 in gentle-owl), "road blocks next to parks are pointless" (PLAYTEST-11): what a roadblock costs and where one stands are unchanged.
 - "policemen get switched to guardman on day 9." (inbox #591 in olive-hedgehog): the men at a roadblock follow it. The barriers change on day 13, so from day 9 to 12 guardsmen stand at the police's barriers. That is a pick, asked in the review item.
 - "policeman looks good" (inbox #591 in olive-hedgehog), "Guard looks good." (inbox #2239 in velvet-ferret): the same two models. The policeman's run off his post is new. Clip Policeman leaves B.
@@ -77,6 +85,10 @@ no sign at all on the open roadblock; no steps of a roadblock being set up, sinc
 - "the checkpoint house disappears." (PLAYTEST-57), "both the guard and the player should disappear during the inspection" (PLAYTEST-55): the guard goes in with her and the booth stays. Unchanged, `test_checkpoints`.
 - "the camera makes a huge jump from somewhere to the checkpoint." (PLAYTEST-57), "I should directly spawn at the new location" (PLAYTEST-116): how she goes in and comes out is unchanged.
 - "when the player approaches the boom gate the guard should raise the hand (warning radius is around the boom gate not the guard) and when the player actually goes under it should immediately start charging" (inbox #764 in minty-lemur): the times are unchanged, and the booth's door opens for him. Clip Door A.
+- "Boom shouldn't inspect her. It should block her." · "I didn't say it should stay solid when it's open" · "The guards should start pursuing her in that case" · "Or guards that pursue her should spawn at the huts" · "One guard is enough" (2026-09-24, the record M100, the boom never inspects her): lowered it blocks her, raised it does not, and the two pictures are told apart by the arm lying across the road or standing up. One guard comes out of a booth. Clips Boom with a car A and Door A, `test_checkpoints`, `test_boom_look`.
+- "also cars go through the barriers and checkpoints" (PLAYTEST-55): cars turn round at a roadblock and stop at the boom, as on main. Clips Boom with a car A and B.
+- "the barriers are oddly placed. why would they be in front of a checkpoint?" (PLAYTEST-55), "if a quadrant line goes through there it must become a guardhouse" · "traffic on the main road always needs to be able to go from the tunnel to the bridge unhindered" (inbox #1186 in gentle-owl): what stands where is the same as on main in 30 cities by 14 days, and on the main road the arm stays up.
+- "walkers walk through checkpoints..." · "Held at the hut like her" · "a small fraction can do that" · "others can turn back" (PLAYTEST-58): people are held, go through or turn back as on main.
 - "We should us "gatehouse" instead of "hut"." (inbox #436 in minty-hedgehog): her thought says "I can walk through the gatehouse."; no other text says hut.
 
 **Both**

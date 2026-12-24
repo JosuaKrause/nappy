@@ -692,7 +692,7 @@ func _test_only_the_guard_on_her_side_sets_off_from_his_post(t: TestRunner) -> v
 			guard_where.tell(her)
 			guard.step(STEP)
 			t.check(_has_set_off(guard), "%s: the guard on her side sets off" % what)
-			var his_post := post + EventFootprints.guard_post_offset(guard.row(), vertical, side)
+			var his_post := post + EventFootprints.guard_post_offset(vertical, side)
 			t.check(guard.global_position.is_equal_approx(his_post),
 					"%s: from his own post (%s, the post %s)" % [what, guard.global_position, his_post])
 			t.check(guard.body_position().is_equal_approx(post),

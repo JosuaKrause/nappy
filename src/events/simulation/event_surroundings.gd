@@ -13,7 +13,7 @@ extends RefCounted
 ## the spawner asks on every roll (`rigging_the_pelican()`). It
 ## hears where she is through a handle on the one `WhereSheIs`, which the manager tells each tick.
 ## The game hands it nothing after the manager is set up but where a protest points, since the
-## resistance that answers is built over the events, the day (`on_day()`) and the city's power
+## resistance that answers is built over the events, the walk she is on (`on_the_walk_of()`) and the city's power
 ## (`switch_power()`).
 ##
 ## **Built by chaining**: `EventSurroundings.new().on(map).hearing(where)` and so on, each call
@@ -39,7 +39,7 @@ var _lights: TrafficSignals = null
 var _where_protests_point := Callable()
 var _fronts: CityFronts = null
 var _rows: EventCatalogue = null
-var _day := 0
+var _force := BarrierKit.Force.POLICE
 var _guards_walk_the_city := false
 var _has_power := true
 var _passers_by := PassersBy.new()
@@ -63,16 +63,17 @@ func moving_by(navigator: Navigator) -> EventSurroundings:
 	_navigator = navigator
 	return self
 
-## The day it is (`EventWorld.take_the_day()`), which says whose roadblocks stand (`BarrierKit.force_on()`) and who stands
-## at them (`guards_walk_the_city()`); 0 for none.
-func on_day(day: int) -> EventSurroundings:
-	_day = day
-	_guards_walk_the_city = DaySpec.for_day(day).guards_walk_the_city()
+## The walk she is on (`EventManager.use_the_spec()`), which says whose roadblocks stand (`whose_roadblocks()`) and who
+## stands at them (`guards_walk_the_city()`). **Its own spec and never the run's day**: a section of the escape comes after
+## the last day whatever day its run is on, which is the first where the escape is opened by its flag.
+func on_the_walk_of(spec: DaySpec) -> EventSurroundings:
+	_force = BarrierKit.force_on(spec.day_number())
+	_guards_walk_the_city = spec.guards_walk_the_city()
 	return self
 
-## The day it is.
-func day() -> int:
-	return _day
+## Whose roadblocks stand: the police's until a walk was handed in.
+func whose_roadblocks() -> BarrierKit.Force:
+	return _force
 
 ## Whether the man at a roadblock is a guardsman and not a policeman, as every pursuer on foot is (`DaySpec.guards_walk_the_city()`,
 ## `EventCatalogue.on_foot_on()`).
@@ -174,6 +175,8 @@ func for_show() -> EventSurroundings:
 	show._timing = _timing
 	show._lights = _lights
 	show._has_power = _has_power
+	show._force = _force
+	show._guards_walk_the_city = _guards_walk_the_city
 	show._fronts = fronts()
 	show._rows = _rows
 	return show

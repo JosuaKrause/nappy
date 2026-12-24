@@ -370,7 +370,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_look = EventLooks.for_row(self, definition.look(), definition.body(),
 			_surroundings.drawer(), not _surroundings.draws(),
 			_surroundings.drawn_view(), _composed.barrier_post(), _composed.trail(),
-			BarrierKit.force_on(_surroundings.day()), _surroundings.guards_walk_the_city())
+			_surroundings.whose_roadblocks(), _surroundings.guards_walk_the_city())
 	_look.face(face)
 	_look.stand_as(stance)
 	if _look is SpreadLook:
@@ -571,7 +571,7 @@ func _has_someone_to_take() -> bool:
 ## (`EventFootprints.warning_guard_rect()`), anyone else where he stands.
 func warning_rect() -> Rect2:
 	if _composed.barrier_post():
-		return EventFootprints.warning_guard_rect(_def, _body.runs_vertically(), body_position(),
+		return EventFootprints.warning_guard_rect(_body.runs_vertically(), body_position(),
 				_where.at())
 	var size := EventFootprints.warning_picture_size(_def.look())
 	return Rect2(global_position - Vector2(size.x * 0.5, size.y), size)
@@ -2529,14 +2529,14 @@ func row() -> EventDef:
 func silhouette() -> Array[StringName]:
 	if _def == null:
 		return []
-	return EventPictures.silhouette_of(_def.picture(), BarrierKit.force_on(_surroundings.day()))
+	return EventPictures.silhouette_of(_def.picture(), _surroundings.whose_roadblocks())
 
 ## **The picture a thought about this thing shows**: the part of the thing that is the lesson, laid as the
 ## street lays it (`EventPictures.thought_picture_of()`). No parts for an instance with no row.
 func thought_picture() -> ThoughtPicture:
 	if _def == null:
 		return ThoughtPicture.new()
-	return EventPictures.thought_picture_of(_def.picture(), BarrierKit.force_on(_surroundings.day()))
+	return EventPictures.thought_picture_of(_def.picture(), _surroundings.whose_roadblocks())
 
 ## **The thought its row declares about a thing seen** (`EventDef.thought()`); none for an instance with no
 ## row.
