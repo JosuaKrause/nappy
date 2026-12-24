@@ -20,6 +20,8 @@ const STANDS_AFTER := 0.15
 ## (`_shadow_is_drawn_in()`).
 const DRAWN_IN := 10.0
 const COMES_OUT_OVER := 24.0
+## How far behind its place it is drawn itself as it is put down, in px, over the same ground (`_held_back()`).
+const HELD_BACK := 3.0
 
 var _dog := ModelledFigure.charging_dog()
 
@@ -34,8 +36,8 @@ func _draw_figure(canvas: CanvasItem) -> void:
 	var into := _into(pose)
 	var sector := _faces(pose)
 	select_view(event.facing_now())
-	_cast_modelled(canvas, _dog, _shadows(pose), sector, into, _shadow_is_drawn_in())
-	_draw_modelled(canvas, _dog, pose, sector, into)
+	_cast_modelled(canvas, _dog, _shadows(pose), sector, into, _held_back() + _shadow_is_drawn_in())
+	_draw_modelled(canvas, _dog, pose, sector, into, _held_back())
 
 ## The sector it is drawn facing in `pose`: the way it faces, and while it stands up on its way there from the way it sat.
 func _faces(pose: ModelledFigure.Pose) -> int:
@@ -47,20 +49,30 @@ func _faces(pose: ModelledFigure.Pose) -> int:
 	var turns := wrapi(toward - _sat_facing, -4, 4)
 	return posmod(_sat_facing + roundi(turns * _into(pose) / ModelledFigure.DOG_STANDS_UP), 8)
 
+## **How far from its place it is drawn**: `HELD_BACK` behind it for a dog put down just out of her sight, less and less as it
+## runs, so that its nose, which reaches further than what it is put down by, is not in her view on its first step
+## (`EventPictures.CHARGING_DOG_ARRIVES_AS`).
+func _held_back() -> Vector2:
+	return -event.facing_now() * HELD_BACK * _still_arrives()
+
+## How much of its arrival is left, from 1 where it is put down to 0 once it has run `COMES_OUT_OVER`; 0 for one that waits.
+func _still_arrives() -> float:
+	return 0.0 if event.row().waits_for_her() else maxf(1.0 - event.path_travelled() / COMES_OUT_OVER, 0.0)
+
 ## **How far from its place its long shadow is laid**, toward the light, up and to the right of it: `DRAWN_IN` for a dog
 ## put down just out of her sight, less and less as it runs, and nothing for one that waits where the day put it. So
 ## no tip of a shadow stands in her view in the frame it is made (`EventPictures.CHARGING_DOG_ARRIVES_AS`).
 func _shadow_is_drawn_in() -> Vector2:
-	if event.row().waits_for_her():
-		return Vector2.ZERO
-	return Vector2(1.0, -1.0) * DRAWN_IN * maxf(1.0 - event.path_travelled() / COMES_OUT_OVER, 0.0)
+	return Vector2(1.0, -1.0) * DRAWN_IN * _still_arrives()
 
 ## What its picture fills now, and not all its pictures could: it is put down no further off than it needs.
 ##
 ## Overrides EventLook._modelled_box.
 func _modelled_box(_trail: float) -> Rect2:
 	var pose := _pose()
-	return _dog.filled(pose, _faces(pose), _into(pose))
+	var its := _dog.filled(pose, _faces(pose), _into(pose))
+	its.position += _held_back()
+	return its
 
 ## The same of its shadow, where it is laid.
 ##
@@ -68,7 +80,7 @@ func _modelled_box(_trail: float) -> Rect2:
 func _long_shadow_box(_trail: float) -> Rect2:
 	var pose := _pose()
 	var its := _dog.shadow_filled(_shadows(pose), _faces(pose), _into(pose))
-	its.position += _shadow_is_drawn_in()
+	its.position += _held_back() + _shadow_is_drawn_in()
 	return its
 
 ## The pose whose shadow it casts in `pose`: a bark has none of its own.

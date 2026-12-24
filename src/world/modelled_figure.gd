@@ -331,7 +331,7 @@ func shadow_box() -> Rect2:
 func filled(pose: Pose, sector: int, ground: float) -> Rect2:
 	var named := StringName(picture(pose, sector, ground))
 	var canvas := Vector2(AtlasTable.baked().native_size(named))
-	var part := Rect2(AtlasTable.baked().part_at(named), AtlasTable.baked().region_rect(named).size)
+	var part := _drawn_part(named)
 	if is_mirrored(pose, sector):
 		part.position.x = canvas.x - part.end.x
 	part.position += Vector2(-canvas.x * 0.5, _below_the_ground - canvas.y) + off_his_ground(pose, sector, ground)
@@ -340,8 +340,19 @@ func filled(pose: Pose, sector: int, ground: float) -> Rect2:
 ## The same of the long shadow `cast_on()` casts.
 func shadow_filled(pose: Pose, sector: int, ground: float) -> Rect2:
 	var named := _shadow_picture(pose, sector, ground)
-	return Rect2(Vector2(AtlasTable.baked().part_at(named)) - _ground_on_the_shadow + _off_the_shadows_ground(pose, sector, ground),
-			AtlasTable.baked().region_rect(named).size)
+	var part := _drawn_part(named)
+	part.position += _off_the_shadows_ground(pose, sector, ground) - _ground_on_the_shadow
+	return part
+
+## The part of a picture's canvas that is not empty: what its page holds, without the empty pixel the bake keeps round it
+## wherever the canvas has one.
+static func _drawn_part(named: StringName) -> Rect2:
+	var table := AtlasTable.baked()
+	var held := Rect2i(table.part_at(named), table.region_rect(named).size)
+	var from := Vector2i(1 if held.position.x > 0 else 0, 1 if held.position.y > 0 else 0)
+	var size := table.native_size(named)
+	var to := Vector2i(1 if held.end.x < size.x else 0, 1 if held.end.y < size.y else 0)
+	return Rect2(held.position + from, held.size - from - to)
 
 ## A pose he has, whichever: all his pictures are on one canvas, and so are all his shadows.
 func _a_gait() -> Pose:

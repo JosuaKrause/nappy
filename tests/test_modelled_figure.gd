@@ -242,7 +242,7 @@ func _test_every_picture_of_the_dogs_and_the_man_who_walks_one_is_baked(t: TestR
 		var outside := {}
 		for pose: ModelledFigure.Pose in theirs[figure].slice(1):
 			for sector in 8:
-				for step in 1000:
+				for step in 1500:
 					var ground := step * (0.01 if not figure.steps_between_ticks(pose) and step < 400 else 0.1)
 					var name := figure.picture(pose, sector, ground)
 					if shown.has(name + str(sector)):
