@@ -1157,9 +1157,9 @@ hitbox"; leafy-puffin, inbox #648, offered "solid in every state, lethal only in
 driving": "yes to the police car hitbox".)* `police_patrol` and every copy of it — the return's
 down the road, the raid's pacing at her door, the investigating one at heat — carry
 `VehicleSpec`, as the fire engine and the unmarked van do (below), which makes them the only bodies that move.
-**The body is the car's drawn ground contact**: its `shape`, a capsule 42px long (bumper to bumper)
-and 24px wide (flank to flank; its tires stand a pixel outside it), centred on the node and laid along the car's heading,
-turning as it turns (`EventInstance.solid_axis()`). Its picture and its long shadow
+**The patrol car's body is the ground its model stands on at its real size**: its entry in the one table of the vehicles'
+sizes (`VehicleFootprint`, 85.5 by 41.8px of ground, which the screen shows shorter up it than across it), centred on the node
+and lying along the car's heading, turning as it turns (`VehicleSpec.on_the_ground_of()`, `EventInstance.solid_axis()`). Its picture and its long shadow
 ([GRAPHICS.md](GRAPHICS.md), "The modelled police car") are laid by the same shape: the picture
 is drawn over it — the bottom of each view on the body's southern edge, the crowd car's own
 registration (`EventLook.body_anchor()`) — so where she is stopped is where the car is
@@ -1180,7 +1180,10 @@ harmless however she steps in front of it. **A car is created standing**, under 
 one created in her lane within its warning waits where it was created until she is out of its way
 rather than driving off at her: being put into her path is not her stepping into its path. **A turn that would newly put her in front of it** within its
 warning — the raid's pacing car reversing at the end of its beat with her standing behind it — is
-refused the same way, and the car stands. **It gives way where the crowd's cars do**: short of a
+refused the same way, and the car stands. **It never stands for good for somebody who only stands at the curb**: for her at
+the very edge, whom it would touch on its lane's line, it keeps over toward the middle inside its own lane, and goes by at the
+crowd's crawl (30px/s) where she could step into its side, then comes back to its line and its speed (`EventCarBerth`). With her
+stroller out over the road in its way it waits. **It gives way where the crowd's cars do**: short of a
 zebra she wants to cross at (`CrosswalkWish`, the crowd's own answer) on a street whose traffic gives way, and at a red light, where
 `Crowd._give_way_at_junctions()` stops the crowd's cars (`EventCarDriving._room_to_its_line()`,
 asking the same `GiveWay` rules the crowd's cars do).
@@ -1244,7 +1247,7 @@ across from the fire (its route parks where it arrives) it is not driving, so it
 and stays a solid body she walks round: it stands in the carriageway's near lane along the street, a
 capsule 26px across in a street six or seven tiles wide, so the route-redundancy guarantee (a closure
 leaves distinct routes to a calm area) is untouched. **Its field is still priced from its centre**,
-a point's (`FieldSpec.is_priced_from_its_centre()`), not from the body as a standing patrol car's is: the
+a point's (`FieldSpec.is_priced_from_its_centre()`), not from the body, as the patrol car's is too: the
 body it is given to be solid is not a reason for the street beside it to cost more, so a pass costs
 what this page and `docs/COSTS.md` say, and the day's own check for the fire's site, which closes
 340px about the kerb as ground she will not walk through, covers the whole of it. A loss to it reads "The fire
