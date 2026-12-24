@@ -1,8 +1,8 @@
 extends RefCounted
 ## `DoorOpening`: her street door's sequence at the start of a day. The door opens and stands open
 ## for the open beat with her still inside; at its end she sets off, and once she is through the wall the door is
-## shut a short moment after the first picture in which she is drawn clear of the doorway, once, whether that comes
-## before the day may begin or after; and the day may begin when she is where it does. Watched through real physics frames on a
+## shut in the first picture in which she is drawn clear of the doorway, once, whether that comes before the day may
+## begin or after; and the day may begin when she is where it does. Watched through real physics frames on a
 ## door that records what it is told (`tests/fake_home_door.gd`), a walk that walks nobody
 ## (`tests/fake_door_step_out.gd`) and a stand-in for her that says it is drawn over the door or not
 ## (`tests/fake_stroller.gd`), so what the sequence tells them and what it says when are what the
@@ -14,11 +14,10 @@ const FakeDoorStepOut := preload("res://tests/fake_door_step_out.gd")
 
 ## What each picture would show, read after everything else in a process frame has run, which is what
 ## the frame's drawing then shows: whether she is drawn clear of the doorway, whether the door stands
-## open, how many physics ticks had run, and the seconds of the frames so far.
+## open, and how many physics ticks had run.
 class Pictures extends Node:
 	var _door: FakeHomeDoor
 	var _clear := false
-	var _seconds := 0.0
 	var _seen: Array[Array] = []
 
 	func _init(door: FakeHomeDoor) -> void:
@@ -28,12 +27,10 @@ class Pictures extends Node:
 	func clear() -> void:
 		_clear = true
 
-	func _process(delta: float) -> void:
-		_seconds += delta
-		_seen.append([_clear, _door.stands_open(), Engine.get_physics_frames(), _seconds, delta])
+	func _process(_delta: float) -> void:
+		_seen.append([_clear, _door.stands_open(), Engine.get_physics_frames()])
 
-	## Every picture so far, as `[she is drawn clear, the door is open, physics ticks run, seconds so far, the
-	## seconds this one took]`.
+	## Every picture so far, as `[she is drawn clear, the door is open, physics ticks run]`.
 	func seen() -> Array[Array]:
 		return _seen
 
@@ -65,7 +62,7 @@ class Rig:
 
 func run(t: TestRunner) -> void:
 	await _test_the_door_opens_she_comes_out_and_it_shuts_behind_her(t)
-	await _test_it_shuts_a_moment_after_the_first_picture_she_is_drawn_clear_in_at_any_rate(t)
+	await _test_it_shuts_in_the_first_picture_she_is_drawn_clear_in_at_any_rate(t)
 	await _test_she_still_before_the_door_has_it_stand_open_after_the_day_may_begin(t)
 	await _test_stepping_out_now_ends_the_sequence_and_the_door_still_shuts(t)
 	await _test_a_pause_that_opens_as_she_steps_out_leaves_the_door_to_shut(t)
@@ -100,18 +97,13 @@ func _test_the_door_opens_she_comes_out_and_it_shuts_behind_her(t: TestRunner) -
 			"through the wall and still drawn over the doorway, she has it stand open (%s)" % [rig.door.swings()])
 	t.check(rig.her.asked_about() == rig.door.doorway(), "it is the doorway she is asked about")
 	rig.her.say_drawn_over(false)
-	await t.get_tree().process_frame
-	await t.get_tree().process_frame
-	rig.her.say_drawn_over(true)
-	await _wait_past_the_empty_moment(t)
-	t.check(rig.door.swings() == ["open"],
-			"back over the doorway before the moment is out, she keeps it open (%s)" % [rig.door.swings()])
-	rig.her.say_drawn_over(false)
-	await _wait_past_the_empty_moment(t)
+	for _frame in 2:
+		await t.get_tree().process_frame
 	t.check(rig.door.swings() == ["open", "shut"] and rig.out.is_empty(),
 			"drawn clear of it, the door shuts behind her, and the day waits on (%s)" % [rig.door.swings()])
 	rig.her.say_drawn_over(true)
-	await _wait_past_the_empty_moment(t)
+	for _frame in 2:
+		await t.get_tree().process_frame
 	t.check(rig.door.swings() == ["open", "shut"], "and does not open again for her coming back")
 	rig.walk.be_there()
 	t.check(rig.out.size() == 1 and not rig.opening.is_holding() and rig.opening.seconds_until_she_steps_out() == 0.0,
@@ -120,9 +112,8 @@ func _test_the_door_opens_she_comes_out_and_it_shuts_behind_her(t: TestRunner) -
 
 ## **Read picture by picture, at the game's 30 ticks a second and at 60, with a frame rate far above
 ## the ticks and one far below them**, her drawing coming clear on a tick, as she walks, or between two
-## ticks: the door stands open in every picture before that one, in that one, so the doorway is seen open and
-## empty, and on for `DoorOpening.EMPTY_SECONDS`, to the frame, and is shut from then on.
-func _test_it_shuts_a_moment_after_the_first_picture_she_is_drawn_clear_in_at_any_rate(t: TestRunner) -> void:
+## ticks: the door stands open in every picture before that one and is shut in it and every one after.
+func _test_it_shuts_in_the_first_picture_she_is_drawn_clear_in_at_any_rate(t: TestRunner) -> void:
 	var ticks := Engine.physics_ticks_per_second
 	var fps := Engine.max_fps
 	for rate: int in [30, 60]:
@@ -142,24 +133,18 @@ func _test_it_shuts_a_moment_after_the_first_picture_she_is_drawn_clear_in_at_an
 					await t.get_tree().physics_frame
 				rig.her.say_drawn_over(false)
 				pictures.clear()
-				await _wait_past_the_empty_moment(t)
+				for _frame in 4:
+					await t.get_tree().process_frame
 				var seen := pictures.seen()
 				var first := _first_clear(seen)
-				var shut := _first_shut(seen)
 				var told := "(%d ticks, %d pictures a second, coming clear %s)" % [rate, frames,
 						"between ticks" if between_ticks else "on a tick"]
-				t.check(first > 0 and shut > first and seen.slice(0, shut).all(
+				t.check(first > 0 and first + 2 < seen.size() and seen.slice(0, first).all(
 						func(picture: Array) -> bool: return picture[1]),
-						"the door stands open in every picture before she is drawn clear, and in the first she is %s" % told)
-				var empty_for: float = (seen[shut - 1][3] as float) - (seen[first][3] as float) if shut > first else -1.0
-				var last_took: float = seen[shut][4] if shut > 0 else 0.0
-				t.check(shut > first and empty_for < DoorOpening.EMPTY_SECONDS + 0.001
-						and empty_for + last_took >= DoorOpening.EMPTY_SECONDS - 0.001,
-						"and is shut in the first picture the empty moment is out in %s (%.3f s empty, then %.3f s)"
-						% [told, empty_for, last_took])
-				t.check(shut >= 0 and seen.slice(shut).all(
+						"the door stands open in every picture before she is drawn clear %s" % told)
+				t.check(first >= 0 and seen.slice(first).all(
 						func(picture: Array) -> bool: return not picture[1]),
-						"and in every one after %s" % told)
+						"and is shut in that one and every one after %s" % told)
 				if frames < rate and not between_ticks:
 					t.check(first > 0 and (seen[first][2] as int) - (seen[first - 1][2] as int) > 1,
 							"and a picture there covers more than one tick, or this checks nothing %s" % told)
@@ -183,23 +168,10 @@ func _test_she_still_before_the_door_has_it_stand_open_after_the_day_may_begin(t
 			"the day may begin with the door open behind her, and it stays so while she stands there (%s)"
 			% [rig.door.swings()])
 	rig.her.say_drawn_over(false)
-	await _wait_past_the_empty_moment(t)
-	t.check(rig.door.swings() == ["open", "shut"], "and shuts as she steps off it (%s)" % [rig.door.swings()])
-	rig.free_all()
-
-## Waits well past the moment the empty doorway is seen for before the door shuts, on the engine's own clock,
-## which runs while the tree is paused.
-func _wait_past_the_empty_moment(t: TestRunner) -> void:
-	await t.get_tree().create_timer(DoorOpening.EMPTY_SECONDS * 2.0, true).timeout
 	for _frame in 2:
 		await t.get_tree().process_frame
-
-## The index of the first picture the door is shut in; -1 before there is one.
-func _first_shut(seen: Array[Array]) -> int:
-	for i in seen.size():
-		if not seen[i][1]:
-			return i
-	return -1
+	t.check(rig.door.swings() == ["open", "shut"], "and shuts as she steps off it (%s)" % [rig.door.swings()])
+	rig.free_all()
 
 ## The index of the first picture she is drawn clear in; -1 before there is one.
 func _first_clear(seen: Array[Array]) -> int:
@@ -224,17 +196,22 @@ func _test_stepping_out_now_ends_the_sequence_and_the_door_still_shuts(t: TestRu
 			"she steps out only once, and while she is drawn over the doorway the door stays open (%s)"
 			% [rig.door.swings()])
 	rig.her.say_drawn_over(false)
-	await _wait_past_the_empty_moment(t)
+	for _frame in 2:
+		await t.get_tree().process_frame
 	t.check(rig.door.swings() == ["open", "shut"], "drawn clear of it, it shuts (%s)" % [rig.door.swings()])
 	rig.free_all()
-	# Cut short to a spot clear of the door, it shuts by the same rule, a moment later.
+	# Cut short to a spot clear of the door, it is shut in the next picture.
 	rig = Rig.new(t)
 	rig.opening.begin()
 	rig.her.say_drawn_over(false)
+	var pictures := Pictures.new(rig.door)
+	t.add_child(pictures)
 	rig.opening.step_out_now()
-	t.check(rig.door.swings() == ["open"], "cut short to where she is clear, the empty doorway is seen open")
-	await _wait_past_the_empty_moment(t)
-	t.check(rig.door.swings() == ["open", "shut"], "and then shuts (%s)" % [rig.door.swings()])
+	for _frame in 3:
+		await t.get_tree().process_frame
+	t.check(pictures.seen().all(func(picture: Array) -> bool: return not picture[1]),
+			"cut short to where she is clear, no picture shows the door open behind her (%s)" % [rig.door.swings()])
+	pictures.free()
 	rig.free_all()
 
 ## **A pause that opens as she steps out does not hold the door open**: processing while the tree is
@@ -247,7 +224,8 @@ func _test_a_pause_that_opens_as_she_steps_out_leaves_the_door_to_shut(t: TestRu
 	await t.get_tree().process_frame
 	rig.opening.step_out_now()
 	rig.her.say_drawn_over(false)
-	await _wait_past_the_empty_moment(t)
+	for _frame in 2:
+		await t.get_tree().process_frame
 	var paused := t.get_tree().paused
 	t.get_tree().paused = false
 	t.check(paused and rig.door.swings() == ["open", "shut"],
@@ -274,7 +252,8 @@ func _test_a_sequence_that_has_ended_can_run_again(t: TestRunner) -> void:
 		await t.get_tree().physics_frame
 	rig.walk.come_through()
 	rig.walk.be_there()
-	await _wait_past_the_empty_moment(t)
+	for _frame in 2:
+		await t.get_tree().process_frame
 	t.check(rig.out.size() == 2 and rig.walk.told() == ["set off", "set off"]
 			and rig.door.swings() == ["open", "open", "shut"],
 			"and shuts once she is through and clear (%s)" % [rig.door.swings()])
