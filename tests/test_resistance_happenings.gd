@@ -167,10 +167,10 @@ func _test_the_raid_waits_at_her_building_with_the_doorstep_open(t: TestRunner, 
 			patrols += 1
 			t.check(instance.ground_shape() != null, "the patrol car keeps its shape")
 			t.check(instance.is_on_a_call(), "and it is on a call as it paces before her door")
-			var road := Lattices.across()
+			var road := lattice.across()
 			var on := road.into_px(instance.global_position.y)
 			var half := instance.row().vehicle_ground().half_width(false)
-			t.check(road.lane(CrowdLanes.road_lane(road, -1.0)).line() == on, "on the line of its lane (%.1f px into the street)" % on)
+			t.check(road.lane(CrowdLanes.road_lane(road, -1.0)).line() == on, "on the line of its lane (%.1f px into the street, %.1f)" % [on, road.lane(CrowdLanes.road_lane(road, -1.0)).line()])
 			t.check(on - half > road.sidewalk_px(), "and with its side off her sidewalk (%.1f px)" % (on - half - road.sidewalk_px()))
 	t.check(vans == 2 and patrols == 1, "two vans and a patrol at her building (%d, %d)"
 			% [vans, patrols])

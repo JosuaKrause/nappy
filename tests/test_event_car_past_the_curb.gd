@@ -30,6 +30,7 @@ class Went extends RefCounted:
 func run(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var row := Shipped.rows().by_id("police_patrol")
+	_test_a_pacing_car_goes_by_both_ways(t, map)
 	for vertical: bool in [true, false]:
 		for direction: float in [1.0, -1.0]:
 			for goes: Goes in [Goes.ALONG, Goes.BEFORE, Goes.PAST, Goes.TURNS_LOW, Goes.TURNS_HIGH]:
@@ -49,6 +50,44 @@ func run(t: TestRunner) -> void:
 				var waits := _it_goes_by(t, map, vertical, direction, goes, 0.0, true)
 				t.check(not waits.passed and waits.nearest > 0.0, "%s: with her stroller over the road it waits, short of it (%.1f px)"
 						% [way, waits.nearest])
+
+## The raid's car paces before a door in one lane, back and forth, and goes past her on both ways: where she stands at the
+## curb, along its beat and at its end.
+func _test_a_pacing_car_goes_by_both_ways(t: TestRunner, map: CityMap) -> void:
+	var draft := Shipped.rows().by_id("police_patrol").redraft()
+	draft.route(Shipped.rows().by_id("police_patrol").route().pacing())
+	var row := draft.build()
+	var street := Lattices.game().across()
+	var line := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, -1.0))
+	var from := Lattices.game().up().end_px(2) + 60.0
+	var path := PackedVector2Array([Vector2(from, line), Vector2(from + 400.0, line)])
+	for on: float in [130.0, 200.0, 400.0]:
+		for back: float in [0.1, 10.0]:
+			var at := Vector2(from + on, street.start_px(2) + street.sidewalk_px() - back)
+			var where := WhereSheIs.nowhere()
+			var car := EventInstance.new()
+			car.setup(row, path[0], path, Vector2.RIGHT,
+					EventSurroundings.new().reading(Shipped.rows()).on(map).hearing(where).stopping_at(null))
+			t.add_child(car)
+			car.set_process(false)
+			var her := HerGround.new(at, at + Vector2.RIGHT * Tuning.PLAYER_BODY_RADIUS, Stroller.PRAM_BODY_RADIUS)
+			var touch := VehicleTouch.new(row.vehicle_ground())
+			var nearest := INF
+			var turns := 0
+			var sideways := 0.0
+			for _tick in ceili(30.0 / STEP):
+				where.tell(at, at + Vector2.RIGHT * Tuning.PLAYER_BODY_RADIUS, null, false, true, false, null, Vector2.ZERO)
+				var was := car.global_position
+				var faced := car.facing_now()
+				car.step(STEP)
+				nearest = minf(nearest, touch.gap(car.global_position, car.facing_now(), her))
+				turns += int(car.facing_now().dot(faced) < -0.99)
+				sideways = maxf(sideways, absf(car.global_position.y - was.y))
+			var here := "a pacing car, her %.0f px along its beat and %.1f px behind the curb" % [on, back]
+			t.check(turns >= 4, "%s: it goes on pacing (%d turns)" % [here, turns])
+			t.check(nearest > 0.0, "%s: and touches her nowhere (%.1f px)" % [here, nearest])
+			t.check(sideways < 1.0, "%s: nor jumps sideways as it turns (%.1f px)" % [here, sideways])
+			car.free()
 
 ## Its way, from well before the junction to well past it, and the direction it leaves in.
 func _route(vertical: bool, direction: float, turning: float) -> PackedVector2Array:

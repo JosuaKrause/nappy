@@ -102,10 +102,11 @@ func as_it_is() -> LaneBerth:
 
 ## **Lays `length` px of a lane's line from `from` along `heading` into `way`, as far over as the car will be by then**: a
 ## piece for every `LAID_EVERY` px while it comes over, each on whichever line of its two ends is nearer the curb. `way` is
-## laid from where the car is, so what is in it already is how far on this begins.
-func lay(way: DrivenWay, from: Vector2, heading: Vector2, length: float) -> void:
+## laid from where the car is, so what is in it already is how far on this begins. `side` is -1 for one that drives its lane
+## the other way.
+func lay(way: DrivenWay, from: Vector2, heading: Vector2, length: float, side := 1.0) -> void:
 	var places := further_on(LAID_EVERY)
-	var toward := toward_the_middle(heading)
+	var toward := toward_the_middle(heading) * side
 	var on := 0.0
 	var i := int(way.length() / LAID_EVERY)
 	while i < places.size() - 1 and on <= length:

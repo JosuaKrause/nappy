@@ -128,7 +128,8 @@ func advance(delta: float) -> void:
 ## a tick it has to walk back to it. A car goes as far beside it as it keeps over for her (`EventCarBerth`).
 func _keep_to(on_the_route: Vector2, delta: float) -> bool:
 	if _berth != null:
-		on_the_route += _berth.beside(_figure.heading())
+		_berth.faces(_figure.heading())
+		on_the_route += _berth.beside()
 	if _bump != null:
 		var beside := _bump.beside(on_the_route, delta)
 		if beside == Vector2.INF:
@@ -161,7 +162,7 @@ func keep_over_by(berth: EventCarBerth) -> void:
 
 ## Where its route is beside it: where it is, for all but a car that keeps over.
 func _on_its_route() -> Vector2:
-	return _figure.place() if _berth == null else _figure.place() - _berth.beside(_figure.heading())
+	return _figure.place() if _berth == null else _figure.place() - _berth.beside()
 
 ## Gives back the hut it stands in the line of, if any: a way out of the world is one too.
 func let_go_of_the_hut() -> void:
@@ -243,7 +244,7 @@ func its_way(at: Vector2, sees: float, leaves_after: float) -> DrivenWay:
 			points.append(points[i])
 	var was := Vector2.ZERO
 	var heading := _figure.heading()
-	var from := at if _berth == null else at - _berth.beside(heading)
+	var from := at if _berth == null else at - _berth.beside()
 	for i in range(1, points.size()):
 		var leg := points[i - 1].distance_to(points[i])
 		if leg <= 0.0:
