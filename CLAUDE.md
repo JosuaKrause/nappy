@@ -72,7 +72,7 @@ govern it are read whole** (inbox #1267 in olive-ferret): the refusal names each
 the same edit made again passes once the transcript of the session or sub-agent making it shows each skill read (a
 Read of the whole file, a Skill call, or another tool call, a shell or script command, naming the file); the check and its
 cap of three attempts are the orchestrator's proposal (sandy-trout), which the player approved (inbox #1588 in teal-quail). In an agent's worktree every edit is refused until the work items its brief
-names are read whole too, at any attempt and again after a compaction (inbox #2788; **orchestrating**). No hook prints a skill's text to a Claude Code session, since the
+names are read whole too, at any attempt and again after a compaction (inbox #2788 in olive-lemur; **orchestrating**). No hook prints a skill's text to a Claude Code session, since the
 harness cuts a long hook output to its opening.
 
 **A rule you have to remember to load is not a rule**: every skill exists to stop a mistake already
@@ -283,7 +283,7 @@ moment that store is cleared or the work moves.
 
 **"Make a note of that" means write it somewhere in the repository** — this file, a skill, or the
 doc it belongs to — and commit it (woolly-finch 4). It never means an assistant's memory store.
-**What the player says is kept by its kind** (inbox #2788): feedback on a model in that model's work
+**What the player says is kept by its kind** (inbox #2788 in olive-lemur): feedback on a model in that model's work
 item (**playtest-feedback**), a practical thing about working on this repository here or in a skill, a thing about
 their own machine only in local guidance that is not checked in, and a one-off nowhere.
 

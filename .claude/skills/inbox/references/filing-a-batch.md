@@ -24,7 +24,7 @@ player asks** (inbox #1619 in teal-dolphin); a session the player asks to file a
 - **File the queue from it** exactly as **playtest-feedback** says, each entry opening with the
   note's band.
 - **Put every sentence on a model into that model's item**, quoted with its citation under
-  `## What the player said of it` (inbox #2788; **playtest-feedback**, "Every model has a work item of
+  `## What the player said of it` (inbox #2788 in olive-lemur; **playtest-feedback**, "Every model has a work item of
   its own"): a yes and a no as much as a correction, one note's sentences going to as many items as it
   names models, and a model with no open item getting one. The filing's description says which
   sentence went to which item, so its review sees one that went nowhere.
