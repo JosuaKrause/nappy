@@ -1,12 +1,17 @@
 """Cuts what `render.py` wrote to the game's canvases: one sheet a pose, and `things.json`, what the game has to know of them.
 
-    uv run python pack.py --from DIR --out DIR
+    uv run python pack.py --from DIR --out DIR [--game DIR]
 
 A family has one canvas for all its pictures, the smallest that holds every one, and `foot`, the pixel of it over the ground
 the figure stands on. A sheet has a row for each way, in the order `ways` has them, and a column for each picture. `cycle` is
 the ground one cycle of a gait covers along each way, in pixels of the map: a picture is `ground covered / cycle` of the way
 through, and then no paw or shoe slides. `leash` is where the leash is held (the man's hand) or tied (a dog's collar) in every
 picture, from the foot point, x to the right and y down. The dogs' western ways are the eastern ones mirrored, x and all.
+
+`--game` writes the pictures the game shows as well, a file each, by the names its figures ask for (`GAME`, `FOLDERS`), and
+prints the canvases and foot points its code states. A canvas of these has the foot in its middle across, since the game
+mirrors a picture about its middle. The game leaves out what it never shows: whoever walks a dog never stops, nor does the
+loose dog, and nobody turns on the spot.
 """
 
 import argparse
@@ -20,6 +25,14 @@ ANCHOR = (38, 46)  # `render.py`'s
 DOWN = math.sin(math.radians(40.0))
 WAYS = ("east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east")
 FAMILIES = ("man", "walked", "loose", "charging")
+FOLDERS = {"man": "dog-walker", "walked": "walked-dog", "loose": "loose-dog", "charging": "charging-dog"}
+# The poses the game shows, by the word its file carries.
+GAME = {
+    "man": {"walks": "walk"},
+    "walked": {"walk": "walk", "walk_bark": "walk-bark"},
+    "loose": {"gallop": "sprint", "gallop_bark": "sprint-bark"},
+    "charging": {"sits": "sit", "rises": "rise", "alert": "alert", "alert_bark": "alert-bark", "gallop": "sprint", "trot": "jog"},
+}  # fmt: skip
 
 
 def ground_share(way):
@@ -72,9 +85,14 @@ def page_of(pictures):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--from", dest="source", type=Path, required=True, help="`render.py`'s folder")
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path, help="where the sheets and the table go")
+    parser.add_argument("--game", type=Path, help="where the game's own files go, a folder a family")
     options = parser.parse_args()
     raw, out = options.source / "raw", options.out
+    if options.game:
+        for_the_game(raw, options.game)
+    if out is None:
+        return
     out.mkdir(parents=True, exist_ok=True)
     table, everything = {}, {"pictures": [], "shadows": []}
     for family in FAMILIES:
@@ -118,6 +136,30 @@ def main():
             page.save(path, optimize=True)
             area = sum((b[2] - b[0]) * (b[3] - b[1]) for b in (p.getbbox() for p in pictures))
             print(kind, len(pictures), "pictures,", area * 4, "bytes in memory,", path.stat().st_size, "bytes as a page")
+
+
+def for_the_game(raw, out):
+    """Every picture and shadow the game shows, a file each, and what its code has to say of them."""
+    for family, words in GAME.items():
+        shown, dark = {}, {}
+        for pose, word in words.items():
+            for kind, start, found in (("", f"{pose}_", shown), ("shadows", f"{family}_{pose}_", dark)):
+                for path in sorted((raw / (kind or family)).glob(f"{start}*.png")):
+                    way, _, n = path.stem[len(start) :].partition("_")
+                    if way in WAYS and n.isdigit():
+                        found[f"{word}_{way}_{int(n)}"] = Image.open(path).convert("RGBA")
+        folder, long = out / FOLDERS[family], out / "long-shadows"
+        for each in (folder, long):
+            each.mkdir(parents=True, exist_ok=True)
+        box = box_of(shown.values())
+        half = max(ANCHOR[0] - box[0], box[2] - ANCHOR[0])
+        box = (ANCHOR[0] - half, box[1], ANCHOR[0] + half, box[3])
+        for name, picture in shown.items():
+            picture.crop(box).save(folder / f"{name}.png", optimize=True)
+        cast = box_of(dark.values())
+        for name, picture in dark.items():
+            picture.crop(cast).save(long / f"{FOLDERS[family]}_{name}.png", optimize=True)
+        print(FOLDERS[family], len(shown), "pictures", (box[2] - box[0], box[3] - box[1]), "foot", (half, ANCHOR[1] - box[1]), "|", len(dark), "shadows", (cast[2] - cast[0], cast[3] - cast[1]), "foot", (ANCHOR[0] - cast[0], ANCHOR[1] - cast[1]))
 
 
 def sheet(rows, box, canvas):
