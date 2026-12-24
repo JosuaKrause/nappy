@@ -53,11 +53,12 @@ class _Roads extends RoadsToAFront:
 		super(null)
 
 	## Overrides RoadsToAFront.stops_for.
-	func stops_for(at: Vector2, within: float) -> Array[RoadsToAFront.Stop]:
+	func stops_for(at: Vector2, within: float, _burning := at) -> Array[RoadsToAFront.Stop]:
 		asked = within
 		var stops: Array[RoadsToAFront.Stop] = []
 		if at in near:
-			stops.append(RoadsToAFront.Stop.new({Vector2.UP: at} as Dictionary[Vector2, Vector2]))
+			var there: Dictionary[Vector2, Vector2] = {Vector2.UP: at}
+			stops.append(RoadsToAFront.Stop.new(there, there))
 		return stops
 
 static func _set_of(tiles: Array[Vector2i]) -> Dictionary:

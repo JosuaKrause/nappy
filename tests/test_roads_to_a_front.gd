@@ -18,7 +18,8 @@ func run(t: TestRunner) -> void:
 	_test_the_room_is_what_the_engines_warning_takes(t)
 	_test_a_front_with_road_has_its_kerb_alone(t)
 	_test_it_stops_in_the_lane_it_comes_down(t)
-	_test_a_kerb_beside_paving_is_moved_off_it(t)
+	_test_it_stops_before_what_burns_and_clear_of_the_crosswalks(t)
+	_test_a_stop_beside_paving_is_clear_of_it(t)
 	_test_a_front_on_a_precinct_has_the_roads_ends_beside_it(t)
 
 ## Precincts up the vertical streets `west` and `east`, each paving the box street `STREET` crosses it in, so the
@@ -96,7 +97,42 @@ func _test_it_stops_in_the_lane_it_comes_down(t: TestRunner) -> void:
 		var half := _engine().vehicle_ground().half_width(false)
 		t.check(lane.band().x <= into - half and into + half <= lane.band().y, "with none of it over the curb")
 
-func _test_a_kerb_beside_paving_is_moved_off_it(t: TestRunner) -> void:
+## **Before the middle of what burns, wherever on the front the fire's own tile is, and with none of the car over a
+## crossing**: on a street across the screen and on one up it, come down either way, a fire that burns anywhere from one end
+## of the block to the other is stopped for as near to its middle as that leaves.
+func _test_it_stops_before_what_burns_and_clear_of_the_crosswalks(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var roads := RoadsToAFront.new(map)
+	var ground := _engine().vehicle_ground()
+	for vertical: bool in [false, true]:
+		var street := map.lattice().streets(vertical)
+		var crossing := map.lattice().cross_streets(vertical)
+		var half := ground.half_length(vertical)
+		var from := crossing.end_px(3)
+		var to := crossing.start_px(4)
+		var beside := street.middle_px(STREET) - street.road_px() * 0.5 - 1.0
+		var moved := 0
+		var wrong := ""
+		for burning: float in [from, from + 32.0, (from + to) * 0.5, to - 32.0, to]:
+			for tile_at: float in [from + 1.0, to - 1.0]:
+				var stop := roads.stops_for(_seen(vertical, beside, tile_at), 0.0, _seen(vertical, beside, burning))[0]
+				for way in stop.ways_out():
+					var along := stop.at(way).y if vertical else stop.at(way).x
+					var clear := along - half >= from and along + half <= to
+					var as_near := absf(along - burning) < 0.01 or absf(along - half - from) <= RoadsToAFront.CLEAR + 0.01 \
+							or absf(along + half - to) <= RoadsToAFront.CLEAR + 0.01
+					moved += int(absf(along - burning) >= 0.01)
+					var on := stop.furthest_on(way).y if vertical else stop.furthest_on(way).x
+					var is_further := (along - on) * (way.x + way.y) >= 0.0
+					if not clear or not as_near or not is_further or on - half < from or on + half > to:
+						wrong += " %.0f for %.0f from %s" % [along - from, burning - from, way]
+		t.check(wrong == "" and moved == 16, "%s it stops before the fire, or clear of the crosswalk beside it (%d moved%s)"
+				% ["up the screen" if vertical else "across it", moved, wrong])
+
+static func _seen(vertical: bool, on_its_side: float, along: float) -> Vector2:
+	return Vector2(on_its_side, along) if vertical else Vector2(along, on_its_side)
+
+func _test_a_stop_beside_paving_is_clear_of_it(t: TestRunner) -> void:
 	var map := _between_two_paved_boxes(3, 9)
 	var half := _engine().vehicle_ground().half_length(false)
 	var up := map.lattice().up()

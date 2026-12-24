@@ -3,9 +3,12 @@ extends RefCounted
 ## and `PendingWarning.on_its_route()` asked of the one round the corner, with its own street shut past the crossing;
 ## and how much of a road is left where a pedestrian street lies across it.
 
+const StreetMap := preload("res://tests/fixtures/street_map.gd")
+
 func run(t: TestRunner) -> void:
 	_test_a_straight_road_is_read_from_its_stop_up(t)
 	_test_the_road_round_the_next_crossing_is_driven_on_the_carriageway(t)
+	_test_a_long_car_stops_where_it_is_round(t)
 	_test_the_engine_comes_round_the_corner_where_its_street_is_shut(t)
 	_test_a_road_stops_short_of_paving(t)
 
@@ -57,6 +60,46 @@ func _test_the_road_round_the_next_crossing_is_driven_on_the_carriageway(t: Test
 		t.check(off_the_road == 0, "every point of it is on the road (%d are not)" % off_the_road)
 	t.check(RoadToAStop.round_the_next_crossing(map, Vector2(stop.x, 40.0), Vector2.DOWN, Vector2.RIGHT, _car()) == null,
 			"and none where the street has no crossing further up")
+
+## **A long car that is not round before its stop stops where it is**, as long as that is no further than it may go on; a
+## turn round its own curb's corner is over before the stop, which it then ends at. On the game's own streets, which its turns are laid
+## for.
+func _test_a_long_car_stops_where_it_is_round(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var engine := VehicleFootprint.of(&"fire_truck")
+	for travel: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
+		var vertical := travel.y != 0.0
+		var street := map.lattice().streets(vertical)
+		var crossing := map.lattice().cross_streets(vertical)
+		var on := travel.x + travel.y
+		var reach := engine.half_length(vertical) + RoadsToAFront.CLEAR
+		var line := CrowdLanes.lane_centre(street, 3, CrowdLanes.road_lane(street, on))
+		var from := crossing.end_px(3) + reach
+		var to := crossing.start_px(4) - reach
+		var stop := _place(vertical, line, from if on > 0.0 else to)
+		var furthest := _place(vertical, line, to if on > 0.0 else from)
+		var later := 0
+		for along_it: Vector2 in [travel.orthogonal(), -travel.orthogonal()]:
+			var road := RoadToAStop.round_the_next_crossing(map, stop, travel, along_it, engine, furthest)
+			t.check(road != null, "coming %s it has a road to a stop close behind the corner, driven %s" % [travel, along_it])
+			if road == null:
+				continue
+			var there := road.stop()
+			later += int(there != stop)
+			t.check((there - stop).dot(travel) >= 0.0 and (furthest - there).dot(travel) >= 0.0
+					and absf((there - stop).dot(travel.orthogonal())) < 0.01,
+					"it stops in its lane, no further on than it may (%.0f of %.0f)"
+					% [(there - stop).dot(travel), (furthest - stop).dot(travel)])
+			var way := road.way_down(road.length())
+			t.check(TrailingBack.new(map.ground_rule().drawn()).facing(way, way.size() - 1, way[-1].distance_to(way[-2]))
+					.dot(travel) > 0.9999, "and is round by then")
+			if there != stop:
+				t.check(RoadToAStop.round_the_next_crossing(map, stop, travel, along_it, engine) == null,
+						"where it may go no further on it has no road round that corner")
+		t.check(later == 1, "coming %s it goes past the stop from the turn over the far lane alone (%d)" % [travel, later])
+
+static func _place(vertical: bool, line: float, along: float) -> Vector2:
+	return Vector2(line, along) if vertical else Vector2(along, line)
 
 func _test_the_engine_comes_round_the_corner_where_its_street_is_shut(t: TestRunner) -> void:
 	var map := _map()
