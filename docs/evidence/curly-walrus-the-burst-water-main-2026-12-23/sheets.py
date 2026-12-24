@@ -15,10 +15,23 @@ PLACES = {
     "across-lower": "street across, she is on the lower sidewalk",
     "up": "street up, she comes from below",
     "up-from-above": "street up, she comes from above",
+    "paved-across-upper": "pedestrian street across, she is beside the houses",
+    "paved-across-lower": "pedestrian street across, she is beside the shore",
+    "paved-up": "pedestrian street up, she comes from below",
+    "paved-up-from-above": "pedestrian street up, she comes from above",
 }
 LETTERS = {"water_main_a": "Water main A", "water_main_b": "Water main B"}
 # What of a capture is kept, from its left and its upper edge: the thing and her before it, in the screen's own pixels.
-CUTS = {"across-upper": (560, 0, 1280, 720), "across-lower": (560, 0, 1280, 720), "up": (290, 0, 1010, 720), "up-from-above": (290, 0, 1010, 720)}
+ACROSS, UP, UP_LEFT, PAVED_UP, PAVED_UP_LEFT = (560, 0, 1280, 720), (80, 0, 800, 720), (480, 0, 1200, 720), (160, 0, 880, 720), (400, 0, 1120, 720)
+CUTS = {
+    "across-upper": ACROSS, "across-lower": ACROSS, "up": UP, "up-from-above": UP_LEFT,
+    "paved-across-upper": ACROSS, "paved-across-lower": ACROSS, "paved-up": PAVED_UP, "paved-up-from-above": PAVED_UP_LEFT,
+}  # fmt: skip
+STREETS = {"across": "street-across", "up": "street-up", "paved-across": "pedestrian-street-across", "paved-up": "pedestrian-street-up"}
+
+
+def street_of(place):
+    return max((way for way in STREETS if place.startswith(way)), key=len)
 
 
 def font(size):
@@ -30,8 +43,8 @@ def stills(shots, out):
     """For each design and each way a street runs, her on the one side of it and on the other."""
     gap, head = 10, 28
     for thing, letter in LETTERS.items():
-        for way in ("across", "up"):
-            places = [place for place in PLACES if place.startswith(way) and (shots / f"{thing}-{place}.png").exists()]
+        for way, street in STREETS.items():
+            places = [place for place in PLACES if street_of(place) == way and (shots / f"{thing}-{place}.png").exists()]
             if not places:
                 continue
             cuts = [Image.open(shots / f"{thing}-{place}.png").convert("RGB").crop(CUTS[place]) for place in places]
@@ -41,7 +54,7 @@ def stills(shots, out):
                 draw.text((x + 6, 5), f"{letter}: {PLACES[place]}", INK, font(16))
                 sheet.paste(cut, (x, head))
                 x += cut.width + gap
-            sheet.save(out / f"{letter.lower().replace(' ', '-')}-street-{way}.webp", quality=92, method=6)
+            sheet.save(out / f"{letter.lower().replace(' ', '-')}-{street}.webp", quality=92, method=6)
 
 
 def clips(shots, out, quality=82):
@@ -52,7 +65,9 @@ def clips(shots, out, quality=82):
             frames = [Image.open(path).convert("RGB").crop(box) for path in names]
             if not frames:
                 continue
-            path = out / f"{letter.lower().replace(' ', '-')}-moving-street-{place}{'-sidewalk' if place.startswith('across') else ''}.webp"
+            way = street_of(place)
+            where = {"across-upper": "-upper-sidewalk", "across-lower": "-lower-sidewalk"}.get(place, place[len(way) :])
+            path = out / f"{letter.lower().replace(' ', '-')}-moving-{STREETS[way]}{where}.webp"
             for q in range(quality, 9, -8):
                 frames[0].save(path, save_all=True, append_images=frames[1:], duration=50, loop=0, quality=q, method=6)
                 if path.stat().st_size < 1_000_000:

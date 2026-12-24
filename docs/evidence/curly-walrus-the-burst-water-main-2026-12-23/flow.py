@@ -74,7 +74,7 @@ class Flood:
             du, dv = u - wu, v - wv
             out = strong * wide * 1.6 / (du * du + dv * dv + wide * wide * 0.6)
             pu, pv = pu + du * out, pv + dv * out
-        gutter = np.exp(-(((np.abs(v) - self.curb + 9.0) / 12.0) ** 2))
+        gutter = np.exp(-(((np.abs(v) - self.curb + 9.0) / 12.0) ** 2)) * (self.spread[2] > 0)
         pu = pu * (1 + 0.8 * gutter)
         pv = pv * (1 - 0.7 * gutter) + 9.0 * np.sign(v) * (np.abs(v) < self.curb - 10)
         speed = np.hypot(pu, pv)

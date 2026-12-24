@@ -17,7 +17,9 @@ const TICKS_A_PICTURE := 3
 ## Where she stands: how far from the middle of the thing along the street, and from the middle of the street, in px.
 const STAND := {
 	"across-upper": Vector2(140.0, -76.0), "across-lower": Vector2(140.0, 76.0),
-	"up": Vector2(128.0, 100.0), "up-from-above": Vector2(128.0, -100.0),
+	"up": Vector2(100.0, 100.0), "up-from-above": Vector2(136.0, -100.0),
+	"paved-across-upper": Vector2(140.0, -76.0), "paved-across-lower": Vector2(140.0, 76.0),
+	"paved-up": Vector2(100.0, 60.0), "paved-up-from-above": Vector2(136.0, -60.0),
 }
 
 var _city: City
@@ -49,11 +51,15 @@ func run(t: TestRunner) -> void:
 	t.check(true, "ran")
 
 func _take(t: TestRunner, id: String, place: String) -> void:
-	var vertical := place.begins_with("up")
-	var named := "%s_%s" % [id, "up" if vertical else "across"]
+	var paved := place.begins_with("paved")
+	var vertical := place.trim_prefix("paved-").begins_with("up")
+	var named := "%s_%s%s" % [id, "paved_" if paved else "", "up" if vertical else "across"]
 	if not _table.has(named):
 		return
-	var junction := _junction(vertical)
+	var junction := _junction(vertical, GameEnums.StreetKind.PEDESTRIAN if paved else GameEnums.StreetKind.ORDINARY)
+	if junction.x < 0:
+		print("SHOT no such street: ", place)
+		return
 	var lattice := _city.map().lattice()
 	var streets := lattice.streets(vertical)
 	var crossing := lattice.cross_streets(vertical)
@@ -61,7 +67,7 @@ func _take(t: TestRunner, id: String, place: String) -> void:
 	var after := junction.y if vertical else junction.x
 	var middle := (crossing.start_px(after) + crossing.width_px() + crossing.start_px(after + 1)) * 0.5
 	var over := streets.start_px(corridor) + streets.width_px() * 0.5
-	var side := 1.0 if place == "up" else -1.0
+	var side := 1.0 if place.ends_with("up") else -1.0
 	var stand: Vector2 = STAND[place]
 	_her.reset_at(_at(vertical, middle + side * stand.x, over + stand.y), _at(vertical, -side, 0.0))
 	await _pass(t, 90)
@@ -116,31 +122,34 @@ func _save(t: TestRunner, named: String) -> void:
 	await RenderingServer.frame_post_draw
 	t.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_shots, named])
 
-## A junction whose street down from it, or to the right of it, is an ordinary one with houses on both sides.
-func _junction(vertical: bool) -> Vector2i:
+## A junction whose street down from it, or to the right of it, is one of that kind with houses on both sides.
+func _junction(vertical: bool, kind: int) -> Vector2i:
 	var count := StreetNetwork.junction_count()
 	var skipped := int(OS.get_environment("AT"))
-	for x in range(2, count.x - 2):
-		for y in range(2, count.y - 2):
+	var rim := 0 if kind == GameEnums.StreetKind.PEDESTRIAN else 2
+	for x in range(rim, count.x - rim):
+		for y in range(rim, count.y - rim):
 			var junction := Vector2i(x, y)
-			if x == _city.map().main_road_corridor() or not _is_plain(junction, vertical):
+			if x == _city.map().main_road_corridor() or not _is_plain(junction, vertical, kind):
 				continue
 			if skipped == 0:
 				return junction
 			skipped -= 1
 	return Vector2i(-1, -1)
 
-func _is_plain(junction: Vector2i, vertical: bool) -> bool:
+func _is_plain(junction: Vector2i, vertical: bool, kind: int) -> bool:
 	var key := StreetNetwork.Segment.new(_city.map().lattice(), junction, not vertical).key()
-	if not _city.map().has_street(key) or _city.map().held_streets().has(key):
+	if not _city.map().has_street(key) or _city.map().held_streets().has(key) or _city.map().street_network().by_key(key) == null:
 		return false
 	var tiles := _city.map().street_network().by_key(key).tile_rect()
 	for tile: Vector2i in [tiles.position, tiles.end - Vector2i.ONE]:
-		if _city.map().street_kind_at(vertical, tile) != GameEnums.StreetKind.ORDINARY:
+		if _city.map().street_kind_at(vertical, tile) != kind:
 			return false
 	var mid := tiles.position + tiles.size / 2
 	var out := Vector2i(tiles.size.x / 2 + 1, 0) if vertical else Vector2i(0, tiles.size.y / 2 + 1)
-	return _city.map().tile_at(mid + out) == GameEnums.TileType.BUILDING and _city.map().tile_at(mid - out) == GameEnums.TileType.BUILDING
+	# The pedestrian street that runs across lies along the shore and has houses on its upper side alone.
+	var below := _city.map().tile_at(mid + out) == GameEnums.TileType.BUILDING or kind == GameEnums.StreetKind.PEDESTRIAN
+	return below and _city.map().tile_at(mid - out) == GameEnums.TileType.BUILDING
 
 func _at(vertical: bool, along: float, across: float) -> Vector2:
 	return Vector2(across, along) if vertical else Vector2(along, across)

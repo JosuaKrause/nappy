@@ -17,14 +17,16 @@ from pieces import S, blend, cone, flat, rock
 ASPHALT, ASPHALT_LIGHT, ASPHALT_EDGE = "55504f", "615b59", "2d2827"
 SLAB, SLAB_LIGHT, SLAB_DARK, SLAB_EDGE = "ab947a", "bba58a", "9a856c", "75634f"
 CURB, DASH = "c0ab8f", "d6a548"
+PAVING, PAVING_LIGHT, PAVING_DARK, PAVING_EDGE, JOINT = "ae9274", "b89b7b", "a08467", "76604b", "8a7057"  # a pedestrian street's
 LOOP_PICTURES = 24
 
 
 class Street:
-    """A street: half its width from wall to wall and from curb to curb in units, and which way it runs."""
+    """A street: half its width from wall to wall and from curb to curb in units, and which way it runs. A `paved` one is a pedestrian
+    street, paved from wall to wall, with no road and no curb."""
 
-    def __init__(self, runs, wall, curb, long):
-        self.runs, self.wall, self.curb, self.long = runs, wall, curb, long
+    def __init__(self, runs, wall, curb, long, paved=False):
+        self.runs, self.wall, self.curb, self.long, self.paved = runs, wall, curb, long, paved
 
     def at(self, u, v):
         return (u, v) if self.runs == "across" else (v, u)
@@ -35,6 +37,7 @@ class Street:
 
 # A step up the screen is 0.64 of one across it, so what reaches along a street running up is longer in units.
 STREETS = {"across": Street("across", 120.0 / S, 48.0 / S, 1.0), "up": Street("up", 144.0, 64.0, 1.3)}
+STREETS |= {f"paved_{runs}": Street(runs, street.wall, street.curb, street.long, True) for runs, street in STREETS.items()}
 
 
 # ---------------------------------------------------------------------------------- what breaks ---
@@ -90,14 +93,28 @@ def sheet(scene, street, ring, height, thick, top, edge, line=3.5):
     scene.add(points, [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)], edge)
 
 
-def painted_line(scene, street, ring, box, height):
-    """The yellow line where it runs over a sheet, `box` being (u0, u1, v0, v1)."""
+def painted_line(scene, street, ring, box, height, color=DASH):
+    """What of the strip `box` (u0, u1, v0, v1) runs over a sheet, laid on it: the yellow line, or a joint of the paving."""
     for point, normal in (((box[0], 0), (-1, 0)), ((box[1], 0), (1, 0)), ((0, box[2]), (0, -1)), ((0, box[3]), (0, 1))):
         ring = clipped(ring, point, normal)
         if len(ring) < 3:
             return
     scene.thing(0, 0)
-    scene.add([(*street.at(u, v), height(u, v) + 0.12) for u, v in ring], [tuple(range(len(ring)))], DASH)
+    scene.add([(*street.at(u, v), height(u, v) + 0.12) for u, v in ring], [tuple(range(len(ring)))], color)
+
+
+def joints(scene, street, ring, height):
+    """The paving's joints on a piece of it: courses as wide as the street's, each half a stone on from the last."""
+    deep, wide, thin = 10.7 / S, 24.0, 0.9
+    corners = [street.at(u, v) for u, v in ring]
+    x0, x1, y0, y1 = min(p[0] for p in corners), max(p[0] for p in corners), min(p[1] for p in corners), max(p[1] for p in corners)
+    strips = []
+    for row in range(math.floor(y0 / deep), math.ceil(y1 / deep)):
+        strips.append((x0, x1, row * deep, row * deep + thin / S))
+        first = math.floor(x0 / wide) + 0.5 * (row % 2)
+        strips += [((first + k) * wide, (first + k) * wide + thin, row * deep, (row + 1) * deep) for k in range(math.ceil((x1 - x0) / wide) + 2)]
+    for a, b, c, d in strips:
+        painted_line(scene, street, ring, (a, b, c, d) if street.runs == "across" else (c, d, a, b), height, JOINT)
 
 
 def leaning(middle, toward, slope, lift):
@@ -211,8 +228,9 @@ def gravel(scene, street, flood, count, seed):
         if float(flood.reach(np.array(u), np.array(v))) < 6 or float(flood.deep(np.array(u), np.array(v))) > -0.12:
             continue
         size = chance.uniform(1.0, 3.0) if chance.random() < 0.85 else chance.uniform(3.0, 5.0)
+        lumps = (PAVING_DARK, PAVING_EDGE) if street.paved else (ASPHALT, ASPHALT_EDGE)
         scene.thing(1.5, 0.8)
-        rock(scene, (*street.at(u, v), size * 0.4), size, chance.choice((ASPHALT, ASPHALT_EDGE, "8f8069", "a8977b", "6d5c47")), chance)
+        rock(scene, (*street.at(u, v), size * 0.4), size, chance.choice((*lumps, "8f8069", "a8977b", "6d5c47")), chance)
 
 
 def cones(scene, street, spots):
@@ -258,7 +276,8 @@ def jets_b(street):
 
 def flood_b(street):
     wells = [(seam(street, v), v, 60.0 + 55.0 * strong, 9.0 + 8.0 * strong) for v, _h, strong, _a, _b in jets_b(street)]
-    return Flood(street.wall, street.curb, wells, (22.0, 17.0, 14.0), (58.0, 54.0, 34.0), street.long, 8, 0.0)
+    spread = (56.0, 56.0, 0.0) if street.paved else (58.0, 54.0, 34.0)
+    return Flood(street.wall, street.curb, wells, (22.0, 17.0, 14.0), spread, street.long, 8, 0.0)
 
 
 def ground_b(scene, street):
@@ -269,7 +288,7 @@ def ground_b(scene, street):
             street.curb + walk * 0.33, street.curb + walk * 0.68, street.wall - 1]  # fmt: skip
     for end in (-1, 1):
         for n, (low, high) in enumerate(zip(cuts, cuts[1:], strict=False)):
-            road = abs(low + high) / 2 < street.curb
+            road = abs(low + high) / 2 < street.curb and not street.paved
             low, high = low + 1.0, high - 1.0
             reach = chance.uniform(38, 54) * (1.0 if road else 0.75) * street.long**0.5
             near = [(seam(street, v) + end * 9.0 * street.long, v) for v in (low, (low + high) / 2, high)]
@@ -278,16 +297,19 @@ def ground_b(scene, street):
             mid = middle_of(ring)
             slope = chance.uniform(0.32, 0.5) * (1.0 if road else 0.8)
             height = leaning(mid, (float(end), chance.uniform(-0.25, 0.25)), slope, slope * reach * 0.42)
-            tops = (ASPHALT, ASPHALT_LIGHT) if road else (SLAB, SLAB_LIGHT, SLAB_DARK)
+            tops = (ASPHALT, ASPHALT_LIGHT) if road else (PAVING, PAVING_LIGHT, PAVING_DARK) if street.paved else (SLAB, SLAB_LIGHT, SLAB_DARK)
+            edge = ASPHALT_EDGE if road else PAVING_EDGE if street.paved else SLAB_EDGE
             if road and n % 2:  # a sheet broken once more behind its edge
                 half = [(near[k][0] + end * reach * 0.45, near[k][1]) for k in range(3)]
                 sheet(scene, street, torn([*near, *half[::-1]], chance), height, 5.5, tops[0], ASPHALT_EDGE)
                 ring = [*[(u + end * 2.5, v) for u, v in half], *back]
                 slope *= 0.6
                 height = leaning(mid, (float(end), 0.2), slope, slope * reach * 0.3)
-            sheet(scene, street, torn(ring, chance, 8.0, 1.6 if road else 0.7), height, 5.5 if road else 4.0, chance.choice(tops), ASPHALT_EDGE if road else SLAB_EDGE)
+            sheet(scene, street, torn(ring, chance, 8.0, 1.6 if road else 0.7), height, 5.5 if road else 4.0, chance.choice(tops), edge)
             if road:
                 painted_line(scene, street, ring, (-400.0, 400.0, -2.6, 2.6), height)
+            elif street.paved:
+                joints(scene, street, ring, height)
 
 
 SPRAY = ("e6e0d1", "d3cab6", "bcb098", "f1ede2")
@@ -316,7 +338,10 @@ def spray(scene, street, t):
                 path = []
                 for m in range(6):
                     at = min(max(age - long * m / 5, 0.0), 1.0)
-                    x, y = street.at(foot[0] + out[0] * at * 1.6, foot[1] + out[1] * at * 1.6)
+                    across = foot[1] + out[1] * at * 1.6
+                    if street.runs == "up":  # beside a street running up, the houses' roofs lie level with it on the picture
+                        across = min(max(across, 3 - street.wall), street.wall - 3)
+                    x, y = street.at(foot[0] + out[0] * at * 1.6, across)
                     path.append((x, y, 1.0 + top * 4 * at * (1 - at)))
                 if math.dist(path[0], path[-1]) < 0.6:
                     continue
@@ -335,4 +360,4 @@ def bursting(scene, street, t):
     return flood
 
 
-THINGS = {f"water_main_{letter}_{runs}": (build, STREETS[runs]) for letter, build in (("a", sunk), ("b", bursting)) for runs in ("across", "up")}
+THINGS = {f"water_main_{letter}_{runs}": (build, STREETS[runs]) for letter, build in (("a", sunk), ("b", bursting)) for runs in STREETS if letter == "b" or not STREETS[runs].paved}

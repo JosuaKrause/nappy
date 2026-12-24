@@ -62,9 +62,9 @@ def softened(light, things, facing, reach=3):
     return total / count
 
 
-def in_bands(work, count, threads=4):
-    """`work(from, to)` over `count` rows, in four pieces at a time."""
-    edges = np.linspace(0, count, threads + 1).astype(int)
+def in_bands(work, count, threads=2):
+    """`work(from, to)` over `count` rows, two small pieces at a time."""
+    edges = np.linspace(0, count, 12 * threads + 1).astype(int)
     with ThreadPoolExecutor(threads) as pool:
         list(pool.map(work, edges[:-1], edges[1:]))
 
@@ -87,6 +87,9 @@ class Flooded(Rendered):
         seen = seen.copy()
         seen[self.wet, :3] = self.colors[self.wet]
         return seen
+
+    def _shot(self, *how, **more):
+        return super()._shot(*how, **more).astype(np.float32)
 
     def panes(self):
         """There is no glass here."""
@@ -116,15 +119,15 @@ class Flooded(Rendered):
         z = (rows - S * y) / C
         water, wall = ((np.abs(seen[..., :3] - light(rgb(code))).max(axis=2) < 1e-3) & solid for code in (flow.WATER, flow.WET))
         others = solid & ~water & ~wall & (z > 0.4) & (z < 12.0)
-        close = np.zeros(solid.shape)
+        close = np.zeros(solid.shape, dtype=np.float32)
         for far in range(1, 5):  # rings of half a pixel round whatever stands in the water
             for dy, dx in ((far, 0), (-far, 0), (0, far), (0, -far), (far, far), (far, -far), (-far, far), (-far, -far)):
                 close = np.maximum(close, shifted(others, dy * 4, dx * 4, False) * (1.0 - far / 6.0))
         cut = (slice(HALF // 2, None, HALF),) * 2
         there = water[cut] | shifted(water, -HALF // 2, 0, False)[cut] | shifted(water, 0, -HALF // 2, False)[cut]
         u, v = (a[cut][there].astype(np.float32) for a in self.street.back(x, y))
-        color, cover = np.zeros((*there.shape, 3)), np.zeros(there.shape)
-        beside, tint, share = close[cut][there], np.zeros((len(u), 3)), np.zeros(len(u))
+        color, cover = np.zeros((*there.shape, 3), dtype=np.float32), np.zeros(there.shape, dtype=np.float32)
+        beside, tint, share = close[cut][there], np.zeros((len(u), 3), dtype=np.float32), np.zeros(len(u), dtype=np.float32)
 
         def band(a, b):
             tint[a:b], share[a:b] = self.flood.paint(u[a:b], v[a:b], self.t, beside[a:b])
@@ -132,7 +135,7 @@ class Flooded(Rendered):
         in_bands(band, len(u))
         color[there], cover[there] = tint, share
         color, cover = (np.repeat(np.repeat(a, HALF, axis=0), HALF, axis=1) for a in (color, cover))
-        self.wet, self.colors, self.cover = water | wall, light(color), np.where(water, cover, 1.0)
+        self.wet, self.colors, self.cover = water | wall, light(color).astype(np.float32), np.where(water, cover, 1.0).astype(np.float32)
         u, _v = self.street.back(x, y)
         lap = 7.0 + 4.0 * flow.noise(u / 12.0, u * 0.0 + 0.5, 60)
         reached = self.flood.reach(u, y) > 0
@@ -141,11 +144,12 @@ class Flooded(Rendered):
         self.water = water
 
 
-def shadow_mask(scene, west, low, canvas, scratch):
-    """Where the long shadow of what stands there falls, half its height to the west and as far south."""
+def shadow_mask(scene, west, low, canvas, scratch, drops=True):
+    """Where the long shadow of what stands there falls, half its height to the west and as far south, with that of the `drops` or without."""
+    none = (flow.WATER, flow.WET) if drops else (flow.WATER, flow.WET, *breaks.SPRAY)
     pressed = Scene()
     for (_thing, color, _smooth, kind), (points, faces) in scene.parts.items():
-        if kind != "ground" and color not in (flow.WATER, flow.WET) and max(z for _x, _y, z in points) > 0.0:
+        if kind != "ground" and color not in none and max(z for _x, _y, z in points) > 0.0:
             pressed.add([(x - bench.FALL * max(z, 0), y - bench.FALL * max(z, 0) / S, 0.0) for x, y, z in points], faces, "ffffff")
     return Renders(pressed, Scene(), west, low, canvas, scratch).plain("color")[..., 3][INNER] > 0.5
 
@@ -172,6 +176,8 @@ def pictured(scene, street, flood, t, size, scratch, samples):
     whole = 1 - (1 - fine[..., 3:4]) * (1 - SHADOW)
     fine = np.where(on[..., None], np.dstack([fine[..., :3] * under / np.maximum(whole, 1e-6), whole[..., 0]]), fine)
     small = smaller(fine)
+    # Beside the water it is a picture of its own, the same through the whole loop, so what moves has no part in it.
+    fallen = shadow_mask(scene, west, low, canvas, scratch, False)
     shade = np.zeros((*fallen.shape, 4))
     shade[..., 3] = fallen & ~renders.water[INNER]
     shade = smaller(shade)
@@ -187,6 +193,7 @@ def main():
     parser.add_argument("--only", nargs="*", choices=[*breaks.THINGS], help="these things alone")
     parser.add_argument("--pictures", nargs="*", type=int, help="these pictures of the loop alone")
     parser.add_argument("--samples", type=int, default=16, help="rays of light to a fine pixel")
+    parser.add_argument("--tiles", type=int, default=2, help="render a picture in so many pieces side by side, which takes less memory")
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
     options = parser.parse_args(argv)
     Rendered.CARD = options.card
@@ -207,7 +214,10 @@ def main():
         for n in options.pictures if options.pictures is not None else range(breaks.LOOP_PICTURES):
             began, scene = time.time(), Scene()
             flood = build(scene, street, n / breaks.LOOP_PICTURES)
-            small, shade = pictured(scene, street, flood, n / breaks.LOOP_PICTURES, (west, low, canvas), out / "scratch", options.samples)
+            cuts = [canvas[0] * k // options.tiles for k in range(options.tiles + 1)]
+            tiles = [pictured(scene, street, flood, n / breaks.LOOP_PICTURES, (west + a, low, (b - a, canvas[1])), out / "scratch", options.samples)
+                     for a, b in zip(cuts, cuts[1:], strict=False)]  # fmt: skip
+            small, shade = (np.hstack(parts) for parts in zip(*tiles, strict=True))
             save(small, out / f"{name}_{n:02d}.png")
             if n == 0:
                 save(shade, out / f"{name}_shadow.png")
