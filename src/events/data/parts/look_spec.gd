@@ -85,8 +85,8 @@ var _flashes := false
 ## know whether that picture stands on the street.
 var _only_in_its_badge := false
 
-## **How many pictures of the same thing the look is drawn in** (`in_variants()`): 1 for every look
-## but the repair van's, whose one row is drawn as a sewer, a cable or a power crew's van. Which of them a live
+## **How many pictures of the same thing the look is drawn in** (`in_variants()`): 1 for a look drawn as
+## one thing; more for the delivery van, repair van and burnt-out car rows, each drawn as one of several vehicles. Which of them a live
 ## event is drawn in is read off its tile (`variant_at()`) and held by the event
 ## (`EventInstance.picture_variant()`), so the same van is the same trade every time it streams in;
 ## the row keeps one look and one badge silhouette whatever it is drawn in.

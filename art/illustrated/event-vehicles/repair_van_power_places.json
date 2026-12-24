@@ -1,0 +1,220 @@
+{
+ "canvas": {
+  "east": [
+   200,
+   104
+  ],
+  "south": [
+   72,
+   192
+  ],
+  "west": [
+   200,
+   104
+  ],
+  "north": [
+   72,
+   192
+  ]
+ },
+ "empty rows": {
+  "east": 0,
+  "south": 0,
+  "west": 0,
+  "north": 0
+ },
+ "overlays": {
+  "east_worker_leans_1": [
+   22,
+   47
+  ],
+  "east_worker_leans_2": [
+   22,
+   47
+  ],
+  "east_worker_looks_right_1": [
+   22,
+   47
+  ],
+  "east_worker_looks_right_2": [
+   22,
+   47
+  ],
+  "east_worker_still": [
+   22,
+   47
+  ],
+  "east_worker_turns_01": [
+   22,
+   47
+  ],
+  "east_worker_turns_02": [
+   22,
+   47
+  ],
+  "east_worker_turns_03": [
+   22,
+   47
+  ],
+  "east_worker_turns_04": [
+   22,
+   47
+  ],
+  "east_worker_turns_05": [
+   22,
+   47
+  ],
+  "east_worker_turns_06": [
+   22,
+   47
+  ],
+  "east_worker_turns_07": [
+   22,
+   47
+  ],
+  "south_worker_leans_1": [
+   14,
+   133
+  ],
+  "south_worker_leans_2": [
+   14,
+   133
+  ],
+  "south_worker_looks_right_1": [
+   14,
+   133
+  ],
+  "south_worker_looks_right_2": [
+   14,
+   133
+  ],
+  "south_worker_still": [
+   14,
+   133
+  ],
+  "south_worker_turns_01": [
+   14,
+   133
+  ],
+  "south_worker_turns_02": [
+   14,
+   133
+  ],
+  "south_worker_turns_03": [
+   14,
+   133
+  ],
+  "south_worker_turns_04": [
+   14,
+   133
+  ],
+  "south_worker_turns_05": [
+   14,
+   133
+  ],
+  "south_worker_turns_06": [
+   14,
+   133
+  ],
+  "south_worker_turns_07": [
+   14,
+   133
+  ],
+  "west_worker_leans_1": [
+   160,
+   50
+  ],
+  "west_worker_leans_2": [
+   160,
+   50
+  ],
+  "west_worker_looks_right_1": [
+   160,
+   50
+  ],
+  "west_worker_looks_right_2": [
+   160,
+   50
+  ],
+  "west_worker_still": [
+   160,
+   50
+  ],
+  "west_worker_turns_01": [
+   160,
+   50
+  ],
+  "west_worker_turns_02": [
+   160,
+   50
+  ],
+  "west_worker_turns_03": [
+   160,
+   50
+  ],
+  "west_worker_turns_04": [
+   160,
+   50
+  ],
+  "west_worker_turns_05": [
+   160,
+   50
+  ],
+  "west_worker_turns_06": [
+   160,
+   50
+  ],
+  "west_worker_turns_07": [
+   160,
+   50
+  ],
+  "north_worker_leans_1": [
+   15,
+   138
+  ],
+  "north_worker_leans_2": [
+   15,
+   138
+  ],
+  "north_worker_looks_right_1": [
+   15,
+   138
+  ],
+  "north_worker_looks_right_2": [
+   15,
+   138
+  ],
+  "north_worker_still": [
+   15,
+   138
+  ],
+  "north_worker_turns_01": [
+   15,
+   138
+  ],
+  "north_worker_turns_02": [
+   15,
+   138
+  ],
+  "north_worker_turns_03": [
+   15,
+   138
+  ],
+  "north_worker_turns_04": [
+   15,
+   138
+  ],
+  "north_worker_turns_05": [
+   15,
+   138
+  ],
+  "north_worker_turns_06": [
+   15,
+   138
+  ],
+  "north_worker_turns_07": [
+   15,
+   138
+  ]
+ }
+}
