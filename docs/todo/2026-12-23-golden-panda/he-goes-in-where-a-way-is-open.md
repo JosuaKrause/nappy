@@ -3,3 +3,9 @@
 **What happens:** on day 3 of seed 2 the neighbor stops nine tiles short of the power station's door with a way to it still open, where without the parked vehicles at real size he goes in; his search for a new way is bounded (`StationWay.REPLAN_EXPANSIONS`).
 
 **Built when:** he goes in wherever a way to the door is open.
+
+**The other of the two mornings** (found by review of pull request #2776, what shuts a sidewalk, which leaves the count as `main` has it): of 30 mornings (seeds 1 to 30, day `1 + seed % 9`) he gets in on 28 and fails on the same two. One is seed 2 day 3, above. The other is seed 17 day 9, where no way to the door is left, a row of burnt-out cars standing beside it.
+
+**Replay:** `tools/test.sh probes/golden_pelican_the_neighbors_door.gd` (about ten minutes); its `CITY` lines name each morning and what stands by the door.
+
+**To find out,** for seed 17: what shuts the last way. The player, agreeing that no way to the station needs guaranteeing, said "agreed. no need to guarantee" (inbox #1919 in fluffy-sparrow), so a morning without a way is a fault only if what shuts it is meant to be kept off the door (the entry sunny-goose, the station's door under a sealed street). The search's bound is also the entry calm-otter's.
