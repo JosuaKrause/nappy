@@ -1,18 +1,30 @@
 class_name StreetLoopLook
 extends EventLook
 ## A row drawn as a thing that shuts its street from house to house and never stands still (`StreetLoop`): its long shadow
-## on the event's own canvas, and the picture its clock is at on a node beside it, which stands where the thing ends down
-## the screen and wears what turns its numbers into colors. Only one in view turns its pictures.
+## on the event's own canvas, and the picture its clock is at on two nodes beside it, which wear what turns its numbers
+## into colors. Only one in view turns its pictures.
+##
+## **What stands and what lies flat are sorted apart** (`StreetLoop.Loop.standing()`, `flat()`): the ground it shuts is sorted
+## where the thing ends down the screen, and the water on either side of it where the picture begins, so that it lies under
+## her and under every pole that stands in it.
+##
+## **Its picture is on those nodes alone**, so a row drawn so is a silent one: a halo and the picture of what ended a day are
+## traced from the event's own drawing, and here that is the shadow.
 
 
-## The node the picture is on.
+## A node some parts of the picture are on.
 class Moving extends Node2D:
 	var _drawer: EventDrawer
 	var _loop: StreetLoop.Loop
+	var _parts: Array[Rect2]
+	var _below: float
 	var _number := -1
 
-	func _init(drawer: EventDrawer, loop: StreetLoop.Loop) -> void:
+	## Draws `parts` of the pictures of `loop`, sorted `below` px below the middle of its ground.
+	func _init(drawer: EventDrawer, loop: StreetLoop.Loop, parts: Array[Rect2], below: float) -> void:
 		name = "Moving"
+		_parts = parts
+		_below = below
 		_drawer = drawer
 		_loop = loop
 		material = drawer.material_of(loop.picture(0))
@@ -26,17 +38,19 @@ class Moving extends Node2D:
 		_number = number
 		queue_redraw()
 
-	## The number of the picture it shows.
-	func shown() -> int:
-		return _number
+	## Where it stands, for a thing with the middle of its ground at `middle`.
+	func feet(middle: Vector2) -> Vector2:
+		return middle + Vector2(0.0, _below)
 
 	func _draw() -> void:
 		var picture := _loop.picture(maxi(_number, 0))
-		_drawer.paint(self, picture, Rect2(-_loop.middle() - Vector2(0.0, _loop.stands_below()),
-				EventPictures.native_size(picture)))
+		var whole := Rect2(-_loop.middle() - Vector2(0.0, _below), EventPictures.native_size(picture))
+		for part in _parts:
+			_drawer.paint_band(self, picture, whole, Rect2(whole.position + part.position, part.size))
 
 
-var _moving: Moving
+## The flat water and what stands, in the order they are drawn; empty until they are built.
+var _moving: Array[Node2D] = []
 
 ## Its pictures for the street it stands on.
 func _loop() -> StreetLoop.Loop:
@@ -53,10 +67,13 @@ func _draw_figure(canvas: CanvasItem) -> void:
 
 ## Overrides EventLook.build_nodes.
 func build_nodes() -> void:
-	if _skip_draw or _moving != null:
+	if _skip_draw or not _moving.is_empty():
 		return
-	_moving = Moving.new(_drawer, _loop())
-	_moving.turn_to(_now())
+	var loop := _loop()
+	var canvas := EventPictures.native_size(loop.picture(0))
+	_moving = [Moving.new(_drawer, loop, loop.flat(canvas), -loop.middle().y),
+			Moving.new(_drawer, loop, [loop.standing(canvas)], loop.stands_below())]
+	_update_scenery()
 	_put_it_beside_the_event.call_deferred()
 
 ## Overrides EventLook.enter_tree.
@@ -64,30 +81,32 @@ func enter_tree() -> void:
 	build_nodes()
 
 func _put_it_beside_the_event() -> void:
-	if _moving == null or _moving.is_inside_tree() or not event.is_inside_tree():
+	if _moving.is_empty() or _moving[0].is_inside_tree() or not event.is_inside_tree():
 		return
-	event.add_slices_beside_it([_moving] as Array[Node2D], PackedVector2Array([_feet()]))
+	var feet := PackedVector2Array()
+	for node: Moving in _moving:
+		feet.append(node.feet(event.body_position()))
+	event.add_slices_beside_it(_moving, feet)
 	move_nodes()
-
-func _feet() -> Vector2:
-	return event.body_position() + Vector2(0.0, _loop().stands_below())
 
 ## Overrides EventLook.move_nodes.
 func move_nodes(_redraw := false) -> void:
-	if _moving != null and _moving.is_inside_tree():
-		_moving.global_position = _feet()
-		_moving.visible = _shows_anything()
+	for node: Moving in _moving:
+		if node.is_inside_tree():
+			node.global_position = node.feet(event.body_position())
+			node.visible = _shows_anything()
 
 ## Overrides EventLook.release_nodes.
 func release_nodes() -> void:
-	if is_instance_valid(_moving):
-		_moving.queue_free()
-	_moving = null
+	for node in _moving:
+		if is_instance_valid(node):
+			node.queue_free()
+	_moving = []
 
 ## Overrides EventLook._update_scenery.
 func _update_scenery() -> void:
-	if _moving != null:
-		_moving.turn_to(_now())
+	for node: Moving in _moving:
+		node.turn_to(_now())
 
 ## The long shadow of its model, and none where shadows are drawn as polygons, as the ground is torn open and not covered.
 ##

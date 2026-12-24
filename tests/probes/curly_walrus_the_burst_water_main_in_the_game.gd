@@ -53,18 +53,38 @@ func run(t: TestRunner) -> void:
 	for layer: CanvasLayer in booted.main.find_children("*", "CanvasLayer", true, false):
 		layer.visible = false
 	_her.set_physics_process(false)
-	for plan in RunCity.events(_city).plans():
-		if plan.row().id() == "burst_water_main":
-			var tile := _city.map().world_to_tile(plan.body_at())
-			var up := _city.map().corridor_offsets(tile).x >= 0
-			if _city.map().street_kind_at(up, tile) == GameEnums.StreetKind.PEDESTRIAN:
-				print("PAVED main in %d at %s, up %s" % [city_seed, plan.body_at(), up])
+	_list_them()
 	for place: String in STAND:
 		if OS.get_environment("ONLY") in ["", place]:
 			await _take(t, place)
 	booted.free_all()
 	seat.end()
 	t.check(true, "ran")
+
+## Every main of the day, in the order `NTH` counts them in: its street, whether it is paved, what stands on both sides
+## of it (a house or not), and where the trees' pits of its street are.
+func _list_them() -> void:
+	var map := _city.map()
+	for plan in RunCity.events(_city).plans():
+		if plan.row().id() != "burst_water_main":
+			continue
+		var tile := map.world_to_tile(plan.body_at())
+		var street := map.street_network().segment_containing(tile)
+		var tiles := street.tile_rect()
+		var beside: Array[String] = []
+		for far: bool in [false, true]:
+			var kinds := {}
+			for n in (tiles.size.x if street.horizontal else tiles.size.y):
+				var at := tiles.position + (Vector2i(n, tiles.size.y if far else -1) if street.horizontal
+						else Vector2i(tiles.size.x if far else -1, n))
+				kinds[GameEnums.TileType.keys()[map.tile_at(at)]] = true
+			beside.append(",".join(kinds.keys()))
+		var pits: Array[Vector2i] = []
+		for pit in map.fixtures().nearest_first(Fixture.Kind.STREET_TREE, street.key(), plan.body_at()):
+			pits.append(pit.tile() - tiles.position)
+		print("MAIN %s at %s, up %s, paved %s, beside %s, pits %s, street %s" % [street.key(), plan.body_at(), not street.horizontal,
+				map.street_kind_at(not street.horizontal, tile) == GameEnums.StreetKind.PEDESTRIAN, beside, pits,
+				map.tile_rect_to_world(tiles)])
 
 func _take(t: TestRunner, place: String) -> void:
 	var paved := place.begins_with("paved")
@@ -108,10 +128,11 @@ func _lay_the_full_colors(t: TestRunner, named: String, middle: Vector2, loop: S
 		var sprite := Sprite2D.new()
 		sprite.centered = false
 		sprite.texture = ImageTexture.create_from_image(Image.load_from_file("%s/water_main_b_%s_%02d.png"
-				% [OS.get_environment("PICTURES"), on, its.shown()]))
-		sprite.offset = -loop.middle() - Vector2(0.0, loop.stands_below())
+				% [OS.get_environment("PICTURES"), on, int(its.get(&"_number"))]))
+		sprite.offset = middle - its.global_position - loop.middle()
 		its.self_modulate.a = 0.0
-		its.add_child(sprite)
+		if its.global_position.y > middle.y:
+			its.add_child(sprite)
 	await _save(t, named + "-full-colors")
 	t.get_tree().paused = false
 

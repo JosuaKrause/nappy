@@ -17,6 +17,9 @@ extends RefCounted
 ## How long one picture stands: 20 a second, the pace of everything that moves by itself in a model's pictures.
 const SECONDS_A_PICTURE := 0.05
 const _FOLDER := "illustrated/burst-water-main/"
+## How long the ground of the burst water main is, along a street running across and along one running up.
+const _MAIN_ACROSS := 154.0
+const _MAIN_UP := 132.0
 
 
 ## Its pictures on one kind of street.
@@ -24,12 +27,17 @@ class Loop extends RefCounted:
 	var _named: String
 	var _middle: Vector2
 	var _stands_below: float
+	var _long: float
+	var _runs_up: bool
 	var _pictures: Array[String] = []
 
-	func _init(named: String, on_the_picture: Vector2, stands_below: float, pictures: int) -> void:
+	## Its ground is `long` px along its street, which runs up the screen where `runs_up`.
+	func _init(named: String, runs_up: bool, long: float, on_the_picture: Vector2, stands_below: float, pictures: int) -> void:
 		_named = _FOLDER + named
 		_middle = on_the_picture
 		_stands_below = stands_below
+		_long = long
+		_runs_up = runs_up
 		for n in pictures:
 			_pictures.append("%s_%02d" % [_named, n])
 
@@ -54,6 +62,22 @@ class Loop extends RefCounted:
 	## The point of every canvas here, the shadow's too, from the top left, that lies on the middle of its ground.
 	func middle() -> Vector2:
 		return _middle
+
+	## The part of a picture of `canvas` px that lies over the ground it shuts, from edge to edge across its street. The slabs
+	## and the water that rises stand there.
+	func standing(canvas: Vector2) -> Rect2:
+		if _runs_up:
+			return Rect2(0.0, _middle.y - _long / 2.0, canvas.x, _long)
+		return Rect2(_middle.x - _long / 2.0, 0.0, _long, canvas.y)
+
+	## The two parts of it on either side of that ground: water that lies flat, and that one can walk into.
+	func flat(canvas: Vector2) -> Array[Rect2]:
+		var between := standing(canvas)
+		if _runs_up:
+			return [Rect2(0.0, 0.0, canvas.x, between.position.y),
+					Rect2(0.0, between.end.y, canvas.x, canvas.y - between.end.y)]
+		return [Rect2(0.0, 0.0, between.position.x, canvas.y),
+				Rect2(between.end.x, 0.0, canvas.x - between.end.x, canvas.y)]
 
 	## How far below the middle of its ground it is sorted against her and everything else that stands on the street.
 	func stands_below() -> float:
@@ -82,11 +106,11 @@ static var _every: Dictionary[StringName, StreetLoop] = _make_all()
 ## to 95 right of it across the screen, and from 86 above it to 46 below up the screen.
 static func _make_all() -> Dictionary[StringName, StreetLoop]:
 	return {
-		&"burst_water_main": StreetLoop.new(EventDef.Look.BURST_MAIN, 154.0, 132.0, [
-			Loop.new("across", Vector2(248.0, 162.0), 118.0, 24),
-			Loop.new("up", Vector2(168.0, 148.0), 44.0, 24),
-			Loop.new("paved_across", Vector2(248.0, 162.0), 118.0, 24),
-			Loop.new("paved_up", Vector2(168.0, 114.0), 44.0, 24),
+		&"burst_water_main": StreetLoop.new(EventDef.Look.BURST_MAIN, _MAIN_ACROSS, _MAIN_UP, [
+			Loop.new("across", false, _MAIN_ACROSS, Vector2(248.0, 162.0), 118.0, 24),
+			Loop.new("up", true, _MAIN_UP, Vector2(168.0, 148.0), 44.0, 24),
+			Loop.new("paved_across", false, _MAIN_ACROSS, Vector2(248.0, 162.0), 118.0, 24),
+			Loop.new("paved_up", true, _MAIN_UP, Vector2(168.0, 114.0), 44.0, 24),
 		]),
 	}
 

@@ -954,7 +954,7 @@ static func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment,
 ## **The picture a street is sealed with, kept clear of the walk's end cells where one is.** `candidate`
 ## when some site on `segment` has its bodies, with hers beside them, clear of every cell the walk
 ## carries there (`_covers_the_walk()`), which a street with an end cell at each end denies the pictures
-## that reach 3.4 tiles from their middle (the fallen tree, the car crash, the burst main, the works
+## that reach 3.4 tiles from their middle (the fallen tree, the car crash, the works
 ## fence, the collapsed frontage); otherwise the first of the day's other pictures that does have one, a
 ## picture of the same strength before any other and the narrowest first. What she meets is the
 ## narrowest picture the day offers: a line of burnt-out cars in place of a wider hard seal, and where no
@@ -964,9 +964,8 @@ static func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment,
 ## **Where no picture clears the whole walk, the end cells alone are kept clear**: the same order asked
 ## again, of a site clear of every tile of every end cell while a body may still reach the edge of a
 ## junction box a route runs through, as a seal at a street's middle does on any day. That is the case
-## of a pedestrian street before the burnt-out cars are offered (day 4): it is offered only the burst
-## main and the works fence, both 3.4 tiles wide, and an end cell at one end with a route through the
-## box at the other leaves neither a site clear of both.
+## of a street with an end cell at one end and a route through the box and into the street at the other, which can leave
+## no picture a site clear of both.
 ##
 ## **Null where no picture of the day has even that**, a street with an end cell at each end and no
 ## picture narrow enough to stand between them, and the street carries no seal (`plan_day()`): the end

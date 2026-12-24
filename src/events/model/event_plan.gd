@@ -476,7 +476,8 @@ func _ends() -> PackedVector2Array:
 	return _path if _path.size() >= 2 else PackedVector2Array([body_at()])
 
 ## **The box round everything `distance_from()` and `gap_to()` measure from and the ground its body covers**: its route's
-## points, or the one place it stands with its body (`body_ground()`). A plan whose box is at least a reach from a box is at
+## points, or the one place it stands with its body (`body_ground()`), and the rectangle it keeps her off (`shut_ground()`)
+## where it is solid on one. A plan whose box is at least a reach from a box is at
 ## least that far from everything inside it, which a caller asking many routes of the same ground uses to ask only the
 ## plans that could matter (`NearbyPlans`).
 func bounds() -> Rect2:
@@ -484,7 +485,7 @@ func bounds() -> Rect2:
 	var box := Rect2(ends[0], Vector2.ZERO)
 	for point in ends:
 		box = box.expand(point)
-	var ground := body_ground()
+	var ground := shut_ground() if stands_on_its_ground() else body_ground()
 	return box if ground.is_empty() else box.merge(ground.box())
 
 ## Distance from a point to the nearest part of this event — the point it stands at, or the

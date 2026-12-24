@@ -143,7 +143,7 @@ func _end_cell_of(map: CityMap, segment: StreetNetwork.Segment, far: bool) -> _E
 		walk.tiles[tile] = true
 	return walk
 
-## **A seal stands clear of the end cell of a route where the street lets it.** A burst main's bodies,
+## **A seal stands clear of the end cell of a route where the street lets it.** A works fence's bodies,
 ## with hers beside them, reach 3.4 tiles, so one at the middle of an eight-tile street covers the
 ## second tile of an end cell beside the street's box, at the street's near end or its far one: the
 ## seal is sited at the nearest tile whose bodies clear it. Asked on streets of square tiles and blocks
@@ -153,39 +153,37 @@ func _test_a_seal_stands_clear_of_the_end_cell_of_a_route(t: TestRunner) -> void
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	var rows := Shipped.square_tile_rows()
 	var segment := map.street_network().by_key(Vector3i(3, 3, 0))
-	var burst := SealPlanner.candidate_named("burst_main_seal")
-	var middle := SealPlanner.seal_street(rows, map, segment, burst, RouteSource.new(),
+	var fence := SealPlanner.candidate_named("works_fence_seal")
+	var middle := SealPlanner.seal_street(rows, map, segment, fence, RouteSource.new(),
 			{}, [] as Array[Vector2i], false)
 	for far: bool in [false, true]:
 		var where := "far" if far else "near"
 		var walk := _end_cell_of(map, segment, far)
 		t.check(_covers(map, middle.bodies(), walk.tiles),
-				"the case is real: a burst main at the street's middle covers the %s end cell" % where)
-		var moved := SealPlanner.seal_street(rows, map, segment, burst, walk, {},
+				"the case is real: a works fence at the street's middle covers the %s end cell" % where)
+		var moved := SealPlanner.seal_street(rows, map, segment, fence, walk, {},
 				[] as Array[Vector2i], false)
 		t.check(not moved.bodies().is_empty() and not _covers(map, moved.bodies(), walk.tiles),
 				"told the %s end cell, the seal's bodies cover none of it" % where)
 
 ## **A street with an end cell at each end is sealed with a narrower picture, or not at all.** A walk
 ## (`_EndCells`) that ends at a park at both ends of each of a city's streets standing apart leaves no site
-## on an eight-tile street to a body reaching 3.4 tiles (the burst main, the works fence, the car crash, the
+## on an eight-tile street to a body reaching 3.4 tiles (the works fence, the car crash, the
 ## fallen tree, whose sites are its pits), so `plan_day()` gives the street the narrowest picture of the day
-## that has one, and a street where no picture of the day has one carries no seal: a pedestrian street
-## before the burnt-out car is offered, whose only pictures are the burst main and the works fence, or a
-## street whose standing trees stand on every site a narrow picture would clear both end cells from. Each
+## that has one, on a pedestrian street before the burnt-out car is offered the burst water main, and a street where no
+## picture of the day has one carries no seal: one whose standing trees stand on every site a narrow picture would clear
+## both end cells from. Each
 ## of the suite's cities is planned on one day of each set of pictures the run offers from day 2
 ## (`_days_of_each_offer()`), twice off the same random stream, which the picture swap draws nothing
 ## from: with a walk that ends nowhere and with this one. No seal covers an end cell; every street that
 ## was handed a fallen tree, which has pits and none that clears both end cells, takes another picture; a
-## street left unsealed is a pedestrian street or one lined with trees. The street the power station's door faces is left
+## street left unsealed is one lined with trees. The street the power station's door faces is left
 ## out: nothing may stand across its middle either, which leaves no pair room between two end cells, and that door has a case
 ## of its own (`_test_no_vehicle_of_a_seal_stands_across_the_power_stations_door()`). The case is real in the first
-## plan: some street was handed a fallen tree and some seal covered an end cell, and some street is left
-## unsealed in the second.
+## plan: some street was handed a fallen tree and some seal covered an end cell.
 func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRunner) -> void:
 	var fallen_streets := 0
 	var covered_without := 0
-	var unsealed := 0
 	var sealed := 0
 	for map in _maps:
 		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
@@ -208,9 +206,8 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 				if _covers(map, before, both.tiles):
 					covered_without += 1
 				if after.is_empty():
-					unsealed += 1
-					t.check(TutorialRoute.is_a_precinct(map, segment) or lined.has(segment.key()),
-							"%s: a street left unsealed is a pedestrian street, offered no narrow picture, or one whose trees stand on the narrow pictures' sites" % where)
+					t.check(lined.has(segment.key()),
+							"%s: a street left unsealed is one whose trees stand on the narrow pictures' sites" % where)
 					continue
 				t.check(not _covers(map, after, both.tiles),
 						"%s: told the walk, no body of its seal (%s) covers an end cell" % [where, _ids_of(after)])
@@ -221,7 +218,6 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 	t.check(sealed > 0, "there were sealed streets to ask (%d)" % sealed)
 	t.check(fallen_streets > 0, "the case is real: some street was handed a fallen tree (%d)" % fallen_streets)
 	t.check(covered_without > 0, "and without the walk some seal covers an end cell (%d)" % covered_without)
-	t.check(unsealed > 0, "and some pedestrian street has no picture that clears both end cells (%d)" % unsealed)
 
 ## The first day from day 2 of each set of pictures the run offers a street (`SealPlanner.offers()`, on
 ## a pedestrian street or not, lined with trees or not): which pictures a street may take is all a day
@@ -329,7 +325,8 @@ const _END_CELL_DAYS: Array[int] = [1, 2]
 
 ## **A pedestrian street beside an end cell still carries its seal, clear of the end cell, where no site
 ## clears the whole walk.** The drawn city's precinct street `(1, 11, 0)` holds the end cell of a route
-## at its west end and, at its east end, the junction box the route runs through. On a day that offers
+## at its east end and, at its west end, the junction box the route runs through and the first cell of the street, which it
+## runs through too. On a day that offers
 ## it only the burst main and the works fence, the same picture at the street's middle covers the end
 ## cell and no site clears the whole walk, so the seal stands where it clears the end cell alone, its
 ## own bodies reaching a cell the walk carries (the box at the street's other end). Asked on streets of
@@ -339,8 +336,9 @@ func _test_a_pedestrian_street_beside_an_end_cell_keeps_its_seal_clear_of_it(t: 
 			Vector2i(-1, -1), [], Vector2i.ONE, [], Lattices.square_tiles())
 	var rows := Shipped.square_tile_rows()
 	var street := map.street_network().by_key(Vector3i(1, 11, 0))
-	var walk := _end_cell_of(map, street, false)
-	for tile in map.rect_tiles(map.lattice().box_rect(street.b)):
+	var walk := _end_cell_of(map, street, true)
+	walk.carried.merge(_end_cell_of(map, street, false).tiles)
+	for tile in map.rect_tiles(map.lattice().box_rect(street.a)):
 		walk.carried[tile] = true
 	var ends := walk.end_tiles()
 	for day in _END_CELL_DAYS:

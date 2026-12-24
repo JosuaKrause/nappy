@@ -124,6 +124,10 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 		if filling != null:
 			for picture in filling.pictures():
 				pages[picture] = SidewalkFilling.PAGE
+		if StreetLoop.drawn_as(look) != null:
+			# Each of its loops is a page of its own, named for it.
+			for picture in StreetLoop.drawn_as(look).pictures():
+				pages[picture] = StringName("%s_%s" % [looks[look], picture.get_file().left(-3)])
 		if look == EventDef.Look.ROADWORKS:
 			for runs_up: bool in [false, true]:
 				for worker in SiteCrew.at(runs_up):
@@ -166,6 +170,8 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 			pages.append(standing.page())
 		if SidewalkFilling.drawn_as(def.picture()) != null:
 			pages.append(SidewalkFilling.PAGE)
+		if StreetLoop.drawn_as(def.picture()) != null:
+			pages.append(StringName(def.id() + "_across"))
 		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"
 				% [def.id(), icon.get_file(), pages])
 	t.check(checked > 0, "some row offered a badge silhouette to check (%d)" % checked)
