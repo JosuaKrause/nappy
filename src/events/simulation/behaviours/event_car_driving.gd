@@ -158,7 +158,7 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, cours
 	if row.drives_at_its_real_size() and route != null:
 		_berth = EventCarBerth.new()
 		route.keep_over_by(_berth)
-		if map.has_street_lattice() and LongTurn.is_for(row.vehicle_ground(), map.lattice()):
+		if map.has_street_lattice() and LongTurn.is_for(row.vehicle_ground()):
 			_is_long = true
 			route.pull_its_back_by(TrailingBack.new(map.lattice().ground_rule().drawn()))
 

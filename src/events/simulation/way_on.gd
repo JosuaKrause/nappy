@@ -498,7 +498,7 @@ static func through(map: CityMap, at: Vector2, way: Vector2i, box: Vector2i,
 	var joins := CrowdLanes.road_lane(out_street, turning)
 	var lane := CrowdLanes.lane_centre(out_street, box.x if out_vertical else box.y, joins)
 	var direction := float(way.x + way.y)
-	if LongTurn.is_for(ground, lattice):
+	if LongTurn.is_for(ground):
 		var over := turning != lattice.streets(vertical).lane(CrowdLanes.road_lane(lattice.streets(vertical), direction)).curb_side()
 		return _round_a_long_turn(at, way, out, LongTurn.new(lattice.ground_rule().drawn(), vertical, direction,
 				at.x if vertical else at.y, lane, turning, over),

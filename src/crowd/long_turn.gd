@@ -15,6 +15,9 @@ extends RefCounted
 ## looks for them and `tests/test_long_turn.gd` holds that they keep it on the road. A shorter one that rolls on wheels as far
 ## behind its middle covers less ground on the same way, so it needs none of its own.
 
+## The length on the ground, in px, past which a vehicle turns so: the width of the narrower road of the game's streets, the
+## one running up the screen. Its circles are laid for those streets.
+const LONGER_THAN := 128.0
 ## How far behind its middle a long vehicle's back wheels roll, in px of ground.
 const BACK := 30.0
 ## How far on, and round by how much at the most, one place of the way is from the next, in px of ground and in radians.
@@ -32,12 +35,9 @@ const _ROUND: Dictionary[Vector2i, Array] = {
 
 var _points := PackedVector2Array()
 
-## Whether `vehicle` is one of them on the streets of `lattice`: longer than their narrower road is wide.
-static func is_for(vehicle: VehicleFootprint, lattice: StreetLattice) -> bool:
-	var ground := lattice.ground_rule().drawn()
-	var narrower := minf(ground.length_of_seen(false, lattice.streets(true).road_px()),
-			ground.length_of_seen(true, lattice.streets(false).road_px()))
-	return vehicle.on_the_ground().x > narrower
+## Whether `vehicle` is one of them.
+static func is_for(vehicle: VehicleFootprint) -> bool:
+	return vehicle.on_the_ground().x > LONGER_THAN
 
 ## The turn out of a street running up the screen where `vertical`, or across it, driven along it by `direction` on the line
 ## `cross` px across the map, into the lane whose line is at `joins` along that street, off it by `turning` (+1 or -1), on the
