@@ -8,4 +8,4 @@ To see it yourself, play from the second day. To meet him every few seconds, `to
 
 **When you turn away from his mark, does he come where you expect him, riding past on the street you left?**
 
-**Once you are round the corner, is it fine that his mark stays up until you have seen him or he has ridden his street to the end?** Mostly you see him ride past. About once in thirty turns you never see him, and then the mark points back at that street for up to seven seconds in all. The other choice is to take the mark down once he has ridden past where you turned off, which lets a mark go out with nobody seen.
+**Once you are round the corner, is it fine that his mark stays up until you have seen him or he has ridden his street to the end?** Mostly you see him ride past. About once in twenty turns you never see him, and then the mark points back at that street for up to seven seconds in all. The other choice is to take the mark down once he has ridden past where you turned off, which lets a mark go out with nobody seen.

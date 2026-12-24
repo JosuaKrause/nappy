@@ -10,7 +10,7 @@ over 4.6 ms after the day's first second, so what is left is the poster crew's s
 - **What is left of the ask that sends the cyclist, once a second while he waits and once to send him.** It asks one line down her street
   (`PendingWarning.down_her_line()`) and, on a day with region doors, the doors along it
   (`EventDirector._passes_the_doors_while_its_badge_is_up()`), and no longer every spot she could stand on (the record
-  misty-koala-teal-wombat). Headless on a busy desktop a whole ask is 0.6 ms at the median, 1.1 at p95 and 16 at the most of 4000
+  misty-koala-teal-wombat). Headless on a busy desktop a whole ask is 0.6 ms at the median, 1.2 at p95 and 16 at the most of 4000
   (`MISTY_KOALA_MODE=bikes tests/probes/misty_koala_chases_held.gd`). No windowed frame of it is taken: the windowed walks whose ticks sent
   him were day 11 seed 67 tick 703 and day 14 seed 4242 tick 1153 (`docs/evidence/merry-walrus-cyclist-send-2026-12-02/`), and he may now be sent
   at another tick. Whether anything is left to cut is what a windowed walk says.
