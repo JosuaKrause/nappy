@@ -37,7 +37,7 @@ static func round_the_next_crossing(map: CityMap, stop: Vector2, travel: Vector2
 	var far := Vector2(edge if along_it.x > 0.0 else size.x - edge, line) if vertical \
 			else Vector2(line, edge if along_it.y > 0.0 else size.y - edge)
 	var road := WayOn.through(map, far, Vector2i(along_it), Vector2i(corridor, up) if vertical else Vector2i(up, corridor),
-			Vector2i(travel))
+			Vector2i(travel), VehicleFootprint.of(VehicleFootprint.EVENTS_VEHICLE_TURNING))
 	if road.is_empty():
 		return null
 	var out := road[road.size() - 1]

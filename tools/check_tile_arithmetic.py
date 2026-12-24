@@ -127,7 +127,6 @@ ALLOWED: dict[tuple[str, str, str], str] = {
     ("src/events/simulation/event_director.gd", "_round_the_corner_toward", "multiply"): ALONG_A_STREET,
     ("src/events/simulation/event_director.gd", "_past_her_through_the_next_box", "multiply"): ALONG_A_STREET,
     ("src/events/simulation/pending_warning.gd", "route_down_her_line", "multiply"): ALONG_A_STREET,
-    ("src/events/simulation/walk_siting.gd", "_could_be_in_her_view", "multiply"): ALONG_A_STREET,
     ("src/events/simulation/way_on.gd", "SWERVE", "alias"): ALONG_A_STREET,
     ("src/player/hints/her_way.gd", "LOOK_PX", "multiply"): ALONG_A_STREET,
     ("src/resistance/resistance_director.gd", "task_guard_farthest", "multiply"): ALONG_A_STREET,

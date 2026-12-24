@@ -55,7 +55,7 @@
       {"tick":321,"subject":"row:cat_dash","condition":"appeared"},
       {"tick":347,"subject":"row:robber_giving_chase","condition":"pursuing"},
       {"tick":362,"subject":"row:robber_giving_chase","condition":"near_player","distance":250},
-      {"tick":218,"subject":"player","condition":"crowd","walkers":2}
+      {"subject":"player","condition":"crowd","walkers":2}
     ]
   },
   "draft": {"include":[[142,46]]},

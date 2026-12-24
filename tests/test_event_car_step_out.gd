@@ -85,7 +85,7 @@ func _she_steps_out(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, 
 			EventSurroundings.new().reading(Shipped.rows()).on(map).hearing(where).stopping_at(null))
 	t.add_child(car)
 	car.set_process(false)
-	var touch := VehicleTouch.new(VehicleFootprint.drawn_at(row.ground_shape()))
+	var touch := VehicleTouch.new(row.vehicle_ground())
 	# From its nose at the junction's edge to it well past her, by how far this row drives.
 	var after := -1
 	var steps_at := lerpf(70.0, 330.0, fposmod(case * 0.618, 1.0))

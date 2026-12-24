@@ -167,6 +167,11 @@ func _test_the_raid_waits_at_her_building_with_the_doorstep_open(t: TestRunner, 
 			patrols += 1
 			t.check(instance.ground_shape() != null, "the patrol car keeps its shape")
 			t.check(instance.is_on_a_call(), "and it is on a call as it paces before her door")
+			var road := lattice.across()
+			var on := road.into_px(instance.global_position.y)
+			var half := instance.row().vehicle_ground().half_width(false)
+			t.check(road.lane(CrowdLanes.road_lane(road, -1.0)).line() == on, "on the line of its lane (%.1f px into the street, %.1f)" % [on, road.lane(CrowdLanes.road_lane(road, -1.0)).line()])
+			t.check(on - half > road.sidewalk_px(), "and with its side off her sidewalk (%.1f px)" % (on - half - road.sidewalk_px()))
 	t.check(vans == 2 and patrols == 1, "two vans and a patrol at her building (%d, %d)"
 			% [vans, patrols])
 	for instance in raid:
@@ -242,7 +247,9 @@ func _test_the_raid_waits_for_each_van_to_be_out_of_her_view(t: TestRunner) -> v
 		var happenings := _raid_happenings(map, events, siting)
 		var van_at := map.tile_to_world(
 				Vector2i(door_tile.x + side * ResistanceHappenings.RAID_VAN_OFFSET_TILES, far_side))
-		view.look(Rect2(van_at + van_box.position, van_box.size), null)
+		# The van's middle alone: its end lies beside the car at the end of its beat.
+		view.look(Rect2(van_at + Vector2(van_box.get_center().x - 8.0, van_box.position.y),
+				Vector2(16.0, van_box.size.y)), null)
 		var beat_in_view := false
 		for end: int in [-1, 1]:
 			var beat_end := map.tile_to_world(Vector2i(

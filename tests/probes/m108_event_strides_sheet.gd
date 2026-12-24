@@ -22,7 +22,7 @@ const VIEWS: Array[String] = ["front", "back", "side", "front_diagonal", "back_d
 ## Families whose "side" view is its own named file (`<family>_side.svg`), matching the humanoid
 ## and café/busker convention already live in `EventInstance`.
 const NAMED_SIDE_FAMILIES: Array[String] = [
-	"person", "yeller", "protester", "leaf_blower",
+	"person", "protester",
 	"chatting_mother_walking", "cafe_sitter", "busker",
 ]
 ## Families whose side view is the older unsuffixed source (`<family>.svg`), matching every

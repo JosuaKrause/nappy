@@ -2564,7 +2564,7 @@ power station's: its facade is drawn whole whatever its condition says, and its 
 has no wall at all (`RowGround.tiles_for()` refuses that front to a row that burns). And not first on
 a street with too little road for the engine it calls, which stays on a road all the way
 (`RoadsToAFront.is_short_of_road()`): a pedestrian street, or a stretch a precinct's paving cuts off
-at one end with less than `RoadsToAFront.ROOM` (1024px) of road at the other. Such a front burns only
+at one end with less than `RoadsToAFront.ROOM` (1157px) of road at the other. Such a front burns only
 where a look at her way offers the fire no other within a block of it, and only where a road ends in
 reach of it.
 
@@ -2684,22 +2684,31 @@ is loud, and the reason a park is quiet.
   drives, strikes and honks as every car does, and is decided afresh each time the traffic
   brings a car in ("The taxi" in GRAPHICS.md).
 - **Nobody who stands is a statue** (inbox #2418 in speckled-marmot). A walker stands while they let her
-  or an event's figure by, while something holds their way, in the line at a checkpoint hut and at the main road's
-  curb while its light for people on foot is red (below); standing, they breathe, shift their weight and turn their head
+  or an event's figure by, while something holds their way, in the line at a checkpoint hut and at a
+  curb while they let a car by or the main road's light for people on foot is red (below); standing, they breathe, shift their weight and turn their head
   by waits of their own (`StandingMotion`), which nothing in play sets off.
 - **Some of the crowd wait at the main road's red light** (inbox #2693 in azure-sparrow), so that she learns from
   them that it is red. Who does is a walker's nature, read off its seed (`Tuning.CROWD_WAITS_AT_RED`): they
   stand at the curb facing the road and go when it turns green, at every red. **The others go over on red when no car
-  would hit them** (`GapInTheTraffic`): one is over the road before a car that comes could be at the crosswalk, or lets it
-  by first, and stands at the curb until then. It asks where each car is, how fast it goes, how near its leader is and
-  whether it turns, once, before the first step, for the line he stands on and his pace; so he keeps both until he is
-  over, and goes round nobody on the road. **Who stands has a place** (`CurbPlaces`): one in each lane of the sidewalk at the curb, one
+  would hit them**: one is over the road before a car that comes could be at the crosswalk, or lets it
+  by first, and stands at the curb until then.
+- **Nobody of the crowd is driven through at a crosswalk** (inbox #2752 in calm-gecko): its cars and its people look at each other.
+  **Where no light decides, whoever is on foot goes first.** He looks before the first step onto any road (`GapInTheTraffic`):
+  a car that can still stop calmly before the junction holds him up as little as one that stands there, since it stops for
+  whoever is on the road (`PeopleOnTheRoad`), so the ones at a curb go over together; one that comes too fast for that he lets
+  by. **A car that has stood `CarStrategy.STANDS_FOR_PEOPLE` (4 s) has its turn**: whoever comes to the curb after it
+  lets it go, and it goes before the cars that cross its way. So neither stands for good. A car waits only for who is on the
+  road, never for who stands at a curb, and he only for a car, so the two never wait for each other. Beside the main road the
+  light says whose turn it is for the side street's crosswalks too: on its cars' green people go in a gap. With somebody on the
+  road there no car is put down in that junction.
+- **He keeps his line and his pace from the first step until he is over**, and goes round nobody on the road, since the gap was
+  looked for with both. **Who stands has a place** (`CurbPlaces`): one in each lane of the sidewalk at the curb, one
   behind each of them, and any more behind the corner, so the middle of the sidewalk stays free toward the crosswalk.
-  Along the main road those at the corner stand between the lines its sidewalk is walked on, halfway from its curb lane to its middle and from its
+  Those at the corner stand between the lines the crossed street's own sidewalk is walked on, halfway from its curb lane to its middle and from its
   middle to its wall lane, so whoever walks along it passes them in his lane and she passes them down its middle. For her, along
-  the main road, they stand clear of her line, a step back from the curb or nearer it, and
-  come back to their places; for her on her way to the curb they step to the side; never onto the road. With the lights dark nobody waits, and
-  the cars ask nothing of who stands at a curb, as they ask nothing of any walker.
+  that street, they stand clear of her line, a step back from the curb or nearer it, and
+  come back to their places; for her on her way to the curb they step to the side; never onto the road. With the lights dark nobody waits for one, and
+  over the main road they go in a gap, its cars having the right there as they have it against her; after 5 s of standing they are let over.
 - **Density is per corridor, not uniform.** Each corridor has a busyness seeded from the
   *city*, so the busy streets are the same streets every morning and learning the quiet ones
   is worth something. The arterial is much the busiest, and it is the same arterial the
