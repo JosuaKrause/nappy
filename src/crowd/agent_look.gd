@@ -75,6 +75,11 @@ func flipped() -> bool:
 func picture(_moving: Vector2) -> Vector3i:
 	return Vector3i(view, 1 if flipped() else 0, 0)
 
+## Keeps what `picture()` goes by, for an agent off the screen on this tick: the picture it comes back with is the one it
+## would have had if somebody had looked all the time.
+func goes_unseen(moving: Vector2) -> void:
+	picture(moving)
+
 ## The continuous half of the redraw key. Zero when nothing the look draws reads the live heading.
 func heading_key() -> Vector2i:
 	return Vector2i.ZERO

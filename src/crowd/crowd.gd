@@ -155,12 +155,14 @@ func sources() -> CrowdSources:
 ## `_agents`' cars and its walkers, each in `_agents`' own order, sorted by `_sort_by_kind()` at
 ## the top of `_resolve_the_queues()` — the first thing every frame's traffic pass does — and read by
 ## everything after it in the same frame that is about one kind only: the queue, the turns, the
-## junctions, the gates and the doors. **Rebuilt rather than kept**, because suites add and remove agents through `_agents` and
-## `agents()` directly, and a list kept beside it would leave such an agent out of the traffic with
-## nothing to say so; the sort costs one pass, where each of those loops walking the whole crowd
-## and skipping the other kind cost one pass each.
+## junctions, the gates and the doors. **Sorted again when `_agents` is not who they were sorted from, rather than only when
+## told**, because suites add and remove agents through `_agents` and `agents()` directly, and a list that waits to be told
+## would leave such an agent out of the traffic with nothing to say so. **The crowd itself takes a body out through
+## `_take_out_of_the_lists()` alone**, which forgets the sort too. A body's kind is taken before it joins the crowd.
 var _cars: Array[CrowdAgent] = []
 var _walkers: Array[CrowdAgent] = []
+## Everybody `_cars` and `_walkers` were last sorted from; nobody once a body has been taken out of them.
+var _sorted_from: Array[CrowdAgent] = []
 ## Whether new cars are held (`hold_new_cars()`), shared with every agent this crowd makes.
 var _entry_hold := CarEntryHold.new()
 ## The cars parked while new cars were held: out of the simulation and out of the tree, so not
@@ -629,6 +631,7 @@ func clear() -> void:
 	_agents.clear()
 	_cars.clear()
 	_walkers.clear()
+	_sorted_from.clear()
 	_shot_cars.clear()
 	_shot_suits = Callable()
 	_shot_aim = Callable()
@@ -936,10 +939,13 @@ func _resolve_the_queues() -> Dictionary:
 			queue[i].lane().follow_at_a_gap(gap, queue[i + 1].speed())
 	return lanes
 
-## Fills `_cars` and `_walkers` from `_agents` — see `_cars` for why once a frame rather than once a
-## day. Walked in `_agents`' order, so every loop over one of them meets its agents in the order the
-## loop over `_agents` it replaces did, and a frame decided in that order decides the same way.
+## Fills `_cars` and `_walkers` from `_agents` on a tick that finds somebody come or gone — see `_cars`. Walked in
+## `_agents`' order, so every loop over one of them meets its agents in the order the loop over `_agents` it replaces did,
+## and a frame decided in that order decides the same way.
 func _sort_by_kind() -> void:
+	if _agents == _sorted_from:
+		return
+	_sorted_from.assign(_agents)
 	_cars.clear()
 	_walkers.clear()
 	for agent in _agents:
@@ -1857,8 +1863,7 @@ func let_go_of_the_shot_walkers() -> void:
 		return a.position.distance_squared_to(_field.centre_point()) \
 				> b.position.distance_squared_to(_field.centre_point()))
 	for agent: CrowdAgent in unseen.slice(0, maxi(over, 0)):
-		_agents.erase(agent)
-		_walkers.erase(agent)
+		_take_out_of_the_lists(agent)
 		# What it holds is given back: a hut, a place at a curb.
 		agent.lane().strategy().on_recycled()
 		agent.get_parent().remove_child(agent)
@@ -1970,11 +1975,19 @@ func _emptiest_lead(in_view: Array[int]) -> float:
 			emptiest.append(SHOT_CAR_LEADS[i])
 	return emptiest[_shot_rng.randi_range(0, emptiest.size() - 1)]
 
+## **The one way a single body leaves the crowd's lists**: `_agents`, the one of `_cars` and `_walkers` that holds it,
+## and what those two were sorted from. A car parked at the end of `_agents` and let in again on the next tick leaves
+## `_agents` reading as it did, so without that the sort would be left out and the car with it.
+func _take_out_of_the_lists(agent: CrowdAgent) -> void:
+	_agents.erase(agent)
+	_cars.erase(agent)
+	_walkers.erase(agent)
+	_sorted_from.clear()
+
 ## Takes a car out of the crowd's lists, and out of the one the walkers' look at the traffic keeps from an earlier tick: it is
 ## no hindrance to anybody from here on, and it may be freed.
 func _take_off_the_streets(car: CrowdAgent) -> void:
-	_agents.erase(car)
-	_cars.erase(car)
+	_take_out_of_the_lists(car)
 	if _gap:
 		_gap.empty()
 
