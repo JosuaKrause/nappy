@@ -33,6 +33,10 @@ const CAMERA_LOOK_AHEAD_EASE := 3.0
 ## without it. Half of it is there 0.9s after she turns, nine tenths after 2.3s.
 const CAMERA_UP_REACH_EASE := CAMERA_LOOK_AHEAD_EASE * 0.4
 
+## How fast she must be going, as a share of her walk, for the growing lead (`LeadGrowth`) to read it as going
+## a way at all. Low enough for her walk straight up the screen, which is seen to be slower.
+const GOING_AT := 0.3
+
 ## `_update_view()` selects one of eight upright projections, indexed clockwise from east. Each
 ## 22.5° boundary has a five-degree hold so float noise cannot chatter the artwork while the
 ## physical facing remains continuous — `EightDirection.SECTOR_DEGREES` and
@@ -824,6 +828,7 @@ func focus_camera_on(point: Vector2) -> void:
 	_camera.top_level = true
 	_camera.offset = Vector2.ZERO
 	_up_reach_now = 0.0
+	_growth.reset()
 	_shaken_by = Vector2.ZERO
 	_camera.global_position = drawn_from
 	# Stops a one-tick slide from the old place: `top_level` just changed how this position is
@@ -1080,17 +1085,25 @@ func _update_camera(delta: float) -> void:
 	# The further reach up the screen is eased once by itself before the follow takes it, so it
 	# starts from rest at a turn and the view starts no faster than without it.
 	_up_reach_now = lerpf(_up_reach_now, _up_reach(), clampf(delta * CAMERA_UP_REACH_EASE, 0.0, 1.0))
-	var target := _lead() + Vector2(0.0, -_up_reach_now)
+	_growth.step(velocity.normalized() if velocity.length() > Tuning.WALK_SPEED * GOING_AT \
+			else Vector2.ZERO, delta)
+	var target := _lead() + Vector2(0.0, -_up_reach_now) + _growth.offset()
 	_camera.offset = (_camera.offset - _shaken_by).lerp(target, share) + shake
 	_shaken_by = shake
 
 ## **Where her walking follow's look-ahead comes to rest, facing `facing`** (unit): `Tuning.CAMERA_LOOK_AHEAD`
 ## px ahead of her, squashed on the screen's up-down axis as the ground is, and `up` px more straight
-## up the screen as far as she faces that way (`_share_up()`). What anything that has to know where her
-## view can be asks.
+## up the screen as far as she faces that way (`_share_up()`): what she has from her first steps, and keeps
+## while she stands. The part that grows as she goes on is `longest_lead_for()`'s.
 static func lead_for(facing: Vector2, up := Tuning.CAMERA_LOOK_AHEAD_UP) -> Vector2:
 	return Vector2(facing.x, facing.y * OBLIQUE_Y) * Tuning.CAMERA_LOOK_AHEAD \
 			+ Vector2(0.0, -up * _share_up(facing))
+
+## **The furthest her view leads her going `way`** (unit), once the part that grows is whole at the longest
+## reach a run may ask for: `lead_for()` and `LeadGrowth.furthest_for()`. What has to hold wherever her view can
+## come to asks this one.
+static func longest_lead_for(way: Vector2) -> Vector2:
+	return lead_for(way) + LeadGrowth.furthest_for(way)
 
 ## How much of the further reach up the screen a way of facing takes: 1 straight up, none across or
 ## down, and the square between them, so it comes in smoothly from a walk across and a walk at a
@@ -1111,6 +1124,16 @@ func _up_reach() -> float:
 
 ## The part of the further reach up the screen eased in so far, in px.
 var _up_reach_now := 0.0
+
+## The lead that grows the longer she keeps going one way; none until `use_lead_growth()`.
+var _growth := LeadGrowth.new()
+
+## **Leads her further the longer she keeps going one way**, on top of the rest of the lead: by up to
+## `reach.x` px across the screen and `reach.y` down it, and up it by as much less as `Tuning` has up less
+## than down. `main` hands the run's answer (`RunConfig.lead_growth()`).
+func use_lead_growth(reach: Vector2) -> void:
+	_growth = LeadGrowth.new(reach.x, reach.y,
+			reach.y * Tuning.CAMERA_LEAD_GROWS_UP / Tuning.CAMERA_LEAD_GROWS_DOWN)
 
 ## **Shakes her view a little for an explosion landing `share` of its full strength on her** (0
 ## to 1; `ViewShake`): eased, small, and on the walking follow only, so a focus on a hut is never
@@ -1151,6 +1174,7 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	_shake = ViewShake.new()
 	_shaken_by = Vector2.ZERO
 	_up_reach_now = 0.0
+	_growth.reset()
 	if _camera:
 		_camera.top_level = false
 		_camera.position = Vector2.ZERO

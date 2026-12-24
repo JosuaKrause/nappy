@@ -777,6 +777,17 @@ const CAMERA_LOOK_AHEAD := 46.0
 ## are whole in the picture equally far off (*inbox #2688 in azure-sparrow, the player: "up or down
 ## shouldn't really matter, no?"*). Turned part of the way up, the share is `Stroller._share_up()`'s.
 const CAMERA_LOOK_AHEAD_UP := 42.0
+## **How much further still the camera leads her the longer she keeps going one way** (`LeadGrowth`), in
+## px, whole after `LeadGrowth.WHOLE_AFTER`: across the screen, down it and up it *(inbox #2728 in
+## silver-bunny, the player: "in general we can let the camera smoothly move so she can see more ahead of
+## her"; inbox #2741: "80px looks good vertically. can be proportionally more horizontally")*. Down and up are
+## what the player saw as the 80 px clip. `--lead-grows` asks for another reach across and down.
+const CAMERA_LEAD_GROWS_ACROSS := 110.0
+const CAMERA_LEAD_GROWS_DOWN := 45.0
+const CAMERA_LEAD_GROWS_UP := 33.0
+## The furthest across `--lead-grows` may ask for: every distance that keeps a thing from appearing or going in
+## her view is worked from it, so each holds, and is the same, at whichever reach a run is played.
+const CAMERA_LEAD_GROWS_ACROSS_MOST := 140.0
 ## The widest the view swings, in world px on either axis, for an explosion at full strength where she
 ## stands (`ViewShake`): two screen pixels at zoom 2 for every one here. A first number, shown to the
 ## player before it ships.
@@ -788,15 +799,15 @@ const OUT_OF_SIGHT_SPARE := 10.0
 ## Far enough from the player that nothing there can be seen, which is what *nothing vanishes while
 ## you are looking at it* is measured against: `OUT_OF_SIGHT_SPARE` past the furthest corner the view
 ## reaches from her. That corner is the view's own half extents (640x360 of world, the camera at zoom 2
-## over a 1280x720 viewport) with the lead across in full while the further reach up is still in, as
-## after turning aside from a walk up, and an explosion's shake on both axes.
+## over a 1280x720 viewport) with the lead across in full, the furthest it may grow to included, while the
+## further reach up is still in, as after turning aside from a walk up, and an explosion's shake on both axes.
 ##
 ## Not to be confused with `EVENT_STREAM_RADIUS`, which is deliberately about twice this: an
 ## event is put in the world *long* before it can be seen, so that nothing is ever watched into
 ## existence. This is the other end of the same rule — nothing is watched out of existence either.
 const OUT_OF_SIGHT := sqrt(
-		(VIEW_HALF_EXTENT.x + CAMERA_LOOK_AHEAD + VIEW_SHAKE_PX)
-		* (VIEW_HALF_EXTENT.x + CAMERA_LOOK_AHEAD + VIEW_SHAKE_PX)
+		(VIEW_HALF_EXTENT.x + CAMERA_LOOK_AHEAD + CAMERA_LEAD_GROWS_ACROSS_MOST + VIEW_SHAKE_PX)
+		* (VIEW_HALF_EXTENT.x + CAMERA_LOOK_AHEAD + CAMERA_LEAD_GROWS_ACROSS_MOST + VIEW_SHAKE_PX)
 		+ (VIEW_HALF_EXTENT.y + CAMERA_LOOK_AHEAD_UP + VIEW_SHAKE_PX)
 		* (VIEW_HALF_EXTENT.y + CAMERA_LOOK_AHEAD_UP + VIEW_SHAKE_PX)) + OUT_OF_SIGHT_SPARE
 
