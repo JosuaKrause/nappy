@@ -383,6 +383,7 @@ func _press_key() -> InputEventKey:
 	key.pressed = true
 	return key
 
+## **A press cuts the way back short and she still comes out of her door**; a second one starts play.
 func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner) -> void:
 	var hers := _her_camera(t, Vector2(900.0, 900.0))
 	var her_view := hers.get_screen_center_position()
@@ -398,9 +399,14 @@ func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner)
 	held.echo = true
 	t.get_viewport().push_input(held)
 	t.check(ended.is_empty() and door.times_begun() == 0, "a held key's echo is not a skip")
+	var cuts: Array[Vector2] = []
+	shot.cut_short.connect(func() -> void: cuts.append(shot.camera().get_screen_center_position()))
 	t.get_viewport().push_input(_press_key())
-	t.check(ended == [true] and not shot.is_running() and not shot.has_arrived(),
-			"a press mid-way opens her door and ends it at once, short of its way, her door begun as she steps out")
+	t.check(cuts == [her_view] and door.times_begun() == 1 and door.is_holding() and ended.is_empty() and shot.is_running(),
+			"a press mid-way cuts the view to where it ends and opens her door, and the shot holds on it (%s)" % [cuts])
+	t.get_viewport().push_input(_press_key())
+	t.check(ended == [true] and not shot.is_running() and cuts.size() == 1,
+			"and a second, with the view on her door, ends it at once")
 	await t.get_tree().process_frame
 	t.check(t.get_viewport().get_camera_2d() == hers and hers.get_screen_center_position() == her_view,
 			"and her camera has the view back, as it stood")

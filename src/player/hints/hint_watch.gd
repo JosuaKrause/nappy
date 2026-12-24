@@ -140,6 +140,11 @@ func begin_walk(route: TutorialRoute) -> void:
 	_take_down()
 	_trace.note("plan", "hint shows left: %s" % _shows_left_summary())
 
+## Has every watcher work out now what its first question of the walk needs, the day being planned.
+func get_ready() -> void:
+	for watcher in _watchers:
+		watcher.get_ready()
+
 ## What each watcher's hint has left to show, in the watchers' order: a number of shows for a hint the
 ## ledger limits (`Tuning.HINT_SHOWS_PER_LESSON`), `every time` for one that shows whenever it applies, and
 ## for a hint counted per thing (a row or a case) what is spent so far (`walk_wide spent dog_walker 1`,

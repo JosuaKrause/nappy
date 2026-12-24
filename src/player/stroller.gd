@@ -336,8 +336,9 @@ var _led_heading := Vector2.ZERO
 ## *not led* while her collision mask is away.
 var _led := false
 var _led_speed := 0.0
-## Whether she has taken a step since `reset_at()` put her down: moved from where she stood by her own
-## input or by `lead()`; pressing into a wall turns her and moves her nowhere, so it is none. Her
+## Whether she has taken a step of her own since `reset_at()` put her down: moved from where she stood by her
+## own input; pressing into a wall turns her and moves her nowhere, and `lead()` is the game's walk, so neither is
+## one. Her
 ## view's look-ahead is for where she is going, so it stays at nothing until then.
 var _has_stepped := false
 ## The collision mask she had before `lead()` took it away.
@@ -504,6 +505,51 @@ func stand_aside() -> void:
 	_tick_place.process_mode = Node.PROCESS_MODE_ALWAYS
 	_camera.reset_smoothing()
 
+## The opening in a house's wall she is coming out through, in world px, down to the wall's foot; empty when
+## she is coming out of none.
+var _doorway := Rect2()
+## How dark she is drawn deep inside the house, and at the wall's foot no more.
+const INDOORS := Color(0.3, 0.3, 0.38)
+const _DOORWAY_SHADER := preload("res://assets/shaders/doorway.gdshader")
+
+## The material that hides her behind the wall round a doorway, drawn once before play so that no frame of
+## it compiles the shader.
+static func doorway_material() -> ShaderMaterial:
+	var through := ShaderMaterial.new()
+	through.shader = _DOORWAY_SHADER
+	return through
+
+## **Puts her at `inside`, behind the wall `doorway` is in**, to walk out through it (`DoorStepOut`): until
+## her feet are past the wall's foot she is drawn over the house, but only where the doorway shows
+## her, out of the dark of the hall into the day's light. She is in the picture and not in the world yet:
+## `step_back_in()` is the day's start.
+func come_from_behind(doorway: Rect2, inside: Vector2) -> void:
+	_doorway = doorway
+	global_position = inside
+	var through := doorway_material()
+	through.set_shader_parameter("opening",
+			Vector4(doorway.position.x, doorway.position.y, doorway.end.x, doorway.end.y))
+	material = through
+	_marks.visible = false
+	visible = true
+	_reset_interpolation_if_shown()
+	DrawLayer.draw_on(self, DrawLayer.Layer.WARNING)
+	_come_through_the_doorway()
+
+## Lights her as she comes to the doorway, and draws her like anybody in the street once she is through.
+func _come_through_the_doorway() -> void:
+	if not _doorway.has_area():
+		return
+	if global_position.y <= _doorway.end.y:
+		self_modulate = INDOORS.lerp(Color.WHITE,
+				clampf(inverse_lerp(_doorway.position.y, _doorway.end.y, global_position.y), 0.0, 1.0))
+		return
+	_doorway = Rect2()
+	self_modulate = Color.WHITE
+	material = null
+	_marks.visible = true
+	DrawLayer.draw_on(self, DrawLayer.Layer.ENTITIES)
+
 ## And back in, when the day starts. The camera goes back to being part of the game, so that a real
 ## pause stops the view moving along with everything else.
 func step_back_in() -> void:
@@ -541,9 +587,12 @@ func _physics_process(delta: float) -> void:
 	_cast_shadows()
 	var before_the_slide := global_position
 	move_and_slide()
-	# A step is a move her own steering (or the game's hand on her) made, not a turn against a wall.
-	if input_dir != Vector2.ZERO and not global_position.is_equal_approx(before_the_slide):
+	# A step is a move her own steering made: not a turn against a wall, and not one the game's hand led
+	# her, as out of her door, where the view follows her with no lead to take back as she turns.
+	if input_dir != Vector2.ZERO and not is_led() and not global_position.is_equal_approx(before_the_slide):
 		_has_stepped = true
+
+	_come_through_the_doorway()
 
 	# The deflection is moved separately rather than added to `velocity`, which stays what she
 	# is steering. Folding it in would have made `is_idle()` and `run_excess_ratio()` — the two
@@ -662,7 +711,7 @@ func is_led() -> bool:
 ## past the map's edge into the tunnel or across the bridge (`EscapeWalkIn`). Her body, her gait,
 ## her view and her camera are the ordinary ones; only the steering and the ground are not hers.
 ## Asked every tick the walk goes on; `release()` gives her back. Her collision mask is put away
-## for it and restored there, whatever the heading (a zero one stands her still, led).
+## for it and restored there, whatever the heading; at no speed she stands still at once, led, turning to it.
 func lead(heading: Vector2, speed: float) -> void:
 	if not is_led():
 		_led = true
@@ -670,6 +719,8 @@ func lead(heading: Vector2, speed: float) -> void:
 		collision_mask = 0
 	_led_heading = heading.normalized()
 	_led_speed = speed
+	if speed <= 0.0:
+		velocity = Vector2.ZERO
 
 ## Hands her back to her own input and her own ground after `lead()`, standing still.
 func release() -> void:
@@ -1134,6 +1185,7 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	_facing = look.normalized()
 	_has_stepped = false
 	_shove = Vector2.ZERO
+	_come_through_the_doorway()
 	_detained_for = 0.0
 	_alert = Alert.NONE
 	_alert_left = 0.0

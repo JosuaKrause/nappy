@@ -9,22 +9,23 @@ extends Node
 ## knows nothing of who runs it.
 ##
 ## **Her own camera is not moved, and the shot ends on what it shows.** The shot's camera is a plain
-## `Camera2D` of its own, made current over hers (hers sits on her, dormant), and retired as she steps
-## out (`CameraHandover`), which hands the view back to hers, the way `LossHold` does. It copies hers
+## `Camera2D` of its own, made current over hers (hers rests, dormant, where play begins), and retired once she stands
+## there (`CameraHandover`), which hands the view back to hers, the way `LossHold` does. It copies hers
 ## for the zoom, the turn and the limits, so the phone's rotated presentation reads the same through
 ## it, and its way ends on her camera's own screen centre as it stands when the shot begins, the
 ## limits already applied: the shot's last frame is the first frame hers draws, to the pixel
 ## *(inbox #2078 in dappled-otter: "the camera pan doesn't end exactly on the player. there is a jump
-## when the player spawns.")*. She is put down facing south with her camera on her and no look-ahead
-## (`Stroller.reset_at()`), so that screen centre is where she appears, just below her door, centred
-## *(inbox #2099 in tiny-swan: "the camera should center that position before the player spawns")*.
+## when the player spawns.")*. Hers rests on the spot play begins on, below her door on the sidewalk, with no look-ahead
+## (`DoorStepOut.wait_behind()`): the picture comes to rest with her door in it, and stands still from there
+## while she walks out to its middle and until she takes a step of her own *(inbox #2099 in tiny-swan: "the camera
+## should center that position before the player spawns"; inbox #2742: "and the camera moving a lot from it")*.
 ##
 ## **The door is the shot's last part, and it is `DoorOpening`'s, the sequence every day's door
 ## shares.** When the camera arrives, the door opens (`DoorOpening.begin()`) and the view holds on it,
-## she still hidden, for `DoorOpening.OPEN_SECONDS`; then the view is handed back and `finished` lets
-## her step out, and the door opening shuts the door with the picture after her first, so the door delays
-## no play beyond its open beat. A skip opens the door and hands the view back at once, her camera taking
-## it as it stands, and the door shuts behind her the same way: she has to come out of somewhere.
+## she still inside, while it stands open and she walks out of it; once she stands where play begins, the view is handed
+## back and `finished` lets it begin, on the picture that stood before it. **A press cuts the way back short**
+## (`cut_short`): the view is on her door at once, and she comes out of it as she always does; a press then,
+## with the view on her door, ends the rest of it too, and play begins at once.
 ## **The hand-back is one moment, `_hand_back()`**, so anything that is to
 ## wrap it, a fade for one, wraps that call and nothing else.
 ##
@@ -39,9 +40,12 @@ extends Node
 ## of the city's cars drive the pan.
 ##
 ## Lives under `Main` and keeps running while the tree is paused, as the title does. The day's clock
-## does not run until `finished`: she is handed to the day as she steps out.
+## does not run until `finished`, when she is handed to the day.
 
-## The view is hers again and she steps out of her door: play begins, and the shot has nothing left
+## A press has cut the view from somewhere on the way back to her door: what that picture needs is not there yet.
+signal cut_short
+
+## The view is hers again and she stands where play begins: it does, and the shot has nothing left
 ## to do.
 signal finished
 
@@ -137,7 +141,7 @@ static func _rounded(line: Array[Vector2]) -> Array[Vector2]:
 
 ## Cuts the view from `drawing`, the current camera showing her now, to the first point of `line`
 ## and starts the shot, whose way ends on `drawing`'s own screen centre and whose last part is
-## `door_opening`, which opens and shuts her door and lets her step out (`DoorOpening.stepped_out`
+## `door_opening`, which opens and shuts her door and walks her out (`DoorOpening.stepped_out`
 ## is the hand-back). `whole_in` is the seconds until the shot's picture is whole, the fade in's; the rest
 ## is counted from there.
 func begin(drawing: Camera2D, line: Array[Vector2], door_opening: DoorOpening, whole_in := 0.0) -> void:
@@ -177,7 +181,7 @@ func begin(drawing: Camera2D, line: Array[Vector2], door_opening: DoorOpening, w
 	set_physics_process(true)
 	set_process_unhandled_input(true)
 
-## The shot's camera, current from `begin()` until she steps out; null otherwise. Asked for the
+## The shot's camera, current from `begin()` until play begins; null otherwise. Asked for the
 ## world rect it shows, so the scenery is prepared before the first frame draws.
 func camera() -> Camera2D:
 	return _camera
@@ -186,7 +190,7 @@ func camera() -> Camera2D:
 func focus() -> CameraFocus:
 	return _focus
 
-## Whether the shot is running: begun, and she has not stepped out yet. While it is, the window
+## Whether the shot is running: begun, and play has not. While it is, the window
 ## losing focus opens no pause over it (`Main._pause_on_focus_lost()`).
 func is_running() -> bool:
 	return _stage == Stage.TRAVEL or _stage == Stage.DOOR_OPEN
@@ -196,16 +200,16 @@ func is_running() -> bool:
 func _arrives_at() -> float:
 	return _still_seconds + _reached[_reached.size() - 1] / TRAVEL_SPEED
 
-## Whether the camera stands at her door: a shot skipped before that is cut there from wherever it was.
+## Whether the camera stands at her door.
 func has_arrived() -> bool:
 	return _elapsed >= _arrives_at()
 
-## Seconds left until the hand-back: the rest of the way and the door's open beat while the shot
+## Seconds left until the hand-back: the rest of the way and her door's whole sequence while the shot
 ## runs, 0 once her camera has the view. What the cars' patch shrinks on (`_car_patch()`).
 func _seconds_until_the_hand_over() -> float:
 	match _stage:
 		Stage.TRAVEL:
-			return maxf(_arrives_at() - _elapsed, 0.0) + DoorOpening.OPEN_SECONDS
+			return maxf(_arrives_at() - _elapsed, 0.0) + _door_opening.takes()
 		Stage.DOOR_OPEN:
 			return _door_opening.seconds_until_she_steps_out()
 		_:
@@ -238,7 +242,7 @@ func suits_a_car(at: Vector2, velocity: Vector2, lead: float, picture: Rect2, un
 		return false
 	if not _view_at(seconds).grow(-CAR_VIEW_ROOM).has_point(at + velocity * lead):
 		return false
-	var end := _arrives_at() + DoorOpening.OPEN_SECONDS
+	var end := _arrives_at() + _door_opening.takes()
 	# Its road does not lead to the picture within the time left, whatever it waits at on the way: the
 	# ground it can cover at the fastest a car goes (`Tuning.CAR_SPEED`) does not meet the picture.
 	var ahead := velocity.normalized() * Tuning.CAR_SPEED.y * (end - now)
@@ -285,8 +289,8 @@ func _point_at(distance: float) -> Vector2:
 			return _line[i - 1].lerp(_line[i], (distance - _reached[i - 1]) / length)
 	return _line[_line.size() - 1]
 
-## A tap or a key skips to her stepping out: the door opens, if the camera has not reached it yet,
-## and the view is handed back at once; the press is not passed on to what is under it. The press
+## A tap or a key skips: on the way back, to her door, which opens; there, to play, the view handed
+## back at once. The press is not passed on to what is under it. The press
 ## that dismissed the title is not its skip: the title starts the run two frames after the press and
 ## a key's own press is held (an echo) or handled by then.
 func _unhandled_input(event: InputEvent) -> void:
@@ -296,16 +300,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			or event is InputEventJoypadButton:
 		get_viewport().set_input_as_handled()
 		if _stage == Stage.TRAVEL:
-			_open_the_door()
-		_door_opening.step_out_now()
+			_cut_to_her_door()
+		else:
+			_door_opening.step_out_now()
 
-## The camera has arrived: the door opens and the view holds on it until she steps out.
+## The view is on her door now, wherever on the way it was, and the door opens.
+func _cut_to_her_door() -> void:
+	_elapsed = maxf(_elapsed, _arrives_at())
+	_camera.global_position = _camera_point_at(_elapsed)
+	_camera.reset_physics_interpolation()
+	_camera.force_update_scroll()
+	cut_short.emit()
+	_open_the_door()
+
+## The camera has arrived: the door opens and the view holds on it until she has walked out.
 func _open_the_door() -> void:
 	_stage = Stage.DOOR_OPEN
 	_door_opening.begin()
 
-## **The hand-back**: the view goes back to her camera and she steps out of the open door (the door
-## opening says so, `DoorOpening.stepped_out`), which the door opening shuts after her.
+## **The hand-back**: the view goes to her camera, which shows what the shot's last frame showed, once she
+## stands where play begins (the door opening says so, `DoorOpening.stepped_out`).
 func _hand_back() -> void:
 	set_process_unhandled_input(false)
 	# The focus reads the camera once more, so it keeps where the view ended.

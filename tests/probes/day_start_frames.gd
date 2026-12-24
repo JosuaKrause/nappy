@@ -10,9 +10,10 @@ extends Node
 ##     res://tests/probes/day_start_frames.tscn -- --no-save
 ##
 ## The city is `DAY_START_SEED` (2 when unset), the day `DAY_START_DAY` (1), and the frames kept run from
-## `DAY_START_BEFORE` seconds (2) before she is shown to `DAY_START_AFTER` seconds (4) after. With
+## `DAY_START_BEFORE` seconds (2) before play begins to `DAY_START_AFTER` seconds (4) after. With
 ## `DAY_START_PICTURES` a folder, every kept picture is saved there too: then add `--fixed-fps 60
-## --disable-vsync`, and read no time from that run. A time is read against a second run and the
+## --disable-vsync`, and read no time from that run. `DAY_START_RECORD=1`
+## keeps the per-system frame record (`FrameRecorder`) too. A time is read against a second run and the
 ## machine's load (`tools/machine-quiet.py`).
 
 const MainScript := preload("res://src/main.gd")
@@ -20,7 +21,6 @@ const LAST := 1000000000
 
 ## The callback that runs after every other one of the frame's process step.
 class After extends Node:
-	var probe: Node
 	var at := 0
 
 	func _process(_delta: float) -> void:
@@ -50,6 +50,8 @@ func _ready() -> void:
 	var flags := PackedStringArray(["--no-save", "--no-telemetry", "--seed", _env("SEED", "2"), "--no-focus-pause"])
 	if _env("DAY", "1") != "1":
 		flags.append_array(PackedStringArray(["--day", _env("DAY", "1")]))
+	if _env("RECORD", "") != "":
+		flags.append("--frame-record")
 	_main.configure(RunConfig.parse(flags, "", true))
 	add_child(_main)
 	_after.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -99,7 +101,7 @@ func _on_drawn() -> void:
 		"her_x": _player.global_position.x,
 		"her_y": _player.global_position.y,
 		"she_shows": _player.visible,
-		"hud_shows": layer.visible if layer else false,
+		"hud_shows": (layer.get_node("Root") as Control).modulate.a if layer and layer.visible else 0.0,
 		"shot": shot != null and shot.is_running(),
 	}
 	if not _rows.is_empty():
@@ -109,7 +111,7 @@ func _on_drawn() -> void:
 	var seconds: float = row["seconds"]
 	if _pictures != "":
 		get_viewport().get_texture().get_image().save_jpg("%s/frame-%05d.jpg" % [_pictures, _rows.size()], 0.92)
-	if _player.visible and _shown_at < 0.0 and _player.is_in_group("player"):
+	if _shown_at < 0.0 and _player.is_in_group("player"):
 		_shown_at = seconds
 	if _shown_at >= 0.0 and not _player.is_led():
 		_hold(_player.facing_direction())
@@ -137,5 +139,5 @@ func _write() -> void:
 		file.store_line(",".join(PackedStringArray(row.values().map(func(v: Variant) -> String:
 				return "%.3f" % v if v is float else str(v)))))
 	file.close()
-	print("[DayStart] the longest frame from 0.6 s before she is shown: %.1f ms" % longest)
+	print("[DayStart] the longest frame from 0.6 s before play begins: %.1f ms" % longest)
 	get_tree().quit()

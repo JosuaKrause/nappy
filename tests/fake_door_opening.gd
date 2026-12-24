@@ -22,6 +22,10 @@ func step_out_now() -> void:
 		_in_open_beat = false
 		stepped_out.emit()
 
+## Overrides DoorOpening.takes.
+func takes() -> float:
+	return DoorOpening.OPEN_SECONDS
+
 ## Overrides DoorOpening.is_holding.
 func is_holding() -> bool:
 	return _in_open_beat

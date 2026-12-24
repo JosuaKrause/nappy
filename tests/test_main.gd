@@ -598,7 +598,8 @@ func run(t: TestRunner) -> void:
 ## at her door.** Each process frame starts after the frame's physics, and everything is read then,
 ## at one moment: the current camera, the canvas transform it has set (a camera made current or freed
 ## in the frame's physics sets or hands back the transform there and then) and the door. Each entry
-## is `[camera name, world centre, she is shown, door's picture]`, recorded until `done` answers
+## is `[camera name, world centre, she is through the door, door's picture, where she stands, the way she
+## faces, how much of the HUD shows, ticks run]`, recorded until `done` answers
 ## true and `after` frames more.
 func _drawn_frames(t: TestRunner, main: Node, done: Callable, after: int) -> Array[Array]:
 	var frames: Array[Array] = []
@@ -613,8 +614,10 @@ func _drawn_frames(t: TestRunner, main: Node, done: Callable, after: int) -> Arr
 		var current := viewport.get_camera_2d()
 		var door := HomeDoorReads.door(Boot.city(main))
 		frames.append([String(current.name) if current else "none", centre,
-				Boot.player(main).visible, door.get("picture") if door else &"",
-				Boot.player(main).global_position, Boot.player(main).facing_direction()])
+				Boot.player(main).global_position.y > Boot.city(main).home_door().doorway().end.y,
+				door.get("picture") if door else &"",
+				Boot.player(main).global_position, Boot.player(main).facing_direction(),
+				(Boot.hud(main).get_node("Root") as Control).modulate.a, Engine.get_physics_frames()])
 		if done.call():
 			left -= 1
 	return frames
@@ -645,10 +648,10 @@ func _check_the_game_walks_her_down_and_turns_her(t: TestRunner, main: Node, cit
 ## #2153 in misty-llama: "no, the door opening should happen every day."). Day 3 is started through the
 ## title (a `--day 3` boot), day 4 through the day's end and the summary's continue, the two ways a day
 ## starts at her door when no shot does, and the view each frame draws is read as day 1's is
-## (`_drawn_frames()`): her door stands open with her not yet shown and the view already centred on the
-## spot just below it, she is then shown there facing south with the door still open, and it shuts
-## right after (inbox #2673: "in general doors should close immediately after the person appeared"; the
-## picture-by-picture rule is `tests/test_door_opening.gd`'s). Days from the third on have no walk, so she stays where she appeared.
+## (`_drawn_frames()`): her door stands open with her still inside and the view already centred on the
+## spot just below it, she walks out onto that spot facing south, the view still, and the door shuts
+## right after she is through it (inbox #2673: "in general doors should close immediately after the person appeared"; the
+## picture-by-picture rule is `tests/test_door_opening.gd`'s). Days from the third on begin there.
 func _test_her_door_opens_and_shuts_on_a_day_that_opens_on_no_shot(t: TestRunner) -> void:
 	var seat := Seat.new(t)
 	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE,
@@ -678,7 +681,7 @@ func _check_her_door_opens_and_shuts(t: TestRunner, main: Node, city: City, spot
 	# draws few frames in that time and still runs every tick.
 	var each_tick := func() -> void:
 		var door := HomeDoorReads.door(city)
-		if door and door.get("picture") == City.OPEN_DOOR_TEXTURE and not Boot.player(main).visible:
+		if door and door.get("picture") == City.OPEN_DOOR_TEXTURE:
 			clock.append(Boot.day(main).seconds_left())
 			var agents := crowd.agents()
 			street.append(agents[0].position if not agents.is_empty() else Vector2.ZERO)
@@ -687,11 +690,12 @@ func _check_her_door_opens_and_shuts(t: TestRunner, main: Node, city: City, spot
 			var door := HomeDoorReads.door(city)
 			var picture: Variant = door.get("picture") if door else &""
 			opened[0] = opened[0] or picture == City.OPEN_DOOR_TEXTURE
-			return opened[0] and picture == City.DOOR_TEXTURE, 3)
+			return opened[0] and picture == City.DOOR_TEXTURE \
+					and not (main.get_node("DoorOpening") as DoorOpening).is_holding(), 3)
 	t.get_tree().physics_frame.disconnect(each_tick)
 	var beat := frames.filter(func(frame: Array) -> bool:
 			return frame[3] == City.OPEN_DOOR_TEXTURE and not frame[2])
-	t.check(not beat.is_empty(), "%s: her door stands open with her not yet shown (%d frames)"
+	t.check(not beat.is_empty(), "%s: her door stands open with her still inside (%d frames)"
 			% [start, beat.size()])
 	t.check(beat.all(func(frame: Array) -> bool:
 				return (frame[1] as Vector2).distance_to(spot) < 3.0),
@@ -701,15 +705,26 @@ func _check_her_door_opens_and_shuts(t: TestRunner, main: Node, city: City, spot
 	t.check(street.size() > 3 and street.any(func(at: Vector2) -> bool: return at != street[0]),
 			"%s: and the street moves on behind it (the first crowd agent is not frozen)" % start)
 	var out := frames.filter(func(frame: Array) -> bool: return frame[2])
-	t.check(not out.is_empty() and (out[0][4] as Vector2).distance_to(spot) < 3.0
-			and (out[0][5] as Vector2).is_equal_approx(Vector2.DOWN),
-			"%s: she is shown there facing south" % start)
-	t.check(not out.is_empty() and out[0][3] == City.OPEN_DOOR_TEXTURE,
-			"%s: with the door still open behind her as she appears" % start)
+	t.check(not out.is_empty() and out.all(func(frame: Array) -> bool:
+				return ((frame[5] as Vector2).is_equal_approx(Vector2.DOWN)
+						and (frame[1] as Vector2).distance_to(frames[0][1] as Vector2) < 0.5)),
+			"%s: she comes out facing south, the view still" % start)
+	t.check(_longest_step(frames) < 12.0,
+			"%s: walking the whole way, never put down at once (the longest step %.1f px a tick)" % [start, _longest_step(frames)])
 	t.check(frames.back()[3] == City.DOOR_TEXTURE and frames.back()[2],
 			"%s: and the door has shut behind her" % start)
 	t.check((frames.back()[4] as Vector2).distance_to(spot) < 3.0,
-			"%s: and she has not been walked anywhere (%s)" % [start, frames.back()[4]])
+			"%s: and she stands on that spot (%s)" % [start, frames.back()[4]])
+
+## The furthest she is moved in a tick between two frames of `frames` once she is out of the house: a loaded
+## machine runs several ticks to a frame, so a frame's step is shared among them.
+func _longest_step(frames: Array[Array]) -> float:
+	var longest := 0.0
+	for i in range(1, frames.size()):
+		if frames[i][2]:
+			longest = maxf(longest, (frames[i][4] as Vector2).distance_to(frames[i - 1][4] as Vector2)
+					/ maxf(float((frames[i][7] as int) - (frames[i - 1][7] as int)), 1.0))
+	return longest
 
 ## The index of the first frame no shot camera drew, after one it did; -1 with none.
 func _hand_back_frame(frames: Array[Array]) -> int:
@@ -1594,14 +1609,15 @@ func _squirrels_in(city: City, park: Rect2) -> Array[EventInstance]:
 
 ## **Day 1's opening shot ends on her own view and lets her out of her door** (inbox #2078 and
 ## #2081 in dappled-otter: the view jumped as she appeared; the door is to open, she to appear, and
-## the door to close again; inbox #2673: immediately after she appears). The shot is played to its own end on the suite's seed, faster than real
+## the door to close again; inbox #2673: immediately after she appears; inbox #2742: the
+## picture jumped as play began, she and the HUD appearing with it). The shot is played to its own end on the suite's seed, faster than real
 ## time, and every frame's view is read off the viewport with the camera that drew it
 ## (`_drawn_frames()`): the frame her camera draws first shows what the shot's camera drew last, to
-## the pixel, and it is centred on where she appears, just below her door, no look-ahead ahead of
-## her (inbox #2099 in tiny-swan). Her door stands open while the view holds on it with her not yet
-## shown, she is shown with it open facing south, and it is shut by the time the shot has gone; the game
-## then walks her down onto the sidewalk and turns her to the route's way before play is hers (inbox
-## #2101 in tiny-swan).
+## the pixel, and it is centred on where play begins, on the sidewalk below her door, no look-ahead ahead of
+## her (inbox #2099 in tiny-swan). Her door opens while the view holds on it with her still inside, she walks
+## out of it down onto the sidewalk and turns to the route's way before play is hers (inbox
+## #2101 in tiny-swan), nothing else moving the picture the while, the door is shut behind her, and the HUD
+## comes only after play has begun.
 func _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t: TestRunner) -> void:
 	var seat := Seat.new(t)
 	var booted: Boot.Booted = await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED)], null, false,
@@ -1636,21 +1652,27 @@ func _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t: TestRunner)
 		t.check(first.distance_to(last) < 0.5,
 				"her camera's first frame shows the shot's last, to the pixel (moved by %s)"
 				% (first - last))
-		var door_spot := city.map().stepping_out_position()
+		var door_spot := city.map().doorstep_world_position()
 		t.check(first.distance_to(door_spot) < 3.0,
-				"and that view is centred on where she appears, just below her door (%s, not %s)"
+				"and that view is centred on where play begins, on the sidewalk below her door (%s, not %s)"
 				% [first, door_spot])
 		t.check((frames[at][4] as Vector2).distance_to(door_spot) < 3.0
-				and (frames[at][5] as Vector2).is_equal_approx(Vector2.DOWN),
-				"she appears there, facing south (%s, facing %s)" % [frames[at][4], frames[at][5]])
+				and (frames[at][5] as Vector2).is_equal_approx(city.streets().tutorial_route().facing_from(door_spot)),
+				"she stands there, facing the route's way (%s, facing %s)" % [frames[at][4], frames[at][5]])
 		var beat := frames.slice(0, at).filter(func(frame: Array) -> bool:
 				return frame[3] == City.OPEN_DOOR_TEXTURE)
-		t.check(not beat.is_empty() and beat.all(func(frame: Array) -> bool:
-					return frame[0] == "ShotCamera" and not frame[2]),
-				"her door stands open while the shot's view holds on it, she not yet shown (%d frames)"
-				% beat.size())
-		t.check(frames[at][2] and frames[at][3] == City.OPEN_DOOR_TEXTURE,
-				"she is shown as the view comes back, her door open")
+		t.check(not beat.is_empty() and not beat[0][2] and beat.all(func(frame: Array) -> bool:
+					return frame[0] == "ShotCamera"),
+				"her door opens while the shot's view holds on it, she still inside (%d frames)" % beat.size())
+		# The first picture of the open door can still show the tick the camera arrived on.
+		var out := frames.slice(frames.find(beat[0]) + 2 if not beat.is_empty() else at, at + 1)
+		t.check(out.all(func(frame: Array) -> bool: return (frame[1] as Vector2).distance_to(last) < 0.5),
+				"from there to play nothing moves the picture (%d frames)" % out.size())
+		t.check(_longest_step(out) < 12.0,
+				"and she walks the whole way out, never put down at once (the longest step %.1f px a tick)"
+				% _longest_step(out))
+		t.check(out.all(func(frame: Array) -> bool: return (frame[6] as float) < 0.02),
+				"the HUD does not come with her, nor on play's first frame (%.2f)" % frames[at][6])
 		t.check(frames.back()[3] == City.DOOR_TEXTURE, "and it is shut once the shot has gone")
 		await _check_the_game_walks_her_down_and_turns_her(t, main, city)
 	t.check(city.park_people_within(whole) == people,

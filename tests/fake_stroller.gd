@@ -44,6 +44,20 @@ func _physics_process(_delta: float) -> void:
 func facing_direction() -> Vector2:
 	return _fake_faces if _fake_faces != Vector2.ZERO else super()
 
+## Where her view was last told to rest (`focus_camera_on()`), `Vector2.INF` while it follows her.
+var _fake_view_rests_on := Vector2.INF
+
+func view_rests_on() -> Vector2:
+	return _fake_view_rests_on
+
+## Overrides Stroller.focus_camera_on.
+func focus_camera_on(point: Vector2) -> void:
+	_fake_view_rests_on = point
+
+## Overrides Stroller.release_camera_focus.
+func release_camera_focus() -> void:
+	_fake_view_rests_on = Vector2.INF
+
 ## Overrides Stroller.release.
 func release() -> void:
 	_fake_led = Vector2.ZERO

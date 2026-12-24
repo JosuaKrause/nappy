@@ -270,6 +270,8 @@ var _fronts: CityFronts
 
 ## The sealed/unsealed fact survives unloading; only the Sprite's texture reference is resident.
 class HomeDoor extends Sprite2D:
+	## How much of the opening in the wall the window over the leaf takes, in px, which nobody comes out through.
+	const LIGHT_OVER_IT := 7.0
 	## The city's library, handed before `picture` is first set.
 	var atlas: AtlasLibrary
 	## Its standing with the scenery residency, which the city registers it with (`residence()`).
@@ -299,6 +301,11 @@ class HomeDoor extends Sprite2D:
 	func switch_power(on: bool) -> void:
 		_powered = on
 		_apply_residence(_residence.is_resident())
+
+	## The way through its open leaf, in world px, from under the light over it down to the foot of the wall it is in.
+	func doorway() -> Rect2:
+		var opening: Rect2 = CityKit.her_door(true, false).openings()[0].grow_side(SIDE_TOP, -LIGHT_OVER_IT)
+		return Rect2(global_position + opening.position - Vector2(CityKit.BAY * 0.5, 0.0), opening.size)
 
 	func _shown() -> StringName:
 		return CityKit.her_door(picture in [OPEN_DOOR_TEXTURE, SEALED_OPEN_DOOR_TEXTURE],
