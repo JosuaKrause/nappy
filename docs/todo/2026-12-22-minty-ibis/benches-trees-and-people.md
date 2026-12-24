@@ -2,6 +2,8 @@
 
 **What the player gets:** in a park given one, a fountain that runs, a statue or a round bed stands in the middle, and the first benches stand round it and face it. Flower beds, trash cans and park lamps stand by the paths, and the lamps are lit from dusk.
 
+**The middles, beds, bins and lamps are approved**, shown as pictures: of the large park, "I prefer the right one (with flower beds and lamps, too)"; then "small parks look good, too, honestly all variations can go in", narrowed to "well the small parks only if there is still a reason in the game for them to show up" (inbox #2735 in pebbly-hawk). Read as: today's parks of one block get the middles too, until the entry tiny-finch's sizes come (the orchestrating session's reading, open to correction).
+
 **What it is:** steps 5 to 8 of the rule in [plan.md](plan.md), section 1, as far as they are not built, with what [plan-2.md](plan-2.md), section 1, adds. The benches, the trees and the people stand (`ParkFurniture`, `src/city/park_furniture.gd`, the one owner of what stands in a park; `ParkPeople`); everything here is laid by that owner, in its order. Left to build:
 
 - **The middle.** Which park has a fountain, a statue or a round bed comes from the city's seed ([what-a-park-is-given.md](what-a-park-is-given.md)). The small fountain stands in a small park, the larger one in one of four blocks. The benches round it come first (plan-2, section 1, steps 2 and 7).

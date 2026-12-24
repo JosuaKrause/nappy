@@ -180,17 +180,16 @@ func _draw_loose_dog(canvas: CanvasItem) -> void:
 ## way it is running there**, so a child still coming up to a corner faces the way the leader went
 ## only once it has turned it. **Everything is a function of the ground covered**
 ## (`EventTrail.ground_covered()`), so a pack that has stopped is still, and the same ground draws the
-## same pictures at the same places. **The halo traces the leader alone**, where the field it is
-## charging for stands.
+## same pictures at the same places. **The halo goes round every child**, since the pack is one thing
+## to her *(inbox #2737: "why is there only one kid with halo btw?")*: the rim's canvas is drawn as the
+## event's own is, each child where it stands (the shadows are refused there, `_draw_shadow()`), and
+## children who overlap share one outline, the rim lying behind them all.
 func _draw_schoolchildren(canvas: CanvasItem) -> void:
 	var view := select_view(event.facing_now())
 	var mirror := is_mirrored()
 	var covered := _trail.ground_covered() if _trail != null else event.path_travelled()
 	var ways: Array[Vector2] = []
 	var places := _pack_places(covered, ways)
-	if canvas == event.rim():
-		_drawer.stand(canvas, _pack_picture(0, view, covered), places[0], Vector2.ZERO, mirror)
-		return
 	var order: Array[int] = []
 	for i in places.size():
 		order.append(i)

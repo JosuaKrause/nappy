@@ -2,6 +2,8 @@
 
 **What the player gets:** parks that differ from one another: a fountain garden, a pond garden, an open park with a wide lawn or a paved quiet square, each with what stands in its middle and what its corners are for, and in a large park a playground with more than the swings.
 
+**The middles are approved**, shown as pictures: "honestly all variations can go in", narrowed for small parks to "only if there is still a reason in the game for them to show up" (inbox #2735 in pebbly-hawk). Read as: today's parks of one block are given middles until the entry tiny-finch's sizes come (the orchestrating session's reading, open to correction).
+
 **What it is:** what is left of steps 1 to 4 of the rule in [plan.md](plan.md), section 1, with what [plan-2.md](plan-2.md), sections 1 and 3, add. `ParkLayout` (`src/city/park_layout.gd`) is handed a park's ways in, the style of its paths and the size of its sand, and lays the open place, the paths and the playground (the record minty-ibis). Left to build:
 
 - **The kind.** Which park is which of the four is rolled from the city's seed (proposed) and handed to the layout: its ways in, what stands in its middle (a fountain, a statue, a round bed or nothing) and what its corners are for, a pond among them.
