@@ -6,13 +6,15 @@ extends RefCounted
 ## Not a suite: it draws rather than asserts. `SHOTS` is the folder the captures go to, `ONLY` one place, `CLIP` how many
 ## pictures of 50 ms to take, `<place><light>-<number>.png`, and `PICTURES` a folder with the same pictures in all their
 ## colors (`water_main_b_*.png`), whose one of the same number is then laid in the same place (`-by-number`, `-full-colors`).
+## `ON_SEED` is the city (4242), and `NTH` takes a later main of that kind than the first. The street trees, the people, the cars and
+## every other event are taken off the streets, so that nothing stands beside it that is still drawn the old way; `FULL=1` leaves
+## them.
 ##
 ##     SHOTS=<folder> LIGHT=-dusk DAYLIGHT=0.05 godot --path . --resolution 1280x720 --fixed-fps 60 \
 ##             res://tests/tests.tscn -- probes/curly_walrus_the_burst_water_main_in_the_game.gd
 
 const Seat := preload("res://tests/seat.gd")
 const Boot := preload("res://tests/booted_main.gd")
-const SEED := 4242
 const DAY := 1
 const TICKS_A_PICTURE := 3
 const PAGES: Array[StringName] = [
@@ -33,9 +35,10 @@ var _shots: String
 
 func run(t: TestRunner) -> void:
 	_shots = OS.get_environment("SHOTS")
-	var seat := Seat.new(t, func(fresh: RunState) -> void: fresh.start_run(SEED))
+	var city_seed := int(OS.get_environment("ON_SEED")) if OS.has_environment("ON_SEED") else 4242
+	var seat := Seat.new(t, func(fresh: RunState) -> void: fresh.start_run(city_seed))
 	var booted: Boot.Booted = await seat.boot(t, "user://curly_walrus_the_burst_water_main.json",
-			["--seed", str(SEED), "--day", str(DAY), "--player-view", "--no-focus-pause", "--invincible"]
+			["--seed", str(city_seed), "--day", str(DAY), "--player-view", "--no-focus-pause", "--invincible"]
 					+ (["--daylight", OS.get_environment("DAYLIGHT")] if OS.get_environment("DAYLIGHT") != "" else []))
 	await Boot.press_title(t, booted.main)
 	await Boot.wait_out_her_door(t, booted.main)
@@ -50,6 +53,12 @@ func run(t: TestRunner) -> void:
 	for layer: CanvasLayer in booted.main.find_children("*", "CanvasLayer", true, false):
 		layer.visible = false
 	_her.set_physics_process(false)
+	for plan in RunCity.events(_city).plans():
+		if plan.row().id() == "burst_water_main":
+			var tile := _city.map().world_to_tile(plan.body_at())
+			var up := _city.map().corridor_offsets(tile).x >= 0
+			if _city.map().street_kind_at(up, tile) == GameEnums.StreetKind.PEDESTRIAN:
+				print("PAVED main in %d at %s, up %s" % [city_seed, plan.body_at(), up])
 	for place: String in STAND:
 		if OS.get_environment("ONLY") in ["", place]:
 			await _take(t, place)
@@ -70,6 +79,14 @@ func _take(t: TestRunner, place: String) -> void:
 	_her.reset_at(middle + (Vector2(stand.y, side * stand.x) if vertical else Vector2(side * stand.x, stand.y)),
 			Vector2(0.0, -side) if vertical else Vector2(-side, 0.0))
 	await _pass(t, 90)
+	if OS.get_environment("FULL") == "":
+		RunCity.crowd(_city).clear()
+		for other: EventInstance in RunCity.events(_city).instances().duplicate():
+			if other.body_position().distance_to(middle) > 1.0:
+				RunCity.events(_city).retire(other)
+		for tree in _city.props():
+			tree.visible = false
+		await _pass(t, 10)
 	var stance := BodyStance.of_plan(_city.map(), seal)
 	print("SHOT %s at %s, solid on %s, paved %s" % [place, middle, stance.parked_ground(), paved])
 	var light := OS.get_environment("LIGHT")
@@ -100,6 +117,7 @@ func _lay_the_full_colors(t: TestRunner, named: String, middle: Vector2, loop: S
 
 ## The day's own burst main on such a street, the first of them far from the rim.
 func _seal(vertical: bool, paved: bool) -> EventPlan:
+	var skipped := int(OS.get_environment("NTH"))
 	for plan in RunCity.events(_city).plans():
 		if plan.row().id() != "burst_water_main":
 			continue
@@ -108,7 +126,9 @@ func _seal(vertical: bool, paved: bool) -> EventPlan:
 		if (offsets.x >= 0) != vertical:
 			continue
 		if (_city.map().street_kind_at(vertical, tile) == GameEnums.StreetKind.PEDESTRIAN) == paved:
-			return plan
+			if skipped == 0:
+				return plan
+			skipped -= 1
 	return null
 
 func _save(t: TestRunner, named: String) -> void:

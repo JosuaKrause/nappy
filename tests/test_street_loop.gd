@@ -24,7 +24,7 @@ func _test_every_picture_is_on_a_page_by_number_and_holds_the_middle_of_its_grou
 			var canvas := EventPictures.native_size(loop.picture(0))
 			for named in loop.pictures():
 				t.check(table.has_region(StringName(named)), "%s is on a page" % named)
-				t.check(table.has_region(AtlasLibrary.colors_of(table.group_of(StringName(named)))),
+				t.check(table.has_region(StringName(AtlasLibrary.COLORS_OF % table.group_of(StringName(named)))),
 						"%s is on a page with its colors" % named)
 				t.check(EventPictures.native_size(named) == canvas, "%s is as large as the others of its loop" % named)
 			t.check(table.has_region(loop.shadow()), "%s is on a page" % loop.shadow())

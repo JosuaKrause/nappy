@@ -46,6 +46,9 @@ const BAKED_ROOT := "res://assets/atlases/baked/"
 ## this file in a headless `--script` run, where a checkout with no `.godot/` has no class-name
 ## cache for a `class_name` to resolve against.
 const AtlasTableScript := preload("res://src/visuals/atlas_table.gd")
+## Where the colors of a group lie on its page, for one that holds numbers in place of colors
+## (`by_number` in `assets/atlases/membership.json`): the name of a region only such a group has.
+const COLORS_OF := "%s_colors"
 ## Turns the numbers of a page into their colors (`material_of()`).
 const COLORS_BY_NUMBER: Shader = preload("res://assets/shaders/colors_by_number.gdshader")
 ## Where the authoring pictures live. `art/` carries a `.gdignore`, so the engine imports nothing
@@ -617,18 +620,13 @@ func region(name: StringName) -> AtlasTexture:
 	page.handed_out.append(name)
 	return texture
 
-## Where the colors of `group` lie on its page, for one that holds numbers in place of colors
-## (`by_number` in `assets/atlases/membership.json`): the name of a region only such a group has.
-static func colors_of(group: StringName) -> StringName:
-	return StringName(String(group) + "_colors")
-
 ## **What a canvas item that draws the picture `name` has to be drawn with**, for a picture whose page holds
 ## numbers in place of colors (`assets/shaders/colors_by_number.gdshader`), and null for every other. One
 ## for each page, dropped with it, so any number of things drawn from one page share it. The page has to
 ## be acquired, as for `region()`.
 func material_of(name: StringName) -> ShaderMaterial:
 	var group := _table.group_of(name)
-	var colors := colors_of(group)
+	var colors := StringName(COLORS_OF % group)
 	if not _table.has_region(colors):
 		return null
 	var page: Page = _pages.get(group)

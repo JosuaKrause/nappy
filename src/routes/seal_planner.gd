@@ -422,7 +422,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 				var instead := seal_street(rows, map, segment, other, route, trees, emptied_by_it,
 						not spec.seals_off_the_main_road(), region)
 				if not instead.bodies().any(func(body: EventPlan) -> bool:
-						return _shuts_a_way_in(map, segment, body, house_doors)):
+						return _shuts_a_way_in(map, segment, body, house_doors, _mouths_onto(map, segment))):
 					sited = instead
 					emptied.append_array(emptied_by_it)
 					break
@@ -1325,18 +1325,20 @@ static func _leaves_the_ways_in_open(map: CityMap, sited: SitedSeal, house_doors
 		route: RouteSource, standing: Array[EventPlan]) -> bool:
 	var bodies := sited.bodies()
 	var all_open := true
+	var mouths := _mouths_onto(map, sited.segment)
 	for i in bodies.size():
 		if bodies[i].row().body().loops_as() == &"":
 			continue
 		var with_room: EventPlan = null
 		var is_open := false
-		for moved in _along_its_street(map, sited.segment, bodies[i]):
+		for by in _steps_along(map, sited.segment, bodies[i]):
+			var moved := bodies[i] if by == Vector2.ZERO else EventPlan.new(bodies[i].row(), bodies[i].placed_at() + by)
 			if route.walks_the_street(sited.segment, _tile_along(map, sited.segment, moved)) \
 					or not _may_stand_moved(map, sited.segment, moved, trees, route, standing, []):
 				continue
 			if with_room == null:
 				with_room = moved
-			if not _shuts_a_way_in(map, sited.segment, moved, house_doors):
+			if not _shuts_a_way_in(map, sited.segment, moved, house_doors, mouths):
 				with_room = moved
 				is_open = true
 				break
@@ -1345,17 +1347,21 @@ static func _leaves_the_ways_in_open(map: CityMap, sited: SitedSeal, house_doors
 		all_open = all_open and is_open
 	return all_open
 
-## `body` at every place along `segment` that is a whole number of steps from where it stands, itself first and then the
-## nearest.
-static func _along_its_street(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan) -> Array[EventPlan]:
+## How far `body` may be moved along `segment` in whole steps and keep its ground clear of both ends, no move first and
+## then the nearest.
+static func _steps_along(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan) -> Array[Vector2]:
 	var street := map.tile_rect_to_world(segment.tile_rect())
+	var box := body.shut_ground().box()
 	var axis := Vector2.RIGHT if segment.horizontal else Vector2.DOWN
-	var found: Array[EventPlan] = [body]
-	for step in range(1, ceili(axis.dot(street.size) / _MOUTH_STEP)):
-		for way: float in [-1.0, 1.0]:
-			var at := body.placed_at() + axis * way * step * _MOUTH_STEP
-			if street.has_point(at):
-				found.append(EventPlan.new(body.row(), at))
+	var back := axis.dot(box.position - street.position)
+	var forth := axis.dot(street.end - box.end)
+	var found: Array[Vector2] = [Vector2.ZERO]
+	for step in range(1, floori(maxf(back, forth) / _MOUTH_STEP) + 1):
+		var by := step * _MOUTH_STEP
+		if by <= back:
+			found.append(-axis * by)
+		if by <= forth:
+			found.append(axis * by)
 	return found
 
 ## The tile coordinate `body` stands at on `segment`'s own along axis.
@@ -1363,10 +1369,10 @@ static func _tile_along(map: CityMap, segment: StreetNetwork.Segment, body: Even
 	var tile := map.world_to_tile(body.placed_at())
 	return tile.x if segment.horizontal else tile.y
 
-## Whether `body` on `segment` leaves her no place to stand before a house's door, one of `house_doors`, or in the mouth of
-## an alley or a court's archway.
+## Whether `body` on `segment` leaves her no place to stand before a house's door, one of `house_doors`, or in one of the
+## `mouths` that open onto it (`_mouths_onto()`).
 static func _shuts_a_way_in(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan,
-		house_doors: FrontPlaces) -> bool:
+		house_doors: FrontPlaces, mouths: Array[Array]) -> bool:
 	var ground := body.body_ground()
 	if house_doors != null and segment.horizontal:
 		var box := ground.box(Tuning.PLAYER_BODY_RADIUS)
@@ -1374,7 +1380,7 @@ static func _shuts_a_way_in(map: CityMap, segment: StreetNetwork.Segment, body: 
 		for x in house_doors.near(Vector2(box.get_center().x, front), box.size.x * 0.5):
 			if ground.is_within(Vector2(x, front + Tuning.PLAYER_BODY_RADIUS), Tuning.PLAYER_BODY_RADIUS):
 				return true
-	return _mouths_onto(map, segment).any(func(mouth: Array[Vector2i]) -> bool:
+	return mouths.any(func(mouth: Array[Vector2i]) -> bool:
 		return mouth.all(func(tile: Vector2i) -> bool:
 			return ground.is_within(map.tile_to_world(tile), Tuning.PLAYER_BODY_RADIUS)))
 

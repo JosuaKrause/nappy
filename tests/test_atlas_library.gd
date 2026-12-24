@@ -263,7 +263,7 @@ func _test_a_page_by_number_is_gray_and_answers_the_colors_of_its_pictures(t: Te
 				"%s: one byte a pixel and no smaller copies" % group)
 		var numbers := page.get_data()
 		var wide := page.get_width()
-		var colors := table.region_rect(AtlasLibrary.colors_of(StringName(group))).position
+		var colors := table.region_rect(StringName(AtlasLibrary.COLORS_OF % group)).position
 		var member: String = (record.members as Array)[0]
 		var name := AtlasLibrary.region_name_for(member)
 		var source := Image.new()

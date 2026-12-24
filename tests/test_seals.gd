@@ -2048,7 +2048,7 @@ static func _doors_on(map: CityMap) -> FrontPlaces:
 	var grid := FrontGrid.new()
 	for lot in map.building_lots():
 		var front := map.tile_rect_to_world(lot)
-		var bay := (lot.position.x * 7 + lot.position.y) % grid.bays_in(lot.size.x)
+		var bay := (lot.position.x * 7 + lot.position.y) % maxi(1, grid.bays_in(lot.size.x))
 		doors.add(Vector2(front.position.x + (bay + 0.5) * grid.bay_width(), front.end.y))
 	return doors
 
@@ -2110,7 +2110,7 @@ static func _has_a_place_before_no_door(map: CityMap, segment: StreetNetwork.Seg
 		# A place is looked for in steps of 8 px, so a gap has to be that much longer than the thing.
 		if _doors_before(doors, street, Rect2(at - 4.0, street.position.y, long + 8.0, street.size.y)).is_empty():
 			return true
-		at += 1.0
+		at += 4.0
 	return false
 
 ## **What leans on a house has one behind it, all along** (`SidewalkFilling.Picture.leans_on_a_front()`): the scaffolding, and

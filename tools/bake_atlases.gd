@@ -418,7 +418,7 @@ func _bake_group(group: String, record: Dictionary, regions: Dictionary,
 
 ## **`page` as a gray one that holds a number for each pixel**, 0 where it is quite clear, and under the pictures the
 ## colors, one a column and a row each for red, green, blue and how clear it is. Where those lie goes into `regions`
-## as `AtlasLibrary.colors_of()` names it, which is also what tells such a group from the others. Null, with the
+## as `AtlasLibrary.COLORS_OF` names it, which is also what tells such a group from the others. Null, with the
 ## failure recorded, for a page of more than `MOST_COLORS`.
 func _by_number(group: String, page: Image, regions: Dictionary) -> Image:
 	var wide := maxi(page.get_width(), MOST_COLORS + 1)
@@ -447,7 +447,7 @@ func _by_number(group: String, page: Image, regions: Dictionary) -> Image:
 			for part in 4:
 				numbers[wide * (high + part) + number] = pixels[pixel * 4 + part]
 		numbers[pixel] = number
-	regions[String(Library.colors_of(group))] = {
+	regions[Library.COLORS_OF % group] = {
 		"group": group, "rect": [0, high, MOST_COLORS + 1, 4], "size": [MOST_COLORS + 1, 4],
 	}
 	return Image.create_from_data(wide, high + 4, false, Image.FORMAT_L8, numbers)
