@@ -216,7 +216,9 @@ file is open:
   entry opening with the note's band.
 - **A note's work is filed as entries of its own, never as items added to an existing entry**, even
   when it changes or follows that entry's work; `after:`, `upnext:` and the band set its place
-  (inbox #1387 in mossy-bunny).
+  (inbox #1387 in mossy-bunny). **What a note says of a model with an open item goes into that item**,
+  under `## What the player said of it`, and nowhere else in the queue (inbox #2788;
+  **playtest-feedback**).
 - **The description names every note on a line of its own, `Filed from #N`**, never `Closes #N`,
   which would leave the note open and editable until the merge.
 - **Right after pushing the pull request, `close --pr P` closes the batch in one call**
