@@ -12,8 +12,8 @@ priority: now
 - Of the escape: "I think you forgot the whole escape in your list of things to model" · "the hallway, stairs, lobby, and basement use models" · "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten).
 - Of road construction: "road construction can be randomly with and without crew" (inbox #2736 in amber-marten).
 - Of what is modelled already: "let's the what is modeled in the game, like the vans and sewer, cable, electricity crews" (inbox #2736 in amber-marten).
-- Of the order below, asked whether it is right and told that without a word it is followed: "oh New: everything that still has the old graphics was a question? I thought it was informative. go ahead" (inbox #2752 in calm-gecko).
 - Of whatever stands on a sidewalk, said of the dug-up sidewalk on the lower one: "this is a general rule. use the full sidewalk and include the part under the roof in the measurement" (inbox #2752 in calm-gecko).
+- Of the order below, asked whether it is right and told that without a word it is followed: "oh New: everything that still has the old graphics was a question? I thought it was informative. go ahead" (inbox #2752 in calm-gecko).
 - Of the flat pictures: "so, the flat graphics like symbols etc we said we don't need models but can you take another look at them later -- might be able to get something better looking" (inbox #2752 in calm-gecko).
 
 **Read as** (the assistant's reading, not the player's words):
