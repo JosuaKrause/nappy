@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Day 5: the biker is announced down her street and she turns into the next one",
+  "seed": 11,
+  "extent": {"scope":"full"},
+  "city": {"context_seed":1917501},
+  "anchors": {"start":{"world":[1896,2944]}},
+  "setup": {
+    "tutorial_complete": true,
+    "day": 5,
+    "parent": "mother",
+    "player": {"at":"start","facing":"south"},
+    "events": [],
+    "route_bag": {"marbles":["cyclist"],"pre_bag":["cyclist"],"owed":1,"first_after":2.2}
+  },
+  "playback": {
+    "walk": "2.3s1.4E2.8e",
+    "duration": 6.5,
+    "capture_at": 3.0,
+    "observations": []
+  }
+}
