@@ -229,6 +229,8 @@ src/
 	                      ground it covers, and the switch; a building, the home door and
 	                      every scenery sprite are each composed of one
 	scenery_sprite.gd     persistent placements with independently releasable drawing commands
+	street_filling_sprite.gd  what stands or lies across a closed street (`StreetFilling`), one picture from wall
+	                      to wall with its long shadow
 	scenery_water.gd      separate south-water surface: its cells drawn from the one water tile
 	south_water_tile.gd   the south water's one live tile of drifting Voronoi lines, on the city clock
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
@@ -284,7 +286,9 @@ src/
 	closure_draw.gd       how many streets a day closes and the kinds that close them, from marble bags
 	narrow_target_pool.gd the tiles a narrow task's contact may stand on, which the closures keep
 	                      one of reachable and the director draws from
-    closure_marker.gd     one barrier panel, sign, piece of wreckage or crane tower
+	road_dug_up.gd        where the road of a street closed for roadworks is dug up, in nobody's way, and the tiles
+	                      it takes (RoadDugUp)
+    closure_marker.gd     one piece of wreckage, crane tower or panel of a shut park's fence
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
@@ -392,6 +396,8 @@ src/
 	                        vehicle's pictures are named; the vehicles' installs read it
 	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
 	                        is along its street and its picture on each of the four sidewalks
+	  street_filling.gd     what stands or lies across a whole closed street, one row a thing: its picture
+	                        on both kinds of street, where the street's middle is on it and its ground
 	  site_crew.gd          the two who may work at a dug-up sidewalk: which picture of each shows when
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
@@ -1076,7 +1082,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   events/                 one body per EventDef.Look
   checkpoints/            the region door: hut, boom gate
   interior/               the escape building's floor plan and stair parts
-  closures/               barriers, the sign, what is lying in the road, and the crane
+  closures/               the shut park's fence, what is lying in a closed street, and the crane
   crowd/                  cars, body plus colour trim
   ui/                     the title's two mode discs, continue, restart, pause
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths

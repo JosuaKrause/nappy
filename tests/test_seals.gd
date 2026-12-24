@@ -1740,7 +1740,7 @@ func _test_a_street_whose_road_is_dug_up_has_no_seal_and_every_other_keeps_its_o
 		for day: int in [3, 9]:
 			_repaint_for(map, day)
 			var spec := DaySpec.for_day(day)
-			var tree := RouteTree.for_day(map, day)
+			var tree := RouteTree.for_day(map, day, null)
 			var plain := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, _seal_rng(map, day))
 			var dug_up: Array[RoadDugUp] = []
 			var closures: Array[RoadClosure] = []

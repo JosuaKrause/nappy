@@ -119,7 +119,7 @@ func _prepare(tag: String, parent: Node) -> void:
 	closure_rng.seed = hash("%s closures:%d:%d" % [tag, _i, _day])
 	var closures := ClosurePlanner.plan_day(Shipped.rows(), map, _spec, closure_rng,
 			_tree, region_plan)
-	map.close_streets(closures)
+	map.close_streets(closures, city._roads_dug_up(closures))
 	_closures = closures
 	map.clear_day_holds()
 	for closure: RoadClosure in closures:
