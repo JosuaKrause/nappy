@@ -1648,10 +1648,12 @@ func _recycle() -> void:
 		reset_physics_interpolation()
 		return
 	var legal: Array = []
+	var is_clear := false
 	for attempt in ENTRY_ROLLS_AT_MOST:
 		# `ENTRY_ROLLS` are the preference; the rest are only for an agent none of those stood on a
-		# street for, since the last roll is what it keeps then, and that one may be inside a body.
-		if attempt >= ENTRY_ROLLS and not legal.is_empty():
+		# street for, since the last roll is what it keeps then, and that one may be inside a body, and for a car
+		# they all put in a junction somebody is in: it would come down on them.
+		if attempt >= ENTRY_ROLLS and is_clear:
 			break
 		_choose_lane(_rng.randf())
 		var bounds := _field.along_bounds(_vertical)
@@ -1679,8 +1681,10 @@ func _recycle() -> void:
 				and _strategy.is_clear_of_crossing_traffic() and _strategy.can_go_on_from_here():
 			legal = []
 			break
-		if legal.is_empty():
-			legal = _placement_taken()
+		if not is_clear:
+			is_clear = _strategy.is_clear_of_crossing_traffic()
+			if legal.is_empty() or is_clear:
+				legal = _placement_taken()
 	if not legal.is_empty():
 		_take_the_placement(legal)
 	_strategy.join_the_back_of_the_queue()

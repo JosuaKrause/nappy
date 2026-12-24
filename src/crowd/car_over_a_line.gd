@@ -39,11 +39,17 @@ func look(car: CrowdAgent, way: WalkOver) -> bool:
 		return true
 	_until_past = 0.0
 	# On the road it is on, straight up to its turn: one that turns round comes over the line there first, and again after it.
-	if lane.is_vertical() == up and lane.corridor_index() == way.road() and not lane.is_in_the_arc():
+	if lane.is_vertical() == up and lane.corridor_index() == way.road():
 		_distance = (way.line() - lane.position_along()) * lane.direction()
 		_across = car.position.x if up else car.position.y
-		if _distance > -_half_long - ROOM and (turn == null or _distance <= lane.turn_run_up() + _half_long):
-			return true
+		if _distance > -_half_long - ROOM:
+			if not lane.is_in_the_arc():
+				if turn == null or _distance <= lane.turn_run_up() + _half_long:
+					return true
+			elif _distance <= _half_long:
+				# It swings away from that road, and its tail is over his line still.
+				_half_strip = _reach_across(car, up)
+				return true
 	if turn == null or turn.exits_vertically() != up or turn.exit_corridor_index() != way.road():
 		return false
 	var lands := turn.lands_at()
@@ -61,15 +67,19 @@ func look(car: CrowdAgent, way: WalkOver) -> bool:
 	_half_strip += SWINGS_OUT
 	if lane.is_in_the_arc():
 		# On its arc it takes the ground it swings over too.
-		var heading := car.heading()
-		var seen := _car.half_extents(heading)
 		var stands := car.position.x if up else car.position.y
-		var reach := seen.x * absf(heading.x if up else heading.y) + seen.y * absf(heading.y if up else heading.x) + BESIDE
+		var reach := _reach_across(car, up)
 		var low := minf(_across - _half_strip, stands - reach)
 		var high := maxf(_across + _half_strip, stands + reach)
 		_across = (low + high) * 0.5
 		_half_strip = (high - low) * 0.5
 	return true
+
+## How far to a side its body reaches across that road as it is turned now, in px, with what is kept free beside it.
+func _reach_across(car: CrowdAgent, up: bool) -> float:
+	var heading := car.heading()
+	var seen := _car.half_extents(heading)
+	return seen.x * absf(heading.x if up else heading.y) + seen.y * absf(heading.y if up else heading.x) + BESIDE
 
 ## How far on its way round the car is when its body first comes to the line, turned as it is then, in px.
 func _until_it_touches(turn: CarTurn, line: float, up: bool, exit: float) -> float:

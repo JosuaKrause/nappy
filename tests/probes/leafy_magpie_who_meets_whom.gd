@@ -18,7 +18,7 @@ extends RefCounted
 ##
 ##     SEEDS=4242 DAYS=1 tools/test.sh probes/leafy_magpie_who_meets_whom.gd
 ##
-## `CAR_BOX=26,14` measures a checkout whose cars have another size (half as long and wide, in px).
+## `AT=8,8;9,7` has her stand at those junctions, three at the most, instead. `CAR_BOX=26,14` measures a checkout whose cars have another size (half as long and wide, in px).
 
 const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STEP := 1.0 / 30.0
@@ -86,6 +86,11 @@ func _begin(city: City, map: CityMap, city_seed: int, day: int) -> void:
 	RunCity.events(city).start_day(DaySpec.for_day(day), events, consumed)
 
 func _corners(map: CityMap, signals: TrafficSignals) -> Dictionary[String, Vector2i]:
+	if OS.has_environment("AT"):
+		var chosen: Dictionary[String, Vector2i] = {}
+		for at in OS.get_environment("AT").split(";"):
+			chosen[["main", "side", "far"][chosen.size()]] = Vector2i(at.get_slice(",", 0).to_int(), at.get_slice(",", 1).to_int())
+		return chosen
 	var main := map.main_road_corridor()
 	var corners: Dictionary[String, Vector2i] = {"main": Vector2i(main, 5)}
 	for at: Vector2i in [Vector2i(main - 1, 5), Vector2i(main - 1, 6), Vector2i(main - 2, 5), Vector2i(main - 2, 4), Vector2i(main - 1, 4),
@@ -153,6 +158,8 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 				one = OnFoot.new()
 				one.was_at = Vector2.INF
 				afoot[id] = one
+			if OS.has_environment("MEET"):
+				_remember_him(agent, history)
 			var walked := one.was_at.distance_to(agent.position) < 10.0
 			var still := one.was_at.distance_to(agent.position) < 0.2
 			one.was_at = agent.position
@@ -198,6 +205,7 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 					var his: WaitAtTheCurb = (agent.lane().strategy() as WalkerStrategy)._at_the_curb
 					print("   HIS road %d is one %s asks in %d at it %s lane %d sidewalk %d vertical %s dir %.0f street %d" % [his._road, his._is_a_road, his._asks_in, his._is_at_it,
 							agent.lane().lane_index(), his._ground.sidewalk_of(agent.lane().lane_index()), vertical, agent.lane().direction(), agent.lane().corridor_index()])
+					print("   his last ticks: %s" % [" | ".join(history[id] as Array)])
 					print("   he: out %s way %s ahead %.0f; the car's last ticks: %s" % [his._set_out, his._way != null, his._to_the_curb(agent.lane().position_along()),
 							" | ".join(history[car.get_instance_id()] as Array)])
 	took.sort()
@@ -215,7 +223,16 @@ func _remember(car: CrowdAgent, history: Dictionary[int, Array]) -> void:
 	var last := history[car.get_instance_id()]
 	last.append("%s v%.0f off%.0f J%s room%.0f w%s" % [car.position.round(), car.speed(), car.distance_to_junction(), car.junction_ahead(),
 			rules._room_before_people, rules.waits_for_people()])
-	if last.size() > 24:
+	if last.size() > 60:
+		last.pop_front()
+
+func _remember_him(walker: CrowdAgent, history: Dictionary[int, Array]) -> void:
+	var his: WaitAtTheCurb = (walker.lane().strategy() as WalkerStrategy)._at_the_curb
+	if not history.has(walker.get_instance_id()):
+		history[walker.get_instance_id()] = []
+	var last := history[walker.get_instance_id()]
+	last.append("%s v%s vertical %s out %s stands %s place %d" % [walker.position.round(), walker.velocity().round(), walker.lane().is_vertical(), his._set_out, his._stands, his._place])
+	if last.size() > 60:
 		last.pop_front()
 
 func _say_why_he_stands(walker: CrowdAgent, signals: TrafficSignals) -> void:

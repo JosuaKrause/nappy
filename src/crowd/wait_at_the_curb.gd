@@ -39,6 +39,8 @@ const MAKES_ROOM_FOR := 0.8
 const NEAREST := 6.0
 const BEHIND_ANOTHER := 14.0
 const PAST_THE_ONE_BEHIND := 18.0
+## How far inside the edge of his sidewalk he goes over the road, in px: the half width of who walks.
+const INSIDE_THE_EDGE := 7.0
 ## Within how much of where he means to stand he is there, in px.
 const THERE := 0.1
 
@@ -348,12 +350,15 @@ func _go_through(curb: Vector4i, file: int, sidewalk: int, may_steer: bool) -> v
 func _middle_of(street: int, sidewalk: int) -> float:
 	return (_ground.line(street, sidewalk, 0) + _ground.line(street, sidewalk, 1)) * 0.5
 
-## He walks straight on from where he is, and goes on doing so once somebody has pushed him off it.
+## He walks straight on from where he is, and goes on doing so once somebody has pushed him off it. One who has just come round
+## the corner is on the very edge of his sidewalk still: he keeps a body's width inside it, or he would go over beside the paint.
 func _keep_the_line() -> void:
+	var sidewalk := _ground.sidewalk_of(_lane.lane_index())
 	if not _keeps_line:
 		_keeps_line = true
-		_line = _lane.position_across()
-	_steer_to(_line, _ground.sidewalk_of(_lane.lane_index()))
+		var band := _ground.band(_lane.corridor_index(), sidewalk)
+		_line = clampf(_lane.position_across(), band.x + INSIDE_THE_EDGE, band.y - INSIDE_THE_EDGE)
+	_steer_to(_line, sidewalk)
 
 func _let_go_of_the_line() -> void:
 	if _keeps_line:

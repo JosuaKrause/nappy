@@ -741,7 +741,7 @@ const STANDS := 1.0
 
 ## **A morning's crowd walks and drives for a minute and everybody stays where they belong**: nobody is in a wall, no
 ## walker is on a road outside a crosswalk, no part of a car is off the road, and whoever stands has a reason: a car is
-## at the line before a junction or behind another car, or waits a moment for the lane its half turn lands in, and a walker has none, with no door and no event on the map.
+## at the line before a junction or behind another car, or waits a moment for the lane its half turn lands in, and a walker is at a curb, for the light or a car, with no door and no event on the map.
 ## Asked on the player's streets and on ones of 32px tiles (`Lattices.square_tiles()`), where a car's body is not: one
 ## put down with its middle on the road can stand with its nose over a precinct's paving there.
 func _test_a_crowd_goes_about_for_a_minute(t: TestRunner) -> void:
@@ -775,7 +775,10 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 			if headed.get(agent, agent.travelling_vertically()) != agent.travelling_vertically():
 				turned[agent] = true
 			headed[agent] = agent.travelling_vertically()
-			if stood[agent] > STANDS and not (_has_to_wait(crowd, agent) or _waits_for_the_lane_back(crowd, lattice, agent, stood[agent]) if agent.is_car() else _waits_at_a_curb(crowd, curbs, agent)):
+			if not agent.is_car() and stood[agent] > 0.0 and _waits_at_a_curb(crowd, curbs, agent):
+				# Once his reason is gone he has the ticks between two looks to see it.
+				stood[agent] = minf(stood[agent], STANDS - WaitAtTheCurb.LOOKS_EVERY * TICK)
+			if stood[agent] > STANDS and not (agent.is_car() and (_has_to_wait(crowd, agent) or _waits_for_the_lane_back(crowd, lattice, agent, stood[agent]))):
 				idle.append("%s at %s" % ["a car" if agent.is_car() else "a walker", at])
 			if frame % 5 != 0:
 				continue
@@ -804,8 +807,10 @@ func _waits_at_a_curb(crowd: Crowd, curbs: CurbPlaces, walker: CrowdAgent) -> bo
 		return false
 	if curbs.is_red(lane.is_vertical(), road, lane.corridor_index()):
 		return true
+	# As far off as a car comes from while he goes over.
+	var takes := (ahead + ground.road_px()) / walker.speed()
 	return crowd.agents().any(func(car: CrowdAgent) -> bool:
-		return car.is_car() and car.position.distance_to(walker.position) < Tuning.CAR_JUNCTION_SIGHT + TheCar.least_gap(car.heading()))
+		return car.is_car() and car.position.distance_to(walker.position) < car.lane().cruise_speed() * takes + TheCar.least_gap(car.heading()))
 
 ## Whether a car that has stood for `seconds` waits for the lane its half turn in the street lands in: another car is in the
 ## road that turn keeps free there (`CarTurn.landing()`, `CarTurn.room_behind_landing()`), or has booked it for a turn of
