@@ -31,7 +31,7 @@ priority: now
 
 **Items.**
 1. [what-shuts-a-sidewalk.md](what-shuts-a-sidewalk.md)
-2. [the-playground-and-the-squares-fountain-and-statue.md](the-playground-and-the-squares-fountain-and-statue.md)
+2. [the-squares-fountain-and-statue.md](the-squares-fountain-and-statue.md)
 3. [parked-vans-and-trucks-at-real-size.md](parked-vans-and-trucks-at-real-size.md)
 4. [what-shuts-a-whole-street.md](what-shuts-a-whole-street.md)
 5. [street-trees-and-the-trees-of-squares.md](street-trees-and-the-trees-of-squares.md)
