@@ -26,3 +26,52 @@ Step J of golden-pelican's plan, its second part, after the police car (golden-p
 - **It stops in the lane it comes down**, on whichever side of the road that is, and not at the curb across from the fire.
 
 **Rejected.** A turn on the police car's circle: the truck's back goes over the corner of the sidewalk by up to its own width. Longer greens for it: her crossing rests on the lights. The mark along its turn, as above.
+
+## What the player asked of it
+
+**Open, with the men, the entry crisp-toad, the next pull request on this truck.** Nobody gets out yet, as on main:
+
+- "big fire truck and animation is not in yet" (inbox #2666 in fluffy-panda): the truck is in, the animation of the men is not.
+- "I like the firefighters. how does the transition look like when the fire truck just arrives? is there one? do we avoid it by doing things off screen?" (inbox #2287 in teal-magpie), answered by a clip: "All yes, I might add some comments later but they can go in as is for now" (inbox #2608 in dappled-stork).
+- "the hose kind of magically appears. have one firefighter spawn in front of the car and move the path of the hose and then go behind the first one and only stepping back the first one has the hose end" (jolly-newt), "I like the firefighter animation!" and "handing over the hose head looks good to me" (round-penguin), "can you create a version of the firefighters approaching the house with the new fire truck?" (misty-hare).
+- "In general when people exit from the cats do we open the doors or no? I remember we did that for the unmarked van but we don't do it for the fire truck. We should be consistent there" (inbox #2614 in merry-alpaca), "In both fire truck clips the driver disappears (from the seat) with a gap before they reappear standing" (inbox #2623 in merry-alpaca) and "Yeah the person can simply appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca). The pictures for it are in: the truck with empty seats, the men as a patch over them, the doors open.
+
+**Open, in the entry speckled-wombat, which comes after golden-pelican:** "new car rule should apply generally. the side is okay came from the smaller draw size earlier -- now this problem doesn't exist anymore" (inbox #2583 in plush-magpie). The truck's side still only stops her.
+
+**Met: the body and the ladder.** The picture of the model shows each.
+
+- "contains some taxi, police, firetruck photos from toys. the colors are a bit washed out. use those as guidance not as blueprint." (inbox #2242 in dappled-kestrel) and "use the real firetrucks to improve the model if you find something that is missing or different than how you modeled it" (inbox #2266 in sandy-heron): modelled after real ones (the records teal-yak and brisk-toad-freckled-hare).
+- "if you draw the spokes they need to be turning. also make them a bit muted so they don't pop out as much" and "the new wheels look good" (inbox #2264 in sandy-heron): muted spokes in three steps as it rolls, in the clips and in `tests/test_event_vehicle_wheels.gd`.
+- "the firetruck ladder has no railings. otherwise lgtm", "I'm torn between the A and C ladder. D ladder looks bad" and "those are nested ladders btw you can extend them multiple times. there are up to three ladders with railings that slide inside each other" (inbox #2266 in sandy-heron), "firetruck A looks less noisy" (inbox #2285 in teal-magpie): nested sections with railings.
+- "maybe a cage at the end of the ladder?" (inbox #2285 in teal-magpie), replaced by "fire truck if you want to add the basket the truck needs to be longer. otherwise let's not add that. we are also not using the ladder right now anyway" (inbox #2294 in teal-magpie), "the improved one is good except for the basket. let's just use the previous ladder but keep the other updates" and "just the end should be diagonal and there shouldn't be a basket" (inbox #2303 in jolly-newt): a diagonal end, no basket.
+- "the previous ladder. the new ladder is backwards", "just add the sliding ones to the old one", "take the new ladder flip it around remove the supports from the truck and but it back on the box", "can you make the ladder go all the way behind the lights? what is blocking it?" and "firetruck middle is best" (inbox #2312 in bouncy-beaver): it lies on the gray box at the tail, with no supports, and ends right behind the lamps.
+
+**Met: the size.**
+
+- "the mail truck looks correct -- the firetruck is smaller than the mail truck" and "a lot of the other ones look too small" (inbox #2512 in olive-hawk), "firetruck looks good" of the larger one (inbox #2525 in golden-lemur): the larger one is in, 185 by 56 px on the ground.
+- "why is the fire truck modeled on the old model?" (inbox #2698 in spry-marten), "why do you keep adding small things?" (inbox #2752 in calm-gecko), "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in spry-marten): the small one is gone from the game, and every clip shows the large one among cars at real size.
+
+**Met: the lamps.** Their places and colors are in the picture of the model, how they go in the two close clips and `tests/test_vehicle_lamps.gd`.
+
+- "btw what happened to the firetruck and policecar siren lights? they now look very simple and not great. I remember them looking better? if not, have a look at the references" (inbox #2661 in silky-bison).
+- "the real fire truck has angled red lights that flash alternating (the animation is too smooth -- since this is not a real flash we can do two frames and alternate between them)" (inbox #2681 in fluffy-chipmunk): the lamps are angled; the hard flash is replaced by the long fade below.
+- "so firetruck has also two alternating red lights above the regular forward facing lights. on the top there are four lights on each side diagonally and two in the middle (we can simplify this, too). the four ones on the side are red white red white with white in the innermost. the two in the middle are red. the middle ones just alternate while the outer 8 (1 2 3 4 m m 5 6 7 8) follow 5>7>4>2>6>8>3>1>5" (inbox #2681 in fluffy-chipmunk): nothing simplified, all ten and that order.
+- "at the back of a fire truck there are rear light pairs on each side with red (outer) blue (inner) just alternating on both sides" (inbox #2681 in fluffy-chipmunk).
+- "last question was to double it up and have a long fade. we should do the same with the fire truck lights", and then "Fire truck's lights (clip, twice as large). Compare -- A" (inbox #2752 in calm-gecko): the long fade, and one run in place of the doubling.
+
+**Met: at the fire.**
+
+- "the player should encounter the burning building before the fire truck. basically the fire truck should spawn when the player sees the burning building not the other way around" (PLAYTEST-49 6), "I have never seen a fire truck" (PLAYTEST-117): kept, and 278 of 278 fires she saw got their truck.
+- "the firetruck needs to stay on the road traveling to the fire" (PLAYTEST-145): in its turns too, `tests/test_long_turn.gd`.
+- "the fire engine did not stop at the fire" (PLAYTEST-119): it stops before what burns, `tests/test_roads_to_a_front.gd`.
+- "option A -- a fire engine has a high cost" (PLAYTEST-119) and "fire truck has heavy penalty" (olive-hedgehog): it stands there for the rest of the day, as loud as before.
+- "the fire truck has no collision at all -- I can walk through it without it being lethal" and "Lethal driving, solid parked" (calm-kestrel): kept, on its real ground, `tests/test_fire_truck_body.gd`.
+- "the crowd yields. a charging dog doesn't care but a pedestrian doesn't want to get overrun. same applies to other events." (inbox #884 in plaid-raven): the crowd makes way. That it waits for a car stuck ahead of it is the orchestrator's reading.
+- "The firetruck mock up used the old facade. The burning windows need to be redone as well" (inbox #2610 in quiet-quail): the clips show the new fronts and the new fire.
+
+**Met: what they ask of every model.**
+
+- "let's focus on the size first. take a few example placements and try out different sizes with people comparisons" (inbox #2336 in amber-lemur): the truck was sized beside her and the mail truck before it went in.
+- "why is it the small cars?" (inbox #2752 in calm-gecko): the cars in the clips have their real size.
+- "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten) and "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron): all eight ways, its wheels, lamps and long shadow are rendered from the one model.
+- "So for now put everything in without waiting for my feedback but keep adding everything to the review PR, too" (inbox #2785 in velvet-sparrow): it goes in now, and its clips belong on the page #2231 too.
