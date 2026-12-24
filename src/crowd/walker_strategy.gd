@@ -595,6 +595,8 @@ func step_aside(away: Vector2, distance: float, seconds: float) -> void:
 		var band := _band_to_step_aside_in()
 		_lane.detour_to_within(_lane.lane_centre() + _lane.detour() + signf(across) * distance, band)
 		_detour_left = maxf(_detour_left, seconds)
+		if _at_the_curb != null:
+			_at_the_curb.look_at_once()
 		return
 
 	if is_over:

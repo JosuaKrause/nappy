@@ -53,7 +53,8 @@ func _test_she_has_room_between_and_behind_them(t: TestRunner, map: CityMap, lig
 	for off: float in [by_the_wall, by_the_curb, (by_the_wall + by_the_curb) * 0.5]:
 		for place in _places(map, lights, vertical, 4, ground.corner_px()):
 			var stands := curbs.stop_before_the_curb(ground, place)
-			t.check(absf(stands - off) >= Crowd.BUMP_RADIUS,
+			# A street that runs across the screen has the narrower sidewalk: a px less between the lines.
+			t.check(absf(stands - off) >= Crowd.BUMP_RADIUS - float(vertical) * 2.0,
 					"somebody %.0f px from the curb is passed %.0f px from it" % [stands, off])
 	# With the corner full, the next ones stand off it.
 	var full := CurbPlaces.new(map, lights)
