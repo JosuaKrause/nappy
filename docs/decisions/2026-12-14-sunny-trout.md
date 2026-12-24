@@ -3,7 +3,7 @@
 The player: "broken cars look good. people in those scenes should do things, though. the manhole man should go up and down and the people from
 the car crash should look like they're arguing" (inbox #2333 in pebbly-otter); their yes to the drivers (inbox #2343 in amber-lemur); "the car
 crash single pedestrian lane on each side is fine" (amber-lemur); and, asked for it to go in at once, "So for now put everything in without
-waiting for my feedback" (inbox #2785, not yet filed). It is the crash of step 4 of curly-walrus too, and step K of golden-pelican. The burnt-out cars, the
+waiting for my feedback" (inbox #2785 in velvet-sparrow). It is the crash of step 4 of curly-walrus too, and step K of golden-pelican. The burnt-out cars, the
 entry's other half, stood in the game before this. The evidence is
 [the clips and the models' scripts](../evidence/sunny-trout-the-crash-in-the-game-2026-12-24/README.md).
 
