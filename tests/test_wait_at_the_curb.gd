@@ -513,7 +513,8 @@ func _test_a_car_that_turns_stops_for_who_is_on_foot(t: TestRunner) -> void:
 	for sidewalk: int in [0, 1]:
 		var crowd := _side_crowd(t)
 		var car := _side_car(crowd, 230.0)
-		while not car.is_turning() and car.position.y < _ground.line(STREET, 0, 0):
+		# Near enough to be over the crosswalk while he is, and far enough to stand before the junction still.
+		while car.distance_to_junction() > 50.0:
 			crowd.step(STEP)
 		t.check(car.is_turning(), "the car is about to turn")
 		var at := Vector2(up.line(SIDE, sidewalk, 0), up.distance_to_the_curb(STREET, 0.0, 1.0) - 5.0)
