@@ -13,10 +13,11 @@ collides with them. Day 1, daylight, seed 4242. The drawn street trees and the c
 | Picture | What it shows |
 |---|---|
 | `<thing>-today-and-new-street-{across,up}.webp` | Today above and new below, as large as on the screen |
-| `<thing>-close-street-{across,up}.webp`, `barrier-close.webp` | The new picture three times as large as on the screen |
+| `<thing>-close-street-{across,up}.webp` | The new picture three times as large as on the screen |
+| `straight-barricades-and-the-sign-behind-street-{across,up}.webp`, `...-close-street-{across,up}.webp`, `...-close.webp` | The barricades, the sign and the roadworks, new alone, and three times as large |
 | `the-front-and-the-house-it-fell-off-street-{across,up}.webp`, `the-wall-and-the-house-it-fell-off-street-{across,up}.webp` | The heap and the broken house, new alone, as large as on the screen |
 | `the-front-...-close-street-{across,up}.webp`, `the-wall-...-close-street-{across,up}.webp` | The same captures at the broken roof, three times as large |
-| `three-ways-to-set-up-the-barricades.webp` | The barricades on a street running across in a zigzag, straight, and like slats |
+| `three-ways-to-set-up-the-barricades.webp` | Three rows the player chose from: a zigzag, straight, and like slats; made at 7c5e5ba37c7d2c89e5e4c76cc352bc61a62aa2c7 |
 | `burst-water-main-moving-street-{across,up}.webp` | The water as it moves, 24 pictures of 50 ms and round again |
 | `one-old-linden-in-two-blocks.webp`, `the-day-it-has-fallen.webp` | A street with one old linden on its upper sidewalk, before and after |
 | `behind-and-before-the-old-linden.webp` | Her and people of the crowd behind the old linden and before it |
@@ -32,8 +33,8 @@ Today a fallen tree, a burst main and a fallen front are a body right across the
 | | Street up | Street across | To ask of the game |
 |---|---|---|---|
 | Fallen tree | 125, the trunk 20 | 244, at a slant | The body has to follow the roots, the trunk and the crown |
-| Barrier | 10, with the sign's feet 18 | 37, with the sign's feet 52 | 24 deep fits one and is 13 short of the other |
-| Roadworks | 90 | 146 | None: it lies between the barriers |
+| Barrier | 11, with the sign's feet 24 | 17, with the sign's feet 43 | 24 deep covers the barricades; the sign stands on the shut side |
+| Roadworks | 101 | 178 | None: it lies between the barriers |
 | Burst water main | 118, the broken road 78 | 164, the broken road 122 | More, or she wades; the barricades stand in the middle 48 |
 | Fallen front, fallen wall | 41 to 82, with loose bricks 112 | 64 to 128, with loose bricks 175 | The heap without the loose bricks, wide at the house it came off |
 
@@ -54,12 +55,14 @@ The street in the captures has two small trees in the game; six more are set out
 
 ## The rest
 
-- **Barrier.** The dug-up sidewalk's barricades, on the road the higher ones of three boards that American crews close a road with, and the
-  white plate ROAD CLOSED. On a street running up the plate at the upper end faces away, and whoever comes from above sees its back. On a
-  street running across a straight row is seen from its end, so there are three ways to set one up, in pixels along the street with the
-  feet and, in brackets, with the sign: a zigzag 37 (52), a straight row 17 (42), which shows posts and lamps and no stripes, and a row like
-  slats 34 (50), each barricade turned by 22 degrees and reaching past the beginning of the next one, 2 pixels free between their feet.
-- **Roadworks.** A trench with a main in it from wall to wall, the earth and the road's surface out of it, new pipes, a ladder, cones.
+- **Barrier.** The dug-up sidewalk's barricades, on the road the higher ones of three boards that American crews close a road with, in one
+  straight line from wall to wall on both kinds of street. On a street running across it is seen from its end: posts and lamps. The player
+  chose that row from three: "A, straight but put the sign behind the barrier. sign angle is okay" (2026-12-24, on #2762).
+- **The sign.** The white plate ROAD CLOSED behind the barricades, on the shut side, its foot 2.2 m up, so that it is read over them, mirrored
+  at a street's right end. On a street running up it is the same, and at the upper end it faces away: whoever comes from above sees its back.
+- **Roadworks.** A trench with a main in it from wall to wall, the earth out of it, new pipes, a ladder, cones, and the road that was over it:
+  large flat pieces stacked and leaning, the asphalt in the street's gray on its concrete, two with a length of the yellow line. In the
+  captures of a street running up the site lies nearer the barrier than the middle of the street, where it would be out of view.
 - **Burst water main.** The road pushed up round the hole, the water in gushes, three to a loop, and a sheet of it over the whole width.
 - **Fallen front, fallen wall.** Pieces of brick wall with window heads, sills and sashes in them, lengths of cornice and beams on a bank of
   bricks. The fallen wall is lower and has no windows.
@@ -96,10 +99,6 @@ here=docs/evidence/curly-walrus-what-shuts-a-whole-street-2026-12-23
 blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/render.py -- --out DIR/pictures --card --samples 16
 SLIDE=269 CLIP=24 SHOTS=DIR/shots PICTURES=DIR/pictures godot --path . --resolution 1280x720 --fixed-fps 60 \
     res://tests/tests.tscn -- probes/curly_walrus_what_shuts_a_whole_street_shots.gd
-for ROW in straight slats; do  # the other two rows of barricades
-    ROW=$ROW THING=roadworks ONLY=across-upper SHOTS=DIR/shots PICTURES=DIR/pictures godot --path . --resolution 1280x720 --fixed-fps 60 \
-        res://tests/tests.tscn -- probes/curly_walrus_what_shuts_a_whole_street_shots.gd
-done
 uv run python $here/sheets.py --shots DIR/shots --pictures DIR/pictures --out $here
 uv run python $here/old_tree.py --shots DIR/shots --pictures DIR/pictures --out $here --of 5 0
 ```

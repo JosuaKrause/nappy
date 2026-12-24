@@ -23,8 +23,11 @@ PLACES = {
     "up": "street up, she comes from below",
     "up-from-above": "street up, she comes from above",
 }
-CLOSE = {("roadworks", "across"): (900, 380, 1280, 720), ("roadworks", "up"): (300, 20, 700, 360), ("fallen_front", "across"): (700, 200, 1060, 530), ("fallen_front", "up"): (540, 20, 860, 320),
-         ("fallen_wall", "across"): (760, 200, 1120, 530), ("fallen_wall", "up"): (540, 440, 860, 720)}  # fmt: skip
+CLOSE = {  # the capture and the part of it that is shown close
+    ("roadworks", "across"): ("across-lower", (900, 40, 1280, 380)), ("roadworks", "up"): ("up-from-above", (640, 400, 1040, 720)),
+    ("fallen_front", "across"): ("across-lower", (700, 200, 1060, 530)), ("fallen_front", "up"): ("up", (540, 20, 860, 320)),
+    ("fallen_wall", "across"): ("across-lower", (820, 200, 1180, 530)), ("fallen_wall", "up"): ("up", (540, 440, 860, 720)),
+}  # fmt: skip
 CUTS = {"across": (800, 720), "up": (800, 560)}
 
 
@@ -108,12 +111,12 @@ def alone(shots, thing, out, times=3):
             left = {"across-upper": 380, "across-lower": 380, "across-right": 0, "up": 100, "up-from-above": picture.width - size[0]}[place]
             named = PLACES[place]
             if (thing, place) == ("fallen_wall", "up"):  # from below the front of the house lies between her and it
-                named, y = "street up, she comes from above on the other sidewalk", picture.height - size[1]
+                named, y = "street up, she comes from above on the right sidewalk", picture.height - size[1]
             draw.text((x + 6, 4), named, INK, font(15))
             sheet.paste(picture.crop((left, y, left + size[0], y + size[1])), (x, head))
         sheet.save(out / f"{ALONE[thing]}-street-{way}.webp", quality=92, method=6)
-        picture = pictures[places.index("across-lower" if way == "across" else "up")]
-        box = CLOSE[thing, way]
+        place, box = CLOSE[thing, way]
+        picture = pictures[places.index(place)]
         near = picture.crop(box)
         near.resize((near.width * times, near.height * times), Image.Resampling.NEAREST).save(out / f"{ALONE[thing]}-close-street-{way}.webp", quality=88, method=6)
 
