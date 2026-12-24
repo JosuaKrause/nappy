@@ -1,19 +1,20 @@
 class_name WaitAtTheCurb
 extends RefCounted
-## **What one walker of the crowd does at the main road's curb while the light for people on foot is red** (the player: "let's
-## have some people who stop at the red light so the player gets the hint that the light is red", inbox #2693 in
-## azure-sparrow).
+## **What one walker of the crowd does at the curb of a road**: he looks before the first step, sets out when the cars leave
+## him the time (`GapInTheTraffic`), and stands at a place of the curb (`CurbPlaces`) until then, facing the road. The player:
+## a walker crosses when he does not get hit (inbox #2693 in azure-sparrow), at every road and not only the main one.
 ##
-## Who heeds the light (`Tuning.CROWD_WAITS_AT_RED`) is their nature: read off their seed once, the same at every red. They
-## take a place at the curb (`CurbPlaces`), stand there facing the road and go when it turns green. Anybody else goes over
-## on red as soon as the cars leave them the time (`GapInTheTraffic`), and stands at a place of the curb until then. With no
-## light that decides, on the last night too, nobody waits.
+## **Some wait for the main road's red light** (`Tuning.CROWD_WAITS_AT_RED`; the player: "let's have some people who stop at
+## the red light so the player gets the hint that the light is red", inbox #2693 in azure-sparrow). Who does is their nature,
+## read off their seed once, the same at every red; anybody else goes over on red in a gap. With no light that decides, on
+## the last night too, nobody waits for one.
 ##
-## **Whoever sets out on red walks as he asked for it**: at the pace and on the line the gap was read for, until he is over
-## the road. So he asks only from where nothing makes him leave either: in his place, with nobody before him.
+## **Whoever sets out walks as he asked for it**: at the pace and on the line the gap was read for, until he is over the road,
+## and the cars know of him from then on (`PeopleOnTheRoad`). So one who stood asks only from his place, with nobody before
+## him, and one who has only now come asks as he comes up to the curb and walks on without a stop.
 ##
-## **Whoever waits makes room for somebody who comes along the main road** (`make_room()`): a step back or forward from their
-## line, and into his place again once they are past.
+## **Whoever waits makes room for somebody who comes along the road** (`make_room()`): a step back or forward from their line,
+## and into his place again once they are past.
 ##
 ## It holds the pace and the steering, and nothing else: `WalkerStrategy` asks `holds()` and `goes()` for the first, and its
 ## own sidestep and way round a body come before the second.
@@ -24,6 +25,8 @@ const PUSHED_OVER := 14.0
 const LOOKS_EVERY := 6
 ## The most px anybody of the crowd goes in a tick: how long one far from the crossing need not ask again.
 const A_TICK := 5.0
+## For how many ticks one who is on his way over, or off it at the far side, is left to go on as he does.
+const KEEPS_ON_FOR := 5
 ## How far to either side of the exact place each one stands, at the most, in px. Never back from the curb nor nearer it:
 ## a place lies between the lines the main road's sidewalk is walked on, with nothing to spare.
 const APART := 4.0
@@ -36,6 +39,8 @@ const MAKES_ROOM_FOR := 0.8
 const NEAREST := 6.0
 const BEHIND_ANOTHER := 14.0
 const PAST_THE_ONE_BEHIND := 18.0
+## How far inside the edge of his sidewalk he goes over the road, in px: the half width of who walks.
+const INSIDE_THE_EDGE := 7.0
 ## Within how much of where he means to stand he is there, in px.
 const THERE := 0.1
 
@@ -43,6 +48,14 @@ var _mover: LaneMover
 var _lane: LaneMover.Lane
 var _curbs: CurbPlaces
 var _gap: GapInTheTraffic
+var _people: PeopleOnTheRoad
+## The ground of the way he walks now, the road he comes to or is on, and his way over it once he asks for one.
+var _ground: CurbGround
+var _road := -1
+var _way: WalkOver = null
+## Whether that way leads over a road, and which road, street and lane that was asked of.
+var _is_a_road := false
+var _asked_at := Vector4i(-1, -1, -1, -1)
 var _heeds := false
 var _apart := 0.0
 var _looks := 0
@@ -50,9 +63,9 @@ var _looks := 0
 var _asks_in := 0
 var _is_at_it := false
 
-var _curb := Vector3i.ZERO
+var _curb := Vector4i.ZERO
 var _place := CurbPlaces.NONE
-## Whether they stand, have set out on red, or are steered off their own line by this.
+## Whether they stand, have set out, or are steered off their own line by this.
 var _stands := false
 var _set_out := false
 var _steers := false
@@ -68,11 +81,12 @@ var _aside_at := 0.0
 var _aside_left := 0.0
 var _goes := 0.0
 
-func _init(mover: LaneMover, curbs: CurbPlaces, gap: GapInTheTraffic, heeds: bool, seed_value: int) -> void:
+func _init(mover: LaneMover, curbs: CurbPlaces, gap: GapInTheTraffic, people: PeopleOnTheRoad, heeds: bool, seed_value: int) -> void:
 	_mover = mover
 	_lane = mover.lane()
 	_curbs = curbs
 	_gap = gap
+	_people = people
 	# Read from the seed and not drawn, so the rest of the crowd walks as it would without it.
 	var roll := hash(seed_value)
 	_heeds = heeds
@@ -85,51 +99,63 @@ static func heeds_the_light(seed_value: int) -> bool:
 
 ## Whether they stand at the curb on this tick.
 func holds() -> bool:
-	return _stands
+	return _stands or _keeps_line and _way != null and _way.stands_before_a_car()
+
+## Whether nothing happens to him on this tick: he is in his place and looks for a gap on a later one. Not for more than two ticks
+## in a row, so that he is still out of the way of whoever keeps their course.
+func rests() -> bool:
+	return _settled and _stands and _asks_in % 3 != 0
 
 ## Which way he walks who stands at the curb, into his place, a step to make room or back again: 1 toward the road, -1 away
 ## from it, 0 not at all, and in between for a last step that is no whole one.
 func goes() -> float:
-	return _goes
+	return _goes if _stands else 0.0
 
-## Whether he is on his way over on red, at the pace and on the line he found the gap for.
-func is_over_on_red() -> bool:
+## Whether he is on his way over, at the pace and on the line he found the gap for.
+func is_over() -> bool:
 	return _set_out
 
-## Whether he keeps his line and goes round nobody: on the road, and on red from the moment he sets out.
+## Whether he keeps his line and goes round nobody: on the road, from the moment he sets out.
 func keeps_his_line() -> bool:
 	return _keeps_line
 
 ## Somebody comes in his way before he is on the road: he looks for a gap again. Whether he could.
 func think_again() -> bool:
-	if not _set_out or _curbs.distance_to_the_curb(_mover.position.x, _lane.direction()) < 0.0:
+	if not _set_out or _to_the_curb(_lane.position_along()) < 0.0:
 		return false
+	_asks_in = 0
 	_set_out = false
+	_leave_the_road()
 	_stop_steering()
 	return true
 
-## **Somebody comes along the main road and will pass at `along`**: he who waits, or comes to his place, stands clear of that
+## **Somebody comes along the road and will pass at `along`**: he who waits, or comes to his place, stands clear of that
 ## line until they are past: nearer the curb where he is on that side of it and there is ground and nobody, and otherwise
 ## behind it. False where that is none of his business, and he hurries or waits as everybody does.
 func make_room(along: float) -> bool:
 	if not _is_at_it or _set_out or _keeps_line or not (_stands or _place != CurbPlaces.NONE):
 		return false
-	var theirs := _curbs.distance_to_the_curb(along, _lane.direction())
+	var theirs := _to_the_curb(along)
 	var rests := _rests_at()
 	if absf(theirs - rests) >= CLEAR_OF_THEM:
 		# His place is clear of them, and he is in it or comes to it on his own side of their way.
 		return _stands or rests > theirs
 	var nearer := theirs - CLEAR_OF_THEM
-	var nearest := _curbs.stop_before_the_curb(_place - 2) + BEHIND_ANOTHER if _curbs.has_somebody_before(_curb, _place) else NEAREST
-	var is_free := nearer >= nearest and _curbs.distance_to_the_curb(_mover.position.x, _lane.direction()) < theirs
+	var nearest := _curbs.stop_before_the_curb(_ground, _place - 2) + BEHIND_ANOTHER if _curbs.has_somebody_before(_curb, _place) else NEAREST
+	var is_free := nearer >= nearest and _to_the_curb(_lane.position_along()) < theirs
 	_aside_at = nearer if is_free else theirs + CLEAR_OF_THEM
 	_aside_left = MAKES_ROOM_FOR
 	_settled = false
+	_asks_in = 0
 	return true
 
 ## Whether they turn to the road on this tick, having stood aside: they are drawn facing the way they would go.
 func turns_to_the_road() -> bool:
 	return _turns
+
+## He has turned a corner or changed his lane: the road he comes to now may be a step away.
+func look_at_once() -> void:
+	_asks_in = 0
 
 ## Gives up the place and whatever they had in mind: on every way out.
 func let_go() -> void:
@@ -138,6 +164,8 @@ func let_go() -> void:
 		return
 	_is_at_it = false
 	_give_back()
+	_leave_the_road()
+	_road = -1
 	_stands = false
 	_set_out = false
 	_turns = false
@@ -152,54 +180,83 @@ func advance(delta: float, may_steer: bool, at_his_pace: bool) -> void:
 	if _asks_in > 0:
 		_asks_in -= 1
 		return
-	var along := _mover.position.x
-	var far := _curbs.distance_to_the_crossing(along)
-	if far > 0.0:
+	if may_steer and _settled and _stands and _aside_left <= 0.0 and _place != CurbPlaces.NONE:
+		# Nothing moves them but the light, or a gap, which they look for every few ticks.
+		_turns = false
+		var red := _curbs.is_red(_lane.is_vertical(), _road, _lane.corridor_index())
+		_counts_his_wait(delta * LOOKS_EVERY, red)
+		_asks_in = LOOKS_EVERY - 1
+		if at_his_pace:
+			_consider_setting_out(red)
+		return
+	var along := _lane.position_along()
+	var ground := _curbs.ground(_lane.is_vertical())
+	var road := ground.road_from(along, _lane.direction())
+	if _is_at_it and (road != _road or ground != _ground):
 		let_go()
-		_asks_in = floori(far / A_TICK)
+	_ground = ground
+	var ahead := ground.distance_to_the_curb(road, along, _lane.direction())
+	var lane := _lane.lane_index()
+	var sidewalk := ground.sidewalk_of(lane)
+	var far := ahead - _curbs.reach(ground)
+	if far > 0.0 or sidewalk < 0:
+		let_go()
+		_asks_in = floori(maxf(0.0, far) / A_TICK)
 		return
 	var street := _lane.corridor_index()
-	if not may_steer:
-		_settled = false
-	if _stands and _settled and _aside_left <= 0.0 and _place != CurbPlaces.NONE and _curbs.is_red(street):
-		# Nothing moves them but the light, or a gap.
-		_turns = false
-		if at_his_pace:
-			_consider_setting_out(street)
-		return
-	var ahead := _curbs.distance_to_the_curb(along, _lane.direction())
-	var lane := _lane.lane_index()
-	var sidewalk := _curbs.sidewalk_of(lane)
-	if sidewalk < 0 or ahead > _curbs.reach() or ahead < -_curbs.road_px() - _curbs.corner_px():
-		let_go()
+	_road = road
+	var where := Vector4i(road, street, lane, int(_lane.is_vertical()))
+	if where != _asked_at:
+		_asked_at = where
+		_is_a_road = ground.leads_over_a_road(road, street, lane)
+	if not _is_a_road:
 		return
 	_is_at_it = true
-	var file := lane - _curbs.first_lane(sidewalk)
+	var is_red := _curbs.is_red(_lane.is_vertical(), road, street)
+	if not _set_out and (_stands or _place != CurbPlaces.NONE):
+		_counts_his_wait(delta, is_red)
+	if not may_steer:
+		_settled = false
+	var file := lane - ground.first_lane(sidewalk)
 	_turns = false
 	if ahead < (-PUSHED_OVER if _stands else 0.0):
 		_give_back()
 		_stands = false
-		if -ahead < _curbs.road_px():
+		if -ahead < ground.road_px():
+			if not _set_out:
+				_set_out_from_here()
 			if may_steer:
 				_keep_the_line()
+				_asks_in = KEEPS_ON_FOR
 			return
 		_set_out = false
+		_leave_the_road()
 		_let_go_of_the_line()
 		# Off the road, past those who stand at the far curb.
-		_go_through(CurbPlaces.curb_of(street, -_lane.direction(), _curbs.first_lane(sidewalk)), file, sidewalk, may_steer)
+		_go_through(CurbPlaces.curb_of(_lane.is_vertical(), road, street, -_lane.direction(), ground.first_lane(sidewalk)), file, sidewalk, may_steer)
 		return
-	if not _curbs.is_red(street):
-		let_go()
-		return
-	var curb := CurbPlaces.curb_of(street, _lane.direction(), _curbs.first_lane(sidewalk))
 	if _set_out:
 		if may_steer:
 			_keep_the_line()
+			_asks_in = KEEPS_ON_FOR
 		return
 	_let_go_of_the_line()
+	var curb := CurbPlaces.curb_of(_lane.is_vertical(), road, street, _lane.direction(), ground.first_lane(sidewalk))
 	if _place == CurbPlaces.NONE:
+		if not is_red or not _heeds:
+			# He comes up to the curb and looks: where there is a gap he walks on.
+			var stops := _curbs.stop_before_the_curb(ground, 0)
+			if not is_red and ahead > stops + LOOKS_BEFORE and not _curbs.has_somebody_in(curb, file):
+				_asks_in = mini(floori((ahead - stops) / A_TICK), LOOKS_EVERY)
+				return
+			if ahead <= stops + LOOKS_BEFORE and at_his_pace and may_steer and not _curbs.has_somebody_in(curb, file) and _is_there_a_gap():
+				_set_out_from_here()
+				_keep_the_line()
+				return
+			if not is_red and ahead > stops and not _curbs.has_somebody_in(curb, file):
+				return
 		_curb = curb
-		_place = _curbs.take(_mover.get_instance_id(), curb, file, ahead)
+		_place = _curbs.take(_mover.get_instance_id(), ground, curb, file, ahead)
 	var rests := _rests_at()
 	var a_step := maxf(_mover.speed() * delta, THERE)
 	if _place == CurbPlaces.NONE and ahead >= rests + a_step:
@@ -207,7 +264,7 @@ func advance(delta: float, may_steer: bool, at_his_pace: bool) -> void:
 		return
 	_aside_left = maxf(0.0, _aside_left - delta)
 	if may_steer and _place != CurbPlaces.NONE:
-		var its_line := _curbs.line(street, sidewalk, CurbPlaces.file_of(_place)) + _apart
+		var its_line := ground.line(street, sidewalk, CurbPlaces.file_of(_place)) + _apart
 		if _aside_left > 0.0 and _aside_at > rests and _curbs.has_somebody_behind(_curb, _place):
 			its_line = move_toward(its_line, _middle_of(street, sidewalk), PAST_THE_ONE_BEHIND)
 		_steer_to(its_line, sidewalk)
@@ -215,12 +272,24 @@ func advance(delta: float, may_steer: bool, at_his_pace: bool) -> void:
 	_goes = _way_to(_aside_at if _aside_left > 0.0 else rests, ahead, a_step) if _stands else 0.0
 	if may_steer:
 		_face_the_road()
-	if _settled and at_his_pace:
-		_consider_setting_out(street)
+	# One whom a body beside him keeps from his place sets out from where that leaves him.
+	var is_still := may_steer or _goes == 0.0 and _mover.steering_added_to(Vector2.ZERO) == Vector2.ZERO
+	_looks = (_looks + 1) % LOOKS_EVERY
+	if _looks == 0 and (_settled or not is_red and is_still) and at_his_pace:
+		_consider_setting_out(is_red)
+
+## How long he has stood at the curb, for the cars that have their turn: at a red light nobody has one to claim.
+func _counts_his_wait(delta: float, is_red: bool) -> void:
+	if is_red:
+		_way = null
+	elif _way == null:
+		_way = WalkOver.new(_mover, _ground, _road)
+	else:
+		_way.waits_for(delta)
 
 ## How far from the curb he stands who is in his place, or in none, in px.
 func _rests_at() -> float:
-	return _curbs.stop_before_the_curb(maxi(_place, 0))
+	return _curbs.stop_before_the_curb(_ground, maxi(_place, 0))
 
 ## Which way somebody `ahead` px from the curb walks to stand `at` px from it, `a_step` px in this tick at the most: 0 once
 ## he is there, and less than a whole step for the last one, so that he stands at his place and not a step over it.
@@ -229,39 +298,67 @@ func _way_to(at: float, ahead: float, a_step: float) -> float:
 		return 0.0
 	return clampf((ahead - at) / a_step, -1.0, 1.0)
 
-## Somebody who does not heed the light sets out from his place as soon as there is a gap, with nobody before him.
-func _consider_setting_out(street: int) -> void:
-	if _heeds or _place == CurbPlaces.NONE or _curbs.has_somebody_before(_curb, _place):
+## How far before the curb the first place lies he looks already who comes up to it, in px: a walker's few steps.
+const LOOKS_BEFORE := 12.0
+
+## He sets out from where he stands as soon as there is a gap, with nobody before him, and on red only one who does not heed
+## it. One the curb has no place for stands at it all the same, and nobody is before him.
+func _consider_setting_out(is_red: bool) -> void:
+	if is_red and _heeds or _place != CurbPlaces.NONE and _curbs.has_somebody_before(_curb, _place):
 		return
-	_looks = (_looks + 1) % LOOKS_EVERY
-	if _looks == 0 and _gap.is_there(_mover.position, _lane.direction(), _mover.speed(), _curbs.junction(street)):
-		_give_back()
-		_stands = false
-		_settled = false
-		_set_out = true
+	if _is_there_a_gap():
+		_set_out_from_here()
 		_keep_the_line()
 
+func _is_there_a_gap() -> bool:
+	return _gap.is_there(_way if _way != null else WalkOver.new(_mover, _ground, _road))
+
+## He is on his way over, and the cars know of him.
+func _set_out_from_here() -> void:
+	_give_back()
+	_stands = false
+	_settled = false
+	_leave_the_road()
+	_set_out = true
+	_way = WalkOver.new(_mover, _ground, _road)
+	_people.sets_out(_way)
+
+## The cars need not look at him any more.
+func _leave_the_road() -> void:
+	if _way != null:
+		_people.leaves(_way)
+		_way = null
+
+## How far ahead of somebody at `along` the curb he comes to is, in px.
+func _to_the_curb(along: float) -> float:
+	return _ground.distance_to_the_curb(_road, along, _lane.direction())
+
 ## Past the ones who stand at a curb: their own line where nobody stands in it, the other lane's, or between the two.
-func _go_through(curb: Vector3i, file: int, sidewalk: int, may_steer: bool) -> void:
+func _go_through(curb: Vector4i, file: int, sidewalk: int, may_steer: bool) -> void:
 	if not _curbs.has_somebody_in(curb, file):
 		_stop_steering()
+		_asks_in = KEEPS_ON_FOR
 		return
 	if not may_steer:
 		return
 	var street := _lane.corridor_index()
-	_steer_to(_curbs.line(street, sidewalk, 1 - file) if not _curbs.has_somebody_in(curb, 1 - file) \
+	_asks_in = KEEPS_ON_FOR
+	_steer_to(_ground.line(street, sidewalk, 1 - file) if not _curbs.has_somebody_in(curb, 1 - file) \
 			else _middle_of(street, sidewalk), sidewalk)
 
 ## The line between the two that sidewalk is walked on.
 func _middle_of(street: int, sidewalk: int) -> float:
-	return (_curbs.line(street, sidewalk, 0) + _curbs.line(street, sidewalk, 1)) * 0.5
+	return (_ground.line(street, sidewalk, 0) + _ground.line(street, sidewalk, 1)) * 0.5
 
-## He walks straight on from where he is, and goes on doing so once somebody has pushed him off it.
+## He walks straight on from where he is, and goes on doing so once somebody has pushed him off it. One who has just come round
+## the corner is on the very edge of his sidewalk still: he keeps a body's width inside it, or he would go over beside the paint.
 func _keep_the_line() -> void:
+	var sidewalk := _ground.sidewalk_of(_lane.lane_index())
 	if not _keeps_line:
 		_keeps_line = true
-		_line = _lane.position_across()
-	_steer_to(_line, _curbs.sidewalk_of(_lane.lane_index()))
+		var band := _ground.band(_lane.corridor_index(), sidewalk)
+		_line = clampf(_lane.position_across(), band.x + INSIDE_THE_EDGE, band.y - INSIDE_THE_EDGE)
+	_steer_to(_line, sidewalk)
 
 func _let_go_of_the_line() -> void:
 	if _keeps_line:
@@ -271,7 +368,7 @@ func _let_go_of_the_line() -> void:
 
 func _steer_to(line: float, sidewalk: int) -> void:
 	# To a quarter px, which a place on the map holds exactly: a remainder would leave them steering, and facing, to the side.
-	_lane.detour_to_within(snappedf(line, 0.25), _curbs.band(_lane.corridor_index(), sidewalk))
+	_lane.detour_to_within(snappedf(line, 0.25), _ground.band(_lane.corridor_index(), sidewalk))
 	_steers = true
 
 func _stop_steering() -> void:

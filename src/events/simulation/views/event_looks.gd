@@ -17,12 +17,14 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 	match look.picture():
 		EventDef.Look.CAT, EventDef.Look.MOUSE, EventDef.Look.YELLER, EventDef.Look.NEIGHBOR, \
 				EventDef.Look.DOG_WALKER, EventDef.Look.BUSKER, EventDef.Look.LOOSE_DOG, \
-				EventDef.Look.LEAF_BLOWER, EventDef.Look.CYCLIST, EventDef.Look.CHARGING_DOG, \
+				EventDef.Look.CYCLIST, EventDef.Look.CHARGING_DOG, \
 				EventDef.Look.CHATTING_MOTHER, EventDef.Look.POSTER_CREW, \
 				EventDef.Look.POSTER_CREW_SQUARE, EventDef.Look.IMPACT_CRATER, \
 				EventDef.Look.LANE_CRATER, EventDef.Look.STEAM, EventDef.Look.LOUDSPEAKER_MAST, \
 				EventDef.Look.SCHOOLCHILDREN, EventDef.Look.STREET_CHASE, EventDef.Look.FOOD_CART:
 			return FigureLook.new(event, look, body, drawer, skip_draw, drawn_view, trail)
+		EventDef.Look.LEAF_BLOWER:
+			return LeafBlowerLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.DELIVERY_VAN, EventDef.Look.FIRE_ENGINE, EventDef.Look.ICE_CREAM_VAN, \
 				EventDef.Look.LORRY, EventDef.Look.POLICE_CAR, EventDef.Look.UNMARKED_VAN, \
 				EventDef.Look.RIOT_VAN, EventDef.Look.ARMY_TRUCK, EventDef.Look.MOVING_VAN, \

@@ -24,7 +24,8 @@ const MOUSE_B := "events/mouse_b"
 ## picture of somebody holding a lead rather than a picture of nobody in particular. Every row draws
 ## something of its own.
 const PERSON := "events/person"
-const YELLER := "events/yeller"
+## The man who shouts, one arm up and his mouth open.
+const YELLER := "illustrated/shouter/walk_south-east_10"
 const NEIGHBOR := "events/neighbor_front"
 const BUSKER := "events/busker"
 const POSTER_CREW := "events/poster_crew"
@@ -80,7 +81,8 @@ const GUARD_SHADOW_RADIUS := 9.0
 const BARRICADE_PILE := "events/barricade_pile"
 const DOG := "events/dog"
 const CYCLIST := "events/cyclist"
-const LEAF_BLOWER := "events/leaf_blower"
+## The man with the leaf blower, the tube straight ahead of him.
+const LEAF_BLOWER := "illustrated/sweeper/stand_east_10"
 const PIGEON := "events/pigeon"
 const PIGEON_DOWN := "events/pigeon_down"
 const CHARGING_DOG := "events/charging_dog"
@@ -146,21 +148,6 @@ const PERSON_BY_VIEW_B := {
 	"side": "events/person_side_b",
 	"front_diagonal": "events/person_front_diagonal_b",
 	"back_diagonal": "events/person_back_diagonal_b",
-}
-const YELLER_BY_VIEW := {
-	"front": "events/yeller_front",
-	"back": "events/yeller_back",
-	"side": "events/yeller_side",
-	"front_diagonal": "events/yeller_front_diagonal",
-	"back_diagonal": "events/yeller_back_diagonal",
-}
-## See `PERSON_BY_VIEW_B` above for the frame-authoring rule.
-const YELLER_BY_VIEW_B := {
-	"front": "events/yeller_front_b",
-	"back": "events/yeller_back_b",
-	"side": "events/yeller_side_b",
-	"front_diagonal": "events/yeller_front_diagonal_b",
-	"back_diagonal": "events/yeller_back_diagonal_b",
 }
 ## The neighbor, the passer-by's own body in work clothes (`docs/GRAPHICS.md`, the neighbor): the
 ## same five views and the same feet-passing frames, so the gait is the dog walker's own.
@@ -242,28 +229,10 @@ const PROTESTER_BY_VIEW_B := {
 	"front_diagonal": "events/protester_front_diagonal_b",
 	"back_diagonal": "events/protester_back_diagonal_b",
 }
-const LEAF_BLOWER_BY_VIEW := {
-	"front": "events/leaf_blower_front",
-	"back": "events/leaf_blower_back",
-	"side": "events/leaf_blower_side",
-	"front_diagonal": "events/leaf_blower_front_diagonal",
-	"back_diagonal": "events/leaf_blower_back_diagonal",
-}
-## See `PERSON_BY_VIEW_B` for the frame-authoring rule. `leaf_blower` never moves today, so this
-## is never actually reached in play — wired for uniformity the way `lorry`'s own diagonal views
-## are, in case a future site ever turns him.
-const LEAF_BLOWER_BY_VIEW_B := {
-	"front": "events/leaf_blower_front_b",
-	"back": "events/leaf_blower_back_b",
-	"side": "events/leaf_blower_side_b",
-	"front_diagonal": "events/leaf_blower_front_diagonal_b",
-	"back_diagonal": "events/leaf_blower_back_diagonal_b",
-}
-
 ## **Who in `look`'s picture is drawn from a model** (`ModelledFigure`), nobody for a look drawn by hand in
 ## the tables of this file: the policeman, the robber and the guard, who come after her (`PursuerLook`), the guard posted at a
-## roadblock (`RoadblockLook`) and at a checkpoint (`CheckpointLook`), and the robber running from the policeman in the street chase
-## (`FigureLook._draw_street_chase()`). The first of them stands at the event's own place, or where
+## roadblock (`RoadblockLook`) and at a checkpoint (`CheckpointLook`), the robber running from the policeman in the street chase
+## (`FigureLook._draw_street_chase()`), and the man who shouts (`FigureLook._draw_shouter()`). The first of them stands at the event's own place, or where
 ## `EventFootprints.wherever_he_stands()` says. They are drawn with no bob, since their legs carry them.
 static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 	match look:
@@ -273,6 +242,8 @@ static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 			return [ModelledFigure.robber()]
 		EventDef.Look.STREET_CHASE:
 			return [ModelledFigure.robber(), ModelledFigure.policeman()]
+		EventDef.Look.YELLER:
+			return [ModelledFigure.shouter()]
 		EventDef.Look.MASKED_PURSUER, EventDef.Look.DOOR_GUARD, EventDef.Look.VAN_GUARD_GIVING_CHASE, \
 				EventDef.Look.GUARDSMAN_GIVING_CHASE, EventDef.Look.ROADBLOCK, \
 				EventDef.Look.CLOSING_ROADBLOCK, EventDef.Look.CHECKPOINT_HUT:
@@ -289,6 +260,15 @@ const MODELLED_FIGURE_STANDS_AS := Vector2(34.0, 44.0)
 ## The same of a guard who comes after her, who is taken to be as wide as his outstretched arm.
 const CHASING_GUARD_STANDS_AS := Vector2(36.0, 44.0)
 
+## The size the man who shouts is taken to be, and the man with the leaf blower, whose leaves are not counted.
+const SHOUTER_STANDS_AS := Vector2(26.0, 44.0)
+const LEAF_BLOWER_STANDS_AS := Vector2(34.0, 42.0)
+
+## **What `look` draws all round its feet**, whichever way it faces, that is in no picture standing on them: the man
+## with the leaf blower, his leaves and what flies (`LeafBlowerLook.box()`). Empty for every other look.
+static func drawn_round_its_feet(look: EventDef.Look) -> Rect2:
+	return LeafBlowerLook.box() if look == EventDef.Look.LEAF_BLOWER else Rect2()
+
 ## **The size `look`'s picture is taken to fill on the ground it stands on** (`EventFootprints.box_of()`), in
 ## px: its badge's, and for somebody drawn from a model a size of his own. Empty for a look with no picture.
 static func stands_as(look: EventDef.Look) -> Vector2:
@@ -299,6 +279,10 @@ static func stands_as(look: EventDef.Look) -> Vector2:
 		EventDef.Look.MASKED_PURSUER, EventDef.Look.DOOR_GUARD, EventDef.Look.VAN_GUARD_GIVING_CHASE, \
 				EventDef.Look.GUARDSMAN_GIVING_CHASE:
 			return CHASING_GUARD_STANDS_AS
+		EventDef.Look.YELLER:
+			return SHOUTER_STANDS_AS
+		EventDef.Look.LEAF_BLOWER:
+			return LEAF_BLOWER_STANDS_AS
 	var icon := icon_for(look)
 	return Vector2.ZERO if icon.is_empty() else native_size(icon)
 
@@ -1154,7 +1138,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.MOUSE:
 			_collect_views(sources, [MOUSE_BY_VIEW, MOUSE_BY_VIEW_B])
 		EventDef.Look.YELLER:
-			_collect_views(sources, [YELLER_BY_VIEW, YELLER_BY_VIEW_B])
+			# Drawn from a model (`modelled()`).
+			pass
 		EventDef.Look.NEIGHBOR:
 			_collect_views(sources, [NEIGHBOR_BY_VIEW, NEIGHBOR_BY_VIEW_B])
 		EventDef.Look.DOG_WALKER:
@@ -1178,7 +1163,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.LOOSE_DOG:
 			_collect_views(sources, [DOG_BY_VIEW, DOG_BY_VIEW_B, DOG_BY_VIEW_C])
 		EventDef.Look.LEAF_BLOWER:
-			_collect_views(sources, [LEAF_BLOWER_BY_VIEW, LEAF_BLOWER_BY_VIEW_B])
+			# Drawn from a model, with what lies and flies ahead of him (`LeafBlowerLook`).
+			pass
 		EventDef.Look.BIRDS:
 			_collect_views(sources, [PIGEON_BY_VIEW, PIGEON_DOWN_BY_VIEW])
 		EventDef.Look.SQUIRRELS:

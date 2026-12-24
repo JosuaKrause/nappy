@@ -465,7 +465,7 @@ func _walk_at_a_precinct_wall(t: TestRunner, crowd: Crowd, map: CityMap, rows: A
 	var last_px := along_axis.start_of(wall + rows.size())
 	var standing := 0
 	var inside := 0
-	var turned := 0
+	var turned: Dictionary[CrowdAgent, bool] = {}
 	crowd.use_focus(FakeCrowdFocus.new(at))
 	for frame in int(round(20.0 / STEP)):
 		crowd.step(STEP)
@@ -476,13 +476,13 @@ func _walk_at_a_precinct_wall(t: TestRunner, crowd: Crowd, map: CityMap, rows: A
 					standing += 1
 			if map.is_obstructed(map.world_to_tile(walker.position)):
 				inside += 1
-	for walker in walkers:
-		if walker.travelling_vertically() != vertical \
-				or walker.heading().dot(Vector2.DOWN if vertical else Vector2.RIGHT) < 0.0:
-			turned += 1
+			# Asked as they go: one that walks out of the crowd's box after it has turned comes back in elsewhere, heading any way.
+			if walker.travelling_vertically() != vertical \
+					or walker.heading().dot(Vector2.DOWN if vertical else Vector2.RIGHT) < 0.0:
+				turned[walker] = true
 	t.check(inside == 0, "nobody walks into a body %s (%d frames somebody did)" % [label, inside])
-	t.check(turned == walkers.size(),
-			"every walker has turned round or off the street (%d of %d)" % [turned, walkers.size()])
+	t.check(turned.size() == walkers.size(),
+			"every walker has turned round or off the street (%d of %d)" % [turned.size(), walkers.size()])
 	# Six walkers over 1200 frames is 7200 walker-frames; a stride is a few dozen of them each.
 	t.check(standing < 6 * 150,
 			"and they do not stand at it (%d walker-frames in front of it)" % standing)

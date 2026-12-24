@@ -435,21 +435,21 @@ func _test_no_vehicle_is_put_down_in_the_end_of_another(t: TestRunner) -> void:
 			var clear := EventPlan.new(row, here + Vector2(apart + 2.0, 0.0))
 			t.check(StreetInvalidation.room_around(clear, standing, boxes) > -INF, "%s past the end of %s is let" % pair)
 
-## **`keep_quiet()` adds a refusal from the moment it is said**: before it a leaf blower loud on the
+## **`keep_quiet()` adds a refusal from the moment it is said**: before it a street musician loud on the
 ## ground has room, after it none, refused by the ground alone and counted under the rule's name,
 ## and one standing past its loud reach keeps all its room.
 func _test_the_quiet_ground_is_kept_from_the_moment_it_is_told(t: TestRunner) -> void:
-	var leaf := Shipped.rows().by_id("leaf_blower")
+	var busker := Shipped.rows().by_id("busker")
 	var ground := Rect2(Vector2(3000, 3000), Vector2(256, 256))
 	var middle := ground.get_center().y
-	var loud := EventPlan.new(leaf, Vector2(ground.position.x - leaf.loud_within() * 0.5, middle))
-	var past := EventPlan.new(leaf, Vector2(ground.position.x - leaf.loud_within() - 40.0, middle))
+	var loud := EventPlan.new(busker, Vector2(ground.position.x - busker.loud_within() * 0.5, middle))
+	var past := EventPlan.new(busker, Vector2(ground.position.x - busker.loud_within() - 40.0, middle))
 	var rules := StreetInvalidation.new(CityMap.new(Lattices.game()), null, [] as Array[Rect2], PackedVector2Array(), null)
 	t.check(rules.room(loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == INF,
-			"before the quiet ground is told a leaf blower beside it has all the room there is")
+			"before the quiet ground is told a street musician beside it has all the room there is")
 	rules.keep_quiet([ground] as Array[Rect2])
 	t.check(rules.room(loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO, NONE, NONE) == -INF,
-			"after it, the same leaf blower has none")
+			"after it, the same musician has none")
 	t.check(_refused_by_the_ground_alone(rules, loud, GameEnums.BlockerRole.FRICTION, Vector2i.ZERO,
 			NONE, NONE), "and is refused by the ground alone, among any plans")
 	t.check(int(rules.refusals().get("QuietGroundRule", 0)) >= 1,

@@ -48,12 +48,10 @@ const EXPECTED_MIRRORED: Array[bool] = [false, false, false, true, true, true, f
 ## checks below run once over the whole set rather than once per family by hand.
 const FAMILY_DICTS := {
 	"person": EventPictures.PERSON_BY_VIEW,
-	"yeller": EventPictures.YELLER_BY_VIEW,
 	"busker": EventPictures.BUSKER_BY_VIEW,
 	"poster_crew": EventPictures.POSTER_CREW_BY_VIEW,
 	"poster_crew_square": EventPictures.POSTER_CREW_SQUARE_BY_VIEW,
 	"protester": EventPictures.PROTESTER_BY_VIEW,
-	"leaf_blower": EventPictures.LEAF_BLOWER_BY_VIEW,
 	"chatting_mother_walking": EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW,
 	"chatting_mother_talking": EventPictures.CHATTING_MOTHER_TALKING_BY_VIEW,
 	"cat_crouched": EventPictures.CAT_CROUCHED_BY_VIEW,

@@ -1,7 +1,7 @@
 class_name FigureLook
 extends EventLook
 ## A row drawn as one figure: the people and animals who walk, stand or sit by themselves (the
-## mouse, the cat, the yeller, the neighbor, the dog walker, the loose dog, the leaf blower, the
+## mouse, the cat, the yeller, the neighbor, the dog walker, the loose dog, the
 ## cyclist, the charging dog, the chatting mother, the busker, the poster crews), the schoolchildren
 ## running as one pack behind their leader, the robber running down her sidewalk with a policeman
 ## after him, and the single pictures that stand on a spot (a food cart, a vent's steam, a
@@ -56,6 +56,9 @@ var _trail: EventTrail
 var _robber := ModelledFigure.robber()
 var _policeman := ModelledFigure.policeman()
 
+## The man who walks up and down shouting.
+var _shouter := ModelledFigure.shouter()
+
 ## Handed, as its event is set up, what every look is handed and the ground the event covered, none
 ## for a row whose look trails nothing along its heading (`EventBehaviours.compose()` makes it first).
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
@@ -72,8 +75,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_eight_view(EventPictures.MOUSE_BY_VIEW, event.facing_now(), canvas, false,
 					EventPictures.MOUSE_BY_VIEW_B)
 		EventDef.Look.YELLER:
-			_draw_eight_view(EventPictures.YELLER_BY_VIEW, event.facing_now(), canvas, false,
-					EventPictures.YELLER_BY_VIEW_B)
+			_draw_shouter(canvas)
 		EventDef.Look.NEIGHBOR:
 			_draw_eight_view(EventPictures.NEIGHBOR_BY_VIEW, event.facing_now(), canvas, false,
 					EventPictures.NEIGHBOR_BY_VIEW_B)
@@ -87,9 +89,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_schoolchildren(canvas)
 		EventDef.Look.STREET_CHASE:
 			_draw_street_chase(canvas)
-		EventDef.Look.LEAF_BLOWER:
-			_draw_eight_view(EventPictures.LEAF_BLOWER_BY_VIEW, event.facing_now(), canvas, false,
-					EventPictures.LEAF_BLOWER_BY_VIEW_B)
 		EventDef.Look.CYCLIST:
 			var rider := _rider_pictures()
 			_draw_eight_view(rider[0], event.facing_now(), canvas, false, rider[1])
@@ -286,7 +285,16 @@ func _draw_street_chase(canvas: CanvasItem) -> void:
 	if policeman_at.y <= 0.0:
 		draw_the_robber.call()
 
-## **Figures strung out along the ground covered are redrawn every drawn frame while they cover it**
+## The man who shouts, in the picture his walk has come to.
+func _draw_shouter(canvas: CanvasItem) -> void:
+	select_view(event.facing_now())
+	var walking := ModelledFigure.Pose.WALKING
+	var ground := _ground_drawn(_shouter, walking)
+	_cast_modelled(canvas, _shouter, walking, _view_sector, ground)
+	_draw_modelled(canvas, _shouter, walking, _view_sector, ground)
+
+## The man who shouts is redrawn in every drawn frame while he walks, where the engine draws him then
+## (`_ground_drawn()`). **Figures strung out along the ground covered are redrawn every drawn frame while they cover it**
 ## (`EventPictures.trails_along_its_heading()`, the pack and the chase): each child's weave and frame,
 ## and each of the chase's pair's frames and the policeman's place along the trail, are functions of
 ## the ground covered with a phase of their own, which no bit of the key can name. It settles the
@@ -294,7 +302,9 @@ func _draw_street_chase(canvas: CanvasItem) -> void:
 ##
 ## Overrides EventLook._picture_never_settles.
 func _picture_never_settles() -> bool:
-	if EventPictures.trails_along_its_heading(_look.picture()) and event.gait_is_moving():
+	var steps := _look.picture() == EventDef.Look.YELLER \
+			or EventPictures.trails_along_its_heading(_look.picture())
+	if steps and event.gait_is_moving():
 		return true
 	return super()
 

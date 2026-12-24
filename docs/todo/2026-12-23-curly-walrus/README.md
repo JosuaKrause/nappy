@@ -42,7 +42,7 @@ Then, from step 4:
 4. [what-shuts-a-whole-street.md](what-shuts-a-whole-street.md)
 5. [street-trees-and-the-trees-of-squares.md](street-trees-and-the-trees-of-squares.md)
 6. [the-fire-truck-the-unmarked-van-and-the-army-truck.md](the-fire-truck-the-unmarked-van-and-the-army-truck.md)
-7. [the-shouting-man-the-leaf-blower-the-dog-walker-and-the-dogs.md](the-shouting-man-the-leaf-blower-the-dog-walker-and-the-dogs.md)
+7. [the-dog-walker-and-the-dogs.md](the-dog-walker-and-the-dogs.md)
 8. [garbage-sacks-and-litter.md](garbage-sacks-and-litter.md)
 9. [the-roofs.md](the-roofs.md)
 10. [roadblocks-and-the-checkpoints-hut-and-boom.md](roadblocks-and-the-checkpoints-hut-and-boom.md)
