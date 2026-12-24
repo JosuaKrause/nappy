@@ -92,6 +92,8 @@ src/
 	                        and whether it is laid on the picture
 	  way_to_route.gd       which way day 1's route lies from a tile off it and how far (one sweep of the
 	                        city's walk field from the route's ground), the one way the wrong-way arrow points
+	  shut_streets.gd       which streets are shut to her today, both sidewalks blocked: what the wrong way's
+	                        words and the turn-back thought both ask
 	  way_back.gd           where she can walk back to from a barrier she is pressed against: the street
 	                        she last walked that the day has not shut, the one way turn back's arrow points
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper

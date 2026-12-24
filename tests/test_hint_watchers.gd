@@ -127,8 +127,6 @@ class _Body extends FakeEvent:
 ## heading of its last `toward()`, how many tiles it was asked the distance of, and the route its walk
 ## began with.
 class _WayIn extends WayToRoute:
-	var shut := false
-	var asked_shut_at := Vector2i.ZERO
 	var way := Vector2i.LEFT
 	var steps := 3
 	var from_tile := Vector2i.ZERO
@@ -138,11 +136,6 @@ class _WayIn extends WayToRoute:
 
 	func _init() -> void:
 		super(null)
-
-	## Overrides WayToRoute.is_on_a_shut_street.
-	func is_on_a_shut_street(tile: Vector2i) -> bool:
-		asked_shut_at = tile
-		return shut
 
 	## Overrides WayToRoute.begin_walk.
 	func begin_walk(route: TutorialRoute) -> void:
@@ -159,19 +152,37 @@ class _WayIn extends WayToRoute:
 		facing = heading
 		return way
 
+## The streets shut today as the case sets them: every street or none is shut (`shut`), the tile asked of last
+## kept, and a body shuts its street unless its tile is set open.
+class _Shut extends ShutStreets:
+	var shut := false
+	var asked_at := Vector2i.ZERO
+	var open_tiles := {}
+
+	func _init(is_shut_now := false) -> void:
+		super(null)
+		shut = is_shut_now
+
+	## Overrides ShutStreets.is_shut.
+	func is_shut(tile: Vector2i) -> bool:
+		asked_at = tile
+		return shut
+
+	## Overrides ShutStreets.shuts_its_street.
+	func shuts_its_street(tile: Vector2i) -> bool:
+		return not open_tiles.has(tile)
+
 ## A way back that answers what the case sets and keeps what it is told: the tiles she stood on, the
-## barriers it was asked the way back from, the walks begun. Every street runs along `axis`, and a body
-## shuts its street unless its tile is set open.
+## barriers it was asked the way back from, the walks begun. Every street runs along `axis`.
 class _Way extends WayBack:
 	var back := Vector2i.ZERO
 	var axis := Vector2i.ZERO
-	var open_tiles := {}
 	var stood_on: Array[Vector2i] = []
 	var asked_for: Array[Vector2i] = []
 	var walks := 0
 
 	func _init(along: Vector2i, toward: Vector2i) -> void:
-		super(null)
+		super(null, null)
 		axis = along
 		back = toward
 
@@ -187,10 +198,6 @@ class _Way extends WayBack:
 	func from(barrier: Vector2i) -> Vector2i:
 		asked_for.append(barrier)
 		return back
-
-	## Overrides WayBack.shuts_its_street.
-	func shuts_its_street(tile: Vector2i) -> bool:
-		return not open_tiles.has(tile)
 
 	## Overrides WayBack.runs_along.
 	func runs_along(_tile: Vector2i) -> Vector2i:
@@ -420,8 +427,9 @@ static func _shutting_a_sidewalk() -> float:
 func _frame_at(tile: Vector2i, seconds := 0.1, heading := Vector2.RIGHT) -> HintFrame:
 	return HintFrame.new(Lattices.px_at(Vector2(tile) + Vector2(0.5, 0.5)), heading, seconds)
 
-func _back_to(route: TutorialRoute, way: WayToRoute = null) -> BackToRouteWatcher:
-	var watcher := BackToRouteWatcher.new(_Ground.new(), way if way != null else _WayIn.new())
+func _back_to(route: TutorialRoute, way: WayToRoute = null, streets: ShutStreets = null) -> BackToRouteWatcher:
+	var watcher := BackToRouteWatcher.new(_Ground.new(), way if way != null else _WayIn.new(),
+			streets if streets != null else _Shut.new())
 	watcher.begin_walk(route)
 	return watcher
 
@@ -484,22 +492,21 @@ func _test_off_the_route_asks_after_a_moment_with_the_ways_direction(t: TestRunn
 ## and held while it stands: `SHUT_WAY` off the route on a shut street, none on an open one, none for a walk
 ## back along the route itself, and none once a new walk begins.
 func _test_a_bubble_on_a_shut_street_says_so_in_its_case(t: TestRunner) -> void:
-	var way := _WayIn.new()
-	way.shut = true
-	var watcher := _back_to(_Route.new(10, Rect2i()), way)
+	var streets := _Shut.new(true)
+	var watcher := _back_to(_Route.new(10, Rect2i()), null, streets)
 	_tick(watcher, Vector2i(14, 4), 1.0, Vector2.UP)
 	t.check(watcher.about() == &"", "before the bubble goes up there is no case")
 	watcher.shown()
-	t.check(watcher.about() == BackToRouteWatcher.SHUT_WAY and way.asked_shut_at == Vector2i(14, 4),
+	t.check(watcher.about() == BackToRouteWatcher.SHUT_WAY and streets.asked_at == Vector2i(14, 4),
 			"off the route on a shut street the bubble's case says so, asked of her tile")
-	way.shut = false
+	streets.shut = false
 	_tick(watcher, Vector2i(11, 4))
 	t.check(watcher.about() == BackToRouteWatcher.SHUT_WAY, "and holds while the bubble stands")
 	_tick(watcher, Vector2i(14, 4), 1.0, Vector2.UP)
 	watcher.shown()
 	t.check(watcher.about() == &"", "off the route on an open way there is no case")
-	way.shut = true
-	var behind := _back_to(_Route.new(10, Rect2i()), way)
+	streets.shut = true
+	var behind := _back_to(_Route.new(10, Rect2i()), null, streets)
 	for y in range(0, 21):
 		_tick(behind, Vector2i(11, y))
 	_tick(behind, Vector2i(11, 14), 0.1, Vector2.UP)
@@ -1080,13 +1087,15 @@ func _street_row(map: _Ground, y: int, from: int, to: int) -> void:
 
 ## A turn-back watcher over the way back set on `way`, on a walk with a tutorial route (day 1) or none
 ## (a later day): the press applies on both.
-func _turn_back(map: CityMap, events: EventManager, way: WayBack, day_one := true) -> TurnBackWatcher:
-	var watcher := TurnBackWatcher.new(map, events, way)
+func _turn_back(map: CityMap, events: EventManager, way: WayBack, day_one := true,
+		streets: ShutStreets = null) -> TurnBackWatcher:
+	var watcher := TurnBackWatcher.new(map, events, way, streets if streets != null else _Shut.new())
 	watcher.begin_walk(_Route.new(-1, Rect2i()) if day_one else null)
 	return watcher
 
-func _day_one_turn_back(map: CityMap, events: EventManager, way: WayBack) -> TurnBackWatcher:
-	return _turn_back(map, events, way)
+func _day_one_turn_back(map: CityMap, events: EventManager, way: WayBack,
+		streets: ShutStreets = null) -> TurnBackWatcher:
+	return _turn_back(map, events, way, true, streets)
 
 ## A street across the screen, whose way back is left.
 func _eastbound() -> _Way:
@@ -1133,9 +1142,9 @@ func _test_a_press_names_the_body_that_closes_its_street(t: TestRunner) -> void:
 	var sealed: Vector2i = mouth.map.world_to_tile(body)
 	var decoy: Array[StringName] = [&"events/food_cart_end"]
 	mouth.events.stand_a_body(mouth.map.tile_to_world(sealed + Vector2i.LEFT), 20.0, null, Vector2.RIGHT, decoy)
-	var way := _southbound()
-	way.open_tiles[sealed + Vector2i.LEFT] = true
-	var watcher := _turn_back(mouth.map, mouth.events, way, false)
+	var streets := _Shut.new()
+	streets.open_tiles[sealed + Vector2i.LEFT] = true
+	var watcher := _turn_back(mouth.map, mouth.events, _southbound(), false, streets)
 	watcher.asks(_frame_over(stopped, Vector2.DOWN))
 	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN)) and watcher.subject().names() == CART,
 			"a sealed body she is pressed against is named by its own silhouette, not the one beside it that closes nothing (%s)"
@@ -1256,7 +1265,7 @@ func _test_turn_back_counts_the_press_afresh_after_a_break(t: TestRunner) -> voi
 func _stopped_west_of(body: Vector2, reach: float) -> Vector2:
 	return body + Vector2.LEFT * (reach + Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS)
 
-## **Which bodies close a street is the way back's to say**: a body on a tile it says shuts nothing (a
+## **Which bodies close a street is `ShutStreets`' to say**: a body on a tile it says shuts nothing (a
 ## café, a district door's hut, one of a pair thinned to one body) asks nothing; one it says shuts its
 ## street asks.
 func _test_turn_back_answers_to_a_closing_body_only(t: TestRunner) -> void:
@@ -1266,14 +1275,15 @@ func _test_turn_back_answers_to_a_closing_body_only(t: TestRunner) -> void:
 	events.stand_a_body(map.tile_to_world(Vector2i(5, 3)), 16.0)
 	events.stand_a_body(map.tile_to_world(Vector2i(11, 3)), 16.0)
 	var way := _eastbound()
-	way.open_tiles[Vector2i(5, 3)] = true
-	var hard := _day_one_turn_back(map, events, way)
+	var streets := _Shut.new()
+	streets.open_tiles[Vector2i(5, 3)] = true
+	var hard := _day_one_turn_back(map, events, way, streets)
 	var at_the_cafe := _stopped_west_of(map.tile_to_world(Vector2i(5, 3)), 16.0)
 	t.check(not hard.asks(_frame_over(at_the_cafe, Vector2.RIGHT, 5.0)),
 			"pressed against a body on a tile that shuts no street (a café, a door's hut, a thinned pair): nothing")
 	var against := _stopped_west_of(map.tile_to_world(Vector2i(11, 3)), 16.0)
 	t.check(hard.asks(_frame_over(against, Vector2.RIGHT, 5.0)), "a body that shuts its street asks")
-	t.check(not _day_one_turn_back(map, events, way).asks(_frame_over(against, Vector2.UP, 5.0)),
+	t.check(not _day_one_turn_back(map, events, way, streets).asks(_frame_over(against, Vector2.UP, 5.0)),
 			"nor does a building beside her")
 	events.free()
 
@@ -1288,11 +1298,12 @@ func _test_turn_back_is_not_hidden_by_a_body_that_closes_nothing(t: TestRunner) 
 	var seal := Lattices.px_at(Vector2(9.5, 4.0)) + Vector2(0.0, 2.0)
 	events.stand_a_body(cafe, 16.0)
 	var way := _eastbound()
-	way.open_tiles[map.world_to_tile(cafe)] = true
-	t.check(not _day_one_turn_back(map, events, way).asks(_frame_over(_stopped_west_of(cafe, 16.0), Vector2.RIGHT, 5.0)),
+	var streets := _Shut.new()
+	streets.open_tiles[map.world_to_tile(cafe)] = true
+	t.check(not _day_one_turn_back(map, events, way, streets).asks(_frame_over(_stopped_west_of(cafe, 16.0), Vector2.RIGHT, 5.0)),
 			"pressed against a body that closes nothing: nothing")
 	events.stand_a_body(seal, 16.0)
-	t.check(_day_one_turn_back(map, events, way).asks(_frame_over(_stopped_west_of(cafe, 16.0), Vector2.RIGHT, 5.0)),
+	t.check(_day_one_turn_back(map, events, way, streets).asks(_frame_over(_stopped_west_of(cafe, 16.0), Vector2.RIGHT, 5.0)),
 			"with a seal's body beside it on the same stretch, it asks, whichever the world lists first")
 	events.free()
 

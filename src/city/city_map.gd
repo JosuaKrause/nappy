@@ -381,8 +381,8 @@ func is_held_at(tile: Vector2i) -> bool:
 ## Whether the street segment a tile stands on is held today for a body across it — a closure, a
 ## region wall or a hard seal, even where the street is also held for the home block — rather than only
 ## for the catalogue, as a region door and the streets round the home block are
-## (`HeldStreets.has_a_body_across()`). False inside a junction or a block. The turn-back bubble's way
-## back asks it of a street (`WayBack`).
+## (`HeldStreets.has_a_body_across()`). False inside a junction or a block. It does not say that she cannot
+## walk through: a hard seal's bodies can stand on the road alone (`ShutStreets`, which asks it of a body's tile).
 func is_barred_at(tile: Vector2i) -> bool:
 	var segment := _network.segment_containing(tile)
 	return segment != null and _held.has_a_body_across(segment.key())

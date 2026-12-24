@@ -1,8 +1,7 @@
 class_name WayToRoute
 extends RefCounted
 ## **Which way day 1's tutorial route lies from a tile off it, and how far**, which the wrong-way
-## bubble's arrow answers (`BackToRouteWatcher`), as `WayBack` is to the turn-back bubble, and whether the
-## street she is on is shut (`is_on_a_shut_street()`), which its words are chosen by: testable with no
+## bubble's arrow answers (`BackToRouteWatcher`), as `WayBack` is to the turn-back bubble: testable with no
 ## watcher. The arrow's table is one of walking distances in tiles from every tile to the route's ground
 ## (**the field**), one sweep of the city's own flood (`CityMap.walk_field_from()`) begun from every tile
 ## of the route (`TutorialRoute.ground()`), with today's closed tiles and soft-sealed tiles shut. Both are
@@ -87,44 +86,6 @@ func toward(tile: Vector2i, heading: Vector2) -> Vector2i:
 		if step != Vector2i.ZERO:
 			return step
 	return _best_step(tile, distance - 1, heading, true)
-
-## **Whether the street `tile` is on is shut today**: neither of its sidewalks can be walked from one end of
-## it to the other by a figure on foot (`Mover.on_foot()`: today's closures, soft seals and bodies), as on a
-## street a seal or a closure stands on. The road is not counted, since a seal that leaves it open still shuts
-## the street to her. False off a street (a junction box, an alley, open ground) and on a street with one
-## sidewalk open. Read when it is asked, from the ground as it stands then.
-func is_on_a_shut_street(tile: Vector2i) -> bool:
-	var street := _map.street_network().segment_containing(tile)
-	if street == null or not _map.has_street(street.key()):
-		return false
-	for band in _map.lattice().sidewalk_bands(street.tile_rect(), street.horizontal):
-		if _walks_through(band, street.horizontal):
-			return false
-	return true
-
-## Whether `band`, one sidewalk of a street running across the screen where `horizontal`, can be walked
-## from its first row to its last without leaving it.
-func _walks_through(band: Rect2i, horizontal: bool) -> bool:
-	var mover := Mover.on_foot()
-	var reached := {}
-	var queue: Array[Vector2i] = []
-	for tile in _map.rect_tiles(band):
-		var at_the_start := tile.x == band.position.x if horizontal else tile.y == band.position.y
-		if at_the_start and _map.passable(tile, mover):
-			reached[tile] = true
-			queue.append(tile)
-	var head := 0
-	while head < queue.size():
-		var here := queue[head]
-		head += 1
-		if (here.x == band.end.x - 1) if horizontal else (here.y == band.end.y - 1):
-			return true
-		for step in _STEPS:
-			var next := here + step
-			if band.has_point(next) and not reached.has(next) and _map.passable(next, mover):
-				reached[next] = true
-				queue.append(next)
-	return false
 
 func _best_step(tile: Vector2i, lands_at: int, heading: Vector2, by_run: bool) -> Vector2i:
 	return _best_of(_STEPS, tile, lands_at, heading, by_run)

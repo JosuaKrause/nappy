@@ -10,11 +10,10 @@ extends RefCounted
 ## **Back is the street she last walked that the day has not shut** *(proposed, not asked for, open
 ## to the player's overturn: the alternatives are the way toward the route and no arrow at a
 ## junction)*. A **street** is the stretch between two junction boxes (the squares where two
-## streets cross); it is **shut** when a road closure, a region wall, a hard seal or a soft seal on
-## both sidewalks stands anywhere on it, so walking into it ends at a barrier. The piece holds one
-## fact, the last tile she stood on that is on a street the day has not shut. It is stored only then,
-## and what shuts a street is written at dawn and never during a walk, so the fact cannot go stale
-## and cannot name a barrier.
+## streets cross); whether it is **shut**, both its sidewalks blocked, is `ShutStreets`' to say, which this
+## is handed. The piece holds one fact, the last tile she stood on that is on a street the day has not
+## shut. It is stored only then, and the closures, walls and seals that shut a street are written at dawn
+## and never during a walk, so the fact cannot name one of their barriers.
 ##
 ## `from()` has three answers and no other:
 ## - **on the barrier's own street**, the step along it from the barrier toward her, when nothing
@@ -32,11 +31,13 @@ const NO_TILE := Vector2i(-1000000, -1000000)
 const NO_BOX := Vector2i(-1, -1)
 
 var _map: CityMap
+var _streets: ShutStreets
 var _her := NO_TILE
 var _street := NO_TILE
 
-func _init(map: CityMap) -> void:
+func _init(map: CityMap, streets: ShutStreets) -> void:
 	_map = map
+	_streets = streets
 
 ## Forgets where she has been.
 func begin_walk() -> void:
@@ -48,7 +49,7 @@ func walked(tile: Vector2i) -> void:
 	if tile == _her:
 		return
 	_her = tile
-	if runs_along(tile) != Vector2i.ZERO and not _street_is_shut(tile):
+	if runs_along(tile) != Vector2i.ZERO and not _streets.is_shut(tile):
 		_street = tile
 
 ## The way back from where she stands, one of the four screen steps, for the barrier on `barrier`;
@@ -63,11 +64,6 @@ func from(barrier: Vector2i) -> Vector2i:
 	if box == NO_BOX or _street == NO_TILE or not _stands_against(barrier, along, box):
 		return Vector2i.ZERO
 	return _arm_from(_street, box)
-
-## Whether a body standing on `tile` shuts its street to her: the segment is barred (a closure, a
-## region wall, a hard seal), or the tile is soft-sealed and the far sidewalk of the same row is too.
-func shuts_its_street(tile: Vector2i) -> bool:
-	return _map.is_barred_at(tile) or _soft_pair(tile)
 
 ## The way the street whose corridor holds `tile` alone runs on the screen, as a unit step: right
 ## for a street across the screen, down for one up it; zero in a junction box, an alley or a block.
@@ -101,7 +97,7 @@ func _clear_to_the_box(step: Vector2i) -> bool:
 			return true
 		for across in width:
 			var at := _tile_on(tile, along, first + across)
-			if _map.is_closed(at) or (_map.is_obstructed(at) and shuts_its_street(at)):
+			if _map.is_closed(at) or (_map.is_obstructed(at) and _streets.shuts_its_street(at)):
 				return false
 		tile += step
 	return false
@@ -125,35 +121,6 @@ func _arm_from(tile: Vector2i, box: Vector2i) -> Vector2i:
 				return -step
 			break
 	return Vector2i.ZERO
-
-## Whether the street `tile` is on is shut anywhere along its stretch between two junction boxes.
-func _street_is_shut(tile: Vector2i) -> bool:
-	var along := runs_along(tile)
-	if _map.is_barred_at(tile):
-		return true
-	var first := _cross_start(tile, along)
-	var width := _map.lattice().streets(along.y != 0).width()
-	for direction: int in [-1, 1]:
-		var at := tile
-		for i in _map.lattice().cross_streets(along.y != 0).period():
-			if _map.junction_box_at(at) != NO_BOX:
-				break
-			for across in width:
-				var there := _tile_on(at, along, first + across)
-				if _map.is_closed(there) or _soft_pair(there):
-					return true
-			at += along * direction
-	return false
-
-## Whether `tile` is soft-sealed and the far sidewalk of its row is too: a pair thinned to one body
-## leaves the far sidewalk open.
-func _soft_pair(tile: Vector2i) -> bool:
-	var soft := _map.soft_sealed_tiles()
-	if not soft.has(tile):
-		return false
-	var inward := _map.pavement_inward(tile)
-	return inward != Vector2i.ZERO \
-			and soft.has(tile - inward * _map.lattice().streets(inward.x != 0).road_end())
 
 ## The street's first tile across: the coordinate across the street its corridor starts at.
 func _cross_start(tile: Vector2i, along: Vector2i) -> int:

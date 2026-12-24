@@ -71,7 +71,7 @@ func run(t: TestRunner) -> void:
 	var watch := HintWatch.new()
 	watch.name = "HintWatch"
 	watch.use_bus(bus)
-	var watchers: Array[HintWatcher] = [BackToRouteWatcher.new(map, WayToRoute.new(map))]
+	var watchers: Array[HintWatcher] = [BackToRouteWatcher.new(map, WayToRoute.new(map), ShutStreets.new(map))]
 	watch.setup(HintLedger.new(), watchers, HintPictures.new(atlas), HintSigns.new(), bubble)
 	t.add_child(watch)
 	var her := _Walker.new()

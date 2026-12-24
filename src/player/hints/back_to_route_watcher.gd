@@ -16,7 +16,7 @@ extends HintWatcher
 ##   is `TutorialRoute.way_on()`.
 ##
 ## **The words say which of two ways she is on** (`about()`), read as the bubble goes up and held while it
-## stands. Where the street is shut (`WayToRoute.is_on_a_shut_street()`: off the route only) she is told it
+## stands. Where the street is shut (`ShutStreets.is_shut()`: asked off the route only) she is told it
 ## does not look right (`SHUT_WAY`); everywhere else the way she is on goes on somewhere, the route walked
 ## backwards included, and she only says it is not the way she planned (inbox #2494 in mossy-lark).
 ##
@@ -59,6 +59,7 @@ const WALKED_BACK_PIXELS := 8.0
 
 var _map: CityMap
 var _way: WayToRoute
+var _streets: ShutStreets
 var _route: TutorialRoute = null
 var _off_for := 0.0
 var _armed := true
@@ -83,9 +84,10 @@ var _about := &""
 var _where := Vector2.ZERO
 var _furthest_against := 0.0
 
-func _init(map: CityMap, way: WayToRoute) -> void:
+func _init(map: CityMap, way: WayToRoute, streets: ShutStreets) -> void:
 	_map = map
 	_way = way
+	_streets = streets
 
 ## Overrides HintWatcher.kind.
 func kind() -> HintKind.Kind:
@@ -195,7 +197,7 @@ func shown() -> void:
 	_lowest = _position
 	_shown_direction = _direction
 	_furthest_against = _along_of(_where)
-	_about = SHUT_WAY if not _on_the_route and _way.is_on_a_shut_street(_tile) else &""
+	_about = SHUT_WAY if not _on_the_route and _streets.is_shut(_tile) else &""
 
 ## Keeps her furthest point while armed, her lowest while not, and arms her again by one step the
 ## right way on the route.
