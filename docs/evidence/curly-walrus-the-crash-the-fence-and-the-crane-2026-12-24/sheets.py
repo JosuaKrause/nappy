@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[3]
 PAGE, INK = (38, 36, 42), (236, 232, 224)
 NAMES = {
-    "crash": "two-cars-crashed-wall-to-wall",
+    "crash": "two-cars-crashed-and-their-drivers-argue",
     "works_fence": "fence-round-new-paving",
     "crane": "crane-lifts-a-water-tank",
 }
@@ -22,13 +22,13 @@ PLACES = {
 }
 # What is shown close: the capture and the part of it, in pixels of the screen.
 CLOSE = {
-    ("crash", "across"): ("across-lower", (560, 40, 1060, 560)),
-    ("crash", "up"): ("up", (240, 60, 860, 460)),
+    ("crash", "across"): ("across-upper", (540, 230, 1060, 690)),
+    ("crash", "up"): ("up-from-above", (540, 270, 1100, 650)),
     ("works_fence", "across"): ("across-lower", (560, 40, 1060, 560)),
     ("works_fence", "up"): ("up", (240, 60, 860, 460)),
     ("crane", "across"): ("across-upper", (560, 0, 1280, 620)),
 }
-CLIPS = {("crash", "across"): ("across-lower", (560, 40, 1060, 560)), ("crash", "up"): ("up", (240, 60, 860, 460))}
+CLIPS = {("crash", "across"): ("across-upper", (540, 230, 1060, 690)), ("crash", "up"): ("up-from-above", (540, 270, 1100, 650))}
 
 
 def font(size):
@@ -65,9 +65,9 @@ def main():
             near.resize((near.width * 3, near.height * 3), Image.Resampling.NEAREST).save(options.out / f"{NAMES[thing]}-close-street-{way}.webp", quality=85, method=6)
             if (thing, way) in CLIPS:
                 place, box = CLIPS[thing, way]
-                frames = [Image.open(path).convert("RGB").crop(box) for path in sorted(options.shots.glob(f"{thing}-{place}-[0-9][0-9].png"))]
+                frames = [Image.open(path).convert("RGB").crop(box) for path in sorted(options.shots.glob(f"{thing}-{place}-[0-9][0-9][0-9].png"))]
                 if frames:
-                    frames[0].save(options.out / f"{NAMES[thing]}-steam-street-{way}.webp", save_all=True, append_images=frames[1:], duration=50, loop=0, quality=70, method=6)
+                    frames[0].save(options.out / f"{NAMES[thing]}-moving-street-{way}.webp", save_all=True, append_images=frames[1:], duration=50, loop=0, quality=55, method=4)
 
 
 if __name__ == "__main__":

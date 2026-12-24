@@ -31,7 +31,7 @@ from pieces import C, Rendered, S, Scene, save, thing_picture  # noqa: E402
 THINGS = crash.THINGS | fence.THINGS | crane.THINGS | {name: works.THINGS[name] for name in ("barrier_across_far", "barrier_across_near")}
 # How far below the middle of the street each is sorted among whoever walks: at the lower wall on a street running across, which it
 # fills, and at its own front on one running up.
-SORTED = {}
+SORTED = {"crash_up": 16.0, "crash_across": 40.0}
 
 
 def solid(scene):
@@ -109,7 +109,7 @@ def steaming(name, out):
         where = renders.plain("where")[EDGE * FINE : -EDGE * FINE, EDGE * FINE : -EDGE * FINE]
         fine[~((where[..., 3] > 0.5) & (np.rint(where[..., 0]) >= since))] = 0.0
         small = bench.smaller(fine)
-        small[..., 3] *= 0.85
+        small[..., 3] *= 0.7
         save(small, out / f"{name}_steam_{n:02d}.png")
     return [-west, canvas[1] + low]
 

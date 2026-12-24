@@ -150,8 +150,8 @@ def parts_off(scene, chance, spots):
     scene.tube([(bx + p[0], by + p[1], 2.8 + 0.06 * k * k) for k, p in enumerate(path)], 2.6, "6b747f", 10)
 
 
-def crash_up(scene):
-    """Across a street that runs up: the blue one's tail at the left curb, the red one's at the right."""
+def road_up(scene):
+    """What lies on a street that runs up: the marks of the wheels, water and oil, glass and what came off."""
     flat(scene)
     chance = random.Random(11)
     tracks(scene, (36.0, -118.0), (30.0, -40.0), (44.0, 0.0))
@@ -160,11 +160,10 @@ def crash_up(scene):
     blot(scene, chance, (12.0, -24.0), (10.0, 7.0), OIL)
     splinters(scene, chance, (6.0, -26.0), (46.0, 18.0), 34)
     parts_off(scene, chance, ((-20.0, -46.0), (34.0, -44.0, 0.2)))
-    cars(scene, "crash_up")
 
 
-def crash_across(scene):
-    """Across a street that runs left to right: the blue one's tail at the upper curb, the red one's at the lower."""
+def road_across(scene):
+    """The same on a street that runs left to right."""
     flat(scene)
     chance = random.Random(12)
     tracks(scene, (-140.0, -38.0), (-50.0, -38.0), (4.0, -46.0))
@@ -173,12 +172,21 @@ def crash_across(scene):
     blot(scene, chance, (30.0, -12.0), (9.0, 11.0), OIL)
     splinters(scene, chance, (30.0, -2.0), (22.0, 46.0), 34)
     parts_off(scene, chance, ((50.0, 24.0), (58.0, -40.0, 1.3)))
-    cars(scene, "crash_across")
+
+
+def wreck(name):
+    """The two cars alone; what lies on the road is a picture of its own, under everybody's feet."""
+
+    def build(scene):
+        flat(scene)
+        cars(scene, name)
+
+    return build
 
 
 # Where the steam leaves the hoods, in units: across, along and up.
 VENTS = {"crash_up": (2.0, 4.0, 30.0), "crash_across": (-4.0, 4.0, 32.0)}
-LOOP, PUFFS = 24, 6
+LOOP, PUFFS = 24, 9
 
 
 def steam(scene, name, share):
@@ -187,15 +195,15 @@ def steam(scene, name, share):
     chance = random.Random(5)
     for k in range(PUFFS):
         t = (share + k / PUFFS) % 1.0
-        big = 7.5 * min(1.0, 0.35 + 1.4 * t) * min(1.0, (1.0 - t) * 2.2)
-        sway = 2.6 * math.sin(math.tau * (t + k * 0.31))
+        big = 6.0 * min(1.0, 0.35 + 1.4 * t) * min(1.0, (1.0 - t) * 2.2)
+        sway = 4.0 * math.sin(math.tau * (t + k * 0.31))
         for n in range(3):
-            a, off = chance.uniform(0, math.tau), chance.uniform(0.3, 0.7)
+            a, off = chance.uniform(0, math.tau), chance.uniform(0.4, 1.1)
             r = big * chance.uniform(0.6, 0.95)
             if r > 0.5:
                 scene.thing(0, 0)
                 scene.ball((x - 15.0 * t + sway + off * big * math.cos(a), y, z + 40.0 * t + off * big * math.sin(a)), (r, r, r), "e6e3dd", around=22, down=14)
 
 
-THINGS = {"crash_up": crash_up, "crash_across": crash_across}
+THINGS = {"crash_up": wreck("crash_up"), "crash_across": wreck("crash_across"), "crash_up_road": road_up, "crash_across_road": road_across}
 assert UP_CURB < UP_WALL and ACROSS_CURB < ACROSS_WALL
