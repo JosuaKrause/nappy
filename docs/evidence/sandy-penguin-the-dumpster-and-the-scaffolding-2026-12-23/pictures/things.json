@@ -84,24 +84,7 @@
   ],
   "high": 106.2
  },
- "dumpster_across_lower": {
-  "foot": [
-   77,
-   102
-  ],
-  "shadow": [
-   81,
-   72
-  ],
-  "covers": [
-   -74.8,
-   -70.4,
-   79.5,
-   -16.4
-  ],
-  "high": 46.5
- },
- "dug_up_across_upper": {
+ "dug_up_across": {
   "foot": [
    71,
    99
@@ -115,23 +98,6 @@
    -71.9,
    68.6,
    -0.4
-  ],
-  "high": 29.0
- },
- "dug_up_across_lower": {
-  "foot": [
-   71,
-   99
-  ],
-  "shadow": [
-   83,
-   74
-  ],
-  "covers": [
-   -68.6,
-   -71.9,
-   68.6,
-   -15.2
   ],
   "high": 29.0
  },

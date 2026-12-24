@@ -16,6 +16,9 @@ from pathlib import Path
 
 import bpy
 
+import digging
+import earth
+
 EVIDENCE = Path(__file__).resolve().parent.parent
 
 
@@ -45,7 +48,17 @@ class Step:
     nod: float = 0.0
     twist: float = 0.0  # degrees his chest is turned to his left
     blade: tuple | None = None  # what the shovel points at from his right hand, on its grip; it is `SHOVEL` long
-    load: float = 0.0  # how full the blade is
+    low: float = 12.0  # how far down the shaft his left hand goes at most
+    swing: float = 0.0  # degrees he, his hands and the shovel are turned to his left over planted feet
+
+
+def aimed(step):
+    """The step with its swing worked in."""
+    if not step.swing:
+        return step
+    turn = Matrix.Rotation(math.radians(step.swing), 3, "Z")
+    spots = {name: tuple(turn @ Vector(at)) for name in ("right", "left", "blade") if (at := getattr(step, name)) is not None}
+    return replace(step, twist=step.twist + 0.8 * step.swing, look=step.look + step.swing, swing=0.0, **spots)
 
 
 def mixed(a, b, t):
@@ -59,7 +72,7 @@ def mixed(a, b, t):
     return Step(**{name: of(getattr(a, name), getattr(b, name)) for name in Step.__dataclass_fields__})
 
 
-SHOVEL, LOWEST = 28.0, 12.0  # 1.1 m from the grip to the blade's end, and how far down the shaft the other hand goes at most
+SHOVEL, BLADE = 28.0, 9.0  # 1.1 m from the grip to the blade's end, 0.37 m of it the blade
 
 
 def tip_of(step):
@@ -67,13 +80,22 @@ def tip_of(step):
     return grip + (Vector(step.blade) - grip).normalized() * SHOVEL
 
 
+def blade_of(step):
+    """The blade's place in his own ways: from the middle of its upper edge x runs to its end, y across it and z over it."""
+    grip, tip = Vector(step.right), tip_of(step)
+    way = (tip - grip).normalized()
+    over = Vector((0, 0, 1)) - way * way.z
+    over = over.normalized() if over.length > 0.05 else Vector((1.0, 0, 0))
+    return Matrix.Translation(tip - way * BLADE) @ Matrix((way, over.cross(way), over)).transposed().to_4x4()
+
+
 def left_hand(step, shoulder):
     if step.left is not None:
         return Vector(step.left)
     grip = Vector(step.right)
     way, reach = (tip_of(step) - grip).normalized(), walker.UPPER_ARM + walker.FORE_ARM - 0.3
-    along = LOWEST
-    while along > 4.0 and (grip + way * along - shoulder).length > reach:
+    along = step.low
+    while along > min(3.0, step.low) and (grip + way * along - shoulder).length > reach:
         along -= 0.05
     held = grip + way * along
     off = (held - shoulder).length - reach
@@ -173,12 +195,9 @@ def body(who, step, at, turned, down):
 
 def shovel(scene, step, to):
     """The shovel from his right hand, at its grip, through his left to its blade."""
-    grip, tip = Vector(step.right), tip_of(step)
-    way = (tip - grip).normalized()
-    neck = tip - way * 9.0
-    over = Vector((0, 0, 1)) - way * way.z
-    over = over.normalized() if over.length > 0.05 else Vector((1.0, 0, 0))
-    side = way.cross(over)
+    grip, blade = Vector(step.right), blade_of(step)
+    neck, side = blade.to_translation(), blade.to_3x3() @ Vector((0, 1, 0))
+    way = (neck - grip).normalized()
 
     def at(p):
         return tuple(to @ p)
@@ -189,16 +208,12 @@ def shovel(scene, step, to):
     scene.tube([at(grip - way * 1.5 - side * 2.0), at(grip - way * 1.5 + side * 2.0)], 0.75, "4b4a4c", 8)
     scene.thing(2.5, 1)
     ring = [(0.0, -1.2), (1.4, -3.4), (6.6, -3.3), (9.2, 0.0), (6.6, 3.3), (1.4, 3.4), (0.0, 1.2)]
-    points = [at(neck + way * u + side * v + over * (h + 0.10 * abs(v))) for h in (-0.35, 0.35) for u, v in ring]
+    points = [at(blade @ Vector((u, v, h + 0.10 * abs(v)))) for h in (-0.35, 0.35) for u, v in ring]
     faces = [tuple(range(7))[::-1], tuple(range(7, 14)), *((k, (k + 1) % 7, 7 + (k + 1) % 7, 7 + k) for k in range(7))]
     scene.add(points, faces, "8a95a4")
-    if step.load > 0.05:
-        scene.thing(2, 1)
-        x, y, z = at(neck + way * 4.6 + over * 1.0)
-        scene.ball((x, y, z), (3.6 * step.load, 3.2 * step.load, 2.4 * step.load), "80624a", flat=0.4, around=12, down=8)
 
 
-def stand(scene, who, step, at, turned, down, parts):
+def stand(scene, who, step, parts):
     """Puts him, gathered by `body()`, into a scene."""
     made, to = parts
     order = {"worker_leg": 1, "worker_skirt": 1, "worker_shoe": 2, "worker_coat": 3, "worker_hem": 3, "vest_band": 3, "worker_sleeve": 4,
@@ -217,18 +232,101 @@ def stand(scene, who, step, at, turned, down, parts):
 
 # -------------------------------------------------------------------------------- the one who digs ---
 
-READY = Step(hips=(0.0, 0.0, 19.4), lean=26.0, twist=-26.0, right=(3.4, -4.4, 21.6), blade=(20.0, 3.4, 3.4), look=14.0, nod=10.0)
-PUSHED = replace(READY, hips=(1.8, 0.0, 17.6), lean=36.0, right=(5.4, -3.2, 20.4), blade=(22.6, 3.4, -1.4), nod=12.0)
-PRIED = replace(PUSHED, hips=(-0.6, 0.0, 17.2), lean=30.0, right=(2.6, -3.6, 17.4), blade=(24.0, 3.0, 3.6), load=1.0)
-LIFTED = replace(READY, hips=(-0.8, 0.0, 19.8), lean=14.0, twist=-20.0, right=(2.2, -4.6, 19.6), blade=(29.0, 1.0, 25.4), nod=2.0, load=1.0)
-THROWN = replace(READY, hips=(1.8, 0.0, 19.6), lean=20.0, twist=-30.0, right=(6.4, -4.0, 22.6), blade=(32.0, 3.0, 34.4), nod=-4.0, load=1.0)
-EMPTY = replace(THROWN, right=(6.2, -4.0, 21.8), blade=(32.0, 3.0, 29.0), load=0.0)
-RESTS = Step(hips=(-0.6, 0.0, 20.3), lean=4.0, right=(7.4, -2.2, 27.4), left=(7.8, 1.6, 26.2), blade=(10.6, 0.6, 0.0), nod=-2.0)
+# In his own ways, the shovel straight ahead of him; `swing` turns it to where he digs and to the heap.
+READY = Step(hips=(0.2, 0.0, 20.2), lean=16.0, twist=-20.0, right=(4.6, -3.6, 26.6), blade=(20.6, 2.0, 6.4), nod=12.0)
+SET = replace(READY, hips=(1.4, 0.0, 19.6), lean=20.0, right=(6.4, -3.4, 26.4), blade=(21.0, 2.0, 2.8), nod=14.0)
+IN = replace(SET, hips=(4.0, 0.0, 17.2), lean=36.0, right=(10.0, -3.0, 20.0), blade=(24.2, 2.0, -3.8), nod=20.0)
+PRIED = replace(IN, hips=(0.4, 0.0, 16.0), lean=44.0, twist=-32.0, right=(4.6, -4.4, 14.4), blade=(27.0, 2.0, 0.2), nod=20.0)
+SCOOPED = replace(PRIED, hips=(-0.6, 0.0, 17.2), lean=38.0, twist=-38.0, right=(1.6, -5.6, 14.8), blade=(27.0, 2.0, 9.0), nod=14.0)
+LIFTED = replace(READY, hips=(-1.0, 0.0, 19.6), lean=22.0, twist=-40.0, right=(1.2, -5.8, 18.6), blade=(27.6, 2.0, 19.8), nod=8.0)
+WOUND = replace(LIFTED, hips=(-1.6, 0.0, 18.8), lean=24.0, twist=-42.0, right=(0.4, -6.2, 17.6), blade=(27.0, 2.0, 17.6), nod=6.0)
+THROWN = replace(READY, hips=(2.6, 0.0, 20.0), lean=18.0, twist=-26.0, right=(7.2, -4.6, 22.6), blade=(31.0, 2.0, 36.0), nod=-2.0)
+FOLLOWED = replace(THROWN, hips=(2.2, 0.0, 19.8), right=(6.8, -4.6, 21.8), blade=(31.6, 2.0, 30.0), nod=0.0)
+RESTS = Step(hips=(-0.6, 0.0, 20.3), lean=4.0, right=(7.4, -2.2, 27.8), blade=(10.6, 0.6, 0.0), nod=-2.0, low=2.6)
 BREATHES = replace(RESTS, lean=6.0, nod=0.0)
 LOOKS_UP = replace(RESTS, look=34.0, nod=-8.0)
-# (what he comes to, how many pictures of 50 ms it takes, how many he stays)
-ROUND_OF_ONE = ((PUSHED, 9, 3), (PRIED, 8, 2), (LIFTED, 10, 2), (THROWN, 6, 0), (EMPTY, 3, 3), (READY, 12, 3))
-DIGS = (READY, (*ROUND_OF_ONE, *ROUND_OF_ONE, (RESTS, 12, 8), (LOOKS_UP, 8, 16), (RESTS, 8, 4), (BREATHES, 10, 2), (RESTS, 10, 2), (READY, 12, 2)))
+FLIES = {"dug_up_across": 9, "dug_up_up": 10}  # how many pictures a clump is in the air
+
+
+def dug(name):
+    """The digger's round on one site, as (step, earth) for each 50 ms, his place on it and the heading he has there."""
+    site_, moments = digging.SITES[name], []
+    x, y, heading = site_.digs
+    place = Matrix.Translation((x, y, -digging.DEEP)) @ Matrix.Rotation(math.radians(heading), 4, "Z")
+    keys, thrown, at = [], [], 0  # (when, what he does there, whether he stops there)
+
+    def comes(step, over, stays=0, through=False):
+        nonlocal at
+        at += over
+        keys.append((at, step, not through))
+        if stays:
+            at += stays
+            keys.append((at, step, True))
+        return at
+
+    def swung(step, degrees):
+        return replace(step, swing=step.swing + degrees)
+
+    starts = swung(READY, site_.shovelfuls[0][0])
+    keys.append((0, starts, True))
+    for n, (side, to) in enumerate(site_.shovelfuls):
+        there = math.degrees(math.atan2(to[1] - y, to[0] - x)) - heading
+        there = (there + 180.0) % 360.0 - 180.0
+        comes(swung(SET, side), 5)
+        breaks = comes(swung(IN, side), 7, 3)
+        comes(swung(PRIED, side), 9, through=True)
+        out = comes(swung(SCOOPED, side), 5, through=True)
+        comes(swung(LIFTED, side), 6, through=True)
+        far = abs(there - side) > 20.0  # then he turns to the heap first, and else he draws the shovel back
+        winds = comes(swung(WOUND, side + (there - side) * (0.5 if far else -0.12)), 6, 1)
+        comes(swung(THROWN, there), 8)
+        comes(swung(FOLLOWED, there), 4, 3)
+        comes(swung(READY, site_.shovelfuls[1][0]) if n == 0 else swung(READY, side), 12, 1)
+        spot = place @ Matrix.Rotation(math.radians(side), 4, "Z") @ Vector((23.0, 0.0, 0.0))
+        leaves = winds + 5
+        thrown.append((breaks, out, leaves, leaves + FLIES[name], (spot.x, spot.y), to))
+    for step, over, stays in ((RESTS, 12, 8), (LOOKS_UP, 8, 14), (RESTS, 8, 4), (BREATHES, 8, 2), (starts, 12, 0)):
+        comes(step, over, stays)
+    first, second = (120, 172), (156, 210)  # while he rests
+    shovelfuls = [earth.Shovelful(*one[:4], settles=when, fills=when, dug=one[4], to=one[5])
+                  for one, when in zip(thrown, (first, second), strict=True)]  # fmt: skip
+
+    def step_at(n):
+        return aimed(moved(keys, n))
+
+    def blade(n):
+        return place @ blade_of(step_at(n))
+
+    for n in range(at):
+        held = n - n % 2 if n > first[0] else n  # what settles moves every 100 ms
+        moments.append((step_at(n), earth.state(site_, shovelfuls, held, blade, math.radians(heading) + 0.5)))
+    return moments, shovelfuls
+
+
+def moved(keys, n):
+    """What he does at picture `n`: smoothly from key to key, at rest where he stops and going on where he does not."""
+    k = max(i for i, key in enumerate(keys[:-1]) if key[0] <= n)
+    (t0, a, stops_a), (t1, b, stops_b) = keys[k], keys[k + 1]
+    long = t1 - t0
+    t = (n - t0) / long
+
+    def pace(i):  # how much a value changes in one picture there
+        (before, p, _), (after, q, _) = keys[i - 1], keys[i + 1]
+        return lambda of: (of(q) - of(p)) / (after - before)
+
+    def value(of):
+        p, q = of(a), of(b)
+        va = 0.0 if stops_a else pace(k)(of) * long
+        vb = 0.0 if stops_b else pace(k + 1)(of) * long
+        return (2 * t**3 - 3 * t**2 + 1) * p + (t**3 - 2 * t**2 + t) * va + (3 * t**2 - 2 * t**3) * q + (t**3 - t**2) * vb
+
+    made = {}
+    for name in ("hips", "right", "blade"):
+        made[name] = tuple(round(value(lambda s, name=name, i=i: getattr(s, name)[i]), 3) for i in range(3))
+    for name in ("lean", "look", "nod", "twist", "low", "swing"):
+        made[name] = round(value(lambda s, name=name: getattr(s, name)), 3)
+    return replace(a, **made)
+
 
 # -------------------------------------------------------------------------- the one who looks on ---
 
@@ -242,27 +340,34 @@ WIPES_2 = replace(WIPES_1, left=(6.9, 2.6, 37.0), nod=-2.0)
 WIPES_3 = replace(WIPES_1, left=(6.4, 5.4, 36.6), nod=-2.0)
 LOOKS = (LEANS, ((LEANS, 0, 10), (NODS, 6, 2), (LEANS, 6, 34), (EASES, 14, 22), (TURNS, 12, 30), (LEANS, 12, 10), (WIPES_1, 9, 0),
                  (WIPES_2, 6, 2), (WIPES_3, 8, 2), (WIPES_1, 6, 0), (LEANS, 9, 16)))  # fmt: skip
-WORKERS, PACE = {"digs": DIGS, "looks": LOOKS}, {"digs": 1, "looks": 2}
+WORKERS = ("digs", "looks")
+PACE = 2  # a slow move of his takes a picture every 100 ms
 
 
 def eased(t):
     return t * t * (3.0 - 2.0 * t)
 
 
-def steps(who):
-    """His round: every different picture once, and for each 50 ms which of them shows."""
-    at, moves = WORKERS[who]
+def steps(who, name):
+    """His round on a site: every different picture once, as what he does and the earth he moves, and for each 50 ms which of them shows."""
+    if who == "digs":
+        moments, _shovelfuls = dug(name)
+        made = list(dict.fromkeys(moments))
+        for step, _earth in made:
+            pose(step, 0, 1)  # stops where an arm or a leg is too short for it
+        return made, [made.index(moment) for moment in moments]
+    at, moves = LOOKS
     made, shown = [at], [0]
     for to, over, stays in moves:
         for n in range(1, over + 1):
-            if n % PACE[who] and n != over:  # a slow move takes a picture every 100 ms
+            if n % PACE and n != over:
                 shown.append(shown[-1])
                 continue
             step = to if n == over else mixed(at, to, eased(n / over))
-            pose(step, 0, 1)  # stops where an arm or a leg is too short for it
+            pose(step, 0, 1)
             if step not in made:
                 made.append(step)
             shown.append(made.index(step))
         shown += [shown[-1]] * stays
         at = to
-    return made, shown[1:]
+    return [(step, None) for step in made], shown[1:]

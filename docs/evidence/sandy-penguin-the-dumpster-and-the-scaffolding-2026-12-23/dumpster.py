@@ -137,7 +137,8 @@ def dumpster(scene, boards=True):
 
 def across(scene, chuted=False):
     """On a street running across: the tub along the curb, sacks, bricks and boards from it to the wall at both its ends. y = 0 is the
-    lower edge of the sidewalk, 112 its upper one, which is 72 pixels. With `chuted` a chute comes down to it from a window of the
+    lower edge of the sidewalk, 112 its upper one, which is 72 pixels. It is the same on the lower sidewalk of such a street, where the
+    edge of a building's roof covers the lower 16 of them. With `chuted` a chute comes down to it from a window of the
     first floor over the ground floor, the window's middle at x = 0."""
     flat(scene)
     since = len(scene.lines)
@@ -154,21 +155,6 @@ def across(scene, chuted=False):
     stack(scene, (69.0, 80.0), 56.0, 19.0, 4, 4, math.pi / 2 - 0.05)
     if chuted:
         chute(scene)
-
-
-def before_a_roof(scene):
-    """The same on the lower sidewalk of such a street. The edge of a roof lies over its lower 16 pixels, so the tub stands as near to
-    the curb as its ground lets it, and its foot shows."""
-    flat(scene)
-    since = len(scene.lines)
-    dumpster(scene)
-    moved(scene, since, 0.0, 59.0)
-    cone(scene, (-66.0, 32.0))
-    for x, y, z, turn, seed in ((-67, 50, 0, 1.45, 1), (-66, 72, 0, 1.75, 2), (-67, 61, 5, 1.6, 3), (-68, 96, 0, 1.5, 4), (-66, 84, 5, 1.35, 6)):
-        sack(scene, (x, y, z), seed, turn)
-    cone(scene, (67.0, 31.0))
-    bricks(scene, (70.0, 51.0), (3, 6, 5), 3, 0.05)
-    stack(scene, (69.0, 88.0), 40.0, 19.0, 4, 4, math.pi / 2 - 0.05)
 
 
 def chute(scene):

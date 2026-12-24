@@ -17,11 +17,12 @@ const Boot := preload("res://tests/booted_main.gd")
 const SEED := 4242
 const DAY := 1
 const PLACES: Array[String] = ["across-upper", "across-lower", "up", "up-from-above"]
-## The new picture of each row in each place.
+## The new picture of each row in each place. A thing is as deep on the lower sidewalk of a street running across as on the
+## upper one, and the building's roof covers its near part.
 const NEW := {
-	"skip": {"across-upper": "dumpster_across_chute", "across-lower": "dumpster_across_lower", "up": "dumpster_up", "up-from-above": "dumpster_up"},
+	"skip": {"across-upper": "dumpster_across_chute", "across-lower": "dumpster_across", "up": "dumpster_up", "up-from-above": "dumpster_up"},
 	"scaffolding": {"across-upper": "scaffold_across_upper", "up": "scaffold_up", "up-from-above": "scaffold_up"},
-	"construction": {"across-upper": "dug_up_across_upper", "across-lower": "dug_up_across_lower", "up": "dug_up_up",
+	"construction": {"across-upper": "dug_up_across", "across-lower": "dug_up_across", "up": "dug_up_up",
 			"up-from-above": "dug_up_up"},
 }
 ## How far before the middle of the thing she stands, in px, on a street running across and on one running up.

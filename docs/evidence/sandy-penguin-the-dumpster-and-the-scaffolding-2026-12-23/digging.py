@@ -27,35 +27,36 @@ class Site:
     fences: tuple  # each from one point to another, and where its lamps are
     rails: tuple = ()
     cones: tuple = ()
-
-
-def _across(front):
-    """On a street running across, all of it between `front` and the wall."""
-    return Site(
-        trench=(-34.0, 30.0, front + 15.0, 96.0),
-        heap=(-51.0, (front + 103.5) / 2, 15.0, (103.5 - front) / 2 - 8.0, 19.0),
-        slabs=((47.0, front + 19.0, 0.2), (49.0, front + 36.0, -0.15)),
-        digs=(-4.0, 79.0, 180.0),
-        looks=(47.0, 86.0, 214.0),
-        fences=(((-65.0, front), (-1.0, front), (0.08,)), ((1.0, front), (65.0, front), (0.92,)),
-                ((-65.0, 103.5), (-1.0, 103.5), (0.08,)), ((1.0, 103.5), (65.0, 103.5), (0.92,))),
-        rails=(((-65.0, 103.5), (-65.0, front)), ((65.0, front), (65.0, 103.5))),
-        cones=((59.0, 71.0), (-58.0, 97.0)),
-    )  # fmt: skip
+    bank: tuple = ()  # the loose earth he digs in, on the trench's bottom: its middle, half as wide, half as deep, how high
+    shovelfuls: tuple = ()  # each where he digs, in degrees to the left of where he looks, and where on the heap (x, y) it lands
 
 
 SITES = {
-    "dug_up_across_upper": _across(9.0),
-    "dug_up_across_lower": _across(32.0),
+    # on either sidewalk of a street running across; a building's roof covers the lower 16 pixels of the lower one
+    "dug_up_across": Site(
+        trench=(-34.0, 30.0, 24.0, 96.0),
+        heap=(-51.0, 56.25, 15.0, 39.25, 19.0),
+        slabs=((47.0, 28.0, 0.2), (49.0, 45.0, -0.15)),
+        digs=(-4.0, 79.0, 180.0),
+        looks=(47.0, 86.0, 214.0),
+        fences=(((-65.0, 9.0), (-1.0, 9.0), (0.08,)), ((1.0, 9.0), (65.0, 9.0), (0.92,)),
+                ((-65.0, 103.5), (-1.0, 103.5), (0.08,)), ((1.0, 103.5), (65.0, 103.5), (0.92,))),
+        rails=(((-65.0, 103.5), (-65.0, 9.0)), ((65.0, 9.0), (65.0, 103.5))),
+        cones=((59.0, 71.0), (-58.0, 97.0)),
+        bank=(-25.0, 70.0, 15.0, 17.0, 5.0),
+        shovelfuls=((30.0, (-48.0, 63.0)), (15.0, (-45.0, 72.0))),
+    ),
     "dug_up_up": Site(
         trench=(-25.0, 25.0, -28.0, 38.0),
         heap=(0.0, -49.0, 31.0, 15.0, 17.0),
         slabs=((-20.0, 54.0, 0.1),),
-        digs=(0.0, 12.0, -90.0),
+        digs=(18.0, 14.0, -146.0),
         looks=(16.0, 55.0, -104.0),
         fences=(((-39.0, -73.0), (39.0, -73.0), (0.1, 0.9)), ((-39.0, 73.0), (39.0, 73.0), (0.1, 0.9))),
         rails=(((-38.0, 73.0), (-38.0, -73.0)), ((38.0, -73.0), (38.0, 73.0))),
         cones=((32.0, 46.0), (31.5, -24.0)),
+        bank=(-2.0, 2.0, 14.0, 13.0, 5.0),
+        shovelfuls=((-12.0, (-15.0, -45.0)), (1.0, (-21.0, -42.0))),
     ),
 }
 
@@ -106,16 +107,28 @@ def trench(scene, spot):
             at += step
 
 
-def heap(scene, spot):
-    """The earth out of the trench, with stones in it."""
-    x, y, wide, deep, high = spot
-    chance = random.Random(21)
+def _earth(spot):
+    """How high the heap is at a share of its half width and depth, and the chance that made its waves."""
+    high, chance = spot[4], random.Random(21)
     waves = [(chance.uniform(2, 5), chance.uniform(2, 5), chance.uniform(0, 6.28), chance.uniform(0.05, 0.11)) for _ in range(5)]
-    n, m = 22, 30
 
     def up(u, v):
         r = (abs(u) ** 2.4 + abs(v) ** 3.0) ** 0.5
         return high * max(0.0, 1 - r) ** 0.75 * (1 + sum(w * math.sin(a * u + b * v + p) for a, b, p, w in waves))
+
+    return up, chance
+
+
+def heap_at(spot, x, y):
+    """How high the heap is at a point of the street."""
+    return _earth(spot)[0]((x - spot[0]) / spot[2], (y - spot[1]) / spot[3])
+
+
+def heap(scene, spot):
+    """The earth out of the trench, with stones in it."""
+    x, y, wide, deep, _high = spot
+    up, chance = _earth(spot)
+    n, m = 22, 30
 
     def edge(a):
         return 1.0 + 0.06 * math.sin(3 * a + 1.0) + 0.05 * math.sin(7 * a)
@@ -166,19 +179,6 @@ def side_rail(scene, a, b):
         scene.turned((x, y, 0.0), [(1.35, 1.8), (1.35, 24.6), (0.9, 25.0)], YELLOW, 18)
         scene.turned((x, y, 0.0), [(1.45, 7.0), (1.45, 10.4)], CREAM, 18)
     return long
-
-
-def before_the_two(scene, name):
-    """What of a site stands before who works in it."""
-    site = SITES[name]
-    flat(scene, site.trench)
-    slabs(scene, site.slabs)
-    for a, b in site.rails:
-        side_rail(scene, a, b)
-    front = min(a[1] for a, _b, _lamps in site.fences)
-    for a, b, lamps in site.fences:
-        if a[1] == front:
-            barricade(scene, a, b, 27.0, lamps)
 
 
 def dug_up(scene, name):

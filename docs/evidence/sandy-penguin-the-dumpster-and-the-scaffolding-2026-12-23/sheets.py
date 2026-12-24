@@ -2,13 +2,16 @@
 
     uv run python sheets.py --shots DIR --pictures DIR --out DIR
 
-The captures are those of `tests/probes/sandy_penguin_what_shuts_a_sidewalk_shots.gd`, `--pictures` what `render.py` wrote.
+The captures are those of `tests/probes/sandy_penguin_what_shuts_a_sidewalk_shots.gd`, `--pictures` what `render.py` and `crew_render.py`
+wrote. `<row>-across-lower-before.png` among the captures is the probe's `<row>-across-lower-new.png` at 3771ab7c2, from before a thing on
+the lower sidewalk was as deep as on the upper one.
 """
 
 import argparse
 import json
 from pathlib import Path
 
+from cut import LASTS, take_holds_apart
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -22,9 +25,9 @@ PLACES = {
 }
 CUT = (640, 420)
 CLOSE = {
-    "dumpster": ("dumpster_across_chute", "dumpster_across_lower", "dumpster_up"),
+    "dumpster": ("dumpster_across_chute", "dumpster_across", "dumpster_up"),
     "scaffolding": ("scaffold_across_upper", "scaffold_up"),
-    "dug-up-sidewalk": ("dug_up_across_upper", "dug_up_across_lower", "dug_up_up"),
+    "dug-up-sidewalk": ("dug_up_across", "dug_up_up"),
 }
 
 
@@ -59,18 +62,40 @@ def before_and_now(shots, row, out, states=("today", "new"), words_of=None, name
     sheet.save(out / f"{THINGS[row]}-{named}.webp", quality=92, method=6)
 
 
-def clip(shots, out):
-    """The two at work, 50 ms a picture, as large as on the screen: on a street running across and on one running up."""
-    places, size, frames = ("across-upper", "up-from-above"), (340, 270), []
+def lower(shots, out):
+    """The lower sidewalk of a street running across, before and now: the thing goes on under the roof."""
+    sheet = Image.new("RGB", (2 * CUT[0] + 10, 2 * (CUT[1] + 26)), PAGE)
+    draw = ImageDraw.Draw(sheet)
+    for n, (row, thing) in enumerate((("construction", "dug-up sidewalk"), ("skip", "dumpster"))):
+        for k, (state, words) in enumerate((("before", "before"), ("new", "now"))):
+            x, y = n * (CUT[0] + 10), k * (CUT[1] + 26)
+            draw.text((x + 6, y + 4), f"{words}: {thing}, lower sidewalk", INK, font(15))
+            sheet.paste(cut(shots / f"{row}-across-lower-{state}.png", "across-lower"), (x, y + 26))
+    sheet.save(out / "lower-sidewalk-before-and-now.webp", quality=92, method=6)
+
+
+# Where the two at work are on a capture, and where the digger, his shovel, the trench and the heap are.
+AT_WORK = {"across-upper": (700, 210, 1040, 480), "up-from-above": (470, 370, 810, 640)}
+DIGGING = {"across-upper": (740, 262, 920, 422), "up-from-above": (556, 446, 736, 606)}
+
+
+def clip(shots, out, named, boxes, times, quality):
+    """A clip of 50 ms a picture on both kinds of street, `times` as large as on the screen."""
+    frames = []
     for n in range(len(list(shots.glob("construction-across-upper-0*.png")))):
-        sheet = Image.new("RGB", (2 * size[0] + 10, size[1]), PAGE)
-        for k, place in enumerate(places):
-            picture = Image.open(shots / f"construction-{place}-{n:04d}.png").convert("RGB")
-            x, y = ((700, 210) if k == 0 else (470, 370))
-            sheet.paste(picture.crop((x, y, x + size[0], y + size[1])), (k * (size[0] + 10), 0))
+        parts = []
+        for place, box in boxes.items():
+            part = Image.open(shots / f"construction-{place}-{n:04d}.png").convert("RGB").crop(box)
+            parts.append(part.resize((part.width * times, part.height * times), Image.Resampling.NEAREST))
+        sheet = Image.new("RGB", (sum(p.width for p in parts) + 10, parts[0].height), PAGE)
+        sheet.paste(parts[0], (0, 0))
+        sheet.paste(parts[1], (parts[0].width + 10, 0))
         frames.append(sheet)
     if frames:
-        frames[0].save(out / "dug-up-sidewalk-at-work.webp", save_all=True, append_images=frames[1:], duration=50, loop=0, quality=50, method=6)
+        path = out / named
+        frames[0].save(path, save_all=True, append_images=frames[1:], duration=LASTS, loop=0, quality=quality, method=6)
+        if len(take_holds_apart(path)) != len(frames):
+            raise SystemExit(f"{named} has not as many pictures as were taken")
 
 
 def rounds(pictures, out):
@@ -125,7 +150,9 @@ def main():
         close(options.pictures, thing, options.out)
     words = {"new": "nobody there", "crew": "two at work"}
     before_and_now(options.shots, "construction", options.out, ("new", "crew"), words, "without-and-with-crew")
-    clip(options.shots, options.out)
+    lower(options.shots, options.out)
+    clip(options.shots, options.out, "dug-up-sidewalk-at-work.webp", AT_WORK, 1, 50)
+    clip(options.shots, options.out, "digging-close.webp", DIGGING, 3, 40)
     rounds(options.pictures, options.out / "crew")
 
 

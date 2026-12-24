@@ -27,7 +27,7 @@ import dumpster  # noqa: E402
 import scaffold  # noqa: E402
 from pieces import C, Rendered, S, Scene, save, thing_picture  # noqa: E402
 
-THINGS = {"dumpster_across": dumpster.across, "dumpster_across_chute": lambda scene: dumpster.across(scene, True), "dumpster_across_lower": dumpster.before_a_roof, "dumpster_up": dumpster.up}
+THINGS = {"dumpster_across": dumpster.across, "dumpster_across_chute": lambda scene: dumpster.across(scene, True), "dumpster_up": dumpster.up}
 THINGS |= scaffold.THINGS | digging.THINGS
 
 
