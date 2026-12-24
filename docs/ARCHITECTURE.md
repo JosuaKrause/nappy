@@ -71,6 +71,7 @@ src/
 	camera_tick_place.gd  where her camera looked from right after its own step on the tick, held
 	                      once a tick by a child of hers that runs after the camera
 	stroller_view_focus.gd the game's `ViewFocus`: the place her camera held on the tick
+	lead_growth.gd        the part of her camera's lead that grows the longer she keeps going one way
 	view_shake.gd         the small eased shake of her view an explosion near gives (full on top of
 	                      it, none at its reach), which the stroller adds to its camera's follow
 	baby.gd               the two meters + baby state machine
@@ -1841,8 +1842,11 @@ one figure a slice, a wide scene one
   look-ahead in the movement direction, longer straight up the screen than down it by a grown figure's
   height (`Stroller.lead_for()`), since what comes down the screen is seen whole that much later; that
   further reach eases in more slowly than the rest (`CAMERA_UP_REACH_EASE`), to keep a turn soft. The
-  distance past which things are taken away (`Tuning.OUT_OF_SIGHT`) is derived from the view's size,
-  the leads and the shake, so a longer lead moves it. A run with no screen, or one given `--steady-camera`,
+  longer she keeps going one way, the further the lead reaches that way (`LeadGrowth`, which `Stroller`
+  tells her way on every tick): how far is `Tuning`'s, or `--lead-grows`', handed by `main` from
+  `RunConfig`. The distance past which things are taken away (`Tuning.OUT_OF_SIGHT`) is derived from the
+  view's size, the leads, the longest the growing one may be asked for, and the shake, so a longer lead
+  moves it; whatever asks where her view can come to asks `Stroller.longest_lead_for()`. A run with no screen, or one given `--steady-camera`,
   has neither smoothing nor physics interpolation on it (`Stroller.use_a_steady_camera()`,
   handed by `main` from `RunConfig` and the platform); a scene recipe's headless walk asks for both
   back, since its observations read the picture. The steady camera has smoothing off, so it needs no

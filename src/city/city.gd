@@ -770,7 +770,7 @@ func _spawn_the_edge_of_the_city() -> void:
 ## axis is the bridge, and has none.
 func _fit_out_the_bulkhead() -> void:
 	var edge := _map.world_size().y
-	var reach := Tuning.OUT_OF_SIGHT
+	var reach := ceilf(Tuning.OUT_OF_SIGHT)
 	var up := _map.lattice().up()
 	var runs: Array[Vector2] = [Vector2(-reach, up.start_px(_map.main_road_corridor())),
 		Vector2(up.end_px(_map.main_road_corridor()), _map.world_size().x + reach)]

@@ -2374,8 +2374,9 @@ func _ground_of(city: City) -> SceneryGround:
 ## The player's camera has no limits, so at each map corner the view is centered on her, the
 ## look-ahead is added toward the corner, and the ground has to be painted under all of it through
 ## the view-driven residency. Every corner's view reaches past the map (a check says so), so it is the ground outside
-## it that is asked for. The band round the map is as deep as a block's longer side, 384 px, and holds the whole
-## view, which reaches 366 px past the map with its look-ahead.
+## it that is asked for. The view is led as far as a run may ask for, 491 px past the map to the sides, which is past
+## the framed band of a block's longer side (`CityMap.outside_depth()`, 384 px): what lies out there is painted for
+## whatever view asks, and the band frames only the cameras that show the whole city.
 ##
 ## Computed rather than driven through a real windowed `Camera2D`: engine-internal smoothing runs
 ## once a frame through the rendering server, which nothing in this synchronous headless suite
@@ -2389,7 +2390,6 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 	var ground := _ground_of(city)
 
 	var half := Tuning.VIEW_HALF_EXTENT
-	var lead := Tuning.CAMERA_LOOK_AHEAD
 	var size := city.map().world_size()
 	var corners := {
 		"nw": Vector2(0.0, 0.0), "ne": Vector2(size.x, 0.0),
@@ -2399,8 +2399,8 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 	for name: String in corners:
 		var toward: Vector2 = corners[name]
 		var glance := Vector2(
-				lead if toward.x > size.x * 0.5 else -lead,
-				lead if toward.y > size.y * 0.5 else Stroller.lead_for(Vector2.UP).y)
+				Stroller.longest_lead_for(Vector2.RIGHT if toward.x > size.x * 0.5 else Vector2.LEFT).x,
+				Stroller.longest_lead_for(Vector2.DOWN if toward.y > size.y * 0.5 else Vector2.UP).y)
 		var window := Rect2(toward + glance - half, half * 2.0)
 		if not Rect2(Vector2.ZERO, size).encloses(window):
 			past_the_map += 1
