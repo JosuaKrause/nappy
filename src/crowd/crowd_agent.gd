@@ -149,12 +149,6 @@ func end_the_frame(delta: float) -> bool:
 	# The clocks only a crowd member keeps, its excitement's clock and the seconds of agitation a
 	# contact or a horn left, run here because every tick that is not skipped ends here.
 	_excitement.advance(delta)
-	var moving := velocity()
-	var picture := _look.picture(moving)
-	var drawn_heading := _look.heading_key()
-	var changed := picture != _picture or drawn_heading != _drawn_heading
-	_picture = picture
-	_drawn_heading = drawn_heading
 	# Off screen nothing is redrawn and no caret is projected: the picture is left as it was, and
 	# the first frame any of it (`DRAWN_REACH`) is back inside the box the screen shows
 	# (`CrowdView.drawn_box()`) redraws it from what it is now, caret included, which is before the
@@ -165,10 +159,15 @@ func end_the_frame(delta: float) -> bool:
 	if has_a_screen:
 		covers = Rect2(global_position + DRAWN_REACH.position, DRAWN_REACH.size)
 	if has_a_screen and not _view.drawn_box().intersects(covers):
+		_look.goes_unseen(velocity())
 		_picture_is_stale = true
 		_drawn_every_frame = false
 		return false
-	changed = changed or _picture_is_stale
+	var picture := _look.picture(velocity())
+	var drawn_heading := _look.heading_key()
+	var changed := _picture_is_stale or picture != _picture or drawn_heading != _drawn_heading
+	_picture = picture
+	_drawn_heading = drawn_heading
 	_picture_is_stale = false
 	_drawn_every_frame = _look.changes_between_ticks() \
 			and (not has_a_screen or _view.shown_box().intersects(covers))

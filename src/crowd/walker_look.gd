@@ -34,6 +34,8 @@ var _motion := StandingMotion.new()
 var _walking := false
 ## For how many ticks no step has been taken.
 var _held_for := 0
+## The heading the sector drawn was last worked out for.
+var _heading := Vector2.INF
 
 ## Overrides AgentLook.dress.
 func dress(roll: int) -> void:
@@ -102,13 +104,20 @@ func heading_at(along: Vector2) -> Vector2:
 ##
 ## Overrides AgentLook.picture.
 func picture(moving: Vector2) -> Vector3i:
+	goes_unseen(moving)
+	return Vector3i(view, 1 if flipped() else 0, _frame())
+
+## Overrides AgentLook.goes_unseen.
+func goes_unseen(moving: Vector2) -> void:
 	var heading := heading_at(moving)
+	if heading != _heading:
+		# The same heading asked for again leaves the sector where it is, so it is asked once.
+		_heading = heading
+		view = EightDirection.update(view, heading, IDLE_SPEED)
 	var stands := _stands_at(heading)
 	if stands and _walking:
 		_motion.begin()
 	_walking = not stands
-	view = EightDirection.update(view, heading, IDLE_SPEED)
-	return Vector3i(view, 1 if flipped() else 0, _frame())
 
 ## A walker's picture rises north of its position: it overhangs a north edge by its full height and a
 ## south edge by a striding shoe at most, and half its width either side. The larger of the two is kept

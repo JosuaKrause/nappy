@@ -351,6 +351,13 @@ class Lane:
 	func street_is_shut_at(tile: Vector2i) -> bool:
 		return _of._segment_is_shut(tile)
 
+	## How many tiles on from `from`, a `step` each and `limit` at the most, `ClearGround` answers clear for this agent's kind:
+	## none without one to ask.
+	func clear_tiles(from: Vector2i, step: Vector2i, limit: int) -> int:
+		if _of._ground == null:
+			return 0
+		return _of._ground.clear_run(_of._strategy.clear_ground_kind(_of._vertical), from, step, limit)
+
 	## Whether it stands somewhere it could have got to on its own.
 	func stands_on_a_street() -> bool:
 		return _of._stands_on_a_street()
@@ -1512,6 +1519,8 @@ func has_the_box_it_turns_in() -> bool:
 ## The obvious symmetric version — "outside the box" — makes the approach lane uninhabitable,
 ## because anything recycled just outside it qualifies again on the very next frame.
 func _has_left_the_field() -> bool:
+	if _field.is_well_inside(position):
+		return false
 	var extent := _map.world_size()
 	var limit: float = extent.y if _vertical else extent.x
 	var at := _along()

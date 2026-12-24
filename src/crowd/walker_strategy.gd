@@ -1194,7 +1194,10 @@ func _sidewalk_after_a_turn(vertical: bool, corridor: int, direction: float) -> 
 func _open_tiles_ahead(cross_tile: int, from_along: int, vertical: bool, direction: float) -> int:
 	var step := signi(int(direction))
 	var scanned := _body_scan_tiles()
-	for i in range(0, scanned + 1):
+	var along := Vector2i(0, step) if vertical else Vector2i(step, 0)
+	var first := Vector2i(cross_tile, from_along) if vertical else Vector2i(from_along, cross_tile)
+	# What `ClearGround` answers clear for a walker is a lane that is open; the first it does not is asked in full.
+	for i in range(_lane.clear_tiles(first - along, along, scanned + 1), scanned + 1):
 		var at_along := from_along + step * i
 		var tile := Vector2i(cross_tile, at_along) if vertical else Vector2i(at_along, cross_tile)
 		if not _walker_lane_is_open(tile):
