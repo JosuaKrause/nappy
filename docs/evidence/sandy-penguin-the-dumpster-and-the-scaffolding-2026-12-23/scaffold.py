@@ -1,5 +1,8 @@
 """The scaffolding: steel tubes in couplers, decks of planks, braces, a fence of green boards round its foot that shuts the sidewalk.
 
+It stands before a front, so it has a place on the upper sidewalk of a street running across and on one running up, and none on the
+lower sidewalk of a street running across, where the front looks away from the viewer (the player, inbox #2752).
+
 y = 0 is the lower edge of the sidewalk. One floor of a house is 64 pixels on the screen, so a deck that meets it stands 83.6 units up."""
 
 import math
@@ -162,32 +165,6 @@ def ends(scene, corners, z, chance):
         pole(scene, x, y, z, z + chance.uniform(6.0, 22.0))
 
 
-def before_a_roof(scene):
-    """On the lower sidewalk of a street running across: one lift between the wall and a fence at the curb. The edge of
-    the roof lies over the lower 16 pixels of that sidewalk, so the lift stands that far from the wall."""
-    flat(scene)
-    xs, rows = (-47.0, 0.0, 47.0), (30.0, 78.0)
-    fence(scene, (-50.0, 108.0), (50.0, 108.0), FENCE, 3, False)
-    for x in xs:
-        for y in rows:
-            foot(scene, x, y)
-    lift(scene, xs, rows, 1.6, LOW, 1, 25.0)
-    fence(scene, (-50.0, 107.0), (-50.0, 27.0), FENCE, 4, False)
-    fence(scene, (50.0, 27.0), (50.0, 107.0), FENCE, 5, False)
-    fence(scene, (-50.0, 27.0), (50.0, 27.0), FENCE, 6)
-    for a, b in ((-47.0, 0.0), (0.0, 47.0)):
-        cross(scene, (a, 30.0), (b, 30.0), 6.0, LOW - 6.0)
-    stack(scene, (-23.0, 56.0), 40.0, 30.0, 9, 2)
-    stack(scene, (24.0, 58.0), 40.0, 24.0, 6, 3)
-    rails(scene, [(-47.0, 30.0), (-47.0, 78.0), (47.0, 78.0), (47.0, 30.0)], LOW)
-    for x, y, z, turn, seed in ((-33, 52, 0, 0.2, 1), (-31, 65, 0, -0.1, 2), (-32, 58, 5, 0.1, 3)):
-        sack(scene, (x, y, LOW + z), seed, turn, SACK_LIGHT)
-    bucket(scene, (-14.0, 48.0, LOW))
-    on_deck(scene, LOW, lambda s: bricks(s, (18.0, 52.0), (4, 4, 4), 6, 0.08))
-    ladder(scene, (37.0, 48.0, LOW), (37.0, 76.0, LOW + 58.0))
-    ends(scene, [(x, y) for y in rows for x in xs], LOW + 25.0, random.Random(3))
-
-
 def up(scene):
     """On a street running up: one lift over the whole sidewalk, 80 wide, fenced all round. y = 0 is the middle of its ground."""
     flat(scene)
@@ -216,6 +193,5 @@ def up(scene):
 
 THINGS = {
     "scaffold_across_upper": against_a_front,
-    "scaffold_across_lower": before_a_roof,
     "scaffold_up": up,
 }

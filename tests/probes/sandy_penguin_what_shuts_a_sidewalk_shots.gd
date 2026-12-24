@@ -1,11 +1,13 @@
 extends RefCounted
-## Evidence probe for the dumpster and the scaffolding of a closed street, modelled: the real game booted on a day, the crowd and
-## the day's other events taken off, and on an ordinary street each of the two on the sidewalk with her and the stroller before it,
-## once as the game draws it today and once with a picture from `PICTURES` in its place.
+## Evidence probe for the dumpster, the scaffolding and the dug-up sidewalk, modelled: the real game booted on a day, the crowd
+## and the day's other events taken off, and on an ordinary street each of them on the sidewalk with her and the stroller before
+## it, once as the game draws it today and once with a picture from `PICTURES` in its place.
 ##
-## Not a suite: it draws rather than asserts. `SHOTS` is the folder the pictures go to and `PICTURES` the one
-## `docs/evidence/sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23/render.py` wrote. A picture is
-## `<row>-<across-upper|across-lower|up|up-from-above>-<today|new>.png`. `ONLY` names one place, `NEW` other pictures for the new one.
+## Not a suite: it draws rather than asserts. `SHOTS` is the folder the pictures go to and `PICTURES` the one the scripts of
+## `docs/evidence/sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23/` wrote. A picture is
+## `<row>-<across-upper|across-lower|up|up-from-above>-<today|new|crew>.png`, the last with the two who work at a dug-up
+## sidewalk. `ONLY` names one place and `ROW` one row, `SLIDE` moves the thing along the street, and `CLIP` is how many
+## pictures of 50 ms to take of the two at work, `<row>-<place>-<number>.png`.
 ##
 ##     SHOTS=<folder> PICTURES=<folder> godot --path . --resolution 1280x720 --fixed-fps 60 \
 ##             res://tests/tests.tscn -- probes/sandy_penguin_what_shuts_a_sidewalk_shots.gd
@@ -18,12 +20,16 @@ const PLACES: Array[String] = ["across-upper", "across-lower", "up", "up-from-ab
 ## The new picture of each row in each place.
 const NEW := {
 	"skip": {"across-upper": "dumpster_across_chute", "across-lower": "dumpster_across_lower", "up": "dumpster_up", "up-from-above": "dumpster_up"},
-	"scaffolding": {"across-upper": "scaffold_across_upper", "across-lower": "scaffold_across_lower", "up": "scaffold_up", "up-from-above": "scaffold_up"},
+	"scaffolding": {"across-upper": "scaffold_across_upper", "up": "scaffold_up", "up-from-above": "scaffold_up"},
+	"construction": {"across-upper": "dug_up_across_upper", "across-lower": "dug_up_across_lower", "up": "dug_up_up",
+			"up-from-above": "dug_up_up"},
 }
 ## How far before the middle of the thing she stands, in px, on a street running across and on one running up.
-const BEFORE := {"skip": Vector2(126.0, 80.0), "scaffolding": Vector2(100.0, 74.0)}
+const BEFORE := {"skip": Vector2(126.0, 80.0), "scaffolding": Vector2(100.0, 74.0), "construction": Vector2(117.0, 80.0)}
 ## The same for her coming from above, behind its picture's upper edge.
-const ABOVE := {"skip": 98.0, "scaffolding": 160.0}
+const ABOVE := {"skip": 98.0, "scaffolding": 160.0, "construction": 92.0}
+## Who may work at a site, and how long each of their pictures shows: 50 ms.
+const CREW: Array[String] = ["looks", "digs"]
 const TICKS_A_PICTURE := 3
 
 var _city: City
@@ -48,7 +54,9 @@ func run(t: TestRunner) -> void:
 	for place in PLACES:
 		if OS.get_environment("ONLY") in ["", place]:
 			for id: String in NEW:
-				await _pictures(t, events, id, place)
+				# The scaffolding has no picture for the lower sidewalk, where no front is seen.
+				if OS.get_environment("ROW") in ["", id] and (NEW[id] as Dictionary).has(place):
+					await _pictures(t, events, id, place)
 	booted.free_all()
 	seat.end()
 	t.check(true, "ran")
@@ -85,35 +93,54 @@ func _pictures(t: TestRunner, events: EventManager, id: String, place: String) -
 	var world := today.get_parent()
 	events.retire(today)
 	var ground := Vector2((low + high) * 0.5, middle) if vertical else Vector2(middle, high)
-	var laid := _lay(world, NEW[id][place], ground)
+	var laid := _lay(world, NEW[id][place], ground, _table[NEW[id][place]])
 	await _pass(t, 5)
 	await _save(t, "%s-%s-new" % [id, place])
-	var frames := int(OS.get_environment("FRAMES"))
-	for n in frames:
-		_show(laid[1], "%s/%s_%03d.png" % [OS.get_environment("PICTURES"), NEW[id][place], n])
-		await _pass(t, 2)
-		await _save(t, "%s-%s-%04d" % [id, place, n])
+	if id == "construction":
+		var numbers: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("PICTURES") + "/crew/crew.json"))
+		var workers: Dictionary = {}
+		for who in CREW:
+			var named := "%s_%s" % [NEW[id][place], who]
+			var his := _lay(world, "crew/%s" % named, ground, numbers[named])
+			workers[named] = his
+			laid.append_array(his)
+		_at_work(workers, numbers, 0)
+		await _pass(t, 5)
+		await _save(t, "%s-%s-crew" % [id, place])
+		for n in int(OS.get_environment("CLIP")):
+			_at_work(workers, numbers, n)
+			await _pass(t, TICKS_A_PICTURE)
+			await _save(t, "%s-%s-%04d" % [id, place, n])
 	for one in laid:
 		one.queue_free()
 	await _pass(t, 5)
 
 ## Lays the shadow and the picture, the picture sorted at the front edge of its ground.
-func _lay(world: Node, named: String, ground: Vector2) -> Array[Sprite2D]:
-	var numbers: Dictionary = _table[named]
+func _lay(world: Node, named: String, ground: Vector2, numbers: Dictionary) -> Array[Sprite2D]:
 	var laid: Array[Sprite2D] = []
-	for part: String in ["_shadow", ""]:
+	for part: String in ["shadow", "foot"]:
 		var sprite := Sprite2D.new()
 		sprite.centered = false
-		_show(sprite, "%s/%s%s.png" % [OS.get_environment("PICTURES"), named, part])
-		var foot: Array = numbers["shadow" if part != "" else "foot"]
+		if not named.begins_with("crew/"):
+			_show(sprite, "%s/%s%s.png" % [OS.get_environment("PICTURES"), named, "_shadow" if part == "shadow" else ""])
+		var foot: Array = numbers[part]
 		sprite.offset = -Vector2(foot[0], foot[1])
 		sprite.position = ground
 		world.add_child(sprite)
-		if part != "":
+		if part == "shadow":
 			DrawLayer.draw_on(sprite, DrawLayer.Layer.SHADOWS)
 			sprite.modulate = Palette.SHADOW
 		laid.append(sprite)
 	return laid
+
+## Shows each worker as he is `n` times 50 ms into his round.
+func _at_work(workers: Dictionary, numbers: Dictionary, n: int) -> void:
+	for named: String in workers:
+		var shown: Array = numbers[named]["shown"]
+		var picture := "%s/crew/%s_%02d" % [OS.get_environment("PICTURES"), named, int(shown[n % shown.size()])]
+		var his: Array[Sprite2D] = workers[named]
+		_show(his[0], picture + "_shadow.png")
+		_show(his[1], picture + ".png")
 
 func _show(sprite: Sprite2D, path: String) -> void:
 	sprite.texture = ImageTexture.create_from_image(Image.load_from_file(path))

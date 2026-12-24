@@ -22,16 +22,13 @@ sys.path.insert(0, str(HERE))
 
 import pieces  # noqa: E402, F401  (sets where the others are found)
 import bench  # noqa: E402
+import digging  # noqa: E402
 import dumpster  # noqa: E402
+import scaffold  # noqa: E402
 from pieces import C, Rendered, S, Scene, save, thing_picture  # noqa: E402
 
 THINGS = {"dumpster_across": dumpster.across, "dumpster_across_chute": lambda scene: dumpster.across(scene, True), "dumpster_across_lower": dumpster.before_a_roof, "dumpster_up": dumpster.up}
-try:
-    import scaffold
-
-    THINGS |= scaffold.THINGS
-except ImportError:
-    pass
+THINGS |= scaffold.THINGS | digging.THINGS
 
 
 def solid(scene):
@@ -82,7 +79,7 @@ def main():
         shade, foot = shadow_picture(scene, out / "scratch")
         save(shade, out / f"{name}_shadow.png")
         points = [p for part, _f in solid(scene) for p in part]
-        low = [(x, y) for x, y, z in points if z < 3.0]
+        low = [(x, y) for x, y, z in points if 0.0 <= z < 3.0]
         xs, ys = zip(*low, strict=True)
         table[name] = {"foot": [int(v) for v in at], "shadow": [int(v) for v in foot],
                        "covers": [round(v, 1) for v in (min(xs), -max(ys) * S, max(xs), -min(ys) * S)],

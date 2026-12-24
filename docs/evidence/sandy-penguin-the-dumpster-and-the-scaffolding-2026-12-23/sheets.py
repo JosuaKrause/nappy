@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[3]
 PAGE, INK = (38, 36, 42), (236, 232, 224)
-THINGS = {"skip": "dumpster", "scaffolding": "scaffolding"}
+THINGS = {"skip": "dumpster", "scaffolding": "scaffolding", "construction": "dug-up-sidewalk"}
 PLACES = {
     "across-upper": "upper sidewalk, street across",
     "across-lower": "lower sidewalk, street across",
@@ -23,7 +23,8 @@ PLACES = {
 CUT = (640, 420)
 CLOSE = {
     "dumpster": ("dumpster_across_chute", "dumpster_across_lower", "dumpster_up"),
-    "scaffolding": ("scaffold_across_upper", "scaffold_across_lower", "scaffold_up"),
+    "scaffolding": ("scaffold_across_upper", "scaffold_up"),
+    "dug-up-sidewalk": ("dug_up_across_upper", "dug_up_across_lower", "dug_up_up"),
 }
 
 
@@ -41,17 +42,51 @@ def cut(path, place):
     return picture.crop((x, y, x + CUT[0], y + CUT[1]))
 
 
-def before_and_now(shots, row, out):
+def before_and_now(shots, row, out, states=("today", "new"), words_of=None, named="today-and-new"):
     gap, head = 10, 26
-    sheet = Image.new("RGB", (2 * CUT[0] + gap, 2 * (2 * (CUT[1] + head)) + gap), PAGE)
+    words_of = words_of or {state: state for state in states}
+    places = {place: words for place, words in PLACES.items() if (shots / f"{row}-{place}-new.png").exists()}
+    across = 2
+    down = -(-len(places) // across)
+    sheet = Image.new("RGB", (across * (CUT[0] + gap) - gap, down * (2 * (CUT[1] + head) + gap) - gap), PAGE)
     draw = ImageDraw.Draw(sheet)
-    for n, (place, words) in enumerate(PLACES.items()):
-        for k, state in enumerate(("today", "new")):
-            x = (n % 2) * (CUT[0] + gap)
-            y = (n // 2) * (2 * (CUT[1] + head) + gap) + k * (CUT[1] + head)
-            draw.text((x + 6, y + 4), f"{state}: {words}", INK, font(15))
+    for n, (place, words) in enumerate(places.items()):
+        for k, state in enumerate(states):
+            x = (n % across) * (CUT[0] + gap)
+            y = (n // across) * (2 * (CUT[1] + head) + gap) + k * (CUT[1] + head)
+            draw.text((x + 6, y + 4), f"{words_of[state]}: {words}", INK, font(15))
             sheet.paste(cut(shots / f"{row}-{place}-{state}.png", place), (x, y + head))
-    sheet.save(out / f"{THINGS[row]}-today-and-new.webp", quality=92, method=6)
+    sheet.save(out / f"{THINGS[row]}-{named}.webp", quality=92, method=6)
+
+
+def clip(shots, out):
+    """The two at work, 50 ms a picture, as large as on the screen: on a street running across and on one running up."""
+    places, size, frames = ("across-upper", "up-from-above"), (340, 270), []
+    for n in range(len(list(shots.glob("construction-across-upper-0*.png")))):
+        sheet = Image.new("RGB", (2 * size[0] + 10, size[1]), PAGE)
+        for k, place in enumerate(places):
+            picture = Image.open(shots / f"construction-{place}-{n:04d}.png").convert("RGB")
+            x, y = ((700, 210) if k == 0 else (470, 370))
+            sheet.paste(picture.crop((x, y, x + size[0], y + size[1])), (k * (size[0] + 10), 0))
+        frames.append(sheet)
+    if frames:
+        frames[0].save(out / "dug-up-sidewalk-at-work.webp", save_all=True, append_images=frames[1:], duration=50, loop=0, quality=50, method=6)
+
+
+def rounds(pictures, out):
+    """Every picture of a worker's round on one sheet, and his shadows on another: cells of one size, twelve to a row, in their order."""
+    out.mkdir(exist_ok=True)
+    table = json.loads((pictures / "crew" / "crew.json").read_text())
+    for named, numbers in table.items():
+        for end in ("", "_shadow"):
+            cells = [Image.open(pictures / "crew" / f"{named}_{n:02d}{end}.png").convert("RGBA") for n in range(numbers["pictures"])]
+            wide, high = cells[0].size
+            sheet = Image.new("RGBA", (12 * wide, -(-len(cells) // 12) * high), (0, 0, 0, 0))
+            for n, cell in enumerate(cells):
+                sheet.paste(cell, (n % 12 * wide, n // 12 * high))
+            sheet.save(out / f"{named}{end}.png", optimize=True)
+            numbers["cell" + end] = [wide, high]
+    (out / "crew.json").write_text(json.dumps(table) + "\n")
 
 
 def close(pictures, thing, out, times=6):
@@ -88,6 +123,10 @@ def main():
     for row, thing in THINGS.items():
         before_and_now(options.shots, row, options.out)
         close(options.pictures, thing, options.out)
+    words = {"new": "nobody there", "crew": "two at work"}
+    before_and_now(options.shots, "construction", options.out, ("new", "crew"), words, "without-and-with-crew")
+    clip(options.shots, options.out)
+    rounds(options.pictures, options.out / "crew")
 
 
 if __name__ == "__main__":
