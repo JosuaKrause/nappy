@@ -10,4 +10,4 @@
 
 **Tried, and each spoils another walk:** charging the row inside the junction box (day 13, seed 4242, then runs out of day), and charging the rows of the door she has just left (day 13, seed 90210, then loops at another door).
 
-**What is judged:** those three days and day 12 of seeds 3 and 21 walked to their end, and the rig's own suite (`tests/test_route_rig.gd`). Until then such a "stuck" line in a timing run is read as the rig's, not the city's.
+**What is judged:** those three days and day 12 of seeds 3 and 21 walked to their end, and the rig's own suite (`tests/test_route_rig.gd`). Until then such a "stuck" line in a timing run on the three days above is read as the rig's, not the city's; the one on day 12 is not yet known to be either.

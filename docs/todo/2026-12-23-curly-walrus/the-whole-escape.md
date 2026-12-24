@@ -2,7 +2,7 @@
 
 **Step 11 of the order, a step of its own at the player's word**: "I think you forgot the whole escape in your list of things to model" (inbox #2736 in amber-marten).
 
-**Modelled, none of it in the game:** the hallways and the stairwell (pull request #2778), the basement (pull request #2780) and the lobby (below). The street outside is being modelled (branch `art-curly-walrus-the-escapes-street-outside`). **The rooms go into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
+**Modelled, and none of it in the escape yet:** the hallways and the stairwell (pull request #2778), the basement (pull request #2780), the lobby (below, seen through her street door), and of the street outside the craters, the barricade and the collapsed house (pull request #2781). The tunnel and the bridge are being modelled (branch `art-curly-walrus-the-tunnel-and-the-bridge`, no pull request). The gunmen of day 13 and the fire are not modelled. **The rooms go into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
 
 **What the player gets:** everything the escape shows is modelled.
 
