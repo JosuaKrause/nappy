@@ -59,12 +59,14 @@
 # markers, so each of its areas is refused once more. A sub-agent's are not cleared: the hooks
 # documentation gives a sub-agent SubagentStart, when it is spawned, and describes SessionStart
 # as a session's, and no hook here is wired to SubagentStart or to a compaction event. So a
-# sub-agent whose context is compacted is not refused a second time, which is a known limit.
+# sub-agent whose context is compacted is not refused a second time for a skill, which is a known
+# limit; the work items below are asked for again, by the transcript itself.
 #
 # The work items. A brief names the items of the models it works on, each with what the player has
 # said of its model, and an agent reads them whole before it works on them (inbox #2788). They are held
-# harder than a skill: no edit in the brief's checkout passes while one is unread, at any attempt,
-# and one that changed after it was read is asked for again. lib_work_items.sh holds all of it and
+# harder than a skill: no edit in the brief's checkout passes while one is unread or not to be found,
+# at any attempt, and one that changed after it was read, or was read before a compaction, is asked
+# for again. lib_work_items.sh holds all of it and
 # says what a read is; here its answer is added to whatever is said of the skills. A refusal for an
 # unread item leaves the skills' markers and their count of refusals as they are.
 #
@@ -360,9 +362,9 @@ deny() {
 	}'
 }
 
-# Lets the edit through with stdin as context, or refuses it where a work item is unread.
+# Lets the edit through with stdin as context, or refuses it where a work item is unread or not found.
 say() {
-	if [ -n "$items_unread" ]; then
+	if [ -n "$items_unread$items_missing$items_lost" ]; then
 		deny
 		return
 	fi
@@ -384,22 +386,37 @@ finish() {
 }
 
 items_unread=""
+items_missing=""
+items_lost=""
 items_note=""
 if [ "$spawn" -eq 0 ]; then
 	brief=$(brief_of "$checkout")
 	if [ -n "$brief" ] && [ -f "$brief" ]; then
-		while IFS= read -r item; do
-			items+=("$item")
-		done < <(brief_items "$brief")
-		if [ "${#items[@]}" -eq 0 ] && model_source "$rel" "$path" "$input"; then
+		items_said=""
+		while IFS=$'\t' read -r kind item; do
+			items_said=1
+			case "$kind" in
+				item) items+=("$item") ;;
+				lost) items_lost+="- $item"$'\n' ;;
+			esac
+		done < <(brief_items "$brief" "$checkout")
+		if [ -z "$items_said" ] && model_source "$rel" "$path" "$input"; then
 			printf 'Refused. %s is a model'"'"'s source, and the brief of this branch, %s, has no line that names the work items of its models: "Items: docs/todo/<entry>/<item>.md, ...", or "Items: none, <reason>" where it works on no model. A model'"'"'s item holds what the player has said of it, and is read whole before work on it starts or goes on. The line is the orchestrating session'"'"'s to write: stop, and report that it is missing. The edit is refused until it is there.\n' \
 				"$rel" "$brief" | deny
 			exit 0
 		fi
-		[ "${items[*]-}" = "none" ] && items=()
 		read_items "$checkout" "$state" "$transcript" ${items[@]+"${items[@]}"}
+		if [ -n "$items_lost" ]; then
+			items_text+=$'\n\n'"The hook cannot read all of what the \`Items:\` line of this branch's brief, $brief, says. Its form is"$'\n\n    Items: docs/todo/<entry>/<item>.md, docs/todo/<entry>/<other>.md\n\n'"or \"Items: none, <reason>\" where the brief works on no model and no line of it names an item. What it could not read:"$'\n\n'"$items_lost"
+		fi
+		if [ -n "$items_missing" ]; then
+			items_text+=$'\n\n'"The brief of this branch, $brief, names work items that are no files under $checkout:"$'\n\n'"$items_missing"
+		fi
+		if [ -n "$items_lost$items_missing" ]; then
+			items_text+=$'\n'"Correct the line in the brief yourself, so that it names the file or files that hold now what the player said of the model (its item, or the record that took it over), and read each. That line is the one part of a brief that is yours to change. Where you cannot tell which file is meant, stop and report it. Every edit in this checkout is refused until then."
+		fi
 		if [ -n "$items_unread" ]; then
-			items_text=$'\n\n'"The brief of this branch names the work items below, each with what the player has said of its model, and the transcript at $transcript does not show them read whole as they stand now. Read each one, under $checkout where its path is not absolute: with the Read tool, whole or in parts that cover all of it, or by a plain cat of the file with no pipe, redirection or option. Then make this edit again; it is refused until then, and an item that changes is asked for again."$'\n\n'"$items_unread"
+			items_text+=$'\n\n'"The brief of this branch names the work items below, each with what the player has said of its model, and the transcript at $transcript does not show them read whole as they stand now. Read each one, under $checkout where its path is not absolute: with the Read tool, whole or in parts that cover all of it, or by a plain cat of the file with no pipe, redirection or option. Then make this edit again; it is refused until then, and an item that changes, or that was read before your context was compacted, is asked for again."$'\n\n'"$items_unread"
 		fi
 		[ -n "$items_note" ] && items_text+=$'\n\n'"$items_note"
 	fi

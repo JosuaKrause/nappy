@@ -20,8 +20,10 @@ names the file), refuses again naming those with none, and lets the third attemp
 transcript shows (the orchestrator's proposal, sandy-trout, which the player approved, inbox #1588 in teal-quail). A refusal is answered by reading every skill it names that is not already in your context, whole,
 before the edit is made again, and never by a helper that retries a refused edit on its own. The same refusal names the work items
 of the brief's `Items:` line, and stands at every attempt until each is read whole as it stands now: with
-the Read tool, or a plain `cat` with no pipe, redirection or option. One that says the brief has no such line is
-a stop, reported to the orchestrator, whose line it is.
+the Read tool, or a plain `cat` with no pipe, redirection or option, and again after your context was compacted.
+Where it says that an item is no file, or that it cannot read the line, correct that line in your brief yourself, to the
+files that hold the player's words now, and read those: the one edit of a brief that is yours. One that says the brief has
+no such line is a stop, reported to the orchestrator, whose line it is.
 This file carries what a builder needs of **verify** and **committing**, so neither is read for an
 ordinary task, and a tool the brief names explains itself: run `tools/<name> --help`.
 
@@ -106,7 +108,7 @@ write goes through a file", says why each call stands alone.
 
 **Never edit** `docs/TODO.md`, anything under `docs/todo/`, `docs/review/`, `docs/decisions/` or
 `docs/playtests/` — the queue move and the record are the orchestrator's — nor `.claude/briefs/`
-(untracked, the orchestrator's). Stay inside the brief's fence; other live agents own the files the
+(untracked, the orchestrator's; its `Items:` line alone is corrected, "Read first"). Stay inside the brief's fence; other live agents own the files the
 brief's live-agents paragraph lists, and where two fences name one file, touch only your own lines
 and keep each hunk small. Before pushing your last commit, `git fetch origin main` and merge it if
 it moved, as **merging-main** says (explicit theirs/ours/base review, then a semantic

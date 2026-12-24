@@ -324,13 +324,14 @@ it stays as it is: the record is what makes the wait count as over (`tools/queue
 end-of-session pass (**session-cleanup**) deletes the line.
 
 **A model's item hands its words to the record** (inbox #2788): the record of a pull request that
-deletes one has the item's section `## What the player said of it` whole, each quoted sentence with its citation
-and, behind it, how it was met, `- "<the sentence>" (<citation>): <how it was met, and the picture or test that shows it>`.
-CI fails the deletion otherwise, naming the sentence (`tools/ci_model_items.py`); one that is not met keeps the item
-open, or goes into the section of the item that carries it on. **Any deleted item with no such sentence, a tool's
-or a doc's as much as a model's, has a line in the record naming its file**, once the player's words have been
-searched for it: `` `<item>.md`: the player said nothing of it``. A move of the file as it stands needs none, and an
-item split into several keeps its file as one of them.
+deletes one has the item's section `## What the player said of it` whole, as bullets or table rows, each quoted
+sentence with its citation and, beside it, how it was met,
+`- "<the sentence>" (<citation>): <how it was met, and the picture or test that shows it>`; sentences that share a
+citation and an answer may share the bullet. CI fails the deletion otherwise, naming the sentence
+(`tools/ci_model_items.py`). One that is not met keeps the item open, or goes into the section of the item that
+carries it on; an item that is split hands each sentence to the new item it is about, and one dropped at the
+player's word is named on a line `Dropped: <path> — "<the player's words>"` of the description. An item without
+the section owes the check nothing.
 
 **The queue's order is each entry's band line**, the first lines of its `README.md`
 (`priority: bug|now|next|later|parked`, then any `after:` lines), and `tools/queue.sh` prints it.

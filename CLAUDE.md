@@ -72,7 +72,7 @@ govern it are read whole** (inbox #1267 in olive-ferret): the refusal names each
 the same edit made again passes once the transcript of the session or sub-agent making it shows each skill read (a
 Read of the whole file, a Skill call, or another tool call, a shell or script command, naming the file); the check and its
 cap of three attempts are the orchestrator's proposal (sandy-trout), which the player approved (inbox #1588 in teal-quail). In an agent's worktree every edit is refused until the work items its brief
-names are read whole too, at any attempt (inbox #2788; **orchestrating**). No hook prints a skill's text to a Claude Code session, since the
+names are read whole too, at any attempt and again after a compaction (inbox #2788; **orchestrating**). No hook prints a skill's text to a Claude Code session, since the
 harness cuts a long hook output to its opening.
 
 **A rule you have to remember to load is not a rule**: every skill exists to stop a mistake already

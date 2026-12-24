@@ -36,9 +36,12 @@ it was told at spawn time.
   Items: docs/todo/2026-12-14-sunny-trout/the-two-drivers-of-the-crash-argue.md, docs/todo/<entry>/<item>.md
   ```
 
-  The rules hook reads that line (bold, backticks and a closing full stop are let through) and refuses the agent
-  every edit until it has read each file whole; an item that does not exist holds nobody. Until a model's item is written, the line may name a local file that holds the
-  player's words on it, by its absolute path with no space in it. `Items: none, <reason>` is the line of a brief that
+  The rules hook reads that line and refuses the agent every edit until it has read each file whole. It
+  takes the line bold, as a bullet or indented, goes on after a comma and into a list below it, takes a
+  file's name alone where one file under `docs/todo/` has it, and adds up every such line, so an
+  amendment that brings a model has a line of its own; a word it cannot place, and an item that is no
+  file, are refused with what it could not find. Until a model's item is written, the line may name a local file that holds the
+  player's words on it, by its absolute path with no space in it. `Items: none, <reason>`, which holds while no line names an item, is the line of a brief that
   edits `art/`, `assets/atlases/` or a Blender script and works on no model. A brief for docs or
   tooling needs no line.
 - **The GitHub role the agent acts as**, always: an agent with no role named has nothing to check

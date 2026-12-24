@@ -7,15 +7,22 @@
 #
 #   Items: docs/todo/<entry>/<item>.md, /absolute/path/of/a/local/file.md
 #
-# an absolute path, with no space in it, being for words that are not in an item yet. The brief is
-# found from the edited file's checkout and its branch. Where there is none (CI, a fresh clone, the
-# main checkout on main, a detached review checkout) nothing is said of items.
+# an absolute path, with no space in it, being for words that are not in an item yet. brief_items says
+# what other forms of the line are read. The brief is found from the edited file's checkout and its
+# branch. Where there is none (CI, a fresh clone, the main checkout on main, a detached review
+# checkout) nothing is said of items.
 #
 # An edit of any file in the brief's checkout is refused while an item is unread, however often it is
-# made: a file can always be read, so there is no cap of attempts as there is for a skill. An item
-# is let go unread only where it cannot be read or its reading cannot be seen, and the answer says so
-# once: the file does not exist (a finished item is deleted by its branch), or the transcript cannot
-# be read.
+# made: a file can always be read, so there is no cap of attempts as there is for a skill. It is
+# refused in the same way while the line names something that is no file here, or nothing at all that
+# can be found: a file that was renamed or split has its words elsewhere, the refusal says where, and
+# the agent corrects the path in the line and reads that file. An item is let go unread only where
+# the transcript cannot be read, and the answer says so once.
+#
+# A read made before the agent's context was compacted counts no more, since the summary that
+# replaced it holds the item in a few words at most: only what stands in the transcript after its last
+# `compact_boundary` line is looked at, for a session and for a sub-agent alike. The skills keep
+# their own rule for it (project-rules.sh).
 #
 # What is a read. The transcript's tool calls on the item, compared with the file as it stands now:
 #   - a Read, whole or in parts, by the lines it returned: every line of the file that is not blank
@@ -49,18 +56,108 @@ brief_of() {
 	printf '%s/.claude/briefs/%s.md' "${main%/.git}" "${answer//\//-}"
 }
 
-# $1 the brief. Prints the items its `Items:` lines name, one to a line, each once; "none" for
-# `Items: none`; nothing where there is no such line. A word that ends in an item's path is that item,
-# whatever stands in front of it, and a word that starts with "/" is a file of its own.
+# $1 the brief. Prints what each of its `Items:` lines says, one to a line. The line may be bold, a
+# bullet, a heading or indented; what it says goes on in the lines below it that start with a path,
+# in the line after a comma, and in a list right below it. "`Items:`" in a sentence about the line is
+# its name and no such line, unless a file is named behind it.
+items_lines() {
+	awk '
+		function bullet(line) { return line ~ /^[ \t]*([-*+]|[0-9]+[.)])[ \t]+/ }
+		function text(line) { sub(/^[ \t]*([-*+]|[0-9]+[.)])[ \t]+/, "", line); return line }
+		function path(line) {
+			line = text(line)
+			sub(/^[ \t`*_(\[]+/, "", line)
+			sub(/[ \t,;`)\]].*$/, "", line)
+			return line ~ /\.md[.:]*$/ || line ~ /^\/./ || line ~ /docs\/todo/
+		}
+		function add(more) { said = said " " more; comma = more ~ /,[ \t`*_]*$/ }
+		function end() { if (open) print said; open = 0 }
+		/^[ \t>#*_`+-]*([0-9]+[.)][ \t]*)?[*_`]*[Ii][Tt][Ee][Mm][Ss]?[*_`]*:/ {
+			end()
+			sub(/^[^:]*:/, "")
+			if (/^`/ && !/\.md/) next
+			sub(/^[*_`]*/, "")
+			said = ""
+			add($0)
+			open = 1
+			listed = 0
+			alone = $0 !~ /[^ \t]/
+			next
+		}
+		!open { next }
+		!/[^ \t]/ { if (!alone || listed) end(); next }
+		bullet($0) && (alone || path($0)) { add(text($0)); listed = 1; next }
+		!bullet($0) && (comma || path($0) || (listed && /^[ \t]/)) { add($0); listed = 1; next }
+		{ end() }
+		END { end() }' "$1" 2>/dev/null
+}
+
+# $1 the brief  $2 the checkout. Prints what its `Items:` lines come to, each line once, a kind and
+# its words with a tab between them:
+#   item  a file to read: a path from the checkout's root, or an absolute one. It need not exist.
+#   lost  a word that should name an item and does not, or a line with no name in it, and why
+#   none  `Items: none`, where no line names anything
+# and nothing where there is no such line. Every line counts, so an amendment adds to what stands
+# above it. A word that ends in an item's path is that item, whatever stands in front of it; a file's
+# name alone, with or without its ending, is the one file under docs/todo/ with that name.
 brief_items() {
-	local line
-	line=$(sed -n -E 's/^(\*\*)?Items:(\*\*)?[[:space:]]*//p' "$1" 2>/dev/null)
-	case "$line" in
-		none*) printf 'none\n'; return ;;
-	esac
-	printf '%s\n' "$line" | tr ' \t,`()[]*' '[\n*]' | sed -nE \
-		-e 's#^.*(docs/todo/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+\.md)[.;]?$#\1#p' -e t \
-		-e 's#^(/.*[^.;])[.;]?$#\1#p' | awk '!seen[$0]++'
+	local queue line word item found count why named none=0 empty said=0
+	queue=$(cd "$2" 2>/dev/null && find docs/todo -type f -name '*.md' 2>/dev/null)
+	{ while IFS= read -r line; do
+		named=0
+		empty=0
+		[[ "$line" =~ ^[[:space:]*_\`]*[Nn][Oo][Nn][Ee]([^[:alnum:]]|$) ]] && empty=1
+		for word in $(printf '%s' "$line" | tr ' \t,;`()[]*"|' '[\n*]'); do
+			while [[ "$word" == *[.:!?] ]]; do
+				word="${word%?}"
+			done
+			item=""
+			why=""
+			case "$word" in
+				*docs/todo/*.md)
+					item="docs/todo/${word##*docs/todo/}"
+					[[ "$item" =~ ^docs/todo/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+\.md$ ]] || why="is not the path of an item"
+					;;
+				*docs/todo*) why="names no file" ;;
+				/?*) item="$word" ;;
+				*/*.md)
+					item="$word"
+					[ -f "$2/docs/todo/$word" ] && item="docs/todo/$word"
+					[ "$empty" -eq 1 ] && [ "$item" = "$word" ] && continue
+					;;
+				*.md|*-*)
+					found=$(printf '%s\n' "$queue" | awk -F/ -v name="${word%.md}.md" '$NF == name')
+					count=$(printf '%s' "$found" | grep -c '')
+					if [ "$count" -eq 1 ]; then
+						item="$found"
+					elif [[ "$word" != *.md ]] || [ "$empty" -eq 1 ]; then
+						continue
+					elif [ "$count" -eq 0 ]; then
+						item="$word"
+					else
+						why="is the name of $count files under docs/todo/"
+					fi
+					;;
+				*) continue ;;
+			esac
+			named=1
+			if [ -n "$why" ]; then
+				printf 'lost\t"%s" %s\n' "$word" "$why"
+			else
+				printf 'item\t%s\n' "$item"
+			fi
+		done
+		if [ "$named" -eq 1 ]; then
+			said=1
+		elif [ "$empty" -eq 1 ]; then
+			none=1
+		else
+			said=1
+			line="${line#"${line%%[![:space:]]*}"}"
+			printf 'lost\t"Items: %s" names no file\n' "${line:0:160}"
+		fi
+	done < <(items_lines "$1")
+	[ "$none" -eq 1 ] && [ "$said" -eq 0 ] && printf 'none\n'; } | awk '!seen[$0]++'
 }
 
 # $1 the edited file's path in its checkout, $2 its absolute path, $3 the hook's payload. True if it
@@ -106,8 +203,32 @@ item_calls='
 			or (.name == "Bash" and (.input.command // "" | tostring | plain_cat)))
 		| {id, name, input, at: $at};'
 
+# What the harness writes into a transcript where it compacted the context.
+COMPACTED='"subtype":"compact_boundary"'
+
+# $1 the transcript  $2 the state directory. Forgets every read that was noted, if the transcript
+# has a compaction the last call did not see: the place up to which it was looked through is kept,
+# so each call looks at what came since. A little of what was looked at is looked at again, for a
+# line that was cut there.
+forget_compacted() {
+	local from size
+	[ -r "$1" ] || return
+	from=$(cat "$2/compacted-up-to" 2>/dev/null)
+	size=$(wc -c < "$1" | tr -d ' ')
+	case "$from" in
+		''|*[!0-9]*) from=0 ;;
+	esac
+	[ "$from" -gt "$size" ] && from=0
+	if [ -n "$(transcript_lines <(tail -c "+$((from + 1))" "$1") "$COMPACTED" | head -c 1)" ]; then
+		find "$2" -name '*.read' -exec rm -f {} +
+	fi
+	size=$((size - ${#COMPACTED}))
+	printf '%s\n' "$((size > 0 ? size : 0))" 2>/dev/null > "$2/compacted-up-to"
+}
+
 # $1 the transcript  $2 the item's name in the brief  $3 its file. Prints how the transcript shows it
-# read as the file stands now: "read", "read in part, or changed since" or "not read".
+# read, since the context was last compacted, as the file stands now: "read", "read in part, or
+# changed since", "read only before the context was compacted" or "not read".
 item_reading() {
 	local ids id
 	local -a wanted_ids=()
@@ -119,12 +240,15 @@ item_reading() {
 		printf 'not read'
 		return
 	fi
-	transcript_lines "$1" "${wanted_ids[@]}" | jq -nrR --arg item "$2" --rawfile now "$3" \
+	transcript_lines "$1" "$COMPACTED" "${wanted_ids[@]}" | jq -nrR --arg item "$2" --rawfile now "$3" \
 		--argjson written "$(file_mtime "$3")" "$item_calls"'
 		def ended: gsub("\r"; "") | sub("\n+$"; "");
 		def seconds: tostring | sub("\\.[0-9]+Z$"; "Z") | (fromdateiso8601? // 0);
 		def shown: if type == "string" then . elif type == "array" then map(.text? // "") | join("\n") else "" end;
-		[inputs | fromjson?] as $lines
+		[inputs | fromjson?] as $all
+		| ([$all | to_entries[] | select(.value.type == "system" and .value.subtype == "compact_boundary") | .key + 1]
+			| max // 0) as $compacted
+		| $all[$compacted:] as $lines
 		| ($now | ended | split("\n")) as $file
 		| ([$lines[] | select(.type == "user") | . as $line | .message.content[]? | select(.type? == "tool_result")
 			| {key: .tool_use_id, value: {failed: (.is_error == true), text: (.content | shown | ended),
@@ -146,7 +270,8 @@ item_reading() {
 			  end] as $parts
 		| (reduce $parts[] as $part ({}; reduce range(0; $part.lines | length) as $i (.;
 			if $file[$part.from + $i] == $part.lines[$i] then .[$part.from + $i | tostring] = true else . end))) as $seen
-		| if ($parts | length) == 0 then "not read"
+		| if ($parts | length) == 0 then
+			if any($all[:$compacted][]; [calls] != []) then "read only before the context was compacted" else "not read" end
 		  elif all(range(0; $file | length); $seen[tostring] or ($file[.] | test("^\\s*$"))) then "read"
 		  else "read in part, or changed since" end' 2>/dev/null
 }
@@ -178,15 +303,72 @@ hash_after_edit() {
 	printf '%s' "$hash"
 }
 
-# Reads the state of the brief's items into $items_unread (the lines of the unread ones, "" where
-# there are none) and $items_note (what is let go, "" where there is nothing to say or it was said).
+# $1 the checkout  $2 an item that is no file there. Says where its words went, as far as git and the
+# names in the queue tell: the files whose name is made of the words of its own for the most part, or
+# has all of them (or, where there is none, those of its entry that share a word with it), those it
+# was renamed to, and those that quote what it quoted when it was last there.
+item_whereabouts() {
+	local where="$1" item="$2" gone="" old="" found
+	if [[ "$item" != /* ]]; then
+		if git -C "$where" cat-file -e "HEAD:$item" 2>/dev/null; then
+			gone=HEAD
+		else
+			gone=$(git -C "$where" log -1 --format=%H --diff-filter=D --no-renames HEAD -- "$item" 2>/dev/null)
+			[ -n "$gone" ] && gone="$gone^"
+		fi
+		if [ -z "$gone" ] && git -C "$where" cat-file -e "origin/main:$item" 2>/dev/null; then
+			printf 'it is on origin/main and not in this branch yet: merge main'
+			return
+		fi
+	fi
+	[ -n "$gone" ] && old=$(git -C "$where" show "$gone:$item" 2>/dev/null)
+	found=$(cd "$where" 2>/dev/null && {
+		find docs/todo -type f -name '*.md' 2>/dev/null | sort | awk -F/ -v item="$item" '
+			function words(name, into, i, n, part, count) {
+				for (i in into) delete into[i]
+				sub(/\.md$/, "", name)
+				n = split(name, part, "-")
+				count = 0
+				for (i = 1; i <= n; i++)
+					if (part[i] !~ /^(the|a|an|and|of|in|at|on|its|with|to|for)$/) { into[part[i]] = 1; count++ }
+				return count
+			}
+			BEGIN { depth = split(item, path, "/"); many = words(path[depth], want) }
+			(size = words($NF, has)) {
+				shared = 0
+				for (word in has) if (word in want) shared++
+				if (shared && (2 * shared > size || shared == many)) { print; found = 1 }
+				else if (shared && $3 == path[3]) near = near $0 "\n"
+			}
+			END { if (!found) printf "%s", near }'
+		[ "$gone" = HEAD ] || [ -z "$gone" ] || git diff -M --diff-filter=R --name-status "$gone" "${gone%^}" 2>/dev/null \
+			| awk -F'\t' -v item="$item" '$2 == item { print $3 }'
+		grep -roFf <(printf '%s\n' "$old" | grep -oE '"[^"]{12,}"') docs/todo docs/decisions 2>/dev/null \
+			| sort -u | cut -d: -f1 | uniq -c | sort -rn | awk '{ print $2 }'
+	} | awk '!seen[$0]++' | while IFS= read -r file; do [ -f "$file" ] && printf '%s\n' "$file"; done | head -n 10)
+	if [ -n "$found" ]; then
+		[ -z "$gone" ] && printf 'git knows no such file; '
+		printf 'what it names may stand in %s' "$(printf '%s' "$found" | awk '{ printf "%s%s", (NR > 1 ? ", " : ""), $0 }')"
+	elif [ -z "$gone" ]; then
+		printf 'git knows no such file, and none here has a name like it'
+	else
+		printf 'no file here quotes what it quoted'
+	fi
+	[ -n "$gone" ] && printf '; git show %s:%s prints it as it last stood' "$(git -C "$where" rev-parse --short "$gone" 2>/dev/null)" "$item"
+}
+
+# Reads the state of the brief's items into $items_unread (the lines of the unread ones),
+# $items_missing (the lines of those that are no file) and $items_note (what is let go, once), each
+# "" where there is nothing.
 #   $1 the checkout  $2 the state directory  $3 the transcript ("" where the payload has none)
 #   the rest: the items
 read_items() {
 	local where="$1" keep="$2" transcript="$3" item file hash mark reading
 	items_unread=""
+	items_missing=""
 	items_note=""
 	shift 3
+	[ "$#" -gt 0 ] && forget_compacted "$transcript" "$keep"
 	for item in "$@"; do
 		file="$where/$item"
 		case "$item" in
@@ -194,9 +376,7 @@ read_items() {
 		esac
 		mark="$keep/${item//\//+}"
 		if [ ! -f "$file" ]; then
-			[ -f "$mark.gone" ] && continue
-			: 2>/dev/null > "$mark.gone"
-			items_note+="The work item $item, which the brief names, does not exist in this checkout, so nothing holds you to reading it. A finished item is deleted by its branch: git show origin/main:$item prints it as it stood."$'\n'
+			items_missing+="- $item is no file here: $(item_whereabouts "$where" "$item")."$'\n'
 			continue
 		fi
 		hash=$(text_hash < "$file")

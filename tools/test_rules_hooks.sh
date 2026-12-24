@@ -32,9 +32,12 @@
 #     not by a part, a failed read, a cut output, or a command with a pipe, a redirection, an
 #     option or another program; where the result is not in the transcript the read's time is held against the
 #     file's; an item that changed is asked for again and the agent's own edit of it is not; an
-#     absolute path to a file outside the repository is held the same way; an item that does not
-#     exist, and a transcript that cannot be read, let the edit through with a line said once; a
-#     brief with no Items line refuses a model's source (art/, assets/atlases/, a Blender script
+#     absolute path to a file outside the repository is held the same way; a read made before a
+#     compaction counts no more, for a session and for a sub-agent; the line is read bold, as a bullet,
+#     indented, with a list below it or a file's name alone, every such line counts, and one that names
+#     nothing that can be found is refused with the right form; an item that is no file is refused,
+#     naming the files that hold what it held; a transcript that cannot be read lets the edit through
+#     with a line said once; a brief with no Items line refuses a model's source (art/, assets/atlases/, a Blender script
 #     under docs/evidence/) at every attempt and nothing else, and "Items: none" refuses nothing; with
 #     no brief, in the main checkout and in a detached checkout, nothing is said, and the Codex
 #     adapter is never refused. Every other case here runs the hook where git has no answer, so that
@@ -1120,14 +1123,113 @@ item_read words-part "$words_file" "" ""
 rules_call words-part "" Edit "$items_plain" "$tx_dir/words-part.jsonl"
 assert_rules "the file read whole -> let through" none ""
 
+# A read made before the context was compacted counts no more: found in the transcript or noted by an
+# edit that passed, for a session and for a sub-agent.
+compacted_line='{"type":"system","subtype":"compact_boundary","content":"Conversation compacted","uuid":"u"}'
 write_items_brief "Items: $crash_item"
-rm "$crash_file"
-rules_call item-gone "" Edit "$items_plain" "$tx_none"
-assert_rules "an item the branch has deleted -> let through, with context" context ""
-assert_rules_say "saying that it does not exist, and what prints it" "does not exist in this checkout"
-assert_rules_say "with the command" "git show origin/main:$crash_item prints it"
-rules_call item-gone "" Edit "$items_plain" "$tx_none"
-assert_rules "said once, the next edit -> nothing" none ""
+for compacted_agent in "" builder-three; do
+    compacted="item-compacted${compacted_agent:+/subagents/agent-$compacted_agent}"
+    mkdir -p "$tx_dir/item-compacted/subagents"
+    item_read "$compacted" "$crash_file" "" ""
+    printf '%s\n' "$compacted_line" >> "$tx_dir/$compacted.jsonl"
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_dir/item-compacted.jsonl"
+    assert_rules "${compacted_agent:-a session}: read, then compacted -> refused" deny "$crash_item,"
+    assert_rules_say "saying why" "[read only before the context was compacted]"
+    item_read "$compacted" "$crash_file" 1 2
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_dir/item-compacted.jsonl"
+    assert_rules "${compacted_agent:-a session}: a part read after it -> refused" deny "$crash_item,"
+    item_read "$compacted" "$crash_file" "" ""
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_dir/item-compacted.jsonl"
+    assert_rules "${compacted_agent:-a session}: read whole after it -> let through" none ""
+    item_shell "$compacted" "ls" 'a tool that prints "subtype":"compact_boundary"'
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_dir/item-compacted.jsonl"
+    assert_rules "${compacted_agent:-a session}: the words in a tool's output are no compaction" none ""
+    printf '%s\n' "$compacted_line" >> "$tx_dir/$compacted.jsonl"
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_dir/item-compacted.jsonl"
+    assert_rules "${compacted_agent:-a session}: compacted again after an edit that passed -> refused" deny "$crash_item,"
+    item_read "$compacted" "$crash_file" "" ""
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_dir/item-compacted.jsonl"
+    rules_call item-compacted "$compacted_agent" Edit "$items_plain" "$tx_none"
+    assert_rules "${compacted_agent:-a session}: read again -> let through, and noted" none ""
+done
+
+# The forms of the line. $1 what is tried, $2 the brief's lines, $3 the items an edit is refused for.
+assert_items_line() {
+    write_items_brief "$2"
+    rules_call "items-form-$((item_forms += 1))" "" Edit "$items_plain" "$tx_none"
+    assert_rules "$1 -> refused, naming what it names" deny "$3"
+}
+item_forms=0
+crash_name="${crash_item##*/}"
+truck_name="${truck_item##*/}"
+assert_items_line "a line of its own for each" "Items: $crash_item"$'\n\n## Amendment\n'"Items: $truck_item" \
+    "$crash_item,$truck_item,"
+assert_items_line "none, and an amendment that names one" "Items: none, no model yet"$'\n\n'"Items: $crash_item" "$crash_item,"
+assert_items_line "none and a path in one line" "Items: none of the models yet, $crash_item" "$crash_item,"
+assert_items_line "bold, with a file's name alone" "**Items:** \`$crash_item\`, \`$truck_name\` (the truck)." \
+    "$crash_item,$truck_item,"
+assert_items_line "a bullet, and names without an ending" "- **Items**: the-crash, the-fire-truck" "$crash_item,$truck_item,"
+assert_items_line "indented and in small letters" "   items: $crash_name" "$crash_item,"
+assert_items_line "one item" "Item: $crash_name" "$crash_item,"
+assert_items_line "a list below it" $'Items:\n\n- '"$crash_item"$'\n- the truck: `'"$truck_name"$'`\n\n- docs/not-one-of-them.md' \
+    "$crash_item,$truck_item,"
+assert_items_line "a line that goes on after a comma" "Items: $crash_item,"$'\n  '"$truck_item"$'\nVerify: tools/x.sh' \
+    "$crash_item,$truck_item,"
+
+# A line that names nothing that can be found is said, and refuses at every attempt.
+for item_words in "the fire truck" "" "docs/todo/2026-01-01-quiet-crab/" "docs/todo/<entry>/<item>.md"; do
+    write_items_brief "Items: $item_words"
+    for attempt in first second third; do
+        rules_call items-unclear "" Edit "$items_plain" "$tx_none"
+        assert_rules "Items: $item_words, the $attempt attempt -> refused" deny ""
+    done
+    assert_rules_say "saying what it could not read" "$item_words\" "
+    assert_rules_say "with the right form" "    Items: docs/todo/<entry>/<item>.md, docs/todo/<entry>/<other>.md"
+done
+mkdir -p "$items_main/$items_tree/docs/todo/2026-01-02-calm-owl"
+printf '# Another\n' > "$items_main/$items_tree/docs/todo/2026-01-02-calm-owl/$crash_name"
+write_items_brief "Items: $crash_name, $truck_item"
+rules_call items-two-of-a-name "" Edit "$items_plain" "$tx_none"
+assert_rules "a name two files have, beside a path -> refused, naming the path's" deny "$truck_item,"
+assert_rules_say "saying that two have it" "\"$crash_name\" is the name of 2 files under docs/todo/"
+rm -r "$items_main/$items_tree/docs/todo/2026-01-02-calm-owl"
+write_items_brief "2. **\`Items:\` is read kindly.** Every such line counts."
+rules_call items-mentioned "" Edit "$items_plain" "$tx_none"
+assert_rules "a sentence about the line -> nothing" none ""
+
+# An item that is no file is refused at every attempt, saying where its words went.
+write_items_brief "Items: docs/todo/2026-01-01-quiet-crab/the-fire-trcuk.md"
+rules_call item-mistyped "" Edit "$items_plain" "$tx_none"
+assert_rules "a path with a typing error -> refused" deny ""
+assert_rules_say "saying that git knows none" "the-fire-trcuk.md is no file here: git knows no such file"
+assert_rules_say "and which names are like it" "$truck_item"
+write_items_brief "Items: $crash_item"
+mv "$crash_file" "$work_dir/the-crash.md"
+rules_call item-put-away "" Edit "$items_plain" "$tx_none"
+assert_rules "an item deleted and not committed -> refused" deny ""
+assert_rules_say "saying what prints it" ":$crash_item prints it as it last stood"
+drivers_item="docs/todo/2026-01-01-quiet-crab/two-drivers-who-argue.md"
+printf '# The drivers\n\n## What the player said of it\n\n- "thicker arms" (inbox #1 in quiet-crab)\n' \
+    > "$items_main/$items_tree/$drivers_item"
+printf '# The wrecks\n' > "$items_main/$items_tree/docs/todo/2026-01-01-quiet-crab/the-crash-on-the-sidewalk.md"
+git -C "$items_main/$items_tree" add -A
+git -C "$items_main/$items_tree" -c user.name=t -c user.email=t@example.com commit -q -m split
+for attempt in first second third; do
+    rules_call item-split "" Edit "$items_plain" "$tx_none"
+    assert_rules "an item that was split, the $attempt attempt -> refused" deny ""
+done
+assert_rules_say "naming the file that quotes what it quoted" "$drivers_item"
+assert_rules_say "and the one with its name's words" "docs/todo/2026-01-01-quiet-crab/the-crash-on-the-sidewalk.md"
+assert_rules_say "and who corrects the line" "Correct the line in the brief yourself"
+write_items_brief "Items: $drivers_item"
+item_read item-split-read "$items_main/$items_tree/$drivers_item" "" ""
+rules_call item-split-read "" Edit "$items_plain" "$tx_dir/item-split-read.jsonl"
+assert_rules "the line corrected and the file read -> let through" none ""
+rules_call item-split-read "" Edit "$items_tree/art/props/bench.svg" "$tx_dir/item-split-read.jsonl"
+assert_rules "and a model's source -> its skill alone" deny "svg-art,"
+write_items_brief "Items: $work_dir/no-such-words.md"
+rules_call item-local-gone "" Edit "$items_plain"
+assert_rules "a local file that is not there, no transcript -> refused" deny ""
 
 write_items_brief "Items: $truck_item"
 rules_call items-main-checkout "" Edit "notes.txt" "$tx_none"

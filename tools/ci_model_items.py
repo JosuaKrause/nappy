@@ -2,34 +2,32 @@
 """A pull request that deletes a model's work item keeps every word the player said of the model.
 
 A model's work item (`docs/todo/<entry>/<item>.md`) holds a section `## What the player said of it`:
-each sentence of the player's that asks for, corrects, approves or turns down something in the
-model, quoted, with its citation (playtest-feedback). When the model is in the game the item is
-deleted, and its record takes the section over, each sentence with how it was met (committing). This
-makes that a check (inbox #2788): for every item file the branch deletes that has the section, each
-quoted sentence has to stand, word for word (`lib_ci.normalize`), either
+what the player has asked for, corrected, approved or turned down in the model, quoted, with its
+citation (playtest-feedback). When the model is in the game the item is deleted, and its record takes
+the section over, each sentence with how it was met (committing). This makes that a check
+(inbox #2788), of every deleted file under `docs/todo/` that has the section and of nothing else: an
+item without one owes nothing here.
 
-- in a record the branch adds or changes under `docs/decisions/`, with an answer beside it: words of
-  its own after the quotation and its citation, in the same list item, table row or paragraph; or
-- in the same section of an item the branch adds or changes under `docs/todo/`, which is an item
-  moved, split or filed fresh: the sentence is still open there.
+A sentence is a quotation in the section with its citation, the first one behind it in its bullet, so
+several quotations may share one:
 
-An item is written, and a record answers it, as a list with one sentence to an entry:
+    - 2026-12-14: "<a sentence>" · "<another>" (inbox #N in <playtest>). <what became of them>
 
-    - "<the player's sentence>" (inbox #N in <playtest>)
-    - "<the player's sentence>" (inbox #N in <playtest>): <how it was met, and what shows it>
+Each has to stand word for word (`lib_ci.normalize`), within quotation marks and with that citation,
+either
 
-A block quote (`> `) in the item's section is read as one quoted sentence too.
+- in a bullet or a table row of a record the branch adds or changes under `docs/decisions/`, which
+  says something of its own besides the quotations, their citations and the dates; or
+- in a section whose heading starts `What the player said of`, in a file the branch adds or changes
+  under `docs/todo/`: an item that was split, moved or filed fresh, whose words are still open there.
 
-A deleted item with no quoted sentence in such a section fails as well, whatever it was an item of,
-unless a record says in a line that the player said nothing of it, naming the item's file:
+A quotation with no citation behind it is asked for without one, unless it only repeats words of a
+sentence that has one, as a remark on that sentence does. An item that is dropped and not built
+is accounted for as in a queue update (`tools/ci_queue_update.py`), by a line of the description that
+names the file or its entry's folder: `Dropped: <path> — "<the player's words>"`.
 
-    - `the-item.md`: the player said nothing of it.
-
-An entry's `README.md`, `plan.md` and `design.md` are no items, and neither is a file whose text the
-branch adds again elsewhere under `docs/todo/`, which is moved and not deleted.
-
-What a script cannot see is the reviewer's still: that an answer is true, that the section held all
-the player said, and that they said nothing where a record says so.
+What a script cannot see is the reviewer's still: that what stands beside a sentence is an answer and
+is true, and that the section held all the player said.
 """
 
 from __future__ import annotations
@@ -37,67 +35,88 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import ci_queue_update
 import lib_ci
 from lib_ci import Change
 
 TODO = "docs/todo"
 DECISIONS = "docs/decisions"
-SECTION = "What the player said of it"
+ITEM_SECTION = "What the player said of it"
+# The items' own heading, and the one an entry's README puts over what holds for several models.
+OPEN_SECTION = "What the player said of"
 
 HEADING = re.compile(r"^(#{1,6})[ \t]+(.*?)[ \t#]*$")
-SECTION_TITLE = re.compile(re.escape(SECTION) + r"\b", re.IGNORECASE)
 LIST_ITEM = re.compile(r"^([ \t]*)(?:[-*+]|\d+[.)])[ \t]+(.*)$")
 BLOCK_QUOTE = re.compile(r"^[ \t]*>")
+OPENS_QUOTATION = re.compile(r"(?<![\w\"\u201c\u201d])[\"\u201c](?=\S)")
 # An opening mark stands at the start of a word and a closing one at the end of one, so an inch
 # mark or a stray quote inside a word opens nothing.
-QUOTATION = re.compile(
-    r"(?<![\w\"\u201c\u201d])[\"\u201c](?=\S)(.+?)(?<=\S)[\"\u201d](?=[\s.,;:!?)\]|*_\u2014\u2013-]|$)"
-)
-NOT_ITEMS = {"README.md", "plan.md", "design.md"}
-SAID_NOTHING = re.compile(r"\bthe player said nothing of it\b", re.IGNORECASE)
-CITATION = re.compile(r"\((?=[^()]*(?:#\d|PLAYTEST-\d|\b[a-z]+-[a-z]+\b))[^()]*\)")
+QUOTATION = re.compile(OPENS_QUOTATION.pattern + r"(.+?)(?<=\S)[\"\u201d](?=[\s.,;:!?)\]|*_\u2014\u2013-]|$)")
+# What names a source: an inbox note, a numbered playtest, or a file's name of two or more words,
+# which counts right behind a parenthesis or in front of a note's number alone.
+NAME = r"[a-z]+(?:-[a-z]+)+"
+NOTES = r"#\d+(?:(?:, and |, | and )#\d+)*"
+SOURCE = re.compile(rf"inbox {NOTES}(?: in {NAME})?|PLAYTEST-\d+|{NAME} {NOTES}|(?<=\(){NAME}(?=[),;]| \d)")
+SOURCE_NAME = re.compile(rf"#\d+|PLAYTEST-\d+|{NAME}")
+PARENTHESIS = re.compile(r"\([^()]*\)")
+DATE = re.compile(r"\b\d{4}-\d\d-\d\d\b")
 WORD = re.compile(r"\w")
 
 EPILOG = """\
 examples:
   uv run python tools/ci_model_items.py
-  uv run python tools/ci_model_items.py --base origin/main --head HEAD
+  uv run python tools/ci_model_items.py --base origin/main --head HEAD --pr 2789
 """
 
 
 @dataclass(frozen=True)
 class Sentence:
-    """One quoted sentence of an item's section, and what the item itself writes after it."""
+    """One quoted sentence of an item's section, and the names and note numbers its citation has."""
 
     words: str
-    remark: str
+    cited: frozenset[str]
+
+    def __str__(self) -> str:
+        return f'"{self.words}"' + (f" ({', '.join(sorted(self.cited))})" if self.cited else "")
 
 
-def section(text: str) -> str:
-    """The text under the heading `What the player said of it`, up to the next heading of its level or above."""
+@dataclass(frozen=True)
+class Block:
+    """One bullet, table row, heading or paragraph, as one line of words."""
+
+    text: str
+    is_entry: bool  # a bullet or a table row
+    is_quote: bool = False
+
+
+def sections(text: str, title: str) -> str:
+    """What stands under each heading that starts with `title`, up to the next one of its level or above."""
     kept: list[str] = []
     level = 0
     for line in text.replace("\r\n", "\n").split("\n"):
         heading = HEADING.match(line)
         if heading and (not level or len(heading.group(1)) <= level):
-            level = len(heading.group(1)) if SECTION_TITLE.match(heading.group(2)) else 0
+            level = len(heading.group(1)) if heading.group(2).lower().startswith(title.lower()) else 0
             continue
         if level:
             kept.append(line)
     return "\n".join(kept)
 
 
-def blocks(text: str) -> list[str]:
-    """The text's list items (with what is indented under each), table rows and paragraphs."""
-    found: list[list[str]] = []
+def blocks(text: str) -> list[Block]:
+    """The text's bullets, table rows, headings and paragraphs.
+
+    A bullet holds what is indented under it, except a bullet there with a quotation of its own.
+    """
+    found: list[tuple[list[str], bool]] = []
     blank = True
-    base: int | None = None  # the indentation of the list item the lines belong to, None outside one
+    base: int | None = None  # the indentation of the bullet the lines belong to, None outside one
     for line in text.replace("\r\n", "\n").split("\n"):
         if not line.strip():
             blank = True
@@ -105,106 +124,128 @@ def blocks(text: str) -> list[str]:
         item = LIST_ITEM.match(line)
         indent = len(line) - len(line.lstrip())
         if HEADING.match(line) or line.lstrip().startswith("|"):
-            found.append([line])
+            found.append(([line], not HEADING.match(line)))
             base = None
-        elif item and (base is None or indent <= base):
-            found.append([item.group(2)])
-            base = indent
+        elif item and (base is None or indent <= base or OPENS_QUOTATION.search(item.group(2))):
+            found.append(([item.group(2)], True))
+            base = indent if base is None else min(base, indent)
         elif blank and (base is None or indent <= base):
-            found.append([line])
+            found.append(([line], False))
             base = None
         else:
-            found[-1].append(line)
+            found[-1][0].append(line)
         blank = False
-    return ["\n".join(block) for block in found]
+    return [
+        Block(lib_ci.normalize("\n".join(lines)), entry, bool(BLOCK_QUOTE.match(lines[0]))) for lines, entry in found
+    ]
 
 
-def after_citation(text: str) -> str:
-    """The text without the citation it opens with, if it opens with one."""
-    text = text.lstrip()
-    match = CITATION.match(text)
-    return text[match.end() :].lstrip() if match else text
+def without_quotations(text: str) -> str:
+    """The text with every quotation blanked, so that nothing the player said is read as a citation or an answer."""
+    return QUOTATION.sub(lambda match: " " * len(match.group()), text)
 
 
-def sentences(item_section: str) -> list[Sentence]:
-    """Every quoted sentence of a section, in order, each once."""
-    found: dict[str, Sentence] = {}
-    for block in blocks(item_section):
-        text = lib_ci.normalize(block)
-        if BLOCK_QUOTE.match(block):
-            words = text.strip('"\u201c\u201d ')
-            found.setdefault(words, Sentence(words=words, remark=""))
-            continue
-        quotations = list(QUOTATION.finditer(text))
-        for index, match in enumerate(quotations):
-            end = quotations[index + 1].start() if index + 1 < len(quotations) else len(text)
-            words = match.group(1)
-            found.setdefault(words, Sentence(words=words, remark=after_citation(text[match.end() : end]).strip()))
-    return list(found.values())
+def first_citation(text: str) -> tuple[frozenset[str], int, int] | None:
+    """What the first citation in a text without quotations names, and where it starts and ends."""
+    source = SOURCE.search(text)
+    if source is None:
+        return None
+    start, end = source.span()
+    for parenthesis in PARENTHESIS.finditer(text):
+        if parenthesis.start() < start < parenthesis.end():
+            start, end = parenthesis.span()
+    names = (name for found in SOURCE.finditer(text, start, end) for name in SOURCE_NAME.findall(found.group()))
+    return frozenset(names), start, end
 
 
-def answered(sentence: Sentence, others: Iterable[str], record_blocks: list[str]) -> bool | None:
-    """Whether a record's block holds the sentence with an answer beside it; None when none holds the sentence.
+def cited(text: str) -> frozenset[str]:
+    citation = first_citation(without_quotations(text))
+    return citation[0] if citation else frozenset()
 
-    The answer is what follows the sentence, up to the item's next sentence in the same block. What
-    the item itself wrote after the sentence is no answer: it was there before the work.
+
+def sentences(section: str) -> list[Sentence]:
+    """Every quoted sentence of a section, in order, each once, without the uncited ones that repeat a cited one."""
+    found: dict[Sentence, None] = {}
+    for block in blocks(section):
+        quotations = list(QUOTATION.finditer(block.text))
+        for match in quotations:
+            found.setdefault(Sentence(match.group(1), cited(block.text[match.end() :])))
+        if block.is_quote and not quotations:
+            found.setdefault(Sentence(block.text.strip('"\u201c\u201d '), frozenset()))
+    sourced = [sentence.words for sentence in found if sentence.cited]
+    return [one for one in found if one.cited or not any(one.words in words for words in sourced)]
+
+
+def says_more(block: Block) -> bool:
+    """Whether a block has a word besides its quotations, their citations and the dates."""
+    text = DATE.sub(" ", without_quotations(block.text))
+    while citation := first_citation(text):
+        text = text[: citation[1]] + " " + text[citation[2] :]
+    return WORD.search(text) is not None
+
+
+def holds(block: Block, sentence: Sentence) -> bool:
+    """Whether the block quotes the sentence, alone or in a longer quotation, with its citation.
+
+    The citation is the first one behind the quotation or, where none is, the first in front of it.
     """
-    standing: bool | None = None
-    for block in record_blocks:
-        start = block.find(sentence.words)
-        if start < 0:
-            continue
-        rest = block[start + len(sentence.words) :]
-        ends = [position for other in others if other != sentence.words and (position := rest.find(other)) >= 0]
-        rest = after_citation((rest[: min(ends)] if ends else rest).lstrip('"\u201c\u201d*_ '))
-        if sentence.remark and rest.startswith(sentence.remark):
-            rest = rest[len(sentence.remark) :]
-        if WORD.search(rest):
-            return True
-        standing = False
-    return standing
+    words = re.escape(sentence.words)
+    whole = re.compile(rf"[\"\u201c]{words}[\"\u201d]")
+    part = re.compile(rf"(?<!\w){words}(?!\w)")
+    quoting = [match for match in QUOTATION.finditer(block.text) if part.search(match.group(1))]
+    return any(
+        sentence.cited <= (cited(block.text[match.end() :]) or cited(block.text[: match.start()]))
+        for match in [*whole.finditer(block.text), *quoting]
+    )
 
 
-def check(deleted: dict[str, str], open_items: dict[str, str], records: dict[str, str]) -> tuple[list[str], str]:
+def lost(sentence: Sentence, still_open: list[Block], record: list[Block]) -> str:
+    """Why the sentence is lost, or "" where it is kept."""
+    if any(holds(block, sentence) for block in still_open):
+        return ""
+    holding = [block for block in record if holds(block, sentence)]
+    if any(block.is_entry and says_more(block) for block in holding):
+        return ""
+    if any(block.is_entry for block in holding):
+        return "the record holds it and says nothing beside it of how it was met"
+    if holding:
+        return "the record quotes it in running text; it stands in a bullet or a table row, with how it was met"
+    if any(sentence.words in block.text for block in record):
+        return (
+            "a record has the words, but not as a bullet or a table row that holds them within quotation marks and"
+            " with that citation"
+        )
+    return f"no record this pull request adds or changes under {DECISIONS}/ holds it"
+
+
+def check(
+    deleted: dict[str, str],
+    queue: Iterable[str],
+    records: Iterable[str],
+    dropped: Callable[[str], bool] = lambda path: False,
+) -> tuple[list[str], str]:
     """The failures, and a line saying what passed.
 
-    `deleted` is each deleted item's text by its path, `open_items` and `records` the texts of the
-    items and the records the branch adds or changes.
+    `deleted` is each deleted file's text by its path, `queue` and `records` the texts of the files
+    the branch adds or changes in the queue and among the records, and `dropped` whether the
+    description accounts for a path; it is asked only of an item with a sentence that is lost.
     """
-    still_open = {found.words for text in open_items.values() for found in sentences(section(text))}
-    record_blocks = [lib_ci.normalize(block) for text in records.values() for block in blocks(text)]
+    still_open = [block for text in queue for block in blocks(sections(text, OPEN_SECTION))]
+    record = [block for text in records for block in blocks(text)]
     failures: list[str] = []
-    checked = 0
+    kept = 0
     for path, text in sorted(deleted.items()):
-        name = path.rsplit("/", 1)[-1]
-        if name in NOT_ITEMS or text in open_items.values():
-            continue
-        said = sentences(section(text))
-        if not said and not any(
-            SAID_NOTHING.search(block) and re.search(rf"(?<![\w.-]){re.escape(name)}", block) for block in record_blocks
-        ):
-            failures.append(
-                f"{path}: deleted with no sentence of the player's under `## {SECTION}`; search their words for it."
-                " What they said goes into the item by a filing and is answered in the record; where there is"
-                f" nothing, a record this pull request adds or changes under {DECISIONS}/ says:"
-                f" `{name}`: the player said nothing of it"
+        reasons = {sentence: lost(sentence, still_open, record) for sentence in sentences(sections(text, ITEM_SECTION))}
+        kept += sum(not reason for reason in reasons.values())
+        if any(reasons.values()) and not dropped(path):
+            failures.extend(
+                f"{path}: deleted, and the player's sentence {sentence} is lost: {reason}"
+                for sentence, reason in reasons.items()
+                if reason
             )
-        for sentence in said:
-            checked += 1
-            if sentence.words in still_open:
-                continue
-            state = answered(sentence, [other.words for other in said], record_blocks)
-            if state:
-                continue
-            problem = (
-                f"no record this pull request adds or changes under {DECISIONS}/ holds it"
-                if state is None
-                else "the record holds it with no answer beside it, saying how it was met"
-            )
-            failures.append(f'{path}: deleted, and the player\'s sentence "{sentence.words}" is lost: {problem}')
-    if not checked:
-        return failures, f"the pull request deletes no item whose `## {SECTION}` has a sentence to answer"
-    return failures, f"every one of the {checked} sentence(s) of the player's in the deleted items is kept"
+    if not kept:
+        return failures, f"the pull request deletes no item whose `## {ITEM_SECTION}` has a sentence to answer"
+    return failures, f"{kept} sentence(s) of the player's in the deleted items are kept"
 
 
 def texts(changes: list[Change], folder: str, statuses: str) -> dict[str, str]:
@@ -216,35 +257,66 @@ def texts(changes: list[Change], folder: str, statuses: str) -> dict[str, str]:
     }
 
 
+def drop_reader(number: int | None, repo: str | None, head: str) -> Callable[[str], bool]:
+    """Answers whether the pull request's description drops a path, reading it at the first question."""
+    accounted: list[ci_queue_update.Dropped] | None = None
+
+    def dropped(path: str) -> bool:
+        nonlocal accounted
+        if accounted is None:
+            if number is None:
+                print("no pull request given (--pr or $PR_NUMBER), so no `Dropped:` line is read")
+                accounted = []
+            else:
+                description = lib_ci.pr_description(repo or lib_ci.default_repo(), number)
+                playtests = [lib_ci.normalize(text) for text in lib_ci.playtest_texts(head).values()]
+                accounted = [
+                    drop for drop in ci_queue_update.parse_dropped(description)[0] if drop.quoted_in(playtests)
+                ]
+        return any(drop.covers(path) for drop in accounted)
+
+    return dropped
+
+
 def parse(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="tools/ci_model_items.py",
         description=(
-            f"Fails when the branch deletes a work item under {TODO}/ whose section `## {SECTION}` quotes a"
-            f" sentence of the player's that no record the branch adds or changes under {DECISIONS}/ holds with"
-            " an answer beside it, naming the sentence. A sentence that stands in the same section of an item"
-            " the branch adds or changes is still open and passes. An item deleted with no such sentence fails"
-            " unless such a record says, naming its file, that the player said nothing of it."
+            f"Fails when the branch deletes a file under {TODO}/ whose section `## {ITEM_SECTION}` quotes a"
+            " sentence of the player's that is then lost, naming the sentence. It is kept where a bullet or a table"
+            f" row of a record the branch adds or changes under {DECISIONS}/ quotes it with its citation and says"
+            f" something beside it, or where a section `## {OPEN_SECTION} ...` of a file the branch adds or changes"
+            f" under {TODO}/ quotes it with its citation. An item that the pull request's description accounts for"
+            f" in a line {ci_queue_update.DROPPED_FORM} passes, as does one without the section."
         ),
         epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--base", default=lib_ci.DEFAULT_BASE, help="where the branch started (default origin/main)")
     parser.add_argument("--head", default="HEAD", help="the branch's tip (default HEAD)")
+    parser.add_argument(
+        "--pr",
+        type=int,
+        default=None,
+        help="the pull request whose description to read for `Dropped:` lines (default $PR_NUMBER), read only"
+        " when a sentence would be lost",
+    )
+    parser.add_argument("--repo", default=None, help="owner/name (default $GITHUB_REPOSITORY, or gh's own)")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str]) -> int:
     args = parse(argv)
+    number = args.pr if args.pr is not None else lib_ci.default_pr()
     try:
         changes = lib_ci.changed_files(args.base, args.head)
         deleted = texts(changes, TODO, "D")
-        open_items = texts(changes, TODO, "AMT") if deleted else {}
+        queue = texts(changes, TODO, "AMT") if deleted else {}
         records = texts(changes, DECISIONS, "AMT") if deleted else {}
+        failures, passed = check(deleted, queue.values(), records.values(), drop_reader(number, args.repo, args.head))
     except lib_ci.CiError as error:
         print(f"tools/ci_model_items.py: {error}", file=sys.stderr)
         return 1
-    failures, passed = check(deleted, open_items, records)
     return lib_ci.report("tools/ci_model_items.py", failures, passed)
 
 

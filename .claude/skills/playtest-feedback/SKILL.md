@@ -139,7 +139,9 @@ truck, the charging dog, the restaurant. An item that holds several is split.
 
 - **The section.** The item has a section `## What the player said of it`, a list with one entry for
   each sentence of the player's that asks for, corrects, approves or turns down something in that
-  model: the sentence quoted, then its citation, `- "<the sentence>" (inbox #N in <playtest>)`. It is
+  model: the sentence quoted, then its citation, then what became of it (met, open, or replaced and by
+  what), `- <date>: "<the sentence>" (inbox #N in <playtest>). <what became of it>`. Sentences of one source may
+  share a bullet and its citation, `"<one>" · "<another>" (<citation>)`; no sentence stands in running text. It is
   written from a search of the playtests, the queue and the records for the thing and each of its
   parts under every name they have, not from the latest note alone.
 - **New feedback is added to it by the filing that records the words** (**inbox**). A model with no
@@ -149,9 +151,8 @@ truck, the charging dog, the restaurant. An item that holds several is split.
   it. The brief names it on its `Items:` line, and the rules hook refuses every edit until it is
   read, and again when it has changed since (**orchestrating**).
 - **When the model is in the game the item is deleted as any other, and its record takes the whole
-  section over**, each sentence with how it was met behind its citation; `tools/ci_model_items.py`
-  fails a pull request whose record leaves one out, and one that deletes an item without the section
-  unless the record says that the player said nothing of it (**committing**). A later item on the same model starts with that
+  section over**, each sentence with how it was met beside it; `tools/ci_model_items.py` fails a pull
+  request whose record leaves one out (**committing**). A later item on the same model starts with that
   section again, so finishing loses nothing.
 
 **An entry whose work is mostly built is closed, and what is left of it is filed fresh** (inbox #926 in
