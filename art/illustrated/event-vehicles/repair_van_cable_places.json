@@ -1,0 +1,364 @@
+{
+ "canvas": {
+  "east": [
+   200,
+   104
+  ],
+  "south": [
+   72,
+   192
+  ],
+  "west": [
+   200,
+   104
+  ],
+  "north": [
+   72,
+   192
+  ]
+ },
+ "empty rows": {
+  "east": 0,
+  "south": 0,
+  "west": 0,
+  "north": 0
+ },
+ "overlays": {
+  "east_worker_bends": [
+   17,
+   52
+  ],
+  "east_worker_feeds_01": [
+   17,
+   52
+  ],
+  "east_worker_feeds_02": [
+   17,
+   52
+  ],
+  "east_worker_feeds_03": [
+   17,
+   52
+  ],
+  "east_worker_feeds_04": [
+   17,
+   52
+  ],
+  "east_worker_feeds_05": [
+   17,
+   52
+  ],
+  "east_worker_feeds_06": [
+   17,
+   52
+  ],
+  "east_worker_feeds_07": [
+   17,
+   52
+  ],
+  "east_worker_feeds_08": [
+   17,
+   52
+  ],
+  "east_worker_feeds_09": [
+   17,
+   52
+  ],
+  "east_worker_feeds_10": [
+   17,
+   52
+  ],
+  "east_worker_feeds_11": [
+   17,
+   52
+  ],
+  "east_worker_feeds_12": [
+   17,
+   52
+  ],
+  "east_worker_feeds_13": [
+   17,
+   52
+  ],
+  "east_worker_feeds_14": [
+   17,
+   52
+  ],
+  "east_worker_feeds_15": [
+   17,
+   52
+  ],
+  "east_worker_looks_at_drum": [
+   17,
+   52
+  ],
+  "east_worker_looks_down": [
+   17,
+   52
+  ],
+  "east_worker_still": [
+   17,
+   52
+  ],
+  "east_worker_turns_1": [
+   17,
+   52
+  ],
+  "east_worker_turns_2": [
+   17,
+   52
+  ],
+  "south_worker_bends": [
+   15,
+   133
+  ],
+  "south_worker_feeds_01": [
+   15,
+   133
+  ],
+  "south_worker_feeds_02": [
+   15,
+   133
+  ],
+  "south_worker_feeds_03": [
+   15,
+   133
+  ],
+  "south_worker_feeds_04": [
+   15,
+   133
+  ],
+  "south_worker_feeds_05": [
+   15,
+   133
+  ],
+  "south_worker_feeds_06": [
+   15,
+   133
+  ],
+  "south_worker_feeds_07": [
+   15,
+   133
+  ],
+  "south_worker_feeds_08": [
+   15,
+   133
+  ],
+  "south_worker_feeds_09": [
+   15,
+   133
+  ],
+  "south_worker_feeds_10": [
+   15,
+   133
+  ],
+  "south_worker_feeds_11": [
+   15,
+   133
+  ],
+  "south_worker_feeds_12": [
+   15,
+   133
+  ],
+  "south_worker_feeds_13": [
+   15,
+   133
+  ],
+  "south_worker_feeds_14": [
+   15,
+   133
+  ],
+  "south_worker_feeds_15": [
+   15,
+   133
+  ],
+  "south_worker_looks_at_drum": [
+   15,
+   133
+  ],
+  "south_worker_looks_down": [
+   15,
+   133
+  ],
+  "south_worker_still": [
+   15,
+   133
+  ],
+  "south_worker_turns_1": [
+   15,
+   133
+  ],
+  "south_worker_turns_2": [
+   15,
+   133
+  ],
+  "west_worker_bends": [
+   144,
+   59
+  ],
+  "west_worker_feeds_01": [
+   144,
+   59
+  ],
+  "west_worker_feeds_02": [
+   144,
+   59
+  ],
+  "west_worker_feeds_03": [
+   144,
+   59
+  ],
+  "west_worker_feeds_04": [
+   144,
+   59
+  ],
+  "west_worker_feeds_05": [
+   144,
+   59
+  ],
+  "west_worker_feeds_06": [
+   144,
+   59
+  ],
+  "west_worker_feeds_07": [
+   144,
+   59
+  ],
+  "west_worker_feeds_08": [
+   144,
+   59
+  ],
+  "west_worker_feeds_09": [
+   144,
+   59
+  ],
+  "west_worker_feeds_10": [
+   144,
+   59
+  ],
+  "west_worker_feeds_11": [
+   144,
+   59
+  ],
+  "west_worker_feeds_12": [
+   144,
+   59
+  ],
+  "west_worker_feeds_13": [
+   144,
+   59
+  ],
+  "west_worker_feeds_14": [
+   144,
+   59
+  ],
+  "west_worker_feeds_15": [
+   144,
+   59
+  ],
+  "west_worker_looks_at_drum": [
+   144,
+   59
+  ],
+  "west_worker_looks_down": [
+   144,
+   59
+  ],
+  "west_worker_still": [
+   144,
+   59
+  ],
+  "west_worker_turns_1": [
+   144,
+   59
+  ],
+  "west_worker_turns_2": [
+   144,
+   59
+  ],
+  "north_worker_bends": [
+   15,
+   143
+  ],
+  "north_worker_feeds_01": [
+   15,
+   143
+  ],
+  "north_worker_feeds_02": [
+   15,
+   143
+  ],
+  "north_worker_feeds_03": [
+   15,
+   143
+  ],
+  "north_worker_feeds_04": [
+   15,
+   143
+  ],
+  "north_worker_feeds_05": [
+   15,
+   143
+  ],
+  "north_worker_feeds_06": [
+   15,
+   143
+  ],
+  "north_worker_feeds_07": [
+   15,
+   143
+  ],
+  "north_worker_feeds_08": [
+   15,
+   143
+  ],
+  "north_worker_feeds_09": [
+   15,
+   143
+  ],
+  "north_worker_feeds_10": [
+   15,
+   143
+  ],
+  "north_worker_feeds_11": [
+   15,
+   143
+  ],
+  "north_worker_feeds_12": [
+   15,
+   143
+  ],
+  "north_worker_feeds_13": [
+   15,
+   143
+  ],
+  "north_worker_feeds_14": [
+   15,
+   143
+  ],
+  "north_worker_feeds_15": [
+   15,
+   143
+  ],
+  "north_worker_looks_at_drum": [
+   15,
+   143
+  ],
+  "north_worker_looks_down": [
+   15,
+   143
+  ],
+  "north_worker_still": [
+   15,
+   143
+  ],
+  "north_worker_turns_1": [
+   15,
+   143
+  ],
+  "north_worker_turns_2": [
+   15,
+   143
+  ]
+ }
+}
