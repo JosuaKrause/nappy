@@ -1789,6 +1789,7 @@ func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 ## Overrides CityDressing.people_the_parks.
 func people_the_parks(spoiled: Array[Rect2i], kept_clear: Array[Rect2] = []) -> void:
 	_take_down_the_park_people()
+	_record_the_monuments()
 	for block in _park_benches:
 		var layout: BlockLayout = _map.layout_of(block)
 		if block == _map.fenced_park_block() or _is_spoiled(layout.open_ground(), spoiled):
@@ -1816,6 +1817,17 @@ func park_people_within(area: Rect2) -> Array[ParkFigure]:
 		if is_instance_valid(figure) and not figure.is_gone() and area.has_point(figure.position):
 			found.append(figure)
 	return found
+
+## **The fountain and the statue of every park dressed today are on the map's record of solid bodies**
+## (`CityMap.obstruct_tiles()`), as what the day stands is, so that whoever chases her comes round one and does not run across
+## the water. Asked with the people, once the day's plan is made, since the plan begins by clearing that record; asked
+## again it records them once.
+func _record_the_monuments() -> void:
+	for block in _park_benches:
+		for thing in _map.park_furniture(block).solids():
+			if thing.stops_a_chaser() and _recipe_contains(thing.at()):
+				_map.release_obstruction(thing.get_instance_id())
+				_map.obstruct_tiles(thing.get_instance_id(), thing.tiles_under(_map.grid()))
 
 func _take_down_the_park_people() -> void:
 	for figure in _park_people:

@@ -22,9 +22,6 @@ const BENCH_GROUND := Vector2(25.0, 34.0)
 const SITTER_GROUND := Vector2(21.0, 24.0)
 const SHADOW_GROUND := Vector2(36.0, 15.0)
 
-## The sides who sits is seen from here. South is `ParkPersonLook`'s.
-const SIDES: Array[StringName] = [ParkPersonLook.EAST, ParkPersonLook.WEST, ParkPersonLook.NORTH]
-
 # Where the middle of the head is from the ground point, in px, facing east and away from the viewer. Facing west it is
 # east's to the other side.
 const _HEAD_FACING_EAST: Dictionary[StringName, Vector2] = {

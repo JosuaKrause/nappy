@@ -169,11 +169,15 @@ static func _spoil_one_park(context: DawnContext, rng: RandomNumberGenerator,
 	var standing: Array[Vector2i] = []
 	var cells := _spoiling_grid(ground, pool)
 	var park_ground := ParkGroundRule.new(map)
+	var is_a_park := park_ground.is_a_parks(open[0])
 	for cell in cells:
 		var def := _pick_by_what_it_denies(pool, rng)
-		var plan := _stand_in_its_cell(def, cell, cells, park_ground.best_first(def, open), context)
-		if plan == null and park_ground.is_a_parks(open[0]) and _beside_the_routes(def, cell, cells, open, context) != null:
-			plan = _stand_beside_its_cell(def, cell, park_ground.best_first(def, open), standing, context)
+		# What stands in a park leaves a cell few tiles, and they may be the ones beside a neighbor's.
+		var free := _apart_from(standing, open, map) if is_a_park else open
+		var offers := park_ground.best_first(def, free)
+		var plan := _stand_in_its_cell(def, cell, cells, offers, context)
+		if plan == null and is_a_park and _beside_the_routes(def, cell, cells, open, context) != null:
+			plan = _stand_beside_its_cell(def, cell, offers, context)
 		if plan == null:
 			continue
 		events.add(plan)
@@ -280,20 +284,21 @@ static func _stand_in_its_cell(def: EventDef, cell: Vector2, cells: Array[Vector
 			return beside
 	return null
 
-## **`def` stood for a `cell` that the park's benches leave no tile**: on the tile of the park nearest its middle, of the first of
-## `offers` that has one, that leaves the day's routes their ground and keeps `EventScheduler.EVENT_SPACING_ANY` from the spoilers on
-## `standing`, or null.
-static func _stand_beside_its_cell(def: EventDef, cell: Vector2, offers: Array[Array], standing: Array[Vector2i],
-		context: DawnContext) -> EventPlan:
-	var map := context.map()
+## **`def` stood for a `cell` that what stands in the park leaves no tile**: on the tile of the park nearest its middle, of the first
+## of `offers` that has one, that leaves the day's routes their ground, or null.
+static func _stand_beside_its_cell(def: EventDef, cell: Vector2, offers: Array[Array], context: DawnContext) -> EventPlan:
 	for offered: Array[Vector2i] in offers:
-		var apart: Array[Vector2i] = []
-		apart.assign(offered.filter(func(tile: Vector2i) -> bool: return standing.all(func(other: Vector2i) -> bool:
-			return map.tile_to_world(tile).distance_to(map.tile_to_world(other)) >= EventScheduler.EVENT_SPACING_ANY)))
-		var plan := _first_that_stands(def, _nearest_first(apart, map.world_to_tile(cell)), context)
+		var plan := _first_that_stands(def, _nearest_first(offered, context.map().world_to_tile(cell)), context)
 		if plan != null:
 			return plan
 	return null
+
+## Those of `tiles` that are `EventScheduler.EVENT_SPACING_ANY` or more from the spoilers on `standing`.
+static func _apart_from(standing: Array[Vector2i], tiles: Array[Vector2i], map: CityMap) -> Array[Vector2i]:
+	var apart: Array[Vector2i] = []
+	apart.assign(tiles.filter(func(tile: Vector2i) -> bool: return standing.all(func(other: Vector2i) -> bool:
+		return map.tile_to_world(tile).distance_to(map.tile_to_world(other)) >= EventScheduler.EVENT_SPACING_ANY)))
+	return apart
 
 ## `tiles`, those nearest `centre` first, and the same order on every run: ties go by row, then column.
 static func _nearest_first(tiles: Array[Vector2i], centre: Vector2i) -> Array[Vector2i]:

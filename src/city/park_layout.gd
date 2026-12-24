@@ -13,9 +13,9 @@ extends RefCounted
 ##    `_ROOMY` either way leaves out its west or its east side, so that one half of its lawn stays whole.
 ## 2. The open place, near the middle and never at it. What stands in the middle of a park stands at `ParkPaths.meets()`.
 ## 3. A path from each way in to the open place, straight or swinging aside (`Style`).
-## 4. What was asked for the middle (`middle()`). The open place grows until a bench at its edge leaves her way to the foot of what
-##    stands there, where the paths and the sand leave that room; where they do not it keeps its size, and the benches round it
-##    stand back on the grass (`_before()`). It moves no path and no sand, so what is in a park's middle changes no tile of a city.
+## 4. What was asked for the middle (`middle()`). Where the open place is too small for a bench at its edge to leave her way to the
+##    foot of what stands there, the bench stands back on the grass (`_before()`). It moves no path and no sand, so what is in a
+##    park's middle changes no tile of a city.
 ## 5. The playground in one of the corners the paths cut the lawn into: its sand borders with one whole side on the edge of a
 ##    path, just past the open place, along a stretch that is straight. No path ends in the sand, crosses it or runs under it.
 ##
@@ -116,7 +116,7 @@ func _init(grid: TileGrid, tiles: Rect2i, number: int, ways_in: Array[Entrance] 
 		_sand = lies
 		_lay(lies, 1.0)
 	if middle != &"" and _paths.place() != &"":
-		_make_room_for(middle)
+		_middle = middle
 	_taken.append_array(_paths.ground())
 	if _sand.has_area():
 		_taken.append(grid.rect_of(_sand))
@@ -495,38 +495,6 @@ func _swings(aside: float, at: Vector2, side: Vector2i, not_to: Vector2i) -> Arr
 					found.append(PackedInt32Array([far * hand]))
 	found.append(straight)
 	return found
-
-## Widens the open place for `middle` to the smallest of `ParkPaths.PLACES` that leaves her way between its foot and a bench at the
-## edge, where that one has room, never to a smaller one than was laid, and has it stand there.
-func _make_room_for(middle: StringName) -> void:
-	_middle = middle
-	var foot := ParkThings.FEET[middle].size * 0.5
-	var laid: Vector2 = ParkPaths.PLACES[_paths.place()]
-	var names := ParkPaths.PLACES.keys()
-	names.reverse()
-	for named: StringName in names:
-		var rim: Vector2 = ParkPaths.PLACES[named]
-		var free := rim - foot + Vector2.ONE * _BEFORE_A_BENCH
-		if rim.x >= laid.x and minf(free.x, free.y) >= _HER_WAY:
-			if named != _paths.place() and _has_room_for_a_place(rim):
-				_paths = ParkPaths.new(named, _paths.meets(), _paths.runs())
-			break
-
-## Whether an open place of `rim` fits where the paths meet: on the lawn, off the sand, and widening into straight lengths alone.
-func _has_room_for_a_place(rim: Vector2) -> bool:
-	var at := _paths.meets()
-	var wide := Rect2(at - rim, rim * 2.0)
-	if not _lawn.grow(-_FROM_THE_EDGE).encloses(wide):
-		return false
-	var sand := _grid.rect_of(_sand)
-	if sand.grow(_FROM_THE_SAND).intersects(wide):
-		return false
-	return _paths.runs().all(func(way: ParkPaths.Way) -> bool:
-		var side := Vector2(way.toward())
-		var widens := Rect2(at + rim * side, Vector2.ZERO).expand(at + rim * side + side * ParkPaths.WIDENS)
-		var beside := ParkPaths.WIDE * Vector2(side.y, side.x).abs()
-		return (way.points()[1] - at).dot(side) >= absf(rim.dot(side)) + ParkPaths.WIDENS \
-				and not sand.intersects(widens.grow_individual(beside.x, beside.y, beside.x, beside.y)))
 
 # --------------------------------------------------------------------------------- measures ---
 

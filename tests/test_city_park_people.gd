@@ -46,6 +46,8 @@ func run(t: TestRunner) -> void:
 	RunCity.build(_city, _run, MapCache.of(SEED), builder)
 	_test_every_park_is_peopled_clear_of_its_trees_and_swing(t)
 	_test_a_park_stands_the_benches_and_trees_the_map_has(t)
+	_test_whoever_chases_her_is_kept_off_the_fountains_and_statues(t)
+	_test_the_parks_lamps_are_lit_with_the_streets(t)
 	_test_the_park_people_wait_for_the_scenery_round_them(t)
 	_test_the_same_day_stands_the_same_people(t)
 	_test_a_spoiled_park_stands_nobody(t)
@@ -159,6 +161,46 @@ func _test_a_park_stands_the_benches_and_trees_the_map_has(t: TestRunner) -> voi
 	stood.sort()
 	t.check(not owed.is_empty() and stood == owed, "each thing the map has in a park stands once (%d, owed %d)" % [stood.size(), owed.size()])
 	t.check(unlike == 0, "what is solid is so on its foot, a tree and a lamp nowhere (%d are not)" % unlike)
+
+## **What is too high to run over is on the map's record of solid bodies** once the parks have their people, and nothing else of a
+## park is; asked again it is there once, so that the next day's clearing takes all of it.
+func _test_whoever_chases_her_is_kept_off_the_fountains_and_statues(t: TestRunner) -> void:
+	var map := _city.map()
+	var parks := _dress(1)
+	_city.people_the_parks(_none)
+	var high := 0
+	var wrong := 0
+	for block in parks:
+		for thing in map.park_furniture(block).solids():
+			var tile := map.world_to_tile(thing.foot().get_center())
+			high += int(thing.stops_a_chaser())
+			wrong += int(map.is_obstructed(tile) != thing.stops_a_chaser())
+			wrong += int(thing.stops_a_chaser() and int(map.obstructed_tiles().get(tile, 0)) != 1)
+	t.check(high > 0 and wrong == 0, "each of the %d fountains and statues keeps a chaser off, and nothing else (%d wrong)" % [high, wrong])
+	map.clear_day_obstructions()
+
+## The parks' lamps hear the street lamps' own switch: dark by day, lit once the light goes, a park dressed while they are lit
+## included, and dark with the power off.
+func _test_the_parks_lamps_are_lit_with_the_streets(t: TestRunner) -> void:
+	_dress(1)
+	_city.set_daylight(1.0)
+	t.check(_lit_in_the_parks() == 0, "by day no lamp of a park is lit")
+	_city.set_daylight(0.1)
+	var lit := _lit_in_the_parks()
+	t.check(lit > 0 and lit == _lamps_of_the_parks().size(), "at dusk every one is (%d)" % lit)
+	_dress(1)
+	t.check(_lit_in_the_parks() == lit, "and so they are where a park is dressed while they shine")
+	_city.street_lamps().switch_power(false)
+	t.check(_lit_in_the_parks() == 0, "with the power off none is")
+	_city.street_lamps().switch_power(true)
+	_city.set_daylight(1.0)
+
+func _lamps_of_the_parks() -> Array[Node2D]:
+	return _city.props().filter(func(node: Node2D) -> bool: return node is ParkThing and node.has_node("GroundLight"))
+
+func _lit_in_the_parks() -> int:
+	return _lamps_of_the_parks().filter(func(node: Node2D) -> bool:
+		return (node.get_node("GroundLight") as LampShine).visible).size()
 
 ## **A figure is prepared with the scenery round it, as the park's trees are**: registered with the
 ## residency, the one farthest from her door is not drawn while the view is on her door, and is

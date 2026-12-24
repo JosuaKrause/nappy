@@ -116,6 +116,16 @@ class Standing extends RefCounted:
 		var foot: Rect2 = ParkBin.FOOT if _thing == BIN else ParkThings.FEET[_thing]
 		return Rect2(_at + foot.position, foot.size)
 
+	## Whether it is too high for whoever chases her to run over: a fountain and a statue.
+	func stops_a_chaser() -> bool:
+		return _thing == &"fountain" or _thing == &"statue"
+
+	## The tiles of `grid` its foot covers, as what a day stands covers its own (`GroundShape.tiles_under()`); its foot is wider
+	## than deep.
+	func tiles_under(grid: TileGrid) -> Array[Vector2i]:
+		var ground := foot()
+		return GroundShape.segment((ground.size.x - ground.size.y) * 0.5, ground.size.y * 0.5).tiles_under(grid, ground.get_center())
+
 	## The ground somebody walks round: its foot, and with it what stands so near that nobody goes between.
 	func walked_round() -> Rect2:
 		return foot()
@@ -540,7 +550,7 @@ func _may_be_lit(lamp: Standing) -> bool:
 	# Its shaft may cross a picture behind it, or the sand; its foot and its lantern may not.
 	var lantern := _lantern_of(lamp)
 	return _layout.lawn().grow(-_HER_WAY).encloses(lamp.foot()) and _layout.lawn().grow(_OVER_THE_SIDEWALK).encloses(lantern) \
-			and not is_on_the_open_lawn(lamp.foot()) \
+			and _layout.is_clear(lamp.foot()) and not is_on_the_open_lawn(lamp.foot()) \
 			and not _is_drawn_over(lamp.foot()) and not _is_drawn_over(lantern) and not lantern.intersects(_layout.sand_ground()) \
 			and _lamps.all(func(other: Standing) -> bool: return other.at().distance_to(lamp.at()) >= _BETWEEN_LAMPS)
 
