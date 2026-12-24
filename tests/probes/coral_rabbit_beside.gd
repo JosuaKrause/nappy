@@ -15,6 +15,9 @@ extends "res://tests/probes/plush_lark_table.gd"
 ##
 ## `BESIDE_SLANT` is how far her line over the road may lean toward the car's way, as a share of a right angle (0.6).
 ##
+## `BESIDE_DOES=1` has her do on the road what the case drew for her, as well as go straight on (stop, turn back, wait at the
+## curb), and puts a second car behind the first in half the cases.
+##
 ## Run it with `tools/test.sh probes/coral_rabbit_beside.gd`.
 
 const BESIDE: Array[int] = [0, 2, 5]
@@ -46,10 +49,11 @@ func run(t: TestRunner) -> void:
 			case["pace"] = Tuning.WALK_SPEED if OS.get_environment("BESIDE_PACE") == "walk" else Tuning.RUN_SPEED
 			case["comes_from"] = -car_goes * rng.randf_range(80.0, 160.0)
 			case["stood_before"] = 0.0
-			case["does"] = "goes on"
+			var is_mixed := OS.get_environment("BESIDE_DOES") == "1"
+			case["does"] = str(case["does"]) if is_mixed and case["does"] != "cuts the corner" else "goes on"
 			var over: Vector2 = case["over"]
 			case["turned"] = rad_to_deg(over.angle_to(car_goes)) * rng.randf_range(0.0, slants)
-			case["another"] = 0.0
+			case["another"] = 0.0 if not is_mixed or i % 2 == 0 else maxf(80.0, float(case["another"]))
 			var from := rng.randf_range(160.0, 260.0)
 			case["car_from"] = from
 			# Where the car would be as she turns, driving on: from 70 px short of the junction's edge to 50 past it.
