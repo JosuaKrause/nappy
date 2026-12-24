@@ -81,6 +81,7 @@ func run(t: TestRunner) -> void:
 	_test_every_walk_keeps_a_standing_body_off_a_lamps_foot(t)
 	_test_every_walk_keeps_a_park_open_past_its_benches(t)
 	_test_every_walk_keeps_a_row_off_what_stands(t)
+	_test_no_vehicle_is_put_down_in_the_end_of_another(t)
 
 ## **A way across is asked, and counted under its own rule** (inbox #2139 in curly-bison): her route comes
 ## along the east street's north sidewalk and goes up the north street's east sidewalk, and a leaf blower on
@@ -409,6 +410,30 @@ func _test_a_candidates_own_field_is_kept_clear_past_every_spacing(t: TestRunner
 	t.check(StreetInvalidation.room_around(beyond, plans) == INF
 			and StreetInvalidation.room_around(beyond, plans, boxes) == INF,
 			"and one just outside the field leaves all the room there is")
+
+## **Two parked vehicles are never put down in each other, though their middles are further apart than the spacing**: from
+## end to end they are longer than it, so the ground of the two is asked, among the plans near as among every plan; and so
+## is a stall in a van's end. End to end with a px between them they are let.
+func _test_no_vehicle_is_put_down_in_the_end_of_another(t: TestRunner) -> void:
+	# On the upper sidewalk of a street running across, a tile past the crossing.
+	var lattice := Lattices.game()
+	var tile := Vector2i(0, 0)
+	while lattice.offsets_at(tile).y != 0 or lattice.offsets_at(tile).x >= 0 or lattice.offsets_at(tile - Vector2i(2, 0)).x < 0:
+		tile += Vector2i(0, 1) if lattice.offsets_at(tile).y != 0 else Vector2i(1, 0)
+	var here := lattice.grid().middle_of(tile)
+	for pair: Array in [["moving_van", "moving_van"], ["ice_cream_van", "repair_van"], ["market_stall", "ice_cream_van"],
+			["moving_van", "roadblock"]]:
+		var standing: Array[EventPlan] = [EventPlan.new(Shipped.rows().by_id(pair[1] as String), here)]
+		var row := Shipped.rows().by_id(pair[0] as String)
+		var its_end := standing[0].body_ground().box().end.x
+		var apart := its_end - EventPlan.new(row, here).body_ground().box().position.x
+		for boxes: PlanBoxes in [null, PlanBoxes.new()]:
+			var into := EventPlan.new(row, here + Vector2(apart - 2.0, 0.0))
+			t.check(apart > EventScheduler.EVENT_SPACING_ANY + 2.0
+					and StreetInvalidation.room_around(into, standing, boxes) == -INF,
+					"%s 2 px in the end of %s is refused, past the spacing" % pair)
+			var clear := EventPlan.new(row, here + Vector2(apart + 2.0, 0.0))
+			t.check(StreetInvalidation.room_around(clear, standing, boxes) > -INF, "%s past the end of %s is let" % pair)
 
 ## **`keep_quiet()` adds a refusal from the moment it is said**: before it a leaf blower loud on the
 ## ground has room, after it none, refused by the ground alone and counted under the rule's name,

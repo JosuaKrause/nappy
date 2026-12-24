@@ -975,7 +975,8 @@ however wide the road is, and a walker goes eight pixels either side of a sidewa
 lane whose line a body leaves clear can still be walked or driven. A 22px body whose middle is 18px
 from the kerb overhangs the carriageway by four pixels: counting every tile it touches would hand the
 crowd a whole lane of road as taken, and turn every car on that street for something standing on
-the pavement.
+the pavement. The row of cones on the road beside the repair van stops her and shuts no lane: the cars pass it
+(`StandingPiece.leaves_its_lane_open()`).
 
 **A walker of the crowd does not go where she could not, so a sidewalk lane beside a body is shut to it
 where the strip the body leaves there is narrower than she is wide.** Each lane of the sidewalk a body
