@@ -127,7 +127,7 @@ func _begin_the_projection(velocity: Vector2) -> void:
 	_live_intensity = _event.caret_intensity_over_horizon()
 	_flock = not _event.birds().is_empty()
 	_from = _event.global_position
-	_shape = _event.field_shape()
+	_shape = _row.datum()
 	_axis = _event.solid_axis()
 	_direct = not _flock and _live_intensity >= 0.0 and velocity != Vector2.INF
 

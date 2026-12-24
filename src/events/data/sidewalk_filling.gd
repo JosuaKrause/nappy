@@ -11,7 +11,8 @@ extends RefCounted
 ## **A thing need not have a picture for every place** (`stands_at()`): the seal that puts it down knows where it goes.
 ## **One with a front has two for each** (`turns()`): the market stall's seller looks along the sidewalk, one way or the
 ## other. One that leans on a house, or hangs from its window, says so (`Picture.leans_on_a_front()`,
-## `Picture.hangs_from_a_window()`), and is put down only where there is one.
+## `Picture.hangs_from_a_window()`), and is put down only where there is one: the dumpster on the upper sidewalk has its
+## chute where it is turned to the house, up the screen, and stands there without one where it is turned any other way.
 ##
 ## Data, with no scene: the pictures are named and never loaded.
 
@@ -74,8 +75,8 @@ var _look: EventDef.Look
 var _long_across: float
 var _long_up: float
 var _pictures: Dictionary[Place, Picture] = {}
-## Of a thing with a front, its pictures with that front to the right or down the screen, where `_pictures` has it to the
-## left or up; empty for every other.
+## Its pictures turned to the right or down the screen, on the places where that shows another one than `_pictures` has for
+## the left and up: all of them for a thing with a front, the upper sidewalk's for the dumpster; empty for every other.
 var _pictures_turned: Dictionary[Place, Picture] = {}
 
 
@@ -92,6 +93,7 @@ static var _every: Dictionary[StringName, SidewalkFilling] = _make_all()
 
 
 static func _make_all() -> Dictionary[StringName, SidewalkFilling]:
+	var dumpster_across := Picture.new("dumpster_across", Vector2(80.0, 53.0), Vector2(83.0, 36.0))
 	var dumpster_up := Picture.new("dumpster_up", Vector2(43.0, 82.0), Vector2(57.0, 55.0))
 	var scaffolding_up := Picture.new("scaffolding_up", Vector2(44.0, 152.0), Vector2(103.0, 50.0)).against_a_house()
 	var dug_up_across := Picture.new("dug_up_across", Vector2(71.0, 63.0), Vector2(83.0, 38.0))
@@ -109,9 +111,11 @@ static func _make_all() -> Dictionary[StringName, SidewalkFilling]:
 		}),
 		&"dumpster": SidewalkFilling.new(EventDef.Look.SKIP, 154.4, 106.0, {
 			Place.UPPER: Picture.new("dumpster_below_a_window", Vector2(80.0, 138.0), Vector2(83.0, 36.0)).below_a_window(),
-			Place.LOWER: Picture.new("dumpster_across", Vector2(80.0, 53.0), Vector2(83.0, 36.0)),
+			Place.LOWER: dumpster_across,
 			Place.LEFT: dumpster_up,
 			Place.RIGHT: dumpster_up,
+		}, {
+			Place.UPPER: dumpster_across,
 		}),
 		&"scaffolding": SidewalkFilling.new(EventDef.Look.SCAFFOLDING, 103.4, 96.0, {
 			Place.UPPER: Picture.new("scaffolding_upper", Vector2(54.0, 185.0), Vector2(148.0, 39.0)).against_a_house(),
@@ -153,16 +157,16 @@ func stands_at(place: Place) -> bool:
 	return _pictures.has(place)
 
 
-## Its picture on `place`, and on a place it has none for the one of the upper sidewalk, which faces her. Of a thing with a
-## front (`turns()`), the one that shows it facing `toward`.
+## Its picture on `place`, turned `toward`, and on a place it has none for the one of the upper sidewalk, which faces her.
 func at(place: Place, toward := Vector2.LEFT) -> Picture:
-	var pictures := _pictures_turned if turns() and toward.x + toward.y > 0.0 else _pictures
-	return pictures.get(place, pictures[Place.UPPER])
+	if toward.x + toward.y > 0.0 and _pictures_turned.has(place):
+		return _pictures_turned[place]
+	return _pictures.get(place, _pictures[Place.UPPER])
 
 
 ## Whether it has a front, which looks along its street one way or the other.
 func turns() -> bool:
-	return not _pictures_turned.is_empty()
+	return _pictures_turned.size() == _pictures.size()
 
 
 ## The picture that stands for it at any size, in a badge or a thought.

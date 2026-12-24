@@ -189,9 +189,6 @@ var _vehicles: Array[StringName] = []
 ## What it stands as where it fills its sidewalk from the houses to the curb (`filling_a_sidewalk()`), by its name in
 ## `SidewalkFilling`; empty for every other body.
 var _fills_as := &""
-## What its noise is priced from where it fills its sidewalk, by the way its street runs (`heard_from()`).
-var _heard_across: GroundShape = null
-var _heard_up: GroundShape = null
 ## What stands on the road along a parked vehicle's street side (`with_a_row_on_the_road()`), by its name in
 ## `VehicleFootprint`; empty for none.
 var _row_on_the_road := &""
@@ -450,13 +447,6 @@ func fills_as() -> StringName:
 func vehicles() -> Array[StringName]:
 	return _vehicles
 
-## **What its noise is priced from where it fills its sidewalk**, on a street running up the screen where `runs_up`: a line
-## along its street with the rounding of any other spread's body (`GroundShape.BAND_RADIUS`) round it, which ends where the
-## thing ends. So a noise whose radii are written for that rounding is as loud to her at its two ends, and as loud across
-## the street, as over a short body in the middle of the sidewalk. Null for every other body.
-func heard_from(runs_up: bool) -> GroundShape:
-	return _heard_up if runs_up else _heard_across
-
 ## What stands on the road along its street side, by its name in `VehicleFootprint`; empty for none.
 func row_on_the_road() -> StringName:
 	return _row_on_the_road
@@ -600,14 +590,7 @@ func _made() -> BodySpec:
 		_laid = [BodyPiece.at(0.0, 0.0, _shape)] as Array[BodyPiece]
 	else:
 		_laid = []
-	if _fills_as != &"":
-		_heard_across = _along_its_street(_shape)
-		_heard_up = _along_its_street(_shape_up)
 	return self
-
-## A line along the street as long as `ground`, its rounding within that length.
-static func _along_its_street(ground: GroundShape) -> GroundShape:
-	return GroundShape.segment(maxf(0.0, ground.rect_half_extents().x - GroundShape.BAND_RADIUS), GroundShape.BAND_RADIUS)
 
 func _copy() -> BodySpec:
 	var spec := BodySpec.new()

@@ -968,11 +968,9 @@ func _dog_walker() -> EventDef:
 ## which is worse: nothing about it looks like a hazard and it still costs the street. Stationary, so it can never pin the
 ## player the way a moving obstruction could.
 ##
-## **Keeps a field, priced from a line along the tables** (`BodySpec.heard_from()`). A cafe is a real source of chatter, but
-## it should raise excitement only when she is actually close. Counted from that line, whose ends are 24 px
-## (`GroundShape.BAND_RADIUS`) short of the tables': the inner radius is 24 + `PLAYER_BODY_RADIUS` (14) = 38, she stands
-## against an end of them; the outer is 64, so it bills somebody at the tables or on the road beside them and not
-## somebody across the street.
+## **Keeps a field, priced from the middle of the tables** (`EventDef.datum()`): how long they are carries the chatter no
+## further along the street. A cafe is a real source of it, but it should raise excitement only when she is actually
+## close: the outer radius, 64, bills somebody on the road beside the tables and not somebody across the street.
 func _cafe_tables() -> EventDef:
 	var row := _draft("cafe_tables")
 	row.look(LookSpec.of(EventDef.Look.CAFE))

@@ -2124,12 +2124,9 @@ func core_reach() -> float:
 ## **The shape its field is priced from** (`EventInstance.field_shape()`), and the reach a long
 ## body gives it (`field_reach()`): its body's shape, or none — a point at its centre — for a row whose
 ## field is priced from its centre (`FieldSpec.from_its_centre()`, the fire engine), for a parked vehicle or for one that
-## has no shape. What fills its sidewalk has a line of its own, by its street (`BodySpec.heard_from()`): on one running up
-## the screen where `runs_up`.
-func datum(runs_up := false) -> GroundShape:
-	if _field.is_priced_from_its_centre():
-		return null
-	return _body.heard_from(runs_up) if _body.stands_on_its_ground() else ground_shape()
+## has no shape. What fills its sidewalk is priced from its centre too, so how long a thing is carries its noise no further.
+func datum() -> GroundShape:
+	return null if _field.is_priced_from_its_centre() or _body.stands_on_its_ground() else ground_shape()
 
 ## Whether what its field lands on her ignores every wall between, where every other field stops at
 ## one: the explosion outside the building.

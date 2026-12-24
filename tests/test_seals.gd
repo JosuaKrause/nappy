@@ -168,12 +168,13 @@ func _test_a_seal_stands_clear_of_the_end_cell_of_a_route(t: TestRunner) -> void
 ## fallen tree, whose sites are its pits), so `plan_day()` gives the street the narrowest picture of the day
 ## that has one, and a street where no picture of the day has one carries no seal: a pedestrian street
 ## before the burnt-out car is offered, whose only pictures are the burst main and the works fence, or a
-## street whose standing trees stand on every site a narrow picture would clear both end cells from. Each
+## street with a tree or another fixture between the two end cells, on every site a narrow picture would clear them from:
+## a thing that fills its sidewalk stands on no hydrant's foot. Each
 ## of the suite's cities is planned on one day of each set of pictures the run offers from day 2
 ## (`_days_of_each_offer()`), twice off the same random stream, which the picture swap draws nothing
 ## from: with a walk that ends nowhere and with this one. No seal covers an end cell; every street that
 ## was handed a fallen tree, which has pits and none that clears both end cells, takes another picture; a
-## street left unsealed is a pedestrian street or one lined with trees. The case is real in the first
+## street left unsealed is a pedestrian street or one a fixture stands on between its end cells. The case is real in the first
 ## plan: some street was handed a fallen tree and some seal covered an end cell, and some street is left
 ## unsealed in the second.
 func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRunner) -> void:
@@ -182,7 +183,6 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 	var unsealed := 0
 	var sealed := 0
 	for map in _maps:
-		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 		for day in _days_of_each_offer():
 			_repaint_for(map, day)
 			var spec := DaySpec.for_day(day)
@@ -203,8 +203,8 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 					covered_without += 1
 				if after.is_empty():
 					unsealed += 1
-					t.check(TutorialRoute.is_a_precinct(map, segment) or lined.has(segment.key()),
-							"%s: a street left unsealed is a pedestrian street, offered no narrow picture, or one whose trees stand on the narrow pictures' sites" % where)
+					t.check(TutorialRoute.is_a_precinct(map, segment) or _has_a_fixture_between_its_ends(map, segment),
+							"%s: a street left unsealed is a pedestrian street, offered no narrow picture, or one whose fixtures stand on the narrow pictures' sites" % where)
 					continue
 				t.check(not _covers(map, after, both.tiles),
 						"%s: told the walk, no body of its seal (%s) covers an end cell" % [where, _ids_of(after)])
@@ -216,6 +216,13 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 	t.check(fallen_streets > 0, "the case is real: some street was handed a fallen tree (%d)" % fallen_streets)
 	t.check(covered_without > 0, "and without the walk some seal covers an end cell (%d)" % covered_without)
 	t.check(unsealed > 0, "and some pedestrian street has no picture that clears both end cells (%d)" % unsealed)
+
+## Whether a tile a fixture refuses the day lies on `segment` between the end cells at its two ends.
+func _has_a_fixture_between_its_ends(map: CityMap, segment: StreetNetwork.Segment) -> bool:
+	var between := segment.tile_rect()
+	between = between.grow_individual(-2, 0, -2, 0) if segment.horizontal else between.grow_individual(0, -2, 0, -2)
+	var refused := map.fixtures().refused_tiles()
+	return map.rect_tiles(between).any(func(tile: Vector2i) -> bool: return refused.has(tile))
 
 ## The first day from day 2 of each set of pictures the run offers a street (`SealPlanner.offers()`, on
 ## a pedestrian street or not, lined with trees or not): which pictures a street may take is all a day
@@ -987,7 +994,7 @@ func _test_thinning_takes_a_body_from_few_pairs_and_leaves_most_whole(t: TestRun
 		var bodies: Array[EventPlan] = []
 		for id in candidate.def_ids:
 			bodies.append(EventPlan.new(Shipped.rows().by_id(id), Vector2.ZERO))
-		pairs.append(SealPlanner.SitedSeal.new(segment, candidate, -1, bodies))
+		pairs.append(SealPlanner.SitedSeal.new(segment, candidate, bodies))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	var kept := SealPlanner._thin_soft_pairs(map, pairs, rng)
@@ -1750,18 +1757,19 @@ func _plan_tutorial_day(map: CityMap, day: int, tutorial: TutorialRoute,
 func _along(segment: StreetNetwork.Segment, tile: Vector2i) -> int:
 	return tile.x if segment.horizontal else tile.y
 
-## The seal bodies standing on `segment` within half its length of its `at_a` mouth.
+## The seal bodies on `segment` she meets within half its length of its `at_a` mouth: with her own body before one, her
+## middle gets no further in than that.
 func _bodies_at_mouth(map: CityMap, seals: Array[EventPlan], segment: StreetNetwork.Segment,
 		at_a: bool) -> Array[EventPlan]:
 	var found: Array[EventPlan] = []
-	var rect := segment.tile_rect()
-	var half: int = (rect.size.x if segment.horizontal else rect.size.y) / 2
-	var mouth := _along(segment, segment.mouth_rect(at_a).position)
+	var street := map.tile_rect_to_world(segment.tile_rect())
 	for plan in seals:
-		var tile := map.world_to_tile(plan.body_at())
-		if not rect.has_point(tile):
+		if not street.has_point(plan.placed_at()):
 			continue
-		if absi(_along(segment, tile) - mouth) < half:
+		var box := plan.shut_ground().box()
+		var gap := box.position - street.position if at_a else street.end - box.end
+		var long := street.size.x if segment.horizontal else street.size.y
+		if (gap.x if segment.horizontal else gap.y) <= long * 0.5 + Tuning.PLAYER_BODY_RADIUS:
 			found.append(plan)
 	return found
 
@@ -1802,8 +1810,12 @@ func _ask_each_mouth_of_a_tutorial_day(t: TestRunner, day: int) -> void:
 			t.check(not TutorialRoute.is_a_precinct(map, segment),
 					"seed %d: side street %s of the laid route is not a precinct" % [map.city_seed(),
 					segment.key()])
-			t.check(bodies.size() == 2,
-					"seed %d: side street %s carries a whole soft pair at its mouth (%d bodies)"
+			var shut := {}
+			for plan in bodies:
+				var tile := map.world_to_tile(plan.placed_at()) - segment.tile_rect().position
+				shut[(tile.y if segment.horizontal else tile.x) < segment.section().road_start()] = true
+			t.check(shut.size() == 2,
+					"seed %d: side street %s has a thing on either sidewalk at its mouth (%d bodies)"
 					% [map.city_seed(), segment.key(), bodies.size()])
 			for plan in bodies:
 				t.check(plan.row_id() != "delivery_van",
@@ -2117,18 +2129,13 @@ func _leak_without(map: CityMap, sources: Array[Vector2i], closed: Dictionary, s
 		if segment.tile_rect().has_point(tile):
 			unclosed.erase(tile)
 	var without: Dictionary = soft.duplicate()
-	for tile: Vector2i in soft:
-		for at_a in ends:
-			if _at_mouth(segment, at_a, tile):
-				without.erase(tile)
-	var kept: Array[EventPlan] = []
-	for plan in seals:
-		var at := map.world_to_tile(plan.body_at())
-		var taken := false
-		for at_a in ends:
-			taken = taken or _at_mouth(segment, at_a, at)
-		if not taken:
-			kept.append(plan)
+	var kept: Array[EventPlan] = seals.duplicate()
+	for at_a in ends:
+		for plan in _bodies_at_mouth(map, seals, segment, at_a):
+			kept.erase(plan)
+			for tile: Vector2i in soft:
+				if plan.shut_ground().is_within(map.tile_to_world(tile), 0.0):
+					without.erase(tile)
 	return _first_leak(map, sources, _blocked_on_day_one(map, unclosed, without, kept), out, parks,
 			allowed)
 
@@ -2169,27 +2176,11 @@ func _blocked_on_day_one(map: CityMap, closed: Dictionary, soft: Dictionary,
 	var blocked: Dictionary = closed.duplicate()
 	blocked.merge(soft)
 	for plan in seals:
-		var reach := plan.blocking_radius()
-		if reach <= 0.0:
+		if plan.blocking_radius() <= 0.0:
 			continue
-		reach += Tuning.PLAYER_BODY_RADIUS
-		var centre := map.world_to_tile(plan.body_at())
-		var span := ceili(reach / Tuning.TILE_SIZE) + 1
-		for dx in range(-span, span + 1):
-			for dy in range(-span, span + 1):
-				var tile := centre + Vector2i(dx, dy)
-				if map.tile_to_world(tile).distance_to(plan.body_at()) <= reach:
-					blocked[tile] = true
+		for tile in plan.shut_ground().tiles_within(map.grid(), Tuning.PLAYER_BODY_RADIUS):
+			blocked[tile] = true
 	return blocked
-
-## Whether `tile` stands on `segment` within half its length of its `at_a` mouth, where that
-## mouth's seal stands.
-func _at_mouth(segment: StreetNetwork.Segment, at_a: bool, tile: Vector2i) -> bool:
-	var rect := segment.tile_rect()
-	if not rect.has_point(tile):
-		return false
-	var half: int = (rect.size.x if segment.horizontal else rect.size.y) / 2
-	return absi(_along(segment, tile) - _along(segment, segment.mouth_rect(at_a).position)) < half
 
 ## The first tile the day-1 flood from `sources` reaches outside `allowed`, or `NO_TILE`: the
 ## flood stops there, since one tile off the route is the whole answer.

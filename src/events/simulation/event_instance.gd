@@ -1802,7 +1802,7 @@ func field_distance_from(centre: Vector2, shape: GroundShape, axis: Vector2,
 ## The datum this row's field is priced from (`field_distance_from()`) and drawn from (`DebugLayers`):
 ## its row's (`EventDef.datum()`), its shape or none — a point at its centre.
 func field_shape() -> GroundShape:
-	return _def.datum(stance().lies_vertically())
+	return _def.datum()
 
 ## Its row's ground shape (`EventDef.ground_shape()`), or null for a row with no picture.
 func ground_shape() -> GroundShape:

@@ -173,6 +173,7 @@ static func planted(map: CityMap) -> Array[Fixture]:
 			found.append(_tree_at(map.tile_to_world(tile), tile, segment.key()))
 		return found
 	var door_tile := _door_tile(map)
+	var bare := _kept_for_what_shuts_a_side_street(map)
 	for run in runs(map):
 		# A street tree stands against the curb, which keeps the lane along the building fronts clear
 		# for anybody looking at a shop window.
@@ -180,7 +181,7 @@ static func planted(map: CityMap) -> Array[Fixture]:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash("street_tree:%d:%d:%d:%d:%d" % [map.city_seed(),
 					0 if run.horizontal else 1, run.index, run.first, offset])
-			found.append_array(_plant_side(map.lattice(), run, offset, rng, door_tile))
+			found.append_array(_plant_side(map.lattice(), run, offset, rng, door_tile, bare))
 	for i in found.size():
 		if map.has_tree_move_from(found[i].tile()):
 			var moved_to := map.tree_move_from(found[i].tile())
@@ -266,11 +267,29 @@ static func _fronts_a_qualifying_block(map: CityMap, segment: StreetNetwork.Segm
 static func _door_tile(map: CityMap) -> Vector2i:
 	return Vector2i(map.home_tile_rect().position.x, map.home_tile_rect().end.y)
 
-## One kerb of one run, planted end to end. The `along` coordinate walks each block's own street
+## **The two middle tiles of either curb of a street across that her first two walks mark** (`TutorialGround.marks()`), as a
+## set: a tree there leaves neither half of that sidewalk room for the things that shut a side street of the walk at its
+## mouth (`SealPlanner._body_in_a_mouth()`), which are half a block long. So no tree is planted on one, on any day. A
+## street running up the screen is long enough for both.
+static func _kept_for_what_shuts_a_side_street(map: CityMap) -> Dictionary:
+	var kept := {}
+	if map.tutorial_ground() == null:
+		return kept
+	for key in map.tutorial_ground().marked_streets():
+		var street := map.street_network().by_key(key)
+		if street == null or not street.horizontal:
+			continue
+		var tiles := street.tile_rect()
+		for lane in street.section().curb_lanes():
+			for x: int in [tiles.get_center().x - 1, tiles.get_center().x]:
+				kept[Vector2i(x, tiles.position.y + lane)] = true
+	return kept
+
+## One kerb of one run, planted end to end. No pit is dug on a tile of `bare`. The `along` coordinate walks each block's own street
 ## tiles inside the mouth margin and simply skips the junctions between them, so the spacing is
 ## measured over the run and a junction never carries a pit.
 static func _plant_side(lattice: StreetLattice, run: Run, offset: int, rng: RandomNumberGenerator,
-		door_tile: Vector2i) -> Array[Fixture]:
+		door_tile: Vector2i, bare: Dictionary) -> Array[Fixture]:
 	var street := lattice.streets(not run.horizontal)
 	var crossing := lattice.cross_streets(not run.horizontal)
 	var cross_tile := street.start_of(run.index) + offset
@@ -289,7 +308,7 @@ static func _plant_side(lattice: StreetLattice, run: Run, offset: int, rng: Rand
 					else Vector2i(cross_tile, along_tile)
 			if _chebyshev(tile, door_tile) <= 1:
 				continue
-			if rng.randf() >= STREET_TREE_PLANT_CHANCE:
+			if rng.randf() >= STREET_TREE_PLANT_CHANCE or bare.has(tile):
 				continue
 			var along_world := lattice.grid().axis(not run.horizontal).middle_of(along_tile)
 			if last_along > -INF and absf(along_world - last_along) < spacing:
