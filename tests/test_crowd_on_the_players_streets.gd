@@ -741,7 +741,7 @@ const STANDS := 1.0
 
 ## **A morning's crowd walks and drives for a minute and everybody stays where they belong**: nobody is in a wall, no
 ## walker is on a road outside a crosswalk, no part of a car is off the road, and whoever stands has a reason: a car is
-## at the line before a junction or behind another car, and a walker has none, with no door and no event on the map.
+## at the line before a junction or behind another car, or waits a moment for the lane its half turn lands in, and a walker has none, with no door and no event on the map.
 ## Asked on the player's streets and on ones of 32px tiles (`Lattices.square_tiles()`), where a car's body is not: one
 ## put down with its middle on the road can stand with its nose over a precinct's paving there.
 func _test_a_crowd_goes_about_for_a_minute(t: TestRunner) -> void:
@@ -775,7 +775,7 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 			if headed.get(agent, agent.travelling_vertically()) != agent.travelling_vertically():
 				turned[agent] = true
 			headed[agent] = agent.travelling_vertically()
-			if stood[agent] > STANDS and not (_has_to_wait(crowd, agent) if agent.is_car() else _is_at_a_red_light(curbs, agent)):
+			if stood[agent] > STANDS and not (_has_to_wait(crowd, agent) or _waits_for_the_lane_back(crowd, lattice, agent, stood[agent]) if agent.is_car() else _is_at_a_red_light(curbs, agent)):
 				idle.append("%s at %s" % ["a car" if agent.is_car() else "a walker", at])
 			if frame % 5 != 0:
 				continue
@@ -797,6 +797,31 @@ func _is_at_a_red_light(curbs: CurbPlaces, walker: CrowdAgent) -> bool:
 		return false
 	var ahead := curbs.distance_to_the_curb(walker.position.x, walker.lane().direction())
 	return ahead > -WaitAtTheCurb.PUSHED_OVER and ahead < curbs.reach() and curbs.is_red(walker.lane().corridor_index())
+
+## Whether a car that has stood for `seconds` waits for the lane its half turn in the street lands in: another car is in the
+## road that turn keeps free there (`CarTurn.landing()`, `CarTurn.room_behind_landing()`), or has booked it for a turn of
+## its own. It has then not stood longer than a car takes to drive its own gap clear at the pace of a turn, and a tenth of
+## a second to come to its stand: one that stands on after that has no reason to.
+func _waits_for_the_lane_back(crowd: Crowd, lattice: StreetLattice, car: CrowdAgent, seconds: float) -> bool:
+	var gap := TheCar.least_gap(car.heading())
+	if car.is_turning() or seconds > gap / Tuning.CAR_TURN_SPEED + 0.1:
+		return false
+	var lane := car.lane()
+	var back := CrowdLanes.road_lane(lane.street(), -lane.direction())
+	var turn := CarTurn.about_face(lattice, lane.is_vertical(), lane.direction(), lane.corridor_index(), lane.lane_index(),
+			lane.position_across(), lane.position_along(), back, Vector2i(-1, -1), TheCar.footprint())
+	var key := LaneMover.make_lane_key(lane.is_vertical(), lane.corridor_index(), back, -lane.direction())
+	for other in crowd.agents():
+		if not other.is_car() or other == car:
+			continue
+		var there := INF
+		if other.is_turning() and other.turn_lane_key() == key:
+			there = other.turn_landing()
+		elif other.lane_key() == key:
+			there = other.queue_position()
+		if there < turn.landing() + gap and there > turn.landing() - turn.room_behind_landing() - gap:
+			return true
+	return false
 
 ## Whether a car that stands is at the line before a junction or has another car a gap ahead of it in its lane. A car
 ## on the arc of a turn has neither: it is past the line, and a car standing there is in the way of whoever it turns

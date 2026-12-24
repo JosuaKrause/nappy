@@ -526,6 +526,10 @@ meter, none of which a data-level test can see:
   separates nobody: it ploughs a wedge of pedestrians down the pavement in front of her, all of
   them permanently in contact and permanently loud.
 - **A contact startles once, not once per frame.** `CrowdAgent.touching` is the hysteresis.
+- **Whoever is bumped walks back to their own line.** The sidestep lasts a couple of seconds, and
+  then they steer back and go on their way, in the crowd as much as a figure of an event. The going
+  back is what gives the people agency: somebody who stays where she pushed them looks as if they
+  had no will of their own (inbox #2740 in amber-marten).
 - **The separation is positional and the deflection is not.** Resolving position means two
   bodies can never end up inside each other however fast she is going; the velocity kick on
   top is what makes a crowd somewhere you get pushed around. It is applied with
@@ -736,12 +740,15 @@ The rules, and they are separable:
   steps out. A car too fast to hold at the line drives on at its pace.
 - **Where a light decides, standing at the curb is no wish to cross**, at the side street's crosswalk of that corner as well
   as the main road's: her light tells her when. Walking to the road and being on it are.
-- **Where her stroller, turned to the road, is out over the curb in a car's way, that lane waits for as long as she stands
-  there**, over the main road from her green on. She looks like somebody about to cross.
-- **A crowd car goes by somebody who stands along the very edge of the curb, and touches her nowhere** (`LaneBerth`). On its
+- **Where her stroller, turned to the road, is out over the curb of a crosswalk in a car's way, that lane waits for as long as she
+  stands there**, over the main road from her green on. She looks like somebody about to cross.
+- **A crowd car goes by somebody who stands along the very edge of the curb, the stroller along it, and touches her nowhere**
+  (`LaneBerth`). On its
   lane's line its side is under 10px from the curb, so it keeps over toward the middle inside its own lane, by up to 7.6px on a
   street running up the screen and 8.1 on one running across, only while it drives, and goes past at its crawl. It does so
-  anywhere along the curb, for her and for no walker of the crowd. An event's car does not: it waits for her within about a px of
+  anywhere along the curb, for her and for no walker of the crowd. **Away from a crosswalk it does not wait for a stroller held
+  out over the road**: as far over as its lane lets it be, it passes over the stroller's front by about 2px on a street running up
+  and 3 on one running across. An event's car does not: it waits for her within about a px of
   the edge for as long as she stands.
 - **The approach is shaped by `CAR_ZEBRA_APPROACH_BRAKE`, not by `CAR_BRAKE`.** The gentle rate
   is what makes the easing begin as the crossing comes into sight; `CAR_BRAKE` stays in reserve
@@ -809,7 +816,7 @@ crossing car that stopped in the box behind it would be what the turning car is 
 
 **A half turn keeps more of the lane free than a quarter turn.** The gap leaves the nose of the car behind a landing
 the least gap of a queue less half its length from it: 58px on a street running across and 42 on one running up. A half
-turn's body sweeps back past its landing further than that, about 75px and 45, so the lane keeps the difference free as well
+turn's body sweeps back past its landing further than that, about 75px and 45 in a junction and 76 and 63 in the street, so the lane keeps the difference free as well
 (`CarTurn.room_behind_landing()`), for the follower's headway and for the landing the car books. The booking asks the
 whole stretch (`CarStrategy._has_room_to_land()`): the gap at the landing, which a car ahead of it too near refuses, and
 the gap at the landing less that room, which a car behind it refuses.
@@ -831,18 +838,19 @@ stops with precisely the arc's own length in front of it finds its own turn refu
 
 Three places a turn can happen, in order of preference: the arm the car picked, the other arm, an
 about-face in the middle of the junction box, and — only when a barrier leaves it no junction to
-reach — an about-face in the street. **No turn takes any part of a car over a kerb, that one included**: from its lane's
-line its corners would come up to 6.8px past both kerbs of a street running up the screen, so it comes over toward the
-middle of the road before it (`CarTurn.over_in_the_street()`: 10px there, a px over the yellow line, and hardly more than 1 on a
-street running across), turns on the tighter circle round the middle, lands as far over and steers back to its lane as it
-drives on. What shuts the road can come up so close before a car that it has no road left to come over in; it stands then
-until that goes, or until nobody sees it go. Every hard blocker is refused too, so a car turning round in a dead end never
-touches what it stopped for.
+reach — an about-face in the street. **No turn takes any part of a car over a kerb, that one included**: on the circle from
+lane to lane its corners would come up to 6.8px past both kerbs of a street running up the screen, so there it steers over
+gently first, turns on the widest circle round the middle of the road that keeps it between them, and straightens out
+as gently into the other lane. That takes 63px of road before its middle on a street running up and 76 on one across, and it is
+what the car leaves itself when it stops. A junction whose other arms are shut is turned round in the same way. Every hard blocker is
+refused too, so a car turning round in a dead end never touches what it stopped for. **And no car is put down, in the morning or
+as it comes in, where a road shut close before it leaves it no such room** (`CarStrategy.can_go_on_from_here()`), while there is another place.
 
 **It never turns round into her.** The turn brings a car's corners to the very kerb, and somebody who stands at the edge
 reaches out over it with her stroller. So a car does not begin one while she stands where it would come within 3px of her
 however she turns her stroller, about 25px behind the kerb, or walks there (`CarStrategy._would_turn_into_her()`): it stands
-short of it for as long as she does, with its queue behind it. And one already on its arc stands before she and it meet.
+short of it for as long as she does, with its queue behind it. And one already on its arc stands before she and it meet, and
+does not set off again while she touches it.
 
 **And a car that finds no arc this frame waits, because most of the reasons an arc is refused go
 away on their own.** The lane a half turn lands in is the other side of the car's own carriageway
@@ -1271,7 +1279,7 @@ queue that leaves it no room past the box (docs/CITY.md, "Junctions"). A junctio
 recycle refuse a car a spot inside one, because a car cannot turn round against a barrier and one
 stopped nose-on holds the queue behind it. A car a seal goes up around while it is already standing
 there stands exactly where it caught it — no step, no steering, no turn — until it is recycled out,
-at the first frame it is further from the camera than `OUT_OF_SIGHT`: the field's own edge is off
+at the first frame it is further from the camera than `OUT_OF_SIGHT` and half its length: the field's own edge is off
 camera by hundreds of pixels, and this is one of the two recycles that have to check, the
 third below being the other. **A car can be caught
 one scale below a pocket** — on a stub of carriageway too short to turn round in, between a

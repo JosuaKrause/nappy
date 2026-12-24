@@ -221,10 +221,10 @@ func _test_a_car_speeding_up_toward_a_turn_short_of_her_is_silent(t: TestRunner)
 
 ## **A car that would turn round and come back at her does not set off**: with a turn round whose arc begins 10px in
 ## front of its centre, and her 60px behind its centre on the line of the lane its turn lands it in, it stands for as
-## long as she is there, on all three roads. Its way to her is round its arc and back down the other lane, which its
-## line, ahead of it, never meets.
+## long as she is there, on the game's two roads, 96 and 128 px. Its way to her is round its arc and back down the other lane,
+## which its line, ahead of it, never meets. A road of 64 px has no half turn a car stays on the road in.
 func _test_a_car_turning_round_back_at_her_does_not_set_off(t: TestRunner) -> void:
-	for road: Array in roads_pulled_off_on():
+	for road: Array in [[Lattices.the_players_streets(), false], [Lattices.the_players_streets(), true]]:
 		var lattice: StreetLattice = road[0]
 		var vertical: bool = road[1]
 		var street := lattice.streets(vertical)
