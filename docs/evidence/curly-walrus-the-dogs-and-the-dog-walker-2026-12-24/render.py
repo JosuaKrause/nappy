@@ -10,7 +10,8 @@ picture that is there already is not rendered again without `--again`. `--stills
 and `--large DIR` keeps every picture eight times as large as well, which the game never shows.
 
 The dogs are the same on both sides, so their western pictures are the eastern ones mirrored; `--check-mirror` prints how far a
-mirrored picture is from the true one. The man holds the leash in his right hand and is rendered in all eight ways.
+mirrored picture is from the true one. `--check-pace` renders nothing and prints how far a standing paw or shoe moves over the
+map in each gait and way when the game shows the picture the ground covered asks for. The man holds the leash in his right hand and is rendered in all eight ways.
 """
 
 import argparse
@@ -87,9 +88,13 @@ def main():
     parser.add_argument("--again", action="store_true", help="render what is there already too")
     parser.add_argument("--no-shadows", action="store_true", help="the pictures alone")
     parser.add_argument("--check-mirror", action="store_true", help="compare the mirrored western pictures instead")
+    parser.add_argument("--check-pace", action="store_true", help="measure how far a standing foot slides instead")
     options = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
     raw = options.out.resolve() / "raw"
     studio = shapes.Studio(CANVAS, ANCHOR)
+    if options.check_pace:
+        check_pace()
+        return
     if options.check_mirror:
         check_mirror(studio, raw)
         return
@@ -134,6 +139,51 @@ def main():
                 told["cycle"] = round(man.CYCLE, 3)
             (raw / f"{family}_{pose}.json").write_text(json.dumps(told) + "\n")
             print(f"done: {family} {pose}", flush=True)
+
+
+def check_pace():
+    """Walks each figure two cycles over the map in steps of a sixth of a pixel, in the picture the game would show, and says
+    how far from where it came down a standing foot is seen at most."""
+    for family, poses in POSES.items():
+        for pose, (count, _shadows) in poses.items():
+            gait = pose if family != "man" else "walks"
+            if (family == "man" and pose != "walks") or (family != "man" and gait not in dog.GAITS):
+                continue
+            pictures = [standing(family, gait, n / count) for n in range(count)]
+            for way in ("east", "south-east", "south", "north"):
+                cycle = (man.CYCLE if family == "man" else dog.cycle_of(family, gait)) * shapes.ground_share(way)
+                goes = np.array(shapes.seen_at((1.0, 0.0, 0.0), way))
+                goes /= np.linalg.norm(goes)
+                worst, down = 0.0, {}
+                for sixth in range(int(2 * cycle * 6)):
+                    covered = sixth / 6.0
+                    told = pictures[int(covered / cycle * count) % count]
+                    for foot in ("R", "L", *dog.LEGS):
+                        if foot not in told:
+                            down.pop(foot, None)
+                            continue
+                        spot = np.array(shapes.seen_at(told[foot], way)) + goes * covered
+                        worst = max(worst, float(np.linalg.norm(spot - down.setdefault(foot, spot))))
+                print(f"pace: {family} {gait} {way}: a cycle covers {cycle:.1f} px, a standing foot strays {worst:.2f} px at most", flush=True)
+
+
+def standing(family, gait, at):
+    """Where each foot that stands is in the model, by its name."""
+    if family != "man":
+        b = dog.BREEDS[family]
+        told = dog.GAITS[gait]
+        pose = dog.moving(family, gait, at)
+        return {leg: (x, dog.LEGS[leg][1] * b["stand"] * pose["narrow"], 0.0) for leg, (x, z, _slant) in pose["paws"].items() if (at - told["down"][leg]) % 1.0 <= told["stands"]}
+    moves, _hand = man.bones("walks", at)
+    made = {}
+    for foot, start in (("R", 0.0), ("L", 0.5)):
+        phase = 8.0 * ((at + start) % 1.0)
+        if shapes.walker.stands(phase):
+            # The end of the sole that is on the ground, less its place along a flat sole, so that a shoe that rolls has one spot.
+            end = shapes.walker.HEEL if shapes.walker.told("sole", phase) > 0.0 else shapes.walker.BALL
+            at_ground = moves[f"foot.{foot}"] @ man.Vector((end, 0.0, 0.0))
+            made[foot] = (at_ground.x - end, at_ground.y, 0.0)
+    return made
 
 
 def check_mirror(studio, raw):

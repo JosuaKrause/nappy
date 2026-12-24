@@ -212,12 +212,12 @@ def still(breed, name, at=0.0):
         up["spread"] = 1.0
         pose = between(low, up, ease(at))
     elif name == "alert":
-        # Stiff on four straight legs, leaning at her, the head high, the ears up, the hair on its back up, the teeth bared.
+        # It warns: stiff legs, the shoulders and the head low and pointed at her, the hair on its back up, the teeth bared.
         (gx, gz), (px, pz) = pose["girdle"], pose["pelvis"]
-        pose["girdle"], pose["pelvis"] = (gx + 0.03 * high, gz + 0.015 * high), (px + 0.02 * high, pz + 0.01 * high)
+        pose["girdle"], pose["pelvis"] = (gx + 0.01 * high, gz - 0.07 * high), (px - 0.02 * high, pz + 0.005 * high)
         pose["paws"]["fr"] = (pose["paws"]["fr"][0] + 0.09 * high, 0.0, -4.0)
         pose["paws"]["hl"] = (pose["paws"]["hl"][0] - 0.09 * high, 0.0, 16.0)
-        pose.update(neck=34.0 + 1.5 * breath, head=-10.0, jaw=11.0 + 5.0 * breath, bared=1.0, hackles=1.0, ears=-6.0, tail=76.0, curl=2.0, wag=5.0 * breath)
+        pose.update(neck=-9.0 + 2.0 * breath, head=2.0, jaw=17.0 + 6.0 * breath, bared=1.3, hackles=1.0, ears=24.0, tail=76.0, curl=2.0, wag=5.0 * breath)
     elif name == "turns":
         # It comes round on the spot toward its left, the head first, `at` of one shift of its feet.
         pose["yaw"], pose["bend"] = 34.0, 22.0
@@ -313,9 +313,10 @@ class Dog:
             for one, reach, size in ((spine[0] - lies * 0.16 * high + v(0.0, 0.0, 0.42 * chest), 0.12, 0.74), (spine[2] + lies * 0.12 * high + v(0.0, 0.0, 0.32 * b["loin"]), 0.1, 0.62)):
                 body.add(one, size * chest, one - lies * reach * high, size * chest, b["patches"], 1.0, first=0.8)
         if pose["hackles"]:
-            for t in np.linspace(0.0, 1.0, 9):
-                at = spine[0] * (1 - t) + spine[2] * t + v(0, 0, (1 - t) * chest + t * b["loin"] + pose["arch"] * 0.8 * math.sin(math.pi * t) - 0.15)
-                body.add(at, 0.42, at + v(-0.75, 0, 0.95) * (1.0 - 0.45 * t), 0.16, b["back"])
+            rough = self.shape("hackles", BODY, blend=0.45)  # stiff on the neck and the shoulders, and gone by the loins
+            for tuft, t in enumerate(np.linspace(-0.2, 0.62, 7)):
+                at = spine[0] * (1 - t) + spine[2] * t + v(0, 0, (1 - t) * chest + t * b["loin"] + pose["arch"] * 0.8 * math.sin(math.pi * t) + 0.35)
+                rough.add(at, 0.95, at + v(-1.9, 0, 4.2) * (1.0 - 1.1 * max(t, 0.0)) * (1.0 - 0.3 * (tuft % 2)) * pose["hackles"], 0.2, b["back"])
 
         # The neck and the head.
         yaw = pose["yaw"]
@@ -334,7 +335,9 @@ class Dog:
             x, z, slant = told[:3]
             aside = told[3] if len(told) > 3 else 0.0
             foot_wide = b["stand"] * pose["narrow"] * (pose.get("spread", 1.0) if not is_front else 1.0)
-            end = self._bent(v(x, side * foot_wide + aside, z))
+            end = v(x, side * foot_wide + aside, z)
+            if abs(pose["bend"]) > 10.0:  # it comes round; in a gait a paw keeps to its spot whatever the back does
+                end = self._bent(end)
             long = (WRIST if is_front else HOCK) * high
             lean = math.radians(slant)
             ankle = end + v(math.sin(lean), 0.0, math.cos(lean)) * long + v(0, side * 0.06 * high * (1 - pose["narrow"]), 0.02 * high)
@@ -367,7 +370,7 @@ class Dog:
             lower.add(heel - toe * 0.15 * bone, 0.92 * bone, heel + toe * 1.2 * bone, 0.78 * bone, sock, 1.1)
             self.reached[leg] = float(end[2])
 
-        self._tail(spine[2], TAIL if front or back or self.view.endswith("diagonal") else BODY, back)
+        self._tail(spine[2], TAIL if front or self.view.endswith("diagonal") else BODY, back)
 
     def _tone(self, leg, far):
         from shapes import walker
@@ -400,7 +403,8 @@ class Dog:
         spots = [at + ring * (math.cos(a) * side * 0.93 + math.sin(a) * up) for a in np.linspace(0, math.tau, 15)]
         for one, other in zip(spots, spots[1:], strict=False):
             band.add(one, 0.52, other, 0.52, b["collar"])
-        self.collar = at + ring * 1.15 * up
+        # The walked one's leash goes up to a hand; the loose one's hangs from its right side.
+        self.collar = at + ring * (1.15 * up if self.breed == "walked" else 0.75 * side - 0.72 * up)
 
     def _head(self, at, yaw, HEAD, EAR, front, back):
         b, pose = self.b, self.pose
@@ -417,7 +421,7 @@ class Dog:
         head.add(middle - fore * 0.25 * skull, 0.98 * skull, middle + fore * 0.3 * skull, 0.88 * skull, face, 0.95)
         stop = middle + fore * 0.75 * skull - up * 0.3 * skull
         tip = middle + fore * (0.35 * skull + long) - up * 0.42 * skull
-        head.add(stop, 0.62 * skull, tip, 0.92 * snout, b["mask"], 0.95, None, None, (face, 0.35) if not blaze else None)
+        head.add(stop, 0.62 * skull, tip, 0.92 * snout, b["mask"], 0.95, None, None, (face, 0.35 if self.breed == "charging" else 0.8) if not blaze else None)
         if blaze:
             for t in np.linspace(0.0, 1.0, 5):
                 turned = math.radians(mix(28.0, 100.0, t))
@@ -443,7 +447,7 @@ class Dog:
                 for side in (-1.0, 1.0):
                     line = tip - up * 0.78 * snout + left * side * 0.74 * snout
                     for t in (0.02, 0.24, 0.46):
-                        fang = 1.05 if t == 0.02 else 0.6
+                        fang = (1.05 if t == 0.02 else 0.6) * max(1.0, pose["bared"])
                         spot = line - fore * long * t
                         teeth.add(spot, 0.4 * snout / 1.4, spot - up * fang * snout * 0.75, 0.16 * snout / 1.4, TEETH)
                     low = root + jaw_way * jaw_long * 0.95 + left * side * 0.5 * snout + up * 0.35 * snout

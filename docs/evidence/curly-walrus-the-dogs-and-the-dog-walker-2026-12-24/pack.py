@@ -28,6 +28,27 @@ def ground_share(way):
     return 1.0 / math.hypot(math.cos(angle), math.sin(angle) / DOWN)
 
 
+def spot(point, way):
+    """Where a point of a figure headed `way` is on the map, from the ground it stands on (`shapes.py`, `seen_at()`)."""
+    angle = -math.radians(WAYS.index(way) * 45.0)
+    turned = math.atan2(math.sin(angle) / DOWN, math.cos(angle))
+    x, y, z = point
+    ahead = x * math.sin(turned) + y * math.cos(turned)
+    return x * math.cos(turned) - y * math.sin(turned), -(ahead * DOWN + z * math.cos(math.radians(40.0)))
+
+
+# The leash the loose dog drags hangs from the right side of its collar down past the chest and the elbow, and meets the ground
+# beside its hind legs: the two places after the collar, ahead of its middle, to its left and up.
+DRAG = ((2.2, -3.6, 3.4), (-3.4, -3.4, 0.0))
+WEST = {"west": "east", "south-west": "south-east", "north-west": "north-east"}
+
+
+def drag(way):
+    """Those two places on the map; a western picture is an eastern one mirrored, and the leash with it."""
+    side = -1.0 if way in WEST else 1.0
+    return [(round(side * x, 2), round(y, 2)) for x, y in (spot(point, WEST.get(way, way)) for point in DRAG)]
+
+
 def box_of(pictures):
     boxes = [picture.getbbox() for picture in pictures]
     return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
@@ -77,6 +98,8 @@ def main():
             sheet(rows, box, canvas).save(out / f"{family}_{pose}.png", optimize=True)
         everything["pictures"] += flat
         table[family] = {"canvas": canvas, "foot": foot, "poses": poses}
+        if family == "loose":
+            table[family]["drag"] = {way: drag(way) for way in WAYS}
         dark = {pose: [[Image.open(raw / "shadows" / f"{family}_{pose}_{way}_{k:02d}.png").convert("RGBA") for k in range(its["shadows"])] for way in WAYS] for pose, its in poses.items() if "shadows" in its and (raw / "shadows" / f"{family}_{pose}_east_00.png").exists()}
         if dark:
             flat = [picture for rows in dark.values() for row in rows for picture in row]

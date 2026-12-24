@@ -14,6 +14,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 import openvdb
+from mathutils import Vector
 
 sys.dont_write_bytecode = True
 EVIDENCE = Path(__file__).resolve().parent.parent
@@ -76,16 +77,19 @@ class Shape:
         radius = r0 + (r1 - r0) * t
         return np.linalg.norm(off, axis=-1) - radius, t, off[..., 2] / np.maximum(radius, 1e-6)
 
-    def field(self, at):
-        whole = None
+    def field(self, axes):
+        """How far each point of the grid is from the skin, below 0 inside it. A limb is worked out in the box round it alone,
+        since farther off it changes nothing."""
+        whole, k = np.full([len(axis) for axis in axes], 9.0), self.blend
         for limb in self.limbs:
-            far, _t, _up = self._far(at, limb)
-            if whole is None:
-                whole = far
-                continue
-            k = self.blend
-            h = np.clip(0.5 + 0.5 * (whole - far) / k, 0.0, 1.0)
-            whole = whole + (far - whole) * h - k * h * (1.0 - h)
+            start, r0, end, r1, _color, wide, *_rest = limb
+            reach = max(r0, r1) * max(1.0, wide) + k + 1.2
+            low, high = np.minimum(start, end) - reach, np.maximum(start, end) + reach
+            box = tuple(slice(np.searchsorted(axes[i], low[i]), np.searchsorted(axes[i], high[i])) for i in range(3))
+            far, _t, _up = self._far(np.stack(np.meshgrid(*(axes[i][box[i]] for i in range(3)), indexing="ij"), axis=-1), limb)
+            near = whole[box]
+            h = np.clip(0.5 + 0.5 * (near - far) / k, 0.0, 1.0)
+            whole[box] = near + (far - near) * h - k * h * (1.0 - h)
         return whole
 
     def skin(self):
@@ -97,8 +101,7 @@ class Shape:
         fine = min(FINE, max(0.11 if np.max(high - low) < 8.0 else 0.18, 0.4 * min(min(limb[1], limb[3]) for limb in self.limbs)))
         count = np.ceil((high - low) / fine).astype(int) + 1
         axes = [low[i] + fine * np.arange(count[i]) for i in range(3)]
-        at = np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1)
-        field = np.clip(self.field(at), -1.0, 1.0).astype(np.float32)
+        field = np.clip(self.field(axes), -1.0, 1.0).astype(np.float32)
         grid = openvdb.FloatGrid(1.0)
         grid.copyFromArray(field)
         points, _triangles, quads = grid.convertToPolygons(0.0, 0.0)
@@ -187,16 +190,41 @@ class Studio:
             bpy.data.objects.remove(thing)
             bpy.data.meshes.remove(mesh)
 
+    def _frame(self, things):
+        """Has the camera take only the part of the canvas the things are on, in whole pixels of the game, and says which rows
+        and columns of the whole picture, counted from below and from the left, that is."""
+        wide, high = self.canvas
+        ats = np.vstack([np.array([thing.matrix_world @ corner for corner in map(Vector, thing.bound_box)]) for thing in things])
+        x, y = ats[:, 0], ats[:, 1] * walker.DOWN + ats[:, 2] * math.cos(math.radians(walker.PITCH))
+        left, right = math.floor(self.anchor[0] + x.min()) - 2, math.ceil(self.anchor[0] + x.max()) + 2
+        low, top = math.floor(high - self.anchor[1] + y.min()) - 2, math.ceil(high - self.anchor[1] + y.max()) + 2
+        left, right, low, top = max(left, 0), min(right, wide), max(low, 0), min(top, high)
+        render = self.scene.render
+        render.use_border = render.use_crop_to_border = True
+        # Blender cuts a border off to whole pixels of its own, so each edge is given a quarter of one past its place.
+        past = 0.25 / SCALE
+        render.border_min_x, render.border_max_x = (left + past) / wide, min(1.0, (right + past) / wide)
+        render.border_min_y, render.border_max_y = (low + past) / high, min(1.0, (top + past) / high)
+        return slice(low * SCALE, top * SCALE), slice(left * SCALE, right * SCALE)
+
+    def _seen(self, part, scratch):
+        """The picture of the part of the canvas in its place on the whole of it."""
+        cut = walker.rendered(self.scene, scratch)
+        whole = np.zeros((self.canvas[1] * SCALE, self.canvas[0] * SCALE, 4), dtype=np.float32)
+        whole[part] = cut
+        return whole
+
     def picture(self, skins, way, scratch, large=0):
         """The game's picture of the skins headed `way`, and with `large` the same at that many times the size."""
         things = self.lay(skins, heading(way))
+        part = self._frame(things)
         self.scene.cycles.samples, self.scene.cycles.filter_width = 4, 1.5
-        seen = walker.rendered(self.scene, scratch)
+        seen = self._seen(part, scratch)
         for thing in things:
             thing.data.materials[0] = self._mark(thing["group"])
         # One ray a pixel, so that no pixel holds a mixture of two marks.
         self.scene.cycles.samples, self.scene.cycles.filter_width = 1, 0.01
-        marks = walker.rendered(self.scene, scratch)
+        marks = self._seen(part, scratch)
         self.clear(things)
         solid = np.argwhere(marks[..., 3] > 0.5)
         edge = SCALE
@@ -219,8 +247,9 @@ class Studio:
             fall = length * np.maximum(points[:, 2], 0.0)
             flat.append((name, group, True, np.stack([x - fall, y - fall / walker.DOWN, 0.0 * x], axis=1), faces, colors))
         things = self.lay(flat, 0.0)
+        part = self._frame(things)
         self.scene.cycles.samples, self.scene.cycles.filter_width = 1, 0.01
-        covered = (walker.rendered(self.scene, scratch)[..., 3] > 0.5) * 1.0
+        covered = (self._seen(part, scratch)[..., 3] > 0.5) * 1.0
         self.clear(things)
         high, wide = covered.shape[0] // SCALE, covered.shape[1] // SCALE
         blocks = np.rint(covered.reshape(high, SCALE, wide, SCALE).mean(axis=(1, 3)) * 255.0) / 255.0

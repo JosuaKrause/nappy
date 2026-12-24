@@ -14,9 +14,10 @@ const Boot := preload("res://tests/booted_main.gd")
 const SEED := 4242
 const DAY := 1
 const TICKS_A_PICTURE := 3
-## Where she stands, from the middle of the street: along it and across it.
+## Where she stands, from the middle of the street, on one running across and on the two sidewalks of one running up.
 const STAND_ACROSS := Vector2(-52.0, -92.0)
-const STAND_UP := Vector2(46.0, 62.0)
+const STAND_DOWN := Vector2(82.0, 30.0)
+const STAND_UP := Vector2(-130.0, 30.0)
 
 var _city: City
 var _her: Stroller
@@ -51,9 +52,9 @@ func _take(t: TestRunner, scene: String, told: Dictionary) -> void:
 	if middle == Vector2.INF:
 		print("SHOT no such street: ", scene)
 		return
-	var stand := STAND_UP if vertical else STAND_ACROSS
-	if scene == "walk-up":
-		stand.x = -stand.x
+	var stand := STAND_ACROSS
+	if vertical:
+		stand = STAND_UP if scene.ends_with("-up") else STAND_DOWN
 	_her.reset_at(middle + stand, Vector2.UP if vertical else Vector2.RIGHT)
 	await _pass(t, 90)
 	RunCity.crowd(_city).clear()

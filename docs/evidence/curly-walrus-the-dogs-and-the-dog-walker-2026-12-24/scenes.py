@@ -12,15 +12,13 @@ import json
 import math
 from pathlib import Path
 
-from pack import ANCHOR, DOWN, WAYS, ground_share
+from pack import ANCHOR, WAYS, WEST, drag, ground_share
 
 RATE = 20.0  # pictures a second of a clip
-CYCLES = {}
 # How far ahead of the man his dog is, in the model's ground, and how far to his right on the map, so that he never hides it.
 AHEAD = 27.0
 ASIDE = {"east": 4.0, "south-east": 5.0, "south": 9.0, "south-west": 4.0, "west": 4.0, "north-west": 9.0, "north": 14.0, "north-east": 9.0}
 LEASH, SLACK = "6e2f2c", "2d5c88"
-WEST = {"west": "east", "south-west": "south-east", "north-west": "north-east"}
 
 
 def way_of(way):
@@ -63,6 +61,19 @@ class Stage:
         return self.told[family, pose]["cycle"] * ground_share(way)
 
 
+    def gait(self, family, pose, way, covered):
+        """Which picture of a gait the ground covered has come to, and how many pixels ago that picture's own moment was: a
+        figure drawn there, as the game draws the city's people (`off_his_ground()`), keeps a standing foot where it is."""
+        cycle, count = self.cycle(family, pose, way), self.told[family, pose]["pictures"]
+        n = covered / cycle * count
+        return int(n) % count, (n - int(n)) * cycle / count
+
+
+def behind(at, way, back):
+    x, y = way_of(way)
+    return [at[0] - x * back, at[1] - y * back]
+
+
 # Whose shadow a pose without one of its own has.
 SHADED = {("walked", "walk_bark"): ("walk", 16), ("walked", "looks"): ("stands", 1), ("walked", "barks"): ("stands", 1), ("walked", "turn_left"): ("stands", 1), ("walked", "turn_right"): ("stands", 1),
           ("loose", "gallop_bark"): ("gallop", 12), ("loose", "looks"): ("stands", 1), ("loose", "barks"): ("stands", 1),
@@ -91,10 +102,11 @@ def man_and_dog(stage, way, at, covered, bark=False, standing=None):
     dx, dy = beside_him(way)
     dog_at = [at[0] + dx, at[1] + dy]
     if standing is None:
-        n = covered / stage.cycle("man", "walks", way) % 1.0
-        hand = stage.figure("man", "walks", n * 32, way, at)
+        his, back = stage.gait("man", "walks", way, covered)
+        hand = stage.figure("man", "walks", his, way, behind(at, way, back))
         pose = "walk_bark" if bark else "walk"
-        collar = stage.figure("walked", pose, (0.13 + covered / stage.cycle("walked", "walk", way)) % 1.0 * 32, way, dog_at)
+        its, back = stage.gait("walked", pose, way, covered + 2.5)
+        collar = stage.figure("walked", pose, its, way, behind(dog_at, way, back))
     else:
         pose, n, his = standing
         hand = stage.figure("man", his, n * stage.told["man", his]["pictures"], way, at)
@@ -103,19 +115,63 @@ def man_and_dog(stage, way, at, covered, bark=False, standing=None):
     stage.line(sagging(hand, collar, slack), LEASH, 0.5 * (at[1] + dog_at[1]))
 
 
-def trailing(stage, way, at, collar, covered):
-    """The leash nobody holds: from the collar down to the ground, and after the dog in the waves its running leaves."""
+class Dragged:
+    """The end of a leash nobody holds, a chain of short links on the ground: each is pulled along by the one before it once
+    that is a link away, so it lies where it was dropped until it is pulled, and follows the dog round a corner late."""
+
+    LINKS, LINK = 13, 2.0
+
+    def __init__(self, way, first):
+        x, y = way_of(way)
+        share = ground_share(way)
+        self.at = [[first[0] - x * k * self.LINK * share - y * 1.6 * math.sin(k * 0.9), first[1] - y * k * self.LINK * share + x * 1.6 * math.sin(k * 0.9)] for k in range(self.LINKS)]
+
+    def pulled(self, to):
+        """The chain after its first link was taken to `to`, in steps of at most a pixel."""
+        steps = max(1, math.ceil(math.dist(self.at[0], to)))
+        start = self.at[0]
+        for n in range(1, steps + 1):
+            self.at[0] = [start[k] + (to[k] - start[k]) * n / steps for k in (0, 1)]
+            for one, other in zip(self.at, self.at[1:], strict=False):
+                far = math.dist(one, other)
+                if far > self.LINK:
+                    other[0], other[1] = (one[k] + (other[k] - one[k]) * self.LINK / far for k in (0, 1))
+        return self.at
+
+
+def trailing(stage, way, at, collar, dragged, covered):
+    """The leash of the loose dog: from its collar past the chest and beside the legs to the ground, and along it behind."""
+    beside, ground = ([at[k] + place[k] for k in (0, 1)] for place in drag(way))
+    # Each bound swings the hanging part, and so the end on the ground snakes.
     x, y = way_of(way)
-    share = ground_share(way)
-    points = [list(collar)]
-    for k in range(13):
-        back = 1.0 + 2.1 * k
-        wave = 1.7 * math.sin((covered - back) * 0.33) * min(1.0, k / 3.0)
-        points.append([at[0] - x * back * share - y * (wave + 2.0), at[1] - y * back * share + x * (wave + 2.0) * (DOWN if abs(x) > 0.5 else 1.0)])
-    ex, ey = points[-1]
-    points += [[ex - x * 1.6 + 2.4 * math.cos(a), ey - y * 1.6 + 1.7 * math.sin(a)] for a in (k * math.tau / 8.0 for k in range(9))]
-    stage.line(points[1:], SLACK, at[1], ground=True)
-    stage.line(points[:2], SLACK, at[1] - 0.2)
+    swing = 2.0 * math.sin(math.tau * covered / stage.cycle("loose", "gallop", way))
+    lies = [list(place) for place in dragged.pulled([ground[0] - y * swing, ground[1] + x * swing])]
+    (ex, ey), (bx, by) = lies[-1], lies[-3]
+    long = max(math.hypot(ex - bx, ey - by), 0.1)
+    ux, uy = (ex - bx) / long, (ey - by) / long
+    loop = [[ex + ux * 2.4 * (1.0 - math.cos(a)) - uy * 1.5 * math.sin(a), ey + uy * 2.4 * (1.0 - math.cos(a)) + ux * 1.5 * math.sin(a)] for a in (k * math.tau / 10.0 for k in range(11))]
+    hangs = curved(collar, beside, lies[0])
+    whole = rounded(hangs + lies[1:])
+    # What hangs is before the dog, what lies is on the ground under it.
+    cut = 4 * len(hangs) - 6
+    stage.line(whole[cut - 1 :] + loop, SLACK, at[1], ground=True)
+    stage.line(whole[: cut + 1], SLACK, at[1] + 0.2)
+
+
+def rounded(points):
+    """The same line with its corners cut off, twice over."""
+    for _ in range(2):
+        cut = [points[0]]
+        for one, other in zip(points, points[1:], strict=False):
+            cut += [[one[k] * (1.0 - t) + other[k] * t for k in (0, 1)] for t in (0.25, 0.75)]
+        points = [*cut, points[-1]]
+    return points
+
+
+def curved(one, over, other):
+    """A bend from one point to another by way of a third."""
+    pull = [2.0 * over[k] - 0.5 * (one[k] + other[k]) for k in (0, 1)]
+    return [[(1 - t) ** 2 * one[k] + 2 * t * (1 - t) * pull[k] + t * t * other[k] for k in (0, 1)] for t in (n / 8.0 for n in range(9))]
 
 
 def barks(second, every, lasts=0.2):
@@ -137,13 +193,14 @@ def walks_by(stage, way, start, seconds):
 
 def runs_loose(stage, way, start, seconds):
     x, y = way_of(way)
+    dragged = Dragged(way, [start[k] + drag(way)[1][k] for k in (0, 1)])
     for n in range(round(seconds * RATE)):
         covered = 132.0 * n / RATE
         stage.frame()
         at = [start[0] + x * covered, start[1] + y * covered]
         pose = "gallop_bark" if barks(n / RATE - 0.4, 2.2, 0.15) and n > 7 else "gallop"
         collar = stage.figure("loose", pose, covered / stage.cycle("loose", "gallop", way) % 1.0 * 24, way, at)
-        trailing(stage, way, at, collar, covered)
+        trailing(stage, way, at, collar, dragged, covered)
 
 
 def charges(stage, start, stop):
@@ -198,17 +255,17 @@ def waits(stage, way, at, seconds):
             man_and_dog(stage, way, at, 0.0, standing=("looks", t / 0.8 % 1.0, "stands"))
 
 
-UPPER, LOWER = -78.0, 78.0
+UPPER, LANE = -78.0, -64.0  # beside the houses, and the lane along the curb
 SCENES = {
     "all": lambda stage: everybody(stage),
-    "walk-east": lambda stage: walks_by(stage, "east", (-96.0, UPPER), 4.0),
-    "walk-west": lambda stage: walks_by(stage, "west", (96.0, UPPER), 4.0),
-    "walk-down": lambda stage: walks_by(stage, "south", (-100.0, -70.0), 4.0),
-    "walk-up": lambda stage: walks_by(stage, "north", (100.0, 80.0), 4.0),
-    "stands": lambda stage: waits(stage, "west", [44.0, UPPER], 4.8),
-    "loose-west": lambda stage: runs_loose(stage, "west", (190.0, UPPER + 6.0), 2.6),
-    "loose-down": lambda stage: runs_loose(stage, "south", (-100.0, -130.0), 1.9),
-    "charge": lambda stage: charges(stage, (110.0, UPPER + 6.0), -12.0),
+    "walk-east": lambda stage: walks_by(stage, "east", (8.0, UPPER), 4.0),
+    "walk-west": lambda stage: walks_by(stage, "west", (166.0, UPPER), 4.0),
+    "walk-down": lambda stage: walks_by(stage, "south", (122.0, -50.0), 4.0),
+    "walk-up": lambda stage: walks_by(stage, "north", (-100.0, 100.0), 4.0),
+    "stands": lambda stage: waits(stage, "west", [74.0, UPPER], 6.0),
+    "loose-west": lambda stage: runs_loose(stage, "west", (280.0, LANE), 3.0),
+    "loose-down": lambda stage: runs_loose(stage, "south", (122.0, -170.0), 2.4),
+    "charge": lambda stage: charges(stage, (172.0, LANE), 22.0),
 }
 
 
@@ -218,7 +275,7 @@ def everybody(stage):
     man_and_dog(stage, "west", [36.0, UPPER], 0.0)
     at = [86.0, UPPER + 8.0]
     collar = stage.figure("loose", "gallop", 10, "west", at)
-    trailing(stage, "west", at, collar, 20.0)
+    trailing(stage, "west", at, collar, Dragged("west", [at[k] + drag("west")[1][k] for k in (0, 1)]), 20.0)
     stage.figure("charging", "alert", 0, "west", [146.0, UPPER + 4.0])
 
 
