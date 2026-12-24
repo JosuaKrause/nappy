@@ -21,13 +21,16 @@ sys.path.insert(0, str(HERE))
 
 import pieces  # noqa: E402, F401  (sets where the others are found)
 import bench  # noqa: E402
+import front  # noqa: E402
 import tree  # noqa: E402
+import water  # noqa: E402
+import works  # noqa: E402
 from pieces import C, Rendered, S, Scene, save, thing_picture  # noqa: E402
 
-THINGS = tree.THINGS
+THINGS = tree.THINGS | works.THINGS | front.THINGS
 # How far below the middle of the street each is sorted among whoever walks: at the lower wall on a street running across, which it
 # fills, and at its own front on one running up.
-SORTED = {"fallen_tree_up": 30.0}
+SORTED = {"old_tree_across": 0.0, "small_tree": 0.0, "fallen_tree_up": 30.0, "barrier_up_near": 8.0, "barrier_up_far": 8.0}
 
 
 def solid(scene):
@@ -59,8 +62,9 @@ def main():
     parser.add_argument("--only", nargs="*", help="these pictures alone")
     parser.add_argument("--samples", type=int, default=24, help="rays of light to a fine pixel")
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
+    parser.add_argument("--pictures", nargs="*", type=int, help="of a thing that moves these pictures alone")
     options = parser.parse_args(argv)
-    unknown = set(options.only or ()) - {*THINGS}
+    unknown = set(options.only or ()) - {*THINGS, *water.MOVING}
     if unknown:
         parser.error(f"no such thing: {', '.join(sorted(unknown))}")
     Rendered.CARD = options.card
@@ -82,9 +86,39 @@ def main():
         xs, ys = zip(*low, strict=True)
         table[name] = {"foot": [int(v) for v in at], "shadow": [int(v) for v in foot],
                        "covers": [round(v, 1) for v in (min(xs), -max(ys) * S, max(xs), -min(ys) * S)],
-                       "high": round(max(p[2] for p in points) * C, 1), "sort": SORTED.get(name, 118.0 if name.endswith("_across") else 24.0)}  # fmt: skip
+                       "high": round(max(p[2] for p in points) * C, 1), "sort": SORTED.get(name, 118.0 if "_across" in name else 24.0)}  # fmt: skip
         listed.write_text(json.dumps(table, indent=1) + "\n")
         print("made", name, table[name], flush=True)
+    for name, build in water.MOVING.items():
+        if options.only and name not in options.only:
+            continue
+        table[name] = moving(name, build, out, options)
+        listed.write_text(json.dumps(table, indent=1) + "\n")
+        print("made", name, table[name], flush=True)
+
+
+def moving(name, build, out, options):
+    """The pictures of a thing that moves, `NAME_00.png` and on, all on one canvas, and `NAME.png`, the first of them. Its shadow is the
+    first one's."""
+    scenes = []
+    for n in range(water.LOOP):
+        scene = Scene()
+        build(scene, n / water.LOOP)
+        scenes.append(scene)
+    sides = [bench.bounds(scene) for scene in scenes]
+    west, low = (int(min(b[k] for b in sides)) - 3 for k in (0, 2))
+    canvas = (int(max(b[1] for b in sides)) + 3 - west, int(max(b[3] for b in sides)) + 3 - low)
+    for n in options.pictures if options.pictures else range(water.LOOP):
+        small, _fine, at, _north = thing_picture(scenes[n], out / "scratch", options.samples, (west, low, canvas))
+        save(small, out / f"{name}_{n:02d}.png")
+        if n == 0:
+            save(small, out / f"{name}.png")
+        print("made", name, n, flush=True)
+    dry = Scene()
+    dry.lines, dry.parts = scenes[0].lines, {key: part for key, part in scenes[0].parts.items() if max(p[2] for p in part[0]) > 1.0}
+    shade, foot = shadow_picture(dry, out / "scratch")
+    save(shade, out / f"{name}_shadow.png")
+    return {"foot": [int(v) for v in at], "shadow": [int(v) for v in foot], "pictures": water.LOOP, "sort": 118.0 if name.endswith("_across") else 24.0}
 
 
 if __name__ == "__main__":

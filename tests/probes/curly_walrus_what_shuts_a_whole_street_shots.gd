@@ -70,6 +70,8 @@ func run(t: TestRunner) -> void:
 		for id: String in _things:
 			if OS.get_environment("ONLY") in ["", place] and OS.get_environment("THING") in ["", id]:
 				await _take(t, events, id, place)
+	if OS.get_environment("THING") in ["", "old_tree"]:
+		await _take_the_old_tree(t, events)
 	booted.free_all()
 	seat.end()
 	t.check(true, "ran")
@@ -133,6 +135,89 @@ func _take(t: TestRunner, events: EventManager, id: String, place: String) -> vo
 	for one in laid:
 		one.queue_free()
 	await _pass(t, 5)
+
+## The old linden before a front on the upper sidewalk of a street running across: a stretch of two blocks with it standing among
+## the street's small trees, the same on the day it has fallen, and people and her behind it and before it. The small trees stand
+## where the game's drawn ones do. A stretch is taken in pieces, `old_tree-<state>-<number>.png`, and `old_tree.json` says where in
+## the world each has its upper left corner. `SLIDE` moves the old one along its street.
+func _take_the_old_tree(t: TestRunner, events: EventManager) -> void:
+	var trees: Array[Vector2] = []
+	for tree: Node2D in _city._street_trees:
+		trees.append(tree.global_position)
+	var lattice := _city.map().lattice()
+	var rows := lattice.streets(false)
+	var columns := lattice.cross_streets(false)
+	var best := Vector2i(-1, -1)
+	var most := -1
+	var count := StreetNetwork.junction_count()
+	for x in range(1, count.x - 2):
+		for y in range(1, count.y - 1):
+			if not _is_plain(Vector2i(x, y), false) or not _is_plain(Vector2i(x + 1, y), false):
+				continue
+			var ground := Rect2(columns.start_px(x), rows.start_px(y), columns.start_px(x + 2) - columns.start_px(x), rows.width_px())
+			var on_it := trees.filter(func(spot: Vector2) -> bool: return ground.has_point(spot)).size()
+			if on_it > most:
+				most = on_it
+				best = Vector2i(x, y)
+	var west := columns.start_px(best.x)
+	var east := columns.start_px(best.x + 2) + columns.width_px()
+	var over := rows.start_px(best.y) + rows.width_px() * 0.5
+	var middle := Vector2(columns.start_px(best.x + 1) + columns.width_px() + float(OS.get_environment("SLIDE")), over)
+	var foot := middle + Vector2(-45.0, -67.0)
+	print("OLD street %s, %d trees, from %s to %s, its middle %s, the foot %s" % [best, most, west, east, over, foot])
+	var table := {}
+	# The game's own trees stand 128 px apart in a run; this street has only a few, so more of them are set out by that rule.
+	for more: Vector2 in [Vector2(320.0, -59.0), Vector2(576.0, -59.0), Vector2(256.0, 61.0), Vector2(384.0, 61.0), Vector2(512.0, 61.0),
+			Vector2(1072.0, 61.0)]:
+		trees.append(Vector2(west, over) + more)
+	var pieces: Array[Vector2] = []
+	for x: float in [west + 320.0, west + 860.0, east - 320.0]:
+		for y: float in [over - 190.0, over]:
+			pieces.append(Vector2(x, y))
+	var views := {"standing": pieces, "fallen": pieces, "behind": [], "before": []}
+	for state: String in ["behind", "before"]:
+		for n in 6:
+			(views[state] as Array).append(Vector2(foot.x + (8.0 if state == "behind" else 24.0) , over - (104.0 if state == "behind" else 52.0)))
+	for state: String in views:
+		var laid: Array[Sprite2D] = []
+		for n in (views[state] as Array).size():
+			var alone := state in ["standing", "fallen"]
+			_her.reset_at(views[state][n], Vector2.RIGHT)
+			_her.visible = not alone
+			await _pass(t, 30 if alone else 420 if n == 0 else 70)
+			for other: EventInstance in events.instances().duplicate():
+				events.retire(other)
+			for tree in _city.props():
+				tree.visible = false
+			for agent: Node in t.get_tree().root.find_children("*", "CrowdAgent", true, false):
+				(agent as CanvasItem).visible = not alone and agent.get("_kind") == CrowdAgent.Kind.WALKER
+			if laid.is_empty():
+				for spot in trees:
+					if absf(spot.y - over) > 130.0 or spot.x < west - 300.0 or spot.x > east + 300.0 or absf(spot.x - foot.x) < 100.0 and spot.y < over:
+						continue
+					if state == "fallen" and spot.y > over and spot.x > foot.x and spot.x < foot.x + 170.0:
+						continue
+					var bed := Sprite2D.new()
+					_show(bed, "art/illustrated/park-things/pit.png")
+					bed.position = spot
+					_her.get_parent().add_child(bed)
+					DrawLayer.draw_on(bed, DrawLayer.Layer.SHADOWS)
+					laid.append(bed)
+					laid.append_array(_lay("small_tree", spot))
+				if state == "fallen":
+					laid.append_array(_lay("fallen_tree_down_across", middle))
+				else:
+					laid.append_array(_lay("old_tree_across", foot))
+			await _pass(t, 5)
+			var named := "old_tree-%s-%d" % [state, n]
+			var corner := _her.get_viewport().get_canvas_transform().affine_inverse() * Vector2.ZERO
+			table[named] = [corner.x, corner.y, foot.x, foot.y, west, east]
+			await _save(t, named)
+		for one in laid:
+			one.queue_free()
+		await _pass(t, 5)
+	_her.visible = true
+	FileAccess.open(_shots + "/old_tree.json", FileAccess.WRITE).store_string(JSON.stringify(table))
 
 ## Lays the shadow and the parts of a picture, each part sorted where `sort` says, in px below the middle of the street.
 func _lay(named: String, ground: Vector2) -> Array[Sprite2D]:

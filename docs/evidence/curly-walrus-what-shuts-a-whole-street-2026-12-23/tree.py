@@ -11,8 +11,9 @@ from dataclasses import dataclass
 from street import (
     ACROSS_CURB, ACROSS_WALL, EARTH, EARTH_DARK, EARTH_LIGHT, S, SLAB, SLAB_DARK, SLAB_LIGHT, UP_CURB, UP_WALL, beam, blend, crumbs, on_the_street_across, on_the_street_up, rock, slab, turned,
 )  # fmt: skip
+from pieces import C as COS
 from pieces import flat
-from trees import BARK, BARK_DARK, BARK_LIGHT, IRON, IRON_LIGHT, LINDEN, clump, shaded, tuft
+from trees import BARK, BARK_DARK, BARK_LIGHT, IRON, IRON_LIGHT, LINDEN, clump, heads, leaves, limbs, shaded, street_linden, trunk, tuft
 
 ROOT, ROOT_LIGHT, WOOD, WOOD_LIGHT = "8a6a4c", "a5835f", "d2ad78", "e6c995"
 PLATE = 31.0  # half as wide as the plate of roots
@@ -32,6 +33,8 @@ class Lie:
 
 
 UP = Lie((-88.0, -14.0), math.radians(10.0), 86.0, 233.0, 54.0)
+# From the upper sidewalk toward the lower one, its roots before the house it stood at.
+DOWN = Lie((-44.0, 92.0), math.radians(-71.0), 112.0, 292.0, 58.0)
 ACROSS = Lie((-52.0, -94.0), math.radians(64.0), 128.0, 310.0, 58.0)
 
 
@@ -299,13 +302,63 @@ def across_an_across_street(scene):
     fallen(scene, lie, 560)
 
 
-def fallen(scene, lie, leaves):
-    fallen_leaves(scene, lie, leaves)
+def down_an_across_street(scene):
+    """On a street running across: its roots on the upper sidewalk, its crown on the lower one and on under the roof."""
+    lie = DOWN
+    box = (-80.0, -10.0, 100.0, 164.0)
+    flat(scene, box)
+    torn_ground(scene, on_the_street_across, box, (
+        (-91, 158, 16, 16, 0.1, 0.55, 0.2), (-90, 121, 15, 17, -0.1, 0.8, 0.0), (0, 157, 15, 16, -0.15, 0.6, math.pi), (1, 120, 14, 16, 0.12, 0.8, math.pi * 1.04),
+        (-62, 172, 15, 11, 0.05, 0.75, -math.pi / 2), (-28, 173, 15, 11, -0.08, 0.65, -math.pi / 2), (-86, 88, 12, 12, 0.3, 0.45, 0.6), (-4, 88, 12, 12, -0.3, 0.45, 2.6),
+    ))  # fmt: skip
+    grate(scene, (-88.0, 74.0, 6.0), 0.3, 0.8, 0.9)
+    fallen(scene, lie, 560)
+
+
+OLD_PIT = (21.0, 28.0)  # half of it across the picture and up it: the ground the roots tear open
+
+
+def standing(scene, lie, seed=21):
+    """The same tree on the days before: its trunk, its height and its crown those of the one that lies there."""
+    a, b = OLD_PIT
+    flat(scene, (-a, a, -b, b))
+    chance = random.Random(6)
+    scene.thing(0, 1)
+    scene.box((-a, -b, -3.0), (a, b, -1.4), EARTH_DARK)
+    for _ in range(90):
+        x, y = chance.uniform(-a + 2, a - 2), chance.uniform(-b + 2, b - 2)
+        scene.ball((x, y, -1.3), (1.2, 1.2, 0.6), chance.choice((EARTH, EARTH_DARK, "5a493c")), around=7, down=5)
+    for x0, x1, y0, y1 in ((-a, a, -b, -b + 2.4), (-a, a, b - 2.4, b), (-a, -a + 1.7, -b, b), (a - 1.7, a, -b, b)):
+        scene.thing(1.2, 1)
+        scene.box((x0, y0, -3.0), (x1, y1, 0.35), "9d917e", 0.25)
+    for side in (-1, 1):  # the grate, in two halves, open round the trunk
+        for k in range(17):
+            y = -24.8 + 3.1 * k
+            near = math.sqrt(max(0.0, 169.0 - y * y))
+            if near < a - 4:
+                scene.thing(1, 1)
+                scene.box((side * near, y - 0.7, -0.6), (side * (a - 2.4), y + 0.7, 0.4), IRON_LIGHT, 0.15)
+    chance = random.Random(seed)
+    trunk(scene, lie.fork + 4, 7.6, 5.4, (BARK, BARK_LIGHT, BARK_DARK), seed=13, flare=1.9)
+    span, tips = lie.long - lie.fork, []
+    for share, wide, count, large in ((0.10, 0.60, 6, 0.27), (0.24, 0.78, 8, 0.27), (0.44, 0.76, 8, 0.28), (0.64, 0.60, 6, 0.28), (0.82, 0.34, 4, 0.28), (0.95, 0.0, 1, 0.25)):
+        for k in range(count):
+            w = math.tau * (k + 0.5 * (len(tips) % 2)) / count + chance.uniform(-0.2, 0.2)
+            tips.append((lie.wide * wide * math.cos(w), lie.wide * wide * 0.8 * math.sin(w), lie.fork + span * share, lie.wide * large * chance.uniform(0.9, 1.1)))
+    row = lie.fork * COS
+    made = heads(chance, tips, (lie.wide, row, lie.long * COS), (4, 6))
+    limbs(scene, (0, 0, lie.fork - 2), made, 13, 3.9, BARK)
+    leaves(scene, chance, made, LINDEN, 2.3)
+
+
+def fallen(scene, lie, count):
+    fallen_leaves(scene, lie, count)
     bole(scene, lie)
     boughs(scene, lie)
     plate(scene, lie)
 
 
-THINGS = {"fallen_tree_up": across_an_up_street, "fallen_tree_across": across_an_across_street}
+THINGS = {"fallen_tree_down_across": down_an_across_street, "old_tree_across": lambda scene: standing(scene, DOWN),
+          "small_tree": street_linden, "fallen_tree_up": across_an_up_street, "fallen_tree_across": across_an_across_street}
 assert UP.foot[0] < -UP_CURB < UP_WALL and -ACROSS_WALL < ACROSS.foot[1] < -ACROSS_CURB
 assert S < 1
