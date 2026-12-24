@@ -64,8 +64,7 @@ func _gather() -> void:
 	_at.clear()
 	for car in _cars:
 		_put(car, car.turning_in() if car.turning_in().x >= 0 else car.junction_ahead())
-		# One that has just left a junction has its tail over the crosswalk still.
-		var held := car.junction_occupied()
+		var held := CarOverALine.left_behind(car)
 		if held.x >= 0 and held != car.junction_ahead():
 			_put(car, held)
 

@@ -10,6 +10,7 @@ const BESIDE := 10.0
 const ROOM := 14.0
 const SWINGS_OUT := 6.0
 const HAIR := 2.0
+const NO_JUNCTION := Vector2i(-1, -1)
 
 var _car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 
@@ -58,6 +59,21 @@ func look(car: CrowdAgent, way: WalkOver) -> bool:
 	_across = lands.x if up else lands.y
 	_half_strip += SWINGS_OUT
 	return true
+
+## The junction whose crosswalk its tail may stand on still though its middle is out of it, (-1, -1) for none.
+static func left_behind(car: CrowdAgent) -> Vector2i:
+	var held := car.junction_occupied()
+	if held.x >= 0:
+		return held
+	var lane := car.lane()
+	if lane.is_in_the_arc():
+		return NO_JUNCTION
+	var crossing := lane.crossing_street()
+	var along := lane.position_along()
+	var last := GiveWay.box_index(crossing, along, -lane.direction())
+	if (along - GiveWay.box_near_edge(crossing, last, -lane.direction())) * lane.direction() > car.nose() + ROOM:
+		return NO_JUNCTION
+	return GiveWay.junction_at(last, lane.corridor_index(), lane.is_vertical())
 
 ## A half turn swings the car over his line where that is no further off than the arc comes: from the first lane to the other one,
 ## and back over it at the end.

@@ -50,7 +50,7 @@ func ask(car: CrowdAgent) -> void:
 	var turning := car.turning_in()
 	var junction := turning if turning.x >= 0 else car.junction_ahead()
 	_ask_at(car, junction)
-	var behind := car.junction_occupied()
+	var behind := CarOverALine.left_behind(car)
 	if behind.x >= 0 and behind != junction:
 		_ask_at(car, behind)
 
@@ -66,7 +66,7 @@ func _ask_at(car: CrowdAgent, junction: Vector2i) -> void:
 	if not _on_it.has(junction):
 		return
 	var before := car.distance_to_junction()
-	if before > Tuning.CAR_JUNCTION_SIGHT:
+	if car.junction_ahead() == junction and before > Tuning.CAR_JUNCTION_SIGHT:
 		return
 	var can_wait := not car.lane().is_in_the_arc() and before >= CarStrategy.braking_distance(car.speed()) and car.junction_ahead() == junction
 	for way: WalkOver in _on_it[junction]:
