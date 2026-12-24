@@ -15,7 +15,7 @@ extends RefCounted
 ## own (`tests/fake_city_fronts.gd`) where it needs to see what was asked.
 
 ## How wide and how deep the ground before a way in is, in px: a door with its steps.
-const _DOORWAY := Vector2(36.0, 24.0)
+const _DOORWAY := Vector2(48.0, 24.0)
 
 ## Every building the city built, fixed for the run: the city's own list, not a copy.
 var _buildings: Array[Building] = []

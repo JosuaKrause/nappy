@@ -1428,7 +1428,7 @@ func ways_in() -> Array[float]:
 	if _is_a_yard:
 		return found
 	if _power_station:
-		found.append(position.x + _way_in_local_x(0.0))
+		found.append(position.x + _cell(_station_door_col, 0).x + TILE * CityMap.POWER_STATION_DOOR_TILES * 0.5)
 		return found
 	if _is_her_building:
 		found.append((_door_span.x + _door_span.y) * 0.5)

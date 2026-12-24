@@ -24,12 +24,16 @@ func run(t: TestRunner) -> void:
 				out[placed] = true
 			slowest = maxf(slowest, (Time.get_ticks_usec() - started) / 1000.0)
 			print("TOOK rolls %.1f, putting out %.1f ms" % [(rolled - started) / 1000.0, (Time.get_ticks_usec() - rolled) / 1000.0])
+			var longest := 0
 			for plan in drawn:
+				var asked := Time.get_ticks_usec()
 				var moved := sacks.make_way_for(plan)
+				longest = maxi(longest, Time.get_ticks_usec() - asked)
 				for gone: GarbageSacks.Placed in moved:
 					out.erase(gone)
 					if moved[gone] != null:
 						out[moved[gone]] = true
+			print("WAY %d rows put down, the longest %.2f ms" % [drawn.size(), longest / 1000.0])
 			var all := drawn.duplicate()
 			all.append_array(the_day.standing())
 			told["sites"] += sites.size()
