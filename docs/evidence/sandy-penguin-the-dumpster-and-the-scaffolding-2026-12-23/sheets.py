@@ -80,16 +80,16 @@ DIGGING = {"across-upper": (740, 262, 920, 422), "up-from-above": (556, 446, 736
 
 
 def clip(shots, out, named, boxes, times, quality):
-    """A clip of 50 ms a picture on both kinds of street, `times` as large as on the screen."""
+    """A clip of 50 ms a picture in some places beside each other, `times` as large as on the screen."""
     frames = []
-    for n in range(len(list(shots.glob("construction-across-upper-0*.png")))):
+    for n in range(len(list(shots.glob(f"construction-{next(iter(boxes))}-0*.png")))):
         parts = []
         for place, box in boxes.items():
             part = Image.open(shots / f"construction-{place}-{n:04d}.png").convert("RGB").crop(box)
             parts.append(part.resize((part.width * times, part.height * times), Image.Resampling.NEAREST))
-        sheet = Image.new("RGB", (sum(p.width for p in parts) + 10, parts[0].height), PAGE)
-        sheet.paste(parts[0], (0, 0))
-        sheet.paste(parts[1], (parts[0].width + 10, 0))
+        sheet = Image.new("RGB", (len(parts) * (parts[0].width + 10) - 10, parts[0].height), PAGE)
+        for k, part in enumerate(parts):
+            sheet.paste(part, (k * (part.width + 10), 0))
         frames.append(sheet)
     if frames:
         path = out / named
@@ -151,8 +151,9 @@ def main():
     words = {"new": "nobody there", "crew": "two at work"}
     before_and_now(options.shots, "construction", options.out, ("new", "crew"), words, "without-and-with-crew")
     lower(options.shots, options.out)
-    clip(options.shots, options.out, "dug-up-sidewalk-at-work.webp", AT_WORK, 1, 50)
-    clip(options.shots, options.out, "digging-close.webp", DIGGING, 3, 40)
+    clip(options.shots, options.out, "dug-up-sidewalk-crew-digging.webp", AT_WORK, 1, 50)
+    for place, words in (("across-upper", "street-across"), ("up-from-above", "street-up")):
+        clip(options.shots, options.out, f"digging-close-{words}.webp", {place: DIGGING[place]}, 3, 55)
     rounds(options.pictures, options.out / "crew")
 
 
