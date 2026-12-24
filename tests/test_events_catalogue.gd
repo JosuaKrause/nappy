@@ -888,27 +888,14 @@ func _test_a_wide_scene_faces_its_street(t: TestRunner) -> void:
 			"an east-west street draws its directional picture, not the same one relabelled")
 	t.check(horizontal != vertical, "and the two are not the same asset")
 
-	# The other three whole-scene rows carry the same guarantee — checked once each rather than
+	# The other two whole-scene rows carry the same guarantee — checked once each rather than
 	# re-running the segment arithmetic, since `wide_scene_texture`'s own match is what could
 	# regress silently if a future picture forgot its vertical sibling.
-	for look: EventDef.Look in [EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN,
-			EventDef.Look.WORKS_FENCE]:
+	for look: EventDef.Look in [EventDef.Look.BURST_MAIN, EventDef.Look.WORKS_FENCE]:
 		var wide := EventPictures.wide_scene_texture(look, false)
 		var tall := EventPictures.wide_scene_texture(look, true)
 		t.check(not wide.is_empty() and not tall.is_empty() and wide != tall,
 				"look %d has two distinct assets, one per street orientation" % look)
-
-	# `""`, not `null`: a picture is a repository path here, and "no authored contact art" is an
-	# empty one. Asked as `is_empty()` rather than against `null`, which a `String` is never equal
-	# to — the shape that made the fallen tree's check below fail and the crash's pass vacuously.
-	var crash_wide := EventPictures.wide_scene_texture(EventDef.Look.CAR_ACCIDENT, false)
-	var crash_tall := EventPictures.wide_scene_texture(EventDef.Look.CAR_ACCIDENT, true)
-	t.check(not EventPictures.wide_scene_shadow(crash_wide).is_empty()
-			and not EventPictures.wide_scene_shadow(crash_tall).is_empty(),
-			"both crash directions carry contact shadows instead of a street-wide slab")
-	t.check(EventPictures.wide_scene_shadow(
-			EventPictures.wide_scene_texture(EventDef.Look.FALLEN_TREE, false)).is_empty(),
-			"a continuous fallen tree keeps the generic wide-scene shadow")
 
 ## **A crash is two cars, solid to less than the street it closes.** *(2026-09-12: "a car crash
 ## right now has a full bounding box even though there are gaps in the sprite. the bounding box

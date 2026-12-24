@@ -2,11 +2,11 @@
 
 **Step 4 of the order.**
 
-**What the player gets:** the fallen tree, the crashed cars, the burst water main, the fence round works, the fallen house front, and the barrier and sign with what lies behind them (roadworks, a fallen wall, a crane) are each rendered from a model.
+**What the player gets:** the fallen tree, the burst water main, the fence round works, the fallen house front, and the barrier and sign with what lies behind them (roadworks, a fallen wall, a crane) are each rendered from a model.
 
-**Modelled, and putting them into the game is what is left:** the fallen tree, the fallen house front, and the barrier and sign of a shut street with the roadworks and the fallen wall behind them (pull request #2762); the crash with its people, the fence round works and the crane (pull request #2765); the burst water main (pull request #2770).
+**Modelled, and putting them into the game is what is left:** the fallen tree, the fallen house front, and the barrier and sign of a shut street with the roadworks and the fallen wall behind them (pull request #2762); the fence round works and the crane (pull request #2765); the burst water main (pull request #2770).
 
-**Planned in other entries:** the crash goes into the game by the entry sunny-trout and step K of the entry golden-pelican, which hold the burnt-out cars too. The works fence is in the plan of the entry sandy-penguin (section 3.8), and the crane in its kit. Those are built there. The barricade of the last days is listed with the escape, which shows it too.
+**Planned in other entries:** the works fence is in the plan of the entry sandy-penguin (section 3.8), and the crane in its kit. Those are built there. The barricade of the last days is listed with the escape, which shows it too.
 
 **What the player said of them,** direct quotes from `docs/playtests/2026-12-24-spry-hedgehog.md`, in the order said:
 - Of the barricades of a shut street in a zigzag: "why the zig zag?" (inbox #2763 in spry-hedgehog), and of three rows: "A, straight but put the sign behind the barrier. sign angle is okay" (inbox #2763 in spry-hedgehog).
@@ -23,7 +23,7 @@
 - Water main B, still bursting, goes into the game; A is dropped. Its second pass is the entry freckled-otter.
 - A wall that fell outward leaves no brick on the roof of its house.
 
-**They have said nothing yet** of the fallen front and wall with no brick on their broken roofs, or of what pull request #2765 shows: the crash at real size on the wide streets, the fence and the crane.
+**They have said nothing yet** of the fallen front and wall with no brick on their broken roofs, or of what pull request #2765 shows: the fence and the crane.
 
 **For putting them into the game**, read off the pictures, in pixels along the street; a body across the street is 48 today. The README of each evidence folder has the rest.
 - **Barrier:** the row is 11 on a street running up and 17 on one running across, with the sign 24 and 43, the sign on the shut side on both.
@@ -32,7 +32,6 @@
 - **The bricks** are red, so on a street running up, where the broken house's front is seen, the heap takes the color of its house, one render per brick color; until then only a red house carries it (the orchestrating session's pick).
 - **Burst main:** the water reaches from house wall to house wall, 240 on a street running across (the last 16 under the roof) and 288 on one running up. The broken ground is -58 to 56 along a street running across and -43 to 46 along one running up, from the middle of the street. The body with the water one cannot see through is a proposal of pull request #2770, -58 to 95 and -85 to 46, the cones past it.
 - **Tree:** its body follows the roots, the trunk and the crown, 244 at a slant. The standing one needs a pit of 42 by 36 and room for a crown 118 wide away from a door.
-- **Crash:** the cars' ground is 46 up and 71 across; both sidewalks stay open.
 - **Works fence:** 93 up and 144 across.
 - **Crane:** 241 along the street, wall to wall, between the barriers.
 

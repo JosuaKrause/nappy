@@ -1992,7 +1992,7 @@ table above are silent, `CRASH` included — the two cars it leaves in the road 
 crash right now has a full bounding box even though there are gaps in the sprite. the bounding box
 should only be the crashed cars but it should emanate an excitement field that prevents the player
 from walking past it".)* That row is a `SealPlanner` scene rather than a `RoadClosure` — see
-"Sealing the tree" — and it is now solid only where its two cars are, so the debris and the
+"Sealing the tree" — and it is solid only where its two cars are and under whoever stands there, so the
 pavements either side of them are ground she can walk. What closes them is
 `EventCatalogue.CAR_ACCIDENT_INTENSITY`, a field over the scene's own band that costs more than half the
 meter to squeeze past. **It is still not a third thing to sum**: a seal is a catalogue row, so it

@@ -3,7 +3,6 @@
 **What it is:** a body for each of these, who are walked through:
 - **The parks' people and their children**: one who stands as solid ground, one who walks as the crowd's walkers. A bench has its body, so who sits needs none of their own.
 - **Day 12's officers and those they lead out of the park** (`src/resistance/park_cordon.gd`): they walk, so they are bumped into. Their walks are timed against the park's closing, so a step aside may not make one late, and nobody may be left without a way past them.
-- **The two onlookers of the crash** (`car_accident`), one on each sidewalk: they stand, so they are solid, as two more of the row's pieces. A body there must leave her a lane, since the crash is squeezed past on day 2. The open pull request #2342 draws that crash with people round it; whichever comes second takes the other's places.
 
 Everybody else outside the parks has one: whoever walks in the events is bumped into through `Bump` and `EventBump`, and whoever stands is solid with its row (the record plush-badger has the list).
 

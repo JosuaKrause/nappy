@@ -1332,7 +1332,11 @@ func _blocked_at(instance: EventInstance, offset: float) -> bool:
 	for piece in instance.standing_pieces():
 		var delta := piece.center() - instance.global_position
 		var along: float = delta.y if vertical else delta.x
-		if absf(offset - along) < piece.ground_shape().reach() + Tuning.PLAYER_BODY_RADIUS:
+		var shape := piece.ground_shape()
+		var half := shape.reach()
+		if shape.is_rect():
+			half = shape.rect_half_extents().y if vertical else shape.rect_half_extents().x
+		if absf(offset - along) < half + Tuning.PLAYER_BODY_RADIUS:
 			return true
 	return false
 

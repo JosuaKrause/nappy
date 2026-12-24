@@ -43,7 +43,8 @@ func _cast() -> void:
 	var scene := _scene()
 	_shadow.cast_picture_more(scene.shadow(), -scene.middle_of_the_shadow())
 	for one in scene.people():
-		_shadow.cast_picture_more(one.shadow(_now()), -one.middle_of_the_shadow())
+		if one.has_shadows():
+			_shadow.cast_picture_more(one.shadow(_now()), -one.middle_of_the_shadow())
 
 func _draw_the_cars(canvas: CanvasItem, origin: Vector2) -> void:
 	_lay(canvas, _scene().picture(), origin - _scene().middle())

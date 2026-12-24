@@ -430,8 +430,8 @@ func _test_a_live_crash_registers_a_collision_shape_per_car(t: TestRunner) -> vo
 		t.add_child(instance)
 		instance.set_process(false)
 		var bodies := DebugLayers.collision_nodes_under(instance)
-		t.check(bodies.size() == 2,
-				"on a %s street the crash registers one collision shape per car (%d)"
+		t.check(bodies.size() == crash.body().pieces().size() + crash.body().people_beside().size(),
+				"on a %s street the crash registers one collision shape per car and one per person (%d)"
 				% ["east-west" if vertical else "north-south", bodies.size()])
 		instance.free()
 	atlas.release(EventPictures.ATLAS_GROUP)

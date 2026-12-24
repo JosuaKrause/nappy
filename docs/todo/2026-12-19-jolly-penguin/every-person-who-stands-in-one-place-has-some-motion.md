@@ -4,11 +4,10 @@ The ask is in the entry's `README.md`. Everything here is read from the code and
 
 ## Who stands still today
 
-"Stands" means stands, sits, plays, waits or works in one place. Where a kind moves only while it walks (the gait, driven by the ground it covers), it is in the table by what it does when it stops. The table has 21 kinds: **3 move while they stand, 18 do not.** The numbers are the ones the steps below use. 1 to 3, the people of the parks, and 26, whoever of the crowd stands, move (`tools/decisions.sh jolly-penguin`) and are not in it, and neither is 25, the worker at the repair van of each of its three crews (the records silver-alpaca and quiet-bunny-quiet-penguin).
+"Stands" means stands, sits, plays, waits or works in one place. Where a kind moves only while it walks (the gait, driven by the ground it covers), it is in the table by what it does when it stops. The table has 20 kinds: **3 move while they stand, 17 do not.** The numbers are the ones the steps below use. 1 to 3, the people of the parks, and 26, whoever of the crowd stands, move (`tools/decisions.sh jolly-penguin`) and are not in it, and neither are 4, the two who look on at the car crash (the record sunny-trout), and 25, the worker at the repair van of each of its three crews (the records silver-alpaca and quiet-bunny-quiet-penguin).
 
 | # | Who | Drawn by, from what | What moves today | |
 |---|---|---|---|---|
-| 4 | The two onlookers of the car accident (`car_accident`, one on each sidewalk) | `EventDef.Look.CAR_ACCIDENT`, `car_accident.svg` and `car_accident_vertical.svg`, the onlookers inside the picture, their contact shadows in `car_accident_shadow.svg` | nothing: the only second picture is the smoke's; `docs/GRAPHICS.md` says the seal's "glass, bumper, coolant and onlookers remain still" | none |
 | 5 | Café sitters (`cafe_tables`) | `RankLook`, `cafe_sitter_*` with a static layer and a moving layer, a second picture `_motion_1_b` | a lean, two pictures, period 3.4 s (`SITTER_IDLE_PERIOD`); one clock and one offset per café, so the sitters of one café lean in step | **moves** |
 | 6 | The street musician (`busker`) | `FigureLook`, `busker_*` split into static and moving layers | the strumming arm, two pictures, period 0.5 s (`BUSKER_STRUM_PERIOD`) | **moves** |
 | 7 | Poster crew pasting, seen from behind | `FigureLook`, `poster_crew_back_*` split layers | the brush arm, period 0.8 s (`POSTER_CREW_PASTE_PERIOD`) | **moves** |
@@ -75,13 +74,12 @@ So the design counts redraws. Measured on a desktop computer, a view with 18 of 
 
 First the kinds with no motion at all that she sees most. A kind does not wait for the player's yes to its clip before the next is built, since the player wants to see everything planned in the game (inbox #2451 in bouncy-finch; the filer's reading of it for this item); they judge each kind in the game.
 
-1. **The accident's onlookers** (4), who stand on the seal the player meets from day 6. They are what is left of this step: whoever of the crowd stands moves already, those who wait at a red light included. The onlookers are inside the accident's picture, so they need to be drawn apart from it first.
-2. **The guards** (17, 19, 20): at huts and roadblocks, and the robber in his alley, with the rule above: a breath only, and nothing that reads as the raised hand.
-3. **The animals** (21, 22, 23): sitting squirrels, the crouched cat and the waiting dog, a breath only.
-4. **The one that stands baked into a picture** (24): the food cart's vendor, which needs the picture split and so a new render.
-5. **The rest of the people** (8, 9, 10, 11, 12, 13, 14, 15, 16): the poster crew from the other views, the man who shouts, the neighbor, the dog walker stopped, the chatting mother, the leaf blower, the protesters and the gunmen's bodies.
-6. **The three that move already** (5, 6, 7) are made not to move in step (the café's sitters one by one) and take the blink and breath where the picture has room.
-7. **The four people of the parks walk out as themselves: walks rendered from their models.** On day 12 a grown-up who gets up leaves as the crowd's walker, in their own coat but with the walker's dark hair, so a gray-haired person turns dark-haired in her view; the children leave as themselves. It needs a walk of each of the four, eight frames and a stand from the five views the crowd's walker is drawn in (or the eight, unmirrored), rendered from the modelled pedestrian as their poses at rest are: the coat can be one for all four, tinted by the game, and the hands, legs and head are each person's own. `ParkLeaver` (`src/resistance/park_leaver.gd`) then draws them as it draws a child on foot. The walker's long shadows can serve if the bodies stay the walker's. What the pictures add to the crowd's page is measured first, since it is held for the whole run.
+1. **The guards** (17, 19, 20): at huts and roadblocks, and the robber in his alley, with the rule above: a breath only, and nothing that reads as the raised hand.
+2. **The animals** (21, 22, 23): sitting squirrels, the crouched cat and the waiting dog, a breath only.
+3. **The one that stands baked into a picture** (24): the food cart's vendor, which needs the picture split and so a new render.
+4. **The rest of the people** (8, 9, 10, 11, 12, 13, 14, 15, 16): the poster crew from the other views, the man who shouts, the neighbor, the dog walker stopped, the chatting mother, the leaf blower, the protesters and the gunmen's bodies.
+5. **The three that move already** (5, 6, 7) are made not to move in step (the café's sitters one by one) and take the blink and breath where the picture has room.
+6. **The four people of the parks walk out as themselves: walks rendered from their models.** On day 12 a grown-up who gets up leaves as the crowd's walker, in their own coat but with the walker's dark hair, so a gray-haired person turns dark-haired in her view; the children leave as themselves. It needs a walk of each of the four, eight frames and a stand from the five views the crowd's walker is drawn in (or the eight, unmirrored), rendered from the modelled pedestrian as their poses at rest are: the coat can be one for all four, tinted by the game, and the hands, legs and head are each person's own. `ParkLeaver` (`src/resistance/park_leaver.gd`) then draws them as it draws a child on foot. The walker's long shadows can serve if the bodies stay the walker's. What the pictures add to the crowd's page is measured first, since it is held for the whole run.
 
 ## What the filer was unsure of
 
