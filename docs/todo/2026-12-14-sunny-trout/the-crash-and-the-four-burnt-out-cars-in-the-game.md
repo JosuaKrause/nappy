@@ -1,6 +1,6 @@
 # The crash with its people and the four burnt-out cars are in the game
 
-**Waits on:** the first item, the two drivers drawn and the player's yes to them.
+**Waits on:** the first item, the two drivers drawn. No yes is waited for (inbox #2785 in velvet-sparrow).
 
 **What the player gets:** the crashed cars nose to nose, with their two drivers, and the burnt-out cars as four different wrecks, in the game where today's drawings of them are, so that a street shut by a crash or by a burnt-out car is drawn from the same models as the cars that drive in it.
 
