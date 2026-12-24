@@ -48,3 +48,15 @@ The cloud does not only go up on ways that go on, so the old line stays.
 Rejected: a second sweep of the whole city from its parks with the shown way left out, as the game's measure of
 shut. It agrees with the street test on every open street, calls a sealed street she can leave by another arm open,
 and costs a second sweep at dawn.
+
+## What the player asked of it
+
+- "the "this doesn't look right" message comes up on valid paths. on valid paths (during the tutorial) the message should be a bit different. doesn't look right implies that it's wrong to go that way but really in this case it's just not going the way that was shown at the beginning" (mossy-lark). Met: A way that goes on says the new line. `test_hint_words`, `test_hint_watchers`, `test_way_to_route`.
+- "not so sure about "...the park must be on the left/right" how would she know this? wouldn't "this is blocked, let me try a different way"" (speckled-pelican). Met: Neither line names a direction or a place; the shut street's line keeps "a different way".
+- "the thought bubbles during the tutorial are confusing. if I go the wrong way it shows me the zebra crossing instead of the turn around." (mossy-hare). Met: Unchanged: the turn-around arrow, as in the evidence picture.
+- "the barrier / wrong way bubble should have a reversing arrow *in the direction* the player should return to." (jolly-llama). Met: Unchanged: in the evidence picture it points back toward the shown way.
+- "it basically tells the player they are going the wrong way even though they are still on the correct path." (of the blockade's bubble, speckled-elk). Met: Nothing goes up earlier or anywhere new; `test_wrong_way_on_the_walk` holds that the shown walk asks nothing.
+- "if a bubble shows when the player is doing the right thing we potentially tell them to correct in the wrong direction" (dappled-hawk). Met: The moment is unchanged; a good way is no longer called wrong.
+- "the thoughts don't read as thoughts. they read like a conversation." (dappled-otter). Met: First person, to herself.
+- "use text *only* as verbalization of the thoughts" (striped-hare). Met: The line is her thought and explains no cue.
+- "for *every possible* thought bubble think about what it would teach the player and how it would do that." (velvet-kestrel). Met: The wrong way's lesson in `docs/EVENTS.md` is updated: leaving the shown way is no fault where the way goes on.
