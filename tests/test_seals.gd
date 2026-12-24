@@ -279,15 +279,19 @@ func _has_row(bodies: Array[EventPlan], row_id: String) -> bool:
 ## Whether a body of `bodies`, with her own beside it, covers a tile of `tiles`.
 func _covers(map: CityMap, bodies: Array[EventPlan], tiles: Dictionary) -> bool:
 	for body in bodies:
+		var ground := _model_ground(map, body)
 		for tile: Vector2i in tiles:
-			if _keeps_her_off(map, body, map.tile_to_world(tile)):
+			if _keeps_her_off(body, ground, map.tile_to_world(tile)):
 				return true
 	return false
 
-## Whether `body` as it stands on its street keeps her middle off `point`: with her own body beside its rectangle, for one
-## that is solid on the ground its model covers, and beside its blocking radius for every other.
-func _keeps_her_off(map: CityMap, body: EventPlan, point: Vector2) -> bool:
-	var ground := BodyStance.of_plan(map, body).parked_ground()
+## The rectangle `body` is solid on where it is one that stands on the ground its model covers; no area for every other.
+func _model_ground(map: CityMap, body: EventPlan) -> Rect2:
+	return BodyStance.of_plan(map, body).parked_ground() if body.stands_on_its_ground() else Rect2()
+
+## Whether `body`, solid on `ground` (`_model_ground()`), keeps her middle off `point`: with her own body beside that
+## rectangle, and beside its blocking radius for a body with none.
+func _keeps_her_off(body: EventPlan, ground: Rect2, point: Vector2) -> bool:
 	if ground.has_area():
 		return point.distance_to(point.clamp(ground.position, ground.end)) <= Tuning.PLAYER_BODY_RADIUS
 	return point.distance_to(body.body_at()) <= body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS
@@ -359,24 +363,26 @@ func _end_tiles_covered_by(map: CityMap, body: EventPlan, ends: Dictionary) -> A
 	var reach := body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS
 	var around := int(ceil(reach / Tuning.TILE_SIZE))
 	var at := map.world_to_tile(body.body_at())
+	var ground := _model_ground(map, body)
 	var found: Array[Vector2i] = []
 	for y in range(at.y - around, at.y + around + 1):
 		for x in range(at.x - around, at.x + around + 1):
 			var tile := Vector2i(x, y)
-			if ends.has(tile) and _keeps_her_off(map, body, map.tile_to_world(tile)):
+			if ends.has(tile) and _keeps_her_off(body, ground, map.tile_to_world(tile)):
 				found.append(tile)
 	return found
 
 ## Whether a body of `bodies`, with her own beside it, covers a cell `tree` carries.
 func _reaches_the_walk(map: CityMap, bodies: Array[EventPlan], tree: RouteSource) -> bool:
 	for body in bodies:
+		var ground := _model_ground(map, body)
 		var reach := body.blocking_radius() + Tuning.PLAYER_BODY_RADIUS
 		var around := int(ceil(reach / Tuning.TILE_SIZE))
 		var at := map.world_to_tile(body.body_at())
 		for y in range(at.y - around, at.y + around + 1):
 			for x in range(at.x - around, at.x + around + 1):
 				var tile := Vector2i(x, y)
-				if tree.carries_a_route(tile) and _keeps_her_off(map, body, map.tile_to_world(tile)):
+				if tree.carries_a_route(tile) and _keeps_her_off(body, ground, map.tile_to_world(tile)):
 					return true
 	return false
 
