@@ -35,21 +35,68 @@ priority: now
 
 **Where a step's work is planned in another entry it is built there and not filed twice**: the item names the entry, holds what that entry does not, and is deleted when its step is in the game.
 
-**Items.** Each keeps its step's number. Step 1, what shuts a sidewalk, and step 3, the parked vans and trucks at real size with the repair van's three crews, are in the game, so no item holds them.
+**Items.** One for each model, in its step's order; each carries every sentence the player said of that model, under "What the player said of it", and is read whole before work on the model starts or goes on (inbox #2788 in olive-lemur). In that section only what stands in quotation marks is the player's; the state after it, and what it asks of the model, are the filer's reading. A sentence of theirs that a later one replaced is there only where it explains the later one. Step 1, what shuts a sidewalk, and step 3, the parked vans and trucks at real size with the repair van's three crews, are in the game, so no item holds them.
 
-2. [the-squares-fountain-and-statue.md](the-squares-fountain-and-statue.md)
+- **Step 2:** [the-fountain-in-paved-squares.md](the-fountain-in-paved-squares.md), [the-statue-in-paved-squares.md](the-statue-in-paved-squares.md).
+- **Step 4, what shuts a whole street:** [what-shuts-a-whole-street.md](what-shuts-a-whole-street.md) (the closed road and the crash), [the-fallen-house-front-and-wall.md](the-fallen-house-front-and-wall.md), [the-big-old-tree-that-falls.md](the-big-old-tree-that-falls.md), [the-works-fence.md](the-works-fence.md), [the-crane.md](the-crane.md).
+- **Step 5:** [street-trees-and-the-trees-of-squares.md](street-trees-and-the-trees-of-squares.md).
+- **Step 6:** [the-fire-truck.md](the-fire-truck.md), [the-unmarked-van.md](the-unmarked-van.md), [the-army-truck.md](the-army-truck.md).
+- **Step 7:** [the-dog-walker-and-the-dogs.md](the-dog-walker-and-the-dogs.md).
+- **Step 8:** [garbage-sacks-and-litter.md](garbage-sacks-and-litter.md).
+- **Step 9:** [the-roofs.md](the-roofs.md).
+- **Step 10:** [roadblocks-and-the-checkpoints-hut-and-boom.md](roadblocks-and-the-checkpoints-hut-and-boom.md).
+- **Step 11, the escape:** [the-whole-escape.md](the-whole-escape.md) (what its parts share, and the tunnel and the bridge), [the-escapes-hallways.md](the-escapes-hallways.md), [the-escapes-stairwell.md](the-escapes-stairwell.md), [the-escapes-basement.md](the-escapes-basement.md), [the-escapes-lobby.md](the-escapes-lobby.md), [the-escapes-fire.md](the-escapes-fire.md), [the-escapes-collapsed-houses.md](the-escapes-collapsed-houses.md), [the-escapes-barricade.md](the-escapes-barricade.md), [the-escapes-craters.md](the-escapes-craters.md), [the-gunmen.md](the-gunmen.md).
+- **Step 12, everything else that is still flat:** [the-cat.md](the-cat.md), [the-pigeons.md](the-pigeons.md), [the-squirrels.md](the-squirrels.md), [the-mouse-in-the-alleys.md](the-mouse-in-the-alleys.md), [the-cyclist.md](the-cyclist.md), [the-street-musician.md](the-street-musician.md), [the-poster-crew.md](the-poster-crew.md), [the-protesters.md](the-protesters.md), [the-loudspeaker-masts.md](the-loudspeaker-masts.md), [the-food-cart.md](the-food-cart.md), [the-power-station.md](the-power-station.md), [the-ground-of-parks-and-woods.md](the-ground-of-parks-and-woods.md), [the-mountains-in-the-north.md](the-mountains-in-the-north.md), [the-sea-wall-with-its-rail-and-lanterns.md](the-sea-wall-with-its-rail-and-lanterns.md), [the-fence-at-the-citys-edge.md](the-fence-at-the-citys-edge.md), [the-water-at-the-south.md](the-water-at-the-south.md), [the-fence-round-a-shut-park.md](the-fence-round-a-shut-park.md), [the-police-tape-round-a-closing-park.md](the-police-tape-round-a-closing-park.md), [the-papers-that-blow-through-the-streets.md](the-papers-that-blow-through-the-streets.md), and the small remainder in [everything-else-that-is-still-flat.md](everything-else-that-is-still-flat.md). The people still drawn by hand have their items in the entry crisp-chipmunk.
 
-Then, from step 4:
+## What the player said of all things of a kind
 
-4. [what-shuts-a-whole-street.md](what-shuts-a-whole-street.md)
-5. [street-trees-and-the-trees-of-squares.md](street-trees-and-the-trees-of-squares.md)
-6. [the-fire-truck-the-unmarked-van-and-the-army-truck.md](the-fire-truck-the-unmarked-van-and-the-army-truck.md)
-7. [the-dog-walker-and-the-dogs.md](the-dog-walker-and-the-dogs.md)
-8. [garbage-sacks-and-litter.md](garbage-sacks-and-litter.md)
-9. [the-roofs.md](the-roofs.md)
-10. [roadblocks-and-the-checkpoints-hut-and-boom.md](roadblocks-and-the-checkpoints-hut-and-boom.md)
-11. [the-whole-escape.md](the-whole-escape.md)
-12. [everything-else-that-is-still-flat.md](everything-else-that-is-still-flat.md)
+An item names the groups below that hold for it and does not repeat their words. The goal, "No step waits for the player's yes" and the rule for whatever stands on a sidewalk are above.
+
+**Every model:**
+- "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron), and "I want to retain our current general art style but based on better models" (inbox #2201 in bouncy-hedgehog).
+- Of what is judged, the picture in play: "they only need to look fitting during gameplay" (PLAYTEST-30), and "the high resolution graphics don't fit the low resolution screen and it just looks noisy" (PLAYTEST-42).
+- Of the pictures shown to them, new models alone and in their surroundings: "why do you keep adding small things?" (inbox #2752 in calm-gecko), "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in spry-marten), "needs to be in context of the actual surroundings you'd see in game" (curly-alpaca).
+- Of directions: "maybe create 8 directional sprite sheets for all assets even if some direction is not currently used." (PLAYTEST-30), "make sure they're consistent throughout." (PLAYTEST-62).
+- Of motion: "if only a part of a sprite is animated we stencil it out and have the animation in a separate sprite" (sunny-lynx).
+- Of shadows: "for most objects the oval spans the entire visual bounding box. this does not read as shadow." (inbox #423 in minty-hedgehog), "The ellipse ones don't work well." (inbox #700 in velvet-marten). A model brings the long shadow of its own shape.
+- Of the halo: it is "only the outline of the object not the influence radius" and does "not extend more than a few pixels beyond the object's outline." (the record `docs/decisions/2026-09-07-M89-a-halo-says-what-is-costing-her.md`), so it is as good as the picture's edge; and "the halo doesn't update when the drawn sprite updates." (PLAYTEST-66). Met on main; it follows each new picture too.
+- Of files: "never draw in code -- at the very least use svgs" (PLAYTEST-29 3); in the words of the file, not the player's, already the first playtest asked for real asset files in place of pictures drawn in code (PLAYTEST-01 13).
+- Of danger: "remember the main indicator should be the entity itself" (PLAYTEST-05 3); and in the words of the file, not the player's: how dangerous a thing is should be visible from looking at the thing (PLAYTEST-02 8).
+
+**Sizes, which come from people:** "let's focus on the size first. take a few example placements and try out different sizes with people comparisons" (inbox #2336 in amber-lemur).
+
+**Every person:** "let's make people less blocky." (PLAYTEST-123 4), and "the people should look like people in the game" (PLAYTEST-50 4), said of the crash's.
+
+**Whoever walks:**
+- 32 pictures a walk: "it doesn't work without 32. with 8 it just doesn't look good" (inbox #2552 in fluffy-koala).
+- Feet that carry the body: "the leg movement happens independently from the movement on the ground so it looks like the objects are floating" (PLAYTEST-30).
+- "when stopping movement the animation should always go to the together frame" (PLAYTEST-65).
+
+**Whoever stands, sits or works in one place:** "all of them should have some motion or animation. even if it's just a blink or something. it looks weird if there is no motion at all" (inbox #2418 in speckled-marmot), and earlier "all living things should have movement animation" (PLAYTEST-56).
+
+**Whoever charges at her on foot:**
+- Three stages one can tell apart: "neutral (with neutral visuals), warning (when the player gets close; needs to be visually distinct), and then the actual charging." (inbox #699 in velvet-marten).
+- "the raising is to indicate a warning to the user" (inbox #761 in minty-lemur), "If it will never charge it won't need a warning." (inbox #764 in minty-lemur).
+- While he warns he stands: "nobody walks -- only the robber" (inbox #748 in woolly-penguin).
+
+**Every vehicle:**
+- "if you draw the spokes they need to be turning. also make them a bit muted so they don't pop out as much" (inbox #2264 in sandy-heron).
+- "cars could bop up and down while the wheels stay in the same place" (PLAYTEST-56). Met on main: "Bob looks good" (PLAYTEST-128 7).
+- "cars should always be parked alongside the travel direction." (inbox #2332 in pebbly-otter).
+- "cars should only be lethal in front of them while they're driving. if they're standing still they are good." (inbox #433 in minty-hedgehog), and "new car rule should apply generally." (inbox #2583 in plush-magpie), open in the entry speckled-wombat.
+
+**What shuts a whole street:**
+- "should still be possible to avoid them but it should be clear that that road cannot be taken" (PLAYTEST-01 12), with road construction, a fallen tree and a car accident as their examples. It is the first ask for all of these things: one look says that nobody gets through.
+- "even if she can technically walk through it everything about it tells the player to not do that." (inbox #1179 in gray-dolphin), said of a roadblock; only "a gap with a full sidewalk" (inbox #1179 in gray-dolphin) reads as a way.
+- On a street running up it is seen from its own side: "vertical barriers look wrong (just sideways textures stacked on top of each other)" (PLAYTEST-64), as first said in PLAYTEST-19 and PLAYTEST-50.
+- "inside fully blocked streets (eg tree) restaurants etc can still spawn which is silly" (PLAYTEST-49 5). Met on main, and stays.
+- "only things like a fallen tree (which blocks the whole street) should prevent cars from entering" (PLAYTEST-78). Met on main; people on foot "should still go into the section until they cannot continue." (PLAYTEST-78).
+- "static blockages in general shouldn't increase excitement" (PLAYTEST-25 9).
+- "also there shouldn't be any barricades on the main road ever.", with the exception "(this doesn't apply to escape)" (inbox #1186 in gentle-owl), which may seal the main road. Met on main, and stays.
+
+**What a walker does at a thing that stands:** "if it's people or dogs it's fine." (inbox #905 in freckled-moose), to walk through them; "if it's a restaurant or car they should avoid" (inbox #905 in freckled-moose). Met on main.
+
+**What comes from off the screen:** "I don't want any pop in" (inbox #598 in olive-hedgehog). Met on main, and stays.
 
 **The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
 

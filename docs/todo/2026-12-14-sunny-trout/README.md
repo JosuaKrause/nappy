@@ -10,7 +10,7 @@ priority: next
 - "People in those scenes should do things" is read as covering the crash and the manhole (the record silver-alpaca), the two scenes the player had just looked at and named.
 (The assistant's reading, not the player's words.)
 
-**Context.** The crash that blocks a street with onlookers is a drawing of its own with two old cars in it and is not modelled; the crash's two drivers are the people of the modelled crash. The wrecks are laid by a seal, and the game's own pick by tile would often put two alike side by side, so the seal has to hand each wreck its place in the row; the crash's changing steam and both long shadows need code too (the entry brisk-toad's item). This entry holds the going into the game of the crash and the wrecks from the player's yes, as the entries quiet-bunny and rosy-kestrel hold the vans; the item of the entry brisk-toad drops them from its list when they are done.
+**Context.** The crash that blocks a street with onlookers is a drawing of its own with two old cars in it and is not modelled; the crash's two drivers are the people of the modelled crash. The wrecks are laid by a seal, and the game's own pick by tile would often put two alike side by side, so the seal has to hand each wreck its place in the row; the crash's changing steam and both long shadows need code too (the entry brisk-toad's item). This entry holds the going into the game of the crash and the wrecks from the player's yes, as the entry quiet-bunny holds the sprayed truck; the item of the entry brisk-toad drops them from its list when they are done.
 
 **Items.**
 1. [the-two-drivers-of-the-crash-argue.md](the-two-drivers-of-the-crash-argue.md).
