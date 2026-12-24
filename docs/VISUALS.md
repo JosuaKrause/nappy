@@ -29,7 +29,7 @@ Compare directions, gait frames and state variants together so each parent carry
 reads as the same person pushing the stroller. The female presentation wears red; the male
 presentation has short brown hair and a blue overshirt. A run selects one with equal probability
 from an independent seeded stream, before its player is placed; days and state changes only read it.
-Both use 32 pictures of the walk and one standing; of the run, pushing uses eight and carrying 16.
+Both use 32 pictures of the walk and one standing; of the run, pushing uses eight and carrying 32.
 
 ## Reference roles
 

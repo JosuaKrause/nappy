@@ -9,7 +9,8 @@ picture drawn there (`--art` is the checkout's `art/`), and `body` what `place` 
 as how far it strays from its own smooth course (a curve of the fifth degree through the stretch, which is the camera's
 easing) from end to end, along the way they go, in px of the screen; the worst stretch.
 
-**Held**: the frames in which the legs go on and the body has not moved since the frame before (under 0.05 px of the game).
+**Held**: the frames in which the legs go on and the body moves neither since the frame before nor until the next one (under
+0.05 px of the game); the one frame in which it comes to stand or sets off again is a step of the walk and not told here.
 Told is how far from the body the parent is drawn over a script's step, from end to end, in px of the game. **Along
 something**: the frames in which the body goes another way than the legs, by more than 20 degrees; told is how far the parent
 is drawn aside of the way the body goes, from end to end, in px of the game.
@@ -95,7 +96,7 @@ def main():
             aside = [found_aside for before, row in pairs if (found_aside := drawn_aside(row, before)) is not None]
             if len(aside) >= 3:
                 found["along"][f"{step} {way}"] = {"frames": len(aside), "aside": round(max(aside) - min(aside), 2)}
-            still = [row for before, row in pairs if moved(row, before) < 0.05]
+            still = [row for (before, row), (_same, after) in itertools.pairwise(pairs) if max(moved(row, before), moved(after, row)) < 0.05]
             if len(still) < 3:
                 continue
             off = np.array([[row["x"] - row["body"][0], row["y"] - row["body"][1]] for row in still])

@@ -6,12 +6,16 @@ Evidence for the queue entry golden-magpie and its record golden-magpie-velvet-p
 **Claim.** In the escape the run's parent is the model that pushes the stroller on every other day, with the baby in the left arm,
 standing, walking and running in all eight directions. On the model, in every picture both palms lie on the blanket (0.5 px from it,
 half a palm's thickness), a standing foot slides 0.0 px over the ground and the arms are as long as when pushing (`carry.py` measures
-it and stops where it does not hold). In the running game a standing foot stays put going sideways, walking and running.
+it and stops where it does not hold). In the running game a standing foot stays put going sideways, walking and running,
+and a parent whom a wall holds is drawn in place while the legs go on.
 
 **Limits.** Up and down the screen and on a slant, the stairs included, the foot slides in the game, walking and running: the camera
 of the pictures shortens a step there, and the player allows some sliding going up and down ([the table](#the-feet-in-the-running-game)).
 The run while pushing the stroller strays 10 px going sideways in the game, as before this work. The clips are recordings of a
-scripted walk at a fixed 60 pictures a second, one seed, and say nothing about speed. The player has not judged the pictures.
+scripted walk at a fixed 60 pictures a second, one seed, and say nothing about speed. **They do not show the run as it is played**:
+a recording turns off the drawing between two ticks (30 a second), so each tick is drawn twice in one place, and a clip keeps one
+picture in 50 ms. How the parent hops beside the camera, and whether they tremble at a wall, is in no clip; it is measured in the game's window
+instead ([the hop](#the-hop-beside-the-camera-and-the-wall)). The player has not judged the pictures.
 
 ## What is in the folder
 
@@ -24,27 +28,31 @@ scripted walk at a fixed 60 pictures a second, one seed, and say nothing about s
   canvases. `shown.py`: the sheets and clips. `walker.gd`: walks the parent by a script in a capture.
 - `feet.py`: where each shoe stands in each picture, from the models. `planted.gd`: walks the parent by a script and writes down where
   they are drawn in every drawn frame. `slide.py`: how far a standing foot moves over the ground in what it wrote, with
-  `slide-before.json`, `slide-after.json` and `slide-pushing-planted.json`, its tables.
+  `slide-before.json`, `slide-after.json` and `slide-pushing-planted.json`, its tables. `hop.py`: how far the whole parent hops
+  beside the camera, and trembles where something holds them, with `hop-before.json` and `hop-after.json`.
 
 ## The pictures
 
 | | Mother | Father |
 |---|---|---|
-| Pictures: standing, walking, running, in eight ways | 8 + 256 + 128 | 8 + 256 + 128 |
+| Pictures: standing, walking, running, in eight ways | 8 + 256 + 256 | 8 + 256 + 256 |
 | Canvas, from the side, slanting, front and back | 36, 30, 18 by 52 | 38, 32, 18 by 52 |
 | Ground covered by a cycle of two steps, walking and running, px | 47.02 and 72.84 | 48.45 and 75.05 |
-| The page carrying, in memory | 533×911, 1.94 MB | 627×825, 2.07 MB |
+| The page carrying, in memory | 801×809, 2.59 MB | 1009×673, 2.72 MB |
+| The same with 16 pictures of the run | 1.94 MB | 2.07 MB |
 | The page pushing, before and now | 2.03 and 1.72 MB | 2.19 and 1.77 MB |
 
-The ground point is in the middle of a canvas across and seven rows over its lower edge. Memory is 4 bytes a pixel.
+The ground point is in the middle of a canvas across and seven rows over its lower edge. Memory is 4 bytes a pixel, and only
+the escape holds a page carrying. Every second picture of the run is, pixel for pixel, the one of the run in 16.
 
 ## The feet in the running game
 
 **Claim.** Going sideways the carrying parent's standing foot stays where it was put down, walking and running; before the run was
 planted it strayed 6 to 7 px a step running. Up and down the screen and on a slant the run now slides as the walk does.
-**Limits.** Measured headless at a fixed 60 pictures a second on one seed, from where the game draws the parent and where the model
+**Limits.** Measured at a fixed 60 pictures a second on one seed (before headless, now in a window), from where the game draws the parent and where the model
 says the shoe stands in the picture drawn, not from the screen's pixels. A way has few steps in the hallway and on the stairs, and
-only the ways the rooms allow. A frame at which a wall holds the parent or bends their way is left out.
+only the ways the rooms allow. A frame at which a wall holds the parent or bends their way is left out; what happens there is
+[below](#the-hop-beside-the-camera-and-the-wall).
 
 The stray of one step, in px of the game (one is two on the screen), the mean over the steps, mother and father:
 
@@ -58,13 +66,45 @@ The stray of one step, in px of the game (one is two on the screen), the mean ov
 **Pushing the stroller**, running, in a day's street: east and west 10.0 to 10.5 px for the mother and 10.2 to 10.3 for the father,
 north and south 17.3 to 19.4, the diagonals 13.2 to 13.4. With the same planting turned on for it, which the game does not do:
 0.3 to 0.9 sideways, 11.2 to 11.4 north and south, 7.9 to 8.1 on the diagonals. Its run has 8 pictures of 9.5 px each, so planted it
-would move the parent and the stroller in steps of 9.5 px; the carrying run's steps are 4.6 px and the walk's 1.5 px.
+would move the parent and the stroller in steps of 9.5 px; the carrying run's steps are 2.3 px and the walk's 1.5 px.
+
+## The hop beside the camera, and the wall
+
+**Claim.** The carrying run hops half as far beside the camera as it did in 16 pictures, and nobody trembles where a wall holds them.
+**Limits.** The run still hops about half as far again as the walk. Measured in the game's window with the drawing between two ticks on, 60
+frames a second, one seed; at another rate the hop is as large and falls on other frames. The first frame in which a held parent sets off, or
+the last before they stand, moves the picture by up to half a picture's ground (1.2 px), and is not counted as trembling.
+
+The camera follows the body evenly and a planted parent goes on by one picture's ground at a time. How far the whole figure strays
+from its even course on the screen, from end to end, in px of the screen (two to one of the game; the figure is about 90 tall), the
+middle and the range over the ways and places in which the camera is steady itself:
+
+| | Mother | Father |
+|---|---|---|
+| Walking, 32 pictures | 3.3 (2.2 to 4.3) | 2.9 (2.4 to 4.2) |
+| Running, 16 pictures, before | 8.8 (8.6 to 9.4) | 8.8 (8.5 to 9.2) |
+| Running, 32 pictures, now | 4.7 (4.3 to 4.9) | 4.6 (4.3 to 5.2) |
+
+48 pictures of the run would bring its steps to the walk's 1.5 px and the hop to about 3, for about 0.65 MB more on that page.
+
+Held, the legs go on and the body stands. How far the parent is drawn about it, from end to end, in px of the game, over the steps of
+the script in which something held them (3276 frames in all, before and now):
+
+| | Before | Now |
+|---|---|---|
+| Carrying, walking and running: into the street's and the hallway's walls and the ends and sides of the stairwell | 0.8 to 4.9 | 0.0 to 0.1 |
+| Pushing the stroller, walking, the same | up to 1.5 | 0.0 to 0.05 |
+| Carrying, sliding along a wall: aside of the way they go | up to 3.3 | up to 0.8, in a corner's one or two ticks |
+
+The pushing run is not planted: it is drawn where the body is, before and now. A passer-by who is walked into slows the
+parent and does not hold them (55 px a second against a walk's 92); the picture then goes by the ground they still cover.
 
 ## Making it again
 
 The models are those of `docs/evidence/golden-magpie-front-diagonals-2026-12-14/` and
 `amber-tapir-her-torso-upright-2026-12-15/`. The branch started from main at 5adba71637ac78fd5af885550c14fff47ad2493e; the clips and
-the measurement were taken with main e8cc8ae76dd04171ffcb8745f93bd634cb404eef merged in. Blender 5.2.5 LTS,
+the measurements were taken with main e8cc8ae76dd04171ffcb8745f93bd634cb404eef merged in, those before the run had 32 pictures
+at 3f6f756457d6088b771cbed3326e4874eaae1011 (`refs/pull/2790/head`). Blender 5.2.5 LTS,
 Godot 4.7.2. `tools/render-models.sh mother-carrying father-carrying` renders, installs and bakes the pictures. By hand, with
 `$SCRATCH` a fresh folder:
 
@@ -86,25 +126,30 @@ WAIT=2 WALK="1:- 1:s 2.4:e 1:se 1.2:s 2:rw 2:re 1:rn 1:ne 1:-" $GODOT --path . -
 uv run python $HERE/shown.py clip --frames "$SCRATCH/street" --from 180 --to 890 --box 440,200,840,500 --out street-mother.webp
 ```
 
-The measurement: `feet.py` for each parent, then, with `planted.gd` in `.godot/` as the autoload `FootLog`, a headless run for each
-place and parent, and `slide.py` over what they wrote. `WAIT` is 2 in all of them.
+The measurements: `feet.py` for each parent, then, with `planted.gd` in `.godot/` as the autoload `FootLog`, a run in a window for each
+place and parent, not recorded, and `slide.py` and `hop.py` over what they wrote. `WAIT` is 2 in all of them.
 
 ```sh
 $BLENDER $HERE/feet.py -- --who mother --out "$SCRATCH/feet-mother.json"
-WALK="..." FOOT_OUT="$SCRATCH/after-street-mother.json" $GODOT --headless --path . --fixed-fps 60 -- --no-focus-pause --no-save \
+WALK="..." FOOT_OUT="$SCRATCH/after-street-mother.json" $GODOT --path . --resolution 1280x720 --fixed-fps 60 -- --player-view --no-focus-pause --no-save \
   --no-telemetry --seed 4242 --invincible --parent mother --start-escape city --press run 900
 uv run python $HERE/slide.py --rows "$SCRATCH"/after-*.json --feet-mother "$SCRATCH/feet-mother.json" \
   --feet-father "$SCRATCH/feet-father.json"
+uv run --with numpy python $HERE/hop.py --rows "$SCRATCH"/after-*.json --art art --json hop-after.json
 ```
 
 | Place | The words after `--parent` | `WALK` |
 |---|---|---|
-| Hallway | `--start-escape` | `1:- 1.6:w 1.6:e 1.6:rw 1.6:re 0.8:sw 0.8:ne 0.8:nw 0.8:se 0.6:rsw 0.6:rne 0.6:rnw 0.6:rse 0.6:n 0.6:s 0.5:rn 0.5:rs 1:-` |
-| Stairs | `--start-escape stairwell:left` | `1:- 3:e 3:w 2:re 2:rw 1:-` |
-| Street | `--start-escape city` | `1:- 1:s 3:e 3:w 3:re 3:rw 1.5:se 1.5:nw 1.5:rse 1.5:rnw 1.5:sw 1.5:ne 1.5:rsw 1.5:rne 2:s 2:n 2:rs 2:rn 1:-` |
+| Hallway | `--start-escape` | `1:- 1.6:w 1.6:e 1.6:rw 1.6:re 0.8:sw 0.8:ne 0.8:nw 0.8:se 0.6:rsw 0.6:rne 0.6:rnw 0.6:rse 1.5:rw 0.8:rnw 0.8:rsw 1.5:n 1.5:rn 1:-` |
+| Stairs | `--start-escape stairwell:left` | `1:- 3:e 3:w 2:re 2:rw 1:rnw 1:rse 1:nw 1:n 1:rs 1:-` |
+| Street | `--start-escape city` | `1:- 1:s 3:e 3:w 3:re 2.5:rw 1.5:se 1.5:nw 1.5:rse 1.5:rnw 1.5:sw 1.5:ne 1.5:rsw 1.5:rne 2:s 2:n 2:rs 2:rn 1:-` |
+| The street's wall | `--start-escape city` | `1:- 2.5:rw 1:- 1.5:w 1.5:rsw 1.5:rnw 1.5:sw 1.5:nw 1:-` |
 | Pushing | `--day 1 --spawn arterial --no-title` | the street's |
+| Pushing, among people | `--day 5 --spawn arterial --no-title` | `1:- 8:e 8:w 4:re 4:rw 1:-` |
+| Pushing, at the wall | `--day 1 --no-title` | `1:- 2:n 2:rn 2:ne 2:rnw 2:nw 1:-` |
 
 `--press run 900` makes the run a rig, which has the escape's brief pressed for it; it is never reached.
 
-For `slide-before.json` the run is not planted (`CarryingFigure` hands `false` to `ParentFigure`), and for
+For `hop-before.json` the parents are those of 3f6f756457d6088b771cbed3326e4874eaae1011: 16 pictures of the run, planted against a wall
+too. For `slide-before.json`, whose walks were a little shorter, the run is not planted (`CarryingFigure` hands `false` to `ParentFigure`), and for
 `slide-pushing-planted.json` `PushingFigure` hands `true`.
