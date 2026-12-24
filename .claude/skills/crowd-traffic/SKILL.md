@@ -157,7 +157,7 @@ holds before the junction, how far it may go and whether it may set off. **A cas
 never by a branch**: a rule that first decides which crosswalk counts (by the street, by the main road, by before or past the
 junction, by turning or not) has a case beside every case it names (the record plush-lark). **What the question has to count**: every angle she can step off at; all of
 her ground, the stroller turned to the road included (`HerGround`), and not her middle; the car's body until its tail is past
-her; the ground beside the paint, since she cuts corners; and that she runs faster than any car drives, so somebody behind
+her; the ground beside the paint, since she cuts corners, from as she comes to it along the road and not once she is there; and that she runs faster than any car drives, so somebody behind
 a car is not away from it for its driving on: it comes down before she is level with it, not once she is
 (`WayPastHer._before_she_is_in_front()`).
 
