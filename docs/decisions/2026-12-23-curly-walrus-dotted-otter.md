@@ -27,8 +27,9 @@ the hundredth of a second, since both are read from the row's middle: 224 px and
 warning gets away as before. Only who walks on through the whole warning meets him nearer: he sets off 13 px from her where it was
 36, on a street running across, which is what it always was on one running up.
 
-**The checkpoint's guard stands on the boards laid for him**, on the other side of the booth's front than before, since the boom's
-cabinet covers the old place. Which guard raises his hand is chosen by whose raised hand she sees whole; walking straight
+**The checkpoint's guard stands on the boards laid for him**: beside the booth on a street running across, 22 px from its middle, where the
+boom's cabinet does not cover him, and 15 px before its front on one running up. At 22 the people of the crossing street walked
+through him where the booth stands at a corner. Which guard raises his hand is chosen by whose raised hand she sees whole; walking straight
 across under the boom she sees the far one's on both kinds of street, as before.
 
 **Found and corrected on the way:**
@@ -44,3 +45,41 @@ no sign at all on the open roadblock; no steps of a roadblock being set up, sinc
 8 pictures, as many as the guard's.
 
 **What is not done:** the small motion of the men at their posts (jolly-penguin).
+
+## What the player asked of it
+
+**Not met:** "all of them should have some motion or animation. even if it's just a blink or something. it looks weird if there is no motion at all" (inbox #2418 in speckled-marmot), said of whoever stands in one place. The men at a roadblock and at a booth stand perfectly still. It stays open in the entry jolly-penguin.
+
+**The roadblocks**
+
+- "there are two kinds of roadblocks. one that is open and one that is closing the street" (inbox #1491 in silky-lemur), "even if she can technically walk through it everything about it tells the player to not do that." (inbox #1179 in gray-dolphin): only the one that shuts its street has the sign; the open one ends at the curb and nothing of it stands on the free sidewalk. Pictures Two kinds A to D, `test_roadblock_pieces`.
+- "A, straight but put the sign behind the barrier. sign angle is okay" (inbox #2763 in spry-hedgehog), said of a closed street's barricades: behind the row on a street running up; on one running across one on either side, each turned to whoever reads it from beyond the row. That it holds for roadblocks too is a reading. Pictures Two kinds A to D.
+- "the barrier itself also doesn't read as a continuous element." (PLAYTEST-55), "vertical barriers look wrong (just sideways textures stacked on top of each other) also barriers in horizontal alleys use the wrong orientation" (PLAYTEST-64), "the barrier is still the sideway view for each segment in vertical" (PLAYTEST-135), "the only barrier that is consistently correct is the full street closure" (PLAYTEST-19): each way a street runs has pieces of its own, end to end. Two kinds A and B, `test_barrier_kit`.
+- "all good, only the barrier doesn't actually reach the full width/height is that intentional?" · "close the street fully" (PLAYTEST-135): the row covers its body from wall to wall, `test_roadblock_pieces`.
+- "okay let's use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road" (inbox #1465 in spry-plover), "one sidewalk must be open if they're en-route." (inbox #747 in woolly-penguin): the bodies are the ones on main.
+- "roofs also should be drawn over objects. the barrier looks on top of the roof in those pictures." (PLAYTEST-57): the row goes on under the lower house's roof. Two kinds B and D.
+- "also the guards are on top of the barrier?" (PLAYTEST-135): they stand clear of the row and of the army's wire. Two kinds A to D.
+- "have one guard on each side?" · "maybe four? one on each sidewalk. would that cover everything?" · "one guard in alleys on each end" (PLAYTEST-135): unchanged from main.
+- "the guard needs to be at the barrier from the beginning, standing." (PLAYTEST-94), "the guard pursuer makes his barrier jump up and down and then dissappear" (inbox #601 in azure-koala): he is posted from the start, and the row stands still when he leaves. Clip Guard leaves A, `test_barrier_stays`.
+- "two roadblocks are right next to each other and the second guard is invisible (hidden) until it already charges" (inbox #771 in minty-lemur): the new sign hid the man behind a closing roadblock, so he stands 30 px beside it. Two kinds A, and `test_event_views` holds that less than a fifth of him is covered.
+- "guards should lift their hand in warning." (inbox #748 in woolly-penguin): he does, from as far off and for as long as on main. Clip Guard leaves A.
+- "the challenge is the guard not the concrete" (inbox #788 in minty-lemur), "there shouldn't be any barricades on the main road ever." (inbox #1186 in gentle-owl), "road blocks next to parks are pointless" (PLAYTEST-11): what a roadblock costs and where one stands are unchanged.
+- "policemen get switched to guardman on day 9." (inbox #591 in olive-hedgehog): the men at a roadblock follow it. The barriers change on day 13, so from day 9 to 12 guardsmen stand at the police's barriers. That is a pick, asked in the review item.
+- "policeman looks good" (inbox #591 in olive-hedgehog), "Guard looks good." (inbox #2239 in velvet-ferret): the same two models. The policeman's run off his post is new. Clip Policeman leaves B.
+
+**The checkpoint**
+
+- "at checkpoints cars should slow down halt then the bar should lift then the car drives through then it closes again" (PLAYTEST-55): the same, the arm in six pictures. Clips Boom with a car A and B, `test_boom_look`.
+- "the gate for the cars is too high up. it needs to be further down" (PLAYTEST-57): the arm lies level with the booths' fronts. Clip Boom with a car A.
+- "the checkpoint house disappears." (PLAYTEST-57), "both the guard and the player should disappear during the inspection" (PLAYTEST-55): the guard goes in with her and the booth stays. Unchanged, `test_checkpoints`.
+- "the camera makes a huge jump from somewhere to the checkpoint." (PLAYTEST-57), "I should directly spawn at the new location" (PLAYTEST-116): how she goes in and comes out is unchanged.
+- "when the player approaches the boom gate the guard should raise the hand (warning radius is around the boom gate not the guard) and when the player actually goes under it should immediately start charging" (inbox #764 in minty-lemur): the times are unchanged, and the booth's door opens for him. Clip Door A.
+- "We should us "gatehouse" instead of "hut"." (inbox #436 in minty-hedgehog): her thought says "I can walk through the gatehouse."; no other text says hut.
+
+**Both**
+
+- "this does not read as shadow." (inbox #423 in minty-hedgehog), "The ellipse ones don't work well." (inbox #700 in velvet-marten): every piece, booth and step of the boom has its own long shadow.
+- "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten), "don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron): all of it is rendered from models. The badges at the screen's edge stay drawn signs.
+- "it doesn't work without 32. with 8 it just doesn't look good" (inbox #2552 in fluffy-koala), said of walking: the men's walks have 32 pictures. The policeman's run off his post has 8, as the guard's has; asked in the review item.
+- "why is it the small cars?" · "why do you keep adding small things?" (inbox #2752 in calm-gecko): only real-size cars stand in these pictures.
+- "So for now put everything in without waiting for my feedback but keep adding everything to the review PR, too" (inbox #2785 in velvet-sparrow): it is in the game, and what is not answered is asked in the review item.
