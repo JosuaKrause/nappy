@@ -92,6 +92,14 @@ func facade_behind(sidewalk: Vector2) -> BuildingFacade:
 	var building := _building_behind(sidewalk)
 	return building.facade() if building != null else null
 
+## The windows a dumpster's chute can hang from, over every front of the city (`Building.windows_to_hang_from()`).
+func upper_windows() -> UpperWindows:
+	var found := UpperWindows.new()
+	for building in _buildings:
+		for x in building.windows_to_hang_from():
+			found.add(Vector2(x, building.position.y))
+	return found
+
 ## The building whose lot holds the tile directly north of the sidewalk point `sidewalk`, or null.
 func _building_behind(sidewalk: Vector2) -> Building:
 	if _map == null:

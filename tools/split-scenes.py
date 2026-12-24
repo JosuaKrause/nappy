@@ -46,7 +46,6 @@ EXPECTED_SPANS = {
     "car_accident": 3,
     "car_accident_vertical": 3,
     **{f"busker_{view}": 3 for view in VIEWS},
-    **{f"cafe_sitter_{view}": 2 for view in VIEWS},
     "poster_crew_back": 5,
 }
 TOOLS = Path(__file__).resolve().parent

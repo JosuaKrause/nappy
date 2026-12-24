@@ -1,7 +1,7 @@
 class_name SpreadLook
 extends EventLook
-## A row drawn as a run across its street — the roadworks, a stall, a barricade, a collapsed
-## frontage, scaffolding, and the four whole-street scenes (a fallen tree, a crash, a burst main, a
+## A row drawn as a run across its street — a barricade, a collapsed
+## frontage, and the four whole-street scenes (a fallen tree, a crash, a burst main, a
 ## works fence) —
 ## and the slices every long picture is drawn in, so each part sorts against her on its own. The
 ## ranks (`RankLook`) and the roadblock (`RoadblockLook`) are drawn in slices too.
@@ -9,10 +9,6 @@ extends EventLook
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
 	match _look.picture():
-		EventDef.Look.ROADWORKS:
-			_draw_the_spread(canvas)
-		EventDef.Look.STALL:
-			_draw_the_spread(canvas)
 		EventDef.Look.BARRICADE:
 			_draw_the_spread(canvas)
 		EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
@@ -29,8 +25,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 						event.runs_vertically(),
 						idle_is_stepping(EventPictures.BURST_MAIN_SPLASH_PERIOD)), canvas)
 		EventDef.Look.COLLAPSED_FRONTAGE:
-			_draw_the_spread(canvas)
-		EventDef.Look.SCAFFOLDING:
 			_draw_the_spread(canvas)
 
 ## Told just before the slices are freed, so whatever stands behind one (the event's rim) is given
@@ -75,8 +69,7 @@ func _spread_extent(along: float, thickness: float) -> Vector2:
 ## segments cover the run its body closes (`_spread_run()`) and no further.
 ##
 ## **The end cap is inset by half its own width, for the same reason, on either axis.** A cap
-## centred at `±half` hangs half its own width past the obstruction — `barrier_end.svg` is 6px wide,
-## so a `construction` barrier that obstructs 72px would draw 78 — which is the picture claiming
+## centred at `±half` hangs half its own width past the obstruction — which is the picture claiming
 ## ground the collision does not hold. Insetting so the cap's *outer* edge lands on `±half` makes
 ## the drawn extent equal the obstructed one, matching the segments rather than overhanging them.
 ## A cap is an upright post on both axes, so it is drawn at its own size and its width is what it
@@ -152,17 +145,10 @@ func _half_run() -> float:
 ## empty list for a look that is not drawn as a spread.
 func _spread_pictures() -> PackedStringArray:
 	match _look.picture():
-		EventDef.Look.ROADWORKS:
-			return PackedStringArray([EventPictures.roadwork_segment_texture(event.runs_vertically()),
-					EventPictures.BARRIER_END])
-		EventDef.Look.STALL:
-			return PackedStringArray([EventPictures.STALL, ""])
 		EventDef.Look.BARRICADE:
 			return PackedStringArray([EventPictures.BARRICADE_PILE, ""])
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			return PackedStringArray([EventPictures.COLLAPSED_FRONTAGE, ""])
-		EventDef.Look.SCAFFOLDING:
-			return PackedStringArray([EventPictures.SCAFFOLDING, ""])
 		EventDef.Look.ROADBLOCK:
 			return PackedStringArray([EventPictures.roadblock_segment_texture(event.runs_vertically()),
 					EventPictures.ROADBLOCK_END])

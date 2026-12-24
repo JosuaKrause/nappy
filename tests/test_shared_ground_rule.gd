@@ -19,6 +19,11 @@ func run(t: TestRunner) -> void:
 			["cafe_tables", "cafe_tables"], ["delivery_van", "moving_van"], ["ice_cream_van", "delivery_van"],
 			["roadblock", "moving_van"]]:
 		var row := Shipped.rows().by_id(pair[0] as String)
+		if row.body().vehicles().size() > 1:
+			# A delivery is another vehicle by the tile it stands on, and is moved here: one of them throughout.
+			var draft := row.redraft()
+			draft.body(row.body().as_the_vehicle(row.body().vehicles()[0]))
+			row = draft.build()
 		var standing: Array[EventPlan] = [
 				EventPlan.new(Shipped.rows().by_id(pair[1] as String), AT)]
 		var stands := standing[0].body_at()
@@ -33,7 +38,7 @@ func run(t: TestRunner) -> void:
 		var clear_of_it := maxf(spacing, 1.0 + maxf(half + half_its_own, maxf(half, half_its_own) + Tuning.PLAYER_BODY_RADIUS))
 		t.check(rule.allows(_standing_at(row, stands + Vector2(clear_of_it, 0.0)), Vector2i.ZERO,
 				NOT_PLACED, standing), "%s the spacing away from a standing %s is allowed" % pair)
-		if standing[0].is_a_parked_vehicle():
+		if standing[0].stands_on_its_ground():
 			t.check(clear_of_it > spacing and not rule.allows(_standing_at(row, stands + Vector2(clear_of_it - 3.0, 0.0)),
 					Vector2i.ZERO, NOT_PLACED, standing),
 					"%s 2 px into the end of a standing %s is refused, past the spacing as it is" % pair)
