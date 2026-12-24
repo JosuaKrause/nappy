@@ -65,6 +65,9 @@ src/
 	summary_model.gd      what a summary screen says, pure; the run's standing and the tally, once
   player/
 	stroller.gd           movement, input, speed state
+	parent_figure.gd      the run's parent as drawn from their model, in one way of going about: the step the ground
+	                      covered comes to, its picture, and where it is drawn
+	carrying_figure.gd    that parent with the baby in their arms (the escape): its pictures and its run
 	pushing_figure.gd     the run's parent pushing the stroller as drawn: which picture of each the ground
 	                      covered comes to, where the stroller stands before the parent, and how far off
 	                      their ground the two are drawn so that a foot stays where it is put down
@@ -392,7 +395,10 @@ src/
 	                        vehicle's pictures are named; the vehicles' installs read it
 	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
 	                        is along its street and its picture on each of the four sidewalks
-	  site_crew.gd          the two who may work at a dug-up sidewalk: which picture of each shows when
+	  place_person.gd       somebody who stays at one place and moves there: their pictures, and which of
+	                        them shows when, by the place's own clock
+	  site_crew.gd          the two who may work at a dug-up sidewalk
+	  sidewalk_people.gd    the guests and the waiter at the restaurant's tables and the market stall's seller
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements

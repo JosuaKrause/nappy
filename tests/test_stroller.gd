@@ -174,6 +174,7 @@ func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
 						"and it is exactly the size of the picture it stands in for")
 		rig.free()
 	var rig := _rig(t)
+	var her_page := rig.pose(1.0).parent_texture().atlas
 	var pram_atlas: Texture2D = null
 	for direction in range(8):
 		rig.reset_at(Vector2.ZERO, _look(direction))
@@ -185,13 +186,13 @@ func _test_her_family_comes_from_its_baked_pages(t: TestRunner) -> void:
 			pram_atlas = (pram as AtlasTexture).atlas
 		t.check((pram as AtlasTexture).atlas == pram_atlas,
 				"and direction %d is on the same page every other pram view is on" % direction)
-		t.check((pram as AtlasTexture).atlas != atlas,
+		t.check((pram as AtlasTexture).atlas != her_page,
 				"which is the page the two parents share, not the one her body is on")
 	for mark: String in HeadIndicators.ALL:
 		var packed := _library.region(StringName(mark))
 		t.check(packed is AtlasTexture,
 				"the head indicator %s is drawn from the UI's page" % mark.get_file())
-		t.check(not (packed is AtlasTexture) or (packed as AtlasTexture).atlas != atlas,
+		t.check(not (packed is AtlasTexture) or (packed as AtlasTexture).atlas != her_page,
 				"which is its own texture, not the one her body is on")
 	rig.free()
 
