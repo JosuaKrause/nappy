@@ -12,6 +12,10 @@ after: 2026-12-21-leafy-stork
 **What it costs**, the assistant's estimate from the sheets of pull requests #2535 and #2548: about 17 MB in memory and 2 MB of download for all of them. Both sheets held whole canvases then. Every picture is now cut to its outline (the record leafy-ferret), which takes a good part of the memory away and none of the download, and the entry feathery-walrus (the shadow sheet in one channel) takes a further part.
 
 **Items.**
-1. [each-of-them-gets-a-model-and-the-walk.md](each-of-them-gets-a-model-and-the-walk.md)
+1. [each-of-them-gets-a-model-and-the-walk.md](each-of-them-gets-a-model-and-the-walk.md), what all of them share, and the dog walker.
+2. [the-neighbor.md](the-neighbor.md)
+3. [the-two-schoolchildren.md](the-two-schoolchildren.md)
+4. [the-mother-who-stops-her-to-chat.md](the-mother-who-stops-her-to-chat.md)
+5. [the-passer-by-a-van-takes.md](the-passer-by-a-van-takes.md)
 
 **Proposed, not asked for:** the entry itself, as said above; the band `later`; and that runs stay at 8 pictures unless one looks wrong, the pick the player was told with the estimate.
