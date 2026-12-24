@@ -133,6 +133,9 @@ request's own checks, which read its files, its description and its labels:
   (`tools/ci_queue_update.py`);
 - on a pull request touching `src/`, `tests/` or `tools/`, its description answers the
   architecture questions or says `No new piece or dependency: <what>` (`tools/ci_pr_questions.py`);
+- a deleted item with a section `## What the player said of it` leaves every sentence quoted there in a
+  record the pull request adds or changes, with something said beside it, or in such a section of an
+  item it adds or changes (`tools/ci_model_items.py`);
 - a pull request that adds a record of a queue entry whose `README.md` says `fable-only: true`
   carries the `fable-only` label, which the check reads through the API when it runs, and a label
   added or removed starts a new run (`tools/ci_fable_only.py`).
