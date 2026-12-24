@@ -23,6 +23,7 @@
 ## What the player said of it
 
 - 2026-09-09: "inside fully blocked streets (eg tree) restaurants etc can still spawn which is silly" (PLAYTEST-49 5). Met on main, and stays with the larger body.
+- 2026-09-10: "we could also add trees that can be placed in the street. right now the fallen tree doesn't make that much sense." (the record svg-completion-and-selective-rejection-retention). Met by the street trees; with the question of 2026-12-23 they have asked twice where the fallen tree comes from.
 - 2026-09-10: "also I noticed that objects like fallen trees don't stop/redirect traffic or pedestrians" (PLAYTEST-52), completed 2026-09-19 by "only things like a fallen tree (which blocks the whole street) should prevent cars from entering (in which case the player cannot exploit the area either)." (PLAYTEST-78). Met on main, and stays.
 - 2026-09-11: "can we make only some streets have trees? it should be continuous segments of 3/4/5 blocks randomly placed on the map in both directions. fallen trees should only be possible on streets with trees and one spot should be empty (the fallen tree's spot)" (PLAYTEST-57). Met on main; narrowed by the words of 2026-12-23.
 - 2026-09-12: "events can only be placed where no trees are (except for the fallen tree which must empty out one tree lot). so trees must be quite rare to be able to still place vans restaurants etc." (PLAYTEST-58). Met on main; it holds for how many big trees there are.

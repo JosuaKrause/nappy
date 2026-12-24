@@ -18,7 +18,9 @@
 ## What the player said of it
 
 - 2026-09-05: "maybe create 8 directional sprite sheets for all assets" (PLAYTEST-30). Met on main; for her and the stroller replaced by the next.
+- 2026-09-02: "when going diagonally the graphic flickers -- only change the graphic once it goes over 50 degrees or below 40 degrees and stick with the previous graphic otherwise." (the record `docs/decisions/2026-09-02-she-stops-flickering-on-the-diagonal.md`). Met on main by the hold of 5 degrees; **sixteen narrower sectors must not bring the flicker back**.
 - 2026-09-12, of the pushing mother: "also the stroller needs to be closer now -- just draw it much closer so the hands actually connect" (PLAYTEST-65). Met on main; the hands meet the bar in the new eight ways too.
+- 2026-09-19: "he should have a blue shirt to easily distinguish him from his wife. the style etc should match." (the record `docs/decisions/2026-09-19-M157-peregrine-may-be-the-father.md`). Met on main; it holds in every one of the sixteen.
 - 2026-10-03: "the handle is shown in the south facing stroller when it should be hidden." (inbox #442 in minty-hedgehog). Met on main; look at it in the ways beside the south.
 - 2026-12-20: "it kind of makes sense since now the hands actually connect precisely. how can we make it less jumpy, though? should we add more directions for the player only (not everything needs this treatment)?" (inbox #2485 in teal-ferret), and to sixteen for her alone "sgtm" (inbox #2485 in teal-ferret). Open.
 - 2026-12-14: "the new parents look good" (inbox #2340 in amber-lemur), "the diagonal parent faces look good now" (inbox #2297 in tiny-lemur). Approvals: nothing of the two is made again, only seen from more sides; a chin in a new diagonal is looked at, since "only chin looks like a recessed chin in the diagonals" (inbox #2262 in sandy-heron).

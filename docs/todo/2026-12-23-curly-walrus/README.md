@@ -59,7 +59,7 @@ An item names the groups below that hold for it and does not repeat their words.
 - Of directions: "maybe create 8 directional sprite sheets for all assets even if some direction is not currently used." (PLAYTEST-30), "make sure they're consistent throughout." (PLAYTEST-62).
 - Of motion: "if only a part of a sprite is animated we stencil it out and have the animation in a separate sprite" (sunny-lynx).
 - Of shadows: "for most objects the oval spans the entire visual bounding box. this does not read as shadow." (inbox #423 in minty-hedgehog), "The ellipse ones don't work well." (inbox #700 in velvet-marten). A model brings the long shadow of its own shape.
-- Of the halo: "the halo doesn't update when the drawn sprite updates." (PLAYTEST-66). Met on main; it follows each new picture too.
+- Of the halo: it is "only the outline of the object not the influence radius" and does "not extend more than a few pixels beyond the object's outline." (the record `docs/decisions/2026-09-07-M89-a-halo-says-what-is-costing-her.md`), so it is as good as the picture's edge; and "the halo doesn't update when the drawn sprite updates." (PLAYTEST-66). Met on main; it follows each new picture too.
 - Of files: "never draw in code -- at the very least use svgs" (PLAYTEST-29 3); in the words of the file, not the player's, already the first playtest asked for real asset files in place of pictures drawn in code (PLAYTEST-01 13).
 - Of danger: "remember the main indicator should be the entity itself" (PLAYTEST-05 3); and in the words of the file, not the player's: how dangerous a thing is should be visible from looking at the thing (PLAYTEST-02 8).
 
@@ -92,7 +92,7 @@ An item names the groups below that hold for it and does not repeat their words.
 - "inside fully blocked streets (eg tree) restaurants etc can still spawn which is silly" (PLAYTEST-49 5). Met on main, and stays.
 - "only things like a fallen tree (which blocks the whole street) should prevent cars from entering" (PLAYTEST-78). Met on main; people on foot "should still go into the section until they cannot continue." (PLAYTEST-78).
 - "static blockages in general shouldn't increase excitement" (PLAYTEST-25 9).
-- "also there shouldn't be any barricades on the main road ever." (inbox #1186 in gentle-owl). Met on main, and stays.
+- "also there shouldn't be any barricades on the main road ever.", with the exception "(this doesn't apply to escape)" (inbox #1186 in gentle-owl), which may seal the main road. Met on main, and stays.
 
 **What a walker does at a thing that stands:** "if it's people or dogs it's fine." (inbox #905 in freckled-moose), to walk through them; "if it's a restaurant or car they should avoid" (inbox #905 in freckled-moose). Met on main.
 

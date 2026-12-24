@@ -21,7 +21,7 @@
 - The black heap did not read; the road taken out of the trench lies there in a few large flat pieces with their yellow line (the orchestrating session's pick; it is in the picture they answered with "this can go in").
 - Water main B, still bursting, goes into the game; A is dropped. Its second pass is the entry freckled-otter.
 
-**They have said nothing yet** of what pull request #2765 shows of the crash at real size on the wide streets. It does not wait for them (inbox #2785 in velvet-sparrow): it goes into the game as built, on the pick, and what is not answered stays a question on the page (#2231).
+**Of the crash of pull request #2765 they said that their earlier words had not been carried out**: "I already gave feedback to the car crash before" · "No my earlier feedback was that the arms were too thin." (inbox #2788 in olive-lemur). Those words, and the one other that is open, are "the arms of the other guys from the crash on the sidewalk (guy taking photos and the other one) have weirdly thin arms" and "the steam coming out of the car wrecks can be a bit faster" (inbox #2350 in woolly-elk). **Open, and being built**: both go in with the crash (the entry sunny-trout, branch `feature-sunny-trout-the-crash-in-the-game`). The crash does not wait for a yes (inbox #2785 in velvet-sparrow), and what is not answered stays a question on the page (#2231).
 
 **For putting them into the game**, read off the pictures, in pixels along the street; a body across the street is 48 today. The README of each evidence folder has the rest.
 - **Barrier:** the row is 11 on a street running up and 17 on one running across, with the sign 24 and 43, the sign on the shut side on both.

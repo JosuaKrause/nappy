@@ -11,6 +11,8 @@
 The doors are always under her, and all lights are out: [the-whole-escape.md](the-whole-escape.md) has both of their sentences, and they hold for this room.
 
 **The room:**
+- 2026-09-09: "elevator is non-functioning so we need to take the staircase down a few floors (not excessively many)." (the record M102, the finale's brief). Met on main; how many floors is the entry azure-bison's.
+- 2026-09-10: "we need a staircase, a mechanical looking floor for the staircase shaft." (the record svg-completion-and-selective-rejection-retention). Met on main by a floor of metal plate. **Open in the model**, whose stairs have the hallway's runner on them (pull request #2778): it says what the shaft is made of and names no pixel, so "model them properly" does not replace it.
 - 2026-09-10: "one note on the stairs. they should zig zag sideways not back to front." · "the two staircases in the building are just one on the left side and one on the right side" (PLAYTEST-53). Met on main, and stays.
 - 2026-09-10: "the inner stairs need to work as tiles and need to be walkable so they need to be actually 2.5D and be separated in handrail and stair tiles and landings" (PLAYTEST-54). Met on main; the model needs the rail apart from the steps too, since she walks between them.
 - 2026-09-10: "staircase map one staircase one each side. each floor has two doors that can be entered which lead to the same hallway layout as above. bottom doors lead to lobby" (PLAYTEST-55), of their sketch. Replaced in one point by "I'm thinking we could have one stairway map only show one stairway (instead of both in the same map) and have their doors at the opposing ends." (PLAYTEST-55): two rooms with one staircase each. Met on main, and stays, the doors to the lobby at the bottom among it.
@@ -21,6 +23,7 @@ The doors are always under her, and all lights are out: [the-whole-escape.md](th
 - 2026-12-23: "the hallway, stairs, lobby, and basement use models" · "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). Met in the model (pull request #2778), open in the escape: a real room, and the earlier words on single pixels no longer bind how it looks.
 
 **The masked man in it:**
+- 2026-09-09: "some masked pursuers that run up the stairs that can be avoided by going into a corridor and letting them pass." (the record M102, the finale's brief). Met on main, one man; the modelled doors to the corridors have to be found at a run. That he runs up is replaced by "the man chases from the top floor" (below).
 - 2026-09-19: "the masked man is floating in the stairwell" (PLAYTEST-84). Met on main; look at his feet on the modelled steps.
 - 2026-10-18: "the guard in the escape stairwell should start charging when the player is at the end of the second stair" · "make the radius bigger to achieve the result -- don't place him higher up" (inbox #782 in minty-lemur), "player should have to run to the door" (inbox #764 in minty-lemur), and 2026-10-24 "it is the exception to the regular warning anyway" (inbox #803 in curly-moose). Met on main. From where he runs changes with the two hallways: "the man chases from the top floor" (inbox #2568 in frosty-elk), open in the entry azure-bison.
 

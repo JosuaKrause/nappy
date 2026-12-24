@@ -8,6 +8,7 @@
 
 ## What the player said of it
 
+- 2026-09-10: "btw we can reuse the mouse for alleyways as well" (the record svg-completion-and-selective-rejection-retention). Met on main: one mouse serves the alleys and the escape's basement. If the basement's becomes a rat (the pick in [the-escapes-basement.md](the-escapes-basement.md)), the alleys keep the only mouse.
 - 2026-09-12: "consider that the mouse is in the alley but the cat is usually not" (PLAYTEST-63), of how much it costs. Met on main: a small fright where she has little room.
 - 2026-09-24: "Mouse views (M100) … The code comment is positive, the queue is normative." (PLAYTEST-128 2): it turns the way it runs. Met on main; the model has every heading.
 
