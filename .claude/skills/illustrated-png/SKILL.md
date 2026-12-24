@@ -148,6 +148,8 @@ the game, gets its row there in the same change.
   model** (inbox #2209 in woolly-raven). Where the two pull apart, the reference says who or what it
   is, and the way a real body stands or a real thing is built decides a shape that the picture shows
   flat or that could not exist.
+- **Where there is a large drawing of the thing, the model is made from that**, not from the game's
+  small picture pixel by pixel (inbox #2262 in sandy-heron).
 - **What is there is modelled with its real shape and depth, never laid on as a flat** (inbox #2277 in
   sandy-heron). The player asked for the inside of an open van's back to be modelled properly, said not
   to skimp on models, and said that the model's complexity is no worry since it is rendered anyway.
@@ -170,7 +172,10 @@ the game, gets its row there in the same change.
   game's size most of a fine face is gone, so a yes to the render is no yes to the picture.
 - **Further conversions are shown together on one pull request, where the player decides one by
   one** (inbox #2209 in woolly-raven); the pull requests that build them can be several. Each graphic
-  stands there beside today's picture and reaches the game after the player's yes.
+  stands there beside other new ones and never beside an old version (inbox #2752 in calm-gecko;
+  `../orchestrating/references/visual-attempts.md`, "The page of pictures"). For now it goes into
+  the game once it is built, reviewed and green, without waiting for the player's answer
+  (inbox #2785 in velvet-sparrow).
 - **The picture is judged beside its drawn neighbors at the game's size**: their line, their number
   of color steps and their colors, with no soft light. The art style stays as it is, and the model under
   it is what gets better (inbox #2201 in bouncy-hedgehog). Detail that the picture shows to be noisy
@@ -220,10 +225,9 @@ that every generated image is correct.
   mirroring might not work for a modelled picture (inbox #2222 in sandy-ibis).
 - **That a sheet shows the game's own pixels and labels a finer render** ("Rendered from a model") is
   the orchestrator's, open to the player's correction (plush-owl).
-- **That the gathering pull request shows today's picture beside each new one, and that a model
-  reaches the game only after the yes given there** ("Rendered from a model") is the filer's reading,
-  open to the player's correction (plush-owl). The player asked for the one pull request and to
-  decide there one by one (inbox #2209 in woolly-raven).
+- **That a model waits for the yes given on the gathering pull request** is the filer's reading of
+  the player's word to decide there one by one (inbox #2209 in woolly-raven; plush-owl), and holds again
+  when the player ends the going in without waiting ("Rendered from a model", inbox #2785 in velvet-sparrow).
 - **That noise is judged at the game's size, still and moving, and fixed in the model** ("Rendered
   from a model") is the filer's reading, open to the player's correction. The player's word
   is that too much detail might make things noisy and that this is fixed after it became too noisy

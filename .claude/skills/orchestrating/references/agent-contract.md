@@ -5,7 +5,8 @@ carries its task, its read-first list for the task, its fence and its live-agent
 says to follow this file; `tools/agent-setup.sh` prints the spawn prompt that names both. Where
 the brief and this file differ, the brief's task-specific line wins and says so.
 
-**Read first, in order:** the entry's folder under `docs/todo/` (its `README.md` and every item
+**Read first, in order:** each work item on the brief's `Items:` line, whole, its section
+`## What the player said of it` above all, since every sentence there is one the work has to meet (inbox #2788); the entry's folder under `docs/todo/` (its `README.md` and every item
 file); the playtest files it cites under `docs/playtests/` (the player's own words — these win over
 the entry's paraphrase); the records the brief names under `docs/decisions/` (`tools/decisions.sh
 <noun>` finds more); then the source files. `CLAUDE.md` is already in your context. **Before your
@@ -17,7 +18,9 @@ refusal and the reading is yours to do first. **Nor can it see what is in your c
 transcript for a tool call that reads each skill it named (a `Read` of the whole file, the `Skill` tool, or another tool call, a shell or script command, that
 names the file), refuses again naming those with none, and lets the third attempt through whatever the
 transcript shows (the orchestrator's proposal, sandy-trout, which the player approved, inbox #1588 in teal-quail). A refusal is answered by reading every skill it names that is not already in your context, whole,
-before the edit is made again, and never by a helper that retries a refused edit on its own.
+before the edit is made again, and never by a helper that retries a refused edit on its own. The same refusal names the work items
+of the brief's `Items:` line, and is answered the same way; one that says the brief has no such line is
+a stop, reported to the orchestrator, whose line it is.
 This file carries what a builder needs of **verify** and **committing**, so neither is read for an
 ordinary task, and a tool the brief names explains itself: run `tools/<name> --help`.
 

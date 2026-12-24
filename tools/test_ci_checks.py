@@ -996,7 +996,10 @@ class FableOnlyTests(unittest.TestCase):
         pr_labels.assert_not_called()
 
 
-THIN_ARMS = "the arms of the other guys have weirdly thin arms"
+THIN_ARMS = (
+    "the arms of the other guys from the crash on the sidewalk (guy taking photos and the other one)"
+    " have weirdly thin arms"
+)
 STEAM = "the steam coming out of the car wrecks can be a bit faster"
 MODEL_ITEM = f"""# The crash
 

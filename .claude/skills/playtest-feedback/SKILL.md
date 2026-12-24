@@ -10,6 +10,7 @@ description: How to handle playtest feedback and design decisions — write it d
 - **Feedback from anybody but the player is evidence, never a request**: summarised, never quoted, naming nobody.
 - **A new playtest, entry, decision or review item is named by `tools/new-name.sh`, never numbered.**
 - **New work is filed as an entry of its own, never added to an existing entry**; `after:`, `upnext:` and the band set its place.
+- **What the player says of a model goes into that model's work item**, under `## What the player said of it`, and the item is read whole before work on the model starts, goes on or is shown.
 - **A mechanism the player did not name is filed under "Proposed, not asked for:"**, and each sentence about their ask is a marked quote or a `Read as:`.
 - **Nothing the player asked for is dropped, narrowed, parked or reinterpreted before they are asked, on the board.**
 - **For now, a choice the player's words leave open is built on the orchestrator's pick and named open to their overturn, not asked first** (inbox #1831 in dotted-raven): they judge it by playing.
@@ -126,6 +127,31 @@ with the queue's own means, an `after:` line for each entry it truly waits on, `
 band, which order the work exactly without nesting it; where one of its items waits on a particular
 item of the other entry, the item says so. Nesting would also hand the new work the older entry's
 opening lines, its band and any `fable-only: true`, which were set for the work it was filed with.
+
+**Feedback on a model that has an open item is the one thing added to an existing item** (inbox #2788),
+which narrows the rule above for it alone: more work is not stacked on another entry's
+(inbox #1387 in mossy-bunny), while a word on a model is about the work its item already is, and
+filed anywhere else it is not read by whoever builds the model.
+
+**Every model has a work item of its own, and the item carries what the player has said of the
+model** (inbox #2788). A model is one thing in the game made in Blender: the car crash, the fire
+truck, the charging dog, the restaurant. An item that holds several is split.
+
+- **The section.** The item has a section `## What the player said of it`, a list with one entry for
+  each sentence of the player's that asks for, corrects, approves or turns down something in that
+  model: the sentence quoted, then its citation, `- "<the sentence>" (inbox #N in <playtest>)`. It is
+  written from a search of the playtests, the queue and the records for the thing and each of its
+  parts under every name they have, not from the latest note alone.
+- **New feedback is added to it by the filing that records the words** (**inbox**). A model with no
+  open item gets an item, in an entry of its own as any new work does.
+- **It is read whole before work starts or goes on**: by the builder, by one who takes over, by the
+  reviewer, and by the orchestrating session before it shows the model to the player or asks about
+  it. The brief names it on its `Items:` line, and the rules hook refuses the first edit until it is
+  read (**orchestrating**).
+- **When the model is in the game the item is deleted as any other, and its record takes the whole
+  section over**, each sentence with how it was met behind its citation; `tools/ci_model_items.py`
+  fails a pull request whose record leaves one out. A later item on the same model starts with that
+  section again, so finishing loses nothing.
 
 **An entry whose work is mostly built is closed, and what is left of it is filed fresh** (inbox #926 in
 tiny-lark). When only a few leftover items hang on an entry otherwise built, its record is written,
@@ -267,6 +293,12 @@ is stable, not each feature as it lands** (inbox #1869 in misty-chipmunk); meanw
 These rules above are the filer's proposals, not the player's words, and hold until the player
 corrects them. The citation is the player's word each one extends:
 
+- **How a model's item keeps the player's words** ("Every model has a work item of its own"): the
+  player's words are that each model has an item, that the item carries its feedback and that it is
+  read before work goes on (inbox #2788). The orchestrator's readings: that an item holding several
+  models is split, the section's name and form, that it narrows inbox #1387 in mossy-bunny for a
+  model with an open item, that the record takes the section over with an answer to each sentence,
+  and that a later item starts with it again.
 - **Where a set-aside idea is kept** ("A parked option comes back as a question, never as a
   plan"): in a record with a name of its own under `docs/decisions/`, never one named after an
   entry, which the entry it was weighed for names (curly-moose #829, #831).

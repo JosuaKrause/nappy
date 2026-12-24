@@ -15,9 +15,8 @@ quoted sentence has to stand, word for word (`lib_ci.normalize`), either
 
 An item is written, and a record answers it, as a list with one sentence to an entry:
 
-    - "the arms of the other guys have weirdly thin arms" (inbox #2350 in woolly-elk)
-    - "the arms of the other guys have weirdly thin arms" (inbox #2350 in woolly-elk): as thick as
-      a walker's now; the clip in the evidence folder shows both.
+    - "<the player's sentence>" (inbox #N in <playtest>)
+    - "<the player's sentence>" (inbox #N in <playtest>): <how it was met, and what shows it>
 
 A block quote (`> `) in the item's section is read as one quoted sentence too.
 
