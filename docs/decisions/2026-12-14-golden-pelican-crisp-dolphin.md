@@ -20,7 +20,7 @@ Step J of golden-pelican's plan, its second part, after the police car (golden-p
 - **The road a front needs** grows with the truck's length, 1313 px against 1157 (`RoadsToAFront`).
 
 **The orchestrator's reading, open to the player's overturn.**
-- **It waits behind a car stuck before it.** The player's rule is that the crowd yields and events keep their course (inbox #884 in plaid-raven). A car ahead of it in its lane has nowhere to go, so it waits for that one, and everybody else makes way. Open beside it: "faster cars should either slow down or when the opposite lane is clear overtake the slower car" (PLAYTEST-02 4), put off with the player's yes.
+- **It waits behind a car stuck before it.** The player's rule is that the crowd yields and events keep their course (inbox #884 in plaid-raven). A car ahead of it in its lane has nowhere to go, so it waits for that one, and everybody else makes way. Open beside it, in the entry coral-hare: "faster cars should either slow down or when the opposite lane is clear overtake the slower car" (PLAYTEST-02 4), put off with the player's yes.
 - **There is no mark for its turn.** The mark says that a strike comes. A truck that turns stands for her on the street it turns into, so a mark there would promise a strike that never comes.
 - **7.3 s for a junction stands**: main's 4.3 s were driven through cars.
 - **It stops in the lane it comes down**, on whichever side of the road that is, and not at the curb across from the fire.
@@ -38,7 +38,7 @@ Step J of golden-pelican's plan, its second part, after the police car (golden-p
 
 **Open, in the entry speckled-wombat, which comes after golden-pelican:** "new car rule should apply generally. the side is okay came from the smaller draw size earlier -- now this problem doesn't exist anymore" (inbox #2583 in plush-magpie). The truck's side still only stops her.
 
-**Open, to be an entry of its own:** "faster cars should either slow down or when the opposite lane is clear overtake the slower car" (PLAYTEST-02 4), put off with their yes. The truck slows down and waits behind a car that is stuck; it does not overtake.
+**Open, the entry coral-hare:** "faster cars should either slow down or when the opposite lane is clear overtake the slower car" (PLAYTEST-02 4), put off with their yes. The truck slows down and waits behind a car that is stuck; it does not overtake.
 
 **Met: the body and the ladder.** The picture of the model shows each.
 
