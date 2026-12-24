@@ -1,8 +1,11 @@
 # quiet-bunny — The cable crew and the power crew of the repair van are in the game · 2026-12-23
 
-The items `the-cable-repair-van.md` and `the-power-repair-van.md`: the second and third crew of the repair van (the row
-`repair_van`), asked for as "sewer/cable/electricity repair van with orange cones and manhole" (inbox #450 in
-minty-hedgehog). On #2733, which lands after #2714.
+The item `the-cable-repair-van.md`, the second crew of the repair van (the row `repair_van`), and with it the third, the
+power crew, which had no item on `main`: the three asked for as "sewer/cable/electricity repair van with orange cones and
+manhole" (inbox #450 in minty-hedgehog). On #2733, which lands after #2714. The item
+`the-sewer-repair-van-and-its-work-site.md` leaves the queue here too: #2714 puts that van and its site into the game
+(the record golden-pelican-curly-tapir), and what a person judges of it is in the review item
+golden-pelican-dotted-elk.
 
 **The yes**, direct quote, to the pictures of the two models: "New: the repair van's cable crew and electricity crew
 (not in the game yet) -- cool" (inbox #2734 in pebbly-hawk). Of what is modelled already, direct quote: "let's

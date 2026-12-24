@@ -10,7 +10,6 @@
 - **The drawing in the game**, which goes in once the modelled van is there (the entry quiet-bunny, with golden-pelican's step for the parked vehicles). The van's picture is the one with nobody in the hole, and he is a layer of his own under the event, as the busker's arm is (`EventScenery`, which knows two pictures and needs 24, or none while he is gone). Each van draws its pauses from its own seed, and he stops while he is off the screen.
 - **Not here: the cones** on the road beside his van. Their pictures are in the same folder, and their place, what they cover and the cars beside them are in the entry sunny-hare's item.
 - **His shadow**: the van's long shadow has the still worker's in it. Whether it stays as it is, or is one with nobody in the hole while he is gone, is decided at the build.
-- **The cable and the power crew** of the same row, which are not modelled yet. The hose of the sewer van is in the small pictures, so each crew gets its own, rendered by the same script.
 
 **What stays:** the row's silence, the barrier and the cones of the site, the van's look. He is a drawing and closes nothing.
 

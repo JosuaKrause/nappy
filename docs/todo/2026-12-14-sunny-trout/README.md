@@ -16,4 +16,4 @@ priority: next
 1. [the-two-drivers-of-the-crash-argue.md](the-two-drivers-of-the-crash-argue.md).
 2. [the-crash-and-the-four-burnt-out-cars-in-the-game.md](the-crash-and-the-four-burnt-out-cars-in-the-game.md), after the first.
 
-**Proposed, not asked for:** the band `next`; that the two drivers and the wrecks' going into the game are one entry, since they are one scene; and that the other standing scenes with people, the construction crew, the food cart's vendor, the market stall's seller, the poster crew pasting a wall and the cable and power crews of the repair van, also do something, as the entry silver-alpaca proposes. The plainer alternative is the crash alone.
+**Proposed, not asked for:** the band `next`; that the two drivers and the wrecks' going into the game are one entry, since they are one scene; and that the other standing scenes with people, the construction crew, the food cart's vendor, the market stall's seller and the poster crew pasting a wall, also do something, as the entry silver-alpaca proposes. The plainer alternative is the crash alone.

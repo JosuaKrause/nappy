@@ -23,4 +23,4 @@ after: 2026-12-14-golden-pelican
 **Items.**
 1. [the-worker-is-the-right-size-and-goes-up-and-down.md](the-worker-is-the-right-size-and-goes-up-and-down.md).
 
-**Proposed, not asked for:** the band `next`; that the cable crew and the power crew of the same row get the same worker and the same going up and down, since they are the row's other two drawings; and that the other standing scenes with people, the construction crew, the food cart's vendor, the market stall's seller and the poster crew pasting a wall, each also do something that shows they are working. The player named the crash and the manhole; the plainer alternative is those two alone.
+**Proposed, not asked for:** the band `next`, and that the other standing scenes with people, the construction crew, the food cart's vendor, the market stall's seller and the poster crew pasting a wall, each also do something that shows they are working. The player named the crash and the manhole; the plainer alternative is those two alone.

@@ -52,7 +52,8 @@ func _test_a_round_is_drawn_and_a_vans_own(t: TestRunner, who: String, kit: Vehi
 	t.check(least >= LEAST_ROUND, "%s takes %.2f s at the least for a round" % [who, least])
 
 ## A round of three steps, held for a second each: whichever it is taken up at, the next is the next of the three, and
-## after the last comes the first.
+## after the last comes the first. Which it is taken up at is the van's own, so two that stream in together do not start
+## their rounds together.
 func _test_a_set_round_goes_in_its_order(t: TestRunner) -> void:
 	var order: Array[String] = ["one", "two", "three"]
 	var set_round: Array[VehicleKit.Beat] = []
@@ -66,3 +67,7 @@ func _test_a_set_round_goes_in_its_order(t: TestRunner) -> void:
 	for n in range(1, seen.size()):
 		wrong += 0 if seen[n] == order[(order.find(seen[n - 1]) + 1) % order.size()] else 1
 	t.check(wrong == 0, "a set round goes in its order and then over again (%s)" % [seen])
+	var begins: Dictionary[String, bool] = {}
+	for roll in 20:
+		begins[VanCrewClock.new(false, roll, set_round).step_at(0.5)] = true
+	t.check(begins.size() == order.size(), "vans take a set round up at different steps (%s)" % [begins.keys()])
