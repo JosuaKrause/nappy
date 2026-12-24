@@ -29,6 +29,7 @@ func run(t: TestRunner) -> void:
 	_test_every_row_loads_on_the_players_streets(t)
 	_test_every_row_that_is_a_wall_by_its_body_shuts_its_sidewalk(t)
 	_test_every_soft_seal_shuts_both_sidewalks(t)
+	_test_a_soft_seal_stands_nothing_where_it_has_no_picture(t)
 	_test_every_hard_seal_shuts_its_street_by_all_its_bodies_together(t)
 	_test_a_regions_wall_and_its_door_shut_both_sidewalks(t)
 	_test_a_row_that_says_it_leaves_a_lane_leaves_one(t)
@@ -250,6 +251,22 @@ func _test_every_soft_seal_shuts_both_sidewalks(t: TestRunner) -> void:
 				for high: bool in [false, true]:
 					_check(t, map, segment, [bodies[1 if high else 0]], high, true, candidate.id)
 		t.check(asked > 0, "there were soft seals to ask (%d)" % asked)
+
+## Of what fills a sidewalk (`SidewalkFilling`), a seal puts nothing on a sidewalk it has no picture for: the scaffold is
+## never on the lower sidewalk of a street running across, where no front shows for it to stand against (inbox #2752 in
+## amber-marten).
+func _test_a_soft_seal_stands_nothing_where_it_has_no_picture(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var map := SpanningStreets.map_of(lattice)
+		for candidate in SealPlanner.candidates():
+			if candidate.strength != SealPlanner.Strength.SOFT:
+				continue
+			for horizontal: bool in [false, true]:
+				for plan in _seal(map, SpanningStreets.street_of(lattice, horizontal), candidate):
+					var fills := plan.row().body().fills_as()
+					if fills != &"":
+						t.check(SidewalkFilling.of(fills).stands_at(BodyStance.of_plan(map, plan).sidewalk_place()),
+								"%s stands on a sidewalk it has a picture for" % plan.row().id())
 
 func _seal(map: CityMap, segment: StreetNetwork.Segment, candidate: SealPlanner.Candidate) -> Array[EventPlan]:
 	return SealPlanner.seal_street(_rows(map.lattice()), map, segment, candidate, RouteSource.new(), {},

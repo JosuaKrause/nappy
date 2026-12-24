@@ -181,10 +181,10 @@ const _DRAWN_ON_A_BUILDING: Array[String] = ["burning_building", "burnt_shell"]
 const _SPREAD_LOOKS: Array[EventDef.Look] = [
 	EventDef.Look.ROADWORKS, EventDef.Look.STALL, EventDef.Look.ROADBLOCK,
 	EventDef.Look.CLOSING_ROADBLOCK,
-	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL, EventDef.Look.CAFE,
+	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL,
 	EventDef.Look.PROTEST, EventDef.Look.FIREFIGHT,
 	EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN,
-	EventDef.Look.SCAFFOLDING, EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.WORKS_FENCE,
+	EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.WORKS_FENCE,
 ]
 
 ## **Whether a row is a spread is its own data** (`BodySpec.as_a_spread()`), set on exactly the rows

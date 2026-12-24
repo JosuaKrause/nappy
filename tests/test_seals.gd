@@ -938,7 +938,7 @@ func _test_thinning_leaves_a_walkable_line(t: TestRunner) -> void:
 			if not def:
 				continue
 			checked += 1
-			var across := def.body().half_across_its_street(true) if def.body().is_a_vehicle() else def.obstructs_within()
+			var across := def.body().half_across_its_street(true) if def.body().stands_on_its_ground() else def.obstructs_within()
 			t.check(across * 2.0 <= own_pavement,
 					("seal candidate %s's row %s obstructs %.0fpx across, more than its own " +
 					"%.0fpx pavement — it could reach the side thinning opens")
@@ -1357,7 +1357,7 @@ func _test_no_seal_body_stands_in_a_street_tree(t: TestRunner) -> void:
 				t.check(not trees.has(tile),
 						"seed %d day %d: seal '%s' stands in a street tree at %s"
 						% [map.city_seed(), day, plan.row_id(), tile])
-				if plan.is_a_parked_vehicle():
+				if plan.stands_on_its_ground():
 					vehicles += 1
 					t.check(not map.fixtures().has_a_pit_under(plan.shut_ground().box()),
 							"seed %d day %d: the seal's '%s' at %s lies over no tree's pit"
@@ -1906,7 +1906,7 @@ func _test_day_one_walls_every_alley_mouth_on_a_lesson_street(t: TestRunner) -> 
 		if not tutorial:
 			continue
 		var seals := _seals_for(map, 1)
-		var vehicles := seals.filter(func(plan: EventPlan) -> bool: return plan.is_a_parked_vehicle())
+		var vehicles := seals.filter(func(plan: EventPlan) -> bool: return plan.stands_on_its_ground())
 		for mouth in tutorial.alley_mouths():
 			var rect: Rect2i = mouth[0]
 			var at_start: bool = mouth[1]

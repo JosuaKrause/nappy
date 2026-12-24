@@ -60,7 +60,6 @@ const GAIT_FAMILY_DICTS := {
 }
 
 const IDLE_FAMILY_DICTS := {
-	"cafe_sitter": [EventPictures.CAFE_SITTER_BY_VIEW, EventPictures.CAFE_SITTER_BY_VIEW_B],
 	"busker": [EventPictures.BUSKER_BY_VIEW, EventPictures.BUSKER_BY_VIEW_B],
 }
 
@@ -369,7 +368,6 @@ func _the_dog_drawn(instance: EventInstance) -> Array[String]:
 ## ways over a long enough run.
 func _test_idle_families_alternate_on_time_without_moving(t: TestRunner) -> void:
 	var periods := {
-		"cafe_tables": EventPictures.SITTER_IDLE_PERIOD,
 		"busker": EventPictures.BUSKER_STRUM_PERIOD,
 	}
 	for def_id: String in periods:

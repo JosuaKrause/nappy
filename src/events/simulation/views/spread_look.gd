@@ -30,8 +30,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 						idle_is_stepping(EventPictures.BURST_MAIN_SPLASH_PERIOD)), canvas)
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_draw_the_spread(canvas)
-		EventDef.Look.SCAFFOLDING:
-			_draw_the_spread(canvas)
 
 ## Told just before the slices are freed, so whatever stands behind one (the event's rim) is given
 ## back first by its owner.
@@ -161,8 +159,6 @@ func _spread_pictures() -> PackedStringArray:
 			return PackedStringArray([EventPictures.BARRICADE_PILE, ""])
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			return PackedStringArray([EventPictures.COLLAPSED_FRONTAGE, ""])
-		EventDef.Look.SCAFFOLDING:
-			return PackedStringArray([EventPictures.SCAFFOLDING, ""])
 		EventDef.Look.ROADBLOCK:
 			return PackedStringArray([EventPictures.roadblock_segment_texture(event.runs_vertically()),
 					EventPictures.ROADBLOCK_END])

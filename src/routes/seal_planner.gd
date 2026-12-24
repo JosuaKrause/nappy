@@ -222,7 +222,7 @@ static func _build_candidates() -> Array[Candidate]:
 		# From day 2 *(minty-dolphin #834, the player: "yes, let's keep things light on day 1. move it
 		# to day 2")*: the row is act I's and offered from the act's first day, so the picture waits.
 		_candidate("car_accident_seal", Strength.HARD, ["car_accident"], 2),
-		_candidate("skip_scaffolding_pair", Strength.SOFT, ["skip", "scaffolding"]),
+		_candidate("skip_scaffolding_pair", Strength.SOFT, ["scaffolding", "skip"]),
 		_candidate("burst_main_seal", Strength.HARD, ["burst_water_main"]),
 		# Act I's second picture solid all across, so a pedestrian street has two on days 1 to 3
 		# (`_closes_a_precinct()`); offered there only, so every other street's draw is unchanged.
@@ -402,7 +402,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 	planned.append_array(_thin_soft_pairs(map, soft_pairs, rng))
 	var beside_the_mouths := doors.duplicate()
 	for body in planned:
-		if body.is_a_parked_vehicle():
+		if body.stands_on_its_ground():
 			beside_the_mouths.append(body)
 	planned.append_array(_seal_alley_mouths(rows, map, route, spec, rng, skip, tutorial, beside_the_mouths))
 	return planned
@@ -1076,7 +1076,7 @@ static func _stands_in_something(rows: EventCatalogue, map: CityMap, segment: St
 	if candidate.strength == Strength.HARD:
 		return false
 	for body in _place(rows, map, segment, candidate, along):
-		if not body.is_a_parked_vehicle():
+		if not body.stands_on_its_ground():
 			continue
 		if map.fixtures().has_a_pit_under(body.shut_ground().box()) \
 				or map.fixtures().has_a_foot_under(BodyStance.of_plan(map, body).pieces()):
@@ -1425,7 +1425,7 @@ static func _alley_mouth_body_rect(map: CityMap, rect: Rect2i, vertical: bool, a
 	var at := map.tile_rect_to_world(mouth).get_center()
 	var reach := alley_mouth_body_reach(map.lattice(), vertical)
 	for door in doors:
-		if door.body_ground().overlaps(ShutGround.disc(at, reach)) if door.is_a_parked_vehicle() \
+		if door.body_ground().overlaps(ShutGround.disc(at, reach)) if door.stands_on_its_ground() \
 				else door.obstructs_within() > 0.0 \
 				and at.distance_to(door.placed_at()) < door.obstructs_within() + reach:
 			var inward := Vector2i.DOWN if vertical else Vector2i.RIGHT

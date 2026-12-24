@@ -9438,6 +9438,35 @@
         "art/illustrated/long-shadows/repair_van_west.png"
       ]
     },
+    "sidewalk_fillings": {
+      "lifetime": "resident: the restaurant's tables, the dumpster and the scaffolding may stand on any day (`EventPictures.VEHICLE_PAGES`)",
+      "padding": "transparent",
+      "consumers": [
+        "src/events/data/sidewalk_filling.gd"
+      ],
+      "members": [
+        "art/illustrated/sidewalk-fillings/dumpster_lower.png",
+        "art/illustrated/sidewalk-fillings/dumpster_lower_shadow.png",
+        "art/illustrated/sidewalk-fillings/dumpster_up.png",
+        "art/illustrated/sidewalk-fillings/dumpster_up_shadow.png",
+        "art/illustrated/sidewalk-fillings/dumpster_upper.png",
+        "art/illustrated/sidewalk-fillings/dumpster_upper_shadow.png",
+        "art/illustrated/sidewalk-fillings/restaurant_left.png",
+        "art/illustrated/sidewalk-fillings/restaurant_left_shadow.png",
+        "art/illustrated/sidewalk-fillings/restaurant_lower.png",
+        "art/illustrated/sidewalk-fillings/restaurant_lower_shadow.png",
+        "art/illustrated/sidewalk-fillings/restaurant_right.png",
+        "art/illustrated/sidewalk-fillings/restaurant_right_shadow.png",
+        "art/illustrated/sidewalk-fillings/restaurant_upper.png",
+        "art/illustrated/sidewalk-fillings/restaurant_upper_shadow.png",
+        "art/illustrated/sidewalk-fillings/scaffolding_lower.png",
+        "art/illustrated/sidewalk-fillings/scaffolding_lower_shadow.png",
+        "art/illustrated/sidewalk-fillings/scaffolding_up.png",
+        "art/illustrated/sidewalk-fillings/scaffolding_up_shadow.png",
+        "art/illustrated/sidewalk-fillings/scaffolding_upper.png",
+        "art/illustrated/sidewalk-fillings/scaffolding_upper_shadow.png"
+      ]
+    },
     "vehicle_backing_truck": {
       "lifetime": "taken by nothing: nothing draws these until step I of golden-pelican's plan does, which holds this page from day 3, when the truck first backs across a sidewalk",
       "padding": "transparent",

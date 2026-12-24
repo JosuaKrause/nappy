@@ -295,15 +295,12 @@ func _test_figure_parts(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
 	# The row, the heading it is sited along, the street it stands on, the period it swaps on and
-	# whether its view is the mirrored one: 1 for mirrored, 0 for not, -1 for a café, whose sitters
-	# each face their own table (`tests/test_event_views.gd` holds which way).
+	# whether its view is the mirrored one: 1 for mirrored, 0 for not.
 	var cases: Array = [
 		["busker", Vector2.RIGHT, false, EventPictures.BUSKER_STRUM_PERIOD, 0],
 		["busker", Vector2.LEFT, false, EventPictures.BUSKER_STRUM_PERIOD, 1],
 		["busker", Vector2.DOWN, false, EventPictures.BUSKER_STRUM_PERIOD, 0],
 		["poster_crew", Vector2.UP, false, EventPictures.POSTER_CREW_PASTE_PERIOD, 0],
-		["cafe_tables", Vector2.RIGHT, false, EventPictures.SITTER_IDLE_PERIOD, -1],
-		["cafe_tables", Vector2.RIGHT, true, EventPictures.SITTER_IDLE_PERIOD, -1],
 	]
 	for case: Array in cases:
 		var id: String = case[0]

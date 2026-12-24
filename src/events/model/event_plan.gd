@@ -342,7 +342,7 @@ func clearance(her_reach: float) -> float:
 func leaves_clear(point: Vector2, her_reach: float, reach: float) -> bool:
 	if point.distance_to(where_it_stands_now()) >= reach:
 		return true
-	return is_a_parked_vehicle() and not shut_ground().is_within(point, her_reach) \
+	return stands_on_its_ground() and not shut_ground().is_within(point, her_reach) \
 			and point.distance_to(body_at()) >= _def.field_reach()
 
 ## Where this event stands now: its instance's position while it is in the world, where it stands
@@ -406,7 +406,7 @@ func shut_ground() -> ShutGround:
 	if _shut_ground == null:
 		if not is_placed():
 			return ShutGround.nothing()
-		if is_a_parked_vehicle():
+		if stands_on_its_ground():
 			_shut_ground = ShutGround.rect(BodyStance.by_the_lattice(_def, _position, _facing).parked_ground())
 		elif shuts_a_rectangle():
 			_shut_ground = body_ground()
@@ -435,13 +435,13 @@ func body_ground() -> ShutGround:
 ## question every rule that puts a row down asks of the two together (`StreetInvalidation.room_around()`,
 ## `SharedGroundRule`). False where neither is a vehicle, whose middles the spacing holds apart.
 func shares_ground_with(other: EventPlan) -> bool:
-	if not is_a_parked_vehicle() and not other.is_a_parked_vehicle():
+	if not stands_on_its_ground() and not other.stands_on_its_ground():
 		return false
 	return body_ground().overlaps(other.body_ground()) or _keeps_off(other) or other._keeps_off(self)
 
-## Whether it is a vehicle that `other` stands or sets out at with no room for her, or walks into.
+## Whether it stands on its own rectangle and `other` stands or sets out at with no room for her, or walks into.
 func _keeps_off(other: EventPlan) -> bool:
-	if not is_a_parked_vehicle():
+	if not stands_on_its_ground():
 		return false
 	var ends := other._ends()
 	if keeps_her_off(ends[0]):
@@ -451,14 +451,14 @@ func _keeps_off(other: EventPlan) -> bool:
 			return true
 	return false
 
-## Whether it is a parked vehicle, which keeps her off a rectangle and no disc (`shut_ground()`).
-func is_a_parked_vehicle() -> bool:
-	return _def.body().is_a_vehicle()
+## Whether it is a parked vehicle or fills its sidewalk, which keeps her off a rectangle and no disc (`shut_ground()`).
+func stands_on_its_ground() -> bool:
+	return _def.body().stands_on_its_ground()
 
 ## Whether the ground it shuts is a rectangle and no disc: a parked vehicle's, and a burnt-out car's, which lies in a row
 ## of them from house to house whose circles would leave a hole between two.
 func shuts_a_rectangle() -> bool:
-	return is_a_parked_vehicle() or _def.body().is_one_of_a_row()
+	return stands_on_its_ground() or _def.body().is_one_of_a_row()
 
 ## Whether she cannot stand at `at` for its body, or for the route it walks.
 func keeps_her_off(at: Vector2) -> bool:
@@ -604,7 +604,7 @@ func denies(at: Vector2, reach: float) -> bool:
 			if at.distance_to(point) > reach:
 				return false
 		return true
-	return at.distance_to(body_at()) <= reach or is_a_parked_vehicle() and shut_ground().is_within(at, 0.0)
+	return at.distance_to(body_at()) <= reach or stands_on_its_ground() and shut_ground().is_within(at, 0.0)
 
 ## **Whether this plan walks a beat**: its row paces (`RouteSpec.paces_a_beat()`) and a beat is
 ## laid, so what it denies is the ground the beat never leaves free (`denies()`), and the street it
@@ -620,7 +620,7 @@ func reach_touches(rect: Rect2, reach: float) -> bool:
 	var grown := rect.grow(reach)
 	if grown.has_point(body_at()):
 		return true
-	if is_a_parked_vehicle() and shut_ground().box(Tuning.PLAYER_BODY_RADIUS).intersects(rect, true):
+	if stands_on_its_ground() and shut_ground().box(Tuning.PLAYER_BODY_RADIUS).intersects(rect, true):
 		return true
 	for point in _path:
 		if grown.has_point(point):
@@ -672,7 +672,7 @@ func reach_box(reach: float) -> Rect2:
 	for point in _path:
 		box = box.expand(point)
 	box = box.grow(reach + 1.0)
-	return box.merge(shut_ground().box(Tuning.PLAYER_BODY_RADIUS + 1.0)) if is_a_parked_vehicle() else box
+	return box.merge(shut_ground().box(Tuning.PLAYER_BODY_RADIUS + 1.0)) if stands_on_its_ground() else box
 
 ## Whether the clearance rule is about this placement: a lethal event with nothing else inside
 ## its whole field — `EventDef.field_reach()`, not `outer radius` alone, since a segment's field

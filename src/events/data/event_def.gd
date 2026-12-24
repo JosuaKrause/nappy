@@ -1076,8 +1076,7 @@ enum Pavement {
 	## row whose `OnHerWay.pastes_a_front()` is set).
 	AT_THE_FRONT,
 	## **Parked beside a road**: placed on the tile against the kerb, where `AT_THE_KERB` is, and standing across its
-	## sidewalk so that she fits past on neither side (`SidewalkStance`). Every vehicle parked along its street, and the
-	## skip.
+	## sidewalk so that she fits past on neither side (`SidewalkStance`). Every vehicle parked along its street.
 	PARKED,
 }
 
@@ -2120,10 +2119,13 @@ func core_reach() -> float:
 
 ## **The shape its field is priced from** (`EventInstance.field_shape()`), and the reach a long
 ## body gives it (`field_reach()`): its body's shape, or none — a point at its centre — for a row whose
-## field is priced from its centre (`FieldSpec.from_its_centre()`, the fire engine) or that has no
-## shape.
-func datum() -> GroundShape:
-	return null if _field.is_priced_from_its_centre() or _body.is_a_vehicle() else ground_shape()
+## field is priced from its centre (`FieldSpec.from_its_centre()`, the fire engine), for a parked vehicle or for one that
+## has no shape. What fills its sidewalk has a line of its own, by its street (`BodySpec.heard_from()`): on one running up
+## the screen where `runs_up`.
+func datum(runs_up := false) -> GroundShape:
+	if _field.is_priced_from_its_centre():
+		return null
+	return _body.heard_from(runs_up) if _body.stands_on_its_ground() else ground_shape()
 
 ## Whether what its field lands on her ignores every wall between, where every other field stops at
 ## one: the explosion outside the building.
@@ -2241,7 +2243,7 @@ static func _curb_to_the_far_column(street: StreetSection) -> float:
 ## denies beside it (`EventPlan.denies()`).
 func line_reach() -> float:
 	if _line_reach < 0.0:
-		var body_reach := 0.0 if _body.is_a_vehicle() else obstructs_within()
+		var body_reach := 0.0 if _body.stands_on_its_ground() else obstructs_within()
 		_line_reach = maxf(heard_within() if ends_the_day() else loud_within(), body_reach)
 	return _line_reach
 

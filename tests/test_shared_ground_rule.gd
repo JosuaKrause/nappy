@@ -33,7 +33,7 @@ func run(t: TestRunner) -> void:
 		var clear_of_it := maxf(spacing, 1.0 + maxf(half + half_its_own, maxf(half, half_its_own) + Tuning.PLAYER_BODY_RADIUS))
 		t.check(rule.allows(_standing_at(row, stands + Vector2(clear_of_it, 0.0)), Vector2i.ZERO,
 				NOT_PLACED, standing), "%s the spacing away from a standing %s is allowed" % pair)
-		if standing[0].is_a_parked_vehicle():
+		if standing[0].stands_on_its_ground():
 			t.check(clear_of_it > spacing and not rule.allows(_standing_at(row, stands + Vector2(clear_of_it - 3.0, 0.0)),
 					Vector2i.ZERO, NOT_PLACED, standing),
 					"%s 2 px into the end of a standing %s is refused, past the spacing as it is" % pair)

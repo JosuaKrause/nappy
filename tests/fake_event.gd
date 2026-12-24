@@ -442,7 +442,7 @@ func solid_box() -> Rect2:
 
 ## Overrides EventInstance.is_solid_within.
 func is_solid_within(at: Vector2, reach: float) -> bool:
-	if of_row != null and of_row.body().is_a_vehicle():
+	if of_row != null and of_row.body().stands_on_its_ground():
 		return at.distance_to(at.clamp(solid_box().position, solid_box().end)) <= reach
 	return at.distance_to(body_position()) <= solid_reach() + reach
 
