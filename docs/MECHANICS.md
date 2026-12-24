@@ -2264,7 +2264,7 @@ barricade catches her. See `docs/EVENTS.md`, "The heat".
 there when she walks toward them; a bright flash with each, matching the building's; random flashes
 for bombs further away; a little shake for a close one; nothing so short or quick it is dangerous
 for viewers)*. One the bag stood on a street is set off as she comes near
-it, from about 975px (`SetOffWatch`): its screen-edge badge, the mushroom cloud,
+it, from about 985px (`SetOffWatch`): its screen-edge badge, the mushroom cloud,
 points at it for a second, and then it goes off there, but only while it and the crater it leaves
 are wholly out of her sight, so neither a bang nor a crater ever appears in her view. The distance
 is what can be out of her sight at all (`Tuning.OUT_OF_SIGHT`, with her view led as far as it goes),
