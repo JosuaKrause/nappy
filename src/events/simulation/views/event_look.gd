@@ -640,7 +640,7 @@ func _draw_mark(canvas: CanvasItem) -> void:
 	# pulsing event would read as flickering in and out of existence.
 	var scale := 0.55 + 0.45 * swell
 	var width := EventPictures.MARK_WIDTH * scale
-	var at := Vector2(0.0, _picture_drop_now() - (EventPictures.MARK_HEIGHT + 10.0 * swell))
+	var at := _mark_foot() - Vector2(0.0, EventPictures.MARK_HEIGHT + 10.0 * swell)
 	var tips: Array[Vector2] = [at]
 	if event.source().caret_strength() == 2:
 		# Doubled, so lethal reads at a glance and never has to be told apart by hue. Filled, the
@@ -654,6 +654,11 @@ func _draw_mark(canvas: CanvasItem) -> void:
 	for tip in tips:
 		_drawer.caret(canvas, tip, width, _mark_colour(), warning)
 
+## The place on the ground, in the event's own space, that the caret stands over: its own node's, lowered with a picture
+## that is drawn below it (`_picture_drop_now()`).
+func _mark_foot() -> Vector2:
+	return Vector2(0.0, _picture_drop_now())
+
 ## The rectangle, in the event's own space, the caret `_draw_mark()` would draw this frame — its one
 ## or two chevrons at their swell, outline included — or an empty one when no mark is wanted. The
 ## same arithmetic the drawing does, so a test can ask what is actually drawn.
@@ -662,12 +667,12 @@ func mark_rect() -> Rect2:
 		return Rect2()
 	var swell := _share_of_its_peak_now()
 	var width := EventPictures.MARK_WIDTH * (0.55 + 0.45 * swell)
-	var at := Vector2(0.0, _picture_drop_now() - (EventPictures.MARK_HEIGHT + 10.0 * swell))
+	var at := _mark_foot() - Vector2(0.0, EventPictures.MARK_HEIGHT + 10.0 * swell)
 	var top := at.y - width * 0.8
 	if event.source().caret_strength() == 2:
 		top -= width * 0.85
 	var outline := 1.0
-	return Rect2(-width - outline, top - outline, (width + outline) * 2.0,
+	return Rect2(at.x - width - outline, top - outline, (width + outline) * 2.0,
 			at.y + width * 0.5 + outline - (top - outline))
 
 ## The rectangle, in the event's own space, of what it draws this frame: its picture (the box of

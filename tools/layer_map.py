@@ -259,6 +259,8 @@ STATIC_CACHES: dict[str, str] = {
     "SidewalkFilling._every": "what fills a sidewalk, a table of constants, each made once and never written",
     "SiteCrew._across": "the two who work at a site, made once from constants and never written",
     "SiteCrew._up": "the same two on a street running up the screen",
+    "CarCrash._up": "the car crash on a street running up the screen, made once from constants and never written",
+    "CarCrash._across": "the same on a street running across it",
     "EntityHalo._shared_material": "one shader material every halo shares",
     "LampShine._laid": "one material every lit lamp's glass shares",
     "LampShine._added": "one material every lit lamp's light on the ground shares",

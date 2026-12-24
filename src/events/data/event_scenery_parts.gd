@@ -47,16 +47,6 @@ const LAYERS := {
 		["busker_side_motion_1", 12, 12, 14, 16, true],
 		["busker_side_static_2", 9, 0, 17, 27, false],
 	],
-	"car_accident": [
-		["car_accident_static_0", 10, 5, 123, 45, false],
-		["car_accident_motion_1", 74, 0, 23, 14, true],
-		["car_accident_static_2", 173, 5, 17, 44, false],
-	],
-	"car_accident_vertical": [
-		["car_accident_vertical_static_0", 0, 1, 50, 118, false],
-		["car_accident_vertical_motion_1", 27, 48, 22, 19, true],
-		["car_accident_vertical_static_2", 15, 153, 20, 44, false],
-	],
 	"poster_crew_back": [
 		["poster_crew_back_static_0", 0, 28, 26, 16, false],
 		["poster_crew_back_motion_1", 18, 0, 12, 22, true],

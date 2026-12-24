@@ -43,8 +43,6 @@ VIEWS = ("front", "back", "side", "front_diagonal", "back_diagonal")
 EXPECTED_SPANS = {
     "burst_water_main": 7,
     "burst_water_main_vertical": 7,
-    "car_accident": 3,
-    "car_accident_vertical": 3,
     **{f"busker_{view}": 3 for view in VIEWS},
     "poster_crew_back": 5,
 }

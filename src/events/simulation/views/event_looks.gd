@@ -38,9 +38,10 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 			return FlockLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.BARRICADE, \
 				EventDef.Look.COLLAPSED_FRONTAGE, \
-				EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN, \
-				EventDef.Look.WORKS_FENCE:
+				EventDef.Look.FALLEN_TREE, EventDef.Look.BURST_MAIN, EventDef.Look.WORKS_FENCE:
 			return SpreadLook.new(event, look, body, drawer, skip_draw, drawn_view)
+		EventDef.Look.CAR_ACCIDENT:
+			return CrashLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.CAFE, EventDef.Look.SKIP, EventDef.Look.SCAFFOLDING, EventDef.Look.ROADWORKS, \
 				EventDef.Look.STALL:
 			return SidewalkFillingLook.new(event, look, body, drawer, skip_draw, drawn_view)
