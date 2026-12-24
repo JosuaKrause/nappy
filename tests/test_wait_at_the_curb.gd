@@ -509,7 +509,7 @@ func _test_a_car_that_turns_stops_for_who_is_on_foot(t: TestRunner) -> void:
 	# crosswalk the ones who walk up the screen are on.
 	for arm: Vector3i in [Vector3i(SIDE, STREET, 1), Vector3i(SIDE, STREET, 0)]:
 		_map.hold_segment(arm, HeldStreets.Why.SEAL)
-	for before: float in [40.0, 80.0, 120.0, 160.0]:
+	for before in range(30, 260, 15):
 		var crowd := _side_crowd(t)
 		var up := _curbs.ground(true)
 		var at := Vector2(up.line(SIDE, 0, 1), up.distance_to_the_curb(STREET, 0.0, 1.0) - before)
