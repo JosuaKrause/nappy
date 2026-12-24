@@ -120,6 +120,15 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 		for standing in VehicleKit.standing_as(look):
 			for picture in standing.standing_pictures():
 				pages[picture] = standing.page()
+		var filling := SidewalkFilling.drawn_as(look)
+		if filling != null:
+			for picture in filling.pictures():
+				pages[picture] = SidewalkFilling.PAGE
+		if look == EventDef.Look.ROADWORKS:
+			for runs_up: bool in [false, true]:
+				for worker in SiteCrew.at(runs_up):
+					for picture in worker.pictures():
+						pages[picture] = SiteCrew.PAGE
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):
 				pages[picture] = ModelledFigure.DOGS_ATLAS_GROUP if "-dog/" in picture else ModelledFigure.ATLAS_GROUP
@@ -155,6 +164,8 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 		var pages := PAGES.duplicate()
 		for standing in VehicleKit.standing_as(def.picture()):
 			pages.append(standing.page())
+		if SidewalkFilling.drawn_as(def.picture()) != null:
+			pages.append(SidewalkFilling.PAGE)
 		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"
 				% [def.id(), icon.get_file(), pages])
 	t.check(checked > 0, "some row offered a badge silhouette to check (%d)" % checked)

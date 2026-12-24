@@ -28,6 +28,7 @@ var _atlas := AtlasLibrary.new()
 
 func run(t: TestRunner) -> void:
 	_atlas.acquire(&"events")
+	_atlas.acquire(SidewalkFilling.PAGE)
 	await _test_a_stationary_thing_she_stands_in_is_unmarked(t)
 	_test_walking_toward_a_stationary_thing_earns_a_caret(t)
 	_test_the_caret_matches_the_halo_after_the_horizon(t)
@@ -42,6 +43,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_man_a_patrol_car_lets_out_carries_the_amber_caret_before_his_stop(t)
 	await _test_the_mark_still_breathes(t)
 	await _test_a_figure_in_parts_carries_its_caret_over_them(t)
+	_atlas.release(SidewalkFilling.PAGE)
 	_atlas.release(&"events")
 
 # ------------------------------------------------------------------- the mark ---

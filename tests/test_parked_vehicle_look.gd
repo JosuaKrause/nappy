@@ -34,7 +34,7 @@ func run(t: TestRunner) -> void:
 		atlas.acquire(page)
 	var asked := 0
 	for row in CatalogueRows.every():
-		if not row.body().is_a_vehicle():
+		if row.body().vehicles().is_empty() or not row.body().stands_on_its_ground():
 			continue
 		asked += 1
 		for way in WAYS:

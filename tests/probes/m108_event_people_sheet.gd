@@ -28,7 +28,6 @@ func run(t: TestRunner) -> void:
 		_row("poster crew", _heading_row("poster_crew", EventPictures.POSTER_CREW_BY_VIEW)),
 		_row("poster crew, square",
 				_heading_row("poster_crew_square", EventPictures.POSTER_CREW_SQUARE_BY_VIEW)),
-		_row("cafe sitter", _heading_row("cafe_tables", EventPictures.CAFE_SITTER_BY_VIEW)),
 		_row("protester (plain)", _heading_row("protest", EventPictures.PROTESTER_BY_VIEW)),
 	])
 

@@ -47,7 +47,7 @@ func has_room_ahead(candidate: EventPlan, around: Array[EventPlan]) -> bool:
 static func _stands_on(plan: EventPlan, heap: Rect2) -> bool:
 	if not plan.is_placed() or not plan.stands_still():
 		return false
-	var its := plan.shut_ground() if plan.is_a_parked_vehicle() else plan.body_ground()
+	var its := plan.shut_ground() if plan.stands_on_its_ground() else plan.body_ground()
 	return heap.has_point(plan.body_at()) or its.overlaps(ShutGround.rect(heap))
 
 ## The placed plans of `around` that have something lying ahead of them.

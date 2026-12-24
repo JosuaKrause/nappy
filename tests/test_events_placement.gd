@@ -1140,7 +1140,7 @@ func _test_a_lethal_rows_line_reach_is_its_whole_field(t: TestRunner) -> void:
 				% [def.id(), def.line_reach()])
 	t.check(lethal > 0, "the catalogue has lethal rows to ask (%d)" % lethal)
 	for def in CatalogueRows.every():
-		t.check(def.line_reach() >= def.obstructs_within() or def.body().is_a_vehicle(),
+		t.check(def.line_reach() >= def.obstructs_within() or def.body().stands_on_its_ground(),
 				"%s: no row reaches less than its own body" % def.id())
 
 ## Playtest 07, finding 7: *"there is also a car obstacle on the road that is basically a still
@@ -1475,7 +1475,7 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 				t.check(not trees.has(tile),
 						"seed %d day %d: '%s' stands in a street tree at %s"
 						% [map.city_seed(), day, plan.row_id(), tile])
-				t.check(not plan.is_a_parked_vehicle()
+				t.check(not plan.stands_on_its_ground()
 						or not map.fixtures().has_a_pit_under(plan.shut_ground().box()),
 						"seed %d day %d: the parked '%s' at %s lies over no tree's pit"
 						% [map.city_seed(), day, plan.row_id(), tile])
@@ -1656,7 +1656,7 @@ func _test_a_spread_never_lands_on_a_corner(t: TestRunner) -> void:
 		var map := _map()
 		for day in range(1, 15):
 			for plan in _planned(day):
-				if not plan.is_placed() or not plan.row().lies_as_a_spread():
+				if not plan.is_placed() or not plan.row().takes_no_corner():
 					continue
 				checked += 1
 				var tile := map.world_to_tile(plan.placed_at())
@@ -1665,4 +1665,4 @@ func _test_a_spread_never_lands_on_a_corner(t: TestRunner) -> void:
 				t.check(not on_corner,
 						"seed %d day %d: '%s' at tile %s is not on a corner"
 						% [run_seed, day, plan.row_id(), tile])
-	t.check(checked > 0, "some run placed a spread to check (%d)" % checked)
+	t.check(checked > 0, "some run placed a row no corner takes to check (%d)" % checked)

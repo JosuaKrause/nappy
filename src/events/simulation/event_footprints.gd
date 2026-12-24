@@ -81,6 +81,10 @@ static func parked_box_of(stance: BodyStance) -> Rect2:
 	for vehicle in stance.row().body().vehicles():
 		high = maxf(high, VehicleFootprint.of(vehicle).high_as_seen())
 	var ground := stance.footprint()
+	if stance.row().body().fills_as() != &"":
+		# Its picture reaches as far over its ground as its canvas does.
+		var above := stance.filling_picture().middle().y
+		high = maxf(0.0, above - (stance.center().y - ground.position.y))
 	return Rect2(ground.position - stance.center(), ground.size).grow_side(SIDE_TOP, high)
 
 ## **Everything a row can put on the screen**, standing on its feet at the origin, whichever way it
@@ -115,9 +119,11 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	var box := Rect2()
 	var any := false
 	var figures := EventPictures.modelled(row.picture())
-	if row.picture() == EventDef.Look.CHARGING_DOG and not row.waits_for_her():
+	# One whose look draws it smaller while it arrives is put down by that size and not by all its pictures can fill.
+	var arrives := Vector2.ZERO if row.waits_for_her() else EventPictures.arrives_as(row.picture())
+	if arrives != Vector2.ZERO:
 		figures = []
-		box = _standing_box(row.picture(), EventPictures.CHARGING_DOG_ARRIVES_AS)
+		box = _standing_box(row.picture(), arrives)
 		any = true
 	for figure in figures:
 		var his := wherever_he_stands(row, figure.box())

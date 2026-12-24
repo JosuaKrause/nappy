@@ -40,7 +40,7 @@ const WALK: PackedVector2Array = [
 
 ## Every family that gained a stride this round, its "a" and "b" tables paired so the
 ## completeness, distinctness and "differs from a" checks below run once over the whole set.
-## Neither `cafe_sitter` nor `busker` is here: their own idle-timer alternation is checked in its
+## `busker` is not here: his own idle-timer alternation is checked in its
 ## own section rather than folded into the distance-driven gait checks every entry here shares.
 const GAIT_FAMILY_DICTS := {
 	"protester": [EventPictures.PROTESTER_BY_VIEW, EventPictures.PROTESTER_BY_VIEW_B],
@@ -55,7 +55,6 @@ const GAIT_FAMILY_DICTS := {
 }
 
 const IDLE_FAMILY_DICTS := {
-	"cafe_sitter": [EventPictures.CAFE_SITTER_BY_VIEW, EventPictures.CAFE_SITTER_BY_VIEW_B],
 	"busker": [EventPictures.BUSKER_BY_VIEW, EventPictures.BUSKER_BY_VIEW_B],
 }
 
@@ -92,7 +91,7 @@ func _test_b_tables_are_complete(t: TestRunner) -> void:
 					"%s has a resolving idle-frame %s view" % [name, view])
 
 ## Every family with a b table draws something different from its own a frame at every view — the
-## walker precedent's own "legs and shoes cross" (or the sitters' lean, or the busker's raised
+## walker precedent's own "legs and shoes cross" (or the busker's raised
 ## hand) has to actually be a different picture, not a second preload of the same source.
 func _test_b_tables_differ_from_a_per_view(t: TestRunner) -> void:
 	for name: String in GAIT_FAMILY_DICTS:
@@ -212,13 +211,11 @@ func _test_crouched_cat_never_reads_the_running_b_frame(t: TestRunner) -> void:
 
 # ------------------------------------------------------------------- the idle timer ---
 
-## Neither the café sitters nor the busker ever move — `EventCatalogue._cafe_tables()`
-## and `_busker()` are both stationary rows — so their own alternation has to come from
+## The busker never moves — `EventCatalogue._busker()` is a stationary row — so his own alternation has to come from
 ## `idle_is_stepping()`'s timer rather than any distance covered, and it does actually flip both
 ## ways over a long enough run.
 func _test_idle_families_alternate_on_time_without_moving(t: TestRunner) -> void:
 	var periods := {
-		"cafe_tables": EventPictures.SITTER_IDLE_PERIOD,
 		"busker": EventPictures.BUSKER_STRUM_PERIOD,
 	}
 	for def_id: String in periods:
@@ -245,7 +242,7 @@ func _test_idle_families_alternate_on_time_without_moving(t: TestRunner) -> void
 		event.free()
 
 ## "A per-instance phase offset from the instance's own RNG stream so a row of sitters does not
-## lean in unison": two cafés sited at different positions must draw different offsets.
+## lean in unison": two events sited at different positions must draw different offsets.
 func _test_idle_phase_offset_differs_by_siting(t: TestRunner) -> void:
 	var def := Shipped.rows().by_id("cafe_tables")
 	var a := EventInstance.new()

@@ -4,7 +4,7 @@ extends EventLook
 ## mouse, the cat, the yeller, the neighbor, the
 ## cyclist, the chatting mother, the busker, the poster crews), the schoolchildren
 ## running as one pack behind their leader, the robber running down her sidewalk with a policeman
-## after him, and the single pictures that stand on a spot (a skip, a food cart, a vent's steam, a
+## after him, and the single pictures that stand on a spot (a food cart, a vent's steam, a
 ## crater, a loudspeaker mast).
 
 ## **Where each child of the schoolchildren's pack runs**: `(along, across)` px, the leader first,
@@ -105,8 +105,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			# branch `reversing_lorry` has above. The other four views exist so the family is
 			# whole if anything ever does turn one.
 			_draw_eight_view(EventPictures.POSTER_CREW_SQUARE_BY_VIEW, event.facing_now(), canvas)
-		EventDef.Look.SKIP:
-			_draw_simple(EventPictures.SKIP, canvas)
 		EventDef.Look.FOOD_CART:
 			_draw_simple(_food_cart_picture(), canvas)
 		EventDef.Look.IMPACT_CRATER:

@@ -255,7 +255,6 @@ func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 		"car_accident": EventPictures.CAR_ACCIDENT_SMOKE_PERIOD,
 		"burst_water_main": EventPictures.BURST_MAIN_SPLASH_PERIOD,
 		"busker": EventPictures.BUSKER_STRUM_PERIOD,
-		"cafe_tables": EventPictures.SITTER_IDLE_PERIOD,
 		"poster_crew": EventPictures.POSTER_CREW_PASTE_PERIOD,
 		"basement_steam": EventPictures.STEAM_BILLOW_PERIOD,
 	}
