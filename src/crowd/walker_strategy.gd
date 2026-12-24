@@ -158,7 +158,7 @@ var _body_detour_held := false
 var _yield_hurry := false
 var _yield_left := 0.0
 
-## What this walker does at the main road's curb while the light for people on foot is red: none for a walker whose crowd
+## What this walker does at the curb of a road he comes to: none for a walker whose crowd
 ## hands no curbs, as one built by hand.
 var _at_the_curb: WaitAtTheCurb = null
 
@@ -206,6 +206,13 @@ func may_be_placed_on(tile: Vector2i) -> bool:
 	return _map.tile_at(tile) != GameEnums.TileType.ROAD \
 			and _lanes_that_go_on(tile.y if _lane.is_vertical() else tile.x).has(_lane.lane_index())
 
+## No roll puts a walker on a crosswalk, where a car may be already. A scene may: whoever it stands there is on his way over
+## from his first step, and the cars know of him from then on (`WaitAtTheCurb`).
+##
+## Overrides LaneStrategy.may_be_rolled_onto.
+func may_be_rolled_onto(tile: Vector2i) -> bool:
+	return not Tile.is_road(_map.tile_at(tile))
+
 ## **The door's carve-out is per walker**, which is the one thing about a held segment that is not a
 ## fact about the day: a walker whose own answer is `TURNS_BACK` gets no carve-out at all, so a door
 ## reads to it exactly like a wall and it turns away at the last junction with the machinery that
@@ -218,11 +225,11 @@ func may_be_placed_on(tile: Vector2i) -> bool:
 func door_is_shut(key: Vector3i) -> bool:
 	return _door_answer == DoorAnswer.TURNS_BACK or key == _refused_door_key
 
-## Hands the walker the main road's curbs and the traffic it looks at there.
+## Hands the walker the curbs, the traffic he looks at there and the ones who are on a road.
 ##
 ## Overrides LaneStrategy.use_curbs.
-func use_curbs(curbs: CurbPlaces, gap: GapInTheTraffic) -> void:
-	_at_the_curb = WaitAtTheCurb.new(_mover, curbs, gap, WaitAtTheCurb.heeds_the_light(_rng.seed), _rng.seed)
+func use_curbs(curbs: CurbPlaces, gap: GapInTheTraffic, people: PeopleOnTheRoad) -> void:
+	_at_the_curb = WaitAtTheCurb.new(_mover, curbs, gap, people, WaitAtTheCurb.heeds_the_light(_rng.seed), _rng.seed)
 
 ## The clocks on a sidestep and a yield run down. A bump's own sidestep runs out on its clock; one
 ## taken to get round a body does not, since what ends it is being past the body.
@@ -241,10 +248,9 @@ func begin_frame(delta: float) -> bool:
 			_lane.end_the_detour()
 	_yield_left = maxf(0.0, _yield_left - delta)
 	if _at_the_curb != null:
-		if _lane.is_vertical():
-			_at_the_curb.let_go()
-		else:
-			_at_the_curb.advance(delta, _detour_left <= 0.0 and not _body_detour_held, _yield_left <= 0.0)
+		_at_the_curb.advance(delta, _detour_left <= 0.0 and not _body_detour_held, _yield_left <= 0.0)
+		if _detour_left <= 0.0 and _yield_left <= 0.0 and _at_the_curb.rests():
+			return true
 	if not _is_inside_a_hut():
 		return false
 	if _lane.has_left_the_field():
@@ -275,7 +281,7 @@ func paced_velocity(moving: Vector2) -> Vector2:
 	return moving * (1.0 if _yield_left <= 0.0 else _yield_factor()) \
 			* (1.0 if _door_state == DoorState.WALKING else _hold_factor())
 
-## Whether this walker stands at the main road's curb while the light is red (`WaitAtTheCurb`).
+## Whether this walker stands at a curb (`WaitAtTheCurb`).
 func _stands_at_the_curb() -> bool:
 	return _at_the_curb != null and _at_the_curb.holds()
 
@@ -338,6 +344,8 @@ func forget_the_detour() -> void:
 	_detour_left = 0.0
 	_yield_left = 0.0
 	_body_detour_held = false
+	if _at_the_curb != null:
+		_at_the_curb.look_at_once()
 
 ## A recycled walker is a fresh person walking in from the edge of the box. Resetting its stride
 ## cannot be wrong the way holding a stale facing would be, and doing it anyway keeps its stride
@@ -583,20 +591,22 @@ func _is_inside_a_hut() -> bool:
 func step_aside(away: Vector2, distance: float, seconds: float) -> void:
 	var across := away.x if _lane.is_vertical() else away.y
 	var along := away.y if _lane.is_vertical() else away.x
-	var is_over_on_red := _at_the_curb != null and _at_the_curb.is_over_on_red() and not _at_the_curb.think_again()
+	var is_over := _at_the_curb != null and _at_the_curb.is_over() and not _at_the_curb.think_again()
 	if absf(across) < absf(along) and _stands_at_the_curb():
 		# Somebody who waits for the light does not hurry over the road, and who comes down his own street to the curb finds
 		# him gone to a side.
 		away = _side_to_step_to(_mover.heading(), away)
-		across = away.y
+		across = away.x if _lane.is_vertical() else away.y
 		along = 0.0
 	if absf(across) >= absf(along):
 		var band := _band_to_step_aside_in()
 		_lane.detour_to_within(_lane.lane_centre() + _lane.detour() + signf(across) * distance, band)
 		_detour_left = maxf(_detour_left, seconds)
+		if _at_the_curb != null:
+			_at_the_curb.look_at_once()
 		return
 
-	if is_over_on_red:
+	if is_over:
 		# He keeps the pace he found the gap for.
 		return
 	# **The direction she needs is this walker's own line of travel**, so there is nothing to
@@ -653,8 +663,9 @@ func make_way_for(here: Vector2, velocity: Vector2) -> void:
 	if (offset + relative * closest).length() > CROWD_YIELD_LATERAL:
 		return
 
-	# She comes along the main road and he waits at its curb: he stands clear of her line, not a step further down it.
-	if _at_the_curb != null and absf(going.y) >= absf(going.x) and _at_the_curb.make_room(here.x + velocity.x * closest):
+	# She comes along the road he waits at the curb of: he stands clear of her line, not a step further down it.
+	if _at_the_curb != null and (absf(going.y) >= absf(going.x)) != _lane.is_vertical() \
+			and _at_the_curb.make_room(here.y + velocity.y * closest if _lane.is_vertical() else here.x + velocity.x * closest):
 		return
 	# Whichever side of her line they are on **now**, so nobody crosses in front of her to get out
 	# of the way — and so somebody already most of the way across carries on rather than reversing
