@@ -30,10 +30,6 @@ var _legs := ModelledFigure.Legs.new()
 var _sat_at := -INF
 var _sat_facing := 0
 var _ran_at := -INF
-## The event's clock and the ground it had covered on the last tick it was asked, and how fast it was up to there, in px/s.
-var _asked_at := -INF
-var _covered_then := 0.0
-var _pace := INF
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
@@ -93,21 +89,15 @@ func _shadows(pose: ModelledFigure.Pose) -> ModelledFigure.Pose:
 	return ModelledFigure.Pose.ALERT if pose == ModelledFigure.Pose.ALERT_BARKING else pose
 
 ## Whether it gets anywhere: as fast at least as a chase that something holds is told by (`EventPursuit.MAKES_GROUND`), so a
-## dog pushed slowly along a wall it is kept from passing is a dog that stands. One that is sent at her runs from the
-## frame it is put down, before its first step.
+## dog pushed slowly along a wall it is kept from passing is a dog that stands.
 func _makes_ground() -> bool:
-	var now := event.clock()
-	if now > _asked_at:
-		if _asked_at > -INF:
-			_pace = (event.path_travelled() - _covered_then) / (now - _asked_at)
-		_asked_at = now
-		_covered_then = event.path_travelled()
-	return _pace >= EventPursuit.MAKES_GROUND * event.row().chase_speed()
+	return event.pace_in_the_last_tick() >= EventPursuit.MAKES_GROUND * event.row().chase_speed()
 
 ## What it does now. Asked in every frame it is in view, which is what keeps when it sat and when it ran.
 func _pose() -> ModelledFigure.Pose:
 	var now := event.clock()
-	if _makes_ground():
+	if _makes_ground() or (_ran_at == -INF and not event.row().waits_for_her()):
+		# One that is sent at her is running in the frame it is put down, before its first step.
 		_ran_at = now
 	if event.is_waiting():
 		_sat_at = now
