@@ -15,9 +15,10 @@ func run(t: TestRunner) -> void:
 	_test_it_waits_at_the_line_for_a_car_in_the_box(t)
 	_test_it_takes_the_junction_it_drives_through(t)
 	_test_a_car_before_it_goes_through_first(t)
+	_test_while_it_stands_for_her_the_junction_is_nobodys(t)
 
 ## The engine on its way through `BOX`, driven down the screen and out along `out`, `before` px short of the box's middle.
-func _engine(t: TestRunner, out: Vector2i, before := 480.0) -> EventInstance:
+func _engine(t: TestRunner, out: Vector2i, before := 480.0, where := WhereSheIs.nowhere()) -> EventInstance:
 	var lattice := _map.lattice()
 	var row := Shipped.rows().by_id("fire_truck")
 	var at := Vector2(_line(), JunctionBoxes.centre(lattice.across(), BOX.y) - before)
@@ -25,7 +26,7 @@ func _engine(t: TestRunner, out: Vector2i, before := 480.0) -> EventInstance:
 	path.append(path[-1] + Vector2(out) * 200.0)
 	var car := EventInstance.new()
 	car.setup(row, path[0], path, Vector2.DOWN,
-			EventSurroundings.new().reading(Shipped.rows()).on(_map).hearing(WhereSheIs.nowhere()).stopping_at(null))
+			EventSurroundings.new().reading(Shipped.rows()).on(_map).hearing(where).stopping_at(null))
 	t.add_child(car)
 	car.set_process(false)
 	return car
@@ -94,3 +95,35 @@ func _test_a_car_before_it_goes_through_first(t: TestRunner) -> void:
 	var taken := _drive(engine, [_crowd_car(at_the_line)] as Array[RoadShare.Car], {}, 5.0)
 	t.check(taken <= 1, "with a car before it at the line it leaves the box to that one (%d ticks)" % taken)
 	engine.free()
+
+## She stands in its lane before the junction, or past it: it stands for her, and the crossing street's cars and whoever
+## walks over its road are held by nothing of it. With nobody there the same engine claims the junction, so the case sees it.
+func _test_while_it_stands_for_her_the_junction_is_nobodys(t: TestRunner) -> void:
+	var start := JunctionBoxes.centre(_map.lattice().across(), BOX.y) - 480.0
+	var nose := start + Shipped.rows().by_id("fire_truck").vehicle_ground().half_length(true)
+	var places := {"nobody there": Vector2.INF, "she before the junction": Vector2(_line(), nose + 170.0),
+			"she past the junction": Vector2(_line(), nose + 500.0)}
+	for case: String in places:
+		var at: Vector2 = places[case]
+		var where := WhereSheIs.nowhere()
+		if at != Vector2.INF:
+			where.tell(at)
+		var engine := _engine(t, Vector2i.DOWN, 480.0, where)
+		var taken := 0
+		var cleared := 0
+		var held_back := 0
+		for _tick in 30:
+			engine.step(STEP)
+			var share := _map.road_share()
+			taken += int(BOX in share.boxes_taken())
+			cleared += int(BOX in share.boxes_cleared())
+			held_back += int(share.comes_over(Vector2(_line() - 80.0, nose + 100.0), Vector2.RIGHT))
+			share.tell([] as Array[RoadShare.Car], {})
+		if at == Vector2.INF:
+			t.check(cleared > 0 and held_back > 0, "with %s it claims the junction and the road before it (%d and %d ticks)"
+					% [case, cleared, held_back])
+		else:
+			t.check(absf(engine.global_position.y - start) < 1.0 and taken == 0 and cleared == 0 and held_back == 0,
+					"with %s it stands, and takes the box %d ticks, clears it %d and holds back who crosses %d"
+					% [case, taken, cleared, held_back])
+		engine.free()

@@ -157,7 +157,9 @@ while one is in its way there, and takes the box it comes to for itself, on both
 over every lane of the junction, and a car that waits at its ordinary line is clear of it (`tests/test_long_turn.gd`). **It takes no box
 with a car of the crowd before it in its lane**, or that one stands at the line for good and the engine behind it. **Until then the crowd makes way** (`RoadShare.clears()`): only the cars before it in its lane may drive
 into the boxes it comes to, so its queue clears; the other arms wait, no car is set down or turned into the road before it
-(`is_clear_of_it()`), and nobody on foot sets out over that road (`comes_over()`). A red light, she, and somebody already on the road
+(`is_clear_of_it()`), and nobody on foot sets out over that road (`comes_over()`). **One she stands still claims no junction**
+(`EventCarDriving._asks_for_room()`): it takes no box, clears none and comes over nobody's road for as long as she is there, or the
+crossing streets would stand on green. A red light, she, and somebody already on the road
 stand above that, and the lights keep their times, since her crossing rests on them. The patrol car
 and the unmarked van keep their course and drive through a crowd car they catch up with. `tests/test_long_car_in_traffic.gd` holds the
 event's half and `tests/test_crowd_yields.gd` the crowd's.

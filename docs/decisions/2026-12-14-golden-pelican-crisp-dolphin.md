@@ -1,6 +1,6 @@
 # golden-pelican — The fire truck at its real size, and the crowd makes way for it · 2026-12-24
 
-Step J of golden-pelican's plan, its second part, after the police car (golden-pelican-teal-alpaca). The unmarked van and the army truck are the next part; the firefighters who get out and the hose are the entry crisp-toad, so nobody gets out yet, as before. The player: "the cars are all small. big fire truck and animation is not in yet" (inbox #2666 in fluffy-panda), "why do you keep adding small things?" (inbox #2752 in calm-gecko), "why is the fire truck modeled on the old model?" (inbox #2706 in spry-marten). Of its lamps, one run in their order with four on each side: "A" (inbox #2752 in calm-gecko).
+Step J of golden-pelican's plan, its second part, after the police car (golden-pelican-teal-alpaca). The unmarked van and the army truck are the next part; the firefighters who get out and the hose are the entry crisp-toad, so nobody gets out yet, as before. The player: "the cars are all small. big fire truck and animation is not in yet" (inbox #2666 in fluffy-panda), "why do you keep adding small things?" (inbox #2752 in calm-gecko), "why is the fire truck modeled on the old model?" (inbox #2698 in spry-marten). Of its lamps, one run in their order with four on each side: "A" (inbox #2752 in calm-gecko).
 
 **Built.**
 - **The truck is 185 by 56 px on the ground** (`VehicleFootprint`), 58 by 26 before, and everything asks that by the way it heads. The plan had 111 by 53; the larger model is the one the player accepted.
