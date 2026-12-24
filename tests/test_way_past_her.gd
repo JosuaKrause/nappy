@@ -30,7 +30,8 @@ func _way(beside: float, before: float) -> DrivenWay:
 
 ## A crosswalk over the way's road, from her feet on, hers in `hers_in` seconds.
 func _crossing(hers_in: float, steps_out: bool) -> HerCrossing:
-	return HerCrossing.new(Rect2(HER + Vector2(5.0, -36.0), Vector2(120.0, 72.0)), true, hers_in, steps_out, steps_out)
+	var road := Rect2(HER + Vector2(5.0, -36.0), Vector2(120.0, 72.0))
+	return HerCrossing.new(road, road, true, hers_in, steps_out, steps_out)
 
 func _asked(way: DrivenWay, crossing: HerCrossing) -> WayPastHer:
 	return WayPastHer.of(way, _touch(), _brakes(), HerGround.new(HER), Vector2.ZERO, [crossing] as Array[HerCrossing])

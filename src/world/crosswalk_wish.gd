@@ -200,10 +200,17 @@ func _find_the_crossings(vertical: bool, side: AtAStreet, goes_along: float, kep
 			ends = Vector2(minf(paint.x, minf(along, next)), maxf(paint.y, maxf(along, next)))
 		# Where a light decides, it tells her when, and standing there is no wish.
 		var wants := steps_out or (side.wants and side.beside and gap <= CURB_PAST_THE_PAINT and not is_lit and not is_main)
-		var at := Vector2(low, ends.x) if vertical else Vector2(ends.x, low)
-		var size := Vector2(street.road_px(), ends.y - ends.x)
-		_near.append(HerCrossing.new(Rect2(at, size if vertical else Vector2(size.y, size.x)), vertical, hers_in, wants, steps_out))
+		var over := Vector2(low, low + street.road_px())
+		_near.append(HerCrossing.new(_road_between(vertical, over, paint), _road_between(vertical, over, ends), vertical, hers_in, wants,
+				steps_out))
 	return on_the_road and (kept or keeps)
+
+## The ground between two lines across a street and two along it, the one from `over.x` to `over.y`, the other from
+## `along.x` to `along.y`.
+static func _road_between(vertical: bool, over: Vector2, along: Vector2) -> Rect2:
+	var at := Vector2(over.x, along.x)
+	var size := Vector2(over.y - over.x, along.y - along.x)
+	return Rect2(at, size) if vertical else Rect2(Vector2(at.y, at.x), Vector2(size.y, size.x))
 
 ## The low and the high end, along the street, of the nearest crosswalk over street `index` within
 ## `GiveWay.CAR_ZEBRA_WAIT_RADIUS` of `along`, or `Vector2.INF` for none.

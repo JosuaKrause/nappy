@@ -4,16 +4,18 @@ extends RefCounted
 ## wants to cross there. `CrosswalkWish` works it out once a tick from where she stands, how she walks and her light, and
 ## `WayPastHer` asks a vehicle's own way against it. It is about her alone: no vehicle and no way is known here.
 
+var _paint: Rect2
 var _ground: Rect2
 var _hers_in: float
 var _wants: bool
 var _is_on_it: bool
 var _runs_up: bool
 
-## The road of the crosswalk, as far along the street as she is while she walks it (`ground`), over a street that `runs_up`
-## the screen or across it; the seconds until she has the right to it (`hers_in`, `INF` for never); whether she wants to
+## The crosswalk's own `paint`; the road she may go over there, as far along the street as she is while she walks it
+## (`ground`), over a street that `runs_up` the screen or across it; the seconds until she has the right to it (`hers_in`, `INF` for never); whether she wants to
 ## cross there; and whether she is on its road or walks to it, as against standing at the curb.
-func _init(ground: Rect2, runs_up: bool, hers_in: float, wants: bool, is_on_it: bool) -> void:
+func _init(paint: Rect2, ground: Rect2, runs_up: bool, hers_in: float, wants: bool, is_on_it: bool) -> void:
+	_paint = paint
 	_ground = ground
 	_runs_up = runs_up
 	_hers_in = hers_in
@@ -22,6 +24,10 @@ func _init(ground: Rect2, runs_up: bool, hers_in: float, wants: bool, is_on_it: 
 
 func ground() -> Rect2:
 	return _ground
+
+## The crosswalk alone, without the road beside it she comes to as she cuts a corner.
+func paint() -> Rect2:
+	return _paint
 
 ## The same with all of `her` on it as far along the street as she is, while she walks it or walks to it: her stroller past
 ## its end is in the way of a vehicle that has only just left it.
