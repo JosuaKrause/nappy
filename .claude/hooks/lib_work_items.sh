@@ -2,7 +2,7 @@
 # Sourced by project-rules.sh: the work items a brief names, and whether an agent has read them.
 #
 # What the player has said of a model stands in the model's work item, and is read before work on it
-# starts or goes on (inbox #2788). A brief, .claude/briefs/<branch>.md in the main checkout, names its
+# starts or goes on (inbox #2788 in olive-lemur). A brief, .claude/briefs/<branch>.md in the main checkout, names its
 # items on a line
 #
 #   Items: docs/todo/<entry>/<item>.md, /absolute/path/of/a/local/file.md
