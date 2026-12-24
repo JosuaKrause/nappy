@@ -39,7 +39,8 @@ func _front_box() -> Rect2:
 func _draw_figure(canvas: CanvasItem) -> void:
 	select_view(event.facing_now())
 	var running := ModelledFigure.Pose.RUNNING
-	var covered := event.path_travelled()
+	# Never starts again with a new route, as the distance along one does.
+	var covered := _trail.ground_covered() if _trail != null else event.path_travelled()
 	var bound := TAU * covered / _dog.ground_a_cycle(running, _view_sector)
 	var on_the_ground := Vector2(0.0, -current_bob())
 	_cast_modelled(canvas, _dog, running, _view_sector, covered)
@@ -49,7 +50,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 	Leash.draw_lying(canvas, lies)
 	_draw_modelled(canvas, _dog, ModelledFigure.Pose.RUNNING_BARKING if _barks() else running, _view_sector, covered)
 	var collar := Leash.LOOSE_COLLAR[_view_sector] - Vector2(0.0, Leash.RUNNING_BOB * sin(bound + 0.3))
-	Leash.draw_hanging(canvas, _view_sector, on_the_ground + collar, lies[0])
+	Leash.draw_hanging(canvas, _view_sector, on_the_ground + collar, lies[0], lies[0].direction_to(lies[1]))
 
 ## The places the part on the ground lies through, from the dog: from where it comes down beside the hind legs, onto
 ## the line the dog ran. `bound` is how far into its bounds the dog is, in radians.

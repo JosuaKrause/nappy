@@ -35,6 +35,8 @@ const ON_THE_GROUND: Array[Vector2] = [Vector2(-3.4, 2.2), Vector2(-4.7, -0.7), 
 
 ## How far a held leash hangs through in its middle, in px, with the dog pulling.
 const HANGS_THROUGH := 1.5
+## Over how many px before it lies on the ground a dragged one already runs along it.
+const COMES_DOWN_OVER := 5.0
 ## The loop for a hand at the end of a dragged one: how long and how wide it is, in px.
 const LOOP := Vector2(4.8, 3.0)
 
@@ -47,13 +49,14 @@ static func draw_held(canvas: CanvasItem, hand: Vector2, collar: Vector2) -> voi
 	canvas.draw_polyline(line, HELD, WIDTH)
 
 ## Draws the part that hangs from the collar at `collar` of a dog at the origin facing `sector`, to `ground`, where
-## it comes down.
-static func draw_hanging(canvas: CanvasItem, sector: int, collar: Vector2, ground: Vector2) -> void:
-	var pull := 2.0 * PAST_THE_CHEST[sector] - 0.5 * (collar + ground)
+## it comes down onto the way it lies from there, `lies_on`, without a corner.
+static func draw_hanging(canvas: CanvasItem, sector: int, collar: Vector2, ground: Vector2, lies_on: Vector2) -> void:
+	var past := 2.0 * PAST_THE_CHEST[sector] - 0.5 * (collar + ground)
+	var before := ground - lies_on * minf(COMES_DOWN_OVER, collar.distance_to(ground) * 0.5)
 	var line := PackedVector2Array()
 	for k in 9:
 		var t := k / 8.0
-		line.append(collar.lerp(pull, t).lerp(pull.lerp(ground, t), t))
+		line.append(collar.bezier_interpolate(collar.lerp(past, 2.0 / 3.0), before, ground, t))
 	canvas.draw_polyline(line, DRAGGED, WIDTH)
 
 ## Draws the part that lies on the ground along `lies`, from where it comes down to its end, and the loop there.
