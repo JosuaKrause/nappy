@@ -62,11 +62,12 @@ func _places_without_an_engine(room: float) -> int:
 	var engine := _engine()
 	var road := RoadToAStop.straight(Vector2.ZERO, Vector2.LEFT,
 			room - engine.ground_shape().reach() - RoadToAStop.PAVING_STEP)
-	var runs_on := PendingWarning.reach_during_the_badge(engine) + Tuning.TILE_SIZE
+	var runs_on := PendingWarning.reach_with_the_growth(engine) + Tuning.TILE_SIZE
 	var gaps := 0
-	for step in range(-100, 101):
+	for step in range(-130, 131):
 		var her := Vector2(step * 4.0, 0.0)
-		for lead: Vector2 in [Stroller.lead_for(Vector2.LEFT), Stroller.lead_for(Vector2.RIGHT)]:
+		for lead: Vector2 in [Stroller.lead_for(Vector2.LEFT), Stroller.lead_for(Vector2.RIGHT),
+				Stroller.longest_lead_for(Vector2.LEFT), Stroller.longest_lead_for(Vector2.RIGHT)]:
 			var view := VisibleView.around(her + lead, null)
 			if view.sees(Vector2.ZERO):
 				gaps += int(PendingWarning.on_its_route(null, engine, her, road, view, runs_on) == Vector2.INF)

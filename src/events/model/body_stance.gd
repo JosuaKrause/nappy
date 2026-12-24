@@ -404,6 +404,9 @@ func _laid_out(center: Vector2, spine: Vector2) -> Array[StandingPiece]:
 		laid.append(StandingPiece.new(center, VehicleFootprint.of(_row.body().vehicles()[0]).shape(true),
 				Vector2.DOWN, _grid))
 		return laid
+	if _row.drives_at_its_real_size():
+		laid.append(StandingPiece.new(center, _row.ground_shape_along(spine), spine, _grid))
+		return laid
 	for piece in _row.body().pieces():
 		var offset := piece.offset_for(_vertical)
 		laid.append(StandingPiece.new(

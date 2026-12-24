@@ -3,73 +3,53 @@ extends RefCounted
 ## **Which lamps of a vehicle on a call shine at a moment, and how brightly** (inbox #2681): the lamps
 ## of one row come on one after the other, each at full from its first moment to the end of its turn, and
 ## what a lamp still gives after its turn is its row's own: the police car's fade out and are dark just
-## before they come on again (inbox #2698), the fire engine's glow for two turns. A row may have two runs
-## going at once, half a round apart, as the police car's bar has.
+## before they come on again (inbox #2698), the fire engine's glow for two turns.
 ##
 ## It holds no time: whoever draws asks for a moment on the vehicle's own clock, which stands while the
 ## game is paused.
 ##
-## **A lamp of the police car's bar comes on four times a second**, from two runs rather than one, the
-## player's leaning (inbox #2698), made knowing that guidance on seizures from flashing, red flashing above
-## all, holds three times a second safe whatever the size. The same guidance (WCAG 2.3.1) also holds safe
-## a flash whose area is under a quarter of a ten-degree field of view, which all the lamps of a car
-## together are far under (`tests/test_vehicle_lamps.gd`). No other lamp comes on more than three times a
-## second.
+## **No lamp comes on more than three times a second**, which guidance on seizures from flashing, red flashing
+## above all, holds safe whatever the size (WCAG 2.3.1): a lamp of the police car's bar comes on twice a second,
+## the player's choice of one run of its lamps over two at once.
 ##
 ## A mark that blinks over a thing means a danger that has not begun; these are lamps in the vehicle's
 ## own picture, and say only that it is on a call (`EventInstance.is_on_a_call()`).
 
 ## One row of lamps that take turns: their names in order, a name for each turn, the seconds a turn lasts,
 ## and how brightly a lamp shines after its turn, one entry for each step, `steps` of them to a turn,
-## the brightest first. A row of several `runs` has that many going at once, shifted evenly over the round:
-## its names are one run's after the other's, each of the same length.
+## the brightest first.
 class Row:
 	extends RefCounted
 	var _turns: Array[StringName]
 	var _seconds: float
 	var _steps: int
 	var _after: Array[float]
-	var _runs: int
 
-	func _init(turns: Array[StringName], seconds: float, after: Array[float] = [], steps := 1,
-			runs := 1) -> void:
+	func _init(turns: Array[StringName], seconds: float, after: Array[float] = [], steps := 1) -> void:
 		_turns = turns
 		_seconds = seconds
 		_after = after
 		_steps = steps
-		_runs = runs
 
 	## Which of its steps it is at `seconds`, counted from the first of its first turn.
 	func step_at(seconds: float) -> int:
 		return posmod(floori(seconds * _steps / _seconds + 0.0001), steps())
 
-	## How many steps it takes until it is as it was: a round of one run, which every run shares.
+	## How many steps it takes until it is as it was: its round.
 	func steps() -> int:
-		return _turns_a_run() * _steps
+		return _turns.size() * _steps
 
-	## Adds the lamps that shine at `seconds` to `shining`, the faintest first, whichever run brings them.
+	## Adds the lamps that shine at `seconds` to `shining`, the faintest first.
 	func shine(seconds: float, shining: Dictionary[StringName, float]) -> void:
 		var step := step_at(seconds)
 		for since in range(_after.size() - 1, -1, -1):
-			if _after[since] <= 0.0:
-				continue
-			for run in _runs:
-				var at := _step_of(run, step)
-				if since % _steps == at % _steps:
-					shining[_lamp(run, floori(float(at) / _steps) - floori(float(since) / _steps) - 1)] = _after[since]
-		for run in _runs:
-			shining[_lamp(run, floori(float(_step_of(run, step)) / _steps))] = 1.0
+			if _after[since] > 0.0 and since % _steps == step % _steps:
+				shining[_lamp(floori(float(step) / _steps) - floori(float(since) / _steps) - 1)] = _after[since]
+		shining[_lamp(floori(float(step) / _steps))] = 1.0
 
-	func _turns_a_run() -> int:
-		return floori(float(_turns.size()) / _runs)
-
-	## Where in its round `run` is when the first is at `step`.
-	func _step_of(run: int, step: int) -> int:
-		return posmod(step - floori(float(run * steps()) / _runs), steps())
-
-	## The lamp `run` lights on its `turn`, counted round its own names.
-	func _lamp(run: int, turn: int) -> StringName:
-		return _turns[run * _turns_a_run() + posmod(turn, _turns_a_run())]
+	## The lamp it lights on its `turn`, counted round its names.
+	func _lamp(turn: int) -> StringName:
+		return _turns[posmod(turn, _turns.size())]
 
 ## How brightly a lamp of the fire engine's roof shines on each of the two turns after its own.
 const _SHORT_GLOW: Array[float] = [0.4, 0.15]
@@ -88,21 +68,19 @@ static func _fading(count: int) -> Array[float]:
 		after.append(1.0 - float(step + 1) / count)
 	return after
 
-## The police car: the five lamps of its bar from the tip outward, one tenth of a second each, in two runs
-## at once, the second half a round behind the first. The first has the outermost two blue while their
-## neighbors are white, the second has them white while those are red, so a lamp shows its two colors by
-## turns. Each fades until it comes on again in the other run. And the two in its grille, left and right by
-## turns.
+## The police car: the five lamps of its bar from the tip outward, one tenth of a second each. In one round of
+## the five the outermost two are blue and their neighbors white, in the next they are white and those red, so a
+## lamp shows its two colors by turns. Each fades until its next turn, in the other color. And the two in its
+## grille, left and right by turns.
 static func _police_car() -> VehicleLamps:
 	var turns: Array[StringName] = [
 		&"bar_3_red", &"bar_2_white", &"bar_4_white", &"bar_1_blue", &"bar_5_blue",
 		&"bar_3_red", &"bar_2_red", &"bar_4_red", &"bar_1_white", &"bar_5_white",
 	]
 	var places := 5
-	var runs := 2
 	# The steps from a lighting of a lamp to its next, less those of its turn.
-	var dark_by := floori(float(places * _FADE_STEPS) / runs) - _FADE_STEPS
-	var bar := Row.new(turns, 0.1, _fading(dark_by), _FADE_STEPS, runs)
+	var dark_by := (places - 1) * _FADE_STEPS
+	var bar := Row.new(turns, 0.1, _fading(dark_by), _FADE_STEPS)
 	return VehicleLamps.new([bar, Row.new([&"grille_left", &"grille_right"], 0.35)])
 
 ## The fire engine: the two lamps on each front corner of its roof, numbered as one looks at its front

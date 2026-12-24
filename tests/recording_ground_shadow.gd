@@ -70,9 +70,11 @@ func picture_box() -> Rect2:
 ## frame, read off the pixels the bake put on the shadow page.
 func dark_ground() -> Array[Vector2]:
 	var atlas := AtlasLibrary.new()
-	atlas.acquire(GroundShape.SHADOW_GROUP)
-	var pixels := BakedRegions.picture(atlas.page_image(GroundShape.SHADOW_GROUP), _cast_picture)
-	atlas.release(GroundShape.SHADOW_GROUP)
+	# A vehicle at real size has its shadows on the page of its pictures.
+	var page := AtlasTable.baked().group_of(_cast_picture)
+	atlas.acquire(page)
+	var pixels := BakedRegions.picture(atlas.page_image(page), _cast_picture)
+	atlas.release(page)
 	var dark: Array[Vector2] = []
 	for y in pixels.get_height():
 		for x in pixels.get_width():

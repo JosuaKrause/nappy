@@ -15,6 +15,31 @@ func run(t: TestRunner) -> void:
 	_test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall(t)
 	_test_a_route_cut_short_near_the_wall_behind_it_is_refused(t)
 	_test_a_beat_is_as_long_as_the_side_of_the_block_its_street_runs_along(t)
+	_test_a_car_drives_the_way_of_its_lane_down_its_line(t)
+
+## **A car built on a street drives on the right**: from a tile of each lane of a street running up and of one running
+## across, whatever the stream says, it goes the way that lane goes, down the lane's own line.
+func _test_a_car_drives_the_way_of_its_lane_down_its_line(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], lattice)
+	var builder := GamePlanBuilder.over(map)
+	var middle := lattice.box_origin(Vector2i.ONE * 5) - Vector2i.ONE * 3
+	for up: bool in [true, false]:
+		var street := lattice.streets(up)
+		for lane in street.road_lanes():
+			var across := street.start_of(5) + lane
+			var tile := Vector2i(across, middle.y) if up else Vector2i(middle.x, across)
+			var line := CrowdLanes.lane_centre(street, 5, lane)
+			var goes := CrowdLanes.road_direction(street, lane)
+			for stream in 4:
+				var rng := RandomNumberGenerator.new()
+				rng.seed = stream
+				var plan := builder.build(Shipped.rows().by_id("police_patrol"), tile, rng)
+				var walks := plan.walks() if plan != null else PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
+				var way := walks[0].direction_to(walks[1])
+				t.check(way.is_equal_approx(Vector2(0.0, goes) if up else Vector2(goes, 0.0))
+						and is_equal_approx(walks[0].x if up else walks[0].y, line),
+						"from %s it drives %s down its lane's line at %.0f (%s)" % [tile, way, line, walks])
 
 ## **A parked vehicle heads the way the traffic beside it goes** (inbox #2332 in
 ## pebbly-otter), on each of the four sidewalks a street has:
@@ -131,12 +156,15 @@ func _test_a_route_cut_short_near_the_wall_behind_it_is_refused(t: TestRunner) -
 	var builder := GamePlanBuilder.over(map)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
-	var tile := Vector2i(8, 16)
+	var across := map.lattice().streets(false)
+	# A car drives the way of its lane, so it is built on the lane that goes east.
+	var on_its_lane := Vector2i(8, across.start_of(across.index_at(16)) + CrowdLanes.road_lane(across, 1.0))
 	var cut_short := Rect2i(Vector2i.ZERO, Vector2i(15, 160))
 	var room := Rect2i(Vector2i.ZERO, Vector2i(25, 160))
 	for id: String in ["dog_walker", "homeless_yeller", "chatting_mother", "police_patrol", "abduction",
 			"military_convoy"]:
 		var def := Shipped.rows().by_id(id)
+		var tile := on_its_lane if def.drives() else Vector2i(8, 16)
 		t.check(def.route().kind() == RouteSpec.Kind.ALONG_STREET, "%s goes along a street" % id)
 		t.check(builder.build(def, tile, rng, cut_short) == null,
 				"%s, cut short at x = 14, finishes 14 tiles from the wall and is refused" % def.id())
