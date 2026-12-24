@@ -156,7 +156,7 @@ func standing_out() -> Array[Laid]:
 		pieces.assign(_escapes[bay])
 		for piece in pieces:
 			found.append(_one(piece, _on_floor(bay, level)))
-			level = mini(level + 1, _floors - 1)
+			level += 1
 	return found
 
 # ------------------------------------------------------------------------- parts ---

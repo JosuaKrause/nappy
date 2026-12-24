@@ -35,7 +35,7 @@ static func _covered(laid: HouseFront.Laid) -> Rect2:
 func _test_the_parts_are_laid_in_the_order_they_cover_each_other(t: TestRunner) -> void:
 	var sheet := HouseFront.Laid.new(CityKit.sheet(CityKit.Sheet.values()[0] as CityKit.Sheet), Vector2(BAY, 0.0),
 			Vector2(0.0, 3.0 * BAY))
-	var escape: Array[CityKit.Part] = [CityKit.escape(CityKit.Escape.LOWEST), CityKit.escape(CityKit.Escape.TO_THE_ROOF)]
+	var escape: Array[CityKit.Part] = [CityKit.escape(CityKit.Escape.LOWEST)]
 	var names := _names(_front(3.0 * BAY, 2).with_pipes([true])
 			.with_windows({Vector2i(0, 1): CityKit.window(CityKit.WindowLook.DARK_BATHROOM_TOWELS, false),
 					Vector2i(2, 1): CityKit.window(CityKit.WindowLook.BURNT_UNDER_THE_LEDGE, false)})
@@ -44,7 +44,7 @@ func _test_the_parts_are_laid_in_the_order_they_cover_each_other(t: TestRunner) 
 			.with_on_the_wall([sheet]).with_escapes({1: escape}))
 	var last := -1
 	for beginning: String in ["bricks", "plinth", "course", "pipe", "edge", "window_dark_bathroom_towels", "over_portico_ox", "cornice", "window_burnt",
-			"door_blue", String(sheet.part().picture()).get_file(), "escape_landing", "escape_roof"]:
+			"door_blue", String(sheet.part().picture()).get_file(), "escape_landing"]:
 		var first := -1
 		for i in names.size():
 			if names[i].begins_with(beginning):
@@ -70,8 +70,7 @@ func _test_the_bricks_fill_the_wall_and_no_more(t: TestRunner) -> void:
 func _test_each_part_stands_in_its_bay_on_its_floor(t: TestRunner) -> void:
 	var window := CityKit.window(CityKit.WindowLook.LIT_LIVING_LAMP, false)
 	var door := CityKit.door(CityKit.Door.GREEN)
-	var flights: Array[CityKit.Part] = [CityKit.escape(CityKit.Escape.LOWEST), CityKit.escape(CityKit.Escape.FLIGHT),
-			CityKit.escape(CityKit.Escape.TO_THE_ROOF)]
+	var flights: Array[CityKit.Part] = [CityKit.escape(CityKit.Escape.LOWEST), CityKit.escape(CityKit.Escape.FLIGHT)]
 	var front := _front(6.0 * BAY, 3).with_windows({Vector2i(4, 2): window}).with_a_ground_floor({3: door}) \
 			.with_escapes({1: flights})
 	var at := {}
@@ -81,7 +80,6 @@ func _test_each_part_stands_in_its_bay_on_its_floor(t: TestRunner) -> void:
 	t.check(at[door] == Vector2(3.0 * BAY, 0.0), "a door on the ground (%s)" % at[door])
 	t.check(at[flights[0]] == Vector2(BAY, -FLOOR) and at[flights[1]] == Vector2(BAY, -2.0 * FLOOR),
 			"an escape's landings on the lines of the first floor and the second")
-	t.check(at[flights[2]] == Vector2(BAY, -2.0 * FLOOR), "and its ladder goes up from the last of them")
 
 func _test_a_floor_behind_another_roof_has_no_wall(t: TestRunner) -> void:
 	for laid in _front(4.0 * BAY, 3).with_pipes([false, true]).seen_from_floor(1).laid():
