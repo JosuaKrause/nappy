@@ -1117,8 +1117,8 @@ func _live(plan: EventPlan) -> EventInstance:
 ## sidewalk and steps out onto the carriageway and back:
 ##
 ## - **the badge is up with nothing in the world**, for no more than `Tuning.WARNING_ALONE_MAX`;
-## - **the badge holds still**: its place keeps the same offset from her every frame, so it moves
-##   only with her own walking and never jumps to another piece of ground;
+## - **the badge holds still**: its place keeps the same offset up the street from her every frame, on the
+##   sidewalk he comes down, so it moves only with her own walking and never jumps to another piece of ground;
 ## - **he is created once his second is up, on a sidewalk, at a place wholly out of her sight, with his telegraph
 ##   spent**, and he comes into sight as soon as he moves — or, where the ground just out of sight is
 ##   a cross street's carriageway and his sidewalk is beyond it, as soon as he has ridden that far —
@@ -1164,8 +1164,8 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 	manager.visible_view().look(VisibleView.around(her, null).camera_view(), null)
 	var created: Array[EventInstance] = []
 	var placed: Array[Vector2] = []
-	var where := func(at: Vector2) -> Vector2:
-		return PendingWarning.down_her_line(map, def, at, Vector2.UP, VisibleView.around(at, null))
+	var where := PendingWarning.kept_down_her_line(map, def, Vector2.UP,
+			func() -> VisibleView: return VisibleView.around(player.global_position, null))
 	var arrive := func(place: Vector2, at: Vector2) -> bool:
 		placed.append(place)
 		var path := PendingWarning.route_down_her_line(map, place, at, Vector2.UP)
@@ -1175,6 +1175,8 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 		return true
 	var warning := manager.warn_first(def, her, where, arrive)
 	t.check(warning != null, "the cyclist's warning goes up on the sidewalk she is walking")
+	if warning:
+		warning.keep_to_the_line(Vector2.UP)
 	if not warning:
 		manager.free()
 		holder.free()
@@ -1203,7 +1205,7 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 			walked["came_at"] = walked["elapsed"]
 			return true
 		walked["looked"] += 1
-		if not (warning.points_at() - from).is_equal_approx(offset):
+		if not warning.points_at().is_equal_approx(Vector2(her.x, from.y) + offset):
 			walked["jumped"] += 1
 		# North up the sidewalk, then a stride out onto the carriageway and back.
 		var step := Vector2.UP
@@ -1225,7 +1227,7 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 	var jumped: int = walked["jumped"]
 	var came_at: float = walked["came_at"]
 	t.check(looked > 0 and jumped == 0,
-			"it was watched (%d frames) and its place kept its offset from her every frame (%d not)"
+			"it was watched (%d frames) and its place kept its offset up the street from her every frame (%d not)"
 			% [looked, jumped])
 	t.check(created.size() == 1 and came_at <= Tuning.WARNING_ALONE_MAX + 2.0 * STEP,
 			"he is created once his %.2fs badge is over (%.2fs)" % [def.warned_for(), came_at])

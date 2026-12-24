@@ -96,9 +96,9 @@ enum WindowLook {
 ## are in the iron of the house's other ground floor windows, the mesh in black. Each stands out toward the street but
 ## not past the sides of the window's opening. Which a house has is `CoolingMachines`'.
 enum Cage { BOX, MESH, BELLY }
-## A fire escape's pieces, over two bays: a landing with the flight down to the one below, the lowest, with
-## its ladder drawn up, each bare or with a pot, and the ladder from the top one to the roof.
-enum Escape { FLIGHT, FLIGHT_WITH_A_POT, LOWEST, LOWEST_WITH_A_POT, TO_THE_ROOF }
+## A fire escape's pieces, over two bays: a landing with the flight down to the one below, and the lowest, with
+## its ladder drawn up, each bare or with a pot. Nothing goes on from the top landing to the roof (inbox #2747).
+enum Escape { FLIGHT, FLIGHT_WITH_A_POT, LOWEST, LOWEST_WITH_A_POT }
 ## What runs along a wall, a bay at a time: the stone at its foot, the band at a floor's line, the ledge at
 ## its head, and the notched edge, a ledge with teeth on it that a public building has in the ledge's place. A
 ## burnt house's band, ledge and notched edge are two pictures each, laid in turn.
@@ -518,8 +518,7 @@ static func _is_tall(look: WindowLook) -> bool:
 
 # ------------------------------------------------------------------ on the wall ---
 
-## A fire escape's piece. A flight is drawn after the landing it goes down to, and the ladder to the roof
-## after the top landing and the roof's ledge.
+## A fire escape's piece. A flight is drawn after the landing it goes down to.
 static func escape(which: Escape) -> Part:
 	match which:
 		Escape.FLIGHT:
@@ -528,9 +527,7 @@ static func escape(which: Escape) -> Part:
 			return Part.new("escape_b", Vector2(-8.0, 44.0), 2)
 		Escape.LOWEST:
 			return Part.new("escape_landing_a", Vector2(0.0, 68.0), 2)
-		Escape.LOWEST_WITH_A_POT:
-			return Part.new("escape_landing_b", Vector2(0.0, 68.0), 2)
-	return Part.new("escape_roof", Vector2(-40.0, 96.0), 2)
+	return Part.new("escape_landing_b", Vector2(0.0, 68.0), 2)
 
 ## Whether a window of an upper floor leaves the wall under its sill free, down to the line of its floor. **A tall one
 ## does not**: its balcony and sill come down to 4 px over that line, where a machine through the wall
