@@ -16,7 +16,7 @@ running across the lower sidewalk down to the wall under the roof of the house b
 
 | Picture | What it shows |
 |---|---|
-| `water-main-{a,b}-street-across.webp` | Both designs as stills, her on the upper sidewalk and on the lower |
+| `water-main-{a,b}-street-across.webp` | Both designs as the player first saw them, before the water of B ran toward one end |
 | `water-main-b-street-up.webp`, `water-main-b-pedestrian-street-{across,up}.webp` | B as a still on the other streets |
 | `water-main-b-moving-*.webp` | B moving, 24 pictures of 50 ms, as large as on the screen |
 | `pictures/` | B at the game's size: each picture of the loop, its long shadow, and in `things.json` the middle of the street on both |
@@ -28,8 +28,8 @@ the open, as every other thing that lies on a sidewalk. A second pass over the w
 
 ## What it is made from
 
-Looked at and not kept: news photographs of breaks in Brooklyn and Baltimore streets and in Melbourne, and photographs of burst mains on
-Wikimedia Commons. Taken from them:
+Looked at and not kept: news photographs of breaks in streets of Brooklyn and Baltimore, and photographs of burst mains on Wikimedia
+Commons, one of them of a flooded crossing in Melbourne. No footage was looked at. Taken from them:
 
 - The asphalt does not crumble. It breaks into sheets as wide as a person is tall, 20 cm thick, gray above and black at the broken edge, which
   tilt into the hole or stand up over it (Brooklyn, Baltimore).
@@ -41,7 +41,24 @@ Wikimedia Commons. Taken from them:
 
 ## The ground it covers
 
-BODY
+In pixels of the game along the street, from the middle of the thing, by `measure.py`. On a street running across they count from left to
+right, on one running up from above to below. Across the street it reaches from wall to wall everywhere: 240 pixels on a street running
+across, the last 16 of them under the roof below, and 288 on one running up.
+
+| Street | Where | Broken ground | Water one cannot see through | All water | Cones |
+|---|---|---|---|---|---|
+| Across | upper sidewalk | -50 to 46 | -31 to 79 | -54 to 100 | -59 to 73 |
+| | road | -58 to 56 | -52 to 140 | -76 to 177 | -61 to 130 |
+| | lower sidewalk | -42 to 47 | -31 to 95 | -55 to 117 | -65 to 99 |
+| Up | left sidewalk | -39 to 38 | -85 to 30 | -105 to 44 | -106 to 48 |
+| | road | -43 to 46 | -125 to 49 | -144 to 62 | -110 to 49 |
+| | right sidewalk | -34 to 35 | -72 to 30 | -91 to 46 | -70 to 49 |
+| Pedestrian, across | widest | -49 to 48 | -33 to 105 | -57 to 127 | -67 to 128 |
+| Pedestrian, up | widest | -43 to 39 | -89 to 31 | -105 to 48 | -106 to 50 |
+
+**Proposed for the body:** the broken ground and the water one cannot see through on the sidewalks, as one rectangle from wall to wall: -58
+to 95 on a street running across and -85 to 46 on one running up. The broken ground alone, -58 to 56 and -43 to 46, shuts the street too, and
+lets her walk into the brown water as far as the slabs.
 
 ## The pictures
 
