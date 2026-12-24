@@ -13,10 +13,10 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from basement import BULB, WATER, Basement  # noqa: E402  isort: skip  (it adds the folders of the shapes)
 import inside  # noqa: E402
 import kit  # noqa: E402
 import numpy as np  # noqa: E402
-from basement import BULB, WATER, Basement  # noqa: E402  (it adds the folders of the shapes)
 from drawing import EDGE, FINE, WARM, Scene, _material, rgb, save, seen, smaller  # noqa: E402
 
 PIXELS = 16000

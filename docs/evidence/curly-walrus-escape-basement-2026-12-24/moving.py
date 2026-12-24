@@ -21,13 +21,13 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from shoot import House  # noqa: E402  isort: skip  (it adds the folders of the shapes)
 import bpy  # noqa: E402
 import inside  # noqa: E402
 import kit  # noqa: E402
 import numpy as np  # noqa: E402
 from drawing import EDGE, FINE, LIGHT, STEPS, Scene, rgb, save, seen, smaller  # noqa: E402
 from mathutils import Vector  # noqa: E402
-from shoot import House  # noqa: E402  (it adds the folders of the shapes)
 
 POINTS = {
     "rat": (12, 14),

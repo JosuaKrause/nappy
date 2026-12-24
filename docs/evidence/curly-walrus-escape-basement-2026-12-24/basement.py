@@ -20,7 +20,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(1, str(HERE.parent / "curly-walrus-escape-hallways-and-stairwell-2026-12-24"))
 
-import inside  # noqa: E402  (it adds the folders of the shapes)
+import inside  # noqa: E402  isort: skip  (it adds the folders of the shapes)
 import lobby  # noqa: E402
 from drawing import C, S, blend  # noqa: E402
 from inside import CUT, CUT_TOP, IRON, IRON_LIGHT, THICK, Light  # noqa: E402
