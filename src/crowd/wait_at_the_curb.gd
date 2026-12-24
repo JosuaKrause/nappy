@@ -191,7 +191,7 @@ func advance(delta: float, may_steer: bool, at_his_pace: bool) -> void:
 		return
 	var along := _lane.position_along()
 	var ground := _curbs.ground(_lane.is_vertical())
-	var road := ground.road_from(along, _lane.direction())
+	var road := _lane.box_ahead()
 	if _is_at_it and (road != _road or ground != _ground):
 		let_go()
 	_ground = ground

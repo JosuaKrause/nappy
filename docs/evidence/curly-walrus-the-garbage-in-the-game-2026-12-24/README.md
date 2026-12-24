@@ -20,7 +20,7 @@ All as large as on the screen.
 
 ## How much garbage a day has
 
-Six cities a day (`tests/probes/curly_walrus_garbage_ground.gd`). "Before" is main at d8fa8a9e00afc56d4ab5ecb2ddf3f4fc7a4ea0ea, where a
+Six cities a day (`tests/probes/curly_walrus_garbage_ground.gd`). "Before" is main at d8fa8a9e022f34fd3db055c423fb3a57972cb737, where a
 place that rolls garbage has it whatever stands there.
 
 | Day | Before | of them inside a body | Now | of them inside a body | twos | small heaps | large heaps |
