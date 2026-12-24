@@ -174,7 +174,7 @@ func lay_ahead(plan: EventPlan) -> bool:
 	var def := plan.row()
 	if not plan.is_placed() and _nowhere.has(def):
 		return _waited(_BROKE_A_RULE)
-	return _lay_on_the_first(plan, _on_her_branch(def))
+	return _lay_on_the_first(plan, _first_choices_first(def, _on_her_branch(def)))
 
 ## **Lays `plan`, a row a mark rigs (day 6's man shouting, day 7's van), on her path just ahead of
 ## her**, or answers false and leaves it as it is, with the reason in `waits()`: on the first free
@@ -195,6 +195,35 @@ func lay_just_ahead(plan: EventPlan) -> bool:
 	if not plan.is_placed() and _nowhere.has(def):
 		return _waited(_BROKE_A_RULE)
 	return _lay_on_the_first(plan, _just_ahead_on_her_path(def))
+
+## `offers` with the locations that hold a tile of `def`'s first choice (`SitedGround.tiles_of()`) before the others,
+## where they are **no more than a block further to walk to than the first one offered** and of its tier, a unit's that has
+## not drawn or a drawn one's (`_on_her_branch()`); the rest keep the order they were offered in, and a location that holds tiles of the first choice is offered those alone. So the fire takes a front
+## its engine has a road to over one the engine only comes near, but never waits for her far off on a street of her
+## branch she may not take, with a front on her way passed over for it *(PLAYTEST-117, statement 1: "on your way
+## *guaranteed*")*.
+func _first_choices_first(def: EventDef, offers: Dictionary) -> Dictionary:
+	if offers.is_empty() or _ground.short_of_road(def).is_empty():
+		return offers
+	var first_choice := _ground.tiles_of(def)
+	var nearest: Location = offers.keys()[0]
+	var as_far_as := _walk_to(offers, nearest) + _map.lattice().longest_period_px()
+	var in_order := {}
+	var after := {}
+	for location: Location in offers:
+		var tiles := _tiles_of(offers, location).filter(func(tile: Vector2i) -> bool: return first_choice.has(tile))
+		if tiles.is_empty():
+			after[location] = offers[location]
+		elif location.is_open() == nearest.is_open() and _walk_to(offers, location) <= as_far_as:
+			in_order[location] = tiles
+		else:
+			after[location] = tiles
+	in_order.merge(after)
+	return in_order
+
+## How far down her branch she walks to the first tile of `location` in `offers`, in px.
+func _walk_to(offers: Dictionary, location: Location) -> float:
+	return float(_walked_to.get(_map.route_cells().cell_of(_tiles_of(offers, location)[0]), 0.0))
 
 ## Stands `plan` on the first location of `offers` (`location -> its tiles`, in the order offered)
 ## the day's rules accept a tile of, judged without its own body, or answers false; a row refused
@@ -419,11 +448,12 @@ func _could_be_in_her_view(def: EventDef, feet: Vector2, her: Vector2) -> bool:
 func _ground_by_cell(def: EventDef) -> Dictionary:
 	if not _by_cell.has(def):
 		var found := {}
-		for tile: Vector2i in _ground.tiles_of(def):
-			var cell := _map.route_cells().cell_of(tile)
-			if not found.has(cell):
-				found[cell] = [] as Array[Vector2i]
-			(found[cell] as Array[Vector2i]).append(tile)
+		for tiles: Dictionary in [_ground.tiles_of(def), _ground.short_of_road(def)]:
+			for tile: Vector2i in tiles:
+				var cell := _map.route_cells().cell_of(tile)
+				if not found.has(cell):
+					found[cell] = [] as Array[Vector2i]
+				(found[cell] as Array[Vector2i]).append(tile)
 		for cell: Vector2i in found:
 			(found[cell] as Array[Vector2i]).sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 					return a.y < b.y or (a.y == b.y and a.x < b.x))
