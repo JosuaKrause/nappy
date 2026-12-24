@@ -14,6 +14,8 @@
 
 **Planned in part:** the parent carrying the baby is the entry golden-magpie's, and its sixteen ways of turning the entry bouncy-lark's; both are built there. The fallen house front comes with step 4.
 
+**The lobby's model exists**: `lobby.py` in `docs/evidence/her-lobby-behind-the-door-2026-12-23/`, the whole room with this item's layout, true to her size, seen today through her street door alone (the record `docs/decisions/2026-12-23-curly-walrus.md`). `room.py` beside it renders it as the escape looks into it. This step takes it over and adds the night, the barricade, the flash in the windows and the notice on the dead elevator.
+
 **In no other entry:** everything else above. It needs one kit for the house from inside and one for outside, and the parent on the modelled parents' bodies, so it is three pull requests or more.
 
 **Not decided:** an explosion has no picture in the street, only in its badge at the edge of the screen. Whether it gets one to see is a new thing, which the player's words do not ask for.

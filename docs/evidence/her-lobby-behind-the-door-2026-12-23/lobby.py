@@ -41,6 +41,10 @@ PLASTER, CEILING = "c6c4b6", "d6d3c8"
 WOOD, WOOD_LIGHT, WOOD_DARK = "5d4338", "765648", "3f2e29"
 SLATE = ("838b9a", "8a909e", "7d8593", "878c98")  # the floor's stones, and what is between them
 JOINT = "696d75"
+# With the lamps off. The pipeline tints lamplight yellow and a room without a lamp blue, so stone that is gray under the lamps
+# comes out blue without them: these are the same stone and plaster for the eye, and as dark as a room is in a blackout.
+SLATE_UNLIT, JOINT_UNLIT = ("716d69", "76726d", "6b6764", "736f6a"), "575350"
+PLASTER_UNLIT, CEILING_UNLIT = "a39b8d", "aba496"
 STEEL, STEEL_LIGHT, STEEL_DARK = "7d8388", "989da0", "4c5259"
 METAL, METAL_DARK = "8a7a5c", "5f5440"
 GLASS, GLASS_NEAR, DEAD_GLASS = "eebd6c", "ffe3a8", "8e8a82"
@@ -62,6 +66,8 @@ class Lobby:
 
     def __init__(self, scene, street_door=True, lit=True, seed=3):
         self.scene, self.lit, self.chance = scene, lit, random.Random(seed)
+        self.stones, self.joint = (SLATE, JOINT) if lit else (SLATE_UNLIT, JOINT_UNLIT)
+        self.plaster, self.ceiling = (PLASTER, CEILING) if lit else (PLASTER_UNLIT, CEILING_UNLIT)
         first = len(scene.lines)
         self.floor()
         self.ends()
@@ -70,7 +76,7 @@ class Lobby:
         self.passages_wall()
         self.south = range(mark, len(scene.lines))
         scene.thing(3, 2)
-        scene.box((-2, -2, HIGH), (LONG + 2, DEEP + 1.4, HIGH + 1), CEILING)
+        scene.box((-2, -2, HIGH), (LONG + 2, DEEP + 1.4, HIGH + 1), self.ceiling)
         self.over = range(scene.now, scene.now + 1)
         self.within = range(first, len(scene.lines))
 
@@ -80,21 +86,21 @@ class Lobby:
         """Gray stones in courses that run along the room, as the escape has them, each with a tone of its own."""
         scene = self.scene
         scene.thing(2, 1)
-        scene.box((0, 0, -2), (LONG, DEEP, -0.25), JOINT)
+        scene.box((0, 0, -2), (LONG, DEEP, -0.25), self.joint)
         rows, long = 8, 24.0
         deep = DEEP / rows
         for row in range(rows):
             x = -long * (0.5 if row % 2 else 0.0)
             while x < LONG:
                 a, b = max(x, 0.0), min(x + long, LONG)
-                stone = self.chance.choice(SLATE)
+                stone = self.chance.choice(self.stones)
                 scene.box((a + 0.18, row * deep + 0.18, -0.8), (b - 0.18, (row + 1) * deep - 0.18, 0.0), stone, 0.1)
                 x += long
 
     def ends(self):
         for x, side in ((0.0, 1), (LONG, -1)):
             self.scene.thing(3, 2)
-            self.scene.box((x - 2 * side, -2, -2), (x, DEEP + 1.4, HIGH), PLASTER)
+            self.scene.box((x - 2 * side, -2, -2), (x, DEEP + 1.4, HIGH), self.plaster)
             self.scene.thing(2, 1)
             self.base_along(x, side)
 
@@ -114,9 +120,9 @@ class Lobby:
         scene.thing(3, 2)
         x = 0.0
         for x0, x1, high in (*sorted(holes), (LONG, LONG, 0.0)):
-            scene.box((x, a, -2.0), (x0, b, HIGH), PLASTER)
+            scene.box((x, a, -2.0), (x0, b, HIGH), self.plaster)
             if high:
-                scene.box((x0, a, high), (x1, b, HIGH), PLASTER)
+                scene.box((x0, a, high), (x1, b, HIGH), self.plaster)
             x = x1
         x = 0.0
         for x0, x1, _high in (*sorted(holes), (LONG, LONG, 0.0)):
@@ -161,6 +167,7 @@ class Lobby:
         """The two brown leaves from inside, shut: two panels and a knob each."""
         scene, y = self.scene, DEEP
         self.casing(x - half, x + half, high, y, -1, 2.0, BROWN.paint)
+        scene.box((x - half, y - 0.4, -2.0), (x + half, y + 3.0, 0.4), WOOD_DARK)  # the sill
         for side in (-1, 1):
             a, b = sorted((x + side * 0.15, x + side * half))
             scene.thing(3, 2)
@@ -199,7 +206,7 @@ class Lobby:
         m = (z0 + z1) / 2
         scene.box((x - half + 1.8, y - 0.8, m - 0.4), (x + half - 1.8, y - 0.3, m + 0.4), WOOD_LIGHT)
         scene.thing(3, 2)
-        scene.box((x - half - 1.0, y - 2.6, z0 - 1.6), (x + half + 1.0, y, z0), blend(PLASTER, "ffffff", 0.25), 0.3)
+        scene.box((x - half - 1.0, y - 2.6, z0 - 1.6), (x + half + 1.0, y, z0), blend(self.plaster, "ffffff", 0.25), 0.3)
 
     def lamp(self, x, y, into, z=39.0, r=4.0, power=6.0):
         """A round lamp on the wall: a plate, an arm, a globe of milk glass under a cap."""
@@ -237,17 +244,17 @@ class Lobby:
         scene.thing(3, 2)
         for side in (-1, 1):
             a, b = sorted((x + side * half, x + side * (half + 1.2)))
-            scene.box((a, -far, bottom), (b, -1.4, high), PLASTER)
-        scene.box((x - half, -far - 1.2, bottom), (x + half, -far, high), PLASTER)
-        scene.box((x - half, -far, high), (x + half, -1.4, high + 1.0), CEILING)
+            scene.box((a, -far, bottom), (b, -1.4, high), self.plaster)
+        scene.box((x - half, -far - 1.2, bottom), (x + half, -far, high), self.plaster)
+        scene.box((x - half, -far, high), (x + half, -1.4, high + 1.0), self.ceiling)
         scene.thing(2, 1)
-        scene.box((x - half, -(landing if down else far), -2.0), (x + half, 0.0, -0.05), SLATE[2])
+        scene.box((x - half, -(landing if down else far), -2.0), (x + half, 0.0, -0.05), self.stones[2])
         if not down:
             return
         for n in range(8):
             y, z = -landing - 6.0 * n, -4.6 * (n + 1)
             scene.thing(2, 1)
-            scene.box((x - half, y - 6.0, z - 3.0), (x + half, y, z), SLATE[n % 2], 0.2)
+            scene.box((x - half, y - 6.0, z - 3.0), (x + half, y, z), self.stones[n % 2], 0.2)
         scene.thing(2, 1)
         side = x + half - 1.8
         scene.tube([(side, -3.0, 22.0), (side, -landing, 22.0), (side, -far + 1.0, -14.0)], 0.7, WOOD_LIGHT, 10)
@@ -285,7 +292,7 @@ class HomeDoor(houses.HomeDoor):
         scene.thing(3, 1)  # the plaster beside the leaves, and the stone they shut on
         for side in (-1, 1):
             a, b = sorted((side * 16.0, side * 17.0))
-            scene.box((a, self.DEEP + 1.5, 0), (b, self.INSIDE, self.OPEN), PLASTER)
-        scene.box((-16.0, self.DEEP - 1.0, 0.0), (16.0, self.INSIDE, self.LEVEL), JOINT)
+            scene.box((a, self.DEEP + 1.5, 0), (b, self.INSIDE, self.OPEN), self.lobby.plaster)
+        scene.box((-16.0, self.DEEP - 1.0, 0.0), (16.0, self.INSIDE, self.LEVEL), self.lobby.joint)
         self.lobby.within = range(self.lobby.within.start, scene.now + 1)
 
