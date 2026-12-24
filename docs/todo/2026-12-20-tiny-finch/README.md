@@ -3,10 +3,13 @@ after: 2026-12-19-curly-marmot
 
 # tiny-finch — No calm zone is one block, and the city is as large as that takes · filed 2026-12-20
 
-**The player's words** (the playtest file is `docs/playtests/2026-12-20-lilac-hedgehog.md`). Direct quotes: "the whole point of a bigger city was to allow for bigger parks by default"; "there should not be 1x1 parks anymore. only 2x2 (and 1x2, 2x1 potentially -- we need to look at a model of one to see whether they feel right). we need to expand the city to accommodate the same number of parks. if 13x13 is enough that is good but we might go even bigger"; "courtyards also follow the same rule -- no 1x1 calm zones!" (inbox #2473 in lilac-hedgehog). They asked for it first as "if we get more larger parks maybe we need to increase the overall size of the city / number of blocks." (inbox #2442 in plush-yak).
+**The player's words** (the playtest file is `docs/playtests/2026-12-20-lilac-hedgehog.md`). Direct quotes: "the whole point of a bigger city was to allow for bigger parks by default"; "there should not be 1x1 parks anymore. only 2x2 (and 1x2, 2x1 potentially -- we need to look at a model of one to see whether they feel right). we need to expand the city to accommodate the same number of parks. if 13x13 is enough that is good but we might go even bigger"; "courtyards also follow the same rule -- no 1x1 calm zones!" (inbox #2473 in lilac-hedgehog). They asked for it first as "if we get more larger parks maybe we need to increase the overall size of the city / number of blocks." (inbox #2442 in plush-yak). Later, of pictures of small parks, first "small parks look good, too, honestly all variations can go in" and then, narrowing it, "well the small parks only if there is still a reason in the game for them to show up" (inbox #2735 in pebbly-hawk).
 
 **Read as** (the assistant's reading, not the player's words):
 - No calm zone of any kind is one block: parks, courtyards, woods and quiet squares alike, the park of day 1 and the one with the swing included. The ordinary one is two blocks by two.
+- A park of one block is the one thing the later word leaves room for: it exists after this change only where the
+  game still has a reason for one (inbox #2735 in pebbly-hawk). Whether there is such a reason, day 1's park and
+  the swing's included, is open, and the plan settles it.
 - One by two and two by one are both parks of the city, the narrow one too: shown a model of each, the
   player said "long parks look good, too" (inbox #2672 in round-heron).
 - A city has as many parks as today, and as many blocks as that takes: 13 by 13, or more.
