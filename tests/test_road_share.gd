@@ -15,7 +15,7 @@ func _car(at: Vector2, heading: Vector2) -> RoadShare.Car:
 
 func _told(cars: Array[RoadShare.Car], held := {}) -> RoadShare:
 	var share := RoadShare.new()
-	share.asks()
+	share.asks(_car(Vector2.ZERO, Vector2.RIGHT))
 	share.tell(cars, held)
 	return share
 
@@ -62,8 +62,12 @@ func _test_who_is_in_the_way_in_a_box(t: TestRunner) -> void:
 
 func _test_what_was_told_is_let_go(t: TestRunner) -> void:
 	var share := RoadShare.new()
-	t.check(not share.is_asked(), "nobody asks at first")
-	share.asks()
+	var half := VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_extents(Vector2.RIGHT)
+	t.check(not share.is_asked() and share.is_clear_of_it(Vector2.ZERO, Vector2.RIGHT, half, 8.0), "nobody asks at first")
+	share.asks(_car(Vector2.ZERO, Vector2.RIGHT))
+	t.check(not share.is_clear_of_it(Vector2(2.0 * half.x + 6.0, 0.0), Vector2.RIGHT, half, 8.0)
+			and share.is_clear_of_it(Vector2(2.0 * half.x + 9.0, 0.0), Vector2.RIGHT, half, 8.0)
+			and share.is_clear_of_it(Vector2(0.0, 48.0), Vector2.RIGHT, half, 8.0), "no car is set down on the one that asks, nor right before it")
 	var ticks := 0
 	while share.is_asked() and ticks < 20:
 		share.tell([_car(Vector2.ZERO, Vector2.RIGHT)] as Array[RoadShare.Car], {Vector2i.ZERO: RoadShare.HELD_UP})

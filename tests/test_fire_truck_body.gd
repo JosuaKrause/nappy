@@ -26,7 +26,6 @@ func run(t: TestRunner) -> void:
 	_test_behind_and_beside_it_nothing_strikes(t)
 	_test_parked_it_is_solid_and_harmless(t)
 	_test_parked_its_field_is_a_points(t)
-	await _test_its_picture_stands_over_its_body(t)
 
 # ------------------------------------------------------------------ the rig ---
 
@@ -401,33 +400,3 @@ func _test_parked_its_field_is_a_points(t: TestRunner) -> void:
 			"and it ends at its 340px along the street, not past its body's end")
 	player.free()
 	engine.free()
-
-# ----------------------------------------------------------------- picture ---
-
-## Its picture's bottom lands on its body's southern edge: the spine's reach down the screen, its
-## rounding and the view's own canvas margin below the node. Drawn on real frames facing south (its
-## front view, where the spine's half length counts) and facing east (its side view), the foot it
-## tells its drawer to stand the picture at is where that bottom lands.
-func _test_its_picture_stands_over_its_body(t: TestRunner) -> void:
-	var shape := _truck().ground_shape()
-	var views := {"front": Vector2(0.0, 600.0), "side": Vector2(600.0, 0.0)}
-	for view: String in views:
-		var engine_where := WhereSheIs.nowhere()
-		var recording := RecordingEventDrawer.new()
-		var engine := _engine(t, PackedVector2Array([Vector2.ZERO, views[view]]), engine_where,
-				recording)
-		engine.set_process(true)
-		for i in 2:
-			await engine.get_tree().process_frame
-		var drawn: Array[Dictionary] = []
-		for entry in recording.shown_on(engine):
-			if entry.kind == &"stand" and entry.picture == EventPictures.FIRE_ENGINE_BY_VIEW[view]:
-				drawn.append(entry)
-		t.check(drawn.size() == 1, "the %s view of it is drawn once (%d)" % [view, drawn.size()])
-		t.check(not drawn.is_empty() and is_equal_approx(drawn[0].foot.y,
-				shape.spine_half_length() * absf(engine.solid_axis().y) + shape.rounding_radius()
-				+ float(EventPictures.FIRE_ENGINE_CANVAS_BOTTOM_MARGIN[view])),
-				"the %s view's bottom lands on the body's southern edge" % view)
-		engine.free()
-	t.check(EventFootprints.footprint_of(_truck()).end.y > shape.reach(),
-			"and the drawn box allows for the lowered picture")

@@ -33,7 +33,7 @@ const StreetMap := preload("res://tests/fixtures/street_map.gd")
 const PageLog := preload("res://tests/atlas_page_log.gd")
 
 ## The pages an event is drawn from.
-const PAGES: Array[StringName] = [EventPictures.ATLAS_GROUP, ModelledFigure.ATLAS_GROUP, &"vehicle_police_car"]
+const PAGES: Array[StringName] = [EventPictures.ATLAS_GROUP, ModelledFigure.ATLAS_GROUP, &"vehicle_police_car", &"vehicle_fire_truck"]
 
 func run(t: TestRunner) -> void:
 	_test_every_picture_the_events_can_draw_is_on_the_events_page(t)

@@ -338,7 +338,7 @@ func _test_a_car_keeps_out_of_a_box_an_events_car_takes(t: TestRunner, crowd: Cr
 	var entered := false
 	var told := INF
 	for _tick in int(6.0 / STEP):
-		share.asks()
+		share.asks(RoadShare.Car.new(Vector2.ZERO, Vector2.RIGHT, Vector2.ONE))
 		share.takes(box)
 		crowd.step(STEP)
 		entered = entered or car.junction_occupied() == box

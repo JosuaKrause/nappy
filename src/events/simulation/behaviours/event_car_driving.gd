@@ -328,8 +328,8 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 func _asks_for_room(at: Vector2) -> float:
 	if _share == null or _route == null or not drives_its_route():
 		return INF
-	_share.asks()
 	var ground := _row.vehicle_ground()
+	_share.asks(RoadShare.Car.new(at, _heading_was, ground.half_extents(_heading_was)))
 	var street := _map.lattice().widest_street_px()
 	var clears_in := (street + 2.0 * VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_length(false)) / Tuning.CAR_SPEED.x
 	var from := clears_in * _course.speed()

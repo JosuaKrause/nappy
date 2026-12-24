@@ -1283,7 +1283,13 @@ func _has_room_to_land(turn: CarTurn) -> bool:
 	# body sweeps (`CarTurn.room_behind_landing()`).
 	var clear := _car.least_gap(turn.exits_vertically())
 	return _traffic.room_at(key, turn.landing(), clear) \
-			and _traffic.room_at(key, turn.landing() - turn.room_behind_landing(), clear)
+			and _traffic.room_at(key, turn.landing() - turn.room_behind_landing(), clear) \
+			and _is_clear_of_a_long_car(turn.lands_at(), turn.landing_heading())
+
+## Whether the lane at `at`, driven along `heading`, has room there beside the event's car that is as long as a queue
+## (`RoadShare`).
+func _is_clear_of_a_long_car(at: Vector2, heading: Vector2) -> bool:
+	return _map.road_share().is_clear_of_it(at, heading, _car.half_extents(heading), Tuning.CAR_STOP_LINE_SPARE)
 
 ## Holds the piece of road a committed turn is going to land on, once a frame for as long as the
 ## manoeuvre lasts.
@@ -1557,7 +1563,7 @@ func has_room_here() -> bool:
 	if not _traffic:
 		return true
 	return _traffic.room_at(_mover.lane_key(), _mover.queue_position(), _least_gap) \
-			and _can_leave_the_box_it_holds()
+			and _is_clear_of_a_long_car(_mover.global_position, _mover.heading()) and _can_leave_the_box_it_holds()
 
 ## Whether the car next ahead of where this one is put leaves it room past the box it holds
 ## (`LaneMover.box_held()`: it stands in it, or is too close to stop short of it). True where it holds none.

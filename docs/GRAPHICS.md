@@ -486,10 +486,10 @@ family with no SVG, rendered by the same camera in the same line and colors.
 [EVENTS.md](EVENTS.md), "The visual vocabulary", says when that is). `VehicleLamps` says which lamps shine at a moment of the
 vehicle's own clock and how brightly, and `EventVehicleLook` lays each one's picture over the body at that strength: a lamp comes on
 at once and at full. After its turn one on the police car's roof fades evenly until just before it comes on again, the fire engine's roof is one
-run of eight, four on each side, in the order `5 7 4 2 6 8 3 1`, 0.1 s apart, each with the same long fade. Of two that go by turns, in the grille, over the headlights and at the
-back, one comes on every 0.3 s while the other fades. The fire engine's are
+run of eight, four on each side, in the order `5 7 4 2 6 8 3 1`, 0.1 s apart, each with the same long fade. Of its two in the middle of the roof, the two over the headlights and the two at the
+back, one comes on every 0.3 s while the other fades; of the two in the police car's grille the other is off. The fire engine's are
 `fire_truck_<heading>_lamp_<name>.png` on the canvas of their view (`VehicleKit`): `1` to `8` on
-its roof, `m_left` and `m_right` in the grille, `front_left` and `front_right` over the headlights, and
+its roof, `m_left` and `m_right` in the middle of it, `front_left` and `front_right` over the headlights, and
 `rear_red` and `rear_blue`, each the lamps of both sides, at its back. They are left off the canvas its rim is traced on (`EntityHalo`),
 since the light round a lamp is no part of its silhouette.
 

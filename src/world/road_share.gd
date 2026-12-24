@@ -43,6 +43,8 @@ class Car extends RefCounted:
 		return least
 
 var _asked := 0
+## The event's car itself, for as long as it asks.
+var _it: Car = null
 var _taken: Dictionary[Vector2i, bool] = {}
 var _cars: Array[Car] = []
 ## The boxes the crowd's cars hold, by what they hold them on (`HELD_UP`, `HELD_ACROSS`).
@@ -50,9 +52,10 @@ var _held: Dictionary = {}
 
 # -------------------------------------------------------------------------- the event's car ---
 
-## It asks where the crowd's cars are.
-func asks() -> void:
+## It asks where the crowd's cars are, and is itself where `it` says.
+func asks(it: Car) -> void:
 	_asked = _TELLS_FOR
+	_it = it
 
 ## It takes the junction `box`, for this tick.
 func takes(box: Vector2i) -> void:
@@ -112,6 +115,11 @@ static func _reaches(piece: DrivenWay.Piece, half: Vector2, car: Car) -> float:
 ## Whether an event's car asks where its cars are.
 func is_asked() -> bool:
 	return _asked > 0
+
+## Whether a car of the crowd set down at `at`, or coming out of a turn there, facing `heading` and reaching `half`, would
+## be `gap` px clear of the event's car in its lane: the lanes' own index knows only the crowd's.
+func is_clear_of_it(at: Vector2, heading: Vector2, half: Vector2, gap: float) -> bool:
+	return _asked <= 0 or _it == null or _it.overlap(at, heading, half + Vector2(gap, 0.0)) <= 0.0
 
 ## Its cars are at `cars` and hold the boxes `held`.
 func tell(cars: Array[Car], held: Dictionary) -> void:
