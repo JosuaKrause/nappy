@@ -256,10 +256,10 @@ func offers_for_role_at(def: EventDef, role: GameEnums.BlockerRole, tile: Vector
 ## map's own order: the second choice of a fire her walk lays (`SitedGround.short_of_road()`). Empty for
 ## a row that burns no front.
 func fronts_short_of_road(def: EventDef) -> Array[Vector2i]:
+	if not def.burns_its_front():
+		return [] as Array[Vector2i]
 	_scanned(def, def.sidewalk_lane())
 	var question := _scan_question(def, def.sidewalk_lane())
-	if not _short_of_road.has(question):
-		return [] as Array[Vector2i]
 	var kept: Array[Vector2i] = _short_of_road[question]
 	return kept
 

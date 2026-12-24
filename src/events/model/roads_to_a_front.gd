@@ -48,6 +48,8 @@ class _Street extends RefCounted:
 var _map: CityMap
 ## The row of a street's road -> its `_Street`.
 var _streets := {}
+## The row of a street's road -> whether it meets paving anywhere (`_meets_paving()`).
+var _paved_rows := {}
 
 func _init(map: CityMap) -> void:
 	_map = map
@@ -58,7 +60,7 @@ func _init(map: CityMap) -> void:
 ## round the next crossing there (`RoadToAStop.round_the_next_crossing()`).
 func is_short_of_road(front: Vector2i) -> bool:
 	var road := _road_tile(front)
-	if road.x < 0:
+	if road.x < 0 or not _meets_paving(road.y):
 		return false
 	var left := _road_left(road)
 	if left.x >= ROOM or left.y >= ROOM:
@@ -158,6 +160,18 @@ func _road_left(road: Vector2i) -> Vector2:
 	var middle := grid.middle_of(road).x
 	return Vector2(middle - grid.start_of(Vector2i(street.west[road.x] + 1, road.y)).x,
 			grid.start_of(Vector2i(street.east[road.x], road.y)).x - middle)
+
+## Whether the street across the screen whose road's first row is `row` meets a pedestrian street anywhere, asked once a
+## street of the middle of each of its blocks and boxes: a precinct paves the whole of either.
+func _meets_paving(row: int) -> bool:
+	if not _paved_rows.has(row):
+		var up := _map.lattice().up()
+		var meets := false
+		for index in up.index_at(_map.size_in_tiles().x - 1) + 1:
+			meets = meets or _is_paved(Vector2i(up.start_of(index) + up.road_start(), row)) \
+					or _is_paved(Vector2i(up.block_middle(index), row))
+		_paved_rows[row] = meets
+	return _paved_rows[row]
 
 func _street(row: int) -> _Street:
 	if not _streets.has(row):

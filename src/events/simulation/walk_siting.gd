@@ -197,8 +197,8 @@ func lay_just_ahead(plan: EventPlan) -> bool:
 	return _lay_on_the_first(plan, _just_ahead_on_her_path(def))
 
 ## `offers` with the locations that hold a tile of `def`'s first choice (`SitedGround.tiles_of()`) before the others,
-## where they are **no more than a block further to walk to than the first one offered**; the rest keep the order they
-## were offered in, and a location that holds tiles of the first choice is offered those alone. So the fire takes a front
+## where they are **no more than a block further to walk to than the first one offered** and of its tier, a unit's that has
+## not drawn or a drawn one's (`_on_her_branch()`); the rest keep the order they were offered in, and a location that holds tiles of the first choice is offered those alone. So the fire takes a front
 ## its engine has a road to over one the engine only comes near, but never waits for her far off on a street of her
 ## branch she may not take, with a front on her way passed over for it *(PLAYTEST-117, statement 1: "on your way
 ## *guaranteed*")*.
@@ -206,15 +206,18 @@ func _first_choices_first(def: EventDef, offers: Dictionary) -> Dictionary:
 	if offers.is_empty() or _ground.short_of_road(def).is_empty():
 		return offers
 	var first_choice := _ground.tiles_of(def)
-	var as_far_as := _walk_to(offers, offers.keys()[0]) + _map.lattice().longest_period_px()
+	var nearest: Location = offers.keys()[0]
+	var as_far_as := _walk_to(offers, nearest) + _map.lattice().longest_period_px()
 	var in_order := {}
 	var after := {}
 	for location: Location in offers:
 		var tiles := _tiles_of(offers, location).filter(func(tile: Vector2i) -> bool: return first_choice.has(tile))
 		if tiles.is_empty():
 			after[location] = offers[location]
+		elif location.is_open() == nearest.is_open() and _walk_to(offers, location) <= as_far_as:
+			in_order[location] = tiles
 		else:
-			(in_order if _walk_to(offers, location) <= as_far_as else after)[location] = tiles
+			after[location] = tiles
 	in_order.merge(after)
 	return in_order
 

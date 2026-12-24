@@ -225,8 +225,8 @@ func _test_a_branch_beat_takes_the_nearest_free_location_and_one_that_refuses_pa
 			"on the first tile of it the walk offered")
 
 ## **A row with a second choice of ground** (`SitedGround.short_of_road()`, the fire's fronts its engine only
-## comes near) is laid on its first choice where the look offers any, however much nearer the second is, on its
-## second where the look offers nothing else, and at dusk, off her way, on its first alone.
+## comes near) is laid on its first choice where the look offers one no more than a block further to walk than the second,
+## on its second where that is refused or stands further off, and at dusk, off her way, on its first alone.
 func _test_a_beat_takes_its_first_choice_of_ground_before_its_second(t: TestRunner) -> void:
 	for refuses_the_first: bool in [false, true]:
 		var rig := _rig(24, 50)
@@ -247,6 +247,21 @@ func _test_a_beat_takes_its_first_choice_of_ground_before_its_second(t: TestRunn
 		t.check(_asked(rig.judge)[0] == l60, "the location of its first choice is asked first, though it is further")
 		t.check(laid and (l50 if refuses_the_first else l60).is_taken(),
 				"and the fire is laid %s" % ("on its second where that is refused" if refuses_the_first else "there"))
+	var far := _rig(24, 70)
+	var near := _location(50, ROW_Y)
+	var a_way_off := _location(90, ROW_Y)
+	far.locations.table = [near, a_way_off] as Array[Location]
+	for x in range(48, 90):
+		for y in range(ROW_Y, ROW_Y + 2):
+			far.ground.set_of_tiles.erase(Vector2i(x, y))
+			far.ground.second_choice[Vector2i(x, y)] = true
+	var on_her_way := _unplaced("burning_building")
+	far.walk.set_plans([on_her_way] as Array[EventPlan])
+	far.siting.begin_look(_her(), Vector2.RIGHT)
+	far.siting.lay_ahead(on_her_way)
+	far.siting.end_look()
+	t.check(near.is_taken() and not a_way_off.is_taken(),
+			"with its first choice blocks further on, the fire is laid on the second she comes to")
 	var dusk := _rig(24, 50)
 	dusk.locations.table = [_location(50, ROW_Y)] as Array[Location]
 	dusk.ground.second_choice = dusk.ground.set_of_tiles
