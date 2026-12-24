@@ -15,6 +15,6 @@ stops her. Daylight alone.
 | `crew-digging-street-across.webp`, `crew-digging-street-up.webp` | The site with its crew, seed 4242, one round, a picture every 50 ms |
 
 Everything at the size the game shows it at 1280 by 720. Made with `tests/probes/curly_walrus_day_one_mouths.gd` (`SEED=1` to
-`10`) and `tests/probes/curly_walrus_what_shuts_a_sidewalk.gd` (`CLIP=216 ROW=construction ONLY=upper` and `left`), at the
-commit that adds this folder's pictures, whose code is that of 8e9f9956238e5e2bd3f3e78575ce1d055e2d4698, of the branch
-feature-curly-walrus-what-shuts-a-sidewalk.
+`10`) and `tests/probes/curly_walrus_what_shuts_a_sidewalk.gd` (`CLIP=216 ROW=construction ONLY=upper` and `left`), on the
+code of 8e9f9956238e5e2bd3f3e78575ce1d055e2d4698. The two clips are of 56f26be530c453736a81d7ba1b7e948c87a7ef5b, before the last
+change to where a stall stands in an alley, which draws no site and no crew.
