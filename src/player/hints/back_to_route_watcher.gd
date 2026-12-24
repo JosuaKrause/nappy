@@ -89,6 +89,10 @@ func pre_empts() -> bool:
 func every_time() -> bool:
 	return true
 
+## Overrides HintWatcher.get_ready.
+func get_ready() -> void:
+	_way.get_ready()
+
 ## Overrides HintWatcher.begin_walk.
 func begin_walk(route: TutorialRoute) -> void:
 	_route = route

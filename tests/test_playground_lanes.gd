@@ -93,13 +93,18 @@ func _test_she_walks_every_way_from_everywhere(t: TestRunner, size: Vector2) -> 
 	t.check(held_up.is_empty(), "nothing on a playground of %s holds her up (not %s)" % [size, held_up.slice(0, 5)])
 
 ## She walks straight at the swings from each side, at every `ASIDE` px of it, the pram before her, until they stop her: there her
-## body is on the ground day 12's task is touched on (`ContactPoint.overlaps_the_ellipse()`), at their ends and corners too.
+## body is on the ground day 12's task is touched on (`Playground.swing_reach()`, asked of a contact with that ground as
+## `ResistanceDirector` gives it), at their ends and corners too.
 func _test_where_the_swings_stop_her_she_touches_them(t: TestRunner) -> void:
 	var holder := Node2D.new()
 	t.add_child(holder)
 	var swings: Playground.Piece = Playground.new(Rect2(Vector2(1000.0, 2000.0), Vector2(96.0, 96.0))).pieces()[0]
 	var foot := swings.foot()
 	_stand(holder, foot)
+	var contact := ContactPoint.new()
+	contact.position = swings.at()
+	contact.complete_on_ellipse(Playground.swing_reach())
+	holder.add_child(contact)
 	var walks := 0
 	var stopped := 0
 	var missed: Array[String] = []
@@ -125,7 +130,7 @@ func _test_where_the_swings_stop_her_she_touches_them(t: TestRunner) -> void:
 			var at := hers[number].global_position
 			walks += 1
 			stopped += int((at - starts[number]).dot(heading) < SET_OFF)
-			if not ContactPoint.overlaps_the_ellipse(swings.at(), Playground.swing_reach(), at):
+			if not contact.would_complete_at(at):
 				missed.append("toward %s at %s from their middle" % [heading, (at - swings.at()).round()])
 			hers[number].free()
 		_steer(Vector2.ZERO)
