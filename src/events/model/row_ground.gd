@@ -72,13 +72,6 @@ class Weights extends RefCounted:
 	func deep() -> int:
 		return _deep
 
-## How far along its street, in px, a front that burns keeps from paving, either way: the road the
-## engine's warning asks of the side it sends the engine from, which is a screen's half width, the
-## engine's half length and the road open on past it for the badge's time
-## (`PendingWarning.reach_during_the_badge()` and a tile). `tests/test_row_ground.gd` holds that it
-## covers them.
-const ENGINE_ROOM := 660.0
-
 var _map: CityMap
 var _corridor: Corridor
 var _from_the_door := true
@@ -96,6 +89,10 @@ var _role_offers := {}
 ## The home street's tile rect, asked once a ground (`_doorstep()`).
 var _doorstep_rect := Rect2i()
 var _doorstep_is_known := false
+## Where a car called to a front has a road on this map (`roads()`).
+var _roads: RoadsToAFront
+## The question a row asks -> the tiles its scan refused for paving alone (`fronts_short_of_road()`).
+var _short_of_road := {}
 
 ## The ground of a walk on `map` routed by `corridor` (null for a walk with no routes), setting off
 ## from the home's front door or not (`from_the_door`), each tile offered as often as `weights`
@@ -175,9 +172,10 @@ func is_a_wall_by_cost(def: EventDef) -> bool:
 ## building. Kept under its own question, so a poster crew asking for the same lane keeps the
 ## station's front.
 ##
-## **A row that burns its front is refused one on a pedestrian street, or near one along its
-## street** (`_is_a_fire_by_paving()`): the fire calls the engine, which stays on a road all the way,
-## a precinct has none, and paving close by along the street leaves the engine no road from that side.
+## **A row that burns its front is refused one whose street has too little road for the engine it
+## calls** (`RoadsToAFront.is_short_of_road()`): one on a pedestrian street, which has none, and one that
+## paving cuts off within `RoadsToAFront.ROOM` with no such length of road on the other side either.
+## They are kept apart (`fronts_short_of_road()`) for the fire her walk lays where it offers no other.
 func tiles_for(def: EventDef, side: int = -1) -> Array[Vector2i]:
 	var wanted: int = def.sidewalk_lane() if side < 0 else side
 	var scanned := _scanned(def, wanted)
@@ -254,6 +252,23 @@ func offers_for_role_at(def: EventDef, role: GameEnums.BlockerRole, tile: Vector
 		return true
 	return _times_for_role(tile, role, def.ends_the_day(), is_a_wall_by_cost(def)) > 0
 
+## **The fronts `tiles_for(def)` refuses for want of road and for nothing else**, each once, in the
+## map's own order: the second choice of a fire her walk lays (`SitedGround.short_of_road()`). Empty for
+## a row that burns no front.
+func fronts_short_of_road(def: EventDef) -> Array[Vector2i]:
+	_scanned(def, def.sidewalk_lane())
+	var question := _scan_question(def, def.sidewalk_lane())
+	if not _short_of_road.has(question):
+		return [] as Array[Vector2i]
+	var kept: Array[Vector2i] = _short_of_road[question]
+	return kept
+
+## Where a car called to a front has a road on this ground's map.
+func roads() -> RoadsToAFront:
+	if not _roads:
+		_roads = RoadsToAFront.new(_map)
+	return _roads
+
 # ------------------------------------------------------------------ the scan ---
 
 ## Whether `tile` is one `tiles_for(def, side)` lists: of a kind `def` stands on, none of the five
@@ -265,7 +280,7 @@ func _is_open_to(def: EventDef, side: int, tile: Vector2i) -> bool:
 			or _map.is_on_home_block(tile) or _map.fixtures().refused_tiles().has(tile) \
 			or _station_of(def).has_point(tile + Vector2i.UP) \
 			or not _wants_this_side(tile, side) \
-			or _is_a_fire_by_paving(def, tile):
+			or (def.burns_its_front() and roads().is_short_of_road(tile)):
 		return false
 	return not _is_refused_at_a_corner(def, tile)
 
@@ -299,21 +314,27 @@ func _scan(def: EventDef, side: int) -> Array[Vector2i]:
 	var refused := _map.fixtures().refused_tiles()
 	var station := _station_of(def)
 	var precinct := _weights.precinct()
+	var burns := def.burns_its_front()
 	var open: Array[Vector2i] = []
+	var short_of_road: Array[Vector2i] = []
 	for type in def.ground_kinds():
 		for candidate in _map.tiles_of_type(type as GameEnums.TileType):
 			if _map.is_closed(candidate) or doorstep.has_point(candidate) \
 					or _map.is_held_at(candidate) or _map.is_on_home_block(candidate) \
 					or refused.has(candidate) \
 					or station.has_point(candidate + Vector2i.UP) \
-					or not _wants_this_side(candidate, side) \
-					or _is_a_fire_by_paving(def, candidate):
+					or not _wants_this_side(candidate, side):
+				continue
+			if burns and roads().is_short_of_road(candidate):
+				short_of_road.append(candidate)
 				continue
 			open.append(candidate)
 			if _map.street_kind_at(true, candidate) == GameEnums.StreetKind.PEDESTRIAN \
 					or _map.street_kind_at(false, candidate) == GameEnums.StreetKind.PEDESTRIAN:
 				for _extra in precinct - 1:
 					open.append(candidate)
+	if burns:
+		_short_of_road[_scan_question(def, side)] = short_of_road
 	return open
 
 ## The tiles of the home street on a walk that sets off from the home's front door, else none.
@@ -332,26 +353,6 @@ func _station_of(def: EventDef) -> Rect2i:
 	if def.burns_its_front() and _map.has_power_station():
 		return _map.lattice().blocks_rect(_map.power_station_blocks())
 	return Rect2i()
-
-## Whether `def` is refused `tile` for paving: a row that burns its front, where the road of the
-## street running across beside `tile` is a pedestrian street's (`CityMap.is_driveable_at()`, which
-## answers for both streets meeting at a tile) within `ENGINE_ROOM` px along it either way. A front
-## on a precinct is one, and so is one a short way from the box a precinct crosses its street in.
-func _is_a_fire_by_paving(def: EventDef, tile: Vector2i) -> bool:
-	if not def.burns_its_front():
-		return false
-	var offset := _map.corridor_offsets(tile).y
-	if offset < 0:
-		return false
-	var road := tile + Vector2i(0, _map.lattice().streets(false).road_start() - offset)
-	var at := _map.tile_to_world(road).x
-	var reach := _map.grid().most_tiles_in(ENGINE_ROOM)
-	for x in range(road.x - reach, road.x + reach + 1):
-		var along := Vector2i(x, road.y)
-		if _map.in_bounds(along) and absf(_map.tile_to_world(along).x - at) <= ENGINE_ROOM \
-				and not _map.is_driveable_at(false, along):
-			return true
-	return false
 
 ## A tile whose two coordinates are **both** inside a street: a junction, belonging to two streets
 ## at once. A spread's look and its place on the sidewalk band both give up there, for there is no

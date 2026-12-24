@@ -401,7 +401,8 @@ func summon_what_has_been_sighted(delta: float, plans: Array[EventPlan]) -> void
 ## whichever way she happens to be facing. Which end it comes from is a coin flip on the day's own
 ## stream. **Where neither way along the street is open it comes round the corner of the next crossing**, up the street
 ## first the coin's way and then the other, from either side of it (`_roads_to()`). **No road it may come by runs over a
-## pedestrian street's paving** (`RoadToAStop.short_of_paving()`). Returns false, and puts nothing up,
+## pedestrian street's paving** (`RoadToAStop.short_of_paving()`), and a fire on or beside one has its engine at the end of
+## the road nearest it (`RoadsToAFront.stops_for()`, each stop asked in turn). Returns false, and puts nothing up,
 ## when none of those roads has a place off screen from which its way to the kerb is open: she keeps the fire in sight and
 ## it is asked again as she walks (`AskedAgain`), so a road shut every way where she stands calls the engine from where one
 ## of them is open.
@@ -409,8 +410,8 @@ func summon_what_has_been_sighted(delta: float, plans: Array[EventPlan]) -> void
 ## **Warned first, like everything else that arrives from off screen** (`_warnings.warn_first()`):
 ## the badge goes up the moment the fire is seen, with no engine in the world, pointing up the road
 ## it will come down, and once its second is up the engine is created on that road, on its way to
-## the fire, just out of sight from her (`PendingWarning.on_its_route()`), and drives to the kerb
-## (`CityMap.kerb_across_from()`), where it parks. A warning withdrawn for want of road out of
+## the fire, just out of sight from her (`PendingWarning.on_its_route()`), and drives to its stop, the kerb
+## (`CityMap.kerb_across_from()`) wherever a road leads there, where it parks. A warning withdrawn for want of road out of
 ## sight is summoned again (`PendingWarning.when_withdrawn()`).
 func _summon_the_sighted_row(source: EventDef, at: Vector2,
 		sighted_by: EventPlan = null) -> bool:
@@ -418,24 +419,22 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 	if not summoned:
 		push_error("event '%s' summons unknown '%s' on sight" % [source.id(), source.calls_in()])
 		return false
-	var inward := world.map().pavement_inward(world.map().world_to_tile(at))
-	if inward == Vector2i.ZERO:
-		return false
-	var along := Vector2(inward.y, inward.x)
-	var road_at := world.city_map().kerb_across_from(at)
-	var headings: Array[Vector2] = [along, -along]
-	if world.run().calendar().day_rng(world.day(), "sighted:%s" % source.id()).randf() < 0.5:
-		headings.reverse()
+	var the_other_way := world.run().calendar().day_rng(world.day(), "sighted:%s" % source.id()).randf() < 0.5
 	var her := world.player().global_position if world.player() else at
-	for road in _roads_to(road_at, headings, summoned.ground_shape().reach()):
-		var where := _on_its_road(summoned, road)
-		var arrive := func(place: Vector2, _standing: Vector2) -> bool:
-			spawn_warned(summoned, road.way_down(road.level_with(place)))
-			return true
-		var warning := _warnings.warn_first(summoned, her, where, arrive)
-		if warning:
-			warning.when_withdrawn(func() -> void: _sighted.erase(sighted_by))
-			return true
+	var half_length := summoned.ground_shape().reach()
+	for stop in RoadsToAFront.new(world.city_map()).stops_for(at, half_length, summoned.heard_within()):
+		var headings := stop.ways_out()
+		if the_other_way:
+			headings.reverse()
+		for road in _roads_to(stop.at(), headings, half_length):
+			var where := _on_its_road(summoned, road)
+			var arrive := func(place: Vector2, _standing: Vector2) -> bool:
+				spawn_warned(summoned, road.way_down(road.level_with(place)))
+				return true
+			var warning := _warnings.warn_first(summoned, her, where, arrive)
+			if warning:
+				warning.when_withdrawn(func() -> void: _sighted.erase(sighted_by))
+				return true
 	return false
 
 ## The roads a car may come to `stop` by, in the order they are tried: straight up its street each of `headings`, then

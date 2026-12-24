@@ -1,59 +1,87 @@
 extends RefCounted
-## Measurement probe for spry-sparrow, "the engine stays on a road": over `CITIES` generated cities,
-## what day 3's fire and its engine do with a pedestrian street (a precinct). Not a suite: it prints
-## rather than asserting, and runs only by name:
+## Measurement probe for spry-sparrow, "the engine stays on a road": over generated cities, what day 3's
+## fire and its engine do with a pedestrian street (a precinct). Not a suite: it prints rather than
+## asserting, and runs only by name:
 ##
-##     tools/test.sh probes/spry_sparrow_engine_road.gd
+##     NAPPY_SEEDS=101-103 tools/test.sh probes/spry_sparrow_engine_road.gd
 ##
-## Two measurements per city:
+## `NAPPY_SEEDS` is the first and the last city; `NAPPY_ONLY=walks`, `fronts` or `dusk` makes one of the
+## three measurements alone. Per city:
 ##
-## - **The walk.** She walks the day's longest route out to its calm area and back, which is where the
-##   fire is sited on her way; on a fire she sees, its engine is warned of and created. Summed: whether
-##   the fire was sited on her way, how far off her line it stands, whether the engine came, and whether
-##   its way to the kerb runs over paving.
-## - **Every front the fire may catch on** (`RowGround.tiles_for()`): how many are on paving, and, stood
-##   beside every paved one and every `FRONT_STRIDE`th other and asked for its engine, how many have no
-##   road for it from there and how many of the engines sent drive over paving.
+## - **The walks.** On every branch of the day's routes she walks the longest route and the one with the
+##   most paved cells, out to its calm area and back, which is where the fire is sited on her way; on a
+##   fire she sees, its engine is warned of and created. A line each: whether the fire was sited, seen
+##   and answered by an engine, whether it stands on paving, whether any part of the engine's way or of
+##   the engine at its end is over paving or in a junction box, and how far from the fire it stops.
+## - **The fronts.** Every front the fire may catch on, first choice and second: how many, and, stood
+##   level with, and `BESIDE` px to either side of, a sample of them and asked for the engine, how many
+##   have no road for it. And how long the ground's scan for the fire takes, beside one that burns nothing.
+## - **The dusk fire** of a day with no walk: whether it is lit, and on what.
 
-const CITIES := 40
-const FIRST_SEED := 1
 const STEP := 1.0 / 10.0
 const WALK_SECONDS := 240.0
 ## How long past the fire first seen she walks on for the engine to be created.
 const AFTER_SEEN := 5.0
-## Every this many of a city's fronts off the paving is stood beside and asked for its engine.
-const FRONT_STRIDE := 7
+## Every this many of a city's fronts is stood beside and asked for its engine.
+const FRONT_STRIDE := 23
+const SECOND_STRIDE := 7
+## How far to either side of the fire she stands: as far off as it is still on her screen.
+const BESIDE := 300.0
 
 func run(t: TestRunner) -> void:
-	var totals := {"sited": 0, "lit": 0, "seen": 0, "engine": 0, "paved_engine": 0, "paved_fire": 0,
-			"fronts": 0, "paved": 0, "asked": 0, "unanswered": 0, "paved_roads": 0}
-	var off_her_way: Array[float] = []
-	for seed_value in range(FIRST_SEED, FIRST_SEED + CITIES):
+	var asked := OS.get_environment("NAPPY_SEEDS").split("-")
+	var first := int(asked[0]) if asked[0] != "" else 101
+	var last := int(asked[1]) if asked.size() > 1 else first
+	var only := OS.get_environment("NAPPY_ONLY")
+	for seed_value in range(first, last + 1):
 		var map := CityGenerator.generate(seed_value, Lattices.game())
-		var state := _walk_one(t, map, seed_value)
-		var sweep := _sweep_the_fronts(t, map, seed_value)
-		for key: String in state:
-			if totals.has(key):
-				totals[key] = int(totals[key]) + int(state[key])
-		for key: String in sweep:
-			totals[key] = int(totals[key]) + int(sweep[key])
-		if float(state["off"]) >= 0.0:
-			off_her_way.append(float(state["off"]))
-		print("seed %d: walk sited %s seen %s engine %s paved-fire %s paved-engine %s off %.0f | %s"
-				% [seed_value, state["sited"], state["seen"], state["engine"], state["paved_fire"],
-				state["paved_engine"], state["off"], sweep])
-	off_her_way.sort()
-	print("")
-	print("walks: %d cities; fire sited on her way %d, lit at dusk %d (days with a fire %d)"
-			% [CITIES, totals["sited"], totals["lit"], int(totals["sited"]) + int(totals["lit"])])
-	print("       she saw it %d; engine came %d; engine on paving %d; fire on paving %d"
-			% [totals["seen"], totals["engine"], totals["paved_engine"], totals["paved_fire"]])
-	print("       fire off her way, px: median %.0f, mean %.0f, max %.0f"
-			% [_at(off_her_way, 0.5), _mean(off_her_way), _at(off_her_way, 1.0)])
-	print("fronts: %d, on paving %d" % [totals["fronts"], totals["paved"]])
-	print("       stood beside %d: no road for the engine %d, engine's road over paving %d"
-			% [totals["asked"], totals["unanswered"], totals["paved_roads"]])
+		if only in ["", "walks"]:
+			_walk_every_branch(t, map, seed_value)
+		if only in ["", "fronts"]:
+			print("FRONTS %d %s" % [seed_value, _sweep_the_fronts(t, map, seed_value)])
+		if only in ["", "dusk"]:
+			_light_at_dusk(t, map, seed_value)
 	t.check(true, "spry_sparrow_engine_road probe ran")
+
+func _walk_every_branch(t: TestRunner, map: CityMap, seed_value: int) -> void:
+	var planned := DayStreets.new()
+	_day_three(t, map, seed_value, planned, Tuning.EVENT_STREAM_RADIUS).free()
+	var tree := planned.route_tree()
+	var walks: Array[Array] = []
+	for branch in tree.branches():
+		var longest: Array = []
+		var most_paved: Array = []
+		for route: Array in branch.routes:
+			if route.size() > longest.size():
+				longest = route
+			if _paved_cells(map, tree, route) > _paved_cells(map, tree, most_paved):
+				most_paved = route
+		walks.append(longest)
+		if not most_paved.is_empty() and most_paved != longest:
+			walks.append(most_paved)
+	for i in walks.size():
+		var out := _walk_one(t, map, seed_value, i, walks[i])
+		print("WALK %d.%d cells %d paved %d %s" % [seed_value, i, walks[i].size(),
+				_paved_cells(map, tree, walks[i]), out])
+
+static func _paved_cells(map: CityMap, tree: RouteTree, route: Array) -> int:
+	var paved := 0
+	for cell: Vector2i in route:
+		paved += int(not map.is_driveable_at(false, map.world_to_tile(tree.cell_centre(cell))))
+	return paved
+
+func _light_at_dusk(t: TestRunner, map: CityMap, seed_value: int) -> void:
+	var manager := _day_three(t, map, seed_value, DayStreets.new(), Tuning.EVENT_STREAM_RADIUS)
+	var rig := _walker(t, map.home_world_position())
+	manager.use_player(rig)
+	var lit := manager.light_what_she_never_met(rig.global_position)
+	var paved := false
+	for plan in manager.plans():
+		if plan.row_id() == "burning_building" and plan.is_placed():
+			paved = _is_paved(map, plan.placed_at())
+	print("DUSK %d lit %s paved %s" % [seed_value, lit, paved])
+	rig.free()
+	manager.free()
 
 ## A manager over `map` with day 3 planned, the way `tests/event_manager_rig.gd` starts one.
 func _day_three(t: TestRunner, map: CityMap, seed_value: int, streets: DayStreets,
@@ -69,9 +97,9 @@ func _day_three(t: TestRunner, map: CityMap, seed_value: int, streets: DayStreet
 	manager.start_day(spec, rng, [] as Array[String], Vector2.ZERO)
 	return manager
 
-func _walk_one(t: TestRunner, map: CityMap, seed_value: int) -> Dictionary:
-	var out := {"sited": false, "lit": false, "seen": false, "engine": false,
-			"paved_engine": false, "paved_fire": false, "off": -1.0}
+func _walk_one(t: TestRunner, map: CityMap, seed_value: int, _index: int, cells: Array) -> Dictionary:
+	var out := {"sited": false, "seen": false, "engine": false, "paved_fire": false, "off_the_road": false,
+			"in_a_box": false, "stops": -1, "off": -1}
 	var streets := DayStreets.new()
 	var manager := _day_three(t, map, seed_value, streets, Tuning.EVENT_STREAM_RADIUS)
 	var plan: EventPlan = null
@@ -79,10 +107,9 @@ func _walk_one(t: TestRunner, map: CityMap, seed_value: int) -> Dictionary:
 		if candidate.row_id() == "burning_building":
 			plan = candidate
 	if not plan:
-		print("seed %d: no fire planned" % seed_value)
 		manager.free()
 		return out
-	var route := _route(streets, map)
+	var route := _there_and_back(streets.route_tree(), cells)
 	var rig := _walker(t, route[0])
 	manager.use_player(rig)
 	var clock := 0.0
@@ -110,60 +137,88 @@ func _walk_one(t: TestRunner, map: CityMap, seed_value: int) -> Dictionary:
 			break
 	out["sited"] = plan.is_placed()
 	out["seen"] = seen_at >= 0.0
-	if not plan.is_placed():
-		out["lit"] = manager.light_what_she_never_met(rig.global_position)
 	if plan.is_placed():
 		var at := plan.placed_at()
 		out["paved_fire"] = _is_paved(map, at)
-		if out["sited"]:
-			var nearest := INF
-			for i in range(1, route.size()):
-				nearest = minf(nearest, at.distance_to(
-						Geometry2D.get_closest_point_to_segment(at, route[i - 1], route[i])))
-			out["off"] = nearest
-	if engine:
-		out["engine"] = true
-		out["paved_engine"] = _runs_over_paving(map, engine.walks(), engine.row())
+		var nearest := INF
+		for i in range(1, route.size()):
+			nearest = minf(nearest, at.distance_to(
+					Geometry2D.get_closest_point_to_segment(at, route[i - 1], route[i])))
+		out["off"] = int(nearest)
+		if engine:
+			out["engine"] = true
+			var way := engine.walks()
+			out["off_the_road"] = _runs_over_paving(map, way, engine.row())
+			out["in_a_box"] = _ends_in_a_box(map, way, engine.row())
+			out["stops"] = int(way[way.size() - 1].distance_to(at))
 	rig.free()
 	manager.free()
 	return out
 
 func _sweep_the_fronts(t: TestRunner, map: CityMap, seed_value: int) -> Dictionary:
-	var out := {"fronts": 0, "paved": 0, "asked": 0, "unanswered": 0, "paved_roads": 0}
+	var out := {"first": 0, "first_paved": 0, "second": 0, "second_near_a_road": 0, "asked": 0, "unanswered": 0,
+			"asked_second": 0, "unanswered_second": 0, "over_paving": 0, "scan_ms": INF, "same_lane_scan_ms": INF}
 	var manager := _day_three(t, map, seed_value, DayStreets.new(), INF)
 	var fire := Shipped.rows().by_id("burning_building")
-	var fronts: Array[Vector2i] = []
-	var found := {}
-	for tile in EventScheduler.row_ground(map).tiles_for(fire):
-		if not found.has(tile):
-			found[tile] = true
-			fronts.append(tile)
-	out["fronts"] = fronts.size()
+	var ground := EventScheduler.row_ground(map)
+	var first := _once_each(ground.tiles_for(fire))
+	# The fire's scan beside the same lane's scan for a row that burns nothing, each on a ground of its own.
+	var crew := Shipped.rows().by_id("poster_crew")
+	for turn in 3:
+		for row: EventDef in [crew, fire]:
+			var fresh := EventScheduler.row_ground(map)
+			var before := Time.get_ticks_usec()
+			fresh.tiles_for(row, EventDef.Pavement.AT_THE_FRONT)
+			var key := "scan_ms" if row == fire else "same_lane_scan_ms"
+			out[key] = minf(float(out[key]), (Time.get_ticks_usec() - before) / 1000.0)
+	var sited := SitedGround.new(Shipped.rows(), map, ground, {})
+	var second: Array[Vector2i] = []
+	out["second"] = ground.fronts_short_of_road(fire).size()
+	for tile in ground.fronts_short_of_road(fire):
+		if sited.takes(fire, tile):
+			second.append(tile)
+	out["first"] = first.size()
+	out["second_near_a_road"] = second.size()
+	for tile in first:
+		out["first_paved"] = int(out["first_paved"]) + int(_is_paved(map, map.tile_to_world(tile)))
 	var rig := _walker(t, Vector2.ZERO)
 	manager.use_player(rig)
-	for i in fronts.size():
-		var at := map.tile_to_world(fronts[i])
-		if _is_paved(map, at):
-			out["paved"] = int(out["paved"]) + 1
-		elif i % FRONT_STRIDE != 0:
-			continue
-		rig.global_position = at
-		out["asked"] = int(out["asked"]) + 1
-		if not manager._spawner._summon_the_sighted_row(fire, at):
-			out["unanswered"] = int(out["unanswered"]) + 1
-		else:
-			# The badge's time is run out, so the engine is created on its road.
-			for tick in 20:
-				manager._warnings.run(STEP, at)
-			var engine := _engine(manager)
-			if engine:
-				if _runs_over_paving(map, engine.walks(), engine.row()):
-					out["paved_roads"] = int(out["paved_roads"]) + 1
-				engine.end_now()
-		manager._warnings.clear()
+	_ask_beside(map, manager, rig, fire, first, FRONT_STRIDE, out, "")
+	_ask_beside(map, manager, rig, fire, second, SECOND_STRIDE, out, "_second")
 	rig.free()
 	manager.free()
 	return out
+
+func _ask_beside(map: CityMap, manager: EventManager, rig: Stroller, fire: EventDef, fronts: Array[Vector2i],
+		stride: int, out: Dictionary, tier: String) -> void:
+	for i in range(0, fronts.size(), stride):
+		for beside: float in [-BESIDE, 0.0, BESIDE]:
+			var at := map.tile_to_world(fronts[i])
+			rig.global_position = at + Vector2(beside, 0.0)
+			if not map.is_walkable(map.world_to_tile(rig.global_position)):
+				continue
+			out["asked" + tier] = int(out["asked" + tier]) + 1
+			if not manager._spawner._summon_the_sighted_row(fire, at):
+				out["unanswered" + tier] = int(out["unanswered" + tier]) + 1
+			else:
+				# The badge's time is run out, so the engine is created on its road.
+				for tick in 20:
+					manager._warnings.run(STEP, rig.global_position)
+				var engine := _engine(manager)
+				if engine:
+					out["over_paving"] = int(out["over_paving"]) \
+							+ int(_runs_over_paving(map, engine.walks(), engine.row()))
+					engine.end_now()
+			manager._warnings.clear()
+
+static func _once_each(tiles: Array[Vector2i]) -> Array[Vector2i]:
+	var found := {}
+	var once: Array[Vector2i] = []
+	for tile in tiles:
+		if not found.has(tile):
+			found[tile] = true
+			once.append(tile)
+	return once
 
 func _engine(manager: EventManager) -> EventInstance:
 	for instance in manager.instances():
@@ -191,19 +246,25 @@ func _runs_over_paving(map: CityMap, way: PackedVector2Array, row: EventDef) -> 
 func _is_paved(map: CityMap, at: Vector2) -> bool:
 	return not map.is_driveable_at(false, map.world_to_tile(at))
 
-func _route(streets: DayStreets, map: CityMap) -> PackedVector2Array:
-	var grown := streets.route_tree()
-	var tree := grown if grown else RouteTree.for_day(map, Tuning.RUN_TAUGHT_DAY, null)
-	var best: Array = []
-	for branch in tree.branches():
-		for route: Array in branch.routes:
-			if route.size() > best.size():
-				best = route
+## Whether a car `row` parked at the end of `way` has any part of it in a junction box.
+func _ends_in_a_box(map: CityMap, way: PackedVector2Array, row: EventDef) -> bool:
+	var last := way.size() - 1
+	var heading := (way[last] - way[last - 1]).normalized()
+	for share: float in [-1.0, 0.0, 1.0]:
+		var offsets := map.corridor_offsets(map.world_to_tile(
+				way[last] + heading * row.ground_shape().reach() * share))
+		if offsets.x >= 0 and offsets.y >= 0:
+			return true
+	return false
+
+func _there_and_back(tree: RouteTree, cells: Array) -> PackedVector2Array:
 	var points := PackedVector2Array()
-	for i in best.size():
-		points.append(tree.cell_centre(best[best.size() - 1 - i]))
-	for i in best.size():
-		points.append(tree.cell_centre(best[i]))
+	for i in cells.size():
+		var cell: Vector2i = cells[cells.size() - 1 - i]
+		points.append(tree.cell_centre(cell))
+	for i in cells.size():
+		var cell: Vector2i = cells[i]
+		points.append(tree.cell_centre(cell))
 	return points
 
 func _walker(t: TestRunner, at: Vector2) -> Stroller:
@@ -217,14 +278,3 @@ func _walker(t: TestRunner, at: Vector2) -> Stroller:
 	rig.set_physics_process(false)
 	rig.global_position = at
 	return rig
-
-func _at(sorted: Array[float], share: float) -> float:
-	if sorted.is_empty():
-		return 0.0
-	return sorted[mini(int(share * sorted.size()), sorted.size() - 1)]
-
-func _mean(values: Array[float]) -> float:
-	var total := 0.0
-	for value in values:
-		total += value
-	return total / maxf(1.0, values.size())
