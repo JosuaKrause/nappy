@@ -98,7 +98,8 @@ func _watched(crowd: Crowd, cars: Array[CrowdAgent], street: StreetSection, past
 			var car := cars[i]
 			stands[i] = 0.0 if car.speed() >= 1.0 else stands[i] + TICK
 			went.longest_stand = maxf(went.longest_stand, stands[i])
-			if car.heading().dot(pointed[i]) < -0.5:
+			# The second may find the first in the lane it would land in, waiting at the junction, and nothing else frees it.
+			if i == 0 and car.heading().dot(pointed[i]) < -0.5:
 				went.reversed += 1
 			var turn := car.lane().turn()
 			var is_in_the_street := turn != null and turn.is_in_the_street() and turn.exits_vertically() == vertical and turn.exit_corridor_index() == 2

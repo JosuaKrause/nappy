@@ -18,7 +18,7 @@ ground that gives, and what is left over of the other is driven straight. So the
 the tightest circle its streets have, `StreetLattice.tightest_turn()`: the nearer of the two
 directions' lanes to its own curb, measured on the ground: 32px on the game's streets, on the 128px road
 running up (the 24px drawn on the 96px road running across are 37px of ground, since the camera shortens it). An about-face in a junction is half the ground between the two lanes; one in the street is the widest circle that keeps the car
-between the two curbs. **If you
+between the two curbs, with a wider one before and after it that takes the car from its lane's line over to it and out again. **If you
 find yourself adding a turn-radius dial, that is the thing this entry exists to stop** — the number
 would have to agree with the lane geometry to land on a lane, so it is the geometry.
 
@@ -42,9 +42,14 @@ The shape of it is easy to get wrong:
   past the box, so that arm is done turning half a car short of the box's far side.
 - **A half turn from lane to lane is not contained by their own street.** The body's corners
   reach further from the arc's centre than the kerb is. So an about-face is taken in a junction box,
-  where the crossing street's carriageway is the room it needs, and the last resort before a barrier, in the street, begins
-  nearer the middle of the road: the car comes over first (`CarTurn.over_in_the_street()`, `LaneBerth`), and one with too
-  little road left for that stands (`TurnRefusal.NOT_OVER_YET`). **No turn is let over a curb, so give none an exemption.**
+  where the crossing street's carriageway is the room it needs, and the last resort before a barrier, in the street, is three
+  arcs (`CarTurn._lay_it_between_the_curbs()`): over on a wide circle, round the middle of the road on a tight one, out on a wide
+  one. **No turn is let over a curb, so give none an exemption, and none may need the car to have done something first**: a turn
+  that needs road to come over in before it leaves a car that stopped at a barrier standing there for good.
+- **How much road the turn takes is asked in four places, and they must agree** (`CarTurn.about_face_reach()`): where a car stops
+  before what shuts the road, whether a street it turns into has room to come back out of, whether the lane back has, and where
+  a car may be put down (`CarStrategy.can_go_on_from_here()`). `tests/test_car_before_a_shut_road.gd` holds that no car stands
+  for good, wherever in the block the road is shut.
 - **A half turn in the street asks where she stands before it begins** (`CarStrategy._would_turn_into_her()`), and on every
   tick of its arc: no crosswalk is near, so `WayPastHer` has no ground of hers to ask about there. A body between two
   straight headings is asked by its own outline (`VehicleTouch.gap_in_a_turn()`), since the rectangle `gap()` takes

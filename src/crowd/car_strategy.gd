@@ -924,7 +924,8 @@ func _has_room_to_turn(crossing: int, turning: float) -> bool:
 ## 2. **The other arm**, which has another radius, the far-side lane being the further away,
 ##    and so fits in some junctions where the near one does not.
 ## 3. **An about-face in the middle of the junction box**, where the crossing street's own
-##    carriageway is the room a half turn needs.
+##    carriageway is the room a half turn needs; before its far curb for a street that ends there, and where the arms are
+##    shut and leave no such room, as in the street.
 ## 4. **An about-face in the street**, short of whatever is blocking it, which stays between the two curbs
 ##    (`CarTurn._lay_it_between_the_curbs()`) and does not begin while she stands where it would come (`_would_turn_into_her()`).
 ##    Refusing it outright parks a third of the traffic: measured over ninety seconds, stopped cars at the end went 10 → 33
@@ -956,7 +957,9 @@ func _plan_a_turn(delta: float) -> void:
 			return
 	if _try_a_turn(TurnCandidate.BOX_ABOUT_FACE, _about_face_at(CarTurn.carriageway_centre(_lane.crossing_street(), band), box)) \
 			or _turn_refusals[TurnCandidate.BOX_ABOUT_FACE] == TurnRefusal.SWEEP_BLOCKED \
-			and _try_a_turn(TurnCandidate.BOX_ABOUT_FACE, _about_face_at(_before_the_far_curb(band), box)):
+			and _try_a_turn(TurnCandidate.BOX_ABOUT_FACE, _about_face_at(_before_the_far_curb(band, false), box)) \
+			or _turn_refusals[TurnCandidate.BOX_ABOUT_FACE] == TurnRefusal.SWEEP_BLOCKED \
+			and _try_a_turn(TurnCandidate.BOX_ABOUT_FACE, _about_face_at(_before_the_far_curb(band, true), Vector2i(-1, -1))):
 		return
 	var blockage := _distance_to_the_blockage()
 	if blockage == INF:
@@ -1093,12 +1096,12 @@ func _try_an_arm(slot: TurnCandidate, band: int, turning: float, box: Vector2i) 
 	return _try_a_turn(slot, turn)
 
 ## Where a half turn in the junction of corridor `band` begins for the car to stay before the far curb of the road there,
-## for a street that ends at it.
-func _before_the_far_curb(band: int) -> float:
+## for a street that ends at it: one from lane to lane, or `as_in_the_street`.
+func _before_the_far_curb(band: int, as_in_the_street: bool) -> float:
 	var crossing := _lane.crossing_street()
 	return CarTurn.carriageway_centre(crossing, band) \
 			+ _lane.direction() * (crossing.road_px() * 0.5 - CarTurn.INSIDE_THE_CURB
-			- CarTurn.about_face_reach(_lane.street(), _map.ground_rule().drawn(), _car, false))
+			- CarTurn.about_face_reach(_lane.street(), _map.ground_rule().drawn(), _car, as_in_the_street))
 
 ## The half turn back down the other lane, taken at a given point along this corridor, from where the car is across it.
 func _about_face_at(at_along: float, box: Vector2i) -> CarTurn:
@@ -1577,7 +1580,10 @@ func can_go_on_from_here() -> bool:
 	var needed := _map.grid().most_tiles_in(_half_turn_reach(vertical) + nose)
 	for i in range(1, _lane.lookahead_tiles() + 1):
 		var ahead := from + step * i
-		if _map.in_bounds(ahead) and cannot_go_on(vertical, ahead):
+		if _map.is_cut_off(ahead):
+			return true
+		# A street that ends at a junction ends at the curb across it, where nothing stops a car but its own turn.
+		if cannot_go_on(vertical, ahead) or _map.in_bounds(ahead) and not Tile.is_road(_map.tile_at(ahead)):
 			return i > needed and not _no_road_the_other_way()
 	return true
 

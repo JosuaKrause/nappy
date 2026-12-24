@@ -34,9 +34,12 @@ Cars drive as fast or a little faster (on the main road on day 2 a mean of 65 px
 **Mended on the way, for the events' cars too.** A car whose tail had just left the crosswalk counted as gone while her stroller stood beside it (`HerCrossing.ground_with()`). And standing exactly on the curb's edge counts as the sidewalk, not the road (`CrosswalkWish`).
 
 **A half turn in the street stays between the curbs and never comes over her.** Before a road shut in mid-block, with no junction left to turn in, a car turns round between the two lanes. On the circle between the lanes' lines the real car's corners came up to 6.8 px past both curbs of a street running up, and she was overlapped when she stood along the curb's edge beside it. The player's rule is that no car that drives overlaps her, so:
-- The car comes over first, 10 px on a street running up and 1.4 on one across, and turns on a tighter circle round the middle of the road, of 21.9 px of ground where the lanes' was 32. That is a little under half the car's width.
-- It does not begin while she stands within about 25 px of the curb beside the turn, and its queue stands behind it for as long. Reversing in two parts was not built: the traffic has no reverse gear.
-- A car before which the road is shut too close to come over in time stands until the road opens or nobody sees it go. No such car came up in six city days of ordinary traffic, in which one car in all turned round in the street.
+- It turns on three arcs from lane to lane: over on a wide circle for 30 degrees, round the middle of the road on the widest circle that keeps its corners between the curbs (23.0 px of ground on a street running up, a hair under half the car's width, where the lanes' was 32), and out on a wide one. It takes 63 px of road before the car's middle on a street running up and 76 on one across.
+- It does not begin while she stands within about 25 px of the curb beside the turn, and its queue stands behind it for as long. A car that stood for her on its arc does not set off while she touches it.
+- Tried first and rejected: the car came over toward the middle before the turn, for which it needs 56 px of road more. Where the day shuts a street running up just past a junction it had not got them, and stood there for good with the street behind it, in 5 of 18 such places on days 11 and 13 (the delta review). Reversing in two parts was not built: the traffic has no reverse gear.
+- No car is put down where a road shut close before it leaves it no room to turn round, in the morning or coming in, while there is another place.
+
+@@COUNT@@
 
 **Found with it:** at a junction where the street a car comes by ends, as at the city's edge, the real car's nose came 3 px over the sidewalk ahead in the turn over the far lane, so that turn was refused and the car turned round over the sidewalk instead. It ends that turn nearer the middle of the road it joins now, and no turn is let over a curb any more.
 
@@ -44,7 +47,7 @@ Cars drive as fast or a little faster (on the main road on day 2 a mean of 65 px
 
 **What it costs**, three recorded walks each of 25 seconds in turn with main's cars, the machine at a load of 6 to 7 on 24 cores: the crowd's tick 9.1 to 9.4 ms in the middle for main's 8.7 to 9.2, half the frames under 22.4 to 23.7 ms for 21.9 to 24.2, and the day's first frame 179 to 185 ms for 153 to 168.
 
-**Left.** In mid-block, away from a crosswalk, a car that drives straight past her does not wait for a stroller held out over the road: as far over as its lane lets it be it still passes over the stroller's front, by about 3 px on a street running up. That belongs to the rule that no car that drives overlaps her (pull request #2640).
+**Left.** In mid-block, away from a crosswalk, a car that drives straight past her does not wait for a stroller held out over the road: as far over as its lane lets it be it still passes over the stroller's front, by about 2 px on a street running up and 3 on one running across. That belongs to the rule that no car that drives overlaps her (pull request #2640).
 
 **Left.** The events' cars still wait for good for her within about a px of the edge: they have one speed and no berth, which step J brings.
 
