@@ -9,8 +9,9 @@ extends RefCounted
 const STEP := 1.0 / 60.0
 const ROWS: Array[String] = ["police_patrol", "fire_truck", "abduction"]
 const ANGLES: Array[float] = [0.0, 30.0, -30.0, 45.0, -45.0]
-## How far before the junction the car begins.
-const FROM := 150.0
+## How far before the junction the car's nose begins, and from how near to its nose or its tail she counts as close to it.
+const FROM := 106.0
+const CLOSE := 86.0
 const BOX := Vector2i(2, 2)
 
 func run(t: TestRunner) -> void:
@@ -41,23 +42,15 @@ func _test_no_step_off_the_curb_meets_it(t: TestRunner, id: String, map: CityMap
 	t.check(close >= (5 if onto_the_main_road else 15) or row.investigates(),
 			"she stepped out close to %s driving (%d of %d times)" % [id, close, case])
 
-## The car's way: down its street to the junction, over it or round its corner, and on.
-func _route(vertical: bool, turning: float) -> PackedVector2Array:
-	var lattice := Lattices.game()
-	var street := lattice.streets(vertical)
-	var crossing := lattice.cross_streets(vertical)
+## The car's way: down its street to the junction, over it or round its corner as `row` drives one, and on.
+func _route(map: CityMap, row: EventDef, vertical: bool, turning: float) -> PackedVector2Array:
+	var street := map.lattice().streets(vertical)
 	var line := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, 1.0))
-	var from := crossing.start_px(2) - FROM
-	var path := PackedVector2Array([CarTurn.world(vertical, from, line)])
-	if turning == 0.0:
-		path.append(CarTurn.world(vertical, crossing.end_px(2) + 300.0, line))
-		return path
-	var turn := CarTurn.into_an_arm(lattice, vertical, 1.0, 2, line, 2, CrowdLanes.road_lane(crossing, turning), turning, BOX,
-			VehicleFootprint.of(VehicleFootprint.EVENTS_VEHICLE_TURNING))
-	path.append(CarTurn.world(vertical, turn.entry_point_along(), line))
-	for i in range(1, WayOn.TURN_PIECES + 1):
-		path.append(turn.point_at(turn.length() * i / float(WayOn.TURN_PIECES)))
-	path.append(turn.lands_at() + turn.landing_heading().round() * 300.0)
+	var from := map.lattice().cross_streets(vertical).start_px(2) - FROM - row.vehicle_ground().half_length(vertical)
+	var way := Vector2i.DOWN if vertical else Vector2i.RIGHT
+	var out := way if turning == 0.0 else Vector2i(CarTurn.world(not vertical, turning, 0.0))
+	var path := WayOn.through(map, CarTurn.world(vertical, from, line), way, BOX, out, row.turns_on())
+	path.append(path[-1] + Vector2(out) * 300.0)
 	return path
 
 ## What met her, or nothing, and whether the car was near and driving as she stepped out.
@@ -80,7 +73,7 @@ func _she_steps_out(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, 
 		wish.follow(CrosswalkWish.HOLDS_SECONDS, at, Vector2.ZERO)
 	var where := WhereSheIs.nowhere()
 	var car := EventInstance.new()
-	var path := _route(vertical, turning)
+	var path := _route(map, row, vertical, turning)
 	car.setup(row, path[0], path, (path[1] - path[0]).normalized(),
 			EventSurroundings.new().reading(Shipped.rows()).on(map).hearing(where).stopping_at(null))
 	t.add_child(car)
@@ -88,7 +81,8 @@ func _she_steps_out(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, 
 	var touch := VehicleTouch.new(row.vehicle_ground())
 	# From its nose at the junction's edge to it well past her, by how far this row drives.
 	var after := -1
-	var steps_at := lerpf(70.0, 330.0, fposmod(case * 0.618, 1.0))
+	var long := row.vehicle_ground().half_length(false)
+	var steps_at := lerpf(70.0, 242.0 + 2.0 * long, fposmod(case * 0.618, 1.0))
 	var going := Vector2.ZERO
 	var near := false
 	var found := ""
@@ -97,7 +91,7 @@ func _she_steps_out(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, 
 	for i in 720:
 		if after < 0 and (driven >= steps_at or i == 300):
 			after = i
-			near = car.global_position.distance_to(at) < 130.0
+			near = car.global_position.distance_to(at) < CLOSE + long
 		if after >= 0:
 			if i > after + crosses:
 				break

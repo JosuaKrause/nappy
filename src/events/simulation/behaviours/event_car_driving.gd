@@ -112,6 +112,11 @@ var _touch: VehicleTouch
 var _berth: EventCarBerth = null
 ## Whether it turns as a long vehicle does (`LongTurn`).
 var _is_long := false
+## What it knows of the crowd's cars, for one that keeps behind them and takes a junction whole (`RoadShare`): the long
+## one. Null for one that keeps its course among them.
+var _share: RoadShare = null
+## How far it may go before it is in one of them.
+var _room_behind_a_car := INF
 var _ahead_before := false
 var _was_leaving := false
 ## How far past the touch, in px, a car that stood for its men goes on standing while she is in its
@@ -160,6 +165,7 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, cours
 		route.keep_over_by(_berth)
 		if map.has_street_lattice() and LongTurn.is_for(row.vehicle_ground()):
 			_is_long = true
+			_share = map.road_share()
 			route.pull_its_back_by(TrailingBack.new(map.lattice().ground_rule().drawn()))
 
 ## **Stands it for her while she is in its lane within `within` px ahead**: a car that stood for its
@@ -189,9 +195,10 @@ func note_the_pose() -> void:
 		_berth.note()
 		_berth.keep(_berth_for_her(at))
 	_past_her = _asks_its_way(at)
+	_room_behind_a_car = _asks_for_room(at)
 	if _berth != null:
-		_berth.go_at(_past_her.pace())
-	_line = _room_to_its_line(at, _heading_was)
+		_berth.go_at(minf(_past_her.pace(), _pace_behind_a_car()))
+	_line = minf(_room_to_its_line(at, _heading_was), _room_behind_a_car)
 	_asked_at = at
 	_was_leaving = _figure.is_on_its_way_out()
 
@@ -308,9 +315,53 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 		return room
 	var box := GiveWay.junction_at(GiveWay.box_index(crossing, along, direction),
 			_map.lattice().streets(vertical).index_at_px(at.x if vertical else at.y), vertical)
-	if GiveWay.is_red(_lights, box, vertical) or _past_her.holds_before_the_junction():
+	if GiveWay.is_red(_lights, box, vertical) or _past_her.holds_before_the_junction() or _finds_a_car_in(box, vertical, to_the_box):
 		room = minf(room, GiveWay.stop_line(to_the_box, _stands_short_by()))
 	return room
+
+# --------------------------------------------------------------------------- among the crowd's cars ---
+
+## How far it may drive on its way before it is in one of the crowd's cars, less the few px it keeps from it, and the
+## junctions it takes for itself: each its body is in, and the next on its way from as far off as the crowd's cars need to be out
+## of it, once no car of theirs is in its lane before it and neither the light nor she holds it at the line. `INF` for a car
+## that keeps its course among them.
+func _asks_for_room(at: Vector2) -> float:
+	if _share == null or _route == null or not drives_its_route():
+		return INF
+	_share.asks()
+	var ground := _row.vehicle_ground()
+	var street := _map.lattice().widest_street_px()
+	var clears_in := (street + 2.0 * VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_length(false)) / Tuning.CAR_SPEED.x
+	var from := clears_in * _course.speed()
+	var way := _route.its_way(at, from + street, 0.0)
+	var room := _share.room_along(way, ground, from + street)
+	for end: float in [-1.0, 0.0, 1.0]:
+		var box := _map.lattice().junction_at(_map.world_to_tile(at + _heading_was * ground.half_extents(_heading_was).x * end))
+		if box.x >= 0:
+			_share.takes(box)
+	var vertical := absf(_heading_was.y) > absf(_heading_was.x)
+	if absf(_heading_was.y if vertical else _heading_was.x) > 0.99 and _past_her.pace() > 0.0 and not _past_her.holds_before_the_junction():
+		var direction := signf(_heading_was.y if vertical else _heading_was.x)
+		var along := at.y if vertical else at.x
+		var crossing := _map.lattice().cross_streets(vertical)
+		var to_the_box := GiveWay.distance_to_box(crossing, along, direction, ground.half_length(vertical))
+		var box := GiveWay.junction_at(GiveWay.box_index(crossing, along, direction),
+				_map.lattice().streets(vertical).index_at_px(at.x if vertical else at.y), vertical)
+		if to_the_box >= 0.0 and to_the_box < minf(from, minf(room, _left)) and not GiveWay.is_red(_lights, box, vertical):
+			_share.takes(box)
+	return room - CarStrategy.FIGURE_SETBACK
+
+## Whether a car of the crowd is in its way in `box`, `to_the_box` px ahead, which it comes to `vertical` or not: any car
+## where it turns there, one of the crossing street's where it goes straight on.
+func _finds_a_car_in(box: Vector2i, vertical: bool, to_the_box: float) -> bool:
+	if _share == null:
+		return false
+	var turns := _route.its_way(_move.stands_at(), to_the_box + _map.lattice().widest_street_px(), 0.0).turns_after() < INF
+	return _share.is_in_the_way_in(box, vertical, turns)
+
+## The fastest it may go and still stand behind the car before it.
+func _pace_behind_a_car() -> float:
+	return INF if _room_behind_a_car == INF else sqrt(2.0 * Tuning.CAR_BRAKE * maxf(0.0, _room_behind_a_car))
 
 ## How far short of the box's entry line its nose stands: the crowd's cars' own (`Tuning.CAR_STOP_LINE_SPARE`) for one
 ## at its real size.
@@ -411,6 +462,7 @@ func short_of_its_stop(seconds: float, left: float) -> float:
 func turn_the_body() -> void:
 	if _row.drives_at_its_real_size():
 		_figure.lay_its_body_on(_row.vehicle_ground(), _figure.solid_axis())
+		_move.use_a_long_body(_row.vehicle_ground().half_extents(_figure.solid_axis()), _figure.solid_axis())
 		return
 	if _row.ground_shape() == null or _row.ground_shape().spine_half_length() <= 0.0:
 		return

@@ -1084,6 +1084,9 @@ func _give_way_at_junctions() -> void:
 		arriving.append(agent)
 		arriving_from.append(distance)
 
+	var share := _map.road_share()
+	if share.is_asked():
+		share.tell(_where_the_cars_are(), occupied)
 	# The boxes held now, for every placement this frame to look at: a car recycled or put down
 	# is a placement, and one that lands in a box the crossing arm holds is inside a car the
 	# negotiation below can do nothing about (see `CarStrategy.is_clear_of_crossing_traffic()`).
@@ -1092,6 +1095,11 @@ func _give_way_at_junctions() -> void:
 	for junction: Vector2i in inside_the_box:
 		if int(occupied.get(junction, 0)) == 3:
 			_collide_in_the_box(inside_the_box[junction])
+
+	# A box an event's car takes is held on both axes: nobody enters it until that car is out.
+	for box in share.boxes_taken():
+		occupied[box] = 3
+		_traffic.hold_box(box, 3)
 
 	for junction: Vector2i in approaching:
 		var queue: Array[CrowdAgent] = approaching[junction]
@@ -1122,6 +1130,13 @@ func _give_way_at_junctions() -> void:
 				# The box is this car's to drive into, so a car put down this frame keeps out of its way
 				# as if it held it already: it can be past stopping before the next tally.
 				_traffic.hold_box(junction, 1 if vertical else 2)
+
+func _where_the_cars_are() -> Array[RoadShare.Car]:
+	var ground := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+	var cars: Array[RoadShare.Car] = []
+	for agent in _cars:
+		cars.append(RoadShare.Car.new(agent.global_position, agent.heading(), ground.half_extents(agent.heading())))
+	return cars
 
 ## Cars stop at a checkpoint gate exactly the way they stop at a red light: a hold found here, told
 ## to the car (`LaneMover.Lane.find_a_gate_to_hold_at()`) and consumed by `CarStrategy._give_way()`

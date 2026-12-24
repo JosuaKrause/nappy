@@ -1,0 +1,73 @@
+extends RefCounted
+## `RoadShare`: how far an event's car gets along its way before one of the crowd's cars, whose box it is, and how long either
+## half counts what it was told by the other.
+
+const TRUCK := &"fire_truck"
+
+func run(t: TestRunner) -> void:
+	_test_the_room_along_a_straight_way(t)
+	_test_the_room_round_a_turn(t)
+	_test_who_is_in_the_way_in_a_box(t)
+	_test_what_was_told_is_let_go(t)
+
+func _car(at: Vector2, heading: Vector2) -> RoadShare.Car:
+	return RoadShare.Car.new(at, heading, VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_extents(heading))
+
+func _told(cars: Array[RoadShare.Car], held := {}) -> RoadShare:
+	var share := RoadShare.new()
+	share.asks()
+	share.tell(cars, held)
+	return share
+
+func _test_the_room_along_a_straight_way(t: TestRunner) -> void:
+	var truck := VehicleFootprint.of(TRUCK)
+	var car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+	for vertical: bool in [false, true]:
+		var on := Vector2.DOWN if vertical else Vector2.RIGHT
+		var way := DrivenWay.new()
+		way.goes_straight(Vector2.ZERO, on, 500.0)
+		var here := "up the screen" if vertical else "across it"
+		var bumpers := truck.half_length(vertical) + car.half_length(vertical)
+		var before := _told([_car(on * 300.0, on)] as Array[RoadShare.Car])
+		t.close_to(before.room_along(way, truck, 500.0), 300.0 - bumpers, "%s it gets to the bumper of the car before it" % here, 0.01)
+		var lane := on.orthogonal() * (64.0 if vertical else 48.0)
+		t.check(_told([_car(on * 300.0 + lane, -on)] as Array[RoadShare.Car]).room_along(way, truck, 500.0) == INF,
+				"%s a car in the other lane is no matter" % here)
+		t.check(_told([_car(-on * (bumpers - 4.0), on)] as Array[RoadShare.Car]).room_along(way, truck, 500.0) == INF,
+				"%s nor is the one behind it" % here)
+		t.check(before.room_along(way, truck, 100.0) == INF, "%s nor one further off than it looks" % here)
+
+## Round a corner it is asked place by place: a car straight ahead that the way turns off from is no matter, and one in the
+## street it turns into is.
+func _test_the_room_round_a_turn(t: TestRunner) -> void:
+	var truck := VehicleFootprint.of(TRUCK)
+	var way := DrivenWay.new()
+	way.goes_straight(Vector2.ZERO, Vector2.RIGHT, 100.0)
+	for i in 60:
+		var angle := minf(i * 0.05, PI * 0.5)
+		way.passes(Vector2(100.0, 0.0) + Vector2(sin(angle), 1.0 - cos(angle)) * 80.0 + Vector2.DOWN * maxf(0.0, i - 32) * 4.0,
+				Vector2.from_angle(angle))
+	t.check(_told([_car(Vector2(400.0, 0.0), Vector2.LEFT)] as Array[RoadShare.Car]).room_along(way, truck, 400.0) == INF,
+			"a car straight on past the corner is no matter")
+	var room := _told([_car(Vector2(180.0, 230.0), Vector2.DOWN)] as Array[RoadShare.Car]).room_along(way, truck, 400.0)
+	t.check(room > 100.0 and room < 300.0, "one in the street it turns into it meets on its arc (%.0f)" % room)
+
+func _test_who_is_in_the_way_in_a_box(t: TestRunner) -> void:
+	var box := Vector2i(3, 4)
+	var across := _told([] as Array[RoadShare.Car], {box: RoadShare.HELD_ACROSS})
+	t.check(across.is_in_the_way_in(box, true, false), "a car of the crossing street is in the way of one going straight on")
+	t.check(not across.is_in_the_way_in(box, false, false), "one of its own street is not")
+	t.check(across.is_in_the_way_in(box, false, true), "but is of one that turns there")
+	t.check(not across.is_in_the_way_in(Vector2i(3, 5), true, true), "and nobody is in another box")
+
+func _test_what_was_told_is_let_go(t: TestRunner) -> void:
+	var share := RoadShare.new()
+	t.check(not share.is_asked(), "nobody asks at first")
+	share.asks()
+	var ticks := 0
+	while share.is_asked() and ticks < 20:
+		share.tell([_car(Vector2.ZERO, Vector2.RIGHT)] as Array[RoadShare.Car], {Vector2i.ZERO: RoadShare.HELD_UP})
+		ticks += 1
+	t.check(ticks < 20 and not share.is_in_the_way_in(Vector2i.ZERO, true, true), "asked no more it is told no more, and forgets")
+	share.takes(Vector2i.ONE)
+	t.check(share.boxes_taken() == [Vector2i.ONE] and share.boxes_taken().is_empty(), "a box is taken for one tick")
