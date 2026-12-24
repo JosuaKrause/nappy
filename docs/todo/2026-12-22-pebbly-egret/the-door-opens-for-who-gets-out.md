@@ -45,7 +45,4 @@ Of every vehicle that lets somebody out; the police car and the riot van, which 
 - 2026-12-22: "Vehicles with doors that open wouldn't stop for her" · "Stop close to get doesn't mean stop _for_ her" (inbox #2623 in merry-alpaca). Met: nothing changes in when they stop.
 - 2026-12-22, of the riot van: "the sliding door needs to move faster" (inbox #2635 in sunny-walrus), "Doors, riot van, faster -- the first policeman appearing then slowly moving over doesn't look right. can they both appear at the same time?" · "also the door should close before they start running" (inbox #2659 in silky-bison), "both at once looks better" · "in general doors should close immediately after the person appeared" (inbox #2673 in round-heron). Met in the pictures; open in the game.
 
-**Rules of theirs that hold for it:**
-
-- Of sizes, which come from people: "let's focus on the size first. take a few example placements and try out different sizes with people comparisons" (inbox #2336 in amber-lemur).
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, sizes.

@@ -22,20 +22,27 @@
 
 ## What the player said of it
 
-- 2026-12-14: "unmarked van and delivery truck should use different models." (inbox #2292 in teal-magpie). Met, in the model.
-- 2026-12-14: "the unmarked van looks fine. can you show a full sequence with random person and with the player" (inbox #2313 in bouncy-beaver). Met, both clips shown; the van then made larger.
-- 2026-12-14: "the growing out of a car looks odd. it works for the fire fighters because they are hidden by the car. for in front of the car let's try popping them in and out" (inbox #2329 in pebbly-otter). Open: whole from one picture to the next, by the door's rule below.
+**The scene, which is what the model has to show:**
+- 2026-12-04: "I never understood the abduction vans. the driver is walking to it and gets in? how is that scary?" · "wouldn't the abduction van come driving to a person and then someone getting out grabbing the person and taking them in and then the van driving off?" (inbox #2013 in downy-owl). Met on main: this is the scene, and the install keeps each part of it.
+- 2026-12-04: "if it's a random person then it shouldn't be obvious from the getgo that that person is about to be taken. also it would only make sense if there are other people around. the escape makes that not work. then there should be another van that attempts to grab the player with no normal person getting grabbed. they should be indistinguishable from each to other to imply the same risk even if one of them is not a danger to player", and of that second van "that comes for her and takes nobody else" (inbox #2016 in downy-owl). Met on main. **It binds the model: one van for both, with nothing on it, its door or its man that tells them apart.**
+- 2026-12-14: "the unmarked van looks fine. can you show a full sequence with random person and with the player" (inbox #2313 in bouncy-beaver). Met, both clips shown; of them, "the rest of the three chase scenes are good" (inbox #2329 in pebbly-otter). An approval of all but the next two.
 - 2026-12-14: "also the police officer should look at its victim. right they raise their hand and then go the other way to drag the bystander" (inbox #2329 in pebbly-otter). **Open**: the van's man looks at the one he is after while his hand is up. In the game he does nothing about the passer-by until his hand is down. Pull request #2341, open and parked, has code for it, which the install takes over or replaces.
-- 2026-12-14: "judging the abduction or full argument (not only the animations) or anything right now needs the sizes to be fixed / correct" (inbox #2336 in amber-lemur). Open until the van is in at real size.
-- 2026-12-15: "can we transition somehow when people come out of or go in to a car?" (inbox #2350 in woolly-elk). Replaced by the door that opens, the next words.
+- 2026-12-14: "the growing out of a car looks odd." (inbox #2329 in pebbly-otter). Open, by the door (below). It replaces "let's try popping them in and out" of the same note, and so does the door the later "can we transition somehow when people come out of or go in to a car?" (inbox #2350 in woolly-elk).
+
+**His warning, which the model shows in poses of its own:**
+- 2026-10-11: "Same as the police" (inbox #669 in coral-lark), of whether a van that hunts stops and lets its men out: no vehicle runs after her. Met on main.
+- 2026-10-18: "Van guardsmen that are about to charge should hold up their hands." · "There are exceptions like van and police ie events that spawn with the sole purpose of charging" (inbox #764 in minty-lemur): he warns at once and does not wait for her to come near. Met on main, and stays.
+
+**The van and its size:**
+- 2026-12-14: "unmarked van and delivery truck should use different models." (inbox #2292 in teal-magpie). Met, in the model.
+- 2026-12-14: "it might not look good to make the cars bigger. in that case we need a good strategy for getting in and out of vehicles" (inbox #2329 in pebbly-otter), and "judging the abduction or full argument (not only the animations) or anything right now needs the sizes to be fixed / correct" (inbox #2336 in amber-lemur). The vehicles take their true size; open until this one is in at it.
 - 2026-12-21: "New: the unmarked van, larger -- looks good" (inbox #2556 in fluffy-koala). Met, in the model.
+
+**The doors:**
 - 2026-12-22: "In general when people exit from the cats do we open the doors or no? I remember we did that for the unmarked van but we don't do it for the fire truck. We should be consistent there" · "Yeah the person can simply appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca). Open.
 - 2026-12-22: "That doesn't apply to sliding doors" · "They need to be faster too though" (inbox #2623 in merry-alpaca). Open in the game, met in the pictures.
 - 2026-12-22, said of the riot van and read as holding here: "also the door should close before they start running" (inbox #2659 in silky-bison), "in general doors should close immediately after the person appeared" (inbox #2673 in round-heron). Open.
-- 2026-12-22: "new car rule should apply generally." (inbox #2583 in plush-magpie). Open, the entry speckled-wombat.
 
-**Rules of theirs that hold for it:**
+**Where and how often it comes, which the model leaves alone:** "I've never seen an abduction during play. so I don't mind a higher rate." (inbox #1464 in silky-lemur); on day 7 it is a task: "the van should spawn close to the mark not across the city." (inbox #432 in minty-hedgehog), "the red arrow for the van does not end on the van" (PLAYTEST-143 8), "Let's do chasing guard for the van." (PLAYTEST-144 15). Met on main.
 
-- Of whoever walks, 32 pictures a walk: "it doesn't work without 32. with 8 it just doesn't look good" (inbox #2552 in fluffy-koala).
-- Of sizes, which come from people: "let's focus on the size first. take a few example placements and try out different sizes with people comparisons" (inbox #2336 in amber-lemur).
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, sizes, whoever walks.

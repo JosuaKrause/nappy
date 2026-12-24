@@ -19,6 +19,4 @@ Beside these three kinds, now and then a big old tree stands on an upper sidewal
 - 2026-12-19: "in park things I like the top left tree the most" · "instead of making only oak the main tree, let's fix the other trees to make them look like trees. then we can decide" (inbox #2444 in plush-yak). Met in the models; which kind stands where is the entry freckled-magpie's, open.
 - 2026-12-19: "the trees look mostly good now but for example rotate the birch 180 so it doesn't look like branches were cut on the side the player sees. up there the trunk should mostly be covered by leafs. also the big versions of the trees generally look better than the small versions." (inbox #2451 in bouncy-finch). Met in the models, open on the streets.
 
-**Rules of theirs that hold for it:**
-
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model.

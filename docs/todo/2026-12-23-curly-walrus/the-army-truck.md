@@ -14,7 +14,4 @@
 - 2026-12-14, of every car: "if you draw the spokes they need to be turning. also make them a bit muted so they don't pop out as much" (inbox #2264 in sandy-heron). Open: its steel wheels have no spokes, and they turn.
 - 2026-12-22: "new car rule should apply generally." (inbox #2583 in plush-magpie). Open, the entry speckled-wombat.
 
-**Rules of theirs that hold for it:**
-
-- Of sizes, which come from people: "let's focus on the size first. take a few example placements and try out different sizes with people comparisons" (inbox #2336 in amber-lemur).
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, sizes.

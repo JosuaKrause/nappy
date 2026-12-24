@@ -12,8 +12,4 @@
 - 2026-12-23: "the market stall is a bit too much. also the vendor would look towards the sidewalk, not the wall or the street" (inbox #2752 in calm-gecko), and of the calmer one "New: the market stall, calmer, the vendor looks along the sidewalk -- good" (inbox #2752 in calm-gecko). Met, and stays: **more detail, and still calm**.
 - 2026-12-24: "except the food stand looks low detail now. we can take the idea and add detail. but for now it can go in as is but let's redo later" (inbox #2763 in spry-hedgehog). Open.
 
-**Rules of theirs that hold for it:**
-
-- Of whoever stands or sits, a small motion: "all of them should have some motion or animation. even if it's just a blink or something. it looks weird if there is no motion at all" (inbox #2418 in speckled-marmot).
-- Of what shuts a sidewalk, the whole lower one with the 16 pixels under the roof: "this is a general rule. use the full sidewalk and include the part under the roof in the measurement" (inbox #2752 in calm-gecko).
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, whoever stands, sits or works in one place, whatever stands on a sidewalk.

@@ -16,7 +16,4 @@
 - 2026-09-26, of the fence round a park: "the vertical segments look like rotated sideways sections right now." · "it doesn't read as a fence right now" (amber-otter). It holds here: on a street running up the fence is seen from its own side.
 - 2026-12-23: "road construction can be randomly with and without crew" (inbox #2736 in amber-marten), said of the dug-up sidewalk. Whether works behind a fence have a crew at some sites is not said.
 
-**Rules of theirs that hold for it:**
-
-- Of what shuts a sidewalk, the whole lower one with the 16 pixels under the roof: "this is a general rule. use the full sidewalk and include the part under the roof in the measurement" (inbox #2752 in calm-gecko).
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, whatever stands on a sidewalk.

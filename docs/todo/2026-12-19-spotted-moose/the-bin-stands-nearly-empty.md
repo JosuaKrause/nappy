@@ -13,6 +13,4 @@
 - 2026-12-19: "The garbage bin can be basically empty in the beginning and once the city starts to fall apart we can have them overflow with trash" (inbox #2454 in bouncy-finch). Open.
 - 2026-12-23, of a park with flower beds, bins and lamps: "I prefer the right one (with flower beds and lamps, too)" (inbox #2735 in pebbly-hawk). Met in the parks.
 
-**Rules of theirs that hold for it:**
-
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model.

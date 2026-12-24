@@ -8,10 +8,9 @@
 
 ## What the player said of it
 
-- 2026-11-07: "the column barricade is also non blocking so none of the blocking rules apply anyway." (inbox #1177 in gray-dolphin). Replaced by "if you place it in the middle of the street it is blocking. The gaps are at either end not contiguous so they don't read as opening." (inbox #1182 in gray-dolphin).
-- 2026-11-09: "also there shouldn't be any barricades on the main road ever." (inbox #1186 in gentle-owl). Met on main, and stays.
+- 2026-10-17: "roadblocks currently are impossible to get past. one sidewalk must be open if they're en-route. the escape's street should not have fully blocking events like in the normal game." (inbox #747 in woolly-penguin). Met on main (the record grassy-dolphin-2), and **it limits the model**: the pile that shuts a street from wall to wall stands only on a street the escape seals, never on one a way out runs along, and it must not grow past its street into the next.
+- 2026-10-18: "also the barrier itself *still* causes excitement." · "No cost at all, ever" (inbox #788 in minty-lemur). Met on main: a barrier costs nothing by itself.
+- 2026-11-07, of the barricade day 13's column of trucks left behind: "the column barricade is also non blocking so none of the blocking rules apply anyway." (inbox #1177 in gray-dolphin). Replaced by "if you place it in the middle of the street it is blocking. The gaps are at either end not contiguous so they don't read as opening." (inbox #1182 in gray-dolphin), and that barricade is gone: "I don't think we need the column to add the barricade?" · "yes remove them" (inbox #1183 in gentle-owl). What is said of the gaps holds for the model: two narrow gaps at its ends do not read as a way.
+- 2026-11-09: "also there shouldn't be any barricades on the main road ever." (inbox #1186 in gentle-owl), "(this doesn't apply to escape)" (inbox #1186 in gentle-owl) said of the main road's open way. Met on main, and stays.
 
-**Rules of theirs that hold for it:**
-
-- Of what shuts a sidewalk, the whole lower one with the 16 pixels under the roof: "this is a general rule. use the full sidewalk and include the part under the roof in the measurement" (inbox #2752 in calm-gecko).
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, whatever stands on a sidewalk.

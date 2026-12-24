@@ -17,6 +17,4 @@
 - 2026-10-03: "the parks with concrete flooring need some variety. maybe statues or fountains in the center" (inbox #447 in minty-hedgehog). Met with the old drawings. What was said of the two is in the items `the-fountain-in-paved-squares.md` and `the-statue-in-paved-squares.md` of the entry curly-walrus.
 - 2026-12-22: "park benches and playgrounds should go next to paths..." · "right now everything is just randomly placed" · "parks look good. long parks look good, too." (inbox #2672 in round-heron). Met in the parks, open here.
 
-**Rules of theirs that hold for it:**
-
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model.

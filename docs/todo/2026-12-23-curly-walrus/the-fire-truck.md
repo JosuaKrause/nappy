@@ -29,7 +29,12 @@ The lamps:
 - 2026-12-23: "last question was to double it up and have a long fade. we should do the same with the fire truck lights" (inbox #2752 in calm-gecko). The long fade holds; the doubling is **replaced** by the next.
 - 2026-12-23: "Fire truck's lights (clip, twice as large). Compare -- A" (inbox #2752 in calm-gecko): one run and not two. **Open** until the install.
 
+How solid it is, which its new body of 185 by 56 pixels must not lose:
+- 2026-10-04: "the fire truck has no collision at all -- I can walk through it without it being lethal", and of the choices put to them "Lethal driving, solid parked (Recommended)" (inbox #558 in calm-kestrel). **Met** on main; look at both at the new size.
+
 At the fire:
+- 2026-09-20 and 26: "then the fire truck should come and player better get away from the fire." (PLAYTEST-117 1), "you're not supposed to go past it" (PLAYTEST-119 25), "The challenge is the fire truck not the fire." (PLAYTEST-144 12), and it stops there: "the fire engine did not stop at the fire." (PLAYTEST-119 21). **Met** on main; it stays loud and stays parked.
+- 2026-09-26: "the firetruck needs to stay on the road traveling to the fire." (PLAYTEST-145 5), and 2026-10-05 of its badge "fire truck has heavy penalty" (inbox #598 in olive-hedgehog): it warns before it comes. **Met** on main.
 - 2026-09-09: "the player should encounter the burning building before the fire truck. basically the fire truck should spawn when the player sees the burning building not the other way around" (PLAYTEST-49 6). **Met** on main; the install keeps it.
 - 2026-12-14: "how does the transition look like when the fire truck just arrives? is there one? do we avoid it by doing things off screen?" (inbox #2287 in teal-magpie). **Met** in the approved clip of the arrival ("All yes, I might add some comments later but they can go in as is for now" (inbox #2608 in dappled-stork)); in the game with the men.
 - 2026-12-22: "In general when people exit from the cats do we open the doors or no? I remember we did that for the unmarked van but we don't do it for the fire truck. We should be consistent there" (inbox #2614 in merry-alpaca) and "In both fire truck clips the driver disappears (from the seat) with a gap before they reappear standing" (inbox #2623 in merry-alpaca). **Open**, with the men (crisp-toad, pebbly-egret); the truck's pictures need an empty seat and the man as a patch over it.

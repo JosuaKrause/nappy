@@ -28,8 +28,4 @@
 - 2026-10-03, of an earlier painted version: "the water main break and fallen tree look worse than the SVG version and basically don't add anything over those versions" (bouncy-squirrel). Replaced; that version is gone.
 - 2026-12-23: "so the tree across the street is not any tree that could show up anywhere in the game right now. how can it be explained?" · "we can put occasional big trees on upper sidewalks. let's see how that looks like. the two trees falling I'm not sure if that would be enough anyway" · "New: now and then a big old tree on an upper sidewalk -- good now" (inbox #2752 in calm-gecko). Met in the pictures, open in the game.
 
-**Rules of theirs that hold for it:**
-
-- Of sizes, which come from people: "let's focus on the size first. take a few example placements and try out different sizes with people comparisons" (inbox #2336 in amber-lemur).
-- Of what shuts a sidewalk, the whole lower one with the 16 pixels under the roof: "this is a general rule. use the full sidewalk and include the part under the roof in the measurement" (inbox #2752 in calm-gecko).
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, sizes, whatever stands on a sidewalk.

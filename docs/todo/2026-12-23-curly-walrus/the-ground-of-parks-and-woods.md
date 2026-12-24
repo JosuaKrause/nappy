@@ -12,6 +12,4 @@
 - 2026-12-23, told that the signs, buttons, chalk marks and the pelican stay without a model and that "Everything else gets a Blender model, including the grass, the sand, the small litter, and the house from inside" (the assistant's words): "those are textures so yeah they don't need models. also agree on the easter egg" (inbox #2736 in amber-marten). Read as a yes to both halves: the grounds get models. Open.
 - 2026-12-23: "the sand background needs some update. if we have a proper sandpit now then the playground floor itself should be crashpad flooring mats or whatever is used for playground floors" (inbox #2736 in amber-marten), "don't use today's sand" (inbox #2752 in calm-gecko). Met on the playground; the sand anywhere else is open.
 
-**Rules of theirs that hold for it:**
-
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model.

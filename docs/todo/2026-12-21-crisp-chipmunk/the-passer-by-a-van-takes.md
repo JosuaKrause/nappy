@@ -6,11 +6,9 @@ What every one of these people shares (the walk, the count of its pictures, how 
 
 ## What the player said of it
 
+- 2026-12-04: "if it's a random person then it shouldn't be obvious from the getgo that that person is about to be taken. also it would only make sense if there are other people around." (inbox #2016 in downy-owl). Met on main, where he is one of the crowd until the grab. **It binds the model**: he is a walker of the crowd like any other, and nothing about him changes before the hand is on him.
+- 2026-12-04: "someone getting out grabbing the person and taking them in" (inbox #2013 in downy-owl). Met on main with the old drawing; the hold and the drag are what the model has to show.
 - 2026-12-14: "right they raise their hand and then go the other way to drag the bystander" (inbox #2329 in pebbly-otter), of the man, who should look at him first. Open, with the van.
 - 2026-12-22: "Yeah the person can simply appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca). Open: today he shrinks and vanishes beside the man's neck.
 
-**Rules of theirs that hold for it:**
-
-- Of whoever walks, 32 pictures a walk: "it doesn't work without 32. with 8 it just doesn't look good" (inbox #2552 in fluffy-koala).
-- Of sizes, which come from people: "let's focus on the size first. take a few example placements and try out different sizes with people comparisons" (inbox #2336 in amber-lemur).
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, sizes, whoever walks.

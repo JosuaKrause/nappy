@@ -14,7 +14,4 @@
 - 2026-12-19: "love the mail truck" (inbox #2443 in plush-yak), told that it would be parked and driving. Met parked, open driving.
 - 2026-12-21: "the mail truck looks correct" · "I'm okay with sizes like the mail truck" (inbox #2512 in olive-hawk). An approval of its size, which is the measure for the others.
 
-**Rules of theirs that hold for it:**
-
-- Of sizes, which come from people: "let's focus on the size first. take a few example placements and try out different sizes with people comparisons" (inbox #2336 in amber-lemur).
-- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, sizes.
