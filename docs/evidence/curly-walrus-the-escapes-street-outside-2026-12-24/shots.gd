@@ -78,6 +78,9 @@ func _take(t: TestRunner, id: String, place: String) -> void:
 	await _pass(t, 30)
 	for other: EventInstance in events.instances():
 		other.visible = false
+	for part: Node in t.get_tree().root.find_children("*", "Node2D", true, false):
+		if part is SpreadLook.Slice:  # a row drawn piece by piece has its pieces beside it
+			(part as Node2D).visible = false
 	for prop in _city.props():
 		prop.visible = false
 	var named := id if id.begins_with("lane") else "%s_%s" % [id, "up" if vertical else "across"]
