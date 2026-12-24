@@ -20,10 +20,8 @@ const MOUSE := "events/mouse"
 ## little differently rather than crossing legs it has no room to draw at this scale, read off
 ## `EventLook.gait_is_stepping()` the same way every other family's own `_b` table is.
 const MOUSE_B := "events/mouse_b"
-## The only generic here, and it is not a look: it is the *walker* half of a dog walker, which is a
-## picture of somebody holding a lead rather than a picture of nobody in particular. Every row draws
-## something of its own.
-const PERSON := "events/person"
+## The man who walks his dog, his arm out to the leash.
+const DOG_WALKER := "illustrated/dog-walker/walk_south-east_8"
 ## The man who shouts, one arm up and his mouth open.
 const YELLER := "illustrated/shouter/walk_south-east_10"
 const NEIGHBOR := "events/neighbor_front"
@@ -83,14 +81,17 @@ const GUARD_SHADOW_RADIUS := 9.0
 
 const BARRICADE_PILE := "events/barricade_pile"
 const CAFE_TABLE := "events/cafe_table"
-const DOG := "events/dog"
+## The dog he walks, barking, and the dog that runs loose, from the side.
+const WALKED_DOG := "illustrated/walked-dog/walk-bark_east_4"
+const LOOSE_DOG := "illustrated/loose-dog/sprint-bark_east_6"
 const CYCLIST := "events/cyclist"
 const STALL := "events/stall"
 ## The man with the leaf blower, the tube straight ahead of him.
 const LEAF_BLOWER := "illustrated/sweeper/stand_east_10"
 const PIGEON := "events/pigeon"
 const PIGEON_DOWN := "events/pigeon_down"
-const CHARGING_DOG := "events/charging_dog"
+## The dog that comes at her, in its run from the side.
+const CHARGING_DOG := "illustrated/charging-dog/sprint_east_6"
 const CHATTING_MOTHER_WALKING := "events/chatting_mother_walking"
 ## Seal pictures — see `SealPlanner` and `docs/DECISIONS.md`, "Eight seal pictures".
 const FALLEN_TREE := "events/fallen_tree"
@@ -138,24 +139,6 @@ const EIGHT_VIEW_BY_SECTOR: Array[String] = [
 	"back_diagonal", "back", "back_diagonal",
 ]
 
-const PERSON_BY_VIEW := {
-	"front": "events/person_front",
-	"back": "events/person_back",
-	"side": "events/person_side",
-	"front_diagonal": "events/person_front_diagonal",
-	"back_diagonal": "events/person_back_diagonal",
-}
-## Feet-passing companion to `PERSON_BY_VIEW`, the walker frame-authoring rule applied to the dog
-## walker's own body: cardinal and side views lift the coat and head one pixel and cross the legs
-## and shoes, the two diagonals leave everything but the legs untouched. See
-## `EventLook.gait_is_stepping()`.
-const PERSON_BY_VIEW_B := {
-	"front": "events/person_front_b",
-	"back": "events/person_back_b",
-	"side": "events/person_side_b",
-	"front_diagonal": "events/person_front_diagonal_b",
-	"back_diagonal": "events/person_back_diagonal_b",
-}
 ## The neighbor, the passer-by's own body in work clothes (`docs/GRAPHICS.md`, the neighbor): the
 ## same five views and the same feet-passing frames, so the gait is the dog walker's own.
 const NEIGHBOR_BY_VIEW := {
@@ -264,7 +247,7 @@ const PROTESTER_BY_VIEW_B := {
 ## **Who in `look`'s picture is drawn from a model** (`ModelledFigure`), nobody for a look drawn by hand in
 ## the tables of this file: the policeman, the robber and the guard, who come after her (`PursuerLook`), the guard posted at a
 ## roadblock (`RoadblockLook`) and at a checkpoint (`CheckpointLook`), the robber running from the policeman in the street chase
-## (`FigureLook._draw_street_chase()`), and the man who shouts (`FigureLook._draw_shouter()`). The first of them stands at the event's own place, or where
+## (`FigureLook._draw_street_chase()`), the man who shouts (`FigureLook._draw_shouter()`), the man who walks his dog and that dog (`DogWalkerLook`), the loose dog (`LooseDogLook`) and the dog that comes at her (`ChargingDogLook`). The first of them stands at the event's own place, or where
 ## `EventFootprints.wherever_he_stands()` says. They are drawn with no bob, since their legs carry them.
 static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 	match look:
@@ -276,6 +259,12 @@ static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 			return [ModelledFigure.robber(), ModelledFigure.policeman()]
 		EventDef.Look.YELLER:
 			return [ModelledFigure.shouter()]
+		EventDef.Look.DOG_WALKER:
+			return [ModelledFigure.dog_walker(), ModelledFigure.walked_dog()]
+		EventDef.Look.LOOSE_DOG:
+			return [ModelledFigure.loose_dog()]
+		EventDef.Look.CHARGING_DOG:
+			return [ModelledFigure.charging_dog()]
 		EventDef.Look.MASKED_PURSUER, EventDef.Look.DOOR_GUARD, EventDef.Look.VAN_GUARD_GIVING_CHASE, \
 				EventDef.Look.GUARDSMAN_GIVING_CHASE, EventDef.Look.ROADBLOCK, \
 				EventDef.Look.CLOSING_ROADBLOCK, EventDef.Look.CHECKPOINT_HUT:
@@ -296,10 +285,30 @@ const CHASING_GUARD_STANDS_AS := Vector2(36.0, 44.0)
 const SHOUTER_STANDS_AS := Vector2(26.0, 44.0)
 const LEAF_BLOWER_STANDS_AS := Vector2(34.0, 42.0)
 
+## The size the man who walks his dog is taken to be, without the dog, the loose dog, the dog that comes at her, and that
+## dog as it warns.
+const DOG_WALKER_STANDS_AS := Vector2(18.0, 42.0)
+const LOOSE_DOG_STANDS_AS := Vector2(26.0, 20.0)
+const CHARGING_DOG_STANDS_AS := Vector2(40.0, 22.0)
+const CHARGING_DOG_WARNS_AS := Vector2(40.0, 28.0)
+
+## **The size the dog that is sent at her has as it is put down just out of her sight**, standing on its feet. Its long shadow
+## reaches further than that, and is drawn in under it until it has run some way (`ChargingDogLook.shadow_is_drawn_in()`):
+## where it is put down decides when it reaches her, and day 3's lesson keeps its timing.
+const CHARGING_DOG_ARRIVES_AS := Vector2(40.0, 28.0)
+
 ## **What `look` draws all round its feet**, whichever way it faces, that is in no picture standing on them: the man
-## with the leaf blower, his leaves and what flies (`LeafBlowerLook.box()`). Empty for every other look.
-static func drawn_round_its_feet(look: EventDef.Look) -> Rect2:
-	return LeafBlowerLook.box() if look == EventDef.Look.LEAF_BLOWER else Rect2()
+## with the leaf blower, his leaves and what flies (`LeafBlowerLook.box()`), the dog ahead of the man who walks it
+## (`DogWalkerLook.box()`), and the leash a loose dog drags, `trails` px long (`LooseDogLook.box()`). Empty for every other look.
+static func drawn_round_its_feet(look: EventDef.Look, trails := 0.0) -> Rect2:
+	match look:
+		EventDef.Look.LEAF_BLOWER:
+			return LeafBlowerLook.box()
+		EventDef.Look.DOG_WALKER:
+			return DogWalkerLook.box()
+		EventDef.Look.LOOSE_DOG:
+			return LooseDogLook.box(trails)
+	return Rect2()
 
 ## **The size `look`'s picture is taken to fill on the ground it stands on** (`EventFootprints.box_of()`), in
 ## px: its badge's, and for somebody drawn from a model a size of his own. Empty for a look with no picture.
@@ -315,6 +324,12 @@ static func stands_as(look: EventDef.Look) -> Vector2:
 			return SHOUTER_STANDS_AS
 		EventDef.Look.LEAF_BLOWER:
 			return LEAF_BLOWER_STANDS_AS
+		EventDef.Look.DOG_WALKER:
+			return DOG_WALKER_STANDS_AS
+		EventDef.Look.LOOSE_DOG:
+			return LOOSE_DOG_STANDS_AS
+		EventDef.Look.CHARGING_DOG:
+			return CHARGING_DOG_STANDS_AS
 	var icon := icon_for(look)
 	return Vector2.ZERO if icon.is_empty() else native_size(icon)
 
@@ -418,84 +433,7 @@ const CAT_RUNNING_BY_VIEW_B := {
 	"front_diagonal": "events/cat_running_front_diagonal_b",
 	"back_diagonal": "events/cat_running_back_diagonal_b",
 }
-const DOG_BY_VIEW := {
-	"front": "events/dog_front",
-	"back": "events/dog_back",
-	"side": DOG,
-	"front_diagonal": "events/dog_front_diagonal",
-	"back_diagonal": "events/dog_back_diagonal",
-}
-## Shared by the dog walker's own dog and the loose dog — see `CAT_RUNNING_BY_VIEW_B` for why a
-## quadruped's b frame only shifts the legs.
-const DOG_BY_VIEW_B := {
-	"front": "events/dog_front_b",
-	"back": "events/dog_back_b",
-	"side": "events/dog_b",
-	"front_diagonal": "events/dog_front_diagonal_b",
-	"back_diagonal": "events/dog_back_diagonal_b",
-}
-## The normal dog's third picture per view — the dog walker's and the loose dog's, not the
-## charging dog's — so it walks step, rest, opposite step, rest (teal-marmot). What a c picture
-## *is* depends on the view, and `dog_picture()` is the one place that says so.
-const DOG_BY_VIEW_C := {
-	"front": "events/dog_front_c",
-	"back": "events/dog_back_c",
-	"side": "events/dog_c",
-	"front_diagonal": "events/dog_front_diagonal_c",
-	"back_diagonal": "events/dog_back_diagonal_c",
-}
 
-## Which of the normal dog's three pictures a view draws on a beat of its four-beat walk: the
-## first step while `stepping` in the first half of the stride, the opposite step while `stepping`
-## in the second, and the rest pose whenever it is not stepping — between the two steps, and for
-## as long as it stands still. **The rest and the opposite step are different tables per view.**
-## The side and both diagonals rest on their b picture (legs gathered under the body) and take the
-## opposite step on c; front and back already alternate their diagonal leg pairs between a and b,
-## so their c picture is the square neutral stance and is their rest.
-static func dog_picture(view: String, stepping: bool, second_half: bool) -> String:
-	var cardinal := view == "front" or view == "back"
-	if not stepping:
-		return DOG_BY_VIEW_C[view] if cardinal else DOG_BY_VIEW_B[view]
-	if not second_half:
-		return DOG_BY_VIEW[view]
-	return DOG_BY_VIEW_B[view] if cardinal else DOG_BY_VIEW_C[view]
-
-const CHARGING_DOG_BY_VIEW := {
-	"front": "events/charging_dog_front",
-	"back": "events/charging_dog_back",
-	"side": CHARGING_DOG,
-	"front_diagonal": "events/charging_dog_front_diagonal",
-	"back_diagonal": "events/charging_dog_back_diagonal",
-}
-## See `CAT_RUNNING_BY_VIEW_B`.
-const CHARGING_DOG_BY_VIEW_B := {
-	"front": "events/charging_dog_front_b",
-	"back": "events/charging_dog_back_b",
-	"side": "events/charging_dog_b",
-	"front_diagonal": "events/charging_dog_front_diagonal_b",
-	"back_diagonal": "events/charging_dog_back_diagonal_b",
-}
-## **The dog that waits for her has a stage of its own on each side of the gallop** (inbox #698 in
-## velvet-marten; inbox #722 in polite-toad): sitting, ears soft and tail on the ground, while it
-## waits, and up on four stiff legs with its hackles raised and its jaw shut on its teeth while it
-## stands for its notice, the open red jaw kept for the charge. Each is one still picture, since
-## nobody walks but the robber, on the gallop's own canvases and bottom-centre anchor, so the swap
-## does not move the dog. Drawn from the SVGs: the gallop keeps its comic transfers (inbox #748 in
-## woolly-penguin).
-const CHARGING_DOG_RESTING_BY_VIEW := {
-	"front": "events/charging_dog_resting_front",
-	"back": "events/charging_dog_resting_back",
-	"side": "events/charging_dog_resting",
-	"front_diagonal": "events/charging_dog_resting_front_diagonal",
-	"back_diagonal": "events/charging_dog_resting_back_diagonal",
-}
-const CHARGING_DOG_ALERT_BY_VIEW := {
-	"front": "events/charging_dog_alert_front",
-	"back": "events/charging_dog_alert_back",
-	"side": "events/charging_dog_alert",
-	"front_diagonal": "events/charging_dog_alert_front_diagonal",
-	"back_diagonal": "events/charging_dog_alert_back_diagonal",
-}
 const CYCLIST_BY_VIEW := {
 	"front": "events/cyclist_front",
 	"back": "events/cyclist_back",
@@ -883,14 +821,14 @@ static func icon_for(look: EventDef.Look) -> String:
 		EventDef.Look.CAT: return CAT_RUNNING
 		EventDef.Look.MOUSE: return MOUSE
 		EventDef.Look.YELLER: return YELLER
-		EventDef.Look.DOG_WALKER: return PERSON
+		EventDef.Look.DOG_WALKER: return DOG_WALKER
 		EventDef.Look.CAFE: return CAFE_TABLE
 		EventDef.Look.BUSKER: return BUSKER
 		EventDef.Look.ROADWORKS: return BARRIER_SEGMENT
 		EventDef.Look.FIRE_ENGINE: return FIRE_ENGINE
 		EventDef.Look.BURNING_BUILDING: return FLAME
 		EventDef.Look.BURNT_SHELL: return RUBBLE
-		EventDef.Look.LOOSE_DOG: return DOG
+		EventDef.Look.LOOSE_DOG: return LOOSE_DOG
 		EventDef.Look.STALL: return STALL
 		EventDef.Look.LEAF_BLOWER: return LEAF_BLOWER
 		EventDef.Look.BIRDS: return PIGEON
@@ -973,7 +911,7 @@ static func silhouette_of(look: EventDef.Look) -> Array[StringName]:
 ## **The picture a thought about `look`'s thing shows**: the part of the thing that is the lesson, laid as
 ## the street lays it, never a figure who only stands beside it (inbox #2066 in velvet-kestrel: a bubble that
 ## teaches nothing or a wrong lesson is altered until it makes sense).
-## - **The dog walker**: the dog alone, the side view the street draws at the end of his lead (`DOG`): the
+## - **The dog walker**: the dog alone, from the side, barking (`WALKED_DOG`): the
 ##   dog makes the noise, and the walker who holds the lead makes none.
 ## - **The schoolchildren**: `SCHOOLCHILDREN_IN_A_THOUGHT` children side by side, so the cloud shows a pack
 ##   of children where one child would be a passer-by (`_schoolchildren_thought()`).
@@ -985,7 +923,7 @@ static func silhouette_of(look: EventDef.Look) -> Array[StringName]:
 static func thought_picture_of(look: EventDef.Look) -> ThoughtPicture:
 	match look:
 		EventDef.Look.DOG_WALKER:
-			return overlaid([StringName(DOG)] as Array[StringName])
+			return overlaid([StringName(WALKED_DOG)] as Array[StringName])
 		EventDef.Look.SCHOOLCHILDREN:
 			return _schoolchildren_thought()
 		EventDef.Look.CAFE:
@@ -1198,8 +1136,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.NEIGHBOR:
 			_collect_views(sources, [NEIGHBOR_BY_VIEW, NEIGHBOR_BY_VIEW_B])
 		EventDef.Look.DOG_WALKER:
-			_collect_views(sources, [PERSON_BY_VIEW, PERSON_BY_VIEW_B, DOG_BY_VIEW, DOG_BY_VIEW_B,
-					DOG_BY_VIEW_C])
+			# Drawn from a model (`modelled()`).
+			pass
 		EventDef.Look.CAFE:
 			_collect_views(sources, [CAFE_SITTER_BY_VIEW, CAFE_SITTER_BY_VIEW_B])
 			_collect(sources, [CAFE_TABLE])
@@ -1221,7 +1159,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			# picture is its badge silhouette (`icon_for()`).
 			_collect(sources, [RUBBLE])
 		EventDef.Look.LOOSE_DOG:
-			_collect_views(sources, [DOG_BY_VIEW, DOG_BY_VIEW_B, DOG_BY_VIEW_C])
+			# Drawn from a model (`modelled()`).
+			pass
 		EventDef.Look.STALL:
 			_collect(sources, [STALL])
 		EventDef.Look.LEAF_BLOWER:
@@ -1239,8 +1178,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 			_collect_views(sources, [CYCLIST_BY_VIEW, CYCLIST_BY_VIEW_B, PELICAN_BY_VIEW,
 					PELICAN_BY_VIEW_B])
 		EventDef.Look.CHARGING_DOG:
-			_collect_views(sources, [CHARGING_DOG_RESTING_BY_VIEW, CHARGING_DOG_ALERT_BY_VIEW,
-					CHARGING_DOG_BY_VIEW, CHARGING_DOG_BY_VIEW_B])
+			# Drawn from a model (`modelled()`).
+			pass
 		EventDef.Look.CHATTING_MOTHER:
 			_collect_views(sources, [CHATTING_MOTHER_WALKING_BY_VIEW,
 					CHATTING_MOTHER_WALKING_BY_VIEW_B, CHATTING_MOTHER_TALKING_BY_VIEW])
@@ -1400,11 +1339,16 @@ static func is_anchored_over_its_body(look: EventDef.Look) -> bool:
 ## ran (`FigureLook._draw_schoolchildren()`), and the policeman chasing the robber, who runs back
 ## along the ground the robber ran (`FigureLook._draw_street_chase()`), so what follows can lie any
 ## way round the one it follows and everything the row can put on the screen grows by the reach on
-## every side (`EventFootprints.footprint_of()`). Not the loose dog's lead, laid on the ground east
-## or west of the dog whichever way it faces. The picture table's own fact, as the two above are,
+## every side (`EventFootprints.footprint_of()`). Not the loose dog's leash, which lies in a box of its own
+## (`drawn_round_its_feet()`). The picture table's own fact, as the two above are,
 ## since the look the picture picks is what draws it.
 static func trails_along_its_heading(look: EventDef.Look) -> bool:
 	return look == EventDef.Look.SCHOOLCHILDREN or look == EventDef.Look.STREET_CHASE
+
+## Whether `look` draws something along the ground its event covered, and so keeps that ground (`EventTrail`): those who are
+## strung out along it, and the loose dog's leash.
+static func lies_where_it_ran(look: EventDef.Look) -> bool:
+	return trails_along_its_heading(look) or look == EventDef.Look.LOOSE_DOG
 
 ## The eight pointing poses, in the bearing order `protester_texture()` indexes into: north
 ## first, then clockwise. Kept beside the poses themselves rather than built in the function, so

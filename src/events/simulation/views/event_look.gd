@@ -245,10 +245,6 @@ func _picture_key() -> Vector4i:
 	flags = flags * 2 + (1 if event.is_gone() else 0)
 	flags = flags * 2 + (1 if event.is_on_its_way_out() else 0)
 	flags = flags * 2 + (1 if _stride_in_key() else 0)
-	# The normal dog alone tells its two steps apart (`EventPictures.dog_picture()`), so only its
-	# two looks carry the stride's half: every other family draws the same picture in both halves.
-	var three_pose_dog := picture in [EventDef.Look.DOG_WALKER, EventDef.Look.LOOSE_DOG]
-	flags = flags * 2 + (1 if three_pose_dog and gait_is_second_half() else 0)
 	flags = flags * 2 + (1 if _heading_is_west() else 0)
 	flags = flags * 2 + (1 if event.is_telegraphing() else 0)
 	flags = flags * 2 + (1 if event.is_waiting() else 0)
@@ -391,17 +387,6 @@ func current_bob() -> float:
 ## calling it more than once — the main draw, then once per halo ring — always agrees with itself.
 func gait_is_stepping() -> bool:
 	return event.gait_is_moving() and sin(event.gait_phase() * 2.0) > 0.0
-
-## Whether the stride is in its second half — the half a stepping normal dog takes its opposite
-## step in (`EventPictures.dog_picture()`). `gait_is_stepping()` is true twice per turn of the
-## event's `gait_phase()`, once in
-## each half, so the two together split the turn into four equal beats: step, rest, opposite step,
-## rest, each `PI / 2 / GAIT_RATE` (17.5px) of ground. The dog therefore changes picture exactly
-## when the dog walker's own two frames swap, and a whole four-beat walk is 70px: a beat is 545ms
-## at the dog walker's 32px/s, close to the 450ms the pictures were reviewed at, and 132ms at the
-## loose dog's 132px/s, where the dog is running.
-func gait_is_second_half() -> bool:
-	return event.gait_phase() >= PI
 
 ## Whether the café sitters' or the busker's own idle frame is up right now: a plain 50/50 split of
 ## `period` seconds, offset per event by `idle_offset()` so two placed the same day do not
@@ -701,10 +686,8 @@ func drawn_rect_now() -> Rect2:
 	if trail > 0.0 and EventPictures.trails_along_its_heading(_look.picture()):
 		# Figures strung out behind it any way round: the box any of them can stand in.
 		rect = rect.grow(trail)
-	elif trail > 0.0:
-		var behind := trail if _heading_is_west() else -trail
-		rect = rect.merge(Rect2(Vector2(minf(behind, 0.0), -8.0),
-				Vector2(absf(behind), 6.0)).grow(1.0))
+	else:
+		trail = 0.0
 	rect.position.y += current_bob()
 	var figures := EventPictures.modelled(_look.picture())
 	for figure in figures:
@@ -718,8 +701,10 @@ func drawn_rect_now() -> Rect2:
 	var front := _front_box()
 	if front.has_area():
 		rect = rect.merge(front)
-	for figure in figures:
-		rect = rect.merge(EventFootprints.wherever_he_stands(event.row(), figure.shadow_box()).grow(trail))
+	if _look.picture() != EventDef.Look.CHARGING_DOG:
+		# That one's is in its `_front_box()`, drawn in as it arrives.
+		for figure in figures:
+			rect = rect.merge(EventFootprints.wherever_he_stands(event.row(), figure.shadow_box()).grow(trail))
 	return rect
 
 ## Draws the body onto `canvas`: the event itself for the ordinary frame, or `EntityHalo` once per
