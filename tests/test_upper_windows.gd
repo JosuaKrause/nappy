@@ -4,11 +4,10 @@ extends RefCounted
 
 func run(t: TestRunner) -> void:
 	var windows := UpperWindows.new()
-	t.check(windows.count() == 0 and windows.near(Vector2.ZERO, 1000.0).is_empty(), "with no house there is none")
+	t.check(windows.near(Vector2.ZERO, 1000.0).is_empty(), "with no house there is none")
 	for x: float in [100.0, 164.0, 228.0, 400.0]:
 		windows.add(Vector2(x, 50.0))
 	windows.add(Vector2(170.0, 90.0))
-	t.check(windows.count() == 5, "each is kept (%d)" % windows.count())
 	t.check(windows.near(Vector2(170.0, 50.0), 96.0) == ([164.0, 228.0, 100.0] as Array[float]),
 			"the nearest first, those of the line alone and none past the reach (%s)" % [windows.near(Vector2(170.0, 50.0), 96.0)])
 	t.check(windows.near(Vector2(132.0, 51.0), 40.0) == ([100.0, 164.0] as Array[float]), "the western of two as near first")

@@ -14,9 +14,6 @@ var _windows: Array[Vector2] = []
 func add(foot: Vector2) -> void:
 	_windows.append(foot)
 
-func count() -> int:
-	return _windows.size()
-
 ## The world x of every window whose front stands on the line of `at` and whose middle is within `reach` px of it along
 ## that line, the nearest first and the western one of two as near.
 func near(at: Vector2, reach: float) -> Array[float]:
