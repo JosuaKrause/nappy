@@ -10,11 +10,11 @@ the game does not draw them by itself, and their bodies are still the old ones. 
 
 | Picture | What it shows |
 |---|---|
-| `stall-on-the-sidewalks-3.png`, `tables-on-the-sidewalks-2.png` | Today above and new below, at the game's own size: the upper and the lower sidewalk of a street running across, the left and the right one of a street running up |
-| `stall-close-3.png` | The stall in the same four places, three times as large |
+| `stall-on-the-sidewalks-4.png`, `tables-on-the-sidewalks-2.png` | Today above and new below, at the game's own size: the upper and the lower sidewalk of a street running across, the left and the right one of a street running up |
+| `stall-close-4.png` | The stall in the same four places, three times as large |
 | `tables-close-2.png` | The tables on the upper sidewalk and on the right one, three times as large |
-| `tables-moving.webp`, `stall-moving-3.webp` | The guests, the waiter and the seller on the upper sidewalk, a picture every 50 ms, at the game's own size |
-| `tables-moving-close.webp`, `stall-moving-close-3.webp` | The same, twice as large |
+| `tables-moving.webp`, `stall-moving-4.webp` | The guests, the waiter and the seller on the upper sidewalk, a picture every 50 ms, at the game's own size |
+| `tables-moving-close.webp`, `stall-moving-close-4.webp` | The same, twice as large |
 
 `game/` has for each model the picture with everybody at rest, `_empty` with nobody there, `_shadow`, and a `.json` with the canvases,
 the ground point (the middle of the front edge of the ground) and the ground covered in pixels of the map.
@@ -55,6 +55,7 @@ round that person, with the order in the `.json`. Only the two of the clips were
   player found it a bit too much, and the seller is to look along the sidewalk and not at the wall or the street (inbox #2752).
 - The stall of a street running up turned to its side: the awning was a flat patch without posts, the table behind a plank on end, the sign
   board a black tangle, and nothing had room. The side is a model of its own.
+- A cloth over the table behind the seller: from its end it read as an upright white board. Its top is bare boards now.
 - A hat for the seller: seen from above, its brim hid his face.
 - A glass that is in the hand while somebody drinks and else is drawn on the table with everything laid: it was there twice.
 

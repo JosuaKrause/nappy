@@ -229,19 +229,23 @@ def stall_side(way):
         tongue = [(u, zu), (v, zv), (v, zv - 4.6), (u + (v - u) * 0.7, (zu + zv) / 2 - 6.6), (u + (v - u) * 0.3, (zu + zv) / 2 - 6.6), (u, zu - 4.6)]
         border.prism([(x, y0 - 1.0, z) for x, z in tongue], [(x, y0 - 0.2, z) for x, z in tongue], "cloth border")
     add("border", border)
-    # The table behind him: legs, a cloth over the top that hangs down a little, a box under it; bags and a scale on it.
+    # The table behind him: boards along its length on a frame and legs, a box under it; a scale, a bag and crates on it.
     x0, x1 = 57.0, 72.0
-    table_of, over = Model(), Model()
+    table_of, planks = Model(), Model()
     for x in (x0 + 1.6, x1 - 1.6):
         for y in (3.0, 54.0, 106.0):
             table_of.stick((x, y, 0.0), (x, y, top - 1.0), 1.0, "wood dark")
-    table_of.box((x0 + 0.6, 1.6, top - 2.4), (x1 - 0.6, 107.4, top - 0.8), "wood")
-    over.box((x0, 1.0, top - 0.8), (x1, 108.0, top), "linen")
-    over.box((x0, 1.0, top - 5.0), (x1, 1.8, top - 0.8), "linen dark")
-    for x in (x0, x1 - 0.8):
-        over.box((x, 1.0, top - 5.0), (x + 0.8, 108.0, top - 0.8), "linen dark")
+    table_of.box((x0 + 0.5, 1.5, top - 4.6), (x1 - 0.5, 107.5, top - 1.4), "wood dark")
+    planks.box((x0 + 0.3, 1.2, top - 1.4), (x1 - 0.3, 107.8, top - 0.5), "crate in")
+    for n in range(4):
+        u = x0 + (x1 - x0) * n / 4
+        planks.box((u, 1.0 + 0.5 * (n % 2), top - 1.4), (u + 3.05, 108.0, top), "wood" if n % 2 else "crate")
     add("legs", table_of)
-    add("cloth over", over)
+    add("planks", planks)
+    paper = Model()
+    paper.prism([(61.5, 38.0, top), (68.5, 38.0, top), (68.5, 42.5, top), (61.5, 42.5, top)],
+                [(61.0, 38.4, top + 8.5), (69.0, 38.4, top + 8.5), (69.0, 42.1, top + 8.5), (61.0, 42.1, top + 8.5)], "paper")  # fmt: skip
+    add("bag", paper)
     add("box under", crate(x0 + 2.6, 6.0, 0.0, 9.8, 12.0, None, chance))
     scale = Model()
     scale.box((x0 + 3.0, 17.0, top), (x1 - 3.0, 25.0, top + 5.0), "steel")

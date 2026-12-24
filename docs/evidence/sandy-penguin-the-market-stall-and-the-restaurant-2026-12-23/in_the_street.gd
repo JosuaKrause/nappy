@@ -111,12 +111,13 @@ func _lay(holder: Node, path: String, anchor: Array, foot: Vector2, layer: DrawL
 	return sprite
 
 func _clip(t: TestRunner, name: String, place: String, sprite: Sprite2D, pictures: int) -> void:
-	var whole: Array[Texture2D] = []
-	while FileAccess.file_exists("%s/%s_whole_%03d.png" % [OS.get_environment("PICTURES"), name, whole.size()]):
-		whole.append(ImageTexture.create_from_image(Image.load_from_file(
-				"%s/%s_whole_%03d.png" % [OS.get_environment("PICTURES"), name, whole.size()])))
+	# One texture that is written over: a new one for every picture is slow on a busy graphics card.
+	var shown := sprite.texture as ImageTexture
+	var count := 0
+	while FileAccess.file_exists("%s/%s_whole_%03d.png" % [OS.get_environment("PICTURES"), name, count]):
+		count += 1
 	for n in pictures:
-		sprite.texture = whole[n % whole.size()]
+		shown.update(Image.load_from_file("%s/%s_whole_%03d.png" % [OS.get_environment("PICTURES"), name, n % count]))
 		await _pass(t, TICKS_A_PICTURE)
 		await RenderingServer.frame_post_draw
 		t.get_viewport().get_texture().get_image().save_png("%s/%s-%s-clip-%03d.png" % [OS.get_environment("SHOTS"), name, place, n])
