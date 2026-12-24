@@ -1,12 +1,12 @@
-# The sprout on the walls does not look like a butterfly
+# Whether the sprayed sprout is drawn again
 
-**What the player gets:** the sprayed sprout reads as a sprout at the size on screen, with smaller leaves on a longer stem, in the four color pairs of today.
+**Today's sprout stays as it is until the player says otherwise.** They said "the sprout, birds, and eye I like" (inbox #2273 in sandy-heron), of the signs in color "the two color combinations so far work" (inbox #2284 in teal-magpie), and later "graffiti and posters look good" (inbox #2436 in bouncy-llama). That the outlined sprout looks a bit like a butterfly is the assistant's doubt and not theirs; told of it, they did not take it up.
 
-**The three signs are in the game**, each in two layers, the fill and the outline around it, white and gray in the file and tinted by one of four pairs, with the drips of each color hanging from several places and the inner color's drips drawn over the outer's. What is left is the assistant's doubt about the sprout, which the player has not answered; the redrawn one is the assistant's pick, shown beside today's on the page of pictures (#2231), and goes in without waiting for the answer (inbox #2785 in velvet-sparrow).
+**What is left is that one question**, on the page of pictures (#2231): today's sprout beside one drawn again with smaller leaves on a longer stem. The redrawn one goes in only on their word, since putting it in would go against these approvals; the rule that everything goes in without waiting (inbox #2785 in velvet-sparrow) is for what is new, not for replacing what they like (the filer's reading).
 
-**What stays:** the pairs, each of two different hues and never a lighter and a darker one of the same; the signs' smaller size on the walls; and that it reads as graffiti that somebody sprayed, and as a sign of the resistance's existence and not as a hint to a task: no sprayed sign looks like the chalk mark (the record olive-elk) and none shows which task or where (PLAYTEST-02 14).
+**The three signs are in the game**, each in two layers, the fill and the outline around it, white and gray in the file and tinted by one of four pairs, with the drips of each color hanging from several places and the inner color's drips drawn over the outer's.
 
-**What is judged:** the sprout at the size on screen in the four pairs, beside the chalk mark.
+**What stays in either case:** the pairs, each of two different hues and never a lighter and a darker one of the same; the signs' smaller size on the walls; and that it reads as graffiti that somebody sprayed, and as a sign of the resistance's existence and not as a hint to a task: no sprayed sign looks like the chalk mark (the record olive-elk) and none shows which task or where (PLAYTEST-02 14).
 
 ## What the player said of it
 

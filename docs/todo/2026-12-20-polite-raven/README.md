@@ -1,5 +1,4 @@
 priority: now
-after: 2026-12-20-fluffy-marten
 
 # polite-raven — Her and the stroller are drawn in sixteen ways · filed 2026-12-20
 
@@ -10,7 +9,7 @@ after: 2026-12-20-fluffy-marten
 - Blending two pictures during a turn is not built. Her hands sit in different places in each picture and a blend would show two sets of hands.
 - What is built (read in the code): her facing turns continuously (`Stroller.FACING_TURN_SPEED`, 12 radians a second) and the picture is one of eight chosen by `EightDirection` (`SECTOR_DEGREES`, 22.5, a sector 45 degrees wide; `HYSTERESIS_DEGREES`, 5, a hold at each boundary so float noise cannot flicker it), through `PushingFigure`, one picture per way, from the `mother` and `father` atlas groups in `assets/atlases/membership.json`.
 
-**It comes after the render tool (the filer's sequencing, a proposal).** Sixteen ways is a re-render of the parents and the stroller, and the player asked for the tool that renders families in one command in the same note ("would be cool to have a script to recreate one or more or all textures from models"), but as a wish and not as a gate on the sixteen ways. So the `after:` line naming fluffy-marten, "One command renders the modelled families again and bakes their sheets", is the filer's; if the player prefers the re-render done first by hand, the line goes.
+**The tool that renders families in one command is there** (`tools/render_models.py`, the record fluffy-marten), so the sixteen ways are rendered with it.
 
 **What this overturns, if anything:** the record golden-magpie (`tools/decisions.sh golden-magpie`, "The run's parent pushing the stroller is drawn from the models, in eight directions") built eight, the stroller at one place for each direction, no picture mirrored, and counted the cost of 151 pictures a parent; that record's choice of eight for her and the stroller is what the player's words replace. Its other choices stay (no mirroring, the stroller scaled about the bar, the wheels turned by `RollingWheels`, the walk and run pictures chosen by the ground covered). Nothing in the records says sixteen was ruled out; the search `tools/decisions.sh --in all "eight directions"` finds the eight-direction style transfer of M109 and the crowd's families, which are not hers.
 

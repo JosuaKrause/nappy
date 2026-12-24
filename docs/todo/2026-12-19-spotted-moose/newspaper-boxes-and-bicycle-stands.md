@@ -8,6 +8,8 @@
 
 **Files:** `fixture_kinds.gd`. **Waits for:** step 11. **city** and **verify** govern the file. **Checks:** the rules of 1.1 as a test in the game's own cities; `placement_rows.gd` inside step 7a's gate; the idle redraws; the pictures of a screen counted against the plan's 3.4 (a dozen bodies at most). **Shown:** four blocks from above with this step's numbers.
 
+**One item for the two**, since they are one step of the signed plan: one file lays both in the spots before shops, and a spot of stands is counted against the boxes.
+
 ## What the player said of it
 
 - 2026-12-19: "bike rack, bike rack with bike, news boxes, fire hydrant with separators, mailboxes, mail distribution boxes I like." (inbox #2451 in bouncy-finch). An approval of the models; open until they stand.

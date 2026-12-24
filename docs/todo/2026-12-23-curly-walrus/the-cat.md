@@ -8,10 +8,11 @@
 
 ## What the player said of it
 
-- *Playtest 16:* "the cat always aims in a way that by normal walking she runs behind me instead of in front of me." (PLAYTEST-16 9), and 2026-09-05: "dashing cat and dog (not pursuing) are basically useless right now -- they need a bigger impact" (PLAYTEST-25 6). Met on main in where and how it runs; the model changes neither.
+- *Playtest 4 and 7:* "The cat is ineffective since it happens when it spawns." (PLAYTEST-04 4), "the cat sometimes runs alongside the street and then disappears instead of orthogonal" (PLAYTEST-07 1); *playtest 16:* "the cat always aims in a way that by normal walking she runs behind me instead of in front of me." (PLAYTEST-16 9); and 2026-09-05: "dashing cat and dog (not pursuing) are basically useless right now -- they need a bigger impact" (PLAYTEST-25 6). Met on main in when, where and how it runs, across her way and before her; the model changes none of it.
 - 2026-09-26: "loose dog, cat don't need telegraphing" (PLAYTEST-145 20). Met: its crouch is the only sign, so the crouched picture has to read as a cat at the game's size.
+- 2026-10-18: "that happens with a lot of events (eg cat / bike just completely ignoring buildings; neighbor walking through barricades) we need to do a fix for this at some point but not now." (inbox #791 in minty-lemur). Of its way and not of its look; put off by them.
 
-**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, sizes.
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, sizes, what a walker does at a thing that stands.
 
 **And for this one:**
 

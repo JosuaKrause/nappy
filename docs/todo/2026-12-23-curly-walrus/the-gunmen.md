@@ -13,4 +13,4 @@ Of the two themselves they have said nothing.
 - 2026-10-11: "Also I'm general entities that charge towards the player when the player gets too close need three stages: neutral (with neutral visuals), warning (when the player gets close; needs to be visually distinct), and then the actual charging." (inbox #699 in velvet-marten). It does not reach them, since they never come at her: "If it will never charge it won't need a warning." (inbox #764 in minty-lemur). So nothing in how they stand may look like a raised hand.
 - 2026-12-13: "for soldiers or police use the quaternius one" (inbox #2197 in bouncy-hedgehog), of the walk, and "Use that running for chasing people ( police soldiers thiefes etc)" (inbox #2204 in bouncy-hedgehog). Open for them, if they ever walk: today they stand.
 
-**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, sizes, whoever walks, whoever stands, sits or works in one place.
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, sizes, whoever walks, whoever stands, sits or works in one place, every person.

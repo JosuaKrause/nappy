@@ -17,5 +17,6 @@
 
 - 2026-10-03: "red construction crane blocking the whole street" (inbox #450 in minty-hedgehog). Met with the old drawing: red, and it shuts the whole street. The model keeps both.
 - 2026-09-23, of the poles of the street's barriers: "the top construction pole is drawn above the barried when it should be behind" (PLAYTEST-124 21). It holds for the crane between its barriers.
+- 2026-10-05: "also static things like trees and main water breaks will count as seen but never influenced?" (inbox #577 in feathery-lynx), of the counter of what a player meets. Met on main: a thing that shuts a street makes no noise.
 
-**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, whatever stands on a sidewalk.
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, whatever stands on a sidewalk, what shuts a whole street.

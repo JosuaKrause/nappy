@@ -10,12 +10,8 @@ the vehicle leaves the seat in the same picture in which they stand outside, and
 same way ("In both fire truck clips the driver disappears (from the seat) with a gap before they
 reappear standing", inbox #2623 in merry-alpaca, read by the assistant as that rule).
 
-**The player's words it rests on:** "We should be consistent there" and "Yeah the person can simply
-appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca); "That doesn't apply
-to sliding doors", "They need to be faster too though" and "Police door a looks better" (inbox #2623
-in merry-alpaca); of a sliding door, "the sliding door needs to move faster" (inbox #2635); and "can
-they both appear at the same time?" and "also the door should close before they start running" (inbox
-#2659 in silky-bison); and "in general doors should close immediately after the person appeared" (inbox #2673).
+**It rests on the player's words of 2026-12-22**, below: one way for every vehicle, a person who simply appears once the
+door is open, and doors that are fast and shut again at once.
 
 **What there is:** the one rule as data (`VehicleDoor`, held by `tests/test_vehicle_door.gd`), and every
 door's pictures, with those of the men seen in the fire truck, in
@@ -24,9 +20,9 @@ minty-squirrel have the rule, the picks and what each costs.
 
 **What is left:** the game draws no door. Each opens with the install of its vehicle, and what an install owes its door
 stands in the item of that vehicle:
-- the police car, the riot van and the unmarked van in the entry brisk-toad
-  (`docs/todo/2026-12-13-brisk-toad/the-vehicles-of-the-events.md`, "The doors"), the unmarked van besides in
-  `docs/todo/2026-12-23-curly-walrus/the-unmarked-van.md`;
+- the police car and the riot van in the entry brisk-toad (`docs/todo/2026-12-13-brisk-toad/the-police-cars-door.md`,
+  `docs/todo/2026-12-13-brisk-toad/the-riot-vans-door.md`), whose item `the-vehicles-of-the-events.md` has "The doors",
+  what every install does, and the unmarked van in `docs/todo/2026-12-23-curly-walrus/the-unmarked-van.md`;
 - the fire truck and its men in the entry crisp-toad
   (`docs/todo/2026-12-14-crisp-toad/the-firefighters-in-the-game.md`, "The door").
 
@@ -37,7 +33,7 @@ This item closes with the last of the four.
 
 ## What the player said of it
 
-Of every vehicle that lets somebody out; the police car and the riot van, which no other open item holds, among them. The unmarked van's words are in its own item (curly-walrus), the fire truck's men's in crisp-toad.
+Of every vehicle that lets somebody out. The police car's and the riot van's own words are in their items in the entry brisk-toad, the unmarked van's are in its own item (curly-walrus), the fire truck's men's in crisp-toad.
 
 - 2026-12-14: "the growing out of a car looks odd. it works for the fire fighters because they are hidden by the car. for in front of the car let's try popping them in and out" (inbox #2329 in pebbly-otter). Replaced by the door.
 - 2026-12-22: "We should be consistent there" · "Yeah the person can simply appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca). Open: no door is drawn in the game.

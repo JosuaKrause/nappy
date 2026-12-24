@@ -13,4 +13,4 @@
 - 2026-11-07, of the barricade day 13's column of trucks left behind: "the column barricade is also non blocking so none of the blocking rules apply anyway." (inbox #1177 in gray-dolphin). Replaced by "if you place it in the middle of the street it is blocking. The gaps are at either end not contiguous so they don't read as opening." (inbox #1182 in gray-dolphin), and that barricade is gone: "I don't think we need the column to add the barricade?" · "yes remove them" (inbox #1183 in gentle-owl). What is said of the gaps holds for the model: two narrow gaps at its ends do not read as a way.
 - 2026-11-09: "also there shouldn't be any barricades on the main road ever." (inbox #1186 in gentle-owl), "(this doesn't apply to escape)" (inbox #1186 in gentle-owl) said of the main road's open way. Met on main, and stays.
 
-**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, whatever stands on a sidewalk.
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, whatever stands on a sidewalk, what shuts a whole street.

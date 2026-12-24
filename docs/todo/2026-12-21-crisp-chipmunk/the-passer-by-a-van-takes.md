@@ -11,4 +11,4 @@ What every one of these people shares (the walk, the count of its pictures, how 
 - 2026-12-14: "right they raise their hand and then go the other way to drag the bystander" (inbox #2329 in pebbly-otter), of the man, who should look at him first. Open, with the van.
 - 2026-12-22: "Yeah the person can simply appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca). Open: today he shrinks and vanishes beside the man's neck.
 
-**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, sizes, whoever walks.
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, sizes, whoever walks, every person.

@@ -20,4 +20,4 @@
 - 2026-12-24: "New: the fallen house front, and the house it fell off -- why would there be bricks on the roof?" (inbox #2763 in spry-hedgehog). Met in the model (pull request #2762), open until it is in the game: a wall that fell outward leaves no brick on the roof.
 - 2026-12-24, of another heap in the same pictures: "also what is the black pile of rubble?" (inbox #2763 in spry-hedgehog). It holds here too: a heap reads as what it is.
 
-**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, whatever stands on a sidewalk.
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, whatever stands on a sidewalk, what shuts a whole street.

@@ -15,7 +15,9 @@ after: 2026-12-13-tiny-badger
 
 **Items.**
 1. [the-master-pull-request.md](the-master-pull-request.md).
-2. [the-vehicles-of-the-events.md](the-vehicles-of-the-events.md).
+2. [the-vehicles-of-the-events.md](the-vehicles-of-the-events.md), the one way every vehicle's door goes in, and what the fire truck's install brings.
+3. [the-riot-vans-door.md](the-riot-vans-door.md).
+4. [the-police-cars-door.md](the-police-cars-door.md).
 
 **The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
 

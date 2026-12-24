@@ -8,6 +8,9 @@
 
 ## What the player said of it
 
-What was said of the street trees is in the item they are built from, `docs/todo/2026-12-19-spotted-moose/street-trees-of-three-kinds-at-real-size.md`; of the trees of squares and woods they have said nothing of their own.
+What was said of the street trees is in the item they are built from, `docs/todo/2026-12-19-spotted-moose/street-trees-of-three-kinds-at-real-size.md`.
+
+- *Playtest 7*, of a square: "there is a big plaza which is four tiles which has a concrete floor but trees? is that supposed to be a courtyard?" (PLAYTEST-07 8). Read as: trees on paving have to look planted; in a square they stand in beds and in rows (the entry minty-ibis).
+- 2026-09-12: "trees in parks don't" (PLAYTEST-58) have a body. Met on main, and stays.
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model.

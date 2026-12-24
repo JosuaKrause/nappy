@@ -9,7 +9,7 @@ What every one of these people shares (the walk, the count of its pictures, how 
 - 2026-10-03: "group of school children running on the street" (inbox #450 in minty-hedgehog). Met with the old drawing.
 - 2026-12-23: "why is there only one kid with halo btw?" (inbox #2737 in amber-marten). Met on main: the halo is round both; it follows the models too.
 
-**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, sizes, whoever walks, whoever stands, sits or works in one place.
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, sizes, whoever walks, whoever stands, sits or works in one place, every person.
 
 **And for this one:**
 
