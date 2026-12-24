@@ -1,0 +1,7 @@
+# Street trees, and the trees of squares, courtyards and woods
+
+**Step 5 of the order.**
+
+**What the player gets:** the modelled trees on the streets, with their beds, and in the squares, courtyards and woods, in place of today's.
+
+**Planned in** the entry spotted-moose: its step 16 (doors are a fact of the map, so no tree stands before one), step 17 (marks are drawn over crowns) and step 18 (street trees of three kinds at real size). The trees of squares and woods are the entry minty-ibis's item on quiet squares and woods, and which kind stands where is the entry freckled-magpie's. The street trees' models still have to be made into game pictures. Nothing is built from this item.
