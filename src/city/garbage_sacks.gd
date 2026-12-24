@@ -1,7 +1,7 @@
 class_name GarbageSacks
 extends RefCounted
 ## **Where garbage sacks stand on a day, and which**: alleys from `Tuning.DEGRADATION_FIRST_DAY`, building fronts a day
-## or two later (`FRONT_DAY`), each with its back to the wall it was thrown against. Which tiles have one is a pure
+## later, a few at first (`FRONT_DAY`), each with its back to the wall it was thrown against. Which tiles have one is a pure
 ## function of the map and the day (`alley_pile_tiles()` asks no more); where on it a thing stands is asked of the
 ## day's ground (`TakenGround`), so that none stands inside what the day puts down, **nor does its picture lie over a chalk
 ## mark**.
@@ -15,9 +15,11 @@ extends RefCounted
 ##
 ## **None has a body**: she walks through a sack and a heap as the crowd does.
 
-## Building fronts start a couple of days after alleys do — the same "day or two" gap the player's
-## own words asked for, read off the one curve rather than a second one.
-const FRONT_DAY := Tuning.DEGRADATION_FIRST_DAY + 2
+## Building fronts start a day after alleys do, on the day of the first chalk mark, so that the city she is asked to resist
+## for is seen to fall apart ("it doesn't really feel that we would need to resist against anything", PLAYTEST-117 6).
+const FRONT_DAY := Tuning.DEGRADATION_FIRST_DAY + 1
+## How much of the curve's share the fronts have on that first day: a few sacks, where the next day has them all.
+const _FIRST_FRONTS := 0.5
 ## From when a pile is a heap and a sack may be torn: the third act's first day.
 const HEAP_DAY := 8
 ## From when a pile may be a large heap: the fourth act's first day.
@@ -266,7 +268,10 @@ static func _site_on(map: CityMap, tile: Vector2i, day: int, density: float) -> 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("sack:%d:%d:%d" % [map.city_seed(), tile.x, tile.y])
 	var severity := rng.randf()
-	if severity >= density * DENSITY_SHARE:
+	var share := density * DENSITY_SHARE
+	if type == GameEnums.TileType.SIDEWALK and day == FRONT_DAY:
+		share *= _FIRST_FRONTS
+	if severity >= share:
 		return null
 	return _site_of(map, tile, rng.randf() < density * PILE_SHARE)
 

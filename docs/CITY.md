@@ -2657,8 +2657,8 @@ rather than smuggled in.
   eligible ground rather than needing its own check: neither is either. They carry no body, no
   field and no y-sort — `CityDecals` draws them flat, between the ground and the buildings, so they
   lie under everything the way a kerb or a centre line does, and she walks over them.
-- **Garbage sacks.** Alleys carry sacks from the curve's own first day; building fronts a couple
-  of days after that — the city's services failing in the back streets before they fail on the
+- **Garbage sacks.** Alleys carry sacks from the curve's own first day; building fronts from the day
+  after, the day of the first chalk mark, a few at first and all of them a day later — the city's services failing in the back streets before they fail on the
   ones she actually shops on. **A place keeps its garbage and gathers more**: a tile's own roll says whether it has a
   single sack or a pile, and a pile is two sacks at first, a heap from `GarbageSacks.HEAP_DAY` (day 8) and for half of
   those on a sidewalk a large one from `GarbageSacks.LARGE_DAY` (day 12). Each leans on the wall behind it.

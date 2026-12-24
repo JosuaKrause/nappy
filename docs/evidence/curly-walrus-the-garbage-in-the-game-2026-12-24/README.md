@@ -12,6 +12,7 @@ and not walks. Looked at on a computer and not on a phone.
 | Picture | What it shows |
 |---|---|
 | `one-place-days-7-9-13.webp` | One tile's garbage on days 7, 9 and 13; on day 9 a restaurant stands there and the heap beside it |
+| `day-6.webp` | Day 6, the day of the first chalk mark: the first few sacks before houses |
 | `day-7.webp`, `day-9.webp` | A lower sidewalk and an alley on day 7; sidewalks and an alley on day 9 |
 | `day-13-four-sidewalks.webp` | The upper and the lower sidewalk of a street running across, the left and the right one of a street running up |
 | `day-13-near-dusk.webp` | Three places of day 13 near dusk |
@@ -29,7 +30,7 @@ place that rolls garbage has it whatever stands there.
 | Day | Before | of them inside a body | Now | of them inside a body | twos | small heaps | large heaps |
 |---|---|---|---|---|---|---|---|
 | 5 | 63 | 1 | 63 | 0 | 4 | 0 | 0 |
-| 6 | 129 | 0 | 129 | 0 | 11 | 0 | 0 |
+| 6 | 129 | 0 | 834 | 0 | 60 | 0 | 0 |
 | 7 | 2312 | 335 | 2267 | 0 | 236 | 0 | 0 |
 | 9 | 3728 | 308 | 3669 | 0 | 49 | 571 | 0 |
 | 11 | 5214 | 506 | 5094 | 0 | 99 | 1140 | 0 |
@@ -46,6 +47,11 @@ place that rolls garbage has it whatever stands there.
 a heap on day 7, 99 of 572 on day 9, 141 of 576 on day 11 and 185 of 579 on day 13, the worst with 97 of 100 of the mark covered. Now none does on
 any of the seven days, nor in 36 cities on day 11 (from city 400).
 
+**In the running game** her place was moved across city 777 at 4 px a tick: 8 pieces of garbage came or went on day 9 and 17 on day 13 for rows put
+down later, the nearest 1516 px from her.
+
+Before houses sacks stand from day 6 now, a few of them, so that day has 834 where it had 129 in the alleys alone.
+
 ## The days beside main's
 
 Thirty cities by days 6 to 14, 270 planned days: every plan, every route tree and every closed tile the same as main's, by fingerprint
@@ -59,7 +65,7 @@ than the two do. **The garbage's page** is 0.17 MB in memory, on the days from 5
 ## Make it again
 
 ```bash
-# once each with AT=0, 1 and 3 and DAY=7, 9 and 13, and with TILE=108,29 for the first picture
+# once each with AT=0, 1 and 3 and DAY=6, 7, 9 and 13, and with TILE=108,29 for the first picture
 DAY=13 AT=0 SHOTS=<folder> godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/curly_walrus_garbage_in_game.gd
 uv run python docs/evidence/curly-walrus-the-garbage-in-the-game-2026-12-24/sheets.py --out <file.webp> --box 300,60,980,560 --columns 2 <captures>
 # the marks: MODE=marks DAY=11 SEEDS=401,410,427,428, box 340,110,940,610, 2 columns; the heap: MODE=through DAY=13 SEEDS=4242, box

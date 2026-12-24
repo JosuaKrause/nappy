@@ -68,6 +68,18 @@ func _test_garbage_waits_for_the_curve_then_alleys_before_fronts(t: TestRunner) 
 					"in an alley, and from a later day before a house (day %d, %s)" % [day, site.tile()])
 			fronts += int(not is_alley)
 	t.check(fronts > 0, "some stand before a house by the end")
+	var before := _before_houses(map, GarbageSacks.FRONT_DAY)
+	var after := _before_houses(map, GarbageSacks.FRONT_DAY + 1)
+	t.check(not before.is_empty() and before.size() * 2 < after.size(), "a few on the first day of it (%d, then %d)"
+			% [before.size(), after.size()])
+	t.check(before.all(func(tile: Vector2i) -> bool: return after.has(tile)), "and each is still there the next day")
+
+func _before_houses(map: CityMap, day: int) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for site in GarbageSacks.sites_on(map, day):
+		if map.tile_at(site.tile()) == GameEnums.TileType.SIDEWALK:
+			found.append(site.tile())
+	return found
 
 func _test_it_leans_on_its_wall(t: TestRunner) -> void:
 	var map := _street()

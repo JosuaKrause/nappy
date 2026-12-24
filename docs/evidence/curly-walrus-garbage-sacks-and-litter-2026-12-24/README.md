@@ -28,7 +28,7 @@ the pizza box and the shop's bag have their true size.
 
 ## The kit, and when each is meant
 
-The city begins to fall apart on day 5 (`Tuning.degradation_for()`); sacks stand in alleys from then on and before houses from day 7.
+The city begins to fall apart on day 5 (`Tuning.degradation_for()`); sacks stand in alleys from then on and before houses from day 6.
 
 | Pictures | Meant for |
 |---|---|
