@@ -16,7 +16,7 @@ sys.dont_write_bytecode = True
 sys.path[1:1] = [str(Path(__file__).resolve().parent.parent / "sandy-penguin-the-streets-furniture-2026-12-19")]
 
 from stand import C, S, Rendered, Scene, save, smaller, thing_picture  # noqa: E402, F401
-from drawing import FINE, blend  # noqa: E402
+from drawing import FINE  # noqa: E402
 
 # The stone is the sidewalks' and the public buildings', gone gray with soot and rain.
 STONE, STONE_LIGHT, STONE_DARK, STONE_DEEP = "a89c8a", "bfb3a0", "8d8273", "6d6459"
@@ -106,21 +106,21 @@ class Standing:
         scene, held = Scene(), Scene()
         build(held)
         put(scene, held, (0.0, 0.0, 0.0), size)
-        _small, self.fine, self.foot, self.north = thing_picture(scene, scratch, samples)
+        _small, self.fine, self.foot, _north = thing_picture(scene, scratch, samples)
 
     def into(self, fine, north, at, west, low, flip=False):
         """Draws it with its foot at `at` into the fine picture whose left and lower edges are `west` and `low`."""
-        mine, away = (self.fine[:, ::-1], self.north[:, ::-1]) if flip else (self.fine, self.north)
+        mine = self.fine[:, ::-1] if flip else self.fine
         foot = self.fine.shape[1] / FINE - self.foot[0] if flip else self.foot[0]
         left = round((at[0] - foot - west) * FINE)
         top = round(fine.shape[0] - (at[1] * S + at[2] * C - low + self.foot[1]) * FINE)
         a, b, c, d = max(left, 0), min(left + mine.shape[1], fine.shape[1]), max(top, 0), min(top + mine.shape[0], fine.shape[0])
         if a >= b or c >= d:
             return
-        part, far = mine[c - top : d - top, a - left : b - left], away[c - top : d - top, a - left : b - left] + at[1]
-        here = (part[..., 3] > 0.5) & (far < north[c:d, a:b] + 2.0)
+        part = mine[c - top : d - top, a - left : b - left]
+        here = (part[..., 3] > 0.5) & (at[1] - 5.0 < north[c:d, a:b])  # as a whole behind what stands before its foot
         fine[c:d, a:b][here] = part[here]
-        north[c:d, a:b][here] = far[here]
+        north[c:d, a:b][here] = at[1] - 5.0
 
     def shade(self, fine, at, west, low, wide):
         """The ground under it is darker, more so to the west and the south."""

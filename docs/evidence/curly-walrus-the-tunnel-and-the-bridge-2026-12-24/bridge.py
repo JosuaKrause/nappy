@@ -14,7 +14,7 @@ import edge
 import lights
 import numpy as np
 from drawing import EDGE, FINE
-from edge import STONE, STONE_DARK, STONE_DEEP, STONE_LIGHT, C, Rendered, S, Scene, blend, course, dice, picture, put, save, within
+from edge import STONE, STONE_DARK, STONE_DEEP, STONE_LIGHT, Rendered, S, Scene, blend, course, dice, picture, put, save, within
 from shore import WATER
 
 PIECE = 256  # pixels
@@ -169,7 +169,7 @@ def tower(scene, y):
             lattice(scene, a, a + 21.0, low + 4.5, high - 4.5, y - 5.0, 2.2, STEEL)
 
 
-def landing(scene):
+def landing(scene, lit=False):
     """The stone the bridge comes ashore on: on either side a block out into the water with a pylon and its lantern, where the cables go down."""
     chance = dice("landing")
     for side in (-1, 1):
@@ -188,7 +188,7 @@ def landing(scene):
             scene.box((x - half, -86.0 - half, z), (x + half, -86.0 + half, z + high), color, 1.2)
             z += high
         held = Scene()
-        lights.lantern_head(held, 0.0, False, 6.4, 16.0)
+        lights.lantern_head(held, 0.0, lit, 6.4, 16.0)
         put(scene, held, (x, -86.0, z + 5.0))
         scene.thing(2.4, 1.0)
         scene.turned((x, -86.0, z), [(5.0, 0.0), (5.0, 1.5), (2.4, 3.0), (2.4, 5.0)], "474b4b", 14)
@@ -248,6 +248,11 @@ def render(out, scratch, samples):
     made = picture(scene, scratch, samples, (-124, -108, (248, 160)), (248, 160))
     save(made, out / "bridge_landing.png")
     scene = Scene()
+    landing(scene, True)
+    burning = picture(scene, scratch, samples, (-124, -108, (248, 160)), (248, 160))
+    burning[(burning[..., :3] - made[..., :3]).max(axis=2) <= 0.05] = 0.0
+    save(burning, out / "bridge_glow.png")
+    scene = Scene()
     cables(scene, -LONG / S - 40)
     for y in TOWERS:
         tower(scene, y)
@@ -257,4 +262,4 @@ def render(out, scratch, samples):
         deck(scene, -(y + 1) * LONG / 4 / S, -y * LONG / 4 / S)
     scene.box((-78.0, -LONG / S, -9.0), (78.0, 0.0, 0.0), STEEL)
     save(shadow(scene, scratch, -290, 418), out / "bridge_shadow.png")
-    return {"bridge_deck": {"foot": [100, 0], "repeats": PIECE}, "bridge_landing": {"foot": [124, 52]}, "bridge_over": {"foot": [128, 0]}, "bridge_shadow": {"foot": [290, 0]}}  # fmt: skip
+    return {"bridge_deck": {"foot": [100, 0], "repeats": PIECE}, "bridge_landing": {"foot": [124, 52]}, "bridge_glow": {"foot": [124, 52]}, "bridge_over": {"foot": [128, 0]}, "bridge_shadow": {"foot": [290, 0]}}  # fmt: skip

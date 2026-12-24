@@ -35,7 +35,8 @@ def height(x, y, portal=False):
         h += high * (1.0 + 0.45 * _tall[n](x)) * t * t * (3 - 2 * t)
     if portal:  # over the portal the mountain begins at the parapet, beside it at the top of the walls that step down
         far = abs(x)
-        begins = 170.0 if far < 144 else 132.0 - 1.34 * (far - 144.0)
+        step = 38.0 * max(1.0 - max(y - 14.0, 0.0) / 70.0, 0.0)  # the walls' first step, gone farther up
+        begins = 170.0 if far < 144 else 170.0 - step - 1.34 * (far - 144.0)
         h = max(h, begins + 0.22 * (y - 14.0) + 0.62 * max(h - 26.0, 0.0))
     return h
 
