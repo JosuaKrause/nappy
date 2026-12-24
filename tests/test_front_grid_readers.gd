@@ -108,7 +108,7 @@ func _test_a_front_of_any_size_stands_in_its_whole_bays(t: TestRunner) -> void:
 			wrong.append("%s: no way in" % said)
 		for first in front.escapes():
 			escapes += 1
-			if first < 0 or first + 2 > bays or front.escapes()[first].size() != floors:
+			if first < 0 or first + 2 > bays or front.escapes()[first].size() != floors - 1:
 				wrong.append("%s: an escape in bay %d of %s" % [said, first, front.escapes()[first]])
 		wrong.append_array(_faults_over_the_portico(front, floors, reliefs))
 		var facade := building.facade()

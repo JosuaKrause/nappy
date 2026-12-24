@@ -45,7 +45,7 @@ func _test_it_stands_clear_of_the_benches_and_in_sight(t: TestRunner, map: CityM
 			if not rule.allows(EventPlan.new(row, at), tile, NONE, NONE):
 				continue
 			allowed[id] += 1
-			hidden += int(park.hidden_behind_the_trees(at, ParkGroundRule.SOMEBODY) > 0.0)
+			hidden += int(park.share_hidden(at, ParkGroundRule.SOMEBODY) > 0.0)
 			for bench in park.benches():
 				if row.has_a_body() and at.distance_to(at.clamp(bench.foot().position, bench.foot().end)) < row.obstructs_within() + HER_WAY:
 					tight += 1

@@ -330,7 +330,7 @@ FRONT_PARTS = (
     *(f"window_{room}{bars}" for room in COVERED for bars in ("", "_bars")),
     *(f"window_{which}" for which in ("sealed", "tall_burnt")),
     *(f"window_burnt{end}" for end in ("", "_bars", "_top")),
-    *(f"escape_{which}" for which in ("a", "b", "landing_a", "landing_b", "roof")),
+    *(f"escape_{which}" for which in ("a", "b", "landing_a", "landing_b")),
     *(f"{strip}{end}" for strip in ("plinth", "pipe", "pipe_on") for end in ("", "_burnt")),
     *(f"{strip}{end}" for strip in ("course", "cornice") for end in ("", "_burnt_a", "_burnt_b")),
     *(f"poster_{sheet}" for sheet in SHEETS),

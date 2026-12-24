@@ -13,7 +13,10 @@ extends RefCounted
 ##    `_ROOMY` either way leaves out its west or its east side, so that one half of its lawn stays whole.
 ## 2. The open place, near the middle and never at it. What stands in the middle of a park stands at `ParkPaths.meets()`.
 ## 3. A path from each way in to the open place, straight or swinging aside (`Style`).
-## 4. The playground in one of the corners the paths cut the lawn into: its sand borders with one whole side on the edge of a
+## 4. What was asked for the middle (`middle()`). Where the open place is too small for a bench at its edge to leave her way to the
+##    foot of what stands there, the bench stands back on the grass (`_before()`). It moves no path and no sand, so what is in a
+##    park's middle changes no tile of a city.
+## 5. The playground in one of the corners the paths cut the lawn into: its sand borders with one whole side on the edge of a
 ##    path, just past the open place, along a stretch that is straight. No path ends in the sand, crosses it or runs under it.
 ##
 ## **A playground that already lies there** (an authored scene's, or one drawn by hand) stays where it is and a path is laid
@@ -45,6 +48,8 @@ const _MOST_CURVES := 3
 const _IN_A_GAP := 12.0
 ## How far a path's picture is worn away at its edge: the sand reaches that far in, so that it touches the gravel.
 const _WORN := 2.0
+## The way she needs between what stands in the middle and a bench at the open place's edge.
+const _HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
 ## Half a path's picture, for one running up and one running across.
 const _HALF_UP := 20.0
 const _HALF_ACROSS := 21.0
@@ -85,13 +90,16 @@ var _ways_in: Array[Entrance] = []
 var _sand_size: Vector2i
 var _sand := Rect2i()
 var _paths := ParkPaths.new()
+## What stands in the middle (`middle()`).
+var _middle := &""
 ## The ground of the gravel and the sand.
 var _taken: Array[Rect2] = []
 
 ## The park on `tiles` of `grid`, drawn from `number`, with `ways_in` (none for an open park), its paths of `style` and a
-## playground of `sand` tiles. Where a playground already lies at `lies` the paths are laid along it instead.
+## playground of `sand` tiles. Where a playground already lies at `lies` the paths are laid along it instead. `middle` is what
+## should stand in the open place, one of `ParkThings.FEET`, or nothing.
 func _init(grid: TileGrid, tiles: Rect2i, number: int, ways_in: Array[Entrance] = [], style := Style.SWINGING, sand := SAND,
-		lies := Rect2i()) -> void:
+		lies := Rect2i(), middle := &"") -> void:
 	_grid = grid
 	_tiles = tiles
 	_lawn = grid.rect_of(tiles)
@@ -107,6 +115,8 @@ func _init(grid: TileGrid, tiles: Rect2i, number: int, ways_in: Array[Entrance] 
 		_paths = ParkPaths.new()
 		_sand = lies
 		_lay(lies, 1.0)
+	if middle != &"" and _paths.place() != &"":
+		_middle = middle
 	_taken.append_array(_paths.ground())
 	if _sand.has_area():
 		_taken.append(grid.rect_of(_sand))
@@ -114,6 +124,10 @@ func _init(grid: TileGrid, tiles: Rect2i, number: int, ways_in: Array[Entrance] 
 ## The paths, none where the ground has no room for them.
 func paths() -> ParkPaths:
 	return _paths
+
+## What stands in the middle of the open place, at `ParkPaths.meets()`, by its name in `ParkThings.FEET`; empty for nothing.
+func middle() -> StringName:
+	return _middle
 
 ## The playground's sand in tiles, empty where the ground has no room for one.
 func sand() -> Rect2i:
@@ -189,6 +203,22 @@ func bench_spots() -> Array[BenchSpot]:
 							or before.y == _Before.PATH and _sand_lies_across(at, face, along)))
 	return found
 
+## Where something with the foot `foot` may stand `off` px beside `way`: along each of its straight lengths, on both sides, a place
+## every `_STEP` px that is on no gravel and no sand.
+func beside(way: ParkPaths.Way, foot: Rect2, off: float) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	var along := Vector2(way.toward()).abs()
+	var over := Vector2.ONE - along
+	for run in way.straights():
+		var room := run.size.dot(along) - foot.size.dot(along)
+		for step in floori(room / _STEP) + 1 if room >= 0.0 else 0:
+			var here := run.position.dot(along) - foot.position.dot(along) + step * _STEP
+			for at_side: float in [run.position.dot(over) - off - foot.end.dot(over), run.end.dot(over) + off - foot.position.dot(over)]:
+				var at := along * here + over * at_side
+				if is_clear(Rect2(at + foot.position, foot.size)):
+					found.append(at)
+	return found
+
 ## What a bench has before it.
 enum _Before { PATH, PLACE, SAND }
 
@@ -206,8 +236,10 @@ func _before(face: Vector2, along: Vector2, here: float, half: float) -> Array[V
 		var off := absf(here - _paths.meets().dot(along))
 		# With most of it before the place, at its shoulder where a path leaves on that side.
 		if off - half < rim.dot(along) * 0.85:
-			found.append(Vector2(_paths.meets().dot(face.abs()) - (face * rim).dot(Vector2.ONE)
-					* sqrt(1.0 - (maxf(off - half, 0.0) / rim.dot(along)) ** 2), _Before.PLACE))
+			var out := absf(face.dot(rim)) * sqrt(1.0 - (maxf(off - half, 0.0) / rim.dot(along)) ** 2)
+			if _middle != &"":
+				out = maxf(out, absf(face.dot(ParkThings.FEET[_middle].size)) * 0.5 + _HER_WAY - _BEFORE_A_BENCH)
+			found.append(Vector2(_paths.meets().dot(face.abs()) - (face.x + face.y) * out, _Before.PLACE))
 	if _sand.has_area():
 		var sand_there := _grid.rect_of(_sand)
 		if here - half >= sand_there.position.dot(along) and here + half <= sand_there.end.dot(along):
