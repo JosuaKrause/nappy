@@ -20,22 +20,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import beside  # noqa: E402, F401
 import pieces  # noqa: E402, F401  (sets where the others are found)
+import barricade  # noqa: E402
 import bench  # noqa: E402
+import collapsed  # noqa: E402
 import craters  # noqa: E402
+import house  # noqa: E402
 from pieces import C, Rendered, S, Scene, save, thing_picture  # noqa: E402
 
-THINGS = {**craters.THINGS}
+THINGS = craters.THINGS | barricade.THINGS | collapsed.THINGS
 SORTED = {"lane_crater_dry": 0.0, "lane_crater_wet": 0.0}
-for module in ("barricade", "collapsed"):
-    if (Path(__file__).resolve().parent / f"{module}.py").exists():
-        THINGS |= __import__(module).THINGS
 
 
 def shadow_picture(scene, scratch):
-    """The long shadow on the ground: every point falls half its height to the west and as far south, as the street's other shadows."""
+    """The long shadow on the ground: every point falls half its height to the west and as far south, as the street's other shadows.
+    What is in a house, from the scene's `indoors` on, throws none."""
     pressed = Scene()
-    for (_t, _c, _s, kind), (points, faces) in scene.parts.items():
-        if kind != "ground" and max(z for _x, _y, z in points) > 0.0:
+    for (thing, _c, _s, kind), (points, faces) in scene.parts.items():
+        if kind != "ground" and max(z for _x, _y, z in points) > 0.0 and thing < getattr(scene, "indoors", 1e9):
             pressed.add([(x - bench.FALL * max(z, 0), y - bench.FALL * max(z, 0) / S, 0.0) for x, y, z in points], faces, "ffffff")
     west, east, low, high = bench.bounds(pressed)
     west, low = int(west) - 3, int(low) - 3
@@ -71,6 +72,10 @@ def main():
         scene = Scene()
         build(scene)
         small, _fine, at, _north = thing_picture(scene, out / "scratch", options.samples)
+        if name in collapsed.GONE:  # over the street's wall the picture is no wider than what is gone of the front
+            beside_it = np.abs(np.arange(small.shape[1]) + 0.5 - at[0]) > collapsed.GONE[name]
+            small[: int(at[1] - collapsed.ACROSS_WALL * S) + 2, beside_it] = 0.0
+            small[:10] = 0.0  # the line of the roof's far end
         save(small, out / f"{name}.png")
         shade, foot = shadow_picture(scene, out / "scratch")
         save(shade, out / f"{name}_shadow.png")
@@ -79,6 +84,13 @@ def main():
         table[name] = {"foot": [int(v) for v in at], "shadow": [int(v) for v in foot],
                        "covers": [round(v, 1) for v in (min(xs), -max(ys) * S, max(xs), -min(ys) * S)],
                        "high": round(max(p[2] for p in points) * C, 1), "sort": SORTED.get(name, 118.0 if "_across" in name else 24.0)}  # fmt: skip
+        if name in collapsed.BITES:  # what is left of the house, over its roof
+            house.DEEPEST = 112.0
+            bite = collapsed.BITES[name]
+            first = house.broken_open(scene, bite)
+            small, over = house.broken_picture(scene, bite, first, out / "scratch", options.samples)
+            save(small, out / f"{name}_roof.png")
+            table[name]["roof"] = [int(v) for v in over]
         listed.write_text(json.dumps(table, indent=1) + "\n")
         print("made", name, small.shape, table[name], flush=True)
 

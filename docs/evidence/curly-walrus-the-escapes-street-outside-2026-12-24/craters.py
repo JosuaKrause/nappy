@@ -15,6 +15,7 @@ from pieces import blend, rock
 CONCRETE, CONCRETE_DARK, SAND, SAND_DARK = "a9a295", "8c8578", "b39670", "9a7f5d"
 EARTH, EARTH_LIGHT, EARTH_DARK, DEEP = "7d5f47", "8a6b4c", "583f31", "37292a"
 BOTTOM = "261d20"
+GRAVEL, GRAVEL_LIGHT, CLAY, CLAY_DARK = "7d7468", "948a7b", "8a5a42", "744a37"
 IRON, IRON_LIGHT, RUST = "6d5a4e", "8f7763", "8a5638"
 MUD, MUD_LIGHT, SKY = "4d4436", "6a5f4a", "93a09b"
 CABLES = ("c9702f", "3f6ea5", "2d2a2e", "c9a53a")
@@ -82,6 +83,47 @@ class Hole:
                 quad = [(*self.street.at(a, b), z) for a, b, z in (rings[j][k], rings[j][m], rings[j + 1][m], rings[j + 1][k])]
                 scene.add(quad, [(0, 1, 2, 3)], color)
 
+    def strata(self, scene):
+        """The steep side of a deep hole: the road's edge stands over it, and under it lie the layers one below the other, each a step farther in
+        and darker, down to a floor in the dark."""
+        n, chance = len(self.rim), self.chance
+        phase = [chance.uniform(0, math.tau) for _ in range(3)]
+
+        def ragged(k, j, much):
+            a = math.tau * k / n
+            return much * (math.sin(9 * a + phase[0] + 1.9 * j) + 0.7 * math.sin(17 * a + phase[1] - j) + chance.uniform(-0.6, 0.6))
+
+        # (how far down it ends, how far in its foot stands, how far in the next one begins, colors on the road and on a sidewalk, its dark)
+        layers = [(5.5, 0.0, -0.02, (ASPHALT_EDGE, "383233"), (SLAB_EDGE, SLAB_DARK), 0.0), (11.0, 0.0, 0.05, (CONCRETE, CONCRETE_DARK), (SAND_DARK, SAND), 0.18),
+                  (16.0, 0.06, 0.10, (GRAVEL, GRAVEL_LIGHT), (GRAVEL, GRAVEL_LIGHT), 0.30), (23.0, 0.11, 0.17, (SAND, SAND_DARK), (SAND, SAND_DARK), 0.44),
+                  (33.0, 0.19, 0.27, (CLAY, CLAY_DARK), (CLAY, CLAY_DARK), 0.62)]  # fmt: skip
+
+        def ring(share, low, j, rough):
+            made = []
+            for k in range(n):
+                u, v, _z = self.at(k, share + ragged(k, j, rough), 0)
+                made.append((u, v, -low + (ragged(k, j + 3, 0.45) if low else 0.0)))
+            return made
+
+        def band(top, foot, tones, dark, line, seam):
+            scene.thing(line, seam)
+            for k in range(n):
+                m = (k + 1) % n
+                pair = tones[1] if self.paved(self.rim[k][1]) else tones[0]
+                color = blend(blend(pair[0], pair[1], chance.random()), BOTTOM, dark)
+                scene.add([(*self.street.at(a, b), z) for a, b, z in (top[k], top[m], foot[m], foot[k])], [(0, 1, 2, 3)], color)
+
+        head, low = ring(0.0, 0.0, 0, 0.0), 0.0
+        for j, (down, foot_in, next_in, road, walk, dark) in enumerate(layers):
+            foot = ring(foot_in, down, j, 0.004 if j < 2 else 0.009)
+            band(head, foot, (road, walk), dark, 2.5 if j == 0 else 1.6, 1.2)
+            head, low = ring(next_in, down, j + 0.5, 0.004 if j < 1 else 0.012), down
+            band(foot, head, (road, walk), dark + 0.08, 0, 0)
+        for share, down, dark in ((0.42, 0.90, 0.72), (0.62, 0.96, 0.85), (1.0, 1.0, 0.95)):
+            foot = [(*self.at(k, min(share + ragged(k, 7, 0.02 * (share < 1)), 1.0), 0)[:2], -max(self.deep(self.down[k][1]) * down, low) + (ragged(k, 5, 0.8) if share < 1 else 0)) for k in range(n)]
+            band(head, foot, ((EARTH_DARK, DEEP), (EARTH_DARK, DEEP)), dark, 0, 0)
+            head = foot
+
     def plates(self, scene, reach, slope, gap=0.12, size=(3, 6)):
         """The ground broken up round the rim, each plate with its broken edge up over the hole."""
         chance, n, k = self.chance, len(self.rim), 0
@@ -90,7 +132,7 @@ class Hole:
             near = [self.rim[(k + i) % n] for i in range(m + 1)]
             k += m
             v0 = near[len(near) // 2][1]
-            if chance.random() < gap:
+            if chance.random() < gap or max(abs(v) for _u, v in near) > self.street.wall - 2:  # none lies along a house
                 continue
             walk, long = self.paved(v0), chance.uniform(*reach)
             out = []
@@ -238,6 +280,21 @@ def round_rim(chance, half, count=44, rough=0.10):
     return ring
 
 
+def puddle(scene, street, chance, at, half, level):
+    """Water lying in the dark at the foot of one of the holes, with the sky in it."""
+    ring = [(at[0] + u, at[1] + v) for u, v in round_rim(chance, half, 40, 0.13)]
+    ring = [(u, max(min(v, street.wall - 1), 1 - street.wall)) for u, v in ring]
+    scene.thing(1.0, 0.8)
+    scene.add([(*street.at(u, v), level) for u, v in ring], [tuple(range(len(ring)))], MUD)
+    scene.thing(0, 0)
+    for _ in range(9):
+        a, d = chance.uniform(0, math.tau), chance.uniform(0.0, 0.7)
+        x, y = street.at(at[0] + half[0] * d * math.cos(a), max(min(at[1] + half[1] * d * math.sin(a), street.wall - 9), 9 - street.wall))
+        long = chance.uniform(3, 8)
+        scene.add([(x - long, y, level + 0.1), (x, y - 1.0, level + 0.1), (x + long * 0.8, y + 0.2, level + 0.1), (x + 1, y + 1.3, level + 0.1)], [(0, 1, 2, 3)],
+                  chance.choice((MUD_LIGHT, SKY, SKY)))  # fmt: skip
+
+
 class Lane:
     """The middle of one lane, for a hole that lies in it either way the street runs."""
 
@@ -300,11 +357,11 @@ def row(scene, street, seed, shells):
     down = [(middle(v) * 0.7, v) for _u, v in rim]
 
     def deep(v):
-        return 27.0 + max((20.0 * r / 60.0 * max(1 - ((v - at) / r) ** 2, 0.0) for at, _off, r in shells), default=0.0)
+        return 40.0 + max((9.0 * r / 60.0 * max(1 - ((v - at) / r) ** 2, 0.0) for at, _off, r in shells), default=0.0)
 
     hole = Hole(street, rim, down, deep, chance)
     hole.ground(scene)
-    hole.walls(scene)
+    hole.strata(scene)
     return hole, chance, middle
 
 
@@ -325,11 +382,12 @@ def street_row(scene, runs):
             scene.thing(1.8, 1.0)
             scene.tube([a, b], 2.4, "d8d3c6", 12)
             cable(scene, chance, b, (*street.at(end * (17.0 - 5 * k) * street.long, y + 7 - 3 * k), -31.0), 2.0, CABLES[(k + (end > 0)) % 4], 0.9)
-    hole.pool(scene, 0.60, 0.86, 26)
-    hole.fallen_in(scene, 90, (1.4, 5.0))
+    for at, off, r in SHELLS[runs]:
+        puddle(scene, street, chance, (off * street.long * 0.7, at), (0.44 * r * street.long, 0.46 * r), -(40.0 + 9.0 * r / 60.0) * 0.93)
+    hole.fallen_in(scene, 46, (1.4, 4.0))
     hole.plates(scene, (15.0, 27.0), (0.25, 0.6), 0.14, (3, 7))
-    hole.stains(scene, 60, 40.0)
-    hole.thrown(scene, 1100, 34.0)
+    hole.stains(scene, 26, 32.0)
+    hole.thrown(scene, 420, 30.0, (0.7, 2.8), 0.1, 3.0)
 
 
 THINGS = {

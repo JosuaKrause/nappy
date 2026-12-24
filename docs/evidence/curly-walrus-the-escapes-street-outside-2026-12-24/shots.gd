@@ -18,7 +18,7 @@ const STAND := {
 	"lane_crater_wet": {"across-upper": Vector2(-74, -76), "up": Vector2(60, 96)},
 	"craters": {"across-upper": Vector2(-128, -76), "across-lower": Vector2(-128, 74), "up": Vector2(108, 100), "up-from-above": Vector2(-108, -100)},
 	"barricade": {"across-upper": Vector2(-80, -76), "across-lower": Vector2(-80, 74), "up": Vector2(84, 100), "up-from-above": Vector2(-96, -100)},
-	"collapsed": {"across-upper": Vector2(-150, -76), "across-lower": Vector2(-150, 74), "up": Vector2(120, -100), "up-from-above": Vector2(-120, -100)},
+	"collapsed": {"across-upper": Vector2(-146, -92), "across-lower": Vector2(-140, 74), "up": Vector2(106, 90), "up-from-above": Vector2(-112, 90)},
 }
 
 var _city: City
@@ -27,6 +27,7 @@ var _table: Dictionary
 var _pictures := OS.get_environment("PICTURES")
 var _shots := OS.get_environment("SHOTS")
 var _used: Dictionary = {}
+var _fallen_at := Vector2.INF
 
 func run(t: TestRunner) -> void:
 	var seat := Seat.new(t, func(fresh: RunState) -> void: fresh.start_run(SEED))
@@ -48,8 +49,15 @@ func run(t: TestRunner) -> void:
 
 func _take(t: TestRunner, id: String, place: String) -> void:
 	var vertical := place.begins_with("up")
-	var spot := _spot_of([ROWS[id]], vertical, id)
-	if spot == Vector2.INF:  # any street the escape shuts, then
+	var house: Building = null
+	var spot := Vector2.INF
+	if id == "collapsed":  # a red house two floors high that has the room, on any street of the escape's city
+		house = _house_to_fall(vertical)
+		if house != null:
+			spot = _fallen_at
+	else:
+		spot = _spot_of([ROWS[id]], vertical, id)
+	if id != "collapsed" and spot == Vector2.INF:  # any street the escape shuts, then
 		spot = _spot_of(SEALS, vertical, id)
 	if spot == Vector2.INF:
 		print("SHOT %s %s: no spot" % [id, place])
@@ -81,10 +89,24 @@ func _take(t: TestRunner, id: String, place: String) -> void:
 	for part: Node in t.get_tree().root.find_children("*", "Node2D", true, false):
 		if part is SpreadLook.Slice:  # a row drawn piece by piece has its pieces beside it
 			(part as Node2D).visible = false
+	for unit: Node in _city.find_children("*", "", true, false):
+		if unit is Building.RoofObject or unit is Building.StationStack:  # what stands on the roofs has no model here
+			(unit as CanvasItem).visible = false
+	for one: Building in _city._buildings:
+		one._roof_shade = ShadeArea.new()
+		one.queue_redraw()
 	for prop in _city.props():
 		prop.visible = false
 	var named := id if id.begins_with("lane") else "%s_%s" % [id, "up" if vertical else "across"]
 	var laid := _lay(named, spot if id.begins_with("lane") else _at(vertical, along, over))
+	if house != null and (_table[named] as Dictionary).has("roof"):
+		var over_roof := Sprite2D.new()
+		over_roof.centered = false
+		_show(over_roof, "%s/%s_roof.png" % [_pictures, named])
+		var from_middle: Array = _table[named]["roof"]
+		house.add_child(over_roof)
+		over_roof.global_position = spot - Vector2(from_middle[0], from_middle[1])
+		laid.append(over_roof)
 	await _pass(t, 5)
 	await _save(t, "%s-%s" % [id, place])
 	for one: Node in laid + hers:
@@ -131,6 +153,31 @@ func _tiles_beside(vertical: bool, along: float, over: float) -> Array:
 	for way: float in [-170.0, 170.0]:
 		found.append(_city.map().tile_at(_city.map().world_to_tile(_at(vertical, along, over + way))))
 	return found
+
+## A house to fall, the middle of the street before it in `_fallen_at`: above a street running across, or to the right of one running up.
+func _house_to_fall(vertical: bool) -> Building:
+	var skipped := int(OS.get_environment("AT"))
+	var map := _city.map()
+	var streets := map.lattice().streets(vertical)
+	for house: Building in _city._buildings:
+		if house.is_power_station() or house.is_a_front_yard() or posmod(house.look_variant(), 6) not in [1, 4] or house.wall_tiles() != 4:
+			continue
+		var lot := Rect2(house.global_position - Vector2(house._footprint.x * 0.5, house._footprint.y), house._footprint)
+		var at := Vector2(lot.position.x - 144.0, lot.position.y + (lot.size.y - 128.0) * 0.5) if vertical \
+				else Vector2(lot.position.x + 64.0 * 2.5, lot.end.y + 120.0)
+		var across := at.x if vertical else at.y
+		if absf(_middle_of_the_street(streets, across) - across) > 2.0 or (lot.size.y < 380.0 if vertical else lot.size.x < 316.0):
+			continue
+		var opposite := at + (Vector2(-170.0, 0.0) if vertical else Vector2(0.0, 146.0))
+		if map.street_kind_at(vertical, map.world_to_tile(at)) != GameEnums.StreetKind.ORDINARY \
+				or map.tile_at(map.world_to_tile(opposite)) != GameEnums.TileType.BUILDING:
+			continue
+		if skipped > 0:
+			skipped -= 1
+			continue
+		_fallen_at = at
+		return house
+	return null
 
 func _middle_of_the_street(streets: StreetSection, across: float) -> float:
 	var best := INF

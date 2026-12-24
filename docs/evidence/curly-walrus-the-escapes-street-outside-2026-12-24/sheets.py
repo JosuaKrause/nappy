@@ -21,15 +21,14 @@ SHEETS = {
     "craters-shut-the-street-up": (("craters-up", "craters-up-from-above"), WHOLE),
     "crater-in-one-lane": (("lane_crater_dry-up", "lane_crater_wet-up"), (240, 60, 880, 480)),
     "barricade-street-across": (("barricade-across-upper", "barricade-across-lower"), WHOLE),
-    "barricade-street-up": (("barricade-up", "barricade-up-from-above"), WHOLE),
-    "collapsed-house-street-across": (("collapsed-across-upper", "collapsed-across-lower"), WHOLE),
-    "collapsed-house-street-up": (("collapsed-up", "collapsed-up-from-above"), WHOLE),
+    "barricade-street-up": (("barricade-up", "barricade-up-from-above"), (160, 60, 1120, 620)),
+    "collapsed-house-street-across": (("collapsed-across-upper", "collapsed-across-lower"), (260, 0, 1280, 720)),
+    "collapsed-house-street-up": (("collapsed-up", "collapsed-up-from-above"), (60, 0, 1280, 720)),
 }
 CLOSE = {
-    "crater-in-one-lane-close": ("lane_crater_dry-up", (400, 150, 700, 380)), "craters-close-street-up": ("craters-up", (140, 0, 760, 380)),
-    "craters-close-street-across": ("craters-across-lower", (560, 0, 1120, 440)),
-    "barricade-close-street-up": ("barricade-up", (140, 60, 760, 420)), "barricade-close-street-across": ("barricade-across-upper", (560, 180, 1000, 720)),
-    "collapsed-house-close-street-across": ("collapsed-across-upper", (560, 0, 1120, 460)), "collapsed-house-close-street-up": ("collapsed-up", (420, 0, 1060, 400)),
+    "crater-in-one-lane-close": ("lane_crater_dry-up", (400, 150, 700, 380)), "craters-close-street-up": ("craters-up", (140, 0, 760, 340)),
+    "barricade-close-street-up": ("barricade-up", (140, 40, 760, 380)), "barricade-close-street-across": ("barricade-across-upper", (560, 140, 1000, 720)),
+    "collapsed-house-close-street-across": ("collapsed-across-upper", (560, 0, 1240, 460)),
 }  # fmt: skip
 
 
