@@ -1080,6 +1080,9 @@ func where_its_officer_may_get_out(row: EventDef, i: int, count: int) -> PackedV
 	if _def.body().is_a_vehicle():
 		return _places_round_its_body(his_reach, i, count)
 	var along := (float(i) - float(count - 1) * 0.5) * OFFICER_SPACING
+	if _def.drives_at_its_real_size():
+		var before := VehicleDoor.of(_def.look().picture(), _heading).stands_at(his_reach, i, count)
+		along = before.x * _def.vehicle_ground().half_extents(_heading).x * 2.0 / _def.vehicle_ground().on_the_ground().x
 	return PackedVector2Array([_door_at(his_reach, 1.0, along), _door_at(his_reach, -1.0, along),
 			global_position])
 
@@ -1122,7 +1125,9 @@ func _side_she_is_on() -> Vector2:
 ## Where a man whose body reaches `his_reach` round his feet gets out beside the body's flank,
 ## `along` px from its middle along its length — `side` 1 for her side, -1 for the other.
 func _door_at(his_reach: float, side: float, along: float) -> Vector2:
-	var reach := _def.ground_shape().rounding_radius() + his_reach + 1.0
+	var side_of_it := _def.vehicle_ground().half_extents(_heading).y if _def.vehicle_ground() != null \
+			else _def.ground_shape().rounding_radius()
+	var reach := side_of_it + his_reach + 1.0
 	return global_position + _side_she_is_on() * side * reach + _heading * along
 
 # ------------------------------------------------------------------- the stop ---
@@ -1808,6 +1813,10 @@ func field_shape() -> GroundShape:
 func ground_shape() -> GroundShape:
 	return _def.ground_shape()
 
+## The ground it covers at every heading, a car that drives (`EventDef.vehicle_ground()`); null for every other row.
+func vehicle_ground() -> VehicleFootprint:
+	return _def.vehicle_ground()
+
 ## The ground its body shadow covers with its node at `origin` (`EventLook.shadow_outlines()`), none
 ## before its look is built: what the debug view's shadow layer traces (`DebugLayers`).
 func shadow_outlines(origin: Vector2) -> Array[PackedVector2Array]:
@@ -2473,6 +2482,10 @@ class Figure:
 	## (`EventBody.turn_to()`); nothing before its body is down.
 	func turn_its_body_to(angle: float) -> void:
 		_of._body.turn_to(angle)
+
+	## Its body lies on `ground` heading along `heading` (`EventBody.lie_on()`); nothing before its body is down.
+	func lay_its_body_on(ground: VehicleFootprint, heading: Vector2) -> void:
+		_of._body.lie_on(ground, heading)
 
 	## Its step was taken back: it faces `heading`, has covered `travelled` px of its way and its
 	## stride is at `gait_phase` again, and it stood still this tick.

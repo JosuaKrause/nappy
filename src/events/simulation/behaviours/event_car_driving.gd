@@ -142,7 +142,7 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, cours
 	_investigation = investigation
 	_move = move
 	_lights = lights
-	_touch = VehicleTouch.new(VehicleFootprint.drawn_at(row.ground_shape())) if row.ground_shape() != null else null
+	_touch = VehicleTouch.new(row.vehicle_ground()) if row.vehicle_ground() != null else null
 
 ## **Stands it for her while she is in its lane within `within` px ahead**: a car that stood for its
 ## men (`EventInvestigation`), which pulls away only once she is out of its way. `within` is the
@@ -278,7 +278,7 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	var along := at.y if vertical else at.x
 	var crossing := _map.lattice().cross_streets(vertical)
 	# From the nose to the near edge of the box this car comes to: the crossing street's whole corridor, its zebras included.
-	var to_the_box := GiveWay.distance_to_box(crossing, along, direction, _row.ground_shape().reach())
+	var to_the_box := GiveWay.distance_to_box(crossing, along, direction, _row.vehicle_ground().half_length(vertical))
 	if to_the_box < 0.0 or to_the_box > Tuning.CAR_JUNCTION_SIGHT:
 		return room
 	var box := GiveWay.junction_at(GiveWay.box_index(crossing, along, direction),
@@ -344,6 +344,9 @@ func short_of_its_stop(seconds: float, left: float) -> float:
 ## (`Figure.turn_its_body_to()`, which turns nothing before the body is down). A capsule turns; a
 ## point would not need to.
 func turn_the_body() -> void:
+	if _row.drives_at_its_real_size():
+		_figure.lay_its_body_on(_row.vehicle_ground(), _figure.solid_axis())
+		return
 	if _row.ground_shape() == null or _row.ground_shape().spine_half_length() <= 0.0:
 		return
 	_figure.turn_its_body_to(_figure.solid_axis().angle() - PI * 0.5)
@@ -387,11 +390,13 @@ func drives_its_route() -> bool:
 func _in_front(at: Vector2, heading: Vector2, centre: Vector2, radius: float,
 		seconds: float) -> bool:
 	var local := (centre - at).rotated(-heading.angle())
-	var nose := _row.ground_shape().spine_half_length()
-	var rounding := _row.ground_shape().rounding_radius()
+	var ground := _row.vehicle_ground()
+	var nose := ground.core_extents(heading).x
+	var rounding := ground.half_extents(heading).y
+	var past := ground.half_extents(heading).x
 	if local.x <= nose or absf(local.y) > rounding + radius:
 		return false
-	return local.x <= nose + rounding + radius + _course.speed() * seconds
+	return local.x <= past + radius + _course.speed() * seconds
 
 ## Whether her body or her pram, with her at `her`, is in front of a car at `at` facing `heading`
 ## within `seconds` of its travel past the touch, **with her on the carriageway** — the crowd car's

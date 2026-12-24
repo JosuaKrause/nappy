@@ -23,7 +23,7 @@ const MOST_A_SECOND := 3
 const SMALL_SHARE := 0.25 * 341.0 * 256.0 / (1024.0 * 768.0)
 
 func run(t: TestRunner) -> void:
-	_test_the_police_cars_bar_goes_from_the_tip_outward_in_two_runs(t)
+	_test_the_police_cars_bar_goes_from_the_tip_outward(t)
 	_test_the_police_cars_bar_fades_until_a_lamp_comes_on_again(t)
 	_test_the_fire_engines_go_white_and_then_red(t)
 	_test_two_that_take_turns_never_shine_together(t)
@@ -72,15 +72,15 @@ func _came_on(lamps: VehicleLamps, among: Array[StringName], from: float, second
 		were = shining
 	return came_on
 
-## In each run the tip, its two neighbors, the two ends, the second run half a round behind the first, so that one
-## comes on every half turn; the ends blue in one run and white in the other, the neighbors white and red.
-func _test_the_police_cars_bar_goes_from_the_tip_outward_in_two_runs(t: TestRunner) -> void:
+## The tip, its two neighbors, the two ends; the ends blue in one round and white in the next, the neighbors white
+## and then red.
+func _test_the_police_cars_bar_goes_from_the_tip_outward(t: TestRunner) -> void:
 	var lamps := VehicleLamps.of(EventDef.Look.POLICE_CAR)
 	var bar := _named(lamps, func(lamp: StringName) -> bool: return lamp.begins_with("bar_"))
-	var expected: Array[StringName] = [&"bar_3_red", &"bar_1_white", &"bar_2_white", &"bar_5_white", &"bar_4_white",
-			&"bar_3_red", &"bar_1_blue", &"bar_2_red", &"bar_5_blue", &"bar_4_red"]
-	var came_on := _came_on(lamps, bar, 1.0, 0.5)
-	t.check(came_on == expected, "half a second of the bar lights %s (%s)" % [expected, came_on])
+	var expected: Array[StringName] = [&"bar_3_red", &"bar_2_white", &"bar_4_white", &"bar_1_blue", &"bar_5_blue",
+			&"bar_3_red", &"bar_2_red", &"bar_4_red", &"bar_1_white", &"bar_5_white"]
+	var came_on := _came_on(lamps, bar, 1.0, 1.0)
+	t.check(came_on == expected, "a second of the bar lights %s (%s)" % [expected, came_on])
 
 ## The place of the lamp `named`: the police car's bar has one lamp in a place, whatever color it shows.
 func _place(named: StringName) -> String:
@@ -119,7 +119,7 @@ func _test_the_police_cars_bar_fades_until_a_lamp_comes_on_again(t: TestRunner) 
 				lit += 1 if _at_place(shining, "bar_%d" % other).x > 0.0 else 0
 			fewest = mini(fewest, lit)
 			was = now
-		t.check(wrong == 0 and comings >= 6, "lamp %d of the bar fades out before it comes on again (%d wrong of %d)"
+		t.check(wrong == 0 and comings == 4, "lamp %d of the bar fades out before it comes on again (%d wrong of %d)"
 				% [number, wrong, comings])
 	t.check(fewest >= 4, "and at least four of the five shine at every moment (%d)" % fewest)
 

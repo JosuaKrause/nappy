@@ -220,6 +220,18 @@ func unpin() -> void:
 	if _obstruction:
 		_obstruction.position = Vector2.ZERO
 
+## Its body lies on `ground` as that is seen heading along `heading`: a rectangle as long and as wide as the vehicle is
+## at that heading; nothing before it is down.
+func lie_on(ground: VehicleFootprint, heading: Vector2) -> void:
+	if _obstruction == null:
+		return
+	for child in _obstruction.get_children():
+		var collision := child as CollisionShape2D
+		var box := collision.shape as RectangleShape2D if collision else null
+		if box:
+			box.size = ground.half_extents(heading) * 2.0
+			collision.rotation = heading.angle()
+
 ## Its body's shapes are turned to `angle`, in radians, as a car's spine follows its heading;
 ## nothing before it is down.
 func turn_to(angle: float) -> void:

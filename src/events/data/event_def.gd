@@ -2319,6 +2319,14 @@ func is_ambient() -> bool:
 func drives() -> bool:
 	return _vehicle != null
 
+## **The ground the car that drives covers at every heading** (`VehicleSpec.ground()`); null for every other row.
+func vehicle_ground() -> VehicleFootprint:
+	return _vehicle.ground(ground_shape()) if _vehicle != null and ground_shape() != null else null
+
+## Whether that ground is its model's own (`VehicleSpec.has_its_real_size()`).
+func drives_at_its_real_size() -> bool:
+	return _vehicle != null and _vehicle.has_its_real_size()
+
 ## Whether it is a car on a call, given whether it `stands_for_her` with its men out
 ## (`VehicleSpec.answers_a_call()`).
 func answers_a_call(stands_for_her: bool) -> bool:

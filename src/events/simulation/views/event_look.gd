@@ -773,6 +773,8 @@ func _ground_line() -> float:
 ## The southern reach of its body, a capsule laid along `EventInstance.solid_axis()`: its spine's
 ## half length times `|axis.y|` plus its rounding.
 func _south_reach() -> float:
+	if event.vehicle_ground() != null:
+		return event.vehicle_ground().southern_reach(event.solid_axis())
 	var shape := event.ground_shape()
 	return shape.spine_half_length() * absf(event.solid_axis().y) + shape.rounding_radius()
 

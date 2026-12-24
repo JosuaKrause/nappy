@@ -47,18 +47,13 @@ const _SIZES: Dictionary[StringName, Vector3] = {
 	&"repair_van_cones": Vector3(191.8, 8.0, 16.4),
 	&"backing_truck": Vector3(176.0, 56.0, 82.2),
 	&"fire_truck": Vector3(185.0, 56.0, 0.0),
-	&"police_car": Vector3(85.5, 41.8, 0.0),
+	# Its one measured height has the lamps on its roof in it.
+	&"police_car": Vector3(85.5, 41.8, 39.9),
 	# A wreck covers what a car does, and stands as high.
 	&"burnt_out_car_shut": Vector3(88.5, 46.4, 34.6),
 	&"burnt_out_car_hood": Vector3(88.5, 46.4, 34.6),
 	&"burnt_out_car_trunk": Vector3(88.5, 46.4, 34.6),
 	&"burnt_out_car_rusted": Vector3(88.5, 46.4, 34.6),
-}
-
-## The box a vehicle whose pictures are not at its real size yet is in her view by, long and high as seen: the police car's
-## body without the roof the picture shows over it.
-const _DRAWN_SMALLER: Dictionary[StringName, Vector2] = {
-	&"police_car": Vector2(46.0, 26.0),
 }
 
 static var _made := _make_all()
@@ -108,8 +103,7 @@ func high_as_seen() -> float:
 ## The box the vehicle named `vehicle` is in her view by, seen from the side: its length, and its body no higher than its
 ## roof is seen over the ground, the roof itself left out.
 static func seen_from_the_side(vehicle: StringName) -> Vector2:
-	var small: Vector2 = _DRAWN_SMALLER.get(vehicle, Vector2.ZERO)
-	return small if small != Vector2.ZERO else Vector2(of(vehicle).on_the_ground().x, of(vehicle).high_as_seen())
+	return Vector2(of(vehicle).on_the_ground().x, of(vehicle).high_as_seen())
 
 ## How much of a height the cars' camera shows, looking down at the slant that shows `Tuning.PICTURES_UP_THE_SCREEN` of
 ## the ground running up the screen.
