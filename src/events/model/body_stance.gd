@@ -218,10 +218,6 @@ func filling_picture() -> SidewalkFilling.Picture:
 		return null
 	return SidewalkFilling.of(_row.body().fills_as()).at(sidewalk_place(), _facing)
 
-## Whether the ground of what stands on it lies along a street running up the screen (`BodySpec.shape_on()`).
-func runs_up() -> bool:
-	return not _side_on
-
 ## **The rectangle a parked vehicle, or what fills its sidewalk, keeps her off**, the strip hidden behind it included; no area for any other body.
 func parked_ground() -> Rect2:
 	if not _row.body().stands_on_its_ground():

@@ -12,7 +12,7 @@ extends RefCounted
 ## the lane there, so that whoever of the crowd comes past has the one along the curb.
 ##
 ## The people and the steam go by one clock, the scene's own: the argument and what those looking on do take 9.8
-## seconds, the steam 8.4.
+## seconds, the steam 2.4.
 ##
 ## Data, with no scene: the pictures are named and never loaded.
 
@@ -23,9 +23,9 @@ const _FOLDER := "illustrated/car-crash/"
 const STEP := 0.05
 ## How much of the ground somebody stands on, in px from the middle of his feet.
 const _A_STANCE := 8.0
-## The pictures of the steam's loop, and for how many steps each shows: a puff rises 31 px in a loop, 3.6 px a second.
+## The pictures of the steam's loop, and for how many steps each shows: a puff rises 31 px in a loop, 13 px a second.
 const _STEAM := 24
-const _A_PUFF_HOLDS := 7
+const _A_PUFF_HOLDS := 2
 ## Where the feet are on the canvas of everybody's pictures, and on the one of their shadows.
 const _FEET := Vector2(20.0, 39.0)
 const _FEET_OF_THE_SHADOW := Vector2(35.0, 4.0)

@@ -1041,6 +1041,7 @@ const VEHICLE_PAGES: Array[StringName] = [
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van", &"vehicle_backing_truck",
 	&"vehicle_burnt_out_cars", &"vehicle_police_car", SidewalkFilling.PAGE, SiteCrew.PAGE,
 	CarCrash.PAGE,
+	SidewalkPeople.PAGE,
 ]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
@@ -1107,6 +1108,8 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 	var filling := SidewalkFilling.drawn_as(look)
 	if filling != null:
 		_collect(sources, filling.pictures())
+		for one in filling.people():
+			_collect(sources, one.pictures())
 	match look:
 		EventDef.Look.CAT:
 			_collect_views(sources, [CAT_CROUCHED_BY_VIEW, CAT_RUNNING_BY_VIEW,
@@ -1189,10 +1192,6 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 					BURST_MAIN_VERTICAL_B])
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_collect(sources, [COLLAPSED_FRONTAGE])
-		EventDef.Look.ROADWORKS:
-			for runs_up: bool in [false, true]:
-				for worker in SiteCrew.at(runs_up):
-					_collect(sources, worker.pictures())
 		EventDef.Look.WORKS_FENCE:
 			_collect(sources, [WORKS_FENCE, WORKS_FENCE_VERTICAL])
 		EventDef.Look.FOOD_CART:

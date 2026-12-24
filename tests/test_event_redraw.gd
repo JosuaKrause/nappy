@@ -473,7 +473,10 @@ func _test_the_flock_and_the_drawn_flames_are_never_gated(t: TestRunner) -> void
 	firefight.free()
 
 	var stall := FakeEvent.new()
-	t.check(not _never_settles(stall.look_for(Shipped.rows().by_id("market_stall"))),
+	var stall_look := stall.look_for(Shipped.rows().by_id("market_stall"))
+	# The event tells its look how it stands as it is set up: who is at the stall goes by the sidewalk it is on.
+	stall_look.stand_as(BodyStance.of(WorldMap.open_ground(), Shipped.rows().by_id("market_stall"), Vector2.ZERO, Vector2.RIGHT))
+	t.check(not _never_settles(stall_look),
 			"and a market stall is gated like any other scenery")
 	stall.free()
 
