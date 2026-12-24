@@ -11,7 +11,7 @@ const FakeShot := preload("res://tests/fake_opening_shot.gd")
 
 func run(t: TestRunner) -> void:
 	await _test_the_layer_shows_its_clock_announces_black_once_and_frees_itself_when_done(t)
-	await _test_the_layer_ends_on_the_normal_picture_when_the_shot_ends(t)
+	await _test_the_layer_ends_on_the_normal_picture_when_the_shot_is_cut(t)
 
 func _cover(fade: MorningFade) -> ColorRect:
 	return fade.get_node("Cover") as ColorRect
@@ -36,9 +36,9 @@ func _test_the_layer_shows_its_clock_announces_black_once_and_frees_itself_when_
 			"both phases' covers were shown")
 	t.check(not is_instance_valid(fade), "the layer frees itself when its clock is done")
 
-## **A shot that ends lands the layer on the normal picture in the same call**, the clock told to
+## **A shot that is cut short lands the layer on the normal picture in the same call**, the clock told to
 ## skip and the cover clear before the next frame, and the layer is freed with that frame.
-func _test_the_layer_ends_on_the_normal_picture_when_the_shot_ends(t: TestRunner) -> void:
+func _test_the_layer_ends_on_the_normal_picture_when_the_shot_is_cut(t: TestRunner) -> void:
 	var clock := FakeClock.new(1, 1000000)
 	var fade := MorningFade.new(clock)
 	t.add_child(fade)
@@ -50,9 +50,9 @@ func _test_the_layer_ends_on_the_normal_picture_when_the_shot_ends(t: TestRunner
 		await t.get_tree().process_frame
 	t.check(clock.phase() == MorningFadeClock.Phase.IN and _cover(fade).color.a > 0.0,
 			"the fade is in its rise with a cover over the view")
-	shot.end()
+	shot.cut()
 	t.check(clock.skips() == 1 and _cover(fade).color.a == 0.0,
-			"the shot's end skips the clock and clears the cover in the same call")
+			"the cut skips the clock and clears the cover in the same call")
 	await t.get_tree().process_frame
 	t.check(not is_instance_valid(fade), "and the layer is freed")
 	shot.free()

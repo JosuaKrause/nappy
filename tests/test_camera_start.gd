@@ -125,8 +125,8 @@ func _test_a_boot_camera_stands_where_she_appears_before_she_exists(t: TestRunne
 	t.check(not city.scenery_ground.keys_in(her_view).is_empty() and unprepared.is_empty(),
 			"the ground her view shows is prepared when the shot is skipped (%d chunks left)"
 			% unprepared.size())
-	# A skip puts her where her door does, her view centred on her with no look-ahead ahead of her.
-	t.check(player.global_position.distance_to(city.map().stepping_out_position()) < 3.0
+	# A skip puts her where play begins, her view centred on her with no look-ahead ahead of her.
+	t.check(player.global_position.distance_to(city.map().doorstep_world_position()) < 3.0
 			and Stroller.view_centre_of(player).distance_to(player.global_position) < 3.0,
 			"and once the shot is skipped the view is centred on where she appears (%s, her view %s)"
 			% [player.global_position, Stroller.view_centre_of(player)])

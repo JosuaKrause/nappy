@@ -7,6 +7,8 @@ extends RefCounted
 
 const PICTURES := "res://art/illustrated/park-benches"
 const SHADOWS := "res://art/illustrated/long-shadows"
+## The ways who sits faces in this family's pictures; to the south they are `ParkPersonLook`'s.
+const SIDES: Array[StringName] = [ParkPersonLook.EAST, ParkPersonLook.WEST, ParkPersonLook.NORTH]
 
 func run(t: TestRunner) -> void:
 	var named := _everything_named()
@@ -27,7 +29,7 @@ func _everything_named() -> Dictionary[StringName, bool]:
 		named[ParkKit.shadow(way, &"")] = true
 		for pose in _poses():
 			named[ParkKit.shadow(way, pose)] = true
-	for way in ParkKit.SIDES:
+	for way in SIDES:
 		named[ParkKit.before_the_sitter(way)] = true
 		for who in ParkPersonLook.GROWN_UPS:
 			for look: StringName in [ParkPersonClock.AHEAD, ParkPersonClock.EYES_SHUT, ParkPersonClock.TURNED[0],
@@ -64,7 +66,7 @@ func _test_the_places_are_the_ones_the_render_wrote(t: TestRunner) -> void:
 		if points[key] != _pair(of_group.get("ground", [])):
 			unlike.append(key)
 	var heads: Dictionary = written.get("heads", {})
-	for way in ParkKit.SIDES:
+	for way in SIDES:
 		for pose in _poses():
 			if ParkKit.head_at(way, pose) != _pair(heads.get("sitter_%s_%s" % [way, pose], [])):
 				unlike.append("%s %s" % [way, pose])
