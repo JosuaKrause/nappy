@@ -1,6 +1,6 @@
 # dotted-marmot — Every model has a work item of its own, which carries the player's words and is read before work goes on · 2026-12-24 · not from an entry
 
-The player's words of 2026-12-15 on the car crash ("weirdly thin arms", inbox #2350 in woolly-elk) stood in the playtest and in one builder's brief, and not in the queue's item on the crash. The crash was modelled again nine days later without them and shown to the player, who said (all inbox #2788):
+The player's words of 2026-12-15 on the car crash ("weirdly thin arms", inbox #2350 in woolly-elk) stood in the playtest and in one builder's brief, and not in the queue's item on the crash. The crash was modelled again nine days later without them and shown to the player, who said (all inbox #2788 in olive-lemur):
 
 - "No my earlier feedback was that the arms were too thin. You didn't record that at all?"
 - "What's the point of recording feedback if it is not looked at? It needs to be written to a place where it will actually be read"
@@ -13,7 +13,7 @@ The last answered the assistant's proposal of one page in the repository for eac
 - The check: `tools/ci_model_items.py`, in CI's gates job, fails a pull request that deletes an item with the section `## What the player said of it` unless every sentence quoted there stands within quotation marks and with its citation in a bullet or table row of a record it adds or changes, which says something beside it, or in such a section of an item it adds or changes; a `Dropped:` line of the description accounts for an item as in a queue update. An item without the section owes it nothing.
 - The rules, in playtest-feedback, inbox, orchestrating, pr-review, committing, board, illustrated-png, events and CLAUDE.md.
 
-**An earlier rule narrowed, not lifted.** "don't keep stacking more work on existing items -- you have enough tools to control exactly the work order" (inbox #1387 in mossy-bunny) stands beside "each item should carry its feedback" (inbox #2788). Read as: the first is about more work put into another entry, the second about words on the work the item already is. So feedback on a model with an open item goes into that item, and everything else stays an entry of its own.
+**An earlier rule narrowed, not lifted.** "don't keep stacking more work on existing items -- you have enough tools to control exactly the work order" (inbox #1387 in mossy-bunny) stands beside "each item should carry its feedback" (inbox #2788 in olive-lemur). Read as: the first is about more work put into another entry, the second about words on the work the item already is. So feedback on a model with an open item goes into that item, and everything else stays an entry of its own.
 
 **A reading replaced.** illustrated-png had a model stand beside today's picture on the gathering pull request and reach the game after the player's yes, both the filer's reading of inbox #2209 in woolly-raven. The player's later words are "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in spry-marten) and "why do you keep adding small things?" (inbox #2752 in calm-gecko), read as: a new picture never stands beside an old version; and "So for now put everything in without waiting for my feedback" (inbox #2785 in velvet-sparrow).
 

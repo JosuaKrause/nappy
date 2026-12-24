@@ -6,7 +6,7 @@ says to follow this file; `tools/agent-setup.sh` prints the spawn prompt that na
 the brief and this file differ, the brief's task-specific line wins and says so.
 
 **Read first, in order:** each work item on the brief's `Items:` line, whole, its section
-`## What the player said of it` above all, since every sentence there is one the work has to meet (inbox #2788); the entry's folder under `docs/todo/` (its `README.md` and every item
+`## What the player said of it` above all, since every sentence there is one the work has to meet (inbox #2788 in olive-lemur); the entry's folder under `docs/todo/` (its `README.md` and every item
 file); the playtest files it cites under `docs/playtests/` (the player's own words — these win over
 the entry's paraphrase); the records the brief names under `docs/decisions/` (`tools/decisions.sh
 <noun>` finds more); then the source files. `CLAUDE.md` is already in your context. **Before your
