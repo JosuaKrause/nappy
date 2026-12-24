@@ -11,7 +11,7 @@ extends Node
 ##
 ## The city is `DAY_START_SEED` (2 when unset), the day `DAY_START_DAY` (1), and the frames kept run from
 ## `DAY_START_BEFORE` seconds (2) before play begins to `DAY_START_AFTER` seconds (4) after. With
-## `DAY_START_PICTURES` a folder, every kept picture is saved there too: then add `--fixed-fps 60
+## `DAY_START_PICTURES` a folder, every picture near her door is saved there too, numbered as the rows are: then add `--fixed-fps 60
 ## --disable-vsync`, and read no time from that run. `DAY_START_RECORD=1`
 ## keeps the per-system frame record (`FrameRecorder`) too. A time is read against a second run and the
 ## machine's load (`tools/machine-quiet.py`).
@@ -36,6 +36,7 @@ var _physics_usec := 0
 var _physics_began := 0
 var _pre_draw := 0
 var _shown_at := -1.0
+var _her_door := Vector2.ZERO
 var _pictures := OS.get_environment("DAY_START_PICTURES")
 
 func _ready() -> void:
@@ -72,6 +73,7 @@ func _play() -> void:
 	for _settle in 60:
 		await get_tree().process_frame
 	_player = _main.find_children("*", "Stroller", true, false)[0] as Stroller
+	_her_door = _player.global_position
 	RenderingServer.frame_pre_draw.connect(func() -> void: _pre_draw = Time.get_ticks_usec())
 	RenderingServer.frame_post_draw.connect(_on_drawn)
 	_title.start_requested.emit(ControlsMode.Mode.TAP, true, ControlsMode.Side.LEFT)
@@ -110,6 +112,11 @@ func _on_drawn() -> void:
 	_rows.append(row)
 	var seconds: float = row["seconds"]
 	if _pictures != "":
+		# Each picture is a sixtieth of a second of the game, however long it took to save.
+		seconds = _rows.size() / 60.0
+		row["seconds"] = seconds
+	var near_her_door := camera != null and camera.get_screen_center_position().distance_to(_her_door) < 700.0
+	if _pictures != "" and near_her_door and not _title.visible:
 		get_viewport().get_texture().get_image().save_jpg("%s/frame-%05d.jpg" % [_pictures, _rows.size()], 0.92)
 	if _shown_at < 0.0 and _player.is_in_group("player"):
 		_shown_at = seconds

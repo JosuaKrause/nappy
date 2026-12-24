@@ -703,9 +703,9 @@ src/
 	                      the tunnel or the bridge, leads her on by herself into the tunnel's
 	                      opening or across the deck and says when she is in; `main` freezes the
 	                      world for it and raises the ending after
-	door_step_out.gd      the first steps of day 1 and day 2: she appears below her door facing
-	                      south, the game leads her straight down onto the sidewalk and turns her
-	                      to the route's way, then gives her back; `main` starts it as play begins
+	door_step_out.gd      the game walking her out of her door at a day's start: she waits inside, comes out
+	                      with her view at rest where play begins, turns on days 1 and 2 to the
+	                      route's way, and is given back; a rig's day 1 or 2 starts it before the door
 	loss_cause.gd         what ended a hard-fail or crying day: pure rules over plain values, no
 	                      nodes and no globals; `DayDirector` reads the world and hands them in
 	loss_hold.gd          the beat a lost day holds before its summary: the world stops on a flash,
@@ -718,11 +718,11 @@ src/
 	loss_focus.gd         what the beat takes down (every halo, caret and her exclamation mark)
 	                      and keeps (the cause's white rim), put back when it ends
 	loss_cause_copy.gd    the cause's own picture, drawn in colour over the grey
-	door_opening.gd       her door opening at a day's start and shutting a picture after she
-	                      steps out: the one sequence every day's start runs (`main`; the shot ends in it)
+	door_opening.gd       her door opening at a day's start, her walk out of it set off, and the door shutting a picture
+	                      after she is through: the one sequence every day's start runs (`main`; the shot ends in it)
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, a rest there, then back
-	                      along the tutorial route at one speed to her own view at her door, which opens for her to step
-	                      out (`door_opening.gd`); a tap skips to that; `main` runs it from the title
+	                      along the tutorial route at one speed to her own view at her door, which opens for her to come
+	                      out (`door_opening.gd`); a tap cuts to that; `main` runs it from the title
 	morning_fade.gd       the morning fade from the title to the park: a cover over the whole screen
 	                      that goes black over the title, then comes up through morning colours;
 	                      `main` puts the shot up under its black; a skip lands on the normal picture
@@ -966,6 +966,8 @@ src/
 	screen_crowd_view.gd  the crowd's `CrowdView` answered from the viewport: drawn box, camera square
 	controls_mode.gd      which aiming origin a press is measured from
 	touch_input.gd        whether this device has a touchscreen, answered once, `--touch` handed in
+	soft_arrival.gd       the HUD, the pause button and the readout standing unseen until a day begins, drawn
+	                      all the same, and coming in softly after it has
 	screen_orientation.gd the one rotation applied when the window is portrait
 	quit_option.gd        whether the game can quit itself, answered once
 	return_window.gd      the half second of ignored input after the game gets focus back, and the
