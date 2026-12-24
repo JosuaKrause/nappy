@@ -505,22 +505,22 @@ func _test_a_car_stops_for_who_is_on_foot(t: TestRunner) -> void:
 		free_crowd(crowd)
 
 func _test_a_car_that_turns_stops_for_who_is_on_foot(t: TestRunner) -> void:
-	# The ways out straight on and to the left are shut, so a car that comes from the north turns right: over the western arm, whose
-	# crosswalk the ones who walk up the screen are on.
-	for arm: Vector3i in [Vector3i(SIDE, STREET, 1), Vector3i(SIDE, STREET, 0)]:
+	# The ways out straight on and to the right are shut, so a car that comes from the north turns left: into the further lane of
+	# the eastern arm, whose crosswalk the ones who walk up the screen are on.
+	for arm: Vector3i in [Vector3i(SIDE, STREET, 1), Vector3i(SIDE - 1, STREET, 0)]:
 		_map.hold_segment(arm, HeldStreets.Why.SEAL)
-	for before in range(30, 260, 15):
+	for before in range(30, 200, 6):
 		var crowd := _side_crowd(t)
 		var up := _curbs.ground(true)
-		var at := Vector2(up.line(SIDE, 0, 1), up.distance_to_the_curb(STREET, 0.0, 1.0) - before)
-		var walker: CrowdAgent = crowd.add_recipe_actor("up", CrowdAgent.Kind.WALKER, at, Vector2.DOWN, PACE, 1).actor
+		var at := Vector2(up.line(SIDE, 1, 0), up.distance_to_the_curb(STREET, 0.0, 1.0) - before)
+		var walker: CrowdAgent = crowd.add_recipe_actor("up", CrowdAgent.Kind.WALKER, at, Vector2.DOWN, Tuning.PEDESTRIAN_SPEED.x, 1).actor
 		var car := _side_car(crowd, 230.0)
 		var has_turned := false
 		for tick in 300:
 			crowd.step(STEP)
 			has_turned = has_turned or car.is_turning()
 			t.check(not _is_under(walker, car), "a car that turns drives through nobody")
-		t.check(has_turned and car.position.x < _side_curb(), "and gets round once he is over (%s)" % car.position.round())
+		t.check(has_turned and car.position.x > _side_curb() + _ground.road_px(), "and gets round once he is over (%s)" % car.position.round())
 		t.check(walker.position.y > up.distance_to_the_curb(STREET, 0.0, 1.0) + up.road_px(), "and he is over")
 		free_crowd(crowd)
 	_map.clear_day_holds()
