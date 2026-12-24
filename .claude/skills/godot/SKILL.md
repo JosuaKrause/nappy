@@ -212,6 +212,14 @@ paused `Camera2D` that never arrives are `references/rare-traps.md`, "Pausing".
 
 ## Physics and drawing
 
+**A `_process()` delta can be below zero.** Raising `Engine.physics_ticks_per_second` in mid run
+while few ticks may run in a frame (`Engine.max_physics_steps_per_frame`), as
+`PhysicsTicks.pass_ticks_faster()` does in a suite, takes the ticks the engine will not run off the
+next frame's delta, `Engine.time_scale` times over; a slow frame alone does not. `fmod()` and `%`
+keep the sign, so a clock that picks a picture by them takes no negative delta (`maxf(delta, 0.0)`),
+or uses `fposmod()` and `posmod()`. `_physics_process()`'s delta is the tick's own length and is not
+affected.
+
 **`move_and_slide()` owns `velocity`, so do not put anything else in it.** Folding a deflection into
 `velocity` before the slide means `is_idle()` and `run_excess_ratio()` — the only two questions the
 baby asks the rig — start answering for the crowd rather than for the player. Restoring `velocity`
