@@ -786,7 +786,8 @@ func _test_her_view_leads_no_further_while_the_game_leads_her(t: TestRunner) -> 
 	rig.release()
 	rig.free()
 
-## **Steered at a wall she does not get on, and her view leads her no further for it.**
+## **Steered at a wall she does not get on, and her view leads her no further for it**; nor is she drawn off her place by
+## the steps she takes against it.
 func _test_her_view_leads_no_further_while_a_wall_stops_her(t: TestRunner) -> void:
 	# The scene's own rig, which has the body a wall stops.
 	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
@@ -808,6 +809,12 @@ func _test_her_view_leads_no_further_while_a_wall_stops_her(t: TestRunner) -> vo
 	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.RIGHT)
 	_steer(Vector2.RIGHT)
 	await PhysicsTicks.pass_ticks_faster(t, GROWN_TICKS, PhysicsTicks.FASTER)
+	var feet := {}
+	for _tick in 6:
+		await PhysicsTicks.pass_ticks(t, 1)
+		feet[rig.pose(rig.current_speed() / Tuning.WALK_SPEED).parent_foot.x] = true
+	t.check(rig.current_speed() > 0.9 * Tuning.WALK_SPEED and feet.keys() == [0.0],
+			"her legs go on and she is drawn where she stands (%s)" % [feet.keys()])
 	_steer(Vector2.ZERO)
 	t.check(rig.global_position.x < 2050.0 and rig.global_position.x > 2000.0, "the wall stops her (%v)" % rig.global_position)
 	t.check(camera.offset.distance_to(Stroller.lead_for(Vector2.RIGHT)) < 0.5,

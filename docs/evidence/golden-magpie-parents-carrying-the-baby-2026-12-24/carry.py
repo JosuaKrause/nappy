@@ -458,7 +458,7 @@ if __name__ == "__main__":
     parser.add_argument("--view", action="append", choices=list(mother.VIEWS), help="one view (repeatable; all eight)")
     parser.add_argument("--gait", action="append", choices=list(CARRIAGE), help="one gait (repeatable; all three)")
     parser.add_argument("--frames", type=int, default=32, help="pictures of the walk's cycle (32)")
-    parser.add_argument("--run-frames", type=int, default=16, help="pictures of the run's cycle (16)")
+    parser.add_argument("--run-frames", type=int, default=32, help="pictures of the run's cycle (32)")
     parser.add_argument("--only", type=int, action="append", help="one picture of each cycle (repeatable)")
     parser.add_argument("--scale", type=int, default=16, help="times the game's size (16)")
     given = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])

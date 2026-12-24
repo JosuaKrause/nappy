@@ -3,7 +3,7 @@
  "below the ground": 7,
  "parents": {
   "mother": {
-   "pictures": 392,
+   "pictures": 520,
    "width by way": {
     "east": 36,
     "south-east": 30,
@@ -14,10 +14,10 @@
     "north": 18,
     "north-east": 30
    },
-   "bytes in memory, cut to what is drawn": 1629976
+   "bytes in memory, cut to what is drawn": 2160460
   },
   "father": {
-   "pictures": 392,
+   "pictures": 520,
    "width by way": {
     "east": 38,
     "south-east": 32,
@@ -28,7 +28,7 @@
     "north": 18,
     "north-east": 32
    },
-   "bytes in memory, cut to what is drawn": 1709236
+   "bytes in memory, cut to what is drawn": 2259464
   }
  }
 }

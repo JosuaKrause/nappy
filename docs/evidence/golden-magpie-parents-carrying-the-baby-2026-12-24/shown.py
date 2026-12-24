@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 WAYS = ("east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east")
-STEPS = ("stand_{}", "walk_{}_0", "walk_{}_8", "run_{}_0", "run_{}_4")
+STEPS = ("stand_{}", "walk_{}_0", "walk_{}_8", "run_{}_0", "run_{}_8")
 CELL, FEET, GROUND = (44, 54), 47, (122, 122, 126, 255)
 
 

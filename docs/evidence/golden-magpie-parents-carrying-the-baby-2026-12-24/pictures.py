@@ -25,7 +25,7 @@ WAYS = {
     "north": "back",
     "north-east": "back_diagonal",
 }
-COUNTS = {"stand": 1, "walk": 32, "run": 16}
+COUNTS = {"stand": 1, "walk": 32, "run": 32}
 
 
 class Parent:

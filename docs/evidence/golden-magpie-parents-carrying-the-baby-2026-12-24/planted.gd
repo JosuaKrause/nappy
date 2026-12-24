@@ -1,10 +1,12 @@
 extends Node
 ## Walks and runs whoever is played by a script, as `walker.gd` of this folder does, and writes down where the parent is
-## drawn in every drawn frame, for `slide.py`: an autoload of a measuring checkout's own, never of the game. `WALK` and
+## drawn in every drawn frame, for `slide.py` and `hop.py`: an autoload of a measuring checkout's own, never of the game. `WALK` and
 ## `WAIT` are `walker.gd`'s; `FOOT_OUT` is the file written when the walk is done, after which the game is closed.
 ##
 ## Each row holds the picture of the parent that is drawn and the place of the ground it is drawn on: where the engine draws
-## her body between her last two ticks, plus how far off it the picture stands (`Stroller.pose()`).
+## her body between her last two ticks, plus how far off it the picture stands (`Stroller.pose()`), and where the screen
+## shows that place and her body, in px of the screen, which only a run in a window with the drawn camera answers as it is
+## played.
 
 var _steps: PackedStringArray = OS.get_environment("WALK").split(" ", false)
 var _left := float(OS.get_environment("WAIT"))
@@ -60,5 +62,8 @@ func _process(_delta: float) -> void:
 	var drawn := parent.pose(parent.current_speed() / Tuning.WALK_SPEED)
 	var at := _before.lerp(_after, DrawnStep.into_the_tick(parent))
 	var ground := at + drawn.parent_foot
-	_rows.append({"step": _next - 1, "picture": drawn.parent_source, "x": ground.x, "y": ground.y,
-			"speed": parent.current_speed(), "body": [at.x, at.y]})
+	var on_screen := parent.get_viewport().get_canvas_transform()
+	var seen := on_screen * ground
+	var seen_body := on_screen * at
+	_rows.append({"step": _next - 1, "way": _steps[_next - 1], "picture": drawn.parent_source, "x": ground.x, "y": ground.y,
+			"speed": parent.current_speed(), "body": [at.x, at.y], "seen": [seen.x, seen.y], "seen_body": [seen_body.x, seen_body.y]})

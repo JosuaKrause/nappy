@@ -13,6 +13,7 @@ func run(t: TestRunner) -> void:
 	_test_it_steps_as_the_parent_pushing_does(t)
 	_test_a_cycle_of_the_run_shows_each_of_its_pictures(t)
 	_test_running_they_are_drawn_where_the_picture_belongs(t)
+	_test_held_they_step_on_the_spot(t)
 	_test_the_shoes_stand_where_the_parents_pushing_do(t)
 
 func _test_every_picture_it_names_is_baked_on_the_parents_carrying_page(t: TestRunner) -> void:
@@ -26,7 +27,7 @@ func _test_every_picture_it_names_is_baked_on_the_parents_carrying_page(t: TestR
 				var figure := CarryingFigure.new(father)
 				for _picture in pictures:
 					named[figure.parent_picture(sector, 1.0, runs)] = true
-					figure.cover(Vector2.RIGHT * _cycle(father, runs) / pictures, runs, _as_seen)
+					_go(figure, Vector2.RIGHT * _cycle(father, runs) / pictures, runs, _as_seen)
 			named[CarryingFigure.new(father).parent_picture(sector, 0.0, false)] = true
 		for path: String in named:
 			if not AtlasTable.baked().has_region(StringName(path)) or AtlasTable.baked().group_of(StringName(path)) != page:
@@ -43,7 +44,7 @@ func _test_it_steps_as_the_parent_pushing_does(t: TestRunner) -> void:
 		var same := true
 		for _tick in 60:
 			for figure: ParentFigure in [carrying, pushing]:
-				figure.cover(Vector2(2.1, 2.3), false, _as_seen)
+				_go(figure, Vector2(2.1, 2.3), false, _as_seen)
 				figure.show_between_ticks(0.4)
 			same = same and carrying.frame(false) == pushing.frame(false) \
 					and carrying.off_their_ground(1.0, false) == pushing.off_their_ground(1.0, false)
@@ -56,7 +57,7 @@ func _test_a_cycle_of_the_run_shows_each_of_its_pictures(t: TestRunner) -> void:
 		for _i in 10 * CarryingFigure.RUN_PICTURES:
 			if shown.is_empty() or shown[-1] != figure.frame(true):
 				shown.append(figure.frame(true))
-			figure.cover(Vector2.RIGHT * _cycle(father, true) / (10.0 * CarryingFigure.RUN_PICTURES), true, _as_seen)
+			_go(figure, Vector2.RIGHT * _cycle(father, true) / (10.0 * CarryingFigure.RUN_PICTURES), true, _as_seen)
 		var in_order := shown.size() == CarryingFigure.RUN_PICTURES + 1
 		for i in shown.size():
 			in_order = in_order and shown[i] == i % CarryingFigure.RUN_PICTURES
@@ -76,7 +77,7 @@ func _test_running_they_are_drawn_where_the_picture_belongs(t: TestRunner) -> vo
 			var astray := 0.0
 			var furthest := 0.0
 			for _tick in 60:
-				figure.cover(way * a_tick, true, _as_seen)
+				_go(figure, way * a_tick, true, _as_seen)
 				ground += a_tick
 				for into: float in [0.0, 0.5, 1.0]:
 					figure.show_between_ticks(into)
@@ -91,6 +92,38 @@ func _test_running_they_are_drawn_where_the_picture_belongs(t: TestRunner) -> vo
 					"which is up to half a picture from where they are (%.2f px)" % furthest)
 			t.check(figure.is_planted(RUNNING, true) and figure.off_their_ground(0.0, true) == Vector2.ZERO,
 					"and nothing of it standing")
+
+## **Whoever's legs go on while the body does not is drawn where they stand**, walking and running, with the baby or
+## the stroller: held by a wall there is nothing to tremble over. Sliding along one they are drawn along it, and a bump
+## that carries them further than they step takes the picture no further off than half a picture's ground.
+func _test_held_they_step_on_the_spot(t: TestRunner) -> void:
+	for figure: ParentFigure in [CarryingFigure.new(false), CarryingFigure.new(true), PushingFigure.new(false)]:
+		for runs: bool in [false, true]:
+			var speed := RUNNING if runs else 1.0
+			var legs := Vector2(1.0, 1.0).normalized() * speed * Tuning.WALK_SPEED / Engine.physics_ticks_per_second
+			var furthest := {}
+			var across := 0.0
+			var pictures := {}
+			var ways: Dictionary[String, Vector2] = {"held": Vector2.ZERO, "along": Vector2(0.0, legs.length()), "bumped": legs * 5.0}
+			for name: String in ways:
+				furthest[name] = 0.0
+				for _tick in 40:
+					figure.cover(legs, ways[name], runs, _as_seen)
+					for into: float in [0.0, 0.5, 1.0]:
+						figure.show_between_ticks(into)
+						var off := figure.off_their_ground(speed, runs)
+						furthest[name] = maxf(furthest[name], off.length())
+						if name == "held":
+							pictures[figure.frame(runs)] = true
+						if name == "along":
+							across = maxf(across, absf(off.x))
+			var half := 0.5 * (CarryingFigure.FATHERS_RUN_CYCLE / CarryingFigure.RUN_PICTURES if runs
+					else ParentFigure.FATHERS_WALK_CYCLE / ParentFigure.WALK_PICTURES)
+			t.check(furthest["held"] == 0.0 and pictures.size() > 4,
+					"held at %.1f of a walk they step in place (%.2f px off it, %d pictures)" % [speed, furthest["held"], pictures.size()])
+			t.check(across == 0.0 and (furthest["along"] > 0.0) == figure.is_planted(speed, runs),
+					"along a wall they are planted along it (%.2f px, %.2f across)" % [furthest["along"], across])
+			t.check(furthest["bumped"] <= half + 0.001, "a bump takes the picture no further (%.2f of %.2f px)" % [furthest["bumped"], half])
 
 ## The lowest row with anything on it of the standing pictures, measured from the ground point, is the pushing parent's in
 ## every way, so they stand on a floor, a stair and a sidewalk as they do everywhere else.
@@ -117,3 +150,7 @@ func _cycle(father: bool, runs: bool) -> float:
 	if runs:
 		return CarryingFigure.FATHERS_RUN_CYCLE if father else CarryingFigure.MOTHERS_RUN_CYCLE
 	return ParentFigure.FATHERS_WALK_CYCLE if father else ParentFigure.MOTHERS_WALK_CYCLE
+
+## Takes `figure` on by `moved` with nothing in the way: the body goes where the legs take it.
+static func _go(figure: ParentFigure, moved: Vector2, runs: bool, travel: UnshortenedGround) -> void:
+	figure.cover(moved, moved, runs, travel)

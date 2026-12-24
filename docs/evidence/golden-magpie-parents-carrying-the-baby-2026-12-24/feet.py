@@ -4,7 +4,7 @@ model's own points.
     blender --background --factory-startup --python-exit-code 1 --python feet.py -- --who mother --out FILE
 
 The parent is set up as `carry.py` beside this file sets them up; their legs are the same pushing and carrying. For each of
-the eight views, each picture of the walk (32) and of the run (16, of which every second is one of the 8 pushing) and each
+the eight views, each picture of the walk (32) and of the run (32, of which every fourth is one of the 8 pushing) and each
 foot that stands, `at` is the end of the sole it stands on (heel, ball or toe) in the game's pixels from the ground point,
 y down, and `spot` is that less the place the end has along a flat sole: while a foot stands where it was put down, its spot
 stays on one place of the ground whichever end it stands on.
@@ -25,7 +25,7 @@ import upright  # noqa: E402  isort: skip  (it puts the folders of the figure on
 import figure  # noqa: E402
 import mother  # noqa: E402
 
-PICTURES = {"walk": 32, "run": 16}
+PICTURES = {"walk": 32, "run": 32}
 
 
 def stood_on(gait, phase):

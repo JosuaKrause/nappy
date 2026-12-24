@@ -48,8 +48,8 @@ func restart() -> void:
 
 ## Moves the parent on, and rolls the stroller over the same ground.
 ## Overrides ParentFigure.cover.
-func cover(moved: Vector2, runs: bool, travel: UnshortenedGround) -> void:
-	super(moved, runs, travel)
+func cover(moved: Vector2, went: Vector2, runs: bool, travel: UnshortenedGround) -> void:
+	super(moved, went, runs, travel)
 	_rolled = fposmod(_rolled + travel.length(moved), RollingWheels.CYCLE)
 
 ## Where the middle of the lower edge of the stroller's picture stands from where the parent is, facing `sector` at

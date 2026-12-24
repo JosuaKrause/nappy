@@ -18,6 +18,10 @@ extends RefCounted
 ## ticks, and more than one picture goes by in a tick, so the picture is picked for the moment that is drawn
 ## (`show_between_ticks()`, `DrawnStep`). Up and down the screen the camera shortens a step and the foot slides a
 ## little (inbox #2515: *"with vertical movement the planting requirements are less strict"*).
+##
+## **Whoever is held is drawn where they stand**: against a wall or a passer-by the legs go on and the body does not,
+## and a picture put on ground nobody covers would tremble there. So the picture is moved by the ground the body went
+## (`cover()`), and never by what the legs stepped.
 
 ## The share of her walking speed up to which a parent is drawn standing.
 const STANDS_UP_TO := 0.05
@@ -43,7 +47,8 @@ var _step_rate := Vector2.ONE
 ## The cycles of two steps the parent has walked. The walk and the run begin on the same foot, so going from
 ## one to the other keeps the step.
 var _step := DrawnStep.new()
-## How far, as seen, a whole cycle takes them the way they went in the last tick that took them anywhere.
+## How far, as seen, a whole cycle takes the body the way it went in the last tick they stepped in: nothing while it is
+## held.
 var _cycle_ahead := Vector2.ZERO
 
 ## The father when `father` and the mother otherwise, out of `folder`, whose pictures end `below_the_ground` px
@@ -65,17 +70,19 @@ func step_at(rate: Vector2) -> void:
 func restart() -> void:
 	_step.restart()
 
-## Moves them on by `moved`, the way they are seen to go in one tick, at a run when `runs`. They step
-## by the ground that covers (`travel`, `GroundRule.travel()`), as quickly up the screen as across it, and are drawn off
-## their own place by px as seen (`off_their_ground()`). **Whether they run is
+## Moves them on by `moved`, the way their legs are seen to go in one tick, at a run when `runs`, while the body went
+## `went`: the same in the open, nothing against a wall, and along it where it slides. They step
+## by the ground `moved` covers (`travel`, `GroundRule.travel()`), as quickly up the screen as across it, and are drawn off
+## their own place by px as seen (`off_their_ground()`), along `went` and by no more than the legs' own ground, since a
+## bump can carry the body further than they step. **Whether they run is
 ## `Stroller`'s answer** (`Stroller.run_excess_ratio()`), here and wherever a method takes `runs`, and never
 ## worked out here from a speed: so the running pictures show wherever running costs, and a walk, at a
 ## slant too, always shows the walk's, each on its own ground.
-func cover(moved: Vector2, runs: bool, travel: UnshortenedGround) -> void:
+func cover(moved: Vector2, went: Vector2, runs: bool, travel: UnshortenedGround) -> void:
 	var paced := moved if runs else moved * _step_rate
 	var stepped := travel.length(paced) / (_run if runs else _walk).ground()
 	if stepped > 0.0:
-		_cycle_ahead = moved / stepped
+		_cycle_ahead = went.limit_length(moved.length()) / stepped
 	_step.take(stepped)
 
 ## Shows the step as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is where
@@ -97,7 +104,7 @@ func frame(runs: bool) -> int:
 
 ## How far from where they are the parent at `speed` is drawn, and what goes with them, in px: planted, to
 ## the ground the picture shown belongs on, along the way they go and never further than half a picture's
-## ground, and otherwise nothing.
+## ground, and otherwise, or held where they stand, nothing.
 func off_their_ground(speed: float, runs: bool) -> Vector2:
 	if not is_planted(speed, runs):
 		return Vector2.ZERO

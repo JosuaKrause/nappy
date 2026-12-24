@@ -4,9 +4,10 @@ extends ParentFigure
 ## same walk. The baby lies in the bend of the left arm, the right hand under it. They are planted running too: the run
 ## has no stroller before the legs, and its cycle is the ground they cover.
 
-## The pictures of the run, twice as many as pushing: with no stroller before them the legs are all there is to
-## see, and at a run a tick covers a little more than one of these.
-const RUN_PICTURES := 16
+## The pictures of the run, as many as the walk has: planted, they go on by one picture's ground at a time while the camera
+## goes on evenly, and with these a drawn frame at 60 a second covers a little more than one, so the whole figure hops
+## about as little beside the camera as at a walk.
+const RUN_PICTURES := 32
 ## The ground one cycle of the run covers, in px: what each model's own legs cover in it.
 const MOTHERS_RUN_CYCLE := 72.84
 const FATHERS_RUN_CYCLE := 75.05

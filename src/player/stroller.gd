@@ -587,8 +587,9 @@ func _physics_process(delta: float) -> void:
 	if _shove != Vector2.ZERO:
 		move_and_collide(_shove * delta)
 		_shove = _shove.move_toward(Vector2.ZERO, Tuning.FRICTION * delta)
-	# Stride cadence is driven by the ground covered, so it stays in step at any speed and whichever way she goes.
-	_figure.cover(velocity * delta, _runs_at(_pace()), _map.ground_rule().travel())
+	# Stride cadence is driven by the ground her legs cover, so it stays in step at any speed and whichever way she goes,
+	# and she is drawn by the ground her body went, the deflection with it: held by a wall or by somebody, in place.
+	_figure.cover(velocity * delta, global_position - before_the_slide, _runs_at(_pace()), _map.ground_rule().travel())
 	_stand_the_shadows()
 
 	_alert_phase = wrapf(_alert_phase + delta, 0.0, 1.0)
