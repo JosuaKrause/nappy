@@ -92,7 +92,8 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
   rule that keeps things out of vehicles and before #2725: she reaches 2 to 7% fewer sidewalk tiles, because the
   vehicles stand on them; parks and squares, the lessons of the first two walks and the district doors as before.
 - **The recorded run log of `tests/test_observers.gd`** differs from `main`'s by what a vehicle covers: on seed 4243
-  day 1 has a scaffolding and a skip more and the vans a tile or a few rows elsewhere. The rig's recorded walks are
+  day 1 has four moving vans fewer and two café tables, a scaffolding and a skip more, and the neighbor gets to the
+  station's door as he does there. The rig's recorded walks are
   `main`'s.
 - The warnings' times (`tests/probes/m207_warning_lead.gd`) are the same to the digit.
 - **Cars past the cones**, driven again on the finished work: the crowd's cars that get past and that turn round are the
