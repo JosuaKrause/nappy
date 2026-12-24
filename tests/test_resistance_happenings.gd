@@ -242,7 +242,9 @@ func _test_the_raid_waits_for_each_van_to_be_out_of_her_view(t: TestRunner) -> v
 		var happenings := _raid_happenings(map, events, siting)
 		var van_at := map.tile_to_world(
 				Vector2i(door_tile.x + side * ResistanceHappenings.RAID_VAN_OFFSET_TILES, far_side))
-		view.look(Rect2(van_at + van_box.position, van_box.size), null)
+		# The van's middle alone: its end lies beside the car at the end of its beat.
+		view.look(Rect2(van_at + Vector2(van_box.get_center().x - 8.0, van_box.position.y),
+				Vector2(16.0, van_box.size.y)), null)
 		var beat_in_view := false
 		for end: int in [-1, 1]:
 			var beat_end := map.tile_to_world(Vector2i(

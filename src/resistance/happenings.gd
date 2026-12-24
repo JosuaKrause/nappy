@@ -353,7 +353,7 @@ func _maybe_raid(her: Vector2) -> void:
 	if _raid_beat.size() == 2:
 		var pacing := row.redraft()
 		pacing.route(row.route().pacing())
-		pacing.vehicle(VehicleSpec.driving().called_to_a_scene())
+		pacing.vehicle(VehicleSpec.driving().on_the_ground_of(&"police_car").called_to_a_scene())
 		var patrol := pacing.build()
 		_raid.append(_events.spawn_extra(patrol, _raid_beat[0], _raid_beat))
 	# What she comes home to besides the raid itself: her own street door, sealed, out of her

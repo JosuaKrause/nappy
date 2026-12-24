@@ -2329,7 +2329,8 @@ func drives_at_its_real_size() -> bool:
 ## **Its ground shape as seen heading along `heading`**: a car that drives at its real size is seen longer across the
 ## screen than up it (`VehicleFootprint.shape_along()`), and every other row has the one shape (`ground_shape()`).
 func ground_shape_along(heading: Vector2) -> GroundShape:
-	return vehicle_ground().shape_along(heading) if drives_at_its_real_size() else ground_shape()
+	return vehicle_ground().shape_along(heading) if drives_at_its_real_size() and vehicle_ground() != null \
+			else ground_shape()
 
 ## The ground its corners are laid for (`WayOn.through()`): its own at its real size, and the one size of all the others.
 func turns_on() -> VehicleFootprint:
