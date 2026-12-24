@@ -30,6 +30,7 @@ func run(t: TestRunner) -> void:
 	_test_every_row_that_is_a_wall_by_its_body_shuts_its_sidewalk(t)
 	_test_every_soft_seal_shuts_both_sidewalks(t)
 	_test_every_hard_seal_shuts_its_street_by_all_its_bodies_together(t)
+	_test_the_days_flood_goes_through_no_row_of_wrecks(t)
 	_test_a_regions_wall_and_its_door_shut_both_sidewalks(t)
 	_test_a_row_that_says_it_leaves_a_lane_leaves_one(t)
 	_test_the_crash_leaves_each_sidewalk_a_lane(t)
@@ -292,13 +293,36 @@ func _test_every_hard_seal_shuts_its_street_by_all_its_bodies_together(t: TestRu
 				for high: bool in [false, true]:
 					t.check(_the_dawn_reads_it_shut(map, segment, bodies, high),
 							"%s: the dawn reads %s open" % [name, _name(segment, high)])
-				var blocked := EventScheduler.blocked_by(map, bodies)
-				var line_of_it := map.world_to_tile(bodies[0].placed_at())
-				var open: Array[Vector2i] = []
-				for tile in map.rect_tiles(segment.tile_rect()):
-					if (tile.x == line_of_it.x if horizontal else tile.y == line_of_it.y) and not blocked.has(tile):
-						open.append(tile)
+				var open := _open_to_the_flood(map, segment, bodies)
 				t.check(open.is_empty(), "%s: the day's flood goes through it at %s" % [name, open])
+
+## The tiles of the line across `segment` that `bodies` stand on which the day's flood finds open.
+func _open_to_the_flood(map: CityMap, segment: StreetNetwork.Segment, bodies: Array[EventPlan]) -> Array[Vector2i]:
+	var blocked := EventScheduler.blocked_by(map, bodies)
+	var line_of_it := map.world_to_tile(bodies[0].placed_at())
+	var open: Array[Vector2i] = []
+	for tile in map.rect_tiles(segment.tile_rect()):
+		if (tile.x == line_of_it.x if segment.horizontal else tile.y == line_of_it.y) and not blocked.has(tile):
+			open.append(tile)
+	return open
+
+## **The day's flood goes through no row of wrecks, on tiles that fall between two of their circles**: a road of three
+## tiles of 32 px between sidewalks of 72, where the middle of the second road tile lies on a wreck and in no circle of
+## the row's `obstructs_within()`. The game's own streets have no such tile, so they cannot hold it.
+func _test_the_days_flood_goes_through_no_row_of_wrecks(t: TestRunner) -> void:
+	var lattice := Lattices.of(10, 2, 3, 3, 72, 96, 72, 96)
+	var map := SpanningStreets.map_of(lattice)
+	var segment := SpanningStreets.street_of(lattice, true)
+	var bodies := _seal(map, segment, SealPlanner.candidate_named("burnt_out_car_seal"))
+	var between := 0
+	for tile in map.rect_tiles(segment.tile_rect()):
+		var at := map.tile_to_world(tile)
+		if tile.x == map.world_to_tile(bodies[0].placed_at()).x and bodies.all(func(body: EventPlan) -> bool:
+				return body.body_at().distance_to(at) > body.blocking_radius()):
+			between += 1
+	t.check(between > 0, "a tile's middle falls between the wrecks' circles (%d)" % between)
+	var open := _open_to_the_flood(map, segment, bodies)
+	t.check(open.is_empty(), "the day's flood goes through the row at %s" % [open])
 
 ## **The three bodies of a region's wall and the two huts of its door**, one on the middle of each sidewalk.
 func _test_a_regions_wall_and_its_door_shut_both_sidewalks(t: TestRunner) -> void:
