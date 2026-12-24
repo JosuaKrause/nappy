@@ -41,7 +41,7 @@ static func _was_put_down_at_a_door_of(man: EventInstance, vehicle: EventInstanc
 			PackedVector2Array())
 	if trail.is_empty() or vehicle.ground_shape() == null or man.ground_shape() == null:
 		return false
-	if vehicle.row().body().is_a_vehicle():
+	if vehicle.row().body().stands_on_its_ground():
 		return vehicle.solid_box().grow(man.ground_shape().reach() + EventInstance.OFFICER_SPACING).has_point(trail[0])
 	var out := vehicle.ground_shape().rounding_radius() + man.ground_shape().reach() + 1.0
 	return trail[0].distance_to(vehicle.global_position) <= out + EventInstance.OFFICER_SPACING

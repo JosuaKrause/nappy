@@ -522,7 +522,8 @@ func _test_a_one_piece_row_records_exactly_the_tiles_its_shape_covers(t: TestRun
 		var placed := sited.position
 		sited.free()
 		var axis := BodyStance.of(map, def, at, Vector2.RIGHT).pieces()[0].axis()
-		var before := def.ground_shape().tiles_under(map.grid(), placed, axis)
+		# The straight runs up the screen; what fills its sidewalk has a shape for each kind of street.
+		var before := def.body().shape_on(true).tiles_under(map.grid(), placed, axis)
 		var after := EventSpawner.footprint_of(BodyStance.of(map, def, at, Vector2.RIGHT))
 		before.sort()
 		after.sort()

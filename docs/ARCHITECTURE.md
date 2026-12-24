@@ -177,6 +177,8 @@ src/
 	                      the city's fronts answer for the sidewalk before it
 	front_grid.gd         how a front is divided into bays and floors (`FrontGrid`): the city makes one
 	                      and hands it to every building, and no other reader of a front needs it
+	upper_windows.gd      the windows a dumpster's chute can hang from (`UpperWindows`): the city's fronts say
+	                      them and the day's seals are handed them
 	house_front.gd        one house's front put together from the kit's parts (`HouseFront`): which is laid
 	                      where and in what order; the building says what its front has
 	public_front.gd       what of stone one public building wears (`PublicFront`): which of the seven fronts,
@@ -388,6 +390,9 @@ src/
 	  vehicle_kit.gd        the vehicles at real size, one row each: its pictures, the page they are on,
 	                        where its doors and the person inside lie on it, and how a modelled
 	                        vehicle's pictures are named; the vehicles' installs read it
+	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
+	                        is along its street and its picture on each of the four sidewalks
+	  site_crew.gd          the two who may work at a dug-up sidewalk: which picture of each shows when
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -623,7 +628,7 @@ src/
 	                         from a model on the `men` page beside it) and the
 	                         tables that pick one, and a thought's picture as a `ThoughtPicture`
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
-	                         laid in on one canvas at the size its maker hands it, overlaid, side by side or stood at a foot),
+	                         laid in on one canvas at the size its maker hands it, overlaid or side by side),
 	                         and a vehicle rendered from a model as a `ModelledVehicle`
 	                         (`views/modelled_vehicle.gd`: its body, rolling wheels, lamps and long shadow for each of
 	                         eight ways and the numbers that stand them), which the vehicles' look, the
@@ -634,7 +639,7 @@ src/
 	                         and never where she is;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
-	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
+	                         rank, what fills a sidewalk, the roadblock, a fire, the checkpoint kit, the flock), handed
 	                         its event, its look part, its body part and its drawer as it is made, which holds the
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,
@@ -1133,7 +1138,7 @@ tools/
   check_layers.py         holds src/ to its layers; layer_map.py is the map, as data, and the
                           place a break that has to stand is listed
   split-scenes.py         regenerate or check the static and moving SVG spans of the pipe and
-                          crash scenes and the busker, café-sitter and poster-crew figures,
+                          crash scenes and the busker and poster-crew figures,
                           runtime registration and atlas membership; evidence metadata is an
                           explicit output rather than an ordinary regeneration side effect
   run.sh                  play; rebuilds the import cache first when a pull left it stale
@@ -1787,8 +1792,7 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 - **A footprint longer than a tile is drawn as slices**, each a node standing at its own feet
   (`DrawLayer.slice_feet()`, `DrawLayer.add_slices()`), so a run going away from the camera sorts
   slice by slice against her: an event's spread (`SpreadLook.Slice`, the roadblock's band among
-  them) along its solid footprint, the café one table and its sitter a slice, a protest or a firefight
-one figure a slice, a wide scene one
+  them) along its solid footprint, a protest or a firefight one figure a slice, a wide scene one
   tile of its run a slice, each drawing its band of the picture, a closure's barrier and a park's
   fence panel by panel along the barrier's footprint or post to post, and day 12's cordon tape one
   tile-long stretch a slice. Broadside a slice stands at the middle of its share;
