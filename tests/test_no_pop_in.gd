@@ -56,17 +56,15 @@ static func _rows() -> Array[EventDef]:
 			Shipped.rows().by_id("guardsman_giving_chase")]
 	return rows
 
-## The cameras she can be seen through, standing at `her`: on her, and led by her look-ahead
-## in each of eight directions, as her first steps have it (`Stroller.lead_for()`: foreshortened down the
-## screen, longer up it) and as it has grown at the longest reach a run may ask for
-## (`Stroller.longest_lead_for()`); each in both schemes, the tap scheme's first and the joystick's after it, so a view at
+## The cameras she can be seen through, standing at `her`: on her, and led as far as her camera ever leads
+## her (`Stroller.longest_lead_for()`, the part that grows as she goes on whole) in each of eight
+## directions; each in both schemes, the tap scheme's first and the joystick's after it, so a view at
 ## an odd index is a joystick view.
 static func _views(her: Vector2) -> Array[VisibleView]:
 	var views: Array[VisibleView] = []
 	var leads: Array[Vector2] = [Vector2.ZERO]
 	for i in 8:
 		var way := Vector2.RIGHT.rotated(TAU * i / 8.0)
-		leads.append(Stroller.lead_for(way))
 		leads.append(Stroller.longest_lead_for(way))
 	for lead in leads:
 		for joystick: bool in [false, true]:

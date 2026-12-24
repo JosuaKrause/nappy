@@ -45,6 +45,10 @@ extends RefCounted
 ##   running and turning while the crossing's warning is up. Counted: crossings, guards who came, and guards with no
 ##   straight clear run at her, and what becomes of those with her standing.
 ##
+## **The view leads her** as her camera does once she has walked one way for a while: `Stroller.lead_for()` and the
+## game's own `Tuning.CAMERA_LEAD_GROWS_ACROSS` and its reach down and up, or, with `MISTY_KOALA_GROWN=0`, without
+## the part that grows.
+##
 ## **Held** is a tick in which a chaser past its notice, or still closing through it, more than `NEAR` from her, moves
 ## less than a quarter of its own speed (`Navigator.reaches()`'s measure of a chaser standing at a wall). The longest
 ## unbroken stretch is a chase's own figure.
@@ -102,6 +106,14 @@ func run(t: TestRunner) -> void:
 		if mode == "leaves" or " | " in key:
 			print("MK COUNT %s: %d" % [key, _totals[key]])
 	t.check(true, "printed")
+
+## How far the middle of the picture lies from her, walking `way`.
+func _led(way: Vector2) -> Vector2:
+	var grown := LeadGrowth.new(Tuning.CAMERA_LEAD_GROWS_ACROSS, Tuning.CAMERA_LEAD_GROWS_DOWN,
+			Tuning.CAMERA_LEAD_GROWS_UP) if OS.get_environment("MISTY_KOALA_GROWN") != "0" else LeadGrowth.new()
+	# Told once, for as long as it takes to be whole.
+	grown.step(way, LeadGrowth.WHOLE_AFTER)
+	return Stroller.lead_for(way) + grown.offset() if way != Vector2.ZERO else Vector2.ZERO
 
 func _count(key: String, by := 1.0) -> void:
 	_totals[key] = float(_totals.get(key, 0.0)) + by
@@ -183,7 +195,7 @@ func _forced(events: EventManager, her: Stroller, focus: FakeViewFocus, day: int
 		var at := map.tile_to_world(tile)
 		her.global_position = at
 		her.velocity = way * Tuning.WALK_SPEED
-		focus.move_to(at + way * Tuning.CAMERA_LOOK_AHEAD, 0.0)
+		focus.move_to(at + _led(way), 0.0)
 		events.stream_around(at)
 		# One tick, so the view is looked through where she stands now.
 		events._physics_process(STEP)
@@ -342,7 +354,7 @@ func _under_the_badge(events: EventManager, her: Stroller, focus: FakeViewFocus,
 		var moved := navigator.step(her.global_position, way * Tuning.RUN_SPEED * STEP, walks)
 		her.velocity = way * Tuning.RUN_SPEED
 		her.global_position += moved
-		focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, 0.0)
+		focus.move_to(her.global_position + _led(way), 0.0)
 		events._physics_process(STEP)
 		if not events._warnings.pending_warnings().has(warning):
 			break
@@ -400,7 +412,7 @@ func _doors(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed
 			var pace: float = [0.0, Tuning.WALK_SPEED, Tuning.RUN_SPEED][turn % 3]
 			for i in 16:
 				her.global_position = boom.global_position + axis * sense * (-40.0 + 8.0 * float(i))
-				focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, 0.0)
+				focus.move_to(her.global_position + _led(way), 0.0)
 				events._physics_process(STEP)
 			var before := events.instances().duplicate()
 			var man: EventInstance = null
@@ -410,7 +422,7 @@ func _doors(events: EventManager, her: Stroller, focus: FakeViewFocus, city_seed
 					way = side
 				her.velocity = way * pace
 				her.global_position += navigator.step(her.global_position, way * pace * STEP, walks)
-				focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, 0.0)
+				focus.move_to(her.global_position + _led(way), 0.0)
 				events._physics_process(STEP)
 				for instance in events.instances():
 					if instance.row_id() == "door_guard" and not before.has(instance) and not instance.is_on_its_way_out():
@@ -441,7 +453,7 @@ func _step_her(events: EventManager, her: Stroller, focus: FakeViewFocus, naviga
 	var moved := navigator.step(her.global_position, way * pace * STEP, Mover.on_foot(Tuning.PLAYER_BODY_RADIUS))
 	her.velocity = way * pace
 	her.global_position += moved
-	focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, 0.0)
+	focus.move_to(her.global_position + _led(way), 0.0)
 	events._physics_process(STEP)
 	return moved.length() >= 1.0
 
@@ -632,7 +644,7 @@ func _let_it_run(events: EventManager, her: Stroller, focus: FakeViewFocus, navi
 			way = way.orthogonal() * (1.0 if rng.randf() < 0.5 else -1.0)
 		her.velocity = way * Tuning.WALK_SPEED
 		her.global_position += moved
-		focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, 0.0)
+		focus.move_to(her.global_position + _led(way), 0.0)
 		events._physics_process(STEP)
 		if is_instance_valid(dog) and not dog.is_gone():
 			_watch_the_way_round(watched, dog)
@@ -808,7 +820,7 @@ func _until_they_are_done(events: EventManager, her: Stroller, focus: FakeViewFo
 			if moved.length() < 1.0:
 				way = way.orthogonal()
 		her.velocity = way * Tuning.WALK_SPEED
-		lead = lead.lerp(way * Tuning.CAMERA_LOOK_AHEAD, minf(STEP * Stroller.CAMERA_LOOK_AHEAD_EASE, 1.0))
+		lead = lead.lerp(_led(way), minf(STEP * Stroller.CAMERA_LOOK_AHEAD_EASE, 1.0))
 		focus.move_to(her.global_position + lead, 0.0)
 		events._physics_process(STEP)
 		for i in men.size():
@@ -905,7 +917,7 @@ func _walk_the_day(events: EventManager, her: Stroller, focus: FakeViewFocus, st
 			way = Vector2.UP
 		her.velocity = way * Tuning.WALK_SPEED
 		her.global_position = _open_beside(map, Vector2(start.x, her.global_position.y + way.y * Tuning.WALK_SPEED * STEP))
-		focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, margin)
+		focus.move_to(her.global_position + _led(way), margin)
 		var begun := Time.get_ticks_usec()
 		events._physics_process(STEP)
 		_usec.append(Time.get_ticks_usec() - begun)
@@ -949,7 +961,7 @@ func _turn_corners(events: EventManager, her: Stroller, focus: FakeViewFocus, da
 			way = way.orthogonal() * (1.0 if rng.randf() < 0.5 else -1.0)
 		her.velocity = way * Tuning.WALK_SPEED
 		her.global_position += moved
-		focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, margin)
+		focus.move_to(her.global_position + _led(way), margin)
 		if forced and tick % int(FORCED_EVERY / STEP) == int(FORCED_EVERY / STEP) - 1:
 			events._ahead._warn_down_her_heading(dog_row, her.global_position, her.global_position + way * 100.0)
 		events._physics_process(STEP)

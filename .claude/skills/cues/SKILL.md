@@ -269,7 +269,7 @@ wrong (inbox #2593 in tiny-pelican).
 
 **The cloud holds no words; the same thought stands in words on the HUD** (inbox #1976 in
 dotted-heron): while the cloud is up, one short line in her voice, to herself, stands in a
-label that takes the teaching line's place while it stands, never two texts at once
+label low in the picture that the teaching line gives way to while it stands, never two texts at once
 (`HudLines` ranks the run lesson, her words and the teaching line; `HintWords` says which hint says what, from `Texts`).
 `HintWatch` reports what the cloud says through one place (`EventBus.thought_put_up` with the hint's
 id and its arrow's direction, `thought_taken_down`), so the line mirrors the cloud: up when it
@@ -281,8 +281,8 @@ two-channel rule's second channel is knowingly withheld: the run lesson is an in
 whether or not the control lessons are learned, since the bubble is already rationed by the run's
 `HintLedger`. It names no place she could not know (inbox #2152 in speckled-pelican): the
 wrong way on day 1 says only that this does not look right and that she will try a different way, since
-she cannot know where the park is, and no line names a direction at all (the orchestrator's pick, below). Its box stands between the two corners the on-screen controls cover, and every line fits it on one
-line.
+she cannot know where the park is, and no line names a direction at all (the orchestrator's pick, below). Its box stands between the two corners the on-screen controls cover, under where she and the pram come to
+however far the camera leads her, so that it never lies over them, and every line fits it on one line.
 
 **Text in play is her thought and nothing else** (inbox #2073 in striped-hare): no text explains a cue, a rule or a picture, and the text that stands in play is her thought put into words, in her voice. The player gave two reasons as examples: a line that says what a glow means is outside her world, since she would not say it; and the lines that belong are her own remarks on a dog she sees and on a man who seems to be muttering and shouting. A new text that says what a cue, a rule or a picture means is not written; what the player must learn from a cue is learned from the cue and from her thought beside it, and the words that are the second channel of a cue (the two-channel rule) are her thought's words.
 
@@ -485,7 +485,7 @@ picture and layout runs, and the engine's own data before any drawing — is
   itself stays wordless. The alternatives are a motion on the sign (the arrow slides its way, the
   question mark bobs; three of the eight hints have no sign) and words only where an icon cannot
   say it. The line's other picks, each open to the player's overturn: it mirrors the cloud with no tail,
-  except while the run lesson holds the line of text (above); it is in the teaching line's place and never beside it (one line of text at a time, inbox #2040 in dappled-hawk; the teaching line
+  except while the run lesson holds the line of text (above); it is never up beside the teaching line (one line of text at a time, inbox #2040 in dappled-hawk; the teaching line
   is covered and shows again when time is left), in the same lettering at a smaller size so the longest line fits between the
   controls' corners; the lines are drafts in her voice (the design's, after the player's own example in curly-moose #819);
   and no line names a direction, the wrong way's included (the orchestrator's pick, cozy-swan, argued from inbox #2073 in

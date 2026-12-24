@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Along a street, round somebody, up, a stop, about and down",
+  "seed": 11,
+  "extent": {"scope":"full"},
+  "city": {"context_seed":1917501},
+  "anchors": {"start":{"world":[3100,3762]}},
+  "setup": {
+    "tutorial_complete": true,
+    "day": 1,
+    "parent": "mother",
+    "player": {"at":"start","facing":"east"},
+    "background": {"crowd":true}
+  },
+  "playback": {
+    "settled_camera": false,
+    "walk": "3.2e0.3@45@0.3e0.3@135@0.7e3.4n1.3p3.0s",
+    "duration": 12.8,
+    "capture_at": 6.5
+  }
+}

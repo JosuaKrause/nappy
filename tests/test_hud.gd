@@ -57,6 +57,7 @@ func run(t: TestRunner) -> void:
 	await _test_her_words_cover_the_teaching_line_and_it_shows_again(t)
 	await _test_her_words_stand_in_the_teaching_lines_place_and_clear_of_the_controls(t)
 	_test_every_thought_fits_its_label_on_one_line(t)
+	_test_her_thought_lies_under_her_however_far_up_the_view_leads(t)
 	_test_every_thought_is_drawn_once_ahead_of_its_first_show(t)
 	await _test_the_clock_turns_red_in_the_last_minute(t)
 	await _test_no_line_clock_runs_while_the_tree_is_paused(t)
@@ -980,6 +981,19 @@ func _test_every_thought_fits_its_label_on_one_line(t: TestRunner) -> void:
 				line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		t.check(w <= width, "the thought '%s' fits one line (%d px of %d)" % [line, int(w), int(width)])
 	hud.free()
+
+## **Her words never lie over her**: their box starts below where her shadow ends with the camera leading her as
+## far up the screen as it ever does, which is where she stands lowest in the picture, an explosion's shake on top.
+func _test_her_thought_lies_under_her_however_far_up_the_view_leads(t: TestRunner) -> void:
+	var hud := _hud(t, _run_on(1))
+	var view := ScreenOrientation.DESIGN_SIZE.y
+	var top := (view + _thought(hud).offset_top) / view * Tuning.VIEW_HALF_EXTENT.y * 2.0 - Tuning.VIEW_HALF_EXTENT.y
+	var lowest := -Stroller.longest_lead_for(Vector2.UP).y + Tuning.VIEW_SHAKE_PX + HER_SHADOW_BELOW
+	t.check(top >= lowest, "her words start %.1f px under the middle of the picture, she ends at %.1f" % [top, lowest])
+	hud.free()
+
+## How far her shadow reaches below her feet, in px.
+const HER_SHADOW_BELOW := 4.0
 
 ## Every line is drawn once, as the label draws it, before its first show.
 func _test_every_thought_is_drawn_once_ahead_of_its_first_show(t: TestRunner) -> void:
