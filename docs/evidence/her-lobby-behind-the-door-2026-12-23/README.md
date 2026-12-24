@@ -1,6 +1,6 @@
 # The lobby of her building, seen through her street door
 
-Pictures and model for inbox #2763: her street door opened on a private house's hall, with coats, an umbrella stand and a stair
+Pictures and model for inbox #2763 in spry-hedgehog: her street door opened on a private house's hall, with coats, an umbrella stand and a stair
 post in the way, and she lives in an apartment building whose lobby the escape shows. The record is
 `docs/decisions/2026-12-23-curly-walrus.md`.
 
