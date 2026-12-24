@@ -17,11 +17,11 @@ from PIL import Image
 
 STEP, SHOWN = 100, 50  # milliseconds between two steps of a person, and between two pictures
 GAP = 8
-AGAIN = {"stall": "-2", "tables": "-2"}  # a sheet that was shown is not written over: its next one has a number
+AGAIN = {"stall": "-4", "tables": "-2"}  # a sheet that was shown is not written over: its next one has a number
 PLACES = ("upper", "lower", "left", "right")
 # Where on a capture the thing is cut out: its left and top corner, for each way the street runs.
 CUT = {"across": (500, 100, 570, 420), "up": (470, 10, 340, 420)}
-CLOSE = {"stall": {"upper": (718, 178, 132, 258), "lower": (718, 178, 132, 258),
+CLOSE = {"stall": {"upper": (712, 178, 248, 258), "lower": (712, 178, 248, 258),
                    "left": (552, 30, 176, 258), "right": (552, 30, 176, 258)},
          "tables": {"upper": (708, 160, 344, 285), "right": (552, 5, 176, 285)}}  # fmt: skip
 
@@ -86,8 +86,8 @@ def sheets(shots, out):
 
 def clip(shots, out):
     """Each place's round, at the game's own size with her before it and twice as large."""
-    for thing, name, near in (("tables", "tables_upper", (706, 180, 348, 262)), ("stall", "stall_west", (700, 180, 160, 256))):
-        more = "-2" if thing == "stall" else ""
+    for thing, name, near in (("tables", "tables_upper", (706, 180, 348, 262)), ("stall", "stall_west", (690, 180, 280, 256))):
+        more = "-4" if thing == "stall" else ""
         taken = sorted(shots.glob(f"{name}-upper-clip-*.png"))
         if not taken:
             continue
