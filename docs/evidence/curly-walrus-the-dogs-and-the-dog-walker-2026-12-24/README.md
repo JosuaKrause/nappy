@@ -36,7 +36,7 @@ times as large. Seed 4242, day 1, with the game's own crowd and cars.
 | `charging-dog-in-game-down.webp` | The same, coming down the street |
 | `badge-and-thoughts.png` | The charging dog's badge at the edge of the screen and her thoughts about the other two, three and two times as large as on the screen |
 
-The charging dog's clips by day are of 5d1499c25bdecb9fe6d521775ce6d4d47305d1b6, the rest of 4be2d2388cf8580c908d407e4b9d6f6fca4ff83a; the pictures shown are the same in both. The cuts leave out the
+The charging dog across and at dusk is of f4b544d52c58b59fc42bb0597d856828e9d926dc, coming down of 5d1499c25bdecb9fe6d521775ce6d4d47305d1b6, the rest of 4be2d2388cf8580c908d407e4b9d6f6fca4ff83a; the dogs' pictures are the same in all three. The cuts leave out the
 roofs' tanks and pipes, which are still old drawings.
 
 ## The pictures
