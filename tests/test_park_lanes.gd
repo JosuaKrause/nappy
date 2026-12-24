@@ -122,9 +122,9 @@ func _lanes(t: TestRunner) -> Array[Lane]:
 
 func _park(number: int) -> ParkFurniture:
 	var none: Array[ParkLayout.Entrance] = []
-	var layout := ParkLayout.new(TileGrid.even(), Rect2i(FIRST, SIZE), number, none, ParkLayout.Style.SWINGING, ParkLayout.SAND,
+	var layout := ParkLayout.new(TileGrid.even(), Rect2i(FIRST, SIZE), number, none, ParkLayout.Style.SWINGING,
 			Rect2i(), MIDDLES[number % MIDDLES.size()])
-	return ParkFurniture.new(layout, number, 1.0, Rect2())
+	return ParkFurniture.new(layout, number, 1.0, layout.laid_out())
 
 ## The lane between the feet of `one` and `other`, null where they do not face each other, are one thing to walk round, or
 ## stand so far apart that it is no narrow way.

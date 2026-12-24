@@ -14,6 +14,8 @@
 
 **Planned in part:** the parent carrying the baby is the entry golden-magpie's, and its sixteen ways of turning the entry bouncy-lark's; both are built there. The fallen house front comes with step 4.
 
+**The lobby's model exists**: `lobby.py` in `docs/evidence/her-lobby-behind-the-door-2026-12-23/`, the whole room with this item's layout, true to her size, seen today through her street door alone (the record `docs/decisions/2026-12-23-curly-walrus.md`). `room.py` beside it renders it as the escape looks into it. **Its floor is not the one the escape draws today**: square tiles of gray stone with a dark green runner, where `art/interior/hallway_floor.svg` is bare stone in staggered courses with no runner. That is the assistant's pick, open to the player's overturn: the escape takes the model's floor over with this step, so that the lobby behind her door and the lobby she flees through are one room. This step takes the model over and adds the night, the barricade, the flash in the windows and the notice on the dead elevator.
+
 **In no other entry:** everything else above. It needs one kit for the house from inside and one for outside, and the parent on the modelled parents' bodies, so it is three pull requests or more.
 
 **Not decided:** an explosion has no picture in the street, only in its badge at the edge of the screen. Whether it gets one to see is a new thing, which the player's words do not ask for.
@@ -22,4 +24,4 @@
 - "so the entrance the player is walking out of doesn't make sense. what model is used for the lobby? (we could actually just use the real escape lobby)." (inbox #2763 in spry-hedgehog).
 - "the perspective doesn't match at all. she is walking on the background wall" (inbox #2763 in spry-hedgehog).
 
-**Read as** (the assistant's reading): one sees her building's lobby through the door, the one the escape has, in a perspective in which she stands on its floor. One model of the lobby serves the door and this step; the view through the door is pull request #2764.
+**Read as** (the assistant's reading): one sees her building's lobby through the door, the one the escape has, in a perspective in which she stands on its floor. One model of the lobby serves the door and this step. The door shows it, by the game's own camera, so she walks out on its floor.

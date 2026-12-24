@@ -669,15 +669,15 @@ func _test_the_bubble_is_told_the_picture_of_the_winners_kind_and_subject(t: Tes
 	var lines: Array[String] = []
 	var bubble := _Bubble.new()
 	var cue := _Cue.new(HintKind.Kind.TURN_BACK)
-	var skip := ThoughtPicture.overlaid([&"events/skip"] as Array[StringName], Vector2(30.0, 20.0))
-	cue.be_about(skip)
+	var cart := ThoughtPicture.overlaid([&"events/food_cart"] as Array[StringName], Vector2(30.0, 20.0))
+	cue.be_about(cart)
 	var watch := _watch(t, [cue] as Array[HintWatcher], lines, bubble)
 	var her := _her(t)
 	watch.use_player(her)
 	await _frames(t, 3)
 	var up: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.TURN_BACK)]
 	t.check(bubble.told() == up, "the picture answered for the winner's kind is the one told")
-	t.check(_pictures.subjects_asked().has(skip),
+	t.check(_pictures.subjects_asked().has(cart),
 			"and the pictures were asked with the very thing the hint is about")
 	_finish(her, watch)
 

@@ -35,10 +35,25 @@ extends RefCounted
 enum Call { NOTHING, HER, A_SCENE }
 
 var _call := Call.NOTHING
+## The vehicle it is, by its name in `VehicleFootprint`; empty for one still drawn at the size its row declares.
+var _named := &""
 
 ## A car that drives.
 static func driving() -> VehicleSpec:
 	return VehicleSpec.new()
+
+## The same car as the vehicle `vehicle` of `VehicleFootprint`'s table, at its real size.
+func on_the_ground_of(vehicle: StringName) -> VehicleSpec:
+	_named = vehicle
+	return self
+
+## The ground it drives on: its vehicle's, or the `shape` its row declares for one drawn at a size of its own.
+func ground(shape: GroundShape) -> VehicleFootprint:
+	return VehicleFootprint.of(_named) if has_its_real_size() else VehicleFootprint.drawn_at(shape)
+
+## Whether it stands on the ground of its model (`on_the_ground_of()`).
+func has_its_real_size() -> bool:
+	return not _named.is_empty()
 
 ## It is on a call while it stands for her and its men are out, and drives by on none otherwise: the
 ## patrol car.

@@ -39,7 +39,7 @@ func run(t: TestRunner) -> void:
 				if not one.is_placed():
 					continue
 				rows[one.row_id()] = int(rows.get(one.row_id(), 0)) + 1
-				if not one.is_a_parked_vehicle():
+				if not one.stands_on_its_ground():
 					continue
 				var ground := _footprint(map, one).grow(-SPARE)
 				if map.fixtures().has_a_pit_under(BodyStance.of_plan(map, one).parked_ground()) or map.fixtures().has_a_foot_under(
@@ -48,7 +48,7 @@ func run(t: TestRunner) -> void:
 					print("ZP %d %d %s at %s" % [day, i, one.row_id(), map.world_to_tile(one.placed_at())])
 				for b in plans.size():
 					var other := plans[b]
-					if a == b or not other.is_placed() or (other.is_a_parked_vehicle() and b < a):
+					if a == b or not other.is_placed() or (other.stands_on_its_ground() and b < a):
 						continue
 					if not other.stands_still():
 						for point in other.walks():
@@ -60,7 +60,7 @@ func run(t: TestRunner) -> void:
 						continue
 					if not _stands_in(map, ground, other):
 						continue
-					if other.is_a_parked_vehicle():
+					if other.stands_on_its_ground():
 						vehicles += 1
 					else:
 						others += 1
@@ -90,7 +90,7 @@ func _footprint(map: CityMap, van: EventPlan) -> Rect2:
 
 ## Whether a piece of `other` reaches into `ground`.
 func _stands_in(map: CityMap, ground: Rect2, other: EventPlan) -> bool:
-	if other.is_a_parked_vehicle():
+	if other.stands_on_its_ground():
 		return _footprint(map, other).grow(-SPARE).intersects(ground)
 	for piece in BodyStance.of_plan(map, other).pieces():
 		var shape := piece.ground_shape()

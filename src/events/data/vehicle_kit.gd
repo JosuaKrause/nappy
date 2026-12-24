@@ -11,9 +11,6 @@ extends RefCounted
 ## (`docs/todo/2026-12-14-golden-pelican/plan.md`, section 8: J and K); until then their pages are loaded by nothing and
 ## the game draws what their event's look draws.
 ##
-## **The police car is the one vehicle here that is not at real size yet**: its pictures are the ones the game has drawn it
-## from since it got a model, on the events' own page. Step J gives it the pictures and the page of its real size.
-##
 ## **No size of the ground is written here**: `VehicleFootprint` is the one table of the vehicles' sizes.
 ##
 ## **Where a door is in a wall, when it opens and where whoever gets out stands is `VehicleDoor`'s**
@@ -169,8 +166,9 @@ static func _make_all() -> Array[VehicleKit]:
 	return [
 		# Its side's wheels touch the bottom row of its canvas and every other view ends two rows above its own, as the
 		# crowd's car's do (`CarLook.CANVAS_BOTTOM_MARGIN`).
-		VehicleKit.new("police_car", EventDef.Look.POLICE_CAR, &"events",
-				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(27.0, 24.0))._driving()._in_the_game()._with_a_police_cars_lamps(),
+		VehicleKit.new("police_car", EventDef.Look.POLICE_CAR, &"vehicle_police_car",
+				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(50.0, 45.0))._driving()._in_the_game()._with_a_police_cars_lamps() \
+				._with_front_doors(),
 		VehicleKit.new("unmarked_van", unmarked, &"vehicle_unmarked_van",
 				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(95.0, 79.0))._driving() \
 				._with_sliding_doors(Vector2(27.0, 42.0), Vector2(61.0, 42.0), Vector2(4.0, 106.0)),
@@ -227,7 +225,7 @@ func look() -> EventDef.Look:
 	return _look
 
 
-## The atlas group that holds its pictures and its shadows, the police car's shadows apart, which are on the shadows' own.
+## The atlas group that holds its pictures and its shadows.
 func page() -> StringName:
 	return _page
 
@@ -370,8 +368,20 @@ func _with_sliding_doors(east_at: Vector2, west_at: Vector2, back_at: Vector2) -
 	return self
 
 
+## The police car's front doors, shut or open: the one in the side in view heading east or west, and either side's heading
+## up or down the screen.
+func _with_front_doors() -> VehicleKit:
+	_add_door("east", "right_front", 1, Vector2(34.0, 27.0))
+	_add_door("west", "left_front", 1, Vector2(27.0, 26.0))
+	_add_door("south", "left_front", 1, Vector2(45.0, 37.0))
+	_add_door("south", "right_front", 1, Vector2(-6.0, 28.0))
+	_add_door("north", "left_front", 1, Vector2(-6.0, 28.0))
+	_add_door("north", "right_front", 1, Vector2(45.0, 28.0))
+	return self
+
+
 func _add_door(way: String, door: String, pictures: int, corner: Vector2) -> void:
-	var made: Array[Overlay] = []
+	var made := doors(way)
 	for n in pictures:
 		made.append(Overlay.new("%s_door_%s_%d" % [body(way), door, n + 1], corner))
 	_doors[way] = made

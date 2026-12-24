@@ -652,7 +652,7 @@ func park_layout(block: Vector2i) -> ParkLayout:
 			return null
 		var none: Array[ParkLayout.Entrance] = []
 		_park_layouts[block] = ParkLayout.new(grid(), layout.open_ground(), hash("park_layout:%d:%d:%d" % [city_seed(), block.x,
-				block.y]), none, ParkLayout.Style.SWINGING, ParkLayout.SAND, layout.playground_rect(),
+				block.y]), none, ParkLayout.Style.SWINGING, layout.playground_rect(),
 				_middle_of_the_park(block))
 	return _park_layouts[block]
 
@@ -670,13 +670,19 @@ func park_furniture(block: Vector2i) -> ParkFurniture:
 			return null
 		var open := layout_of(block).open_ground()
 		var size := lattice().block_size()
-		var swing := Rect2()
-		if layout_of(block).has_playground():
-			var frame := Vector2(AtlasTable.baked().native_size(SWING_FRAME))
-			swing = Rect2(swing_position(layout_of(block).playground_rect()) - frame * Vector2(0.5, 1.0), frame)
 		_park_furniture[block] = ParkFurniture.new(park, hash("park_furniture:%d:%d:%d" % [city_seed(), block.x, block.y]),
-				float(open.get_area()) / float(size.x * size.y), swing)
+				float(open.get_area()) / float(size.x * size.y), park.laid_out() if layout_of(block).has_playground() else null)
 	return _park_furniture[block]
+
+## Overrides WorldMap.has_something_of_its_own_on.
+func has_something_of_its_own_on(ground: Rect2) -> bool:
+	if super(ground):
+		return true
+	var middle := ground.get_center()
+	if not tile_at(world_to_tile(middle)) in [GameEnums.TileType.PARK, GameEnums.TileType.PLAYGROUND]:
+		return false
+	var park := park_furniture(lot_holding(middle))
+	return park != null and park.stands_on(ground)
 
 ## The blocks that have a layout (`_block_layouts`).
 func blocks_with_layouts() -> Array:
@@ -1701,16 +1707,11 @@ func close_streets(closures: Array[RoadClosure]) -> void:
 
 # --------------------------------------------------------------- conversion ---
 
-## The picture the swing frame is drawn as (`Prop.SWING_FRAME`).
-const SWING_FRAME := &"props/swing_frame"
-
-## The swing frame's own point inside `playground` — the playground's world-rect centre, 8px
-## above its bottom edge — so a caller can point at the swing itself rather than the whole
-## playground box. Kept in step with where `City._dress_block()` actually draws the frame: both
-## read the same two numbers off the same rect.
-func swing_position(playground: Rect2i) -> Vector2:
-	var world := tile_rect_to_world(playground)
-	return Vector2(world.get_center().x, world.end.y - 8.0)
+## Where the swings of the park at `block` stand, the middle of the ground they cover, so that a caller can point at them rather
+## than at the whole playground: what the park's own playground says (`ParkLayout.laid_out()`), INF where it has none.
+func swing_position(block: Vector2i) -> Vector2:
+	var park := park_layout(block)
+	return park.laid_out().place_of(&"swing") if park != null and park.laid_out() != null else Vector2.INF
 
 func tile_type_at_world(world_position: Vector2) -> GameEnums.TileType:
 	return tile_at(world_to_tile(world_position))

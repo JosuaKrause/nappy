@@ -102,6 +102,8 @@ var solid_ground := Rect2()
 ## The outline its row's ground is (`ground_shape()`), null for a row with no picture, and the
 ## box its drawing fills (`drawn_box()`) with the one its row occupies (`footprint()`).
 var shape: GroundShape = null
+## The ground a car that drives covers at every heading (`vehicle_ground()`), null for every other row.
+var car_ground: VehicleFootprint = null
 var box := Rect2()
 var footprint_box := Rect2()
 ## The axis its solid body lies along (`solid_axis()`), the axis its spread runs along
@@ -199,6 +201,7 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.solid_ground = instance.solid_box()
 	fake.emitting = instance.current_intensity()
 	fake.shape = instance.ground_shape()
+	fake.car_ground = instance.vehicle_ground()
 	fake.box = instance.drawn_box()
 	fake.footprint_box = instance.footprint()
 	fake.solid_direction = instance.solid_axis()
@@ -442,7 +445,7 @@ func solid_box() -> Rect2:
 
 ## Overrides EventInstance.is_solid_within.
 func is_solid_within(at: Vector2, reach: float) -> bool:
-	if of_row != null and of_row.body().is_a_vehicle():
+	if of_row != null and of_row.body().stands_on_its_ground():
 		return at.distance_to(at.clamp(solid_box().position, solid_box().end)) <= reach
 	return at.distance_to(body_position()) <= solid_reach() + reach
 
@@ -457,6 +460,10 @@ func current_intensity(_pulse_multiplier_override := -1.0) -> float:
 ## Overrides EventInstance.ground_shape.
 func ground_shape() -> GroundShape:
 	return shape
+
+## Overrides EventInstance.vehicle_ground.
+func vehicle_ground() -> VehicleFootprint:
+	return car_ground
 
 ## Overrides EventInstance.drawn_box.
 func drawn_box() -> Rect2:

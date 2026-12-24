@@ -36,6 +36,7 @@ func run(t: TestRunner) -> void:
 	_test_tree_runs_are_straight_runs_of_three_to_five(t)
 	_test_tree_runs_are_fixed_for_the_seed(t)
 	_test_trees_line_only_the_streets_a_run_may_take(t)
+	_test_a_side_street_of_her_first_walks_has_trees_near_its_ends_alone(t)
 	_test_pits_keep_their_spacing_across_a_whole_run(t)
 	_test_the_spacing_is_the_runs_own_on_streets_of_two_widths(t)
 	_test_a_pit_is_on_its_streets_inner_sidewalk_on_streets_of_two_widths(t)
@@ -422,6 +423,20 @@ func _drawn_city(purpose: GameEnums.BlockPurpose, lattice := Lattices.game(), se
 	return map
 
 ## The street keys of `runs`, as a set.
+## **A street of her first two walks that runs across has a tree only at its first or last pit**, since one further in would
+## leave that sidewalk no room for what shuts a side street there; it has trees like any other.
+func _test_a_side_street_of_her_first_walks_has_trees_near_its_ends_alone(t: TestRunner) -> void:
+	var beside := 0
+	for map in _maps:
+		for tree in StreetTrees.planted(map):
+			if tree.street().z != 0 or not map.tutorial_ground().marks(tree.street()):
+				continue
+			beside += 1
+			var tiles := map.street_network().by_key(tree.street()).tile_rect()
+			t.check(mini(tree.tile().x - tiles.position.x, tiles.end.x - 1 - tree.tile().x) <= 1,
+					"seed %d: the tree at %s stands near an end of its street" % [map.city_seed(), tree.tile()])
+	t.check(beside > 0, "some such street has trees (%d)" % beside)
+
 func _run_streets(runs: Array[StreetTrees.Run]) -> Dictionary:
 	var keys := {}
 	for run in runs:
