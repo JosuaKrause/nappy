@@ -34,3 +34,16 @@ its own size: the clouds of the two vehicles that raise a thought, the ice cream
 game's own bubble, and a badge for each vehicle drawn by the game's own edge. No vehicle that parks has a badge in play;
 the edge is handed them here to be looked at.
 "Before" is f3fd140db, as above, and "now" the commit that adds the picture.
+
+## The neighbor before a van at the station's door
+
+`neighbor-before-the-van.webp` is 6 seconds of the running game at its own size, a picture every 50 ms: seed 4260, day 2,
+where a delivery van stands on the sidewalk in front of the power station's door. The neighbor who leaves for work comes
+along the sidewalk, steps down onto the road at the van's front, walks past it and goes on out of her view. She is put
+down by hand, off his way, and the crowd is taken off before the clip begins.
+
+## Parked vehicles on the last night
+
+`parked-vehicles-at-night.webp` is day 14 in the blackout at the day's last light, from the pictures' probe with
+`--blackout` and the daylight held at dusk: delivery van, ice cream truck, repair van and moving van on the upper
+sidewalk of a street running across.
