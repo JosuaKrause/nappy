@@ -115,9 +115,9 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(HIGHEST_MARK + 10.0 + MARK_WID
 ##
 ## **And only while any of it can be on the screen** (`CrowdView.drawn_box()`, `DRAWN_REACH`). Most
 ## of the crowd is off screen, and those agents were most of the redraws and every car's caret
-## projection; the key is still kept every frame, so nothing about the picture's own state depends
-## on where the camera is, and an agent coming back into the box redraws once on that frame whatever
-## the key says.
+## projection. **Off the screen the key is not worked out**: only what the look's next picture goes by
+## is kept, every tick (`AgentLook.goes_unseen()`), so an agent coming back into the box has the
+## picture it would have had, and redraws once on that frame whatever the key says.
 ##
 ## **A term missing from the key is a frozen picture rather than a crash**, the same rule
 ## `EventLook.redraw_if_the_picture_changed()` states for the catalogue's own gate — so the key

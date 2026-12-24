@@ -30,7 +30,8 @@ const WAITS_IN_MID_STEP := 6
 var _figure := WalkerFigure.new()
 ## What they do while they stand.
 var _motion := StandingMotion.new()
-## Whether they are drawn walking or standing, as `picture()` last answered, which every tick asks.
+## Whether they are drawn walking or standing, as `goes_unseen()` last worked out, which every tick does,
+## on the screen or off it.
 var _walking := false
 ## For how many ticks no step has been taken.
 var _held_for := 0

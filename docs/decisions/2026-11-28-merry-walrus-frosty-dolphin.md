@@ -1,7 +1,7 @@
 # merry-walrus — The crowd's tick is cheaper than before people looked at the cars · 2026-12-24
 
 
-The player: "it is now very laggy we need to sort that out", "it's also laggy on the laptop" (speckled-elk #1811). The rule that nobody of the crowd is driven through (the record leafy-magpie) had made the crowd's tick 16 to 20 in a hundred dearer. The work: take away questions asked for nothing, and change nobody's step.
+The player: "it is now very laggy we need to sort that out", "it's also laggy on the laptop" (speckled-elk #1811). The rule that nobody of the crowd is driven through (the record leafy-magpie) had made the crowd's tick dearer, 7 to 17 in a hundred in the middle at the six corners below. The work: take away questions asked for nothing, and change nobody's step.
 
 ## Measured
 
@@ -27,7 +27,7 @@ The first four together, then the last two, by the engine's own count of time in
 - **Whether somebody has left the crowd's box** (601 / 217): one look at a rectangle answers for nearly everybody (`CrowdField.is_well_inside()`).
 - **The picture of somebody off the screen** (853 for all walkers; the end of an agent's tick 2236 / 1148): only the way he faces and his standing are kept, and the sector is worked out when the heading changes (`AgentLook.goes_unseen()`).
 - **The lanes a walker looks down for a body** (477 / under 100): `ClearGround` had the answer of each tile already.
-- **The lists of cars and walkers** (194 / a few): sorted when somebody has come or gone, which comparing the two lists tells.
+- **The lists of cars and walkers** (194 / a few): sorted when somebody has come or gone, which comparing the crowd with who was last sorted tells; where the crowd takes a body out itself it forgets who that was, since a car parked and let in again on the next tick leaves the crowd reading as it did.
 - **Which junction a car or a walker comes to** (323 / under 50): kept for as long as he is on the same tile.
 - **Small calls on the way of every walker** (a car's arc asked of somebody with no turn, the figures near him where there are none).
 
