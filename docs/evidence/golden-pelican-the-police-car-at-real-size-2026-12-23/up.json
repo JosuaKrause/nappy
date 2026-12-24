@@ -1,0 +1,48 @@
+{
+ "version": 1,
+ "name": "Day 8, staged: a patrol car comes up a street and stops for her",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "car": {
+   "world": [
+    3206,
+    3798
+   ]
+  },
+  "start": {
+   "world": [
+    3268,
+    3560
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 8,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "south"
+  },
+  "events": [
+   {
+    "name": "car",
+    "row": "police_patrol",
+    "at": "car",
+    "heat": 3
+   }
+  ]
+ },
+ "playback": {
+  "walk": "11p",
+  "duration": 11.0,
+  "capture_at": 3.0,
+  "observations": []
+ }
+}

@@ -1,0 +1,76 @@
+--- a/src/events/simulation/behaviours/event_investigation.gd
++++ b/src/events/simulation/behaviours/event_investigation.gd
+@@ -75,7 +75,29 @@
+ ## One tick: notice, stop and owe its men; wait for them; then drive its route again.
+ ##
+ ## Overrides EventBehaviour.step.
++## Seconds since its door began to open for its men, -1 before; and that way through it.
++var _door_for := -1.0
++var _through: VehicleDoor.Passage = null
++var _door := 0
++
++static func delta_of_a_tick() -> float:
++	return 1.0 / Engine.physics_ticks_per_second
++
++func door_shown() -> int:
++	return _door
++
++func _open_the_door(delta: float) -> void:
++	if _officers_owed <= 0 and _door_for < 0.0:
++		return
++	if _door_for < 0.0:
++		_through = VehicleDoor.of(EventDef.Look.POLICE_CAR, _figure.solid_axis()).passage()
++		_door_for = 0.0
++	else:
++		_door_for += delta
++	_door = _through.picture(_door_for)
++
+ func step(delta: float) -> void:
++	_open_the_door(delta)
+ 	_investigate()
+ 	if runs_its_route() and _course.moves() and _figure.walks().size() > 1:
+ 		_route.advance(delta)
+@@ -163,6 +185,8 @@
+ 
+ ## How many men it has stopped for and still owes.
+ func officers_owed() -> int:
++	if _door_for < VehicleDoor.THROUGH_AFTER - delta_of_a_tick():
++		return 0
+ 	return _officers_owed if not _figure.is_gone() and not _figure.is_on_its_way_out() else 0
+ 
+ ## Takes one man `EventManager` put down at its door, so it stands until he is back; his event
+--- a/src/events/simulation/event_instance.gd
++++ b/src/events/simulation/event_instance.gd
+@@ -1813,6 +1813,13 @@
+ func ground_shape() -> GroundShape:
+ 	return _def.ground_shape()
+ 
++func door_shown() -> int:
++	var investigation := _composed.investigation()
++	return investigation.door_shown() if investigation != null else 0
++
++func side_she_is_on() -> Vector2:
++	return _side_she_is_on()
++
+ ## The ground it covers at every heading, a car that drives (`EventDef.vehicle_ground()`); null for every other row.
+ func vehicle_ground() -> VehicleFootprint:
+ 	return _def.vehicle_ground()
+--- a/src/events/simulation/views/event_vehicle_look.gd
++++ b/src/events/simulation/views/event_vehicle_look.gd
+@@ -134,6 +134,16 @@
+ 				Vector2(0.0, _ground_line()) - _modelled.ground_point_on_the_shadow())
+ 	_drawer.stand(canvas, _modelled.body(_view_sector), at)
+ 	_drawer.stand(canvas, _modelled.wheels(_view_sector, event.path_travelled()), at + back_down)
++	if event.door_shown() > 0:
++		var way: String = GroundShadow.WAYS[_view_sector]
++		var side := event.side_she_is_on()
++		var left := event.facing_now().orthogonal().dot(side) > 0.0
++		var body := _modelled.body(_view_sector)
++		for door in VehicleKit.of(&"police_car").doors(way):
++			if door.picture().contains("left") == left:
++				var size := EventPictures.native_size(body)
++				_drawer.paint(canvas, door.picture(), Rect2(at - Vector2(size.x * 0.5, size.y) + door.at(),
++						EventPictures.native_size(door.picture())))
+ 	var shining := _shining_on(canvas)
+ 	var lit: Array[Lit] = []
+ 	for lamp in shining:
