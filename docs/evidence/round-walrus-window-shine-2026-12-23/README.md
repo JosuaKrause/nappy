@@ -4,7 +4,7 @@
 its wall, as a street lamp's glass does; nothing else in the picture differs, and no light falls on the sidewalk.
 
 **Source.** Commit `4454f77d6962fccdb28e93c3a6fe04bad0e8b2f6` on the branch
-`trial-round-walrus-lit-windows-shine-at-dusk`, not merged. Seed 4242, day 2, she stands before a house beside
+`trial-round-walrus-lit-windows-shine-at-dusk` (`refs/pull/2748/head`), not merged. Seed 4242, day 2, she stands before a house beside
 a junction with traffic lights (`--spawn signal --walk 0.7n`), windowed, 1280x720.
 
 **How the pictures were made.** Frames from Godot's movie writer at 20 a second (50 ms a frame), so the three
