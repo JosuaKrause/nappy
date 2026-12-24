@@ -13,7 +13,7 @@ extends "res://tests/probes/golden_pelican_parked_vehicles_shots.gd"
 const PLACED := "upper,lower,left,right,corner"
 ## What of the screen round his place each cut holds, and how far along the street she stands from him.
 const CUT := Rect2i(-250, -190, 500, 380)
-const HER_WAY_OFF := 88.0
+const HER_WAY_OFF := 66.0
 ## How far the man who shouts goes before he turns round, so that a clip shows it.
 const HIS_BEAT := 70.0
 
@@ -60,19 +60,26 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 	var path := PackedVector2Array()
 	if row.moves():
 		path = PackedVector2Array([at, at + _at(vertical, HIS_BEAT, 0.0)])
-	await _stand_her(t, at + _at(vertical, HER_WAY_OFF + (HIS_BEAT if row.moves() else 40.0), 0.0), _at(vertical, -1.0, 0.0))
+	await _stand_her(t, at + _at(vertical, HER_WAY_OFF + (HIS_BEAT if row.moves() else 60.0), 0.0), _at(vertical, -1.0, 0.0))
 	for other: EventInstance in events.instances().duplicate():
 		events.retire(other)
 	var man := events.spawn_extra(row, at, path)
 	await _pass(t, 60)
 	var cut := CUT
-	cut.position += Vector2i(t.get_viewport().get_canvas_transform() * (man.global_position + _at(vertical, 40.0, 0.0)))
+	cut.position += Vector2i(t.get_viewport().get_canvas_transform() * ((at if row.moves() else man.global_position) + _at(vertical, 40.0, 0.0)))
 	cut = cut.intersection(Rect2i(Vector2i.ZERO, Vector2i(t.get_viewport().get_visible_rect().size)))
+	for other: EventInstance in events.instances().duplicate():
+		if other != man:
+			events.retire(other)
 	print("SHOT %s %s at %s, tile %s, faces %s, cut %s" % [id, place, man.global_position, tile, man.facing_now(), cut])
 	for n in maxi(1, int(float(OS.get_environment("CLIP")) * 60.0 / TICKS_A_PICTURE)):
 		await _pass(t, TICKS_A_PICTURE)
 		for bubble: Node in t.get_tree().root.find_children("*", "ThoughtBubble", true, false):
 			(bubble as CanvasItem).visible = false
+		# The cat the game sends her is still an old drawing.
+		for other: EventInstance in events.instances().duplicate():
+			if other != man:
+				events.retire(other)
 		await RenderingServer.frame_post_draw
 		t.get_viewport().get_texture().get_image().get_region(cut) \
 				.save_png("%s/%s-%s-%04d.png" % [OS.get_environment("SHOTS"), id, place, n])
