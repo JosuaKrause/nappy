@@ -1761,8 +1761,13 @@ func _test_the_shot_ends_on_her_view_and_lets_her_out_of_her_door(t: TestRunner)
 			% [in_view.size(), people.size()])
 	var clock := Engine.time_scale
 	Engine.time_scale = _SHOT_SCALE
+	# A picture covers one tick at most, however loaded the machine: several would take her from the doorway to
+	# where play begins between two pictures, and the door could not be seen to shut on her way.
+	var steps := Engine.max_physics_steps_per_frame
+	Engine.max_physics_steps_per_frame = 1
 	var frames := await _drawn_frames(t, main, func() -> bool:
 			return main.find_children("*", "OpeningShot", false, false).is_empty(), 3)
+	Engine.max_physics_steps_per_frame = steps
 	Engine.time_scale = clock
 	var at := _hand_back_frame(frames)
 	t.check(at > 0, "the shot's camera handed the view to hers (%d frames)" % frames.size())
