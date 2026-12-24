@@ -1,4 +1,4 @@
-# teal-heron — Does day 1 start smoothly now? · 2026-12-23
+# feathery-egret — Does day 1 start smoothly now? · 2026-12-23
 
 The shot comes to rest with her door in the picture. The door opens, she comes out with the stroller and walks down to the sidewalk while the picture stands still. Then she is yours, and the meters and the clock come in.
 

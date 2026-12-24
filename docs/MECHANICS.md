@@ -1028,7 +1028,7 @@ populated. Day 2 lets its cars in from the first frame: it has no car-free start
 **Every day that starts at her door opens it first** (inbox #2153 in misty-llama): her street door shows
 its open picture (`City.HomeDoor.swing_open()`) and stands open for `DoorOpening.OPEN_SECONDS` (0.5 s)
 with her still inside. **Then she walks out of it with the stroller**, seen from the doorway on, at her own
-walking pace, and is never put down before it at once (inbox #2742, and the player on it: "no getting out of the home is
+walking pace, and is never put down before it at once (inbox #2742 in amber-marten: "no getting out of the home is
 the point"). She waits behind the wall (`DoorStepOut.wait_behind()`); as long as her feet are inside, she is drawn over the house but only where the
 doorway shows her (`Stroller.come_from_behind()`, `assets/shaders/doorway.gdshader`), dark in the hall and lit by the time she is
 through. Once she is past the wall's foot the door is shut in the very next picture (`swing_shut()`): a door somebody comes out of
@@ -1085,7 +1085,7 @@ ends in it.
   a longer way takes longer; `tests/probes/pebbly_newt_way_length.gd` prints the shortest, the typical and the longest. Her door's own sequence is held once, by every day's (above). The camera is a plain `Camera2D` of its own, at her zoom, turn and limits,
   retired as play begins (`CameraHandover`), which hands the view back to hers.
 - **The shot ends on the picture play begins with, to the pixel, centred on where play begins** (inbox #2078 in
-  dappled-otter, inbox #2099 in tiny-swan, inbox #2742): the sidewalk below her door, the door in the picture above it. Her own camera
+  dappled-otter, inbox #2099 in tiny-swan, inbox #2742 in amber-marten): the sidewalk below her door, the door in the picture above it. Her own camera
   rests there with no look-ahead from before the shot begins (`DoorStepOut.wait_behind()`), and the line ends on
   that camera's screen centre, its limits applied. The camera stands still while she comes out to the middle of its picture
   and is hers without a movement. It goes to her softly with her own first step (`Stroller.release_camera_focus()`),
