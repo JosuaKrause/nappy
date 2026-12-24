@@ -38,8 +38,11 @@ const FRAME := &"ui/thought_bubble"
 ## The atlas pages the bubble's pictures are regions of, each held for as long as it stands: the
 ## frame's own page (the signs and the crosswalk glyphs are regions of it too), the events'
 ## silhouettes and the men's (the chase's robber), the closure's barrier and sign, the chalk mark and the pram that stands on the
-## crosswalk's band (the `stroller` page, held for the whole run anyway).
-const GROUPS: Array[StringName] = [&"ui", &"events", &"men", &"street_kit", &"decoration", &"stroller"]
+## crosswalk's band (the `stroller` page, held for the whole run anyway), what fills a sidewalk (the restaurant and the
+## stall), and the ice cream truck. Every one is held from boot (`main.RESIDENT_GROUPS`), so a bubble reads nothing from disk:
+## the night raid's van is on a page its own day alone holds, and is not named here.
+const GROUPS: Array[StringName] = [&"ui", &"events", &"men", &"street_kit", &"decoration", &"stroller",
+		SidewalkFilling.PAGE, &"vehicle_ice_cream_truck"]
 ## From her origin to the frame's bottom-centre anchor, the trailing dot's foot.
 const FOOT_HEIGHT := 50.0
 ## The cloud's rectangle in world px from her origin: the frame (66x46) standing on its anchor, the

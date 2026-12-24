@@ -1527,8 +1527,14 @@ is drawn from the one picture its model has for the sidewalk it stands on, one o
 - **Half of the dug-up sidewalks have two people at work** (`SiteCrew`), by the place a site is at, on a clock of the
   site's own: no two sites are in step, and a paused game holds them still.
 - **What leans on a house stands only where one is**: the scaffolding everywhere, and on the upper sidewalk of a street
-  running across the dumpster, whose chute hangs from a window over its middle. With no house behind all of it the dumpster
-  stands there without a chute (`SealPlanner._below_a_window()`).
+  running across the dumpster with its chute.
+- **A chute hangs from a window that is there**, on the first floor over the ground, over no way in and behind no fire
+  escape. The standing houses say which those are (`Building.windows_to_hang_from()`, `UpperWindows`), and the dumpster is
+  moved along its street to the nearest one, 96px at most (`SealPlanner._hang_the_chutes()`). Where none is near, on a
+  house of one floor among others, the dumpster stands without a chute.
+- **No thing that long stands on the tile beside a junction** where it would leave her less than her 28px of the crossing
+  street's sidewalk (`RowGround._keeps_the_corner_open()`), as no parked vehicle does: on a street running across the
+  restaurant's tables and the dug-up sidewalk, whose ends reach over the corner from there.
 - **How long a thing is carries its noise no further.** The restaurant's and the stall's noise is priced from the middle of
   the thing (`EventDef.datum()`), so it reaches 64px along the street from there and no more: she hears them passing on the
   road beside them, and not from before their ends.

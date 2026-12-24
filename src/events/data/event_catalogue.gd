@@ -3050,7 +3050,7 @@ func _skip() -> EventDef:
 
 ## The other half of the same soft seal: a scaffold against the front of a house, its foot boarded up. On a street running
 ## across the screen it stands on the upper sidewalk alone, since the front it stands against shows only there (inbox #2752
-## in amber-marten: "scaffolding only works on a vertical street or the north side on a horizontal").
+## in calm-gecko: "scaffolding only works on a vertical street or the north side on a horizontal").
 func _scaffolding() -> EventDef:
 	var row := _draft("scaffolding")
 	row.scripted_on(0, 1)

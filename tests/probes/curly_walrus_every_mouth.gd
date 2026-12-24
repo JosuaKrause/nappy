@@ -14,6 +14,12 @@ func run(t: TestRunner) -> void:
 	var used: Dictionary[String, int] = {}
 	for number in range(1, 61):
 		var map := CityGenerator.generate(number, Lattices.game())
+		# A window in every bay of every house, so that every dumpster with a house behind it is moved below one.
+		var windows := UpperWindows.new()
+		for lot in map.building_lots():
+			var front := map.tile_rect_to_world(lot)
+			for bay in FrontGrid.new().bays_in(lot.size.x):
+				windows.add(Vector2(front.position.x + (bay + 0.5) * FrontGrid.new().bay_width(), front.end.y))
 		var bare := StreetTrees._kept_for_what_shuts_a_side_street(map)
 		var gone := 0
 		for run in StreetTrees.runs(map):
@@ -32,7 +38,8 @@ func run(t: TestRunner) -> void:
 			var tree := RouteTree.for_day(map, day, tutorial)
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash("seals:%d:%d" % [number, day])
-			var seals := SealPlanner.plan_day(rows, map, DaySpec.for_day(day), tree, rng, {}, null, tutorial)
+			var seals := SealPlanner.plan_day(rows, map, DaySpec.for_day(day), tree, rng, {}, null, tutorial,
+					[] as Array[EventPlan], [] as Array[EventPlan], windows)
 			for mouth in tutorial.side_street_mouths():
 				var segment: StreetNetwork.Segment = mouth[0]
 				var at_a := bool(mouth[1])

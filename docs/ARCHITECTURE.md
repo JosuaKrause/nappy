@@ -177,6 +177,8 @@ src/
 	                      the city's fronts answer for the sidewalk before it
 	front_grid.gd         how a front is divided into bays and floors (`FrontGrid`): the city makes one
 	                      and hands it to every building, and no other reader of a front needs it
+	upper_windows.gd      the windows a dumpster's chute can hang from (`UpperWindows`): the city's fronts say
+	                      them and the day's seals are handed them
 	house_front.gd        one house's front put together from the kit's parts (`HouseFront`): which is laid
 	                      where and in what order; the building says what its front has
 	public_front.gd       what of stone one public building wears (`PublicFront`): which of the seven fronts,

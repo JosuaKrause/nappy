@@ -30,6 +30,7 @@ func run(t: TestRunner) -> void:
 	_test_every_row_that_is_a_wall_by_its_body_shuts_its_sidewalk(t)
 	_test_every_soft_seal_shuts_both_sidewalks(t)
 	_test_a_soft_seal_stands_nothing_where_it_has_no_picture(t)
+	_test_a_stall_in_an_alleys_mouth_shuts_the_alley(t)
 	_test_every_hard_seal_shuts_its_street_by_all_its_bodies_together(t)
 	_test_the_days_flood_goes_through_no_row_of_wrecks(t)
 	_test_a_regions_wall_and_its_door_shut_both_sidewalks(t)
@@ -116,6 +117,11 @@ func _widest_strip(map: CityMap, segment: StreetNetwork.Segment, plans: Array[Ev
 ## edges are walls to her.
 func _line_past(t: TestRunner, map: CityMap, segment: StreetNetwork.Segment, plans: Array[EventPlan], from: float,
 		to: float) -> float:
+	return _line_past_on(t, map, map.tile_rect_to_world(segment.tile_rect()).position, segment.horizontal, plans, from, to)
+
+## `_line_past()` along any strip that runs across the screen (`horizontal`) or up it, `corner` its upper left end.
+func _line_past_on(t: TestRunner, map: CityMap, corner: Vector2, horizontal: bool, plans: Array[EventPlan], from: float,
+		to: float) -> float:
 	var holder := Node2D.new()
 	t.add_child(holder)
 	for plan in plans:
@@ -123,9 +129,8 @@ func _line_past(t: TestRunner, map: CityMap, segment: StreetNetwork.Segment, pla
 		instance.setup(plan.row(), plan.placed_at(), PackedVector2Array(), plan.faces(),
 				EventSurroundings.new().reading(_rows(map.lattice())).on(map))
 		holder.add_child(instance)
-	var along := Vector2.RIGHT if segment.horizontal else Vector2.DOWN
-	var across := Vector2.DOWN if segment.horizontal else Vector2.RIGHT
-	var corner := map.tile_rect_to_world(segment.tile_rect()).position
+	var along := Vector2.RIGHT if horizontal else Vector2.DOWN
+	var across := Vector2.DOWN if horizontal else Vector2.RIGHT
 	var middle := corner + along * (BodyStance.of_plan(map, plans[0]).center() - corner).dot(along)
 	for edge: Array in [[from, -1.0], [to, 1.0]]:
 		var at: float = edge[0]
@@ -235,6 +240,29 @@ func _test_every_row_that_is_a_wall_by_its_body_shuts_its_sidewalk(t: TestRunner
 			t.check(stood.size() == row.body().vehicles().size(), "%s was asked as each vehicle it may be (%s of %s)"
 					% [row.id(), stood.keys(), row.body().vehicles()])
 		t.check(asked >= 5, "the catalogue has walls of objects and vehicles to ask (%d)" % asked)
+
+## **A market stall in an alley's mouth shuts the alley**: at both ends of an alley running up the screen and of one running
+## across it, in a real city, she gets past it along no line between the two houses.
+func _test_a_stall_in_an_alleys_mouth_shuts_the_alley(t: TestRunner) -> void:
+	var map := CityGenerator.generate(4242, Lattices.game())
+	var stall := SealPlanner.sealed_variant(_rows(map.lattice()).by_id("market_stall"), false)
+	var asked := {}
+	for rect in map.alley_lots():
+		var vertical := rect.size.x < rect.size.y
+		if asked.has(vertical):
+			continue
+		asked[vertical] = true
+		var alley := map.tile_rect_to_world(rect)
+		var width := alley.size.x if vertical else alley.size.y
+		for at_start: bool in [true, false]:
+			var wall := SealPlanner.alley_mouth_wall(map, rect, vertical, at_start, stall, [] as Array[EventPlan])
+			var name := "the %s end of an alley running %s, %.0fpx wide" % ["first" if at_start else "last",
+					"up" if vertical else "across", width]
+			var box := wall.shut_ground().box()
+			t.check(is_equal_approx(box.size.x if vertical else box.size.y, width), "a stall is as wide as %s" % name)
+			t.check(_line_past_on(t, map, alley.position, not vertical, [wall], 0.0, width) < 0.0,
+					"she gets past a stall nowhere at %s" % name)
+	t.check(asked.size() == 2, "the city has alleys of both kinds (%s)" % [asked.keys()])
 
 ## **Both bodies of every soft seal**, as the day's pass stands them.
 func _test_every_soft_seal_shuts_both_sidewalks(t: TestRunner) -> void:

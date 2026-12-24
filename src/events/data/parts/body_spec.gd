@@ -245,6 +245,14 @@ static func filling_a_sidewalk(thing: StringName, across_px: float, up_px: float
 	spec._solid = true
 	return spec._made()
 
+## **The same body, of what fills its sidewalk, as wide as `px`** wherever it stands: in the mouth of an alley, which is
+## narrower than a sidewalk, so that it reaches from house to house and into neither.
+func as_wide_as(px: float) -> BodySpec:
+	var spec := _copy()
+	spec._shape = GroundShape.rect(SidewalkFilling.of(_fills_as).half_extents(false, px))
+	spec._shape_up = GroundShape.rect(SidewalkFilling.of(_fills_as).half_extents(true, px))
+	return spec._made()
+
 ## The same body as `named` alone, one of the vehicles it may be (`vehicles()`).
 func as_the_vehicle(named: StringName) -> BodySpec:
 	return drawn_as([named]) if not stands_on_its_ground() else _copy()._on_the_ground_of([named])

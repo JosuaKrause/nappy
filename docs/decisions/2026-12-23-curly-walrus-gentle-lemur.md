@@ -45,9 +45,16 @@ all, most of which stand at the other end of the same street instead.
 
 - **On every second street running across the pair is a dumpster on both sidewalks**, the upper one with its chute below a
   window, so that the chute is seen at all. The alternative is the scaffolding above and the dumpster below on every one.
-- **Where no house stands behind it the upper dumpster has no chute.** The alternative is no dumpster there.
+- **A chute hangs from a window that is there**, on a house of two floors or more, over no way in and behind no fire
+  escape, and the dumpster is moved up to 96 px along its street to stand below one. **Where none is near it has no
+  chute**; the alternative is no dumpster there. Which windows a front has is asked of the houses as they stand
+  (`UpperWindows`), not worked out again from the map. When a bay's middle alone was asked for, 8 of 40 chutes hung from no
+  window and 15 came down over the house's door; now none of 31 does either (5 cities, days 1 and 5).
+- **The corner beside a junction stays open**: the restaurant's tables and the dug-up sidewalk are refused the tile from
+  which they would shut the crossing street's sidewalk too, by the rule the parked vehicles have (`RowGround`). Without it 47
+  of them did, in 4 cities on days 1 to 3.
 - **The tree rule is wider than the 8 cities need**, so that it holds for every day's branch and not for the cities counted.
-- **No rule keeps a thing off a house's door.** The pictures the player approved have the restaurant and the dumpster near
+- **No rule keeps a thing off a house's door**, and about one in nine stands before one. The pictures the player approved have the restaurant and the dumpster near
   one, a parked van has no such rule either, and the city's plan does not know where a door is.
 - **The yellow on the curb stays** until the player is asked again ("let's not remove the tint just yet", inbox #2736 in
   amber-marten).
@@ -72,7 +79,8 @@ day 12 on run seed 17 is recorded again: other things stand on the day's streets
 **A stall in an alley's mouth begins where the alley does**, and nothing at a closed street's mouth stands in its barrier: at
 its real size the stall lay 37 px out on the sidewalk, and a scaffold and a van over the barrier. Whether something
 beside the mouth pushes the stall a tile deeper is asked of its rectangle: asked of a circle, a van 12 px clear of it did, and
-an open pocket was left before it.
+an open pocket was left before it. It is as wide as
+the alley there (64 px) and not as a sidewalk, whose 72 or 80 px reached into the houses.
 
 **Not built.** The guests, the waiter and the seller stand still: no picture of their steps is rendered. That is an item of
 the entry; the stall with more detail is the entry feathery-owl.

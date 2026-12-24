@@ -98,6 +98,7 @@ func run(t: TestRunner) -> void:
 	_test_day_two_stands_the_crash_in_the_mouth_straight_on_at_the_bend(t)
 	_test_a_tree_across_the_crash_tile_leaves_the_mouth_a_soft_pair(t)
 	_test_each_sidewalk_of_a_mouth_takes_a_place_of_its_own(t)
+	_test_a_chute_hangs_from_a_window_or_not_at_all(t)
 	_test_what_leans_on_a_house_has_one_behind_it(t)
 	_test_day_one_walls_every_alley_mouth_on_a_lesson_street(t)
 	_test_nothing_leaves_the_tutorial_route_past_its_first_block(t)
@@ -468,7 +469,7 @@ func _seals_for(map: CityMap, day: int) -> Array[EventPlan]:
 		var tree := _tree_for(map, day)
 		_seal_cache[key] = SealPlanner.plan_day(Shipped.rows(), map,
 				DaySpec.for_day(day), tree, _seal_rng(map, day),
-				{}, null, _tutorial_for(map, day))
+				{}, null, _tutorial_for(map, day), [] as Array[EventPlan], [] as Array[EventPlan], _windows_on(map))
 	return _seal_cache[key]
 
 ## Every real, non-home, non-spine, off-tree street — what a day's seals are supposed to cover
@@ -1750,7 +1751,7 @@ func _plan_tutorial_day(map: CityMap, day: int, tutorial: TutorialRoute,
 	map.close_streets(ClosurePlanner.plan_day(Shipped.rows(), map, spec, closure_rng,
 			tree, region_plan))
 	return SealPlanner.plan_day(Shipped.rows(), map, spec, tree, _seal_rng(map, day),
-			{}, null, tutorial)
+			{}, null, tutorial, [] as Array[EventPlan], [] as Array[EventPlan], _windows_on(map))
 
 ## Where along its street a tile stands, on the street's own along axis.
 func _along(segment: StreetNetwork.Segment, tile: Vector2i) -> int:
@@ -1987,6 +1988,58 @@ func _test_each_sidewalk_of_a_mouth_takes_a_place_of_its_own(t: TestRunner) -> v
 	for body in bodies:
 		t.check(not map.fixtures().has_a_pit_under(body.shut_ground().box()), "the %s lies over no pit" % body.row_id())
 	t.check(not is_equal_approx(bodies[0].placed_at().x, bodies[1].placed_at().x), "each where its own sidewalk has room")
+
+## A window in every bay but the first of each house, and none on about every third house: what
+## a city's fronts would say, so that a dumpster finds one below which it stands, or has to go to the next bay, or finds none.
+## No house stands here, only the map.
+static func _windows_on(map: CityMap) -> UpperWindows:
+	var windows := UpperWindows.new()
+	var grid := FrontGrid.new()
+	for lot in map.building_lots():
+		if (lot.position.x + lot.position.y) % 3 == 0:
+			continue
+		var front := map.tile_rect_to_world(lot)
+		for bay in range(1, grid.bays_in(lot.size.x)):
+			windows.add(Vector2(front.position.x + (bay + 0.5) * grid.bay_width(), front.end.y))
+	return windows
+
+## **A chute hangs from a window or not at all**: the middle of a dumpster turned to its house is below a window that was
+## handed in, it stood within a bay and a half of there with none handed in, and it is the same seal otherwise. With
+## none handed in no chute hangs, and some dumpsters with a house behind them find none and stand without one.
+func _test_a_chute_hangs_from_a_window_or_not_at_all(t: TestRunner) -> void:
+	var hung := 0
+	var moved := 0
+	var without := 0
+	for map in _maps:
+		var windows := _windows_on(map)
+		for day: int in [1, 5]:
+			var tree := _tree_for(map, day)
+			var seals := _seals_for(map, day)
+			_repaint_for(map, day)
+			var plain := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree, _seal_rng(map, day),
+					{}, null, _tutorial_for(map, day))
+			var name := "seed %d day %d" % [map.city_seed(), day]
+			t.check(plain.size() == seals.size(), "%s: as many bodies with windows as with none" % name)
+			for i in mini(plain.size(), seals.size()):
+				if seals[i].row().body().fills_as() != &"dumpster":
+					t.check(seals[i].row_id() == plain[i].row_id() and seals[i].placed_at() == plain[i].placed_at(),
+							"%s: the %s stands where it stood" % [name, plain[i].row_id()])
+					continue
+				var stance := BodyStance.of_plan(map, seals[i])
+				t.check(not BodyStance.of_plan(map, plain[i]).filling_picture().hangs_from_a_window(),
+						"%s: with no window handed in no chute hangs" % name)
+				if not stance.filling_picture().hangs_from_a_window():
+					without += int(stance.sidewalk_place() == SidewalkFilling.Place.UPPER)
+					continue
+				hung += 1
+				var foot := Vector2(stance.center().x, stance.footprint().position.y)
+				t.check(windows.near(foot, 0.5).size() == 1, "%s: the chute at %s hangs from a window" % [name, foot])
+				var by := absf(seals[i].placed_at().x - plain[i].placed_at().x)
+				moved += int(by > 32.0)
+				t.check(by <= 96.0 and seals[i].placed_at().y == plain[i].placed_at().y,
+						"%s: it was moved %.0f px along its street" % [name, by])
+	t.check(hung > 0 and moved > 0 and without > 0,
+			"some hang, some went to the next bay and some have no window (%d, %d, %d)" % [hung, moved, without])
 
 ## **What leans on a house has one behind it, all along** (`SidewalkFilling.Picture.leans_on_a_front()`): the scaffolding, and
 ## the dumpster whose chute hangs from a window, which stands without the chute everywhere else.
