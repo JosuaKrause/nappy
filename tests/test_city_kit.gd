@@ -293,7 +293,6 @@ func _body_of(part: CityKit.Part) -> Rect2:
 		# The balcony is 92 px long, before the middle of its two bays; the lowest has its ladder west of it.
 		"escape_a": Rect2(18.0, -39.0, 92.0, 96.0), "escape_b": Rect2(18.0, -39.0, 92.0, 96.0),
 		"escape_landing_a": Rect2(6.0, -60.0, 104.0, 63.0), "escape_landing_b": Rect2(6.0, -60.0, 104.0, 63.0),
-		"escape_roof": Rect2(47.0, -90.0, 16.0, 80.0),
 		"bricks": Rect2(0.0, -192.0, 256.0, 192.0),
 		"plinth": Rect2(0.0, -9.0, 64.0, 10.0),
 		"course": Rect2(0.0, -63.0, 64.0, 4.0),  # right under the line of the floor over it
@@ -520,8 +519,7 @@ func _test_what_is_laid_over_the_ledge(t: TestRunner) -> void:
 	for part: CityKit.Part in _strips(false) + _strips(true) + [CityKit.pipe(true), CityKit.pipe(false),
 			CityKit.edge(), CityKit.bricks()]:
 		t.check(not part.goes_over_the_ledge(), "the ledge covers %s" % _name_of(part))
-	for part: CityKit.Part in _doors() + [CityKit.portico(), CityKit.burnt_shop(),
-			CityKit.escape(CityKit.Escape.TO_THE_ROOF)]:
+	for part: CityKit.Part in _doors() + [CityKit.portico(), CityKit.burnt_shop()]:
 		t.check(part.goes_over_the_ledge(), "%s stands out over the ledge" % _name_of(part))
 
 ## What shows on a house so wide of a part with its ground point `west` px from the house's west end: its solid

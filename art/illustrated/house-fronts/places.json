@@ -24,7 +24,6 @@
  "escape_b": {"ground_point": [-8, 44], "bays": 2, "openings": []},
  "escape_landing_a": {"ground_point": [0, 68], "bays": 2, "openings": []},
  "escape_landing_b": {"ground_point": [0, 68], "bays": 2, "openings": []},
- "escape_roof": {"ground_point": [-40, 96], "bays": 2, "openings": []},
  "her_door_open": {"ground_point": [0, 84], "bays": 1, "openings": [[16.0, -54.0, 32.0, 54.0]]},
  "her_door_open_dark": {"ground_point": [0, 84], "bays": 1, "openings": [[16.0, -54.0, 32.0, 54.0]]},
  "her_door_sealed": {"ground_point": [0, 84], "bays": 1, "openings": [[16.0, -54.0, 32.0, 54.0]]},
