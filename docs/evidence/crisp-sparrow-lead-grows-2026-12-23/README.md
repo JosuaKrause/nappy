@@ -11,6 +11,6 @@
 
 **How.** `tools/record.sh --out walk.mp4 -- --recipe docs/evidence/crisp-sparrow-lead-grows-2026-12-23/walk.json --invincible --lead-grows 0`, and 110; seconds 2.5 to the end at 20 pictures a second, 640 by 360. The still is second 17.6 of `tools/record.sh -- --seed 2 --day 1 --after 21 --walk "0.3@225@3.6w1.9s7.9w5n" --no-title`.
 
-**Where.** The clips: commit `7020b2d637b21df1a721fe35588f52ca2a1f55c8`. The still: commit `efd0c8c9a`. Both are in the pull request's `refs/pull/N/head`.
+**Where.** The clips: commit `7020b2d637b21df1a721fe35588f52ca2a1f55c8`. The still: commit `efd0c8c9a`. Both are in the pull request's `refs/pull/2758/head`.
 
 **Limits.** One seed and one walk at 92 px a second, no events in the clips. The crowd is not the same person for person once the two views differ.
