@@ -7,9 +7,6 @@ extends RefCounted
 ## **A ground point, a margin and a corner are held twice**, so that neither a number nor a picture moves alone: to
 ## `<name>_places.json` and `shadows.json`, which lie beside the pictures and are written with them.
 ##
-## **The police car is not asked**: it is drawn at its old size from the events' own page, and `tests/test_modelled_vehicle.gd`
-## holds its pictures as the game stands them.
-##
 ## It reads the region table, the membership file and those two, and builds no game object.
 
 const LongShadowPoints := preload("res://tests/long_shadow_points.gd")
@@ -22,10 +19,7 @@ const VIEWS: Dictionary[String, String] = {
 }
 
 func run(t: TestRunner) -> void:
-	var vehicles: Array[VehicleKit] = []
-	for vehicle in VehicleKit.all():
-		if vehicle.page() != EventPictures.ATLAS_GROUP:
-			vehicles.append(vehicle)
+	var vehicles := VehicleKit.all()
 	_test_each_name_is_one_vehicle(t, vehicles)
 	_test_every_picture_is_on_the_vehicles_page(t, vehicles)
 	_test_the_pages_hold_nothing_else(t, vehicles)
@@ -42,7 +36,8 @@ func _test_each_name_is_one_vehicle(t: TestRunner, vehicles: Array[VehicleKit]) 
 		names[vehicle.name()] = true
 	t.check(not vehicles.is_empty() and names.size() == vehicles.size(), "every row has a name of its own")
 
-## Every picture `vehicle` names: its bodies, its wheels at each step, its doors, the person inside and its shadows.
+## Every picture `vehicle` names: its bodies, its wheels at each step, its doors, the person inside, its lamps and
+## its shadows.
 func _named_by(vehicle: VehicleKit) -> Array[StringName]:
 	var names: Array[StringName] = []
 	for way in vehicle.headings():
@@ -54,6 +49,9 @@ func _named_by(vehicle: VehicleKit) -> Array[StringName]:
 				names.append(wheels)
 		for overlay in vehicle.doors(way) + vehicle.people(way):
 			names.append(StringName(overlay.picture()))
+		for lamp in vehicle.lamps():
+			if vehicle.shows_lamp(way, lamp):
+				names.append(StringName(vehicle.lamp(way, lamp)))
 	return names
 
 func _test_every_picture_is_on_the_vehicles_page(t: TestRunner, vehicles: Array[VehicleKit]) -> void:
@@ -160,7 +158,8 @@ func _test_a_driving_one_has_its_wheels(t: TestRunner, vehicle: VehicleKit) -> v
 				"%s heading %s rolls through %d picture(s)" % [vehicle.name(), way, steps.size()])
 
 ## Wherever `VehicleDoor` puts a door of this vehicle in view along a street, the row has each picture of it on its way,
-## and nowhere else: a vehicle lets somebody out where it stands, which is along a street.
+## and nowhere else: a vehicle lets somebody out where it stands, which is along a street. A door in the side shows on
+## either side where both are seen edge on.
 func _test_a_door_has_its_pictures_where_it_is_in_view(t: TestRunner, vehicle: VehicleKit) -> void:
 	for way in vehicle.headings():
 		if way not in VehicleKit.STREET_WAYS:
@@ -168,7 +167,15 @@ func _test_a_door_has_its_pictures_where_it_is_in_view(t: TestRunner, vehicle: V
 			continue
 		var heading := Vector2.from_angle(GroundShadow.WAYS.find(way) * PI / 4.0)
 		var door := VehicleDoor.of(vehicle.look(), heading)
-		var owed := door.pictures() if door != null and door.is_in_view(heading, Vector2.DOWN) else 0
+		var owed := 0
+		if door != null:
+			# In the back whoever gets out stands behind the vehicle's middle, in the side beside it.
+			var in_the_side := door.stands_at(0.0).y > 0.0
+			var outs: Array[Vector2] = [Vector2.DOWN]
+			if in_the_side:
+				outs = [heading.orthogonal(), -heading.orthogonal()]
+			for out in outs:
+				owed += door.pictures() if door.is_in_view(heading, out) else 0
 		t.check(vehicle.doors(way).size() == owed, "%s heading %s has %d pictures of a door (%d)"
 				% [vehicle.name(), way, owed, vehicle.doors(way).size()])
 

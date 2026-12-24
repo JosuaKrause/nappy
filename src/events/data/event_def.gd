@@ -2125,6 +2125,10 @@ func core_reach() -> float:
 func datum() -> GroundShape:
 	return null if _field.is_priced_from_its_centre() or _body.is_a_vehicle() else ground_shape()
 
+## `datum()` as it lies heading along `heading` (`ground_shape_along()`): what a live event's field is priced from.
+func datum_along(heading: Vector2) -> GroundShape:
+	return ground_shape_along(heading) if datum() != null else null
+
 ## Whether what its field lands on her ignores every wall between, where every other field stops at
 ## one: the explosion outside the building.
 func passes_walls() -> bool:
@@ -2326,6 +2330,16 @@ func vehicle_ground() -> VehicleFootprint:
 ## Whether that ground is its model's own (`VehicleSpec.has_its_real_size()`).
 func drives_at_its_real_size() -> bool:
 	return _vehicle != null and _vehicle.has_its_real_size()
+
+## **Its ground shape as seen heading along `heading`**: a car that drives at its real size is seen longer across the
+## screen than up it (`VehicleFootprint.shape_along()`), and every other row has the one shape (`ground_shape()`).
+func ground_shape_along(heading: Vector2) -> GroundShape:
+	return vehicle_ground().shape_along(heading) if drives_at_its_real_size() else ground_shape()
+
+## The ground its corners are laid for (`WayOn.through()`): its own at its real size, and the one size of all the others.
+func turns_on() -> VehicleFootprint:
+	return vehicle_ground() if drives_at_its_real_size() \
+			else VehicleFootprint.of(VehicleFootprint.EVENTS_VEHICLE_TURNING)
 
 ## Whether it is a car on a call, given whether it `stands_for_her` with its men out
 ## (`VehicleSpec.answers_a_call()`).

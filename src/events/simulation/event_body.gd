@@ -225,11 +225,13 @@ func unpin() -> void:
 func lie_on(ground: VehicleFootprint, heading: Vector2) -> void:
 	if _obstruction == null:
 		return
+	var size := ground.half_extents(heading) * 2.0
 	for child in _obstruction.get_children():
 		var collision := child as CollisionShape2D
 		var box := collision.shape as RectangleShape2D if collision else null
 		if box:
-			box.size = ground.half_extents(heading) * 2.0
+			if box.size != size:
+				box.size = size
 			collision.rotation = heading.angle()
 
 ## Its body's shapes are turned to `angle`, in radians, as a car's spine follows its heading;

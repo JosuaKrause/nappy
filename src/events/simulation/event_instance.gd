@@ -1805,13 +1805,13 @@ func field_distance_from(centre: Vector2, shape: GroundShape, axis: Vector2,
 	return GroundShape.eccentric_distance(centre, velocity, world_position)
 
 ## The datum this row's field is priced from (`field_distance_from()`) and drawn from (`DebugLayers`):
-## its row's (`EventDef.datum()`), its shape or none — a point at its centre.
+## its row's as it heads now (`EventDef.datum_along()`), its shape or none — a point at its centre.
 func field_shape() -> GroundShape:
-	return _def.datum()
+	return _def.datum_along(solid_axis())
 
-## Its row's ground shape (`EventDef.ground_shape()`), or null for a row with no picture.
+## Its row's ground shape as it heads now (`EventDef.ground_shape_along()`), or null for a row with no picture.
 func ground_shape() -> GroundShape:
-	return _def.ground_shape()
+	return _def.ground_shape_along(solid_axis())
 
 ## The ground it covers at every heading, a car that drives (`EventDef.vehicle_ground()`); null for every other row.
 func vehicle_ground() -> VehicleFootprint:

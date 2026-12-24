@@ -63,12 +63,17 @@ var _core: Vector2
 var _rounding: float
 var _high: float
 var _ground: UnshortenedGround
+## `shape()` across the screen and up it, made once.
+var _lies_across: GroundShape
+var _lies_up: GroundShape
 
 func _init(core: Vector2, rounding: float, high: float, ground: UnshortenedGround) -> void:
 	_core = core
 	_rounding = rounding
 	_high = high
 	_ground = ground
+	_lies_across = shape(false)
+	_lies_up = shape(true)
 
 ## The footprint of the vehicle named `vehicle`, a name of the table.
 static func of(vehicle: StringName) -> VehicleFootprint:
@@ -152,6 +157,17 @@ func shape(vertical: bool) -> GroundShape:
 	if _rounding > 0.0:
 		return GroundShape.segment(_core.x, _rounding)
 	return GroundShape.rect(Vector2(half_length(vertical), half_width(vertical)))
+
+## Its ground as a shape as seen heading along `heading`, a rectangle lying along it: the same one shape each time it is
+## asked across the screen, and up it, and one of its own in a turn between.
+func shape_along(heading: Vector2) -> GroundShape:
+	if _rounding > 0.0:
+		return shape(false)
+	if is_zero_approx(heading.y):
+		return _lies_across
+	if is_zero_approx(heading.x):
+		return _lies_up
+	return GroundShape.rect(half_extents(heading))
 
 ## Where a place of its ground is seen from its middle, heading along `heading`: `share` of the way to its bumper and to
 ## its side, each from -1 to 1.

@@ -1,12 +1,10 @@
 extends RefCounted
 ## `VehicleLamps`: which lamps of a vehicle on a call shine at a moment. What the player asked for (inbox #2681)
 ## is the order they come on in, each at once, that the ones before still glow, that the police car's fade until
-## they are dark just before they come on again, and that its bar has two runs at once, half a round apart (inbox
-## #2698). That a vehicle draws them is `tests/test_event_vehicle_lamps.gd`'s.
+## they are dark just before they come on again (inbox #2698). That a vehicle draws them is `tests/test_event_vehicle_lamps.gd`'s.
 ##
 ## **What keeps them from harming whoever flashing harms** spans the lamps' order and their pictures, so this
-## suite reads both: a lamp that comes on more than three times a second, as one of the police car's bar does,
-## is held to the other bound of the same guidance, WCAG 2.3.1, on how much of the screen flashes. All the lamps
+## suite reads both: a lamp that comes on more than three times a second is held to the other bound of the same guidance, WCAG 2.3.1, on how much of the screen flashes. All the lamps
 ## of the vehicle together, at the play zoom, cover under a quarter of a ten-degree field of view, which the
 ## guidance estimates as 341 by 256 pixels of a 1024 by 768 screen
 ## (https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html).
@@ -105,7 +103,8 @@ func _test_the_police_cars_bar_fades_until_a_lamp_comes_on_again(t: TestRunner) 
 		var comings := 0
 		var was := 0.0
 		for tick in roundi(2.0 / TICK):
-			var shining := lamps.shining_at(1.0 + _moment(tick))
+			# From between two turns, so that no lamp comes on in the first moment, which nothing compares.
+			var shining := lamps.shining_at(1.05 + _moment(tick))
 			var found := _at_place(shining, place)
 			var now := found.x
 			wrong += 1 if found.y > 1.0 else 0

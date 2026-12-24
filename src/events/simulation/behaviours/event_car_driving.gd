@@ -257,7 +257,7 @@ func will_strike(her: Vector2) -> bool:
 ## **How far the car's centre may still go before it stands for a light or for her**, asked once a step at the pose before
 ## it (`note_the_pose()`): `INF` when nothing holds it, or once its nose is past the junction's line, which it then clears.
 ##
-## - **At the box's entry line**, `Tuning.CAR_STOP_LINE_SETBACK` short of the junction ahead, where
+## - **At the box's entry line**, `_stands_short_by()` short of the junction ahead, where
 ##   `Crowd._give_way_at_junctions()` holds the crowd's cars: a red light (amber is not green), and her on ground its way
 ##   goes over (`WayPastHer.holds_before_the_junction()`), round whichever corner its route takes. That is decided from
 ##   `Tuning.CAR_JUNCTION_SIGHT` short of the box, since nothing enters a box it cannot leave: the crowd's cars on the
@@ -284,8 +284,13 @@ func _room_to_its_line(at: Vector2, heading: Vector2) -> float:
 	var box := GiveWay.junction_at(GiveWay.box_index(crossing, along, direction),
 			_map.lattice().streets(vertical).index_at_px(at.x if vertical else at.y), vertical)
 	if GiveWay.is_red(_lights, box, vertical) or _past_her.holds_before_the_junction():
-		room = minf(room, GiveWay.stop_line(to_the_box, Tuning.CAR_STOP_LINE_SETBACK))
+		room = minf(room, GiveWay.stop_line(to_the_box, _stands_short_by()))
 	return room
+
+## How far short of the box's entry line its nose stands: the crowd's cars' own (`Tuning.CAR_STOP_LINE_SPARE`) for one
+## at its real size.
+func _stands_short_by() -> float:
+	return Tuning.CAR_STOP_LINE_SPARE if _row.drives_at_its_real_size() else Tuning.CAR_STOP_LINE_SETBACK
 
 ## **What she means to it on the way it will drive from `at`** (`WayPastHer`), the crowd's own question and answer: asked
 ## only on its route, since one that is leaving or stands for its men cannot end the day. One that stands is asked too
