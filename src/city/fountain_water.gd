@@ -26,7 +26,9 @@ func run_near(near: bool) -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
-	_ran = fmod(_ran + delta, ParkThings.PICTURE_SECONDS * ParkThings.WATER_FRAMES)
+	# A frame's delta can be below zero (the godot skill, "Physics and drawing"), and `fmod` and `%` keep the sign, which would
+	# ask for a picture before the first: the clock only ever runs on.
+	_ran = fmod(_ran + maxf(delta, 0.0), ParkThings.PICTURE_SECONDS * ParkThings.WATER_FRAMES)
 	var frame := int(_ran / ParkThings.PICTURE_SECONDS) % ParkThings.WATER_FRAMES
 	if frame != _frame:
 		_frame = frame
