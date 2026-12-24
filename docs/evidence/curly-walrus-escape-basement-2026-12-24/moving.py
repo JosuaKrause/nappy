@@ -5,7 +5,8 @@
 DIR gets, at the game's size and in plain light, as the game holds its animals:
 
 - `rat_N.png`: it sits at the foot of the wall and gnaws, one loop;
-- `mouse_VIEW_N.png`: a mouse at a run in eight directions, `MOUSE_CYCLE` pixels of ground to one cycle;
+- `run_VIEW_N.png`: the rat at a run, in eight directions;
+- `mouse_VIEW_N.png`: a mouse at a run in eight directions;
 - `steam_rise_N.png`, `steam_N.png`, `steam_end_N.png`: the blow as it comes up, its loop, and its last puffs.
 
 The ground point of each picture is in `POINTS`.
@@ -20,22 +21,26 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from shoot import House  # noqa: E402  (it adds the folders of the shapes)
-
 import bpy  # noqa: E402
 import inside  # noqa: E402
 import kit  # noqa: E402
 import numpy as np  # noqa: E402
 from drawing import EDGE, FINE, LIGHT, STEPS, Scene, rgb, save, seen, smaller  # noqa: E402
 from mathutils import Vector  # noqa: E402
+from shoot import House  # noqa: E402  (it adds the folders of the shapes)
 
-POINTS = {"rat": (12, 14), "mouse": (10, 11), "steam": (24, 74)}  # the ground point, from the upper left corner
-SIZES = {"rat": (24, 22), "mouse": (20, 17), "steam": (48, 84)}
+POINTS = {
+    "rat": (12, 14),
+    "run": (15, 15),
+    "mouse": (10, 11),
+    "steam": (24, 74),
+}  # the ground point, from the upper left corner
+SIZES = {"rat": (24, 22), "run": (30, 25), "mouse": (20, 17), "steam": (48, 84)}
 VIEWS = {
     "side": 0, "back_diagonal": 45, "back": 90, "back_diagonal_west": 135,
     "side_west": 180, "front_diagonal_west": 225, "front": 270, "front_diagonal": 315,
 }  # fmt: skip
-RAT_FRAMES, MOUSE_FRAMES, MOUSE_CYCLE = 12, 6, 16.0
+RAT_FRAMES, RUN_FRAMES = 12, 6  # one cycle of a run is `show.RUN_CYCLE` pixels of ground
 STEAM_LOOP, PUFFS = 16, 8
 PLAIN = inside.Mood({"day": 1.0}, STEPS, {"day": np.ones(3)})
 DAY = {"day": inside.Light(sun=(tuple(LIGHT), 3.0, 4.0), sky=0.28)}
@@ -58,7 +63,9 @@ class Animal:
 
     def ball(self, p, radii, color, line=0):
         self.scene.thing(line, 0)
-        self.scene.ball(self.there(p), tuple(r * self.size for r in radii), color, math.atan2(self.s, self.c), around=14, down=10)
+        self.scene.ball(
+            self.there(p), tuple(r * self.size for r in radii), color, math.atan2(self.s, self.c), around=14, down=10
+        )
 
 
 def rat(scene, frame):
@@ -66,41 +73,89 @@ def rat(scene, frame):
     t = math.tau * frame / RAT_FRAMES
     nod, shiver, tail = math.sin(t), math.sin(3 * t), math.sin(t + 0.8)
     it = Animal(scene, 118.0, 1.0)
-    fur, belly, skin = "6b5d52", "85766a", "c08f83"
-    it.tube([(-3.2, 0, 1.4), (-1.6, 0, 2.5), (0.6, 0, 2.7), (2.4, 0, 2.5), (3.5, 0, 2.3)], [0.8, 2.3, 2.3, 1.6, 1.0], fur, 2.0)
-    it.ball((-1.4, 1.3, 1.5), (1.7, 0.9, 1.5), "5f5248")
-    it.ball((-1.4, -1.3, 1.5), (1.7, 0.9, 1.5), "5f5248")
+    fur, belly, skin = "8c7867", "a08e7f", "d6a296"
+    it.tube(
+        [(-3.2, 0, 1.4), (-1.6, 0, 2.5), (0.6, 0, 2.7), (2.4, 0, 2.5), (3.5, 0, 2.3)],
+        [0.8, 2.3, 2.3, 1.6, 1.0],
+        fur,
+        4.5,
+    )
+    it.ball((-1.4, 1.3, 1.5), (1.7, 0.9, 1.5), "7d6b5c")
+    it.ball((-1.4, -1.3, 1.5), (1.7, 0.9, 1.5), "7d6b5c")
     h = 2.5 - 0.8 * nod
-    it.tube([(2.9, 0, h + 0.4), (4.2, 0, h + 0.2), (5.4, 0, h - 0.5), (6.0, 0, h - 0.8)], [1.35, 1.25, 0.65, 0.3], fur, 1.6)
+    it.tube(
+        [(2.9, 0, h + 0.4), (4.2, 0, h + 0.2), (5.4, 0, h - 0.5), (6.0, 0, h - 0.8)], [1.35, 1.25, 0.65, 0.3], fur, 3.5
+    )
     it.ball((6.0, 0, h - 0.75), (0.32, 0.32, 0.3), skin)
     for side in (-1, 1):
         it.ball((3.5, side * 1.15, h + 1.45), (0.45, 0.75, 0.8), skin, 1.0)
         it.ball((4.7, side * 0.85, h + 0.35), (0.3, 0.25, 0.3), "15100f")
-        it.tube([(3.0, side * 0.8, 1.5), (4.3, side * 0.5, 0.9 + 0.2 * shiver), (5.2, side * 0.25, h - 1.35)], [0.5, 0.35, 0.3], belly)
+        it.tube(
+            [(3.0, side * 0.8, 1.5), (4.3, side * 0.5, 0.9 + 0.2 * shiver), (5.2, side * 0.25, h - 1.35)],
+            [0.5, 0.35, 0.3],
+            belly,
+        )
         it.tube([(-1.0, side * 1.7, 0.3), (0.9, side * 1.8, 0.25)], [0.5, 0.35], skin)
-    it.tube([(-3.4, 0, 0.9), (-5.2, 0.5, 0.45), (-7.2, 1.7, 0.4), (-8.8, 1.7 + 0.5 * tail, 0.4), (-10.2, 0.8 + 1.5 * tail, 0.4)], [0.6, 0.48, 0.38, 0.28, 0.16], skin, 1.0, 8)
+    it.tube(
+        [
+            (-3.4, 0, 0.9),
+            (-5.2, 0.5, 0.45),
+            (-7.2, 1.7, 0.4),
+            (-8.8, 1.7 + 0.5 * tail, 0.4),
+            (-10.2, 0.8 + 1.5 * tail, 0.4),
+        ],
+        [0.6, 0.48, 0.38, 0.28, 0.16],
+        skin,
+        2.0,
+        8,
+    )
 
 
-def mouse(scene, heading, frame):
-    """A house mouse that runs in bounds: both hind feet land before the forefeet, its back bends and stretches."""
-    t = math.tau * frame / MOUSE_FRAMES
+def running(scene, heading, frame, size, colors, ears, long_tail):
+    """An animal that runs in bounds: both hind feet land before the forefeet, its back bends and stretches."""
+    t = math.tau * frame / RUN_FRAMES
     bend, lift = math.cos(t), max(0.0, math.sin(t))
-    it = Animal(scene, heading, 0.85)
-    fur, skin = "94867b", "d9aa9d"
+    it, (fur, skin, ear) = Animal(scene, heading, size), colors
     up = 1.5 + 0.7 * lift
-    it.tube([(-2.6 + 0.4 * bend, 0, up), (-1.2, 0, up + 0.8 + 0.4 * bend), (0.9, 0, up + 0.6 + 0.2 * bend), (2.2 - 0.3 * bend, 0, up + 0.5)], [0.7, 1.75, 1.55, 1.05], fur, 1.4)
+    it.tube(
+        [
+            (-2.6 + 0.4 * bend, 0, up),
+            (-1.2, 0, up + 0.8 + 0.4 * bend),
+            (0.9, 0, up + 0.6 + 0.2 * bend),
+            (2.2 - 0.3 * bend, 0, up + 0.5),
+        ],
+        [0.7, 1.75, 1.55, 1.05],
+        fur,
+        4.5,
+    )
     x = 2.4 - 0.3 * bend
-    it.tube([(x - 0.4, 0, up + 0.7), (x + 0.9, 0, up + 0.5), (x + 2.2, 0, up - 0.1)], [1.1, 0.95, 0.3], fur, 1.0)
+    it.tube([(x - 0.4, 0, up + 0.7), (x + 0.9, 0, up + 0.5), (x + 2.2, 0, up - 0.1)], [1.1, 0.95, 0.3], fur, 3.5)
     it.ball((x + 2.2, 0, up - 0.1), (0.3, 0.3, 0.28), skin)
     for side in (-1, 1):
-        it.ball((x - 0.1, side * 1.0, up + 1.8), (0.4, 0.9, 0.95), "a98577", 0.8)
+        it.ball((x - 0.1, side * 1.0, up + 0.9 + 0.9 * ears), (0.4 * ears, 0.9 * ears, 0.95 * ears), ear, 0.8)
         it.ball((x + 1.2, side * 0.7, up + 0.75), (0.28, 0.25, 0.28), "15100f")
         for hip, phase, reach in ((-1.9, 0.0, 1.7), (1.5, 2.4, 1.5)):  # hind feet, then forefeet
             foot = hip + reach * math.cos(t + phase)
             high = 0.25 + 0.9 * max(0.0, -math.sin(t + phase))
-            it.tube([(hip, side * 0.8, up), (foot, side * 0.9, high), (foot + 0.8, side * 0.9, high - 0.05)], [0.55, 0.35, 0.28], skin, sides=8)
+            it.tube(
+                [(hip, side * 0.8, up), (foot, side * 0.9, high), (foot + 0.8, side * 0.9, high - 0.05)],
+                [0.55, 0.35, 0.28],
+                skin,
+                sides=8,
+            )
     sway = 0.5 * math.sin(t)
-    it.tube([(-3.0, 0, up), (-4.6, sway * 0.5, up + 0.5), (-6.2, sway, up + 0.3), (-7.6, sway * 0.4, up - 0.1)], [0.4, 0.32, 0.25, 0.14], skin, 0.8, 8)
+    path = [(0.0, 0.0, 0.0), (1.6, sway * 0.5, 0.4), (3.2, sway, 0.2), (4.6, sway * 0.4, -0.2)]
+    it.tube([(-3.0 - a * long_tail, b, up + z) for a, b, z in path], [0.4, 0.32, 0.25, 0.14], skin, 2.0, 8)
+
+
+def mouse(scene, heading, frame):
+    """A house mouse, not quite twice as large as one is beside her: at its true size it is five pixels and no animal."""
+    running(scene, heading, frame, 0.85, ("a3958a", "dcb0a4", "b8958a"), 1.0, 1.0)
+
+
+def rat_run(scene, heading, frame):
+    """The rat at a run, as large as it is beside her."""
+    running(scene, heading, frame, 1.3, ("8c7867", "d6a296", "c08d80"), 0.62, 1.25)
 
 
 def puffs(now, begun=-1e9, ended=1e9):
@@ -119,7 +174,9 @@ def puffs(now, begun=-1e9, ended=1e9):
         z = 74.0 * age**0.8
         r = chance.uniform(15.0, 18.5) * min(1.0, 0.55 + 1.1 * age)
         thick = min(1.0, age / 0.05) * min(1.0, (1.0 - age) / 0.55) ** 1.3
-        found.append(((x0 * (1.0 + 0.2 * age) + sway * math.sin(off + 3.0 * age) * age, y0, z + r * 0.25), r, thick, off))
+        found.append(
+            ((x0 * (1.0 + 0.2 * age) + sway * math.sin(off + 3.0 * age) * age, y0, z + r * 0.25), r, thick, off)
+        )
     return found
 
 
@@ -140,7 +197,11 @@ def vapor():
                 links.new(v, node.inputs[k])
         return node.outputs[0]
 
-    where, part, long = nodes.new("ShaderNodeTexCoord"), nodes.new("ShaderNodeObjectInfo"), nodes.new("ShaderNodeVectorMath")
+    where, part, long = (
+        nodes.new("ShaderNodeTexCoord"),
+        nodes.new("ShaderNodeObjectInfo"),
+        nodes.new("ShaderNodeVectorMath"),
+    )
     long.operation = "LENGTH"
     links.new(where.outputs["Object"], long.inputs[0])
     noise, moved = nodes.new("ShaderNodeTexNoise"), nodes.new("ShaderNodeVectorMath")
@@ -173,7 +234,11 @@ def steam(options, now, begun=-1e9, ended=1e9):
     there = puffs(now, begun, ended)
     if not there:
         return np.zeros((high, wide, 4))
-    house, scene, stuff = House(Scene(), frozenset(), -x, y - high, (wide, high), options.out), bpy.context.scene, vapor()
+    house, scene, stuff = (
+        House(Scene(), frozenset(), -x, y - high, (wide, high), options.out),
+        bpy.context.scene,
+        vapor(),
+    )
     for at, r, thick, off in there:
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1.0, location=at, rotation=(0, 0, off))
         made = bpy.context.object
@@ -212,7 +277,7 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
-    parser.add_argument("--only", choices=("rat", "mouse", "steam"), help="render these alone")
+    parser.add_argument("--only", choices=("rat", "run", "mouse", "steam"), help="render these alone")
     parser.add_argument("--samples", type=int, default=32, help="rays of light to a fine pixel")
     parser.add_argument("--every", type=int, help="of the steam's loop only every so many pictures, to try")
     parser.add_argument("--card", action="store_true", help="render on the graphics card (CUDA)")
@@ -223,14 +288,31 @@ def main():
     if options.only in (None, "rat"):
         for n in range(RAT_FRAMES):
             save(shot("rat", lambda scene, n=n: rat(scene, n), options), options.out / f"rat_{n}.png")
+    if options.only in (None, "run"):
+        for view, heading in VIEWS.items():
+            for n in range(RUN_FRAMES):
+                save(
+                    shot("run", lambda scene, n=n, h=heading: rat_run(scene, h, n), options),
+                    options.out / f"run_{view}_{n}.png",
+                )
     if options.only in (None, "mouse"):
         for view, heading in VIEWS.items():
-            for n in range(MOUSE_FRAMES):
-                save(shot("mouse", lambda scene, n=n, h=heading: mouse(scene, h, n), options), options.out / f"mouse_{view}_{n}.png")
+            for n in range(RUN_FRAMES):
+                save(
+                    shot("mouse", lambda scene, n=n, h=heading: mouse(scene, h, n), options),
+                    options.out / f"mouse_{view}_{n}.png",
+                )
     if options.only in (None, "steam"):
-        for name, count, how in (("steam_rise", 2 * STEAM_LOOP, {"begun": 0.0}), ("steam", STEAM_LOOP, {}), ("steam_end", 2 * STEAM_LOOP, {"ended": 0.0})):
+        for name, count, how in (
+            ("steam_rise", 2 * STEAM_LOOP, {"begun": 0.0}),
+            ("steam", STEAM_LOOP, {}),
+            ("steam_end", 2 * STEAM_LOOP, {"ended": 0.0}),
+        ):
             for n in range(0, count, (options.every or 1) if name == "steam" else 2):
-                save(steam(options, n / STEAM_LOOP, **how), options.out / f"{name}_{n if name == 'steam' else n // 2}.png")
+                save(
+                    steam(options, n / STEAM_LOOP, **how),
+                    options.out / f"{name}_{n if name == 'steam' else n // 2}.png",
+                )
 
 
 if __name__ == "__main__":

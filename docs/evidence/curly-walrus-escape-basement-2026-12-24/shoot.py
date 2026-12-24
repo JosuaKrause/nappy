@@ -13,19 +13,31 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from basement import BULB, WATER, Basement  # noqa: E402  (it adds the folders of the shapes)
-
 import inside  # noqa: E402
 import kit  # noqa: E402
 import numpy as np  # noqa: E402
+from basement import BULB, WATER, Basement  # noqa: E402  (it adds the folders of the shapes)
 from drawing import EDGE, FINE, WARM, Scene, _material, rgb, save, seen, smaller  # noqa: E402
 
 PIXELS = 16000
 # What the game would lay over the basement and her: `Palette.ESCAPE_BASEMENT_GLOOM` is (0.33, 0.34, 0.44), in which neither
 # she nor the way is seen at a glance.
 GLOOM = (0.76, 0.77, 0.84)
-STEPS = [(0.0, 0.30), (0.006, 0.36), (0.014, 0.43), (0.03, 0.51), (0.06, 0.60), (0.12, 0.70), (0.24, 0.82), (0.45, 0.95), (0.9, 1.08), (2.0, 1.22)]
-EMERGENCY = inside.Mood({"lamps": 1.0, "exit": 1.0}, STEPS, {"lamps": (WARM + 1.0) / 2.0, "exit": np.array([0.62, 1.22, 0.80])}, GLOOM)
+STEPS = [
+    (0.0, 0.30),
+    (0.006, 0.36),
+    (0.014, 0.43),
+    (0.03, 0.51),
+    (0.06, 0.60),
+    (0.12, 0.70),
+    (0.24, 0.82),
+    (0.45, 0.95),
+    (0.9, 1.08),
+    (2.0, 1.22),
+]
+EMERGENCY = inside.Mood(
+    {"lamps": 1.0, "exit": 1.0}, STEPS, {"lamps": (WARM + 1.0) / 2.0, "exit": np.array([0.62, 1.22, 0.80])}, GLOOM
+)
 
 
 class House(inside.House):
@@ -54,8 +66,12 @@ class Look(inside.Look):
         self.bulbs = np.zeros_like(self.water)
         if self.water.any():
             shown, (high, wide) = house.mirrored(), self.water.shape
-            rows, columns = np.mgrid[0:high, 0:wide]  # the drip keeps the water moving: what it mirrors is drawn out sideways
-            moved = np.clip(columns + np.rint(7.0 * np.sin(rows / 3.1) + 4.0 * np.sin(rows / 8.7 + 1.0)).astype(int), 0, wide - 1)
+            rows, columns = np.mgrid[
+                0:high, 0:wide
+            ]  # the drip keeps the water moving: what it mirrors is drawn out sideways
+            moved = np.clip(
+                columns + np.rint(7.0 * np.sin(rows / 3.1) + 4.0 * np.sin(rows / 8.7 + 1.0)).astype(int), 0, wide - 1
+            )
             moved = np.where(self.water[rows, moved], moved, columns)
             shown = shown[rows, moved]
             bulbs = np.abs(shown - rgb(BULB)).max(axis=2) < 0.02

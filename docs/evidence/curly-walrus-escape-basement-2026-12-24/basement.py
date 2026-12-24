@@ -111,7 +111,11 @@ class Basement:
         for c, r in sorted(cells()):
             scene.thing(0, 0)
             tone = CONCRETE[(c * 3 + r * 5 + c * r) % 4]
-            scene.box((c * TILE + 0.3, at((r + 1) * TILE) + 0.45, -1.0), ((c + 1) * TILE - 0.3, at(r * TILE) - 0.45, 0.0), tone)
+            scene.box(
+                (c * TILE + 0.3, at((r + 1) * TILE) + 0.45, -1.0),
+                ((c + 1) * TILE - 0.3, at(r * TILE) - 0.45, 0.0),
+                tone,
+            )
 
     def blot(self, x, row, wide, high, color, z, seed, ragged=0.22, kind="solid"):
         """A flat patch with an uneven edge, `wide` and `high` pixels from its middle."""
@@ -131,7 +135,11 @@ class Basement:
             (a, p), (b, q) = line[max(n - 1, 0)], line[min(n + 1, len(line) - 1)]
             long = math.dist((a, p), (b, q)) or 1.0
             for side in (0, 1):
-                waves = 1.6 * math.sin(n * 0.31 + off[side]) + 1.2 * math.sin(n * 0.83 + off[2 + side]) + 0.7 * math.sin(n * 1.9 + off[4 + side])
+                waves = (
+                    1.6 * math.sin(n * 0.31 + off[side])
+                    + 1.2 * math.sin(n * 0.83 + off[2 + side])
+                    + 0.7 * math.sin(n * 1.9 + off[4 + side])
+                )
                 away = (wide + ragged * waves) * (1 if side else -1)
                 edges[side].append((x - (q - p) / long * away, at(row + (b - a) / long * away), z))
         n = len(line)
@@ -141,14 +149,56 @@ class Basement:
         """The gray paint is worn off along the way everybody walks, and the concrete is cracked."""
         scene, chance = self.scene, random.Random(8)
         scene.thing(0, 0)
-        way = [(80, 384), (84, 366), (104, 350), (136, 336), (144, 318), (144, 262), (138, 236), (122, 209), (92, 209), (80, 190), (80, 70), (68, 42), (48, 20), (48, 0)]
-        line = [(a + (b - a) * t / 12, p + (q - p) * t / 12) for (a, p), (b, q) in itertools.pairwise(way) for t in range(12)]
+        way = [
+            (80, 384),
+            (84, 366),
+            (104, 350),
+            (136, 336),
+            (144, 318),
+            (144, 262),
+            (138, 236),
+            (122, 209),
+            (92, 209),
+            (80, 190),
+            (80, 70),
+            (68, 42),
+            (48, 20),
+            (48, 0),
+        ]
+        line = [
+            (a + (b - a) * t / 12, p + (q - p) * t / 12)
+            for (a, p), (b, q) in itertools.pairwise(way)
+            for t in range(12)
+        ]
         for _ in range(8):  # the corners of the way are walked round
-            line = [line[0], *(tuple((u + 2 * v + w) / 4 for u, v, w in zip(*three, strict=True)) for three in zip(line, line[1:], line[2:], strict=False)), line[-1]]
+            line = [
+                line[0],
+                *(
+                    tuple((u + 2 * v + w) / 4 for u, v, w in zip(*three, strict=True))
+                    for three in zip(line, line[1:], line[2:], strict=False)
+                ),
+                line[-1],
+            ]
         self.ribbon(line, 9.5, blend(BARE, CONCRETE[0], 0.5), 0.03, chance)
         self.ribbon(line, 6.0, BARE, 0.05, chance)
         damp = blend(CONCRETE[0], WET, 0.55)  # damp has come up along the walls
-        for n, (x, row, wide, high) in enumerate(((10, 326, 13, 5), (60, 324, 17, 4), (20, 378, 16, 5), (152, 376, 9, 6), (74, 246, 8, 9), (214, 200, 8, 8), (150, 197, 16, 4), (212, 250, 9, 5), (70, 100, 5, 14), (92, 160, 4, 15), (12, 8, 11, 6), (150, 58, 9, 6), (100, 5, 18, 4))):
+        for n, (x, row, wide, high) in enumerate(
+            (
+                (10, 326, 13, 5),
+                (60, 324, 17, 4),
+                (20, 378, 16, 5),
+                (152, 376, 9, 6),
+                (74, 246, 8, 9),
+                (214, 200, 8, 8),
+                (150, 197, 16, 4),
+                (212, 250, 9, 5),
+                (70, 100, 5, 14),
+                (92, 160, 4, 15),
+                (12, 8, 11, 6),
+                (150, 58, 9, 6),
+                (100, 5, 18, 4),
+            )
+        ):
             scene.thing(0, 0)
             self.blot(x, row, wide, high, damp, 0.02 + n * 0.0005, 90 + n, 0.35)
         for path in (
@@ -212,8 +262,16 @@ class Basement:
                 size = Vector((chance.uniform(2.0, 3.6), 2.0, chance.uniform(1.2, 2.0)))
                 scene.thing(1, 1)
                 turn = Euler((0.0, chance.uniform(-0.5, 0.5), 0.0)).to_matrix()
-                corners = [Vector((a, y + 5.4, b)) + turn @ Vector((size.x * i, size.y * j, size.z * k)) for k in (-1, 1) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-                scene.add(corners, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], blend(chance.choice(BRICK), "2c2424", 0.45))
+                corners = [
+                    Vector((a, y + 5.4, b)) + turn @ Vector((size.x * i, size.y * j, size.z * k))
+                    for k in (-1, 1)
+                    for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))
+                ]
+                scene.add(
+                    corners,
+                    [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)],
+                    blend(chance.choice(BRICK), "2c2424", 0.45),
+                )
         inside.cut_block(scene, (x0, y, high), (x1, y + THICK, high + 0.6))
 
     def low_walls(self):
@@ -238,16 +296,29 @@ class Basement:
         for c, r in itertools.product(range(-1, 8), range(-1, 13)):  # the corners
             here = (c, r) not in there
             for side in (-1, 1):
-                if here and (c + side, r) not in there and (c, r - 1) not in there and (c + side, r - 1) in there and r < 13:
+                if (
+                    here
+                    and (c + side, r) not in there
+                    and (c, r - 1) not in there
+                    and (c + side, r - 1) in there
+                    and r < 13
+                ):
                     x = (c + 1) * TILE - THICK if side > 0 else c * TILE
                     cut(x, r * TILE, x + THICK, r * TILE, (0.0, THICK))
-        inside.cut_block(scene, (96.0, at(256) - THICK, -2.0), (128.0, at(224), LOW))  # the pier that makes the narrow place
+        inside.cut_block(
+            scene, (96.0, at(256) - THICK, -2.0), (128.0, at(224), LOW)
+        )  # the pier that makes the narrow place
         for j, i in itertools.product(range(7), range(-1, 5)):  # it is of brick, as one sees where it is cut
             a, b = 96.0 + 7.6 * i + (3.8 if j % 2 else 0.0), at(228 + 4.4 * j)
             west, east = max(a, 100.0), min(a + 7.0, 124.0)
             scene.thing(0, 0)
             if east - west > 1.0:
-                scene.box((west, b - 5.6, LOW - 0.2), (east, b, LOW + 0.1), blend(CUT_TOP, BRICK[(i + 2 * j) % 4], 0.45), kind="cut")
+                scene.box(
+                    (west, b - 5.6, LOW - 0.2),
+                    (east, b, LOW + 0.1),
+                    blend(CUT_TOP, BRICK[(i + 2 * j) % 4], 0.45),
+                    kind="cut",
+                )
 
     def above(self):
         """What one does not see and the light meets: the walls over the cut, and the ceiling."""
@@ -279,11 +350,15 @@ class Basement:
             scene.box((x0 + 0.4, y - 0.15, (k + 1) * RISE - 1.7), (x1 - 0.4, y + 2.2, (k + 1) * RISE + 0.12), "d8b64a")
         x, y, z, half, high = (x0 + x1) / 2, DOOR_Y, SILL, 12.4, inside.DOOR_HIGH
         scene.thing(3, 2)
-        scene.frame(x - half - 2.2, x + half + 2.2, z, z + high + 2.2, y - 2.0, y + 0.2, (2.2, 2.2, 0, 2.2), "5d666a", 0.25)
+        scene.frame(
+            x - half - 2.2, x + half + 2.2, z, z + high + 2.2, y - 2.0, y + 0.2, (2.2, 2.2, 0, 2.2), "5d666a", 0.25
+        )
         scene.thing(2, 2)
         scene.box((x - half, y - 1.0, z + 0.5), (x + half, y, z + high), "aab1ae", 0.15)
         scene.thing(1, 1)
-        scene.box((x - half + 1.0, y - 1.4, z + 1.4), (x + half - 1.0, y - 0.9, z + 11.0), "82898a", 0.2)  # the kick plate
+        scene.box(
+            (x - half + 1.0, y - 1.4, z + 1.4), (x + half - 1.0, y - 0.9, z + 11.0), "82898a", 0.2
+        )  # the kick plate
         for u in (14.0, 38.0, 62.0):  # its hinges
             scene.box((x - half - 0.6, y - 2.4, z + u), (x - half + 1.0, y - 0.9, z + u + 4.6), IRON_LIGHT, 0.2)
         scene.thing(2, 1)  # the bar one pushes with the hip
@@ -337,14 +412,20 @@ class Basement:
         for n, (i, j) in enumerate(itertools.product(range(4), range(4))):
             scene.thing(1, 1)
             a, b = x0 + 8 * i, y - (y - front) * j / 4
-            scene.box((a + 0.25, b - 12.1, LANDING - 2.0), (a + 7.75, b - 0.35, LANDING), lobby.SLATE[(n * 3 + i) % 4], 0.1)
+            scene.box(
+                (a + 0.25, b - 12.1, LANDING - 2.0), (a + 7.75, b - 0.35, LANDING), lobby.SLATE[(n * 3 + i) % 4], 0.1
+            )
         for n in range(7):
             dark = min(1.0, ((n + 1) / 7) ** 1.1)
             for k in range(3):
                 a = x0 + 32.0 * k / 3
                 scene.thing(0, 0)
                 b = front - n * 5.0
-                scene.box((a + 0.2, b - 5.0, LANDING - 2.0), (a + 10.4, b - 0.2, LANDING), blend(lobby.SLATE[(n + k) % 4], "18171c", dark))
+                scene.box(
+                    (a + 0.2, b - 5.0, LANDING - 2.0),
+                    (a + 10.4, b - 0.2, LANDING),
+                    blend(lobby.SLATE[(n + k) % 4], "18171c", dark),
+                )
 
     # ------------------------------------------------------------- the pipes ---
 
@@ -362,7 +443,9 @@ class Basement:
                 marks += [every * k for k in range(1, int(long / every) + 1) if 6 < every * k < long - 6]
             way = (b - a) / long
             for m in marks:
-                scene.tube([a + way * (m - 0.9), a + way * (m + 0.9)], radius + 0.45, band or blend(color, "000000", 0.2), 14)
+                scene.tube(
+                    [a + way * (m - 0.9), a + way * (m + 0.9)], radius + 0.45, band or blend(color, "000000", 0.2), 14
+                )
 
     def pipes(self):
         """The steam main in its white wrapping and the two water pipes under the ceiling. The main goes down into the floor
@@ -393,7 +476,12 @@ class Basement:
         scene.thing(0, 0)
         scene.box((x - half, y - 2.2, 0.0), (x + half, y + 4.4, 0.16), "4d4943")  # the wrapped pipe down in the trench
         scene.box((x - half, y + 1.6, 0.0), (x + half, y + 3.2, 0.2), "6b665c")
-        for a, b, c, d in ((-half, half, -deep, -deep + 2.6), (-half, half, deep - 2.6, deep), (-half, -half + 1.8, -deep, deep), (half - 1.8, half, -deep, deep)):
+        for a, b, c, d in (
+            (-half, half, -deep, -deep + 2.6),
+            (-half, half, deep - 2.6, deep),
+            (-half, -half + 1.8, -deep, deep),
+            (half - 1.8, half, -deep, deep),
+        ):
             scene.thing(1, 1)
             scene.box((x + a, y + c, 0.1), (x + b, y + d, 0.8), "71767c", 0.2)
         for k in range(7):
@@ -421,27 +509,64 @@ class Basement:
         a, b, c = (v / 2 for v in size)
         frame = Euler((tilt[0], tilt[1], turn)).to_matrix()
         middle = Vector((x, at(row), z + c + 0.05))
-        points = [middle + frame @ Vector((a * i, b * j, c * k)) for k in (-1, 1) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        points = [
+            middle + frame @ Vector((a * i, b * j, c * k))
+            for k in (-1, 1)
+            for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))
+        ]
         self.scene.thing(1.5, 1)
         faces = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
         self.scene.add(points, faces, color or self.chance.choice(BRICK))
 
     def debris(self):
-        """The bricks the shelling knocked out of the wall behind: one layer, lying apart, so that she can step over them."""
+        """The bricks the shelling knocked out of the wall: the most at its foot under the hole, fewer the farther they
+        flew, in the mortar's dust. They stop her nowhere in the game, so all lie flat, one layer, and apart where she walks."""
         scene, chance, (x, row) = self.scene, random.Random(21), DEBRIS
+        foot = 192.0  # the wall's
         scene.thing(0, 0)
-        self.blot(x + 7, row - 34, 10, 9, DUST, 0.14, 31, 0.5)
-        self.blot(x, row, 14, 9, DUST, 0.15, 33, 0.5)
-        spots = [(-12, -5), (-3, -8), (8, -6), (-7, 1), (3, 0), (13, 2), (-13, 7), (-2, 8), (9, 9)]
-        spots += [(2, -20), (14, -16), (10, -31), (-4, -40), (6, -42), (16, -41), (22, -43)]
-        for n, (a, b) in enumerate(spots):
+        for n, (a, b, wide, high, thin) in enumerate(
+            (
+                (9, foot + 7, 21, 6, 0.0),
+                (8, foot + 16, 15, 9, 0.3),
+                (0, row, 14, 8, 0.6),
+                (-12, row - 14, 5, 4, 0.7),
+                (18, row - 10, 6, 4, 0.7),
+            )
+        ):
+            self.blot(x + a, b, wide, high, blend(DUST, CONCRETE[0], thin), 0.16 - 0.01 * n, 31 + n, 0.42)
+        near = [
+            (-10 + 3.0 * k + chance.uniform(-1, 1), foot + 3.0 + 4.6 * (k % 3) + chance.uniform(-1, 1))
+            for k in range(14)
+        ]
+        far = [
+            (-6, 216),
+            (8, 217),
+            (20, 214),
+            (1, 224),
+            (13, 226),
+            (-11, 231),
+            (4, 235),
+            (-3, 242),
+            (11, 243),
+            (-12, 246),
+            (6, 250),
+        ]
+        for n, (a, b) in enumerate(near + far):
             size = (chance.choice((7.0, 7.0, 4.2, 3.4)), 3.5, 2.3)
-            self.lying(x + a, row + b, chance.uniform(0, 3.14), size, blend(BRICK[n % 4], "c9b9a4", chance.uniform(0.05, 0.3)))
-        for _ in range(26):
-            a, b, r = chance.gauss(3, 9), chance.gauss(-8, 14), chance.uniform(0.6, 1.3)
-            if row + b > 196:
+            self.lying(
+                x + a, b, chance.uniform(0, 3.14), size, blend(BRICK[n % 4], "c9b9a4", chance.uniform(0.05, 0.3))
+            )
+        for _ in range(44):
+            a, b, size = chance.gauss(6, 11), foot + 2.0 + abs(chance.gauss(0, 24)), chance.uniform(0.6, 1.3)
+            if b < 252:
                 scene.thing(1, 0)
-                scene.ball((x + a, at(row + b), r * 0.4), (r, r * 0.8, r * 0.7), chance.choice(("b7ad9d", "8f6656", "c7bfb0")), around=6, down=4)
+                scene.ball(
+                    (x + a, at(b), size * 0.4),
+                    (size, size * 0.8, size * 0.7),
+                    chance.choice(("b7ad9d", "8f6656", "c7bfb0")),
+                    around=6,
+                    down=4,
+                )
 
     # ------------------------------------------------------------- on the walls ---
 
@@ -456,12 +581,11 @@ class Basement:
         scene.box((x - half + 1.2, y - 5.8, z0 + 1.2), (x + half - 1.2, y - 4.9, z1 - 1.2), "878e90", 0.3)
         scene.thing(1, 1)
         scene.box((x + half - 4.0, y - 6.8, z0 + 14.0), (x + half - 2.6, y - 5.6, z0 + 20.0), IRON, 0.2)
-        scene.thing(0, 0)
-        w, m = 4.6, z1 - 10.0  # the yellow triangle that says high voltage
-        triangle = [(x - 2 - w, y - 5.95, m - 3.6), (x - 2 + w, y - 5.95, m - 3.6), (x - 2, y - 5.95, m + 4.2)]
-        scene.add(triangle, [(0, 1, 2)], "dcb53f")
-        scene.box((x - 2.5, y - 6.05, m - 0.9), (x - 1.5, y - 5.9, m + 2.0), "2a2527")
-        scene.box((x - 2.5, y - 6.05, m - 2.6), (x - 1.5, y - 5.9, m - 1.7), "2a2527")
+        for k in range(4):  # the slots that let its warmth out
+            for z in (z1 - 5.4 - 2.4 * k, z0 + 4.6 + 2.4 * k):
+                scene.box((x - 7.4, y - 6.3, z - 0.55), (x + 4.4, y - 5.7, z + 0.55), "5a6164", 0.1)
+        for z in (z0 + 7.0, z1 - 7.0):  # its hinges
+            scene.box((x - half - 0.5, y - 6.4, z - 2.0), (x - half + 1.4, y - 4.8, z + 2.0), IRON_LIGHT, 0.2)
 
     def standpipe(self, x, y):
         """The fire department's pipe, floor to ceiling, and on its valve the rack with the folded hose."""
@@ -477,7 +601,12 @@ class Basement:
             a = x + 6.6 + k * 3.2
             low = z - 34.0 + 2.2 * math.sin(k * 1.9)
             scene.thing(1.5, 1)
-            scene.box((a - 1.3, y - 13.0 + 0.5 * (k % 2), low), (a + 1.3, y - 9.6, z - 5.6), "b3a888" if k % 2 else "a1967a", 0.6)
+            scene.box(
+                (a - 1.3, y - 13.0 + 0.5 * (k % 2), low),
+                (a + 1.3, y - 9.6, z - 5.6),
+                "b3a888" if k % 2 else "a1967a",
+                0.6,
+            )
         scene.thing(1, 1)
         scene.box((x + 7.0, y - 9.0, 0.0 + z - 5.6), (x + 9.0, y, z - 4.4), IRON, 0.2)
         scene.box((x + 21.0, y - 9.0, 0.0 + z - 5.6), (x + 23.0, y, z - 4.4), IRON, 0.2)
