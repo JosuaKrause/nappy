@@ -46,6 +46,8 @@ class Stage:
         n = min(int(n), its["pictures"] - 1)
         mirrored = family != "man" and way in WEST
         shown = WEST[way] if mirrored else way
+        if not (self.raw / family / f"{pose}_{shown}_{n:02d}.png").exists():
+            n = 0  # after `render.py --stills`, which renders the first alone
         shaded, count = (pose, its["shadows"]) if its["shadows"] else SHADED[family, pose]
         dark = self.raw / "shadows" / f"{family}_{shaded}_{way if way in WAYS else nearest(way)}_{n * count // its['pictures']:02d}.png"
         if dark.exists():
@@ -111,7 +113,7 @@ def trailing(stage, way, at, collar, covered):
         wave = 1.7 * math.sin((covered - back) * 0.33) * min(1.0, k / 3.0)
         points.append([at[0] - x * back * share - y * (wave + 2.0), at[1] - y * back * share + x * (wave + 2.0) * (DOWN if abs(x) > 0.5 else 1.0)])
     ex, ey = points[-1]
-    points += [[ex - x * 1.6 + 1.5 * math.cos(a), ey - y * 1.6 + 1.1 * math.sin(a)] for a in (k * math.tau / 8.0 for k in range(9))]
+    points += [[ex - x * 1.6 + 2.4 * math.cos(a), ey - y * 1.6 + 1.7 * math.sin(a)] for a in (k * math.tau / 8.0 for k in range(9))]
     stage.line(points[1:], SLACK, at[1], ground=True)
     stage.line(points[:2], SLACK, at[1] - 0.2)
 
@@ -213,11 +215,11 @@ SCENES = {
 def everybody(stage):
     """One picture: the man and his dog, the loose dog and the one that charges, on one sidewalk."""
     stage.frame()
-    man_and_dog(stage, "west", [10.0, UPPER], 0.0)
-    at = [62.0, UPPER + 8.0]
-    collar = stage.figure("loose", "gallop", 10 if (stage.raw / "loose" / "gallop_east_10.png").exists() else 0, "west", at)
+    man_and_dog(stage, "west", [36.0, UPPER], 0.0)
+    at = [86.0, UPPER + 8.0]
+    collar = stage.figure("loose", "gallop", 10, "west", at)
     trailing(stage, "west", at, collar, 20.0)
-    stage.figure("charging", "alert", 0, "west", [128.0, UPPER + 4.0])
+    stage.figure("charging", "alert", 0, "west", [146.0, UPPER + 4.0])
 
 
 def main():
