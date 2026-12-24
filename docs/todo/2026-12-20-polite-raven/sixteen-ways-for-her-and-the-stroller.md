@@ -14,3 +14,13 @@
 **What may not change:** the crowd's eight, her speed, her collision shape, and what the stroller blocks.
 
 **What is judged:** by the player, in play: that her turn no longer jumps, and that the hands still meet the bar in every picture.
+
+## What the player said of it
+
+- 2026-12-20: "it kind of makes sense since now the hands actually connect precisely. how can we make it less jumpy, though? should we add more directions for the player only (not everything needs this treatment)?" (inbox #2485 in teal-ferret), and to sixteen for her alone "sgtm" (inbox #2485 in teal-ferret). Open.
+- 2026-12-14: "the new parents look good" (inbox #2340 in amber-lemur), "the diagonal parent faces look good now" (inbox #2297 in tiny-lemur). Approvals: nothing of the two is made again, only seen from more sides; a chin in a new diagonal is looked at, since "only chin looks like a recessed chin in the diagonals" (inbox #2262 in sandy-heron).
+
+**Rules of theirs that hold for it:**
+
+- Of whoever walks, 32 pictures a walk: "it doesn't work without 32. with 8 it just doesn't look good" (inbox #2552 in fluffy-koala).
+- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).

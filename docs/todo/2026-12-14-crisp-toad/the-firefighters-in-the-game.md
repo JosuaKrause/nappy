@@ -15,3 +15,23 @@
 **The door.** The man who gets out on the side toward the viewer comes through a door that opens, by the one rule `VehicleDoor`, and sits behind it until the picture he stands outside in; the men the truck hides need none (inbox #2614 in merry-alpaca, inbox #2623 in merry-alpaca; the record brisk-toad-leafy-hedgehog, whose folder `docs/evidence/brisk-toad-the-doors-open-2026-12-22/` has the pictures and the arrival with it). Whoever sits in front is a patch over the empty truck there, in every heading one sees them in and in the clothes of those outside, in place of the approved pictures of the truck with two men in it. An open leaf is not solid.
 
 **What is judged:** a day 3 played to the fire and the truck's arrival, and in it that the hose is not taken for a thing she can trip on or a danger, which the clip does not show since she stays on the far sidewalk.
+
+## What the player said of it
+
+- 2026-12-14: "yes, we can add the fire fighters as well" (inbox #2272 in sandy-heron). Open until they are in the game.
+- 2026-12-14: "I like the firefighters. how does the transition look like when the fire truck just arrives? is there one? do we avoid it by doing things off screen?" · "axe vs hook show me both" (inbox #2287 in teal-magpie), "let's do the axe, it's more iconic" (inbox #2295 in teal-magpie). Met in the clip: they arrive on screen, one with the ax.
+- 2026-12-14: "the hose kind of magically appears. have one firefighter spawn in front of the car and move the path of the hose and then go behind the first one and only stepping back the first one has the hose end" (inbox #2299 in jolly-newt). Met in the clip.
+- 2026-12-14: "I like the firefighter animation!" · "handing over the hose head looks good to me" (inbox #2306 in round-penguin). Approvals: the handover stays.
+- 2026-12-22: "can you create a version of the firefighters approaching the house with the new fire truck?" (inbox #2602 in misty-hare). Met, a clip.
+- 2026-12-22, of four questions, this clip among them: "All yes, I might add some comments later but they can go in as is for now" (inbox #2608 in dappled-stork). An approval.
+- 2026-12-22: "The firetruck mock up used the old facade. The burning windows need to be redone as well" (inbox #2610 in quiet-quail). Met in the second clip; open until the game shows it.
+- 2026-12-22: "In general when people exit from the cats do we open the doors or no?" · "It was different because all of them were exciting at the back but now one is exciting in the front" · "Yeah the person can simply appear (no growing or fading) if the door is open" (inbox #2614 in merry-alpaca). Open.
+- 2026-12-22: "In both fire truck clips the driver disappears (from the seat) with a gap before they reappear standing" (inbox #2623 in merry-alpaca). Open: gone from the seat in the picture he stands outside in.
+- 2026-12-22: "big fire truck and animation is not in yet" (inbox #2666 in fluffy-panda). Open.
+
+**Rules of theirs that hold for it:**
+
+- Of whoever walks, 32 pictures a walk: "it doesn't work without 32. with 8 it just doesn't look good" (inbox #2552 in fluffy-koala).
+- Of whoever stands or sits, a small motion: "all of them should have some motion or animation. even if it's just a blink or something. it looks weird if there is no motion at all" (inbox #2418 in speckled-marmot).
+- Of sizes, which come from people: "let's focus on the size first. take a few example placements and try out different sizes with people comparisons" (inbox #2336 in amber-lemur).
+- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).

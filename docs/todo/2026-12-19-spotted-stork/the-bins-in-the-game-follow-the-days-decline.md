@@ -11,3 +11,12 @@
 **Constraints.** The drawing reads the day through the one curve and invents no second one (`docs/CITY.md`: the signs of decline read one curve, so that the city degrades as one thing); a bin off the drawn view is not redrawn (`DrawnView`, the skill cues), and the picture is kept only near the camera as the plan's fixtures are.
 
 **What is judged:** by the player, in the game, over a run: whether the bins tell the decline, nearly empty at first and overflowing when the city falls apart.
+
+## What the player said of it
+
+- 2026-12-19: "The garbage bin can be basically empty in the beginning and once the city starts to fall apart we can have them overflow with trash" (inbox #2454 in bouncy-finch). Open.
+- 2026-12-23, of a park with flower beds, bins and lamps: "I prefer the right one (with flower beds and lamps, too)" (inbox #2735 in pebbly-hawk). Met in the parks.
+
+**Rules of theirs that hold for it:**
+
+- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).

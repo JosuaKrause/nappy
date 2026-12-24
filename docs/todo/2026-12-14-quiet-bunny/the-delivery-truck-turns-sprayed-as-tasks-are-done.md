@@ -9,3 +9,15 @@ The truck is modelled clean, with its rear open, and has the player's yes beside
 **How the game picks is a mechanism the player did not name.** The row's pictures are chosen today by the tile a thing stands on (`LookSpec.in_variants()`); a picture chosen by how many tasks are done is new, and it must not change in front of the player's eyes while a truck stands on the screen. The plan, "The sprayed truck", says where it is made and how it is kept.
 
 **What is judged:** that a player with no task done sees only clean trucks, and that it is told from the clean one at a glance at the game's size.
+
+## What the player said of it
+
+- 2026-12-14: "and grafiti on the side -- we could create a version that is clean and one with grafiti that shows up later" (inbox #2258 in fluffy-finch), "yes the truck should follow the same rule" (inbox #2268 in fluffy-finch), the walls' rule of more with each task done.
+- 2026-12-14: "the graffiti on the van doesn't necessarily read as graffiti." · "for the van maybe scale it down a tad" (inbox #2273 in sandy-heron), "let's not use the eye on the truck" (inbox #2291 in teal-magpie).
+- 2026-12-14: "the open back of the van looks like a flat painting. model the inside properly" · "both A and B look good. can be used for different places / variety" (inbox #2277 in sandy-heron), "make the van interior a bit darker" (inbox #2288 in teal-magpie), "the bottom row delivery van is my pick the other ones are too bright" (inbox #2298 in jolly-newt), "delivery truck shouldn't rely on a drawn package on its side -- let's remove that package drawing" (inbox #2292 in teal-magpie). Met in the model of the truck.
+
+The first is this item's, open until trucks turn sprayed with the tasks.
+
+**Rules of theirs that hold for it:**
+
+- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).

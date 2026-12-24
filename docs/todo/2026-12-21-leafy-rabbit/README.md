@@ -1,6 +1,4 @@
 priority: now
-after: 2026-12-19-curly-marmot
-after: 2026-12-14-golden-pelican
 
 # leafy-rabbit — The wrong-way thought on a valid path says she has left the way shown · filed 2026-12-21
 
@@ -14,7 +12,7 @@ after: 2026-12-14-golden-pelican
 
 **What it replaces.** The record cozy-swan (`tools/decisions.sh cozy-swan`, "The wrong-way thought claims no direction") built today's line as the orchestrator's pick from the player's example of the kind of thing she could say, keeping the player's word "different" (inbox #2152 in speckled-pelican). The player's new words replace that line where the way is valid; that record's reasons stay: her words claim no direction and say nothing she cannot know, and they do not echo the blocked street's thought ("The way is blocked. I'd better turn back.").
 
-**Waits:** the `after:` lines name curly-marmot, whose steps come before the new streets, and golden-pelican, whose step G switches them on. This is the orchestrator's reading of "most important for now is getting the rectangular tiles and the new street / sidewalk design we agreed upon" (inbox #2475 in lilac-hedgehog), that nothing else is built until they are on, as the queue's other held entries read it; golden-pelican's entry holds more than G, so the lines hold the queue's print longer than the wait. If the player wants it started now, the lines go.
+**Waits for nothing.** The new streets and tiles, which the player wanted first ("most important for now is getting the rectangular tiles and the new street / sidewalk design we agreed upon", inbox #2475 in lilac-hedgehog), are the game's, so it can be started.
 
 **The band `now`**: a note from playing, filed `now` since the player named no band.
 

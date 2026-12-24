@@ -1,6 +1,4 @@
 priority: now
-after: 2026-12-19-curly-marmot
-after: 2026-12-14-golden-pelican
 after: 2026-12-20-fluffy-marten
 
 # polite-raven — Her and the stroller are drawn in sixteen ways · filed 2026-12-20
@@ -18,7 +16,7 @@ after: 2026-12-20-fluffy-marten
 
 **Proposed, not asked for:** the in-between pictures' number and place, sixteen at 22.5 degrees from the eight, and the sector's hold, are the filer's; the player named "more directions". The plainer alternative is any other number (twelve would not land on the eight already there).
 
-**Waits:** the `after:` lines name curly-marmot, whose steps come before the new streets, and golden-pelican, whose step G switches them on. This is the orchestrator's reading of "most important for now is getting the rectangular tiles and the new street / sidewalk design we agreed upon" (inbox #2475 in lilac-hedgehog), that nothing else is built until they are on; golden-pelican's entry holds more than G, so the line holds the queue's print longer than the wait. If the player wants it started now, the lines go.
+**Waits for nothing.** The new streets and tiles, which the player wanted first ("most important for now is getting the rectangular tiles and the new street / sidewalk design we agreed upon", inbox #2475 in lilac-hedgehog), are the game's, so it can be started.
 
 **The band `now`** is the filer's proposal as for a note from playing, which this one is ("it is just one of 8 discrete directions ... how can we make it less jumpy"); the player named none.
 

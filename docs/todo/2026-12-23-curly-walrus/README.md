@@ -35,21 +35,18 @@ priority: now
 
 **Where a step's work is planned in another entry it is built there and not filed twice**: the item names the entry, holds what that entry does not, and is deleted when its step is in the game.
 
-**Items.** Each keeps its step's number. Step 1, what shuts a sidewalk, and step 3, the parked vans and trucks at real size with the repair van's three crews, are in the game, so no item holds them.
+**Items.** One for each model, in its step's order; each carries every sentence the player said of that model, under "What the player said of it", and is read whole before work on the model starts or goes on (inbox #2788 in olive-lemur). Step 1, what shuts a sidewalk, and step 3, the parked vans and trucks at real size with the repair van's three crews, are in the game, so no item holds them.
 
-2. [the-squares-fountain-and-statue.md](the-squares-fountain-and-statue.md)
-
-Then, from step 4:
-
-4. [what-shuts-a-whole-street.md](what-shuts-a-whole-street.md)
-5. [street-trees-and-the-trees-of-squares.md](street-trees-and-the-trees-of-squares.md)
-6. [the-fire-truck-the-unmarked-van-and-the-army-truck.md](the-fire-truck-the-unmarked-van-and-the-army-truck.md)
-7. [the-dog-walker-and-the-dogs.md](the-dog-walker-and-the-dogs.md)
-8. [garbage-sacks-and-litter.md](garbage-sacks-and-litter.md)
-9. [the-roofs.md](the-roofs.md)
-10. [roadblocks-and-the-checkpoints-hut-and-boom.md](roadblocks-and-the-checkpoints-hut-and-boom.md)
-11. [the-whole-escape.md](the-whole-escape.md)
-12. [everything-else-that-is-still-flat.md](everything-else-that-is-still-flat.md)
+- **Step 2:** [the-fountain-in-paved-squares.md](the-fountain-in-paved-squares.md), [the-statue-in-paved-squares.md](the-statue-in-paved-squares.md).
+- **Step 4, what shuts a whole street:** [what-shuts-a-whole-street.md](what-shuts-a-whole-street.md) (the closed road, the burst water main and the crash), [the-fallen-house-front-and-wall.md](the-fallen-house-front-and-wall.md), [the-big-old-tree-that-falls.md](the-big-old-tree-that-falls.md), [the-works-fence.md](the-works-fence.md), [the-crane.md](the-crane.md).
+- **Step 5:** [street-trees-and-the-trees-of-squares.md](street-trees-and-the-trees-of-squares.md).
+- **Step 6:** [the-fire-truck.md](the-fire-truck.md), [the-unmarked-van.md](the-unmarked-van.md), [the-army-truck.md](the-army-truck.md).
+- **Step 7:** [the-dog-walker-and-the-dogs.md](the-dog-walker-and-the-dogs.md).
+- **Step 8:** [garbage-sacks-and-litter.md](garbage-sacks-and-litter.md).
+- **Step 9:** [the-roofs.md](the-roofs.md).
+- **Step 10:** [roadblocks-and-the-checkpoints-hut-and-boom.md](roadblocks-and-the-checkpoints-hut-and-boom.md).
+- **Step 11, the escape:** [the-whole-escape.md](the-whole-escape.md) (what its parts share, and the tunnel and the bridge), [the-escapes-hallways.md](the-escapes-hallways.md), [the-escapes-stairwell.md](the-escapes-stairwell.md), [the-escapes-basement.md](the-escapes-basement.md), [the-escapes-lobby.md](the-escapes-lobby.md), [the-escapes-fire.md](the-escapes-fire.md), [the-escapes-collapsed-houses.md](the-escapes-collapsed-houses.md), [the-escapes-barricade.md](the-escapes-barricade.md), [the-escapes-craters.md](the-escapes-craters.md), [the-gunmen.md](the-gunmen.md).
+- **Step 12, everything else that is still flat:** [the-cat.md](the-cat.md), [the-pigeons.md](the-pigeons.md), [the-squirrels.md](the-squirrels.md), [the-mouse-in-the-alleys.md](the-mouse-in-the-alleys.md), [the-cyclist.md](the-cyclist.md), [the-street-musician.md](the-street-musician.md), [the-poster-crew.md](the-poster-crew.md), [the-protesters.md](the-protesters.md), [the-loudspeaker-masts.md](the-loudspeaker-masts.md), [the-food-cart.md](the-food-cart.md), [the-power-station.md](the-power-station.md), [the-ground-of-parks-and-woods.md](the-ground-of-parks-and-woods.md), [the-mountains-in-the-north.md](the-mountains-in-the-north.md), [the-sea-wall-with-its-rail-and-lanterns.md](the-sea-wall-with-its-rail-and-lanterns.md), [the-fence-at-the-citys-edge.md](the-fence-at-the-citys-edge.md), [the-water-at-the-south.md](the-water-at-the-south.md), [the-fence-and-the-police-tape-round-a-shut-park.md](the-fence-and-the-police-tape-round-a-shut-park.md), and the small remainder in [everything-else-that-is-still-flat.md](everything-else-that-is-still-flat.md). The people still drawn by hand have their items in the entry crisp-chipmunk.
 
 **The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
 

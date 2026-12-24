@@ -11,3 +11,11 @@
 **What to decide while building.** Going south and north the parent's shadow lies partly under the stroller's, and two shadows over each other are darker than one (the review item coral-hedgehog asks the player whether that is fine); one picture of the two together has no darker patch and needs a shadow for every step. A parent who carries the baby has no model yet and keeps the oval until then (the item on carrying).
 
 **What it is judged on:** a walk in every direction beside the crowd's people, a turn and a stop, recorded before and after.
+
+## What the player said of it
+
+- 2026-12-14, of the long shadow everybody else has, and told that the parents get theirs too: nothing against it (inbox #2254 in freckled-pelican). Open for the parents.
+
+**Rules of theirs that hold for it:**
+
+- Of every model: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten); "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron). It goes in once it is built, reviewed and green, with no yes waited for (inbox #2785 in velvet-sparrow), and is shown beside new models alone: "why do you keep adding small things?" (inbox #2752 in calm-gecko).
