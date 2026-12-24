@@ -152,8 +152,9 @@ The lattice is one object in the game; the record golden-pelican-busy-rabbit say
 - The gap, the stop line, the room beyond a box (`Crowd._can_clear_the_box()`) and `FIGURE_WIDEST`
   (how much of an event car counts across a lane) read the footprint.
 - A crowd car already strikes only a body on the road (`Crowd._meet_the_player()`); nothing is added.
-- **Nothing pops in**: a vehicle is out of sight at `Tuning.OUT_OF_SIGHT` (420, 10 px past the far
-  corner with the camera's look-ahead) plus its drawn half-length on its heading. That holds for
+- **Nothing pops in**: a vehicle is out of sight at `Tuning.OUT_OF_SIGHT` (10 px past the far
+  corner with the camera's leads and an explosion's shake, and derived from them) plus its drawn
+  half-length on its heading. That holds for
   the crowd's cars, the event vehicles and where a warned thing is created.
 - **The car count is not changed.** A lane holds fewer real-size cars: 5.9 for a block and its street on a street running across and 7.9 on one running up, of cars of 3.5 m, the length the player kept (inbox #2442 in plush-yak). The pull request measures the mean speed, the stopped share,
   the gaps to cross in and the nearest pair in a lane, on main and on the branch.

@@ -11,8 +11,7 @@ func run(t: TestRunner) -> void:
 	_test_every_park_is_peopled_the_same_every_time(t)
 	_test_each_figure_stands_on_its_own_ground_clear_of_the_others(t)
 	_test_a_figure_keeps_clear_of_what_the_park_already_stands(t)
-	_test_a_bench_stands_beside_a_path(t)
-	_test_somebody_sits_while_one_bench_ground_is_left_clear(t)
+	_test_who_sits_has_a_bench_and_who_stands_a_reason(t)
 	_test_a_parks_people_are_not_each_others_twins(t)
 	_test_a_child_plays_on_the_sand(t)
 
@@ -26,8 +25,8 @@ func _parks(map: CityMap) -> Array[Vector2i]:
 			found.append(block)
 	return found
 
-func _people(map: CityMap, block: Vector2i, standing: Array[Rect2] = []) -> Array[ParkPeople.Placed]:
-	return ParkPeople.placed(map, block, map.layout_of(block), standing)
+func _people(map: CityMap, block: Vector2i, kept_clear: Array[Rect2] = []) -> Array[ParkPeople.Placed]:
+	return ParkPeople.placed(map, block, map.layout_of(block), kept_clear)
 
 func _key(placed: ParkPeople.Placed) -> String:
 	var look := placed.look()
@@ -36,6 +35,9 @@ func _key(placed: ParkPeople.Placed) -> String:
 
 ## The room `placed` is given, as world ground.
 func _room_of(placed: ParkPeople.Placed) -> Rect2:
+	if placed.pose() == ParkPeople.Pose.SITTING:
+		var drawn := ParkSeat.drawn(placed.look().way())
+		return Rect2(placed.at() + drawn.position, drawn.size)
 	var room: Vector2 = ParkPeople.ROOM_FOR[placed.pose()]
 	return Sprites.standing_rect(placed.at(), room)
 
@@ -70,7 +72,7 @@ func _test_every_park_is_peopled_the_same_every_time(t: TestRunner) -> void:
 
 ## **A figure stands where it can be seen whole, on its own ground, and never in another**: a
 ## grown-up's feet on open grass (`GameEnums.TileType.PARK`) and its room inside the park's open
-## ground, off the playground's sand; a child's feet on the sand; and no two rooms within
+## ground, its feet off the playground's sand; a child's feet on the sand; and no two rooms within
 ## `ParkPeople.ROOM` of each other, so no two figures read as one shape.
 func _test_each_figure_stands_on_its_own_ground_clear_of_the_others(t: TestRunner) -> void:
 	var figures := 0
@@ -91,7 +93,7 @@ func _test_each_figure_stands_on_its_own_ground_clear_of_the_others(t: TestRunne
 				var on_ground := map.tile_at(tile) == GameEnums.TileType.PLAYGROUND
 				if placed.pose() != ParkPeople.Pose.CHILD:
 					on_ground = map.tile_at(tile) == GameEnums.TileType.PARK and map.is_open(tile) \
-							and park.encloses(rect) and not rect.intersects(sand)
+							and park.encloses(rect) and not sand.has_point(placed.at())
 				if not on_ground:
 					off_ground.append("%d %s at %s" % [seed_value, block, placed.at()])
 				for other in rects:
@@ -102,15 +104,20 @@ func _test_each_figure_stands_on_its_own_ground_clear_of_the_others(t: TestRunne
 	t.check(off_ground.is_empty(), "every figure stands on its own ground (not %s)" % [off_ground])
 	t.check(overlapping.is_empty(), "and clear of every other (not %s)" % [overlapping])
 
-## **What the park already stands is kept clear**: handed a picture over the middle of each park,
-## as a tree's or the swing frame's is handed (`City._dress_block()`), no figure's picture comes
-## within `ParkPeople.ROOM` of it, where the same park handed nothing stands someone there.
+## **What the park stands and what the day's animals keep is kept clear**: nobody who stands or plays is within `ParkPeople.ROOM`
+## of a tree, a bench or the swing frame, and handed the middle of each park as the animals' ground, no figure's picture comes
+## near it, where the same park handed nothing stands someone there.
 func _test_a_figure_keeps_clear_of_what_the_park_already_stands(t: TestRunner) -> void:
 	var stood_there := 0
 	var inside: Array[String] = []
+	var in_a_thing := 0
 	for seed_value in SEEDS:
 		var map := MapCache.of(seed_value)
 		for block in _parks(map):
+			var things := map.park_furniture(block).pictures()
+			for placed in _people(map, block):
+				if placed.pose() != ParkPeople.Pose.SITTING:
+					in_a_thing += int(things.any(_room_of(placed).grow(ParkPeople.ROOM).intersects))
 			var park := map.tile_rect_to_world(map.layout_of(block).open_ground())
 			var middle := Rect2(park.position + park.size * 0.25, park.size * 0.5)
 			for placed in _people(map, block):
@@ -123,63 +130,38 @@ func _test_a_figure_keeps_clear_of_what_the_park_already_stands(t: TestRunner) -
 					inside.append("%d %s at %s" % [seed_value, block, placed.at()])
 	t.check(stood_there > 0, "with nothing standing, people stand in the parks' middles (%d)"
 			% stood_there)
-	t.check(inside.is_empty(), "with a picture there, nobody does (%s)" % [inside])
+	t.check(inside.is_empty(), "with animals there, nobody does (%s)" % [inside])
+	t.check(in_a_thing == 0, "and nobody stands in a tree, a bench or the swing frame (%d do)" % in_a_thing)
 
-## **Whoever sits sits beside a path, the open place or the playground**, on one of the places the park's layout has for a bench
-## and on none of its gravel, with grass between two benches.
-func _test_a_bench_stands_beside_a_path(t: TestRunner) -> void:
-	var benches := 0
-	var elsewhere: Array[String] = []
-	var close := 0
-	for seed_value in SEEDS:
-		var map := MapCache.of(seed_value)
-		for block in _parks(map):
-			var park := map.park_layout(block)
-			var places := park.bench_places(ParkPeople.ROOM_FOR[ParkPeople.Pose.SITTING])
-			var stood: Array[Rect2] = []
-			for placed in _people(map, block):
-				if placed.pose() != ParkPeople.Pose.SITTING:
-					continue
-				benches += 1
-				var room := _room_of(placed)
-				if not places.has(placed.at()) or not park.is_clear(room):
-					elsewhere.append("%d %s at %s" % [seed_value, block, placed.at()])
-				for other in stood:
-					close += int(other.grow(ParkPeople.BETWEEN_BENCHES).intersects(room))
-				stood.append(room)
-	t.check(benches > 0 and elsewhere.is_empty(), "each of %d benches stands beside a path (not %s)" % [benches, elsewhere])
-	t.check(close == 0, "with grass between two (%d stand close)" % close)
+## **Somebody sits in every park, each on a bench of their own and facing as it does, and who stands has a reason to**: they are
+## on the grass, right beside a path, the open place or the playground.
+const BESIDE := 40.0
 
-## **`bench_room()` says what may be stood clear of and still leave a bench**: with a square of ground stood clear of in
-## a park, as a group of animals' is, somebody sits where the square keeps out of one of the grounds it names, and nobody
-## where it reaches into every one.
-func _test_somebody_sits_while_one_bench_ground_is_left_clear(t: TestRunner) -> void:
-	var size := Vector2(104.0, 104.0)
-	var asked := [0, 0]
+func _test_who_sits_has_a_bench_and_who_stands_a_reason(t: TestRunner) -> void:
+	var nobody_sits: Array[String] = []
 	var wrong: Array[String] = []
 	for seed_value in SEEDS:
 		var map := MapCache.of(seed_value)
 		for block in _parks(map):
-			var layout := map.layout_of(block)
-			var park := map.tile_rect_to_world(layout.open_ground())
-			var trees := ParkTrees.planted(map, block, GameEnums.BlockPurpose.PARK)
-			var pictures := ParkPeople.pictures_round(map, layout, trees)
-			var room := ParkPeople.bench_room(map, block, layout, pictures)
-			var grounds: Array[Rect2] = [park]
-			for y in range(int(park.position.y), int(park.end.y), 96):
-				for x in range(int(park.position.x), int(park.end.x), 96):
-					grounds.append(Rect2(Vector2(x, y), size))
-			for ground in grounds:
-				var left := room.any(func(bench: Rect2) -> bool: return not bench.intersects(ground))
-				var standing: Array[Rect2] = pictures.duplicate()
-				standing.append(ground)
-				var sits := _people(map, block, standing).any(func(placed: ParkPeople.Placed) -> bool:
-						return placed.pose() == ParkPeople.Pose.SITTING)
-				asked[int(left)] += 1
-				if sits != left:
-					wrong.append("%d %s at %s" % [seed_value, block, ground.position])
-	t.check(int(asked[0]) > 0 and int(asked[1]) > 0, "there are grounds that leave a bench and grounds that do not (%s)" % [asked])
-	t.check(wrong.is_empty(), "somebody sits exactly where one is left (not %s)" % [wrong.slice(0, 6)])
+			var free := {}
+			for bench in map.park_furniture(block).benches():
+				free[bench.at()] = bench.way()
+			var benches := free.size()
+			var park := map.park_layout(block)
+			for placed in _people(map, block):
+				match placed.pose():
+					ParkPeople.Pose.SITTING:
+						if free.get(placed.at(), &"") != placed.look().way():
+							wrong.append("%d %s sits at %s" % [seed_value, block, placed.at()])
+						free.erase(placed.at())
+					ParkPeople.Pose.STANDING:
+						var from := park.clear_round(placed.at())
+						if from <= 0.0 or from > BESIDE:
+							wrong.append("%d %s stands at %s, %.0f px from any path" % [seed_value, block, placed.at(), from])
+			if free.size() == benches:
+				nobody_sits.append("%d %s" % [seed_value, block])
+	t.check(nobody_sits.is_empty(), "somebody sits in every park (not in %s)" % [nobody_sits])
+	t.check(wrong.is_empty(), "on a bench of their own, and who stands does so beside a path (not %s)" % [wrong])
 
 ## **Nobody's nearest neighbor is their own double**: of the grown-ups of a park, and of its children, the one
 ## standing nearest to somebody is always somebody else, and each of the modelled people is there before any is
@@ -203,8 +185,6 @@ func _test_a_parks_people_are_not_each_others_twins(t: TestRunner) -> void:
 				rolls[placed.roll()] = true
 				if placed.pose() != ParkPeople.Pose.SITTING:
 					ways[placed.look().way()] = true
-				else:
-					t.check(placed.look().way() == ParkPersonLook.SOUTH, "who sits faces south, as the bench does")
 			for standing in _what_may_stand_in(map, block):
 				var children: Array[ParkPeople.Placed] = []
 				var grown_ups: Array[ParkPeople.Placed] = []

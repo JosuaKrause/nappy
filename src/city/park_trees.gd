@@ -1,17 +1,14 @@
 class_name ParkTrees
 extends RefCounted
 ## **Where the trees of a block's open ground stand**, rolled from the city's seed and so the same every morning: a fixed
-## city the player can learn has to include its trees. `City` stands a `Prop` for each. In a park they keep off the paths and
-## the playground, which are laid first (`ParkLayout`).
+## city the player can learn has to include its trees. `City` stands a `Prop` for each. A park's own are `ParkFurniture`'s.
 ##
 ## It reads the map and changes nothing.
 
-## Trees per *block* of open ground, by what the block currently is. A forest is a park with more trees in it and no
-## swings, which is most of what the difference between them is on the ground. Per block rather than per lot: a four-block
+## Trees per *block* of open ground, by what the block currently is. Per block rather than per lot: a four-block
 ## calm zone is nearly seven blocks' worth of ground once the absorbed streets are counted, and ten trees spread over
 ## that is a field with some shrubs in it rather than a park.
 const _PER_BLOCK := {
-	GameEnums.BlockPurpose.PARK: 10,
 	GameEnums.BlockPurpose.FOREST: 22,
 	GameEnums.BlockPurpose.QUIET_SQUARE: 4,
 	GameEnums.BlockPurpose.COURTYARD: 3,
@@ -63,12 +60,6 @@ static func planted(map: CityMap, block: Vector2i, purpose: GameEnums.BlockPurpo
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("props:%d:%d:%d" % [map.city_seed(), block.x, block.y])
 	var lot := map.tile_rect_to_world(layout.open_ground())
-	var park := map.park_layout(block) if purpose == GameEnums.BlockPurpose.PARK else null
-	var benches: Array[Rect2] = []
-	if park != null:
-		for place in park.bench_places(ParkPeople.ROOM_FOR[ParkPeople.Pose.SITTING]):
-			# With the room a bench keeps round it, since a crown inside that room would shut the place too.
-			benches.append(ParkPeople.bench_at(place).grow(ParkPeople.ROOM))
 	var attempts := 0
 	# A candidate too close to a tree already found is rejected before it is added rather than thinned out
 	# afterwards, the same rule closures and events are held to.
@@ -96,11 +87,6 @@ static func planted(map: CityMap, block: Vector2i, purpose: GameEnums.BlockPurpo
 			continue
 		var variant := rng.randi()
 		var scaled := rng.randf_range(SCALES.x, SCALES.y)
-		# No crown over a park's paths, its open place or its playground, so that all of them read whole, nor where a bench
-		# may stand beside them, or a small park would have no place left for one.
-		var crown := Sprites.standing_rect(at, TreePictures.drawn_size(variant, scaled))
-		if park != null and (not park.is_clear(crown) or benches.any(func(bench: Rect2) -> bool: return bench.intersects(crown))):
-			continue
 		found.append(Planted.new(at, variant, scaled))
 	return found
 

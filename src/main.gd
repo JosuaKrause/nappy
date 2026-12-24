@@ -49,8 +49,8 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## first. The backing truck (from day 3, 0.3 MB) and the burnt-out cars (from act II, 0.4 MB) are the two an early day
 ## cannot draw, and letting them go there would save under a megabyte on two or three days of the run.
 const RESIDENT_GROUPS: Array[StringName] = [
-	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"ground", &"decoration", &"crowd", &"events",
-	&"men", &"front_fire", &"shadows",
+	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"ground", &"decoration", &"crowd", &"park",
+	&"events", &"men", &"front_fire", &"shadows",
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
 	&"vehicle_backing_truck", &"vehicle_burnt_out_cars",
 ]
@@ -614,7 +614,7 @@ func _ready() -> void:
 	_retire_the_boot_camera()
 
 	if config.asks_for_the_overview() and _city:
-		DevRig.make_overview_camera(self, _city.camera_bounds(Stroller.CAMERA_LOOK_AHEAD), get_viewport_rect().size)
+		DevRig.make_overview_camera(self, _city.camera_bounds(Tuning.CAMERA_LOOK_AHEAD), get_viewport_rect().size)
 	if walks_a_day:
 		_dev_rig.setup_follow_camera(self, config.follow_target(), config.zoom_override())
 	_add_trailer_rigs()
@@ -901,7 +901,7 @@ func _add_trailer_rigs() -> void:
 	var seconds := config.zoom_out_seconds()
 	var bounds := Rect2()
 	if _city:
-		bounds = _city.camera_bounds(Stroller.CAMERA_LOOK_AHEAD)
+		bounds = _city.camera_bounds(Tuning.CAMERA_LOOK_AHEAD)
 	elif _interior:
 		bounds = _interior.camera_bounds()
 	if seconds > 0.0 and bounds.has_area():

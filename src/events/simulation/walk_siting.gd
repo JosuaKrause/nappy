@@ -400,16 +400,17 @@ func _is_passed_in_her_view(offset: Vector2) -> bool:
 ## stands at `her`: its footprint where it is drawn (`EventFootprints.footprint_of()`, a van's
 ## reaching 56.5px up from its feet and 28.5px down) against the 640x360 view round her
 ## (`Tuning.VIEW_HALF_EXTENT`), grown on every side by the camera's lead
-## (`Stroller.CAMERA_LOOK_AHEAD` along her facing, `Stroller.OBLIQUE_Y` of it up or down), since the
-## lead eases toward a new facing over a turn, and by a tile to spare.
+## (`Tuning.CAMERA_LOOK_AHEAD` along her facing, `Stroller.OBLIQUE_Y` of it up or down, and
+## `Tuning.CAMERA_LOOK_AHEAD_UP` more above her), since the lead eases toward a new facing over a turn,
+## and by a tile to spare.
 func _could_be_in_her_view(def: EventDef, feet: Vector2, her: Vector2) -> bool:
 	var box := EventFootprints.footprint_of(def)
 	var drawn := Rect2(feet + box.position, box.size) if box.has_area() \
 			else Rect2(feet, Vector2.ZERO)
-	var lead := Vector2(Stroller.CAMERA_LOOK_AHEAD,
-			Stroller.CAMERA_LOOK_AHEAD * Stroller.OBLIQUE_Y) + Vector2.ONE * Tuning.TILE_SIZE
+	var lead := Vector2(Tuning.CAMERA_LOOK_AHEAD,
+			Tuning.CAMERA_LOOK_AHEAD * Stroller.OBLIQUE_Y) + Vector2.ONE * Tuning.TILE_SIZE
 	var view := Rect2(her - Tuning.VIEW_HALF_EXTENT - lead,
-			(Tuning.VIEW_HALF_EXTENT + lead) * 2.0)
+			(Tuning.VIEW_HALF_EXTENT + lead) * 2.0).grow_side(SIDE_TOP, Tuning.CAMERA_LOOK_AHEAD_UP)
 	return view.intersects(drawn, true)
 
 ## **`def`'s ground by the cell of the route tree each tile lies in**, each cell's tiles in row-then-

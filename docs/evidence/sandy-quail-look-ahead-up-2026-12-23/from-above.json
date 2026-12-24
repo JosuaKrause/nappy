@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "Walking up, a walker coming down from above",
+  "seed": 11,
+  "extent": {"scope":"full"},
+  "city": {"context_seed":1917501},
+  "anchors": {"start":{"world":[3392,3762]}},
+  "setup": {
+    "tutorial_complete": true,
+    "day": 1,
+    "parent": "mother",
+    "player": {"at":"start","facing":"east"},
+    "actors": [
+      {"name":"walker_1","kind":"walker","at":[3660,2958],"direction":"south","speed":46}
+    ]
+  },
+  "playback": {
+    "settled_camera": true,
+    "walk": "3.0e4.8n",
+    "duration": 8.0,
+    "capture_at": 6.5,
+    "observations": [
+      {"tick":180,"subject":"player","condition":"moving"}
+    ]
+  }
+}

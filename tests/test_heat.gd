@@ -500,7 +500,7 @@ func _test_a_van_lets_no_man_out_under_a_covered_corner(t: TestRunner) -> void:
 	var corner_width := cover.left_corner().end.x * Tuning.VIEW_HALF_EXTENT.x * 2.0 \
 			/ cover.design_box().x
 	var heading := Vector2(1.0, -1.0).normalized()
-	var lead := Vector2(heading.x, heading.y * Stroller.OBLIQUE_Y) * Stroller.CAMERA_LOOK_AHEAD
+	var lead := Stroller.lead_for(heading)
 	for joystick: bool in [true, false]:
 		var instance_where := WhereSheIs.nowhere()
 		var instance := _parked_van(t, hot, instance_where)

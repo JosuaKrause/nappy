@@ -1191,8 +1191,8 @@ ends in it.
   stand clear of the group (`EventManager.ambient_ground()`, asked of that park's ground and handed to
   `City.people_the_parks()`): the people yield, since the animals' place is the day's and theirs is
   the city's, and every other park's people stand where they stood before. The group leaves that park
-  its bench: `DawnAmbient` draws its tile from those whose ground stays out of at least one place a
-  bench could stand (`ParkPeople.bench_room()`), and from the whole lawn only where no tile does.
+  a bench with somebody on it: `DawnAmbient` draws its tile from the park's open lawn, where no bench
+  stands (`ParkFurniture.is_on_the_open_lawn()`).
 - **A morning fade takes the title into the park** (inbox #2098 and #2102 in tiny-swan). A new
   game's press on the title starts a fade (`MorningFade`, `src/day/morning_fade.gd`, timed by
   `MorningFadeClock`, `src/day/morning_fade_clock.gd`) that runs in two phases: the title goes to
@@ -1246,6 +1246,12 @@ which is how a hundred cars read as a street you can ignore. The licence for spe
 locally is that continuity of a car you cannot see is unobservable, so it is free to give away, and
 density where somebody is looking is not.
 
+**The camera leads her the way she walks, and further up the screen than down it** by a grown
+figure's height (`Stroller.lead_for()`). A figure stands upward from its feet, so what comes down the
+screen at her is whole in the picture that much later than what comes up it; with the further reach
+the two are seen whole equally far off. The further reach eases in more slowly than the rest of the
+lead, so a turn up the screen stays soft.
+
 **The crowd is a field.** `CrowdField` is a `CROWD_FIELD_RADIUS` box centred on the player.
 Agents that pass the edge they are heading for — or fall further behind the edge they came in
 at than the entry band is deep, or end up on a street the box no longer reaches — are recycled
@@ -1285,7 +1291,7 @@ world) call, through one routine, with the ground the body stands on
 rolled with the body already on the map. Every car whose body covers one of those tiles is
 recycled (`LaneMover.leave_if_unseen()`). A car can stand there because the crowd's field reaches
 further than a draw's distance: its box's corners are 1,131px from her, and a lane's entry band
-runs 420px beyond the box's edge. A draw lands twice `OUT_OF_SIGHT` or more from her, so on a played day every
+runs 420px beyond the box's edge. A draw lands about 870px or more from her, far past `OUT_OF_SIGHT`, so on a played day every
 such car is out of view; a body put down near her, as day 13's swapped roadblock is, can have a car
 under it in view, and the check against `OUT_OF_SIGHT` is what keeps it from vanishing there. A car
 it finds in view is left alone and drives out of the body, as a walker walks out: it is in no
@@ -2279,7 +2285,7 @@ near and far together (`FlashRhythm.LEAST_GAP`), the usual guidance for photosen
 bang's flash that comes sooner waits for the gap. The screen-edge badges, the HUD and the controls
 are drawn over the world and are never lit or moved. Her view shakes by how near the explosion goes off
 (`ViewShake.share_at()`: full on top of her, none at `EventCatalogue.FINALE_EXPLOSION_FELT_WITHIN`,
-further than the bang is heard), at most `ViewShake.MOST_PX` and eased away over `ViewShake.SECONDS`;
+further than the bang is heard), at most `Tuning.VIEW_SHAKE_PX` and eased away over `ViewShake.SECONDS`;
 the game has no reduced-motion setting for it to honour. **The building's window flashes keep the
 player's own curve**, down to a tenth of a second and a double flash; whether they take the city's
 limit waits on the player's answer on the board.
