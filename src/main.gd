@@ -2040,7 +2040,7 @@ func _retire_the_boot_camera() -> void:
 		camera.force_update_scroll()
 
 ## Holds the pages that only the run's day draws (`ResistanceHappenings.pages_of()`) and lets go of those of
-## another day, inside the loading window that is open: the boot's, a resumed day's brief's, or the one at the
+## another day, and the garbage's (`TrashKit.is_out_on()`), inside the loading window that is open: the boot's, a resumed day's brief's, or the one at the
 ## end of the day before. The table of the officers' hands is read with their page and handed to the resistance,
 ## so the touch that sends for them reads nothing.
 func _hold_the_days_own_pages() -> void:
@@ -2051,6 +2051,10 @@ func _hold_the_days_own_pages() -> void:
 			atlas.hold_for_the_process(group)
 		else:
 			atlas.stop_holding(group)
+	if TrashKit.is_out_on(_run.header().day()):
+		atlas.hold_for_the_process(TrashKit.ATLAS_GROUP)
+	else:
+		atlas.stop_holding(TrashKit.ATLAS_GROUP)
 	if CarriedPoles.ATLAS_GROUP in today and _hand_places == null:
 		_hand_places = HandPlaces.new()
 	if _resistance:
@@ -2089,7 +2093,8 @@ func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName]) -
 	# out where a boot went belongs next to the other numbers.
 	# The resident pages, what this boot takes on top, the run's parent and the day's own.
 	var pages := RESIDENT_GROUPS.size() + also.size() + 1 \
-			+ ResistanceHappenings.pages_of(_run.header().day()).size()
+			+ ResistanceHappenings.pages_of(_run.header().day()).size() \
+			+ int(TrashKit.is_out_on(_run.header().day()))
 	print("[Main] %d atlas pages held from %s in %d ms"
 			% [pages, moment, Time.get_ticks_msec() - elapsed])
 

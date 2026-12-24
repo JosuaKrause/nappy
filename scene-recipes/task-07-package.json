@@ -131,7 +131,7 @@
       {"kind":"sack","at":[3536,3129],"variant":0,"scale":1},
       {"kind":"sack","at":[3472,3351],"variant":0,"scale":1}
     ],
-    "litter": [{"kind":"apple","at":[3306.82,3349.92]}],
+    "litter": [{"kind":"papers","at":[3306.82,3349.92]}],
     "cracks": [
       [113,78,2,0],
       [112,85,2,1],

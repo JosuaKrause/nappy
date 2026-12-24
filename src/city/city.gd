@@ -196,6 +196,11 @@ var scenery: SceneryResidency
 var _tinted_route: RouteSource = null
 ## Rebuilt every day from the block purposes; freed and replaced wholesale.
 var _props: Array[Node2D] = []
+## Today's garbage, null until it is put out (`put_out_the_garbage()`), and the prop each sack and heap of it is drawn as.
+var _sacks: GarbageSacks = null
+var _garbage: Dictionary[GarbageSacks.Placed, Prop] = {}
+## Whether this city holds the garbage's page.
+var _holds_garbage := false
 ## Today's park's people (`ParkFigure`), stood by `people_the_parks()` once the day's plan is made
 ## and taken down with yesterday's props (`_dress_blocks()`).
 var _park_people: Array[ParkFigure] = []
@@ -469,6 +474,8 @@ func _exit_tree() -> void:
 		_atlas.release(CityKit.ATLAS_GROUP)
 		_atlas.release(CityDecals.DECORATION_ATLAS)
 		_atlas.release(ParkThing.PARK_ATLAS)
+		if _holds_garbage:
+			_atlas.release(TrashKit.ATLAS_GROUP)
 
 ## Which act's cast the city is under. See Palette.act_tint.
 ##
@@ -1378,6 +1385,7 @@ func _dress(state: CityState, day: int) -> void:
 	# scars.
 	_sync_home_door()
 	_paint_ground()
+	_hold_the_garbage_page()
 	_decals.set_placed(_recipe_litter(day))
 	_dress_blocks(state)
 
@@ -1673,6 +1681,9 @@ func _dress_blocks(state: CityState) -> void:
 	for prop in _props:
 		prop.queue_free()
 	_props.clear()
+	# Yesterday's went with the props; today's is put out once the day is planned.
+	_garbage.clear()
+	_sacks = null
 	_take_down_the_park_people()
 	_park_benches.clear()
 	if _map.has_stretch():
@@ -1682,7 +1693,6 @@ func _dress_blocks(state: CityState) -> void:
 			var purpose := state.purpose_of(_map.plans_by_block(), block)
 			_dress_block(block, purpose)
 		_dress_precincts()
-		_place_garbage_sacks()
 	for building in _buildings:
 		var listed: Dictionary = _map.stretch_building_on(building.lot_rect())
 		building.show_condition(int(listed.condition) as Building.Condition if not listed.is_empty() \
@@ -1690,11 +1700,14 @@ func _dress_blocks(state: CityState) -> void:
 		building.show_day(_day)
 	_fronts.mark_the_burnt_frontage()
 
-## A stretch's props are its recipe's (`CityMap.stretch_prop_list()`): every tree, bollard
-## and sack where the recipe puts it, in place of the rolls a day's blocks and streets would make. A playground on it has its
+## A stretch's props are its recipe's (`CityMap.stretch_prop_list()`): every tree and bollard where the
+## recipe puts it, in place of the rolls a day's blocks and streets would make, and its sacks with the garbage
+## (`put_out_the_garbage()`). A playground on it has its
 ## pieces, since where they stand is told by its ground.
 func _dress_the_stretch() -> void:
 	for listed in _map.stretch_prop_list():
+		if int(listed.kind) in [Prop.Kind.SACK, Prop.Kind.SACK_PILE]:
+			continue
 		var prop := Prop.new()
 		prop.dress(_atlas, int(listed.kind) as Prop.Kind, int(listed.variant), float(listed.scale))
 		prop.position = listed.at
@@ -1706,16 +1719,66 @@ func _dress_the_stretch() -> void:
 			for piece in _map.park_furniture(block).pieces():
 				_stand_in_the_park(piece)
 
-## Today's garbage sacks — `GarbageSacks.placed()` re-rolled from the day, unlike the trees above:
-## the city degrades over the run, so unlike a park's planting this is not the same every morning.
-## Each is a `Prop` with a `GroundShape` for its shadow and no body, exactly as decorative as a
-## bollard.
-func _place_garbage_sacks() -> void:
-	for entry in GarbageSacks.placed(_map, _day):
-		var sack := Prop.new()
-		sack.dress(_atlas, Prop.Kind.SACK_PILE if entry.pile else Prop.Kind.SACK)
-		sack.position = entry.position
-		_add_prop(sack)
+## **Today's garbage put out** (`GarbageSacks`): on the tiles the day rolls, or on a stretch where the recipe lists it,
+## clear of what `plans` stand there, of the street's fixtures and of the houses' ways in. Asked once the day's plan is
+## made, before the first frame of the day, as the parks' people are. Asked again it is put out anew.
+##
+## Overrides CityDressing.put_out_the_garbage.
+func put_out_the_garbage(plans: Array[EventPlan]) -> void:
+	for prop: Prop in _garbage.values():
+		_take_away(prop)
+	_garbage.clear()
+	_sacks = GarbageSacks.new(_map, _day, TakenGround.new(_map, plans, _fronts.doorways()))
+	for placed in _sacks.put_out(_garbage_sites()):
+		_add_garbage(placed)
+
+## **The garbage on the ground of `plan`, a row of the day put down after it, stands elsewhere** (`GarbageSacks`). She sees
+## neither go nor come: a unit's rows are put down outside the radius the events stream in, and a row put on her way out of
+## her sight.
+##
+## Overrides CityDressing.make_way_for.
+func make_way_for(plan: EventPlan) -> void:
+	if _sacks == null:
+		return
+	var moved := _sacks.make_way_for(plan)
+	for placed: GarbageSacks.Placed in moved:
+		if _garbage.has(placed):
+			_take_away(_garbage[placed])
+			_garbage.erase(placed)
+		if moved[placed] != null:
+			_add_garbage(moved[placed])
+
+func _garbage_sites() -> Array[GarbageSacks.Site]:
+	if not _map.has_stretch():
+		return GarbageSacks.sites_on(_map, _day)
+	var sites: Array[GarbageSacks.Site] = []
+	for listed in _map.stretch_prop_list():
+		if int(listed.kind) in [Prop.Kind.SACK, Prop.Kind.SACK_PILE]:
+			sites.append(GarbageSacks.site_at(_map, listed.at, int(listed.kind) == Prop.Kind.SACK_PILE))
+	return sites
+
+func _add_garbage(placed: GarbageSacks.Placed) -> void:
+	if not _recipe_contains(placed.at()):
+		return
+	var sack := Prop.new()
+	sack.dress_as_garbage(_atlas, placed)
+	_garbage[placed] = sack
+	_add_prop(sack)
+
+func _take_away(prop: Prop) -> void:
+	_props.erase(prop)
+	prop.queue_free()
+
+## The page of the garbage held on a day that has any and let go on one that has none, a recipe's stretch by what it lists.
+func _hold_the_garbage_page() -> void:
+	var has_any := TrashKit.is_out_on(_day) or not _map.stretch_litter_list().is_empty()
+	if has_any == _holds_garbage:
+		return
+	_holds_garbage = has_any
+	if has_any:
+		_atlas.acquire(TrashKit.ATLAS_GROUP)
+	else:
+		_atlas.release(TrashKit.ATLAS_GROUP)
 
 ## What a block's buildings look like now. A boarded-up street and a burnt-out one are the
 ## same footprints and very different places. The dawn dressing's and the fronts' own
