@@ -2,7 +2,7 @@ extends RefCounted
 ## Lays the pictures of the tunnel, the bridge and the city's edge into the running game, in the place of what it draws there today, and takes
 ## stills and clips. It is copied to `tests/probes/` for a run and is no suite; the README beside it has the command.
 ## `PICTURES` is the folder of the pictures, `SHOTS` the one the captures go to, `NAMED` what their names begin with, `ARGS` the game's own
-## flags for the run, `ONLY` one place, `CLIP` how many pictures of a clip are taken there (one every third tick, 50 ms).
+## flags for the run, `ONLY` one place, `SIGN` set lays the sign on the portal, `CLIP` how many pictures of a clip are taken there (one every third tick, 50 ms).
 
 const Seat := preload("res://tests/seat.gd")
 const Boot := preload("res://tests/booted_main.gd")
@@ -35,7 +35,7 @@ func run(t: TestRunner) -> void:
 	for layer: CanvasLayer in booted.main.find_children("*", "CanvasLayer", true, false):
 		layer.visible = false
 	_her.set_physics_process(false)
-	_lay_the_edge(OS.get_environment("ARGS").contains("escape") or OS.get_environment("ARGS").contains("daylight"))
+	_lay_the_edge()
 	for place: String in PLACES:
 		if OS.get_environment("ONLY") in ["", place]:
 			await _take(t, place)
@@ -81,7 +81,7 @@ func _hide_the_old(at: Vector2) -> void:
 		for one: Node in _city.find_children("*", old, true, false):
 			(one as CanvasItem).visible = false
 
-func _lay_the_edge(night: bool) -> void:
+func _lay_the_edge() -> void:
 	for old: Node in _city.find_children("*", "CityEdge", true, false):
 		(old as CanvasItem).visible = false
 	var north := _city.tunnel_world_position()
@@ -92,10 +92,14 @@ func _lay_the_edge(night: bool) -> void:
 			_lay("mountain", north + Vector2(640.0 * k, 0.0), DrawLayer.Layer.BUILDINGS)
 	_lay("tunnel_inside", north, DrawLayer.Layer.BUILDINGS)
 	_lay("tunnel_front", north, -1)
-	_lay("tunnel_dark", north, DrawLayer.Layer.OVERHEAD)
-	_lay("tunnel_lamps", north, DrawLayer.Layer.OVERHEAD, true)
+	var dusk := OS.get_environment("ARGS").contains("daylight")
+	var power := not OS.get_environment("ARGS").contains("escape")  # on the last night every light is out
+	_lay("tunnel_dark" if power else "tunnel_dark_off", north, DrawLayer.Layer.OVERHEAD)
+	_lay("tunnel_lamps" if power else "tunnel_lamps_off", north, DrawLayer.Layer.OVERHEAD, power)
 	_lay("tunnel_over", north, DrawLayer.Layer.OVERHEAD)
-	if night:
+	if OS.get_environment("SIGN") != "":
+		_lay("tunnel_sign", north, DrawLayer.Layer.OVERHEAD)
+	if dusk:
 		_lay("tunnel_glow", north, DrawLayer.Layer.OVERHEAD, true)
 	for k in 5:
 		_lay("bridge_deck", south + Vector2(0.0, 256.0 * k), DrawLayer.Layer.GROUND_MARKS)
@@ -111,7 +115,6 @@ func _lay_the_edge(night: bool) -> void:
 		if absf(x + 32.0 - south.x) > 150.0:
 			_lay("quay_rail", Vector2(x, world.y + 4.5), -1)
 		x += 64.0
-	var dusk := OS.get_environment("ARGS").contains("daylight")  # in the escape the street has no power, and the tunnel its own
 	if dusk:
 		_lay("bridge_glow", south, -1, true)
 	for prop: Node in _city.find_children("*", "QuayLantern", true, false):

@@ -6,20 +6,22 @@ mountainside with the portal cut into its middle, so it takes the place of one o
 import math
 
 import edge  # noqa: F401  (sets where the others are found)
+import numpy as np
 import trees
 from edge import STONE, STONE_DARK, STONE_LIGHT, Standing, blend, block, course, dice, lowpass
 
 LONG = 640.0
 ROCK = ("7c7267", "887d70", "70675e", "938778", "655d56")
-SOIL, GRASS, GRASS_LIGHT, GRASS_DARK, MOSS = "6e5c48", "6c7a48", "7f8d55", "566540", "747a52"
+EARTH, GRASS, MOSS = "7b6a53", "6f7d4c", "747a52"
 WALL = 24.0  # how high the low wall is
 STEPS = ((64.0, 30.0, 62.0), (152.0, 30.0, 70.0), (240.0, 26.0, 66.0), (330.0, 24.0, 64.0))  # how far back a cliff stands, how far it wanders, how high
 
 _wander = [lowpass(dice("wander", n), 6, LONG) for n in range(4)]
 _tall = [lowpass(dice("tall", n), 4, LONG) for n in range(4)]
-_patch = [lowpass(dice("patch", n), 7, LONG) for n in range(3)]
 _lumps = [lowpass(dice("lumps", n), 9, LONG) for n in range(3)]
 PORTAL = 144.0  # half the portal's width
+
+_side = lowpass(dice("side"), 11, LONG)  # how the mountain's shoulders over the portal wander, up the slope
 
 
 def cliff(n, x):
@@ -35,8 +37,10 @@ def height(x, y, portal=False):
         h += high * (1.0 + 0.45 * _tall[n](x)) * t * t * (3 - 2 * t)
     if portal:  # over the portal the mountain begins at the parapet, beside it at the top of the walls that step down
         far = abs(x)
-        step = 38.0 * max(1.0 - max(y - 14.0, 0.0) / 70.0, 0.0)  # the walls' first step, gone farther up
-        begins = 170.0 if far < 144 else 170.0 - step - 1.34 * (far - 144.0)
+        near = 1.0 - min(max(y - 14.0, 0.0) / 55.0, 1.0)  # farther up the walls' steps are gone, and the shoulder is round and wanders
+        walls = 38.0 + 1.34 * (far - 144.0) if far >= 144 else 0.0
+        past = max(far - 138.0 - 26.0 * _side(y + (LONG / 2 if x > 0 else 0.0)), 0.0)
+        begins = 170.0 - near * walls - (1.0 - near) * 1.05 * past * past / (past + 45.0)
         h = max(h, begins + 0.22 * (y - 14.0) + 0.62 * max(h - 26.0, 0.0))
     return h
 
@@ -45,37 +49,49 @@ def steep(x, y, portal):
     return max(abs(height(x, y + 3, portal) - height(x, y - 3, portal)), abs(height(x + 3, y, portal) - height(x - 3, y, portal))) / 6.0
 
 
+def worn(places, portal):
+    """How bare the ground is at many places (x, y) at once, 0 to 1: most beside and below each rock, where water and stones come down."""
+    x, y = places[..., 0], places[..., 1]
+    bare = np.zeros(x.shape)
+    for rx, ry, _z, half, *_rest in rocks(portal):
+        if gone(rx, ry, portal):
+            continue
+        across = np.abs((x - rx + LONG / 2) % LONG - LONG / 2) / (half[0] + 5.0)
+        down = np.where(y < ry, (ry - y) / (half[1] + 3.0 * half[2] ** 0.75), (y - ry) / (half[1] + 3.0))
+        bare = np.maximum(bare, 1.35 - np.hypot(across, down))
+    foot = 1.0 - (y - 14.0) / 20.0  # along the low wall
+    if portal:
+        foot = np.where(np.abs(x) < PORTAL + 60, 0.0, foot)
+    return np.clip(np.maximum(bare, 0.75 * foot), 0.0, 1.0)
+
+
 def ground(scene, portal):
-    """The slope itself, seen between the rocks: earth and grass where it is flat, dark rock where it is steep."""
-    step, chance = 8.0, dice("ground")
-    columns, rows = int(LONG / step), 62
-    jitter = [[(chance.uniform(-2.5, 2.5), chance.uniform(-2.5, 2.5), chance.random()) for _ in range(columns)] for _ in range(rows)]
+    """The slope itself, seen between the rocks: one green that runs into worn earth, and dark rock where it is steep. Its pieces are about
+    two pixels wide and their tones close together, so that no edge of a piece is seen."""
+    step, chance = 3.2, dice("ground")
+    columns, rows = int(LONG / step), 160
+    jitter = [[(chance.uniform(-1, 1), chance.uniform(-1, 1), chance.random()) for _ in range(columns)] for _ in range(rows)]
     front = 24.0 if portal else 11.0
     scene.thing(3, 0)
-
-    def spot(i, j):
-        dx, dy, _t = jitter[j][i % columns]
-        x = -LONG / 2 + i * step + dx
-        y = 11.0 + j * step * (1 + j * 0.004) + (dy if j else 0.0)
-        if front > 11 and abs(x) < PORTAL:
-            y = max(y, front)
-        return x, y, height(x, y, portal)
-
+    over = 28  # pieces beyond either end
+    spots = np.zeros((rows, columns + 2 * over + 1, 3))
+    for j in range(rows):
+        for i in range(-over, columns + over + 1):
+            dx, dy, _t = jitter[j][i % columns]
+            x, y = -LONG / 2 + i * step + dx, 11.0 + j * step + (dy if j else 0.0)
+            if front > 11 and abs(x) < PORTAL:
+                y = max(y, front)
+            spots[j, i + over] = x, y, height(x, y, portal)
+    bare = worn(spots, portal)
     for j in range(rows - 1):
-        for i in range(-14, columns + 14):
-            quad = [spot(i, j), spot(i + 1, j), spot(i + 1, j + 1), spot(i, j + 1)]
+        for i in range(columns + 2 * over):
+            quad = [tuple(spots[p, q]) for p, q in ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i))]
             x, y = quad[0][0], quad[0][1]
-            t = jitter[j][i % columns][2]
-            lean = steep(x, y, portal)
-            slow = _patch[0](x + 1.9 * y) + _patch[1](x - 1.3 * y) + 0.7 * _patch[2](x + 0.35 * y) + 0.25 * (t - 0.5)
-            foot = y < 34 + 8 * _patch[2](x) and not (portal and abs(x) < PORTAL + 60)
-            if lean > 0.62:
-                color = blend(ROCK[2], ROCK[4], min(max(0.5 + 0.5 * slow, 0.0), 1.0))
-            elif lean > 0.45 or slow < -0.85 or foot:
-                color = blend(SOIL, "857866", 0.35 + 0.3 * t)
-            else:
-                color = GRASS_DARK if slow < -0.30 else GRASS if slow < 0.55 else GRASS_LIGHT
-            scene.add(quad, [(0, 1, 2), (0, 2, 3)], color)
+            t = jitter[j][(i - over) % columns][2] - 0.5
+            earth = min(max((bare[j, i] - 0.22) / 0.62 + 0.16 * t, 0.0), 1.0)
+            stone = min(max((steep(x, y, portal) - 0.8) / 0.8 + 0.16 * t, 0.0), 1.0)
+            color = blend(GRASS, EARTH, round(earth * earth * (3 - 2 * earth) * 14) / 14)
+            scene.add(quad, [(0, 1, 2), (0, 2, 3)], blend(color, ROCK[2], round(stone * 10) / 10))
 
 
 def rocks(portal):

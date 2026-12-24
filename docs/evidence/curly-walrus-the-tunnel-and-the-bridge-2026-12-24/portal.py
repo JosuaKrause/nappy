@@ -1,6 +1,6 @@
-"""The portal the main road goes into the mountain by: one wide arch over both lanes in a front of cut stone, with pilasters, a cornice, the
-name over it and a lantern on each side, and inside a walk for the tunnel's own men behind an iron gate. The road is 128 wide and the front
-288, the whole street from house to house. The game's own road runs in under the arch.
+"""The portal the main road goes into the mountain by: one wide arch over both lanes in a front of cut stone, with pilasters, a cornice and a
+lantern on each side, and inside a walk for the tunnel's own men behind an iron gate. The road is 128 wide and the front 288, the whole street
+from house to house. The game's own road runs in under the arch.
 """
 
 import math
@@ -85,8 +85,8 @@ def pilaster(scene, chance, x, half=14.0):
         scene.box((x - half - wide, -4.0 - wide, low), (x + half + wide, 0.0, high), color, 0.8)
 
 
-def head(scene, chance):
-    """The cornice with its blocks, the parapet, and the raised middle with the name."""
+def head(scene, chance, named=False):
+    """The cornice with its blocks, the parapet, and the raised middle, plain or with a sign (`named`)."""
     x = -HALF + 3.0
     while x < HALF - 5:
         scene.thing(1.8, 0.8)
@@ -101,8 +101,11 @@ def head(scene, chance):
     scene.thing(3.2, 1.6)
     scene.box((-65.0, -11.5, TOP + 38), (65.0, 12.0, TOP + 43), STONE_LIGHT, 1.2)
     scene.thing(1.8, 0.9)
-    scene.box((-56.0, -10.0, TOP + 17.5), (56.0, -9.0, TOP + 34.5), blend(STONE_DEEP, IRON_DARK, 0.35), 0.4)
-    words(scene, "NORTH TUNNEL", 0.0, -10.0, TOP + 31.0, "e9d9ae")
+    if named:
+        scene.box((-56.0, -10.0, TOP + 17.5), (56.0, -9.0, TOP + 34.5), blend(STONE_DEEP, IRON_DARK, 0.35), 0.4)
+        words(scene, "NORTH TUNNEL", 0.0, -10.0, TOP + 31.0, "e9d9ae")
+    else:
+        scene.raised(-55.0, 55.0, TOP + 18.0, TOP + 34.0, -9.0, 1.2, 1.4, blend(STONE, STONE_LIGHT, 0.5))
     for side in (-1, 1):  # over each pilaster a ball of stone
         scene.thing(3.2, 1.6)
         scene.box((side * 121 - 12, -9.0, TOP + 13), (side * 121 + 12, 14.0, TOP + 36), STONE, 1.2)
@@ -135,7 +138,7 @@ def gate(scene, side):
         x += 3.4
 
 
-def portal(scene, lit=False):
+def portal(scene, lit=False, named=False):
     chance = dice("portal")
     front(scene, chance)
     ring(scene, chance)
@@ -152,7 +155,7 @@ def portal(scene, lit=False):
                 course(scene, chance, a, b, 0.0, 14.0, z, z + 12.0, 26.0, WALLS, 0.5 * (int(z / 12) % 2), 1.8, 0.9)
                 z += 12.0
             course(scene, chance, a - 1, b + 1, -2.0, 16.0, z, z + 4.0, 60.0, (STONE_LIGHT,), 0.0, 3, 1.4)
-    head(scene, chance)
+    head(scene, chance, named)
 
 
 def inside(scene):
@@ -174,12 +177,12 @@ def inside(scene):
 LAMPS = [(side * 79.0, 12.0 + 26.0 * n, 40.0) for n in range(4) for side in (-1, 1)]  # their light falls on the road in `dark()`
 
 
-def lamps(scene):
+def lamps(scene, burning=True):
     for x, y, z in LAMPS:
         scene.thing(1.4, 0.6)
         scene.box((x - 3.4, y - 3.0, z - 1.2), (x + 3.4, y + 3.0, z + 3.2), IRON, 0.5)
         scene.thing(0.0, 0.0)
-        scene.box((x - 2.6, y - 3.4, z - 0.8), (x + 2.6, y + 2.0, z + 2.4), GLOW, 0.4, "glow")
+        scene.box((x - 2.6, y - 3.4, z - 0.8), (x + 2.6, y + 2.0, z + 2.4), GLOW if burning else "6f6e69", 0.4, "glow" if burning else "solid")
 
 
 def opening(shape, foot, more=0.0):
@@ -193,8 +196,9 @@ def opening(shape, foot, more=0.0):
     return (z[:, None] > 0) & (z[:, None] < top[None, :])
 
 
-def dark(size, foot):
-    """The dark that lies over whatever drives in: none at the first row, whole after 64, with a pool of warm light under each pair of lamps."""
+def dark(size, foot, burning=True):
+    """The dark that lies over whatever drives in: none at the first row, whole after 64, with a pool of warm light under each
+    pair of lamps where they are `burning`."""
     import numpy as np
 
     high, wide = size
@@ -202,7 +206,7 @@ def dark(size, foot):
     x = np.arange(wide) + 0.5 - foot[0]
     much = 0.04 + 0.96 * up**1.15
     lit = np.zeros((high, wide))
-    for lx, y, _z in LAMPS:
+    for lx, y, _z in LAMPS if burning else ():
         row, share = foot[1] - y * 0.643, max(0.0, 1.0 - y / 95.0)
         far = ((x[None, :] - lx * 0.8) / 46.0) ** 2 + ((np.arange(high)[:, None] + 0.5 - row) / 15.0) ** 2
         lit = np.maximum(lit, np.exp(-far * 1.4) * share)

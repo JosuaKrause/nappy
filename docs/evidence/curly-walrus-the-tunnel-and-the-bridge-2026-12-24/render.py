@@ -38,13 +38,21 @@ def slope(out, scratch, samples):
 
 def tunnel(out, scratch, samples):
     table, by_day = {}, None
-    for lit in (False, True):
+    for lit, named in ((False, False), (True, False), (False, True)):
         scene = Scene()
         mountain.mountain(scene, True)
-        portal.portal(scene, lit)
+        portal.portal(scene, lit, named)
         size = (-320, -10, (640, HIGH + 10)) if not lit else (-150, -10, (300, 100))
+        if named:  # the sign alone, laid over the plain front
+            size = (-66, 106, (132, 44))
         made = picture(scene, scratch, samples, size, plants=mountain.growing(scratch, samples, True))
         foot = [-size[0], size[2][1] + size[1]]
+        if named:
+            plain = by_day[HIGH - 150 : HIGH - 106, 254:386]
+            made[np.abs(made[..., :3] - plain[..., :3]).max(axis=2) <= 0.03] = 0.0
+            save(made, out / "tunnel_sign.png")
+            table["tunnel_sign"] = {"foot": foot}
+            continue
         if lit:  # what the burning lanterns alone change, laid over the front at night
             brighter = (made[..., :3] - by_day[-100:, 170:470, :3]).max(axis=2) > 0.05
             made[~brighter] = 0.0
@@ -66,17 +74,18 @@ def tunnel(out, scratch, samples):
     size = (-84, 0, (168, 92))
     made = picture(scene, scratch, samples, size)
     save(made, out / "tunnel_inside.png")
-    shade = portal.dark((92, 168), (84, 92))
     see = portal.opening((92, 168), (84, 92), 1.0)
-    shade[~see] = 0.0
-    save(shade, out / "tunnel_dark.png")
-    scene = Scene()
-    portal.lamps(scene)
-    made = picture(scene, scratch, samples, size)
-    made[~see] = 0.0
-    save(made, out / "tunnel_lamps.png")
-    for name in ("tunnel_inside", "tunnel_dark", "tunnel_lamps"):
-        table[name] = {"foot": [84, 92]}
+    for burning, after in ((True, ""), (False, "_off")):  # without power neither the lamps nor their light on the road
+        shade = portal.dark((92, 168), (84, 92), burning)
+        shade[~see] = 0.0
+        save(shade, out / f"tunnel_dark{after}.png")
+        scene = Scene()
+        portal.lamps(scene, burning)
+        made = picture(scene, scratch, samples, size)
+        made[~see] = 0.0
+        save(made, out / f"tunnel_lamps{after}.png")
+        table[f"tunnel_dark{after}"] = table[f"tunnel_lamps{after}"] = {"foot": [84, 92]}
+    table["tunnel_inside"] = {"foot": [84, 92]}
     return table
 
 

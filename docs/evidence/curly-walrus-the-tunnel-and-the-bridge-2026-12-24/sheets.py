@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image
 
 STILLS = {
-    "tunnel-by-day": "day-tunnel_far", "tunnel-by-night": "dusk-tunnel", "tunnel-in-the-escape": "escape-tunnel",
+    "tunnel-by-day": "day-tunnel_far", "tunnel-with-a-sign": "sign-tunnel_far", "tunnel-by-night": "dusk-tunnel", "tunnel-in-the-escape": "escape-tunnel",
     "bridge-by-day": "day-bridge_far", "bridge-by-night": "dusk-bridge_far", "bridge-in-the-escape": "escape-bridge_far",
     "mountain-beside-the-tunnel": "day-mountain", "sea-wall-beside-the-bridge": "day-sea_wall",
 }  # fmt: skip

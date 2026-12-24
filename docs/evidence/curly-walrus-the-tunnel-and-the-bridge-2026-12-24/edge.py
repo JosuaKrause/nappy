@@ -16,7 +16,7 @@ sys.dont_write_bytecode = True
 sys.path[1:1] = [str(Path(__file__).resolve().parent.parent / "sandy-penguin-the-streets-furniture-2026-12-19")]
 
 from stand import C, S, Rendered, Scene, save, smaller, thing_picture  # noqa: E402, F401
-from drawing import FINE  # noqa: E402
+from drawing import FINE, blend  # noqa: E402, F401
 
 # The stone is the sidewalks' and the public buildings', gone gray with soot and rain.
 STONE, STONE_LIGHT, STONE_DARK, STONE_DEEP = "a89c8a", "bfb3a0", "8d8273", "6d6459"

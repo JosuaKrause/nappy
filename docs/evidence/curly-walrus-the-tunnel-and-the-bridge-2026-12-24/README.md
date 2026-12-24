@@ -12,6 +12,7 @@ as she walks. The cars, the people and the water are the game's. The grass beyon
 
 | Picture | What it shows |
 |---|---|
+| `tunnel-with-a-sign` | The same portal with NORTH TUNNEL over the arch: a question, since nothing in the game says it today |
 | `tunnel-by-day`, `tunnel-by-night`, `tunnel-in-the-escape` | The portal, as large as on the screen |
 | `bridge-by-day`, `bridge-by-night`, `bridge-in-the-escape` | The bridge |
 | `mountain-beside-the-tunnel`, `sea-wall-beside-the-bridge` | The edge between |
@@ -33,6 +34,8 @@ as she walks. The cars, the people and the water are the game's. The grass beyon
 - "at the corner of the map the mountain and sea textures should just continue not become diagonal" (`docs/playtests/PLAYTEST-17.md`, 11).
 - "cars are visibly driving behind the tunnel on the mountain -- they should either be behind the mountain or despawn once they enter the tunnel
   fully" (`docs/playtests/2026-10-05-olive-hedgehog.md`).
+- "yes all lights should go out. that actually applies also to the escape sequence" (`docs/playtests/PLAYTEST-119.md`, 17), and of the street's
+  lamps "duing escape they're gonna be off due to the power outage" (`docs/playtests/2026-12-22-silky-bison.md`).
 - "the escape should end when actually entering the tunnel or crossing the bridge" (inbox #1733 in spry-ferret).
 
 ## What the game has there
@@ -44,12 +47,15 @@ escape the game walks her on, 64 pixels into the tunnel or 1280 over the deck.
 
 ## What each is
 
-- **The tunnel.** One arch over both lanes in a front of cut stone as wide as the street, with a cornice, the name, two lanterns and walls that
-  step down to the sides. Inside, a walk for the tunnel's own men on either side, shut by an iron gate, and lamps along the walls. The road is
+- **The tunnel.** One arch over both lanes in a front of cut stone as wide as the street, with a cornice, a plain panel over
+  the arch, two lanterns and walls that step down to the sides. Inside, a walk for the tunnel's own men on either side, shut by an iron gate, and lamps along the walls. The road is
   the game's.
-- **The mountainside.** Cliffs and ledges with grass, bushes and pines, broken rock at the foot, and a low stone wall along the sidewalk.
+- **The mountainside.** Cliffs and ledges with bushes and pines, broken rock at the foot, one green that runs into worn earth round the rocks, and a
+  low stone wall along the sidewalk.
 - **The bridge.** A hanging bridge of riveted steel, no sidewalk on it. It comes ashore between two stone pylons with lanterns; the first tower
   stands 330 pixels out and a second at 1010.
+- **The lights in the escape.** All are out, at the tunnel and at the bridge, by the words above. That both ways out have a power of their own
+  and burn, so that she finds them, would go against those words.
 - **The sea wall.** Coping and three courses, green at the foot, with a ladder, mooring rings and a drain. The rail and the lantern on it are
   the models of `sandy-penguin-the-streets-furniture-2026-12-19`.
 - **The fence.** Posts on a footing that lean out at the head, with three strands of wire, weeds along it.
@@ -66,6 +72,8 @@ map's edge for the rest. The rail's foot goes 4.5 pixels south of the edge, the 
 | `tunnel_over` | 640x394, the middle 300 used | no | over cars and her: everything of the portal more than 50 pixels up |
 | `tunnel_inside` | 168x92 | no | ground, beside the game's own road |
 | `tunnel_dark`, `tunnel_lamps` | 168x92 | no | over cars and her, the lamps without the day's light |
+| `tunnel_dark_off`, `tunnel_lamps_off` | 168x92 | no | in their place when the power is out, both in the day's light |
+| `tunnel_sign` | 132x44 | no | over `tunnel_over`, if there is to be a sign |
 | `tunnel_glow`, `bridge_glow` | 300x100, 248x160 | no | over the front and the pylons when the lamps burn, without the day's light |
 | `bridge_deck` | 200x256 | every 256, five times | ground, its own road on it |
 | `bridge_landing` | 248x160 | no | among the walkers |
@@ -103,7 +111,8 @@ export SHOTS=DIR/shots
 NAMED=day ARGS="--day 3" probe
 NAMED=dusk ARGS="--day 3 --daylight 0.05" probe
 NAMED=escape ARGS="--start-escape city" probe
-export SHOTS=DIR/clips NAMED=c CLIP=300 ARGS="--day 3"
+NAMED=sign SIGN=1 ONLY=tunnel_far ARGS="--day 3" probe
+export SHOTS=DIR/clips NAMED=c CLIP=210 ARGS="--day 3"
 for place in tunnel bridge; do ONLY=$place probe; done
 uv run python $here/sheets.py --shots DIR/shots --clips DIR/clips --out $here
 ```

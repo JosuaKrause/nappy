@@ -18,12 +18,6 @@
    384
   ]
  },
- "tunnel_lit": {
-  "foot": [
-   150,
-   90
-  ]
- },
  "tunnel_inside": {
   "foot": [
    84,
@@ -110,6 +104,24 @@
   "foot": [
    124,
    52
+  ]
+ },
+ "tunnel_sign": {
+  "foot": [
+   66,
+   150
+  ]
+ },
+ "tunnel_dark_off": {
+  "foot": [
+   84,
+   92
+  ]
+ },
+ "tunnel_lamps_off": {
+  "foot": [
+   84,
+   92
   ]
  }
 }
