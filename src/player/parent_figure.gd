@@ -82,7 +82,8 @@ func cover(moved: Vector2, went: Vector2, runs: bool, travel: UnshortenedGround)
 	var paced := moved if runs else moved * _step_rate
 	var stepped := travel.length(paced) / (_run if runs else _walk).ground()
 	if stepped > 0.0:
-		_cycle_ahead = went.limit_length(moved.length()) / stepped
+		var gone := travel.length(went)
+		_cycle_ahead = went * minf(1.0, travel.length(moved) / gone) / stepped if gone > 0.0 else Vector2.ZERO
 	_step.take(stepped)
 
 ## Shows the step as it is `into_the_tick`, 0 to 1, from the last tick but one to the last, which is where
