@@ -81,7 +81,7 @@ def rest(breed):
     pose = {
         "girdle": (0.5 * long, high - b["chest"]), "pelvis": (-0.5 * long, high - b["loin"] - 0.35), "arch": 0.0, "bend": 0.0,
         "neck": b["neck_up"], "yaw": 0.0, "head": -b["head_down"], "jaw": 0.0, "ears": 0.0, "bared": 0.0, "tongue": 0.0,
-        "tail": b["tail_up"], "curl": b["tail_curl"], "wag": 0.0, "hackles": 0.0, "narrow": 1.0, "paws": {},
+        "tail": b["tail_up"], "curl": b["tail_curl"], "low": 0.0, "wag": 0.0, "hackles": 0.0, "narrow": 1.0, "paws": {},
     }  # fmt: skip
     for leg, (front, _side) in LEGS.items():
         pose["paws"][leg] = (stood(b, front), 0.0, 4.0 if front else 8.0)
@@ -195,22 +195,28 @@ def still(breed, name, at=0.0):
         pose["paws"]["fl"] = (pose["paws"]["fl"][0] + 0.9, 0.0, -2.0)
         barking(pose, at)
     elif name == "sits":
-        # The hips on the ground, the hind paws ahead of them, the forelegs straight, the back on a slant.
+        # The haunches and the tail on the ground, the hind paws ahead of them, the forelegs straight down from the shoulders
+        # to where they stand when it warns, the back on a slant.
         (gx, gz), (px, _pz) = pose["girdle"], pose["pelvis"]
-        pose["pelvis"] = (px + 0.1 * high, 0.24 * high)
-        pose["girdle"] = (gx - 0.19 * high, gz + 0.05 * high + 0.006 * high * breath)
+        pose["pelvis"] = (px + 0.02 * high, 0.185 * high)
+        pose["girdle"] = (gx - 0.11 * high, gz + 0.17 * high + 0.006 * high * breath)
         pose["arch"] = 0.015 * high
         for leg in ("hl", "hr"):
-            pose["paws"][leg] = (px + 0.36 * high, 0.0, -66.0)
-        for leg in ("fl", "fr"):
-            pose["paws"][leg] = (gx - 0.15 * high, 0.0, 2.0)
-        pose["neck"], pose["tail"], pose["curl"], pose["spread"] = pose["neck"] + 14.0, -14.0, -2.0, 1.7
+            pose["paws"][leg] = (px + 0.27 * high, 0.0, -66.0)
+        for leg, ahead in (("fl", 0.0), ("fr", 0.09)):
+            pose["paws"][leg] = (stood(b, True) + ahead * high, 0.0, 2.0)
+        pose["neck"], pose["tail"], pose["curl"], pose["low"], pose["spread"] = pose["neck"] + 14.0, -55.0, 18.0, 0.42, 1.7
     elif name == "rises":
-        # From sitting to the alert, `at` of the way.
+        # From sitting to the alert, `at` of the way: the forepaws stay, the hind ones step back.
         low, up = still(breed, "sits"), still(breed, "alert")
         low.setdefault("spread", 1.0)
         up["spread"] = 1.0
         pose = between(low, up, ease(at))
+        for leg, late in (("hl", 0.0), ("hr", 0.25)):
+            x, _z, slant = pose["paws"][leg]
+            stepping = min(1.0, max(0.0, (at - late) / 0.75))
+            x = mix(low["paws"][leg][0], up["paws"][leg][0], ease(stepping))
+            pose["paws"][leg] = (x, 0.1 * high * math.sin(math.pi * stepping), slant)
     elif name == "alert":
         # It warns: stiff legs, the shoulders and the head low and pointed at her, the hair on its back up, the teeth bared.
         (gx, gz), (px, pz) = pose["girdle"], pose["pelvis"]
@@ -498,7 +504,7 @@ class Dog:
         b, pose = self.b, self.pose
         long, thick, brush, thin = b["tail"]
         tail = self.shape("tail", group, blend=0.5)
-        at = hips + v(-0.86 * b["loin"], 0.0, 0.42 * b["loin"])
+        at = hips + v(-0.86 * b["loin"], 0.0, (0.42 - pose["low"]) * b["loin"])
         up, pieces = pose["tail"], 5
         radii = [thick, mix(thick, brush, 0.8), brush, brush * 0.95, mix(brush, thin, 0.55), thin]
         for n in range(pieces):

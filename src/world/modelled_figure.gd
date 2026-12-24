@@ -326,6 +326,23 @@ func shadow_box() -> Rect2:
 		furthest = maxf(furthest, gait.furthest_ahead(gait.shadows()))
 	return Rect2(-_ground_on_the_shadow, size).grow(furthest)
 
+## What `picture()`'s answer for the same three fills about where he is, drawn at `off_his_ground()`: nothing of the empty
+## part of its canvas.
+func filled(pose: Pose, sector: int, ground: float) -> Rect2:
+	var named := StringName(picture(pose, sector, ground))
+	var canvas := Vector2(AtlasTable.baked().native_size(named))
+	var part := Rect2(AtlasTable.baked().part_at(named), AtlasTable.baked().region_rect(named).size)
+	if is_mirrored(pose, sector):
+		part.position.x = canvas.x - part.end.x
+	part.position += Vector2(-canvas.x * 0.5, _below_the_ground - canvas.y) + off_his_ground(pose, sector, ground)
+	return part
+
+## The same of the long shadow `cast_on()` casts.
+func shadow_filled(pose: Pose, sector: int, ground: float) -> Rect2:
+	var named := _shadow_picture(pose, sector, ground)
+	return Rect2(Vector2(AtlasTable.baked().part_at(named)) - _ground_on_the_shadow + _off_the_shadows_ground(pose, sector, ground),
+			AtlasTable.baked().region_rect(named).size)
+
 ## A pose he has, whichever: all his pictures are on one canvas, and so are all his shadows.
 func _a_gait() -> Pose:
 	return _gaits.keys()[0]
@@ -339,11 +356,15 @@ func foot() -> Vector2:
 ## laid on the ground its own picture belongs on**, where its foot is the one he stands on.
 func cast_on(shadow: GroundShadow, pose: Pose, sector: int, ground: float,
 		at := Vector2.ZERO) -> void:
-	var off := Vector2.ZERO
-	if _gaits.has(pose):
-		var gait := _gaits[pose]
-		off = EightDirection.way(sector) * gait.ahead(gait.shadows(), _legs_ground(pose, sector, ground)) * gait.share(sector)
-	shadow.cast_picture_more(_shadow_picture(pose, sector, ground), at + off - _ground_on_the_shadow)
+	shadow.cast_picture_more(_shadow_picture(pose, sector, ground),
+			at + _off_the_shadows_ground(pose, sector, ground) - _ground_on_the_shadow)
+
+## `off_his_ground()` for the shadow, which has pictures of its own.
+func _off_the_shadows_ground(pose: Pose, sector: int, ground: float) -> Vector2:
+	if not _gaits.has(pose):
+		return Vector2.ZERO
+	var gait := _gaits[pose]
+	return EightDirection.way(sector) * gait.ahead(gait.shadows(), _legs_ground(pose, sector, ground)) * gait.share(sector)
 
 ## A number that is another one for every other picture of the same way he faces, for whoever redraws him
 ## only when his picture changes.

@@ -3,23 +3,20 @@ extends "res://tests/probes/curly_walrus_two_men_shots.gd"
 ## crowd and its cars, the day's other events taken off, and each of them put down by the game itself on a sidewalk of an
 ## ordinary street with no street tree in view, she beside him.
 ##
-## Not a suite: it draws rather than asserts. `MEN` names the scenes (`SCENES` where empty), `WAY` is `-1` for the other way
-## along the street, `NEAR` how far from its line she stands, `FOLLOW` cuts each picture round the dog and not round one
-## place, and the rest is as in the file this one extends. The log's `AT` lines say where in each picture the dog, or the man, stands.
+## Not a suite: it draws rather than asserts. `MEN` names the scenes (`dog_walker`, `loose_dog`, `waits` and `comes`), `WAY` is `-1` for the other way
+## along the street, `FOLLOW` cuts each picture round the dog, and without it
+## each is the whole screen, and the rest is as in the file this one extends. The log's `AT` lines say where in each picture the dog, or the man, stands.
 ##
 ##     SHOTS=<folder> CLIP=4 MEN=dog_walker,loose_dog,waits,comes PLACES=upper,left godot --path . --resolution 1280x720 \
 ##             --fixed-fps 60 res://tests/tests.tscn -- probes/curly_walrus_dogs_shots.gd
 
-## How far he walks and the dog runs, in px, and how far she stands from their middle.
+## How far he walks and the dog runs, in px.
 const WALKS := 260.0
 const RUNS := 560.0
 ## From how far she walks up to the dog that waits, until it notices her.
 const COMES_FROM := 215.0
 ## How far she runs from it at the most.
 const HER_ESCAPE := 900.0
-## What of the screen round the middle of the walk each picture holds, on a street running across and on one running up.
-const ACROSS := Rect2i(-280, -170, 760, 300)
-const UP := Rect2i(-200, -330, 400, 660)
 
 ## Overrides curly_walrus_two_men_shots._man.
 func _man(t: TestRunner, events: EventManager, id: String, place: String) -> void:
@@ -53,8 +50,8 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 			path = PackedVector2Array([at, middle + ahead * RUNS])
 		"waits":
 			row = Shipped.rows().by_id("charging_dog").for_day(5)
-			at = middle - ahead * 70.0
-			hers = middle + ahead * (COMES_FROM - 70.0)
+			at = middle - ahead * 40.0
+			hers = middle + ahead * (COMES_FROM - 40.0)
 			await _stand_her(t, hers, -ahead)
 		"comes":
 			row = Shipped.rows().lesson_of(Shipped.rows().by_id("charging_dog"))
@@ -64,8 +61,6 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 	var thing := events.spawn_extra(row, at, path)
 	await _pass(t, 2)
 	print("SHOT %s %s at %s, faces %s" % [id, place, thing.global_position, thing.facing_now()])
-	var its_cut := UP if vertical else ACROSS
-	its_cut.position += Vector2i((t.get_viewport().get_canvas_transform() * middle).round())
 	var pictures := maxi(1, int(float(OS.get_environment("CLIP")) * 60.0 / TICKS_A_PICTURE))
 	for n in pictures:
 		for tick in TICKS_A_PICTURE:
@@ -92,7 +87,7 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 			(bubble as CanvasItem).visible = false
 		await RenderingServer.frame_post_draw
 		var on_the_screen := Vector2i((t.get_viewport().get_canvas_transform() * thing.global_position).round())
-		var cut := its_cut
+		var cut := Rect2i(Vector2i.ZERO, Vector2i(t.get_viewport().get_visible_rect().size))
 		if OS.get_environment("FOLLOW") != "":
 			cut = Rect2i(CUT.position + on_the_screen, CUT.size)
 		print("AT %s-%s %d %d %d" % [id, place, n, on_the_screen.x - cut.position.x, on_the_screen.y - cut.position.y])

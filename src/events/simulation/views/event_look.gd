@@ -689,10 +689,8 @@ func drawn_rect_now() -> Rect2:
 	else:
 		trail = 0.0
 	rect.position.y += current_bob()
-	var figures := EventPictures.modelled(_look.picture())
-	for figure in figures:
-		# On the ground whatever the bob lifts, and anywhere along a trail he stands on.
-		rect = rect.merge(EventFootprints.wherever_he_stands(event.row(), figure.box()).grow(trail))
+	# On the ground whatever the bob lifts, and anywhere along a trail he stands on.
+	rect = rect.merge(_modelled_box(trail))
 	if event.rim() != null:
 		rect = rect.grow(EntityHalo.HALO_MARGIN)
 	var mark := mark_rect()
@@ -701,11 +699,22 @@ func drawn_rect_now() -> Rect2:
 	var front := _front_box()
 	if front.has_area():
 		rect = rect.merge(front)
-	if _look.picture() != EventDef.Look.CHARGING_DOG:
-		# That one's is in its `_front_box()`, drawn in as it arrives.
-		for figure in figures:
-			rect = rect.merge(EventFootprints.wherever_he_stands(event.row(), figure.shadow_box()).grow(trail))
-	return rect
+	return rect.merge(_long_shadow_box(trail))
+
+## The box every picture of whoever it draws from a model can fill, `trail` px along what it trails, about the event's
+## place; empty where there is nobody.
+func _modelled_box(trail: float) -> Rect2:
+	var box := Rect2()
+	for figure in EventPictures.modelled(_look.picture()):
+		box = box.merge(EventFootprints.wherever_he_stands(event.row(), figure.box()).grow(trail))
+	return box
+
+## The same of their long shadows.
+func _long_shadow_box(trail: float) -> Rect2:
+	var box := Rect2()
+	for figure in EventPictures.modelled(_look.picture()):
+		box = box.merge(EventFootprints.wherever_he_stands(event.row(), figure.shadow_box()).grow(trail))
+	return box
 
 ## Draws the body onto `canvas`: the event itself for the ordinary frame, or `EntityHalo` once per
 ## ring offset to trace the silhouette.
