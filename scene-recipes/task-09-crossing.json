@@ -80,7 +80,7 @@
       {"tick":695,"subject":"row:cat_dash","condition":"appeared"},
       {"tick":706,"subject":"row:robber_giving_chase","condition":"pursuing"},
       {"tick":713,"subject":"row:robber_giving_chase","condition":"near_player","distance":240},
-      {"tick":397,"subject":"player","condition":"crowd","walkers":1,"cars":1}
+      {"subject":"player","condition":"crowd","walkers":1,"cars":1}
     ]
   },
   "context": {

@@ -55,7 +55,7 @@
       {"tick":1,"subject":"task","condition":"near","at":"start","distance":832},
       {"tick":199,"subject":"task","condition":"done"},
       {"tick":208,"subject":"row:cat_dash","condition":"appeared"},
-      {"tick":30,"subject":"player","condition":"crowd","walkers":2}
+      {"subject":"player","condition":"crowd","walkers":2}
     ]
   },
   "stretch": {
