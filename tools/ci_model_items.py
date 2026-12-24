@@ -5,7 +5,7 @@ A model's work item (`docs/todo/<entry>/<item>.md`) holds a section `## What the
 what the player has asked for, corrected, approved or turned down in the model, quoted, with its
 citation (playtest-feedback). When the model is in the game the item is deleted, and its record takes
 the section over, each sentence with how it was met (committing). This makes that a check
-(inbox #2788), of every deleted file under `docs/todo/` that has the section and of nothing else: an
+(inbox #2788 in olive-lemur), of every deleted file under `docs/todo/` that has the section and of nothing else: an
 item without one owes nothing here.
 
 A sentence is a quotation in the section with its citation, the first one behind it in its bullet, so

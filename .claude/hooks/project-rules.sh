@@ -63,7 +63,7 @@
 # limit; the work items below are asked for again, by the transcript itself.
 #
 # The work items. A brief names the items of the models it works on, each with what the player has
-# said of its model, and an agent reads them whole before it works on them (inbox #2788). They are held
+# said of its model, and an agent reads them whole before it works on them (inbox #2788 in olive-lemur). They are held
 # harder than a skill: no edit in the brief's checkout passes while one is unread or not to be found,
 # at any attempt, and one that changed after it was read, or was read before a compaction, is asked
 # for again. lib_work_items.sh holds all of it and
