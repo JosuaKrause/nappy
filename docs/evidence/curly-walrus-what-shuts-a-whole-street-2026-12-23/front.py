@@ -19,14 +19,14 @@ SASH, SASH_DARK, GLASS, PLASTER, RUBBLE = "d9d2c0", "b3aa96", "8fa5ab", "d8cfbf"
 
 @dataclass(frozen=True)
 class Fall:
-    up: bool  # on a street running up, off the house on the right; else off the house above
+    up: bool  # on a street running up, off the house on the right; else off the house below
     seed: int
     high: float  # of the bank against the wall it came off
 
     def at(self, p, q):
         if self.up:
             return UP_WALL - p * 2 * UP_WALL, q
-        return q, ACROSS_WALL - p * 2 * ACROSS_WALL
+        return q, p * 2 * ACROSS_WALL - ACROSS_WALL
 
     def along(self, share):
         return share * 2 * (UP_WALL if self.up else ACROSS_WALL)
@@ -109,22 +109,28 @@ def stone(scene, chance, at, size, z):
 
 
 def bank(scene, fall):
-    """The heap from one wall to the other, high where it came down, and the bricks over it."""
+    """The heap from one wall to the other, high and wide where it came down and thin at the house across, which nothing of it leans on:
+    past the last of the heap a few loose bricks lie."""
     chance = random.Random(fall.seed)
     ups = []
-    for p, along, side, high, q in ((0.10, 0.235, 60, 1.0, 0), (0.33, 0.20, 52, 0.70, -4), (0.55, 0.19, 47, 0.52, 5), (0.75, 0.17, 43, 0.44, -3), (0.905, 0.135, 40, 0.44, 2)):
+    for p, along, side, high, q in ((0.15, 0.20, 64, 1.0, 0), (0.34, 0.19, 55, 0.66, -4), (0.54, 0.18, 47, 0.45, 5), (0.72, 0.15, 39, 0.33, -3), (0.855, 0.10, 32, 0.27, 2)):
         half = (fall.along(along), side) if fall.up else (side, fall.along(along))
         at = fall.at(p, q)
         grit = (RUBBLE, BRICK, BRICK_LIGHT, MORTAR, PLASTER, STONE_DARK)
-        ups.append((at, half, mound(scene, at, half, fall.high * high, blend(RUBBLE, MORTAR, 0.45), fall.seed + int(p * 100), grit, 130, (1.0, 3.8), 1.2, (1.2, 0.0))))
+        ups.append((at, half, mound(scene, at, half, fall.high * high, blend(RUBBLE, MORTAR, 0.45), fall.seed + int(p * 100), grit, 300 if p < 0.4 else 130, (1.0, 3.8), 1.2, (1.2, 0.0))))
 
     def ground(x, y):
         return max(up((x - at[0]) / half[0], (y - at[1]) / half[1]) for at, half, up in ups)
 
-    for _ in range(2100):
-        p, q = chance.random() ** 1.15, chance.choice((-1, 1)) * (chance.random() ** 0.8 * (58 - 20 * p) if chance.random() < 0.93 else chance.uniform(45, 85))
+    for n in range(3100):
+        p = chance.random() ** 1.4 if n < 2500 else chance.uniform(0.0, 0.32)
+        q = chance.choice((-1, 1)) * (chance.random() ** 0.75 * (64 - 34 * p) if chance.random() < 0.94 else chance.uniform(0.7, 1.35) * (64 - 24 * p))
+        if p > 0.92 and chance.random() < 0.85:
+            continue
         x, y = fall.at(p, q)
-        if abs(x if fall.up else y) > (UP_WALL if fall.up else ACROSS_WALL) - 5:
+        if abs(x if fall.up else y) > (UP_WALL if fall.up else ACROSS_WALL) - 3:
+            continue
+        if n >= 2500 and ground(x, y) < 1.0:
             continue
         put = lying((x, y), chance.uniform(0, math.tau), chance.uniform(-0.7, 0.7), ground(x, y) + 0.4)
         scene.thing(1, 0.6)
@@ -166,16 +172,16 @@ def held(scene, fall):
 
 WINDOW = (22.0, 14.0, 24.0, 38.0)
 FRONT = (
-    ((0.16, 4, 0.22, 0.50, 82, 66, (30.0, 14.0, 24.0, 38.0)), (0.40, -12, -0.3, 0.45, 60, 44, None), (0.62, 4, 0.28, 0.42, 68, 58, WINDOW),
-     (0.86, -4, -0.25, 0.42, 56, 40, None)),
-    ((0.30, 26, 34, 8, 6), (0.50, 22, 28, 8, 6), (0.72, -22, 40, 8, 7), (0.92, 24, 26, 8, 6), (0.27, -36, 26, 8, 5), (0.98, -12, 22, 8, 6)),
-    ((0.30, -8, 0.48, 20, 26.0), (0.50, -26, 0.66, -12, 15.0), (0.74, 18, 0.93, 26, 14.0), (0.06, 30, 0.24, 46, 8.0)),
-    ((0.38, 24, 0.7, 0.35), (0.77, 6, -0.9, 0.3)),
+    ((0.17, 4, 0.22, 0.42, 82, 62, (30.0, 14.0, 24.0, 38.0)), (0.40, -10, -0.3, 0.40, 62, 46, None), (0.60, 6, 0.28, 0.32, 58, 52, WINDOW),
+     (0.79, -6, -0.25, 0.22, 40, 24, None)),
+    ((0.10, -42, 34, 8, 6), (0.32, 30, 40, 8, 7), (0.50, 24, 28, 8, 6), (0.70, -22, 34, 8, 6), (0.84, 18, 24, 8, 6), (0.27, -40, 26, 8, 5)),
+    ((0.28, -8, 0.44, 20, 22.0), (0.47, -30, 0.63, -16, 12.0), (0.66, 16, 0.82, 26, 9.0), (0.05, 34, 0.22, 48, 8.0)),
+    ((0.36, 26, 0.7, 0.35), (0.71, 8, -0.9, 0.25)),
 )  # fmt: skip
 WALL = (
-    ((0.20, -6, -0.3, 0.46, 70, 44, None), (0.50, 4, 0.3, 0.42, 74, 46, None), (0.80, -6, -0.25, 0.46, 66, 40, None)),
-    ((0.35, 22, 30, 8, 6), (0.64, -20, 40, 8, 7), (0.95, 14, 28, 8, 6)),
-    ((0.28, 20, 0.44, 32, 9.0), (0.62, 16, 0.76, 30, 12.0)),
+    ((0.18, -6, -0.3, 0.42, 74, 46, None), (0.43, 4, 0.3, 0.36, 66, 42, None), (0.68, -6, -0.25, 0.28, 50, 30, None)),
+    ((0.31, 26, 30, 8, 6), (0.55, -22, 36, 8, 7), (0.80, 12, 26, 8, 6)),
+    ((0.26, 22, 0.42, 32, 9.0), (0.54, 18, 0.70, 28, 9.0)),
     (),
 )  # fmt: skip
 THINGS = {

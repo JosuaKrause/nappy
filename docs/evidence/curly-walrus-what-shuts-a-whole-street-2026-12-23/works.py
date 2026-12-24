@@ -82,6 +82,32 @@ def barrier_across(scene):
     sign(scene, (-20.0, -22.0), math.radians(-24.0))
 
 
+def barrier_across_straight(scene):
+    """The same barricades in one straight line, as a crew sets them up: seen from its end."""
+    flat(scene)
+    count, gap = 8, 1.0
+    long = 2 * (ACROSS_WALL - 1.5) / count
+    for n in range(count):
+        y = -ACROSS_WALL + 1.5 + n * long
+        road = abs(y + long / 2) < ACROSS_CURB
+        barricade(scene, (0.0, y + gap), (0.0, y + long - gap), HIGH if road else LOW, (0.12, 0.88), 3 if road else 2)
+    sign(scene, (-20.0, -22.0), math.radians(-24.0))
+
+
+def barrier_across_slats(scene, turn=22.0, over=9.0):
+    """The same barricades one behind the other, each turned by `turn` degrees out of the row, and each reaching `over` past the next one's
+    beginning, so that nobody gets through between two."""
+    flat(scene)
+    count = 8
+    step = (2 * (ACROSS_WALL - 1.5) - over) / count
+    x = (step + over) / 2 * math.tan(math.radians(turn))
+    for n in range(count):
+        y = -ACROSS_WALL + 1.5 + n * step
+        road = abs(y + step / 2) < ACROSS_CURB
+        barricade(scene, (-x, y), (x, y + step + over), HIGH if road else LOW, (0.5,) if n % 2 else (), 3 if road else 2)
+    sign(scene, (-20.0, -22.0), math.radians(-24.0))
+
+
 def ditch(scene, box, paved, seed=8, deep=22.0):
     """A trench with a main in it. `paved` says the colors of the ground broken off at a place (x, y)."""
     x0, x1, y0, y1 = box
@@ -234,5 +260,6 @@ def ladder(scene, foot, head):
 
 
 THINGS = {"barrier_up_near": barrier_up, "barrier_up_far": lambda scene: barrier_up(scene, True), "barrier_across_near": barrier_across,
-          "barrier_across_far": barrier_across, "roadworks_up": roadworks_up, "roadworks_across": roadworks_across}  # fmt: skip
+          "barrier_across_far": barrier_across, "barrier_across_straight": barrier_across_straight,
+          "barrier_across_slats": barrier_across_slats, "roadworks_up": roadworks_up, "roadworks_across": roadworks_across}  # fmt: skip
 assert S < C and beam and crumbs

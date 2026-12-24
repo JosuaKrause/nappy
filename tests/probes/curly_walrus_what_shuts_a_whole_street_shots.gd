@@ -5,8 +5,10 @@ extends RefCounted
 ##
 ## Not a suite: it draws rather than asserts. `SHOTS` is the folder the pictures go to and `PICTURES` the one the scripts of
 ## `docs/evidence/curly-walrus-what-shuts-a-whole-street-2026-12-23/` wrote. A picture is
-## `<thing>-<across-upper|across-lower|up|up-from-above>-<today|new>.png`. `ONLY` names one place, `THING` one thing, `AT` how many streets that would
-## do are passed over first, and `CLIP` how many pictures of 50 ms to take of a thing that moves, `<thing>-<place>-<number>.png`.
+## `<thing>-<across-upper|across-lower|up|up-from-above>-<today|new>.png`. A fallen front and a fallen wall are taken new alone, where a house
+## can carry the break in its roof. `ONLY` names one place, `THING` one thing, `AT` how many streets that would
+## do are passed over first, `ROW` the way the barricades stand on a street running across, `straight` or `slats`
+## in place of the zigzag, and `CLIP` how many pictures of 50 ms to take of a thing that moves, `<thing>-<place>-<number>.png`.
 ##
 ##     SHOTS=<folder> PICTURES=<folder> godot --path . --resolution 1280x720 --fixed-fps 60 \
 ##             res://tests/tests.tscn -- probes/curly_walrus_what_shuts_a_whole_street_shots.gd
@@ -49,10 +51,13 @@ var _her: Stroller
 var _table: Dictionary
 var _pictures: String
 var _shots: String
+## How many places that would do for a broken house are passed over (`AT`).
+var _skip := 0
 
 func run(t: TestRunner) -> void:
 	_pictures = OS.get_environment("PICTURES")
 	_shots = OS.get_environment("SHOTS")
+	_skip = int(OS.get_environment("AT"))
 	var seat := Seat.new(t, func(fresh: RunState) -> void: fresh.start_run(SEED))
 	var booted: Boot.Booted = await seat.boot(t, "user://curly_walrus_what_shuts_a_whole_street.json",
 			["--seed", str(SEED), "--day", str(DAY), "--player-view", "--no-focus-pause", "--invincible"])
@@ -90,14 +95,39 @@ func _take(t: TestRunner, events: EventManager, id: String, place: String) -> vo
 	var after := junction.y if vertical else junction.x
 	var middle := (crossing.start_px(after) + crossing.width_px() + crossing.start_px(after + 1)) * 0.5
 	var over := streets.start_px(corridor) + streets.width_px() * 0.5
+	var broken := (_table["%s_%s" % [id, kind]] as Dictionary).has("roof")
+	var house: Building = null
+	if broken:
+		# Where the house on its side can carry the break in its roof (`_house_for()`).
+		for x in range(1, StreetNetwork.junction_count().x - 1):
+			for y in range(1, StreetNetwork.junction_count().y - 1):
+				if house != null or not _is_plain(Vector2i(x, y), vertical):
+					continue
+				var from := crossing.start_px(y if vertical else x) + crossing.width_px()
+				var to := crossing.start_px((y if vertical else x) + 1)
+				var line := streets.start_px(x if vertical else y) + streets.width_px() * 0.5
+				for step: float in range(int(from) + (100 if thing.closure >= 0 else 70), int(to) - 70, 8):
+					var found := _house_for(vertical, step, line)
+					if house == null and found != null and _skip == 0:
+						house = found
+						junction = Vector2i(x, y)
+						middle = step
+						over = line
+					elif found != null and _skip > 0:
+						_skip -= 1
+						break
+		_skip = int(OS.get_environment("AT"))
 	var shut := RoadClosure.new(thing.closure, StreetNetwork.Segment.new(lattice, junction, not vertical)) if thing.closure >= 0 else null
-	var side := 1.0 if place == "up" else -1.0
+	# Behind its barrier a wall lies too far from the lower end of a street running up to be seen from there, since the house's front
+	# takes that end; so she comes to it from above twice, once on either sidewalk.
+	var from_below := place == "up" and id != "fallen_wall"
+	var side := 1.0 if from_below else -1.0
 	var before: float = thing.stand.get(place, 0.0)
 	if shut != null:
 		# Before the barrier at the mouth she comes to.
 		var mouths := shut.mouth_centres(_city.map())
 		var far := absf((mouths[0].y if vertical else mouths[0].x) - middle)
-		before = far + (64.0 if place == "up-from-above" else 48.0 if vertical else 64.0)
+		before = far + (48.0 if from_below else 64.0)
 	_her.reset_at(_at(vertical, middle + side * before, over + float(thing.side[place])), _at(vertical, -side, 0.0))
 	await _pass(t, 90)
 	_crowd.clear()
@@ -106,30 +136,37 @@ func _take(t: TestRunner, events: EventManager, id: String, place: String) -> vo
 	for tree in _city.props():
 		tree.visible = false
 	print("SHOT %s %s: middle %s of the street, %s along it" % [id, place, over, middle])
-	if shut == null:
+	if shut == null and broken:
+		pass
+	elif shut == null:
 		var today := events.spawn_extra(Shipped.rows().by_id(thing.row), _at(vertical, middle, over))
 		await _pass(t, 30)
 		await _save(t, "%s-%s-today" % [id, place])
 		events.retire(today)
 	else:
 		var there := _city.get_children() + _her.get_parent().get_children()
-		_city._spawn_closure(shut)
+		if not broken:
+			_city._spawn_closure(shut)
 		# What is drawn is settled as her view moves, and she stands still.
 		_city.scenery.update(_city.scenery.view().grow(8.0), true)
 		await _pass(t, 30)
-		await _save(t, "%s-%s-today" % [id, place])
+		if not broken:
+			await _save(t, "%s-%s-today" % [id, place])
 		for node: Node in _city.get_children() + _her.get_parent().get_children():
 			if not there.has(node) and node is CanvasItem:
 				(node as CanvasItem).visible = false
 	var laid: Array[Sprite2D] = []
+	var row := OS.get_environment("ROW")
 	var where := _at(vertical, middle, over)
 	laid.append_array(_lay("%s_%s" % [id, kind], where))
+	if broken:
+		laid.append(_lay_on_the_roof(house, "%s_%s" % [id, kind], where))
 	if shut != null:
 		for n in 2:
 			var end := shut.mouth_centres(_city.map())[n]
-			laid.append_array(_lay("barrier_%s_%s" % [kind, "near" if n else "far"], end))
+			laid.append_array(_lay("barrier_%s_%s" % [kind, row if row != "" else "near" if n else "far"], end))
 	await _pass(t, 5)
-	await _save(t, "%s-%s-new" % [id, place])
+	await _save(t, "%s-%s-%s" % [id, place, row if row != "" else "new"])
 	for n in int(OS.get_environment("CLIP")):
 		_move("%s_%s" % [id, kind], laid, n)
 		await _pass(t, TICKS_A_PICTURE)
@@ -243,6 +280,48 @@ func _lay(named: String, ground: Vector2) -> Array[Sprite2D]:
 			sprite.modulate = Palette.SHADOW
 		laid.append(sprite)
 	return laid
+
+## Lays the bite out of a roof's edge over `house`, under whatever stands on its roof.
+func _lay_on_the_roof(house: Building, named: String, ground: Vector2) -> Sprite2D:
+	var foot: Array = _table[named]["roof"]
+	var sprite := Sprite2D.new()
+	sprite.centered = false
+	_show(sprite, "%s/%s_roof.png" % [_pictures, named])
+	sprite.offset = -Vector2(foot[0], foot[1])
+	house.add_child(sprite)
+	house.move_child(sprite, 0)
+	sprite.global_position = ground
+	return sprite
+
+## The house whose roof can carry a bite beside a fall at `along` on the street whose middle line is `over`, or null: the one below a
+## street running across, with no unit standing in the bite or right before it and no door across the street from it, or the one
+## right of a street running up, whose roof and not its front lies beside the fall and whose bricks are red, as those of the fall are.
+func _house_for(vertical: bool, along: float, over: float) -> Building:
+	var edge := Vector2(over + 144.0, along) if vertical else Vector2(along, over + 104.0)
+	var found: Building = null
+	var opposite := vertical
+	for house: Building in _city._buildings:
+		if house.is_power_station() or house.is_a_front_yard():
+			continue
+		var lot := Rect2(house.global_position - Vector2(house._footprint.x * 0.5, house._footprint.y), house._footprint)
+		var roof := Rect2(lot.position - Vector2(0.0, 16.0), Vector2(lot.size.x, lot.size.y + 16.0 - house.wall_tiles() * 32.0))
+		if vertical:
+			if absf(lot.position.x - edge.x) < 2.0 and roof.position.y < along - 78.0 and roof.end.y > along + 74.0:
+				found = house
+			continue
+		if absf(lot.position.y - 16.0 - edge.y) < 2.0 and lot.position.x < along - 74.0 and lot.end.x > along + 74.0:
+			found = house
+		if absf(house.global_position.y - (over - 120.0)) < 2.0 and lot.has_point(Vector2(along, over - 125.0)):
+			opposite = true
+			if absf(house.to_global(house.way_in_local_point(0.0)).x - along) < 72.0:
+				return null
+	if found == null or not opposite or vertical and posmod(found.look_variant(), 6) not in [1, 4]:
+		return null
+	for unit in found._roof_objects:
+		var foot := unit.global_position - edge
+		if vertical and foot.x < 80.0 and absf(foot.y - 30.0) < 95.0 or not vertical and absf(foot.x) < 88.0 and foot.y < 112.0:
+			return null
+	return found
 
 ## Shows a thing that moves as it is `n` times 50 ms on.
 func _move(named: String, laid: Array[Sprite2D], n: int) -> void:

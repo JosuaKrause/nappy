@@ -22,6 +22,7 @@ sys.path.insert(0, str(HERE))
 import pieces  # noqa: E402, F401  (sets where the others are found)
 import bench  # noqa: E402
 import front  # noqa: E402
+import house  # noqa: E402
 import tree  # noqa: E402
 import water  # noqa: E402
 import works  # noqa: E402
@@ -87,6 +88,8 @@ def main():
         table[name] = {"foot": [int(v) for v in at], "shadow": [int(v) for v in foot],
                        "covers": [round(v, 1) for v in (min(xs), -max(ys) * S, max(xs), -min(ys) * S)],
                        "high": round(max(p[2] for p in points) * C, 1), "sort": SORTED.get(name, 118.0 if "_across" in name else 24.0)}  # fmt: skip
+        if name in house.BITES:
+            table[name]["roof"] = broken(name, scene, out, options)
         listed.write_text(json.dumps(table, indent=1) + "\n")
         print("made", name, table[name], flush=True)
     for name, build in water.MOVING.items():
@@ -95,6 +98,15 @@ def main():
         table[name] = moving(name, build, out, options)
         listed.write_text(json.dumps(table, indent=1) + "\n")
         print("made", name, table[name], flush=True)
+
+
+def broken(name, scene, out, options):
+    """The picture that lies over the roof of the house a front or a wall fell off, `NAME_roof.png`; the heap's own scene goes on in it."""
+    bite = house.BITES[name]
+    first = house.broken_open(scene, bite)
+    small, at = house.broken_picture(scene, bite, first, out / "scratch", options.samples)
+    save(small, out / f"{name}_roof.png")
+    return [int(v) for v in at]
 
 
 def moving(name, build, out, options):
