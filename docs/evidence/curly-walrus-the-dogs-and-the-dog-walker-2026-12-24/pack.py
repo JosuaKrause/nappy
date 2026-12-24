@@ -1,0 +1,109 @@
+"""Cuts what `render.py` wrote to the game's canvases: one sheet a pose, and `things.json`, what the game has to know of them.
+
+    uv run python pack.py --from DIR --out DIR
+
+A family has one canvas for all its pictures, the smallest that holds every one, and `foot`, the pixel of it over the ground
+the figure stands on. A sheet has a row for each way, in the order `ways` has them, and a column for each picture. `cycle` is
+the ground one cycle of a gait covers along each way, in pixels of the map: a picture is `ground covered / cycle` of the way
+through, and then no paw or shoe slides. `leash` is where the leash is held (the man's hand) or tied (a dog's collar) in every
+picture, from the foot point, x to the right and y down. The dogs' western ways are the eastern ones mirrored, x and all.
+"""
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+from PIL import Image
+
+ANCHOR = (38, 46)  # `render.py`'s
+DOWN = math.sin(math.radians(40.0))
+WAYS = ("east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east")
+FAMILIES = ("man", "walked", "loose", "charging")
+
+
+def ground_share(way):
+    """The pixels of the map one unit of the model's ground covers along a way (`shapes.py`)."""
+    angle = math.radians(WAYS.index(way) * 45.0)
+    return 1.0 / math.hypot(math.cos(angle), math.sin(angle) / DOWN)
+
+
+def box_of(pictures):
+    boxes = [picture.getbbox() for picture in pictures]
+    return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+
+
+def page_of(pictures):
+    """Every picture cut to what is on it, in rows on one page, a pixel apart: about what an atlas page makes of them."""
+    cut = sorted((p.crop(p.getbbox()) for p in pictures), key=lambda p: -p.height)
+    wide, x, y, row, places = 1024, 0, 0, 0, []
+    for picture in cut:
+        if x + picture.width > wide:
+            x, y, row = 0, y + row, 0
+        places.append((x, y))
+        x, row = x + picture.width + 1, max(row, picture.height + 1)
+    page = Image.new("RGBA", (wide, y + row))
+    for picture, place in zip(cut, places, strict=True):
+        page.paste(picture, place)
+    return page
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--from", dest="source", type=Path, required=True, help="`render.py`'s folder")
+    parser.add_argument("--out", type=Path, required=True)
+    options = parser.parse_args()
+    raw, out = options.source / "raw", options.out
+    out.mkdir(parents=True, exist_ok=True)
+    table, everything = {}, {"pictures": [], "shadows": []}
+    for family in FAMILIES:
+        poses, laid = {}, {}
+        for told in sorted(raw.glob(f"{family}_*.json")):
+            pose = told.stem[len(family) + 1 :]
+            its = json.loads(told.read_text())
+            ways = list(its["leash"])
+            laid[pose] = [[Image.open(raw / family / f"{pose}_{way}_{n:02d}.png").convert("RGBA") for n in range(its["pictures"])] for way in ways]
+            poses[pose] = {"pictures": its["pictures"], "ways": ways}
+            if "cycle" in its:
+                poses[pose]["cycle"] = {way: round(its["cycle"] * ground_share(way), 2) for way in WAYS}
+            if family != "charging":
+                poses[pose]["leash"] = its["leash"]
+            if its["shadows"]:
+                poses[pose]["shadows"] = its["shadows"]
+        flat = [picture for rows in laid.values() for row in rows for picture in row]
+        box = box_of(flat)
+        canvas, foot = (box[2] - box[0], box[3] - box[1]), (ANCHOR[0] - box[0], ANCHOR[1] - box[1])
+        for pose, rows in laid.items():
+            sheet(rows, box, canvas).save(out / f"{family}_{pose}.png", optimize=True)
+        everything["pictures"] += flat
+        table[family] = {"canvas": canvas, "foot": foot, "poses": poses}
+        dark = {pose: [[Image.open(raw / "shadows" / f"{family}_{pose}_{way}_{k:02d}.png").convert("RGBA") for k in range(its["shadows"])] for way in WAYS] for pose, its in poses.items() if "shadows" in its and (raw / "shadows" / f"{family}_{pose}_east_00.png").exists()}
+        if dark:
+            flat = [picture for rows in dark.values() for row in rows for picture in row]
+            box = box_of(flat)
+            canvas = (box[2] - box[0], box[3] - box[1])
+            for pose, rows in dark.items():
+                sheet(rows, box, canvas).save(out / f"{family}_{pose}_shadow.png", optimize=True)
+            table[family]["shadow"] = {"canvas": canvas, "foot": (ANCHOR[0] - box[0], ANCHOR[1] - box[1])}
+            everything["shadows"] += flat
+        print(family, table[family]["canvas"], table[family]["foot"], {pose: its["pictures"] * len(its["ways"]) for pose, its in poses.items()})
+    (out / "things.json").write_text(json.dumps(table, separators=(",", ":")) + "\n")
+    for kind, pictures in everything.items():
+        if pictures:
+            page = page_of(pictures)
+            path = options.source / f"page_{kind}.png"
+            page.save(path, optimize=True)
+            area = sum((b[2] - b[0]) * (b[3] - b[1]) for b in (p.getbbox() for p in pictures))
+            print(kind, len(pictures), "pictures,", area * 4, "bytes in memory,", path.stat().st_size, "bytes as a page")
+
+
+def sheet(rows, box, canvas):
+    made = Image.new("RGBA", (canvas[0] * len(rows[0]), canvas[1] * len(rows)))
+    for y, row in enumerate(rows):
+        for x, picture in enumerate(row):
+            made.paste(picture.crop(box), (x * canvas[0], y * canvas[1]))
+    return made
+
+
+if __name__ == "__main__":
+    main()
