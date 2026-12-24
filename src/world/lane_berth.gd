@@ -81,7 +81,7 @@ func drives(travel: float) -> void:
 	_over = maxf(0.0, _over + _slant * travel)
 
 ## How far over it is each `every` px further on, from here until it keeps what it is to keep, that included.
-func further_on(every: float) -> PackedFloat32Array:
+func _further_on(every: float) -> PackedFloat32Array:
 	var places := PackedFloat32Array([_over])
 	if _over == _keeps:
 		return places
@@ -105,7 +105,7 @@ func as_it_is() -> LaneBerth:
 ## laid from where the car is, so what is in it already is how far on this begins. `side` is -1 for one that drives its lane
 ## the other way.
 func lay(way: DrivenWay, from: Vector2, heading: Vector2, length: float, side := 1.0) -> void:
-	var places := further_on(LAID_EVERY)
+	var places := _further_on(LAID_EVERY)
 	var toward := toward_the_middle(heading) * side
 	var on := 0.0
 	var i := int(way.length() / LAID_EVERY)
@@ -119,10 +119,10 @@ func lay(way: DrivenWay, from: Vector2, heading: Vector2, length: float, side :=
 
 ## How far over it is `travel` px further on.
 func over_after(travel: float) -> float:
-	var places := further_on(travel / 4.0) if travel > 0.0 else PackedFloat32Array([_over])
+	var places := _further_on(travel / 4.0) if travel > 0.0 else PackedFloat32Array([_over])
 	return places[mini(4, places.size() - 1)]
 
-## In how many parts `further_on()` drives from one place to the next, each no longer than a tick's travel at speed.
+## In how many parts `_further_on()` drives from one place to the next, each no longer than a tick's travel at speed.
 const PARTS := 2
 ## More places than any berth takes to come to.
 const MOST_PLACES := 16

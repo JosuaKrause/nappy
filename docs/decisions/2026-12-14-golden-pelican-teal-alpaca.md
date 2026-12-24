@@ -1,6 +1,6 @@
 # golden-pelican — The police car at its real size · 2026-12-24
 
-Step J of golden-pelican's plan, its first part, pull request #2757: the patrol car and the raid's car, which is the same car. The fire engine, the unmarked van and the army truck are the next part. The player: "why is anything in the game still small?" (inbox #2752), and of the clips of the car as it stops for her: "good" (inbox #2752).
+Step J of golden-pelican's plan, its first part, pull request #2757: the patrol car and the raid's car, which is the same car. The fire engine, the unmarked van and the army truck are the next part. The player, of pictures that still had the old sizes in them: "why is it the small cars?" (inbox #2752 in calm-gecko) and "why do you keep adding small things?" (the same note). Of the clips of the car as it stops for her: "good" (inbox #2752 in calm-gecko).
 
 **Built.**
 - **The car is 85.5 by 41.8 px on the ground** (`VehicleFootprint`), 42 by 24 before, and everything asks that by the way it heads: touch, strike, collision, what the crowd goes round, the junction it does not stop in, its corners, the ground line, where its man gets out.
@@ -9,9 +9,9 @@ Step J of golden-pelican's plan, its first part, pull request #2757: the patrol 
 - **Its noise is priced from its middle**, as every vehicle's at real size is, so `docs/COSTS.md` does not move.
 - **It goes past her at the curb** (`EventCarBerth`). A car this wide touches her at the very edge on its lane's line, and stood there for as long as she did. It keeps over toward the middle inside its lane, as the crowd's cars do and by the same rule (`LaneBerth`), and goes by at 30 px/s where she could step into its side. With her stroller out over the road in its way it waits.
 - **The raid's car paces on its lane's line**. It ran down the middle of the tile beside the curb. It drives back in the same lane, so it keeps over on the same side both ways.
-- **A car a staged scene places drives in the right-hand lane.** It took its way by a coin flip; the director always gave an ordinary day's the right lane.
+- **A car a staged scene places drives in the right-hand lane.** It took its way by a coin flip; the director always gave an ordinary day's the right lane. The fire engine and the unmarked van keep the draw until their own size is installed: asked of every car, the rule refused other ways to the escape's vans, and the escape's plan, its roadblocks and explosions, came out different for the same seed.
 
-**Beside main** (`tests/probes/gentle_otter_whole_encounter.gd`, 144 encounters over eight cities, her standing still): all 144 play out on both. One costs her 59.7 to 69.2 points of the meter where it cost 58.5 to 67.1. How often it comes was not measured: no number of its row that decides it moved.
+**Beside main** (`tests/probes/gentle_otter_whole_encounter.gd`, 144 encounters over eight cities, her standing still): all 144 play out on both. One costs her 59.7 to 69.2 points of the meter where it cost 58.5 to 67.1. How often it comes was not measured: no number of its row that decides it moved. The first review measured it: nine patrols on both over ten cities and days 4 to 13, in view 1.50 s on average before one is level with her, 1.61 s on main.
 
 **An old save** holds nothing of a car's size: a day is planned again from its seed when it is loaded. Read in the code, not played. **The barrier of day 12** (silver-elk) is put up by policemen who come on foot, so the car's size changes nothing there.
 

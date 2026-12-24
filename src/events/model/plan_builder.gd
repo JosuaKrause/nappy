@@ -146,8 +146,9 @@ func _along_street_path(tile: Vector2i, def: EventDef,
 	elif backward_room > forward_room:
 		along = backward
 		room = backward_room
-	# A car has no choice of its way: it drives the way of the lane it stands in.
-	var lane := _lane_it_drives_in(tile, vertical_corridor) if def.drives() else -1
+	# A car at its real size has no choice of its way: it drives the way of the lane it stands in. The others take theirs by
+	# the draw until theirs is installed, since every day's and the escape's plan follows from which ways are refused.
+	var lane := _lane_it_drives_in(tile, vertical_corridor) if def.drives_at_its_real_size() else -1
 	if lane >= 0:
 		along = forward if CrowdLanes.road_direction(_map.lattice().streets(vertical_corridor), lane) > 0.0 \
 				else backward
