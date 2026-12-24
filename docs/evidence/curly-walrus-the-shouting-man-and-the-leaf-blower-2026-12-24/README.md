@@ -111,13 +111,12 @@ the roofs' tanks and pipes, which are still old drawings.
 
 - **What each does in play is the same number for number:** the body (none, and 11 pixels), the noise at every distance, how far it reaches, the
   box that is seen of him (26 by 44, and 34 by 42), what a pass at eight distances costs her awake and asleep.
-- **Where they stand:** three cities over fourteen days place the same 5019 things, 708 men with a leaf blower among them. 33 of those and four other
-  things stand elsewhere, half of them no more than about three tiles off. Nobody who stands still has his place in the leaves; on
-  five of the 708 somebody did before the day asked it.
+- **Where they stand:** three cities over fourteen days place 5018 things for 5019 on main, a market stall fewer, and 708 men with a leaf blower on both.
+  Fifteen of those men and six other things stand on another tile. Nothing that stands still stands on a heap of leaves, a parked van included.
 - **On her walks** the same: day 1 in eight cities along the route and across the street, every line of the log but the picture's name; and two runs of eight
   days, 20 minutes each, 133 thoughts, 41 of them about these two, all the same.
-- **Where the leaves lie:** on every tile of three cities he may stand on, none on a road, in a wall or round a tree; 125 to 136 of about 14,500 tiles
-  are refused him (`tests/probes/curly_walrus_leaves_on_the_ground.gd`).
+- **Where the leaves lie:** on every tile of three cities he may stand on, none on a road, in a wall, round a tree of a street or a park, or on a park's bench,
+  trash can or other solid thing; 214 to 396 of about 14,500 tiles are refused him, most of them in parks (`tests/probes/curly_walrus_leaves_on_the_ground.gd`).
 - **The shouting man's standing sole**, going east at the game's size, is drawn within one pixel of where it was put down.
 - **The atlas** grows by 5.9 MB in memory (men 1371 by 1448 to 1800 by 1688, shadows 1489 by 1592 to 1504 by 1871, events a little smaller) and
   1.1 MB as files.
