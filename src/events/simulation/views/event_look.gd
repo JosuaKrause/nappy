@@ -243,7 +243,6 @@ func _picture_key() -> Vector4i:
 	var idle := _idle_frame_in_key()
 	var flags := 0
 	flags = flags * 2 + (1 if event.is_gone() else 0)
-	flags = flags * 2 + (1 if EventFootprints.hidden_by_its_hold(event) else 0)
 	flags = flags * 2 + (1 if event.is_on_its_way_out() else 0)
 	flags = flags * 2 + (1 if _stride_in_key() else 0)
 	# The normal dog alone tells its two steps apart (`EventPictures.dog_picture()`), so only its
@@ -344,12 +343,11 @@ func stand_its_shadow() -> void:
 	if _shadow == null:
 		_shadow = _drawer.shadow_under(event)
 
-## Whether nothing of the event is drawn this frame: under `--skip events`, once it is gone, and
-## while its hold hides it. `--skip events` answers before anything else is asked, so a frame
-## under the flag differs from an ordinary one by drawing alone — the excitement field, the
+## Whether nothing of the event is drawn this frame: under `--skip events`, and once it is gone.
+## `--skip events` answers before anything else is asked, so a frame under the flag differs from an ordinary one by drawing alone — the excitement field, the
 ## telegraph and everything else `EventInstance` does keep running.
 func _draws_nothing_now() -> bool:
-	return _skip_draw or event.is_gone() or EventFootprints.hidden_by_its_hold(event)
+	return _skip_draw or event.is_gone()
 
 ## Whether the caret is drawn on a node of the look's own rather than on the event's canvas: a
 ## figure whose parts stand as children of the event would otherwise paint over it
@@ -725,10 +723,8 @@ func drawn_rect_now() -> Rect2:
 	return rect
 
 ## Draws the body onto `canvas`: the event itself for the ordinary frame, or `EntityHalo` once per
-## ring offset to trace the silhouette. Nothing while its own hold hides it.
+## ring offset to trace the silhouette.
 func draw_body(canvas: CanvasItem) -> void:
-	if EventFootprints.hidden_by_its_hold(event):
-		return
 	_draw_figure(canvas)
 
 ## What this family draws for its row, on `canvas`. Nothing here: a row with no picture of its own
@@ -929,11 +925,10 @@ func _shows_its_nodes(_reach: Rect2) -> bool:
 func _update_scenery() -> void:
 	pass
 
-## Whether anything of the event is shown: it is drawn at all (not `--skip events`), it is not
-## gone, and its own hold does not hide it. What a drawing node of its own (a slice, the scenery
-## behind one) is shown by.
+## Whether anything of the event is shown: it is drawn at all (not `--skip events`) and it is not
+## gone. What a drawing node of its own (a slice, the scenery behind one) is shown by.
 func _shows_anything() -> bool:
-	return not (_skip_draw or event.is_gone() or EventFootprints.hidden_by_its_hold(event))
+	return not (_skip_draw or event.is_gone())
 
 ## A picture that reaches past the event's footprint, such as a street fire's burning front.
 func _front_box() -> Rect2:

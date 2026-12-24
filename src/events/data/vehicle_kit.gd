@@ -5,25 +5,20 @@ extends RefCounted
 ## it. The pictures are modelled, 25 px to a metre beside her (`art/illustrated/event-vehicles/`, their long shadows in
 ## `art/illustrated/long-shadows/`; `docs/GRAPHICS.md`, "The vehicles at real size").
 ##
-## **Data, with no scene and no choice**: the pictures are named and never loaded. A row is drawn once the step of
-## golden-pelican's plan that brings its vehicle to real size takes it (`docs/todo/2026-12-14-golden-pelican/plan.md`,
-## section 8: I, J and K); until then its page is loaded by nothing and the game draws what its event's look draws.
+## **Data, with no scene and no choice**: the pictures are named and never loaded. A vehicle that stands is drawn from its
+## row where its event's body names it (`BodySpec.vehicles()`), its picture in a badge or a thought too
+## (`icon()`), and one that drives where its row says that the game draws it (`driving_as()`). The others wait for the step of golden-pelican's plan that brings them to real size
+## (`docs/todo/2026-12-14-golden-pelican/plan.md`, section 8: J and K); until then their pages are loaded by nothing and
+## the game draws what their event's look draws.
 ##
-## **A row holds what `ModelledVehicle` is made from, but for one value** (`name()`, `canvas_margins()`,
-## `ground_point_on_the_shadow()`), and both name a body, its wheels and its shadow by this class (`body_picture()`,
-## `wheels_picture()`, `shadow_picture()`). The one value is the box the vehicle is in her view by, which is a size.
+## **The police car is the one vehicle here that is not at real size yet**: its pictures are the ones the game has drawn it
+## from since it got a model, on the events' own page. Step J gives it the pictures and the page of its real size.
 ##
-## **`EventPictures.MODELLED_VEHICLES` is the other table of the same kind, and the two become one**: it holds the police
-## car alone, the vehicle drawn from a model. The step that installs the vehicles that drive (J of golden-pelican's plan)
-## moves the police car into this table as a row, `EventPictures.modelled_vehicle()` builds from the rows, and
-## `MODELLED_VEHICLES` goes.
-##
-## **No size of a vehicle is written here.** The plan asks for one table of the vehicles' sizes, `VehicleFootprint`
-## (golden-pelican's plan, section 4.1). The step that draws a vehicle works out the box it is in her view by from that
-## table: its length, and its height as the camera shows it.
+## **No size of the ground is written here**: `VehicleFootprint` is the one table of the vehicles' sizes.
 ##
 ## **Where a door is in a wall, when it opens and where whoever gets out stands is `VehicleDoor`'s**
-## (`VehicleDoor.of()`): a row only names the pictures of its door and where each lies on the vehicle's.
+## (`VehicleDoor.of()`), and the ground every vehicle covers is `VehicleFootprint`'s: a row only names
+## the pictures of its door and where each lies on the vehicle's.
 ##
 ## The pictures' own numbers lie beside them (`<name>_places.json`, and `long-shadows/shadows.json`), and the suite
 ## holds this table to them.
@@ -78,10 +73,13 @@ var _look := EventDef.Look.NONE
 var _page := &""
 var _ways: Array[String] = []
 var _drives := false
+var _is_drawn_driving := false
 var _ground_point_on_the_shadow := Vector2.ZERO
 var _canvas_margins: Dictionary = {}
 var _doors: Dictionary[String, Array] = {}
 var _people: Dictionary[String, Array] = {}
+## Each lamp of `VehicleLamps` it has a picture of, with the ways that show it.
+var _lamps: Dictionary[StringName, Array] = {}
 
 
 func _init(vehicle: String, look_of_it: EventDef.Look, page_of_it: StringName,
@@ -94,9 +92,49 @@ func _init(vehicle: String, look_of_it: EventDef.Look, page_of_it: StringName,
 	_ground_point_on_the_shadow = on_the_shadow
 
 
-## Every vehicle whose pictures stand in the game's pages at real size. The delivery row has three bodies, one of which
-## the game picks by where it parks, and the burnt-out cars are four wrecks of one row.
+## The row named `vehicle`, or null where the table has none.
+static func of(vehicle: StringName) -> VehicleKit:
+	return _by_name.get(vehicle)
+
+
+## The vehicle the game draws a car that drives and looks like `look` from, or null for a look that is drawn another way.
+static func driving_as(look_of_it: EventDef.Look) -> VehicleKit:
+	return _by_look_of_a_driving_one.get(look_of_it)
+
+
+## The vehicles the game draws as they stand from a look of theirs, the one that stands for it first; none for a look that
+## drives or is drawn another way. What stands beside a vehicle in pictures of its own is one of them.
+static func standing_as(look_of_it: EventDef.Look) -> Array[VehicleKit]:
+	return _every.filter(func(kit: VehicleKit) -> bool: return kit._look == look_of_it and not kit._drives)
+
+
+## Every vehicle rendered from a model. The delivery row has three bodies, one of which the game picks by where it parks,
+## and the burnt-out cars are four wrecks of one row.
 static func all() -> Array[VehicleKit]:
+	return _every
+
+
+static var _every: Array[VehicleKit] = _make_all()
+static var _by_name: Dictionary[StringName, VehicleKit] = _named()
+static var _by_look_of_a_driving_one: Dictionary[EventDef.Look, VehicleKit] = _that_drive()
+
+
+static func _named() -> Dictionary[StringName, VehicleKit]:
+	var found: Dictionary[StringName, VehicleKit] = {}
+	for kit in _every:
+		found[StringName(kit.name())] = kit
+	return found
+
+
+static func _that_drive() -> Dictionary[EventDef.Look, VehicleKit]:
+	var found: Dictionary[EventDef.Look, VehicleKit] = {}
+	for kit in _every:
+		if kit._is_drawn_driving:
+			found[kit.look()] = kit
+	return found
+
+
+static func _make_all() -> Array[VehicleKit]:
 	var delivery := EventDef.Look.DELIVERY_VAN
 	var wreck := EventDef.Look.BURNT_OUT_CAR
 	var unmarked := EventDef.Look.UNMARKED_VAN
@@ -104,6 +142,10 @@ static func all() -> Array[VehicleKit]:
 	var repair := EventDef.Look.REPAIR_VAN
 	var wrecks := &"vehicle_burnt_out_cars"
 	return [
+		# Its side's wheels touch the bottom row of its canvas and every other view ends two rows above its own, as the
+		# crowd's car's do (`CarLook.CANVAS_BOTTOM_MARGIN`).
+		VehicleKit.new("police_car", EventDef.Look.POLICE_CAR, &"events",
+				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(27.0, 24.0))._driving()._in_the_game()._with_a_police_cars_lamps(),
 		VehicleKit.new("unmarked_van", unmarked, &"vehicle_unmarked_van",
 				EIGHT_WAYS, _EIGHT_MARGINS, Vector2(95.0, 79.0))._driving() \
 				._with_sliding_doors(Vector2(27.0, 42.0), Vector2(61.0, 42.0), Vector2(4.0, 106.0)),
@@ -144,7 +186,7 @@ static func all() -> Array[VehicleKit]:
 	]
 
 
-## The vehicle's name, which its pictures are named by.
+## The vehicle's name, which its pictures are named by, and its ground in `VehicleFootprint.of()`.
 func name() -> String:
 	return _name
 
@@ -154,7 +196,7 @@ func look() -> EventDef.Look:
 	return _look
 
 
-## The atlas group that holds its pictures and its shadows.
+## The atlas group that holds its pictures and its shadows, the police car's shadows apart, which are on the shadows' own.
 func page() -> StringName:
 	return _page
 
@@ -167,6 +209,21 @@ func drives() -> bool:
 ## The ways it has pictures for, as words of `EIGHT_WAYS`.
 func headings() -> Array[String]:
 	return _ways
+
+
+## The picture that stands for it at any size, in a badge or a thought: its side.
+func icon() -> String:
+	return body("east" if "east" in _ways else "west")
+
+
+## Every picture it is drawn from while it stands, whoever works at it included.
+func standing_pictures() -> Array[String]:
+	var found: Array[String] = []
+	for way in _ways:
+		found.append(body(way))
+		for person in people(way):
+			found.append(person.picture())
+	return found
 
 
 ## The body of the vehicle named `vehicle` heading `way`, or the whole of one that only stands.
@@ -229,8 +286,40 @@ func people(way: String) -> Array[Overlay]:
 	return found
 
 
+## The lamps it has pictures of, by their names in `VehicleLamps`.
+func lamps() -> Array[StringName]:
+	return _lamps.keys()
+
+
+## Whether the lamp `named` is seen on it heading `way`.
+func shows_lamp(way: String, named: StringName) -> bool:
+	return _lamps.has(named) and way in _lamps[named]
+
+
+## The lamp `named` while it shines, with the light round it, to be laid over `body()` on the same foot: its canvas is
+## higher and wider than the body's, by the same on both sides.
+func lamp(way: String, named: StringName) -> String:
+	return "%s_%s" % [body(way), named]
+
+
+## The bar on its roof is seen from everywhere, the two lamps in its grille from in front.
+func _with_a_police_cars_lamps() -> VehicleKit:
+	for named: StringName in [&"bar_1_blue", &"bar_1_white", &"bar_2_red", &"bar_2_white", &"bar_3_red", &"bar_4_red",
+			&"bar_4_white", &"bar_5_blue", &"bar_5_white"]:
+		_lamps[named] = EIGHT_WAYS
+	for named: StringName in [&"grille_left", &"grille_right"]:
+		_lamps[named] = ["south-east", "south", "south-west"]
+	return self
+
+
 func _driving() -> VehicleKit:
 	_drives = true
+	return self
+
+
+## The game draws it driving (`driving_as()`): a car that drives and has not this is drawn from its look's old pictures.
+func _in_the_game() -> VehicleKit:
+	_is_drawn_driving = true
 	return self
 
 

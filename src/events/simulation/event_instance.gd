@@ -174,7 +174,8 @@ var _excitement := EventExcitement.new(self)
 func drawn_box() -> Rect2:
 	if not _drawn_box_known:
 		_drawn_box_known = true
-		_drawn_box = EventFootprints.drawn_box_of(_def, _body.runs_vertically())
+		_drawn_box = EventFootprints.parked_box_of(stance()) if _def.body().is_a_vehicle() \
+				else EventFootprints.drawn_box_of(_def, _body.runs_vertically())
 	return _drawn_box
 
 var _drawn_box := Rect2()
@@ -458,6 +459,21 @@ func _ready() -> void:
 func body_position() -> Vector2:
 	var post := _composed.barrier_post()
 	return post.body_position() if post else global_position
+
+## The box round the ground its body keeps her off: a parked vehicle's own rectangle (`BodyStance.parked_ground()`), and
+## `solid_reach()` each way from where its body stands for every other.
+func solid_box() -> Rect2:
+	if _def.body().is_a_vehicle():
+		return stance().parked_ground()
+	return Rect2(body_position(), Vector2.ZERO).grow(solid_reach())
+
+## Whether its body reaches within `reach` of `at`: the rectangle of a parked vehicle, and the circle of `solid_reach()`
+## round where its body stands for every other.
+func is_solid_within(at: Vector2, reach: float) -> bool:
+	if _def.body().is_a_vehicle():
+		var ground := stance().parked_ground()
+		return at.distance_to(at.clamp(ground.position, ground.end)) <= reach
+	return at.distance_to(body_position()) <= solid_reach() + reach
 
 ## **Whether a waiting charger would raise his warning in her view**: the whole of his warning
 ## picture (`warning_rect()`) in sight this frame (`VisibleView.sees_all()` on `WhereSheIs.view()`;
@@ -899,15 +915,14 @@ func is_chatting() -> bool:
 
 ## Whether the guard this instance draws is inside with her for its own hold right now — he is the
 ## one taking her in, so he is not also standing in the street, see
-## `Stroller.hide_for_inspection()`. `HoldSpec.detains_again()` is the flag only `checkpoint_hut` and
-## `checkpoint_post` carry (the boom, `checkpoint_gate`, blocks rather than inspects), so
-## `chatting_mother`, which holds her by the same mechanism without it, keeps her ordinary
+## `Stroller.hide_for_inspection()`. `HoldSpec.detains_again()` is the flag only `checkpoint_hut` carries
+## (the boom, `checkpoint_gate`, blocks rather than inspects), so `chatting_mother`, which holds her by the same mechanism without it, keeps her ordinary
 ## talking posture for the whole of her own conversation instead.
 func is_its_guard_inside() -> bool:
 	return _def.detains_again() and is_chatting()
 
 ## Whether this is a district door's body that takes her in for an inspection and lets her out on
-## its far side, so she may walk through it: a checkpoint hut or post (`HoldSpec.detains_again()`).
+## its far side, so she may walk through it: a checkpoint hut (`HoldSpec.detains_again()`).
 func inspects_her() -> bool:
 	return _def.detains_again()
 
@@ -937,7 +952,7 @@ var _charge: ChargeRecord
 ## **A checkpoint hut's guard raising his hand**: true while a crossing of this hut's door is
 ## warning her and this hut is the one whose guard warns her
 ## (`CheckpointController._hut_that_warns()`: across the road from her, or the nearer where that
-## hand would be hidden from her), or this alley post's
+## hand would be hidden from her)
 ## (`CheckpointController.warn_at_the_doors()`, which sets it every frame, through
 ## `raise_its_guards_hand()`); once the crossing's warning has run with her still across, this hut's
 ## guard comes out and charges at once (`PursuitSpec.Start.CHARGES_AT_ONCE`). Drawn with
@@ -979,9 +994,8 @@ func report_the_charge_cut_short() -> void:
 		_charge.cut_short()
 
 ## Sends `EventBus.pursuit_warned` once for this instance: its warning has gone up. Never for one
-## that charges at once (the checkpoint guard): his warning was the hut's or the post's guard's
-## raised hand, counted where it went up (`CheckpointController`), so a crossing counts one warning
-## at an alley's door as at a boom.
+## that charges at once (the checkpoint guard): his warning was the hut guard's
+## raised hand, counted where it went up (`CheckpointController`), so a crossing counts one warning.
 func _report_the_warning() -> void:
 	if counts_a_charge() and not _def.starts_by(PursuitSpec.Start.CHARGES_AT_ONCE):
 		_charge.warn()
@@ -1059,10 +1073,13 @@ func lets_men_out() -> bool:
 ## is beside the body's flank, clear of it by his own reach (`row`'s body), and `OFFICER_SPACING`
 ## apart along its length from the next man's. `EventsAhead.let_the_officers_out()` puts him at
 ## the first his ground allows; `_would_stand_in_her_view()` asks every one, so the vehicle stops
-## only where each of them is in her view.
+## only where each of them is in her view. **A parked vehicle is solid, so none of its places is its own**
+## (`_places_round_its_body()`).
 func where_its_officer_may_get_out(row: EventDef, i: int, count: int) -> PackedVector2Array:
-	var along := (float(i) - float(count - 1) * 0.5) * OFFICER_SPACING
 	var his_reach := row.ground_shape().reach() if row.ground_shape() else 0.0
+	if _def.body().is_a_vehicle():
+		return _places_round_its_body(his_reach, i, count)
+	var along := (float(i) - float(count - 1) * 0.5) * OFFICER_SPACING
 	return PackedVector2Array([_door_at(his_reach, 1.0, along), _door_at(his_reach, -1.0, along),
 			global_position])
 
@@ -1070,15 +1087,43 @@ func where_its_officer_may_get_out(row: EventDef, i: int, count: int) -> PackedV
 ## a body and a half of a man apart, so neither stands in the other.
 const OFFICER_SPACING := 28.0
 
+## **Where the `i`th of `count` men gets out of a parked vehicle, in the order they are tried**, each place with his feet
+## clear of the ground it keeps her off (`solid_box()`): across the screen through its sliding door on her side, then on
+## the other, then behind it and before it; on a street running up through the two doors at its back, then on her side of
+## it, on the other, and before it. Which door it is and how two stand before it is `VehicleDoor`'s.
+func _places_round_its_body(his_reach: float, i: int, count: int) -> PackedVector2Array:
+	var door := VehicleDoor.of(_def.look().picture(), _heading)
+	var before_the_door := door.stands_at(his_reach, i, count)
+	var aside := (float(i) - float(count - 1) * 0.5) * OFFICER_SPACING
+	var clear := his_reach + VehicleDoor.CLEAR + door.stands_proud()
+	var her_side := _side_she_is_on()
+	if absf(_heading.y) > absf(_heading.x):
+		return PackedVector2Array([_outside_its_body(-_heading, clear) + her_side * before_the_door.y,
+				_outside_its_body(her_side, clear) + _heading * aside,
+				_outside_its_body(-her_side, clear) + _heading * aside,
+				_outside_its_body(_heading, clear) + her_side * aside])
+	return PackedVector2Array([_outside_its_body(her_side, clear) + _heading * before_the_door.x,
+			_outside_its_body(-her_side, clear) + _heading * before_the_door.x,
+			_outside_its_body(-_heading, clear) + her_side * aside,
+			_outside_its_body(_heading, clear) + her_side * aside])
+
+## The point `clear` px past the edge of its solid ground from its middle along `way`, one of the screen's four ways.
+func _outside_its_body(way: Vector2, clear: float) -> Vector2:
+	var ground := solid_box()
+	var to_the_edge := ground.end - global_position if way.x + way.y > 0.0 else global_position - ground.position
+	return global_position + way * (absf(way.x) * to_the_edge.x + absf(way.y) * to_the_edge.y + clear)
+
+## Straight out of the vehicle's flank toward her, or out of either with nobody to look for.
+func _side_she_is_on() -> Vector2:
+	var across := _heading.orthogonal()
+	var her := _where.at()
+	return -across if her != Vector2.INF and (her - global_position).dot(across) < 0.0 else across
+
 ## Where a man whose body reaches `his_reach` round his feet gets out beside the body's flank,
 ## `along` px from its middle along its length — `side` 1 for her side, -1 for the other.
 func _door_at(his_reach: float, side: float, along: float) -> Vector2:
-	var across := _heading.orthogonal()
-	var her := _where.at()
-	if her != Vector2.INF and (her - global_position).dot(across) < 0.0:
-		across = -across
 	var reach := _def.ground_shape().rounding_radius() + his_reach + 1.0
-	return global_position + across * side * reach + _heading * along
+	return global_position + _side_she_is_on() * side * reach + _heading * along
 
 # ------------------------------------------------------------------- the stop ---
 
@@ -1227,9 +1272,9 @@ func caret_velocity() -> Vector2:
 
 ## Which way this instance was sited facing (`setup()`'s own `face`), unmoved for anything
 ## stationary that never turns. A door body's own facing is the street's along-axis rather than
-## the direction it is drawn — `RegionPlanner` sites every `checkpoint_hut`/`checkpoint_gate`/
-## `checkpoint_post` at a crossing facing the same way — so `EventManager`'s detention teleport can
-## read this back as which side of the crossing she is on, whichever of the three bodies actually
+## the direction it is drawn — `RegionPlanner` sites every `checkpoint_hut`/`checkpoint_gate`
+## at a crossing facing the same way — so `EventManager`'s detention teleport can
+## read this back as which side of the crossing she is on, whichever of the door's bodies actually
 ## detained her.
 func facing_now() -> Vector2:
 	return _heading
@@ -2111,10 +2156,6 @@ func spread_at(offset: float) -> Vector2:
 func runs_vertically() -> bool:
 	return _body.runs_vertically()
 
-## Whether a stationary vehicle shows its side rather than its end (`EventBody.stands_side_on()`).
-func stands_side_on() -> bool:
-	return _body.stands_side_on()
-
 ## The stride's phase, in radians of `GAIT_RATE` per pixel walked (`_advance_gait()`).
 func gait_phase() -> float:
 	return _gait_phase
@@ -2674,7 +2715,7 @@ func has_given_up() -> bool:
 	return _gave_up
 
 ## Whether it holds her when she comes to it (`EventDef.detains_her()`): a chatting mother's
-## conversation, a door's hut or post.
+## conversation, a door's hut.
 func detains_her() -> bool:
 	return _def.detains_her()
 
@@ -2687,7 +2728,7 @@ func detain_distance() -> float:
 func detains_for() -> float:
 	return _def.detains_for()
 
-## Whether it is a door's hut or post, armed again once she has been let out and has walked away
+## Whether it is a door's hut, armed again once she has been let out and has walked away
 ## (`EventDef.detains_again()`).
 func detains_again() -> bool:
 	return _def.detains_again()
@@ -2737,13 +2778,11 @@ func raise_its_guards_hand(on: bool) -> void:
 func is_its_guard_warning() -> bool:
 	return _guard_warns_her
 
-## **Where its guard stands**, in world px: a checkpoint hut's beside the hut on the pavement
-## (`EventFootprints.hut_guard_beside()`, where `CheckpointLook` draws him), anyone else's, an alley
-## post's, on its own place. Where the hand he raises at her stands
+## **Where a checkpoint hut's guard stands**, in world px: beside the hut on the pavement
+## (`EventFootprints.hut_guard_beside()`, where `CheckpointLook` draws him). Where the hand he raises
+## at her stands
 ## (`CheckpointController`, which raises only a hand she can see all of).
 func its_guards_feet() -> Vector2:
-	if _def.picture() != EventDef.Look.CHECKPOINT_HUT:
-		return global_position
 	return global_position + EventFootprints.hut_guard_beside(
 			EventFootprints.hut_doorway(_map, global_position))
 

@@ -71,7 +71,6 @@ func run(t: TestRunner) -> void:
 	_test_scheduler_respects_placement_and_one_of_a_row_per_unit(t)
 	_test_the_dawn_draws_no_unit(t)
 	_test_one_shots_fire_once_per_run(t)
-	_test_alley_robbery_never_lands_on_a_required_alley(t)
 	_test_the_mouse_crosses_the_alleys_own_short_axis(t)
 	_test_the_mouse_waits_until_she_is_near(t)
 	_test_one_park_stays_usable(t)
@@ -271,37 +270,6 @@ func _test_one_shots_fire_once_per_run(t: TestRunner) -> void:
 				seen[plan.row_id()] = day
 				one_shots_seen += 1
 	t.check(one_shots_seen > 0, "some run had a one-shot to check (%d)" % one_shots_seen)
-
-## **No robber stands in an alley she has to walk down.** *(2026-09-03: "alley robber should not
-## happen on required alleys".)* `EventDef.stands_only_in_alleys()` excludes `alley_robbery`
-## from any `ALLEY` tile the day's corridor runs through — `corridor.depth(tile) == 0` — because its
-## own design note is that "a robbery has no telegraph you could see coming, and it never did": a
-## risk with no warning is only fair on ground she chose to enter. See `docs/DECISIONS.md`, "and no
-## robber stands in an alley she has to walk down."
-##
-## Walked over the **planned** placements and every day the row is eligible on (`first_day` 8
-## onward), the same reason the corner test is over placements rather than the pool directly: a
-## clean pool and a roll that still lands on a stale entry are two different bugs.
-##
-## **One seed.** Each day here costs a `RouteTree` as well as a `build_day`, and what a second city
-## adds is more draws from one refusal rather than a layout the refusal could be wrong about — the
-## corridor a candidate is tested against is grown afresh for every one of the seven days either
-## way, so the sample is already seven different corridors.
-func _test_alley_robbery_never_lands_on_a_required_alley(t: TestRunner) -> void:
-	var checked := 0
-	for run_seed: int in [4242]:
-		var map := _map()
-		for day in range(8, 15):
-			var corridor := Corridor.of(RouteTree.for_day(map, day, null))
-			for plan in _planned(day):
-				if plan.row_id() != "alley_robbery" or not plan.is_placed():
-					continue
-				checked += 1
-				var tile := map.world_to_tile(plan.placed_at())
-				t.check(corridor.depth(tile) != 0,
-						"seed %d day %d: 'alley_robbery' at tile %s is not on the day's corridor"
-						% [run_seed, day, tile])
-	t.check(checked > 0, "some run placed alley_robbery to check (%d)" % checked)
 
 ## Not the ordinary placement check — `_test_scheduler_respects_placement_and_one_of_a_row_per_unit` already holds
 ## `alley_mouse` to landing on an `ALLEY` tile, the same as every other `MAP` row. What nothing else
@@ -971,7 +939,7 @@ func _test_a_scar_cutting_the_clean_calm_area_off_is_not_stood(t: TestRunner) ->
 			"with every body the day stands, the clean calm area is still reached from home")
 	map.close_streets([])
 
-## **A body that spans the road blocks the way with its own shape** (`EventScheduler.discs_of()`), as long as its road is
+## **A body that spans the road blocks the way with its own shape** (`EventScheduler.ground_of()`), as long as its road is
 ## wide and as deep along the street as its rounding: the road's barrier of a region's wall
 ## (`SealPlanner.place_hard_on()`) on the player's street running up, whose road is 128 px, shuts the ground half its
 ## road across from its middle and 32 px along, and not 40 px along, where a disc of its 64 px reach would; so does the
@@ -989,13 +957,10 @@ func _test_a_body_spanning_the_road_blocks_with_its_own_shape(t: TestRunner) -> 
 		if barrier == null:
 			continue
 		var at := barrier.body_at()
-		var discs := EventScheduler.discs_of(map, barrier, at, barrier.blocking_radius())
+		var ground := EventScheduler.ground_of(map, barrier, at, barrier.blocking_radius())
 		var road := lattice.up().road_px()
 		var covered := func(point: Vector2) -> bool:
-			for disc in discs:
-				if point.distance_to(Vector2(disc.x, disc.y)) <= disc.z:
-					return true
-			return false
+			return ground.is_within(point, 0.0)
 		var name := "on a road of %d px" % road
 		t.check(covered.call(at + Vector2(road * 0.5 - 1.0, 0.0)) and covered.call(at - Vector2(road * 0.5 - 1.0, 0.0)),
 				"%s it shuts the road curb to curb" % name)
@@ -1004,7 +969,7 @@ func _test_a_body_spanning_the_road_blocks_with_its_own_shape(t: TestRunner) -> 
 				"%s and not 40 px along it" % name)
 		if lattice == Lattices.square_tiles():
 			var one: Array[Vector3] = [Vector3(at.x, at.y, 32.0)]
-			t.check(discs == one, "on square tiles' road it is the one disc of its reach (%s)" % [discs])
+			t.check(ground.as_discs() == one, "on square tiles' road it is the one disc of its reach (%s)" % [ground.as_discs()])
 
 # ------------------------------------------------------- a spoiler beside a route ---
 
@@ -1079,9 +1044,7 @@ func _test_a_spoiler_on_a_route_stands_beside_it(t: TestRunner) -> void:
 	for plan in events.placements():
 		if not plan.obstructs():
 			continue
-		var covered := {}
-		EventScheduler.block_a_disc(map, covered, plan.placed_at(), plan.blocking_radius())
-		for tile: Vector2i in covered:
+		for tile in plan.shut_ground().tiles_within(map.grid()):
 			if route.carries_a_route(tile):
 				on_the_route += 1
 	t.check(on_the_route == 0, "no body the day places covers a route tile (%d)" % on_the_route)

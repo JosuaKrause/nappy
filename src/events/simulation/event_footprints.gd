@@ -1,9 +1,9 @@
 class_name EventFootprints
 extends RefCounted
 ## **Where a row's pictures and body stand, measured off the pictures themselves**: the box its
-## picture fills, everything it can put on the screen, its solid footprint, the posted roadblock guard's feet and his warning picture, and whether a row's own
-## hold hides it. Static and stateless, so the spawner and the scheduler ask it of
-## a row before any instance exists, and an instance asks it of its own row with the street it stands
+## picture fills, everything it can put on the screen, its solid footprint, the posted roadblock
+## guard's feet and his warning picture. Static and stateless, so the spawner and the scheduler ask
+## it of a row before any instance exists, and an instance asks it of its own row with the street it stands
 ## on (`EventInstance.drawn_box()`). Where a body stands and which way it lies is `BodyStance`'s.
 ##
 ## Everything here reads the row's data and `EventPictures`' measurements; nothing reads a look or an
@@ -17,10 +17,20 @@ const _GUARD_POST_CLEARANCE := 2.0
 ## instance exists, and without the run a spread covers, which only an instance's own street decides.
 ## Empty for a row that draws nothing of its own in the world (`LookSpec.is_drawn_in_the_world()`:
 ## no picture, or the explosion's, drawn only in its badge). A vehicle rendered from a model says how
-## big it is taken to be (`ModelledVehicle.standing_size()`), whatever canvas it is drawn on.
+## big it is taken to be (`ModelledVehicle.standing_size()`), whatever canvas it is drawn on, and a parked one is the
+## longest and highest it may be as its ground's table has it (`VehicleFootprint.seen_from_the_side()`), until it
+## stands on a street (`parked_box_of()`).
 static func box_of(row: EventDef) -> Rect2:
 	if not row.look().is_drawn_in_the_world():
 		return Rect2()
+	if not row.body().vehicles().is_empty():
+		var size := Vector2.ZERO
+		for vehicle in row.body().vehicles():
+			size = size.max(VehicleFootprint.seen_from_the_side(vehicle))
+		# Of one with its back in a house the street shows what stands on the sidewalk.
+		if row.sidewalk_lane() == EventDef.Pavement.AGAINST_THE_BUILDING:
+			size.x = minf(size.x, row.lattice().streets(true).sidewalk_px())
+		return _standing_box(row.picture(), size)
 	var modelled := EventPictures.modelled_vehicle(row.picture())
 	if modelled != null:
 		return _standing_box(row.picture(), modelled.standing_size())
@@ -63,6 +73,16 @@ static func drawn_box_of(row: EventDef, spread_vertical: bool) -> Rect2:
 		box = box.merge(EventPictures.held_passer_by_box(row.pursuit().take().contact()))
 	return box
 
+## **The box a parked vehicle's picture fills where it stands**, round its middle as the origin (`stance`): the ground it
+## covers on its street and its roof over that, so on a street running up it is as narrow as the vehicle is wide and
+## reaches from its near end to the roof of its far one. Its canvas's margins, its mirrors among them, are a few px more.
+static func parked_box_of(stance: BodyStance) -> Rect2:
+	var high := 0.0
+	for vehicle in stance.row().body().vehicles():
+		high = maxf(high, VehicleFootprint.of(vehicle).high_as_seen())
+	var ground := stance.footprint()
+	return Rect2(ground.position - stance.center(), ground.size).grow_side(SIDE_TOP, high)
+
 ## **Everything a row can put on the screen**, standing on its feet at the origin, whichever way it
 ## faces: the union of every picture its look can draw (`EventPictures.family_sources()` — a cyclist
 ## coming down the screen draws its front view, not the side view its badge shows) wherever it can
@@ -99,7 +119,7 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 		var his := wherever_he_stands(row, figure.box())
 		box = his if not any else box.merge(his)
 		any = true
-	for picture in EventPictures.family_sources(row.picture()):
+	for picture in _pictures_of(row):
 		var size := EventPictures.native_size(picture)
 		if size.x <= 0.0 or size.y <= 0.0:
 			continue
@@ -110,7 +130,7 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 		return box_of(row)
 	box = _with_the_drop(row, box)
 	if row.look().casts_a_shadow() and row.ground_shape() != null:
-		var r := row.obstructs_within() if row.has_a_body() else row.ground_shape().rounding_radius()
+		var r := row.body().half_along_its_street(false) if row.has_a_body() else row.ground_shape().rounding_radius()
 		box = box.merge(Rect2(-r, -r, r * 2.0, r * 2.0))
 	var trail := row.look().trails_behind()
 	if trail > 0.0 and EventPictures.trails_along_its_heading(row.picture()):
@@ -147,6 +167,17 @@ static func wherever_he_stands(row: EventDef, box: Rect2) -> Rect2:
 
 static func _moved(box: Rect2, by: Vector2) -> Rect2:
 	return Rect2(box.position + by, box.size)
+
+## Every picture `row` can be drawn in: its look's family, or for a vehicle that stands those of the vehicles it may be.
+static func _pictures_of(row: EventDef) -> Array[String]:
+	if row.body().vehicles().is_empty():
+		return EventPictures.family_sources(row.picture())
+	var found: Array[String] = []
+	for vehicle in row.body().vehicles():
+		var kit := VehicleKit.of(vehicle)
+		for way in kit.headings():
+			found.append(kit.body(way))
+	return found
 
 ## The furthest below its own node a row's picture is ever drawn: a car's body reach, pointed
 ## straight down the screen, and its look's largest canvas margin (`EventLook.body_anchor()`); zero
@@ -280,19 +311,3 @@ static func hut_guard_beside(doorway: Vector2i) -> Vector2:
 
 ## How far from a checkpoint hut's own place its guard stands (`hut_guard_beside()`), in px.
 const HUT_GUARD_BESIDE := 22.0
-
-# ------------------------------------------------------------------- the hold ---
-
-## Whether a checkpoint's own hold suppresses *every* drawing of `event`, halo included.
-##
-## **True only where the guard is the whole of what this row draws**
-## (`LookSpec.vanishes_into_its_hold()`): `checkpoint_post` is one man at an alley mouth and nothing
-## else, so when he goes in there is nothing left to draw. A hut is a building and a gate is a boom
-## across a road, and a structure that blinks out while she is inside it reads as the door having
-## been removed rather than as her having gone through it (PLAYTEST-57).
-##
-## Read by `EventLook.draw()`, by `EventLook.draw_body()` (the halo's own re-draw entry point — see
-## that function's doc for why the halo needs its own guard rather than inheriting
-## `EventLook.draw()`'s), and by a test, so the three can never drift apart from each other.
-static func hidden_by_its_hold(event: EventInstance) -> bool:
-	return event.row().look().vanishes_into_its_hold() and event.is_its_guard_inside()

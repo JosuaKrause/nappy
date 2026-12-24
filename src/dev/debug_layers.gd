@@ -447,7 +447,7 @@ func _pram_position() -> Vector2:
 ## hers, the pram's, every building, a road closure's and the map
 ## boundary's own barrier bodies, and every solid event's obstruction — plus a moving car's strike
 ## box, drawn in the field layer's own lethal colour because it is not a body
-## (`CarStrategy._shadow_shape()`'s own doc: "no body for a car") but is exactly what
+## (`CarStrategy.ground_shape()`'s own doc: "no body for a car") but is exactly what
 ## `will_be_lethal()` tests against. **Walkers and cars have no body; nothing is invented for
 ## them.**
 func _draw_bodies() -> void:
@@ -458,9 +458,10 @@ func _draw_bodies() -> void:
 	for agent in _strike_box_agents():
 		# The front half only: from the car's centre forward, the same box `Crowd._strike()` tests.
 		var forward := agent.heading()
-		var half := Tuning.CAR_STRIKE_HALF_LENGTH * 0.5
+		var body := VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_extents(forward)
+		var half := body.x * 0.5
 		_draw_closed_polyline(_rect_corners(agent.global_position + forward * half, forward,
-				Vector2(half, Tuning.CAR_STRIKE_HALF_WIDTH)), FIELD_LETHAL)
+				Vector2(half, body.y)), FIELD_LETHAL)
 
 func _strike_box_agents() -> Array[CrowdAgent]:
 	var found: Array[CrowdAgent] = []

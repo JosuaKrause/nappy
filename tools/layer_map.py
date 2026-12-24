@@ -102,6 +102,7 @@ FILES: dict[str, str] = {
     "src/sprites.gd": "world",
     "src/ground_rule.gd": "data",
     "src/unshortened_ground.gd": "data",
+    "src/vehicle_footprint.gd": "data",
     "src/vehicle_touch.gd": "data",
     "src/web_display.gd": "view",
     # autoload: the balance numbers are data, the signals are the model, and so is what a sitting
@@ -242,6 +243,10 @@ STATIC_CACHES: dict[str, str] = {
     "WalkerFigure._trims": "picture names made from constants, never written",
     "WalkerFigure._shadows": "picture names made from constants, never written",
     "ResistanceSteps._all": "the calendar, built once from constants",
+    "VehicleFootprint._made": "the footprints of a table of constants, each made once and never written",
+    "VehicleKit._every": "the vehicles rendered from a model, a table of constants, each made once and never written",
+    "VehicleKit._by_name": "the same rows by name",
+    "VehicleKit._by_look_of_a_driving_one": "the same rows by the look of an event that drives",
     "EntityHalo._shared_material": "one shader material every halo shares",
     "LampShine._laid": "one material every lit lamp's glass shares",
     "LampShine._added": "one material every lit lamp's light on the ground shares",

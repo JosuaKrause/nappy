@@ -77,8 +77,9 @@ func _test_the_task_van_stands_off_a_lamps_foot(t: TestRunner) -> void:
 	for tile in _least_map.tiles_of_type(GameEnums.TileType.SIDEWALK):
 		if _van_stands_over_a_foot_on(van, tile):
 			over_a_foot.append(tile)
-		elif clear.size() < CLEAR_TILES_AMONG_THEM and not over_a_foot.is_empty() \
-				and (tile - over_a_foot[0]).length() < 6.0:
+		elif clear.size() < CLEAR_TILES_AMONG_THEM \
+				and over_a_foot.any(func(other: Vector2i) -> bool: return (tile - other).length() < 6.0) \
+				and not _van_stands_over_a_pit_on(van, tile):
 			clear.append(tile)
 	t.check(over_a_foot.size() > 3 * CLEAR_TILES_AMONG_THEM,
 			"the city has sidewalk tiles a van would stand over a lamp's foot on (%d)" % over_a_foot.size())
@@ -115,6 +116,14 @@ func _van_stands_over_a_foot_on(row: EventDef, tile: Vector2i) -> bool:
 	var at := _least_map.tile_to_world(tile)
 	var stance := BodyStance.of(_least_map, row, at, PlanBuilder.unplanned_heading(_least_map, row, at))
 	return _least_map.fixtures().has_a_foot_under(stance.pieces())
+
+## Whether the parked vehicle `row`, stood on `tile` the same way, lies over a street tree's pit: the
+## other ground the director refuses a vehicle, several tiles long, so a tile beside a pit is no
+## clear one.
+func _van_stands_over_a_pit_on(row: EventDef, tile: Vector2i) -> bool:
+	var at := _least_map.tile_to_world(tile)
+	var stance := BodyStance.of(_least_map, row, at, PlanBuilder.unplanned_heading(_least_map, row, at))
+	return _least_map.fixtures().has_a_pit_under(stance.parked_ground())
 
 func _test_the_burnt_shell_task_rides_the_recorded_scar(t: TestRunner) -> void:
 	_build_city_in_a_new_run(t, BURNT_DOOR_CITY_SEED)

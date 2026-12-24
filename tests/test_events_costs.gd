@@ -48,7 +48,7 @@ const _SCENERY := ["burnt_shell", "poster_crew", "poster_crew_square"]
 ## driven by a test rather than by what the row is.)* The exemption is not a hole because the
 ## check below replaces it: a row that is excused from costing something to walk past has to
 ## actually cost something to walk **into**.
-const _PRICED_BY_THEIR_CAPTURE := ["chatting_mother", "checkpoint_hut", "checkpoint_post"]
+const _PRICED_BY_THEIR_CAPTURE := ["chatting_mother", "checkpoint_hut"]
 
 ## **Running is wrong against everything you route around, and right against the thing that
 ## follows.** Two halves of one rule, and playtest 07 is where the second half arrived: *"the run
@@ -209,7 +209,8 @@ func _test_the_pavement_can_be_blocked_from_day_one(t: TestRunner) -> void:
 	# Sidewalk is two tiles; an obstruction wider than that would seal the pavement outright
 	# rather than making it the wrong side of the street.
 	for def in blockers:
-		t.check(def.obstructs_within() * 2.0 < Lattices.game().sidewalk() * Tuning.TILE_SIZE * 2.0,
+		var across := maxf(def.body().half_across_its_street(true), def.body().half_across_its_street(false))
+		t.check(across * 2.0 < Lattices.game().sidewalk() * Tuning.TILE_SIZE * 2.0,
 				"'%s' takes the pavement without sealing the street" % def.id())
 		t.check(not def.moves(),
 				"'%s' does not walk toward her: a moving wall on a two-tile pavement pins"

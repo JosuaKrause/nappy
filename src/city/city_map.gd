@@ -965,26 +965,17 @@ func is_main_road(vertical: bool, corridor: int) -> bool:
 func is_main_road_segment(segment: StreetNetwork.Segment) -> bool:
 	return segment != null and is_main_road(not segment.horizontal, segment.a.x)
 
-## **Whether a disc of ground of `radius` round `at` covers a tile of the main road's carriageway or
-## crossing paint**, the tiles a body's disc paints (`EventScheduler.block_a_disc()`: a tile whose
-## centre lies within the radius). The one answer the main road's keepers ask: `MainRoadOpenRule`
-## for a placed row and the seal planner for the site of a seal. False for a city with no main road.
-func main_road_covered_by(at: Vector2, radius: float) -> bool:
-	if _main_road < 0 or radius <= 0.0:
+## **Whether any of `tiles` is a tile of the main road's carriageway or crossing paint**, asked of the tiles a body shuts
+## (`ShutGround.tiles_within()`). The one answer the main road's keepers ask: `MainRoadOpenRule` for a placed row and the
+## seal planner for the site of a seal. False for a city with no main road.
+func main_road_has_any_of(tiles: Array[Vector2i]) -> bool:
+	if _main_road < 0:
 		return false
 	var spine := _lattice.up()
 	var left := spine.start_of(_main_road)
-	var reach := grid().most_tiles_in(radius)
-	var centre := world_to_tile(at)
-	for dx in range(-reach, reach + 1):
-		var x := centre.x + dx
-		if x < left or x >= left + spine.width():
-			continue
-		for dy in range(-reach, reach + 1):
-			var tile := Vector2i(x, centre.y + dy)
-			if tile_to_world(tile).distance_to(at) <= radius \
-					and (is_carriageway(tile) or is_crossing(tile)):
-				return true
+	for tile in tiles:
+		if tile.x >= left and tile.x < left + spine.width() and (is_carriageway(tile) or is_crossing(tile)):
+			return true
 	return false
 
 ## What kind of street a stretch of corridor is: the axis, the corridor index, and how far along
@@ -1509,6 +1500,13 @@ func alley_at(tile: Vector2i) -> Rect2i:
 		if rect.has_point(tile):
 			return rect
 	return Rect2i()
+
+## Whether `tile` is walkable ground of a through-alley: an alley from one street to another
+## (`alley_at()`), not a courtyard's archway, which is paved as an alley too, nor an alley a later
+## pass of the generation built over. The ground no route the game plans for her goes through
+## (`RouteTree`, `FinalePlanner`).
+func is_in_a_through_alley(tile: Vector2i) -> bool:
+	return tile_at(tile) == GameEnums.TileType.ALLEY and alley_at(tile).has_area()
 
 ## The `_building_rects` entry holding `tile`, or an empty rect.
 ##

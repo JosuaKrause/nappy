@@ -46,7 +46,6 @@ func run(t: TestRunner) -> void:
 	_test_a_closing_roadblock_covers_all_of_its_street(t)
 	_test_a_body_that_spans_its_street_is_as_long_as_the_street_it_stands_on_is_wide(t)
 	_test_nothing_that_spans_a_street_reaches_past_its_frontages(t)
-	_test_stationary_vehicles_have_a_side_and_an_end_picture(t)
 	_test_a_wide_scene_faces_its_street(t)
 	_test_a_crash_is_two_cars_solid_inside_the_street_it_closes(t)
 	_test_every_other_row_is_one_body(t)
@@ -327,7 +326,7 @@ func _test_a_protest_stays_something_she_can_be_routed_through(t: TestRunner) ->
 ## toll, the field is what a door costs and the detention is the decoration — which is the
 ## arrangement the player met coming out of a gate into three roadblocks and a patrol.
 ##
-## The three detainers are already exempt from "nothing is cheaper to walk through than around" for
+## The two detainers are already exempt from "nothing is cheaper to walk through than around" for
 ## exactly this reason, `_PRICED_BY_THEIR_CAPTURE`; this is the same sentence said about the
 ## strongest thing standing at the same place, which is the one that actually bills her.
 func _test_one_barrier_costs_less_than_the_hold_it_stands_at(t: TestRunner) -> void:
@@ -875,49 +874,6 @@ func _solid_across(shape: GroundShape, stands: Vector2, axis: Vector2, placed: V
 	var spine := Vector2(local.dot(axis), local.dot(axis.orthogonal()))
 	return shape.distance_to_spine(spine) <= shape.rounding_radius()
 
-## Stationary vehicles have a side picture and an end picture of their own, and a vehicle drawn in
-## several pictures of the same thing (the repair van's three crews, every picture its look draws along
-## a street, `LookSpec.variant_at()`) has both for each, none shared with another. Side art fits the circular body's diameter, while end
-## art keeps the narrower projection instead of stretching into a square. Which of the two a vehicle
-## shows on its street is `tests/test_body_stance.gd`'s, and which crew a repair van is drawn as
-## is `tests/test_event_views.gd`'s.
-func _test_stationary_vehicles_have_a_side_and_an_end_picture(t: TestRunner) -> void:
-	for id: String in ["moving_van", "burnt_out_car", "repair_van"]:
-		var def := Shipped.rows().by_id(id)
-		var drawn: Array[String] = []
-		var crews := _pictures_drawn(def.look())
-		t.check(crews.size() == (3 if id == "repair_van" else 1),
-				"'%s' is drawn in its pictures %s along a street" % [def.id(), crews])
-		for variant in crews:
-			var side := EventPictures.stationary_vehicle_texture(def.picture(), true, variant)
-			var end := EventPictures.stationary_vehicle_texture(def.picture(), false, variant)
-			var side_extent := EventPictures.stationary_vehicle_extent(
-					side, true, def.obstructs_within() * 2.0)
-			var end_extent := EventPictures.stationary_vehicle_extent(
-					end, false, def.obstructs_within() * 2.0)
-			t.check(side != end, "'%s' (%d) has distinct side and end artwork" % [def.id(), variant])
-			t.check(is_equal_approx(side_extent.x, def.obstructs_within() * 2.0),
-					"'%s' (%d) side view fits the diameter of its solid body" % [def.id(), variant])
-			t.check(end_extent.is_equal_approx(EventPictures.native_size(end))
-					and end_extent.x < side_extent.x,
-					"'%s' (%d) end view keeps its narrower authored projection" % [def.id(), variant])
-			for picture: String in [side, end]:
-				t.check(not drawn.has(picture),
-						"'%s' (%d) draws %s in no other of its pictures" % [def.id(), variant, picture])
-				drawn.append(picture)
-
-## **The pictures a look draws along a block of an east-west and of a north-south street**, as the
-## game reads them (`LookSpec.variant_at()`), in order: `[0]` for a look with one picture.
-static func _pictures_drawn(look: LookSpec) -> Array[int]:
-	var drawn: Array[int] = []
-	for i in 12:
-		for tile: Vector2i in [Vector2i(60 + i, 70), Vector2i(70, 60 + i)]:
-			var picture := look.variant_at(tile)
-			if not drawn.has(picture):
-				drawn.append(picture)
-	drawn.sort()
-	return drawn
-
 ## **A whole-scene hard seal has to use a distinct authored picture on either axis.**
 ## `EventPictures.wide_scene_texture` is the pure selector this pins: on an east-west street
 ## (`vertical` true) it returns the directional asset. That the drawn body spans the obstruction
@@ -1192,12 +1148,11 @@ func _test_every_row_declares_its_thought(t: TestRunner) -> void:
 			% ", ".join(unnamed))
 	t.check(voiceless.is_empty(), "and has a sound she says (not: %s)" % ", ".join(voiceless))
 	# A door she may walk through says which it is, the key its hint's line is chosen by.
-	t.check(Shipped.rows().by_id("checkpoint_hut").thought().called_as() == WalkThroughHutWatcher.HUT
-			and Shipped.rows().by_id("checkpoint_post").thought().called_as() == WalkThroughHutWatcher.POST,
-			"the checkpoint's hut and the alley's post say which door they are")
+	t.check(Shipped.rows().by_id("checkpoint_hut").thought().called_as() == WalkThroughHutWatcher.HUT,
+			"the checkpoint's hut says which door it is")
 	var nameless_doors: Array[String] = []
 	for def in _every_row_and_copy():
-		if def.detains_again() and not [WalkThroughHutWatcher.HUT, WalkThroughHutWatcher.POST].has(def.thought().called_as()):
+		if def.detains_again() and def.thought().called_as() != WalkThroughHutWatcher.HUT:
 			nameless_doors.append(def.id())
 	t.check(nameless_doors.is_empty(), "every door she may walk through says which it is, as `validate()` requires (not: %s)"
 			% ", ".join(nameless_doors))

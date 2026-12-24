@@ -64,7 +64,7 @@ a rule that sorts every row alike, which is the generalizing the player objected
 
 How a row is drawn is a `LookSpec` (`EventDef.look()`): its picture, the picture it warns in,
 whether a shadow goes under it, how far behind it what it trails reaches (a lead, a pack), whether
-its hold hides it, whether a rider of it may be drawn as the pelican and a roadblock's guard sides. The looks are handed that part and the
+a rider of it may be drawn as the pelican and a roadblock's guard sides. The looks are handed that part and the
 row's body part when they are made and read their settings from them; what a picture needs of the
 live event's field or route is the event's to answer.
 

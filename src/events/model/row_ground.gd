@@ -206,10 +206,9 @@ func offers_for(def: EventDef, side: int = -1) -> Dictionary:
 ## question, since the wall band has a gradient, and so is whether a wall is one by cost, since two
 ## rows alike in everything else can still disagree about the rim.
 ##
-## **No row that stands only in alleys stands in one she has to walk down**
-## (`EventDef.stands_only_in_alleys()`: the robber and the mouse). An alley the day's corridor runs
-## through is ground she has no way around, and a robbery has no telegraph she could see coming: a
-## risk with no warning is only fair on ground she chose to enter.
+## **No row that stands only in alleys stands in one she has to walk down**, and nothing here has to
+## refuse it: no route goes through an alley (`RouteTree`), so every alley is ground she chooses to
+## enter, which is where a risk with no telegraph she could see coming, a robbery, is fair.
 ##
 ## With no corridor, or for a row the day does not place for a role
 ## (`GameEnums.BlockerRole.NONE`), the answer is `offers_for()`'s.
@@ -222,10 +221,7 @@ func offers_for_role(def: EventDef, role: GameEnums.BlockerRole) -> Dictionary:
 	if not _role_offers.has(question):
 		var offers := {}
 		var open := offers_for(def)
-		var only_in_alleys := def.stands_only_in_alleys()
 		for tile: Vector2i in open:
-			if only_in_alleys and _corridor.depth(tile) == 0:
-				continue
 			var times := _times_for_role(tile, role, def.ends_the_day(), by_cost)
 			if times > 0:
 				offers[tile] = int(open[tile]) * times
@@ -245,8 +241,6 @@ func offers_for_role_at(def: EventDef, role: GameEnums.BlockerRole, tile: Vector
 		return false
 	if _corridor == null or role == GameEnums.BlockerRole.NONE:
 		return true
-	if def.stands_only_in_alleys() and _corridor.depth(tile) == 0:
-		return false
 	return _times_for_role(tile, role, def.ends_the_day(), is_a_wall_by_cost(def)) > 0
 
 # ------------------------------------------------------------------ the scan ---
@@ -268,7 +262,7 @@ func _is_open_to(def: EventDef, side: int, tile: Vector2i) -> bool:
 ## long enough to reach over one for none near it.
 func _question(def: EventDef, side: int) -> String:
 	var question := _scan_question(def, side) + ("|no-corner" if def.lies_as_a_spread() else "")
-	return question + ("|corner-clear-%.1f" % def.obstructs_within() if _can_reach_a_corner(def) else "")
+	return question + ("|corner-clear-%s" % [def.body().vehicles()] if _can_reach_a_corner(def) else "")
 
 ## What `def` asks of the scan when it wants `side`: the kinds of tile it stands on, the lane of
 ## the sidewalk (a parked vehicle is put where what stands at the kerb is, so the two share a scan), and
@@ -344,12 +338,12 @@ func _is_refused_at_a_corner(def: EventDef, tile: Vector2i) -> bool:
 ## Whether a parked vehicle is so long that it shuts the crossing street's sidewalk from the tile beside a junction:
 ## what `_keeps_the_corner_open()` is asked of, so that no shorter one costs the ask.
 func _can_reach_a_corner(def: EventDef) -> bool:
-	return def.sidewalk_lane() == EventDef.Pavement.PARKED and def.obstructs_within() \
+	return def.sidewalk_lane() == EventDef.Pavement.PARKED and def.body().half_along_its_street(false) \
 			> Tuning.TILE_SIZE * 0.5 + _map.lattice().narrowest_sidewalk_px() - SidewalkStance.HER_WIDTH
 
 ## **Whether a parked vehicle on `tile` leaves her the crossing street's sidewalk at both ends of its street**: what
 ## lies between the tile's middle and the junction box, and the sidewalk of the crossing street inside the box, less
-## the vehicle's own reach along its street, is as wide as she is (`SidewalkStance.HER_WIDTH`).
+## half the length of the vehicle that would stand there, is as wide as she is (`SidewalkStance.HER_WIDTH`).
 func _keeps_the_corner_open(def: EventDef, tile: Vector2i) -> bool:
 	var offsets := _map.corridor_offsets(tile)
 	if (offsets.x >= 0) == (offsets.y >= 0):
@@ -359,7 +353,8 @@ func _keeps_the_corner_open(def: EventDef, tile: Vector2i) -> bool:
 	var at := _map.tile_to_world(tile)
 	var past := crossing.into_px(at.y if vertical else at.x) - crossing.width_px()
 	var nearest := minf(past, crossing.period_px() - crossing.width_px() - past)
-	return nearest + crossing.sidewalk_px() - def.obstructs_within() >= SidewalkStance.HER_WIDTH
+	var reach := def.on_the_street_at(at).body().half_along_its_street(vertical)
+	return nearest + crossing.sidewalk_px() - reach >= SidewalkStance.HER_WIDTH
 
 ## Whether `tile` is the lane of the sidewalk `side` names (`EventDef.Pavement`).
 ##

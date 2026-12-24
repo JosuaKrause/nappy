@@ -298,7 +298,7 @@ func _test_a_walker_goes_round_a_body_at_a_precincts_end(t: TestRunner) -> void:
 		t.check(went_on >= 1, "fixture: some go on past a body on the rows %s (%d)" % [rows, went_on])
 
 ## On a map that shows the block of the third street up and nothing else, a car comes in at its two ends, in the middle
-## of the last row of each and in the lane that leads in, but not at one she can see: 420px or less from where she is.
+## of the last row of each and in the lane that leads in, but not at one she can see: 420px and half a car from where she is.
 func _test_a_car_comes_in_at_a_stretchs_ends(t: TestRunner) -> void:
 	var map := _map()
 	var types: Dictionary[Vector2i, GameEnums.TileType] = {}
@@ -309,8 +309,9 @@ func _test_a_car_comes_in_at_a_stretchs_ends(t: TestRunner) -> void:
 	for tile in types:
 		map.add_stretch_tile(tile, types[tile])
 	map.show_stretch()
-	# The north end is the middle of the street, 1360, at 1376: 430px from the first place and 410 from the second.
-	for row: Array in [[946.0, true], [966.0, false]]:
+	# The north end is the middle of the street, 1360, at 1376: 470px from the first place and 440 from the second, and
+	# half a car is seen 44.25 px long across the screen and 28.45 up it.
+	for row: Array in [[906.0, true], [936.0, false]]:
 		var field := CrowdField.new(map, Vector2.ZERO)
 		field.use_stretch()
 		field.centre_on(Vector2(1360.0, row[0]))
@@ -487,8 +488,9 @@ func _test_a_car_is_in_a_box_from_its_first_px_to_its_last(t: TestRunner) -> voi
 	for row: Array in [[Vector2.DOWN, Vector2(1328, 1600), 1680.0, 1920.0], [Vector2.RIGHT, Vector2(1140, 1824), 1216.0, 1504.0]]:
 		var crowd := a_crowd(t, _map())
 		var car := a_car_at(crowd, row[1], row[0])
-		for place: Array in [[float(row[2]) - 27.0, false], [float(row[2]) - 25.0, true], [float(row[3]) + 25.0, true],
-				[float(row[3]) + 27.0, false]]:
+		var half := TheCar.half_length(row[0])
+		for place: Array in [[float(row[2]) - half - 1.0, false], [float(row[2]) - half + 1.0, true],
+				[float(row[3]) + half - 1.0, true], [float(row[3]) + half + 1.0, false]]:
 			car.lane().be_placed_along(place[0])
 			t.check(car.junction_occupied() == (Vector2i(2, 3) if place[1] else Vector2i(-1, -1)),
 					"driving %s, a car at %.0f is %s the box: %s" % [row[0], place[0], "in" if place[1] else "clear of",
@@ -526,7 +528,7 @@ func _test_a_boom_stops_both_lanes_of_its_road(t: TestRunner) -> void:
 			if car.speed() < 1.0:
 				break
 		var short_of_it := ((row[2] as Vector2) - car.position).dot(row[1])
-		t.check(car.speed() < 1.0 and short_of_it > 26.0, "driving %s a car comes to a stand before the boom: %.0fpx short of it at %.0fpx/s"
+		t.check(car.speed() < 1.0 and short_of_it > TheCar.half_length(row[1]), "driving %s a car comes to a stand before the boom: %.0fpx short of it at %.0fpx/s"
 				% [row[1], short_of_it, car.speed()])
 		free_crowd(crowd)
 
@@ -554,18 +556,21 @@ func _test_a_car_turns_round_short_of_a_shut_road(t: TestRunner) -> void:
 		for frame in 600:
 			crowd.step(STEP)
 			var nose := car.heading()
-			var side := Vector2(-nose.y, nose.x)
-			for corner: Vector2 in [Vector2(26, 14), Vector2(26, -14), Vector2(-26, 14), Vector2(-26, -14)]:
-				nearest = maxf(nearest, (car.position + nose * corner.x + side * corner.y).dot(way))
+			for corner: Vector2 in [Vector2.ONE, Vector2(1, -1), Vector2(-1, 1), -Vector2.ONE]:
+				nearest = maxf(nearest, (car.position + TheCar.footprint().place_in_it(nose, corner)).dot(way))
 			off_the_road += int(not body_is_on_the_road(map, car))
 			came_back = came_back or (not car.is_turning() and car.heading().is_equal_approx(-way))
-			if came_back:
+			# It turns nearer the middle of the road than the lanes' lines, and has steered over to its own by here.
+			if came_back and (car.position - row[0] as Vector2).dot(way) < 0.0:
 				break
 		var back := (Vector2(1392, 0) if way == Vector2.DOWN else Vector2(1328, 0) if way == Vector2.UP
 				else Vector2(0, 1776) if way == Vector2.RIGHT else Vector2(0, 1824))
 		var across := Vector2(absf(way.y), absf(way.x))
 		t.check(came_back and absf((car.position - back).dot(across)) < 0.5, "driving %s at a shut road it comes back in the other lane: at %s" % [way, car.position])
-		t.check(nearest <= float(row[4]) and nearest > float(row[4]) - 40.0,
+		# It leaves half its own length more than its half turn needs, the margin its brake aims short by, and the 5 px
+		# its circle nearer the middle takes less than the one between the two lines, which the brake leaves room for.
+		var spare := TheCar.half_length(way) + CarStrategy.TURN_ROOM_MARGIN + 5.0
+		t.check(nearest <= float(row[4]) and nearest > float(row[4]) - spare,
 				"driving %s it turns in what is left of the road, and comes to %.1f of the %.0f it is shut at"
 				% [way, absf(nearest), absf(row[4])])
 		t.check(off_the_road == 0, "and its body keeps to the road (%d frames off it)" % off_the_road)
@@ -795,11 +800,11 @@ func _is_at_a_red_light(curbs: CurbPlaces, walker: CrowdAgent) -> bool:
 func _has_to_wait(crowd: Crowd, car: CrowdAgent) -> bool:
 	if car.lane().is_in_the_arc():
 		return false
-	if car.distance_to_junction() < Tuning.CAR_STOP_LINE_SETBACK + 8.0:
+	if car.distance_to_junction() < Tuning.CAR_STOP_LINE_SPARE + 8.0:
 		return true
 	for other in crowd.agents():
 		var ahead := (other.position - car.position).dot(car.heading())
-		if other.is_car() and ahead > 0.0 and ahead < Tuning.CAR_GAP_MIN + 10.0 \
+		if other.is_car() and ahead > 0.0 and ahead < TheCar.least_gap(other.heading()) + 10.0 \
 				and absf((other.position - car.position).cross(car.heading())) < 20.0:
 			return true
 	return false

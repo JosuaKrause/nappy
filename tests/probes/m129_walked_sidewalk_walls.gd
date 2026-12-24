@@ -301,8 +301,6 @@ func _gather_bodies(map: CityMap, day: int, tree: RouteTree) -> Dictionary:
 		boundary[segment.key()] = true
 	for rect: Rect2i in region_plan.walled_alleys():
 		boundary[rect.position] = true
-	for rect: Rect2i in region_plan.door_alleys():
-		boundary[rect.position] = true
 
 	var seals := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree,
 			_rng(map, day, "seals"), boundary, map.held_streets())
@@ -410,10 +408,10 @@ func _bodies_touching(world: Rect2, bodies: Array[Body]) -> Array[Body]:
 
 ## `Body` instances as `[position.x, position.y, radius]`, the shape
 ## `RouteSidewalkRule.closes_a_walked_sidewalk_band()` asks for.
-func _as_vectors(bodies: Array[Body]) -> Array:
-	var found: Array = []
+func _as_vectors(bodies: Array[Body]) -> Array[ShutGround]:
+	var found: Array[ShutGround] = []
 	for body: Body in bodies:
-		found.append(Vector3(body.position.x, body.position.y, body.radius))
+		found.append(ShutGround.disc(body.position, body.radius))
 	return found
 
 ## The fewest of `candidates` that close this band on their own — one body first, then a pair, then

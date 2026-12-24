@@ -345,6 +345,8 @@ src/
 	                      so a look-ahead asks one lookup before it asks its kind about each tile
 	car_turn.gd           the arc a car follows out of one lane and into another
 	car_strike.gd         the box in front of a driving car that kills, from its centre forward
+	lane_berth.gd         how far over toward the middle of its road a car keeps, inside its lane, for her
+	                      at the curb (`LaneBerth`): it steers there and back only while it drives
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room
 	car_entry_hold.gd     whether new cars are held: a held car is parked, not re-entered
 	held_ground.gd        the ground one hold covers: an area and what is within a drive of it by road
@@ -391,7 +393,7 @@ src/
 	    thought_spec.gd       which thought about a thing she has seen a row may raise: a thing to avoid, with crossing the street an answer to it or not, or none; every row declares one
 	    route_spec.gd         how a row travels: whether it moves, how fast, how its route is built and how long, whether it paces a beat, whether it parks where it arrives
 	    flock_spec.gd         how many creatures a row is and how far they spread
-	    look_spec.gd          how a row is drawn: its picture, its warning picture, its shadow, its lead, whether its hold hides it, the pelican, its guards' sides
+	    look_spec.gd          how a row is drawn: its picture, its warning picture, its shadow, its lead, the pelican, its guards' sides
 	model/                the day's plans and everything that builds them: the scheduler, the draws,
 	                      the locations, the grounds, the street rules, the plan and the save of a live event
 	  event_scheduler.gd    the dawn as an ordered list of phases over the dawn's context, the escape
@@ -445,6 +447,8 @@ src/
 	                        pieces laid out there, the one layout the walk, the record, the live body
 	                        and its look and the rig ask
 	  standing_piece.gd     one solid piece of a body where it stands: its middle, shape and axis
+	  shut_ground.gd        the ground a planned body shuts, asked how far a point or a tile is from it: a
+	                        vehicle's rectangle, everything else's disc; every rule of the dawn asks it
 	  day_locations.gd      every street's locations for one day, and the ground beyond them (alleys, open
 	                        lots, junction boxes), laid out at dawn and handed round: each one's view,
 	                        what a fixed part holds, what is taken or drawn,
@@ -560,7 +564,7 @@ src/
 	                        asked by the director's convoy and by the way a sent car goes on
 	  event_footprints.gd   where a row's pictures and body stand, off the pictures themselves: the
 	                        box it draws, all it can put on the screen, its solid footprint and its
-	                        spine, the roadblock guard's post, a warning's picture, its hold's hiding
+	                        spine, the roadblock guard's post, a warning's picture
 	  event_scenery.gd      pipe and crash static spans interleaved with independently moving parts
 	  event_instance.gd     runtime node: position, its phase (one `_transition()`), telegraph,
 	                         its field (`field_at()`), and the behaviours it is composed of, stepped
@@ -607,7 +611,9 @@ src/
 	                         eight ways and the numbers that stand them), which the vehicles' look, the
 	                         badge and the measurements all ask, and the lamps a vehicle flashes on a call as
 	                         `VehicleLamps` (`views/vehicle_lamps.gd`: which shine at a moment of its own clock and
-	                         how brightly), which the vehicles' look asks;
+	                         how brightly), which the vehicles' look asks, as it asks what the ice cream seller or
+	                         the sewer worker does now of a `VanCrewClock` (`views/van_crew_clock.gd`), told the time
+	                         and never where she is;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
@@ -752,6 +758,8 @@ src/
 	                         mornings, day 10's raid, day 11's market, day 12's park, day 13's
 	                         column); owned by the director, built and ticked on its own over a
 	                         city (`setup()`, `start_day()`, `tick()`)
+	raid_vans.gd            where day 10's two riot vans stand across from her door, clear of its street's
+	                         trees and lamps
 	resistance_steps.gd     the calendar: a mark and the perform step it unlocks share one day,
 	                         plus the finale
 	park_leaver.gd          one of a park's people walking out of day 12's park ahead of the tape,
@@ -1023,6 +1031,8 @@ src/
   unshortened_ground.gd   the ground before it is shortened up the screen by one share, where a car's turn is a circle and her walk is as fast every way
   her_ground.gd           the ground she stands on, her stroller's with it, and how soon it could be somewhere
   vehicle_touch.gd        how soon she could be where a vehicle goes past her, and when it is past
+  vehicle_footprint.gd    the one table of the vehicles' sizes, long, wide and high on the ground, and how the screen
+                          shows them at every heading: strike, caret, horn, queue gap, stop line, room past a junction
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
   tile_grid.gd            where every tile of a map lies in px: two TileAxis, the columns along x and the rows along y; a place's tile, a tile's start, middle and size, a rect of tiles
   tile_axis.gd            one axis of the grid: a repeating pattern of integer tile sizes, the tile a place lies in and where each starts
@@ -1894,6 +1904,10 @@ kills a process whose log passes 50 MB.
   table of places beside and in front of her, straight on and committed to turns, one suite a road width
   (`way_table_rig.gd`); they and `test_tuning_fairness.gd` let their cars go on `pull_off_rig.gd` (helpers the
   runner does not load).
+- `test_vehicle_footprint.gd` — a vehicle's ground: one rectangle on the ground, asked point by point at every heading, and held to
+  the pictures' length and width
+- `test_lane_berth.gd` — how a car steers over in its lane for somebody at the curb, and back
+- `test_car_past_the_curb.gd` — every car goes on past somebody who stands still at the curb of a crosswalk and touches her nowhere
 - `test_vehicle_touch.gd` — how soon she could be where a vehicle goes past her, held against her walking there
 - `test_way_past_her.gd` — how fast a vehicle may go past her on its way, where it holds, and when it may set off
 - `test_car_strike.gd` — the strike box in front of a car, and its straight way worked out against the box asked

@@ -32,10 +32,10 @@ extends HintWatcher
 ## crossing within ten tiles shows no hint at all, though crossing the street is still the lesson
 ## there.
 ##
-## **A body that is a checkpoint's hut or post she may walk through (`EventInstance.inspects_her()`) or its
+## **A body that is a checkpoint's hut she may walk through (`EventInstance.inspects_her()`) or its
 ## boom (`EventInstance.is_a_boom()`), closes her own sidewalk for nothing**: the hut has a bubble of its
 ## own. A roadblock closes it, and with the far sidewalk open crossing is the true move. The far sidewalk
-## is open only with no body centred on its stretch that leaves her no room, a hut, post or boom always
+## is open only with no body centred on its stretch that leaves her no room, a hut or boom always
 ## included; whether the far stretch can be walked is the map's (`FarSidewalk.is_a_way_across()`). Armed again once the moment is over.
 
 ## How closely her heading runs along the street, or across it where it is the test of stepping toward the
@@ -193,7 +193,7 @@ func _look_along(frame: HintFrame) -> void:
 ## Whether a solid body she sees (`EventManager.sees_half_of()`) stands on her sidewalk's stretch ahead of her
 ## (`SeenThings.is_ahead()`: one she stands alongside shuts nothing she faces; `SeenThings.is_left_behind()`: nor does one she
 ## is walking away from) and leaves her no room: not a checkpoint's
-## hut, post or boom, which are answered at the door and not by crossing.
+## hut or boom, which are answered at the door and not by crossing.
 func _is_shut_by_a_body(street: FarSidewalk, length: float, frame: HintFrame) -> bool:
 	var along := HerWay.axis_of(frame.heading())
 	for body in _events.bodies_centred_on(street.her_stretch(length)):
@@ -201,6 +201,6 @@ func _is_shut_by_a_body(street: FarSidewalk, length: float, frame: HintFrame) ->
 				or not SeenThings.is_ahead(body.body_position(), frame) \
 				or (_things != null and _things.is_left_behind(body, along, frame)):
 			continue
-		if street.room_beside(body.body_position(), body.solid_reach()) < FarSidewalk.ROOM:
+		if street.room_beside(body.solid_box()) < FarSidewalk.ROOM:
 			return true
 	return false

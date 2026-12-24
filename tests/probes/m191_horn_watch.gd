@@ -38,24 +38,24 @@ func run(t: TestRunner) -> void:
 	print("speed(px/s)  distance(px)  time(s)")
 	var clipped_before := 0
 	for speed in _SPEEDS:
-		var wanted: float = speed * horn + Tuning.CAR_STRIKE_HALF_LENGTH
+		var wanted: float = speed * horn + TheCar.half_length(Vector2.RIGHT)
 		var distance: float = minf(wanted, old_watch)
 		var clipped := distance < wanted - 0.01
 		if clipped:
 			clipped_before += 1
-		print("%9.0f  %10.0f  %6.2f%s" % [speed, distance, (distance - Tuning.CAR_STRIKE_HALF_LENGTH) / speed,
+		print("%9.0f  %10.0f  %6.2f%s" % [speed, distance, (distance - TheCar.half_length(Vector2.RIGHT)) / speed,
 				"  (clipped short of the horn)" if clipped else ""])
 
 	print("\nAFTER — horn gets its own, wider watch:")
 	print("speed(px/s)  distance(px)  time(s)")
 	var clipped_after := 0
 	for speed in _SPEEDS:
-		var wanted: float = speed * horn + Tuning.CAR_STRIKE_HALF_LENGTH
+		var wanted: float = speed * horn + TheCar.half_length(Vector2.RIGHT)
 		var distance: float = minf(wanted, new_watch)
 		var clipped := distance < wanted - 0.01
 		if clipped:
 			clipped_after += 1
-		print("%9.0f  %10.0f  %6.2f%s" % [speed, distance, (distance - Tuning.CAR_STRIKE_HALF_LENGTH) / speed,
+		print("%9.0f  %10.0f  %6.2f%s" % [speed, distance, (distance - TheCar.half_length(Vector2.RIGHT)) / speed,
 				"  (clipped short of the horn)" if clipped else ""])
 
 	t.check(clipped_before == _SPEEDS.size(),

@@ -11,7 +11,7 @@ Every figure is on quiet sidewalk (ground multiplier 1.0) with nothing built bet
 
 **`Geometry and role`** is what a row's own data says, unconditionally: `role` is `EventScheduler.role_for()` at day 0 (a row's cold shape, before any resistance heat); `core_intensity`/`core_radius` are a dash where a row has no core; `pulse_trough` is `intensity * 0.25`, the low point of the pulse envelope `current_intensity()` uses, and a dash where a row does not pulse; `speed` is a pursuer's `PursuitSpec.speed()` (almost always faster than its own cold route speed, which is usually 0), a moving row's own route speed (`RouteSpec.speed()`), and a dash for anything that does not move; `walk_through_cost()` is the field integrated along a straight line through the centre, less the walking decay over the same crossing.
 
-**`Walking at a fixed distance — awake`/`Walking at a fixed distance — asleep`** are the net points a second while she walks and stays a fixed distance from a row's centre: the field (`EventDef.emission_at()`, which is what `contribution_at()` charges) averaged over the row's own pulse, times the sleeping sensitivity where the baby is asleep, less the walking decay. A pure query on the row's own data — no instance, no notice or chase state — so every included row gets a real number here, pursuers and the three detainers (`chatting_mother`, `checkpoint_hut`, `checkpoint_post`) included, the same way `walk_through_cost()` already prices them: a detainer's real cost is `Tuning.CHAT_EXCITEMENT` over the hold rather than this field, so its figures here are notional, exactly as `docs/EVENTS.md` already says of its own column.
+**`Walking at a fixed distance — awake`/`Walking at a fixed distance — asleep`** are the net points a second while she walks and stays a fixed distance from a row's centre: the field (`EventDef.emission_at()`, which is what `contribution_at()` charges) averaged over the row's own pulse, times the sleeping sensitivity where the baby is asleep, less the walking decay. A pure query on the row's own data — no instance, no notice or chase state — so every included row gets a real number here, pursuers and the two detainers (`chatting_mother`, `checkpoint_hut`) included, the same way `walk_through_cost()` already prices them: a detainer's real cost is `Tuning.CHAT_EXCITEMENT` over the hold rather than this field, so its figures here are notional, exactly as `docs/EVENTS.md` already says of its own column.
 
 **`The pass — awake`/`The pass — asleep`** are the net points from one real pass at `Tuning.WALK_SPEED` — she and the row's own instance going different directions, the row moving exactly as the game moves it (pacing, mobile, or held still), averaged over 8 samples of its own pulse phase except where the two paragraphs below say otherwise. `M174Pass.pass_net_averaged()` (`tests/probes/m174_pass.gd`) is the simulation, shared rather than duplicated — `tests/test_event_phase.gd`'s own relationship tests run the identical code. Dashed for a row that pursues or waits (`EventDef.pursues()` or `EventDef.waits_for_her()`: alley_mouse, pigeon_flock, squirrels, charging_dog, door_guard, alley_robbery, robber_giving_chase, van_guard_giving_chase, policeman_giving_chase, guardsman_giving_chase) — its notice and chase state is driven by where the player is, which the rig never tells it, so there is no pass to measure, the same reason `docs/EVENTS.md`'s own run-through column is empty for such a row. The 0px column is dashed for a row with a solid, still body (`obstructs_within() > 0.0`) — she cannot walk the same line as a thing she cannot walk through.
 
@@ -61,7 +61,6 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | closing_roadblock    |  friction |       0.0 |              — |           — |         86.0 |        179.0 |            — |            — |         — |             -23.3 |
 | checkpoint_hut       |  friction |       4.0 |              — |           — |         84.0 |         98.0 |            — |            — |         — |              -4.7 |
 | checkpoint_gate      |  friction |       0.0 |              — |           — |         84.0 |        120.0 |            — |            — |         — |             -15.7 |
-| checkpoint_post      |  friction |       4.0 |              — |           — |         84.0 |         98.0 |            — |            — |         — |              -4.7 |
 | door_guard           |      wall |      18.0 |              — |           — |         28.0 |        120.0 |            — |            — |     130.0 |              19.3 |
 | abduction            |  friction |       9.5 |              — |           — |         54.0 |        250.0 |            — |            — |     130.0 |               5.5 |
 | alley_robbery        |      wall |      16.0 |              — |           — |         26.0 |        245.0 |            — |            — |     130.0 |              27.9 |
@@ -129,7 +128,6 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | closing_roadblock    |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | checkpoint_hut       |      -2.0 |      -2.0 |      -2.0 |      -2.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | checkpoint_gate      |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
-| checkpoint_post      |      -2.0 |      -2.0 |      -2.0 |      -2.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | door_guard           |      12.0 |      12.0 |      11.0 |       7.3 |       1.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | abduction            |       3.5 |       3.5 |       3.5 |       3.4 |       3.0 |       1.2 |      -1.8 |      -6.0 |      -6.0 |      -6.0 |
 | alley_robbery        |      10.0 |      10.0 |       9.8 |       9.2 |       8.2 |       4.9 |      -0.1 |      -6.0 |      -6.0 |      -6.0 |
@@ -197,7 +195,6 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | closing_roadblock    |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | checkpoint_hut       |      -3.8 |      -3.8 |      -3.8 |      -3.8 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | checkpoint_gate      |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
-| checkpoint_post      |      -3.8 |      -3.8 |      -3.8 |      -3.8 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | door_guard           |       3.9 |       3.9 |       3.3 |       1.3 |      -2.2 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |      -6.0 |
 | abduction            |      -0.8 |      -0.8 |      -0.8 |      -0.8 |      -1.1 |      -2.0 |      -3.7 |      -6.0 |      -6.0 |      -6.0 |
 | alley_robbery        |       2.8 |       2.8 |       2.7 |       2.4 |       1.8 |      -0.0 |      -2.8 |      -6.0 |      -6.0 |      -6.0 |
@@ -265,7 +262,6 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | closing_roadblock    |         — |     -23.2 |     -22.7 |     -20.9 |     -17.3 |         -8.1 |
 | checkpoint_hut       |         — |      -4.6 |      -4.4 |      -3.2 |       0.0 |          0.0 |
 | checkpoint_gate      |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
-| checkpoint_post      |         — |      -4.6 |      -4.4 |      -3.2 |       0.0 |          0.0 |
 | door_guard           |         — |         — |         — |         — |         — |            — |
 | abduction            |         — |         — |         — |         — |         — |            — |
 | alley_robbery        |         — |         — |         — |         — |         — |            — |
@@ -333,7 +329,6 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | closing_roadblock    |         — |     -23.2 |     -22.7 |     -20.9 |     -17.3 |         -8.1 |
 | checkpoint_hut       |         — |      -8.1 |      -7.7 |      -5.0 |       0.0 |          0.0 |
 | checkpoint_gate      |         — |     -15.5 |     -14.7 |     -11.7 |       0.0 |          0.0 |
-| checkpoint_post      |         — |      -8.1 |      -7.7 |      -5.0 |       0.0 |          0.0 |
 | door_guard           |         — |         — |         — |         — |         — |            — |
 | abduction            |         — |         — |         — |         — |         — |            — |
 | alley_robbery        |         — |         — |         — |         — |         — |            — |
