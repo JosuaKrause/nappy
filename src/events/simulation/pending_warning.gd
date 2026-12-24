@@ -44,13 +44,14 @@ extends RefCounted
 
 ## The row the badge draws: its silhouette, its colour, and how fast it will close.
 var _def: EventDef
-## Where the badge points, in world px: her, plus `_offset`. Moves only with her.
+## Where the badge points, in world px. Moves only with her: by all of her walking, or, for one whose thing keeps a line
+## (`keep_to_the_line()`), by her walking along that line.
 var _place := Vector2.INF
 ## The way (unit) of the line the thing keeps to, or zero for one that keeps to none (`keep_to_the_line()`), and where
 ## she stood when the warning went up, which is what her going sideways off that line is told from.
 var _line := Vector2.ZERO
 var _warned_at := Vector2.INF
-## Where the badge points from her, fixed when the warning goes up (`put_up()`).
+## Where the badge points from her as the warning goes up (`put_up()`).
 var _offset := Vector2.INF
 ## How long the warning has been up, in seconds: the clock `_clock` is read against.
 var _shown := 0.0
@@ -88,7 +89,8 @@ func _init(row: EventDef, where: Callable, arrive: Callable) -> void:
 	_arrive = arrive
 
 ## Puts the warning up for her standing at `her`: the badge points where the thing would be created
-## now, and keeps that offset from her from here on. False, and nothing is up, where its ground has
+## now, and keeps that offset from her from here on, or, for a thing that keeps its line
+## (`keep_to_the_line()`), moves along that line only. False, and nothing is up, where its ground has
 ## no place for it — only ever asked by `EventManager.warn_first()`.
 func put_up(her: Vector2) -> bool:
 	var at: Vector2 = _where.call(her)

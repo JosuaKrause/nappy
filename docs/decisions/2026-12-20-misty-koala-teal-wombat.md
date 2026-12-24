@@ -10,7 +10,7 @@ The last half of misty-koala. "the general location / direction should be locked
 - **His badge stays on his street** (`PendingWarning.keep_to_the_line()`), and so does the dog's: it moves along the line with her and not sideways off it. Fixed against her in both directions, it said "straight ahead of you" after she had turned off, and jumped a quarter of the screen as he was created.
 - **From the road, her side is the nearer sidewalk** (`_is_on_her_side()`). It was no side at all. With his line kept, a badge that went up while she stepped round a thing on her sidewalk put him over the road for good: 5 of the 58 cyclists of 78 whole days, 0 before and 0 with this. It holds for every row that comes down her line.
 
-**Where she has turned away for good** he rides down the street he was announced on, past the corner she left, and is gone.
+**Where she has turned away for good** he rides down the street he was announced on, past the corner she left, and is gone. **Once he is created his badge stays up until she has seen him or he has left the world, although she may never see him**, which follows from "Anyway a badge shouldn't disappear before the entity is visible" (minty-dolphin #852): besides coming into sight, the one end of the badge of a thing in the world is its leaving it. Of 647 who turned off, 29 never saw him (1 of 291 before), and his badge then points back at that street until he has ridden it, up to 6.8 s from when it went up (up to 12 s where she has turned about and outruns him, 9 before).
 
 **Where something shuts his sidewalk between them while his badge is up** there is no place on it. He is not put on another, nor created behind it: the place is asked again each tile she walks for at most a second more, then the badge comes down. It did not happen in the runs below; a test puts a body there. The charging dog waits the same way now, and is owed again as before.
 
@@ -55,7 +55,6 @@ The clip is `docs/evidence/misty-koala-the-bike-keeps-its-street-2026-12-23/`.
 
 ## Picks, open to the player's overturn
 
-- **He rides his street through although she cannot see it.** Of 647 who turned off, 29 never saw him (1 of 291 before), and his badge then points back at that street until he has ridden it, up to 6.8 s from when it went up (up to 12 s where she has turned about and outruns him, 9 before). The other choice is to take the badge down once he has passed her level, against "a badge shouldn't disappear before the entity is visible" (minty-dolphin #852).
 - **He comes down the sidewalk she was warned on, not the one she crossed to.** merry-owl picked the other; "the placement shouldn't jump around" reads against it, and crossing the road is one of the answers his badge asks for.
 - **The badge slides with his street as she walks away from it**, where M207 held it still against her.
 - **His lane is kept, not only his sidewalk**: a body put in that lane under the badge holds him back though the lane beside it is open.

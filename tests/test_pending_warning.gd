@@ -206,7 +206,8 @@ func _test_a_place_wherever_she_goes_down_the_line(t: TestRunner) -> void:
 			continue
 		warned += 1
 		var reach := int(Tuning.RUN_SPEED * row.warned_for())
-		for on in range(-reach, reach, 8):
+		# Back toward the start of the street as far as the map goes: she cannot stand above its edge.
+		for on in range(maxi(-reach, int(Tuning.TILE_SIZE * 0.5) - int(her.y)), reach, 8):
 			asked += 1
 			var at: Vector2 = where.call(her + Vector2.DOWN * float(on))
 			if at == Vector2.INF or map.tile_at(map.world_to_tile(at)) != GameEnums.TileType.SIDEWALK:
@@ -217,7 +218,8 @@ func _test_a_place_wherever_she_goes_down_the_line(t: TestRunner) -> void:
 
 ## **Nobody is created behind something shut under his badge**: with a body put across the kept sidewalk between him and
 ## her once the badge is up, there is no place on the line, though the sidewalk over the road is open; and once it is
-## gone he has his own again. A body behind her takes nothing.
+## gone he has his own again. A body behind her takes nothing, and takes nothing still once she has gone back past it,
+## the way to her being asked no further than level with where she stood when his badge went up.
 func _test_nobody_comes_where_the_line_is_shut_under_the_badge(t: TestRunner) -> void:
 	var map := _crossing()
 	var column := map.lattice().up().start_of(1)
@@ -231,6 +233,9 @@ func _test_nobody_comes_where_the_line_is_shut_under_the_badge(t: TestRunner) ->
 	map.obstruct_tiles(1, [Vector2i(column, 4), Vector2i(column + 1, 4)])
 	var again: Vector2 = where.call(her)
 	t.check(again != Vector2.INF and again.x == chosen.x, "shut behind her, he does (%s, chosen %s)" % [again, chosen])
+	var past: Vector2 = where.call(map.tile_to_world(Vector2i(column, 2)))
+	t.check(past != Vector2.INF and past.x == chosen.x,
+			"and once she has turned back past it (%s, chosen %s)" % [past, chosen])
 
 ## A street running down the map and one crossing it, both laid as the game's are, buildings elsewhere.
 static func _crossing() -> CityMap:

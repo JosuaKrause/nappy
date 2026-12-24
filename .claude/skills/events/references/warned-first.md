@@ -28,8 +28,9 @@ A row that arrives from off screen under the screen-edge badge is one
 by `EventSpawner.as_warned()`, which every warning goes through. It is a `PendingWarning` first
 (`EventManager.warn_first()`; PLAYTEST-145 2): nothing in the world, the badge up at once for the
 row's own `EventDef.warned_for()`, **at most `Tuning.WARNING_ALONE_MAX`** (`validate()` refuses
-longer; busy-quail #569), its place fixed against her so the badge moves only with her walking and
-never jumps.
+longer; busy-quail #569), its place moving only with her walking, so the badge never jumps: it is
+fixed against her, or, for a thing that keeps its line (`PendingWarning.keep_to_the_line()`: the
+cyclist and the charging dog), moves along that line only.
 
 Then the thing is created **just off screen** (calm-kestrel #559), where its ground has a place for
 it from where she is by then: `SpawnSiting.just_out_of_sight()` puts everything it can draw
