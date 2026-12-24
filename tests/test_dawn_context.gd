@@ -252,7 +252,9 @@ func _test_a_scar_or_spoiler_is_asked_her_lines_among_what_is_placed_and_stands(
 ## the flood would be done twice.
 func _test_the_two_judges_of_a_dawn_share_one_line_ground(t: TestRunner) -> void:
 	var map := StreetMap.full()
-	var at := Vector2i(41, 43)
+	# On the upper sidewalk of a street running across, past its corner: a rule about the ground asked before the line rule lets
+	# him stand there.
+	var at := Lattices.game().box_origin(Vector2i.ONE * 2) + Vector2i(Lattices.game().box_size().x + 4, 0)
 	var ground := FakeRouteLineGround.new().touching([0] as Array[int])
 	var context := DawnContext.new(Shipped.rows(), DaySpec.for_day(1), 7, map, _Walk.new(), CalmAreas.new(),
 			null, Callable())
