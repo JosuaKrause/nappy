@@ -1341,6 +1341,14 @@ func _drawn_door_bay() -> int:
 	var left := bays() - 1
 	return left if bays() % _grid.shop_bays() == 1 and _bay_is_open(left) else -1
 
+## Whether this front shows a house's door, one that is not a shop's own way in nor a public building's entrance.
+func has_a_house_door() -> bool:
+	return not _is_a_yard and _drawn_door_bay() >= 0
+
+## The world x of the middle of its house's door (`has_a_house_door()`).
+func house_door() -> float:
+	return bay_centre_x(_drawn_door_bay())
+
 ## The door of this front: burnt with its house, boarded up with it, a workshop's of steel, and else one of three colors.
 func _door() -> CityKit.Part:
 	if _condition == Condition.BURNT:

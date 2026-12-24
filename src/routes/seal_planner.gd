@@ -330,7 +330,7 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 		rng: RandomNumberGenerator, skip: Dictionary = {},
 		held: HeldStreets = null, tutorial: TutorialRoute = null,
 		doors: Array[EventPlan] = [], wall: Array[EventPlan] = [],
-		windows: UpperWindows = null) -> Array[EventPlan]:
+		windows: FrontPlaces = null, house_doors: FrontPlaces = null) -> Array[EventPlan]:
 	# The walker-facing half of a soft seal — see `CityMap.soft_sealed_tiles()` — is this function's
 	# own output and nobody else's, so it is cleared and rebuilt here exactly the way `planned`
 	# itself is, rather than trusting a caller to clear it first.
@@ -413,6 +413,19 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 			continue
 		var sited := seal_street(rows, map, segment, candidate, route, trees, emptied,
 				not spec.seals_off_the_main_road(), region)
+		if not _leaves_the_ways_in_open(map, sited, house_doors, trees, route, region):
+			for other in _others_offered(rows, map, segment, candidate, day, lined.has(key), on_a_precinct):
+				var emptied_by_it: Array[Vector2i] = []
+				if other.strength != Strength.HARD or not _has_a_site_clear_of_the_walk(rows, map, segment, other,
+						trees, not spec.seals_off_the_main_road(), route, region):
+					continue
+				var instead := seal_street(rows, map, segment, other, route, trees, emptied_by_it,
+						not spec.seals_off_the_main_road(), region)
+				if not instead.bodies().any(func(body: EventPlan) -> bool:
+						return _shuts_a_way_in(map, segment, body, house_doors)):
+					sited = instead
+					emptied.append_array(emptied_by_it)
+					break
 		if candidate.strength == Strength.SOFT:
 			if windows != null:
 				_hang_the_chutes(map, sited, windows, trees, route, region, [])
@@ -975,15 +988,7 @@ static func _picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 	if not may_have_no_site or _has_a_site_clear_of_the_walk(rows, map, segment, candidate, trees,
 			keeps_the_main_road_open, route, region):
 		return candidate
-	var pictures: Array[Candidate] = []
-	for other in candidates():
-		if other.id != candidate.id and offers(rows, other, day, street_has_trees, on_a_precinct):
-			pictures.append(other)
-	pictures.sort_custom(func(a: Candidate, b: Candidate) -> bool:
-		var kin_a := a.strength == candidate.strength
-		if kin_a != (b.strength == candidate.strength):
-			return kin_a
-		return _widest_reach(rows, map, segment, a) < _widest_reach(rows, map, segment, b))
+	var pictures := _others_offered(rows, map, segment, candidate, day, street_has_trees, on_a_precinct)
 	for other in pictures:
 		if _has_a_site_clear_of_the_walk(rows, map, segment, other, trees,
 				keeps_the_main_road_open, route, region):
@@ -994,6 +999,21 @@ static func _picture_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 				keeps_the_main_road_open, route, region, true):
 			return other
 	return null
+
+## The day's other pictures `segment` is offered (`offers()`), those as strong as `candidate` before any other and the
+## narrowest first.
+static func _others_offered(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment, candidate: Candidate,
+		day: int, street_has_trees: bool, on_a_precinct: bool) -> Array[Candidate]:
+	var pictures: Array[Candidate] = []
+	for other in candidates():
+		if other.id != candidate.id and offers(rows, other, day, street_has_trees, on_a_precinct):
+			pictures.append(other)
+	pictures.sort_custom(func(a: Candidate, b: Candidate) -> bool:
+		var kin_a := a.strength == candidate.strength
+		if kin_a != (b.strength == candidate.strength):
+			return kin_a
+		return _widest_reach(rows, map, segment, a) < _widest_reach(rows, map, segment, b))
+	return pictures
 
 ## How far the widest body of `candidate` on `segment` reaches: its blocking radius and her body's.
 static func _widest_reach(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
@@ -1276,7 +1296,7 @@ const _TO_A_WINDOW := 96.0
 ## **Hangs the chute of each dumpster of `sited` that can have one** (`SidewalkFilling.Picture.hangs_from_a_window()`): it is
 ## turned to the house at its back and moved along its street, `_TO_A_WINDOW` at most, until its middle is below the nearest
 ## of `windows` where it has room (`_may_stand_moved()`). One with no such window stands where it stood, without a chute.
-static func _hang_the_chutes(map: CityMap, sited: SitedSeal, windows: UpperWindows, trees: Dictionary,
+static func _hang_the_chutes(map: CityMap, sited: SitedSeal, windows: FrontPlaces, trees: Dictionary,
 		route: RouteSource, standing: Array[EventPlan], mouths: Array) -> void:
 	var bodies := sited.bodies()
 	for i in bodies.size():
@@ -1294,6 +1314,89 @@ static func _hang_the_chutes(map: CityMap, sited: SitedSeal, windows: UpperWindo
 				bodies[i] = below
 				break
 
+## **Whether `sited` leaves the ways in on its street open, what shuts its street from house to house (`StreetLoop`) moved
+## to where it does**: to the place nearest where it was sited that has room for all of its ground (`_may_stand_moved()`: no
+## tree, no fixture, clear of both crossing streets' sidewalks) and stands before no house's door and across no alley's mouth
+## (`_shuts_a_way_in()`). False where the street has no such place: it is moved to the nearest one with room, if there is
+## one, and `plan_day()` asks for another hard picture that leaves them open, so that it stands before a door or a mouth only
+## where every other one would too. Every other seal is as short along its street as a door is wide, stands where it was
+## sited and is not asked.
+static func _leaves_the_ways_in_open(map: CityMap, sited: SitedSeal, house_doors: FrontPlaces, trees: Dictionary,
+		route: RouteSource, standing: Array[EventPlan]) -> bool:
+	var bodies := sited.bodies()
+	var all_open := true
+	for i in bodies.size():
+		if bodies[i].row().body().loops_as() == &"":
+			continue
+		var with_room: EventPlan = null
+		var is_open := false
+		for moved in _along_its_street(map, sited.segment, bodies[i]):
+			if route.walks_the_street(sited.segment, _tile_along(map, sited.segment, moved)) \
+					or not _may_stand_moved(map, sited.segment, moved, trees, route, standing, []):
+				continue
+			if with_room == null:
+				with_room = moved
+			if not _shuts_a_way_in(map, sited.segment, moved, house_doors):
+				with_room = moved
+				is_open = true
+				break
+		if with_room != null:
+			bodies[i] = with_room
+		all_open = all_open and is_open
+	return all_open
+
+## `body` at every place along `segment` that is a whole number of steps from where it stands, itself first and then the
+## nearest.
+static func _along_its_street(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan) -> Array[EventPlan]:
+	var street := map.tile_rect_to_world(segment.tile_rect())
+	var axis := Vector2.RIGHT if segment.horizontal else Vector2.DOWN
+	var found: Array[EventPlan] = [body]
+	for step in range(1, ceili(axis.dot(street.size) / _MOUTH_STEP)):
+		for way: float in [-1.0, 1.0]:
+			var at := body.placed_at() + axis * way * step * _MOUTH_STEP
+			if street.has_point(at):
+				found.append(EventPlan.new(body.row(), at))
+	return found
+
+## The tile coordinate `body` stands at on `segment`'s own along axis.
+static func _tile_along(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan) -> int:
+	var tile := map.world_to_tile(body.placed_at())
+	return tile.x if segment.horizontal else tile.y
+
+## Whether `body` on `segment` leaves her no place to stand before a house's door, one of `house_doors`, or in the mouth of
+## an alley or a court's archway.
+static func _shuts_a_way_in(map: CityMap, segment: StreetNetwork.Segment, body: EventPlan,
+		house_doors: FrontPlaces) -> bool:
+	var ground := body.body_ground()
+	if house_doors != null and segment.horizontal:
+		var box := ground.box(Tuning.PLAYER_BODY_RADIUS)
+		var front := map.tile_rect_to_world(segment.tile_rect()).position.y
+		for x in house_doors.near(Vector2(box.get_center().x, front), box.size.x * 0.5):
+			if ground.is_within(Vector2(x, front + Tuning.PLAYER_BODY_RADIUS), Tuning.PLAYER_BODY_RADIUS):
+				return true
+	return _mouths_onto(map, segment).any(func(mouth: Array[Vector2i]) -> bool:
+		return mouth.all(func(tile: Vector2i) -> bool:
+			return ground.is_within(map.tile_to_world(tile), Tuning.PLAYER_BODY_RADIUS)))
+
+## The mouths of the alleys and archways that open onto `segment`, each as the tiles of the street before it.
+static func _mouths_onto(map: CityMap, segment: StreetNetwork.Segment) -> Array[Array]:
+	var rect := segment.tile_rect()
+	var along := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
+	var across := Vector2i.ONE - along
+	var long := rect.size.x if segment.horizontal else rect.size.y
+	var found: Array[Array] = []
+	for far: bool in [false, true]:
+		var first := rect.position + (across * (rect.size - Vector2i.ONE) if far else Vector2i.ZERO)
+		var to_the_house := across if far else -across
+		var mouth: Array[Vector2i] = []
+		for n in long + 1:
+			if n < long and Tile.is_alley(map.tile_at(first + along * n + to_the_house)):
+				mouth.append(first + along * n)
+			elif not mouth.is_empty():
+				found.append(mouth)
+				mouth = [] as Array[Vector2i]
+	return found
+
 static func _turned_to_the_house(body: EventPlan, at: Vector2) -> EventPlan:
 	var turned := EventPlan.new(body.row(), at)
 	turned.face(Vector2.UP)
@@ -1306,12 +1409,13 @@ static func _may_stand_moved(map: CityMap, segment: StreetNetwork.Segment, body:
 		route: RouteSource, standing: Array[EventPlan], mouths: Array) -> bool:
 	var street := map.tile_rect_to_world(segment.tile_rect())
 	var box := body.shut_ground().box()
-	var from_a := box.position.x - street.position.x
-	var from_b := street.end.x - box.end.x
+	var axis := Vector2.RIGHT if segment.horizontal else Vector2.DOWN
+	var from_a := axis.dot(box.position - street.position)
+	var from_b := axis.dot(street.end - box.end)
 	if from_a < _clear_of_the_end(map, segment, true) or from_b < _clear_of_the_end(map, segment, false):
 		return false
 	for at_a: bool in mouths:
-		if (from_a if at_a else from_b) > street.size.x * 0.5 + Tuning.PLAYER_BODY_RADIUS:
+		if (from_a if at_a else from_b) > axis.dot(street.size) * 0.5 + Tuning.PLAYER_BODY_RADIUS:
 			return false
 	if _has_no_room_for(map, body, trees, standing) \
 			or _is_the_station_doors_street(map, segment) and _shuts_the_station_door(map, segment, body):

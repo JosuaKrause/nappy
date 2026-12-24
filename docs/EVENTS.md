@@ -1529,7 +1529,7 @@ is drawn from the one picture its model has for the sidewalk it stands on, one o
 - **What leans on a house stands only where one is**: the scaffolding everywhere, and on the upper sidewalk of a street
   running across the dumpster with its chute.
 - **A chute hangs from a window that is there**, on the first floor over the ground, over no way in and behind no fire
-  escape. The standing houses say which those are (`Building.windows_to_hang_from()`, `UpperWindows`), and the dumpster is
+  escape. The standing houses say which those are (`Building.windows_to_hang_from()`, `FrontPlaces`), and the dumpster is
   moved along its street to the nearest one, 96px at most (`SealPlanner._hang_the_chutes()`). Where none is near, on a
   house of one floor among others, the dumpster stands without a chute.
 - **No thing that long stands on the tile beside a junction** where it would leave her less than her 28px of the crossing

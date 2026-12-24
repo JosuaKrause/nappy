@@ -1992,8 +1992,8 @@ func _test_each_sidewalk_of_a_mouth_takes_a_place_of_its_own(t: TestRunner) -> v
 ## A window in every bay but the first of each house, and none on about every third house: what
 ## a city's fronts would say, so that a dumpster finds one below which it stands, or has to go to the next bay, or finds none.
 ## No house stands here, only the map.
-static func _windows_on(map: CityMap) -> UpperWindows:
-	var windows := UpperWindows.new()
+static func _windows_on(map: CityMap) -> FrontPlaces:
+	var windows := FrontPlaces.new()
 	var grid := FrontGrid.new()
 	for lot in map.building_lots():
 		if (lot.position.x + lot.position.y) % 3 == 0:

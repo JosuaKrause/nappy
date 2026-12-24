@@ -141,8 +141,8 @@ FILES: dict[str, str] = {
     "src/city/ground_kit.gd": "data",
     # how a front is divided into bays and floors is a value every reader of a front is handed, data
     "src/city/front_grid.gd": "data",
-    # the windows a chute can hang from, handed by the fronts to the seals' planner: points and a question over them
-    "src/city/upper_windows.gd": "data",
+    # places along the fronts, windows or doors, handed by the fronts to the seals' planner: points and a question over them
+    "src/city/front_places.gd": "data",
     "src/city/garbage_sacks.gd": "model",
     "src/city/graffiti.gd": "model",
     "src/city/graffiti_look.gd": "data",
