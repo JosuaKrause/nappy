@@ -72,10 +72,18 @@ static func walkable_offsets(map: CityMap, vertical: bool, index: int,
 ## so nowhere on a street is more than half a block from one. What is not fine is a road that cannot
 ## be crossed at all and does not say so.
 ##
-## At 5.0 the arterial keeps the noise floor it has to keep (see `tests/crowd_rig.gd`, "a busy
-## street never lets the meter fall") and jaywalking it is a real gamble rather than an
-## impossibility. Measured with a probe, not derived; re-measure if the population moves.
+## This is the people's weight; the cars have their own, `ARTERIAL_CAR_BUSYNESS`. Between them the
+## arterial keeps the noise floor it has to keep (see `tests/crowd_rig.gd`, "a busy street never lets
+## the meter fall") and jaywalking it is a real gamble rather than an impossibility. Measured with a
+## probe, not derived; re-measure if the population moves.
 const ARTERIAL_BUSYNESS := 5.0
+
+## How much busier the arterial is for cars. Lower than for people, since a road fills up sooner than a
+## pavement: a car takes its own length and a gap of its lane, and the side streets it could leave by hold
+## only so many waiting at the main road's lights. Raise it and the gaps she could cross in go first.
+## Measured with `tests/probes/golden_pelican_traffic_figures.gd`; measure again when a car's length, the
+## gaps between cars or the population moves.
+const ARTERIAL_CAR_BUSYNESS := 4.0
 
 ## Corridors per axis: one on each side of every block, so one more than there are blocks.
 static func corridor_count(axis_blocks: int) -> int:
@@ -186,9 +194,9 @@ static func arterial_index(axis_blocks: int) -> int:
 ##
 ## `street_kind`, `GroundTiles`, `TrafficSignals` and `decay_multiplier` all ask the map. This is
 ## the fourth place that has to agree with them and the easiest one to leave behind.
-static func _busyness(map: CityMap, vertical: bool, index: int) -> float:
+static func _busyness(map: CityMap, vertical: bool, index: int, cars: bool) -> float:
 	if map.is_main_road(vertical, index):
-		return ARTERIAL_BUSYNESS
+		return ARTERIAL_CAR_BUSYNESS if cars else ARTERIAL_BUSYNESS
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("busy:%d:%s:%d" % [map.city_seed(), "v" if vertical else "h", index])
 	return rng.randf_range(0.5, 1.7)
@@ -211,7 +219,7 @@ static func busyness_for(map: CityMap, vertical: bool, index: int, cars: bool) -
 		# "busiest corridor" delivers its people to wherever on it she is standing.
 		if not cars:
 			return PRECINCT_BUSYNESS
-	return _busyness(map, vertical, index)
+	return _busyness(map, vertical, index, cars)
 
 ## A corridor chosen in proportion to how busy it is, restricted to an inclusive range of
 ## corridor indices — the streets that are actually inside the crowd's field. This is what makes

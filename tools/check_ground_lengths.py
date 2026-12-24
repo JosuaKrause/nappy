@@ -219,6 +219,10 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/run/attempt_spend_state.gd", "record_scar"): ORDER,
     ("src/run_trace.gd", "compass"): HEADING,
     ("src/sprites.gd", "_inset_triangle"): PICTURE,
+    ("src/vehicle_footprint.gd", "distance_to"): BODY,
+    ("src/vehicle_footprint.gd", "reach"): BODY,
+    ("src/vehicle_touch.gd", "_gap_to"): BODY,
+    ("src/vehicle_touch.gd", "gap_in_a_turn"): BODY,
     ("src/vehicle_touch.gd", "is_out_of_reach"): BODY,
     ("src/vehicle_touch.gd", "seconds_until_touched"): BODY,
     ("src/vehicle_touch.gd", "where_she_walks"): HEADING,
@@ -226,7 +230,8 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/world/driven_way.gd", "touches"): BODY,
     ("src/world/her_on_the_street.gd", "comes_to"): BODY,
     ("src/world/way_past_her.gd", "_ask"): BODY,
-    ("src/world/way_past_her.gd", "ask_to_set_off"): BODY,
+    ("src/world/way_past_her.gd", "_meets_her"): BODY,
+    ("src/world/way_past_her.gd", "of"): BODY,
     ("src/world/way_past_her.gd", "_is_too_far_off"): BODY,
     ("src/visuals/atlas_library.gd", "region_name_for"): NO_LENGTH,
     ("src/visuals/eight_direction.gd", "update"): HEADING,
@@ -235,6 +240,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/world/separation_pass.gd", "clear_of_the_keepers"): BODY,
     ("src/world/separation_pass.gd", "look"): BODY,
     ("src/world/separation_pass.gd", "overlaps_one_standing"): BODY,
+    ("src/world/separation_pass.gd", "room_ahead"): BODY,
     ("src/world/separation_pass.gd", "touches_one_of"): BODY,
 }
 

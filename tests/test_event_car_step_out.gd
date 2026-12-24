@@ -52,7 +52,8 @@ func _route(vertical: bool, turning: float) -> PackedVector2Array:
 	if turning == 0.0:
 		path.append(CarTurn.world(vertical, crossing.end_px(2) + 300.0, line))
 		return path
-	var turn := CarTurn.into_an_arm(lattice, vertical, 1.0, 2, line, 2, CrowdLanes.road_lane(crossing, turning), turning, BOX)
+	var turn := CarTurn.into_an_arm(lattice, vertical, 1.0, 2, line, 2, CrowdLanes.road_lane(crossing, turning), turning, BOX,
+			VehicleFootprint.of(VehicleFootprint.EVENTS_VEHICLE_TURNING))
 	path.append(CarTurn.world(vertical, turn.entry_point_along(), line))
 	for i in range(1, WayOn.TURN_PIECES + 1):
 		path.append(turn.point_at(turn.length() * i / float(WayOn.TURN_PIECES)))
@@ -84,7 +85,7 @@ func _she_steps_out(t: TestRunner, map: CityMap, row: EventDef, vertical: bool, 
 			EventSurroundings.new().reading(Shipped.rows()).on(map).hearing(where).stopping_at(null))
 	t.add_child(car)
 	car.set_process(false)
-	var touch := VehicleTouch.new(row.ground_shape())
+	var touch := VehicleTouch.new(VehicleFootprint.drawn_at(row.ground_shape()))
 	# From its nose at the junction's edge to it well past her, by how far this row drives.
 	var after := -1
 	var steps_at := lerpf(70.0, 330.0, fposmod(case * 0.618, 1.0))

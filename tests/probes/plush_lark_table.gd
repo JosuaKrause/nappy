@@ -6,10 +6,12 @@ extends "res://tests/probes/plush_lark_off_the_main_road.gd"
 ## curb, how far behind its edge and along it she stands, how she comes and faces, what she does (waits, crosses at a walk
 ## or a run, stops half way, turns back, cuts the corner) and where the car is then.
 ##
-## A line for each cell in which she was struck or touched, one for each strike with its case, so that two trees are
+## A line for each cell in which she was struck or touched, one for each strike and each touch with its case, so that two trees are
 ## compared case by case, and one for each junction in all. `TABLE_CASES` cases a cell (6), drawn from `TABLE_SEED`;
 ## `TABLE_PART=<i>/<n>` runs every n-th cell from the i-th, `TABLE_ONLY=<cell>/<case>` one case, tick by tick, and
-## `TABLE_CELLS=<cell>,<cell>` those cells alone, for more cases of the ones where two trees differ.
+## `TABLE_CELLS=<cell>,<cell>` those cells alone, for more cases of the ones where two trees differ. `TABLE_COMES_FROM=<px>` has
+## every car come from at least that far, for as much longer: whether what a car did beside her is its own doing or comes of its
+## being set down that near.
 ##
 ## It reads nothing of how a car makes sure of her, so it runs on a tree from before as well. Run it with
 ## `tools/test.sh probes/plush_lark_table.gd`.
@@ -54,6 +56,9 @@ func run(t: TestRunner) -> void:
 						var met := _crosses(t, case)
 						for column in 5:
 							here[column] += int(met[["ran", "stood", "struck", "struck_from_a_stand", "touched"][column]])
+						if met["touched"]:
+							print("TOUCHED cell %d case %d: %s, the car %s %s, her at %s, %s %.1f px back; %s" % [cell, i, junction, COMES[arm],
+									WAYS[way], CROSSWALKS[crosswalk], case["does"], case["back"], met["touch"]])
 						if met["struck"]:
 							print("STRUCK cell %d case %d: %s, the car %s %s, her at %s, %s; out %d, %s" % [cell, i, junction, COMES[arm], WAYS[way],
 									CROSSWALKS[crosswalk], case["does"], met["ticks_out"], "from a stand" if met["struck_from_a_stand"] else met["car"]])
@@ -113,13 +118,14 @@ func _case(rng: RandomNumberGenerator, junction: String, arm: int, way: int, cro
 		turned = rad_to_deg(over.angle_to(-away)) * rng.randf_range(0.4, 0.75)
 	var from := rng.randf_range(60.0, 240.0)
 	var fast := rng.randf_range(Tuning.CAR_SPEED.x, Tuning.CAR_SPEED.y)
+	var farther := maxf(0.0, float(OS.get_environment("TABLE_COMES_FROM")) - from)
 	return {
 		"at": Vector2(across, along) if over_up else Vector2(along, across), "over": over, "road": street.road_px(),
-		"faces": over if rng.randf() < 0.5 else away if rng.randf() < 0.5 else -away, "comes_from": comes_from, "waits": 0.0,
+		"back": back, "faces": over if rng.randf() < 0.5 else away if rng.randf() < 0.5 else -away, "comes_from": comes_from, "waits": 0.0,
 		"stood_before": rng.randf_range(0.0, 9.0) if comes_from == Vector2.ZERO else 0.0,
 		"pace": Tuning.WALK_SPEED if rng.randf() < 0.5 else Tuning.RUN_SPEED, "turned": turned, "does": does,
 		"half": rng.randf_range(0.15, 0.8), "stops_for": rng.randf_range(0.4, 2.0), "light": junction,
-		"sets_out": rng.randf() * _seconds_of(junction), "car_leads": rng.randf_range(0.2, from / fast + 4.0), "car_from": from, "car_speed": fast,
+		"sets_out": rng.randf() * _seconds_of(junction), "car_leads": rng.randf_range(0.2, from / fast + 4.0) + farther / fast, "car_from": from + farther, "car_speed": fast,
 		"another": rng.randf_range(80.0, 150.0) if rng.randf() < 0.4 else 0.0, "arm": arm, "way": way,
 	}
 
@@ -164,15 +170,15 @@ func _place_the_cars(crowd: Crowd, case: Dictionary) -> Array[CrowdAgent]:
 	var cars: Array[CrowdAgent] = []
 	for back: float in [0.0, case["another"]] if case["another"] > 0.0 else [0.0]:
 		var lane := CrowdLanes.road_lane(street, goes)
-		var car := place_on(crowd, _map, CrowdAgent.Kind.CAR, HERE, lane, edge - goes * (float(case["car_from"]) + back), goes, vertical, [], case["car_speed"])
+		var car := place_on(crowd, _map, CrowdAgent.Kind.CAR, HERE, lane, edge - goes * (float(case["car_from"]) + _room_behind(back, vertical)), goes, vertical, [], case["car_speed"])
 		cars.append(car)
 		if WAYS[way] == "straight on":
 			continue
 		var along := car.position.y if vertical else car.position.x
 		var across := car.position.x if vertical else car.position.y
 		var turns := -1.0 if way == 1 else 1.0
-		var turn := CarTurn.about_face(lattice, vertical, goes, HERE, lane, across, crossing.middle_px(HERE), CrowdLanes.road_lane(street, -goes), BOX) \
+		var turn := CarTurn.about_face(lattice, vertical, goes, HERE, lane, across, crossing.middle_px(HERE), CrowdLanes.road_lane(street, -goes), BOX, TheCar.footprint()) \
 				if WAYS[way] == "turns round" \
-				else CarTurn.into_an_arm(lattice, vertical, goes, HERE, across, HERE, CrowdLanes.road_lane(crossing, turns), turns, BOX)
+				else CarTurn.into_an_arm(lattice, vertical, goes, HERE, across, HERE, CrowdLanes.road_lane(crossing, turns), turns, BOX, TheCar.footprint())
 		car.take_the_turn(turn, maxf(0.0, (turn.entry_point_along() - along) * goes))
 	return cars

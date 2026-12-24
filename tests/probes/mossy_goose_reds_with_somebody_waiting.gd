@@ -129,6 +129,7 @@ func _is_met(crowd: Crowd, place: Vector2) -> bool:
 		if car.lane().kind() != CrowdAgent.Kind.CAR or car.speed() < 20.0:
 			continue
 		var off := place - car.position
-		if absf(off.dot(car.heading())) < 30.0 and absf(off.dot(car.heading().orthogonal())) < 18.0:
+		var reaches := TheCar.footprint().half_extents(car.heading()) + Vector2(4.0, 4.0)
+		if absf(off.dot(car.heading())) < reaches.x and absf(off.dot(car.heading().orthogonal())) < reaches.y:
 			return true
 	return false

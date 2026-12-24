@@ -11,7 +11,7 @@ extends RefCounted
 ## - `horns`, `horn_count`, `sounding`, `points`, `strikes`: as `golden_pelican_horn_walks.gd` counts them;
 ## - `struck`: each strike in the window as `[tick, car, seconds since that car's horn at her began, -1 for none in the walk]`;
 ## - `near`: every car that pulled off from a stand with her on the road in its path (as near its line as the
-##   strike reaches, `Tuning.CAR_STRIKE_HALF_WIDTH`), nearer than its reach from a stand, as `[tick, car, px from its nose, its own speed, on a crosswalk, on the main road]`: the half of the
+##   strike reaches, half the car's width), nearer than its reach from a stand, as `[tick, car, px from its nose, its own speed, on a crosswalk, on the main road]`: the half of the
 ##   entry's item no horn can be early enough for;
 ## - `far`: how many times a car speeding up had her in front of it, within the horn's band of its line, within its reach and beyond the reach of a horn
 ##   counted at the speed it has, the half a horn counted while it speeds up answers;
@@ -182,10 +182,10 @@ func _walk(city: City, her: Stroller, which: Vector2i, walk: String) -> Dictiona
 			var ahead := offset.dot(forward)
 			var across := absf(offset.dot(Vector2(-forward.y, forward.x)))
 			# In the horn's band beside its line, and in its path: as near its line as the strike reaches.
-			var in_front := on_the_road and ahead > 0.0 and across <= Tuning.CAR_STRIKE_HALF_WIDTH * 2.0
-			var in_its_path := in_front and across <= Tuning.CAR_STRIKE_HALF_WIDTH
+			var in_front := on_the_road and ahead > 0.0 and across <= TheCar.half_width(forward) * 2.0
+			var in_its_path := in_front and across <= TheCar.half_width(forward)
 			var own := agent.lane().cruise_speed()
-			var nose := Tuning.CAR_STRIKE_HALF_LENGTH
+			var nose := TheCar.half_length(forward)
 			var from_a_stand := in_its_path and ahead <= nose + _covered(horn, 0.0, own)
 			# A stand with her in front of it, from its first tick to its last.
 			var stands_for_her := from_a_stand and speed < STILL
@@ -255,7 +255,7 @@ func _walk(city: City, her: Stroller, which: Vector2i, walk: String) -> Dictiona
 func _leader_of(agent: CrowdAgent, agents: Array[CrowdAgent]) -> CrowdAgent:
 	var forward := agent.heading()
 	var nearest: CrowdAgent = null
-	var best := 3.0 * Tuning.CAR_GAP_MIN
+	var best := 3.0 * TheCar.least_gap(Vector2.DOWN)
 	for other in agents:
 		if other == agent or other.lane().kind() != CrowdAgent.Kind.CAR or other.heading().dot(forward) < 0.9:
 			continue

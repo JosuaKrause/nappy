@@ -10,12 +10,14 @@ const CRAWL := 30.0
 func run(t: TestRunner) -> void:
 	_test_a_way_over_none_of_her_ground_is_free(t)
 	_test_the_pace_falls_as_she_can_be_there_sooner(t)
+	_test_it_goes_past_somebody_who_stands_clear_of_it(t)
+	_test_it_is_not_free_before_her_stroller_is_past(t)
 	_test_before_she_has_the_right_only_the_seconds_to_it_count(t)
 	_test_on_the_road_means_hold(t)
 	_test_one_that_stands_does_not_set_off_at_her_whoever_has_the_right(t)
 
 func _touch() -> VehicleTouch:
-	return VehicleTouch.new(GroundShape.segment(11.0, 15.0))
+	return VehicleTouch.new(VehicleFootprint.drawn_at(GroundShape.segment(11.0, 15.0)))
 
 func _brakes() -> WayPastHer.Brakes:
 	return WayPastHer.Brakes.new(320.0, 90.0, CRAWL)
@@ -44,6 +46,20 @@ func _test_the_pace_falls_as_she_can_be_there_sooner(t: TestRunner) -> void:
 	t.check(near >= CRAWL and near < far, "the lane beside her goes by slower than the far one (%.0f, %.0f px/s)" % [near, far])
 	t.check(_asked(_way(26.0, 0.0), _crossing(0.0, false)).pace() == 0.0, "with her a hair from its side it has no pace")
 	t.check(_asked(_way(50.0, -120.0), _crossing(0.0, false)).pace() == INF, "and past her it is free")
+
+## Two px from its side she could step into it before it stood.
+func _test_it_goes_past_somebody_who_stands_clear_of_it(t: TestRunner) -> void:
+	var waits := _asked(_way(31.0, 40.0), _crossing(0.0, false))
+	t.check(waits.pace() >= CRAWL and not waits.holds_before_the_junction(), "it goes past somebody who stands two px beside its way (%.0f px/s)" % waits.pace())
+	var steps := _asked(_way(31.0, 0.0), _crossing(0.0, true))
+	t.check(steps.pace() == 0.0 and steps.holds_before_the_junction(), "and stands for her there once she steps out (%.0f px/s)" % steps.pace())
+
+## Its rear end has left the crosswalk, and her stroller stands out beside it over the crosswalk's end.
+func _test_it_is_not_free_before_her_stroller_is_past(t: TestRunner) -> void:
+	var way := _way(33.0, -62.0)
+	var her := HerGround.new(HER + Vector2(0.0, -34.0), HER + Vector2(0.0, -48.0), 8.0)
+	var answer := WayPastHer.of(way, _touch(), _brakes(), her, Vector2.ZERO, [_crossing(0.0, true)] as Array[HerCrossing])
+	t.check(answer.pace() < INF, "it goes no faster until her stroller is past its rear end too (%.0f px/s)" % answer.pace())
 
 func _test_before_she_has_the_right_only_the_seconds_to_it_count(t: TestRunner) -> void:
 	var never := _asked(_way(50.0, 40.0), _crossing(INF, true))

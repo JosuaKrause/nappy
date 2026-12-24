@@ -432,6 +432,17 @@ func _test_nobody_is_placed_in_a_sealed_junction(t: TestRunner) -> void:
 
 	_city.map().clear_day_holds()
 
+## How long the pocket's test waits for room for its car, in seconds: several times what a queue takes to drive on.
+const ROOM_WITHIN := 30.0
+
+## Whether a car may stand at `here`, in a lane that runs down the screen: none of that lane is within a queue's gap of it.
+func _has_room_for_a_car(here: Vector2) -> bool:
+	for agent: CrowdAgent in RunCity.crowd(_city).agents():
+		if agent.lane().kind() == CrowdAgent.Kind.CAR and absf(agent.position.x - here.x) < TheCar.half_width(Vector2.DOWN) \
+				and absf(agent.position.y - here.y) <= TheCar.footprint().least_gap(true):
+			return false
+	return true
+
 ## M119, item 2: a car sealed in leaves — but not while she is looking at it. And while she is
 ## looking, it stands rather than pacing (M146, "a pocketed agent stands, then leaves unseen" —
 ## the player's own *"it looks very weird otherwise"* about the pacing this replaces).
@@ -456,6 +467,11 @@ func _test_a_pocket_empties_once_it_is_out_of_view(t: TestRunner) -> void:
 	_advance_watching(4.0, at)
 	var down := CrowdLanes.road_lane(Lattices.up(), 1.0)
 	var lane := CrowdLanes.lane_centre(Lattices.up(), CrowdLanes.corridor_at(Lattices.up(), at.x), down)
+	# Once the day's own cars of that lane leave room for one more there.
+	for _tick in roundi(ROOM_WITHIN / STEP):
+		if _has_room_for_a_car(Vector2(lane, at.y)):
+			break
+		RunCity.crowd(_city).step(STEP)
 	var pinned: CrowdAgent = _rig.a_car_at(RunCity.crowd(_city), Vector2(lane, at.y), Vector2.DOWN)
 	for arm: StreetNetwork.Segment in sealed["arms"]:
 		_city.map().hold_segment(arm.key(), HeldStreets.Why.SEAL)
@@ -685,7 +701,7 @@ func _on_screen(at: Vector2, focus: Vector2) -> bool:
 ## few pixels at the exact moment an arc ends — so a plain twenty-second watch reports a clean bill
 ## of health on a build that teleports, which is the one failure a test like this must not have.
 ## What the follower *is*, to the landing, is an entry in `TrafficIndex` just behind the spot, so the
-## rig puts one there itself: every frame, for every car on an arc, half a `Tuning.CAR_GAP_MIN`
+## rig puts one there itself: every frame, for every car on an arc, half a queue's least gap
 ## behind wherever that arc ends. The booking is still the entry nearest the landing, so
 ## `TrafficIndex.give_back()` still takes the right one back — what changes is that the arrival then
 ## finds the spot occupied, which is exactly the state the retreat fired in.
@@ -738,7 +754,7 @@ func _test_no_car_in_sight_ever_moves_further_than_it_drove(t: TestRunner) -> vo
 		for agent: CrowdAgent in RunCity.crowd(_city).agents():
 			if agent.is_turning():
 				traffic.claim(agent.turn_lane_key(),
-						agent.turn_landing() - Tuning.CAR_GAP_MIN * 0.5)
+						agent.turn_landing() - TheCar.least_gap(Vector2.DOWN) * 0.5)
 		for agent: CrowdAgent in RunCity.crowd(_city).agents():
 			var was: Array = before.get(agent.get_instance_id(), [])
 			if was.is_empty():
@@ -1667,7 +1683,7 @@ class Landings extends RefCounted:
 ## How far past the map's north edge a car may be put coming out of the tunnel: the roof over the
 ## portal, the border's depth of rock, less half a car.
 func _tunnel_entry_room() -> float:
-	return _city.map().outside_depth() * float(Tuning.TILE_SIZE) - Tuning.CAR_STRIKE_HALF_LENGTH
+	return _city.map().outside_depth() * float(Tuning.TILE_SIZE) - TheCar.half_length(Vector2.DOWN)
 
 ## A spine car that is put into the world past the map's edge is put out of anybody's sight: coming
 ## out of the tunnel it is wholly inside the opaque dark and no deeper than the mountain roof, and
@@ -1703,13 +1719,14 @@ func _test_spine_cars_are_put_out_of_sight(t: TestRunner) -> void:
 				var y: float = agent.position.y
 				if name == "tunnel" and y < 0.0:
 					landed += 1
-					if y > -CarStrategy.TUNNEL_ROOM:
+					if y > -CarStrategy.TUNNEL_ROOM + 0.01:
 						in_view += 1
 					if y < -_tunnel_entry_room():
 						too_deep += 1
 				elif name == "bridge" and y > size.y:
 					landed += 1
-					if y < size.y + CarStrategy.BRIDGE_ENTRY_MIN:
+					# A place is held to less than a hundredth of a px, and a car can be put on the very line.
+					if y < size.y + CarStrategy.BRIDGE_ENTRY_MIN - 0.01:
 						in_view += 1
 		t.check(landed > 0, "%s: spine cars were put past the edge, so the check is not vacuous" % name)
 		t.check(in_view == 0 and too_deep == 0,
@@ -1749,10 +1766,10 @@ func _test_cars_do_not_drive_on_across_the_mountain(t: TestRunner) -> void:
 				furthest_south = maxf(furthest_south, agent.position.y - size.y)
 				if agent.position.y < 0.0 or agent.position.y > size.y:
 					seen_past_the_edge += 1
-		t.check(furthest_north <= _tunnel_entry_room() + Tuning.CAR_STRIKE_HALF_LENGTH,
+		t.check(furthest_north <= _tunnel_entry_room() + TheCar.half_length(Vector2.DOWN),
 				"%s: arrivals stay beneath the tunnel roof (furthest %.0fpx)"
 				% [name, furthest_north])
-		t.check(departing_north <= CarStrategy.TUNNEL_ROOM + Tuning.CAR_STRIKE_HALF_LENGTH,
+		t.check(departing_north <= CarStrategy.TUNNEL_ROOM + TheCar.half_length(Vector2.DOWN),
 				"%s: departures vanish inside the dark before reaching the mountain (%.0fpx)"
 				% [name, departing_north])
 		t.check(furthest_south <= CityEdge.BRIDGE_DECK_PX,
@@ -1907,29 +1924,29 @@ func _test_the_entry_roll_is_kept_inside_its_own_room(t: TestRunner) -> void:
 ## lands with its centre on the line and its whole picture past it.
 ##
 ## Pinned like M120's own `_test_the_entry_roll_is_kept_inside_its_own_room` — a real but partial
-## 45px of room, past the picture clearance (`AgentLook.entry_clearance()`)'s reach for a walker (38px) and for an off-spine
-## car (26-28px), rather than flush with zero room. A flush field proves too much *and* too little
+## 80px of room, past the picture clearance (`AgentLook.entry_clearance()`)'s reach for a walker (38px) and for an off-spine
+## car (62px), rather than flush with zero room. A flush field proves too much *and* too little
 ## at once here: with the fix, that axis and direction can never succeed at all — every attempt is
 ## refused and the loop always settles somewhere else — so a flush rig collects zero samples for the
 ## very case this test is about and cannot tell the fix from its own absence. With real room to
 ## spread across, some rolls still land inside the clearance and are refused, and the ones that are
 ## not prove the guarantee rather than assume it: **fails without the fix**, since before it every
-## roll in `[0, 45)` was accepted rather than only `[38, 45)` (or `[26-ish, 45)` for a car).
+## roll in `[0, 80)` was accepted rather than only `[38, 80)` (or `[62, 80)` for a car).
 ##
 ## Read off the crowd's own recycle (`be_recycled()` on an agent's lane, what the crowd does to a body that leaves
-## its box), asked of every agent of the morning in turn, `ENTRY_ROUNDS` times over, with the box's north edge 45px
+## its box), asked of every agent of the morning in turn, `ENTRY_ROUNDS` times over, with the box's north edge 80px
 ## from the true one: the landings are made rather than waited for, since how many of a minute's leavers land heading
 ## into this axis is the draw's, and on wider streets a minute left too few cars to say anything. A city of this test's
 ## own, so no other test's closures or seals can shut the corridors it stands beside and starve it of samples.
 func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRunner) -> void:
-	# The box's north edge 45px from the true one, as the west edge is 50px in the test above; the
+	# The box's north edge 80px from the true one, as the west edge is 50px in the test above; the
 	# focus is in from the west and east edges as well, so the box is not grown to make up for ground
 	# it hangs over.
-	var at := Vector2(_city.map().world_size().x * 0.5, Tuning.CROWD_FIELD_RADIUS + 45.0)
+	var at := Vector2(_city.map().world_size().x * 0.5, Tuning.CROWD_FIELD_RADIUS + 80.0)
 	RunCity.crowd(_city).start_day(1, _rng(56), at)
 	var bounds := CrowdField.new(_city.map(), at).along_bounds(true)
-	t.check(is_equal_approx(bounds.x, 45.0),
-			"the field's own edge sits 45px from the true one, or the rig below is not testing it")
+	t.check(is_equal_approx(bounds.x, 80.0),
+			"the field's own edge sits 80px from the true one, or the rig below is not testing it")
 	var worst := {CrowdAgent.Kind.WALKER: INF, CrowdAgent.Kind.CAR: INF}
 	var samples := {CrowdAgent.Kind.WALKER: 0, CrowdAgent.Kind.CAR: 0}
 	RunCity.crowd(_city).use_focus(FakeCrowdFocus.new(at))
@@ -1950,7 +1967,8 @@ func _test_an_entry_beside_a_plain_edge_keeps_room_for_its_own_picture(t: TestRu
 		var label := "car" if kind == CrowdAgent.Kind.CAR else "walker"
 		t.check(samples[kind] > 5,
 				"%s: enough landings come into this axis to say anything (%d)" % [label, samples[kind]])
-		t.check(worst[kind] >= 0.0,
+		# A place holds its coordinate in single precision.
+		t.check(worst[kind] >= -0.01,
 				"%s: the picture never reaches past the true edge (worst %.1fpx short of its own "
 				% [label, worst[kind]] + "clearance)")
 

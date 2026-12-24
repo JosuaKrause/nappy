@@ -49,7 +49,7 @@ made smaller is deferred, not avoided** — a nudge that meets blocked ground go
 ground allows, or the overlap is paid in one jump on a later frame nobody chooses.
 
 **That is not spacing the crowd in `start_day`, which stays refused**: spacing places cars at
-`Tuning.CAR_GAP_MIN` headway and turns a random morning into tight platoons, and the balance tests
+the least gap of a queue (`VehicleFootprint.least_gap()`) and turns a random morning into tight platoons, and the balance tests
 object. The resolve chooses no position — a car that was not inside another one does not move at
 all. Keep the distinction in the docstring at the call site, because the two look identical from
 the outside and only one of them is allowed.
@@ -101,7 +101,7 @@ it unconditionally lets a car follow its leader *into* the box.
 
 **A gap runs from middle to middle, and a distance to a box from a nose.** `gap_ahead()` is the
 difference of two `queue_position()`s, so the road between two cars is the gap less a car's length, and a
-sum that adds the one to the other without that length is 52px too generous: the car stands wholly in the
+sum that adds the one to the other without that length is a whole car too generous: the car stands wholly in the
 box.
 
 **Ask what the number you are crediting is a fact about**: a leader inside the box is the obstacle,
