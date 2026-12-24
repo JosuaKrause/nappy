@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## Not a suite: it draws rather than asserts. `SHOTS` is the folder the pictures go to: `<row>-<place>.png`. `ROW` and `ONLY`
 ## name one row and one place, `DAY` the day (1), `CLIP` how many pictures of 50 ms to take of it, `<row>-<place>-<number>.png`,
-## and `FROM=behind` has her come from the other side.
+## and `FROM=behind` has her come from the other side. `DAYLIGHT` is the share of the day's light that is left (`--daylight`).
 ##
 ##     SHOTS=<folder> godot --path . --resolution 1280x720 --fixed-fps 60 \
 ##             res://tests/tests.tscn -- probes/curly_walrus_what_shuts_a_sidewalk.gd
@@ -17,7 +17,9 @@ const PLACES: Array[String] = ["upper", "lower", "left", "right"]
 const ROWS: Array[String] = ["cafe_tables", "skip", "scaffolding", "construction", "market_stall"]
 ## How far her middle is from the end of its ground, in px.
 const BEFORE_IT := 34.0
-const TICKS_A_PICTURE := 3
+const SECONDS_A_PICTURE := 0.05
+## How long it stands before a clip begins, so that the rim round what she hears has come up.
+const TICKS_BEFORE_A_CLIP := 180
 
 var _city: City
 var _crowd: Crowd
@@ -26,8 +28,10 @@ var _her: Stroller
 func run(t: TestRunner) -> void:
 	var seat := Seat.new(t, func(fresh: RunState) -> void: fresh.start_run(SEED))
 	var day := maxi(1, int(OS.get_environment("DAY")))
-	var booted: Boot.Booted = await seat.boot(t, "user://curly_walrus_what_shuts_a_sidewalk.json",
-			["--seed", str(SEED), "--day", str(day), "--player-view", "--no-focus-pause", "--invincible"])
+	var flags: Array[String] = ["--seed", str(SEED), "--day", str(day), "--player-view", "--no-focus-pause", "--invincible"]
+	if OS.get_environment("DAYLIGHT") != "":
+		flags.append_array(["--daylight", OS.get_environment("DAYLIGHT")])
+	var booted: Boot.Booted = await seat.boot(t, "user://curly_walrus_what_shuts_a_sidewalk.json", flags)
 	await Boot.press_title(t, booted.main)
 	await Boot.wait_out_her_door(t, booted.main)
 	_city = Boot.city(booted.main)
@@ -73,9 +77,15 @@ func _picture(t: TestRunner, events: EventManager, id: String, place: String) ->
 	print("SHOT %s %s: middle %s, sidewalk's %s, stood at %s, variant %d" % [id, place, middle, across, stood.global_position,
 			stood.picture_variant()])
 	await _save(t, "%s-%s" % [id, place])
+	if OS.get_environment("CLIP") != "":
+		await _pass(t, TICKS_BEFORE_A_CLIP)
+	var began := stood.clock()
 	for n in int(OS.get_environment("CLIP")):
-		await _pass(t, TICKS_A_PICTURE)
+		# By the event's own clock, since saving a picture takes ticks too.
+		while stood.clock() < began + n * SECONDS_A_PICTURE - 0.001:
+			await _pass(t, 1)
 		await _save(t, "%s-%s-%04d" % [id, place, n])
+	print("CLIP %s %s: %.2f s of the event's clock" % [id, place, stood.clock() - began])
 	events.retire(stood)
 	await _pass(t, 5)
 

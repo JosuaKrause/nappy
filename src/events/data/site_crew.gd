@@ -37,61 +37,18 @@ const _DIGS: Array[int] = [
 ]
 
 
-## One of the two at a site: his pictures, and the point of each that lies on the middle of the site's ground.
-class Worker extends RefCounted:
-	var _named: String
-	var _middle: Vector2
-	var _middle_of_the_shadow: Vector2
-	var _shown: Array[int]
-
-	func _init(named: String, middle_of_the_ground: Vector2, on_the_shadow: Vector2, shown_in_a_round: Array[int]) -> void:
-		_named = _FOLDER + named
-		_middle = middle_of_the_ground
-		_middle_of_the_shadow = on_the_shadow
-		_shown = shown_in_a_round
-
-	func middle() -> Vector2:
-		return _middle
-
-	func middle_of_the_shadow() -> Vector2:
-		return _middle_of_the_shadow
-
-	## His picture `now` seconds into the site's day.
-	func picture(now: float) -> String:
-		return "%s_%03d" % [_named, _shown[SiteCrew.step_at(now) % _shown.size()]]
-
-	## The shadow that lies under it.
-	func shadow(now: float) -> StringName:
-		return StringName(picture(now) + "_shadow")
-
-	## Every picture of his, shadows apart.
-	func pictures() -> Array[String]:
-		var found: Array[String] = []
-		for which: int in _shown.max() + 1:
-			found.append("%s_%03d" % [_named, which])
-		return found
-
-
-static var _across: Array[Worker] = [
-	Worker.new("dug_up_across_looks", Vector2(-9.0, 80.0), Vector2(17.0, 60.0), _LOOKS),
-	Worker.new("dug_up_across_digs", Vector2(65.0, 53.0), Vector2(91.0, 33.0), _DIGS),
+static var _across: Array[PlacePerson] = [
+	PlacePerson.new(_FOLDER + "dug_up_across_looks", Vector2(-9.0, 80.0), _LOOKS, STEP).with_shadows(Vector2(17.0, 60.0)),
+	PlacePerson.new(_FOLDER + "dug_up_across_digs", Vector2(65.0, 53.0), _DIGS, STEP).with_shadows(Vector2(91.0, 33.0)),
 ]
-static var _up: Array[Worker] = [
-	Worker.new("dug_up_up_looks", Vector2(22.0, 96.0), Vector2(48.0, 76.0), _LOOKS),
-	Worker.new("dug_up_up_digs", Vector2(22.0, 48.0), Vector2(48.0, 28.0), _DIGS),
+static var _up: Array[PlacePerson] = [
+	PlacePerson.new(_FOLDER + "dug_up_up_looks", Vector2(22.0, 96.0), _LOOKS, STEP).with_shadows(Vector2(48.0, 76.0)),
+	PlacePerson.new(_FOLDER + "dug_up_up_digs", Vector2(22.0, 48.0), _DIGS, STEP).with_shadows(Vector2(48.0, 28.0)),
 ]
 
 
-## The two at a site on a street running up the screen where `runs_up`, and across it otherwise, in the order they are drawn.
-static func at(runs_up: bool) -> Array[Worker]:
+## The two at a site on a street running up the screen where `runs_up`, and across it otherwise, in the order they are
+## drawn. Both go round in the same time.
+static func at(runs_up: bool) -> Array[PlacePerson]:
 	return _up if runs_up else _across
 
-
-## How many steps have begun `now` seconds into the site's day.
-static func step_at(now: float) -> int:
-	return maxi(0, floori(now / STEP))
-
-
-## How long a round is, in seconds: both go round in the same time.
-static func round_seconds() -> float:
-	return _DIGS.size() * STEP
