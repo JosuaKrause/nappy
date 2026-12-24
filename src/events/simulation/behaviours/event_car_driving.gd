@@ -61,7 +61,7 @@ extends EventBehaviour
 ## the event car's alone stays here, the refusal of a step past the line.
 ##
 ## **It goes past somebody at the curb as the crowd's cars do** (`EventCarBerth`), one at its real size: over toward the
-## middle inside its lane by what leaves her clear (`LaneBerth.beside()`), and at the crowd's crawl where she could step into
+## middle by what leaves her clear (`LaneBerth.beside()`), and at the crowd's crawl where she could step into
 ## its side (`WayPastHer.of()`), so it never stands there for as long as she does.
 ##
 ## **It saves nothing across a stream-out**: whether it stands is decided again every step, and a
@@ -81,8 +81,8 @@ const PATROL_STRIKE_LEAD := 0.1
 const DRIVEN_CLEARANCE := 0.5
 
 ## How long before its turn a long vehicle is to be on its lane's line again, in px: more than it takes to steer back from as
-## far over as any lane has room for (`LaneBerth`).
-const BACK_ON_ITS_LINE_WITHIN := 48.0
+## far over as it may be (`LaneBerth.beside()`).
+const BACK_ON_ITS_LINE_WITHIN := 72.0
 
 ## Whether the car is standing: its last step's movement was taken back — it would have put the
 ## body into her, turned her into its path, or crossed a stop line it gives way at — or, on its
@@ -414,7 +414,8 @@ func _asks_its_way(at: Vector2) -> WayPastHer:
 func _berth_for_her(at: Vector2) -> float:
 	if not _known or not _map.has_street_lattice() or not drives_its_route():
 		return 0.0
-	var sees := Tuning.CAR_JUNCTION_SIGHT + _map.lattice().widest_street_px()
+	# As far as its warning reaches at the least, or a fast one that stands would find no way past her and never set off.
+	var sees := maxf(Tuning.CAR_JUNCTION_SIGHT + _map.lattice().widest_street_px(), _course.speed() * _warning)
 	if at.distance_to(_where.at()) > sees + _touch.reach() + _where.ground().reach():
 		return 0.0
 	var way := _route.its_way(at, sees, 0.0)

@@ -6,6 +6,7 @@ func run(t: TestRunner) -> void:
 	_test_it_goes_over_and_back(t)
 	_test_what_it_says_of_further_on(t)
 	_test_it_lays_its_way(t)
+	_test_a_wide_one_has_what_a_car_leaves_of_the_other_lane(t)
 
 func _test_it_stands_where_it_is(t: TestRunner) -> void:
 	var berth := LaneBerth.new()
@@ -66,3 +67,25 @@ func _test_it_lays_its_way(t: TestRunner) -> void:
 				on += 1.0
 			t.check(piece.place(0.0).dot(to_the_middle) <= berth.over() + 0.5,
 					"a piece is no further over than the car is by its end (%.2f, %.2f)" % [piece.place(0.0).dot(to_the_middle), berth.over()])
+
+## For her at the very edge of the curb one wider than the crowd's cars goes over the middle, clear of a car on the other
+## lane's line; a car stays in its own.
+func _test_a_wide_one_has_what_a_car_leaves_of_the_other_lane(t: TestRunner) -> void:
+	for up: bool in [true, false]:
+		var street := Lattices.game().streets(up)
+		var lane := street.lane(CrowdLanes.road_lane(street, 1.0))
+		var line := CrowdLanes.lane_centre(street, 2, CrowdLanes.road_lane(street, 1.0))
+		var half_the_road := street.road_px() * 0.5
+		var her_side := street.middle_px(2) + lane.curb_side() * (half_the_road + 0.1)
+		var at := CarTurn.world(up, 0.0, line)
+		var stands := CarTurn.world(up, 200.0, her_side)
+		var her := HerGround.new(stands, stands + CarTurn.world(up, Tuning.PLAYER_BODY_RADIUS, 0.0), Stroller.PRAM_BODY_RADIUS)
+		var cars := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+		var past_the_middle := {}
+		for vehicle: VehicleFootprint in [cars, VehicleFootprint.of(&"fire_truck")]:
+			var over := LaneBerth.beside(her, vehicle, lane, up, line, at, CarTurn.world(up, 1.0, 0.0), 400.0)
+			past_the_middle[vehicle] = over + vehicle.half_width(up) - half_the_road * 0.5
+		t.check(past_the_middle[cars] <= 0.0, "a car keeps inside its own lane (%.1f px)" % past_the_middle[cars])
+		var truck: float = past_the_middle[VehicleFootprint.of(&"fire_truck")]
+		t.check(truck > 0.0 and truck < half_the_road * 0.5 - cars.half_width(up),
+				"the fire truck goes over the middle and leaves a car in the other lane its room (%.1f px)" % truck)

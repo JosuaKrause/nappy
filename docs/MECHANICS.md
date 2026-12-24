@@ -753,8 +753,8 @@ The rules, and they are separable:
   street running up the screen and 8.1 on one running across, only while it drives, and goes past at its crawl. It does so
   anywhere along the curb, for her and for no walker of the crowd. **Away from a crosswalk it does not wait for a stroller held
   out over the road**: as far over as its lane lets it be, it passes over the stroller's front by about 2px on a street running up
-  and 3 on one running across. An event's car does not: it waits for her within about a px of
-  the edge for as long as she stands.
+  and 3 on one running across. An event's car goes by her along the edge
+  the same way, but waits for the stroller; one not at its real size yet (the unmarked van) waits for her within about a px of the edge too.
 - **The approach is shaped by `CAR_ZEBRA_APPROACH_BRAKE`, not by `CAR_BRAKE`.** The gentle rate
   is what makes the easing begin as the crossing comes into sight; `CAR_BRAKE` stays in reserve
   for the emergency. Shaping it with the hard brake makes the onset of braking and the commit

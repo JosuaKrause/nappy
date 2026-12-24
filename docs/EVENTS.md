@@ -1182,7 +1182,8 @@ one created in her lane within its warning waits where it was created until she 
 rather than driving off at her: being put into her path is not her stepping into its path. **A turn that would newly put her in front of it** within its
 warning — the raid's pacing car reversing at the end of its beat with her standing behind it — is
 refused the same way, and the car stands. **It never stands for good for somebody who only stands at the curb**: for her at
-the very edge, whom it would touch on its lane's line, it keeps over toward the middle inside its own lane, and goes by at the
+the very edge, whom it would touch on its lane's line, it keeps over toward the middle inside its own lane (the fire truck, which
+nearly fills its lane, over the middle too, by what a car in the other lane leaves), and goes by at the
 crowd's crawl (30px/s) where she could step into its side, then comes back to its line and its speed (`EventCarBerth`). With her
 stroller out over the road in its way it waits. **It gives way where the crowd's cars do**: short of a
 zebra she wants to cross at (`CrosswalkWish`, the crowd's own answer) on a street whose traffic gives way, and at a red light, where

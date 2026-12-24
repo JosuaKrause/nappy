@@ -147,7 +147,8 @@ and for no walker of the crowd. That it passes her there at all, and keeps over 
 pick, open to the player's overturn (the record golden-pelican-tiny-llama). **An event's car at its real size does the same**
 (`EventCarBerth`, `EventCarDriving._berth_for_her()`), and comes to the crawl and back to its speed as the crowd's do, though it
 stands at once from any speed; `tests/test_event_car_past_the_curb.gd` holds it to that and `tests/test_car_past_the_curb.gd` the
-crowd's. One whose picture is not at its real size yet (the unmarked van) has one speed and no berth, so it waits
+crowd's. **One wider than the crowd's cars** (the fire truck) nearly fills its lane, so it goes over the middle too, by what a car in
+the other lane leaves of it (`LaneBerth.beside()`). One whose picture is not at its real size yet (the unmarked van) has one speed and no berth, so it waits
 for good for her within about a px of the edge.
 
 **A car longer than a road is wide (`LongTurn.is_for()`, the fire engine) and the crowd's cars tell each other where they are**

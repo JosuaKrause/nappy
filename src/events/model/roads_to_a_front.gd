@@ -20,7 +20,7 @@ extends RefCounted
 ## length twice by half**: past the edge of her view, and at the road's end. One side is enough, since the engine takes the
 ## side that has a place; toward a side cut off nearer she only has none there. `tests/test_roads_to_a_front.gd` stands her
 ## at every place she sees such a fire from, and fails where the length is too short or too long.
-const ROOM_BUT_FOR_ITS_LENGTH := 975.0 + Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST
+const ROOM_BUT_FOR_ITS_LENGTH := 1003.0 + Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST
 ## What is left between the car's end and the paving or the junction box it stops short of, in px: a quarter of a tile.
 const CLEAR := Tuning.TILE_SIZE * 0.25
 

@@ -294,7 +294,7 @@ func _test_a_walker_and_the_dog_he_leads_cast_an_oval_each(t: TestRunner) -> voi
 ## outlines the debug view traces.
 func _test_a_drawn_vehicle_casts_one_oval_per_wheel_pair(t: TestRunner) -> void:
 	var atlas := _atlas()
-	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("fire_truck"), false, atlas)
+	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("abduction"), false, atlas)
 	var shadow := _shadow_of(instance)
 	t.check(shadow != null and shadow.shown().size() == 2,
 			"a car casts an oval per wheel pair (%d)" % [0 if shadow == null else shadow.shown().size()])
@@ -398,7 +398,7 @@ func _test_a_figures_oval_is_lifted_with_it(t: TestRunner) -> void:
 ## frame of its run, however high the body rides (zero lift, and it hangs the bob below the ground).
 func _test_a_vehicles_oval_stays_on_the_ground(t: TestRunner) -> void:
 	var atlas := _atlas()
-	var def := Shipped.rows().by_id("fire_truck")
+	var def := Shipped.rows().by_id("abduction")
 	var route := PackedVector2Array([Vector2.ZERO, Vector2(1200.0, 0.0)])
 	var car := EventInstance.new()
 	var drawer := RecordingEventDrawer.new(atlas)
@@ -419,7 +419,7 @@ func _test_a_vehicles_oval_stays_on_the_ground(t: TestRunner) -> void:
 			var traced := _bounds(car.shadow_outlines(Vector2.ZERO))
 			worst = maxf(worst, absf(shadow.shown()[0].position.y - traced.position.y))
 	t.check(shadow != null and lifted_frames > 0,
-			"the engine rolled with its body lifted (%d frames)" % lifted_frames)
+			"the van rolled with its body lifted (%d frames)" % lifted_frames)
 	t.check(worst < 0.2, "and its oval stayed on the ground (off by %.2f at worst)" % worst)
 	car.free()
 	atlas.release(&"events")
