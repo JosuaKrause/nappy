@@ -279,10 +279,12 @@ func _test_the_flag_table_says_what_each_setting_takes(t: TestRunner) -> void:
 		"house-rows": _ends(CitySizes.HOUSE_ROWS), "archways": _ends(CitySizes.ARCHWAYS),
 		"roof-reach": _ends(CitySizes.ROOF_REACH_PX),
 		"up-the-screen": "%s..1" % GroundRule.LEAST,
+		"lead-grows": "/".join([_ends(Vector2i(0, roundi(Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST))),
+				_ends(Vector2i(0, roundi(Tuning.CAMERA_LEAD_GROWS_DOWN)))]),
 	}
 	var source := FileAccess.get_file_as_string("res://src/dev/dev_flags.gd")
 	var table := source.get_slice("## DEV_FLAG_VALUES\n", 1).get_slice("## END_DEV_FLAG_VALUES", 0)
-	for setting: String in CitySizes.SETTINGS.keys() + GroundRule.SETTINGS.keys():
+	for setting: String in CitySizes.SETTINGS.keys() + GroundRule.SETTINGS.keys() + ["lead-grows"]:
 		var form: String = forms[setting]
 		var line := ""
 		for candidate in table.split("\n"):
@@ -290,7 +292,7 @@ func _test_the_flag_table_says_what_each_setting_takes(t: TestRunner) -> void:
 				line = candidate.get_slice("--%s " % setting, 1)
 		t.check(line.get_slice(" ", 0) == form, "the table's form of --%s is %s: '%s'" % [setting, form, line])
 		var said := line.trim_prefix(form)
-		for number in form.replace("x", "..").replace(",", "..").split(".."):
+		for number in form.replace("x", "..").replace(",", "..").replace("/", "..").split(".."):
 			t.check(said.contains(number), "and its words name %s: '%s'" % [number, said])
 
 func _ends(least_and_most: Vector2i) -> String:

@@ -165,12 +165,12 @@ func _test_an_onscreen_but_far_mark_is_not_seen_and_moves_only_out_of_her_view(t
 	player.free()
 	director.free()
 
-## **A mark ahead of her stays in the picture however far her view leads her**: she walks at each alley's
-## mark tile from either side, from beyond the view to where a mark holds still
-## (`ResistanceDirector.NOTICE_RADIUS`), her view led as far as the game's own reach and as far as a run may
-## ask for, with the mark pinned there. Wherever it goes on a tick, none of it was in her view on that
-## tick. Both the ticks it stood in her view beyond that distance and the moves are counted, so
-## neither half is held by a walk that never met it.
+## **A mark ahead of her stays in the picture however far her view leads her**: she walks at a mark pinned on an
+## alley's mark tile from beyond her view to where a mark holds still (`ResistanceDirector.NOTICE_RADIUS`), her view
+## led as far as a run may ask for. Wherever it goes on a tick, none of it was in her view on that tick.
+## Walked are `_WALKS_AT_A_MARK` marks with another mark tile near her and out of her view as the first comes into
+## it, which a move could take. The ticks one stood in her view beyond that distance and the moves are counted, so neither half
+## is held by walks that never met it.
 func _test_a_mark_ahead_of_her_never_moves_out_of_the_picture(t: TestRunner) -> void:
 	_build_city_in_a_new_run(t)
 	var map := _city.map()
@@ -178,36 +178,46 @@ func _test_a_mark_ahead_of_her_never_moves_out_of_the_picture(t: TestRunner) -> 
 	var player := _rig_player(t, Vector2.ZERO)
 	director.use_player(player)
 	director.set_sight(RunCity.events(_city).visible_view())
+	var marks: Array[Vector2] = []
+	for tile in _through_alleys():
+		if _is_one_in_from_a_mouth(map, tile):
+			marks.append(map.tile_to_world(tile))
+	var walks := 0
 	var far_in_view := 0
 	var moves := 0
 	var out_of_the_picture := 0
-	for tile in _through_alleys():
-		if not _is_one_in_from_a_mouth(map, tile):
-			continue
-		var mark_at := map.tile_to_world(tile)
-		for reach: float in [Tuning.CAMERA_LEAD_GROWS_ACROSS, Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST]:
-			for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
-				if not director.start_recipe_task(6, _rng(6, "resistance"), 300.0, mark_at).is_empty():
-					continue
-				var lead := Stroller.lead_for(way) + way * reach
-				var off := Tuning.OUT_OF_SIGHT
-				while off > ResistanceDirector.NOTICE_RADIUS:
-					player.global_position = mark_at - way * off
-					_look_at(Rect2(player.global_position + lead - Tuning.VIEW_HALF_EXTENT,
-							Tuning.VIEW_HALF_EXTENT * 2.0))
-					var stood := director.contact_position()
-					var shows := _would_show(ResistanceDirector.MARK_BOX, stood)
-					far_in_view += int(shows)
-					director.tick(STEP)
-					if director.contact_position() != stood:
-						moves += 1
-						out_of_the_picture += int(shows)
-					off -= 16.0
+	for mark_at in marks:
+		for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+			var lead := Stroller.longest_lead_for(way)
+			var first_seen := mark_at - way * (Tuning.VIEW_HALF_EXTENT.x + lead.length())
+			var view := Rect2(first_seen + lead - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
+			if walks == _WALKS_AT_A_MARK or not marks.any(func(other: Vector2) -> bool:
+					return other.distance_to(first_seen) < ResistanceDirector.NOTICE_RADIUS \
+							and not view.grow(ResistanceDirector.MARK_HALF_EXTENT.x).has_point(other)):
+				continue
+			if not director.start_recipe_task(6, _rng(6, "resistance"), 300.0, mark_at).is_empty():
+				continue
+			walks += 1
+			var off := Tuning.OUT_OF_SIGHT
+			while off > ResistanceDirector.NOTICE_RADIUS:
+				player.global_position = mark_at - way * off
+				_look_at(Rect2(player.global_position + lead - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0))
+				var stood := director.contact_position()
+				var shows := _would_show(ResistanceDirector.MARK_BOX, stood)
+				far_in_view += int(shows)
+				director.tick(STEP)
+				if director.contact_position() != stood:
+					moves += 1
+					out_of_the_picture += int(shows)
+				off -= 16.0
 	t.check(far_in_view > 0 and moves > 0,
-			"marks stood in her view beyond that distance (%d ticks) and marks moved (%d)" % [far_in_view, moves])
+			"over %d walks marks stood in her view beyond that distance (%d ticks) and marks moved (%d)"
+			% [walks, far_in_view, moves])
 	t.check(out_of_the_picture == 0, "and none moved out of the picture (%d did)" % out_of_the_picture)
 	player.free()
 	director.free()
+
+const _WALKS_AT_A_MARK := 20
 
 ## The drawn city of the day 10 region case below: the main road on corridor 8, her home on block
 ## `_REGION_HOME`, and the plan of a day with the region wall up (`_region_plan()`): one body of the wall

@@ -68,9 +68,10 @@ pursuer sent from out of her sight (the resistance's trap, the torn poster's man
   inside it already, where the distance is not warning enough, or for a thing that comes all at
   once (`EventDef.comes_all_at_once()`: the explosion, whose badge is the whole of its notice).
   **Such a thing's badge goes up only where her running for the whole of it cannot bring the place
-  into her sight**, so it never comes down without its bang (minty-dolphin #852), and the
-  explosion's set-off distance (`EventCatalogue.FINALE_EXPLOSION_SET_OFF_WITHIN`) is far enough
-  out that walking or running into it never makes the badge wait.
+  into her sight**, so it never comes down without its bang (minty-dolphin #852), and `SetOffWatch`
+  sets it off from far enough out that walking or running at it never makes the badge wait: its row's
+  own distance (`EventCatalogue.FINALE_EXPLOSION_SET_OFF_WITHIN`), or what is out of her sight
+  (`Tuning.OUT_OF_SIGHT`), how far her view can come meanwhile and what it draws, where that is more.
 
 **Every screen-edge badge comes from this path** (minty-dolphin #852): a warning, then the thing it
 created keeping the badge until any of it is in sight (`EventInstance.was_warned_of()`,

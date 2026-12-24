@@ -103,7 +103,8 @@ extends RefCounted
 ## **What the value of a setting may be** (`_settings()`): after the flag the form of each value, its numbers' least and
 ## most with the letter or comma that parts them, and then what it is, in words. `tools/lib_dev_flags.sh` refuses a
 ## value of another form before Godot starts and prints the words in `--help`. The numbers are the ones the game
-## refuses by (`CitySizes.refusal()`, `GroundRule.LEAST`), which `tests/test_run_config.gd` holds these lines to.
+## refuses by (`CitySizes.refusal()`, `GroundRule.LEAST`, `lead_growth()`), and a number the flag takes only if one
+## is there (`?` above) has its form after a slash, which `tests/test_run_config.gd` holds these lines to.
 ##
 ## DEV_FLAG_VALUES
 ##   --block 10..14x10..14 a block in tiles, wide x deep, each way 10 to 14: 10x13
@@ -114,6 +115,7 @@ extends RefCounted
 ##   --archways 1..2 the ways into a courtyard: 1 or 2
 ##   --roof-reach 0..32 how far a roof is drawn over the sidewalk behind its building, in px, 0 to 32: 16
 ##   --up-the-screen 0.4..1 how fast she goes and how far reaches go up and down the screen beside sideways, each from 0.4 to 1: 0.643 1
+##   --lead-grows 0..125/0..45 how much further the camera leads her the longer she goes one way, in whole px across the screen, 0 to 125, and down it if a second number is given, 0 to 45: 110 45
 ## END_DEV_FLAG_VALUES
 ##
 ## Which of the flags above mark a run as a **rig** rather than a person at the keyboard: the ones
