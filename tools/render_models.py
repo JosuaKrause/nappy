@@ -390,6 +390,7 @@ MOVING_VAN = "brisk-toad-moving-vans-real-size-2026-12-21"
 ICE_CREAM = "rosy-kestrel-ice-cream-truck-real-size-2026-12-21"
 SELLER = "rosy-kestrel-the-seller-does-something-2026-12-21"
 REPAIR_VAN = "quiet-bunny-sewer-repair-van-real-size-2026-12-21"
+CREWS = "quiet-bunny-cable-and-power-crews-2026-12-23"
 WORKER = "silver-alpaca-the-worker-goes-up-and-down-2026-12-21"
 BACKING_TRUCK = "brisk-toad-backing-truck-real-size-2026-12-21"
 STANDING = "art-real-size-standing-scenes-2026-12-15"
@@ -525,7 +526,7 @@ REAL_SIZE_FAMILIES = (
     ),
     _real_size(
         "repair-van",
-        "the sewer crew's repair van at real size, its worker and its cones (the worker's renders take about an hour)",
+        "the three crews' repair vans at real size, their workers and the cones (the renders take over two hours)",
         "repair_van",
         (
             Blender(_record(REPAIR_VAN, "repair_van.py"), _out("repair")),
@@ -541,8 +542,16 @@ REAL_SIZE_FAMILIES = (
                 *("--worker-renders", "{work}/worker"),
             ),
             _collect("repair_van_cones", "--models", "{work}/cones/repair_van_cones", into="repair_van"),
+            # The cable crew and the power crew, on the sewer crew's ground, camera and light.
+            Blender(_record(CREWS, "crews.py"), _out("crews")),
+            Blender(_record(CREWS, "crews.py"), (*_out("crews"), "--shadow")),
+            Python(
+                _record(CREWS, "pictures.py"),
+                ("collect", "--renders", "{work}/crews", *_out("real-repair_van")),
+                ("numpy==2.3.5",),
+            ),
         ),
-        also=("repair_van_cones",),
+        also=("repair_van_cones", "repair_van_cable", "repair_van_power"),
     ),
     _parked(
         "backing-truck",

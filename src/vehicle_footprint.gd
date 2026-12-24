@@ -27,6 +27,9 @@ const CROWD_CAR_LONG := 88.5
 const EVENTS_VEHICLE_TURNING := &"events_vehicle_turning"
 const _AT_A_CORNER := Vector2(12.0, 14.0)
 
+## The repair van with its work site, whichever crew's it is: one body in three coats.
+const _REPAIR_VAN := Vector3(196.0, 54.4, 75.0)
+
 ## Long, wide and high of every vehicle at its real size beside people, in px of ground, by its name: its model's own
 ## measures of what stands on the ground or right over its tires, its body, and never of what only hangs out over it, a
 ## mirror or an open door; the height without a taxi's sign.
@@ -41,8 +44,11 @@ const _SIZES: Dictionary[StringName, Vector3] = {
 	# The van's with its ramp down.
 	&"moving_van": Vector3(220.1, 54.4, 77.3),
 	&"ice_cream_truck": Vector3(145.0, 53.6, 71.5),
-	# The van and its work site, one behind the other.
-	&"repair_van": Vector3(196.0, 54.4, 75.0),
+	# The van and its work site, one behind the other: the sewer crew's, and the cable crew's and the power crew's on the
+	# same ground.
+	&"repair_van": _REPAIR_VAN,
+	&"repair_van_cable": _REPAIR_VAN,
+	&"repair_van_power": _REPAIR_VAN,
 	# How far the row of cones on the road beside it reaches along the curb and out from it.
 	&"repair_van_cones": Vector3(191.8, 8.0, 16.4),
 	&"backing_truck": Vector3(176.0, 56.0, 82.2),

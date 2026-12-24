@@ -188,7 +188,7 @@ func _step_in_key() -> int:
 		return super()
 	return RollingWheels.drawing(event.path_travelled(), _share_of_its_bob())
 
-## The looks somebody works at: the seller at his window and the man in the manhole.
+## The looks somebody works at: the seller at his window and the repair crews at their sites.
 const WITH_A_CREW: Array[EventDef.Look] = [EventDef.Look.ICE_CREAM_VAN, EventDef.Look.REPAIR_VAN]
 
 ## What the person who works at it does now, a step of `VanCrewClock`; nobody for a vehicle without one.
@@ -196,7 +196,10 @@ func _crew_step() -> String:
 	if _look.picture() not in WITH_A_CREW:
 		return VanCrewClock.GONE
 	if _crew == null:
-		_crew = VanCrewClock.new(_look.picture() == EventDef.Look.ICE_CREAM_VAN, hash(event.idle_offset()))
+		var set_round: Array[VehicleKit.Beat] = []
+		if not _parked.is_empty():
+			set_round = _parked_kit().worker_round()
+		_crew = VanCrewClock.new(_look.picture() == EventDef.Look.ICE_CREAM_VAN, hash(event.idle_offset()), set_round)
 	return _crew.step_at(event.clock())
 
 ## No picture of a vehicle rendered from a model has a second frame for a stride, so the stride asks

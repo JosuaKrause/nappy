@@ -46,6 +46,29 @@ const _SELLING_END_ON: Array[String] = ["still", "holds_out"]
 const _WORKING: Array[String] = ["up_00", "up_01", "up_02", "up_03", "up_04", "up_05", "up_06", "up_07", "up_08",
 		"up_09", "up_10", "up_11", "up_12", "still", "brings", "over", "lays", "lets_go", "grips", "pushes", "rises",
 		"top", "looks_left", "looks_right"]
+## Where the pictures of the cable worker and of the power worker lie on their vans', in the order of `STREET_WAYS`.
+const _CABLE_CORNERS: Array[Vector2] = [Vector2(17.0, 52.0), Vector2(15.0, 133.0), Vector2(144.0, 59.0),
+		Vector2(15.0, 143.0)]
+const _POWER_CORNERS: Array[Vector2] = [Vector2(22.0, 47.0), Vector2(14.0, 133.0), Vector2(160.0, 50.0),
+		Vector2(15.0, 138.0)]
+
+
+## **One step of the round somebody at a vehicle goes through** (`worker_round()`): the word of its picture, and the
+## least and the most seconds it is held.
+class Beat extends RefCounted:
+	var _step := ""
+	var _held := Vector2.ZERO
+
+	func _init(word: String, least: float, most: float) -> void:
+		_step = word
+		_held = Vector2(least, most)
+
+	func step() -> String:
+		return _step
+
+	## The least and the most seconds it is held.
+	func held() -> Vector2:
+		return _held
 
 
 ## **A small picture laid on a vehicle's**: a door open or on its way, or the person who moves in it at one step.
@@ -75,6 +98,8 @@ var _ground_point_on_the_shadow := Vector2.ZERO
 var _canvas_margins: Dictionary = {}
 var _doors: Dictionary[String, Array] = {}
 var _people: Dictionary[String, Array] = {}
+## The round of the person who works at it, where it is a set one (`worker_round()`).
+var _round: Array[Beat] = []
 ## Each lamp of `VehicleLamps` it has a picture of, with the ways that show it.
 var _lamps: Dictionary[StringName, Array] = {}
 
@@ -166,6 +191,12 @@ static func _make_all() -> Array[VehicleKit]:
 		# The van and its work site in one picture.
 		VehicleKit.new("repair_van", repair, &"vehicle_repair_van",
 				STREET_WAYS, _BOTTOM_ROW, Vector2(111.0, 123.0))._with_worker(),
+		# The cable crew's and the power crew's vans stand on the sewer crew's ground, each with a worker who goes
+		# through a round of his own.
+		VehicleKit.new("repair_van_cable", repair, &"vehicle_repair_van",
+				STREET_WAYS, _BOTTOM_ROW, Vector2(111.0, 123.0))._with_a_round(_CABLE_CORNERS, _the_cable_round()),
+		VehicleKit.new("repair_van_power", repair, &"vehicle_repair_van",
+				STREET_WAYS, _BOTTOM_ROW, Vector2(111.0, 123.0))._with_a_round(_POWER_CORNERS, _the_power_round()),
 		# The row of cones on the road beside the repair van has pictures of its own.
 		VehicleKit.new("repair_van_cones", repair, &"vehicle_repair_van",
 				STREET_WAYS, _BOTTOM_ROW, Vector2(102.0, 124.0)),
@@ -268,6 +299,13 @@ func canvas_margins() -> Dictionary:
 	return _canvas_margins
 
 
+## The round of the person who works at it, one step after another and then over again, where it is a set one: the
+## cable crew's and the power crew's. Empty for every other vehicle, the seller's and the sewer crew's included, whose
+## rounds are drawn anew each time (`VanCrewClock`).
+func worker_round() -> Array[Beat]:
+	return _round.duplicate()
+
+
 ## The pictures of its doors heading `way`, each door's in the order it opens, the open one last; none where it has no
 ## door or its door is turned away.
 func doors(way: String) -> Array[Overlay]:
@@ -276,8 +314,8 @@ func doors(way: String) -> Array[Overlay]:
 	return found
 
 
-## The pictures of the person who moves in it, heading `way`: the ice cream truck's seller, or the man in the repair van's
-## manhole.
+## The pictures of the person who moves in it, heading `way`: the ice cream truck's seller, or whoever works at the
+## repair van's site.
 func people(way: String) -> Array[Overlay]:
 	var found: Array[Overlay] = []
 	found.assign(_people.get(way, []))
@@ -365,6 +403,65 @@ func _with_worker() -> VehicleKit:
 	_add_person("north", "worker", Vector2(13.0, 150.0), _WORKING)
 	_add_person("south", "worker", Vector2(13.0, 150.0), _WORKING)
 	return self
+
+
+## A worker who goes through `a_round`, with a picture of every step of it, laid at `corners` (in the order of
+## `STREET_WAYS`).
+func _with_a_round(corners: Array[Vector2], a_round: Array[Beat]) -> VehicleKit:
+	var steps: Array[String] = []
+	for beat in a_round:
+		if beat.step() not in steps:
+			steps.append(beat.step())
+	for n in STREET_WAYS.size():
+		_add_person(STREET_WAYS[n], "worker", corners[n], steps)
+	_round = a_round
+	return self
+
+
+## The cable worker brings the cable down hand over hand, four pulls, each of which turns the drum: the two pulls of a
+## pair close its round, so the pictures of one follow those of the other. Then he looks round at the drum, and down the
+## hole.
+static func _the_cable_round() -> Array[Beat]:
+	var found: Array[Beat] = []
+	for pair in 2:
+		for pull: Array in [[1, "feeds_08"], [9, "still"]]:
+			var first: int = pull[0]
+			var rests_in: String = pull[1]
+			for n in range(first, first + 7):
+				found.append(Beat.new("feeds_%02d" % n, 0.1, 0.1))
+			found.append(Beat.new(rests_in, 0.25, 0.4))
+	found.append_array([
+		Beat.new("still", 0.25, 0.4), Beat.new("turns_1", 0.1, 0.1), Beat.new("turns_2", 0.1, 0.1),
+		Beat.new("looks_at_drum", 1.0, 1.4), Beat.new("turns_2", 0.1, 0.1), Beat.new("turns_1", 0.1, 0.1),
+		Beat.new("still", 0.3, 0.5), Beat.new("bends", 0.15, 0.15), Beat.new("looks_down", 0.9, 1.3),
+		Beat.new("bends", 0.15, 0.15), Beat.new("still", 0.4, 0.6),
+	] as Array[Beat])
+	return found
+
+
+## The power worker turns a wrench through its swing and back, twice, bends closer, turns it once more and looks over
+## his shoulder.
+static func _the_power_round() -> Array[Beat]:
+	var turn: Array[Beat] = []
+	for n in range(1, 7):
+		turn.append(Beat.new("turns_%02d" % n, 0.1, 0.1))
+	turn.append(Beat.new("turns_07", 0.25, 0.4))
+	for n in range(6, 0, -1):
+		turn.append(Beat.new("turns_%02d" % n, 0.1, 0.1))
+	turn.append(Beat.new("still", 0.25, 0.4))
+	var found: Array[Beat] = []
+	found.append_array(turn)
+	found.append_array(turn)
+	found.append_array([
+		Beat.new("leans_1", 0.15, 0.15), Beat.new("leans_2", 0.9, 1.3), Beat.new("leans_1", 0.15, 0.15),
+		Beat.new("still", 0.3, 0.5),
+	] as Array[Beat])
+	found.append_array(turn)
+	found.append_array([
+		Beat.new("looks_right_1", 0.1, 0.1), Beat.new("looks_right_2", 0.7, 1.1), Beat.new("looks_right_1", 0.1, 0.1),
+		Beat.new("still", 0.15, 0.15),
+	] as Array[Beat])
+	return found
 
 
 func _add_person(way: String, who: String, corner: Vector2, steps: Array[String]) -> void:
