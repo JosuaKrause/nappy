@@ -9,6 +9,7 @@ extends RefCounted
 const BESIDE := 10.0
 const ROOM := 14.0
 const SWINGS_OUT := 6.0
+const HAIR := 2.0
 
 static var _car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 
@@ -64,3 +65,8 @@ func across() -> float:
 
 func half_strip() -> float:
 	return _half_strip
+
+## Half the width of the strip its body itself goes over there, with a hair to spare: who stands outside it is passed, between
+## the two lanes too, where the strips of `half_strip()` would leave nobody a place.
+func half_body() -> float:
+	return _half_strip - BESIDE + HAIR

@@ -11,8 +11,8 @@ extends RefCounted
 ## How long a car stands for people, and a walker for cars, before the other side lets it go, in seconds.
 const A_CAR_WAITS := 4.0
 const A_WALKER_WAITS := 5.0
-## How near a car that stands on his line somebody stops, in px from the strip it takes.
-const STOPS_SHORT := 8.0
+## How near the strip a car takes somebody stops who lets it by, in px: a step.
+const STOPS_SHORT := 4.0
 
 ## What the car asked about last is told (`ask()`).
 var _room := INF
@@ -90,18 +90,23 @@ func _ask_at(car: CrowdAgent, junction: Vector2i) -> void:
 			_waits = true
 			return
 
-## Whether the car would come to his line while he is on its strip.
+## Whether the car has to wait for him: it would come to his line while he is on its strip. **A car that cannot stop short of
+## his line any more drives on, and he stands beside its strip until it has**, so of the two exactly one waits.
 func _is_in_the_way(car: CrowdAgent, way: WalkOver, goes: float) -> bool:
 	var ahead := way.ahead_to(_over.across())
-	if ahead + _over.half_strip() < 0.0:
+	if ahead + _over.half_body() < 0.0:
+		return false
+	var before_it := ahead - _over.half_body()
+	var speed := car.speed()
+	if before_it > 0.0 and (_over.is_on_it() or _over.room() + CarOverALine.ROOM < CarStrategy.braking_distance(speed)):
+		if before_it < STOPS_SHORT:
+			way.stand_before_a_car(true)
 		return false
 	if _over.is_on_it():
-		# Its nose is past his line: it drives on, and he stands beside it till it has.
-		way.stand_before_a_car(ahead > 0.0 and ahead - _over.half_strip() < STOPS_SHORT)
 		return false
 	if goes <= 0.0:
-		return ahead - _over.half_strip() < STOPS_SHORT or not way.stands_before_a_car()
-	var speed := car.speed()
+		# One who stands beside its strip is passed.
+		return before_it <= 0.0
 	if VehicleTouch.moves(speed) and _over.clears() / speed < (ahead - _over.half_strip()) / goes * GapInTheTraffic.PASSES_WITHIN:
 		return false
 	return maxf(0.0, _over.room()) / maxf(speed, car.lane().cruise_speed()) < (ahead + _over.half_strip()) / goes

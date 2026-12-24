@@ -185,13 +185,13 @@ func advance(delta: float, may_steer: bool, at_his_pace: bool) -> void:
 		return
 	_is_at_it = true
 	var is_red := _curbs.is_red(_lane.is_vertical(), road, street)
-	if _way != null and _place != CurbPlaces.NONE:
+	if _way != null and not _set_out and (_stands or _place != CurbPlaces.NONE):
 		if is_red:
 			# At a red light nobody has a turn to claim.
 			_leave_the_road()
 		else:
 			_way.waits_for(delta)
-	if _place != CurbPlaces.NONE and _way == null and not is_red:
+	if (_stands or _place != CurbPlaces.NONE) and _way == null and not is_red:
 		_way = WalkOver.new(_mover, ground, road)
 		_people.waits(_way)
 	if not may_steer:
@@ -271,15 +271,13 @@ func _way_to(at: float, ahead: float, a_step: float) -> float:
 ## How far before the curb the first place lies he looks already who comes up to it, in px: a walker's few steps.
 const LOOKS_BEFORE := 12.0
 
-## He sets out from his place as soon as there is a gap, with nobody before him, and on red only one who does not heed it.
+## He sets out from where he stands as soon as there is a gap, with nobody before him, and on red only one who does not heed
+## it. One the curb has no place for stands at it all the same, and nobody is before him.
 func _consider_setting_out(is_red: bool) -> void:
-	if is_red and _heeds or _place == CurbPlaces.NONE or _curbs.has_somebody_before(_curb, _place):
+	if is_red and _heeds or _place != CurbPlaces.NONE and _curbs.has_somebody_before(_curb, _place):
 		return
 	_looks = (_looks + 1) % LOOKS_EVERY
 	if _looks == 0 and _is_there_a_gap(is_red):
-		_give_back()
-		_stands = false
-		_settled = false
 		_set_out_from_here()
 		_keep_the_line()
 
@@ -288,6 +286,9 @@ func _is_there_a_gap(is_red: bool) -> bool:
 
 ## He is on his way over, and the cars know of him.
 func _set_out_from_here() -> void:
+	_give_back()
+	_stands = false
+	_settled = false
 	_leave_the_road()
 	_set_out = true
 	_way = WalkOver.new(_mover, _ground, _road)

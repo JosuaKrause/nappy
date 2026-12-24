@@ -156,6 +156,8 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 			var on_a_road := Tile.is_road(map.tile_at(map.world_to_tile(agent.position)))
 			one.stood = one.stood + STEP if still and not on_a_road and agent.visible else 0.0
 			found["wait"] = maxf(found["wait"] as float, one.stood)
+			if OS.has_environment("MEET") and one.stood >= 20.0 and one.stood < 20.0 + STEP:
+				_say_why_he_stands(agent, signals)
 			if not on_a_road:
 				one.is_on_the_road = false
 				continue
@@ -190,6 +192,21 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 	crowd.clear()
 	her.free()
 	return found
+
+func _say_why_he_stands(walker: CrowdAgent, signals: TrafficSignals) -> void:
+	var at: WaitAtTheCurb = (walker.lane().strategy() as WalkerStrategy)._at_the_curb
+	var way := at._way
+	var blockers := ""
+	if way != null:
+		for car: CrowdAgent in at._gap._at.get(way.junction(), []):
+			if at._gap._over.look(car, way) and not at._gap._leaves_the_way(car, way, false) or at._gap._turns_round_on_it(car, way):
+				blockers += " [car %s v %.0f off %.0f stood %.0f turn %s waits %s]" % [car.position.round(), car.speed(), car.distance_to_junction(),
+						car.lane().strategy().has_waited_for_people(), car.is_turning(), car.lane().strategy().waits_for_people()]
+	print("WAITS walker at %s up %s dir %.0f, place %d, settled %s, before him %s, aside %.1f, claims %s, lit %s, out %s stands %s goes %.1f yields %.1f asks %d blocked %d ahead %.1f red %s:%s" % [walker.position.round(),
+			walker.lane().is_vertical(), walker.lane().direction(), at._place, at._settled, at._curbs.has_somebody_before(at._curb, at._place),
+			at._aside_left, way.has_waited() if way != null else -1.0, way != null and signals.is_signalled(way.junction()), at._set_out, at._stands, at._goes,
+			(walker.lane().strategy() as WalkerStrategy)._yield_left, at._asks_in, walker.lane().blocked_in(), at._to_the_curb(walker.lane().position_along()),
+			at._curbs.is_red(walker.lane().is_vertical(), at._road, walker.lane().corridor_index()), blockers])
 
 func _why(signals: TrafficSignals, one: OnFoot, walker: CrowdAgent, car: CrowdAgent, junction: Vector2i, is_lit: bool) -> String:
 	var turn := car.lane().turn()
