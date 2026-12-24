@@ -7,6 +7,15 @@ manhole" (inbox #450 in minty-hedgehog). On #2733, after #2714. The item
 (the record golden-pelican-curly-tapir), and what a person judges of it is in the review item
 golden-pelican-dotted-elk.
 
+**Two more items are met and leave with it.** curly-walrus's `parked-vans-and-trucks-at-real-size.md`, step 3 of the
+order everything gets a model in: with #2714 and these two crews every parked van and truck is its model at its real size.
+silver-alpaca's `the-worker-is-the-right-size-and-goes-up-and-down.md`, the entry's one item: #2714 puts the sewer
+worker into the game with the pictures and the waits of the record silver-alpaca, over a van with nobody in the hole,
+on a clock of each van's own, drawn only while the van is in view. He is painted over the van's picture in the event's
+own drawing and not on a scenery layer of his own, and the long shadow stays one still picture. The yes to him as he
+moves: "otherwise looks good" (inbox #2572 in frosty-elk); whether he reads as at work in the game is asked in the
+review item golden-pelican-dotted-elk.
+
 **The yes**, direct quote, to the pictures of the two models: "New: the repair van's cable crew and electricity crew
 (not in the game yet) -- cool" (inbox #2734 in pebbly-hawk). Of what is modelled already, direct quote: "let's
 the what is modeled in the game, like the vans and sewer, cable, electricity crews" (inbox #2736 in amber-marten).
