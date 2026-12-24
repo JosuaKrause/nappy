@@ -21,6 +21,8 @@ description: Rules for adding or changing an event in the catalogue — the fair
 - **A charger is off screen or on screen** (velvet-marten #699, #705; bouncy-owl #1774): off screen,
   a badge and then her view entered already charging; on screen, no badge ever, and a warning in
   her view before any charge.
+- **Something may happen in the tutorial alone only if it teaches a lesson that holds in general**
+  (inbox #2392 in jolly-otter), as the first dog walker's stop does.
 - **Excitement is a pure query.** Nothing outside `Baby` feeds her excitement meter.
 - **A guarantee about a day is decided at dawn or by a unit's own draw (`UnitDraw`)**, never in the
   streaming.
