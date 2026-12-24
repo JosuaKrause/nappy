@@ -38,6 +38,7 @@ var _lights: TrafficSignals = null
 var _where_protests_point := Callable()
 var _fronts: CityFronts = null
 var _rows: EventCatalogue = null
+var _day := 0
 var _passers_by := PassersBy.new()
 
 # ------------------------------------------------------------------- built with ---
@@ -58,6 +59,15 @@ func in_the_city(map: CityMap) -> EventSurroundings:
 func moving_by(navigator: Navigator) -> EventSurroundings:
 	_navigator = navigator
 	return self
+
+## The day it is (`EventWorld.take_the_day()`), which says whose roadblocks stand (`BarrierKit.force_on()`); 0 for none.
+func on_day(day: int) -> EventSurroundings:
+	_day = day
+	return self
+
+## The day it is.
+func day() -> int:
+	return _day
 
 ## Where she is (`WhereSheIs`), in place of the one it makes itself: the one its manager tells
 ## once a physics tick. Never null: hand none to keep its own.

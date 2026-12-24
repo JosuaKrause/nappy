@@ -11,9 +11,10 @@ extends RefCounted
 ## barrier post its guards stand at (`barrier_post`, none for a row with no post), and the ground
 ## the event covered (`trail`, which the schoolchildren and the policeman chasing the robber stand
 ## along; none for a row whose
-## look trails nothing along its heading).
+## look trails nothing along its heading), and whose roadblocks stand on the day (`force`).
 static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
-		drawer: EventDrawer, skip_draw: bool, drawn_view: DrawnView, barrier_post: EventBarrierPost, trail: EventTrail) -> EventLook:
+		drawer: EventDrawer, skip_draw: bool, drawn_view: DrawnView, barrier_post: EventBarrierPost, trail: EventTrail,
+		force := BarrierKit.Force.POLICE) -> EventLook:
 	match look.picture():
 		EventDef.Look.CAT, EventDef.Look.MOUSE, EventDef.Look.YELLER, EventDef.Look.NEIGHBOR, \
 				EventDef.Look.DOG_WALKER, EventDef.Look.BUSKER, EventDef.Look.LOOSE_DOG, \
@@ -48,11 +49,13 @@ static func for_row(event: EventInstance, look: LookSpec, body: BodySpec,
 			return RankLook.new(event, look, body, drawer, skip_draw, drawn_view)
 		EventDef.Look.ROADBLOCK, EventDef.Look.CLOSING_ROADBLOCK:
 			return RoadblockLook.new(event, look, body, drawer, skip_draw, drawn_view,
-					barrier_post)
+					barrier_post, force)
 		EventDef.Look.BURNING_BUILDING:
 			return FireLook.new(event, look, body, drawer, skip_draw, drawn_view)
-		EventDef.Look.CHECKPOINT_HUT, EventDef.Look.CHECKPOINT_GATE:
+		EventDef.Look.CHECKPOINT_HUT:
 			return CheckpointLook.new(event, look, body, drawer, skip_draw, drawn_view)
+		EventDef.Look.CHECKPOINT_GATE:
+			return BoomLook.new(event, look, body, drawer, skip_draw, drawn_view)
 	# `NONE`; `BURNT_SHELL`, drawn on the building it stands against; and a look drawn only in its
 	# badge (`LookSpec.drawn_only_in_its_badge()`, `EXPLOSION`).
 	return EventLook.new(event, look, body, drawer, skip_draw, drawn_view)

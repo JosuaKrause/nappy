@@ -189,6 +189,7 @@ func day() -> int:
 ## Tells the world which day it is (`EventManager`, as a walk starts).
 func take_the_day(day: int) -> void:
 	_day = day
+	_surroundings.on_day(day)
 
 ## Where the manager, the day's planning and every instance it creates write their own account for
 ## the run log (`EventSurroundings.trace()`).
