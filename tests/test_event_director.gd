@@ -390,7 +390,7 @@ func _test_a_convoy_is_sited_only_where_the_ground_holds_while_its_badge_is_up(
 		return
 	var wanted := (plain[1] as PackedVector2Array)[0]
 	var def := plain[0] as EventDef
-	var reach := PendingWarning.reach_during_the_badge(def)
+	var reach := PendingWarning.reach_during_the_badge(def) + PendingWarning.growth_during_the_badge(Vector2.DOWN)
 	var back := float(EventDirector.SETS_OFF_BACK * TILE)
 	for margin: float in [-TILE * 0.25, TILE * 0.5]:
 		var way := _StartsAboveWayOn.new(wanted.y + reach + margin - back)
@@ -854,7 +854,7 @@ func _test_a_crossing_convoy_holds_while_she_crosses_her_street_under_its_badge(
 	var def := plain[0] as EventDef
 	var path := plain[1] as PackedVector2Array
 	var going := (path[1] - path[0]).normalized()
-	var reach := PendingWarning.reach_during_the_badge(def)
+	var reach := PendingWarning.reach_during_the_badge(def) + PendingWarning.growth_during_the_badge(going)
 	for margin: float in [-TILE * 0.25, TILE * 0.5]:
 		var way := _OffTheCrossingWayOn.new()
 		way.turns = true

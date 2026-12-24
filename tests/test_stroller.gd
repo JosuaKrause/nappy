@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	await _test_her_camera_leads_her_further_up_by_a_figures_height(t)
 	await _test_her_view_stays_within_out_of_sight_as_she_turns_from_up(t)
 	await _test_her_view_leads_further_as_she_goes_on_and_a_stop_takes_only_that(t)
+	await _test_her_view_leads_no_further_while_a_wall_stops_her(t)
 	await _test_her_view_holds_still_on_her_while_she_stands_at_the_start_of_a_day(t)
 	await _test_pressing_into_a_wall_is_not_a_first_step(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
@@ -708,6 +709,35 @@ func _test_her_view_leads_further_as_she_goes_on_and_a_stop_takes_only_that(t: T
 				"walking %s her view comes to lead her by %v, %v of it grown" % [way, grown, grown - first_lead])
 		t.check(camera.offset.distance_to(first_lead) < 0.5,
 				"and once she has stood it leads her by %v, as from her first steps" % camera.offset)
+	rig.free()
+
+## **Steered at a wall she does not get on, and her view leads her no further for it.**
+func _test_her_view_leads_no_further_while_a_wall_stops_her(t: TestRunner) -> void:
+	# The scene's own rig, which has the body a wall stops.
+	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
+	var rig: Stroller = scene.instantiate()
+	(rig.get_node("Baby") as Baby).use_bus(EventBus)
+	t.add_child(rig)
+	rig.use_lead_growth(Vector2(80.0, 40.0))
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	var wall := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(40.0, 400.0)
+	shape.shape = box
+	wall.add_child(shape)
+	wall.collision_layer = rig.collision_mask
+	t.add_child(wall)
+	wall.global_position = Vector2(2070.0, 2000.0)
+	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.RIGHT)
+	_steer(Vector2.RIGHT)
+	await PhysicsTicks.pass_ticks_faster(t, GROWN_TICKS, PhysicsTicks.FASTER)
+	_steer(Vector2.ZERO)
+	t.check(rig.global_position.x < 2050.0 and rig.global_position.x > 2000.0, "the wall stops her (%v)" % rig.global_position)
+	t.check(camera.offset.distance_to(Stroller.lead_for(Vector2.RIGHT)) < 0.5,
+			"steered at a wall her view leads her as from her first steps (%v)" % camera.offset)
+	wall.free()
 	rig.free()
 
 ## **The view stays centred on her while she stands at the start of a day**: put down facing south

@@ -545,6 +545,7 @@ func _physics_process(delta: float) -> void:
 	_cast_shadows()
 	var before_the_slide := global_position
 	move_and_slide()
+	_went = (global_position - before_the_slide) / delta
 	# A step is a move her own steering (or the game's hand on her) made, not a turn against a wall.
 	if input_dir != Vector2.ZERO and not global_position.is_equal_approx(before_the_slide):
 		_has_stepped = true
@@ -1085,8 +1086,7 @@ func _update_camera(delta: float) -> void:
 	# The further reach up the screen is eased once by itself before the follow takes it, so it
 	# starts from rest at a turn and the view starts no faster than without it.
 	_up_reach_now = lerpf(_up_reach_now, _up_reach(), clampf(delta * CAMERA_UP_REACH_EASE, 0.0, 1.0))
-	_growth.step(velocity.normalized() if velocity.length() > Tuning.WALK_SPEED * GOING_AT \
-			else Vector2.ZERO, delta)
+	_growth.step(_went.normalized() if _went.length() > Tuning.WALK_SPEED * GOING_AT else Vector2.ZERO, delta)
 	var target := _lead() + Vector2(0.0, -_up_reach_now) + _growth.offset()
 	_camera.offset = (_camera.offset - _shaken_by).lerp(target, share) + shake
 	_shaken_by = shake
@@ -1127,6 +1127,9 @@ var _up_reach_now := 0.0
 
 ## The lead that grows the longer she keeps going one way; none until `use_lead_growth()`.
 var _growth := LeadGrowth.new()
+## The way her own steps took her on the last tick, in px a second: none against a wall she is steered at, so
+## the lead grows by the way she gets on and never by the way she presses.
+var _went := Vector2.ZERO
 
 ## **Leads her further the longer she keeps going one way**, on top of the rest of the lead: by up to
 ## `reach.x` px across the screen and `reach.y` down it, and up it by as much less as `Tuning` has up less
