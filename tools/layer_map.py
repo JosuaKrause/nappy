@@ -145,6 +145,7 @@ FILES: dict[str, str] = {
     "src/city/upper_windows.gd": "data",
     "src/city/garbage_sacks.gd": "model",
     "src/city/taken_ground.gd": "model",
+    "src/city/chalk_marks.gd": "model",  # where a chalk mark may stand, read off the map
     "src/city/trash_kit.gd": "data",
     "src/city/graffiti.gd": "model",
     "src/city/graffiti_look.gd": "data",

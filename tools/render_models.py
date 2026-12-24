@@ -656,7 +656,8 @@ FAMILIES: tuple[Family, ...] = (
         "garbage",
         "the garbage sacks and heaps with their long shadows, and the litter",
         (
-            Blender(_record(GARBAGE, "trash.py"), (*_out("garbage"), "--samples", "16"), card=True),
+            # Rendered on the processor, which gives the same bytes each time; the card differs in some pixels.
+            Blender(_record(GARBAGE, "trash.py"), (*_out("garbage"), "--samples", "16")),
             Python(
                 _record(GARBAGE, "finish.py"),
                 ("--renders", "{work}/garbage", *_out("garbage-art")),

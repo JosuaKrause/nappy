@@ -136,6 +136,8 @@ func _test_litter_stays_off_roads_and_calm_ground(t: TestRunner) -> void:
 			t.check(type != GameEnums.TileType.ROAD and type != GameEnums.TileType.CROSSING,
 					"no litter decal lands on the road's own lanes")
 			t.check(not Tile.is_calm(type), "no litter decal lands inside a calm area")
+			t.check(not map.chalk_marks().is_hidden_by(Rect2(entry.position, Vector2.ZERO).grow(4.0)),
+					"no litter decal lies under a place a chalk mark may stand")
 
 func _test_litter_grows_with_the_day(t: TestRunner) -> void:
 	var map := CityGenerator.generate(BASE_SEED, Lattices.game())

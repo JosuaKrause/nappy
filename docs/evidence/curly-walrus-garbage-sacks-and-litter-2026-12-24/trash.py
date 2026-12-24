@@ -241,6 +241,7 @@ LITTER = {
     "litter_cup": alone(lambda s: cup(s, GREEN), 1.15, DOWN),
     "litter_can": alone(lambda s: can(s, RED), -1.1, DOWN),
     "litter_bottle": alone(bottle, 1.3, DOWN),
+    "litter_apple": alone(things.eaten_apple, 1.1, DOWN),
     "litter_pizza_box": alone(things.open_pizza_box, 1.1),
     "litter_bag": alone(things.flat_bag, 0.25),
     "litter_drift_across": drift(False),

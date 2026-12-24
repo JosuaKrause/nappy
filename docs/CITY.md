@@ -2651,7 +2651,7 @@ rather than smuggled in.
   threshold, since she walks the pavement and looks at it while the carriageway is behind her — a
   kerb, a road line, a crossing and the main road stay whole. A crack lies on the floor under everything
   that is laid on it, so at a block's corner it ends under the lowered curb.
-- **Loose litter.** Small ground decals — a newspaper, loose sheets, a cup, a can, a bottle, a shop's bag, a pizza box —
+- **Loose litter.** Small ground decals — a newspaper, loose sheets, a cup, a can, a bottle, a shop's bag, a pizza box, an eaten apple —
   from the curve and a seeded roll, on pavements, alleys and
   squares, and at a curb or a wall's foot what the wind drifts together. Never on the road's own lanes and never inside a calm area, which falls out of the
   eligible ground rather than needing its own check: neither is either. They carry no body, no
@@ -2663,8 +2663,11 @@ rather than smuggled in.
   single sack or a pile, and a pile is two sacks at first, a heap from `GarbageSacks.HEAP_DAY` (day 8) and for half of
   those on a sidewalk a large one from `GarbageSacks.LARGE_DAY` (day 12). Each leans on the wall behind it.
   **None stands in anything the day puts down**: once the day is planned they are put out on ground that is free
-  (`TakenGround`, which asks the day's plans, the street's fixtures and the houses' ways in), further along the same wall where
-  their own place is taken, and what a unit puts down as she walks they make way for while it is out of her sight. They
+  (`TakenGround`, which asks the day's plans, the street's fixtures and the houses' ways in; somebody who stands and waits with no
+  body, the robber in an alley, has his ground too, and only the mouse is left its garbage), further along the same wall where
+  their own place is taken, and what a unit puts down as she walks they make way for while it is out of her sight. **No sack's
+  or heap's picture lies over a chalk mark**, asked of every tile one may stand on (`ChalkMarks`), nor reaches a sheet on the wall
+  behind it. They
   have no body, a large heap neither: she walks through them. The mouse in the alley (`alley_mouse`) prefers a tile beside
   a pile, as extra copies in the scheduler's own candidate roll rather than as a new placement rule.
 - **The storefronts shutter.** A `BOARDED_UP` block's shops are boarded up under their signs, its doors under boards (`CityKit.boarded_door()`), and

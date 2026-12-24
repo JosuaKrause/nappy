@@ -13,6 +13,7 @@
 "litter_cup": {"canvas": [9, 9], "anchor": [5, 5], "covers": [-3.3, -1.7, 3.3, 1.7], "high": 3.4},
 "litter_can": {"canvas": [7, 7], "anchor": [4, 4], "covers": [-2.4, -1.4, 2.4, 1.4], "high": 2.5},
 "litter_bottle": {"canvas": [13, 7], "anchor": [7, 4], "covers": [-4.9, -1.6, 4.9, 1.6], "high": 2.6},
+"litter_apple": {"canvas": [10, 9], "anchor": [6, 5], "covers": [-3.7, -1.8, 3.7, 1.8], "high": 3.6},
 "litter_pizza_box": {"canvas": [22, 14], "anchor": [11, 7], "covers": [-10.6, -5.4, 10.6, 5.4], "high": 1.5},
 "litter_bag": {"canvas": [16, 7], "anchor": [8, 4], "covers": [-7.8, -2.9, 7.8, 2.9], "high": 2.0},
 "litter_drift_across": {"canvas": [32, 8], "anchor": [16, 5], "covers": [-14.9, -3.2, 15.9, 2.7], "high": 3.2},

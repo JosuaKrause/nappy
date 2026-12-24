@@ -1,6 +1,6 @@
 extends RefCounted
 ## `TakenGround`: what counts as standing on a piece of ground, a day's plans, a street's fixtures and the ways into its
-## houses. The map is an empty one; the plans are rows of the catalogue put on it.
+## houses, and which rows of the catalogue take none. The map is an empty one; the plans are rows of the catalogue put on it.
 
 const AT := Vector2(900.0, 900.0)
 
@@ -30,6 +30,10 @@ func run(t: TestRunner) -> void:
 	t.check(ground.is_free(box) and later.is_free(box), "until it is over")
 	t.check(TakenGround.new(map, [EventPlan.new(Shipped.rows().by_id("dog_walker"), AT)] as Array[EventPlan], no_doors).is_free(box),
 			"who walks past takes none")
+	var robber := EventPlan.new(Shipped.rows().by_id("alley_robbery"), AT)
+	t.check(not TakenGround.new(map, [robber] as Array[EventPlan], no_doors).is_free(box), "who stands and waits does, with no body")
+	t.check(TakenGround.new(map, [EventPlan.new(Shipped.rows().by_id("alley_mouse"), AT)] as Array[EventPlan], no_doors).is_free(box),
+			"but not the mouse, which lives by the garbage")
 	var treed := MapWithATree.new(Lattices.game())
 	t.check(not TakenGround.new(treed, none, no_doors).is_free(box), "a street tree does, as wide as its pit")
 	t.check(TakenGround.new(treed, none, no_doors).is_free(Rect2(box.position + Vector2(60.0, 0.0), box.size)), "and no wider")

@@ -13,6 +13,7 @@ from bins import KRAFT, PAPER, PAPER_DARK, PRINT, TAU, crumple, newspaper
 BOARD, BOARD_DARK, EDGE, TAPE = "b09672", "947b5a", "7d6749", "c9b48d"
 LINER = "bda58a"
 TWINE = "d2c7ab"
+SKIN, BITTEN = "874a3e", "cdb98a"
 WOOD, WOOD_DARK, WORN = "7b604b", "5d483a", "96795f"
 
 
@@ -164,6 +165,14 @@ def wide_newspaper(scene):
     from bins import lay
 
     lay(scene, newspaper, (0.0, 0.0, 0.0), 0.35, 0.0, 1.35)
+
+
+def eaten_apple(scene):
+    """An apple eaten down to its core: the skin left at both ends, the bitten flesh between them turned brown, the stem."""
+    scene.turned((0, 0, 0), [(0.7, 0.0), (1.8, 0.4), (2.1, 1.2), (1.8, 1.7)], SKIN, 12)
+    scene.turned((0, 0, 1.7), [(1.7, 0.0), (1.0, 0.8), (0.9, 1.5), (1.6, 2.3)], BITTEN, 12)
+    scene.turned((0, 0, 4.0), [(1.8, 0.0), (2.3, 0.6), (2.1, 1.3), (1.1, 1.8), (0.4, 1.5)], SKIN, 12)
+    scene.tube([(0.0, 0.0, 5.4), (0.3, 0.1, 6.6), (0.8, 0.1, 7.3)], [0.3, 0.3, 0.35], WOOD_DARK, 6)
 
 
 def leaf(scene, seed=1):

@@ -22,10 +22,11 @@ const DRIFT_UP := &"illustrated/garbage/litter_drift_up"
 const TEXTURES: Array[StringName] = [
 	&"illustrated/garbage/litter_newspaper", &"illustrated/garbage/litter_papers",
 	&"illustrated/garbage/litter_cup", &"illustrated/garbage/litter_can", &"illustrated/garbage/litter_bottle",
-	&"illustrated/garbage/litter_bag", &"illustrated/garbage/litter_pizza_box", DRIFT_ACROSS, DRIFT_UP,
+	&"illustrated/garbage/litter_bag", &"illustrated/garbage/litter_pizza_box", &"illustrated/garbage/litter_apple",
+	DRIFT_ACROSS, DRIFT_UP,
 ]
 ## How many of `TEXTURES` lie anywhere; the rest is what the wind leaves along a curb or a wall.
-const _LOOSE := 7
+const _LOOSE := 8
 
 ## Of the litter on a tile beside a curb or a wall, how much of it is a drift, and how far from the edge a drift's
 ## middle lies, in px.
@@ -39,6 +40,9 @@ const DENSITY_SHARE := 0.05
 ## How far a decal may drift off its tile's own centre, in px — enough to read as dropped rather
 ## than planted on a grid, well inside the tile so it never crosses into a neighbour's.
 const JITTER := 8.0
+
+## Half the widest piece that lies loose, in px: how near one comes to a chalk mark, which lies on the ground as it does.
+const _WIDEST := 11.0
 
 ## One placed decal: where, and which of `TEXTURES`.
 class Placed extends RefCounted:
@@ -69,7 +73,8 @@ static func placed(map: CityMap, day: int) -> Array[Placed]:
 				entry.texture_index = TEXTURES.find(DRIFT_UP if edge.x != 0 else DRIFT_ACROSS)
 				entry.position = map.tile_to_world(tile) + Vector2(edge) \
 						* (map.grid().size_of(tile) * 0.5 - Vector2.ONE * _DRIFT_FROM_THE_EDGE)
-			found.append(entry)
+			if not map.chalk_marks().is_hidden_by(Rect2(entry.position, Vector2.ZERO).grow(_WIDEST)):
+				found.append(entry)
 	return found
 
 ## The way from a sidewalk's `tile` to the curb or the wall beside it, where the wind leaves what it carries; zero in the

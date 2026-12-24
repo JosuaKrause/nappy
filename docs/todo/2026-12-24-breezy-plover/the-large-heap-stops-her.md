@@ -8,7 +8,7 @@
 - A large heap keeps off every wall where a poster she tears down hangs or may be pasted that day (`PosterWalls.PRESS_REACH` is how near she tears one), and off the marks and the doors of the resistance's tasks.
 - Its tiles go on the map's record of bodies, which the choice of a task's place, the crowd, whoever chases her and the red arrow read, so a day's tasks may be placed elsewhere than without it.
 - It gives way to a walker whose way is drawn after the heap is put down, as well as to a body.
-- A way past stays on its sidewalk: a large heap leaves 38 of an upper sidewalk's 72 px and 47 of the 80 beside a street running up, and she is 28 px wide.
+- A way past stays on its sidewalk: a large heap leaves 36 of an upper sidewalk's 72 px and 47 of the 80 beside a street running up, and she is 28 px wide.
 
 **What has to hold:** the guarantees that keep every day winnable and its routes redundant (**city**, **balance**); no heap hides a poster or a mark she has to reach; no walker comes through a heap.
 

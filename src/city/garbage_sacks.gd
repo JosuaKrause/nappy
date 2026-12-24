@@ -3,7 +3,8 @@ extends RefCounted
 ## **Where garbage sacks stand on a day, and which**: alleys from `Tuning.DEGRADATION_FIRST_DAY`, building fronts a day
 ## or two later (`FRONT_DAY`), each with its back to the wall it was thrown against. Which tiles have one is a pure
 ## function of the map and the day (`alley_pile_tiles()` asks no more); where on it a thing stands is asked of the
-## day's ground (`TakenGround`), so that none stands inside what the day puts down.
+## day's ground (`TakenGround`), so that none stands inside what the day puts down, **nor does its picture lie over a chalk
+## mark**.
 ##
 ## **The same place has the same garbage every day, and more of it**: a tile's own roll says whether it gathers a pile,
 ## and the day how much of one: two sacks, a heap from `HEAP_DAY`, for some of them a large one from `LARGE_DAY`.
@@ -111,6 +112,11 @@ class Placed extends RefCounted:
 		var covered := TrashKit.covers(_picture)
 		return Rect2(_at + covered.position, covered.size)
 
+	## What its picture covers on the screen, up from its ground.
+	func seen() -> Rect2:
+		var box := TrashKit.picture_box(_picture)
+		return Rect2(_at + box.position, box.size)
+
 var _map: CityMap
 var _day: int
 var _taken: TakenGround
@@ -140,7 +146,7 @@ func put_out(sites: Array[Site]) -> Array[Placed]:
 func make_way_for(plan: EventPlan) -> Dictionary[Placed, Placed]:
 	_taken.add(plan)
 	var moved: Dictionary[Placed, Placed] = {}
-	var ground := plan.body_ground()
+	var ground := plan.standing_ground()
 	if ground.is_empty():
 		return moved
 	for placed in _near(ground.box(TakenGround.CLEAR)):
@@ -181,7 +187,7 @@ func _has_room(placed: Placed) -> bool:
 	for other in _near(apart):
 		if other.ground().intersects(apart):
 			return false
-	return _taken.is_free(ground)
+	return _taken.is_free(ground) and not _taken.hides_a_mark(placed.seen())
 
 ## Its ground point with its back to the wall, `tile`'s middle where there is none.
 func _leant_on(wall: Vector2i, tile: Vector2i, picture: StringName) -> Vector2:

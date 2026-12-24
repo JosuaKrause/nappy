@@ -1,7 +1,9 @@
 extends RefCounted
 ## `GarbageSacks`: where a day's garbage stands along a wall, which picture it is on which day, and what it does where its
 ## place is taken. The map is one drawn street running across the screen with houses on either side and an alley, and what
-## stands on it is a fake's (`FakeTakenGround`); what really takes ground is `tests/test_taken_ground.gd`'s.
+## stands on it is a fake's (`FakeTakenGround`); what really takes ground is `tests/test_taken_ground.gd`'s. **One case takes
+## the real `TakenGround` and the map's own chalk marks**, since what it holds spans the three: that no garbage is put out
+## where its picture hides a mark.
 
 const LAST := Tuning.RUN_LENGTH_DAYS
 
@@ -16,6 +18,7 @@ func run(t: TestRunner) -> void:
 	_test_a_heap_never_reaches_past_its_wall(t)
 	_test_two_of_them_never_share_ground(t)
 	_test_it_makes_way(t)
+	_test_no_picture_lies_over_a_chalk_mark(t)
 
 ## A street with a house along the whole of either side, and an alley up from the middle of the upper one, which `with_alley` says.
 func _street(with_alley := false) -> CityMap:
@@ -143,3 +146,35 @@ func _test_it_makes_way(t: TestRunner) -> void:
 	var instead: GarbageSacks.Placed = moved.get(out[0])
 	t.check(instead == null or not van.body_ground().overlaps(ShutGround.rect(instead.ground())), "and stands clear of it")
 	t.check(sacks.make_way_for(van).is_empty(), "once")
+
+## The two tiles a mark may stand on in the street's alley, one in from its mouth, against the picture of whatever is put
+## out from any of the alley's tiles and from the sidewalk beside its mouth, on every day that has garbage.
+func _test_no_picture_lies_over_a_chalk_mark(t: TestRunner) -> void:
+	var map := _street(true)
+	var mouth := _middle(map) + Vector2i(0, -1)
+	var marks: Array[Rect2] = []
+	for x in 2:
+		marks.append(Rect2(map.tile_to_world(mouth + Vector2i(x, -1)) - Vector2(16.0, 16.0), Vector2(32.0, 32.0)))
+	var tiles: Array[Vector2i] = []
+	for y in 6:
+		tiles.append_array([mouth + Vector2i(0, -y), mouth + Vector2i(1, -y)] as Array[Vector2i])
+	tiles.append_array([mouth + Vector2i(-1, 1), mouth + Vector2i(2, 1)] as Array[Vector2i])
+	var none: Array[EventPlan] = []
+	var no_doors: Array[Rect2] = []
+	var table := AtlasTable.baked()
+	var hidden: Array[String] = []
+	var out := 0
+	for day in range(Tuning.DEGRADATION_FIRST_DAY, LAST + 1):
+		for tile in tiles:
+			for pile: bool in [true, false]:
+				var placed := _only(_put(map, day, TakenGround.new(map, none, no_doors), [_site(map, tile, pile, 10)]))
+				if placed == null:
+					continue
+				out += 1
+				var picture := Rect2(placed.at() - TrashKit.ground_point(placed.picture()),
+						table.native_size(TrashKit.picture(placed.picture())))
+				for mark in marks:
+					if picture.intersects(mark):
+						hidden.append("%s from %s on day %d" % [placed.picture(), tile - mouth, day])
+	t.check(hidden.is_empty(), "no picture lies over a chalk mark (%d of %d do: %s)" % [hidden.size(), out, hidden.slice(0, 3)])
+	t.check(out == (LAST + 1 - Tuning.DEGRADATION_FIRST_DAY) * tiles.size() * 2, "and all of it still finds a place (%d)" % out)

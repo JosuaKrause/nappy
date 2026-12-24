@@ -35,7 +35,7 @@ The city begins to fall apart on day 5 (`Tuning.degradation_for()`); sacks stand
 | `sack_a` full, `sack_b` half full and sunk, `sacks_two` | From day 5, and on every day after it |
 | `heap_small_*`: six, one white; `heap_boards_*`: three, with bundled cardboard and an open carton; `sack_torn` | From day 8, the third act |
 | `heap_large_*`: fourteen, one blue and one torn, and a chair that lacks half a leg | From day 12, the fourth act |
-| `litter_*`: a newspaper, loose sheets, a cup, a can, a bottle, a shop's bag, a pizza box, and what the wind drifts together | From day 5 |
+| `litter_*`: a newspaper, loose sheets, a cup, a can, a bottle, a shop's bag, a pizza box, an eaten apple, and what the wind drifts together | From day 5 |
 
 - **A heap has two pictures**, `_across` along a wall that runs across the screen and `_up` along one that runs up it. So has the drift.
 - **What is in a torn sack and round it is what lies round the bin**, from the same models, so a heap beside a full bin is one with it.
@@ -65,6 +65,7 @@ Pixels of the game. "Covers" is the ground it takes from its ground point: west,
 | `litter_can` | 7 by 7 | 4, 4 | -2, -1 to 2, 1 | 2 | in the picture |
 | `litter_bottle` | 13 by 7 | 7, 4 | -5, -2 to 5, 2 | 3 | in the picture |
 | `litter_pizza_box` | 22 by 14 | 11, 7 | -11, -5 to 11, 5 | 2 | in the picture |
+| `litter_apple` | 10 by 9 | 6, 5 | -4, -2 to 4, 2 | 4 | in the picture |
 | `litter_bag` | 16 by 7 | 8, 4 | -8, -3 to 8, 3 | 2 | in the picture |
 | `litter_drift_across` | 32 by 8 | 16, 5 | -15, -3 to 16, 3 | 3 | in the picture |
 | `litter_drift_up` | 9 by 19 | 4, 10 | -4, -9 to 4, 9 | 3 | in the picture |
@@ -73,9 +74,9 @@ Pixels of the game. "Covers" is the ground it takes from its ground point: west,
 |---|---|---|---|
 | Sacks | 4 | 5,697 | 10,612 |
 | Heaps | 6 | 25,138 | 54,408 |
-| Litter | 9 | 4,723 | 8,036 |
+| Litter | 10 | 5,049 | 8,396 |
 | Long shadows | 10 | 6,565 | 51,612 |
-| All | 29 | 42,123 | 124,668 |
+| All | 30 | 42,449 | 125,028 |
 
 Memory is each picture cut to what is not empty with a pixel round it, 4 bytes a pixel (`sheets.py`); the seven pictures it replaces come off.
 
@@ -92,7 +93,7 @@ Memory is each picture cut to what is not empty with a pixel round it, 4 bytes a
   `src/city/garbage_sacks.gd` (one or a pile), `src/city/city.gd` (`_place_garbage_sacks()`), `src/city/litter.gd` (`TEXTURES`, the roll among
   them), `src/city/city_decals.gd` (lays litter by the middle of its picture), `src/dev/scene_recipe.gd` (the names a recipe may use),
   `assets/atlases/membership.json`; and `tests/test_atlas_decoration.gd`, `test_visuals.gd`, `test_bollards.gd`, `test_city_decay.gd`. The files are
-  `art/props/garbage_sack*.svg`, `litter_*.svg` and their seven PNGs in `art/illustrated/svg-transfer/props/`. No apple is made again.
+  `art/props/garbage_sack*.svg`, `litter_*.svg` and their seven PNGs in `art/illustrated/svg-transfer/props/`.
 
 ## Tried and left
 
