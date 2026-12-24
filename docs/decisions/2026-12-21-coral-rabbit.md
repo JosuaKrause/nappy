@@ -121,7 +121,36 @@ Eighteen of the cases struck now and not on `main` were followed tick by tick on
 | seed 2, cell 207, case 2: she set out over the side street, which is hers; the car turns at 70 px a second | the main road's crosswalk, red for her: not hers | she errs |
 | seed 2, cell 402, case 13: she set out over the side street | 84 px past the paint, on the far side of the junction: not hers | she runs on through the junction |
 
-**Not measured:** `main` beside the whole table at this head; only the four cases above were run on it. The whole table is owed again when the cars' real size (#2713) is in.
+**Beside the crowd's cars at their real size** (#2713 at 4d1bf775d merged in). Everything above was measured with cars 52 by 28 px. Measured again with the real ones, 88.5 by 46.4 px of ground, those cars at her old pace beside them at this one. The junction table is asked over its two parts that a car drives through her ground in: a car that turns, over the two crosswalks it turns over, and a car that goes straight on, over all four; both seeds, 16 cases a cell.
+
+| | Real cars, old pace | Real cars, this pace |
+|---|---|---|
+| Staged beside a car, 1,500 runs: struck, touched | 0, 13 | 0, 31 (2 and 27 before the mend below; 11 and 142 with the small cars) |
+| A car turns at her corner, 3,328 cases: struck, touched | 10, 58 | 12, 63 |
+| A car goes straight on, 3,264 cases: struck, touched | 27, 76 | 30, 78 |
+| Of all these, struck on a crosswalk that was hers | 0 | 0 |
+| She stands 0 to 14 px behind the curb's edge, 120 places, three cars each: places every car goes past her at, and the nearest any comes | 120, 2.6 px | 120, 2.6 px |
+| The horn before a car that drives at her, on a road of 96 and of 128 px, at 130 to 185 px a second | 2.20 and 2.90 s | the same |
+| That she needs to walk over the road, and twice that, which the contract asks for | 1.04 and 1.39 s; 2.09 and 2.78 | 0.77 and 1.03 s; 1.55 and 2.06 |
+
+So no wait at the curb becomes a wait for good, and the horn leaves her more time than it did. The turning cars were counted before the mend, which asks nothing of a car that turns.
+
+**The two struck beside a car, mended.** Both were struck on an ordinary street's crosswalk (seed 0, cases 299 and 487), by a car whose nose was over the paint already when she came level with its rear end. Up to then it took her for left behind, since she was wholly behind it; then it braked as hard as it can, and stood with its front where she turned onto the crosswalk. **She runs faster than any car drives, 227 px a second to 185, so one she is behind is not away from her for driving on**; at 168 she came level with the slower ones only, and seldom. A car drives on now where its middle is past the crosswalk before she could be level with it, however she runs (`CarStrategy._is_off_her_ground_first()`), and goes on when she turns toward it. Taken in steps: with that alone the car let go of it as she turned, and braked its front into her in 4 of the 1,500; counting the road beside the paint as ground it has to be off, 3; with the paint alone and going on once begun, none. `tests/test_car_strategy.gd` holds both halves.
+
+A denser sweep sets a car down at its speed beside her already running, 1,800 places along the sidewalk, which gives the car no time before: struck 320 with no driving on at all, 179 with it. In 37 it strikes her where braking would not have, each time 11 to 53 px past the crosswalk's end, she running on beside it in the junction.
+
+**Struck at this pace and not at the old**, 15 of the 42, each followed tick by tick; 10 were struck at the old pace only.
+
+| Cases | What happens |
+|---|---|
+| the car drives straight on: seed 1, cells 129/10, 144/8, 144/12, 145/3 | she walks or runs over the dark main road before a car with its horn sounding; it owes her the horn alone |
+| seed 1, cells 193/15, 209/10, 384/10 and 401/7; seed 2, cells 193/10 and 401/6 | the same over the main road on red, in three of them cutting the corner |
+| seed 2, cell 195/4 | she set out over the side street, which is hers, crossed it and walked on out over the main road on red, 155 px from where she began |
+| the car turns: seed 1, cells 277/4 and 405/10; seed 2, cells 196/11 and 388/11 | over the main road on red or as her light has just ended; the car brakes and is at 0 to 34 px a second as she runs into its front |
+
+In all fifteen she errs, in front of a car she can see. In none did a car count on her old pace.
+
+**Not measured:** the rest of the table with the real cars, the half turn in the junction and the turning car at the crosswalks it does not drive over.
 
 **Tried: standing up to 76 px beside the paint as being at the crosswalk too.** It spared two more, both cutting over the middle of the main road's junction, in the dark and as the light had changed; but the middle of that junction was then hers for only standing there, and cars stood for her where they owe a horn (`tests/test_tuning_fairness.gd`).
 
@@ -135,7 +164,7 @@ Eighteen of the cases struck now and not on `main` were followed tick by tick on
 
 **Rejected.** The old acceleration: the van's man's one second of notice was then shorter than her answer. Scaling it and the slowing with the speed alone (945 and 1215): a turn then takes a third more ground, and four late answers that got away before were caught. Both by 1.35 twice (1276 and 1640): a tap of up to a tenth of a second then moved her 1.8 times as far. A turn straight aside as slow as a start: the cyclist then caught her a full second after he shows sideways. The whole first step as room outside her view for what is sent at her: the day-3 dog's half second from badge to dog was then 0.67 s for somebody walking away. The masked man's distance worked from equal seconds: 575 px, which loses ways that got past him. Mending a missed badge with longer warnings: the times to a catch are the player's.
 
-**Picks, open to the player's overturn:** the run with the walk; that a car slows for her from farther off a corner (146 px); every number in the table but the walk, the car crash's 64 in place of 50 among them; how quickly she gets up to speed and slows; the day-3 dog's 1.25 s; the van's speed; the robber's 143 px in place of the player's 116; the convoy's badge; the camera; the reaction after a missed badge as it is.
+**Picks, open to the player's overturn:** the run with the walk; that a car slows for her from farther off a corner (146 px); that a car which is off the crosswalk before she could be level with it drives on and does not brake; every number in the table but the walk, the car crash's 64 in place of 50 among them; how quickly she gets up to speed and slows; the day-3 dog's 1.25 s; the van's speed; the robber's 143 px in place of the player's 116; the convoy's badge; the camera; the reaction after a missed badge as it is.
 
 **For the escape with two hallways** (#2586): its masked man needs his own distance, measured on her real body the same way.
 

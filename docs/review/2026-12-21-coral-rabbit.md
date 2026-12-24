@@ -6,6 +6,7 @@ She walks and runs 1.35 times as fast, and you said yes to it from the clips (in
 - **The dog of day 3.** Answered a full second after its badge, going up or down the street, it comes within some two and a half tiles of her, where it was three and a half.
 - **What the dog costs somebody who misses its badge.** Running 0.5 s after seeing it, up or down a street, costs the baby 12 points of 100 where it was 6.
 - **The steps of what chases her.** Still three a second, as you picked them; the foot slides a little for it.
+- **A car beside you.** The crowd's cars are at their real size now, and you run faster than any of them drives. Run along the sidewalk beside one and turn onto the crosswalk in front of you: a car whose front is over it already goes on, and any other brakes. Neither should feel unfair.
 - **The view.** It moves with her quicker pace so that she sees as far ahead as before. Look at it when she turns back, stops and starts to run.
 
 Play `tools/run.sh --day 3` going up a street, and any day from 5 on. **How she starts, turns and stops** is a pick of ours, and new since the clips: she turns and stops quicker, on as much ground as at the old pace, and gets up to speed in the time it took. Feel it by tapping a key once beside a curb, by walking and turning straight back, and by stepping aside for somebody: she should go where you meant and not slide. The clips are in `docs/evidence/coral-rabbit-her-pace-2026-12-22/`; `turn-stop-run.webp` shows the view.

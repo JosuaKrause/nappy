@@ -6,6 +6,7 @@ extends "res://tests/test_car_past_the_curb.gd"
 ##
 ## Run it with `tools/test.sh probes/coral_rabbit_past_the_curb.gd`.
 
+## Overrides test_car_past_the_curb.run.
 func run(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	var asked := 0

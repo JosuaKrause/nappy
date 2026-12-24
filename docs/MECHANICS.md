@@ -742,11 +742,14 @@ The rules, and they are separable:
   road, and the far one faster. Against the wall she holds nobody, and the cars beside her still slow down a little. **If
   she steps out in front of it, it stops where it is, on the paint too**, and goes on once she is out of its way. A car that
   stands on the paint for a moment is the lesser fault: the other way is a car that reaches her with no warning she could use.
-- **One she comes up on from behind drives on** (`CarStrategy._would_brake_into_her()`): where it is on no turn, she is on
-  the road already, runs faster than it drives and mostly along its way, could touch it before it could stand, and driving
-  on it would never be in front of her, braking would only put its front where she runs. For anybody else it brakes as
-  above: who is still on the sidewalk, who steps off a curb across its way, and whom it can no longer get past. So does a
-  car that turns, whose way is not where it heads.
+- **One she comes up on from behind drives on** (`CarStrategy._would_brake_into_her()`). She runs faster than any car
+  drives, so she can come level with one she was behind, and braking would then only put its front where she runs. It is
+  asked of a car on no turn that she could touch before it could stand, while she runs faster than it drives and mostly along
+  its way. It drives on where its middle is past the crosswalk before she could be level with it, however she runs, and then
+  goes on when she turns toward it too; and where she is on the road already and, going on as she does, would never be in
+  front of it. For anybody else it brakes as above: who runs up on the sidewalk with the crosswalk still before the car, who
+  steps off a curb across its way, and whom it can no longer get past. So does a car that turns, whose way is not where it
+  heads.
 - **Where she wants to cross ground on its way, it waits before the junction** (`WayPastHer.holds_before_the_junction()`), at
   its line, which is also the near crosswalk's, and gives the junction up meanwhile: one car standing in the
   box stops every street that meets in it, and then the junctions their queues reach back to. One already in the box goes
