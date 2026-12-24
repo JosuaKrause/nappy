@@ -141,6 +141,9 @@ var _step_out: DoorStepOut
 ## `_open_her_door_for_the_day()` runs at every other start of a day at her door. Built when first
 ## needed, once the city's door stands (`_the_door_opening()`); null before.
 var _door_opening: DoorOpening
+## The sidewalk below her door, kept clear of the crowd until she has walked off it
+## (`_keep_the_crowd_off_her_doorstep()`); null before the first start of a day at her door.
+var _doorstep_hold: DoorstepHold = null
 var _resistance: ResistanceDirector
 ## Where the hands of the officers who put up day 12's barrier are in their pictures, read with their page
 ## (`_hold_the_days_own_pages()`); null before the first day that needs it.
@@ -1858,15 +1861,12 @@ func _everybody_pauses_with_the_game_again() -> void:
 	if _step_out:
 		_step_out.process_mode = Node.PROCESS_MODE_PAUSABLE
 
-## Nobody walks where she comes out: the crowd goes round the sidewalk below her door until she is
-## out of it.
+## Nobody walks where she comes out, nor into her while she stands there: the crowd goes round the sidewalk below
+## her door until she has walked off it (`DoorstepHold`, told of her by the tick of play).
 func _keep_the_crowd_off_her_doorstep() -> void:
-	var opening := _the_door_opening()
-	var door_way := opening.get_instance_id()
-	_city.map().obstruct_tiles(door_way, _city.map().doorstep_tiles())
-	var let_them_by := _city.map().release_obstruction.bind(door_way)
-	if not opening.stepped_out.is_connected(let_them_by):
-		opening.stepped_out.connect(let_them_by, CONNECT_ONE_SHOT)
+	if _doorstep_hold:
+		_doorstep_hold.give_back()
+	_doorstep_hold = DoorstepHold.new(_city.map(), _city.map().doorstep_tiles())
 
 ## She has walked out of her door and stands where play begins: the day begins.
 func _on_she_steps_out_of_her_door() -> void:
@@ -2964,6 +2964,8 @@ func _physics_process(delta: float) -> void:
 			and _day.is_running() \
 			and not _tree_is_paused():
 		_run.header().count_a_play_tick()
+		if _doorstep_hold:
+			_doorstep_hold.watch_her(_player.global_position)
 		# The resistance first, as the tree order always had it (`Resistance` is added before `Day`):
 		# the tick a day ends on does not tick the resistance once more after the end.
 		if _resistance:

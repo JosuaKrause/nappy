@@ -750,6 +750,7 @@ src/
 	door_opening.gd       her door opening at a day's start, her walk out of it set off, and the door shutting in
 	                      the first picture nothing of her is drawn over it: the one sequence every day's start runs
 	                      (`main`; the shot ends in it)
+	doorstep_hold.gd      the sidewalk below her door kept clear of the crowd until she has walked off it
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, a rest there, then back
 	                      along the tutorial route at one speed to her own view at her door, which opens for her to come
 	                      out (`door_opening.gd`); a tap cuts to that; `main` runs it from the title

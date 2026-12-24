@@ -1184,7 +1184,8 @@ ends in it.
   waits where it is to be seated again (`CrowdField.outrun_the_walkers()`), and a few are made over the day's count
   while none is free. At the hand-over a walker re-enters at the edge again and those over the count go, out of sight
   only (`Crowd.let_go_of_the_shot_walkers()`). **Nobody walks where she comes out**: the crowd goes round the sidewalk
-  below her door (`CityMap.doorstep_tiles()`) until she is out. A skip cuts the view, so the box goes to her with it
+  below her door (`CityMap.doorstep_tiles()`) until she has walked off it, so nobody walks into her while she still
+  stands where the game put her (`DoorstepHold`). A skip cuts the view, so the box goes to her with it
   and everybody is placed anew there (`Crowd.place_the_walkers_anew()`).
 - **Everything the day has on the way is in the picture as the camera passes** (inbox #2573): parked
   vehicles, works, closures, stalls and people of the day's events, the lesson's own first, each at its
