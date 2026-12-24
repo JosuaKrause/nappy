@@ -35,3 +35,4 @@ The two that render are run as
 **How the pictures of the game were made.** Day 3, seed 2, at 1280 by 720, recorded with `tests/probes/day_start_frames.gd` (`--fixed-fps 60`,
 `DAY_START_DAY=3 DAY_START_STAND=0.8 DAY_START_AFTER=2.5`, `DAY_START_PICTURES` a folder) at commit 83b90bac42df222ed2add9bc7163a1d616f9757f
 (`refs/pull/2756/head`, where she walks out of the door herself), once with the door's pictures of that commit and once with these.
+The clip is the same run at commit 36d46404cd3081ec569813c9e9fd7bbe071f1ede of this change's branch, with main's walk through the door in it.
