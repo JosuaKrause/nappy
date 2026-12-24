@@ -37,7 +37,7 @@ crowd and cars, but where a row says otherwise.
 | `charging-dog-in-game-across.webp`, `charging-dog-in-game-at-dusk.webp` | One that waits: she comes near, it stands up and warns, comes, and lets go of her as she runs, on a sidewalk where nothing stops it (`AT=0`) |
 | `charging-dog-in-game-down.webp` | The same, coming down the street |
 | `charging-dog-in-game-gives-up.webp` | One sent at her across a street dug up from side to side: it is held at the works, gives up, stands and stares without a bark, and trots off. Staged: the works are put there and the crowd is taken off |
-| `dogs-under-a-roof.png` | On the lower sidewalk of a street running across, where a roof covers the paws: all of them as large as on the screen and three times as large. The black dog sitting and running, the loose one, the man with his dog |
+| `dogs-under-a-roof.png` | On the lower sidewalk of a street running across, where a roof covers the paws: all of them as large as on the screen and three times as large. The black dog sitting and warning, the loose one, the man with his dog |
 | `badge-and-thoughts.png` | The charging dog's badge at the edge of the screen and her thoughts about the other two, three and two times as large as on the screen |
 
 The charging dog across and at dusk is of f4b544d52c58b59fc42bb0597d856828e9d926dc, coming down of 5d1499c25bdecb9fe6d521775ce6d4d47305d1b6, the one that gives up and the still under a roof of
