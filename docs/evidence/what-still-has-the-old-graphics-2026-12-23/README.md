@@ -1,6 +1,6 @@
 # What in the game still has the old graphics
 
-**Why:** the player wants what still has the old graphics converted before more kinds of things that have their model: "a lot of elements in the game have still the old graphics -- maybe let's focus on converting those first before going horizontal. for example the playground is still a super primitive drawing" (inbox #2736).
+**Why:** the player wants what still has the old graphics converted before more kinds of things that have their model: "a lot of elements in the game have still the old graphics -- maybe let's focus on converting those first before going horizontal. for example the playground is still a super primitive drawing" (inbox #2736). After playing day 1 they named what comes first: "almost all of the stree blockers (market stall, restaurant, dumpster, etc.) that come up in the tutorial don't read as blocking the sidewalk. we need to properly model them and size them like we did with the van and construction" (inbox #2736).
 
 **Where:** the game at `6f12e9db4377d46fa378e4315d93255f8a1fe5b1`; the open pull requests as they stood on 2026-12-23.
 
@@ -44,9 +44,13 @@ The traffic's cars and taxis are models already, at the old small size; #2713 br
 
 ### Blue: being built now
 
-| What it is | From day | Files | Waits in |
-|---|---|---|---|
-| Repair van, cable crew and power crew | 2, with the sewer van | `repair_van_{cable,power}*` | draft #2733 |
+| What it is | From day | Seen, % | Walks | Files | Built in |
+|---|---|---|---|---|---|
+| Market stall | 1 | 9 7 6 5 3 2 | 52 | `stall` | the sidewalk's blockers, stall and restaurant |
+| Restaurant tables with their guests | 1 | 18 13 14 14 6 7 | 57 | `cafe_table`, `cafe_sitter_*` | the same |
+| Dumpster on the sidewalk | 1 | 3 2 2 1 1 1 | 37 | `skip` | the sidewalk's blockers, dumpster and scaffolding |
+| Scaffolding | 1 | 3 2 2 1 1 1 | 35 | `scaffolding` | the same |
+| Repair van, cable crew and power crew | 2, with the sewer van | 0 3 1 2 2 1, all crews | 23 | `repair_van_{cable,power}*` | draft #2733 |
 
 The branch of the parks' middles brings a new fountain, statue, beds, bins and lamps into parks. It leaves the playground and the paved squares as they are.
 
@@ -54,10 +58,7 @@ The branch of the parks' middles brings a new fountain, statue, beds, bins and l
 
 | What it is | From day | Seen, % | Walks | Files | Planned in |
 |---|---|---|---|---|---|
-| Cafe tables | 1 | 18 13 14 14 6 7 | 57 | `cafe_table` | sandy-penguin 3.8 |
-| Market stall | 1 | 9 7 6 5 3 2 | 52 | `stall` | sandy-penguin 3.8 |
 | Food cart | 2 | 0 2 5 0 0 0 | 13 | `food_cart*` | sandy-penguin 3.8 |
-| Dumpster on the sidewalk | 1 | 3 2 2 1 1 1 | 37 | `skip` | sandy-penguin 3.8 |
 | Fence round works | 3 | under 1 | 3 | `works_fence*` | sandy-penguin 3.8 |
 | Checkpoint hut | 11 | 0 0 0 0 16 13 | 20 | `art/checkpoints/hut_*` | sandy-penguin 3.8 |
 | Crane that shuts a street | 13 on these walks | under 1 | 1 | `art/closures/crane_*` | sandy-penguin, the kit |
@@ -87,7 +88,6 @@ The branch of the parks' middles brings a new fountain, statue, beds, bins and l
 | Pigeons | 1 | 4 4 3 5 3 3 | 44 | `pigeon*` |
 | Burst water main | 1 | 4 2 2 2 1 1 | 32 | `burst_water_main*` |
 | Post at a pedestrian street | 1 | 1 2 5 2 1 2 | 22 | `art/props/bollard` |
-| Scaffolding | 1 | 3 2 2 1 1 1 | 35 | `scaffolding` |
 | Barrier and sign of a shut street | 3 on these walks | 0 2 2 1 2 2 | 22 | `art/closures/barrier_*`, `sign_closed` |
 | Musician | 2 | 0 2 2 2 1 2 | 26 | `busker_*` |
 | Fallen house front | 5 | 0 0 2 1 1 1 | 19 | `collapsed_frontage` |
@@ -95,7 +95,6 @@ The branch of the parks' middles brings a new fountain, statue, beds, bins and l
 | Loudspeaker mast | 5 | 0 0 1 1 1 1 | 13 | `mast` |
 | Mouse in an alley; squirrel | 1 | 1 or less | 23; 14 | `mouse*`, `squirrel_*` |
 | Fallen tree, roadworks, fallen wall in a street | 1 | 1 or less | 4 | `fallen_tree*`, `art/closures/{roadworks,rubble,fallen_tree}*` |
-| Guests at the cafe tables | 1 | as the tables | | `cafe_sitter_*` |
 | Protesters; barricade | 12; 13 | 1 | 4; 3 | `protester*`, `barricade_pile` |
 | Poster crew; gunman; police tape and the fence round a shut park; steam grate; craters; tunnel; bridge | their days | not met or not counted | | `poster_crew*`, `gunman`, `art/closures/{cordon,park}_*`, `steam*`, `impact_crater_*`, `tunnel_mouth`, `bridge_deck` |
 | The house from inside: hallway, stairs, doors, basement, rat | escape | always there | | `art/interior/` |
@@ -106,22 +105,39 @@ The branch of the parks' middles brings a new fountain, statue, beds, bins and l
 - Chalk marks and sprayed signs are flat drawings on a wall in the story too.
 - The signs over her and the baby, the thought bubble, the buttons, the meters and the title are symbols. Three more symbols are drawn by code, the mark over a danger, the arrow home and the pointer at the screen's edge; the entry gentle-finch makes them picture files.
 
+## What shuts a way, and which of it has a model
+
+The first group of the player's order, read off the table of what closes a street (`SealPlanner`) and the table of events.
+
+| What it is | Shuts | From day | Model |
+|---|---|---|---|
+| Market stall; restaurant tables; dumpster with scaffolding across from it | both sidewalks | 1 | being built |
+| Delivery van; pair of moving vans | both sidewalks | 1 | yes, #2714 |
+| Repair van and its work site | one sidewalk | 2 | yes, #2714 and #2733 |
+| Construction barriers on the sidewalk | a sidewalk | 2 | **no**, and nobody has it: what is modelled of a construction site is the repair van's |
+| Burst water main; works fence; fallen tree | the whole street | 1 | no |
+| Crash of two cars | the whole street | 2 | yes, #2342 |
+| Burnt-out cars | the whole street | 4 | yes, #2714 |
+| Fallen house front | the whole street | 5 | no |
+| Barricade | the whole street | 13 | no |
+| Barrier and sign, with roadworks, a fallen tree, a crash, a fallen wall or a crane behind | the whole street | 3 on these walks | only the crash |
+
 ## Proposed order
 
-What is ready goes first, then what is on the screen longest. Each step is one pull request. The order is a proposal, open to the player's change.
+The first three steps are the player's word as the orchestrating session orders it. The rest goes by what is ready, then by what is on the screen longest; that part is a proposal, open to the player's change. The parked vehicles (#2714, on the traffic's cars, #2713) are finished and wait for review beside this order.
 
-1. **Parked vehicles at real size** (#2714, on top of the traffic's cars, #2713). Needs: review and merge.
-2. **The new playground, and the new fountain and statue in the paved squares.** Needs: the parks' middles branch in first, since it changes the same files. The pictures are in the game's art.
-3. **Street trees and their beds, and the trees of squares and woods.** Needs: the street trees' models made into game pictures, and spotted-moose's steps 16 and 17 (no tree before a door, marks drawn over crowns).
-4. **Fire truck, unmarked van and army truck at real size.** Needs: step 1. The pictures are in the game's art.
-5. **The crash with its two drivers arguing, and the crashed cars that shut a street.** Needs: step 4 and #2342.
+1. **What shuts a sidewalk: market stall, restaurant tables, dumpster, scaffolding.** Being built in two parts, each as wide as its sidewalk. Needs besides: the construction barriers of day 2, which neither part has.
+2. **The playground, and with it the new fountain and statue in the paved squares.** Needs: the parks' middles branch in first, since it changes the same files. The pictures are in the game's art.
+3. **What shuts a whole street.** The crash first, since it has its model (#2342), then one new kit: burst water main, works fence, fallen tree, fallen house front, barricade, and the barrier and sign with what lies behind them.
+4. **Fire truck, unmarked van and army truck at real size.** Needs: #2714 in. The pictures are in the game's art.
+5. **Street trees and their beds, and the trees of squares and woods.** Needs: the street trees' models made into game pictures, and spotted-moose's steps 16 and 17 (no tree before a door, marks drawn over crowns).
 6. **Roofs, with the new water tower.** Needs: the models made into game pictures, and the roofs' layout and shadows read from their table.
 7. **Garbage sacks and litter.** Needs: a small new kit; the trash modelled round the bins is a start. From day 8 something of it is on the screen most of the time.
 8. **The man who shouts, the man with the leaf blower, the dog walker and his dog.** Needs: new figures on the pedestrian's body with its walk, and a first dog, which the loose dog and the charging dog then share.
-9. **Cafe with its guests, market stall and food cart.** Needs: one new kit of tables, awnings and carts, on the bodies they have.
-10. **Roadblock, checkpoint hut and boom.** Needs: one new kit, on the bodies they have.
+9. **Roadblock, checkpoint hut and boom.** Needs: one new kit, on the bodies they have.
+10. **Food cart and musician, and the other people who stand on a sidewalk.** Needs: the stall's kit of step 1 and the figures of step 8.
 
-After these: the works kit (barriers, scaffolding, dumpster, fence, burst water main, what shuts a street), the other people, the small animals, the grounds and the city's edge, and the house from inside.
+After these: the people who walk, the small animals, the grounds and the city's edge, and the house from inside.
 
 ## How
 

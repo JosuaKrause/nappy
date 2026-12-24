@@ -28,14 +28,14 @@ SHEETS = {
             ("roadworks", "D", [C + "roadworks"]), ("fallen tree (street shut)", "D", [C + "fallen_tree"]),
             ("crashed cars (street shut)", "A", [C + "crashed_car"]), ("fallen wall", "D", [C + "rubble"]),
             ("construction barrier", "D", [E + "barrier_segment"]),
-            ("fence round works", "C", [E + "works_fence"]), ("scaffolding", "D", [E + "scaffolding"]),
-            ("dumpster", "C", [E + "skip"]), ("burst water main", "D", [E + "burst_water_main"]),
+            ("fence round works", "C", [E + "works_fence"]), ("scaffolding", "B", [E + "scaffolding"]),
+            ("dumpster", "B", [E + "skip"]), ("burst water main", "D", [E + "burst_water_main"]),
             ("fallen tree (sidewalk)", "D", [E + "fallen_tree"]), ("fallen house front", "D", [E + "collapsed_frontage"]),
             ("craters", "D", [P + "impact_crater_1x1", P + "impact_crater_2x2"]),
             ("crane (its top cut here)", "C", [C + "crane_vertical", C + "crane_tower"])],
         "Stalls and tables": [
-            ("market stall", "C", [E + "stall"]), ("food cart", "C", [E + "food_cart", E + "food_cart_end"]),
-            ("cafe table", "C", [E + "cafe_table"])],
+            ("market stall", "B", [E + "stall"]), ("food cart", "C", [E + "food_cart", E + "food_cart_end"]),
+            ("restaurant table", "B", [E + "cafe_table"])],
     },
     "2-vehicles-and-army": {
         "Vehicles": [
@@ -64,7 +64,7 @@ SHEETS = {
             ("passer-by held by a man", "C", [E + "held_passer_by_side_*", E + "held_passer_by_front_*"]),
             ("shouting man", "D", [E + "yeller_front", E + "yeller_side"]),
             ("musician", "D", [E + "busker_front", E + "busker_side"]),
-            ("cafe guests", "D", [E + "cafe_sitter_front", E + "cafe_sitter_side"]),
+            ("restaurant guests", "B", [E + "cafe_sitter_front", E + "cafe_sitter_side"]),
             ("man with a leaf blower", "D", [E + "leaf_blower_front", E + "leaf_blower_side"]),
             ("poster crew", "D", [E + "poster_crew_side", E + "poster_crew_square_front"]),
             ("protester", "D", [E + "protester_front", E + "protester_side"]),
