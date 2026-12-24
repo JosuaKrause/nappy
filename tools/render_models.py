@@ -255,6 +255,7 @@ FIXTURE_KINDS = (
 FRONTS = "azure-lynx-all-the-fronts-2026-12-19"
 GROUND = "sandy-penguin-the-ground-2026-12-19"
 FRONTS_AS_PICTURES = "sandy-penguin-the-fronts-as-pictures-2026-12-22"
+LOBBY = "her-lobby-behind-the-door-2026-12-23"
 MOVING_ROOMS = "busy-goose-something-moves-in-the-rooms-2026-12-22"
 # The windows that stand so for what moves in them alone, by the frame each is:
 # a plain curtain along the tub, an open sash.
@@ -779,9 +780,13 @@ FAMILIES: tuple[Family, ...] = (
                 (*_out("fronts-unlit-doors"), "--only", *UNLIT_DOORS),
                 card=True,
             ),
-            Blender(_record(FRONTS_AS_PICTURES, "unlit.py"), (*_out("fronts-unlit-hers"), "--only", *UNLIT_HERS)),
             Blender(_record(BOARDED_DOORS, "boarded.py"), _out("fronts-boarded-doors"), card=True),
-            Blender(_record(GROUND, "make_front.py"), (*_out("fronts-hers"), "--only", "stone-fence")),
+            # Her gardens alone are taken, so one state of the door is enough. The door comes from the lobby's script.
+            Blender(
+                _record(GROUND, "make_front.py"),
+                (*_out("fronts-hers"), "--only", "stone-fence", "--doors", "shut"),
+            ),
+            Blender(_record(LOBBY, "her_door.py"), _out("fronts-hers")),
             Python(
                 _record(FRONTS_AS_PICTURES, "gardens_shadow.py"),
                 ("--front", "{work}/fronts-hers/front.json", *_out("fronts-hers")),
@@ -806,7 +811,7 @@ FAMILIES: tuple[Family, ...] = (
             *_named("fronts-hers", (*HER_FRONT, "her_gardens_shadow"), "house-fronts"),
             *_named("fronts-unlit-shops", [f"{name}_dark" for name in UNLIT_SHOPS], "house-fronts"),
             *_named("fronts-unlit-doors", [f"{name}_dark" for name in UNLIT_DOORS], "house-fronts"),
-            *_named("fronts-unlit-hers", [f"{name}_dark" for name in UNLIT_HERS], "house-fronts"),
+            *_named("fronts-hers", [f"{name}_dark" for name in UNLIT_HERS], "house-fronts"),
             *_named("fronts-boarded-doors", [f"{name}_boarded" for name in UNLIT_DOORS], "house-fronts"),
             *_named("fronts-carved", CARVED, "house-fronts"),
             Take("fronts-carved/places_carved.json", "house-fronts"),
