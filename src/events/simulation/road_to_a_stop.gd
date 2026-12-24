@@ -22,7 +22,8 @@ static func straight(stop: Vector2, travel: Vector2, reach: float) -> RoadToASto
 ## there round the corner from the street that crosses, driven `along_it` (unit): down that street's own lane from the
 ## map's edge, through the box as every car that turns there (`WayOn.through()`), and across to the stop's line in the
 ## tile past the box (`WayOn.SWERVE`). Null where there is no crossing that way, or less than that between it and the stop.
-static func round_the_next_crossing(map: CityMap, stop: Vector2, travel: Vector2, along_it: Vector2) -> RoadToAStop:
+static func round_the_next_crossing(map: CityMap, stop: Vector2, travel: Vector2, along_it: Vector2,
+		vehicle: VehicleFootprint) -> RoadToAStop:
 	var lattice := map.lattice()
 	var vertical := travel.y != 0.0
 	var street := lattice.streets(vertical)
@@ -37,7 +38,7 @@ static func round_the_next_crossing(map: CityMap, stop: Vector2, travel: Vector2
 	var far := Vector2(edge if along_it.x > 0.0 else size.x - edge, line) if vertical \
 			else Vector2(line, edge if along_it.y > 0.0 else size.y - edge)
 	var road := WayOn.through(map, far, Vector2i(along_it), Vector2i(corridor, up) if vertical else Vector2i(up, corridor),
-			Vector2i(travel), VehicleFootprint.of(VehicleFootprint.EVENTS_VEHICLE_TURNING))
+			Vector2i(travel), vehicle)
 	if road.is_empty():
 		return null
 	var out := road[road.size() - 1]

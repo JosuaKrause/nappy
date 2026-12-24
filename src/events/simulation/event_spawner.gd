@@ -426,7 +426,7 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 		var headings := stop.ways_out()
 		if the_other_way:
 			headings.reverse()
-		for road in _roads_to(stop.at(), headings, half_length):
+		for road in _roads_to(stop.at(), headings, summoned.turns_on(), half_length):
 			var where := _on_its_road(summoned, road)
 			var arrive := func(place: Vector2, _standing: Vector2) -> bool:
 				spawn_warned(summoned, road.way_down(road.level_with(place)))
@@ -439,14 +439,14 @@ func _summon_the_sighted_row(source: EventDef, at: Vector2,
 
 ## The roads a car may come to `stop` by, in the order they are tried: straight up its street each of `headings`, then
 ## up it that way to the next crossing and round the corner there, from either side. Each only as far as it stays a road
-## for a car reaching `half_length` about its point (`RoadToAStop.short_of_paving()`), and none that leaves nothing.
-func _roads_to(stop: Vector2, headings: Array[Vector2], half_length: float) -> Array[RoadToAStop]:
+## for a `vehicle` reaching `half_length` about its point (`RoadToAStop.short_of_paving()`), and none that leaves nothing.
+func _roads_to(stop: Vector2, headings: Array[Vector2], vehicle: VehicleFootprint, half_length: float) -> Array[RoadToAStop]:
 	var roads: Array[RoadToAStop] = []
 	for heading in headings:
 		roads.append(RoadToAStop.straight(stop, -heading, _road_left(stop, heading)))
 	for heading in headings:
 		for along_it: Vector2 in [heading.orthogonal(), -heading.orthogonal()]:
-			var round_the_corner := RoadToAStop.round_the_next_crossing(world.city_map(), stop, -heading, along_it)
+			var round_the_corner := RoadToAStop.round_the_next_crossing(world.city_map(), stop, -heading, along_it, vehicle)
 			if round_the_corner:
 				roads.append(round_the_corner)
 	var on_the_road: Array[RoadToAStop] = []

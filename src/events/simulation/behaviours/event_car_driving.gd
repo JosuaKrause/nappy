@@ -80,6 +80,10 @@ const PATROL_STRIKE_LEAD := 0.1
 ## hair short of the contact her own collision already rests at rather than on it.
 const DRIVEN_CLEARANCE := 0.5
 
+## How long before its turn a long vehicle is to be on its lane's line again, in px: more than it takes to steer back from as
+## far over as any lane has room for (`LaneBerth`).
+const BACK_ON_ITS_LINE_WITHIN := 48.0
+
 ## Whether the car is standing: its last step's movement was taken back — it would have put the
 ## body into her, turned her into its path, or crossed a stop line it gives way at — or, on its
 ## route, she is still in its lane within its warning. **A car is made standing**, so it drives
@@ -106,6 +110,8 @@ var _known := false
 var _touch: VehicleTouch
 ## How it goes past her at the curb; null for one whose picture is not at its real size yet.
 var _berth: EventCarBerth = null
+## Whether it turns as a long vehicle does (`LongTurn`).
+var _is_long := false
 var _ahead_before := false
 var _was_leaving := false
 ## How far past the touch, in px, a car that stood for its men goes on standing while she is in its
@@ -152,6 +158,9 @@ func _init(figure: EventInstance.Figure, where: WhereSheIs, row: EventDef, cours
 	if row.drives_at_its_real_size() and route != null:
 		_berth = EventCarBerth.new()
 		route.keep_over_by(_berth)
+		if map.has_street_lattice() and LongTurn.is_for(row.vehicle_ground(), map.lattice()):
+			_is_long = true
+			route.pull_its_back_by(TrailingBack.new(map.lattice().ground_rule().drawn()))
 
 ## **Stands it for her while she is in its lane within `within` px ahead**: a car that stood for its
 ## men (`EventInvestigation`), which pulls away only once she is out of its way. `within` is the
@@ -337,7 +346,13 @@ func _berth_for_her(at: Vector2) -> float:
 	var sees := Tuning.CAR_JUNCTION_SIGHT + _map.lattice().widest_street_px()
 	if at.distance_to(_where.at()) > sees + _touch.reach() + _where.ground().reach():
 		return 0.0
-	for piece in _route.its_way(at, sees, 0.0).pieces():
+	var way := _route.its_way(at, sees, 0.0)
+	# A long vehicle's turn takes the whole road and leaves none to keep over in, so it comes to it on its lane's line.
+	if _is_long and way.turns_after() < BACK_ON_ITS_LINE_WITHIN:
+		return 0.0
+	for piece in way.pieces():
+		if _is_long and piece.begins_after() >= way.turns_after():
+			return 0.0
 		var heading := piece.heading()
 		if maxf(absf(heading.x), absf(heading.y)) < 0.99:
 			continue
@@ -407,6 +422,9 @@ func turn_the_body() -> void:
 func gap_to_her(at: Vector2, heading: Vector2) -> float:
 	if _touch == null or _where.at() == Vector2.INF:
 		return INF
+	# The corners of a long one come up to 15 px further in a turn than the rectangle `gap()` takes it for.
+	if _is_long and absf(heading.x) > 0.01 and absf(heading.y) > 0.01:
+		return _touch.gap_in_a_turn(at, heading, _where.ground())
 	return _touch.gap(at, heading, _where.ground())
 
 ## Whether this car is driving right now: the one state its warning and its strike are live in. On
