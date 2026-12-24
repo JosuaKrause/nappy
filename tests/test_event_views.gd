@@ -51,7 +51,6 @@ const FAMILY_DICTS := {
 	"busker": EventPictures.BUSKER_BY_VIEW,
 	"poster_crew": EventPictures.POSTER_CREW_BY_VIEW,
 	"poster_crew_square": EventPictures.POSTER_CREW_SQUARE_BY_VIEW,
-	"cafe_sitter": EventPictures.CAFE_SITTER_BY_VIEW,
 	"protester": EventPictures.PROTESTER_BY_VIEW,
 	"chatting_mother_walking": EventPictures.CHATTING_MOTHER_WALKING_BY_VIEW,
 	"chatting_mother_talking": EventPictures.CHATTING_MOTHER_TALKING_BY_VIEW,
@@ -110,8 +109,6 @@ const VEHICLE_SIDE_FACES_WEST := {
 func run(t: TestRunner) -> void:
 	_test_select_view_holds_and_mirrors(t)
 	_test_select_view_zero_heading_holds(t)
-	await _test_cafe_sitters_face_their_own_tables(t)
-	_test_roadwork_barrier_has_an_upright_vertical_source(t)
 	_test_roadblock_barrier_is_end_on_down_a_column(t)
 	await _test_roadblock_guard_stands_clear_of_the_band(t)
 	await _test_a_spread_covers_the_ground_its_body_closes(t)
@@ -153,7 +150,6 @@ func run(t: TestRunner) -> void:
 	_test_a_live_event_is_shown_small_as_its_rows_silhouette(t)
 	_test_a_thought_about_the_dog_walker_shows_the_dog_alone(t)
 	_test_a_thought_about_the_schoolchildren_shows_children_side_by_side(t)
-	_test_a_thought_about_the_cafe_shows_a_table_with_its_sitter_seated_as_the_street_seats_one(t)
 	_test_every_other_look_is_thought_of_as_its_badge_shows_it(t)
 	_test_a_live_event_is_thought_of_as_its_rows_thought_picture(t)
 	await _test_the_unmarked_van_is_drawn_over_its_wheels_in_every_view(t)
@@ -200,91 +196,9 @@ func _test_select_view_zero_heading_holds(t: TestRunner) -> void:
 			"an exactly zero heading holds whatever sector was last drawn")
 	instance.free()
 
-## Café sitters use their alternating chair offset to face their own table. The fixed -7px
-## screen-depth lift `_draw_cafe()` stands a sitter by is not part of this bearing: horizontal
-## frontages use the two side facings, and vertical frontages use the two upright front/back
-## facings. A café drawn on either axis with a recording drawer handed in says which picture each
-## table's sitter was drawn in and whether it was mirrored, and where the sitter and the table
-## stand.
-func _test_cafe_sitters_face_their_own_tables(t: TestRunner) -> void:
-	var expected := {
-		false: [[Vector2.RIGHT, "side", false], [Vector2.LEFT, "side", true]],
-		true: [[Vector2.DOWN, "front", false], [Vector2.UP, "back", false]],
-	}
-	var sitters := {}
-	for picture: String in EventPictures.CAFE_SITTER_BY_VIEW.values():
-		sitters[picture] = true
-	for picture: String in EventPictures.CAFE_SITTER_BY_VIEW_B.values():
-		sitters[picture] = true
-	for spread_vertical: bool in [false, true]:
-		var instance: EventInstance = await DrawnEvent.stand(t,
-				Shipped.rows().by_id("cafe_tables"), spread_vertical)
-		var drawer: RecordingEventDrawer = DrawnEvent.drawer_of(instance)
-		var axis := Vector2.DOWN if spread_vertical else Vector2.RIGHT
-		# Each table's slice holds its sitter's own layers (`EventScenery`) and, over them, its
-		# table on its front; the first two tables are a pair, the second the mirrored chair.
-		var sitter_in := {}
-		for entry in drawer.draws:
-			if entry.kind == &"scenery" and sitters.has(entry.picture) \
-					and is_instance_valid(entry.canvas):
-				sitter_in[(entry.canvas as Node).get_parent()] = entry
-		var tables: Array = []
-		for canvas in drawer.canvases():
-			for entry in drawer.shown_on(canvas):
-				if entry.picture == EventPictures.CAFE_TABLE and sitter_in.has(canvas.get_parent()):
-					tables.append([sitter_in[canvas.get_parent()], entry])
-		tables.sort_custom(func(a: Array, b: Array) -> bool:
-			return RecordingEventDrawer.foot_about(a[1], instance).dot(axis) \
-					< RecordingEventDrawer.foot_about(b[1], instance).dot(axis))
-		for alternate: bool in [false, true]:
-			var what := "%s café chair %s" % ["vertical" if spread_vertical else "horizontal",
-					"right" if alternate else "left"]
-			var expectation: Array = expected[spread_vertical][int(alternate)]
-			var pair: Array = tables[int(alternate)] if tables.size() > int(alternate) else [{}, {}]
-			var sitter: Dictionary = pair[0]
-			var table: Dictionary = pair[1]
-			if sitter.is_empty():
-				t.check(false, "%s: a sitter and a table were drawn at it" % what)
-				continue
-			# The chair is where the sitter stands before the lift up the screen.
-			var chair := RecordingEventDrawer.foot_about(sitter, instance) - Vector2(0.0, -7.0)
-			var toward := RecordingEventDrawer.foot_about(table, instance) - chair
-			t.check((expectation[0] as Vector2).dot(toward) > 0.0,
-					"%s points toward its table (the table %s from the chair)" % [what, toward])
-			var view: String = expectation[1]
-			var sitter_picture: String = sitter.picture
-			t.check(sitter_picture == EventPictures.CAFE_SITTER_BY_VIEW[view]
-					or sitter_picture == EventPictures.CAFE_SITTER_BY_VIEW_B[view],
-					"%s uses the %s view (drew %s)" % [what, view, sitter_picture.get_file()])
-			t.check(sitter.mirrored == expectation[2],
-					"%s mirrors only its west-facing side view" % what)
-		instance.free()
-
-## A roadworks panel stays upright when an east-west street lays the spread down local Y. The
-## directional source carries the red event-barrier palette in that projection; the closure's
-## amber panel is a different object and is not substituted here.
-func _test_roadwork_barrier_has_an_upright_vertical_source(t: TestRunner) -> void:
-	var horizontal := EventPictures.BARRIER_SEGMENT
-	var vertical := EventPictures.BARRIER_SEGMENT_VERTICAL
-	t.check(EventPictures.roadwork_segment_texture(false) == horizontal,
-			"north-south roadworks uses the broad panel source")
-	t.check(EventPictures.roadwork_segment_texture(true) == vertical,
-			"east-west roadworks uses the upright panel source")
-	# The sizes come from the baked region table (`AtlasTable.baked().native_size()`, which answers with
-	# nothing acquired and no texture loaded), since the panels are region names now rather than
-	# textures. A region's size is the source picture's own size, so this is the same projection
-	# question it always was.
-	var across := EventPictures.native_size(horizontal)
-	var upright := EventPictures.native_size(vertical)
-	t.check(across.x >= across.y - 1.0,
-			"the across panel is the broad projection")
-	t.check(upright.y > upright.x,
-			"the vertical panel is the upright projection")
-
 ## A roadblock stacked down a north-south column draws its own end-on picture rather than the
 ## broadside one repeated per segment *(2026-09-25: "the barrier is still the sideway view for
-## each segment in vertical")*. It is picked by the spread's axis the way the roadworks barrier's
-## is, and it is the roadblock's own picture, not the roadworks one's.
+## each segment in vertical")*. It is picked by the spread's axis.
 func _test_roadblock_barrier_is_end_on_down_a_column(t: TestRunner) -> void:
 	var broadside := EventPictures.ROADBLOCK_SEGMENT
 	var end_on := EventPictures.ROADBLOCK_SEGMENT_VERTICAL
@@ -292,8 +206,6 @@ func _test_roadblock_barrier_is_end_on_down_a_column(t: TestRunner) -> void:
 			"a roadblock across a north-south street draws the broadside segment")
 	t.check(EventPictures.roadblock_segment_texture(true) == end_on,
 			"a roadblock stacked down an east-west street draws the end-on segment")
-	t.check(end_on != EventPictures.roadwork_segment_texture(true),
-			"and it is the roadblock's own end-on picture, not the roadworks barrier's")
 	var upright := EventPictures.native_size(end_on)
 	t.check(upright.y > upright.x,
 			"the end-on segment is the upright projection (%s)" % upright)
@@ -359,16 +271,14 @@ func _test_roadblock_guard_stands_clear_of_the_band(t: TestRunner) -> void:
 ## intentional?")* Along the run, the repeated segments reach from one end of the body to the
 ## other — the body's own reach along its spine, `obstructs_within()` — broadside across the picture
 ## and end-on up it, where a segment standing on its middle would put the whole column half a
-## segment up the screen from its own ground. Asked of the roadblock and of the roadworks barrier,
-## the two rows that draw a capped band through `_draw_spread()`, each drawn with a recording
-## drawer handed in.
+## segment up the screen from its own ground. Asked of the roadblock, the row that draws a capped band
+## through `_draw_spread()`, drawn with a recording drawer handed in.
 func _test_a_spread_covers_the_ground_its_body_closes(t: TestRunner) -> void:
-	for id: String in ["roadblock", "construction"]:
+	for id: String in ["roadblock"]:
 		var def := Shipped.rows().by_id(id)
 		for vertical: bool in [false, true]:
 			var what := "%s %s" % [id, "end-on" if vertical else "broadside"]
-			var picture := EventPictures.roadblock_segment_texture(vertical) if id == "roadblock" \
-					else EventPictures.roadwork_segment_texture(vertical)
+			var picture := EventPictures.roadblock_segment_texture(vertical)
 			var instance: EventInstance = await DrawnEvent.stand(t, def, vertical)
 			var span := Rect2()
 			var first := true
@@ -1767,35 +1677,12 @@ func _test_a_thought_about_the_schoolchildren_shows_children_side_by_side(t: Tes
 				and is_equal_approx(picture.rect(i - 1).end.y, picture.rect(i).end.y),
 				"child %d stands beside the one before, not over it, on the same ground line" % i)
 
-## **A thought about the cafe tables shows a table with its sitter**, seated as the street seats the sitter of a
-## frontage's first table: the side view, its feet `CAFE_SEAT_ALONG` of the table's length toward the chair and
-## `CAFE_SEAT_LIFT` up the screen from the table's, laid first so the table stands over the sitter. The
-## conversation is the noise and the table the obstacle; a bare table under the sound lines teaches that
-## furniture makes a noise (inbox #2066 in velvet-kestrel).
-func _test_a_thought_about_the_cafe_shows_a_table_with_its_sitter_seated_as_the_street_seats_one(t: TestRunner) -> void:
-	var picture := EventPictures.thought_picture_of(EventDef.Look.CAFE)
-	var sitter := StringName(str(EventPictures.CAFE_SITTER_BY_VIEW["side"]))
-	var table := StringName(EventPictures.CAFE_TABLE)
-	var parts: Array[StringName] = [sitter, table]
-	t.check(picture.names() == parts, "a thought about the cafe shows its sitter and then its table (%s)" % [picture.names()])
-	if picture.names().size() != 2:
-		return
-	var seat := picture.rect(0)
-	var at_the_table := picture.rect(1)
-	t.check(seat.size == EventPictures.native_size(String(sitter))
-			and at_the_table.size == EventPictures.native_size(String(table)), "each at its own size")
-	var from_the_table := Vector2(seat.get_center().x, seat.end.y) - Vector2(at_the_table.get_center().x, at_the_table.end.y)
-	t.check(from_the_table.is_equal_approx(Vector2(-at_the_table.size.x * EventPictures.CAFE_SEAT_ALONG,
-			-EventPictures.CAFE_SEAT_LIFT)), "the sitter's feet stand where the street seats a sitter from its table's (%s)"
-			% [from_the_table])
-	t.check(seat.intersects(at_the_table), "so the sitter sits behind the table, not beside it")
-
-## **Every other look is thought of as its badge shows it**: the dog walker, the schoolchildren and the cafe
-## tables are the looks whose lesson is laid otherwise, and a row that ships no other override leaves a thought
+## **Every other look is thought of as its badge shows it**: the dog walker and the schoolchildren
+## are the looks whose lesson is laid otherwise, and a row that ships no other override leaves a thought
 ## about it the picture the street shows small, wheels included, over one canvas.
 func _test_every_other_look_is_thought_of_as_its_badge_shows_it(t: TestRunner) -> void:
 	var laid_otherwise: Array[EventDef.Look] = [EventDef.Look.NONE, EventDef.Look.DOG_WALKER,
-			EventDef.Look.SCHOOLCHILDREN, EventDef.Look.CAFE]
+			EventDef.Look.SCHOOLCHILDREN]
 	var looks := {}
 	for def in CatalogueRows.every():
 		if not laid_otherwise.has(def.picture()):
@@ -1830,16 +1717,15 @@ func _test_a_live_event_is_thought_of_as_its_rows_thought_picture(t: TestRunner)
 
 ## **A spread's end cap is drawn at exactly the width it obstructs, not past it.**
 ## `SpreadLook._draw_spread`'s own docstring is the contract; the repeated segments already meet
-## it, and the cap is the half that used to break it — centred at `±half`, `barrier_end.svg` (6px
-## wide) hung 3px past each end of a `construction` barrier's 72px obstruction. A `construction`
-## barrier is drawn broadside and end-on with a recording drawer handed in, and the end posts it
+## it, and the cap is the half that is easy to break: centred at `±half`, a post hangs half its width past each
+## end of the barrier's obstruction. A `roadblock` is drawn broadside and end-on with a recording drawer handed in, and the end posts it
 ## stands are read off what it was told to draw: where each post's feet are, against the real
 ## asset size and the real `obstructs_within()`, and in which order each slice draws its post and
 ## its segment.
 func _test_a_spread_cap_matches_what_it_obstructs(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("construction")
+	var def := Shipped.rows().by_id("roadblock")
 	var half := maxf(11.0, def.obstructs_within())
-	var cap_size := EventPictures.native_size(EventPictures.BARRIER_END)
+	var cap_size := EventPictures.native_size(EventPictures.ROADBLOCK_END)
 	t.check(cap_size.y > cap_size.x * 2.0,
 			"the post is an upright picture (%s), so its height and width are different questions"
 			% cap_size)
@@ -1848,17 +1734,19 @@ func _test_a_spread_cap_matches_what_it_obstructs(t: TestRunner) -> void:
 		var along := Vector2.DOWN if vertical else Vector2.RIGHT
 		var instance: EventInstance = await DrawnEvent.stand(t, def, vertical)
 		var drawer: RecordingEventDrawer = DrawnEvent.drawer_of(instance)
-		var segment := EventPictures.roadwork_segment_texture(vertical)
+		var segment := EventPictures.roadblock_segment_texture(vertical)
 		# Each slice's draws in its own order, the slices far end first.
 		var slices: Array = []
 		for canvas in drawer.canvases():
-			slices.append(drawer.shown_on(canvas))
+			# The guards posted at it are drawn on nodes of their own, which hold no segment.
+			if not _entry_of(drawer.shown_on(canvas), segment).is_empty():
+				slices.append(drawer.shown_on(canvas))
 		slices.sort_custom(func(a: Array, b: Array) -> bool:
 			return _along_of(a, segment, instance, along) < _along_of(b, segment, instance, along))
 		var posts: Array[float] = []
 		for drawn: Array in slices:
 			for entry: Dictionary in drawn:
-				if entry.picture == EventPictures.BARRIER_END:
+				if entry.picture == EventPictures.ROADBLOCK_END:
 					posts.append(RecordingEventDrawer.foot_about(entry, instance).dot(along))
 		posts.sort()
 		t.check(posts.size() == 2 and is_equal_approx(posts[0] - cap_size.x * 0.5, -half)
@@ -1919,7 +1807,7 @@ static func _posts_drawn(drawn: Array, segment: String, behind: bool,
 	for entry: Dictionary in drawn:
 		if entry.picture == segment:
 			segment_seen = true
-		elif entry.picture == EventPictures.BARRIER_END and segment_seen != behind:
+		elif entry.picture == EventPictures.ROADBLOCK_END and segment_seen != behind:
 			feet.append(RecordingEventDrawer.foot_about(entry, instance))
 	return feet
 

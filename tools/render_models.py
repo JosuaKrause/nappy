@@ -571,6 +571,12 @@ REAL_SIZE_FAMILIES = (
     BURNT,
 )
 
+BLOCKERS = "sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23"
+TABLES_AND_STALL = "sandy-penguin-the-market-stall-and-the-restaurant-2026-12-23"
+FILLED_PLACES = (
+    *(f"tables_{side}" for side in ("upper", "lower", "left", "right")),
+    *(f"stall_{way}" for way in ("east", "west", "north", "south")),
+)
 FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-walkers",
@@ -947,6 +953,49 @@ FAMILIES: tuple[Family, ...] = (
         ("burning-building/*.png",),
     ),
     *REAL_SIZE_FAMILIES,
+    Family(
+        "sidewalk-fillings",
+        "what fills a sidewalk: restaurant's tables, market stall, dumpster, scaffolding, the dug-up one",
+        (
+            Blender(_record(BLOCKERS, "render.py"), _out("blockers"), card=True),
+            Blender(_record(TABLES_AND_STALL, "places.py"), _out("tables-and-stall")),
+        ),
+        (
+            Take("blockers/d*.png", "sidewalk-fillings", (("^dumpster_across_chute", "dumpster_below_a_window"),)),
+            Take(
+                "blockers/scaffold_*.png",
+                "sidewalk-fillings",
+                (("^scaffold_across", "scaffolding"), ("^scaffold_", "scaffolding_")),
+            ),
+            *(
+                Take(f"tables-and-stall/{place}{part}.png", "sidewalk-fillings", (("^tables", "restaurant"),))
+                for place in FILLED_PLACES
+                for part in ("", "_shadow")
+            ),
+        ),
+        tuple(
+            f"sidewalk-fillings/{thing}_*.png" for thing in ("dug_up", "dumpster", "restaurant", "scaffolding", "stall")
+        ),
+    ),
+    # The digger's pictures come out as installed to the pixel. The installed ones of the man who looks on (`_looks_`)
+    # differ from his render in about 120 pixels each, grain and a few strays: the same man in the same pose.
+    Family(
+        "dug-up-sidewalk-crew",
+        "the two at work in a dug-up sidewalk, a picture for every 50 ms that differs; about an hour and a half",
+        (
+            Blender(
+                _record(BLOCKERS, "crew_render.py"),
+                (*_out("dug-up-crew"), "--samples", "12", "--site", "dug_up_across", "dug_up_up"),
+                card=True,
+            ),
+        ),
+        (
+            Take(
+                "dug-up-crew/crew/dug_up_*.png", "sidewalk-fillings/crew", ((r"_(\d\d)((_shadow)?\.png)$", r"_0\1\2"),)
+            ),
+        ),
+        ("sidewalk-fillings/crew/*.png",),
+    ),
 )
 
 # Models in the records that have no picture in the game, so there is nothing to render them into. Not a full list.

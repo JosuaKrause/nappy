@@ -23,7 +23,7 @@ const VIEWS: Array[String] = ["front", "back", "side", "front_diagonal", "back_d
 ## and café/busker convention already live in `EventInstance`.
 const NAMED_SIDE_FAMILIES: Array[String] = [
 	"person", "protester",
-	"chatting_mother_walking", "cafe_sitter", "busker",
+	"chatting_mother_walking", "busker",
 ]
 ## Families whose side view is the older unsuffixed source (`<family>.svg`), matching every
 ## animal/rider family `docs/GRAPHICS.md` already documents that way.

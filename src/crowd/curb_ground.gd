@@ -44,10 +44,6 @@ func _init(map: CityMap, vertical: bool) -> void:
 func _low_edge(road: int) -> float:
 	return _crossed.middle_px(road) - _crossed.road_px() * 0.5
 
-## The road he is on or comes to next, from `along`.
-func road_from(along: float, direction: float) -> int:
-	return GiveWay.box_index(_crossed, along, direction)
-
 ## The junction of that road with the street he walks along.
 func junction(road: int, street: int) -> Vector2i:
 	return Vector2i(street, road) if _vertical else Vector2i(road, street)

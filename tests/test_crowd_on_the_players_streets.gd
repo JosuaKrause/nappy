@@ -801,7 +801,7 @@ func _waits_at_a_curb(crowd: Crowd, curbs: CurbPlaces, walker: CrowdAgent) -> bo
 		return false
 	var lane := walker.lane()
 	var ground := curbs.ground(lane.is_vertical())
-	var road := ground.road_from(lane.position_along(), lane.direction())
+	var road := lane.box_ahead()
 	var ahead := ground.distance_to_the_curb(road, lane.position_along(), lane.direction())
 	if ahead <= -WaitAtTheCurb.PUSHED_OVER or ahead >= curbs.reach(ground):
 		return false
