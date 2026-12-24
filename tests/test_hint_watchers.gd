@@ -13,6 +13,7 @@ class _Ground extends CityMap:
 	var _ground := {}
 	var _closed := {}
 	var _barred := {}
+	var _fenced := {}
 
 	func _init() -> void:
 		super(Lattices.game())
@@ -26,6 +27,11 @@ class _Ground extends CityMap:
 	func bar(tile: Vector2i) -> void:
 		_barred[tile] = true
 
+	## Closes `tile` as ground of the day's fenced park.
+	func fence(tile: Vector2i) -> void:
+		close(tile)
+		_fenced[tile] = true
+
 	## Overrides CityMap.tile_at.
 	func tile_at(tile: Vector2i) -> GameEnums.TileType:
 		return _ground.get(tile, GameEnums.TileType.BUILDING)
@@ -33,6 +39,10 @@ class _Ground extends CityMap:
 	## Overrides CityMap.is_closed.
 	func is_closed(tile: Vector2i) -> bool:
 		return _closed.has(tile)
+
+	## Overrides CityMap.is_in_the_fenced_park.
+	func is_in_the_fenced_park(tile: Vector2i) -> bool:
+		return _fenced.has(tile)
 
 	## Overrides CityMap.is_barred_at.
 	func is_barred_at(tile: Vector2i) -> bool:
@@ -1882,13 +1892,14 @@ func _test_turn_back_from_a_box_comes_down_when_she_walks_across_it_or_along_the
 func _test_turn_back_asks_with_no_arrow_at_a_barrier_on_no_street(t: TestRunner) -> void:
 	var map := _Ground.new()
 	_street_row(map, 3, 0, 20)
-	map.close(Vector2i(6, 3))
+	map.fence(Vector2i(6, 3))
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var way := _Way.new(Vector2i.ZERO, Vector2i.LEFT)
 	var watcher := _day_one_turn_back(map, events, way)
 	watcher.asks(_frame_at(Vector2i(5, 3), 0.2))
 	t.check(watcher.asks(_frame_at(Vector2i(5, 3), 0.2)) and watcher.way().direction() == Vector2i.ZERO,
 			"pressed against a closed tile on no street, the bubble asks with no arrow")
+	t.check(watcher.subject().names() == HintPictures.the_parks_fence().names(), "and shows the park's own fence")
 	t.check(not watcher.is_obsolete(_frame_at(Vector2i(5, 3), 0.2)), "and stands its time")
 	events.free()
 

@@ -23,8 +23,6 @@ enum Piece {
 ## is held. **`FENCE_ACROSS`'s own native width is read elsewhere through `AtlasTable.native_size()`**
 ## — the city's panel pitch, which is measured before any marker exists.
 const FENCE_ACROSS := &"closures/barrier_across"
-## The sign the turn-back thought draws on its panel of barrier (`HintPictures`).
-const SIGN := &"closures/sign_closed"
 
 ## What each kind leaves in the road, drawn lying left to right across the screen, which is
 ## across a north-south street. `CORDON` has nothing: an order is not an object, and the

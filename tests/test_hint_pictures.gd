@@ -8,7 +8,7 @@ const BakedRegions := preload("res://tests/baked_regions.gd")
 
 ## A watcher's subject when it has no single thing in front of her: no parts.
 var _no_subject := ThoughtPicture.new()
-const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"stroller"]
+const GROUPS: Array[StringName] = [&"ui", &"events", &"street_kit", &"decoration", &"stroller", StreetFilling.CLOSED_STREET]
 
 func run(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
@@ -19,6 +19,7 @@ func run(t: TestRunner) -> void:
 	_test_the_park_tree_is_the_way_to_the_park_and_back_to_the_route(t, atlas)
 	_test_the_crosswalk_is_its_glyph_laid_the_way_its_street_runs(t, atlas)
 	_test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t, atlas)
+	_test_a_shut_parks_fence_is_the_parks_own(t, atlas)
 	_test_the_chalk_mark_stands_alone_in_the_outlines_ink(t, atlas)
 	_test_a_hint_with_neither_answers_null(t, atlas)
 	for group in GROUPS:
@@ -128,23 +129,28 @@ func _check_the_pram_on_its_band(t: TestRunner, atlas: AtlasLibrary, way: Vector
 			and Rect2(0.0, -2.0, ground.get_size().x, ground.get_size().y + 2.0).encloses(stands),
 			what + ": centred, its foot on the band's line, inside the picture (%s)" % [stands])
 
+## The part of the closed street's own barriers that stands across the road, sign and all, and nothing beside it.
 func _test_turn_back_with_no_body_is_the_closures_barrier_and_sign(t: TestRunner, atlas: AtlasLibrary) -> void:
 	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, _no_subject)
+	var barriers := atlas.region(StreetFilling.barrier(true, false).picture())
+	t.check(picture != null and picture.layer_count() == 1 and picture.texture(0) == barriers,
+			"the barriers the closed street stands, with their sign")
+	t.check(picture.rect(0).size == barriers.get_size()
+			and picture.rect(0).encloses(Rect2(Vector2.ZERO, picture.size())),
+			"at their own size, the bubble's part of them inside the picture")
+
+## A shut park's fence is its own panels edge to edge on one line, the park's sign on the middle one, and no closed street's barrier.
+func _test_a_shut_parks_fence_is_the_parks_own(t: TestRunner, atlas: AtlasLibrary) -> void:
+	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, HintPictures.the_parks_fence())
 	var panel := atlas.region(ClosureMarker.FENCE_ACROSS)
-	var sign_picture := atlas.region(ClosureMarker.SIGN)
-	t.check(picture != null and picture.layer_count() == HintPictures.CLOSURE_PANELS + 1,
-			"the closure's panels and its sign")
-	for i in HintPictures.CLOSURE_PANELS:
-		t.check(picture.texture(i) == panel and picture.rect(i).position.x == panel.get_size().x * i
-				and is_equal_approx(picture.rect(i).end.y, picture.size().y - HintPictures.SIGN_DROP),
-				"panel %d stands edge to edge on the ground line" % i)
-	var sign_rect := picture.rect(HintPictures.CLOSURE_PANELS)
-	var middle := picture.rect(HintPictures.CLOSURE_PANELS / 2)
-	t.check(picture.texture(HintPictures.CLOSURE_PANELS) == sign_picture
-			and is_equal_approx(sign_rect.get_center().x, middle.get_center().x),
-			"the sign stands on the middle panel")
-	t.check(is_equal_approx(sign_rect.end.y, picture.size().y) and sign_rect.position.y >= 0.0,
-			"its foot two pixels below the panels', as the street stands it, inside the picture")
+	t.check(picture != null and picture.layer_count() == HintPictures.FENCE_PANELS + 1, "the fence's panels and its sign")
+	for i in HintPictures.FENCE_PANELS:
+		t.check(picture.texture(i) == panel and is_equal_approx(picture.rect(i).position.x, panel.get_size().x * i)
+				and is_equal_approx(picture.rect(i).end.y, picture.size().y), "panel %d stands edge to edge on the line" % i)
+	var on_it := picture.rect(HintPictures.FENCE_PANELS)
+	t.check(picture.texture(HintPictures.FENCE_PANELS) == atlas.region(ParkFenceMarker.MOUNTED_SIGN)
+			and is_equal_approx(on_it.get_center().x, picture.size().x * 0.5) and is_equal_approx(on_it.end.y, picture.size().y),
+			"the park's sign stands in the middle, on the same line")
 
 ## **The chalk mark is the mark's own picture alone**, no ground tile under it, laid in the outline's
 ## near-black through the layer tint, twice over, and the picture is the mark's drawing and little more,

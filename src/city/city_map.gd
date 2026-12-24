@@ -548,6 +548,10 @@ func calm_blocks_now() -> Array[Vector2i]:
 func fenced_park_block() -> Vector2i:
 	return _fenced_park
 
+## Whether `tile` is ground of today's fenced park (`_fenced_tiles`), and so shut by the park's fence and not by a closed street.
+func is_in_the_fenced_park(tile: Vector2i) -> bool:
+	return _fenced_tiles.has(tile)
+
 ## The act today's fenced park was chosen in, or 0 when none stands today (`_fenced_park_act`).
 func fenced_park_act() -> int:
 	return _fenced_park_act
