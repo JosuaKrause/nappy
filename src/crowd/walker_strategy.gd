@@ -263,7 +263,7 @@ func begin_frame(delta: float) -> bool:
 ##
 ## Overrides LaneStrategy.paced.
 func paced(speed: float) -> float:
-	if _stands_at_the_curb():
+	if _at_the_curb != null and _at_the_curb.holds():
 		return speed * _at_the_curb.goes()
 	return speed * (1.0 if _yield_left <= 0.0 else _yield_factor()) \
 			* (1.0 if _door_state == DoorState.WALKING else _hold_factor())
@@ -276,7 +276,7 @@ func paced(speed: float) -> float:
 ##
 ## Overrides LaneStrategy.paced_velocity.
 func paced_velocity(moving: Vector2) -> Vector2:
-	if _stands_at_the_curb():
+	if _at_the_curb != null and _at_the_curb.holds():
 		return moving if _at_the_curb.turns_to_the_road() else moving * _at_the_curb.goes()
 	return moving * (1.0 if _yield_left <= 0.0 else _yield_factor()) \
 			* (1.0 if _door_state == DoorState.WALKING else _hold_factor())
@@ -711,6 +711,8 @@ func give_way_on_the_step(delta: float) -> void:
 	var separation := _map.course_keepers()
 	var move := _move
 	var candidates := separation.walker_keepers_near(move.stands_at())
+	if candidates.is_empty():
+		return
 	var near := false
 	for keeper: SeparationPass.Keeper in candidates:
 		if keeper.at.distance_squared_to(move.stands_at()) > _FIGURE_NOTICE_SQUARED:
@@ -1194,7 +1196,10 @@ func _sidewalk_after_a_turn(vertical: bool, corridor: int, direction: float) -> 
 func _open_tiles_ahead(cross_tile: int, from_along: int, vertical: bool, direction: float) -> int:
 	var step := signi(int(direction))
 	var scanned := _body_scan_tiles()
-	for i in range(0, scanned + 1):
+	var along := Vector2i(0, step) if vertical else Vector2i(step, 0)
+	var first := Vector2i(cross_tile, from_along) if vertical else Vector2i(from_along, cross_tile)
+	# What `ClearGround` answers clear for a walker is a lane that is open; the first it does not is asked in full.
+	for i in range(_lane.clear_tiles(first - along, along, scanned + 1), scanned + 1):
 		var at_along := from_along + step * i
 		var tile := Vector2i(cross_tile, at_along) if vertical else Vector2i(at_along, cross_tile)
 		if not _walker_lane_is_open(tile):
