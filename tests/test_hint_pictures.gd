@@ -28,17 +28,17 @@ func _pictures(atlas: AtlasLibrary) -> HintPictures:
 	return HintPictures.new(atlas)
 
 func _test_a_subject_wins_and_lays_its_layers_over_one_canvas(t: TestRunner, atlas: AtlasLibrary) -> void:
-	var lorry := EventPictures.silhouette_of(EventDef.Look.LORRY)
-	t.check(lorry.size() == 2, "a lorry's silhouette is its body and its wheels (%s)" % [lorry])
-	var body := atlas.region(lorry[0])
-	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, ThoughtPicture.overlaid(lorry, body.get_size()))
+	var truck := EventPictures.silhouette_of(EventDef.Look.ARMY_TRUCK)
+	t.check(truck.size() == 2, "an army truck's silhouette is its body and its wheels (%s)" % [truck])
+	var body := atlas.region(truck[0])
+	var picture := _pictures(atlas).of(HintKind.Kind.TURN_BACK, ThoughtPicture.overlaid(truck, body.get_size()))
 	t.check(picture != null and picture.layer_count() == 2 and picture.size() == body.get_size(),
 			"the picture is the body's size, one layer for each of the silhouette's")
-	t.check(picture.texture(0) == body and picture.texture(1) == atlas.region(lorry[1]),
+	t.check(picture.texture(0) == body and picture.texture(1) == atlas.region(truck[1]),
 			"back to front, the body then its wheels")
 	t.check(picture.rect(0) == Rect2(Vector2.ZERO, body.get_size()) and picture.rect(1) == picture.rect(0),
 			"on one canvas, as the badge lays them")
-	var over_a_fixed := _pictures(atlas).of(HintKind.Kind.WAY_TO_PARK, ThoughtPicture.overlaid(lorry, body.get_size()))
+	var over_a_fixed := _pictures(atlas).of(HintKind.Kind.WAY_TO_PARK, ThoughtPicture.overlaid(truck, body.get_size()))
 	t.check(over_a_fixed.layer_count() == 2, "a subject wins over the hint's own picture")
 
 ## **A subject's parts are laid where it places them**, each the region the atlas draws at the rectangle the

@@ -201,6 +201,6 @@ func _is_shut_by_a_body(street: FarSidewalk, length: float, frame: HintFrame) ->
 				or not SeenThings.is_ahead(body.body_position(), frame) \
 				or (_things != null and _things.is_left_behind(body, along, frame)):
 			continue
-		if street.room_beside(body.body_position(), body.solid_reach()) < FarSidewalk.ROOM:
+		if street.room_beside(body.solid_box()) < FarSidewalk.ROOM:
 			return true
 	return false

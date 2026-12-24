@@ -4,6 +4,9 @@ extends StreetRule
 ## stands (`EventPlan.body_at()`) within `EventScheduler.EVENT_SPACING_ANY` (two tiles) of anything
 ## the day stands is refused, and a row that walks where it sets out inside what stands (below).
 ##
+## **A parked vehicle is longer than that spacing**, so where one of the two is a vehicle the ground of the two bodies is
+## asked against each other as well (`EventPlan.shares_ground_with()`), and a row that walks does not turn in it either.
+##
 ## **It is the reading of that spacing over what stands besides the placed rows**: the day's seals
 ## and the region wall's bodies, planned before the first row is drawn, which are the plans of the
 ## list it is judged among (`around`) that the walk has not placed (`placed`). The placed rows are
@@ -60,21 +63,25 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 		placed: Array[EventPlan], around: Array[EventPlan]) -> bool:
 	var at := candidate.body_at()
 	var walks := not candidate.stands_still()
-	for plan in _standing_near(at, placed, around):
+	for plan in _standing_near(candidate.bounds().expand(at), placed, around):
 		if plan == candidate:
 			continue
+		if candidate.shares_ground_with(plan):
+			return false
 		var limit := EventScheduler.EVENT_SPACING_ANY
 		if walks:
-			limit = minf(limit, plan.blocking_radius() + Tuning.PLAYER_BODY_RADIUS)
+			if plan.distance_from(at) < limit and plan.keeps_her_off(at):
+				return false
+			continue
 		if plan.distance_from(at) < limit:
 			return false
 	return true
 
-## **What stands in `around` besides `placed` and may stand within the spacing of `at`**: every
-## plan that does and some that do not, which `allows()` asks the exact distance of. Off the cells
+## **What stands in `around` besides `placed` and may stand within the spacing of `from`, the box round the
+## candidate**: every plan that does and some that do not, which `allows()` asks the exact distance of. Off the cells
 ## kept where `around` is the announced list (`StreetRule.is_announced()`), the tail checked against
 ## them once a list; else every plan of the tail, read where it stands.
-func _standing_near(at: Vector2, placed: Array[EventPlan],
+func _standing_near(from: Rect2, placed: Array[EventPlan],
 		around: Array[EventPlan]) -> Array[EventPlan]:
 	if not is_announced(around):
 		return _besides(placed, around)
@@ -84,7 +91,7 @@ func _standing_near(at: Vector2, placed: Array[EventPlan],
 		_placed_size = placed.size()
 		_checked = true
 	var found: Array[EventPlan] = []
-	for index in _cells.near(Rect2(at, Vector2.ZERO)):
+	for index in _cells.near(from):
 		found.append(_kept[index])
 	return found
 

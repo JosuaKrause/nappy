@@ -66,6 +66,9 @@ static func pieces_of(map: CityMap, segment: StreetNetwork.Segment, plans: Array
 	for plan in plans:
 		for piece in BodyStance.of_plan(map, plan).pieces():
 			var shape := piece.ground_shape()
-			reaches.append(Vector2(across(map, segment, piece.center()),
-					absf(piece.axis().dot(across_it)) * shape.spine_half_length() + shape.rounding_radius()))
+			var half := absf(piece.axis().dot(across_it)) * shape.spine_half_length() + shape.rounding_radius()
+			if shape.is_rect():
+				var reach := shape.rect_half_extents()
+				half = absf(piece.axis().dot(across_it)) * reach.x + absf(piece.axis().orthogonal().dot(across_it)) * reach.y
+			reaches.append(Vector2(across(map, segment, piece.center()), half))
 	return reaches

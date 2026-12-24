@@ -107,7 +107,6 @@ func _barrier_on(sidewalk: Rect2i) -> EventInstance:
 	var stretch := _map.tile_rect_to_world(sidewalk)
 	var street := FarSidewalk.new(_map, stretch.get_center(), Vector2(_bend.came_by()))
 	for body in _events.bodies_centred_on(stretch):
-		if _events.sees_half_of(body) \
-				and street.room_beside(body.body_position(), body.solid_reach()) < FarSidewalk.ROOM:
+		if _events.sees_half_of(body) and street.room_beside(body.solid_box()) < FarSidewalk.ROOM:
 			return body
 	return null

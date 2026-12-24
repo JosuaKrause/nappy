@@ -450,6 +450,8 @@ src/
 	                        pieces laid out there, the one layout the walk, the record, the live body
 	                        and its look and the rig ask
 	  standing_piece.gd     one solid piece of a body where it stands: its middle, shape and axis
+	  shut_ground.gd        the ground a planned body shuts, asked how far a point or a tile is from it: a
+	                        vehicle's rectangle, everything else's disc; every rule of the dawn asks it
 	  day_locations.gd      every street's locations for one day, and the ground beyond them (alleys, open
 	                        lots, junction boxes), laid out at dawn and handed round: each one's view,
 	                        what a fixed part holds, what is taken or drawn,
@@ -613,7 +615,9 @@ src/
 	                         eight ways and the numbers that stand them), which the vehicles' look, the
 	                         badge and the measurements all ask, and the lamps a vehicle flashes on a call as
 	                         `VehicleLamps` (`views/vehicle_lamps.gd`: which shine at a moment of its own clock and
-	                         how brightly), which the vehicles' look asks;
+	                         how brightly), which the vehicles' look asks, as it asks what the ice cream seller or
+	                         the sewer worker does now of a `VanCrewClock` (`views/van_crew_clock.gd`), told the time
+	                         and never where she is;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
 	                         rank, the roadblock, a fire, the checkpoint kit, the flock), handed
@@ -759,6 +763,8 @@ src/
 	                         mornings, day 10's raid, day 11's market, day 12's park, day 13's
 	                         column); owned by the director, built and ticked on its own over a
 	                         city (`setup()`, `start_day()`, `tick()`)
+	raid_vans.gd            where day 10's two riot vans stand across from her door, clear of its street's
+	                         trees and lamps
 	resistance_steps.gd     the calendar: a mark and the perform step it unlocks share one day,
 	                         plus the finale
 	park_leaver.gd          one of a park's people walking out of day 12's park ahead of the tape,

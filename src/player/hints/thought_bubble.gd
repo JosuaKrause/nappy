@@ -18,7 +18,9 @@ extends Node2D
 ## and what the sign's seat leaves of the paper (`_box_beside()`, 28x20 for a seat of 14) when a sign stands beside it. A picture so wide that fitting its
 ## width would take it under `LEAST_SCALE` is cut to its middle instead (the box's width at that
 ## scale), and the cut is the source rectangle the drawer is handed; a picture that is tall rather
-## than wide is only made smaller.
+## than wide is only made smaller. **So is one whose height alone takes it under `LEAST_SCALE`**, a
+## vehicle at real size: a cut would take both its ends and hardly make it larger, and a vehicle that
+## small is read by its outline.
 ##
 ## **A sign is laid at its own size, never scaled**, in a seat a `SIGN_GAP` to the right of the picture
 ## (to the left for an arrow that points left, `HintSign.sits_left()`), the pair centred on the paper. **The seat is as
@@ -53,7 +55,7 @@ const SIGN_GAP := 2.0
 ## The box a picture is fitted in when it stands alone, centred on the paper; beside a sign it is what the paper
 ## leaves of the gap and the sign's seat (`_box_beside()`), so the pair is as wide as the paper at its widest.
 const PICTURE_ALONE := Vector2(34.0, 20.0)
-## The smallest a picture is drawn at: a wider one is cut to its middle (see the class note).
+## The smallest a picture is drawn at for its width: a wider one is cut to its middle (see the class note).
 const LEAST_SCALE := 0.4
 
 var _atlas: AtlasLibrary = null
@@ -170,9 +172,11 @@ func _draw_sign(middle: Vector2) -> void:
 			turns)
 
 ## The scale a picture of `size` is laid at in `box`: never above 1, aspect kept, a width under
-## `LEAST_SCALE` cut instead of shrunk.
+## `LEAST_SCALE` cut instead of shrunk, unless its height takes it under that anyway: then it is whole.
 func _fit(size: Vector2, box: Vector2) -> float:
-	return minf(1.0, minf(box.y / size.y, maxf(box.x / size.x, LEAST_SCALE)))
+	var by_height := box.y / size.y
+	var least := LEAST_SCALE if by_height >= LEAST_SCALE else 0.0
+	return minf(1.0, minf(by_height, maxf(box.x / size.x, least)))
 
 ## How wide the picture is laid in `box`, the cut of a picture too wide included.
 func _laid_width(box: Vector2) -> float:

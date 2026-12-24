@@ -243,11 +243,10 @@ func run_door_day(t: TestRunner) -> void:
 		var door_city: City = door_day["city"]
 		door_city.free()
 
-## Where a hard seal stands its bodies across `segment`: `StreetSpread.by_reach()` over the
-## segment's whole cross-section, at the seal's own body radius, as the planner places a seal.
+## Where a hard seal stands its bodies across `segment`: `StreetSpread.of_a_row()` over the
+## segment's whole cross-section, by the seal's own body, as the planner places a seal.
 func _across(segment: StreetNetwork.Segment, def: EventDef) -> Array[Vector2]:
-	return StreetSpread.by_reach(_city.map().tile_rect_to_world(segment.tile_rect()),
-			segment.horizontal, def.obstructs_within())
+	return StreetSpread.of_a_row(_city.map().tile_rect_to_world(segment.tile_rect()), segment.horizontal, def.body())
 
 ## One stride of `agent` in seconds at the fastest its kind goes: its strategy's stride length
 ## over the top of its kind's speed range.
@@ -287,7 +286,7 @@ func _advance(seconds: float) -> void:
 ## walkers at all, since a sealed street with nobody on it was the complaint.
 ##
 ## The seal is stood here the way `SealPlanner` stands one — the same `sealed_variant` and the same
-## `StreetSpread.by_reach()` across the street — rather than by planning a day, so the segment under test is
+## `StreetSpread.of_a_row()` across the street — rather than by planning a day, so the segment under test is
 ## this one and not whatever the seed rolled.
 func _test_a_hard_seal_shuts_its_street_to_the_crowd(t: TestRunner) -> void:
 	var segment: StreetNetwork.Segment = null
