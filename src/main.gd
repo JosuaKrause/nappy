@@ -999,6 +999,7 @@ func _new_city() -> City:
 	city.schedule_scenery(config.ground_mode() as SceneryGround.Mode,
 			config.plays_the_recipe_scripted())
 	city.leave_out(config.leaves_out_the_shadows())
+	city.let_windows_shine(config.window_shine())
 	add_child(city)
 	_pauses_with_the_game(city)
 	return city
