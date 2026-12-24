@@ -66,7 +66,7 @@ func run(t: TestRunner) -> void:
 	_test_the_crash_lies_down_an_east_west_street(t)
 	_test_a_row_that_spans_the_street_stands_at_its_kerb(t)
 	_test_a_shape_with_no_body_has_no_pieces(t)
-	_test_the_crash_leaves_the_lane_along_each_curb_open(t)
+	_test_the_crashs_cars_take_tiles_of_the_road_alone(t)
 	_test_a_stood_point_is_stood_where_it_is(t)
 	_test_a_stood_body_lays_its_pieces_out_where_its_build_point_does(t)
 	_test_a_planned_body_stands_where_its_plan_was_placed(t)
@@ -157,9 +157,9 @@ func _test_a_shape_with_no_body_has_no_pieces(t: TestRunner) -> void:
 	t.check(BodyStance.of(WorldMap.open_ground(), row, _AT, Vector2.RIGHT).pieces().is_empty(),
 			"a row with no body answers no pieces")
 
-## The cars take tiles of the road and whoever looks on one of his sidewalk, so on each sidewalk the lane along the curb
-## stays open, which a body across the street would shut.
-func _test_the_crash_leaves_the_lane_along_each_curb_open(t: TestRunner) -> void:
+## The cars take tiles of the road and whoever looks on one of his sidewalk. Which lane is left, and that the crowd goes by it,
+## is asked on the game's own tiles by `test_crowd_bodies.gd`.
+func _test_the_crashs_cars_take_tiles_of_the_road_alone(t: TestRunner) -> void:
 	var map := NorthSouthStreet.new()
 	var row := Shipped.rows().by_id("car_accident")
 	var stance := BodyStance.of(map, row, _AT, Vector2.RIGHT)
@@ -170,15 +170,9 @@ func _test_the_crash_leaves_the_lane_along_each_curb_open(t: TestRunner) -> void
 		t.check(not pieces[n].tiles().is_empty(), "piece %d covers tiles" % n)
 		for tile in pieces[n].tiles():
 			var out := absf(TileGrid.even().middle_of(tile).x - stance.center().x)
-			if n < row.body().pieces().size():
-				t.check(out <= half_road, "tile %s, which a car covers, is on the road" % tile)
-			t.check(out <= half_road or out > half_road + Tuning.TILE_SIZE, "tile %s leaves the lane along the curb open" % tile)
+			t.check(out <= half_road or n >= row.body().pieces().size(), "tile %s, which a car covers, is on the road" % tile)
 			beside_the_road += 1 if out > half_road else 0
 	t.check(beside_the_road == 2, "somebody takes a tile of each sidewalk (%d)" % beside_the_road)
-	var whole := row.ground_shape().tiles_under(TileGrid.even(), stance.center(), Vector2.RIGHT)
-	for side: float in [-1.0, 1.0]:
-		var lane := stance.center() + Vector2(side * (half_road + 0.5 * Tuning.TILE_SIZE), 0.0)
-		t.check(whole.has(TileGrid.even().tile_at(lane)), "and a body across the street would shut that lane")
 
 ## The rows `EventDef.stands_on_its_band_middle()` holds for, whichever the catalogue has.
 func _rows_on_the_band_middle() -> Array[EventDef]:

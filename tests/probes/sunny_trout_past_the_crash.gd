@@ -12,7 +12,8 @@ extends RefCounted
 
 const Seat := preload("res://tests/seat.gd")
 const Boot := preload("res://tests/booted_main.gd")
-const TICKS_A_PICTURE := 3
+## Frames of the game between two pictures: 50 ms at the 60 frames a second of `--fixed-fps 60`.
+const FRAMES_A_PICTURE := 3
 ## How far before the crash she sets out, and how far from the middle of the road she walks, on a street running up and on
 ## one running across: between the cars and whoever looks on.
 const BEFORE_IT := 170.0
@@ -56,7 +57,8 @@ func _walk_past(t: TestRunner, city: City, her: Stroller, crash: EventPlan, runs
 	if not OS.has_environment("STAND"):
 		Input.action_press(key)
 	for n in int(_said("CLIP", "0")):
-		await _pass(t, TICKS_A_PICTURE)
+		for frame in FRAMES_A_PICTURE:
+			await t.get_tree().process_frame
 		await _save(t, "%s-%04d" % [named, n])
 	Input.action_release(key)
 	print("SHOT %s: the crash is at tile %s, she is %s from it" % [named, city.map().world_to_tile(middle), her.global_position - middle])

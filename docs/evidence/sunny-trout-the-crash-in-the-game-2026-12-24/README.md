@@ -10,9 +10,14 @@ inbox #2343 in amber-lemur, and "the car crash single pedestrian lane on each si
 | Clip | What it shows |
 |---|---|
 | `past-the-crash-street-up.webp`, `past-the-crash-street-across.webp` | She walks past on a sidewalk, by day |
-| `past-the-crash-street-up-dusk.webp`, `past-the-crash-street-across-dusk.webp` | The same at the end of the day's light |
+| `past-the-crash-street-up-dusk.webp` | The same at the end of the day's light |
 
 Each picture shows for 50 ms, at twice the size of the game's pixels.
+
+| Comparison | What to compare |
+|---|---|
+| `arms.png` | The sleeves of the two who look on, before in the upper row and now in the lower, with those of the drivers and of a walker of the crowd at the right. Seven times the game's pixels. |
+| `steam.webp` | How fast a puff rises: at the left the clip the player called too slow, at the right the crash now, both at the game's speed. |
 
 ## The models
 
@@ -26,12 +31,15 @@ Each picture shows for 50 ms, at twice the size of the game's pixels.
 - `render.py`, `pieces.py`: the pictures of the cars, the road, the steam and the long shadow. Both scripts come from pull request #2765
   (fc2b21fa1), which holds the works fence and the crane.
 
-| Ground of the cars, in pixels | Across the street | Along the street |
-|---|---|---|
-| Street running up, a road of 128 | 128 | 46 |
-| Street running across, a road of 96 | 82, so 7 to each curb | 72 |
+The cars lie along the street they drove on, as in #2342's clip. They are 7 further to their own sides and turned 5 degrees more than there,
+since the game's roads are wider (`ALONG`, `ASIDE` and `TURNED` in `crash.py`).
 
-The page is 671 by 408 pixels, 1.1 MB in memory: 54 pictures of the cars, the road, the steam and the shadow, and 46 of the people with their 46 shadows.
+| Ground of the cars, in pixels | Across the street | Along the street | Left at each curb |
+|---|---|---|---|
+| Street running up, a road of 128 | 102 | 82 | 13 |
+| Street running across, a road of 96 | 66 | 126 | 15 |
+
+The page is 517 by 584 pixels, 1.2 MB in memory: 54 pictures of the cars, the road, the steam and the shadow, and 46 of the people with their 46 shadows.
 
 ## Make it again
 
@@ -39,6 +47,6 @@ The page is 671 by 408 pixels, 1.1 MB in memory: 54 pictures of the cars, the ro
 The clips, made on this branch, from the root of the repository, `DIR` a folder outside it:
 
 ```bash
-SHOTS=DIR CLIP=100 DAY=6 WAY=up godot --path . --resolution 1280x720 --fixed-fps 60 \
-    res://tests/tests.tscn -- probes/sunny_trout_past_the_crash.gd   # WAY=across, and DAYLIGHT=0.05 for dusk
+SHOTS=DIR CLIP=84 DAY=6 WAY=up SIDE=high AT=5 godot --path . --resolution 1280x720 --fixed-fps 60 \
+    res://tests/tests.tscn -- probes/sunny_trout_past_the_crash.gd   # WAY=across SIDE=low AT=1, and DAYLIGHT=0.05 for dusk
 ```

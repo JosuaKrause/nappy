@@ -98,7 +98,8 @@ class Scene extends RefCounted:
 	func middle_of_the_road() -> Vector2:
 		return _middle_of_the_road
 
-	## How far below the middle of the road the cars are sorted among whoever walks.
+	## How far below the middle of the road the cars are sorted among whoever walks: at the foot of the blue one, the further
+	## up the screen, so that whoever stands on the road before it is in front of it. The red one ends lower, where nobody is.
 	func front() -> float:
 		return _front
 
@@ -165,7 +166,7 @@ static func _on_a_street_up() -> Scene:
 	scene._middle = Vector2(55.0, 65.0)
 	scene._middle_of_the_shadow = Vector2(64.0, 47.0)
 	scene._middle_of_the_road = Vector2(55.0, 115.0)
-	scene._front = 40.0
+	scene._front = 10.0
 	scene._mark = Vector2(-34.0, -22.0)
 	return scene
 
@@ -175,6 +176,6 @@ static func _on_a_street_across() -> Scene:
 	scene._middle = Vector2(78.0, 57.0)
 	scene._middle_of_the_shadow = Vector2(85.0, 34.0)
 	scene._middle_of_the_road = Vector2(178.0, 35.0)
-	scene._front = 32.0
+	scene._front = 10.0
 	scene._mark = Vector2(32.0, -16.0)
 	return scene

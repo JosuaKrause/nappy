@@ -283,6 +283,7 @@ static func _slices_in(layer: Node) -> int:
 func _test_every_long_picture_is_drawn_in_slices(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
+	atlas.acquire(CarCrash.PAGE)
 	for id: String in ["protest", "firefight", "fallen_tree", "car_accident",
 			"burst_water_main", "works_fence"]:
 		for vertical: bool in [false, true]:
@@ -336,4 +337,5 @@ func _test_every_long_picture_is_drawn_in_slices(t: TestRunner) -> void:
 					t.check(rising, "%s: each slice stands nearer the camera than the one before"
 							% what)
 			world.free()
+	atlas.release(CarCrash.PAGE)
 	atlas.release(&"events")

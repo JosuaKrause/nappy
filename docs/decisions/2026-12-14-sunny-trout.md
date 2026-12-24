@@ -7,7 +7,7 @@ waiting for my feedback" (inbox #2785 in velvet-sparrow). It is the crash of ste
 entry's other half, stood in the game before this. The evidence is
 [the clips and the models' scripts](../evidence/sunny-trout-the-crash-in-the-game-2026-12-24/README.md).
 
-**What is built.**
+## What is built
 
 - **One table**, `CarCrash`: the scene on a street running up and on one running across, with the ground each car covers, where each person stands
   and which picture of each shows when. The cars are those of #2765, the people those of #2342 with other arms.
@@ -40,15 +40,38 @@ entry's other half, stood in the game before this. The evidence is
 - **The caret stands over the blue car**, clear of the drivers' heads, and **the halo traces the cars alone**, from behind them (dappled-egret).
 - **The old drawings are out**, in the archive of rejected graphics (`car-crash-2026-12-24`), with their code.
 
+## What the player asked of it
+
+| The player | How it is met |
+|---|---|
+| "a vertical car crash is incorrect" (PLAYTEST-50 5) | The cars lie along the street they drove on, on both kinds of street, and so do the marks of their wheels: both clips. |
+| "broken cars look good. people in those scenes should do things, though. [...] the people from the car crash should look like they're arguing" (inbox #2333 in pebbly-otter) | The same two cars; the drivers point, throw up their arms, fold them and shake their heads, and both who look on move: the clips. |
+| "I think we need to see this with the new sizes." · "oh, I like the arguing" · "looks good refers to the car crash arguing" (inbox #2343 in amber-lemur) | Everything at real size; the argument's gestures and their turns are the approved ones (`scene.py`, `ARGUMENT`). |
+| "judging the abduction or full argument (not only the animations) or anything right now needs the sizes to be fixed / correct" (inbox #2336 in amber-lemur) | Cars and people are at one scale, that of the crowd's. |
+| "the car crash single pedestrian lane on each side is fine" (inbox #2336 in amber-lemur) | 40 px are free on each sidewalk between the curb and the one who looks on: `test_car_crash`. |
+| "the arms of the other guys from the crash on the sidewalk (guy taking photos and the other one) have weirdly thin arms. in general the size makes more sense now." (inbox #2350 in woolly-elk) | Their sleeves show 3.1 to 3.7 px, a walker's 2.7 to 2.9, where one arm showed 1.1 to 1.9: `arms.png`. The size stays. |
+| "the steam coming out of the car wrecks can be a bit faster" (inbox #2350 in woolly-elk) | 13 px a second where the clip they saw had 2.3: `steam.webp`. |
+| "No my earlier feedback was that the arms were too thin. [...] The comments you repeated shouldn't change anything since they were just confirmations" (inbox #2788) | The arms, above; nothing they approved is asked again. |
+| "the people should look like people in the game -- those people do not look like it" (PLAYTEST-50 4) | All four are the crowd's modelled walker in poses of their own. |
+| "the bounding box should only be the crashed cars but it should emanate an excitement field that prevents the player from walking past it" (PLAYTEST-63) · "Bodies sit, gap is a fair price" (PLAYTEST-68) | The bodies are the two cars' ground, and the field is as it was: `test_seals`. The four people are solid too, since whoever stands stops her (inbox #2669 in fluffy-panda). |
+| "they should still walk through a car accident since the sidewalk is free there" (PLAYTEST-78) | The crowd goes past by the lane along the curb: `test_crowd_bodies`, and at four crashes 444 walkers past where main has 429, 7 turned back on both. |
+| "splashing water (from the main break) or puffs of smoke (from the car crash) or steam (from the escape) should have (at least) a two frame animation" (PLAYTEST-128 12) · "separate the animated parts out and only animate the small bits not the entire texture" (sunny-lynx) | 24 pictures of steam, drawn alone; the cars are drawn once. |
+| "car accident has halo drawn on top" (inbox #601 in azure-koala) | The halo is behind the cars: `test_halo_behind`. |
+| "The shadow of the car accident shouldn't be across everything" (2026-09-09, the record "SVG artwork and upcoming milestone assets") | The cars and each person cast a shadow of their own. |
+| "yes, let's keep things light on day 1." · "move it to day 2" (inbox #834 in minty-dolphin) | No crash on day 1, as before: every seal stands where it did. |
+| "if overtaking hits an oncoming car a crash should happen which is a very exciting event so the player has to clear the area fast." (PLAYTEST-02 4) | The loud crash she hurries past is this one. **Not met: that two driving cars crash before her eyes**, which the player put off then ("something to discuss at a later time"). No entry of the queue holds it. |
+
+## What else holds
+
 **The noise, the warning and which streets have a crash are as they were.** Over 30 cities and days 1 to 14 every seal stands where it does on main (420 days, 5024 crashes), and none of a crash's cars or people is on the foot of a lamp or a tree (`tests/probes/sunny_trout_crash_places.gd`). `docs/COSTS.md` does not move.
 
-**In memory** the page is 671 by 408 px, 1.1 MB, held for the whole run as the other things that shut a street are.
+**In memory** the page is 517 by 584 px, 1.2 MB, held for the whole run as the other things that shut a street are.
 
-**Picks, open to the player's overturn.** The marks of the wheels, the hubcap and the bumper on the road, which are new since their yes; that the
-two who look on are two different people, one filming and one with a hand to the mouth; that they stand on the side of the houses. In #2765 they
-stood in the middle of the sidewalk, where a street tree's pit, a lamp or a mailbox may be, and the way past them was 31 px where it is 40 now.
+**Picks, open to the player's overturn.** The marks of the wheels, the hubcap, the bumper and the water on the road, which are new since their yes; how
+fast the steam rises; and that the two who look on stand on the side of the houses. In #2765 they stood in the middle of the sidewalk, where a
+street tree's pit, a lamp or a mailbox may be, and the way past them was 31 px where it is 40 now.
 
-**Rejected.**
+## Rejected
 
 - *The cars across the street*, as #2765 had turned them: two cars that spun, each a quarter round. It overturns the player's words above, and
   nobody had told them.
