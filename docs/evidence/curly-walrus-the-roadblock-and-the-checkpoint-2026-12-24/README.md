@@ -16,8 +16,11 @@ the sacks and the litter off, and the crowd but for the clips with a car.
   the middle of the road as a soldier's cover; the one that closes its street has the sign ARMY, KEEP OUT.
 - **The open one has no sign**, since she may pass on the far sidewalk, and on a street running across the army's has no wire on top at its upper
   end, where it would lie over that sidewalk.
-- **The sign** stands behind the row on a street running up. On one running across one stands on either side, each turned to whoever comes from
-  beyond the row, who reads it behind the barrier.
+- **The sign** stands behind the row on a street running up, to the right of the man there. On one running across one stands on either side, up the
+  road from him, each turned to whoever comes from beyond the row, who reads it behind the barrier.
+- **The men** stand 23 pixels to either side of a row on a street running across. The army's wire on the ground leaves that place free
+  (`POSTS` in `roadblock.py`): at the sandbags of the row that closes its street, half a sidewalk from the middle of the road's piece of the
+  open one, and in the middle of an alley's piece and of a sidewalk's that is a body of its own (`army_sidewalk_manned_across`).
 - **Out of pieces**: a sidewalk's, a road's and an alley mouth's. The one that closes its street is sidewalk, road, sidewalk; the open one is a
   sidewalk and the road; a wall between two districts is the same three pieces, with no seam left at its sidewalks' edges. On the lower sidewalk
   the piece is as long as on the upper one and goes on under the roof.
@@ -67,23 +70,25 @@ In pixels, from the ground point, across the street by along it.
 | Hut, street across | a disc of 64 on a sidewalk of 72 | 68 by 66 |
 | Boom, lowered | 128 by 24, 96 by 24 | 151 by 14, 109 by 44 with its two signs; the arm itself is 3 thick |
 
-The roadblock's signs stand behind the row on a street running up, 17 pixels at most, and up to 40 pixels from its middle on one running across.
+The roadblock's signs stand behind the row on a street running up, 17 pixels at most, and up to 43 pixels from its middle on one running across.
 
-`pictures/` has 56 pictures and 34 shadows. A booth with its door open and a thing with its lamps out have the shadow of the plain one.
+`pictures/` has 57 pictures and 35 shadows. A booth with its door open and a thing with its lamps out have the shadow of the plain one.
 `things.json` says for each its size, its ground point on the picture and on the shadow, the ground it covers and its height. In the game they are
-a page of 929 by 1090, 4.0 MB in memory, held for the whole run; with the policeman's jog the pages grow by 4.7 MB together.
+a page of 940 by 1090, 4.1 MB in memory, held for the whole run; with the policeman's jog the pages grow by 4.8 MB together.
 
 ## The pictures
 
-All from the running game at 8509f08b1fec92162a643cdb1843c6c4e0605e8b (refs/pull/2773/head), days 8, 9, 13 and 14 of seed 4242, as large as on the screen; the clips have
-50 ms a picture.
+All from the running game, days 8, 9, 13 and 14 of seed 4242, as large as on the screen: the roadblocks and the men who leave them at
+1c713644f3e2aedb7e1887560bfaecf5fed0feeb, the checkpoint and its cars at 8509f08b1fec92162a643cdb1843c6c4e0605e8b (both refs/pull/2773/head). The clips run at the
+game's own pace: a picture is three frames of a game held to 60 a second and is shown for 50 ms, and she walks 92 pixels in a second of
+the clip, as she does in the game (the line `PACE` of `in_the_game.gd`).
 
 | Picture | What it shows |
 |---|---|
 | `in-the-game-two-kinds-*` | The roadblock that shuts its street beside the one that leaves a sidewalk free, for the police and the army, on a street running up and across |
 | `in-the-game-checkpoint-street-across.webp`, `-checkpoint-dusk-and-blackout.webp` | The booths and the boom; the lamps lit, and out with the power |
 | `in-the-game-boom-and-car-*` | A car stops, the arm goes up, the car goes through, the arm comes down |
-| `in-the-game-guard-leaves-street-up.webp`, `-policeman-leaves-street-across.webp` | A hand raised in warning, and the man after her; the row stays |
+| `in-the-game-guard-leaves-street-up.webp`, `-guard-leaves-street-across.webp`, `-policeman-leaves-street-across.webp` | A hand raised in warning, and the man after her; the row stays |
 | `in-the-game-guard-comes-out-of-the-booth.webp` | She has walked under the raised boom: the hand, the open door, the guard |
 
 ## Make it again
