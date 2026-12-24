@@ -1,6 +1,12 @@
 # golden-pelican — Watch the fire truck come to the fire at its real size · 2026-12-24
 
-The clips are not made yet; the pull request brings them.
+Watch three clips: [it arrives](../evidence/golden-pelican-the-fire-truck-at-real-size-2026-12-24/arrives-across.webp),
+[it comes down a street and turns](../evidence/golden-pelican-the-fire-truck-at-real-size-2026-12-24/comes-down-and-turns.webp)
+and [it arrives at dusk](../evidence/golden-pelican-the-fire-truck-at-real-size-2026-12-24/arrives-at-dusk.webp). In the game it
+comes on day 3, when you see the house on fire.
 
-- Does the truck read as a real fire truck among the cars, in its size and as it turns?
-- It stands in the lane it comes down, before the burning windows. Is that where it should stand?
+- Does it turn the corner like a real fire truck? It swings over the far lane, since it is longer than the road is wide.
+- It stops before the burning windows in the lane it comes down, and not at the curb nearest the fire. Is that where it should stand?
+- A car stuck ahead of it holds it up: it waits behind that car and does not drive through. Is that right for a fire truck?
+
+Nobody gets out yet. The firefighters and the hose come with the entry crisp-toad.
