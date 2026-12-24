@@ -19,3 +19,9 @@
 **In no other entry:** everything else above. It needs one kit for the house from inside and one for outside, and the parent on the modelled parents' bodies, so it is three pull requests or more.
 
 **Not decided:** an explosion has no picture in the street, only in its badge at the edge of the screen. Whether it gets one to see is a new thing, which the player's words do not ask for.
+
+**Their words on the lobby as seen through her street door** (`docs/playtests/2026-12-24-spry-hedgehog.md`), direct quotes, of the clips of her coming out and then of the first pictures of the lobby there:
+- "so the entrance the player is walking out of doesn't make sense. what model is used for the lobby? (we could actually just use the real escape lobby)." (inbox #2763 in spry-hedgehog).
+- "the perspective doesn't match at all. she is walking on the background wall" (inbox #2763 in spry-hedgehog).
+
+**Read as** (the assistant's reading): one sees her building's lobby through the door, the one the escape has, in a perspective in which she stands on its floor. One model of the lobby serves the door and this step; the view through the door is pull request #2764.
