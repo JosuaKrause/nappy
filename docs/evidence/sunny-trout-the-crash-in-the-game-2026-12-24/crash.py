@@ -92,7 +92,14 @@ def car(scene, which, at, heading):
         scene.add(put, faces, color, smooth)
 
 
-STAND = {"crash_up": {"red": ((31.0, 10.0), 189.0), "blue": ((-31.0, -10.0), 9.0)}, "crash_across": {"blue": ((-10.0, 31.0), -81.0), "red": ((10.0, -31.0), 99.0)}}
+# How the cars lie, as in the clips the player said yes to: along the street they drove on, nose to nose with their left front corners locked,
+# each so far back from the middle, so far to its own side, and turned so many degrees out of its lane. A little further apart and turned a little
+# more than there, since the roads are wider now.
+ALONG, ASIDE, TURNED = 28.5, 23.0, 14.0
+STAND = {
+    "crash_up": {"blue": ((-ASIDE, ALONG), 270.0 + TURNED), "red": ((ASIDE, -ALONG), 90.0 + TURNED)},
+    "crash_across": {"blue": ((ALONG, ASIDE), 180.0 + TURNED), "red": ((-ALONG, -ASIDE), TURNED)},
+}
 
 
 def cars(scene, name):
@@ -154,24 +161,24 @@ def road_up(scene):
     """What lies on a street that runs up: the marks of the wheels, water and oil, glass and what came off."""
     flat(scene)
     chance = random.Random(11)
-    tracks(scene, (36.0, -118.0), (30.0, -40.0), (44.0, 0.0))
-    tracks(scene, (-34.0, 122.0), (-34.0, 50.0), (-42.0, 0.0))
-    blot(scene, chance, (2.0, -8.0), (24.0, 15.0), WET)
-    blot(scene, chance, (12.0, -24.0), (10.0, 7.0), OIL)
-    splinters(scene, chance, (6.0, -26.0), (46.0, 18.0), 34)
-    parts_off(scene, chance, ((-20.0, -46.0), (34.0, -44.0, 0.2)))
+    tracks(scene, (36.0, -175.0), (37.0, -95.0), (27.0, -45.0))
+    tracks(scene, (-36.0, 175.0), (-37.0, 95.0), (-27.0, 45.0))
+    blot(scene, chance, (-8.0, -16.0), (21.0, 26.0), WET)
+    blot(scene, chance, (-22.0, -30.0), (10.0, 11.0), OIL)
+    splinters(scene, chance, (-24.0, -38.0), (22.0, 34.0), 34)
+    parts_off(scene, chance, ((-38.0, -30.0), (-30.0, -62.0, 1.35)))
 
 
 def road_across(scene):
     """The same on a street that runs left to right."""
     flat(scene)
     chance = random.Random(12)
-    tracks(scene, (-140.0, -38.0), (-50.0, -38.0), (4.0, -46.0))
-    tracks(scene, (140.0, 38.0), (54.0, 36.0), (-4.0, 46.0))
-    blot(scene, chance, (8.0, -2.0), (20.0, 24.0), WET)
-    blot(scene, chance, (30.0, -12.0), (9.0, 11.0), OIL)
-    splinters(scene, chance, (30.0, -2.0), (22.0, 46.0), 34)
-    parts_off(scene, chance, ((50.0, 24.0), (58.0, -40.0, 1.3)))
+    tracks(scene, (-175.0, -36.0), (-95.0, -37.0), (-45.0, -27.0))
+    tracks(scene, (175.0, 36.0), (95.0, 37.0), (45.0, 27.0))
+    blot(scene, chance, (16.0, -12.0), (26.0, 20.0), WET)
+    blot(scene, chance, (30.0, -24.0), (12.0, 9.0), OIL)
+    splinters(scene, chance, (36.0, -26.0), (30.0, 22.0), 34)
+    parts_off(scene, chance, ((26.0, -44.0), (52.0, -50.0, 0.15)))
 
 
 def wreck(name):
