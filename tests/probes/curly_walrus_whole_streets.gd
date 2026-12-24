@@ -16,13 +16,16 @@ func run(t: TestRunner) -> void:
 			var map := day.map
 			var shut: Dictionary[Vector3i, bool] = {}
 			var kinds: Dictionary[String, int] = {}
+			var once: Dictionary[String, bool] = {}
 			for body in day.seals():
 				var street := map.street_network().segment_containing(map.world_to_tile(body.placed_at()))
 				if street == null:
 					continue
+				var counted := "%s %s" % [body.row_id(), street.key()]
 				shut[street.key()] = true
-				if body.row().body().pieces().size() > 0 and body.row_id() in ["burst_water_main", "collapsed_frontage", "fallen_tree", "works_fence",
+				if not once.has(counted) and body.row_id() in ["burst_water_main", "collapsed_frontage", "fallen_tree", "works_fence",
 						"car_accident"]:
+					once[counted] = true
 					var how := "%s %s%s" % [body.row_id(), "across" if street.horizontal else "up",
 							" paved" if TutorialRoute.is_a_precinct(map, street) else ""]
 					kinds[how] = int(kinds.get(how, 0)) + 1
