@@ -33,11 +33,11 @@ class Thing:
 		side = beside
 
 var _things := {
-	"fallen_tree": Thing.new({"across-upper": 74.0, "across-lower": 174.0, "up": 78.0, "up-from-above": 100.0},
+	"fallen_tree": Thing.new({"across-upper": 146.0, "across-lower": 66.0, "up": 78.0, "up-from-above": 100.0},
 			{"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}, "fallen_tree"),
 	"burst_main": Thing.new({"across-upper": 120.0, "across-lower": 120.0, "up": 96.0, "up-from-above": 96.0},
 			{"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}, "burst_water_main"),
-	"fallen_front": Thing.new({"across-upper": 110.0, "across-lower": 110.0, "up": 90.0, "up-from-above": 90.0},
+	"fallen_front": Thing.new({"across-upper": 128.0, "across-lower": 118.0, "up": 90.0, "up-from-above": 90.0},
 			{"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}, "collapsed_frontage"),
 	"roadworks": Thing.new({}, {"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}, "", RoadClosure.Kind.ROADWORKS),
 	"fallen_wall": Thing.new({}, {"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}, "", RoadClosure.Kind.RUBBLE),
@@ -97,7 +97,7 @@ func _take(t: TestRunner, events: EventManager, id: String, place: String) -> vo
 		# Before the barrier at the mouth she comes to.
 		var mouths := shut.mouth_centres(_city.map())
 		var far := absf((mouths[0].y if vertical else mouths[0].x) - middle)
-		before = far + (34.0 if vertical else 40.0)
+		before = far + (64.0 if place == "up-from-above" else 48.0 if vertical else 64.0)
 	_her.reset_at(_at(vertical, middle + side * before, over + float(thing.side[place])), _at(vertical, -side, 0.0))
 	await _pass(t, 90)
 	_crowd.clear()
@@ -114,6 +114,8 @@ func _take(t: TestRunner, events: EventManager, id: String, place: String) -> vo
 	else:
 		var there := _city.get_children() + _her.get_parent().get_children()
 		_city._spawn_closure(shut)
+		# What is drawn is settled as her view moves, and she stands still.
+		_city.scenery.update(_city.scenery.view().grow(8.0), true)
 		await _pass(t, 30)
 		await _save(t, "%s-%s-today" % [id, place])
 		for node: Node in _city.get_children() + _her.get_parent().get_children():
@@ -205,7 +207,7 @@ func _take_the_old_tree(t: TestRunner, events: EventManager) -> void:
 					laid.append(bed)
 					laid.append_array(_lay("small_tree", spot))
 				if state == "fallen":
-					laid.append_array(_lay("fallen_tree_down_across", middle))
+					laid.append_array(_lay("fallen_tree_across", middle))
 				else:
 					laid.append_array(_lay("old_tree_across", foot))
 			await _pass(t, 5)

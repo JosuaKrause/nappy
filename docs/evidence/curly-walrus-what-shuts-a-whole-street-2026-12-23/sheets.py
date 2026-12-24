@@ -89,6 +89,30 @@ def close(pictures, thing, out, times=6):
         whole.save(out / f"{THINGS[thing]}-close-street-{way}.webp", quality=90, method=6)
 
 
+def clip(shots, thing, out):
+    """The water as it moves, every picture 50 ms, as large as on the screen: one clip for each way a street runs."""
+    for place, way in (("across-upper", "across"), ("up", "up")):
+        names = sorted(shots.glob(f"{thing}-{place}-0*.png"))
+        frames = [cut(path, place) for path in names]
+        if frames:
+            frames[0].save(out / f"{THINGS[thing]}-moving-street-{way}.webp", save_all=True, append_images=frames[1:], duration=50, loop=0, quality=60, method=6)
+
+
+def barriers(pictures, out, times=6):
+    """The barriers three times as large as on the screen: the near and the far one of a street running up, and one running across."""
+    table = json.loads((pictures / "things.json").read_text())
+    whole = Image.new("RGBA", (470, 250), (157, 137, 112, 255))
+    for name, (x, y) in (("barrier_up_near", (148, 70)), ("barrier_up_far", (148, 190)), ("barrier_across_near", (400, 126))):
+        shade = Image.open(pictures / f"{name}_shadow.png").convert("RGBA")
+        dark = Image.new("RGBA", shade.size, (0, 0, 0, 0))
+        dark.putalpha(shade.getchannel("A").point(lambda v: v * 77 // 255))
+        for part, foot in ((dark, "shadow"), (Image.open(pictures / f"{name}.png").convert("RGBA"), "foot")):
+            layer = Image.new("RGBA", whole.size, (0, 0, 0, 0))
+            layer.paste(part, (x - table[name][foot][0], y - table[name][foot][1]))
+            whole.alpha_composite(layer)
+    whole.resize((whole.width * times, whole.height * times), Image.Resampling.NEAREST).convert("RGB").save(out / "barrier-close.webp", quality=90, method=6)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--shots", type=Path, required=True)
@@ -100,6 +124,9 @@ def main():
     for thing in options.only or THINGS:
         before_and_now(options.shots, thing, options.out)
         close(options.pictures, thing, options.out)
+        clip(options.shots, thing, options.out)
+    if not options.only or "roadworks" in options.only:
+        barriers(options.pictures, options.out)
 
 
 if __name__ == "__main__":

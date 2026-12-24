@@ -34,8 +34,7 @@ class Lie:
 
 UP = Lie((-88.0, -14.0), math.radians(10.0), 86.0, 233.0, 54.0)
 # From the upper sidewalk toward the lower one, its roots before the house it stood at.
-DOWN = Lie((-44.0, 92.0), math.radians(-71.0), 112.0, 292.0, 58.0)
-ACROSS = Lie((-52.0, -94.0), math.radians(64.0), 128.0, 310.0, 58.0)
+ACROSS = Lie((-44.0, 92.0), math.radians(-71.0), 112.0, 292.0, 58.0)
 
 
 def high(lie, u):
@@ -290,21 +289,8 @@ def across_an_up_street(scene):
 
 
 def across_an_across_street(scene):
-    """On a street running across: its roots on the lower sidewalk, torn face to whoever looks, its crown on the upper one."""
-    lie = ACROSS
-    box = (-104.0, -34.0, -170.0, -104.0)
-    flat(scene, box)
-    torn_ground(scene, on_the_street_across, box, (
-        (-114, -166, 16, 17, 0.1, 0.55, 0.2), (-112, -128, 15, 17, -0.1, 0.85, 0.0), (-26, -160, 15, 17, -0.15, 0.6, math.pi), (-24, -124, 14, 16, 0.12, 0.85, math.pi * 1.04),
-        (-86, -176, 15, 12, 0.05, 0.7, math.pi / 2), (-53, -177, 15, 12, -0.08, 0.8, math.pi / 2), (-103, -90, 13, 13, 0.3, 0.5, -0.7), (-12, -94, 12, 12, -0.3, 0.45, 3.8),
-    ))  # fmt: skip
-    grate(scene, (-15.0, -78.0, 6.0), 0.4, 0.8, 2.6)
-    fallen(scene, lie, 560)
-
-
-def down_an_across_street(scene):
     """On a street running across: its roots on the upper sidewalk, its crown on the lower one and on under the roof."""
-    lie = DOWN
+    lie = ACROSS
     box = (-80.0, -10.0, 100.0, 164.0)
     flat(scene, box)
     torn_ground(scene, on_the_street_across, box, (
@@ -358,7 +344,7 @@ def fallen(scene, lie, count):
     plate(scene, lie)
 
 
-THINGS = {"fallen_tree_down_across": down_an_across_street, "old_tree_across": lambda scene: standing(scene, DOWN),
-          "small_tree": street_linden, "fallen_tree_up": across_an_up_street, "fallen_tree_across": across_an_across_street}
-assert UP.foot[0] < -UP_CURB < UP_WALL and -ACROSS_WALL < ACROSS.foot[1] < -ACROSS_CURB
+THINGS = {"fallen_tree_up": across_an_up_street, "fallen_tree_across": across_an_across_street,
+          "old_tree_across": lambda scene: standing(scene, ACROSS), "small_tree": street_linden}  # fmt: skip
+assert UP.foot[0] < -UP_CURB < UP_WALL and ACROSS_CURB < ACROSS.foot[1] < ACROSS_WALL
 assert S < 1

@@ -50,12 +50,12 @@ def sheet(scene, up, t):
         if share < 0.2:
             continue
         scene.thing(0, 0)
-        for _ in range(7):
-            a0, long = chance.uniform(0, math.tau), chance.uniform(0.2, 0.75)
+        for arc in range(7):  # none over another, or both turn dark
+            a0, long = math.tau * (arc + chance.uniform(0, 0.3)) / 7, math.tau / 7 * chance.uniform(0.25, 0.68)
             wide = 0.018 * (1.15 - share)
-            inner, outer = ring(share * 0.95 - wide, 0.6, a0, a0 + long, 12), ring(share * 0.95 + wide, 0.6, a0, a0 + long, 12)
+            inner, outer = ring(share * 0.95 - wide, 1.0, a0, a0 + long, 12), ring(share * 0.95 + wide, 1.0, a0, a0 + long, 12)
             points = [*inner, *outer]
-            scene.add(points, [(i, i + 1, 13 + i + 1, 13 + i) for i in range(12)], FOAM if share < 0.6 else WATER_LIGHT)
+            scene.add(points, [(13 + i, 13 + i + 1, i + 1, i) for i in range(12)], FOAM if share < 0.6 else WATER_LIGHT)
 
 
 def gush(scene, t):

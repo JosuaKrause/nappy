@@ -1,18 +1,38 @@
-# What shuts a whole street, modelled: the fallen tree
+# What shuts a whole street, modelled
 
 For the queue entry curly-walrus, step 4. The player: "in the end nothing in the game should be flat -- everything should have a blender
 model for it", and of what shuts a way: "if it is clearly readable that a path is blocked then people won't try" (inbox #2736 in
 amber-marten). Nothing in the game changes here.
 
-**Claim.** Each thing fills its street from house wall to house wall, on the road and on both sidewalks, at 25 pixels a meter, and nowhere
-shows a gap a stroller would fit through. On a street running across it goes on under the roof of the house below, to that house's wall.
+**Claim.** The fallen tree, the barrier with its sign, the roadworks, the burst water main, the fallen house front and the fallen wall each
+fill their street from house wall to house wall, on the road and on both sidewalks, at 25 pixels a meter, and nowhere show a gap a stroller
+would fit through. On a street running across each goes on under the roof of the house below, to that house's wall.
 **Limits.** The streets, the houses, her and the light are the running game's; the new pictures are laid into it by a probe and nothing
-collides with them. Day 1, daylight, seed 4242. The drawn street trees are taken off the streets for the captures.
+collides with them. Day 1, daylight, seed 4242. The drawn street trees and the cars are taken off the streets for the captures.
 
 | Picture | What it shows |
 |---|---|
-| `fallen-tree-today-and-new-street-{across,up}.webp` | Today above and new below, as large as on the screen |
-| `fallen-tree-close-street-{across,up}.webp` | The new picture three times as large as on the screen |
+| `<thing>-today-and-new-street-{across,up}.webp` | Today above and new below, as large as on the screen |
+| `<thing>-close-street-{across,up}.webp`, `barrier-close.webp` | The new picture three times as large as on the screen |
+| `burst-water-main-moving-street-{across,up}.webp` | The water as it moves, 24 pictures of 50 ms and round again |
+| `one-old-linden-in-two-blocks.webp`, `the-day-it-has-fallen.webp` | A street with one old linden on its upper sidewalk, before and after |
+| `behind-and-before-the-old-linden.webp` | Her and people of the crowd behind the old linden and before it |
+
+`pictures/` has each at the game's size, its long shadow as a mask, and in `things.json` the middle of the street on both and the ground
+covered, in pixels.
+
+## The ground each shuts
+
+Today a fallen tree, a burst main and a fallen front are a body right across the street, 48 pixels along it, and a shut street has a barrier
+24 deep at each end. In pixels along the street:
+
+| | Street up | Street across | To ask of the game |
+|---|---|---|---|
+| Fallen tree | 125, the trunk 20 | 244, at a slant | The body has to follow the roots, the trunk and the crown |
+| Barrier | 10, with the sign's feet 18 | 37, with the sign's feet 52 | 24 deep fits one and is 13 short of the other |
+| Roadworks | 90 | 146 | None: it lies between the barriers |
+| Burst water main | 118, the broken road 78 | 164, the broken road 122 | More, or she wades; the barricades stand in the middle 48 |
+| Fallen front, fallen wall | 51 to 77, with loose bricks 113 | 80 to 120, with loose bricks 177 | The heap without the loose bricks |
 
 ## The tree
 
@@ -20,20 +40,37 @@ An old linden, the street's own kind: the bark, the leaves and the way the crown
 (`trees.py` of `sandy-penguin-the-streets-furniture-2026-12-19`). Its roots came out of their pit with the earth between them, the slabs
 round the hole are heaved up as far as the house wall, and its crown lies on the other sidewalk against the house.
 
-**It is larger than the standing ones.** Those are 4.7 m high, drawn low so that their crowns hide little; a street is 11.5 m from wall to
-wall on one running up and 15 m on one running across, so a tree that shuts it is 9.5 m and 12.5 m long.
+**It is larger than the standing ones.** Those are 4.7 m high; a street is 11.5 m from wall to wall on one running up and 15 m on one
+running across. So on a street running across it is one of the "occasional big trees on upper sidewalks" (inbox #2752), 11.7 m high,
+and the same script builds it standing. The one on a street running up has no standing tree and is not proposed for the game for now.
+
+Its pit is 42 by 36 pixels and its crown 118 wide, which has to keep off a door. Before a front it covers one column of windows and the near
+edges of the columns beside it. How long it hides her, her body alone counted (14 by 40 pixels, at 92 pixels a second), by `old_tree.py`:
+half of her or more for at most 0.18 s and nearly all of her for 0.03 s; the small linden up to 0.63 s and 0.36 s, its crown being lower.
+The street in the captures has two small trees in the game; six more are set out 128 pixels apart, as the game's runs are.
+
+## The rest
+
+- **Barrier.** The dug-up sidewalk's barricades, on the road the higher ones of three boards that American crews close a road with, and the
+  white plate ROAD CLOSED. On a street running across a straight line would be seen from its end, so it stands in a zigzag. On a street
+  running up the plate at the upper end faces away, and whoever comes from above sees its back.
+- **Roadworks.** A trench with a main in it from wall to wall, the earth and the road's surface out of it, new pipes, a ladder, cones.
+- **Burst water main.** The road pushed up round the hole, the water in gushes, three to a loop, and a sheet of it over the whole width.
+- **Fallen front, fallen wall.** Pieces of brick wall with window heads, sills and sashes in them, lengths of cornice and beams on a bank of
+  bricks, high at the wall it came off. The fallen wall is lower and has no windows.
 
 ## Make it again
 
 From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. Made on main at
-0f9f57b60a24a16757847f29538cdef66582a95d.
+0f9f57b60a24a16757847f29538cdef66582a95d. The water takes most of an hour.
 
 ```bash
 here=docs/evidence/curly-walrus-what-shuts-a-whole-street-2026-12-23
-blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/render.py -- --out DIR/pictures --card
-SHOTS=DIR/shots PICTURES=DIR/pictures godot --path . --resolution 1280x720 --fixed-fps 60 \
+blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/render.py -- --out DIR/pictures --card --samples 16
+SLIDE=269 CLIP=24 SHOTS=DIR/shots PICTURES=DIR/pictures godot --path . --resolution 1280x720 --fixed-fps 60 \
     res://tests/tests.tscn -- probes/curly_walrus_what_shuts_a_whole_street_shots.gd
 uv run python $here/sheets.py --shots DIR/shots --pictures DIR/pictures --out $here
+uv run python $here/old_tree.py --shots DIR/shots --pictures DIR/pictures --out $here --of 5 0
 ```
 
 `--card` renders on the graphics card, as these were; without it the processor does. `pieces.py` is the file of that name of the dug-up

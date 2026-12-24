@@ -19,24 +19,6 @@
  },
  "fallen_tree_across": {
   "foot": [
-   134,
-   163
-  ],
-  "shadow": [
-   136,
-   138
-  ],
-  "covers": [
-   -127.9,
-   -135.3,
-   156.4,
-   121.7
-  ],
-  "high": 55.8,
-  "sort": 118.0
- },
- "fallen_tree_down_across": {
-  "foot": [
    111,
    129
   ],
@@ -51,6 +33,156 @@
    127.6
   ],
   "high": 55.8,
+  "sort": 118.0
+ },
+ "barrier_up_near": {
+  "foot": [
+   145,
+   45
+  ],
+  "shadow": [
+   160,
+   8
+  ],
+  "covers": [
+   -138.3,
+   -5.4,
+   138.3,
+   11.6
+  ],
+  "high": 47.6,
+  "sort": 8.0
+ },
+ "barrier_across_near": {
+  "foot": [
+   36,
+   143
+  ],
+  "shadow": [
+   67,
+   121
+  ],
+  "covers": [
+   -33.3,
+   -118.7,
+   18.6,
+   118.7
+  ],
+  "high": 47.6,
+  "sort": 118.0
+ },
+ "roadworks_up": {
+  "foot": [
+   147,
+   74
+  ],
+  "shadow": [
+   148,
+   62
+  ],
+  "covers": [
+   -145.0,
+   -59.8,
+   145.0,
+   29.8
+  ],
+  "high": 25.1,
+  "sort": 24.0
+ },
+ "roadworks_across": {
+  "foot": [
+   52,
+   131
+  ],
+  "shadow": [
+   57,
+   123
+  ],
+  "covers": [
+   -49.0,
+   -120.6,
+   97.4,
+   120.6
+  ],
+  "high": 25.1,
+  "sort": 118.0
+ },
+ "fallen_front_up": {
+  "foot": [
+   146,
+   70
+  ],
+  "shadow": [
+   156,
+   59
+  ],
+  "covers": [
+   -143.5,
+   -57.0,
+   143.5,
+   56.4
+  ],
+  "high": 42.6,
+  "sort": 24.0
+ },
+ "fallen_front_across": {
+  "foot": [
+   90,
+   152
+  ],
+  "shadow": [
+   92,
+   122
+  ],
+  "covers": [
+   -87.7,
+   -119.7,
+   88.9,
+   119.7
+  ],
+  "high": 43.2,
+  "sort": 118.0
+ },
+ "fallen_wall_up": {
+  "foot": [
+   146,
+   62
+  ],
+  "shadow": [
+   153,
+   59
+  ],
+  "covers": [
+   -143.5,
+   -56.9,
+   143.5,
+   55.7
+  ],
+  "high": 25.3,
+  "sort": 24.0
+ },
+ "burst_main_up": {
+  "foot": [
+   147,
+   87
+  ],
+  "shadow": [
+   160,
+   50
+  ],
+  "pictures": 24,
+  "sort": 24.0
+ },
+ "burst_main_across": {
+  "foot": [
+   90,
+   143
+  ],
+  "shadow": [
+   83,
+   121
+  ],
+  "pictures": 24,
   "sort": 118.0
  },
  "old_tree_across": {
@@ -88,5 +220,59 @@
   ],
   "high": 91.7,
   "sort": 0.0
+ },
+ "barrier_up_far": {
+  "foot": [
+   145,
+   56
+  ],
+  "shadow": [
+   160,
+   15
+  ],
+  "covers": [
+   -138.3,
+   -12.9,
+   138.3,
+   5.4
+  ],
+  "high": 47.6,
+  "sort": 8.0
+ },
+ "barrier_across_far": {
+  "foot": [
+   36,
+   143
+  ],
+  "shadow": [
+   67,
+   121
+  ],
+  "covers": [
+   -33.3,
+   -118.7,
+   18.6,
+   118.7
+  ],
+  "high": 47.6,
+  "sort": 118.0
+ },
+ "fallen_wall_across": {
+  "foot": [
+   90,
+   143
+  ],
+  "shadow": [
+   91,
+   122
+  ],
+  "covers": [
+   -87.7,
+   -119.7,
+   88.1,
+   119.7
+  ],
+  "high": 25.1,
+  "sort": 118.0
  }
 }
