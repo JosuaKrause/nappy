@@ -13,6 +13,8 @@ const SIZES: Dictionary[Vector2i, float] = {
 	Vector2i(10, 10): 1.0, Vector2i(10, 12): 1.0, Vector2i(27, 10): 2.25, Vector2i(10, 26): 2.2, Vector2i(27, 26): 5.85,
 }
 const NUMBERS := 16
+## Enough small parks for one with room for no lamp but by its edge.
+const MANY := 200
 ## What the open place of park number so and so has in its middle, one after the other.
 const MIDDLES: Array[StringName] = [&"fountain", &"statue", &"round_bed", &""]
 
@@ -30,6 +32,7 @@ func run(t: TestRunner) -> void:
 		_test_a_walk_goes_round_what_stands(t, size, parks)
 		_test_a_crown_hides_who_stands_behind_it(t, size, parks)
 	_test_the_same_number_furnishes_the_same_park(t)
+	_test_every_park_has_a_lamp_and_only_the_last_resort_is_by_the_edge(t)
 	_test_only_trees_clear_of_a_fence_stand_behind_it(t)
 	_test_something_solid_leaves_her_way_past_a_bench(t)
 	_test_a_monument_hides_who_stands_behind_it_and_a_chaser_goes_round_it(t)
@@ -298,6 +301,24 @@ func _test_the_same_number_furnishes_the_same_park(t: TestRunner) -> void:
 	var layout := _layout(size, 3)
 	t.check(_places(ParkFurniture.new(layout, 4, 1.0, layout.laid_out())) != _places(ParkFurniture.new(layout, 5, 1.0, layout.laid_out())),
 			"and another number another")
+
+## No park is dark, and a lamp nearer the edge than her way is one that stands alone, so no park that has another one is changed by it.
+func _test_every_park_has_a_lamp_and_only_the_last_resort_is_by_the_edge(t: TestRunner) -> void:
+	var dark := 0
+	var by_the_edge := 0
+	var beside_others := 0
+	for size: Vector2i in [Vector2i(10, 10), Vector2i(10, 12)]:
+		for number in MANY:
+			var park := _furnished(size, number)
+			var farther_in := _layout(size, number).lawn().grow(-ParkLayout.HER_WAY)
+			var lamps := _of(park, &"park_lamp")
+			dark += int(lamps.is_empty())
+			for lamp in lamps:
+				if not farther_in.encloses(lamp.foot()):
+					by_the_edge += 1
+					beside_others += int(lamps.size() > 1)
+	t.check(dark == 0, "every small park has a lamp (%d have none)" % dark)
+	t.check(by_the_edge > 0 and beside_others == 0, "one by the edge is the only one there (%d, %d not)" % [by_the_edge, beside_others])
 
 ## The line round a park the run fences stands along its edge: no bench stands there, and the trees that would are left out.
 func _test_only_trees_clear_of_a_fence_stand_behind_it(t: TestRunner) -> void:

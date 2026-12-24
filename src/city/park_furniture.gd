@@ -17,7 +17,8 @@ extends RefCounted
 ##    first those round a middle with something in it, then one for the playground and round a large one one more on every side
 ##    with room, then those round an empty open place, then
 ##    along the paths.
-## 4. The lamps, beside a path and well apart: one by the way to the playground, one inside each way in, one by the open place, and in a large park more all along.
+## 4. The lamps, beside a path and well apart: one by the way to the playground, one inside each way in, one by the open place, and in a large park more all along;
+##    in a park with room for none of these, one nearer its edge.
 ## 5. A trash can at the end of every second bench.
 ## 6. The flower beds, beside a path.
 ## 7. The trees, in groups, by the edges before the middle. A crown hides nothing of a path, the playground, the open lawn or anything
@@ -60,6 +61,10 @@ const _BIN_OFF := 4.0
 const _MOST_BEDS := 4
 ## How far apart two lamps are at the least.
 const _BETWEEN_LAMPS := 190.0
+## How far in from the park's edge the one lamp may stand of a park that would have none farther in, since it stops nobody, and how
+## far from the gravel it is tried, one after the other.
+const _LAST_LAMP_FROM_THE_EDGE := 10.0
+const _LAST_LAMP_OFF: Array[float] = [_LAMP_OFF, 14.0, 22.0, 30.0]
 ## How high the lantern on its shaft is, from the top of its picture.
 const _LANTERN := 24.0
 ## How far from a bench's foot somebody walks past it, and how near it a straight walk may come before it is led round.
@@ -573,12 +578,20 @@ func _stand_the_lamps(rng: RandomNumberGenerator) -> void:
 		var lamp: Standing = anywhere.pop_at(rng.randi_range(0, anywhere.size() - 1))
 		if _may_be_lit(lamp):
 			_stand_a_lamp(lamp)
+	for off in _LAST_LAMP_OFF:
+		if _lamps.is_empty():
+			var last: Array[Standing] = []
+			for way in _layout.paths().runs():
+				for at in _layout.beside(way, ParkThings.FEET[&"park_lamp"], off):
+					last.append(Standing.new(at.round(), &"park_lamp"))
+			_stand_the_nearest_lamp(last, _layout.paths().meets(), _LAST_LAMP_FROM_THE_EDGE)
 
-## Stands the one of `offered` nearest `to` that may stand there.
-func _stand_the_nearest_lamp(offered: Array[Standing], to: Vector2) -> void:
+## Stands the one of `offered` nearest `to` that may stand there, its foot `from_the_edge` px in from the park's edge at the least.
+func _stand_the_nearest_lamp(offered: Array[Standing], to: Vector2, from_the_edge := ParkLayout.HER_WAY) -> void:
 	var nearest: Standing = null
 	for lamp in offered:
-		if (nearest == null or lamp.at().distance_squared_to(to) < nearest.at().distance_squared_to(to)) and _may_be_lit(lamp):
+		if (nearest == null or lamp.at().distance_squared_to(to) < nearest.at().distance_squared_to(to)) \
+				and _may_be_lit(lamp, from_the_edge):
 			nearest = lamp
 	if nearest != null:
 		_stand_a_lamp(nearest)
@@ -586,10 +599,10 @@ func _stand_the_nearest_lamp(offered: Array[Standing], to: Vector2) -> void:
 func _stand_a_lamp(lamp: Standing) -> void:
 	_lamps.append(lamp)
 
-func _may_be_lit(lamp: Standing) -> bool:
+func _may_be_lit(lamp: Standing, from_the_edge := ParkLayout.HER_WAY) -> bool:
 	# Its shaft may cross a picture behind it, or the playground; its foot and its lantern may not.
 	var lantern := _lantern_of(lamp)
-	return _layout.lawn().grow(-ParkLayout.HER_WAY).encloses(lamp.foot()) and _layout.lawn().grow(_OVER_THE_SIDEWALK).encloses(lantern) \
+	return _layout.lawn().grow(-from_the_edge).encloses(lamp.foot()) and _layout.lawn().grow(_OVER_THE_SIDEWALK).encloses(lantern) \
 			and _layout.is_clear(lamp.foot()) and not is_on_the_open_lawn(lamp.foot()) \
 			and not _is_drawn_over(lamp.foot()) and not _is_drawn_over(lantern) and not lantern.intersects(_layout.play_ground()) \
 			and _lamps.all(func(other: Standing) -> bool: return other.at().distance_to(lamp.at()) >= _BETWEEN_LAMPS)

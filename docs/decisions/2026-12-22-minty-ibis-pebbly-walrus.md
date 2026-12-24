@@ -14,19 +14,22 @@ The playground's part of the entry's item on what a park is given, with what was
 - **Day 12's task is touched round the modelled swings**: an ellipse of 41 by 29.5 px round the middle of the ground they cover, which she reaches from any side she is stopped on.
 - **The save's format is 7.** The tiles of a playground are part of a seed's city, so a run in progress is dropped once.
 
-**Measured** beside the parks' middles without it (709aba2c1).
+**Measured** beside the parks' middles without it (4cf44aa39).
 
 | Forty parks on day 2 / 5 / 8 / 11 (`tests/probes/minty_ibis_playground_day.gd`) | before | with it |
 |---|---|---|
-| ground of the park free for her | 89.8 / 89.8 / 90.0 / 89.2 % | 85.7 / 85.7 / 85.8 / 84.8 % |
-| how fast sleepiness fills there | 23.56 / 23.56 / 23.57 / 25.45 | 23.45 / 23.45 / 23.45 / 25.36 |
+| ground of the park free for her | 89.9 / 89.9 / 89.8 / 89.2 % | 86.0 / 86.0 / 85.9 / 84.5 % |
+| how fast sleepiness fills there | 23.56 / 23.56 / 23.55 / 25.45 | 23.47 / 23.47 / 23.47 / 25.35 |
 | how fast excitement falls there | 2.0 on every day | the same |
-| solid things in them | 247 / 247 / 244 / 224 | 305 / 305 / 303 / 273 |
+| solid things in them | 246 / 246 / 247 / 226 | 301 / 301 / 302 / 275 |
 | things of the day in the whole city | 1525 / 1735 / 2207 / 2060 | 1525 / 1735 / 2207 / 2059 |
 | of them in parks | 179 / 179 / 209 / 198 | the same |
 
 - Two hundred parks of each size: as many benches in the small ones as before (three), eight or nine for six to nine in one of four blocks; on blocks ten tiles deep, which only a run's own setting makes, a few parks have two; 4.9 trees for 5.6 in a park of one block and as many as before in the larger ones.
-- Her walks from side to side of every park of three cities, days 3 and 11, by the game's own `Stroller`: 180 of 180 arrive and she never stands. From every free place on and round both playgrounds she walks in all eight directions with the pram before her and nothing holds her (`tests/test_playground_lanes.gd`).
+- Her walks from side to side of every park of three cities, days 3 and 11, by the game's own `Stroller`: 180 of 180 arrive, she never stands, and no two solid things, the day's among them, are nearer than her way. From every free place on and round both playgrounds she walks in all eight directions with the pram before her and nothing holds her (`tests/test_playground_lanes.gd`).
+- The people of a large park found less room beside its paths, 14 to 17 of 20 in a third of them. They look at 300 places for 60 now, and 12 of 13 parks have all 20 (5 of 13 before).
+
+**Mended from the middles' review:** a park with room for no lamp 32 px in from its edge, 6 of 81 small ones, has one 10 px in. No park that has another lamp gets it (`tests/test_park_furniture.gd`).
 
 **Tried and left.**
 - **The floor right against the path**, as the sand was: there is no room for a lamp there and no way in to see.

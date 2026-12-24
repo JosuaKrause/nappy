@@ -2730,7 +2730,7 @@ is loud, and the reason a park is quiet.
   (`CityMap._middle_of_the_park()`: two parks of five have a fountain, one a statue, one a bed and one nothing), and the first
   benches stand round it and face it. **Lamps, trash cans and flower beds stand beside the paths and never on one**: a lamp 6 px
   off, just inside a way in, by the open place and in a large park all along, any two 190 px apart or more, so that a park of one
-  block has one or two and one of four blocks six or seven; a trash can, the streets' own and nearly empty, at the end of every
+  block has one or two (one nearer its edge, 10 px in, where no other place is left) and one of four blocks six or seven; a trash can, the streets' own and nearly empty, at the end of every
   second bench; a bed 8 px off, one for each block's worth of ground and four at the most. **What stands in the middle, the
   trash cans and the beds stop her as the benches do**, each as wide as its foot, with her way free past every one of them, a
   can and its bench being one thing to walk round; a lamp and a tree stop nobody. The fountain runs while it is near the view

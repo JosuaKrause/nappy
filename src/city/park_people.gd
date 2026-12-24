@@ -45,7 +45,7 @@ const ROOM := 4.0
 const TRIES := 12
 ## How many are rolled for somebody who stands beside a path: more, since crowns, benches, lamps and beds stand there too, and the
 ## first two who find no room are the last that are looked for.
-const TRIES_BESIDE := 60
+const TRIES_BESIDE := 300
 
 ## **The room somebody who stands or plays is given**, in px across and up from their feet: what is kept clear of the trees
 ## and of one another. It is a size of its own and not the size of a picture, so a new picture moves nobody. Who sits has the
