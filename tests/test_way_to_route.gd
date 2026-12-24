@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_ground_behind_a_closed_street_has_no_way(t)
 	_test_a_new_walk_forgets_the_last_field(t, map, way)
 	_test_one_step_the_way_it_points_is_always_one_nearer(t)
+	_test_a_street_is_shut_when_neither_sidewalk_can_be_walked_through(t)
 
 func _box(junction: Vector2i) -> Rect2i:
 	return Lattices.game().box_rect(junction)
@@ -224,3 +225,32 @@ func _test_one_step_the_way_it_points_is_always_one_nearer(t: TestRunner) -> voi
 		asked += 1
 	t.check(asked > 1000 and ways_exist and nearer,
 			"one step the way the arrow points lands exactly one nearer, on no shut tile (%d tiles asked)" % asked)
+
+## **A shut street**: open with nothing on it and with one sidewalk sealed, the road being no way through;
+## shut with both sidewalks sealed, anywhere along them, or closed; and nothing off a street is shut, a
+## junction box beside sealed streets included.
+func _test_a_street_is_shut_when_neither_sidewalk_can_be_walked_through(t: TestRunner) -> void:
+	var map := StreetMap.full()
+	var way := WayToRoute.new(map)
+	var street := _east_street(Vector2i(3, 2))
+	var bands := map.lattice().sidewalk_bands(street, true)
+	var on_it: Array[Vector2i] = [street.position, street.position + street.size / 2, street.end - Vector2i.ONE]
+	var asked := 0
+	for tile in on_it:
+		t.check(not way.is_on_a_shut_street(tile), "an open street is not shut at %s" % tile)
+		asked += 1
+	for y in range(bands[0].position.y, bands[0].end.y):
+		map.seal_soft_tile(Vector2i(street.position.x + 3, y))
+	t.check(not way.is_on_a_shut_street(on_it[1]), "with one sidewalk sealed the other goes through")
+	for y in range(bands[1].position.y, bands[1].end.y):
+		map.seal_soft_tile(Vector2i(street.end.x - 4, y))
+	for tile in on_it:
+		t.check(way.is_on_a_shut_street(tile),
+				"with each sidewalk sealed somewhere along it the street is shut at %s, the road open" % tile)
+		asked += 1
+	t.check(not way.is_on_a_shut_street(_box(Vector2i(4, 2)).position), "a junction box beside it is no shut street")
+	t.check(not way.is_on_a_shut_street(_south_street(Vector2i(3, 2)).position), "and the street round the corner is open")
+	var closed := _east_street(Vector2i(4, 3))
+	map.close_streets([FakeClosure.new(map.rect_tiles(closed))] as Array[RoadClosure])
+	t.check(way.is_on_a_shut_street(closed.position), "a closed street is shut")
+	t.check(asked == 2 * on_it.size(), "the tiles were asked (%d)" % asked)

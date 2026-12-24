@@ -9,7 +9,7 @@ extends RefCounted
 ##     OUT=<folder> tools/test.sh probes/wrong_way_cloud_followed.gd
 ##
 ## **cues**: "an arrow she is following being true and staying to the end": the cloud on the route keeps the arrow
-## it went up with and her words ("This doesn't look right. I'll try a different way.").
+## it went up with and her words (`HintWords`, by the case the cloud went up with).
 const Sheet := preload("res://tests/probes/olive_yak_thought_sheet.gd")
 const Wrong := preload("res://tests/probes/wrong_way_bubble.gd")
 const _BUS := preload("res://src/autoload/event_bus.gd")
@@ -29,6 +29,7 @@ class _Walker extends Stroller:
 
 var _told_hint := &""
 var _told_direction := Vector2i.ZERO
+var _told_about := &""
 var _up := false
 var _up_after_stepping_off := false
 
@@ -61,7 +62,8 @@ func run(t: TestRunner) -> void:
 	bubble.use_atlas(atlas)
 	bubble.draw_through(recorder)
 	var bus := _BUS.new()
-	bus.thought_put_up.connect(func(hint: StringName, direction: Vector2i, _a: StringName, _t: int, _c: StringName) -> void:
+	bus.thought_put_up.connect(func(hint: StringName, direction: Vector2i, about: StringName, _t: int, _c: StringName) -> void:
+		_told_about = about
 		_told_hint = hint
 		_told_direction = direction
 		_up = true)
@@ -122,6 +124,6 @@ func _capture(t: TestRunner, probe: RefCounted, sheet: Image, recorder: Sheet._R
 	var origin := Vector2(float(at.x) + 8.0 + 33.0 * ZOOM, float(at.y + 18) + 96.0 * ZOOM)
 	for call: Dictionary in recorder.laid:
 		probe.call("_composite", sheet, call, origin)
-	var line := words.line_for(_told_hint, _told_direction)
+	var line := words.line_for(_told_hint, _told_direction, _told_about)
 	probe.call("_write", sheet, "\"%s\"" % line, at + Vector2i(0, 18 + 46 * ZOOM + 4), Color("1c1a22"), 14, 316)
 	print("FOLLOWED %s: words \"%s\", arrow %s" % [title, line, _told_direction])

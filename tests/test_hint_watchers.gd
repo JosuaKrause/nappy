@@ -127,6 +127,8 @@ class _Body extends FakeEvent:
 ## heading of its last `toward()`, how many tiles it was asked the distance of, and the route its walk
 ## began with.
 class _WayIn extends WayToRoute:
+	var shut := false
+	var asked_shut_at := Vector2i.ZERO
 	var way := Vector2i.LEFT
 	var steps := 3
 	var from_tile := Vector2i.ZERO
@@ -136,6 +138,11 @@ class _WayIn extends WayToRoute:
 
 	func _init() -> void:
 		super(null)
+
+	## Overrides WayToRoute.is_on_a_shut_street.
+	func is_on_a_shut_street(tile: Vector2i) -> bool:
+		asked_shut_at = tile
+		return shut
 
 	## Overrides WayToRoute.begin_walk.
 	func begin_walk(route: TutorialRoute) -> void:
@@ -334,6 +341,7 @@ func run(t: TestRunner) -> void:
 	_test_walking_the_route_toward_the_park_asks_nothing(t)
 	_test_walking_the_route_backwards_asks_after_back_tiles(t)
 	_test_off_the_route_asks_after_a_moment_with_the_ways_direction(t)
+	_test_a_bubble_on_a_shut_street_says_so_in_its_case(t)
 	_test_it_does_not_ask_while_she_walks_the_arrows_way(t)
 	_test_turn_back_points_the_way_back_answers(t)
 	_test_turn_back_is_not_over_on_the_tick_it_asks_after_a_slide(t)
@@ -471,6 +479,34 @@ func _test_off_the_route_asks_after_a_moment_with_the_ways_direction(t: TestRunn
 	t.check(not _tick(watcher, Vector2i(14, 4), 1.0, Vector2.DOWN) and watcher.way().direction() == Vector2i.ZERO,
 			"with no way back there is no arrow and nothing asks, the arrow being true or not there")
 	t.check(watcher.is_over(_frame_at(Vector2i(14, 4))), "and a bubble that was up comes down")
+
+## **The case says whether the street she has gone onto is shut**, read as the bubble goes up, of her tile,
+## and held while it stands: `SHUT_WAY` off the route on a shut street, none on an open one, none for a walk
+## back along the route itself, and none once a new walk begins.
+func _test_a_bubble_on_a_shut_street_says_so_in_its_case(t: TestRunner) -> void:
+	var way := _WayIn.new()
+	way.shut = true
+	var watcher := _back_to(_Route.new(10, Rect2i()), way)
+	_tick(watcher, Vector2i(14, 4), 1.0, Vector2.UP)
+	t.check(watcher.about() == &"", "before the bubble goes up there is no case")
+	watcher.shown()
+	t.check(watcher.about() == BackToRouteWatcher.SHUT_WAY and way.asked_shut_at == Vector2i(14, 4),
+			"off the route on a shut street the bubble's case says so, asked of her tile")
+	way.shut = false
+	_tick(watcher, Vector2i(11, 4))
+	t.check(watcher.about() == BackToRouteWatcher.SHUT_WAY, "and holds while the bubble stands")
+	_tick(watcher, Vector2i(14, 4), 1.0, Vector2.UP)
+	watcher.shown()
+	t.check(watcher.about() == &"", "off the route on an open way there is no case")
+	way.shut = true
+	var behind := _back_to(_Route.new(10, Rect2i()), way)
+	for y in range(0, 21):
+		_tick(behind, Vector2i(11, y))
+	_tick(behind, Vector2i(11, 14), 0.1, Vector2.UP)
+	behind.shown()
+	t.check(behind.about() == &"", "walking the route backwards is never a shut way")
+	watcher.begin_walk(_Route.new(10, Rect2i()))
+	t.check(watcher.about() == &"", "a walk afresh forgets the case")
 
 ## **Not while she already walks the arrow's way** (`ALONG_COSINE`): off the route heading back, and
 ## behind on it heading on; the tick she turns away again it asks.
