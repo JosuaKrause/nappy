@@ -25,8 +25,10 @@ off. No phone was looked at. The leash is a line drawn by code, made from the ta
 
 ## In the running game
 
-Every clip is as fast as the game, a picture every 50 ms; above or to the left it is as large as on the screen, and the rest is the same pixels three
-times as large. Seed 4242, day 1, with the game's own crowd and cars.
+Above or to the left each clip is as large as on the screen, and the rest is the same pixels three times as large. Each shows its
+pictures 50 ms apart. `charging-dog-in-game-gives-up.webp` has a picture every 50 ms of the game and runs at the game's pace; every
+other clip of this folder has a picture every 0.1 s of the game and runs at twice its pace. Seed 4242, day 1, with the game's own
+crowd and cars, but where a row says otherwise.
 
 | File in `in-game/` | What it shows |
 |---|---|
@@ -34,9 +36,12 @@ times as large. Seed 4242, day 1, with the game's own crowd and cars.
 | `loose-dog-in-game-{across,up,at-dusk}.webp` | It runs past her, the leash after it |
 | `charging-dog-in-game-across.webp`, `charging-dog-in-game-at-dusk.webp` | One that waits: she comes near, it stands up and warns, comes, and lets go of her as she runs, on a sidewalk where nothing stops it (`AT=0`) |
 | `charging-dog-in-game-down.webp` | The same, coming down the street |
+| `charging-dog-in-game-gives-up.webp` | One sent at her across a street dug up from side to side: it is held at the works, gives up, stands and stares without a bark, and trots off. Staged: the works are put there and the crowd is taken off |
+| `dogs-under-a-roof.png` | On the lower sidewalk of a street running across, where a roof covers the paws: all of them as large as on the screen and three times as large. The black dog sitting and running, the loose one, the man with his dog |
 | `badge-and-thoughts.png` | The charging dog's badge at the edge of the screen and her thoughts about the other two, three and two times as large as on the screen |
 
-The charging dog across and at dusk is of f4b544d52c58b59fc42bb0597d856828e9d926dc, coming down of 5d1499c25bdecb9fe6d521775ce6d4d47305d1b6, the rest of 4be2d2388cf8580c908d407e4b9d6f6fca4ff83a; the dogs' pictures are the same in all three. The cuts leave out the
+The charging dog across and at dusk is of f4b544d52c58b59fc42bb0597d856828e9d926dc, coming down of 5d1499c25bdecb9fe6d521775ce6d4d47305d1b6, the one that gives up and the still under a roof of
+e20f1d0b2be0224f6316e7c48713645b34dc06ba (`refs/pull/2774/head`), the rest of 4be2d2388cf8580c908d407e4b9d6f6fca4ff83a; the dogs' pictures are the same in all three. The cuts leave out the
 roofs' tanks and pipes, which are still old drawings.
 
 ## The pictures
@@ -141,6 +146,9 @@ tools/render-models.sh dog-walker walked-dog loose-dog charging-dog
 SHOTS=DIR/game CLIP=5 MEN=dog_walker,loose_dog,waits PLACES=upper godot --path . --resolution 1280x720 --fixed-fps 60 \
     res://tests/tests.tscn -- probes/curly_walrus_dogs_shots.gd > DIR/game/log.txt  # PLACES=right WAY=-1 is up the street, DAYLIGHT=0.12 dusk
 uv run python $here/game.py --shots DIR/game --name dog_walker-upper --out dog-walker-in-game-across.webp --cut 200 170 760 230
+# under a roof: CLIP=4 MEN=waits,loose_dog,dog_walker PLACES=lower AT=3, pictures cut round each
+# the one that gives up: CLIP=7 MEN=held PLACES=upper AT=3, then
+uv run python $here/game.py --shots DIR/game --name held-upper --out charging-dog-in-game-gives-up.webp --cut 540 180 720 260 --to 70
 ```
 
 `shapes.py` grows limbs together into one skin and makes the pictures, `dog.py` is the dog, its gaits and its breeds, `man.py` the man,
