@@ -146,6 +146,13 @@ func _along_street_path(tile: Vector2i, def: EventDef,
 	elif backward_room > forward_room:
 		along = backward
 		room = backward_room
+	# A car at its real size has no choice of its way: it drives the way of the lane it stands in. The others take theirs by
+	# the draw until theirs is installed, since every day's and the escape's plan follows from which ways are refused.
+	var lane := _lane_it_drives_in(tile, vertical_corridor) if def.drives_at_its_real_size() else -1
+	if lane >= 0:
+		along = forward if CrowdLanes.road_direction(_map.lattice().streets(vertical_corridor), lane) > 0.0 \
+				else backward
+		room = room_along(tile, along)
 
 	var length := mini(most, room)
 	# Stop short of anything that stops the row (`CityMap.passable()`, as it moves: a closure's
@@ -180,7 +187,22 @@ func _along_street_path(tile: Vector2i, def: EventDef,
 	if at_end < edge or at_end > limit - edge:
 		return PackedVector2Array()
 
-	return PackedVector2Array([_map.tile_to_world(tile), _map.tile_to_world(finish)])
+	var from := _map.tile_to_world(tile)
+	var to := _map.tile_to_world(finish)
+	if lane >= 0:
+		var street := _map.lattice().streets(vertical_corridor)
+		var axis := Vector2.AXIS_X if vertical_corridor else Vector2.AXIS_Y
+		var line := CrowdLanes.lane_centre(street, CrowdLanes.corridor_at(street, from[axis]), lane)
+		from[axis] = line
+		to[axis] = line
+	return PackedVector2Array([from, to])
+
+## The lane of the carriageway `tile` names in the street it lies on, for a car that drives down it: -1 on the middle tile
+## of a road of three, on a sidewalk and off the streets.
+func _lane_it_drives_in(tile: Vector2i, vertical_corridor: bool) -> int:
+	var offsets := _map.corridor_offsets(tile)
+	var offset := offsets.x if vertical_corridor else offsets.y
+	return offset if offset in _map.lattice().streets(vertical_corridor).road_lanes() else -1
 
 ## `mover` as this builder's routes are stopped: as it is, or with today's bodies left out where
 ## the builder passes them (`without_todays_bodies()`).

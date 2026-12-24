@@ -227,6 +227,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/vehicle_touch.gd", "where_she_walks"): HEADING,
     ("src/world/driven_way.gd", "pieces_near"): BODY,
     ("src/world/driven_way.gd", "touches"): BODY,
+    ("src/world/lane_berth.gd", "lay"): BODY,
     ("src/world/her_on_the_street.gd", "comes_to"): BODY,
     ("src/world/way_past_her.gd", "_ask"): BODY,
     ("src/world/way_past_her.gd", "_meets_her"): BODY,

@@ -357,7 +357,6 @@ src/
 	                      so a look-ahead asks one lookup before it asks its kind about each tile
 	car_turn.gd           the arc a car follows out of one lane and into another
 	car_strike.gd         the box in front of a driving car that kills, from its centre forward
-	lane_berth.gd         how far over toward the middle of its road a car keeps, inside its lane, for her
 	                      at the curb (`LaneBerth`): it steers there and back only while it drives
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room
 	car_entry_hold.gd     whether new cars are held: a held car is parked, not re-entered
@@ -908,6 +907,7 @@ src/
 	                      its arcs, laid by the crowd's cars and the events' alike
 	bump.gd               when she and somebody who walks are in contact, which way he is moved and how the
 	                      startle fades, for the crowd's walkers (`Crowd`) and the events' (`EventBump`)
+	lane_berth.gd         how far over toward the middle of its road a car keeps, inside its lane, for her, the crowd's and the events'
 	way_past_her.gd       what she means to a vehicle on that way (`WayPastHer`): how fast it may go,
 	                      whether it holds before the junction, whether it may set off
 	give_way.gd           where a car on a street gives way (`GiveWay`), stateless: the junction
@@ -1931,6 +1931,7 @@ kills a process whose log passes 50 MB.
 - `test_vehicle_footprint.gd` — a vehicle's ground: one rectangle on the ground, asked point by point at every heading, and held to
   the pictures' length and width
 - `test_car_before_a_shut_road.gd` — no car stands for good before a road shut close past a junction, or comes over a curb turning round there
+- `test_event_car_past_the_curb.gd` — the patrol car goes past her at the curb, touches her nowhere, and never waits there for good
 - `test_lane_berth.gd` — how a car steers over in its lane for somebody at the curb, and back
 - `test_car_past_the_curb.gd` — every car goes on past somebody who stands still at the curb of a crosswalk and touches her nowhere
 - `test_vehicle_touch.gd` — how soon she could be where a vehicle goes past her, held against her walking there

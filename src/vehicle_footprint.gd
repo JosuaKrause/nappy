@@ -53,18 +53,13 @@ const _SIZES: Dictionary[StringName, Vector3] = {
 	&"repair_van_cones": Vector3(191.8, 8.0, 16.4),
 	&"backing_truck": Vector3(176.0, 56.0, 82.2),
 	&"fire_truck": Vector3(185.0, 56.0, 0.0),
-	&"police_car": Vector3(85.5, 41.8, 0.0),
+	# Its one measured height has the lamps on its roof in it.
+	&"police_car": Vector3(85.5, 41.8, 39.9),
 	# A wreck covers what a car does, and stands as high.
 	&"burnt_out_car_shut": Vector3(88.5, 46.4, 34.6),
 	&"burnt_out_car_hood": Vector3(88.5, 46.4, 34.6),
 	&"burnt_out_car_trunk": Vector3(88.5, 46.4, 34.6),
 	&"burnt_out_car_rusted": Vector3(88.5, 46.4, 34.6),
-}
-
-## The box a vehicle whose pictures are not at its real size yet is in her view by, long and high as seen: the police car's
-## body without the roof the picture shows over it.
-const _DRAWN_SMALLER: Dictionary[StringName, Vector2] = {
-	&"police_car": Vector2(46.0, 26.0),
 }
 
 static var _made := _make_all()
@@ -74,12 +69,17 @@ var _core: Vector2
 var _rounding: float
 var _high: float
 var _ground: UnshortenedGround
+## `shape()` across the screen and up it, made once.
+var _lies_across: GroundShape
+var _lies_up: GroundShape
 
 func _init(core: Vector2, rounding: float, high: float, ground: UnshortenedGround) -> void:
 	_core = core
 	_rounding = rounding
 	_high = high
 	_ground = ground
+	_lies_across = shape(false)
+	_lies_up = shape(true)
 
 ## The footprint of the vehicle named `vehicle`, a name of the table.
 static func of(vehicle: StringName) -> VehicleFootprint:
@@ -114,8 +114,7 @@ func high_as_seen() -> float:
 ## The box the vehicle named `vehicle` is in her view by, seen from the side: its length, and its body no higher than its
 ## roof is seen over the ground, the roof itself left out.
 static func seen_from_the_side(vehicle: StringName) -> Vector2:
-	var small: Vector2 = _DRAWN_SMALLER.get(vehicle, Vector2.ZERO)
-	return small if small != Vector2.ZERO else Vector2(of(vehicle).on_the_ground().x, of(vehicle).high_as_seen())
+	return Vector2(of(vehicle).on_the_ground().x, of(vehicle).high_as_seen())
 
 ## How much of a height the cars' camera shows, looking down at the slant that shows `Tuning.PICTURES_UP_THE_SCREEN` of
 ## the ground running up the screen.
@@ -164,6 +163,17 @@ func shape(vertical: bool) -> GroundShape:
 	if _rounding > 0.0:
 		return GroundShape.segment(_core.x, _rounding)
 	return GroundShape.rect(Vector2(half_length(vertical), half_width(vertical)))
+
+## Its ground as a shape as seen heading along `heading`, a rectangle lying along it: the same one shape each time it is
+## asked across the screen, and up it, and one of its own in a turn between.
+func shape_along(heading: Vector2) -> GroundShape:
+	if _rounding > 0.0:
+		return shape(false)
+	if is_zero_approx(heading.y):
+		return _lies_across
+	if is_zero_approx(heading.x):
+		return _lies_up
+	return GroundShape.rect(half_extents(heading))
 
 ## Where a place of its ground is seen from its middle, heading along `heading`: `share` of the way to its bumper and to
 ## its side, each from -1 to 1.
