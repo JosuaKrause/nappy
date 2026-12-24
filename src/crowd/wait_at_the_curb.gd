@@ -49,7 +49,9 @@ var _people: PeopleOnTheRoad
 var _ground: CurbGround
 var _road := -1
 var _way: WalkOver = null
+## Whether that way leads over a road, and which road, street and lane that was asked of.
 var _is_a_road := false
+var _asked_at := Vector4i(-1, -1, -1, -1)
 var _heeds := false
 var _apart := 0.0
 var _looks := 0
@@ -178,8 +180,10 @@ func advance(delta: float, may_steer: bool, at_his_pace: bool) -> void:
 		_asks_in = floori(maxf(0.0, far) / A_TICK)
 		return
 	var street := _lane.corridor_index()
-	if road != _road:
-		_road = road
+	_road = road
+	var where := Vector4i(road, street, lane, int(_lane.is_vertical()))
+	if where != _asked_at:
+		_asked_at = where
 		_is_a_road = ground.leads_over_a_road(road, street, lane)
 	if not _is_a_road:
 		return
@@ -253,7 +257,9 @@ func advance(delta: float, may_steer: bool, at_his_pace: bool) -> void:
 	_goes = _way_to(_aside_at if _aside_left > 0.0 else rests, ahead, a_step) if _stands else 0.0
 	if may_steer:
 		_face_the_road()
-	if (_settled or not is_red and may_steer) and at_his_pace:
+	# One whom a body beside him keeps from his place sets out from where that leaves him.
+	var is_still := may_steer or _goes == 0.0 and _mover.steering_added_to(Vector2.ZERO) == Vector2.ZERO
+	if (_settled or not is_red and is_still) and at_his_pace:
 		_consider_setting_out(is_red)
 
 ## How far from the curb he stands who is in his place, or in none, in px.

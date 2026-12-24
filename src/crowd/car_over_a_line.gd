@@ -11,7 +11,7 @@ const ROOM := 14.0
 const SWINGS_OUT := 6.0
 const HAIR := 2.0
 
-static var _car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+var _car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 
 ## How far its middle has to go still (less than nothing once past), and where across the road that is, with half the width of
 ## the strip it takes, as of the last `look()`.
@@ -19,36 +19,65 @@ var _distance := INF
 var _across := 0.0
 var _half_strip := 0.0
 var _half_long := 0.0
+## How much further its middle goes than to his line before it leaves that again, in px: on a half turn.
+var _until_past := 0.0
 
 ## Works out whether, where and when `car` drives over the line of `way`; false where it never does, or is past.
 func look(car: CrowdAgent, way: WalkOver) -> bool:
 	var lane := car.lane()
 	var turn := lane.turn()
-	if turn != null and turn.junction_box().x < 0:
-		return false
 	var up := way.road_runs_up()
 	_half_long = _car.half_length(up)
 	_half_strip = _car.half_width(up) + BESIDE
-	if turn != null and turn.exits_vertically() == up and turn.exit_corridor_index() == way.road():
-		var lands := turn.lands_at()
-		var exit := turn.exit_heading()
-		var middle := lane.map().lattice().cross_streets(up).middle_px(way.junction().y if up else way.junction().x)
-		if (way.line() - middle) * exit > 0.0 and turn.junction_box() == way.junction():
-			var on := 0.0 if lane.is_in_the_arc() else lane.turn_run_up()
-			_distance = on + turn.length() - turn.distance_travelled() + (way.line() - (lands.y if up else lands.x)) * exit
-			if lane.is_in_the_arc():
-				# On its arc it is no further off than it stands from the line, turned as it is.
-				_distance = minf(_distance, (way.line() - (car.position.y if up else car.position.x)) * exit)
-			_across = lands.x if up else lands.y
-			_half_strip += SWINGS_OUT
+	if turn != null and turn.is_about_face() and turn.exit_corridor_index() == way.road() and turn.exits_vertically() == up \
+			and _turns_round_over_it(car, way, turn):
+		return true
+	_until_past = 0.0
+	# On the road it is on, straight up to its turn: one that turns round comes over the line there first, and again after it.
+	if lane.is_vertical() == up and lane.corridor_index() == way.road() and not lane.is_in_the_arc():
+		_distance = (way.line() - lane.position_along()) * lane.direction()
+		_across = car.position.x if up else car.position.y
+		if _distance > -_half_long - ROOM and (turn == null or _distance <= lane.turn_run_up() + _half_long):
 			return true
-	if lane.is_vertical() != up or lane.corridor_index() != way.road():
+	if turn == null or turn.exits_vertically() != up or turn.exit_corridor_index() != way.road():
 		return false
-	_distance = (way.line() - lane.position_along()) * lane.direction()
-	if turn != null and _distance > (0.0 if lane.is_in_the_arc() else lane.turn_run_up()) + _half_long:
+	var lands := turn.lands_at()
+	var exit := turn.exit_heading()
+	var from := lands.y if up else lands.x
+	if turn.junction_box().x >= 0:
+		if turn.junction_box() != way.junction():
+			return false
+		from = lane.map().lattice().cross_streets(up).middle_px(way.junction().y if up else way.junction().x)
+	if (way.line() - from) * exit <= 0.0:
 		return false
-	_across = car.position.x if up else car.position.y
-	return _distance > -_half_long - ROOM
+	var on := 0.0 if lane.is_in_the_arc() else lane.turn_run_up()
+	_distance = on + turn.length() - turn.distance_travelled() + (way.line() - (lands.y if up else lands.x)) * exit
+	if lane.is_in_the_arc():
+		# On its arc it is no further off than it stands from the line, turned as it is.
+		_distance = minf(_distance, (way.line() - (car.position.y if up else car.position.x)) * exit)
+	_across = lands.x if up else lands.y
+	_half_strip += SWINGS_OUT
+	return true
+
+## A half turn swings the car over his line where that is no further off than the arc comes: from the first lane to the other one,
+## and back over it at the end.
+func _turns_round_over_it(car: CrowdAgent, way: WalkOver, turn: CarTurn) -> bool:
+	var up := way.road_runs_up()
+	var lane := car.lane()
+	var goes := lane.direction()
+	var furthest := turn.point_at(turn.length() * 0.5)
+	var lands := turn.lands_at()
+	if (way.line() - turn.entry_point_along()) * goes < 0.0 \
+			or (way.line() - (furthest.y if up else furthest.x)) * goes > _half_long:
+		return false
+	_distance = (way.line() - (car.position.y if up else car.position.x)) * goes
+	if lane.is_in_the_arc():
+		_distance = maxf(0.0, _distance)
+	_until_past = turn.length() - turn.distance_travelled() + (0.0 if lane.is_in_the_arc() else lane.turn_run_up()) - _distance
+	var begins := turn.point_at(0.0)
+	_across = (begins.x + lands.x if up else begins.y + lands.y) * 0.5
+	_half_strip += absf(begins.x - lands.x if up else begins.y - lands.y) * 0.5
+	return true
 
 ## How far its nose has still to go before it is as near his line as it may come.
 func room() -> float:
@@ -56,7 +85,7 @@ func room() -> float:
 
 ## How far its middle has to go until its tail is past his line.
 func clears() -> float:
-	return _distance + _half_long + ROOM
+	return _distance + _until_past + _half_long + ROOM
 
 ## Whether its nose is over his line already.
 func is_on_it() -> bool:

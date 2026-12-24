@@ -196,6 +196,8 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 							tick * STEP, why, agent.position.round(), agent.velocity().round(), agent.speed(), car.position.round(),
 							car.heading().snappedf(0.01), car.speed(), car.is_turning(), junction])
 					var his: WaitAtTheCurb = (agent.lane().strategy() as WalkerStrategy)._at_the_curb
+					print("   HIS road %d is one %s asks in %d at it %s lane %d sidewalk %d vertical %s dir %.0f street %d" % [his._road, his._is_a_road, his._asks_in, his._is_at_it,
+							agent.lane().lane_index(), his._ground.sidewalk_of(agent.lane().lane_index()), vertical, agent.lane().direction(), agent.lane().corridor_index()])
 					print("   he: out %s way %s ahead %.0f; the car's last ticks: %s" % [his._set_out, his._way != null, his._to_the_curb(agent.lane().position_along()),
 							" | ".join(history[car.get_instance_id()] as Array)])
 	took.sort()

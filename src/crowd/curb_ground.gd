@@ -29,7 +29,7 @@ func _init(map: CityMap, vertical: bool) -> void:
 	_walked = map.lattice().streets(vertical)
 	_crossed = map.lattice().cross_streets(vertical)
 	var beside := _crossed.sidewalk_lanes()
-	var low := low_edge(0)
+	var low := _low_edge(0)
 	var by_the_curb := low - CrowdLanes.walker_lane_centre(_crossed, 0, _crossed.curb_lanes()[0], beside)
 	var by_the_wall := low - CrowdLanes.walker_lane_centre(_crossed, 0, beside[0], beside)
 	for row in CORNER_ROWS:
@@ -41,7 +41,7 @@ func _init(map: CityMap, vertical: bool) -> void:
 		_lines.append(PackedFloat32Array([CrowdLanes.walker_lane_centre(_walked, 0, first, lanes) - _walked.start_px(0),
 				CrowdLanes.walker_lane_centre(_walked, 0, first + 1, lanes) - _walked.start_px(0)]))
 
-func low_edge(road: int) -> float:
+func _low_edge(road: int) -> float:
 	return _crossed.middle_px(road) - _crossed.road_px() * 0.5
 
 ## The road he is on or comes to next, from `along`.
@@ -54,7 +54,7 @@ func junction(road: int, street: int) -> Vector2i:
 
 ## How far ahead of somebody at `along` its curb is, in px: less than nothing once he is over it.
 func distance_to_the_curb(road: int, along: float, direction: float) -> float:
-	var low := low_edge(road)
+	var low := _low_edge(road)
 	return low - along if direction > 0.0 else along - low - _crossed.road_px()
 
 func road_px() -> float:

@@ -81,17 +81,18 @@ func _leaves_the_way(car: CrowdAgent, way: WalkOver, is_theirs: bool) -> bool:
 	var speed := car.speed()
 	var moves := VehicleTouch.moves(speed)
 	var before := car.distance_to_junction()
+	var calm := speed * speed / (2.0 * CarStrategy.CAR_ZEBRA_APPROACH_BRAKE)
 	var lane := car.lane()
 	var comes_after := maxf(0.0, _over.room()) / maxf(speed, lane.cruise_speed())
 	if car.junction_ahead() == way.junction() and not lane.is_in_the_arc() \
-			and before >= speed * speed / (2.0 * CarStrategy.CAR_ZEBRA_APPROACH_BRAKE):
+			and before >= calm:
 		if is_theirs:
 			if _signals.is_signalled(way.junction()):
 				comes_after += _signals.seconds_until_green(way.junction(), lane.is_vertical())
 		elif not lane.strategy().has_its_turn() or lane.strategy().has_stood_before_the_junction() <= way.has_waited():
 			return true
-	# One that stands short of his line behind another that stands beyond it cannot come.
-	if not moves and _over.room() >= 0.0 and lane.turn() == null and not VehicleTouch.moves(lane.leader_speed()) \
+	# One that creeps short of his line behind another that has left it no room beyond cannot come, and can stand.
+	if _over.room() >= calm and lane.turn() == null and lane.leader_speed() < CarStrategy.CRAWLS_AT \
 			and lane.gap_ahead() - _car.least_gap(lane.is_vertical()) < _over.clears():
 		return true
 	if comes_after > (ahead + _over.half_strip()) / way.pace():
