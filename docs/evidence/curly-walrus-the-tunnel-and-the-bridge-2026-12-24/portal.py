@@ -7,7 +7,7 @@ import math
 
 import edge  # noqa: F401  (sets where the others are found)
 import lights
-from edge import GLOW, IRON, IRON_DARK, IRON_LIGHT, STONE, STONE_DARK, STONE_DEEP, STONE_LIGHT, C, Scene, blend, course, dice, put, words
+from edge import GLOW, IRON, IRON_DARK, IRON_LIGHT, STONE, STONE_DARK, STONE_DEEP, STONE_LIGHT, C, Scene, blend, course, dice, name_plate, put
 
 HALF = 144.0
 OPEN, SPRING, RISE = 84.0, 74.0, 44.0  # half as wide as the opening, where its arch begins, and how much higher its crown is
@@ -85,8 +85,8 @@ def pilaster(scene, chance, x, half=14.0):
         scene.box((x - half - wide, -4.0 - wide, low), (x + half + wide, 0.0, high), color, 0.8)
 
 
-def head(scene, chance, named=False):
-    """The cornice with its blocks, the parapet, and the raised middle, plain or with a sign (`named`)."""
+def head(scene, chance):
+    """The cornice with its blocks, the parapet, and the raised middle with the plate that has the tunnel's name."""
     x = -HALF + 3.0
     while x < HALF - 5:
         scene.thing(1.8, 0.8)
@@ -100,12 +100,7 @@ def head(scene, chance, named=False):
     scene.box((-62.0, -9.0, TOP + 13), (62.0, 10.0, TOP + 38), STONE, 1.2)
     scene.thing(3.2, 1.6)
     scene.box((-65.0, -11.5, TOP + 38), (65.0, 12.0, TOP + 43), STONE_LIGHT, 1.2)
-    scene.thing(1.8, 0.9)
-    if named:
-        scene.box((-56.0, -10.0, TOP + 17.5), (56.0, -9.0, TOP + 34.5), blend(STONE_DEEP, IRON_DARK, 0.35), 0.4)
-        words(scene, "NORTH TUNNEL", 0.0, -10.0, TOP + 31.0, "e9d9ae")
-    else:
-        scene.raised(-55.0, 55.0, TOP + 18.0, TOP + 34.0, -9.0, 1.2, 1.4, blend(STONE, STONE_LIGHT, 0.5))
+    name_plate(scene, "NORTH TUNNEL", -10.0, TOP + 17.5)
     for side in (-1, 1):  # over each pilaster a ball of stone
         scene.thing(3.2, 1.6)
         scene.box((side * 121 - 12, -9.0, TOP + 13), (side * 121 + 12, 14.0, TOP + 36), STONE, 1.2)
@@ -138,7 +133,7 @@ def gate(scene, side):
         x += 3.4
 
 
-def portal(scene, lit=False, named=False):
+def portal(scene, lit=False):
     chance = dice("portal")
     front(scene, chance)
     ring(scene, chance)
@@ -155,7 +150,7 @@ def portal(scene, lit=False, named=False):
                 course(scene, chance, a, b, 0.0, 14.0, z, z + 12.0, 26.0, WALLS, 0.5 * (int(z / 12) % 2), 1.8, 0.9)
                 z += 12.0
             course(scene, chance, a - 1, b + 1, -2.0, 16.0, z, z + 4.0, 60.0, (STONE_LIGHT,), 0.0, 3, 1.4)
-    head(scene, chance, named)
+    head(scene, chance)
 
 
 def inside(scene):

@@ -1,8 +1,8 @@
 """The bridge the main road leaves the city by: a hanging bridge of riveted steel on stone piers, its road as wide as the city's main road and
 no sidewalk on it, since only cars cross it.
 
-The road's own piece repeats every `PIECE` pixels. What stands over it, the cables with their hangers and the two towers, is one picture as
-long as the deck, which lies over whoever is on it; the towers' beams alone cross the road. y = 0 is the map's edge, and the bridge runs south
+The road's own piece repeats every `PIECE` pixels. What stands over it lies over whoever is on it: a tower every `PERIOD` pixels and the cables
+between; the towers' beams alone cross the road. The first tower's upper beam carries the bridge's name. y = 0 is the map's edge, and the bridge runs south
 from there, down the screen.
 """
 
@@ -14,7 +14,7 @@ import edge
 import lights
 import numpy as np
 from drawing import EDGE, FINE
-from edge import STONE, STONE_DARK, STONE_DEEP, STONE_LIGHT, Rendered, S, Scene, blend, course, dice, picture, put, save, within
+from edge import STONE, STONE_DARK, STONE_DEEP, STONE_LIGHT, Rendered, S, Scene, blend, course, dice, name_plate, picture, put, save, within
 from shore import WATER
 
 PIECE = 256  # pixels
@@ -24,6 +24,9 @@ STEEL, STEEL_LIGHT, STEEL_DARK, RIVET = "6f7f7c", "879793", "56645f", "9fada8"  
 RUST = "8a6249"
 CABLE = 83.0  # how far from the middle the cables hang
 TOWERS = (-330.0 / S, -1010.0 / S)
+PERIOD = 680  # pixels from one tower to the next
+TOWER_TOP, TOWER_HIGH = 85, 291  # where the first tower's picture begins, from the map's edge, and how high it is
+SHADOW_FIRST = 338  # where the first tower's shadow begins
 TALL, DECK_BEAM = 285.0, 122.0
 GROUND = Path(edge.__file__).resolve().parents[3] / "art" / "illustrated" / "ground"
 
@@ -112,6 +115,19 @@ def lattice(scene, x0, x1, z0, z1, y, wide, color):
         points = [(x, y + d, z) for d in (-1.2 - flip, 1.2 - flip) for x, z in ring]
         scene.thing(2.2, 1.0)
         scene.add(points, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], color)
+
+
+def sign(scene, y):
+    """The bridge's name on the upper beam of the tower at `y`: the plate on a panel of steel riveted to the beam."""
+    scene.thing(3.0, 1.4)
+    scene.box((-61.0, y - 10.5, TALL - 29.0), (61.0, y - 7.0, TALL - 3.0), STEEL, 0.8)
+    scene.thing(2.8, 1.3)
+    scene.box((-64.0, y - 12.5, TALL - 3.0), (64.0, y - 6.0, TALL + 2.0), STEEL_LIGHT, 0.8)
+    for x in (-58.5, 58.5):
+        for z in (TALL - 26.0, TALL - 16.5, TALL - 7.0):
+            scene.thing(0, 0)
+            scene.ball((x, y - 10.6, z), (0.9, 0.5, 0.9), RIVET, around=8, down=5)
+    name_plate(scene, "SOUTH BRIDGE", y - 11.5, TALL - 24.5)
 
 
 def tower(scene, y):
@@ -238,6 +254,23 @@ def shadow(scene, scratch, west, wide):
     return made
 
 
+def over_the_road(scratch, samples):
+    """What stands over whoever is on the deck, cut into the pieces it is laid from: a tower with the cables beside it, the plate with the
+    bridge's name that lies over the first tower, and the cables between, from the shore to the first tower and from one tower to the next."""
+    scene = Scene()
+    cables(scene, -LONG / S - 40)
+    for y in TOWERS:
+        tower(scene, y)
+    whole = picture(scene, scratch, samples, (-128, -LONG, (256, LONG)), (256, 320))
+    first, second = TOWER_TOP, TOWER_TOP + PERIOD
+    ends = [np.vstack([whole[:first, a:b], whole[first + TOWER_HIGH : second, a:b]]) for a, b in ((39, 51), (205, 217))]
+    sign(scene, TOWERS[0])
+    named = picture(scene, scratch, samples, (-128, -first - 60, (256, 60)), (256, 60))
+    plain = whole[first : first + 60]
+    named[np.abs(named - plain).max(axis=2) <= 0.02] = 0.0
+    return whole[first : first + TOWER_HIGH], named, np.hstack(ends)
+
+
 def render(out, scratch, samples):
     scene = Scene()
     deck(scene, -PIECE / S, 0.0)
@@ -252,14 +285,24 @@ def render(out, scratch, samples):
     burning = picture(scene, scratch, samples, (-124, -108, (248, 160)), (248, 160))
     burning[(burning[..., :3] - made[..., :3]).max(axis=2) <= 0.05] = 0.0
     save(burning, out / "bridge_glow.png")
+    for made, named in zip(over_the_road(scratch, samples), ("tower", "sign", "cables"), strict=True):
+        save(made, out / f"bridge_{named}.png")
     scene = Scene()
     cables(scene, -LONG / S - 40)
     for y in TOWERS:
         tower(scene, y)
-    made = picture(scene, scratch, samples, (-128, -LONG, (256, LONG)), (256, 320))
-    save(made, out / "bridge_over.png")
     for y in range(4):
         deck(scene, -(y + 1) * LONG / 4 / S, -y * LONG / 4 / S)
     scene.box((-78.0, -LONG / S, -9.0), (78.0, 0.0, 0.0), STEEL)
-    save(shadow(scene, scratch, -290, 418), out / "bridge_shadow.png")
-    return {"bridge_deck": {"foot": [100, 0], "repeats": PIECE}, "bridge_landing": {"foot": [124, 52]}, "bridge_glow": {"foot": [124, 52]}, "bridge_over": {"foot": [128, 0]}, "bridge_shadow": {"foot": [290, 0]}}  # fmt: skip
+    # The deck hides the middle of its shadow: what is seen west of it and east of it, side by side, up to the second tower's, at half the size.
+    whole = shadow(scene, scratch, -290, 418)[: SHADOW_FIRST + PERIOD]
+    seen = np.hstack([whole[:, :220], whole[:, 360:]])
+    half = seen.reshape(seen.shape[0] // 2, 2, seen.shape[1] // 2, 2, 4).mean(axis=(1, 3))
+    save(half, out / "bridge_shadow.png")
+    tower_foot = [128, round(-TOWERS[0] * S) - TOWER_TOP]
+    return {
+        "bridge_deck": {"foot": [100, 0], "repeats": PIECE}, "bridge_landing": {"foot": [124, 52]}, "bridge_glow": {"foot": [124, 52]},
+        "bridge_tower": {"foot": tower_foot, "first": round(-TOWERS[0] * S), "repeats": PERIOD}, "bridge_sign": {"foot": tower_foot},
+        "bridge_cables": {"first": TOWER_TOP, "west": -89, "east": 77, "wide": 12},
+        "bridge_shadow": {"first": SHADOW_FIRST, "repeats": PERIOD, "west": -290, "west_wide": 220, "east": 70, "scale": 2},
+    }  # fmt: skip

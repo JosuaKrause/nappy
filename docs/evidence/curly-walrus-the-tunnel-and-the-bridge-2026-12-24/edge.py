@@ -27,7 +27,9 @@ FONT = {
     "N": ("10001", "11001", "10101", "10101", "10011", "10001", "10001"), "E": ("11111", "10000", "10000", "11110", "10000", "10000", "11111"),
     "L": ("10000", "10000", "10000", "10000", "10000", "10000", "11111"), "O": ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
     "R": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"), "H": ("10001", "10001", "10001", "11111", "10001", "10001", "10001"),
-    " ": ("000",) * 7,
+    "S": ("01111", "10000", "10000", "01110", "00001", "00001", "11110"), "B": ("11110", "10001", "10001", "11110", "10001", "10001", "11110"),
+    "I": ("111", "010", "010", "010", "010", "010", "111"), "D": ("11110", "10001", "10001", "10001", "10001", "10001", "11110"),
+    "G": ("01110", "10001", "10000", "10111", "10001", "10001", "01110"), " ": ("000",) * 7,
 }  # fmt: skip
 
 
@@ -88,15 +90,24 @@ def course(scene, chance, x0, x1, y0, y1, z0, z1, wide, colors, shift=0.0, line=
 
 
 def words(scene, text, middle, y, top, color, across=1.0):
-    """Letters five pixels wide and seven high, standing a little out of a wall."""
+    """Letters five pixels wide and seven high, standing a little out of a wall, each on whole pixels of the picture."""
     row, wide = 1.0 / C, sum(len(FONT[letter][0]) + 1 for letter in text) - 1
-    u = middle - wide * across / 2
+    u = math.floor(middle - wide * across / 2)
+    face = (y - 0.5) * S
+    top = (round(face + top * C) - face) / C
     for letter in text:
         for j, line in enumerate(FONT[letter]):
             for i, on in enumerate(line):
                 if on == "1":
                     scene.box((u + i * across, y - 0.5, top - (j + 1) * row), (u + (i + 1) * across, y, top - j * row), color)
         u += (len(FONT[letter][0]) + 1) * across
+
+
+def name_plate(scene, text, y, bottom):
+    """The plate both ways out carry their name on: dark metal with pale letters, its face at `y`, its lower edge at height `bottom`."""
+    scene.thing(1.8, 0.9)
+    scene.box((-56.0, y, bottom), (56.0, y + 1.0, bottom + 17.0), blend(STONE_DEEP, IRON_DARK, 0.35), 0.4)
+    words(scene, text, 0.0, y, bottom + 13.5, "e9d9ae")
 
 
 class Standing:

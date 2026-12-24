@@ -38,21 +38,13 @@ def slope(out, scratch, samples):
 
 def tunnel(out, scratch, samples):
     table, by_day = {}, None
-    for lit, named in ((False, False), (True, False), (False, True)):
+    for lit in (False, True):
         scene = Scene()
         mountain.mountain(scene, True)
-        portal.portal(scene, lit, named)
-        size = (-320, -10, (640, HIGH + 10)) if not lit else (-150, -10, (300, 100))
-        if named:  # the sign alone, laid over the plain front
-            size = (-66, 106, (132, 44))
+        portal.portal(scene, lit)
+        size = (-150, -10, (300, 100)) if lit else (-320, -10, (640, HIGH + 10))
         made = picture(scene, scratch, samples, size, plants=mountain.growing(scratch, samples, True))
         foot = [-size[0], size[2][1] + size[1]]
-        if named:
-            plain = by_day[HIGH - 150 : HIGH - 106, 254:386]
-            made[np.abs(made[..., :3] - plain[..., :3]).max(axis=2) <= 0.03] = 0.0
-            save(made, out / "tunnel_sign.png")
-            table["tunnel_sign"] = {"foot": foot}
-            continue
         if lit:  # what the burning lanterns alone change, laid over the front at night
             brighter = (made[..., :3] - by_day[-100:, 170:470, :3]).max(axis=2) > 0.05
             made[~brighter] = 0.0
@@ -62,13 +54,10 @@ def tunnel(out, scratch, samples):
         by_day = made.copy()
         made[portal.opening(made.shape[:2], foot, 0.5) & (made[..., 3] < 0.99)] = 0.0
         cut = foot[1] - SPLIT
-        low, over = made.copy(), made.copy()
-        low[:cut], over[cut:] = 0.0, 0.0
-        beside = np.abs(np.arange(made.shape[1]) + 0.5 - foot[0]) > 150
-        low[:cut, beside], over[:cut, beside] = made[:cut, beside], 0.0
-        save(low, out / "tunnel_front.png")
-        save(over, out / "tunnel_over.png")
-        table["tunnel_front"] = table["tunnel_over"] = {"foot": foot}
+        # The front stands among the walkers in three pieces round the one over them, so that no picture holds a hole.
+        for named, rows, columns in (("west", slice(None), slice(0, 170)), ("east", slice(None), slice(470, 640)), ("feet", slice(cut, None), slice(170, 470)), ("over", slice(0, cut), slice(170, 470))):
+            save(made[rows, columns], out / f"tunnel_{named}.png")
+            table[f"tunnel_{named}"] = {"foot": [foot[0] - columns.start, foot[1] - (rows.start or 0)]}
     scene = Scene()
     portal.inside(scene)
     size = (-84, 0, (168, 92))
