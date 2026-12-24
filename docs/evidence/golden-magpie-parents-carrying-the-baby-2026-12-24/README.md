@@ -59,9 +59,9 @@ The stray of one step, in px of the game (one is two on the screen), the mean ov
 | | Walking | Running, before | Running, now |
 |---|---|---|---|
 | East and west: hallway and street | 0.0 and 0.0 | 6.3 to 6.7 and 6.5 to 6.6 | 0.0 and 0.0 |
-| Stairs, up and down | 9.6 and 9.6 to 9.9 | 11.0 to 11.2 and 11.6 to 12.3 | 9.3 and 9.6 |
-| North and south: street | 13.6 and 14.0 | 14.7 and 16.3 | 13.1 and 13.5 |
-| The four diagonals: street | 9.3 to 9.6 and 9.9 | 11.2 to 13.3 and 10.9 to 12.0 | 9.3 and 9.6 |
+| Stairs, up and down | 9.6 and 9.6 to 9.9 | 11.0 to 11.2 and 11.6 to 12.3 | 9.3 and 8.9 to 9.3 |
+| North and south: street | 13.6 and 14.0 | 14.7 and 16.3 | 13.1 and 13.1 |
+| The four diagonals: street | 9.6 and 9.9 | 11.2 to 13.3 and 10.9 to 12.0 | 9.3 and 8.6 to 9.6 |
 
 **Pushing the stroller**, running, in a day's street: east and west 10.0 to 10.5 px for the mother and 10.2 to 10.3 for the father,
 north and south 17.3 to 19.4, the diagonals 13.2 to 13.4. With the same planting turned on for it, which the game does not do:
