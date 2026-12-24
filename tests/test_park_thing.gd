@@ -10,16 +10,17 @@ const ShadowChildren := preload("res://tests/shadow_children.gd")
 const UI := preload("res://tests/ui_screens.gd")
 
 const AT := Vector2(1240, 860)
-const SOLID: Array[StringName] = [&"fountain", &"statue", &"round_bed", &"long_bed", ParkFurniture.BIN]
+const SOLID: Array[StringName] = [&"fountain", &"statue", &"round_bed", &"long_bed", ParkFurniture.BIN, &"swing", &"slide", &"seesaw", &"sandbox"]
 
 func run(t: TestRunner) -> void:
 	for named in SOLID:
 		await _test_it_stands_on_its_foot_and_is_solid_there(t, named)
+	await _test_who_plays_in_the_sandbox_is_between_its_planks(t)
 	await _test_a_lamp_stops_nobody_and_shines_as_it_is_told(t)
 
 func _stood(t: TestRunner, named: StringName, library: AtlasLibrary, drawer: SceneryDrawer) -> ParkThing:
 	var thing := ParkThing.of(library, drawer, ParkFurniture.Standing.new(AT, named))
-	thing.position = AT
+	thing.position = AT + thing.sorts_at()
 	t.add_child(thing)
 	return thing
 
@@ -34,7 +35,7 @@ func _test_it_stands_on_its_foot_and_is_solid_there(t: TestRunner, named: String
 	var shown := drawer.shown_on(thing)
 	t.check(shown.size() == 1 and shown[0].texture == library.region(picture), "a %s shows its picture" % named)
 	var rect: Rect2 = shown[0].rect
-	t.check(standing.drawn().grow(1.0).encloses(Rect2(rect.position + AT, rect.size)),
+	t.check(standing.drawn().grow(1.0).encloses(Rect2(rect.position + thing.position, rect.size)),
 			"where the park keeps its ground clear for it (%s, %s)" % [rect, standing.drawn()])
 	t.check(ShadowChildren.of(thing).size() == 1, "and casts one shadow")
 	var solid := thing.find_children("*", "CollisionShape2D", true, false)
@@ -48,6 +49,30 @@ func _test_it_stands_on_its_foot_and_is_solid_there(t: TestRunner, named: String
 	var water := thing.get_children().filter(func(child: Node) -> bool: return child is FountainWater)
 	t.check(water.size() == (1 if named == &"fountain" else 0), "a fountain has water and a %s %d" % [named, water.size()])
 	thing.free()
+	library.release(ParkThing.PARK_ATLAS)
+
+## The box is sorted by its far edge and its front plank by its near one, so whoever is in it is drawn between the two, and the
+## plank lies on the box's own place, with no shadow and nothing solid of its own.
+func _test_who_plays_in_the_sandbox_is_between_its_planks(t: TestRunner) -> void:
+	var library := ShadowChildren.library()
+	library.acquire(ParkThing.PARK_ATLAS)
+	var drawer := RecordingSceneryDrawer.new()
+	var box := _stood(t, ParkThing.SANDBOX, library, drawer)
+	var plank := ParkThing.front_of_the_sandbox(library, drawer)
+	plank.position = AT + plank.sorts_at()
+	t.add_child(plank)
+	await UI.frames(t, 2)
+	var inside := ParkFurniture.Standing.new(AT, ParkThing.SANDBOX).foot()
+	for spot in Playground.new(Rect2(0.0, 0.0, 256.0, 192.0)).children():
+		var at := AT + spot.at() - Playground.new(Rect2(0.0, 0.0, 256.0, 192.0)).place_of(ParkThing.SANDBOX)
+		t.check(inside.has_point(at) and box.position.y < at.y and at.y < plank.position.y, "a child at %s is between them" % at)
+	var on_box: Rect2 = drawer.shown_on(box)[0].rect
+	var on_plank: Rect2 = drawer.shown_on(plank)[0].rect
+	t.check(on_box.position + box.position == on_plank.position + plank.position, "the plank lies on the box")
+	t.check(plank.find_children("*", "CollisionObject2D", true, false).is_empty() and plank.residence().bounds().has_area(),
+			"and stops nobody")
+	box.free()
+	plank.free()
 	library.release(ParkThing.PARK_ATLAS)
 
 ## Dark it shows no glass and lays no light; lit, its lit picture, its glass on the same ground and its light round its foot;

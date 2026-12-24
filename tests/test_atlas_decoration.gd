@@ -19,7 +19,7 @@ func run(t: TestRunner) -> void:
 ## A prop's shadow (`Prop.shadow_outlines()`, what it draws and the debug view traces) is sized from
 ## `AtlasTable.baked().native_size()`, not from `get_size()` on a loaded texture — the change
 ## `docs/TODO.md`'s M171 decoration item asks for by name: a point prop's oval reaches its radius to
-## either side, and the swing frame's two ovals stand under its two A-frames. Built off the scene
+## either side. Built off the scene
 ## tree, one `Prop` at a time, in the order `City` itself builds one: `Prop.new()`, then the
 ## exports, then `add_child()` — which is what fires `_ready()` and computes its ground shape.
 func _test_shadow_sizes_read_the_region_table(t: TestRunner) -> void:
@@ -59,23 +59,6 @@ func _test_shadow_sizes_read_the_region_table(t: TestRunner) -> void:
 			% [tree_radius, own_reach])
 	own_size_tree.free()
 	tree.free()
-
-	var frame := Prop.new()
-	frame.dress(null, Prop.Kind.PLAYGROUND_FRAME)
-	t.add_child(frame)
-	var frame_size := Vector2(AtlasTable.baked().native_size(Prop.SWING_FRAME))
-	var a_frame := frame_size.x * 0.5 * Prop.SWING_A_FRAME_SHARE
-	var centres: Array[Vector2] = []
-	for outline in frame.shadow_outlines(Vector2.ZERO):
-		var bounds := _bounds(outline)
-		centres.append(bounds.get_center())
-	centres.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
-	t.check(centres.size() == 2
-			and centres[0].distance_to(Vector2(-a_frame, 0.0)) < 0.01
-			and centres[1].distance_to(Vector2(a_frame, 0.0)) < 0.01,
-			"the swing frame's shadow is an oval under each A-frame, %.2fpx either side of its middle (%s)"
-			% [a_frame, str(centres)])
-	frame.free()
 
 ## `TreePictures.widest_reach()` is the reach `StreetTrees.planted()` keeps the day's events
 ## out of round every pit, ahead of any `City` existing, and a pit's prop picks its picture from its
@@ -130,7 +113,7 @@ func _bounds(outline: PackedVector2Array) -> Rect2:
 ## **A prop's shadow is a node of its own on the shadow page**: one for each kind that casts one,
 ## drawn once with the baked oval, and none under `--polygon-shadows`, where the prop fills its own.
 func _test_a_props_shadow_is_drawn_from_the_shadow_page(t: TestRunner) -> void:
-	for kind: Prop.Kind in [Prop.Kind.TREE, Prop.Kind.STREET_TREE, Prop.Kind.PLAYGROUND_FRAME,
+	for kind: Prop.Kind in [Prop.Kind.TREE, Prop.Kind.STREET_TREE,
 			Prop.Kind.BOLLARD, Prop.Kind.SACK, Prop.Kind.SACK_PILE]:
 		for polygons: bool in [false, true]:
 			var library := ShadowChildren.library(polygons)

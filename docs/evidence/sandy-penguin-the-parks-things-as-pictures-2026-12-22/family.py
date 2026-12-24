@@ -111,10 +111,13 @@ class Family:
         hedges = {name: self.thing(name) for name in self.table if name.startswith("hedge")}
         self.keep("hedge", *together(hedges))
         self.keep("tree", *together({name: self.thing(name) for name in TREES}))
-        for name in ("gatepost", "round_bed", "long_bed", "statue", "swing", "slide", "seesaw", "sandbox", "pit",
+        for name in ("gatepost", "round_bed", "long_bed", "statue", "swing", "slide", "seesaw", "pit",
                      "pond", *(f"pond_reeds_{n}" for n in "ab")):  # fmt: skip
             one, at = self.thing(name)
             self.keep(name, *cut({name: one}, at))
+        # Its front plank lies over the children in it (`make_sandbox.py` of `minty-ibis-the-playground-floor-2026-12-23`).
+        box, at = self.thing("sandbox")
+        self.keep("sandbox", *cut({"sandbox": box, "sandbox_front": opened(self.things / "sandbox_front.png")}, at))
         dark, at = self.thing("park_lamp")
         lit, _at = self.thing("park_lamp_lit")
         self.keep("park_lamp", *cut({"park_lamp": dark, "park_lamp_lit": lit, "park_lamp_glass": differing(lit, dark, 30)}, at))

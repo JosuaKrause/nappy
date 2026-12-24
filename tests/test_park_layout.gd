@@ -1,6 +1,6 @@
 extends RefCounted
 ## `ParkLayout`, how a park is laid out, on ground drawn here: its paths, its open place and the playground beside a path, for
-## open parks of every size, for ways in handed to it, for a larger sand, for a playground that already lies there and where
+## open parks of every size, for ways in handed to it, for a playground that already lies there and where
 ## there is no room. It is handed plain numbers and needs no map. Every park of generated cities is `tests/test_generator.gd`'s.
 
 const FIRST := Vector2i(40, 60)
@@ -11,11 +11,11 @@ const NUMBERS := 40
 func run(t: TestRunner) -> void:
 	_test_every_open_park_is_laid_out(t)
 	_test_the_paths_come_out_where_the_ways_in_are(t)
-	_test_a_larger_playground_lies_beside_a_path_too(t)
+	_test_a_park_two_blocks_wide_has_the_large_playground(t)
 	_test_a_playground_that_lies_there_stays_and_a_path_runs_along_it(t)
 	_test_straight_paths_have_no_curve(t)
 	_test_a_bench_stands_before_a_path_and_not_on_it(t)
-	_test_a_middle_moves_no_path_and_no_sand(t)
+	_test_a_middle_moves_no_path_and_no_playground(t)
 	_test_ground_with_no_room_has_no_paths(t)
 
 func _ground(size: Vector2i) -> Rect2i:
@@ -25,11 +25,11 @@ func _entrance(side: Vector2i, at := INF) -> ParkLayout.Entrance:
 	return ParkLayout.Entrance.new(side, at)
 
 func _park(size: Vector2i, number: int, ways_in: Array[ParkLayout.Entrance] = [],
-		style := ParkLayout.Style.SWINGING, sand := ParkLayout.SAND, lies := Rect2i(), middle := &"") -> ParkLayout:
-	return ParkLayout.new(TileGrid.even(), _ground(size), number, ways_in, style, sand, lies, middle)
+		style := ParkLayout.Style.SWINGING, lies := Rect2i(), middle := &"") -> ParkLayout:
+	return ParkLayout.new(TileGrid.even(), _ground(size), number, ways_in, style, lies, middle)
 
 ## What is wrong with `park` on `lawn`, empty where nothing is: it has an open place on the lawn and off its middle, its ways
-## turn no corner and end at the lawn's edge, and its sand borders on one of them.
+## turn no corner and end at the lawn's edge, its playground lies along one of them, and gravel leads from there to its floor.
 static func faults(park: ParkLayout, lawn: Rect2, sand: Rect2) -> Array[String]:
 	var found: Array[String] = []
 	var paths := park.paths()
@@ -54,13 +54,15 @@ static func faults(park: ParkLayout, lawn: Rect2, sand: Rect2) -> Array[String]:
 				found.append("a way turns a corner")
 	for ground in paths.ground():
 		if ground.intersects(sand.grow(-2.5)):
-			found.append("gravel under the sand")
+			found.append("gravel under the playground")
 			break
 	if not _borders(paths, sand):
-		found.append("the sand borders on no path")
+		found.append("the playground borders on no path")
+	if not paths.ground().any(park.way_in().intersects) or not sand.grow(0.5).intersects(park.way_in()) or sand.intersects(park.way_in()):
+		found.append("no gravel leads to the playground's floor")
 	return found
 
-## Whether a straight length of a way runs along one whole side of `sand`, its edge on it.
+## Whether a straight length of a way runs along one whole side of `sand`, a strip of grass between them that a lamp has room on.
 static func _borders(paths: ParkPaths, sand: Rect2) -> bool:
 	for way in paths.runs():
 		var up := way.toward().x == 0
@@ -69,11 +71,11 @@ static func _borders(paths: ParkPaths, sand: Rect2) -> bool:
 			var run := Rect2(points[index - 1], Vector2.ZERO).expand(points[index])
 			if up and run.size.x == 0.0 and run.position.y <= sand.position.y and run.end.y >= sand.end.y:
 				var gap := maxf(sand.position.x - run.position.x, run.position.x - sand.end.x) - 20.0
-				if absf(gap) <= 2.0:
+				if absf(gap - 18.0) <= 2.0:
 					return true
 			if not up and run.size.y == 0.0 and run.position.x <= sand.position.x and run.end.x >= sand.end.x:
 				var gap := maxf(sand.position.y - run.position.y, run.position.y - sand.end.y) - 21.0
-				if absf(gap) <= 2.0:
+				if absf(gap - 18.0) <= 2.0:
 					return true
 	return false
 
@@ -82,9 +84,9 @@ func _check_all(t: TestRunner, named: String, size: Vector2i, laid: Callable) ->
 	var wrong: Array[String] = []
 	for number in NUMBERS:
 		var park: ParkLayout = laid.call(number)
-		var why := faults(park, grid.rect_of(_ground(size)), grid.rect_of(park.sand()))
-		if not _ground(size).grow(-1).encloses(park.sand()):
-			why.append("the sand lies on the park's edge")
+		var why := faults(park, grid.rect_of(_ground(size)), grid.rect_of(park.playground()))
+		if not _ground(size).grow(-1).encloses(park.playground()):
+			why.append("the playground lies on the park's edge")
 		if not why.is_empty():
 			wrong.append("%d: %s" % [number, why])
 	t.check(wrong.is_empty(), "%s of %s tiles is laid out for every number (not %s)" % [named, size, wrong.slice(0, 4)])
@@ -97,8 +99,8 @@ func _test_every_open_park_is_laid_out(t: TestRunner) -> void:
 		for number in NUMBERS:
 			var park := _park(size, number)
 			sides[park.paths().runs().size()] = true
-			places[park.sand()] = true
-			t.check(_park(size, number).sand() == park.sand() and _park(size, number).paths().meets() == park.paths().meets(),
+			places[park.playground()] = true
+			t.check(_park(size, number).playground() == park.playground() and _park(size, number).paths().meets() == park.paths().meets(),
 					"the same number lays the same park")
 		t.check(sides.keys() == ([3] if maxi(size.x, size.y) <= 12 else [4]),
 				"a park of %s tiles has a way in on each side, one of one block leaves a side out (%s)" % [size, sides.keys()])
@@ -128,13 +130,15 @@ func _test_the_paths_come_out_where_the_ways_in_are(t: TestRunner) -> void:
 			missed += absi(paths.runs().size() - ways_in.size())
 		t.check(missed == 0, "a path comes out at each of the %d ways in and nowhere else (%d miss)" % [ways_in.size(), missed])
 
-func _test_a_larger_playground_lies_beside_a_path_too(t: TestRunner) -> void:
-	var size := Vector2i(27, 26)
-	var none: Array[ParkLayout.Entrance] = []
-	var larger := Vector2i(7, 4)
-	_check_all(t, "a park with a larger playground", size, func(number: int) -> ParkLayout:
-			return _park(size, number, none, ParkLayout.Style.SWINGING, larger))
-	t.check(_park(size, 1, none, ParkLayout.Style.SWINGING, larger).sand().size == larger, "and its sand is as large as asked")
+## Every piece has its place where the park is wide enough for that and all its paths, on every number, and the swings alone
+## elsewhere.
+func _test_a_park_two_blocks_wide_has_the_large_playground(t: TestRunner) -> void:
+	for size in SIZES:
+		var found := {}
+		for number in NUMBERS:
+			found[_park(size, number).playground().size] = true
+		t.check(found.keys() == [ParkLayout.LARGE if size.x > 20 and size.y >= 12 else ParkLayout.SMALL],
+				"a park of %s tiles has the playground it has room for (%s)" % [size, found.keys()])
 
 ## Where an authored scene's playground lies in a park of one block, and of four.
 func _test_a_playground_that_lies_there_stays_and_a_path_runs_along_it(t: TestRunner) -> void:
@@ -144,9 +148,9 @@ func _test_a_playground_that_lies_there_stays_and_a_path_runs_along_it(t: TestRu
 		var size: Vector2i = given[0]
 		var there: Rect2i = given[1]
 		there.position += FIRST
-		var park := _park(size, 7, none, ParkLayout.Style.SWINGING, ParkLayout.SAND, there)
+		var park := _park(size, 7, none, ParkLayout.Style.SWINGING, there)
 		var grid := TileGrid.even()
-		t.check(park.sand() == there, "the playground at %s stays" % there)
+		t.check(park.playground() == there, "the playground at %s stays" % there)
 		var why := faults(park, grid.rect_of(_ground(size)), grid.rect_of(there))
 		t.check(why.is_empty(), "and a path runs along it (%s)" % [why])
 
@@ -162,7 +166,7 @@ func _test_straight_paths_have_no_curve(t: TestRunner) -> void:
 	t.check(int(curves[ParkLayout.Style.STRAIGHT]) == 0 and int(curves[ParkLayout.Style.SWINGING]) > 0,
 			"straight paths have no curve and swinging ones do (%s)" % [curves])
 
-## A bench's front is at gravel or sand and none of its foot is on it, whichever way it faces, and there are places for each way.
+## A bench's front is at gravel or the playground and none of its foot is on it, whichever way it faces, and there are places for each way.
 func _test_a_bench_stands_before_a_path_and_not_on_it(t: TestRunner) -> void:
 	for size in SIZES:
 		var ways := {}
@@ -180,13 +184,13 @@ func _test_a_bench_stands_before_a_path_and_not_on_it(t: TestRunner) -> void:
 				on_it += int(not park.is_clear(foot))
 				away += int(park.is_clear(Rect2(foot.position + ParkSeat.FACES[spot.way()] * 10.0, foot.size)))
 		t.check(without == 0 and on_it == 0 and away == 0,
-				"every park of %s has places for benches, off gravel and sand and with one of them right before it (%d, %d, %d)"
+				"every park of %s has places for benches, off gravel and playground and with one of them right before it (%d, %d, %d)"
 				% [size, without, on_it, away])
 		t.check(ways.size() == ParkSeat.FACES.size(), "facing every way (%s)" % [ways.keys()])
 
-## **What stands in a park's middle changes no tile of a city**, so a run that is saved goes on in the same one: the sand and the
+## **What stands in a park's middle changes no tile of a city**, so a run that is saved goes on in the same one: the playground and the
 ## paths lie where they lay with nothing there. And a bench at the open place leaves her way to the foot of what stands there.
-func _test_a_middle_moves_no_path_and_no_sand(t: TestRunner) -> void:
+func _test_a_middle_moves_no_path_and_no_playground(t: TestRunner) -> void:
 	var none: Array[ParkLayout.Entrance] = []
 	var moved := 0
 	var tight := 0
@@ -194,10 +198,10 @@ func _test_a_middle_moves_no_path_and_no_sand(t: TestRunner) -> void:
 		for middle: StringName in [&"fountain", &"statue", &"round_bed"]:
 			for number in NUMBERS:
 				var bare := _park(size, number)
-				var park := _park(size, number, none, ParkLayout.Style.SWINGING, ParkLayout.SAND, Rect2i(), middle)
+				var park := _park(size, number, none, ParkLayout.Style.SWINGING, Rect2i(), middle)
 				var runs := func(of: ParkLayout) -> Array: return of.paths().runs().map(
 						func(way: ParkPaths.Way) -> PackedVector2Array: return way.points())
-				moved += int(park.sand() != bare.sand() or park.paths().meets() != bare.paths().meets() or runs.call(park) != runs.call(bare)
+				moved += int(park.playground() != bare.playground() or park.paths().meets() != bare.paths().meets() or runs.call(park) != runs.call(bare)
 						or park.paths().place() != bare.paths().place())
 				t.check(park.middle() == middle, "a park with an open place has its %s" % middle)
 				var foot: Rect2 = ParkThings.FEET[middle]
@@ -210,12 +214,12 @@ func _test_a_middle_moves_no_path_and_no_sand(t: TestRunner) -> void:
 					# Straight before it, where nothing but the room between them keeps the two apart.
 					if spot.is_by_the_place() and off.dot(face) > 0.0 and absf(off.dot(Vector2.ONE - face.abs())) < 24.0:
 						tight += int(foot.grow(ParkLayout.HER_WAY).intersects(bench))
-	t.check(moved == 0, "nothing in the middle moves a path or the sand (%d did)" % moved)
+	t.check(moved == 0, "nothing in the middle moves a path or the playground (%d did)" % moved)
 	t.check(tight == 0, "she passes between the middle and a bench before it (%d too near)" % tight)
 
 func _test_ground_with_no_room_has_no_paths(t: TestRunner) -> void:
 	for size: Vector2i in [Vector2i(3, 3), Vector2i(30, 3), Vector2i(5, 5)]:
 		var park := _park(size, 3)
 		t.check(park.paths().place() == &"" and park.paths().runs().is_empty(), "a lawn of %s tiles has no paths" % size)
-		t.check(park.sand().has_area() == _ground(size).grow(-1).encloses(Rect2i(FIRST + Vector2i.ONE, ParkLayout.SAND)),
+		t.check(park.playground().has_area() == _ground(size).grow(-1).encloses(Rect2i(FIRST + Vector2i.ONE, ParkLayout.SMALL)),
 				"and a playground where one fits")

@@ -21,7 +21,7 @@ func _walker(t: TestRunner, atlas: AtlasLibrary, kind: ParkPeople.Pose, who: Str
 func _test_each_casts_the_long_shadow_of_who_they_are(t: TestRunner) -> void:
 	for kind: ParkPeople.Pose in ParkPeople.Pose.values():
 		var atlas := RecordingAtlas.new()
-		var is_a_child := kind == ParkPeople.Pose.CHILD
+		var is_a_child := kind in [ParkPeople.Pose.CHILD, ParkPeople.Pose.CHILD_ON_FOOT]
 		var who := ParkPersonLook.CHILDREN[0] if is_a_child else ParkPersonLook.GROWN_UPS[0]
 		var walker := _walker(t, atlas, kind, who)
 		await t.get_tree().process_frame

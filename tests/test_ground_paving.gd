@@ -42,6 +42,7 @@ func run(t: TestRunner) -> void:
 	_test_every_curve_of_a_path_has_its_pictures(t)
 	_test_a_way_keeps_its_stones_where_it_comes_out(t)
 	_test_a_parks_paths_are_whole_from_its_sides_to_the_round_place(t)
+	_test_a_playground_has_concrete_all_round(t)
 
 func _lattices() -> Array[StreetLattice]:
 	return [Lattices.game(), Lattices.nine_up_eight_across(8, 2),
@@ -275,7 +276,7 @@ func _lay_a_park(map: CityMap, block: Vector2i) -> void:
 	var layout := BlockLayout.new()
 	layout.carve_open_ground(tiles)
 	map.carve_block(block, layout)
-	layout.carve_playground(map.park_layout(block).sand())
+	layout.carve_playground(map.park_layout(block).playground())
 	map.fill_rect(layout.playground_rect(), GameEnums.TileType.PLAYGROUND)
 	map.plan_block(block, BlockPlan.of(GameEnums.BlockPurpose.PARK))
 
@@ -301,3 +302,22 @@ func _test_a_parks_paths_are_whole_from_its_sides_to_the_round_place(t: TestRunn
 		t.check(bare == 0, "a way is gravel from end to end (%d places bare)" % bare)
 	t.check(region.parts_of("mouth_").size() >= paths.runs().size(), "and has its setts where it comes out")
 	region.free()
+
+## A playground's floor begins at its own corner, with a band of concrete along every side, whatever its
+## tiles measure and whichever of the two floors it has.
+func _test_a_playground_has_concrete_all_round(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var map := _streets(lattice)
+		var block := Vector2i(2, 2)
+		_lay_a_park(map, block)
+		var tiles := map.layout_of(block).playground_rect()
+		var ground := map.tile_rect_to_world(tiles)
+		var region := _laid(map, tiles)
+		for side: String in ["n", "s", "w", "e"]:
+			var band := _round(region.parts_of("play_edge_" + side))
+			var long := band.size.x if side in ["n", "s"] else band.size.y
+			t.check(ground.encloses(band) and is_equal_approx(long, ground.size.x if side in ["n", "s"] else ground.size.y),
+					"the concrete runs the whole %s side (%s of %s)" % [side, band, ground])
+		t.check(GroundPaving.new(map).floor_from(tiles.position, GroundTiles.play_floor_of(map, block)) == ground.position,
+				"its floor begins at its corner")
+		region.free()
