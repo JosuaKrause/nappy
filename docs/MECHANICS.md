@@ -1031,10 +1031,18 @@ with her still inside. **Then she walks out of it with the stroller**, seen from
 walking pace, and is never put down before it at once (inbox #2742 in amber-marten: "no getting out of the home is
 the point"). She waits behind the wall (`DoorStepOut.wait_behind()`); as long as her feet are inside, she is drawn over the house but only where the
 doorway shows her (`Stroller.come_from_behind()`, `assets/shaders/doorway.gdshader`), dark in the hall and lit by the time she is
-through. Once she is past the wall's foot the door is shut in the very next picture (`swing_shut()`): a door somebody comes out of
-shuts as soon as they are out (inbox #2673). **The view rests on the spot play begins on from before the door opens
+through. **The door shuts in the first picture in which nothing of her or the stroller is drawn over the doorway any more**
+(`Stroller.draws_over()` asked of `City.HomeDoor.doorway()`): a door somebody comes out of shuts as soon as they are out
+(inbox #2673), and out is what one sees, since she is drawn upright and her feet pass the door's sill well before her head
+does. Where play begins on the sidewalk (days 1 and 2) that is on her way out; where it begins just below the door (day 3
+on) she is still drawn over the doorway there, so **the door stands open behind her into play** and shuts as she steps off
+it, staying open while she stands before it or walks back up to it. A walk cut short by a press is held to the same. An
+open door is only a picture: coming home is decided by where she stands, nothing reads the door's state, and every dawn, a
+loaded save's included, puts it shut. **The view rests on the spot play begins on from before the door opens
 until she takes a step of her own**, so nothing in the picture moves but her. When she stands there the day
-begins and she is the player's. **The meters, the clock and the pause button come in after that**, `SoftArrival.WAITS` (0.35 s)
+begins and she is the player's. **A finger or a mouse button that goes down while her door holds the start and is still down
+when control begins walks her at once**, where it then is, without being lifted (`TouchControls.walk_with_the_held_finger()`);
+the press that dismissed a screen before the door, and the one that cut the shot short into play, walk nobody. **The meters, the clock and the pause button come in after that**, `SoftArrival.WAITS` (0.35 s)
 later and over `SoftArrival.COMES_IN` (0.6 s). No door sound plays.
 The sequence is one class (`DoorOpening`, `src/day/door_opening.gd`), held once: day 1's opening shot
 ends in it (below) and `Main._open_her_door_for_the_day()` runs it at every other start at her door: the
@@ -1050,13 +1058,13 @@ nothing, and a window losing focus opens its pause when the day begins. There is
 about a second and a half. **On days 1 and 2 she walks on down to the sidewalk and turns to the way the route goes**
 (below); from day 3 on play begins right below the door, she facing south. **A sealed door (day 11 on) opens too**, in its own picture
 (`City.SEALED_OPEN_DOOR_TEXTURE`: the open door with the notice and its red stamp on the leaf and the seal strips torn) and shuts back to the sealed
-one. A save of a continued day is written as she steps out, when the day is engaged.
+one, by the same rule. A save of a continued day is written as she steps out, when the day is engaged.
 
 ### The opening shot
 
 A day 1's first attempt (`DaySpec.opens_on_a_shot()`: day 1 alone) does not start on her. When the title is dismissed (or, for a resumed day
 1, when its brief is continued) the view cuts to the tutorial park (a new game's press under the morning fade below), rests there, follows the
-tutorial route back at one pace to her door, her door opens, she walks out of it and it shuts behind her, and once she stands on the sidewalk the view goes to her own
+tutorial route back at one pace to her door, her door opens, she walks out of it, it shuts once she is clear of it, and once she stands on the sidewalk the view goes to her own
 camera and play begins (`OpeningShot`, `src/day/opening_shot.gd`; the route's line,
 the park's centre and the junctions the route passes back to the one it leaves the doorstep's street
 at, is `OpeningShot.line_for()`, and `OpeningShot.begin()` ends it on her own camera's view). **Every leg of it runs
@@ -1064,7 +1072,9 @@ along a street or straight across to one, never diagonally** (inbox #2579 in plu
 the street beside it, along that to the junction on the park's near corner where the route ends, home by the lesson
 streets, along her own street until it is level with her door, then straight up or down to the door. Its corners at the junctions are
 quarter circles of `CORNER_RADIUS` (120 px), so the view turns and does not jerk; the last one, from her street to her
-door, is square, along and then up. A tap or a key cuts to her door, which she comes out of; a second one starts play at once. It is part of day 1, with
+door, is square, along and then up. A tap or a key cuts to her door, which she comes out of; a second one starts play at once
+(one tap is one press: the mouse click a phone sends beside a touch is not a second, and of a mouse's buttons only the left
+one presses). It is part of day 1, with
 no flag (inbox #2588 in tiny-pelican; inbox #2601 in misty-hare): `OpeningShot`, its crowd focus
 `CameraFocus` and `Main._play_the_opening_shot()`; the door's sequence is every day's, and the shot
 ends in it.

@@ -12,6 +12,15 @@ extends RefCounted
 const MapCache := preload("res://tests/city_map_cache.gd")
 const FakeDoorOpening := preload("res://tests/fake_door_opening.gd")
 
+## Counts the clicks of the emulated device, the ones the engine sends for a touch.
+class EmulatedClicks extends Node:
+	var count := 0
+
+	func _input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.is_pressed() \
+				and event.device == InputEvent.DEVICE_ID_EMULATION:
+			count += 1
+
 func run(t: TestRunner) -> void:
 	_test_the_line_runs_from_the_park_back_along_the_route(t)
 	_test_the_camera_turns_at_a_junction_and_squares_the_corner_to_her_door(t)
@@ -21,6 +30,7 @@ func run(t: TestRunner) -> void:
 	_test_the_rest_is_counted_from_the_whole_picture_and_a_longer_way_takes_longer(t)
 	await _test_the_last_frame_is_hers_where_her_camera_is_held_by_its_limits(t)
 	await _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t)
+	await _test_one_tap_on_a_phone_is_one_press(t)
 	await _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t)
 	_test_a_car_suits_the_pan_when_it_comes_into_view_and_never_drives_at_the_picture(t)
 
@@ -410,6 +420,50 @@ func _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t: TestRunner)
 	await t.get_tree().process_frame
 	t.check(t.get_viewport().get_camera_2d() == hers and hers.get_screen_center_position() == her_view,
 			"and her camera has the view back, as it stood")
+	shot.free()
+	door.free()
+	hers.free()
+
+## **One tap on a phone is one press**: the engine sends a mouse click of its own beside the touch
+## (`Input.parse_input_event()`, the way a phone's arrives), which is no second press, so the tap cuts to her door
+## and she still comes out of it. A mouse's own left button presses; a notch of its wheel does not.
+func _test_one_tap_on_a_phone_is_one_press(t: TestRunner) -> void:
+	var hers := _her_camera(t, Vector2(900.0, 900.0))
+	var shot := _shot(t)
+	var door := _door(t)
+	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(600.0, 0.0)]
+	var ended: Array[bool] = []
+	shot.finished.connect(func() -> void: ended.append(true))
+	shot.begin(hers, line, door)
+	for _tick in _ticks(_arrives(shot) * 0.6):
+		await t.get_tree().physics_frame
+	var notch := InputEventMouseButton.new()
+	notch.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	notch.pressed = true
+	t.get_viewport().push_input(notch)
+	t.check(door.times_begun() == 0 and ended.is_empty(), "a notch of the wheel is no press")
+	var probe := EmulatedClicks.new()
+	t.add_child(probe)
+	var tap := InputEventScreenTouch.new()
+	tap.pressed = true
+	tap.position = Vector2(200.0, 200.0)
+	Input.parse_input_event(tap)
+	Input.flush_buffered_events()
+	await t.get_tree().process_frame
+	t.check(probe.count == 1, "the engine sends a click of its own beside the touch, or this checks nothing (%d)"
+			% probe.count)
+	t.check(door.times_begun() == 1 and door.is_holding() and ended.is_empty() and shot.is_running(),
+			"one tap cuts to her door and does not start play")
+	var lift := InputEventScreenTouch.new()
+	lift.position = tap.position
+	Input.parse_input_event(lift)
+	Input.flush_buffered_events()
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	t.get_viewport().push_input(click)
+	t.check(ended == [true] and not shot.is_running(), "a mouse's own left button is a press")
+	probe.free()
 	shot.free()
 	door.free()
 	hers.free()

@@ -508,6 +508,9 @@ func stand_aside() -> void:
 ## The opening in a house's wall she is coming out through, in world px, down to the wall's foot; empty when
 ## she is coming out of none.
 var _doorway := Rect2()
+## Where the engine draws her from, towards where she is, between two ticks: her place as the last tick began, or
+## where she was last put outright.
+var _drawn_from := Vector2.ZERO
 ## How dark she is drawn deep inside the house, and at the wall's foot no more.
 const INDOORS := Color(0.3, 0.3, 0.38)
 const _DOORWAY_SHADER := preload("res://assets/shaders/doorway.gdshader")
@@ -559,7 +562,28 @@ func step_back_in() -> void:
 	_camera.process_mode = Node.PROCESS_MODE_INHERIT
 	_tick_place.process_mode = Node.PROCESS_MODE_INHERIT
 
+## **Whether anything of her, or of the pram, is drawn over `area`** (world px) in this picture: the part of each
+## picture the atlas holds (what has anything on it and the pixel the bake keeps round that,
+## `AtlasLibrary.region()`), where the engine draws her between two ticks. What her street door waits on before it
+## shuts (`DoorOpening`).
+func draws_over(area: Rect2) -> bool:
+	var drawn := pose(clampf(_pace(), 0.0, 1.6))
+	var at := _drawn_from.lerp(global_position, DrawnStep.into_the_tick(self))
+	if _inked(drawn.parent_texture(), at + drawn.parent_foot, drawn.mirrored).intersects(area):
+		return true
+	return not _carrying and _inked(drawn.pram_texture(), at + drawn.pram_foot, false).intersects(area)
+
+## Where the page's part of a picture standing on `foot` lands: the picture's empty rows and columns, the region's
+## margin (`AtlasLibrary.region()`), left out.
+static func _inked(texture: AtlasTexture, foot: Vector2, mirrored: bool) -> Rect2:
+	var canvas := Sprites.standing_rect(foot, texture.get_size())
+	var inked := Rect2(canvas.position + texture.margin.position, texture.region.size)
+	if mirrored:
+		inked.position.x = 2.0 * foot.x - inked.end.x
+	return inked
+
 func _physics_process(delta: float) -> void:
+	_drawn_from = global_position
 	var input_dir := input_she_moves_by()
 	if _detained_for > 0.0:
 		_detained_for = maxf(0.0, _detained_for - delta)
@@ -792,6 +816,7 @@ func press_for(heading: Vector2) -> Vector2:
 ## mechanism exists to prevent, but not gone. `reset_at()` calls this the same way, after its own
 ## `visible = true`, for a day boundary that lands mid-hold.
 func _reset_interpolation_if_shown() -> void:
+	_drawn_from = global_position
 	if is_visible_in_tree():
 		reset_physics_interpolation()
 
@@ -1391,11 +1416,11 @@ class Pose extends RefCounted:
 
 	## The region she is drawn in; the run's own parent page is acquired for the whole run in
 	## `_enter_tree()`, so this is always the baked region and never the raw source.
-	func parent_texture() -> Texture2D:
+	func parent_texture() -> AtlasTexture:
 		return atlas.region(StringName(parent_source))
 
 	## The region of the pram, off the page the two parents share.
-	func pram_texture() -> Texture2D:
+	func pram_texture() -> AtlasTexture:
 		return atlas.region(StringName(pram_source))
 
 ## The authored carrying view this frame draws, as the path it is baked under.

@@ -21,7 +21,8 @@ extends Node
 ## away), and the walk is given back whatever the day does (`cancel()`). Flow layer: it steers one
 ## `Stroller` and knows nothing of who starts it or why.
 
-## Her feet are past the foot of the wall her door is in: she is outside, and the door can shut.
+## Her feet are past the foot of the wall her door is in: she is outside. She is still drawn over the doorway
+## then, so the door waits for her picture to be clear of it (`DoorOpening`).
 signal came_through
 
 ## She stands where play begins, facing the way she is to go, and is given back.

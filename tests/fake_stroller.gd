@@ -75,6 +75,23 @@ func led_speed() -> float:
 func releases() -> int:
 	return _fake_releases
 
+## Whether she is said to be drawn over whatever area is asked about, and the area last asked about.
+var _fake_drawn_over := false
+var _fake_asked_about := Rect2()
+
+## Says from now on whether she is drawn over an area she is asked about.
+func say_drawn_over(over: bool) -> void:
+	_fake_drawn_over = over
+
+## The area she was last asked about, empty before.
+func asked_about() -> Rect2:
+	return _fake_asked_about
+
+## Overrides Stroller.draws_over.
+func draws_over(area: Rect2) -> bool:
+	_fake_asked_about = area
+	return _fake_drawn_over
+
 ## Overrides Stroller.use_a_steady_camera.
 ## She has no camera here, so there is nothing to ease.
 func use_a_steady_camera(_steady: bool) -> void:

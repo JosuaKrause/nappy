@@ -8,22 +8,27 @@ extends Node
 ## - the door opens (`City.HomeDoor.swing_open()`) and stands open for `OPEN_SECONDS` with her not yet
 ##   to be seen;
 ## - she comes out of the house through it by herself (`DoorStepOut`) *(the player: "no getting out of the
-##   home is the point")*, and once she is outside, **in the very next picture it is shut** (`swing_shut()`);
+##   home is the point")*;
+## - **it shuts in the first picture in which nothing of her or of the pram is drawn over the doorway**
+##   (`Stroller.draws_over()`, `City.HomeDoor.doorway()`), once she is through the wall *(the player: "in the clip
+##   where she walks out the door the door closes too early")*: she is drawn upright, so her feet are past the
+##   door's sill a while before the rest of her is;
 ## - she stands where play begins (`stepped_out`): the day begins and she is the player's.
 ##
-## **A picture is a process frame**, the one thing that is drawn once: the door shuts on the first one
-## after the one she came through in, at any tick rate and frame rate, whether she did on a
-## physics tick or between two. A tick count would not hold it, since a slow frame covers several ticks
-## and a fast screen draws several pictures in one. She is south of the door then and is drawn over it,
-## so it shuts behind her and never across her.
+## **The one rule holds whether that picture comes on the walk out or after she is the player's.** Where play begins
+## on the sidewalk, on a day that walks a tutorial route, she is clear of the door on the way there. Where it begins
+## just below the door, she is still drawn over the doorway as she stands there, and the door stands open behind her,
+## as a door does, until she steps off it; while she stays before it, or walks back up to the wall, it stays open. A
+## walk cut short (`step_out_now()`) is held to the same. An open door is a picture and nothing else: coming home is
+## decided by where she stands, and every dawn, a loaded save's included, puts the door shut (`City.start_day()`).
 ##
 ## **The one place the start of a day at her door is held.** Day 1's opening shot ends in it
 ## (`OpeningShot`, which holds its camera still until she has stepped out) and every other day that
 ## starts at her door is opened through it (`Main._open_her_door_for_the_day()`), so the door is the same
 ## movement on every day. A sealed door (`City.SEALED_DOOR_TEXTURE`) opens and shuts too, in its own
-## pictures. Flow layer: it swings one door and sets off one walk it is handed, and knows nothing of who runs it or what
-## stands behind the beat; it runs on its own clock, so whoever runs it keeps it processing while the
-## tree is paused, or a pause that opens as she steps out would hold the door open.
+## pictures. Flow layer: it swings one door, sets off one walk it is handed and asks her where she is drawn, and
+## knows nothing of who runs it or what stands behind the beat; it runs on its own clock, so whoever runs it keeps it
+## processing while the tree is paused, or a pause that opens as she steps out would hold the door open.
 
 ## She has walked out and stands where play begins: the day begins.
 signal stepped_out
@@ -32,18 +37,21 @@ signal stepped_out
 ## open door to be seen as open, short enough to read as one movement with her coming out.
 const OPEN_SECONDS := 0.5
 
+## Where in a frame's processing the doorway is looked at: after whatever moves her or changes her picture in it.
+const AFTER_HER_PICTURE := 100
+
 ## Where the sequence is: not running, the door open with her still inside, or her on her way out.
 enum Stage { OVER, OPEN, COMES_OUT }
 
 var _door: City.HomeDoor = null
 var _walk: DoorStepOut = null
+var _her: Stroller = null
 var _stage := Stage.OVER
 ## Seconds left of the open beat.
 var _left := 0.0
-## The process frame she came through in, whose picture is the last with the door open.
-var _out_in := 0
 
 func _ready() -> void:
+	process_priority = AFTER_HER_PICTURE
 	set_physics_process(false)
 	set_process(false)
 
@@ -55,8 +63,12 @@ func use_the_door(door: City.HomeDoor) -> void:
 ## the sequence begins.
 func use_the_walk(walk: DoorStepOut) -> void:
 	_walk = walk
-	_walk.came_through.connect(_shut_with_the_next_picture)
+	_walk.came_through.connect(_watch_the_doorway)
 	_walk.walked_out.connect(_on_walked_out)
+
+## Hands over her, whose picture the door waits to be clear of.
+func use_her(her: Stroller) -> void:
+	_her = her
 
 ## Opens the door and starts the open beat. Said again while the sequence runs, it starts the open
 ## beat over.
@@ -67,7 +79,7 @@ func begin() -> void:
 	set_physics_process(true)
 	set_process(false)
 
-## Ends the sequence now: she stands where play begins, and the door shuts, as at its own end.
+## Ends the walk now: she stands where play begins, and the door shuts once nothing of her is drawn over it.
 ## Nothing when it does not run.
 func step_out_now() -> void:
 	if is_holding():
@@ -100,15 +112,14 @@ func _physics_process(delta: float) -> void:
 		_stage = Stage.COMES_OUT
 		_walk.set_off()
 
-## `Engine.get_process_frames()` is the same
-## from the tick or the press she came through on to the drawing of that frame, so nothing later in the
-## same frame shuts the door early.
-func _shut_with_the_next_picture() -> void:
-	_out_in = Engine.get_process_frames()
+## She is through the wall: the door shuts once she is drawn clear of it, from this frame's picture on.
+func _watch_the_doorway() -> void:
 	set_process(true)
 
 func _process(_delta: float) -> void:
-	if Engine.get_process_frames() > _out_in:
+	if not is_instance_valid(_her):
+		set_process(false)
+	elif not _her.draws_over(_door.doorway()):
 		set_process(false)
 		_door.swing_shut()
 

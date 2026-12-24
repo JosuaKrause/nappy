@@ -13,11 +13,17 @@ The player, of day 1: "there is a freeze / jump after the camera stops in the be
 | its largest leap between two frames, px | 19 to 24 | 0 |
 
 **Built.**
-- `DoorStepOut` brings her out of the house: she waits behind the wall, walks through the open doorway, which alone shows her (`assets/shaders/doorway.gdshader`), down to where play begins, and is given back there. `DoorOpening` runs it on every day; the door shuts in the picture after she is through.
+- `DoorStepOut` brings her out of the house: she waits behind the wall, walks through the open doorway, which alone shows her (`assets/shaders/doorway.gdshader`), down to where play begins, and is given back there. `DoorOpening` runs it on every day.
 - Her view rests on the spot play begins on, from before the door opens until her own first step. Day 1's shot therefore ends 66 px further down, her door in the upper half of the picture.
 - A step the game leads her brings no look-ahead.
 - `SoftArrival` holds the HUD, the pause button and the readout at a hundredth of their strength from the title on, drawn and rendered, and brings them in after play has begun.
 - The way back to the route is swept while she waits inside (13 ms of play's first tick before).
+
+**The door shuts when nothing of her is drawn over it** (inbox #2752, of the clip: "in the clip where she walks out the door the door closes too early"). Shut in the picture after her feet passed the wall's foot, it appeared behind her upright body as if she had come through it. It now shuts in the first picture in which neither her picture nor the pram's covers any of the doorway, asked of her pictures' own extents in the atlas and of the door, with no second timer. Where play begins on the sidewalk that is during the walk; from day 3 on she comes to rest 16 px below the sill, still drawn over the doorway, so the door stands open into play and shuts as she steps off it (the orchestrator's pick). Rejected for those days: moving the spot play begins on 28 px further down (control a third of a second later, and the spot the day is planned from moves), and shutting it as she comes to rest (the same fault, on most days of a run). Nothing reads the door's state, and every dawn puts it shut.
+
+**A finger held from the door walks her as control begins** (a finding of the review: the controls refuse a press on a paused tree, which the door's time is, about two and a half seconds on day 2). Only presses that began during that time and are still down are taken, and not the one that cut the shot short into play.
+
+**One tap is one press.** A phone sends an emulated mouse click beside every touch, so a tap on the way back cut to her door and started play at once, skipping her walk out. The shot takes no click of the emulated device, and of a mouse's buttons the left one alone.
 
 **Picks open to the player's overturn.**
 - The shot rests on the sidewalk below her door and not on the door's foot. The alternative keeps the old rest and has the camera travel those 66 px once she is out.

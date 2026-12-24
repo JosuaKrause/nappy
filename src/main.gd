@@ -1758,6 +1758,7 @@ func _engage_the_day() -> void:
 	# unpaused: a press that ends the opening shot can land after the controls' own step has run.
 	if _touch_controls:
 		_touch_controls.match_the_pause()
+		_touch_controls.walk_with_the_held_finger()
 	if _flow.spec().title() != "":
 		_hud.say_once(_flow.spec().title())
 	if _flow.spec().is_saved_as_under_way():
@@ -1766,7 +1767,8 @@ func _engage_the_day() -> void:
 		_save_now(false, true)
 
 ## The day has not begun: the HUD, the pause button and the readout stand transparent until it does
-## (`SoftArrival`), drawn all the same, so that the day's first frame draws no text for the first time; the
+## (`SoftArrival`). The HUD and the readout are drawn all the same, so that the day's first frame draws no text for
+## the first time (the pause button is hidden while the tree is paused and is first drawn as play begins); the
 ## badges at the screen's edge are off.
 func _hold_the_hud_back() -> void:
 	_hud.visible = true
@@ -1776,7 +1778,8 @@ func _hold_the_hud_back() -> void:
 ## **Her door opens as a day that starts at it begins, and she steps out of it** (`DoorOpening`;
 ## inbox #2153 in misty-llama: "no, the door opening should happen every day."): she waits inside
 ## with the view on the spot play begins on, the game waits, the door opens and stands open for
-## `DoorOpening.OPEN_SECONDS`, she walks out of it and it shuts behind her, and once she is there the day begins
+## `DoorOpening.OPEN_SECONDS`, she walks out of it, it shuts once nothing of her is drawn over it, and once she is where
+## play begins the day begins
 ## (`_on_she_steps_out_of_her_door()`). Day 1's opening shot ends in the
 ## same sequence (`OpeningShot`), so this is every other start at her door: the next day after a
 ## day's end, a resumed day's brief continued, a checkpoint carried on. **True when it took the start**,
@@ -1811,6 +1814,7 @@ func _the_door_opening() -> DoorOpening:
 		add_child(_door_opening)
 		_door_opening.use_the_door(_city.home_door())
 		_door_opening.use_the_walk(_step_out)
+		_door_opening.use_her(_player)
 		_door_opening.process_mode = Node.PROCESS_MODE_ALWAYS
 	return _door_opening
 
@@ -1829,6 +1833,8 @@ func _have_her_wait_inside() -> void:
 		to.y = map.doorstep_world_position().y
 		facing = route.facing_from(map.doorstep_world_position())
 	_the_door_opening()
+	if _touch_controls:
+		_touch_controls.wait_at_her_door()
 	_player.stand_aside()
 	_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	_baby.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -3067,7 +3073,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _loss_hold and _loss_hold.is_running():
 		get_viewport().set_input_as_handled()
 		return
-	# Nor over the beat her door holds the start of a day for, which is half a second: Esc is taken.
+	# Nor over the time her door holds the start of a day for, its open beat and her walk out: Esc is taken.
 	if _door_opening and _door_opening.is_holding():
 		get_viewport().set_input_as_handled()
 		return

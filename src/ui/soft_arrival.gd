@@ -8,7 +8,9 @@ extends Node
 ## **Until then they stand in the picture unseen** (`hold_back()`), shown to the engine and too transparent for
 ## the eye (`UNSEEN`): a text rasterizes its glyphs in its first draw and the renderer takes them up when it is
 ## first rendered, so a HUD hidden until the day began cost that day's first frame the first draw of every
-## line on it. Behind the title, a brief or the shot the same draws cost a frame nobody sees move.
+## line on it. Behind the title, a brief or the shot the same draws cost a frame nobody sees move. The pause
+## button is the exception: the controls hide it while the tree is paused (`TouchControls.match_the_pause()`),
+## so it is first drawn as play begins, unseen until it comes in with the others.
 ##
 ## A start that held nothing back (a rig's, an authored scene's) has them there at once: `come_in()` then
 ## does nothing. No danger's mark is among them: a badge at the screen's edge shows when its danger does.
@@ -40,7 +42,7 @@ func _ready() -> void:
 func use(item: CanvasItem) -> void:
 	_items.append(item)
 
-## Takes them all out of sight, drawn all the same, until `come_in()`.
+## Takes them all out of sight, too transparent for the eye and not hidden, until `come_in()`.
 func hold_back() -> void:
 	set_process(false)
 	_elapsed = 0.0

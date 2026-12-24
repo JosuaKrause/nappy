@@ -290,19 +290,27 @@ func _point_at(distance: float) -> Vector2:
 	return _line[_line.size() - 1]
 
 ## A tap or a key skips: on the way back, to her door, which opens; there, to play, the view handed
-## back at once. The press is not passed on to what is under it. The press
+## back at once. The press is not passed on to what is under it. **One tap is one press**: a phone sends a mouse
+## click of its own beside every touch (the emulated device, `InputEvent.DEVICE_ID_EMULATION`), which is no
+## second press, and of a mouse's buttons only the left one presses, not a notch of its wheel. The press
 ## that dismissed the title is not its skip: the title starts the run two frames after the press and
 ## a key's own press is held (an echo) or handled by then.
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_running() or event.is_echo() or not event.is_pressed():
 		return
-	if event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch \
-			or event is InputEventJoypadButton:
+	if event is InputEventKey or event is InputEventScreenTouch or event is InputEventJoypadButton \
+			or _is_a_click_of_the_mouses_own(event):
 		get_viewport().set_input_as_handled()
 		if _stage == Stage.TRAVEL:
 			_cut_to_her_door()
 		else:
 			_door_opening.step_out_now()
+
+## Whether `event` is a mouse's left button and no touch's stand-in for one.
+static func _is_a_click_of_the_mouses_own(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	return click != null and click.button_index == MOUSE_BUTTON_LEFT \
+			and click.device != InputEvent.DEVICE_ID_EMULATION
 
 ## The view is on her door now, wherever on the way it was, and the door opens.
 func _cut_to_her_door() -> void:
