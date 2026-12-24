@@ -6,8 +6,7 @@ model for it" (inbox #2736 in amber-marten). They are in the game (`BarrierKit`)
 **Claim.** One kit of what the police and the army put across a street, at 25 pixels a meter, the scale of the people and the vehicles. Each
 thing stands on the ground the game's own body covers, so nothing it blocks has to change.
 **Limits.** The pictures named `in-the-game-*` are the running game's, on its own streets: `in_the_game.gd` takes the drawn street trees,
-the sacks and the litter off, and the crowd but for the cars at the boom. Those the table names as laid in show the models before they were in
-the game, and with each roadblock's signs where they stood then.
+the sacks and the litter off, and the crowd but for the clips with a car.
 
 ## The roadblocks
 
@@ -76,27 +75,28 @@ a page of 929 by 1090, 4.0 MB in memory, held for the whole run; with the police
 
 ## The pictures
 
+All from the running game, days 8, 9, 13 and 14 of seed 4242, as large as on the screen; the clips have 50 ms a picture.
+
 | Picture | What it shows |
 |---|---|
-| `police-roadblock-*`, `army-roadblock-*`, `checkpoint-booths-and-boom-*` with `street-up` or `street-across` | Her before it, as large as on the screen |
-| the same names with `close`, and `checkpoint-lower-booth-close-street-across.webp` | Three times as large |
-| `open-roadblocks-one-sidewalk-free.webp` | The open kind of both |
-| `boom-rises-and-comes-down-street-*.webp`, `guard-steps-out-of-the-booth-and-runs-after-her.webp` | Moving, 50 ms a picture, each also `-close` |
+| `in-the-game-two-kinds-*` | The roadblock that shuts its street beside the one that leaves a sidewalk free, for the police and the army, on a street running up and across |
+| `in-the-game-checkpoint-street-across.webp`, `-checkpoint-dusk-and-blackout.webp` | The booths and the boom; the lamps lit, and out with the power |
+| `in-the-game-boom-and-car-*` | A car stops, the arm goes up, the car goes through, the arm comes down |
+| `in-the-game-guard-leaves-street-up.webp`, `-policeman-leaves-street-across.webp` | A hand raised in warning, and the man after her; the row stays |
+| `in-the-game-guard-comes-out-of-the-booth.webp` | She has walked under the raised boom: the hand, the open door, the guard |
 
 ## Make it again
 
-From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. Made on main at
-f19f703c7d23bdbf02773e1452fb407eab7ad85e. The concrete, the wire on its pickets, the
-sandbags and the boom were held against photographs of an army camp, a border crossing and car parks, looked at and not kept; for the police's
-barriers and the booth none was found, so they are after how such things are built.
+From the root of the repository, with Blender 5.2 as `blender`; `DIR` is a folder outside the repository. The concrete, the wire on its
+pickets, the sandbags and the boom were held against photographs of an army camp, a border crossing and car parks, looked at and not kept; for the
+police's barriers and the booth none was found, so they are after how such things are built.
 
 ```bash
 here=docs/evidence/curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24
-blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/render.py -- --out DIR/pictures --card --samples 16
-cp $here/shots.gd tests/probes/shots.gd   # and away again afterwards
-SHOTS=DIR/shots PICTURES=DIR/pictures godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/shots.gd
-# the moving ones: the same with THING=checkpoint and CLIP=boom ONLY=up, CLIP=boom ONLY=across-upper, CLIP=door ONLY=up
-uv run python $here/sheets.py --shots DIR/shots --out $here
+tools/render-models.sh barrier-kit policeman      # the pictures, and the jog the policeman leaves his post at
+cp $here/in_the_game.gd tests/probes/in_the_game.gd   # and away again afterwards; its head lists what it can take
+STAND=1 DAY=9 SEED=4242 SHOTS=DIR godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/in_the_game.gd
+uv run python $here/sheets.py DIR/A.png DIR/B.png --out NAME.webp --box 340 0 940 470 --says "one" "the other"
 ```
 
 `pieces.py` is the file of that name of `curly-walrus-the-crash-the-fence-and-the-crane-2026-12-24` (pull request #2765), unchanged. It and
