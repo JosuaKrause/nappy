@@ -19,7 +19,7 @@ MIRRORED = {"south-west": "south-east", "west": "east", "north-west": "north-eas
 # What of a capture is kept round him, left, up, right and down, in the screen's pixels, of which a pixel of the game takes two: with her beside
 # him, as large as on the screen, and him alone, to be shown three times as large. No roof with today's things on it is in one.
 WIDE = {"upper": (-150, -150, 330, 110), "lower": (-330, -110, 150, 41), "left": (-78, -150, 222, 240), "right": (-222, -168, 78, 210)}
-CLOSE = {"upper": (-56, -104, 164, 46), "lower": (-164, -104, 56, 41), "left": (-78, -96, 78, 108), "right": (-78, -140, 78, 40)}
+CLOSE = {"upper": (-56, -104, 146, 46), "lower": (-146, -104, 56, 41), "left": (-78, -96, 78, 108), "right": (-78, -140, 78, 40)}
 CLOSE_WALK = {"upper": (-116, -100, 116, 36), "lower": (-116, -100, 116, 36), "left": (-60, -168, 60, 100), "right": (-60, -168, 60, 100)}
 STREETS_RUN = ("east", "south", "west", "north")
 NAMES = {"shouter": "shouting-man", "sweeper": "leaf-blower"}
