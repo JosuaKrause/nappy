@@ -11,8 +11,8 @@ import math
 import random
 
 import numpy as np
-from flow import WATER, WET, Flood, noise
-from pieces import S, Scene, blend, cone, flat, rock
+from flow import WATER, WET, Flood
+from pieces import S, blend, cone, flat, rock
 
 ASPHALT, ASPHALT_LIGHT, ASPHALT_EDGE = "55504f", "615b59", "2d2827"
 SLAB, SLAB_LIGHT, SLAB_DARK, SLAB_EDGE = "ab947a", "bba58a", "9a856c", "75634f"
@@ -109,7 +109,7 @@ def leaning(middle, toward, slope, lift):
 
 def water(scene, street, flood, t, step=2.0):
     """The surface of the water, a net over all it reaches."""
-    far = street.long * 175.0
+    far = street.long * 206.0
     us, vs = np.arange(-far, far + step, step), np.linspace(-street.wall, street.wall, int(2 * street.wall / step))
     u, v = np.meshgrid(us, vs)
     z, wet = flood.swell(u, v, t), flood.reach(u, v) > -16.0
@@ -258,7 +258,7 @@ def jets_b(street):
 
 def flood_b(street):
     wells = [(seam(street, v), v, 60.0 + 55.0 * strong, 9.0 + 8.0 * strong) for v, _h, strong, _a, _b in jets_b(street)]
-    return Flood(street.wall, street.curb, wells, (22.0, 17.0, 14.0), (74.0, 66.0, 44.0), street.long, 8, 0.0)
+    return Flood(street.wall, street.curb, wells, (22.0, 17.0, 14.0), (58.0, 54.0, 34.0), street.long, 8, 0.0)
 
 
 def ground_b(scene, street):
@@ -304,6 +304,8 @@ def spray(scene, street, t):
             loops = 1 if high < 60 or chance.random() < 0.3 else 2
             born = chance.random()
             top = high * (chance.uniform(0.7, 1.05) if core else chance.uniform(0.3, 0.85))
+            # The main pushes unevenly: what leaves the seam at one moment of the loop flies higher than what leaves at another.
+            top *= 1.0 + 0.24 * math.sin(math.tau * born + v0) + 0.12 * math.sin(2 * math.tau * born + 2.3 * v0)
             wide = 6.0 if core else 15.0
             out = (lean_u * 2.4 + chance.gauss(0, 1) * wide, lean_v * 2.4 + chance.gauss(0, 1) * wide)
             foot = (seam(street, v0) + chance.uniform(-2.5, 2.5), v0 + chance.uniform(-6, 6) * strong)
@@ -334,4 +336,3 @@ def bursting(scene, street, t):
 
 
 THINGS = {f"water_main_{letter}_{runs}": (build, STREETS[runs]) for letter, build in (("a", sunk), ("b", bursting)) for runs in ("across", "up")}
-assert Scene and noise

@@ -9,9 +9,10 @@ Run by Blender, with no window and nothing installed beside it, from the root of
 """
 
 import argparse
-import itertools
 import json
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +24,8 @@ sys.path.insert(0, str(HERE))
 import breaks  # noqa: E402
 import pieces  # noqa: E402, F401  (sets where the others are found)
 import bench  # noqa: E402
+import bpy  # noqa: E402
+import drawing  # noqa: E402
 import flow  # noqa: E402
 from drawing import EDGE, FINE, INK, C, Picture, Renders, S, Scene, outlines, rgb, shifted, smaller  # noqa: E402
 from kit import Rendered  # noqa: E402
@@ -35,6 +38,38 @@ INNER = (slice(EDGE * FINE, -EDGE * FINE),) * 2
 
 def light(numbers):
     return np.where(numbers <= 0.04045, numbers / 12.92, ((numbers + 0.055) / 1.055) ** 2.4)
+
+
+def softened(light, things, facing, reach=3):
+    """The light with its grain gone, as `drawing.softened` does it, on every second fine pixel: the mean of what lies around and shows the
+    same thing and faces the same way."""
+    total, count = light.copy(), np.ones_like(light)
+    high, wide = light.shape
+    ways = [(dy, dx) for dy in range(-reach, reach + 1) for dx in range(-reach, reach + 1) if 0 < dy * dy + dx * dx <= reach * reach]
+
+    def band(low, up):
+        for dy, dx in ways:
+            y0, y1, x0, x1 = max(low, dy, 0), min(up, high + min(dy, 0)), max(dx, 0), wide + min(dx, 0)
+            if y1 <= y0:
+                continue
+            here, there = (slice(y0, y1), slice(x0, x1)), (slice(y0 - dy, y1 - dy), slice(x0 - dx, x1 - dx))
+            same = things[here] == things[there]
+            same &= np.einsum("ijk,ijk->ij", facing[here], facing[there]) > 0.97
+            total[here] += light[there] * same
+            count[here] += same
+
+    in_bands(band, high)
+    return total / count
+
+
+def in_bands(work, count, threads=4):
+    """`work(from, to)` over `count` rows, in four pieces at a time."""
+    edges = np.linspace(0, count, threads + 1).astype(int)
+    with ThreadPoolExecutor(threads) as pool:
+        list(pool.map(work, edges[:-1], edges[1:]))
+
+
+drawing.softened = lambda light, _things, _facing: light  # `Flooded.light` has done it
 
 
 class Flooded(Rendered):
@@ -52,6 +87,24 @@ class Flooded(Rendered):
         seen = seen.copy()
         seen[self.wet, :3] = self.colors[self.wet]
         return seen
+
+    def panes(self):
+        """There is no glass here."""
+        shape = (self.size[1] * FINE, self.size[0] * FINE)
+        return np.zeros(shape, dtype=bool), np.zeros((*shape, 3))
+
+    def light(self, name, samples):
+        """The light on every second fine pixel, laid out on all of them: it falls in broad steps, and the lines are drawn finer."""
+        if name == "lamps":
+            return np.zeros((self.size[1] * FINE, self.size[0] * FINE))
+        where, facing = super().plain("where"), super().plain("facing")
+        solid = where[::2, ::2, 3] > 0.5
+        things = np.where(solid, np.rint(where[::2, ::2, 0]), -1).astype(np.int32)
+        facing = (facing[::2, ::2, :3] * 2.0 - 1.0).astype(np.float32)
+        bpy.context.scene.render.resolution_percentage = 50
+        made = softened(super().light(name, samples).astype(np.float32), things, facing)
+        bpy.context.scene.render.resolution_percentage = 100
+        return np.repeat(np.repeat(made, 2, axis=0), 2, axis=1)
 
     def _paint(self, seen):
         where = super().plain("where")
@@ -71,7 +124,13 @@ class Flooded(Rendered):
         there = water[cut] | shifted(water, -HALF // 2, 0, False)[cut] | shifted(water, 0, -HALF // 2, False)[cut]
         u, v = (a[cut][there].astype(np.float32) for a in self.street.back(x, y))
         color, cover = np.zeros((*there.shape, 3)), np.zeros(there.shape)
-        color[there], cover[there] = self.flood.paint(u, v, self.t, close[cut][there])
+        beside, tint, share = close[cut][there], np.zeros((len(u), 3)), np.zeros(len(u))
+
+        def band(a, b):
+            tint[a:b], share[a:b] = self.flood.paint(u[a:b], v[a:b], self.t, beside[a:b])
+
+        in_bands(band, len(u))
+        color[there], cover[there] = tint, share
         color, cover = (np.repeat(np.repeat(a, HALF, axis=0), HALF, axis=1) for a in (color, cover))
         self.wet, self.colors, self.cover = water | wall, light(color), np.where(water, cover, 1.0)
         u, _v = self.street.back(x, y)
@@ -137,21 +196,22 @@ def main():
     table = json.loads(listed.read_text()) if listed.exists() else {}
     for name in options.only or breaks.THINGS:
         build, street = breaks.THINGS[name]
-        scenes = {}
-        for n in range(breaks.LOOP_PICTURES):
-            if n % 4 == 0 or options.pictures is None or n in options.pictures:
-                scene = Scene()
-                scenes[n] = (scene, build(scene, street, n / breaks.LOOP_PICTURES))
-        sides = [bench.bounds(scene) for scene, _flood in scenes.values()]
+        sides = []
+        for n in range(0, breaks.LOOP_PICTURES, 6):
+            scene = Scene()
+            build(scene, street, n / breaks.LOOP_PICTURES)
+            sides.append(bench.bounds(scene))
+        # A canvas for all pictures of the loop, with room for the shadows and for a drop that flies higher between those four.
         west, low = int(min(b[0] for b in sides)) - 24, int(min(b[2] for b in sides)) - 24
         canvas = (int(max(b[1] for b in sides)) + 4 - west, int(max(b[3] for b in sides)) + 14 - low)
         for n in options.pictures if options.pictures is not None else range(breaks.LOOP_PICTURES):
-            scene, flood = scenes[n]
+            began, scene = time.time(), Scene()
+            flood = build(scene, street, n / breaks.LOOP_PICTURES)
             small, shade = pictured(scene, street, flood, n / breaks.LOOP_PICTURES, (west, low, canvas), out / "scratch", options.samples)
             save(small, out / f"{name}_{n:02d}.png")
             if n == 0:
                 save(shade, out / f"{name}_shadow.png")
-            print("made", name, n, canvas, flush=True)
+            print("made", name, n, canvas, round(time.time() - began), "seconds", flush=True)
         at = [-west, canvas[1] + low]
         table[name] = {"foot": at, "shadow": at, "pictures": breaks.LOOP_PICTURES, "sort": 118.0 if street.runs == "across" else 24.0}
         listed.write_text(json.dumps(table, indent=1) + "\n")
@@ -159,4 +219,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-assert itertools

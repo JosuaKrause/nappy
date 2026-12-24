@@ -44,7 +44,7 @@ def stills(shots, out):
             sheet.save(out / f"{letter.lower().replace(' ', '-')}-street-{way}.webp", quality=92, method=6)
 
 
-def clips(shots, out, quality=60):
+def clips(shots, out, quality=82):
     """The water as it moves, every picture 50 ms, as large as on the screen."""
     for thing, letter in LETTERS.items():
         for place, box in CUTS.items():
@@ -52,7 +52,7 @@ def clips(shots, out, quality=60):
             frames = [Image.open(path).convert("RGB").crop(box) for path in names]
             if not frames:
                 continue
-            path = out / f"{letter.lower().replace(' ', '-')}-moving-{place}.webp"
+            path = out / f"{letter.lower().replace(' ', '-')}-moving-street-{place}{'-sidewalk' if place.startswith('across') else ''}.webp"
             for q in range(quality, 9, -8):
                 frames[0].save(path, save_all=True, append_images=frames[1:], duration=50, loop=0, quality=q, method=6)
                 if path.stat().st_size < 1_000_000:

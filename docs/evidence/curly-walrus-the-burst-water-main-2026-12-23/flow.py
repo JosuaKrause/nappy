@@ -63,12 +63,13 @@ class Flood:
         far = half + self.long * (on + gutter * self.spread[2])
         away = np.abs(u - self.middle(v))
         side = np.sign(u - self.middle(v))
-        far = half + (far - half) * (1.0 + 0.28 * side)  # the street falls a little that way
+        far = half + (far - half) * (1.0 + 0.42 * side)  # the street falls that way
         return far * (1 + 0.16 * noise(v / 41.0, side * 3.3, self.seed + 1) + 0.07 * noise(v / 13.0, u / 40.0, self.seed + 2)) - away
 
     def pace(self, u, v):
         """The way the water runs there, in units a second."""
-        pu, pv = 26.0 * np.tanh((u - self.middle(v)) / 22.0) * self.long, 0.0
+        # The street falls toward the one end: most of the water runs off there, and the rest backs up a little way at the other.
+        pu, pv = (30.0 + 34.0 * np.tanh((u - self.middle(v) + 14.0) / 26.0)) * self.long, 0.0
         for wu, wv, strong, wide in self.wells:
             du, dv = u - wu, v - wv
             out = strong * wide * 1.6 / (du * du + dv * dv + wide * wide * 0.6)
@@ -143,8 +144,8 @@ class Flood:
             lay((r + 0.5 * churn < 0.95) & (churn > -0.1), "run light")
             lay((r < 1.7) & (np.abs(churn - 0.12) < 0.07 - 0.03 * r), "crest")
             lay((r < 1.35) & (churn > 0.34 + 0.12 * r), "foam")
-        lay((close > 0.35) & (speck + close > 0.72) & (reach > 0), "crest")
-        lay((close > 0.6) & (speck + close > 0.98) & (reach > 0), "foam")
+        lay((close > 0.35) & (speck + close + 0.5 * broad > 0.72) & (reach > 0), "crest")
+        lay((close > 0.6) & (speck + close + 0.5 * broad > 0.98) & (reach > 0), "foam")
         wall = np.abs(v) - self.wall + 7.0
         lay((wall > 0) & (speck + wall / 9.0 > 0.45) & (reach > 0), "crest")
         lay((wall > 2.0) & (speck + wall / 12.0 > 0.62) & (reach > 0), "foam")
