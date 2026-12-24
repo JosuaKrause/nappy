@@ -58,11 +58,13 @@ OPENS_QUOTATION = re.compile(r"(?<![\w\"\u201c\u201d])[\"\u201c](?=\S)")
 # An opening mark stands at the start of a word and a closing one at the end of one, so an inch
 # mark or a stray quote inside a word opens nothing.
 QUOTATION = re.compile(OPENS_QUOTATION.pattern + r"(.+?)(?<=\S)[\"\u201d](?=[\s.,;:!?)\]|*_\u2014\u2013-]|$)")
-# What names a source: an inbox note, a numbered playtest, or a file's name of two or more words,
-# which counts right behind a parenthesis or in front of a note's number alone.
+# What names a source: an inbox note, a numbered playtest, a file's name of two or more words, which
+# counts right behind a parenthesis or in front of a note's number alone, or `(the record <name>`,
+# the name being that of a file under docs/decisions/, or its path.
 NAME = r"[a-z]+(?:-[a-z]+)+"
 NOTES = r"#\d+(?:(?:, and |, | and )#\d+)*"
-SOURCE = re.compile(rf"inbox {NOTES}(?: in {NAME})?|PLAYTEST-\d+|{NAME} {NOTES}|(?<=\(){NAME}(?=[),;]| \d)")
+RECORD = r"(?<=\()the record `?(?:docs/decisions/)?(?:\d{4}-\d\d-\d\d-)?(?P<record>[\w-]+)"
+SOURCE = re.compile(rf"inbox {NOTES}(?: in {NAME})?|PLAYTEST-\d+|{NAME} {NOTES}|(?<=\(){NAME}(?=[),;]| \d)|{RECORD}")
 SOURCE_NAME = re.compile(rf"#\d+|PLAYTEST-\d+|{NAME}")
 PARENTHESIS = re.compile(r"\([^()]*\)")
 DATE = re.compile(r"\b\d{4}-\d\d-\d\d\b")
@@ -154,7 +156,11 @@ def first_citation(text: str) -> tuple[frozenset[str], int, int] | None:
     for parenthesis in PARENTHESIS.finditer(text):
         if parenthesis.start() < start < parenthesis.end():
             start, end = parenthesis.span()
-    names = (name for found in SOURCE.finditer(text, start, end) for name in SOURCE_NAME.findall(found.group()))
+    names = (
+        name
+        for found in SOURCE.finditer(text, start, end)
+        for name in ([found["record"]] if found["record"] else SOURCE_NAME.findall(found.group()))
+    )
     return frozenset(names), start, end
 
 

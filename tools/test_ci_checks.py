@@ -1128,7 +1128,9 @@ class ModelItemsTests(unittest.TestCase):
         item = (
             "## What the player said of it\n\n- \u201cthicker arms\u201d (PLAYTEST-02 3)\n"
             '- "the \'guy\' is tall" (woolly-elk 2), "a two-frame walk" (inbox #5, #6 in quiet-crab; calm-owl #7)\n'
-            '- "good for now" (tawny-yak). "for now": until the next.\n- "no source"\n\n> no more small\n> cars\n'
+            '- "good for now" (tawny-yak). "for now": until the next.\n'
+            '- "a floor grate" (the record `docs/decisions/2026-09-24-M100-the-vent.md`)\n'
+            '- "no source"\n\n> no more small\n> cars\n'
         )
         found = ci_model_items.sentences(ci_model_items.sections(item, ci_model_items.ITEM_SECTION))
         self.assertEqual(
@@ -1138,6 +1140,7 @@ class ModelItemsTests(unittest.TestCase):
                 ("the 'guy' is tall", {"woolly-elk"}),
                 ("a two-frame walk", {"#5", "#6", "quiet-crab", "calm-owl", "#7"}),
                 ("good for now", {"tawny-yak"}),
+                ("a floor grate", {"M100-the-vent"}),
                 ("no source", set()),
                 ("no more small cars", set()),
             ],
