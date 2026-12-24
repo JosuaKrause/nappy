@@ -292,14 +292,14 @@ const MODELLED_FIGURE_STANDS_AS := Vector2(34.0, 44.0)
 ## The same of a guard who comes after her, who is taken to be as wide as his outstretched arm.
 const CHASING_GUARD_STANDS_AS := Vector2(36.0, 44.0)
 
+## The size the man who shouts is taken to be, and the man with the leaf blower, whose leaves are not counted.
+const SHOUTER_STANDS_AS := Vector2(26.0, 44.0)
+const LEAF_BLOWER_STANDS_AS := Vector2(34.0, 42.0)
+
 ## **What `look` draws all round its feet**, whichever way it faces, that is in no picture standing on them: the man
 ## with the leaf blower, his leaves and what flies (`LeafBlowerLook.box()`). Empty for every other look.
 static func drawn_round_its_feet(look: EventDef.Look) -> Rect2:
 	return LeafBlowerLook.box() if look == EventDef.Look.LEAF_BLOWER else Rect2()
-
-## The same of the man who shouts, and of the man with the leaf blower, whose leaves are not counted.
-const SHOUTER_STANDS_AS := Vector2(26.0, 44.0)
-const LEAF_BLOWER_STANDS_AS := Vector2(34.0, 42.0)
 
 ## **The size `look`'s picture is taken to fill on the ground it stands on** (`EventFootprints.box_of()`), in
 ## px: its badge's, and for somebody drawn from a model a size of his own. Empty for a look with no picture.

@@ -88,8 +88,8 @@ static func parked_box_of(stance: BodyStance) -> Rect2:
 ## coming down the screen draws its front view, not the side view its badge shows) wherever it can
 ## stand (the picture of a car that drives is lowered over its body, `_picture_drop_of()`), its body
 ## shadow (a disc of its shape's radius at its feet) and the long one of a man drawn from a model
-## (`ModelledFigure.shadow_box()`), what is drawn all round its feet (`EventPictures.drawn_round_its_feet()`; a modelled vehicle's lies inside what its pictures take,
-## `tests/test_modelled_vehicle.gd`), what it trails (`LookSpec.trails_behind()`: the
+## (`ModelledFigure.shadow_box()`; a modelled vehicle's lies inside what its pictures take,
+## `tests/test_modelled_vehicle.gd`), what is drawn all round its feet (`EventPictures.drawn_round_its_feet()`), what it trails (`LookSpec.trails_behind()`: the
 ## loose dog's lead, a strip east and west of its feet; a pack strung out behind its leader or the
 ## policeman behind the robber, any way round it, `EventPictures.trails_along_its_heading()`), the bob and the excitement halo's rim (`EntityHalo.HALO_MARGIN`). What a thing arriving from off screen is placed
 ## wholly outside the camera's view by (`SpawnSiting.just_out_of_sight()`), so nothing of it

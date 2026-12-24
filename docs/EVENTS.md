@@ -1927,7 +1927,8 @@ Each item quotes the code on this branch.
    route keeps quiet once its lessons stand (`QuietGroundRule`), the foot of a crossing's lamp kept clear of
    every standing body but a crowd in ranks (`FixtureGroundRule`, which the resistance's director asks too of the
    van it stands for day 7's task, with no plan to judge), the leaves ahead of a man with a leaf blower kept on his own
-   sidewalk and out of anybody's place (`GroundAheadRule`), her line from a
+   sidewalk and from under anybody who stands still, a parked van included (`GroundAheadRule`; he is turned right about first where they
+   have room only on his other side), her line from a
    route's junction box onto the sidewalks she walks, her walked sidewalk, a pacing beat's opening
    and a route's ground off the streets, and on a day's walk one sidewalk of every street of her
    routes kept open past the bodies drawn on it, on a day's walk the main road's carriageway kept

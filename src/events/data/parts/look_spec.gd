@@ -97,6 +97,10 @@ var _variants := 1
 var _ahead := Vector2.ZERO
 ## How far to either side of that line it reaches: `y` for one running across, `x` for one running up.
 var _ahead_beside := Vector2.ZERO
+## Where the heap itself begins and how far to either side it reaches, both read as the two above: what flies over it lands
+## nearer and further out (`heap_ahead()`).
+var _heap_from := Vector2.ZERO
+var _heap_beside := Vector2.ZERO
 
 ## A row with no picture of its own: nothing is drawn for it.
 static func none() -> LookSpec:
@@ -166,12 +170,15 @@ func guarded_on(sides: Array[int]) -> LookSpec:
 	return spec
 
 ## With something lying on the ground ahead of it, the leaves a man has blown together: `ahead` px from its feet
-## at most and `beside` px to either side (`ground_ahead()`). **The row then faces along its street**, the way
+## at most and `beside` px to either side (`ground_ahead()`), the heap of it from `heap_from` on and `heap_beside` px to
+## either side (`heap_ahead()`). **The row then faces along its street**, the way
 ## that has ground of its own kind for it (`PlanBuilder.parked_heading()`).
-func with_ground_ahead(ahead: Vector2, beside: Vector2) -> LookSpec:
+func with_ground_ahead(ahead: Vector2, beside: Vector2, heap_from: Vector2, heap_beside: Vector2) -> LookSpec:
 	var made := _copy()
 	made._ahead = ahead
 	made._ahead_beside = beside
+	made._heap_from = heap_from
+	made._heap_beside = heap_beside
 	return made
 
 ## The picture it is drawn as, which is the silhouette its badge carries
@@ -230,6 +237,11 @@ func ground_ahead(way: Vector2) -> Rect2:
 	var beside := Vector2(absf(way.y), absf(way.x)) * _ahead_beside
 	return Rect2(-beside, beside * 2.0).merge(Rect2(far - beside, beside * 2.0))
 
+## The part of `ground_ahead()` the heap itself lies on, without what flies over it.
+func heap_ahead(way: Vector2) -> Rect2:
+	var beside := Vector2(absf(way.y), absf(way.x)) * _heap_beside
+	return Rect2(way * _heap_from - beside, beside * 2.0).merge(Rect2(way * _ahead - beside, beside * 2.0))
+
 ## The sides of its band a guard stands on, `-1`/`+1` (a copy: nothing changes the look's own).
 func guard_sides() -> Array[int]:
 	return _guard_sides.duplicate()
@@ -258,4 +270,6 @@ func _copy() -> LookSpec:
 	spec._variants = _variants
 	spec._ahead = _ahead
 	spec._ahead_beside = _ahead_beside
+	spec._heap_from = _heap_from
+	spec._heap_beside = _heap_beside
 	return spec

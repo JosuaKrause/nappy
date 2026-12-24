@@ -122,7 +122,7 @@ func _test_the_ground_is_told_the_announced_list_once(t: TestRunner) -> void:
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	var at := Vector2i(41, 43)
 	var blower := EventPlan.new(Shipped.square_tile_rows().by_id("leaf_blower"), map.tile_to_world(at))
-	var told: Array[EventPlan] = [EventPlan.new(Shipped.square_tile_rows().by_id("cafe_tables"), Vector2(1408.0, 1408.0))]
+	var told: Array[EventPlan] = [EventPlan.new(Shipped.square_tile_rows().by_id("cafe_tables"), Vector2(1456.0, 1408.0))]
 	var other: Array[EventPlan] = []
 	var ground := FakeRouteLineGround.new().touching([0] as Array[int])
 	var day := StreetInvalidation.new(map, null, [] as Array[Rect2], PackedVector2Array(), null, null,

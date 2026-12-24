@@ -94,8 +94,8 @@ static func _way_with_ground_ahead(map: WorldMap, row: EventDef, at: Vector2) ->
 	return ways[0]
 
 ## Whether what lies ahead of a body standing as `stance` has the ground it needs: every tile under it can be walked, is
-## no road and lies on a street as the body does, or off one as it does, and neither a tree nor anything else that
-## belongs to the street stands there.
+## no road and lies on a street as the body does, or off one as it does, and nothing of the city's own stands there, a
+## street's tree or a park's among it (`WorldMap.has_something_of_its_own_on()`).
 static func has_ground_ahead(map: WorldMap, stance: BodyStance) -> bool:
 	var ground := stance.ground_ahead()
 	var on_a_street := map.is_street(map.world_to_tile(stance.center()))
@@ -107,7 +107,7 @@ static func has_ground_ahead(map: WorldMap, stance: BodyStance) -> bool:
 			if not map.is_walkable(tile) or map.is_street(tile) != on_a_street \
 					or map.is_carriageway(tile) or map.is_crossing(tile):
 				return false
-	return not map.fixtures().has_a_pit_under(ground) and map.fixtures().standing_in(ground).is_empty()
+	return not map.has_something_of_its_own_on(ground)
 
 ## **The heading of `row` stood at `at` with no plan**: `parked_heading()` with the way a body faces
 ## when nothing sited it, to the right. The one answer for an event placed by hand

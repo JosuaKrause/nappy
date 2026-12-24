@@ -32,6 +32,7 @@ var _rules: Array[StreetRule] = []
 var _ground: RouteLineGround
 var _line_rule: RouteLineRule
 var _way_rule: WayAcrossRule
+var _ground_ahead: GroundAheadRule
 ## The box round each plan the room is weighed among (`room_around()`).
 var _boxes: PlanBoxes
 ## How many times each rule has refused a candidate, by the rule's class name (`refusals()`).
@@ -63,7 +64,8 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	if keeps_the_main_road_open:
 		_rules.append(MainRoadOpenRule.new(map))
 	_rules.append(FixtureGroundRule.new(map))
-	_rules.append(GroundAheadRule.new(map))
+	_ground_ahead = GroundAheadRule.new(map)
+	_rules.append(_ground_ahead)
 	_rules.append(ParkGroundRule.new(map))
 	_rules.append(SharedGroundRule.new())
 	_ground = line_ground if line_ground else RouteLineGround.new(map, corridor)
@@ -80,6 +82,17 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		_rules.append(OneNoticeRule.new(one_notice))
 	if walk:
 		_rules.append(WalkOpenRule.new(walk))
+
+## **Turns `candidate`, just built and not judged yet, right about where what lies ahead of it would lie on somebody or on no
+## ground of its own and has room the other way** (`GroundAheadRule`), so that the man with the leaf blower stands where he
+## was put with his leaves on his other side. Leaves every other row, and one with room neither way, as it was built.
+func turn_to_its_ground(candidate: EventPlan, around: Array[EventPlan]) -> void:
+	if not candidate.row().look().has_ground_ahead() or _ground_ahead.has_room_ahead(candidate, around):
+		return
+	var way := candidate.faces()
+	candidate.face(-way)
+	if not _ground_ahead.has_room_ahead(candidate, around):
+		candidate.face(way)
 
 ## **From here on no row may be loud on `ground`** (world rects, `QuietGroundRule`). Said by the
 ## dawn phase that has stood what the ground is kept for, so those rows were judged without it.

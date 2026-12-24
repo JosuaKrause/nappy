@@ -726,7 +726,7 @@ Two men modelled in Blender on the body of the crowd's people, at the crowd's si
 - **The leaves he has blown together lie on the ground ahead of him**, a node on the shadows' layer, under everybody, and
   what flies over them is drawn with him. He faces the way along his street that has ground for them
   (`PlanBuilder.parked_heading()`), they are laid out from the middle of the sidewalk he faces along
-  (`BodyStance.ground_ahead()`), and the day stands nobody in them (`GroundAheadRule`). They have no body: she and the
+  (`BodyStance.ground_ahead()`), and the day stands nobody on them and parks nothing there (`GroundAheadRule`). They have no body: she and the
   crowd walk through them.
 - **The leaves count for when he is put down or taken away in her view and for nothing else** (`LeafBlowerLook.box()`, read
   by `EventFootprints.footprint_of()`): his body, his noise, its rim and his badge are the man's alone.

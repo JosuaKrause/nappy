@@ -138,6 +138,7 @@ class _Offer extends LocationOffer:
 			_at += 1
 			_candidate = _fit.build(_def, tile, _rng, _run)
 			if _candidate:
+				_rules.turn_to_its_ground(_candidate, _reach_context)
 				_ask = _rules.begin_room(_candidate, _role, tile, _among, _reach_context)
 				return true
 		return false

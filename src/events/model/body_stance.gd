@@ -265,6 +265,14 @@ func ground_ahead() -> Rect2:
 	var ground := _row.look().ground_ahead(_facing)
 	return Rect2(_center + _aside + ground.position, ground.size)
 
+## The part of `ground_ahead()` the heap itself lies on (`LookSpec.heap_ahead()`), in world space. No area for a row with
+## nothing ahead of it.
+func heap_ahead() -> Rect2:
+	if not _row.look().has_ground_ahead():
+		return Rect2()
+	var heap := _row.look().heap_ahead(_facing)
+	return Rect2(_center + _aside + heap.position, heap.size)
+
 ## The direction its spine lies along while it heads along `heading`: the heading for a car that
 ## drives (`EventDef.drives()`; the way it is driving, turned by
 ## `EventCarDriving.turn_the_body()`), and its street's lay for every other row, whatever the
