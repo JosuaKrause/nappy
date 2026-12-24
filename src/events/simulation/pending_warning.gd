@@ -118,17 +118,27 @@ static func _further_tiles(map: CityMap) -> int:
 ## **How far her view can come while `row`'s badge is up alone**, in px: her running the whole of its
 ## `warned_for()` (`Tuning.RUN_SPEED`), and the camera's lead (`Stroller.lead_for()`) swinging from one
 ## side of her to the other as she turns, on whichever axis it swings further: across the screen, or
-## from a lead down it to the longer one up it, with the whole of what the lead grows by that way
-## (`LeadGrowth`) coming in or draining away once, since a badge is alone for less time than it takes to do
-## both (`Tuning.WARNING_ALONE_MAX`). The place a thing is created at moves with the camera,
+## from a lead down it to the longer one up it. The place a thing is created at moves with the camera,
 ## so every check that asks whether a place holds *once the badge has run* sweeps her positions to
 ## this far: the director's sitings (`EventDirector`) and the set-off watch (`SetOffWatch`). A tile for
-## the lead, or the lead on one side only, undercounts the swing.
+## the lead, or the lead on one side only, undercounts the swing. The part of the lead that grows comes on
+## top: `growth_during_the_badge()`, or `reach_with_the_growth()` for both.
 static func reach_during_the_badge(row: EventDef) -> float:
-	var across := Stroller.lead_for(Vector2.RIGHT).x * 2.0 + LeadGrowth.furthest_for(Vector2.RIGHT).x
-	var up_and_down := Stroller.lead_for(Vector2.DOWN).y - Stroller.lead_for(Vector2.UP).y \
-			+ LeadGrowth.furthest_for(Vector2.DOWN).y
+	var across := Stroller.lead_for(Vector2.RIGHT).x * 2.0
+	var up_and_down := Stroller.lead_for(Vector2.DOWN).y - Stroller.lead_for(Vector2.UP).y
 	return Tuning.RUN_SPEED * row.warned_for() + maxf(across, up_and_down)
+
+## **How far her view can come or go along `direction` (unit) while a badge is up alone by the part of its lead that
+## grows** (`LeadGrowth`), in px: the whole of it that way, once, since a badge is alone for less time than it
+## takes to drain one way and build the other (`Tuning.WARNING_ALONE_MAX`). What stands across `direction`
+## changes nothing about where a thing coming down it is created.
+static func growth_during_the_badge(direction: Vector2) -> float:
+	return maxf(absf(LeadGrowth.furthest_for(direction).dot(direction)),
+			absf(LeadGrowth.furthest_for(-direction).dot(direction)))
+
+## `reach_during_the_badge()` and what the lead grows by, whichever way that is.
+static func reach_with_the_growth(row: EventDef) -> float:
+	return reach_during_the_badge(row) + growth_during_the_badge(Vector2.RIGHT)
 
 # ------------------------------------------------------------ down her line ---
 

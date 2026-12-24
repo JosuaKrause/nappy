@@ -9,8 +9,9 @@ const KEYS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move
 ## there at `Stroller.CAMERA_LOOK_AHEAD_EASE` a second).
 const LOOK_AHEAD_TICKS := 40
 const LOOK_AHEAD_SCALE := 8.0
-## Ticks at real time watched after a turn, two seconds: the further reach up is all but gone by then.
-const TURN_TICKS := 60
+## Ticks after which the lead has grown whole a new way (`LeadGrowth`) and the camera has come to rest on it, as
+## it has once she has stood that long.
+const GROWN_TICKS := 180
 ## Directions of a whole turn she is steered in, one after the other: a tap can name any of them, and
 ## which of them come out a hair over a walk is the rounding's.
 const DIRECTIONS := 72
@@ -38,6 +39,7 @@ func run(t: TestRunner) -> void:
 	await _test_her_camera_leads_her_less_along_the_screens_up_down_axis(t)
 	await _test_her_camera_leads_her_further_up_by_a_figures_height(t)
 	await _test_her_view_stays_within_out_of_sight_as_she_turns_from_up(t)
+	await _test_her_view_leads_further_as_she_goes_on_and_a_stop_takes_only_that(t)
 	await _test_her_view_holds_still_on_her_while_she_stands_at_the_start_of_a_day(t)
 	await _test_pressing_into_a_wall_is_not_a_first_step(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
@@ -660,11 +662,12 @@ func _test_her_camera_leads_her_further_up_by_a_figures_height(t: TestRunner) ->
 	rig.free()
 
 ## **No turn takes a corner of her view past `Tuning.OUT_OF_SIGHT` from her**, the distance past which
-## things are taken out of the world, with an explosion's shake on top. Turned aside from a walk up the
-## screen, the lead across comes out while the further reach up is still going, which is where the view's
-## far corner is furthest off.
+## things are taken out of the world, with an explosion's shake on top and the lead grown to the longest a run
+## may ask for. Turned aside from a walk up the screen, the lead across comes out while the further reach up is
+## still going, which is where the view's far corner is furthest off.
 func _test_her_view_stays_within_out_of_sight_as_she_turns_from_up(t: TestRunner) -> void:
 	var rig := _rig(t)
+	rig.use_lead_growth(Vector2(Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST, Tuning.CAMERA_LEAD_GROWS_DOWN))
 	var camera := rig.get_node("Camera2D") as Camera2D
 	camera.make_current()
 	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.UP)
@@ -676,11 +679,35 @@ func _test_her_view_stays_within_out_of_sight_as_she_turns_from_up(t: TestRunner
 		_steer(Vector2.UP)
 		await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
 		_steer(way)
-		await PhysicsTicks.pass_ticks(t, TURN_TICKS, watch)
+		await PhysicsTicks.pass_ticks_faster(t, GROWN_TICKS, PhysicsTicks.FASTER, watch)
 	_steer(Vector2.ZERO)
-	t.check(furthest[0] > 0.0 and furthest[0] < Tuning.OUT_OF_SIGHT,
+	t.check(furthest[0] > Tuning.VIEW_HALF_EXTENT.length() + Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST * 0.5
+			and furthest[0] < Tuning.OUT_OF_SIGHT,
 			"her view's far corner gets %.1f px from her at most, shake and all, within %.1f" % [furthest[0],
 			Tuning.OUT_OF_SIGHT])
+	rig.free()
+
+## **Her view leads her further the longer she walks one way, and a stop takes only that away**: whole at the
+## reach she was handed, then back to the lead she has had from her first steps, which she keeps standing.
+func _test_her_view_leads_further_as_she_goes_on_and_a_stop_takes_only_that(t: TestRunner) -> void:
+	var rig := _rig(t)
+	var reach := Vector2(80.0, 40.0)
+	rig.use_lead_growth(reach)
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	for way: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+		rig.reset_at(Vector2(2000.0, 2000.0), way)
+		t.check(camera.offset == Vector2.ZERO, "put down, she stands in the middle of the view")
+		var first_lead := Stroller.lead_for(way)
+		_steer(way)
+		await PhysicsTicks.pass_ticks_faster(t, GROWN_TICKS, PhysicsTicks.FASTER)
+		var grown := camera.offset
+		_steer(Vector2.ZERO)
+		await PhysicsTicks.pass_ticks_faster(t, GROWN_TICKS, PhysicsTicks.FASTER)
+		t.check(grown.distance_to(first_lead + way * reach) < 0.5,
+				"walking %s her view comes to lead her by %v, %v of it grown" % [way, grown, grown - first_lead])
+		t.check(camera.offset.distance_to(first_lead) < 0.5,
+				"and once she has stood it leads her by %v, as from her first steps" % camera.offset)
 	rig.free()
 
 ## **The view stays centred on her while she stands at the start of a day**: put down facing south

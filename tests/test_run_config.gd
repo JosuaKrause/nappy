@@ -49,6 +49,7 @@ func run(t: TestRunner) -> void:
 	_test_a_refused_setting_leaves_the_games(t)
 	_test_the_flag_table_says_what_each_setting_takes(t)
 	_test_the_step_rate_is_the_flags_or_once_each_way(t)
+	_test_how_far_the_lead_grows_is_the_flags_or_the_games(t)
 	_test_the_day_and_the_section_lengths(t)
 	_test_every_rig_flag_makes_a_rig(t)
 	_test_the_title_is_skipped_by_a_rig_or_a_recipe(t)
@@ -294,6 +295,25 @@ func _test_the_flag_table_says_what_each_setting_takes(t: TestRunner) -> void:
 
 func _ends(least_and_most: Vector2i) -> String:
 	return "%d..%d" % [least_and_most.x, least_and_most.y]
+
+## **How much further the camera leads her as she goes on** (`RunConfig.lead_growth()`): the game's own reach
+## unless `--lead-grows` names one across, and one down with it if it likes, neither longer than the longest
+## that keeps things from appearing in her view.
+func _test_how_far_the_lead_grows_is_the_flags_or_the_games(t: TestRunner) -> void:
+	var games := RunConfig.parse(_words([]), "", true).lead_growth()
+	t.check(games.x > 0.0 and games.x <= Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST and games.y > 0.0,
+			"with no flag the lead grows by the game's own reach (%v)" % games)
+	for asked: Array in [[["--lead-grows", "80"], Vector2(80.0, games.y)],
+			[["--lead-grows", "80", "20"], Vector2(80.0, 20.0)],
+			[["--lead-grows", "80", "--no-save"], Vector2(80.0, games.y)],
+			[["--lead-grows", "0"], Vector2.ZERO],
+			[["--lead-grows", str(Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST + 1.0)], games],
+			[["--lead-grows", "80", str(Tuning.CAMERA_LEAD_GROWS_DOWN + 1.0)], games],
+			[["--lead-grows", "-1"], games], [["--lead-grows", "far"], games]]:
+		var words: Array = asked[0]
+		var expected: Vector2 = asked[1]
+		var got := RunConfig.parse(_words(words), "", true).lead_growth()
+		t.check(got == expected, "%s asks for %v (%v)" % [" ".join(PackedStringArray(words)), expected, got])
 
 ## **How quickly the parent steps** (`RunConfig.step_rate()`): a debug build's `--step-rate`, or a release
 ## page's `?steprate=` once it asked `?debug=1`, which then counts as having used the bundle; anywhere else,

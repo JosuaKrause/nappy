@@ -1645,7 +1645,9 @@ func _toward_her(at: Vector2, site_heading: Vector2, def: EventDef,
 ## badge has been up**, wherever she may stand then: its badge is up alone for `warned_for()` and
 ## the thing is created just out of sight of where she is then
 ## (`EventsAhead._warn_down_her_line()`), a place that moves with her. She can be on any ground within
-## `PendingWarning.reach_during_the_badge()` of where she is now: along her line, where the map's edge
+## `PendingWarning.reach_during_the_badge()` of where she is now, and her view as much further along the line as
+## its lead can grow (`PendingWarning.growth_during_the_badge()`), which moves the place as her own steps along it
+## do, so that is asked as spots further along: along her line, where the map's edge
 ## takes the place off the map, and across it, where she turns into a cross street and the place has
 ## no sidewalk to stand on. Her own spot and the centre of every other tile of that ground she may
 ## stand on, taken alternately (the tiles of one colour on a chessboard: every strip of ground two
@@ -1678,14 +1680,15 @@ func _has_a_route_while_its_badge_is_up(def: EventDef, at: Vector2, direction: V
 	var reach := PendingWarning.reach_during_the_badge(def)
 	var spots: Array[Vector2] = [at]
 	var start := _map.world_to_tile(at)
-	var span := _map.grid().most_tiles_in(reach)
+	var grown := direction * PendingWarning.growth_during_the_badge(direction)
+	var span := _map.grid().most_tiles_in(reach + grown.length())
 	for dy in range(-span, span + 1):
 		for dx in range(-span, span + 1):
 			var tile := start + Vector2i(dx, dy)
 			if (dx + dy) % 2 != 0 or not _map.in_bounds(tile) or not _map.passable(tile, she_walks):
 				continue
 			var spot := _map.tile_to_world(tile)
-			if spot.distance_to(at) <= reach:
+			if spot.distance_to(Geometry2D.get_closest_point_to_segment(spot, at - grown, at + grown)) <= reach:
 				spots.append(spot)
 	var refused_before := spots.find(_badge_found_no_ground_at)
 	if refused_before > 0:
@@ -1960,7 +1963,8 @@ func _down_the_lane(at: Vector2, going: Vector2, index: int, def: EventDef,
 ## **Whether a row warned of first in its lane could be created from wherever the camera is once its
 ## badge has been up**: the thing is created just out of sight of where the camera is then
 ## (`EventsAhead._warn_in_its_lane()`), its place level with her along its lane, and she may have
-## walked or run by up to `PendingWarning.reach_during_the_badge()`,
+## walked or run by up to `PendingWarning.reach_during_the_badge()`, and as much further along the lane as the
+## camera's lead can grow (`PendingWarning.growth_during_the_badge()`),
 ## along her street, `walking` (a unit), or, for a lane that crosses her street, along that lane
 ## too: across her own street, or up or down the crossing street from the box. Its place moves with
 ## her by as much of each shift as lies along its lane: all of a shift along her street in the lane
@@ -1976,8 +1980,10 @@ func _holds_while_its_badge_is_up(def: EventDef, place: Vector2, at: Vector2,
 	if is_zero_approx(walking.dot(going)):
 		ways.append(going)
 	for way: Vector2 in ways:
-		var shift := -reach
-		while shift <= reach:
+		var furthest := reach if is_zero_approx(way.dot(going)) \
+				else reach + PendingWarning.growth_during_the_badge(going)
+		var shift := -furthest
+		while shift <= furthest:
 			var by := way * shift
 			var leg := leg_in_the_lane(def, place + going * by.dot(going), at + by, going, at)
 			if leg.is_empty() or not clear_to_send(leg, def):

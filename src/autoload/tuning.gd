@@ -786,8 +786,9 @@ const CAMERA_LEAD_GROWS_ACROSS := 110.0
 const CAMERA_LEAD_GROWS_DOWN := 45.0
 const CAMERA_LEAD_GROWS_UP := 33.0
 ## The furthest across `--lead-grows` may ask for: every distance that keeps a thing from appearing or going in
-## her view is worked from it, so each holds, and is the same, at whichever reach a run is played.
-const CAMERA_LEAD_GROWS_ACROSS_MOST := 140.0
+## her view is worked from it, so each holds, and is the same, at whichever reach a run is played. Further, and
+## turning up the screen from a walk across would take her under a corner the thumbs' controls cover.
+const CAMERA_LEAD_GROWS_ACROSS_MOST := 125.0
 ## The widest the view swings, in world px on either axis, for an explosion at full strength where she
 ## stands (`ViewShake`): two screen pixels at zoom 2 for every one here. A first number, shown to the
 ## player before it ships.
