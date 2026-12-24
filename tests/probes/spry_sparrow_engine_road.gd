@@ -240,11 +240,12 @@ func _engine(manager: EventManager) -> EventInstance:
 ## Whether any part of a car `row` driving `way` is over a pedestrian street's paving: the way itself,
 ## and half its body past each end of it.
 func _runs_over_paving(map: CityMap, way: PackedVector2Array, row: EventDef) -> bool:
-	var half := row.ground_shape().reach()
 	var last := way.size() - 1
-	var points := PackedVector2Array([way[0] + (way[0] - way[1]).normalized() * half])
+	var back := (way[0] - way[1]).normalized()
+	var on := (way[last] - way[last - 1]).normalized()
+	var points := PackedVector2Array([way[0] + back * row.vehicle_ground().half_extents(back).x])
 	points.append_array(way)
-	points.append(way[last] + (way[last] - way[last - 1]).normalized() * half)
+	points.append(way[last] + on * row.vehicle_ground().half_extents(on).x)
 	for i in range(1, points.size()):
 		var length := points[i - 1].distance_to(points[i])
 		var along := 0.0
@@ -263,7 +264,7 @@ func _ends_in_a_box(map: CityMap, way: PackedVector2Array, row: EventDef) -> boo
 	var heading := (way[last] - way[last - 1]).normalized()
 	for share: float in [-1.0, 0.0, 1.0]:
 		var offsets := map.corridor_offsets(map.world_to_tile(
-				way[last] + heading * row.ground_shape().reach() * share))
+				way[last] + heading * row.vehicle_ground().half_extents(heading).x * share))
 		if offsets.x >= 0 and offsets.y >= 0:
 			return true
 	return false
