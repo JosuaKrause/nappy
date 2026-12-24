@@ -8,7 +8,7 @@ mention in a design document is not evidence that a picture appears in the game.
 The SVG set below supplies the editable source graphics, under `art/`, which the engine ignores:
 nothing here is loaded by the game, and every path in this document is an authoring path. What
 the game draws is the baked atlas page a picture is on, under the region name its path gives it —
-`art/tiles/sand.svg` is the region `tiles/sand`. A sprite is on its page cut to the part of its canvas
+`art/tiles/scree.svg` is the region `tiles/scree`. A sprite is on its page cut to the part of its canvas
 that is not empty and drawn as the whole canvas (`docs/VISUALS.md`, "Baked atlases"), so a size or an
 anchor in this document is the canvas's. Registered PNG replacements under
 `art/illustrated/svg-transfer/` are what the default bake takes where one exists. SVG-first is
@@ -44,10 +44,9 @@ squashed oval per wheel pair (`GroundShape.paired_shadow_ovals()` and the same o
 the police car),
 the nearer pair on the bottom of its picture, so its shadow lies under its tyres and never above
 its roof; the riot van and the moving van, whose ground shapes are the scene round them, lay theirs
-under a body read off the length their side picture is drawn. The playground swing frame casts one
-oval under each of its two A-frames the same way (`Prop.shadow_outlines()`). Every shadow that is a level
+under a body read off the length their side picture is drawn. Every shadow that is a level
 oval, a point's or a wheel pair's, is a picture: hers, the pram's,
-the props' (trees, the swing frame, a post, sacks), the
+the props' (trees, a post, sacks), the
 cause of a closure lying across the screen and the events' (a figure drawn by hand, the dog a walker
 leads, a guard, a bird, a vehicle's wheel pairs). The atlas bake draws one circle onto the `shadows` page
 (`GroundShape.shadow_oval_image()`) and each oval is that circle drawn into the oval's own
@@ -171,10 +170,10 @@ shows the water beside the earlier one, and
 | `art/buildings/power_station_{wall,base,clerestory,clerestory_lit,door,stack,yard}.svg` | `src/city/building.gd` draws the city's one power station (`CityMap.power_station_blocks()`, dressed by `City._dress_the_power_station`) as two parts. The hall covers the door's block and the street the mass was built across: in place of the ordinary wall, windows and ground floor, its facade is `power_station_wall.svg` steel cladding cells over a `power_station_base.svg` ground course (hazard-striped band on a concrete plinth), with a `power_station_clerestory.svg` (32×64, top-left at the top wall row's cell) tall unlit window per column filling the top two wall rows — its own colours, never the variant's tint. On the last night, while the city still has power, `power_station_clerestory_lit.svg` takes its place: the same frame registering exactly, with the wired glass dimly lit from inside, brightest at the top and dullest at the grimy bottom pane, and the blackout puts the unlit band back (`Building._clerestory_texture()`); the roof is the ordinary roof tiles. `power_station_door.svg` (64×64, ground anchor (32, 64), two facade columns) as an overlay on the ground line over `CityMap.power_station_door_tiles()`, and two `power_station_stack.svg` (32×192, anchor (16, 192) at the plinth's foot) standing on its roof and rising past the lot's north edge. Each stack is its own `Building.StationStack` standing on the station at that foot, and sorts with it, so it stands in front of her wherever she walks behind it, north of the station (`docs/CITY.md`, "Rendering (2.5D)"). The other block is `power_station_yard.svg` (256×256, drawn with its bottom centre on the lot's south edge) in place of wall and roof — fenced gravel with transformers — over the roof picture in the gravel's own colour (`Palette.STATION_YARD_GRAVEL`), which carries the ground on to the edges of the block, 320 px a side, and mirrored when it lies west of the hall so its lines run toward it. The collision is the whole lot either way. |
 | `art/props/tree_{a,b}.svg` | `src/city/prop.gd` chooses a tree variant, scales it and may mirror it for forest, square, court and street trees; a park's own are `ParkThings.TREES`. Street-tree beds are drawn separately on the ground layer. |
 | `art/props/tree_pit.svg` | `src/city/city_decals.gd` draws this tile-sized bed centered beneath the street tree, below buildings and upright entities. `src/city/street_trees.gd` decides placement on the residential/commercial street-tree runs. `City.refresh_street_trees()` refreshes both layers; a pit a fallen tree took is hidden for the day. |
-| `art/props/{swing_frame,bollard}.svg` | `src/city/prop.gd` draws playground swing frames and perimeter bollards. |
+| `art/props/bollard.svg` | `src/city/prop.gd` draws perimeter bollards. |
 | `art/illustrated/park-people/`: `{sitter,stander,child}_{way}_{pose}_{coat,trim_{who}}.png`, `head_{way}_{who}_{open,shut,left,right}.png`, `child_{way}_{digs,smooths}_left.png`, and `places.json` beside them | `ParkPersonLook` (`src/city/park_person_look.gd`), held by each of a park's people (`src/city/park_figure.gd`), placed by `ParkPeople` and stood by `City.people_the_parks()`, and by a child walking out of a closed park (`src/resistance/park_leaver.gd`). One canvas and one ground point for each kind: who sits 18×33 at (9, 22), who stands 22×35 at (11, 30), a child at play 30×22 at (15, 12) and on foot 16×21 at (8, 17), a head 16×18 at its middle (8, 7), the bench 32×31 at (16, 25). See "The park's people" below. |
 | `art/illustrated/park-benches/`: `bench_{way}.png`, `bench_{way}_before.png`, `sitter_{way}_{pose}{,_in}_coat.png`, `sitter_{way}_{pose}_trim_{who}.png`, `head_north_{who}_{open,left,right}.png`, and `places.json` beside them | `ParkKit` (`src/city/park_kit.gd`), drawn by `ParkThing` while nobody sits there and by `ParkPersonLook` with who does: the park bench from four sides, 48px long, and who sits on it from three, on a page of their own that the city takes (`park`). One canvas and one ground point, under the middle of the bench, for each kind: the bench 50×49 at (25, 34), who sits 42×30 at (21, 24), a shadow 60×42 at (36, 15). See "The park's people" below. |
-| `art/illustrated/park-things/*.png` and `places.json` beside them | `ParkThings` (`src/city/park_things.gd`), of which the game draws the trees, the small fountain with its water, the statue, the two flower beds and the lamp (`ParkThing`) and nothing else yet: the hedge in two heights, its gatepost, the park lamp dark, lit and its glass alone, two flower beds, two fountains and their moving water, the statue, swings, slide, seesaw, sandbox, six trees and the grate one stands in on paved ground, the pond with its ripples and reeds, and the gravel of a wide round and of a way in. On the page `park`, which the city takes; their shadows are `art/illustrated/long-shadows/in_park_*.png`. See "The things of a park" below. |
+| `art/illustrated/park-things/*.png` and `places.json` beside them | `ParkThings` (`src/city/park_things.gd`), of which the game draws the trees, the small fountain with its water, the statue, the two flower beds, the lamp and the playground's swings, slide, seesaw and sandbox (`ParkThing`) and nothing else yet: the hedge in two heights, its gatepost, the park lamp dark, lit and its glass alone, two flower beds, two fountains and their moving water, the statue, swings, slide, seesaw, sandbox, six trees and the grate one stands in on paved ground, the pond with its ripples and reeds, and the gravel of a wide round and of a way in. On the page `park`, which the city takes; their shadows are `art/illustrated/long-shadows/in_park_*.png`. See "The things of a park" below. |
 | `art/props/{statue,fountain}.svg` | `src/city/prop.gd` draws one at the centre of every quiet square (`Prop.Kind.STATUE`/`FOUNTAIN`, which of the two from the block's layout, dressed by `City._dress_block()`). 60×98 and 60×76, each in the city's 2.5D projection, the ground seen from above and an upright face rising from its footprint: drawn on its base's ground circle, 26px in radius round the square's centre (`Prop.MONUMENT_FOOTING_RADIUS`), which is the circle its body is, with the picture's bottom edge 2px below that circle's south point, so it is not bottom-centre anchored. The prop stands at the circle's centre, so it sorts against her at the middle of its base. The statue is a green bronze figure with one arm raised, on a square stone pedestal with a plaque on its south face, on two round stone steps; the fountain a round stone basin of water with a column carrying a small bowl whose jet falls back into it. Both are in the civic portico's stone, lit from the west, and each draws its own shadow round its base and casts no `GroundShadow`. |
 | `art/props/litter_{apple,newspaper,cup,bag,can}.svg` | `src/city/litter.gd` (`Litter.placed()`, a pure function of `CityMap` and the day) rolls one decal per qualifying pavement, alley or square tile from `Tuning.degradation_for(day)`; `src/city/city_decals.gd` (`CityDecals`, the scene's `Decals` node, between `Ground` and `Buildings`) draws every one flat, with no body, field or y-sort. |
 | `art/props/garbage_sack.svg`/`garbage_sacks_pile.svg` | `src/city/garbage_sacks.gd` (`GarbageSacks.placed()`, a pure function of `CityMap` and the day) rolls a sack in alleys from `Tuning.DEGRADATION_FIRST_DAY` and beside building fronts a couple of days later; `src/city/city.gd` (`_place_garbage_sacks()`) adds each as a `Prop` (`Kind.SACK`/`SACK_PILE`) with a `GroundShape` for its shadow and no body. |
@@ -318,7 +317,7 @@ never bob. The delivery and ice-cream vans never move either and keep their tyre
 | Cyclist; charging dog | `cyclist_{view}.svg` and `charging_dog_{view}.svg` (each `side` is the existing `cyclist.svg`/`charging_dog.svg`): one moving picture per look, the view read from the rider's or the dog's own travel. Each also has a `_b.svg` stride frame — the cyclist's own two pedal positions swap (rider and bike are one picture, so one phase swaps both), the charging dog's legs move under the same body — alternated by `gait_is_stepping()`. The charging dog is drawn in the walked dog's idiom as a different animal: a heavier, dark coat with tan points, ears pinned back, hackles raised along the shoulders, the head carried low and level with the back, the tail straight out behind, and an open red jaw with white teeth — the only red on it, still showing past the cheek in the back diagonal. `charging_dog.svg` (40×22) faces east and gallops at full stretch, legs thrown front and back, with `charging_dog_b.svg` the same body gathered; the four other views (30×28 cardinal, 38×28 diagonal) stand their nearest paw on the canvas bottom too. The charging dog's gallop is drawn from its comic transfers (see "The comic dogs" below). The dog that waits for her, on every day past `Tuning.RUN_TAUGHT_DAY`, has a still picture on each side of the gallop, on the gallop's own canvases and bottom-centre anchor and drawn from the SVGs: `charging_dog_resting_{view}.svg` (`side` is `charging_dog_resting.svg`), sitting with its ears soft and its tail on the ground, while it waits; and `charging_dog_alert_{view}.svg` (`side` is `charging_dog_alert.svg`), up on four stiff legs with its hackles raised and its teeth showing behind a shut jaw, turned to her, while it stands for its notice; the gallop is the charge (`FigureLook._charging_dog_pictures()`). The day-3 dog sent down her heading has no wait and gallops throughout. One cyclist in 400 of a run's one shared bag (at most one a run) is drawn instead from `pelican_cyclist_{view}.svg` and its `_b.svg` pedal frame (`side` is `pelican_cyclist.svg`), chosen per rider as its warning goes up (`EventSpawner.rolls_a_pelican()`, one marble from the bag) and kept for its whole ride: a great white pelican on the cyclist's own bike, path for path, on the cyclist's canvases, so wheels, ground contact and registration are shared and only the rider differs — white with black wing tips gripping the bars, a long yellow bill over an orange pouch, which carry the read at game scale, and orange webbed feet on the pedals. The front view tucks the bill down its chest and the back view turns the head to show it in profile. Both diagonal views use a 40×44 canvas with a (20,44) ground anchor: both northeast wing roots are hidden behind the torso, with their reaches emerging toward the bars, the southeast face shows both eyes, and each orange leg bends forward from its hip to a webbed foot through both pedal phases. In the diagonals and east-facing side view (`pelican_cyclist.svg` and `_b.svg`, 40×42, anchor (20,42)), the whole far leg is painted behind both wheels and every frame part, and the near leg in front of all of them. Each northeast leg keeps its hip and depth across A/B as its pedal position changes; the east-facing near shin or raised foot overlaps the vertical pedal bar. Western views mirror these sources. These pictures are SVG only by the player's word *(minty-hedgehog: "converted to PNG during atlas creation but otherwise it will always stay SVG never become a converted PNG")*: both bakes rasterize them, and no illustrated PNG is made of them. The badge keeps the cyclist's silhouette: the roll changes the rider's picture and what the logs call it, never the warning. |
 | Ice cream truck; backing truck | the pictures of its model under `art/illustrated/event-vehicles/`: `ice_cream_truck` with its seller at the window (`VanCrewClock`), and `backing_truck`, its nose at the curb and its tail cut at the wall of the house it backs into. |
 | Chatting mother | `chatting_mother_{walking,talking}_{view}.svg`: switches when conversation begins, the view read from her own pacing travel. The old unsuffixed `chatting_mother_walking.svg` stays live only as the badge silhouette; `chatting_mother_talking.svg` is unused once the named views cover it. The walking posture also has `chatting_mother_walking_{view}_b.svg`, a stride frame alternated by `gait_is_stepping()`; the talking posture stays single, since `is_chatting()` freezes her `_process()` for the whole of a conversation and the gait freezes with it. |
-| Police car | `art/illustrated/event-vehicles/police_car_{east,south-east,south,south-west,west,north-west,north,north-east}.png` and each one's `_wheels.png`, with `_wheels_1.png` and `_wheels_2.png` for the wheels rolled on in the six ways that show the inside of them, with a picture for each lamp that shines (`_bar_…`, `_grille_…`), and with its long shadow `art/illustrated/long-shadows/police_car_{…}.png`: rendered from a model and drawn by `EventVehicleLook._draw_modelled_vehicle()` in the way `police_patrol` actually heads as it turns along its route, with no picture mirrored. See "The modelled police car" below. |
+| Police car | `art/illustrated/event-vehicles/police_car_{east,south-east,south,south-west,west,north-west,north,north-east}.png` and each one's `_wheels.png`, with `_wheels_1.png` and `_wheels_2.png` for the wheels rolled on in the six ways that show the inside of them, with a picture for each lamp that shines (`_bar_…`, `_grille_…`), with its two front doors open (`_door_…`), and with its long shadow `art/illustrated/long-shadows/police_car_{…}.png`: rendered from a model and drawn by `EventVehicleLook._draw_modelled_vehicle()` in the way `police_patrol` actually heads as it turns along its route, with no picture mirrored. See "The modelled police car" below. |
 | Roadblock (the impassable barrier row) | `roadblock_segment.svg` (22×30) broadside on and `roadblock_segment_vertical.svg` (20×30) end-on, picked by the spread's axis the way the roadworks barrier's two segments are (`EventPictures.roadblock_segment_texture()`), and `roadblock_end.svg` at the ends, repeated and capped by `_draw_spread()` — the same rail-with-caps construction the roadworks barrier uses — so the band reads as one continuous barrier rather than a row of blocks. The broadside segment is a poured-concrete barrier with a cream panel of red diagonal stripes; the end-on one is the same concrete and panel turned on its side for a band stacked down a north-south column: the dark plinth line down both outer edges, the lit cap down the left, the striped panel between bands of body grey. Every plane runs the full height and its stripes repeat every 15px, twice per segment, so the stacked copies meet on the same phase and read as one barrier running away from the camera. `checkpoint_block.svg` (kept from before the row was renamed) is now only the screen-edge badge's own icon. A guard is drawn beside the band from the moment it is placed for every side its look's `guard_sides()` names, never over it: the modelled guard, standing, clear of the barrier's picture as big as he is taken to stand (`EventPictures.GUARD_STANDS_POSTED_AS`), facing out from it (`EventFootprints.guard_post_offset()`). `[-1, 1]` (both sides) is the row's own default and what the catalogue roadblock draws; the region wall overrides it on both of its own shapes — `SealPlanner.place_hard_on()` builds its road body, between its two sidewalk ones, with no sides at all, and `RegionPlanner._alley_mouth_wall_body()` builds each of a crossing alley's two mouth bodies with the one side that faces out of the alley rather than the one that would stand inside it: see `docs/CITY.md`, "Regions and the wall". Once heated past `EventDef.HEAT_HUNTS_LEVEL` the one on her side leaves his post and `RoadblockLook._draw_roadblock()` keeps the barrier and the other guard drawn where they stand while he raises one hand, palm out, standing at his post for his notice, then runs after her, reaches for her within his 38px lunge, and leaves at the jog once the chase is over (`RoadblockLook._chasers_pose()`), each read from the guard's own heading; the guard of the far post leaves at the jog too. See "The modelled guard" below. This is the impassable event row, not the traversable checkpoint kit below. |
 | Closing roadblock (the barrier that shuts its whole street) | `closing_roadblock_segment.svg` (22×30) broadside on and `closing_roadblock_segment_vertical.svg` (20×30) end-on, picked by the spread's axis (`EventPictures.closing_roadblock_segment_texture()`), and `closing_roadblock_end.svg` at the ends, repeated and capped by `_draw_spread()` as the open roadblock's are, at the band's whole length, 240px or 288px, wall to wall. The same canvases as the open roadblock's, so its guards' posts (`EventFootprints.guard_post_offset()`, measured off the open roadblock's pictures) stand clear of it the same way. Told apart from the open one at a glance: the concrete is lower, a coil of razor wire runs along its top (loops every 5.5px broadside, every 7.5px end-on, so stretched copies meet on the same phase), and its face carries square red and cream blocks where the open one has diagonal stripes; the end post holds a steel picket for the wire's end. `closing_roadblock_block.svg` is the screen-edge badge's own icon: one block under the wire, a silhouette with a row of loops over a low block where the open roadblock's badge (`checkpoint_block.svg`) is flat-topped. Drawn by `RoadblockLook`, so its guards, its chaser and its far guard are the open roadblock's; a sheet of both kinds is in `docs/evidence/m199-closing-roadblock-2026-11-25/`. |
 | Checkpoint hut and gate (the region door structure) | Paths under `art/checkpoints/`, not `art/events/`. `checkpoint_hut` draws one of `hut_{north,south,east,west}.svg` chosen from `CityMap.pavement_inward()` at the tile it stands on, doorway facing the carriageway, and the modelled guard beside it, standing toward the viewer, his hand raised while he warns her. `checkpoint_gate` draws `boom_gate_ns_{lowered,raised}.svg` or `boom_gate_ew_{lowered,raised}.svg` — `ns` for a north-south road, `ew` for an east-west one, read off the instance's own facing — raised or lowered from the shared `GateState`. The hut and the gate use `EventLook._draw_at_anchor()`, not `Sprites.draw_standing()`'s bottom-centre assumption, since the kit's own anchors are off-centre. See "The modelled guard" below. |
@@ -417,7 +416,7 @@ again at most thirty times a second, and wheels turned by the true road would fl
 its picture, its bob and its redraw key from there, as the police car does.
 
 The event vehicles that drive, but the police car, keep their drawings, and so do the two crashed cars of a crash
-closure; all of these, the police car too, stand at about half their real size beside the crowd's cars. The vehicles that
+closure; all of these stand at about half their real size beside the crowd's cars. The police car and the vehicles that
 park, back into a building or stand burnt out are at real size ("The vehicles at real size", below). The script that
 renders the car and the taxi at real size is `render.py` of the
 [real-size vehicles' record](evidence/art-real-size-moving-vehicles-2026-12-15/README.md) (`tools/render_models.py`
@@ -469,19 +468,18 @@ family with no SVG, rendered by the same camera in the same line and colors.
   arms run back, so from the side the lenses are seen one behind the other.
 - **Each lamp has a picture of its own for each color it shines in** (`police_car_<way>_bar_<number>_<color>.png`, numbered from the
   car's left, and `_grille_left`, `_grille_right` in the three ways that show the front), the lamp and the light close
-  round it, laid over the body while the car is on a call ("The lamps that flash" below). How they are made, and the same car at
-  the size to come: `docs/evidence/lilac-lemur-flashing-lights-2026-12-22/`.
+  round it, laid over the body while the car is on a call ("The lamps that flash" below). How they are made: `docs/evidence/lilac-lemur-flashing-lights-2026-12-22/`.
 - **The body and the wheels are two pictures on one canvas**, the wheels over the body: they stay on
-  the ground while the body rides its bob. The canvases are 46×30 heading east
-  or west, 30×46 north or south and 52×42 on the diagonals, with two empty rows below what is drawn
-  in all but the first.
+  the ground while the body rides its bob. Two rows below what is drawn are empty
+  but heading east or west. The canvases, and where each small picture is laid, are in `police_car_places.json` beside them.
 - **Its wheels and their arches are the crowd's cars'** ("The modelled car" above): five muted spokes
   that roll, in three pictures but from the front and from behind, with the arch closed down to the
   tire. `EventVehicleLook` asks `RollingWheels` for the picture, the bob and the term of the redraw
   key, so driving on it is drawn again once in 8 px of road, and one that stands shows the picture it
   stopped on.
-- **How big the game takes it to be is not read off the picture**: 46×26, the car seen from the side
-  with no roof over it, decides when it counts as in her view (`ModelledVehicle.standing_size()`).
+- **How big the game takes it to be is not read off the picture**: its ground is `VehicleFootprint`'s, and its side with no
+  roof over it decides when it counts as in her view (`ModelledVehicle.standing_size()`).
+- **Its front doors have a picture each, open** (`VehicleKit.doors()`), which nothing in the game lays over it yet.
 - **It casts a long shadow of its own shape** in place of the ovals (below).
 
 **The lamps that flash.** The police car and the fire engine flash while they are on a call (`EventInstance.is_on_a_call()`;
@@ -576,8 +574,8 @@ modelled pedestrian and from a child modelled beside it: `art/illustrated/park-p
 with no SVG. Four grown-ups (`ParkPersonLook.GROWN_UPS`: short brown hair, short gray hair, long hair, black
 curls) and two children (`CHILDREN`: short fair hair, brown pigtails), dealt in each park once the
 places are found (`ParkPeople`), so that the person of their kind nearest to anybody is never their own double and
-everybody is there once before anybody is there twice. A double further off is possible: a third child on a
-playground, which about two playgrounds in five have, looks like one of the other two
+everybody is there once before anybody is there twice. A double further off is possible: a third child in a
+sandbox, which half of them have, looks like one of the other two
 (`tests/probes/park_people_places.gd` counts them over thirty cities). None wears glasses, so that a blink shows.
 
 - **A person is three pictures, one over the other**: the coat in grays, the same for everybody and tinted
@@ -591,8 +589,9 @@ playground, which about two playgrounds in five have, looks like one of the othe
 - **It is drawn anew only when something of it changes, and only on the screen** (`DrawnView`): away from it
   a person keeps their time, and is run on to now on the first frame back in the view's margin.
 - **Who sits faces as their bench does, any of the four ways; who stands and who plays faces south, east or west.** Nobody
-  who stands shows their back, so there is no picture of it. None is mirrored. A child's play lies on the
-  playground's sand (`ParkPersonLook.PLAY_GROUND`).
+  who stands shows their back, so there is no picture of it. None is mirrored. A child kneels
+  in the sand of a sandbox, where all that it digs lies inside the planks, or stands on both feet beside the swings of a small
+  playground, where there is no sand (`Playground.children()`).
 - **The bench stays when the person gets up**; so do a child's pail and dug sand.
 - **On day 12 the cordon walks the swing park's people out**: a child on their own feet, in two steps and a stand from
   four sides, with the head they played with; a grown-up as the crowd's walker (`WalkerFigure`) in their own coat.
@@ -615,7 +614,7 @@ The benches from four sides are `benches.py`'s, in
 
 ### The things of a park
 
-`ParkThings` names each picture and holds its ground point; the parks' trees, the small fountain, the statue, the beds and the lamp are drawn from it (`ParkThing`), and nothing in the game draws the rest yet; a park's trash can is the streets' nearly empty one (`ParkBin`). All are rendered from models at
+`ParkThings` names each picture and holds its ground point; the parks' trees, the small fountain, the statue, the beds, the lamp and the playground's pieces are drawn from it (`ParkThing`), and nothing in the game draws the rest yet; a park's trash can is the streets' nearly empty one (`ParkBin`). All are rendered from models at
 25px a metre, a direct PNG family with no SVG.
 
 - **The hedge fills its tile**, 32px deep and as long as the tile is, 1.2m high, or 60cm round a square. A piece is asked for by
@@ -630,7 +629,7 @@ The benches from four sides are `benches.py`'s, in
   it can be laid over the lamp in its own color at dusk.
 - **A way in** is a strip of gravel from gatepost to gatepost, with a row of dark setts on the sidewalk's edge, in parts that fill a
   gap of any length: an end for each post, a middle that repeats and is cut, and the path that leaves it.
-- **The bin** is the streets' (`art/illustrated/street-fixtures/`), and the sand is the ground's.
+- **The bin** is the streets' (`art/illustrated/street-fixtures/`).
 
 `tools/render-models.sh park-things` makes them; the models and the sheets are in
 [their record](evidence/sandy-penguin-the-parks-things-as-pictures-2026-12-22/README.md).
@@ -939,10 +938,21 @@ The [comic identity record](evidence/comic-identity-2026-09-12/GENERATION.md) ma
 derivatives and both exported stroller icon sizes to their SVG sources. The social card is
 the logo flattened onto opaque white; the rounded slate icon plate remains part of the mark.
 
+**A playground's floor** is of the same family and lies in a park as the paths do: soft rubber, as playgrounds have it, inside a
+band of concrete level with it. `Playground` (`src/city/playground.gd`) says which pieces a ground of its size has, where they
+stand, where children may be, where the floor is open for the gravel that leads there, and where a light mat (`play_mat`) lies at
+the slide's end; no mat lies under the swings. There are two floors, poured rubber
+in one color (`play_poured`) and square rubber tiles (`play_tiles` with a few `play_tile_light`), and a park has one or the other by
+the city's seed, half of them each (`GroundTiles.play_floor_of()`). A rubber tile is 16 px wide and a third of a tile of the game
+deep. The floor begins at the playground's own corner. `make_play.py` in
+[its folder](evidence/minty-ibis-the-playground-floor-2026-12-23/README.md) renders it, `make_swing.py` there the swings, and `make_sandbox.py` the
+sandbox of 80 by 64 px. The sandbox is two `ParkThing`s, the box sorted by its far edge and its front plank (`sandbox_front`) by its
+near one, so that the children in it are drawn between them.
+
 ## PNG replacements
 
 `art/illustrated/svg-transfer/tiles/` contains native 32×32 replacements for the ground that has no model: the grass, the forest,
-the sand, the spoiled ground and the land round the city. `GroundLayers` builds the city's presentation TileSet from regions of
+the spoiled ground and the land round the city. `GroundLayers` builds the city's presentation TileSet from regions of
 the baked `ground` page, retaining source IDs and native cell geometry. `CityEdge` draws the mountain from the
 `ground` atlas group's own baked region (`AtlasLibrary.region(&"tiles/mountain")`, acquired and
 released alongside `street_kit`) for its separate repeated drawing. The prepared `alley_draft` has
@@ -1025,8 +1035,9 @@ and the part of a curb that takes the yellow of her route.
   from all four in a larger one. The round place is the smallest of the three sizes (92 by 64 px) unless the lawn is over
   500 px both ways, where the largest that finds room is taken. A path swings aside in one of the long curves
   (`ParkPaths.CURVES`) where there is room for it and runs straight where there is not, two pictures of each for a path up
-  the screen and two for one across; it turns no corner. The playground's sand lies just past the round place, one whole
-  side of it on the edge of a path. Where all of it lies is worked out once, when the city is made (`ParkLayout`, which
+  the screen and two for one across; it turns no corner. The playground lies just past the round place, one whole
+  side of it along a path with 18 px of grass between them, where a lamp stands, and a short length of the same gravel leads across
+  the grass to its floor. Where all of it lies is worked out once, when the city is made (`ParkLayout`, which
   `CityMap.park_layout()` hands to the ground's drawing); a lawn with no room for it has plain grass. `make_paths.py` in the
   same folder renders the straight lengths, the curves and the round places.
 

@@ -529,13 +529,13 @@ func way_past(her: HerOnTheStreet) -> WayPastHer:
 		answer.ask_to_set_off(way, _touch, her.ground(), her.going(), reach)
 	return answer
 
-## **It keeps over for `her` at the curb beside its way** (`_berth_beside()`): in the lane it drives as far as it drives
+## **It keeps over for `her` at the curb beside its way** (`LaneBerth.beside()`): in the lane it drives as far as it drives
 ## straight on, and in the one it turns into, by where its arc ends, until the arc has begun.
 func _keep_over_for(her: HerGround) -> void:
 	var turn := _lane.turn()
 	var is_in_the_arc := _lane.is_in_the_arc()
 	var runs := 0.0 if is_in_the_arc else _straight_ahead() if turn == null else _lane.turn_run_up()
-	_over_for_her = _berth_beside(her, _lane.street().lane(_lane.lane_index()), _lane.is_vertical(), _lane.lane_centre(), _mover.position,
+	_over_for_her = LaneBerth.beside(her, _car, _lane.street().lane(_lane.lane_index()), _lane.is_vertical(), _lane.lane_centre(), _mover.position,
 			_mover.heading(), runs)
 	_berth.keep(_over_for_her)
 	if turn == null or is_in_the_arc or turn.is_about_face():
@@ -543,7 +543,7 @@ func _keep_over_for(her: HerGround) -> void:
 	var up := turn.exits_vertically()
 	var joins := _map.lattice().streets(up).lane(turn.exit_lane_index())
 	var line := CrowdLanes.lane_centre(_map.lattice().streets(up), turn.exit_corridor_index(), turn.exit_lane_index())
-	_end_the_turn_off_its_line(-joins.curb_side() * _berth_beside(her, joins, up, line, turn.lands_at(), turn.landing_heading(),
+	_end_the_turn_off_its_line(-joins.curb_side() * LaneBerth.beside(her, _car, joins, up, line, turn.lands_at(), turn.landing_heading(),
 			Tuning.CAR_ZEBRA_SIGHT))
 
 ## Has the turn it has not begun end `off` px off its lane's line, where it has the run-up for that and sweeps nothing but
@@ -558,28 +558,6 @@ func _end_the_turn_off_its_line(off: float) -> void:
 		_lane.lengthen_the_run_up(further_on)
 	else:
 		turn.land_off_its_line(was)
-
-## **How far over a car keeps for `her` while it drives `runs` px straight on from `at` along `heading`**, in the lane
-## `of_a_lane` whose line is at `line` across a street that runs `up` the screen or across it: as much as leaves `KEEPS_CLEAR`
-## between its side and her ground however she turns her stroller, and no more than the lane has. A lane is half its road
-## and wider than a car, so a car goes by somebody at the curb's very edge whom it would touch on its lane's line; only for
-## somebody it would touch even there does it wait (`WayPastHer`). Nothing for her on the road past its line or behind its
-## tail.
-func _berth_beside(her: HerGround, of_a_lane: StreetLane, up: bool, line: float, at: Vector2, heading: Vector2, runs: float) -> float:
-	var ahead := (her.middle() - at).dot(heading)
-	var long := _car.half_length(up) + her.reach()
-	if runs <= 0.0 or ahead > runs + long or ahead < -long:
-		return 0.0
-	var off_the_line := ((her.middle().x if up else her.middle().y) - line) * of_a_lane.curb_side()
-	if off_the_line <= 0.0:
-		return 0.0
-	var wide := _car.half_width(up)
-	return clampf(KEEPS_CLEAR + VehicleTouch.TOUCHES_WITHIN + her.reach() + wide - off_the_line, 0.0, _spare_in(of_a_lane, up))
-
-## How far over from its line toward the middle a car in `of_a_lane` of a street that runs `up` the screen or across it may be
-## and still be in that lane.
-func _spare_in(of_a_lane: StreetLane, up: bool) -> float:
-	return maxf(0.0, (of_a_lane.band().y - of_a_lane.band().x) * 0.5 - _car.half_width(up) - OFF_THE_MIDDLE)
 
 ## **How far it may go of a half turn in the street before it would come over her**, in px, `INF` for all of it and for any
 ## other turn, whose body stays where no sidewalk is. It does not begin one while she stands where it could touch her
@@ -598,7 +576,7 @@ func _room_to_turn_round_beside_her() -> float:
 	var between := _touch.gap_in_a_turn(turn.point_at(here), turn.heading_at(here), her)
 	if between <= 0.0 and (_has_only_begun or _mover.speed() < VehicleTouch.MOVES_FROM):
 		return 0.0
-	var clear := minf(KEEPS_CLEAR, between) - 0.01
+	var clear := minf(LaneBerth.KEEPS_CLEAR, between) - 0.01
 	var on := DrivenWay.PLACES_EVERY
 	while here + on < turn.length():
 		var walked := _her.going() * minf(on / Tuning.CAR_TURN_SPEED, VehicleTouch.SEES_HER_COME)
@@ -607,29 +585,23 @@ func _room_to_turn_round_beside_her() -> float:
 		on += DrivenWay.PLACES_EVERY
 	return INF
 
-## Whether a half turn in the street comes within `KEEPS_CLEAR` of her somewhere on its arc, however she turns her stroller
+## Whether a half turn in the street comes within `LaneBerth.KEEPS_CLEAR` of her somewhere on its arc, however she turns her stroller
 ## where she stands, or where she walks to within `VehicleTouch.SEES_HER_COME`.
 func _would_turn_into_her(turn: CarTurn) -> bool:
 	if _her == null:
 		return false
 	var going := _her.going()
 	var stands := _her.ground().turned_every_way()
-	if _touch.is_out_of_reach(turn.point_at(0.0), stands, turn.length() + going.length() * VehicleTouch.SEES_HER_COME, KEEPS_CLEAR):
+	if _touch.is_out_of_reach(turn.point_at(0.0), stands, turn.length() + going.length() * VehicleTouch.SEES_HER_COME, LaneBerth.KEEPS_CLEAR):
 		return false
 	var steps := ceili(going.length() * VehicleTouch.SEES_HER_COME / stands.reach())
 	for step in steps + 1:
 		var there := stands.moved_to(stands.middle() + going * VehicleTouch.SEES_HER_COME * float(step) / maxf(1.0, steps))
 		for i in ceili(turn.length() / DrivenWay.PLACES_EVERY) + 1:
 			var at := minf(i * DrivenWay.PLACES_EVERY, turn.length())
-			if _touch.gap_in_a_turn(turn.point_at(at), turn.heading_at(at), there) < KEEPS_CLEAR:
+			if _touch.gap_in_a_turn(turn.point_at(at), turn.heading_at(at), there) < LaneBerth.KEEPS_CLEAR:
 				return true
 	return false
-
-## The px a car keeping over for somebody leaves between its side and her, where its lane has them: a little more than she
-## comes in the time it takes to notice her from a stand.
-const KEEPS_CLEAR := 3.0
-## And between its other side and the middle of the road.
-const OFF_THE_MIDDLE := 1.0
 
 ## Which way across its street its lane's curb lies, `-1.0` or `1.0`.
 func _curb_side() -> float:
@@ -681,22 +653,10 @@ func its_way() -> DrivenWay:
 	way.goes_straight(turn.lands_at(), turn.landing_heading(), Tuning.CAR_ZEBRA_SIGHT)
 	return way
 
-## `length` px of its own lane from here: straight on, and while it comes over to the berth it keeps (`_berth`) a piece for
-## every few px, each on whichever line of its two ends is nearer the curb.
+## `length` px of its own lane from here, as far over as it is by then.
 func _lay_its_lane(way: DrivenWay, length: float) -> void:
 	var heading := _mover.heading()
-	var over := _berth.further_on(BERTH_LAID_EVERY)
-	var to_the_middle := Vector2(-_curb_side(), 0.0) if _lane.is_vertical() else Vector2(0.0, -_curb_side())
-	for i in over.size():
-		var on := i * BERTH_LAID_EVERY
-		if on > length:
-			return
-		var is_last := i == over.size() - 1
-		way.goes_straight(_mover.position + heading * on + to_the_middle * ((over[i] if is_last else minf(over[i], over[i + 1])) - over[0]),
-				heading, length - on if is_last else minf(BERTH_LAID_EVERY, length - on))
-
-## How long the pieces are that a car's way over to its berth is laid in, in px.
-const BERTH_LAID_EVERY := 8.0
+	_berth.lay(way, _mover.position - LaneBerth.toward_the_middle(heading) * _berth.over(), heading, length)
 
 ## **The crowd found her on the road**, `ahead` px in front of its centre and `across` px to the side of its line:
 ## how far its own way goes before its box covers her is worked out once a width (`_way_to()`), within the furthest
@@ -1091,7 +1051,7 @@ func _try_an_arm(slot: TurnCandidate, band: int, turning: float, box: Vector2i) 
 		return false
 	var turn := _arm_turn(band, turning, box)
 	var joins := _lane.crossing_street().lane(turn.exit_lane_index())
-	turn.land_off_its_line(-joins.curb_side() * _spare_in(joins, turn.exits_vertically()))
+	turn.land_off_its_line(-joins.curb_side() * LaneBerth.spare_in(joins, _car.half_width(turn.exits_vertically())))
 	return _try_a_turn(slot, turn)
 
 ## Where a half turn in the junction of corridor `band` begins for the car to stay before the far curb of the road there,

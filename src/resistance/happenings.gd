@@ -306,7 +306,7 @@ func _make_the_park_ground_current(reach: DayReach) -> void:
 ## Where day 10's raid stands at her building: **vans in the street at her building with a patrol,
 ## and the doorstep stays reachable** (PLAYTEST-122). Two `night_raid` vans on the far sidewalk of
 ## her own street, `RAID_VAN_OFFSET_TILES` either side of her door (`RaidVans.stand_on()`), and a patrol car pacing the
-## carriageway between them. The far sidewalk rather than hers, because a van's body closes the
+## lane between them, on its line, as every car drives. The far sidewalk rather than hers, because a van's body closes the
 ## sidewalk it stands on (`SidewalkStance`), and on her own side two of them would leave the
 ## door reachable only across the traffic; on the far side her own sidewalk runs past the door
 ## open both ways, and the vans are across the street from it, facing it.
@@ -317,11 +317,12 @@ func _plan_the_raid() -> void:
 	var street := _map.lattice().across()
 	var corridor := door.y - street.offset_at(door.y)
 	_raid_vans = RaidVans.stand_on(_map, _rows.by_id("night_raid"))
-	var lane := corridor + street.road_start()
-	var from := Vector2i(door.x - RAID_PATROL_REACH_TILES, lane)
-	var to := Vector2i(door.x + RAID_PATROL_REACH_TILES, lane)
+	var lane := CrowdLanes.road_lane(street, -1.0)
+	var from := Vector2i(door.x - RAID_PATROL_REACH_TILES, corridor + lane)
+	var to := Vector2i(door.x + RAID_PATROL_REACH_TILES, corridor + lane)
 	if _map.is_walkable(from) and _map.is_walkable(to):
-		_raid_beat = PackedVector2Array([_map.tile_to_world(from), _map.tile_to_world(to)])
+		var line := CrowdLanes.lane_centre(street, street.index_at(door.y), lane)
+		_raid_beat = PackedVector2Array([Vector2(_map.tile_to_world(from).x, line), Vector2(_map.tile_to_world(to).x, line)])
 
 ## **What she comes home to**: the raid arrives once she has left, is `Tuning.OUT_OF_SIGHT` from
 ## her door and none of it would be on screen — each van's and the patrol car's whole drawing, at
@@ -353,7 +354,7 @@ func _maybe_raid(her: Vector2) -> void:
 	if _raid_beat.size() == 2:
 		var pacing := row.redraft()
 		pacing.route(row.route().pacing())
-		pacing.vehicle(VehicleSpec.driving().called_to_a_scene())
+		pacing.vehicle(VehicleSpec.driving().on_the_ground_of(&"police_car").called_to_a_scene())
 		var patrol := pacing.build()
 		_raid.append(_events.spawn_extra(patrol, _raid_beat[0], _raid_beat))
 	# What she comes home to besides the raid itself: her own street door, sealed, out of her

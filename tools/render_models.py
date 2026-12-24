@@ -120,6 +120,13 @@ def _out(name: str) -> tuple[str, str]:
 
 
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
+PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
+# Both floors a playground may have and the mat at a slide's end. That script makes a second color for poured rubber,
+# which is not the game's.
+PLAY_FLOORS = (
+    *("play_poured", "play_tiles", "play_tile_light", "play_mat"),
+    *(f"play_edge_{side}" for side in "nsew"),
+)
 FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
 HEADS = "golden-magpie-front-diagonals-2026-12-14"
 PARENTS_GAME = "golden-magpie-parents-in-game-2026-12-14"
@@ -395,6 +402,8 @@ CREWS = "quiet-bunny-cable-and-power-crews-2026-12-23"
 WORKER = "silver-alpaca-the-worker-goes-up-and-down-2026-12-21"
 BACKING_TRUCK = "brisk-toad-backing-truck-real-size-2026-12-21"
 STANDING = "art-real-size-standing-scenes-2026-12-15"
+MOVING_VEHICLES = "art-real-size-moving-vehicles-2026-12-15"
+AT_REAL_SIZE = ("--size", "1.9")
 DOORS = "brisk-toad-the-doors-open-2026-12-22"
 # The ways a wheel is seen turning, which are rendered again at its two later steps.
 TURNING = ("east", "south-east", "south-west", "west", "north-west", "north-east")
@@ -618,6 +627,10 @@ FAMILIES: tuple[Family, ...] = (
         "what stands and lies in a park: hedge, lamp, beds, fountains, statue, playground, trees, pond, gravel",
         (
             Blender(_record(PARK_THINGS, "render.py"), _out("park-models"), card=True),
+            # The swings again, with brighter chains, over those of the step before.
+            Blender(_record(PLAYGROUND, "make_swing.py"), _out("park-models"), card=True),
+            # The larger sandbox over the small one, and its front plank.
+            Blender(_record(PLAYGROUND, "make_sandbox.py"), _out("park-models"), card=True),
             Blender(_record(PARK_THINGS, "gravel.py"), _out("park-gravel"), card=True),
             Python(
                 _record(PARK_THINGS, "family.py"),
@@ -665,26 +678,34 @@ FAMILIES: tuple[Family, ...] = (
         (Take("taxi/taxi_*_body.png", "crowd-taxi"), Take("taxi/taxi_*_trim.png", "crowd-taxi")),
         ("crowd-taxi/*.png",),
     ),
-    Family(
+    _real_size(
         "police-car",
-        "the police car and its wheels, its lamps while they shine, and its long shadows",
+        "the police car at real size, its wheels, lamps while they shine, doors and long shadows",
+        "police_car",
         (
-            Blender(WHEELS, ("--car", "police_car", *_out("police"))),
-            Blender(_record("busy-koala-police-car-wheels-2026-12-15", "police_shadows.py"), _out("police-shadows")),
-            Blender(_record(FLASHING, "police_lamps.py"), _out("police-lamps")),
+            Blender(_record(MOVING_VEHICLES, "render.py"), ("--vehicle", "police_car", *_out("police"), *AT_REAL_SIZE)),
+            Blender(_record(FLASHING, "police_lamps.py"), (*_out("police-lamps"), *AT_REAL_SIZE)),
             Python(
                 _record(FLASHING, "cut_lamps.py"),
-                ("--renders", "{work}/police-lamps", "--vehicle", "police_car", *_out("police-lamps-cut")),
+                (
+                    "--renders",
+                    "{work}/police-lamps",
+                    "--vehicle",
+                    "police_car",
+                    *_out("police-lamps-cut"),
+                    *AT_REAL_SIZE,
+                ),
                 ("numpy==2.3.5",),
             ),
+            *_doors("police_car"),
+            Python(
+                _record("golden-pelican-the-police-car-at-real-size-2026-12-23", "collect_police.py"),
+                (
+                    *("--models", "{work}/police", "--lamps", "{work}/police-lamps-cut"),
+                    *("--doors", "{work}/patches-police_car", *_out("real-police_car")),
+                ),
+            ),
         ),
-        (
-            Take("police/muted/police_car_*.png", "event-vehicles", ((r"_body\.png$", ".png"), FIRST_WHEELS)),
-            Take("police-lamps-cut/police_car_*.png", "event-vehicles"),
-            Take("police-shadows/police_car_*.png", "long-shadows"),
-        ),
-        ("event-vehicles/police_car_*.png", "long-shadows/police_car_*.png"),
-        (Entry("police-shadows/shadows.json", "car", "police_car"),),
     ),
     Family(
         "street-fixtures",
@@ -712,7 +733,7 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "ground",
-        "the ground: streets, alleys, squares, her steps and a park's paths",
+        "the ground: streets, alleys, squares, her steps, a park's paths and a playground's floor",
         (
             Blender(_record(GROUND, "make.py"), _out("ground-pieces"), card=True),
             # Her steps alone are of the ground, so of her home's front one version with its door shut is enough.
@@ -730,6 +751,7 @@ FAMILIES: tuple[Family, ...] = (
                 _out("ground-paths"),
                 card=True,
             ),
+            Blender(_record(PLAYGROUND, "make_play.py"), (*_out("ground-play"), "--only", *PLAY_FLOORS), card=True),
             Python(
                 _record("sandy-penguin-the-ground-in-the-game-2026-12-22", "family.py"),
                 (
@@ -738,7 +760,7 @@ FAMILIES: tuple[Family, ...] = (
                 ),
             ),
         ),
-        (Take("ground/*.png", "ground"),),
+        (Take("ground/*.png", "ground"), Take("ground-play/play_*.png", "ground")),
         ("ground/*.png",),
     ),
     Family(
@@ -904,10 +926,7 @@ FAMILIES: tuple[Family, ...] = (
 )
 
 # Models in the records that have no picture in the game, so there is nothing to render them into. Not a full list.
-NOT_IN_GAME = (
-    "the larger fire truck, the police car at real size, the mail truck that drives with its driver, the crashed "
-    "cars and the firefighters"
-)
+NOT_IN_GAME = "the larger fire truck, the mail truck that drives with its driver, the crashed cars and the firefighters"
 
 
 def _expanded(arg: str) -> list[str]:

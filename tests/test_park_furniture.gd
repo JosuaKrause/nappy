@@ -13,10 +13,10 @@ const SIZES: Dictionary[Vector2i, float] = {
 	Vector2i(10, 10): 1.0, Vector2i(10, 12): 1.0, Vector2i(27, 10): 2.25, Vector2i(10, 26): 2.2, Vector2i(27, 26): 5.85,
 }
 const NUMBERS := 16
+## Enough small parks for one with room for no lamp but by its edge.
+const MANY := 200
 ## What the open place of park number so and so has in its middle, one after the other.
 const MIDDLES: Array[StringName] = [&"fountain", &"statue", &"round_bed", &""]
-## What the swing frame is drawn over, standing on the sand as the map has it, 8 px in from its edge.
-const SWING := Vector2(56.0, 34.0)
 
 func run(t: TestRunner) -> void:
 	for size: Vector2i in SIZES:
@@ -32,26 +32,23 @@ func run(t: TestRunner) -> void:
 		_test_a_walk_goes_round_what_stands(t, size, parks)
 		_test_a_crown_hides_who_stands_behind_it(t, size, parks)
 	_test_the_same_number_furnishes_the_same_park(t)
+	_test_every_park_has_a_lamp_and_only_the_last_resort_is_by_the_edge(t)
 	_test_only_trees_clear_of_a_fence_stand_behind_it(t)
 	_test_something_solid_leaves_her_way_past_a_bench(t)
 	_test_a_monument_hides_who_stands_behind_it_and_a_chaser_goes_round_it(t)
 
 func _layout(size: Vector2i, number: int) -> ParkLayout:
 	var none: Array[ParkLayout.Entrance] = []
-	return ParkLayout.new(TileGrid.even(), Rect2i(FIRST, size), number, none, ParkLayout.Style.SWINGING, ParkLayout.SAND, Rect2i(),
+	return ParkLayout.new(TileGrid.even(), Rect2i(FIRST, size), number, none, ParkLayout.Style.SWINGING, Rect2i(),
 			MIDDLES[number % MIDDLES.size()])
-
-func _swing(layout: ParkLayout) -> Rect2:
-	var sand := layout.sand_ground()
-	return Rect2(Vector2(sand.get_center().x - SWING.x * 0.5, sand.end.y - 8.0 - SWING.y), SWING)
 
 func _furnished(size: Vector2i, number: int) -> ParkFurniture:
 	var layout := _layout(size, number)
-	return ParkFurniture.new(layout, number, SIZES[size], _swing(layout))
+	return ParkFurniture.new(layout, number, SIZES[size], layout.laid_out())
 
-## *(inbox #2672 in round-heron: "park benches and playgrounds should go next to paths")*: every bench has gravel or sand right
-## before its front and none under it, or the middle where the paths leave the open place too small for it, a small park has three and a park of four blocks six to twelve, one of them looks at the
-## playground wherever there is a place for one, and none stands on the open lawn.
+## *(inbox #2672 in round-heron: "park benches and playgrounds should go next to paths")*: every bench has gravel or a playground right
+## before its front and none under it, or the middle where the paths leave the open place too small for it, a small park has three and a park of four blocks six to twelve, one of them looks at a small
+## playground and two at a large one wherever there is a place for one, and none stands on the open lawn.
 func _test_the_benches_stand_by_a_path_and_face_it(t: TestRunner, size: Vector2i, parks: Array[ParkFurniture]) -> void:
 	var wrong: Array[String] = []
 	var ways := {}
@@ -60,22 +57,22 @@ func _test_the_benches_stand_by_a_path_and_face_it(t: TestRunner, size: Vector2i
 		var benches := parks[number].benches()
 		if benches.size() < 3 or benches.size() > 12 or SIZES[size] > 4.0 and benches.size() < 6:
 			wrong.append("%d has %d benches" % [number, benches.size()])
-		var by_the_sand := {}
+		var by_the_playground := {}
 		for spot in layout.bench_spots():
-			if spot.looks_at_the_sand():
-				by_the_sand[spot.at()] = true
-		var one_there := false
+			if spot.looks_at_the_playground():
+				by_the_playground[spot.at()] = true
+		var there := 0
 		for bench in benches:
 			ways[bench.way()] = true
-			one_there = one_there or by_the_sand.has(bench.at())
+			there += int(by_the_playground.has(bench.at()))
 			var foot := bench.foot()
 			var before := Rect2(foot.position + ParkSeat.FACES[bench.way()] * (ParkLayout.HER_WAY if layout.middle() != &"" else 10.0), foot.size)
 			if not layout.is_clear(foot) or layout.is_clear(before):
 				wrong.append("%d at %s is not before a path" % [number, bench.at()])
 			if parks[number].is_on_the_open_lawn(foot):
 				wrong.append("%d at %s is on the open lawn" % [number, bench.at()])
-		if not one_there and not by_the_sand.is_empty():
-			wrong.append("%d has none at the playground" % number)
+		if there < (2 if layout.playground().size == ParkLayout.LARGE else mini(1, by_the_playground.size())):
+			wrong.append("%d has %d at the playground" % [number, there])
 	t.check(wrong.is_empty(), "every bench of a park of %s stands by a path and faces it (not %s)" % [size, wrong.slice(0, 4)])
 	t.check(ways.size() == ParkSeat.FACES.size(), "and they face every way (%s)" % [ways.keys()])
 
@@ -96,7 +93,7 @@ func _test_she_has_her_way_past_everything_solid(t: TestRunner, size: Vector2i, 
 				return other != thing and other.foot().intersects(round_it) and not _are_one(thing, other) and not _are_one(other, thing))
 			if not layout.lawn().encloses(round_it) or not others.is_empty():
 				tight.append("%d: %s at %s" % [number, thing.thing(), thing.at()])
-			if thing.at() == layout.paths().meets():
+			if thing.at() == layout.paths().meets() or parks[number].pieces().has(thing):
 				continue
 			if not layout.is_clear(foot) or parks[number].is_on_the_open_lawn(foot):
 				tight.append("%d: %s at %s on a path or the lawn" % [number, thing.thing(), thing.at()])
@@ -159,7 +156,7 @@ func _test_every_second_bench_has_a_trash_can_at_its_end(t: TestRunner, size: Ve
 	t.check(cans > parks.size() / 2, "and there are some (%d)" % cans)
 
 ## A flower bed and a lamp stand near a path and never on one; the lamps are 190 px apart or more, so their light is spread, and
-## no lantern lies over a bench, a trash can, a bed, the middle, the swing or the sand.
+## no lantern lies over a bench, a trash can, a bed, the middle or the playground.
 func _test_beds_and_lamps_stand_beside_the_paths(t: TestRunner, size: Vector2i, parks: Array[ParkFurniture]) -> void:
 	var wrong: Array[String] = []
 	var beds := 0
@@ -179,7 +176,7 @@ func _test_beds_and_lamps_stand_beside_the_paths(t: TestRunner, size: Vector2i, 
 			if not layout.is_clear(lamp.foot()) or layout.is_clear(lamp.foot().grow(11.0)) or park.is_on_the_open_lawn(lamp.foot()):
 				wrong.append("%d: a lamp at %s" % [number, lamp.at()])
 			var lantern := Rect2(lamp.drawn().position, Vector2(lamp.drawn().size.x, 24.0))
-			if lantern.intersects(layout.sand_ground()) or lantern.intersects(_swing(layout)) \
+			if lantern.intersects(layout.play_ground()) \
 					or park.solids().any(func(thing: ParkFurniture.Standing) -> bool: return thing.drawn().intersects(lantern)):
 				wrong.append("%d: the lantern at %s lies over something" % [number, lamp.at()])
 			if here.any(func(other: ParkFurniture.Standing) -> bool: return other != lamp and other.at().distance_to(lamp.at()) < 190.0):
@@ -196,11 +193,11 @@ func _test_a_monument_hides_who_stands_behind_it_and_a_chaser_goes_round_it(t: T
 		var layout := _layout(size, number)
 		var park := _furnished(size, number)
 		var high := park.solids().filter(func(thing: ParkFurniture.Standing) -> bool: return thing.stops_a_chaser())
-		t.check(high.size() == (1 if layout.middle() in [&"fountain", &"statue"] else 0),
-				"a chaser goes round a fountain and a statue and over the rest (%d, %s)" % [high.size(), layout.middle()])
-		if high.is_empty():
+		t.check(high.size() == (2 if layout.middle() in [&"fountain", &"statue"] else 1),
+				"a chaser goes round a slide, a fountain and a statue and over the rest (%d, %s)" % [high.size(), layout.middle()])
+		if high.size() == 1:
 			continue
-		var monument: ParkFurniture.Standing = high[0]
+		var monument: ParkFurniture.Standing = high[1]
 		t.check(monument.tiles_under(TileGrid.even()).has(TileGrid.even().tile_at(layout.paths().meets())),
 				"the tile it stands on is one of those he keeps off")
 		var behind := Vector2(monument.at().x, monument.drawn().position.y + 12.0)
@@ -208,19 +205,18 @@ func _test_a_monument_hides_who_stands_behind_it_and_a_chaser_goes_round_it(t: T
 		t.check(park.share_hidden(monument.at() + Vector2(0.0, 24.0), small) == 0.0, "and not who stands before it")
 
 ## **A tree hides events**, so a park has no more than the ten a block it had when they were strewn over it (PLAYTEST-58), and
-## some; and no crown lies over a path, the sand, anything solid, the swing or the open lawn.
+## some; and no crown lies over a path, the playground, anything solid or the open lawn.
 func _test_the_trees_hide_nothing_and_are_no_more_than_before(t: TestRunner, size: Vector2i, parks: Array[ParkFurniture]) -> void:
 	var wrong: Array[String] = []
 	for number in parks.size():
 		var layout := _layout(size, number)
-		var swing := _swing(layout)
 		var trees := parks[number].trees()
 		var solids := parks[number].solids()
 		if trees.is_empty() or trees.size() > roundi(10.0 * SIZES[size]):
 			wrong.append("%d has %d" % [number, trees.size()])
 		for tree in trees:
 			var crown := tree.drawn()
-			if not layout.is_clear(crown) or parks[number].is_on_the_open_lawn(crown) or crown.intersects(swing) \
+			if not layout.is_clear(crown) or parks[number].is_on_the_open_lawn(crown) \
 					or solids.any(func(thing: ParkFurniture.Standing) -> bool: return thing.drawn().intersects(crown)):
 				wrong.append("%d hides something at %s" % [number, tree.at()])
 			if not layout.lawn().has_point(tree.at()):
@@ -303,8 +299,26 @@ func _test_the_same_number_furnishes_the_same_park(t: TestRunner) -> void:
 	var size := Vector2i(10, 12)
 	t.check(_places(_furnished(size, 3)) == _places(_furnished(size, 3)), "the same number furnishes the same park")
 	var layout := _layout(size, 3)
-	t.check(_places(ParkFurniture.new(layout, 4, 1.0, _swing(layout))) != _places(ParkFurniture.new(layout, 5, 1.0, _swing(layout))),
+	t.check(_places(ParkFurniture.new(layout, 4, 1.0, layout.laid_out())) != _places(ParkFurniture.new(layout, 5, 1.0, layout.laid_out())),
 			"and another number another")
+
+## No park is dark, and a lamp nearer the edge than her way is one that stands alone, so no park that has another one is changed by it.
+func _test_every_park_has_a_lamp_and_only_the_last_resort_is_by_the_edge(t: TestRunner) -> void:
+	var dark := 0
+	var by_the_edge := 0
+	var beside_others := 0
+	for size: Vector2i in [Vector2i(10, 10), Vector2i(10, 12)]:
+		for number in MANY:
+			var park := _furnished(size, number)
+			var farther_in := _layout(size, number).lawn().grow(-ParkLayout.HER_WAY)
+			var lamps := _of(park, &"park_lamp")
+			dark += int(lamps.is_empty())
+			for lamp in lamps:
+				if not farther_in.encloses(lamp.foot()):
+					by_the_edge += 1
+					beside_others += int(lamps.size() > 1)
+	t.check(dark == 0, "every small park has a lamp (%d have none)" % dark)
+	t.check(by_the_edge > 0 and beside_others == 0, "one by the edge is the only one there (%d, %d not)" % [by_the_edge, beside_others])
 
 ## The line round a park the run fences stands along its edge: no bench stands there, and the trees that would are left out.
 func _test_only_trees_clear_of_a_fence_stand_behind_it(t: TestRunner) -> void:
@@ -325,9 +339,15 @@ func _test_only_trees_clear_of_a_fence_stand_behind_it(t: TestRunner) -> void:
 
 func _test_something_solid_leaves_her_way_past_a_bench(t: TestRunner) -> void:
 	var park := _furnished(Vector2i(10, 12), 3)
-	var bench := park.benches()[0]
-	var front := bench.foot().get_center() + ParkSeat.FACES[bench.way()] * bench.foot().size * 0.5
 	var reach := 9.0
-	var before := ParkSeat.FACES[bench.way()]
-	t.check(not park.leaves_her_way(front + before * (reach + ParkLayout.HER_WAY - 0.1), reach), "a body nearer a bench than her way is refused")
-	t.check(park.leaves_her_way(front + before * (reach + ParkLayout.HER_WAY + 0.1), reach), "and one she passes is not")
+	var asked := 0
+	for bench in park.benches():
+		var before := ParkSeat.FACES[bench.way()]
+		var front := bench.foot().get_center() + before * bench.foot().size * 0.5
+		var past := front + before * (reach + ParkLayout.HER_WAY + 0.1)
+		t.check(not park.leaves_her_way(front + before * (reach + ParkLayout.HER_WAY - 0.1), reach), "a body nearer a bench than her way is refused")
+		if (park.solids() + park.others()).all(func(other: ParkFurniture.Standing) -> bool:
+				return other == bench or not other.foot().grow(reach + ParkLayout.HER_WAY).has_point(past)):
+			asked += 1
+			t.check(park.leaves_her_way(past, reach), "and one she passes is not")
+	t.check(asked > 0, "of the benches with nothing else before them (%d)" % asked)

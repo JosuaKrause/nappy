@@ -99,6 +99,10 @@ func _drive(car: EventInstance, where: WhereSheIs, player: Stroller, wish: Cross
 	car.step(STEP)
 	car.propagate_call("force_update_transform", [], true)
 
+## From the middle of `car` to its nose, as it heads.
+func _to_its_nose(car: EventInstance) -> float:
+	return car.vehicle_ground().half_extents(car.facing_now()).x
+
 ## How far she gets walking `heading` for up to `distance`, stopping at the first contact.
 func _walk(player: Stroller, heading: Vector2, distance: float) -> float:
 	var walked := 0.0
@@ -123,7 +127,7 @@ func _test_her_walk_into_a_standing_car_stops_at_its_side(t: TestRunner) -> void
 	var car_where := WhereSheIs.nowhere()
 	var car := _car(t, _patrol(), PackedVector2Array([Vector2.ZERO, Vector2(400.0, 0.0)]), null,
 			car_where)
-	var shape := car.ground_shape()
+	var to_its_side := car.vehicle_ground().half_extents(car.facing_now()).y
 	for approach: Vector2 in [Vector2.DOWN, Vector2.UP]:
 		var start: Vector2 = -approach * 80.0
 		var player := _her(t, start, approach)
@@ -132,7 +136,7 @@ func _test_her_walk_into_a_standing_car_stops_at_its_side(t: TestRunner) -> void
 		t.check(walked < 160.0, "walking %s into a standing patrol car, she is stopped (%.0fpx)"
 				% [approach, walked])
 		# Her pram leads, 14px out on her circumference with its own 8px: it is what touches.
-		var touch := shape.rounding_radius() + Tuning.PLAYER_BODY_RADIUS \
+		var touch := to_its_side + Tuning.PLAYER_BODY_RADIUS \
 				+ Stroller.PRAM_BODY_RADIUS
 		t.check(absf(stopped_at - touch) <= WALK + 0.5,
 				"and stopped where its flank is: her centre %.1fpx from its middle, the touch %.1f"
@@ -175,37 +179,34 @@ func _body_shape(car: EventInstance) -> CollisionShape2D:
 			return child.get_child(0) as CollisionShape2D
 	return null
 
-## The body is the car's drawn ground contact — 42px bumper to bumper and 24px flank to flank —
-## and it turns with the car.
+## The body is the ground of the car she sees, a rectangle as long and as wide as that is at its heading, and it turns
+## with the car: longer across the screen than up it.
 func _test_the_body_is_its_drawn_ground_contact_along_its_heading(t: TestRunner) -> void:
-	var shape := _patrol().ground_shape()
-	t.check(is_equal_approx(shape.reach() * 2.0, 42.0) and is_equal_approx(shape.rounding_radius() * 2.0, 24.0),
-			"the body is 42px long and 24px wide (%.0f by %.0f)" % [shape.reach() * 2.0,
-			shape.rounding_radius() * 2.0])
+	var ground := _patrol().vehicle_ground()
 	var facing_east := EventPictures.icon_for(_patrol().picture())
 	var side := EventPictures.native_size(facing_east)
-	t.check(shape.reach() * 2.0 <= side.x, "and no longer than the side view is drawn (%.0fpx)"
+	t.check(ground.half_length(false) * 2.0 <= side.x, "the body is no longer than the side view is drawn (%.0fpx)"
 			% side.x)
 	var route := PackedVector2Array([Vector2.ZERO, Vector2(0.0, 80.0), Vector2(400.0, 80.0)])
 	var car_where := WhereSheIs.nowhere()
 	var recording := RecordingEventDrawer.new()
 	var car := _car(t, _patrol(), route, null, car_where, null, recording)
 	var collision := _body_shape(car)
-	var capsule := collision.shape as CapsuleShape2D
-	t.check(capsule != null and is_equal_approx(capsule.radius, shape.rounding_radius())
-			and is_equal_approx(capsule.height, shape.reach() * 2.0),
-			"its collision is the same capsule its shadow is drawn from")
-	var spine := Vector2.DOWN.rotated(collision.rotation)
-	t.check(absf(spine.dot(Vector2.DOWN)) > 0.999,
-			"driving south, the capsule lies north-south (%s)" % spine)
+	var box := collision.shape as RectangleShape2D
+	t.check(box != null and box.size.is_equal_approx(ground.half_extents(Vector2.DOWN) * 2.0),
+			"driving south, its collision is the ground it is seen on")
+	var lies := Vector2.RIGHT.rotated(collision.rotation)
+	t.check(absf(lies.dot(Vector2.DOWN)) > 0.999, "and lies north-south (%s)" % lies)
 	# Round the corner of its route, with nobody told where she is: the car turns east on its own.
 	var frames := 0
 	while not car.facing_now().is_equal_approx(Vector2.RIGHT) and frames < 600:
 		car.step(STEP)
 		frames += 1
 	t.check(car.facing_now().is_equal_approx(Vector2.RIGHT), "the car turns east at the corner of its route")
-	spine = Vector2.DOWN.rotated(collision.rotation)
-	t.check(absf(spine.dot(Vector2.RIGHT)) > 0.999, "and turned east, east-west (%s)" % spine)
+	lies = Vector2.RIGHT.rotated(collision.rotation)
+	t.check(absf(lies.dot(Vector2.RIGHT)) > 0.999
+			and box.size.is_equal_approx(ground.half_extents(Vector2.RIGHT) * 2.0),
+			"and turned east, east-west, as long as it is seen there (%s)" % lies)
 	# Drawn on real frames, the picture it tells its drawer to stand is the side view, and its foot
 	# is where the bottom of the picture lands.
 	car.set_process(true)
@@ -213,9 +214,9 @@ func _test_the_body_is_its_drawn_ground_contact_along_its_heading(t: TestRunner)
 		await car.get_tree().process_frame
 	var bodies := _pictures_stood(recording.shown_on(car), facing_east)
 	t.check(bodies.size() == 1, "its side picture is drawn once (%d)" % bodies.size())
-	t.check(not bodies.is_empty() and is_equal_approx(bodies[0].foot.y, shape.rounding_radius()),
+	t.check(not bodies.is_empty() and is_equal_approx(bodies[0].foot.y, ground.southern_reach(Vector2.RIGHT)),
 			"its side picture's bottom lands on its body's southern edge, %.0fpx below the node"
-			% shape.rounding_radius())
+			% ground.southern_reach(Vector2.RIGHT))
 	car.free()
 
 # ----------------------------------------------------------------- driving ---
@@ -360,8 +361,9 @@ func _test_off_the_carriageway_it_stops_for_her_pram(t: TestRunner) -> void:
 	var along: Vector2 = kerb[2]
 	var edge := lane + outward * absf(outward.dot(map.grid().size_of(map.world_to_tile(lane)))) * 0.5
 	var route := PackedVector2Array([lane - along * _beyond_its_warning(), lane + along * 200.0])
-	# Her centre a few pixels onto the sidewalk, her pram reaching into the lane toward the car.
-	var on_the_sidewalk := edge + outward * 4.0
+	# Her centre just on the sidewalk, her pram reaching into the lane further than the car can keep over for it: a few px
+	# further back it goes past, clear of the pram.
+	var on_the_sidewalk := edge + outward * 0.5
 	var car_where := WhereSheIs.nowhere()
 	var car := _car(t, _patrol(), route, map, car_where)
 	var player := _her(t, on_the_sidewalk, -outward)
@@ -377,7 +379,7 @@ func _test_off_the_carriageway_it_stops_for_her_pram(t: TestRunner) -> void:
 	t.check(_stands(car, car_where, player) and deepest >= -0.01,
 			"it stops for her pram in its lane instead (closest %.2fpx)" % deepest)
 	# Standing for her, it stays harmless however she then steps into the road in front of it.
-	var nose := car.global_position + along * (car.ground_shape().reach() + Tuning.PLAYER_BODY_RADIUS
+	var nose := car.global_position + along * (_to_its_nose(car) + Tuning.PLAYER_BODY_RADIUS
 			+ 3.0)
 	player.reset_at(Vector2(nose.x, lane.y), -along)
 	for i in int(3.0 / STEP):
@@ -543,7 +545,7 @@ func _a_wall(map: CityMap) -> Array:
 
 ## **The raid's pacing car never reverses onto her.** The raid's patrol at her door paces a beat,
 ## turning round at each end. She steps into its lane behind it as it nears the end of its beat, at
-## the distances a review measured a strike after 0.02 to 1.37s of warning: a turn that would put
+## the distances from its tail a review measured a strike after 0.02 to 1.37s of warning: a turn that would put
 ## her in front of it within its warning is refused, and it stands for her instead. Far enough
 ## behind, it turns and comes back at her with its whole warning.
 func _test_the_raids_car_never_reverses_onto_her(t: TestRunner) -> void:
@@ -552,7 +554,9 @@ func _test_the_raids_car_never_reverses_onto_her(t: TestRunner) -> void:
 	pacing.route(patrol.route().pacing())
 	var raid := pacing.build()
 	var beat := PackedVector2Array([Vector2.ZERO, Vector2(400.0, 0.0)])
-	for behind: float in [41.0, 49.0, 61.0, 101.0, 141.0]:
+	var to_its_tail := raid.vehicle_ground().half_length(false)
+	for clear: float in [20.0, 28.0, 40.0, 80.0, 120.0]:
+		var behind := to_its_tail + clear
 		var car_where := WhereSheIs.nowhere()
 		var car := _car(t, raid, beat, null, car_where)
 		var player := _her(t, Vector2(0.0, 80.0), Vector2.UP)
@@ -752,7 +756,7 @@ func _test_it_gives_way_at_a_zebra_she_waits_at(t: TestRunner) -> void:
 		_drive(car, car_where, player, wish)
 		struck = struck or car.is_lethal_at(player.global_position)
 		warned = warned or car.closes_on(player.global_position)
-	var nose := car.global_position.x + car.ground_shape().reach()
+	var nose := car.global_position.x + _to_its_nose(car)
 	var paint := map.grid().start_of(map.world_to_tile(zebra)).x
 	t.check(not struck and not warned, "on the zebra she is never warned or struck")
 	t.check(_stands(car, car_where, player, wish) and nose <= paint,
@@ -834,7 +838,7 @@ func _test_it_stands_when_she_steps_off_the_curb_in_front_of_it(t: TestRunner) -
 							break
 						if GapToHer.between(car, player) <= 1.0:
 							if not car.global_position.is_equal_approx(was_at) \
-									and player.global_position.x > car.global_position.x - car.ground_shape().reach():
+									and player.global_position.x > car.global_position.x - _to_its_nose(car):
 								touched.append(case)
 							break
 					car.free()
@@ -854,7 +858,7 @@ func _test_it_does_not_stand_for_her_on_a_crosswalk_far_off(t: TestRunner) -> vo
 	# In the other lane, since a car stands for her in its own lane however far its horn reaches.
 	var her := Vector2(up.start_px(4) + up.sidewalk_px() * 0.5, lane + across.road_px() * 0.5)
 	t.check(map.is_crossing(map.world_to_tile(her)), "she stands on a crosswalk")
-	var reach := _patrol().ground_shape().reach()
+	var reach := _patrol().vehicle_ground().half_length(false)
 	for from: float in [her.x - Tuning.CAR_ZEBRA_SIGHT - reach - 20.0, up.start_px(3) + up.sidewalk_px() + 10.0 - reach,
 			up.start_px(1) - 100.0]:
 		for walks_to_it: bool in [false, true]:
@@ -894,8 +898,8 @@ func _test_it_stops_at_a_red_light(t: TestRunner) -> void:
 	for i in int(5.0 / STEP):
 		was_at = car.global_position
 		car.step(STEP)
-	var nose := car.global_position.x + car.ground_shape().reach()
-	t.check(car.global_position.is_equal_approx(was_at) and nose <= box_x - Tuning.CAR_STOP_LINE_SETBACK + 0.5,
+	var nose := car.global_position.x + _to_its_nose(car)
+	t.check(car.global_position.is_equal_approx(was_at) and nose <= box_x - Tuning.CAR_STOP_LINE_SPARE + 0.5,
 			"on red it stands at the stop line (nose %.0f, box %.0f)" % [nose, box_x])
 	while not signals.green_for(junction, false):
 		signals.advance(0.25)
@@ -966,7 +970,7 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 					for i in int(6.0 / STEP):
 						_drive(car, car_where, player, wish)
 						var nose: float = (car.global_position.x - near) * direction \
-								+ car.ground_shape().reach()
+								+ _to_its_nose(car)
 						furthest = maxf(furthest, nose)
 					cases += 1
 					worst = maxf(worst, furthest)
@@ -975,7 +979,7 @@ func _test_a_far_zebra_holds_it_out_of_the_box(t: TestRunner) -> void:
 						player.free()
 						car.free()
 						continue
-					t.check(furthest <= -Tuning.CAR_STOP_LINE_SETBACK + 0.5
+					t.check(furthest <= -Tuning.CAR_STOP_LINE_SPARE + 0.5
 							and _stands(car, car_where, player, wish),
 							("at %s, driving %s, her at the far zebra's tile %d, %.0fpx out: it holds "
 							% [what, "east" if direction > 0.0 else "west", k + 1, out])
@@ -1000,7 +1004,7 @@ func _test_the_crosswalk_of_its_second_corner_holds_it_out_of_the_box(t: TestRun
 	var where := WhereSheIs.nowhere()
 	var car := _car(t, _patrol(), PackedVector2Array([Vector2(down - 200.0, into), Vector2(down, into), Vector2(down, out),
 			Vector2(down + 400.0, out)]), map, where)
-	var nose := _patrol().ground_shape().reach()
+	var nose := _patrol().vehicle_ground().half_length(true)
 	for i in int(12.0 / STEP):
 		wish.follow(STEP, her, Vector2.ZERO)
 		where.tell(her, Vector2.INF, null, false, true, false, wish)
@@ -1038,8 +1042,8 @@ func _test_the_box_it_holds_at_is_the_crossing_streets(t: TestRunner) -> void:
 		var player := _her(t, map.tile_to_world(paint), heading.orthogonal())
 		for i in int(6.0 / STEP):
 			_drive(car, car_where, player, wish)
-		var nose := (car.global_position - line).dot(heading) + car.ground_shape().reach()
-		t.check(_stands(car, car_where, player, wish) and absf(nose + Tuning.CAR_STOP_LINE_SETBACK) < 1.0,
+		var nose := (car.global_position - line).dot(heading) + _to_its_nose(car)
+		t.check(_stands(car, car_where, player, wish) and absf(nose + Tuning.CAR_STOP_LINE_SPARE) < 1.0,
 				"driving %s it stands at the entry line of the crossing street's box (nose %.1fpx from the box)" % [way, nose])
 		player.free()
 		car.free()
@@ -1075,8 +1079,8 @@ func _test_the_light_it_obeys_is_its_own_streets(t: TestRunner) -> void:
 					map, WhereSheIs.nowhere(), signals)
 			for i in int(5.0 / STEP):
 				car.step(STEP)
-			var nose := (car.global_position - line).dot(heading) + car.ground_shape().reach()
-			t.check(nose > 0.0 if green else absf(nose + Tuning.CAR_STOP_LINE_SETBACK) < 1.0,
+			var nose := (car.global_position - line).dot(heading) + _to_its_nose(car)
+			t.check(nose > 0.0 if green else absf(nose + Tuning.CAR_STOP_LINE_SPARE) < 1.0,
 					"driving %s on its own %s it %s (nose %.1fpx from the box)" % [heading,
 					"green" if green else "red", "drives in" if green else "stands before the box", nose])
 			car.free()
@@ -1093,7 +1097,7 @@ func _test_a_driving_car_in_the_box_never_strikes_her_walking_over_the_far_zebra
 		var near := _box_near_edge(direction)
 		var lane_y := OneBoxStreet.lane_y(direction)
 		var start := Vector2(near + direction * 60.0, lane_y) \
-				- Vector2(direction * _patrol().ground_shape().reach(), 0.0)
+				- Vector2(direction * _patrol().vehicle_ground().half_length(false), 0.0)
 		var route := PackedVector2Array([start, start + Vector2(direction * 820.0, 0.0)])
 		var car_where := WhereSheIs.nowhere()
 		var wish := CrosswalkWish.new(map)

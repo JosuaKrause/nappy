@@ -21,7 +21,7 @@ var _pit_chunks: Dictionary = {}
 const TREE_PIT := &"props/tree_pit"
 
 ## The atlas group the street's decoration is drawn from — the five litter decals and
-## the tree bed here, and the trees, the bollard, the swing frame, the garbage sack and its pile
+## the tree bed here, and the trees, the bollard, the garbage sack and its pile
 ## that `Prop` draws. One group rather than two, because they are placed and dressed together
 ## and a street shows them together: a sack on the kerb beside a tree over a bed of litter is
 ## exactly the run of sprites the composite was asked to stop breaking between. The group's
