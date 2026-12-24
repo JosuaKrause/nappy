@@ -722,11 +722,13 @@ const CAR_JUNCTION_SIGHT := 200.0
 ## (`CarTurn`), and the tightest one a car takes is the streets' own answer (`StreetLattice.tightest_turn()`), the
 ## nearer of the two directions' lanes to its own curb: 32px, a street running up's. That is over the
 ## car's own half width on the ground (23.2px, `VehicleFootprint`), under which an arc sweeps the body's inner flank backwards
-## through the centre of its own circle, which is a pivot rather than a turn. A turn that cannot be taken at that
-## radius or wider is refused, not squeezed.
+## through the centre of its own circle, which is a pivot rather than a turn. A turn into an arm that cannot be taken at that
+## radius or wider is refused, not squeezed. **The half turn in the street is tighter in its middle**, 23.0px on a street running up, since
+## between two curbs there is no wider one (`CarTurn`): it is a hair under half the car's width, and the wide arcs before and after it
+## are what makes it read as a turn.
 ##
 ## The speed is what makes a turn *read* as one. At the tightest arc the quarter turn is 50px of
-## road, so 60px/s spends 0.84s in it and the one over the far lane, a circle of 54, 1.4s — both long enough to watch, where
+## road, so 60px/s spends 0.84s in it and the one over the far lane, a circle of 51.75, 1.4s — both long enough to watch, where
 ## a car taking the same corner at its 130px/s cruise is through it in 0.39s and reads as the swap
 ## this replaced. The relationship under it, which `tests/test_turns.gd` states: `CAR_TURN_SPEED² /
 ## StreetLattice.tightest_turn()` is 112px/s² of lateral acceleration, under `CAR_BRAKE`'s 320 — a car is

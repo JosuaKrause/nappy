@@ -992,35 +992,6 @@ def in_front_of(scene, row, flight):
         scene.lines[thing] = (0, 0)
 
 
-class RoofLadder:
-    """The ladder from the top balcony, whose house floor line is `row`, to the roof `rows` up the wall: it stands
-    between the two windows, clear of the roof's ledge, and its sides bend over the ledge and down to the roof."""
-
-    MIDDLE, HALF, OUT = -9.0, 4.1, 9.6
-
-    def __init__(self, scene, middle, row, rows):
-        scene.dx = middle
-        in_front_of(scene, row, True)
-        foot, head, r = up(row + FireEscape.SILL), up(rows), 12.0
-        straight = [(-self.OUT, foot), (-self.OUT, head + 10.0)]
-        ladder(scene, (self.MIDDLE - self.HALF, self.MIDDLE + self.HALF), straight, 7.5)
-        for side in (-1, 1):  # the sides go on as two hooks to hold on to, which spread a little
-            path = [(self.HALF, -self.OUT, head + 10.0)]
-            for k in range(13):
-                t = math.pi * k / 12
-                out = self.HALF + 1.2 + 2.6 * k / 12
-                path.append((out, -self.OUT + r - r * math.cos(t), head + 17.0 + r * 0.8 * math.sin(t)))
-            path.append((self.HALF + 3.8, -self.OUT + 2 * r, head))
-            scene.thing(3, 1)
-            scene.tube([(self.MIDDLE + side * x, y, z) for x, y, z in path], 0.85, RAIL_LIGHT, 8)
-        for z in (foot + 24.0, foot + 52.0):  # what holds it to the wall
-            for side in (-1, 1):
-                x = self.MIDDLE + side * self.HALF
-                scene.thing(2, 1)
-                scene.tube([(x, -self.OUT, z), (x, -0.4, z)], 0.5, RAIL, 6)
-        scene.dx = 0.0
-
-
 # ---------------------------------------------------------------------------------- stone and iron ---
 
 

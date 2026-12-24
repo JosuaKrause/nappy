@@ -3,7 +3,8 @@ extends "res://tests/step_out_rig.gd"
 ## the street): on a street running up the screen and on one across it, with her at either curb beside the turn, along the
 ## street or with her stroller out over the road. While she stands where it would come it waits, and it turns round once
 ## she has gone; for somebody a step further back it does not wait; and while she walks along the curb's very edge past it,
-## it never drives into her.
+## it never drives into her. **One that stood for her on its arc does not set off while she touches it**, and goes on once she
+## is clear of it.
 ##
 ## It runs the crowd and her together, as the rig says: what the crowd tells its cars of her is half of it.
 
@@ -33,6 +34,7 @@ func run(t: TestRunner) -> void:
 				var walks := _turns_round(t, row, curb, along * -150.0, 1.0, false, way * along * Tuning.WALK_SPEED)
 				t.check(walks.nearest > 0.0 and walks.came_back, "%s, her walking %s along the edge of curb %.0f: it drives no nearer than %.1f px, and comes back (%s)"
 						% [where, "with it" if along > 0.0 else "toward it", curb, walks.nearest, walks.came_back])
+		_check_it_does_not_set_off_into_her(t, row)
 	give_up_the_crowd()
 
 class Went extends RefCounted:
@@ -41,20 +43,56 @@ class Went extends RefCounted:
 	var came_back := false
 	var came_back_before_she_went := false
 
-## She stands `back` px behind the curb on the `curb` side, `level` px further along than the half turn, or goes on from there
-## at `walks`; after `STANDS` seconds she steps away from the road.
-func _turns_round(t: TestRunner, row: Array, curb: float, level: float, back: float, faces_the_road: bool, walks: Vector2) -> Went:
-	var from: Vector2 = row[0]
+## She steps into the road before a car in the middle of its turn, and it stands; then she walks out of its ground
+## behind it, where driving on would take it away from her.
+func _check_it_does_not_set_off_into_her(t: TestRunner, row: Array) -> void:
 	var way: Vector2 = row[1]
-	var vertical := way.x == 0.0
+	var crowd := _before_a_shut_road(t, row)
+	var away: Vector2 = (row[3] as Vector2) + Vector2(way.y, way.x) * 200.0
+	var her := _her_at(t, crowd, away, way)
+	var car := a_car_at(crowd, row[0], way)
+	var touch := VehicleTouch.new(TheCar.footprint())
+	var tick := 0
+	while tick < 600 and not (car.lane().is_in_the_arc() and car.lane().turn().distance_travelled() > car.lane().turn().length() * 0.3):
+		crowd._physics_process(TICK)
+		tick += 1
+	t.check(car.lane().is_in_the_arc(), "driving %s: it turns round" % way)
+	her.reset_at(car.lane().turn().place_further_on(car.lane().turn().length() * 0.45), way)
+	for _tick in 60:
+		crowd._physics_process(TICK)
+	t.check(car.lane().is_in_the_arc() and car.speed() < 1.0, "driving %s: it stands on its arc before her (%.0f px/s)" % [way, car.speed()])
+	var back := -car.heading()
+	var inside := car.position + back * 10.0
+	var deepest := 0.0
+	var fastest := 0.0
+	for tick_of_hers in 60:
+		her.reset_at(inside + back * Tuning.WALK_SPEED * tick_of_hers * TICK, back)
+		her.velocity = back * Tuning.WALK_SPEED
+		var deep := -touch.gap_in_a_turn(car.position, car.heading(), her.ground())
+		crowd._physics_process(TICK)
+		deepest = maxf(deepest, deep)
+		if deep > 0.0:
+			fastest = maxf(fastest, car.speed())
+	t.check(deepest > 4.0 and fastest < 1.0, "driving %s: while she walks out of its ground behind it, from %.1f px in, it stands (%.0f px/s)" % [way, deepest, fastest])
+	her.velocity = Vector2.ZERO
+	her.reset_at(away, way)
+	var came_back := false
+	for _tick in 240:
+		crowd._physics_process(TICK)
+		came_back = came_back or not car.is_turning() and car.heading().is_equal_approx(-way)
+	t.check(came_back, "driving %s: and it comes back once she has gone" % way)
+	_let_her_go(crowd, her)
+
+## The crowd on the streets of `row`, its road shut.
+func _before_a_shut_road(t: TestRunner, row: Array) -> Crowd:
 	var map := StreetMap.full(5, [] as Array[Vector4i], Lattices.the_players_streets())
 	var shut: Array[Vector2i] = []
 	shut.assign(row[2])
 	map.obstruct_tiles(1, shut)
 	give_up_the_crowd()
-	var crowd := _the_crowd(t, map)
-	var out := (Vector2.RIGHT if vertical else Vector2.DOWN) * curb
-	var at: Vector2 = (row[3] as Vector2) + way * level + out * (Lattices.the_players_streets().streets(vertical).road_px() * 0.5 + back)
+	return _the_crowd(t, map)
+
+func _her_at(t: TestRunner, crowd: Crowd, at: Vector2, faces: Vector2) -> Stroller:
 	var her := Stroller.new()
 	var camera := Camera2D.new()
 	camera.name = "Camera2D"
@@ -62,11 +100,28 @@ func _turns_round(t: TestRunner, row: Array, curb: float, level: float, back: fl
 	her.add_child(camera)
 	t.add_child(her)
 	her.set_physics_process(false)
-	var faces := -out if faces_the_road else walks.normalized() if walks != Vector2.ZERO else way
 	her.reset_at(at, faces)
-	her.velocity = walks
 	crowd.use_player(her)
 	crowd.use_focus(StrollerFocus.new(her))
+	return her
+
+func _let_her_go(crowd: Crowd, her: Stroller) -> void:
+	crowd.use_player(null)
+	crowd.use_focus(null)
+	her.free()
+
+## She stands `back` px behind the curb on the `curb` side, `level` px further along than the half turn, or goes on from there
+## at `walks`; after `STANDS` seconds she steps away from the road.
+func _turns_round(t: TestRunner, row: Array, curb: float, level: float, back: float, faces_the_road: bool, walks: Vector2) -> Went:
+	var from: Vector2 = row[0]
+	var way: Vector2 = row[1]
+	var vertical := way.x == 0.0
+	var crowd := _before_a_shut_road(t, row)
+	var out := (Vector2.RIGHT if vertical else Vector2.DOWN) * curb
+	var at: Vector2 = (row[3] as Vector2) + way * level + out * (Lattices.the_players_streets().streets(vertical).road_px() * 0.5 + back)
+	var faces := -out if faces_the_road else walks.normalized() if walks != Vector2.ZERO else way
+	var her := _her_at(t, crowd, at, faces)
+	her.velocity = walks
 	var car := a_car_at(crowd, from, way)
 	var touch := VehicleTouch.new(TheCar.footprint())
 	var went := Went.new()
@@ -86,7 +141,5 @@ func _turns_round(t: TestRunner, row: Array, curb: float, level: float, back: fl
 			went.came_back_before_she_went = went.came_back_before_she_went or not has_gone
 			if (car.position - at).dot(way) < -120.0:
 				break
-	crowd.use_player(null)
-	crowd.use_focus(null)
-	her.free()
+	_let_her_go(crowd, her)
 	return went

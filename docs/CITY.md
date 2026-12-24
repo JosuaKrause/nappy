@@ -2140,7 +2140,10 @@ reaches over the buildings either side (`StreetSpread.of_a_row()`). A **soft** s
 the road is always still there, so a soft seal always costs time, never the day. A soft seal's
 street is open to the day's rows and the ground of its two bodies is not: no row stands within two
 tiles of either, and no row that walks sets out inside one (`SharedGroundRule`; `docs/EVENTS.md`,
-"Separation"). **A thing whose
+"Separation"). **No vehicle of a seal, a burnt-out car included, stands across the power station's door**, where the
+neighbor goes in to work (minty-hedgehog #449): on that street the seal stands beside the door, one of the door's two
+tiles left open and no vehicle reaching past the street's end, and where a vehicle is too long for that, as the moving
+van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **A thing whose
 job is to stand in the way costs route and nothing else** — `construction`, `delivery_van` and
 `barricade` carry no field at all, so they cost only the detour; `cafe_tables` and `market_stall`
 are genuine sources as well as bodies and still charge the meter, tightly, to whoever actually
@@ -2556,7 +2559,12 @@ burnt. `burning_building` only ever catches on a wall `building.gd` actually
 draws (`EventDef.Pavement.AT_THE_FRONT`, the frontage lane of a north sidewalk, and only where the
 tile behind it is on the map), so there is always a real facade behind the scar to burn. Never the
 power station's: its facade is drawn whole whatever its condition says, and its transformer yard
-has no wall at all (`RowGround.tiles_for()` refuses that front to a row that burns).
+has no wall at all (`RowGround.tiles_for()` refuses that front to a row that burns). And not first on
+a street with too little road for the engine it calls, which stays on a road all the way
+(`RoadsToAFront.is_short_of_road()`): a pedestrian street, or a stretch a precinct's paving cuts off
+at one end with less than `RoadsToAFront.ROOM` (1024px) of road at the other. Such a front burns only
+where a look at her way offers the fire no other within a block of it, and only where a road ends in
+reach of it.
 
 Causes fire during the day; the city presents the result the **next morning**.
 `CityMap.repaint()` runs at the start of a day, so the fire burns today and the street is
@@ -2818,7 +2826,7 @@ is loud, and the reason a park is quiet.
   under somebody already standing there is the one case a placement cannot prevent, so an agent in a
   pocket, which is only ever a car, is recycled like anybody who has left the field — but only
   once it is more than
-  `OUT_OF_SIGHT` from the camera, which is *nothing vanishes while you are looking at it* again. In
+  `OUT_OF_SIGHT` and half a car's length from the camera, which is *nothing vanishes while you are looking at it* again. In
   view it stands exactly where the seal caught it — no step, no steering, no turn — so a sealed
   crossing holds a car or two standing rather than shunting between its seals. The distance
   is measured from `CrowdField.centre_point()`, which is the player, and the field's own edge is
@@ -3155,8 +3163,8 @@ Top-down camera with a fake vertical extrusion:
       does, so the roof ends 8 px earlier (`CityKit.NOTCHES_OVER_THE_ROOF`); over a road or any other ground the roof ends with its lot, as
       another does, and the teeth stand those 8 px past it, since no ground is drawn under a building.
   - **One house in three or so carries a fire escape** (`FIRE_ESCAPE_SHARE`), on a `RESIDENTIAL` front of two floors or more: over two bays, a landing on
-    every floor line over the ground floor, each with its flight, and a ladder from the top one to the roof. The lowest
-    ends over the sidewalk, and nothing comes down to it. A landing has a flower pot by its own roll. A wide front may carry a second, a
+    every floor line over the ground floor, each with its flight, and none goes on to the roof. The lowest
+    ends over the sidewalk with its ladder drawn up, and nothing comes down to it. A landing has a flower pot by its own roll. A wide front may carry a second, a
     bay or more away. Her own building has none, since she has a stair inside. Behind one no window has flowers or a cooling machine, nor
     is it a tall one: whoever steps out needs the room.
   - **A wall that faces an alley or a courtyard's passage is no front** (`Building.stand_at_an_alley()`; inbox #2699: "alleyways

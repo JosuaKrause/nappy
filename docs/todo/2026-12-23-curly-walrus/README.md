@@ -1,0 +1,48 @@
+priority: now
+
+# curly-walrus — Everything in the game gets a model, what still has the old graphics first · filed 2026-12-23
+
+**The player's words** (the playtest file is `docs/playtests/2026-12-23-amber-marten.md`), direct quotes, in the order said:
+
+- Of what comes first: "it's nice to get some variation there but a lot of elements in the game have still the old graphics -- maybe let's focus on converting those first before going horizontal. for example the playground is still a super primitive drawing" (inbox #2736 in amber-marten).
+- Of what shuts a sidewalk: "so for new things to convert almost all of the stree blockers (market stall, restaurant, dumpster, etc.) that come up in the tutorial don't read as blocking the sidewalk. we need to properly model them and size them like we did with the van and construction" (inbox #2736 in amber-marten).
+- Of the yellow on the curb: "I think that is the main problem that caused us to use the yellow tint. if it is clearly readable that a path is blocked then people won't try" · "but let's not remove the tint just yet" (inbox #2736 in amber-marten).
+- Of the goal: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten).
+- Of the four things that stay without a model: "those are textures so yeah they don't need models. also agree on the easter egg" · "we can keep it like it is" (inbox #2736 in amber-marten).
+- Of the escape: "I think you forgot the whole escape in your list of things to model" · "the hallway, stairs, lobby, and basement use models" · "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten).
+- Of road construction: "road construction can be randomly with and without crew" (inbox #2736 in amber-marten).
+- Of what is modelled already: "let's the what is modeled in the game, like the vans and sewer, cable, electricity crews" (inbox #2736 in amber-marten).
+
+**Read as** (the assistant's reading, not the player's words):
+
+- What is still drawn the old way is replaced by its model before further variants of things that have one (more crews, more kinds) are made.
+- Everything that stands, lies, walks or drives in the game's world, the ground and the house from inside included, is rendered from a Blender model. Four things stay as they are: the signs on the screen (over her and the baby, the thought bubble, the danger badges at the edge), the buttons, meters and title, the chalk marks and sprayed signs, and the pelican on the bicycle.
+- What shuts a sidewalk comes first, those of the tutorial before the rest, modelled and sized to the sidewalk so that one sees at a glance that nobody gets past.
+- Road construction has a crew at some sites and none at others, picked at random.
+- The yellow on the curb stays for now. Once what shuts a sidewalk reads as shut, whether the yellow is still needed is asked again; it is not a plan to take it out.
+- "let's the what is modeled in the game" has a word missing: put what is modelled already into the game first, like the vans at real size and the three crews of the repair van.
+- The hallway, the stairs, the lobby and the basement of the escape are modelled properly, as real rooms and stairs. The earlier instructions about single pixels of their drawings no longer bind how they look; what the rooms do in play stays.
+
+**The list** of what still has the old graphics, with its pictures, what is modelled already and which entry plans what, is `docs/evidence/what-still-has-the-old-graphics-2026-12-23/README.md`.
+
+**The order** is the one the player was shown on the page of pictures (#2231), one item a step. What shuts a sidewalk first is their word; that the playground comes second, and every place from step 2 on, is the assistant's proposal, open to their change.
+
+**Where a step's work is planned in another entry it is built there and not filed twice**: the item names the entry, holds what that entry does not, and is deleted when its step is in the game.
+
+**Items.**
+1. [what-shuts-a-sidewalk.md](what-shuts-a-sidewalk.md)
+2. [the-playground-and-the-squares-fountain-and-statue.md](the-playground-and-the-squares-fountain-and-statue.md)
+3. [parked-vans-and-trucks-at-real-size.md](parked-vans-and-trucks-at-real-size.md)
+4. [what-shuts-a-whole-street.md](what-shuts-a-whole-street.md)
+5. [street-trees-and-the-trees-of-squares.md](street-trees-and-the-trees-of-squares.md)
+6. [the-fire-truck-the-unmarked-van-and-the-army-truck.md](the-fire-truck-the-unmarked-van-and-the-army-truck.md)
+7. [the-shouting-man-the-leaf-blower-the-dog-walker-and-the-dogs.md](the-shouting-man-the-leaf-blower-the-dog-walker-and-the-dogs.md)
+8. [garbage-sacks-and-litter.md](garbage-sacks-and-litter.md)
+9. [the-roofs.md](the-roofs.md)
+10. [roadblocks-and-the-checkpoints-hut-and-boom.md](roadblocks-and-the-checkpoints-hut-and-boom.md)
+11. [the-whole-escape.md](the-whole-escape.md)
+12. [everything-else-that-is-still-flat.md](everything-else-that-is-still-flat.md)
+
+**The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
+
+**The band `now`** is the filer's reading of "let's focus on converting those first".

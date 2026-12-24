@@ -689,8 +689,9 @@ src/
 	  event_director.gd     sites what the day planned and did not place, from her own walk:
 	                         the moments that cross her line, and day 3's fire
 	  pending_warning.gd    a screen-edge warning up before its thing exists, for at most a
-	                         second: where its badge points, fixed against her, and where the
-	                         thing is then placed just out of sight on its own ground
+	                         second: where its badge points, moving with her (along its line
+	                         only, for a thing that keeps one), and where the thing is
+	                         then placed just out of sight on its own ground
 	  event_reports.gd      what a day's events say happened, one teller a signal, on the bus the
 	                         manager is handed (`EventManager.use_bus()`); one for the world's life
 	                         (`EventWorld.reports()`), shared by every part, each live event and its
@@ -1914,6 +1915,7 @@ kills a process whose log passes 50 MB.
   runner does not load).
 - `test_vehicle_footprint.gd` — a vehicle's ground: one rectangle on the ground, asked point by point at every heading, and held to
   the pictures' length and width
+- `test_car_before_a_shut_road.gd` — no car stands for good before a road shut close past a junction, or comes over a curb turning round there
 - `test_lane_berth.gd` — how a car steers over in its lane for somebody at the curb, and back
 - `test_car_past_the_curb.gd` — every car goes on past somebody who stands still at the curb of a crosswalk and touches her nowhere
 - `test_vehicle_touch.gd` — how soon she could be where a vehicle goes past her, held against her walking there
