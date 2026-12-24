@@ -13,7 +13,7 @@ The player, of ten seconds of traffic at a corner of the main road: "a lot of pe
 
 ## Measured
 
-Her at three corners a day, 40 s each, the crowd's own tick (`tests/probes/leafy_magpie_who_meets_whom.gd`), before / now. Before is the crowd's cars at their real size alone (4d1bf775d1ab823ff017e023576eecb50b4e2b29 has them on main). People driven through; the longest a car stood first in line at a crosswalk with room beyond; the longest wait on foot at a curb with no light and at the main road's; how many stepped onto a road.
+Her at three corners a day, 40 s each, the crowd's own tick (`tests/probes/leafy_magpie_who_meets_whom.gd`), before / now. Before is the crowd's cars at their real size alone (794345715b5c007aa5d3947955eb353da19c83bd, refs/pull/2713/head). People driven through; the longest a car stood first in line at a crosswalk with room beyond; the longest wait on foot at a curb with no light and at the main road's; how many stepped onto a road.
 
 | City, day | driven through | car stands, s | no light, s | main road, s | over |
 |---|---|---|---|---|---|
@@ -36,6 +36,10 @@ Her at three corners a day, 40 s each, the crowd's own tick (`tests/probes/leafy
 - **People at the curb who claim a turn and cars that wait for them.** Cars stood up to 32 s and people up to 60: each waited for the other, and a car creeping in a queue counted as one that comes at full speed.
 - Every car asked about people on every tick, and every walker at a curb on every tick: 3 to 4 ms more a tick on the same busy machine.
 - A turn that counts only time spent standing for people: a car that stood for people and crossing cars in turn never got it.
+
+## Not held by a suite
+
+That a car which turns waits for somebody on the crosswalk it turns over: every case tried in `tests/test_wait_at_the_curb.gd` had him out of its way in time with the rule taken out, too. The probe above counts it (its causes `b`, `c` and `g`).
 
 ## Picks, open to the player's overturn
 
