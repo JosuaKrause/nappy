@@ -261,6 +261,7 @@ func run(t: TestRunner) -> void:
 	await _test_inputs(t)
 	_test_real_argv_and_failure(t)
 	await _test_appeared_requires_sight(t)
+	await _test_a_crowd_is_met_at_some_time_in_the_play(t)
 
 ## A stretch recipe's runtime refusals, asked as the game asks them (`RecipeErrors`, loading the
 ## recipe through `SceneRecipeRuntime.load_recipe()`), of day 7's task scene: a stretch's crowd
@@ -286,6 +287,20 @@ func _test_a_stretch_recipes_runtime_refusals(t: TestRunner) -> void:
 			{"tick": 1, "subject": "mark", "condition": "crowd", "walkers": 1})
 	t.check("\n".join(_errors.errors_of(t, asked)).contains("round the player"),
 			"a crowd observation asks about the picture round her")
+	var timed := data.duplicate(true)
+	(timed.playback.observations as Array).append(
+			{"tick": 1, "subject": "player", "condition": "crowd", "walkers": 1})
+	t.check("\n".join(_errors.errors_of(t, timed)).contains("takes no tick"),
+			"a crowd observation names no tick: it is watched over the whole play")
+	var nobody := data.duplicate(true)
+	(nobody.playback.observations as Array).append({"subject": "player", "condition": "crowd"})
+	t.check("\n".join(_errors.errors_of(t, nobody)).contains("at least one"),
+			"a crowd observation that asks for nobody would hold nothing, and is refused")
+	var worded := data.duplicate(true)
+	(worded.playback.observations as Array).append(
+			{"subject": "player", "condition": "crowd", "walkers": "two"})
+	t.check("\n".join(_errors.errors_of(t, worded)).contains("observation.walkers must be numeric"),
+			"a count that is not a number is refused, not compared with one")
 
 ## `hold` reproduces a plain walk away, so it is refused for every row whose departure is anything
 ## else, with a reason that fits the row.
@@ -983,3 +998,121 @@ func _sight(t: TestRunner, context: CityMap, zoom: float, px: float) -> Array[in
 	viewport.free()
 	made.free_all()
 	return ended
+
+## A `crowd` observation is answered at the play's end, of every tick of the play: it holds when
+## the two walkers it asks for moved in the picture at once on one of them and the car on one, and
+## fails,
+## saying how many it met, for a scene with no crowd, one whose crowd stands still and one whose
+## crowd never comes into the picture. A scripted recipe installed into a world of stand-ins
+## (`tests/scene_world.gd`) in a viewport of its own, whose crowd is this suite's `Goer`s, ends the
+## game with status 0 when the observation holds and 1 when it does not.
+func _test_a_crowd_is_met_at_some_time_in_the_play(t: TestRunner) -> void:
+	var context: CityMap = RecipeCityBuilder.build(Shipped.rows(), {"version": 1,
+			"name": "crowd", "seed": 1,
+			"extent": {"scope": "full"}, "city": {"context_seed": CONTEXT}}).map
+	var none := await _crowd_play(t, context, [], [NEAR, NEAR, NEAR])
+	t.check(none.status == [1] and str(none.said).contains("the crowd held none"),
+			"a scene with no crowd fails, saying it held none: %s" % [none])
+	var still := await _crowd_play(t, context, _goers(Vector2.ZERO), [NEAR, NEAR, NEAR])
+	t.check(still.status == [1] and str(still.said).contains("none in the picture ever moved"),
+			"a crowd that stands still in the picture is not met: %s" % [still])
+	var far := await _crowd_play(t, context, _goers(Vector2.RIGHT), [FAR, FAR, FAR])
+	t.check(far.status == [1] and str(far.said).contains("ever came into the picture"),
+			"a crowd that never comes into the picture is not met: %s" % [far])
+	# In view only as the walk begins, before the crowd has had a step, where a body's velocity is
+	# its pace whether or not it moves.
+	var before := await _crowd_play(t, context, _goers(Vector2.RIGHT), [FAR, FAR, FAR], NEAR)
+	t.check(before.status == [1] and str(before.said).contains("ever came into the picture"),
+			"the first look, before anything has moved, is not counted: %s" % [before])
+	# In view for the middle of the play only: not at its first tick and not at the one it is
+	# answered on.
+	var passing := await _crowd_play(t, context, _goers(Vector2.RIGHT), [FAR, NEAR, FAR])
+	t.check(passing.status == [0] and str(passing.said).contains("2 walkers asked and met on ")
+			and str(passing.said).contains("1 car asked and met on "),
+			"a crowd that passes through the picture during the play is met, and the record says "
+			+ "how many and when: %s" % [passing])
+
+## Two walkers and a car going `velocity` a second.
+func _goers(velocity: Vector2) -> Array[Goer]:
+	var goers: Array[Goer] = []
+	for kind: CrowdAgent.Kind in [CrowdAgent.Kind.WALKER, CrowdAgent.Kind.WALKER,
+			CrowdAgent.Kind.CAR]:
+		goers.append(Goer.new(kind, velocity * 40.0))
+	return goers
+
+## A scripted scene of one second asked for two walkers and a car, its crowd `goers`, each put
+## `stages[i]` px east of her for the i-th third of the play, and `first_look` px east (where
+## `stages[0]` is, when none is given) as the walk begins. The exit statuses it ended with and what
+## its manifest says it met.
+func _crowd_play(t: TestRunner, context: CityMap, goers: Array[Goer],
+		stages: Array[float], first_look := INF) -> Dictionary:
+	var own_run := RunState.new()
+	own_run.start_run(4242)
+	own_run.header().set_day(3)
+	var map := context.copy()
+	var made := SceneWorld.over(map, 3)
+	var her := map.doorstep_world_position()
+	for goer in goers:
+		made.crowd.holds(goer)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	t.add_child(viewport)
+	var camera := Camera2D.new()
+	camera.name = "Camera2D"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	made.player.add_child(camera)
+	viewport.add_child(made.player)
+	camera.make_current()
+	var ended: Array[int] = []
+	var manifest_path := RecipeManifest.scratch_path("crowd")
+	var runtime := SceneRecipeRuntime.new()
+	runtime.configure(Shipped.rows(), {"data": {"name": "crowd", "setup": {"day": 3,
+			"player": {"at": [her.x, her.y]}},
+			"playback": {"duration": 1.0, "settled_camera": true, "observations": [
+			{"subject": "player", "condition": "crowd", "walkers": 2, "cars": 1}]}},
+			"manifest": {}, "anchors": {}, "map": map},
+			_recipe_config(true, manifest_path), own_run,
+			func(code: int) -> void: ended.append(code))
+	viewport.add_child(runtime)
+	var errors := runtime.install(made.world, DaySpec.for_day(3, Tuning.DAY_LENGTH_SECONDS))
+	t.check(errors.is_empty(), "the crowd scene is installed: %s" % [errors])
+	var said := ""
+	if errors.is_empty():
+		for index in goers.size():
+			var at := stages[0] if is_inf(first_look) else first_look
+			goers[index].position = her + Vector2(at, 16.0 * index)
+		runtime.begin()
+		var third := Engine.physics_ticks_per_second / 3
+		for stage in stages.size():
+			for index in goers.size():
+				goers[index].position = her + Vector2(stages[stage], 16.0 * index)
+			await PhysicsTicks.pass_ticks(t, third)
+		await PhysicsTicks.pass_ticks(t, third)
+		var observed: Array = RecipeManifest.read(manifest_path).get("observations", [])
+		if observed.size() == 1:
+			var entry: Dictionary = observed[0]
+			var record: Dictionary = entry.get("crowd", {})
+			said = str(record.get("said", ""))
+	RecipeManifest.remove(manifest_path)
+	viewport.remove_child(made.player)
+	viewport.free()
+	made.free_all()
+	return {"status": ended, "said": said}
+
+## Where a `Goer` is put for a part of a crowd play: inside the picture at her camera's zoom of 1,
+## and far outside it.
+const NEAR := 96.0
+const FAR := 3000.0
+
+## A body of the crowd that says it moves at the velocity it was made with and stands where the
+## suite puts it.
+class Goer extends CrowdAgent:
+	var _going: Vector2
+
+	func _init(agent_kind: CrowdAgent.Kind, going: Vector2) -> void:
+		super(agent_kind)
+		_going = going
+
+	## Overrides LaneMover.velocity.
+	func velocity() -> Vector2:
+		return _going
