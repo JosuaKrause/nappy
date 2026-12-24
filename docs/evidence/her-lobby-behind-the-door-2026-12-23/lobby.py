@@ -40,7 +40,7 @@ STAIRWELLS, BASEMENT = (0, 14), 6
 PLASTER, CEILING = "c6c4b6", "d6d3c8"
 WOOD, WOOD_LIGHT, WOOD_DARK = "5d4338", "765648", "3f2e29"
 SLATE = ("838b9a", "8a909e", "7d8593", "878c98")  # the floor's stones, and what is between them
-JOINT = "696d75"
+JOINT = "60646c"
 # With the lamps off. The pipeline tints lamplight yellow and a room without a lamp blue, so stone that is gray under the lamps
 # comes out blue without them: these are the same stone and plaster for the eye, and as dark as a room is in a blackout.
 SLATE_UNLIT, JOINT_UNLIT = ("716d69", "76726d", "6b6764", "736f6a"), "575350"
@@ -49,6 +49,7 @@ STEEL, STEEL_LIGHT, STEEL_DARK = "7d8388", "989da0", "4c5259"
 METAL, METAL_DARK = "8a7a5c", "5f5440"
 GLASS, GLASS_NEAR, DEAD_GLASS = "eebd6c", "ffe3a8", "8e8a82"
 NIGHT = "3b3a46"
+RUNNER, RUNNER_UNLIT = ("40585c", "a89e84"), ("3d4a47", "837a6b")  # its cloth and its stripes
 BROWN = houses.HERS  # her street door, from inside too
 BASE = 13.0  # how high the wooden base of the walls is
 PASSAGE, PASSAGE_HIGH = 20.0, 50.0
@@ -61,7 +62,7 @@ def middle(column):
 
 class Lobby:
     """Builds the room into `scene`. With `street_door` the brown double door stands in its opening; her front has its
-    own there. After it `within` has the numbers of the room's things, `over` those of its ceiling and `south` those of the
+    own there. After it `within` has the numbers of the room's things, `ground` those of its floor, `over` those of its ceiling and `south` those of the
     wall with the passages and what lies behind it."""
 
     def __init__(self, scene, street_door=True, lit=True, seed=3):
@@ -70,6 +71,8 @@ class Lobby:
         self.plaster, self.ceiling = (PLASTER, CEILING) if lit else (PLASTER_UNLIT, CEILING_UNLIT)
         first = len(scene.lines)
         self.floor()
+        self.runner()
+        self.ground = range(first, len(scene.lines))
         self.ends()
         self.streets_wall(street_door)
         mark = len(scene.lines)
@@ -87,15 +90,26 @@ class Lobby:
         scene = self.scene
         scene.thing(2, 1)
         scene.box((0, 0, -2), (LONG, DEEP, -0.25), self.joint)
-        rows, long = 8, 24.0
+        rows, long = 8, 16.0
         deep = DEEP / rows
         for row in range(rows):
             x = -long * (0.5 if row % 2 else 0.0)
             while x < LONG:
                 a, b = max(x, 0.0), min(x + long, LONG)
                 stone = self.chance.choice(self.stones)
-                scene.box((a + 0.18, row * deep + 0.18, -0.8), (b - 0.18, (row + 1) * deep - 0.18, 0.0), stone, 0.1)
+                scene.box((a + 0.3, row * deep + 0.4, -0.8), (b - 0.3, (row + 1) * deep - 0.4, 0.0), stone, 0.1)
                 x += long
+
+    def runner(self):
+        """A runner from the street door to the basement's passage, plain, with a stripe along either edge. It lies flat on
+        the way she walks."""
+        scene, x, (cloth, stripe) = self.scene, middle(STREET_DOOR), RUNNER if self.lit else RUNNER_UNLIT
+        scene.thing(1, 1)
+        scene.box((x - 7.0, 3.0, 0.0), (x + 7.0, DEEP - 5.0, 0.3), cloth, 0.1)
+        scene.thing(0, 0)
+        for side in (-1, 1):
+            a, b = sorted((x + side * 5.0, x + side * 6.0))
+            scene.box((a, 3.4, 0.2), (b, DEEP - 5.4, 0.36), stripe)
 
     def ends(self):
         for x, side in ((0.0, 1), (LONG, -1)):
@@ -208,7 +222,7 @@ class Lobby:
         scene.thing(3, 2)
         scene.box((x - half - 1.0, y - 2.6, z0 - 1.6), (x + half + 1.0, y, z0), blend(self.plaster, "ffffff", 0.25), 0.3)
 
-    def lamp(self, x, y, into, z=39.0, r=4.0, power=6.0):
+    def lamp(self, x, y, into, z=39.0, r=4.0, power=9.0):
         """A round lamp on the wall: a plate, an arm, a globe of milk glass under a cap."""
         scene, out = self.scene, y + into * 6.0
         scene.thing(3, 2)
