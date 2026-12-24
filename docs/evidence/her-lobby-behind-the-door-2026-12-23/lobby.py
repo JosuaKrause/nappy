@@ -49,7 +49,9 @@ STEEL, STEEL_LIGHT, STEEL_DARK = "7d8388", "989da0", "4c5259"
 METAL, METAL_DARK = "8a7a5c", "5f5440"
 GLASS, GLASS_NEAR, DEAD_GLASS = "eebd6c", "ffe3a8", "8e8a82"
 NIGHT = "3b3a46"
-RUNNER, RUNNER_UNLIT = ("40585c", "a89e84"), ("3d4a47", "837a6b")  # its cloth and its stripes
+RUNNER = ("40585c", "627572", "b3aa92")  # its cloth, the pattern woven into it and its fringe
+RUNNER_UNLIT = ("3d4a47", "525d58", "837a6b")
+BARE, STEP = 17.0, 14.0  # how much bare stone lies between it and the sill, and how far its bands are apart
 BROWN = houses.HERS  # her street door, from inside too
 BASE = 13.0  # how high the wooden base of the walls is
 PASSAGE, PASSAGE_HIGH = 20.0, 50.0
@@ -86,30 +88,40 @@ class Lobby:
     # -------------------------------------------------------------- the shell ---
 
     def floor(self):
-        """Gray stones in courses that run along the room, as the escape has them, each with a tone of its own."""
+        """Gray stone tiles, as deep as wide on the screen, four to a column of the escape's plan, each with a tone of its
+        own."""
         scene = self.scene
         scene.thing(2, 1)
         scene.box((0, 0, -2), (LONG, DEEP, -0.25), self.joint)
-        rows, long = 8, 16.0
-        deep = DEEP / rows
-        for row in range(rows):
-            x = -long * (0.5 if row % 2 else 0.0)
-            while x < LONG:
-                a, b = max(x, 0.0), min(x + long, LONG)
-                stone = self.chance.choice(self.stones)
-                scene.box((a + 0.3, row * deep + 0.4, -0.8), (b - 0.3, (row + 1) * deep - 0.4, 0.0), stone, 0.1)
-                x += long
+        wide, deep = COLUMN / 4, DEEP / 8
+        for row in range(8):
+            for n in range(4 * COLUMNS):
+                stone, x, y = self.chance.choice(self.stones), n * wide, row * deep
+                scene.box((x + 0.3, y + 0.45, -0.8), (x + wide - 0.3, y + deep - 0.45, 0.0), stone, 0.1)
 
     def runner(self):
-        """A runner from the street door to the basement's passage, plain, with a stripe along either edge. It lies flat on
-        the way she walks."""
-        scene, x, (cloth, stripe) = self.scene, middle(STREET_DOOR), RUNNER if self.lit else RUNNER_UNLIT
+        """A runner on the way from the street door to the basement's passage. It lies on the stones: woven bands run across
+        it at even steps, and it ends in a hem with a fringe `BARE` units before the street door's sill."""
+        scene, x, half = self.scene, middle(STREET_DOOR), 5.6
+        cloth, band, thread = RUNNER if self.lit else RUNNER_UNLIT
+        near, far = DEEP - BARE, 6.0
         scene.thing(1, 1)
-        scene.box((x - 7.0, 3.0, 0.0), (x + 7.0, DEEP - 5.0, 0.3), cloth, 0.1)
+        scene.box((x - half, far, 0.0), (x + half, near, 0.3), cloth, 0.1)
         scene.thing(0, 0)
-        for side in (-1, 1):
-            a, b = sorted((x + side * 5.0, x + side * 6.0))
-            scene.box((a, 3.4, 0.2), (b, DEEP - 5.4, 0.36), stripe)
+        for y in (far + 1.2, near - 1.2):  # the hems
+            scene.box((x - half, y - 1.2, 0.2), (x + half, y + 1.2, 0.36), band)
+        y = near - STEP
+        while y > far + 4.0:  # a band, and halfway to the next a row of three small diamonds
+            scene.box((x - half, y - 1.0, 0.2), (x + half, y + 1.0, 0.34), band)
+            for across in (-3.4, 0.0, 3.4):
+                m, z = y + STEP / 2, 0.36
+                points = [(x + across - 1.2, m, z), (x + across, m - 1.9, z), (x + across + 1.2, m, z), (x + across, m + 1.9, z)]
+                scene.add(points, [(0, 1, 2, 3)], band)
+            y -= STEP
+        for end, way in ((near, 1), (far, -1)):
+            for n in range(8):
+                a = x - half + 0.35 + n * (2 * half - 0.7) / 7
+                scene.tube([(a, end, 0.2), (a + 0.2, end + way * 2.6, 0.12)], 0.3, thread, 5)
 
     def ends(self):
         for x, side in ((0.0, 1), (LONG, -1)):
@@ -222,7 +234,7 @@ class Lobby:
         scene.thing(3, 2)
         scene.box((x - half - 1.0, y - 2.6, z0 - 1.6), (x + half + 1.0, y, z0), blend(self.plaster, "ffffff", 0.25), 0.3)
 
-    def lamp(self, x, y, into, z=39.0, r=4.0, power=9.0):
+    def lamp(self, x, y, into, z=39.0, r=4.0, power=3.0):
         """A round lamp on the wall: a plate, an arm, a globe of milk glass under a cap."""
         scene, out = self.scene, y + into * 6.0
         scene.thing(3, 2)
@@ -248,7 +260,7 @@ class Lobby:
             self.casing(x - half, x + half, PASSAGE_HIGH, 0.0, 1)
             self.behind(x, down=x == middle(BASEMENT))
         for side in (-1, 1):
-            self.lamp(middle(BASEMENT) + side * 18.5, 0.0, 1)
+            self.lamp(middle(BASEMENT) + side * 18.5, 0.0, 1, power=5.0)
 
     def behind(self, x, down):
         """What lies behind a passage: a landing between plastered walls, and for the basement its stairs, down and
