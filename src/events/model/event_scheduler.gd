@@ -306,7 +306,7 @@ static func clearance_around_her(def: EventDef) -> float:
 
 ## The furthest a body of `def` reaches from its middle: to a corner of its rectangle for a parked vehicle.
 static func _body_reach_round_a_point(def: EventDef) -> float:
-	return def.solid_reach() if def.body().is_a_vehicle() else def.obstructs_within()
+	return def.solid_reach() if def.body().stands_on_its_ground() else def.obstructs_within()
 
 ## What the day is placing a row **for**, which is the only thing that makes *wall* and *friction*
 ## mean anything. See `docs/CITY.md`, "The words for it".
@@ -434,6 +434,7 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
 	around.append_array(standing)
 	var rules := StreetInvalidation.new(map, corridor, calm.unused_ground(), doors, null, null,
 			keeps_the_main_road_open)
+	rules.turn_to_its_ground(candidate, around)
 	if rules.room(candidate, role_for(def, day), tile, already, around) == -INF:
 		why.append("the day's rules refuse %s on tile %s" % [def.id(), tile])
 		return null

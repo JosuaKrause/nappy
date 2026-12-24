@@ -234,11 +234,8 @@ func _alternatives(pictures: HintPictures, signs: HintSigns, words: HintWords) -
 					.beside(b, EventPictures.native_size(String(b))), "B. schoolchildren: two children (alternative)"))
 	clouds.append(_thing_seen(pictures, signs, words, school, SeenCase.Kind.KEEP_AWAY, null,
 			"C. schoolchildren: three children (PICK)"))
-	clouds.append(_thing_seen(pictures, signs, words, cafe, SeenCase.Kind.CROSS,
-			EventPictures.overlaid([StringName(EventPictures.CAFE_TABLE)] as Array[StringName]),
-			"D. cafe tables: the bare table (before; alternative)", ThoughtWay.walk(Vector2i.RIGHT)))
 	clouds.append(_thing_seen(pictures, signs, words, cafe, SeenCase.Kind.CROSS, null,
-			"E. cafe tables: the table with its sitter (PICK)", ThoughtWay.walk(Vector2i.RIGHT)))
+			"D. cafe tables: the tables with their guests", ThoughtWay.walk(Vector2i.RIGHT)))
 	return clouds
 
 ## The cases `SeenThings` may name a row by, from what the row declares.

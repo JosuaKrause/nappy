@@ -7,3 +7,5 @@
 **The stall's seller was not answered.** The seller's motion was shown beside the restaurant's, and nothing of theirs says yes or no to it; their "good" for the calmer stall answered a question that does not speak of motion. **The assistant's pick**, open to the player's overturn: the seller's motion is built with the restaurant's.
 
 **The order (the assistant's order of work, not the player's words):** the next step right after the pull request that puts what shuts a sidewalk into the game, which may land with the people standing still, since its builder is at its limit.
+
+**What is there:** in the game the people stand still. The models and the order of their steps are in `docs/evidence/sandy-penguin-the-market-stall-and-the-restaurant-2026-12-23/` (`places.py --steps`); no picture of a step is rendered, about 300 for each of the restaurant's four sidewalks and fewer for the stall. The crew of the dug-up sidewalk is the pattern (`SiteCrew`): the people are pictures of their own laid on the scene, each scene on a clock of its own, no two in step, all of them still while the game is paused.

@@ -141,6 +141,8 @@ FILES: dict[str, str] = {
     "src/city/ground_kit.gd": "data",
     # how a front is divided into bays and floors is a value every reader of a front is handed, data
     "src/city/front_grid.gd": "data",
+    # the windows a chute can hang from, handed by the fronts to the seals' planner: points and a question over them
+    "src/city/upper_windows.gd": "data",
     "src/city/garbage_sacks.gd": "model",
     "src/city/graffiti.gd": "model",
     "src/city/graffiti_look.gd": "data",
@@ -254,6 +256,9 @@ STATIC_CACHES: dict[str, str] = {
     "VehicleKit._every": "the vehicles rendered from a model, a table of constants, each made once and never written",
     "VehicleKit._by_name": "the same rows by name",
     "VehicleKit._by_look_of_a_driving_one": "the same rows by the look of an event that drives",
+    "SidewalkFilling._every": "what fills a sidewalk, a table of constants, each made once and never written",
+    "SiteCrew._across": "the two who work at a site, made once from constants and never written",
+    "SiteCrew._up": "the same two on a street running up the screen",
     "EntityHalo._shared_material": "one shader material every halo shares",
     "LampShine._laid": "one material every lit lamp's glass shares",
     "LampShine._added": "one material every lit lamp's light on the ground shares",

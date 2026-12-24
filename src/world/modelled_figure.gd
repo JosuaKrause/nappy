@@ -5,7 +5,7 @@ extends RefCounted
 ## and says which way he faces and how far he has gone; this says which picture that is and where it
 ## stands.
 ##
-## **One figure is one set of data** (`policeman()`, `robber()`, `guard()`): the word his files carry, where the ground
+## **One figure is one set of data** (`policeman()`, `robber()`, `guard()`, `shouter()`): the word his files carry, where the ground
 ## is on his pictures and on his shadows, his gaits (`Gait`), and the poses he is the same from both sides in. Nothing here asks who he is. A pose is one a figure has pictures of: whoever
 ## chooses it (`PursuerLook`, `FigureLook`) asks no figure for one that he has not.
 ##
@@ -86,11 +86,20 @@ class Gait:
 	var _pictures: Stride
 	var _shadows: Stride
 	var _keeps_the_foot_down: bool
+	## How many pictures on the mirrored picture is from the one that shows going the other way.
+	var _mirrored_on: int
 
 	func _init(pictures: int, shadows: int, ground: float, keeps_the_foot_down: bool) -> void:
 		_pictures = Stride.new(pictures, ground)
 		_shadows = Stride.new(shadows, ground)
 		_keeps_the_foot_down = keeps_the_foot_down
+		_mirrored_on = _pictures.pictures_of_a_step()
+
+	## This gait for somebody whose arms do something of their own over it: **mirrored he goes on in the same
+	## picture**, so that nothing he does with them jumps as he turns round.
+	func going_on_as_he_turns() -> Gait:
+		_mirrored_on = 0
+		return self
 
 	static func walk() -> Gait:
 		return Gait.new(WALK_PICTURES, WALK_SHADOWS, WALK_CYCLE, true)
@@ -105,6 +114,10 @@ class Gait:
 
 	func shadows() -> Stride:
 		return _shadows
+
+	## The picture drawn mirrored where `picture` shows going the other way.
+	func mirrored(picture: int) -> int:
+		return (picture + _mirrored_on) % _pictures.pictures()
 
 	func keeps_the_foot_down() -> bool:
 		return _keeps_the_foot_down
@@ -174,18 +187,30 @@ static func guard() -> ModelledFigure:
 		Pose.JOGGING: Gait.run(JOG_CYCLE),
 	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.HOLDING, Pose.JOGGING])
 
+## **The man who walks up and down shouting** (`art/illustrated/shouter/`). His pictures are 46x51 with the
+## ground at (23, 44) and his shadows 52x37 with it at (41, 6), which the render writes beside them
+## (`pictures/shouter.json` in `docs/evidence/curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24/`).
+##
+## He only walks. **His round is two walks**, since one shout to every walk reads as a machine: 64 pictures and
+## 32 shadows over the ground two walks of the crowd's cover. He raises one arm, then throws down both, so going
+## west he is mirrored in the same picture.
+static func shouter() -> ModelledFigure:
+	return ModelledFigure.new("shouter", 7.0, Vector2(41.0, 6.0), {
+		Pose.WALKING: Gait.new(64, 32, 69.8, true).going_on_as_he_turns(),
+	}, [Pose.WALKING])
+
 ## The picture of him in `pose` facing `sector` (`EightDirection`'s) after `ground` px, to be drawn mirrored
 ## where `is_mirrored()` says so.
 ##
 ## **A mirrored gait is half a cycle on**: the right leg of the one picture is the left leg of the other, so
 ## he takes the same step whether his picture is mirrored or not, and the shadow under it is the same step's.
+## A gait that goes on as he turns (`Gait.going_on_as_he_turns()`) is drawn mirrored in the same picture.
 func picture(pose: Pose, sector: int, ground: float) -> String:
 	var frame := _frame(pose, ground)
 	if not is_mirrored(pose, sector):
 		return _picture(pose, sector, frame)
 	if _gaits.has(pose):
-		var pictures := _gaits[pose].pictures()
-		frame = (frame + pictures.pictures_of_a_step()) % pictures.pictures()
+		frame = _gaits[pose].mirrored(frame)
 	return _picture(pose, EightDirection.mirror_of(sector), frame)
 
 ## Whether `picture()` is drawn mirrored for `sector`: going west, in a pose he is the same from both sides in.
@@ -208,7 +233,7 @@ func off_his_ground(pose: Pose, sector: int, ground: float) -> Vector2:
 
 ## The box any picture of him can fill about where he is.
 func box() -> Rect2:
-	var size := Vector2(AtlasTable.baked().native_size(StringName(picture(Pose.STANDING, 0, 0.0))))
+	var size := Vector2(AtlasTable.baked().native_size(StringName(picture(_a_gait(), 0, 0.0))))
 	var furthest := 0.0
 	for gait: Gait in _gaits.values():
 		furthest = maxf(furthest, gait.furthest_ahead(gait.pictures()))
@@ -217,11 +242,15 @@ func box() -> Rect2:
 ## The box any shadow of him can fill about where he is: what his long shadows reach at most, west and south
 ## of him.
 func shadow_box() -> Rect2:
-	var size := Vector2(AtlasTable.baked().native_size(_shadow_picture(Pose.STANDING, 0, 0.0)))
+	var size := Vector2(AtlasTable.baked().native_size(_shadow_picture(_a_gait(), 0, 0.0)))
 	var furthest := 0.0
 	for gait: Gait in _gaits.values():
 		furthest = maxf(furthest, gait.furthest_ahead(gait.shadows()))
 	return Rect2(-_ground_on_the_shadow, size).grow(furthest)
+
+## A pose he has, whichever: all his pictures are on one canvas, and so are all his shadows.
+func _a_gait() -> Pose:
+	return _gaits.keys()[0]
 
 ## Where the middle of his picture's bottom edge lies from the ground he stands on.
 func foot() -> Vector2:

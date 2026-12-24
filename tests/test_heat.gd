@@ -541,7 +541,7 @@ func _test_a_parked_van_lets_its_men_out_beside_its_body(t: TestRunner) -> void:
 	var map := StreetMap.full()
 	for row in CatalogueRows.every():
 		var hot := Shipped.rows().heated(row, Tuning.RESISTANCE_GOAL)
-		if hot.lets_out() == 0 or not hot.body().is_a_vehicle():
+		if hot.lets_out() == 0 or not hot.body().stands_on_its_ground():
 			continue
 		asked += 1
 		var man := Shipped.rows().man_out_of(hot, DaySpec.for_day(10))

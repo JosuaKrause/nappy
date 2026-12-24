@@ -244,7 +244,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | loose_dog            |      20.0 |      19.6 |      18.2 |      11.6 |       1.8 |          0.0 |
 | schoolchildren       |      10.5 |      10.3 |       9.2 |       4.0 |       0.0 |          0.0 |
 | street_chase         |       6.4 |       6.1 |       5.2 |       1.2 |       0.0 |          0.0 |
-| market_stall         |         — |       1.9 |       1.0 |       0.0 |       0.0 |          0.0 |
+| market_stall         |         — |       1.5 |       0.5 |       0.0 |       0.0 |          0.0 |
 | leaf_blower          |         — |      18.1 |      15.5 |       5.3 |       0.0 |         -5.4 |
 | pigeon_flock         |         — |         — |         — |         — |         — |            — |
 | cyclist              |       6.7 |       6.3 |       5.2 |      -0.1 |       0.0 |          0.0 |
@@ -311,7 +311,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | loose_dog            |       8.4 |       8.2 |       7.5 |       4.2 |      -0.4 |          0.0 |
 | schoolchildren       |       3.4 |       3.4 |       2.9 |       0.4 |       0.0 |          0.0 |
 | street_chase         |       1.6 |       1.4 |       1.0 |      -0.7 |       0.0 |          0.0 |
-| market_stall         |         — |      -1.6 |      -1.6 |       0.0 |       0.0 |          0.0 |
+| market_stall         |         — |      -1.8 |      -1.9 |       0.0 |       0.0 |          0.0 |
 | leaf_blower          |         — |       1.8 |       0.4 |      -4.5 |      -6.4 |         -6.8 |
 | pigeon_flock         |         — |         — |         — |         — |         — |            — |
 | cyclist              |       2.0 |       1.9 |       1.3 |      -0.8 |       0.0 |          0.0 |
