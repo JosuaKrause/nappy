@@ -1,13 +1,18 @@
 # The police car at real size
 
-For step J of the queue entry golden-pelican. **Claim.** `collect_police.py` lays the pictures of
-`lilac-lemur-flashing-lights-2026-12-22/models/1.90/police_car/` and the doors of `brisk-toad-the-doors-open-2026-12-22/patches.zip`
-out under the game's names. **Limits.** No clip is here yet.
+For step J of the queue entry golden-pelican. **Claim.** The patrol car at its real size, recorded from the running game on
+day 8: it drives in the right-hand lane, stops for her as she stands on the sidewalk, its lamps come on in one run and
+fade, the door on her side opens, one man gets out, the door shuts, he raises his hand and then runs at her.
+**Limits.** The scenes are staged: no crowd, no other event. The door is drawn by a patch for the recording alone; the
+game opens none yet.
 
 | File | What it is |
 |---|---|
-| `collect_police.py` | What laid out the installed pictures; both `--models` and `--lamps` were the folder above |
-| `across.json`, `up.json` | Scenes for the clips, whose places the game does not take yet |
-| `the-door-for-the-clip.patch` | Draws the door and holds the man back 0.2 seconds, for a recording alone; the game opens no door |
+| `patrol-car-runs-across.webp` | On a street running across, at the game's size, 50 ms a picture |
+| `patrol-car-comes-up.webp` | On a street going up, the same |
+| `across.json`, `up.json` | Their scenes, played with `--recipe FILE --recipe-mode scripted --no-save --no-telemetry` under `--write-movie` at 60 pictures a second |
+| `for-the-recording.patch` | On top of the game's code, for a recording alone: the door and the man held back 0.2 seconds for it; and hidden, the meters, the pause button, the developer's text, and the garbage sacks and litter, which are still old pictures |
+| `cut.py` | What cut the clips: `--from 141 --to 612 --box 0 0 1280 560` across, `--to 330 --box 0 0 1280 720` up |
+| `collect_police.py` | What laid the installed pictures out under the game's names, from `lilac-lemur-flashing-lights-2026-12-22/models/1.90/police_car/` and the doors of `brisk-toad-the-doors-open-2026-12-22/patches.zip` |
 
-The game is at f7bb3beb9f6cb4a677733d2360587e4d3c48c402.
+The game is at 7ddc59702b830c41a95af5c18ad03f573fb5261b.

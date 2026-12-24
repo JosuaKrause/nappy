@@ -11,14 +11,14 @@
  "anchors": {
   "car": {
    "world": [
-    3366,
-    3894
+    2800.0,
+    3888.0
    ]
   },
   "start": {
    "world": [
-    3600,
-    3932
+    3480.0,
+    3960.0
    ]
   }
  },
@@ -28,21 +28,29 @@
   "parent": "mother",
   "player": {
    "at": "start",
-   "facing": "west"
+   "facing": "north"
   },
   "events": [
    {
     "name": "car",
     "row": "police_patrol",
     "at": "car",
-    "heat": 3
+    "heat": 3,
+    "route_seed": 1
    }
   ]
  },
  "playback": {
-  "walk": "11p",
-  "duration": 11.0,
+  "walk": "12p",
+  "duration": 12.0,
   "capture_at": 3.0,
+  "camera": {
+   "fixed": true,
+   "fixed_offset": [
+    0,
+    -75
+   ]
+  },
   "observations": []
  }
 }

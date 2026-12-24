@@ -11,14 +11,14 @@
  "anchors": {
   "car": {
    "world": [
-    3206,
-    3798
+    3226.0,
+    3798.0
    ]
   },
   "start": {
    "world": [
-    3268,
-    3560
+    3270.0,
+    3440.0
    ]
   }
  },
@@ -35,7 +35,8 @@
     "name": "car",
     "row": "police_patrol",
     "at": "car",
-    "heat": 3
+    "heat": 3,
+    "route_seed": 1
    }
   ]
  },
@@ -43,6 +44,13 @@
   "walk": "11p",
   "duration": 11.0,
   "capture_at": 3.0,
+  "camera": {
+   "fixed": true,
+   "fixed_offset": [
+    0,
+    0
+   ]
+  },
   "observations": []
  }
 }
