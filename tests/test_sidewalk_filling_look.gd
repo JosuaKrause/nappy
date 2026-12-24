@@ -12,12 +12,6 @@ func run(t: TestRunner) -> void:
 	await _test_two_restaurants_are_not_in_step(t)
 	await _test_a_dug_up_sidewalk_has_its_two_or_nobody(t)
 
-func _row(filled_with: EventDef.Look) -> EventDef:
-	for row: EventDef in Shipped.rows().all():
-		if row.picture() == filled_with:
-			return row
-	return null
-
 ## The pictures it shows now, in the order they are laid.
 func _shown(instance: EventInstance) -> Array[String]:
 	var found: Array[String] = []
@@ -27,18 +21,18 @@ func _shown(instance: EventInstance) -> Array[String]:
 	return found
 
 func _test_the_empty_place_is_drawn_first_and_everybody_on_it(t: TestRunner) -> void:
-	for look: EventDef.Look in [EventDef.Look.CAFE, EventDef.Look.STALL]:
-		var instance := await DrawnEvent.stand(t, _row(look), false)
+	for row: EventDef in [Shipped.rows().by_id("cafe_tables"), Shipped.rows().by_id("market_stall")]:
+		var instance := await DrawnEvent.stand(t, row, false)
 		var shown := _shown(instance)
-		var filling := SidewalkFilling.drawn_as(look)
+		var filling := SidewalkFilling.drawn_as(row.picture())
 		t.check(shown.size() > 1 and shown[0] in filling.pictures() and shown[0] != filling.icon(), "the place without them comes first (%s)" % [shown[0]])
 		for after: String in shown.slice(1):
 			t.check(after.contains(PEOPLE), "%s is laid on it" % after)
 		instance.queue_free()
 
 func _test_everybody_holds_still_while_the_clock_stands(t: TestRunner) -> void:
-	for look: EventDef.Look in [EventDef.Look.CAFE, EventDef.Look.STALL]:
-		var instance := await DrawnEvent.stand(t, _row(look), false)
+	for row: EventDef in [Shipped.rows().by_id("cafe_tables"), Shipped.rows().by_id("market_stall")]:
+		var instance := await DrawnEvent.stand(t, row, false)
 		var first := _shown(instance)
 		instance.queue_redraw()
 		await DrawnEvent.frames(t)
@@ -57,7 +51,7 @@ func _test_everybody_holds_still_while_the_clock_stands(t: TestRunner) -> void:
 		instance.queue_free()
 
 func _test_two_restaurants_are_not_in_step(t: TestRunner) -> void:
-	var row := _row(EventDef.Look.CAFE)
+	var row := Shipped.rows().by_id("cafe_tables")
 	var one := await DrawnEvent.stand(t, row, false)
 	var other := await DrawnEvent.stand(t, row, false, null, null, DrawnEvent.AT + Vector2(0.0, 640.0))
 	t.check(_shown(one) != _shown(other), "each is on a clock of its own")
@@ -65,7 +59,7 @@ func _test_two_restaurants_are_not_in_step(t: TestRunner) -> void:
 	other.queue_free()
 
 func _test_a_dug_up_sidewalk_has_its_two_or_nobody(t: TestRunner) -> void:
-	var row := _row(EventDef.Look.ROADWORKS)
+	var row := Shipped.rows().by_id("construction")
 	var with := {}
 	for n in 12:
 		var instance := await DrawnEvent.stand(t, row, false, null, null, DrawnEvent.AT + Vector2(64.0 * n, 0.0))

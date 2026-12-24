@@ -49,8 +49,6 @@ Then, from step 4:
 11. [the-whole-escape.md](the-whole-escape.md)
 12. [everything-else-that-is-still-flat.md](everything-else-that-is-still-flat.md)
 
-**First of all, in the assistant's order of work,** what is left of step 1: [the-guests-the-waiter-and-the-seller-move.md](the-guests-the-waiter-and-the-seller-move.md).
-
 **The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
 
 **The band `now`** is the filer's reading of "let's focus on converting those first".
