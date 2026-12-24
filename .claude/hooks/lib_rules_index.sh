@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sourced by project-rules.sh and session-rules.sh: the one-line index entry that stands for a
-# project skill, and how the two hooks tell a caller that reads an index from one that does not.
+# project skill, the one that stands for a work item a brief names, and how the two hooks tell a caller that reads an index from one that does not.
 #
 # The hooks name the skills and never print their text. The harness places a hook's output in
 # context only up to 10,000 characters; anything longer is saved to a file and replaced by its
@@ -33,6 +33,32 @@ rules_index_entry() {
 		desc="${desc:0:$((RULES_INDEX_DESCRIPTION_MAX - 3))}..."
 	fi
 	printf -- '- %s (.claude/skills/%s/SKILL.md, %s KB)%s\n' "$2" "$2" "$kb" "${desc:+: $desc}"
+}
+
+# $1 the checkout  $2 a work item's path in it, or an absolute path. Prints the item's entry, one line:
+#   - docs/todo/2026-12-14-sunny-trout/the-crash.md (3 KB): The crash with its people is in the game
+# The words after the size are the item's first heading. An item the branch has deleted gets the
+# command that prints it as it stands on main.
+rules_item_entry() {
+	local file="$1/$2" bytes kb title
+	case "$2" in
+		/*) file="$2" ;;
+	esac
+	if [ ! -f "$file" ] && [ "$file" = "$2" ]; then
+		printf -- '- %s (no such file; report it)\n' "$2"
+		return
+	elif [ ! -f "$file" ]; then
+		printf -- '- %s (not in this checkout; git show origin/main:%s prints it)\n' "$2" "$2"
+		return
+	fi
+	bytes=$(wc -c < "$file" 2>/dev/null | tr -d ' ')
+	kb=$(( (${bytes:-0} + 512) / 1024 ))
+	[ "$kb" -lt 1 ] && kb=1
+	title=$(sed -n 's/^#\{1,\}[[:space:]]*//p' "$file" 2>/dev/null | head -n 1)
+	if [ "${#title}" -gt "$RULES_INDEX_DESCRIPTION_MAX" ]; then
+		title="${title:0:$((RULES_INDEX_DESCRIPTION_MAX - 3))}..."
+	fi
+	printf -- '- %s (%s KB)%s\n' "$2" "$kb" "${title:+: $title}"
 }
 
 # $1 the payload's session_id. True when the caller is the Codex adapter (tools/codex-hooks.py),

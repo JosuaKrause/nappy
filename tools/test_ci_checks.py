@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ci_classify
 import ci_code_pr_queue
 import ci_fable_only
+import ci_model_items
 import ci_no_handoff
 import ci_pr_questions
 import ci_queue_update
@@ -993,6 +994,116 @@ class FableOnlyTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("no pull request given", text)
         pr_labels.assert_not_called()
+
+
+THIN_ARMS = "the arms of the other guys have weirdly thin arms"
+STEAM = "the steam coming out of the car wrecks can be a bit faster"
+MODEL_ITEM = f"""# The crash
+
+What it is, with "words of nobody's" outside the section.
+
+## What the player said of it
+
+- "{THIN_ARMS}" (inbox #2350 in woolly-elk)
+- "the steam coming out of the car
+  wrecks can be a bit faster" (inbox #2350 in woolly-elk), said of the clip
+
+## What stays
+
+The "other text" (inbox #1 in quiet-crab).
+"""
+
+
+class ModelItemsTests(unittest.TestCase):
+    def check(self, record: str, item: str = MODEL_ITEM, open_item: str = "") -> list[str]:
+        open_items = {"docs/todo/new/item.md": open_item} if open_item else {}
+        return ci_model_items.check({ITEM: item}, open_items, {f"docs/decisions/{ENTRY}.md": record})[0]
+
+    def test_every_sentence_with_an_answer_beside_it_passes(self) -> None:
+        for record in (
+            f'- "{THIN_ARMS}" (inbox #2350 in woolly-elk): as thick as a walker\'s.\n'
+            f'- "{STEAM}" (inbox #2350 in woolly-elk), said of the clip: twice as fast.\n',
+            f'- "{THIN_ARMS}" (inbox #2350 in woolly-elk)\n\n  Thicker now.\n- "{STEAM}"\n  - twice as fast\n',
+            f'| "{THIN_ARMS}" (inbox #2350 in woolly-elk) | thicker |\n| "{STEAM}" | faster |\n',
+        ):
+            with self.subTest(record=record):
+                self.assertEqual(self.check(record), [])
+
+    def test_a_sentence_no_record_holds_fails_naming_it_and_the_item(self) -> None:
+        for record in ("", f'- "{THIN_ARMS}": thicker\n- "the steam can be faster": faster\n'):
+            with self.subTest(record=record):
+                failures = [failure for failure in self.check(record) if STEAM in failure]
+                self.assertEqual(len(failures), 1)
+                self.assertTrue(failures[0].startswith(ITEM))
+                self.assertIn("holds it", failures[0])
+
+    def test_a_sentence_copied_with_no_answer_fails(self) -> None:
+        answered = f'- "{THIN_ARMS}" (inbox #2350 in woolly-elk): thicker\n'
+        for copied in (
+            f'- "{STEAM}" (inbox #2350 in woolly-elk)\n',
+            # What the item itself wrote after the sentence is no answer.
+            f'- "{STEAM}" (inbox #2350 in woolly-elk), said of the clip\n',
+            f'- "{STEAM}".\n\nA paragraph of its own is beside nothing.\n',
+        ):
+            with self.subTest(copied=copied):
+                failures = self.check(answered + copied)
+                self.assertEqual(len(failures), 1)
+                self.assertIn(STEAM, failures[0])
+                self.assertIn("no answer", failures[0])
+
+    def test_one_answer_after_two_sentences_answers_the_second_alone(self) -> None:
+        failures = self.check(f'- "{THIN_ARMS}" "{STEAM}": both met\n')
+        self.assertEqual(len(failures), 1)
+        self.assertIn(THIN_ARMS, failures[0])
+
+    def test_a_sentence_still_open_in_another_item_passes(self) -> None:
+        split = f'# The onlookers\n\n## What the player said of it\n\n- "{THIN_ARMS}" (inbox #2350 in woolly-elk)\n'
+        self.assertEqual(self.check(f'- "{STEAM}": faster\n', open_item=split), [])
+        # Outside the section it is a mention, not the item's own feedback.
+        elsewhere = split.replace("What the player said of it", "Context")
+        self.assertEqual(len(self.check(f'- "{STEAM}": faster\n', open_item=elsewhere)), 1)
+
+    def test_an_item_with_no_such_section_owes_nothing(self) -> None:
+        self.assertEqual(self.check("", item='# Tooling\n\n"a quote" (inbox #1 in quiet-crab)\n'), [])
+
+    def test_curly_marks_inner_quotes_and_block_quotes_are_read(self) -> None:
+        item = (
+            "## What the player said of it\n\n- \u201cthicker arms\u201d (PLAYTEST-02 3)\n"
+            '- "the \'guy\' is 6" tall" (woolly-elk 2)\n\n> no more small\n> cars\n'
+        )
+        words = [sentence.words for sentence in ci_model_items.sentences(ci_model_items.section(item))]
+        self.assertEqual(words[0], "thicker arms")
+        self.assertEqual(words[-1], "no more small cars")
+        self.assertEqual(len(words), 3)
+
+    def test_a_real_branch_is_read_through_git(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary)
+            git(repo, "init", "-q", "-b", "main")
+            item = repo / ITEM
+            item.parent.mkdir(parents=True)
+            item.write_text(MODEL_ITEM)
+            git(repo, "add", ".")
+            git(repo, "commit", "-q", "-m", "base")
+            git(repo, "checkout", "-q", "-b", "work")
+            item.unlink()
+            record = repo / f"docs/decisions/{ENTRY}.md"
+            record.parent.mkdir(parents=True)
+            record.write_text(f'- "{THIN_ARMS}": thicker\n')
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "work")
+
+            changes = lib_ci.changed_files("main", "work", cwd=repo)
+            printed = io.StringIO()
+            read_blob = lib_ci.read_blob
+            with (
+                mock.patch.object(lib_ci, "changed_files", return_value=changes),
+                mock.patch.object(lib_ci, "read_blob", side_effect=lambda blob: read_blob(blob, repo)),
+                contextlib.redirect_stdout(printed),
+            ):
+                self.assertEqual(ci_model_items.main([]), 1)
+            self.assertIn(STEAM, printed.getvalue())
+            self.assertNotIn(THIN_ARMS, printed.getvalue())
 
 
 if __name__ == "__main__":

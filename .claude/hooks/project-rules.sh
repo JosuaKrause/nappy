@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Names the project skills that govern the file about to be edited, and refuses the first edit of
-# an area until they have been read.
+# an area until they have been read; and refuses the first edit in an agent's worktree until the
+# work items its brief names have been read, by the same means (see "The work items").
 #
 # A skill that has to be remembered is not a rule. This fires on the Edit/Write itself, maps the
 # path to the skills in .claude/skills/ that govern it, and answers with their index: each skill's
@@ -59,6 +60,22 @@
 # documentation gives a sub-agent SubagentStart, when it is spawned, and describes SessionStart
 # as a session's, and no hook here is wired to SubagentStart or to a compaction event. So a
 # sub-agent whose context is compacted is not refused a second time, which is a known limit.
+#
+# The work items. What the player has said of a model stands in the model's work item, and is read
+# before work on it starts or goes on (inbox #2788). A brief, .claude/briefs/<branch>.md in the main
+# checkout, names its items on a line `Items: docs/todo/<entry>/<item>.md, ...`, and each of them,
+# or a file outside the repository that holds the player's words until the item is written, given by
+# its absolute path with no space in it, is one more thing to have read, beside the skills that govern the file and whatever file is edited:
+# the same index entry (path, size, title), the same markers, the same transcript check and the
+# same two refusals at most. An item the branch has deleted, being finished, is still named, with
+# how to read it from origin/main. The brief is found from the edited file's checkout and its
+# branch. Where there is none (CI, a fresh clone, the main checkout on main, a detached review
+# checkout), and for a brief with no such line whose edit is no model's source, nothing is said.
+#
+# A model's source edited under a brief with no `Items:` line is refused every time, with a message
+# saying that the line is missing: nothing the agent could read would answer that refusal, so it
+# has no cap, and it ends when the orchestrating session writes the line. `Items: none, <reason>`
+# is the line of a brief that works on no model. model_source() says what a model's source is.
 #
 # Spawning a sub-agent (the Agent/Task tool) gets the index as context beside the call and is
 # never refused: a spawn carries a whole brief, and a refusal would have it written twice.
@@ -189,6 +206,7 @@ normalized() {
 }
 
 rel=""
+checkout="$root"
 spawn=0
 if [ "$tool" = "Agent" ] || [ "$tool" = "Task" ]; then
 	spawn=1
@@ -202,7 +220,10 @@ else
 		*) exit 0 ;;
 	esac
 	case "$rel" in
-		.claude/worktrees/*/*) rel="${rel#.claude/worktrees/*/}" ;;
+		.claude/worktrees/*/*)
+			rel="${rel#.claude/worktrees/*/}"
+			checkout="${path%"/$rel"}"
+			;;
 	esac
 fi
 
@@ -256,7 +277,84 @@ for row in "${rows[@]}"; do
 	done
 done
 
-# Of those, the ones this session has not been named yet, and whether any was named by a refusal
+deny() {
+	jq -Rs '{
+	  hookSpecificOutput: {
+	    hookEventName: "PreToolUse",
+	    permissionDecision: "deny",
+	    permissionDecisionReason: .
+	  },
+	  suppressOutput: true
+	}'
+}
+
+# Prints the path of the brief that the branch checked out in $1 would have, there or not: the
+# main checkout's .claude/briefs/<branch with / as ->.md, where tools/agent-setup.sh writes it.
+# Nothing where git has no answer.
+brief_of() {
+	local answer main
+	answer=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir --abbrev-ref HEAD 2>/dev/null) || return
+	main="${answer%%$'\n'*}"
+	answer="${answer#*$'\n'}"
+	printf '%s/.claude/briefs/%s.md' "${main%/.git}" "${answer//\//-}"
+}
+
+# True if the edited file is a model's source: anything under art/ or assets/atlases/, or a script
+# under docs/evidence/ that imports Blender's `bpy`, which is where a model is built (its pictures
+# under art/ are written by the render, which no hook sees). Documentation and tooling are none.
+model_source() {
+	local blender='(^|[[:space:];])(import|from)[[:space:]]+bpy'
+	case "$rel" in
+		art/*|assets/atlases/*) return 0 ;;
+		docs/evidence/*.py)
+			grep -qE "$blender" "$path" 2>/dev/null && return 0
+			printf '%s' "$input" | jq -r '.tool_input.content // empty' 2>/dev/null | grep -E "$blender" >/dev/null
+			return
+			;;
+	esac
+	return 1
+}
+
+# The brief's work items join what has to be read. An item is told from a skill by the "/" in it.
+# The Codex adapter, frozen, cannot deliver a refusal and is told nothing of them.
+if [ "$spawn" -eq 0 ] && ! rules_caller_wants_text "$session"; then
+	brief=$(brief_of "$checkout")
+	if [ -n "$brief" ] && [ -f "$brief" ]; then
+		items_line=$(sed -n -E 's/^(\*\*)?Items:(\*\*)?[[:space:]]*//p' "$brief" 2>/dev/null)
+		items=""
+		case "$items_line" in
+			none*) ;;
+			*)
+				# A word that ends in an item's path is that item, whatever stands in front of it, and
+				# a word that starts with "/" is a file of its own.
+				items=$(printf '%s\n' "$items_line" | tr ' \t,`()[]*' '[\n*]' | sed -nE \
+					-e 's#^.*(docs/todo/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+\.md)[.;]?$#\1#p' -e t \
+					-e 's#^(/.*[^.;])[.;]?$#\1#p' | awk '!seen[$0]++' | tr '\n' ' ')
+				wanted="$wanted$items"
+				if [ -z "$items" ] && model_source; then
+					printf 'Refused. %s is a model'"'"'s source, and the brief of this branch, %s, has no line that names the work items of its models: "Items: docs/todo/<entry>/<item>.md, ...", or "Items: none, <reason>" where it works on no model. A model'"'"'s item holds what the player has said of it, and is read whole before work on it starts or goes on. The line is the orchestrating session'"'"'s to write: stop, and report that it is missing. The edit is refused until it is there.\n' \
+						"$rel" "$brief" | deny
+					exit 0
+				fi
+				;;
+		esac
+	fi
+fi
+
+# The marker file of skill or item $1.
+marker() {
+	printf '%s/%s' "$state" "${1//\//+}"
+}
+
+# The index entry of skill or item $1.
+entry_of() {
+	case "$1" in
+		*/*) rules_item_entry "$checkout" "$1" ;;
+		*) rules_index_entry "$skills" "$1" ;;
+	esac
+}
+
+# Of all these, the ones this session has not been named yet, and whether any was named by a refusal
 # less than $BATCH_SECONDS ago. Only a time from zero up to the window counts: a marker stamped
 # in the future is old, and is emptied.
 now=$(date +%s)
@@ -264,15 +362,19 @@ fresh=""
 recent=0
 pending=""
 for skill in $wanted; do
-	[ -f "$skills/$skill/SKILL.md" ] || continue
-	if [ -f "$state/$skill" ]; then
-		refused_at=$(cat "$state/$skill" 2>/dev/null)
+	case "$skill" in
+		*/*) ;;
+		*) [ -f "$skills/$skill/SKILL.md" ] || continue ;;
+	esac
+	mark=$(marker "$skill")
+	if [ -f "$mark" ]; then
+		refused_at=$(cat "$mark" 2>/dev/null)
 		case "$refused_at" in
 			''|*[!0-9]*) ;;
 			*)
 				since=$((now - 10#$refused_at))
 				if [ "$since" -lt 0 ]; then
-					: 2>/dev/null > "$state/$skill"
+					: 2>/dev/null > "$mark"
 				elif [ "$since" -lt "$BATCH_SECONDS" ]; then
 					recent=1
 				else
@@ -304,11 +406,34 @@ if rules_caller_wants_text "$session"; then
 	exit 0
 fi
 
-how="Read each one whole (the Skill tool by its name, or Read on its path under $root), unless you have read it whole in this context"
+# Sets the words for the skills and items in $1: $what they are, $one of them, and $how each is read.
+words_for() {
+	local skill has_skill=0 has_item=0
+	for skill in $1; do
+		case "$skill" in
+			*/*) has_item=1 ;;
+			*) has_skill=1 ;;
+		esac
+	done
+	what="project skills"
+	one="skill"
+	how="the Skill tool by its name, or Read on its path under $root"
+	if [ "$has_item" -eq 1 ] && [ "$has_skill" -eq 1 ]; then
+		what="project skills and by the work items its brief names"
+		one="skill and work item"
+		how="a skill by the Skill tool or Read on its path under $root; a work item, with what the player said of its model, by Read on its path, under $checkout where it is not absolute"
+	elif [ "$has_item" -eq 1 ]; then
+		what="work items its brief names"
+		one="work item"
+		how="with what the player said of its model, by Read on its path, under $checkout where it is not absolute"
+	fi
+	how="Read each one whole ($how), unless you have read it whole in this context"
+}
 
+words_for "$fresh"
 index=""
 for skill in $fresh; do
-	index+="$(rules_index_entry "$skills" "$skill")"$'\n'
+	index+="$(entry_of "$skill")"$'\n'
 done
 
 if [ "$spawn" -eq 1 ]; then
@@ -324,42 +449,31 @@ if [ "$spawn" -eq 1 ]; then
 	exit 0
 fi
 
-deny() {
-	jq -Rs '{
-	  hookSpecificOutput: {
-	    hookEventName: "PreToolUse",
-	    permissionDecision: "deny",
-	    permissionDecisionReason: .
-	  },
-	  suppressOutput: true
-	}'
-}
-
 if [ -n "$fresh" ]; then
 	# A refusal is only given where it can be remembered. Where the marker cannot be written (no
 	# writable state directory), refusing would refuse every edit for good, so the index goes
 	# beside the edit as context and the edit is let through.
 	stamped=1
 	for skill in $fresh; do
-		printf '%s\n' "$now" 2>/dev/null > "$state/$skill" || stamped=0
+		printf '%s\n' "$now" 2>/dev/null > "$(marker "$skill")" || stamped=0
 	done
 	if [ "$stamped" -eq 0 ]; then
-		printf '%s is governed by the project skills below, and their text is not put into context for you. %s, before the next edit there.\n\n%s' \
-			"$rel" "$how" "$index" | jq -Rs '{
+		printf '%s is governed by the %s below, and their text is not put into context for you. %s, before the next edit there.\n\n%s' \
+			"$rel" "$what" "$how" "$index" | jq -Rs '{
 		  hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: . },
 		  suppressOutput: true
 		}'
 		exit 0
 	fi
-	printf 'Refused once, so that the rules are read before the edit. %s is governed by the project skills below, and their text is not put into context for you. %s. Then make this edit again: it passes once the session transcript shows a tool call that reads each skill named here. (One made within %s seconds of this refusal is refused as a call of the same message.)\n\n%s' \
-		"$rel" "$how" "$BATCH_SECONDS" "$index" | deny
+	printf 'Refused once, so that the rules are read before the edit. %s is governed by the %s below, and their text is not put into context for you. %s. Then make this edit again: it passes once the session transcript shows a tool call that reads each %s named here. (One made within %s seconds of this refusal is refused as a call of the same message.)\n\n%s' \
+		"$rel" "$what" "$how" "$one" "$BATCH_SECONDS" "$index" | deny
 	exit 0
 fi
 
 if [ "$recent" -eq 1 ]; then
 	# True of both edits that can land here: one of the same message as the refused edit, which
 	# nothing was read for, and one made again at once by a session that had read already.
-	printf 'Refused, because a refusal naming the skills that govern %s was given less than %s seconds ago: this edit was sent in the same message as the one refused then, or it was made again within %s seconds of the refusal. If you have not read the skills that refusal names, read each one whole first; if you have read the skills named, make it again.\n' \
+	printf 'Refused, because a refusal naming the skills that govern %s was given less than %s seconds ago: this edit was sent in the same message as the one refused then, or it was made again within %s seconds of the refusal. If you have not read the skills that refusal names, read each one whole first; if you have read the skills named, make it again. A work item it names counts as a skill does.\n' \
 		"$rel" "$BATCH_SECONDS" "$BATCH_SECONDS" | deny
 	exit 0
 fi
@@ -376,29 +490,41 @@ if [ -n "$agent" ]; then
 	esac
 fi
 
-# Prints the lines of transcript $1 that hold one of the two strings a read can hold. perl's
-# index() takes about a fifth of what BSD grep with two patterns does on a large transcript.
+# Prints the lines of transcript $1 that hold one of the strings after it. perl's index() takes
+# about a fifth of what BSD grep with two patterns does on a large transcript.
 transcript_lines() {
+	local file="$1" string
+	local -a patterns=()
+	shift
 	if command -v perl >/dev/null 2>&1; then
-		perl -ne 'print if index($_, "/SKILL.md") >= 0 || index($_, "\"skill\"") >= 0' "$1" 2>/dev/null
+		perl -e 'open(my $lines, "<", shift) or exit; while (my $line = <$lines>) { for (@ARGV) { if (index($line, $_) >= 0) { print $line; last } } }' \
+			"$file" "$@" 2>/dev/null
 	else
-		grep -a -F -e '/SKILL.md' -e '"skill"' "$1" 2>/dev/null
+		for string in "$@"; do
+			patterns+=(-e "$string")
+		done
+		grep -a -F "${patterns[@]}" "$file" 2>/dev/null
 	fi
 }
 
-# Prints the skills a tool call in transcript $1 reads, each once, on one line: a Skill call's
-# name (a plugin prefix cut), a Read's file when it has neither offset nor limit, and every
-# .claude/skills/<name>/SKILL.md in the input of any other tool call but those that write a text
-# or send one (a brief naming a skill's path does not read it).
-skills_read() {
-	transcript_lines "$1" | jq -rR '
+# Prints the skills and work items a tool call in transcript $1 reads, each once, on one line: a
+# Skill call's name (a plugin prefix cut), a Read's file when it has neither offset nor limit, and
+# every .claude/skills/<name>/SKILL.md and item's path in the input of any other tool call but those
+# that write a text or send one (a brief naming a skill's path does not read it). The items looked
+# for are the arguments after the transcript.
+have_read() {
+	local file="$1"
+	shift
+	transcript_lines "$file" '/SKILL.md' '"skill"' "$@" | jq -rR '
 		def named: scan("\\.claude/skills/([A-Za-z0-9_-]+)/SKILL\\.md") | .[0];
+		def item_at_end: . as $text | $ARGS.positional[] | select(. as $item | $text | endswith($item));
+		def item_in: . as $text | $ARGS.positional[] | select(. as $item | $text | contains($item));
 		fromjson? | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use") |
 		if .name == "Skill" then (.input.skill // empty | tostring | sub("^.*:"; ""))
 		elif .name == "Read" then
-			(select(.input.limit == null and .input.offset == null) | (.input.file_path // empty | tostring | named))
+			(select(.input.limit == null and .input.offset == null) | (.input.file_path // empty | tostring | named, item_at_end))
 		elif (.name | IN("Write", "Edit", "MultiEdit", "NotebookEdit", "Agent", "Task", "SendMessage")) then empty
-		else (.input | tostring | named) end' 2>/dev/null \
+		else (.input | tostring | named, item_in) end' --args "$@" 2>/dev/null \
 		| sort -u | tr '\n' ' '
 }
 
@@ -411,24 +537,32 @@ say() {
 
 if [ ! -r "$transcript" ]; then
 	for skill in $pending; do
-		printf 'ok\n' 2>/dev/null > "$state/$skill"
+		printf 'ok\n' 2>/dev/null > "$(marker "$skill")"
 	done
-	printf '%s is governed by the project skills %s. The hook could not read the transcript at %s, so it did not check that they were read. Read each one whole (the Skill tool by its name, or Read on its path under %s), unless you have read it whole in this context.\n' \
-		"$rel" "${pending% }" "$transcript" "$root" | say
+	words_for "$pending"
+	printf '%s is governed by the %s %s. The hook could not read the transcript at %s, so it did not check that they were read. %s.\n' \
+		"$rel" "$what" "${pending% }" "$transcript" "$how" | say
 	exit 0
 fi
 
-has_read=" $(skills_read "$transcript") "
+pending_items=()
+for skill in $pending; do
+	case "$skill" in
+		*/*) pending_items+=("$skill") ;;
+	esac
+done
+has_read=" $(have_read "$transcript" ${pending_items[@]+"${pending_items[@]}"}) "
 unseen=""
 forgiven=""
 for skill in $pending; do
+	mark=$(marker "$skill")
 	case "$has_read" in
-		*" $skill "*) printf 'ok\n' 2>/dev/null > "$state/$skill" ;;
+		*" $skill "*) printf 'ok\n' 2>/dev/null > "$mark" ;;
 		*)
 			# Refused for this once already: the skill may have reached the session another way.
-			if [ -s "$state/$skill.misses" ]; then
+			if [ -s "$mark.misses" ]; then
 				forgiven="$forgiven$skill "
-				printf 'ok\n' 2>/dev/null > "$state/$skill"
+				printf 'ok\n' 2>/dev/null > "$mark"
 			else
 				unseen="$unseen$skill "
 			fi
@@ -439,22 +573,29 @@ done
 if [ -n "$unseen" ]; then
 	index=""
 	for skill in $unseen; do
-		printf '1\n' 2>/dev/null > "$state/$skill.misses"
-		printf '%s\n' "$now" 2>/dev/null > "$state/$skill"
-		index+="$(rules_index_entry "$skills" "$skill")"$'\n'
+		mark=$(marker "$skill")
+		printf '1\n' 2>/dev/null > "$mark.misses"
+		printf '%s\n' "$now" 2>/dev/null > "$mark"
+		index+="$(entry_of "$skill")"$'\n'
 	done
+	words_for "$unseen"
+	looked=""
+	case "$unseen" in
+		*/*) looked=" A work item is looked for in the same way, by its path." ;;
+	esac
 	passed=""
 	if [ -n "$forgiven" ]; then
 		passed=" Let through unread, at the third attempt after one refusal each: ${forgiven% }."
 	fi
-	printf 'Refused again. %s is governed by the project skills below, and the transcript at %s shows no tool call that reads them: the hook looks for a Read of a skill'"'"'s whole file (no offset or limit), the Skill tool naming it, or another tool call, a shell command or a script, that names its file (.claude/skills/<name>/SKILL.md). %s. Then make this edit again: it passes once each shows a read. A skill that reached you another way, and so shows none, is let through at the third attempt.%s (One made within %s seconds of this refusal is refused as a call of the same message.)\n\n%s' \
-		"$rel" "$transcript" "$how" "$passed" "$BATCH_SECONDS" "$index" | deny
+	printf 'Refused again. %s is governed by the %s below, and the transcript at %s shows no tool call that reads them: the hook looks for a Read of a skill'"'"'s whole file (no offset or limit), the Skill tool naming it, or another tool call, a shell command or a script, that names its file (.claude/skills/<name>/SKILL.md).%s %s. Then make this edit again: it passes once each shows a read. A %s that reached you another way, and so shows none, is let through at the third attempt.%s (One made within %s seconds of this refusal is refused as a call of the same message.)\n\n%s' \
+		"$rel" "$what" "$transcript" "$looked" "$how" "$one" "$passed" "$BATCH_SECONDS" "$index" | deny
 	exit 0
 fi
 
 if [ -n "$forgiven" ]; then
-	printf '%s is governed by the project skills %s, which the transcript at %s shows no tool call reading. The edit passes at the third attempt, so that a skill that reached the session another way costs two refusals at most. Read each one whole (the Skill tool by its name, or Read on its path under %s), unless you have read it whole in this context.\n' \
-		"$rel" "${forgiven% }" "$transcript" "$root" | say
+	words_for "$forgiven"
+	printf '%s is governed by the %s %s, which the transcript at %s shows no tool call reading. The edit passes at the third attempt, so that a %s that reached the session another way costs two refusals at most. %s.\n' \
+		"$rel" "$what" "${forgiven% }" "$transcript" "$one" "$how" | say
 fi
 
 exit 0
