@@ -33,7 +33,8 @@ description: Rules for the city — the lattice and what may change about it, ti
   when `FixtureKinds.laid()` names it**; its place is settled either way, so a suite hands `lay_fixtures()` the kinds it asks about.
 - **Where a park's paths, its open place and its playground lie, and where a bench may stand, are asked of its layout**
   (`CityMap.park_layout()`, `ParkLayout`), worked out once from the lot and the seed: the paths first, everything else beside
-  them. Whatever comes to stand in a park asks it (`is_clear()`) before it is placed.
+  them. Whatever comes to stand in a park asks it (`is_clear()`) before it is placed. **What stands there, and whether her way
+  stays free past it, is asked of `CityMap.park_furniture()`** (`ParkFurniture`: `solids()`, `leaves_her_way()`, `share_hidden()`), its one owner.
 - **Which route cell a tile is in, and how big that cell is, are asked of `CityMap.route_cells()`**:
   a cell is one band of the lattice (`RouteCells`), so its tiles all lie in the same band of a street each way, or in the same block; whether they can be walked is asked tile by tile.
 - **Every day stays winnable**: at least two distinct calm areas stay reachable from home.

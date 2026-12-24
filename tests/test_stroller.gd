@@ -40,8 +40,29 @@ func run(t: TestRunner) -> void:
 	await _test_her_view_stays_within_out_of_sight_as_she_turns_from_up(t)
 	await _test_her_view_holds_still_on_her_while_she_stands_at_the_start_of_a_day(t)
 	await _test_pressing_into_a_wall_is_not_a_first_step(t)
+	await _test_a_step_the_game_leads_her_is_no_first_step(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
 	_test_the_pram_is_the_size_the_rules_think_it_is(t)
+	_test_she_is_drawn_over_what_her_pictures_put_anything_on(t)
+
+## **What she is drawn over is what her pictures put anything on**, to the pixel the atlas keeps round it: standing
+## and facing down the screen, the top of her head is the highest of the two, and the empty rows of her picture
+## above it are not her. Read against the picture's own file, not the atlas's cut copy of it.
+func _test_she_is_drawn_over_what_her_pictures_put_anything_on(t: TestRunner) -> void:
+	var rig := _rig(t)
+	rig.set_physics_process(false)
+	rig.reset_at(Vector2(100.0, 200.0))
+	var picture := Image.load_from_file(ProjectSettings.globalize_path("res://art/illustrated/mother/stand_south.png"))
+	var foot := rig.global_position + Vector2(0.0, PushingFigure.PARENT_BELOW_THE_GROUND)
+	var head := foot.y - picture.get_height() + picture.get_used_rect().position.y
+	t.check(not rig.draws_over(Rect2(80.0, head - 21.0, 40.0, 20.0)),
+			"nothing of her is drawn above the top of her head (y %.1f)" % head)
+	t.check(rig.draws_over(Rect2(80.0, head - 20.0, 40.0, 20.5)), "and her head is drawn from there down")
+	t.check(not rig.draws_over(Rect2(120.0, head, 40.0, 60.0)) and not rig.draws_over(Rect2(40.0, head, 40.0, 60.0)),
+			"and nothing of her to either side")
+	rig.teleport_to(Vector2(100.0, 240.0))
+	t.check(not rig.draws_over(Rect2(80.0, head - 20.0, 40.0, 20.5)), "put down lower, she is drawn lower at once")
+	rig.free()
 
 ## **The game's hand on her gives her walls back whatever heading it led her by.** `lead()` puts her
 ## collision mask away so she can be walked through the map's boundary wall, and `release()` puts it
@@ -732,6 +753,26 @@ func _test_pressing_into_a_wall_is_not_a_first_step(t: TestRunner) -> void:
 	t.check(camera.offset == Vector2.ZERO,
 			"and the view stays centred on her (offset %s)" % camera.offset)
 	wall.free()
+	rig.free()
+
+## **A step the game leads her brings no look-ahead** (her walk out of her door): she is moved and the view
+## stays centred on her, both while she is led and after she is given back, until a step of her own.
+func _test_a_step_the_game_leads_her_is_no_first_step(t: TestRunner) -> void:
+	var scene: PackedScene = load("res://scenes/player/stroller.tscn")
+	var rig: Stroller = scene.instantiate()
+	(rig.get_node("Baby") as Baby).use_bus(EventBus)
+	t.add_child(rig)
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	var at := Vector2(2000.0, 2000.0)
+	rig.reset_at(at, Vector2.RIGHT)
+	rig.lead(Vector2.RIGHT, Tuning.WALK_SPEED)
+	await PhysicsTicks.pass_ticks(t, LOOK_AHEAD_TICKS, Callable(), LOOK_AHEAD_SCALE)
+	t.check(rig.global_position.x > at.x + 10.0, "the game has led her on (%s)" % rig.global_position)
+	t.check(camera.offset == Vector2.ZERO, "and the view stays centred on her (offset %s)" % camera.offset)
+	rig.release()
+	await PhysicsTicks.pass_ticks(t, 2)
+	t.check(camera.offset == Vector2.ZERO, "given back, it still does (offset %s)" % camera.offset)
 	rig.free()
 
 ## `Tuning.PLAYER_BODY_RADIUS` is a copy of a number authored in the player's scene, and the rule
