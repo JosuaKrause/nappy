@@ -10,12 +10,12 @@ func run(t: TestRunner) -> void:
 				_test_the_pieces_cover_the_body(t, id, street_runs_up, far_sidewalk)
 
 func _test_the_pieces_cover_the_body(t: TestRunner, id: String, street_runs_up: bool, far_sidewalk: bool) -> void:
-	var at_first := _on_a_sidewalk(street_runs_up, far_sidewalk)
+	var at_first := _on_the_road(street_runs_up, far_sidewalk)
 	var row := Shipped.rows().by_id(id).on_the_street_at(at_first)
 	var street := row.lattice().streets(street_runs_up)
 	var stance := BodyStance.by_the_lattice(row, at_first,
 			Vector2.DOWN if street_runs_up else Vector2.RIGHT)
-	var what := "%s on a street running %s, on its %s sidewalk" % [id, "up" if street_runs_up else "across",
+	var what := "%s on a street running %s, from its %s sidewalk" % [id, "up" if street_runs_up else "across",
 			"far" if far_sidewalk else "near"]
 	var middle := stance.center()
 	var body := stance.pieces()[0]
@@ -42,8 +42,9 @@ func _test_the_pieces_cover_the_body(t: TestRunner, id: String, street_runs_up: 
 			% [what, at, from, to])
 	t.check(road == 1 and on_its_own_part, "%s: one lies on the road and the others each on its own sidewalk" % what)
 
-## The middle of a tile of a sidewalk of a street, the upper or left one or the far one, away from every crossing.
-func _on_a_sidewalk(street_runs_up: bool, far: bool) -> Vector2:
+## The middle of the tile of a street's road beside its upper or left curb, or beside the far one, away from every crossing:
+## where a roadblock is placed.
+func _on_the_road(street_runs_up: bool, far: bool) -> Vector2:
 	var lattice := Lattices.game()
 	var street := lattice.streets(street_runs_up)
 	for x in range(20, 60):
@@ -51,6 +52,6 @@ func _on_a_sidewalk(street_runs_up: bool, far: bool) -> Vector2:
 			var offsets := lattice.offsets_at(Vector2i(x, y))
 			var across := offsets.x if street_runs_up else offsets.y
 			var along := offsets.y if street_runs_up else offsets.x
-			if along < 0 and across == (street.width() - 1 if far else 0):
+			if along < 0 and across == (street.road_end() - 1 if far else street.road_start()):
 				return lattice.grid().middle_of(Vector2i(x, y))
 	return Vector2.INF
