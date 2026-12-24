@@ -32,7 +32,10 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     options = parser.parse_args()
     for name, taken in STILLS.items():
-        Image.open(options.shots / f"{taken}.png").convert("RGB").save(options.out / f"{name}.webp", quality=88, method=6)
+        still = Image.open(options.shots / f"{taken}.png").convert("RGB")
+        if taken in ("dusk-tunnel", "escape-tunnel"):  # at the right edge stands a street tree that has no model yet
+            still = still.crop((0, 0, 1240, still.height))
+        still.save(options.out / f"{name}.webp", quality=88, method=6)
     for name, (taken, box) in CLOSE.items():
         near = Image.open(options.shots / f"{taken}.png").convert("RGB").crop(box)
         near.resize((near.width * 3, near.height * 3), Image.Resampling.NEAREST).save(options.out / f"{name}.webp", quality=82, method=6)
