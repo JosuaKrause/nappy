@@ -1,0 +1,60 @@
+# The garbage in the running game
+
+For the queue entry curly-walrus, step 8: "in the end nothing in the game should be flat -- everything should have a blender model for it"
+(inbox #2736 in amber-marten). The models are those of `curly-walrus-garbage-sacks-and-litter-2026-12-24`.
+
+**Claim.** The sacks, the heaps and the litter of the later days are the modelled ones, they lean on their wall, a place gathers more over
+the days, and none stands in what the day puts down, before a door or on a street tree's pit.
+**Limits.** The pictures are seed 4242 at places a probe picks: her put beside the garbage, the day's crowd and events as they are, the
+screen's own furniture hidden, the light near dusk set by the probe. The counts are planned days, their units drawn one after another,
+and not walks. Looked at on a computer and not on a phone.
+
+| Picture | What it shows |
+|---|---|
+| `one-place-days-7-9-13.webp` | One tile's garbage on days 7, 9 and 13; on day 9 a restaurant stands there and the heap beside it |
+| `day-7.webp`, `day-9.webp` | A lower sidewalk and an alley on day 7; sidewalks and an alley on day 9 |
+| `day-13-four-sidewalks.webp` | The upper and the lower sidewalk of a street running across, the left and the right one of a street running up |
+| `day-13-near-dusk.webp` | Two places of day 13 near dusk |
+
+All as large as on the screen.
+
+## How much garbage a day has
+
+Six cities a day (`tests/probes/curly_walrus_garbage_ground.gd`). "Before" is main at d8fa8a9e00afc56d4ab5ecb2ddf3f4fc7a4ea0ea, where a
+place that rolls garbage has it whatever stands there.
+
+| Day | Before | of them inside a body | Now | of them inside a body | twos | small heaps | large heaps |
+|---|---|---|---|---|---|---|---|
+| 5 | 63 | 1 | 63 | 0 | 4 | 0 | 0 |
+| 6 | 129 | 0 | 129 | 0 | 11 | 0 | 0 |
+| 7 | 2312 | 335 | 2270 | 0 | 236 | 0 | 0 |
+| 9 | 3728 | 308 | 3678 | 0 | 50 | 573 | 0 |
+| 11 | 5214 | 506 | 5101 | 0 | 97 | 1144 | 0 |
+| 13 | 6631 | 688 | 6390 | 0 | 154 | 1059 | 797 |
+| 14 | 7366 | 698 | 7112 | 0 | 217 | 1297 | 966 |
+
+- **As dirty as before**: 96 to 100 of every 100 sacks and piles are kept, since one whose place is taken stands up to three tiles further on.
+- **A single sack is smaller than the old one** (16 pixels wide for 28), as large as a full one is beside her, and a large heap twice as wide as
+  the old pile.
+- Working it out takes 0.1 to 0.3 s of a day's start with the machine busy, half of it the rolls that main makes too. A row put down as she
+  walks takes at most 2.6 ms to make way for, over 12 planned days.
+
+## The days beside main's
+
+Thirty cities by days 6 to 14, 270 planned days: every plan, every route tree and every closed tile the same as main's, by fingerprint
+(`tests/probes/curly_walrus_day_prints.gd`, run on both).
+
+**The tick on day 13** (`tests/probes/curly_walrus_garbage_tick.gd`, her walking up and down her street, seed 4242, no picture drawn), the middle
+of 1200 in ms, seven runs of each, one after the other on a busy machine: 13.4, 13.9, 14.2, 13.0, 10.4, 10.4, 13.2, and on main 12.9, 12.3, 12.8,
+11.3, 10.2, 11.1, 13.1. With no garbage put out at all it is 12.0, 10.6 and 12.1. Nothing here runs in a tick, and the runs differ by more
+than the two do. **The garbage's page** is 0.17 MB in memory, on the days from 5 on; the page the old pictures were on keeps its size.
+
+## Make it again
+
+```bash
+# once each with AT=0, 1 and 3 and DAY=7, 9 and 13, and with TILE=108,29 for the first picture
+DAY=13 AT=0 SHOTS=<folder> godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/curly_walrus_garbage_in_game.gd
+uv run python docs/evidence/curly-walrus-the-garbage-in-the-game-2026-12-24/sheets.py --out <file.webp> --box 300,60,980,560 --columns 2 <captures>
+DAYS=9 FROM=0 CITIES=6 tools/test.sh probes/curly_walrus_garbage_ground.gd
+DAYS=9 FROM=0 CITIES=30 tools/test.sh probes/curly_walrus_day_prints.gd  # on both branches
+```

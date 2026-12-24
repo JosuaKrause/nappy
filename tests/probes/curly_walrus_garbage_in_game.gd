@@ -30,7 +30,7 @@ func run(t: TestRunner) -> void:
 			print("no pile: ", place)
 			continue
 		var map := city.map()
-		var wall := GarbageSacks.wall_behind(map, map.world_to_tile(pile.position))
+		var wall := GarbageSacks.site_at(map, pile.position, true).wall()
 		her.set_physics_process(true)
 		her.reset_at(pile.position - Vector2(wall) * 34.0 + Vector2(absi(wall.y), absi(wall.x)) * 74.0, Vector2.DOWN if wall.x != 0 else Vector2.LEFT)
 		for tick in 40:
@@ -60,7 +60,7 @@ func _pile(city: City, toward: Vector2i) -> Prop:
 			continue
 		var tile := map.world_to_tile(prop.position)
 		var is_alley := map.tile_at(tile) == GameEnums.TileType.ALLEY
-		if is_alley != (toward == Vector2i.ZERO) or not is_alley and GarbageSacks.wall_behind(map, tile) != toward \
+		if is_alley != (toward == Vector2i.ZERO) or not is_alley and GarbageSacks.site_at(map, map.tile_to_world(tile), true).wall() != toward \
 				or not Rect2i(Vector2i(24, 24), map.size_in_tiles() - Vector2i(48, 48)).has_point(tile):
 			continue
 		if past == 0:

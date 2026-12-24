@@ -155,7 +155,7 @@ func _stand(site: Site) -> Placed:
 	for picture in site.pictures(_day):
 		for shift in _SHIFTS:
 			var tile := site.tile() + Vector2i(absi(site.wall().y), absi(site.wall().x)) * shift
-			if shift != 0 and (site.wall() == Vector2i.ZERO or wall_behind(_map, tile) != site.wall()
+			if shift != 0 and (site.wall() == Vector2i.ZERO or _wall_behind(_map, tile) != site.wall()
 					or _map.tile_at(tile) != _map.tile_at(site.tile())):
 				continue
 			var placed := Placed.new(site, picture, _leant_on(site.wall(), tile, picture))
@@ -175,7 +175,7 @@ func _has_room(placed: Placed) -> bool:
 		var along := Vector2(absi(wall.y), absi(wall.x))
 		for end: Vector2 in [ground.position, ground.end]:
 			var over := _map.world_to_tile(placed.at() + (end - placed.at()) * along)
-			if wall_behind(_map, over) != wall:
+			if _wall_behind(_map, over) != wall:
 				return false
 	var apart := ground.grow(_APART)
 	for other in _near(apart):
@@ -242,7 +242,7 @@ static func alley_pile_tiles(map: CityMap, day: int) -> Array[Vector2i]:
 
 ## **The way from `tile` to the wall garbage leans on there**: the house beside a sidewalk's inner tile, and beside an
 ## alley's; zero where there is none.
-static func wall_behind(map: CityMap, tile: Vector2i) -> Vector2i:
+static func _wall_behind(map: CityMap, tile: Vector2i) -> Vector2i:
 	if map.tile_at(tile) == GameEnums.TileType.ALLEY:
 		for way: Vector2i in [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]:
 			if map.tile_at(tile + way) == GameEnums.TileType.BUILDING:
@@ -255,7 +255,7 @@ static func wall_behind(map: CityMap, tile: Vector2i) -> Vector2i:
 static func _site_on(map: CityMap, tile: Vector2i, day: int, density: float) -> Site:
 	var type := map.tile_at(tile)
 	if type != GameEnums.TileType.ALLEY \
-			and (type != GameEnums.TileType.SIDEWALK or day < FRONT_DAY or wall_behind(map, tile) == Vector2i.ZERO):
+			and (type != GameEnums.TileType.SIDEWALK or day < FRONT_DAY or _wall_behind(map, tile) == Vector2i.ZERO):
 		return null
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("sack:%d:%d:%d" % [map.city_seed(), tile.x, tile.y])
@@ -265,6 +265,6 @@ static func _site_on(map: CityMap, tile: Vector2i, day: int, density: float) -> 
 	return _site_of(map, tile, rng.randf() < density * PILE_SHARE)
 
 static func _site_of(map: CityMap, tile: Vector2i, pile: bool) -> Site:
-	return Site.new(tile, wall_behind(map, tile), pile,
+	return Site.new(tile, _wall_behind(map, tile), pile,
 			posmod(hash("sack-look:%d:%d:%d" % [map.city_seed(), tile.x, tile.y]), 100),
 			map.tile_at(tile) == GameEnums.TileType.ALLEY)

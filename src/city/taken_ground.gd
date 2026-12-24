@@ -17,8 +17,9 @@ var _plans: Array[EventPlan] = []
 var _near: RectBuckets
 var _doorways: Array[Rect2]
 var _doorways_near: RectBuckets
-## The plans told after the ground was read.
+## The plans told after the ground was read, and the box round each one's ground when it was told.
 var _later: Array[EventPlan] = []
+var _later_boxes: Array[Rect2] = []
 
 ## The ground of `map` with `plans` standing on it, the ways into its houses before `doorways`.
 func _init(map: CityMap, plans: Array[EventPlan], doorways: Array[Rect2]) -> void:
@@ -35,7 +36,10 @@ func _init(map: CityMap, plans: Array[EventPlan], doorways: Array[Rect2]) -> voi
 
 ## Has `plan`, put down or moved after the ground was read, take its ground too.
 func add(plan: EventPlan) -> void:
-	_later.append(plan)
+	var ground := plan.body_ground()
+	if not ground.is_empty():
+		_later.append(plan)
+		_later_boxes.append(ground.box())
 
 ## Whether nothing stands on `ground`, nor within `CLEAR` px of it.
 func is_free(ground: Rect2) -> bool:
@@ -49,8 +53,8 @@ func is_free(ground: Rect2) -> bool:
 	for index in _near.near(asked):
 		if _takes(_plans[index], body):
 			return false
-	for plan in _later:
-		if _takes(plan, body):
+	for index in _later.size():
+		if _later_boxes[index].intersects(asked) and _takes(_later[index], body):
 			return false
 	return true
 

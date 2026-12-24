@@ -45,7 +45,7 @@ func _middle(map: CityMap) -> Vector2i:
 	return Vector2i(up.block_middle(1), _row)
 
 func _site(map: CityMap, tile: Vector2i, pile: bool, roll := 0) -> GarbageSacks.Site:
-	return GarbageSacks.Site.new(tile, GarbageSacks.wall_behind(map, tile), pile, roll,
+	return GarbageSacks.Site.new(tile, GarbageSacks.site_at(map, map.tile_to_world(tile), true).wall(), pile, roll,
 			map.tile_at(tile) == GameEnums.TileType.ALLEY)
 
 func _only(placed: Array[GarbageSacks.Placed]) -> GarbageSacks.Placed:
@@ -72,7 +72,7 @@ func _test_it_leans_on_its_wall(t: TestRunner) -> void:
 	var lower := Vector2i(upper.x, _row + map.lattice().across().width() - 1)
 	for tile: Vector2i in [upper, lower]:
 		var placed := _only(_put(map, LAST, FakeTakenGround.new(map), [_site(map, tile, false, 50)]))
-		var wall := GarbageSacks.wall_behind(map, tile)
+		var wall := GarbageSacks.site_at(map, map.tile_to_world(tile), true).wall()
 		var line := map.tile_to_world(tile).y + wall.y * map.grid().size_of(tile).y * 0.5
 		t.check(placed != null and absf(absf(placed.at().y - line) - TrashKit.from_the_wall(placed.picture())) <= 1.0,
 				"a sack leans on the house %s of it" % ["over" if wall.y < 0 else "under"])
