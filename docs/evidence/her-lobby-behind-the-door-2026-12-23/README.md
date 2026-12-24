@@ -15,7 +15,7 @@ picture between two of those, as she crosses the foot of the wall, the game draw
 |---|---|
 | `she-comes-out.webp` | The start of day 1 at the game's own pace, 50 ms a picture, as large as on the screen and three times as large: whether she walks on a floor all the way |
 | `where-she-walks.png` | The check of it: her feet (yellow) and the stroller's wheels (white) in every third picture of the walk, the lobby's floor tinted blue |
-| `the-door-lit.png`, `the-door-power-out.png` | The door shut, open, sealed after the raid, sealed and open, three times as large as on the screen |
+| `the-door-lit.png`, `the-door-power-out.png` | The door shut, open, sealed after the raid, sealed and open, three times as large as on the screen: whether the runner lies on the floor, and whether the seal is seen on the open door |
 | `the-whole-lobby.png` | The whole room as the escape looks into it, as large as on the screen: the escape's plan, with the lamps on |
 
 **The scripts.** `lobby.py` is the model and her street door with it behind. `her_door.py` renders the eight pictures of the door the game
@@ -25,5 +25,5 @@ run by Blender 5.2.5, no window, nothing installed beside it, from the root of t
 pictures out, by `uv run python`; their `--help` says from what.
 
 **How the pictures of the game were made.** Day 1, seed 2, at 1280 by 720, recorded with `tests/probes/day_start_frames.gd` (`--fixed-fps 60`,
-`DAY_START_BEFORE=6 DAY_START_AFTER=2`, `DAY_START_PICTURES` a folder) at commit f4d24d28199ba6b04a4ec9aba7d1effcd982c749
+`DAY_START_BEFORE=6 DAY_START_AFTER=2`, `DAY_START_PICTURES` a folder) at commit 8eb7a68f47b11d73724bc89f90459c23083ab399
 (`refs/pull/2764/head`).
