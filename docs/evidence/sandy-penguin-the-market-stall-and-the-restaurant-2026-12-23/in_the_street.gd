@@ -13,6 +13,8 @@ const Boot := preload("res://tests/booted_main.gd")
 const SEED := 4242
 const DAY := 1
 const THINGS := {"stall": "market_stall", "tables": "cafe_tables"}
+## The stall she meets from its front, on the upper and the left sidewalk, and from behind, on the other two.
+const STALLS: Dictionary[String, String] = {"upper": "west", "lower": "east", "left": "south", "right": "north"}
 const PLACES := "upper,lower,left,right"
 const TICKS_A_PICTURE := 3
 
@@ -64,8 +66,7 @@ func _picture(t: TestRunner, thing: String, place: String, kind: String) -> void
 	events.take_away_within(Rect2(_at(vertical, middle, across), Vector2.ZERO).grow(420.0), every)
 	if kind == "today":
 		events.spawn_extra(Shipped.rows().by_id(THINGS[thing]), _at(vertical, middle, across))
-	var name := thing + "_" + ({"upper": "across", "lower": "across", "left": "up", "right": "up"}[place] as String) \
-			if thing == "stall" else thing + "_" + place
+	var name := thing + "_" + (STALLS[place] if thing == "stall" else place)
 	var laid: Array[Sprite2D] = []
 	if kind == "new":
 		var holder := _her.get_parent()
@@ -78,7 +79,9 @@ func _picture(t: TestRunner, thing: String, place: String, kind: String) -> void
 		laid[0].modulate = Palette.SHADOW
 		laid.append(_lay(holder, folder + ".png", notes["anchor"], foot, DrawLayer.Layer.ENTITIES))
 		print("LAID %s on %s: sidewalk %s to %s, foot %s" % [name, place, low, high, foot])
-	var beside := 88.0 if vertical else (-105.0 if thing == "stall" else -120.0)
+	var beside := 88.0 if vertical else -120.0
+	if thing == "stall":
+		beside = 70.0 if vertical else -72.0
 	_her.reset_at(_at(vertical, middle + beside, across), _at(vertical, -signf(beside), 0.0))
 	await _pass(t, 210)
 	_crowd.clear()

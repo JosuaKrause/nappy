@@ -17,11 +17,12 @@ from PIL import Image
 
 STEP, SHOWN = 100, 50  # milliseconds between two steps of a person, and between two pictures
 GAP = 8
-AGAIN = {"stall": "", "tables": "-2"}  # a sheet that was shown is not written over: its next one has a number
+AGAIN = {"stall": "-2", "tables": "-2"}  # a sheet that was shown is not written over: its next one has a number
 PLACES = ("upper", "lower", "left", "right")
 # Where on a capture the thing is cut out: its left and top corner, for each way the street runs.
 CUT = {"across": (500, 100, 570, 420), "up": (470, 10, 340, 420)}
-CLOSE = {"stall": {"upper": (714, 195, 272, 250), "right": (552, 20, 176, 250)},
+CLOSE = {"stall": {"upper": (718, 178, 132, 258), "lower": (718, 178, 132, 258),
+                   "left": (552, 30, 176, 258), "right": (552, 30, 176, 258)},
          "tables": {"upper": (708, 160, 344, 285), "right": (552, 5, 176, 285)}}  # fmt: skip
 
 
@@ -85,14 +86,15 @@ def sheets(shots, out):
 
 def clip(shots, out):
     """Each place's round, at the game's own size with her before it and twice as large."""
-    for thing, name, near in (("tables", "tables_upper", (706, 180, 348, 262)), ("stall", "stall_across", (712, 190, 276, 252))):
+    for thing, name, near in (("tables", "tables_upper", (706, 180, 348, 262)), ("stall", "stall_west", (700, 180, 160, 256))):
+        more = "-2" if thing == "stall" else ""
         taken = sorted(shots.glob(f"{name}-upper-clip-*.png"))
         if not taken:
             continue
         wide = [cut(one, (560, 130, 520, 330)) for one in taken]
         close = [cut(one, near) for one in taken]
         close = [one.resize((one.width * 2, one.height * 2), Image.Resampling.NEAREST) for one in close]
-        for said, pictures in ((f"{thing}-moving", wide), (f"{thing}-moving-close", close)):
+        for said, pictures in ((f"{thing}-moving{more}", wide), (f"{thing}-moving-close{more}", close)):
             pictures[0].save(out / f"{said}.webp", save_all=True, append_images=pictures[1:], duration=SHOWN, loop=0,
                              quality=88, method=6)  # fmt: skip
 
