@@ -12,7 +12,8 @@ extends Node
 ## The city is `DAY_START_SEED` (2 when unset), the day `DAY_START_DAY` (1), and the frames kept run from
 ## `DAY_START_BEFORE` seconds (2) before play begins to `DAY_START_AFTER` seconds (4) after. With
 ## `DAY_START_PICTURES` a folder, every picture near her door is saved there too, numbered as the rows are: then add `--fixed-fps 60
-## --disable-vsync`, and read no time from that run. `DAY_START_RECORD=1`
+## --disable-vsync`, and read no time from that run. `DAY_START_STAND` has her stand that many seconds once she is
+## hers and then walk down the screen, off her door, in place of walking the way she faces. `DAY_START_RECORD=1`
 ## keeps the per-system frame record (`FrameRecorder`) too. A time is read against a second run and the
 ## machine's load (`tools/machine-quiet.py`).
 
@@ -121,7 +122,11 @@ func _on_drawn() -> void:
 	if _shown_at < 0.0 and _player.is_in_group("player"):
 		_shown_at = seconds
 	if _shown_at >= 0.0 and not _player.is_led():
-		_hold(_player.facing_direction())
+		var stand := _env("STAND", "")
+		if stand == "":
+			_hold(_player.facing_direction())
+		elif seconds - _shown_at >= float(stand):
+			Input.action_press(&"move_down")
 	if _shown_at >= 0.0 and seconds - _shown_at > float(_env("AFTER", "4")):
 		_write()
 
