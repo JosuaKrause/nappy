@@ -5,7 +5,8 @@ The items `the-cable-repair-van.md` and `the-power-repair-van.md`: the second an
 minty-hedgehog). On #2733, which lands after #2714.
 
 **The yes**, direct quote, to the pictures of the two models: "New: the repair van's cable crew and electricity crew
-(not in the game yet) -- cool" (inbox #2734).
+(not in the game yet) -- cool" (inbox #2734 in pebbly-hawk). Of what is modelled already, direct quote: "let's
+the what is modeled in the game, like the vans and sewer, cable, electricity crews" (inbox #2736 in amber-marten).
 
 **Built.**
 - The row is drawn as one of three vehicles, `repair_van`, `repair_van_cable` and `repair_van_power`

@@ -11,7 +11,7 @@ comes a day.
 hair in a ponytail and a green coat with a red satchel), run out from just off screen down her own
 sidewalk toward her, a little faster than she walks, strung out behind the first child and weaving
 a little. No badge comes first and no caret marks them, even on her own line. The meter climbs as
-they pass and the halo traces the first child. Where a pack's way is cut short by a stall or a skip on
+they pass and the halo goes round all five children. Where a pack's way is cut short by a stall or a skip on
 her sidewalk, it turns there to leave: the children run round the corner behind the first child,
 each facing the way it runs. The drawings are in
 `docs/evidence/cozy-raven-schoolchildren-2026-12-02/schoolchildren-review-sheet.png`, beside a
