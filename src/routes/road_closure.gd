@@ -167,6 +167,10 @@ func covers_tile(tile: Vector2i) -> bool:
 func fits_within(window: Rect2i) -> bool:
 	return window.encloses(_segment.tile_rect())
 
+## Whether the street it closes is a pedestrian one (`TutorialRoute.is_a_precinct()`).
+func is_a_precinct(map: CityMap) -> bool:
+	return TutorialRoute.is_a_precinct(map, _segment)
+
 ## The two mouths the barriers stand across, the `a` end first, each a tile rectangle one tile thick
 ## across the street (`StreetNetwork.Segment.mouth_rect()`). A `ParkClosure`'s are its run's strip,
 ## twice.

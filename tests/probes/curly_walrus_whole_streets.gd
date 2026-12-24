@@ -2,7 +2,7 @@ extends RefCounted
 ## Measurement for what shuts a whole street (`SealPlanner`, `ClosurePlanner`): each of `CITIES` cities from the `FROM`th on (3 from
 ## 0) planned on each of `DAYS` (with commas) as the game plans it (`PlacementProbeDay`). A line a day: the streets sealed with each
 ## hard picture, those closed by each kind, apart by how the street runs, and how many streets are shut at all; and the hash of which
-## streets those are, to lay beside another checkout's; then a line a closed street with how much of its ground is still open. Not a suite.
+## streets those are, to lay beside another checkout's; then a line a closed street (`OPEN`). Not a suite.
 ##
 ##     CITIES=30 tools/test.sh probes/curly_walrus_whole_streets.gd
 
@@ -43,7 +43,8 @@ func run(t: TestRunner) -> void:
 			day.city.free()
 	t.check(true, "ran")
 
-## A line a closed street: how much of its ground somebody can still walk on, by an alley or an archway between the two barriers.
+## A line a closed street: how much of its ground somebody can still walk on, by an alley or an archway between the two
+## barriers, and whether the road of one closed for roadworks is dug up (`RoadDugUp`).
 func _say_what_is_open(day: PlacementProbeDay, city: int, named: String) -> void:
 	for closure in day.closures():
 		if closure is ParkClosure:
@@ -52,5 +53,7 @@ func _say_what_is_open(day: PlacementProbeDay, city: int, named: String) -> void
 		var ground := closure.tiles(day.map)
 		for tile in ground:
 			open += 0 if day.map.is_closed(tile) else 1
-		print("OPEN city %d day %s %s %s %s: %d of %d" % [city, named, closure.street_key(), RoadClosure.display_name(closure.kind()),
-				"up" if closure.barrier_runs_across() else "across", open, ground.size()])
+		var dug := "" if closure.kind() != RoadClosure.Kind.ROADWORKS else ", dug up" \
+				if RoadDugUp.in_the_street(closure, day.map, [] as Array[float]) != null else ", not dug up"
+		print("OPEN city %d day %s %s %s %s: %d of %d%s" % [city, named, closure.street_key(), RoadClosure.display_name(closure.kind()),
+				"up" if closure.barrier_runs_across() else "across", open, ground.size(), dug])

@@ -111,6 +111,7 @@ func run(t: TestRunner) -> void:
 	_test_no_soft_seal_stands_on_a_pedestrian_street(t)
 	_test_a_seal_closes_a_pedestrian_street_wall_to_wall(t)
 	_test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t)
+	_test_a_street_whose_road_is_dug_up_has_no_seal_and_every_other_keeps_its_own(t)
 
 # ------------------------------------------------------------------------ setup ---
 
@@ -1731,6 +1732,44 @@ func _the_crossing_is_walkable(map: CityMap, corridor: Corridor, junction: Vecto
 		if not joined:
 			return false
 	return true
+
+## **A road that is dug up has no room for a seal, and digging it up changes no other street's.** Every tenth street the day
+## seals is dug up, on a day with the region wall and on one without.
+func _test_a_street_whose_road_is_dug_up_has_no_seal_and_every_other_keeps_its_own(t: TestRunner) -> void:
+	for map: CityMap in _maps:
+		for day: int in [3, 9]:
+			_repaint_for(map, day)
+			var spec := DaySpec.for_day(day)
+			var tree := RouteTree.for_day(map, day)
+			var plain := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, _seal_rng(map, day))
+			var dug_up: Array[RoadDugUp] = []
+			var closures: Array[RoadClosure] = []
+			var streets := {}
+			for n in range(0, plain.size(), 10):
+				var segment := map.street_network().segment_containing(map.world_to_tile(plain[n].placed_at()))
+				if segment == null or streets.has(segment.key()):
+					continue
+				var closure := RoadClosure.new(RoadClosure.Kind.ROADWORKS, segment)
+				var road := RoadDugUp.in_the_street(closure, map, [] as Array[float])
+				if road != null:
+					streets[segment.key()] = true
+					closures.append(closure)
+					dug_up.append(road)
+			map.close_streets(closures, dug_up)
+			var left := SealPlanner.plan_day(Shipped.rows(), map, spec, tree, _seal_rng(map, day))
+			map.close_streets([] as Array[RoadClosure])
+			t.check(not streets.is_empty() and _off(map, left, streets) == _off(map, left, {}),
+					"day %d: nothing stands on any of the %d streets dug up" % [day, streets.size()])
+			t.check(_off(map, left, streets) == _off(map, plain, streets), "day %d: every other street has the seal it had" % day)
+
+## Which bodies of `seals` stand where, leaving out those on `streets`.
+func _off(map: CityMap, seals: Array[EventPlan], streets: Dictionary) -> Array[String]:
+	var said: Array[String] = []
+	for body in seals:
+		var segment := map.street_network().segment_containing(map.world_to_tile(body.placed_at()))
+		if segment == null or not streets.has(segment.key()):
+			said.append("%s %s" % [body.row_id(), body.placed_at()])
+	return said
 
 # ------------------------------------------------------------- the tutorial route ---
 

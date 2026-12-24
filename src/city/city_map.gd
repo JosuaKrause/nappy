@@ -284,6 +284,8 @@ var _shut_calm: Array[Vector2i] = []
 ## Every walkable tile of every area in `_shut_calm`, as a set — `is_shut()`, what keeps the route
 ## tree off all of them, `_fenced_park` included.
 var _shut_tiles := {}
+## The streets closed today whose road is dug up (`RoadDugUp`), by lattice key, as a set (`is_dug_up()`).
+var _dug_up_streets: Dictionary[Vector3i, bool] = {}
 ## Every walkable tile of `_fenced_park` alone, as a set — merged into `_closed_tiles` on top of
 ## `_shut_tiles`'s wider reach, and kept apart from it so a plain `_shut_calm` area's ground is never
 ## marked closed by the same pass that fences the one area that actually is.
@@ -551,6 +553,10 @@ func fenced_park_block() -> Vector2i:
 ## Whether `tile` is ground of today's fenced park (`_fenced_tiles`), and so shut by the park's fence and not by a closed street.
 func is_in_the_fenced_park(tile: Vector2i) -> bool:
 	return _fenced_tiles.has(tile)
+
+## Whether the road of the street `key` is dug up today: closed for roadworks from wall to wall, with room for nothing else.
+func is_dug_up(key: Vector3i) -> bool:
+	return _dug_up_streets.has(key)
 
 ## The act today's fenced park was chosen in, or 0 when none stands today (`_fenced_park_act`).
 func fenced_park_act() -> int:
@@ -1171,6 +1177,7 @@ func copy() -> CityMap:
 	twin._shut_calm = _shut_calm.duplicate()
 	twin._shut_tiles = _shut_tiles.duplicate()
 	twin._fenced_tiles = _fenced_tiles.duplicate()
+	twin._dug_up_streets = _dug_up_streets.duplicate()
 	twin._spent_for_the_next_repaint = _spent_for_the_next_repaint.duplicate()
 	twin._fenced_park = _fenced_park
 	twin._fenced_park_act = _fenced_park_act
@@ -1678,6 +1685,9 @@ func anchor_of(block: Vector2i) -> Vector2i:
 ## day's tiles from the doorstep with every barrier tile added on top, and whatever a closed
 ## street's own ground the flood never reaches is what goes in `_closed_tiles`.
 ##
+## **A road dug up in one of them (`dug_up`) is barrier as well**: nobody walks over it, or on the ground between it and the
+## street's end that nothing else opens on.
+##
 ## Built once for every closure of the day together, not one at a time: whether a bypass survives
 ## can depend on ground a *different* closure also touches, so the barrier tiles of the whole set
 ## have to be down before any of them is judged.
@@ -1687,8 +1697,9 @@ func anchor_of(block: Vector2i) -> Vector2i:
 ## of that ground's fence, not a street, so it adds nothing here: its ground is already in. A
 ## `_shut_calm` area that is not `_fenced_park` is not: its ground stays open, so it is not a barrier
 ## anything needs to route around.
-func close_streets(closures: Array[RoadClosure]) -> void:
+func close_streets(closures: Array[RoadClosure], dug_up: Array[RoadDugUp] = []) -> void:
 	_closed_tiles.clear()
+	_dug_up_streets.clear()
 	_day_record_version += 1
 	_closed_tiles.merge(_fenced_tiles)
 	var streets: Array[RoadClosure] = []
@@ -1702,6 +1713,10 @@ func close_streets(closures: Array[RoadClosure]) -> void:
 		for mouth in closure.mouth_rects():
 			for tile in rect_tiles(mouth):
 				barrier_tiles[tile] = true
+	for road in dug_up:
+		_dug_up_streets[road.street_key()] = true
+		for tile in road.tiles():
+			barrier_tiles[tile] = true
 	var grid := ReachabilityGrid.build(self)
 	var reached := grid.flood([world_to_tile(doorstep_world_position())], barrier_tiles)
 	for closure in streets:
@@ -1812,6 +1827,7 @@ func repaint(state: CityState, trace: RunTrace = null) -> void:
 	# Yesterday's closures and ground are replaced below, so what has read the per-day records
 	# (`CrowdPockets`, `ClearGround`) reads them again, whether or not today closes a street.
 	_day_record_version += 1
+	_dug_up_streets.clear()
 	if not _recipe_dawn_tiles.is_empty():
 		_tiles = _recipe_dawn_tiles.duplicate()
 		_tiles_by_type.clear()

@@ -1405,9 +1405,9 @@ func start_recipe_day(state: CityState, day: int, _rng: RandomNumberGenerator,
 	_map.restore_edges(edges)
 	var closures: Array[RoadClosure] = _map.recipe_road_closures().duplicate()
 	_streets.begin_day(tree, plan, closures, walk)
-	_map.close_streets(closures)
-	for closure in closures:
-		_spawn_closure(closure)
+	var dug_up := _roads_dug_up(closures)
+	_map.close_streets(closures, dug_up)
+	_stand_what_shuts_the_streets(closures, dug_up)
 	if _map.has_stretch():
 		_run.posters().mark_pasted_through(day)
 	day_dressed.emit(day, spec)
@@ -1451,9 +1451,16 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 			plan.door_segments().size(), RegionPlanner.regions_with_calm(_map)])
 	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace)
 	_streets.begin_day(tree, plan, closures, walk)
-	_map.close_streets(closures)
+	var dug_up := _roads_dug_up(closures)
+	_map.close_streets(closures, dug_up)
+	_stand_what_shuts_the_streets(closures, dug_up)
+
+## Stands what is seen of the closed streets and of the roads dug up in them, with the bodies that stop her.
+func _stand_what_shuts_the_streets(closures: Array[RoadClosure], dug_up: Array[RoadDugUp]) -> void:
 	for closure in closures:
 		_spawn_closure(closure)
+	for road in dug_up:
+		_dig_up(road)
 
 ## The route's own curbstones, tinted — a trial of whether a faint hint on the ground can stay under
 ## the threshold of being noticed as one; see `docs/CITY.md`, "Guiding her to the calm". **One tint
@@ -1570,8 +1577,6 @@ func _spawn_closure(closure: RoadClosure) -> void:
 	# What lies in the road, then what stands up from it (the crane's tower), both on the street's
 	# middle, so the tower sorts with its base among everything standing on the ground.
 	var across := closure.barrier_runs_across()
-	if closure.kind() == RoadClosure.Kind.ROADWORKS:
-		_fill_the_street(StreetFilling.roadworks(across), _where_the_road_is_dug_up(closure, mouths))
 	if ClosureMarker.cause_picture(closure.kind(), across) != &"":
 		_stand_closure_piece(closure, ClosureMarker.Piece.CAUSE)
 	if ClosureMarker.tower_picture(closure.kind(), across) != &"":
@@ -1581,36 +1586,38 @@ func _spawn_closure(closure: RoadClosure) -> void:
 func _fill_the_street(shown: StreetFilling.Picture, middle: Vector2) -> void:
 	_add_closure_node(StreetFillingSprite.new(shown, middle, _atlas, _scenery_drawer), true)
 
-## How far above the middle of the lower barrier the middle of a trench lies on a street running up.
-const _DUG_UP_FROM_THE_BARRIER := 70.0
-## How far to either side of the middle of a trench a door of the house above it is kept out of, on a street running across.
-const _DUG_UP_CLEAR_OF_A_DOOR := 60.0
-## How far the middle of a trench on a street running across stays from the barrier to its left and to its right: its sand and its
-## gravel lie to its right.
-const _DUG_UP_FROM_THE_LEFT := 90.0
-const _DUG_UP_FROM_THE_RIGHT := 170.0
+## The roads dug up in the streets `closures` closes for roadworks (`RoadDugUp`): each where it keeps clear of the doors of the
+## houses above it, whose fronts the pictures of a street running across meet.
+func _roads_dug_up(closures: Array[RoadClosure]) -> Array[RoadDugUp]:
+	var found: Array[RoadDugUp] = []
+	for closure in closures:
+		if closure.kind() != RoadClosure.Kind.ROADWORKS:
+			continue
+		var middle := closure.cause_centre(_map)
+		var wall := middle.y - closure.barrier_width() * 0.5
+		var doors: Array[float] = []
+		if not closure.barrier_runs_across():
+			for building in _buildings:
+				if absf(building.global_position.y - wall) < 2.0:
+					doors.append(building.to_global(building.way_in_local_point(building.to_local(middle).x)).x)
+		var dug_up := RoadDugUp.in_the_street(closure, _map, doors)
+		if dug_up != null:
+			found.append(dug_up)
+	return found
 
-## **Where the road of a closed street is dug up**: the middle of the street there. On a street running up beside its lower barrier
-## and not half way between the two, where nobody before either sees it; on one running across as near the middle as leaves the
-## doors of the houses above alone.
-func _where_the_road_is_dug_up(closure: RoadClosure, mouths: Array[Vector2]) -> Vector2:
-	if closure.barrier_runs_across():
-		return mouths[1] - Vector2(0.0, _DUG_UP_FROM_THE_BARRIER)
-	var middle := closure.cause_centre(_map)
-	var wall := middle.y - closure.barrier_width() * 0.5
-	var doors: Array[float] = []
-	for building in _buildings:
-		if absf(building.global_position.y - wall) < 2.0:
-			doors.append(building.to_global(building.way_in_local_point(building.to_local(middle).x)).x)
-	var from := mouths[0].x + _DUG_UP_FROM_THE_LEFT
-	var to := mouths[1].x - _DUG_UP_FROM_THE_RIGHT
-	var step := 0.0
-	while step <= to - from:
-		for x: float in [middle.x - step, middle.x + step]:
-			if x >= from and x <= to and not doors.any(func(door: float) -> bool: return absf(door - x) < _DUG_UP_CLEAR_OF_A_DOOR):
-				return Vector2(x, middle.y)
-		step += 8.0
-	return Vector2(clampf(middle.x, from, maxf(from, to)), middle.y)
+## Digs a road up: its picture, and the body that stops her at it as its closed tiles stop everybody else. Whoever dug took the
+## garbage sacks of the morning away.
+func _dig_up(road: RoadDugUp) -> void:
+	_fill_the_street(road.filling(), road.middle())
+	var ground := road.filling().ground()
+	for prop: Prop in _props.filter(func(any: Node2D) -> bool:
+			return any is Prop and (any as Prop).kind() in [Prop.Kind.SACK, Prop.Kind.SACK_PILE] \
+					and Rect2(ground.position + road.middle(), ground.size).has_point(any.position)):
+		_props.erase(prop)
+		prop.queue_free()
+	var body := Footprint.new().add(GroundShape.rect(ground.size * 0.5), ground.get_center()).body()
+	body.position = road.middle()
+	_add_closure_node(body, false)
 
 ## Stands one `piece` of what closed the street on the street's middle.
 func _stand_closure_piece(closure: RoadClosure, piece: ClosureMarker.Piece) -> void:

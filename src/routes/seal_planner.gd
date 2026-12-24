@@ -406,6 +406,11 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 			continue
 		candidate = _picture_clear_of_the_walk(rows, map, segment, candidate, day, lined.has(key),
 				on_a_precinct, trees, not spec.seals_off_the_main_road(), route, region)
+		# A road dug up from wall to wall between two barriers is shut and has no room for more. The picture is drawn for it all
+		# the same (a soft one's thinning in `_thin_soft_pairs()`), so that no other street's changes; not standing it only adds
+		# ground, the same exception as below.
+		if candidate != null and candidate.strength == Strength.HARD and map.is_dug_up(key):
+			continue
 		# No picture of the day has a site clear of the end cells: the street carries no seal, which
 		# only adds ground she can reach (the **city** skill's one monotonic exception). See
 		# `_picture_clear_of_the_walk()`.
@@ -1377,16 +1382,22 @@ static func _has_no_front_to_lean_on(map: CityMap, body: EventPlan) -> bool:
 ## (`tests/test_seals.gd`) is about *reaching* somewhere, and dropping a barrier only adds reachable
 ## ground, never takes it away. A pass that only ever removes obstruction is the one case `CLAUDE.md`
 ## names as safe.
+##
+## The pair of a street whose road is dug up (`CityMap.is_dug_up()`) is drawn like the others and not kept: the barriers shut the
+## street, and the trench has the room.
 static func _thin_soft_pairs(map: CityMap, pairs: Array, rng: RandomNumberGenerator) \
 		-> Array[EventPlan]:
 	var kept: Array[EventPlan] = []
 	for sited: SitedSeal in pairs:
 		var pair := sited.bodies()
+		var stands := not map.is_dug_up(sited.segment.key())
 		if pair.size() == 2 and rng.randf() < SEAL_THINNING_FRACTION:
 			var side := rng.randi_range(0, 1)
+			if not stands:
+				continue
 			kept.append(pair[side])
 			sited.shut_the_sidewalk(map, side == 0)
-		else:
+		elif stands:
 			kept.append_array(pair)
 			sited.shut_the_sidewalk(map, true)
 			sited.shut_the_sidewalk(map, false)

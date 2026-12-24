@@ -21,13 +21,16 @@ class Picture extends RefCounted:
 	var _middle: Vector2
 	var _middle_of_the_shadow: Vector2
 	var _front: float
+	var _ground: Rect2
 
-	func _init(named: String, page_of_it: StringName, on_the_picture: Vector2, on_the_shadow: Vector2, front_of_it: float) -> void:
+	func _init(named: String, page_of_it: StringName, on_the_picture: Vector2, on_the_shadow: Vector2, front_of_it: float,
+			ground_of_it := Rect2()) -> void:
 		_named = StringName(_FOLDER + named)
 		_page = page_of_it
 		_middle = on_the_picture
 		_middle_of_the_shadow = on_the_shadow
 		_front = front_of_it
+		_ground = ground_of_it
 
 	func picture() -> StringName:
 		return _named
@@ -52,14 +55,20 @@ class Picture extends RefCounted:
 	func front() -> float:
 		return _front
 
+	## The ground it covers, in px from the middle of the street; empty for the barriers, whose body is the closure's own.
+	func ground() -> Rect2:
+		return _ground
+
 
 static var _every: Dictionary[StringName, Picture] = {
 	&"barrier_up_near": Picture.new("barrier_up_near", CLOSED_STREET, Vector2(145.0, 73.0), Vector2(160.0, 21.0), 8.0),
 	&"barrier_up_far": Picture.new("barrier_up_far", CLOSED_STREET, Vector2(145.0, 50.0), Vector2(160.0, 8.0), 8.0),
 	&"barrier_across_near": Picture.new("barrier_across_near", CLOSED_STREET, Vector2(37.0, 148.0), Vector2(75.0, 118.0), 118.0),
 	&"barrier_across_far": Picture.new("barrier_across_far", CLOSED_STREET, Vector2(11.0, 148.0), Vector2(34.0, 118.0), 118.0),
-	&"roadworks_up": Picture.new("roadworks_up", CLOSED_STREET, Vector2(145.0, 103.0), Vector2(145.0, 81.0), 24.0),
-	&"roadworks_across": Picture.new("roadworks_across", CLOSED_STREET, Vector2(59.0, 124.0), Vector2(64.0, 122.0), 118.0),
+	&"roadworks_up": Picture.new("roadworks_up", CLOSED_STREET, Vector2(145.0, 103.0), Vector2(145.0, 81.0), 24.0,
+			Rect2(-142.0, -78.0, 284.0, 124.0)),
+	&"roadworks_across": Picture.new("roadworks_across", CLOSED_STREET, Vector2(59.0, 124.0), Vector2(64.0, 122.0), 118.0,
+			Rect2(-56.0, -119.0, 182.0, 238.0)),
 }
 
 
