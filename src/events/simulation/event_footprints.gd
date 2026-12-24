@@ -164,7 +164,7 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 static func wherever_he_stands(row: EventDef, box: Rect2) -> Rect2:
 	match row.picture():
 		EventDef.Look.CHECKPOINT_HUT:
-			return _moved(box, hut_guard_beside(Vector2i.DOWN)).merge(_moved(box, hut_guard_beside(Vector2i.UP)))
+			return _moved(box, hut_guard_beside(Vector2i.DOWN)).merge(_moved(box, hut_guard_beside(Vector2i.RIGHT)))
 		EventDef.Look.ROADBLOCK, EventDef.Look.CLOSING_ROADBLOCK:
 			var all := box
 			for vertical: bool in [false, true]:
@@ -316,11 +316,11 @@ static func hut_place(doorway: Vector2i) -> SidewalkFilling.Place:
 	return SidewalkFilling.Place.UPPER
 
 ## **Where a checkpoint hut's guard stands, from the hut's own place**, for a hut whose doorway is `doorway`
-## (`hut_doorway()`): before the front its picture shows, on the boards laid there on a street running up, and beside the
-## lower one of a street running across, which is seen from behind. Where `CheckpointLook` draws him and where his raised
-## hand stands (`EventInstance.its_guards_feet()`).
+## (`hut_doorway()`): on the boards laid for him, before its front on a street running up and beside it on one running
+## across, where the boom's cabinet stands before the upper one's front. Where `CheckpointLook` draws him and where his
+## raised hand stands (`EventInstance.its_guards_feet()`).
 static func hut_guard_beside(doorway: Vector2i) -> Vector2:
-	return Vector2(HUT_GUARD_BESIDE, 0.0) if doorway == Vector2i.UP else Vector2(0.0, HUT_GUARD_BESIDE)
+	return Vector2(HUT_GUARD_BESIDE, 0.0) if doorway.x == 0 else Vector2(0.0, HUT_GUARD_BESIDE)
 
 ## How far from a checkpoint hut's own place its guard stands (`hut_guard_beside()`), in px.
 const HUT_GUARD_BESIDE := 22.0
