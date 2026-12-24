@@ -668,7 +668,7 @@ func _test_an_investigating_car_stops_on_its_road_and_a_policeman_gets_out(t: Te
 				t.check(events.pending_warnings().is_empty(),
 						"day %d: he gets out with no off-screen badge" % day)
 				var reach := door.distance_to(car.global_position)
-				t.check(reach <= car.ground_shape().rounding_radius() + officer.ground_shape().reach() + 2.0,
+				t.check(reach <= car.vehicle_ground().half_extents(car.facing_now()).y + officer.ground_shape().reach() + 2.0,
 						"day %d: at the car's door (%.0fpx from its middle)" % [day, reach])
 			if officer and is_instance_valid(officer):
 				if stopped_her_at == INF and officer.has_stopped_her():
@@ -758,7 +758,7 @@ func _test_the_whole_encounter_from_calm_costs_what_its_lane_gives(t: TestRunner
 			t.check(stopped.distance_to(should_stop) <= LANE_STOP_TOLERANCE,
 					"day %d: the car stopped where she first came inside its notice (%.1fpx off)"
 					% [day, stopped.distance_to(should_stop)])
-			var nose := Vector2(hot.ground_shape().reach(), 0.0)
+			var nose := Vector2(hot.vehicle_ground().half_length(false), 0.0)
 			t.check(Lattices.game().junction_at(map.world_to_tile(stopped - nose)) == Vector2i(-1, -1)
 					and Lattices.game().junction_at(map.world_to_tile(stopped + nose)) == Vector2i(-1, -1),
 					"day %d: and it stood clear of every junction box" % day)
@@ -787,12 +787,12 @@ const LANE_FROM := Vector2i(6, 20)
 const LANE_TO := Vector2i(43, 20)
 
 ## Where she stands: on the middle of the far sidewalk's tile against the road (two tiles of road from the lane's
-## row), in the clear stretch between the boxes at tiles 17 to 23 and 34 to 40, 198px past the first box's end. The
-## patrol first comes inside its notice distance of her 174px short of her, with its body (21px to each end) clear of
+## row), in the clear stretch between the boxes at tiles 17 to 23 and 34 to 40, 220px past the first box's end. The
+## patrol first comes inside its notice distance of her 174px short of her, with its body (43px to each end) clear of
 ## the first box; and she stands further than 56px (`GiveWay.CAR_ZEBRA_WAIT_RADIUS`) from the second box's near zebra
 ## paint, so nobody takes her to want that crosswalk and the car is never held at that box's entry line beside her.
 static func _her_beside_the_lane() -> Vector2:
-	return Vector2(Lattices.up().end_px(1) + 198.0, Lattices.px_at(Vector2(0.0, 22.5)).y)
+	return Vector2(Lattices.up().end_px(1) + 220.0, Lattices.px_at(Vector2(0.0, 22.5)).y)
 
 ## The cost of the whole encounter that the lane's geometry gives, worked out apart from the manager from
 ## the lane's distances and speeds and the shape of a field, tick by tick as the manager lands it
@@ -824,7 +824,9 @@ func _what_the_lane_gives(hot: EventDef, man: EventDef, route: PackedVector2Arra
 		cost += hot.emission_at_distance(hot.ground_shape().field_distance(at, along, drive, her)) * STEP
 	var stops_at := at
 	var across := along.orthogonal() * (1.0 if (her - at).dot(along.orthogonal()) > 0.0 else -1.0)
-	var door := at + across * (hot.ground_shape().rounding_radius() + man.ground_shape().reach() + 1.0)
+	var his_reach := man.ground_shape().reach()
+	var door := at + across * (hot.vehicle_ground().half_width(false) + his_reach + 1.0) \
+			+ along * VehicleDoor.of(EventDef.Look.POLICE_CAR, along).stands_at(his_reach).x
 	var at_him := (her - door).normalized()
 	var quiet := man.emission_at_distance(man.ground_shape().field_distance(door, at_him, Vector2.ZERO, her),
 			man.peak() * EventInstance.TELEGRAPH_INTENSITY_FRACTION)
@@ -1032,18 +1034,19 @@ func _drive_until_it_stops(t: TestRunner, hot: EventDef, route: PackedVector2Arr
 ## Whether a junction box lies within 40px past the car's nose along its heading: it stands short of
 ## the box's entry line, as a car held at a red light does.
 func _a_box_lies_just_ahead(map: CityMap, car: EventInstance) -> bool:
-	var ahead := car.global_position + car.facing_now().normalized() * (car.ground_shape().reach() + 40.0)
+	var ahead := car.global_position + car.facing_now().normalized() * (car.vehicle_ground().half_extents(car.facing_now()).x + 40.0)
 	return Lattices.game().junction_at(map.world_to_tile(ahead)) != Vector2i(-1, -1)
 
 ## Whether any tile under the car's body — along its spine from tail to nose, and across its width
 ## — is on a junction: inside the crossing corridor as well as its own (`StreetLattice.junction_at()`).
 func _body_on_a_junction(map: CityMap, car: EventInstance) -> bool:
 	var axis := car.facing_now().normalized()
-	var reach := car.ground_shape().reach()
+	var half := car.vehicle_ground().half_extents(car.facing_now())
+	var reach := half.x
 	for i in 17:
 		for j in 3:
 			var point := car.global_position + axis * lerpf(-reach, reach, float(i) / 16.0) \
-					+ axis.orthogonal() * lerpf(-car.ground_shape().rounding_radius(), car.ground_shape().rounding_radius(),
+					+ axis.orthogonal() * lerpf(-half.y, half.y,
 					float(j) / 2.0)
 			if Lattices.game().junction_at(map.world_to_tile(point)) != Vector2i(-1, -1):
 				return true

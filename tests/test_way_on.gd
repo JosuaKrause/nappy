@@ -321,15 +321,15 @@ func _test_a_car_takes_the_other_lane_of_a_road_of_three(t: TestRunner) -> void:
 ## **A car rounds a corner on a circle of ground between the two lanes**: where it leaves its lane and where it has the
 ## other, at the second box of the player's streets, whose road up runs from 688 to 816, its lanes down 720 and up 784, and
 ## whose road across from 632 to 728, west along 656 and east along 704. Into the arm on its own side the circle is the
-## streets' tightest, 32px of ground. Over the far lane it is one of 70, begun once 26px of car are inside the box and
-## done with 26 still to go to its far side: the size the events' vehicles turn at, not the crowd's car's, whose circle
-## there is 51.75 (`tests/test_turns.gd`).
+## streets' tightest, 32px of ground. Over the far lane it is one of 53.25: the half of the police car's
+## length, 42.75px, is on the road running up before it begins, 730.75, or when it is done, 773.25, which leaves as much
+## ground between the lanes. The crowd's car's, a little longer, is 51.75 (`tests/test_turns.gd`).
 func _test_a_corner_is_a_circle_on_the_ground(t: TestRunner) -> void:
 	for row: Array in [
 			[Vector2.DOWN, Vector2.LEFT, Vector2(720, 635.424), Vector2(688, 656)],
-			[Vector2.DOWN, Vector2.RIGHT, Vector2(720, 658.99), Vector2(790, 704)],
+			[Vector2.DOWN, Vector2.RIGHT, Vector2(720, 669.7603), Vector2(773.25, 704)],
 			[Vector2.RIGHT, Vector2.DOWN, Vector2(688, 704), Vector2(720, 724.576)],
-			[Vector2.RIGHT, Vector2.UP, Vector2(714, 704), Vector2(784, 658.99)]]:
+			[Vector2.RIGHT, Vector2.UP, Vector2(730.75, 704), Vector2(784, 669.7603)]]:
 		var leg := _round_the_second_box(row[0], row[1])
 		t.check(leg.size() > 4 and leg[1].distance_to(row[2]) < 0.01 and leg[leg.size() - 2].distance_to(row[3]) < 0.01,
 				"driving %s and turning %s it leaves its lane at %s and has the other at %s: %s"
