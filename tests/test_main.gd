@@ -763,8 +763,8 @@ func _check_her_door_opens(t: TestRunner, main: Node, city: City, spot: Vector2,
 		var opening := main.get_node_or_null("DoorOpening") as DoorOpening
 		if door and door.get("picture") == City.OPEN_DOOR_TEXTURE and opening != null and opening.is_holding():
 			clock.append(Boot.day(main).seconds_left())
-			var agents := crowd.agents()
-			street.append(agents[0].position if not agents.is_empty() else Vector2.ZERO)
+			# All of them together: any one may stand at a curb and let a car go by.
+			street.append(crowd.agents().reduce(func(all: Vector2, agent: CrowdAgent) -> Vector2: return all + agent.position, Vector2.ZERO) as Vector2)
 	t.get_tree().physics_frame.connect(each_tick)
 	var frames := await _drawn_frames(t, main, func() -> bool:
 			var door := HomeDoorReads.door(city)
@@ -782,7 +782,7 @@ func _check_her_door_opens(t: TestRunner, main: Node, city: City, spot: Vector2,
 	t.check(clock.size() > 3 and clock.all(func(left: float) -> bool: return left == clock[0]),
 			"%s: the day's clock holds still while the door holds the start" % start)
 	t.check(street.size() > 3 and street.any(func(at: Vector2) -> bool: return at != street[0]),
-			"%s: and the street moves on behind it (the first crowd agent is not frozen)" % start)
+			"%s: and the street moves on behind it (its crowd is not frozen)" % start)
 	var out := frames.filter(func(frame: Array) -> bool: return frame[2])
 	t.check(not out.is_empty() and out.all(func(frame: Array) -> bool:
 				return ((frame[5] as Vector2).is_equal_approx(Vector2.DOWN)

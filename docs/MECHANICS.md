@@ -715,6 +715,10 @@ the block or walking away, she holds nobody.
 So the crossing is the safe way over and jaywalking is the fast way over, which is the choice the
 zebra exists to offer.
 
+**The crowd's own people are none of this.** Its cars stop for them at a crosswalk too, and have their turn after 4 s, by a rule of
+their own (`PeopleOnTheRoad`, `GapInTheTraffic`; [CITY.md](CITY.md), "Life on the streets"), in which she is nobody: what a
+car owes her is said here alone, and a car that waits for somebody of the crowd owes her no less for it.
+
 **A car gives way *at a place*.** Braking toward **zero speed** from wherever it noticed leaves a
 car stopped wherever the curve ran out — with four times the room it needs, most of a block short —
 and says nothing about not stopping on the paint. Both halves of that are the same missing thing:
