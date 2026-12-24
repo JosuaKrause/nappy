@@ -3,7 +3,7 @@
 Step 1 of the entry's order. The player: "almost all of the stree blockers (market stall, restaurant, dumpster, etc.) that
 come up in the tutorial don't read as blocking the sidewalk. we need to properly model them and size them like we did with
 the van and construction" (inbox #2736 in amber-marten). Of all five in the running game: "all good. except the food stand
-looks low detail now. [...] for now it can go in as is but let's redo later" (inbox #2763). The models came from two pull
+looks low detail now. [...] for now it can go in as is but let's redo later" (inbox #2763 in spry-hedgehog). The models came from two pull
 requests of pictures alone, #2749 and #2753, which this one carries and closes. The pictures are in
 [the evidence folder](../evidence/curly-walrus-what-shuts-a-sidewalk-in-the-game-2026-12-24/).
 
@@ -26,12 +26,14 @@ requests of pictures alone, #2749 and #2753, which this one carries and closes. 
 - **Each sidewalk of a mouth of the tutorial's route takes its own place** (`SealPlanner._body_in_a_mouth()`), clear of
   pits, fixtures, the junction and the ground a branch of the day's walk takes, and is met in the mouth's half of its street.
   A thing at its real size is half a block long, and a pair put down on one line across the street stood on a tree's pit at 67
-  of 1560 mouths (seeds 1 to 60, days 1 and 2). Now every one of the 1560 is shut on both sidewalks and none stands on a pit.
+  of 1560 mouths (seeds 1 to 60, days 1 and 2). Now every one of the 1560 is shut on both sidewalks and none stands on a pit
+  (`tests/probes/curly_walrus_every_mouth.gd`).
 - **The old drawings are out**, in the archive of rejected graphics (`what-shuts-a-sidewalk-2026-12-24`), with their code.
 
 **The streets shut in a day are the same.** Seeds 1 to 4 on days 1, 5 and 9, beside main b432a724737dcede7d70ce30e0f9aea03860fce7:
 on each of the 12 days as many streets have a seal and as many are shut whole as before
-(`tests/probes/curly_walrus_dawn_and_streets.gd`). Which thing shuts which changes a little; nothing is lost for want of room.
+(`tests/probes/curly_walrus_dawn_and_streets.gd`). Which thing shuts which changes, fewer scaffolds and more dumpsters and
+vans, and on 4 of the 12 days up to 3 bodies more or fewer stand in the city.
 
 **Where a tree gives way.** With both places looked for apart and every one of the day's things tried, 8 of the 60 cities
 still had a mouth with a sidewalk that nothing fits, since a pit lay further in than the thing's end and nearer than its other
@@ -68,7 +70,9 @@ priced from a line 8 px long across the sidewalk and now from a point; no other 
 day 12 on run seed 17 is recorded again: other things stand on the day's streets, and it parts from the old one by 9 px.
 
 **A stall in an alley's mouth begins where the alley does**, and nothing at a closed street's mouth stands in its barrier: at
-its real size the stall lay 37 px out on the sidewalk, and a scaffold and a van over the barrier.
+its real size the stall lay 37 px out on the sidewalk, and a scaffold and a van over the barrier. Whether something
+beside the mouth pushes the stall a tile deeper is asked of its rectangle: asked of a circle, a van 12 px clear of it did, and
+an open pocket was left before it.
 
 **Not built.** The guests, the waiter and the seller stand still: no picture of their steps is rendered. That is an item of
-the entry; the stall with more detail is an entry of its own.
+the entry; the stall with more detail is the entry feathery-owl.

@@ -44,6 +44,7 @@ func run(t: TestRunner) -> void:
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
 	_test_the_pram_is_the_size_the_rules_think_it_is(t)
 	_test_she_is_drawn_over_what_her_pictures_put_anything_on(t)
+	await _test_she_comes_out_of_a_doorway_without_the_house_over_her(t)
 
 ## **What she is drawn over is what her pictures put anything on**, to the pixel the atlas keeps round it: standing
 ## and facing down the screen, the top of her head is the highest of the two, and the empty rows of her picture
@@ -63,6 +64,43 @@ func _test_she_is_drawn_over_what_her_pictures_put_anything_on(t: TestRunner) ->
 	rig.teleport_to(Vector2(100.0, 240.0))
 	t.check(not rig.draws_over(Rect2(80.0, head - 20.0, 40.0, 20.5)), "put down lower, she is drawn lower at once")
 	rig.free()
+
+## **Walking out of a doorway, she is drawn over the house until no picture of her can be behind its wall.** The
+## engine draws her between where she was as the last tick began and where she is, so she goes among the street's
+## things, where the house sorts over whatever has its feet behind the wall's foot, on the first tick both are past
+## the foot, and no earlier and no later. Put down past the wall outright, she is there at once.
+func _test_she_comes_out_of_a_doorway_without_the_house_over_her(t: TestRunner) -> void:
+	var doorway := Rect2(90.0, 150.0, 20.0, 50.0)
+	var foot := doorway.end.y
+	var inside := Vector2(100.0, doorway.position.y - 32.0)
+	var in_the_street := Node2D.new()
+	DrawLayer.draw_on(in_the_street, DrawLayer.Layer.ENTITIES)
+	var rig := _rig(t)
+	rig.come_from_behind(doorway, inside)
+	rig.lead(Vector2.DOWN, Tuning.WALK_SPEED)
+	var was := inside
+	var now := inside
+	var ticks := 0
+	var straddled := 0
+	var wrong: Array[String] = []
+	while was.y <= foot + 10.0 and ticks < 300:
+		await t.get_tree().physics_frame
+		ticks += 1
+		was = now
+		now = rig.global_position
+		var clear := was.y > foot and now.y > foot
+		straddled += 1 if was.y <= foot and now.y > foot else 0
+		if (rig.z_index == in_the_street.z_index) != clear:
+			wrong.append("drawn from %.2f to %.2f in layer %d" % [was.y, now.y, rig.z_index])
+	t.check(straddled == 1 and was.y > foot, "she walks across the foot of the wall, %d tick on both sides of it" % straddled)
+	t.check(wrong.is_empty(),
+			"she is in the street on exactly the ticks no picture of her is behind the wall (%s)" % [wrong])
+	rig.release()
+	rig.come_from_behind(doorway, inside)
+	rig.reset_at(Vector2(100.0, foot + 20.0))
+	t.check(rig.z_index == in_the_street.z_index, "put down past the wall, she is in the street at once")
+	rig.free()
+	in_the_street.free()
 
 ## **The game's hand on her gives her walls back whatever heading it led her by.** `lead()` puts her
 ## collision mask away so she can be walked through the map's boundary wall, and `release()` puts it
