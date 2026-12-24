@@ -36,7 +36,7 @@ internal revision loop. For artwork, sound or any visual or audible result:
 ## The page of pictures
 
 **Pictures and clips reach the player on one standing pull request, the page of pictures, and never
-in the chat, where no link to one is sent either** (inbox #2788). The orchestrating session keeps the page; a builder
+in the chat, where no link to one is sent either** (inbox #2788 in olive-lemur). The orchestrating session keeps the page; a builder
 delivers what goes on it in this form.
 
 - **The newest stands at the top of the description**, and the top holds only what they are to look at.
