@@ -10,6 +10,9 @@ hand, her shadow is two plain ovals, and dusk is the game's tint laid over the w
 
 | Picture | What to compare |
 |---|---|
+| `large-park-whole.webp` | **A large park as one is laid out, at the game's size**: whether the playground has its place beside the path, and whether the park reads as one |
+| `playground-large.webp` | **Its playground, 8 by 6 tiles, on rubber tiles**: whether there is room to walk between swings, slide, seesaw and the large sandbox, and whether the children fit in the sand |
+| `small-park.webp` | **A small park with the swings alone, on poured rubber in one color** |
 | `mats-or-none.webp` | The poured floor with nothing under the swings and at the slide's end but its light island (A), and with light mats there (B): which of the two looks like a floor made for them |
 | `large-park-three-floors-2.webp` | **The floors as they are now**, on a large park's playground: whether each piece has its place on the poured floor's islands, and whether the swings' chains show |
 | `close-2.webp`, `dusk-2.webp` | The same close and at dusk |
@@ -18,7 +21,8 @@ hand, her shadow is two plain ovals, and dusk is the game's tint laid over the w
 | `close.webp` | The swings' corner five times the game's size: seams, grains, mats and the concrete's edge |
 | `dusk.webp` | The large one at dusk: whether she and the pieces still stand out |
 
-The four without a number are the first attempt, whose round shape ended under the slide's ladder by chance.
+In the first three every thing that stands is a model of the parks' kit; `layout.py` says where each stands. Of the others, the four
+without a number are the first attempt, whose round shape ended under the slide's ladder by chance.
 
 **What real ones have**, from photographs of New York City playgrounds (Hunters Point South, Loreto, Real Good and the one at 174
 Street, on Wikimedia Commons; none is kept here): gray or slate tiles two feet square with dark seams, no two quite the same shade,
@@ -30,14 +34,23 @@ At the commit this folder came after, a320a2a293bd5c65115185eeb01672963c6ae4d1, 
 
     blender --background --factory-startup --threads 4 --python-exit-code 1 --python make_play.py -- --out DIR --card
     blender --background --factory-startup --threads 4 --python-exit-code 1 --python make_swing.py -- --out DIR2 --card
+    blender --background --factory-startup --threads 4 --python-exit-code 1 --python make_sandbox.py -- --out DIR2 --card
     uv run python sheet.py --play DIR --out .
+    uv run python layout.py --play DIR --out .
 
 `make_play.py` is the model and stands on the ground's (`docs/evidence/sandy-penguin-the-ground-2026-12-19/`); `sheet.py` lays the
 pictures with the game's own art, among it the swings of `make_swing.py`. The game's pictures are installed with
 `tools/render-models.sh ground park-things`. `GroundTiles.PLAY_FLOOR` says which floor the game lays: poured rubber, since gray tiles
 look like one more sidewalk at the game's size.
 
+`make_sandbox.py` is the sandbox of 80 by 64 px, two and a half tiles by two, since the player found the first one, 54 by 31, "too small to
+have kids playing in them"; three children kneel in it with sand round each. `layout.py` lays its front plank over them, and no
+`play_shape_*`: poured rubber has one color, as the player asked. DIR holds what all three make, the shadows under `DIR/shadows/`.
+
 ## Tried and left
+
+- **7 by 4 tiles** for the large playground: with the larger sandbox there is no way for the stroller between it and the swings. 8 by 6
+  has 50 px between what stands at the top and what stands at the bottom, and the way in from the path leads there.
 
 - **Tiles and mats in slate blue.** The stroller is dark blue, and at dusk, when everything goes bluer, it stood out less. They are a
   neutral gray.

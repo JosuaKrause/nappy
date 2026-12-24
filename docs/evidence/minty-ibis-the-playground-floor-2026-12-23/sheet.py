@@ -56,7 +56,7 @@ class Play(park.Page):
                 column, row = chance.randrange(1, wide * 2 - 1), chance.randrange(1, high * 3 - 1)
                 # The picture's lower row is the seam's, and the floor's first seam lies on its lower edge.
                 self.lay(light, x + column * 16, y + round((row + 1) * 32 / 3) - light.height)
-        else:
+        elif (self.play / f"play_shape_{wide}x{high}.png").exists():  # the light island the player had taken away
             self.lay(self.piece(f"play_shape_{wide}x{high}"), x, y)
         for side, at in (("n", (x, y, x1, y + 5)), ("s", (x, y1 - 5, x1, y1)), ("w", (x, y, x + 5, y1)), ("e", (x1 - 5, y, x1, y1))):
             self.strip(self.piece(f"play_edge_{side}"), *at)
