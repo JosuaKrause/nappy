@@ -41,6 +41,7 @@ func run(t: TestRunner) -> void:
 	await _test_her_view_stays_within_out_of_sight_as_she_turns_from_up(t)
 	await _test_her_view_leads_further_as_she_goes_on_and_a_stop_takes_only_that(t)
 	await _test_her_view_leads_no_further_while_a_wall_stops_her(t)
+	await _test_her_view_leads_no_further_while_the_game_leads_her(t)
 	await _test_her_view_holds_still_on_her_while_she_stands_at_the_start_of_a_day(t)
 	await _test_pressing_into_a_wall_is_not_a_first_step(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
@@ -709,6 +710,22 @@ func _test_her_view_leads_further_as_she_goes_on_and_a_stop_takes_only_that(t: T
 				"walking %s her view comes to lead her by %v, %v of it grown" % [way, grown, grown - first_lead])
 		t.check(camera.offset.distance_to(first_lead) < 0.5,
 				"and once she has stood it leads her by %v, as from her first steps" % camera.offset)
+	rig.free()
+
+## **Led by the game, as out of her door, her view leads her no further however long it goes on**; once she is
+## given back, her own walk begins it from nothing.
+func _test_her_view_leads_no_further_while_the_game_leads_her(t: TestRunner) -> void:
+	var rig := _rig(t)
+	rig.use_lead_growth(Vector2(80.0, 40.0))
+	var camera := rig.get_node("Camera2D") as Camera2D
+	camera.make_current()
+	rig.reset_at(Vector2(2000.0, 2000.0), Vector2.DOWN)
+	rig.lead(Vector2.DOWN, Tuning.WALK_SPEED)
+	await PhysicsTicks.pass_ticks_faster(t, GROWN_TICKS, PhysicsTicks.FASTER)
+	t.check(rig.global_position.y > 2100.0, "the game walks her on (%v)" % rig.global_position)
+	t.check(camera.offset.length() <= Stroller.lead_for(Vector2.DOWN).length() + 0.5,
+			"led, nothing is added to how far her view leads her (%v)" % camera.offset)
+	rig.release()
 	rig.free()
 
 ## **Steered at a wall she does not get on, and her view leads her no further for it.**

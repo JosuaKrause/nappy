@@ -1240,7 +1240,7 @@ lead, so a turn up the screen stays soft.
 to `Tuning.CAMERA_LEAD_GROWS_ACROSS` across the screen, `CAMERA_LEAD_GROWS_DOWN` down it and
 `CAMERA_LEAD_GROWS_UP` up it. Nothing is added in the first half second, and the whole of it is there
 after three. A step round somebody, a tap or a short stop leaves the picture still; a turn she keeps to
-carries the added reach over to the new way, and when she stands it goes away softly, the lead of her
+carries the added reach over to the new way, a walk the game leads her on adds nothing, and when she stands it goes away softly, the lead of her
 first steps staying. So a street she walks down shows more of what is coming, and whoever comes from
 behind her is seen later, but for the warning at the screen's edge, which stands until she can see him.
 `--lead-grows` plays another reach.

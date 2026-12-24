@@ -1086,7 +1086,9 @@ func _update_camera(delta: float) -> void:
 	# The further reach up the screen is eased once by itself before the follow takes it, so it
 	# starts from rest at a turn and the view starts no faster than without it.
 	_up_reach_now = lerpf(_up_reach_now, _up_reach(), clampf(delta * CAMERA_UP_REACH_EASE, 0.0, 1.0))
-	_growth.step(_went.normalized() if _went.length() > Tuning.WALK_SPEED * GOING_AT else Vector2.ZERO, delta)
+	# Led by the game (`lead()`) she goes no way of her own, so to the growing lead she stands.
+	var goes := not is_led() and _went.length() > Tuning.WALK_SPEED * GOING_AT
+	_growth.step(_went.normalized() if goes else Vector2.ZERO, delta)
 	var target := _lead() + Vector2(0.0, -_up_reach_now) + _growth.offset()
 	_camera.offset = (_camera.offset - _shaken_by).lerp(target, share) + shake
 	_shaken_by = shake
