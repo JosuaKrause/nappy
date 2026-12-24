@@ -1,8 +1,8 @@
 # The man who shouts and the man with the leaf blower, modelled
 
 For the queue entry curly-walrus, step 7: "in the end nothing in the game should be flat -- everything should have a blender model for it"
-(inbox #2736). Both men are made anew. The drawings in the game today said only what each does and which ways he is seen. Nothing in
-the game changes here.
+(inbox #2736). Both men are made anew. The drawings the game had said only what each does and which ways he is seen. The first pictures
+and "For the install" are from before the game drew them; "In the game" is from after.
 
 **Claim.** Two men on the body and the walk of the crowd's modelled people. One walks up and down and one sees that he shouts; the other
 sweeps his blower's tube over a heap of leaves. **Limits.** The street, the houses, her and the light are the running game's, day 1, seed 4242; the
@@ -93,6 +93,34 @@ Memory is each picture cut to what is not empty with a pixel round it, 4 bytes a
 - Hair with light spots, which looked like a net, and a heap of a hundred small leaves in six colors, which was noise.
 - Dust as clouds that fade, one through the other: they looked like bubbles. Now they are one cloud that shrinks away.
 - The cap's peak as long as a real one: from above it hid his face.
+
+## In the game
+
+`in-game/` is the running game, day 2, seed 4242, with its crowd and its cars; the day's other events are taken off, and each man is put
+down by the game itself (`tests/probes/curly_walrus_two_men_shots.gd`, `AT=1`, on 9cfada7b7 and what followed it on the branch). The cuts leave out
+the roofs' tanks and pipes, which are still old drawings.
+
+| Picture | What it shows |
+|---|---|
+| `shouting-man-in-game-*.webp` | He walks 70 pixels up and down on each kind of sidewalk and turns round, a picture every 50 ms |
+| `leaf-blower-in-game-*.webp` | One sweep on each kind of sidewalk, and on a corner, where the leaves are laid out beside his own line |
+| `*-in-game-at-dusk.webp` | Both on the four kinds of sidewalk with 12 percent of the daylight left |
+| `thoughts-of-the-two-men.webp` | Their pictures in her thoughts, twice as large as on the screen, the pigeons' beside them |
+
+**Measured** beside main (bcdb7b3cf):
+
+- **What each does in play is the same number for number:** the body (none, and 11 pixels), the noise at every distance, how far it reaches, the
+  box that is seen of him (26 by 44, and 34 by 42), what a pass at eight distances costs her awake and asleep.
+- **Where they stand:** three cities over fourteen days place the same 5019 things, 708 men with a leaf blower among them. 33 of those and four other
+  things stand elsewhere, half of them no more than about three tiles off. Nobody who stands still has his place in the leaves; on
+  five of the 708 somebody did before the day asked it.
+- **On her walks** the same: day 1 in eight cities along the route and across the street, every line of the log but the picture's name; and two runs of eight
+  days, 20 minutes each, 133 thoughts, 41 of them about these two, all the same.
+- **Where the leaves lie:** on every tile of three cities he may stand on, none on a road, in a wall or round a tree; 125 to 136 of about 14,500 tiles
+  are refused him (`tests/probes/curly_walrus_leaves_on_the_ground.gd`).
+- **The shouting man's standing sole**, going east at the game's size, is drawn within one pixel of where it was put down.
+- **The atlas** grows by 5.9 MB in memory (men 1371 by 1448 to 1800 by 1688, shadows 1489 by 1592 to 1504 by 1871, events a little smaller) and
+  1.1 MB as files.
 
 ## Make it again
 
