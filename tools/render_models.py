@@ -178,8 +178,8 @@ DOGS = "curly-walrus-the-dogs-and-the-dog-walker-2026-12-24"
 
 
 def _dog(name: str, holds: str) -> Family:
-    """The man who walks his dog, or one of the three dogs: one script renders all four on one canvas, and one cuts them to
-    the game's."""
+    """The man who walks his dog, or one of the three dogs: one script renders all four on one canvas, and
+    one cuts them to the game's."""
     return Family(
         name,
         holds,
