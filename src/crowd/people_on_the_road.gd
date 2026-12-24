@@ -8,45 +8,60 @@ extends RefCounted
 ## at the car, so of the two only one ever waits for the other.
 
 ## How near the strip a car takes somebody stops who lets it by, in px: a step.
-const STOPS_SHORT := 4.0
+const STOPS_SHORT := 6.0
+## Every how many ticks a car is asked for (`Crowd`): it goes no further in as many than the room it keeps.
+const ASKED_EVERY := 3
 
 ## What the car asked about last is told (`ask()`).
 var _room := INF
 var _waits := false
 
 var _over := CarOverALine.new()
-var _on_it: Dictionary[Vector2i, Array] = {}
+## Who is on which road of which junction (`_key()`).
+var _on_it: Dictionary[Vector3i, Array] = {}
 
 func sets_out(way: WalkOver) -> void:
-	if not _on_it.has(way.junction()):
-		_on_it[way.junction()] = []
-	_on_it[way.junction()].append(way)
+	var key := _key(way.junction(), way.road_runs_up())
+	if not _on_it.has(key):
+		_on_it[key] = []
+	_on_it[key].append(way)
 
 ## He is over the road, goes elsewhere or is gone: on every way out.
 func leaves(way: WalkOver) -> void:
-	if _on_it.has(way.junction()):
-		_on_it[way.junction()].erase(way)
-		if _on_it[way.junction()].is_empty():
-			_on_it.erase(way.junction())
+	var key := _key(way.junction(), way.road_runs_up())
+	if _on_it.has(key):
+		_on_it[key].erase(way)
+		if _on_it[key].is_empty():
+			_on_it.erase(key)
 
-## The junctions with somebody on one of their roads.
-func where_they_are() -> Array[Vector2i]:
+## The junctions with somebody on one of their roads: x and y, and z which of the two, 1 the one that runs up the screen.
+func where_they_are() -> Array[Vector3i]:
 	return _on_it.keys()
+
+static func _key(junction: Vector2i, runs_up: bool) -> Vector3i:
+	return Vector3i(junction.x, junction.y, int(runs_up))
 
 func empty() -> void:
 	_on_it.clear()
 
-## Begins a tick: nobody stands before a car until one is found on his line.
+## Begins a tick.
 func refresh() -> void:
 	for junction in _on_it:
 		for way: WalkOver in _on_it[junction]:
-			way.stand_before_a_car(false)
+			way.a_tick_goes_by()
 
 ## Works out what they ask of `car` on this tick, for `room()` and `waits_before_the_junction()`, and tells whoever has a car
 ## standing on his line to stand before it.
 func ask(car: CrowdAgent) -> void:
 	_room = INF
 	_waits = false
+	if _on_it.is_empty():
+		return
+	var lane := car.lane()
+	if not VehicleTouch.moves(car.speed()) and not VehicleTouch.moves(lane.leader_speed()) and car.distance_to_junction() >= 0.0 \
+			and lane.gap_ahead() < car.distance_to_junction() + 2.0 * car.nose():
+		# It stands behind another that stands before the junction, which is asked for it.
+		return
 	var turning := car.turning_in()
 	var junction := turning if turning.x >= 0 else car.junction_ahead()
 	_ask_at(car, junction)
@@ -63,13 +78,21 @@ func waits_before_the_junction() -> bool:
 	return _waits
 
 func _ask_at(car: CrowdAgent, junction: Vector2i) -> void:
-	if not _on_it.has(junction):
+	var runs_up := car.travelling_vertically()
+	var turn := car.lane().turn()
+	_ask_on(car, junction, runs_up)
+	if turn != null and turn.exits_vertically() != runs_up:
+		_ask_on(car, junction, not runs_up)
+
+func _ask_on(car: CrowdAgent, junction: Vector2i, runs_up: bool) -> void:
+	var key := _key(junction, runs_up)
+	if not _on_it.has(key):
 		return
 	var before := car.distance_to_junction()
 	if car.junction_ahead() == junction and before > Tuning.CAR_JUNCTION_SIGHT:
 		return
 	var can_wait := not car.lane().is_in_the_arc() and before >= CarStrategy.braking_distance(car.speed()) and car.junction_ahead() == junction
-	for way: WalkOver in _on_it[junction]:
+	for way: WalkOver in _on_it[key]:
 		if _over.look(car, way) and _is_in_the_way(car, way, way.goes()):
 			_room = minf(_room, maxf(0.0, _over.room()))
 			_waits = _waits or can_wait
@@ -84,7 +107,7 @@ func _is_in_the_way(car: CrowdAgent, way: WalkOver, goes: float) -> bool:
 	var speed := car.speed()
 	if before_it > 0.0 and (_over.is_on_it() or _over.room() + CarOverALine.ROOM < CarStrategy.braking_distance(speed)):
 		if before_it < STOPS_SHORT:
-			way.stand_before_a_car(true)
+			way.stand_before_a_car(ASKED_EVERY)
 		return false
 	if _over.is_on_it():
 		return false

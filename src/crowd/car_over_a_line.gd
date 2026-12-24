@@ -28,6 +28,8 @@ func look(car: CrowdAgent, way: WalkOver) -> bool:
 	var lane := car.lane()
 	var turn := lane.turn()
 	var up := way.road_runs_up()
+	if turn == null and (lane.is_vertical() != up or lane.corridor_index() != way.road()):
+		return false
 	_half_long = _car.half_length(up)
 	_half_strip = _car.half_width(up) + BESIDE
 	if turn != null and turn.is_about_face() and turn.exit_corridor_index() == way.road() and turn.exits_vertically() == up \
@@ -62,12 +64,13 @@ func look(car: CrowdAgent, way: WalkOver) -> bool:
 
 ## The junction whose crosswalk its tail may stand on still though its middle is out of it, (-1, -1) for none.
 static func left_behind(car: CrowdAgent) -> Vector2i:
-	var held := car.junction_occupied()
-	if held.x >= 0:
-		return held
-	var lane := car.lane()
-	if lane.is_in_the_arc():
+	var before := car.distance_to_junction()
+	if before >= 0.0 and before <= Tuning.CAR_JUNCTION_SIGHT:
 		return NO_JUNCTION
+	var held := car.junction_occupied()
+	var lane := car.lane()
+	if held.x >= 0 or lane.is_in_the_arc():
+		return held
 	var crossing := lane.crossing_street()
 	var along := lane.position_along()
 	var last := GiveWay.box_index(crossing, along, -lane.direction())

@@ -9,9 +9,9 @@ var _runs_up: bool
 var _road: int
 var _junction: Vector2i
 var _direction: float
-## Seconds he has stood at the curb with no red light before him, and whether a car that stands on his line holds him.
+## Seconds he has stood at the curb with no red light before him, and for how many ticks a car on his line holds him.
 var _waited := 0.0
-var _is_blocked := false
+var _is_blocked_for := 0
 
 func _init(mover: LaneMover, ground: CurbGround, road: int) -> void:
 	_mover = mover
@@ -52,8 +52,12 @@ func waits_for(seconds: float) -> void:
 func has_waited() -> float:
 	return _waited
 
-func stand_before_a_car(stands: bool) -> void:
-	_is_blocked = stands
+## A car stands on his line, or goes over it: he stands for so many ticks, unless it is said again.
+func stand_before_a_car(ticks: int) -> void:
+	_is_blocked_for = ticks
+
+func a_tick_goes_by() -> void:
+	_is_blocked_for = maxi(0, _is_blocked_for - 1)
 
 func stands_before_a_car() -> bool:
-	return _is_blocked
+	return _is_blocked_for > 0

@@ -242,6 +242,8 @@ func begin_frame(delta: float) -> bool:
 	_yield_left = maxf(0.0, _yield_left - delta)
 	if _at_the_curb != null:
 		_at_the_curb.advance(delta, _detour_left <= 0.0 and not _body_detour_held, _yield_left <= 0.0)
+		if _detour_left <= 0.0 and _yield_left <= 0.0 and _at_the_curb.rests():
+			return true
 	if not _is_inside_a_hut():
 		return false
 	if _lane.has_left_the_field():
