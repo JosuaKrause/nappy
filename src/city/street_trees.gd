@@ -267,10 +267,11 @@ static func _fronts_a_qualifying_block(map: CityMap, segment: StreetNetwork.Segm
 static func _door_tile(map: CityMap) -> Vector2i:
 	return Vector2i(map.home_tile_rect().position.x, map.home_tile_rect().end.y)
 
-## **The two middle tiles of either curb of a street across that her first two walks mark** (`TutorialGround.marks()`), as a
-## set: a tree there leaves neither half of that sidewalk room for the things that shut a side street of the walk at its
-## mouth (`SealPlanner._body_in_a_mouth()`), which are half a block long. So no tree is planted on one, on any day. A
-## street running up the screen is long enough for both.
+## **All but the first and the last tile a pit may take on either curb of a street across that her first two walks mark**
+## (`TutorialGround.marks()`), as a set: a tree further in would leave that sidewalk no room for the things that shut a side
+## street of the walk at its mouth (`SealPlanner._body_in_a_mouth()`), which are half a block long, where a branch of the
+## day's walk takes the street's other end. So no tree is planted on one, on any day. A street running up the screen is long
+## enough for both.
 static func _kept_for_what_shuts_a_side_street(map: CityMap) -> Dictionary:
 	var kept := {}
 	if map.tutorial_ground() == null:
@@ -281,7 +282,7 @@ static func _kept_for_what_shuts_a_side_street(map: CityMap) -> Dictionary:
 			continue
 		var tiles := street.tile_rect()
 		for lane in street.section().curb_lanes():
-			for x: int in [tiles.get_center().x - 1, tiles.get_center().x]:
+			for x in range(tiles.position.x + _MOUTH_MARGIN_TILES + 1, tiles.end.x - _MOUTH_MARGIN_TILES - 1):
 				kept[Vector2i(x, tiles.position.y + lane)] = true
 	return kept
 

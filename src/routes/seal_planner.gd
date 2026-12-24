@@ -506,27 +506,25 @@ static func _seal_a_mouth(rows: EventCatalogue, map: CityMap, segment: StreetNet
 	# The rolled pair, or the next of the day's pairs with a place for both its bodies there. Where no pair has one, each
 	# sidewalk takes the first of the pairs' things that has a place on it.
 	var first := eligible.find(picked)
-	var pairs: Array[Array] = []
+	var ids: Array[String] = []
 	for step in eligible.size():
-		pairs.append(_rows_on(eligible[(first + step) % eligible.size()], segment))
-	for step in eligible.size():
-		pairs.append(eligible[(first + step) % eligible.size()].def_ids)
-	var either: Array[EventPlan] = [null, null]
-	for ids: Array[String] in pairs:
-		var pair: Array[EventPlan] = []
-		for side in ids.size():
-			var body := _body_in_a_mouth(rows, map, segment, at_a, ids[side], side, trees, route, standing)
-			if body == null:
-				continue
-			pair.append(body)
-			if either[side] == null:
-				either[side] = body
-		if pair.size() == ids.size():
-			return SitedSeal.new(segment, picked, pair)
+		var pair := eligible[(first + step) % eligible.size()]
+		var bodies: Array[EventPlan] = []
+		var rows_here := _rows_on(pair, segment)
+		for side in rows_here.size():
+			var body := _body_in_a_mouth(rows, map, segment, at_a, rows_here[side], side, trees, route, standing)
+			if body != null:
+				bodies.append(body)
+		if bodies.size() == rows_here.size():
+			return SitedSeal.new(segment, pair, bodies)
+		ids.append_array(pair.def_ids)
 	var mixed: Array[EventPlan] = []
-	for body in either:
-		if body != null:
-			mixed.append(body)
+	for side in 2:
+		for id in ids:
+			var body := _body_in_a_mouth(rows, map, segment, at_a, id, side, trees, route, standing)
+			if body != null:
+				mixed.append(body)
+				break
 	return SitedSeal.new(segment, picked, mixed)
 
 ## **A mouth's named picture, standing where it teaches**, or null where it is refused. The picture is

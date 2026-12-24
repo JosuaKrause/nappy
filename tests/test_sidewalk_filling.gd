@@ -9,6 +9,7 @@ func run(t: TestRunner) -> void:
 	_test_it_is_as_wide_as_whatever_sidewalk_it_stands_on(t)
 	_test_a_scaffold_has_no_picture_for_the_sidewalk_that_shows_no_front(t)
 	_test_only_the_stall_has_a_front_and_shows_it_the_way_it_faces(t)
+	_test_the_dumpster_has_its_chute_only_turned_to_a_house(t)
 
 func _test_every_picture_is_on_its_page_and_holds_its_own_middle(t: TestRunner) -> void:
 	for thing in THINGS:
@@ -48,5 +49,14 @@ func _test_only_the_stall_has_a_front_and_shows_it_the_way_it_faces(t: TestRunne
 			var place: SidewalkFilling.Place = pair[0]
 			var one: Vector2 = pair[1]
 			var other: Vector2 = pair[2]
-			t.check((filling.at(place, one).picture() != filling.at(place, other).picture()) == filling.turns(),
-					"%s shows another side to each way only with a front" % thing)
+			if place == SidewalkFilling.Place.LEFT or thing != &"dumpster":
+				t.check((filling.at(place, one).picture() != filling.at(place, other).picture()) == filling.turns(),
+						"%s shows another side to each way only with a front" % thing)
+
+func _test_the_dumpster_has_its_chute_only_turned_to_a_house(t: TestRunner) -> void:
+	var dumpster := SidewalkFilling.of(&"dumpster")
+	t.check(dumpster.at(SidewalkFilling.Place.UPPER, Vector2.UP).hangs_from_a_window(), "below a window it has its chute")
+	t.check(not dumpster.at(SidewalkFilling.Place.UPPER, Vector2.RIGHT).leans_on_a_front(),
+			"on the same sidewalk with no house behind it, it has none")
+	for toward: Vector2 in [Vector2.UP, Vector2.RIGHT]:
+		t.check(not dumpster.at(SidewalkFilling.Place.LOWER, toward).leans_on_a_front(), "on the lower one it never has")

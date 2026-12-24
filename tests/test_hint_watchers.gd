@@ -209,7 +209,7 @@ class _Door extends FakeEvent:
 		return held
 
 ## The names of a skip's silhouette: the picture of a body the suite stands.
-const SKIP: Array[StringName] = [&"events/skip"]
+const CART: Array[StringName] = [&"events/food_cart"]
 
 ## Events whose solid bodies stand at the points set on them, and whose doors in sight are set.
 class _Events extends EventManager:
@@ -220,7 +220,7 @@ class _Events extends EventManager:
 	## Stands a solid body at `at`: a disc of `reach` radius, or the `shape` given (a long van), lying
 	## along `axis`, that stops her within `reach` of its centre.
 	func stand_a_body(at: Vector2, reach := 0.0, shape: GroundShape = null, axis := Vector2.RIGHT,
-			names: Array[StringName] = SKIP) -> void:
+			names: Array[StringName] = CART) -> void:
 		var piece_shape := shape if shape != null else GroundShape.point(reach)
 		_bodies.append(_Body.new(at, reach, piece_shape, axis, names))
 
@@ -1095,13 +1095,13 @@ func _test_a_press_names_the_body_that_closes_its_street(t: TestRunner) -> void:
 	var stopped := body + Vector2.UP * (_SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS
 			+ Stroller.PRAM_BODY_RADIUS)
 	var sealed: Vector2i = mouth.map.world_to_tile(body)
-	var decoy: Array[StringName] = [&"events/stall"]
+	var decoy: Array[StringName] = [&"events/food_cart_end"]
 	mouth.events.stand_a_body(mouth.map.tile_to_world(sealed + Vector2i.LEFT), 20.0, null, Vector2.RIGHT, decoy)
 	var way := _southbound()
 	way.open_tiles[sealed + Vector2i.LEFT] = true
 	var watcher := _turn_back(mouth.map, mouth.events, way, false)
 	watcher.asks(_frame_over(stopped, Vector2.DOWN))
-	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN)) and watcher.subject().names() == SKIP,
+	t.check(watcher.asks(_frame_over(stopped, Vector2.DOWN)) and watcher.subject().names() == CART,
 			"a sealed body she is pressed against is named by its own silhouette, not the one beside it that closes nothing (%s)"
 			% [watcher.subject().names()])
 	mouth.free_all()
@@ -1569,8 +1569,8 @@ func _test_the_chalk_mark_asks_once_a_walk_when_it_comes_into_view(t: TestRunner
 
 func _test_the_hut_asks_for_a_door_she_has_not_met(t: TestRunner) -> void:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var hut := _Door.new(SKIP)
-	var other := _Door.new(SKIP)
+	var hut := _Door.new(CART)
+	var other := _Door.new(CART)
 	var watcher := WalkThroughHutWatcher.new(events, _OnHerWay.new())
 	watcher.begin_walk(null)
 	t.check(not watcher.asks(_frame_at(Vector2i.ZERO)), "no door in sight, nothing")
@@ -1592,7 +1592,7 @@ func _test_the_hut_asks_for_a_door_she_has_not_met(t: TestRunner) -> void:
 ## has held her, and comes back from under the exclamation mark only for a door still on her way.
 func _test_the_hut_thought_is_held_to_a_door_on_her_way(t: TestRunner) -> void:
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
-	var hut := _Door.new(SKIP)
+	var hut := _Door.new(CART)
 	var things := _OnHerWay.new()
 	var watcher := WalkThroughHutWatcher.new(events, things)
 	watcher.begin_walk(null)
@@ -1667,7 +1667,7 @@ func _test_each_watcher_names_the_thing_it_is_about(t: TestRunner) -> void:
 	var stopped := body + Vector2.UP * (_SealedMouth.BODY_REACH + Tuning.PLAYER_BODY_RADIUS
 			+ Stroller.PRAM_BODY_RADIUS)
 	turn_back.asks(_frame_over(stopped, Vector2.DOWN))
-	t.check(turn_back.asks(_frame_over(stopped, Vector2.DOWN)) and turn_back.subject().names() == SKIP,
+	t.check(turn_back.asks(_frame_over(stopped, Vector2.DOWN)) and turn_back.subject().names() == CART,
 			"turn back names the body she is stopped against")
 	turn_back.begin_walk(null)
 	t.check(turn_back.subject().is_empty(), "and nothing once the walk begins afresh")

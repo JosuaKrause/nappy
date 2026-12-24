@@ -47,26 +47,6 @@ const LAYERS := {
 		["busker_side_motion_1", 12, 12, 14, 16, true],
 		["busker_side_static_2", 9, 0, 17, 27, false],
 	],
-	"cafe_sitter_back": [
-		["cafe_sitter_back_static_0", 0, 20, 16, 10, false],
-		["cafe_sitter_back_motion_1", 1, 0, 15, 25, true],
-	],
-	"cafe_sitter_back_diagonal": [
-		["cafe_sitter_back_diagonal_static_0", 0, 18, 16, 12, false],
-		["cafe_sitter_back_diagonal_motion_1", 1, 0, 15, 27, true],
-	],
-	"cafe_sitter_front": [
-		["cafe_sitter_front_static_0", 0, 20, 16, 10, false],
-		["cafe_sitter_front_motion_1", 1, 0, 15, 25, true],
-	],
-	"cafe_sitter_front_diagonal": [
-		["cafe_sitter_front_diagonal_static_0", 0, 18, 16, 12, false],
-		["cafe_sitter_front_diagonal_motion_1", 1, 0, 15, 27, true],
-	],
-	"cafe_sitter_side": [
-		["cafe_sitter_side_static_0", 3, 19, 13, 11, false],
-		["cafe_sitter_side_motion_1", 2, 0, 14, 25, true],
-	],
 	"car_accident": [
 		["car_accident_static_0", 10, 5, 123, 45, false],
 		["car_accident_motion_1", 74, 0, 23, 14, true],

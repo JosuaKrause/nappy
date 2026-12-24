@@ -286,10 +286,10 @@ func _test_event_parts(t: TestRunner) -> void:
 	atlas.release(&"events")
 
 ## A figure whose idle frame moves only part of it (the busker's strumming arm, a poster crew's
-## brush pasting at the wall it faces, a café sitter's lean) stands as layers of its own
-## (`EventScenery`) on its event, or on its table's slice for a café, in its view's mirror. What is
+## brush pasting at the wall it faces) stands as layers of its own
+## (`EventScenery`) on its event, in its view's mirror. What is
 ## held is the player's guarantee (sunny-lynx): the frame swaps the moving layers' pictures, and
-## the stationary layers, the event's own canvas and a café's slice and table are not drawn again
+## the stationary layers, the event's own canvas are not drawn again
 ## for it. Counted off each canvas's `draw` signal, which a headless run emits like any other.
 func _test_figure_parts(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
@@ -327,7 +327,6 @@ func _test_figure_parts(t: TestRunner) -> void:
 		instance.step(instance.telegraphs_for() + 0.01)
 		await t.get_tree().process_frame
 		var sceneries := _sceneries_of(pictures)
-		# The busker and a crew stand one figure; a café one sitter per table.
 		t.check(not sceneries.is_empty(), "%s stands its figures as layers of their own (%d)"
 				% [what, sceneries.size()])
 		var owners: Array[CanvasItem] = [instance]

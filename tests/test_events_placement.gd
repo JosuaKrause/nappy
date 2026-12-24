@@ -1656,7 +1656,7 @@ func _test_a_spread_never_lands_on_a_corner(t: TestRunner) -> void:
 		var map := _map()
 		for day in range(1, 15):
 			for plan in _planned(day):
-				if not plan.is_placed() or not plan.row().lies_as_a_spread():
+				if not plan.is_placed() or not plan.row().takes_no_corner():
 					continue
 				checked += 1
 				var tile := map.world_to_tile(plan.placed_at())
@@ -1665,4 +1665,4 @@ func _test_a_spread_never_lands_on_a_corner(t: TestRunner) -> void:
 				t.check(not on_corner,
 						"seed %d day %d: '%s' at tile %s is not on a corner"
 						% [run_seed, day, plan.row_id(), tile])
-	t.check(checked > 0, "some run placed a spread to check (%d)" % checked)
+	t.check(checked > 0, "some run placed a row no corner takes to check (%d)" % checked)

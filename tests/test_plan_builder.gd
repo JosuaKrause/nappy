@@ -11,6 +11,7 @@ const StreetMap := preload("res://tests/fixtures/street_map.gd")
 func run(t: TestRunner) -> void:
 	_test_place_at_sites_a_row_only_where_the_days_spacing_leaves_room(t)
 	_test_a_parked_vehicle_heads_the_way_its_lane_goes(t)
+	_test_a_stalls_front_looks_to_the_nearer_junction(t)
 	_test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall(t)
 	_test_a_route_cut_short_near_the_wall_behind_it_is_refused(t)
 	_test_a_beat_is_as_long_as_the_side_of_the_block_its_street_runs_along(t)
@@ -46,6 +47,25 @@ func _test_a_parked_vehicle_heads_the_way_its_lane_goes(t: TestRunner) -> void:
 			t.check(other.faces() == Vector2.RIGHT, "%s on the %s sidewalk is not turned (%s)"
 					% [id, curb[2], other.faces()])
 	t.check(rng.state == stream, "and no heading spends a draw of the day's stream")
+
+## **The market stall's front looks along its sidewalk to the junction that is nearer**, on a street running either way.
+func _test_a_stalls_front_looks_to_the_nearer_junction(t: TestRunner) -> void:
+	var map := FakeStreetMap.new()
+	var lattice := Lattices.game()
+	var past_the_box := lattice.box_origin(Vector2i.ONE * 2) + lattice.box_size()
+	var block := lattice.sizes().block()
+	map.lay_a_street(Vector2i(past_the_box.x - lattice.box_size().x, past_the_box.y), block.y, true)
+	map.lay_a_street(Vector2i(past_the_box.x, past_the_box.y - lattice.box_size().y), block.x, false)
+	var rng := RandomNumberGenerator.new()
+	var builder := GamePlanBuilder.over(map)
+	var stall := Shipped.rows().by_id("market_stall")
+	var up_the_street := past_the_box - Vector2i(lattice.box_size().x - 1, 0)
+	var across := past_the_box - Vector2i(0, lattice.box_size().y - 1)
+	for case: Array in [[up_the_street + Vector2i(0, 1), Vector2.UP], [up_the_street + Vector2i(0, block.y - 2), Vector2.DOWN],
+			[across + Vector2i(1, 0), Vector2.LEFT], [across + Vector2i(block.x - 2, 0), Vector2.RIGHT]]:
+		var tile: Vector2i = case[0]
+		var placed := builder.build(stall, tile, rng)
+		t.check(placed.faces() == case[1], "the stall at %s looks %s (%s)" % [tile, case[1], placed.faces()])
 
 ## `PlanBuilder.place_at()`, the entry a recipe sites an authored row by, keeps the day's spacing:
 ## on a tile the same row already holds (the day's spacing refuses it: a body inside another's
