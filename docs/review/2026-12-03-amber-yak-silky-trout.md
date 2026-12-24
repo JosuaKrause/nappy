@@ -21,7 +21,7 @@ the exclamation mark has the column. The cloud itself holds no words.
 3. Do the words sound like her: "The way is blocked. I'd better turn back.", "This doesn't look right. I'll try a different
    way." (the wrong way with its arrow up, and "I should find a park." once the arrow is off), "I shouldn't walk in the road. I'll use the crosswalk.", "The sidewalk is
    blocked. I should cross the street.", "That loose dog is barking. I'd better keep away.", "I should take her to a park. She'll sleep there.",
-   "Hmm, what is that chalk mark?", "I can walk through the guard hut."?
+   "Hmm, what is that chalk mark?", "I can walk through the gatehouse."?
 
 **Proposed, not asked for, each open to the player's overturn:** the words as a second channel for every thought
 bubble, shown beside the cloud and not in it (the alternative: a motion on the bubble's sign, which three of the eight

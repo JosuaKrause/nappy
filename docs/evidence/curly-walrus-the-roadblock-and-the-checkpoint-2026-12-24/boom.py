@@ -7,7 +7,7 @@ on the screen a thing 6 m high is as long as one that lies 6 m up the picture.
 
 import math
 
-from frame import IRON, IRON_LIGHT, OLIVE, OLIVE_DARK, PIXEL_UP, RED, STEEL_LIGHT, WHITE, Frame
+from frame import IRON, IRON_LIGHT, OLIVE, OLIVE_DARK, PIXEL_UP, RED, STEEL_LIGHT, WHITE, Frame, without_power
 from pieces import S, flat
 
 PIVOT = 27.0  # how high the arm lies, 1.1 m
@@ -37,7 +37,7 @@ def cabinet(on, high=PIVOT + 4.0):
     on.thing(0, 0)
     on.box((1.8, -6.2, 13.0), (3.0, -5.8, 16.0), STEEL_LIGHT)
     on.thing(2, 1)
-    on.scene.turned(on.at(0, 0, high + 1.6), [(2.6, 0.0), (2.9, 0.8), (2.9, 3.4), (1.9, 5.0), (0.3, 5.6)], "e79a2e", 18)
+    on.scene.turned(on.at(0, 0, high + 1.6), [(2.6, 0.0), (2.9, 0.8), (2.9, 3.4), (1.9, 5.0), (0.3, 5.6)], "e79a2e" if on.powered else "7d5a34", 18)
 
 
 def fork(on):
@@ -87,7 +87,7 @@ def arm(on, long, degrees, sign, side):
         bar(u0, u1, -h0, h0, -1.7, 1.7, RED if k % 2 == 0 else WHITE, (-h1, h1))
     for u in (long * 0.3, long * 0.72, long - 3.0):
         on.thing(1.5, 0.6)
-        bar(u - 1.6, u + 1.6, 2.4, 5.0, -1.8, 1.8, "e2483a")
+        bar(u - 1.6, u + 1.6, 2.4, 5.0, -1.8, 1.8, "e2483a" if on.powered else "7a2f2a")
     on.thing(2.5, 1)
     x, y, z = at(0.0, 0.0, 0.0)
     if on.turn == 0.0 or on.turn == math.pi:
@@ -127,3 +127,4 @@ def boom(across, degrees):
 
 
 THINGS = {f"boom_{'across' if across else 'up'}_{k}": boom(across, degrees) for across in (False, True) for k, degrees in enumerate(TURNS)}
+THINGS |= {f"{name}_dark": without_power(build) for name, build in THINGS.items()}

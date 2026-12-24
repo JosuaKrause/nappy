@@ -133,7 +133,7 @@ const THOUGHT_TURN_HERE := "Both sidewalks are blocked. I'll turn here."
 const THOUGHT_PARK := "I should take her to a park. She'll sleep there."
 const THOUGHT_CHALK_MARK := "Hmm, what is that chalk mark?"
 ## The thought of a district door she may walk through (`WalkThroughHutWatcher`), a checkpoint hut.
-const THOUGHT_GUARD_HUT := "I can walk through the guard hut."
+const THOUGHT_GUARD_HUT := "I can walk through the gatehouse."
 
 ## **What she calls each thing to avoid, and the sound it makes**, by the key its row declares
 ## (`ThoughtSpec.called()`): the name as it stands in a sentence, lower case, and the sound as a verb phrase that

@@ -36,6 +36,8 @@ def level(y, z):
 class Frame:
     """A place to lay a part out in: `at` is its origin (x, y, z), `turn` how it is turned about the upright."""
 
+    powered = True  # whether the lamps of what is built are lit (`without_power`)
+
     def __init__(self, scene, at=(0.0, 0.0, 0.0), turn=0.0):
         self.scene, self.origin, self.turn = scene, at, turn
 
@@ -97,6 +99,17 @@ class Frame:
                             run = 0
                 u += len(LETTERS[c][0]) + 1
             z -= (5 + between) * bit
+
+
+def without_power(build):
+    """What `build` builds, its lamps out."""
+
+    def dark(scene):
+        Frame.powered = False
+        build(scene)
+        Frame.powered = True
+
+    return dark
 
 
 def plate(frame, rows, foot, wide, v=0.0, posts=(-9.0, 9.0), head=None):

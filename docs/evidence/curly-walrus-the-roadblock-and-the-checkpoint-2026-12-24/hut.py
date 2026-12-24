@@ -7,7 +7,7 @@ the camera sees on a street running up and on the upper sidewalk of one running 
 
 import math
 
-from frame import INKY, IRON, IRON_LIGHT, OLIVE, OLIVE_DARK, OLIVE_LIGHT, PIXEL_UP, RED, STEEL, STEEL_LIGHT, WHITE, Frame, bags, level
+from frame import INKY, IRON, IRON_LIGHT, OLIVE, OLIVE_DARK, OLIVE_LIGHT, PIXEL_UP, RED, STEEL, STEEL_LIGHT, WHITE, Frame, bags, level, without_power
 from pieces import BOARD, BOARD_DARK, BOARD_LIGHT, S, flat
 
 WALL, WALL_LIGHT, WALL_DARK, ROOF, ROOF_DARK, ROOF_LIGHT = "a9ae97", "bfc3ae", "8a9079", "6c7460", "4a5142", "87907a"
@@ -21,7 +21,7 @@ def lamp(on, u, v, z):
     x, y, top = on.at(u, v - 8.0, z - 3.2)
     on.scene.turned((x, y, top), [(4.6, 0.0), (3.8, 1.6), (1.4, 3.6), (0.8, 4.4)], "ded9c8", 20)
     on.thing(0, 0)
-    on.scene.ball((x, y - 0.6, top - 0.2), (2.4, 2.4, 1.9), "ffe7a3", around=12, down=8)
+    on.scene.ball((x, y - 0.6, top - 0.2), (2.4, 2.4, 1.9), "ffe7a3" if on.powered else "8f8a7a", around=12, down=8)
 
 
 def window(on, u0, u1, z0, z1, v, shelf=True):
@@ -55,6 +55,8 @@ def inside(on, u0, u1, v0, v1):
     on.box((u0 + 7, v1 - 14.4, 8.0), (u0 + 14, v1 - 13.9, 14.0), "e28a3c")
     on.box((u1 - 16, v1 - 9, 2.0), (u1 - 6, v1 - 3, 18.0), "7d5a3e")
     on.box((u1 - 13, v1 - 3.4, 26), (u1 - 7, v1 - 1.9, 44), OLIVE)
+    if not on.powered:
+        return
     on.scene.lamp(on.at((u0 + u1) / 2, v0 + 14.0, 50.0), 24.0, 3.0)
     on.scene.lamp(on.at(u1 - 12 if u1 > 24 else u0 + 12, v0 + 20.0, 46.0), 24.0, 3.0)
 
@@ -261,4 +263,5 @@ THINGS = {
     "hut_upper": lambda scene: across(scene, False), "hut_upper_open": lambda scene: across(scene, False, True),
     "hut_lower": lambda scene: across(scene, True),
 }  # fmt: skip
+THINGS |= {f"{name}_dark": without_power(build) for name, build in THINGS.items()}
 assert PIXEL_UP and WALL_LIGHT
