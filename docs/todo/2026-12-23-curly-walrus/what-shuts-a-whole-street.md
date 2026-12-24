@@ -34,7 +34,9 @@
 - **Tree:** its body follows the roots, the trunk and the crown, 244 at a slant. The standing one needs a pit of 42 by 36 and room for a crown 118 wide away from a door.
 - **Crash:** the cars' ground is 46 up and 71 across; both sidewalks stay open.
 - **Works fence:** 93 up and 144 across.
-- **Crane:** 235 between the barriers. It is lower than the tower crane drawn today and is not seen from the next street (the builder's pick).
+- **Crane:** 241 along the street, wall to wall, between the barriers.
+
+**The modelled crane replaces a pick.** The crane in the game is tall enough to show from the next street north (the record `docs/decisions/2026-10-03-cozy-raven-tawny-chipmunk.md`, proposed and not asked for), and the review item `docs/review/2026-10-03-cozy-raven-curly-osprey.md` asks the player whether that tower tells them from there that the street beyond is shut. The modelled one is lower and is not seen from there (the builder's pick, open to the player's overturn; they have not answered the question about it). The pull request that puts it in takes that question out of the review item, whose other questions stay, and its record names the pick it replaces.
 
 **Picks open to the player's overturn:** the front and the wall fall off the house below on a street running across and off the right one on a street running up.
 

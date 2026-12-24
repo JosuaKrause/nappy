@@ -12,4 +12,3 @@ priority: later
 
 **Items.**
 1. [the-stall-with-more-detail.md](the-stall-with-more-detail.md)
-2. [the-guests-and-the-vendor-move.md](the-guests-and-the-vendor-move.md): the assistant's item, not the player's ask.
