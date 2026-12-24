@@ -2719,7 +2719,8 @@ is loud, and the reason a park is quiet.
 - **A park's benches stand by its paths and its trees in groups** (inbox #2672 in round-heron; `ParkFurniture`, which
   `CityMap.park_furniture()` holds one of for each park): each bench has its front to a path, the open place or the playground, one
   of them at a small playground and up to three round a large one, where there is room; three in a park of one block, up to twelve in a larger one. A bench is solid
-  as wide as it stands, with her own width free round it.
+  as wide as it stands, with her way free round it (`ParkLayout.HER_WAY`, her 28 px width and 4 px more: a lane
+  of exactly her width holds her).
 - **A park's playground has a soft rubber floor and modelled pieces** (inbox #2736; `Playground`): swings, a slide, a seesaw and a
   sandbox in a large one, the swings alone in a small one. **Each stops her on the ground its model covers**
   (`ParkThings.FEET`), and between any two of them, and between them and whatever else is solid in the park, she has her way with
@@ -2731,7 +2732,7 @@ is loud, and the reason a park is quiet.
   off, just inside a way in, by the open place and in a large park all along, any two 190 px apart or more, so that a park of one
   block has one or two and one of four blocks six or seven; a trash can, the streets' own and nearly empty, at the end of every
   second bench; a bed 8 px off, one for each block's worth of ground and four at the most. **What stands in the middle, the
-  trash cans and the beds stop her as the benches do**, each as wide as its foot, with her 28 px free past every one of them, a
+  trash cans and the beds stop her as the benches do**, each as wide as its foot, with her way free past every one of them, a
   can and its bench being one thing to walk round; a lamp and a tree stop nobody. The fountain runs while it is near the view
   (`FountainWater`). **A park's lamps are lit by the street lamps' own switch** (`StreetLamps`, "A street lamp stands at one
   corner" below): from half the day's light on, softly, with the same light on the ground, round the foot, and dark with the

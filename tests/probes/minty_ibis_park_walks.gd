@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## Prints, per day and city:
 ##
-## - `PG`: how many pairs of solid things in a park, a bench among them, leave less than her way (28 px) between them, how many
+## - `PG`: how many pairs of solid things in a park, a bench among them, leave less than her way (`ParkLayout.HER_WAY`) between them, how many
 ##   of the parks are used ones, and how many solid things the day stands in the parks;
 ## - `PW`: her walks. She is the game's own `Stroller`, walked by her own tick over the physics bodies from the middle of each
 ##   side of every park to the middle of each other side, steered straight at the next point of the walk that a field over
@@ -30,7 +30,6 @@ extends RefCounted
 const CITIES := 3
 const DAYS: Array[int] = [3, 11]
 const CELL := 8
-const HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
 const TICK := 1.0 / 60.0
 const BEHIND := 70.0
 const CHASER_SPEED := 130.0
@@ -259,12 +258,12 @@ func _tight(feet: Array[Rect2], pieces: Array[StandingPiece]) -> int:
 	var found := 0
 	for one in feet.size():
 		for other in range(one + 1, feet.size()):
-			if feet[one].grow(HER_WAY).intersects(feet[other]):
+			if feet[one].grow(ParkLayout.HER_WAY).intersects(feet[other]):
 				found += 1
 		for piece in pieces:
 			var at := piece.center().clamp(feet[one].position, feet[one].end)
 			if at.distance_to(piece.center()) < 200.0 and piece.ground_shape().reaches_over(
-					feet[one].grow(HER_WAY - 0.5), piece.center(), piece.axis()):
+					feet[one].grow(ParkLayout.HER_WAY), piece.center(), piece.axis()):
 				print("PT %s and a body at %s" % [feet[one], piece.center()])
 				found += 1
 	return found
@@ -344,7 +343,7 @@ class ParkField extends RefCounted:
 		_free.resize(_size.x * _size.y)
 		var near: Array[StandingPiece] = []
 		near.assign(pieces.filter(func(piece: StandingPiece) -> bool: return ground.grow(100.0).has_point(piece.center())))
-		var clear := HER_WAY * 0.5 + 2.0
+		var clear := Tuning.PLAYER_BODY_RADIUS + 2.0
 		for y in _size.y:
 			for x in _size.x:
 				var at := middle(Vector2i(x, y))

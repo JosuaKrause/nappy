@@ -5,8 +5,9 @@ extends RefCounted
 ## Prints:
 ##
 ## - `UC`: over everything, how many things stand in how many used parks, how many of the solid ones leave less than her way
-##   (28 px) beside a bench and how many of those stand in it, and of how many a standing figure is more than a tenth, a quarter, 60% and 90% behind
-##   the trees, read from the pictures' own alpha;
+##   (`ParkLayout.HER_WAY`) beside a bench and how many of those stand in it, and of how many a standing figure is more than a tenth, a
+##   quarter, 60% and 90% behind the trees, read from the pictures' own alpha;
+## - `UP`: how many pairs of solid things of the day in one park leave less than her way between them;
 ## - `UT`: the share of the used parks' open tiles where such a figure is not hidden at all, by less than a tenth, a quarter;
 ## - `UR row count`: how many of each row stand in them.
 ##
@@ -17,7 +18,6 @@ extends RefCounted
 const CITIES := 14
 const DAYS: Array[int] = [2, 4, 5, 6, 8, 10, 11, 13]
 const FIGURE := Vector2(16.0, 46.0)
-const HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
 
 var _pictures: Dictionary[StringName, Image] = {}
 
@@ -30,6 +30,7 @@ func run(t: TestRunner) -> void:
 	var hidden: Array[int] = [0, 0, 0, 0]
 	var tiles: Array[int] = [0, 0, 0, 0]
 	var rows := {}
+	var close := 0
 	for day in DAYS:
 		for i in CITIES:
 			var the_day := PlacementProbeDay.prepared(day, i, "placement_rows", t, false, true)
@@ -41,6 +42,14 @@ func run(t: TestRunner) -> void:
 					continue
 				var park := map.park_furniture(block)
 				parks += 1
+				var bodies: Array[StandingPiece] = []
+				for plan in plans:
+					if plan.is_placed() and plan.row().has_a_body() and lot.has_point(map.world_to_tile(plan.placed_at())):
+						var here := BodyStance.of_plan(map, plan).pieces()
+						for piece in here:
+							close += bodies.filter(func(other: StandingPiece) -> bool: return other.center().distance_to(piece.center()) \
+									- other.ground_shape().reach() - piece.ground_shape().reach() < ParkLayout.HER_WAY).size()
+						bodies.append_array(here)
 				for tile in map.rect_tiles(lot):
 					if map.is_open(tile):
 						var share := park.share_hidden(map.tile_to_world(tile), FIGURE)
@@ -63,7 +72,7 @@ func run(t: TestRunner) -> void:
 						continue
 					for bench in park.solids():
 						for piece in BodyStance.of_plan(map, plan).pieces():
-							if piece.ground_shape().reaches_over(bench.foot().grow(HER_WAY - 0.5), piece.center(), piece.axis()):
+							if piece.ground_shape().reaches_over(bench.foot().grow(ParkLayout.HER_WAY), piece.center(), piece.axis()):
 								tight += 1
 								inside += int(piece.ground_shape().reaches_over(bench.foot(), piece.center(), piece.axis()))
 								print("UB day %d city %d park %s %s at %s bench %s" % [day, i, block, plan.row_id(), plan.placed_at(), bench.foot()])
@@ -75,6 +84,7 @@ func run(t: TestRunner) -> void:
 			parks, tight, inside, hidden[0], hidden[1], hidden[2], hidden[3]])
 	print("UT of %d tiles not hidden %.3f, at most a tenth %.3f, a quarter %.3f" % [tiles[0], tiles[1] / float(tiles[0]),
 			tiles[2] / float(tiles[0]), tiles[3] / float(tiles[0])])
+	print("UP %d pairs of the day's things in a park under her way" % close)
 	var ids := rows.keys()
 	ids.sort()
 	for row: String in ids:

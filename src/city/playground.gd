@@ -20,7 +20,7 @@ const _SETS: Array[Dictionary] = [
 		&"seesaw": Vector2(74.0, 150.0), &"sandbox": Vector2(204.0, 150.0)},
 		"open": {Vector2i.LEFT: 90.0, Vector2i.RIGHT: 90.0, Vector2i.UP: 118.0, Vector2i.DOWN: 137.0}},
 	{"box": Vector2(96.0, 96.0), "pieces": {&"swing": Vector2(48.0, 46.0)},
-		"open": {Vector2i.LEFT: 74.0, Vector2i.RIGHT: 74.0, Vector2i.UP: 48.0, Vector2i.DOWN: 48.0}},
+		"open": {Vector2i.LEFT: 75.0, Vector2i.RIGHT: 75.0, Vector2i.UP: 48.0, Vector2i.DOWN: 48.0}},
 ]
 ## Where the children are, from the middle of the foot of what they are at, the first two always there: kneeling in the sandbox,
 ## or on foot before the swings, clear of who swings.

@@ -15,8 +15,6 @@ const SIZES: Dictionary[Vector2i, float] = {
 const NUMBERS := 16
 ## What the open place of park number so and so has in its middle, one after the other.
 const MIDDLES: Array[StringName] = [&"fountain", &"statue", &"round_bed", &""]
-## What she needs to walk between two things, her own width.
-const HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
 
 func run(t: TestRunner) -> void:
 	for size: Vector2i in SIZES:
@@ -65,7 +63,7 @@ func _test_the_benches_stand_by_a_path_and_face_it(t: TestRunner, size: Vector2i
 			ways[bench.way()] = true
 			there += int(by_the_playground.has(bench.at()))
 			var foot := bench.foot()
-			var before := Rect2(foot.position + ParkSeat.FACES[bench.way()] * (HER_WAY if layout.middle() != &"" else 10.0), foot.size)
+			var before := Rect2(foot.position + ParkSeat.FACES[bench.way()] * (ParkLayout.HER_WAY if layout.middle() != &"" else 10.0), foot.size)
 			if not layout.is_clear(foot) or layout.is_clear(before):
 				wrong.append("%d at %s is not before a path" % [number, bench.at()])
 			if parks[number].is_on_the_open_lawn(foot):
@@ -75,7 +73,7 @@ func _test_the_benches_stand_by_a_path_and_face_it(t: TestRunner, size: Vector2i
 	t.check(wrong.is_empty(), "every bench of a park of %s stands by a path and faces it (not %s)" % [size, wrong.slice(0, 4)])
 	t.check(ways.size() == ParkSeat.FACES.size(), "and they face every way (%s)" % [ways.keys()])
 
-## **She and whoever is after her walk past everything solid**: round it on all sides there is as much as she is wide, to the
+## **She and whoever is after her walk past everything solid**: round it on all sides there is her way (`ParkLayout.HER_WAY`), to the
 ## park's edge and to everything else, a trash can and the bench it stands at being one thing to walk round. No picture lies over
 ## another's foot, and none of it is on a path or on the open lawn but the middle, which stands in the open place.
 func _test_she_has_her_way_past_everything_solid(t: TestRunner, size: Vector2i, parks: Array[ParkFurniture]) -> void:
@@ -87,7 +85,7 @@ func _test_she_has_her_way_past_everything_solid(t: TestRunner, size: Vector2i, 
 		for thing in solids:
 			kinds[thing.thing()] = true
 			var foot := thing.foot()
-			var round_it := foot.grow(HER_WAY - 0.5)
+			var round_it := foot.grow(ParkLayout.HER_WAY)
 			var others := solids.filter(func(other: ParkFurniture.Standing) -> bool:
 				return other != thing and other.foot().intersects(round_it) and not _are_one(thing, other) and not _are_one(other, thing))
 			if not layout.lawn().encloses(round_it) or not others.is_empty():
@@ -325,10 +323,10 @@ func _test_something_solid_leaves_her_way_past_a_bench(t: TestRunner) -> void:
 	for bench in park.benches():
 		var before := ParkSeat.FACES[bench.way()]
 		var front := bench.foot().get_center() + before * bench.foot().size * 0.5
-		var past := front + before * (reach + HER_WAY + 1.0)
-		t.check(not park.leaves_her_way(front + before * (reach + HER_WAY - 1.0), reach), "a body nearer a bench than she is wide is refused")
+		var past := front + before * (reach + ParkLayout.HER_WAY + 0.1)
+		t.check(not park.leaves_her_way(front + before * (reach + ParkLayout.HER_WAY - 0.1), reach), "a body nearer a bench than her way is refused")
 		if (park.solids() + park.others()).all(func(other: ParkFurniture.Standing) -> bool:
-				return other == bench or not other.foot().grow(reach + HER_WAY).has_point(past)):
+				return other == bench or not other.foot().grow(reach + ParkLayout.HER_WAY).has_point(past)):
 			asked += 1
 			t.check(park.leaves_her_way(past, reach), "and one she passes is not")
 	t.check(asked > 0, "of the benches with nothing else before them (%d)" % asked)

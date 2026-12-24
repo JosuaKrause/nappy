@@ -53,8 +53,9 @@ const _MOST_CURVES := 3
 const _IN_A_GAP := 12.0
 ## How far the gravel that leads to the playground reaches under the path's worn edge.
 const _WORN := 10.0
-## The way she needs between what stands in the middle and a bench at the open place's edge.
-const _HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
+## **The way she needs between two solid things of a park: her width and a margin**, since a lane of exactly her width holds
+## her. The one number of the rule, asked by everything that places a solid thing in a park (`ParkFurniture`).
+const HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0 + 4.0
 ## Half a path's picture, for one running up and one running across.
 const _HALF_UP := 20.0
 const _HALF_ACROSS := 21.0
@@ -220,7 +221,11 @@ func bench_spots() -> Array[BenchSpot]:
 		for step in floori((_lawn.size.dot(along) - 2.0 * half) / _STEP) + 1:
 			var here := from + step * _STEP
 			for before in _before(face, along, here, half):
-				var at := (along * here + face.abs() * before.x - face * front).round()
+				var spot := along * here + face.abs() * before.x - face * front
+				var at := spot.round()
+				# Before the middle the room is exactly her way, so the whole px taken is not the one nearer it.
+				if before.y == _Before.PLACE and _middle != &"" and (at - spot).dot(face) > 0.0:
+					at -= face
 				if is_clear(Rect2(at + foot.position, foot.size)):
 					found.append(BenchSpot.new(at, way, before.y == _Before.PLACE, before.y == _Before.PLAYGROUND
 							or before.y == _Before.PATH and _playground_lies_across(at, face, along)))
@@ -272,7 +277,7 @@ func _before(face: Vector2, along: Vector2, here: float, half: float) -> Array[V
 		if off - half < rim.dot(along) * 0.85:
 			var out := absf(face.dot(rim)) * sqrt(1.0 - (maxf(off - half, 0.0) / rim.dot(along)) ** 2)
 			if _middle != &"":
-				out = maxf(out, absf(face.dot(ParkThings.FEET[_middle].size)) * 0.5 + _HER_WAY - _BEFORE_A_BENCH)
+				out = maxf(out, absf(face.dot(ParkThings.FEET[_middle].size)) * 0.5 + HER_WAY - _BEFORE_A_BENCH)
 			found.append(Vector2(_paths.meets().dot(face.abs()) - (face.x + face.y) * out, _Before.PLACE))
 	if _play_tiles.has_area():
 		var floor_there := _grid.rect_of(_play_tiles)

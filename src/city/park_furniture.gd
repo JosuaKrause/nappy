@@ -23,8 +23,8 @@ extends RefCounted
 ## 7. The trees, in groups, by the edges before the middle. A crown hides nothing of a path, the playground, the open lawn or anything
 ##    that stands before it in this list, and hangs over no more than the sidewalk beside the park.
 ##
-## **Her 28 px stay free past everything solid** (`_solids`): the playground's pieces, the middle, the benches, the trash cans and the beds. A trash can
-## and its bench are one thing to walk round. A lamp and a tree stop nobody.
+## **Her way (`ParkLayout.HER_WAY`) stays free past everything solid** (`_solids`): the playground's pieces, the middle, the benches,
+## the trash cans and the beds. A trash can and its bench are one thing to walk round. A lamp and a tree stop nobody.
 ##
 ## Each kind has a stream of numbers of its own, so a change to the trees moves no bench.
 
@@ -62,8 +62,6 @@ const _MOST_BEDS := 4
 const _BETWEEN_LAMPS := 190.0
 ## How high the lantern on its shaft is, from the top of its picture.
 const _LANTERN := 24.0
-## The way she needs past anything solid, which is the grass between a bench's foot and the park's edge too.
-const _HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
 ## How far from a bench's foot somebody walks past it, and how near it a straight walk may come before it is led round.
 const _PAST_A_BENCH := 10.0
 const _BESIDE_A_BENCH := 8.0
@@ -294,7 +292,7 @@ func is_free(ground: Rect2) -> bool:
 ## one.
 func leaves_her_way(at: Vector2, reach: float) -> bool:
 	return _solids.all(func(thing: Standing) -> bool:
-				return not thing.foot().grow(reach + _HER_WAY if reach > 0.0 else _PAST_A_BENCH).has_point(at)) \
+				return not thing.foot().grow(reach + ParkLayout.HER_WAY if reach > 0.0 else _PAST_A_BENCH).has_point(at)) \
 			and _lamps.all(func(lamp: Standing) -> bool: return not lamp.foot().grow(reach + _PAST_A_BENCH).has_point(at))
 
 ## **How much of a figure is hidden behind the trees and what stands in the middle**, from 0 to 1: the share of `figure`, how wide and how high somebody is drawn, standing
@@ -424,7 +422,7 @@ func _find_the_open_lawn() -> void:
 func _stand_the_benches(rng: RandomNumberGenerator) -> void:
 	var is_large := _lots > 1.5
 	var wanted := clampi(roundi(_lots * BENCHES_PER_BLOCK), FEWEST_BENCHES, MOST_BENCHES)
-	var inside := _layout.lawn().grow(-_HER_WAY)
+	var inside := _layout.lawn().grow(-ParkLayout.HER_WAY)
 	var by_the_playground: Array[Bench] = []
 	var by_the_place: Array[Bench] = []
 	var by_a_path: Array[Bench] = []
@@ -459,7 +457,7 @@ func _stand_the_benches(rng: RandomNumberGenerator) -> void:
 		_take(rng, by_a_path, wanted, apart)
 		# Whatever is still owed stands wherever a bench can.
 		_take(rng, anywhere, owed, BETWEEN_BENCHES)
-		_take(rng, anywhere, owed, _HER_WAY)
+		_take(rng, anywhere, owed, ParkLayout.HER_WAY)
 		if _benches.size() > most.size():
 			most.assign(_benches)
 		if most.size() >= owed:
@@ -522,7 +520,7 @@ func _is_drawn_over(ground: Rect2) -> bool:
 
 ## Whether `bench` leaves her way past the playground's pieces and what stands in the middle, and hides nothing of the middle.
 func _clears_the_rest(bench: Bench) -> bool:
-	return _solids.all(func(thing: Standing) -> bool: return not thing.foot().grow(_HER_WAY).intersects(bench.foot())) \
+	return _solids.all(func(thing: Standing) -> bool: return not thing.foot().grow(ParkLayout.HER_WAY).intersects(bench.foot())) \
 			and (_middle == null or not _middle.drawn().intersects(bench.drawn()))
 
 # --------------------------------------------------------------- the trash cans, beds and lamps ---
@@ -591,7 +589,7 @@ func _stand_a_lamp(lamp: Standing) -> void:
 func _may_be_lit(lamp: Standing) -> bool:
 	# Its shaft may cross a picture behind it, or the playground; its foot and its lantern may not.
 	var lantern := _lantern_of(lamp)
-	return _layout.lawn().grow(-_HER_WAY).encloses(lamp.foot()) and _layout.lawn().grow(_OVER_THE_SIDEWALK).encloses(lantern) \
+	return _layout.lawn().grow(-ParkLayout.HER_WAY).encloses(lamp.foot()) and _layout.lawn().grow(_OVER_THE_SIDEWALK).encloses(lantern) \
 			and _layout.is_clear(lamp.foot()) and not is_on_the_open_lawn(lamp.foot()) \
 			and not _is_drawn_over(lamp.foot()) and not _is_drawn_over(lantern) and not lantern.intersects(_layout.play_ground()) \
 			and _lamps.all(func(other: Standing) -> bool: return other.at().distance_to(lamp.at()) >= _BETWEEN_LAMPS)
@@ -608,13 +606,13 @@ func _is_behind_a_lamp(ground: Rect2) -> bool:
 ## everything solid, and no picture over another. `beside` is the bench it stands at, which it is one thing with.
 func _may_stand(thing: Standing, beside: Bench = null) -> bool:
 	var foot := thing.foot()
-	if not _layout.lawn().grow(-_HER_WAY).encloses(foot) or not _layout.is_clear(foot) or is_on_the_open_lawn(foot):
+	if not _layout.lawn().grow(-ParkLayout.HER_WAY).encloses(foot) or not _layout.is_clear(foot) or is_on_the_open_lawn(foot):
 		return false
 	var over := thing.drawn()
 	if _drawn.any(func(other: Rect2) -> bool:
 			return other.intersects(over.grow(ROOM)) and (beside == null or other != beside.drawn())):
 		return false
-	return _solids.all(func(other: Standing) -> bool: return other == beside or not other.foot().grow(_HER_WAY).intersects(foot))
+	return _solids.all(func(other: Standing) -> bool: return other == beside or not other.foot().grow(ParkLayout.HER_WAY).intersects(foot))
 
 # ---------------------------------------------------------------------------------- the trees ---
 

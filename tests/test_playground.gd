@@ -3,8 +3,6 @@ extends RefCounted
 ## them, that the floor is open where a way in leads, and where the children are. Its ground is a plain rectangle, so there is
 ## nothing to mock.
 
-const HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
-
 func run(t: TestRunner) -> void:
 	_test_a_ground_has_the_largest_set_it_has_room_for(t)
 	_test_every_piece_stands_on_the_ground(t)
@@ -36,7 +34,7 @@ func _test_she_gets_between_any_two_pieces(t: TestRunner) -> void:
 	for one in there:
 		for other in there:
 			if one != other:
-				t.check(not one.foot().grow(HER_WAY).intersects(other.foot()),
+				t.check(not one.foot().grow(ParkLayout.HER_WAY).intersects(other.foot()),
 						"she has her way between the %s and the %s" % [one.thing(), other.thing()])
 
 ## The mat lies between the slide and the swings and under neither, and a playground of swings alone has none.
@@ -57,11 +55,11 @@ func _test_the_floor_is_open_where_a_way_in_leads(t: TestRunner) -> void:
 		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			var at := there.open_at(side)
 			var up := side.x == 0
-			var walked := Rect2(Vector2(at, ground.position.y) if up else Vector2(ground.position.x, at), Vector2.ZERO).grow(HER_WAY * 0.5)
+			var walked := Rect2(Vector2(at, ground.position.y) if up else Vector2(ground.position.x, at), Vector2.ZERO).grow(ParkLayout.HER_WAY * 0.5)
 			var across := there.pieces().size() > 1 and not up
 			walked = walked.merge(Rect2(walked.position + (Vector2(ground.size.x, 0.0) if across else Vector2.ZERO), walked.size))
 			if up and side == Vector2i.DOWN:
-				walked.position.y = ground.end.y - HER_WAY * 0.5
+				walked.position.y = ground.end.y - ParkLayout.HER_WAY * 0.5
 			for piece in there.pieces():
 				t.check(not piece.foot().intersects(walked), "a way in from %s on %s leads past the %s" % [side, size, piece.thing()])
 

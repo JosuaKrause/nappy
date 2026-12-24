@@ -10,7 +10,7 @@ const STROLLER := preload("res://scenes/player/stroller.tscn")
 ## How far apart the places are that she sets out from, on the floor and round it.
 const APART := 32.0
 ## Half of the narrowest ground that is meant as a way for her: she stands in its middle.
-const HALF_A_WAY := 32.0 * 0.5
+const HALF_A_WAY := ParkLayout.HER_WAY * 0.5
 ## How many ticks she walks, and how far she has come by then at the least where nothing is before her.
 const TICKS := 28
 const GONE := 18.0
