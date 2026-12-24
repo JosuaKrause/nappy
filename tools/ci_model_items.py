@@ -185,8 +185,9 @@ def check(deleted: dict[str, str], open_items: dict[str, str], records: dict[str
         ):
             failures.append(
                 f"{path}: deleted with no sentence of the player's under `## {SECTION}`; search their words for it."
-                f" What they said goes into the item by a filing and is answered in the record; where there is nothing, a"
-                f" record this pull request adds or changes under {DECISIONS}/ says: `{name}`: the player said nothing of it"
+                " What they said goes into the item by a filing and is answered in the record; where there is"
+                f" nothing, a record this pull request adds or changes under {DECISIONS}/ says:"
+                f" `{name}`: the player said nothing of it"
             )
         for sentence in said:
             checked += 1
