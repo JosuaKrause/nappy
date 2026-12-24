@@ -71,7 +71,7 @@ def figure(family, pose, n, count, way):
     if family == "man":
         made = man.Man(pose, n / count, way)
         return made, made.hand
-    made = dog.Dog(family, pose_of(family, pose, n, count), way)
+    made = dog.Dog(family, dog.coming_at_her(family, pose, pose_of(family, pose, n, count), way, (n + 1) / (count + 1)), way)
     return made, made.collar
 
 
@@ -86,6 +86,7 @@ def main():
     parser.add_argument("--stills", action="store_true", help="the first picture and shadow of each pose alone")
     parser.add_argument("--large", type=Path, help="a folder for the same pictures eight times as large")
     parser.add_argument("--again", action="store_true", help="render what is there already too")
+    parser.add_argument("--way", action="append", help="one way of those rendered (repeatable)")
     parser.add_argument("--no-shadows", action="store_true", help="the pictures alone")
     parser.add_argument("--check-mirror", action="store_true", help="compare the mirrored western pictures instead")
     parser.add_argument("--check-pace", action="store_true", help="measure how far a standing foot slides instead")
@@ -110,6 +111,8 @@ def main():
             told = {"pictures": count, "shadows": shadows, "leash": {}}
             for way in ways:
                 held = []
+                if options.way and named(way) not in options.way:
+                    continue
                 for n in range(1 if options.stills else count):
                     path = raw / family / f"{pose}_{named(way)}_{n:02d}.png"
                     made, leash = figure(family, pose, n, count, way)
@@ -127,6 +130,8 @@ def main():
                 told["leash"][named(way)] = held
             if shadows and not options.no_shadows:
                 for way in shapes.WAYS:
+                    if options.way and way not in options.way:
+                        continue
                     for k in range(1 if options.stills else shadows):
                         path = raw / "shadows" / f"{family}_{pose}_{way}_{k:02d}.png"
                         if path.exists() and not options.again:

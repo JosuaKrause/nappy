@@ -293,7 +293,7 @@ const CHARGING_DOG_STANDS_AS := Vector2(40.0, 22.0)
 const CHARGING_DOG_WARNS_AS := Vector2(40.0, 28.0)
 
 ## **The size the dog that is sent at her has as it is put down just out of her sight**, standing on its feet. Its long shadow
-## reaches further than that, and is drawn in under it until it has run some way (`ChargingDogLook.shadow_is_drawn_in()`):
+## reaches further than that, and is drawn in under it until it has run some way (`ChargingDogLook._shadow_is_drawn_in()`):
 ## where it is put down decides when it reaches her, and day 3's lesson keeps its timing.
 const CHARGING_DOG_ARRIVES_AS := Vector2(40.0, 28.0)
 

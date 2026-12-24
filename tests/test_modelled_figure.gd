@@ -95,6 +95,8 @@ func run(t: TestRunner) -> void:
 		_test_walking_he_is_drawn_where_the_picture_belongs(t, man)
 		_test_his_shadow_is_of_the_step_drawn_and_falls_south_west(t, man)
 	_test_a_gait_has_as_many_pictures_as_it_is_handed(t)
+	_test_every_picture_of_the_dogs_and_the_man_who_walks_one_is_baked(t)
+	_test_their_feet_stay_put_as_the_camera_sees_the_ground(t)
 
 ## What he is shown in is on the page, and what the page holds of him is shown: a picture nothing draws is
 ## memory held for the life of the process.
@@ -216,6 +218,70 @@ func _test_a_gait_has_as_many_pictures_as_it_is_handed(t: TestRunner) -> void:
 	t.check(shown.size() == 32 and half_on, "32 pictures of a walk, a mirrored one 16 on (%d)" % shown.size())
 	t.check(turns == 4, "one leg passes the other twice (%d turns)" % turns)
 	t.check(steps.size() == 40, "every picture of both gaits is a step of its own (%d)" % steps.size())
+
+## The dog walker, his dog, the loose one and the one that comes at her, and the poses each has.
+func _dogs_and_their_man() -> Dictionary[ModelledFigure, Array]:
+	return {
+		ModelledFigure.dog_walker(): ["dog-walker", ModelledFigure.Pose.WALKING],
+		ModelledFigure.walked_dog(): ["walked-dog", ModelledFigure.Pose.WALKING, ModelledFigure.Pose.WALKING_BARKING],
+		ModelledFigure.loose_dog(): ["loose-dog", ModelledFigure.Pose.RUNNING, ModelledFigure.Pose.RUNNING_BARKING],
+		ModelledFigure.charging_dog(): ["charging-dog", ModelledFigure.Pose.SITTING, ModelledFigure.Pose.RISING,
+				ModelledFigure.Pose.ALERT, ModelledFigure.Pose.ALERT_BARKING, ModelledFigure.Pose.RUNNING,
+				ModelledFigure.Pose.JOGGING],
+	}
+
+## Every picture they are shown in is on the page and inside the box they are put down by, and the page holds none of
+## theirs that is never shown. What is done on the spot goes by seconds, asked a hundredth at a time.
+func _test_every_picture_of_the_dogs_and_the_man_who_walks_one_is_baked(t: TestRunner) -> void:
+	var table := AtlasTable.baked()
+	var theirs := _dogs_and_their_man()
+	for figure: ModelledFigure in theirs:
+		var word: String = theirs[figure][0]
+		var shown := {}
+		var missing := {}
+		var outside := {}
+		for pose: ModelledFigure.Pose in theirs[figure].slice(1):
+			for sector in 8:
+				for step in 1000:
+					var ground := step * (0.01 if not figure.steps_between_ticks(pose) and step < 400 else 0.1)
+					var name := figure.picture(pose, sector, ground)
+					if shown.has(name + str(sector)):
+						continue
+					shown[name + str(sector)] = name
+					if not table.has_region(StringName(name)):
+						missing[name] = true
+					elif not figure.box().grow(0.01).encloses(figure.filled(pose, sector, ground)):
+						outside[name] = true
+		var names := {}
+		for name: String in shown.values():
+			names[name] = true
+		var held := BakedRegions.on(ModelledFigure.ATLAS_GROUP).filter(func(name: StringName) -> bool:
+				return String(name).begins_with("illustrated/%s/" % word))
+		var unused := held.filter(func(name: StringName) -> bool: return not names.has(String(name)))
+		t.check(names.size() > 100 and missing.is_empty(), "every picture of the %s is baked (%s are not)" % [word, missing.keys()])
+		t.check(unused.is_empty(), "and none is held that is never shown (%s)" % [unused])
+		t.check(outside.is_empty(), "and none reaches out of the box it is put down by (%s)" % [outside.keys()])
+
+## **Whichever way they walk, a foot stays where it was put down as the camera shows the ground**: while one picture shows
+## they are drawn on one place, and a cycle covers as much less of the map up and down the screen as the camera shortens it.
+func _test_their_feet_stay_put_as_the_camera_sees_the_ground(t: TestRunner) -> void:
+	for figure: ModelledFigure in [ModelledFigure.dog_walker(), ModelledFigure.walked_dog()]:
+		var walking := ModelledFigure.Pose.WALKING
+		for sector in 8:
+			var way := EightDirection.way(sector)
+			var stands: Dictionary[String, Vector2] = {}
+			var slid := 0.0
+			for step in 140:
+				var ground := step * 0.05
+				var name := figure.picture(walking, sector, ground)
+				var at := way * ground + figure.off_his_ground(walking, sector, ground)
+				if stands.has(name):
+					slid = maxf(slid, stands[name].distance_to(at))
+				else:
+					stands[name] = at
+			t.check(slid < 0.01, "going %s nobody slides while one picture shows (%.2f px)" % [GroundShadow.WAYS[sector], slid])
+		t.check(is_equal_approx(figure.ground_a_cycle(walking, 2), figure.ground_a_cycle(walking, 0) * sin(deg_to_rad(40.0))),
+				"and going down the screen a cycle is as short as the camera shows it")
 
 func _test_a_still_pose_is_one_picture_whatever_ground_he_covered(t: TestRunner, man: Man) -> void:
 	var steps := {}

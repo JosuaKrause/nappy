@@ -17,7 +17,7 @@ const SECOND_BARK := 0.35
 const STANDS_AFTER := 0.15
 
 ## How far its long shadow is drawn in under it as it is put down, and over how much ground it comes out, in px
-## (`shadow_is_drawn_in()`).
+## (`_shadow_is_drawn_in()`).
 const DRAWN_IN := 10.0
 const COMES_OUT_OVER := 24.0
 
@@ -34,7 +34,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 	var into := _into(pose)
 	var sector := _faces(pose)
 	select_view(event.facing_now())
-	_cast_modelled(canvas, _dog, _shadows(pose), sector, into, shadow_is_drawn_in())
+	_cast_modelled(canvas, _dog, _shadows(pose), sector, into, _shadow_is_drawn_in())
 	_draw_modelled(canvas, _dog, pose, sector, into)
 
 ## The sector it is drawn facing in `pose`: the way it faces, and while it stands up on its way there from the way it sat.
@@ -50,7 +50,7 @@ func _faces(pose: ModelledFigure.Pose) -> int:
 ## **How far from its place its long shadow is laid**, toward the light, up and to the right of it: `DRAWN_IN` for a dog
 ## put down just out of her sight, less and less as it runs, and nothing for one that waits where the day put it. So
 ## no tip of a shadow stands in her view in the frame it is made (`EventPictures.CHARGING_DOG_ARRIVES_AS`).
-func shadow_is_drawn_in() -> Vector2:
+func _shadow_is_drawn_in() -> Vector2:
 	if event.row().waits_for_her():
 		return Vector2.ZERO
 	return Vector2(1.0, -1.0) * DRAWN_IN * maxf(1.0 - event.path_travelled() / COMES_OUT_OVER, 0.0)
@@ -68,7 +68,7 @@ func _modelled_box(_trail: float) -> Rect2:
 func _long_shadow_box(_trail: float) -> Rect2:
 	var pose := _pose()
 	var its := _dog.shadow_filled(_shadows(pose), _faces(pose), _into(pose))
-	its.position += shadow_is_drawn_in()
+	its.position += _shadow_is_drawn_in()
 	return its
 
 ## The pose whose shadow it casts in `pose`: a bark has none of its own.
@@ -78,7 +78,8 @@ func _shadows(pose: ModelledFigure.Pose) -> ModelledFigure.Pose:
 ## What it does now. Asked in every frame it is in view, which is what keeps when it sat and when it ran.
 func _pose() -> ModelledFigure.Pose:
 	var now := event.clock()
-	if event.gait_is_moving():
+	if event.gait_is_moving() or (_ran_at == -INF and not event.row().waits_for_her()):
+		# One that is sent at her is running in the frame it is put down, before its first step.
 		_ran_at = now
 	if event.is_waiting():
 		_sat_at = now

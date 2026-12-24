@@ -37,8 +37,8 @@ BREEDS = {
     "charging": {
         "withers": 17.6, "long": 14.0, "chest": 4.4, "deep": 0.5, "waist": 3.0, "loin": 3.1, "wide": 0.94, "bone": 1.12,
         "hips": 2.2, "stand": 2.8, "neck": 4.9, "nape": 3.1, "skull": 3.35, "muzzle": 4.1, "snout": 2.0, "ears": "prick",
-        "tail": (7.4, 0.95, 0.8, 0.45), "coat": "39343c", "back": "2a262e", "under": "4a3a36", "socks": "96582f", "sock_at": 0.45,
-        "face": "39343c", "blaze": None, "mask": "a8622f", "ear": "221f26", "tail_tip": None, "collar": None,
+        "tail": (7.4, 0.95, 0.8, 0.45), "coat": "39343c", "back": "2a262e", "under": "4a3a36", "socks": "bd7840", "sock_at": 0.45,
+        "face": "49434e", "blaze": None, "mask": "cb8a48", "ear": "221f26", "tail_tip": None, "collar": None,
         "neck_up": 40.0, "head_down": 6.0, "tail_up": -8.0, "tail_curl": -4.0,
     },
 }  # fmt: skip
@@ -236,6 +236,29 @@ def still(breed, name, at=0.0):
     return pose
 
 
+# How much of what `coming_at_her()` does each way takes.
+TOWARD_HER = {"south": 1.0, "south-east": 0.5, "south-west": 0.5}
+
+
+def coming_at_her(breed, name, pose, way, at):
+    """The same pose as it is shown coming down the screen. Seen from above and in front a low head hides the chest and the legs,
+    and what is left is a dark oval: so the head is held up, the ears stand apart, and the forelegs are set wide and ahead.
+    Standing up, it comes to that by `at` of the way."""
+    much = TOWARD_HER.get(way, 0.0) * (ease(at) if name == "rises" else 1.0)
+    if breed != "charging" or not much or name == "sits":
+        return pose
+    high, warns = BREEDS[breed]["withers"], name.startswith(("alert", "rises"))
+    up = {"alert": 42.0, "rises": 42.0, "gallop": 26.0}.get(name.partition("_")[0], 12.0)
+    pose["neck"], pose["head"] = pose["neck"] + up * much, pose["head"] + 6.0 * much
+    pose["ears"], pose["flare"] = mix(pose["ears"], -4.0, much), 0.6 * much
+    pose["apart"] = mix(1.0, 1.6 if warns else 1.5 / pose["narrow"], much)
+    if warns:
+        for leg in ("fl", "fr"):
+            x, z, slant = pose["paws"][leg]
+            pose["paws"][leg] = (x + 0.12 * high * much, z, slant)
+    return pose
+
+
 def between(one, other, share):
     if isinstance(one, dict):
         return {key: between(one[key], other[key], share) for key in one}
@@ -340,7 +363,7 @@ class Dog:
             told = pose["paws"][leg]
             x, z, slant = told[:3]
             aside = told[3] if len(told) > 3 else 0.0
-            foot_wide = b["stand"] * pose["narrow"] * (pose.get("spread", 1.0) if not is_front else 1.0)
+            foot_wide = b["stand"] * pose["narrow"] * pose.get("apart" if is_front else "spread", 1.0)
             end = v(x, side * foot_wide + aside, z)
             if abs(pose["bend"]) > 10.0:  # it comes round; in a gait a paw keeps to its spot whatever the back does
                 end = self._bent(end)
@@ -491,10 +514,13 @@ class Dog:
                 ear.add(knee, 0.36 * skull, knee + down * 0.7 * long * skull, 0.4 * skull, b["ear"])
                 ear.add(knee + down * 0.7 * long * skull, 0.4 * skull, knee + down * long * skull, 0.24 * skull, b["ear"])
             else:
-                stands = up * math.cos(laid) - fore * math.sin(laid) + left * side * (0.3 + 0.2 * math.sin(max(laid, 0.0)))
+                stands = up * math.cos(laid) - fore * math.sin(laid) + left * side * (0.3 + self.pose.get("flare", 0.0) + 0.2 * math.sin(max(laid, 0.0)))
                 stands /= np.linalg.norm(stands)
                 long = (1.05 if b["ears"] == "prick" else 0.7) * skull
                 ear.add(root - stands * 0.1 * skull, 0.4 * skull, root + stands * long, 0.13 * skull if b["ears"] == "prick" else 0.26 * skull, b["ear"])
+                if self.pose.get("flare"):  # turned to her, their insides show
+                    inside = fore * 0.3 * skull
+                    ear.add(root + inside + stands * 0.2 * skull, 0.24 * skull, root + inside + stands * 0.8 * long, 0.1 * skull, "a8776a")
                 if b["ears"] == "semi":  # the tip folds over
                     tip = root + stands * long
                     fold = tip + (fore * 0.55 * math.cos(laid) - up * 0.35 + left * side * 0.25) * 0.8 * skull
