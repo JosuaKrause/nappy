@@ -174,6 +174,8 @@ def _figure(name: str, holds: str, folder: str) -> Family:
 
 
 WHEELS = _record("busy-koala-wheels-with-spokes-2026-12-14", "wheels.py")
+# Every modelled vehicle at 1.9 times the size it was made at, its real size beside people.
+CROWD_CARS = _record("art-real-size-moving-vehicles-2026-12-15", "render.py")
 # The wheels' first step is installed under the plain name.
 FIRST_WHEELS = (r"_wheels_0\.png$", "_wheels.png")
 
@@ -649,22 +651,19 @@ FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-car",
         "the crowd's car in body, trim and wheels, and its long shadows",
+        (Blender(CROWD_CARS, ("--vehicle", "car", *_out("car"))),),
         (
-            Blender(WHEELS, ("--car", "car", *_out("car"))),
-            Blender(_record("busy-koala-wheels-in-the-game-2026-12-14", "car_shadows.py"), _out("car-shadows")),
+            Take("car/car_*.png", "crowd-car", (FIRST_WHEELS,)),
+            Take("car/shadow/car_*.png", "long-shadows"),
         ),
-        (
-            Take("car/muted/car_*.png", "svg-transfer/crowd", (FIRST_WHEELS,)),
-            Take("car-shadows/car_*.png", "long-shadows"),
-        ),
-        ("svg-transfer/crowd/car_*.png", "long-shadows/car_*.png"),
-        (Entry("car-shadows/shadows.json", "car", "car"),),
+        ("crowd-car/*.png", "long-shadows/car_*.png"),
+        (Entry("car/report.json", "shadow", "car"),),
     ),
     Family(
         "crowd-taxi",
         "the taxi among the crowd's cars (its wheels and shadows are the crowd car's)",
-        (Blender(_record("busy-koala-blender-taxi-2026-12-14", "taxi.py"), (*_out("taxi"), "--kind", "plain")),),
-        (Take("taxi/taxi_*_body.png", "crowd-taxi"), Take("taxi/plain/taxi_*_trim.png", "crowd-taxi")),
+        (Blender(CROWD_CARS, ("--vehicle", "taxi", *_out("taxi"))),),
+        (Take("taxi/taxi_*_body.png", "crowd-taxi"), Take("taxi/taxi_*_trim.png", "crowd-taxi")),
         ("crowd-taxi/*.png",),
     ),
     Family(

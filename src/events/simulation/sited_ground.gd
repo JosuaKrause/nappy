@@ -18,6 +18,9 @@ var _ground: RowGround
 var _fronts: Dictionary
 ## A row -> the set of tiles it may stand on, asked of the ground once a row.
 var _tiles := {}
+## A row -> the set of its second choice (`short_of_road()`), and tile -> whether an engine comes near it.
+var _short_of_road := {}
+var _engine_near := {}
 ## Tile -> whether a mast may stand there, each tile asked of `MastSites` once.
 var _mast_may_stand := {}
 ## Where a region door could ever stand, for `_a_mast_may_stand()`; empty until first asked.
@@ -47,6 +50,21 @@ func tiles_of(def: EventDef) -> Dictionary:
 	var kept: Dictionary = _tiles[def]
 	return kept
 
+## **The row's second choice** (a set, as `tiles_of()`): the fronts refused a row that burns its front only because its
+## engine has too little road to their kerb (`RowGround.fronts_short_of_road()`), a pedestrian street's among them. Her
+## walk lays the fire on one where no other is as near on her way (`WalkSiting.lay_ahead()`), so a way along a
+## pedestrian street still has its fire *(PLAYTEST-117, statement 1: "on your way *guaranteed*")*. Empty for any other
+## row. The fire lit at dusk, which stands off her way, and day 8's burnt building ask `tiles_of()`'s ground alone.
+func short_of_road(def: EventDef) -> Dictionary:
+	if not _short_of_road.has(def):
+		var found := {}
+		if def.burns_its_front():
+			for tile in _ground.fronts_short_of_road(def):
+				found[tile] = true
+		_short_of_road[def] = found
+	var kept: Dictionary = _short_of_road[def]
+	return kept
+
 ## **Whether `def` may stand on `tile`**: in `tiles_of(def)` and, for a mast, a tile a mast site
 ## may be (`MastSites.is_eligible()`: off the home street, its field off a calm interior and off
 ## every place a region door could stand), the refusal day 11's mast near the mark is under, so a
@@ -54,9 +72,13 @@ func tiles_of(def: EventDef) -> Dictionary:
 ## brings, never of the whole ground: over every sidewalk and square in the city it is seconds of
 ## work on the frame she reads day 11's mark. Each tile's answer is kept, and the door points it
 ## measures against are worked out once (`MastSites.possible_door_points()`).
+##
+## **And a fire on a front its engine can only come near** (`short_of_road()`), where a road ends in reach of it
+## (`RoadsToAFront.stops_for()`: near enough that the engine's field, the cost of standing by the fire, still covers
+## the fire's front). A front further than that from every road's end is refused, so the fire stands nearer to one.
 func takes(def: EventDef, tile: Vector2i) -> bool:
 	if not tiles_of(def).has(tile):
-		return false
+		return short_of_road(def).has(tile) and _an_engine_comes_near(def, tile)
 	return not def.is_a_mast() or _a_mast_may_stand(tile)
 
 ## Does at a day's start the scan the first ask for `def` would do mid-walk: the scan for ground
@@ -65,6 +87,14 @@ func takes(def: EventDef, tile: Vector2i) -> bool:
 ## Nothing here rolls, so the day is the same day whether or not this ran.
 func prepare(def: EventDef) -> void:
 	tiles_of(def)
+	short_of_road(def)
+
+func _an_engine_comes_near(def: EventDef, tile: Vector2i) -> bool:
+	if not _engine_near.has(tile):
+		var engine := _rows.by_id(def.calls_in())
+		_engine_near[tile] = engine != null and not _ground.roads().stops_for(_map.tile_to_world(tile),
+				engine.ground_shape().reach(), engine.heard_within()).is_empty()
+	return _engine_near[tile]
 
 func _a_mast_may_stand(tile: Vector2i) -> bool:
 	if not _mast_may_stand.has(tile):

@@ -115,7 +115,7 @@ func _step_out_in_front_of_a_car(t: TestRunner, over: Vector2, far_curb: Vector2
 	print("CLIP steps out %d, %.0f px in front of a car at %.0f px/s, %.0f px over the road from her" % [Engine.get_frames_drawn(),
 			(_her.global_position - passes.position).dot(passes.heading()), passes.speed(), (passes.position - _her.global_position).dot(over)])
 	var keys := "move_right" if over.x > 0.5 else "move_left" if over.x < -0.5 else "move_down" if over.y > 0.0 else "move_up"
-	var touch := VehicleTouch.new(passes.shape())
+	var touch := VehicleTouch.new(TheCar.footprint())
 	var stood_after := -1
 	Input.action_press(keys)
 	for tick in 240:

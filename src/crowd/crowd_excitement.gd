@@ -291,18 +291,9 @@ func will_be_lethal(player_position: Vector2) -> bool:
 		return false
 	var vel := agent.velocity()
 	var forward := agent.heading()
-	var side := Vector2(-forward.y, forward.x)
-	var offset := player_position - agent.global_position
-	if absf(offset.dot(side)) > Tuning.CAR_STRIKE_HALF_WIDTH:
-		return false
-	# The box is the car's front half, 26px long, and a fast car covers more than that between two
-	# samples, so the question is answered on the line rather than by stepping: the car closes on
-	# her at `closing` px/s along its heading, and she is struck when the distance ahead of its
-	# centre falls into [0, CAR_STRIKE_HALF_LENGTH] within the horizon.
-	var ahead := offset.dot(forward)
-	if ahead < 0.0:
-		return false
-	var closing := vel.dot(forward)
-	if closing <= 0.0:
-		return ahead <= Tuning.CAR_STRIKE_HALF_LENGTH
-	return (ahead - Tuning.CAR_STRIKE_HALF_LENGTH) / closing <= Tuning.EXPECTED_IMPACT_HORIZON
+	# A fast car covers more than its front half between two samples, so the question is answered on
+	# the line rather than by stepping: slid along its heading, the box covers her from its nose
+	# backwards, so she is struck when the way to its nose is driven within the horizon.
+	var drives := maxf(0.0, vel.dot(forward)) * Tuning.EXPECTED_IMPACT_HORIZON
+	return VehicleFootprint.of(VehicleFootprint.CROWD_CAR).front_comes_over(agent.global_position, forward,
+			player_position, drives)

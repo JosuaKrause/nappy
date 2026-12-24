@@ -602,10 +602,13 @@ check (`MoveProposal`).
 
 ### A car is lethal
 
-Stepping into the carriageway in front of a moving car ends the day (`car_strike`). The strike volume is a **box** — 26px along the car, 14px either side of its
-axis — from the car's centre forward, so it is the front half of the car and its sides; behind a
-car that drives away from her she is safe. A box rather than a radius, because a car is two tiles
-long and one wide and a radius that covered its length would kill people standing beside it. It
+Stepping into the carriageway in front of a moving car ends the day (`car_strike`). A crowd car and a taxi
+stand on 88.5px of ground by 46.4 (`VehicleFootprint`, the one table of the vehicles' sizes); the camera shortens
+ground running up the screen, so one is seen 88.5px long and 29.8 wide heading across it and 56.9 by 46.4 heading up
+it. The strike volume is a **box**, the front half of that ground: from the car's centre forward to its nose, 44px
+heading across the screen and 28 heading up it, and as wide as the car, 15px either side of its axis and 23. Behind a
+car that drives away from her she is safe. A box rather than a radius, because a car is twice as
+long as it is wide and a radius that covered its length would kill people standing beside it. It
 only counts while she is standing on a road tile, and a car below `20 px/s` cannot run anybody
 over, so a car halted at a zebra is scenery.
 
@@ -621,9 +624,9 @@ A car is not an event: it has no telegraph, it is not in the catalogue, and
 2. **The horn.** A car sounds it at anybody standing in or beside its way, `2.2 s` of its own travel
    before its strike reaches her on a road of 96px and `2.9 s` on one of 128px. Its way is the way it will drive: straight on, or,
    committed to a turn or a turn round, up to the turn, round it and down the lane it lands in. Its horn
-   sounds where the horn's band in front of the car, 28px either side of its line, covers her somewhere on
-   that way, so she hears it before she steps into its path, and its strike reaches her where the strike's
-   box, 14px either side, does (`CarStrategy._way_to()`). The time comes from the width of the road she stands
+   sounds where the horn's band in front of the car, twice as wide as the car (30px either side of its line heading
+   across the screen, 46 heading up it), covers her somewhere on that way, so she hears it before she steps into its
+   path, and its strike reaches her where the strike's box, as wide as the car, does (`CarStrategy._way_to()`). The time comes from the width of the road she stands
    on (`Tuning.car_horn_time()`; in a junction box the wider of its two), since it must exceed the
    time to walk the whole width of the carriageway with the doubled margin every hard fail is owed:
 
@@ -678,13 +681,13 @@ above is the dark spine's check too. That night's roads are harder
 on purpose; see docs/CITY.md, "Traffic signals".
 
 Belt and braces: a car in its lane has a strike box geometrically incapable of reaching over the
-kerb. A car sits half a tile off the middle of the carriageway, so its far edge is `16 + 14 = 30 px`
-out and the kerb is at `32`. `tests/crowd_rig.gd` asserts it, because a box that reached the
+kerb. A car drives down the middle of its half of the road, 32px from the kerb on a street running up the screen and
+24 on one running across, so its side is 8.8px inside the kerb on the one and 9.1 on the other. `tests/crowd_rig.gd`
+asserts it, because a box that reached the
 pavement would kill people who never stepped off it and would look exactly like a fair death.
 
-**The one manoeuvre that puts a car's body over a kerb is an about-face in a street**, and it cannot
-kill anybody standing there: a strike only counts while she is on a road tile, which is the same
-kerb read from her side. See "How a car turns".
+**No manoeuvre puts a car's body over a kerb**, an about-face in a street included, and a strike only counts while she is
+on a road tile, which is the same kerb read from her side. See "How a car turns".
 
 ### The zebra is a negotiation
 
@@ -708,7 +711,8 @@ zebra exists to offer.
 **A car gives way *at a place*.** Braking toward **zero speed** from wherever it noticed leaves a
 car stopped wherever the curve ran out — with four times the room it needs, most of a block short —
 and says nothing about not stopping on the paint. Both halves of that are the same missing thing:
-somewhere to stop.
+somewhere to stop. A crowd car's nose stands 8px short of its line (`Tuning.CAR_STOP_LINE_SPARE`), just behind the
+painted stop line; an event's car, not yet at its real size, stands 34 short (`Tuning.CAR_STOP_LINE_SETBACK`).
 
 The rules, and they are separable:
 
@@ -736,8 +740,16 @@ The rules, and they are separable:
   steps out. A car too fast to hold at the line drives on at its pace.
 - **Where a light decides, standing at the curb is no wish to cross**, at the side street's crosswalk of that corner as well
   as the main road's: her light tells her when. Walking to the road and being on it are.
-- **Where her stroller, turned to the road, would be in a car's way, that lane waits for as long as she stands there**, at the
-  very edge of the curb, over the main road from her green on. She looks like somebody about to cross.
+- **Where her stroller, turned to the road, is out over the curb of a crosswalk in a car's way, that lane waits for as long as she
+  stands there**, over the main road from her green on. She looks like somebody about to cross.
+- **A crowd car goes by somebody who stands along the very edge of the curb, the stroller along it, and touches her nowhere**
+  (`LaneBerth`). On its
+  lane's line its side is under 10px from the curb, so it keeps over toward the middle inside its own lane, by up to 7.6px on a
+  street running up the screen and 8.1 on one running across, only while it drives, and goes past at its crawl. It does so
+  anywhere along the curb, for her and for no walker of the crowd. **Away from a crosswalk it does not wait for a stroller held
+  out over the road**: as far over as its lane lets it be, it passes over the stroller's front by about 2px on a street running up
+  and 3 on one running across. An event's car does not: it waits for her within about a px of
+  the edge for as long as she stands.
 - **The approach is shaped by `CAR_ZEBRA_APPROACH_BRAKE`, not by `CAR_BRAKE`.** The gentle rate
   is what makes the easing begin as the crossing comes into sight; `CAR_BRAKE` stays in reserve
   for the emergency. Shaping it with the hard brake makes the onset of braking and the commit
@@ -771,8 +783,9 @@ stay continuous through the step.
 parameter, and where the arc may lie fixes it: it begins and ends inside the junction it is taken
 at. The near-side arm takes the tightest circle the streets have, the distance of the nearer of the two
 directions' lanes from its own kerb (`StreetLattice.tightest_turn()`): 32px, a street running up's. The
-far-side arm is a circle of 54px of ground there, and an about-face is half the ground between the two
-lanes with no choice in it at all. `Tuning.CAR_TURN_SPEED` (60px/s of ground) is the speed the arc is
+far-side arm is a circle of 51.75px of ground there for a crowd car and of 70 for an event's, whose corners are laid for a
+shorter vehicle (`VehicleFootprint.EVENTS_VEHICLE_TURNING`). An about-face in a junction is half the ground between the two
+lanes, and one in the street the circle that keeps the whole car between the two curbs. `Tuning.CAR_TURN_SPEED` (60px/s of ground) is the speed the arc is
 taken at — 0.84s in the tightest quarter turn, where the 130px/s cruise would be through it in 0.39s —
 and the approach eases toward it from the moment the car knows it is turning.
 
@@ -782,11 +795,13 @@ from it, the tail swings over the pavement of the street it is still leaving, so
 begin until the tail is past the kerb — a body's half length into the junction. Its nose swings out
 the same way as it straightens, so the same arm is done turning half a body short of the far kerb.
 
-**Nothing is committed to before it has been checked.** The car's whole body (52×28px, not just its front-half strike box) swept along the curve is the
+**Nothing is committed to before it has been checked.** The car's whole ground (`VehicleFootprint`, not just its front-half strike box) swept along the curve is the
 footprint, and it is validated against the pavement, closures, seals, walls, precinct paving and the
 edge of the map; the lane the car lands in must have a car's length free, and that place is *held*
 for every frame of the manoeuvre so nothing else turns or recycles into it; and there must be road
-past the end of the arc for the car to leave by. A turn that fails any of those is not taken, and
+past the end of the arc for the car to leave by. Where the street a car leaves ends at the junction, as at the city's
+edge, its nose would come 3px over the sidewalk ahead as it swings round into the far lane, so there it ends its turn a few px
+nearer the middle of the road it joins (`CarStrategy._try_an_arm()`), and a half turn there begins that much sooner. A turn that fails any of those is not taken, and
 the separation pass is never asked to repair one — `Crowd.space_out_the_traffic()` refuses to slide
 a car that is on an arc.
 
@@ -800,9 +815,8 @@ deadlocks. Nor is anybody until the turning car has its junction: the landing is
 crossing car that stopped in the box behind it would be what the turning car is waiting for.
 
 **A half turn keeps more of the lane free than a quarter turn.** The gap leaves the nose of the car behind a landing
-`Tuning.CAR_GAP_MIN` less its half length from it, 40px. A half turn's body sweeps back past its landing further than
-that on a street running across, about 49px of the strike box, because the camera shortens the ground up the screen
-(on a street running up it is about 34, and the gap is enough), so the lane keeps the difference free as well
+the least gap of a queue less half its length from it: 58px on a street running across and 42 on one running up. A half
+turn's body sweeps back past its landing further than that, about 75px and 45 in a junction and 76 and 63 in the street, so the lane keeps the difference free as well
 (`CarTurn.room_behind_landing()`), for the follower's headway and for the landing the car books. The booking asks the
 whole stretch (`CarStrategy._has_room_to_land()`): the gap at the landing, which a car ahead of it too near refuses, and
 the gap at the landing less that room, which a car behind it refuses.
@@ -824,11 +838,19 @@ stops with precisely the arc's own length in front of it finds its own turn refu
 
 Three places a turn can happen, in order of preference: the arm the car picked, the other arm, an
 about-face in the middle of the junction box, and — only when a barrier leaves it no junction to
-reach — an about-face in the street. **That last one is the one manoeuvre whose swept body crosses a
-kerb**, and it is a fact about the city rather than a concession: a half turn between the two lanes
-of one road is as wide as they are apart, and a car's corners then reach past both kerbs. The
-alternative manoeuvre is a three-point turn, and the traffic has no reverse gear. Every hard blocker
-is still refused, so a car turning round in a dead end never touches what it stopped for.
+reach — an about-face in the street. **No turn takes any part of a car over a kerb, that one included**: on the circle from
+lane to lane its corners would come up to 6.8px past both kerbs of a street running up the screen, so there it steers over
+gently first, turns on the widest circle round the middle of the road that keeps it between them, and straightens out
+as gently into the other lane. That takes 63px of road before its middle on a street running up and 76 on one across, and it is
+what the car leaves itself when it stops. A junction whose other arms are shut is turned round in the same way. Every hard blocker is
+refused too, so a car turning round in a dead end never touches what it stopped for. **And no car is put down, in the morning or
+as it comes in, where a road shut close before it leaves it no such room** (`CarStrategy.can_go_on_from_here()`), while there is another place.
+
+**It never turns round into her.** The turn brings a car's corners to the very kerb, and somebody who stands at the edge
+reaches out over it with her stroller. So a car does not begin one while she stands where it would come within 3px of her
+however she turns her stroller, about 25px behind the kerb, or walks there (`CarStrategy._would_turn_into_her()`): it stands
+short of it for as long as she does, with its queue behind it. And one already on its arc stands before she and it meet, and
+does not set off again while she touches it.
 
 **And a car that finds no arc this frame waits, because most of the reasons an arc is refused go
 away on their own.** The lane a half turn lands in is the other side of the car's own carriageway
@@ -872,7 +894,8 @@ costs none — assume somebody may be coming the other way in any lane.
 ### Traffic queues
 
 A car keeps `CAR_HEADWAY_TIME` seconds of clear road in front of it and never closes to less
-than `CAR_GAP_MIN`, which is a car's own length plus a nose. The two wants compose by taking
+than its own length and 14px more, middle to middle (`VehicleFootprint.least_gap()`): 102.5px on a street running across
+the screen and 71 on one running up it. The two wants compose by taking
 the lower, so a queue at a zebra is the front car stopping and everybody behind it honouring
 the headway rather than a special case for queues.
 
@@ -1255,7 +1278,7 @@ queue that leaves it no room past the box (docs/CITY.md, "Junctions"). A junctio
 recycle refuse a car a spot inside one, because a car cannot turn round against a barrier and one
 stopped nose-on holds the queue behind it. A car a seal goes up around while it is already standing
 there stands exactly where it caught it — no step, no steering, no turn — until it is recycled out,
-at the first frame it is further from the camera than `OUT_OF_SIGHT`: the field's own edge is off
+at the first frame it is further from the camera than `OUT_OF_SIGHT` and half its length: the field's own edge is off
 camera by hundreds of pixels, and this is one of the two recycles that have to check, the
 third below being the other. **A car can be caught
 one scale below a pocket** — on a stub of carriageway too short to turn round in, between a

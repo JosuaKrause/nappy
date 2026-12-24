@@ -357,6 +357,8 @@ src/
 	                      so a look-ahead asks one lookup before it asks its kind about each tile
 	car_turn.gd           the arc a car follows out of one lane and into another
 	car_strike.gd         the box in front of a driving car that kills, from its centre forward
+	lane_berth.gd         how far over toward the middle of its road a car keeps, inside its lane, for her
+	                      at the curb (`LaneBerth`): it steers there and back only while it drives
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room
 	car_entry_hold.gd     whether new cars are held: a held car is parked, not re-entered
 	held_ground.gd        the ground one hold covers: an area and what is within a drive of it by road
@@ -1037,6 +1039,8 @@ src/
   unshortened_ground.gd   the ground before it is shortened up the screen by one share, where a car's turn is a circle and her walk is as fast every way
   her_ground.gd           the ground she stands on, her stroller's with it, and how soon it could be somewhere
   vehicle_touch.gd        how soon she could be where a vehicle goes past her, and when it is past
+  vehicle_footprint.gd    the one table of the vehicles' sizes, long, wide and high on the ground, and how the screen
+                          shows them at every heading: strike, caret, horn, queue gap, stop line, room past a junction
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
   tile_grid.gd            where every tile of a map lies in px: two TileAxis, the columns along x and the rows along y; a place's tile, a tile's start, middle and size, a rect of tiles
   tile_axis.gd            one axis of the grid: a repeating pattern of integer tile sizes, the tile a place lies in and where each starts
@@ -1912,6 +1916,11 @@ kills a process whose log passes 50 MB.
   table of places beside and in front of her, straight on and committed to turns, one suite a road width
   (`way_table_rig.gd`); they and `test_tuning_fairness.gd` let their cars go on `pull_off_rig.gd` (helpers the
   runner does not load).
+- `test_vehicle_footprint.gd` — a vehicle's ground: one rectangle on the ground, asked point by point at every heading, and held to
+  the pictures' length and width
+- `test_car_before_a_shut_road.gd` — no car stands for good before a road shut close past a junction, or comes over a curb turning round there
+- `test_lane_berth.gd` — how a car steers over in its lane for somebody at the curb, and back
+- `test_car_past_the_curb.gd` — every car goes on past somebody who stands still at the curb of a crosswalk and touches her nowhere
 - `test_vehicle_touch.gd` — how soon she could be where a vehicle goes past her, held against her walking there
 - `test_way_past_her.gd` — how fast a vehicle may go past her on its way, where it holds, and when it may set off
 - `test_car_strike.gd` — the strike box in front of a car, and its straight way worked out against the box asked

@@ -60,7 +60,7 @@ func _turn_facing(sector: int) -> CarTurn:
 	var turning := 1.0 if sector in [1, 3] else -1.0
 	var lane := CrowdLanes.road_lane(Lattices.across(), direction)
 	var turn := CarTurn.into_an_arm(Lattices.game(), false, direction, 0, CrowdLanes.lane_centre(Lattices.across(), 0, lane), 0,
-			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO)
+			Lattices.up().road_lanes()[0], turning, Vector2i.ZERO, TheCar.footprint())
 	turn.travel_on(turn.length() * atan(1.0 / Tuning.PICTURES_UP_THE_SCREEN) / (PI * 0.5))
 	return turn
 

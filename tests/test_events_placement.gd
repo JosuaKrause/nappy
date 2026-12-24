@@ -545,15 +545,30 @@ func _test_a_placement_asks_the_ground_it_is_handed(t: TestRunner) -> void:
 			locations, bare)
 	t.check(none == null and bare.size() == 1 and bare[0].contains("does not take"),
 			"and the tile is refused when the ground handed in offers none (%s)" % [bare])
+	var second_choice := _BareGround.new()
+	second_choice.short_of_road = [offered] as Array[Vector2i]
+	var unmade: Array[String] = []
+	var fire := EventScheduler.recipe_placement(Shipped.rows().by_id("burning_building"), Tuning.RUN_TAUGHT_DAY, map,
+			GamePlanBuilder.over(map), map.tile_to_world(offered), 1, [], null, second_choice, no_doors, calm, [],
+			locations, unmade)
+	t.check(fire != null, "but a front her walk may lay a fire on as its second choice is one a scene may name (%s)"
+			% [unmade])
 
 ## A ground that offers no tile to any row.
 class _BareGround extends RowGround:
+	## The fronts it holds as a fire's second choice.
+	var short_of_road: Array[Vector2i] = []
+
 	func _init() -> void:
 		super(null, null, true, RowGround.Weights.new(), Callable())
 
 	## Overrides RowGround.offers_for_role_at.
 	func offers_for_role_at(_def: EventDef, _role: GameEnums.BlockerRole, _tile: Vector2i) -> bool:
 		return false
+
+	## Overrides RowGround.fronts_short_of_road.
+	func fronts_short_of_road(_def: EventDef) -> Array[Vector2i]:
+		return short_of_road
 
 ## A ground that offers one tile, once, to every row.
 class _OneTileGround extends RowGround:

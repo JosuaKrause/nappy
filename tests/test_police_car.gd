@@ -393,7 +393,7 @@ func _test_off_the_carriageway_it_stops_for_her_pram(t: TestRunner) -> void:
 	t.check(car.global_position.distance_to(stood_at) > 30.0,
 			"and it drives on once she is out of its way")
 	car.free()
-	var in_the_road := lane + outward * (Tuning.CAR_STRIKE_HALF_WIDTH - 4.0)
+	var in_the_road := lane + outward * (TheCar.half_width(Vector2.RIGHT) - 4.0)
 	t.check(map.tile_at(map.world_to_tile(in_the_road)) == GameEnums.TileType.ROAD,
 			"the step is on the carriageway")
 	player.global_position = in_the_road
