@@ -18,6 +18,7 @@ Steps 5 to 8 of the entry's rule as far as the record minty-ibis-mossy-ibis left
 - Two spoilers of one park could stand on neighboring tiles, where the park's things leave two cells only the tiles at their common border. Each cell keeps 64 px from what stands already.
 - A spoiler took the least hidden tile of its cell before a free one beside the cell, and one leaf blower of 973 things stood 37% behind a tree. In sight beside the cell comes first now.
 - The parks' people gave up after 24 tries for a place beside a path, and the first pair without one ended the search: a park of four blocks stood 15 people for 20. With 60 tries the large parks of twenty cities have 93 people standing, for 82 before this change.
+- In one small park of 121 the squirrels kept the ground of every bench, so nobody could sit. The group stands elsewhere on the lawn where its first place does that.
 - On day 12 a walk that ended right behind a bench went through it. It is led round now.
 
 **Measured.**
