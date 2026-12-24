@@ -10,7 +10,8 @@
 
 **Choices of the builder, open to overturn:**
 
-- **What says lobby is on the floor**: gray stone in the escape's courses and a dark green runner with two light stripes from the street door to the basement's passage, in the light of the lamps. Rejected: bare stone, which read as a stone wall in the door, a mat alone, which left most of it so, and a red runner, which merged with her red shirt.
+- **What says lobby is on the floor**: square tiles of gray stone and a dark green runner in the light of the lamps, with quiet bands across it at even steps and a fringe that ends before the sill, tiles between. Rejected: bare stone in the escape's courses, which read as a stone wall in the door; a mat alone, which left most of it so; a red runner, which merged with her red shirt; and a runner striped along its length, which read as a curtain hanging in the door.
+- **The seal shows on the open door too**: the halves of the cut strips hang from the frame, and the notice has come off its leaf along one side. On the pictures before, the turned leaves showed the paper by its edge, a column of pixels.
 - **No plant and nothing else at the sides**: between the open leaves there is room for the stroller and little more.
 - **Two round lamps beside the basement's passage** in the model. The escape never shows that wall; they light the floor.
 - **With the power out the stone, the plaster and the runner have colors of their own**, since the pipeline tints a room without a lamp blue and turned the gray floor blue.

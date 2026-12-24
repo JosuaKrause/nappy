@@ -31,6 +31,7 @@ sys.path[1:1] = [
 import houses  # noqa: E402
 from drawing import S, blend, up  # noqa: E402
 from fronts import FLOOR  # noqa: E402
+from kit import disc, slab  # noqa: E402
 
 COLUMN, COLUMNS = 32.0, 15
 LONG, DEEP, HIGH = COLUMN * COLUMNS, 64.0 / S, FLOOR - 4.0
@@ -322,3 +323,25 @@ class HomeDoor(houses.HomeDoor):
         scene.box((-16.0, self.DEEP - 1.0, 0.0), (16.0, self.INSIDE, self.LEVEL), self.lobby.joint)
         self.lobby.within = range(self.lobby.within.start, scene.now + 1)
 
+    def leaves(self):
+        """The leaves, and on a sealed door that stands open what is left of the raid's seal: seen from the street the turned
+        leaves show hardly more than their edges, so the paper on them would not be seen."""
+        super().leaves()
+        if not (self.opened and self.sealed):
+            return
+        scene = self.scene
+        for z, turn in ((self.LEVEL + 33.3, 0.05), (self.LEVEL + 52.3, -0.08)):  # the cut strips hang from the frame
+            scene.thing(2, 1)
+            torn = [(0.4, 1.6), (-3.6, 1.3), (-4.4, -4.6), (-3.0, -6.6), (-1.9, -4.9), (-0.4, -5.6), (0.4, -1.6)]
+            slab(scene, (15.2, 1.6, z), torn, 0.15, houses.PAPER, turn)
+            scene.thing(0, 0)
+            slab(scene, (13.2, 1.4, z - 1.6), disc(1.3, 12), 0.1, houses.STAMP)
+        scene.thing(2, 1)  # the notice has come off its leaf along one side and stands away from it
+        z = self.LEVEL + 41.5
+        flap = [(-3.0, 7.4), (2.4, 6.0), (2.8, -5.4), (1.0, -7.2), (-3.0, -6.0)]
+        slab(scene, (-9.6, 9.0, z), flap, 0.18, houses.PAPER)
+        scene.thing(0, 0)
+        slab(scene, (-9.6, 8.7, z), [(-2.4, 4.4), (1.9, 3.4), (1.9, 5.0), (-2.4, 6.1)], 0.08, houses.PRINT)
+        for row in (1.6, -0.6):
+            slab(scene, (-9.6, 8.7, z), [(-2.4, row), (1.6, row - 0.7), (1.6, row), (-2.4, row + 0.7)], 0.06, "8a857a")
+        slab(scene, (-8.9, 8.7, z - 3.8), disc(1.5, 12), 0.1, houses.STAMP)
