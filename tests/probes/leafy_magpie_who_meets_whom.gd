@@ -195,8 +195,8 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 					print("MEET %d day %d %s %.1f s %s at %s: walks %s %.0f, car at %s heads %s %.0f turns %s, junction %s" % [city_seed, day, which,
 							tick * STEP, why, agent.position.round(), agent.velocity().round(), agent.speed(), car.position.round(),
 							car.heading().snappedf(0.01), car.speed(), car.is_turning(), junction])
-					var at: WaitAtTheCurb = (agent.lane().strategy() as WalkerStrategy)._at_the_curb
-					print("   he: out %s way %s ahead %.0f; the car's last ticks: %s" % [at._set_out, at._way != null, at._to_the_curb(agent.lane().position_along()),
+					var his: WaitAtTheCurb = (agent.lane().strategy() as WalkerStrategy)._at_the_curb
+					print("   he: out %s way %s ahead %.0f; the car's last ticks: %s" % [his._set_out, his._way != null, his._to_the_curb(agent.lane().position_along()),
 							" | ".join(history[car.get_instance_id()] as Array)])
 	took.sort()
 	found["ms"] = took[floori(took.size() * 0.5)]
@@ -224,7 +224,7 @@ func _say_why_he_stands(walker: CrowdAgent, signals: TrafficSignals) -> void:
 		for car: CrowdAgent in at._gap._at.get(way.junction(), []):
 			if at._gap._over.look(car, way) and not at._gap._leaves_the_way(car, way, at._gap._is_the_cars_right(way)) or at._gap._turns_round_on_it(car, way):
 				blockers += " [car %s v %.0f off %.0f stood %.0f turn %s waits %s]" % [car.position.round(), car.speed(), car.distance_to_junction(),
-						car.lane().strategy().has_waited_for_people(), car.is_turning(), car.lane().strategy().waits_for_people()]
+						car.lane().strategy().has_stood_before_the_junction(), car.is_turning(), car.lane().strategy().waits_for_people()]
 	print("WAITS walker at %s up %s dir %.0f, place %d, settled %s, before him %s, aside %.1f, claims %s, lit %s, out %s stands %s goes %.1f yields %.1f asks %d blocked %d ahead %.1f red %s:%s" % [walker.position.round(),
 			walker.lane().is_vertical(), walker.lane().direction(), at._place, at._settled, at._curbs.has_somebody_before(at._curb, at._place),
 			at._aside_left, way.has_waited() if way != null else -1.0, way != null and signals.is_signalled(way.junction()), at._set_out, at._stands, at._goes,
@@ -267,7 +267,7 @@ func _count_a_stand(map: CityMap, signals: TrafficSignals, car: CrowdAgent, stoo
 		var rules: CarStrategy = car.lane().strategy() as CarStrategy
 		print("STANDS car at %s heads %s, junction %s %.0f off, holds %.0f, room %.0f, waits for people %s, %.0f s, for her %.0f, turn %s" % [
 				car.position.round(), car.heading().snappedf(0.1), car.junction_ahead(), car.distance_to_junction(), car.lane().junction_hold(),
-				rules._room_before_people, rules.waits_for_people(), rules.has_waited_for_people(), rules.past_her().room(), car.is_turning()])
+				rules._room_before_people, rules.waits_for_people(), rules.has_stood_before_the_junction(), rules.past_her().room(), car.is_turning()])
 
 func _covers(car: CrowdAgent, off: Vector2) -> bool:
 	var half := _half(car.heading())

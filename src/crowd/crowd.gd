@@ -1117,9 +1117,10 @@ func _give_way_at_junctions() -> void:
 			var vertical := queue[i].travelling_vertically()
 			var crossing_is_in_the_box := (busy & (3 - (1 if vertical else 2))) != 0
 			var strategy := queue[i].lane().strategy()
-			var is_free := not crossing_is_in_the_box and not GiveWay.is_red(_signals, junction, vertical) \
+			var is_red := GiveWay.is_red(_signals, junction, vertical)
+			var is_free := not crossing_is_in_the_box and not is_red \
 					and not strategy.past_her().holds_before_the_junction() and _can_clear_the_box(queue[i], distance_of[i])
-			strategy.be_free_but_for_people(is_free)
+			strategy.be_told_of_the_junction(is_free, is_red)
 			can_go.append(is_free and not strategy.waits_for_people())
 		# Right of way is only negotiated where nothing is deciding it. A light decides it, and
 		# two answers to the same question is how a junction stops meaning anything.
@@ -1137,6 +1138,9 @@ func _give_way_at_junctions() -> void:
 				# The box is this car's to drive into, so a car put down this frame keeps out of its way
 				# as if it held it already: it can be past stopping before the next tally.
 				_traffic.hold_box(junction, 1 if vertical else 2)
+	# Nor is a car put down in a box with somebody of the crowd on the road there.
+	for junction in _people.where_they_are():
+		_traffic.hold_box(junction, 3)
 
 ## Cars stop at a checkpoint gate exactly the way they stop at a red light: a hold found here, told
 ## to the car (`LaneMover.Lane.find_a_gate_to_hold_at()`) and consumed by `CarStrategy._give_way()`
@@ -1412,10 +1416,13 @@ func _first_through(queue: Array[CrowdAgent], distance_of: Array[float], can_go:
 			best = i
 	return queue[best] if best >= 0 else null
 
-## Whether `a` has right of way over `b`: nearest first, and right before left when the two of
-## them are arriving together. `CAR_JUNCTION_TIE` is what "together" means. Each distance is that
+## Whether `a` has right of way over `b`: one that has stood its time first (`LaneStrategy.has_its_turn()`), then nearest
+## first, and right before left when the two of them are arriving together. `CAR_JUNCTION_TIE` is what "together" means. Each distance is that
 ## car's own `distance_to_junction()`.
 func _goes_first(a: CrowdAgent, a_distance: float, b: CrowdAgent, b_distance: float) -> bool:
+	var has_a_turn := a.lane().strategy().has_its_turn()
+	if has_a_turn != b.lane().strategy().has_its_turn():
+		return has_a_turn
 	var difference := a_distance - b_distance
 	if absf(difference) > CAR_JUNCTION_TIE:
 		return difference < 0.0

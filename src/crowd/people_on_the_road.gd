@@ -29,6 +29,10 @@ func leaves(way: WalkOver) -> void:
 		if _on_it[way.junction()].is_empty():
 			_on_it.erase(way.junction())
 
+## The junctions with somebody on one of their roads.
+func where_they_are() -> Array[Vector2i]:
+	return _on_it.keys()
+
 func empty() -> void:
 	_on_it.clear()
 

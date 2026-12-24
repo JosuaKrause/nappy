@@ -36,6 +36,9 @@ func look(car: CrowdAgent, way: WalkOver) -> bool:
 		if (way.line() - middle) * exit > 0.0 and turn.junction_box() == way.junction():
 			var on := 0.0 if lane.is_in_the_arc() else lane.turn_run_up()
 			_distance = on + turn.length() - turn.distance_travelled() + (way.line() - (lands.y if up else lands.x)) * exit
+			if lane.is_in_the_arc():
+				# On its arc it is no further off than it stands from the line, turned as it is.
+				_distance = minf(_distance, (way.line() - (car.position.y if up else car.position.x)) * exit)
 			_across = lands.x if up else lands.y
 			_half_strip += SWINGS_OUT
 			return true

@@ -88,7 +88,7 @@ func _leaves_the_way(car: CrowdAgent, way: WalkOver, is_theirs: bool) -> bool:
 		if is_theirs:
 			if _signals.is_signalled(way.junction()):
 				comes_after += _signals.seconds_until_green(way.junction(), lane.is_vertical())
-		elif not lane.strategy().has_its_turn() or lane.strategy().has_waited_for_people() <= way.has_waited():
+		elif not lane.strategy().has_its_turn() or lane.strategy().has_stood_before_the_junction() <= way.has_waited():
 			return true
 	# One that stands short of his line behind another that stands beyond it cannot come.
 	if not moves and _over.room() >= 0.0 and lane.turn() == null and not VehicleTouch.moves(lane.leader_speed()) \
