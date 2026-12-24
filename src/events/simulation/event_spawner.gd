@@ -458,7 +458,7 @@ func _roads_to(stop: Vector2, headings: Array[Vector2], half_length: float) -> A
 
 ## **The `_where` of the fire engine's warning**, `func(her: Vector2) -> Vector2`: the first answer is
 ## `PendingWarning.on_its_route()`'s with its way down `road` open, and with the road open on past it for as far as her
-## view can come while the badge is up (`PendingWarning.reach_during_the_badge()` and a tile); every later one is the
+## view can come while the badge is up (`PendingWarning.reach_with_the_growth()` and a tile); every later one is the
 ## same road's first point out of her sight, whatever has shut since, so the badge does not come down with no engine
 ## (minty-dolphin #852).
 func _on_its_road(row: EventDef, road: RoadToAStop) -> Callable:
@@ -467,7 +467,7 @@ func _on_its_road(row: EventDef, road: RoadToAStop) -> Callable:
 		if chosen[0]:
 			return PendingWarning.on_its_route(world.city_map(), row, her, road, world.visible_view(), 0.0, false)
 		var at := PendingWarning.on_its_route(world.city_map(), row, her, road, world.visible_view(),
-				PendingWarning.reach_during_the_badge(row) + Tuning.TILE_SIZE)
+				PendingWarning.reach_with_the_growth(row) + Tuning.TILE_SIZE)
 		chosen[0] = at != Vector2.INF
 		return at
 

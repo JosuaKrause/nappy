@@ -5,7 +5,8 @@ extends Node
 ## or a changed view prepares the destination before the renderer sees it.
 
 ## An eight-cell batch is 256px; at 168px/s it takes 1.52s to cross the load margin.
-## The 96px emergency guard covers a full 92px facing reversal plus a physics step;
+## The 96px emergency guard covers the 92px the view swings by as she turns about plus a physics step
+## (the part of the lead that grows swings further, over seconds, and slower than the load margin allows for);
 ## the remaining 160px normally gives about 0.95s to drain bounded preparation work.
 ## The wider retention boundary gives another 1.52s of reversal tolerance. These are visual
 ## scheduling distances, not gameplay reach.

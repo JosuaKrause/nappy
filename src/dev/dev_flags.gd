@@ -80,6 +80,7 @@ extends RefCounted
 ##   --tap           2
 ##   --touch         0
 ##   --steady-camera 0
+##   --lead-grows    1?
 ##   --web           0
 ##   --title         0
 ##   --no-title      0
@@ -102,7 +103,8 @@ extends RefCounted
 ## **What the value of a setting may be** (`_settings()`): after the flag the form of each value, its numbers' least and
 ## most with the letter or comma that parts them, and then what it is, in words. `tools/lib_dev_flags.sh` refuses a
 ## value of another form before Godot starts and prints the words in `--help`. The numbers are the ones the game
-## refuses by (`CitySizes.refusal()`, `GroundRule.LEAST`), which `tests/test_run_config.gd` holds these lines to.
+## refuses by (`CitySizes.refusal()`, `GroundRule.LEAST`, `lead_growth()`), and a number the flag takes only if one
+## is there (`?` above) has its form after a slash, which `tests/test_run_config.gd` holds these lines to.
 ##
 ## DEV_FLAG_VALUES
 ##   --block 10..14x10..14 a block in tiles, wide x deep, each way 10 to 14: 10x13
@@ -113,6 +115,7 @@ extends RefCounted
 ##   --archways 1..2 the ways into a courtyard: 1 or 2
 ##   --roof-reach 0..32 how far a roof is drawn over the sidewalk behind its building, in px, 0 to 32: 16
 ##   --up-the-screen 0.4..1 how fast she goes and how far reaches go up and down the screen beside sideways, each from 0.4 to 1: 0.643 1
+##   --lead-grows 0..125/0..45 how much further the camera leads her the longer she goes one way, in whole px across the screen, 0 to 125, and down it if a second number is given, 0 to 45: 110 45
 ## END_DEV_FLAG_VALUES
 ##
 ## Which of the flags above mark a run as a **rig** rather than a person at the keyboard: the ones
@@ -648,6 +651,33 @@ static func _parse_building_flash_gap(raw: String) -> float:
 	push_warning(("--building-flash-gap: '%s' is not a number of seconds, zero or more, "
 			+ "ignoring the flag") % raw)
 	return 0.0
+
+## `--lead-grows ACROSS [DOWN]`: how much further the camera leads her once she has kept going one way, in px,
+## across the screen and down it (up it the lead keeps its share of the reach down). The game's own reach
+## where the flag is not given, and its own reach down where only ACROSS is; `--lead-grows 0` leaves the
+## growing lead out. Neither may be longer than the longest that keeps things from appearing in her view.
+func lead_growth() -> Vector2:
+	var games := Vector2(Tuning.CAMERA_LEAD_GROWS_ACROSS, Tuning.CAMERA_LEAD_GROWS_DOWN)
+	var words := active_args()
+	var index := words.find("--lead-grows")
+	if index == -1 or index + 1 >= words.size():
+		return games
+	var across := words[index + 1]
+	if not _is_a_reach(across, Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST):
+		push_warning("--lead-grows: '%s' is not a number of px from 0 to %d, ignoring the flag" % [across,
+				roundi(Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST)])
+		return games
+	if index + 2 >= words.size() or not words[index + 2].is_valid_float():
+		return Vector2(float(across), games.y) if float(across) > 0.0 else Vector2.ZERO
+	var down := words[index + 2]
+	if not _is_a_reach(down, Tuning.CAMERA_LEAD_GROWS_DOWN):
+		push_warning("--lead-grows: '%s' down is not a number of px from 0 to %d, ignoring the flag" % [down,
+				roundi(Tuning.CAMERA_LEAD_GROWS_DOWN)])
+		return games
+	return Vector2(float(across), float(down))
+
+static func _is_a_reach(word: String, most: float) -> bool:
+	return word.is_valid_float() and float(word) >= 0.0 and float(word) <= most
 
 ## `--ground-mode 1|2|3` (or `?groundmode=` in the open bundle): how a needed nearby ground region
 ## is scheduled, as `SceneryGround.Mode` numbers it — `1` every needed region whole in its frame

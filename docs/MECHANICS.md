@@ -1267,6 +1267,15 @@ screen at her is whole in the picture that much later than what comes up it; wit
 the two are seen whole equally far off. The further reach eases in more slowly than the rest of the
 lead, so a turn up the screen stays soft.
 
+**The longer she keeps going one way, the further the picture reaches that way** (`LeadGrowth`): by up
+to `Tuning.CAMERA_LEAD_GROWS_ACROSS` across the screen, `CAMERA_LEAD_GROWS_DOWN` down it and
+`CAMERA_LEAD_GROWS_UP` up it. Nothing is added in the first half second, and the whole of it is there
+after three. A step round somebody, a tap or a short stop leaves the picture still; a turn she keeps to
+carries the added reach over to the new way, a walk the game leads her on adds nothing, and when she stands it goes away softly, the lead of her
+first steps staying. So a street she walks down shows more of what is coming, and whoever comes from
+behind her is seen later, but for the warning at the screen's edge, which stands until she can see him.
+`--lead-grows` plays another reach.
+
 **The crowd is a field.** `CrowdField` is a `CROWD_FIELD_RADIUS` box centred on the player.
 Agents that pass the edge they are heading for — or fall further behind the edge they came in
 at than the entry band is deep, or end up on a street the box no longer reaches — are recycled
@@ -1840,15 +1849,16 @@ are the ones that cost you the baby's calm.
 
 A resistance pickup's chalk mark follows her rather than sitting still: it counts as noticed only
 once she has been within `ResistanceDirector.SEEN_DISTANCE` (150px, kept under the visible world's
-own 180px vertical half-extent so the point is inside the camera's view on every bearing rather than
-only a favourable one — never right at the screen's own edge) of it, and in sight — what she can
-see, `VisibleView`: in the tap scheme that is every point within 150px, and in the joystick scheme a
-mark down and to one side can be under a corner its controls cover, where it is not in sight and its
-dwell does not run — continuously, for `ResistanceDirector.SEEN_DWELL_SECONDS` (1.0s) — near enough,
+own 180px vertical half-extent so a mark ahead of her or beside her is well inside the camera's view,
+never right at the screen's own edge) of it, and in sight — what she can see, `VisibleView`: behind
+her as she walks up the screen the view reaches less far than that, and in the joystick scheme a mark
+down and to one side can be under a corner its controls cover, and where it is not in sight its dwell
+does not run — continuously, for `ResistanceDirector.SEEN_DWELL_SECONDS` (1.0s) — near enough,
 for long enough, that walking past it rather than to it is a choice, not the instant its tile merely
 swept across the camera on the way to somewhere else. Until then, walking more than
 `ResistanceDirector.NOTICE_RADIUS` (400px) away from it moves it to the nearest reachable alley
-mouth within that radius of her instead — a mark is only ever chosen at an alley's mouth, at dawn as
+mouth within that radius of her instead, once none of its picture is in her view, which reaches
+further than that ahead of her — a mark is only ever chosen at an alley's mouth, at dawn as
 on every move (*"Mouth only"*, 2026-10-03, inbox #486 in
 [quiet-yak](playtests/2026-10-03-quiet-yak.md)), and stands one tile in from it (a courtyard's
 one-tile passage puts it on the courtyard tile just past), 48px in from the street's edge, so that
@@ -2284,13 +2294,16 @@ barricade catches her. See `docs/EVENTS.md`, "The heat".
 *(minty-lemur #785: explosions off screen with a warning sign showing the explosion; craters already
 there when she walks toward them; a bright flash with each, matching the building's; random flashes
 for bombs further away; a little shake for a close one; nothing so short or quick it is dangerous
-for viewers)*. One the bag stood on a street is set off as she comes within
-`EventCatalogue.FINALE_EXPLOSION_SET_OFF_WITHIN` of it: its screen-edge badge, the mushroom cloud,
+for viewers)*. One the bag stood on a street is set off as she comes near
+it, from about 985px (`SetOffWatch`): its screen-edge badge, the mushroom cloud,
 points at it for a second, and then it goes off there, but only while it and the crater it leaves
 are wholly out of her sight, so neither a bang nor a crater ever appears in her view. The distance
-is its field's reach (`EventCatalogue.FINALE_EXPLOSION_HEARD_WITHIN`) and as far again as she runs
-in its badge and its bang, so heading straight at one, at a walk or a run, she hears none of its
-bang, and the badge never comes down with nothing after it. The crater is laid the moment it goes
+is what can be out of her sight at all (`Tuning.OUT_OF_SIGHT`, with her view led as far as it goes),
+as far again as her view can come while the badge is up, and the crater, so walking or running
+straight at one she still has it go off ahead of her, and the badge never comes down with nothing
+after it. It is never less than the field's reach (`EventCatalogue.FINALE_EXPLOSION_HEARD_WITHIN`) and
+as far again as she runs in its badge and its bang (`FINALE_EXPLOSION_SET_OFF_WITHIN`), so heading
+straight at one she hears none of its bang. The crater is laid the moment it goes
 off. As it goes off the city's light is lifted toward
 `Palette.ESCAPE_FLASH_LIGHT`, the light a hallway of the building lifts to while its windows flash,
 by `FlashRhythm.NEAR_PEAK`, rising in a twentieth of a second and dying away eased over

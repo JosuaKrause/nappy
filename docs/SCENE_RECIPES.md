@@ -129,8 +129,8 @@ moved. Days 6 to 13 take `mark`; day 14's task, the power station's front door, 
 takes `task: {}`, and the scene starts with the resistance goal met, since the last night is
 offered only then. `neighbor` pins day 10's neighbor's start to a sidewalk tile the day's own draw
 could choose (about `ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS` of their walk from home, and
-`ResistanceDirector.NEIGHBOR_CLEAR_OF_HER`, 400px, or more from her where she reads the mark, which
-the draw runs when she does); it is the one target drawn
+`ResistanceDirector.NEIGHBOR_CLEAR_OF_HER`, 400px, or more from her and out of her view where she
+reads the mark, which the draw runs when she does); it is the one target drawn
 from the whole city rather than placed near the mark or standing in a fixed place. Everything the
 task brings comes with it: the target and any event it is or rides on, the guard robber at the
 mark (and a roadblock's own guard), and the robber or guard a done task sends from off screen. What the day brings
@@ -293,7 +293,7 @@ a played day 13's does; nothing is added in the walk, so where none is, the task
 there for a run with no day-3 fire, its door a tile or two behind the shell. The targets whose
 place is fixed — day 9's district door, day 12's swing and day 14's station door — have no such
 rule, so their scenes put the mark or her start just past that same circle. Day 10's neighbor
-starts at their own least distance, 400px from her. Days 6 to 13 start her a walk from the mark,
+starts at their own least distance, 400px from her, and out of her view. Days 6 to 13 start her a walk from the mark,
 207px to 224px (6 tiles along a street, outside the 150px `ResistanceDirector.SEEN_DISTANCE` in which
 she notices a mark) and with a clear way to it; the mark is unread and no task is on offer until
 her walk touches it *(the player, inbox #555: "make them not start *on* the mark", answered
