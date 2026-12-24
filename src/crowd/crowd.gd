@@ -1113,20 +1113,23 @@ func _give_way_at_junctions() -> void:
 		# What keeps a car out whoever has right of way: a crossing car in the box, a red light, her at
 		# the crosswalk beyond, no room beyond.
 		var can_go: Array[bool] = []
+		var has_a_turn: Array[bool] = []
 		for i in queue.size():
 			var vertical := queue[i].travelling_vertically()
 			var crossing_is_in_the_box := (busy & (3 - (1 if vertical else 2))) != 0
 			var strategy := queue[i].lane().strategy()
 			var is_red := GiveWay.is_red(_signals, junction, vertical)
-			var is_free := not crossing_is_in_the_box and not is_red \
-					and not strategy.past_her().holds_before_the_junction() and _can_clear_the_box(queue[i], distance_of[i])
+			var is_free := not is_red and not strategy.past_her().holds_before_the_junction() and _can_clear_the_box(queue[i], distance_of[i])
 			strategy.be_told_of_the_junction(is_free, is_red)
-			can_go.append(is_free and not strategy.waits_for_people())
+			is_free = is_free and not strategy.waits_for_people()
+			can_go.append(is_free and not crossing_is_in_the_box)
+			# One that has its turn at last, with only a crossing car in the box still, is let in next: nobody else drives in there.
+			has_a_turn.append(is_free and strategy.has_its_turn())
 		# Right of way is only negotiated where nothing is deciding it. A light decides it, and
 		# two answers to the same question is how a junction stops meaning anything.
 		var winner: CrowdAgent = null
-		if busy == 0 and not signalled:
-			winner = _first_through(queue, distance_of, can_go)
+		if not signalled:
+			winner = _first_through(queue, distance_of, can_go if busy == 0 else has_a_turn)
 		for i in queue.size():
 			var agent := queue[i]
 			var vertical := agent.travelling_vertically()
@@ -1405,7 +1408,7 @@ func _collide_in_the_box(here: Array[CrowdAgent]) -> void:
 			one.crashed_into()
 			two.crashed_into()
 
-## The one car that may take the box this frame, of those that nothing else keeps out of it (`can_go`), or
+## The one car that may take the box this frame or next, of those that nothing else keeps out of it (`can_go`), or
 ## null when there is none. Stable given a stable agent order, which is what makes a day's traffic
 ## reproducible from its seed. `distance_of` is each car's `distance_to_junction()`; both are in the
 ## queue's order.
