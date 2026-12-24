@@ -50,8 +50,8 @@ Every sentence of the player's on the two ways out and the edge between them, an
 **Open**
 
 - "the timer for the sequence is the same length and running out loses (the bridge/tunnel collapses or something like that)" (the record `2026-09-09-M102-the-finales-brief-and-the-collisions-the-player-answered`). **Not met**: the time runs out, the section begins again behind a loss screen and nothing falls in. The queue item of the whole escape holds it.
-- "either we keep the oval for shadows and adjust their number and extent to what makes them look reasonable or we draw a custom shadow for each object that resembles what we would expect a shadow of that object to look like" (inbox #423 in minty-hedgehog), "We should draw shadows in pictures (move it into it's own atlas at build time)." · "We will want better shadows anyway soon." · "The ellipse ones don't work well." (inbox #700 in velvet-marten). **Met in part**: the bridge's shadow on the water and the mountainside's are pictures of their own shape; the tunnel's front, the fence, the rail and the quay's lanterns cast no long shadow. The queue holds it with the grounds' step.
-- "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten). **Met** for the tunnel, the bridge, the mountainside, the sea wall, the rail, the lanterns and the fence; **not** for the grass and the wood beyond the fence, still the old tiles, which the queue has with the grounds.
+- "either we keep the oval for shadows and adjust their number and extent to what makes them look reasonable or we draw a custom shadow for each object that resembles what we would expect a shadow of that object to look like" (inbox #423 in minty-hedgehog), "We should draw shadows in pictures (move it into it's own atlas at build time)." · "We will want better shadows anyway soon." · "The ellipse ones don't work well." (inbox #700 in velvet-marten). **Met in part**: the bridge's shadow on the water and the mountainside's are pictures of their own shape; the tunnel's front, the fence, the rail and the quay's lanterns cast no long shadow. The queue holds it: the items of the sea wall's and of the fence's long shadows, and for the tunnel's front the item of the whole escape.
+- "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten). **Met** for the tunnel, the bridge, the mountainside, the sea wall, the rail, the lanterns and the fence; **not** for the grass and the wood beyond the fence, still the old tiles, which the queue's item of the grounds holds.
 
 **Of the tunnel and the bridge**
 
@@ -83,6 +83,14 @@ Every sentence of the player's on the two ways out and the edge between them, an
 - "the water currently goes all the way to the street. there should be a wall ~one tile high." (inbox #1949 in coral-osprey). **Met**: the wall is 32 px high.
 - "the sdf could allow some overdraw up the wall. white should be allowed at the highest point (eg 1/8 of a tile up) and then smaller numbers go less high up. that way we could emulate waves splashing against the walls" (inbox #2017 in jolly-bison). **Met**: the water is unchanged and splashes up the new wall and leaves it wet, `quay-by-day`, `test_sea_wall_splash`.
 - "also the final zoomout has some black bars left and right -- should be green grass and the water and mountains" (inbox #579 in olive-hedgehog). **Met**: the land is laid for whatever view asks; looked at in a view of a third of the size at both ends.
+
+**Of every model**
+
+- "but yeah don't skimp on models we don't need to worry about complexity of the model since it's rendered anyway" (inbox #2277 in sandy-heron), "I want to retain our current general art style but based on better models" (inbox #2201 in bouncy-hedgehog). **Met** as far as the assistant judges it; the look is the player's to say.
+- "they only need to look fitting during gameplay" (PLAYTEST-30), "the high resolution graphics don't fit the low resolution screen and it just looks noisy" (PLAYTEST-42). **Met**: every picture is of the running game at its own size, and the letters stand on whole pixels.
+- "let's focus on the size first. take a few example placements and try out different sizes with people comparisons" (inbox #2336 in amber-lemur). **Met**: she and the cars stand beside each in the pictures, at the sizes of `tunnel-by-day` and `bridge-by-day`.
+- "never draw in code -- at the very least use svgs" (PLAYTEST-29 3). **Met**: every piece is a rendered picture.
+- "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in spry-marten), "needs to be in context of the actual surroundings you'd see in game" (curly-alpaca). **Met**: the pictures are of the running game.
 
 **Of the escape and the pictures**
 
