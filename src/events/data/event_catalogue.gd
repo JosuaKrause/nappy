@@ -241,17 +241,6 @@ func lattice() -> StreetLattice:
 func _draft(id: String) -> EventDraft:
 	return EventDraft.new(id, _lattice)
 
-## The widest a `SpreadLook._draw_spread`-style body (`SpreadLook._draw_spread`,
-## `RankLook._draw_cafe`) may be on a `SIDEWALK` tile before it draws past the sidewalk it stands on.
-##
-## A sidewalk is one piece of walkable ground, 72px across on the narrower of the two kinds of street
-## (`StreetLattice.narrowest_sidewalk_px()`, since a row may stand on either), not two lanes a body has to fit inside one of. `BodyStance` centres a
-## stationary, unpinned (`pavement_side == ANY`) body on that whole band, so the ground a row may
-## fill is the full band and this is half of it. `tests/test_events_catalogue.gd`,
-## `_test_a_spread_body_fits_the_ground_it_stands_on`, checks it over the whole catalogue.
-func sidewalk_spread_max() -> float:
-	return _lattice.narrowest_sidewalk_px() * 0.5
-
 ## **The body of what fills its sidewalk from the houses to the curb** (`SidewalkFilling`), as wide as the city's sidewalks.
 func _filling_its_sidewalk(thing: StringName) -> BodySpec:
 	return BodySpec.filling_a_sidewalk(thing, _lattice.across().sidewalk_px(), _lattice.up().sidewalk_px()) \
@@ -1103,6 +1092,10 @@ func _construction() -> EventDef:
 ## whole, so the street it stands on is one she walks the far side of, as with the parked van and
 ## the roadworks. The worker climbs, works and looks round by a clock of his own (`VanCrewClock`).
 ##
+## **One row, three crews** (`LookSpec.in_variants()`): the sewer crew's, the cable crew's and the power crew's vans,
+## one body on one ground with one row of cones, and which of them stands is read off its tile (`LookSpec.variant_at()`),
+## so the same van is the same crew every time it streams in.
+##
 ## **A wall by fit alone**, read off the row by `EventScheduler.role_for()`: `PARKED`, its body leaves
 ## under the 28px she needs on either side of it (`SidewalkStance`), while walking through it costs nothing.
 ## So it is spread along streets as friction is and not pulled to the junction rims, as the parked
@@ -1116,9 +1109,9 @@ func _repair_van() -> EventDef:
 	var row := _draft("repair_van")
 	# Its contact shadows are drawn in its pictures, under the van, the frame and each cone: one
 	# shadow under the body would lay the van's wheel ovals across the manhole.
-	row.look(LookSpec.of(EventDef.Look.REPAIR_VAN).casting_no_shadow())
-	row.body(BodySpec.vehicle([&"repair_van"]).with_a_row_on_the_road(&"repair_van_cones").walked_round().parked()
-			.parked_along_its_street())
+	row.look(LookSpec.of(EventDef.Look.REPAIR_VAN).casting_no_shadow().in_variants(3))
+	row.body(BodySpec.vehicle([&"repair_van", &"repair_van_cable", &"repair_van_power"])
+			.with_a_row_on_the_road(&"repair_van_cones").walked_round().parked().parked_along_its_street())
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.PARKED)

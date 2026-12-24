@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_tap_during_a_pause_does_nothing(t)
 	await _test_a_pause_force_releases_a_held_direction(t)
 	await _test_a_press_while_paused_is_never_the_first_heading(t)
+	await _test_a_finger_held_from_her_door_walks_her_as_control_begins(t)
 	await _test_a_mouse_click_stands_in_for_a_tap(t)
 	await _test_a_touch_devices_own_emulated_click_is_ignored(t)
 	await _test_a_press_on_the_pause_button_is_not_also_a_direction(t)
@@ -616,6 +617,52 @@ func _test_a_press_while_paused_is_never_the_first_heading(t: TestRunner) -> voi
 			+ "heading: the press that dismissed the screen is never tracked for a later drag")
 
 	_finger(controls, 0, Vector2(502.0, 1.0), false)
+	controls.free()
+	rig.free()
+	_release_actions()
+
+## **A finger that goes down while her door holds the start of a day and is still down when control begins walks
+## her then, where it has got to**, without being lifted. One that was lifted again, one that was down before the
+## door held the start (the press that dismissed a screen) and one that went down in the very frame control began
+## (the press that cut the opening shot short) walk nobody.
+func _test_a_finger_held_from_her_door_walks_her_as_control_begins(t: TestRunner) -> void:
+	var rig := _rig_at(t, Vector2.ZERO)
+	var controls := await _controls(t)
+	controls.use_touch(true)
+	controls.set_mode(ControlsMode.Mode.TAP)
+	var walks := func(before: bool, lifted: bool, same_frame: bool) -> Vector2:
+		t.get_tree().paused = true
+		await UIScreens.frames(t)
+		if not before:
+			controls.wait_at_her_door()
+		if not same_frame:
+			_finger(controls, 3, _screen(controls, Vector2(0.0, 100.0)), true)
+			_finger_drag(controls, 3, _screen(controls, Vector2(100.0, 0.0)))
+		if before:
+			controls.wait_at_her_door()
+		if lifted:
+			_finger(controls, 3, _screen(controls, Vector2(100.0, 0.0)), false)
+		await UIScreens.frames(t)
+		t.check(_pressed() == Vector2.ZERO, "nothing walks while her door holds the start")
+		t.get_tree().paused = false
+		controls.match_the_pause()
+		if same_frame:
+			t.get_tree().paused = true
+			_finger(controls, 3, _screen(controls, Vector2(100.0, 0.0)), true)
+			t.get_tree().paused = false
+		controls.walk_with_the_held_finger()
+		await UIScreens.frames(t)
+		var heading := _pressed()
+		_finger(controls, 3, _screen(controls, Vector2(100.0, 0.0)), false)
+		return heading
+	var held: Vector2 = await walks.call(false, false, false)
+	t.check(held.is_equal_approx(Vector2.RIGHT), "held, it walks her to where it now is (%s)" % held)
+	for never: Array in [[false, true, false, "lifted before control"], [true, false, false, "down before her door"],
+			[false, false, true, "down in the frame control begins"]]:
+		t.get_tree().paused = true
+		await UIScreens.frames(t)
+		var heading: Vector2 = await walks.call(never[0], never[1], never[2])
+		t.check(heading == Vector2.ZERO, "%s, it walks nobody (%s)" % [never[3], heading])
 	controls.free()
 	rig.free()
 	_release_actions()

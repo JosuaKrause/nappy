@@ -36,7 +36,7 @@ enum Lie {
 	AS_IT_FACES,
 	## Drawn as a spread across its street (`as_a_spread()`): segments or a whole scene fitted across
 	## the body's reach, laid along whichever axis `BodyStance.lies_vertically_at()` picks for the
-	## street it stands on (`SpreadLook._draw_spread`, `RankLook._draw_cafe`, and
+	## street it stands on (`SpreadLook._draw_spread`, and
 	## `SpreadLook._draw_wide_scene` for the three seal pictures wide enough to span the street, each
 	## with an authored east-west asset, `EventPictures.wide_scene_texture`). A junction has no
 	## single street for the spread's axis, so `RowGround.tiles_for()` offers a spread no corner.

@@ -63,5 +63,12 @@ all, most of which stand at the other end of the same street instead.
 the two. On the street the power station's door faces that is impossible at real sizes, since nothing may stand across the
 door in its middle either; the case leaves that street out, and the door has a case of its own.
 
+**Numbers that moved.** `docs/COSTS.md`: walking past the market stall is 0.3 to 0.7 points cheaper, since its noise was
+priced from a line 8 px long across the sidewalk and now from a point; no other row moved. The route rig's recorded walk of
+day 12 on run seed 17 is recorded again: other things stand on the day's streets, and it parts from the old one by 9 px.
+
+**A stall in an alley's mouth begins where the alley does**, and nothing at a closed street's mouth stands in its barrier: at
+its real size the stall lay 37 px out on the sidewalk, and a scaffold and a van over the barrier.
+
 **Not built.** The guests, the waiter and the seller stand still: no picture of their steps is rendered. That is an item of
 the entry; the stall with more detail is an entry of its own.

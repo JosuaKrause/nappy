@@ -1,8 +1,10 @@
 class_name VanCrewClock
 extends RefCounted
-## **What the person who works at a parked van does when**: the ice cream truck's seller at his window, and the man in
-## the sewer crew's manhole. A round of small steps, each held for a time drawn anew, so nobody at a van is a statue and
-## no two of them move in step (inbox #2418 in speckled-marmot).
+## **What the person who works at a parked van does when**: the ice cream truck's seller at his window, the man in the
+## sewer crew's manhole, and whoever has a set round (`VehicleKit.worker_round()`: the cable crew's and the power
+## crew's). A round of small steps, each held for a time drawn anew, so nobody at a van is a statue and no two of them
+## move in step (inbox #2418 in speckled-marmot). A set round is taken up at a step drawn once, so two of them are apart
+## from the start.
 ##
 ## **A clock of the van's own**, told the time and never where she is, since somebody who stirred as she came near would
 ## be a warning. The steps are the pictures' own words (`VehicleKit.people()`); `GONE` is nobody to see. A time asked
@@ -38,6 +40,10 @@ const _LAYS_THE_WRENCH: Array[String] = ["brings", "over", "lays", "lets_go", "g
 
 var _roll: int
 var _sells: bool
+## The set round he goes through, empty for the seller and the man in the manhole.
+var _set_round: Array[VehicleKit.Beat] = []
+## The beats of `_set_round` still to come, in step with `_coming`.
+var _beats: Array[VehicleKit.Beat] = []
 var _chance := RandomNumberGenerator.new()
 var _coming: Array[String] = []
 var _step := _STILL
@@ -46,10 +52,12 @@ var _changes := 0.0
 ## How many steps he has begun.
 var _begun := 0
 
-## The clock of a seller, or of the man in the manhole where not `sells`, of the van whose roll is `roll`.
-func _init(sells: bool, roll: int) -> void:
+## The clock of the van whose roll is `roll`: of whoever goes through `set_round`, and with none given of a seller, or
+## of the man in the manhole where not `sells`.
+func _init(sells: bool, roll: int, set_round: Array[VehicleKit.Beat] = []) -> void:
 	_sells = sells
 	_roll = roll
+	_set_round = set_round
 	_begin()
 
 ## The step he is in `now` seconds into the van's day.
@@ -86,10 +94,16 @@ func _begin() -> void:
 	_begun = 0
 	_chance.seed = hash([_roll, "van_crew"])
 	_coming = []
+	_beats = []
 	_changes = 0.0
+	if not _set_round.is_empty():
+		_beats = _set_round.slice(_chance.randi_range(0, _set_round.size() - 1))
 	_go_on()
 
 func _go_on() -> void:
+	if not _set_round.is_empty():
+		_go_on_in_the_set_round()
+		return
 	if _coming.is_empty():
 		_coming = _a_sale() if _sells else _a_look_out()
 	var next: String = _coming.pop_front()
@@ -98,6 +112,15 @@ func _go_on() -> void:
 	_began = _changes
 	_begun += 1
 	_changes += _chance.randf_range(held.x, held.y)
+
+func _go_on_in_the_set_round() -> void:
+	if _beats.is_empty():
+		_beats = _set_round.duplicate()
+	var next: VehicleKit.Beat = _beats.pop_front()
+	_step = next.step()
+	_began = _changes
+	_begun += 1
+	_changes += _chance.randf_range(next.held().x, next.held().y)
 
 func _held(step: String) -> Vector2:
 	if _sells:

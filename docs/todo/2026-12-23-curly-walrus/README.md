@@ -29,24 +29,27 @@ priority: now
 
 **The list** of what still has the old graphics, with its pictures, what is modelled already and which entry plans what, is `docs/evidence/what-still-has-the-old-graphics-2026-12-23/README.md`.
 
-**The order** is the one the player was shown on the page of pictures (#2231), one item a step, and they said of it "go ahead" (inbox #2752 in calm-gecko). **Read as** (the assistant's reading): the order stands as shown. Its first step, what shuts a sidewalk, is in the game, with its people standing still.
+**The order** is the one the player was shown on the page of pictures (#2231), one item a step, and they said of it "go ahead" (inbox #2752 in calm-gecko). **Read as** (the assistant's reading): the order stands as shown.
 
 **Where a step's work is planned in another entry it is built there and not filed twice**: the item names the entry, holds what that entry does not, and is deleted when its step is in the game.
 
-**Items.**
-1. [the-playground-and-the-squares-fountain-and-statue.md](the-playground-and-the-squares-fountain-and-statue.md)
-2. [parked-vans-and-trucks-at-real-size.md](parked-vans-and-trucks-at-real-size.md)
-3. [what-shuts-a-whole-street.md](what-shuts-a-whole-street.md)
-4. [street-trees-and-the-trees-of-squares.md](street-trees-and-the-trees-of-squares.md)
-5. [the-fire-truck-the-unmarked-van-and-the-army-truck.md](the-fire-truck-the-unmarked-van-and-the-army-truck.md)
-6. [the-shouting-man-the-leaf-blower-the-dog-walker-and-the-dogs.md](the-shouting-man-the-leaf-blower-the-dog-walker-and-the-dogs.md)
-7. [garbage-sacks-and-litter.md](garbage-sacks-and-litter.md)
-8. [the-roofs.md](the-roofs.md)
-9. [roadblocks-and-the-checkpoints-hut-and-boom.md](roadblocks-and-the-checkpoints-hut-and-boom.md)
-10. [the-whole-escape.md](the-whole-escape.md)
-11. [everything-else-that-is-still-flat.md](everything-else-that-is-still-flat.md)
+**Items.** Each keeps its step's number. Step 1, what shuts a sidewalk, and step 3, the parked vans and trucks at real size with the repair van's three crews, are in the game, so no item holds them.
 
-**First of all, in the assistant's order of work:** [the-guests-the-waiter-and-the-seller-move.md](the-guests-the-waiter-and-the-seller-move.md).
+2. [the-playground-and-the-squares-fountain-and-statue.md](the-playground-and-the-squares-fountain-and-statue.md)
+
+Then, from step 4:
+
+4. [what-shuts-a-whole-street.md](what-shuts-a-whole-street.md)
+5. [street-trees-and-the-trees-of-squares.md](street-trees-and-the-trees-of-squares.md)
+6. [the-fire-truck-the-unmarked-van-and-the-army-truck.md](the-fire-truck-the-unmarked-van-and-the-army-truck.md)
+7. [the-shouting-man-the-leaf-blower-the-dog-walker-and-the-dogs.md](the-shouting-man-the-leaf-blower-the-dog-walker-and-the-dogs.md)
+8. [garbage-sacks-and-litter.md](garbage-sacks-and-litter.md)
+9. [the-roofs.md](the-roofs.md)
+10. [roadblocks-and-the-checkpoints-hut-and-boom.md](roadblocks-and-the-checkpoints-hut-and-boom.md)
+11. [the-whole-escape.md](the-whole-escape.md)
+12. [everything-else-that-is-still-flat.md](everything-else-that-is-still-flat.md)
+
+**First of all, in the assistant's order of work,** what is left of step 1: [the-guests-the-waiter-and-the-seller-move.md](the-guests-the-waiter-and-the-seller-move.md).
 
 **The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
 

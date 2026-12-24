@@ -19,6 +19,11 @@ func run(t: TestRunner) -> void:
 			["cafe_tables", "cafe_tables"], ["delivery_van", "moving_van"], ["ice_cream_van", "delivery_van"],
 			["roadblock", "moving_van"]]:
 		var row := Shipped.rows().by_id(pair[0] as String)
+		if row.body().vehicles().size() > 1:
+			# A delivery is another vehicle by the tile it stands on, and is moved here: one of them throughout.
+			var draft := row.redraft()
+			draft.body(row.body().as_the_vehicle(row.body().vehicles()[0]))
+			row = draft.build()
 		var standing: Array[EventPlan] = [
 				EventPlan.new(Shipped.rows().by_id(pair[1] as String), AT)]
 		var stands := standing[0].body_at()

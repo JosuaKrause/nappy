@@ -271,12 +271,16 @@ static func _door_tile(map: CityMap) -> Vector2i:
 ## (`TutorialGround.marks()`), as a set: a tree further in would leave that sidewalk no room for the things that shut a side
 ## street of the walk at its mouth (`SealPlanner._body_in_a_mouth()`), which are half a block long, where a branch of the
 ## day's walk takes the street's other end. So no tree is planted on one, on any day. A street running up the screen is long
-## enough for both.
+## enough for both. Where the walks lie follows from the main road, the seed and her home (`TutorialGround.for_city()`), so a
+## map restored from its facts, which carries no ground of theirs, plants the same trees; a map with no home has no walks.
 static func _kept_for_what_shuts_a_side_street(map: CityMap) -> Dictionary:
 	var kept := {}
-	if map.tutorial_ground() == null:
+	if not map.home_tile_rect().has_area():
 		return kept
-	for key in map.tutorial_ground().marked_streets():
+	var ground := map.tutorial_ground()
+	if ground == null:
+		ground = TutorialGround.for_city(map.main_road_corridor(), map.city_seed(), map.home_block_coordinate(), map.lattice())
+	for key in ground.marked_streets():
 		var street := map.street_network().by_key(key)
 		if street == null or not street.horizontal:
 			continue

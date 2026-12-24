@@ -151,6 +151,7 @@ FILES: dict[str, str] = {
     "src/city/park_furniture.gd": "model",
     # the ground a bench takes, and which picture each thing of a park is: names and sizes alone
     "src/city/park_seat.gd": "data",
+    "src/city/park_bin.gd": "data",
     "src/city/park_things.gd": "data",
     "src/city/park_paths.gd": "model",
     "src/city/ground_tiles.gd": "model",
