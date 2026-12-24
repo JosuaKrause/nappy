@@ -508,6 +508,8 @@ func obstructs_within() -> float:
 func solid_reach() -> float:
 	if _shape == null or obstructs_within() <= 0.0:
 		return 0.0
+	if _loops_as != &"":
+		return obstructs_within()
 	var furthest := 0.0
 	for piece in _laid:
 		furthest = maxf(furthest, piece.reach())

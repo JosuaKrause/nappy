@@ -8,7 +8,7 @@ extends RefCounted
 ## `paint_band()` lays the part of a wide scene that falls in one slice's band; `paint_faded()` lays a
 ## part of one that fades toward an edge (the smoke of a burning building); and `scenery()`
 ## builds the retained layers of a partly animated picture: the scenery that stands behind one slice
-## of a crash or a burst main, or a figure whose idle frame moves part of it. The events'
+## of a crash, or a figure whose idle frame moves part of it. The events'
 ## surroundings make one over their atlas (`EventSurroundings.drawer()`) and every instance the
 ## manager makes is handed it (`EventSpawner.create()`; a suite's recording drawer comes through
 ## `EventSurroundings.drawing_through()`); an instance nobody handed one (a suite's, a
@@ -93,7 +93,7 @@ func paint_faded(canvas: CanvasItem, picture: String, whole: Rect2, outline: Pac
 ## The retained layers of a partly animated `picture` (`EventScenery`): the part of every span of
 ## it inside `band` (no area for all of it) when the whole picture is `extent` standing on
 ## `anchor`, mirrored about `anchor` when `mirrored`, and `shadow`, the contact shadow, whole (`""`
-## for none). One slice of a crash or a burst main, or a figure on its feet. Not yet in the tree;
+## for none). One slice of a crash, or a figure on its feet. Not yet in the tree;
 ## the look puts it where it stands.
 func scenery(picture: String, extent: Vector2, anchor: Vector2, shadow: String,
 		band: Rect2, mirrored := false) -> EventScenery:

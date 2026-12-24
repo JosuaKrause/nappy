@@ -3,8 +3,8 @@
 **PNG assets normally have a corresponding SVG asset authored and reviewed first.** SVG-first
 authoring followed by style transfer is the default graphics workflow. A player-authorized
 PNG-first family instead keeps its reviewed generated source, prompt, hashes and deterministic
-registration as evidence. Rooftop equipment, fallen trees and burst water mains are the current
-bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents pushing the stroller, the police car, the event vehicles at real size and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
+registration as evidence. Rooftop equipment and fallen trees are the current
+bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents pushing the stroller, the police car, the event vehicles at real size, the burst water main and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
 generated source sheets remain generation evidence.
 
 The game draws whichever raster the bake chose: a registered PNG where one exists, the authored
@@ -146,6 +146,25 @@ silhouettes draw from too, so the thing at the edge of the screen and the thing 
 the same pixels. The policemen who carry the barrier's poles on day 12 are a page of that day alone,
 `cordon_men` ("When a page loads"). The ground composes its tiles from regions of the `ground` page's
 image on every repaint.
+
+## Colors by number
+
+**A long loop of large pictures is held as numbers in place of colors.** The burst water main is 96 pictures as wide as a
+street, 24 for each kind of street it may stand on, all of them needed on one day: 23.3 MB on the graphics card in full
+colors and 6.2 MB by number, one byte a pixel in place of four.
+
+- **The sources** hold at most 255 colors a page, chosen over all the pictures of the page together
+  (`docs/evidence/curly-walrus-the-burst-water-main-in-the-game-2026-12-24/colors.py`). A half-clear edge is a color of its own.
+- **A group with `"by_number": true`** in `assets/atlases/membership.json` is baked as a gray page: a number for each pixel, 0
+  where the picture is quite clear, and in four rows below the pictures the red, the green, the blue and the clearness of each
+  number. A 256th color fails the bake.
+- **`AtlasLibrary.material_of()`** answers what a canvas item has to wear to draw a picture, null for one from a page of
+  colors, and is the only place that hands out the shader, `assets/shaders/colors_by_number.gdshader`.
+- **The shader reads whole pixels**, whatever filter the canvas has, since a mix of two numbers is the number of some third
+  color. So a page by number suits pictures drawn at their own size, and its colors keep the day's light, the dye of the canvas
+  item and the draw order of any other picture.
+- **The page has to reach the card as it was baked**, gray and with no smaller copies of itself; `tests/test_atlas_library.gd`
+  holds that and reads the colors back.
 
 ## When a page loads
 

@@ -394,6 +394,8 @@ src/
 	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
 	                        is along its street and its picture on each of the four sidewalks
 	  site_crew.gd          the two who may work at a dug-up sidewalk: which picture of each shows when
+	  street_loop.gd        what shuts a street from house to house and never stands still, one row a thing: how
+	                        long its ground is and its loop of pictures on each of the four kinds of street
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -640,7 +642,7 @@ src/
 	                         and never where she is;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
-	                         rank, what fills a sidewalk, the roadblock, a fire, the checkpoint kit, the flock), handed
+	                         rank, what fills a sidewalk, what shuts a street and never stands still, the roadblock, a fire, the checkpoint kit, the flock), handed
 	                         its event, its look part, its body part and its drawer as it is made, which holds the
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,

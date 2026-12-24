@@ -100,6 +100,7 @@ func run(t: TestRunner) -> void:
 	_test_each_sidewalk_of_a_mouth_takes_a_place_of_its_own(t)
 	_test_a_chute_hangs_from_a_window_or_not_at_all(t)
 	_test_what_leans_on_a_house_has_one_behind_it(t)
+	_test_the_burst_main_stands_before_no_door_where_its_street_has_room(t)
 	_test_day_one_walls_every_alley_mouth_on_a_lesson_street(t)
 	_test_nothing_leaves_the_tutorial_route_past_its_first_block(t)
 	_test_the_car_accident_seals_from_day_two(t)
@@ -2040,6 +2041,77 @@ func _test_a_chute_hangs_from_a_window_or_not_at_all(t: TestRunner) -> void:
 						"%s: it was moved %.0f px along its street" % [name, by])
 	t.check(hung > 0 and moved > 0 and without > 0,
 			"some hang, some went to the next bay and some have no window (%d, %d, %d)" % [hung, moved, without])
+
+## A door in one bay of each house, as a city's fronts would say it. No house stands here, only the map.
+static func _doors_on(map: CityMap) -> FrontPlaces:
+	var doors := FrontPlaces.new()
+	var grid := FrontGrid.new()
+	for lot in map.building_lots():
+		var front := map.tile_rect_to_world(lot)
+		var bay := (lot.position.x * 7 + lot.position.y) % grid.bays_in(lot.size.x)
+		doors.add(Vector2(front.position.x + (bay + 0.5) * grid.bay_width(), front.end.y))
+	return doors
+
+## **The burst water main has room for all of its ground, and stands before a house's door only where its street has no
+## other place for it**: it ends inside its street, reaches no tree's pit, and leaves her a place before every door handed in, or, on a
+## street with no pit and no alley, every place along it is before one. With none handed in the same streets are sealed.
+func _test_the_burst_main_stands_before_no_door_where_its_street_has_room(t: TestRunner) -> void:
+	var stood := 0
+	var moved := 0
+	var elsewhere := 0
+	for map in _maps:
+		var doors := _doors_on(map)
+		for day: int in [1, 5]:
+			var tree := _tree_for(map, day)
+			_repaint_for(map, day)
+			var none: Array[EventPlan] = []
+			var plain := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree, _seal_rng(map, day),
+					{}, null, _tutorial_for(map, day))
+			var seals := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree, _seal_rng(map, day),
+					{}, null, _tutorial_for(map, day), none, none, null, doors)
+			var name := "seed %d day %d" % [map.city_seed(), day]
+			t.check(_sealed_segments(map, plain).keys() == _sealed_segments(map, seals).keys(),
+					"%s: the same streets are sealed with doors as with none" % name)
+			var before := {}
+			for body in plain:
+				if body.row_id() == "burst_water_main":
+					before[map.street_network().segment_containing(map.world_to_tile(body.placed_at())).key()] = body.placed_at()
+			for body in seals:
+				if body.row_id() != "burst_water_main":
+					continue
+				var segment := map.street_network().segment_containing(map.world_to_tile(body.placed_at()))
+				var street := map.tile_rect_to_world(segment.tile_rect())
+				var ground := body.body_ground().box()
+				stood += 1
+				moved += int(before.get(segment.key(), body.placed_at()) != body.placed_at())
+				t.check(street.encloses(ground), "%s: the main at %s ends inside its street" % [name, body.placed_at()])
+				t.check(not map.fixtures().has_a_pit_under(ground), "%s: and reaches no tree's pit" % name)
+				if segment.horizontal and not _doors_before(doors, street, ground).is_empty():
+					elsewhere += 1
+					t.check(not _has_a_place_before_no_door(map, segment, doors, ground.size.x),
+							"%s: the main at %s stands before a door for want of another place" % [name, body.placed_at()])
+	t.check(stood > 20 and moved > 0 and elsewhere * 4 < stood,
+			"mains stood, some were moved and few stand before a door (%d, %d, %d)" % [stood, moved, elsewhere])
+
+## The doors of `doors` on the upper side of `street` that `ground` leaves her no place before.
+static func _doors_before(doors: FrontPlaces, street: Rect2, ground: Rect2) -> Array[float]:
+	return doors.near(Vector2(ground.get_center().x, street.position.y),
+			ground.size.x * 0.5 + Tuning.PLAYER_BODY_RADIUS - 0.5)
+
+## Whether a thing `long` px long has a place on `segment`, clear of both ends, before none of `doors`: asked of a street with
+## no pit and no alley, and answered false for any other, whose places are fewer.
+static func _has_a_place_before_no_door(map: CityMap, segment: StreetNetwork.Segment, doors: FrontPlaces, long: float) -> bool:
+	var street := map.tile_rect_to_world(segment.tile_rect())
+	if map.fixtures().has_a_pit_under(street) or map.rect_tiles(segment.tile_rect().grow_individual(0, 1, 0, 1)).any(
+			func(tile: Vector2i) -> bool: return Tile.is_alley(map.tile_at(tile))):
+		return false
+	var at := street.position.x + Tuning.PLAYER_BODY_RADIUS + 8.0
+	while at + long < street.end.x - Tuning.PLAYER_BODY_RADIUS - 8.0:
+		# A place is looked for in steps of 8 px, so a gap has to be that much longer than the thing.
+		if _doors_before(doors, street, Rect2(at - 4.0, street.position.y, long + 8.0, street.size.y)).is_empty():
+			return true
+		at += 1.0
+	return false
 
 ## **What leans on a house has one behind it, all along** (`SidewalkFilling.Picture.leans_on_a_front()`): the scaffolding, and
 ## the dumpster whose chute hangs from a window, which stands without the chute everywhere else.

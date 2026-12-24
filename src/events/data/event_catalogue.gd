@@ -3096,7 +3096,7 @@ func _works_fence() -> EventDef:
 	var row := _draft("works_fence")
 	row.scripted_on(0, 1)
 	# Mesh panels on feet cast thin lines, not a slab, so no body shadow patch goes under the
-	# picture, as under the burst main.
+	# picture.
 	row.look(LookSpec.of(EventDef.Look.WORKS_FENCE).casting_no_shadow())
 	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
 			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))

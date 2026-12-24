@@ -1998,7 +1998,7 @@ pavements either side of them are ground she can walk. What closes them is
 meter to squeeze past. **It is still not a third thing to sum**: a seal is a catalogue row, so it
 emits the way every event does and `WorldContext.excitement_sources_at` is unchanged. What has changed is
 that a seal may be loud, and only this one is — the fallen tree (one trunk kerb to kerb) and the
-burst main (a crater between two barriers) leave no gaps to close and stay at zero.
+burst water main (torn ground and water from house to house) leave no gaps to close and stay at zero.
 
 **A crash can stand in a tutorial route's mouth.** Day 2's route names the mouth straight on at the bend for it
 ("Sealing the tree"). It is the same row and the same loud field, placed where it is felt walking up to the
@@ -2145,7 +2145,11 @@ tiles of either, and no row that walks sets out inside one (`SharedGroundRule`; 
 "Separation"). **No vehicle of a seal, a burnt-out car included, stands across the power station's door**, where the
 neighbor goes in to work (minty-hedgehog #449): on that street the seal stands beside the door, one of the door's two
 tiles left open and no vehicle reaching past the street's end, and where a vehicle is too long for that, as the moving
-van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **A thing whose
+van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **The burst water main, the longest thing along its
+street, stands clear of the ways in**: at the place nearest the street's middle that has room for all of its ground, with
+no tree's pit under it and both crossing streets' sidewalks free, before no house's door (`CityFronts.house_doors()`) and
+across no mouth of an alley or an archway (`SealPlanner._leaves_the_ways_in_open()`). A street with no such place takes
+another of the day's hard pictures that leaves them open, and only where none does the main stands before one. **A thing whose
 job is to stand in the way costs route and nothing else** — `construction`, `delivery_van` and
 `barricade` carry no field at all, so they cost only the detour; `cafe_tables` and `market_stall`
 are genuine sources as well as bodies and still charge the meter, tightly, to whoever actually
