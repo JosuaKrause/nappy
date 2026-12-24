@@ -597,11 +597,11 @@ func _test_the_waiting_dog_rests_stands_alert_and_gallops(t: TestRunner) -> void
 	_hold(instance, instance_where, her, STEP)
 	t.check(_is_drawn_from(await _stood_pictures(t, instance), rises), "and back inside, it stands up again")
 	_hold(instance, instance_where, her, def.pursuit().warns_for() + 0.2)
-	# Galloping it draws one picture of its run after another, and only those.
+	# Galloping it draws one picture of its run after another, and only those, until it is at her.
 	var run := _dog_in(ModelledFigure.charging_dog(), ModelledFigure.Pose.RUNNING)
 	var shown := {}
 	var gallop := not instance.is_telegraphing()
-	for i in 40:
+	for i in 16:
 		pictures = await _stood_pictures(t, instance)
 		gallop = gallop and _is_drawn_from(pictures, run)
 		shown.merge({pictures[0]: true})

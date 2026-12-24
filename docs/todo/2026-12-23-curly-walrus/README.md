@@ -33,7 +33,7 @@ priority: now
 
 **Where a step's work is planned in another entry it is built there and not filed twice**: the item names the entry, holds what that entry does not, and is deleted when its step is in the game.
 
-**Items.** Each keeps its step's number. Step 3, the parked vans and trucks at real size with the repair van's three crews, is in the game, so no item holds it.
+**Items.** Each keeps its step's number. Step 3, the parked vans and trucks at real size with the repair van's three crews, and step 7, the shouting man, the man with the leaf blower, the dog walker and all the dogs, are in the game, so no item holds them.
 
 1. [what-shuts-a-sidewalk.md](what-shuts-a-sidewalk.md)
 2. [the-squares-fountain-and-statue.md](the-squares-fountain-and-statue.md)
@@ -43,7 +43,6 @@ Then, from step 4:
 4. [what-shuts-a-whole-street.md](what-shuts-a-whole-street.md)
 5. [street-trees-and-the-trees-of-squares.md](street-trees-and-the-trees-of-squares.md)
 6. [the-fire-truck-the-unmarked-van-and-the-army-truck.md](the-fire-truck-the-unmarked-van-and-the-army-truck.md)
-7. [the-dog-walker-and-the-dogs.md](the-dog-walker-and-the-dogs.md)
 8. [garbage-sacks-and-litter.md](garbage-sacks-and-litter.md)
 9. [the-roofs.md](the-roofs.md)
 10. [roadblocks-and-the-checkpoints-hut-and-boom.md](roadblocks-and-the-checkpoints-hut-and-boom.md)

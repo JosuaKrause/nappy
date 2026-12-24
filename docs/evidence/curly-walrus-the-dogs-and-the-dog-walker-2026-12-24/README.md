@@ -1,10 +1,10 @@
 # The dogs and the man who walks one, as models
 
-For the queue entry curly-walrus, step 7, its first half. **Nothing in the game changes here**: the models, their pictures and their
-shadows to look at, and what an install needs.
+For the queue entry curly-walrus, its step 7: the models of the dogs and of the man who walks one, their pictures and their
+shadows, and what they look like in the running game (`in-game/`).
 
 **Why.** "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten).
-The drawings in the game today were read for what each thing does and which poses it needs, and for nothing of its look.
+The old drawings were read for what each thing does and which poses it needs, and for nothing of its look.
 
 **What it shows.** One dog, built from bones and measures, and three breeds of it, told apart by shape, color and stance:
 
@@ -18,9 +18,10 @@ The man is on the bones, the size and the 32-picture walk of the city's people (
 the walk of `leafy-stork-crowd-walks-in-32-2026-12-21`). He is stout, past fifty, bearded, in a blue wool cap, a padded olive vest and a checked red
 shirt. His right hand holds the leash.
 
-**Limits.** The street, the houses, she and the light are the running game's (city 4242, day 1); the pictures are laid into it by a probe, so
-nothing here is played, and she stands still. The crowd, the cars and the drawn street trees are taken off. No phone was looked at.
-The leash is a line drawn by code here as in the game, made from the table below.
+**Limits.** In `in-game/` the game itself puts each of them down and moves them, on a street with no street tree in view and with the
+day's other events taken off; she is held still or walked by the probe. In the pictures and clips beside this file the street, she and the light are the running
+game's (city 4242, day 1) and the pictures are laid into it by a probe, so nothing there is played; the crowd, the cars and the drawn street trees are taken
+off. No phone was looked at. The leash is a line drawn by code, made from the table below.
 
 ## The pictures
 
@@ -30,8 +31,7 @@ The leash is a line drawn by code here as in the game, made from the table below
 | `dog-walker-goes-{right,left,down,up}.webp` | He and his dog at 32 px a second; the paving stands still under their feet |
 | `dog-walker-stands.webp` | He holds against the pull, then the dog sniffs, then it looks round |
 | `loose-dog-runs-past.webp`, `loose-dog-runs-down.webp` | The loose dog at 132 px a second |
-| `charging-dog-warns-and-comes.webp` | It sits, stands up, warns, comes at 130 px a second, gives up, turns and trots off at 110 |
-| `*-slow.webp` | The same pictures at a third of the speed |
+| `loose-dog-runs-past-slow.webp` | The same pictures at a third of the speed |
 | `every-way-{gaits,poses}.png`, `every-way-moving.webp` | Every way of the map, from the pictures themselves, twice as large as in the game and as large |
 | `pictures/` | Every picture at the game's size, a sheet a pose: a row a way, a column a picture; `things.json` is the table |
 
@@ -39,7 +39,7 @@ Every clip has a picture each 50 ms, the slow ones each 150 ms.
 
 ## What they do, and at which pace
 
-Read from the table of events, `EventInstance` and `FigureLook`. **A picture belongs to the ground covered**: it is the share of a cycle that ground
+Read from the table of events and `EventInstance`. **A picture belongs to the ground covered**: it is the share of a cycle that ground
 is, and `cycle` in `things.json` has the pixels of the map a cycle covers along each way, less up and down the screen than across, as the
 camera shortens the ground. So no paw or shoe slides in any direction.
 
@@ -74,7 +74,7 @@ map. For a mirrored picture x is taken with the other sign.
 
 - **The walked dog's** goes from the man's right hand to the top of the collar. It is drawn between the two, over the one farther up the screen and under the one
   nearer. He walks with the dog 27 units of ground ahead (27 px across, 17 px up or down) and to his right by 4 px going across, 9 to
-  14 px going up or down, so that he never hides it. Today it is always 26 px to one side of him, whichever way he goes.
+  14 px going up or down, so that he never hides it.
 - **The loose dog's** hangs from the right side of its collar, over the first of the two places in `drag` (past the chest, beside the elbow) to the second, on
   the ground beside its hind legs. Behind it lies a chain of 13 links of 2 px, each pulled along by the one before it (`Dragged` in
   `scenes.py`), so that it follows late and rounds a corner after the dog, and ends in the loop for a hand.
@@ -88,23 +88,12 @@ map. For a mirrored picture x is taken with the other sign.
 | Loose | 34 × 33 | 16, 23 | 350 | 38 × 27 | 24, 9 | 112 |
 | Charging | 47 × 43 | 22, 30 | 396 | 53 × 38 | 33, 13 | 232 |
 
-Together, cut to what is on each as the bake cuts them (`pack.py` prints it): 1564 pictures, 3.4 MB in memory and 1.2 MB of download; 632 shadows, 1.5 MB in memory and
-0.2 MB of download. The 46 drawings they replace go. A pose with no shadow of its own takes the one `SHADED` in `scenes.py` names.
-What can be left out if that is too much: `walk_bark` and `gallop_bark` in every other picture, 140 pictures.
+Together, everything rendered, cut to what is on each as the bake cuts them (`pack.py` prints it): 1564 pictures, 3.4 MB in memory and 1.2 MB of download; 632 shadows, 1.5 MB in memory and
+0.2 MB of download. A pose with no shadow of its own takes the one `SHADED` in `scenes.py` names.
 
-## What an install touches
-
-- `src/events/simulation/views/event_pictures.gd`: `PERSON*`, `DOG*`, `dog_picture()`, `CHARGING_DOG*`, the pictures a look is made of and the one
-  her thought shows (`DOG`, the side view).
-- `src/events/simulation/views/figure_look.gd`: `_draw_dog_walker()`, `_draw_loose_dog()`, `_charging_dog_pictures()`, with the two leashes.
-- `src/events/simulation/views/event_look.gd`: the bob (`current_bob()`), which these pictures have in them, the two halves of the old stride
-  (`gait_is_second_half()`), and what tells a redraw apart (`_picture_key()`).
-- `src/events/simulation/event_footprints.gd`, which measures the charging dog by its alert picture, and `LOOSE_LEAD_REACH` in
-  `src/events/data/event_catalogue.gd`.
-- `src/world/modelled_figure.gd` already has what a figure of this kind needs: gaits by the ground covered, mirrored ways, long shadows.
-- `assets/atlases/membership.json` (46 members of `events`), a row in `tools/render_models.py`, `docs/GRAPHICS.md`, and the suites `test_event_strides`,
-  `test_event_redraw`, `test_event_views`, `test_hint_pictures`, `test_seen_things`, `test_thought_picture`.
-- The badge at the screen's edge that says a dog is coming is a sign and stays.
+**In the game** are the 1176 pictures and 584 shadows of what it shows (`pack.py --game`, `GAME` in it), under `art/illustrated/{dog-walker,walked-dog,loose-dog,charging-dog,long-shadows}/`.
+Him standing and holding against the pull, the walked dog and the loose one standing, looking round and sniffing, and every turn on the spot are rendered and left out: over
+13000 ticks of days walked neither the man nor the loose dog ever stood.
 
 ## Made after
 

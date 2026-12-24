@@ -20,15 +20,6 @@ PAGE, INK = (38, 36, 42), (236, 232, 224)
 STILLS = {"all": ((590, 160, 1110, 440), (716, 304, 1086, 440))}
 
 
-def charging(n):
-    """How far the dog of the charge has gone after `n` pictures, in pixels of the screen (`scenes.py`, `charges()`)."""
-    if n < 45:
-        return 0.0, 0.0
-    if n < 68:
-        return -13.0 * (n - 44), 0.0
-    return -299.0 + max(0, n - 74) * 11.0, 0.0
-
-
 # A clip: the scene, what is cut out of the screen as large as in the game, what of it is shown three times as large beneath or
 # beside it, how many pixels of the screen that second window moves on from each picture to the next, how long a picture
 # stands, and the first and the last picture taken. With no street the large window stands alone.
@@ -41,13 +32,11 @@ CLIPS = {
     "loose-dog-runs-past": ("loose-west", (480, 200, 1240, 450), (1250, 340, 1450, 450), (-13.2, 0.0), 50, 13, 58),
     "loose-dog-runs-past-slow": ("loose-west", None, (1250, 340, 1450, 450), (-13.2, 0.0), 150, 13, 58),
     "loose-dog-runs-down": ("loose-down", (540, 0, 840, 720), (650, -140, 810, 20), (0.0, 13.2), 50, 11, 48),
-    "charging-dog-warns-and-comes": ("charge", (560, 200, 1240, 450), (1000, 340, 1200, 450), charging, 50, 0, 101),
-    "charging-dog-slow": ("charge", None, (1000, 340, 1200, 450), charging, 150, 40, 80),
 }
 
 
 def moved(box, by, n):
-    x, y = (round(c) for c in (by(n) if callable(by) else (by[0] * n, by[1] * n)))
+    x, y = (round(c * n) for c in by)
     return (box[0] + x, box[1] + y, box[2] + x, box[3] + y)
 
 
