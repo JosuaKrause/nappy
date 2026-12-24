@@ -116,7 +116,7 @@ func _test_whoever_stands_by_the_crash_takes_the_tile_under_his_feet(t: TestRunn
 	var row := Shipped.rows().by_id("car_accident")
 	for map: WorldMap in [NorthSouthStreet.new(), EastWestStreet.new()]:
 		var pieces := BodyStance.of(map, row, _AT, Vector2.RIGHT).pieces()
-		for piece in pieces.slice(row.body().pieces().size()):
+		for piece: StandingPiece in pieces.slice(row.body().pieces().size()):
 			t.check(piece.tiles().has(map.world_to_tile(piece.center())), "somebody at %s takes his own tile" % piece.center())
 
 func _test_a_row_that_spans_the_street_stands_at_its_kerb(t: TestRunner) -> void:

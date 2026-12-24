@@ -18,8 +18,10 @@ Each picture shows for 50 ms, at twice the size of the game's pixels.
 
 - `crash.py`: the two cars nose to nose, what lies on the road, and the steam. The cars are those of
   `brisk-toad-blender-crashed-cars-2026-12-14`, 1.9 times the model, the size of the crowd's cars.
-- `people.py`, `scene.py`: the two drivers, their argument and the two who look on, unchanged from pull request #2342 (`refs/pull/2342/head`,
-  e1f63166199796c7e1ffd30a2b0dc895f1b7af64), which drew them first and shows them at that size. Where the two who look on stand in the
+- `people.py`, `scene.py`: the two drivers, their argument and the two who look on, from pull request #2342 (`refs/pull/2342/head`,
+  e1f63166199796c7e1ffd30a2b0dc895f1b7af64), which drew them first and shows them at that size. The arms of the two who look on are held clear of the
+  coat here (`arms.png`: before and now, beside the drivers and a walker of the crowd), and so is the blue driver's hand on his chest.
+- `compare.py`: makes `arms.png` and `steam.webp`, the steam of #2342's clip beside the steam now, both at the game's speed. Where the two who look on stand in the
   game is `CarCrash`'s.
 - `render.py`, `pieces.py`: the pictures of the cars, the road, the steam and the long shadow. Both scripts come from pull request #2765
   (fc2b21fa1), which holds the works fence and the crane.
