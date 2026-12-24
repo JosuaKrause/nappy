@@ -10,28 +10,38 @@ hand, her shadow is two plain ovals, and dusk is the game's tint laid over the w
 
 | Picture | What to compare |
 |---|---|
+| `mats-or-none.webp` | The poured floor with nothing under the swings and at the slide's end but its light island (A), and with light mats there (B): which of the two looks like a floor made for them |
+| `large-park-three-floors-2.webp` | **The floors as they are now**, on a large park's playground: whether each piece has its place on the poured floor's islands, and whether the swings' chains show |
+| `close-2.webp`, `dusk-2.webp` | The same close and at dusk |
 | `large-park-three-floors.webp` | A large park's playground, 7 by 4 tiles, on today's sand and on both floors, twice the game's size: which floor says playground, and whether she stands out from it |
 | `small-park-three-floors.webp` | The same for a small park's, 3 by 3 tiles with the swings alone |
 | `close.webp` | The swings' corner five times the game's size: seams, grains, mats and the concrete's edge |
 | `dusk.webp` | The large one at dusk: whether she and the pieces still stand out |
 
+The four without a number are the first attempt, whose round shape ended under the slide's ladder by chance.
+
 **What real ones have**, from photographs of New York City playgrounds (Hunters Point South, Loreto, Real Good and the one at 174
 Street, on Wikimedia Commons; none is kept here): gray or slate tiles two feet square with dark seams, no two quite the same shade,
-now and then one of another color, and a flush band of concrete at the edge. Thicker mats lie where feet land.
+now and then one of another color, and a flush band of concrete at the edge.
 
 ## How it was made
 
 At the commit this folder came after, a320a2a293bd5c65115185eeb01672963c6ae4d1, with Blender on the graphics card:
 
     blender --background --factory-startup --threads 4 --python-exit-code 1 --python make_play.py -- --out DIR --card
+    blender --background --factory-startup --threads 4 --python-exit-code 1 --python make_swing.py -- --out DIR2 --card
     uv run python sheet.py --play DIR --out .
 
 `make_play.py` is the model and stands on the ground's (`docs/evidence/sandy-penguin-the-ground-2026-12-19/`); `sheet.py` lays the
-pictures with the game's own art. Nothing here is in the game's art yet.
+pictures with the game's own art, among it the swings of `make_swing.py`. The game's pictures are installed with
+`tools/render-models.sh ground park-things`. `GroundTiles.PLAY_FLOOR` says which floor the game lays: poured rubber, since gray tiles
+look like one more sidewalk at the game's size.
 
 ## Tried and left
 
 - **Tiles and mats in slate blue.** The stroller is dark blue, and at dusk, when everything goes bluer, it stood out less. They are a
   neutral gray.
-- **Dark mats under the swings** looked like pits.
+- **Dark mats** under the swings and at the slide's end, the thicker mats many real playgrounds have there. The player found that they
+  "look odd. maybe it's because of their color": at the game's size they read as holes. Light ones (B) are quieter, and none at all (A)
+  is quieter still, since the light island already marks where feet land. A is what the floor has.
 - **Poured rubber with two islands that touch**: between them a dark sliver stayed, which looked like a leaf.

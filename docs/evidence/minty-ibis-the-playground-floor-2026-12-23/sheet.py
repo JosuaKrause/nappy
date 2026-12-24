@@ -33,6 +33,11 @@ class Play(park.Page):
     def piece(self, name):
         return Image.open(self.play / f"{name}.png").convert("RGBA")
 
+    def open(self, name):
+        """The swings of `make_swing.py`, once DIR has them."""
+        again = self.play / f"{Path(name).name}.png"
+        return Image.open(again).convert("RGBA") if again.exists() else super().open(name)
+
     def strip(self, one, x0, y0, x1, y1):
         for x in range(x0, x1, one.width):
             for y in range(y0, y1, one.height):
@@ -42,7 +47,7 @@ class Play(park.Page):
         """A playground of `wide` by `high` tiles whose corner is at (x, y)."""
         x1, y1 = x + wide * 32, y + high * 32
         if kind == "sand":
-            self.fill("svg-transfer/tiles/sand", x, y, x1, y1)
+            self.strip(Image.open(HERE.parent / "archive/rejected-graphics/playground-sand-2026-12-23/sand.png").convert("RGBA"), x, y, x1, y1)
             return
         self.strip(self.piece(f"play_{kind}"), x, y, x1, y1)
         if kind == "tiles":
@@ -69,13 +74,13 @@ class Play(park.Page):
         self.her(x, y)
 
 
-def large(play, kind):
+def large(play, kind, mats=False):
     page = Play(play, 400, 240)
     page.lawn(0, 0, 400, 240)
     page.strip(page.open("ground/path_up"), 66, 0, 106, 240)
     x, y = 104, 60
     page.floor(kind, x, y, 7, 4)
-    if kind != "sand":
+    if kind != "sand" and mats:
         page.mats(x + 54, y + 44)
         page.lay(page.piece("play_mat"), x + 126 - 14, y + 42 - 10)
     page.stand("swing", x + 54, y + 44)
@@ -86,13 +91,13 @@ def large(play, kind):
     return page.made()
 
 
-def small(play, kind):
+def small(play, kind, mats=False):
     page = Play(play, 200, 180)
     page.lawn(0, 0, 200, 180)
     page.strip(page.open("ground/path_up"), 26, 0, 66, 180)
     x, y = 64, 50
     page.floor(kind, x, y, 3, 3)
-    if kind != "sand":
+    if kind != "sand" and mats:
         page.mats(x + 48, y + 44)
     page.stand("swing", x + 48, y + 44)
     page.walks(x + 24, y + 80)
@@ -135,6 +140,9 @@ def main():
     save("large-park-three-floors", sheet([[(wide[kind], said)] for kind, said in NAMES.items()], 2))
     save("small-park-three-floors", sheet([[(narrow[kind], said) for kind, said in NAMES.items()]], 2))
     save("close", sheet([[(wide[kind].crop((96, 50, 256, 150)), said)] for kind, said in NAMES.items()], 5))
+    ways = {"A: no mats": False, "B: light mats": True}
+    pairs = [(large(options.play, "poured", mats), small(options.play, "poured", mats), said) for said, mats in ways.items()]
+    save("mats-or-none", sheet([[(big, said), (little, said)] for big, little, said in pairs], 2))
     save("dusk", sheet([[(dusk(wide[kind]), f"{said}, dusk")] for kind, said in NAMES.items()], 2))
 
 

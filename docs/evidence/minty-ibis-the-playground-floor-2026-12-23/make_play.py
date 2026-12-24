@@ -5,7 +5,7 @@
 The scene, the light and the kinds of picture are `ground.py`'s of `sandy-penguin-the-ground-2026-12-19`, whose `make.py` this
 runs with the pieces below. `play_tiles` and `play_poured` are floors: they meet themselves at every edge, and a tile of rubber,
 0.64 m a side (two feet are 0.61), is half a tile of the game wide and a third of one deep, so a seam lies on every line of the
-game's tiles. `play_tile_light` is one tile of the other color, `play_mat` the thicker mat where feet land, under a swing and at a
+game's tiles. `play_tile_light` is one tile of the other color, `play_mat` a mat for where feet land, under a swing and at a
 slide's end, and `play_shape_WIDExHIGH` the second color of poured rubber for a playground of that many tiles. `play_edge_*` is the
 concrete between the rubber and the lawn, level with both, two tiles of it.
 """
@@ -32,7 +32,7 @@ RUBBER = ["6f7573"] * 5 + ["737977", "6b716f", "757b79"]
 SEAM = "545958"
 LIGHT = "87928c"
 GRAINS = ("777d7b", "686e6c", "7b817f")
-MAT, MAT_GRAINS = "5c6261", ("646a69", "555a59")
+MAT, MAT_EDGE, MAT_GRAINS = "aaa28b", "857d67", ("b1a992", "a29a83")
 POURED, POURED_GRAINS = "61716f", ("6a7a77", "586765", "718079", "54605f")
 SECOND, SECOND_GRAINS = "9a9179", ("a39a82", "8f866f", "aaa28b", "877e69")
 CONCRETE, CONCRETE_GRAINS = "9c958a", ("a49d92", "938c81")
@@ -66,45 +66,51 @@ def one_tile():
 
 
 def mat():
-    """A mat 1.1 m wide and as deep, 3 cm thick and slanted all round."""
+    """A mat 1.1 m wide, a little lighter than the island it lies on, with round corners and a thin edge."""
     scene, chance = ground.Ground(), random.Random(64)
     pieces.clear(scene, 28, 20)
     scene.thing(0, 0)
-    scene.slab(0.5, 27.5, 1.0, 18.0, MAT, 0.9, 0.9, 0.8)
-    for _ in range(46):
-        scene.pebble(chance.uniform(3, 25), chance.uniform(3.4, 16.4), chance.uniform(0.4, 0.8), chance.choice(MAT_GRAINS), high=1.5)
+
+    def ring(less):
+        made = []
+        for k, (x, r) in enumerate(((23.0, 15.0), (5.0, 15.0), (5.0, 5.0), (23.0, 5.0))):
+            for turn in range(7):
+                a = math.tau / 4 * (k + turn / 6)
+                made.append((x + (4.5 - less) * math.cos(a), r + (3.6 - less) * math.sin(a)))
+        return made
+
+    scene.shape(ring(0.0), MAT_EDGE, 0.02)
+    scene.shape(ring(0.8), MAT, 0.05)
+    for _ in range(40):
+        scene.pebble(chance.uniform(4, 24), chance.uniform(4, 16), chance.uniform(0.4, 0.8), chance.choice(MAT_GRAINS))
     return scene
 
 
+# The islands of the second color, by the playground's size in tiles: the middle of each from its northwest corner and half its size, in
+# px. On the large one the first holds the swings and the slide's end and the second the seesaw, as `Playground` (`src/city/`) stands
+# them; on the small one it holds the swings' seats.
+ISLANDS = {(7, 4): (((89, 49), (77, 35)), ((172, 104), (43, 15))), (3, 3): (((48, 47), (38, 28)),)}
+
+
 def wave(wide, high):
-    """The second color: an island with one long soft curve for an edge, and on a wide playground a small round one beside it."""
+    """The second color: islands with one long soft curve for an edge."""
 
     def build():
         scene, chance = ground.Ground(), random.Random(wide * 10 + high)
         w, h = wide * TILE, high * TILE
         pieces.clear(scene, w, h)
-        middle = (w * (0.38 if wide > 4 else 0.5), h * 0.5)
-        rim = (min(w * 0.3, 70.0), h * 0.34)
-        ring = []
-        for k in range(120):
-            a = math.tau * k / 120
-            far = 1.0 + 0.10 * math.sin(2 * a + 0.6) + 0.06 * math.sin(3 * a + 2.0)
-            ring.append((middle[0] + rim[0] * far * math.cos(a), middle[1] + rim[1] * far * math.sin(a)))
         scene.thing(0, 0)
-        scene.shape(ring, SECOND, 0.02)
-        if wide > 4:
-            dot = [(w * 0.86 + 20 * math.cos(math.tau * k / 60), h * 0.4 + 14 * math.sin(math.tau * k / 60)) for k in range(60)]
-            scene.shape(dot, SECOND, 0.02)
-        spots = 0
-        while spots < wide * high * 40:
-            x, r = chance.uniform(0, w), chance.uniform(0, h)
-            a = math.atan2((r - middle[1]) / rim[1], (x - middle[0]) / rim[0])
-            far = 1.0 + 0.10 * math.sin(2 * a + 0.6) + 0.06 * math.sin(3 * a + 2.0)
-            inside = math.hypot((x - middle[0]) / rim[0], (r - middle[1]) / rim[1]) < far - 0.04
-            inside = inside or wide > 4 and math.hypot((x - w * 0.86) / 20, (r - h * 0.4) / 14) < 0.93
-            spots += 1
-            if inside:
-                scene.pebble(x, r, chance.uniform(0.4, 0.95), chance.choice(SECOND_GRAINS))
+
+        def far(a):
+            return 1.0 + 0.05 * math.sin(2 * a + 0.6) + 0.03 * math.sin(3 * a + 2.0)
+
+        for (x, y), (rx, ry) in ISLANDS[wide, high]:
+            turns = [math.tau * k / 120 for k in range(120)]
+            scene.shape([(x + rx * far(a) * math.cos(a), h - y + ry * far(a) * math.sin(a)) for a in turns], SECOND, 0.02)
+            for _ in range(round(rx * ry * math.pi / 25)):
+                a, out = chance.uniform(0, math.tau), math.sqrt(chance.random()) * 0.95
+                at = (x + rx * far(a) * out * math.cos(a), h - y + ry * far(a) * out * math.sin(a))
+                scene.pebble(*at, chance.uniform(0.4, 0.95), chance.choice(SECOND_GRAINS))
         return scene
 
     return build
