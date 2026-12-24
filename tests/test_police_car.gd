@@ -361,8 +361,9 @@ func _test_off_the_carriageway_it_stops_for_her_pram(t: TestRunner) -> void:
 	var along: Vector2 = kerb[2]
 	var edge := lane + outward * absf(outward.dot(map.grid().size_of(map.world_to_tile(lane)))) * 0.5
 	var route := PackedVector2Array([lane - along * _beyond_its_warning(), lane + along * 200.0])
-	# Her centre a few pixels onto the sidewalk, her pram reaching into the lane toward the car.
-	var on_the_sidewalk := edge + outward * 4.0
+	# Her centre just on the sidewalk, her pram reaching into the lane further than the car can keep over for it: a few px
+	# further back it goes past, clear of the pram.
+	var on_the_sidewalk := edge + outward * 0.5
 	var car_where := WhereSheIs.nowhere()
 	var car := _car(t, _patrol(), route, map, car_where)
 	var player := _her(t, on_the_sidewalk, -outward)
