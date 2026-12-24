@@ -397,7 +397,8 @@ static func _is_a_wall_by_cost(def: EventDef) -> bool:
 ## **An authored scene's row at the location its tile names**, or null with the reason appended to
 ## `why`. A recipe keeps its data: `at` names the tile, and so the location holding it
 ## (`DayLocations.holding()`, of the ground under it), which is asked once, as a dawn phase asks a
-## location: the tile is one the location takes for the row (`LocationFit`), the candidate built
+## location: the tile is one the location takes for the row (`LocationFit`), or a front her walk may lay a
+## fire on as its second choice (`RowGround.fronts_short_of_road()`), the candidate built
 ## there on a private stream (`route_seed`, so unrelated actors cannot move a required path), a
 ## recurring row's route kept on its location's run as the day's unit draw keeps it
 ## (`Location.run()`), and the day's rules allow it (`StreetInvalidation`, the calm `calm` says
@@ -430,7 +431,7 @@ static func recipe_placement(def: EventDef, day: int, map: CityMap, builder: Pla
 		why.append("no location holds tile %s" % tile)
 		return null
 	var fit := LocationFit.new(day, map, builder, ground)
-	if not tile in fit.tiles(def, location):
+	if not tile in fit.tiles(def, location) and not tile in ground.fronts_short_of_road(def):
 		why.append("the location holding tile %s does not take %s there" % [tile, def.id()])
 		return null
 	var rng := RandomNumberGenerator.new()

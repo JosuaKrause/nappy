@@ -141,9 +141,9 @@ func _test_no_car_ever_meets_one_who_crosses_on_red(t: TestRunner) -> void:
 		for tick in 180:
 			crowd.step(STEP)
 			var off := walker.position - car.position
-			if absf(off.x) < 18.0:
+			if absf(off.x) < TheCar.half_width(Vector2.DOWN) + 4.0:
 				nearest = minf(nearest, absf(off.y))
-		t.check(nearest > car.lane().shape().reach(), "a car %d px off does not meet them (%.0f px at the nearest)" % [before, nearest])
+		t.check(nearest > TheCar.half_length(Vector2.DOWN), "a car %d px off does not meet them (%.0f px at the nearest)" % [before, nearest])
 		free_crowd(crowd)
 
 ## Lets the crowd go on until `walker` is over the road: how much room `car` left him along its lane, and how far he left the line
@@ -161,10 +161,10 @@ func _cross(crowd: Crowd, walker: CrowdAgent, car: CrowdAgent, slow: CrowdAgent 
 		line = walker.position.y if line == INF else line
 		off_line = maxf(off_line, absf(walker.position.y - line))
 		var off := walker.position - car.position
-		if absf(off.x) < 18.0:
+		if absf(off.x) < TheCar.half_width(Vector2.DOWN) + 4.0:
 			nearest = minf(nearest, absf(off.y))
 	_is_over = _short(walker) < -_curbs.road_px()
-	return Vector2(nearest - car.lane().shape().reach(), off_line)
+	return Vector2(nearest - TheCar.half_length(Vector2.DOWN), off_line)
 
 func _test_who_crosses_on_red_keeps_his_line(t: TestRunner) -> void:
 	for before in range(-80, 400, 60):
