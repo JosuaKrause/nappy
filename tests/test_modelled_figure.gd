@@ -30,6 +30,8 @@ class Man:
 	var gaits: Array[ModelledFigure.Pose]
 	var still: Array[ModelledFigure.Pose]
 	var mirrored: Array[ModelledFigure.Pose]
+	## How many walks his round of pictures is.
+	var walks_a_round := 1
 
 	func _init(named: String, drawn: ModelledFigure, steps: Array[ModelledFigure.Pose],
 			stands: Array[ModelledFigure.Pose], both_sides: Array[ModelledFigure.Pose]) -> void:
@@ -38,6 +40,15 @@ class Man:
 		gaits = steps
 		still = stands
 		mirrored = both_sides
+
+	## The same man, whose round is `walks` walks.
+	func over(walks: int) -> Man:
+		walks_a_round = walks
+		return self
+
+	## The ground his round of a walk covers, in px.
+	func ground_a_round() -> float:
+		return ModelledFigure.WALK_CYCLE if walks_a_round == 1 else 69.8
 
 	func poses() -> Array[ModelledFigure.Pose]:
 		return still + gaits
@@ -48,12 +59,12 @@ class Man:
 	## How many pictures `pose` has, facing one way.
 	func pictures_of(pose: ModelledFigure.Pose) -> int:
 		if pose in WALKS:
-			return ModelledFigure.WALK_PICTURES
+			return ModelledFigure.WALK_PICTURES * walks_a_round
 		return ModelledFigure.RUN_PICTURES if pose in gaits else 1
 
 	## How many shadows it has.
 	func shadows_of(pose: ModelledFigure.Pose) -> int:
-		return ModelledFigure.WALK_SHADOWS if pose in WALKS else pictures_of(pose)
+		return ModelledFigure.WALK_SHADOWS * walks_a_round if pose in WALKS else pictures_of(pose)
 
 
 func _men() -> Array[Man]:
@@ -69,6 +80,8 @@ func _men() -> Array[Man]:
 				[ModelledFigure.Pose.STANDING, ModelledFigure.Pose.ALERT, ModelledFigure.Pose.LUNGING,
 				ModelledFigure.Pose.CREEPING, ModelledFigure.Pose.WALKING, ModelledFigure.Pose.RUNNING]),
 		Man.new("guard", ModelledFigure.guard(), guards_gaits, stands, stands + guards_gaits),
+		Man.new("shouter", ModelledFigure.shouter(), [ModelledFigure.Pose.WALKING], [],
+				[ModelledFigure.Pose.WALKING]).over(2),
 	]
 
 func run(t: TestRunner) -> void:
@@ -136,7 +149,8 @@ func _test_every_way_he_faces_is_his_own_or_the_east_mirrored(t: TestRunner, man
 				% [name, strangers])
 
 ## **A mirrored man's left leg is the right one of his picture**, so going west he is in the picture that going
-## east he is in half a cycle later, whatever ground he has covered.
+## east he is in half a cycle later, whatever ground he has covered. The man whose round is two walks does something
+## of his own with his arms over it, and goes on in the same picture.
 func _test_a_mirrored_gait_takes_the_step_of_the_way_it_goes(t: TestRunner, man: Man) -> void:
 	for pose in man.gaits:
 		if pose not in man.mirrored:
@@ -144,11 +158,12 @@ func _test_a_mirrored_gait_takes_the_step_of_the_way_it_goes(t: TestRunner, man:
 		var off := 0
 		for sector: int in MIRROR_OF:
 			var pictures := man.pictures_of(pose)
+			var on := 0 if man.walks_a_round > 1 else pictures >> 1
 			for ground in GROUND:
 				var drawn := _step_of(man.figure.picture(pose, sector, ground))
 				var east := _step_of(man.figure.picture(pose, MIRROR_OF[sector], ground))
-				off += 1 if posmod(drawn - east, pictures) != pictures >> 1 else 0
-		t.check(off == 0, "%s '%s' is half a cycle on where it is mirrored (%d are not)"
+				off += 1 if posmod(drawn - east, pictures) != on else 0
+		t.check(off == 0, "%s '%s' is the step of the way he goes where it is mirrored (%d are not)"
 				% [man.word, ModelledFigure.WORDS[pose], off])
 
 ## The frames come in order, each once a cycle, and a cycle is the same wherever on the route it starts.
@@ -253,7 +268,7 @@ func _test_his_shadow_is_of_the_step_drawn_and_falls_south_west(t: TestRunner, m
 				if pose in man.gaits:
 					var step := _step_of(figure.picture(pose, sector, ground))
 					var pictures := man.pictures_of(pose)
-					if figure.is_mirrored(pose, sector):
+					if figure.is_mirrored(pose, sector) and man.walks_a_round == 1:
 						step -= pictures >> 1
 					# A walk has a shadow for every other picture: the step's own, or that of the one beside it.
 					var a_shadow := floori(float(pictures) / shadows)
@@ -287,11 +302,11 @@ func _test_walking_he_is_drawn_where_the_picture_belongs(t: TestRunner, man: Man
 	var figure := man.figure
 	var shadow := RecordingGroundShadow.new(AtlasLibrary.new())
 	shadow.begin_cast()
-	figure.cast_on(shadow, ModelledFigure.Pose.STANDING, 0, 0.0)
+	figure.cast_on(shadow, man.poses()[0], 0, 0.0)
 	shadow.end_cast()
 	var under_him := shadow.picture_box().position
-	var a_picture := ModelledFigure.WALK_CYCLE / ModelledFigure.WALK_PICTURES
-	var a_shadow := ModelledFigure.WALK_CYCLE / ModelledFigure.WALK_SHADOWS
+	var a_picture := man.ground_a_round() / (ModelledFigure.WALK_PICTURES * man.walks_a_round)
+	var a_shadow := man.ground_a_round() / (ModelledFigure.WALK_SHADOWS * man.walks_a_round)
 	for pose in man.poses():
 		var walks := pose in man.walks()
 		var name := "%s '%s'" % [man.word, ModelledFigure.WORDS[pose]]
@@ -317,14 +332,14 @@ func _test_walking_he_is_drawn_where_the_picture_belongs(t: TestRunner, man: Man
 				var gone := roundf(drawn.dot(way) / a_picture)
 				astray = maxf(astray, drawn.distance_to(way * gone * a_picture))
 				var step := _step_of(figure.picture(pose, sector, ground))
-				if figure.is_mirrored(pose, sector):
+				if figure.is_mirrored(pose, sector) and man.walks_a_round == 1:
 					step -= ModelledFigure.WALK_PICTURES >> 1
-				astray = maxf(astray, 0.0 if posmod(int(gone) - step, ModelledFigure.WALK_PICTURES) == 0 else INF)
+				astray = maxf(astray, 0.0 if posmod(int(gone) - step, man.pictures_of(pose)) == 0 else INF)
 				drawn = way * ground + shadow_off
 				gone = roundf(drawn.dot(way) / a_shadow)
 				shadow_astray = maxf(shadow_astray, drawn.distance_to(way * gone * a_shadow))
 				shadow_astray = maxf(shadow_astray, 0.0 if posmod(int(gone) - _step_of(shadow.picture()),
-						ModelledFigure.WALK_SHADOWS) == 0 else INF)
+						man.shadows_of(pose)) == 0 else INF)
 		t.check(astray < 0.01 and shadow_astray < 0.01,
 				"%s: he and his shadow are on their pictures' own place (%.3f and %.3f px off it)"
 				% [name, astray, shadow_astray])

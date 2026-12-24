@@ -92,6 +92,12 @@ var _only_in_its_badge := false
 ## the row keeps one look and one badge silhouette whatever it is drawn in.
 var _variants := 1
 
+## How far ahead of its feet what lies on the ground before it reaches, in px: `x` where it faces along a
+## street running across, `y` along one running up, which the camera shortens. Zero for nothing.
+var _ahead := Vector2.ZERO
+## How far to either side of that line it reaches: `y` for one running across, `x` for one running up.
+var _ahead_beside := Vector2.ZERO
+
 ## A row with no picture of its own: nothing is drawn for it.
 static func none() -> LookSpec:
 	return LookSpec.new()
@@ -159,6 +165,15 @@ func guarded_on(sides: Array[int]) -> LookSpec:
 	spec._guard_sides = sides.duplicate()
 	return spec
 
+## With something lying on the ground ahead of it, the leaves a man has blown together: `ahead` px from its feet
+## at most and `beside` px to either side (`ground_ahead()`). **The row then faces along its street**, the way
+## that has ground of its own kind for it (`PlanBuilder.parked_heading()`).
+func with_ground_ahead(ahead: Vector2, beside: Vector2) -> LookSpec:
+	var made := _copy()
+	made._ahead = ahead
+	made._ahead_beside = beside
+	return made
+
 ## The picture it is drawn as, which is the silhouette its badge carries
 ## (`EventPictures.icon_for()`).
 func picture() -> EventDef.Look:
@@ -204,6 +219,17 @@ func variant_at(tile: Vector2i) -> int:
 		return 0
 	return _tile_hash(tile) % _variants
 
+## Whether something lies on the ground ahead of it.
+func has_ground_ahead() -> bool:
+	return _ahead != Vector2.ZERO
+
+## The ground from its feet to the far edge of what lies ahead of it, about its feet, where it faces `way`, one of
+## the four ways a street runs.
+func ground_ahead(way: Vector2) -> Rect2:
+	var far := way * _ahead
+	var beside := Vector2(absf(way.y), absf(way.x)) * _ahead_beside
+	return Rect2(-beside, beside * 2.0).merge(Rect2(far - beside, beside * 2.0))
+
 ## The sides of its band a guard stands on, `-1`/`+1` (a copy: nothing changes the look's own).
 func guard_sides() -> Array[int]:
 	return _guard_sides.duplicate()
@@ -230,4 +256,6 @@ func _copy() -> LookSpec:
 	spec._flashes = _flashes
 	spec._only_in_its_badge = _only_in_its_badge
 	spec._variants = _variants
+	spec._ahead = _ahead
+	spec._ahead_beside = _ahead_beside
 	return spec
