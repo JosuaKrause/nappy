@@ -12,9 +12,9 @@ extends DogLook
 const BARKS_EVERY := 0.9
 const A_BARK := 0.1
 const SECOND_BARK := 0.35
-## How long it has to cover no ground before it is drawn standing, in seconds, so that a run in which it holds back
-## for a tick is a run.
-const STANDS_AFTER := 0.15
+## **How long it may make no ground and still be drawn running**, in seconds: the one tick in which it holds back at her or
+## turns away from her. From the next one it stands, since most of a bound is in the air and a dog that hangs there is flying.
+const HOLDS_BACK_FOR := 0.05
 
 ## How far its long shadow is drawn in under it as it is put down, and over how much ground it comes out, in px
 ## (`_shadow_is_drawn_in()`).
@@ -24,11 +24,16 @@ const COMES_OUT_OVER := 24.0
 const HELD_BACK := 3.0
 
 var _dog := ModelledFigure.charging_dog()
+var _legs := ModelledFigure.Legs.new()
 
-## When on the event's clock it was last seen sitting, which way it sat, and when it last covered ground.
+## When on the event's clock it was last seen sitting, which way it sat, and when it last made ground (`_makes_ground()`).
 var _sat_at := -INF
 var _sat_facing := 0
 var _ran_at := -INF
+## The event's clock and the ground it had covered on the last tick it was asked, and how fast it was up to there, in px/s.
+var _asked_at := -INF
+var _covered_then := 0.0
+var _pace := INF
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
@@ -87,18 +92,29 @@ func _long_shadow_box(_trail: float) -> Rect2:
 func _shadows(pose: ModelledFigure.Pose) -> ModelledFigure.Pose:
 	return ModelledFigure.Pose.ALERT if pose == ModelledFigure.Pose.ALERT_BARKING else pose
 
+## Whether it gets anywhere: as fast at least as a chase that something holds is told by (`EventPursuit.MAKES_GROUND`), so a
+## dog pushed slowly along a wall it is kept from passing is a dog that stands. One that is sent at her runs from the
+## frame it is put down, before its first step.
+func _makes_ground() -> bool:
+	var now := event.clock()
+	if now > _asked_at:
+		if _asked_at > -INF:
+			_pace = (event.path_travelled() - _covered_then) / (now - _asked_at)
+		_asked_at = now
+		_covered_then = event.path_travelled()
+	return _pace >= EventPursuit.MAKES_GROUND * event.row().chase_speed()
+
 ## What it does now. Asked in every frame it is in view, which is what keeps when it sat and when it ran.
 func _pose() -> ModelledFigure.Pose:
 	var now := event.clock()
-	if event.gait_is_moving() or (_ran_at == -INF and not event.row().waits_for_her()):
-		# One that is sent at her is running in the frame it is put down, before its first step.
+	if _makes_ground():
 		_ran_at = now
 	if event.is_waiting():
 		_sat_at = now
 		return ModelledFigure.Pose.SITTING
 	if event.is_standing_for_its_notice() and now - _sat_at < ModelledFigure.DOG_STANDS_UP:
 		return ModelledFigure.Pose.RISING
-	if event.is_standing_for_its_notice() or event.is_facing_her_shut_off() or now - _ran_at > STANDS_AFTER:
+	if event.is_standing_for_its_notice() or event.is_facing_her_shut_off() or now - _ran_at > HOLDS_BACK_FOR:
 		return ModelledFigure.Pose.ALERT_BARKING if _barks() else ModelledFigure.Pose.ALERT
 	return ModelledFigure.Pose.JOGGING if event.is_on_its_way_out() else ModelledFigure.Pose.RUNNING
 
@@ -106,7 +122,7 @@ func _pose() -> ModelledFigure.Pose:
 func _into(pose: ModelledFigure.Pose) -> float:
 	match pose:
 		ModelledFigure.Pose.RUNNING, ModelledFigure.Pose.JOGGING:
-			return event.path_travelled()
+			return _legs.ground(event.path_travelled(), _faces(pose))
 		ModelledFigure.Pose.RISING:
 			# Short of the whole of it, whose picture is the first one again.
 			return minf(event.clock() - _sat_at, ModelledFigure.DOG_STANDS_UP * 0.9)

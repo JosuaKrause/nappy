@@ -716,7 +716,7 @@ stand and no collar.
 
 - **A paw or a shoe stays where it was put down whichever way they go**: a cycle covers as much less of the map up and down
   the screen as the camera shortens it (`Gait.as_the_camera_sees_it()`), and the picture is the ground covered, so a faster
-  dog steps faster. A dog's western ways are mirrored; the man holds the leash in his right hand and is rendered in all eight.
+  dog steps faster. As they turn their legs go on in the step they are in (`ModelledFigure.Legs`). A dog's western ways are mirrored; the man holds the leash in his right hand and is rendered in all eight.
 - **The dog walker and his dog** (`art/illustrated/dog-walker/`, `walked-dog/`; `DogWalkerLook`): the dog goes ahead of him
   and a little to his right, and comes round a corner over the ground he covers. It barks when its noise is loudest
   (`DogLook`). Neither is ever drawn standing: the event never stops.
@@ -725,7 +725,7 @@ stand and no collar.
 - **The loose dog** (`loose-dog/`; `LooseDogLook`) runs in 24 pictures to a bound.
 - **The dog that comes at her** (`charging-dog/`; `ChargingDogLook`) says by its stance what comes: it sits, stands up and
   comes round to her, warns with its head low, its teeth bared and its hackles up, runs flat out, and trots off once it lets
-  go. **Coming down the screen it is posed for the camera** (`coming_at_her()` in `dog.py`), head up and forelegs wide, or a
+  go. Where something stops it in its run it stands, and never hangs in the air in a bound. **Coming down the screen it is posed for the camera** (`coming_at_her()` in `dog.py`), head up and forelegs wide, or a
   low head hides the legs and leaves a dark oval. Sent at her, its long shadow comes out from under it over its
   first 24 px, so that no tip of it is in her view as it is put down.
 - **What each is in play is not what its picture fills**: the sizes play reads are constants (`EventPictures.stands_as()`,

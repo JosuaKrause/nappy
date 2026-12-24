@@ -161,6 +161,23 @@ class Gait:
 	func furthest_ahead(stride: Stride) -> float:
 		return 0.5 * stride.ground() / stride.pictures() if _keeps_the_foot_down else 0.0
 
+## **The ground somebody's legs step by as he turns**, kept by whoever draws him, one for each of his figures whose gaits
+## are `Gait.as_the_camera_sees_it()`: a px of the map is more of a step one way than another, so the ground he has covered
+## alone would be another place in the step the moment he faces another way. His legs go on from where they were.
+class Legs:
+	var _sector := -1
+	## What is added to the ground he has covered, in px of the way he faces now.
+	var _on := 0.0
+
+	## What `picture()` and the rest are asked with for him facing `sector` once he has covered `covered` px. A second ask
+	## for the same two changes nothing.
+	func ground(covered: float, sector: int) -> float:
+		if sector != _sector:
+			if _sector >= 0:
+				_on = (covered + _on) * ModelledFigure.ground_seen(sector) / ModelledFigure.ground_seen(_sector) - covered
+			_sector = sector
+		return covered + _on
+
 ## The word every file of his carries.
 var _name := ""
 ## How far below the ground he stands on his pictures end, in px: a foot that lands toward the viewer is

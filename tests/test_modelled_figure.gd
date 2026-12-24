@@ -97,6 +97,7 @@ func run(t: TestRunner) -> void:
 	_test_a_gait_has_as_many_pictures_as_it_is_handed(t)
 	_test_every_picture_of_the_dogs_and_the_man_who_walks_one_is_baked(t)
 	_test_their_feet_stay_put_as_the_camera_sees_the_ground(t)
+	_test_their_legs_go_on_as_they_turn(t)
 
 ## What he is shown in is on the page, and what the page holds of him is shown: a picture nothing draws is
 ## memory held for the life of the process.
@@ -285,6 +286,26 @@ func _test_their_feet_stay_put_as_the_camera_sees_the_ground(t: TestRunner) -> v
 			t.check(slid < 0.01, "going %s nobody slides while one picture shows (%.2f px)" % [GroundShadow.WAYS[sector], slid])
 		t.check(is_equal_approx(figure.ground_a_cycle(walking, 2), figure.ground_a_cycle(walking, 0) * sin(deg_to_rad(40.0))),
 				"and going down the screen a cycle is as short as the camera shows it")
+
+## **Who turns goes on in the step he is in**: at whatever ground he turns, and whichever way, his picture is the same one of
+## its gait before and after, and he steps on from it by the ground he covers.
+func _test_their_legs_go_on_as_they_turn(t: TestRunner) -> void:
+	for figure: ModelledFigure in [ModelledFigure.dog_walker(), ModelledFigure.loose_dog()]:
+		var gait := ModelledFigure.Pose.WALKING if figure.steps_between_ticks(ModelledFigure.Pose.WALKING) \
+				else ModelledFigure.Pose.RUNNING
+		var legs := ModelledFigure.Legs.new()
+		var jumped := 0
+		var covered := 100.0
+		var sector := 0
+		for turn in 24:
+			var was := legs.ground(covered, sector) / figure.ground_a_cycle(gait, sector)
+			sector = posmod(sector + (3 if turn % 2 == 0 else -1), 8)
+			var now := legs.ground(covered, sector) / figure.ground_a_cycle(gait, sector)
+			jumped += 0 if is_equal_approx(was, now) else 1
+			var before := legs.ground(covered, sector)
+			covered += 7.3
+			jumped += 0 if is_equal_approx(legs.ground(covered, sector) - before, 7.3) else 1
+		t.check(jumped == 0, "his legs go on from where they were as he turns (%d jumps)" % jumped)
 
 func _test_a_still_pose_is_one_picture_whatever_ground_he_covered(t: TestRunner, man: Man) -> void:
 	var steps := {}

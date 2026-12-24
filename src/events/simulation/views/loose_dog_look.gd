@@ -19,6 +19,7 @@ const APART := 2.0
 const SWINGS := 2.0
 
 var _dog := ModelledFigure.loose_dog()
+var _legs := ModelledFigure.Legs.new()
 var _trail: EventTrail
 
 ## Handed, as its event is set up, what every look is handed and the ground the event covered.
@@ -40,7 +41,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 	select_view(event.facing_now())
 	var running := ModelledFigure.Pose.RUNNING
 	# Never starts again with a new route, as the distance along one does.
-	var covered := _trail.ground_covered() if _trail != null else event.path_travelled()
+	var covered := _legs.ground(_trail.ground_covered() if _trail != null else event.path_travelled(), _view_sector)
 	var bound := TAU * covered / _dog.ground_a_cycle(running, _view_sector)
 	var on_the_ground := Vector2(0.0, -current_bob())
 	_cast_modelled(canvas, _dog, running, _view_sector, covered)

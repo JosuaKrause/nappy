@@ -21,6 +21,8 @@ const OUT_OF_STEP := 2.5
 
 var _man := ModelledFigure.dog_walker()
 var _dog := ModelledFigure.walked_dog()
+var _his_legs := ModelledFigure.Legs.new()
+var _its_legs := ModelledFigure.Legs.new()
 
 ## Where the dog stands from him, the ground it has covered, the way it faces and the ground he had covered then, as
 ## they were last drawn; the ground is `INF` before the first.
@@ -54,26 +56,28 @@ func _draw_figure(canvas: CanvasItem) -> void:
 	var walking := ModelledFigure.Pose.WALKING
 	var ground := _ground_drawn(_man, walking)
 	_bring_the_dog_along(ground)
+	ground = _his_legs.ground(ground, _view_sector)
+	var its_ground := _its_legs.ground(_dogs_ground, _dogs_sector)
 	var its_pose := ModelledFigure.Pose.WALKING_BARKING if _barks() else walking
 	_cast_modelled(canvas, _man, walking, _view_sector, ground)
-	_cast_modelled(canvas, _dog, walking, _dogs_sector, _dogs_ground, _dog_at, 9.0)
+	_cast_modelled(canvas, _dog, walking, _dogs_sector, its_ground, _dog_at, 9.0)
 	# Back to front, the leash over the one further up the screen and under the nearer one.
 	var dog_is_nearer := _dog_at.y > 0.0
 	if not dog_is_nearer:
-		_draw_modelled(canvas, _dog, its_pose, _dogs_sector, _dogs_ground, _dog_at)
+		_draw_modelled(canvas, _dog, its_pose, _dogs_sector, its_ground, _dog_at)
 	else:
 		_draw_modelled(canvas, _man, walking, _view_sector, ground)
-	_draw_the_leash(canvas, ground)
+	_draw_the_leash(canvas, ground, its_ground)
 	if dog_is_nearer:
-		_draw_modelled(canvas, _dog, its_pose, _dogs_sector, _dogs_ground, _dog_at)
+		_draw_modelled(canvas, _dog, its_pose, _dogs_sector, its_ground, _dog_at)
 	else:
 		_draw_modelled(canvas, _man, walking, _view_sector, ground)
 
-func _draw_the_leash(canvas: CanvasItem, ground: float) -> void:
+func _draw_the_leash(canvas: CanvasItem, ground: float, its_ground: float) -> void:
 	var on_the_ground := Vector2(0.0, -current_bob())
 	var hand := Leash.HAND[_view_sector] + _man.off_his_ground(ModelledFigure.Pose.WALKING, _view_sector, ground)
 	var collar := _dog_at + Leash.WALKED_COLLAR[_dogs_sector] \
-			+ _dog.off_his_ground(ModelledFigure.Pose.WALKING, _dogs_sector, _dogs_ground)
+			+ _dog.off_his_ground(ModelledFigure.Pose.WALKING, _dogs_sector, its_ground)
 	Leash.draw_held(canvas, on_the_ground + hand, on_the_ground + collar)
 
 ## Takes the dog to where it is once he has covered `ground`: along with him, and where he has turned, round to its

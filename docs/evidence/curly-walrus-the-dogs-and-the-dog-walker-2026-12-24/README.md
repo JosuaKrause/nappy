@@ -32,7 +32,7 @@ times as large. Seed 4242, day 1, with the game's own crowd and cars.
 |---|---|
 | `dog-walker-in-game-{across,up,at-dusk}.webp` | He walks past her. Going up he turns off the sidewalk at the end, where something shuts it |
 | `loose-dog-in-game-{across,up,at-dusk}.webp` | It runs past her, the leash after it |
-| `charging-dog-in-game-across.webp`, `charging-dog-in-game-at-dusk.webp` | One that waits: she comes near, it stands up and warns, comes, and lets go of her as she runs |
+| `charging-dog-in-game-across.webp`, `charging-dog-in-game-at-dusk.webp` | One that waits: she comes near, it stands up and warns, comes, and lets go of her as she runs, on a sidewalk where nothing stops it (`AT=0`) |
 | `charging-dog-in-game-down.webp` | The same, coming down the street |
 | `badge-and-thoughts.png` | The charging dog's badge at the edge of the screen and her thoughts about the other two, three and two times as large as on the screen |
 
