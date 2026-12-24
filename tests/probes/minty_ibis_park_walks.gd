@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## Prints, per day and city:
 ##
-## - `PG`: how many pairs of solid things in a park, a bench among them, leave less than her way (28 px) between them, how many
+## - `PG`: how many pairs of solid things in a park, a bench among them, leave less than her way (`ParkLayout.HER_WAY`) between them, how many
 ##   of the parks are used ones, and how many solid things the day stands in the parks;
 ## - `PW`: her walks. She is the game's own `Stroller`, walked by her own tick over the physics bodies from the middle of each
 ##   side of every park to the middle of each other side, steered straight at the next point of the walk that a field over
@@ -20,7 +20,8 @@ extends RefCounted
 ##   her (`sent`).
 ##
 ## `PROBE_RECORD=1` puts the benches' tiles on the map's record of bodies as well, which the game does not: a chaser is then
-## stopped by a bench as she is.
+## stopped by a bench as she is. `PROBE_MONUMENTS=1` puts the fountains and statues there, as the game does; `PM` prints on how
+## many of the walks through a park with one the chaser of `PC` runs over it, and `PS` a dog's chases behind one.
 ##
 ## Not a suite: it prints rather than asserts, and runs by name:
 ##
@@ -29,7 +30,6 @@ extends RefCounted
 const CITIES := 3
 const DAYS: Array[int] = [3, 11]
 const CELL := 8
-const HER_WAY := Tuning.PLAYER_BODY_RADIUS * 2.0
 const TICK := 1.0 / 60.0
 const BEHIND := 70.0
 const CHASER_SPEED := 130.0
@@ -81,17 +81,32 @@ func _a_city(t: TestRunner, day: int, i: int) -> void:
 	var caught := 0
 	var held_up := 0
 	var on_a_bench := 0
+	var monuments: Array[ParkFurniture.Standing] = []
+	var by_a_monument := 0
+	var over_a_monument := 0
 	for block: Vector2i in map.blocks_with_layouts():
 		if map.anchor_of(block) != block or state.purpose_of(map.plans_by_block(), block) != GameEnums.BlockPurpose.PARK \
 				or map.fenced_park_block() == block or map.park_furniture(block) == null:
 			continue
 		var feet: Array[Rect2] = []
-		for bench in map.park_furniture(block).benches():
-			feet.append(bench.foot())
+		var over: Array[Rect2] = []
+		# A trash can and its bench are one thing to walk round.
+		var walked_round: Array[Rect2] = []
+		for thing in map.park_furniture(block).solids():
+			feet.append(thing.foot())
+			if thing.stops_a_chaser():
+				monuments.append(thing)
+				over.append(thing.foot())
+				if OS.get_environment("PROBE_MONUMENTS") != "":
+					map.obstruct_tiles(thing.get_instance_id(), thing.tiles_under(map.grid()))
+			if thing.thing() != ParkFurniture.BIN:
+				walked_round.append(thing.walked_round())
+			if thing.thing() != &"bench":
+				continue
+			benches += 1
 			if OS.get_environment("PROBE_RECORD") != "":
-				map.obstruct_tiles(bench.get_instance_id(), _tiles(map, bench))
-		benches += feet.size()
-		tight += _tight(feet, pieces)
+				map.obstruct_tiles(thing.get_instance_id(), _tiles(map, thing))
+		tight += _tight(walked_round, pieces)
 		used += int(the_day.used().has(block))
 		var ground := map.tile_rect_to_world(map.layout_of(block).open_ground())
 		solid += pieces.filter(func(piece: StandingPiece) -> bool: return ground.has_point(piece.center())).size()
@@ -106,7 +121,9 @@ func _a_city(t: TestRunner, day: int, i: int) -> void:
 				if way.is_empty():
 					continue
 				walks += 1
-				var told := _walk(her, map, way, feet)
+				var told := _walk(her, map, way, feet, over)
+				by_a_monument += 0 if over.is_empty() else 1
+				over_a_monument += 1 if told.over_the_monument else 0
 				arrived += 1 if told.arrived else 0
 				if not told.arrived:
 					print("PN day %d city %d block %s from %s to %s stood at %s" % [day, i, block, ends[from], ends[to], her.position])
@@ -128,6 +145,9 @@ func _a_city(t: TestRunner, day: int, i: int) -> void:
 	events.start_day(spec, rng, consumed, map.doorstep_world_position())
 	var waiting := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY + 1)
 	var sent := Shipped.rows().by_id("charging_dog").for_day(Tuning.RUN_TAUGHT_DAY)
+	if OS.get_environment("PROBE_MONUMENTS") != "":
+		for monument in monuments:
+			map.obstruct_tiles(monument.get_instance_id(), monument.tiles_under(map.grid()))
 	var waited: Array[Chase] = []
 	var came: Array[Chase] = []
 	for block: Vector2i in map.blocks_with_layouts():
@@ -148,13 +168,25 @@ func _a_city(t: TestRunner, day: int, i: int) -> void:
 					came.append(_chase(events, her, focus, sent, true, from, at))
 	_tell(day, i, "waiting", waited)
 	_tell(day, i, "sent", came)
+	var waited_there: Array[Chase] = []
+	var came_there: Array[Chase] = []
+	for monument in monuments:
+		for across: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+			var reach := absf(across.dot(monument.foot().size)) * 0.5
+			var from := monument.at() - across * (reach + 70.0)
+			var at := monument.at() + across * (reach + 24.0)
+			waited_there.append(_chase(events, her, focus, waiting, false, from, at))
+			came_there.append(_chase(events, her, focus, sent, true, from, at))
+	_tell(day, i, "waiting", waited_there, "a monument")
+	_tell(day, i, "sent", came_there, "a monument")
+	print("PM day %d city %d chaser over the monument on %d of %d walks" % [day, i, over_a_monument, by_a_monument])
 	print("PG day %d city %d benches %d pairs under her way %d, %d used parks, %d solid things of the day in the parks" % [day, i, benches,
 			tight, used, solid])
 	print("PW day %d city %d walks %d arrived %d longest without gaining %.2f s" % [day, i, walks, arrived, stood])
 	print("PC day %d city %d reached her %d of %d, held up %d, steps on a bench %d" % [day, i, caught, walks, held_up, on_a_bench])
 	the_day.city.free()
 
-func _tiles(map: CityMap, bench: ParkFurniture.Bench) -> Array[Vector2i]:
+func _tiles(map: CityMap, bench: ParkFurniture.Standing) -> Array[Vector2i]:
 	var size := bench.foot().size
 	var lies_across := size.x > size.y
 	var thin := minf(size.x, size.y) * 0.5
@@ -168,13 +200,13 @@ class Chase extends RefCounted:
 	var gave_up := false
 	var seconds := 0.0
 
-func _tell(day: int, i: int, which: String, chases: Array[Chase]) -> void:
+func _tell(day: int, i: int, which: String, chases: Array[Chase], behind := "a bench") -> void:
 	var reached := chases.filter(func(one: Chase) -> bool: return one.reached)
 	var seconds := 0.0
 	for one: Chase in reached:
 		seconds += one.seconds
-	print("PS day %d city %d %s dog reached her behind a bench %d of %d, moved %d, way round %d, gave up %d, mean %.2f s" % [day,
-			i, which, reached.size(), chases.size(), chases.filter(func(one: Chase) -> bool: return one.set_off).size(),
+	print("PS day %d city %d %s dog reached her behind %s %d of %d, moved %d, way round %d, gave up %d, mean %.2f s" % [day,
+			i, which, behind, reached.size(), chases.size(), chases.filter(func(one: Chase) -> bool: return one.set_off).size(),
 			chases.filter(func(one: Chase) -> bool: return one.went_round).size(),
 			chases.filter(func(one: Chase) -> bool: return one.gave_up).size(), seconds / maxi(1, reached.size())])
 
@@ -226,24 +258,25 @@ func _tight(feet: Array[Rect2], pieces: Array[StandingPiece]) -> int:
 	var found := 0
 	for one in feet.size():
 		for other in range(one + 1, feet.size()):
-			if feet[one].grow(HER_WAY).intersects(feet[other]):
+			if feet[one].grow(ParkLayout.HER_WAY).intersects(feet[other]):
 				found += 1
 		for piece in pieces:
 			var at := piece.center().clamp(feet[one].position, feet[one].end)
 			if at.distance_to(piece.center()) < 200.0 and piece.ground_shape().reaches_over(
-					feet[one].grow(HER_WAY - 0.5), piece.center(), piece.axis()):
-				print("PT bench %s and a body at %s" % [feet[one], piece.center()])
+					feet[one].grow(ParkLayout.HER_WAY), piece.center(), piece.axis()):
+				print("PT %s and a body at %s" % [feet[one], piece.center()])
 				found += 1
 	return found
 
 class Told extends RefCounted:
+	var over_the_monument := false
 	var arrived := false
 	var stood := 0.0
 	var caught := false
 	var held_up := false
 	var on_a_bench := 0
 
-func _walk(her: Stroller, map: CityMap, way: PackedVector2Array, feet: Array[Rect2]) -> Told:
+func _walk(her: Stroller, map: CityMap, way: PackedVector2Array, feet: Array[Rect2], over: Array[Rect2]) -> Told:
 	var told := Told.new()
 	her.reset_at(way[0])
 	her.velocity = Vector2.ZERO
@@ -285,6 +318,7 @@ func _walk(her: Stroller, map: CityMap, way: PackedVector2Array, feet: Array[Rec
 		chaser += moved
 		if feet.any(func(foot: Rect2) -> bool: return foot.has_point(chaser)):
 			told.on_a_bench += 1
+		told.over_the_monument = told.over_the_monument or over.any(func(foot: Rect2) -> bool: return foot.has_point(chaser))
 	_steer(Vector2.ZERO)
 	return told
 
@@ -309,7 +343,7 @@ class ParkField extends RefCounted:
 		_free.resize(_size.x * _size.y)
 		var near: Array[StandingPiece] = []
 		near.assign(pieces.filter(func(piece: StandingPiece) -> bool: return ground.grow(100.0).has_point(piece.center())))
-		var clear := HER_WAY * 0.5 + 2.0
+		var clear := Tuning.PLAYER_BODY_RADIUS + 2.0
 		for y in _size.y:
 			for x in _size.x:
 				var at := middle(Vector2i(x, y))

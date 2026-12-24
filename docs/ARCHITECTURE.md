@@ -140,6 +140,8 @@ src/
 	                      that plan (StreetSpots)
 	fixture_sprite.gd     one street fixture drawn: its picture, lit or dark, by its foot and its long
 	                      shadow, and while lit its glass and its light on the ground (FixtureSprite)
+	lamp_light.gd         the glass and the light on the ground a lamp is lit with, whichever lamp it is: what a
+	                      street's and a park's are each composed of (LampLight)
 	lamp_shine.gd         one picture of a lit lamp the day's light does not dim: a street lamp's glass or
 	                      light on the ground, or a walk light's glass and the glow round it (LampShine);
 	                      a vehicle's lamps that shine are drawn with its material
@@ -198,7 +200,8 @@ src/
 	park_kit.gd           the park bench from four sides and who sits on it (`ParkKit`): each picture's name,
 	                      ground point and head
 	park_things.gd        what stands and lies in a park as pictures (`ParkThings`): hedge, lamp, beds, fountains,
-	                      statue, playground, trees, pond, gravel, with their ground points; the trees are drawn, nothing else yet
+	                      statue, playground, trees, pond, gravel, with their ground points; `ParkThing` draws the trees, the
+	                      small fountain, the statue, the beds and the lamp, nothing the rest yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -228,10 +231,14 @@ src/
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
 	sea_wall_splash.gd    the strips over the wall's foot that draw the water up to there
 	ground_tiles.gd       which ground tile a cell gets
-	park_furniture.gd     what stands in one park and where: its open lawn, its benches, its trees (`ParkFurniture`)
+	park_furniture.gd     what stands in one park and where: its middle, its open lawn, benches, lamps, trash cans,
+	                      flower beds and trees (`ParkFurniture`)
 	park_seat.gd          the ground a park's bench takes, by the way it faces
-	park_thing.gd         one bench or tree of a park, drawn, with the bench's body
-	park_layout.gd        how one park is laid out: ways in, open place, paths, the playground beside one, and where a bench may stand
+	park_thing.gd         one thing of a park, drawn, with the body of what is solid and a lamp's light (`ParkThing`)
+	park_bin.gd           a park's trash can: which of the streets' pictures it is, and the ground it takes
+	fountain_water.gd     the moving water over a park's fountain, run only near the view (`FountainWater`)
+	park_layout.gd        how one park is laid out: ways in, open place, what is asked for its middle, paths, the playground beside
+	                      one, and where a bench, a bed or a lamp may stand
 	park_paths.gd         a park's paths as they are drawn: the round place, the ways and their curves
 	park_trees.gd         where a forest's, a square's and a court's trees stand, from the city's seed
 	tile.gd               TileType enum + per-tile metadata
