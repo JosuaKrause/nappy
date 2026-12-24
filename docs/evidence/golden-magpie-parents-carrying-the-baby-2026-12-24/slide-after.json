@@ -1,0 +1,272 @@
+{
+ "after-hall-father": {
+  "run south-east": {
+   "standings": 1,
+   "stray mean": 9.58,
+   "stray worst": 9.58,
+   "one frame": 1.92
+  },
+  "run west": {
+   "standings": 2,
+   "stray mean": 0.0,
+   "stray worst": 0.0,
+   "one frame": 0.0
+  },
+  "walk east": {
+   "standings": 2,
+   "stray mean": 0.0,
+   "stray worst": 0.0,
+   "one frame": 0.0
+  },
+  "walk west": {
+   "standings": 2,
+   "stray mean": 0.0,
+   "stray worst": 0.0,
+   "one frame": 0.0
+  }
+ },
+ "after-hall-mother": {
+  "run west": {
+   "standings": 1,
+   "stray mean": 0.0,
+   "stray worst": 0.0,
+   "one frame": 0.0
+  },
+  "walk east": {
+   "standings": 2,
+   "stray mean": 0.0,
+   "stray worst": 0.0,
+   "one frame": 0.0
+  },
+  "walk west": {
+   "standings": 2,
+   "stray mean": 0.0,
+   "stray worst": 0.0,
+   "one frame": 0.0
+  }
+ },
+ "after-stairs-father": {
+  "run north-west": {
+   "standings": 3,
+   "stray mean": 9.58,
+   "stray worst": 9.58,
+   "one frame": 1.92
+  },
+  "run south-east": {
+   "standings": 3,
+   "stray mean": 9.58,
+   "stray worst": 9.58,
+   "one frame": 1.92
+  },
+  "walk north-west": {
+   "standings": 7,
+   "stray mean": 9.63,
+   "stray worst": 9.89,
+   "one frame": 0.62
+  },
+  "walk south-east": {
+   "standings": 8,
+   "stray mean": 9.89,
+   "stray worst": 9.89,
+   "one frame": 1.24
+  }
+ },
+ "after-stairs-mother": {
+  "run north-west": {
+   "standings": 3,
+   "stray mean": 9.29,
+   "stray worst": 9.29,
+   "one frame": 1.86
+  },
+  "run south-east": {
+   "standings": 3,
+   "stray mean": 9.29,
+   "stray worst": 9.29,
+   "one frame": 1.86
+  },
+  "walk north-west": {
+   "standings": 8,
+   "stray mean": 9.6,
+   "stray worst": 9.6,
+   "one frame": 1.2
+  },
+  "walk south-east": {
+   "standings": 8,
+   "stray mean": 9.6,
+   "stray worst": 9.6,
+   "one frame": 1.2
+  }
+ },
+ "after-street-father": {
+  "run east": {
+   "standings": 3,
+   "stray mean": 0.0,
+   "stray worst": 0.0,
+   "one frame": 0.0
+  },
+  "run north": {
+   "standings": 4,
+   "stray mean": 13.54,
+   "stray worst": 13.54,
+   "one frame": 2.71
+  },
+  "run north-east": {
+   "standings": 1,
+   "stray mean": 9.58,
+   "stray worst": 9.58,
+   "one frame": 1.92
+  },
+  "run north-west": {
+   "standings": 2,
+   "stray mean": 9.57,
+   "stray worst": 9.58,
+   "one frame": 1.92
+  },
+  "run south": {
+   "standings": 4,
+   "stray mean": 13.54,
+   "stray worst": 13.54,
+   "one frame": 2.71
+  },
+  "run south-east": {
+   "standings": 2,
+   "stray mean": 9.57,
+   "stray worst": 9.58,
+   "one frame": 1.92
+  },
+  "run south-west": {
+   "standings": 1,
+   "stray mean": 9.57,
+   "stray worst": 9.57,
+   "one frame": 1.92
+  },
+  "run west": {
+   "standings": 3,
+   "stray mean": 0.0,
+   "stray worst": 0.0,
+   "one frame": 0.0
+  },
+  "walk north": {
+   "standings": 4,
+   "stray mean": 13.99,
+   "stray worst": 13.99,
+   "one frame": 1.75
+  },
+  "walk north-east": {
+   "standings": 1,
+   "stray mean": 9.89,
+   "stray worst": 9.89,
+   "one frame": 1.24
+  },
+  "walk north-west": {
+   "standings": 2,
+   "stray mean": 9.89,
+   "stray worst": 9.89,
+   "one frame": 0.62
+  },
+  "walk south": {
+   "standings": 3,
+   "stray mean": 13.99,
+   "stray worst": 13.99,
+   "one frame": 1.75
+  },
+  "walk south-east": {
+   "standings": 1,
+   "stray mean": 9.89,
+   "stray worst": 9.89,
+   "one frame": 0.62
+  },
+  "walk west": {
+   "standings": 7,
+   "stray mean": 0.0,
+   "stray worst": 0.0,
+   "one frame": 0.0
+  }
+ },
+ "after-street-mother": {
+  "run east": {
+   "standings": 3,
+   "stray mean": 0.0,
+   "stray worst": 0.0,
+   "one frame": 0.0
+  },
+  "run north": {
+   "standings": 4,
+   "stray mean": 13.14,
+   "stray worst": 13.14,
+   "one frame": 2.63
+  },
+  "run north-east": {
+   "standings": 1,
+   "stray mean": 9.29,
+   "stray worst": 9.29,
+   "one frame": 1.86
+  },
+  "run north-west": {
+   "standings": 1,
+   "stray mean": 9.29,
+   "stray worst": 9.29,
+   "one frame": 1.86
+  },
+  "run south": {
+   "standings": 4,
+   "stray mean": 13.14,
+   "stray worst": 13.14,
+   "one frame": 2.63
+  },
+  "run south-east": {
+   "standings": 2,
+   "stray mean": 9.29,
+   "stray worst": 9.29,
+   "one frame": 1.86
+  },
+  "run south-west": {
+   "standings": 2,
+   "stray mean": 9.29,
+   "stray worst": 9.29,
+   "one frame": 1.86
+  },
+  "run west": {
+   "standings": 3,
+   "stray mean": 0.0,
+   "stray worst": 0.0,
+   "one frame": 0.0
+  },
+  "walk north": {
+   "standings": 4,
+   "stray mean": 13.57,
+   "stray worst": 13.57,
+   "one frame": 1.7
+  },
+  "walk north-east": {
+   "standings": 2,
+   "stray mean": 9.6,
+   "stray worst": 9.6,
+   "one frame": 1.2
+  },
+  "walk north-west": {
+   "standings": 2,
+   "stray mean": 9.3,
+   "stray worst": 9.6,
+   "one frame": 1.2
+  },
+  "walk south": {
+   "standings": 4,
+   "stray mean": 13.57,
+   "stray worst": 13.58,
+   "one frame": 1.7
+  },
+  "walk south-east": {
+   "standings": 1,
+   "stray mean": 9.6,
+   "stray worst": 9.6,
+   "one frame": 0.6
+  },
+  "walk west": {
+   "standings": 8,
+   "stray mean": 0.0,
+   "stray worst": 0.0,
+   "one frame": 0.0
+  }
+ }
+}

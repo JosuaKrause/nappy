@@ -8,4 +8,5 @@ They are in the game as a first version, and one word from you changes any of it
 
 - **The baby lies in the arm.** The other choice is upright, with its head at the shoulder. Which is it?
 - **The baby's face is turned a little toward us**, so that both eyes show from the front and from both sides of it. Does it read as a baby in arms at the size on your screen?
-- **Do they run as they should**, leaning over the baby?
+- **Do they run as they should**, leaning over the baby? Running sideways the feet now stay where they are put down, and the parent moves forward in steps of 4.6 px for it. Up and down the screen and on the stairs they slide a little, as walking does.
+- **Running with the stroller, in the city, the feet slide** (10 px a step sideways), as before. Planting them as here would make the parent and the stroller jump forward in steps of 9.5 px instead. Leave it, plant it anyway, or render that run with 32 pictures, as the walk has, and plant it (my pick)?
