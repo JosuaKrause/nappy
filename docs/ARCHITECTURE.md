@@ -547,7 +547,8 @@ src/
 	                        junction box she crosses, her walked sidewalk, a
 	                        pacing beat's opening, a route's ground off the streets kept free of
 	                        bodies and of cost, the ground the seals and the region wall's bodies take
-	                        kept free of rows, a lamp's foot kept clear of standing bodies, her
+	                        kept free of rows, a lamp's foot kept clear of standing bodies, what
+	                        lies ahead of a row on its own ground and in nobody's place, her
 	                        way past a park's benches and a place no tree of it hides, one
 	                        sidewalk of a street of her routes kept open
 	                        past its bodies, and the escape's one notice at a time and its walk kept
@@ -1079,6 +1080,9 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/park-people/  who sits, stands and plays in a park, in parts, rendered from Blender models
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
   illustrated/policeman-carrying/  the policeman with day 12's poles under his arm, and the arm that drops them
+  illustrated/shouter/    the man who shouts, his round of two walks, rendered from a Blender model
+  illustrated/sweeper/    the man with the leaf blower, and
+  illustrated/leaves/     the leaves ahead of him and what flies over them, rendered from Blender models
   illustrated/robber/     the robber in every pose, rendered from a Blender model
   illustrated/guard/      the guard in every pose, rendered from a Blender model
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
