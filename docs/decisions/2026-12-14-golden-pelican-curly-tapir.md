@@ -41,8 +41,9 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
 - The pages of the vehicles that stand on many days are held on all of them, 4.4 MB of texture; the raid's van's on its
   day alone. The day's events hold them, so a city built without the game's own start draws them too.
 - A vehicle may stand on the sidewalk in front of the power station's door on the days before the station's own, and
-  then the neighbor who leaves for work stops short of the door and is gone as one whose way ran out. No way to the
-  station is promised to him, and on the last night, when she is sent to that door, it is open. The alternative is a rule
+  then the neighbor who leaves for work does not get in: he walks as far as the ground goes, past the van on the road,
+  and is gone once out of view, as one whose way ran out. No way to the station is promised to him (inbox #1919 in
+  fluffy-sparrow), and on the last night, when she is sent to that door, it is open. The alternative is a rule
   that keeps the parked vehicles off the door's two tiles every day.
 
 **Asked of the player, not settled.**
@@ -85,6 +86,11 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
   day 1's neighbor ends short of the power station's door, a moving van on the sidewalk in front of it. The rig's
   recorded walks are `main`'s.
 - The warnings' times (`tests/probes/m207_warning_lead.gd`) are the same to the digit.
+- **Cars past the cones**, driven again on the finished work: the crowd's cars that get past and that turn round are the
+  same with the repair van there and without it, and the four event cars pass.
+- **The guard after day 7's hand-over** starts off the screen from every side of the task van she can stand at: at 12
+  o'clock, 214 px off, from its left and from above, at 3 o'clock, 366 px, from below; its right side is building.
+- **On the last night**, in the blackout at its last light, the four vehicles read in a still from the running game.
 - **The power station's door** was shut to her on day 2 in 5 of 20 cities, where it was in 2 with only the crowd's cars
   at real size; on day 14 both its tiles were reached in all 20 (counted before #2725).
 - **Day 7's task van** has thousands of places: in the city of `tests/test_resistance_placement_kinds.gd`, 808 of 13,990
