@@ -164,7 +164,7 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 			var still := one.was_at.distance_to(agent.position) < 0.2
 			one.was_at = agent.position
 			var on_a_road := Tile.is_road(map.tile_at(map.world_to_tile(agent.position)))
-			one.stood = one.stood + STEP if still and not on_a_road and agent.visible else 0.0
+			one.stood = one.stood + STEP if still and not on_a_road and _stands_at_a_curb(agent) else 0.0
 			if one.stood > 0.0:
 				var street := agent.lane().corridor_index()
 				var ahead_of := GiveWay.box_index(map.lattice().cross_streets(agent.travelling_vertically()),
@@ -172,7 +172,7 @@ func _watch(city: City, map: CityMap, city_seed: int, day: int, which: String, a
 				var lit := signals.is_signalled(Vector2i(street, ahead_of) if agent.travelling_vertically() else Vector2i(ahead_of, street))
 				var kind_of := "red" if lit else "wait"
 				found[kind_of] = maxf(found[kind_of] as float, one.stood)
-			if OS.has_environment("MEET") and one.stood >= 12.0 and one.stood < 12.0 + STEP:
+			if OS.has_environment("MEET") and one.stood >= 12.0 and fmod(one.stood, 6.0) < STEP:
 				_say_why_he_stands(agent, signals)
 			if not on_a_road:
 				one.is_on_the_road = false
@@ -235,6 +235,11 @@ func _remember_him(walker: CrowdAgent, history: Dictionary[int, Array]) -> void:
 	if last.size() > 60:
 		last.pop_front()
 
+## And not in the line before a checkpoint, or anywhere else.
+func _stands_at_a_curb(walker: CrowdAgent) -> bool:
+	var his: WaitAtTheCurb = (walker.lane().strategy() as WalkerStrategy)._at_the_curb
+	return his != null and his.holds()
+
 func _say_why_he_stands(walker: CrowdAgent, signals: TrafficSignals) -> void:
 	var at: WaitAtTheCurb = (walker.lane().strategy() as WalkerStrategy)._at_the_curb
 	var way := at._way
@@ -244,7 +249,7 @@ func _say_why_he_stands(walker: CrowdAgent, signals: TrafficSignals) -> void:
 			if at._gap._over.look(car, way) and not at._gap._leaves_the_way(car, way, at._gap._is_the_cars_right(way)) or at._gap._turns_round_on_it(car, way):
 				blockers += " [car %s v %.0f off %.0f stood %.0f turn %s waits %s]" % [car.position.round(), car.speed(), car.distance_to_junction(),
 						car.lane().strategy().has_stood_before_the_junction(), car.is_turning(), car.lane().strategy().waits_for_people()]
-	print("WAITS walker at %s up %s dir %.0f, place %d, settled %s, before him %s, aside %.1f, claims %s, lit %s, out %s stands %s goes %.1f yields %.1f asks %d blocked %d ahead %.1f red %s:%s" % [walker.position.round(),
+	print("WAITS %s at %s up %s dir %.0f, place %d, settled %s, before him %s, aside %.1f, claims %s, lit %s, out %s stands %s goes %.1f yields %.1f asks %d blocked %d ahead %.1f red %s:%s" % [walker.name, walker.position.round(),
 			walker.lane().is_vertical(), walker.lane().direction(), at._place, at._settled, at._curbs.has_somebody_before(at._curb, at._place),
 			at._aside_left, way.has_waited() if way != null else -1.0, way != null and signals.is_signalled(way.junction()), at._set_out, at._stands, at._goes,
 			(walker.lane().strategy() as WalkerStrategy)._yield_left, at._asks_in, walker.lane().blocked_in(), at._to_the_curb(walker.lane().position_along()),

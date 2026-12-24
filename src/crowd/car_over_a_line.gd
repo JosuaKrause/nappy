@@ -24,6 +24,7 @@ var _half_strip := 0.0
 var _half_long := 0.0
 ## How much further its middle goes than to his line before it leaves that again, in px: on a half turn.
 var _until_past := 0.0
+var _swings_away := false
 
 ## Works out whether, where and when `car` drives over the line of `way`; false where it never does, or is past.
 func look(car: CrowdAgent, way: WalkOver) -> bool:
@@ -32,6 +33,7 @@ func look(car: CrowdAgent, way: WalkOver) -> bool:
 	var up := way.road_runs_up()
 	if turn == null and (lane.is_vertical() != up or lane.corridor_index() != way.road()):
 		return false
+	_swings_away = false
 	_half_long = _car.half_length(up)
 	_half_strip = _car.half_width(up) + BESIDE
 	if turn != null and turn.is_about_face() and turn.exit_corridor_index() == way.road() and turn.exits_vertically() == up \
@@ -44,11 +46,15 @@ func look(car: CrowdAgent, way: WalkOver) -> bool:
 		_across = car.position.x if up else car.position.y
 		if _distance > -_half_long - ROOM:
 			if not lane.is_in_the_arc():
-				if turn == null or _distance <= lane.turn_run_up() + _half_long:
+				if turn == null:
+					return true
+				if _distance <= lane.turn_run_up() + _half_long:
+					_half_strip += SWINGS_OUT
 					return true
 			elif _distance <= _half_long:
 				# It swings away from that road, and its tail is over his line still.
 				_half_strip = _reach_across(car, up)
+				_swings_away = true
 				return true
 	if turn == null or turn.exits_vertically() != up or turn.exit_corridor_index() != way.road():
 		return false
@@ -139,6 +145,11 @@ func room() -> float:
 ## How far its middle has to go until its tail is past his line.
 func clears() -> float:
 	return _distance + _until_past + _half_long + ROOM
+
+## Whether it is on its arc away from that road with its tail over his line still: the tail comes round toward whoever stands
+## beside it.
+func swings_away() -> bool:
+	return _swings_away
 
 ## Whether its nose is over his line already.
 func is_on_it() -> bool:

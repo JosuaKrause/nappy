@@ -92,7 +92,10 @@ func _ask_on(car: CrowdAgent, junction: Vector2i, runs_up: bool) -> void:
 	var before := car.distance_to_junction()
 	if car.junction_ahead() == junction and before > Tuning.CAR_JUNCTION_SIGHT:
 		return
-	var can_wait := not car.lane().is_in_the_arc() and before >= CarStrategy.braking_distance(car.speed()) and car.junction_ahead() == junction
+	# One that turns round in the street is let into no junction, so nothing holds it before one (`Crowd._give_way_at_junctions()`).
+	var turn := car.lane().turn()
+	var can_wait := not car.lane().is_in_the_arc() and before >= CarStrategy.braking_distance(car.speed()) and car.junction_ahead() == junction \
+			and (turn == null or turn.junction_box().x >= 0)
 	for way: WalkOver in _on_it[key]:
 		if _over.look(car, way) and _is_in_the_way(car, way, way.goes()):
 			_room = minf(_room, maxf(0.0, _over.room()))
@@ -106,7 +109,7 @@ func _is_in_the_way(car: CrowdAgent, way: WalkOver, goes: float) -> bool:
 		return false
 	var before_it := ahead - _over.half_body()
 	var speed := car.speed()
-	if before_it > 0.0 and (_over.is_on_it() or _over.room() + CarOverALine.ROOM < CarStrategy.braking_distance(speed)):
+	if (before_it > 0.0 or _over.swings_away() and ahead > 0.0) and (_over.is_on_it() or _over.room() + CarOverALine.ROOM < CarStrategy.braking_distance(speed)):
 		if before_it < STOPS_SHORT:
 			way.stand_before_a_car(ASKED_EVERY)
 		return false

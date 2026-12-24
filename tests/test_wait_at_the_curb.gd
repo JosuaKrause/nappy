@@ -48,6 +48,7 @@ func run(t: TestRunner) -> void:
 	_test_a_car_that_has_stood_its_time_is_let_go(t)
 	_test_nobody_steps_before_a_car_on_the_crosswalk(t)
 	_test_who_is_on_the_road_stands_before_a_car_that_stands_there(t)
+	_test_nobody_walks_into_the_tail_of_a_car_that_turns(t)
 	_test_no_car_is_put_down_among_people(t)
 	_test_a_scene_may_stand_somebody_on_a_crosswalk(t)
 	_test_no_roll_puts_anybody_on_a_crosswalk(t)
@@ -573,6 +574,45 @@ func _test_who_is_on_the_road_stands_before_a_car_that_stands_there(t: TestRunne
 	t.check(not was_met and walker.velocity() == Vector2.ZERO and _short_of_the_side(walker) < -10.0 and _short_of_the_side(walker) > -_ground.road_px(),
 			"on the road he goes up to a car that stands on the crosswalk and stands before it (%.0f px on)" % -_short_of_the_side(walker))
 	free_crowd(crowd)
+
+## The streets with every arm of the junction shut to cars but the northern one and the one to `out`, so that the car that comes
+## down turns that way.
+func _turned_to(out: Vector2) -> CityMap:
+	var map := StreetMap.full()
+	map.hold_segment(Vector3i(SIDE, STREET, 1), HeldStreets.Why.SEAL)
+	map.hold_segment(Vector3i(SIDE if out == Vector2.LEFT else SIDE - 1, STREET, 0), HeldStreets.Why.SEAL)
+	return map
+
+## Steps the crowd until the car is `off` px before the junction, less than nothing in it, and puts somebody down at `at` then.
+## Whether the car is ever on him in the eight seconds after it.
+func _turn_and_meet(t: TestRunner, out: Vector2, off: float, at: Vector2, way: Vector2) -> bool:
+	var streets := _map
+	_map = _turned_to(out)
+	var crowd := _side_crowd(t)
+	var car := _side_car(crowd, 230.0)
+	while car.distance_to_junction() > off and not car.lane().is_in_the_arc():
+		crowd.step(STEP)
+	var placed := crowd.add_recipe_actor("crosses", CrowdAgent.Kind.WALKER, at, way, PACE, 3)
+	t.check(placed["error"] == "", "somebody is on the crosswalk (%s)" % placed["error"])
+	var walker: CrowdAgent = placed.actor
+	var was_met := false
+	var turned := false
+	for tick in 240:
+		crowd.step(STEP)
+		was_met = was_met or _is_under(walker, car)
+		turned = turned or car.heading().is_equal_approx(out)
+	t.check(turned, "the car turns %s" % out)
+	free_crowd(crowd)
+	_map = streets
+	return was_met
+
+## He comes to the car's lane as it is over the crosswalk and swings away: its tail is there still.
+func _test_nobody_walks_into_the_tail_of_a_car_that_turns(t: TestRunner) -> void:
+	for out: Vector2 in [Vector2.LEFT, Vector2.RIGHT]:
+		for off: float in [-40.0, -60.0, -80.0, -100.0, -120.0]:
+			for on: float in [70.0, 85.0]:
+				var at := Vector2(_side_curb() + on, _ground.line(STREET, 0, 1))
+				t.check(not _turn_and_meet(t, out, off, at, Vector2.LEFT), "nobody %.0f px on walks into a car that turns %s, %.0f px in the junction" % [on, out, -off])
 
 func _is_over_his_line(car: CrowdAgent, walker: CrowdAgent) -> bool:
 	return absf(car.position.y - walker.position.y) < TheCar.half_length(Vector2.DOWN)
