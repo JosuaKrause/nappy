@@ -14,12 +14,13 @@ extends RefCounted
 ## on that side wherever she sees the fire from. It is created out of her sight, level with her or further up the road.
 ## The most of the road that takes is with her as far up it as the fire still shows at the edge of her screen: the
 ## whole width of the view (640) to its other edge, the engine as it is drawn past that (about 40), the road its warning
-## wants open beyond, for as far as her view can come in the badge's second (`PendingWarning.reach_during_the_badge()`,
-## 260, and a tile), and what the engine keeps off the paving at the road's end (its half length, 29, and a step,
-## `RoadToAStop.short_of_paving()`), rounded up to the steps it is looked for in. One side is enough, since the engine takes
-## the side that has a place; toward a side cut off nearer she only has none there. `tests/test_roads_to_a_front.gd`
-## stands her at every place she sees such a fire from, and fails where the length is too short or too long.
-const ROOM := 1024.0
+## wants open beyond, for as far as her view can come in the badge's second (`PendingWarning.reach_with_the_growth()`,
+## 319 and what the lead may grow by, the longest a run may ask for, and a tile), what the engine keeps off the paving at
+## the road's end (its half length, 29, and a step, `RoadToAStop.short_of_paving()`), and one more of the steps it is
+## looked for in. One side is enough, since the engine takes the side that has a place; toward a side cut off nearer she
+## only has none there. `tests/test_roads_to_a_front.gd` stands her at every place she sees such a fire from, and fails
+## where the length is too short or too long.
+const ROOM := 864.0 + Tuning.RUN_SPEED * Tuning.WARNING_ALONE_MAX + Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST
 ## What is left between the car's end and the paving or the junction box it stops short of, in px: a quarter of a tile.
 const CLEAR := Tuning.TILE_SIZE * 0.25
 

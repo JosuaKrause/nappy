@@ -770,7 +770,7 @@ func _spawn_the_edge_of_the_city() -> void:
 ## axis is the bridge, and has none.
 func _fit_out_the_bulkhead() -> void:
 	var edge := _map.world_size().y
-	var reach := Tuning.OUT_OF_SIGHT
+	var reach := ceilf(Tuning.OUT_OF_SIGHT)
 	var up := _map.lattice().up()
 	var runs: Array[Vector2] = [Vector2(-reach, up.start_px(_map.main_road_corridor())),
 		Vector2(up.end_px(_map.main_road_corridor()), _map.world_size().x + reach)]
@@ -1690,14 +1690,21 @@ func _dress_blocks(state: CityState) -> void:
 		building.show_day(_day)
 	_fronts.mark_the_burnt_frontage()
 
-## A stretch's props are its recipe's (`CityMap.stretch_prop_list()`): every tree, swing frame, bollard
-## and sack where the recipe puts it, in place of the rolls a day's blocks and streets would make.
+## A stretch's props are its recipe's (`CityMap.stretch_prop_list()`): every tree, bollard
+## and sack where the recipe puts it, in place of the rolls a day's blocks and streets would make. A playground on it has its
+## pieces, since where they stand is told by its ground.
 func _dress_the_stretch() -> void:
 	for listed in _map.stretch_prop_list():
 		var prop := Prop.new()
 		prop.dress(_atlas, int(listed.kind) as Prop.Kind, int(listed.variant), float(listed.scale))
 		prop.position = listed.at
 		_add_prop(prop)
+	for block: Vector2i in _map.blocks_with_plans():
+		var layout := _map.layout_of(block)
+		if layout != null and layout.has_playground() \
+				and _map.tile_type_at_world(_map.swing_position(block)) == GameEnums.TileType.PLAYGROUND:
+			for piece in _map.park_furniture(block).pieces():
+				_stand_in_the_park(piece)
 
 ## Today's garbage sacks — `GarbageSacks.placed()` re-rolled from the day, unlike the trees above:
 ## the city degrades over the run, so unlike a park's planting this is not the same every morning.
@@ -1722,7 +1729,7 @@ static func condition_for(purpose: GameEnums.BlockPurpose) -> Building.Condition
 		_:
 			return Building.Condition.LIVED_IN
 
-## Trees, swings and a quiet square's statue or fountain, placed from the *city* seed rather than
+## A park's things, trees and a quiet square's statue or fountain, placed from the *city* seed rather than
 ## the day's, so a park looks the same every morning. A fixed city the player can learn has to include
 ## its trees. The statue or the fountain stands wherever the layout carved its footing, whatever the
 ## block is today: its footing is solid for the whole run (`CityMap.index_posts()`), so a requisitioned
@@ -1739,11 +1746,6 @@ func _dress_block(block: Vector2i, purpose: GameEnums.BlockPurpose) -> void:
 				if layout.monument() == BlockLayout.Monument.FOUNTAIN else Prop.Kind.STATUE)
 		monument.position = _map.tile_rect_to_world(layout.monument_rect()).get_center()
 		_add_prop(monument)
-	if purpose == GameEnums.BlockPurpose.PARK and layout.has_playground():
-		var frame := Prop.new()
-		frame.dress(_atlas, Prop.Kind.PLAYGROUND_FRAME, block.x * 31 + block.y)
-		frame.position = _map.swing_position(layout.playground_rect())
-		_add_prop(frame)
 
 	for planted in ParkTrees.planted(_map, block, purpose):
 		var tree := Prop.new()
@@ -1765,17 +1767,25 @@ func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 		_add_prop(stands)
 	_park_benches[block] = benches
 	for standing in furniture.others():
-		var thing := ParkThing.of(_atlas, _scenery_drawer, standing)
-		thing.position = standing.at()
-		if standing.thing() == ParkThing.LAMP and _recipe_contains(standing.at()):
-			_street_lamps.glowing.connect(thing.shine)
-			thing.shine(_street_lamps.strength())
-		_add_prop(thing)
+		_stand_in_the_park(standing)
 	var is_fenced := _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground()
 	for planted in furniture.trees_within_a_fence(Tuning.CLOSURE_BARRIER_DEPTH) if is_fenced else furniture.trees():
 		var tree := ParkThing.tree(_atlas, _scenery_drawer, planted.kind())
 		tree.position = planted.at()
 		_add_prop(tree)
+
+## Stands one thing of a park: a lamp hears the street lamps, and a sandbox has its front plank apart.
+func _stand_in_the_park(standing: ParkFurniture.Standing) -> void:
+	var thing := ParkThing.of(_atlas, _scenery_drawer, standing)
+	thing.position = standing.at() + thing.sorts_at()
+	if standing.thing() == ParkThing.LAMP and _recipe_contains(standing.at()):
+		_street_lamps.glowing.connect(thing.shine)
+		thing.shine(_street_lamps.strength())
+	_add_prop(thing)
+	if standing.thing() == ParkThing.SANDBOX:
+		var plank := ParkThing.front_of_the_sandbox(_atlas, _scenery_drawer)
+		plank.position = standing.at() + plank.sorts_at()
+		_add_prop(plank)
 
 # ----------------------------------------------------------- the park's people ---
 
@@ -1825,7 +1835,7 @@ func park_people_within(area: Rect2) -> Array[ParkFigure]:
 			found.append(figure)
 	return found
 
-## **The fountain and the statue of every park dressed today are on the map's record of solid bodies**
+## **The fountain, the statue and the slide of every park dressed today are on the map's record of solid bodies**
 ## (`CityMap.obstruct_tiles()`), as what the day stands is, so that whoever chases her comes round one and does not run across
 ## the water. Asked with the people, once the day's plan is made, since the plan begins by clearing that record; asked
 ## again it records them once.

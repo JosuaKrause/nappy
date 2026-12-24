@@ -906,9 +906,9 @@ const ON_HER_WAY_LOOK := 1.0
 ## recorded its scar and moved its block along its arc (`EventSpawner.create`), so the city already
 ## remembers it burning there; moving it then would mean repairing a fact, which is the one thing
 ## this repository does not do to a guarantee. `EventPlan.has_been_in_the_world()` is that line, and it
-## is drawn at the streaming radius rather than at the screen edge — which is 900px out against a view half
-## diagonal of about 367, so in practice it stops moving a good six seconds of walking before she
-## could ever have seen it.
+## is drawn at the streaming radius rather than at the screen edge — which is 900px out against a view that
+## never reaches `Tuning.OUT_OF_SIGHT` from her, about 550, so in practice it stops moving a good two and a half
+## seconds of walking before she could ever have seen it.
 ##
 ## **Nothing is moved to satisfy the guarantee, and nothing is ever sited off the path.** When the
 ## branch ahead of her offers no legal tile of the row's own ground — she has stepped off the tree
@@ -1640,13 +1640,14 @@ func _toward_her(at: Vector2, site_heading: Vector2, def: EventDef,
 ## badge down with nothing after it: "a badge shouldn't disappear before the entity is visible" (minty-dolphin #852).
 ## Its street and sidewalk are the ones its badge chose, so only her going along the line, `direction`, moves the place
 ## (`PendingWarning.further_along_the_line()`): each half tile of that is asked, back and on, to
-## `PendingWarning.reach_during_the_badge()`. **That the line has a place wherever she goes is asked as it is chosen**
+## `PendingWarning.reach_during_the_badge()` and as far again as her view's lead can grow along it
+## (`PendingWarning.growth_during_the_badge()`). **That the line has a place wherever she goes is asked as it is chosen**
 ## (`PendingWarning.down_her_line()`), and so before any badge goes up. Nothing drawn refuses him
 ## (inbox #1836 in crisp-hedgehog).
 func _passes_the_doors_while_its_badge_is_up(def: EventDef, place: Vector2, at: Vector2, direction: Vector2) -> bool:
 	if _doors.is_empty():
 		return true
-	var reach := PendingWarning.reach_during_the_badge(def)
+	var reach := PendingWarning.reach_during_the_badge(def) + PendingWarning.growth_during_the_badge(direction)
 	# The one line every such route lies on, which is nearly always clear of the doors: from the furthest place to as
 	# far past the furthest back she may be.
 	var furthest := PendingWarning.further_along_the_line(_map, def, place, at, at + direction * reach, direction)
@@ -1922,7 +1923,8 @@ func _down_the_lane(at: Vector2, going: Vector2, index: int, def: EventDef,
 ## **Whether a row warned of first in its lane could be created from wherever the camera is once its
 ## badge has been up**: the thing is created just out of sight of where the camera is then
 ## (`EventsAhead._warn_in_its_lane()`), its place level with her along its lane, and she may have
-## walked or run by up to `PendingWarning.reach_during_the_badge()`,
+## walked or run by up to `PendingWarning.reach_during_the_badge()`, and as much further along the lane as the
+## camera's lead can grow (`PendingWarning.growth_during_the_badge()`),
 ## along her street, `walking` (a unit), or, for a lane that crosses her street, along that lane
 ## too: across her own street, or up or down the crossing street from the box. Its place moves with
 ## her by as much of each shift as lies along its lane: all of a shift along her street in the lane
@@ -1938,8 +1940,10 @@ func _holds_while_its_badge_is_up(def: EventDef, place: Vector2, at: Vector2,
 	if is_zero_approx(walking.dot(going)):
 		ways.append(going)
 	for way: Vector2 in ways:
-		var shift := -reach
-		while shift <= reach:
+		var furthest := reach if is_zero_approx(way.dot(going)) \
+				else reach + PendingWarning.growth_during_the_badge(going)
+		var shift := -furthest
+		while shift <= furthest:
 			var by := way * shift
 			var leg := leg_in_the_lane(def, place + going * by.dot(going), at + by, going, at)
 			if leg.is_empty() or not clear_to_send(leg, def):

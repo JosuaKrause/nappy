@@ -5,9 +5,10 @@ extends Node
 ## or a changed view prepares the destination before the renderer sees it.
 
 ## How far outside the camera's view the artwork is prepared: what she runs in 1.52 s, so 345px.
-## The guard covers a full 92px facing reversal plus a running step of 8px; the remaining 241px gives
-## about a second to drain bounded preparation work. The wider retention boundary gives another 1.52s of
-## reversal tolerance. These are visual scheduling distances, not gameplay reach.
+## The guard covers the 92px the view swings by as she turns about plus a running step of 8px (the part of the
+## lead that grows swings further, over seconds, and slower than the load margin allows for); the remaining
+## 241px gives about a second to drain bounded preparation work. The wider retention boundary gives another
+## 1.52s of reversal tolerance. These are visual scheduling distances, not gameplay reach.
 const LOAD_MARGIN := 1.52 * Tuning.RUN_SPEED
 const RETAIN_MARGIN := 2.0 * LOAD_MARGIN
 const GUARD_MARGIN := 104.0

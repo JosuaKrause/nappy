@@ -137,11 +137,24 @@ static func _further_tiles(map: CityMap) -> int:
 ## from a lead down it to the longer one up it. The place a thing is created at moves with the camera,
 ## so every check that asks whether a place holds *once the badge has run* sweeps her positions to
 ## this far: the director's sitings (`EventDirector`) and the set-off watch (`SetOffWatch`). A tile for
-## the lead, or the lead on one side only, undercounts the swing.
+## the lead, or the lead on one side only, undercounts the swing. The part of the lead that grows comes on
+## top: `growth_during_the_badge()`, or `reach_with_the_growth()` for both.
 static func reach_during_the_badge(row: EventDef) -> float:
 	var across := Stroller.lead_for(Vector2.RIGHT).x * 2.0
 	var up_and_down := Stroller.lead_for(Vector2.DOWN).y - Stroller.lead_for(Vector2.UP).y
 	return Tuning.RUN_SPEED * row.warned_for() + maxf(across, up_and_down)
+
+## **How far her view can come or go along `direction` (unit) while a badge is up alone by the part of its lead that
+## grows** (`LeadGrowth`), in px: the whole of it that way, once, since a badge is alone for less time than it
+## takes to drain one way and build the other (`Tuning.WARNING_ALONE_MAX`). What stands across `direction`
+## changes nothing about where a thing coming down it is created.
+static func growth_during_the_badge(direction: Vector2) -> float:
+	return maxf(absf(LeadGrowth.furthest_for(direction).dot(direction)),
+			absf(LeadGrowth.furthest_for(-direction).dot(direction)))
+
+## `reach_during_the_badge()` and what the lead grows by, whichever way that is.
+static func reach_with_the_growth(row: EventDef) -> float:
+	return reach_during_the_badge(row) + growth_during_the_badge(Vector2.RIGHT)
 
 # ------------------------------------------------------------ down her line ---
 
@@ -376,11 +389,10 @@ static func _out_of_sight_along(asked: SpawnSiting.Ask, level: Vector2, directio
 
 ## How much further off along `direction` the point just out of her sight can be once `row`'s badge has run, in px:
 ## her running that way for the whole of it, the camera's lead ahead of her swinging from where `asked`'s view has it
-## now to all of its lead that way (`Tuning.CAMERA_LOOK_AHEAD`, or the longer `Stroller.lead_for()` up the
-## screen), and a tile. What `reach_during_the_badge()` answers for any way she may turn, asked for one.
+## now to the furthest it leads her that way (`Stroller.longest_lead_for()`), and a tile. What `reach_during_the_badge()` answers for any way she may turn, asked for one.
 static func _how_far_her_view_can_come(row: EventDef, asked: SpawnSiting.Ask, direction: Vector2) -> float:
 	var lead := (asked.view.camera_view().get_center() - asked.her).dot(direction)
-	var furthest := maxf(Tuning.CAMERA_LOOK_AHEAD, Stroller.lead_for(direction).dot(direction))
+	var furthest := maxf(Tuning.CAMERA_LOOK_AHEAD, Stroller.longest_lead_for(direction).dot(direction))
 	return Tuning.RUN_SPEED * row.warned_for() + maxf(furthest - lead, 0.0) + Tuning.TILE_SIZE
 
 ## Where the thing is created once its badge has run, on the line down `direction` through `chosen`, the place the

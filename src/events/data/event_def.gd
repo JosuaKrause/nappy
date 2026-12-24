@@ -1952,8 +1952,7 @@ func as_warned_first() -> EventDef:
 ## `ExcitementSource.expected_gross_at()`'s early-out).
 ##
 ## The spine half-length plus `heard_within()` for a segment its field is priced from
-## (`datum()`); this does not grow with speed, so for the patrol car it is the reach of its
-## field standing. A row whose field is priced from its centre (`FieldSpec.from_its_centre()`,
+## (`datum()`); this does not grow with speed. A row whose field is priced from its centre (`FieldSpec.from_its_centre()`,
 ## the fire engine) is a point, whatever its body. Otherwise `heard_within() * Field.scale(e)`,
 ## `e` from whichever speed the row's own motion uses: its chase speed for a pursuer, its
 ## route's speed for an ordinary moving row, zero (the plain disc) for anything standing still.
@@ -2318,6 +2317,25 @@ func is_ambient() -> bool:
 ## Whether it is a car that drives (`_vehicle`), whose strike is its driving's.
 func drives() -> bool:
 	return _vehicle != null
+
+## **The ground the car that drives covers at every heading** (`VehicleSpec.ground()`); null for every other row.
+func vehicle_ground() -> VehicleFootprint:
+	return _vehicle.ground(ground_shape()) if _vehicle != null and ground_shape() != null else null
+
+## Whether that ground is its model's own (`VehicleSpec.has_its_real_size()`).
+func drives_at_its_real_size() -> bool:
+	return _vehicle != null and _vehicle.has_its_real_size()
+
+## **Its ground shape as seen heading along `heading`**: a car that drives at its real size is seen longer across the
+## screen than up it (`VehicleFootprint.shape_along()`), and every other row has the one shape (`ground_shape()`).
+func ground_shape_along(heading: Vector2) -> GroundShape:
+	return vehicle_ground().shape_along(heading) if drives_at_its_real_size() and vehicle_ground() != null \
+			else ground_shape()
+
+## The ground its corners are laid for (`WayOn.through()`): its own at its real size, and the one size of all the others.
+func turns_on() -> VehicleFootprint:
+	return vehicle_ground() if drives_at_its_real_size() \
+			else VehicleFootprint.of(VehicleFootprint.EVENTS_VEHICLE_TURNING)
 
 ## Whether it is a car on a call, given whether it `stands_for_her` with its men out
 ## (`VehicleSpec.answers_a_call()`).

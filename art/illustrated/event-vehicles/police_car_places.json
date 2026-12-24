@@ -1,0 +1,72 @@
+{
+ "canvas": {
+  "east": [
+   88,
+   57
+  ],
+  "south-east": [
+   100,
+   78
+  ],
+  "south": [
+   58,
+   86
+  ],
+  "south-west": [
+   100,
+   78
+  ],
+  "west": [
+   88,
+   57
+  ],
+  "north-west": [
+   100,
+   78
+  ],
+  "north": [
+   58,
+   86
+  ],
+  "north-east": [
+   100,
+   78
+  ]
+ },
+ "empty rows": {
+  "east": 0,
+  "south-east": 2,
+  "south": 2,
+  "south-west": 2,
+  "west": 0,
+  "north-west": 2,
+  "north": 2,
+  "north-east": 2
+ },
+ "overlays": {
+  "east_door_right_front_1": [
+   34,
+   27
+  ],
+  "north_door_left_front_1": [
+   -6,
+   28
+  ],
+  "north_door_right_front_1": [
+   45,
+   28
+  ],
+  "south_door_left_front_1": [
+   45,
+   37
+  ],
+  "south_door_right_front_1": [
+   -6,
+   28
+  ],
+  "west_door_left_front_1": [
+   27,
+   26
+  ]
+ }
+}

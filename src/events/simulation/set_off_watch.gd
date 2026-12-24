@@ -6,7 +6,8 @@ extends RefCounted
 ## charger that is triggered by a location if necessary"; "Anyway a badge shouldn't disappear
 ## before the entity is visible".)* A plan of such
 ## a row is not in the world until she comes within its row's `sets_off_within()` of where it
-## starts; then its warning goes up first (`WarningBoard.warn_first()`), its screen-edge badge
+## starts, or further off for a thing that comes all at once (`_works_out_how_near()`); then its
+## warning goes up first (`WarningBoard.warn_first()`), its screen-edge badge
 ## pointing at that place, and once the warning has run the plan comes into the world there
 ## (`EventStreaming.set_off()`), with its telegraph spent — the masked man running his line, an
 ## explosion going off — keeping the badge until she can see it.
@@ -41,6 +42,8 @@ var _walk: WalkEvents
 var _was := Vector2.INF
 ## The plans whose warning is up, so a second is not put up beside it.
 var _warned: Dictionary[EventPlan, bool] = {}
+## How near she comes before a row is set off, each worked out once (`_how_near()`).
+var _near: Dictionary[EventDef, float] = {}
 
 func _init(world: EventWorld, streaming: EventStreaming, warnings: WarningBoard,
 		walk: WalkEvents) -> void:
@@ -64,11 +67,31 @@ func watch(here: Vector2) -> void:
 				or not _streaming.may_set_off(plan):
 			continue
 		var start := plan.placed_at()
-		var within := plan.sets_off_within()
+		var within := _how_near(plan.row())
 		if here.distance_to(start) > within:
 			continue
 		_set_off(plan, here, _walked_in(start, within, here))
 	_was = here
+
+## **How near she comes to where `row` starts before it is set off**, in px: its row's own distance
+## (`EventDef.sets_off_within()`), and for a thing that comes all at once never less than is out of her
+## sight whichever way her view is led and stays out of it through the badge: `Tuning.OUT_OF_SIGHT`, how
+## far the view can come meanwhile (`_reach_during_the_badge()`) and as far as the thing is drawn from
+## where it stands. Nearer than that, walking straight at it would find it in reach of her view on
+## every tick, and it would never go off ahead of her. The longest lead a run may ask for is in it, so
+## it is the same at whichever reach a run is played.
+static func _works_out_how_near(row: EventDef) -> float:
+	if not row.comes_all_at_once():
+		return row.sets_off_within()
+	var drawn := EventFootprints.footprint_of(row)
+	var reaches := drawn.position.abs().max(drawn.end.abs()).length()
+	return maxf(row.sets_off_within(), Tuning.OUT_OF_SIGHT + _reach_during_the_badge(row) + reaches)
+
+## `_works_out_how_near()` of `row`, kept: it is asked of every plan on every tick.
+func _how_near(row: EventDef) -> float:
+	if not _near.has(row):
+		_near[row] = _works_out_how_near(row)
+	return _near[row]
 
 ## Whether her step from the tick before to `here` walked into the place within `within` of
 ## `start`: outside it on the tick before, and no further away than a tile, so a door that put her
@@ -101,12 +124,12 @@ func _set_off(plan: EventPlan, here: Vector2, walked_in: bool) -> void:
 	warning.when_withdrawn(func() -> void: _warned.erase(plan))
 
 ## **How far the view can come toward a place while `row`'s badge is up alone**, in px, for a thing
-## that comes all at once (`EventDef.comes_all_at_once()`): `PendingWarning.reach_during_the_badge()`.
+## that comes all at once (`EventDef.comes_all_at_once()`): `PendingWarning.reach_with_the_growth()`.
 ## Zero for anything else.
 static func _reach_during_the_badge(row: EventDef) -> float:
 	if not row.comes_all_at_once():
 		return 0.0
-	return PendingWarning.reach_during_the_badge(row)
+	return PendingWarning.reach_with_the_growth(row)
 
 ## Whether all of what `row` puts on the screen standing at `at`
 ## (`EventFootprints.footprint_of()`, what it leaves there included), grown by `margin` px, is out

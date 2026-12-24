@@ -91,17 +91,16 @@ const FINALE_EXPLOSION_SECONDS := 1.2
 ## **How near she comes to an escape city's explosion before its place sets it off**, in px
 ## (`_finale_explosion()`, `SetOffWatch`): its field's reach and as far again as she runs while
 ## its badge is up (`Tuning.WARNING_ALONE_MAX`) and its bang lasts (`FINALE_EXPLOSION_SECONDS`),
-## and never further than the world is put round her (`Tuning.EVENT_STREAM_RADIUS`, 900px), which is
-## what it comes to: an explosion further off than that is one of a street she is not near.
-## **Heading straight at one at a walk she hears none of its bang.** Running straight at one she comes into the
-## outer edge of its field for the last half second of it. A runner is still out of its sight when its badge runs
-## out (the view reaches about 400px ahead of her), and the badge never comes down without its bang.
-const FINALE_EXPLOSION_SET_OFF_WITHIN := minf(Tuning.EVENT_STREAM_RADIUS, FINALE_EXPLOSION_HEARD_WITHIN \
-		+ (Tuning.WARNING_ALONE_MAX + FINALE_EXPLOSION_SECONDS) * Tuning.RUN_SPEED)
+## about 1020px. **Heading straight at one, at a walk or a run, she hears none of its bang**: it
+## reaches her only where she comes at it from the side or turns toward it while it bangs. This is
+## the least: `SetOffWatch` sets it off from further, where it has to be further to stay out of
+## her sight until its badge has run, so that the badge never comes down without its bang.
+const FINALE_EXPLOSION_SET_OFF_WITHIN := FINALE_EXPLOSION_HEARD_WITHIN \
+		+ (Tuning.WARNING_ALONE_MAX + FINALE_EXPLOSION_SECONDS) * Tuning.RUN_SPEED
 ## **How far the escape city's explosion is felt as a shake of her view**, in px: half as far again as
-## it is set off (`FINALE_EXPLOSION_SET_OFF_WITHIN`: 1350px), so that one going off out of her
-## sight shakes the view, a third of the full shake where it goes off furthest, without its noise
-## reaching her (`FINALE_EXPLOSION_HEARD_WITHIN`). Open to the player (minty-lemur #785).
+## its noise needs it set off (`FINALE_EXPLOSION_SET_OFF_WITHIN`, about 1530px), so that one going off
+## out of her sight shakes the view, about a third of the full shake where it goes off furthest,
+## without its noise reaching her (`FINALE_EXPLOSION_HEARD_WITHIN`). Open to the player (minty-lemur #785).
 const FINALE_EXPLOSION_FELT_WITHIN := FINALE_EXPLOSION_SET_OFF_WITHIN * 1.5
 ## How long after the masked man has finished his run before another one comes up the same shaft,
 ## in seconds: he respawns, forcing her to switch sides again.
@@ -638,8 +637,8 @@ func neighbor_heading_home() -> EventDef:
 	draft.leaves_at(NEIGHBOR_RUN_SPEED)
 	return draft.build()
 
-## A permanent feature of the calmest ground in the city, and free: the swing frame it draws is
-## `map.playground_rects()`' own prop (`City._dress_blocks`), not this row.
+## A permanent feature of the calmest ground in the city, and free: the swings and the rest of
+## its pieces are the park's own (`ParkFurniture.pieces()`), which the city stands, and this row draws nothing.
 ##
 ## **Free because a one-block park otherwise has nowhere left to settle her.** outer radius
 ## (150) reaches all but 10px of the way from the middle of a 320px park block to its edge, so a playground with any real cost denied
@@ -653,7 +652,7 @@ func neighbor_heading_home() -> EventDef:
 func _playground() -> EventDef:
 	var row := _draft("playground")
 	row.ambient(EventDef.AmbientSource.PLAYGROUND)
-	row.look(LookSpec.none())  # The park's swing frame already draws it.
+	row.look(LookSpec.none())  # The park's own pieces are what is seen.
 	row.body(BodySpec.none().unmet().parked())
 	# Kept at their size for the debug field overlay, which still draws a disc here, although
 	# `Field.falloff` answers zero at every distance and nothing else reads them.
@@ -2070,15 +2069,15 @@ func _police_patrol() -> EventDef:
 	# car and the investigating one at heat) carry it with them.
 	row.warning(WarningSpec.lasting(1.97).unannounced())
 	row.look(LookSpec.of(EventDef.Look.POLICE_CAR))
-	row.body(BodySpec.footprint(GroundShape.segment(9.0, 12.0)).walked_round().going_on())
-	# **The body is its drawn ground contact**: 42px long, the modelled car from bumper to bumper
-	# (`docs/evidence/brisk-toad-blender-police-car-2026-12-14/`), and 24px wide, flank to
-	# flank with the tires a pixel outside it, as a capsule laid along its heading, whose southern reach its
-	# picture and its long shadow stand on. `vehicle` makes it the body as well.
-	row.vehicle(VehicleSpec.driving().called_by_her())
+	row.body(BodySpec.footprint(VehicleFootprint.of(&"police_car").shape(false)).walked_round().going_on())
+	# **The body is the ground its model stands on** (`VehicleFootprint`), as that is seen at each heading: longer across
+	# the screen than up it. The shape here is the one across; `on_the_ground_of()` names the vehicle every heading is
+	# asked of (`EventDef.ground_shape_along()`), whose southern reach its picture and its long shadow stand on.
+	row.vehicle(VehicleSpec.driving().on_the_ground_of(&"police_car").called_by_her())
 	row.from_day(4)
 	row.ground([GameEnums.TileType.ROAD, GameEnums.TileType.CROSSING])
-	row.field(FieldSpec.of(10.0, 44.0, 185.0))
+	# Priced from its middle, as every vehicle at real size is, so that its size changes nothing of its noise.
+	row.field(FieldSpec.of(10.0, 44.0, 185.0).from_its_centre())
 	# Slower than a walk, so the escape distance is the falloff band stretched forward by the
 	# patrol's own eccentricity: `(outer radius - inner radius) · Field.scale(e)` at 74px/s
 	# (e = 0.148) is 165px, 1.33s, plus the row's margin.

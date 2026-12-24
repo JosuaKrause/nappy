@@ -131,8 +131,8 @@ func _init(rows: EventCatalogue, surroundings: EventSurroundings) -> void:
 
 ## Takes the one reference on each of the baked pages every `EventInstance` draws from — the whole
 ## catalogue, the checkpoint kit and the crater (`EventPictures.ATLAS_GROUP`), the men drawn from a
-## model (`ModelledFigure.ATLAS_GROUP`), the fire in a house's front (`KitFire.ATLAS_GROUP`) and the vehicles that
-## park (`EventPictures.VEHICLE_PAGES`) — for the manager's own life rather than one per family per instant: a page that came and went with the last instance
+## model (`ModelledFigure.ATLAS_GROUP`), the fire in a house's front (`KitFire.ATLAS_GROUP`) and the vehicles at
+## real size (`EventPictures.VEHICLE_PAGES`) — for the manager's own life rather than one per family per instant: a page that came and went with the last instance
 ## of a family would be a blocking read from disk in a played frame the next time one streamed in
 ## (PLAYTEST-109). In a booted game the count is on pages `main.RESIDENT_GROUPS` already holds; the
 ## pair is what proves they are there while a day's events draw from them.

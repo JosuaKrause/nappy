@@ -129,8 +129,8 @@ moved. Days 6 to 13 take `mark`; day 14's task, the power station's front door, 
 takes `task: {}`, and the scene starts with the resistance goal met, since the last night is
 offered only then. `neighbor` pins day 10's neighbor's start to a sidewalk tile the day's own draw
 could choose (about `ResistanceDirector.NEIGHBOR_WALK_HOME_SECONDS` of their walk from home, and
-`ResistanceDirector.NEIGHBOR_CLEAR_OF_HER`, 400px, or more from her where she reads the mark, which
-the draw runs when she does); it is the one target drawn
+`ResistanceDirector.NEIGHBOR_CLEAR_OF_HER`, 400px, or more from her and out of her view where she
+reads the mark, which the draw runs when she does); it is the one target drawn
 from the whole city rather than placed near the mark or standing in a fixed place. Everything the
 task brings comes with it: the target and any event it is or rides on, the guard robber at the
 mark (and a roadblock's own guard), and the robber or guard a done task sends from off screen. What the day brings
@@ -237,7 +237,7 @@ a pursuer and a nudge from the crowd stop there as at a frontage.
 | `stretch.tiles` | tile type name → `[y, x_from, x_to]` runs: every tile of the stretch, by the type it is |
 | `stretch.buildings` | `{lot, district, variant, height, condition}`: each building fronting the stretch (a lot beside or across a corner from one of its tiles, at least as many rows deep as the city's houses are, four on the game's sizes; a front yard beside her door is listed at its own two), drawn with that district, variant, wall height in tiles (whole floors of two, a front yard's one) and condition |
 | `stretch.trees` | the pit tile `[x, y]` of each street tree on the stretch |
-| `stretch.props` | `{kind, at, variant, scale}`: trees in a park, a swing frame, bollards, sacks, a quiet square's statue or fountain (`tree`, `playground_frame`, `bollard`, `sack`, `sack_pile`, `statue`, `fountain`) |
+| `stretch.props` | `{kind, at, variant, scale}`: trees in a park, bollards, sacks, a quiet square's statue or fountain (`tree`, `bollard`, `sack`, `sack_pile`, `statue`, `fountain`) |
 | `stretch.litter` | `{kind, at}`: each piece of litter (`apple`, `newspaper`, `cup`, `bag`, `can`) |
 | `stretch.cracks` | `[x, y, level, pattern]`: each cracked tile, level 0 (hairline) to 2 (broken); a tile not listed is whole |
 | `setup.posters` | the sheets on the walls fronting it; a stretch pastes no dawn of its own |
@@ -293,7 +293,7 @@ a played day 13's does; nothing is added in the walk, so where none is, the task
 there for a run with no day-3 fire, its door a tile or two behind the shell. The targets whose
 place is fixed — day 9's district door, day 12's swing and day 14's station door — have no such
 rule, so their scenes put the mark or her start just past that same circle. Day 10's neighbor
-starts at their own least distance, 400px from her. Days 6 to 13 start her a walk from the mark,
+starts at their own least distance, 400px from her, and out of her view. Days 6 to 13 start her a walk from the mark,
 207px to 224px (6 tiles along a street, outside the 150px `ResistanceDirector.SEEN_DISTANCE` in which
 she notices a mark) and with a clear way to it; the mark is unread and no task is on offer until
 her walk touches it *(the player, inbox #555: "make them not start *on* the mark", answered

@@ -71,6 +71,7 @@ src/
 	camera_tick_place.gd  where her camera looked from right after its own step on the tick, held
 	                      once a tick by a child of hers that runs after the camera
 	stroller_view_focus.gd the game's `ViewFocus`: the place her camera held on the tick
+	lead_growth.gd        the part of her camera's lead that grows the longer she keeps going one way
 	view_shake.gd         the small eased shake of her view an explosion near gives (full on top of
 	                      it, none at its reach), which the stroller adds to its camera's follow
 	baby.gd               the two meters + baby state machine
@@ -201,7 +202,7 @@ src/
 	                      ground point and head
 	park_things.gd        what stands and lies in a park as pictures (`ParkThings`): hedge, lamp, beds, fountains,
 	                      statue, playground, trees, pond, gravel, with their ground points; `ParkThing` draws the trees, the
-	                      small fountain, the statue, the beds and the lamp, nothing the rest yet
+	                      small fountain, the statue, the beds, the lamp and the playground's pieces, nothing the rest yet
 	roof_drawer.gd        what a building draws its roof units through; the city hands it in
 	front_drawer.gd       what a building paints its front through; the city hands it in
 	scenery_layer.gd      retained static furniture or small alternating scenery parts
@@ -231,7 +232,9 @@ src/
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
 	sea_wall_splash.gd    the strips over the wall's foot that draw the water up to there
 	ground_tiles.gd       which ground tile a cell gets
-	park_furniture.gd     what stands in one park and where: its middle, its open lawn, benches, lamps, trash cans,
+	playground.gd         how one playground is laid out: which pieces stand on it and where, the mat, the children's places and where
+	                      a way in may lead (`Playground`)
+	park_furniture.gd     what stands in one park and where: its playground's pieces, its middle, its open lawn, benches, lamps, trash cans,
 	                      flower beds and trees (`ParkFurniture`)
 	park_seat.gd          the ground a park's bench takes, by the way it faces
 	park_thing.gd         one thing of a park, drawn, with the body of what is solid and a lamp's light (`ParkThing`)
@@ -355,7 +358,6 @@ src/
 	                      so a look-ahead asks one lookup before it asks its kind about each tile
 	car_turn.gd           the arc a car follows out of one lane and into another
 	car_strike.gd         the box in front of a driving car that kills, from its centre forward
-	lane_berth.gd         how far over toward the middle of its road a car keeps, inside its lane, for her
 	                      at the curb (`LaneBerth`): it steers there and back only while it drives
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room
 	car_entry_hold.gd     whether new cars are held: a held car is parked, not re-entered
@@ -906,6 +908,7 @@ src/
 	                      its arcs, laid by the crowd's cars and the events' alike
 	bump.gd               when she and somebody who walks are in contact, which way he is moved and how the
 	                      startle fades, for the crowd's walkers (`Crowd`) and the events' (`EventBump`)
+	lane_berth.gd         how far over toward the middle of its road a car keeps, inside its lane, for her, the crowd's and the events'
 	way_past_her.gd       what she means to a vehicle on that way (`WayPastHer`): how fast it may go,
 	                      whether it holds before the junction, whether it may set off
 	give_way.gd           where a car on a street gives way (`GiveWay`), stateless: the junction
@@ -1057,7 +1060,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   tiles/                  ground tiles, 32x32 SVG
   buildings/              roof tiles, 32x32 SVG, and the power station
   rig/                    each parent carrying the baby, per direction
-  props/                  trees, the swing frame, the bollard, the door
+  props/                  trees, the bollard, the door
   events/                 one body per EventDef.Look
   checkpoints/            the region door: hut, boom gate
   interior/               the escape building's floor plan and stair parts
@@ -1840,10 +1843,14 @@ one figure a slice, a wide scene one
   height (`Stroller.lead_for()`), since what comes down the screen is seen whole that much later; that
   further reach eases in more slowly than the rest (`CAMERA_UP_REACH_EASE`), to keep a turn soft. The
   smoothing and the eases are worked from her walking speed (`Stroller.CAMERA_SMOOTHING`,
-  `CAMERA_LOOK_AHEAD_EASE`): at a steady walk the view stands 28 px ahead of her sideways and 14 down the
-  screen, up it that much further still, and a turn swings it over in the same ground, whatever her pace.
-  The distance past which things are taken away (`Tuning.OUT_OF_SIGHT`) is derived from the view's size,
-  the leads and the shake, so a longer lead moves it. A run with no screen, or one given `--steady-camera`,
+  `CAMERA_LOOK_AHEAD_EASE`): from her first steps the view stands 28 px ahead of her sideways and 14 down the
+  screen, up it that much further still, and a turn swings it over in the same ground, whatever her pace. The
+  longer she keeps going one way, the further the lead reaches that way (`LeadGrowth`, which `Stroller`
+  tells her way on every tick): how far is `Tuning`'s, or `--lead-grows`', handed by `main` from
+  `RunConfig`, and how soon is worked from her walk too. The distance past which things are taken away
+  (`Tuning.OUT_OF_SIGHT`) is derived from the
+  view's size, the leads, the longest the growing one may be asked for, and the shake, so a longer lead
+  moves it; whatever asks where her view can come to asks `Stroller.longest_lead_for()`. A run with no screen, or one given `--steady-camera`,
   has neither smoothing nor physics interpolation on it (`Stroller.use_a_steady_camera()`,
   handed by `main` from `RunConfig` and the platform); a scene recipe's headless walk asks for both
   back, since its observations read the picture. The steady camera has smoothing off, so it needs no
@@ -1932,6 +1939,7 @@ kills a process whose log passes 50 MB.
 - `test_vehicle_footprint.gd` — a vehicle's ground: one rectangle on the ground, asked point by point at every heading, and held to
   the pictures' length and width
 - `test_car_before_a_shut_road.gd` — no car stands for good before a road shut close past a junction, or comes over a curb turning round there
+- `test_event_car_past_the_curb.gd` — the patrol car goes past her at the curb, touches her nowhere, and never waits there for good
 - `test_lane_berth.gd` — how a car steers over in its lane for somebody at the curb, and back
 - `test_car_past_the_curb.gd` — every car goes on past somebody who stands still at the curb of a crosswalk and touches her nowhere
 - `test_vehicle_touch.gd` — how soon she could be where a vehicle goes past her, held against her walking there

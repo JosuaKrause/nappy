@@ -7,7 +7,8 @@ extends "res://tests/probes/m207_warning_lead.gd"
 ## is caught, how near it comes, how long she runs until it gives up and how far the baby's meter rises from the
 ## warning on (its field and her running, less what her walk and her run settle).
 ##
-## What she sees is the camera's view, led and trailed as `Stroller` and the scene's camera do it (`Led`), and a sent
+## What she sees is the camera's view, led and trailed as `Stroller` and the scene's camera do it (`Led`), the part of the
+## lead that grows whole where she has been walking (`LeadGrowth`), and a sent
 ## thing is created just out of that view. `CAMERA=smoothing,ease` (per second) asks the same of another camera.
 ##
 ##     tools/test.sh probes/coral_rabbit_reaction.gd
@@ -26,7 +27,7 @@ const REACTIONS_TO_THE_LUNGE: Array[float] = [0.0, 0.1, 0.2, 0.3]
 enum From { WARNING, SIGHT, LUNGE }
 
 ## Her camera over the probe's steps: the look-ahead eased toward the way she faces, the further reach up the screen
-## eased once by itself first, and the smoothing chasing the
+## eased once by itself first, the part that grows the longer she goes one way, and the smoothing chasing the
 ## place she stood a moment ago, as the drawn camera does (`TutorialWalkRig.FollowCamera`, 1.88 of the game's ticks).
 class Led:
 	const BEHIND_SECONDS := 1.88 / 30.0
@@ -34,6 +35,7 @@ class Led:
 	var _ease := Stroller.CAMERA_LOOK_AHEAD_EASE
 	var _offset := Vector2.ZERO
 	var _up_reach := Vector2.ZERO
+	var _growth := LeadGrowth.new(Tuning.CAMERA_LEAD_GROWS_ACROSS, Tuning.CAMERA_LEAD_GROWS_DOWN, Tuning.CAMERA_LEAD_GROWS_UP)
 	var _smoothed := Vector2.ZERO
 	var _stood: Array[Vector2] = []
 	var _facing: Vector2
@@ -47,7 +49,9 @@ class Led:
 		_facing = facing
 		_smoothed = her - velocity * 20.0
 		_up_reach = _reach_up()
-		_offset = _lead() + _up_reach
+		if velocity != Vector2.ZERO:
+			_growth.step(velocity.normalized(), LeadGrowth.WHOLE_AFTER)
+		_offset = _lead() + _up_reach + _growth.offset()
 		_stood.append(_smoothed)
 		while _stood.back() != her:
 			var at: Vector2 = _stood.back()
@@ -66,7 +70,8 @@ class Led:
 		if velocity.length() > 1.0:
 			_facing = velocity.normalized()
 		_up_reach = _up_reach.lerp(_reach_up(), 1.0 - exp(-_tick_rate(Stroller.CAMERA_UP_REACH_EASE) * TICK))
-		_offset = _offset.lerp(_lead() + _up_reach, 1.0 - exp(-_tick_rate(_ease) * TICK))
+		_growth.step(velocity.normalized() if velocity.length() > Tuning.WALK_SPEED * Stroller.GOING_AT else Vector2.ZERO, TICK)
+		_offset = _offset.lerp(_lead() + _up_reach + _growth.offset(), 1.0 - exp(-_tick_rate(_ease) * TICK))
 		_stood.append(her)
 		var behind := maxi(_stood.size() - 1 - roundi(BEHIND_SECONDS / TICK), 0)
 		_smoothed = _smoothed.lerp(_stood[behind], 1.0 - exp(-_tick_rate(_smoothing) * TICK))

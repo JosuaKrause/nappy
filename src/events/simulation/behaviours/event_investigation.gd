@@ -23,8 +23,8 @@ extends EventBehaviour
 ## shape, its field's reach, whether it moves or drives), the map, its route walk, and, once the car
 ## is made, the car's driving it stands for her. It asks what changes through its figure.
 
-## How many steps `_stands_in_a_junction()` takes along the body: under a quarter tile each for the
-## patrol's 42px, so no tile under it is stepped over.
+## How many steps `_stands_in_a_junction()` takes along the body: a third of a tile each for the police car's 85px
+## across the screen, so no tile under it is stepped over.
 const JUNCTION_SAMPLES := 8
 
 ## How many men it has stopped for and still owes: `EventDef.lets_out()` from the frame it stops until
@@ -137,7 +137,7 @@ func runs_its_route() -> bool:
 func stands_for_her() -> bool:
 	return not runs_its_route()
 
-## **Whether any part of a car's body stands in a junction box**: a tile under its spine inside the
+## **Whether any part of a car's body stands in a junction box**: a tile under its middle line inside the
 ## crossing street's whole corridor as well as its own (`WorldMap.junction_box_at()`). It never
 ## stops there: nothing stands in a box it cannot leave, and the crowd's cars on the crossing
 ## street stop short of a standing event car, so a car standing there holds that street up (sunny-finch). False for anything that does not drive.
@@ -145,7 +145,7 @@ func _stands_in_a_junction() -> bool:
 	if not _row.drives() or _row.ground_shape() == null:
 		return false
 	var axis := _figure.solid_axis()
-	var reach := _row.ground_shape().reach()
+	var reach := _row.vehicle_ground().half_extents(axis).x
 	var at := _figure.place()
 	for i in JUNCTION_SAMPLES + 1:
 		var point: Vector2 = at + axis * lerpf(-reach, reach, float(i) / JUNCTION_SAMPLES)

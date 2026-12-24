@@ -25,7 +25,8 @@ _dev_flag_values() {
         | sed -e '1d' -e '$d' -e 's/^##[[:space:]]*//'
 }
 
-# Prints the form a value of $1 has to have, and nothing for a flag that is no setting.
+# Prints the form a value of $1 has to have, and nothing for a flag that is no setting. The form of the
+# number a flag takes only if one is there stands after a slash (`0..125/0..45`).
 _dev_flag_form() {
     _dev_flag_values | awk -v flag="$1" '$1 == flag { print $2 }'
 }
@@ -135,8 +136,10 @@ validate_dev_flags() {
         i=$(( i + 1 ))
         local required="${arity%%[!0-9]*}"
         [[ -z "$required" ]] && required=0
-        local consumed=0 form
+        local consumed=0 form optional_form=""
         form="$(_dev_flag_form "$tok")"
+        [[ "$form" == */* ]] && optional_form="${form#*/}"
+        form="${form%%/*}"
         while (( consumed < required )); do
             if (( i >= n )); then
                 echo "$tok is missing its value" >&2
@@ -158,6 +161,10 @@ validate_dev_flags() {
                 ;;
             *\?*)
                 if (( i < n )) && [[ "${args[$i]}" =~ ^-?[0-9]+([.][0-9]+)?$ ]]; then
+                    if [[ -n "$optional_form" ]] && ! _has_the_form "${args[$i]}" "$optional_form"; then
+                        echo "$tok ${args[$((i - 1))]} ${args[$i]} is refused. It takes $(_dev_flag_note "$tok")" >&2
+                        return 1
+                    fi
                     i=$(( i + 1 ))
                 fi
                 ;;
