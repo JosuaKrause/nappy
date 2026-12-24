@@ -44,7 +44,7 @@ func _test_a_subject_wins_and_lays_its_layers_over_one_canvas(t: TestRunner, atl
 ## **A subject's parts are laid where it places them**, each the region the atlas draws at the rectangle the
 ## subject gives it, and the picture is the subject's size: a pack side by side stays side by side in the cloud.
 func _test_a_subjects_parts_are_laid_where_it_places_them(t: TestRunner, atlas: AtlasLibrary) -> void:
-	var pair: Array[StringName] = [&"events/skip", &"events/dog"]
+	var pair: Array[StringName] = [&"events/food_cart", &"events/dog"]
 	var subject := ThoughtPicture.new()
 	for name in pair:
 		subject.beside(name, atlas.region(name).get_size())

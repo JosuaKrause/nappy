@@ -1408,6 +1408,19 @@ func _ground_floor_has_room_at(bay: int) -> bool:
 func has_window_at(level: int, bay: int) -> bool:
 	return _draws_window_at(level, bay)
 
+## The world x of the middle of every window something can hang from down to the ground: those of the first floor over
+## the ground (`has_window_at()`), but one in a bay with a way in, the house's door, her street door or a public building's
+## entrance, or behind a fire escape. None on the power station, which draws its own front, and on a yard.
+func windows_to_hang_from() -> Array[float]:
+	var found: Array[float] = []
+	if _power_station or _is_a_yard:
+		return found
+	for bay in bays():
+		if has_window_at(1, bay) and bay != _drawn_door_bay() and not bay in _civic_entrance_bays() \
+				and not (_is_her_building and _bay_under_door(bay)) and not _is_behind_an_escape(bay, 1):
+			found.append(bay_centre_x(bay))
+	return found
+
 ## Whether ground-floor bay `bay`'s world-space footprint overlaps her street door
 ## (`_door_span`): the door may straddle two bays, and both draw plain wall. False without a span.
 func _bay_under_door(bay: int) -> bool:

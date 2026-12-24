@@ -763,8 +763,8 @@ func _check_her_door_opens(t: TestRunner, main: Node, city: City, spot: Vector2,
 		var opening := main.get_node_or_null("DoorOpening") as DoorOpening
 		if door and door.get("picture") == City.OPEN_DOOR_TEXTURE and opening != null and opening.is_holding():
 			clock.append(Boot.day(main).seconds_left())
-			var agents := crowd.agents()
-			street.append(agents[0].position if not agents.is_empty() else Vector2.ZERO)
+			# All of them together: any one may stand at a curb and let a car go by.
+			street.append(crowd.agents().reduce(func(all: Vector2, agent: CrowdAgent) -> Vector2: return all + agent.position, Vector2.ZERO) as Vector2)
 	t.get_tree().physics_frame.connect(each_tick)
 	var frames := await _drawn_frames(t, main, func() -> bool:
 			var door := HomeDoorReads.door(city)
@@ -782,7 +782,7 @@ func _check_her_door_opens(t: TestRunner, main: Node, city: City, spot: Vector2,
 	t.check(clock.size() > 3 and clock.all(func(left: float) -> bool: return left == clock[0]),
 			"%s: the day's clock holds still while the door holds the start" % start)
 	t.check(street.size() > 3 and street.any(func(at: Vector2) -> bool: return at != street[0]),
-			"%s: and the street moves on behind it (the first crowd agent is not frozen)" % start)
+			"%s: and the street moves on behind it (its crowd is not frozen)" % start)
 	var out := frames.filter(func(frame: Array) -> bool: return frame[2])
 	t.check(not out.is_empty() and out.all(func(frame: Array) -> bool:
 				return ((frame[5] as Vector2).is_equal_approx(Vector2.DOWN)
@@ -2374,8 +2374,9 @@ func _ground_of(city: City) -> SceneryGround:
 ## The player's camera has no limits, so at each map corner the view is centered on her, the
 ## look-ahead is added toward the corner, and the ground has to be painted under all of it through
 ## the view-driven residency. Every corner's view reaches past the map (a check says so), so it is the ground outside
-## it that is asked for. The band round the map is as deep as a block's longer side, 384 px, and holds the whole
-## view, which reaches 366 px past the map with its look-ahead.
+## it that is asked for. The view is led as far as a run may ask for, 491 px past the map to the sides, which is past
+## the framed band of a block's longer side (`CityMap.outside_depth()`, 384 px): what lies out there is painted for
+## whatever view asks, and the band frames only the cameras that show the whole city.
 ##
 ## Computed rather than driven through a real windowed `Camera2D`: engine-internal smoothing runs
 ## once a frame through the rendering server, which nothing in this synchronous headless suite
@@ -2389,7 +2390,6 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 	var ground := _ground_of(city)
 
 	var half := Tuning.VIEW_HALF_EXTENT
-	var lead := Tuning.CAMERA_LOOK_AHEAD
 	var size := city.map().world_size()
 	var corners := {
 		"nw": Vector2(0.0, 0.0), "ne": Vector2(size.x, 0.0),
@@ -2399,8 +2399,8 @@ func _test_the_unclamped_view_at_every_corner_is_painted(t: TestRunner) -> void:
 	for name: String in corners:
 		var toward: Vector2 = corners[name]
 		var glance := Vector2(
-				lead if toward.x > size.x * 0.5 else -lead,
-				lead if toward.y > size.y * 0.5 else Stroller.lead_for(Vector2.UP).y)
+				Stroller.longest_lead_for(Vector2.RIGHT if toward.x > size.x * 0.5 else Vector2.LEFT).x,
+				Stroller.longest_lead_for(Vector2.DOWN if toward.y > size.y * 0.5 else Vector2.UP).y)
 		var window := Rect2(toward + glance - half, half * 2.0)
 		if not Rect2(Vector2.ZERO, size).encloses(window):
 			past_the_map += 1

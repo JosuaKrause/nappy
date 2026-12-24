@@ -48,6 +48,7 @@ static func _on_the_road(def: EventDef, sector: int) -> FakeEvent:
 	event.travels = true
 	event.approaching_at = def.approach_speed()
 	event.shape = def.ground_shape()
+	event.car_ground = def.vehicle_ground()
 	return event
 
 ## One tick of it at its row's pace, its stride turned by the road as a real event's is.

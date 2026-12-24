@@ -608,6 +608,10 @@ assert_exit "run.sh --block (under its range)"         nonzero ./tools/run.sh --
 assert_exit "run.sh --block (one number)"              nonzero ./tools/run.sh --block 13
 assert_exit "run.sh --block (no whole number)"         nonzero ./tools/run.sh --block 10x12.5
 assert_exit "run.sh --streets-up (over its range)"     nonzero ./tools/run.sh --streets-up 80,210
+assert_exit "run.sh --lead-grows (over its range)"     nonzero ./tools/run.sh --lead-grows 200
+assert_exit "run.sh --lead-grows (under its range)"    nonzero ./tools/run.sh --lead-grows -1
+assert_exit "run.sh --lead-grows (no number)"          nonzero ./tools/run.sh --lead-grows far
+assert_exit "run.sh --lead-grows (over its range down)" nonzero ./tools/run.sh --lead-grows 80 46
 assert_exit "shot.sh --meters (missing values)" nonzero ./tools/shot.sh "$work_dir/shot-out2.png" 1 --meters 3
 
 # -------------------------------------------- --route + --screenshot: refused, not raced ---

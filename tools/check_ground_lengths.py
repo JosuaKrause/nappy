@@ -82,6 +82,8 @@ SEEN_FOLDERS: dict[str, str] = {
 
 # (file under the root, function the line stands in) -> why it is right in the screen's px.
 SEEN: dict[tuple[str, str], str] = {
+    ("src/crowd/car_over_a_line.gd", "_until_it_touches"): NO_LENGTH,
+    ("src/crowd/car_over_a_line.gd", "_turns_round_over_it"): NO_LENGTH,
     ("src/city/blackout.gd", "_distance_from_station"): FAR,
     ("src/city/building.gd", "door_reach"): BODY,
     ("src/city/park_trees.gd", "planted"): PICTURE,
@@ -202,7 +204,9 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/player/hints/cross_street_watcher.gd", "_shut_ahead_and_open_across"): NO_LENGTH,
     ("src/player/hints/use_zebra_watcher.gd", "_heads_for_the_stripes"): HEADING,
     ("src/player/hints/way_to_park_watcher.gd", "_is_off_the_doorstep"): ORDER,
+    ("src/player/lead_growth.gd", "offset"): NO_LENGTH,
     ("src/player/stroller.gd", "_redirect_along_a_flight"): HEADING,
+    ("src/player/stroller.gd", "_update_camera"): HEADING,
     ("src/player/stroller.gd", "shove"): BODY,
     ("src/resistance/contact_point.gd", "overlaps_the_ellipse"): BODY,
     ("src/resistance/contact_point.gd", "would_complete_at"): BODY,
@@ -227,6 +231,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/vehicle_touch.gd", "where_she_walks"): HEADING,
     ("src/world/driven_way.gd", "pieces_near"): BODY,
     ("src/world/driven_way.gd", "touches"): BODY,
+    ("src/world/lane_berth.gd", "lay"): BODY,
     ("src/world/her_on_the_street.gd", "comes_to"): BODY,
     ("src/world/way_past_her.gd", "_ask"): BODY,
     ("src/world/way_past_her.gd", "_meets_her"): BODY,

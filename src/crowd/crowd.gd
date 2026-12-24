@@ -155,12 +155,14 @@ func sources() -> CrowdSources:
 ## `_agents`' cars and its walkers, each in `_agents`' own order, sorted by `_sort_by_kind()` at
 ## the top of `_resolve_the_queues()` — the first thing every frame's traffic pass does — and read by
 ## everything after it in the same frame that is about one kind only: the queue, the turns, the
-## junctions, the gates and the doors. **Rebuilt rather than kept**, because suites add and remove agents through `_agents` and
-## `agents()` directly, and a list kept beside it would leave such an agent out of the traffic with
-## nothing to say so; the sort costs one pass, where each of those loops walking the whole crowd
-## and skipping the other kind cost one pass each.
+## junctions, the gates and the doors. **Sorted again when `_agents` is not who they were sorted from, rather than only when
+## told**, because suites add and remove agents through `_agents` and `agents()` directly, and a list that waits to be told
+## would leave such an agent out of the traffic with nothing to say so. **The crowd itself takes a body out through
+## `_take_out_of_the_lists()` alone**, which forgets the sort too. A body's kind is taken before it joins the crowd.
 var _cars: Array[CrowdAgent] = []
 var _walkers: Array[CrowdAgent] = []
+## Everybody `_cars` and `_walkers` were last sorted from; nobody once a body has been taken out of them.
+var _sorted_from: Array[CrowdAgent] = []
 ## Whether new cars are held (`hold_new_cars()`), shared with every agent this crowd makes.
 var _entry_hold := CarEntryHold.new()
 ## The cars parked while new cars were held: out of the simulation and out of the tree, so not
@@ -245,6 +247,9 @@ var _wish: CrosswalkWish
 ## for who does not wait for it (`WaitAtTheCurb`).
 var _curbs: CurbPlaces
 var _gap: GapInTheTraffic
+## Who of the crowd is on a road, which its cars look at.
+var _people := PeopleOnTheRoad.new()
+var _asks_of_the_people := 0
 ## How long a horn is in the street she stands in, in seconds, read once a tick from her own tile.
 var _horn_time := 0.0
 ## How far from her a car's way can still come to a crosswalk near her, in px.
@@ -578,7 +583,7 @@ func add_recipe_actor(actor_name: String, kind: int, at: Vector2, heading: Vecto
 				and absf(agent.queue_position() - other.queue_position()) < _car.least_gap(agent.travelling_vertically()):
 			agent.free()
 			return {"error": "car placement overlaps an existing traffic queue"}
-	agent.lane().strategy().use_curbs(_curbs, _gap)
+	agent.lane().strategy().use_curbs(_curbs, _gap, _people)
 	agent.name = actor_name
 	_world.add_entity(agent)
 	_agents.append(agent)
@@ -626,6 +631,7 @@ func clear() -> void:
 	_agents.clear()
 	_cars.clear()
 	_walkers.clear()
+	_sorted_from.clear()
 	_shot_cars.clear()
 	_shot_suits = Callable()
 	_shot_aim = Callable()
@@ -640,6 +646,9 @@ func clear() -> void:
 		hold.empty()
 	if _curbs:
 		_curbs.empty()
+	_people.empty()
+	if _gap:
+		_gap.empty()
 	# With it, yesterday's traffic decides how many rolls one of today's cars needs to find a free
 	# lane, and "the same day and seed rebuild the same crowd in the same places" stops being true.
 	# The index is state about a frame, not about a run.
@@ -670,7 +679,7 @@ func _populate(kind: CrowdAgent.Kind, count: int, rng: RandomNumberGenerator) ->
 	for i in count:
 		var agent := _make_an_agent(kind)
 		agent.setup(kind, _map, _field, rng.randi(), 0.0 if i % 2 == 0 else 1.0)
-		agent.lane().strategy().use_curbs(_curbs, _gap)
+		agent.lane().strategy().use_curbs(_curbs, _gap, _people)
 		_world.add_entity(agent)
 		_agents.append(agent)
 
@@ -704,7 +713,7 @@ func _populate_uniform_walkers(count: int, rng: RandomNumberGenerator) -> void:
 					var agent := _make_an_agent(CrowdAgent.Kind.WALKER)
 					var problem := agent.setup_at(CrowdAgent.Kind.WALKER, _map, _field, rng.randi(), at, heading, -1)
 					if problem.is_empty():
-						agent.lane().strategy().use_curbs(_curbs, _gap)
+						agent.lane().strategy().use_curbs(_curbs, _gap, _people)
 						candidates.append(agent)
 					else:
 						agent.free()
@@ -815,6 +824,7 @@ func space_out_the_traffic(delta: float) -> void:
 	_index_the_queues(lanes)
 	_book_the_turns()
 	_tell_the_cars_of_her(delta)
+	_tell_the_cars_of_the_people()
 	_give_way_at_junctions()
 	_stop_for_gates(delta)
 
@@ -860,6 +870,16 @@ func _tell_the_cars_of_her(delta: float) -> void:
 			return
 		if _ask(_cars[which], her):
 			left -= 1
+
+## Tells every car in its turn, every few ticks, what the people of the crowd who are on a road ask of it
+## (`PeopleOnTheRoad`), which its brake and the junction's right of way read this tick.
+func _tell_the_cars_of_the_people() -> void:
+	_people.refresh()
+	_asks_of_the_people = (_asks_of_the_people + 1) % PeopleOnTheRoad.ASKED_EVERY
+	for which in range(_asks_of_the_people, _cars.size(), PeopleOnTheRoad.ASKED_EVERY):
+		var car := _cars[which]
+		_people.ask(car)
+		car.lane().strategy().be_told_of_the_people(_people.room(), _people.waits_before_the_junction())
 
 ## Asks one car, and answers whether its way had to be worked out.
 func _ask(agent: CrowdAgent, her: HerOnTheStreet) -> bool:
@@ -919,10 +939,13 @@ func _resolve_the_queues() -> Dictionary:
 			queue[i].lane().follow_at_a_gap(gap, queue[i + 1].speed())
 	return lanes
 
-## Fills `_cars` and `_walkers` from `_agents` — see `_cars` for why once a frame rather than once a
-## day. Walked in `_agents`' order, so every loop over one of them meets its agents in the order the
-## loop over `_agents` it replaces did, and a frame decided in that order decides the same way.
+## Fills `_cars` and `_walkers` from `_agents` on a tick that finds somebody come or gone — see `_cars`. Walked in
+## `_agents`' order, so every loop over one of them meets its agents in the order the loop over `_agents` it replaces did,
+## and a frame decided in that order decides the same way.
 func _sort_by_kind() -> void:
+	if _agents == _sorted_from:
+		return
+	_sorted_from.assign(_agents)
 	_cars.clear()
 	_walkers.clear()
 	for agent in _agents:
@@ -1101,16 +1124,25 @@ func _give_way_at_junctions() -> void:
 		# What keeps a car out whoever has right of way: a crossing car in the box, a red light, her at
 		# the crosswalk beyond, no room beyond.
 		var can_go: Array[bool] = []
+		var has_a_turn: Array[bool] = []
 		for i in queue.size():
 			var vertical := queue[i].travelling_vertically()
 			var crossing_is_in_the_box := (busy & (3 - (1 if vertical else 2))) != 0
-			can_go.append(not crossing_is_in_the_box and not GiveWay.is_red(_signals, junction, vertical) \
-					and not queue[i].lane().strategy().past_her().holds_before_the_junction() and _can_clear_the_box(queue[i], distance_of[i]))
+			var strategy := queue[i].lane().strategy()
+			var is_red := GiveWay.is_red(_signals, junction, vertical)
+			var waits := strategy.waits_for_people() and strategy.has_stood_before_the_junction() < CarStrategy.STANDS_FOR_PEOPLE
+			var is_free := not is_red and not waits and not strategy.past_her().holds_before_the_junction() \
+					and _can_clear_the_box(queue[i], distance_of[i])
+			strategy.be_told_of_the_junction(is_free, is_red)
+			is_free = is_free and not strategy.waits_for_people()
+			can_go.append(is_free and not crossing_is_in_the_box)
+			# One that has its turn at last, with only a crossing car in the box still, is let in next: nobody else drives in there.
+			has_a_turn.append(is_free and strategy.has_its_turn())
 		# Right of way is only negotiated where nothing is deciding it. A light decides it, and
 		# two answers to the same question is how a junction stops meaning anything.
 		var winner: CrowdAgent = null
-		if busy == 0 and not signalled:
-			winner = _first_through(queue, distance_of, can_go)
+		if not signalled:
+			winner = _first_through(queue, distance_of, can_go if busy == 0 else has_a_turn)
 		for i in queue.size():
 			var agent := queue[i]
 			var vertical := agent.travelling_vertically()
@@ -1122,6 +1154,9 @@ func _give_way_at_junctions() -> void:
 				# The box is this car's to drive into, so a car put down this frame keeps out of its way
 				# as if it held it already: it can be past stopping before the next tally.
 				_traffic.hold_box(junction, 1 if vertical else 2)
+	# Nor is a car put down in a box with somebody of the crowd on the road there.
+	for where in _people.where_they_are():
+		_traffic.hold_box(Vector2i(where.x, where.y), 3)
 
 ## Cars stop at a checkpoint gate exactly the way they stop at a red light: a hold found here, told
 ## to the car (`LaneMover.Lane.find_a_gate_to_hold_at()`) and consumed by `CarStrategy._give_way()`
@@ -1386,7 +1421,7 @@ func _collide_in_the_box(here: Array[CrowdAgent]) -> void:
 			one.crashed_into()
 			two.crashed_into()
 
-## The one car that may take the box this frame, of those that nothing else keeps out of it (`can_go`), or
+## The one car that may take the box this frame or next, of those that nothing else keeps out of it (`can_go`), or
 ## null when there is none. Stable given a stable agent order, which is what makes a day's traffic
 ## reproducible from its seed. `distance_of` is each car's `distance_to_junction()`; both are in the
 ## queue's order.
@@ -1397,10 +1432,13 @@ func _first_through(queue: Array[CrowdAgent], distance_of: Array[float], can_go:
 			best = i
 	return queue[best] if best >= 0 else null
 
-## Whether `a` has right of way over `b`: nearest first, and right before left when the two of
-## them are arriving together. `CAR_JUNCTION_TIE` is what "together" means. Each distance is that
+## Whether `a` has right of way over `b`: one that has stood its time first (`LaneStrategy.has_its_turn()`), then nearest
+## first, and right before left when the two of them are arriving together. `CAR_JUNCTION_TIE` is what "together" means. Each distance is that
 ## car's own `distance_to_junction()`.
 func _goes_first(a: CrowdAgent, a_distance: float, b: CrowdAgent, b_distance: float) -> bool:
+	var has_a_turn := a.lane().strategy().has_its_turn()
+	if has_a_turn != b.lane().strategy().has_its_turn():
+		return has_a_turn
 	var difference := a_distance - b_distance
 	if absf(difference) > CAR_JUNCTION_TIE:
 		return difference < 0.0
@@ -1825,8 +1863,7 @@ func let_go_of_the_shot_walkers() -> void:
 		return a.position.distance_squared_to(_field.centre_point()) \
 				> b.position.distance_squared_to(_field.centre_point()))
 	for agent: CrowdAgent in unseen.slice(0, maxi(over, 0)):
-		_agents.erase(agent)
-		_walkers.erase(agent)
+		_take_out_of_the_lists(agent)
 		# What it holds is given back: a hut, a place at a curb.
 		agent.lane().strategy().on_recycled()
 		agent.get_parent().remove_child(agent)
@@ -1855,7 +1892,7 @@ func _seat_the_walkers_coming_in(under_a_cut := false) -> void:
 func _seat_one_more_walker(stretch: StreetsComingIn.Stretch, under_a_cut: bool) -> void:
 	var agent := _make_an_agent(CrowdAgent.Kind.WALKER)
 	agent.setup(CrowdAgent.Kind.WALKER, _map, _field, _streets_coming_in.roll_a_seed(), 0.0)
-	agent.lane().strategy().use_curbs(_curbs, _gap)
+	agent.lane().strategy().use_curbs(_curbs, _gap, _people)
 	if not agent.seat_on(stretch.is_vertical(), stretch.corridor(), stretch.along(), under_a_cut):
 		agent.free()
 		return
@@ -1938,10 +1975,25 @@ func _emptiest_lead(in_view: Array[int]) -> float:
 			emptiest.append(SHOT_CAR_LEADS[i])
 	return emptiest[_shot_rng.randi_range(0, emptiest.size() - 1)]
 
-## Takes a car seated for the shot out of the crowd for good.
-func _let_go_of_a_shot_car(agent: CrowdAgent) -> void:
+## **The one way a single body leaves the crowd's lists**: `_agents`, the one of `_cars` and `_walkers` that holds it,
+## and what those two were sorted from. A car parked at the end of `_agents` and let in again on the next tick leaves
+## `_agents` reading as it did, so without that the sort would be left out and the car with it.
+func _take_out_of_the_lists(agent: CrowdAgent) -> void:
 	_agents.erase(agent)
 	_cars.erase(agent)
+	_walkers.erase(agent)
+	_sorted_from.clear()
+
+## Takes a car out of the crowd's lists, and out of the one the walkers' look at the traffic keeps from an earlier tick: it is
+## no hindrance to anybody from here on, and it may be freed.
+func _take_off_the_streets(car: CrowdAgent) -> void:
+	_take_out_of_the_lists(car)
+	if _gap:
+		_gap.empty()
+
+## Takes a car seated for the shot out of the crowd for good.
+func _let_go_of_a_shot_car(agent: CrowdAgent) -> void:
+	_take_off_the_streets(agent)
 	_shot_cars.erase(agent)
 	agent.get_parent().remove_child(agent)
 	agent.free()
@@ -2004,8 +2056,7 @@ func _park(agent: CrowdAgent) -> void:
 	if _shot_cars.has(agent):
 		_let_go_of_a_shot_car(agent)
 		return
-	_agents.erase(agent)
-	_cars.erase(agent)
+	_take_off_the_streets(agent)
 	if agent.get_parent() != null:
 		agent.get_parent().remove_child(agent)
 	_parked.append(agent)

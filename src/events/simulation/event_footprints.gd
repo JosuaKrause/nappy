@@ -81,6 +81,10 @@ static func parked_box_of(stance: BodyStance) -> Rect2:
 	for vehicle in stance.row().body().vehicles():
 		high = maxf(high, VehicleFootprint.of(vehicle).high_as_seen())
 	var ground := stance.footprint()
+	if stance.row().body().fills_as() != &"":
+		# Its picture reaches as far over its ground as its canvas does.
+		var above := stance.filling_picture().middle().y
+		high = maxf(0.0, above - (stance.center().y - ground.position.y))
 	return Rect2(ground.position - stance.center(), ground.size).grow_side(SIDE_TOP, high)
 
 ## **Everything a row can put on the screen**, standing on its feet at the origin, whichever way it
@@ -89,7 +93,7 @@ static func parked_box_of(stance: BodyStance) -> Rect2:
 ## stand (the picture of a car that drives is lowered over its body, `_picture_drop_of()`), its body
 ## shadow (a disc of its shape's radius at its feet) and the long one of a man drawn from a model
 ## (`ModelledFigure.shadow_box()`; a modelled vehicle's lies inside what its pictures take,
-## `tests/test_modelled_vehicle.gd`), what it trails (`LookSpec.trails_behind()`: the
+## `tests/test_modelled_vehicle.gd`), what is drawn all round its feet (`EventPictures.drawn_round_its_feet()`), what it trails (`LookSpec.trails_behind()`: the
 ## loose dog's lead, a strip east and west of its feet; a pack strung out behind its leader or the
 ## policeman behind the robber, any way round it, `EventPictures.trails_along_its_heading()`), the bob and the excitement halo's rim (`EntityHalo.HALO_MARGIN`). What a thing arriving from off screen is placed
 ## wholly outside the camera's view by (`SpawnSiting.just_out_of_sight()`), so nothing of it
@@ -118,6 +122,10 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	for figure in figures:
 		var his := wherever_he_stands(row, figure.box())
 		box = his if not any else box.merge(his)
+		any = true
+	var round_its_feet := EventPictures.drawn_round_its_feet(row.picture())
+	if round_its_feet.has_area():
+		box = round_its_feet if not any else box.merge(round_its_feet)
 		any = true
 	for picture in _pictures_of(row):
 		var size := EventPictures.native_size(picture)

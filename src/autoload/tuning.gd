@@ -694,15 +694,16 @@ const CAR_BRAKE := 320.0
 ## `CAR_ZEBRA_SIGHT` over `CarStrategy.braking_distance(CAR_SPEED.y)`, half a car and the room it stands short of the
 ## line together: a car always has room to stop **at the line** for a zebra it can see, so giving way is never a screech.
 const CAR_ZEBRA_SIGHT := 200.0
-## How far short of its line the nose of one of the crowd's cars stands, at a junction box, whose near edge is the
-## crosswalk's (`GiveWay.stop_line()`), and at a gate (`VehicleFootprint.stop_line_setback()`).
+## How far short of its line the nose of one of the crowd's cars, or of an event's at its real size, stands: at a
+## junction box, whose near edge is the crosswalk's (`GiveWay.stop_line()`), and at a gate (`VehicleFootprint.stop_line_setback()`).
 ##
 ## **Giving way is aimed at a place, and this is the place.** Braking toward *zero speed* from
 ## wherever a car happens to notice leaves it wherever the curve runs out, usually most of a block short, while
 ## saying nothing about not stopping on the paint. A car half a block back and a car parked on the
 ## crosswalk are the same missing thing.
 const CAR_STOP_LINE_SPARE := 8.0
-## The same at a junction box for an event's car, whose picture is not at its real size.
+## The same at a junction box for an event's car whose picture is not at its real size yet
+## (`EventDef.drives_at_its_real_size()`).
 const CAR_STOP_LINE_SETBACK := 34.0
 
 ## How far out a car starts watching the junction it is coming to.
@@ -767,6 +768,18 @@ const CAMERA_LOOK_AHEAD := 46.0
 ## are whole in the picture equally far off (*inbox #2688 in azure-sparrow, the player: "up or down
 ## shouldn't really matter, no?"*). Turned part of the way up, the share is `Stroller._share_up()`'s.
 const CAMERA_LOOK_AHEAD_UP := 42.0
+## **How much further still the camera leads her the longer she keeps going one way** (`LeadGrowth`), in
+## px, whole after `LeadGrowth.WHOLE_AFTER`: across the screen, down it and up it *(inbox #2728 in
+## silver-bunny, the player: "in general we can let the camera smoothly move so she can see more ahead of
+## her"; inbox #2741 in amber-marten: "80px looks good vertically. can be proportionally more horizontally")*.
+## Down and up are what the player saw as the 80 px clip. `--lead-grows` asks for another reach across and down.
+const CAMERA_LEAD_GROWS_ACROSS := 110.0
+const CAMERA_LEAD_GROWS_DOWN := 45.0
+const CAMERA_LEAD_GROWS_UP := 33.0
+## The furthest across `--lead-grows` may ask for: every distance that keeps a thing from appearing or going in
+## her view is worked from it, so each holds, and is the same, at whichever reach a run is played. Further, and
+## turning up the screen from a walk across would take her under a corner the thumbs' controls cover.
+const CAMERA_LEAD_GROWS_ACROSS_MOST := 125.0
 ## The widest the view swings, in world px on either axis, for an explosion at full strength where she
 ## stands (`ViewShake`): two screen pixels at zoom 2 for every one here. A first number, shown to the
 ## player before it ships.
@@ -778,15 +791,15 @@ const OUT_OF_SIGHT_SPARE := 10.0
 ## Far enough from the player that nothing there can be seen, which is what *nothing vanishes while
 ## you are looking at it* is measured against: `OUT_OF_SIGHT_SPARE` past the furthest corner the view
 ## reaches from her. That corner is the view's own half extents (640x360 of world, the camera at zoom 2
-## over a 1280x720 viewport) with the lead across in full while the further reach up is still in, as
-## after turning aside from a walk up, and an explosion's shake on both axes.
+## over a 1280x720 viewport) with the lead across in full, the furthest it may grow to included, while the
+## further reach up is still in, as after turning aside from a walk up, and an explosion's shake on both axes.
 ##
 ## Not to be confused with `EVENT_STREAM_RADIUS`, which is deliberately about twice this: an
 ## event is put in the world *long* before it can be seen, so that nothing is ever watched into
 ## existence. This is the other end of the same rule — nothing is watched out of existence either.
 const OUT_OF_SIGHT := sqrt(
-		(VIEW_HALF_EXTENT.x + CAMERA_LOOK_AHEAD + VIEW_SHAKE_PX)
-		* (VIEW_HALF_EXTENT.x + CAMERA_LOOK_AHEAD + VIEW_SHAKE_PX)
+		(VIEW_HALF_EXTENT.x + CAMERA_LOOK_AHEAD + CAMERA_LEAD_GROWS_ACROSS_MOST + VIEW_SHAKE_PX)
+		* (VIEW_HALF_EXTENT.x + CAMERA_LOOK_AHEAD + CAMERA_LEAD_GROWS_ACROSS_MOST + VIEW_SHAKE_PX)
 		+ (VIEW_HALF_EXTENT.y + CAMERA_LOOK_AHEAD_UP + VIEW_SHAKE_PX)
 		* (VIEW_HALF_EXTENT.y + CAMERA_LOOK_AHEAD_UP + VIEW_SHAKE_PX)) + OUT_OF_SIGHT_SPARE
 

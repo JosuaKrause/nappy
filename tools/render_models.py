@@ -119,6 +119,7 @@ def _out(name: str) -> tuple[str, str]:
     return ("--out", "{work}/" + name)
 
 
+SHOUTER_AND_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
 PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
 # Both floors a playground may have and the mat at a slide's end. That script makes a second color for poured rubber,
@@ -402,6 +403,8 @@ CREWS = "quiet-bunny-cable-and-power-crews-2026-12-23"
 WORKER = "silver-alpaca-the-worker-goes-up-and-down-2026-12-21"
 BACKING_TRUCK = "brisk-toad-backing-truck-real-size-2026-12-21"
 STANDING = "art-real-size-standing-scenes-2026-12-15"
+MOVING_VEHICLES = "art-real-size-moving-vehicles-2026-12-15"
+AT_REAL_SIZE = ("--size", "1.9")
 DOORS = "brisk-toad-the-doors-open-2026-12-22"
 # The ways a wheel is seen turning, which are rendered again at its two later steps.
 TURNING = ("east", "south-east", "south-west", "west", "north-west", "north-east")
@@ -568,6 +571,12 @@ REAL_SIZE_FAMILIES = (
     BURNT,
 )
 
+BLOCKERS = "sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23"
+TABLES_AND_STALL = "sandy-penguin-the-market-stall-and-the-restaurant-2026-12-23"
+FILLED_PLACES = (
+    *(f"tables_{side}" for side in ("upper", "lower", "left", "right")),
+    *(f"stall_{way}" for way in ("east", "west", "north", "south")),
+)
 FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-walkers",
@@ -655,6 +664,29 @@ FAMILIES: tuple[Family, ...] = (
     ),
     _figure("guard", "the guard, and his long shadows", "quiet-puffin-guard-in-game-2026-12-15"),
     _figure("robber", "the robber, and his long shadows", "quiet-puffin-robber-in-game-2026-12-15"),
+    # One script and one step make both men.
+    Family(
+        "shouter",
+        "the man who walks up and down shouting, and his long shadows",
+        (Blender(_record(SHOUTER_AND_BLOWER, "render.py"), _out("shouter-and-blower")),),
+        (
+            Take("shouter-and-blower/shouter/*.png", "shouter"),
+            Take("shouter-and-blower/long-shadows/shouter_*.png", "long-shadows"),
+        ),
+        ("shouter/*.png", "long-shadows/shouter_*.png"),
+    ),
+    Family(
+        "leaf-blower",
+        "the man with the leaf blower, his leaves, what flies over them, and their long shadows",
+        (Blender(_record(SHOUTER_AND_BLOWER, "render.py"), _out("shouter-and-blower")),),
+        (
+            Take("shouter-and-blower/sweeper/*.png", "sweeper"),
+            Take("shouter-and-blower/leaves/*.png", "leaves"),
+            Take("shouter-and-blower/long-shadows/sweeper_*.png", "long-shadows"),
+            Take("shouter-and-blower/long-shadows/leaves_*.png", "long-shadows"),
+        ),
+        ("sweeper/*.png", "leaves/*.png", "long-shadows/sweeper_*.png", "long-shadows/leaves_*.png"),
+    ),
     _parent("mother", "the mother pushing the stroller"),
     _parent("father", "the father pushing the stroller"),
     _parent("stroller", "the stroller alone"),
@@ -676,26 +708,34 @@ FAMILIES: tuple[Family, ...] = (
         (Take("taxi/taxi_*_body.png", "crowd-taxi"), Take("taxi/taxi_*_trim.png", "crowd-taxi")),
         ("crowd-taxi/*.png",),
     ),
-    Family(
+    _real_size(
         "police-car",
-        "the police car and its wheels, its lamps while they shine, and its long shadows",
+        "the police car at real size, its wheels, lamps while they shine, doors and long shadows",
+        "police_car",
         (
-            Blender(WHEELS, ("--car", "police_car", *_out("police"))),
-            Blender(_record("busy-koala-police-car-wheels-2026-12-15", "police_shadows.py"), _out("police-shadows")),
-            Blender(_record(FLASHING, "police_lamps.py"), _out("police-lamps")),
+            Blender(_record(MOVING_VEHICLES, "render.py"), ("--vehicle", "police_car", *_out("police"), *AT_REAL_SIZE)),
+            Blender(_record(FLASHING, "police_lamps.py"), (*_out("police-lamps"), *AT_REAL_SIZE)),
             Python(
                 _record(FLASHING, "cut_lamps.py"),
-                ("--renders", "{work}/police-lamps", "--vehicle", "police_car", *_out("police-lamps-cut")),
+                (
+                    "--renders",
+                    "{work}/police-lamps",
+                    "--vehicle",
+                    "police_car",
+                    *_out("police-lamps-cut"),
+                    *AT_REAL_SIZE,
+                ),
                 ("numpy==2.3.5",),
             ),
+            *_doors("police_car"),
+            Python(
+                _record("golden-pelican-the-police-car-at-real-size-2026-12-23", "collect_police.py"),
+                (
+                    *("--models", "{work}/police", "--lamps", "{work}/police-lamps-cut"),
+                    *("--doors", "{work}/patches-police_car", *_out("real-police_car")),
+                ),
+            ),
         ),
-        (
-            Take("police/muted/police_car_*.png", "event-vehicles", ((r"_body\.png$", ".png"), FIRST_WHEELS)),
-            Take("police-lamps-cut/police_car_*.png", "event-vehicles"),
-            Take("police-shadows/police_car_*.png", "long-shadows"),
-        ),
-        ("event-vehicles/police_car_*.png", "long-shadows/police_car_*.png"),
-        (Entry("police-shadows/shadows.json", "car", "police_car"),),
     ),
     Family(
         "street-fixtures",
@@ -913,13 +953,53 @@ FAMILIES: tuple[Family, ...] = (
         ("burning-building/*.png",),
     ),
     *REAL_SIZE_FAMILIES,
+    Family(
+        "sidewalk-fillings",
+        "what fills a sidewalk: restaurant's tables, market stall, dumpster, scaffolding, the dug-up one",
+        (
+            Blender(_record(BLOCKERS, "render.py"), _out("blockers"), card=True),
+            Blender(_record(TABLES_AND_STALL, "places.py"), _out("tables-and-stall")),
+        ),
+        (
+            Take("blockers/d*.png", "sidewalk-fillings", (("^dumpster_across_chute", "dumpster_below_a_window"),)),
+            Take(
+                "blockers/scaffold_*.png",
+                "sidewalk-fillings",
+                (("^scaffold_across", "scaffolding"), ("^scaffold_", "scaffolding_")),
+            ),
+            *(
+                Take(f"tables-and-stall/{place}{part}.png", "sidewalk-fillings", (("^tables", "restaurant"),))
+                for place in FILLED_PLACES
+                for part in ("", "_shadow")
+            ),
+        ),
+        tuple(
+            f"sidewalk-fillings/{thing}_*.png" for thing in ("dug_up", "dumpster", "restaurant", "scaffolding", "stall")
+        ),
+    ),
+    # The digger's pictures come out as installed to the pixel. The installed ones of the man who looks on (`_looks_`)
+    # differ from his render in about 120 pixels each, grain and a few strays: the same man in the same pose.
+    Family(
+        "dug-up-sidewalk-crew",
+        "the two at work in a dug-up sidewalk, a picture for every 50 ms that differs; about an hour and a half",
+        (
+            Blender(
+                _record(BLOCKERS, "crew_render.py"),
+                (*_out("dug-up-crew"), "--samples", "12", "--site", "dug_up_across", "dug_up_up"),
+                card=True,
+            ),
+        ),
+        (
+            Take(
+                "dug-up-crew/crew/dug_up_*.png", "sidewalk-fillings/crew", ((r"_(\d\d)((_shadow)?\.png)$", r"_0\1\2"),)
+            ),
+        ),
+        ("sidewalk-fillings/crew/*.png",),
+    ),
 )
 
 # Models in the records that have no picture in the game, so there is nothing to render them into. Not a full list.
-NOT_IN_GAME = (
-    "the larger fire truck, the police car at real size, the mail truck that drives with its driver, the crashed "
-    "cars and the firefighters"
-)
+NOT_IN_GAME = "the larger fire truck, the mail truck that drives with its driver, the crashed cars and the firefighters"
 
 
 def _expanded(arg: str) -> list[str]:

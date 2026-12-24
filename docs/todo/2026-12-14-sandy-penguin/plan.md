@@ -619,7 +619,9 @@ two outer stretches of the screen:
   straight along it. When she faces up the screen, as she does to cross, it lifts the view
   32.2 px, the table's last row, and on to 74.2 px, the further 42 px
   (`Tuning.CAMERA_LOOK_AHEAD_UP`) eased in slowly; what the thumbs cover with all of it in is
-  not measured. Turning to cross is the moment she leaves her sidewalk, and the rule does not ask
+  not measured. The longer she keeps going one way the further it leads (`LeadGrowth`): 110 px more
+  along a street running across, which lifts nothing, and 33 px more up the screen after three
+  seconds of walking up. Turning to cross is the moment she leaves her sidewalk, and the rule does not ask
   for it then.
 - **What the player asked of that camera** (inbox #2336 in amber-lemur):
   - "like moving it towards the middle etc": on the lower sidewalk a camera on the street's middle
