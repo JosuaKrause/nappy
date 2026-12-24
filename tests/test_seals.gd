@@ -2013,31 +2013,38 @@ func _test_what_leans_on_a_house_has_one_behind_it(t: TestRunner) -> void:
 	t.check(asked.has("scaffolding") and asked.has("skip"), "both that lean on a house were asked (%s)" % [asked.keys()])
 
 ## Every through-alley mouth on a lesson street is walled on day 1, with no roll: the alley touches
-## the tree, so the ordinary rule would leave it open as a way off the route. The wall stands in the alley's end row, or
-## one tile deeper where a seal's parked vehicle in front of the alley reaches into that row's body.
+## the tree, so the ordinary rule would leave it open as a way off the route. The wall fills the alley from one house to
+## the other and begins where the alley does, so that there is no pocket to step into before it, and it stands on the
+## ground of nothing that shuts the street beside it.
 func _test_day_one_walls_every_alley_mouth_on_a_lesson_street(t: TestRunner) -> void:
+	var asked := 0
 	for map in _maps:
 		var tutorial := _tutorial_for(map, 1)
 		if not tutorial:
 			continue
 		var seals := _seals_for(map, 1)
-		var vehicles := seals.filter(func(plan: EventPlan) -> bool: return plan.stands_on_its_ground() \
-				and not map.is_in_a_through_alley(map.world_to_tile(plan.placed_at())))
 		for mouth in tutorial.alley_mouths():
 			var rect: Rect2i = mouth[0]
 			var at_start: bool = mouth[1]
 			var vertical := rect.size.x < rect.size.y
-			var row := SealPlanner.alley_mouth_rect(rect, vertical, at_start)
-			var body := ShutGround.disc(map.tile_rect_to_world(row).get_center(),
-					SealPlanner.alley_mouth_body_reach(map.lattice(), vertical))
-			if vehicles.any(func(plan: EventPlan) -> bool: return plan.body_ground().overlaps(body)):
-				row.position += (Vector2i.DOWN if vertical else Vector2i.RIGHT) * (1 if at_start else -1)
-			var centre := map.tile_rect_to_world(row).get_center()
-			var walled := false
+			var alley := map.tile_rect_to_world(rect)
+			var wall: EventPlan = null
 			for plan in seals:
-				walled = walled or plan.placed_at().distance_to(centre) < 1.0
-			t.check(walled, "seed %d: the alley %s is walled at its mouth on a lesson street"
+				if not alley.has_point(plan.placed_at()):
+					continue
+				var box := plan.shut_ground().box()
+				var across := box.position.x <= alley.position.x + 0.5 and box.end.x >= alley.end.x - 0.5 if vertical \
+						else box.position.y <= alley.position.y + 0.5 and box.end.y >= alley.end.y - 0.5
+				var gap := box.position - alley.position if at_start else alley.end - box.end
+				if across and absf(gap.y if vertical else gap.x) < 1.0:
+					wall = plan
+			asked += 1
+			t.check(wall != null, "seed %d: the alley %s is walled from house to house where it begins on a lesson street"
 					% [map.city_seed(), rect])
+			t.check(wall == null or not seals.any(func(other: EventPlan) -> bool:
+					return other != wall and wall.shares_ground_with(other)),
+					"seed %d: and the wall of the alley %s stands on nobody else's ground" % [map.city_seed(), rect])
+	t.check(asked > 0, "some alley opens on a lesson street (%d)" % asked)
 
 ## The seeds the day-1 guarantee is held over: the city suites' own (`tests/test_route_tree.gd`,
 ## `tests/routes_closures_rig.gd` and this suite's), each as its own sweep builds them, so a

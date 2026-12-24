@@ -1555,7 +1555,8 @@ static func alley_mouth_body_reach(lattice: StreetLattice, vertical: bool) -> fl
 ## the main road stands on its mouth row, where no alley opens, and never moves one. The rule is the
 ## bodies' distance rather than the main road's name, so any door standing beside an alley's mouth
 ## moves it the same way, and so does a parked vehicle of a seal among `doors` whose ground the body at the end row would
-## stand in (`EventPlan.body_ground()`). Every alley-mouth body asks here: a seal's and the region wall's.
+## stand in (`EventPlan.body_ground()`). The region wall's body asks here, and a seal's that is round; one that fills the
+## alley (`SidewalkFilling`) begins at the alley's edge and asks with its own rectangle (`_alley_mouth_plan()`).
 ## The alley stays shut at that end and the end row is left open, a nook of the
 ## sidewalk.
 static func _alley_mouth_body_rect(map: CityMap, rect: Rect2i, vertical: bool, at_start: bool,
@@ -1574,19 +1575,28 @@ static func _alley_mouth_body_rect(map: CityMap, rect: Rect2i, vertical: bool, a
 
 static func _alley_mouth_plan(map: CityMap, rect: Rect2i, vertical: bool, at_start: bool,
 		def: EventDef, doors: Array[EventPlan]) -> EventPlan:
-	var mouth := _alley_mouth_body_rect(map, rect, vertical, at_start, doors)
-	var plan := EventPlan.new(def, map.tile_rect_to_world(mouth).get_center())
-	if def.body().fills_as() != &"":
-		# Its front looks out of the alley, at whoever comes along the street.
-		var out := Vector2.UP if vertical else Vector2.LEFT
-		plan.face(out if at_start else -out)
-		# Begun where the alley does: what is longer than the mouth's tile goes on into the alley and not out of it.
-		var alley := map.tile_rect_to_world(mouth)
-		var ground := plan.shut_ground().box()
-		var before := alley.position - ground.position if at_start else alley.end - ground.end
-		var further := EventPlan.new(def, plan.placed_at() + (Vector2(0.0, before.y) if vertical else Vector2(before.x, 0.0)))
-		further.face(plan.faces())
-		return further
+	if def.body().fills_as() == &"":
+		return EventPlan.new(def, map.tile_rect_to_world(_alley_mouth_body_rect(map, rect, vertical, at_start, doors)).get_center())
+	var mouth := alley_mouth_rect(rect, vertical, at_start)
+	var plan := _filling_from(map, mouth, vertical, at_start, def)
+	if doors.any(func(door: EventPlan) -> bool: return plan.shares_ground_with(door)):
+		var inward := Vector2i.DOWN if vertical else Vector2i.RIGHT
+		mouth.position += inward if at_start else -inward
+		return _filling_from(map, mouth, vertical, at_start, def)
+	return plan
+
+## `def`, which fills an alley from wall to wall, begun at the outer edge of `mouth`, the row of tiles at the alley's
+## `at_start` end: what is longer than the row goes on into the alley and not out of it. Its front looks out of the
+## alley, at whoever comes along the street.
+static func _filling_from(map: CityMap, mouth: Rect2i, vertical: bool, at_start: bool, def: EventDef) -> EventPlan:
+	var out := Vector2.UP if vertical else Vector2.LEFT
+	var row := map.tile_rect_to_world(mouth)
+	var centred := EventPlan.new(def, row.get_center())
+	centred.face(out if at_start else -out)
+	var ground := centred.shut_ground().box()
+	var before := row.position - ground.position if at_start else row.end - ground.end
+	var plan := EventPlan.new(def, centred.placed_at() + (Vector2(0.0, before.y) if vertical else Vector2(before.x, 0.0)))
+	plan.face(centred.faces())
 	return plan
 
 ## The public entry point to the same alley-mouth placement, for `RegionPlanner`'s own crossing-
