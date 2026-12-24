@@ -119,6 +119,7 @@ def _out(name: str) -> tuple[str, str]:
     return ("--out", "{work}/" + name)
 
 
+SHOUTER_AND_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
 PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
 # Both floors a playground may have and the mat at a slide's end. That script makes a second color for poured rubber,
@@ -570,6 +571,12 @@ REAL_SIZE_FAMILIES = (
     BURNT,
 )
 
+BLOCKERS = "sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23"
+TABLES_AND_STALL = "sandy-penguin-the-market-stall-and-the-restaurant-2026-12-23"
+FILLED_PLACES = (
+    *(f"tables_{side}" for side in ("upper", "lower", "left", "right")),
+    *(f"stall_{way}" for way in ("east", "west", "north", "south")),
+)
 FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-walkers",
@@ -657,6 +664,29 @@ FAMILIES: tuple[Family, ...] = (
     ),
     _figure("guard", "the guard, and his long shadows", "quiet-puffin-guard-in-game-2026-12-15"),
     _figure("robber", "the robber, and his long shadows", "quiet-puffin-robber-in-game-2026-12-15"),
+    # One script and one step make both men.
+    Family(
+        "shouter",
+        "the man who walks up and down shouting, and his long shadows",
+        (Blender(_record(SHOUTER_AND_BLOWER, "render.py"), _out("shouter-and-blower")),),
+        (
+            Take("shouter-and-blower/shouter/*.png", "shouter"),
+            Take("shouter-and-blower/long-shadows/shouter_*.png", "long-shadows"),
+        ),
+        ("shouter/*.png", "long-shadows/shouter_*.png"),
+    ),
+    Family(
+        "leaf-blower",
+        "the man with the leaf blower, his leaves, what flies over them, and their long shadows",
+        (Blender(_record(SHOUTER_AND_BLOWER, "render.py"), _out("shouter-and-blower")),),
+        (
+            Take("shouter-and-blower/sweeper/*.png", "sweeper"),
+            Take("shouter-and-blower/leaves/*.png", "leaves"),
+            Take("shouter-and-blower/long-shadows/sweeper_*.png", "long-shadows"),
+            Take("shouter-and-blower/long-shadows/leaves_*.png", "long-shadows"),
+        ),
+        ("sweeper/*.png", "leaves/*.png", "long-shadows/sweeper_*.png", "long-shadows/leaves_*.png"),
+    ),
     _parent("mother", "the mother pushing the stroller"),
     _parent("father", "the father pushing the stroller"),
     _parent("stroller", "the stroller alone"),
@@ -923,6 +953,49 @@ FAMILIES: tuple[Family, ...] = (
         ("burning-building/*.png",),
     ),
     *REAL_SIZE_FAMILIES,
+    Family(
+        "sidewalk-fillings",
+        "what fills a sidewalk: restaurant's tables, market stall, dumpster, scaffolding, the dug-up one",
+        (
+            Blender(_record(BLOCKERS, "render.py"), _out("blockers"), card=True),
+            Blender(_record(TABLES_AND_STALL, "places.py"), _out("tables-and-stall")),
+        ),
+        (
+            Take("blockers/d*.png", "sidewalk-fillings", (("^dumpster_across_chute", "dumpster_below_a_window"),)),
+            Take(
+                "blockers/scaffold_*.png",
+                "sidewalk-fillings",
+                (("^scaffold_across", "scaffolding"), ("^scaffold_", "scaffolding_")),
+            ),
+            *(
+                Take(f"tables-and-stall/{place}{part}.png", "sidewalk-fillings", (("^tables", "restaurant"),))
+                for place in FILLED_PLACES
+                for part in ("", "_shadow")
+            ),
+        ),
+        tuple(
+            f"sidewalk-fillings/{thing}_*.png" for thing in ("dug_up", "dumpster", "restaurant", "scaffolding", "stall")
+        ),
+    ),
+    # The digger's pictures come out as installed to the pixel. The installed ones of the man who looks on (`_looks_`)
+    # differ from his render in about 120 pixels each, grain and a few strays: the same man in the same pose.
+    Family(
+        "dug-up-sidewalk-crew",
+        "the two at work in a dug-up sidewalk, a picture for every 50 ms that differs; about an hour and a half",
+        (
+            Blender(
+                _record(BLOCKERS, "crew_render.py"),
+                (*_out("dug-up-crew"), "--samples", "12", "--site", "dug_up_across", "dug_up_up"),
+                card=True,
+            ),
+        ),
+        (
+            Take(
+                "dug-up-crew/crew/dug_up_*.png", "sidewalk-fillings/crew", ((r"_(\d\d)((_shadow)?\.png)$", r"_0\1\2"),)
+            ),
+        ),
+        ("sidewalk-fillings/crew/*.png",),
+    ),
 )
 
 # Models in the records that have no picture in the game, so there is nothing to render them into. Not a full list.

@@ -151,8 +151,6 @@ const OFFICER_STOP_EXCITEMENT := 40.0
 
 ## `person.svg` is 18px across. A man you edge past on a sidewalk rather than walk through.
 const PERSON_BODY := 11.0
-## Half the 44px `skip.svg` is drawn across.
-const SKIP_BODY := 22.0
 ## `steam.svg` is 32px across. Half the silhouette, as every other body here; what makes a vent a
 ## **gate** rather than a lane to thread is where it stands: on a cell where the basement corridor
 ## is one tile (32px) wide, her centre is held 30px out and the walls leave it 16px either side of
@@ -243,16 +241,10 @@ func lattice() -> StreetLattice:
 func _draft(id: String) -> EventDraft:
 	return EventDraft.new(id, _lattice)
 
-## The widest a `SpreadLook._draw_spread`-style body (`SpreadLook._draw_spread`,
-## `RankLook._draw_cafe`) may be on a `SIDEWALK` tile before it draws past the sidewalk it stands on.
-##
-## A sidewalk is one piece of walkable ground, 72px across on the narrower of the two kinds of street
-## (`StreetLattice.narrowest_sidewalk_px()`, since a row may stand on either), not two lanes a body has to fit inside one of. `BodyStance` centres a
-## stationary, unpinned (`pavement_side == ANY`) body on that whole band, so the ground a row may
-## fill is the full band and this is half of it. `tests/test_events_catalogue.gd`,
-## `_test_a_spread_body_fits_the_ground_it_stands_on`, checks it over the whole catalogue.
-func sidewalk_spread_max() -> float:
-	return _lattice.narrowest_sidewalk_px() * 0.5
+## **The body of what fills its sidewalk from the houses to the curb** (`SidewalkFilling`), as wide as the city's sidewalks.
+func _filling_its_sidewalk(thing: StringName) -> BodySpec:
+	return BodySpec.filling_a_sidewalk(thing, _lattice.across().sidewalk_px(), _lattice.up().sidewalk_px()) \
+			.walked_round().parked()
 
 ## **A body that takes its length from the street it stands on, written for the widest street**
 ## (`BodySpec.spanning()`, `EventDef.on_the_street_at()`): `spec` as long as the widest street the
@@ -959,30 +951,22 @@ func _dog_walker() -> EventDef:
 ## The sidewalk, taken. A cafe spilling out of its frontage: chairs, tables, conversation, and no
 ## way past on this side.
 ##
-## **The first event available on day one that cannot be walked through**, and a **wall** for
-## exactly that reason rather than for what it costs: the body is 24px and the field bills anybody
-## within 56px of it, so no lane of the sidewalk it stands on (72 or 80px) is left free and
-## `EventScheduler.role_for` answers `WALL` on 6.1 points of walk-through cost. `construction`
-## does the same job from day 2 and is the loud version; this one is pleasant, which is worse:
-## nothing about it looks like a hazard and it still costs the street. Stationary, so it can never
-## pin the player the way a moving obstruction could.
+## **The first event available on day one that cannot be walked through**, and a **wall** for exactly that reason rather
+## than for what it costs: its tables stand from the houses to the curb (`SidewalkFilling`), so no lane of its sidewalk is
+## left and `EventScheduler.role_for` answers `WALL`. `construction` does the same job from day 2; this one is pleasant,
+## which is worse: nothing about it looks like a hazard and it still costs the street. Stationary, so it can never pin the
+## player the way a moving obstruction could.
 ##
-## **Keeps a field, derived from the body.** A cafe is a real source of chatter, but it should
-## raise excitement only when she is actually close. The field is the Minkowski sum of the body and
-## a kernel, so the radii are read off the body and the street: inner radius is the body shape's radius +
-## PLAYER_BODY_RADIUS` (24 + 14 = 38), she is touching the tables; outer radius is the sidewalk
-## band's centre to the carriageway's centre line (half a sidewalk
-## and half a road, 32 + 32 = 64), so it bills somebody at the tables and not somebody
-## across the street, "across" beginning at the centre line.
+## **Keeps a field, priced from the middle of the tables** (`EventDef.datum()`): how long they are carries the chatter no
+## further along the street. A cafe is a real source of it, but it should raise excitement only when she is actually
+## close: the outer radius, 64, bills somebody on the road beside the tables and not somebody across the street.
 func _cafe_tables() -> EventDef:
 	var row := _draft("cafe_tables")
 	row.look(LookSpec.of(EventDef.Look.CAFE))
-	row.body(BodySpec.solid(GroundShape.band(24.0)).walked_round().parked().as_a_spread())
+	row.body(_filling_its_sidewalk(&"restaurant"))
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.field(FieldSpec.of(12.0, 38.0, 64.0).pulsing_every(6.0))
 	row.warning(WarningSpec.lasting(1.6))
-	# 24 does not clear `GroundShape.BAND_RADIUS`, so the body it derives stays a point: a cafe
-	# frontage this narrow has no spine to be a capsule about.
 	# Raised with `dog_walker` and for the same reason — see the note there.
 	# Only what is inside `EVENT_STREAM_RADIUS` ever exists, a fraction of the map, so a cap in
 	# single figures puts the expected number of cafes she *sees* in a day under one, and the day-1
@@ -1085,17 +1069,13 @@ func _busker() -> EventDef:
 ## boards a street away with nothing to point at.
 func _construction() -> EventDef:
 	var row := _draft("construction")
-	row.look(LookSpec.of(EventDef.Look.ROADWORKS))
-	row.body(BodySpec.solid(GroundShape.band(sidewalk_spread_max()))
-			.walked_round()
-			.parked()
-			.as_a_spread())
+	# With its crew and without, by the place it is at.
+	row.look(LookSpec.of(EventDef.Look.ROADWORKS).in_variants(2))
+	row.body(_filling_its_sidewalk(&"dug_up_sidewalk"))
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.field(FieldSpec.of(0.0, 46.0, 200.0))
 	row.warning(WarningSpec.lasting(1.8))
-	# `sidewalk_spread_max()`: the widest silhouette that reads as roadworks is 2px over the full
-	# sidewalk band `EventInstance.setup()` centres it on.
 	row.drawn(1.5, 15)
 	# **Its weight on a kind of ground** (`EventDraft.weighed_on()`; `docs/EVENTS.md`, "The
 	# density, and why it is a declared table"):
@@ -1456,7 +1436,7 @@ func _street_chase() -> EventDef:
 func _market_stall() -> EventDef:
 	var row := _draft("market_stall")
 	row.look(LookSpec.of(EventDef.Look.STALL))
-	row.body(BodySpec.solid(GroundShape.band(28.0)).walked_round().parked().as_a_spread())
+	row.body(_filling_its_sidewalk(&"market_stall"))
 	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.SQUARE])
 	row.field(FieldSpec.of(14.0, 38.0, 64.0).pulsing_every(8.0))
 	row.warning(WarningSpec.lasting(1.7))
@@ -1500,7 +1480,11 @@ func _market_stall() -> EventDef:
 ## `EventScheduler.WALL_WORTH_OF_COST`, which that constant explains alongside `dog_walker`'s.
 func _leaf_blower() -> EventDef:
 	var row := _draft("leaf_blower")
-	row.look(LookSpec.of(EventDef.Look.LEAF_BLOWER))
+	# The leaves he has blown together lie 26 to 70px ahead of him, and 15 to 46px on a street running up, and the dust he blows out
+	# of them lands up to 37px beside his line there and 23px where he faces along a street running across, as his
+	# pictures have them (`LeafBlowerLook`).
+	row.look(LookSpec.of(EventDef.Look.LEAF_BLOWER).with_ground_ahead(Vector2(70.0, 46.0), Vector2(37.0, 23.0),
+			Vector2(26.0, 15.0), Vector2(22.0, 15.0)))
 	row.body(BodySpec.solid(GroundShape.point(PERSON_BODY)).walked_through().parked())
 	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.PARK,
 			GameEnums.TileType.SQUARE])
@@ -3053,14 +3037,13 @@ const CAR_ACCIDENT_PAIR_MIDDLE := Vector2((-22.1 + 5.8) * 0.5, (-11.5 + 9.6) * 0
 ## The road the crash's two pictures are drawn over, in px: a street of 192px, its sidewalks and road a third each.
 const CAR_ACCIDENT_READ_OVER_ROAD := 64.0
 
-## Half of a soft seal: a skip on its sidewalk, facing `scaffolding` on the other. It stands as a parked
-## vehicle does (`EventDef.Pavement.PARKED`), like `delivery_van`.
+## Half of a soft seal: a dumpster across its sidewalk, facing `scaffolding` on the other: on the lower sidewalk of a street
+## running across the screen and the right one of a street running up.
 func _skip() -> EventDef:
 	var row := _draft("skip")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.SKIP))
-	row.body(BodySpec.solid(GroundShape.point(SKIP_BODY)).walked_round().parked())
-	row.in_the_lane(EventDef.Pavement.PARKED)
+	row.body(_filling_its_sidewalk(&"dumpster"))
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: none: a silent body, harmless where it leaves her a lane, which no thought says (`SeenCase`), and
@@ -3068,16 +3051,14 @@ func _skip() -> EventDef:
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
-## The other half of the same soft seal: boards over the far footway. `pavement_side` stays `ANY`
-## so the auto-centring `construction` uses fills the whole band of the narrower sidewalk.
+## The other half of the same soft seal: a scaffold against the front of a house, its foot boarded up. On a street running
+## across the screen it stands on the upper sidewalk alone, since the front it stands against shows only there (inbox #2752
+## in calm-gecko: "scaffolding only works on a vertical street or the north side on a horizontal").
 func _scaffolding() -> EventDef:
 	var row := _draft("scaffolding")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.SCAFFOLDING))
-	row.body(BodySpec.solid(GroundShape.band(sidewalk_spread_max()))
-			.walked_round()
-			.parked()
-			.as_a_spread())
+	row.body(_filling_its_sidewalk(&"scaffolding"))
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: none: a silent body, harmless where it leaves her a lane, which no thought says (`SeenCase`), and

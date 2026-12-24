@@ -174,7 +174,7 @@ var _excitement := EventExcitement.new(self)
 func drawn_box() -> Rect2:
 	if not _drawn_box_known:
 		_drawn_box_known = true
-		_drawn_box = EventFootprints.parked_box_of(stance()) if _def.body().is_a_vehicle() \
+		_drawn_box = EventFootprints.parked_box_of(stance()) if _def.body().stands_on_its_ground() \
 				else EventFootprints.drawn_box_of(_def, _body.runs_vertically())
 	return _drawn_box
 
@@ -463,14 +463,14 @@ func body_position() -> Vector2:
 ## The box round the ground its body keeps her off: a parked vehicle's own rectangle (`BodyStance.parked_ground()`), and
 ## `solid_reach()` each way from where its body stands for every other.
 func solid_box() -> Rect2:
-	if _def.body().is_a_vehicle():
+	if _def.body().stands_on_its_ground():
 		return stance().parked_ground()
 	return Rect2(body_position(), Vector2.ZERO).grow(solid_reach())
 
 ## Whether its body reaches within `reach` of `at`: the rectangle of a parked vehicle, and the circle of `solid_reach()`
 ## round where its body stands for every other.
 func is_solid_within(at: Vector2, reach: float) -> bool:
-	if _def.body().is_a_vehicle():
+	if _def.body().stands_on_its_ground():
 		var ground := stance().parked_ground()
 		return at.distance_to(at.clamp(ground.position, ground.end)) <= reach
 	return at.distance_to(body_position()) <= solid_reach() + reach
@@ -1077,7 +1077,7 @@ func lets_men_out() -> bool:
 ## (`_places_round_its_body()`).
 func where_its_officer_may_get_out(row: EventDef, i: int, count: int) -> PackedVector2Array:
 	var his_reach := row.ground_shape().reach() if row.ground_shape() else 0.0
-	if _def.body().is_a_vehicle():
+	if _def.body().stands_on_its_ground():
 		return _places_round_its_body(his_reach, i, count)
 	var along := (float(i) - float(count - 1) * 0.5) * OFFICER_SPACING
 	if _def.drives_at_its_real_size():

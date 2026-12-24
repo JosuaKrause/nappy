@@ -4,7 +4,7 @@
 
 **What the player gets:** the fallen tree, the crashed cars, the burst water main, the fence round works, the fallen house front, and the barrier and sign with what lies behind them (roadworks, a fallen wall, a crane) are each rendered from a model.
 
-**Modelled, and putting them into the game is what is left:** the fallen tree, the fallen house front, and the barrier and sign of a shut street with the roadworks and the fallen wall behind them (pull request #2762); the crash with its people, the fence round works and the crane (pull request #2765); the burst water main (the branch `art-curly-walrus-the-burst-water-main`, which has no pull request).
+**Modelled, and putting them into the game is what is left:** the fallen tree, the fallen house front, and the barrier and sign of a shut street with the roadworks and the fallen wall behind them (pull request #2762); the crash with its people, the fence round works and the crane (pull request #2765); the burst water main (pull request #2770).
 
 **Planned in other entries:** the crash goes into the game by the entry sunny-trout and step K of the entry golden-pelican, which hold the burnt-out cars too. The works fence is in the plan of the entry sandy-penguin (section 3.8), and the crane in its kit. Those are built there. The barricade of the last days is listed with the escape, which shows it too.
 
@@ -30,7 +30,7 @@
 - **Trench:** between the barriers, no body of its own. On a street running up it lies nearer the barrier than mid-street, or it is out of view; on one running across it keeps clear of a door.
 - **Fallen front and wall:** the heap, without its loose bricks, is 41 to 82 up and 64 to 128 across. The broken roof is a picture of its own, a child of the building drawn before its roof units, at most 46 deep. A house can carry it that is no power station and no front yard, has roof 74 to either side of the fall's middle (on a street running up beside the roof and not the front), no roof unit in or right before the break, and on a street running across no door of the house opposite within 60. It is asked before the fall is placed.
 - **The bricks** are red, so on a street running up, where the broken house's front is seen, the heap takes the color of its house, one render per brick color; until then only a red house carries it (the orchestrating session's pick).
-- **Burst main:** the water reaches from house wall to house wall; its depth along the street is read off its model.
+- **Burst main:** the water reaches from house wall to house wall, 240 on a street running across (the last 16 under the roof) and 288 on one running up. The broken ground is -58 to 56 along a street running across and -43 to 46 along one running up, from the middle of the street. The body with the water one cannot see through is a proposal of pull request #2770, -58 to 95 and -85 to 46, the cones past it.
 - **Tree:** its body follows the roots, the trunk and the crown, 244 at a slant. The standing one needs a pit of 42 by 36 and room for a crown 118 wide away from a door.
 - **Crash:** the cars' ground is 46 up and 71 across; both sidewalks stay open.
 - **Works fence:** 93 up and 144 across.

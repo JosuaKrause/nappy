@@ -2210,8 +2210,11 @@ past its first block is one this pass seals, and it seals each **at its mouth on
 than mid-street, so a step into it meets the seal at once: a soft pair, never the delivery van,
 which blocks her sidewalk for the first crossing lesson, nor the market stall, the noise she passes
 wide, and never thinned. No side street of the route is a precinct (the generator keeps precinct
-paving off the marked streets), so a pair always closes it. The seal stands the first tile in from the
-junction box that keeps its bodies, and hers beside them, out of the box, past any street tree.
+paving off the marked streets), so a pair always closes it. Each sidewalk's body stands at a place of its own
+(`SealPlanner._body_in_a_mouth()`): the nearest to the junction box that keeps it, and hers beside it, out of the box, clear
+of every tree's pit, of every fixture and of the ground a branch walks, and begun in the mouth's half of the street, so she
+meets it there. Where the rolled pair has no place on both sidewalks another of the day's pairs does, or each sidewalk takes
+the thing that fits it.
 **One mouth of day 2's route is named, and takes the loud car accident instead of a soft pair** (the
 walk's layout names it, `TutorialLessons.Layout.named_mouths()`; `TutorialRoute.named_mouths()` reads it as
 the street straight on at the bend, and `SealPlanner._seal_a_named_mouth()` stands it): the hard
@@ -3367,7 +3370,9 @@ Top-down camera with a fake vertical extrusion:
   kerb-side tile of a pavement, never within a
   tile of either end of its street (which is already where every crossing and every fixed
   checkpoint mouth stands — see "What closes a street" above) and never within a tile of the
-  home's own door. It is a `Prop` like a park tree, feet-anchored so she passes behind its canopy,
+  home's own door. **On a street running across that her first two walks mark** (`TutorialGround.marks()`) it stands only on
+  the first or the last tile a pit may take: the things that shut such a street at its mouth are half a block long, and a
+  pit further in would leave the sidewalk no room for one. It is a `Prop` like a park tree, feet-anchored so she passes behind its canopy,
   and like a park tree it has no body: she walks through a street tree exactly as she walks
   through one in a park, so a pavement with trees costs the route nothing a bare one does not.
 - **A tree and an event never share ground.** *(2026-09-12, the player: "events can only be placed

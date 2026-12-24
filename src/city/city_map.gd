@@ -674,6 +674,16 @@ func park_furniture(block: Vector2i) -> ParkFurniture:
 				float(open.get_area()) / float(size.x * size.y), park.laid_out() if layout_of(block).has_playground() else null)
 	return _park_furniture[block]
 
+## Overrides WorldMap.has_something_of_its_own_on.
+func has_something_of_its_own_on(ground: Rect2) -> bool:
+	if super(ground):
+		return true
+	var middle := ground.get_center()
+	if not tile_at(world_to_tile(middle)) in [GameEnums.TileType.PARK, GameEnums.TileType.PLAYGROUND]:
+		return false
+	var park := park_furniture(lot_holding(middle))
+	return park != null and park.stands_on(ground)
+
 ## The blocks that have a layout (`_block_layouts`).
 func blocks_with_layouts() -> Array:
 	return _block_layouts.keys()

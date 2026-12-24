@@ -1,6 +1,6 @@
 # The firefighters and the hose stand at the burning building when the fire truck is there
 
-**Waits on:** the larger fire truck (the record brisk-toad-freckled-hare) in the game, which is the entry brisk-toad's item "the vehicles of the events".
+**Waits on:** the larger fire truck (the record brisk-toad-freckled-hare) in the game, which step J of the entry golden-pelican puts there (branch `feature-golden-pelican-the-fire-truck-at-real-size`); what the install brings with it is in the entry brisk-toad's item "the vehicles of the events".
 
 **What the player gets:** when the fire truck stands by the burning building, a few firefighters stand about it and a hose runs from it to the building.
 

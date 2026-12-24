@@ -102,6 +102,11 @@ func day_record_version() -> int:
 func fixtures() -> CityFixtures:
 	return _fixtures
 
+## **Whether anything that stands on this map all run stands on `ground`**, in world space: a street tree in its pit or
+## another fixture. A city answers for what stands in its parks too (`CityMap.has_something_of_its_own_on()`).
+func has_something_of_its_own_on(ground: Rect2) -> bool:
+	return _fixtures.has_a_pit_under(ground) or not _fixtures.standing_in(ground).is_empty()
+
 ## Open ground: a map with no ground of its own (see the class doc).
 static func open_ground() -> WorldMap:
 	return WorldMap.new()
