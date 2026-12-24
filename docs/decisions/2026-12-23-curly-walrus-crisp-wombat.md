@@ -11,6 +11,11 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
 - **One table of what fills a whole street**, `StreetFilling`: a picture for a street running across and one for a street
   running up, its long shadow, where the middle of the street lies on it, where its nearest foot stands and the ground it covers.
   `StreetFillingSprite` draws a row of it, one picture from house wall to house wall. The fallen wall, the crane and the water main are rows still to come.
+- **On a street running across, a picture stands in pieces, each at its own feet**, since there it goes away from the camera (`DrawLayer`): each trestle of the barriers, the sign,
+  and of the road dug up each cone, the ladder, the bag, the heap, the pieces of the road and the pipes. Whoever walks up to it is over what stands further away and under what stands nearer.
+  First the whole row sorted at one point, the wall of the lower house, and its lamps and legs lay on the hood of her stroller where she was stopped by it; the review found it. The pieces are parts of the
+  one picture. A trestle's piece reaches from the feet of the one behind it to its own, as the slices of every other long picture do, so where her stroller reaches into
+  the row the lamp of the next barrier nearer than she is lies behind it. Cut at the lamps, that lamp would lie on the hood again. The trench itself lies under everybody.
 - **Every closed street has the new barriers and the sign**, whatever closed it: the row is the closure's and not the kind's. The body is as before,
   24 px deep across each end.
 - **A street closed for roadworks is dug up** from wall to wall, with the road that was taken out beside the trench in a few flat pieces. The black heap of the
@@ -27,7 +32,7 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
 same streets are closed for the same reasons (780 in all), the same streets are shut (53,518) and as many events placed (61,907). No trench takes ground outside its closed street. 154 of the 185
 streets closed for roadworks are dug up; 31 are not, 26 of them running across, for an opening, a tree or a fixture in the way or because the street is a pedestrian one. 1,148 of the seals' 102,494 bodies are gone, all from streets that were closed anyway.
 
-**The pictures lie on the street's kit** (`street_kit`), which holds the crane and the shut park's fence and is in memory for the whole run. A page of their own was tried: twelve large pictures leave
+**The pictures lie on the street's kit** (`street_kit`), which holds the crane and the shut park's fence and is in memory for the whole run. The page grows from 394 by 682 to 896 by 801 pixels, 1.8 MB more in memory. A page of their own was tried: twelve large pictures leave
 45 % of it empty, under the least a page has to be filled.
 
 **Choices the words left open, each open to the player's overturn.**
@@ -52,10 +57,13 @@ streets closed for roadworks are dug up; 31 are not, 26 of them running across, 
   barriers look wrong (just sideways textures stacked on top of each other)" (PLAYTEST-64), and "only the barrier doesn't actually reach the full width/height is that intentional?" (PLAYTEST-135).
   **Met:** the row is one picture from wall to wall, and on a street running across it is the model seen from its end.
 - "barriers are still placed in odd ways that leave gaps and overlap with other things." (PLAYTEST-22), and "here is an example but it applies to every barrier they're always horizontal even when they should
-  be vertical." (PLAYTEST-19). **Met:** no gap at a wall, nothing else behind or in the barriers, and a picture of its own for each kind of street.
+  be vertical. and they're all placed with an offset that makes them clip into other things -- the only barrier that is consistently correct is the full street closure" (PLAYTEST-19 1). **Met:** no gap at a wall,
+  nothing else behind or in the barriers, and a picture of its own for each kind of street. The full street closure stays correct: stopped by it from either side, on both sidewalks and on the road, she
+  and her stroller are in front of what stands further away and behind what stands nearer, and nothing of it lies on her that is behind her (`pressed-against-the-barriers.webp` in the evidence folder,
+  held by `tests/test_street_filling.gd`).
 - "roofs also should be drawn over objects. the barrier looks on top of the roof in those pictures." (PLAYTEST-57). **Met:** the row and the trench go on to the wall of the lower house, and its roof
   covers their last 16 px.
-- "the top construction pole is drawn above the barried when it should be behind" (PLAYTEST-124). **Met:** the row is rendered as a whole, so what is further away lies behind.
+- "the top construction pole is drawn above the barried when it should be behind" (PLAYTEST-124). **Met:** the row is rendered as a whole, so what is further away lies behind, and it stands in pieces, so that it lies behind her too.
 - "a definite bug is that inside fully blocked streets (eg tree) restaurants etc can still spawn which is silly" (PLAYTEST-49). **Met for closed streets** here, as said above; the day's events were kept off before.
 - "barriers don't take into a account that parks can be entered where normally buildings would be making them ineffective. [...] the same applies to alleys." (PLAYTEST-20). **Met:** the trench asks for every
   opening of the street, and no ground off the closed street is lost by one.

@@ -268,8 +268,11 @@ What stands or lies across a closed street from house wall to house wall is one 
 metre, for a street running across the screen (240 px from wall to wall, the last 16 of them under the roof of the house below) and one for a
 street running up (288 px). The pictures and their long shadows (`_shadow`) are in `art/illustrated/street-fillings/`, on the
 page `street_kit`, which the game holds for the whole run, since any day may close a street. `StreetFilling` names them,
-with where the middle of the street lies on each, where its nearest foot stands and what ground it covers; `StreetFillingSprite`
-draws one. The models are in `docs/evidence/curly-walrus-what-shuts-a-whole-street-2026-12-23/`, the family is `street-fillings` of
+with where the middle of the street lies on each, the pieces it stands in and what ground it covers; `StreetFillingSprite`
+draws one piece. **On a street running across, a picture goes away from the camera and stands in pieces**, each at its own feet, so that whoever
+walks up to it is over what stands further away and under what stands nearer: a trestle of the barriers a piece, the sign, and of the road
+dug up each cone, the ladder, the bag, the heap, the pieces of the road and the pipes, with the trench itself under everybody. On a street running up it is one
+piece. The models are in `docs/evidence/curly-walrus-what-shuts-a-whole-street-2026-12-23/`, the family is `street-fillings` of
 `tools/render-models.sh`.
 
 - **The barriers** (`barrier_{across,up}_{far,near}`) stand in one straight row across each end of every closed street, whatever
