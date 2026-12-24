@@ -15,11 +15,12 @@ from PIL import Image
 SHOWN = 50  # milliseconds a picture
 CLIPS = {  # the captures, and the part of the screen: left, top, width, height
     "restaurant-street-across": ("day", "cafe_tables-upper", (190, 150, 500, 320)),
-    "restaurant-street-up": ("day", "cafe_tables-left", (440, 150, 400, 420)),
+    "restaurant-street-up": ("day", "cafe_tables-left", (440, 40, 400, 420)),
+    "restaurant-street-across-lower": ("day", "cafe_tables-lower", (190, 150, 500, 320)),
     "stall-street-across": ("day", "market_stall-upper", (190, 150, 500, 320)),
-    "stall-street-up": ("day", "market_stall-left", (440, 150, 400, 420)),
+    "stall-street-up": ("day", "market_stall-left", (440, 40, 400, 420)),
     "restaurant-at-dusk": ("dusk", "cafe_tables-upper", (190, 150, 500, 320)),
-    "stall-at-dusk": ("dusk", "market_stall-left", (440, 150, 400, 420)),
+    "stall-at-dusk": ("dusk", "market_stall-left", (440, 40, 400, 420)),
 }
 
 

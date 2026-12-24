@@ -36,7 +36,9 @@ ended in the air.
 
 **What it costs a tick.** `tests/probes/curly_walrus_place_people_cost.gd`, twelve of a kind in the world at once, no crowd, no
 window, the best of five runs each beside main at d8fa8a9e022f34fd3db055c423fb3a57972cb737: a restaurant 0.20 ms against
-0.15, a stall 0.18 against 0.14. So each one near her adds about 0.05 ms, for ten redraws a second.
+0.15, a stall 0.18 against 0.14. The review's run of twelve restaurants, on a heavily loaded machine, gave about 0.48 ms
+each against 0.31 on main. These figures are noisy: both say that a place with people costs more a tick than a still one,
+for ten redraws a second, and how much more is not settled.
 
 **Choices open to the player's overturn.**
 

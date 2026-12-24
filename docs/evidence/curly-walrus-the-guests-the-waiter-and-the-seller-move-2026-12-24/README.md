@@ -6,12 +6,13 @@ good", inbox #2752 in calm-gecko), and this is the same motion as the game draws
 **Claim.** The game shows the approved motion: everybody's pictures, laid on the empty place by the place's clock, are the whole
 render of the same moment.
 **Limits.** The clips are of one street running across and one running up, with the day's crowd and its other events taken
-off; which of the four sidewalks shows which people is in `src/events/data/sidewalk_people.gd`. The seller's motion is not
+off, and none shows the right sidewalk; which of the four sidewalks shows which people is in `src/events/data/sidewalk_people.gd`. The seller's motion is not
 answered by the player.
 
 | File | What it shows |
 |---|---|
 | `restaurant-street-across.webp`, `restaurant-street-up.webp` | One round of eight seconds in daylight, a picture every 50 ms, at the game's own size, on the upper and on the left sidewalk |
+| `restaurant-street-across-lower.webp` | The same on the lower sidewalk, where the building's roof hides the far strip of the place |
 | `stall-street-across.webp`, `stall-street-up.webp` | The same of the stall |
 | `restaurant-at-dusk.webp`, `stall-at-dusk.webp` | The same with a twentieth of the day's light left |
 | `moves.py` | Renders everybody alone in the empty place and keeps what each step changes there: the game's pictures |
@@ -28,7 +29,9 @@ bare ground on the upper sidewalk, whose people it shares.
 
 ## Make it again
 
-Made on commit c2f19b95b5b15d2e19d957ebab76f7378a68d8f7. From the root of the repository, with Blender 5.2:
+`restaurant-street-up.webp`, `restaurant-street-across-lower.webp`, `stall-street-up.webp` and `stall-at-dusk.webp` were
+made on commit 0ccb0275d59ac734b245126ae3bed7c447a4d472 (`refs/pull/2784/head`); everything else here on
+c2f19b95b5b15d2e19d957ebab76f7378a68d8f7. From the root of the repository, with Blender 5.2:
 
 ```bash
 tools/render-models.sh sidewalk-people        # moves.py, installed and baked; with --check, compared
@@ -42,5 +45,5 @@ SHOTS=DIR/day ROW=cafe_tables ONLY=upper CLIP=160 godot --path . --resolution 12
 uv run --with pillow python $here/clips.py --day DIR/day --dusk DIR/dusk --out DIR
 ```
 
-The other captures: `ONLY=left`, `ROW=market_stall`, and `DAYLIGHT=0.05` into `DIR/dusk` for `cafe_tables` on `upper` and
+The other captures: `ONLY=left`, `ONLY=lower`, `ROW=market_stall`, and `DAYLIGHT=0.05` into `DIR/dusk` for `cafe_tables` on `upper` and
 `market_stall` on `left`. City seed 4242, day 1.
