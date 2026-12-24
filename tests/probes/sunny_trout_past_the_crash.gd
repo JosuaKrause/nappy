@@ -3,8 +3,8 @@ extends RefCounted
 ## crash the day itself stood is looked up, and she walks past it on one sidewalk with the stroller, by the keys.
 ##
 ## Not a suite: it draws rather than asserts. `SHOTS` is the folder the pictures go to, `SEED` the city (4242), `DAY` the day
-## (6), `WAY` the kind of street, `up` or `across`, `SIDE` the sidewalk she takes, `low` (left, upper) or `high`, `AT` how many
-## crashes are passed over first, `DAYLIGHT` the share of the day's light left (1), `CLIP` how many pictures of 50 ms are
+## (6), `WAY` the kind of street, `up` or `across`, `SIDE` the sidewalk she takes, `low` (left, upper) or `high`, `AT` which
+## of the day's crashes there, with commas (0), `DAYLIGHT` the share of the day's light left (1), `CLIP` how many pictures of 50 ms are
 ## taken as she walks, and `STAND` has her stand before it at so many px instead.
 ##
 ##     SHOTS=<folder> CLIP=80 godot --path . --resolution 1280x720 --fixed-fps 60 \
@@ -31,37 +31,35 @@ func run(t: TestRunner) -> void:
 	for layer: CanvasLayer in booted.main.find_children("*", "CanvasLayer", true, false):
 		layer.visible = false
 	var runs_up := _said("WAY", "up") == "up"
-	var found: EventPlan = null
-	var passed := int(_said("AT", "0"))
+	var there: Array[EventPlan] = []
 	for plan in RunCity.events(city).plans():
 		if plan.row_id() == "car_accident" and BodyStance.of_plan(city.map(), plan).lies_vertically() != runs_up:
-			if passed == 0:
-				found = plan
-				break
-			passed -= 1
-	if found == null:
-		print("SHOT no crash")
-	else:
-		var middle := BodyStance.of_plan(city.map(), found).center()
-		var over: float = LANE[_said("WAY", "up")] * (-1.0 if _said("SIDE", "high") == "low" else 1.0)
-		var before := float(_said("STAND", str(BEFORE_IT)))
-		# Up the street, or along it from the left.
-		var from := Vector2(over, before) if runs_up else Vector2(-before, over)
-		her.reset_at(middle + from, Vector2.UP if runs_up else Vector2.RIGHT)
-		print("SHOT crash at %s, tile %s" % [middle, city.map().world_to_tile(middle)])
-		await _pass(t, 120)
-		await _save(t, "%s-%s-%s" % [_said("WAY", "up"), _said("SIDE", "high"), _said("DAYLIGHT", "1.0")])
-		var key := "move_up" if runs_up else "move_right"
-		if not OS.has_environment("STAND"):
-			Input.action_press(key)
-		for n in int(_said("CLIP", "0")):
-			await _pass(t, TICKS_A_PICTURE)
-			await _save(t, "%s-%s-%s-%04d" % [_said("WAY", "up"), _said("SIDE", "high"), _said("DAYLIGHT", "1.0"), n])
-		Input.action_release(key)
-		print("SHOT she is %s from it" % [her.global_position - middle])
+			there.append(plan)
+	print("SHOT %d crashes on such a street" % there.size())
+	for said: String in _said("AT", "0").split(","):
+		if int(said) < there.size():
+			await _walk_past(t, city, her, there[int(said)], runs_up, said)
 	booted.free_all()
 	seat.end()
 	t.check(true, "ran")
+
+func _walk_past(t: TestRunner, city: City, her: Stroller, crash: EventPlan, runs_up: bool, which: String) -> void:
+	var middle := BodyStance.of_plan(city.map(), crash).center()
+	var over: float = LANE[_said("WAY", "up")] * (-1.0 if _said("SIDE", "high") == "low" else 1.0)
+	var before := float(_said("STAND", str(BEFORE_IT)))
+	# Up the street, or along it from the left.
+	her.reset_at(middle + (Vector2(over, before) if runs_up else Vector2(-before, over)), Vector2.UP if runs_up else Vector2.RIGHT)
+	await _pass(t, 120)
+	var named := "%s-%s-%s-%s" % [_said("WAY", "up"), _said("SIDE", "high"), _said("DAYLIGHT", "1.0"), which]
+	await _save(t, named)
+	var key := "move_up" if runs_up else "move_right"
+	if not OS.has_environment("STAND"):
+		Input.action_press(key)
+	for n in int(_said("CLIP", "0")):
+		await _pass(t, TICKS_A_PICTURE)
+		await _save(t, "%s-%04d" % [named, n])
+	Input.action_release(key)
+	print("SHOT %s: the crash is at tile %s, she is %s from it" % [named, city.map().world_to_tile(middle), her.global_position - middle])
 
 func _said(named: String, otherwise: String) -> String:
 	return OS.get_environment(named) if OS.get_environment(named) != "" else otherwise

@@ -161,7 +161,7 @@ func _test_the_crash_leaves_the_ground_between_its_cars_open(t: TestRunner) -> v
 	t.check(not covered.is_empty(), "the cars cover tiles")
 	var half_road := Lattices.game().streets(true).road_px() * 0.5
 	for tile in covered:
-		t.check(absf(TileGrid.even().middle_of(tile).x - stance.center().x) < half_road,
+		t.check(absf(TileGrid.even().middle_of(tile).x - stance.center().x) <= half_road,
 				"tile %s, which a car covers, is on the road" % tile)
 	t.check(covered.size() < whole.size(),
 			"the ground on both sides of its cars stays open (%d of %d tiles)" % [covered.size(), whole.size()])

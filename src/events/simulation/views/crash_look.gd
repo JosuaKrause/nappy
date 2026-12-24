@@ -5,7 +5,7 @@ extends SpreadLook
 ## is under everybody.
 ##
 ## **It goes by a clock of its own that knows nothing of her**, and no two crashes begin their round together. A picture is
-## drawn again when somebody's changes, a few times a second, and the steam alone in every step of its loop.
+## drawn again when somebody's changes, about four times a second, and the steam alone in every step of its loop.
 ##
 ## The caret stands over the cars and not on the event's own canvas, which they would cover (`CarCrash.Scene.mark_foot()`),
 ## and the rim traces the cars, the one thing of the scene that is loud, from behind them.
