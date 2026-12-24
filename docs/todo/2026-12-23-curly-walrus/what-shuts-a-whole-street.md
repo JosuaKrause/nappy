@@ -23,7 +23,7 @@
 - Water main B, still bursting, goes into the game; A is dropped. Its second pass is the entry freckled-otter.
 - A wall that fell outward leaves no brick on the roof of its house.
 
-**Nothing of theirs says yes or no yet** to the fallen front and wall with their broken roofs, or to the crash, the fence and the crane of pull request #2765.
+**They have said nothing yet** of the fallen front and wall with no brick on their broken roofs, or of what pull request #2765 shows: the crash at real size on the wide streets, the fence and the crane.
 
 **For putting them into the game**, read off the pictures, in pixels along the street; a body across the street is 48 today. The README of each evidence folder has the rest.
 - **Barrier:** the row is 11 on a street running up and 17 on one running across, with the sign 24 and 43, the sign on the shut side on both.
