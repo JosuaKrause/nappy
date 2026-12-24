@@ -165,7 +165,10 @@ def _parent_carrying(name: str) -> Family:
         f"{name}-carrying",
         f"the {name} carrying the baby in the escape",
         (
-            *(Blender(_record(CARRYING, "carry.py"), ("--who", who, *_out(f"carrying/{who}"))) for who in ("mother", "father")),
+            *(
+                Blender(_record(CARRYING, "carry.py"), ("--who", who, *_out(f"carrying/{who}")))
+                for who in ("mother", "father")
+            ),
             Python(_record(CARRYING, "pictures.py"), ("--made", "{work}/carrying", *_out("parents-carrying"))),
         ),
         (Take(f"parents-carrying/{name}-carrying/*.png", f"{name}-carrying"),),
