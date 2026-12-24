@@ -17,6 +17,7 @@ from PIL import Image
 
 STEP, SHOWN = 100, 50  # milliseconds between two steps of a person, and between two pictures
 GAP = 8
+AGAIN = {"stall": "", "tables": "-2"}  # a sheet that was shown is not written over: its next one has a number
 PLACES = ("upper", "lower", "left", "right")
 # Where on a capture the thing is cut out: its left and top corner, for each way the street runs.
 CUT = {"across": (500, 100, 570, 420), "up": (470, 10, 340, 420)}
@@ -70,7 +71,7 @@ def way(place):
 def sheets(shots, out):
     for thing, close in CLOSE.items():
         both = [[cut(shots / f"{thing}-{p}-{kind}.png", CUT[way(p)]) for p in PLACES] for kind in ("today", "new")]
-        rows(both).save(out / f"{thing}-on-the-sidewalks.png", optimize=True)
+        rows(both).save(out / f"{thing}-on-the-sidewalks{AGAIN[thing]}.png", optimize=True)
         near = [cut(shots / f"{thing}-{p}-new.png", box) for p, box in close.items()]
         high = max(one.height for one in near)
         near = [one.resize((one.width * 3, one.height * 3), Image.Resampling.NEAREST) for one in near]
@@ -79,17 +80,21 @@ def sheets(shots, out):
         for one in near:
             sheet.paste(one, (x, 0))
             x += one.width + GAP
-        sheet.save(out / f"{thing}-close.png", optimize=True)
+        sheet.save(out / f"{thing}-close{AGAIN[thing]}.png", optimize=True)
 
 
 def clip(shots, out):
-    pictures = []
-    for n in range(len(list(shots.glob("stall_across-upper-clip-*.png")))):
-        pair = [cut(shots / f"{name}-upper-clip-{n:03d}.png", box)
-                for name, box in (("stall_across", (700, 180, 300, 270)), ("tables_upper", (700, 180, 360, 270)))]  # fmt: skip
-        pictures.append(rows([pair]))
-    pictures[0].save(out / "people-at-both.webp", save_all=True, append_images=pictures[1:], duration=SHOWN, loop=0,
-                     quality=82, method=6)  # fmt: skip
+    """Each place's round, at the game's own size with her before it and twice as large."""
+    for thing, name, near in (("tables", "tables_upper", (706, 180, 348, 262)), ("stall", "stall_across", (712, 190, 276, 252))):
+        taken = sorted(shots.glob(f"{name}-upper-clip-*.png"))
+        if not taken:
+            continue
+        wide = [cut(one, (560, 130, 520, 330)) for one in taken]
+        close = [cut(one, near) for one in taken]
+        close = [one.resize((one.width * 2, one.height * 2), Image.Resampling.NEAREST) for one in close]
+        for said, pictures in ((f"{thing}-moving", wide), (f"{thing}-moving-close", close)):
+            pictures[0].save(out / f"{said}.webp", save_all=True, append_images=pictures[1:], duration=SHOWN, loop=0,
+                             quality=88, method=6)  # fmt: skip
 
 
 def main():

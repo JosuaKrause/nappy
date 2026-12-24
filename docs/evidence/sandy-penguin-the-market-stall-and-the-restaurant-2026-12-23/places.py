@@ -17,7 +17,6 @@ import sys
 from pathlib import Path
 
 import bpy
-import numpy as np
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -150,13 +149,13 @@ def stall(half, deep):
     return [*things, ("poles", poles), ("cloth", cloth), ("scale", scale)]
 
 
-def bag(how):
-    """A paper bag held against the chest, and in the other hand what goes into it."""
+def bag(how, color, size):
+    """A paper bag held against the chest, and in the other hand what goes into it: of the crate under that hand."""
     x, y, z = how["arms"]["L"][0]
     made = [people.limb("bag", [(x + 1.6, y - 1.2, z - 2.4), (x + 1.6, y - 1.2, z + 3.4)], [2.5, 2.7], "d3b480", "bag", sides=8)]
     if how.get("fruit"):
         x, y, z = how["arms"]["R"][0]
-        made.append(people.egg("fruit", (x + 1.6, y, z + 0.4), (1.9, 1.9, 1.8), corner.COLORS["orange"], "fruit", around=24))
+        made.append(people.egg("fruit", (x + 1.6, y, z + 0.4), (size, size, size * 0.95), corner.COLORS[color], "fruit", around=24))
     return made
 
 
@@ -184,8 +183,9 @@ SELLS = [("rest", 0.0), ("rest", 0.9), ("reaches", 1.4), ("reaches", 1.55), ("ha
          ("in_bag", 5.0), ("rest", 5.4), ("looks", 5.8), ("looks", 6.8), ("rest", 7.1), ("rest", 8.0)]  # fmt: skip
 
 
-def seller(x):
-    return Person("seller", "gray", "7d8f9c", (x, 46.0, 0.0), -90.0, apron="e6dbbf", seated=False, holds=bag)
+def seller(x, color, size):
+    return Person("seller", "gray", "7d8f9c", (x, 46.0, 0.0), -90.0, apron="e6dbbf", seated=False, 
+                  holds=lambda how: bag(how, color, size))
 
 
 # ---------------------------------------------------------------- the restaurant's tables ---
@@ -209,7 +209,7 @@ def chair(at, faces):
 HALF_TABLE, TOP = 9.0, 16.0
 
 
-def table(at, laid, along):
+def table(at, laid, along, glasses=(True, True)):
     """A table with a cloth to it. `laid` says what stands at its two ends, `along` the way from one to the other."""
     model, h = Model(), HALF_TABLE
     model.stick((0.0, 0.0, 0.5), (0.0, 0.0, 15.0), 1.1, "iron")
@@ -226,6 +226,8 @@ def table(at, laid, along):
         if food:
             model.ball((x, 0.2, TOP + 0.7), (1.9, 1.7, 1.0), food)
             model.ball((x + end * 0.9, -1.2, TOP + 0.8), (0.9, 0.9, 0.8), "lettuce")
+        if not glasses[end > 0]:
+            continue
         model.drum((x - end * 2.6, 4.6), 0.4, 0.4, TOP, TOP + 1.8, "water", sides=12)
         model.drum((x - end * 2.6, 4.6), 0.9, 1.2, TOP + 1.8, TOP + 4.4, "wine", sides=12)
     model.drum((0.0, -1.0), 1.15, 1.15, TOP, TOP + 5.0, "bottle", sides=14)
@@ -315,13 +317,14 @@ GUEST = {
     "back": sits(right=(7.6, -4.2, 16.6), left=(7.6, 4.2, 16.6), lean=-8.0),
     "tells": sits(right=(8.6, -6.0, 21.5), lean=5.0),
     "tells_more": sits(right=(8.2, -8.0, 23.0), left=(9.0, 6.4, 20.4), lean=6.0),
-    "takes": sits(right=(9.8, -2.4, 18.6), lean=6.0, glass=1),
-    "lifts": sits(right=(7.8, -2.6, 22.0), lean=2.0, glass=1),
+    "takes": sits(right=(9.8, -5.1, 17.4), lean=6.0, glass=1),
+    "lifts": sits(right=(7.8, -3.6, 21.6), lean=2.0, glass=1),
     "drinks": sits(right=(6.4, -1.8, 24.2), lean=-2.0, glass=1),
     "cuts": sits(right=(9.8, -2.2, 18.2), left=(9.8, 2.2, 18.2), lean=9.0, fork=1),
     "cuts_more": sits(right=(8.9, -2.8, 18.4), left=(9.8, 2.2, 18.2), lean=9.0, fork=1),
     "eats": sits(right=(6.6, -1.6, 23.4), left=(9.6, 3.0, 18.0), lean=5.0, fork=1),
 }
+GUEST |= {f"{name}_fork": GUEST[name] | {"fork": 1} for name in ("rest", "looks")}
 TALKS = [("rest", 0.0), ("rest", 0.4), ("tells", 0.8), ("tells_more", 1.2), ("tells", 1.6), ("tells_more", 2.0), ("tells_more", 2.3),
          ("rest", 2.8), ("rest", 4.6), ("nods", 4.9), ("rest", 5.2), ("rest", 6.0), ("tells", 6.4), ("tells", 7.0), ("rest", 7.4), ("rest", 8.0)]  # fmt: skip
 LISTENS = [("rest", 0.0), ("rest", 1.4), ("nods", 1.7), ("rest", 2.0), ("nods", 2.3), ("rest", 2.6), ("rest", 3.0), ("tells", 3.4),
@@ -329,7 +332,7 @@ LISTENS = [("rest", 0.0), ("rest", 1.4), ("nods", 1.7), ("rest", 2.0), ("nods", 
 SIPS = [("rest", 0.0), ("rest", 1.0), ("looks", 1.4), ("looks", 2.6), ("rest", 3.0), ("takes", 3.5), ("takes", 3.7), ("lifts", 4.1),
         ("drinks", 4.4), ("drinks", 5.3), ("lifts", 5.6), ("takes", 6.0), ("takes", 6.2), ("rest", 6.7), ("rest", 8.0)]  # fmt: skip
 EATS = [("cuts", 0.0), ("cuts_more", 0.3), ("cuts", 0.6), ("cuts_more", 0.9), ("cuts", 1.2), ("cuts", 1.5), ("eats", 2.1), ("eats", 2.5),
-        ("cuts", 3.0), ("cuts", 3.4), ("rest", 3.8), ("looks", 4.2), ("looks", 5.4), ("rest", 5.8), ("cuts", 6.2), ("cuts_more", 6.6),
+        ("cuts", 3.0), ("cuts", 3.4), ("rest_fork", 3.8), ("looks_fork", 4.2), ("looks_fork", 5.4), ("rest_fork", 5.8), ("cuts", 6.2), ("cuts_more", 6.6),
         ("cuts", 7.0), ("cuts_more", 7.4), ("cuts", 7.8), ("cuts", 8.0)]  # fmt: skip
 
 
@@ -342,6 +345,13 @@ def held(how):
     if how.get("fork"):
         return [people.limb("fork", [(x + 0.6, y + 0.3, z + 0.4), (x + 2.6, y + 0.8, z - 0.6)], [0.4, 0.4], "9aa3a8", "fork", sides=8)]
     return []
+
+
+def sipper(how):
+    """The glass of who drinks: in the hand, else on the table where the hand took it from."""
+    if how.get("glass"):
+        return held(how)
+    return held({"glass": 1, "arms": GUEST["takes"]["arms"]})
 
 
 def tray(how):
@@ -373,7 +383,7 @@ def setting(at, along, guests, laid, things, cast, late=0.0):
     """A table with a chair at each end of the way `along`, and who sits there: (a look, what they do) or None. `late` is
     how many seconds into their round they are when it begins, so that no two tables move in step."""
     name = f"{at[0]:.0f} {at[1]:.0f}"
-    things.append((f"table {name}", table(at, laid, along)))
+    things.append((f"table {name}", table(at, laid, along, [not (one and one[1] is SIPS) for one in guests])))
     for end, guest in zip((-1.0, 1.0), guests, strict=True):
         a = math.radians(along)
         spot = (at[0] + end * SEAT_FAR * math.cos(a), at[1] + end * SEAT_FAR * math.sin(a))
@@ -383,7 +393,7 @@ def setting(at, along, guests, laid, things, cast, late=0.0):
         if guest:
             look, does = guest
             who, coat, legs, shoes = LOOKS[look]
-            cast.append((Person(f"guest {look}", who, coat, (*spot, 0.0), faces, legs=legs, shoes=shoes, holds=held), GUEST, does, late))
+            cast.append((Person(f"guest {look}", who, coat, (*spot, 0.0), faces, legs=legs, shoes=shoes, holds=sipper if does is SIPS else held), GUEST, does, late))
 
 
 def waiter(at, faces):
@@ -437,13 +447,13 @@ def tables_up(curb, half=39.0, deep=138.0):
 # ---------------------------------------------------------------- the pictures ---
 
 
-def with_seller(half, deep, x):
-    return stall(half, deep), [(seller(x), SELLER, SELLS, 0.0)]
+def with_seller(half, deep, *takes):
+    return stall(half, deep), [(seller(*takes), SELLER, SELLS, 0.0)]
 
 
 PLACES = {  # how each is built, its canvas, the ground point on it, and the ground it covers in units
-    "stall_across": (lambda: with_seller(62.0, 109.0, 6.0), (136, 128), (68, 122), (124.0, 109.0)),
-    "stall_up": (lambda: with_seller(39.0, 109.0, 6.0), (90, 128), (45, 122), (78.0, 109.0)),
+    "stall_across": (lambda: with_seller(62.0, 109.0, 6.0, "lettuce", 2.4), (136, 128), (68, 122), (124.0, 109.0)),
+    "stall_up": (lambda: with_seller(39.0, 109.0, 6.0, "tomato", 1.8), (90, 128), (45, 122), (78.0, 109.0)),
     "tables_upper": (lambda: tables_across(-1), (170, 118), (85, 112), (158.0, 109.0)),
     "tables_lower": (lambda: tables_across(1), (170, 118), (85, 112), (158.0, 109.0)),
     "tables_right": (lambda: tables_up(-1), (90, 132), (45, 126), (78.0, 138.0)),
@@ -519,7 +529,8 @@ def main():
 
 
 def steps(stage, name, cast, rest, canvas, anchor, notes, out):
-    """One picture of each step of everybody, the others at rest: the part of the canvas round that person."""
+    """One picture of each step of everybody, the others at rest: the part of the canvas round that person.
+    A picture that is there already is kept, so a run that was stopped goes on where it was."""
     for number, (one, poses, does, late) in enumerate(cast):
         x, y = anchor[0] + one.at[0], anchor[1] - one.at[1] * S
         box = (max(0, round(x) - 20), max(0, round(y) - 44), min(canvas[0], round(x) + 20), min(canvas[1], round(y) + 12))
@@ -529,8 +540,10 @@ def steps(stage, name, cast, rest, canvas, anchor, notes, out):
             key = json.dumps(how, sort_keys=True)
             if key not in seen:
                 seen[key] = len(seen)
-                stage.struck([(who, how if who is one else still) for who, still in rest])
-                scene.save(out / f"{name}_{number}_{seen[key]:02d}.png", stage.picture(box))
+                path = out / f"{name}_{number}_{seen[key]:02d}.png"
+                if not path.exists():
+                    stage.struck([(who, how if who is one else still) for who, still in rest])
+                    scene.save(path, stage.picture(box))
             order.append(seen[key])
         notes["people"][number] = {"who": one.name, "box": box, "order": order}
         print(name, one.name, len(seen), "pictures", flush=True)

@@ -110,6 +110,7 @@ class Stage:
     def __init__(self, things, canvas, anchor, scratch):
         self.body = Body()
         self.canvas, self.scratch, self.people = canvas, scratch, []
+        self.standing = {}
         self.things = []
         for group, model in things:
             for (color, flat, smooth), (points, faces) in model.parts.items():
@@ -129,11 +130,16 @@ class Stage:
 
     def struck(self, poses):
         """Puts the people into their poses: (person, how) pairs."""
-        for part, *_rest in self.people:
-            mesh = part.data
-            bpy.data.objects.remove(part)
-            bpy.data.meshes.remove(mesh)
-        self.people = [part for one, how in poses for part in self.body.person(one, how)]
+        asked = {one.name: repr(sorted(how.items())) for one, how in poses}
+        for name in [name for name, (how, _parts) in self.standing.items() if asked.get(name) != how]:
+            for part, *_rest in self.standing.pop(name)[1]:
+                mesh = part.data
+                bpy.data.objects.remove(part)
+                bpy.data.meshes.remove(mesh)
+        for one, how in poses:
+            if one.name not in self.standing:
+                self.standing[one.name] = (asked[one.name], self.body.person(one, how))
+        self.people = [part for one, _how in poses for part in self.standing[one.name][1]]
 
     def picture(self, box=None):
         """The scene as it stands, in the game's pixels; `box` (left, top, right, bottom) is the part looked at."""
