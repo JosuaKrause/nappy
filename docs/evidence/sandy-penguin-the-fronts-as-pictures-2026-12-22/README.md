@@ -85,6 +85,6 @@ rm tests/test_zz_assembled.gd*
 
 The family's row in `tools/render_models.py` names its scripts: `make.py` of `azure-lynx-all-the-fronts-2026-12-19` (the shops with
 96 rays to a point, the rest with 24, and `unlit.py` the same), `missing.py`, `unlit.py`, `gardens_shadow.py` and `places.py` of this folder, and `make_front.py` of
-`sandy-penguin-the-ground-2026-12-19` for her front. All but `places.py`, which renders nothing, and what is hers (`make_front.py`, and `unlit.py` for her doors) run on the graphics card; `--no-card` renders them on the processor. Rendered again, 161 of
+`sandy-penguin-the-ground-2026-12-19` for her gardens, and `her_door.py` of `her-lobby-behind-the-door-2026-12-23` for her door in all its states, lit and unlit. All but `places.py`, which renders nothing, and what is hers (`make_front.py` and `her_door.py`) run on the graphics card; `--no-card` renders them on the processor. Rendered again, 161 of
 the first 164 pictures are the same bytes and three shops differ in one pixel by 1 of 255, other shops from one run to the next: the card
 leaves that, and the tool counts it as noise and exits 0.

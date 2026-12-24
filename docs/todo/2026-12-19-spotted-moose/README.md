@@ -22,7 +22,7 @@ priority: now
 | 4 | 7a, 7b, 7c, 8, 9, 10 | nothing new |
 | 5 | 11 | **hydrants and mailboxes** |
 | 6 | 12, then 13, then 15; 14 beside 15 | newspaper boxes, bicycle stands, bins, the other lamps |
-| after the flip | 16 and 17, then 18; what is left of 19b (the gateposts) and of 19d (the playground's pieces); 20 any time after 11 | larger trees, the parks, the mail truck |
+| after the flip | 16 and 17, then 18; what is left of 19b (the gateposts); 20 any time after 11 | larger trees, the parks, the mail truck |
 
 Every step up to 15 is built before the flip (step G of the entry curly-marmot), on today's streets; all of it survives the flip, since every place is px from the road's edge and px from the side's end. Steps 7b and 8 sit beside steps of curly-marmot that write the same files (their items say which).
 
@@ -41,7 +41,6 @@ Every step up to 15 is built before the flip (step G of the entry curly-marmot),
 12. [marks-are-drawn-over-crowns.md](marks-are-drawn-over-crowns.md) (17).
 13. [street-trees-of-three-kinds-at-real-size.md](street-trees-of-three-kinds-at-real-size.md) (18).
 14. [park-lamps-gateposts-and-bins.md](park-lamps-gateposts-and-bins.md) (19b, the gateposts).
-15. [flower-beds-and-the-playground.md](flower-beds-and-the-playground.md) (19d, the playground's pieces).
 
 **Two steps are other entries' items, which wait on this one's:** step 14, the bin's state follows the day, is the item of the entry spotted-stork and waits for step 13 here; step 20, the mail truck stands at a mailbox, is the item of the entry plaid-stork and waits for step 11 here. Step G, the flip, is the entry curly-marmot's.
 

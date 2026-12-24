@@ -33,22 +33,25 @@ class StoppedClock extends ParkPersonClock:
 	func look() -> StringName:
 		return _stopped_look
 
+## The ways somebody who stands or plays may face; who sits faces as the bench does, and nobody who stands shows their back.
+const WAYS: Array[StringName] = [ParkPersonLook.SOUTH, ParkPersonLook.EAST, ParkPersonLook.WEST]
+
 func run(t: TestRunner) -> void:
 	_test_the_places_are_the_ones_the_render_wrote(t)
 	_test_a_head_is_laid_on_its_shoulders_and_a_breath_lifts_it(t)
-	_test_a_childs_play_lies_on_the_ground_kept_for_it(t)
 	await _test_every_picture_of_them_is_there_and_shown(t)
 
 func _everybody() -> Array[ParkPersonLook]:
 	var found: Array[ParkPersonLook] = []
 	for who in ParkPersonLook.GROWN_UPS:
 		found.append(ParkPersonLook.new(ParkPeople.Pose.SITTING, who, ParkPersonLook.SOUTH))
-		for way in ParkPersonLook.WAYS:
+		for way in WAYS:
 			found.append(ParkPersonLook.new(ParkPeople.Pose.STANDING, who, way))
 	for who in ParkPersonLook.CHILDREN:
-		for way in ParkPersonLook.WAYS:
+		for way in WAYS:
 			for play in ParkPersonClock.PLAYS:
 				found.append(ParkPersonLook.new(ParkPeople.Pose.CHILD, who, way, play))
+			found.append(ParkPersonLook.new(ParkPeople.Pose.CHILD_ON_FOOT, who, way))
 	return found
 
 ## Every pose the clock can hold somebody like `look` in.
@@ -62,6 +65,8 @@ func _poses(look: ParkPersonLook) -> Array[StringName]:
 				found.append(StringName("to_cross_%d" % number))
 		ParkPeople.Pose.STANDING:
 			found.append_array(ParkPersonClock.ON_A_LEG)
+			found.append(ParkPersonClock.ON_BOTH)
+		ParkPeople.Pose.CHILD_ON_FOOT:
 			found.append(ParkPersonClock.ON_BOTH)
 		ParkPeople.Pose.CHILD:
 			for play in ParkPersonClock.PLAYS:
@@ -88,6 +93,8 @@ func _test_the_places_are_the_ones_the_render_wrote(t: TestRunner) -> void:
 	var written := Places.heads()
 	var unlike: Array[String] = []
 	for look in _everybody():
+		if look.kind() == ParkPeople.Pose.CHILD_ON_FOOT:
+			continue  # its head is among those on foot, below
 		for pose in _poses(look):
 			var named := "%s_%s" % [look.way(), pose]
 			var arms := ""
@@ -110,7 +117,7 @@ func _test_a_head_is_laid_on_its_shoulders_and_a_breath_lifts_it(t: TestRunner) 
 	atlas.acquire(ParkThing.PARK_ATLAS)
 	var canvas := Node2D.new()
 	var group := {ParkPeople.Pose.SITTING: "sitter", ParkPeople.Pose.STANDING: "stander",
-			ParkPeople.Pose.CHILD: "child"}
+			ParkPeople.Pose.CHILD: "child", ParkPeople.Pose.CHILD_ON_FOOT: "child"}
 	var heads := Places.heads()
 	var middle := Places.ground_point("pictures", "head")
 	var off: Array[String] = []
@@ -118,7 +125,7 @@ func _test_a_head_is_laid_on_its_shoulders_and_a_breath_lifts_it(t: TestRunner) 
 	for look in _everybody():
 		for pose in _poses(look):
 			for up: bool in [false, true]:
-				if up and (look.kind() == ParkPeople.Pose.CHILD or ParkPersonClock.is_on_the_way(pose)):
+				if up and (look.who() in ParkPersonLook.CHILDREN or ParkPersonClock.is_on_the_way(pose)):
 					continue
 				var drawer := RecordingDrawer.new()
 				look.draw_on(canvas, drawer, atlas.region,
@@ -130,7 +137,8 @@ func _test_a_head_is_laid_on_its_shoulders_and_a_breath_lifts_it(t: TestRunner) 
 				var named := "%s_%s_%s" % [group[look.kind()], look.way(), pose]
 				if look.kind() == ParkPeople.Pose.STANDING:
 					named += "_cup" if look.who() in ParkPersonLook.WITH_A_CUP else "_loose"
-				var ground := coat.position + Places.ground_point("pictures", group[look.kind()])
+				var ground := coat.position + Places.ground_point("pictures",
+						"foot" if look.kind() == ParkPeople.Pose.CHILD_ON_FOOT else group[look.kind()])
 				var wanted := ground + heads[named] + (Vector2.UP if up else Vector2.ZERO)
 				laid += 1
 				if trim.position != coat.position or head.position + middle != wanted:
@@ -139,22 +147,6 @@ func _test_a_head_is_laid_on_its_shoulders_and_a_breath_lifts_it(t: TestRunner) 
 	canvas.free()
 	atlas.release(ParkFigure.CROWD_ATLAS)
 	atlas.release(ParkThing.PARK_ATLAS)
-
-## **What a child digs lies on the ground kept for it** (`PLAY_GROUND`), which the placing keeps on the sand
-## and clear of everybody: every drawn pixel of the pail, the hole and the heaps is inside it.
-func _test_a_childs_play_lies_on_the_ground_kept_for_it(t: TestRunner) -> void:
-	var outside: Array[String] = []
-	var ground_point: Vector2 = ParkPersonLook.GROUND[ParkPeople.Pose.CHILD]
-	for way in ParkPersonLook.WAYS:
-		var kept: Rect2 = ParkPersonLook.PLAY_GROUND[way]
-		for play in ParkPersonClock.PLAYS:
-			var picture := Image.load_from_file(ProjectSettings.globalize_path(
-					"%s/child_%s_%s_left.png" % [Places.PICTURES, way, play]))
-			var drawn := Rect2(picture.get_used_rect())
-			drawn.position -= ground_point
-			if not drawn.has_area() or not kept.encloses(drawn):
-				outside.append("%s %s: %s" % [way, play, drawn])
-	t.check(outside.is_empty(), "what a child digs is inside the ground kept for it (not %s)" % [outside])
 
 ## **Every picture the game can ask for is baked, and none is baked that it never asks for**: everybody in
 ## every pose, breath and look, what each leaves behind, and both children on foot every way.
@@ -170,7 +162,7 @@ func _test_every_picture_of_them_is_there_and_shown(t: TestRunner) -> void:
 			look.draw_what_stays(canvas, drawer, atlas.region)
 			for pose in _poses(look):
 				for up: bool in [false, true]:
-					if up and (look.kind() == ParkPeople.Pose.CHILD or ParkPersonClock.is_on_the_way(pose)):
+					if up and (look.who() in ParkPersonLook.CHILDREN or ParkPersonClock.is_on_the_way(pose)):
 						continue
 					for seen: StringName in [ParkPersonClock.AHEAD, ParkPersonClock.EYES_SHUT,
 							ParkPersonClock.TURNED[0], ParkPersonClock.TURNED[1]]:

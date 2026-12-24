@@ -523,7 +523,7 @@ static func doorway_material() -> ShaderMaterial:
 	return through
 
 ## **Puts her at `inside`, behind the wall `doorway` is in**, to walk out through it (`DoorStepOut`): until
-## her feet are past the wall's foot she is drawn over the house, but only where the doorway shows
+## she is drawn with her feet past the wall's foot she is drawn over the house, but only where the doorway shows
 ## her, out of the dark of the hall into the day's light. She is in the picture and not in the world yet:
 ## `step_back_in()` is the day's start.
 func come_from_behind(doorway: Rect2, inside: Vector2) -> void:
@@ -539,11 +539,14 @@ func come_from_behind(doorway: Rect2, inside: Vector2) -> void:
 	DrawLayer.draw_on(self, DrawLayer.Layer.WARNING)
 	_come_through_the_doorway()
 
-## Lights her as she comes to the doorway, and draws her like anybody in the street once she is through.
+## Lights her as she comes to the doorway, and draws her like anybody in the street once she is through. **Through
+## is both ends of the way she is drawn on past the wall's foot**, where she was as the last tick began as well as
+## where she is: the engine draws her between the two, and in the street a picture of her with her feet behind the
+## foot has the house sorted over it.
 func _come_through_the_doorway() -> void:
 	if not _doorway.has_area():
 		return
-	if global_position.y <= _doorway.end.y:
+	if minf(_drawn_from.y, global_position.y) <= _doorway.end.y:
 		self_modulate = INDOORS.lerp(Color.WHITE,
 				clampf(inverse_lerp(_doorway.position.y, _doorway.end.y, global_position.y), 0.0, 1.0))
 		return
@@ -1210,7 +1213,6 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	_facing = look.normalized()
 	_has_stepped = false
 	_shove = Vector2.ZERO
-	_come_through_the_doorway()
 	_detained_for = 0.0
 	_alert = Alert.NONE
 	_alert_left = 0.0
@@ -1223,6 +1225,9 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	# before it — `_reset_interpolation_if_shown()`'s own doc says why a reset made while still
 	# hidden is silently a no-op, which a day ending mid-checkpoint-hold would otherwise make this.
 	_reset_interpolation_if_shown()
+	# After that reset, which leaves her drawn here and nowhere else: put down past the wall of a doorway she
+	# was coming out of, she is through at once.
+	_come_through_the_doorway()
 	_camera_focused = false
 	_camera_easing_back = false
 	_shake = ViewShake.new()
