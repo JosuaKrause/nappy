@@ -318,7 +318,7 @@ func _test_a_recipes_placement_keeps_the_main_road_open_when_told_to(t: TestRunn
 					at, 1, nothing_down, corridor, ground, no_doors, calm, standing, locations,
 					[] as Array[String], false)
 			if escape == null or not escape.obstructs() \
-					or not map.main_road_covered_by(escape.body_at(), escape.blocking_radius()):
+					or not map.main_road_has_any_of(escape.shut_ground().tiles_within(map.grid())):
 				continue
 			found += 1
 			var ordinary := EventScheduler.recipe_placement(def, day, map,
@@ -1031,10 +1031,9 @@ func _a_walk_along_the_street(map: CityMap, segment: StreetNetwork.Segment,
 			RouteSidewalkRule.bodies_of(map, rows))
 
 ## The same walk over an arbitrary run of a street's ground — one sidewalk band of it, or the whole
-## street — from one end of `rect` to the other along `horizontal`, past the bodies `bodies` (`Vector3(x, y,
-## radius)` each) with her own beside them.
+## street — from one end of `rect` to the other along `horizontal`, past the bodies `bodies` with her own beside them.
 func _a_walk_along(map: CityMap, rect: Rect2i, horizontal: bool,
-		rows: Array[EventPlan], bodies: Array = []) -> bool:
+		rows: Array[EventPlan], bodies: Array[ShutGround] = []) -> bool:
 	var free := {}
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
@@ -1053,9 +1052,8 @@ func _a_walk_along(map: CityMap, rect: Rect2i, horizontal: bool,
 						plan.line_reach()):
 					taken = true
 					break
-			for body: Vector3 in bodies:
-				taken = taken or map.tile_to_world(tile).distance_to(Vector2(body.x, body.y)) \
-						<= body.z + Tuning.PLAYER_BODY_RADIUS
+			for body in bodies:
+				taken = taken or body.is_within(map.tile_to_world(tile), Tuning.PLAYER_BODY_RADIUS)
 			if not taken:
 				free[tile] = true
 	var last := (rect.end.x - 1) if horizontal else (rect.end.y - 1)
@@ -1115,7 +1113,7 @@ func _test_a_flock_is_scenery(t: TestRunner) -> void:
 
 ## What a row denies along a line (`EventDef.line_reach()`): a lethal row keeps its whole
 ## outer radius, since nothing about being quiet at the rim makes walking into it survivable, and
-## no row reaches less than its own body.
+## no row reaches less than its own body but a parked vehicle, whose rectangle the plan denies beside it.
 func _test_a_lethal_rows_line_reach_is_its_whole_field(t: TestRunner) -> void:
 	var lethal := 0
 	for def in CatalogueRows.every():
@@ -1127,7 +1125,7 @@ func _test_a_lethal_rows_line_reach_is_its_whole_field(t: TestRunner) -> void:
 				% [def.id(), def.line_reach()])
 	t.check(lethal > 0, "the catalogue has lethal rows to ask (%d)" % lethal)
 	for def in CatalogueRows.every():
-		t.check(def.line_reach() >= def.obstructs_within(),
+		t.check(def.line_reach() >= def.obstructs_within() or def.body().is_a_vehicle(),
 				"%s: no row reaches less than its own body" % def.id())
 
 ## Playtest 07, finding 7: *"there is also a car obstacle on the road that is basically a still
@@ -1306,12 +1304,12 @@ func _test_nothing_stands_on_the_doorstep_street(t: TestRunner) -> void:
 ## `plan` as `[position.x, position.y, obstructs_within()]`, appended to `bodies` — or not, for the
 ## same two exemptions the rule and its own probe make: a region door's body (`EventPlan.is_door()`)
 ## costs by design, and a `Role.SCENERY` row has no ground to keep clear of.
-func _add_a_physical_body(bodies: Array, plan: EventPlan) -> void:
+func _add_a_physical_body(bodies: Array[ShutGround], plan: EventPlan) -> void:
 	if not plan.is_placed() or plan.obstructs_within() <= 0.0:
 		return
 	if plan.row().is_scenery() or plan.is_door():
 		return
-	bodies.append(Vector3(plan.placed_at().x, plan.placed_at().y, plan.obstructs_within()))
+	bodies.append(plan.shut_ground())
 
 ## `docs/DECISIONS.md`, M100, "Events spawn inside a fully blocked street" and "Nothing on the home block":
 ## a catalogue placement is refused a candidate tile whose street segment is held today — a
@@ -1371,9 +1369,10 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 	for city: int in ASKED:
 		var map := CityGenerator.generate(city, Lattices.game())
 		var sites := _sites_of(map)
-		for at in _raid_vans_at_her_building(map):
+		var riot_van := Shipped.rows().by_id("night_raid")
+		for at in RaidVans.stand_on(map, riot_van):
 			t.check(not _reaches_a_lamp(map.fixtures().of_kind(Fixture.Kind.STREET_LAMP),
-					BodyStance.of(map, Shipped.rows().by_id("night_raid"), at, Vector2.RIGHT)),
+					BodyStance.of(map, riot_van, at, Vector2.RIGHT)),
 					"seed %d: the riot van across from her door at %s is clear of every lamp's foot" % [city, at])
 		for day: int in ASKED[city]:
 			var state := CityState.new()
@@ -1461,6 +1460,10 @@ func _test_nothing_the_catalogue_places_stands_on_held_ground(t: TestRunner) -> 
 				t.check(not trees.has(tile),
 						"seed %d day %d: '%s' stands in a street tree at %s"
 						% [map.city_seed(), day, plan.row_id(), tile])
+				t.check(not plan.is_a_parked_vehicle()
+						or not map.fixtures().has_a_pit_under(plan.shut_ground().box()),
+						"seed %d day %d: the parked '%s' at %s lies over no tree's pit"
+						% [map.city_seed(), day, plan.row_id(), tile])
 				checked_trees += 1
 				if not REACHES_A_LAMP.has(plan.row_id()):
 					t.check(not _touching_a_lamp(map, lamps, plan),
@@ -1524,17 +1527,6 @@ func _test_whatever_stands_in_a_used_park_is_in_sight_and_leaves_her_way(t: Test
 ## (`BodyStance.of_plan()`), whether or not it stops her. False for a row with nothing on the ground.
 func _touching_a_lamp(map: CityMap, lamps: Array[Fixture], plan: EventPlan) -> bool:
 	return plan.ground_shape() != null and _reaches_a_lamp(lamps, BodyStance.of_plan(map, plan))
-
-## Where the raid's two vans stand across from her door (`ResistanceHappenings`, the raid).
-func _raid_vans_at_her_building(map: CityMap) -> Array[Vector2]:
-	var door := map.world_to_tile(map.doorstep_world_position())
-	var street := map.lattice().across()
-	var far_side := door.y - street.offset_at(door.y) + street.road_end()
-	var found: Array[Vector2] = []
-	for side: int in [-1, 1]:
-		found.append(map.tile_to_world(
-				Vector2i(door.x + side * ResistanceHappenings.RAID_VAN_OFFSET_TILES, far_side)))
-	return found
 
 func _reaches_a_lamp(lamps: Array[Fixture], stance: BodyStance) -> bool:
 	for piece in stance.round_the_origin():
@@ -1608,7 +1600,7 @@ func _test_no_body_closes_a_walked_sidewalk(t: TestRunner) -> void:
 			var seals := SealPlanner.plan_day(Shipped.rows(), map,
 					DaySpec.for_day(day), tree, seal_rng, boundary, map.held_streets())
 
-			var bodies: Array = []
+			var bodies: Array[ShutGround] = []
 			var consumed: Array[String] = []
 			for plan in GameDawn.of(DaySpec.for_day(day), _rng(day), map) \
 					.masts(sites).spent(consumed).on(tree).plan().placements():

@@ -17,7 +17,7 @@ const STROLLER := preload("res://scenes/player/stroller.tscn")
 const HER_WIDTH := 28.0
 ## How far before a body she sets off, past what any of them reaches along its street, and how far past it she has to
 ## come.
-const RUN_UP := 130.0
+const RUN_UP := 150.0
 ## Her step, and how far apart the lines are that she is walked along.
 const STEP := 4.0
 const LINES_APART := 4.0
@@ -35,6 +35,8 @@ func run(t: TestRunner) -> void:
 	_test_the_crash_leaves_each_sidewalk_a_lane(t)
 	_test_a_person_who_leaves_a_strip_shuts_his_sidewalk_by_his_noise(t)
 	_test_the_dawn_reads_a_silent_body_where_it_stands(t)
+	_test_the_cones_beside_the_repair_van_are_on_the_road(t)
+	_test_the_truck_backed_into_a_house_reaches_the_curb(t)
 	_test_a_row_outside_its_bounds_is_refused(t)
 
 func _lattices() -> Array[StreetLattice]:
@@ -72,6 +74,22 @@ func _placed(map: CityMap, segment: StreetNetwork.Segment, row: EventDef, high: 
 	var plan := EventPlan.new(row, map.tile_to_world(tile))
 	PlanBuilder.park_along(map, plan)
 	return plan
+
+## `row` put once on one sidewalk of `segment`'s block, and once as every vehicle it may be, on the tile nearest the
+## middle of the block that makes it that one.
+func _one_of_each(map: CityMap, segment: StreetNetwork.Segment, row: EventDef, high: bool) -> Array[EventPlan]:
+	var middle := _placed(map, segment, row, high)
+	var found: Array[EventPlan] = [middle]
+	var seen: Array = [middle.row().body().vehicles()]
+	var along := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
+	var tile := map.world_to_tile(middle.placed_at())
+	for off: int in [1, -1, 2, -2, 3, -3]:
+		var plan := EventPlan.new(row, map.tile_to_world(tile + along * off))
+		PlanBuilder.park_along(map, plan)
+		if not plan.row().body().vehicles() in seen:
+			seen.append(plan.row().body().vehicles())
+			found.append(plan)
+	return found
 
 ## The low and the high edge of one sidewalk, in px from its street's low edge.
 func _edges(segment: StreetNetwork.Segment, high: bool) -> Vector2:
@@ -124,7 +142,7 @@ func _line_past(t: TestRunner, map: CityMap, segment: StreetNetwork.Segment, pla
 			var hit := her.move_and_collide(along * STEP)
 			if hit != null:
 				her.move_and_collide(hit.get_remainder().slide(hit.get_normal()))
-		if (her.global_position - middle).dot(along) > RUN_UP * 0.5:
+		if (her.global_position - middle).dot(along) > RUN_UP - 2.0 * Tuning.PLAYER_BODY_RADIUS:
 			past = line
 		line += LINES_APART
 	holder.free()
@@ -199,13 +217,21 @@ func _test_every_row_that_is_a_wall_by_its_body_shuts_its_sidewalk(t: TestRunner
 					or EventScheduler.role_for(row, row.own_first_day()) != GameEnums.BlockerRole.WALL:
 				continue
 			asked += 1
+			var stood: Dictionary[StringName, bool] = {}
 			for horizontal: bool in [false, true]:
 				var segment := SpanningStreets.street_of(lattice, horizontal)
 				# What backs into a wall is put against the east and west walls alone.
 				if horizontal and row.sidewalk_lane() == EventDef.Pavement.AGAINST_THE_BUILDING:
 					continue
 				for high: bool in [false, true]:
-					_check(t, map, segment, [_placed(map, segment, row, high)], high, true, row.id())
+					for plan in _one_of_each(map, segment, row, high):
+						var name := row.id()
+						for vehicle in plan.row().body().vehicles():
+							name += " as a " + vehicle
+							stood[vehicle] = true
+						_check(t, map, segment, [plan], high, true, name)
+			t.check(stood.size() == row.body().vehicles().size(), "%s was asked as each vehicle it may be (%s of %s)"
+					% [row.id(), stood.keys(), row.body().vehicles()])
 		t.check(asked >= 5, "the catalogue has walls of objects and vehicles to ask (%d)" % asked)
 
 ## **Both bodies of every soft seal**, as the day's pass stands them.
@@ -266,6 +292,13 @@ func _test_every_hard_seal_shuts_its_street_by_all_its_bodies_together(t: TestRu
 				for high: bool in [false, true]:
 					t.check(_the_dawn_reads_it_shut(map, segment, bodies, high),
 							"%s: the dawn reads %s open" % [name, _name(segment, high)])
+				var blocked := EventScheduler.blocked_by(map, bodies)
+				var line_of_it := map.world_to_tile(bodies[0].placed_at())
+				var open: Array[Vector2i] = []
+				for tile in map.rect_tiles(segment.tile_rect()):
+					if (tile.x == line_of_it.x if horizontal else tile.y == line_of_it.y) and not blocked.has(tile):
+						open.append(tile)
+				t.check(open.is_empty(), "%s: the day's flood goes through it at %s" % [name, open])
 
 ## **The three bodies of a region's wall and the two huts of its door**, one on the middle of each sidewalk.
 func _test_a_regions_wall_and_its_door_shut_both_sidewalks(t: TestRunner) -> void:
@@ -338,6 +371,48 @@ func _test_the_dawn_reads_a_silent_body_where_it_stands(t: TestRunner) -> void:
 	var box := _drafted(24.0, EventDef.Pavement.ANY, false, BodySpec.Lie.AS_IT_FACES)
 	for high: bool in [false, true]:
 		_check(t, map, segment, [_placed(map, segment, box, high)], high, true, "a silent box")
+
+## **The repair van's cones are solid to her on the road along its street side**, from the curb out, and the lane they
+## stand at the edge of stays the cars' (inbox #2572 in frosty-elk).
+func _test_the_cones_beside_the_repair_van_are_on_the_road(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var map := SpanningStreets.map_of(lattice)
+		for horizontal: bool in [false, true]:
+			var segment := SpanningStreets.street_of(lattice, horizontal)
+			for high: bool in [false, true]:
+				var name := "the cones beside %s" % _name(segment, high)
+				var pieces := BodyStance.of_plan(map, _placed(map, segment, _rows(lattice).by_id("repair_van"), high)).pieces()
+				t.check(pieces.size() == 2, "%s are a body of their own (%d)" % [name, pieces.size()])
+				if pieces.size() != 2:
+					continue
+				var cones := pieces[1]
+				var deep := (Vector2.DOWN if horizontal else Vector2.RIGHT) * cones.ground_shape().rect_half_extents().y
+				var onto_the_road := deep if not high else -deep
+				t.check(map.is_carriageway(map.world_to_tile(cones.center() + onto_the_road))
+						and not map.is_carriageway(map.world_to_tile(cones.center() - onto_the_road * 1.2)),
+						"%s begin at the curb and stand on the road" % name)
+				var lanes := ShutLanes.new(lattice)
+				cones.shut_lanes(lanes)
+				t.check(cones.tiles().is_empty() and lanes.up().is_empty() and lanes.across().is_empty(),
+						"%s leave their lane to the cars" % name)
+
+## **The truck backed into a house is solid from the houses to the curb**, its nose no further, and she is inside the
+## radius that ends the day before she touches its side.
+func _test_the_truck_backed_into_a_house_reaches_the_curb(t: TestRunner) -> void:
+	for lattice in _lattices():
+		var map := SpanningStreets.map_of(lattice)
+		var segment := SpanningStreets.street_of(lattice, false)
+		for high: bool in [false, true]:
+			var row := _rows(lattice).by_id("reversing_lorry")
+			var stance := BodyStance.of_plan(map, _placed(map, segment, row, high))
+			var piece := stance.pieces()[0]
+			var half := piece.ground_shape().rect_half_extents()
+			var edges := _edges(segment, high) \
+					+ Vector2.ONE * map.tile_rect_to_world(segment.tile_rect()).position.x
+			t.check(is_equal_approx(piece.center().x - half.x, edges.x) and is_equal_approx(piece.center().x + half.x, edges.y),
+					"the truck on %s is solid from house to curb (%.1f to %.1f, %s)"
+					% [_name(segment, high), piece.center().x - half.x, piece.center().x + half.x, edges])
+			t.check(half.y + Tuning.PLAYER_BODY_RADIUS < row.lethal_reach(), "and it ends the day before she touches its side")
 
 ## **A row that stands outside its bounds is refused on load** (`SidewalkStance.refusal_of()`, which `EventDef.validate()`
 ## asks): each a row the catalogue could be given by a change of one number or one word, with what is refused worked out by hand

@@ -59,8 +59,8 @@ func _test_the_rear_half_is_safe_and_the_front_half_is_not(t: TestRunner, crowd:
 	var forward := car.heading()
 	var side := Vector2(-forward.y, forward.x)
 	var at := car.global_position
-	var half := Tuning.CAR_STRIKE_HALF_LENGTH
-	var wide := Tuning.CAR_STRIKE_HALF_WIDTH
+	var half := TheCar.half_length(forward)
+	var wide := TheCar.half_width(forward)
 	var speed := car.speed()
 	t.check(CarStrike.hits(at, forward, speed, at + forward * (half - 2.0)),
 			"just inside its bumper is a strike")
@@ -85,7 +85,7 @@ func _test_the_rear_half_is_safe_and_the_front_half_is_not(t: TestRunner, crowd:
 func _test_a_car_pulling_away_from_a_stand_does_not_end_the_day(t: TestRunner) -> void:
 	var forward := Vector2.DOWN
 	var centre := Vector2(400.0, 400.0)
-	var behind := centre - forward * (Tuning.CAR_STRIKE_HALF_LENGTH - 4.0)
+	var behind := centre - forward * (TheCar.half_length(forward) - 4.0)
 	t.check(not CarStrike.hits(centre, forward, 0.0, behind),
 			"standing, it strikes nobody behind it")
 	var speed := Tuning.CAR_STRIKE_MIN_SPEED + 40.0
@@ -128,7 +128,7 @@ func _test_a_car_driving_away_from_her_does_not(t: TestRunner, crowd: Crowd, map
 		street: Vector2i, lane: int) -> void:
 	var car := _a_car(crowd, map, street, lane, Tuning.CAR_SPEED.x)
 	var ended: bool = await _the_day_ends_with_her_ahead(t, crowd, car,
-			-(Tuning.CAR_STRIKE_HALF_LENGTH - 4.0), 2.0)
+			-(TheCar.half_length(car.heading()) - 4.0), 2.0)
 	t.check(not ended, "a car driving away from her, who stands just behind it, never ends the day")
 
 func _test_a_fast_car_is_foreseen(t: TestRunner, crowd: Crowd, map: CityMap, street: Vector2i,
@@ -138,9 +138,9 @@ func _test_a_fast_car_is_foreseen(t: TestRunner, crowd: Crowd, map: CityMap, str
 	var top := Tuning.CAR_SPEED.y
 	var car := _a_car(crowd, map, street, lane, top)
 	var forward := car.heading()
-	var ahead := 100.0 + Tuning.CAR_STRIKE_HALF_LENGTH
+	var ahead := 100.0 + TheCar.half_length(forward)
 	t.check(car.mood().will_be_lethal(car.global_position + forward * ahead),
 			"a car at top speed is foreseen to strike her 126px ahead, between two samples")
-	var beyond := top * Tuning.EXPECTED_IMPACT_HORIZON + Tuning.CAR_STRIKE_HALF_LENGTH + 40.0
+	var beyond := top * Tuning.EXPECTED_IMPACT_HORIZON + TheCar.half_length(forward) + 40.0
 	t.check(not car.mood().will_be_lethal(car.global_position + forward * beyond),
 			"and not one beyond the horizon")

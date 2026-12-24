@@ -116,6 +116,11 @@ func take_parts(map: CityMap, field: CrowdField, traffic: TrafficIndex, pockets:
 	_rng = rng
 	_move = move
 
+## Told whenever its mover comes to run up the screen (`vertical`) or across it: a body is seen as long and as wide as
+## its street shows it.
+func run_along(_vertical: bool) -> void:
+	pass
+
 ## Half the length of the body along its line of travel (`nose`).
 func body_nose() -> float:
 	return nose

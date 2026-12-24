@@ -138,7 +138,7 @@ func _fill_up(crowd: Crowd, cars: Array[Array]) -> void:
 		var car: CrowdAgent = placed["actor"]
 		var turning := 1.0 if int(slot[3]) % 2 == 0 else -1.0
 		var turn := CarTurn.into_an_arm(Lattices.game(), vertical, goes, HERE, car.position.x if vertical else car.position.y, HERE,
-				CrowdLanes.road_lane(crossing, turning), turning, Vector2i(HERE, HERE))
+				CrowdLanes.road_lane(crossing, turning), turning, Vector2i(HERE, HERE), TheCar.footprint())
 		car.take_the_turn(turn, maxf(0.0, (turn.entry_point_along() - along) * goes))
 		slot[0] = car
 

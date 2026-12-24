@@ -71,13 +71,12 @@ func is_car() -> bool:
 ## `LaneStrategy`.
 var _strategy: LaneStrategy
 
-## This agent's own ground shape, set once in `setup()`: a point for a walker, a capsule along the
-## travel axis for a car (`CarStrategy._shadow_shape()`). Read for the room the agent takes beside
+## This agent's own ground shape, a point for a walker, and for a car the ground it stands on as its street
+## shows it (`CarStrategy.ground_shape()`). Read for the room the agent takes beside
 ## others and the tiles it stands on, and for the ovals that are its shadow under `--polygon-shadows`;
 ## the long shadow it casts otherwise is rendered from its model (`AgentLook.cast_on()`) and reads no
 ## shape. There is no body for either. It is the ground a car takes up, not what it hits:
-## `will_be_lethal()`'s strike box (the front half of the body, `Tuning.CAR_STRIKE_HALF_LENGTH` and
-## `CAR_STRIKE_HALF_WIDTH`) is the lethal rectangle, since lethal is not noise (M61).
+## `will_be_lethal()`'s strike box (the front half of that ground) is the lethal rectangle, since lethal is not noise (M61).
 var _shape: GroundShape
 
 ## This agent's own ground shape (`GroundShape`): the live one it took at its setup, not a copy,
@@ -435,17 +434,25 @@ class Lane:
 		_of._set_along(_of._along() + distance * _of._direction)
 
 	## It drives `travel` of its straight run-up before a turn's arc begins and answers how much of
-	## `travel` is left: along its lane, steering across toward the lane's centre line.
+	## `travel` is left: along its lane, steering across toward the lane's centre line and any detour off it.
 	func drive_the_run_up(travel: float, delta: float) -> float:
 		var straight := minf(travel, _of._turn_run_up)
 		drive_on(straight)
-		_of._set_cross(move_toward(_of._cross(), _of._lane_centre, STEER_SPEED * delta))
+		_of._set_cross(move_toward(_of._cross(), _of._lane_centre + _of._detour, STEER_SPEED * delta))
 		_of._turn_run_up -= straight
 		return travel - straight
+
+	## The straight run-up left before its arc is `by` px longer, or shorter for less than nothing.
+	func lengthen_the_run_up(by: float) -> void:
+		_of._turn_run_up += by
 
 	## It walks across its lane to `target`, kept within `band`.
 	func detour_to_within(target: float, band: Vector2) -> void:
 		_of._detour = clampf(target, band.x, band.y) - _of._lane_centre
+
+	## It keeps `by` px off its lane's centre line, less than nothing toward the low side of its street.
+	func keep_off_its_line(by: float) -> void:
+		_of._detour = by
 
 	## It walks straight again.
 	func end_the_detour() -> void:
@@ -619,14 +626,14 @@ func _install(rules: LaneStrategy) -> void:
 	_scans_from_its_lane = rules.scans_from_its_lane_centre()
 
 ## `_strategy.nose`, `_strategy.acts_within` and `_strategy.scans_from_its_lane`, kept here by
-## `_install()`.
+## `_install()`, the nose again whenever it turns to run the other way (`_face()`).
 var _nose := 0.0
 var _acts_within := 1
 var _scans_from_its_lane := false
 
 ## Takes its kind's ground shape (`shape()`), and the reach round its centre its move carries
-## for whoever gives way or is given way to (`MoveProposal.body_radius()`): once, at either
-## setup, a rolled morning's or a pinned actor's.
+## for whoever gives way or is given way to (`MoveProposal.body_radius()`): at either
+## setup, a rolled morning's or a pinned actor's, and whenever it turns to run the other way.
 func _take_the_shape() -> void:
 	_shape = _strategy.ground_shape()
 	_move.use_body_radius(_shape.reach())
@@ -864,7 +871,7 @@ func _out_of_view() -> bool:
 		return true
 	if _field.has_stretch():
 		return beyond_every_view(position)
-	return position.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT
+	return position.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT + _nose
 
 ## **On a stretch, the camera's own view, in both presentations, with a body's room round it.** A
 ## stretch's ends are often in the picture — the street runs into the void a few tiles from her — so
@@ -876,7 +883,7 @@ func _out_of_view() -> bool:
 ## hand — the played day's radius answers.
 func beyond_every_view(at: Vector2, room := ENTRY_PICTURE_ROOM) -> bool:
 	if _view == null or not is_inside_tree():
-		return at.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT
+		return at.distance_to(_field.looking_at()) > Tuning.OUT_OF_SIGHT + _nose
 	return _view.beyond_every_view(at, room, _field.looking_at())
 
 ## How far past a body's centre its picture may reach, for `beyond_every_view()`: two tiles,
@@ -1088,7 +1095,7 @@ func travelling_vertically() -> bool:
 # see it. **Look before committing.**
 
 ## The junction this agent's **body** is standing in, or `(-1, -1)`. Nose and tail, not the
-## centre: a car is 52px long against a box 240 or 288px across, so half a length of it is still in the way
+## centre: a car is 57 or 89px long against a box 240 or 288px across, so half a length of it is still in the way
 ## after its middle has left.
 ##
 ## The end nearer the lattice's origin is asked first and the other second, each written out
@@ -1288,6 +1295,10 @@ func _face(vertical: bool) -> void:
 	_vertical = vertical
 	_street_now = _lattice.streets(vertical)
 	_crossing_now = _lattice.cross_streets(vertical)
+	_strategy.run_along(vertical)
+	_nose = _strategy.body_nose()
+	if _shape != null:
+		_take_the_shape()
 	_crossed_to = -INF
 
 ## Takes the corridor its lane crosses at `along`, or the block between two, and the stretch of the lane it is.
@@ -1389,8 +1400,8 @@ func _turn_round() -> void:
 ##
 ## **A stride is a distance, and each kind already has one.** A walker's is
 ## `WalkerStrategy.STRIDE`, about 35px, and at `Tuning.PEDESTRIAN_SPEED` (46–74px/s) that is half a
-## second or so. A car has no gait and its stride is its own length, the same 52px the body is
-## measured over, which at `Tuning.CAR_SPEED` (130–185px/s) is about a third of a second.
+## second or so. A car has no gait and its stride is its own length as seen, 88.5px across the
+## screen and 57 up it (`VehicleFootprint`), which at `Tuning.CAR_SPEED` (130–185px/s) is a third to two thirds of a second.
 ##
 ## Stated in seconds rather than as a distance travelled, because the agent this exists for is
 ## usually **stopped** — nose to a seal, or braked behind one — and a hold measured in pixels covered
