@@ -11,7 +11,7 @@ after: 2026-12-13-tiny-badger
 - No graphic waits for that answer to go into the game, by the player's later word: "So for now put everything in without waiting for my feedback but keep adding everything to the review PR, too" (inbox #2785 in velvet-sparrow).
 - For every model, the game's picture or a photo says who or what it is, and the way a real body stands or a real thing is built decides its shape where the picture is flat or could not exist.
 
-**What it covers.** The models already asked for, each still an entry of its own: the father and both parents carrying the baby (golden-magpie). The soldiers and police on foot and the people who chase are in the game (the records teal-osprey-amber-ibis and quiet-puffin-crisp-hawk). The rest of the game's graphics is the player's older idea, "using blender to model everything and then rasterize from there" (inbox #2176 in bouncy-trout).
+**What it covers.** The models already asked for, each still an entry of its own: the father and both parents carrying the baby (golden-magpie). The soldiers and police on foot and the people who chase are in the game (the records teal-osprey-amber-ibis and quiet-puffin-crisp-hawk). The rest of the game's graphics is the player's older idea, "using blender mcp to model everything and then rasterize from there" (inbox #2176 in bouncy-trout).
 
 **Items.**
 1. [the-master-pull-request.md](the-master-pull-request.md).
