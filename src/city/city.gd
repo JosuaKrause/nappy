@@ -1564,15 +1564,53 @@ func _spawn_closure(closure: RoadClosure) -> void:
 		post.stand_as(ClosureMarker.Piece.POST, closure.kind(), true)
 		post.position = feet
 		_add_closure_node(post, true)
-	for mouth in closure.mouth_centres(_map):
-		_spawn_barrier(closure, mouth)
+	var mouths := closure.mouth_centres(_map)
+	for n in mouths.size():
+		_spawn_barrier(closure, mouths[n], n == 0)
 	# What lies in the road, then what stands up from it (the crane's tower), both on the street's
 	# middle, so the tower sorts with its base among everything standing on the ground.
 	var across := closure.barrier_runs_across()
+	if closure.kind() == RoadClosure.Kind.ROADWORKS:
+		_fill_the_street(StreetFilling.roadworks(across), _where_the_road_is_dug_up(closure, mouths))
 	if ClosureMarker.cause_picture(closure.kind(), across) != &"":
 		_stand_closure_piece(closure, ClosureMarker.Piece.CAUSE)
 	if ClosureMarker.tower_picture(closure.kind(), across) != &"":
 		_stand_closure_piece(closure, ClosureMarker.Piece.TOWER)
+
+## Lays `shown` across a closed street, the middle of the street at `middle`.
+func _fill_the_street(shown: StreetFilling.Picture, middle: Vector2) -> void:
+	_add_closure_node(StreetFillingSprite.new(shown, middle, _atlas, _scenery_drawer), true)
+
+## How far above the middle of the lower barrier the middle of a trench lies on a street running up.
+const _DUG_UP_FROM_THE_BARRIER := 70.0
+## How far to either side of the middle of a trench a door of the house above it is kept out of, on a street running across.
+const _DUG_UP_CLEAR_OF_A_DOOR := 60.0
+## How far the middle of a trench on a street running across stays from the barrier to its left and to its right: its sand and its
+## gravel lie to its right.
+const _DUG_UP_FROM_THE_LEFT := 90.0
+const _DUG_UP_FROM_THE_RIGHT := 170.0
+
+## **Where the road of a closed street is dug up**: the middle of the street there. On a street running up beside its lower barrier
+## and not half way between the two, where nobody before either sees it; on one running across as near the middle as leaves the
+## doors of the houses above alone.
+func _where_the_road_is_dug_up(closure: RoadClosure, mouths: Array[Vector2]) -> Vector2:
+	if closure.barrier_runs_across():
+		return mouths[1] - Vector2(0.0, _DUG_UP_FROM_THE_BARRIER)
+	var middle := closure.cause_centre(_map)
+	var wall := middle.y - closure.barrier_width() * 0.5
+	var doors: Array[float] = []
+	for building in _buildings:
+		if absf(building.global_position.y - wall) < 2.0:
+			doors.append(building.to_global(building.way_in_local_point(building.to_local(middle).x)).x)
+	var from := mouths[0].x + _DUG_UP_FROM_THE_LEFT
+	var to := mouths[1].x - _DUG_UP_FROM_THE_RIGHT
+	var step := 0.0
+	while step <= to - from:
+		for x: float in [middle.x - step, middle.x + step]:
+			if x >= from and x <= to and not doors.any(func(door: float) -> bool: return absf(door - x) < _DUG_UP_CLEAR_OF_A_DOOR):
+				return Vector2(x, middle.y)
+		step += 8.0
+	return Vector2(clampf(middle.x, from, maxf(from, to)), middle.y)
 
 ## Stands one `piece` of what closed the street on the street's middle.
 func _stand_closure_piece(closure: RoadClosure, piece: ClosureMarker.Piece) -> void:
@@ -1583,67 +1621,55 @@ func _stand_closure_piece(closure: RoadClosure, piece: ClosureMarker.Piece) -> v
 	marker.position = closure.cause_centre(_map)
 	_add_closure_node(marker, true)
 
-## A line of barrier panels across the mouth, with the sign on the middle one, and one static
-## body behind the whole line. The panels are the line's slices (`DrawLayer.add_slices()`), each
-## standing at its own feet, so a barrier running away from the camera y-sorts panel by panel
-## against the player; the collision is one box, because collision does not care what order things
-## are drawn in.
-##
-## **The line's width is the closure's own** (`barrier_width()`), a street's width for an ordinary
-## closure and one calm area's own edge for a `ParkClosure` — so a run longer or shorter than a
-## street's mouth still tiles panels edge to edge across its own real length rather than a fixed
-## one, with no overlap and no gap to overshoot a corner with. The panels run the barrier's own
-## footprint end to end (`_barrier_footprint()`, `DrawLayer.run_of()`), and a park's fence post to
-## post (`ParkClosure.rail_ends()`).
-func _spawn_barrier(closure: RoadClosure, at: Vector2) -> void:
-	var across := closure.barrier_runs_across()
-	var width := closure.barrier_width()
+## What stands across one end of a closed street or along one run of a shut park's edge, `at_a` the upper or left end of a street:
+## its picture, and one static body behind the whole line, which is what she and everybody else is stopped by.
+func _spawn_barrier(closure: RoadClosure, at: Vector2, at_a: bool) -> void:
 	var footprint := _barrier_footprint(closure)
-	var picture_width := width
-	var picture_at := at
-	var ends := DrawLayer.run_of(footprint, at)
 	if closure is ParkClosure:
-		var fence := closure as ParkClosure
-		# An open end's post is inset on its own ground. Rails end on that post, while
-		# the collision below continues to cover the entire entrance as planned.
-		var start_inset := 0.0 if fence.start_turns_a_corner() else ParkClosure.POST_HALF
-		var end_inset := 0.0 if fence.end_turns_a_corner() else ParkClosure.POST_HALF
-		picture_width -= start_inset + end_inset
-		picture_at += (Vector2.RIGHT if across else Vector2.DOWN) * (start_inset - end_inset) * 0.5
-		ends = fence.rail_ends()
-	var pitch := float(AtlasTable.baked().native_size(ClosureMarker.FENCE_ACROSS).x)
-	if closure is ParkClosure and not across:
-		pitch = 44.0
-	var panels := maxi(1, roundi(picture_width / pitch))
-	var span := picture_width / panels
+		_stand_the_fence(closure as ParkClosure, at)
+	else:
+		_fill_the_street(StreetFilling.barrier(closure.barrier_runs_across(), at_a), at)
+	var body := footprint.body()
+	body.position = at
+	_add_closure_node(body, false)
+
+## The panels of one run of a shut park's fence, with the sign on the middle one. The panels are the run's slices
+## (`DrawLayer.add_slices()`), each standing at its own feet, so a run going away from the camera y-sorts panel by panel against
+## her. They run post to post (`ParkClosure.rail_ends()`), edge to edge across the run's real length.
+func _stand_the_fence(fence: ParkClosure, at: Vector2) -> void:
+	var across := fence.barrier_runs_across()
+	# An open end's post is inset on its own ground. Rails end on that post, while
+	# the collision continues to cover the entire entrance as planned.
+	var start_inset := 0.0 if fence.start_turns_a_corner() else ParkClosure.POST_HALF
+	var end_inset := 0.0 if fence.end_turns_a_corner() else ParkClosure.POST_HALF
+	var width := fence.barrier_width() - start_inset - end_inset
+	var middle := at + (Vector2.RIGHT if across else Vector2.DOWN) * (start_inset - end_inset) * 0.5
+	var ends := fence.rail_ends()
+	var pitch := float(AtlasTable.baked().native_size(ClosureMarker.FENCE_ACROSS).x) if across else 44.0
+	var panels := maxi(1, roundi(width / pitch))
+	var span := width / panels
 	var sign_panel := panels / 2
-	if closure is ParkClosure and not across:
+	if not across:
 		# This is the nearest panel whose elevated rail can cross the sign. Draw the
 		# composite after that rail; later panels start at or below the sign's feet.
-		var sign_from_start := at.y - (picture_at.y - picture_width * 0.5)
+		var sign_from_start := at.y - (middle.y - width * 0.5)
 		sign_panel = mini(panels - 1,
 				ceili((sign_from_start + ParkFenceMarker.UPPER_RISE) / span) - 1)
 	var feet := DrawLayer.slice_feet(ends[0], ends[1], panels)
 	var slices: Array[Node2D] = []
 	for i in panels:
-		var panel := ParkFenceMarker.new() if closure is ParkClosure else ClosureMarker.new()
+		var panel := ParkFenceMarker.new()
 		panel.use_atlas(_atlas)
 		panel.draw_through(_scenery_drawer)
 		panel.stand_as(ClosureMarker.Piece.SIGN if i == sign_panel else ClosureMarker.Piece.FENCE,
-				closure.kind(), across)
-		panel.cover_slice(span, closure.end_on_rise())
-		if panel is ParkFenceMarker:
-			(panel as ParkFenceMarker).mount_rail(i < panels - 1,
-					-(closure as ParkClosure).outward().x * 4.0)
-			(panel as ParkFenceMarker).mount_sign(at - feet[i])
+				fence.kind(), across)
+		panel.cover_slice(span)
+		panel.mount_rail(i < panels - 1, -fence.outward().x * 4.0)
+		panel.mount_sign(at - feet[i])
 		slices.append(panel)
 	DrawLayer.add_slices(self, slices, feet)
 	for panel in slices:
 		_track_closure_node(panel)
-
-	var body := footprint.body()
-	body.position = at
-	_add_closure_node(body, false)
 
 ## **A closure's barrier line as a solid**: one box `barrier_width()` long and
 ## `Tuning.CLOSURE_BARRIER_DEPTH` deep, laid across the street or along the park's edge, its origin

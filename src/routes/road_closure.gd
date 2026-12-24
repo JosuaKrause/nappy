@@ -199,12 +199,6 @@ func barrier_runs_across() -> bool:
 func barrier_width() -> float:
 	return _segment.section().width_px()
 
-## How far up the screen an end-on line's panels are drawn above the ground they cover. None for a
-## street, whose line meets no other. The park's renderer positions its two rails separately
-## at their authored elevations rather than shifting this street panel.
-func end_on_rise() -> float:
-	return 0.0
-
 ## Where a post stands on its own, at the end of a line of barrier or at the corner two lines turn
 ## on (`ClosureMarker.Piece.POST`). None for a street: its line runs wall to wall across the mouth,
 ## so it has no end in the open to finish. `ParkClosure` answers the corners and ends of its runs.
