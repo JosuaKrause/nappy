@@ -126,9 +126,9 @@ def picket(on, u, v, high):
     on.box((u - 0.8, v - 0.8, 0.0), (u + 0.8, v + 0.8, high), OLIVE)
 
 
-def army(on, part, _lit=False):
+def army(on, part, _lit=False, bare=0.0):
     """The army's piece for `part` of the street: concrete with wire on it, a wall of sandbags in the middle of the road, and wire on the ground
-    before and behind."""
+    before and behind. Its first `bare` units have no wire on top."""
     across = on.turn != 0.0
     long = SPANS[part][1 if across else 0]
     seed = {"sidewalk": 3, "road": 5, "alley": 7}[part]
@@ -142,7 +142,7 @@ def army(on, part, _lit=False):
         block(on, -long / 2, -long / 2 + each, seed, word)
         block(on, long / 2 - each, long / 2, seed + 1, word)
         bags(on, -wall / 2, wall / 2, 0.0, 6, 11, rows=2, long=12.5, deep=9.5, high=5.2)
-        runs = ((-long / 2, -wall / 2 - 1.0), (wall / 2 + 1.0, long / 2))
+        runs = ((-long / 2 + bare, -wall / 2 - 1.0), (wall / 2 + 1.0, long / 2))
     else:
         block(on, -long / 2, 0.0, seed, "ARMY" if not across else None)
         block(on, 0.0, long / 2, seed + 1)
@@ -164,7 +164,10 @@ def piece(kind, part, across, lit=False):
         on = Frame(scene, (0.0, 0.0, 0.0), -math.pi / 2 if across else 0.0)
         make, sign = (police, police_sign) if kind == "police" else (army, army_sign)
         if part == "road_open":  # the one she can pass on the far sidewalk says nothing of a shut street
-            make(on, "road")
+            if kind == "army" and across:  # wire at its upper end would lie over the upper sidewalk, which may be the free one
+                army(on, "road", bare=24.0)
+            else:
+                make(on, "road")
             return
         if part == "road" and not across:
             sign(scene, (0.0, 15.0, 0.0) if kind == "police" else (0.0, 13.0, 0.0), 0.0)

@@ -326,7 +326,9 @@ static func hut_place(doorway: Vector2i) -> SidewalkFilling.Place:
 ## across, where the boom's cabinet stands before the upper one's front. Where `CheckpointLook` draws him and where his
 ## raised hand stands (`EventInstance.its_guards_feet()`).
 static func hut_guard_beside(doorway: Vector2i) -> Vector2:
-	return Vector2(HUT_GUARD_BESIDE, 0.0) if doorway.x == 0 else Vector2(0.0, HUT_GUARD_BESIDE)
+	return Vector2(HUT_GUARD_BESIDE, 0.0) if doorway.x == 0 else Vector2(0.0, HUT_GUARD_BEFORE)
 
-## How far from a checkpoint hut's own place its guard stands (`hut_guard_beside()`), in px.
+## How far from a checkpoint hut's own place its guard stands (`hut_guard_beside()`), in px: beside it, and before its front, near
+## enough to it that whoever walks past on the sidewalk of the crossing street walks in front of him.
 const HUT_GUARD_BESIDE := 22.0
+const HUT_GUARD_BEFORE := 15.0

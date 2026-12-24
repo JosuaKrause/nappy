@@ -1,7 +1,6 @@
-"""Puts the captures of `shots.gd` together into the pictures of this record: she before each thing as large as on the screen, each once three
-times as large, and what moves as a clip of 50 ms a picture.
+"""Puts captures of `in_the_game.gd` together: side by side into one picture, or one after the other into a clip of 50 ms a picture.
 
-    uv run python sheets.py --shots DIR --out DIR
+    uv run python sheets.py CAPTURE.png ... --out NAME.webp --box 340 100 940 560 [--says "left" "right"] [--clip] [--scale 3]
 """
 
 import argparse
@@ -10,64 +9,43 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[3]
-PAGE, INK = (38, 36, 42), (236, 232, 224)
-SAYS = {
-    "across-upper": "street across, she is on the upper sidewalk", "across-lower": "street across, she is on the lower sidewalk",
-    "up": "street up, she comes from below", "up-from-above": "street up, she comes from above",
-}  # fmt: skip
-WAYS = {"across": ("across-upper", "across-lower"), "up": ("up", "up-from-above")}
-NAMES = {"police": "police-roadblock", "army": "army-roadblock", "checkpoint": "checkpoint-booths-and-boom"}
-# What is shown close, three times as large: the capture and the part of it, in pixels of the screen.
-CLOSE = {
-    "police-roadblock-close-street-up": ("police-up", (150, 60, 730, 380)), "police-roadblock-close-street-across": ("police-across-upper", (600, 220, 1000, 640)),
-    "army-roadblock-close-street-up": ("army-up", (150, 20, 730, 380)), "army-roadblock-close-street-across": ("army-across-upper", (600, 220, 1000, 640)),
-    "checkpoint-close-street-up": ("checkpoint-up", (150, 0, 730, 380)), "checkpoint-close-street-across": ("checkpoint-across-upper", (600, 140, 1000, 640)),
-    "checkpoint-lower-booth-close-street-across": ("checkpoint-across-lower", (600, 180, 960, 480)),
-}  # fmt: skip
-CLIPS = {
-    "boom-rises-and-comes-down-street-up": ("boom-up", (150, 0, 730, 380)), "boom-rises-and-comes-down-street-across": ("boom-across-upper", (600, 100, 960, 660)),
-    "guard-steps-out-of-the-booth-and-runs-after-her": ("door-up", (150, 0, 730, 380)),
-}  # fmt: skip
+PAGE, INK, GAP, HEAD = (38, 36, 42), (236, 232, 224), 10, 26
 
 
-def font(size):
+def side_by_side(pictures, says):
+    wide = sum(picture.width + GAP for picture in pictures) - GAP
+    sheet = Image.new("RGB", (wide, max(picture.height for picture in pictures) + (HEAD if says else 0)), PAGE)
+    draw, x = ImageDraw.Draw(sheet), 0
     found = sorted((ROOT / "assets").rglob("*.ttf"))
-    return ImageFont.truetype(str(found[0]), size) if found else ImageFont.load_default(size)
-
-
-def side_by_side(pictures, path):
-    gap, head = 10, 26
-    wide, high = pictures[0][1].size
-    sheet = Image.new("RGB", (len(pictures) * (wide + gap) - gap, high + head), PAGE)
-    draw = ImageDraw.Draw(sheet)
-    for n, (says, picture) in enumerate(pictures):
-        draw.text((n * (wide + gap) + 6, 4), says, INK, font(15))
-        sheet.paste(picture, (n * (wide + gap), head))
-    sheet.save(path, quality=90, method=6)
+    font = ImageFont.truetype(str(found[0]), 15) if found else ImageFont.load_default(15)
+    for n, picture in enumerate(pictures):
+        if says:
+            draw.text((x + 6, 4), says[n], INK, font)
+        sheet.paste(picture, (x, HEAD if says else 0))
+        x += picture.width + GAP
+    return sheet
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--shots", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--box", type=int, nargs="+", required=True, help="the part of each capture: left, top, right, bottom; or four for each")
+    parser.add_argument("--says", nargs="*", default=[], help="a line over each picture")
+    parser.add_argument("--clip", action="store_true", help="a clip and no sheet")
+    parser.add_argument("--scale", type=int, default=1)
+    parser.add_argument("--quality", type=int, default=80)
+    parser.add_argument("captures", type=Path, nargs="+")
     options = parser.parse_args()
-
-    def shot(name):
-        return Image.open(options.shots / f"{name}.png").convert("RGB")
-
-    for thing, name in NAMES.items():
-        for way, places in WAYS.items():
-            side_by_side([(SAYS[place], shot(f"{thing}-{place}")) for place in places], options.out / f"{name}-street-{way}.webp")
-    side_by_side([("the police's: she can pass on this sidewalk", shot("police_open-up")), ("the army's: she can pass on this sidewalk", shot("army_open-up"))],
-                 options.out / "open-roadblocks-one-sidewalk-free.webp")  # fmt: skip
-    for name, (taken, box) in CLOSE.items():
-        near = shot(taken).crop(box)
-        near.resize((near.width * 3, near.height * 3), Image.Resampling.NEAREST).save(options.out / f"{name}.webp", quality=85, method=6)
-    for name, (taken, box) in CLIPS.items():
-        frames = [Image.open(path).convert("RGB").crop(box) for path in sorted(options.shots.glob(f"{taken}-[0-9][0-9][0-9].png"))]
-        for factor, suffix in ((1, ""), (3, "-close")):
-            shown = [f.resize((f.width * factor, f.height * factor), Image.Resampling.NEAREST) for f in frames]
-            shown[0].save(options.out / f"{name}{suffix}.webp", save_all=True, append_images=shown[1:], duration=50, loop=0, quality=60 if factor == 1 else 30, method=4)
+    boxes = [options.box[n : n + 4] for n in range(0, len(options.box), 4)]
+    shown = []
+    for n, path in enumerate(options.captures):
+        part = Image.open(path).convert("RGB").crop(boxes[n % len(boxes)])
+        shown.append(part.resize((part.width * options.scale, part.height * options.scale), Image.Resampling.NEAREST))
+    if options.clip:
+        shown[0].save(options.out, save_all=True, append_images=shown[1:], duration=50, loop=0, quality=options.quality, method=4)
+    else:
+        side_by_side(shown, options.says).save(options.out, quality=90, method=6)
+    print(options.out.name, shown[0].size, len(shown), f"{options.out.stat().st_size / 1000:.0f} KB")
 
 
 if __name__ == "__main__":

@@ -6,11 +6,13 @@ extends RefCounted
 ## power out, `FAR=1` puts her on the far side. `CLIP` takes a picture every 50 ms of one of these: `boom`, going up and down by itself; `car`, going
 ## up for a car that has stopped before it, the crowd on the street; `guard`, she walks up to a roadblock whose guard hunts and
 ## stands still; `door`, she walks under the raised boom and a guard comes out of a booth after her. `STAND=1` has the game put
-## each kind of roadblock down on the same plain street instead, running up and across, with nothing else of the day there.
+## each kind of roadblock down on the same plain street instead, running up and across, with nothing else of the day there; `CURB=far` puts the open one
+## on the lower or the right sidewalk.
 
 const Seat := preload("res://tests/seat.gd")
 const Boot := preload("res://tests/booted_main.gd")
-const TICKS_A_PICTURE := 3
+## 50 ms at `--fixed-fps 60`.
+const FRAMES_A_PICTURE := 3
 const KINDS: Array[String] = ["roadblock", "closing_roadblock", "checkpoint_gate"]
 
 var _her: Stroller
@@ -82,7 +84,8 @@ func _a_plain_road(map: CityMap, up: bool) -> Vector2:
 			var wall := Vector2i(tiles.size.x / 2 + 1, 0) if up else Vector2i(0, tiles.size.y / 2 + 1)
 			if map.tile_at(middle + wall) != GameEnums.TileType.BUILDING or map.tile_at(middle - wall) != GameEnums.TileType.BUILDING:
 				continue
-			var start := map.lattice().streets(up).road_start()
+			var streets := map.lattice().streets(up)
+			var start := streets.road_start() if OS.get_environment("CURB") != "far" else streets.road_end() - 1
 			return map.tile_to_world(Vector2i(tiles.position.x + start, middle.y) if up else Vector2i(middle.x, tiles.position.y + start))
 	return Vector2.INF
 
@@ -102,10 +105,11 @@ func _take(t: TestRunner, city: City, named: String, at: Vector2, up: bool, gate
 		beside *= 0.7
 	if clip == "car":
 		beside = Vector2(105.0, 85.0) if up else Vector2(-95.0, 85.0)
+	if clip == "guard":
+		beside *= 4.0  # out of his sight
 	_her.reset_at(at + beside, (Vector2.UP if up else Vector2.RIGHT) * side)
 	await _pass(t, 90)
-	for tree in city.props():
-		tree.visible = false
+	_hide_what_is_still_drawn(city)
 	if clip != "car":
 		RunCity.crowd(city).clear()
 		RunCity.crowd(city).set_gates([] as Array[GateState])  # the crowd lowers every boom no car waits at
@@ -114,8 +118,7 @@ func _take(t: TestRunner, city: City, named: String, at: Vector2, up: bool, gate
 		"boom":
 			for n in 32:
 				gate.set_boom_up(n >= 4 and n < 18)
-				await _pass(t, TICKS_A_PICTURE)
-				await _save(t, "%s-boom-%02d" % [named, n])
+				await _film(t, "%s-boom-%02d" % [named, n])
 		"car":
 			await _film_a_car(t, named, gate)
 		"guard", "door":
@@ -123,49 +126,79 @@ func _take(t: TestRunner, city: City, named: String, at: Vector2, up: bool, gate
 		_:
 			await _save(t, named)
 
-## The last second before the boom goes up for a car and the two after it.
+## The drawn street trees and litter, which are no part of this.
+func _hide_what_is_still_drawn(city: City) -> void:
+	for tree in city.props():
+		tree.visible = false
+	for litter: Node in city.find_children("*", "CityDecals", true, false):
+		(litter as CanvasItem).visible = false
+
+## From a second before the boom goes up for a car until a second after it has come down behind it.
 func _film_a_car(t: TestRunner, named: String, gate: GateState) -> void:
 	var kept: Array[Image] = []
 	var raised := -1
+	var down := 0
 	for n in 2400:
-		await _pass(t, TICKS_A_PICTURE)
 		_hide_the_bubbles(t)
-		await RenderingServer.frame_post_draw
+		for frame in FRAMES_A_PICTURE:
+			await RenderingServer.frame_post_draw
 		kept.append(t.get_viewport().get_texture().get_image())
 		if raised < 0 and kept.size() > 24:
 			kept.pop_front()
 		if gate.is_boom_up() and raised < 0 and n > 24:
 			raised = n
-		if raised >= 0 and n > raised + 56:
-			break
+		if raised >= 0 and (n > raised + 300 or not gate.is_boom_up()):
+			down += 1
+			if down > 20:
+				break
 	print("CAR %s raised at %d" % [named, raised])
 	for n in kept.size():
 		kept[n].save_png("%s/%s-car-%03d.png" % [_shots, named, n])
 
-## She walks with the keys held: at the row or under the boom, and back once he is after her.
+## She walks with the keys held: to 130 px before a row, whose guard sees her on the way, and back at a run once he is after her; or under the
+## boom and to a stand 80 px beyond it, and on at a run once the guard is out.
 func _film_a_walk(t: TestRunner, named: String, at: Vector2, up: bool, side: float, gate: GateState) -> void:
 	var out := (Vector2.DOWN if up else Vector2.LEFT) * side
-	var keys: Array[StringName] = [&"move_up", &"move_down"] if up else [&"move_right", &"move_left"]
-	if side < 0.0:
-		keys.reverse()
-	_her.reset_at(at + out * (150.0 if gate == null else 90.0), -out)
+	var there := (&"move_up" if side > 0.0 else &"move_down") if up else (&"move_right" if side > 0.0 else &"move_left")
+	var back := (&"move_down" if side > 0.0 else &"move_up") if up else (&"move_left" if side > 0.0 else &"move_right")
+	_her.reset_at(at + out * (250.0 if gate == null else 70.0), -out)
 	_her.set_physics_process(true)
 	if gate != null:
 		gate.set_boom_up(true)
-	Input.action_press(keys[0])
-	var turned := false
-	var n := 0
-	while n < 150:
-		await _pass(t, TICKS_A_PICTURE)
-		await _save(t, "%s-%s-%03d" % [named, OS.get_environment("CLIP"), n])
-		n += 1
-		var beyond := (_her.global_position - at).dot(out)
-		if not turned and (beyond < (74.0 if gate == null else -70.0)):
-			turned = true
-			Input.action_release(keys[0])
-			print("WALK %s stands at %.0f in picture %d" % [named, beyond, n])
-	Input.action_release(keys[0])
+	Input.action_press(there)
+	var stands := false
+	var ran_for := -1
+	for n in 240:
+		await _film(t, "%s-%s-%03d" % [named, OS.get_environment("CLIP"), n])
+		if not stands and (_her.global_position - at).dot(out) < (130.0 if gate == null else -80.0):
+			stands = true
+			Input.action_release(there)
+			print("WALK %s stands in picture %d" % [named, n])
+		if ran_for < 0 and stands and _somebody_is_after_her():
+			ran_for = 0
+			Input.action_press(back if gate == null else there)
+			Input.action_press(&"run")
+			print("WALK %s is come after in picture %d" % [named, n])
+		if ran_for >= 0:
+			ran_for += 1
+			if ran_for > 45:
+				break
+	for key: StringName in [there, back, &"run"]:
+		Input.action_release(key)
 	_her.set_physics_process(false)
+
+func _somebody_is_after_her() -> bool:
+	for one: EventInstance in _events.instances():
+		if one.is_chasing() and not one.is_telegraphing() and not one.is_waiting():
+			return true
+	return false
+
+## The next picture of a clip, 50 ms after the one before.
+func _film(t: TestRunner, named: String) -> void:
+	_hide_the_bubbles(t)
+	for frame in FRAMES_A_PICTURE:
+		await RenderingServer.frame_post_draw
+	t.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_shots, named])
 
 func _hide_the_bubbles(t: TestRunner) -> void:
 	for bubble: Node in t.get_tree().root.find_children("*", "ThoughtBubble", true, false):

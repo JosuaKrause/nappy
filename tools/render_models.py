@@ -157,9 +157,7 @@ def _parent(name: str, holds: str) -> Family:
     return Family(name, holds, PARENTS_STEPS, (Take(f"parents/{name}/*.png", name),), (f"{name}/*.png",))
 
 
-def _figure(
-    name: str, holds: str, folder: str, also: tuple[Step, ...] = (), takes: tuple[Take, ...] = ()
-) -> Family:
+def _figure(name: str, holds: str, folder: str, also: tuple[Step, ...] = (), takes: tuple[Take, ...] = ()) -> Family:
     """The policeman, the guard and the robber: his own script renders pictures and shadows in the game's layout, his
     walks in 8 pictures, and the later record's puts the game's walks, of 32 with 16 shadows, over those. `also` and
     `takes` are what a further record adds to him."""

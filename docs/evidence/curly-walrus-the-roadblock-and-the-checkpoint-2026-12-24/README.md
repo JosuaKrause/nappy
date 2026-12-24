@@ -1,20 +1,24 @@
 # The roadblocks, and the checkpoint's booths and boom, modelled
 
 For the queue entry curly-walrus, step 10. The player: "in the end nothing in the game should be flat -- everything should have a blender
-model for it" (inbox #2736 in amber-marten). Nothing in the game changes here.
+model for it" (inbox #2736 in amber-marten). They are in the game (`BarrierKit`).
 
 **Claim.** One kit of what the police and the army put across a street, at 25 pixels a meter, the scale of the people and the vehicles. Each
 thing stands on the ground the game's own body covers, so nothing it blocks has to change.
-**Limits.** The streets, the houses, she and the light are the running game's; the new pictures are laid into it by `shots.gd` and nothing
-collides with them. Day 1, daylight, seed 4242. The drawn street trees, the crowd and the day's other events are taken off for the captures.
-The men are the game's policeman and guard.
+**Limits.** The pictures named `in-the-game-*` are the running game's, on its own streets: `in_the_game.gd` takes the drawn street trees,
+the sacks and the litter off, and the crowd but for the cars at the boom. Those the table names as laid in show the models before they were in
+the game, and with each roadblock's signs where they stood then.
 
 ## The roadblocks
 
 - **The police's**: barriers of blue and white plastic filled with water, hooked into each other, POLICE on the blue ones and a blue lamp on
-  the white ones; behind them the sign POLICE, ROAD CLOSED, true of the open one too, where the far sidewalk is free.
+  the white ones; the one that closes its street has the sign POLICE, ROAD CLOSED.
 - **The army's**: blocks of concrete with ARMY on them, a coil of barbed wire on top and one on the ground on either side, a wall of sandbags in
-  the middle of the road as a soldier's cover, and the sign ARMY, KEEP OUT.
+  the middle of the road as a soldier's cover; the one that closes its street has the sign ARMY, KEEP OUT.
+- **The open one has no sign**, since she may pass on the far sidewalk, and on a street running across the army's has no wire on top at its upper
+  end, where it would lie over that sidewalk.
+- **The sign** stands behind the row on a street running up. On one running across one stands on either side, each turned to whoever comes from
+  beyond the row, who reads it behind the barrier.
 - **Out of pieces**: a sidewalk's, a road's and an alley mouth's. The one that closes its street is sidewalk, road, sidewalk; the open one is a
   sidewalk and the road; a wall between two districts is the same three pieces, with no seam left at its sidewalks' edges. On the lower sidewalk
   the piece is as long as on the upper one and goes on under the roof.
@@ -22,8 +26,7 @@ The men are the game's policeman and guard.
   both of them standing from the moment they are placed ("Nothing here appears and nothing disappears"). So there are no pictures of one being
   set up. Pieces put down one after the other would show it.
 
-Which is which is open: today both kinds have the same guard, in olive. A proposal is the police's until day 12 and the army's from day 13,
-the morning the army arrives (`docs/NARRATIVE.md`); the policeman would then stand at the police's.
+The police's stand until day 12 and the army's from day 13, the morning the army arrives (`docs/NARRATIVE.md`).
 
 ## The booths
 
@@ -36,6 +39,7 @@ and a grating of boards the guard stands on, off the wet stones. Striped rails f
 - **On one running across** the upper one shows its front too. The lower one is seen from behind, its foot under the roof; its door is on the
   road's side, out of sight, and whoever steps out of it walks out from behind it.
 - **The door** has two pictures, shut and open.
+- **With no power** the lamp over the door, the window and the boom's lamps are out: `NAME_dark.png`, over the shadow of the lit one.
 
 ## The boom
 
@@ -66,24 +70,9 @@ In pixels, from the ground point, across the street by along it.
 
 The roadblock's signs stand behind the row on a street running up, 17 pixels at most, and up to 40 pixels from its middle on one running across.
 
-`pictures/` has 33 pictures and 30 shadows (a booth's two pictures share one): 256 KB and 78 KB as files, 297,000 and 261,000 pixels of a page.
-`things.json` says for each its size, its ground point on the picture and on the shadow, the ground it covers and its height.
-
-## What the game would have to change
-
-- `EventPictures`: `ROADBLOCK_*`, `CLOSING_ROADBLOCK_*`, `HUT_*`, `BOOM_GATE_*` and their anchors, and `BOOM_DRAWN_OVER_ROAD`, whose stretch along
-  the arm goes: each road has its own picture.
-- `SpreadLook._spread_pictures()` repeats one segment of 22 pixels; the pieces are laid whole and cut into slices instead, as a wide scene is.
-- `EventFootprints.guard_post_offset()` measures the barrier off its picture. The captures have the guards 46 below and 34 above the middle of a
-  row on a street running up, as today, and 46 to either side on one running across, today 23, which is inside the army's wire.
-- `CheckpointLook`: the hut's four pictures become the four here by the side of the street, with the open door while a guard steps out
-  (`CheckpointController` sets him on her from the hut's wall), and the boom's step from the time since `GateState` changed. The guard's place
-  beside the hut (22 pixels, `HUT_GUARD_BESIDE`) stays.
-- The raised arm's oval shadow (`_raised_arm_shape()`) goes: each step has its long shadow.
-- The badges at the screen's edge (`checkpoint_block`, `closing_roadblock_block`) are signs on the screen and stay drawn; they show red stripes,
-  which neither roadblock has here.
-- A booth is 92 to 97 pixels high above its ground point, today's 52. Whoever comes down to one from above is partly behind it where the guard
-  takes her in, 80 pixels from its middle.
+`pictures/` has 56 pictures and 34 shadows. A booth with its door open and a thing with its lamps out have the shadow of the plain one.
+`things.json` says for each its size, its ground point on the picture and on the shadow, the ground it covers and its height. In the game they are
+a page of 929 by 1090, 4.0 MB in memory, held for the whole run; with the policeman's jog the pages grow by 4.7 MB together.
 
 ## The pictures
 
