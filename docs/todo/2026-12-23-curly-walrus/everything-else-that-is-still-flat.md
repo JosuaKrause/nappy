@@ -10,3 +10,5 @@
 - The grounds: the same plan's step M2. The power station: its steps M4 and R2.
 
 Those are built there. **In no other entry** are the animals and what else the list marks as in no plan and no earlier step takes. This is several pull requests.
+
+**Long shadows at the city's edge.** The tunnel's front, the fence, the quay's rail and its lanterns are models and cast no long shadow onto the ground, where the street's lamps and traffic lights beside them do. The bridge's shadow on the water and the mountainside's own are there.

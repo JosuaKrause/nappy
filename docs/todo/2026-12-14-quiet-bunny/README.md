@@ -15,7 +15,7 @@ priority: next
 **What is held here.** The delivery truck's spray. The repair van, with its sewer, cable and power crews, is in the game (the records golden-pelican-curly-tapir and quiet-bunny-quiet-penguin), so nothing of it is left in the queue here. The delivery truck is modelled, clean and with its rear open, and has the player's yes beside the plain van (the record brisk-toad-calm-puffin, inbox #2277 in sandy-heron); its graffiti is the signs of the entry pebbly-squirrel, and the item holds how the game picks between clean and sprayed.
 
 **Items.**
-1. [the-delivery-truck-turns-sprayed-as-tasks-are-done.md](the-delivery-truck-turns-sprayed-as-tasks-are-done.md), after the entry busy-marten has put the truck into the game and the player has said yes to the signs of the entry pebbly-squirrel; [plan.md](plan.md), what is left of the signed plan for the graffiti, builds it.
+1. [the-delivery-truck-turns-sprayed-as-tasks-are-done.md](the-delivery-truck-turns-sprayed-as-tasks-are-done.md), after the entry busy-marten has put the truck into the game and the entry pebbly-squirrel has put its signs in (no further yes is waited for, inbox #2785 in velvet-sparrow); [plan.md](plan.md), what is left of the signed plan for the graffiti, builds it.
 
 **The rule for models.** What is modelled here is modelled with its real shape and depth and toned down only after a picture shows noise, as the skill **illustrated-png**, "Rendered from a model", says (inbox #2277 in sandy-heron).
 

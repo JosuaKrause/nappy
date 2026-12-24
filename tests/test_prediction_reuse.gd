@@ -925,6 +925,7 @@ func _test_halo_and_removal(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
 	atlas.acquire(SidewalkFilling.PAGE)
+	atlas.acquire(SidewalkPeople.PAGE)
 	var managers: Array[EventManager] = []
 	var halos: Array[ExcitementHalo] = []
 	var sources: Array[EventInstance] = []
@@ -994,5 +995,6 @@ func _test_halo_and_removal(t: TestRunner) -> void:
 		manager.free()
 	player.free()
 	baby.free()
+	atlas.release(SidewalkPeople.PAGE)
 	atlas.release(SidewalkFilling.PAGE)
 	atlas.release(&"events")

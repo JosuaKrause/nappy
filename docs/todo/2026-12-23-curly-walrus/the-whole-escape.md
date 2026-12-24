@@ -2,7 +2,7 @@
 
 **Step 11 of the order, a step of its own at the player's word**: "I think you forgot the whole escape in your list of things to model" (inbox #2736 in amber-marten).
 
-**Modelled, and none of it in the escape yet:** the hallways and the stairwell (pull request #2778), the basement (pull request #2780), the lobby (below, seen through her street door), and of the street outside the craters, the barricade and the collapsed house (pull request #2781). The tunnel and the bridge are being modelled (branch `art-curly-walrus-the-tunnel-and-the-bridge`, no pull request). The gunmen of day 13 and the fire are not modelled. **The rooms go into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
+**Modelled, and none of it in the escape yet:** the hallways and the stairwell (pull request #2778), the basement (pull request #2780), the lobby (below, seen through her street door), and of the street outside the craters, the barricade and the collapsed house (pull request #2781). The gunmen of day 13 and the fire are not modelled. **The rooms go into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
 
 **What the player gets:** everything the escape shows is modelled.
 
@@ -10,7 +10,8 @@
 - **Hallways and lobby:** walls, the windows and their flash, floor, wall lamps, chandelier, dead elevator, apartment doors and doorways, the entrance door with its barricade, the fallen ceiling.
 - **Stairwell:** stairs, landings, doors, the shaft's wall, and the fire.
 - **Basement:** brick walls, floor, debris, puddles, the rat, the grate and its steam, the mouse, the emergency exit.
-- **Outside:** the craters, the barricades, the collapsed houses, and the gunmen of day 13. The tunnel and the bridge are in the game.
+- **Outside:** the craters, the barricades, the collapsed houses, and the gunmen of day 13.
+- **A way out that falls in when the time runs out.** The player, of the escape's clock, direct quote as the record `docs/decisions/2026-09-09-M102-the-finales-brief-and-the-collisions-the-player-answered.md` holds it: "the timer for the sequence is the same length and running out loses (the bridge/tunnel collapses or something like that)". Today the section begins again behind a loss screen and nothing falls in. The tunnel and the bridge are models, so a collapse of either can be drawn from them.
 
 **Their words on the rooms**, direct quote: "the hallway, stairs, lobby, and basement use models", and asked what that meant, "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). **Read as** (the assistant's reading): they are modelled as real rooms and stairs. The earlier instructions on single pixels of the drawings, the stairs' above all, no longer bind how they look. What the rooms do in play (where the doors, stairs, windows and lamps are, the ways through, the two hallways of the entry azure-bison) is not touched by these words and stays.
 

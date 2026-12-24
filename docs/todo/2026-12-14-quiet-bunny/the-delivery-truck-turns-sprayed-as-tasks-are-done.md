@@ -1,6 +1,6 @@
 # The delivery truck turns from clean to sprayed as the resistance's tasks are done
 
-The truck is modelled clean, with its rear open, and has the player's yes beside the plain van (the record brisk-toad-calm-puffin, inbox #2277 in sandy-heron); both bodies go into the game, each in its own places, by the entry busy-marten, and this item follows it. The signs the truck wears and their colors are the entry pebbly-squirrel's, and this item waits on the player's yes to them too.
+The truck is modelled clean, with its rear open, and has the player's yes beside the plain van (the record brisk-toad-calm-puffin, inbox #2277 in sandy-heron); both bodies go into the game, each in its own places, by the entry busy-marten, and this item follows it. The signs the truck wears and their colors are the entry pebbly-squirrel's, and this item follows that entry too; it waits for no yes (inbox #2785 in velvet-sparrow).
 
 **What the player gets:** the delivery truck (the row `delivery_van`) is clean at the start and shows the sprayed version later. The player said "we could create a version that is clean and one with grafiti that shows up later" (inbox #2258 in fluffy-finch).
 
