@@ -117,12 +117,11 @@ func turned_out_by(t: TestRunner, map: CityMap, from: Vector2, way: Vector2, ope
 	free_crowd(crowd)
 	return stands
 
-## Whether every part of a car's body is over a road or a crosswalk.
+## Whether every part of a car's body, the ground it stands on (`VehicleFootprint`), is over a road or a crosswalk.
 static func body_is_on_the_road(map: CityMap, car: CrowdAgent) -> bool:
-	var nose := car.heading()
-	var side := Vector2(-nose.y, nose.x)
-	for along: float in [-26.0, -13.0, 0.0, 13.0, 26.0]:
-		for across: float in [-14.0, 0.0, 14.0]:
-			if not Tile.is_road(map.tile_at(map.world_to_tile(car.position + nose * along + side * across))):
+	for along: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+		for across: float in [-1.0, 0.0, 1.0]:
+			var place := car.position + TheCar.footprint().place_in_it(car.heading(), Vector2(along, across))
+			if not Tile.is_road(map.tile_at(map.world_to_tile(place))):
 				return false
 	return true

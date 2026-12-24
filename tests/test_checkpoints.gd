@@ -1745,7 +1745,7 @@ func _test_a_car_stops_at_a_closed_gate_and_passes_once_it_opens(t: TestRunner) 
 		RunCity.crowd(city).step(STEP)
 		elapsed += STEP
 		var ahead := (gate.ground_point() - car.global_position).dot(car.heading())
-		if ahead > 0.0 and ahead < Tuning.CAR_STOP_LINE_SETBACK + 20.0:
+		if ahead > 0.0 and ahead < TheCar.footprint().stop_line_setback(car.travelling_vertically()) + 20.0:
 			if car.speed() < Tuning.CAR_STOPPED_SPEED:
 				ever_stopped = true
 				stopped_seconds += STEP
@@ -1776,8 +1776,7 @@ func _test_a_car_stops_at_a_closed_gate_and_passes_once_it_opens(t: TestRunner) 
 ## **A gate whose boom stays up for the traffic (the main road's) never holds a car**: the same car
 ## and the same rig as the closed-gate case above, with a gate that does not hold cars
 ## (`GateState.holds_cars()` false, raised from the start) standing 150px ahead of it. The crowd is
-## handed the gate as `main` hands it the day's, and the car drives through at speed: it never
-## comes to a stop at the gate's line, and the boom is up the whole way and never lowers. A gate
+## handed the gate as `main` hands it the day's, and the car drives through, never held for the gate, and the boom is up the whole way and never lowers. A gate
 ## that does hold cars is the case above, so the two cannot both pass unless the crowd asks the gate.
 ##
 ## **Why a real `City`: this is the crowd's own gate handling** (`Crowd.set_gates()` and
@@ -1810,7 +1809,7 @@ func _test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t: TestRunner) -> v
 	var gates: Array[GateState] = [gate]
 	RunCity.crowd(city).set_gates(gates)
 
-	var slowest := INF
+	var ever_held := false
 	var ever_lowered := false
 	var passed := false
 	var elapsed := 0.0
@@ -1818,13 +1817,12 @@ func _test_a_car_is_never_held_at_a_gate_whose_boom_stays_up(t: TestRunner) -> v
 		RunCity.crowd(city).step(STEP)
 		elapsed += STEP
 		var ahead := (gate.ground_point() - car.global_position).dot(car.heading())
-		if ahead > -20.0 and ahead < Tuning.CAR_STOP_LINE_SETBACK + 20.0:
-			slowest = minf(slowest, car.speed())
+		ever_held = ever_held or car.lane().gate_hold() < INF
 		ever_lowered = ever_lowered or not gate.is_boom_up()
 		passed = ahead <= -20.0
 	t.check(passed, "the car drives past the gate (%.1fs)" % elapsed)
-	t.check(slowest >= Tuning.CAR_STOPPED_SPEED,
-			"and never comes to a stop on the way (slowest %.1f px/s)" % slowest)
+	# A light or the traffic ahead may stop it near the gate all the same.
+	t.check(not ever_held, "and is never held for it on the way")
 	t.check(not ever_lowered, "and the boom stays up the whole way")
 
 	city.free()

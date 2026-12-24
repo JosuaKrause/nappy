@@ -93,7 +93,7 @@ func _test_the_contribution_matches_the_unfiltered_kernel(t: TestRunner, crowd: 
 			along, 1.0)
 	# A quarter turn into the far-side arm (`CarTurn.into_an_arm()`), a little way round.
 	var arc := CarTurn.into_an_arm(Lattices.game(), false, 1.0, 0, CrowdLanes.lane_centre(Lattices.across(), 0, CrowdLanes.road_lane(Lattices.across(),
-			1.0)), 0, Lattices.up().road_lanes()[1], 1.0, Vector2i.ZERO)
+			1.0)), 0, Lattices.up().road_lanes()[1], 1.0, Vector2i.ZERO, TheCar.footprint())
 	arc.travel_on(23.0)
 	turner.take_the_turn(arc, 0.0)
 	turner.position = Vector2(700.0, -320.0)

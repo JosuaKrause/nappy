@@ -53,7 +53,7 @@ func _she_gets_there_in(way: float, facing: Vector2, going: Vector2, heading: Ve
 	return INF
 
 func _test_her_stroller_turned_away_gives_the_car_longer(t: TestRunner) -> void:
-	var touch := VehicleTouch.new(_a_car())
+	var touch := VehicleTouch.new(VehicleFootprint.drawn_at(_a_car()))
 	# It points up the screen, its side 26 px from her middle.
 	var at := HER + Vector2(26.0 + SIDE, 0.0)
 	t.check(touch.seconds_until_touched(at, Vector2.UP, _facing(Vector2.UP))
@@ -61,7 +61,7 @@ func _test_her_stroller_turned_away_gives_the_car_longer(t: TestRunner) -> void:
 			"standing along the road she needs longer to its side than standing turned to it")
 
 func _test_it_is_past_her_with_its_tail(t: TestRunner) -> void:
-	var touch := VehicleTouch.new(_a_car())
+	var touch := VehicleTouch.new(VehicleFootprint.drawn_at(_a_car()))
 	var beside := HER + Vector2(60.0, 0.0)
 	var along := _facing(Vector2.DOWN)
 	t.check(not touch.is_past(beside, Vector2.UP, along), "level with her it is not past")

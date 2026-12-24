@@ -116,6 +116,11 @@ func take_parts(map: CityMap, field: CrowdField, traffic: TrafficIndex, pockets:
 	_rng = rng
 	_move = move
 
+## Told whenever its mover comes to run up the screen (`vertical`) or across it: a body is seen as long and as wide as
+## its street shows it.
+func run_along(_vertical: bool) -> void:
+	pass
+
 ## Half the length of the body along its line of travel (`nose`).
 func body_nose() -> float:
 	return nose
@@ -341,6 +346,10 @@ func hold_the_box_here() -> void:
 
 ## Whether this agent stands where no body on the crossing arm holds the same junction box.
 func is_clear_of_crossing_traffic() -> bool:
+	return true
+
+## Whether an agent put down here has a way to go on from: the road before it, or room to turn round.
+func can_go_on_from_here() -> bool:
 	return true
 
 ## Whether this agent stands in a piece of its own lane nobody else is in, and could leave the junction box it

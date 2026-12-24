@@ -83,6 +83,10 @@ func heading_key() -> Vector2i:
 func bob() -> float:
 	return 0.0
 
+## How far over its node its caret's lowest point is drawn, for one that wears one (`carets()`).
+func caret_height() -> float:
+	return 0.0
+
 ## Whether this look is marked by a caret when the agent is a danger, which is the redraw gate's
 ## second reason to redraw.
 func carets() -> bool:

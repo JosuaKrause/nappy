@@ -19,21 +19,21 @@ func run(t: TestRunner) -> void:
 	var covered := 0
 	var wrong: Array[String] = []
 	var unlike: Array[String] = []
-	for half_width: float in [Tuning.CAR_STRIKE_HALF_WIDTH, CarStrategy.HORN_HALF_WIDTH]:
-		for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP, Vector2(3.0, 4.0) / 5.0]:
-			for ahead: float in [-40.0, -0.5, 0.5, 13.0, 25.9, 26.1, 40.0, 90.0, 230.0, 350.0]:
-				for across: float in [-30.0, -28.1, -27.9, -15.0, -14.1, -13.9, -7.0, 0.0, 7.0, 13.9, 14.1, 15.0, 27.9,
-						28.1, 30.0]:
-					var swept := _swept(heading, ahead, across, half_width)
-					var worked := CarStrike.straight_on_until(ahead, across, half_width)
+	for widths: float in [1.0, CarStrategy.HORN_WIDTHS]:
+		for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
+			for ahead: float in [-40.0, -0.5, 0.5, 13.0, 28.3, 28.6, 40.0, 44.1, 44.4, 90.0, 230.0, 350.0]:
+				for across: float in [-48.0, -46.5, -46.3, -30.0, -29.7, -23.3, -23.1, -15.1, -14.8, 0.0, 7.0,
+						14.8, 15.1, 23.1, 23.3, 29.7, 30.0, 46.3, 46.5, 48.0]:
+					var swept := _swept(heading, ahead, across, widths)
+					var worked := CarStrike.straight_on_until(heading.x == 0.0, ahead, across, widths)
 					asked += 1
 					if swept < INF:
 						covered += 1
 					if (swept == INF) != (worked == INF) or (swept < INF and absf(swept - worked) > STEP + 0.001):
-						wrong.append("%s at %.0fpx wide, %.1f ahead and %.1f beside: swept %.2f, worked %.2f"
-								% [heading, half_width, ahead, across, swept, worked])
+						wrong.append("%s at %.0f times as wide, %.1f ahead and %.1f beside: swept %.2f, worked %.2f"
+								% [heading, widths, ahead, across, swept, worked])
 					var here := CENTRE + heading * ahead + Vector2(-heading.y, heading.x) * across
-					var covers := CarStrike.covers(CENTRE, heading, here, Tuning.CAR_STRIKE_HALF_WIDTH)
+					var covers := CarStrike.covers(CENTRE, heading, here, 1.0)
 					if CarStrike.hits(CENTRE, heading, Tuning.CAR_STRIKE_MIN_SPEED, here) != covers \
 							or CarStrike.hits(CENTRE, heading, Tuning.CAR_STRIKE_MIN_SPEED - 0.1, here):
 						unlike.append("%s, %.1f ahead and %.1f beside" % [heading, ahead, across])
@@ -46,14 +46,14 @@ func run(t: TestRunner) -> void:
 ## Where the car stands, in px: anywhere, since the box goes with it.
 const CENTRE := Vector2(500.0, 300.0)
 
-## How far a car pointing along `heading` from `CENTRE` drives straight on before its box `half_width` either side
-## of its line (`CarStrike.covers()`) first covers somebody `ahead` px in front of it and `across` px beside its line,
+## How far a car pointing along `heading` from `CENTRE` drives straight on before its box `widths` times its width
+## (`CarStrike.covers()`) first covers somebody `ahead` px in front of it and `across` px beside its line,
 ## asked every `STEP` px up to `WAY`; `INF` for never.
-func _swept(heading: Vector2, ahead: float, across: float, half_width: float) -> float:
+func _swept(heading: Vector2, ahead: float, across: float, widths: float) -> float:
 	var here := CENTRE + heading * ahead + Vector2(-heading.y, heading.x) * across
 	var at := 0.0
 	while at <= WAY:
-		if CarStrike.covers(CENTRE + heading * at, heading, here, half_width):
+		if CarStrike.covers(CENTRE + heading * at, heading, here, widths):
 			return at
 		at += STEP
 	return INF

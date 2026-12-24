@@ -655,13 +655,6 @@ const BUMP_STEP_ASIDE_TIME := 2.5
 ## the 0.36s they need to clear a lane, so **running still hits people**.
 const CROWD_YIELD_DISTANCE := 96.0
 
-## The car's body, as a box rather than a circle: a car is two tiles long and one wide, and a
-## radius that covered its length would kill people standing beside it. The body is symmetric about
-## the car's centre, but only its *front half* kills (`Crowd._strike()`): the box runs from the
-## centre forward `CAR_STRIKE_HALF_LENGTH` and `CAR_STRIKE_HALF_WIDTH` either side of the axis, so
-## nobody dies behind a car that drives away from them.
-const CAR_STRIKE_HALF_LENGTH := 26.0
-const CAR_STRIKE_HALF_WIDTH := 14.0
 ## Below this a car cannot run anybody over, however close they stand to it. A car halted at a
 ## zebra is scenery, and walking into one must not end the day.
 const CAR_STRIKE_MIN_SPEED := 20.0
@@ -683,44 +676,39 @@ const CAR_HORN_INNER_RADIUS := 45.0
 const CAR_HORN_OUTER_RADIUS := 132.0
 
 ## Traffic that queues instead of driving through itself. A car keeps `CAR_HEADWAY_TIME` seconds of
-## clear road in front of it and never closes to less than `CAR_GAP_MIN`, which is a car's own
-## length plus a nose.
+## clear road in front of it and never closes to less than its own length plus a nose, `CAR_QUEUE_NOSE`
+## (`VehicleFootprint.least_gap()`).
 ##
 ## The relationship that matters, and the one `tests/crowd_rig.gd` states: the headway has to
 ## be longer than the *braking* time from cruise, or a car physically cannot honour it and the
 ## queue resolves by interpenetration again. `CAR_BRAKE` is shared with the zebra, so this is
 ## free to check and cheap to get wrong.
 const CAR_HEADWAY_TIME := 0.85
-const CAR_GAP_MIN := 66.0
+const CAR_QUEUE_NOSE := 14.0
 
 ## Deceleration when a car gives way at a crossing, the hardest it can push: what its stopping distance
 ## (`CarStrategy.braking_distance()`) and the amber (`signal_amber_seconds()`) are worked out from.
 const CAR_BRAKE := 320.0
 
 ## How far ahead a car looks for a crossing to give way at. The relationship that matters is
-## `CAR_ZEBRA_SIGHT > CarStrategy.braking_distance(CAR_SPEED.y) + CAR_STOP_LINE_SETBACK`: a car always has
-## room to stop **at the line** for a zebra it can see, so giving way is never a screech.
+## `CAR_ZEBRA_SIGHT` over `CarStrategy.braking_distance(CAR_SPEED.y)`, half a car and the room it stands short of the
+## line together: a car always has room to stop **at the line** for a zebra it can see, so giving way is never a screech.
 const CAR_ZEBRA_SIGHT := 200.0
-## How far before the paint a car giving way comes to rest, measured to the car's centre. Its
-## nose is `CAR_STRIKE_HALF_LENGTH` in front of that, so it stops a few pixels short of the
-## zebra rather than over it.
+## How far short of its line the nose of one of the crowd's cars stands, at a junction box, whose near edge is the
+## crosswalk's (`GiveWay.stop_line()`), and at a gate (`VehicleFootprint.stop_line_setback()`).
 ##
 ## **Giving way is aimed at a place, and this is the place.** Braking toward *zero speed* from
-## wherever a car happens to notice leaves it wherever the curve runs out — and `CAR_ZEBRA_SIGHT`
-## is nearly four times the distance it needs, so that is usually most of a block short — while
+## wherever a car happens to notice leaves it wherever the curve runs out, usually most of a block short, while
 ## saying nothing about not stopping on the paint. A car half a block back and a car parked on the
 ## crosswalk are the same missing thing.
-##
-## Why it matters more than it sounds: the painted carriageway is one of the two things standing
-## in for a telegraph in the traffic fairness contract. A car halted on the zebra is scenery by
-## `CAR_STRIKE_MIN_SPEED` and cannot hurt anybody — but it is *unreadable* scenery sitting on the
-## one place the game has told the player is the safe way across.
+const CAR_STOP_LINE_SPARE := 8.0
+## The same at a junction box for an event's car, whose picture is not at its real size.
 const CAR_STOP_LINE_SETBACK := 34.0
 
 ## How far out a car starts watching the junction it is coming to.
 ##
 ## The relationship, the same one `CAR_ZEBRA_SIGHT` keeps and for the same reason: it has to
-## exceed `CarStrategy.braking_distance(CAR_SPEED.y)` by the setback, or a car that has only just seen a box
+## exceed `CarStrategy.braking_distance(CAR_SPEED.y)` by the setback and half a car, or a car that has only just seen a box
 ## it must wait at cannot stop before it. Below that the give-way turns into a car standing in the
 ## middle of the junction, which is the failure it exists to prevent rather than a milder version
 ## of it.
@@ -731,13 +719,15 @@ const CAR_JUNCTION_SIGHT := 200.0
 ##
 ## **The radius is the city's geometry rather than a dial.** A turn is a circle on the ground between two lanes
 ## (`CarTurn`), and the tightest one a car takes is the streets' own answer (`StreetLattice.tightest_turn()`), the
-## nearer of the two directions' lanes to its own curb: 32px, a street running up's. That is over twice the
-## car's own half width (`CAR_STRIKE_HALF_WIDTH`, 14px), under which an arc sweeps the body's inner flank backwards
-## through the centre of its own circle, which is a pivot rather than a turn. A turn that cannot be taken at that
-## radius or wider is refused, not squeezed.
+## nearer of the two directions' lanes to its own curb: 32px, a street running up's. That is over the
+## car's own half width on the ground (23.2px, `VehicleFootprint`), under which an arc sweeps the body's inner flank backwards
+## through the centre of its own circle, which is a pivot rather than a turn. A turn into an arm that cannot be taken at that
+## radius or wider is refused, not squeezed. **The half turn in the street is tighter in its middle**, 23.0px on a street running up, since
+## between two curbs there is no wider one (`CarTurn`): it is a hair under half the car's width, and the wide arcs before and after it
+## are what makes it read as a turn.
 ##
 ## The speed is what makes a turn *read* as one. At the tightest arc the quarter turn is 50px of
-## road, so 60px/s spends 0.84s in it and the one over the far lane, a circle of 54, 1.4s — both long enough to watch, where
+## road, so 60px/s spends 0.84s in it and the one over the far lane, a circle of 51.75, 1.4s — both long enough to watch, where
 ## a car taking the same corner at its 130px/s cruise is through it in 0.39s and reads as the swap
 ## this replaced. The relationship under it, which `tests/test_turns.gd` states: `CAR_TURN_SPEED² /
 ## StreetLattice.tightest_turn()` is 112px/s² of lateral acceleration, under `CAR_BRAKE`'s 320 — a car is
@@ -1151,10 +1141,11 @@ func signal_main_green_seconds(apart: float, box: float) -> float:
 ## It is a clearance period rather than a warning — the crossing arm stays red through it, and a car
 ## too close to stop is treated as already in the box — so it is as long as a car that commits as it
 ## begins takes to clear the box for whoever walks on the side street's green: the last distance the
-## slowest car can stop in, the box, and the front half of its body, which is the half that kills.
+## slowest car can stop in, the box, and the front half of its body heading up the screen, as
+## the main road runs, which is the half that kills.
 func signal_amber_seconds(box: float) -> float:
 	var commits_at := CAR_SPEED.x * CAR_SPEED.x / (2.0 * CAR_BRAKE)
-	return _fair_with_a_spare((commits_at + box + CAR_STRIKE_HALF_LENGTH) / CAR_SPEED.x)
+	return _fair_with_a_spare((commits_at + box + VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_length(true)) / CAR_SPEED.x)
 
 ## **Seconds of its own travel before its nose reaches her at which a car sounds its horn at somebody in
 ## its lane on a road `road_width` px wide**: 2.2 s on 96 px and 2.9 on 128, counted over the way a car
@@ -1173,11 +1164,11 @@ func required_horn_time(road_width: float) -> float:
 	return road_width * TELEGRAPH_HARD_FAIL_MARGIN / WALK_SPEED
 
 ## **How far from her the crowd asks a car whether it sounds its horn**, on streets whose widest road is
-## `widest_road` px: as far as the fastest car drives in the longest horn there is, and half a car, since
+## `widest_road` px: as far as the fastest car drives in the longest horn there is, and half a car at its longest, heading across the screen, since
 ## the horn is timed from the nose and the distance is to the car's middle. Any nearer and the watch,
 ## not the car's speed, would say when she is warned.
 func car_horn_watch(widest_road: float) -> float:
-	return CAR_SPEED.y * car_horn_time(widest_road) + CAR_STRIKE_HALF_LENGTH
+	return CAR_SPEED.y * car_horn_time(widest_road) + VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_length(false)
 
 ## `shortest`, the fewest seconds that are fair, with `FAIR_TIME_SPARE` over it and rounded up to a tenth.
 func _fair_with_a_spare(shortest: float) -> float:
