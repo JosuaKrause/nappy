@@ -10,9 +10,9 @@ extends RefCounted
 ## day at her walking pace, north first and turning round at the map's edges, and steps to the nearest open tile beside
 ## her line past what stands on it, as a player would.
 ##
-## **What she sees moves with her** (`FakeViewFocus`): the camera's centre `Tuning.CAMERA_LOOK_AHEAD` the way she
-## walks, with the margin a walking camera's drawing can stand off it. Her own camera answers nothing here, since the
-## walk moves her by hand.
+## **What she sees moves with her** (`FakeViewFocus`): the camera's centre as far the way she walks as her camera
+## leads her at the longest (`Stroller.longest_lead_for()`), with the margin a walking camera's drawing can stand off
+## it. Her own camera answers nothing here, since the walk moves her by hand.
 ##
 ## **What is counted**, of every cyclist's badge: whether it was withdrawn, whether the cyclist it brought came level
 ## with her (`reached`), and of those how many did on her own side of the road (`on her side`: no road between his line
@@ -83,7 +83,7 @@ func _walk(events: EventManager, her: Stroller, start: Vector2, seconds: float, 
 			way = Vector2.UP
 		her.velocity = way * Tuning.WALK_SPEED
 		her.global_position = _open_beside(map, Vector2(start.x, her.global_position.y + way.y * Tuning.WALK_SPEED * STEP))
-		focus.move_to(her.global_position + way * Tuning.CAMERA_LOOK_AHEAD, margin)
+		focus.move_to(her.global_position + Stroller.longest_lead_for(way), margin)
 		var before := {}
 		for instance in events.instances():
 			before[instance.get_instance_id()] = true

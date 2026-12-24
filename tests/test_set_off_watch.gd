@@ -15,14 +15,20 @@ extends RefCounted
 
 ## Where the masked man's shaft has its foot, and where the escape city's explosion stands.
 const START := Vector2(1000.0, 1000.0)
+## At least as far, in px, as the middle of a street's further lane lies from the far edge of the sidewalk across
+## from it, on either kind of street.
+const STREET_WIDTH := 192.0
+## Further from it than any place sets a row off.
+const FURTHEST := 1500.0
 
 ## The world the watch asks what she can see: the camera's view about her, told by the case.
 class FakeWorld extends EventWorld:
 	var _view := VisibleView.new()
 
-	## The view about her standing at `her`, as the camera's would be with her at its centre.
-	func look_from(her: Vector2) -> void:
-		_view = VisibleView.around(her, null)
+	## The view about her standing at `her`, as the camera's would be with her at its centre, or led `lead`
+	## ahead of her with the drawn camera standing up to `margin` off it.
+	func look_from(her: Vector2, lead := Vector2.ZERO, margin := 0.0) -> void:
+		_view.look_from(her + lead, margin)
 
 	## Overrides EventWorld.visible_view.
 	func visible_view() -> VisibleView:
@@ -109,10 +115,21 @@ class Rig extends RefCounted:
 		board.forget()
 		watch.clear()
 
-	## One tick with her standing at `her`, the camera's view about her.
-	func tick(her: Vector2) -> void:
-		world.look_from(her)
+	## One tick with her standing at `her`, the camera's view about her, or led ahead of her
+	## (`FakeWorld.look_from()`).
+	func tick(her: Vector2, lead := Vector2.ZERO, margin := 0.0) -> void:
+		world.look_from(her, lead, margin)
 		watch.watch(her)
+
+	## How far from the place she is set down, out from it along `way` (unit), when its badge first goes
+	## up: a badge asks nothing of the step before.
+	func comes_within(way: Vector2) -> float:
+		var off := FURTHEST
+		while off > 0.0 and board.rows().is_empty():
+			off -= 5.0
+			tick(START + way * off)
+		done()
+		return off
 
 ## Each case on a rig of its own, let go of when it is over.
 func run(t: TestRunner) -> void:
@@ -125,6 +142,7 @@ func run(t: TestRunner) -> void:
 		case.call(t, rig)
 		rig.done()
 	for case: Callable in [_test_walking_into_an_explosions_place_gives_its_badge_first,
+			_test_an_explosion_ahead_of_her_goes_off_however_far_her_view_leads,
 			_test_an_explosion_waits_while_its_crater_would_be_in_sight,
 			_test_running_into_an_explosions_place_still_brings_its_bang,
 			_test_an_explosions_badge_waits_while_a_run_could_bring_it_into_sight]:
@@ -136,7 +154,7 @@ func run(t: TestRunner) -> void:
 ## the whole of its notice, and walking into its place puts its badge up for its own time first
 ## (`EventDef.may_be_set_off_at_once()`), where the masked man's walk-in gives none.
 func _test_walking_into_an_explosions_place_gives_its_badge_first(t: TestRunner, rig: Rig) -> void:
-	var within := rig.plan.sets_off_within()
+	var within := rig.comes_within(Vector2.DOWN)
 	rig.tick(START + Vector2(0.0, within + 10.0))
 	t.check(rig.board.rows().is_empty(), "outside its place, nothing goes up")
 	rig.tick(START + Vector2(0.0, within - 10.0))
@@ -144,6 +162,42 @@ func _test_walking_into_an_explosions_place_gives_its_badge_first(t: TestRunner,
 			and rig.board.rows()[0].warned_for() == rig.plan.row().warned_for()
 			and rig.plan.row().warned_for() > 0.0,
 			"walking in, its badge is up for its own %.2fs first" % rig.plan.row().warned_for())
+
+## **An explosion straight ahead of her goes off however far her view leads her**: walked or run at along the
+## street's far sidewalk with the lead whole, at none of the growing lead (`--lead-grows 0`), the game's own and
+## the longest a run may ask for, across the screen and up and down it. Set off no further than it is
+## heard and run away from, it was in reach of her view on every tick of a street across the screen.
+func _test_an_explosion_ahead_of_her_goes_off_however_far_her_view_leads(t: TestRunner, _rig: Rig) -> void:
+	var tick := 1.0 / float(Engine.physics_ticks_per_second)
+	for reach: float in [0.0, Tuning.CAMERA_LEAD_GROWS_ACROSS, Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST]:
+		for way: Vector2 in [Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			var growth := LeadGrowth.new(reach, Tuning.CAMERA_LEAD_GROWS_DOWN if reach > 0.0 else 0.0,
+					Tuning.CAMERA_LEAD_GROWS_UP if reach > 0.0 else 0.0)
+			growth.step(way, LeadGrowth.WHOLE_AFTER)
+			var lead := Stroller.lead_for(way) + growth.offset()
+			for speed: float in [Tuning.WALK_SPEED, Tuning.RUN_SPEED]:
+				# From one start to the next the tick she crosses its distance on falls at another part of a step.
+				for part: float in [0.0, 0.25, 0.5, 0.75]:
+					var rig := Rig.new("finale_explosion")
+					var went_off_at := _goes_off_at(rig, way, speed * tick, part, lead)
+					t.check(went_off_at > EventCatalogue.FINALE_EXPLOSION_HEARD_WITHIN,
+							"at %.0f, going %v at %.0f px/s, it goes off ahead of her, %.0f px from her"
+							% [reach, way, speed, went_off_at])
+					rig.done()
+
+## How far ahead of her `rig`'s explosion goes off as she goes `way` at it, `step` px a tick, her view `lead`
+## ahead of her, along the sidewalk furthest from the lane it lies in; 0 where she comes to it first.
+func _goes_off_at(rig: Rig, way: Vector2, step: float, part: float, lead: Vector2) -> float:
+	var aside := way.orthogonal() * STREET_WIDTH
+	var ahead := FURTHEST - part * step
+	while ahead > 0.0:
+		var her := START - way * ahead + aside
+		rig.tick(her, lead, VisibleView.margin_after(step))
+		var up := rig.board.last_up()
+		if up != null and up.tick(1.0 / float(Engine.physics_ticks_per_second), her):
+			return ahead if rig.streaming.came() == [rig.plan] else 0.0
+		ahead -= step
+	return 0.0
 
 ## **Nothing it leaves comes into her view either**: with the explosion's own point just out of
 ## sight but the crater it would leave there reaching into her view, its place answers none; a
@@ -163,9 +217,9 @@ func _test_an_explosion_waits_while_its_crater_would_be_in_sight(t: TestRunner, 
 ## **A runner heading straight at an explosion along the screen's long axis still gets its bang**:
 ## from where its place sets it off, running the whole of its badge leaves the place and its crater
 ## out of her sight, so the badge runs out into the explosion going off rather than being withdrawn
-## (`EventCatalogue.FINALE_EXPLOSION_SET_OFF_WITHIN`, minty-dolphin #852).
+## (minty-dolphin #852).
 func _test_running_into_an_explosions_place_still_brings_its_bang(t: TestRunner, rig: Rig) -> void:
-	var within := rig.plan.sets_off_within()
+	var within := rig.comes_within(Vector2.RIGHT)
 	var badge := rig.plan.row().warned_for()
 	rig.tick(START + Vector2(within + 10.0, 0.0))
 	rig.tick(START + Vector2(within - 10.0, 0.0))
@@ -192,15 +246,15 @@ func _test_an_explosions_badge_waits_while_a_run_could_bring_it_into_sight(t: Te
 	rig.world.look_from(near)
 	t.check(rig.board.last_where().call(near) == START,
 			"though the place itself is out of her sight there")
-	var far := START + Vector2(700.0, 0.0)
+	var far := START + Vector2(900.0, 0.0)
 	rig.tick(far)
-	t.check(rig.board.last_up() != null, "700px off, its badge goes up")
+	t.check(rig.board.last_up() != null, "900px off, its badge goes up")
 
 ## Her step from just outside his place to just inside it, 20px, sets him off at once: the copy with
 ## no time alone (`EventDef.as_set_off_at_once()`), on the tick she reaches it, and he comes on that
 ## tick.
 func _test_walking_in_sets_him_off_at_once(t: TestRunner, rig: Rig) -> void:
-	var within := rig.plan.sets_off_within()
+	var within := rig.plan.row().sets_off_within()
 	rig.tick(START + Vector2(0.0, within + 10.0))
 	t.check(rig.board.rows().is_empty(), "outside his place, nothing goes up")
 	rig.tick(START + Vector2(0.0, within - 10.0))

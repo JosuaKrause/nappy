@@ -2564,7 +2564,7 @@ power station's: its facade is drawn whole whatever its condition says, and its 
 has no wall at all (`RowGround.tiles_for()` refuses that front to a row that burns). And not first on
 a street with too little road for the engine it calls, which stays on a road all the way
 (`RoadsToAFront.is_short_of_road()`): a pedestrian street, or a stretch a precinct's paving cuts off
-at one end with less than `RoadsToAFront.ROOM` (1024px) of road at the other. Such a front burns only
+at one end with less than `RoadsToAFront.ROOM` (1157px) of road at the other. Such a front burns only
 where a look at her way offers the fire no other within a block of it, and only where a road ends in
 reach of it.
 

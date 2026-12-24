@@ -138,13 +138,16 @@ sidewalk, and always one for somebody on the road.** With her stroller turned to
 and the cars wait for as long as she stands (inbox #2601 in misty-hare).
 
 **A car goes by somebody who stands at the curb's very edge, and touches her nowhere.** On its lane's line it would: its side
-is under 9 px from the curb. So it keeps over toward the middle inside its own lane (`LaneBerth`, `CarStrategy._keep_over_for()`),
+is under 9 px from the curb. So it keeps over toward the middle inside its own lane (`LaneBerth.beside()`, `CarStrategy._keep_over_for()`),
 by what leaves her clear however she turns her stroller and no more than the lane has, steering there and back only while it
 drives; a turn ends as far over. Where its way then leaves her clear and she does not step out, it goes past at its crawl
 (`CarStrategy.CRAWLS_AT`), slow enough to stand if she does (`WayPastHer.of()`). It keeps over for her anywhere along the curb,
 and for no walker of the crowd. That it passes her there at all, and keeps over away from crosswalks too, is the orchestrator's
-pick, open to the player's overturn (the record golden-pelican-tiny-llama). **The events' cars do not do this yet**: they have one speed and no berth, so one waits for good
-for her within about a px of the edge. `tests/test_car_past_the_curb.gd` holds the crowd's cars to it.
+pick, open to the player's overturn (the record golden-pelican-tiny-llama). **An event's car at its real size does the same**
+(`EventCarBerth`, `EventCarDriving._berth_for_her()`), and comes to the crawl and back to its speed as the crowd's do, though it
+stands at once from any speed; `tests/test_event_car_past_the_curb.gd` holds it to that and `tests/test_car_past_the_curb.gd` the
+crowd's. One whose picture is not at its real size yet (the fire engine, the unmarked van) has one speed and no berth, so it waits
+for good for her within about a px of the edge.
 
 **Two halves that know nothing of each other, and one question that joins them.** She has **ground she may go over**
 (`HerCrossing`): each crosswalk near her, from when it is hers, kept until she is at a curb. A car has **a way**

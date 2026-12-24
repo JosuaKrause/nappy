@@ -1,0 +1,55 @@
+{
+ "version": 1,
+ "name": "Day 5, staged: a patrol car goes past her at the very edge of the curb",
+ "seed": 11,
+ "extent": {
+  "scope": "full"
+ },
+ "city": {
+  "context_seed": 1917501
+ },
+ "anchors": {
+  "car": {
+   "world": [
+    2800.0,
+    3888.0
+   ]
+  },
+  "start": {
+   "world": [
+    3300.0,
+    3913.0
+   ]
+  }
+ },
+ "setup": {
+  "tutorial_complete": true,
+  "day": 5,
+  "parent": "mother",
+  "player": {
+   "at": "start",
+   "facing": "east"
+  },
+  "events": [
+   {
+    "name": "car",
+    "row": "police_patrol",
+    "at": "car",
+    "route_seed": 1
+   }
+  ]
+ },
+ "playback": {
+  "walk": "12p",
+  "duration": 13.0,
+  "capture_at": 3.0,
+  "camera": {
+   "fixed": true,
+   "fixed_offset": [
+    0,
+    -75
+   ]
+  },
+  "observations": []
+ }
+}

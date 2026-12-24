@@ -5,6 +5,7 @@ func run(t: TestRunner) -> void:
 	_test_it_stands_where_it_is(t)
 	_test_it_goes_over_and_back(t)
 	_test_what_it_says_of_further_on(t)
+	_test_it_lays_its_way(t)
 
 func _test_it_stands_where_it_is(t: TestRunner) -> void:
 	var berth := LaneBerth.new()
@@ -31,10 +32,37 @@ func _test_it_goes_over_and_back(t: TestRunner) -> void:
 func _test_what_it_says_of_further_on(t: TestRunner) -> void:
 	var berth := LaneBerth.new()
 	berth.keep(8.0)
-	var places := berth.further_on(8.0)
+	var said: Array[float] = []
+	for driven: float in [0.0, 8.0, 24.0, 80.0]:
+		said.append(berth.over_after(driven))
 	t.check(berth.over() == 0.0, "asking moves nothing")
-	t.check(places[-1] == 8.0, "it says where it comes to (%.2f)" % places[-1])
-	for i in range(1, places.size()):
-		for _part in 2:
-			berth.drives(4.0)
-		t.check(absf(berth.over() - places[i]) < 0.01, "and is there when it has driven that far (%.2f, said %.2f)" % [berth.over(), places[i]])
+	t.check(said[-1] == 8.0, "it says where it comes to (%.2f)" % said[-1])
+	var on := 0.0
+	for i in said.size():
+		while on < [0.0, 8.0, 24.0, 80.0][i]:
+			berth.drives(1.0)
+			on += 1.0
+		t.check(absf(berth.over() - said[i]) < 0.5, "and is there after %.0f px (%.2f, said %.2f)" % [on, berth.over(), said[i]])
+
+## The way laid into a `DrivenWay` is where the car then drives: from its line to as far over as it keeps, toward the middle
+## of the road, as long as it was asked for, and no piece further over than the car is at the piece's ends.
+func _test_it_lays_its_way(t: TestRunner) -> void:
+	for side: float in [1.0, -1.0]:
+		var berth := LaneBerth.new()
+		berth.keep(8.0)
+		var way := DrivenWay.new()
+		berth.lay(way, Vector2.ZERO, Vector2.RIGHT, 100.0, side)
+		var to_the_middle := LaneBerth.toward_the_middle(Vector2.RIGHT) * side
+		t.check(berth.over() == 0.0, "laying its way moves nothing")
+		t.check(absf(way.length() - 100.0) < 0.01, "it lays as much as it was asked for (%.1f px)" % way.length())
+		var first := way.pieces()[0].place(0.0)
+		var last := way.pieces()[-1].place(0.0)
+		t.check(first == Vector2.ZERO, "from where the car is (%s)" % first)
+		t.check(absf(last.dot(to_the_middle) - 8.0) < 0.01, "to as far over as it keeps, on the side of the road's middle (%s)" % last)
+		var on := 0.0
+		for piece in way.pieces():
+			while on < piece.begins_after() + piece.length():
+				berth.drives(1.0)
+				on += 1.0
+			t.check(piece.place(0.0).dot(to_the_middle) <= berth.over() + 0.5,
+					"a piece is no further over than the car is by its end (%.2f, %.2f)" % [piece.place(0.0).dot(to_the_middle), berth.over()])

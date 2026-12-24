@@ -299,17 +299,26 @@ func _draw_the_row_on_the_road(canvas: CanvasItem, row: Rect2, way: String) -> v
 func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
 	if _casts_a_long_shadow():
 		return _shadow.outlines(origin)
-	var shape := event.ground_shape()
+	var shape := _shape_on_its_wheels()
 	if not _look.casts_a_shadow() or shape == null or not shape.casts_a_shadow():
 		var none: Array[PackedVector2Array] = []
 		return none
 	return shape.paired_shadow_outlines(origin, _wheel_axis(), _ground_line())
 
+## What its wheel pairs stand at the two ends of: its row's shape, and for a car at its real size, whose ground is a
+## rectangle, a capsule as long and as wide as that is at its heading, as under the crowd's cars (`CarLook.shadow_ovals()`).
+func _shape_on_its_wheels() -> GroundShape:
+	if event.vehicle_ground() == null:
+		return event.ground_shape()
+	var half := event.vehicle_ground().half_extents(event.solid_axis())
+	var rounding := minf(half.x, half.y)
+	return GroundShape.segment(half.x - rounding, rounding)
+
 ## The ovals under its wheel pairs, what the shadow node draws for a vehicle that casts no long shadow.
 ##
 ## Overrides EventLook.shadow_ovals.
 func shadow_ovals(origin := Vector2.ZERO) -> Array[Rect2]:
-	var shape := event.ground_shape()
+	var shape := _shape_on_its_wheels()
 	if not _look.casts_a_shadow() or shape == null or not shape.casts_a_shadow():
 		var none: Array[Rect2] = []
 		return none
@@ -320,7 +329,7 @@ func shadow_ovals(origin := Vector2.ZERO) -> Array[Rect2]:
 ##
 ## Overrides EventLook.shadow_polygons.
 func shadow_polygons(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
-	var shape := event.ground_shape()
+	var shape := _shape_on_its_wheels()
 	var none: Array[PackedVector2Array] = []
 	if not _look.casts_a_shadow() or shape == null or not shape.casts_a_shadow() \
 			or not shadow_ovals(origin).is_empty():
