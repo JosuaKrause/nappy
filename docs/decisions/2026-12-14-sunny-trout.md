@@ -59,7 +59,7 @@ entry's other half, stood in the game before this. The evidence is
 | "car accident has halo drawn on top" (inbox #601 in azure-koala) | The halo is behind the cars: `test_halo_behind`. |
 | "The shadow of the car accident shouldn't be across everything" (2026-09-09, the record "SVG artwork and upcoming milestone assets") | The cars and each person cast a shadow of their own. |
 | "yes, let's keep things light on day 1." · "move it to day 2" (inbox #834 in minty-dolphin) | No crash on day 1, as before: every seal stands where it did. |
-| "if overtaking hits an oncoming car a crash should happen which is a very exciting event so the player has to clear the area fast." (PLAYTEST-02 4) | The loud crash she hurries past is this one. **Not met: that two driving cars crash before her eyes**, which the player put off then ("something to discuss at a later time"). No entry of the queue holds it. |
+| "if overtaking hits an oncoming car a crash should happen which is a very exciting event so the player has to clear the area fast." (PLAYTEST-02 4) | The loud crash she hurries past is this one. **Not met: that two driving cars crash before her eyes**, which the player put off then ("something to discuss at a later time"). The entry coral-hare, a faster car that overtakes a slower one, holds it. |
 
 ## What else holds
 
@@ -81,5 +81,6 @@ street tree's pit, a lamp or a mailbox may be, and the way past them was 31 px w
 - *The halo round the people as well*: two of them only look on, and make no noise.
 - *Drawing the whole scene again in every step of the steam*: the people change about four times a second, the steam ten.
 
-**Left.** The two cars behind the barriers of a shut street (`closures/crashed_car`) are a drawing of their own and stay as they are; the works
-fence and the crane are pull request #2765's.
+**Left.** The two cars behind the barriers of a shut street (`closures/crashed_car`) are drawings at half size. The modelled cars take their place
+right after this and pull request #2793, the closed road, are both in: the item `the-cars-behind-a-closed-streets-barriers` of the entry
+curly-walrus. The works fence and the crane are pull request #2765's.
