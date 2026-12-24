@@ -10,10 +10,10 @@ the steps as they are, a ramp in the middle of them, and one along their eastern
 and keeps it four times finer than the game as `front_*.png`; without it only the part round the steps is rendered.
 
 The front is that of `sandy-penguin-the-ground-2026-12-19/front.py`, run from there and changed in nothing but its
-steps. A unit is 4 cm. The ramp is brownstone, let into the steps: it begins at the sidewalk's edge and ends in the joint
-between the landing's two flags. It rises 1.08 m over 2.16 m, 1 in 2 or 27 degrees, a little gentler than the steps' own
-29. That is as gentle as the depth of the steps allows with a landing left before the door. It is 88 cm wide between its
-curbs, and the game's stroller is about 55 cm wide over its wheels.
+steps. A unit is 4 cm. The ramp is brownstone, let into the steps: it begins at the sidewalk's edge and ends in the
+joint between the landing's two flags. It rises 1.08 m over 2.16 m, 1 in 2 or 27 degrees, a little gentler than the
+steps' own 29. That is as gentle as the depth of the steps allows with a landing left before the door. It is 88 cm
+wide between its curbs, and the game's stroller is about 55 cm wide over its wheels.
 """
 
 import argparse
@@ -45,7 +45,7 @@ from front import (  # noqa: E402
 )
 
 CLEAR, CURB = 22.0, 2.8  # how wide the ramp is between its curbs, and a curb: 88 cm and 11
-RUN = 54.0  # how far back it goes: to the joint between the landing's flags, 54 cm before the door's own step
+RUN = 54.0  # how far back it goes: to the joint between the landing's flags, 54 cm before the door's wall
 PROUD = 1.8  # how high a curb stands over the steps' noses
 STONES = 3  # the slabs the ramp is laid of
 MIDDLE = (WEST + EAST) / 2
@@ -67,7 +67,7 @@ def flights(place):
 
 
 def steps(scene, place):
-    """The steps of `front.steps()` where no ramp is: the same slabs, noses and flecks, each flight worn in its middle."""
+    """The steps of `front.steps()` where no ramp is: the same slabs, noses and flecks, each worn in its middle."""
     chance, half = random.Random(12), (EAST - WEST) / 2
     scene.belongs("steps", "ground")
     scene.box((WEST, -2.0, -1.0), (EAST, 3.0, 0.05), BROWN_DARK)
