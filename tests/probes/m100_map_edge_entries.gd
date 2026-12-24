@@ -148,7 +148,7 @@ func _picture_clearance(kind: CrowdAgent.Kind, vertical: bool) -> float:
 		if vertical:
 			var body := AtlasTable.baked().native_size(
 					StringName(CarLook.BODY_BY_VIEW["front"]))
-			var south_reach := Tuning.CAR_STRIKE_HALF_LENGTH \
+			var south_reach := TheCar.half_length(Vector2.DOWN) \
 					+ float(CarLook.CANVAS_BOTTOM_MARGIN["front"])
 			return maxf(south_reach, float(body.y) - south_reach)
 		var side := AtlasTable.baked().native_size(

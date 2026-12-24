@@ -152,6 +152,7 @@ func run(t: TestRunner) -> void:
 	await _test_no_guard_who_arrives_charging_takes_the_alert(t)
 	await _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t)
 	await _test_the_pack_runs_round_a_turn_behind_its_leader(t)
+	await _test_the_halo_goes_round_every_child_of_the_pack(t)
 	await _test_the_street_chase_is_a_robber_with_a_policeman_behind_him(t)
 	await _test_the_chase_runs_round_a_turn_without_a_jump(t)
 	_test_vehicle_views_match_facings_csv_per_sector(t)
@@ -1002,18 +1003,7 @@ func _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t: TestRunner)
 	var deepest := 0.0
 	for sector in 8:
 		var heading := _heading_for_sector(sector)
-		var where := WhereSheIs.nowhere()
-		var instance := EventInstance.new()
-		instance.setup(def, Vector2.ZERO, PackedVector2Array([Vector2.ZERO, heading * 2000.0]),
-				heading, EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
-				.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new())))
-		instance.arrive_from_its_warning()
-		instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
-		t.add_child(instance)
-		instance.set_process(false)
-		instance.set_physics_process(false)
-		where.tell(heading * 3000.0)
-		_hold(instance, where, heading * 3000.0, 0.5)
+		var instance := _running_along(t, def, heading)
 		var first := await _pack_drawn(t, instance, families)
 		var again := await _pack_drawn(t, instance, families)
 		five = five and first.size() == 5
@@ -1039,6 +1029,91 @@ func _test_the_schoolchildren_run_as_one_pack_behind_their_leader(t: TestRunner)
 	t.check(in_its_view, "each child drawn in the view of the pack's heading, on every heading")
 	t.check(inside_its_rect, "every child inside what the look says it puts on the screen")
 	t.check(held, "with no ground covered between two frames, the same pictures at the same places")
+
+## `def` set up at the origin, sent down a route along `heading`, drawn through a recording drawer and
+## walked half a second of it, warned and in the tree and stepped only by hand; the caller frees it.
+func _running_along(t: TestRunner, def: EventDef, heading: Vector2) -> EventInstance:
+	var where := WhereSheIs.nowhere()
+	var instance := EventInstance.new()
+	instance.setup(def, Vector2.ZERO, PackedVector2Array([Vector2.ZERO, heading * 2000.0]),
+			heading, EventSurroundings.new().reading(Shipped.rows()).hearing(where) \
+			.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new())))
+	instance.arrive_from_its_warning()
+	instance.restore(EventSave.new(EventSpawner.age_when_warned(def), 0.0))
+	t.add_child(instance)
+	instance.set_process(false)
+	instance.set_physics_process(false)
+	_hold(instance, where, heading * 3000.0, 0.5)
+	return instance
+
+## **The halo goes round every child of the pack** *(inbox #2737: "why is there only one kid with halo
+## btw?")*: lit, the rim draws on its own canvas the five children the event's canvas shows, each in the
+## same picture, place and mirroring, once for each offset of its ring (`EntityHalo.HALO_OFFSETS`), and
+## no shadow. Every child and its ring (`EntityHalo.HALO_MARGIN`) lie inside what the look says it puts
+## on the screen (`drawn_rect_now()`) and inside the row's footprint. The street chase's rim goes round
+## the robber alone, since the policeman costs her nothing.
+func _test_the_halo_goes_round_every_child_of_the_pack(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("schoolchildren")
+	var families: Array[Dictionary] = [EventPictures.SCHOOLCHILD_A_BY_VIEW,
+			EventPictures.SCHOOLCHILD_A_BY_VIEW_B, EventPictures.SCHOOLCHILD_B_BY_VIEW,
+			EventPictures.SCHOOLCHILD_B_BY_VIEW_B]
+	var footprint := EventFootprints.footprint_of(def)
+	var every_child := true
+	var every_offset := true
+	var no_shadow := true
+	var inside_its_rect := true
+	var inside_its_footprint := true
+	for sector in 8:
+		var instance := _running_along(t, def, _heading_for_sector(sector))
+		var shown := await _pack_drawn(t, instance, families)
+		var traced := await _traced_by_the_rim(t, instance)
+		every_offset = every_offset and traced.size() == shown.size() * EntityHalo.HALO_OFFSETS
+		no_shadow = no_shadow and not DrawnEvent.drawer_of(instance).shaded().has(instance.rim())
+		var rect := _drawn_rect_of(instance)
+		var fake := FakeEvent.answering_as(instance)
+		var bob := Vector2(0.0, fake.look_for(instance.row()).current_bob())
+		fake.free()
+		for child: Dictionary in shown:
+			every_child = every_child and shown.size() == 5 and traced.filter(func(entry: Dictionary) -> bool:
+					return entry["picture"] == child["picture"] and entry["mirrored"] == child["mirrored"] \
+					and (entry["foot"] as Vector2).is_equal_approx(child["foot"])).size() \
+					== EntityHalo.HALO_OFFSETS
+			var ring: Rect2 = child["rect"]
+			ring = ring.grow(EntityHalo.HALO_MARGIN)
+			ring.position += bob
+			inside_its_rect = inside_its_rect and rect.encloses(ring)
+			inside_its_footprint = inside_its_footprint and footprint.encloses(ring)
+		instance.free()
+	t.check(every_child and every_offset,
+			"on every heading the rim traces all five children the event shows, where it shows them, "
+			+ "and nothing else")
+	t.check(no_shadow, "and no shadow of theirs")
+	t.check(inside_its_rect, "every child's rim inside what the look says it puts on the screen")
+	t.check(inside_its_footprint, "every child's rim inside the row's footprint")
+	var chase := _running_along(t, Shipped.rows().by_id("street_chase"), Vector2.RIGHT)
+	var pictures := (await _traced_by_the_rim(t, chase)).map(func(entry: Dictionary) -> String:
+			return entry["picture"])
+	var robber := _robber_in(ModelledFigure.Pose.FLEEING)
+	t.check(not pictures.is_empty() and pictures.all(func(picture: String) -> bool:
+			return picture in robber.values()), "the street chase's rim goes round the robber alone")
+	chase.free()
+
+## What the rim of `instance` draws on its own canvas the last time it is drawn: it lights the rim and
+## lets frames pass, since a rim draws once its alpha has risen above nothing.
+func _traced_by_the_rim(t: TestRunner, instance: EventInstance) -> Array[Dictionary]:
+	instance.source().rim().set_strength(EntityHalo.MAX_ALPHA, Palette.HALO_STRONG)
+	await DrawnEvent.frames(t)
+	var rim := instance.rim()
+	var laid: Array[Dictionary] = []
+	var last := -1
+	for entry in DrawnEvent.drawer_of(instance).draws:
+		if entry["canvas"] == rim and entry["kind"] == &"stand":
+			var frame: int = entry["frame"]
+			if frame > last:
+				last = frame
+				laid.clear()
+			laid.append(entry)
+	return laid
 
 ## The children `instance` lays on its own canvas in one drawn frame, in the order laid: each
 ## `{"picture", "foot", "rect"}` the recording drawer recorded of a picture of `families`, `foot` being the

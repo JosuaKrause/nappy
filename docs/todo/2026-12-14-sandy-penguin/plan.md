@@ -542,7 +542,9 @@ after the vehicles.**
   fence, the food cart): each keeps its body, which is balance, and its picture is modelled at K
   to stand on that body. The signed plan gives them to velvet-magpie's comparison, "for what is
   not a vehicle", after K. This plan does not move them earlier; the kit's table is what that
-  entry writes its sizes into.
+  entry writes its sizes into. The stall, the café's tables and the skip are modelled ahead of
+  that, with the scaffolding and the construction barriers, at the player's word that what shuts
+  a sidewalk comes first (the entry curly-walrus, everything gets a model).
 - **Nothing that blocks changes with a picture**: "the overall placement logic will still stay
   the same and blocked paths will still be blocked the same way"
   (inbox #2336 in amber-lemur).
@@ -1238,7 +1240,7 @@ the reasons for the fire escape's, and `assembled.gd` in
   off the east and 24 off the roof's last row, where the stone and its shade lie. The recipe is
   `docs/evidence/sandy-penguin-carved-stone-on-public-buildings-2026-12-22/`.
 - **A fire escape** hangs over two bays, on every floor from the first over the ground floor. It is laid from the lowest
-  landing up, each flight after the landing it goes down to and the ladder to the roof last. Behind its landings stand
+  landing up, each flight after the landing it goes down to. Nothing goes on to the roof (inbox #2747 in amber-marten). Behind its landings stand
   only the windows `CityKit.stands_behind_an_escape()` allows. Where one hangs in a house's first bay the rain
   pipe at the west end is left out, since its drawn up ladder needs that room; over a door, a shop or a barred window it
   hangs like anywhere.

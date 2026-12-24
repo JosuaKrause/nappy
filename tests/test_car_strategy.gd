@@ -24,8 +24,7 @@ func run(t: TestRunner) -> void:
 	_test_a_car_does_not_brake_into_somebody_who_comes_up_from_behind(t)
 	_test_a_car_brakes_for_somebody_who_runs_up_on_the_sidewalk_beside_it(t)
 	_test_a_car_that_cannot_get_past_her_keeps_braking(t)
-	_test_a_figure_in_the_next_lane_does_not_stop_a_car(t)
-	_test_a_figure_in_its_own_lane_does(t)
+	_test_a_vehicle_stops_a_car_in_its_own_lane_and_not_in_the_next(t)
 
 ## A crowd on a map of streets with one day started and emptied, and its first road lane, driving
 ## south.
@@ -169,24 +168,26 @@ func _test_a_car_that_cannot_get_past_her_keeps_braking(t: TestRunner) -> void:
 	t.check(not was_struck, "a car too slow to get past somebody who runs across behind it goes on braking")
 	free_crowd(crowd)
 
-## The slowest speed of one car driving south down its lane past an event figure standing `lanes`
-## road lanes over from it (zero: in its own lane), a vehicle's reach round the whole of its body,
-## which is its length across the lane it stands in.
-func _slowest_driving_past_a_figure(t: TestRunner, lanes: int) -> float:
+## The slowest speed of one car driving down its lane, of a street running up the screen where `vertical` or across it,
+## past a vehicle whose middle stands on the line of the street's lane that drives `faces` (1.0: the car's own). The
+## vehicle is a figure of `reach`, the circle round the whole of its body, which is its length across the lane too.
+func _slowest_driving_past(t: TestRunner, vertical: bool, faces: float, reach: float) -> float:
 	var map := StreetMap.full()
 	var crowd := _a_street_crowd(t, map)
-	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
-	var from := 22.0 * float(Tuning.TILE_SIZE)
-	crowd.use_focus(FakeCrowdFocus.new(Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, lane), from)))
-	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, from, 1.0, true,
-			Lattices.up().sidewalk_lanes(), Tuning.CAR_SPEED.x)
+	var street := Lattices.game().streets(vertical)
+	var lane := CrowdLanes.road_lane(street, 1.0)
+	# A few px past the crossing street, with the whole block in front of it.
+	var from := Lattices.game().cross_streets(vertical).end_px(CORRIDOR) + 20.0
+	crowd.use_focus(FakeCrowdFocus.new(CarTurn.world(vertical, from, CrowdLanes.lane_centre(street, CORRIDOR, lane))))
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, from, 1.0, vertical,
+			street.sidewalk_lanes(), Tuning.CAR_SPEED.x)
 	var move := MoveProposal.new()
-	move.use_body_radius(Shipped.rows().by_id("police_patrol").ground_shape().reach())
+	move.use_body_radius(reach)
 	move.be_walked_round(true)
 	# Stepped into place from beside the lane on the second frame, as a figure that has moved: the
 	# crowd gives way to a figure that moved and not to one that was only put there.
-	var at := Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, lane) + float(lanes * Tuning.TILE_SIZE),
-			from + 140.0)
+	var at := CarTurn.world(vertical, from + 160.0,
+			CrowdLanes.lane_centre(street, CORRIDOR, CrowdLanes.road_lane(street, faces)))
 	map.list_move(move, at + Vector2(6.0, 0.0))
 	var slowest := INF
 	for frame in 90:
@@ -198,14 +199,20 @@ func _slowest_driving_past_a_figure(t: TestRunner, lanes: int) -> float:
 	free_crowd(crowd)
 	return slowest
 
-## A vehicle standing in the lane beside the car's is no obstacle however long it is: a car counts at
-## most its own strike width of a figure across its lane (`CarStrategy.FIGURE_WIDEST`).
-func _test_a_figure_in_the_next_lane_does_not_stop_a_car(t: TestRunner) -> void:
-	var slowest := _slowest_driving_past_a_figure(t, 1)
-	t.check(slowest > Tuning.CAR_SPEED.x * 0.95,
-			"a car does not slow for a vehicle in the next lane (slowest %.0f px/s)" % slowest)
-
-func _test_a_figure_in_its_own_lane_does(t: TestRunner) -> void:
-	var slowest := _slowest_driving_past_a_figure(t, 0)
-	t.check(slowest < Tuning.CAR_SPEED.x * 0.5,
-			"and it does for the same vehicle in its own lane (slowest %.0f px/s)" % slowest)
+## **A vehicle on the line of the next lane is no obstacle, however long it is, and one in the car's own is.** The next
+## lane is 64 px off on a street running up the screen and 48 on one across. A car counts at most its own half width of a
+## figure across its lane (`CarStrategy.road_before_a_figure()`), 23.2 px and 14.9, so what a vehicle's whole length
+## reaches over the middle line stops nobody: for the patrol, and for a truck as long as a real one, whose circle of 61
+## lies over the car's own line.
+func _test_a_vehicle_stops_a_car_in_its_own_lane_and_not_in_the_next(t: TestRunner) -> void:
+	for vertical: bool in [true, false]:
+		for row: Array in [["the patrol", Shipped.rows().by_id("police_patrol").ground_shape().reach()],
+				["a truck", GroundShape.rect(Vector2(55.0, 26.6)).reach()]]:
+			var reach: float = row[1]
+			var what := "%s on a street running %s" % [row[0], "up" if vertical else "across"]
+			var beside := _slowest_driving_past(t, vertical, -1.0, reach)
+			t.check(beside > Tuning.CAR_SPEED.x * 0.95,
+					"a car does not slow for %s in the next lane (slowest %.0f px/s)" % [what, beside])
+			var ahead := _slowest_driving_past(t, vertical, 1.0, reach)
+			t.check(ahead < Tuning.CAR_SPEED.x * 0.5,
+					"and it does for %s in its own (slowest %.0f px/s)" % [what, ahead])

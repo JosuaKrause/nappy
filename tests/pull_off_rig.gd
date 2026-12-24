@@ -41,6 +41,10 @@ const RUN_UP_TO := 14.0
 ## whether it stands for good.
 var stands_at_most := RUN_UP_TO
 
+## How far a car let go has come once it has moved off, in px. A turn whose arc leaves her clear by a hair's breadth can begin
+## and be asked again a tick later, a tenth of a px on, where it touches her: the car stands, and nobody sees that it stirred.
+const HAS_MOVED := 1.0
+
 ## One car of the crowd standing in lane `lane` of the fourth street of that direction on `map`, a map of nothing but
 ## `lattice`'s streets (one made for the run where none is handed in), held there by an event figure in front of it (the
 ## crowd stands for one, `CarStrategy`), with her standing on the road `from_nose` px in front of its nose; then the
@@ -49,7 +53,7 @@ var stands_at_most := RUN_UP_TO
 ## road's middle, and the other way below 0. The car stands in the middle of the fourth block, or, let go into a side
 ## street, 10px short of where its turn into the arm ahead begins. Its ticks are taken `faster` times as often as the
 ## engine's rate. The seconds from being let go to the car's first horn at her, to its strike, to the first tick it
-## moves, to the first it drives fast enough to strike anybody and to the first she is out of its path (further from
+## has moved by (`HAS_MOVED`), to the first it drives fast enough to strike anybody and to the first she is out of its path (further from
 ## its line than the strike reaches), each -1 for never; and `closest`, how near its strike box came to her on the way
 ## it drove, in px outside the box, asked at four points between each two ticks (`nearest_the_box_came()`). A run ends
 ## at the strike, once the car is on no turn and she is behind its centre, where nothing it does can reach her, or
@@ -72,7 +76,7 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 	# short of where its turn into the side street ahead begins: placed further back still, it drives up to the
 	# figure in front of that place.
 	var along := lattice.cross_streets(vertical).end_px(3) + lattice.cross_streets(vertical).block() * Tuning.TILE_SIZE * 0.5 \
-			- direction * (Tuning.CAR_STRIKE_HALF_LENGTH + from_nose)
+			- direction * (TheCar.half_length(heading) + from_nose)
 	if way == Way.INTO_A_SIDE_STREET:
 		along = _into_the_side_street(lattice, vertical, lane, line, -to_middle, Vector2i(-1, -1)).entry_point_along() \
 				- direction * 10.0
@@ -83,7 +87,7 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 	var figure := MoveProposal.new()
 	figure.use_body_radius(8.0)
 	figure.be_walked_round(true)
-	var figure_at := stands_at + heading * (Tuning.CAR_STRIKE_HALF_LENGTH + CarStrategy.FIGURE_SETBACK + 8.0)
+	var figure_at := stands_at + heading * (TheCar.half_length(heading) + CarStrategy.FIGURE_SETBACK + 8.0)
 	# Stepped into place from beside the lane on the second tick, as a figure that has moved: the crowd gives way
 	# to a figure that moved and not to one that was only put there.
 	map.list_move(figure, figure_at + heading.orthogonal() * 6.0)
@@ -104,6 +108,7 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 			at["horn"] = now[0])
 	bus.hard_fail_triggered.connect(func(_why: String) -> void: at["strike"] = now[0])
 	var off := Vector2.ZERO
+	var stood_at := PackedVector2Array([Vector2.ZERO])
 	var each := func(ticks: int) -> bool:
 		now[0] = ticks
 		if ticks == 2:
@@ -113,8 +118,9 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 			if ticks < 30 or car.speed() > 0.0:
 				return false
 			at["let go"] = ticks
+			stood_at[0] = car.position
 			map.unlist_move(figure)
-			her.global_position = car.global_position + heading * (Tuning.CAR_STRIKE_HALF_LENGTH + from_nose) \
+			her.global_position = car.global_position + heading * (TheCar.half_length(heading) + from_nose) \
 					+ inward * beside
 			off = her.global_position + inward * street.road_px()
 			at["on the road"] = Tile.is_road(map.tile_type_at_world(her.global_position))
@@ -135,7 +141,7 @@ func a_car_pulling_off_at_her(t: TestRunner, lattice: StreetLattice, vertical: b
 		if not at.has("out of its path") and absf(offset.dot(heading.orthogonal())) \
 				> car.shape().rounding_radius() + Tuning.PLAYER_BODY_RADIUS + Stroller.PRAM_BODY_RADIUS:
 			at["out of its path"] = ticks
-		if not at.has("moves") and car.speed() > 0.0:
+		if not at.has("moves") and car.position.distance_to(stood_at[0]) >= HAS_MOVED:
 			at["moves"] = ticks
 		if not at.has("drives") and car.speed() >= Tuning.CAR_STRIKE_MIN_SPEED:
 			at["drives"] = ticks
@@ -173,7 +179,7 @@ func _let_go(car: CrowdAgent, lattice: StreetLattice, vertical: bool, lane: int,
 	else:
 		var run_up: float = {Way.ROUND_SOON: 10.0, Way.ROUND_LATER: 70.0, Way.IN_ITS_ARC: 0.0}[way]
 		turn = CarTurn.about_face(lattice, vertical, direction, 3, lane, cross, from + direction * run_up,
-				CrowdLanes.road_lane(street, -direction), Vector2i(-1, -1))
+				CrowdLanes.road_lane(street, -direction), Vector2i(-1, -1), TheCar.footprint())
 	car.take_the_turn(turn, maxf(0.0, (turn.entry_point_along() - from) * direction))
 
 ## The turn from lane `lane` of the fourth street, `cross` across it, into the side street at the end of the fourth
@@ -184,4 +190,4 @@ func _into_the_side_street(lattice: StreetLattice, vertical: bool, lane: int, cr
 	var crossing := lattice.cross_streets(vertical)
 	var direction := CrowdLanes.road_direction(street, lane)
 	return CarTurn.into_an_arm(lattice, vertical, direction, 3, cross, 4 if direction > 0.0 else 3,
-			CrowdLanes.road_lane(crossing, kerb), kerb, box)
+			CrowdLanes.road_lane(crossing, kerb), kerb, box, TheCar.footprint())

@@ -35,6 +35,10 @@ func reach() -> float:
 		return Tuning.PLAYER_BODY_RADIUS
 	return maxf(Tuning.PLAYER_BODY_RADIUS, _at.distance_to(_pram_at) + _pram_radius)
 
+## All the ground she can cover where she stands, however she turns her stroller.
+func turned_every_way() -> HerGround:
+	return HerGround.new(_at, _at, reach())
+
 ## The same ground with her at `at`, facing as she does.
 func moved_to(at: Vector2) -> HerGround:
 	return HerGround.new(at, _pram_at + (at - _at) if _pram_at != Vector2.INF else Vector2.INF, _pram_radius)

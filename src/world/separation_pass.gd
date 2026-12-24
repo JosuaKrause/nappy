@@ -247,16 +247,14 @@ func edge_ahead(at: Vector2, forward: Vector2, half_width: float, widest: float,
 		nearest = minf(nearest, along - keeper.radius)
 	return nearest
 
-## **How far a capsule may move along `forward` from `at` before it touches a keeper ahead of its
-## centre**: a body whose spine runs `half_length` either side of `at` along `forward`, rounded by
-## `radius`, against every keeper a car gives way to, moving or standing, whose centre is ahead of
-## `at` and nearer the line than `radius` and at most `widest` of its own (as in `edge_ahead()`);
+## **How far a vehicle may move along `forward` from `at` before it touches a keeper ahead of its
+## centre**: a body `half.x` from its middle to its bumper and `half.y` from its line to its side,
+## against every keeper a car gives way to, moving or standing, whose centre is ahead of
+## `at` and nearer the line than the body's side and at most as much again of its own (as in `edge_ahead()`);
 ## `INF` for none, `0.0` for one it touches already. What a crowd car's step is held to
 ## (`CarStrategy.give_way_on_the_step()`).
-func room_ahead(at: Vector2, forward: Vector2, half_length: float, radius: float,
-		widest: float) -> float:
-	if _for_cars.is_empty() \
-			or not _car_bounds.grow(half_length + radius + _WIDEST_REACH).has_point(at):
+func room_ahead(at: Vector2, forward: Vector2, half: Vector2) -> float:
+	if _for_cars.is_empty() or not _car_bounds.grow(half.length() + _WIDEST_REACH).has_point(at):
 		return INF
 	var side := Vector2(-forward.y, forward.x)
 	var room := INF
@@ -266,11 +264,11 @@ func room_ahead(at: Vector2, forward: Vector2, half_length: float, radius: float
 		if along <= 0.0:
 			continue
 		var lateral := absf(offset.dot(side))
-		if lateral >= radius + minf(keeper.radius, widest):
+		if lateral >= half.y + minf(keeper.radius, half.y):
 			continue
-		var reach := radius + keeper.radius
-		room = minf(room, maxf(0.0, along - half_length - sqrt(maxf(0.0, reach * reach
-				- lateral * lateral))))
+		var beside := maxf(0.0, lateral - half.y)
+		room = minf(room, maxf(0.0, along - half.x - sqrt(maxf(0.0, keeper.radius * keeper.radius
+				- beside * beside))))
 	return room
 
 ## **One mover that keeps its course, as this pass sees it**: its move, the pose it stood at when

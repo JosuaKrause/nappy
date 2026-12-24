@@ -124,12 +124,12 @@ func _look(vertical: bool, side: AtAStreet, delta: float, velocity: Vector2) -> 
 	side.beside = absf(to_the_paint) <= CURB_PAST_THE_PAINT
 	var low := street.sidewalk_px()
 	var high := low + street.road_px()
-	if into >= low and into <= high:
+	if into > low and into < high:
 		side.on_the_road = true
 		side.wants = true
 		side.steps_out = true
 		return
-	var nearer := -1 if into < low else 1
+	var nearer := -1 if into <= low else 1
 	# The way to the nearest of the paint, across and along the street, and how she walks, measured alike.
 	var to_the_road := low - into if nearer < 0 else high - into
 	var way := Vector2(to_the_road, to_the_paint)
@@ -171,7 +171,7 @@ func _find_the_crossings(vertical: bool, side: AtAStreet, goes_along: float, kep
 		into = cross - street.start_px(index)
 		if into < -COMES_TO_IT:
 			return false
-	var on_the_road := into >= street.sidewalk_px() and into <= street.sidewalk_px() + street.road_px()
+	var on_the_road := into > street.sidewalk_px() and into < street.sidewalk_px() + street.road_px()
 	var low := street.start_px(index) + street.sidewalk_px()
 	var is_main := _map.street_kind_at(vertical, _map.world_to_tile(Vector2(low, along) if vertical else Vector2(along, low))) \
 			== GameEnums.StreetKind.MAIN

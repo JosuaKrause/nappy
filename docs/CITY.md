@@ -2818,7 +2818,7 @@ is loud, and the reason a park is quiet.
   under somebody already standing there is the one case a placement cannot prevent, so an agent in a
   pocket, which is only ever a car, is recycled like anybody who has left the field — but only
   once it is more than
-  `OUT_OF_SIGHT` from the camera, which is *nothing vanishes while you are looking at it* again. In
+  `OUT_OF_SIGHT` and half a car's length from the camera, which is *nothing vanishes while you are looking at it* again. In
   view it stands exactly where the seal caught it — no step, no steering, no turn — so a sealed
   crossing holds a car or two standing rather than shunting between its seals. The distance
   is measured from `CrowdField.centre_point()`, which is the player, and the field's own edge is
@@ -3155,8 +3155,8 @@ Top-down camera with a fake vertical extrusion:
       does, so the roof ends 8 px earlier (`CityKit.NOTCHES_OVER_THE_ROOF`); over a road or any other ground the roof ends with its lot, as
       another does, and the teeth stand those 8 px past it, since no ground is drawn under a building.
   - **One house in three or so carries a fire escape** (`FIRE_ESCAPE_SHARE`), on a `RESIDENTIAL` front of two floors or more: over two bays, a landing on
-    every floor line over the ground floor, each with its flight, and a ladder from the top one to the roof. The lowest
-    ends over the sidewalk, and nothing comes down to it. A landing has a flower pot by its own roll. A wide front may carry a second, a
+    every floor line over the ground floor, each with its flight, and none goes on to the roof. The lowest
+    ends over the sidewalk with its ladder drawn up, and nothing comes down to it. A landing has a flower pot by its own roll. A wide front may carry a second, a
     bay or more away. Her own building has none, since she has a stair inside. Behind one no window has flowers or a cooling machine, nor
     is it a tall one: whoever steps out needs the room.
   - **A wall that faces an alley or a courtyard's passage is no front** (`Building.stand_at_an_alley()`; inbox #2699: "alleyways

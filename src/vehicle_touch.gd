@@ -4,7 +4,7 @@ extends RefCounted
 ## the events' alike: which part of it she is against now, how soon she could be against it where it stands or where it goes
 ## past her, and when it is past. What a vehicle's way past her is asked by (`WayPastHer`).
 ##
-## It is made of the vehicle's own ground (`GroundShape`, laid along its heading) and holds nothing else: no vehicle is
+## It is made of the vehicle's own ground (`VehicleFootprint`, as seen along its heading) and holds nothing else: no vehicle is
 ## named here, and no size is. Only the ground counts, hers whole (`HerGround`), so somebody a vehicle's picture hides,
 ## as a house does, does not touch it.
 ##
@@ -20,17 +20,12 @@ const TOUCHES_WITHIN := 1.0
 ## The speed, in px/s, from which a vehicle moves: any motion there is, less what a brake's last tick rounds to.
 const MOVES_FROM := 1.0
 
-var _shape: GroundShape
-## Half its spine, the radius round it, and the two together: its middle to its bumper.
-var _spine: float
+var _footprint: VehicleFootprint
 var _rounding: float
-var _half_length: float
 
-func _init(shape: GroundShape) -> void:
-	_shape = shape
-	_spine = shape.spine_half_length()
-	_rounding = shape.rounding_radius()
-	_half_length = _spine + _rounding
+func _init(footprint: VehicleFootprint) -> void:
+	_footprint = footprint
+	_rounding = footprint.rounding()
 
 ## Whether a vehicle at `speed` moves.
 static func moves(speed: float) -> bool:
@@ -39,18 +34,28 @@ static func moves(speed: float) -> bool:
 ## How far apart its ground and hers are with it at `at` along `heading`, less than nothing where they overlap.
 func gap(at: Vector2, heading: Vector2, her: HerGround) -> float:
 	var least := INF
+	var core := _footprint.core_extents(heading)
 	for circle in her.circles():
-		least = minf(least, _gap_to(_seen_from(at, heading, circle), circle.z))
+		least = minf(least, _gap_to(_seen_from(at, heading, circle), circle.z, core))
+	return least
+
+## The same with its ground exactly as seen at a heading between up the screen and across it, corners and all
+## (`VehicleFootprint.distance_to()`): dearer, and asked where a turn takes it by somebody at the curb.
+func gap_in_a_turn(at: Vector2, heading: Vector2, her: HerGround) -> float:
+	var least := INF
+	for circle in her.circles():
+		least = minf(least, _footprint.distance_to(at, heading, Vector2(circle.x, circle.y)) - circle.z)
 	return least
 
 ## Which side of it she touches; its front or side where one part of her touches that and another its back.
 func side_touched(at: Vector2, heading: Vector2, her: HerGround) -> Touched:
 	var found := Touched.NONE
+	var core := _footprint.core_extents(heading)
 	for circle in her.circles():
 		var local := _seen_from(at, heading, circle)
-		if _gap_to(local, circle.z) > TOUCHES_WITHIN:
+		if _gap_to(local, circle.z, core) > TOUCHES_WITHIN:
 			continue
-		if not _is_behind(local):
+		if not _is_behind(local, core):
 			return Touched.FRONT_OR_SIDE
 		found = Touched.BACK
 	return found
@@ -81,12 +86,13 @@ const WALKS_IN_STEPS := 10
 ## The same ground with her moved off the vehicle's, straight out from the part of it she went into.
 func _pushed_off(at: Vector2, heading: Vector2, her: HerGround) -> HerGround:
 	var off := her
+	var core := _footprint.core_extents(heading)
 	for i in her.circles().size():
 		var circle := off.circles()[i]
 		var local := _seen_from(at, heading, circle)
-		var into := _gap_to(local, circle.z)
+		var into := _gap_to(local, circle.z, core)
 		if into < 0.0:
-			var out := (local - Vector2(clampf(local.x, -_spine, _spine), 0.0)).normalized()
+			var out := _straight_out(local, core)
 			off = off.moved_to(off.middle() - out.rotated(heading.angle()) * into)
 	return off
 
@@ -95,22 +101,25 @@ func _pushed_off(at: Vector2, heading: Vector2, her: HerGround) -> HerGround:
 ## goes before it touches her, and further out the band of a horn.
 func straight_on_until(at: Vector2, heading: Vector2, her: HerGround, within := TOUCHES_WITHIN) -> float:
 	var least := INF
+	var core := _footprint.core_extents(heading)
 	for circle in her.circles():
 		var local := _seen_from(at, heading, circle)
 		var reach := _rounding + circle.z + within
-		if absf(local.y) > reach or _is_behind(local):
+		var beside := maxf(0.0, absf(local.y) - core.y)
+		if beside > reach or _is_behind(local, core):
 			continue
-		# Its ground sweeps a band as wide as itself, with the round of its nose in front.
-		var round_of_it := sqrt(reach * reach - local.y * local.y)
-		if local.x < -_spine - round_of_it:
+		# Its ground sweeps a band as wide as itself, with the round of its nose's corners in front.
+		var round_of_it := sqrt(reach * reach - beside * beside)
+		if local.x < -core.x - round_of_it:
 			continue
-		least = minf(least, maxf(0.0, local.x - _spine - round_of_it))
+		least = minf(least, maxf(0.0, local.x - core.x - round_of_it))
 	return least
 
 ## Whether every part of her is behind its rear end, which driving on takes away from her.
 func is_past(at: Vector2, heading: Vector2, her: HerGround) -> bool:
+	var core := _footprint.core_extents(heading)
 	for circle in her.circles():
-		if not _is_behind(_seen_from(at, heading, circle)):
+		if not _is_behind(_seen_from(at, heading, circle), core):
 			return false
 	return true
 
@@ -118,32 +127,49 @@ func is_past(at: Vector2, heading: Vector2, her: HerGround) -> bool:
 ## whatever she does (`HerGround.seconds_to_reach()`): nothing where some of it does already. All of its ground lies beyond
 ## the line through its nearest place to her, so she is over that line before she touches any of it.
 func seconds_until_touched(at: Vector2, heading: Vector2, her: HerGround, going := Vector2.ZERO) -> float:
-	var along := clampf((her.middle() - at).dot(heading), -_spine, _spine)
-	var nearest := at + heading * along - her.middle()
+	var core := _footprint.core_extents(heading)
+	var local := (her.middle() - at).rotated(-heading.angle())
+	var nearest := at + local.clamp(-core, core).rotated(heading.angle()) - her.middle()
 	return her.seconds_to_reach(nearest.length() - _rounding - TOUCHES_WITHIN, nearest.normalized(), going)
 
 ## The px between its side's way and her ground, whichever way she turns her stroller: nothing where some turn of hers
 ## would touch what it drives over.
 func clear_beside(at: Vector2, heading: Vector2, her: HerGround) -> float:
 	var across := absf((her.middle() - at).dot(heading.orthogonal()))
-	return maxf(0.0, across - _rounding - her.reach() - TOUCHES_WITHIN)
+	return maxf(0.0, across - _footprint.half_extents(heading).y - her.reach() - TOUCHES_WITHIN)
 
 ## Whether she is so far from it that no way of `way` px brings it within `within` px of her, whichever way it turns.
 func is_out_of_reach(at: Vector2, her: HerGround, way: float, within: float) -> bool:
 	for circle in her.circles():
-		if at.distance_to(Vector2(circle.x, circle.y)) <= way + _half_length + circle.z + within:
+		if at.distance_to(Vector2(circle.x, circle.y)) <= way + _footprint.reach() + circle.z + within:
 			return false
 	return true
 
-## How long its ground is from its middle to its bumper, and how wide from its line to its side.
-func half_extents() -> Vector2:
-	return Vector2(_half_length, _rounding)
+## How long its ground is from its middle to its bumper, and how wide from its line to its side, heading along `heading`.
+func half_extents(heading: Vector2) -> Vector2:
+	return _footprint.half_extents(heading)
+
+## The furthest any of its ground is from its middle.
+func reach() -> float:
+	return _footprint.reach()
 
 func _seen_from(at: Vector2, heading: Vector2, circle: Vector3) -> Vector2:
 	return (Vector2(circle.x, circle.y) - at).rotated(-heading.angle())
 
-func _gap_to(local: Vector2, radius: float) -> float:
-	return _shape.distance_to_spine(local) - _rounding - radius
+## From `local` to its ground less `radius`, `core` being its ground inside its rounding. Less than nothing inside it: from
+## inside the core, by how far the nearest side of it is.
+func _gap_to(local: Vector2, radius: float, core: Vector2) -> float:
+	var beyond := local.abs() - core
+	var outside := beyond.max(Vector2.ZERO).length()
+	return (outside if outside > 0.0 else minf(0.0, maxf(beyond.x, beyond.y))) - _rounding - radius
 
-func _is_behind(local: Vector2) -> bool:
-	return local.x < -_half_length
+## Which way is out of its ground from `local`: away from the nearest place of the core, or, inside it, to its nearest side.
+static func _straight_out(local: Vector2, core: Vector2) -> Vector2:
+	var away := local - local.clamp(-core, core)
+	if away != Vector2.ZERO:
+		return away.normalized()
+	var left := core - local.abs()
+	return Vector2(0.0, 1.0 if local.y >= 0.0 else -1.0) if left.y <= left.x else Vector2(1.0 if local.x >= 0.0 else -1.0, 0.0)
+
+func _is_behind(local: Vector2, core: Vector2) -> bool:
+	return local.x < -core.x - _rounding

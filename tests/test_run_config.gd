@@ -488,7 +488,7 @@ func _test_main_hands_the_baby_and_the_city_plain_values(t: TestRunner) -> void:
 			# The row and its seconds are two hand-ins. A forced day owes the one forced row where day 1
 			# owes many, and the cyclist on the walk says the seconds. Whether a cyclist can come is the
 			# generated street's matter, since a badge goes up only for one who can
-			# (`EventDirector._has_a_route_while_its_badge_is_up()`), and a booted `main` has no drawn
+			# (`PendingWarning.down_her_line()`), and a booted `main` has no drawn
 			# street: she walks a stretch of this city's sidewalk that one can come down.
 			var owed := RunCity.events(city).owed_ahead()
 			t.check(owed == 1, "the events are handed --force: the day owes the forced row alone (%d)" % owed)
@@ -509,7 +509,7 @@ class CrowdPictureCount extends AtlasLibrary:
 
 	## Overrides AtlasLibrary.region.
 	func region(name: StringName) -> AtlasTexture:
-		if String(name).begins_with("crowd/"):
+		if String(name).begins_with("illustrated/crowd-"):
 			asked += 1
 		return super.region(name)
 
