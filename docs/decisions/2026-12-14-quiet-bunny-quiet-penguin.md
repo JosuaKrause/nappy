@@ -2,7 +2,7 @@
 
 The item `the-cable-repair-van.md`, the second crew of the repair van (the row `repair_van`), and with it the third, the
 power crew, which had no item on `main`: the three asked for as "sewer/cable/electricity repair van with orange cones and
-manhole" (inbox #450 in minty-hedgehog). On #2733, which lands after #2714. The item
+manhole" (inbox #450 in minty-hedgehog). On #2733, after #2714. The item
 `the-sewer-repair-van-and-its-work-site.md` leaves the queue here too: #2714 puts that van and its site into the game
 (the record golden-pelican-curly-tapir), and what a person judges of it is in the review item
 golden-pelican-dotted-elk.
