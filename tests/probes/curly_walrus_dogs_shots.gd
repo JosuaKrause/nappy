@@ -3,7 +3,9 @@ extends "res://tests/probes/curly_walrus_two_men_shots.gd"
 ## crowd and its cars, the day's other events taken off, and each of them put down by the game itself on a sidewalk of an
 ## ordinary street with no street tree in view, she beside him.
 ##
-## Not a suite: it draws rather than asserts. `MEN` names the scenes (`dog_walker`, `loose_dog`, `waits` and `comes`), `WAY` is `-1` for the other way
+## Not a suite: it draws rather than asserts. `MEN` names the scenes (`dog_walker`, `loose_dog`, `waits`, `comes` and `held`, the
+## dog sent at her across a street dug up from side to side, staged with the crowd taken off since nobody drives through it,
+## and taken a picture every 50 ms of the game, where the others are a picture every three ticks), `WAY` is `-1` for the other way
 ## along the street, `FOLLOW` cuts each picture round the dog, and without it
 ## each is the whole screen, and the rest is as in the file this one extends. The log's `AT` lines say where in each picture the dog, or the man, stands.
 ##
@@ -17,6 +19,13 @@ const RUNS := 560.0
 const COMES_FROM := 215.0
 ## How far she runs from it at the most.
 const HER_ESCAPE := 900.0
+## Where she stands before the street that is dug up and where the dog is put down beyond it, in px from the works. She is
+## turned away, as one walking off, so that neither her stroller nor the dog's head is drawn into the works where it stops.
+const SHE_FROM_WORKS := 80.0
+const DOG_FROM_WORKS := 180.0
+## How far past the middle of the block the works stand, so that the ground they shut reaches a tile further than their
+## picture and the dog is held with its head in the open, not under their boards.
+const WORKS_PAST := 16.0
 
 ## Overrides curly_walrus_two_men_shots._man.
 func _man(t: TestRunner, events: EventManager, id: String, place: String) -> void:
@@ -37,7 +46,8 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 	var middle := _at(vertical, along, line)
 	var hers := _at(vertical, along, her_line)
 	await _stand_her(t, hers, -ahead)
-	_clear(events, null)
+	var kept: Array[EventInstance] = []
+	_clear(events, kept)
 	var row := Shipped.rows().by_id(id)
 	var at := middle
 	var path := PackedVector2Array()
@@ -58,7 +68,19 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 			at = middle - ahead * RUNS * 0.6
 			hers = middle + ahead * 60.0
 			await _stand_her(t, hers, -ahead)
+		"held":
+			row = Shipped.rows().by_id("charging_dog")
+			at = hers + ahead * DOG_FROM_WORKS
+			hers -= ahead * SHE_FROM_WORKS
+			await _stand_her(t, hers, -ahead)
+			_crowd.clear()
+			# The street dug up from side to side: the works that fill a sidewalk, one beside the other across all of it.
+			for tile in range(0, streets.width() - 1, 2):
+				var across := streets.start_px(corridor) + (streets.px_of(tile) + streets.px_of(tile + 2)) * 0.5
+				var works := _at(vertical, along + way * WORKS_PAST, across)
+				kept.append(events.spawn_extra(Shipped.rows().by_id("construction"), works))
 	var thing := events.spawn_extra(row, at, path)
+	kept.append(thing)
 	await _pass(t, 2)
 	print("SHOT %s %s at %s, faces %s" % [id, place, thing.global_position, thing.facing_now()])
 	var pictures := maxi(1, int(float(OS.get_environment("CLIP")) * 60.0 / TICKS_A_PICTURE))
@@ -78,9 +100,13 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 				_hold(back, comes)
 				_hold(toward, runs)
 				_hold("run", runs)
-			await _pass(t, 1)
+			if id == "held":
+				# A drawn frame, so that three at `--fixed-fps 60` are 50 ms of the game, the clip's own pace.
+				await t.get_tree().process_frame
+			else:
+				await _pass(t, 1)
 		if is_instance_valid(thing):
-			_clear(events, thing)
+			_clear(events, kept)
 		for bubble: Node in t.get_tree().root.find_children("*", "ThoughtBubble", true, false):
 			(bubble as CanvasItem).visible = false
 		await RenderingServer.frame_post_draw
@@ -101,8 +127,9 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 					thing.clock(), thing.global_position.distance_to(_her.global_position),
 					"waits " if thing.is_waiting() else "", "warns " if thing.is_telegraphing() else "",
 					"leaves" if thing.is_on_its_way_out() else ""])
-	if is_instance_valid(thing):
-		events.retire(thing)
+	for left: EventInstance in kept:
+		if is_instance_valid(left):
+			events.retire(left)
 	for action: String in ["move_left", "move_right", "move_up", "move_down", "run"]:
 		_hold(action, false)
 	_her.set_physics_process(false)
@@ -115,7 +142,7 @@ func _hold(action: String, held: bool) -> void:
 		Input.action_release(action)
 
 ## Takes off every event of the day but `kept`: the game sends her more as she stands.
-func _clear(events: EventManager, kept: EventInstance) -> void:
+func _clear(events: EventManager, kept: Array[EventInstance]) -> void:
 	for other: EventInstance in events.instances().duplicate():
-		if other != kept:
+		if not kept.has(other):
 			events.retire(other)

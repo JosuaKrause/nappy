@@ -6,7 +6,8 @@ extends DogLook
 ## **What it is about to do is its stance.** It sits while it waits for her. Once it notices her it stands up and
 ## warns: head low, teeth, the hair on its shoulders up, barking; where it sat turned another way it comes round to her
 ## as it stands up. Then it comes, flat out. When it lets go of her it
-## turns away and leaves at an easy trot, and where something shut keeps it from her it stands and stares at her.
+## turns away and leaves at an easy trot, and where something shut keeps it from her it stands and stares at her. Once its
+## chase is over it makes no noise, so it never barks then.
 
 ## How often it barks while it warns, twice each time, and how long its mouth is open, in seconds.
 const BARKS_EVERY := 0.9
@@ -105,7 +106,9 @@ func _pose() -> ModelledFigure.Pose:
 	if event.is_standing_for_its_notice() and now - _sat_at < ModelledFigure.DOG_STANDS_UP:
 		return ModelledFigure.Pose.RISING
 	if event.is_standing_for_its_notice() or event.is_facing_her_shut_off() or now - _ran_at > HOLDS_BACK_FOR:
-		return ModelledFigure.Pose.ALERT_BARKING if _barks() else ModelledFigure.Pose.ALERT
+		# One whose chase is over emits nothing, so no bark is drawn for it (inbox #2666 in fluffy-panda's dog).
+		var barks := not event.is_on_its_way_out() and _barks()
+		return ModelledFigure.Pose.ALERT_BARKING if barks else ModelledFigure.Pose.ALERT
 	return ModelledFigure.Pose.JOGGING if event.is_on_its_way_out() else ModelledFigure.Pose.RUNNING
 
 ## How far into `pose` it is: the ground covered for a run, and the seconds for what it does on the spot.
@@ -118,7 +121,7 @@ func _into(pose: ModelledFigure.Pose) -> float:
 			return minf(event.clock() - _sat_at, ModelledFigure.DOG_STANDS_UP * 0.9)
 	return event.clock()
 
-## Its field has no beat, so it barks by the clock while it warns.
+## Its field has no beat, so it barks by the clock.
 ##
 ## Overrides DogLook._barks.
 func _barks() -> bool:

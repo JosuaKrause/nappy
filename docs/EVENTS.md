@@ -960,7 +960,7 @@ she stands: one that left her view and came back from another side would come at
 contract does not allow. **A man a vehicle let out takes one up to twice that long**
 (`EventPursuit.OUT_OF_A_VEHICLE_TIMES`), seen whole the same: he stands in her view, and what keeps him from her is as a
 rule the van he got out of, whose way round is just past the short one. Once on it, it lets go where she has walked on until the way is neither. With no such way it
-stops after about a second, faces her over what is shut for a moment, the dog in its alert pose, and turns away; its
+stops after about a second, faces her over what is shut for a moment, the dog in its alert pose without a bark, and turns away; its
 noise and its caret are over with its chase, and she has not outrun it (`EventInstance.Figure.is_shut_off()`). **The two
 guards who walk round buildings from the first keep their own rule** and come however far it is: the roadblock's posted
 guard and day 13's task guard once set on her. A dog that waits on the map notices her only along a clear line, so it takes
