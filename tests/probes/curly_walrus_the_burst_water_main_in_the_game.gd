@@ -84,7 +84,7 @@ func _take(t: TestRunner, place: String) -> void:
 func _lay_the_full_colors(t: TestRunner, named: String, middle: Vector2, loop: StreetLoop.Loop, on: String) -> void:
 	t.get_tree().paused = true
 	await _save(t, named + "-by-number")
-	for moving: Node in t.get_tree().root.find_children("Moving*", "Node2D", true, false):
+	for moving: Node in t.get_tree().root.find_children("*", "Node2D", true, false):
 		var its := moving as StreetLoopLook.Moving
 		if its == null or its.global_position.distance_to(middle) > 200.0:
 			continue
