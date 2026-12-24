@@ -414,9 +414,12 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 		var sited := seal_street(rows, map, segment, candidate, route, trees, emptied,
 				not spec.seals_off_the_main_road(), region)
 		if not _leaves_the_ways_in_open(map, sited, house_doors, trees, route, region):
-			var instead_of_it := _quiet_ones(rows, _others_offered(rows, map, segment, candidate, day,
-					lined.has(key), on_a_precinct))
+			var offered := _others_offered(rows, map, segment, candidate, day, lined.has(key), on_a_precinct)
+			var instead_of_it := _quiet_ones(rows, offered)
 			instead_of_it.append(_what_the_next_number_draws(rows, pictures, day, rng, lined.has(key), on_a_precinct))
+			if sited.bodies().any(func(body: EventPlan) -> bool:
+					return map.fixtures().has_a_pit_under(body.body_ground().box())):
+				instead_of_it.append_array(offered)
 			for other in instead_of_it:
 				var emptied_by_it: Array[Vector2i] = []
 				if other.id == candidate.id or other.strength != Strength.HARD or not _has_a_site_clear_of_the_walk(rows, map, segment, other,
@@ -1338,7 +1341,8 @@ static func _hang_the_chutes(map: CityMap, sited: SitedSeal, windows: FrontPlace
 ## one, and `plan_day()` asks for another hard picture that leaves them open: the quiet ones first, the narrowest before the
 ## others (`_quiet_ones()`), then the one the day would draw next (`_what_the_next_number_draws()`), so that a crash, the one
 ## loud picture that shuts a street, stands in its place no more often than the day draws one. Where none of those does it
-## stands before the door or the mouth. No other seal is asked: those that shut a street in one row are as short along it as
+## stands before the door or the mouth, but never in a tree: where its street has no room for it at all, any other hard picture
+## that leaves them open takes its place, the loud one too. No other seal is asked: those that shut a street in one row are as short along it as
 ## a door is wide, and a soft seal's bodies leave the road open.
 static func _leaves_the_ways_in_open(map: CityMap, sited: SitedSeal, house_doors: FrontPlaces, trees: Dictionary,
 		route: RouteSource, standing: Array[EventPlan]) -> bool:

@@ -15,11 +15,15 @@ it; she is put down by the probe. The river stands still in the clip beside the 
 | `paved-across-upper.webp`, `paved-across-lower.webp` | The pedestrian street along the shore, beside the houses and beside the railing |
 | `paved-up.webp`, `paved-up-from-above.webp` | A pedestrian street running up, from below and from above |
 | `dusk.webp` | The four kinds of street at dusk |
+| `clouds.webp` | The thought bubble of a press against each thing that shuts a whole street, twice as large as on the screen |
 | `by-number-beside-full-colors.webp` | One picture of the loop as the game shows it, by number, on the left, and in all its colors in the same place on the right; by day above, at dusk below |
 
 **How the game's pictures were made.** `colors.py` painted the pictures of the other folder with 255 colors a loop, for a page of numbers in place of colors
 (`docs/VISUALS.md`, "Colors by number"); it prints how far each loop moved from its full colors: 1.6 to 1.9 of 255 in the middle, 99 pixels of 100 within 11, the worst
 79. `tools/render-models.sh burst-water-main` renders the model again and runs it.
+
+**The small picture for the thought bubble**, `art/illustrated/burst-water-main/icon.png`, is cut by `uv run python icon.py ../../../art/illustrated/burst-water-main`.
+`clouds.webp` is `SHEET_ONLY_TITLE=shut: tools/test.sh probes/olive_yak_thought_sheet.gd`, its top part enlarged in hard pixels.
 
 **How the clips were made**, on the code of ee2ed0fd1804df7e45c2fa131e76073fbb61a5b5:
 

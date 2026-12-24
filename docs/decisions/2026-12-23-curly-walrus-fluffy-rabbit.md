@@ -41,6 +41,13 @@ bits not the entire texture" (sunny-lynx), was said of a stutter and of a founta
 in 98 of 100 of the squares of 8 px. The alternative is a still picture of the rest beside the moving ones; it would be one more picture for each street
 and spare a fifth of the pixels. What the word was for holds: the ground is not drawn again, and the water is on nodes of its own that alone are drawn again, 20 times a second.
 
+**What is shown small is a picture of its own.** A thought bubble and a badge lay a picture as it is on its page, and filter it, so a page of numbers showed as black and white noise in
+the cloud of a press against a main. The middle of the break is cut out of the loop's first picture, 150 by 92 px, in its colors on the events' page
+(`StreetLoop.icon()`, the evidence's `icon.py`). A cloud that wears the shader was weighed and is out: the cloud draws all its layers on one canvas item and
+filters them. `AtlasLibrary.region()` refuses a picture held by number, so nothing can lay one without its colors.
+
+**The shader is drawn once behind the boot** with the game's others, and `tests/test_camera_start.gd` reads the folder of shaders, so that none can be left out.
+
 **What two in view cost**, in microseconds, the middle of four runs a side and in brackets the lowest and the highest, run in turn with main on a busy machine
 (`tests/probes/curly_walrus_two_burst_mains_cost.gd`):
 
@@ -54,27 +61,39 @@ So it costs a frame no more than the old one did, within what one run differs fr
 
 **Where it stands.** At 154 px it is three times as long as the band it had, so it covers more of what opens onto its street. It takes the place nearest the
 street's middle with room for all of its ground, both crossing sidewalks free, before no house's door and across no alley's mouth. A street with no such place
-takes another of the day's hard pictures that leaves them open; where there is none, the main stands where it did
-(`SealPlanner._leaves_the_ways_in_open()`). Ten cities on days 1, 3, 5, 9 and 13, beside main 5adba71637ac78fd5af885550c14fff47ad2493e
+takes another of the day's hard pictures that leaves them open: a quiet one first (burnt-out cars from the day they may stand, a fallen tree where one
+fits, a works fence on a pedestrian street), then the one the day would draw next, read off a copy of its chance so that no other street changes. Where
+that is none that fits, the main stands at the place with room nearest the middle (`SealPlanner._leaves_the_ways_in_open()`, `_quiet_ones()`,
+`_what_the_next_number_draws()`). Ten cities on days 1, 3, 5, 9 and 13, beside main 5adba71637ac78fd5af885550c14fff47ad2493e
 (`tests/probes/curly_walrus_ways_in_by_the_burst_main.gd`):
 
 | | Main | Here |
 |---|---|---|
-| Burst water mains | 817 | 718 |
-| Standing before a house's door | 98 | 60 |
-| Across the mouth of an alley | 38 | 13 |
+| Burst water mains | 817 | 786 |
+| Standing before a house's door | 98 | 125 |
+| Across the mouth of an alley | 39 | 30 |
 | On a tree's pit | 8 | 0 |
 
+| Kind of picture, in ten cities on five days | Main | Here |
+|---|---|---|
+| Burst water main | 817 | 786 |
+| Car crash | 471 | 477 |
+| Works fence | 59 | 62 |
+| Fallen tree | 37 | 47 |
+| Bodies of burnt-out cars, four or six to a street | 1574 | 1638 |
+
 - **As many streets are shut**: on 48 of the 50 days the same number, on the other two one more.
-- **19 of the 60 stand before a door that is open on main**, all of them on day 1, about two a city. Those streets have no 174 px between two doors,
-  asked in steps of 2 px too, and day 1 offers an ordinary street no other hard picture but the fallen tree, which needs a tree. The choice was between that
-  door and leaving the street open; the street stays shut.
+- **33 streets have a main before a door and have none so on main**, 19 of them on day 1, about two a city, and 10 on day 3. Those streets have no 174 px between
+  two doors, and the day offers them nothing quiet that shuts a street: on days 1 to 3 there is only the fallen tree, which needs a tree. The street stays shut.
+- **A crash in the main's place was tried and is out.** With the narrowest picture first, 99 mains gave way and 74 of them to a crash, the one loud thing that shuts a
+  street: 60 stood before a door and 13 across an alley in place of 125 and 30, for a sixth more crashes (471 to 545), which is a change of the day's balance nobody asked for.
 - **The power station's door is never behind one.**
 
 **Choices the words left open, each open to the player's overturn.**
 
-- **A door behind the water on day 1** where the street has no other place, as above. The alternative is a pair of delivery vans, which leaves the road open.
-- **99 of 817 mains gave way to another picture**, most of them to burnt-out cars from day 4 on. The alternative is that they stay before the doors.
+- **A door behind the water** where the street has no other place and the day no other quiet picture, as above, and an alley's mouth in 30 cases. The alternatives are a
+  crash there, 74 more in ten cities on five days, or a pair of delivery vans, which leaves the road open.
+- **31 of 817 mains gave way to another picture**: burnt-out cars from day 4 on, fallen trees and works fences before, and 6 crashes the day drew.
 - **The water one cannot see through is solid**; the alternative, the torn road alone (114 and 89 px), lets her walk into the brown water as far as the slabs.
 
 ## What the player asked of it
@@ -91,12 +110,15 @@ takes another of the day's hard pictures that leaves them open; where there is n
 - "should still be possible to avoid them but it should be clear that that road cannot be taken" (PLAYTEST-01), of what shuts a street. **Met**: the road is torn open from house to house, with no gap to walk through.
 - "vertical barriers look wrong (just sideways textures stacked on top of each other)" (PLAYTEST-64). **Met**: a street running up has pictures of its own, rendered from that side.
 - "only things like a fallen tree (which blocks the whole street) should prevent cars from entering" (PLAYTEST-78), and "inside fully blocked streets (eg tree) restaurants etc can still spawn which is silly" (PLAYTEST-49). **Met as before**: it shuts the whole street, and neither rule was changed.
+- "the graphics don't look like the in-game counterparts so that's very confusing" (inbox #1811 in speckled-elk), of the pictures in the thought bubble. **Met**: pressed against a water main, she thinks of the middle of the break itself, cut out of its own picture in its own colors; the picture of the clouds above, and `tests/test_atlas_events.gd`.
+- "at the same time a courtyard can be completely sealed off by a barrier because it blocks the entrance alley" and "the same applies to alleys" (PLAYTEST-20 1). **Met in part, better than on main**: 30 mains leave no way into an alley's mouth from their street, 39 on main, because their street has no other place for them. That a day stays winnable was not changed: the ways to the calm places are worked out with these streets shut. It stands under the choices.
+- "roofs also should be drawn over objects" and "the barrier looks on top of the roof in those pictures" (PLAYTEST-57). **Met**: the last 16 px lie under the roof of the lower house, in the clip of the lower sidewalk.
 - "also there shouldn't be any barricades on the main road ever." (inbox #1186 in gentle-owl). **Met as before**: where a street may be shut was not changed.
 - "static blockages in general shouldn't increase excitement" (PLAYTEST-25). **Met**: it is as silent as before.
 
 Their words for every model of its kind:
 
-- "this is a general rule. use the full sidewalk and include the part under the roof in the measurement" (inbox #2752 in calm-gecko). **Met**: from house to house on every street, the last 16 px under the roof below; the clip "Street across, lower sidewalk" and `tests/test_street_loop.gd`.
+- "this is a general rule. use the full sidewalk and include the part under the roof in the measurement" (inbox #2752 in calm-gecko). **Met**: from house to house on every street, the last 16 px under the roof below; the clip "Street across, lower sidewalk" and `tests/test_seals.gd`.
 - "why is it the small cars?" and "why do you keep adding small things?" (inbox #2752 in calm-gecko), and "move what we have already in the game so we don't constantly get old versions of things in mockups" (inbox #2706 in spry-marten). **Met**: the clips are the running game, with the trees that are still drawn the old way, the cars and the other events taken off the street.
 - "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten) and "but yeah don't skimp on models" (inbox #2277 in sandy-heron). **Met**: a Blender model.
 - "the high resolution graphics don't fit the low resolution screen and it just looks noisy" (PLAYTEST-42). **Met**: rendered at 25 px to a metre, the size she is drawn at.

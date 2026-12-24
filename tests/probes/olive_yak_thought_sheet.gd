@@ -10,7 +10,8 @@ extends RefCounted
 ## picture is a region of an existing page.
 ##
 ## **What is on it.** First every hint that is not about a thing seen (the way to the park, the wrong way, the
-## crosswalk, crossing the street, turning back, the chalk mark, the hut). Then each row that declares a thought
+## crosswalk, crossing the street, turning back, the chalk mark, the hut), and turning back from each thing that shuts a
+## whole street (`SealPlanner.candidates()`), whose own picture the cloud shows. Then each row that declares a thought
 ## (`EventDef.thought()`), one cloud for each case its declaration may raise (the cases `SeenThings` names it by:
 ## *keep away*, with *cross* where it declares that answer), the row's thought picture
 ## (`EventPictures.thought_picture_of()`) beside three sound lines for a thing to avoid, beside the arrow across its
@@ -182,6 +183,14 @@ func _sections(pictures: HintPictures, signs: HintSigns, words: HintWords) -> Ar
 			EventPictures.overlaid(EventPictures.silhouette_of(EventDef.Look.CHECKPOINT_HUT)), Vector2i.ZERO,
 			"the checkpoint hut", "you may pass this door", WalkThroughHutWatcher.HUT))
 	sections.append({"title": "Hints that are not about a thing seen", "clouds": fixed})
+	var shut: Array[_Cloud] = []
+	for seal in SealPlanner.candidates():
+		if seal.strength == SealPlanner.Strength.HARD:
+			var row := Shipped.rows().by_id(seal.def_ids[0])
+			shut.append(_fixed(pictures, signs, words, HintKind.Kind.TURN_BACK,
+					EventPictures.overlaid(EventPictures.silhouette_of(row.picture())), Vector2i.LEFT,
+					"shut: %s" % row.id(), "this street is shut, go back"))
+	sections.append({"title": "Turning back from what shuts a street: the picture of the thing she is pressed against", "clouds": shut})
 	var avoid: Array[_Cloud] = []
 	for def in CatalogueRows.every():
 		var spec := def.thought()
