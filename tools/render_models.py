@@ -121,9 +121,10 @@ def _out(name: str) -> tuple[str, str]:
 
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
 PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
-# Both floors a playground may have; the mats that script makes too are not the game's.
+# Both floors a playground may have and the mat at a slide's end. That script makes a second color for poured rubber,
+# which is not the game's.
 PLAY_FLOORS = (
-    *("play_poured", "play_shape_7x4", "play_shape_3x3", "play_tiles", "play_tile_light"),
+    *("play_poured", "play_tiles", "play_tile_light", "play_mat"),
     *(f"play_edge_{side}" for side in "nsew"),
 )
 FLASHING = "lilac-lemur-flashing-lights-2026-12-22"
@@ -614,6 +615,8 @@ FAMILIES: tuple[Family, ...] = (
             Blender(_record(PARK_THINGS, "render.py"), _out("park-models"), card=True),
             # The swings again, with brighter chains, over those of the step before.
             Blender(_record(PLAYGROUND, "make_swing.py"), _out("park-models"), card=True),
+            # The larger sandbox over the small one, and its front plank.
+            Blender(_record(PLAYGROUND, "make_sandbox.py"), _out("park-models"), card=True),
             Blender(_record(PARK_THINGS, "gravel.py"), _out("park-gravel"), card=True),
             Python(
                 _record(PARK_THINGS, "family.py"),

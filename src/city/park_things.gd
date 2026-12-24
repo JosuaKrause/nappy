@@ -52,7 +52,7 @@ const GROUND: Dictionary[StringName, Vector2] = {
 	&"hedge": Vector2(24.0, 49.0), &"tree": Vector2(44.0, 106.0), &"gatepost": Vector2(8.0, 36.0),
 	&"round_bed": Vector2(30.0, 22.0), &"long_bed": Vector2(34.0, 15.0), &"statue": Vector2(28.0, 79.0),
 	&"swing": Vector2(41.0, 46.0), &"slide": Vector2(35.0, 43.0), &"seesaw": Vector2(36.0, 25.0),
-	&"sandbox": Vector2(28.0, 23.0), &"pit": Vector2(15.0, 12.0), &"pond": Vector2(148.0, 84.0),
+	&"sandbox": Vector2(41.0, 40.0), &"pit": Vector2(15.0, 12.0), &"pond": Vector2(148.0, 84.0),
 	&"pond_reeds_a": Vector2(20.0, 44.0), &"pond_reeds_b": Vector2(16.0, 37.0), &"park_lamp": Vector2(9.0, 77.0),
 	&"fountain": Vector2(33.0, 39.0), &"fountain_water": Vector2(25.0, 41.0),
 	&"fountain_large": Vector2(61.0, 67.0), &"fountain_large_water": Vector2(49.0, 73.0),
@@ -106,7 +106,7 @@ const SHADOW_GROUND: Dictionary[StringName, Vector2] = {
 	&"tree": Vector2(91.0, 12.0), &"fountain": Vector2(39.0, 21.0), &"fountain_large": Vector2(68.0, 39.0),
 	&"hedge": Vector2(42.0, 24.0), &"long_bed": Vector2(35.0, 10.0), &"park_lamp": Vector2(51.0, 4.0),
 	&"pond": Vector2(149.0, 81.0), &"pond_reeds": Vector2(36.0, 5.0), &"round_bed": Vector2(31.0, 19.0),
-	&"sandbox": Vector2(32.0, 16.0), &"seesaw": Vector2(41.0, 4.0), &"slide": Vector2(39.0, 5.0),
+	&"sandbox": Vector2(45.0, 32.0), &"seesaw": Vector2(41.0, 4.0), &"slide": Vector2(39.0, 5.0),
 	&"statue": Vector2(50.0, 17.0), &"swing": Vector2(66.0, 13.0),
 }
 

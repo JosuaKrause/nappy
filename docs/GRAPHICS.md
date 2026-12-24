@@ -939,11 +939,12 @@ the logo flattened onto opaque white; the rounded slate icon plate remains part 
 
 **A playground's floor** is of the same family and lies in a park as the paths do: soft rubber, as playgrounds have it, inside a
 band of concrete level with it. `Playground` (`src/city/playground.gd`) says which pieces a ground of its size has, where they
-stand, and which islands of a second color a poured floor has under the swings and the slide's end and under the seesaw.
-There are two floors, poured rubber in two colors (`play_poured` with a `play_shape_*`) and square rubber tiles (`play_tiles` with a
-few `play_tile_light`), and **one constant says which every playground has** (`GroundTiles.PLAY_FLOOR`). A rubber tile is 16 px wide
-and a third of a tile of the game deep. The floor begins at the playground's own corner. `make_play.py` in
-[its folder](evidence/minty-ibis-the-playground-floor-2026-12-23/README.md) renders it, and `make_swing.py` there the swings.
+stand, and where a light mat (`play_mat`) lies at the slide's end; no mat lies under the swings. There are two floors, poured rubber
+in one color (`play_poured`) and square rubber tiles (`play_tiles` with a few `play_tile_light`), and a park has one or the other by
+the city's seed, half of them each (`GroundTiles.play_floor_of()`). A rubber tile is 16 px wide and a third of a tile of the game
+deep. The floor begins at the playground's own corner. `make_play.py` in
+[its folder](evidence/minty-ibis-the-playground-floor-2026-12-23/README.md) renders it, `make_swing.py` there the swings, and `make_sandbox.py` the
+sandbox of 80 by 64 px, whose front plank is a picture of its own (`sandbox_front`) that lies over the children in it.
 
 ## PNG replacements
 

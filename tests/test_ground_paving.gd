@@ -318,6 +318,6 @@ func _test_a_playground_has_concrete_all_round(t: TestRunner) -> void:
 			var long := band.size.x if side in ["n", "s"] else band.size.y
 			t.check(ground.encloses(band) and is_equal_approx(long, ground.size.x if side in ["n", "s"] else ground.size.y),
 					"the concrete runs the whole %s side (%s of %s)" % [side, band, ground])
-		t.check(GroundPaving.new(map).floor_from(tiles.position, GroundTiles.PLAY_FLOOR) == ground.position,
+		t.check(GroundPaving.new(map).floor_from(tiles.position, GroundTiles.play_floor_of(map, block)) == ground.position,
 				"its floor begins at its corner")
 		region.free()

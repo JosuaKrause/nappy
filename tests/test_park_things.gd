@@ -30,7 +30,7 @@ func run(t: TestRunner) -> void:
 
 func _pictures() -> Array[StringName]:
 	var named: Array[StringName] = []
-	for thing: StringName in ALONE + ParkThings.TREES + ([&"park_lamp_lit", &"park_lamp_glass", &"pit", &"round_wide"] as Array[StringName]):
+	for thing: StringName in ALONE + ParkThings.TREES + ([&"park_lamp_lit", &"park_lamp_glass", &"sandbox_front", &"pit", &"round_wide"] as Array[StringName]):
 		named.append(ParkThings.picture(thing))
 	for tile in _tiles_of_a_rim():
 		for low: bool in [false, true]:

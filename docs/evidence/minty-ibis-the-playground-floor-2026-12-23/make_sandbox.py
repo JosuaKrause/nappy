@@ -12,6 +12,7 @@ that laid over the whole again it changes nothing and lies over whoever kneels b
 """
 
 import itertools
+import json
 import random
 import sys
 from pathlib import Path
@@ -20,8 +21,10 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "sandy-penguin-the-parks-things-as-pictures-2026-12-22"))
 
 import numpy as np  # noqa: E402
-import render  # noqa: E402  # it puts the folders of the next two on the path
+import render  # noqa: E402
 
+# isort: split
+# `render` puts the folders of these two on the path.
 import bench  # noqa: E402
 import square  # noqa: E402
 
@@ -82,6 +85,10 @@ def front(out, samples):
     render.save(small, out / "sandbox.png")
     small[mask[..., 3] < 0.5 * mask[..., 3].max()] = 0
     render.save(small, out / "sandbox_front.png")
+    listed = out / "things.json"
+    table = json.loads(listed.read_text())
+    table["sandbox"]["foot"] = [int(v) for v in at]
+    listed.write_text(json.dumps(table, indent=1) + "\n")
     print("made sandbox", small.shape, [int(v) for v in at], flush=True)
 
 
