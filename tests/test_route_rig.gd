@@ -1665,7 +1665,7 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## did: a body pushed her on CI's runner at the turn and not on an arm64 machine, and the walks parted by
 ## 11 px). **A walk that reaches its goal inside the window is no golden either**: it ends in a 12 px
 ## back-and-forth whose phase differs between machines, as day 8's does on run seeds 1, 2, 3, 5 and 9,
-## so day 10's never idles, and act 4's, day 12's on run seed 17, ends a sample short of the calm
+## so day 10's never idles, act 2's ends a sample short of the day's task, and act 4's, day 12's on run seed 17, ends a sample short of the calm
 ## ground it comes to, where the rig paces to settle the baby (`RouteRig._pace()`).
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
@@ -1683,9 +1683,9 @@ const WALKS: Array[Array] = [
 		Vector2(5633.0, 3138.0), Vector2(5700.0, 3038.6), Vector2(5776.0, 2943.9), Vector2(5776.0, 2778.3),
 		Vector2(5740.6, 2648.7), Vector2(5740.0, 2483.1), Vector2(5740.0, 2317.5), Vector2(5740.0, 2151.9),
 		Vector2(5740.0, 1986.3), Vector2(5740.0, 1820.7), Vector2(5740.0, 1655.1), Vector2(5740.0, 1489.5),
-		Vector2(5740.0, 1323.9), Vector2(5855.1, 1266.0), Vector2(5968.0, 1216.4), Vector2(5919.6, 1302.0),
-		Vector2(5754.0, 1302.0), Vector2(5740.0, 1451.0), Vector2(5740.0, 1616.6), Vector2(5740.0, 1782.2),
-		Vector2(5756.4, 1928.8), Vector2(5888.0, 1963.6), Vector2(6000.4, 1918.4), Vector2(6132.3, 1890.0),
+		Vector2(5740.0, 1323.9), Vector2(5855.1, 1266.0), Vector2(5968.0, 1216.4), Vector2(5886.5, 1266.0),
+		Vector2(5738.7, 1249.5), Vector2(5740.0, 1083.9), Vector2(5740.0, 918.3), Vector2(5674.6, 810.6),
+		Vector2(5509.0, 810.0), Vector2(5343.4, 810.0),
 	]],
 	[10, 2, [
 		Vector2(3504.0, 3894.5), Vector2(3371.6, 3930.0), Vector2(3206.0, 3930.0), Vector2(3040.4, 3930.0),
