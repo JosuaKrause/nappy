@@ -224,7 +224,7 @@ own sidewalk is walked on, so that nobody has to go round them; `tests/test_curb
 ## Of a car and a walker of the crowd only one ever waits for the other
 
 **A walker at a curb looks at the cars, and a car looks at who is on the road, never at who stands at a curb**
-(inbox #2752; the split is the builder's, the record leafy-magpie). With both waiting for the other each stood until a third thing
+(inbox #2752 in calm-gecko; the split is the builder's, the record leafy-magpie). With both waiting for the other each stood until a third thing
 moved. So a car's courtesy is the walker's to use: he sets out before one that can still stop calmly
 (`CarStrategy.CAR_ZEBRA_APPROACH_BRAKE`), and it stops because he is on the road.
 

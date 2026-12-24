@@ -2682,7 +2682,7 @@ is loud, and the reason a park is quiet.
   stand at the curb facing the road and go when it turns green, at every red. **The others go over on red when no car
   would hit them**: one is over the road before a car that comes could be at the crosswalk, or lets it
   by first, and stands at the curb until then.
-- **Nobody of the crowd is driven through at a crosswalk** (inbox #2752): its cars and its people look at each other.
+- **Nobody of the crowd is driven through at a crosswalk** (inbox #2752 in calm-gecko): its cars and its people look at each other.
   **Where no light decides, whoever is on foot goes first.** He looks before the first step onto any road (`GapInTheTraffic`):
   a car that can still stop calmly before the junction holds him up as little as one that stands there, since it stops for
   whoever is on the road (`PeopleOnTheRoad`), so the ones at a curb go over together; one that comes too fast for that he lets

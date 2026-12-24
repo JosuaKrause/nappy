@@ -512,17 +512,19 @@ func _test_a_car_that_turns_stops_for_who_is_on_foot(t: TestRunner) -> void:
 	for sidewalk: int in [0, 1]:
 		var crowd := _side_crowd(t)
 		var at := Vector2(up.line(SIDE, sidewalk, 0), up.distance_to_the_curb(STREET, 0.0, 1.0) - 40.0)
-		var walker: CrowdAgent = crowd.add_recipe_actor("up", CrowdAgent.Kind.WALKER, at, Vector2.DOWN, PACE, 1).actor
+		var walker: CrowdAgent = crowd.add_recipe_actor("up", CrowdAgent.Kind.WALKER, at, Vector2.DOWN, Tuning.PEDESTRIAN_SPEED.x, 1).actor
 		while up.distance_to_the_curb(STREET, walker.position.y, 1.0) > 4.0:
 			crowd.step(STEP)
 		var car := _side_car(crowd, 125.0)
-		var waits := false
-		for tick in 12:
+		var slowest := INF
+		var has_turned := false
+		for tick in 90:
 			crowd.step(STEP)
-			waits = waits or car.is_turning() and car.lane().strategy().waits_for_people()
-		t.check(car.is_turning(), "the car turns")
-		t.check(waits == (sidewalk == 0),
-				"it waits for somebody on the crosswalk it turns over, and not for one on the other side of the junction (%d)" % sidewalk)
+			has_turned = has_turned or car.is_turning()
+			slowest = minf(slowest, car.speed())
+			t.check(not _is_under(walker, car), "a car that turns drives through nobody")
+		t.check(has_turned, "the car turns")
+		t.check((slowest < 30.0) == (sidewalk == 0), "it brakes for somebody on the crosswalk it turns over, and not for one on the other side of the junction (%.0f px/s)" % slowest)
 		free_crowd(crowd)
 	_map.clear_day_holds()
 
