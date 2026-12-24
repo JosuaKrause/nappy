@@ -1475,7 +1475,7 @@ func hide_the_spine_entry() -> void:
 ## `has_left_the_map()`: ordinary agents get one tile, northbound cars stop inside the dark.
 ##
 ## **A departure's tile of slack is never seen**: it happens at the edge of the field's own box,
-## hundreds of pixels from the camera, so the one frame it is a tile into the scree changes
+## hundreds of pixels from the camera, so the one frame it is a tile into the mountain changes
 ## nothing anybody is looking at. An entry is the one placement that can be the very first frame
 ## on screen, and the plain boundary is exactly where a player standing at the edge of the map is
 ## looking — so an ordinary walker or car may not land past it at all. A car arriving on the

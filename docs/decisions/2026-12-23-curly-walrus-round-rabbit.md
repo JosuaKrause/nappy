@@ -12,6 +12,12 @@ sea wall with its rail and lanterns, and the fence. The models, the pictures and
   cables lie over the cars, its deck and shadow under them.
 - **The ground lays the edge**: the mountainside comes round every 640 px counted from the tunnel's middle, so the front, which
   has the same mountain round it, takes the place of one; the sea wall every 320, the fence every 64, turned over at the east.
+- **No mark is covered by the edge.** The front with its dark and the bridge's towers lie on a layer of their own between
+  whoever walks or drives and the warnings (`DrawLayer.Layer.OVERHANGS`), under her exclamation mark, the baby's cue and
+  the thought. The caret is drawn with its thing, on the thing's own layer, so under those pieces, and under a quay
+  lantern, it is drawn on a node of its own raised to the warning layer (`Overhangs`, `MarkNode`). Raising every caret
+  everywhere was rejected: it would put each over the buildings, which hide one now. The dark inside the tunnel is under
+  the marks too, so a car coming out at her shows its caret before the car is out.
 - **The bridge is drawn 512 px further than she and the cars go on it.** She is walked to 1280 px in the escape, and there the
   view reaches some 257 px on: the old deck ended in the last picture.
 - **The lanterns burn with the street lamps** (`StreetLamps`) and lay their light on the ground. The lamps inside the tunnel burn by day
@@ -81,6 +87,8 @@ Every sentence of the player's on the two ways out and the edge between them, an
 - "hmm fence is invalid" · "confirmed the new file is valid" (PLAYTEST-50 5). Said of a drawing's file, which is in the archive now.
 - "currently, the water front just goes directly into a short wall and then water. it should be improved, also either have a guard rail or ship bollards. and maybe laterns" (inbox #451 in minty-hedgehog). **Met**: the rail and the lanterns are models, and the lanterns burn at dusk, `quay-at-dusk`.
 - "the water currently goes all the way to the street. there should be a wall ~one tile high." (inbox #1949 in coral-osprey). **Met**: the wall is 32 px high.
+- "regarding the bulkhead if the splash goes up the wall that area needs to be wet afterwards. it's a simple rule. wherever there was any water/splash drawn it is wet and fades back to dry" (inbox #2560 in fluffy-koala). **Met**: the water's own wet record lies over the modelled stone, `the-wall-stays-wet`: after a splash the stone stays dark in its shape.
+- "splash is good -- let's limit how dark it can be though -- should be more subtle" (inbox #2560 in fluffy-koala), "drying of the wall should also take longer so it doesn't look like just a replay of the splash itself" (inbox #2569 in fluffy-koala). **Met** before and unchanged: the darkness and the drying are `SeaWallWater`'s, which this leaves as it is.
 - "the sdf could allow some overdraw up the wall. white should be allowed at the highest point (eg 1/8 of a tile up) and then smaller numbers go less high up. that way we could emulate waves splashing against the walls" (inbox #2017 in jolly-bison). **Met**: the water is unchanged and splashes up the new wall and leaves it wet, `quay-by-day`, `test_sea_wall_splash`.
 - "also the final zoomout has some black bars left and right -- should be green grass and the water and mountains" (inbox #579 in olive-hedgehog). **Met**: the land is laid for whatever view asks; looked at in a view of a third of the size at both ends.
 

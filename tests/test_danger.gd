@@ -24,6 +24,7 @@ extends RefCounted
 func run(t: TestRunner) -> void:
 	_atlas.acquire(&"events")
 	_test_a_car_on_course_is_red_one_beside_her_line_is_not(t)
+	await _test_a_cars_caret_under_an_overhang_is_raised(t)
 	_test_a_walker_brushing_past_is_unmarked(t)
 	_test_the_arterial_at_ordinary_density_marks_nobody(t)
 	await _test_a_warning_cannot_be_cleared_by_somebody_who_cannot_see_it(t)
@@ -68,6 +69,40 @@ func _test_a_car_on_course_is_red_one_beside_her_line_is_not(t: TestRunner) -> v
 	car.mood().set_her_at(beside_its_line)
 	t.check(not car.mood().will_be_lethal(beside_its_line),
 			"the same car passing beside her — she would have to step into it herself — is not")
+	_street_rig.free_crowd(crowd)
+
+## A car under something that hangs over the street (`Overhangs`, the bridge's beams) draws its caret on a node of its
+## own on the warning layer, and one with nothing over it on its own canvas. The car is placed as the test above places
+## its own, with her standing in its lane.
+func _test_a_cars_caret_under_an_overhang_is_raised(t: TestRunner) -> void:
+	var street := _a_street(t)
+	if street.is_empty():
+		return
+	var crowd: Crowd = street.crowd
+	var car: CrowdAgent = _street_rig.place_on(crowd, street.map, CrowdAgent.Kind.CAR, street.corridor,
+			CrowdLanes.road_lane(Lattices.up(), 1.0), street.along, 1.0, true, Lattices.up().sidewalk_lanes(),
+			Tuning.CAR_SPEED.x)
+	# The crowd holds still, or a tick would tell the car there is nobody there.
+	crowd.set_physics_process(false)
+	car.mood().set_her_at(car.global_position + Vector2(0.0, 60.0))
+	var raised := func() -> Array: return car.get_children().filter(
+			func(child: Node) -> bool: return child is MarkNode and (child as MarkNode).visible)
+	car.queue_redraw()
+	await t.get_tree().process_frame
+	t.check(car.mood().caret_strength() == 2 and (raised.call() as Array).is_empty(),
+			"with nothing over it a car draws its caret itself")
+	var overhangs := Overhangs.new()
+	overhangs.add(Rect2(car.global_position - Vector2(200.0, 200.0), Vector2(400.0, 400.0)))
+	car.use_overhangs(overhangs)
+	car.queue_redraw()
+	await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	var reference := Node2D.new()
+	DrawLayer.draw_on(reference, DrawLayer.Layer.WARNING)
+	var marks: Array = raised.call()
+	t.check(marks.size() == 1 and (marks[0] as MarkNode).z_index == reference.z_index,
+			"and under an overhang on the warning layer")
+	reference.free()
 	_street_rig.free_crowd(crowd)
 
 ## `PEDESTRIAN_INTENSITY` (4.2/s) times `Tuning.EXPECTED_IMPACT_HORIZON` (5s) is 21, under

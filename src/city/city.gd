@@ -792,6 +792,7 @@ func _fit_out_the_bulkhead() -> void:
 		lantern.dress(_atlas, _scenery_drawer)
 		lantern.position = Vector2(x, edge + QuayLantern.ANCHOR_BELOW_EDGE)
 		add_entity(lantern)
+		_add_overhang(lantern.position, lantern.covered_area())
 		scenery.register(lantern.residence())
 		_street_lamps.glowing.connect(lantern.shine)
 		lantern.shine(_street_lamps.strength())
@@ -826,12 +827,19 @@ func tunnel_world_position() -> Vector2:
 func bridge_world_position() -> Vector2:
 	return Vector2(_spine_centre_x(), _map.world_size().y)
 
+## Tells the world what of its frame stands over the street (`Overhangs`): `area`, in the space of a node at `at`,
+## or nothing for an empty one.
+func _add_overhang(at: Vector2, area: Rect2) -> void:
+	if area.has_area():
+		overhangs().add(Rect2(at + area.position, area.size))
+
 ## Each piece says which layer it is in (`CityEdge.layer()`, which says why), and its lamps hear the city's switch.
 func _spawn_exit(piece: CityEdge.Piece, at: Vector2) -> void:
 	var exit := CityEdge.new()
 	exit.dress(_atlas, _scenery_drawer, piece)
 	exit.position = at
 	add_entity(exit, exit.layer())
+	_add_overhang(at, exit.covered_area())
 	scenery.register(exit.residence())
 	if exit.has_lanterns():
 		_street_lamps.glowing.connect(exit.shine)
@@ -2092,7 +2100,7 @@ func _paint_outside_the_map(tile: Vector2i) -> int:
 ##
 ## So **a band runs the full width of the map**, and the east and west bands are what is left in
 ## between. A mountain that carries on past the last street is a mountain; a fence that stops where
-## the scree starts is a fence meeting a hillside, which is what a fence does. What this cannot do,
+## the mountain starts is a fence meeting a hillside, which is what a fence does. What this cannot do,
 ## and deliberately does not, is anything *at* the corner: no headland, no bay, no new terrain.
 ##
 ## The order below is the whole rule. North first, then south, then whatever is left.

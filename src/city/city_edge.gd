@@ -20,7 +20,11 @@ extends ScenerySprite
 ## - **The tunnel's front stands on the map's edge among the walkers**, but only its lowest 50 px and what is beside the
 ##   arch. **Everything of it higher than that lies over the entities**, with the dark inside: a sprite is anchored on
 ##   its base, so a northbound car's origin is its rear bumper, and sorted by its feet its nose would lie over the arch's
-##   crown until the whole car is past the edge. Nothing that stands outside reaches 50 px up, so nobody's head is under it.
+##   crown until the whole car is past the edge. Nobody's body reaches 50 px up, so nobody's head is under it; what stands
+##   higher over somebody, her exclamation mark, her thought and the caret over a thing, is drawn over it (below).
+## - **Every mark is over everything here.** The pieces that lie over the entities are on `DrawLayer.Layer.OVERHANGS`, under
+##   the warning layer her marks are on, and they say what they cover (`covered_area()`), where the caret over a car or an
+##   event is raised to the warning layer too (`Overhangs`).
 ## - **The dark inside darkens a car a step at a time** as its nose goes in and is whole after `TUNNEL_DEPTH_TILES`; the
 ##   stone and the mountain over the arch cover it from there on, where the traffic takes it away and puts it in.
 ## - **The bridge's deck and its shadow are in the building layer**, under the entities, because they are ground: a car
@@ -156,10 +160,21 @@ func _exit_tree() -> void:
 func layer() -> int:
 	match piece:
 		Piece.TUNNEL_OVER, Piece.BRIDGE_OVER:
-			return DrawLayer.Layer.OVERHEAD
+			return DrawLayer.Layer.OVERHANGS
 		Piece.TUNNEL_INSIDE, Piece.BRIDGE:
 			return DrawLayer.Layer.BUILDINGS
 	return DrawLayer.Layer.ENTITIES
+
+## What this piece stands over, in its own px, for the pieces on the layer over the entities (`Overhangs`): the dark
+## and the front over the arch, or everything from the shore on for the towers and their cables. Empty for the rest.
+func covered_area() -> Rect2:
+	match piece:
+		Piece.TUNNEL_OVER:
+			return _rect_of(&"tunnel_over").merge(_rect_of(&"tunnel_dark"))
+		Piece.BRIDGE_OVER:
+			var wide := AtlasTable.baked().native_size(_region(&"bridge_tower")).x
+			return Rect2(-wide * 0.5, 0.0, wide, _drawn_long())
+	return Rect2()
 
 ## Whether lanterns hang on this piece, which then hears the street lamps' switch.
 func has_lanterns() -> bool:

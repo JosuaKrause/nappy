@@ -113,6 +113,7 @@ func redraw_if_the_picture_changed() -> bool:
 		move_nodes()
 		return false
 	_update_scenery()
+	_keep_the_mark_node()
 	_into_the_tick = DrawnStep.into_the_tick(event)
 	var key := _picture_key()
 	var changed := key != _picture or _picture_is_stale
@@ -121,6 +122,8 @@ func redraw_if_the_picture_changed() -> bool:
 	var asked := changed or _picture_never_settles()
 	if asked:
 		event.queue_redraw()
+		if _mark != null:
+			_mark.queue_redraw()
 	move_nodes(asked)
 	return asked
 
@@ -260,6 +263,8 @@ func _picture_key() -> Vector4i:
 	flags = flags * 2 + (1 if event.is_its_guard_warning() else 0)
 	flags = flags * 2 + (1 if EventPictures.gate_runs_north_south(event.facing_now()) else 0)
 	flags = flags * 2 + (1 if flashed_off else 0)
+	# A caret raised over the world's frame is on its own node, so the event draws itself again without it.
+	flags = flags * 2 + (1 if _mark_is_over else 0)
 	# A man holding a passer-by is drawn gripping them, with them beside him (`PursuerLook`).
 	flags = flags * 2 + (1 if event.is_holding_someone() else 0)
 	# A mast's lamp and arcs (`FigureLook._draw_mast()`): amber in the telegraph that opens every
@@ -349,11 +354,47 @@ func stand_its_shadow() -> void:
 func _draws_nothing_now() -> bool:
 	return _skip_draw or event.is_gone()
 
-## Whether the caret is drawn on a node of the look's own rather than on the event's canvas: a
-## figure whose parts stand as children of the event would otherwise paint over it
-## (`FigureLook`). None here.
+## The node the caret is drawn on instead of the event's canvas, or null while the event draws it itself.
+var _mark: MarkNode = null
+## Whether something of the world's frame stands over the caret where the event is now (`Overhangs`).
+var _mark_is_over := false
+
+## Whether the caret is drawn on a node of the look's own rather than on the event's canvas.
 func _mark_has_its_own_node() -> bool:
-	return false
+	return _mark != null
+
+## Whether the caret wants a node of its own: while it is over the world's frame.
+func _wants_a_mark_node() -> bool:
+	return _mark_is_over
+
+## Makes, raises or lets go of the node the caret is drawn on, for where the event stands now.
+func _keep_the_mark_node() -> void:
+	_mark_is_over = _is_under_an_overhang()
+	if not _wants_a_mark_node():
+		if _mark != null:
+			_mark.queue_free()
+			_mark = null
+		return
+	if _mark == null:
+		_mark = MarkNode.new(draw_the_mark)
+		event.add_child(_mark)
+		_mark.queue_redraw()
+	_mark.lift(_mark_is_over)
+
+## Whether something of the world's frame stands over where the caret would be drawn.
+func _is_under_an_overhang() -> bool:
+	var overhangs := event.overhangs()
+	if overhangs == null or not overhangs.near(event.global_position):
+		return false
+	var room := EventPictures.largest_mark_rect()
+	room.position += event.global_position + Vector2(0.0, _picture_drop_now())
+	return overhangs.covers(room)
+
+## The caret on `canvas`, the node that carries it (`MarkNode`), as `draw()` would have put it on the event's
+## own canvas, and nothing on a frame that draws nothing of the event.
+func draw_the_mark(canvas: CanvasItem) -> void:
+	if not _draws_nothing_now():
+		_draw_mark(canvas)
 
 ## **A moving event has to look like it is moving.** Without a gait a dog walker at 32px/s — a
 ## tile a second, against the player's three — slides along without a leg moving and reads as
@@ -900,9 +941,11 @@ func enter_tree() -> void:
 func move_nodes(_redraw := false) -> void:
 	pass
 
-## Lets go of every drawing node, for an event leaving the tree.
+## Lets go of every drawing node, for an event leaving the tree. A look with nodes of its own calls this too.
 func release_nodes() -> void:
-	pass
+	if _mark != null and is_instance_valid(_mark):
+		_mark.queue_free()
+	_mark = null
 
 ## The band a roadblock's barrier stands as, or null.
 func band_node() -> Node2D:

@@ -3481,6 +3481,12 @@ Top-down camera with a fake vertical extrusion:
   ends at the lot's edge, and over somebody right beside a wall its outer few pixels go behind the
   corner with their shoulder.
 
+  **No mark goes behind the city's edge.** The tunnel's front with the dark inside it and the bridge's
+  towers, plate and cables lie over whoever walks or drives there, on `DrawLayer.Layer.OVERHANGS`,
+  under the warning layer. The city notes what each covers, and what each quay lantern covers as it
+  rises over the promenade (`Overhangs`); the caret over a car or an event under one of these is drawn
+  on the warning layer too (`MarkNode`).
+
   **What stands on a roof is a child of its building**, at its foot in the building's own coordinates
   (`Building.RoofObject`, `Building.StationStack`), so it is drawn over the roof's cells and sorts with
   the building. A stack of the power station is 192px tall from a foot on the hall's roof and rises

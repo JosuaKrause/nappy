@@ -1,5 +1,6 @@
 extends RefCounted
-## **The two ways out of the city as they are drawn** (`CityEdge`): which side of a car and of her each piece is on, that the
+## **The two ways out of the city as they are drawn** (`CityEdge`): which side of a car, of her and of her warnings each
+## piece is on and what it says it stands over, that the
 ## bridge goes on past the place she is walked to in the escape as far as the view reaches there, that its name hangs whole on
 ## its first tower, and which lamps burn with and without the day's light and the city's power. What a lamp lays on the ground
 ## and when the street's lamps burn are `LampLight`'s and `StreetLamps`' own; how a picture looks is judged by eye.
@@ -11,6 +12,7 @@ const RecordingSceneryDrawer := preload("res://tests/recording_scenery_drawer.gd
 
 func run(t: TestRunner) -> void:
 	_test_what_lies_over_a_car_and_what_under_it(t)
+	_test_every_mark_is_over_the_edge(t)
 	await _test_the_bridge_goes_on_past_the_last_picture(t)
 	await _test_the_towers_and_the_name_on_the_first(t)
 	await _test_the_lanterns_burn_with_the_street_lamps(t)
@@ -31,12 +33,32 @@ func _test_what_lies_over_a_car_and_what_under_it(t: TestRunner) -> void:
 		piece.dress(AtlasLibrary.new(), SceneryDrawer.new(), kind)
 		var named: String = CityEdge.Piece.find_key(kind)
 		if kind in over:
-			t.check(piece.layer() > DrawLayer.Layer.ENTITIES, "%s lies over whoever drives or walks out" % named)
+			t.check(piece.layer() == DrawLayer.Layer.OVERHANGS, "%s lies over whoever drives or walks out" % named)
 		elif kind in under:
 			t.check(piece.layer() < DrawLayer.Layer.SHADOWS, "%s is ground, under a car and its shadow" % named)
 		else:
 			t.check(piece.layer() == DrawLayer.Layer.ENTITIES, "%s stands among the walkers" % named)
 		piece.free()
+
+## Her exclamation mark and her thought are on the warning layer wherever she stands, so no piece may be on it or over it;
+## the caret over a car or an event is raised there only where a piece says it stands over the place (`Overhangs`), so
+## each piece over the entities says so, and where.
+func _test_every_mark_is_over_the_edge(t: TestRunner) -> void:
+	for kind: CityEdge.Piece in CityEdge.Piece.values():
+		var piece := CityEdge.new()
+		piece.dress(AtlasLibrary.new(), SceneryDrawer.new(), kind)
+		var named: String = CityEdge.Piece.find_key(kind)
+		t.check(piece.layer() < DrawLayer.Layer.WARNING, "%s is under her mark and her thought" % named)
+		t.check(piece.covered_area().has_area() == (piece.layer() > DrawLayer.Layer.ENTITIES),
+				"%s says what it stands over exactly when it lies over the street" % named)
+		piece.free()
+	var front := CityEdge.new()
+	front.dress(AtlasLibrary.new(), SceneryDrawer.new(), CityEdge.Piece.TUNNEL_OVER)
+	# She stands at the wall beside the mouth, west of the road: the caret over somebody there.
+	var at_the_wall := Vector2(-104.0, 15.0) + Vector2(0.0, -EventPictures.MARK_HEIGHT - 10.0)
+	t.check(front.covered_area().has_point(at_the_wall),
+			"a mark over somebody at the wall beside the mouth is under the front (%s)" % front.covered_area())
+	front.free()
 
 func _test_the_bridge_goes_on_past_the_last_picture(t: TestRunner) -> void:
 	var last_seen := CityEdge.BRIDGE_DECK_PX + Tuning.VIEW_HALF_EXTENT.y + Tuning.CAMERA_LOOK_AHEAD \

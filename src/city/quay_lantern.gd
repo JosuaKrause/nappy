@@ -60,6 +60,10 @@ func _apply_residence(resident: bool) -> void:
 	super(resident)
 	_light.draw_near(resident)
 
+## What the lantern stands over, in its own px: its picture, which rises over the walkers behind it (`Overhangs`).
+func covered_area() -> Rect2:
+	return _picture_rect()
+
 func _picture_rect() -> Rect2:
 	return Rect2(-_FOOT, AtlasTable.baked().native_size(LANTERN))
 

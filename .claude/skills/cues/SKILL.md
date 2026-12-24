@@ -250,6 +250,11 @@ not in the catalogue, a car, has nothing at all.
 If a new kind of thing needs a cue from the table, it draws the same shape from the same place. **A
 second hand-drawn chevron is how a deliberately short vocabulary gets long.**
 
+**Nothing the world hangs over the street covers a mark.** Her exclamation mark, the baby's cue and the thought are on
+`DrawLayer.Layer.WARNING`; what rises over whoever stands there, the city edge's tunnel front, bridge and quay
+lanterns, lies under that layer and says what it covers (`Overhangs`), and a caret there is drawn on a node raised to it
+(`MarkNode`). Something new that hangs over the street adds its area there.
+
 `Stroller.warn()` is additive rather than a setter, because the crowd and the events both watch the
 ground she is standing on in the same frame and a setter lets whichever runs second clear what the
 first just said. `stand_down(source)` is the smallest thing that is not a setter.

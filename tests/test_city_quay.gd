@@ -38,6 +38,7 @@ func run(t: TestRunner) -> void:
 		t.check(not fitting is CollisionObject2D and fitting.find_children("*", "CollisionObject2D", true, false).is_empty(),
 				"a fitting on the bulkhead has no body, so nothing about the edge stops her differently")
 	_test_no_tile_changed(t, city)
+	_test_the_marks_are_raised_over_the_edge(t, city, lanterns)
 	city.free()
 
 func _test_lanterns_stand_on_the_sea_wall(t: TestRunner, city: City,
@@ -77,6 +78,23 @@ func _test_the_rail_runs_the_shore(t: TestRunner, city: City, rails: Array[QuayR
 		var gap_to := spans[i].position.x
 		t.check(gap_from <= bridge_x and bridge_x <= gap_to and gap_to - gap_from <= corridor,
 				"the rail stops only where the bridge leaves, for no more than its corridor")
+
+## The city tells its world what of its edge hangs over the street (`Overhangs`), so a caret there is drawn over it:
+## the tunnel's front either side of its mouth, the bridge's towers over its deck, and each lantern on the sea wall.
+func _test_the_marks_are_raised_over_the_edge(t: TestRunner, city: City, lanterns: Array[QuayLantern]) -> void:
+	var overhangs := city.overhangs()
+	var tunnel := city.tunnel_world_position()
+	var above := Vector2(0.0, -EventPictures.MARK_HEIGHT)
+	for aside: float in [-104.0, 104.0]:
+		t.check(overhangs.covers(Rect2(tunnel + Vector2(aside, 15.0) + above, Vector2.ONE)),
+				"a mark over somebody at the wall beside the tunnel's mouth is under its front (%.0f)" % aside)
+	t.check(overhangs.covers(Rect2(city.bridge_world_position() + Vector2(-50.0, 200.0), Vector2.ONE)),
+			"a mark over a car on the bridge is under its towers and cables")
+	t.check(lanterns.all(func(lantern: QuayLantern) -> bool:
+			return overhangs.covers(Rect2(lantern.position - Vector2(0.0, 60.0), Vector2.ONE))),
+			"a mark behind a quay lantern is under it")
+	t.check(not overhangs.near(city.map().doorstep_world_position()),
+			"and nothing hangs over the street at her door")
 
 ## The map the city was built on, compared with the generated one tile for tile: what the fittings
 ## stand on is outside it, and nothing was written into it for them.

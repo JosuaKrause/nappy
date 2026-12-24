@@ -253,6 +253,15 @@ var _atlas: AtlasLibrary
 func use_atlas(library: AtlasLibrary) -> void:
 	_atlas = library
 
+## Hands this agent where its world's frame stands over the street (`Overhangs`), as the crowd makes it. An agent
+## handed none draws its caret on its own canvas everywhere.
+func use_overhangs(over_the_street: Overhangs) -> void:
+	_overhangs = over_the_street
+
+var _overhangs: Overhangs = null
+## The node the caret is drawn on over the world's frame, made the first time it is needed.
+var _raised_mark: MarkNode = null
+
 ## The picture region `name` of the atlas this agent's look draws from.
 func picture_region(name: StringName) -> AtlasTexture:
 	return _atlas.region(name)
@@ -365,8 +374,29 @@ func _draw() -> void:
 		_look.draw_body(self)
 		Sprites.set_base_transform(self, Transform2D.IDENTITY)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if _carets:
-		_draw_mark()
+	if _carets or _raised_mark != null:
+		_show_the_mark()
+
+## Draws the caret on this car, or has the node over the world's frame draw it where something of the frame
+## stands over the place it is drawn (`Overhangs`), so that nothing of the frame covers it.
+func _show_the_mark() -> void:
+	var over := _carets and _overhangs != null and _overhangs.near(global_position) \
+			and _excitement.caret_strength() > 0 and _overhangs.covers(_mark_room())
+	if over and _raised_mark == null:
+		_raised_mark = MarkNode.new(_draw_mark)
+		add_child(_raised_mark)
+		_raised_mark.lift(true)
+	if _raised_mark != null:
+		_raised_mark.visible = over
+		_raised_mark.queue_redraw()
+	if _carets and not over:
+		_draw_mark(self)
+
+## The room the doubled caret takes at its tallest, in world px (`_draw_mark()`'s own arithmetic).
+func _mark_room() -> Rect2:
+	var top := _look.caret_height() + 10.0 + MARK_WIDTH * 1.65
+	var bottom := _look.caret_height() - MARK_WIDTH * 0.5
+	return Rect2(global_position + Vector2(-MARK_WIDTH, -top), Vector2(MARK_WIDTH * 2.0, top - bottom))
 
 ## The caret over a car, in the same two strengths `EventInstance` draws.
 ##
@@ -388,7 +418,9 @@ func _draw() -> void:
 ## the one thing a ring does that a discrete symbol does not get for free — and holds full size
 ## the rest of the time, since a projected approach with no jolt running has no envelope of its
 ## own to breathe with.
-func _draw_mark() -> void:
+##
+## Drawn on `canvas`: this body's own, or the node that carries it over the world's frame (`_show_the_mark()`).
+func _draw_mark(canvas: CanvasItem) -> void:
 	var strength := _excitement.caret_strength()
 	if strength <= 0:
 		return
@@ -403,7 +435,7 @@ func _draw_mark() -> void:
 	var scale := 0.55 + 0.45 * swell
 	var at := Vector2(0.0, -(_look.caret_height() + 10.0 * swell))
 	var colour := Palette.MARK_LETHAL if strength == 2 else Palette.MARK_COSTLY
-	Sprites.draw_caret(self, at, MARK_WIDTH * scale, colour)
+	Sprites.draw_caret(canvas, at, MARK_WIDTH * scale, colour)
 	if strength == 2:
-		Sprites.draw_caret(self, at - Vector2(0.0, MARK_WIDTH * scale * 0.85),
+		Sprites.draw_caret(canvas, at - Vector2(0.0, MARK_WIDTH * scale * 0.85),
 				MARK_WIDTH * scale, colour)

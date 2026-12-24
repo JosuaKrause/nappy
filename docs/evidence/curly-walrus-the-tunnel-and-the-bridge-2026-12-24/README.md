@@ -21,6 +21,8 @@ led by the probe at her walking speed; in the game she crosses the bridge at a r
 | `clip-cars-at-the-tunnel`, `clip-cars-at-the-bridge` | Cars out of and into the tunnel, and both ways over the bridge |
 | `clip-along-the-mountain`, `clip-along-the-quay` | Along the edge, past where the pictures come round |
 | `clip-out-by-the-tunnel`, `clip-out-by-the-bridge` | Both ways out in the escape |
+| `her-mark-and-a-caret-at-the-mouth`, `her-thought-at-the-mouth` | Her exclamation mark, her thought and the caret over a firefight at the wall beside the mouth, over the tunnel's front (`marks.gd`) |
+| `the-wall-stays-wet` | A splash on the sea wall, and the same stone a second later, dark in the splash's shape (four times as large; `marks.gd`) |
 
 Clips are 50 ms a picture, in the game's own pixels. Taken on refs/pull/2783/head, on main 5adba71637ac78fd5af885550c14fff47ad2493e.
 
@@ -69,7 +71,8 @@ each is laid, and `docs/GRAPHICS.md` what each is for.
   lies over the cars; the bridge is one tower, one plate and two strips of cable that repeat; its shadow, 2.1 MB whole, is kept at half its size
   without what the deck hides, 0.3 MB. The page is 732x849.
 - **Why the portal is cut in two heights.** A car's foot is its rear bumper, so its nose would lie over the arch's crown while it drives in.
-  Nothing that stands outside reaches 50 pixels up, so what is higher can lie over everything.
+  Nobody's body reaches 50 pixels up, so what is higher can lie over everybody there; what does reach higher over
+  somebody, her exclamation mark, her thought and the caret over a thing, is drawn over the front.
 - **The letters stand on whole pixels**: at half a pixel off, as first rendered, they were blurred.
 
 ## Make it again
@@ -90,4 +93,10 @@ NAMED=c ARGS="--day 3" CLIP=210 ONLY=tunnel,bridge probe
 NAMED=c ARGS="--day 3" CLIP=60 ONLY=along_the_mountain,along_the_quay probe
 NAMED=e ARGS="--start-escape city" CLIP=80 ONLY=out_by_the_tunnel,out_by_the_bridge probe
 uv run python $here/sheets.py --shots DIR/shots --clips DIR/clips --out $here
+cp $here/marks.gd tests/probes/marks.gd  # taken away again afterwards
+SHOTS=DIR/marks godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/marks.gd
 ```
+
+`her-mark-and-a-caret-at-the-mouth` is one `mark-and-caret` frame with the flashing mark lit and `her-thought-at-the-mouth` is
+`thought`, each cut to (340, 20)-(1040, 460); `the-wall-stays-wet` is (480, 385)-(660, 438) of two `wet` frames, one with a splash
+and one a second later.
