@@ -392,6 +392,8 @@ src/
 	                        vehicle's pictures are named; the vehicles' installs read it
 	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
 	                        is along its street and its picture on each of the four sidewalks
+	  barrier_kit.gd        what the police and the army put across a street: the pieces of a roadblock, a
+	                        checkpoint's booth and its boom, and whose roadblocks stand on a day
 	  site_crew.gd          the two who may work at a dug-up sidewalk: which picture of each shows when
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
@@ -423,6 +425,7 @@ src/
 	                        builds once, the corridor, the day's events, locations, ground and rules;
 	                        handed to every phase, and what a phase asks it to record or judge: a fixed
 	                        part's location, a body off the routes
+	  roadblock_pieces.gd   which pieces a roadblock's body is laid out of, and where
 	  event_plan.gd         one placed event's row, position, role and path: what the manager needs to
 	                        spawn one instance; told when its live event enters and leaves the world
 	  event_save.gd         what a live event was in the middle of when it left the world: its age,
@@ -1074,7 +1077,6 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   rig/                    each parent carrying the baby, per direction
   props/                  trees, the bollard, the door
   events/                 one body per EventDef.Look
-  checkpoints/            the region door: hut, boom gate
   interior/               the escape building's floor plan and stair parts
   closures/               barriers, the sign, what is lying in the road, and the crane
   crowd/                  cars, body plus colour trim

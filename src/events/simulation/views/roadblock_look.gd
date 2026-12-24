@@ -7,11 +7,12 @@ extends SpreadLook
 ## when the look is made, and asked everything that changes about the guards.
 var _barrier_post: EventBarrierPost
 
-## Whose roadblock it is, by the day it stands on (`BarrierKit.force_on()`): the police's with a policeman at each post, the
-## army's with a guard.
+## Whose roadblock it is, by the day it stands on (`BarrierKit.force_on()`).
 var _force: BarrierKit.Force
 
-## The man who stands at every post of it and sets off from it, drawn from his model.
+## The man who stands at every post of it and sets off from it, drawn from his model: the policeman until guards walk the
+## city, and the guardsman from then on. *(Asked of the pursuer on foot: "policemen get switched to guardman on day 9",
+## olive-hedgehog.)*
 var _guard: ModelledFigure
 
 ## The pieces its row is laid out of (`RoadblockPieces.on()`), found once it stands on its street.
@@ -50,11 +51,11 @@ class Cut extends RefCounted:
 ## at, none for a row with no post (`EventBehaviours.compose()` makes it first).
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
 		skip_draw: bool, drawn_view: DrawnView, barrier_post: EventBarrierPost,
-		force: BarrierKit.Force) -> void:
+		force: BarrierKit.Force, man: ModelledFigure) -> void:
 	super(owner, look, body, drawer, skip_draw, drawn_view)
 	_barrier_post = barrier_post
 	_force = force
-	_guard = ModelledFigure.policeman() if force == BarrierKit.Force.POLICE else ModelledFigure.guard()
+	_guard = man
 
 ## Overrides SpreadLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:

@@ -8,8 +8,8 @@ extends RefCounted
 ## of them in front. It also holds what each guard is seen doing, from his post to his leaving; where he stands, his field and his chase are
 ## `tests/test_event_barrier_post.gd`'s and `tests/test_barrier_stays.gd`'s.
 ##
-## Whose men they are follows from the day (`BarrierKit.force_on()`): what they are seen doing is asked of the police's
-## roadblock and of the army's.
+## Who the men are follows from the day, as for every pursuer on foot (`EventSurroundings.guards_walk_the_city()`): what they
+## are seen doing is asked of the policeman and of the guardsman.
 ##
 ## The look is drawn through a recording drawer (`DrawnEvent`) on open ground (a barrier across the
 ## screen, a guard on each of its two sides) and on an east-west street (the barrier end-on, a
@@ -20,11 +20,12 @@ const ModelledPictures := preload("res://tests/modelled_pictures.gd")
 const RecordingGroundShadow := preload("res://tests/recording_ground_shadow.gd")
 const STEP := 1.0 / 60.0
 
-## A day of the police's roadblocks and one of the army's.
-const DAYS: Array[int] = [BarrierKit.ARMY_FROM_DAY - 1, BarrierKit.ARMY_FROM_DAY]
+## The last day of the policeman and the first of the guardsman, as the pursuer on foot is. *("policemen get switched to
+## guardman on day 9", olive-hedgehog.)*
+const DAYS: Array[int] = [8, 9]
 
 static func _man_of(day: int) -> ModelledFigure:
-	return ModelledFigure.policeman() if BarrierKit.force_on(day) == BarrierKit.Force.POLICE else ModelledFigure.guard()
+	return ModelledFigure.policeman() if day < DAYS[1] else ModelledFigure.guard()
 
 func run(t: TestRunner) -> void:
 	await _test_each_posted_guard_sorts_at_his_own_feet_across_the_street(t)
@@ -116,7 +117,7 @@ func _test_each_posted_guard_stands_over_the_shadow_of_the_way_he_faces(t: TestR
 
 func _each_faces_out_on(t: TestRunner, day: int) -> void:
 	var atlas := _atlas()
-	var police := BarrierKit.force_on(day) == BarrierKit.Force.POLICE
+	var police := day < DAYS[1]
 	var word := "policeman" if police else "guard"
 	var wanted := {false: {-1: ["north", "north", false], 1: ["south", "south", false]},
 			true: {-1: ["west" if police else "east", "west", not police], 1: ["east", "east", false]}}

@@ -370,7 +370,7 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_look = EventLooks.for_row(self, definition.look(), definition.body(),
 			_surroundings.drawer(), not _surroundings.draws(),
 			_surroundings.drawn_view(), _composed.barrier_post(), _composed.trail(),
-			BarrierKit.force_on(_surroundings.day()))
+			BarrierKit.force_on(_surroundings.day()), _surroundings.guards_walk_the_city())
 	_look.face(face)
 	_look.stand_as(stance)
 	if _look is SpreadLook:

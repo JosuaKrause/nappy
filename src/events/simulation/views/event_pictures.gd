@@ -239,7 +239,7 @@ static func modelled(look: EventDef.Look) -> Array[ModelledFigure]:
 				EventDef.Look.GUARDSMAN_GIVING_CHASE, EventDef.Look.CHECKPOINT_HUT:
 			return [ModelledFigure.guard()]
 		EventDef.Look.ROADBLOCK, EventDef.Look.CLOSING_ROADBLOCK:
-			# Whichever of the two stands at it, by the day (`BarrierKit.force_on()`).
+			# Whichever of the two stands at it, by the day (`EventSurroundings.guards_walk_the_city()`).
 			return [ModelledFigure.guard(), ModelledFigure.policeman()]
 		_:
 			return []

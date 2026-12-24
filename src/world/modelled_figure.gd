@@ -148,8 +148,8 @@ func _init(word: String, below_the_ground: float, ground_on_the_shadow: Vector2,
 ## (22, 43) and his shadows 49x32 with it at (35, 6), which the render writes beside them
 ## (`pictures.json` in `docs/evidence/quiet-puffin-policeman-in-game-2026-12-14/`).
 ##
-## His runs take the ground their foot keeps its spot over; at a jog he leaves a roadblock of the police, as the guard leaves
-## one of the army.
+## His runs take the ground their foot keeps its spot over; at a jog he leaves a roadblock, as the guard who
+## stands there later does.
 static func policeman() -> ModelledFigure:
 	return ModelledFigure.new("policeman", 7.0, Vector2(35.0, 6.0), {
 		Pose.WALKING: Gait.walk(),
