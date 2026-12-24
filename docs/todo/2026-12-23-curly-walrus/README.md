@@ -10,6 +10,7 @@ priority: now
 - Of the goal: "in the end nothing in the game should be flat -- everything should have a blender model for it" (inbox #2736 in amber-marten).
 - Of the four things that stay without a model: "those are textures so yeah they don't need models. also agree on the easter egg" · "we can keep it like it is" (inbox #2736 in amber-marten).
 - Of the escape: "I think you forgot the whole escape in your list of things to model" · "the hallway, stairs, lobby, and basement use models" · "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten).
+- Of road construction: "road construction can be randomly with and without crew" (inbox #2736 in amber-marten).
 - Of what is modelled already: "let's the what is modeled in the game, like the vans and sewer, cable, electricity crews" (inbox #2736 in amber-marten).
 
 **Read as** (the assistant's reading, not the player's words):
@@ -17,6 +18,7 @@ priority: now
 - What is still drawn the old way is replaced by its model before further variants of things that have one (more crews, more kinds) are made.
 - Everything that stands, lies, walks or drives in the game's world, the ground and the house from inside included, is rendered from a Blender model. Four things stay as they are: the signs on the screen (over her and the baby, the thought bubble, the danger badges at the edge), the buttons, meters and title, the chalk marks and sprayed signs, and the pelican on the bicycle.
 - What shuts a sidewalk comes first, those of the tutorial before the rest, modelled and sized to the sidewalk so that one sees at a glance that nobody gets past.
+- Road construction has a crew at some sites and none at others, picked at random.
 - The yellow on the curb stays for now. Once what shuts a sidewalk reads as shut, whether the yellow is still needed is asked again; it is not a plan to take it out.
 - "let's the what is modeled in the game" has a word missing: put what is modelled already into the game first, like the vans at real size and the three crews of the repair van.
 - The hallway, the stairs, the lobby and the basement of the escape are modelled properly, as real rooms and stairs. The earlier instructions about single pixels of their drawings no longer bind how they look; what the rooms do in play stays.

@@ -24,7 +24,7 @@ assistant's, marked as such.
 
 4. **Context** (the assistant's):
 
-   Said in the session chat on 2026-12-23, of the clip "The fountain runs" on the page of pictures (pull request #2231): the small fountain running in a small park, from the running game, which the player had asked to see ("can I see the fountain animation?"). The page's line: "Compare whether the water moves at the right speed."
+   Said in the session chat on 2026-12-23, of the clip "The fountain runs" on the page of pictures (pull request #2231): the small fountain running in a small park, from the running game, which the player had asked to see ("can I see the fountain animation?"). The page's line: "Compare whether the water moves at the right speed." It answers the fountain's half of the water question in the review item `2026-12-22-minty-ibis-mossy-chipmunk`.
 
 5. **The player's words.**
 
@@ -134,15 +134,19 @@ assistant's, marked as such.
 
     > road construction can be randomly with and without crew
 
-32. **Context** (the assistant's):
+32. **Read as:** (the assistant's interpretation, not the player's words)
+
+    Some construction sites have a crew at work and some none, picked at random.
+
+33. **Context** (the assistant's):
 
     Said in the session chat on 2026-12-23, of the picture "Playground, new and today" at the top of the page of pictures (#2231): swings, slide, sandbox and seesaw on the old sand. The assistant had asked "Do you like the four? My pick: yes, they go in like this" and had said that large parks get all four, small ones only the swings, always right next to a path, and that the sand would get a model later.
 
-33. **The player's words.**
+34. **The player's words.**
 
     > okay on the playground parts. the sand background needs some update. if we have a proper sandpit now then the playground floor itself should be crashpad flooring mats or whatever is used for playground floors
 
-34. **Read as:** (the assistant's interpretation, not the player's words)
+35. **Read as:** (the assistant's interpretation, not the player's words)
 
     The four pieces go in as they are. The playground's ground is no longer sand but the soft safety floor of real playgrounds (rubber tiles or poured rubber); sand is in the sandbox alone.
 
@@ -164,7 +168,7 @@ assistant's, marked as such.
 
 1. **Context** (the assistant's):
 
-   Said in the session chat on 2026-12-23, of the section with this heading (the words before the dash) on the page of pictures (pull request #2231). It says that at the main road about four in ten of the people wait at the red light and walk when it turns green, while the others cross only when there is a gap, and asks whether one sees that they wait because it is red and whether the number is right, with the assistant's pick: right like this. It is in the game (the record mossy-goose, pull request #2719).
+   Said in the session chat on 2026-12-23, of the section with this heading (the words before the dash) on the page of pictures (pull request #2231). It says that at the main road about four in ten of the people wait at the red light and walk when it turns green, while the others cross only when there is a gap, and asks whether one sees that they wait because it is red and whether the number is right, with the assistant's pick: right like this. It is in the game (the record mossy-goose, pull request #2719). The words close the review item `2026-12-22-mossy-goose`.
 
 2. **The note.**
 
@@ -173,7 +177,7 @@ assistant's, marked as such.
 
 3. **Context** (the assistant's):
 
-   Said in the session chat on 2026-12-23, of the section with this heading (the words before the dash) on the page of pictures (pull request #2231): behind some windows of the houses something moves, by day and at dusk (the record busy-goose, pull request #2720, in the game). The section asks whether the rooms are alive enough or too much.
+   Said in the session chat on 2026-12-23, of the section with this heading (the words before the dash) on the page of pictures (pull request #2231): behind some windows of the houses something moves, by day and at dusk (the record busy-goose, pull request #2720, in the game). The section asks whether the rooms are alive enough or too much. The words close the review item `2026-12-22-busy-goose`.
 
 4. **The player's words.**
 
@@ -181,7 +185,7 @@ assistant's, marked as such.
 
 5. **Context** (the assistant's):
 
-   Said in the session chat on 2026-12-23, of the section with this heading (the words before the dash) on the page of pictures (pull request #2231): the seven stone fronts of the public buildings on the houses of the game (the entry pebbly-sparrow, pull request #2721, in the game). The section asks whether they are right and whether anything is too much.
+   Said in the session chat on 2026-12-23, of the section with this heading (the words before the dash) on the page of pictures (pull request #2231): the seven stone fronts of the public buildings on the houses of the game (the entry pebbly-sparrow, pull request #2721, in the game). The section asks whether they are right and whether anything is too much. It showed the seven from the street, whole with their roofs and on fire. The words close the review item `2026-12-14-sandy-penguin-quiet-plover`, its questions on the roofs and on the fire in stone included.
 
 6. **The player's words.**
 
@@ -191,7 +195,7 @@ assistant's, marked as such.
 
 1. **Context** (the assistant's):
 
-   Said in the session chat on 2026-12-23, of the section with this heading (the words before the first dash) on the page of pictures (pull request #2231), and after the assistant's answer to "walking through people pushes both?": "Yes, a bump pushes both of you. The other person steps to the side, at most one step, and goes back to their way once you're past. You get knocked a little off your line, but nobody steers you anywhere. If they can't step aside, for example at a wall or the curb, only you get pushed. The baby gets startled once per bump, no matter how long you stay in contact." The bump is in the game (plush-badger, pull request #2726).
+   Said in the session chat on 2026-12-23, of the section with this heading (the words before the first dash) on the page of pictures (pull request #2231), and after the assistant's answer to "walking through people pushes both?": "Yes, a bump pushes both of you. The other person steps to the side, at most one step, and goes back to their way once you're past. You get knocked a little off your line, but nobody steers you anywhere. If they can't step aside, for example at a wall or the curb, only you get pushed. The baby gets startled once per bump, no matter how long you stay in contact." The bump is in the game (plush-badger, pull request #2726). The words close the review item `2026-12-22-plush-badger`.
 
 2. **The note.**
 
@@ -228,7 +232,7 @@ assistant's, marked as such.
 
 1. **Context** (the assistant's):
 
-   Said in the session chat on 2026-12-23, right after being told that the dog walker's lesson is on main and how to play it (`tools/run.sh --seed 1 --day 1 --no-save` and `--seed 2`), so of day 1 played on main at 6f12e9db4 or a little before, on the player's Mac: the opening shot flies over the city, comes to rest, and she starts. main has since that day the further reach of the picture up the screen (pull request #2727).
+   Said in the session chat on 2026-12-23, right after being told that the dog walker's lesson is on main and how to play it (`tools/run.sh --seed 1 --day 1 --no-save` and `--seed 2`), so of day 1 played on main at 6f12e9db4 or a little before, on the player's computer: the opening shot flies over the city, comes to rest, and she starts. main has since that day the further reach of the picture up the screen (pull request #2727).
 
 2. **The note.**
 
@@ -258,7 +262,7 @@ assistant's, marked as such.
 
 1. **Context** (the assistant's):
 
-   Said in the session chat on 2026-12-23, after playing day 1 on main (`tools/run.sh --seed 1 --day 1 --no-save` or `--seed 2`): the dog walker's lesson as pull request #2724 built it (the record of sandy-quail). The page of pictures (#2231) asked: "is this the lesson now?" The bubbles are her thoughts: the dog's, and the one that says to cross at a crosswalk.
+   Said in the session chat on 2026-12-23, after playing day 1 on main (`tools/run.sh --seed 1 --day 1 --no-save` or `--seed 2`): the dog walker's lesson as pull request #2724 built it (the record of sandy-quail). The page of pictures (#2231) asked: "is this the lesson now?" The bubbles are her thoughts: the dog's, and the one that says to cross at a crosswalk. The words close the review item `2026-12-23-sandy-quail`.
 
 2. **The note.**
 
