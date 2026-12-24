@@ -31,7 +31,7 @@ The rules the orchestrating session must not miss, one line each; the sections b
 - **One task per agent, in its own sparse worktree** from `tools/agent-setup.sh`, with its brief
   written to `.claude/briefs/` before it is spawned and its GitHub role named in it.
 - **A brief names the work items of the models it works on, on an `Items:` line, and the item is read
-  whole before a model is worked on, shown or asked about** (inbox #2788; "The task description is
+  whole before a model is worked on, shown or asked about** (inbox #2788 in olive-lemur; "The task description is
   the contract").
 - **Pictures reach the player on the standing pull request of pictures, never in the chat**
   (`references/visual-attempts.md`, "The page of pictures").
@@ -322,7 +322,7 @@ per pull request holds. `references/writing-a-brief.md` says what each of those 
 and how a task is sized so that it finishes well under an agent's limit: read it before writing a
 brief.
 
-**A brief names its work items on a line of its own** (inbox #2788):
+**A brief names its work items on a line of its own** (inbox #2788 in olive-lemur):
 `Items: docs/todo/<entry>/<item>.md, docs/todo/<entry>/<other>.md`. `.claude/hooks/project-rules.sh` refuses
 every edit in the brief's worktree until the agent making it has read each whole, with the Read tool
 or a plain `cat`, and again when an item has changed since or the agent's context was compacted, so
@@ -609,7 +609,7 @@ The rules in this file that are the filer's proposal or reading, not the player'
 to the player's correction:
 
 - **How the `Items:` line is held** ("The task description is the contract"): the player's words are
-  that an item actually gets read before work on it goes on (inbox #2788). The orchestrator's reading:
+  that an item actually gets read before work on it goes on (inbox #2788 in olive-lemur). The orchestrator's reading:
   that no number of attempts lets an unread item through, that a changed one is read again, as is one
   read before a compaction, that a line or an item the hook cannot find refuses too and the agent
   corrects its line, and what counts as a read. The builder's proposals: that a missing line is refused without end too; that a

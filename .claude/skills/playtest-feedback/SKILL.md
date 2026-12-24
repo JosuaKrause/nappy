@@ -128,13 +128,13 @@ band, which order the work exactly without nesting it; where one of its items wa
 item of the other entry, the item says so. Nesting would also hand the new work the older entry's
 opening lines, its band and any `fable-only: true`, which were set for the work it was filed with.
 
-**Feedback on a model that has an open item is the one thing added to an existing item** (inbox #2788),
+**Feedback on a model that has an open item is the one thing added to an existing item** (inbox #2788 in olive-lemur),
 which narrows the rule above for it alone: more work is not stacked on another entry's
 (inbox #1387 in mossy-bunny), while a word on a model is about the work its item already is, and
 filed anywhere else it is not read by whoever builds the model.
 
 **Every model has a work item of its own, and the item carries what the player has said of the
-model** (inbox #2788). A model is one thing in the game made in Blender: the car crash, the fire
+model** (inbox #2788 in olive-lemur). A model is one thing in the game made in Blender: the car crash, the fire
 truck, the charging dog, the restaurant. An item that holds several is split.
 
 - **The section.** The item has a section `## What the player said of it`, a list with one entry for
@@ -297,7 +297,7 @@ corrects them. The citation is the player's word each one extends:
 
 - **How a model's item keeps the player's words** ("Every model has a work item of its own"): the
   player's words are that each model has an item, that the item carries its feedback and that it is
-  read before work goes on (inbox #2788). The orchestrator's readings: that an item holding several
+  read before work goes on (inbox #2788 in olive-lemur). The orchestrator's readings: that an item holding several
   models is split, the section's name and form, that it narrows inbox #1387 in mossy-bunny for a
   model with an open item, that the record takes the section over with an answer to each sentence,
   and that a later item starts with it again.

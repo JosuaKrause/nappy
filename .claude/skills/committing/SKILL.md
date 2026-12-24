@@ -323,7 +323,7 @@ it stays as it is: the record is what makes the wait count as over (`tools/queue
 `<name>, closed`, and the lint accepts it), so closing an entry never edits a second one, and the
 end-of-session pass (**session-cleanup**) deletes the line.
 
-**A model's item hands its words to the record** (inbox #2788): the record of a pull request that
+**A model's item hands its words to the record** (inbox #2788 in olive-lemur): the record of a pull request that
 deletes one has the item's section `## What the player said of it` whole, as bullets or table rows, each quoted
 sentence with its citation and, beside it, how it was met,
 `- "<the sentence>" (<citation>): <how it was met, and the picture or test that shows it>`; sentences that share a
