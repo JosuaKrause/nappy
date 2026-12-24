@@ -526,6 +526,10 @@ meter, none of which a data-level test can see:
   separates nobody: it ploughs a wedge of pedestrians down the pavement in front of her, all of
   them permanently in contact and permanently loud.
 - **A contact startles once, not once per frame.** `CrowdAgent.touching` is the hysteresis.
+- **Whoever is bumped walks back to their own line.** The sidestep lasts a couple of seconds, and
+  then they steer back and go on their way, in the crowd as much as a figure of an event. The going
+  back is what gives the people agency: somebody who stays where she pushed them looks as if they
+  had no will of their own (inbox #2740 in amber-marten).
 - **The separation is positional and the deflection is not.** Resolving position means two
   bodies can never end up inside each other however fast she is going; the velocity kick on
   top is what makes a crowd somewhere you get pushed around. It is applied with

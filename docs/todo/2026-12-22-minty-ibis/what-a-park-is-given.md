@@ -8,7 +8,7 @@
 
 - **The kind.** Which park is which of the four is rolled from the city's seed (proposed) and handed to the layout: its ways in, what stands in its middle (a fountain, a statue, a round bed or nothing) and what its corners are for, a pond among them.
 - **The middle and the corners.** The layout takes neither. The open place has the size its middle needs: round a fountain 256 by 176 px, where the largest it lays is 168 by 120 (`ParkPaths.PLACES`).
-- **The sand.** A large park is handed a playground of 7 by 4 tiles, a narrow one 3 by 3 with the swings alone. The game hands every park 3 by 3.
+- **The sand.** A large park is handed a playground of 7 by 4 tiles, a narrow one 3 by 3 with the swings alone. The game hands every park 3 by 3. That ground is a soft safety floor and not sand, which is in the sandbox alone: "the playground floor itself should be crashpad flooring mats or whatever is used for playground floors" (inbox #2736 in amber-marten).
 - **The ways in of a hedged park** are answered by the map's one object for a calm area, `CityMap.calm_edge()` (its `ways_in()`, read off the walkable ground by `CalmEdge`, `src/routes/calm_edge.gd`), each opening one `ParkLayout.Entrance` at its middle. The layout is handed them and `CalmEdge` never asks the layout, so a hedge stands, gaps and all, before a park's paths are laid.
 - **The swing frame** is stood by `City._dress_block()`; it goes to `ParkFurniture`, the one owner of a park's things, when the sand's size does.
 
