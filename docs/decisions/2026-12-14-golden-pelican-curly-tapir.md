@@ -26,6 +26,11 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
   either is put down (`EventPlan.shares_ground_with()`), the seals' and the region wall's included. A loudspeaker's mast,
   which is put down after the seals, asks it too and gives way for the day to a seal's van (`DawnMasts`). Day 10's two vans at
   her door keep off street trees' pits and lamps' feet.
+- **No vehicle of a seal stands across the power station's door** (`SealPlanner._shuts_the_station_door()`), where the
+  neighbor goes in to work (minty-hedgehog #449). The door lies at the middle of its street, where a seal stands first,
+  and a van at its real size covers both its tiles. The van, or the row of burnt-out cars, now stands beside the door with
+  one tile left open, and not past the street's end either. It is asked before a place is taken, and the street is
+  sealed as before.
 - **The raid's men get out beside their van**, before the sliding door or at the back doors, never inside its body. The
   door is not drawn opening: that is the entry pebbly-egret, which follows this work.
 - **The old drawings are out**, in the archive of rejected graphics (`parked-vehicles-2026-12-23`), with their code.
@@ -40,11 +45,11 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
   alternative is that the seals ask the masts' sites, so the van takes another tile and the mast stays.
 - The pages of the vehicles that stand on many days are held on all of them, 4.4 MB of texture; the raid's van's on its
   day alone. The day's events hold them, so a city built without the game's own start draws them too.
-- A vehicle may stand on the sidewalk in front of the power station's door on the days before the station's own, and
-  then the neighbor who leaves for work does not get in: he walks as far as the ground goes, past the van on the road,
-  and is gone once out of view, as one whose way ran out. No way to the station is promised to him (inbox #1919 in
-  fluffy-sparrow), and on the last night, when she is sent to that door, it is open. The alternative is a rule
-  that keeps the parked vehicles off the door's two tiles every day.
+- The neighbor who leaves for work can still fail to get in: no way to the station is promised to him (inbox #1919 in
+  fluffy-sparrow), and only the seals' vehicles keep off its door. A vehicle the day itself puts down there would shut
+  it; none did in the 30 cities counted.
+- On the street of that door the moving van seals nothing, since it is too long to stand beside the door: the narrowest
+  of the day's other pictures stands there, the café tables in the four cities counted.
 
 **Asked of the player, not settled.**
 
@@ -67,6 +72,10 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
 
 **Measured.**
 
+- **The neighbor goes in at the station's door** on 28 of 30 mornings (seeds 1 to 30, day `1 + seed % 9`,
+  `tests/probes/golden_pelican_the_neighbors_door.gd`), on 22 without the rule and on 29 on `main` at 6f12e9db4. In one
+  of the other two (seed 17, day 9) no way to the door is left, a row of burnt-out cars standing beside it, and in the
+  other (seed 2, day 3) his search for a new way gives up with one open, its bound (`StationWay.REPLAN_EXPANSIONS`) spent.
 - **Vehicles in vehicles**, 16 cities on days 2, 5, 9 and 13, with `main`'s routes out of the alleys (#2725): none, and
   none that a walk sets out or turns in, none standing in another body and none on a tree's pit or a fixture's foot.
   With the masts not asking, one moving van of a seal stands on a loudspeaker's mast on one of the 64 days (day 9). With
@@ -83,8 +92,9 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
   rule that keeps things out of vehicles and before #2725: she reaches 2 to 7% fewer sidewalk tiles, because the
   vehicles stand on them; parks and squares, the lessons of the first two walks and the district doors as before.
 - **The recorded run log of `tests/test_observers.gd`** differs from `main`'s by what a vehicle covers: on seed 4243
-  day 1's neighbor ends short of the power station's door, a moving van on the sidewalk in front of it. The rig's
-  recorded walks are `main`'s.
+  day 1 has four moving vans fewer and two café tables, a scaffolding and a skip more, and the neighbor gets to the
+  station's door as he does there. The rig's recorded walks are
+  `main`'s.
 - The warnings' times (`tests/probes/m207_warning_lead.gd`) are the same to the digit.
 - **Cars past the cones**, driven again on the finished work: the crowd's cars that get past and that turn round are the
   same with the repair van there and without it, and the four event cars pass.
@@ -92,7 +102,7 @@ the game so we don't constantly get old versions of things in mockups" (inbox #2
   o'clock, 214 px off, from its left and from above, at 3 o'clock, 366 px, from below; its right side is building.
 - **On the last night**, in the blackout at its last light, the four vehicles read in a still from the running game.
 - **The power station's door** was shut to her on day 2 in 5 of 20 cities, where it was in 2 with only the crowd's cars
-  at real size; on day 14 both its tiles were reached in all 20 (counted before #2725).
+  at real size; on day 14 both its tiles were reached in all 20 (counted before #2725 and before the rule for that door).
 - **Day 7's task van** has thousands of places: in the city of `tests/test_resistance_placement_kinds.gd`, 808 of 13,990
   sidewalk tiles would put it over a fixture's foot and 249 over a street tree's pit. From every walkable point round it
   where she touches it, the guard the hand-over sends has a start.

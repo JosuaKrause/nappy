@@ -41,6 +41,8 @@ the edge is handed them here to be looked at.
 where a delivery van stands on the sidewalk in front of the power station's door. The neighbor who leaves for work comes
 along the sidewalk, steps down onto the road at the van's front, walks past it and goes on out of her view. She is put
 down by hand, off his way, and the crowd is taken off before the clip begins.
+It is 675adf599's game, in which a seal's van could stand across the door. No vehicle of a seal does now; the clip shows
+what he does before a door that is shut.
 
 ## Parked vehicles on the last night
 

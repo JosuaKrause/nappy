@@ -255,18 +255,7 @@ const _SHUT_STATION := Rect2i(5, 6, 2, 1)
 ## generator leaves one (`CityMap.record_power_station()`): the street between its two blocks built over and
 ## its door's pavement on the first row south of the block the door is in.
 func _map_with_a_station() -> CityMap:
-	var map := DrawnStreetMap.drawn(_SHUT_MAIN_ROAD, [], [], _SHUT_HOME)
-	var between := map.street_network().beside_block(_SHUT_STATION.position, StreetNetwork.Side.EAST)
-	map.mark_street_absent(between.key())
-	map.fill_rect(between.tile_rect(), GameEnums.TileType.BUILDING)
-	var lot := map.lattice().block_rect(_SHUT_STATION.position)
-	var door := Rect2i(lot.position.x + (lot.size.x - CityMap.POWER_STATION_DOOR_TILES) / 2, lot.end.y,
-			CityMap.POWER_STATION_DOOR_TILES, 1)
-	map.record_power_station(_SHUT_STATION,
-			map.street_network().beside_block(_SHUT_STATION.position, StreetNetwork.Side.SOUTH).key(), door)
-	map.keep_dawn_ground()
-	map.lay_fixtures()
-	return map
+	return DrawnStreetMap.with_a_station(_SHUT_MAIN_ROAD, _SHUT_HOME, _SHUT_STATION)
 
 ## Starts day 5's morning on the drawn city (`_map_with_a_station()`) and hands back the neighbor it sets out, or
 ## null. No event is planned, so nothing stands on his way but what a case puts there.
