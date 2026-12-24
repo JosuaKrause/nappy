@@ -1020,13 +1020,12 @@ func _plan_a_turn(delta: float) -> void:
 ##
 ## **The number is what the car in the way costs, and anything longer is waiting on a queue.** What
 ## is standing on the landing is almost always the car that turned round just before this one, so
-## what it has to do is clear the road the half turn keeps free ahead of it and behind it (`_has_room_to_land()`), and the speed it does that
+## what it has to do is clear its own minimum gap from a standing start, and the speed it does that
 ## at is the speed a turn is taken at. A landing still taken after that long is taken by something
 ## that is not driving away at all — and a car that waits on a stopped car is the beginning of a
 ## deadlock, which is the failure this whole manoeuvre exists to avoid.
 func _turn_wait_seconds() -> float:
-	var up := _lane.is_vertical()
-	return (_least_gap + maxf(_least_gap, _half_turn_reach(up) + nose)) / Tuning.CAR_TURN_SPEED
+	return _least_gap / Tuning.CAR_TURN_SPEED
 
 ## Whether any arc the planner has just tried was turned away by something that will move on its
 ## own. See `TurnRefusal`: a lane that is occupied empties, and nothing else on that list does.
