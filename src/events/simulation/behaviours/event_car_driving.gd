@@ -340,6 +340,7 @@ func _asks_for_room(at: Vector2) -> float:
 		var box := _map.lattice().junction_at(_map.world_to_tile(at + _heading_was * ground.half_extents(_heading_was).x * end))
 		if box.x >= 0:
 			_share.takes(box)
+	var is_held := false
 	var vertical := absf(_heading_was.y) > absf(_heading_was.x)
 	if absf(_heading_was.y if vertical else _heading_was.x) > 0.99:
 		var direction := signf(_heading_was.y if vertical else _heading_was.x)
@@ -348,11 +349,14 @@ func _asks_for_room(at: Vector2) -> float:
 		var to_the_box := GiveWay.distance_to_box(crossing, along, direction, ground.half_length(vertical))
 		var box := GiveWay.junction_at(GiveWay.box_index(crossing, along, direction),
 				_map.lattice().streets(vertical).index_at_px(at.x if vertical else at.y), vertical)
+		var is_red := GiveWay.is_red(_lights, box, vertical)
+		is_held = to_the_box >= 0.0 and (is_red and to_the_box < Tuning.CAR_JUNCTION_SIGHT or _past_her.holds_before_the_junction())
 		# One past where it stops matters only for a queue that stands back from it into its way.
-		if to_the_box >= 0.0 and to_the_box < from and (to_the_box < _left or room < INF) and not GiveWay.is_red(_lights, box, vertical):
+		if to_the_box >= 0.0 and to_the_box < from and (to_the_box < _left or room < INF) and not is_red:
 			if to_the_box < minf(room, _left) and _past_her.pace() > 0.0 and not _past_her.holds_before_the_junction():
 				_share.takes(box)
 			_clears_its_way(box, _heading_was.round(), way)
+	_share.is_held(is_held)
 	return room - CarStrategy.FIGURE_SETBACK
 
 ## The cars before it go first: at `box`, the next it comes to driving along `heading`, at the one after it straight on, where

@@ -51,6 +51,8 @@ var _it: Car = null
 ## The way it drives from where it is, and its ground.
 var _way: DrivenWay = null
 var _ground: VehicleFootprint = null
+## Whether a red light holds it at the junction before it, or she does.
+var _is_held := false
 var _taken: Dictionary[Vector2i, bool] = {}
 ## The boxes it comes to behind others, each with the way those before it drive into it.
 var _cleared: Dictionary[Vector2i, Vector2] = {}
@@ -66,6 +68,10 @@ func asks(it: Car, way: DrivenWay, ground: VehicleFootprint) -> void:
 	_it = it
 	_way = way
 	_ground = ground
+
+## A red light holds it at the junction before it, or she does, or nothing does any more.
+func is_held(held: bool) -> void:
+	_is_held = held
 
 ## It takes the junction `box`, for this tick.
 func takes(box: Vector2i) -> void:
@@ -139,17 +145,29 @@ func is_clear_of_it(at: Vector2, heading: Vector2, half: Vector2, gap: float) ->
 		return true
 	if _it.overlap(at, heading, half + Vector2(gap, 0.0)) > 0.0:
 		return false
-	var there := Car.new(at, heading, half)
-	for piece in _way.pieces():
-		if _reaches(piece, _ground.half_extents(piece.heading()), there) <= piece.length():
-			return false
-	return true
+	return not _drives_into(Car.new(at, heading, half))
 
 ## Its cars are at `cars` and hold the boxes `held`.
 func tell(cars: Array[Car], held: Dictionary) -> void:
 	_asked -= 1
 	_cars = cars if _asked > 0 else ([] as Array[Car])
 	_held = held.duplicate() if _asked > 0 else {}
+
+## Whether the event's car is about to drive over the ground somebody walks who sets out from `from` along `heading`, as far as
+## a road is wide. One that a red light holds, or she, comes over nobody's.
+func comes_over(from: Vector2, heading: Vector2) -> bool:
+	if _asked <= 0 or _way == null or _is_held:
+		return false
+	return _drives_into(Car.new(from + heading * _OVER_A_ROAD, heading, Vector2(_OVER_A_ROAD, _AS_WIDE_AS_HE_IS)))
+
+## Whether the way before the event's car leads over the ground of `there`.
+func _drives_into(there: Car) -> bool:
+	return _way.pieces().any(func(piece: DrivenWay.Piece) -> bool:
+			return _reaches(piece, _ground.half_extents(piece.heading()), there) <= piece.length())
+
+## Half of the widest road there is, and half of somebody on foot, in px.
+const _OVER_A_ROAD := 64.0
+const _AS_WIDE_AS_HE_IS := 8.0
 
 ## The boxes an event's car takes, which are the crowd's again unless it takes them once more before the next ask.
 func boxes_taken() -> Array[Vector2i]:

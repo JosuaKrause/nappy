@@ -1233,7 +1233,9 @@ wide (`VehicleFootprint`), as the camera shows it at each heading; its
 picture is anchored over that body as the patrol car's is. **It turns a corner as a truck of that length does** (`LongTurn`): on over
 the junction, out over the far lane and round with its back inside its front, no part of it over a sidewalk. **It goes among the
 crowd's cars and through none**: it stands behind the one before it, waits at the junction's line for one in its way there, and has the
-junction to itself while it drives through (`RoadShare`). **While it drives down its street to its
+junction to itself while it drives through (`RoadShare`). Everybody else makes way for it: at the junctions it comes to the cars on
+the other arms wait while those before it in its lane go first, no car is set down or turned into its road before it, and nobody
+on foot sets out over that road; the lights keep their times. **While it drives down its street to its
 stop it is lethal only in front of it**, with a car's warning: the exclamation mark a horn
 (2.2s of its travel on a road of 96px, 2.9s on one of 128) before the strike, on top of the one-second badge it already has from off screen
 (M226; inbox #598, "fire truck has heavy penalty"), so it is warned of first and again in her lane.

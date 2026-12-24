@@ -550,8 +550,8 @@ wrong, and `WorldContext.excitement_sources_at` still adds its sets (the events'
 **When an event figure and the crowd meet, the crowd yields and the figure keeps its course and its
 timing** (inbox #884 in plaid-raven): a charging dog does not care, and a pedestrian does not want
 to be overrun. An event figure, an event car and day 12's cordon officers are given way to; nothing
-about them changes for the crowd, but for the fire engine, which is too long to be driven round and waits behind the crowd's cars
-and for a junction to be clear ([EVENTS.md](EVENTS.md)). So every catch, notice and departure is timed as it is with an
+about them changes for the crowd, but for the fire engine, which is too long to be driven round: the crowd makes way for it as far
+as it can, and it waits behind the cars that are before it in its lane and for a junction to be clear ([EVENTS.md](EVENTS.md)). So every catch, notice and departure is timed as it is with an
 empty street.
 
 - **A walker gives way to every figure under way, and to an object or a vehicle standing still,
@@ -708,6 +708,10 @@ the block or walking away, she holds nobody.
 
 So the crossing is the safe way over and jaywalking is the fast way over, which is the choice the
 zebra exists to offer.
+
+**The crowd's own people are none of this.** Its cars stop for them at a crosswalk too, and have their turn after 4 s, by a rule of
+their own (`PeopleOnTheRoad`, `GapInTheTraffic`; [CITY.md](CITY.md), "Life on the streets"), in which she is nobody: what a
+car owes her is said here alone, and a car that waits for somebody of the crowd owes her no less for it.
 
 **A car gives way *at a place*.** Braking toward **zero speed** from wherever it noticed leaves a
 car stopped wherever the curve ran out — with four times the room it needs, most of a block short —

@@ -154,7 +154,10 @@ for good for her within about a px of the edge.
 (`WorldMap.road_share()`, a `RoadShare`, written by both once a tick). It stands behind the crowd's car before it and at a box's line
 while one is in its way there, and takes the box it comes to for itself, on both arms, until its tail is out of it: its turn swings
 over every lane of the junction, and a car that waits at its ordinary line is clear of it (`tests/test_long_turn.gd`). **It takes no box
-with a car of the crowd before it in its lane**, or that one stands at the line for good and the engine behind it. The patrol car
+with a car of the crowd before it in its lane**, or that one stands at the line for good and the engine behind it. **Until then the crowd makes way** (`RoadShare.clears()`): only the cars before it in its lane may drive
+into the boxes it comes to, so its queue clears; the other arms wait, no car is set down or turned into the road before it
+(`is_clear_of_it()`), and nobody on foot sets out over that road (`comes_over()`). A red light, she, and somebody already on the road
+stand above that, and the lights keep their times, since her crossing rests on them. The patrol car
 and the unmarked van keep their course and drive through a crowd car they catch up with. `tests/test_long_car_in_traffic.gd` holds the
 event's half and `tests/test_crowd_yields.gd` the crowd's.
 
@@ -224,13 +227,33 @@ walker **turned away** by a barrier while it was still queueing, and the whole c
 **Ask what else ends a body's stay somewhere, and make every answer call the same function.** A
 slot handed back in only the expected case is a leak with a picture on it.
 
-**A place at the main road's curb is the same kind of slot** (`CurbPlaces`, taken by `WaitAtTheCurb` while the
-light for people on foot is red, inbox #2693 in azure-sparrow). Every way out but the day's end gives it back through
-one function, `WaitAtTheCurb._give_back()`: setting out on red and stepping onto the road call it, and so does
+**A place at a curb is the same kind of slot** (`CurbPlaces`, taken by `WaitAtTheCurb` while a car or the main road's red
+light keeps somebody there, inbox #2693 in azure-sparrow), and so is being on a road (`PeopleOnTheRoad`): a walker left in it
+holds every car that comes there for the rest of the day. Every way out but the day's end gives it back through
+one function, `WaitAtTheCurb._give_back()`: setting out and stepping onto the road call it, and so does
 `let_go()` for the green, a turn round the corner, a recycle and an opening shot's walker taken away. The day's end
 (`Crowd.clear()`) gives all of them back by `CurbPlaces.empty()`. `tests/test_wait_at_the_curb.gd` holds the ways
-out. Its places are laid so that she has room to go between who stands there, and between the lines the main road's
+out. Its places are laid so that she has room to go between who stands there, and between the lines the crossed street's
 own sidewalk is walked on, so that nobody has to go round them; `tests/test_curb_places.gd` holds both.
+
+## Of a car and a walker of the crowd only one ever waits for the other
+
+**A walker at a curb looks at the cars, and a car looks at who is on the road, never at who stands at a curb**
+(inbox #2752 in calm-gecko; the split is the builder's, the record leafy-magpie). With both waiting for the other each stood until a third thing
+moved. So a car's courtesy is the walker's to use: he sets out before one that can still stop calmly
+(`CarStrategy.CAR_ZEBRA_APPROACH_BRAKE`), and it stops because he is on the road.
+
+- **What keeps either from standing for good is the car's turn** (`LaneStrategy.has_its_turn()`), and it counts only while
+  nothing but people and crossing cars keeps the car there: people held back for a car that has red, or no room beyond the
+  junction, stand for nothing.
+- **A creeping queue is no reason to wait**: a car that can stop is one that stops, whatever speed it could reach.
+- **Both sides reckon with one way** (`WalkOver`, `CarOverALine`). A second copy of either sum lets the two disagree, and
+  then both go or both stand.
+- **Whatever puts a car down asks who is on the road there** (`TrafficIndex.hold_box()`): nearly every meeting left after the
+  rule was a car recycled into a junction with somebody on it.
+- **She is nobody in it**: what a car owes her is `WayPastHer`'s alone.
+
+`tests/probes/leafy_magpie_who_meets_whom.gd` counts who is driven through, by cause, and the longest waits of both.
 
 ## A rig that steps the parts is not running the whole
 

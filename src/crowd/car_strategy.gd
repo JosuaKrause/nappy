@@ -70,6 +70,10 @@ const CRAWLS_AT := 30.0
 ## that catches it is the one that says *where* a car stops rather than whether.
 const CAR_ZEBRA_APPROACH_BRAKE := 90.0
 
+## How long it stands before a junction until whoever of the crowd is at a curb lets it go, in seconds (`has_its_turn()`).
+const STANDS_FOR_PEOPLE := 4.0
+const NOWHERE := Vector2i(-1, -1)
+
 ## Why each arc `_plan_a_turn()` tried on its last run was refused, one `TurnRefusal` per
 ## `TurnCandidate` slot — the planner's own record of a decision that otherwise leaves no trace.
 ##
@@ -113,6 +117,14 @@ var _stood_for_her := 0.0
 ## How far over toward the middle of the road it keeps for somebody at the curb (`_keep_over_for()`).
 var _berth := LaneBerth.new()
 var _over_for_her := 0.0
+## What whoever of the crowd is on the road asks of it (`be_told_of_the_people()`), how long it has stood before the junction
+## it is at, and what else it is told of that one (`be_told_of_the_junction()`).
+var _room_before_people := INF
+var _waits_for_people := false
+var _has_stood := 0.0
+var _stood_at := NOWHERE
+var _is_free_but_for_people := false
+var _is_at_red := false
 ## What the crowd last told of her, `null` before it did.
 var _her: HerOnTheStreet = null
 ## How it comes down from its speed for her.
@@ -303,6 +315,10 @@ func on_turned_round() -> void:
 ##
 ## Overrides LaneStrategy.on_recycled.
 func on_recycled() -> void:
+	_room_before_people = INF
+	_waits_for_people = false
+	_has_stood = 0.0
+	_is_free_but_for_people = false
 	_speeding_up = false
 	_past_her = WayPastHer.new()
 	_stopped_for_her = false
@@ -445,6 +461,15 @@ func _give_way(delta: float) -> void:
 	var blockage := _room_to_stop_in()
 	if blockage < INF:
 		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * blockage))
+	# Somebody of the crowd on the crosswalk it drives over (`PeopleOnTheRoad`): it stands short of him. Before the junction
+	# its hold there says so.
+	if _room_before_people < INF and not _waits_for_people:
+		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * _room_before_people))
+	if _mover.junction_ahead() != _stood_at:
+		_stood_at = _mover.junction_ahead()
+		_has_stood = 0.0
+	if not VehicleTouch.moves(_mover.speed()) and (_room_before_people < INF or _lane.junction_hold() < INF and not _is_at_red):
+		_has_stood += delta
 	var beside_her := _room_to_turn_round_beside_her()
 	if beside_her < INF:
 		wanted = minf(wanted, sqrt(2.0 * CAR_ZEBRA_APPROACH_BRAKE * beside_her))
@@ -484,6 +509,28 @@ func _give_way(delta: float) -> void:
 ## Overrides LaneStrategy.be_told_of_her.
 func be_told_of_her(answer: WayPastHer) -> void:
 	_past_her = answer
+
+## Overrides LaneStrategy.be_told_of_the_people.
+func be_told_of_the_people(room: float, waits_before_the_junction: bool) -> void:
+	_room_before_people = room
+	_waits_for_people = waits_before_the_junction
+
+## Overrides LaneStrategy.be_told_of_the_junction.
+func be_told_of_the_junction(is_free_but_for_people: bool, is_red: bool) -> void:
+	_is_free_but_for_people = is_free_but_for_people
+	_is_at_red = is_red
+
+## Overrides LaneStrategy.has_its_turn.
+func has_its_turn() -> bool:
+	return _is_free_but_for_people and _has_stood >= STANDS_FOR_PEOPLE
+
+## Overrides LaneStrategy.waits_for_people.
+func waits_for_people() -> bool:
+	return _waits_for_people
+
+## Overrides LaneStrategy.has_stood_before_the_junction.
+func has_stood_before_the_junction() -> float:
+	return _has_stood
 
 ## Overrides LaneStrategy.past_her.
 func past_her() -> WayPastHer:

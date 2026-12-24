@@ -338,7 +338,7 @@ func _test_a_car_keeps_out_of_a_box_an_events_car_takes(t: TestRunner, crowd: Cr
 	var entered := false
 	var told := INF
 	for _tick in int(6.0 / STEP):
-		share.asks(RoadShare.Car.new(Vector2.ZERO, Vector2.RIGHT, Vector2.ONE))
+		share.asks(RoadShare.Car.new(Vector2.ZERO, Vector2.RIGHT, Vector2.ONE), DrivenWay.new(), VehicleFootprint.of(&"fire_truck"))
 		share.takes(box)
 		crowd.step(STEP)
 		entered = entered or car.junction_occupied() == box
@@ -351,6 +351,18 @@ func _test_a_car_keeps_out_of_a_box_an_events_car_takes(t: TestRunner, crowd: Cr
 		crowd.step(STEP)
 		entered = entered or car.junction_occupied() == box
 	t.check(entered, "once it is let go the car drives into it")
+	# One that it comes to behind others: whoever drives the way it does goes on, and nobody else.
+	for along: Vector2 in [Vector2.DOWN, Vector2.RIGHT, Vector2.UP]:
+		crowd.clear()
+		car = _rig.place_on(crowd, map, CrowdAgent.Kind.CAR, block.x, lane, map.grid().rows().middle_of(block.y + 1), 1.0)
+		entered = false
+		for _tick in int(6.0 / STEP):
+			share.asks(RoadShare.Car.new(Vector2.ZERO, Vector2.RIGHT, Vector2.ONE), DrivenWay.new(), VehicleFootprint.of(&"fire_truck"))
+			share.clears(box, along)
+			crowd.step(STEP)
+			entered = entered or car.junction_occupied() == box
+		t.check(entered == (along == Vector2.DOWN), "with the box cleared for those going %s, a car going down %s" % [along,
+				"drives in" if along == Vector2.DOWN else "waits"])
 
 ## **A vehicle much longer than it is wide moves the walkers its ground comes to and none beside it**
 ## (`MoveProposal.use_a_long_body()`): the fire engine driving by leaves whoever walks two px clear of its side where they are,
@@ -365,6 +377,8 @@ func _test_a_long_vehicle_moves_nobody_it_does_not_touch(t: TestRunner) -> void:
 	map.list_move(truck, at)
 	var pass_over := map.course_keepers()
 	pass_over.gather()
+	t.close_to(pass_over.edge_ahead(at - Vector2(200.0, 0.0), Vector2.RIGHT, half.y, half.y, 300.0, 0.0), 200.0 - half.x,
+			"one that has stood since it was made is there for the queue behind it", 0.5)
 	truck.place(at + Vector2.RIGHT * 6.0)
 	pass_over.gather()
 	at += Vector2.RIGHT * 6.0

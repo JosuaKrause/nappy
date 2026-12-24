@@ -9,13 +9,23 @@ func run(t: TestRunner) -> void:
 	_test_the_room_round_a_turn(t)
 	_test_who_is_in_the_way_in_a_box(t)
 	_test_what_was_told_is_let_go(t)
+	_test_the_road_it_is_about_to_drive(t)
 
 func _car(at: Vector2, heading: Vector2) -> RoadShare.Car:
 	return RoadShare.Car.new(at, heading, VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_extents(heading))
 
+## The way of one that drives on for 300 px from where it is.
+func _straight() -> DrivenWay:
+	var way := DrivenWay.new()
+	way.goes_straight(Vector2.ZERO, Vector2.RIGHT, 300.0)
+	return way
+
+func _ground() -> VehicleFootprint:
+	return VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+
 func _told(cars: Array[RoadShare.Car], held := {}) -> RoadShare:
 	var share := RoadShare.new()
-	share.asks(_car(Vector2.ZERO, Vector2.RIGHT))
+	share.asks(_car(Vector2.ZERO, Vector2.RIGHT), _straight(), _ground())
 	share.tell(cars, held)
 	return share
 
@@ -64,10 +74,10 @@ func _test_what_was_told_is_let_go(t: TestRunner) -> void:
 	var share := RoadShare.new()
 	var half := VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_extents(Vector2.RIGHT)
 	t.check(not share.is_asked() and share.is_clear_of_it(Vector2.ZERO, Vector2.RIGHT, half, 8.0), "nobody asks at first")
-	share.asks(_car(Vector2.ZERO, Vector2.RIGHT))
-	t.check(not share.is_clear_of_it(Vector2(2.0 * half.x + 6.0, 0.0), Vector2.RIGHT, half, 8.0)
-			and share.is_clear_of_it(Vector2(2.0 * half.x + 9.0, 0.0), Vector2.RIGHT, half, 8.0)
-			and share.is_clear_of_it(Vector2(0.0, 48.0), Vector2.RIGHT, half, 8.0), "no car is set down on the one that asks, nor right before it")
+	share.asks(_car(Vector2.ZERO, Vector2.RIGHT), _straight(), _ground())
+	t.check(not share.is_clear_of_it(Vector2(-2.0 * half.x - 6.0, 0.0), Vector2.RIGHT, half, 8.0)
+			and share.is_clear_of_it(Vector2(-2.0 * half.x - 9.0, 0.0), Vector2.RIGHT, half, 8.0)
+			and share.is_clear_of_it(Vector2(0.0, 48.0), Vector2.RIGHT, half, 8.0), "no car is set down on the one that asks, nor right behind it")
 	var ticks := 0
 	while share.is_asked() and ticks < 20:
 		share.tell([_car(Vector2.ZERO, Vector2.RIGHT)] as Array[RoadShare.Car], {Vector2i.ZERO: RoadShare.HELD_UP})
@@ -75,3 +85,23 @@ func _test_what_was_told_is_let_go(t: TestRunner) -> void:
 	t.check(ticks < 20 and not share.is_in_the_way_in(Vector2i.ZERO, true, true), "asked no more it is told no more, and forgets")
 	share.takes(Vector2i.ONE)
 	t.check(share.boxes_taken() == [Vector2i.ONE] and share.boxes_taken().is_empty(), "a box is taken for one tick")
+
+## Nobody comes into the road before it: no car is set down there, nobody on foot sets out over it, and the boxes on it that it
+## comes to behind others are theirs alone who drive before it.
+func _test_the_road_it_is_about_to_drive(t: TestRunner) -> void:
+	var share := RoadShare.new()
+	var half := _ground().half_extents(Vector2.RIGHT)
+	var at_a_curb := Vector2(200.0, 50.0)
+	t.check(not share.comes_over(at_a_curb, Vector2.UP), "with nobody coming the road is anybody's")
+	share.asks(_car(Vector2.ZERO, Vector2.RIGHT), _straight(), _ground())
+	t.check(not share.is_clear_of_it(Vector2(250.0, 0.0), Vector2.RIGHT, half, 8.0), "no car is set down in its lane before it")
+	t.check(share.is_clear_of_it(Vector2(250.0, 48.0), Vector2.LEFT, half, 8.0), "the lane beside it stays the crowd's")
+	t.check(share.is_clear_of_it(Vector2(300.0 + 2.0 * half.x + 1.0, 0.0), Vector2.RIGHT, half, 8.0), "and so does the road past where it goes")
+	t.check(share.comes_over(at_a_curb, Vector2.UP), "nobody sets out over the road it comes along")
+	t.check(not share.comes_over(at_a_curb, Vector2.DOWN), "but away from it")
+	t.check(not share.comes_over(at_a_curb - Vector2(400.0, 0.0), Vector2.UP), "or behind it")
+	share.is_held(true)
+	t.check(not share.comes_over(at_a_curb, Vector2.UP), "one that a red light holds comes over nobody's way")
+	share.clears(Vector2i.ONE, Vector2.RIGHT)
+	t.check(share.boxes_cleared() == {Vector2i.ONE: Vector2.RIGHT} and share.boxes_cleared().is_empty(),
+			"a box is for those before it, for one tick")

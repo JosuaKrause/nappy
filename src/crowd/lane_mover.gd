@@ -679,7 +679,7 @@ func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value
 	if _speed < range_of_speed.x or _speed > range_of_speed.y:
 		return "actor speed is outside its ordinary generation range"
 	_cruise = _speed
-	if not _stands_on_a_street() or not _within_the_map_with_room_for_its_picture():
+	if not _may_stand_here() or not _within_the_map_with_room_for_its_picture():
 		return "actor placement fails ordinary street/body clearance"
 	if _strategy.is_in_a_pocket():
 		return "car placement is in a closed traffic pocket"
@@ -825,7 +825,7 @@ func _settle_junction() -> void:
 ## legitimately begin outside the map. Everywhere else outside the map is refused, the same
 ## exception `cannot_go_on()` makes: a walker placed out there would find every direction blocked
 ## and go nowhere, which is worse than the retry `_recycle` already has to make anyway.
-func _stands_on_a_street() -> bool:
+func _may_stand_here() -> bool:
 	var tile := _map.world_to_tile(position)
 	if _segment_is_shut(tile):
 		return false
@@ -842,6 +842,10 @@ func _stands_on_a_street() -> bool:
 	if not _strategy.may_be_placed_on(tile):
 		return false
 	return _map.is_street(tile)
+
+## Whether it stands where a roll may leave it: somewhere it may stand, and no ground its kind is never rolled onto.
+func _stands_on_a_street() -> bool:
+	return _may_stand_here() and _strategy.may_be_rolled_onto(_map.world_to_tile(position))
 
 ## **Recycles this agent (`_recycle()`) where nobody can see it go** (`_out_of_view()`): what
 ## `Crowd.recycle_cars_on()` asks of a car a body has landed on. An agent in her view is left as it
@@ -1577,9 +1581,10 @@ const ENTRY_SPREAD := 420.0
 ## street though it had no room or was in a pocket.
 const ENTRY_ROLLS := 6
 
-## How many it makes at the most when none of those stood on a street at all: its last roll is then
-## where it comes in, and that can be inside a body (a walker keeps whatever it is placed in until it
-## walks out). Rolls are cheap and an agent that cannot be placed on a street in this many has only
+## How many it makes at the most, for one of two reasons. When none of those stood on a street at all, its
+## last roll is where it comes in, and that can be inside a body (a walker keeps whatever it is placed in
+## until it walks out). When every one that did put a car in a junction somebody is in, it would come down
+## on them. Rolls are cheap and an agent that cannot be placed on a street in this many has only
 ## the fallback after the loop.
 const ENTRY_ROLLS_AT_MOST := 24
 
@@ -1609,10 +1614,11 @@ const SEAT_ROLLS := 6
 ##
 ## And it has to be a piece of road **nobody is on**. A recycled car that cannot see the lane it
 ## lands in leaves the positional resolve to sort it out, which is the resolve doing a placement's
-## job. It is only a preference: after `ENTRY_ROLLS` rolls it takes a roll that stood on a street,
-## and when none did it rolls on, up to `ENTRY_ROLLS_AT_MOST`, because the last roll is what it
-## keeps then and may be inside a body; an entry band with nothing free in it must still put the
-## car somewhere.
+## job. It is only a preference: after `ENTRY_ROLLS` rolls it takes a roll that stood on a street and
+## put no car in a junction somebody is in. When none did it rolls on, up to `ENTRY_ROLLS_AT_MOST`: the
+## last roll is what it keeps if none stood on a street, and may be inside a body, and a car that keeps
+## one in such a junction comes down on whoever is there. An entry band with nothing free in it must
+## still put the car somewhere.
 ##
 ## **And it has to be somewhere with a way out of it.** A spot inside a pocket — a junction whose
 ## four arms are all held — is refused exactly the way a spot with no room is, because an agent put
@@ -1644,10 +1650,12 @@ func _recycle() -> void:
 		reset_physics_interpolation()
 		return
 	var legal: Array = []
+	var is_clear := false
 	for attempt in ENTRY_ROLLS_AT_MOST:
 		# `ENTRY_ROLLS` are the preference; the rest are only for an agent none of those stood on a
-		# street for, since the last roll is what it keeps then, and that one may be inside a body.
-		if attempt >= ENTRY_ROLLS and not legal.is_empty():
+		# street for, since the last roll is what it keeps then, and that one may be inside a body, and for a car
+		# they all put in a junction somebody is in: it would come down on them.
+		if attempt >= ENTRY_ROLLS and is_clear:
 			break
 		_choose_lane(_rng.randf())
 		var bounds := _field.along_bounds(_vertical)
@@ -1675,8 +1683,10 @@ func _recycle() -> void:
 				and _strategy.is_clear_of_crossing_traffic() and _strategy.can_go_on_from_here():
 			legal = []
 			break
-		if legal.is_empty():
-			legal = _placement_taken()
+		if not is_clear:
+			is_clear = _strategy.is_clear_of_crossing_traffic()
+			if legal.is_empty() or is_clear:
+				legal = _placement_taken()
 	if not legal.is_empty():
 		_take_the_placement(legal)
 	_strategy.join_the_back_of_the_queue()

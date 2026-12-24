@@ -345,10 +345,14 @@ src/
 	lane_strategy.gd      the questions the mover asks its kind, with the neutral answers
 	walker_strategy.gd    a walker's rules: footways, sidesteps, corners, a precinct's end, checkpoint huts
 	car_strategy.gd       a car's rules: give-way, planned turns, the spine's tunnel and bridge
-	wait_at_the_curb.gd   what one walker does at the main road's curb while its light for people on foot is red
-	                      (`WaitAtTheCurb`): waits for green, or for a gap in the traffic
+	wait_at_the_curb.gd   what one walker does at the curb of a road he comes to (`WaitAtTheCurb`): walks on, waits for
+	                      green, or lets a car by
+	curb_ground.gd        where the curbs, the sidewalks and their lines lie, for who walks up the screen or across it
 	curb_places.gd        those curbs (`CurbPlaces`): whether the light there is red, and who stands at which place
-	gap_in_the_traffic.gd whether the main road's cars leave somebody the time to walk over it (`GapInTheTraffic`)
+	walk_over.gd          one walker's way over a road (`WalkOver`), which both sides below reckon with
+	car_over_a_line.gd    where a car's way goes over the line he walks on, and how far it has to go still
+	gap_in_the_traffic.gd whether he may step onto the road now (`GapInTheTraffic`)
+	people_on_the_road.gd who of the crowd is on a road, and what that asks of a car (`PeopleOnTheRoad`)
 	crowd_lanes.gd        the lane geometry of the street grid
 	crowd_field.gd        the box around the player the crowd is simulated in
 	streets_coming_in.gd  the walkers the streets the box comes to are owed while the opening shot
@@ -1041,6 +1045,8 @@ src/
 	debug_readout.gd      the developer's furniture: the right-hand readout, the frame graph, the
 	                      debug overlays and routes, their keys and the snapshot keys
 	debug_layers.gd       the fields, shadows and bounding-box overlays, one number key apiece
+	recipe_crowd_watch.gd a scene recipe's `crowd` observation: what moved in the picture over
+	                       the whole play, handed the counts tick by tick by the recipe's runtime
 	rig_lock.gd           a rig's window takes no focus, hears no real press and quits on a deadline
   palette.gd              colours the code still chooses; the art's own are in the SVGs
   sprites.gd              feet-anchored draw helpers (standing sprite, caret)

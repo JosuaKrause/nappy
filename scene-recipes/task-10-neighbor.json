@@ -68,7 +68,7 @@
       {"tick":452,"subject":"task","condition":"offered"},
       {"tick":557,"subject":"task","condition":"done"},
       {"tick":562,"subject":"row:cat_dash","condition":"appeared"},
-      {"tick":260,"subject":"player","condition":"crowd","walkers":1,"cars":1}
+      {"subject":"player","condition":"crowd","walkers":1,"cars":1}
     ]
   },
   "stretch": {

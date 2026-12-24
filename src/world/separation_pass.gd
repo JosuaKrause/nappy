@@ -101,7 +101,8 @@ func gather() -> void:
 			if keeper.ticks_still <= UNDER_WAY_TICKS or keeper.stood_round:
 				_for_walkers.append(keeper)
 				_file_in_the_grid(keeper)
-			if keeper.ticks_still != NEVER_MOVED:
+			# A vehicle comes into the world standing, and may stand from its first tick on: no queue drives into it for that.
+			if keeper.ticks_still != NEVER_MOVED or parts.size() > 1:
 				_car_bounds = _grown(_car_bounds, _for_cars.is_empty(), keeper.at)
 				_for_cars.append(keeper)
 	_seen = still_here

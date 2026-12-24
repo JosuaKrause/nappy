@@ -83,6 +83,8 @@ SEEN_FOLDERS: dict[str, str] = {
 
 # (file under the root, function the line stands in) -> why it is right in the screen's px.
 SEEN: dict[tuple[str, str], str] = {
+    ("src/crowd/car_over_a_line.gd", "_until_it_touches"): NO_LENGTH,
+    ("src/crowd/car_over_a_line.gd", "_turns_round_over_it"): NO_LENGTH,
     ("src/city/blackout.gd", "_distance_from_station"): FAR,
     ("src/city/building.gd", "door_reach"): BODY,
     ("src/city/park_trees.gd", "planted"): PICTURE,
@@ -243,6 +245,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/world/release_latch.gd", "update"): HOLD,
     ("src/world/road_share.gd", "room_along"): BODY,
     ("src/world/road_share.gd", "_reaches"): BODY,
+    ("src/world/road_share.gd", "_drives_into"): BODY,
     ("src/world/separation_pass.gd", "clear_along"): BODY,
     ("src/world/separation_pass.gd", "clear_of_the_keepers"): BODY,
     ("src/world/separation_pass.gd", "look"): BODY,
