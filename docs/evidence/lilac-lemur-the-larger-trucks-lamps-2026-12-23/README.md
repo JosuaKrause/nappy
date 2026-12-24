@@ -8,9 +8,10 @@ middle are red. the middle ones just alternate while the outer 8 (1 2 3 4 m m 5 
 truck there are rear light pairs on each side with red (outer) blue (inner) just alternating on both sides" (inbox #2681 in fluffy-chipmunk).
 
 **The current proposal** is the fade of the police car on this truck: "we should do the same with the fire truck lights", and of the police car's
-one run above two, "I like A" (both inbox #2752). The clips show the large truck with one run (A) above two (B); one run is the orchestrating
-session's pick. **What is open** is that pick and whether a corner of the cab has four lamps or two (the review item lilac-lemur-speckled-lark). The
-truck's own pictures and those of its shining lamps have four.
+one run above two, "I like A" (both inbox #2752). The clips show the large truck with one run (A) above two (B); one run is the player's answer:
+asked of the clip "Fire truck's lights (clip, twice as large)", they wrote "Fire truck's lights (clip, twice as large). Compare -- A" (inbox #2752).
+**What is open** is whether a corner of the cab has four lamps or two (the review item lilac-lemur-speckled-lark). The truck's own pictures and those
+of its shining lamps have four.
 
 **Claim.** The clips show the lamps as they are meant to flash, in the player's order, for judging it by eye at the size in the game. **Limits.** They
 are put together from the rendered pictures and not captured from a run: the truck is in no day of the game yet, its wheels do not turn and it casts
