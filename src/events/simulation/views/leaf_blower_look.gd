@@ -15,6 +15,9 @@ extends EventLook
 ## are a node of their own on the shadows' layer, over their own long shadow. What flies is drawn with the man,
 ## before him where he faces up the screen and after him otherwise. **A rim traces the man alone**: the noise is
 ## his.
+##
+## **They are laid out from the middle of the sidewalk he faces along** (`BodyStance.aside_to_the_ground_ahead()`), which
+## is his own line but on a corner, so that nothing of them lies on the road or in a wall.
 
 ## The pictures of one sweep there and back, and how long each shows.
 const SWEEP := 40
@@ -78,23 +81,24 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		_lay(canvas, _MAN % [way, man], MAN_AT)
 		return
 	if _shadow != null:
-		_shadow.cast_picture_more(StringName(_HEAPS_SHADOW % way), -HEAPS_SHADOW_AT)
+		_shadow.cast_picture_more(StringName(_HEAPS_SHADOW % way), _stance.aside_to_the_ground_ahead() - HEAPS_SHADOW_AT)
 		_shadow.cast_picture_more(StringName(_MANS_SHADOW % [way, man / 2]), -MANS_SHADOW_AT)
 	else:
 		_draw_body_shadow(canvas)
 	if way == "north":
-		_lay(canvas, _AIR % [way, n], AIR_AT)
+		_lay(canvas, _AIR % [way, n], AIR_AT, _stance.aside_to_the_ground_ahead())
 	_lay(canvas, _MAN % [way, man], MAN_AT)
 	if way != "north":
-		_lay(canvas, _AIR % [way, n], AIR_AT)
+		_lay(canvas, _AIR % [way, n], AIR_AT, _stance.aside_to_the_ground_ahead())
 
 ## Draws the leaves that lie on the ground, on their own node.
 func draw_the_heap(canvas: CanvasItem) -> void:
-	_lay(canvas, _HEAP % _way(), HEAP_AT)
+	_lay(canvas, _HEAP % _way(), HEAP_AT, _stance.aside_to_the_ground_ahead())
 
-## Lays `picture` on `canvas` with the ground he stands on, `at` on the picture, at the event's own place.
-func _lay(canvas: CanvasItem, picture: String, at: Vector2) -> void:
-	_drawer.paint(canvas, picture, Rect2(-at, EventPictures.native_size(picture)))
+## Lays `picture` on `canvas` with the ground he stands on, `at` on the picture, at the event's own place or `aside`
+## of it.
+func _lay(canvas: CanvasItem, picture: String, at: Vector2, aside := Vector2.ZERO) -> void:
+	_drawer.paint(canvas, picture, Rect2(aside - at, EventPictures.native_size(picture)))
 
 ## Overrides EventLook._step_in_key.
 func _step_in_key() -> int:

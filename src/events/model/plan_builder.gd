@@ -80,32 +80,34 @@ static func parked_heading(map: WorldMap, row: EventDef, at: Vector2, otherwise:
 	var way := CrowdLanes.way_beside(map, map.world_to_tile(at))
 	return way if way != Vector2.ZERO else otherwise
 
-## **The way along its street that has ground of the kind `row` stands on for what lies ahead of it**, so that it
-## never lies on the road or in a wall: the way the traffic of the lane beside it goes, or the other. Where there is
-## no one curb, on a corner or in a park, the first of the four ways that has. The first way asked where none has.
+## **The way along its street that has ground for what lies ahead of it** (`BodyStance.ground_ahead()`), so that it
+## never lies on the road, in a wall or round a tree: the way the traffic of the lane beside it goes, or the other. Where
+## there is no one curb, on a corner or in a park, the first of the four ways that has. The first way asked where none has.
 static func _way_with_ground_ahead(map: WorldMap, row: EventDef, at: Vector2) -> Vector2:
 	var beside := CrowdLanes.way_beside(map, map.world_to_tile(at))
 	var ways: Array[Vector2] = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]
 	if beside != Vector2.ZERO:
 		ways = [beside, -beside]
 	for way in ways:
-		if _is_all_of_one_kind(map, row.look().ground_ahead(way), at):
+		if has_ground_ahead(map, BodyStance.of(map, row, at, way)):
 			return way
 	return ways[0]
 
-## Whether every tile under `ground`, which lies about `at`, can be walked and is no road, and all of them lie on a
-## street as `at` does, or off one as it does.
-static func _is_all_of_one_kind(map: WorldMap, ground: Rect2, at: Vector2) -> bool:
-	var on_a_street := map.is_street(map.world_to_tile(at))
-	var first := map.world_to_tile(at + ground.position)
-	var last := map.world_to_tile(at + ground.end - Vector2.ONE)
+## Whether what lies ahead of a body standing as `stance` has the ground it needs: every tile under it can be walked, is
+## no road and lies on a street as the body does, or off one as it does, and neither a tree nor anything else that
+## belongs to the street stands there.
+static func has_ground_ahead(map: WorldMap, stance: BodyStance) -> bool:
+	var ground := stance.ground_ahead()
+	var on_a_street := map.is_street(map.world_to_tile(stance.center()))
+	var first := map.world_to_tile(ground.position)
+	var last := map.world_to_tile(ground.end - Vector2.ONE)
 	for x in range(first.x, last.x + 1):
 		for y in range(first.y, last.y + 1):
 			var tile := Vector2i(x, y)
 			if not map.is_walkable(tile) or map.is_street(tile) != on_a_street \
 					or map.is_carriageway(tile) or map.is_crossing(tile):
 				return false
-	return true
+	return not map.fixtures().has_a_pit_under(ground) and map.fixtures().standing_in(ground).is_empty()
 
 ## **The heading of `row` stood at `at` with no plan**: `parked_heading()` with the way a body faces
 ## when nothing sited it, to the right. The one answer for an event placed by hand
