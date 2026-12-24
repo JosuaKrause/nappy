@@ -781,7 +781,7 @@ func _test_shutting_is_deterministic_and_forgotten_by_the_next_repaint(t: TestRu
 					% [cmap.city_seed(), day])
 
 ## A closed street has its own barriers and never the park's: at either end stands the picture of that end
-## (`StreetFilling.barrier()`), and no piece of a park's fence.
+## (`StreetFilling.barrier()`), every piece of it at its own foot, and no piece of a park's fence.
 func _check_street_pieces_keep_their_own_renderer(t: TestRunner, city: City,
 		markers: Array[ClosureMarker], recording: RecordingSceneryDrawer,
 		library: AtlasLibrary) -> void:
@@ -797,12 +797,16 @@ func _check_street_pieces_keep_their_own_renderer(t: TestRunner, city: City,
 		var mouths := closure.mouth_centres(city.map())
 		for n in mouths.size():
 			var wanted := StreetFilling.barrier(closure.barrier_runs_across(), n == 0)
-			var there := fillings.filter(func(node: Node) -> bool:
-				return (node as Node2D).position.is_equal_approx(mouths[n] + Vector2(0.0, wanted.front())))
+			var standing := 0
+			for piece in wanted.pieces():
+				standing += 1 if fillings.any(func(node: Node) -> bool:
+					return (node as Node2D).position.is_equal_approx(mouths[n] + Vector2(0.0, piece.foot())) \
+							and recording.shown_on(node as CanvasItem).any(func(laid: Dictionary) -> bool:
+								return laid.texture == library.region(wanted.picture()) and laid.source == piece.part())) else 0
 			checked += 1
-			t.check(there.size() == 1 and recording.shown_on(there[0] as CanvasItem).any(func(laid: Dictionary) -> bool:
-				return laid.texture == library.region(wanted.picture())),
-					"the closed street's end at %s has its own barrier" % [mouths[n]])
+			t.check(standing == wanted.pieces().size(),
+					"the closed street's end at %s has its own barrier, each piece at its foot (%d of %d)"
+					% [mouths[n], standing, wanted.pieces().size()])
 			t.check(not markers.any(func(marker: ClosureMarker) -> bool:
 				return marker is ParkFenceMarker and marker.position.distance_to(mouths[n]) < closure.barrier_width() * 0.5),
 					"and no piece of a park's fence")

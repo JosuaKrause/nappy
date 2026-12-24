@@ -11,6 +11,10 @@ extends RefCounted
 ## With `THOUGHT`: she walks up against the barriers of a street running up until she thinks of turning back, and the picture has the
 ## thought over her.
 ##
+## With `PRESSED`: on a street running across she walks up against the barriers until she is stopped, from both ends on five lines from
+## wall to wall, and between the barriers against the trench from both sides and against the barriers and their sign. A line says how far
+## from the middle of the barriers, or from the trench's edge, she stops.
+##
 ## Not a suite: it draws rather than asserts. `SHOTS` is the folder the pictures go to, `<place>.png`; `SEED` and `DAY` the city
 ## and its day (4242 and 1), `AT` how many streets that would do are passed over first, and `DAYLIGHT` the light of the day as
 ## `--daylight` takes it.
@@ -39,6 +43,8 @@ func run(t: TestRunner) -> void:
 	_her.set_physics_process(false)
 	if OS.has_environment("WALKED"):
 		await _walk_the_open_ones(t, float(OS.get_environment("WALKED")))
+	elif OS.has_environment("PRESSED"):
+		await _press_against_all(t)
 	elif OS.has_environment("THOUGHT"):
 		await _press_against_one(t)
 	else:
@@ -82,6 +88,39 @@ func _press_against_one(t: TestRunner) -> void:
 	await _pass(t, 30)
 	await _save(t, "thought", true)
 	Input.action_release(&"move_up")
+
+func _press_against_all(t: TestRunner) -> void:
+	var closures: Array[RoadClosure] = [RoadClosure.new(RoadClosure.Kind.ROADWORKS, _street(false))]
+	var dug_up := _city._roads_dug_up(closures)
+	_city.map().close_streets(closures, dug_up)
+	_city._stand_what_shuts_the_streets(closures, dug_up)
+	var mouths := closures[0].mouth_centres(_city.map())
+	var trench := dug_up[0].filling().ground()
+	trench.position += dug_up[0].middle()
+	_her.set_physics_process(true)
+	for aside: float in [-96.0, -60.0, 0.0, 50.0, 88.0]:
+		var line := Vector2(0.0, aside)
+		for n in 2:
+			var out := Vector2.LEFT if n == 0 else Vector2.RIGHT
+			await _press(t, "outside-%d-%d" % [n, aside], mouths[n] + line + out * 80.0, -out, mouths[n].x)
+			var edge := Vector2(trench.position.x if n == 0 else trench.end.x, mouths[n].y)
+			await _press(t, "trench-%d-%d" % [n, aside], edge + line + out * 26.0, -out, edge.x)
+			await _press(t, "inside-%d-%d" % [n, aside], mouths[n] + line - out * 60.0, out, mouths[n].x)
+
+## Puts her at `from`, has her walk along `way` for two seconds and says how far from the line `x` she stands then.
+func _press(t: TestRunner, named: String, from: Vector2, way: Vector2, x: float) -> void:
+	var key := &"move_right" if way.x > 0.0 else &"move_left"
+	_her.reset_at(from, way)
+	await _pass(t, 4)
+	Input.action_press(key)
+	await _pass(t, 100)
+	RunCity.crowd(_city).clear()
+	for other: EventInstance in RunCity.events(_city).instances().duplicate():
+		RunCity.events(_city).retire(other)
+	await _pass(t, 20)
+	await _save(t, named)
+	Input.action_release(key)
+	print("PRESSED %s: %.0f px off, %.0f aside" % [named, absf(_her.global_position.x - x), _her.global_position.y - from.y])
 
 func _walk_the_open_ones(t: TestRunner, seconds: float) -> void:
 	for closure in _city.streets().closures():

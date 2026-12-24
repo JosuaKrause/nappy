@@ -1582,9 +1582,17 @@ func _spawn_closure(closure: RoadClosure) -> void:
 	if ClosureMarker.tower_picture(closure.kind(), across) != &"":
 		_stand_closure_piece(closure, ClosureMarker.Piece.TOWER)
 
-## Lays `shown` across a closed street, the middle of the street at `middle`.
+## Lays `shown` across a closed street, the middle of the street at `middle`: each of its pieces at its own foot
+## (`DrawLayer.add_slices()`), the furthest with the shadow of them all.
 func _fill_the_street(shown: StreetFilling.Picture, middle: Vector2) -> void:
-	_add_closure_node(StreetFillingSprite.new(shown, middle, _atlas, _scenery_drawer), true)
+	var slices: Array[Node2D] = []
+	var feet := PackedVector2Array()
+	for piece in shown.pieces():
+		slices.append(StreetFillingSprite.new(shown, piece, slices.is_empty(), _atlas, _scenery_drawer))
+		feet.append(middle + Vector2(0.0, piece.foot()))
+	DrawLayer.add_slices(self, slices, feet)
+	for slice in slices:
+		_track_closure_node(slice)
 
 ## The roads dug up in the streets `closures` closes for roadworks (`RoadDugUp`): each where it keeps clear of the doors of the
 ## houses above it, whose fronts the pictures of a street running across meet.
