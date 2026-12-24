@@ -85,7 +85,7 @@ def police(on, part, lit=False):
 
 
 def police_sign(scene, at, turn):
-    plate(Frame(scene, at, turn), ("STREET", "CLOSED"), 34.0, 30.0, head=("POLICE", BLUE))
+    plate(Frame(scene, at, turn), ("ROAD", "CLOSED"), 34.0, 30.0, head=("POLICE", BLUE))
 
 
 def block(on, u0, u1, seed, word=None):

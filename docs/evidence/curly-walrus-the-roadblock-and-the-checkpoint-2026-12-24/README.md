@@ -12,7 +12,7 @@ The men are the game's policeman and guard.
 ## The roadblocks
 
 - **The police's**: barriers of blue and white plastic filled with water, hooked into each other, POLICE on the blue ones and a blue lamp on
-  the white ones; behind them the sign POLICE, STREET CLOSED.
+  the white ones; behind them the sign POLICE, ROAD CLOSED, true of the open one too, where the far sidewalk is free.
 - **The army's**: blocks of concrete with ARMY on them, a coil of barbed wire on top and one on the ground on either side, a wall of sandbags in
   the middle of the road as a soldier's cover, and the sign ARMY, KEEP OUT.
 - **Out of pieces**: a sidewalk's, a road's and an alley mouth's. The one that closes its street is sidewalk, road, sidewalk; the open one is a
