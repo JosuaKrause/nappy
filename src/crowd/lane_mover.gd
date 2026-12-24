@@ -1581,9 +1581,10 @@ const ENTRY_SPREAD := 420.0
 ## street though it had no room or was in a pocket.
 const ENTRY_ROLLS := 6
 
-## How many it makes at the most when none of those stood on a street at all: its last roll is then
-## where it comes in, and that can be inside a body (a walker keeps whatever it is placed in until it
-## walks out). Rolls are cheap and an agent that cannot be placed on a street in this many has only
+## How many it makes at the most, for one of two reasons. When none of those stood on a street at all, its
+## last roll is where it comes in, and that can be inside a body (a walker keeps whatever it is placed in
+## until it walks out). When every one that did put a car in a junction somebody is in, it would come down
+## on them. Rolls are cheap and an agent that cannot be placed on a street in this many has only
 ## the fallback after the loop.
 const ENTRY_ROLLS_AT_MOST := 24
 
@@ -1613,10 +1614,11 @@ const SEAT_ROLLS := 6
 ##
 ## And it has to be a piece of road **nobody is on**. A recycled car that cannot see the lane it
 ## lands in leaves the positional resolve to sort it out, which is the resolve doing a placement's
-## job. It is only a preference: after `ENTRY_ROLLS` rolls it takes a roll that stood on a street,
-## and when none did it rolls on, up to `ENTRY_ROLLS_AT_MOST`, because the last roll is what it
-## keeps then and may be inside a body; an entry band with nothing free in it must still put the
-## car somewhere.
+## job. It is only a preference: after `ENTRY_ROLLS` rolls it takes a roll that stood on a street and
+## put no car in a junction somebody is in. When none did it rolls on, up to `ENTRY_ROLLS_AT_MOST`: the
+## last roll is what it keeps if none stood on a street, and may be inside a body, and a car that keeps
+## one in such a junction comes down on whoever is there. An entry band with nothing free in it must
+## still put the car somewhere.
 ##
 ## **And it has to be somewhere with a way out of it.** A spot inside a pocket — a junction whose
 ## four arms are all held — is refused exactly the way a spot with no room is, because an agent put
