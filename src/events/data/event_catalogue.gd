@@ -2034,10 +2034,9 @@ func _police_patrol() -> EventDef:
 	row.warning(WarningSpec.lasting(1.97).unannounced())
 	row.look(LookSpec.of(EventDef.Look.POLICE_CAR))
 	row.body(BodySpec.footprint(VehicleFootprint.of(&"police_car").shape(false)).walked_round().going_on())
-	# **The body is its drawn ground contact**: 42px long, the modelled car from bumper to bumper
-	# (`docs/evidence/brisk-toad-blender-police-car-2026-12-14/`), and 24px wide, flank to
-	# flank with the tires a pixel outside it, as a capsule laid along its heading, whose southern reach its
-	# picture and its long shadow stand on. `vehicle` makes it the body as well.
+	# **The body is the ground its model stands on** (`VehicleFootprint`), as that is seen at each heading: longer across
+	# the screen than up it. The shape here is the one across; `on_the_ground_of()` names the vehicle every heading is
+	# asked of (`EventDef.ground_shape_along()`), whose southern reach its picture and its long shadow stand on.
 	row.vehicle(VehicleSpec.driving().on_the_ground_of(&"police_car").called_by_her())
 	row.from_day(4)
 	row.ground([GameEnums.TileType.ROAD, GameEnums.TileType.CROSSING])

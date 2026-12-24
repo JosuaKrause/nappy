@@ -753,8 +753,8 @@ func _draw_simple(picture: String, canvas: CanvasItem,
 ## bottom row is the car's nearest ground contact. The body is its `shape`, a capsule centred on the
 ## node and laid along the heading (`EventDef.drives()`), so its southern reach is its spine's half
 ## length (`GroundShape.spine_half_length()`) times `|heading.y|` plus its rounding
-## (`GroundShape.rounding_radius()`) — the patrol car's 12px driving east or west, 21 north or
-## south — plus the view's own canvas margin (`EventPictures.canvas_margins()`), and the picture
+## (`GroundShape.rounding_radius()`), or, for a car at its real size, what its ground reaches at that heading
+## (`VehicleFootprint.southern_reach()`) — plus the view's own canvas margin (`EventPictures.canvas_margins()`), and the picture
 ## sits over the body she walks into rather than standing in front of it. Read off the live
 ## heading rather than the quantised view, the crowd car's reason: the body turns continuously as a
 ## car rounds a corner, and a picture anchored on the view would jump at every sector boundary. The

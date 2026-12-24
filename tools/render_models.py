@@ -393,6 +393,8 @@ REPAIR_VAN = "quiet-bunny-sewer-repair-van-real-size-2026-12-21"
 WORKER = "silver-alpaca-the-worker-goes-up-and-down-2026-12-21"
 BACKING_TRUCK = "brisk-toad-backing-truck-real-size-2026-12-21"
 STANDING = "art-real-size-standing-scenes-2026-12-15"
+MOVING_VEHICLES = "art-real-size-moving-vehicles-2026-12-15"
+AT_REAL_SIZE = ("--size", "1.9")
 DOORS = "brisk-toad-the-doors-open-2026-12-22"
 # The ways a wheel is seen turning, which are rendered again at its two later steps.
 TURNING = ("east", "south-east", "south-west", "west", "north-west", "north-east")
@@ -655,26 +657,34 @@ FAMILIES: tuple[Family, ...] = (
         (Take("taxi/taxi_*_body.png", "crowd-taxi"), Take("taxi/taxi_*_trim.png", "crowd-taxi")),
         ("crowd-taxi/*.png",),
     ),
-    Family(
+    _real_size(
         "police-car",
-        "the police car and its wheels, its lamps while they shine, and its long shadows",
+        "the police car at real size, its wheels, lamps while they shine, doors and long shadows",
+        "police_car",
         (
-            Blender(WHEELS, ("--car", "police_car", *_out("police"))),
-            Blender(_record("busy-koala-police-car-wheels-2026-12-15", "police_shadows.py"), _out("police-shadows")),
-            Blender(_record(FLASHING, "police_lamps.py"), _out("police-lamps")),
+            Blender(_record(MOVING_VEHICLES, "render.py"), ("--vehicle", "police_car", *_out("police"), *AT_REAL_SIZE)),
+            Blender(_record(FLASHING, "police_lamps.py"), (*_out("police-lamps"), *AT_REAL_SIZE)),
             Python(
                 _record(FLASHING, "cut_lamps.py"),
-                ("--renders", "{work}/police-lamps", "--vehicle", "police_car", *_out("police-lamps-cut")),
+                (
+                    "--renders",
+                    "{work}/police-lamps",
+                    "--vehicle",
+                    "police_car",
+                    *_out("police-lamps-cut"),
+                    *AT_REAL_SIZE,
+                ),
                 ("numpy==2.3.5",),
             ),
+            *_doors("police_car"),
+            Python(
+                _record("golden-pelican-the-police-car-at-real-size-2026-12-23", "collect_police.py"),
+                (
+                    *("--models", "{work}/police", "--lamps", "{work}/police-lamps-cut"),
+                    *("--doors", "{work}/patches-police_car", *_out("real-police_car")),
+                ),
+            ),
         ),
-        (
-            Take("police/muted/police_car_*.png", "event-vehicles", ((r"_body\.png$", ".png"), FIRST_WHEELS)),
-            Take("police-lamps-cut/police_car_*.png", "event-vehicles"),
-            Take("police-shadows/police_car_*.png", "long-shadows"),
-        ),
-        ("event-vehicles/police_car_*.png", "long-shadows/police_car_*.png"),
-        (Entry("police-shadows/shadows.json", "car", "police_car"),),
     ),
     Family(
         "street-fixtures",
@@ -890,10 +900,7 @@ FAMILIES: tuple[Family, ...] = (
 )
 
 # Models in the records that have no picture in the game, so there is nothing to render them into. Not a full list.
-NOT_IN_GAME = (
-    "the larger fire truck, the police car at real size, the mail truck that drives with its driver, the crashed "
-    "cars and the firefighters"
-)
+NOT_IN_GAME = "the larger fire truck, the mail truck that drives with its driver, the crashed cars and the firefighters"
 
 
 def _expanded(arg: str) -> list[str]:
