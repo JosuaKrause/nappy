@@ -60,14 +60,18 @@ HOLDS = {
     "arm": {
         "line": [((9.0, -3.9, 26.2), 1.0, 1.0), ((8.8, -3.5, 26.2), 2.1, 2.0), ((8.0, -2.1, 26.3), 2.6, 2.5), ((7.0, 0.1, 26.5), 2.7, 2.6), ((6.0, 2.0, 26.9), 2.3, 2.3), ((5.5, 2.9, 27.1), 1.7, 1.7)],
         "aside": (1.0, 0.4, 0.0),
-        "head": (5.0, 4.3, 27.4),
-        "looks": (0.35, -0.35, 0.87),
-        "crown": (-0.45, 0.85, 0.3),
+        "head": (5.6, 4.6, 28.6),
+        "looks": (0.78, -0.02, 0.62),
+        "crown": (-0.25, 0.8, 0.5),
         "R": {"at": (9.2, -1.9, 24.3), "fingers": (0.1, 0.95, 0.1), "elbow": (-0.6, -0.5, -1.0)},
         "L": {"at": (7.4, -0.4, 23.4), "fingers": (0.3, -0.95, 0.0), "elbow": (-0.2, 0.9, -0.7)},
         "feet": [],
     },
 }
+# How far, in degrees to the parent's left, the baby in the arm has its face turned in each view, so that it is seen
+# from in front and from both sides of it; the other views see its cap. From one view to the next it turns less than the parent does.
+FACES = {"front": -8.0, "side": -28.0, "front_diagonal": -28.0, "back_diagonal": -28.0, "back": 0.0}
+FACES |= {"front_diagonal_west": 28.0, "side_west": 0.0, "back_diagonal_west": 0.0}
 HIS = {"shoulder": (0.35, 0.3, -1.1), "arm": (0.35, 0.0, -1.1)}
 
 BLANKET, STRIPE, CAP, SKIN = mother.BLANKET, mother.COVER, mother.BABY_CAP, "e8a878"
@@ -90,7 +94,7 @@ class Hold:
     """The baby in one hold, in the places of the chest, and where the hands lie on it."""
 
     def __init__(self, name, shift):
-        self.told, self.shift = HOLDS[name], np.array(shift)
+        self.name, self.told, self.shift = name, HOLDS[name], np.array(shift)
         self.turned = frame(self.told["looks"], self.told["crown"])
         self.head = np.array(self.told["head"]) + self.shift
         self.body = self.wrapped()
@@ -135,6 +139,14 @@ def baby_place(gait, name, frame_, frames):
     return lift @ mother.turning((0.0, 0.0, mother.WAIST), mother.turn("Y", gait.told("lean", first))) @ close
 
 
+def head_place(baby, view):
+    """The baby's place with its head turned to where `view` sees the face."""
+    hold = HELD["hold"]
+    middle = Vector(hold.head)
+    turned = mother.turn("Z", FACES[view] if hold.name == "arm" else 0.0)
+    return baby @ Matrix.Translation(middle) @ turned @ Matrix.Translation(-middle)
+
+
 def posed(plain):
     """A stance with the baby in it and the head turned to it."""
 
@@ -145,6 +157,7 @@ def posed(plain):
         top = stance["head"] @ Vector((-0.2, 0.0, mother.SKULL))
         aside = Matrix.Translation(top) @ mother.turn("Z", how["aside"]) @ Matrix.Translation(-top)
         stance["head"], stance["baby"] = aside @ stance["head"], baby_place(gait, gait.name, frame_, frames)
+        stance["baby head"] = stance["baby"]
         reach(stance)
         for name in "RL":
             told[name]["elbow"] = round(stance[name]["bend"], 1)
@@ -176,6 +189,7 @@ def steadied(plain):
         move = Matrix.Translation(made["head"].translation - stance["head"].translation)
         made |= {name: dict(stance[name]) for name in "RL"}
         made["baby"] = move @ stance["baby"]
+        made["baby head"] = head_place(made["baby"], view)
         reach(made)
         return made
 
@@ -221,8 +235,8 @@ def hands(dress, line, shade, turns_at):
 # ---------------------------------------------------------------- the baby ---
 
 
-def carried(rest):
-    return lambda stance: moved(rest, stance["baby"])
+def carried(rest, part="baby"):
+    return lambda stance: moved(rest, stance[part])
 
 
 def ball(radii, low=-1.0, high=1.0, rows=40):
@@ -241,9 +255,9 @@ def baby_eye(hold, side):
 
     def laid(stance):
         sight = stance["sight"]
-        if sight.facing(np.array(stance["baby"])[:3, :3] @ way) < 0.1:
-            return np.tile(moved(hold.head, stance["baby"]), (len(rings), len(ROUND), 1))
-        at = moved(middle, stance["baby"])
+        if sight.facing(np.array(stance["baby head"])[:3, :3] @ way) < 0.1:
+            return np.tile(moved(hold.head, stance["baby head"]), (len(rings), len(ROUND), 1))
+        at = moved(middle, stance["baby head"])
         x, y = sight.seen(at)
         at = at + sight.across * (math.floor(x) + 0.5 - x) - sight.up * (math.floor(y) + 0.5 - y) + sight.nearer * 1.2
         return at + aside[..., None] * sight.across + over[..., None] * sight.up
@@ -255,7 +269,7 @@ def baby_head(hold):
     """The baby's head: round cheeks, a button nose, ears, and a knitted cap with a turned-up brim."""
 
     def on(rest):
-        return carried(rest @ hold.turned.T + hold.head)
+        return carried(rest @ hold.turned.T + hold.head, "baby head")
 
     face = ball(SKULL)
     cheeks = np.exp(-(((face[..., 2] + 0.9) / 0.9) ** 2)) * ramp(face[..., 0], -0.5, 1.8)
@@ -345,7 +359,7 @@ def hooded(hold):
     look = Cloth(toned(BLANKET, 1.04), 20.0, 12.0)
     for at, end in ((130, 165), (180, 180), (230, 195)):
         look.stroke(toned(BLANKET, 0.8), 0.5, (at, 0.25), (end, 0.75))
-    return Surface("blanket.hood", "blanket", toned(BLANKET, 0.5), 0.84, look, carried(rest @ hold.turned.T + hold.head), turns_at=0.0)
+    return Surface("blanket.hood", "blanket", toned(BLANKET, 0.5), 0.84, look, carried(rest @ hold.turned.T + hold.head, "baby head"), turns_at=0.0)
 
 
 def baby(hold):
