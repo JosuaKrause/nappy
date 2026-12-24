@@ -206,7 +206,7 @@ static func _draw_kind(node: Node) -> int:
 		return FrameTiming.Draw.EVENTS
 	if node is Stroller:
 		return FrameTiming.Draw.PLAYER
-	if node is ParkFenceMarker or node is ClosureMarker or node is TrafficLight \
+	if node is ParkFenceMarker or node is ClosureMarker or node is StreetFillingSprite or node is TrafficLight \
 			or node is ContactPoint:
 		return FrameTiming.Draw.OTHER
 	return node.get_meta(FrameTiming.DRAW_KIND_META, -1)

@@ -92,10 +92,17 @@ func _test_building_acquires_and_releases_buildings(t: TestRunner) -> void:
 
 func _test_every_street_kit_region_is_baked_on_its_group(t: TestRunner) -> void:
 	var names: Array = [
-		ClosureMarker.FENCE_ACROSS, ClosureMarker.FENCE_ALONG, ClosureMarker.SIGN,
+		ClosureMarker.FENCE_ACROSS, ClosureMarker.SIGN,
 		ParkFenceMarker.RAIL_ALONG, ParkFenceMarker.JOINT, ParkFenceMarker.MOUNTED_SIGN,
 		CityEdge.TUNNEL, CityEdge.BRIDGE,
 	]
+	var closed: Array = []
+	for runs_up: bool in [false, true]:
+		for filling: StreetFilling.Picture in [StreetFilling.barrier(runs_up, true), StreetFilling.barrier(runs_up, false),
+				StreetFilling.roadworks(runs_up)]:
+			closed.append(filling.picture())
+			closed.append(filling.shadow())
+	_check_regions(t, closed, StreetFilling.CLOSED_STREET, "a closed street")
 	names.append_array(ClosureMarker.CAUSES.values())
 	names.append_array(ClosureMarker.CAUSES_VERTICAL.values())
 	names.append_array(ClosureMarker.TOWERS.values())

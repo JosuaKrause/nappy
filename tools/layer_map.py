@@ -257,6 +257,7 @@ STATIC_CACHES: dict[str, str] = {
     "VehicleKit._by_name": "the same rows by name",
     "VehicleKit._by_look_of_a_driving_one": "the same rows by the look of an event that drives",
     "SidewalkFilling._every": "what fills a sidewalk, a table of constants, each made once and never written",
+    "StreetFilling._every": "what shuts a whole street, a table of constants, each made once and never written",
     "SiteCrew._across": "the two who work at a site, made once from constants and never written",
     "SiteCrew._up": "the same two on a street running up the screen",
     "EntityHalo._shared_material": "one shader material every halo shares",

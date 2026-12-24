@@ -63,11 +63,6 @@ static var _every: Dictionary[StringName, Picture] = {
 }
 
 
-## Every picture, by its name.
-static func pictures() -> Array[Picture]:
-	return _every.values()
-
-
 ## The barriers of a closed street at one of its ends, with the sign behind them on the shut side: `at_a` the upper or left end.
 static func barrier(runs_up: bool, at_a: bool) -> Picture:
 	return _every[StringName("barrier_%s_%s" % ["up" if runs_up else "across", "far" if at_a else "near"])]
