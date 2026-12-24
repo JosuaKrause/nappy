@@ -1970,10 +1970,17 @@ func _emptiest_lead(in_view: Array[int]) -> float:
 			emptiest.append(SHOT_CAR_LEADS[i])
 	return emptiest[_shot_rng.randi_range(0, emptiest.size() - 1)]
 
+## Takes a car out of the crowd's lists, and out of the one the walkers' look at the traffic keeps from an earlier tick: it is
+## no hindrance to anybody from here on, and it may be freed.
+func _take_off_the_streets(car: CrowdAgent) -> void:
+	_agents.erase(car)
+	_cars.erase(car)
+	if _gap:
+		_gap.empty()
+
 ## Takes a car seated for the shot out of the crowd for good.
 func _let_go_of_a_shot_car(agent: CrowdAgent) -> void:
-	_agents.erase(agent)
-	_cars.erase(agent)
+	_take_off_the_streets(agent)
 	_shot_cars.erase(agent)
 	agent.get_parent().remove_child(agent)
 	agent.free()
@@ -2036,8 +2043,7 @@ func _park(agent: CrowdAgent) -> void:
 	if _shot_cars.has(agent):
 		_let_go_of_a_shot_car(agent)
 		return
-	_agents.erase(agent)
-	_cars.erase(agent)
+	_take_off_the_streets(agent)
 	if agent.get_parent() != null:
 		agent.get_parent().remove_child(agent)
 	_parked.append(agent)

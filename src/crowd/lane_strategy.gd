@@ -174,6 +174,11 @@ func may_stand_off_the_map(_tile: Vector2i) -> bool:
 func may_be_placed_on(_tile: Vector2i) -> bool:
 	return true
 
+## Whether a roll of the crowd's own may put this kind there too, of the ground it may be placed on: a place written into a
+## scene (`LaneMover.setup_at()`) is not asked.
+func may_be_rolled_onto(_tile: Vector2i) -> bool:
+	return true
+
 ## Hands this agent the curbs, the gaps in the traffic and the people on the roads, for a kind that waits at a curb.
 func use_curbs(_curbs: CurbPlaces, _gap: GapInTheTraffic, _people: PeopleOnTheRoad) -> void:
 	pass

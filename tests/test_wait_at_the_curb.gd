@@ -47,7 +47,11 @@ func run(t: TestRunner) -> void:
 	_test_a_car_too_near_is_let_by(t)
 	_test_a_car_that_has_stood_its_time_is_let_go(t)
 	_test_nobody_steps_before_a_car_on_the_crosswalk(t)
+	_test_who_is_on_the_road_stands_before_a_car_that_stands_there(t)
 	_test_no_car_is_put_down_among_people(t)
+	_test_a_scene_may_stand_somebody_on_a_crosswalk(t)
+	_test_no_roll_puts_anybody_on_a_crosswalk(t)
+	_test_a_car_taken_off_the_streets_is_looked_at_no_more(t)
 
 ## The first seed from `from` on whose walker heeds the light, or does not.
 func _a_seed(heeds: bool, from := 1) -> int:
@@ -453,6 +457,9 @@ func _test_a_crowd_ticks_before_its_setup(t: TestRunner) -> void:
 ## The street running up the screen whose crosswalks no light decides.
 const SIDE := 3
 
+## How often a car of the shot is asked for until one lands where the case needs it.
+const SEATINGS := 60
+
 func _side_curb() -> float:
 	return _ground.distance_to_the_curb(SIDE, 0.0, 1.0)
 
@@ -530,14 +537,41 @@ func _test_a_car_that_has_stood_its_time_is_let_go(t: TestRunner) -> void:
 	t.check(stood < CarStrategy.STANDS_FOR_PEOPLE + 5.0, "and the next ones let it go, however many come (%.1f s)" % stood)
 	free_crowd(crowd)
 
+## A car that stands in the far lane, `off` px down the street from the northern crosswalk's first line.
+func _car_in_the_far_lane(crowd: Crowd, off := 0.0) -> CrowdAgent:
+	var street := _map.lattice().streets(true)
+	return crowd.add_recipe_actor("farcar", CrowdAgent.Kind.CAR,
+			Vector2(CrowdLanes.lane_centre(street, SIDE, CrowdLanes.road_lane(street, -1.0)), _ground.line(STREET, 0, 0) + off),
+			Vector2.UP, 150.0, 5).actor
+
+## Runs the crowd for `seconds` with `car` held where it stands.
+func _hold(crowd: Crowd, car: CrowdAgent, seconds: float) -> void:
+	for tick in roundi(seconds / STEP):
+		car.lane().limit_speed_to(0.0)
+		crowd.step(STEP)
+
+## He does not set out at all, though the lane at his curb is free: the look before the first step, and not the car telling
+## him on the road (`WalkOver.stand_before_a_car()`), which would leave him standing between the two lanes.
 func _test_nobody_steps_before_a_car_on_the_crosswalk(t: TestRunner) -> void:
 	var crowd := _side_crowd(t)
 	var walker := _at_the_side(crowd, 30.0)
-	var car := _side_car(crowd, 0.0)
+	var car := _car_in_the_far_lane(crowd)
+	_hold(crowd, car, 3.0)
+	t.check(_is_over_his_line(car, walker) and _short_of_the_side(walker) > 0.0,
+			"he stays at the curb for a car that stands on the crosswalk in the far lane (%.0f px short)" % _short_of_the_side(walker))
+	free_crowd(crowd)
+
+## The other half: he is on the road already, so no look holds him.
+func _test_who_is_on_the_road_stands_before_a_car_that_stands_there(t: TestRunner) -> void:
+	var crowd := _side_crowd(t)
+	var walker := _at_the_side(crowd, -10.0)
+	var car := _car_in_the_far_lane(crowd)
+	var was_met := false
 	for tick in 90:
-		car.lane().limit_speed_to(0.0)
-		crowd.step(STEP)
-	t.check(_is_over_his_line(car, walker) and _short_of_the_side(walker) > 0.0, "he stands before a car that stands on the crosswalk")
+		_hold(crowd, car, STEP)
+		was_met = was_met or _is_under(walker, car)
+	t.check(not was_met and walker.velocity() == Vector2.ZERO and _short_of_the_side(walker) < -10.0 and _short_of_the_side(walker) > -_ground.road_px(),
+			"on the road he goes up to a car that stands on the crosswalk and stands before it (%.0f px on)" % -_short_of_the_side(walker))
 	free_crowd(crowd)
 
 func _is_over_his_line(car: CrowdAgent, walker: CrowdAgent) -> bool:
@@ -551,3 +585,75 @@ func _test_no_car_is_put_down_among_people(t: TestRunner) -> void:
 	var car := _side_car(crowd, 10.0)
 	t.check(not car.lane().strategy().is_clear_of_crossing_traffic(), "in a junction with somebody on the road no car is put down")
 	free_crowd(crowd)
+
+## A scene puts people where its picture has them, and a car that comes lets them over.
+func _test_a_scene_may_stand_somebody_on_a_crosswalk(t: TestRunner) -> void:
+	for on in range(10, roundi(_ground.road_px()), 20):
+		var crowd := _side_crowd(t)
+		var placed := crowd.add_recipe_actor("stands", CrowdAgent.Kind.WALKER,
+				Vector2(_side_curb() + on, _ground.line(STREET, 0, 0)), Vector2.RIGHT, PACE, 3)
+		t.check(placed["error"] == "", "somebody is put down %d px over the curb (%s)" % [on, placed["error"]])
+		var walker: CrowdAgent = placed.actor
+		var car := _side_car(crowd, 230.0)
+		var was_met := false
+		var paused := false
+		for tick in 90:
+			crowd.step(STEP)
+			was_met = was_met or _is_under(walker, car)
+			paused = paused or _short_of_the_side(walker) > -_ground.road_px() and walker.velocity().x <= 0.0
+		t.check(not was_met and not paused and _short_of_the_side(walker) < -_ground.road_px(), "and goes over from there, and the car lets him")
+		free_crowd(crowd)
+
+func _test_no_roll_puts_anybody_on_a_crosswalk(t: TestRunner) -> void:
+	var walkers := 0
+	var on_a_road := 0
+	for seed_value in 4:
+		var crowd := _side_crowd(t)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		crowd.start_day(1, rng, _map.world_size() * 0.5)
+		for agent in crowd.agents():
+			if not agent.is_car():
+				walkers += 1
+				on_a_road += int(Tile.is_road(_map.tile_at(_map.world_to_tile(agent.position))))
+		free_crowd(crowd)
+	t.check(walkers > 100 and on_a_road == 0, "of %d people a morning puts down %d stand on a road" % [walkers, on_a_road])
+
+## The walkers' look at the traffic is kept for a few ticks (`GapInTheTraffic.GATHERS_EVERY`), and the opening shot frees its
+## cars whenever it likes: a freed car read there is an engine error, which fails the run. A car that stands on the crosswalk keeps
+## four people looking, and one of the shot's comes to the same junction.
+func _test_a_car_taken_off_the_streets_is_looked_at_no_more(t: TestRunner) -> void:
+	for after in 6:
+		var crowd := _side_crowd(t)
+		var at := Vector2(_side_curb(), _ground.line(STREET, 0, 0))
+		var near := Rect2(at - Vector2(0.0, 400.0), Vector2(_ground.road_px(), 300.0))
+		var seated: Array[int] = [0]
+		var suits := func(position: Vector2, velocity: Vector2, _lead: float, _unseen: bool) -> bool:
+			if seated[0] > 0 or velocity.y <= 0.0 or not near.has_point(position):
+				return false
+			seated[0] += 1
+			return true
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 3
+		crowd.seat_cars_for_the_shot(SEATINGS, rng, suits, func(_lead: float) -> Vector2: return at, 0.0)
+		t.check(crowd.agent_count() == 1, "a car of the shot is seated before the junction")
+		var car: CrowdAgent = crowd.agents()[0]
+		# Over both lines of the crosswalk.
+		var stands := _car_in_the_far_lane(crowd, (_ground.line(STREET, 0, 1) - _ground.line(STREET, 0, 0)) * 0.5)
+		var walkers: Array[CrowdAgent] = []
+		for which in 4:
+			# Two from either side, one in each lane, each a tick's walk behind the one before, so that they look on different ticks.
+			var way := 1.0 if which < 2 else -1.0
+			walkers.append(crowd.add_recipe_actor("looks%d" % which, CrowdAgent.Kind.WALKER,
+					Vector2(_side_curb() + _ground.road_px() * float(which >= 2) - (20.0 + PACE * STEP * which) * way, _ground.line(STREET, 0, which % 2)),
+					Vector2(way, 0.0), PACE, 1 + which).actor)
+		for tick in 30 + after:
+			car.lane().limit_speed_to(0.0)
+			stands.lane().limit_speed_to(0.0)
+			crowd.step(STEP)
+		crowd.let_go_of_the_shot_cars()
+		t.check(not is_instance_valid(car), "and is gone")
+		_hold(crowd, stands, 0.2)
+		t.check(walkers.all(func(walker: CrowdAgent) -> bool: return not Tile.is_road(_map.tile_at(_map.world_to_tile(walker.position)))),
+				"the ones at the curbs look on")
+		free_crowd(crowd)

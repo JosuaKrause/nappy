@@ -775,7 +775,7 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 			if headed.get(agent, agent.travelling_vertically()) != agent.travelling_vertically():
 				turned[agent] = true
 			headed[agent] = agent.travelling_vertically()
-			if stood[agent] > STANDS and not (_has_to_wait(crowd, agent) or _waits_for_the_lane_back(crowd, lattice, agent, stood[agent]) if agent.is_car() else _is_at_a_red_light(curbs, agent)):
+			if stood[agent] > STANDS and not (_has_to_wait(crowd, agent) or _waits_for_the_lane_back(crowd, lattice, agent, stood[agent]) if agent.is_car() else _waits_at_a_curb(crowd, curbs, agent)):
 				idle.append("%s at %s" % ["a car" if agent.is_car() else "a walker", at])
 			if frame % 5 != 0:
 				continue
@@ -790,13 +790,22 @@ func _go_about_for_a_minute(t: TestRunner, streets: String, lattice: StreetLatti
 	t.check(idle.is_empty(), "on %s streets nobody stands still for no reason: %d times, %s" % [streets, idle.size(), idle.slice(0, 4)])
 	free_crowd(crowd)
 
-## Whether a walker that stands is at the main road's curb while its light for people on foot is red (`WaitAtTheCurb`).
-func _is_at_a_red_light(curbs: CurbPlaces, walker: CrowdAgent) -> bool:
+## Whether a walker that stands is at a curb (`WaitAtTheCurb`) with a reason: the main road's light for people on foot is red,
+## or a car is at the junction or comes to it.
+func _waits_at_a_curb(crowd: Crowd, curbs: CurbPlaces, walker: CrowdAgent) -> bool:
 	# One who waits reports that he goes nowhere; one who is stuck behind something does not.
-	if walker.travelling_vertically() or walker.velocity() != Vector2.ZERO:
+	if walker.velocity() != Vector2.ZERO:
 		return false
-	var ahead := curbs.distance_to_the_curb(walker.position.x, walker.lane().direction())
-	return ahead > -WaitAtTheCurb.PUSHED_OVER and ahead < curbs.reach() and curbs.is_red(walker.lane().corridor_index())
+	var lane := walker.lane()
+	var ground := curbs.ground(lane.is_vertical())
+	var road := ground.road_from(lane.position_along(), lane.direction())
+	var ahead := ground.distance_to_the_curb(road, lane.position_along(), lane.direction())
+	if ahead <= -WaitAtTheCurb.PUSHED_OVER or ahead >= curbs.reach(ground):
+		return false
+	if curbs.is_red(lane.is_vertical(), road, lane.corridor_index()):
+		return true
+	return crowd.agents().any(func(car: CrowdAgent) -> bool:
+		return car.is_car() and car.position.distance_to(walker.position) < Tuning.CAR_JUNCTION_SIGHT + TheCar.least_gap(car.heading()))
 
 ## Whether a car that has stood for `seconds` waits for the lane its half turn in the street lands in: another car is in the
 ## road that turn keeps free there (`CarTurn.landing()`, `CarTurn.room_behind_landing()`), or has booked it for a turn of

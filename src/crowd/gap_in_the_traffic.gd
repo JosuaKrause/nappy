@@ -52,7 +52,7 @@ func is_there(way: WalkOver) -> bool:
 			return false
 	return true
 
-## Forgets every car: the day is over.
+## Forgets every car: the day is over, or one was taken off the streets, and the next who looks finds the ones that are left.
 func empty() -> void:
 	_at.clear()
 	_gathered_ago = GATHERS_EVERY

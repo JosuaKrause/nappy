@@ -679,7 +679,7 @@ func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value
 	if _speed < range_of_speed.x or _speed > range_of_speed.y:
 		return "actor speed is outside its ordinary generation range"
 	_cruise = _speed
-	if not _stands_on_a_street() or not _within_the_map_with_room_for_its_picture():
+	if not _may_stand_here() or not _within_the_map_with_room_for_its_picture():
 		return "actor placement fails ordinary street/body clearance"
 	if _strategy.is_in_a_pocket():
 		return "car placement is in a closed traffic pocket"
@@ -825,7 +825,7 @@ func _settle_junction() -> void:
 ## legitimately begin outside the map. Everywhere else outside the map is refused, the same
 ## exception `cannot_go_on()` makes: a walker placed out there would find every direction blocked
 ## and go nowhere, which is worse than the retry `_recycle` already has to make anyway.
-func _stands_on_a_street() -> bool:
+func _may_stand_here() -> bool:
 	var tile := _map.world_to_tile(position)
 	if _segment_is_shut(tile):
 		return false
@@ -842,6 +842,10 @@ func _stands_on_a_street() -> bool:
 	if not _strategy.may_be_placed_on(tile):
 		return false
 	return _map.is_street(tile)
+
+## Whether it stands where a roll may leave it: somewhere it may stand, and no ground its kind is never rolled onto.
+func _stands_on_a_street() -> bool:
+	return _may_stand_here() and _strategy.may_be_rolled_onto(_map.world_to_tile(position))
 
 ## **Recycles this agent (`_recycle()`) where nobody can see it go** (`_out_of_view()`): what
 ## `Crowd.recycle_cars_on()` asks of a car a body has landed on. An agent in her view is left as it

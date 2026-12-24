@@ -193,7 +193,7 @@ func lane_offsets_at(along_tile: int) -> Array[int]:
 func speed_range() -> Vector2:
 	return Tuning.PEDESTRIAN_SPEED
 
-## A walker is never placed in a carriageway, on a crosswalk neither, where a car may be already, nor on a lane he cannot go on down (`_lanes_that_go_on()`).
+## A walker is never placed in a carriageway, nor on a lane he cannot go on down (`_lanes_that_go_on()`).
 ## It matters because a precinct's lanes run the whole width of the corridor, and a lane is chosen
 ## before the along position that decides whether this stretch is a precinct at all — so the re-roll is
 ## what keeps the two in step rather than an ordering assumption that would be wrong once in ten. **The
@@ -203,8 +203,15 @@ func speed_range() -> Vector2:
 ##
 ## Overrides LaneStrategy.may_be_placed_on.
 func may_be_placed_on(tile: Vector2i) -> bool:
-	return not Tile.is_road(_map.tile_at(tile)) \
+	return _map.tile_at(tile) != GameEnums.TileType.ROAD \
 			and _lanes_that_go_on(tile.y if _lane.is_vertical() else tile.x).has(_lane.lane_index())
+
+## No roll puts a walker on a crosswalk, where a car may be already. A scene may: whoever it stands there is on his way over
+## from his first step, and the cars know of him from then on (`WaitAtTheCurb`).
+##
+## Overrides LaneStrategy.may_be_rolled_onto.
+func may_be_rolled_onto(tile: Vector2i) -> bool:
+	return not Tile.is_road(_map.tile_at(tile))
 
 ## **The door's carve-out is per walker**, which is the one thing about a held segment that is not a
 ## fact about the day: a walker whose own answer is `TURNS_BACK` gets no carve-out at all, so a door
