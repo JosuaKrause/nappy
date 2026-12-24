@@ -58,22 +58,22 @@ HOLDS = {
         "feet": [((7.6, -1.5, 24.6), (0.75, -0.35, -0.6)), ((7.4, 1.9, 24.5), (0.7, 0.4, -0.65))],
     },
     "arm": {
-        "line": [((6.4, -5.3, 25.6), 0.6, 0.6), ((6.4, -4.7, 25.8), 1.9, 2.0), ((6.5, -2.6, 26.3), 2.5, 2.5), ((6.4, 0.2, 27.0), 2.7, 2.7), ((6.1, 2.4, 27.9), 2.3, 2.4), ((5.8, 3.6, 28.6), 1.6, 1.8)],
+        "line": [((5.4, -4.4, 26.8), 1.0, 1.0), ((5.5, -4.0, 26.8), 2.1, 2.0), ((5.8, -2.4, 26.7), 2.6, 2.5), ((5.9, 0.0, 26.8), 2.7, 2.6), ((5.7, 2.1, 27.3), 2.3, 2.3), ((5.5, 3.0, 27.7), 1.7, 1.7)],
         "aside": (1.0, 0.0, 0.0),
-        "head": (5.6, 5.2, 29.6),
+        "head": (5.4, 4.5, 28.4),
         "looks": (0.3, -0.5, 0.82),
         "crown": (-0.1, 0.9, 0.45),
-        "R": {"at": (9.0, -2.4, 25.0), "fingers": (0.1, 0.95, 0.35), "elbow": (-0.6, -0.7, -1.0)},
-        "L": {"at": (7.4, -0.4, 23.8), "fingers": (0.2, -1.0, 0.0), "elbow": (-0.2, 0.9, -0.7)},
-        "feet": [((6.0, -5.0, 26.4), (0.1, -0.85, 0.5)), ((7.6, -4.9, 25.6), (0.35, -0.9, 0.2))],
+        "R": {"at": (7.9, -1.8, 24.9), "fingers": (0.1, 0.95, 0.1), "elbow": (-0.6, -0.5, -1.0)},
+        "L": {"at": (6.6, -0.6, 23.6), "fingers": (0.2, -1.0, 0.0), "elbow": (-0.2, 0.9, -0.7)},
+        "feet": [],
     },
 }
 HIS = {"shoulder": (0.35, 0.3, -1.1), "arm": (0.35, 0.0, -1.1)}
 
 BLANKET, STRIPE, CAP, SKIN = mother.BLANKET, mother.COVER, mother.BABY_CAP, "e8a878"
 SKULL = (2.75, 2.65, 2.9)  # half the baby's head: ahead, aside, up
-CANVAS = {"side": ((40, 50), (20, 44)), "front": ((24, 50), (12, 44))}
-CANVAS |= {f"{end}_diagonal": ((34, 50), (17, 44)) for end in ("front", "back")} | {"back": CANVAS["front"]}
+CANVAS = {"side": ((40, 54), (20, 46)), "front": ((24, 54), (12, 46))}
+CANVAS |= {f"{end}_diagonal": ((34, 54), (17, 46)) for end in ("front", "back")} | {"back": CANVAS["front"]}
 CANVAS |= {f"{view}_west": CANVAS[view] for view in ("side", "front_diagonal", "back_diagonal")}
 REACHED = 2.0  # how far the middle of the palm is from the blanket's outside at most, in pixels of the picture
 
@@ -381,7 +381,7 @@ def checked(parent, gait, view, frames):
             counts = [n for n in standing if sign * gait.told("sole", 8.0 * n / frames) >= 0.0]
             stood = [spots[start + n][name][end] + np.array((stride * (start + n), 0.0, 0.0)) for n in counts]
             slid = max([slid, *(float(np.linalg.norm(spot - stood[0])) for spot in stood)])
-    found = {"slides": round(slid, 3), "palm to blanket": round(apart, 3), "arm": [round(min(arms), 3), round(max(arms), 3)], "arm pushing": round(mother.UPPER_ARM + mother.FORE_ARM, 3)}
+    found = {"slides": round(slid, 3), "palm to blanket": round(apart, 3), "arm": [round(float(end(arms)), 3) for end in (min, max)], "arm pushing": round(mother.UPPER_ARM + mother.FORE_ARM, 3)}
     if slid >= 0.5 or apart > REACHED or max(arms) > mother.UPPER_ARM + mother.FORE_ARM + 0.001:
         raise SystemExit(f"{view}: {found}")
     return found
