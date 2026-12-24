@@ -75,7 +75,8 @@ a page of 929 by 1090, 4.0 MB in memory, held for the whole run; with the police
 
 ## The pictures
 
-All from the running game, days 8, 9, 13 and 14 of seed 4242, as large as on the screen; the clips have 50 ms a picture.
+All from the running game at 8509f08b1fec92162a643cdb1843c6c4e0605e8b (refs/pull/2773/head), days 8, 9, 13 and 14 of seed 4242, as large as on the screen; the clips have
+50 ms a picture.
 
 | Picture | What it shows |
 |---|---|

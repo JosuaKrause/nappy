@@ -27,6 +27,9 @@ the hundredth of a second, since both are read from the row's middle: 224 px and
 warning gets away as before. Only who walks on through the whole warning meets him nearer: he sets off 13 px from her where it was
 36, on a street running across, which is what it always was on one running up.
 
+**The rest beside main**: 30 cities by 14 days place and shut the same, plan for plan; the route rig on day 12 of seeds 3 and 21 sticks at the
+same door at the same moment (woolly-ibis); a roadblock's drawn frame costs no more; the pages take 4.7 MB more memory.
+
 **The checkpoint's guard stands on the boards laid for him**: beside the booth on a street running across, 22 px from its middle, where the
 boom's cabinet does not cover him, and 15 px before its front on one running up. At 22 the people of the crossing street walked
 through him where the booth stands at a corner. Which guard raises his hand is chosen by whose raised hand she sees whole; walking straight
