@@ -97,18 +97,19 @@ var badge_names: Array[StringName] = []
 var thought_drawn := ThoughtPicture.new()
 ## How far its body stops her (`solid_reach()`), zero for a row with no body.
 var solid_extent := 0.0
+## The box its body keeps her off (`solid_box()`), no area for one `solid_reach()` says whole.
+var solid_ground := Rect2()
 ## The outline its row's ground is (`ground_shape()`), null for a row with no picture, and the
 ## box its drawing fills (`drawn_box()`) with the one its row occupies (`footprint()`).
 var shape: GroundShape = null
 var box := Rect2()
 var footprint_box := Rect2()
 ## The axis its solid body lies along (`solid_axis()`), the axis its spread runs along
-## (`spread_axis()`), the point an offset along that spread is (`spread_at()`, the origin for an
-## offset not set) and whether a stopped vehicle shows its side (`stands_side_on()`).
+## (`spread_axis()`) and the point an offset along that spread is (`spread_at()`, the origin for an
+## offset not set).
 var solid_direction := Vector2.RIGHT
 var spread_direction := Vector2.RIGHT
 var spread_points: Dictionary[float, Vector2] = {}
-var side_on := false
 ## Which of its look's pictures it is drawn in (`picture_variant()`): the first until set.
 var variant := 0
 ## Whether its guard has his hand raised (`is_its_guard_warning()`), is inside
@@ -195,13 +196,13 @@ static func answering_as(instance: EventInstance) -> FakeEvent:
 	fake.travelling_at = instance.travel_velocity()
 	fake.guard_lost = instance.has_lost_its_guard()
 	fake.solid_extent = instance.solid_reach()
+	fake.solid_ground = instance.solid_box()
 	fake.emitting = instance.current_intensity()
 	fake.shape = instance.ground_shape()
 	fake.box = instance.drawn_box()
 	fake.footprint_box = instance.footprint()
 	fake.solid_direction = instance.solid_axis()
 	fake.spread_direction = instance.spread_axis()
-	fake.side_on = instance.stands_side_on()
 	fake.variant = instance.picture_variant()
 	fake.guard_warning = instance.is_its_guard_warning()
 	fake.guard_inside = instance.is_its_guard_inside()
@@ -435,6 +436,16 @@ func silhouette() -> Array[StringName]:
 func thought_picture() -> ThoughtPicture:
 	return thought_drawn
 
+## Overrides EventInstance.solid_box.
+func solid_box() -> Rect2:
+	return solid_ground if solid_ground.has_area() else Rect2(body_position(), Vector2.ZERO).grow(solid_reach())
+
+## Overrides EventInstance.is_solid_within.
+func is_solid_within(at: Vector2, reach: float) -> bool:
+	if of_row != null and of_row.body().is_a_vehicle():
+		return at.distance_to(at.clamp(solid_box().position, solid_box().end)) <= reach
+	return at.distance_to(body_position()) <= solid_reach() + reach
+
 ## Overrides EventInstance.solid_reach.
 func solid_reach() -> float:
 	return solid_extent
@@ -466,10 +477,6 @@ func spread_axis() -> Vector2:
 ## Overrides EventInstance.spread_at.
 func spread_at(offset: float) -> Vector2:
 	return spread_points.get(offset, Vector2.ZERO)
-
-## Overrides EventInstance.stands_side_on.
-func stands_side_on() -> bool:
-	return side_on
 
 ## Overrides EventInstance.picture_variant.
 func picture_variant() -> int:

@@ -2,9 +2,8 @@ class_name RouteGroundRule
 extends StreetRule
 ## **No body and no cost stands on the ground a route runs along off the streets**: a candidate
 ## that blocks the way (`EventPlan.obstructs()`: a body she cannot pass, or a catch that shuts
-## ground where its row holds its place, `EventDef.catch_shuts_within()`) is refused when its disc
-## (`EventPlan.blocking_radius()` round where its body stands, `EventPlan.body_at()`, painted as
-## `EventScheduler.block_a_disc()` paints it) covers a tile a route runs along
+## ground where its row holds its place, `EventDef.catch_shuts_within()`) is refused when the
+## ground it shuts (`EventPlan.shut_ground()`) covers a tile a route runs along
 ## (`Corridor.carries_a_route()`) that is off the streets (`is_ground_off_the_street()`: a
 ## square, a courtyard's archway); and a row that counts against her line is refused when its line reach
 ## covers one (`_denies_a_route_off_the_streets()`).
@@ -29,7 +28,7 @@ extends StreetRule
 ## tree does not carry because a door is not a route (`RouteTree`): the home is a notch with one
 ## exit, and a body across that street seals her in whatever the tree's own tiles keep.
 ##
-## It reads the candidate's disc or its line reach and the route's tiles and nothing else: nothing of what is placed
+## It reads the ground the candidate shuts (`EventPlan.shut_ground()`) or its line reach and the route's tiles and nothing else: nothing of what is placed
 ## or stands round it, and nothing kept between asks. With no corridor it asks nothing. Model: no
 ## node.
 
@@ -56,9 +55,7 @@ func allows(candidate: EventPlan, _tile: Vector2i,
 	if _corridor == null:
 		return true
 	if candidate.obstructs():
-		var disc := {}
-		EventScheduler.block_a_disc(_map, disc, candidate.body_at(), candidate.blocking_radius())
-		for tile: Vector2i in disc:
+		for tile in candidate.shut_ground().tiles_within(_map.grid()):
 			if _is_route_ground(tile):
 				return false
 	return _counts_the_streets or not candidate.counts_against_the_line() \

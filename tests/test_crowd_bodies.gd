@@ -509,7 +509,7 @@ func _test_a_one_piece_row_records_exactly_the_tiles_its_shape_covers(t: TestRun
 		return
 	var at := map.tile_to_world(Vector2i(run.x * Lattices.up().period() + 1, run.y + 3))
 	var checked := 0
-	for id: String in ["cafe_tables", "construction", "delivery_van"]:
+	for id: String in ["cafe_tables", "construction", "skip"]:
 		var def := Shipped.rows().by_id(id)
 		if def == null or def.ground_shape() == null or def.obstructs_within() <= 0.0:
 			continue

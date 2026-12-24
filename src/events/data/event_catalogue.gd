@@ -151,8 +151,8 @@ const OFFICER_STOP_EXCITEMENT := 40.0
 
 ## `person.svg` is 18px across. A man you edge past on a sidewalk rather than walk through.
 const PERSON_BODY := 11.0
-## `vehicle.svg` is 48px across.
-const VEHICLE_BODY := 22.0
+## Half the 44px `skip.svg` is drawn across.
+const SKIP_BODY := 22.0
 ## `steam.svg` is 32px across. Half the silhouette, as every other body here; what makes a vent a
 ## **gate** rather than a lane to thread is where it stands: on a cell where the basement corridor
 ## is one tile (32px) wide, her centre is held 30px out and the walls leave it 16px either side of
@@ -1005,9 +1005,10 @@ func _cafe_tables() -> EventDef:
 ## brake short of an event figure in their lane and turn round at one that has parked
 ## (`CarStrategy._distance_to_a_figure()`), so a van in the carriageway would close a lane to traffic
 ## and leave the sidewalk she walks untouched. `PARKED` (`SidewalkStance`) it is on the sidewalk she is actually using
-## and it takes it: `VEHICLE_BODY` is 22px, so 44px of van across an 80px footway leaves 18px either side of it on a
-## street running up, and across a 72px one running across 27px behind it and 1px in front (`SidewalkStance`), and
-## the answer is the other side of the street.
+## and it takes it: at real size (`VehicleFootprint`) each of its three vehicles is about 54px wide, which leaves under
+## 13px either side of it on the 80px sidewalk of a street running up; seen from the side on a street running across it
+## is 35px deep on a sidewalk of 72, with a strip too narrow for her in front and its own body over the rest behind
+## (`SidewalkStance`). The answer is the other side of the street.
 ##
 ## **Silent**: static blockages should not raise excitement. Its whole job is standing in the way,
 ## and the body's reach (`obstructs_within()`) already prices that as a route cost. It is one of `SealPlanner`'s
@@ -1015,15 +1016,13 @@ func _cafe_tables() -> EventDef:
 ## would bill several hundred bodies a day for nothing she could see or avoid.
 func _delivery_van() -> EventDef:
 	var row := _draft("delivery_van")
-	row.look(LookSpec.of(EventDef.Look.DELIVERY_VAN))
-	row.body(BodySpec.solid(GroundShape.band(VEHICLE_BODY)).walked_round().parked()
+	row.look(LookSpec.of(EventDef.Look.DELIVERY_VAN).in_variants(3))
+	row.body(BodySpec.vehicle([&"delivery_van", &"boxy_truck", &"mail_truck"]).walked_round().parked()
 			.parked_along_its_street())
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(0.0, 40.0, 150.0))
 	row.warning(WarningSpec.lasting(1.3))
-	# Under `GroundShape.BAND_RADIUS`, so the stationary-vehicle segment rule still reduces it to a
-	# point (see `GroundShape.band()`).
 	row.drawn(2.0, 18)
 	# **Its weight on a kind of ground** (`EventDraft.weighed_on()`; `docs/EVENTS.md`, "The
 	# density, and why it is a declared table"):
@@ -1111,26 +1110,23 @@ func _construction() -> EventDef:
 ## in it and orange cones** *(minty-hedgehog 13: "sewer/cable/electricity repair van with orange
 ## cones and manhole")*. A wall picture and nothing new for the route: the site takes its sidewalk
 ## whole, so the street it stands on is one she walks the far side of, as with the parked van and
-## the roadworks. What it adds is faces for the far sidewalk: one row drawn as a sewer, a cable or a
-## power crew (`LookSpec.in_variants()`), the trade picked from where it stands
-## (`EventInstance.picture_variant()`), so the same site is the same crew every time it streams in.
+## the roadworks. The worker climbs, works and looks round by a clock of his own (`VanCrewClock`).
 ##
-## **A wall by fit alone**, read off the row by `EventScheduler.role_for()`: `PARKED`, its 24px body leaves
+## **A wall by fit alone**, read off the row by `EventScheduler.role_for()`: `PARKED`, its body leaves
 ## under the 28px she needs on either side of it (`SidewalkStance`), while walking through it costs nothing.
 ## So it is spread along streets as friction is and not pulled to the junction rims, as the parked
 ## van is (`EventScheduler._is_a_wall_by_cost()`'s note).
 ##
-## **One disc**, half the 48px the drawn site meets the ground across, so every reader of a body (the
-## flood that asks what a day closes, the crowd, the seals) sees a shape it already knows; the site
-## is drawn to fit the disc. **Silent**: a static blockage does not raise excitement, and its body
-## already prices the detour.
+## **The van and its site are one rectangle on the sidewalk, and the cones a second one on the road**
+## (`BodySpec.with_a_row_on_the_road()`): a row of them along the van's street side, one tipped, which stops her like the
+## van and leaves its lane to the cars. The dawn's rules read the van's rectangle alone. **Silent**: a static blockage
+## does not raise excitement, and its body already prices the detour.
 func _repair_van() -> EventDef:
 	var row := _draft("repair_van")
 	# Its contact shadows are drawn in its pictures, under the van, the frame and each cone: one
 	# shadow under the body would lay the van's wheel ovals across the manhole.
-	row.look(LookSpec.of(EventDef.Look.REPAIR_VAN).in_variants(3).casting_no_shadow())
-	# Half the drawn site's 48px where it meets the ground (`repair_van_*.svg`).
-	row.body(BodySpec.solid(GroundShape.point(24.0)).walked_round().parked()
+	row.look(LookSpec.of(EventDef.Look.REPAIR_VAN).casting_no_shadow())
+	row.body(BodySpec.vehicle([&"repair_van"]).with_a_row_on_the_road(&"repair_van_cones").walked_round().parked()
 			.parked_along_its_street())
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
@@ -1138,8 +1134,7 @@ func _repair_van() -> EventDef:
 	# The parked van's formal radii at a peak of nothing.
 	row.field(FieldSpec.of(0.0, 40.0, 150.0))
 	row.warning(WarningSpec.lasting(1.3))
-	# Half the parked van's weight: its three crews between them are seen about as often as two of
-	# the van.
+	# Half the parked van's weight.
 	row.drawn(1.0, 9)
 	# **Its weight on a kind of ground** (`EventDraft.weighed_on()`; `docs/EVENTS.md`, "The
 	# density, and why it is a declared table"):
@@ -1736,13 +1731,12 @@ func _cyclist() -> EventDef:
 ## van parked in a traffic lane would be a blockage the crowd's cars turn round at. An ice cream van
 ## is also a thing children cross a road to reach rather than a thing standing in one.
 ##
-## **A wall by passability, unlike the van**: its field charges over 189px against the van's 22, so
-## there is no lane of a sidewalk left free beside it and `EventScheduler.role_for` keeps it off
-## the route's own side of the street.
+## **A wall by passability too, unlike the van**: its field charges over 189px where the van has none, so no lane
+## of its sidewalk is free of it and `EventScheduler.role_for` keeps it off the route's own side of the street.
 func _ice_cream_van() -> EventDef:
 	var row := _draft("ice_cream_van")
 	row.look(LookSpec.of(EventDef.Look.ICE_CREAM_VAN))
-	row.body(BodySpec.solid(GroundShape.point(24.0)).walked_round().parked()
+	row.body(BodySpec.vehicle([&"ice_cream_truck"]).walked_round().parked()
 			.parked_along_its_street())
 	row.from_day(2)
 	row.ground([GameEnums.TileType.SIDEWALK])
@@ -1750,7 +1744,6 @@ func _ice_cream_van() -> EventDef:
 	# The jingle is a loop, so the meter cost comes and goes on the same period it does.
 	row.field(FieldSpec.of(13.0, 48.0, 240.0).pulsing_every(11.0))
 	row.warning(WarningSpec.lasting(2.2))
-	# `ice_cream_van.svg` is 50px across.
 	row.drawn(1.5, 5)
 	# **Its weight on a kind of ground** (`EventDraft.weighed_on()`; `docs/EVENTS.md`, "The
 	# density, and why it is a declared table"):
@@ -1822,13 +1815,13 @@ func _food_cart() -> EventDef:
 ## **The yard it is backing into has to be there.** Sited on any sidewalk tile it is mostly a lorry
 ## parked in the middle of a footway, and a parked lorry is not a thing whose danger is *behind* it.
 ## `AGAINST_THE_BUILDING` gives it a wall to reverse into and turns it to face out of that wall, so
-## the 62px silhouette has its box end buried in the frontage and its cab on the sidewalk. **The
-## lesson is the shape of the picture**: what you must not walk into is the gap between the metal
-## and the wall.
+## the truck, longer at real size than any sidewalk is deep, has its box in the building, where the picture is cut at
+## the wall's line, and its cab on the sidewalk with the nose at the curb. **The lesson is the shape of the picture**:
+## it is a truck on its way into the wall, across her whole sidewalk.
 func _reversing_lorry() -> EventDef:
 	var row := _draft("reversing_lorry")
 	row.look(LookSpec.of(EventDef.Look.LORRY))
-	row.body(BodySpec.solid(GroundShape.point(28.0)).walked_round().parked())
+	row.body(BodySpec.solid(GroundShape.point(28.0)).drawn_as([&"backing_truck"]).walked_round().parked())
 	row.from_day(3)
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.AGAINST_THE_BUILDING)
@@ -1836,9 +1829,9 @@ func _reversing_lorry() -> EventDef:
 	row.field(FieldSpec.of(16.0, 46.0, 175.0).pulsing_every(1.6))
 	# Ends the day, stationary: (175-46)/92 * 2 = 2.80s.
 	row.warning(WarningSpec.lasting(3.0))
-	# `lorry.svg` is 62px across, and 28 + her own 14 is inside the 46 that ends the day, so the
-	# metal is solid and touching it is still fatal (`EventDef.validate()` makes that arithmetic a
-	# rule).
+	# The day's rules read a body of 28 round its middle, and 28 + her own 14 is inside the 46 that ends the day, so
+	# touching it there is fatal (`EventDef.validate()` makes that arithmetic a rule). What stops her is the truck at
+	# real size, which stands across the whole sidewalk (`BodySpec.drawn_as()`).
 	row.lethal(LethalSpec.at_its_core())
 	# A lethal wall row, capped like `cyclist` for the same reason: the deep band off the corridor is
 	# where the deadly end of the gradient lives, and a handful across 121 blocks cannot fill it.
@@ -2787,14 +2780,14 @@ var _task_guard_sent: EventDef = null
 ## **The raid at her own building is this row as well**, spawned by `ResistanceHappenings` on the
 ## far sidewalk of her street and always cold (`ResistanceHappenings._maybe_raid()`).
 ##
-## **Solid at every heat**: `obstructs_within()` 44, half its drawn width. The van never moves, so the
+## **Solid at every heat**, on the ground it covers at real size (`VehicleFootprint`). The van never moves, so the
 ## rule that takes a pursuer's body away (a moving wall pins her) never reaches it, and its men get
 ## out beside that body (`EventInstance.where_its_officer_may_get_out()`).
 func _night_raid() -> EventDef:
 	var row := _draft("night_raid")
 	row.scripted_on(10, 3)
 	row.look(LookSpec.of(EventDef.Look.RIOT_VAN))
-	row.body(BodySpec.solid(GroundShape.point(44.0)).walked_round().parked()
+	row.body(BodySpec.vehicle([&"riot_van"]).walked_round().parked()
 			.parked_along_its_street())
 	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.PARKED)
@@ -3063,7 +3056,7 @@ func _skip() -> EventDef:
 	var row := _draft("skip")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.SKIP))
-	row.body(BodySpec.solid(GroundShape.point(VEHICLE_BODY)).walked_round().parked())
+	row.body(BodySpec.solid(GroundShape.point(SKIP_BODY)).walked_round().parked())
 	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
@@ -3130,38 +3123,32 @@ func _works_fence() -> EventDef:
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
-## A soft seal, both bodies the same row: a moving van with its ramp down on each sidewalk, the
-## lorry-scale silhouette family ("reuses `Look.LORRY`, the biggest silhouette in act I",
-## `docs/DECISIONS.md`, "Eight seal pictures") rather than the literal `Look.LORRY` value, since
-## two rows may not share a look or a silhouette (`docs/EVENTS.md`, "the visual vocabulary";
-## `tests/test_events_catalogue.gd`'s `_test_no_two_rows_draw_the_same_picture` and
-## `_test_every_look_carries_its_own_silhouette`). `moving_van.svg` is drawn at the scale of
-## `lorry.svg` with its own picture: open doors and a ramp reaching the ground.
+## A soft seal, both bodies the same row: a moving van with its ramp down on each sidewalk, its doors open. The ramp is
+## part of its ground (`VehicleFootprint`), so it is the longest thing that parks.
 func _moving_van() -> EventDef:
 	var row := _draft("moving_van")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.MOVING_VAN))
-	row.body(BodySpec.solid(GroundShape.band(28.0)).walked_round().parked()
+	row.body(BodySpec.vehicle([&"moving_van"]).walked_round().parked()
 			.parked_along_its_street())
 	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
-	# Over `GroundShape.BAND_RADIUS`, so it is the one stationary-vehicle row whose shape is a
-	# segment rather than a point — see `EventInstance.solid_axis()`.
 	# **Thought**: none: a silent body, harmless where it leaves her a lane, which no thought says (`SeenCase`), and
 	# where it leaves her none cross the street answers it.
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
 ## A hard seal, acts II-IV: a car burnt to the shell, `BURNT_SHELL`'s charred palette moved onto a
-## vehicle body. Vehicle-scale `obstructs_within()`, so `SealPlanner._hard_positions` spaces four
-## across a street as it spaces two `barricade` copies: a pile-up rather than one wide
-## scene.
+## vehicle body: four different wrecks, seen from an end on every street. They stand in a row from house to house, nose to
+## tail or side by side as the street runs, as many as fit with none over the next (`StreetSpread.of_a_row()`): a
+## pile-up rather than one wide scene.
 func _burnt_out_car() -> EventDef:
 	var row := _draft("burnt_out_car")
 	row.scripted_on(0, 2)
-	row.look(LookSpec.of(EventDef.Look.BURNT_OUT_CAR))
+	row.look(LookSpec.of(EventDef.Look.BURNT_OUT_CAR).in_variants(4))
 	row.body(BodySpec.solid(GroundShape.band(24.0))
+			.drawn_as([&"burnt_out_car_shut", &"burnt_out_car_hood", &"burnt_out_car_trunk", &"burnt_out_car_rusted"])
 			.walked_round()
 			.parked()
 			.across_its_street())

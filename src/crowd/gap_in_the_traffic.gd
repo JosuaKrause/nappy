@@ -9,11 +9,15 @@ extends RefCounted
 ## start the moment it turns green, so a gap is never longer than it looks. It is asked once, before the first step onto
 ## the road: a car placed or turned into the way later is not foreseen, and no car looks at a walker.
 
-## Half the width of the strip a car takes of the road, and what is kept free before its nose and behind its tail, in px.
-const HALF_STRIP := 24.0
+## What is kept free on either side of a car, and before its nose and behind its tail, in px.
+const BESIDE := 10.0
 const ROOM := 14.0
 ## Within how much of the time he takes to come to its lane a car has to be past, to be counted as past.
 const PASSES_WITHIN := 0.8
+
+## The ground a car of the crowd stands on, and half the width of the strip one takes of the main road.
+var _car := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
+var _half_strip := _car.half_width(true) + BESIDE
 
 ## The crowd's cars, which the crowd sorts anew every tick into the same list.
 var _cars: Array[CrowdAgent]
@@ -54,17 +58,17 @@ func _leaves_the_way(car: CrowdAgent, from: Vector2, direction: float, pace: flo
 	if lane.corridor_index() != junction.x:
 		return true
 	var across := (car.position.x - from.x) * direction
-	if across + HALF_STRIP < 0.0:
+	if across + _half_strip < 0.0:
 		return true
 	var ahead := (from.y - car.position.y) * lane.direction()
-	var room := lane.shape().reach() + ROOM
+	var room := _car.half_length(true) + ROOM
 	if ahead < -room:
 		return true
 	var speed := car.speed()
 	var comes_after := maxf(0.0, ahead - room) / maxf(speed, lane.cruise_speed())
 	if not VehicleTouch.moves(speed) and car.junction_ahead() == junction and car.distance_to_junction() >= 0.0:
 		comes_after += starts_in
-	if comes_after > (across + HALF_STRIP) / pace:
+	if comes_after > (across + _half_strip) / pace:
 		return true
 	# It is over the crosswalk before he comes to its lane: at the speed it has, with nothing on the way it would brake for,
 	# and its leader no nearer than it keeps to one that stops now (`CarStrategy`'s headway and its gap at a stand).
@@ -72,5 +76,5 @@ func _leaves_the_way(car: CrowdAgent, from: Vector2, direction: float, pace: flo
 	var rolls := lane.leader_speed()
 	rolls = minf(rolls * Tuning.CAR_HEADWAY_TIME, rolls * rolls / (2.0 * CarStrategy.CAR_ZEBRA_APPROACH_BRAKE))
 	return VehicleTouch.moves(speed) and lane.junction_hold() == INF and lane.gate_hold() == INF \
-			and lane.gap_ahead() + rolls - clears - Tuning.CAR_GAP_MIN >= speed * Tuning.CAR_HEADWAY_TIME \
-			and clears / speed < (across - HALF_STRIP) / pace * PASSES_WITHIN
+			and lane.gap_ahead() + rolls - clears - _car.least_gap(true) >= speed * Tuning.CAR_HEADWAY_TIME \
+			and clears / speed < (across - _half_strip) / pace * PASSES_WITHIN

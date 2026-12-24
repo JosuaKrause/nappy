@@ -94,9 +94,9 @@ func _test_the_nearest_car_takes_an_unsignalled_box_first(t: TestRunner) -> void
 	crowd.use_focus(FakeCrowdFocus.new(box.get_center()))
 	var cruise := Tuning.CAR_SPEED.x
 	var near := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.up(), 1.0),
-			box.position.y - 100.0 - 14.0, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
+			box.position.y - 100.0 - TheCar.half_length(Vector2.DOWN), 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	var far := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.across(), 1.0),
-			box.position.x - 190.0 - 26.0, 1.0, false, Lattices.across().sidewalk_lanes(), cruise)
+			box.position.x - 190.0 - TheCar.half_length(Vector2.RIGHT), 1.0, false, Lattices.across().sidewalk_lanes(), cruise)
 	t.check(far.distance_to_junction() - near.distance_to_junction() > Crowd.CAR_JUNCTION_TIE,
 			"one car is clearly nearer the box than the other")
 	var near_slowest := INF
@@ -216,8 +216,8 @@ func _test_a_car_that_rolls_to_a_stand_beside_her_is_silent(t: TestRunner) -> vo
 	var each := func(_ticks: int) -> bool:
 		if car.speed() > Tuning.CAR_STRIKE_MIN_SPEED * 0.5:
 			return false
-		her.global_position = car.global_position + Vector2(Tuning.CAR_STRIKE_HALF_LENGTH - 2.0,
-				-Tuning.CAR_STRIKE_HALF_WIDTH - 4.0)
+		her.global_position = car.global_position + Vector2(TheCar.half_length(car.heading()) - 2.0,
+				-TheCar.half_width(car.heading()) - 4.0)
 		rolled[0] += 1 if car.speed() > 0.0 else 0
 		return car.speed() <= 0.0
 	await PhysicsTicks.pass_ticks_faster(t, PhysicsTicks.ticks_for(8.0), PhysicsTicks.FASTER, each)
@@ -251,7 +251,7 @@ func _test_a_car_may_follow_a_moving_leader_into_a_box(t: TestRunner) -> void:
 			box.position.y - behind - 14.0, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	# From the follower's middle to the leader's: to the box's far side, with the follower's own half length and a
 	# gap's worth of road beyond it, less twenty pixels, which only the leader's own speed makes up.
-	var room := behind + 14.0 + box.size.y + Tuning.CAR_STRIKE_HALF_LENGTH + Tuning.CAR_GAP_MIN - 20.0
+	var room := behind + 14.0 + box.size.y + TheCar.half_length(Vector2.DOWN) + TheCar.least_gap(Vector2.DOWN) - 20.0
 	var leader := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, lane,
 			follower.global_position.y + room, 1.0, true, Lattices.up().sidewalk_lanes(), cruise)
 	var slowest := INF
@@ -268,7 +268,7 @@ func _test_a_car_may_follow_a_moving_leader_into_a_box(t: TestRunner) -> void:
 ## **The last car of a queue that ends just past a box stops at the box's line, not in the box**, on a street up the
 ## screen and on one across it, whose boxes are as long as the street that crosses each is wide. The queue is one car,
 ## standing for a figure in its lane so that its middle ends `past` px beyond the box's far side: with 50 or 84 px the
-## next car, a gap behind it, would have its tail in the box, and with 100 it stands clear. The same whether the car
+## next car, a gap behind it, would have its tail in the box, and with a gap and half a car, and a px, it stands clear. The same whether the car
 ## in front stands there already or comes up to its place with the next one behind it, still rolling when that one
 ## has to decide.
 func _test_the_last_car_of_a_queue_stops_before_the_box(t: TestRunner) -> void:
@@ -279,9 +279,11 @@ func _test_the_last_car_of_a_queue_stops_before_the_box(t: TestRunner) -> void:
 				var held := _drives_up_behind_a_queue(t, vertical, past, rolls)
 				t.check(held.x <= 0.0, "%s %.0f px past the box: it waits at the line, its nose %.0f px into the box"
 						% [how, past, held.x])
-			var through := _drives_up_behind_a_queue(t, vertical, 100.0, rolls)
-			t.check(through.y >= 0.0, "%s 100 px past the box: it drives through, its tail %.0f px clear of the box"
-					% [how, through.y])
+			var clear := TheCar.least_gap(Vector2.DOWN if vertical else Vector2.RIGHT) \
+					+ TheCar.half_length(Vector2.DOWN if vertical else Vector2.RIGHT) + 1.0
+			var through := _drives_up_behind_a_queue(t, vertical, clear, rolls)
+			t.check(through.y >= 0.0, "%s %.0f px past the box: it drives through, its tail %.0f px clear of the box"
+					% [how, clear, through.y])
 
 ## Where a car stands after fifteen seconds behind that queue: how far its nose is into the box (none at or under 0)
 ## and how far its tail is past it (clear of it from 0).
@@ -299,7 +301,7 @@ func _drives_up_behind_a_queue(t: TestRunner, vertical: bool, past: float, rolls
 	var figure := MoveProposal.new()
 	figure.use_body_radius(12.0)
 	figure.be_walked_round(true)
-	var stands := line + way * (far + past + Tuning.CAR_STRIKE_HALF_LENGTH + CarStrategy.FIGURE_SETBACK + 12.0)
+	var stands := line + way * (far + past + TheCar.half_length(way) + CarStrategy.FIGURE_SETBACK + 12.0)
 	map.list_move(figure, stands + way * 6.0)
 	var start := near - 330.0
 	an_actor(crowd, CrowdAgent.Kind.CAR, line + way * (start + 140.0 if rolls else far + past), way, 150.0)
@@ -311,7 +313,7 @@ func _drives_up_behind_a_queue(t: TestRunner, vertical: bool, past: float, rolls
 			figure.place(stands)
 	var along := last.position.dot(way)
 	free_crowd(crowd)
-	return Vector2(along + Tuning.CAR_STRIKE_HALF_LENGTH - near, along - Tuning.CAR_STRIKE_HALF_LENGTH - far)
+	return Vector2(along + TheCar.half_length(way) - near, along - TheCar.half_length(way) - far)
 
 ## **A car held at an empty box by a queue beyond it takes no right of way**: one car stands for a figure past a box no
 ## light decides, the next one waits at the box's line behind it, and a car that comes up later on the crossing street,
@@ -327,7 +329,7 @@ func _test_a_car_with_no_room_beyond_the_box_keeps_nobody_waiting(t: TestRunner)
 	figure.use_body_radius(12.0)
 	figure.be_walked_round(true)
 	var past := 50.0
-	var stands := Vector2(line, box.end.y + past + Tuning.CAR_STRIKE_HALF_LENGTH + CarStrategy.FIGURE_SETBACK + 12.0)
+	var stands := Vector2(line, box.end.y + past + TheCar.half_length(Vector2.DOWN) + CarStrategy.FIGURE_SETBACK + 12.0)
 	map.list_move(figure, stands + Vector2.DOWN * 6.0)
 	a_car_at(crowd, Vector2(line, box.end.y + past), Vector2.DOWN)
 	var held := a_car_at(crowd, Vector2(line, box.position.y - 90.0), Vector2.DOWN)
@@ -339,11 +341,11 @@ func _test_a_car_with_no_room_beyond_the_box_keeps_nobody_waiting(t: TestRunner)
 		crowd.step(STEP)
 		if frame == 1:
 			figure.place(stands)
-		furthest_in = maxf(furthest_in, held.position.y + Tuning.CAR_STRIKE_HALF_LENGTH - box.position.y)
+		furthest_in = maxf(furthest_in, held.position.y + TheCar.half_length(Vector2.DOWN) - box.position.y)
 	t.check(furthest_in <= 0.0, "the car with no room beyond the box waits at its line (nose %.0f px in)" % furthest_in)
-	t.check(crossing.position.x + Tuning.CAR_STRIKE_HALF_LENGTH < box.position.x,
+	t.check(crossing.position.x + TheCar.half_length(Vector2.RIGHT) < box.position.x,
 			"and the car on the crossing street has driven through (its tail %.0f px past the box)"
-			% (box.position.x - crossing.position.x - Tuning.CAR_STRIKE_HALF_LENGTH))
+			% (box.position.x - crossing.position.x - TheCar.half_length(Vector2.RIGHT)))
 	free_crowd(crowd)
 
 ## **A car that is let into a box is counted in it for whoever is put down that frame**: with two cars coming to one
@@ -380,10 +382,10 @@ func _test_a_car_foresees_her_anywhere_within_the_horizon(t: TestRunner) -> void
 	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, 2, CrowdLanes.road_lane(Lattices.up(), 1.0),
 			24.0 * float(Tuning.TILE_SIZE), 1.0, true, Lattices.up().sidewalk_lanes(), top)
 	var forward := car.heading()
-	var within := top * Tuning.EXPECTED_IMPACT_HORIZON * 0.9 + Tuning.CAR_STRIKE_HALF_LENGTH
+	var within := top * Tuning.EXPECTED_IMPACT_HORIZON * 0.9 + TheCar.half_length(forward)
 	t.check(car.mood().will_be_lethal(car.global_position + forward * within),
 			"a car at top speed is foreseen to strike her anywhere it reaches within the horizon")
-	var beyond := top * Tuning.EXPECTED_IMPACT_HORIZON * 1.1 + Tuning.CAR_STRIKE_HALF_LENGTH
+	var beyond := top * Tuning.EXPECTED_IMPACT_HORIZON * 1.1 + TheCar.half_length(forward)
 	t.check(not car.mood().will_be_lethal(car.global_position + forward * beyond),
 			"and not one further off than that")
 	free_crowd(crowd)

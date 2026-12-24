@@ -172,7 +172,10 @@ func _crosses(t: TestRunner, case: Dictionary) -> Dictionary:
 		for car in cars:
 			if _is_near(car, her) and car.speed() < STANDS:
 				stood[car] = true
-			met["touched"] = met["touched"] or _drives_into(car, her.global_position)
+			if not met["touched"] and _drives_into(car, her.global_position):
+				met["touched"] = true
+				met["touch"] = "%d ticks out, her at %s going %s, the car at %s heading %s at %.0f px/s" % [ran - sets_out,
+						her.global_position - at, going.round(), car.position - her.global_position, car.heading(), car.speed()]
 		if _says_every_tick and ran >= sets_out - 5:
 			for car in cars:
 				var way := "turning" if car.is_turning() else "straight"
@@ -238,9 +241,9 @@ func _place_the_cars(crowd: Crowd, case: Dictionary) -> Array[CrowdAgent]:
 	var cars: Array[CrowdAgent] = []
 	for back: float in [0.0, case["another"]] if case["another"] > 0.0 else [0.0]:
 		var car := place_on(crowd, _map, CrowdAgent.Kind.CAR, HERE, CrowdLanes.road_lane(up, goes),
-				edge - goes * (float(case["car_from"]) + back), goes, true, [], case["car_speed"])
+				edge - goes * (float(case["car_from"]) + _room_behind(back, true)), goes, true, [], case["car_speed"])
 		var turn := CarTurn.into_an_arm(lattice, true, goes, HERE, car.position.x, HERE, CrowdLanes.road_lane(across, turns),
-				turns, BOX)
+				turns, BOX, TheCar.footprint())
 		car.take_the_turn(turn, maxf(0.0, (turn.entry_point_along() - car.position.y) * goes))
 		cars.append(car)
 	return cars
@@ -253,9 +256,12 @@ func _drives_into(car: CrowdAgent, at: Vector2) -> bool:
 	if not is_instance_valid(car) or car.speed() < Tuning.CAR_STRIKE_MIN_SPEED:
 		return false
 	var local := (at - car.position).rotated(-car.heading().angle())
-	var spine := Tuning.CAR_STRIKE_HALF_LENGTH - Tuning.CAR_STRIKE_HALF_WIDTH
-	return local.x > -Tuning.CAR_STRIKE_HALF_LENGTH \
-			and local.distance_to(Vector2(clampf(local.x, -spine, spine), 0.0)) < Tuning.CAR_STRIKE_HALF_WIDTH + Tuning.PLAYER_BODY_RADIUS
+	var half := Vector2(TheCar.half_length(car.heading()), TheCar.half_width(car.heading()))
+	return local.x > -half.x and local.distance_to(local.clamp(-half, half)) < Tuning.PLAYER_BODY_RADIUS
+
+## How far behind the first car another is placed that is to be `behind` px behind it: no nearer than a queue stands.
+func _room_behind(behind: float, vertical: bool) -> float:
+	return maxf(behind, TheCar.footprint().least_gap(vertical) + 1.0) if behind > 0.0 else 0.0
 
 func _the_crowd(t: TestRunner) -> Crowd:
 	if _crowd == null:
