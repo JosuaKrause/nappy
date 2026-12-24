@@ -8,6 +8,9 @@ extends RefCounted
 ## stands out of the way in each for that long, a line says how many people of the crowd were in the street and how many of them ever
 ## stood on the ground of the trench, then she walks into the trench and the line says how far onto it she got. No picture without `SHOTS`.
 ##
+## With `THOUGHT`: she walks up against the barriers of a street running up until she thinks of turning back, and the picture has the
+## thought over her.
+##
 ## Not a suite: it draws rather than asserts. `SHOTS` is the folder the pictures go to, `<place>.png`; `SEED` and `DAY` the city
 ## and its day (4242 and 1), `AT` how many streets that would do are passed over first, and `DAYLIGHT` the light of the day as
 ## `--daylight` takes it.
@@ -36,6 +39,8 @@ func run(t: TestRunner) -> void:
 	_her.set_physics_process(false)
 	if OS.has_environment("WALKED"):
 		await _walk_the_open_ones(t, float(OS.get_environment("WALKED")))
+	elif OS.has_environment("THOUGHT"):
+		await _press_against_one(t)
 	else:
 		await _stand_before_the_ends(t)
 	booted.free_all()
@@ -59,6 +64,24 @@ func _stand_before_the_ends(t: TestRunner) -> void:
 					RunCity.events(_city).retire(other)
 				await _pass(t, 6)
 				await _save(t, "closed-%s-%s-%s" % ["up" if runs_up else "across", "far" if n == 0 else "near", "low" if side < 0.0 else "high"])
+
+func _press_against_one(t: TestRunner) -> void:
+	var closures: Array[RoadClosure] = [RoadClosure.new(RoadClosure.Kind.ROADWORKS, _street(true))]
+	var dug_up := _city._roads_dug_up(closures)
+	_city.map().close_streets(closures, dug_up)
+	_city._stand_what_shuts_the_streets(closures, dug_up)
+	_her.reset_at(closures[0].mouth_centres(_city.map())[1] + Vector2(40.0, 90.0), Vector2.UP)
+	_her.set_physics_process(true)
+	RunCity.crowd(_city).clear()
+	Input.action_press(&"move_up")
+	for tick in 600:
+		await t.get_tree().physics_frame
+		if tick > 60 and t.get_tree().root.find_children("*", "ThoughtBubble", true, false).any(
+				func(bubble: Node) -> bool: return (bubble as CanvasItem).is_visible_in_tree()):
+			break
+	await _pass(t, 30)
+	await _save(t, "thought", true)
+	Input.action_release(&"move_up")
 
 func _walk_the_open_ones(t: TestRunner, seconds: float) -> void:
 	for closure in _city.streets().closures():
@@ -119,10 +142,10 @@ func _say_what_stands_on(t: TestRunner, road: RoadDugUp, closure: RoadClosure) -
 	print("ON THE TRENCH %s: %s" % [closure.summary_words(), on_it])
 	await _save(t, "dug-up-%s" % closure.street_words())
 
-func _save(t: TestRunner, named: String) -> void:
+func _save(t: TestRunner, named: String, with_her_thought := false) -> void:
 	if not OS.has_environment("SHOTS"):
 		return
-	for bubble: Node in t.get_tree().root.find_children("*", "ThoughtBubble", true, false):
+	for bubble: Node in [] as Array[Node] if with_her_thought else t.get_tree().root.find_children("*", "ThoughtBubble", true, false):
 		(bubble as CanvasItem).self_modulate.a = 0.0
 		(bubble as CanvasItem).visible = false
 	await RenderingServer.frame_post_draw
