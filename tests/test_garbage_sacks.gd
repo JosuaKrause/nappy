@@ -21,6 +21,7 @@ func run(t: TestRunner) -> void:
 	_test_no_picture_lies_over_a_chalk_mark(t)
 	_test_only_the_large_heap_stops_her_and_she_fits_past_it(t)
 	_test_a_large_heap_gives_way_to_who_needs_its_sidewalk(t)
+	_test_two_large_heaps_leave_her_room_between_them(t)
 	_test_the_walls_the_large_heaps_come_to_are_known(t)
 
 ## A street with a house along the whole of either side, and an alley up from the middle of the upper one, which `with_alley` says.
@@ -259,6 +260,25 @@ func _test_a_large_heap_gives_way_to_who_needs_its_sidewalk(t: TestRunner) -> vo
 		t.check(moved.has(heap) == case[1], "a large heap %s for %s" % ["makes way" if case[1] else "stays", case[2]])
 		var instead: GarbageSacks.Placed = moved.get(heap)
 		t.check(instead == null or not instead.stops_her(), "and nothing that stops her comes to stand while the day runs")
+
+## Two large heaps along one wall leave more between them than she is wide, so that she sticks in no gap: two places that
+## gather a pile, every few tiles apart, wherever both come to stand as large ones.
+func _test_two_large_heaps_leave_her_room_between_them(t: TestRunner) -> void:
+	var map := _street()
+	var tile := _middle(map)
+	var both := 0
+	var narrowest := INF
+	for apart in range(1, 7):
+		var sites: Array[GarbageSacks.Site] = [_site(map, tile, true, 0), _site(map, tile + Vector2i(apart, 0), true, 0)]
+		var placed := _put(map, LAST, FakeTakenGround.new(map), sites)
+		if placed.size() != 2 or not placed[0].stops_her() or not placed[1].stops_her():
+			continue
+		both += 1
+		var left := placed[0].ground()
+		var right := placed[1].ground()
+		narrowest = minf(narrowest, maxf(right.position.x - left.end.x, left.position.x - right.end.x))
+	t.check(both > 0, "two large heaps come to stand on one wall (%d pairs)" % both)
+	t.check(narrowest > SidewalkStance.HER_WIDTH, "and she fits between any two (%.0f px at the narrowest)" % narrowest)
 
 ## The walls the large heaps come to lean on (`before_a_large_heap()`): over their street alone, and on the last day one leans
 ## on each of them.

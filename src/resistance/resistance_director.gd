@@ -1213,10 +1213,11 @@ func _guards_the_roadblock(feet: Vector2, roadblock: EventInstance) -> bool:
 			and distance <= robbery.notice_within() + reach \
 			and _guards_along_a_clear_line(feet, roadblock.body_position())
 
-## **Whether a guard standing at `feet` has a clear line to the roadblock body at `body`**: the line
-## his notice takes (`CityMap.clear_line()`, a figure on foot), walked out from the middle of the
-## band, which it sees out of, to his feet, so the band's own concrete is not what hides him from it
-## and anything else standing between is, but for a garbage heap: he stands where he would with none about.
+## **Whether a guard standing at `feet` has a clear line to the roadblock body at `body`**: walked
+## (`CityMap.clear_line()`) out from the middle of the band, which it sees out of, to his feet, so the
+## band's own concrete is not what hides him from it and anything else standing between is, but for a
+## garbage heap, which refuses him no place (`Mover.put_down()`). His own notice does not see through
+## one that stays on the line.
 func _guards_along_a_clear_line(feet: Vector2, body: Vector2) -> bool:
 	return _map.clear_line(body, feet, Mover.put_down())
 

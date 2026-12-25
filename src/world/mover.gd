@@ -106,7 +106,9 @@ static func on_foot(body_radius := 0.0) -> Mover:
 	return Mover.new(GROUND | POSTS | TODAY, body_radius)
 
 ## **A figure on foot whose place is being chosen**: stopped by what stops `on_foot()`, less the garbage, which gives way to
-## it once it stands (`BODIES_THAT_STAY`). So the choice is the one it would be with no heap anywhere.
+## it once it stands (`BODIES_THAT_STAY`). So no heap refuses it a place, and none hides one end of a line asked with this
+## from the other. A way walked to a place still goes round the heaps (`on_foot()`), so whoever chooses a place by a way may
+## choose another than with none about.
 static func put_down() -> Mover:
 	return of(GROUND | POSTS | CLOSED | SOFT_SEALS | BODIES_THAT_STAY)
 

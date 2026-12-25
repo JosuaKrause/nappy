@@ -2732,7 +2732,8 @@ rather than smuggled in.
   is free of whoever stands there, nobody's beat goes over it, a fixture leaves the way it leaves past any body of the day,
   and no sheet she can tear hangs behind it. It looks for a place further along its wall than a sack does, and is a small
   heap where it finds none. While the day runs none comes to stand anywhere, and one in the way of what is put down is a small
-  one from then on, the guard of day 13's task included, who waits where he would with no garbage about (`Mover.put_down()`).
+  one from then on. No heap keeps the guard of day 13's task from a place (`Mover.put_down()`); the ways to the day's
+  roadblocks go round the heaps, so he may wait at another place than he would with no garbage about.
   The mouse in the alley (`alley_mouse`) prefers a tile beside
   a pile, as extra copies in the scheduler's own candidate roll rather than as a new placement rule.
 - **The storefronts shutter.** A `BOARDED_UP` block's shops are boarded up under their signs, its doors under boards (`CityKit.boarded_door()`), and
