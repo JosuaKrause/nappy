@@ -84,8 +84,8 @@ cannot be ruled out. No cap on asks in one tick was needed: a sent dog asks one 
   the camera's lead swinging from where it is, and a tile. The dog is created on the one line its badge chose, a lane of
   her sidewalk, rather than on any lane of it, since it comes straight at her from there.
 - **The stare** is the dog's alert pose, the one a waiting dog has before it charges; no sound and no bark drawn. What says it
-  is over is the double red caret and the rim gone, and that it stands still. The pose alone says "about to charge", so the
-  review item asks.
+  is over is the double red caret and the rim gone, and that it stands still. The pose alone says "about to charge"; of the clips of
+  the dogs in the running game, this one among them, the player said "love it" (inbox #2800 in brisk-alpaca).
 
 ## Rejected
 

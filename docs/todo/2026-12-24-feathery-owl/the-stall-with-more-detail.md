@@ -1,6 +1,6 @@
 # The market stall, with more detail
 
-**What the player gets:** a market stall that does not look low in detail: the same stall, its awning, goods and vendor where they are now, with more to see on it. It shuts its sidewalk as before.
+**What the player gets:** a market stall that does not look low in detail: its awning, goods and vendor with more to see on them. Where it stands, how much of the sidewalk it takes and what its seller does are sunny-koala's (the stall takes half the sidewalk and its seller is loud).
 
 **The player's words:** "except the food stand looks low detail now. we can take the idea and add detail" (inbox #2763 in spry-hedgehog).
 
@@ -11,5 +11,9 @@
 - 2026-12-23: "almost all of the stree blockers (market stall, restaurant, dumpster, etc.) that come up in the tutorial don't read as blocking the sidewalk. we need to properly model them and size them like we did with the van and construction" (inbox #2736 in amber-marten). Met, and stays.
 - 2026-12-23: "the market stall is a bit too much. also the vendor would look towards the sidewalk, not the wall or the street" (inbox #2752 in calm-gecko), and of the calmer one "New: the market stall, calmer, the vendor looks along the sidewalk -- good" (inbox #2752 in calm-gecko). Met, and stays: **more detail, and still calm**.
 - 2026-12-24: "except the food stand looks low detail now. we can take the idea and add detail. but for now it can go in as is but let's redo later" (inbox #2763 in spry-hedgehog). Open.
+- 2026-12-24: "I'm thinking of it taking up only half the sidewalk and having noise that increases excitement from the seller trying to praise their wares." (inbox #2812 in grassy-pelican). **Open** (sunny-koala). It replaces, for the stall, the sidewalk filled whole.
+- 2026-12-24: "A market stall would still look somewhat open but the player should cross anyway." (inbox #2812 in grassy-pelican). **Open** (sunny-koala).
+- 2026-12-24: "I saw a market stall in an alley facing towards the street that is a pretty cool application." · "As a new direction I propose to put the market stall at the side of the road (or have it in an alley as before as I described above) facing towards the sidewalk." (inbox #2812 in grassy-pelican). **Open** (sunny-koala).
+- 2026-12-24: "The animation should then be either the seller praising the wares or haggling loudly with a customer." (inbox #2812 in grassy-pelican). **Open** (sunny-koala). It replaces the seller's motion of today, who fills a paper bag.
 
-**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, whoever stands, sits or works in one place, whatever stands on a sidewalk.
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model, whoever stands, sits or works in one place; of whatever stands on a sidewalk, the full width is replaced for the stall by the words above.
