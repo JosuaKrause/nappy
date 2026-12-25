@@ -292,12 +292,6 @@ func pictures() -> Array[Rect2]:
 func is_free(ground: Rect2) -> bool:
 	return _layout.is_clear(ground) and not pictures().any(func(drawn: Rect2) -> bool: return drawn.intersects(ground))
 
-## Whether a tree's trunk or the foot of anything else that stands here is on `ground`.
-func stands_on(ground: Rect2) -> bool:
-	return _trees.any(func(tree: Planted) -> bool: return tree.trunk().intersects(ground)) \
-			or _solids.any(func(thing: Standing) -> bool: return thing.foot().intersects(ground)) \
-			or _lamps.any(func(lamp: Standing) -> bool: return lamp.foot().intersects(ground))
-
 ## Whether something solid `reach` px to each side of `at` leaves her way between itself and everything solid that stands
 ## here; what has no body, `reach` zero, narrows no way and only stands off it. A lamp narrows none either, and nothing stands on
 ## one.
