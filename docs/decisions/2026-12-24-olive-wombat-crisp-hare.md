@@ -13,8 +13,9 @@ less. The entry stays open: whether the phone runs smoothly is the player's to j
   answers all). The crowd's set does it for walkers (`CrowdExcitement.has_anything_for()`); the events'
   set answers all.
 - **A walker is left out** when nothing he landed is still in his window, he holds no rim, and her
-  course and his never come within his field's silent distance over the caret's horizon. He is told
-  nobody is there, so no caret is measured from where she once was.
+  course and his never come within his field's silent distance over the caret's horizon. He is not told
+  where she is that frame and keeps the point he was last told, which only a caret reads and only a car
+  draws one; the question itself writes nothing.
 - **The first test is by distance and top speed alone** (her course's end, the faster of the two speeds
   times the horizon), and only somebody it lets through is asked which way he walks. His top speed is
   his own pace times the hurry she can put him in, not the fastest of his kind, since a scene recipe
@@ -23,26 +24,34 @@ less. The entry stays open: whether the phone runs smoothly is the player's to j
 ## Measured
 
 A replay of the player's walk in the real main scene, headless (`tests/probes/halo_replay.gd`, seed
-1362152294, 4200 frames), the unchanged build and this one in turns, three rounds, on a desktop under
-load (1-minute load 5 to 10). The halo's time a frame in ms, median of each run:
+1362152294, 2100 ticks, 4200 drawn frames a day), `main` at 5b795743f and this change in turns, three
+rounds, on a desktop at a 1-minute load of 4 to 6. The walk, the commits and the way to run it again are
+in [the evidence folder](../evidence/olive-wombat-halo-walk-2026-12-25/README.md).
+
+**Day 1's replay loses its day** (LOST_CRYING) at tick 814: 1626 of its 4200 frames are play, and the
+other 2574 are a stopped world with her still carried along the walk. **The day 1 figures here are of the
+played frames.** Day 9 is played to its last tick.
+
+The halo's time a frame in ms, median of each run:
 
 | | Before | After |
 |---|---|---|
-| Day 1 (200 walkers) | 3.19, 2.68, 2.45 | 2.02, 1.87, 1.89 |
-| Day 9 (42 walkers) | 1.28, 1.18, 1.27 | 1.07, 1.13, 1.12 |
+| Day 1 (200 walkers), the 1626 played frames | 2.17, 2.58, 2.38 | 1.58, 1.52, 1.53 |
+| Day 9 (42 walkers), 4200 frames | 1.15, 1.20, 1.25 | 1.10, 1.14, 1.07 |
 
 **What is drawn is the same**: every rim held, with its strength and color, every caret and her
-excitement, written for every frame, came out byte for byte the same in all six runs of each day.
+excitement, written for every frame, came out byte for byte the same in all six runs of each day. Of the
+played frames that is 1626 on day 1 (858 rims and 132 carets written) and 4200 on day 9 (1906 rims and
+152 carets); day 1's frames after the loss are alike too, and show only that the stopped world is.
 
-Whom a frame asks, on average: of day 1's 200 walkers the distance test lets 39 through to be asked
-their velocity, and 4.5 are asked in full; of day 9's 42, 9 and 1.5. The 23 cars and 38 events of day 1
-are all asked.
+Whom a played frame asks, on average: of day 1's 200 walkers the distance test lets 44 through to be
+asked their velocity, and 5.4 are asked in full; of day 9's 42, 9 and 1.5. All cars and events are asked
+(5.6 and 34 a frame on day 1, 8 and 26 on day 9).
 
-What each part of the pass cost on the unchanged build, day 1, in ms a frame (the parts run one after
-another by a throwaway probe, at load 10, so the sum is above the whole pass): listing the sources 0.12,
-picking by contribution 0.38, what has landed 0.16, telling her motion 0.08, telling where she is 0.08,
-the projection and summing its series 1.59 (of it the 40 events about 0.44), telling the horizon and
-looking for a rim 0.25.
+What each part of the pass costs on `main`, day 1's played frames, in ms a frame (the parts run one after
+another by a throwaway probe in the halo's place): listing the sources 0.13, picking by contribution
+0.39, what has landed 0.14, telling her motion 0.08, telling where she is 0.07, the projection and
+summing its series 1.67 (of it the events 0.80), telling the horizon and looking for a rim 0.30.
 
 ## Not built, and why
 
@@ -54,6 +63,7 @@ looking for a rim 0.25.
 - **Leaving out events**, for the same reason about their carets' motion and totals. An event's
   projection asks its row's field reach afresh every frame, though the row never changes; keeping it is
   the next saving in this pass, not measured apart.
-- **A distance from where she stands, by the two top speeds added.** It leaves out 49 of day 1's 200
-  walkers, where the distance from the end of her course leaves out 161: the crowd is kept round her,
-  and in the horizon she and a walker can close more than the half-width of the box it is kept in.
+- **A distance from where she stands, by the two top speeds added.** On day 1's played frames it leaves
+  out 42 of the 200 walkers a frame, where the distance from the end of her course leaves out 154: the
+  crowd is kept round her, and in the horizon she and a walker can close more than the half-width of the
+  box it is kept in.
