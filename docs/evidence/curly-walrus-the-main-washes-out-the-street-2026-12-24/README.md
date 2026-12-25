@@ -11,7 +11,8 @@ meet" and "What is an that random dirt on the street?" (the same note).
 **Claim.** `second-still-street-across.webp` is one moment of the model on a street running across: the old main has come apart at the joint of
 two of its lengths, the water shoots out of that gap and falls back into the hole, and a little of it stands on the bottom and runs off along
 the main. The road and the sidewalk's edge have caved in; the street round the hole is dry and clean. A row of barricades stands on either side
-from house wall to house wall.
+from house wall to house wall. `still-street-up.webp` is the same on a street running up, and has no crack along the main any more: the open joint alone is
+the break.
 
 **Limits.** Stills, enlarged. The street under them is painted flat in the street's colors, not the running game's, and she is not in it. The
 moving water and the pictures in the game are not made yet. `first-still-street-across.webp` is the picture the player's words above are about.
@@ -25,5 +26,5 @@ Made on main at 4951ae0409e609d6fdc9eb5d3b176a2293132bac, from the root of the r
 
 ```bash
 here=docs/evidence/curly-walrus-the-main-washes-out-the-street-2026-12-24
-blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/render.py -- --out DIR --card --samples 8 --only washout_across --at 0 --moving
+blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/render.py -- --out DIR --card --samples 8 --at 0
 ```

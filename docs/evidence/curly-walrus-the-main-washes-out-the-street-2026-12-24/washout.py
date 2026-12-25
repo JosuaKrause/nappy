@@ -280,16 +280,6 @@ def broken_main(scene, hole, chance, r=9.5):
             scene.tube([on_length(hole, way, 3.2, a, r + 3.0), on_length(hole, way, 5.6, a, r + 3.0)], 1.5, "9a7560", 6)
             stub = chance.uniform(0.6, 2.8)
             scene.tube([on_length(hole, way, 0.4, a, r + 3.0), on_length(hole, way, -stub, a, r + 3.0)], 0.8, BROKEN, 7)
-    # The crack runs on from the collar's gap along the length on the left, and is a hair at its end.
-    u, a, left, right = 0.0, sum(MISSING) / 2, [], []
-    while u < 34.0:
-        half = 0.20 * (1 - u / 36.0) ** 0.7
-        left.append(on_length(hole, -1, u, a - half, r + 0.35))
-        right.append(on_length(hole, -1, u, a + half, r + 0.35))
-        u, a = u + chance.uniform(3, 6), min(1.6, max(0.5, a + chance.choice((-1, 1)) * chance.uniform(0.12, 0.28)))
-    scene.thing(0, 0)
-    m = len(left)
-    scene.add([*left, *right], [(k, k + 1, m + k + 1, m + k) for k in range(m - 1)], "1d1212")
     # The gasket: still held behind, over the top of the length on the right and hanging down before it.
     scene.thing(1.4, 0.8)
     path = [on_length(hole, 1, -1.4, 2.7 - 0.19 * k, r + 1.6 + 0.10 * k) for k in range(13)]

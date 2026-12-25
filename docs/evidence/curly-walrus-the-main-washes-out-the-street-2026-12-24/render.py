@@ -4,8 +4,9 @@ Run by Blender, with no window and nothing installed beside it, from the root of
 
     blender --background --factory-startup --threads 4 --python-exit-code 1 --python render.py -- --out DIR [--only NAME ...] [--at K ...]
 
-`DIR/NAME.png` is everything that stands still, `DIR/NAME_KK.png` the whole with the water at picture KK of the loop, both on one canvas at
-the game's size, and `DIR/things.json` says where on it the middle of the street lies.
+`DIR/NAME.png` is everything that stands still, `DIR/NAME_KK.png` the water alone at picture KK of the loop, both at the game's size. The water
+has a canvas of its own, as large as the hole (`DIR/NAME_hole.png` is the hole with no water in it, which the water is cut out by), and
+`DIR/things.json` says where on either canvas the middle of the street lies.
 """
 
 import argparse
@@ -24,6 +25,29 @@ import bench  # noqa: E402
 import spill  # noqa: E402
 import washout  # noqa: E402
 from pieces import S, Rendered, Scene, save, thing_picture  # noqa: E402
+
+
+def canvas_of(scene):
+    west, east, low, high = bench.bounds(scene)
+    return int(west) - 3, int(low) - 3, (int(east) + 6 - int(west), int(high) + 6 - int(low))
+
+
+def with_water(still, hole, when):
+    """The still scene with the water in it. What the water adds are things of its own, so the still one is not touched."""
+    scene = Scene()
+    scene.parts, scene.lines, scene.now = dict(still.parts), dict(still.lines), still.now
+    spill.water(scene, hole, when)
+    return scene
+
+
+def cut(wet, dry):
+    """Of a picture with the water in it what is not the same without it."""
+    other = np.abs(wet[..., :3] - dry[..., :3]).max(axis=2) > 0.045
+    other |= np.abs(wet[..., 3] - dry[..., 3]) > 0.3
+    beside = sum(np.roll(other, shift, axis=(0, 1)).astype(int) for shift in ((0, 1), (0, -1), (1, 0), (-1, 0)))
+    out = wet.copy()
+    out[~((other & (beside > 0)) | (beside > 2))] = 0.0
+    return out
 
 
 def main():
@@ -48,19 +72,25 @@ def main():
     for name, hole in washout.THINGS.items():
         if options.only and name not in options.only:
             continue
-        dry = Scene()
-        washout.still(dry, hole, options.rows)
-        west, east, low, high = bench.bounds(dry)
-        canvas = (int(west) - 3, int(low) - 3, (int(east) + 6 - int(west), int(high) + 6 - int(low)))
-        for k in [*([] if options.moving else [None]), *(range(spill.PICTURES) if options.at is None else options.at)]:
+        if not options.moving:
             scene = Scene()
             washout.still(scene, hole, options.rows)
-            if k is not None:
-                spill.water(scene, hole, k / spill.PICTURES)
+            canvas = canvas_of(scene)
             small, _fine, at, _north = thing_picture(scene, out / "scratch", options.samples, canvas)
-            save(small, out / (f"{name}.png" if k is None else f"{name}_{k:02d}.png"))
-            print("made", name, k, flush=True)
-        table[name] = {"foot": [int(v) for v in at], "size": list(canvas[2])}
+            save(small, out / f"{name}.png")
+            table[name] = {"foot": [int(v) for v in at], "size": list(canvas[2])}
+        chosen = range(spill.PICTURES) if options.at is None else options.at
+        if chosen:
+            still = Scene()
+            washout.still(still, hole, ())
+            canvas = canvas_of(still)
+            dry, _fine, at, _north = thing_picture(still, out / "scratch", options.samples, canvas)
+            save(dry, out / f"{name}_hole.png")
+            table[f"{name}_hole"] = {"foot": [int(v) for v in at], "size": list(canvas[2])}
+            for k in chosen:
+                wet = thing_picture(with_water(still, hole, k / spill.PICTURES), out / "scratch", options.samples, canvas)[0]
+                save(cut(wet, dry), out / f"{name}_{k:02d}.png")
+                print("made", name, k, flush=True)
         listed.write_text(json.dumps(table, indent=1) + "\n")
 
 
