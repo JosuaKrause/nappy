@@ -15,4 +15,5 @@ another on day 13 or 14, and go through a checkpoint. Nothing about how they wor
 - **The booth** is almost twice as high as the old hut. Coming down to it from above you are partly behind it. Does that bother you?
 - **A policeman leaving his post** jogs, in 8 pictures, as the guardsman does. Does it look right?
 
-Still open and not part of this: the men at their posts stand perfectly still.
+Still open and not part of this: the men at their posts stand perfectly still; the police's barriers in concrete, the army's
+barriers and the boom's stop sign, which is to turn with the arm, are made anew under teal-egret.
