@@ -249,9 +249,11 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/world/road_share.gd", "_drives_into"): BODY,
     ("src/world/separation_pass.gd", "clear_along"): BODY,
     ("src/world/separation_pass.gd", "clear_of_the_keepers"): BODY,
+    ("src/world/separation_pass.gd", "has_a_changed_one_near"): FAR,
     ("src/world/separation_pass.gd", "look"): BODY,
     ("src/world/separation_pass.gd", "overlaps_one_standing"): BODY,
     ("src/world/separation_pass.gd", "room_ahead"): BODY,
+    ("src/world/separation_pass.gd", "steps_before_a_touch"): BODY,
     ("src/world/separation_pass.gd", "touches_one_of"): BODY,
 }
 

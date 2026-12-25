@@ -72,6 +72,10 @@ var _seen := {}
 var _for_walkers: Array[Keeper] = []
 ## This tick's keepers a crowd car gives way to, in the order their moves joined the list.
 var _for_cars: Array[Keeper] = []
+## Those of `_for_cars` that have parked and stood still since the last gathering, in the same order:
+## what a car turns round behind. Every car asks for them on every tick it drives, and most ticks
+## there are none, so they are not looked for among the others each time.
+var _parked: Array[Keeper] = []
 ## The walkers' keepers by the cell of the grid they may be noticed from (`walker_keepers_near()`),
 ## each cell's list in the order the keepers joined: built by `gather()`, so a walker asks the one
 ## cell it stands in and never every keeper there is.
@@ -93,6 +97,7 @@ func _init(moves: ProposedMoves) -> void:
 func gather() -> void:
 	_for_walkers.clear()
 	_for_cars.clear()
+	_parked.clear()
 	_walker_cells.clear()
 	_changed_cells.clear()
 	var still_here := {}
@@ -114,6 +119,8 @@ func gather() -> void:
 			if keeper.ticks_still != NEVER_MOVED or parts.size() > 1:
 				_car_bounds = _grown(_car_bounds, _for_cars.is_empty(), keeper.at)
 				_for_cars.append(keeper)
+				if move.has_parked() and keeper.step == Vector2.ZERO:
+					_parked.append(keeper)
 	_seen = still_here
 
 ## Puts `keeper` on the list of every cell of `cells` its notice square (`NOTICE_REACH` each way from its centre)
@@ -268,13 +275,12 @@ func overlaps_one_standing(move: MoveProposal) -> bool:
 ## at (`CarStrategy._give_way()`, `CarStrategy._distance_to_the_blockage()`).
 func edge_ahead(at: Vector2, forward: Vector2, half_width: float, widest: float, reach: float,
 		lead_ticks: float, parked_only := false) -> float:
-	if _for_cars.is_empty() or not _car_bounds.grow(reach + _WIDEST_REACH).has_point(at):
+	var among: Array[Keeper] = _parked if parked_only else _for_cars
+	if among.is_empty() or not _car_bounds.grow(reach + _WIDEST_REACH).has_point(at):
 		return INF
 	var side := Vector2(-forward.y, forward.x)
 	var nearest := INF
-	for keeper in _for_cars:
-		if parked_only and not (keeper.move.has_parked() and keeper.step == Vector2.ZERO):
-			continue
+	for keeper in among:
 		var offset := keeper.at - at
 		var along := offset.dot(forward)
 		if along <= 0.0 or along - keeper.radius > reach or keeper.has_its_middle_behind(at, forward, half_width):
