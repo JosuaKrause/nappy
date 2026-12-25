@@ -171,14 +171,15 @@ func _test_a_seal_stands_clear_of_the_end_cell_of_a_route(t: TestRunner) -> void
 ## (`_EndCells`) that ends at a park at both ends of each of a city's streets standing apart leaves no site
 ## on an eight-tile street to a body reaching 3.4 tiles (the works fence, the car crash, the
 ## fallen tree, whose sites are its pits), so `plan_day()` gives the street the narrowest picture of the day
-## that has one, on a pedestrian street before the burnt-out car is offered the burst water main, and a street where no
+## that has one, and a street where no
 ## picture of the day has one carries no seal: one whose standing trees stand on every site a narrow picture would clear
-## both end cells from. Each
+## both end cells from, and a pedestrian street before the burnt-out car is offered, whose two pictures, the works fence and the
+## burst water main, are both too long. Each
 ## of the suite's cities is planned on one day of each set of pictures the run offers from day 2
 ## (`_days_of_each_offer()`), twice off the same random stream, which the picture swap draws nothing
 ## from: with a walk that ends nowhere and with this one. No seal covers an end cell; every street that
 ## was handed a fallen tree, which has pits and none that clears both end cells, takes another picture; a
-## street left unsealed is one lined with trees. The street the power station's door faces is left
+## street left unsealed is one lined with trees or a pedestrian one. The street the power station's door faces is left
 ## out: nothing may stand across its middle either, which leaves no pair room between two end cells, and that door has a case
 ## of its own (`_test_no_vehicle_of_a_seal_stands_across_the_power_stations_door()`). The case is real in the first
 ## plan: some street was handed a fallen tree and some seal covered an end cell.
@@ -207,8 +208,8 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 				if _covers(map, before, both.tiles):
 					covered_without += 1
 				if after.is_empty():
-					t.check(lined.has(segment.key()),
-							"%s: a street left unsealed is one whose trees stand on the narrow pictures' sites" % where)
+					t.check(lined.has(segment.key()) or TutorialRoute.is_a_precinct(map, segment),
+							"%s: a street left unsealed is one whose trees stand on the narrow pictures' sites, or a precinct" % where)
 					continue
 				t.check(not _covers(map, after, both.tiles),
 						"%s: told the walk, no body of its seal (%s) covers an end cell" % [where, _ids_of(after)])
@@ -2135,7 +2136,7 @@ func _test_the_burst_main_stands_before_no_door_where_its_street_has_room(t: Tes
 				t.check(not map.fixtures().has_a_pit_under(ground), "%s: and reaches no tree's pit" % name)
 				if segment.horizontal and not _doors_before(doors, street, ground).is_empty():
 					elsewhere += 1
-					t.check(not _has_a_place_before_no_door(map, segment, doors, ground.size.x),
+					t.check(not _has_a_place_before_no_door(map, segment, doors, body, tree),
 							"%s: the main at %s stands before a door for want of another place" % [name, body.placed_at()])
 	t.check(stood > 20 and moved > 0 and gave_way > 0 and elsewhere * 4 < stood,
 			"mains stood, some were moved, some gave way and few stand before a door (%d, %d, %d, %d)"
@@ -2159,16 +2160,23 @@ static func _doors_before(doors: FrontPlaces, street: Rect2, ground: Rect2) -> A
 	return doors.near(Vector2(ground.get_center().x, street.position.y),
 			ground.size.x * 0.5 + Tuning.PLAYER_BODY_RADIUS - 0.5)
 
-## Whether a thing `long` px long has a place on `segment`, clear of both ends, before none of `doors`: asked of a street with
-## no pit and no alley, and answered false for any other, whose places are fewer.
-static func _has_a_place_before_no_door(map: CityMap, segment: StreetNetwork.Segment, doors: FrontPlaces, long: float) -> bool:
+## Whether `body` has another place on `segment`, clear of both ends, of every cell `route` carries and of what stands on the
+## sidewalks (a mailbox, a hydrant), before none of `doors`: asked of a street with no pit and no alley, and answered false for
+## any other, whose places are fewer.
+static func _has_a_place_before_no_door(map: CityMap, segment: StreetNetwork.Segment, doors: FrontPlaces, body: EventPlan,
+		route: RouteSource) -> bool:
 	var street := map.tile_rect_to_world(segment.tile_rect())
+	var long := body.body_ground().box().size.x
 	if map.fixtures().has_a_pit_under(street) or _opens_onto_an_alley(map, segment):
 		return false
 	var at := street.position.x + Tuning.PLAYER_BODY_RADIUS + 8.0
 	while at + long < street.end.x - Tuning.PLAYER_BODY_RADIUS - 8.0:
 		# A place is looked for in steps of 8 px, so a gap has to be that much longer than the thing.
-		if _doors_before(doors, street, Rect2(at - 4.0, street.position.y, long + 8.0, street.size.y)).is_empty():
+		var there := EventPlan.new(body.row(), Vector2(at + long * 0.5, body.placed_at().y))
+		if _doors_before(doors, street, Rect2(at - 4.0, street.position.y, long + 8.0, street.size.y)).is_empty() \
+				and not map.fixtures().has_a_foot_under(BodyStance.of_plan(map, there).pieces()) \
+				and not there.shut_ground().tiles_within(map.grid(), Tuning.PLAYER_BODY_RADIUS).any(
+						func(tile: Vector2i) -> bool: return route.carries_a_route(tile)):
 			return true
 		at += 4.0
 	return false

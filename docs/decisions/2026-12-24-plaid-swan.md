@@ -18,7 +18,7 @@ its water moves", #2792). The second pass beside real footage stays the entry fr
   that nobody walks through a barricade. It was 154 and 132, the torn road and the water one could not see through, with cones past it that she walked
   among; the rule that kept garbage out of those cones (`StreetLoop.reaches_past()`) went with them.
 
-**What it takes on the graphics card**: 2.9 MB for the water of all four streets, by number (11.8 in full colors), and 0.4 MB for the holes and rows in theirs, beside 6.2 and 1.0 for
+**What it takes on the graphics card**: 1.4 MB for the water of all four streets, by number (5.7 in full colors), and 0.5 MB for the holes and rows in theirs, beside 6.2 and 1.0 for
 the pictures it replaces.
 
 **Its pace.** Every drop falls as gravity has it at 25 px to a meter, 0.4 to 0.8 seconds in the air; the evidence's README says how that was measured in the pictures. In the model
@@ -29,16 +29,20 @@ before it each drop flew for 1.2 or 2.4 seconds whatever its height.
 | Length across, up | Burst water mains | Before a house's door | Across an alley's mouth |
 |---|---|---|---|
 | 154, 132: the pictures before | 786 | 125 | 30 |
-| **226, 146: from row to row, built** | **696** | **199** | **49** |
+| **226, 146: from row to row, built** | **695** | **197** | **48** |
 | 206, 146: the rows across moved in to 94 px from the middle | 699 | 199 | 45 |
 
-- **The rows stay 104 px from the middle**, as in the clips the player said yes to: moved in they win three mains and no door.
-- **The same streets are shut**, 6461 in all three, 6099 of them whole. 90 mains gave way to another picture: 16 to a works fence, 4 to a fallen tree, 7 to a crash,
+- **The rows stay 104 px from the middle**, as in the clips the player said yes to: moved in they win three mains and no door. The built line has the rule for trees below; without it, it was 696, 199 and 49.
+- **The same streets are shut**, 6461 in all three, 6099 of them whole. 91 mains gave way to another picture: 16 to a works fence, 5 to a fallen tree, 7 to a crash,
   and the other 63 to burnt-out cars (1888 bodies in place of 1638).
-- **Doors:** on day 1 96 in ten cities stand before one in place of 56, on day 3 67 in place of 34, and from day 5 on as many as before, since the burnt-out cars take those places.
+- **Doors:** on day 1 94 in ten cities stand before one in place of 56, on day 3 67 in place of 34, and from day 5 on as many as before, since the burnt-out cars take those places.
   On the first days nothing else quiet shuts a street, and few streets have 240 px between two doors.
-- **None stands in a tree.** One of the 696 did, on day 1 of the eighth city, where every other picture stood before a door; such a street now takes that other picture
+- **None stands in a tree.** One would have, on day 1 of the eighth city, where every other picture stood before a door; such a street now takes that other picture
   (`SealPlanner.plan_day()`).
+
+- **A pedestrian street with a way into a park at each end has no seal before the burnt-out cars come (day 4)**: the main and the works fence are both too long to
+  stand between the two, and the street stays open, as a street full of trees does. The shorter main fitted. It never happened in the ten cities; `tests/test_seals.gd` makes the case.
+- **`test_observers`' recorded day** has one line changed: on one street a crash, which the day would have drawn next, stands in a main's place (17 mains and 17 crashes in place of 18 and 16).
 
 **Choices the words left open, each open to the player's overturn.**
 

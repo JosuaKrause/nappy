@@ -147,8 +147,8 @@ image on every repaint.
 ## Colors by number
 
 **A long loop of large pictures is held as numbers in place of colors.** The burst water main's water is 192 pictures as large as
-the hole it is in, 48 for each kind of street it may stand on, all of them needed on one day: 11.8 MB on the graphics card in full
-colors and 2.9 MB by number, one byte a pixel in place of four. What stands still of it is one picture each, in its colors.
+the hole it is in, 48 for each kind of street it may stand on, all of them needed on one day: 5.7 MB on the graphics card in full
+colors and 1.4 MB by number, one byte a pixel in place of four. What stands still of it is one picture each, in its colors.
 
 - **The sources** hold at most 255 colors a page, chosen over all the pictures of the page together
   (`docs/evidence/curly-walrus-the-main-washes-out-the-street-2026-12-24/colors.py`). A half-clear edge is a color of its own.
