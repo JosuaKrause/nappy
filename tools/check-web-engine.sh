@@ -12,7 +12,7 @@ usage() {
 usage: tools/check-web-engine.sh --browser FILE --output DIR [--template ZIP] [--help|-h]
 
 Exports the small project tools/web-template/patches/cases with the release Web engine, runs it in
-headless Chrome and fails on a wrong answer: every way a method's name can come to mean another
+headless Chrome and fails on a wrong answer: the known ways a method's name can come to mean another
 function, which is what the engine patch must not get wrong (tools/web-template/README.md).
 Requires Node 22, Chrome/Chromium and the Godot version tools/web-template/pins.env pins.
   --browser FILE  The Chrome or Chromium executable.

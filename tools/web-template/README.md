@@ -53,12 +53,17 @@ at which the engine also sets what is `@onready`, and `free`, which frees the ob
 script is asked. What the engine looks up in other ways is as it was: `_notification`, `_get` and
 `_set`, a static function called on its class, `super`, and a method only the native class has.
 
+A call from a script goes to the kept function straight away, past `Object::callp()`, which is virtual. Some
+classes have a `callp()` of their own and answer before the script on them, or without it: a script, a native
+class as a value, an object of the page (`JavaScriptObject`). So an instance knows from its making whether its
+owner is one of these (`answers_for_owner`), and such an owner is asked as in stock Godot.
+
 **It is for one thread.** The table has no lock, the builder says `threads=no`, and with threads on
 the patched source refuses to compile.
 
 **Who runs it: the release page alone.** The editor, the debug page, `tools/test.sh` and
 `tools/check.sh` run the stock engine, so no suite says anything about the patch. Two things do, both in
-`.github/actions/web-browser-check`: `../check-web-engine.sh`, which asks every way a name can come
+`.github/actions/web-browser-check`: `../check-web-engine.sh`, which asks the known ways a name can come
 to mean another function (`patches/cases/`) and holds the engine to the right answers, and the
 browser check, which plays the game but would notice a wrong function only where the day goes wrong
 by it.
@@ -66,9 +71,12 @@ by it.
 **At a Godot update** the builder refuses the patch, since its name says which version it is for.
 Read whether the new version keeps the lookup itself; then the patch goes. If not, read every place that
 writes a script's `member_functions`, `base` or `valid` or frees a `GDScriptFunction`
-(`rg 'member_functions|base = |valid = ' modules/gdscript`), and everything
+(`rg 'member_functions|base = |base\.unref|valid = ' modules/gdscript`; the two in `GDScript::_update_exports()` are the
+editor's alone and forget nothing), every class with a `callp()` of its own
+(`rg 'callp\(const StringName' --glob '*.{h,cpp}'` over the whole source, since the page's is in `platform/web/`), and everything
 `Object::callp()` and `GDScriptInstance::callp()` do beside the search, against the patch. Make it
-anew under the new version's name, write its name and SHA-256 into `pins.env`, build, and run
+anew under the new version's name, bring `patches/callp-overrides.txt` up to date (the build refuses a source whose classes
+with a `callp()` are not those in it), write its name and SHA-256 into `pins.env`, build, and run
 `../check-web-engine.sh` twice, the second time with `--template` and Godot's own
 `web_nothreads_release.zip`: the two `console.log` files are the same.
 

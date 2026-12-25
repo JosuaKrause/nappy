@@ -1,11 +1,16 @@
 extends Node
-## Every way a method's name can come to mean another function than the last time it was called, or be called by somebody
+## The known ways a method's name can come to mean another function than the last time it was called, or be called by somebody
 ## other than a script. Each line it prints is one answer beside the right one, so an engine that keeps what a name means
 ## (../godot-*-kept-method-lookup.patch) is held to the answers of one that does not. tools/check-web-engine.sh runs it.
 ##
 ## A call stands in a loop wherever it can: the first pass has the engine look the name up, a later one uses what it kept.
 
 signal went_on
+
+## How many answers a run owes: a case that ends early would drop out unseen, since a release says nothing of a script's error.
+const OWED := 25
+const OWED_BY_A_RELEASE := 4
+const OWED_BY_A_PAGE := 1
 
 var _wrong := 0
 var _asked := 0
@@ -198,6 +203,23 @@ class OnTop:
 		ticks += 100
 
 
+class AnswersToo:
+	extends GDScript
+
+	func who() -> String:
+		return "the script on it"
+
+
+class OnAnything:
+	extends RefCounted
+
+	func who() -> String:
+		return "the script on it"
+
+	func parse(_text: String) -> String:
+		return "the script on it"
+
+
 func _ready() -> void:
 	_whose_method()
 	_static_methods()
@@ -205,12 +227,17 @@ func _ready() -> void:
 	_not_there()
 	_another_script()
 	_asked_by_the_engine()
+	_a_class_that_answers_itself()
 	_gone_in_its_own_call()
 	_a_script_compiled_again()
 	_scripts_in_the_same_memory()
 	_more_than_the_table_holds()
 	await _after_an_await()
 	await _in_the_tree()
+	var owed := OWED + (OWED_BY_A_RELEASE if OS.has_feature("template_release") else 0) + (OWED_BY_A_PAGE if OS.has_feature("web") else 0)
+	if _asked != owed:
+		_wrong += 1
+		print("[cases] WRONG number of answers: %d, not %d" % [_asked, owed])
 	print("[cases] %d asked, %d wrong" % [_asked, _wrong])
 	print("[cases] done")
 	if not OS.has_feature("web"):
@@ -342,6 +369,45 @@ func _asked_by_the_engine() -> void:
 	_is("an iterator and _to_string", said, [0, 1, "counts to 2", 0, 1, 2, "counts to 3"])
 
 
+## Godot's own classes that have a callp() of their own: they answer before the script on them does, or without it.
+func _a_class_that_answers_itself() -> void:
+	var said: Array = []
+	var of_a_script: Variant = AnswersToo.new()
+	of_a_script.source_code = "extends RefCounted\nstatic func who(): return 'its own static'"
+	of_a_script.reload()
+	var empty: Variant = AnswersToo.new()
+	for _pass in 2:
+		said.append(empty.who())
+		said.append(of_a_script.who())
+	_is("a script with a script on it", said,
+			["the script on it", "its own static", "the script on it", "its own static"])
+	said = []
+	var plain: Variant = OnAnything.new()
+	of_a_script = _made("extends RefCounted\nstatic func who(): return 'its own static'")
+	of_a_script.set_script(OnAnything)
+	for _pass in 2:
+		said.append(plain.who())
+		said.append(of_a_script.who())
+	_is("a script put on a script", said, ["the script on it", "its own static", "the script on it", "its own static"])
+	if OS.has_feature("template_release"):
+		said = []
+		var native: Variant = RefCounted
+		native.script = OnAnything
+		for _pass in 2:
+			said.append(plain.who())
+			said.append(native.who())
+		_is("a script put on a native class", said, ["the script on it", null, "the script on it", null])
+		native.script = null
+	if OS.has_feature("web"):
+		said = []
+		var page: Variant = Engine.get_singleton(&"JavaScriptBridge").call(&"get_interface", "JSON")
+		page.script = OnAnything
+		for _pass in 2:
+			said.append(plain.parse("7"))
+			said.append(page.parse("7"))
+		_is("a script put on an object of the page", said, ["the script on it", 7, "the script on it", 7])
+
+
 func _gone_in_its_own_call() -> void:
 	var said: Array[String] = []
 	for _pass in 3:
@@ -418,7 +484,7 @@ func _a_script_compiled_again() -> void:
 		odd.free()
 		_is("free() frees it all the same", is_instance_id_valid(id), false)
 	else:
-		_is("a script may not write free()", true, true)
+		_is("the script with a free() of its own", "does not compile, so nothing was asked", "asked twice")
 
 
 func _scripts_in_the_same_memory() -> void:

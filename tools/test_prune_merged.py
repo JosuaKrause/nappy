@@ -471,6 +471,7 @@ class BuildScratchTests(unittest.TestCase):
             source.mkdir()
             if name == "godot":
                 (source / "engine.cpp").write_text("one\ntwo\nthree\n")
+                (source / "object.h").write_text("\tvirtual Variant callp(const StringName &p_method);\n")
             if name == "emsdk":
                 installer = source / "emsdk"
                 installer.write_text("#!/bin/sh\nexit 0\n")
@@ -508,6 +509,7 @@ class BuildScratchTests(unittest.TestCase):
         """Names an engine patch in pins.env that takes `removed` for the source's second line."""
         config = self.repo / "tools/web-template"
         (config / "patches").mkdir()
+        (config / "patches" / "callp-overrides.txt").write_text("# known\n1 object.h\n")
         patch = config / "patches" / name
         patch.write_text(f"--- a/engine.cpp\n+++ b/engine.cpp\n@@ -1,3 +1,3 @@\n one\n-{removed}\n+patched\n three\n")
         pin = pin or hashlib.sha256(patch.read_bytes()).hexdigest()
@@ -558,6 +560,14 @@ class BuildScratchTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("not the one pins.env names", result.stderr)
         self.assertFalse((self.repo / "build").exists())
+
+    def test_a_class_with_a_callp_the_patch_does_not_know_builds_nothing(self) -> None:
+        self.name_a_patch("two")
+        (self.repo / "tools/web-template/patches/callp-overrides.txt").write_text("# known\n1 another.h\n")
+        result = self.build()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("a callp() of their own are not those", result.stderr)
+        self.assertFalse((self.repo / "build/web-template/template.zip").exists())
 
     def test_an_engine_patch_for_another_godot_is_refused(self) -> None:
         self.name_a_patch("two", name="godot-0.9-fixture.patch")
