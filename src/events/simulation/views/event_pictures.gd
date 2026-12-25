@@ -23,7 +23,7 @@ const MOUSE_B := "events/mouse_b"
 ## The man who walks his dog, his arm out to the leash.
 const DOG_WALKER := "illustrated/dog-walker/walk_south-east_8"
 ## The man who shouts, one arm up and his mouth open.
-const YELLER := "illustrated/shouter/walk_south-east_10"
+const YELLER := "illustrated/shouter/rant_south-east_5"
 const NEIGHBOR := "events/neighbor_front"
 const BUSKER := "events/busker"
 const POSTER_CREW := "events/poster_crew"
@@ -254,7 +254,7 @@ const MODELLED_FIGURE_STANDS_AS := Vector2(34.0, 44.0)
 ## The same of a guard who comes after her, who is taken to be as wide as his outstretched arm.
 const CHASING_GUARD_STANDS_AS := Vector2(36.0, 44.0)
 
-## The size the man who shouts is taken to be, and the man with the leaf blower, whose leaves are not counted.
+## The size the man who shouts is taken to be, and the man with the leaf blower.
 const SHOUTER_STANDS_AS := Vector2(26.0, 44.0)
 const LEAF_BLOWER_STANDS_AS := Vector2(34.0, 42.0)
 
@@ -276,7 +276,7 @@ static func arrives_as(look: EventDef.Look) -> Vector2:
 	return CHARGING_DOG_ARRIVES_AS if look == EventDef.Look.CHARGING_DOG else Vector2.ZERO
 
 ## **What `look` draws all round its feet**, whichever way it faces, that is in no picture standing on them: the man
-## with the leaf blower, his leaves and what flies (`LeafBlowerLook.box()`), the dog ahead of the man who walks it
+## with the leaf blower and his machine (`LeafBlowerLook.box()`), the dog ahead of the man who walks it
 ## (`DogWalkerLook.box()`), and the leash a loose dog drags, `trails` px long (`LooseDogLook.box()`). Empty for every other look.
 static func drawn_round_its_feet(look: EventDef.Look, trails := 0.0) -> Rect2:
 	match look:

@@ -119,7 +119,6 @@ def _out(name: str) -> tuple[str, str]:
     return ("--out", "{work}/" + name)
 
 
-SHOUTER_AND_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
 GARBAGE = "curly-walrus-garbage-sacks-and-litter-2026-12-24"
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
 PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
@@ -722,28 +721,25 @@ FAMILIES: tuple[Family, ...] = (
     ),
     _figure("guard", "the guard, and his long shadows", "quiet-puffin-guard-in-game-2026-12-15"),
     _figure("robber", "the robber, and his long shadows", "quiet-puffin-robber-in-game-2026-12-15"),
-    # One script and one step make both men.
     Family(
         "shouter",
-        "the man who walks up and down shouting, and his long shadows",
-        (Blender(_record(SHOUTER_AND_BLOWER, "render.py"), _out("shouter-and-blower")),),
+        "the old man who walks up and down ranting, and his long shadows",
+        (Blender(_record("curly-walrus-the-old-man-who-rants-2026-12-24", "render.py"), _out("shouter")),),
         (
-            Take("shouter-and-blower/shouter/*.png", "shouter"),
-            Take("shouter-and-blower/long-shadows/shouter_*.png", "long-shadows"),
+            Take("shouter/shouter/*.png", "shouter"),
+            Take("shouter/long-shadows/shouter_*.png", "long-shadows"),
         ),
         ("shouter/*.png", "long-shadows/shouter_*.png"),
     ),
     Family(
         "leaf-blower",
-        "the man with the leaf blower, his leaves, what flies over them, and their long shadows",
-        (Blender(_record(SHOUTER_AND_BLOWER, "render.py"), _out("shouter-and-blower")),),
+        "the man with the leaf blower, and his long shadows",
+        (Blender(_record("curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24", "render.py"), (*_out("leaf-blower"), "--only", "sweeper")),),
         (
-            Take("shouter-and-blower/sweeper/*.png", "sweeper"),
-            Take("shouter-and-blower/leaves/*.png", "leaves"),
-            Take("shouter-and-blower/long-shadows/sweeper_*.png", "long-shadows"),
-            Take("shouter-and-blower/long-shadows/leaves_*.png", "long-shadows"),
+            Take("leaf-blower/sweeper/*.png", "sweeper"),
+            Take("leaf-blower/long-shadows/sweeper_*.png", "long-shadows"),
         ),
-        ("sweeper/*.png", "leaves/*.png", "long-shadows/sweeper_*.png", "long-shadows/leaves_*.png"),
+        ("sweeper/*.png", "long-shadows/sweeper_*.png"),
     ),
     # One script makes all four.
     _dog("dog-walker", "the man who walks his dog, and the long shadows"),

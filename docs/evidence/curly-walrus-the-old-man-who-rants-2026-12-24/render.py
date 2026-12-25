@@ -6,8 +6,9 @@ Run by Blender, with no window and nothing installed beside it:
 
 It writes, on one canvas each:
 
-- `shouter/walk_<way>_<0 to 95>.png`, five ways, the three western ones being the eastern ones mirrored: 0 to 31 he mutters, 32 to 95 he rants;
-- `long-shadows/shouter_walk_<way>_<0 to 47>.png`, the shadow of every second picture, all eight ways.
+- `shouter/walk_<way>_<0 to 31>.png`, he mutters, and `shouter/rant_<way>_<0 to 63>.png`, he rants, five ways, the three western ones being the
+  eastern ones mirrored;
+- `long-shadows/shouter_walk_<way>_<0 to 15>.png` and `long-shadows/shouter_rant_<way>_<0 to 31>.png`, the shadow of every second picture, all eight ways.
 
 `shouter.json` beside the folders has both canvases and the pixel on them that is the ground he stands on. With `--look` it renders only those
 pictures, five ways of each, and no shadow: a quick look at the model, on another canvas.
@@ -45,6 +46,14 @@ def look(scene, out, frames):
         print("LOOK", way, flush=True)
 
 
+def told_apart(folder, start, muttering):
+    """The pictures after the first `muttering` of each way are those of the rant, numbered from 0 again."""
+    for picture in sorted(folder.glob(f"{start}walk_*.png")):
+        way, n = picture.stem.removeprefix(f"{start}walk_").rsplit("_", 1)
+        if int(n) >= muttering:
+            picture.replace(folder / f"{start}rant_{way}_{int(n) - muttering}.png")
+
+
 def main():
     parser = argparse.ArgumentParser(prog="render.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="the folder everything goes to")
@@ -60,6 +69,8 @@ def main():
         look(scene, out, options.look)
     else:
         both.figure(scene, out, "shouter", old_man, "walk", both.EASTERN, old_man.ROUND_PICTURES, 2, tuple(body.WAYS))
+        told_apart(out / "shouter", "", old_man.MUTTERS)
+        told_apart(out / "long-shadows", "shouter_", old_man.MUTTERS // 2)
 
 
 if __name__ == "__main__":
