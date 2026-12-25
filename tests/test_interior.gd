@@ -967,8 +967,9 @@ func _test_a_door_release_latch_keeps_a_door_from_retaking_her(t: TestRunner) ->
 	scene.free()
 
 ## **The door in the middle of the masked man's stairs puts her down on its landing**, off its tile
-## (`InteriorMapPlan.comes_out_at()`), so a step up onto that tile takes her back in, after her or not, while
-## standing where she was put down or going on down the landing starts nothing.
+## (`InteriorMapPlan.comes_out_at()`), and its area reaches as much further, so the "just spawned" flag holds as
+## at every door: with nobody after her a step back up onto the tile starts nothing, and only once she has left
+## the area does the door take her again. With somebody after her it takes her back on that step.
 func _test_the_door_onto_his_stairs_puts_her_on_the_landing(t: TestRunner) -> void:
 	var scene := InteriorScene.new()
 	t.add_child(scene)
@@ -982,8 +983,18 @@ func _test_the_door_onto_his_stairs_puts_her_on_the_landing(t: TestRunner) -> vo
 	scene.arrived_through_a_door.connect(func(at: Vector2, _look: Vector2, _black: float) -> void:
 		player.global_position = at
 		arrived["at"] = at)
-	for case: Array in [[0.0, false, "standing where she was put down"], [InteriorScene.TILE, false, "a step down the landing"],
-			[-InteriorScene.TILE * 1.5, true, "a step back up onto the door's tile"]]:
+	var chased := {"now": false}
+	scene.let_her_turn_back_while(func() -> bool: return chased["now"])
+	# Each case is where she goes from where the door put her down, one place a look of the building.
+	var up := Vector2(0.0, -InteriorScene.TILE * 1.5)
+	var away := Vector2(0.0, InteriorScene.TILE * 4.0)
+	for case: Array in [
+			[false, [Vector2.ZERO] as Array[Vector2], false, "standing where she was put down"],
+			[false, [Vector2(0.0, InteriorScene.TILE)] as Array[Vector2], false, "a step down the landing"],
+			[false, [up] as Array[Vector2], false, "a step back up onto the door's tile with nobody after her"],
+			[false, [away, up] as Array[Vector2], true, "back up onto it after leaving the door's area"],
+			[true, [up] as Array[Vector2], true, "a step back up onto it with somebody after her"]]:
+		chased["now"] = false
 		arrived["at"] = Vector2.INF
 		player.global_position = map.tile_to_world(way_in.tile + Vector2i(-2, 0))
 		scene.process_player(player, 0.0)
@@ -996,11 +1007,14 @@ func _test_the_door_onto_his_stairs_puts_her_on_the_landing(t: TestRunner) -> vo
 				and at.x == doorway.x and at.y > doorway.y, "she is put down on the landing below the doorway")
 		await _let_the_fade_run(t)
 		arrived["at"] = Vector2.INF
-		player.global_position = at + Vector2(0.0, case[0])
-		scene.process_player(player, 0.0)
+		chased["now"] = case[0]
+		for offset: Vector2 in case[1]:
+			player.global_position = at + offset
+			scene.process_player(player, 0.0)
 		await _let_the_fade_run(t)
-		t.check((arrived["at"] == map.tile_to_world(way_in.tile)) == case[1], "%s: %s" % [case[2],
-				"back in the hallway" if case[1] else "still on the stairs"])
+		t.check((arrived["at"] == map.tile_to_world(way_in.tile)) == case[2], "%s: %s" % [case[3],
+				"back in the hallway" if case[2] else "still on the stairs"])
+		await _let_the_fade_run(t)
 	player.free()
 	scene.free()
 

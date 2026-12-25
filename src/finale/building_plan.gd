@@ -39,7 +39,7 @@ const FINALE_STEAM_PERIODS: Array[float] = [4.0, 4.5, 5.5]
 
 ## **How far into their clocks the vents and the explosions outside are as the section begins**, in
 ## seconds, so that what they are at when she reaches the basement is close to what the corridor's cost was
-## found fair at: somebody who never stops is there 15.3s in and walks on once its picture is, 5.65s sooner than
+## found fair at: somebody who never stops is there 15.2s in and walks on once its picture is, 5.75s sooner than
 ## by a way with a third hallway. She
 ## reaches it with an empty meter whatever the masked man's stairs cost her, since the lobby takes that off
 ## (`InteriorScene.EXCITEMENT_DECAY_LOBBY_MULTIPLIER`). A way down that takes longer or shorter moves this
@@ -55,9 +55,10 @@ const FINALE_CLOCKS_AHEAD := 5.4
 const BURNING_SIDE := "left"
 ## The shaft the masked man runs, the one the fire did not take.
 const PURSUED_SIDE := "right"
-## How far down his line the masked man starts, in px. As far as the second he owes her allows with a little to spare
-## (`EventDef.warning_time()`): 50 leaves nothing.
-const PURSUER_STARTS_DOWN := 45.0
+## How far down his line the masked man starts, in px. Further down he is nearer the lobby's door, which catches more
+## of those who walk and leaves a runner less room: here a runner on every stick toward that door still passes 15px
+## clear of his catch, and his warning is a little over the second he owes her (`EventDef.warning_time()`).
+const PURSUER_STARTS_DOWN := 50.0
 
 ## The building's plans, from `map` and `rng`, in the order they come into the world.
 static func plan(rows: EventCatalogue, map: InteriorMapPlan,

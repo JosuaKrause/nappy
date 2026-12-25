@@ -163,7 +163,7 @@ const MASKED_PURSUER_BADGE_ALONE := 0.22
 ## How far from where the masked man starts, on the first steps of the top flight, she is put down on the
 ## landing in the middle of his stairs, in px: the straight line, measured on the building (`tests/test_building_plan.gd`
 ## compares the two). What his warning is counted from (`EventDef.warning_time()`).
-const MASKED_PURSUER_STARTS_WITHIN := 263.7
+const MASKED_PURSUER_STARTS_WITHIN := 264.5
 ## `mast.svg` is thinner than a person: a pole, not a body to edge past. Solid enough that she
 ## cannot walk through it; the field, not the pole, is what a route goes round.
 const MAST_BODY := 6.0
@@ -3458,8 +3458,9 @@ func _masked_pursuer() -> EventDef:
 	# (`tests/probes/escape_stairwell_guard_trigger.gd`, stepped as the game steps, a 30Hz physics tick
 	# that moves her, then steps him and checks the catch), and `tests/test_interior_masked_man.gd` holds
 	# the ends of it: a runner who stands for up to 0.6s once the door's picture is there gets through
-	# whatever way down she holds, a walker is caught or gets away by a few pixels at the most, and
-	# standing where the door put her down is caught.
+	# on every stick from straight left to 80 degrees below it, 15px or more clear of his catch until the lobby's
+	# door takes her; a walker who sets off 0.2s after the picture is caught, one who held the stick through the
+	# door's black may get out by a few pixels, and standing where the door put her down is caught.
 	row.set_off_within(MASKED_PURSUER_STARTS_WITHIN)
 	row.lethal(LethalSpec.within(MASKED_PURSUER_CATCH))
 	# **Thought**: it chases her and has its own warning (inbox #2066 in velvet-kestrel).

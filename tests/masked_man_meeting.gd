@@ -17,8 +17,8 @@ class Way:
 	extends RefCounted
 	## What to call it.
 	var label := ""
-	## The row of the landing she turns at, local to the grammar: she walks straight down to it. The
-	## landing's first (`FIRST_ROW`), where the door puts her down, turns her as she sets off.
+	## The row of the landing she turns at, local to the grammar: she walks straight down to it. With the
+	## landing's first (`FIRST_ROW`) she holds her stick from where the door puts her down, with no walk before it.
 	var row := 0
 	## The stick she holds from there.
 	var stick := Vector2.ZERO
@@ -150,24 +150,31 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 		return false
 	await PhysicsTicks.pass_ticks(t, MAX_TICKS, through_the_door)
 	put_down["part"] = ""
-	var state := {"turned": false, "stood": player.global_position, "still": 0.0}
+	# A line that starts where the door puts her holds its stick from the first tick. Back off the wrong flight
+	# she goes down to that row first: from higher on the landing a press down and to the left climbs it again.
+	var turns_at := maxi(way.row, FIRST_ROW + 1) if way.wrong_for > 0.0 else way.row
+	var state := {"turned": turns_at <= FIRST_ROW, "stood": player.global_position, "still": 0.0}
 	# Seconds since the door's picture was there, below zero while it is not.
 	var steer_her := func(at: float) -> void:
 		var here := player.global_position
 		var tile := map.world_to_tile(here)
 		var local := tile - origin
-		if not state["turned"] and local.y >= way.row and here.y >= map.tile_to_world(tile).y:
+		if not state["turned"] and local.y >= turns_at and here.y >= map.tile_to_world(tile).y:
 			state["turned"] = true
 		var stick := Vector2.DOWN
 		var set_off := at - way.stands
-		if set_off < 0.0 and way.stands > 0.0:
+		# With no stand before it, what she does first is held through the door's black, stick and run key, so
+		# she does it from the first tick she can move.
+		var from_the_black := way.stands <= 0.0
+		if set_off < 0.0 and not from_the_black:
 			stick = Vector2.ZERO
-		elif set_off < way.wrong_for:
+		elif way.wrong_for > 0.0 and set_off < way.wrong_for:
 			stick = _UP_LEFT
-		elif set_off >= way.back_after:
+		elif set_off >= way.back_after or way.back_after <= 0.0:
 			# Back up the landing to the door, or off a flight onto it first.
 			stick = Vector2.RIGHT if map.slope_dir_at(here) != 0 or local.x < 8 else Vector2.UP
-		elif way.wrong_for > 0.0 and local.y < FIRST_ROW + 1 and local.x < 8:
+		elif way.wrong_for > 0.0 and local.x < 8 and local.y <= FIRST_ROW + 1 and map.slope_dir_at(here) != 0:
+			# On the flight she climbed by mistake, whose foot is above the flight down: back to the landing.
 			stick = Vector2.RIGHT
 		elif local.x <= 1:
 			stick = Vector2.UP
@@ -176,7 +183,8 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 		elif state["turned"]:
 			stick = way.stick
 		state["held"] = at > step and stick != Vector2.ZERO and local.x > 1 and at < way.stands + way.back_after
-		hold(stick, set_off >= way.wrong_for + way.walks)
+		var walks_first := way.wrong_for + way.walks
+		hold(stick, set_off >= walks_first or (from_the_black and walks_first <= 0.0))
 	# After each tick her step and the building's manager, which steps him and checks the catch, have run,
 	# in the tree's order.
 	var after_the_tick := func(ticks: int) -> bool:

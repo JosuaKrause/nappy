@@ -16,8 +16,9 @@ extends RefCounted
 ## A line is `STAIRS <line> | <how> D | <outcome> at <t>s | closest <d>px | ...`. `lines` takes each line
 ## down from the landing: `walk` walks all the way, `run after D` stands for D seconds and then runs, `walk then run D` walks for D seconds first, `wrong flight W then run D`
 ## stands the same D seconds, walks W seconds up the flight he comes down and then turns and runs.
-## `sticks` holds a stick at each angle from straight left to straight down from where the door puts her down,
-## walking, and running after each of `STANDS`. `back` turns back to the door after standing or walking out for D seconds, and `stand` never leaves the place. The catch is
+## `sticks` holds a stick at each angle from straight left to straight down, from the first tick where the door
+## puts her down: walking after each of `WALK_STANDS` (0 is the stick held through the door's black), and
+## running after each of `STANDS`. `back` turns back to the door after standing or walking out for D seconds, and `stand` never leaves the place. The catch is
 ## `EventCatalogue.MASKED_PURSUER_CATCH`.
 
 const InteriorRig := preload("res://tests/interior_rig.gd")
@@ -26,6 +27,8 @@ const MaskedManMeeting := preload("res://tests/masked_man_meeting.gd")
 const WRONG_FOR: Array[float] = [0.2, 0.35, 0.5]
 ## How long she stands where the door puts her down before she runs, in `sticks`, in seconds.
 const STANDS: Array[float] = [0.0, 0.3, 0.6]
+## How long she stands there before she walks, in `sticks`, in seconds.
+const WALK_STANDS: Array[float] = [0.0, 0.1, 0.2]
 
 var _meeting := MaskedManMeeting.new(InteriorRig.new())
 
@@ -58,7 +61,8 @@ func _lines(t: TestRunner) -> void:
 func _sticks(t: TestRunner) -> void:
 	for degrees in range(0, 91, 5):
 		var way := MaskedManMeeting.held_at(degrees)
-		await _case(t, way.after(0.0, INF), "walk", 0.0)
+		for stands in WALK_STANDS:
+			await _case(t, way.after(stands, INF), "walk", stands)
 		for stands in STANDS:
 			await _case(t, way.after(stands, 0.0), "run after", stands)
 

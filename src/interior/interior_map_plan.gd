@@ -762,10 +762,6 @@ func _door_at(tile: Vector2i) -> Door:
 func comes_out_at(out_of: Door) -> Vector2:
 	return tile_to_world(out_of.tile) + Vector2(0.0, out_of.lower_by)
 
-## Whether whoever comes out of `out_of` stands off its tile, so that a step onto it is a step back in.
-func comes_out_off_its_tile(out_of: Door) -> bool:
-	return world_to_tile(comes_out_at(out_of)) != out_of.tile
-
 ## Whether `tile` is a transition trigger, and what it leads to: `{"kind": "door", "door": Door}`,
 ## `{"kind": "exit"}`, or empty. The exact question the scene asks every frame she walks
 ## (`InteriorScene.process_player()`), answerable without waiting on the fade it owns.

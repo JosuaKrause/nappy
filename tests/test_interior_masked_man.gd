@@ -222,24 +222,26 @@ func _test_no_stick_held_down_the_landing_stands_her_still(t: TestRunner) -> voi
 ## `EventManager._physics_process()` tells him where she is, steps him, and checks the catch, and the
 ## building's own door carries her off (`InteriorScene.process_player()`).
 ##
-## **The stick is swept from where the door puts her down** (`InteriorMapPlan.comes_out_at()`), from straight left
-## down to `_STEEPEST` in steps of `_SWEEP_STEP`, since the lobby's door lies down and to the left of there and
-## whoever points at it presses one of these. Nothing moves her before the door's picture is there
-## (`Stroller.come_out_of_a_door()`). **A runner who stands for up to 0.6s first gets through on every one, and he
-## comes no nearer than `_CLEAR_OF_HIM` past his catch** until the lobby's door takes her. **A walker
-## is caught, or is out of the door by a hair** (`_A_HAIR`): by then he may catch her on its threshold too, as
-## its fade begins. Steeper than `_STEEPEST` the stick is all but straight down, into the landing's floor.
+## **The stick is swept from where the door puts her down** (`InteriorMapPlan.comes_out_at()`), held from the
+## first tick with no walk before it, from straight left down to `_STEEPEST` in steps of `_SWEEP_STEP`, since the
+## lobby's door lies down and to the left of there and whoever points at it presses one of these. Nothing moves
+## her before the door's picture is there (`Stroller.come_out_of_a_door()`). **A runner who stands for up to
+## 0.6s first gets through on every one, and he comes no nearer than `_CLEAR_OF_HIM` past his catch** until the
+## lobby's door takes her; in that door's fade he may come nearer. **A walker who sets off `WALKER_LATE`
+## after the picture is caught.** One who held the stick through the door's black is caught, or gets out by no
+## more than `_A_HAIR`. Steeper than `_STEEPEST` the stick is all but straight down, into the landing's floor.
 ##
 ## **And by the lines that go down the landing first** (`MaskedManMeeting.lines()`): a walker is caught on those
 ## that turn in its lower half, and whoever walks for a second and a half and then runs is through on all.
 ## How much longer she may wait differs by line and is measured, not pinned
 ## (`tests/probes/escape_stairwell_guard_trigger.gd`, in steps of 5 degrees).
 const _CLEAR_OF_HIM := 15.0
-const _A_HAIR := 3.0
+const _A_HAIR := 7.0
 const _SWEEP_STEP := 10
 func _test_she_has_to_run_to_the_lobbys_door(t: TestRunner) -> void:
 	const STANDS: Array[float] = [0.0, 0.3, 0.6]
 	const WALKS_FIRST := 1.5
+	const WALKER_LATE := 0.2
 	var catch := EventCatalogue.MASKED_PURSUER_CATCH
 	for degrees in range(0, _STEEPEST + 1, _SWEEP_STEP):
 		var way := MaskedManMeeting.held_at(degrees)
@@ -250,8 +252,11 @@ func _test_she_has_to_run_to_the_lobbys_door(t: TestRunner) -> void:
 					% [way.label, stands, ran["outcome"], ran["on_the_stairs"]])
 		var walked := await _meeting.meet(t, way.after(0.0, INF))
 		t.check(walked["outcome"] == "caught" or walked["closest"] < catch + _A_HAIR,
-				"%s at a walk: caught, or through by a hair (%s, %.1fpx from him at the closest)"
+				"%s at a walk, held through the black: caught, or out by a hair (%s, %.1fpx from him at the closest)"
 				% [way.label, walked["outcome"], walked["closest"]])
+		var late := await _meeting.meet(t, way.after(WALKER_LATE, INF))
+		t.check(late["outcome"] == "caught", "%s at a walk, setting off %.1fs after the picture: caught (%s, %.1fpx)"
+				% [way.label, WALKER_LATE, late["outcome"], late["closest"]])
 	for way in MaskedManMeeting.lines():
 		if way.row > MaskedManMeeting.FIRST_ROW + 1:
 			var walked := await _meeting.meet(t, way.after(0.0, INF))
@@ -269,16 +274,16 @@ func _test_standing_where_the_door_puts_her_is_caught(t: TestRunner) -> void:
 			% [stood["outcome"], stood["closest"]])
 
 ## **Turned back to the door she came out of, she is let in** (`InteriorScene.let_her_turn_back_while()`):
-## turning as the door's picture is there, or a tenth of a second after it at a run, she is back in the hallway, and he comes no
-## nearer than `_CLEAR_OF_HIM` past his catch until the door takes her.
+## turning as the door's picture is there, walking or running, she is back in the hallway, and he comes no
+## nearer than `_CLEAR_OF_HIM` past his catch until the door takes her. Later is on the edge of his catch or past it,
+## and is measured rather than pinned.
 func _test_turning_back_to_the_door_lets_her_in(t: TestRunner) -> void:
 	var near := EventCatalogue.MASKED_PURSUER_CATCH + _CLEAR_OF_HIM
-	for case: Array in [[0.0, INF], [0.1, 0.0]]:
-		var way := MaskedManMeeting.lines()[0].after(case[0], case[1]).and_back_after(0.0)
-		var back := await _meeting.meet(t, way)
+	for walks: float in [INF, 0.0]:
+		var back := await _meeting.meet(t, MaskedManMeeting.lines()[0].after(0.0, walks).and_back_after(0.0))
 		t.check(back["outcome"] == "back" and back["on_the_stairs"] > near,
-				"turning round after %.1fs at a %s: back in the hallway (%s, %.0fpx at the closest)"
-				% [case[0], "walk" if case[1] == INF else "run", back["outcome"], back["on_the_stairs"]])
+				"turning round as the picture is there, at a %s: back in the hallway (%s, %.0fpx at the closest)"
+				% ["walk" if walks == INF else "run", back["outcome"], back["on_the_stairs"]])
 
 ## **The screen-edge badge points at the masked man from the tick he starts running until she sees him**
 ## *(inbox #788 in minty-lemur, the player, told that his only heads-up is the badge once he runs: "Let's

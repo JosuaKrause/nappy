@@ -195,10 +195,11 @@ const _STAIRWELL_HALLWAYS: Array[String] = ["hallway_second", "hallway_first"]
 ## **The door in the middle of the right stairs puts her down on the landing, not in the doorway**: this far
 ## below its middle, in px. The doorway is beside the foot of the flight the masked man comes down
 ## (`BuildingPlan`), and the lobby's door lies down and to the left of it, so a stick pointed at that door
-## from there walks her up into him. From here it takes her to the flight down. The left stairs' door has
+## from there walks her up into him. From here every stick from straight left to 80 degrees below it takes her
+## to the flight down; a few px higher the level one still slides her up the wedge between the flights. The left stairs' door has
 ## no flight anybody comes down, and the fire is on its landing, so it puts her down in the doorway as
 ## every other door does.
-const _COMES_OUT_LOWER := {"stairwell_right:landing_first": 50.0}
+const _COMES_OUT_LOWER := {"stairwell_right:landing_first": 58.0}
 
 static func _build_stairwell(f: InteriorMapPlan, side: String, origin: Vector2i) -> void:
 	var part_id := "stairwell_%s" % side
