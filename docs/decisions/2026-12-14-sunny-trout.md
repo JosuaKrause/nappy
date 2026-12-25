@@ -65,6 +65,17 @@ entry's other half, stood in the game before this. The evidence is
 
 **The noise, the warning and which streets have a crash are as they were.** Over 30 cities and days 1 to 14 every seal stands where it does on main (420 days, 5024 crashes), and none of a crash's cars or people is on the foot of a lamp or a tree (`tests/probes/sunny_trout_crash_places.gd`). `docs/COSTS.md` does not move.
 
+**A day has the same events as on main, each in the same place**: over 30 cities and days 1 to 14 (420 days, 176,867 events of 47 kinds) not one
+is lost, added or moved (`tests/probes/sunny_trout_what_a_day_has.gd`). What moves is when four of them are drawn, and the recorded log of
+`test_observers`, which counts what stands as day 2 of city 4243 begins, says so in one line: 5 street musicians where it had 6, 7 men who shout
+where it had 8, 16 men with a leaf blower where it had 18. They are a street musician on the square at tile (166, 50), a man who shouts on the corner
+of the streets 11 and 7 at (192, 130), and two men with leaf blowers on the corners of the streets 10 and 8 and 10 and 9, at (175, 149) and (175, 167): 1170
+to 2550 px from the nearest crash, so none of them was refused its ground. As a day begins, the streets along her own are filled as far as the neighbor who
+leaves for work could walk straight on (`Happenings._send_the_neighbor_to_work()`). On main he could as far as tile 164; here the one with
+a hand to the mouth stands in his line at the crash at tile 131. What lies beyond is filled as she comes near, long before she sees it, and comes out the same: with her
+street filled up to tile 164 the two days are equal, and with every street filled as well. Not measured: a thing her walk lays itself, such as day 3's fire, takes the nearest
+street on her way that is not filled yet, and could take another one where the nearer ones all are.
+
 **In memory** the page is 517 by 584 px, 1.2 MB, held for the whole run as the other things that shut a street are. A crash in the world costs a tick 51 µs, as the drawn one did (52).
 
 **Picks, open to the player's overturn.** The marks of the wheels, the hubcap, the bumper and the water on the road, which are new since their yes; how
