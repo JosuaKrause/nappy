@@ -12,7 +12,8 @@ inbox #2343 in amber-lemur, and "the car crash single pedestrian lane on each si
 | `past-the-crash-street-up.webp`, `past-the-crash-street-across.webp` | She walks past on a sidewalk, by day |
 | `past-the-crash-street-up-dusk.webp` | The same at the end of the day's light |
 
-Each picture shows for 50 ms, at twice the size of the game's pixels.
+Each picture shows for 50 ms, at twice the size of the game's pixels. The clips run at the game's own pace: she walks 124.2 px a second in
+them, measured from her places in the clip, and in the game (`Tuning.WALK_SPEED`).
 
 | Comparison | What to compare |
 |---|---|
@@ -47,6 +48,8 @@ The page is 517 by 584 pixels, 1.2 MB in memory: 54 pictures of the cars, the ro
 The clips, made on this branch, from the root of the repository, `DIR` a folder outside it:
 
 ```bash
-SHOTS=DIR CLIP=84 DAY=6 WAY=up SIDE=high AT=5 godot --path . --resolution 1280x720 --fixed-fps 60 \
+SHOTS=DIR CLIP=66 DAY=6 WAY=up SIDE=high AT=5 godot --path . --resolution 1280x720 --fixed-fps 60 \
     res://tests/tests.tscn -- probes/sunny_trout_past_the_crash.gd   # WAY=across SIDE=low AT=1, and DAYLIGHT=0.05 for dusk
 ```
+
+The first 56 pictures of each are the clip.

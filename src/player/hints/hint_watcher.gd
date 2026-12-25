@@ -46,8 +46,9 @@ func counts_per_thing() -> bool:
 func pre_empts() -> bool:
 	return false
 
-## **The case of the thing the standing thought is about** (`SeenCase.id_of()`), which the words are
-## chosen by; empty for a hint about no thing seen. Read every tick the bubble is up, after `shown()`.
+## **The case the standing thought's words are chosen by**: the case of the thing it is about
+## (`SeenCase.id_of()`), or the wrong way's shut street (`BackToRouteWatcher.SHUT_WAY`); empty for a hint
+## whose words have no case. Read every tick the bubble is up, after `shown()`.
 func about() -> StringName:
 	return &""
 
