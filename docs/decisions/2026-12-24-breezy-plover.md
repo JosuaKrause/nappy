@@ -28,13 +28,23 @@ So three quarters or more on the streets running across and nine tenths beside t
 
 **The days beside the build without a body** (thirty cities, days 12 to 14): every plan, every closed street, the task's place and whom the mark sends in, and where, the same on all 90 days (`tests/probes/breezy_plover_days_beside_main.gd`, run on both). No ground and no calm area is cut off by a heap. The way to where she stands for the task is as long as without the heaps in 122 of 180 readings and one to four tiles longer in the rest.
 
-**The walkers.** @@WALKERS@@
+**The walkers.** Beside 48 heaps for a minute each (two cities, days 12 and 14, the upper sidewalks, the lower ones and beside a street running up), and again with the heaps' bodies off (`tests/probes/breezy_plover_past_a_heap.gd`):
 
-**Time.** @@TIME@@
+| | with the body | without |
+|---|---|---|
+| Came by on its sidewalk | 546 | 547 |
+| Turned round there | 31 | 31 |
+| Walked through it | 0 | 343 |
+| Stood 6 s beside it | 0 | 0 |
+| There at once, at the mean and at most | 0.70 and 6 | 0.72 and 6 |
+
+So nobody comes through, nobody sticks and nobody piles up. Few large heaps stand on a pedestrian street: one of three cities has any, three, with 41 who came by and 42 without the bodies, and four there at most both times.
+
+**Time.** The tick of day 13 with her walking, the middle of 1200 in ms, three runs of each in turns: 8.69, 8.59 and 10.06, and on main 8.28, 8.93 and 8.78, so no more apart than the runs of one are (`tests/probes/curly_walrus_garbage_tick.gd`). The walls left bare are worked out once a run, in 0.08 s, and the garbage of day 14 is put out in 0.3 s as the day starts (`tests/probes/breezy_plover_dawn_time.gd`); the record curly-walrus-leafy-elk has 0.1 to 0.3 s for it without bodies.
 
 **Whoever a task sends in has his ground too** (the entry spry-marmot, closed by its own record).
 
-**Two saved scenes go round a heap.** The hall scene of day 13 meets one on the lower sidewalk above the power station: its rig, which kept to the wall's lane, goes round whatever is on the record of bodies and keeps a tile off its end. The last night's scene is unchanged.
+**Two saved scenes go round a heap.** The hall scene of day 13 meets one on the lower sidewalk above the power station: its rig, which kept to the wall's lane, goes round whatever is on the record of bodies and keeps a tile off its end. In the last night's scene one stands on the sidewalk west of the station's door, and her walk goes round it.
 
 **Tried and turned down.**
 - **No heap at any front where a sheet could hang**: 2 to 3 large heaps a city were left on the upper sidewalks.
@@ -48,5 +58,5 @@ So three quarters or more on the streets running across and nine tenths beside t
 - "garbage starts accumulating" (PLAYTEST-30): three quarters or more of the large heaps stand, and a small one for each that does not.
 - "all obstacles should be routable around by eg crossing to the other side of the street" (PLAYTEST-69): every one is passed on its own sidewalk.
 - "Before the small obstacles were covering like only 3/4 of the sidewalk leaving things ambiguous. Now it's pretty clear when a sidewalk is blocked" (inbox #2388 in jolly-otter): a heap covers two fifths and leaves a way one and a half of her wide. Whether that reads at once is the player's to judge, and stands in the review item.
-- "on the pedestrian street people don't turn around when their path is blocked so they accumulate" (PLAYTEST-143): @@PILE@@
+- "on the pedestrian street people don't turn around when their path is blocked so they accumulate" (PLAYTEST-143): nobody does at a heap, on a pedestrian street or elsewhere: as many stand beside one as where it has no body, six at most, and none for 6 s (the walkers, above).
 - "trees read like obstacles (they add noise) so it makes detecting actual obstacles harder" (PLAYTEST-58): a thing that looks like an obstacle now is one.
