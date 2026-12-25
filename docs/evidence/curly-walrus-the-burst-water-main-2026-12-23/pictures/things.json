@@ -1,0 +1,50 @@
+{
+ "water_main_b_across": {
+  "foot": [
+   230,
+   162
+  ],
+  "shadow": [
+   230,
+   162
+  ],
+  "pictures": 24,
+  "sort": 118.0
+ },
+ "water_main_b_up": {
+  "foot": [
+   168,
+   168
+  ],
+  "shadow": [
+   168,
+   168
+  ],
+  "pictures": 24,
+  "sort": 24.0
+ },
+ "water_main_b_paved_across": {
+  "foot": [
+   230,
+   162
+  ],
+  "shadow": [
+   230,
+   162
+  ],
+  "pictures": 24,
+  "sort": 118.0
+ },
+ "water_main_b_paved_up": {
+  "foot": [
+   168,
+   134
+  ],
+  "shadow": [
+   168,
+   134
+  ],
+  "pictures": 24,
+  "sort": 24.0
+ }
+}

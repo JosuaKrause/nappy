@@ -30,6 +30,7 @@ func run(t: TestRunner) -> void:
 	_test_regions_do_not_overlap(t)
 	_test_geometry_needs_nothing_acquired(t)
 	_test_a_page_arrives_and_leaves_with_its_references(t)
+	_test_a_page_by_number_is_gray_and_answers_the_colors_of_its_pictures(t, membership)
 	_test_pages_meet_a_fill_floor(t)
 	_test_pages_meet_an_aspect_ceiling(t)
 
@@ -243,6 +244,59 @@ func _test_regions_do_not_overlap(t: TestRunner) -> void:
 					overlaps += 1
 		t.check(overlaps == 0, "%s: no two padded regions overlap (%d pairs do)"
 				% [group, overlaps])
+
+## **A page by number reaches the card as it was baked**: gray, one byte a pixel, with no smaller copies of itself, since
+## an import that made it anything else would mix two numbers or take the memory back that it saves. And each number stands
+## for the color its source has there, which is asked of one picture a page, as every picture of a page shares its colors.
+func _test_a_page_by_number_is_gray_and_answers_the_colors_of_its_pictures(t: TestRunner, membership: Dictionary) -> void:
+	var table := AtlasTable.baked()
+	var groups: Dictionary = membership.get("groups", {})
+	var asked := 0
+	var atlas := AtlasLibrary.new()
+	var canvas := Node2D.new()
+	for group: String in groups.keys():
+		var record: Dictionary = groups[group]
+		t.check((record.members as Array).all(func(one: String) -> bool:
+			return atlas.is_by_number(AtlasLibrary.region_name_for(one)) == bool(record.get("by_number", false))),
+				"%s: the library knows which of its pictures are by number" % group)
+		if not record.get("by_number", false):
+			continue
+		asked += 1
+		var texture: Texture2D = load(AtlasLibrary.BAKED_ROOT + group + ".png")
+		var page := texture.get_image()
+		t.check(page.get_format() == Image.FORMAT_L8 and not page.has_mipmaps(),
+				"%s: one byte a pixel and no smaller copies" % group)
+		var numbers := page.get_data()
+		var wide := page.get_width()
+		var colors := table.region_rect(StringName(AtlasLibrary.COLORS_OF % group)).position
+		var member: String = (record.members as Array)[0]
+		var name := AtlasLibrary.region_name_for(member)
+		var source := Image.new()
+		t.check(source.load_png_from_buffer(FileAccess.get_file_as_bytes("res://" + member)) == OK, "%s is readable" % member)
+		source.convert(Image.FORMAT_RGBA8)
+		var part := Rect2i(table.part_at(name), table.region_rect(name).size)
+		var pixels := source.get_region(part).get_data()
+		var at := table.region_rect(name).position
+		var others := 0
+		for pixel in part.size.x * part.size.y:
+			var number := numbers[(at.y + pixel / part.size.x) * wide + at.x + pixel % part.size.x]
+			if pixels[pixel * 4 + 3] == 0:
+				others += int(number != 0)
+				continue
+			for channel in 4:
+				if numbers[(colors.y + channel) * wide + number] != pixels[pixel * 4 + channel]:
+					others += 1
+					break
+		t.check(others == 0, "%s: every pixel of %s has its own color (%d have another)" % [group, member, others])
+		atlas.acquire(StringName(group))
+		canvas.material = atlas.material_of(name)
+		var cut := atlas.region_by_number(name, canvas)
+		t.check(cut != null and cut.region == Rect2(table.region_rect(name)) and atlas.region_by_number(name, canvas) == cut,
+				"%s: a canvas that wears its colors draws %s" % [group, member])
+		canvas.material = null
+		atlas.release(StringName(group))
+	canvas.free()
+	t.check(asked > 0, "there were pages by number to ask about (%d)" % asked)
 
 # -------------------------------------------------------------- the lifetime ---
 

@@ -3101,18 +3101,17 @@ func _scaffolding() -> EventDef:
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
-## A hard seal: a crater with water across the asphalt and a municipal barrier at each kerb, "the
-## one that explains why the road is out too" (`docs/DECISIONS.md`, "Eight seal pictures").
-## Single-copy geometry, as `fallen_tree` and `car_accident`. The fountain surges and splashes over
-## two frames (`EventPictures.BURST_MAIN_B` and its vertical sibling), so the water reads as water.
+## A hard seal: the road torn open from house to house, water shooting out of the break and running off to one side, "the
+## one that explains why the road is out too" (`docs/DECISIONS.md`, "Eight seal pictures"). A loop of pictures of a model
+## (`StreetLoop`), solid on the torn road and on the water one cannot see through.
 func _burst_water_main() -> EventDef:
 	var row := _draft("burst_water_main")
 	row.scripted_on(0, 1)
-	# The crater is sunk into the road, not standing above it, so the body and the barriers keep
-	# their ordinary geometry and only the shadow patch is refused (its look casts none).
+	# The ground is torn open and not covered, so no patch of shade goes under it: what stands up out of it has the long
+	# shadow of its model.
 	row.look(LookSpec.of(EventDef.Look.BURST_MAIN).casting_no_shadow())
-	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
-			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
+	row.body(BodySpec.filling_a_street(&"burst_water_main", _lattice.across().width_px(), _lattice.up().width_px()) \
+			.walked_round().parked())
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a seal that shuts its street: its thought is the turn-back one, once she stands
@@ -3131,7 +3130,7 @@ func _works_fence() -> EventDef:
 	var row := _draft("works_fence")
 	row.scripted_on(0, 1)
 	# Mesh panels on feet cast thin lines, not a slab, so no body shadow patch goes under the
-	# picture, as under the burst main.
+	# picture.
 	row.look(LookSpec.of(EventDef.Look.WORKS_FENCE).casting_no_shadow())
 	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
 			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))

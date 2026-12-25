@@ -106,7 +106,7 @@ enum Look {
 	CAR_ACCIDENT, ## Two cars locked together, glass and an onlooker on each pavement.
 	SKIP,         ## A skip across its sidewalk. Half of a soft seal.
 	SCAFFOLDING,  ## Poles and boards closing the footway. The other half of a soft seal.
-	BURST_MAIN,   ## A crater, water across the asphalt, a barrier at each kerb.
+	BURST_MAIN,   ## A street torn open from house to house, water shooting out of it (`StreetLoop`).
 	MOVING_VAN, ## A lorry parked across its sidewalk with its ramp down.
 	BURNT_OUT_CAR, ## A car burnt to the shell, `BURNT_SHELL`'s charred palette at vehicle scale.
 	COLLAPSED_FRONTAGE, ## A frontage spilled into the street, brick and a fallen beam.
