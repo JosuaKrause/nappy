@@ -96,11 +96,19 @@ func facade_behind(sidewalk: Vector2) -> BuildingFacade:
 	return building.facade() if building != null else null
 
 ## The windows a dumpster's chute can hang from, over every front of the city (`Building.windows_to_hang_from()`).
-func upper_windows() -> UpperWindows:
-	var found := UpperWindows.new()
+func upper_windows() -> FrontPlaces:
+	var found := FrontPlaces.new()
 	for building in _buildings:
 		for x in building.windows_to_hang_from():
 			found.add(Vector2(x, building.position.y))
+	return found
+
+## The doors people go in by, over every front of the city that shows one (`Building.house_door()`).
+func house_doors() -> FrontPlaces:
+	var found := FrontPlaces.new()
+	for building in _buildings:
+		if building.has_a_house_door():
+			found.add(Vector2(building.house_door(), building.position.y))
 	return found
 
 ## **The ground before every way into a house**, world rects as wide as a door and its steps: what nothing that is put

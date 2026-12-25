@@ -34,6 +34,7 @@ var _body_at := Vector2.INF
 ## where it stands now.
 var _shut_ground: ShutGround = null
 var _body_ground: ShutGround = null
+var _seen_ground: ShutGround = null
 
 ## The shared boom state a `checkpoint_gate` plan's instance draws raised or lowered from —
 ## `GateState`, built once per street door and carried here by
@@ -334,6 +335,10 @@ func keeps_ground_clear_of_it() -> bool:
 ## the park cordon tests her centre (a body stops her shape, a catch does not); 0 for an event
 ## that neither stands in the way nor ends the day. What the park cordon's last gap is kept
 ## clear of (`ParkCordon._clear_of_the_day()`).
+##
+## **The whole circle round its body, for one solid on a rectangle too** (`stands_on_its_ground()`): what is seen of a thing
+## goes on past the ground it covers (the cones and the thin water of a burst main, 24 px along the sidewalk), and the last
+## way out is no place to be exact about it.
 func clearance(her_reach: float) -> float:
 	if not keeps_ground_clear_of_it():
 		return 0.0
@@ -343,15 +348,6 @@ func clearance(her_reach: float) -> float:
 	if _def.ends_the_day():
 		reach = maxf(reach, _def.lethal_reach())
 	return reach
-
-## **Whether `point` stands clear of it** for a figure `her_reach` across, whose clearance `reach` is (`clearance()`,
-## worked out once by a caller that asks of many points): past the whole of it, or, beside a parked vehicle, past what the
-## vehicle's rectangle and its field reach.
-func leaves_clear(point: Vector2, her_reach: float, reach: float) -> bool:
-	if point.distance_to(where_it_stands_now()) >= reach:
-		return true
-	return stands_on_its_ground() and not shut_ground().is_within(point, her_reach) \
-			and point.distance_to(body_at()) >= _def.field_reach()
 
 ## Where this event stands now: its instance's position while it is in the world, where it stands
 ## as placed otherwise (`body_at()`).
@@ -425,6 +421,7 @@ func shut_ground() -> ShutGround:
 func _forget_its_ground() -> void:
 	_shut_ground = null
 	_body_ground = null
+	_seen_ground = null
 
 ## **The ground its body covers where it stands** (`BodyStance.ground_it_covers()`), in the pieces it is solid in:
 ## nothing for a plan with no place, for a row with no body and for one that walks.
@@ -436,10 +433,15 @@ func body_ground() -> ShutGround:
 				if stands_still() else ShutGround.nothing()
 	return _body_ground
 
-## **The ground it is seen to stand on while it stands still**: its body's (`body_ground()`), or for a row with no body the
+## **The ground it is seen to stand on while it stands still**: its body's (`body_ground()`) with the cones of what shuts a
+## whole street (`BodyStance.ground_it_is_seen_on()`), or for a row with no body the
 ## ground its shadow falls from (`ground_shape()`), as wide as its flock spreads where it is one. Nothing for a plan with
 ## no place, for one whose row walks or runs and for a row with no picture.
 func standing_ground() -> ShutGround:
+	if _def.body().loops_as() != &"" and is_placed():
+		if _seen_ground == null:
+			_seen_ground = BodyStance.by_the_lattice(_def, _position, _facing).ground_it_is_seen_on()
+		return _seen_ground
 	if _def.has_a_body() or not is_placed() or _def.moves() or ground_shape() == null:
 		return body_ground()
 	return ShutGround.disc(body_at(), ground_shape().reach() + _def.flock().spread())
@@ -492,7 +494,8 @@ func _ends() -> PackedVector2Array:
 	return _path if _path.size() >= 2 else PackedVector2Array([body_at()])
 
 ## **The box round everything `distance_from()` and `gap_to()` measure from and the ground its body covers**: its route's
-## points, or the one place it stands with its body (`body_ground()`). A plan whose box is at least a reach from a box is at
+## points, or the one place it stands with its body (`body_ground()`), and the rectangle it keeps her off (`shut_ground()`)
+## where it is solid on one. A plan whose box is at least a reach from a box is at
 ## least that far from everything inside it, which a caller asking many routes of the same ground uses to ask only the
 ## plans that could matter (`NearbyPlans`).
 func bounds() -> Rect2:
@@ -500,7 +503,7 @@ func bounds() -> Rect2:
 	var box := Rect2(ends[0], Vector2.ZERO)
 	for point in ends:
 		box = box.expand(point)
-	var ground := body_ground()
+	var ground := shut_ground() if stands_on_its_ground() else body_ground()
 	return box if ground.is_empty() else box.merge(ground.box())
 
 ## **Whether its body goes over `ground` on the route it walks**, or sets out on it; for one that stands, whether the place

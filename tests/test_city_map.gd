@@ -49,6 +49,7 @@ func run(t: TestRunner) -> void:
 		_test_what_one_map_is_handed_leaves_the_other_alone(t, original, seed_value)
 		_test_a_copy_taken_in_act_three_carries_the_closures_and_the_fence(t, original, seed_value)
 		_test_a_restored_map_captures_what_it_was_restored_from(t, original, seed_value)
+		_test_a_road_dug_up_is_closed_ground(t, original, seed_value)
 	_test_a_map_with_front_yards_and_a_least_of_four_keeps_both_through_a_copy_and_a_restore(t)
 	_test_a_map_of_two_archways_keeps_every_courts_archways_through_a_copy_and_a_restore(t)
 	_test_a_copy_of_an_authored_scene_map_carries_its_recipe(t)
@@ -319,6 +320,34 @@ func _test_a_copy_taken_during_a_day_carries_the_days_record(t: TestRunner, orig
 	t.check(not twin.is_obstructed(body[0]) and map.is_obstructed(body[0]),
 			"seed %d: a body given back on the copy still stands on the map" % seed_value)
 
+## **Nobody walks over a road that is dug up.** In each street of the city that can be closed between houses with an alley or an
+## archway open on its middle, the tiles of the trench are closed ground with the ones beyond it that nothing else opens on, what
+## opens on the street is as open as with the barriers alone, and no other street's ground changes.
+func _test_a_road_dug_up_is_closed_ground(t: TestRunner, original: CityMap, seed_value: int) -> void:
+	var map := original.copy()
+	var asked := 0
+	for segment in map.street_network().segments():
+		if asked >= 6 or not map.has_street(segment.key()):
+			continue
+		var closures: Array[RoadClosure] = [RoadClosure.new(RoadClosure.Kind.ROADWORKS, segment)]
+		var road := RoadDugUp.in_the_street(closures[0], map, [] as Array[float])
+		if road == null:
+			continue
+		map.close_streets(closures)
+		var with_barriers := map.closed_tile_set().duplicate()
+		if road.tiles().all(func(tile: Vector2i) -> bool: return with_barriers.has(tile)):
+			continue
+		asked += 1
+		map.close_streets(closures, [road] as Array[RoadDugUp])
+		t.check(road.tiles().all(map.is_closed), "seed %d %s: its tiles are closed" % [seed_value, segment.key()])
+		var taken := map.closed_tile_set().keys().filter(func(tile: Vector2i) -> bool: return not with_barriers.has(tile))
+		t.check(taken.all(closures[0].covers_tile), "seed %d %s: no ground off the street is lost" % [seed_value, segment.key()])
+		for tile in closures[0].tiles(map):
+			for out: Vector2i in [tile + Vector2i.LEFT, tile + Vector2i.RIGHT, tile + Vector2i.UP, tile + Vector2i.DOWN]:
+				if map.is_open(tile) != (not with_barriers.has(tile)) and not closures[0].covers_tile(out) and map.is_open(out):
+					t.check(map.lattice().junction_at(out).x >= 0, "seed %d %s: an opening at %s is shut" % [seed_value, segment.key(), tile])
+	t.check(asked > 0, "seed %d: there are streets to ask (%d)" % [seed_value, asked])
+
 ## Act III's records: a map with a street closed and one park fenced (a repaint in act III with a
 ## spent calm area, `fenced_park` set), and the fence handed over again for the next repaint, copies
 ## with the closures, the fence and its handover carried. The fence is checked by name besides the
@@ -336,10 +365,12 @@ func _test_a_copy_taken_in_act_three_carries_the_closures_and_the_fence(t: TestR
 	var street := _a_street_tile(map)
 	var closures: Array[RoadClosure] = [RoadClosure.new(RoadClosure.Kind.ROADWORKS,
 			map.street_network().segment_containing(street))]
-	map.close_streets(closures)
+	var road := RoadDugUp.new(StreetFilling.roadworks(closures[0].barrier_runs_across()),
+			closures[0].cause_centre(map), [street] as Array[Vector2i])
+	map.close_streets(closures, [road] as Array[RoadDugUp])
 	map.set_fenced_park_state(map.fenced_park_block(), map.fenced_park_act(), Tuning.act_for_day(day))
 	t.check(map.fenced_park_block().x >= 0 and map.is_closed(street),
-			"seed %d: the act III map has a fenced park and a closed street" % seed_value)
+			"seed %d: the act III map has a fenced park and a street closed where its road is dug up" % seed_value)
 	var twin := map.copy()
 	t.check(twin.fenced_park_block() == map.fenced_park_block()
 			and twin.fenced_park_act() == map.fenced_park_act(),

@@ -36,6 +36,7 @@ var _spec: DaySpec
 var corridor: Corridor
 var _doors := PackedVector2Array()
 var _seals: Array[EventPlan] = []
+var _closures: Array[RoadClosure] = []
 var _standing: Array[EventPlan] = []
 var _sites: Array[MastSites.Site] = []
 var _day := 0
@@ -71,6 +72,14 @@ static func prepared(day: int, i: int, tag: String, parent: Node,
 ## The calm areas she has settled in, in the map's order (`uses_parks`).
 func used() -> Array[Vector2i]:
 	return _used
+
+## The streets closed for the day.
+func closures() -> Array[RoadClosure]:
+	return _closures
+
+## The day's seals.
+func seals() -> Array[EventPlan]:
+	return _seals
 
 ## The route tree the day was planned on.
 func tree() -> RouteTree:
@@ -110,7 +119,8 @@ func _prepare(tag: String, parent: Node) -> void:
 	closure_rng.seed = hash("%s closures:%d:%d" % [tag, _i, _day])
 	var closures := ClosurePlanner.plan_day(Shipped.rows(), map, _spec, closure_rng,
 			_tree, region_plan)
-	map.close_streets(closures)
+	map.close_streets(closures, city._roads_dug_up(closures))
+	_closures = closures
 	map.clear_day_holds()
 	for closure: RoadClosure in closures:
 		map.hold_segment(closure.street_key(), HeldStreets.Why.CLOSURE)
@@ -132,7 +142,7 @@ func _prepare(tag: String, parent: Node) -> void:
 	seal_rng.seed = hash("%s seals:%d:%d" % [tag, _i, _day])
 	_seals = SealPlanner.plan_day(Shipped.rows(), map, _spec, _tree, seal_rng,
 			boundary, map.held_streets(), _route, region_plan.door_plans(), region_plan.wall_plans(),
-			city.fronts().upper_windows())
+			city.fronts().upper_windows(), city.fronts().house_doors())
 	if _uses_parks:
 		_calm = CalmAreas.of(map, _used, _day, ResistanceDirector.target_ground(map, _day, region_plan))
 	elif _route != null and not first_parks.is_empty():

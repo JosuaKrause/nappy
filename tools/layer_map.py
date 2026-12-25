@@ -141,8 +141,8 @@ FILES: dict[str, str] = {
     "src/city/ground_kit.gd": "data",
     # how a front is divided into bays and floors is a value every reader of a front is handed, data
     "src/city/front_grid.gd": "data",
-    # the windows a chute can hang from, handed by the fronts to the seals' planner: points and a question over them
-    "src/city/upper_windows.gd": "data",
+    # places along the fronts, windows or doors, handed by the fronts to the seals' planner: points and a question
+    "src/city/front_places.gd": "data",
     "src/city/garbage_sacks.gd": "model",
     "src/city/taken_ground.gd": "model",
     "src/city/chalk_marks.gd": "model",  # where a chalk mark may stand, read off the map
@@ -213,9 +213,11 @@ FILES: dict[str, str] = {
     # building's plan extend WorldMap -- so they sit with the maps in the model. The map's separation
     # pass is the geometry over its list of moves, which the map holds and which reads only that list.
     "src/world/blocked_layer.gd": "model",
+    "src/world/driven_way.gd": "model",
     "src/world/move_proposal.gd": "model",
     "src/world/mover.gd": "model",
     "src/world/proposed_moves.gd": "model",
+    "src/world/road_share.gd": "model",
     "src/world/separation_pass.gd": "model",
     "src/world/world_map.gd": "model",
     # run: the day's director, the screens' flow and an authored scene's ask are flow.
@@ -259,7 +261,13 @@ STATIC_CACHES: dict[str, str] = {
     "VehicleKit._every": "the vehicles rendered from a model, a table of constants, each made once and never written",
     "VehicleKit._by_name": "the same rows by name",
     "VehicleKit._by_look_of_a_driving_one": "the same rows by the look of an event that drives",
+    "BarrierKit._pieces": "a roadblock's pictures, a table of constants, each made once and never written",
+    "BarrierKit._booths": "a checkpoint's booths, a table of constants, each made once and never written",
+    "BarrierKit._booths_open": "the same booths with the door open",
+    "BarrierKit._booms": "a boom's pictures, a table of constants, each made once and never written",
     "SidewalkFilling._every": "what fills a sidewalk, a table of constants, each made once and never written",
+    "StreetFilling._every": "what shuts a whole street, a table of constants, each made once and never written",
+    "StreetLoop._every": "what shuts a street and moves, a table of constants, made once and never written",
     "SiteCrew._across": "the two who work at a site, made once from constants and never written",
     "SiteCrew._up": "the same two on a street running up the screen",
     "EntityHalo._shared_material": "one shader material every halo shares",

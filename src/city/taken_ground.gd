@@ -5,7 +5,8 @@ extends RefCounted
 ## and asks whoever owns each kind: a plan of the day for the ground it stands on (`EventPlan.standing_ground()`: a seal,
 ## a parked vehicle, a stall, a checkpoint's hut, and somebody with no body too, such as the robber waiting in an alley; the
 ## mouse there runs, so it keeps its garbage), the map's fixtures for their feet and the street trees' pits
-## (`CityFixtures`), and the fronts for their ways in (`CityFronts.doorways()`).
+## (`CityFixtures`), and it is handed the ground that is kept free of all: the
+## ways into the houses (`CityFronts.doorways()`) and what shuts a street, its barriers and the road dug up (`City`).
 ##
 ## **What she has to find is asked for by the picture** (`hides_a_mark()`), since a picture reaches up the screen past the
 ## ground it stands on: the map's chalk marks (`ChalkMarks`), wherever the day's may stand or move to. A sheet on a wall
@@ -24,8 +25,8 @@ const CLEAR := 4.0
 var _map: CityMap
 var _plans: Array[EventPlan] = []
 var _near: RectBuckets
-var _doorways: Array[Rect2]
-var _doorways_near: RectBuckets
+var _kept_free: Array[Rect2]
+var _kept_free_near: RectBuckets
 ## The ground a body keeps off besides: where she stands to tear a sheet down.
 var _kept_open: Array[Rect2]
 var _kept_open_near: RectBuckets
@@ -35,9 +36,9 @@ var _walkers: Array[EventPlan] = []
 var _later: Array[EventPlan] = []
 var _later_boxes: Array[Rect2] = []
 
-## The ground of `map` with `plans` standing on it, the ways into its houses before `doorways`, and nothing that stops
-## her let onto `kept_open`.
-func _init(map: CityMap, plans: Array[EventPlan], doorways: Array[Rect2], kept_open: Array[Rect2] = []) -> void:
+## The ground of `map` with `plans` standing on it, nothing let onto `kept_free`, and nothing that stops her let onto
+## `kept_open`.
+func _init(map: CityMap, plans: Array[EventPlan], kept_free: Array[Rect2], kept_open: Array[Rect2] = []) -> void:
 	_map = map
 	var boxes: Array[Rect2] = []
 	for plan in plans:
@@ -48,8 +49,8 @@ func _init(map: CityMap, plans: Array[EventPlan], doorways: Array[Rect2], kept_o
 		elif plan.is_placed():
 			_walkers.append(plan)
 	_near = RectBuckets.new(boxes)
-	_doorways = doorways
-	_doorways_near = RectBuckets.new(doorways)
+	_kept_free = kept_free
+	_kept_free_near = RectBuckets.new(kept_free)
 	_kept_open = kept_open
 	_kept_open_near = RectBuckets.new(kept_open)
 
@@ -63,8 +64,8 @@ func add(plan: EventPlan) -> void:
 ## Whether nothing stands on `ground`, nor within `CLEAR` px of it.
 func is_free(ground: Rect2) -> bool:
 	var asked := ground.grow(CLEAR)
-	for index in _doorways_near.near(asked):
-		if _doorways[index].intersects(asked):
+	for index in _kept_free_near.near(asked):
+		if _kept_free[index].intersects(asked):
 			return false
 	if _map.fixtures().has_a_pit_under(asked) or _map.fixtures().has_a_foot_under(_as_a_piece(asked)):
 		return false

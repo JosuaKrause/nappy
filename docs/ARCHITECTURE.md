@@ -178,7 +178,8 @@ src/
 	                      scenery round her, the ground's tile pictures); the city extends it, a test
 	                      hands a fake
 	day_streets.gd        today's streets as dawn left them: the route tree, the region wall and
-	                      doors, the closures, the region a siting reads; the city writes it
+	                      doors, the closures, the streets a house may burn on, the region a siting
+	                      reads; the city writes it
 	city_fronts.gd        the building fronts the story changes (the burnt frontage, a block
 	                      shown during the day, the neighbor's window, her sealed door); the
 	                      city builds it over its buildings and her door
@@ -191,8 +192,9 @@ src/
 	                      the city's fronts answer for the sidewalk before it
 	front_grid.gd         how a front is divided into bays and floors (`FrontGrid`): the city makes one
 	                      and hands it to every building, and no other reader of a front needs it
-	upper_windows.gd      the windows a dumpster's chute can hang from (`UpperWindows`): the city's fronts say
-	                      them and the day's seals are handed them
+	front_places.gd       places along the houses' fronts (`FrontPlaces`), the windows a dumpster's chute can hang
+	                      from and the doors people go in by: the city's fronts say them and the day's seals
+	                      are handed them
 	house_front.gd        one house's front put together from the kit's parts (`HouseFront`): which is laid
 	                      where and in what order; the building says what its front has
 	public_front.gd       what of stone one public building wears (`PublicFront`): which of the seven fronts,
@@ -243,6 +245,8 @@ src/
 	                      ground it covers, and the switch; a building, the home door and
 	                      every scenery sprite are each composed of one
 	scenery_sprite.gd     persistent placements with independently releasable drawing commands
+	street_filling_sprite.gd  one piece of what stands or lies across a closed street (`StreetFilling`), at its own
+	                      feet; the pieces are one picture from wall to wall, with its long shadow
 	scenery_water.gd      separate south-water surface: its cells drawn from the one water tile
 	south_water_tile.gd   the south water's one live tile of drifting Voronoi lines, on the city clock
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
@@ -295,10 +299,14 @@ src/
 	                      question is made ahead of it in a frame's spare time
 	road_closure.gd       one street shut for one day, and what shut it
 	closure_planner.gd    picks the day's closures; enforces the two-routes invariant
+	fire_streets.gd       the streets a house may burn on today and the ones kept open for its engine,
+	                      picked before anything shuts a street
 	closure_draw.gd       how many streets a day closes and the kinds that close them, from marble bags
 	narrow_target_pool.gd the tiles a narrow task's contact may stand on, which the closures keep
 	                      one of reachable and the director draws from
-    closure_marker.gd     one barrier panel, sign, piece of wreckage or crane tower
+	road_dug_up.gd        where the road of a street closed for roadworks is dug up, in nobody's way, and the tiles
+	                      it takes (RoadDugUp)
+    closure_marker.gd     one piece of wreckage, crane tower or panel of a shut park's fence
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
@@ -373,10 +381,17 @@ src/
 	crowd_field.gd        the box around the player the crowd is simulated in
 	streets_coming_in.gd  the walkers the streets the box comes to are owed while the opening shot
 	                      carries it faster than anybody walks
+	lane_run.gd           one lane of one street and the way it is gone along
+	lane_places.gd        where along each lane one kind of the crowd may be put down today, worked out once by
+	                      the mover's own rules (`LanePlaces`): a place is drawn from it, not rolled for
+	camera_way.gd         a camera's own way across the city, known before it sets out, as the crowd asks of it
+	pan_timetable.gd      when and where each car of such a way is put down, laid out for the whole way before
+	                      it begins (`PanTimetable`)
 	crowd_pockets.gd      the carriageway today's seals shut in, so no car is placed with nowhere to go
 	clear_ground.gd       the tiles nothing today stops a crowd body on, kept until the day's record moves,
 	                      so a look-ahead asks one lookup before it asks its kind about each tile
 	car_turn.gd           the arc a car follows out of one lane and into another
+	long_turn.gd          how a vehicle longer than a road is wide goes round a corner, on the whole junction
 	car_strike.gd         the box in front of a driving car that kills, from its centre forward
 	                      at the curb (`LaneBerth`): it steers there and back only while it drives
 	traffic_index.gd      where the cars are, lane by lane, so a turn can check for room
@@ -406,10 +421,17 @@ src/
 	                        vehicle's pictures are named; the vehicles' installs read it
 	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
 	                        is along its street and its picture on each of the four sidewalks
+	  street_filling.gd     what stands or lies across a whole closed street, one row a thing: its picture
+	                        on both kinds of street, the pieces it stands in, where the street's middle is on it
+	                        and its ground
+	  barrier_kit.gd        what the police and the army put across a street: the pieces of a roadblock, a
+	                        checkpoint's booth and its boom, and whose roadblocks stand on a day
 	  place_person.gd       somebody who stays at one place and moves there: their pictures, and which of
 	                        them shows when, by the place's own clock
 	  site_crew.gd          the two who may work at a dug-up sidewalk
 	  sidewalk_people.gd    the guests and the waiter at the restaurant's tables and the market stall's seller
+	  street_loop.gd        what shuts a street from house to house and never stands still, one row a thing: how
+	                        long its ground is and its loop of pictures on each of the four kinds of street
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -440,6 +462,7 @@ src/
 	                        builds once, the corridor, the day's events, locations, ground and rules;
 	                        handed to every phase, and what a phase asks it to record or judge: a fixed
 	                        part's location, a body off the routes
+	  roadblock_pieces.gd   which pieces a roadblock's body is laid out of, and where
 	  event_plan.gd         one placed event's row, position, role and path: what the manager needs to
 	                        spawn one instance; told when its live event enters and leaves the world
 	  event_save.gd         what a live event was in the middle of when it left the world: its age,
@@ -571,7 +594,8 @@ src/
 	                        bodies and of cost, the ground the seals and the region wall's bodies take
 	                        kept free of rows, a lamp's foot kept clear of standing bodies, what
 	                        lies ahead of a row on its own ground and in nobody's place, her
-	                        way past a park's benches and a place no tree of it hides, one
+	                        way past a park's benches and a place no tree of it hides, the
+	                        road of a street kept open for the fire's engine, one
 	                        sidewalk of a street of her routes kept open
 	                        past its bodies, and the escape's one notice at a time and its walk kept
 	                        open
@@ -642,7 +666,7 @@ src/
 	  views/                how an event looks, asked of the event and, in the family looks,
 	                         still partly read off its public state: `EventPictures` names
 	                         every picture (each a region of the baked `events` page, the men drawn
-	                         from a model on the `men` page beside it) and the
+	                         from a model on the `men` page beside it and the dogs on `dogs`) and the
 	                         tables that pick one, and a thought's picture as a `ThoughtPicture`
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
 	                         laid in on one canvas at the size its maker hands it, overlaid or side by side),
@@ -656,7 +680,7 @@ src/
 	                         and never where she is;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
-	                         rank, what fills a sidewalk, the roadblock, a fire, the checkpoint kit, the flock), handed
+	                         rank, what fills a sidewalk, what shuts a street and never stands still, the roadblock, a fire, the checkpoint kit, the flock), handed
 	                         its event, its look part, its body part and its drawer as it is made, which holds the
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,
@@ -664,6 +688,8 @@ src/
 	                         the pieces of a building's fire are `BuildingFire`'s
 	                         (`views/building_fire.gd`), made by the fire's look from the front the
 	                         event stands before (`EventInstance.facade_behind()`);
+	                         when the old man who shouts rants and when he mutters is `Rant`'s (`views/rant.gd`),
+	                         told the ground he covered and where his noise's beat is;
 	                         every picture a look draws goes through one `EventDrawer`
 	                         (`views/event_drawer.gd`), which the manager builds over its atlas
 	                         and its world hands every instance in its surroundings
@@ -764,6 +790,7 @@ src/
 	door_opening.gd       her door opening at a day's start, her walk out of it set off, and the door shutting in
 	                      the first picture nothing of her is drawn over it: the one sequence every day's start runs
 	                      (`main`; the shot ends in it)
+	doorstep_hold.gd      the sidewalk below her door kept clear of the crowd until she has walked off it
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, a rest there, then back
 	                      along the tutorial route at one speed to her own view at her door, which opens for her to come
 	                      out (`door_opening.gd`); a tap cuts to that; `main` runs it from the title
@@ -935,7 +962,9 @@ src/
 	                      its arcs, laid by the crowd's cars and the events' alike
 	bump.gd               when she and somebody who walks are in contact, which way he is moved and how the
 	                      startle fades, for the crowd's walkers (`Crowd`) and the events' (`EventBump`)
-	lane_berth.gd         how far over toward the middle of its road a car keeps, inside its lane, for her, the crowd's and the events'
+	road_share.gd         what the crowd's cars and an event's long one know of each other: where they are,
+	                      whose a junction is, and how far the long one may drive before it is in one
+	lane_berth.gd         how far over toward the middle of its road a car keeps, for her, the crowd's and the events'
 	way_past_her.gd       what she means to a vehicle on that way (`WayPastHer`): how fast it may go,
 	                      whether it holds before the junction, whether it may set off
 	give_way.gd           where a car on a street gives way (`GiveWay`), stateless: the junction
@@ -1090,9 +1119,8 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   buildings/              roof tiles, 32x32 SVG, and the power station
   props/                  trees, the bollard, the door
   events/                 one body per EventDef.Look
-  checkpoints/            the region door: hut, boom gate
   interior/               the escape building's floor plan and stair parts
-  closures/               barriers, the sign, what is lying in the road, and the crane
+  closures/               the shut park's fence, what is lying in a closed street, and the crane
   crowd/                  cars, body plus colour trim
   ui/                     the title's two mode discs, continue, restart, pause
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
@@ -1101,9 +1129,9 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/park-people/  who sits, stands and plays in a park, in parts, rendered from Blender models
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
   illustrated/policeman-carrying/  the policeman with day 12's poles under his arm, and the arm that drops them
-  illustrated/shouter/    the man who shouts, his round of two walks, rendered from a Blender model
-  illustrated/sweeper/    the man with the leaf blower, and
-  illustrated/leaves/     the leaves ahead of him and what flies over them, rendered from Blender models
+  illustrated/shouter/    the old man who shouts: a walk he mutters over and two he rants over, rendered from a Blender model
+  illustrated/sweeper/    the man with the leaf blower and the air out of it, rendered from a Blender model
+  illustrated/dog-walker/, walked-dog/, loose-dog/, charging-dog/  the man who walks a dog and the three dogs, rendered from Blender models
   illustrated/robber/     the robber in every pose, rendered from a Blender model
   illustrated/guard/      the guard in every pose, rendered from a Blender model
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
@@ -1141,7 +1169,7 @@ tools/
   bake_atlases.gd         the bake itself, run headless with --script; rasterizes every member
                           with the engine's own rasterizer, cuts a sprite to the part of its
                           canvas that is not empty, and packs it into its page with a
-                          greedy free-rectangle packer, roughly square
+                          greedy free-rectangle packer, tallest first, roughly square
   audit-pck.sh            list an exported .pck and report the baked constituents left in it,
                           and any page its own regions.json names no group for; --fatal makes
                           either an error, which is how export-web.sh runs it
@@ -1737,8 +1765,9 @@ func contribution_at(at: Vector2) -> float:
 `EventInstance.field_at()` implements the falloff from `docs/MECHANICS.md` and applies the
 telegraph fraction if the instance is still in its telegraph phase; `EventExcitement` caches its
 rate on the instance's age. Adding an event type never requires touching `Baby`. The halo
-(`ExcitementHalo`) is handed the same sets and reads every source's ledger back for the rims and
-its projection for the carets.
+(`ExcitementHalo`) is handed the same sets and reads each source's ledger back for the rims and
+its projection for the carets; a set leaves out, before it is asked, a source that could answer
+nothing to either (`ExcitementSources.every_source_with_anything_for()`).
 
 The scan is linear. An earlier draft of this document called for a uniform spatial hash;
 the day's live event count never grows past a few dozen, so a hash would have been more
@@ -1791,6 +1820,22 @@ which fails a margin the camera outruns). The events run before her in the tick,
 place the camera held on the tick before. Two runs of a day compare equal on every tick with their
 drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 
+## A device that falls behind
+
+**A frame runs two physics ticks at most** (`physics/common/max_physics_steps_per_frame` in
+`project.godot`), so real time is held down to fifteen frames a second and below that the world slows
+down. Without the bound a tick that costs more than its thirtieth of a second makes every frame owe more
+ticks than the last, and she is seen to jump by all of them (inbox #2808).
+
+**Every second promised to her is counted on the world's time**: a tick's delta, or a frame's, which
+the engine shortens by the ticks it leaves out, as it does for tweens and scene timers. So a
+badge's warning, a line on the HUD, a fade, the opening shot and the day's clock slow down together.
+What reads the machine's clock (`Time`) is what belongs to the person or the device and not to the
+world: the timing of a press, the title's restart guard, the return window, the save's flush, the
+work budgets, the frame record and the run log's `frame` and `spike` lines. A movie (`--fixed-fps`) is not bounded, since its frames are of one
+length. A rig's `--after N` counts the same seconds of the world, and on a machine drawing fewer than
+fifteen frames a second it takes longer to reach them, against the rig's own wall-clock limit.
+
 ## Rendering / 2.5D
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
@@ -1814,8 +1859,9 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
   (`DrawLayer.slice_feet()`, `DrawLayer.add_slices()`), so a run going away from the camera sorts
   slice by slice against her: an event's spread (`SpreadLook.Slice`, the roadblock's band among
   them) along its solid footprint, a protest or a firefight one figure a slice, a wide scene one
-  tile of its run a slice, each drawing its band of the picture, a closure's barrier and a park's
-  fence panel by panel along the barrier's footprint or post to post, and day 12's cordon tape one
+  tile of its run a slice, each drawing its band of the picture, what fills a closed street that runs across the screen one
+  trestle, sign, cone or heap a slice at that thing's own feet (`StreetFilling.Picture.pieces()`), a park's
+  fence panel by panel, post to post, and day 12's cordon tape one
   tile-long stretch a slice. Broadside a slice stands at the middle of its share;
   end-on at its near end, the last exactly on the run's end, so a post there shares its feet.
 - Ground: freeable `SceneryRegion` children of `SceneryGround`, fed by `GroundTiles`,
@@ -1974,8 +2020,11 @@ kills a process whose log passes 50 MB.
 - `test_vehicle_footprint.gd` — a vehicle's ground: one rectangle on the ground, asked point by point at every heading, and held to
   the pictures' length and width
 - `test_car_before_a_shut_road.gd` — no car stands for good before a road shut close past a junction, or comes over a curb turning round there
-- `test_event_car_past_the_curb.gd` — the patrol car goes past her at the curb, touches her nowhere, and never waits there for good
-- `test_lane_berth.gd` — how a car steers over in its lane for somebody at the curb, and back
+- `test_event_car_past_the_curb.gd` — the patrol car and the fire truck go past her at the curb, touch her nowhere, and never wait there for good
+- `test_lane_berth.gd` — how a car steers over for somebody at the curb, and back, and how far a wide one may
+- `test_long_turn.gd` — the four turns of a vehicle longer than a road is wide, with no part of it over a sidewalk
+- `test_road_share.gd` — how far an event's long car gets before one of the crowd's, and whose a junction is
+- `test_long_car_in_traffic.gd` — the fire truck among the crowd's cars: behind them, at a junction's line and through it
 - `test_car_past_the_curb.gd` — every car goes on past somebody who stands still at the curb of a crosswalk and touches her nowhere
 - `test_vehicle_touch.gd` — how soon she could be where a vehicle goes past her, held against her walking there
 - `test_way_past_her.gd` — how fast a vehicle may go past her on its way, where it holds, and when it may set off

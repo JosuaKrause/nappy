@@ -16,6 +16,8 @@ var _map: CityMap
 var _rows: EventCatalogue
 var _ground: RowGround
 var _fronts: Dictionary
+## Where a house may burn today (`FireStreets`), empty where the day keeps no street open for an engine.
+var _fires: FireStreets
 ## A row -> the set of tiles it may stand on, asked of the ground once a row.
 var _tiles := {}
 ## A row -> the set of its second choice (`short_of_road()`), and tile -> whether an engine comes near it.
@@ -26,12 +28,14 @@ var _mast_may_stand := {}
 ## Where a region door could ever stand, for `_a_mast_may_stand()`; empty until first asked.
 var _door_points := PackedVector2Array()
 
-## `rows` is the run's catalogue, which the mast's reach is read off.
-func _init(rows: EventCatalogue, map: CityMap, ground: RowGround, fronts: Dictionary) -> void:
+## `rows` is the run's catalogue, which the mast's reach is read off, and `fires` the streets the day lets a house burn
+## on, none where it is left out.
+func _init(rows: EventCatalogue, map: CityMap, ground: RowGround, fronts: Dictionary, fires: FireStreets = null) -> void:
 	_rows = rows
 	_map = map
 	_ground = ground
 	_fronts = fronts
+	_fires = fires if fires else FireStreets.new()
 
 ## **The row's ground as a set** (`tile -> a count`, read for its keys): for a row that stands at a
 ## front, the tiles of its `AT_THE_FRONT` lane, with every rule the day's ground asks of any other
@@ -86,6 +90,15 @@ func takes(def: EventDef, tile: Vector2i) -> bool:
 		return false
 	return not def.is_a_mast() or _a_mast_may_stand(tile)
 
+## Whether the day keeps streets open for the engine `def` calls (`FireStreets`), so that `def` stands on one of them.
+func has_fire_streets_for(def: EventDef) -> bool:
+	return def.burns_its_front() and not _fires.is_empty()
+
+## Whether `tile` is on a street a house may burn on today (`FireStreets.may_burn_on()`).
+func is_on_a_fire_street(tile: Vector2i) -> bool:
+	var street := _map.street_network().segment_containing(tile)
+	return street != null and _fires.may_burn_on(street.key())
+
 ## Does at a day's start the scan the first ask for `def` would do mid-walk: the scan for ground
 ## `def` may stand on and the set a tile asks about. It is a scan of the whole city, which at dawn
 ## is part of a load and mid-walk is a hitch on the one beat of the day she is meant to be watching.
@@ -98,7 +111,7 @@ func _an_engine_comes_near(def: EventDef, tile: Vector2i) -> bool:
 	if not _engine_near.has(tile):
 		var engine := _rows.by_id(def.calls_in())
 		_engine_near[tile] = engine != null and not _ground.roads().stops_for(_map.tile_to_world(tile),
-				engine.ground_shape().reach(), engine.heard_within()).is_empty()
+				engine.heard_within()).is_empty()
 	return _engine_near[tile]
 
 func _a_mast_may_stand(tile: Vector2i) -> bool:

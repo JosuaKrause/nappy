@@ -1,8 +1,8 @@
 class_name FigureLook
 extends EventLook
 ## A row drawn as one figure: the people and animals who walk, stand or sit by themselves (the
-## mouse, the cat, the yeller, the neighbor, the dog walker, the loose dog, the
-## cyclist, the charging dog, the chatting mother, the busker, the poster crews), the schoolchildren
+## mouse, the cat, the yeller, the neighbor, the
+## cyclist, the chatting mother, the busker, the poster crews), the schoolchildren
 ## running as one pack behind their leader, the robber running down her sidewalk with a policeman
 ## after him, and the single pictures that stand on a spot (a food cart, a vent's steam, a
 ## crater, a loudspeaker mast).
@@ -56,8 +56,9 @@ var _trail: EventTrail
 var _robber := ModelledFigure.robber()
 var _policeman := ModelledFigure.policeman()
 
-## The man who walks up and down shouting.
+## The old man who walks up and down shouting, and where he rants.
 var _shouter := ModelledFigure.shouter()
+var _rant := Rant.new()
 
 ## Handed, as its event is set up, what every look is handed and the ground the event covered, none
 ## for a row whose look trails nothing along its heading (`EventBehaviours.compose()` makes it first).
@@ -79,12 +80,8 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		EventDef.Look.NEIGHBOR:
 			_draw_eight_view(EventPictures.NEIGHBOR_BY_VIEW, event.facing_now(), canvas, false,
 					EventPictures.NEIGHBOR_BY_VIEW_B)
-		EventDef.Look.DOG_WALKER:
-			_draw_dog_walker(canvas)
 		EventDef.Look.BUSKER:
 			_draw_busker(canvas)
-		EventDef.Look.LOOSE_DOG:
-			_draw_loose_dog(canvas)
 		EventDef.Look.SCHOOLCHILDREN:
 			_draw_schoolchildren(canvas)
 		EventDef.Look.STREET_CHASE:
@@ -92,9 +89,6 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		EventDef.Look.CYCLIST:
 			var rider := _rider_pictures()
 			_draw_eight_view(rider[0], event.facing_now(), canvas, false, rider[1])
-		EventDef.Look.CHARGING_DOG:
-			var dog := _charging_dog_pictures()
-			_draw_eight_view(dog[0], event.facing_now(), canvas, false, dog[1])
 		EventDef.Look.CHATTING_MOTHER:
 			_draw_chatting_mother(canvas)
 		EventDef.Look.POSTER_CREW:
@@ -138,35 +132,6 @@ func _rider_pictures() -> Array[Dictionary]:
 	if event.is_drawn_as_a_pelican():
 		return [EventPictures.PELICAN_BY_VIEW, EventPictures.PELICAN_BY_VIEW_B]
 	return [EventPictures.CYCLIST_BY_VIEW, EventPictures.CYCLIST_BY_VIEW_B]
-
-## The charging dog's two frames for this stage, `[by_view, by_view_b]`, `by_view_b` empty for a
-## still pose: sitting while it waits (`is_waiting()`), its alert while it stands for its notice
-## (`is_standing_for_its_notice()`) or stares at her over something shut (`is_facing_her_shut_off()`), and the gallop otherwise — the charge, the day-3 dog's
-## approach, and the trot away when it gives up. The one place the choice is read.
-func _charging_dog_pictures() -> Array[Dictionary]:
-	if event.is_waiting():
-		return [EventPictures.CHARGING_DOG_RESTING_BY_VIEW, {}]
-	if event.is_standing_for_its_notice() or event.is_facing_her_shut_off():
-		return [EventPictures.CHARGING_DOG_ALERT_BY_VIEW, {}]
-	return [EventPictures.CHARGING_DOG_BY_VIEW, EventPictures.CHARGING_DOG_BY_VIEW_B]
-
-## The dog, and the lead it is no longer on.
-##
-## Read against `_draw_dog_walker()`, which draws the lead *taut between two bodies*: that is
-## the span it owns and the reason to cross the street. Here the same lead trails on the ground
-## behind one body, and the difference between the two pictures is the whole event.
-func _draw_loose_dog(canvas: CanvasItem) -> void:
-	var behind := Vector2(_look.trails_behind() if _heading_is_west()
-			else -_look.trails_behind(), 0.0)
-	_draw_body_shadow(canvas)
-	# On the ground and slack, not held up at hip height. Nobody is holding it. The lead's own
-	# offset stays a plain east/west span — a composite the picture underneath it does not own,
-	# same as `_draw_dog_walker`'s taut one.
-	canvas.draw_line(Vector2(0.0, -8.0), behind + Vector2(0.0, -2.0), Palette.OUTLINE, 2.0)
-	var view := select_view(event.facing_now())
-	var dog := EventPictures.dog_picture(view, gait_is_stepping(), gait_is_second_half())
-	_drawer.stand(canvas, dog, Vector2.ZERO, Vector2.ZERO,
-			is_mirrored())
 
 ## **The schoolchildren: five children strung out behind the leader** at `PACK_SLOTS`, **each where
 ## the leader stood** that much ground ago (`EventTrail`), so the pack runs round a corner the way the
@@ -285,13 +250,14 @@ func _draw_street_chase(canvas: CanvasItem) -> void:
 	if policeman_at.y <= 0.0:
 		draw_the_robber.call()
 
-## The man who shouts, in the picture his walk has come to.
+## The old man who shouts, in the picture his walk has come to: he rants while his noise is loud and mutters between.
 func _draw_shouter(canvas: CanvasItem) -> void:
 	select_view(event.facing_now())
-	var walking := ModelledFigure.Pose.WALKING
-	var ground := _ground_drawn(_shouter, walking)
-	_cast_modelled(canvas, _shouter, walking, _view_sector, ground)
-	_draw_modelled(canvas, _shouter, walking, _view_sector, ground)
+	var covered := _ground_drawn(_shouter, ModelledFigure.Pose.WALKING)
+	var pose := _rant.pose_at(covered, event.into_its_beat())
+	var ground := _rant.ground_of_the_pose(covered)
+	_cast_modelled(canvas, _shouter, pose, _view_sector, ground)
+	_draw_modelled(canvas, _shouter, pose, _view_sector, ground)
 
 ## The man who shouts is redrawn in every drawn frame while he walks, where the engine draws him then
 ## (`_ground_drawn()`). **Figures strung out along the ground covered are redrawn every drawn frame while they cover it**
@@ -369,36 +335,6 @@ func _draw_mast(canvas: CanvasItem) -> void:
 			false, Palette.SIGNAL_GREEN)
 	_drawer.stand(canvas, EventPictures.SOUND_PULSE, EventPictures.MAST_PULSE_AT, Vector2.ZERO,
 			false)
-
-## The person, the dog, and the lead between them.
-##
-## The lead is drawn because it is the mechanic: what makes a dog walker worth crossing the
-## street for is the span it owns, and a span you cannot see is a span you walk into. The dog
-## leads on the side the walker is heading, so the pair reads as being dragged along.
-func _draw_dog_walker(canvas: CanvasItem) -> void:
-	var reach := event.core_within() * 0.8
-	# The lead's own span stays a plain east/west offset — a composite the walker's own picture
-	# does not own, unaffected by which of the eight views that picture now is.
-	var to_the_dog := Vector2(-reach if _heading_is_west() else reach, 0.0)
-	_draw_body_shadow(canvas)
-	# The dog's own shadow, not the row's shape — a two-body composite has no single shape to be
-	# either of its bodies, so this one is a per-part point like the checkpoint hut's guard.
-	_draw_shadow(canvas, to_the_dog, 9.0)
-	# Slack in the middle, so it reads as a lead rather than as a bar.
-	canvas.draw_line(Vector2(0.0, -26.0), to_the_dog + Vector2(0.0, -6.0), Palette.OUTLINE, 2.0)
-	# The dog faces the walker's own travel — the same heading, the same view, the same mirror —
-	# since it is being led rather than watching anything of its own.
-	var view := select_view(event.facing_now())
-	var mirror := is_mirrored()
-	# One phase for the pair, so the walker's own legs and the dog's never disagree about which of
-	# them is mid-stride: the dog steps while he does and rests while he does.
-	var stepping := gait_is_stepping()
-	var person_by_view := EventPictures.PERSON_BY_VIEW_B if stepping \
-			else EventPictures.PERSON_BY_VIEW
-	var dog := EventPictures.dog_picture(view, stepping, gait_is_second_half())
-	_drawer.stand(canvas, person_by_view[view], Vector2.ZERO,
-			Vector2.ZERO, mirror)
-	_drawer.stand(canvas, dog, to_the_dog, Vector2.ZERO, mirror)
 
 ## Another mother with a pram — one picture, two postures. Strolling is what she looks like for the
 ## whole of her beat; talking is what she looks like for exactly the `detains_for()` of a

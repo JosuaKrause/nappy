@@ -12,6 +12,8 @@ const ROAD := 1
 ## **Where the bodies of a row of `body` stand across `world`**: whole vehicles one after the other with none on top of
 ## the next (`_end_to_end()`), and any other body as close as its circles touch (`_by_reach()`).
 static func of_a_row(world: Rect2, horizontal: bool, body: BodySpec) -> Array[Vector2]:
+	if body.loops_as() != &"":
+		return _laid(world, horizontal, [(world.size.y if horizontal else world.size.x) * 0.5] as Array[float])
 	var half := body.half_of_a_place_in_a_row(not horizontal)
 	return _end_to_end(world, horizontal, half) if half > 0.0 else _by_reach(world, horizontal, body.obstructs_within())
 

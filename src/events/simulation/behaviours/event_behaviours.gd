@@ -178,7 +178,7 @@ static func compose(row: EventDef, where: WhereSheIs, figure: EventInstance.Figu
 	if row.comes_down_her_line() and not row.telegraphs_its_coming():
 		out.append(EventUnreachable.new(figure, where, row.out_of_sight_beyond()))
 	if row.look().trails_behind() > 0.0 \
-			and EventPictures.trails_along_its_heading(row.look().picture()):
+			and EventPictures.lies_where_it_ran(row.look().picture()):
 		made._trail = EventTrail.new(figure, row.look().trails_behind())
 	if row.is_bumped_into():
 		made._bump = EventBump.new(figure, navigator, mover, map, route != null and not row.pursues(),

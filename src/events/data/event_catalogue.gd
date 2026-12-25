@@ -187,7 +187,7 @@ const MASKED_PURSUER_SET_OFF_WITHIN := 430.0
 const MAST_BODY := 6.0
 
 ## How far behind the loose dog its slack lead trails on the ground, in px
-## (`LookSpec.trailing()`): what `FigureLook._draw_loose_dog()` draws and everything the row can put
+## (`LookSpec.trailing()`): what `LooseDogLook` draws and everything the row can put
 ## on the screen includes.
 const LOOSE_LEAD_REACH := 26.0
 
@@ -933,7 +933,7 @@ func _homeless_yeller() -> EventDef:
 ##
 ## **Not given a solid body**: a mobile static body wide enough to matter on a two-tile
 ## sidewalk can pin the player against a building, a different game from being priced out of a
-## street. The lead is drawn (`FigureLook._draw_dog_walker`) so the span it owns is visible; he is
+## street. The lead is drawn (`DogWalkerLook`) so the span it owns is visible; he is
 ## bumped into as a walker of the crowd is (`BodySpec.walked_into()`), what keeps her away is the meter,
 ## and it is slower than walking, so it can always be left.
 ##
@@ -1170,13 +1170,12 @@ func _fire_truck() -> EventDef:
 	var row := _draft("fire_truck")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.FIRE_ENGINE))
-	row.body(BodySpec.footprint(GroundShape.segment(16.0, 13.0)).walked_round().parked())
-	# **The body is the drawing's ground contact**: 58px long (`fire_engine.svg`, x 2 to 60, bumper
-	# to bumper) and 26px wide (`fire_engine_front.svg`, x 4 to 30, flank to flank), a capsule laid
-	# along its heading, the patrol car's own construction, which `vehicle` makes the body. It is
+	row.body(BodySpec.footprint(VehicleFootprint.of(&"fire_truck").shape(false)).walked_round().parked())
+	# **The body is the ground its model stands on** (`VehicleFootprint`), 185 px long and 56 wide on the
+	# ground, as that is seen at each heading, the patrol car's own construction. It is
 	# lethal only in front of it while it drives its route, and solid and harmless once it has
 	# parked at the kerb (`has_parked()` is not driving).
-	row.vehicle(VehicleSpec.driving().called_to_a_scene())
+	row.vehicle(VehicleSpec.driving().on_the_ground_of(&"fire_truck").called_to_a_scene())
 	# Its field stays a point's, priced from its centre: the body is not a reason for the street
 	# beside the parked engine to cost more (`FieldSpec.from_its_centre()`).
 	row.field(FieldSpec.of(26.0, 70.0, 340.0).from_its_centre())
@@ -1510,11 +1509,7 @@ func _market_stall() -> EventDef:
 ## `EventScheduler.WALL_WORTH_OF_COST`, which that constant explains alongside `dog_walker`'s.
 func _leaf_blower() -> EventDef:
 	var row := _draft("leaf_blower")
-	# The leaves he has blown together lie 26 to 70px ahead of him, and 15 to 46px on a street running up, and the dust he blows out
-	# of them lands up to 37px beside his line there and 23px where he faces along a street running across, as his
-	# pictures have them (`LeafBlowerLook`).
-	row.look(LookSpec.of(EventDef.Look.LEAF_BLOWER).with_ground_ahead(Vector2(70.0, 46.0), Vector2(37.0, 23.0),
-			Vector2(26.0, 15.0), Vector2(22.0, 15.0)))
+	row.look(LookSpec.of(EventDef.Look.LEAF_BLOWER).facing_along_its_street())
 	row.body(BodySpec.solid(GroundShape.point(PERSON_BODY)).walked_through().parked())
 	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.PARK,
 			GameEnums.TileType.SQUARE])
@@ -2210,13 +2205,9 @@ func _curfew_announce() -> EventDef:
 ## round on the far side, never through. Two rows drawing armed men across a street and meaning
 ## different things cannot share a name, any more than a silhouette.
 ##
-## **Drawn as one continuous barrier, not a row of blocks** (PLAYTEST-55).
-## `RoadblockLook._draw_roadblock()` repeats one segment capped by `EventPictures.ROADBLOCK_END`
-## through `SpreadLook._draw_spread()`: the broadside `EventPictures.ROADBLOCK_SEGMENT`, or the
-## end-on `EventPictures.ROADBLOCK_SEGMENT_VERTICAL` down a north-south column, the rail-with-caps
-## construction `roadworks` reads as one thing. `art/events/checkpoint_block.svg` is the badge's own
-## icon (`EventPictures.icon_for()`): a badge is read small, and the concrete-block silhouette is
-## the clearest single frame of "a street being held".
+## **Drawn as one continuous barrier, not a row of blocks** (PLAYTEST-55): the pieces of the kit its body covers
+## (`RoadblockPieces`), the police's until day 12 and the army's from day 13 (`BarrierKit.force_on()`). A thought about it
+## shows a sidewalk's piece (`BarrierKit.icon()`).
 ##
 ## **Its band covers its own sidewalk and the road, and leaves the far sidewalk whole** ("okay let's
 ## use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road", inbox
@@ -2294,9 +2285,7 @@ func _roadblock() -> EventDef:
 ## way (`BodySpec.Span.WHOLE_STREET`), so it covers the whole street, 240 or 288px, and shuts both sidewalks ("there are two kinds of
 ## roadblocks. one that is open and one that is closing the street", inbox #1491 in silky-lemur;
 ## "close the street fully", PLAYTEST-135 7). It has a picture and a badge of its own
-## (`EventDef.Look.CLOSING_ROADBLOCK`): a lower barrier with a coil of razor wire along its top,
-## drawn wall to wall at the width it collides at, so the badge says which kind is coming before
-## either is in sight, whether she can get past it or has to go round.
+## (`EventDef.Look.CLOSING_ROADBLOCK`): the same pieces laid from wall to wall, and the road's, with its sign, in a thought.
 ##
 ## **It stands only where a closed street is allowed.** On a street her routes run down the
 ## one-sidewalk rule (`OneSidewalkOpenRule`) reads its band at the street's middle and refuses it,
@@ -3101,18 +3090,17 @@ func _scaffolding() -> EventDef:
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
-## A hard seal: a crater with water across the asphalt and a municipal barrier at each kerb, "the
-## one that explains why the road is out too" (`docs/DECISIONS.md`, "Eight seal pictures").
-## Single-copy geometry, as `fallen_tree` and `car_accident`. The fountain surges and splashes over
-## two frames (`EventPictures.BURST_MAIN_B` and its vertical sibling), so the water reads as water.
+## A hard seal: the road torn open from house to house, water shooting out of the break and running off to one side, "the
+## one that explains why the road is out too" (`docs/DECISIONS.md`, "Eight seal pictures"). A loop of pictures of a model
+## (`StreetLoop`), solid on the torn road and on the water one cannot see through.
 func _burst_water_main() -> EventDef:
 	var row := _draft("burst_water_main")
 	row.scripted_on(0, 1)
-	# The crater is sunk into the road, not standing above it, so the body and the barriers keep
-	# their ordinary geometry and only the shadow patch is refused (its look casts none).
+	# The ground is torn open and not covered, so no patch of shade goes under it: what stands up out of it has the long
+	# shadow of its model.
 	row.look(LookSpec.of(EventDef.Look.BURST_MAIN).casting_no_shadow())
-	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
-			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
+	row.body(BodySpec.filling_a_street(&"burst_water_main", _lattice.across().width_px(), _lattice.up().width_px()) \
+			.walked_round().parked())
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a seal that shuts its street: its thought is the turn-back one, once she stands
@@ -3131,7 +3119,7 @@ func _works_fence() -> EventDef:
 	var row := _draft("works_fence")
 	row.scripted_on(0, 1)
 	# Mesh panels on feet cast thin lines, not a slab, so no body shadow patch goes under the
-	# picture, as under the burst main.
+	# picture.
 	row.look(LookSpec.of(EventDef.Look.WORKS_FENCE).casting_no_shadow())
 	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
 			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
@@ -3259,8 +3247,8 @@ func _checkpoint_hut() -> EventDef:
 ## the disc was, on whichever street the door stands, every reach read off the row (the planners'
 ## clearances, the rig's ground under the boom, how near the arm may be to her before it stays up)
 ## is unchanged on the road it was written for, and the lane tiles the disc covered, whose centres lie on
-## the spine, stay covered. The drawn arm is one picture, drawn over a road of
-## `EventPictures.BOOM_DRAWN_OVER_ROAD` and stretched along the arm to the road it bars (`CheckpointLook`).
+## the spine, stay covered. Each of the two
+## roads has a picture of its own (`BarrierKit.boom()`).
 const CHECKPOINT_BOOM_RADIUS := 12.0
 
 ## The boom over the roadway between a door's two huts. **It never inspects her**: a lowered boom is

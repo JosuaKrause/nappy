@@ -4,7 +4,8 @@ extends RefCounted
 ## taken away, which is the street without a body on any garbage.
 ##
 ## - **`PASS`**, one after another past `EACH` large heaps of every kind of sidewalk, along each line of `LINES` (by the wall, in the
-##   middle, by the curb): `ready` steps aside `SEES_IT` px before the heap, `late` only once it has stopped her.
+##   middle, by the curb): `ready` steps aside `SEES_IT` px before the heap, `late` only once it has stopped her. Another heap by the
+##   same wall within that run is gone round in the same way.
 ## - **`WAY`**, the ways of the day's task: from her door to the mark, from the mark to the swing of day 12 or the roadblock of day
 ##   13, and on the last day from her door to the station's.
 ##
@@ -13,6 +14,7 @@ extends RefCounted
 ##
 ##     SEEDS=401 DAYS=12 EACH=4 tools/test.sh probes/breezy_plover_run_past_a_heap.gd
 ##
+## With `BEHIND=40` he starts so many px behind her and not `FAR_BEHIND`.
 ## With `ONLY=116,144` the heap on that tile alone, and a `HELD` line for what holds her up there.
 
 const Seat := preload("res://tests/seat.gd")
@@ -23,8 +25,8 @@ const WALLS := {"upper": Vector2i.UP, "lower": Vector2i.DOWN, "beside": Vector2i
 const LINES: Array[String] = ["wall", "middle", "curb"]
 ## How far before a heap a player who sees it steps aside, in px: under half a second of her run.
 const SEES_IT := 90.0
-## How far behind her he starts, in px.
-const BEHIND := 90.0
+## How far behind her he starts, in px, or `BEHIND`.
+const FAR_BEHIND := 90.0
 const BEFORE := 220.0
 const AFTER := 160.0
 const FASTER := 8
@@ -109,6 +111,20 @@ func _heaps(city: City, toward: Vector2i) -> Array[GarbageSacks.Placed]:
 			found.append(placed)
 	return found
 
+## What each large heap covers that leans on the wall `heap` leans on within the run past it, `heap` with them.
+func _by_the_same_wall(city: City, heap: GarbageSacks.Placed) -> Array[Rect2]:
+	var wall := Vector2(heap.site().wall())
+	var found: Array[Rect2] = []
+	for placed: GarbageSacks.Placed in city.get("_garbage") as Dictionary:
+		var way := placed.at() - heap.at()
+		if not placed.stops_her() or placed.site().wall() != heap.site().wall() or absf(way.dot(wall)) > 8.0 or way.length() > BEFORE + AFTER:
+			continue
+		var covered := placed.body()[0]
+		for rect in placed.body():
+			covered = covered.merge(rect)
+		found.append(covered)
+	return found
+
 ## Puts the bodies of every large heap into the world and on the map's record, or takes them out of both.
 func _stand(city: City, solid: bool) -> void:
 	var garbage: Dictionary = city.get("_garbage")
@@ -128,6 +144,7 @@ func _past(t: TestRunner, told: String, side: String, city: City, her: Stroller,
 		covered = covered.merge(rect)
 	var middle := covered.get_center()
 	var deep := covered.size.dot(wall.abs())
+	var heaps := _by_the_same_wall(city, heap)
 	var half := covered.size.dot(along) * 0.5
 	var sidewalk := city.map().lattice().streets(wall.x != 0.0).sidewalk_px()
 	# How far each line lies from the house's wall, in px.
@@ -150,12 +167,15 @@ func _past(t: TestRunner, told: String, side: String, city: City, her: Stroller,
 					if stopped <= 6:
 						stopped = stopped + 1 if slow_now else 0
 					seen["stopped"] = stopped
-					var steps_aside := solid and on < half + 14.0 and (on > -half - SEES_IT if how == "ready" else stopped > 6)
+					var steps_aside := solid and heaps.any(func(one: Rect2) -> bool:
+						var past_it := (her.global_position - one.get_center()).dot(along)
+						var its_half := one.size.dot(along) * 0.5
+						return past_it < its_half + 14.0 and past_it > -its_half - SEES_IT) and (how == "ready" or stopped > 6)
 					var goes_to := aside if steps_aside else her_line
 					var off := (goes_to - her.global_position).dot(wall)
 					return along * 40.0 + wall * (off if absf(off) > 4.0 else 0.0)
 				both.append(await _run(t, her, events, her_line - along * (half + BEFORE),
-						(from_the_wall.call(sidewalk * 0.5) as Vector2) - along * (half + BEFORE + BEHIND), along, steer))
+						(from_the_wall.call(sidewalk * 0.5) as Vector2) - along * (half + BEFORE + _behind()), along, steer))
 			if not both[1].arrived or both[1].slow > 0.1:
 				print("ELSE %s at %s by the %s, %s: something else holds her there: %s" % [told, city.map().world_to_tile(heap.at()), line, how, both[1].told()])
 				continue
@@ -195,7 +215,7 @@ func _way(t: TestRunner, told: String, city: City, her: Stroller, events: EventM
 			var after := _next(map, field, next)
 			# Round a corner by its middle, straight on to the tile after.
 			return map.tile_to_world(after if (after - next) == (next - at) or her.global_position.distance_to(map.tile_to_world(next)) < 8.0 else next) - her.global_position
-		var went := await _run(t, her, events, map.tile_to_world(start), map.tile_to_world(start) + Vector2(BEHIND, 0.0), Vector2.DOWN, steer, 60.0)
+		var went := await _run(t, her, events, map.tile_to_world(start), map.tile_to_world(start) + Vector2(_behind(), 0.0), Vector2.DOWN, steer, 60.0)
 		print("WAY %s, %s: %d tiles, %s, she is at %s, %d tiles before it" % [told, "with the heaps" if solid else "without",
 				map.distance_at(field, start), went.told(), map.world_to_tile(her.global_position), map.distance_at(field, map.world_to_tile(her.global_position))])
 	_stand(city, true)
@@ -244,6 +264,9 @@ func _run(t: TestRunner, her: Stroller, events: EventManager, start: Vector2, hi
 	if _him(robber) != null:
 		events.retire(_him(robber))
 	return went
+
+static func _behind() -> float:
+	return float(OS.get_environment("BEHIND")) if OS.has_environment("BEHIND") else FAR_BEHIND
 
 static func _him(id: int) -> EventInstance:
 	return instance_from_id(id) as EventInstance if is_instance_id_valid(id) else null

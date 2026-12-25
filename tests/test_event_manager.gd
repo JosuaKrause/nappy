@@ -1307,9 +1307,9 @@ func _test_the_cyclist_is_warned_shortly_before_he_arrives(t: TestRunner) -> voi
 		probe_edge.free()
 	t.check(measured >= 2, "the cyclist was walked on both axes (%d)" % measured)
 
-## **A parked engine closes no street.** The engine parks on the carriageway's near tile across from
-## the fire (`CityMap.kerb_across_from()`), its body a capsule along the street. On drawn streets, at
-## every such kerb tried, every tile the body overlaps at all is blocked, and the street it stands in
+## **A parked engine closes no street.** The engine parks on the road before the fire
+## (`RoadsToAFront.stops_for()`), its body a capsule along the street. On drawn streets, at
+## every such place tried, every tile the body overlaps at all is blocked, and the street it stands in
 ## counts as closed unless a way along it past the body is left inside its own corridor. The same check
 ## run with a body the street's whole width finds the street closed, which is what shows it can fail.
 ## Not closing a street is the part of the route-redundancy guarantee (the **city** skill: distinct routes
@@ -1327,10 +1327,8 @@ func _test_a_parked_body_closes_no_street(t: TestRunner) -> void:
 	t.check(wide > 0, "and a body the street's whole width closes the street it stands in (%d of %d kerbs)"
 			% [wide, kerbs.size()])
 
-## The kerbs a summoned engine can park at on `map`, as `[park, along]`: the carriageway tile
-## against the kerb across from every sidewalk tile beside a carriageway
-## (`CityMap.kerb_across_from()`, the same tile from either sidewalk tile of a kerb), sampled across
-## the map, and the street's own axis there.
+## The places a summoned engine can park at on `map`, as `[park, along]`: before the sidewalk tiles beside a road
+## (`EngineStop.beside()`), sampled across the map, and the street's own axis there.
 func _kerbs(map: CityMap) -> Array[Array]:
 	var kerbs: Array[Array] = []
 	var tile_count := map.size_in_tiles().x * map.size_in_tiles().y
@@ -1340,7 +1338,7 @@ func _kerbs(map: CityMap) -> Array[Array]:
 		var inward := map.pavement_inward(tile)
 		if inward == Vector2i.ZERO:
 			continue
-		var park := map.kerb_across_from(map.tile_to_world(tile))
+		var park := EngineStop.beside(map, map.tile_to_world(tile))
 		if park == Vector2.INF or not Tile.is_road(map.tile_type_at_world(park)):
 			continue
 		kerbs.append([park, Vector2(absf(float(inward.y)), absf(float(inward.x)))])

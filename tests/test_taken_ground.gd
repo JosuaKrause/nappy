@@ -46,6 +46,14 @@ func run(t: TestRunner) -> void:
 	t.check(not TakenGround.new(map, [robber] as Array[EventPlan], no_doors).is_free(box), "who stands and waits does, with no body")
 	t.check(TakenGround.new(map, [EventPlan.new(Shipped.rows().by_id("alley_mouse"), AT)] as Array[EventPlan], no_doors).is_free(box),
 			"but not the mouse, which lives by the garbage")
+	var burst := EventPlan.new(Shipped.rows().by_id("burst_water_main"), AT)
+	var torn := burst.body_ground().box()
+	var along := Vector2.RIGHT if torn.size.x < torn.size.y else Vector2.DOWN
+	var end := torn.get_center() + along * absf(along.dot(torn.size)) * 0.5
+	var beside_a_main := TakenGround.new(map, [burst] as Array[EventPlan], no_doors)
+	t.check(not beside_a_main.is_free(Rect2(torn.get_center() - box.size * 0.5, box.size)), "a burst water main does")
+	t.check(not beside_a_main.is_free(Rect2(end + along * 16.0 - box.size * 0.5, box.size)), "and so do the cones beside it, past its body")
+	t.check(beside_a_main.is_free(Rect2(end + along * 60.0 - box.size * 0.5, box.size)), "but not the street past them")
 	var treed := MapWithATree.new(Lattices.game())
 	t.check(not TakenGround.new(treed, none, no_doors).is_free(box), "a street tree does, as wide as its pit")
 	t.check(TakenGround.new(treed, none, no_doors).is_free(Rect2(box.position + Vector2(60.0, 0.0), box.size)), "and no wider")

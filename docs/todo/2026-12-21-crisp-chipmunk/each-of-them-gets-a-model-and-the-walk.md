@@ -4,7 +4,7 @@
 
 **The player's words it rests on:** "with 8 it just doesn't look good" (inbox #2552 in fluffy-koala), said of the city's people.
 
-**What it takes**, for each of the neighbor, the dog walker, the two schoolchildren, the chatting mother and the dragged passer-by: a model after today's drawing, shown to the player on the page of new models (pull request #2231, the entry brisk-toad) before it goes in; then the walk as leafy-stork builds it (`Stride`, 32 pictures, a step rate that fits the model's own stride).
+**What it takes**, for each of the neighbor, the two schoolchildren, the chatting mother and the dragged passer-by: a model after today's drawing, shown to the player on the page of new models (pull request #2231, the entry brisk-toad); then the walk as leafy-stork builds it (`Stride`, 32 pictures, a step rate that fits the model's own stride).
 
 **What stays:** who each of them is at a glance, and where and how fast they walk.
 

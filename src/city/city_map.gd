@@ -548,6 +548,10 @@ func calm_blocks_now() -> Array[Vector2i]:
 func fenced_park_block() -> Vector2i:
 	return _fenced_park
 
+## Whether `tile` is ground of today's fenced park (`_fenced_tiles`), and so shut by the park's fence and not by a closed street.
+func is_in_the_fenced_park(tile: Vector2i) -> bool:
+	return _fenced_tiles.has(tile)
+
 ## The act today's fenced park was chosen in, or 0 when none stands today (`_fenced_park_act`).
 func fenced_park_act() -> int:
 	return _fenced_park_act
@@ -673,16 +677,6 @@ func park_furniture(block: Vector2i) -> ParkFurniture:
 		_park_furniture[block] = ParkFurniture.new(park, hash("park_furniture:%d:%d:%d" % [city_seed(), block.x, block.y]),
 				float(open.get_area()) / float(size.x * size.y), park.laid_out() if layout_of(block).has_playground() else null)
 	return _park_furniture[block]
-
-## Overrides WorldMap.has_something_of_its_own_on.
-func has_something_of_its_own_on(ground: Rect2) -> bool:
-	if super(ground):
-		return true
-	var middle := ground.get_center()
-	if not tile_at(world_to_tile(middle)) in [GameEnums.TileType.PARK, GameEnums.TileType.PLAYGROUND]:
-		return false
-	var park := park_furniture(lot_holding(middle))
-	return park != null and park.stands_on(ground)
 
 ## The blocks that have a layout (`_block_layouts`).
 func blocks_with_layouts() -> Array:
@@ -1576,27 +1570,6 @@ func pavement_inward(tile: Vector2i) -> Vector2i:
 		return Vector2i.ZERO
 	return _lattice.sidewalk_side_at(tile)
 
-## The nearest road tile across the kerb from the sidewalk point `at`, as the point straight across
-## the corridor from it: from either of the two sidewalk tiles beside one kerb it is the road tile
-## against that kerb, the carriageway's first tile on that side, so the block-side tile and the
-## kerb-side tile of a corridor's sidewalk answer the same tile. `Vector2.INF` where `at` is not on
-## a sidewalk beside a carriageway, a point with no kerb in front of it.
-##
-## `pavement_inward()` points away from the carriageway, so the road lies the other way; how many
-## tiles away it is follows from the point's offset in its corridor (`corridor_offsets()`): the
-## tiles of the sidewalk band that remain between the point and the carriageway.
-func kerb_across_from(at: Vector2) -> Vector2:
-	var tile := world_to_tile(at)
-	var inward := pavement_inward(tile)
-	if inward == Vector2i.ZERO:
-		return Vector2.INF
-	var offsets := corridor_offsets(tile)
-	var street := _lattice.streets(inward.x != 0)
-	var offset := offsets.x if inward.x != 0 else offsets.y
-	var tiles_to_the_road := (street.road_start() - offset if offset < street.road_start()
-			else offset - (street.road_end() - 1))
-	return at + (tile_to_world(tile - inward * tiles_to_the_road) - tile_to_world(tile))
-
 ## Walkable *and* open: what the player can actually use today. Anything choosing a place to
 ## put something — an event, a crowd agent, a resistance contact — wants this rather than
 ## `is_walkable`, or it will put it somewhere nobody can reach.
@@ -1676,6 +1649,9 @@ func anchor_of(block: Vector2i) -> Vector2i:
 ## day's tiles from the doorstep with every barrier tile added on top, and whatever a closed
 ## street's own ground the flood never reaches is what goes in `_closed_tiles`.
 ##
+## **A road dug up in one of them (`dug_up`) is barrier as well**: nobody walks over it, or on the ground between it and the
+## street's end that nothing else opens on.
+##
 ## Built once for every closure of the day together, not one at a time: whether a bypass survives
 ## can depend on ground a *different* closure also touches, so the barrier tiles of the whole set
 ## have to be down before any of them is judged.
@@ -1685,7 +1661,7 @@ func anchor_of(block: Vector2i) -> Vector2i:
 ## of that ground's fence, not a street, so it adds nothing here: its ground is already in. A
 ## `_shut_calm` area that is not `_fenced_park` is not: its ground stays open, so it is not a barrier
 ## anything needs to route around.
-func close_streets(closures: Array[RoadClosure]) -> void:
+func close_streets(closures: Array[RoadClosure], dug_up: Array[RoadDugUp] = []) -> void:
 	_closed_tiles.clear()
 	_day_record_version += 1
 	_closed_tiles.merge(_fenced_tiles)
@@ -1700,6 +1676,9 @@ func close_streets(closures: Array[RoadClosure]) -> void:
 		for mouth in closure.mouth_rects():
 			for tile in rect_tiles(mouth):
 				barrier_tiles[tile] = true
+	for road in dug_up:
+		for tile in road.tiles():
+			barrier_tiles[tile] = true
 	var grid := ReachabilityGrid.build(self)
 	var reached := grid.flood([world_to_tile(doorstep_world_position())], barrier_tiles)
 	for closure in streets:

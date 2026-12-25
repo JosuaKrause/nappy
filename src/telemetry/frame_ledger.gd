@@ -60,12 +60,14 @@ const RENDER_CPU_USEC := 21
 ## events, the danger halos' rims, scenery, the danger badges, her own stroller, and every other),
 ## so a kind's counter is `DRAWS_CROWD + kind` (`FrameRecord.drew()`).
 const DRAWS_CROWD := 22
+## 1 in a frame of day 1's opening shot, 0 in a frame of play.
+const OPENING_SHOT := 29
 const COUNTER_NAMES: Array[String] = ["physics_steps", "timer_calls", "scenery_updates",
 	"scenery_over_budget_usec", "scenery_deferred_usec", "jobs_ground", "jobs_building",
 	"jobs_prop", "jobs_shadow", "jobs_decal", "guard_preparations", "drawn", "draw_calls",
 	"render_objects", "primitives", "crowd_agents", "live_events", "player_x", "player_y", "day",
 	"process_frame", "render_cpu_usec", "draws_crowd", "draws_events", "draws_halos",
-	"draws_scenery", "draws_badges", "draws_player", "draws_other"]
+	"draws_scenery", "draws_badges", "draws_player", "draws_other", "opening_shot"]
 ## The summary's name for a slow frame whose callbacks fit inside one display budget.
 const OUTSIDE_CALLBACKS := "outside_callbacks"
 ## The readout's short names, so three costs fit the readout's width.
@@ -79,7 +81,7 @@ const FRAME := 1
 const SLOW := 2
 const FIRST_BUCKET := 3
 const FIRST_COUNTER := FIRST_BUCKET + 14
-const WIDTH := FIRST_COUNTER + 29
+const WIDTH := FIRST_COUNTER + 30
 
 enum Phase { NONE, IN_FRAME, AFTER_PROCESS, AFTER_DRAW }
 

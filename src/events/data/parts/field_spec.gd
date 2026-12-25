@@ -164,6 +164,10 @@ func core_reach() -> float:
 func pulses_every() -> float:
 	return _pulse
 
+## How far into a beat of its pulse it is at `age`, 0 to 1: quietest at 0 and loudest at 0.5. 0 for a field that does not pulse.
+func into_a_beat(age: float) -> float:
+	return fposmod(age / _pulse, 1.0) if _pulse > 0.0 else 0.0
+
 ## Whether what it lands on her ignores every wall between, where every other field stops at one.
 func passes_walls() -> bool:
 	return _passes_walls
@@ -196,7 +200,7 @@ func peak_through(age: float, into_its_burst: float, lasts: float, beat := -1.0)
 		if beat >= 0.0:
 			value *= beat
 		else:
-			var phase := TAU * age / _pulse
+			var phase := TAU * into_a_beat(age)
 			value *= 0.25 + 0.75 * (0.5 - 0.5 * cos(phase))
 	return value
 

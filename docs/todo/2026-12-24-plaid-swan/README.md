@@ -2,7 +2,7 @@ priority: now
 
 # plaid-swan — The burst water main modelled anew: a broken pipe in a washed-out hole · filed 2026-12-24
 
-**The player's words** (the playtest files are `docs/playtests/2026-12-24-brisk-alpaca.md`, and for the older words that hold for the new model `docs/playtests/PLAYTEST-66.md`, `docs/playtests/PLAYTEST-128.md`, `docs/playtests/2026-09-26-sunny-lynx.md` and `docs/playtests/2026-12-24-spry-hedgehog.md`), direct quotes, in the order said:
+**The player's words** (the playtest files are `docs/playtests/2026-12-24-brisk-alpaca.md`, and for the older words that hold for the new model `docs/playtests/PLAYTEST-66.md`, `docs/playtests/PLAYTEST-128.md`, `docs/playtests/2026-09-26-sunny-lynx.md` and `docs/playtests/2026-12-24-spry-hedgehog.md`; what they said of the first still picture of the new model is in the item, from `docs/playtests/2026-12-24-grassy-pelican.md`, and of its still of the street running up from `docs/playtests/2026-12-25-spotted-otter.md`), direct quotes, in the order said:
 
 - "don't draw a shadow for water main breaks." (PLAYTEST-66).
 - "splashing water (from the main break) or puffs of smoke (from the car crash) or steam (from the escape) should have (at least) a two frame animation to convey what they are better" (PLAYTEST-128 12).
@@ -12,6 +12,7 @@ priority: now
 - "is that sped up?" (inbox #2800 in brisk-alpaca), of the clip of the burst water main in the running game.
 - "The water main break. Let's start from the pipe excavation model and put a break in the pipe." · "Let's water come out from there." · "Pool a little bit in the hole (the water won't fill up the hole fully. It will wash out the hole instead) the walls will wash out a bit and the asphalt will cave in." · "That's where we're at when she comes by" (inbox #2800 in brisk-alpaca).
 - "you don't have to literally take that model since the hole probably wouldn't stretch the while street like in the excavation and instead of construction equipment there would only be a safety barrier" (inbox #2803 in brisk-alpaca), of the assistant's sentence "dug-up pit of the closed road, with the old rusty pipe running across the street".
+- "Broken pipe, street up -- this one looks good" (inbox #2813 in spotted-otter), of the still of the new model on a street running up, with a row of barriers on each side.
 
 **Read as** (the assistant's reading, not the player's words):
 
