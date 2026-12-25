@@ -143,8 +143,7 @@ func use_row_listener(listener: Callable) -> void:
 func _tell_where_it_stands(def: EventDef, at: Vector2, facing: Vector2) -> void:
 	if not _row_listener.is_valid():
 		return
-	var plan := EventPlan.new(def, at)
-	plan.face(facing)
+	var plan := EventPlan.as_it_stands(def, at, facing)
 	if not plan.standing_ground().is_empty():
 		_row_listener.call(plan)
 

@@ -88,6 +88,14 @@ func _init(definition: EventDef, at: Vector2,
 		_set_off_by_a_place = definition.is_set_off_by_a_place()
 		_lethal_and_standing = definition.ends_the_day() and not definition.pursues()
 
+## The plan of something that stands at `at` facing `facing` with none of its own: `row` as its event holds it, fitted to no
+## street and no vehicle anew, so that the ground is the one that event stands on (`EventSpawner.use_row_listener()`).
+static func as_it_stands(row: EventDef, at: Vector2, facing: Vector2) -> EventPlan:
+	var plan := EventPlan.new(null, at)
+	plan._def = row
+	plan._facing = facing
+	return plan
+
 ## Whether this plan's instance comes again once it is done (`comes_again_every()`,
 ## `comes_again_after()`).
 func repeats() -> bool:

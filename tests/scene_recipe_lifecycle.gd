@@ -365,6 +365,7 @@ static func scene_of(main: Node) -> SceneRecipeRuntime:
 			return child
 	return null
 
+## The tiles from `start` to the nearest beyond a bounded scene's ground, round whatever solid stands on the way.
 func exterior_path(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 	var pending: Array[Vector2i] = [start]
 	var previous := {start: start}
@@ -380,12 +381,12 @@ func exterior_path(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 			return path
 		for offset: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next := tile + offset
-			if not previous.has(next) and map.is_open(next):
+			if not previous.has(next) and map.is_open(next) and not map.is_obstructed(next):
 				previous[next] = tile
 				pending.append(next)
 	return []
 
-## The open tiles from `start` to the cut-off tile (`CityMap.is_cut_off()`) nearest it through the
+## The open tiles with no body on them from `start` to the cut-off tile (`CityMap.is_cut_off()`) nearest it through the
 ## stretch's own ground, the cut-off tile last; empty when none is reached.
 func path_to_the_void(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 	var pending: Array[Vector2i] = [start]
@@ -405,7 +406,7 @@ func path_to_the_void(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 					path.push_front(tile)
 				path.append(next)
 				return path
-			if map.in_stretch(next) and map.is_open(next):
+			if map.in_stretch(next) and map.is_open(next) and not map.is_obstructed(next):
 				previous[next] = tile
 				pending.append(next)
 	return []
