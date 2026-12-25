@@ -81,8 +81,8 @@ street filled up to tile 164 the two days are equal, and with every street fille
 
 **The route rig's recorded walk of day 10 (run seed 2) is recorded again**, for whoever looks on. Everything on that street stands where it does on
 main, two crashes among it, at (1072, 3240) and (1680, 3240). On main she walked its lower sidewalk along the houses, at y 3342; here somebody looks
-on there beside the second crash, so for a second and a half she takes the lane along the curb, at y 3306, and is back on the old walk before she
-turns. The first thirty samples are the old ones, the last seven within 0.3 px.
+on there beside the second crash, so for about four seconds she takes the lane along the curb, at y 3306, and is back on the old walk before she
+turns. The first thirty samples are the old ones, the last six within 0.3 px.
 
 **What her own walk lays comes as on main.** Ten cities, days 1 to 14, she walks the day's longest route out and home for four minutes
 (`tests/probes/sunny_trout_what_her_walk_lays.gd`): day 3's fire in all ten and 358 poster crews, each at the same second and in the same place as
