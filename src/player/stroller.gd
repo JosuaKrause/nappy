@@ -722,6 +722,16 @@ func lead(heading: Vector2, speed: float) -> void:
 	if speed <= 0.0:
 		velocity = Vector2.ZERO
 
+## Darkens what hangs over her, `share` of the way to nothing (0 for none of it): the baby's cue, her exclamation mark and
+## her thought, whatever of hers is on the warning layer. That is over the stone of the tunnel she is walked into, where the
+## dark that lies over her cannot reach them.
+func go_into_the_dark(share: float) -> void:
+	var left := 1.0 - clampf(share, 0.0, 1.0)
+	for child in get_children():
+		var hanging := child as CanvasItem
+		if hanging != null and DrawLayer.is_drawn_on(hanging, DrawLayer.Layer.WARNING):
+			hanging.self_modulate = Color(left, left, left, left)
+
 ## Hands her back to her own input and her own ground after `lead()`, standing still.
 func release() -> void:
 	if not is_led():
@@ -1206,6 +1216,7 @@ func reset_at(where: Vector2, look: Vector2 = Vector2.DOWN) -> void:
 	global_position = where
 	_outright_moves += 1
 	velocity = Vector2.ZERO
+	go_into_the_dark(0.0)
 	_facing = look.normalized()
 	_has_stepped = false
 	_shove = Vector2.ZERO

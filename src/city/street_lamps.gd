@@ -27,6 +27,8 @@ const GLOW_STEPS := 32
 ## Said on a change, with the strength of the ground light from 0 to 1: **0 is a lamp that is out, and
 ## anything above it a lit one**.
 signal glowing(strength: float)
+## Said when the city's power goes or comes back, for a lamp that burns by day too: the ones inside the tunnel.
+signal powered(on: bool)
 
 var _daylight := 1.0
 var _powered := true
@@ -39,7 +41,9 @@ func use_daylight(fraction: float) -> void:
 
 ## Switches the city's power: with it off no lamp is lit, whatever the light.
 func switch_power(on: bool) -> void:
-	_powered = on
+	if on != _powered:
+		_powered = on
+		powered.emit(on)
 	_decide()
 
 ## How strong the light on the ground is now, as `glowing` last said it: for a lamp stood while they are lit.

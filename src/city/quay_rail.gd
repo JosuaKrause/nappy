@@ -1,7 +1,7 @@
 class_name QuayRail
 extends ScenerySprite
 ## The guard rail along the southern bulkhead, the sea wall the city's south side ends at: one run of
-## `art/props/quay_rail.svg` laid end to end eastward from the node's origin, a segment a bulkhead
+## the modelled rail (`art/illustrated/city-edge/quay_rail.png`) laid end to end eastward from the node's origin, a segment a bulkhead
 ## cell, its posts standing on the seaward edge of the wall's coping (`FOOT_BELOW_EDGE`).
 ##
 ## **It changes nothing about the route decision.** It stands in the bulkhead row, outside the map,
@@ -14,33 +14,35 @@ extends ScenerySprite
 ## walker standing on that row is behind the rail, and drawn behind it, as the lanterns standing in
 ## its line sort. The node's origin is the run's west end on the posts' foot line, south of every
 ## pixel anybody can stand on, so the rail sorts in front of every walker whose picture it meets.
-## The city lays one run each side of the bridge, so the rail stops where the deck's own parapet
-## takes over.
+## The city lays one run each side of the bridge, and the last piece of a run is cut where the run ends, so the rail
+## goes up to the stone the bridge comes ashore on.
 ##
 ## **One node a run, resident as a whole**, so it is never partly drawn: its residency bounds are its
 ## whole length (`_scenery_bounds()`), as the bridge deck's are, and the rail is drawn end to end
 ## or not at all.
 
-## The region name on the `street_kit` atlas group.
-const RAIL := &"props/quay_rail"
+## The region name on the `city_edge` atlas group.
+const RAIL := &"illustrated/city-edge/quay_rail"
 ## The atlas group the segment is on, acquired on entering the tree and released on leaving it.
-const ATLAS_GROUP := &"street_kit"
+const ATLAS_GROUP := CityEdge.GROUP
 ## How far south of the map's edge the posts' foot stands, in px: the coping's seaward edge, the
-## coping being the bulkhead tile's rows 0 to 6 (`art/tiles/bulkhead.svg`). The lanterns' plinths
+## coping being the sea wall's rows 0 to 6. The lanterns' plinths
 ## stand on the same line (`QuayLantern.ANCHOR_BELOW_EDGE`). The picture and this number describe
 ## one line.
-const FOOT_BELOW_EDGE := 5.5
-## How far below the segment picture's top edge the posts' foot is, in px (`quay_rail.svg`).
-const FOOT_IN_PICTURE := 16.0
+const FOOT_BELOW_EDGE := 4.5
+## How far below the segment picture's top edge the posts' foot is, in px.
+const FOOT_IN_PICTURE := 25.0
 
-## How far the run reaches east of the origin, in px; a whole number of bulkhead cells.
+## How far the run reaches east of the origin, in px.
 var _length := 0.0
 ## The baked atlas pages the segment is drawn from (`AtlasLibrary`), handed by the city.
 var _atlas: AtlasLibrary = null
+var _drawer: SceneryDrawer = null
 
-## Dresses the run before it is added: `length` px of rail drawn from `library`.
-func dress(library: AtlasLibrary, length: float) -> void:
+## Dresses the run before it is added: `length` px of rail drawn from `library` through `drawer`.
+func dress(library: AtlasLibrary, drawer: SceneryDrawer, length: float) -> void:
 	_atlas = library
+	_drawer = drawer
 	_length = length
 
 func _enter_tree() -> void:
@@ -54,9 +56,10 @@ func _draw() -> void:
 		return
 	var texture := _atlas.region(RAIL)
 	var extent := texture.get_size()
-	for segment in int(ceil(_length / extent.x)):
-		draw_texture_rect(texture,
-				Rect2(Vector2(extent.x * segment, -FOOT_IN_PICTURE), extent), false)
+	for segment in ceili(_length / extent.x):
+		var from := extent.x * segment
+		var shown := Vector2(minf(extent.x, _length - from), extent.y)
+		_drawer.draw(self, texture, Rect2(Vector2(from, -FOOT_IN_PICTURE), shown), Rect2(Vector2.ZERO, shown))
 
 ## The run's own stretch for the residency test, in place of the 512px square every other
 ## structure uses: a tile's height from the picture's top edge, which holds the whole picture, along
