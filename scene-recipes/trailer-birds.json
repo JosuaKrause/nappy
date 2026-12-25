@@ -15,17 +15,17 @@
   },
   "playback": {
     "settled_camera": true,
-    "walk": "5.48w1.82@315@",
+    "walk": "4.06w1.35@315@",
     "smooth": true,
-    "duration": 7.3,
-    "capture_at": 3.61,
+    "duration": 5.41,
+    "capture_at": 2.67,
     "observations": [
-      {"tick":40,"subject":"player","condition":"moving"},
-      {"tick":60,"subject":"player","condition":"moving"},
-      {"tick":100,"subject":"birds","condition":"visible"},
-      {"tick":116,"subject":"player","condition":"moving"},
-      {"tick":160,"subject":"player","condition":"moving"},
-      {"tick":211,"subject":"player","condition":"moving"}
+      {"tick":30,"subject":"player","condition":"moving"},
+      {"tick":44,"subject":"player","condition":"moving"},
+      {"tick":74,"subject":"birds","condition":"visible"},
+      {"tick":86,"subject":"player","condition":"moving"},
+      {"tick":119,"subject":"player","condition":"moving"},
+      {"tick":156,"subject":"player","condition":"moving"}
     ]
   }
 }

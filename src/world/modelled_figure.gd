@@ -21,7 +21,7 @@ extends RefCounted
 ## foot going sideways stays where it was put down until it lifts (inbox #2499 in plush-beaver), and whoever
 ## draws him hands the ground of the moment that is drawn (`steps_between_ticks()`, `DrawnStep`). Up and down
 ## the screen the camera shortens a step, and the foot slides 11 px of it. His runs are drawn on the tick and
-## where he is.
+## where he is. A dog's run has 24 pictures and goes by in that moment's too.
 
 ## The baked page every picture of these men is on, whose holder every drawing of one has: a page beside the
 ## events', since the pictures of their walks do not fit on one with them.
@@ -86,11 +86,28 @@ const RUN_PICTURES := 8
 ## The ground one cycle of a walk covers, in px: what the men's own legs cover, as the pictures show it from
 ## the side, whichever way they go. At an officer's 80 px/s it is 2.1 cycles a second.
 const WALK_CYCLE := 38.0
+## The ground one cycle of a sprint covers, in px: three steps a second at what chases her goes at, the quickness the
+## sprint was picked at. *(inbox #2239 in velvet-ferret, the player: "Spring looks better", "*sprint".)* The pictures'
+## foot keeps its spot over 86.7 px, so it slides forward by a quarter of the way while it is down.
+const SPRINT_CYCLE := 2.0 * Tuning.PURSUER_SPEED / 3.0
+## The same of the jog a roadblock's guard leaves at: 2.1 steps a second at that pace, and the foot keeps its spot over
+## 121.3 px.
+const JOG_CYCLE := Tuning.PURSUER_SPEED / 1.07
 
 ## How long the dog that comes at her sits through one breath, takes to stand up, and one round of its warning, in seconds.
 const DOG_BREATH := 2.0
 const DOG_STANDS_UP := 0.25
 const DOG_WARNS := 0.8
+
+## **The two parts of a dog's bound in which it is in the air**, from and to as shares of a cycle: after its hind legs have
+## pushed off and after its forelegs have (`GAITS` in `dog.py`, its pictures' own script).
+const DOG_FLIES: Array[Vector2] = [Vector2(0.315, 0.47), Vector2(0.795, 1.0)]
+## The ground one bound covers, in px across the screen: two a second of the dog that comes at her, and 2.9 of the loose one.
+## Their legs cover less, and the rest is flown (`Gait.flying_farther()`).
+const CHARGE_CYCLE := Tuning.PURSUER_SPEED / 2.0
+const LOOSE_DOG_CYCLE := 56.2
+const CHARGING_DOGS_LEGS := 65.12
+const LOOSE_DOGS_LEGS := 45.14
 
 ## **One gait as pictures**: how many there are of him and of his shadow, the ground a cycle covers, and
 ## whether he is drawn on the ground of the picture that shows. A figure rendered in other numbers hands its
@@ -103,11 +120,19 @@ class Gait:
 	var _mirrored_on: int
 	## Whether a cycle covers less of the map up and down the screen (`as_the_camera_sees_it()`).
 	var _as_seen := false
+	## Whether his picture is picked for the moment that is drawn (`drawn_between_ticks()`).
+	var _between_ticks := false
+	## The parts of a cycle in which nobody's paw is down, each from and to as shares of it, and how much ground a px of
+	## what the legs cover is in them (`flying_farther()`); and what the legs cover in a cycle, in px.
+	var _flights: Array[Vector2] = []
+	var _flies := 1.0
+	var _legs_cover := 0.0
 
 	func _init(pictures: int, shadows: int, ground: float, keeps_the_foot_down: bool) -> void:
 		_pictures = Stride.new(pictures, ground)
 		_shadows = Stride.new(shadows, ground)
 		_keeps_the_foot_down = keeps_the_foot_down
+		_between_ticks = keeps_the_foot_down
 		_mirrored_on = _pictures.pictures_of_a_step()
 
 	## This gait for somebody whose arms do something of their own over it: **mirrored he goes on in the same
@@ -122,6 +147,44 @@ class Gait:
 		_as_seen = true
 		return self
 
+	## This gait, a run of so many pictures that more than one goes by in a tick: the picture is that of the moment that is
+	## drawn, as a walk's is.
+	func drawn_between_ticks() -> Gait:
+		_between_ticks = true
+		return self
+
+	func is_drawn_between_ticks() -> bool:
+		return _between_ticks
+
+	## This gait, made for legs that cover less in a cycle than it does: **whoever runs faster flies farther**. All that
+	## the cycle has over the `legs` px of the pictures is covered in `flights`, the parts of it, from and to, in which no
+	## paw is down, so that one that is down still stays where it was put.
+	func flying_farther(legs: float, flights: Array[Vector2]) -> Gait:
+		var in_the_air := 0.0
+		for flight in flights:
+			in_the_air += flight.y - flight.x
+		_flights = flights
+		_legs_cover = legs
+		_flies = 1.0 + (_pictures.ground() / legs - 1.0) / in_the_air
+		return self
+
+	## How far into a cycle `ground` px have brought him, 0 to 1.
+	func into_a_cycle(ground: float) -> float:
+		if _flights.is_empty():
+			return fposmod(ground / _pictures.ground(), 1.0)
+		# In shares of what the legs cover in a cycle, which the flights are `_flies` times as many of.
+		var left := fposmod(ground, _pictures.ground()) / _legs_cover
+		var share := 0.0
+		for flight in _flights:
+			if left < flight.x - share:
+				return share + left
+			left -= flight.x - share
+			if left < (flight.y - flight.x) * _flies:
+				return flight.x + left / _flies
+			left -= (flight.y - flight.x) * _flies
+			share = flight.y
+		return share + left
+
 	## What is done on the spot, **whose pictures follow the clock**: a round of them takes `seconds`, and whoever draws it
 	## hands seconds where the ground of a gait is asked for.
 	static func in_place(pictures: int, shadows: int, seconds: float) -> Gait:
@@ -134,7 +197,7 @@ class Gait:
 	static func walk() -> Gait:
 		return Gait.new(WALK_PICTURES, WALK_SHADOWS, WALK_CYCLE, true)
 
-	## A run whose foot keeps its spot over `ground` px a cycle. In 8 pictures, half of one is 5 px of ground or
+	## A run that covers `ground` px a cycle. In 8 pictures, half of one is 7 px of ground or
 	## more, so a man drawn on the ground of each would jump along.
 	static func run(ground: float) -> Gait:
 		return Gait.new(RUN_PICTURES, RUN_PICTURES, ground, false)
@@ -201,12 +264,10 @@ func _init(word: String, below_the_ground: float, ground_on_the_shadow: Vector2,
 ## **The policeman on foot** (`art/illustrated/policeman/`). His pictures are 44x50 with the ground at
 ## (22, 43) and his shadows 49x32 with it at (35, 6), which the render writes beside them
 ## (`pictures.json` in `docs/evidence/quiet-puffin-policeman-in-game-2026-12-14/`).
-##
-## His run takes the ground its foot keeps its spot over, 3 steps a second at the 130px/s of a chase.
 static func policeman() -> ModelledFigure:
 	return ModelledFigure.new("policeman", 7.0, Vector2(35.0, 6.0), {
 		Pose.WALKING: Gait.walk(),
-		Pose.RUNNING: Gait.run(86.7),
+		Pose.RUNNING: Gait.run(SPRINT_CYCLE),
 		Pose.HOLDING: Gait.walk(),
 	})
 
@@ -214,28 +275,26 @@ static func policeman() -> ModelledFigure:
 ## shadows 49x32 with it at (35, 6), which the render writes beside them (`pictures.json` in
 ## `docs/evidence/quiet-puffin-robber-in-game-2026-12-15/`).
 ##
-## His runs take the ground their foot keeps its spot over. Nothing about him is on one side but the bag he
-## runs away with; he reaches with the near hand, so his reach changes arms with the mirror.
+## Nothing about him is on one side but the bag he runs away with; he reaches with the near hand, so his reach changes arms with the mirror.
 static func robber() -> ModelledFigure:
 	return ModelledFigure.new("robber", 7.0, Vector2(35.0, 6.0), {
 		Pose.WALKING: Gait.walk(),
-		Pose.RUNNING: Gait.run(86.7),
+		Pose.RUNNING: Gait.run(SPRINT_CYCLE),
 		Pose.CREEPING: Gait.walk(),
-		Pose.FLEEING: Gait.run(86.7),
+		Pose.FLEEING: Gait.run(SPRINT_CYCLE),
 	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.CREEPING])
 
 ## **The guard** of the checkpoints and the roadblocks (`art/illustrated/guard/`). His pictures are 44x50 with
 ## the ground at (22, 43) and his shadows 51x31 with it at (37, 6), which the render writes beside them
 ## (`pictures.json` in `docs/evidence/quiet-puffin-guard-in-game-2026-12-15/`).
 ##
-## His two runs take the ground their foot keeps its spot over, the jog the longer of the two. Nothing about
-## him is on one side: he carries nothing, and he raises, reaches and holds with the hand that is seen.
+## Nothing about him is on one side: he carries nothing, and he raises, reaches and holds with the hand that is seen.
 static func guard() -> ModelledFigure:
 	return ModelledFigure.new("guard", 7.0, Vector2(37.0, 6.0), {
 		Pose.WALKING: Gait.walk(),
-		Pose.RUNNING: Gait.run(86.7),
+		Pose.RUNNING: Gait.run(SPRINT_CYCLE),
 		Pose.HOLDING: Gait.walk(),
-		Pose.JOGGING: Gait.run(121.3),
+		Pose.JOGGING: Gait.run(JOG_CYCLE),
 	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.HOLDING, Pose.JOGGING])
 
 ## **The man who walks up and down shouting** (`art/illustrated/shouter/`). His pictures are 46x51 with the
@@ -269,21 +328,26 @@ static func walked_dog() -> ModelledFigure:
 ## picture is the same one.
 static func loose_dog() -> ModelledFigure:
 	return ModelledFigure.new("loose-dog", 10.0, Vector2(24.0, 9.0), {
-		Pose.RUNNING: Gait.new(24, 12, 45.14, false).as_the_camera_sees_it().going_on_as_he_turns(),
-		Pose.RUNNING_BARKING: Gait.new(24, 12, 45.14, false).as_the_camera_sees_it().going_on_as_he_turns(),
+		Pose.RUNNING: _bound(LOOSE_DOG_CYCLE, LOOSE_DOGS_LEGS),
+		Pose.RUNNING_BARKING: _bound(LOOSE_DOG_CYCLE, LOOSE_DOGS_LEGS),
 	}, [Pose.RUNNING, Pose.RUNNING_BARKING])
 
 ## **The dog that comes at her** (`art/illustrated/charging-dog/`). What it does on the spot goes by seconds
 ## (`Gait.in_place()`).
 static func charging_dog() -> ModelledFigure:
 	return ModelledFigure.new("charging-dog", 13.0, Vector2(33.0, 13.0), {
-		Pose.RUNNING: Gait.new(24, 12, 65.12, false).as_the_camera_sees_it().going_on_as_he_turns(),
-		Pose.JOGGING: Gait.new(24, 12, 41.36, false).as_the_camera_sees_it(),
+		Pose.RUNNING: _bound(CHARGE_CYCLE, CHARGING_DOGS_LEGS),
+		Pose.JOGGING: Gait.new(24, 12, 41.36, false).as_the_camera_sees_it().drawn_between_ticks(),
 		Pose.SITTING: Gait.in_place(8, 1, DOG_BREATH),
 		Pose.RISING: Gait.in_place(6, 3, DOG_STANDS_UP),
 		Pose.ALERT: Gait.in_place(8, 1, DOG_WARNS),
 		Pose.ALERT_BARKING: Gait.in_place(2, 1, DOG_WARNS),
 	}, [Pose.RUNNING, Pose.JOGGING, Pose.SITTING, Pose.RISING, Pose.ALERT, Pose.ALERT_BARKING])
+
+## A dog's bound over `ground` px, whose legs cover `legs` of them.
+static func _bound(ground: float, legs: float) -> Gait:
+	return Gait.new(24, 12, ground, false).as_the_camera_sees_it().going_on_as_he_turns().drawn_between_ticks() \
+			.flying_farther(legs, DOG_FLIES)
 
 ## How much of the map a px of ground is, going the way of `sector`: the camera looks down at the street from 40 degrees over
 ## it and so shortens it up and down the screen.
@@ -294,6 +358,11 @@ static func ground_seen(sector: int) -> float:
 ## The ground one cycle of `pose` covers on the map, going the way of `sector`, in px.
 func ground_a_cycle(pose: Pose, sector: int) -> float:
 	return _gaits[pose].pictures().ground() * _gaits[pose].share(sector)
+
+## How far into a cycle of the gait `pose` `picture()` is for the same three, 0 to 1: for whoever draws something that swings
+## with it.
+func into_a_cycle(pose: Pose, sector: int, ground: float) -> float:
+	return _gaits[pose].into_a_cycle(_legs_ground(pose, sector, ground))
 
 ## The picture of him in `pose` facing `sector` (`EightDirection`'s) after `ground` px, to be drawn mirrored
 ## where `is_mirrored()` says so.
@@ -317,7 +386,7 @@ func is_mirrored(pose: Pose, sector: int) -> bool:
 ## not only with a tick: whoever draws him then draws him anew in every one, with the ground of that moment
 ## (`DrawnStep`). In every other pose he is handed the ground of the last tick.
 func steps_between_ticks(pose: Pose) -> bool:
-	return _gaits.has(pose) and _gaits[pose].keeps_the_foot_down()
+	return _gaits.has(pose) and _gaits[pose].is_drawn_between_ticks()
 
 ## How far from where he is he is drawn in `pose` facing `sector` after `ground` px, in px: walking, to the
 ## ground `picture()`'s answer belongs on, along the way he faces and never further than half a picture's
@@ -417,7 +486,7 @@ func frame(pose: Pose, ground: float) -> int:
 ## The picture of a gait that `ground` px have come to, each shown from half a picture before its own place in
 ## the cycle to half a picture after it; 0 for a pose that is none.
 func _frame(pose: Pose, ground: float) -> int:
-	return _gaits[pose].pictures().picture_after(ground) if _gaits.has(pose) else 0
+	return _gaits[pose].pictures().picture_at(_gaits[pose].into_a_cycle(ground)) if _gaits.has(pose) else 0
 
 ## The ground his legs have covered once he has gone `ground` px over the map the way of `sector`.
 func _legs_ground(pose: Pose, sector: int, ground: float) -> float:
@@ -430,7 +499,7 @@ func _picture(pose: Pose, sector: int, frame: int) -> String:
 ## The long shadow of him in the same pose as `picture()`, of the step nearest to its own, facing `sector`
 ## itself.
 func _shadow_picture(pose: Pose, sector: int, ground: float) -> StringName:
-	var frame := _gaits[pose].shadows().picture_after(_legs_ground(pose, sector, ground)) if _gaits.has(pose) else 0
+	var frame := _gaits[pose].shadows().picture_at(into_a_cycle(pose, sector, ground)) if _gaits.has(pose) else 0
 	return StringName("illustrated/long-shadows/%s_%s" % [_name, _file(pose, sector, frame)])
 
 ## The name of one picture of him, and of its shadow, without its folder.

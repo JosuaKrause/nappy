@@ -20,9 +20,9 @@ const HOLDS_BACK_FOR := 0.05
 ## How far its long shadow is drawn in under it as it is put down, and over how much ground it comes out, in px
 ## (`_shadow_is_drawn_in()`).
 const DRAWN_IN := 10.0
-const COMES_OUT_OVER := 24.0
+const COMES_OUT_OVER := 32.0
 ## How far behind its place it is drawn itself as it is put down, in px, over the same ground (`_held_back()`).
-const HELD_BACK := 3.0
+const HELD_BACK := 4.0
 
 var _dog := ModelledFigure.charging_dog()
 var _legs := ModelledFigure.Legs.new()
@@ -59,7 +59,7 @@ func _held_back() -> Vector2:
 
 ## How much of its arrival is left, from 1 where it is put down to 0 once it has run `COMES_OUT_OVER`; 0 for one that waits.
 func _still_arrives() -> float:
-	return 0.0 if event.row().waits_for_her() else maxf(1.0 - event.path_travelled() / COMES_OUT_OVER, 0.0)
+	return 0.0 if event.row().waits_for_her() else maxf(1.0 - _ground_drawn(_dog, ModelledFigure.Pose.RUNNING) / COMES_OUT_OVER, 0.0)
 
 ## **How far from its place its long shadow is laid**, toward the light, up and to the right of it: `DRAWN_IN` for a dog
 ## put down just out of her sight, less and less as it runs, and nothing for one that waits where the day put it. So
@@ -115,7 +115,7 @@ func _pose() -> ModelledFigure.Pose:
 func _into(pose: ModelledFigure.Pose) -> float:
 	match pose:
 		ModelledFigure.Pose.RUNNING, ModelledFigure.Pose.JOGGING:
-			return _legs.ground(event.path_travelled(), _faces(pose))
+			return _legs.ground(_ground_drawn(_dog, pose), _faces(pose))
 		ModelledFigure.Pose.RISING:
 			# Short of the whole of it, whose picture is the first one again.
 			return minf(event.clock() - _sat_at, ModelledFigure.DOG_STANDS_UP * 0.9)

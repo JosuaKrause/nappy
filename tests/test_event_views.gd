@@ -512,6 +512,8 @@ func _test_the_waiting_dog_rests_stands_alert_and_gallops(t: TestRunner) -> void
 	var shown := {}
 	var gallop := not instance.is_telegraphing()
 	for i in 16:
+		if instance.global_position.distance_to(her) <= def.lethal_reach():
+			break
 		pictures = await _stood_pictures(t, instance)
 		gallop = gallop and _is_drawn_from(pictures, run)
 		shown.merge({pictures[0]: true})
@@ -1130,7 +1132,9 @@ func _round_the_turns(t: TestRunner, def: EventDef, kinds: Array[Array], noun: S
 		t.check(frames > 100 and furthest_move <= 3.0 * run,
 				"'%s' round %s, no %s moves more than three frames' run between two ticks (%.1fpx at most, against %.1fpx, over %d frames)"
 				% [def.id(), turn, noun, furthest_move, 3.0 * run, frames])
-		t.check(furthest_back <= def.look().trails_behind() + 0.01,
+		# Less than the least step the trail keeps (`EventTrail.LEAST_STEP`) is the most it can be over: turned
+		# back on itself within a tick, the first may have moved under a step from the last place kept.
+		t.check(furthest_back <= def.look().trails_behind() + EventTrail.LEAST_STEP,
 				"and no %s is further from the first than the %.0fpx the row trails (%.1fpx at most)"
 				% [noun, def.look().trails_behind(), furthest_back])
 

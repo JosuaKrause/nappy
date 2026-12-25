@@ -649,7 +649,9 @@ with, wherever the game shows him: `art/illustrated/policeman/`, a direct PNG fa
   with a hand on somebody, 32 pictures each; and its sprint, eight.
 - **A gait's picture is the ground he has covered**, so nothing lifts him in a bob: one cycle of two steps is
   38px in both walks, what his legs cover, whichever way he goes (`ModelledFigure.WALK_CYCLE`), 2.1 cycles a second at a
-  cordon officer's 80px/s, and 86.7px in the sprint, three steps a second at a chase's 130px/s.
+  cordon officer's 80px/s, and 117px in the sprint, three steps a second at a chase's 175.5px/s
+  (`ModelledFigure.SPRINT_CYCLE`). His sprint was picked at three, and the pictures show a foot that covers 86.7px, so it
+  slides forward by a quarter of the way while it is down.
 - **Walking sideways, a foot stays where it is put down until it lifts** (inbox #2499 in plush-beaver), as the crowd's
   and the parents' do: he is drawn anew in every drawn frame, between two ticks as well, on the ground where the
   picture that shows belongs, at most 0.6px from where he is (`ModelledFigure.off_his_ground()`). Up and down the
@@ -722,11 +724,16 @@ stand and no collar.
 - **The leash is a line in code** (`Leash`), from his hand to the collar, or from the loose dog's collar to the ground and
   along the ground the dog ran (`EventTrail`). The places of hand and collar are the render's own.
 - **The loose dog** (`loose-dog/`; `LooseDogLook`) runs in 24 pictures to a bound.
+- **A dog that runs covers more ground in a bound than its legs do** and flies the rest: it goes 2.9 bounds a second, the
+  one that comes at her 2 (across the screen; half as many again up and down it, where the camera shortens the ground). While a
+  paw is down the pictures go by with the ground, so that it stays where it was put, and in the two parts of a bound in which
+  all four are in the air they go by more slowly (`ModelledFigure.Gait.flying_farther()`). The picture is the drawn frame's and not
+  the last tick's.
 - **The dog that comes at her** (`charging-dog/`; `ChargingDogLook`) says by its stance what comes: it sits, stands up and
   comes round to her, warns with its head low, its teeth bared and its hackles up, runs flat out, and trots off once it lets
   go. Where something stops it in its run it stands, and never hangs in the air in a bound. **Coming down the screen it is posed for the camera** (`coming_at_her()` in `dog.py`), head up and forelegs wide, or a
   low head hides the legs and leaves a dark oval. Sent at her, its long shadow comes out from under it over its
-  first 24 px, so that no tip of it is in her view as it is put down.
+  first 32 px, so that no tip of it is in her view as it is put down.
 - **What each is in play is not what its picture fills**: the sizes play reads are constants (`EventPictures.stands_as()`,
   `CHARGING_DOG_WARNS_AS`, `CHARGING_DOG_ARRIVES_AS`).
 - **On a badge and in a thought** each dog is one of its own pictures, `badge.png` in its folder, cut to what is drawn on it so
@@ -749,7 +756,7 @@ him: `art/illustrated/robber/`, a direct PNG family with no SVG.
   reach changes arms with the mirror. A mirrored picture laid over the one
   rendered for real differs by at most 12 of 255 levels. A mirrored gait is half a cycle on, so the leg that steps is
   the same one in his picture and in his shadow. **His long shadow has all eight ways in every pose.**
-- **One cycle of two steps is 38px in both walks**, two steps a second at the slow one's 40px/s, and 86.7px in both
+- **One cycle of two steps is 38px in both walks**, two steps a second at the slow one's 40px/s, and 117px in both
   runs, and his foot stays put going sideways, all as the policeman's.
 - **His hands are out only as he warns her and as he lunges**, from 38px of her until he has her at 26, about a tenth
   of a second; between the two he sprints.
@@ -810,8 +817,8 @@ the policeman and the robber, the masked man of the escape among them (`PursuerL
 - **Five ways and the west mirrored, in every pose**: nothing about him is on one side. A mirrored gait is half a
   cycle on, so the leg that steps is the same one in his picture and in his shadow. **His long shadow has all eight
   ways in every pose.**
-- **One cycle of two steps is 38px in the walk and with somebody in his grip, 86.7px in the sprint and 121.3px in
-  the jog**, which is two steps a second at 130px/s. Walking, his foot stays put going sideways, as the policeman's.
+- **One cycle of two steps is 38px in the walk and with somebody in his grip, 117px in the sprint and 164px in
+  the jog**, which is two steps a second at 175.5px/s (`ModelledFigure.JOG_CYCLE`). Walking, his foot stays put going sideways, as the policeman's.
 - **What he does is chosen in one place**, `PursuerPose.of()`: his hand raised while he stands for his notice, the
   sprint while he is after her, his arm out from 38px of her, and once his chase is over the way he leaves. A
   roadblock's guard leaves at the jog, his partner of the far post with him, since they go at the pace he chased her

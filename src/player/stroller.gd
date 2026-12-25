@@ -26,11 +26,18 @@ const CAMERA_EASE_SECONDS := 0.5
 const OBLIQUE_Y := 0.7
 ## Radians per second the rig turns to face a new input direction.
 const FACING_TURN_SPEED := HerGround.TURNS_AT
-## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second).
-const CAMERA_LOOK_AHEAD_EASE := 3.0
+## How fast the camera's look-ahead eases toward its lead, per second (the share of the way it goes in a second):
+## all but a third of the way over 31 px of her walk. Worked from her walk, so a turn shows her what lies the new
+## way after the same ground whatever her pace.
+const CAMERA_LOOK_AHEAD_EASE := Tuning.WALK_SPEED / 30.7
+## The camera's `position_smoothing_speed`, per second: the smoothing trails her by 14 px at a walk and by as much
+## more as a run is faster. Worked from her walk, so that she stands at the same place on the screen at any pace and
+## sees as far ahead of her; a fixed one leaves her further along the view the faster she goes.
+const CAMERA_SMOOTHING := Tuning.WALK_SPEED / 14.4
 ## How fast the further reach up the screen (`Tuning.CAMERA_LOOK_AHEAD_UP`) comes in and goes, per second: slower
 ## than the rest of the lead, so that a turn up the screen sweeps the view little faster than it did
-## without it. Half of it is there 0.9s after she turns, nine tenths after 2.3s.
+## without it. Worked from her walk as the ease above is: half of it is there 0.7s after she turns, nine tenths
+## after 1.7s.
 const CAMERA_UP_REACH_EASE := CAMERA_LOOK_AHEAD_EASE * 0.4
 
 ## How fast she must be going, as a share of her walk, for the growing lead (`LeadGrowth`) to read it as going
@@ -350,6 +357,9 @@ var _mask_before_the_lead := 0
 ## Deflection from being walked into, decaying like any other velocity. Kept apart from
 ## `velocity` so an input frame cannot quietly erase it.
 var _shove := Vector2.ZERO
+## How quickly a deflection runs out, in px a second each second: a bump moves her under 3 px. Its own number and not
+## `Tuning.FRICTION`, since how far somebody knocks her has nothing to do with how quickly she stops.
+const _SHOVE_RUNS_OUT := 900.0
 ## The loudest warning raised this frame, and how long is left on it. Several systems can warn
 ## her at once — the traffic, an event telegraphing on top of her — so it is a *level with a
 ## hold* rather than a boolean somebody owns: the last caller to say "no" must not be able to
@@ -427,6 +437,7 @@ func _ready() -> void:
 	# The camera's own smoothing is the scene's, read once here, and a focus can switch it off
 	# without owning the default: `_camera_smoothing_when_free` is what it returns to.
 	_scene_smoothing = _camera.position_smoothing_enabled
+	_camera.position_smoothing_speed = CAMERA_SMOOTHING
 	_camera_smoothing_when_free = _scene_smoothing
 	# After the camera, so each tick it reads the place the camera's own step made.
 	_tick_place = CameraTickPlace.new(_camera)
@@ -631,7 +642,7 @@ func _physics_process(delta: float) -> void:
 	# questions the baby asks the rig — answer for the crowd rather than for the player.
 	if _shove != Vector2.ZERO:
 		move_and_collide(_shove * delta)
-		_shove = _shove.move_toward(Vector2.ZERO, Tuning.FRICTION * delta)
+		_shove = _shove.move_toward(Vector2.ZERO, _SHOVE_RUNS_OUT * delta)
 	# Stride cadence is driven by the ground covered, so it stays in step at any speed and whichever way she goes.
 	if _carrying:
 		_advance_walk_phase(current_speed() * delta)
@@ -647,13 +658,15 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 ## **Her velocity as seen, one tick of `delta` on from `from`**: toward `heading`, her steering, at `speed` px of ground
-## a second, by `Tuning.ACCELERATION`, or toward standing with no heading, by `Tuning.FRICTION`. She goes the way she is
+## a second, or toward standing with no heading, as quickly as `Tuning.quickness()` says. She goes the way she is
 ## steered on the screen, and speeds up, goes and slows over the ground she covers (`travel`, `GroundRule.travel()`), so
 ## up the screen she is seen to go slower by the share of speeds and takes as long to get there. What a movement script's
 ## plan works her walk out by too (`WalkPlan`).
 static func eased(travel: UnshortenedGround, from: Vector2, heading: Vector2, speed: float, delta: float) -> Vector2:
-	var rate := Tuning.ACCELERATION if heading != Vector2.ZERO else Tuning.FRICTION
-	return travel.seen(travel.of_seen(from).move_toward(travel.of_seen(travel.step(heading, speed)), rate * delta))
+	var going := travel.of_seen(from)
+	var wanted := travel.of_seen(travel.step(heading, speed))
+	var rate := Tuning.quickness(going, wanted)
+	return travel.seen(going.move_toward(wanted, rate * delta))
 
 ## **Walking with the stroller, she is drawn anew in every drawn frame**, since the engine draws her between
 ## two ticks and the picture of her step goes with the ground she is drawn on
@@ -967,7 +980,7 @@ func times_put_down() -> int:
 ## Setting `global_position` outright is the one honest way to say *this frame, she is simply
 ## there* — same as `reset_at()` puts her on the doorstep at the start of a day.
 ##
-## Velocity and the shove are both zeroed, not merely left to run out: `_shove`'s own friction is
+## Velocity and the shove are both zeroed, not merely left to run out: `_shove`'s own slowing is
 ## keyed to wherever the last contact pushed it, and a residual one now points at the pavement she
 ## was just standing on — inside the band she is being released from — so letting it run out would
 ## carry her straight back in. See `CheckpointController._release_finished_holds()`, the only

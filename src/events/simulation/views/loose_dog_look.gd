@@ -41,8 +41,10 @@ func _draw_figure(canvas: CanvasItem) -> void:
 	select_view(event.facing_now())
 	var running := ModelledFigure.Pose.RUNNING
 	# Never starts again with a new route, as the distance along one does.
-	var covered := _legs.ground(_trail.ground_covered() if _trail != null else event.path_travelled(), _view_sector)
-	var bound := TAU * covered / _dog.ground_a_cycle(running, _view_sector)
+	var ran := DrawnStep.between_ticks(_trail.ground_covered(), event.covered_in_the_last_tick(), _into_the_tick) \
+			if _trail != null else _ground_drawn(_dog, running)
+	var covered := _legs.ground(ran, _view_sector)
+	var bound := TAU * _dog.into_a_cycle(running, _view_sector, covered)
 	var on_the_ground := Vector2(0.0, -current_bob())
 	_cast_modelled(canvas, _dog, running, _view_sector, covered)
 	var lies := _lies_along(bound)

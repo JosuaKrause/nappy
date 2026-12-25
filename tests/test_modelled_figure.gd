@@ -97,6 +97,7 @@ func run(t: TestRunner) -> void:
 	_test_a_gait_has_as_many_pictures_as_it_is_handed(t)
 	_test_every_picture_of_the_dogs_and_the_man_who_walks_one_is_baked(t)
 	_test_their_feet_stay_put_as_the_camera_sees_the_ground(t)
+	_test_a_running_dogs_paws_stay_put_and_it_flies_the_rest(t)
 	_test_their_legs_go_on_as_they_turn(t)
 
 ## What he is shown in is on the page, and what the page holds of him is shown: a picture nothing draws is
@@ -286,6 +287,40 @@ func _test_their_feet_stay_put_as_the_camera_sees_the_ground(t: TestRunner) -> v
 			t.check(slid < 0.01, "going %s nobody slides while one picture shows (%.2f px)" % [GroundShadow.WAYS[sector], slid])
 		t.check(is_equal_approx(figure.ground_a_cycle(walking, 2), figure.ground_a_cycle(walking, 0) * sin(deg_to_rad(40.0))),
 				"and going down the screen a cycle is as short as the camera shows it")
+
+## **A dog that runs farther in a bound than its legs reach covers the rest in the air**: while a paw is down its pictures go
+## by with the ground its legs cover, so that no paw slides, and still a bound is the whole of the cycle, in order.
+func _test_a_running_dogs_paws_stay_put_and_it_flies_the_rest(t: TestRunner) -> void:
+	var running := ModelledFigure.Pose.RUNNING
+	var legs: Dictionary[ModelledFigure, float] = {
+		ModelledFigure.loose_dog(): ModelledFigure.LOOSE_DOGS_LEGS,
+		ModelledFigure.charging_dog(): ModelledFigure.CHARGING_DOGS_LEGS,
+	}
+	for dog in legs:
+		t.check(dog.steps_between_ticks(running), "more than one picture of a bound goes by in a tick, so it is drawn between them")
+		for sector: int in [0, 1, 2]:
+			var cycle := dog.ground_a_cycle(running, sector)
+			var reach := legs[dog] * ModelledFigure.ground_seen(sector)
+			var steps := 2000
+			var slid := 0.0
+			var stood := 0
+			var back := 0
+			var share := 0.0
+			for step in range(1, steps):
+				var now := dog.into_a_cycle(running, sector, cycle * step / steps)
+				back += 1 if now <= share else 0
+				var flies := ModelledFigure.DOG_FLIES.any(func(flight: Vector2) -> bool:
+						return now > flight.x and share < flight.y)
+				if not flies:
+					stood += 1
+					slid += absf(cycle / steps - (now - share) * reach)
+				share = now
+			var name := "%s going %s" % [dog.picture(running, sector, 0.0).get_slice("/", 1), GroundShadow.WAYS[sector]]
+			t.check(cycle > reach and stood > steps / 4 and slid < 0.05,
+					"the %s: a bound is %.0f px for the %.0f its legs cover, and a paw that is down stays (%.2f px)"
+					% [name, cycle, reach, slid])
+			t.check(back == 0 and share > 0.99, "the %s: its pictures go by in order, once a bound (%d back, to %.2f)"
+					% [name, back, share])
 
 ## **Who turns goes on in the step he is in**: at whatever ground he turns, and whichever way, his picture is the same one of
 ## its gait before and after, and he steps on from it by the ground he covers.
