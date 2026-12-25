@@ -74,7 +74,7 @@ Deterministic: fixed row order, fixed decimals (one), a fixed pulse sampling, a 
 | skip                 |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
 | scaffolding          |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
 | burst_water_main     |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
-| moving_van           |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
+| moving_van           |      wall |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
 | burnt_out_car        |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
 | collapsed_frontage   |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |
 | works_fence          |  friction |       0.0 |              — |           — |         40.0 |        120.0 |            — |            — |         — |             -11.6 |

@@ -2,15 +2,12 @@ priority: now
 
 # sandy-walrus — The tutorial's first obstacle is a truck · filed 2026-12-24
 
-**The player's words** (the playtest file is `docs/playtests/2026-12-24-grassy-pelican.md`), direct quotes, in the order said:
+**The player's words** (the playtest file is `docs/playtests/2026-12-24-grassy-pelican.md`): "for the tutorial I'm thinking the first obstacle should be a truck not a market stall." · "A truck blocks the whole sidewalk so it's very obvious that you need to cross." · of the market stall as they would have it, "This can't be the first lesson." (inbox #2812 in grassy-pelican).
 
-- "for the tutorial I'm thinking the first obstacle should be a truck not a market stall." (inbox #2812 in grassy-pelican).
-- "The nature of the market stall I think we need to change a bit which would make it more suitable for later lessons not the first one." (inbox #2812 in grassy-pelican).
-- "A truck blocks the whole sidewalk so it's very obvious that you need to cross." · "This can't be the first lesson." (inbox #2812 in grassy-pelican), the last said of the market stall as they would have it.
-
-**Read as** (the assistant's reading, not the player's words): the first thing that stands in her way on day 1's walk to the park is a parked truck that shuts its whole sidewalk, so that one sees at once that the street has to be crossed. The market stall, changed as sunny-koala (the stall takes half the sidewalk) says, is no first lesson.
+**What day 1 has.** The moving van is the first thing on her way, and the delivery van two streets on shuts her sidewalk again (the record sandy-walrus). So the first two crossings the yellow line takes her over are at the two vans, and neither has cars.
 
 **The band `now`** is the orchestrating session's, open to the player's overturn.
 
 **Items.**
-1. [a-truck-stands-first-on-her-way.md](a-truck-stands-first-on-her-way.md)
+1. [cars-come-in-from-the-second-crossing.md](cars-come-in-from-the-second-crossing.md): cars come in from the second crossing on, the delivery van's.
+2. [the-thought-at-the-first-van-can-come-late.md](the-thought-at-the-first-van-can-come-late.md): a finding, small.

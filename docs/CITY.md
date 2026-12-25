@@ -2256,9 +2256,10 @@ barrier left out only adds ground she can reach.
 (gentle-owl #1253; day 2 is the same walk and one street more). The day's
 tree has no other branch there ("How the corridor is built"), so every side street off the route
 past its first block is one this pass seals, and it seals each **at its mouth on the route** rather
-than mid-street, so a step into it meets the seal at once: a soft pair, never the delivery van,
-which blocks her sidewalk for the first crossing lesson, nor the market stall, the noise she passes
-wide, and never thinned. No side street of the route is a precinct (the generator keeps precinct
+than mid-street, so a step into it meets the seal at once: a soft pair, never the moving van
+nor the delivery van, which shut her own sidewalk for day 1's two crossing lessons, nor a row that reaches past one lane
+of a sidewalk across her line, as the café tables and the market stall do, and never thinned. On day 1 that leaves
+dumpsters and scaffolding, on day 2 those and the dug-up sidewalk. No side street of the route is a precinct (the generator keeps precinct
 paving off the marked streets), so a pair always closes it. Each sidewalk's body stands at a place of its own
 (`SealPlanner._body_in_a_mouth()`): the nearest to the junction box that keeps it, and hers beside it, out of the box, clear
 of every tree's pit, of every fixture and of the ground a branch walks, and begun in the mouth's half of the street, so she
