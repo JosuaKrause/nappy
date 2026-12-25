@@ -80,7 +80,7 @@ var _way: WayBack
 var _streets: ShutStreets
 var _armed := true
 var _pressed := 0.0
-## The pictures of the body she is against, empty for a closure or for none.
+## The pictures of the body or the park's fence she is against, empty for a closed street or for none.
 var _subject := ThoughtPicture.new()
 ## The barrier she was last pressed against: its tile and where it stands, and where she stands now.
 var _barrier_tile := NO_TILE
@@ -122,8 +122,8 @@ func begin_walk(_route: TutorialRoute) -> void:
 	_held = false
 	_way.begin_walk()
 
-## The body she is against, as its row's silhouette: empty at a road closure, whose barrier is the fixed picture
-## (`HintPictures`), and never a body that closes nothing.
+## The body she is against, as its row's silhouette, or the shut park's fence (`HintPictures.the_parks_fence()`): empty at a closed
+## street, whose barriers are the fixed picture (`HintPictures`), and never a body that closes nothing.
 ##
 ## Overrides HintWatcher.subject.
 func subject() -> ThoughtPicture:
@@ -190,7 +190,7 @@ func _pressed_into_a_barrier(frame: HintFrame) -> bool:
 	var ahead := _rect_ahead(at, step)
 	var closed := _closed_tile_under(ahead)
 	if closed != NO_TILE:
-		_subject = ThoughtPicture.new()
+		_subject = HintPictures.the_parks_fence() if _map.is_in_the_fenced_park(closed) else ThoughtPicture.new()
 		_stand_barrier(closed, _map.tile_to_world(closed))
 		return true
 	var along := Vector2(step)

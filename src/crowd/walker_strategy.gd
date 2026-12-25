@@ -312,7 +312,7 @@ func stride_length() -> float:
 ## Overrides LaneStrategy.choose_lane.
 func choose_lane(roll: float) -> void:
 	var vertical := roll < 0.5
-	var corridors := _field.placement_corridors(vertical)
+	var corridors := _field.corridor_range(vertical)
 	var corridor: int
 	if _field.weighs_walkers_uniformly():
 		corridor = _rng.randi_range(corridors.x, corridors.y)
