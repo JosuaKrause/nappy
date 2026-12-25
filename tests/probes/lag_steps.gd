@@ -158,6 +158,9 @@ func _store(what: String, header: String, lines: Array[String]) -> void:
 func _crowd_tick(delta: float) -> void:
 	if not _crowd.can_process():
 		return
+	if _mode == "turns" and _tick >= 1:
+		_take_a_turn(delta)
+		return
 	if _tick < 1 or _mode == "whole":
 		var began := Time.get_ticks_usec()
 		_crowd._tick_the_crowd(delta)
@@ -192,6 +195,22 @@ func _crowd_tick(delta: float) -> void:
 	_wholes.append("%d,%d,%d,%d,%d" % [_tick, c.agent_count(), c._cars.size(), Time.get_ticks_usec() - from, _part])
 	if _mode == "time":
 		_rows.append("%d,%s,%f,%f,%f,%f,%d,%d,%d,%d" % [_tick, PARTS[_part], _spent[0], _spent[1], _spent[2], _spent[3], _calls[0], _calls[1], _calls[2], _calls[3]])
+
+
+## The builds in turns inside one run, 24 ticks each, so that the machine's load falls on all alike: it
+## asks for a build whose `CrowdTiming` has a `variant` the changes under test read (0 is as it was).
+func _take_a_turn(delta: float) -> void:
+	var turn := _tick / 24
+	var which := [0, 1, 2, 2, 1, 0][turn % 6] as int
+	(load("res://src/crowd/crowd_timing.gd") as GDScript).set("variant", which)
+	var began := Time.get_ticks_usec()
+	_crowd._tick_the_crowd(delta)
+	var took := Time.get_ticks_usec() - began
+	if _tick % 24 >= 8:
+		var go_on := 0
+		for agent in _crowd.agents():
+			go_on += int((agent.get("_coasts") as int) > 0)
+		_wholes.append("%d,%d,%d,%d,%d" % [_tick, go_on, _crowd._cars.size(), took, which])
 
 
 ## `Crowd._tick_the_crowd()` written out, a time after each part.
