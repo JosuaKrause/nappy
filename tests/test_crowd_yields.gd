@@ -25,6 +25,7 @@ var _rig: RIG = RIG.new()
 func run(t: TestRunner) -> void:
 	_test_a_placement_is_not_a_walk(t)
 	_test_a_walker_is_told_of_the_keepers_it_can_notice(t)
+	_test_a_long_vehicle_moves_nobody_it_does_not_touch(t)
 	var map := MapCache.of(SEED)
 	var crowd := _rig.a_crowd(t, map)
 
@@ -34,6 +35,7 @@ func run(t: TestRunner) -> void:
 	_test_a_car_turns_round_behind_a_parked_figure(t, crowd, map)
 	_test_a_car_never_drives_through_a_figure_that_stops_in_front_of_it(t, crowd, map)
 	_test_a_car_holds_at_the_line_for_a_figure_standing_past_the_box(t, crowd, map)
+	_test_a_car_keeps_out_of_a_box_an_events_car_takes(t, crowd, map)
 
 	_rig.free_crowd(crowd)
 
@@ -319,3 +321,80 @@ func _test_a_car_holds_at_the_line_for_a_figure_standing_past_the_box(t: TestRun
 	t.check(not got["in_the_box"], "a car holds at the line for a vehicle standing just past the box")
 	t.check(got["overlapping"] == 0, "and never drives into it (%d frames it did)"
 			% got["overlapping"])
+
+## A junction taken by an event's car (`RoadShare.takes()`) is entered by nobody: a car stands at its line for as long, and
+## drives through once it is let go. While that car asks, it is told where the crowd's are.
+func _test_a_car_keeps_out_of_a_box_an_events_car_takes(t: TestRunner, crowd: Crowd, map: CityMap) -> void:
+	var block := _a_block_before_a_box(map)
+	if block.x < 0:
+		return
+	crowd.start_day(1, _rng(1), Vector2.ZERO)
+	crowd.clear()
+	var lane: int = CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var car: CrowdAgent = _rig.place_on(crowd, map, CrowdAgent.Kind.CAR, block.x, lane, map.grid().rows().middle_of(block.y + 1), 1.0)
+	crowd.use_focus(FakeCrowdFocus.new(car.position))
+	var box := Vector2i(block.x, Lattices.across().index_at(block.y) + 1)
+	var share := map.road_share()
+	var entered := false
+	var told := INF
+	for _tick in int(6.0 / STEP):
+		share.asks(RoadShare.Car.new(Vector2.ZERO, Vector2.RIGHT, Vector2.ONE), DrivenWay.new(), VehicleFootprint.of(&"fire_truck"))
+		share.takes(box)
+		crowd.step(STEP)
+		entered = entered or car.junction_occupied() == box
+		var way := DrivenWay.new()
+		way.goes_straight(car.position + Vector2.UP * 200.0, Vector2.DOWN, 200.0)
+		told = share.room_along(way, VehicleFootprint.of(VehicleFootprint.CROWD_CAR), 200.0)
+	t.check(not entered and car.speed() < 1.0, "a car stands at the line of a box an event's car takes")
+	t.check(told < 200.0, "and that car is told where it stands")
+	for _tick in int(4.0 / STEP):
+		crowd.step(STEP)
+		entered = entered or car.junction_occupied() == box
+	t.check(entered, "once it is let go the car drives into it")
+	# One that it comes to behind others: whoever drives the way it does goes on, and nobody else.
+	for along: Vector2 in [Vector2.DOWN, Vector2.RIGHT, Vector2.UP]:
+		crowd.clear()
+		car = _rig.place_on(crowd, map, CrowdAgent.Kind.CAR, block.x, lane, map.grid().rows().middle_of(block.y + 1), 1.0)
+		entered = false
+		for _tick in int(6.0 / STEP):
+			share.asks(RoadShare.Car.new(Vector2.ZERO, Vector2.RIGHT, Vector2.ONE), DrivenWay.new(), VehicleFootprint.of(&"fire_truck"))
+			share.clears(box, along)
+			crowd.step(STEP)
+			entered = entered or car.junction_occupied() == box
+		t.check(entered == (along == Vector2.DOWN), "with the box cleared for those going %s, a car going down %s" % [along,
+				"drives in" if along == Vector2.DOWN else "waits"])
+
+## **A vehicle much longer than it is wide moves the walkers its ground comes to and none beside it**
+## (`MoveProposal.use_a_long_body()`): the fire engine driving by leaves whoever walks two px clear of its side where they are,
+## anywhere from its nose to its tail, and pushes out who is in front of it.
+func _test_a_long_vehicle_moves_nobody_it_does_not_touch(t: TestRunner) -> void:
+	var map := WorldMap.open_ground()
+	var half := VehicleFootprint.of(&"fire_truck").half_extents(Vector2.RIGHT)
+	var truck := MoveProposal.new()
+	truck.use_a_long_body(half, Vector2.RIGHT)
+	truck.be_walked_round(true)
+	var at := Vector2(5000.0, 5000.0)
+	map.list_move(truck, at)
+	var pass_over := map.course_keepers()
+	pass_over.gather()
+	t.close_to(pass_over.edge_ahead(at - Vector2(200.0, 0.0), Vector2.RIGHT, half.y, half.y, 300.0, 0.0), 200.0 - half.x,
+			"one that has stood since it was made is there for the queue behind it", 0.5)
+	t.check(pass_over.edge_ahead(at + Vector2(10.0, 0.0), Vector2.RIGHT, half.y, half.y, 300.0, 0.0) == INF
+			and pass_over.room_ahead(at + Vector2(10.0, 0.0), Vector2.RIGHT, half) == INF,
+			"and holds nobody it came into the world on who is before its middle, for whom it waits")
+	truck.place(at + Vector2.RIGHT * 6.0)
+	pass_over.gather()
+	at += Vector2.RIGHT * 6.0
+	var moved := 0
+	for along in range(-90, 91, 10):
+		moved += int(_cleared(pass_over, at + Vector2(along, half.y + 8.0 + 2.0)) != at + Vector2(along, half.y + 8.0 + 2.0))
+	t.check(moved == 0, "nobody walking clear of its side is moved (%d)" % moved)
+	var before := at + Vector2(half.x, 3.0)
+	t.check(_cleared(pass_over, before).distance_to(before) > 4.0, "whoever is at its nose is")
+	map.unlist_move(truck)
+
+func _cleared(pass_over: SeparationPass, at: Vector2) -> Vector2:
+	var walker := MoveProposal.new(true)
+	walker.use_body_radius(8.0)
+	walker.propose(at)
+	return pass_over.clear_of_the_keepers(walker, Vector2.DOWN)
