@@ -722,7 +722,7 @@ static func runs_through(segment: StreetNetwork.Segment, cells: RouteCells, open
 ## and it matters more here than on a day, because a loud wall either side of a chain street
 ## would price the one route through the city as if she were walking through the walls.
 ##
-## `roadblock`, whose own badge picture is `checkpoint_block.svg`, is deliberately not one of them
+## `roadblock` is deliberately not one of them
 ## for exactly that reason: it emits 13 over a 179px field and is manned, so a street lined with
 ## them would be the loudest thing on the map and none of it is ground she is meant to reach.
 ## Its guards appear in the finale anyway, on foot and hunting, which is what that row is here for.

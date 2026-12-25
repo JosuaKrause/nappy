@@ -2,7 +2,7 @@ priority: now
 
 # teal-egret — The police's and the army's barriers and the checkpoint's boom as the photos show them · filed 2026-12-24
 
-**The player's words** (the playtest files are `docs/playtests/2026-12-24-brisk-alpaca.md` and, for what they said after the first variants, `docs/playtests/2026-12-24-grassy-pelican.md`), of the pictures of the roadblocks and the checkpoint on the page of pictures (#2231). Direct quotes, in the order said:
+**The player's words** (the playtest files are `docs/playtests/2026-12-24-brisk-alpaca.md` and, for what they said after the first variants, `docs/playtests/2026-12-24-grassy-pelican.md` and `docs/playtests/2026-12-25-spotted-otter.md`), of the pictures of the roadblocks and the checkpoint on the page of pictures (#2231). Direct quotes, in the order said:
 
 - "those look like plastic barriers (like for construction). I will get a photo for proper concrete police barriers" (inbox #2800 in brisk-alpaca), of the police's roadblock.
 - "this doesn't read right. Maybe it's the perspective. Maybe it's the barbed wire" (inbox #2800 in brisk-alpaca), of the army's.
@@ -14,6 +14,7 @@ priority: now
 - "Army fence and police concrete -- I like the police one and the straight wires. The rings look nothing like the reference anyway" (inbox #2806 in grassy-pelican).
 - "in the horizontal view the signs face the wrong direction" · "nobody from that side would be able to read their side's sign" (inbox #2806 in grassy-pelican).
 - "the boom looks nothing like its reference" · "also the stop sign shouldn't stick out" (inbox #2806 in grassy-pelican).
+- "the most obvious detail about the boom is the trapezoid narrows to the bottom (since the boom closes off the street almost without gap and it needs to be narrower to not collide with anything). while your version has a gap below the boom that one could almost drive under (with a sports car maybe) and it narrows to the top" (inbox #2813 in spotted-otter).
 
 **Read as** (the assistant's reading, not the player's words):
 
@@ -26,7 +27,7 @@ priority: now
 
 **The photos,** in `docs/reference/`: `police-barrier-concrete-painted-dragon-01.jpg` (the shape), `police-barrier-concrete-blue-stripes-01.jpg` (the standard design), `boom-gate-closed-between-booths-01.jpg`, `boom-gate-open-arm-01.jpg` and `boom-gate-open-pivot-01.jpg` (the boom, shut and up); for the army's, `fence-on-concrete-wall-barbed-wire-01.jpg` and `-02.jpg` (the fence they chose) and the other pictures of walls and wire the playtest file names.
 
-**Beside it.** The models and their way into the game are the item [roadblocks-and-the-checkpoints-hut-and-boom.md](../2026-12-23-curly-walrus/roadblocks-and-the-checkpoints-hut-and-boom.md) of [curly-walrus](../2026-12-23-curly-walrus/README.md) (pull request #2773); this entry is what they asked changed. The metal fences and the wooden trestles of the same words are entries of their own: speckled-owl (metal fences where a protest is) and frosty-sparrow (wooden trestles at pedestrian streets).
+**Beside it.** The first models, which are in the game, are the record [dotted-otter](../../decisions/2026-12-23-curly-walrus-dotted-otter.md) of [curly-walrus](../2026-12-23-curly-walrus/README.md) (pull request #2773); this entry is what they asked changed. The metal fences and the wooden trestles of the same words are entries of their own: speckled-owl (metal fences where a protest is) and frosty-sparrow (wooden trestles at pedestrian streets).
 
 **The band `now`** is the filer's proposal: the player named none.
 
