@@ -11,6 +11,7 @@ const HER := Vector2(1000.0, 1000.0)
 func run(t: TestRunner) -> void:
 	_test_no_way_of_hers_is_quicker_than_the_least_time(t)
 	_test_her_stroller_turned_away_gives_the_car_longer(t)
+	_test_behind_it_she_needs_longer_to_its_front_than_to_its_rear(t)
 	_test_it_is_past_her_with_its_tail(t)
 
 func _a_car() -> GroundShape:
@@ -59,6 +60,18 @@ func _test_her_stroller_turned_away_gives_the_car_longer(t: TestRunner) -> void:
 	t.check(touch.seconds_until_touched(at, Vector2.UP, _facing(Vector2.UP))
 			> touch.seconds_until_touched(at, Vector2.UP, _facing(Vector2.RIGHT)),
 			"standing along the road she needs longer to its side than standing turned to it")
+
+func _test_behind_it_she_needs_longer_to_its_front_than_to_its_rear(t: TestRunner) -> void:
+	var touch := VehicleTouch.new(VehicleFootprint.drawn_at(_a_car()))
+	var her := _facing(Vector2.UP)
+	var going := Vector2.UP * Tuning.RUN_SPEED
+	var ahead_of_her := HER + Vector2(30.0, -HALF - 20.0)
+	t.check(touch.seconds_until_in_front(ahead_of_her, Vector2.UP, her, going)
+			> touch.seconds_until_touched(ahead_of_her, Vector2.UP, her, going),
+			"behind it she is at its rear end sooner than in front of its middle")
+	var behind_her := HER + Vector2(30.0, HALF + 20.0)
+	t.check(is_equal_approx(touch.seconds_until_in_front(behind_her, Vector2.UP, her, going),
+			touch.seconds_until_touched(behind_her, Vector2.UP, her, going)), "in front of it the two are one")
 
 func _test_it_is_past_her_with_its_tail(t: TestRunner) -> void:
 	var touch := VehicleTouch.new(VehicleFootprint.drawn_at(_a_car()))

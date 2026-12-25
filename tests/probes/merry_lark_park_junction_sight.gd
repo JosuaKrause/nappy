@@ -155,8 +155,7 @@ func _first_in_view(t: TestRunner, line: Array[Vector2], plans: Array[EventPlan]
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.enabled = false
 	player.add_child(camera)
-	var follow := TutorialWalkRig.FollowCamera.new(camera, TutorialWalkRig.AS_IN_PLAY,
-			TutorialWalkRig._smoothing_speed())
+	var follow := TutorialWalkRig.FollowCamera.new(camera, TutorialWalkRig.AS_IN_PLAY)
 	t.add_child(player)
 	player.set_physics_process(false)
 	player.global_position = line[0]

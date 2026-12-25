@@ -22,7 +22,8 @@ extends RefCounted
 ##     How dangerous a thing is has to be visible from looking at *the thing*.
 
 func run(t: TestRunner) -> void:
-	_atlas.acquire(&"events")
+	for page in PAGES:
+		_atlas.acquire(page)
 	_test_a_car_on_course_is_red_one_beside_her_line_is_not(t)
 	_test_a_walker_brushing_past_is_unmarked(t)
 	_test_the_arterial_at_ordinary_density_marks_nobody(t)
@@ -35,15 +36,17 @@ func run(t: TestRunner) -> void:
 	_test_the_pram_says_how_the_baby_is(t)
 	_test_the_babys_cue_only_steps_aside_for_something(t)
 	_test_the_carried_babys_cue_stays_over_her_head(t)
-	_atlas.release(&"events")
+	for page in PAGES:
+		_atlas.release(page)
 
 const MapCache := preload("res://tests/city_map_cache.gd")
 const CrowdStreetRig := preload("res://tests/crowd_street_rig.gd")
 
 const STEP := 1.0 / 60.0
 
-## The events' atlas page, held for the suite: an event or a badge in the tree is drawn on real
-## frames, and the game hands each the library it draws from.
+## The atlas pages of what is drawn here, the events' and the fire engine's own, held for the suite: an event or a badge
+## in the tree is drawn on real frames, and the game hands each the library it draws from.
+const PAGES: Array[StringName] = [&"events", &"vehicle_fire_truck"]
 var _atlas := AtlasLibrary.new()
 
 # ------------------------------------------------------------------- the mark ---

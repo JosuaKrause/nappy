@@ -1777,9 +1777,9 @@ travel past the earlier one. So the view a decision read stands that far from th
 thing out of sight and asking whether a point is on the view grow the view by a margin that follows how
 far the camera travelled on its last tick (`ViewFocus.margin()`, `VisibleView.margin_after()`,
 `VisibleView.placement_view()`): 1.5 times that travel plus twice how much it grew on the tick (a camera that
-speeds up outruns the last tick's travel), and 5 px, the look-ahead's first step from rest, which also
+speeds up outruns the last tick's travel), and 6.5 px, the look-ahead's first step from rest, which also
 covers an ease's first step from a standing camera at a checkpoint's distances.
-A walk's margin is about 12 px, a run's about 15 and an ease's several times that. It is measured on every drawn
+A walk's margin is about 13 px, a run's about 18 and an ease's several times that. It is measured on every drawn
 frame, with the camera moved inside the tick as the game's events move it, of a walk, a run, a reversal, dodges
 every nine and every three ticks, the ease onto a hut and its release with her standing and running, a
 checkpoint's moves at its own distances, and a day's start (`tests/test_camera_view_gap.gd`,
@@ -1869,9 +1869,13 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
   look-ahead in the movement direction, longer straight up the screen than down it by a grown figure's
   height (`Stroller.lead_for()`), since what comes down the screen is seen whole that much later; that
   further reach eases in more slowly than the rest (`CAMERA_UP_REACH_EASE`), to keep a turn soft. The
+  smoothing and the eases are worked from her walking speed (`Stroller.CAMERA_SMOOTHING`,
+  `CAMERA_LOOK_AHEAD_EASE`): from her first steps the view stands 28 px ahead of her sideways and 14 down the
+  screen, up it that much further still, and a turn swings it over in the same ground, whatever her pace. The
   longer she keeps going one way, the further the lead reaches that way (`LeadGrowth`, which `Stroller`
   tells her way on every tick): how far is `Tuning`'s, or `--lead-grows`', handed by `main` from
-  `RunConfig`. The distance past which things are taken away (`Tuning.OUT_OF_SIGHT`) is derived from the
+  `RunConfig`, and how soon is worked from her walk too. The distance past which things are taken away
+  (`Tuning.OUT_OF_SIGHT`) is derived from the
   view's size, the leads, the longest the growing one may be asked for, and the shake, so a longer lead
   moves it; whatever asks where her view can come to asks `Stroller.longest_lead_for()`. A run with no screen, or one given `--steady-camera`,
   has neither smoothing nor physics interpolation on it (`Stroller.use_a_steady_camera()`,

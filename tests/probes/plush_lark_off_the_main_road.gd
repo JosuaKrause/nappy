@@ -22,6 +22,10 @@ const BOX := Vector2i(HERE, HERE)
 ## A car stands below this many px/s, and is near her within so many px.
 const STANDS := 1.0
 const NEAR := 90.0
+## How far she goes on over the sidewalk past the curb before a case is over, in px and not in seconds, so that a tree
+## where she walks faster asks no further than the sidewalk either: past it she would run through houses, or out over the
+## next road.
+const GOES_ON := 60.0
 
 var _map: CityMap
 var _lights: TrafficSignals
@@ -142,7 +146,6 @@ func _crosses(t: TestRunner, case: Dictionary) -> Dictionary:
 	var sets_out := roundi(lead / TICK)
 	var stops_until := -1
 	var turned_back := false
-	var over_since := 0
 	var stood: Dictionary[CrowdAgent, bool] = {}
 	var met := {"ran": 1, "stood": false, "struck": false, "struck_from_a_stand": false, "touched": false}
 	for ran in sets_out + 420:
@@ -179,8 +182,10 @@ func _crosses(t: TestRunner, case: Dictionary) -> Dictionary:
 		if _says_every_tick and ran >= sets_out - 5:
 			for car in cars:
 				var way := "turning" if car.is_turning() else "straight"
-				print("TICK %d: her at %s going %s, a car at %s, %.0f px/s, %s%s" % [ran - sets_out, (her.global_position - at).round(), going.round(),
-						(car.position - her.global_position).round(), car.speed(), way, ", sounding" if car.mood().is_startled() else ""])
+				var past := car.lane().strategy().past_her()
+				print("TICK %d: her at %s going %s, a car at %s, %.0f px/s, %s%s, may go %.0f px/s and %.0f px for her%s" % [ran - sets_out,
+						(her.global_position - at).round(), going.round(), (car.position - her.global_position).round(), car.speed(), way,
+						", sounding" if car.mood().is_startled() else "", past.pace(), past.room(), "" if past.may_set_off() else ", stays"])
 		if struck[0]:
 			var by := crowd.car_that_struck_her()
 			met["struck"] = true
@@ -189,10 +194,8 @@ func _crosses(t: TestRunner, case: Dictionary) -> Dictionary:
 			met["ticks_out"] = ran - sets_out
 			met["car"] = "%s at %.0f px/s, turning %s" % [by.position - at, by.speed(), by.is_turning()]
 			break
-		if ran > sets_out and (done > road + 12.0 or (turned_back and done < -8.0)):
-			over_since += 1
-			if over_since > 20:
-				break
+		if ran > sets_out and (done > road + 12.0 + GOES_ON or (turned_back and done < -8.0 - GOES_ON)):
+			break
 	crowd.use_player(null)
 	crowd.use_focus(null)
 	crowd.use_bus(null)
