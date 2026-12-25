@@ -38,9 +38,9 @@ extends RefCounted
 const FINALE_STEAM_PERIODS: Array[float] = [4.0, 4.5, 5.5]
 
 ## **How far into their clocks the vents and the explosions outside are as the section begins**, in
-## seconds, so that what they are at when she reaches the basement is what the corridor's cost was found
-## fair at: somebody who never stops is there 15.6s in and walks on once its picture is, 5.4s sooner than by a way
-## with a third hallway. She
+## seconds, so that what they are at when she reaches the basement is close to what the corridor's cost was
+## found fair at: somebody who never stops is there 15.3s in and walks on once its picture is, 5.65s sooner than
+## by a way with a third hallway. She
 ## reaches it with an empty meter whatever the masked man's stairs cost her, since the lobby takes that off
 ## (`InteriorScene.EXCITEMENT_DECAY_LOBBY_MULTIPLIER`). A way down that takes longer or shorter moves this
 ## by as much.
@@ -96,7 +96,7 @@ static func fire_tile(map: InteriorMapPlan) -> Vector2i:
 		return InteriorMapPlan.NOWHERE
 	return at
 
-## The masked man, at the top of the shaft the fire did not take, sent down it each time she steps
+## The masked man, on the top flight of the shaft the fire did not take, sent down it each time she steps
 ## through the door to the middle of it (`EventPlan.come_whenever_she_steps_on()`): *"second you enter
 ## in the middle and the man chases from the top floor"* (inbox #2568 in frosty-elk).
 ##
@@ -104,10 +104,10 @@ static func fire_tile(map: InteriorMapPlan) -> Vector2i:
 ## through it, so he is running before she comes out on the stairs and nothing appears in her view.
 ##
 ## **His path is the staircase itself, past her door** (`InteriorMapPlan.run_down_the_stairs()`):
-## from the top landing, along the landing she came out on and on to the lobby's landing, within reach of
+## from the top flight, along the landing she came out on and on to the lobby's landing, within reach of
 ## the doorway and of every corner on it. So there is no place to let him pass; the way is to run down,
 ## to the lobby's door, whose threshold he does not come onto. She can also go back through her door
-## before he is at it, and then he comes again from the top the next time she takes it.
+## at once, as its picture is there, and then he comes again from the top the next time she takes it.
 ##
 ## **He starts `PURSUER_STARTS_DOWN` down that line**, on the first steps of the top flight: from the landing
 ## itself somebody who walks was out of the lobby's door before he had her. His line ends on the lobby's

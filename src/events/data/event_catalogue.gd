@@ -3459,7 +3459,7 @@ func _masked_pursuer() -> EventDef:
 	# (`tests/probes/escape_stairwell_guard_trigger.gd`, stepped as the game steps, a 30Hz physics tick
 	# that moves her, then steps him and checks the catch), and `tests/test_interior_masked_man.gd` holds
 	# the ends of it: a runner who stands for up to 0.6s once the door's picture is there gets through
-	# whatever way down she holds, a walker is caught or gets away by less than a pixel or two, and
+	# whatever way down she holds, a walker is caught or gets away by a few pixels at the most, and
 	# standing where the door put her down is caught.
 	row.set_off_within(MASKED_PURSUER_STARTS_WITHIN)
 	row.lethal(LethalSpec.within(MASKED_PURSUER_CATCH))
