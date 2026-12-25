@@ -37,6 +37,7 @@ func run(t: TestRunner) -> void:
 	_test_each_way_in_burns_where_it_stands(t)
 	_test_a_front_of_stone_burns_in_loops_of_its_own(t)
 	_test_the_loops_run_round_and_out_of_step(t)
+	_test_its_middle_is_that_of_what_burns(t)
 
 ## A front `bays` wide and `floors` high under `roof` rows of roof, with a window in every bay of every floor but
 ## where the door is, in the ground floor's bay `door` (none under 0), over every bay or only over the stretches of bays
@@ -416,3 +417,13 @@ func _test_the_loops_run_round_and_out_of_step(t: TestRunner) -> void:
 	var part := fire.smoke()[0]
 	t.check(part.picture_at(0) == part.picture_at(1) and part.picture_at(1) != part.picture_at(2),
 			"a picture of the smoke lasts two of the flames'")
+
+## The middle of a fire is that of the openings it burns in: the wall's own on a front that burns from end to end, and the
+## middle of the part that shows where another building covers the rest; a front with nothing to burn has none.
+func _test_its_middle_is_that_of_what_burns(t: TestRunner) -> void:
+	for bays: int in [1, 2, 5]:
+		var middle := BuildingFire.new(_front(bays, 3)).middle()
+		t.check(absf(middle - bays * BAY * 0.5) <= 2.0, "%d bays burn about their middle (%.0f)" % [bays, middle])
+	var covered := BuildingFire.new(_front(5, 3, 4, -1, false, [Vector2i(3, 5)] as Array[Vector2i])).middle()
+	t.check(absf(covered - 4.0 * BAY) <= 2.0, "partly covered it burns about the middle of what shows (%.0f)" % covered)
+	t.check(BuildingFire.new(_front(0, 1)).middle() == INF, "and with nothing on fire it has no middle")

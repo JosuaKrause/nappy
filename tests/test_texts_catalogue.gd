@@ -71,6 +71,9 @@ const _ALLOWED_LITERALS := {
 		"day %d's tutorial: the %s is refused its tile at the mouth of street %s":
 				"a run-log line saying a named seal picture was refused its tile",
 	},
+	"res://src/routes/fire_streets.gd": {
+		"a house may burn on %d streets, %d kept open for its engine": "the day's plan line, written to the run log",
+	},
 	"res://src/city/street_section.gd": {
 		"%d px in %d tiles makes one of %d px, and a search that steps %d px passes it over":
 				"the engine error that refuses a street's width, pushed by the lattice",

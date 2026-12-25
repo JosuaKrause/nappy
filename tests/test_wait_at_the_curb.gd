@@ -322,7 +322,7 @@ func _test_one_told_to_make_way_on_the_road_keeps_his_pace(t: TestRunner) -> voi
 ## he holds one. The crowd reads only its own lights each tick, so `_run_with()` reads these.
 func _with_places(walker: CrowdAgent, lights: FakeWalkLight, cars: Array[CrowdAgent] = []) -> CurbPlaces:
 	var places := CurbPlaces.new(_map, lights)
-	walker.lane().strategy().use_curbs(places, GapInTheTraffic.new(cars, lights), PeopleOnTheRoad.new())
+	walker.lane().strategy().use_curbs(places, GapInTheTraffic.new(cars, lights, RoadShare.new()), PeopleOnTheRoad.new())
 	return places
 
 func _run_with(crowd: Crowd, places: CurbPlaces, seconds: float) -> void:

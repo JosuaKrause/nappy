@@ -1,7 +1,0 @@
-<!-- Lamp 3 of fire_engine_front_diagonal.svg while it shines, laid over it on the same canvas. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="56" height="50" viewBox="0 0 56 50" shape-rendering="geometricPrecision" stroke="#3b2d32" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M44.9 19.5 L47.9 20.0 L48.8 22.4 L45.8 22.0 Z" fill="#fff3c0" stroke="#fff3c0" stroke-width="3.6" opacity="0.2"/>
-  <path d="M44.9 19.5 L47.9 20.0 L48.8 22.4 L45.8 22.0 Z" fill="#fff3c0" stroke="#fff3c0" stroke-width="1.8" opacity="0.5"/>
-  <path d="M44.9 19.5 L47.9 20.0 L48.8 22.4 L45.8 22.0 Z" fill="#fff3c0" stroke="none"/>
-  <path d="M45.9 20.2 L47.4 20.5 L47.8 21.7 L46.3 21.5 Z" fill="#ffffff" stroke="none"/>
-</svg>

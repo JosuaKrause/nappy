@@ -10,35 +10,43 @@ extends RefCounted
 ## Handed the map; what it works out of a street it keeps, so it is made anew where the streets may have changed (each
 ## walk's ground makes its own).
 
-## **How much unbroken road a front's street needs, on one side of it at least**, in px, for the engine to have a place
-## on that side wherever she sees the fire from. It is created out of her sight, level with her or further up the road.
-## The most of the road that takes is with her as far up it as the fire still shows at the edge of her screen: the
-## whole width of the view (640) to its other edge, the engine as it is drawn past that (about 40), the road its warning
-## wants open beyond, for as far as her view can come in the badge's second (`PendingWarning.reach_with_the_growth()`,
-## the longest a run may ask for the lead to grow included, and a tile), what the engine keeps off the paving at
-## the road's end (its half length, 29, and a step, `RoadToAStop.short_of_paving()`), and one more of the steps it is
-## looked for in. One side is enough, since the engine takes the side that has a place; toward a side cut off nearer she
-## only has none there. `tests/test_roads_to_a_front.gd` stands her at every place she sees such a fire from, and fails
-## where the length is too short or too long.
-const ROOM := 864.0 + Tuning.RUN_SPEED * Tuning.WARNING_ALONE_MAX + Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST
+## **How much unbroken road a front's street needs, on one side of it at least, but for the length of the engine**, in px,
+## for the engine to have a place on that side wherever she sees the fire from (`_room()`). It is created out of her sight,
+## level with her or further up the road. The most of the road that takes is with her as far up it as the fire still shows
+## at the edge of her screen: the whole width of the view (640) to its other edge, what the engine's shadow reaches past
+## the engine, the road its warning wants open beyond, for as far as her view can come in the badge's second
+## (`PendingWarning.reach_with_the_growth()`, the longest a run may ask for the lead to grow included, and a tile),
+## and the steps it is looked for in and kept off the paving by (`RoadToAStop.short_of_paving()`). **The engine takes its
+## length twice by half**: past the edge of her view, and at the road's end. One side is enough, since the engine takes the
+## side that has a place; toward a side cut off nearer she only has none there. `tests/test_roads_to_a_front.gd` stands her
+## at every place she sees such a fire from, and fails where the length is too short or too long.
+const ROOM_BUT_FOR_ITS_LENGTH := 835.0 + Tuning.RUN_SPEED * Tuning.WARNING_ALONE_MAX + Tuning.CAMERA_LEAD_GROWS_ACROSS_MOST
 ## What is left between the car's end and the paving or the junction box it stops short of, in px: a quarter of a tile.
 const CLEAR := Tuning.TILE_SIZE * 0.25
 
-## A place a car may stop, and the ways the road runs from it.
+## A place along a road a car may stop at, and the ways the road runs from it: come down one of them it stops in the lane
+## it drives in, so never against the traffic, and may go on past it as far as `furthest_on()`.
 class Stop extends RefCounted:
-	var _at: Vector2
-	var _ways_out: Array[Vector2]
+	var _by_way: Dictionary[Vector2, Vector2]
+	var _furthest: Dictionary[Vector2, Vector2]
 
-	func _init(where: Vector2, headings: Array[Vector2]) -> void:
-		_at = where
-		_ways_out = headings
+	## Handed where it stops, by the unit way up the road it comes down, and how far on it may stop, by the same ways.
+	func _init(by_way: Dictionary[Vector2, Vector2], furthest: Dictionary[Vector2, Vector2]) -> void:
+		_by_way = by_way
+		_furthest = furthest
 
-	func at() -> Vector2:
-		return _at
+	## Where a car stops that comes down the road from `way_out`.
+	func at(way_out: Vector2) -> Vector2:
+		return _by_way[way_out]
+
+	## The last place on that way it may stop at where it cannot stop sooner: a long vehicle is straight in its lane only
+	## some way past the corner it comes round (`RoadToAStop.round_the_next_crossing()`).
+	func furthest_on(way_out: Vector2) -> Vector2:
+		return _furthest[way_out]
 
 	## The unit ways up the road from the stop, any of which the car may come down.
 	func ways_out() -> Array[Vector2]:
-		return _ways_out.duplicate()
+		return _by_way.keys()
 
 ## One street across the screen, tile by tile: where its road ends each way from there.
 class _Street extends RefCounted:
@@ -52,11 +60,18 @@ var _streets := {}
 ## The row of a street's road -> whether it meets paving anywhere (`_meets_paving()`).
 var _paved_rows := {}
 
+## The ground of the car that is called: the engine's.
+var _vehicle := VehicleFootprint.of(&"fire_truck")
+
 func _init(map: CityMap) -> void:
 	_map = map
 
+## How much road that is for the engine, in px.
+func _room() -> float:
+	return ROOM_BUT_FOR_ITS_LENGTH + 2.0 * _vehicle.half_length(false)
+
 ## **Whether paving leaves `front`'s own street too little road for the engine**: a pedestrian street's paving ends its
-## road within `ROOM` on one side or on both, the front's own stretch being paved included, and neither side has `ROOM`
+## road within `_room()` on one side or on both, the front's own stretch being paved included, and neither side has that much
 ## of road. A street with no paving that near is never short, however soon the map or a park ends it: the engine comes
 ## round the next crossing there (`RoadToAStop.round_the_next_crossing()`).
 func is_short_of_road(front: Vector2i) -> bool:
@@ -64,73 +79,89 @@ func is_short_of_road(front: Vector2i) -> bool:
 	if road.x < 0 or not _meets_paving(road.y):
 		return false
 	var left := _road_left(road)
-	if left.x >= ROOM or left.y >= ROOM:
+	if left.x >= _room() or left.y >= _room():
 		return false
 	var street := _street(road.y)
 	return _is_paved(Vector2i(street.west[road.x], road.y)) or _is_paved(Vector2i(street.east[road.x], road.y))
 
-## **The places a car reaching `half_length` about its point may stop for the front at `at`**, the one it is sent to
-## first: the kerb across from it (`CityMap.kerb_across_from()`), moved along just far enough that no part of the car is
-## over paving. Where the front's street is short of road (`is_short_of_road()`), after it, nearest to the front first,
-## the road's end at either crossing beside the front, on each street that runs up to it: outside the junction box and
-## its crosswalks, in the lane that drives toward them, no further than `within` from the front. None where no road
-## comes that near.
-func stops_for(at: Vector2, half_length: float, within: float) -> Array[Stop]:
+## **The places the engine may stop for the front at `at`**, the one it is sent to first: with its middle before
+## `burning`, the middle of what is seen to burn there (the front itself where nobody says), in the lane it comes down,
+## and moved along the street from there only as far as leaves its whole body clear of the crossings at the block's ends and
+## their crosswalks (`_before()`). Where the front's street is short of road (`is_short_of_road()`), after it, nearest to
+## the front first, the road's end at either crossing beside the front, on each street that runs up to it: outside the
+## junction box and its crosswalks, in the lane that drives toward them, no further than `within` from the front. None where
+## no road comes that near.
+func stops_for(at: Vector2, within: float, burning := at) -> Array[Stop]:
 	var stops: Array[Stop] = []
 	var front := _map.world_to_tile(at)
 	var inward := _map.pavement_inward(front)
 	if inward == Vector2i.ZERO:
 		return stops
-	var along := Vector2(inward.y, inward.x)
-	if inward.y == 0:
-		stops.append(Stop.new(_map.kerb_across_from(at), [along, -along] as Array[Vector2]))
-		return stops
-	var kerb := _kerb_off_the_paving(at, front, half_length + CLEAR)
-	if kerb != Vector2.INF:
-		stops.append(Stop.new(kerb, [along, -along] as Array[Vector2]))
-	if is_short_of_road(front):
-		stops.append_array(_road_ends_near(at, front, half_length + CLEAR, within))
+	var before := _before(burning, front, inward.y == 0)
+	if before:
+		stops.append(before)
+	if inward.y != 0 and is_short_of_road(front):
+		stops.append_array(_road_ends_near(at, front, within))
 	return stops
 
-## The kerb across from the front at `at`, moved along its street until `reach` px of road lie to either side of it
-## before any paving, or `Vector2.INF` where the street is paved there or its road is shorter than that.
-func _kerb_off_the_paving(at: Vector2, front: Vector2i, reach: float) -> Vector2:
-	var road := _road_tile(front)
-	var kerb := _map.kerb_across_from(at)
-	var street := _street(road.y)
-	if street.west[road.x] == road.x:
-		return Vector2.INF if _is_paved(road) else kerb
-	var left := _road_left(road)
-	var paved_west := _is_paved(Vector2i(street.west[road.x], road.y))
-	var paved_east := _is_paved(Vector2i(street.east[road.x], road.y))
-	var moved := 0.0
-	if paved_west and left.x < reach:
-		moved = reach - left.x
-	if paved_east and left.y - moved < reach:
-		if moved > 0.0 or (paved_west and left.x - (reach - left.y) < reach):
-			return Vector2.INF
-		moved = left.y - reach
-	return kerb + Vector2(moved, 0.0)
+## The stop on the street of `front`, one running up the screen where `vertical`, as near before `burning` as leaves the
+## engine clear of every junction box, or null where the street is paved there.
+func _before(burning: Vector2, front: Vector2i, vertical: bool) -> Stop:
+	var street := _map.lattice().streets(vertical)
+	var index := street.index_at(front.x if vertical else front.y)
+	var crossing := _map.lattice().cross_streets(vertical)
+	var wanted := burning.y if vertical else burning.x
+	var reach := _vehicle.half_length(vertical) + CLEAR
+	var found := INF
+	var block := Vector2.ZERO
+	var past := crossing.index_at_px(wanted)
+	# A house over a street has its middle in a junction box, with a block to either side.
+	var over_a_box := wanted < crossing.end_px(past)
+	for box: int in [past, past - 1] if over_a_box else [past]:
+		var clear := Vector2(crossing.end_px(box) + reach, crossing.start_px(box + 1) - reach)
+		var there := clampf(wanted, clear.x, clear.y)
+		if absf(there - wanted) < absf(found - wanted) and not _is_paved(_map.world_to_tile(_in_the_street(street, index, there))):
+			found = there
+			block = clear
+	if found == INF:
+		return null
+	var by_way: Dictionary[Vector2, Vector2] = {}
+	var furthest: Dictionary[Vector2, Vector2] = {}
+	for up_the_road: float in [1.0, -1.0]:
+		var way := Vector2(0.0, up_the_road) if vertical else Vector2(up_the_road, 0.0)
+		var line := CrowdLanes.lane_centre(street, index, CrowdLanes.road_lane(street, -up_the_road))
+		by_way[way] = _on_the_line(vertical, line, found)
+		furthest[way] = _on_the_line(vertical, line, block.x if up_the_road > 0.0 else block.y)
+	return Stop.new(by_way, furthest)
+
+## The place `along` the street `index` of `street`, in the middle of it.
+static func _in_the_street(street: StreetSection, index: int, along: float) -> Vector2:
+	return _on_the_line(street.runs_up(), street.middle_px(index), along)
+
+static func _on_the_line(vertical: bool, line: float, along: float) -> Vector2:
+	return Vector2(line, along) if vertical else Vector2(along, line)
 
 ## The road's ends at the two crossings beside the front, on the streets up to them, nearest first.
-func _road_ends_near(at: Vector2, front: Vector2i, reach: float, within: float) -> Array[Stop]:
+func _road_ends_near(at: Vector2, front: Vector2i, within: float) -> Array[Stop]:
 	var up := _map.lattice().up()
 	var across := _map.lattice().across()
 	var own := across.index_at(front.y)
 	var west := up.index_at(front.x)
 	var found: Array[Stop] = []
+	var reach_up := _vehicle.half_length(true) + CLEAR
+	var reach_across := _vehicle.half_length(false) + CLEAR
 	for side: int in [-1, 1]:
 		var crossing := west if side < 0 else west + 1
 		for heading: float in [-1.0, 1.0]:
 			var edge := across.start_px(own) if heading < 0.0 else across.end_px(own)
 			var x := CrowdLanes.lane_centre(up, crossing, CrowdLanes.road_lane(up, -heading))
-			_add_an_end(found, Vector2(x, edge + heading * reach), Vector2(0.0, heading), reach, at, within)
+			_add_an_end(found, Vector2(x, edge + heading * reach_up), Vector2(0.0, heading), reach_up, at, within)
 		var beyond := up.start_px(crossing) if side < 0 else up.end_px(crossing)
 		var y := CrowdLanes.lane_centre(across, own, CrowdLanes.road_lane(across, -float(side)))
-		_add_an_end(found, Vector2(beyond + float(side) * reach, y), Vector2(float(side), 0.0), reach, at, within)
+		_add_an_end(found, Vector2(beyond + float(side) * reach_across, y), Vector2(float(side), 0.0), reach_across, at, within)
 	var ground := _map.ground_rule().reach()
 	found.sort_custom(func(one: Stop, other: Stop) -> bool:
-			return ground.length(one.at() - at) < ground.length(other.at() - at))
+			return ground.length(one.at(one.ways_out()[0]) - at) < ground.length(other.at(other.ways_out()[0]) - at))
 	return found
 
 ## Adds the stop at `where`, its road running `heading` from it, where a car reaching `reach` about it stands on open
@@ -142,7 +173,8 @@ func _add_an_end(found: Array[Stop], where: Vector2, heading: Vector2, reach: fl
 		var tile := _map.world_to_tile(where + heading * reach * share)
 		if not _is_road(tile) or _map.is_closed(tile):
 			return
-	found.append(Stop.new(where, [heading] as Array[Vector2]))
+	var there: Dictionary[Vector2, Vector2] = {heading: where}
+	found.append(Stop.new(there, there))
 
 ## The tile of the road across from the sidewalk tile `front` in the first row of its street's road, or `(-1, -1)` for
 ## a tile on no street across the screen.
