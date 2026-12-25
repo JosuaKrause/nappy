@@ -1731,11 +1731,24 @@ func put_out_the_garbage(plans: Array[EventPlan]) -> void:
 	for placed: GarbageSacks.Placed in _garbage:
 		_take_away(placed)
 	_garbage.clear()
-	var none: Array[Rect2] = []
-	_sacks = GarbageSacks.new(_map, _day, TakenGround.new(_map, plans, _fronts.doorways(),
-			_fronts.sheet_ground() if _day >= GarbageSacks.LARGE_DAY else none))
+	_sacks = GarbageSacks.new(_map, _day, TakenGround.new(_map, plans, _fronts.doorways(), _ground_no_heap_narrows()))
 	for placed in _sacks.put_out(_garbage_sites()):
 		_add_garbage(placed)
+
+## **What no large heap may stand on today**: where she tears a sheet that hangs, and every sidewalk the day's routes are walked
+## along (`Corridor.walked_sidewalks()`), the way to the swing of day 12 and to the station's door on the last night among them,
+## which stay as wide as the day's plan left them. Nothing before the first day with a large heap.
+func _ground_no_heap_narrows() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if _day < GarbageSacks.LARGE_DAY:
+		return found
+	found.append_array(_fronts.sheet_ground())
+	var tree := _streets.route_tree()
+	if tree != null:
+		for walked: Array in tree.corridor().walked_sidewalks(_map):
+			var sidewalk: Rect2 = walked[2]
+			found.append(sidewalk)
+	return found
 
 ## Asked once the city is built. A stretch leaves none bare: its garbage and its posters are its recipe's.
 ##

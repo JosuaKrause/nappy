@@ -2673,7 +2673,9 @@ rather than smuggled in.
   like whatever the day stands, so the crowd, whoever chases her, the red arrow and a task's place go by it. So more keeps it
   off a place (`TakenGround.lets_a_body_stand()`): the way past it, from its front to the curb and two tiles past either end,
   is free of whoever stands there, nobody's beat goes over it, a fixture leaves the way it leaves past any body of the day,
-  and no sheet she can tear hangs behind it. It looks for a place further along its wall than a sack does, and is a small
+  no sheet she can tear hangs behind it, and it stands on no sidewalk the day's routes are walked along
+  (`Corridor.walked_sidewalks()`), so the way to the swing of day 12 and to the station's door on the last night is as wide as
+  the day's plan leaves it. It looks for a place further along its wall than a sack does, and is a small
   heap where it finds none. While the day runs none comes to stand anywhere, and one in the way of what is put down is a small
   one from then on, the guard of day 13's task included, who waits where he would with no garbage about (`Mover.put_down()`).
   The mouse in the alley (`alley_mouse`) prefers a tile beside

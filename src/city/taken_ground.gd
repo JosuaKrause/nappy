@@ -13,7 +13,7 @@ extends RefCounted
 ##
 ## **A thing that stops her is asked more of** (`lets_a_body_stand()`), since she and everybody else has to come past it and
 ## to all she has to reach: the way past it free of whoever stands there, nobody's beat over it, the fixtures' own word for a
-## body of the day, and no sheet on the wall behind it.
+## body of the day, and none of the ground kept open for her under it.
 ##
 ## **The day's plan grows as she walks**, a unit drawn at a time, so what is put down later is told here (`add()`).
 ## A plan that is spent takes no ground. Model: no node.
@@ -26,18 +26,18 @@ var _plans: Array[EventPlan] = []
 var _near: RectBuckets
 var _doorways: Array[Rect2]
 var _doorways_near: RectBuckets
-## The ground a body keeps off besides: where she stands to tear a sheet down.
-var _sheets: Array[Rect2]
-var _sheets_near: RectBuckets
+## The ground a body keeps off besides: where she stands to tear a sheet down, and the sidewalks the day's routes walk.
+var _kept_open: Array[Rect2]
+var _kept_open_near: RectBuckets
 ## The plans that walk a way, or set out from a place, and the box round each one's.
 var _walkers: Array[EventPlan] = []
 ## The plans told after the ground was read, and the box round each one's ground when it was told.
 var _later: Array[EventPlan] = []
 var _later_boxes: Array[Rect2] = []
 
-## The ground of `map` with `plans` standing on it, the ways into its houses before `doorways`, and the places she
-## tears a sheet down from on `sheets`.
-func _init(map: CityMap, plans: Array[EventPlan], doorways: Array[Rect2], sheets: Array[Rect2] = []) -> void:
+## The ground of `map` with `plans` standing on it, the ways into its houses before `doorways`, and nothing that stops
+## her let onto `kept_open`.
+func _init(map: CityMap, plans: Array[EventPlan], doorways: Array[Rect2], kept_open: Array[Rect2] = []) -> void:
 	_map = map
 	var boxes: Array[Rect2] = []
 	for plan in plans:
@@ -50,8 +50,8 @@ func _init(map: CityMap, plans: Array[EventPlan], doorways: Array[Rect2], sheets
 	_near = RectBuckets.new(boxes)
 	_doorways = doorways
 	_doorways_near = RectBuckets.new(doorways)
-	_sheets = sheets
-	_sheets_near = RectBuckets.new(sheets)
+	_kept_open = kept_open
+	_kept_open_near = RectBuckets.new(kept_open)
 
 ## Has `plan`, put down or moved after the ground was read, take its ground too.
 func add(plan: EventPlan) -> void:
@@ -79,15 +79,15 @@ func is_free(ground: Rect2) -> bool:
 
 ## **Whether something that stops her may stand on `body`**, the world rects it is solid on, with `way_past` what it leaves of
 ## its sidewalk, along it and a little further each way: nobody stands on `way_past` and nobody's beat goes over the body, a
-## fixture leaves the way past it that it leaves past any body of the day (`CityFixtures.may_stand()`), and no sheet hangs
-## behind it.
+## fixture leaves the way past it that it leaves past any body of the day (`CityFixtures.may_stand()`), and it keeps off
+## the ground kept open for her.
 func lets_a_body_stand(body: Array[Rect2], way_past: Rect2) -> bool:
 	var pieces: Array[StandingPiece] = []
 	for rect in body:
 		pieces.append(_as_a_piece(rect)[0])
 		var asked := rect.grow(CLEAR)
-		for index in _sheets_near.near(asked):
-			if _sheets[index].intersects(asked):
+		for index in _kept_open_near.near(asked):
+			if _kept_open[index].intersects(asked):
 				return false
 	if not _map.fixtures().may_stand(pieces, true):
 		return false

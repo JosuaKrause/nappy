@@ -25,8 +25,8 @@ class Without extends TakenGround:
 	## Overrides TakenGround.lets_a_body_stand.
 	func lets_a_body_stand(body: Array[Rect2], way_past: Rect2) -> bool:
 		for rect in body:
-			for index in _sheets_near.near(rect.grow(CLEAR)):
-				if _sheets[index].intersects(rect.grow(CLEAR)) and not _left_out.has("sheets"):
+			for index in _kept_open_near.near(rect.grow(CLEAR)):
+				if _kept_open[index].intersects(rect.grow(CLEAR)) and not _left_out.has("sheets"):
 					return false
 		var pieces: Array[StandingPiece] = []
 		for rect in body:
