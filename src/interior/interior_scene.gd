@@ -39,9 +39,9 @@ extends WorldContext
 ## held where she was put down for as long, whatever is pressed. So what waits behind a door is met by somebody who
 ## sees it, and nobody gains or loses a step in the dark on the stairs the masked man comes down.
 ##
-## **A door tile is both where she leaves from and where she arrives.** Nothing here makes the
-## arrival tile different from the trigger tile, because arrival arms a `ReleaseLatch`
-## (`src/world/release_latch.gd`) on the door's own tile centre — the same "just spawned" flag the
+## **A door tile is both where she leaves from and where she arrives**, but for the one door whose plan puts her
+## down below it (`InteriorMapPlan.comes_out_at()`). Nothing here has to keep the two apart, because arrival arms a `ReleaseLatch`
+## (`src/world/release_latch.gd`) where she is put down — the same "just spawned" flag the
 ## checkpoint hut and the crowd's own door hold use — and no door fires while it holds. Standing on
 ## the tile she arrived on, or stepping off it and straight back within the latch's radius, costs
 ## her nothing; leaving that radius clears it and every door, including the one she came through,
@@ -178,11 +178,11 @@ var _fade_rect: ColorRect
 var _transitioning := false
 ## The fade running now or last, stopped where the next one starts from (`_fade_to_black()`).
 var _fade: Tween = null
-## Armed on every arrival through a door, centred on that door's own tile — see this class's own
+## Armed on every arrival through a door, centred on where it put her down — see this class's own
 ## doc for why that is what lets the arrival tile and the trigger tile be the same tile. Updated
 ## every `process_player()` call; no door fires while it holds.
 var _door_release_latch := ReleaseLatch.new()
-## How far the latch reaches from a door's own tile centre — one tile and a half, comfortably past
+## How far the latch reaches from where she was put down — one tile and a half, comfortably past
 ## the trigger tile itself (`transition_at()` matches only the door's own tile) plus her body
 ## (`Tuning.PLAYER_BODY_RADIUS`, 14px), so a step that only grazes the tile's edge still counts as
 ## staying rather than as leaving and re-entering.
@@ -718,15 +718,17 @@ func process_player(player: Node2D, _delta: float) -> void:
 func let_her_turn_back_while(is_chased: Callable) -> void:
 	_is_chased = is_chased
 
-## Whether she, come from `from` to `at` on `door`'s tile before the latch has let go, is going back in with
-## somebody after her: she steps back onto it toward its opening, behind her as she came out, or presses into
-## that. Standing where she was put down is neither, and nor is crossing the tile on her way down, off the
+## Whether she, come from `from` to `at` on `door`'s tile before the latch has let go, is going back in: she
+## steps onto it toward its opening, behind her as she came out, at a door that put her down off its tile, or
+## with somebody after her at any door, where pressing into the opening is enough too. Standing where she was put down is neither, and nor is crossing the tile on her way down, off the
 ## flight she took by mistake.
 func _turns_back_in(door: InteriorMapPlan.Door, from: Vector2, at: Vector2) -> bool:
-	if not _is_chased.is_valid() or not _is_chased.call():
-		return false
 	var opening := Vector2.DOWN if _is_edge_threshold(door.id) else Vector2.UP
 	var steps_in := _map.world_to_tile(from) != door.tile and (at - from).dot(opening) > 0.0
+	if steps_in and _map.comes_out_off_its_tile(door):
+		return true
+	if not _is_chased.is_valid() or not _is_chased.call():
+		return false
 	return steps_in or (at - _map.tile_to_world(door.tile)).dot(opening) > _GOING_BACK_IN
 
 func _start_door_transition(door: InteriorMapPlan.Door) -> void:
@@ -798,8 +800,8 @@ func put_the_pictures_away() -> void:
 	for node in layers().nodes():
 		node.hide()
 
-## Says she has come through the door named `door_id`, at its own tile — "just inside its counterpart
-## door," in the TODO's own words, since the door tile is exactly where she is placed — and lights
+## Says she has come through the door named `door_id`, where the plan has it put her down
+## (`InteriorMapPlan.comes_out_at()`: on its own tile, but for one) — and lights
 ## the part she arrives in. Whoever listens to `arrived_through_a_door` puts her there; `main`
 ## connects her `come_out_of_a_door()`, which also resets the camera's own smoothing
 ## (`Camera2D.reset_smoothing()`), which is what makes this a *snap* to the door rather
@@ -809,7 +811,7 @@ func put_the_pictures_away() -> void:
 ## actually played rather than stepped.
 func _teleport_to_door(door_id: String) -> void:
 	var door := _map.door(door_id)
-	var at := _map.tile_to_world(door.tile)
+	var at := _map.comes_out_at(door)
 	_door_release_latch.arm(at, _DOOR_RELEASE_RADIUS)
 	_was_at = at
 	# Under the black, so the part she arrives in is never seen in the light of the one she left.

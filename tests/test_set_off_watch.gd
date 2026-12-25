@@ -6,10 +6,11 @@ extends RefCounted
 ## rule), the streaming saying the plan may come and recording each one it is asked to bring in.
 ## The plan, the row and the view are plain data, built as they are.
 ##
-## Two rules no other suite reaches. **Each step of hers onto the ground that sends the masked man sends
-## a fresh one at once, and being put on it does not** (`EventPlan.come_whenever_she_steps_on()`): the
-## stairwell's doors are a fade and a teleport that put her on it from the other side, and the at-once
-## copy, with no badge time, is held to the fairness contract from the set-off distance alone. **Nothing
+## Two rules no other suite reaches. **Each step of hers onto the ground that sends the masked man puts up
+## the badge of a fresh one, who comes once it has been up for his row's own time, and being put on it does
+## not** (`EventPlan.come_whenever_she_steps_on()`): the
+## stairwell's doors are a fade and a teleport that put her on it from the other side, and his fairness contract
+## counts the badge's time and the set-off distance both (`EventDef.warning_time()`). **Nothing
 ## comes while the place it starts at is in her sight**: no warning goes up then, and a warning whose
 ## place has come into sight when it runs out is withdrawn and put up again.
 

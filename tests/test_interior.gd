@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_the_basement_entry_is_a_straight_level_stair(t)
 	await _test_a_rig_walks_both_stairwells_from_her_door_to_the_exit(t)
 	await _test_a_door_release_latch_keeps_a_door_from_retaking_her(t)
+	await _test_the_door_onto_his_stairs_puts_her_on_the_landing(t)
 	await _test_a_door_takes_her_back_at_once_while_she_is_chased(t)
 	_test_the_rubble_shuts_the_top_floor_off_its_right_stairwell(t)
 	_test_the_fire_closes_one_stairwell_and_leaves_the_other(t)
@@ -965,6 +966,44 @@ func _test_a_door_release_latch_keeps_a_door_from_retaking_her(t: TestRunner) ->
 	player.free()
 	scene.free()
 
+## **The door in the middle of the masked man's stairs puts her down on its landing**, off its tile
+## (`InteriorMapPlan.comes_out_at()`), so a step up onto that tile takes her back in, after her or not, while
+## standing where she was put down or going on down the landing starts nothing.
+func _test_the_door_onto_his_stairs_puts_her_on_the_landing(t: TestRunner) -> void:
+	var scene := InteriorScene.new()
+	t.add_child(scene)
+	var map := scene.map()
+	var way_in := map.door("hallway_first:right")
+	var out := map.door(way_in.target_door)
+	var doorway := map.tile_to_world(out.tile)
+	var player := Node2D.new()
+	t.add_child(player)
+	var arrived := {"at": Vector2.INF}
+	scene.arrived_through_a_door.connect(func(at: Vector2, _look: Vector2, _black: float) -> void:
+		player.global_position = at
+		arrived["at"] = at)
+	for case: Array in [[0.0, false, "standing where she was put down"], [InteriorScene.TILE, false, "a step down the landing"],
+			[-InteriorScene.TILE * 1.5, true, "a step back up onto the door's tile"]]:
+		arrived["at"] = Vector2.INF
+		player.global_position = map.tile_to_world(way_in.tile + Vector2i(-2, 0))
+		scene.process_player(player, 0.0)
+		player.global_position = map.tile_to_world(way_in.tile)
+		scene.process_player(player, 0.0)
+		while arrived["at"] == Vector2.INF:
+			await t.get_tree().process_frame
+		var at: Vector2 = arrived["at"]
+		t.check(map.is_walkable(map.world_to_tile(at)) and map.transition_at(map.world_to_tile(at)).is_empty()
+				and at.x == doorway.x and at.y > doorway.y, "she is put down on the landing below the doorway")
+		await _let_the_fade_run(t)
+		arrived["at"] = Vector2.INF
+		player.global_position = at + Vector2(0.0, case[0])
+		scene.process_player(player, 0.0)
+		await _let_the_fade_run(t)
+		t.check((arrived["at"] == map.tile_to_world(way_in.tile)) == case[1], "%s: %s" % [case[2],
+				"back in the hallway" if case[1] else "still on the stairs"])
+	player.free()
+	scene.free()
+
 ## **With somebody after her the door she came out of takes her back at once**
 ## (`InteriorScene.let_her_turn_back_while()`): pressed into its opening, or stepped off and back on toward it, and
 ## under the fade as well as after it. Standing where it put her down starts nothing, nor does crossing its tile
@@ -982,8 +1021,8 @@ func _test_a_door_takes_her_back_at_once_while_she_is_chased(t: TestRunner) -> v
 		arrived["at"] = at)
 	var chased := {"now": false}
 	scene.let_her_turn_back_while(func() -> bool: return chased["now"])
-	var hallway := map.tile_to_world(map.door("hallway_first:right").tile)
-	var stairs := map.tile_to_world(map.door("stairwell_right:landing_first").tile)
+	var hallway := map.tile_to_world(map.door("hallway_first:left").tile)
+	var stairs := map.tile_to_world(map.door("stairwell_left:landing_first").tile)
 	var into_the_opening := stairs + Vector2(0.0, -2.0)
 	for case: Array in [
 			[true, [into_the_opening] as Array[Vector2], true, "chased and pressed into the opening"],
@@ -995,7 +1034,7 @@ func _test_a_door_takes_her_back_at_once_while_she_is_chased(t: TestRunner) -> v
 			[false, [into_the_opening] as Array[Vector2], false, "pressed into the opening with nobody after her"]]:
 		chased["now"] = false
 		arrived["at"] = Vector2.INF
-		player.global_position = hallway + Vector2(-InteriorScene.TILE * 2.0, 0.0)
+		player.global_position = hallway + Vector2(InteriorScene.TILE * 2.0, 0.0)
 		scene.process_player(player, 0.0)
 		player.global_position = hallway
 		scene.process_player(player, 0.0)

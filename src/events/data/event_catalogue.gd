@@ -160,10 +160,10 @@ const MASKED_PURSUER_CATCH := 23.5
 ## and he has to be in the world before the door has put her down on his stairs, where she would see him
 ## appear (`InteriorScene.FADE_SECONDS`), so he runs through the rest of the black and the picture's coming.
 const MASKED_PURSUER_BADGE_ALONE := 0.22
-## How far from where the masked man starts, the top landing, she is in the doorway in the middle of
-## his stairs, in px: the straight line, measured on the building (`tests/test_building_plan.gd`
+## How far from where the masked man starts, on the first steps of the top flight, she is put down on the
+## landing in the middle of his stairs, in px: the straight line, measured on the building (`tests/test_building_plan.gd`
 ## compares the two). What his warning is counted from (`EventDef.warning_time()`).
-const MASKED_PURSUER_STARTS_WITHIN := 275.0
+const MASKED_PURSUER_STARTS_WITHIN := 263.7
 ## `mast.svg` is thinner than a person: a pole, not a body to edge past. Solid enough that she
 ## cannot walk through it; the field, not the pole, is what a route goes round.
 const MAST_BODY := 6.0
@@ -3437,7 +3437,7 @@ func _impact_crater() -> EventDef:
 ## A masked man running down the stairs after her: *"second you enter in the middle and the man chases
 ## from the top floor"* (inbox #2568 in frosty-elk).
 ##
-## **Mobile, not a pursuer (`EventDef.pursues()`)**: he runs a line, from the top landing past the
+## **Mobile, not a pursuer (`EventDef.pursues()`)**: he runs a line, from the top flight past the
 ## doorway she came out of to the lobby's landing (`InteriorMapPlan.run_down_the_stairs()`), and a flight
 ## leaves no room beside it. So the answer is speed, down to the lobby's door: she has to run to the
 ## door (inbox #764 in minty-lemur). A pursuer would be shaken off by the third of a second of running
@@ -3462,9 +3462,9 @@ func _masked_pursuer() -> EventDef:
 	# How she and he fare on the escape as built is measured, not derived
 	# (`tests/probes/escape_stairwell_guard_trigger.gd`, stepped as the game steps, a 30Hz physics tick
 	# that moves her, then steps him and checks the catch), and `tests/test_interior_masked_man.gd` holds
-	# the ends of it: a walker is caught on every line down, a runner who stands for 0.6s once the door's
-	# picture is there gets through on every one, and so does somebody who walks down for a
-	# second and a half and then runs; standing in the doorway is caught.
+	# the ends of it: a runner who stands for up to 0.6s once the door's picture is there gets through
+	# whatever way down she holds, a walker is caught or gets away by less than a pixel or two, and
+	# standing where the door put her down is caught.
 	row.set_off_within(MASKED_PURSUER_STARTS_WITHIN)
 	row.lethal(LethalSpec.within(MASKED_PURSUER_CATCH))
 	# **Thought**: it chases her and has its own warning (inbox #2066 in velvet-kestrel).

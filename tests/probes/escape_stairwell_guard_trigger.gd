@@ -16,17 +16,16 @@ extends RefCounted
 ## A line is `STAIRS <line> | <how> D | <outcome> at <t>s | closest <d>px | ...`. `lines` takes each line
 ## down from the landing: `walk` walks all the way, `run after D` stands for D seconds and then runs, `walk then run D` walks for D seconds first, `wrong flight W then run D`
 ## stands the same D seconds, walks W seconds up the flight he comes down and then turns and runs.
-## `sticks` holds a stick at each angle below straight left from the doorway's own row and the two below
-## it, walking, running once the picture has been there a fifth of a second, and walking for a second and a
-## half first. `back` turns back to the door after walking out for D seconds, and `stand` never leaves the doorway. The catch is
+## `sticks` holds a stick at each angle from straight left to straight down from where the door puts her down,
+## walking, and running after each of `STANDS`. `back` turns back to the door after standing or walking out for D seconds, and `stand` never leaves the place. The catch is
 ## `EventCatalogue.MASKED_PURSUER_CATCH`.
 
 const InteriorRig := preload("res://tests/interior_rig.gd")
 const MaskedManMeeting := preload("res://tests/masked_man_meeting.gd")
 ## How long `wrong flight then run` walks up the flight he comes down, in seconds.
 const WRONG_FOR: Array[float] = [0.2, 0.35, 0.5]
-## How long a player takes to answer the picture in `sticks`, in seconds.
-const TO_REACT := 0.2
+## How long she stands where the door puts her down before she runs, in `sticks`, in seconds.
+const STANDS: Array[float] = [0.0, 0.3, 0.6]
 
 var _meeting := MaskedManMeeting.new(InteriorRig.new())
 
@@ -57,23 +56,24 @@ func _lines(t: TestRunner) -> void:
 						"wrong flight %.2f then run" % wrong, 0.1 * i)
 
 func _sticks(t: TestRunner) -> void:
-	for row: int in [MaskedManMeeting.DOORWAY_ROW, MaskedManMeeting.FIRST_ROW, MaskedManMeeting.FIRST_ROW + 1]:
-		for degrees in range(0, 91, 5):
-			var way := MaskedManMeeting.held_at(degrees, row)
-			await _case(t, way.after(0.0, INF), "walk", 0.0)
-			await _case(t, way.after(TO_REACT, 0.0), "run after", TO_REACT)
-			await _case(t, way.after(0.0, 1.5), "walk then run", 1.5)
+	for degrees in range(0, 91, 5):
+		var way := MaskedManMeeting.held_at(degrees)
+		await _case(t, way.after(0.0, INF), "walk", 0.0)
+		for stands in STANDS:
+			await _case(t, way.after(stands, 0.0), "run after", stands)
 
 func _back(t: TestRunner) -> void:
 	var way := MaskedManMeeting.lines()[0]
 	await _case(t, way.after(INF, 0.0), "stand", 0.0)
-	for i in 15:
-		await _case(t, way.after(0.0, INF).and_back_after(0.1 * i), "back after", 0.1 * i)
+	for i in 7:
+		await _case(t, way.after(0.1 * i, INF).and_back_after(0.0), "stand then walk back", 0.1 * i)
+		await _case(t, way.after(0.1 * i, 0.0).and_back_after(0.0), "stand then run back", 0.1 * i)
+		await _case(t, way.after(0.0, INF).and_back_after(0.1 * i), "walk out then walk back", 0.1 * i)
 
 func _case(t: TestRunner, way: MaskedManMeeting.Way, how: String, delay: float) -> void:
 	var met := await _meeting.meet(t, way)
-	print("STAIRS %s | %s %.2f | %s at %.2fs | closest %.1fpx | stood still %.2fs | he was %.0fpx from her as the picture stood"
-			% [way.label, how, delay, met["outcome"], met["at"], met["closest"], met["stuck"], met["seen_at"]])
+	print("STAIRS %s | %s %.2f | %s at %.2fs | closest %.1fpx, %.1fpx before the door took her | stood still %.2fs | he was %.0fpx from her as the picture stood, %.0fpx as the door took her"
+			% [way.label, how, delay, met["outcome"], met["at"], met["closest"], met["on_the_stairs"], met["stuck"], met["seen_at"], met["as_taken"]])
 
 ## The shortest line down for a stick held at any angle: round the landing's inner corner onto the
 ## flight's centre line, and down it.

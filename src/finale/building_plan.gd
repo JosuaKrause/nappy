@@ -55,6 +55,9 @@ const FINALE_CLOCKS_AHEAD := 5.4
 const BURNING_SIDE := "left"
 ## The shaft the masked man runs, the one the fire did not take.
 const PURSUED_SIDE := "right"
+## How far down his line the masked man starts, in px. As far as the second he owes her allows with a little to spare
+## (`EventDef.warning_time()`): 50 leaves nothing.
+const PURSUER_STARTS_DOWN := 45.0
 
 ## The building's plans, from `map` and `rng`, in the order they come into the world.
 static func plan(rows: EventCatalogue, map: InteriorMapPlan,
@@ -105,16 +108,31 @@ static func fire_tile(map: InteriorMapPlan) -> Vector2i:
 ## the doorway and of every corner on it. So there is no place to let him pass; the way is to run down,
 ## to the lobby's door, whose threshold he does not come onto. She can also go back through her door
 ## before he is at it, and then he comes again from the top the next time she takes it.
+##
+## **He starts `PURSUER_STARTS_DOWN` down that line**, on the first steps of the top flight: from the landing
+## itself somebody who walks was out of the lobby's door before he had her. His line ends on the lobby's
+## landing, 32px off the door's tile and so further than his catch, and carrying it on to the door catches
+## nobody more: whoever outwalks him is through the door before he is at the end of it.
 static func _place_the_masked_man(rows: EventCatalogue, map: InteriorMapPlan,
 		plans: Array[EventPlan]) -> void:
 	var shaft := "stairwell_%s" % PURSUED_SIDE
-	var path := map.run_down_the_stairs(shaft, "%s:landing_first" % shaft)
+	var path := _from_further_on(map.run_down_the_stairs(shaft, "%s:landing_first" % shaft), PURSUER_STARTS_DOWN)
 	var way_in := map.door("hallway_first:%s" % PURSUED_SIDE)
 	if path.size() < 2 or way_in == null:
 		return
 	var man := EventPlan.new(rows.by_id("masked_pursuer"), path[0], path)
 	man.come_whenever_she_steps_on(map.tile_rect_to_world(Rect2i(way_in.tile, Vector2i.ONE)))
 	plans.append(man)
+
+## `path` from `on` px along it, its last leg kept whatever its length.
+static func _from_further_on(path: PackedVector2Array, on: float) -> PackedVector2Array:
+	var left := on
+	while path.size() > 2 and path[0].distance_to(path[1]) <= left:
+		left -= path[0].distance_to(path[1])
+		path.remove_at(0)
+	if path.size() > 1:
+		path[0] = path[0].move_toward(path[1], left)
+	return path
 
 ## The mouse a third of the way along the basement's own corridor, and the vents on its narrows.
 ##
@@ -161,8 +179,10 @@ const EXPLOSION_AFTER_THE_STAIRS := 1.0
 ## less `FINALE_CLOCKS_AHEAD`, the row's charge where she is with its notice over
 ## (`EventCatalogue.explosion_outside()`), and every window lit as it comes. **None comes while she is on
 ## the masked man's stairs**: she comes out on them to somebody running at her and has him alone to see
-## and run from, and there is no window there to say what the noise is. The first one, due then for
-## somebody who walks down without stopping, comes `EXPLOSION_AFTER_THE_STAIRS` after she has left them, so
+## and run from, and there is no window there to say what the noise is. **Where the first one finds her is a
+## matter of when she gets there**: somebody who never stops is in the basement by then, and it falls due on
+## his stairs for somebody who has lost some 4 to 6 seconds before them. For her it
+## comes `EXPLOSION_AFTER_THE_STAIRS` after she has left them, in the lobby, so
 ## nobody leaves the building without one; a later one is left out, since coming late it would still be
 ## on her meter as the steam is.
 static func _place_the_explosions_outside(rows: EventCatalogue, map: InteriorMapPlan,

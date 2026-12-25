@@ -4,7 +4,7 @@
 
 **What the player gets:** the hallways are real rooms: walls, the windows and their flash, floor, wall lamps, dead elevator, apartment doors and doorways, the fallen ceiling. What the room does in play (where the doors, stairs, windows and lamps are, the ways through) stays.
 
-**Modelled** (pull request #2778, whose description has the picks open to the player's overturn). **It goes into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
+**Modelled** (pull request #2778, whose description has the picks open to the player's overturn). The building it goes into has two hallways above the lobby (the record azure-bison).
 
 ## What the player said of it
 
@@ -17,7 +17,7 @@ The doors are always under her, and all lights are out: [the-whole-escape.md](th
 - 2026-09-20: "it can be gloomy in the hallways and basement and maybe emergency (red?) lighting in the stairs?" (PLAYTEST-119 17). Met on main; the model is shown with the power out.
 - 2026-09-25: "during the escape only the back of the door is shown anyway" (PLAYTEST-131 2), so no door here says whose it is. Met on main, and stays.
 - 2026-12-03: "there are too few windows in the escape" · "it should be (window walllamp) * 3 window elevator window (walllamp window) * 3" (inbox #1971 in merry-swan). Met on main; the model keeps this row.
-- 2026-12-22: "two hallways forced left side first which has a fire. second you enter in the middle and the man chases from the top floor" (inbox #2568 in frosty-elk), "Escape with two hallways -- looks fine" (inbox #2580 in plush-magpie). Open, the entry azure-bison (pull request #2586). It replaces "okay let's keep the number of floors" (PLAYTEST-136 4).
+- 2026-12-22: "two hallways forced left side first which has a fire. second you enter in the middle and the man chases from the top floor" (inbox #2568 in frosty-elk), "Escape with two hallways -- looks fine" (inbox #2580 in plush-magpie). Met: the building has two hallways above the lobby (the record azure-bison). It replaces "okay let's keep the number of floors" (PLAYTEST-136 4).
 - 2026-12-23: "the hallway, stairs, lobby, and basement use models" · "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). Met in the model (pull request #2778), open in the escape: a real room, and the earlier words on single pixels no longer bind how it looks.
 - 2026-12-24, of the model, dark and in the flash of an explosion: "the spacing of the apartments is odd" · "Also the lamps look very simple" (inbox #2800 in brisk-alpaca). **Open.** What it asks of the model, the filer's reading: doors at even distances, in step with the windows, inside the row of windows and lamps they gave (inbox #1971 in merry-swan, above); sconces and a hanging lamp that suit an old brownstone.
 

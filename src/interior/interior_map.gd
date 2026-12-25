@@ -100,7 +100,7 @@ const HALLWAY_LENGTH := 15
 const LIFT_COLUMN := HALLWAY_LENGTH / 2
 ## The north wall of a hallway is, from the west, window and wall lamp three times over, a window, the
 ## lift, a window, and wall lamp and window three times over (the player's own pattern, inbox #1971 in merry-swan):
-## `W L W L W L W E W L W L W L W`, fifteen tiles, eight windows and six lamps, to the ten windows her
+## `W L W L W L W E W L W L W L W`, fifteen tiles, eight windows and six lamps, to the five windows her
 ## building's front has on each floor; the stair doors stand at the two ends of the south row,
 ## under a window each. Column 8, which `TOP_FLOOR_RUBBLE` sits under, is a window.
 const WINDOW_COLUMNS: Array[int] = [0, 2, 4, 6, 8, 10, 12, 14]
@@ -192,6 +192,14 @@ const STAIRWELL_TOP_LANDING_LOCAL := Vector2i(1, 2)
 const _STAIRWELL_LANDINGS: Array[String] = ["landing_second", "landing_first", "landing_lobby"]
 const _STAIRWELL_HALLWAYS: Array[String] = ["hallway_second", "hallway_first"]
 
+## **The door in the middle of the right stairs puts her down on the landing, not in the doorway**: this far
+## below its middle, in px. The doorway is beside the foot of the flight the masked man comes down
+## (`BuildingPlan`), and the lobby's door lies down and to the left of it, so a stick pointed at that door
+## from there walks her up into him. From here it takes her to the flight down. The left stairs' door has
+## no flight anybody comes down, and the fire is on its landing, so it puts her down in the doorway as
+## every other door does.
+const _COMES_OUT_LOWER := {"stairwell_right:landing_first": 50.0}
+
 static func _build_stairwell(f: InteriorMapPlan, side: String, origin: Vector2i) -> void:
 	var part_id := "stairwell_%s" % side
 	var door_index := 0
@@ -206,7 +214,9 @@ static func _build_stairwell(f: InteriorMapPlan, side: String, origin: Vector2i)
 				var landing_id: String = _STAIRWELL_LANDINGS[door_index]
 				var counterpart := "%s:%s" % [_STAIRWELL_HALLWAYS[door_index], side] \
 						if door_index < _STAIRWELL_HALLWAYS.size() else "lobby:%s" % side
-				_add_door(f, "%s:%s" % [part_id, landing_id], at, counterpart)
+				var id := "%s:%s" % [part_id, landing_id]
+				var lower_by: float = _COMES_OUT_LOWER.get(id, 0.0)
+				_add_door(f, id, at, counterpart, lower_by)
 				var landing := at + Vector2i.DOWN
 				f.add_waypoint("%s:%s" % [part_id, landing_id], landing)
 				if door_index == 0:
@@ -369,10 +379,12 @@ static func _lay_basement_band(f: InteriorMapPlan, origin: Vector2i, x_min: int,
 
 # ---------------------------------------------------------------------------------- doors ---
 
-static func _add_door(f: InteriorMapPlan, id: String, tile: Vector2i, target_door: String) -> void:
+static func _add_door(f: InteriorMapPlan, id: String, tile: Vector2i, target_door: String,
+		lower_by := 0.0) -> void:
 	var d := InteriorMapPlan.Door.new()
 	d.id = id
 	d.tile = tile
 	d.target_door = target_door
+	d.lower_by = lower_by
 	f.paint_floor(tile, InteriorTile.Kind.DOOR)
 	f.add_door(d)

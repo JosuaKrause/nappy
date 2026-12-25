@@ -4,14 +4,14 @@
 
 **What the player gets:** the stairwell is a real one: stairs, landings, doors, the shaft's wall. Its fire is [the-escapes-fire.md](the-escapes-fire.md). What the room does in play (where the doors, stairs, windows and lamps are, the ways through) stays.
 
-**Modelled** (pull request #2778). **It goes into the game after** the two hallways of the entry azure-bison (pull request #2586), which wait for the pace she walks at (pull request #2615, the entry coral-rabbit).
+**Modelled** (pull request #2778). The building it goes into has two hallways above the lobby (the record azure-bison).
 
 ## What the player said of it
 
 The doors are always under her, and all lights are out: [the-whole-escape.md](the-whole-escape.md) has both of their sentences, and they hold for this room.
 
 **The room:**
-- 2026-09-09: "elevator is non-functioning so we need to take the staircase down a few floors (not excessively many)." (the record M102, the finale's brief). Met on main; how many floors is the entry azure-bison's.
+- 2026-09-09: "elevator is non-functioning so we need to take the staircase down a few floors (not excessively many)." (the record M102, the finale's brief). Met on main; two hallways above the lobby (the record azure-bison).
 - 2026-09-10: "we need a staircase, a mechanical looking floor for the staircase shaft." (the record svg-completion-and-selective-rejection-retention). Met on main by a floor of metal plate. **Open in the model**, whose stairs have the hallway's runner on them (pull request #2778): it says what the shaft is made of and names no pixel, so "model them properly" does not replace it.
 - 2026-09-10: "one note on the stairs. they should zig zag sideways not back to front." · "the two staircases in the building are just one on the left side and one on the right side" (PLAYTEST-53). Met on main, and stays.
 - 2026-09-10: "the inner stairs need to work as tiles and need to be walkable so they need to be actually 2.5D and be separated in handrail and stair tiles and landings" (PLAYTEST-54). Met on main; the model needs the rail apart from the steps too, since she walks between them.
@@ -23,9 +23,9 @@ The doors are always under her, and all lights are out: [the-whole-escape.md](th
 - 2026-12-23: "the hallway, stairs, lobby, and basement use models" · "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). Met in the model (pull request #2778), open in the escape: a real room, and the earlier words on single pixels no longer bind how it looks.
 
 **The masked man in it:**
-- 2026-09-09: "some masked pursuers that run up the stairs that can be avoided by going into a corridor and letting them pass." (the record M102, the finale's brief). Met on main, one man; the modelled doors to the corridors have to be found at a run. That he runs up is replaced by "the man chases from the top floor" (below).
+- 2026-09-09: "some masked pursuers that run up the stairs that can be avoided by going into a corridor and letting them pass." (the record M102, the finale's brief). **Half kept** since the two hallways (the record azure-bison): she can turn back into the corridor and is safe there, but he does not pass, since a fresh one comes each time she steps out; whether that is right is asked in the review item azure-bison. The modelled doors to the corridors have to be found at a run. That he runs up is replaced by "the man chases from the top floor" (below).
 - 2026-09-19: "the masked man is floating in the stairwell" (PLAYTEST-84). Met on main; look at his feet on the modelled steps.
-- 2026-10-18: "the guard in the escape stairwell should start charging when the player is at the end of the second stair" · "make the radius bigger to achieve the result -- don't place him higher up" (inbox #782 in minty-lemur), "player should have to run to the door" (inbox #764 in minty-lemur), and 2026-10-24 "it is the exception to the regular warning anyway" (inbox #803 in curly-moose). Met on main. From where he runs changes with the two hallways: "the man chases from the top floor" (inbox #2568 in frosty-elk), open in the entry azure-bison.
+- 2026-10-18: "the guard in the escape stairwell should start charging when the player is at the end of the second stair" · "make the radius bigger to achieve the result -- don't place him higher up" (inbox #782 in minty-lemur), "player should have to run to the door" (inbox #764 in minty-lemur), and 2026-10-24 "it is the exception to the regular warning anyway" (inbox #803 in curly-moose). Met on main. From where he runs is replaced by "the man chases from the top floor" (inbox #2568 in frosty-elk), met: he comes down from the top floor as she steps through the door to the middle of his stairs (the record azure-bison).
 - 2026-12-24, of the hallways and stairwell as models: "the wall side handrails end before the stairs?" (inbox #2800 in brisk-alpaca). Met in the model (commit c4ae7afc7, pull request #2778): the rail on the wall runs on past the steps to the door's frame, which they approve below. **Open** until the room is in the game. What they asked in the same words to see with the fire is in [the-escapes-fire.md](the-escapes-fire.md).
 - 2026-12-25: "Handrails, old and new -- this is good" (inbox #2813 in spotted-otter), of the rail that runs on to the door, beside the one that ended at the last step. An approval; **open** until it is in the game.
 - 2026-12-25: "Out of the stairwell (clip) -- looks good" (inbox #2813 in spotted-otter), of the clip of her leaving the stairs that the fire shuts, on the model. An approval; **open** until it is in the game.

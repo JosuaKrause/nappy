@@ -18,14 +18,14 @@ class Way:
 	## What to call it.
 	var label := ""
 	## The row of the landing she turns at, local to the grammar: she walks straight down to it. The
-	## doorway's own row (`DOORWAY_ROW`) turns her as she sets off.
+	## landing's first (`FIRST_ROW`), where the door puts her down, turns her as she sets off.
 	var row := 0
 	## The stick she holds from there.
 	var stick := Vector2.ZERO
 	## Seconds she stands in the doorway first, and seconds she walks before she runs.
 	var stands := 0.0
 	var walks := 0.0
-	## Seconds she holds left and up, the flight he comes down, before she turns to her line.
+	## Seconds she holds up and left, onto the flight he comes down, before she turns to her line.
 	var wrong_for := 0.0
 	## Seconds after she sets off at which she turns back to the door she came out of.
 	var back_after := INF
@@ -58,8 +58,7 @@ class Way:
 		way.back_after = seconds
 		return way
 
-## The doorway's own row of the stairs, local to the grammar, and the landing's first row below it.
-const DOORWAY_ROW := 7
+## The landing's first row below the doorway, local to the grammar.
 const FIRST_ROW := 8
 const _LEFT := Vector2(-1.0, 0.0)
 const _DOWN_LEFT := Vector2(-0.70710678, 0.70710678)
@@ -68,7 +67,7 @@ const _UP_LEFT := Vector2(-0.70710678, -0.70710678)
 ## The lines onto the flight down that a held key or two makes.
 static func lines() -> Array[Way]:
 	return [
-		Way.new("down-left from row 8 (the first below the doorway)", FIRST_ROW, _DOWN_LEFT),
+		Way.new("down-left from where the door puts her down", FIRST_ROW, _DOWN_LEFT),
 		Way.new("down-left from row 9 (the row above the flight's head tread, the quickest way)", 9, _DOWN_LEFT),
 		Way.new("down-left from row 10", 10, _DOWN_LEFT),
 		Way.new("plain left from row 10 (level with the flight's head tread)", 10, _LEFT),
@@ -80,10 +79,9 @@ static func lines() -> Array[Way]:
 static func stick_at(degrees: float) -> Vector2:
 	return Vector2.LEFT.rotated(-deg_to_rad(degrees))
 
-## The line she holds with a stick `degrees` below straight left from the row `from`.
-static func held_at(degrees: float, from: int) -> Way:
-	return Way.new("a stick %.0f degrees below left from row %d" % [degrees, from], from,
-			stick_at(degrees))
+## The line she holds with a stick `degrees` below straight left from where the door puts her down.
+static func held_at(degrees: float) -> Way:
+	return Way.new("a stick %.0f degrees below left" % degrees, FIRST_ROW, stick_at(degrees))
 
 ## One meeting: her real body steps onto the hallway's door, the building's door carries her through its
 ## fade (`InteriorScene.process_player()`) and puts her down in the doorway on the stairs, she is held there until its
@@ -91,7 +89,8 @@ static func held_at(degrees: float, from: int) -> Way:
 ## she goes `way` down, up the lobby's landing where she comes onto it, until a door has carried her off
 ## the stairs or she is caught. Answers the outcome ("through" to the lobby, "back" in the hallway,
 ## "caught" or "neither"), when, from the moment the picture was there (`at`), how near he came (`closest`),
-## how far off he was at that moment (`seen_at`) and the most seconds on end she stood still with the
+## how far off he was at that moment (`seen_at`) and as she stepped onto the tile of the door that takes her
+## (`as_taken`), from where on its fade carries her off, how near he had come until then (`on_the_stairs`), and the most seconds on end she stood still with the
 ## stick held, out of a doorway and off the lobby's landing (`stuck`). With `badge` it ends as she comes
 ## out, and answers what the screen-edge badge did (`_watch_the_badge()`).
 func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
@@ -116,7 +115,7 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 	events.use_player(player)
 	hold(Vector2.ZERO, false)
 	player.reset_at(map.tile_to_world(way_in.tile + Vector2i.LEFT))
-	var met := {"outcome": "neither", "closest": INF, "at": 0.0, "seen_at": INF, "stuck": 0.0,
+	var met := {"outcome": "neither", "closest": INF, "at": 0.0, "seen_at": INF, "stuck": 0.0, "as_taken": INF, "on_the_stairs": INF,
 			"badge_down": 0, "unseen_ticks": 0, "badge_side": 0.0, "seen_as_she_comes_out": false}
 	# Which part of the building the door put her down in last, "" until it has.
 	var put_down := {"part": ""}
@@ -164,7 +163,7 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 		if set_off < 0.0 and way.stands > 0.0:
 			stick = Vector2.ZERO
 		elif set_off < way.wrong_for:
-			stick = _LEFT
+			stick = _UP_LEFT
 		elif set_off >= way.back_after:
 			# Back up the landing to the door, or off a flight onto it first.
 			stick = Vector2.RIGHT if map.slope_dir_at(here) != 0 or local.x < 8 else Vector2.UP
@@ -189,6 +188,10 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 			met["closest"] = minf(met["closest"], man.global_position.distance_to(here))
 			if at < step:
 				met["seen_at"] = man.global_position.distance_to(here)
+			if met["as_taken"] == INF and at > step and not map.transition_at(map.world_to_tile(here)).is_empty():
+				met["as_taken"] = man.global_position.distance_to(here)
+			if met["as_taken"] == INF or man.is_lethal_at(here):
+				met["on_the_stairs"] = met["closest"]
 			if man.is_lethal_at(here):
 				met["outcome"] = "caught"
 				return true

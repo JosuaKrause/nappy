@@ -20,13 +20,15 @@ extends WorldMap
 ## basement, where its events are sited, what a door leads to — so the scene that draws it
 ## (`InteriorScene`) and the events placed in it read one map.
 
-## A threshold that teleports to another door's own tile — or, for the basement's
+## A threshold that teleports to where another door puts her down (`comes_out_at()`) — or, for the basement's
 ## `EMERGENCY_EXIT`, to the title screen instead, which is not a `Door` at all; see
 ## `InteriorScene._start_exit()`.
 class Door:
 	var id := ""              ## Globally unique — "hallway_second:left", "stairwell_left:landing_second".
 	var tile := Vector2i.ZERO ## Where this door's threshold stands.
 	var target_door := ""     ## The id of the door this one teleports to.
+	## How far below its tile's middle it puts her down, in px. 0 for a door that puts her down on its own tile.
+	var lower_by := 0.0
 
 ## Tile position -> `InteriorTile.Kind`, for every painted interior cell any part actually has
 ## (door thresholds included). Most are walkable ground; the stair grammar also paints `c`, `C`
@@ -693,8 +695,8 @@ func _walk_avoiding(from: Vector2i, to: Vector2i, blocked: Dictionary) -> Array[
 	return path
 
 ## **The way out of the building, from `from` to the service exit**, as the legs it is walked in:
-## each leg a tile walk inside one part, ending on a door's threshold (which carries her to its
-## counterpart, where the next leg starts) or, the last, on the exit. Fewest tiles walked, and no leg
+## each leg a tile walk inside one part, ending on a door's threshold (which carries her to where its
+## counterpart puts her down, where the next leg starts) or, the last, on the exit. Fewest tiles walked, and no leg
 ## steps on any door but the one it ends on, since a door under her feet is a crossing whether or
 ## not she meant it. `blocked` is ground to keep off (a set: tile -> anything), as the fire's cell
 ## is. Empty where there is no way out.
@@ -729,7 +731,7 @@ func way_out(from: Vector2i, blocked: Dictionary = {}) -> Array[Array]:
 			var via := _door_at(here)
 			if via == null or not _doors.has(via.target_door):
 				continue
-			arrives_at = (_doors[via.target_door] as Door).tile
+			arrives_at = world_to_tile(comes_out_at(_doors[via.target_door]))
 		# Her teleport costs nothing; every other step is a tile of the walk inside the part.
 		for node in nodes:
 			if node == arrives_at or settled.has(node) or InteriorMap.part_at(node) != InteriorMap.part_at(arrives_at):
@@ -754,6 +756,15 @@ func _door_at(tile: Vector2i) -> Door:
 		if (_doors[id] as Door).tile == tile:
 			return _doors[id]
 	return null
+
+## Where whoever comes out of `out_of` is put down, as a world point: the middle of its tile, or as far below it
+## as the door says (`Door.lower_by`).
+func comes_out_at(out_of: Door) -> Vector2:
+	return tile_to_world(out_of.tile) + Vector2(0.0, out_of.lower_by)
+
+## Whether whoever comes out of `out_of` stands off its tile, so that a step onto it is a step back in.
+func comes_out_off_its_tile(out_of: Door) -> bool:
+	return world_to_tile(comes_out_at(out_of)) != out_of.tile
 
 ## Whether `tile` is a transition trigger, and what it leads to: `{"kind": "door", "door": Door}`,
 ## `{"kind": "exit"}`, or empty. The exact question the scene asks every frame she walks
