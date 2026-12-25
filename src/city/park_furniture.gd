@@ -22,10 +22,12 @@ extends RefCounted
 ## 5. A trash can at the end of every second bench.
 ## 6. The flower beds, beside a path.
 ## 7. The trees, in groups, by the edges before the middle. A crown hides nothing of a path, the playground, the open lawn or anything
-##    that stands before it in this list, and hangs over no more than the sidewalk beside the park.
+##    that stands before it in this list, and hangs over no more than the sidewalk beside the park. Her way is free between any two trunks.
 ##
 ## **Her way (`ParkLayout.HER_WAY`) stays free past everything solid** (`_solids`): the playground's pieces, the middle, the benches,
-## the trash cans and the beds. A trash can and its bench are one thing to walk round. A lamp and a tree stop nobody.
+## the trash cans, the beds and the trees' trunks. A trash can and its bench are one thing to walk round. A lamp stops nobody, and
+## nor does a crown *(inbox #2846 in gentle-sparrow: "the new trees maybe we should add a small collision", "at the base")*. To the
+## park's edge a trunk leaves less than her way, since the ground goes on there.
 ##
 ## Each kind has a stream of numbers of its own, so a change to the trees moves no bench.
 
@@ -81,10 +83,9 @@ const _PLACES_TRIED := 200.0
 const _KEPT_OPEN := 0.6
 const _WIDEST_LAWN := 140.0
 
-## The trees of a group: how many, how far from its middle, and how close two trunks may stand.
+## The trees of a group: how many, and how far from its middle. How close two of them stand is her way between their trunks.
 const _IN_A_GROUP := Vector2i(2, 5)
 const _GROUP_REACH := Vector2(58.0, 40.0)
-const _BETWEEN_TRUNKS := 34.0
 ## How far apart the middles of two groups are, and how far in from the park's edge a trunk stands.
 const _BETWEEN_GROUPS := 96.0
 const _TRUNK_INSET := 16.0
@@ -174,28 +175,11 @@ class Bench extends Standing:
 		var drawn := ParkSeat.drawn(_way)
 		return Rect2(_at + drawn.position, drawn.size)
 
-## One tree: the middle of its foot, and which of `ParkThings.TREES` it is.
-class Planted extends RefCounted:
-	var _at: Vector2
-	var _kind: StringName
-
-	func _init(at: Vector2, kind: StringName) -> void:
-		_at = at
-		_kind = kind
-
-	func at() -> Vector2:
-		return _at
-
-	func kind() -> StringName:
-		return _kind
-
-	## The ground round its trunk.
-	func trunk() -> Rect2:
-		return Rect2(_at, Vector2.ZERO).grow(ROOM * 2.0)
-
-	## What it is drawn over.
+## One tree, `thing()` which of `ParkThings.TREES` it is: its foot is its trunk's, and everybody walks under its crown.
+class Planted extends Standing:
+	## Overrides ParkFurniture.Standing.drawn.
 	func drawn() -> Rect2:
-		var drawn := ParkThings.tree_drawn(_kind)
+		var drawn := ParkThings.tree_drawn(_thing)
 		return Rect2(_at + drawn.position, drawn.size)
 
 var _layout: ParkLayout
@@ -263,7 +247,7 @@ func others() -> Array[Standing]:
 	found.append_array(_bins + _beds + _lamps)
 	return found
 
-## Everything that stops her: the playground's pieces, the middle, the benches, the trash cans and the beds.
+## Everything that stops her: the playground's pieces, the middle, the benches, the trash cans, the beds and the trees' trunks.
 func solids() -> Array[Standing]:
 	return _solids
 
@@ -315,7 +299,7 @@ func share_hidden(at: Vector2, figure: Vector2) -> float:
 	for row in int(points.y):
 		for column in int(points.x):
 			var point := seen.position + (Vector2(column, row) + Vector2.ONE * 0.5) * figure / points
-			if middle.has_point(point) or before.any(func(tree: Planted) -> bool: return ParkThings.tree_covers(tree.kind(), point - tree.at())):
+			if middle.has_point(point) or before.any(func(tree: Planted) -> bool: return ParkThings.tree_covers(tree.thing(), point - tree.at())):
 				hidden += 1
 	return hidden / (points.x * points.y)
 
@@ -645,7 +629,8 @@ func _plant_the_trees(rng: RandomNumberGenerator) -> void:
 		if _plant_a_group(rng, at, _KINDS_BY_THE_EDGE if is_by_the_edge else _KINDS_WITHIN, owed):
 			middles.append(at)
 
-## Plants a group round `middle` of one of `kinds`, the park never having more than `owed`. Whether one tree of it stands.
+## Plants a group round `middle` of one of `kinds`, the park never having more than `owed`; its bush is the third to be planted at the latest,
+## since few groups have room for more trees. Whether one tree of it stands.
 func _plant_a_group(rng: RandomNumberGenerator, middle: Vector2, kinds: Array[StringName], owed: int) -> bool:
 	var kind := kinds[rng.randi_range(0, kinds.size() - 1)]
 	var many := rng.randi_range(_IN_A_GROUP.x, _IN_A_GROUP.y)
@@ -655,19 +640,21 @@ func _plant_a_group(rng: RandomNumberGenerator, middle: Vector2, kinds: Array[St
 		if planted == many or _trees.size() == owed:
 			break
 		var at := (middle + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * _GROUP_REACH).round()
-		var tree := Planted.new(at, &"bush" if bush and planted == many - 1 else kind)
+		var tree := Planted.new(at, &"bush" if bush and planted == mini(many, 3) - 1 else kind)
 		if _may_be_planted(tree):
 			_trees.append(tree)
+			_solids.append(tree)
 			planted += 1
 	return planted > 0
 
 func _may_be_planted(tree: Planted) -> bool:
 	var lawn := _layout.lawn()
-	var crown := tree.drawn()
+	# A bush's foot reaches a px nearer the viewer than its picture.
+	var crown := tree.drawn().merge(tree.foot())
 	# A crown behind a lamp hides nothing of it.
 	if _lamps.any(func(lamp: Standing) -> bool: return lamp.at().y < tree.at().y and lamp.drawn().intersects(crown) \
-			or lamp.foot().grow(ROOM).intersects(tree.trunk())):
+			or lamp.foot().grow(ROOM).intersects(tree.foot())):
 		return false
 	return lawn.grow(-_TRUNK_INSET).has_point(tree.at()) and lawn.grow(_OVER_THE_SIDEWALK).encloses(crown) \
 			and _layout.is_clear(crown) and not is_on_the_open_lawn(crown) and not _is_drawn_over(crown) \
-			and _trees.all(func(other: Planted) -> bool: return other.at().distance_to(tree.at()) >= _BETWEEN_TRUNKS)
+			and _solids.all(func(other: Standing) -> bool: return not other.foot().grow(ParkLayout.HER_WAY).intersects(tree.foot()))

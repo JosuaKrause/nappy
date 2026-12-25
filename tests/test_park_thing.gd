@@ -13,29 +13,36 @@ const AT := Vector2(1240, 860)
 const SOLID: Array[StringName] = [&"fountain", &"statue", &"round_bed", &"long_bed", ParkFurniture.BIN, &"swing", &"slide", &"seesaw", &"sandbox"]
 
 func run(t: TestRunner) -> void:
-	for named in SOLID:
+	for named in SOLID + ParkThings.TREES:
 		await _test_it_stands_on_its_foot_and_is_solid_there(t, named)
 	await _test_who_plays_in_the_sandbox_is_between_its_planks(t)
 	await _test_a_lamp_stops_nobody_and_shines_as_it_is_told(t)
 
 func _stood(t: TestRunner, named: StringName, library: AtlasLibrary, drawer: SceneryDrawer) -> ParkThing:
-	var thing := ParkThing.of(library, drawer, ParkFurniture.Standing.new(AT, named))
+	var thing := ParkThing.of(library, drawer, _standing(named))
 	thing.position = AT + thing.sorts_at()
 	t.add_child(thing)
 	return thing
 
+## `named` as the park has it.
+func _standing(named: StringName) -> ParkFurniture.Standing:
+	return ParkFurniture.Planted.new(AT, named) if named in ParkThings.TREES else ParkFurniture.Standing.new(AT, named)
+
+## A tree is solid at its trunk and nowhere else, so that she walks under its crown.
 func _test_it_stands_on_its_foot_and_is_solid_there(t: TestRunner, named: StringName) -> void:
 	var library := ShadowChildren.library()
 	library.acquire(ParkThing.PARK_ATLAS)
 	var drawer := RecordingSceneryDrawer.new()
 	var thing := _stood(t, named, library, drawer)
 	await UI.frames(t, 2)
-	var standing := ParkFurniture.Standing.new(AT, named)
+	var standing := _standing(named)
 	var picture := ParkBin.PICTURE if named == ParkFurniture.BIN else ParkThings.picture(named)
 	var shown := drawer.shown_on(thing)
 	t.check(shown.size() == 1 and shown[0].texture == library.region(picture), "a %s shows its picture" % named)
 	var rect: Rect2 = shown[0].rect
-	t.check(standing.drawn().grow(1.0).encloses(Rect2(rect.position + thing.position, rect.size)),
+	var laid := Rect2(rect.position + thing.position, rect.size)
+	# The trees share one canvas, with air round the smaller ones.
+	t.check(laid.encloses(standing.drawn()) if standing is ParkFurniture.Planted else standing.drawn().grow(1.0).encloses(laid),
 			"where the park keeps its ground clear for it (%s, %s)" % [rect, standing.drawn()])
 	t.check(ShadowChildren.of(thing).size() == 1, "and casts one shadow")
 	var solid := thing.find_children("*", "CollisionShape2D", true, false)

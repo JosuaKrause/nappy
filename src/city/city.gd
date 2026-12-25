@@ -1893,9 +1893,7 @@ func _furnish_the_park(block: Vector2i, layout: BlockLayout) -> void:
 		_stand_in_the_park(standing)
 	var is_fenced := _map.fenced_park_block() == block and ClosurePlanner.calm_area_rect(_map, block) == layout.open_ground()
 	for planted in furniture.trees_within_a_fence(Tuning.CLOSURE_BARRIER_DEPTH) if is_fenced else furniture.trees():
-		var tree := ParkThing.tree(_atlas, _scenery_drawer, planted.kind())
-		tree.position = planted.at()
-		_add_prop(tree)
+		_stand_in_the_park(planted)
 
 ## Stands one thing of a park: a lamp hears the street lamps, and a sandbox has its front plank apart.
 func _stand_in_the_park(standing: ParkFurniture.Standing) -> void:
