@@ -74,27 +74,29 @@ func _test_a_row_of_barricades_stands_at_either_end_of_the_ground_it_shuts(t: Te
 func _test_a_row_that_goes_away_is_cut_where_its_trestles_stand(t: TestRunner) -> void:
 	for thing in THINGS:
 		for is_paved: bool in [false, true]:
-			var rows: Dictionary[String, Array] = {}
+			var rows: Dictionary[String, bool] = {}
+			var parts: Array[StreetLoop.Part] = []
 			for part in StreetLoop.of(thing).on_a_street(false, is_paved).parts():
 				if part.piece().parts()[0].has_area():
-					rows.get_or_add(part.pictures()[0], []).append(part)
+					rows[part.pictures()[0]] = true
+					parts.append(part)
 			t.check(rows.size() == 2, "%s has a row at either end (%s)" % [thing, rows.keys()])
 			for named in rows:
-				_the_parts_are_the_row(t, named, rows[named])
+				_the_parts_are_the_row(t, named, parts.filter(func(part: StreetLoop.Part) -> bool: return part.pictures()[0] == named))
 
-func _the_parts_are_the_row(t: TestRunner, named: String, parts: Array) -> void:
+func _the_parts_are_the_row(t: TestRunner, named: String, parts: Array[StreetLoop.Part]) -> void:
 	var image := Image.load_from_file("res://art/%s.png" % named)
 	var first := image.get_used_rect().position.x
 	var under := 0.0
 	var widest := 0.0
 	var feet: Array[float] = []
-	for part: StreetLoop.Part in parts:
+	for part in parts:
 		var shown := part.piece().parts()[0]
 		t.check(shown.position == Vector2(0.0, under) and shown.size.x == image.get_width(),
 				"%s: a part begins where the one behind it ends (%s after line %.0f)" % [named, shown, under])
 		under = shown.end.y
 		t.check(part.piece().foot() == under - part.middle().y, "%s: and is sorted on its last line (%.0f)" % [named, under])
-		t.check(image.get_pixel(first, int(under) - 1).a > 0.5 and image.get_pixel(first, int(under)).a < 0.5,
+		t.check(image.get_pixel(first, int(under) - 1).a > 0.0 and image.get_pixel(first, int(under)).a == 0.0,
 				"%s: where its trestle's leg ends (line %.0f)" % [named, under])
 		if not feet.is_empty():
 			widest = maxf(widest, part.piece().foot() - feet[-1])

@@ -22,7 +22,10 @@ people, cars, events and the street trees, still drawn the old way, are taken of
 cast no shadow. Of the pedestrian streets there are stills alone.
 
 **As the game itself draws it**, by day in its own plan's places: `in-the-game.webp`, one moment on each of the four kinds of street, in the game's own
-pixels. `colors.py` made the game's pictures out of the rendered ones (`art/illustrated/burst-water-main/`): the water in 255 colors a street, 99 of 100
+pixels. **She is stopped by the barricades** in `pressed-against-the-barricades.webp`: in the running game she walked into the row by her own keys until it
+held her, on each kind of street from both sides, upper row with a road, lower row paved; twice as large, in hard pixels. What stands further away
+than her feet lies behind the stroller, and what stands nearer lies before it: on the upper sidewalk the row goes on below it, and on the lower one
+the trestle 4 px nearer than she is lies over it, as at the closed road. `pressed.py` laid the sheet. `colors.py` made the game's pictures out of the rendered ones (`art/illustrated/burst-water-main/`): the water in 255 colors a street, 99 of 100
 pixels within 6 of 255 of their full color, and the small picture for the thought bubble. `tools/render-models.sh burst-water-main` does both.
 
 **Stills.** `third-still-street-across.webp`, `still-street-up.webp` and `still-pedestrian-streets.webp` (across and up, with no road and no curb) are one
@@ -46,5 +49,7 @@ cp $here/shots.gd tests/probes/
 SHOTS=CAPTURES PICTURES=DIR CLIP=48 ONLY=across-upper godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/shots.gd  # and up
 uv run $here/clips.py --shots CAPTURES --out $here --only across-upper up
 uv run $here/colors.py --pictures DIR --out art/illustrated/burst-water-main  # with washout_paved_across and washout_paved_up rendered too
+SHOTS=CAPTURES PRESSED=1 ON_SEED=4242 ONLY=across-upper godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/curly_walrus_the_burst_water_main_in_the_game.gd  # on 771fd7afed298995d5bbd4e2dd0d83243f381cbe; and across-lower up up-from-above, the same four with paved- before them on ON_SEED=2
+uv run $here/pressed.py --shots CAPTURES --out $here/pressed-against-the-barricades.webp
 SHOTS=CAPTURES ON_SEED=4242 godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/curly_walrus_the_burst_water_main_in_the_game.gd  # and ON_SEED=2 for the paved ones
 ```

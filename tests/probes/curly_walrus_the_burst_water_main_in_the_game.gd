@@ -5,6 +5,8 @@ extends RefCounted
 ##
 ## Not a suite: it draws rather than asserts. `SHOTS` is the folder the captures go to, `ONLY` one place, `CLIP` how many
 ## pictures of 50 ms to take, `<place><light>-<number>.png`.
+## With `PRESSED=1` she walks at the thing by her own keys until it stops her, `<place>-pressed<light>-<number>.png`, and how far from
+## its middle that is gets printed.
 ## `ON_SEED` is the city (4242), and `NTH` takes a later main of that kind than the first. The street trees, the people, the cars and
 ## every other event are taken off the streets, so that nothing stands beside it that is still drawn the old way; `FULL=1` leaves
 ## them.
@@ -106,12 +108,26 @@ func _take(t: TestRunner, place: String) -> void:
 		for tree in _city.props():
 			tree.visible = false
 		await _pass(t, 10)
+	if OS.get_environment("PRESSED") != "":
+		await _walk_into_it(t, Vector2(0.0, -side) if vertical else Vector2(-side, 0.0))
+		print("PRESSED %s: she is stopped %s from its middle" % [place, _her.global_position - middle])
+		place += "-pressed"
 	var stance := BodyStance.of_plan(_city.map(), seal)
 	print("SHOT %s at %s, solid on %s, paved %s" % [place, middle, stance.parked_ground(), paved])
 	var light := OS.get_environment("LIGHT")
 	for n in maxi(1, int(OS.get_environment("CLIP"))):
 		await _save(t, "%s%s-%04d" % [place, light, n])
 		await _pass(t, TICKS_A_PICTURE)
+
+## Walks her `way` by her own keys for a second and a half, which is longer than the way to what stops her.
+func _walk_into_it(t: TestRunner, way: Vector2) -> void:
+	var key := "move_left" if way.x < 0.0 else ("move_right" if way.x > 0.0 else ("move_up" if way.y < 0.0 else "move_down"))
+	_her.set_physics_process(true)
+	Input.action_press(key)
+	await _pass(t, 90)
+	Input.action_release(key)
+	await _pass(t, 20)
+	_her.set_physics_process(false)
 
 ## The day's own burst main on such a street, the first of them far from the rim.
 func _seal(vertical: bool, paved: bool) -> EventPlan:

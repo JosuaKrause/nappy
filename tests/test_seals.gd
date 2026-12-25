@@ -45,6 +45,9 @@ const SEEDS := 6
 const ONE_PIT_MAIN_ROAD := 8
 const ONE_PIT_STREET := Vector3i(8, 1, 0)
 const ONE_PIT_DAY := 11
+## A second pit on that street, into it from its first tile: with both, no place on it has room for a burst water main, and the
+## fallen tree of either reaches the main road, so day 1 has no other picture that shuts the street whole.
+const SECOND_PIT := Vector2i(2, 4)
 const BASE_SEED := 71717
 ## The day the power station's street is sealed on, which offers every vehicle a seal stands, and by how many draws.
 const DOOR_DAY := 5
@@ -102,6 +105,7 @@ func run(t: TestRunner) -> void:
 	_test_a_chute_hangs_from_a_window_or_not_at_all(t)
 	_test_what_leans_on_a_house_has_one_behind_it(t)
 	_test_the_burst_main_stands_before_no_door_where_its_street_has_room(t)
+	_test_a_burst_main_with_no_room_gives_way(t)
 	_test_day_one_walls_every_alley_mouth_on_a_lesson_street(t)
 	_test_nothing_leaves_the_tutorial_route_past_its_first_block(t)
 	_test_the_car_accident_seals_from_day_two(t)
@@ -407,6 +411,48 @@ func _holds_an_end_tile(map: CityMap, segment: StreetNetwork.Segment, ends: Dict
 ## the low sidewalk's curb tile.
 static func _one_pit_tile() -> Vector2i:
 	return Vector2i(Lattices.up().end_of(ONE_PIT_MAIN_ROAD) + 1, Lattices.across().start_of(ONE_PIT_STREET.y) + 1)
+
+## **A burst water main never stands where it has no room**, in a street tree or in a body that stands already, and its street takes
+## another picture. Two streets of day 1, where nothing else shuts a street whole: one with a pit at two places
+## (`SECOND_PIT`), and one with a row of wrecks in its middle in the place of the region's wall. Of the draws that stand a main on
+## the first with one pit alone, each stands a pair of the day on its sidewalks with both (or the body the thinning leaves of one),
+## clear of the pits.
+func _test_a_burst_main_with_no_room_gives_way(t: TestRunner) -> void:
+	var one: Array[Vector2i] = [_one_pit_tile()]
+	var both: Array[Vector2i] = [_one_pit_tile(), _one_pit_tile() - Vector2i.ONE + SECOND_PIT]
+	var with_room := DrawnStreetMap.drawn(ONE_PIT_MAIN_ROAD, one)
+	var map := DrawnStreetMap.drawn(ONE_PIT_MAIN_ROAD, both)
+	var street := map.street_network().by_key(ONE_PIT_STREET)
+	var beside := map.street_network().by_key(ONE_PIT_STREET + Vector3i(2, 2, 0))
+	var wall := SealPlanner.seal_street(Shipped.rows(), map, beside, _candidate_of("burnt_out_car"), RouteSource.new(),
+			map.fixtures().refused_tiles(), [] as Array[Vector2i], true).bodies()
+	var none: Array[EventPlan] = []
+	var gave_way := 0
+	var at_the_wall := 0
+	for i in 40:
+		var plain := _day_one(with_room, i, none)
+		var seals := _day_one(map, i, wall)
+		var here := _standing_on(map, street, seals)
+		var name := "draw %d" % i
+		for body in here:
+			t.check(not map.fixtures().has_a_pit_under(body.body_ground().box()), "%s: '%s' stands in no tree" % [name, body.row_id()])
+		if _has_row(_standing_on(with_room, street, plain), "burst_water_main"):
+			gave_way += 1
+			t.check(not here.is_empty() and not _has_row(here, "burst_water_main"),
+					"%s: a street with no room for the main has a pair in its place (%s)" % [name, _ids_of(here)])
+		var by_the_wall := _standing_on(map, beside, seals)
+		at_the_wall += int(_has_row(_standing_on(with_room, beside, plain), "burst_water_main"))
+		for body in by_the_wall:
+			t.check(not wall.any(func(other: EventPlan) -> bool: return body.shares_ground_with(other)),
+					"%s: '%s' shares no ground with what stands already" % [name, body.row_id()])
+	t.check(gave_way > 0 and at_the_wall > 0, "the cases are real: mains stand there where they have room (%d, %d)" % [gave_way, at_the_wall])
+
+## Day 1's seals on `map` by the `i`th draw, `wall` standing already.
+func _day_one(map: CityMap, i: int, wall: Array[EventPlan]) -> Array[EventPlan]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("no-room:%d" % i)
+	var none: Array[EventPlan] = []
+	return SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(1), FakeRouteTree.new(map), rng, {}, null, null, none, wall)
 
 ## The hard picture whose one row is `row_id`.
 func _candidate_of(row_id: String) -> SealPlanner.Candidate:

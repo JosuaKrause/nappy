@@ -54,15 +54,21 @@ func _measure(day: PlacementProbeDay, i: int, number: int) -> void:
 	print("ALLEYS city %d day %d: %s" % [i, number, _shut_off(map, map.alley_lots(), reached, without_mains)])
 	print("COURTS city %d day %d: %s" % [i, number, _shut_off(map, map.courtyard_lots(), reached, without_mains)])
 
-## How many bodies of the day's seals stand in a tree's pit and how many in a body of the region's wall.
+## How many bodies the day's seals have, and how many of each row stand in a tree's pit or in a body of the region's wall.
 func _stands_in(day: PlacementProbeDay) -> Dictionary[String, int]:
 	var seals := day.seals()
 	var wall := day.standing().filter(func(body: EventPlan) -> bool: return not body in seals)
-	var found: Dictionary[String, int] = {"bodies": seals.size(), "tree": 0, "wall": 0}
+	var found: Dictionary[String, int] = {"bodies": seals.size()}
 	for body in seals:
 		var ground := body.body_ground()
-		found["tree"] += int(body.row_id() != "fallen_tree" and day.map.fixtures().has_a_pit_under(ground.box()))
-		found["wall"] += int(wall.any(func(other: EventPlan) -> bool: return other.body_ground().overlaps(ground)))
+		var stands_in: Array[String] = []
+		if body.row_id() != "fallen_tree" and day.map.fixtures().has_a_pit_under(ground.box()):
+			stands_in.append("tree")
+		if wall.any(func(other: EventPlan) -> bool: return other.body_ground().overlaps(ground)):
+			stands_in.append("wall")
+		for what in stands_in:
+			var name := "%s in a %s" % [body.row_id(), what]
+			found[name] = int(found.get(name, 0)) + 1
 	return found
 
 ## The tiles whose middle she can stand on by a walk from her door past the day's seals and closed streets; past the mains too

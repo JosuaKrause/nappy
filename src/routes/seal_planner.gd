@@ -1076,7 +1076,8 @@ static func _has_a_site_clear_of_the_walk(rows: EventCatalogue, map: CityMap,
 ## Where along `segment` this seal's bodies stand, as a tile coordinate on the street's own along
 ## axis — and, for a fallen tree, which pit that empties.
 ##
-## **A seal never stands in a tree**, nor a parked vehicle of one on a fixture's foot or in a body of the wall and the
+## **A seal never stands on a line of tiles across the street that holds a tree** (a row of wrecks, deeper along the street than a
+## tile, can still reach the pit on the line beside it), nor a parked vehicle of one on a fixture's foot or in a body of the wall and the
 ## doors of the `region`, which stand already, nor any vehicle of one across the power station's door. A seal is one of
 ## the day's bodies like any other (`docs/EVENTS.md`, "Where in the city, and why"), but it does not come through the scheduler's
 ## candidate ground: `plan_day` puts one on each off-tree street it seals whether or not the scheduler
