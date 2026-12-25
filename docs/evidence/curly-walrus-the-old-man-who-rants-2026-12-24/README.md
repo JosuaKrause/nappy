@@ -10,8 +10,8 @@ measured in the model. Going up or down the screen the camera shortens a step an
 
 | Picture | What to compare |
 |---|---|
-| `old-drawing-before-and-new.png` | Front, side and back, as large as on the screen: the old drawing, the man in the game before, the new one |
-| `he-rants-going-east.webp` | Five seconds at 30 pixels a second, a picture every 50 ms: he mutters, rants for two seconds, mutters |
+| `old-drawing-before-and-new.png` | Front, side and back, as large as on the screen: the old drawing, the man in the game before, the new one ranting |
+| `in-game-upper.webp` | Eight seconds of the running game, a picture every 50 ms: he walks his beat, rants while his noise is loud, mutters between. He covered 240 pixels in 8.00 seconds of the game's clock, his own 30 a second |
 
 ## What each part is for
 
@@ -38,7 +38,10 @@ From the root of the repository, with Blender 5.2.5 as `blender`; `DIR` is a fol
 ```bash
 here=docs/evidence/curly-walrus-the-old-man-who-rants-2026-12-24
 blender --background --factory-startup --threads 4 --python-exit-code 1 --python $here/render.py -- --out DIR/pictures
-uv run --with numpy python $here/first.py --pictures DIR/pictures --old DIR/old --out $here
+SHOTS=DIR/stills PLACES=upper MEN=homeless_yeller CLIP=8 godot --path . --resolution 1280x720 --fixed-fps 60 \
+        res://tests/tests.tscn -- probes/curly_walrus_two_men_shots.gd
+uv run python $here/first.py --pictures DIR/pictures --old DIR/old --street DIR/stills/homeless_yeller-upper-empty.png --feet 200 --out $here
+uv run python $here/clip.py --stills DIR/stills --start homeless_yeller-upper --box 0 60 440 290 --out $here/in-game-upper.webp
 ```
 
 `old_man.py` is the man; the body, the camera and the renderer are those of `curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24`. `DIR/old` holds
