@@ -377,6 +377,12 @@ src/
 	crowd_field.gd        the box around the player the crowd is simulated in
 	streets_coming_in.gd  the walkers the streets the box comes to are owed while the opening shot
 	                      carries it faster than anybody walks
+	lane_run.gd           one lane of one street and the way it is gone along
+	lane_places.gd        where along each lane one kind of the crowd may be put down today, worked out once by
+	                      the mover's own rules (`LanePlaces`): a place is drawn from it, not rolled for
+	camera_way.gd         a camera's own way across the city, known before it sets out, as the crowd asks of it
+	pan_timetable.gd      when and where each car of such a way is put down, laid out for the whole way before
+	                      it begins (`PanTimetable`)
 	crowd_pockets.gd      the carriageway today's seals shut in, so no car is placed with nowhere to go
 	clear_ground.gd       the tiles nothing today stops a crowd body on, kept until the day's record moves,
 	                      so a look-ahead asks one lookup before it asks its kind about each tile
@@ -676,6 +682,8 @@ src/
 	                         the pieces of a building's fire are `BuildingFire`'s
 	                         (`views/building_fire.gd`), made by the fire's look from the front the
 	                         event stands before (`EventInstance.facade_behind()`);
+	                         when the old man who shouts rants and when he mutters is `Rant`'s (`views/rant.gd`),
+	                         told the ground he covered and where his noise's beat is;
 	                         every picture a look draws goes through one `EventDrawer`
 	                         (`views/event_drawer.gd`), which the manager builds over its atlas
 	                         and its world hands every instance in its surroundings
@@ -1113,9 +1121,8 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/park-people/  who sits, stands and plays in a park, in parts, rendered from Blender models
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
   illustrated/policeman-carrying/  the policeman with day 12's poles under his arm, and the arm that drops them
-  illustrated/shouter/    the man who shouts, his round of two walks, rendered from a Blender model
-  illustrated/sweeper/    the man with the leaf blower, and
-  illustrated/leaves/     the leaves ahead of him and what flies over them, rendered from Blender models
+  illustrated/shouter/    the old man who shouts: a walk he mutters over and two he rants over, rendered from a Blender model
+  illustrated/sweeper/    the man with the leaf blower and the air out of it, rendered from a Blender model
   illustrated/dog-walker/, walked-dog/, loose-dog/, charging-dog/  the man who walks a dog and the three dogs, rendered from Blender models
   illustrated/robber/     the robber in every pose, rendered from a Blender model
   illustrated/guard/      the guard in every pose, rendered from a Blender model

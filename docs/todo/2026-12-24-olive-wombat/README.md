@@ -17,4 +17,4 @@ priority: now
 
 **Items.**
 1. [she-is-not-thrown-ahead.md](she-is-not-thrown-ahead.md)
-2. [the-intro-and-the-later-day-run-smoothly.md](the-intro-and-the-later-day-run-smoothly.md)
+2. [the-later-day-runs-smoothly.md](the-later-day-runs-smoothly.md)
