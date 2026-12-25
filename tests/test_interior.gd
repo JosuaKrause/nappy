@@ -244,7 +244,7 @@ func _test_the_scene_paints_the_whole_map(t: TestRunner) -> void:
 	var ground: TileMapLayer = scene.get_node("Ground")
 	var painted := 0
 	for tile: Vector2i in f.floor_tiles():
-		if InteriorMap.part_at(tile).begins_with("stairwell") or InteriorMap.part_at(tile).begins_with("hallway"):
+		if InteriorMap.part_at(tile) != "lobby":
 			t.check(ground.get_cell_source_id(tile) < 0, "tile %s of a modelled room is no tile" % tile)
 			continue
 		painted += 1
@@ -475,7 +475,8 @@ func _test_every_tile_of_a_stairwell_steers_every_press_along_its_flight(t: Test
 	scene.free()
 
 ## **Every door in the building is drawn under her** *(the player, 2026-10-18: the escape's door
-## graphics should always be under her)*: the open thresholds, the emergency exit, the lift door and the entrance. Asked of the canvas the way the
+## graphics should always be under her)*: the lobby's open thresholds, the lift door and the entrance, every other being in its
+## room's picture (`tests/test_building_rooms.gd`). Asked of the canvas the way the
 ## engine orders it, by her absolute z against each door picture's, and for one in her own z and
 ## y-sorted with her, by its foot against hers, with her standing on every walkable tile within a
 ## tile of each door, at the tile's centre and at its four edges as near as her body lets her.
@@ -491,7 +492,6 @@ func _test_every_door_is_drawn_under_her(t: TestRunner) -> void:
 	player.add_child(camera)
 	scene.add_entity(player)
 	var door_textures := [InteriorScene.OPEN_THRESHOLD_TEXTURE,
-			InteriorScene.EMERGENCY_EXIT_TEXTURE,
 			InteriorScene.LIFT_DOOR_TEXTURE, InteriorScene.ENTRANCE_DOOR_TEXTURE]
 	var pictures := {}
 	for name: StringName in door_textures:
@@ -503,8 +503,9 @@ func _test_every_door_is_drawn_under_her(t: TestRunner) -> void:
 		stack.append_array(node.get_children())
 		if node is Sprite2D and pictures.has(_shown(node as Sprite2D)):
 			doors.append(node)
-	var in_a_modelled_room := f.door_ids().filter(func(id: String) -> bool: return id.begins_with("stairwell") or id.begins_with("hallway")).size()
-	var expected := f.door_ids().size() - in_a_modelled_room + (1 if f.exit_position().x >= 0 else 0)
+	var in_a_modelled_room := f.door_ids().filter(func(id: String) -> bool: return id.begins_with("stairwell") or id.begins_with("hallway") \
+			or id.begins_with("basement")).size()
+	var expected := f.door_ids().size() - in_a_modelled_room
 	for at: Vector2i in f.wall_tiles():
 		if f.wall_kind_at(at) in [InteriorTile.Kind.LIFT_DOOR, InteriorTile.Kind.ENTRANCE_DOOR]:
 			expected += 1
@@ -1786,22 +1787,24 @@ func _test_the_steam_shows_when_a_vent_is_shut(t: TestRunner) -> void:
 		for instance in events.instances():
 			if instance.row_id() != "basement_steam" or instance.is_gone():
 				continue
-			var picture := SteamLook.picture_at(instance.age())
-			if instance.is_solid():
+			var shown := drawer.shown_on(instance)
+			var cloud := Vector2.ZERO
+			for entry in shown:
+				cloud = cloud.max(_steam_stands(entry.picture))
+			# A frame is drawn after the tick it shows, so the first tick of a body is not asked.
+			if instance.is_solid() and instance.age() > steam.telegraphs_for() + 2.0 * SCALE / Engine.physics_ticks_per_second:
 				seen["shut"] += 1
-				if _steam_covers(picture) < 0.5:
+				if cloud.x < Tuning.TILE_SIZE or cloud.y < _FULL_CLOUD:
 					seen["shut_and_thin"] += 1
-			elif instance.age() < steam.telegraphs_for() * 0.5 and _steam_covers(picture) > 0.5:
+			elif instance.age() < steam.telegraphs_for() * 0.5 and cloud.y >= _FULL_CLOUD:
 				seen["warned_full"] += 1
-		for node in scene.find_children("LastPuffs*", "Node2D", true, false):
-			var puffs := node as Node2D
-			if puffs.visible and not puffs.is_queued_for_deletion():
-				seen["puffs"] += 1
-				if not sites.has(puffs.global_position):
-					seen["puffs_off_a_vent"] += 1
+		for puffs in _puffs_in_the_air(scene):
+			seen["puffs"] += 1
+			if not sites.has(puffs.global_position):
+				seen["puffs_off_a_vent"] += 1
 	await PhysicsTicks.pass_ticks(t, PhysicsTicks.ticks_for(WINDOW, SCALE), watch, SCALE)
 	t.check(seen["shut"] > 0 and seen["shut_and_thin"] == 0,
-			"a vent that is shut has its whole cloud up (%d of %d ticks had not)" % [seen["shut_and_thin"], seen["shut"]])
+			"a vent that is shut has a cloud from wall to wall and taller than her (%d of %d ticks had not)" % [seen["shut_and_thin"], seen["shut"]])
 	t.check(seen["warned_full"] == 0, "and the first half of its warning shows only what is coming up (%d)" % seen["warned_full"])
 	t.check(seen["puffs"] > 0 and seen["puffs_off_a_vent"] == 0,
 			"the last of a blow thins out where it blew (%d ticks, %d elsewhere)" % [seen["puffs"], seen["puffs_off_a_vent"]])
@@ -1810,32 +1813,55 @@ func _test_the_steam_shows_when_a_vent_is_shut(t: TestRunner) -> void:
 		pictures[String(entry.picture).get_file().rstrip("0123456789")] = true
 	t.check(pictures.has("steam_rise_") and pictures.has("steam_") and pictures.has("steam_end_"),
 			"all three are drawn (%s)" % [pictures.keys()])
-	# A blow that is taken away before its time leaves nothing in the air.
-	for instance in events.instances():
-		if instance.row_id() == "basement_steam":
-			instance.take_out()
+	# A blow that is taken away before its time, as every one is when she starts the building over, leaves nothing in the air.
+	for i in 600:
+		if BuildingEvents.live(events, "basement_steam") != null and _puffs_in_the_air(scene).is_empty():
+			break
+		await t.get_tree().physics_frame
+	t.check(BuildingEvents.live(events, "basement_steam") != null, "there is a blow to take away")
+	BuildingEvents.restart(events, scene)
 	await t.get_tree().process_frame
-	await PhysicsTicks.pass_ticks(t, PhysicsTicks.ticks_for(2.0, SCALE), Callable(), SCALE)
+	t.check(_puffs_in_the_air(scene).is_empty(), "a blow taken away leaves no steam behind")
 	events.free()
 	scene.free()
 
-## How much of the tile's width a picture of the steam fills at the height of her chest, 0 to 1.
-var _steam_width := {}
-func _steam_covers(picture: String) -> float:
+## What is left in the air of the blows that are over.
+func _puffs_in_the_air(scene: InteriorScene) -> Array[Node2D]:
+	var found: Array[Node2D] = []
+	for node in scene.find_children("LastPuffs*", "Node2D", true, false):
+		var puffs := node as Node2D
+		if puffs.visible and not puffs.is_queued_for_deletion():
+			found.append(puffs)
+	return found
+
+var _steam_page: Image = null
+var _steam_size := {}
+
+## How high the cloud of a vent that is shut stands at least, in px.
+const _FULL_CLOUD := 56.0
+
+## How wide a picture of the steam is at the height of her chest and how high it stands, in px.
+func _steam_stands(picture: String) -> Vector2:
 	if picture.is_empty():
-		return 0.0
-	if not _steam_width.has(picture):
+		return Vector2.ZERO
+	if not _steam_size.has(picture):
 		if _steam_page == null:
 			_steam_page = AtlasLibrary.new().page_image(BuildingRooms.GROUP)
 		var image := BakedRegions.picture(_steam_page, StringName(picture))
-		var row := roundi((-SteamLook.BOX.position.y - 24.0) * image.get_height() / SteamLook.BOX.size.y)
-		var filled := 0
-		for x in image.get_width():
-			if image.get_pixel(x, row).a > 0.35:
-				filled += 1
-		_steam_width[picture] = filled * SteamLook.BOX.size.x / image.get_width() / Tuning.TILE_SIZE
-	return _steam_width[picture]
-var _steam_page: Image = null
+		var up := -SteamLook.BOX.position.y
+		var pixel := SteamLook.BOX.size.y / image.get_height()
+		var stands := Vector2.ZERO
+		for y in image.get_height():
+			var wide := 0
+			for x in image.get_width():
+				if image.get_pixel(x, y).a > 0.35:
+					wide += 1
+			if wide > 0:
+				stands.y = maxf(stands.y, up - y * pixel)
+			if y == int((up - 24.0) / pixel):
+				stands.x = wide * pixel
+		_steam_size[picture] = stands
+	return _steam_size[picture]
 
 ## The `z_index` a canvas item is drawn at: its own, plus every parent's for as long as each is
 ## relative to the one above it. Godot keeps this sum to itself, and it is what decides whether a
@@ -2264,8 +2290,8 @@ func _test_the_escape_building_is_dark_by_part(t: TestRunner) -> void:
 	var stairs := _lighting_at(scene, player, plan.waypoint("stairwell_left"))
 	t.check(hallway == Palette.ESCAPE_HALLWAY_GLOOM and lobby == Palette.ESCAPE_GLOOM,
 			"the hallways and the lobby are in the gloom")
-	t.check(basement.get_luminance() < hallway.get_luminance(),
-			"and the basement is darker than they are")
+	t.check(basement == Palette.ESCAPE_BASEMENT_GLOOM and basement.get_luminance() < 1.0,
+			"and the basement is in its own")
 	t.check(stairs == Palette.ESCAPE_EMERGENCY_RED,
 			"the stairwells are on the red emergency lighting")
 	t.check(_lighting_at(scene, player, plan.waypoint("stairwell_right")) == stairs,

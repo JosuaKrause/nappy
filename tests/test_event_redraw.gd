@@ -284,28 +284,26 @@ func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 		t.check(EventPictures.wide_scene_shadow(b) == EventPictures.wide_scene_shadow(a),
 				"and it draws the first frame's shadow (vertical %s)" % vertical)
 
-## A blow of steam stands still and is another picture every twentieth of a second: each of them asks for its drawing, and nothing in
-## between does.
+## A blow of steam stands still and is another picture ten times a second as it comes up and twenty while it blows: it is drawn
+## again as often, and not on the ticks between.
 func _test_the_steam_is_drawn_again_for_each_of_its_pictures(t: TestRunner) -> void:
 	var event := FakeEvent.new()
-	var look := event.look_for(Shipped.rows().by_id("basement_steam"))
+	var row := Shipped.rows().by_id("basement_steam")
+	var look := event.look_for(row)
 	_asks(look)
-	var missed := 0
-	var idle := 0
-	var turned := 0
-	var was := SteamLook.picture_at(event.age())
-	for i in 180:
+	var ticks := roundi((row.telegraphs_for() + EventCatalogue.FINALE_STEAM_BLOWS_FOR) / STEP)
+	var drawn := 0
+	var still := 0
+	var longest := 0
+	for i in ticks:
 		event.tick(STEP, 0.0)
-		var now := SteamLook.picture_at(event.age())
-		var asked := _asks(look)
-		if now != was:
-			turned += 1
-			missed += int(not asked)
-		else:
-			idle += int(asked)
-		was = now
-	t.check(turned > 30 and missed == 0, "every picture of the steam is drawn (%d turned, %d missed)" % [turned, missed])
-	t.check(idle < turned, "and it is not drawn on every tick (%d drawn for nothing)" % idle)
+		still += 1
+		if _asks(look):
+			drawn += 1
+			still = 0
+		longest = maxi(longest, still)
+	t.check(longest * STEP <= 0.12, "no picture of the steam stands longer than it should (%d ticks)" % longest)
+	t.check(drawn < ticks / 2.0, "and it is not drawn on every tick (%d of %d)" % [drawn, ticks])
 	event.free()
 
 # ------------------------------------------------------- what turns without moving ---

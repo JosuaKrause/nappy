@@ -85,8 +85,8 @@ func _test_the_basement_lies_under_her(t: TestRunner) -> void:
 	world.free()
 
 ## **Every vent the building places stands on a grate one sees**, and nowhere else on the walk lies one: the map says where a vent is
-## and the room's picture where a grate is, so nothing but this holds the two together. A grate is known by the
-## dark between its bars.
+## and the room's picture where a grate is, so nothing but this holds the two together. A grate is known by its
+## bars: from one pixel to the next it is light and dark in turn, as no other ground here is.
 func _test_every_vent_stands_on_a_grate_of_the_picture(t: TestRunner) -> void:
 	var map := InteriorMap.build()
 	var picture := BakedRegions.picture(AtlasLibrary.new().page_image(BuildingRooms.GROUP), &"illustrated/escape-basement/basement")
@@ -94,14 +94,15 @@ func _test_every_vent_stands_on_a_grate_of_the_picture(t: TestRunner) -> void:
 	var vents := map.vent_sites()
 	for tile in map.basement_walk():
 		var at := map.tile_to_world(tile)
-		var dark := 0
+		var middle := Vector2i(at - first - _BASEMENTS_CORNER)
+		var steps := 0.0
 		for y in range(-9, 9):
-			for x in range(-11, 11):
-				var pixel := Vector2i(at - first - _BASEMENTS_CORNER) + Vector2i(x, y)
-				if picture.get_pixelv(pixel).get_luminance() < 0.09:
-					dark += 1
-		t.check((dark > 60) == vents.has(at),
-				"a grate lies where a vent blows and nowhere else on the way out (%s: %d dark)" % [tile, dark])
+			for x in range(-11, 10):
+				var pixel := middle + Vector2i(x, y)
+				steps += absf(picture.get_pixelv(pixel).get_luminance() - picture.get_pixelv(pixel + Vector2i.RIGHT).get_luminance())
+		var step := steps / (18.0 * 21.0)
+		t.check((step > 0.06) == vents.has(at),
+				"a grate lies where a vent blows and nowhere else on the way out (%s: %.3f from pixel to pixel)" % [tile, step])
 
 ## Where the basement's picture begins, from its first tile's corner.
 const _BASEMENTS_CORNER := Vector2(-9.0, -118.0)

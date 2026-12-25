@@ -5,9 +5,9 @@ extends EventLook
 ## (`LastPuffs`). **So one sees at any moment whether the way is shut**: rising, full from wall to wall, or thinning over an open
 ## passage.
 ##
-## The pictures follow the blow's own clock (`EventInstance.age()`), so a paused game holds them. They are half the size they are drawn at, since steam is soft, and
-## are filtered smooth for it. They stand on the grate, whose own picture is the room's (`BuildingRooms`), and sort by its middle: over her where she stands
-## behind the grate, behind her where she waits before it.
+## The pictures follow the blow's own clock (`EventInstance.age()`), so a paused game holds them. They are half the size they
+## are drawn at, since steam is soft, and are filtered smooth for it. They stand on the grate, whose own picture is the room's
+## (`BuildingRooms`), and sort by its middle: over her where she stands behind the grate, behind her where she waits before it.
 
 ## The box one picture fills about the grate's middle, in px.
 const BOX := Rect2(-24.0, -74.0, 48.0, 84.0)
@@ -58,15 +58,6 @@ class LastPuffs extends Node2D:
 	func _draw() -> void:
 		_drawer.paint(self, _THINNING % _shown, BOX)
 
-## The picture a blow shows `age` seconds after its first wisp, none before there is one to see.
-static func picture_at(age: float) -> String:
-	var step := _step_at(age)
-	if step == 0:
-		return ""
-	if step <= _RISING_PICTURES:
-		return _RISING % (step - 1)
-	return _BLOWING % (step - _RISING_PICTURES - 1)
-
 ## Which of its pictures a blow is at: 0 before the first, then those that come up, then the loop's.
 static func _step_at(age: float) -> int:
 	var rising := int(age / _SLOWER_FOR)
@@ -80,10 +71,11 @@ func build_nodes() -> void:
 
 ## Overrides EventLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
-	var picture := picture_at(event.age())
-	if picture.is_empty():
+	var step := _step_at(event.age())
+	if step == 0:
 		return
 	_hold_the_page(BuildingRooms.GROUP)
+	var picture := _RISING % (step - 1) if step <= _RISING_PICTURES else _BLOWING % (step - _RISING_PICTURES - 1)
 	_drawer.paint(canvas, picture, BOX)
 
 ## The last puffs of this blow, from the first drawn frame it is in the tree, or null.
