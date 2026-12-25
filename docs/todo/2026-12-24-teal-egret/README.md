@@ -13,9 +13,11 @@ priority: now
 **Read as** (the assistant's reading, not the player's words):
 
 - The police's roadblock, which shuts a way, is a barrier of concrete and not of molded plastic: the shape as the painted one shows it, the design as the striped one has it.
-- The army's roadblock is not seen at once as what it is. The player does not know why, so it is worked out against photos of real ones and at variants, not by thinning the wire alone.
+- The army's roadblock is not seen at once as what it is. The player does not know why.
 - The stop sign is fixed to the boom and turns with it.
 - The checkpoint's booths stay as modelled; a photo's booth may lend a detail and does not replace them.
+
+**Proposed, not asked for:** how the army's barriers are to read better is worked out against photos of real ones and at variants, not by thinning the wire alone.
 
 **The photos,** in `docs/reference/`: `police-barrier-concrete-painted-dragon-01.jpg` (the shape), `police-barrier-concrete-blue-stripes-01.jpg` (the standard design), `boom-gate-closed-between-booths-01.jpg`, `boom-gate-open-arm-01.jpg` and `boom-gate-open-pivot-01.jpg` (the boom, shut and up).
 

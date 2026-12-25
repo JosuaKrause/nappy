@@ -2,7 +2,7 @@
 
 **What the player gets:** the army's roadblock is seen at once as what it is, at the size it has on screen.
 
-**How to get there, the filer's reading:** photos of real army roadblocks seen from a raised place, only to look at, and several variants as models beside each other in the running game, on a street running up and one across.
+**Proposed, not asked for** (open to the player's overturn): photos of real army roadblocks seen from a raised place, only to look at, and several variants as models beside each other in the running game, on a street running up and one across.
 
 **What holds:** the bodies, the ways past, where the men stand and what stops and hides her stay.
 

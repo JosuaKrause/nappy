@@ -3,10 +3,12 @@
 2026-12-24.
 
 One note captured into the inbox by the orchestrating session, inbox #2800, while the player went
-through the page of pictures (pull request #2231). The words before "--" in a quote are the name the
-page gave the section or the picture they answer. Each block of context says what else the words
-answered, and a note added at filing says it where the inbox holds none. The quote blocks are the
-player's words; everything else is the assistant's, marked as such.
+through the page of pictures (pull request #2231). Two later notes of the same evening are filed
+with it: inbox #2803, on the burst water main, and inbox #2804, on the big fire truck. The words
+before "--" in a quote are the name the page gave the section or the picture they answer. Each block
+of context says what else the words answered, and a note added at filing says it where the inbox
+holds none. The quote blocks are the player's words; everything else is the assistant's, marked as
+such.
 
 ## #2800
 
@@ -147,3 +149,34 @@ player's words; everything else is the assistant's, marked as such.
 
     **Note** (the assistant's, added at filing): the inbox note holds no context for this one. It
     is of the burst water main.
+
+## #2803
+
+1. **Context** (the assistant's):
+
+   On the burst water main modelled anew, after their words in #2800 (entry plaid-swan in the filing #2802). They answered this sentence of the assistant's: "By the excavation model, I take it you mean the dug-up pit of the closed road, with the old rusty pipe running across the street." The same message said that the hole "reaches from house to house, so that it's clear you can't get through, and a few cones next to it", as the assistant's own additions.
+
+2. **The note.**
+
+   > dug-up pit of the closed road, with the old rusty pipe running across the street. -- you don't have to literally take that model since the hole probably wouldn't stretch the while street like in the excavation and instead of construction equipment there would only be a safety barrier
+
+## #2804
+
+1. **Context** (the assistant's):
+
+   Of the big fire truck that comes to a burning house on day 3 (#2796). The first message quotes the assistant's sentence of the same evening. Between the two the assistant answered: "The rule didn't change. The truck comes straight down the street of the fire. Only if that street is blocked in both directions does it come around the next corner. Today's small truck does exactly the same." and that the count for the version before is being made (new: 19 of 141 trucks in twenty cities come round a corner).
+   "free turns" can be read two ways: fewer turns (a slip for "fewer", after the question "more or fewer"), or turns it makes freely, not only when the street is blocked. The assistant has read the first back to the player and asked; no reading is recorded until they answer.
+
+2. **The note.**
+
+   > About one in seven comes around a corner, and you'd see nearly all of those turn. -- is that more or fewer than before. What was the change?
+   >
+   > I prefer free turns. Ideally the truck should come from horizontal
+
+3. **The player's words.**
+
+   > *fewer
+
+4. **Read as:** (the assistant's interpretation, not the player's words)
+
+   Their own correction of "I prefer free turns" to "I prefer fewer turns", said before any reading was put to them. So: the truck should come straight along the street that runs across, which the burning house's front faces, and round a corner as seldom as can be had.
