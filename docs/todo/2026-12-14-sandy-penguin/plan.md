@@ -1085,7 +1085,7 @@ its street running across is.
 
 1. **Today's corner**: blocks of 8, streets of 6, today's fronts, the vehicles at real size.
 2. **The corner as planned**: streets 192 across and 224 up, blocks of 384.
-   - North-east: the middle of her building, four floors of 64 and two rows of roof, her doorstep
+   - North-east: the middle of her building, three floors of 64 and two rows of roof, her doorstep
      of 2 by 2 tiles and the front yards on both sides of it.
    - North-west: a building of three floors with two shops of 128 and its door, six rows of roof,
      the water tower of 128 px on it with its outline shadow.

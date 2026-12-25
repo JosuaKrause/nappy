@@ -46,6 +46,7 @@ func run(t: TestRunner) -> void:
 	await _test_her_view_holds_still_on_her_while_she_stands_at_the_start_of_a_day(t)
 	await _test_pressing_into_a_wall_is_not_a_first_step(t)
 	await _test_a_step_the_game_leads_her_is_no_first_step(t)
+	await _test_she_sets_off_from_a_door_once_its_picture_is_there(t)
 	_test_a_walk_the_game_leads_her_on_always_gives_her_walls_back(t)
 	_test_the_pram_is_the_size_the_rules_think_it_is(t)
 	_test_she_is_drawn_over_what_her_pictures_put_anything_on(t)
@@ -914,6 +915,26 @@ func _test_a_step_the_game_leads_her_is_no_first_step(t: TestRunner) -> void:
 	rig.release()
 	await PhysicsTicks.pass_ticks(t, 2)
 	t.check(camera.offset == Vector2.ZERO, "given back, it still does (offset %s)" % camera.offset)
+	rig.free()
+
+## **Out of one of the escape's doors she stands until its picture is there, and the stick held through it takes
+## her on from then** (`Stroller.come_out_of_a_door()`): nothing moves her in the dark, and she need not press again.
+func _test_she_sets_off_from_a_door_once_its_picture_is_there(t: TestRunner) -> void:
+	const BLACK := 0.35
+	var rig := _rig(t)
+	var at := Vector2(2000.0, 2000.0)
+	var dark := PhysicsTicks.ticks_for(BLACK)
+	_steer(Vector2.RIGHT)
+	rig.come_out_of_a_door(at, Vector2.UP, BLACK)
+	await PhysicsTicks.pass_ticks(t, dark)
+	t.check(rig.global_position == at, "with the stick held she is where the door put her down while it is dark (%s)"
+			% rig.global_position)
+	await PhysicsTicks.pass_ticks(t, 3)
+	t.check(rig.global_position.x > at.x + 1.0, "and walks on the same press once it is not (%s)" % rig.global_position)
+	_steer(Vector2.ZERO)
+	rig.come_out_of_a_door(at, Vector2.UP, BLACK)
+	await PhysicsTicks.pass_ticks(t, dark + 3)
+	t.check(rig.global_position == at, "with nothing pressed she goes on standing (%s)" % rig.global_position)
 	rig.free()
 
 ## `Tuning.PLAYER_BODY_RADIUS` is a copy of a number authored in the player's scene, and the rule

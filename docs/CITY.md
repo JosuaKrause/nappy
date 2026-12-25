@@ -633,10 +633,10 @@ window style and pattern and its
 height. The block's *size and shape* still come from the seed's lattice — only how it is drawn
 does not.
 
-**Her own building looks like an ordinary house** (inbox #1955 in the
+**Her own building has the escape's floors, and looks like an ordinary house** (inbox #1955 in the
 player's chat of 2026-12-03, refined by inbox #1971 in merry-swan on 2026-12-04). It has three floors, as high as a house of
-the city goes; the escape's building has a lobby and three hallways over it, one floor more than the front shows, until
-the escape's own floors are cut to it (#2586). Its windows are drawn so the outside looks
+the city goes, and as many as the escape's building has from the street up: the lobby on the ground and the two hallways above
+it (`HOME_BUILDING_FLOORS`), a count held equal. Its windows are drawn so the outside looks
 right on its own: a window in every bay of every floor, the ground floor included, except the bays
 her street door stands in front of (`Building._bay_under_door()`), so a front as wide
 as her block (five bays) shows five windows on each upper floor. The escape's

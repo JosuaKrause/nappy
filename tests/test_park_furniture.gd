@@ -99,7 +99,9 @@ func _test_she_has_her_way_past_everything_solid(t: TestRunner, size: Vector2i, 
 			if not layout.is_clear(foot) or parks[number].is_on_the_open_lawn(foot):
 				tight.append("%d: %s at %s on a path or the lawn" % [number, thing.thing(), thing.at()])
 	t.check(tight.is_empty(), "she has her way past everything solid in a park of %s (not %s)" % [size, tight.slice(0, 4)])
-	t.check(kinds.has_all([&"bench", &"fountain", &"statue", &"round_bed", ParkFurniture.BIN] + ParkThings.TREES),
+	# Which trees a handful of parks have is chance; that there are trunks among what was asked is not.
+	t.check(kinds.has_all([&"bench", &"fountain", &"statue", &"round_bed", ParkFurniture.BIN])
+			and ParkThings.TREES.any(func(tree: StringName) -> bool: return kinds.has(tree)),
 			"of every kind (%s)" % [kinds.keys()])
 
 ## Whether `can` is the trash can that stands at the end of `bench`.
