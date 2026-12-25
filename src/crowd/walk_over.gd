@@ -62,6 +62,7 @@ func has_waited() -> float:
 ## A car stands on his line, or goes over it: he stands for so many ticks, unless it is said again.
 func stand_before_a_car(ticks: int) -> void:
 	_is_blocked_for = ticks
+	_mover.end_the_plan()
 
 func a_tick_goes_by() -> void:
 	_is_blocked_for = maxi(0, _is_blocked_for - 1)
