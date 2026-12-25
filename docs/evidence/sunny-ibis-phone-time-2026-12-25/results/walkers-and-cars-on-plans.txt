@@ -1,0 +1,25 @@
+ticks [196, 192, 192, 456, 456, 460, 198, 0] pictures [391, 383, 383, 815, 835, 820, 392, 0] pair 0.53 load [6.11, 6.59]
+ticks [196, 192, 192, 456, 456, 460, 198, 0] pictures [391, 383, 384, 807, 820, 804, 389, 0] pair 0.49 load [6.06, 8.4]
+mean of the runs, us        | no cars: plain kinds  fine | 34 cars: plain kinds  fine | calls a tick/picture with cars
+F.crowd_agent               |            139    140    139 |            104    106    103 |   13.1
+P.crowd                     |           6402   6243   6313 |          12085  11881  12083 |    1.0
+crowd.book                  |              1      1      1 |             18     18     17 |    1.0
+crowd.car_free_start        |             20     17     17 |              8      9      9 |    1.0
+crowd.cars_of_her           |            119    120    120 |           1236   1176   1205 |    1.0
+crowd.cars_of_people        |             47     47     48 |            511    516    513 |    1.0
+crowd.gates                 |              2      2      2 |             13     13     13 |    1.0
+crowd.gather                |            321    326    325 |            374    374    373 |    1.0
+crowd.junctions             |             32     33     32 |            588    598    596 |    1.0
+crowd.meet_her              |            168    167    167 |            194    193    197 |    1.0
+crowd.queues_index          |              3      3      3 |             34     35     34 |    1.0
+crowd.queues_resolve        |             12     10     11 |            188    188    187 |    1.0
+crowd.queues_room           |              1      1      1 |             46     46     46 |    1.0
+crowd.steps_all             |           5517   5353   5426 |           8719   8559   8737 |    1.0
+crowd.world_all             |            697    704    699 |           3152   3109   3129 |    1.0
+sa.1quiet                   |            893    827    828 |            822    809    808 |  123.7
+sa.2planned_asked           |            925    925    877 |           1285   1267   1273 |   30.5
+sa.3no_plan                 |            576    555    572 |           1106   1075   1088 |   14.4
+sa.3seen                    |           1156   1157   1183 |           1028   1049   1044 |   21.0
+sa.3then_a_plan             |           1467   1382   1464 |           1157   1172   1186 |    9.9
+sa.4car_far                 |              1      0      0 |           1334   1207   1358 |   16.1
+sa.5car_near                |              0      0      0 |           1423   1419   1421 |   17.8

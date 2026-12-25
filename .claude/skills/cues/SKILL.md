@@ -271,7 +271,7 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 (inbox #2578 in plush-magpie): the thing itself is in the picture on the tick the thought goes up, never one across the street, round a
 corner she has not turned, at the picture's edge in part or seen before and gone, nor one she is already walking away from
 (crossing the street at a slant, she has it ahead of her still). The thoughts about where she is or goes
-(turn back, wrong way, the crosswalk, the turn where the tutorial's route leaves a blocked street, the park, the chalk mark) have triggers of their own. **No thought says that a thing is
+(turn back, wrong way, the crosswalk, the turn where the tutorial's route leaves a blocked street, the park, the chalk mark, the walk home once the baby sleeps) have triggers of their own. **No thought says that a thing is
 harmless** (inbox #2587 in tiny-pelican), and a thought that comes late is better than one that confuses or is
 wrong (inbox #2593 in tiny-pelican).
 `tests/probes/grassy_kestrel_thoughts_on_every_day.gd` measures it over every day after a change to when a thought is asked.
@@ -351,7 +351,9 @@ up with, or when she stands off the route and no way back exists (`is_over()`), 
 time; one with no arrow otherwise stands its time.
 
 **A bubble does not go abruptly, and none is put up for a move she already makes** (inbox #2042 and #2043 in
-dappled-hawk). Each watcher owns its test of "she already does what this asks" (`HintWatcher.is_obsolete()`: the crosswalk's on the
+dappled-hawk). **The walk home is the one exception to the second**: it says what has just happened, so it comes
+although she may already be walking home, and turning home does not end it (inbox #2853 in spotted-squirrel; the
+filer's reading, open to the player's overturn, "Proposed, not asked for"). Each watcher owns its test of "she already does what this asks" (`HintWatcher.is_obsolete()`: the crosswalk's on the
 stripes, on the sidewalk beyond them or on the road headed onto them, the turn's heading the way the route takes, cross the street's between her own street's sidewalks (its road or stripes, whatever her heading), on the junction's tiles in her
 sidewalk band (the corner square, a side street's stripes) only headed across (`HerPlace`), or stepping toward the
 carriageway, turn back's walking away, the wrong way's walking its arrow's way) and does not ask while it holds. A standing
@@ -444,6 +446,14 @@ picture and layout runs, and the engine's own data before any drawing — is
 `_draw()`.
 
 ## Proposed, not asked for
+
+- **The walk home comes although she may already be walking home** ("A bubble does not go abruptly"): the
+  player asked for the thought the first time the baby falls asleep and set no condition (inbox #2853 in
+  spotted-squirrel); that this outweighs their older word against a bubble for a move she is already making
+  (inbox #2043 in dappled-hawk), since it names where she is going and carries no arrow, is the filer's reading,
+  open to the player's overturn. The alternative is no thought while she heads home, which needs a test of
+  walking home, and then the thought comes at her first step away, as the correction that word warns of, or not
+  that day.
 
 - **The glow of a light for people on foot** ("A light for people on foot glows"). The player asked for no glow: the
   question whether the lights should get one, so that they can be seen, was put to them with yes as the pick and their

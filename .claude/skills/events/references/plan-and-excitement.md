@@ -72,6 +72,11 @@ fixed before she moves (the seed, the day, the run as the day starts), and a uni
 the beats her walk laid in it or a touching unit, a row a mark rigged among them, whose place is
 her walk's on purpose; never the streaming.
 
+**The streaming asks only the plans near her** (`PlansWithinReach`). So a plan of the walk that is
+stood somewhere else is told to it (`EventStreaming.move_the_body()`), and an event enters the world
+through `EventStreaming`; a write that goes past either leaves the pick holding the plan's old place.
+`tests/test_event_streaming.gd` holds the streaming to what asking every plan gives.
+
 ## Excitement is a pure query
 
 Events never push a value at the baby. `Baby` asks the `WorldContext` for the sources at its

@@ -1,0 +1,56 @@
+"""walker_patch.py CHECKOUT: lets the building's walker wait, stand on the masked man's stairs and print the meter."""
+import sys
+p=sys.argv[1]+'/src/dev/building_walker.gd'
+s=open(p).read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a[:60]); s=s.replace(a,b)
+r('''func _physics_process(_delta: float) -> void:
+	if _done or not _day or not _day.is_running():
+		return
+	var here := _player.global_position
+''','''var _t := 0.0
+var _waited := 0.0
+var _stood := 0.0
+var _peak := 0.0
+var _level := 0.0
+var _lines := ""
+var _at_basement := -1.0
+var _on_basement := 0.0
+func _physics_process(_delta: float) -> void:
+	if _done or not _day or not _day.is_running():
+		return
+	_t += _delta
+	var baby: Baby = _player.get_node("Baby")
+	_level = baby.excitement_level()
+	_peak = maxf(_peak, _level)
+	var here := _player.global_position
+	if _at_basement < 0.0 and InteriorMap.part_at(_map.world_to_tile(here)) == "basement":
+		_at_basement = _t
+		_on_basement = _level
+	var wait_leg := int(OS.get_environment("WAIT_LEG")) if OS.get_environment("WAIT_LEG") != "" else 99
+	if _leg == wait_leg and _point >= 3 and _waited < float(OS.get_environment("WAIT")):
+		_waited += _delta
+		_release()
+		return
+	if _leg == wait_leg + 1 and _pursued_shaft.has(_map.world_to_tile(here)):
+		_stood += _delta
+		if float(OS.get_environment("STAND")) > 0.0 and _stood < InteriorScene.FADE_SECONDS + float(OS.get_environment("STAND")):
+			_release()
+			return
+''')
+r('''		_leg += 1
+		_point = 0
+''','''		_lines += " leg%d@%.1f:%.0f" % [_leg, _t, baby.excitement_level()]
+		_leg += 1
+		_point = 0
+''')
+r('''	if _pursued_shaft.has(_map.world_to_tile(here)):''','''	if OS.get_environment("STYLE") == "all" or _pursued_shaft.has(_map.world_to_tile(here)):''')
+r('''	_done = true
+	_release()
+''','''	_done = true
+	_release()
+	print("BASE style=%s wait=%s stand=%s | %s at %.1f meter %.1f peak %.1f | basement@%.1f:%.1f |%s" % [OS.get_environment("STYLE"), OS.get_environment("WAIT"), OS.get_environment("STAND"), GameEnums.DayResult.keys()[result], _t, _level, _peak, _at_basement, _on_basement, _lines])
+	get_tree().quit()
+''')
+open(p,'w').write(s)

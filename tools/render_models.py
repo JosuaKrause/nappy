@@ -226,6 +226,7 @@ FIRST_WHEELS = (r"_wheels_0\.png$", "_wheels.png")
 POLES = "silver-elk-police-drop-the-poles-2026-12-22"
 
 FIRE = "burning-building-fire-2026-12-14"
+ESCAPE_ROOMS = "curly-walrus-escape-hallways-and-stairwell-2026-12-24"
 FRONT_FIRE = "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"
 # The two burnt fronts of a tile a bay that `drawn.py` and `parts.py` draw over, which the game does not draw.
 FIRE_DRAWINGS = ("--art", f"{EVIDENCE}/quiet-koala-fire-flat-bars-2026-12-23/drawings")
@@ -636,7 +637,7 @@ REAL_SIZE_FAMILIES = (
 BLOCKERS = "sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23"
 PLACE_PEOPLE = "curly-walrus-the-guests-the-waiter-and-the-seller-move-2026-12-24"
 TABLES_AND_STALL = "sandy-penguin-the-market-stall-and-the-restaurant-2026-12-23"
-WATER_MAIN = "curly-walrus-the-burst-water-main-2026-12-23"
+WATER_MAIN = "curly-walrus-the-main-washes-out-the-street-2026-12-24"
 FILLED_PLACES = (
     *(f"tables_{side}" for side in ("upper", "lower", "left", "right")),
     *(f"stall_{way}" for way in ("east", "west", "north", "south")),
@@ -646,6 +647,7 @@ CLOSED_STREET = (
     *(f"barrier_{way}_{end}" for way in ("across", "up") for end in ("far", "near")),
     *(f"roadworks_{way}" for way in ("across", "up")),
 )
+CRANE_AND_FENCE = "curly-walrus-the-crash-the-fence-and-the-crane-2026-12-24"
 FAMILIES: tuple[Family, ...] = (
     Family(
         "crowd-walkers",
@@ -1028,6 +1030,44 @@ FAMILIES: tuple[Family, ...] = (
         ("moving-rooms/*.png",),
     ),
     Family(
+        "escape-rooms",
+        "the escape's two hallways and two stairwells, the fire on its stairs and what it lights",
+        (
+            # The rooms the fire lights were rendered with more rays of light than the others.
+            *(
+                Blender(
+                    _record(ESCAPE_ROOMS, "render.py"),
+                    (*_out("escape-rooms-rendered"), "--room", room, "--samples", samples),
+                    card=True,
+                )
+                for room, samples in (
+                    ("hallway", "24"),
+                    ("hallway-top", "24"),
+                    ("stairwell", "24"),
+                    ("hallway-burning", "32"),
+                    ("stairwell-burning", "32"),
+                )
+            ),
+            *(_burn(scene) for scene in ("big", "small", "smoke")),
+            Python(
+                _record(ESCAPE_ROOMS, "burning.py"),
+                ("--seen", "{work}/fire-seen", "--rooms", "{work}/escape-rooms-rendered", *_out("escape-rooms-fire")),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+            Python(
+                _record(ESCAPE_ROOMS, "install.py"),
+                (
+                    *("--rooms", "{work}/escape-rooms-rendered"),
+                    *("--fire", "{work}/escape-rooms-fire"),
+                    *_out("escape-rooms"),
+                ),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+        ),
+        (Take("escape-rooms/*.png", "escape-rooms"),),
+        ("escape-rooms/*.png",),
+    ),
+    Family(
         "front-fire",
         "the fire in the houses' fronts, by opening: the burning building's own simulated fire at their size",
         (
@@ -1140,7 +1180,29 @@ FAMILIES: tuple[Family, ...] = (
         _named(
             "whole-street", [f"{name}{part}" for name in CLOSED_STREET for part in ("", "_shadow")], "street-fillings"
         ),
-        ("street-fillings/*.png",),
+        ("street-fillings/barrier_*.png", "street-fillings/roadworks_*.png"),
+    ),
+    Family(
+        "crane",
+        "the crane that shuts a street, and the water tank that swings on its hook, 84 pictures in 255 colors",
+        (
+            Blender(
+                _record(CRANE_AND_FENCE, "render.py"),
+                (*_out("crane"), "--samples", "16", "--only", "crane_across", "crane_load"),
+                card=True,
+            ),
+            Python(
+                _record(CRANE_AND_FENCE, "colors.py"),
+                ("--pictures", "{work}/crane", *_out("crane-in-colors")),
+                ("numpy==2.3.5", "pillow==12.0.0", "scipy==1.16.3"),
+            ),
+        ),
+        (
+            *_named("crane", ("crane_across", "crane_across_shadow"), "street-fillings"),
+            Take("crane-in-colors/crane_load_[0-9]*.png", "crane-load", (("^crane_", ""),)),
+            Take("crane-in-colors/crane_load_shadow_*.png", "crane-load", (("^crane_load_", ""),)),
+        ),
+        ("street-fillings/crane_*.png", "crane-load/*.png"),
     ),
     Family(
         "sidewalk-people",
@@ -1172,15 +1234,15 @@ FAMILIES: tuple[Family, ...] = (
         ("sidewalk-fillings/crew/*.png",),
     ),
     # The colors are picked over all the pictures of a loop together, so a render whose grain differs moves many
-    # pixels by a step or two. The installed pictures of the street running across are the ones the player saw, and a
-    # render of them made again differs in its grain.
+    # pixels by a step or two.
     Family(
         "burst-water-main",
-        "the burst water main: 24 pictures for each of the four kinds of street, in 255 colors a loop",
+        "the burst water main: its water, 48 pictures in 255 colors for each of the four kinds of street, the holes "
+        "and the rows of barricades; about an hour",
         (
-            Blender(_record(WATER_MAIN, "render.py"), _out("water-main"), card=True),
+            Blender(_record(WATER_MAIN, "render.py"), (*_out("water-main"), "--samples", "8"), card=True),
             Python(
-                _record("curly-walrus-the-burst-water-main-in-the-game-2026-12-24", "colors.py"),
+                _record(WATER_MAIN, "colors.py"),
                 ("--pictures", "{work}/water-main", *_out("water-main-in-colors")),
                 ("numpy==2.3.5", "pillow==12.0.0", "scipy==1.16.3"),
             ),

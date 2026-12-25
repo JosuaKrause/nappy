@@ -12,7 +12,7 @@ along the top and the left edge: a labelled tick at every nice step, small ticks
 with --grid a faint line across the picture at each labelled step. The picture's own pixels are
 never covered by a ruler.
 
-  tools/art-rulers.py --scale 3 --grid --svg art/ui/tap.svg tap@3x.png tap@3x-rulers.png
+  tools/art-rulers.py --scale 3 --grid --svg art/ui/tap.svg tap@3x.png tap@3x-rulers.webp
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import evidence_picture
 from PIL import Image, ImageDraw, ImageFont
 
 MARGIN_LEFT = 44
@@ -172,10 +173,10 @@ def build_parser() -> argparse.ArgumentParser:
         description=__doc__,
         allow_abbrev=False,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="example: tools/art-rulers.py --scale 3 --grid sprite@3x.png sprite@3x-rulers.png",
+        epilog="example: tools/art-rulers.py --scale 3 --grid sprite@3x.png sprite@3x-rulers.webp",
     )
     parser.add_argument("source", type=Path, help="the rendered PNG")
-    parser.add_argument("destination", type=Path, help="the PNG to write (a new file; never the source)")
+    parser.add_argument("destination", type=Path, help="the .webp or .png to write (a new file; never the source)")
     parser.add_argument("--scale", type=float, required=True, help="pixels per asset unit the picture was rendered at")
     parser.add_argument("--svg", type=Path, help="the SVG the picture was rendered from: label its user coordinates")
     parser.add_argument("--grid", action="store_true", help="a faint line across the picture at each labelled step")
@@ -203,6 +204,8 @@ def main(argv: list[str] | None = None) -> int:
             problems.append(f"{args.svg}: cannot read its viewBox ({error})")
     if args.destination.resolve() == args.source.resolve():
         problems.append("the destination is the source: write the ruled picture to a new file")
+    if args.destination.suffix.lower() not in (".webp", ".png"):
+        problems.append(f"{args.destination}: the ruled picture is written as .webp or .png")
     if problems:
         print("\n".join(problems), file=sys.stderr)
         parser.print_usage(sys.stderr)
@@ -210,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
     with Image.open(args.source) as picture:
         sheet = with_rulers(picture, frame[1], args.background, args.grid, frame[0], frame[2])
     args.destination.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(args.destination)
+    evidence_picture.save_still(sheet, args.destination)
     print(f"{args.destination}: {sheet.width}x{sheet.height}, a tick every {tick_step(min(frame[1], frame[2]))} units")
     return 0
 

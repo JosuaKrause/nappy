@@ -1001,6 +1001,13 @@ func report_the_charge_cut_short() -> void:
 	if counts_a_charge() and not is_gone():
 		_charge.cut_short()
 
+## **Its charge ran out without catching her** because it is taken out of the world still running
+## (`EventStreaming.let_go_of_the_last()`): counted as outlasted, as one that ran its line to the end is.
+## Telemetry only.
+func report_the_charge_outlasted() -> void:
+	if counts_a_charge():
+		_charge.end(false)
+
 ## Sends `EventBus.pursuit_warned` once for this instance: its warning has gone up. Never for one
 ## that charges at once (the checkpoint guard): his warning was the hut guard's
 ## raised hand, counted where it went up (`CheckpointController`), so a crossing counts one warning.
@@ -2167,6 +2174,10 @@ func add_slices_beside_it(slices: Array[Node2D], feet: PackedVector2Array) -> vo
 ## for one no world draws.
 func overhangs() -> Overhangs:
 	return _drawn_in.overhangs() if _is_drawn_in_a_world() else null
+
+## The light laid over everything the world this instance is drawn in draws, white where no world draws it.
+func light_over_it() -> Color:
+	return _drawn_in.light_over_everything() if _is_drawn_in_a_world() else Color.WHITE
 
 ## Whether a world draws this instance and is still standing.
 func _is_drawn_in_a_world() -> bool:

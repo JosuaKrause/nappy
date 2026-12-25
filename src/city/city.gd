@@ -44,9 +44,10 @@ const _FLOORS := {
 ## to be bigger to fit some reasonable house size")*. The wall gives way, but never its one floor,
 ## so a lot of four rows keeps two of each.
 const LEAST_ROOF_ROWS := 3
-## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed:
-## the lobby and the hallways over it, the top one hers and the neighbor's
-## (`Building.neighbor_window_floor()`).
+## How many floors her own building has, fixed rather than rolled, so the block looks the same on every seed,
+## and one for each floor of the escape's building from the street up: the lobby and the two hallways over it
+## (`tests/test_home_block.gd` counts them off the escape's own plan), the top one hers, where the escape
+## begins (PLAYTEST-131), and the neighbor's (`Building.neighbor_window_floor()`).
 const HOME_BUILDING_FLOORS := 3
 const BOUNDARY_THICKNESS := 64.0
 
@@ -210,7 +211,7 @@ var _park_benches: Dictionary[Vector2i, Dictionary] = {}
 ## The barriers and wreckage that say which streets today closed (`_streets.closures()`). Rebuilt
 ## daily.
 var _closure_nodes: Array[Node] = []
-## The ground under today's barriers and roads dug up, which the garbage keeps off (`put_out_the_garbage()`).
+## The ground under today's barriers, roads dug up and cranes, which the garbage keeps off (`put_out_the_garbage()`).
 var _ground_shut_off: Array[Rect2] = []
 ## Fixed for the run — only their condition changes.
 var _buildings: Array[Building] = []
@@ -248,6 +249,10 @@ var _street_trees: Array[Prop] = []
 ## fallen tree's own pit up in. Keyed by tile rather than by world position because that is what
 ## the planners hand back, and a float position is not a key.
 var _street_tree_pits := {}
+
+## The main road's traffic lights' heads, keyed by where each stands: a day's region wall may take one down
+## (`_show_the_signal_heads()`).
+var _signal_heads: Dictionary[Vector2, TrafficLight] = {}
 
 ## Her street door, shut.
 const DOOR_TEXTURE := &"illustrated/house-fronts/her_door_shut"
@@ -887,6 +892,7 @@ func _spawn_signal_heads() -> void:
 		light.mount(_atlas, drawer, head.junction(), _signals)
 		light.faces(head.heading())
 		light.position = head.place()
+		_signal_heads[head.place()] = light
 		add_entity(light)
 		scenery.register(light.residence())
 	for standing in _map.fixtures().of_kind(Fixture.Kind.WALK_LIGHT):
@@ -1378,6 +1384,8 @@ func start_day(state: CityState, day: int, rng: RandomNumberGenerator,
 		# Last, and after the repaint: which blocks are calm is what the closure invariant is
 		# stated over, and a requisitioned park is not one of them.
 		_close_streets(spec, rng)
+	else:
+		_show_the_signal_heads(null)
 	# And after the closures, since a `FALLEN_TREE` closure is what empties a pit. The day's start
 	# runs it once more after the day's seals are planned — see `refresh_street_trees()`.
 	refresh_street_trees()
@@ -1422,10 +1430,11 @@ func start_recipe_day(state: CityState, day: int, _rng: RandomNumberGenerator,
 	var edges := _map.witness_only()
 	var walk := _tutorial_route_for(spec)
 	var tree := RouteTree.for_day(_map, day, walk)
-	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree)
+	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree, _fronts.house_doors())
 	_map.restore_edges(edges)
 	var closures: Array[RoadClosure] = _map.recipe_road_closures().duplicate()
 	_streets.begin_day(tree, plan, closures, walk)
+	_show_the_signal_heads(plan)
 	var dug_up := _roads_dug_up(closures)
 	_map.close_streets(closures, dug_up)
 	_stand_what_shuts_the_streets(closures, dug_up)
@@ -1448,6 +1457,15 @@ func _tutorial_route_for(spec: DaySpec) -> TutorialRoute:
 		return route
 	return null if route.has_its_park_among(_run.calendar().settled_this_act()) else route
 
+## Shows every traffic light's head but those `plan` takes down for the day (`RegionPlan.lights_taken_down()`); every
+## head on a day with no region plan.
+func _show_the_signal_heads(plan: RegionPlan) -> void:
+	var down: Array[Vector2] = []
+	if plan != null:
+		down = plan.lights_taken_down()
+	for place: Vector2 in _signal_heads:
+		_signal_heads[place].visible = not down.has(place)
+
 ## The closed streets of the day `spec` describes. The whole street comes out of the network; the
 ## barriers stand at its two mouths, where they can be seen from the junction rather than found half
 ## way down.
@@ -1466,7 +1484,7 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 	tint_the_route(tree)
 	# Before the closures too: a closure may not land on a region boundary (wall or door), which
 	# `ClosurePlanner.plan_day` needs handed to it rather than recomputing — see its own doc.
-	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree)
+	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree, _fronts.house_doors())
 	_trace.note("plan", "regions: %d boundary, %d wall, %d door, calm by region: %s"
 			% [plan.wall_segments().size() + plan.door_segments().size(), plan.wall_segments().size(),
 			plan.door_segments().size(), RegionPlanner.regions_with_calm(_map)])
@@ -1477,6 +1495,7 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 		_trace.note("plan", fires.summary_words())
 	var closures := ClosurePlanner.plan_day(_rows, _map, spec, rng, tree, plan, _trace, fires)
 	_streets.begin_day(tree, plan, closures, walk, fires)
+	_show_the_signal_heads(plan)
 	var dug_up := _roads_dug_up(closures)
 	_map.close_streets(closures, dug_up)
 	_stand_what_shuts_the_streets(closures, dug_up)
@@ -1601,13 +1620,28 @@ func _spawn_closure(closure: RoadClosure) -> void:
 	var mouths := closure.mouth_centres(_map)
 	for n in mouths.size():
 		_spawn_barrier(closure, mouths[n], n == 0)
-	# What lies in the road, then what stands up from it (the crane's tower), both on the street's
-	# middle, so the tower sorts with its base among everything standing on the ground.
-	var across := closure.barrier_runs_across()
-	if ClosureMarker.cause_picture(closure.kind(), across) != &"":
-		_stand_closure_piece(closure, ClosureMarker.Piece.CAUSE)
-	if ClosureMarker.tower_picture(closure.kind(), across) != &"":
-		_stand_closure_piece(closure, ClosureMarker.Piece.TOWER)
+	if closure.kind() == RoadClosure.Kind.CRANE:
+		_stand_the_crane(closure.cause_centre(_map))
+	elif ClosureMarker.cause_picture(closure.kind(), closure.barrier_runs_across()) != &"":
+		_stand_the_cause(closure)
+
+## Stands the crane on the middle of its street, `middle`, with what hangs from it (`CraneLoad`): the tank right behind the crane,
+## and what it shades of the street. It needs no body, since no way opens on its street between the barriers
+## (`RoadClosure.takes_a_crane()`).
+func _stand_the_crane(middle: Vector2) -> void:
+	var crane := StreetFilling.crane()
+	var begins_at := fposmod(middle.x + middle.y, CraneLoad.lasts())
+	var foot := crane.pieces()[-1].foot()
+	var tank := CraneLoadSprite.new(CraneLoad.tank(), foot, Color.WHITE, begins_at, _atlas, _scenery_drawer, _drawn_view)
+	tank.position = middle + Vector2(0.0, foot)
+	_add_closure_node(tank, true)
+	if not _atlas.draws_shadows_as_polygons():
+		var shade := CraneLoadSprite.new(CraneLoad.shadow(), 0.0, Palette.SHADOW, begins_at, _atlas, _scenery_drawer, _drawn_view)
+		shade.position = middle
+		_add_closure_node(shade, true)
+		DrawLayer.draw_on(shade, DrawLayer.Layer.SHADOWS)
+	_fill_the_street(crane, middle)
+	_ground_shut_off.append(crane.ground_at(middle))
 
 ## Lays `shown` across a closed street, the middle of the street at `middle`: each of its pieces at its own foot
 ## (`DrawLayer.add_slices()`), the furthest with the shadow of them all.
@@ -1644,17 +1678,17 @@ func _roads_dug_up(closures: Array[RoadClosure]) -> Array[RoadDugUp]:
 func _dig_up(road: RoadDugUp) -> void:
 	_fill_the_street(road.filling(), road.middle())
 	var ground := road.filling().ground()
-	_ground_shut_off.append(Rect2(ground.position + road.middle(), ground.size))
+	_ground_shut_off.append(road.filling().ground_at(road.middle()))
 	var body := Footprint.new().add(GroundShape.rect(ground.size * 0.5), ground.get_center()).body()
 	body.position = road.middle()
 	_add_closure_node(body, false)
 
-## Stands one `piece` of what closed the street on the street's middle.
-func _stand_closure_piece(closure: RoadClosure, piece: ClosureMarker.Piece) -> void:
+## Lays what closed the street on the street's middle.
+func _stand_the_cause(closure: RoadClosure) -> void:
 	var marker := ClosureMarker.new()
 	marker.use_atlas(_atlas)
 	marker.draw_through(_scenery_drawer)
-	marker.stand_as(piece, closure.kind(), closure.barrier_runs_across())
+	marker.stand_as(ClosureMarker.Piece.CAUSE, closure.kind(), closure.barrier_runs_across())
 	marker.position = closure.cause_centre(_map)
 	_add_closure_node(marker, true)
 

@@ -2362,7 +2362,7 @@ func _hands_over(t: TestRunner, result: GameEnums.DayResult, day: int, progress:
 ## Every part word `--start-escape` recognises has to actually move her, onto ground she can
 ## stand on: the real `main` booted on each word, her position read off the building it builds.
 func _test_every_part_word_reaches_its_own_walkable_position(t: TestRunner) -> void:
-	for word: String in ["stairwell:left", "stairwell:right", "lobby", "basement", "floor:2", "floor:1"]:
+	for word: String in ["stairwell:left", "stairwell:right", "lobby", "basement", "floor:1"]:
 		var escape := await _boot_the_escape(t, DaySpec.Section.BUILDING,
 				PackedStringArray(["--start-escape", word]))
 		var scene := Boot.interior(escape.main)

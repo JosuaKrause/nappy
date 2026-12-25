@@ -7,9 +7,11 @@ extends RefCounted
 ## the smaller artifact for a set this size, and unlike a `.tres` it can use the enum's own
 ## values as its source ids instead of a second build-order numbering — see `source_id_for()`.
 
-## A door threshold's own tread sits on the mechanical stairwell floor beneath it, and the
+## **Only the parts that are drawn in tiles have a source here**: a stairwell is one picture (`BuildingRooms`).
+##
+## A door threshold's own tread sits on a mechanical floor beneath it, and the
 ## basement's exit sits on the same edge tile as the wall around it — the door itself is drawn as
-## a standing sprite over this ground, the way a rail is drawn over a flight. See
+## a standing sprite over this ground. See
 ## `InteriorScene._rebuild_overlays()`.
 ##
 ## Every value here is a region name on the `interior` atlas group's page rather than a source
@@ -36,15 +38,7 @@ extends RefCounted
 const _SOURCES := {
 	InteriorTile.Kind.HALLWAY_FLOOR_EDGE_N: &"interior/hallway_floor_edge_n",
 	InteriorTile.Kind.HALLWAY_FLOOR_EDGE_S: &"interior/hallway_floor_edge_s",
-	InteriorTile.Kind.STAIRWELL_FLOOR: &"interior/stairwell_floor",
 	InteriorTile.Kind.STAIR_DOWN: &"interior/stair_down",
-	InteriorTile.Kind.STAIR_TOP_E: &"interior/m158_stair_side_upper_e",
-	InteriorTile.Kind.STAIR_MIDDLE_E: &"interior/m158_stair_side_lower_e",
-	InteriorTile.Kind.STAIR_TOP_W: &"interior/m158_stair_side_upper_w",
-	InteriorTile.Kind.STAIR_MIDDLE_W: &"interior/m158_stair_side_lower_w",
-	InteriorTile.Kind.STAIR_CORNER_E: &"interior/m158_stair_side_continue_e",
-	InteriorTile.Kind.STAIR_CORNER_W: &"interior/m158_stair_side_continue_w",
-	InteriorTile.Kind.STAIR_BLOCK: &"interior/m158_stair_side_block",
 	InteriorTile.Kind.BASEMENT_FLOOR: &"interior/basement_floor",
 	InteriorTile.Kind.BASEMENT_FLOOR_EDGE_N: &"interior/basement_floor_edge_n",
 	InteriorTile.Kind.BASEMENT_FLOOR_EDGE_S: &"interior/basement_floor_edge_s",

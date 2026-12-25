@@ -10,10 +10,11 @@ extends RefCounted
 ## costs her, its timing — and only its picture is left as it was last drawn. A retained canvas item
 ## keeps its last draw list and moving its node still moves it, so a thing that comes back into the
 ## box redraws once from its current state on that frame, before the margin has let any of it onto
-## the screen. Four callers ask it: an event's look (`EventLook._in_the_drawn_view()`), the
+## the screen. Five callers ask it: an event's look (`EventLook._in_the_drawn_view()`), the
 ## roadblock's look for the band left at the post (`RoadblockLook._shows_its_nodes()`), and the
 ## crowd's view of the screen (`ScreenCrowdView.drawn_box()`), which hands the box to its agents, and
-## each of a park's people (`ParkFigure`), who keep their time off the screen and draw none of it.
+## each of a park's people (`ParkFigure`) and what hangs from a crane (`CraneLoadSprite`), who keep their time off the screen and
+## draw none of it.
 ## `Main` makes the one (`DrawnView.on()`) and hands that object three ways: to the simulation's
 ## builder, which puts it in every live event's surroundings, to `ScreenCrowdView`, and to the city,
 ## so the events, the crowd and the park's people see the same box because they hold the same object. A view made with

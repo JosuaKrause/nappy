@@ -75,16 +75,25 @@ func _her_at() -> Vector2:
 func _contribution_stamp() -> float:
 	return _event.age()
 
-## **A source beyond `EventDef.silent_beyond()` of the point answers zero before anything else is
-## asked** — its intensity, its velocity, its shape — since its field is zero there by construction.
-## Not for a flock or anything leaving: a flock's birds and a guard's band stand away from the node.
+## **The distance from where the event stands past which its field is exactly zero**, whatever its
+## rate, course or phase: its row's `EventDef.silent_beyond()`, or `INF` while no such distance holds
+## round the node, for a flock, whose birds carry the field elsewhere, and for anything leaving,
+## whose guard may have walked away from his band. The present rate (`_field()`) and the projection's
+## skip (`_projection_silent_squared()`) both ask here.
+func _silent_from_where_it_stands() -> float:
+	if _event.is_on_its_way_out() or not _event.birds().is_empty():
+		return INF
+	return _row.silent_beyond()
+
+## **A source beyond `_silent_from_where_it_stands()` of the point answers zero before anything else
+## is asked** — its intensity, its velocity, its shape — since its field is zero there by
+## construction.
 ##
 ## Overrides ExcitementSource._field.
 func _field(at: Vector2) -> float:
-	if not _event.is_on_its_way_out() and _event.birds().is_empty():
-		var reach := _row.silent_beyond()
-		if _event.global_position.distance_squared_to(at) > reach * reach:
-			return _event.startle_at(at)
+	var reach := _silent_from_where_it_stands()
+	if _event.global_position.distance_squared_to(at) > reach * reach:
+		return _event.startle_at(at)
 	return _event.field_at(at, -1.0, Vector2.INF) + _event.startle_at(at)
 
 ## The map the event stands on, its buildings outdoors and the building's walls indoors — open
@@ -112,6 +121,15 @@ func _projection_velocity() -> Vector2:
 ## Overrides ExcitementSource._projection_reach.
 func _projection_reach() -> float:
 	return _row.field_reach()
+
+## So that a row she and it never come within its silent distance of each other is not sampled,
+## which is most of a day's rows: they are inside the reach the pair could close and have every
+## sample zero.
+##
+## Overrides ExcitementSource._projection_silent_squared.
+func _projection_silent_squared() -> float:
+	var reach := _silent_from_where_it_stands()
+	return reach * reach
 
 ## **The row's live rate** (`EventInstance.caret_intensity_over_horizon()`): its telegraph's damping
 ## undone, its pulse at the horizon's mean. And the field's datum, so that each sample is the kernel

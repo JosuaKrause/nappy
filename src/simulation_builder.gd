@@ -51,6 +51,10 @@ var _blackout_forced := false
 ## the city's simulation, so `main` hands this narrow reader of it (`use_the_mark()`) for the thought
 ## bubble that hints at the mark; none until then.
 var _the_mark := func() -> Vector2: return Vector2.INF
+## Whether the baby she carries is asleep: takes nothing. She stands outside every world's simulation, so
+## `main` hands this narrow reader of her (`use_the_babys_sleep()`) for the thought about the walk home;
+## awake until then.
+var _the_baby_sleeps := func() -> bool: return false
 
 ## A builder of the run's catalogue `rows` (`EventCatalogue`), what every world's events and
 ## crowd read their rows from: the composition root's own, built once at boot
@@ -69,6 +73,11 @@ func equip(trace: RunTrace, atlas: AtlasLibrary, timing: FrameTiming) -> void:
 ## `Vector2.INF` for none), for the thought bubble that hints at the mark in every city it stands.
 func use_the_mark(where: Callable) -> void:
 	_the_mark = where
+
+## Hands the builder whether the baby is asleep (`sleeps`: takes nothing, answers a `bool`), for the
+## thought bubble about the walk home in every city it stands.
+func use_the_babys_sleep(sleeps: Callable) -> void:
+	_the_baby_sleeps = sleeps
 
 ## Hands the builder the bus the events, the crowd, the poster walls and the blackout report on.
 func use_bus(bus: _BUS) -> void:
@@ -209,8 +218,8 @@ func in_the_building(world: WorldContext, map: WorldMap, navigator: Navigator,
 	return simulation
 
 ## **The thought-bubble watchers of a city, in the order they win in**: turn back; back to day 1's
-## tutorial route; use the zebra crossing; a thing to avoid; cross the street;
-## the way to the park; the chalk mark; walk through the hut
+## tutorial route; use the zebra crossing; a thing to avoid; cross the street; the walk home once the
+## baby sleeps; the way to the park; the chalk mark; walk through the hut
 ## (the plan's order of what is shown at once). The thing to avoid and cross the street share one answer to her way
 ## (`SeenThings`). Turn back goes first because at a day-1 mouth
 ## she is against the seal and off the route's ground within the same second, and a higher bubble
@@ -219,7 +228,9 @@ func in_the_building(world: WorldContext, map: WorldMap, navigator: Navigator,
 ## crosswalk (inbox #1951 in mossy-hare), it is the one the player asked to show every time (gentle-owl #1253) and
 ## the others are about a street it tells her to leave; the zebra after it because it is the one
 ## about a car, and it stays down off day 1's route before the park. Turn here follows, before the two about
-## things in the street: at the bend the barriers ahead are its reason, and turning is the answer to them. The two about the route are handed today's tutorial route at each walk's start
+## things in the street: at the bend the barriers ahead are its reason, and turning is the answer to them. The walk
+## home is below every thought that corrects what she does now or is about a thing on the street, and above the
+## rest; it waits its turn, since it is asked for as long as the baby sleeps and she has not seen it. The two about the route are handed today's tutorial route at each walk's start
 ## (`HintWatch.begin_walk()`) and apply only on a walk that has one; the way to the park is also
 ## handed the view, to know when the park comes into sight.
 func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
@@ -232,6 +243,7 @@ func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
 			TurnHereWatcher.new(map, events),
 			seen,
 			CrossStreetWatcher.new(map, events, crossings, things),
+			HeadHomeWatcher.new(map, _the_baby_sleeps),
 			WayToParkWatcher.new(map, events.visible_view()),
 			ChalkMarkWatcher.new(events.visible_view(), _the_mark),
 			WalkThroughHutWatcher.new(events, things)]

@@ -1,0 +1,33 @@
+== today's template with the module
+ticks [[333, 342, 355], [333, 342, 355], [270, 269, 252], [270, 269, 252]] pair us ['0.55', '0.53', '0.60', '0.56']
+of.1way                classes      85 (89 88 91 72) each   16.2 | native      58 (59 55 67 51) each   11.6 | flat      83 (99 79 86 68) each   16.3
+of.2question           classes     840 (758 880 877 845) each  159.7 | native      43 (45 37 47 42) each    8.6 | flat     264 (288 231 289 250) each   51.7
+her.asked_worked_out   classes    1146 (1071 1185 1204 1124) each  217.9 | native     295 (299 267 336 278) each   58.8 | flat     553 (623 488 598 501) each  108.1
+her.asked_not_near     classes      93 (106 84 98 83) each    8.6 | native      96 (107 92 104 82) each    8.8 | flat      97 (90 91 115 94) each    9.1
+her.wish               classes      92 (99 85 97 86) each   91.9 | native      88 (96 81 93 82) each   88.1 | flat      82 (92 79 85 73) each   82.2
+crowd.cars_of_her      classes    1507 (1467 1519 1586 1455) each 1509.2 | native     649 (686 596 717 595) each  649.9 | flat     904 (986 814 991 825) each  904.1
+crowd.world_all        classes    3664 (3796 3495 3887 3477) each 3669.5 | native    2816 (3075 2602 2977 2610) each 2821.0 | flat    3053 (3331 2848 3216 2817) each 3052.9
+P.crowd                classes   12384 (13843 11939 12429 11326) each 12403.8 | native   11703 (13548 10973 11805 10486) each 11724.2 | flat   11870 (13272 11247 12225 10737) each 11870.3
+asked a tick [['5.1', '4.6', '5.3'], ['5.5', '4.9', '4.6'], ['5.3', '5.4', '5.4'], ['5.1', '5.1', '5.1']]
+== the same with the kept method lookup
+ticks [[333, 342, 355], [333, 342, 355], [270, 269, 252], [270, 269, 252]] pair us ['0.67', '0.54', '0.59', '0.51']
+of.1way                classes      80 (86 78 72 83) each   15.6 | native      53 (61 50 50 51) each   10.3 | flat      75 (91 70 68 72) each   15.0
+of.2question           classes     728 (716 737 659 798) each  142.1 | native      41 (46 38 41 40) each    8.0 | flat     237 (282 230 189 247) each   47.1
+her.asked_worked_out   classes    1003 (1021 1000 915 1077) each  196.0 | native     268 (305 246 258 262) each   52.2 | flat     492 (579 468 420 500) each   97.9
+her.asked_not_near     classes      87 (106 76 90 75) each    8.1 | native      81 (98 75 87 66) each    7.7 | flat      89 (109 72 99 75) each    8.3
+her.wish               classes      84 (91 75 90 82) each   84.5 | native      81 (88 72 86 77) each   80.8 | flat      76 (86 70 77 70) each   75.8
+crowd.cars_of_her      classes    1335 (1398 1292 1264 1385) each 1337.2 | native     583 (664 531 593 545) each  584.1 | flat     814 (950 747 765 793) each  813.8
+crowd.world_all        classes    3230 (3474 3038 3255 3153) each 3235.0 | native    2471 (2765 2273 2531 2315) each 2475.5 | flat    2697 (3063 2464 2698 2561) each 2696.6
+P.crowd                classes   10831 (12287 10866 10308 9863) each 10848.6 | native   10078 (11399 9958 9896 9061) each 10096.2 | flat   10357 (11609 10208 10167 9443) each 10356.9
+asked a tick [['5.2', '5.3', '5.0'], ['5.4', '5.1', '4.9'], ['4.5', '4.8', '4.6'], ['5.3', '5.3', '5.6']]
+== an earlier four runs on today's template with a build beside them, load 15 to 22
+ticks [[333, 342, 355], [270, 269, 252], [333, 342, 355], [270, 269, 252]] pair us ['0.58', '0.59', '1.17', '1.37']
+of.1way                classes     119 (122 131 119 103) each   23.4 | native      84 (82 91 88 74) each   16.4 | flat     119 (114 103 148 112) each   23.3
+of.2question           classes    1071 (1151 1222 993 916) each  210.9 | native      62 (57 76 60 55) each   12.1 | flat     341 (333 332 390 310) each   66.7
+her.asked_worked_out   classes    1483 (1539 1671 1411 1311) each  292.1 | native     429 (396 491 425 404) each   83.9 | flat     739 (707 688 859 701) each  144.2
+her.asked_not_near     classes     129 (132 114 126 146) each   11.3 | native     129 (123 127 130 135) each   11.3 | flat     144 (126 162 148 140) each   13.0
+her.wish               classes     121 (116 127 123 119) each  121.3 | native     118 (113 128 111 119) each  117.9 | flat     112 (106 114 113 114) each  111.5
+crowd.cars_of_her      classes    1977 (2006 2146 1931 1826) each 1980.3 | native     918 (853 990 910 918) each  919.5 | flat    1234 (1153 1202 1376 1206) each 1234.2
+crowd.world_all        classes    4784 (4673 4916 4855 4690) each 4790.8 | native    3847 (3713 4053 3879 3742) each 3854.0 | flat    4201 (4064 4217 4428 4094) each 4200.7
+P.crowd                classes   16400 (16665 16018 16731 16184) each 16424.7 | native   15972 (16432 16136 15986 15335) each 16001.7 | flat   16592 (16282 16278 17452 16358) each 16592.5
+asked a tick [['4.9', '4.9', '5.0'], ['5.3', '5.6', '4.9'], ['4.9', '5.1', '5.3'], ['5.2', '4.9', '5.3']]

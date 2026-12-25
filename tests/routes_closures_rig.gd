@@ -217,38 +217,40 @@ func case_a_crane_names_a_kind_without_reading_the_planners_stream(t: TestRunner
 			"the sweep named cranes (%d) and kept cordons and collapses offered a crane (%d)"
 			% [cranes, kept])
 
-## **A crane stands only where one can, and its tower stands over nothing she can walk on.** Every
-## crane the planner stands over the sweep is on a street that takes one (`RoadClosure.
-## takes_a_crane()`), which is an east-west street, and every tile under the tower's drawn rectangle
-## (`ClosureMarker.tower_rect()` about the street's middle) is ground of the closed street itself or
-## ground nobody can stand on; the tower's top stays inside the block north of the street. Asked of
-## the real plans rather than of a rule written again here, so a street the rule let through that a
-## tower would draw over a walkable tile fails.
-func case_a_crane_stands_only_where_its_tower_fits(t: TestRunner) -> void:
+## **A crane stands only where there is room for it, and its arm stands over nothing she can walk on.** Of every crane the planner
+## stands over the sweep: its street runs east to west between houses with no way in or out of it but its two ends, all of its
+## tiles are closed ground, no tree and no fixture stands in the crane, and every tile under its whole picture and under the
+## tank's is the closed street's own or ground nobody can stand on. The arm ends inside the block north of the street. Asked of
+## the real plans rather than of a rule written again here.
+func case_a_crane_stands_only_where_it_fits(t: TestRunner) -> void:
 	var cranes := 0
+	var pictures := AtlasTable.baked()
 	for map in _maps:
 		for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
-			for closure in _plan(map, day):
+			var closures := _plan(map, day)
+			for closure in closures:
 				if closure.kind() != RoadClosure.Kind.CRANE:
 					continue
 				cranes += 1
 				var label := "seed %d day %d crane %s" % [map.city_seed(), day, closure.street_words()]
-				var street := map.street_network().by_key(closure.street_key())
-				t.check(street.horizontal and RoadClosure.takes_a_crane(map, street),
-						"%s stands on an east-west street with building lots behind it" % label)
-				var drawn := ClosureMarker.tower_rect(closure.kind())
-				drawn.position += closure.cause_centre(map)
-				var block_top := map.grid().rows().start_of(street.tile_rect().position.y - Lattices.across().block())
-				t.check(drawn.position.y >= block_top,
-						"%s's tower tops out inside the block north of its street (%.0f, the block %.0f)"
-						% [label, drawn.position.y, block_top])
-				var under := Rect2i(map.world_to_tile(drawn.position), Vector2i.ONE)
-				under = under.expand(map.world_to_tile(drawn.end - Vector2.ONE * 0.001) + Vector2i.ONE)
-				for tile in map.rect_tiles(under):
-					if closure.covers_tile(tile) or not map.is_walkable(tile):
-						continue
-					t.check(false, "%s's tower stands over walkable %s outside its street"
-							% [label, tile])
+				var middle := closure.cause_centre(map)
+				var crane := StreetFilling.crane()
+				t.check(not closure.barrier_runs_across() and not closure.is_a_precinct(map),
+						"%s stands on an east-west street with a road" % label)
+				t.check(not map.fixtures().stand_on(crane.ground_at(middle), map.grid()), "%s stands in no tree and no fixture" % label)
+				map.close_streets(closures)
+				t.check(closure.tiles(map).all(func(tile: Vector2i) -> bool: return map.is_closed(tile)),
+						"%s: nobody can come to stand between its barriers" % label)
+				var block := map.street_network().by_key(closure.street_key()).tile_rect().position.y - Lattices.across().block()
+				for drawn: Rect2 in [Rect2(middle - crane.middle(), pictures.native_size(crane.picture())),
+						Rect2(middle - CraneLoad.tank().middle(), pictures.native_size(CraneLoad.tank().picture(0)))]:
+					t.check(drawn.position.y >= map.grid().rows().start_of(block),
+							"%s ends inside the block north of its street" % label)
+					var under := Rect2i(map.world_to_tile(drawn.position), Vector2i.ONE)
+					under = under.expand(map.world_to_tile(drawn.end - Vector2.ONE * 0.001) + Vector2i.ONE)
+					for tile in map.rect_tiles(under):
+						if map.is_walkable(tile) and not closure.covers_tile(tile):
+							t.check(false, "%s stands over walkable %s outside its street" % [label, tile])
 	t.check(cranes > 0, "the sweep stood cranes to look at (%d)" % cranes)
 
 ## Both mouths always come out, and nothing a closure marks closed ever stops being walkable —
