@@ -1,6 +1,6 @@
 # Where each new thing of the streets and the parks stands (spotted-moose): the one plan
 
-A plan, not a build. It answers the entry spotted-moose (`docs/todo/2026-12-19-spotted-moose/`). The player's words it rests on: the new things are liked and have to be placed with care, mailboxes and hydrants among them (inbox #2445); which extras stay (inbox #2451); the bins fill as the city falls apart (inbox #2454); trees have no hitbox and stay rare because they hide events (PLAYTEST-58); "I want to see everything we planned in game" (inbox #2451). Code is read on origin/main at the revision the evidence README names (`docs/evidence/spotted-moose-plans-2026-12-20/README.md`). A name marked *new* is this plan's proposal. A number called a start value is not a reading of main: the step that can read it writes the reading down, and the gate is set from that.
+A plan, not a build. It answers the entry spotted-moose (`docs/todo/2026-12-19-spotted-moose/`). The player's words it rests on: the new things are liked and have to be placed with care, mailboxes and hydrants among them (inbox #2445); which extras stay (inbox #2451); the bins fill as the city falls apart (inbox #2454); trees stay rare because they hide events (PLAYTEST-58); the parks' new trees get a small body at the foot and the street trees' is open until measured (inbox #2846 in gentle-sparrow, which replaces playtest 58's word that trees have no hitbox for the new trees; the entry striped-kestrel); "I want to see everything we planned in game" (inbox #2451). Code is read on origin/main at the revision the evidence README names (`docs/evidence/spotted-moose-plans-2026-12-20/README.md`). A name marked *new* is this plan's proposal. A number called a start value is not a reading of main: the step that can read it writes the reading down, and the gate is set from that.
 
 **Words.**
 - A **fixture** is one fixed thing of this plan: a tree, a pole, a box, a bench.
@@ -29,7 +29,7 @@ Not measured: the walk on streets running across and past a body two tiles long,
 ### 1.1 The rules every fixture keeps
 
 1. **One strip at the curb.** A street fixture stands with its near face 6 px behind the road's edge. The bin's foot has its middle 14 px behind it, so that its trash lies on the sidewalk. Every place across a street is asked of `StreetSection` in px; every place along is px from the side's end. Nothing is written as a count of tiles of 32.
-2. **A body where it looks like one.** What is wider than a post and stands at her height has a body: she must never be drawn in front of or behind a thing while her feet are inside it. A post, a lamp, a light and a trunk have none, as today's tree and traffic light have none. A body is the foot as drawn, rounded so that she slides off it, and nothing more.
+2. **A body where it looks like one.** What is wider than a post and stands at her height has a body: she must never be drawn in front of or behind a thing while her feet are inside it. A post, a lamp and a light have none, as today's traffic light has none. A tree's trunk: the parks' trees get a small body at the foot, and whether a street tree gets one is open until measured (inbox #2846 in gentle-sparrow; the entry striped-kestrel). A body is the foot as drawn, rounded so that she slides off it, and nothing more.
 3. **She keeps 42 px and more.** The deepest reach is 22 px. That leaves 42 of today's 64, 58 of 80, and 53 of 72 beside a bin.
 4. **One body to a cross-section.** No body of the day shares a cross-section with a fixture's body. A body of the day that leaves the curb lane open keeps two clear tiles along from it. So a fixture never adds to what the day shuts, and no route rule learns about fixtures.
 5. **Nothing stands on a foot.** The ground of anything the day stands or parks keeps 8 px from every foot, with a body or without.
@@ -46,7 +46,7 @@ Feet are from the pictures' `renders/parts.json` (the box named `under`); a foot
 
 | Thing | Body | Foot | Reach up / across | Hides | How many a city | Where |
 |---|---|---|---|---|---|---|
-| Street tree (today's; from step 18 linden, acacia, birch) | none | pit 32 by 27, trunk 15 by 9 | on the curb lane's line | its crown (1.4) | about 27, as today | today's six runs; two periods apart |
+| Street tree (today's; from step 18 linden, acacia, birch) | open until measured (striped-kestrel) | pit 32 by 27, trunk 15 by 9 | on the curb lane's line | its crown (1.4) | about 27, as today | today's six runs; two periods apart |
 | Street lamp | none | 12 by 8 | 18 / 14 | nothing is refused for it | about 125 at corners, 70 on sides, 22 on the main road | below |
 | Traffic light (72 px high) | none | 10 by 6 | as today | nothing | 4 to each of the main road's 12 crossings, as today | `TrafficSignals.heads()` |
 | Light for people on foot (54 px high, so it comes after the taller traffic light) | none | 10 by 6 | 16 / 12 | nothing | 4 to each crossing of the main road | at both ends of each of the two walks over the main road, beside the walk, facing the walker |
@@ -90,7 +90,7 @@ A hedged park's lawn is 8 by 8 tiles inside its hedge, with paths 40 px wide fro
 | Seesaw | body along its beam | about 70 by 6 | the playground's ground | once at most |
 | Swing | none, as today's frame | 80 by 26 | where today's stands: day 12's task ends under it | always |
 | Sandbox | none | 54 by 31 | the playground's ground | once at most |
-| Park tree: oak, maple, birch; woods: beech, fir, bush | none | trunk | off paths, playground, monument and a way in's cells; no crown over a bench, a path south of it or a way in; the fir at the edges | what the spacing lets in; today's count is the cap |
+| Park tree: oak, maple, birch; woods: beech, fir, bush | a small one at the foot, the woods' with their models (striped-kestrel) | trunk | off paths, playground, monument and a way in's cells; no crown over a bench, a path south of it or a way in; the fir at the edges | what the spacing lets in; today's count is the cap |
 
 - **A park's bodies keep 40 px** from each other, from the hedge and from the swing, so no park has a pocket. A bench never narrows a path.
 - **The order in a park**: monument, swing, the playground's other pieces, gateposts, benches, beds, lamps, bins, trees. The park's people come after all of it and sit on these benches.
@@ -183,7 +183,7 @@ The check is in px, on the suite's seeds with a day planned: past every body, wi
 
 ### 3.2 The crowd
 
-**A walker of the curb lane changes lane at a body and steps back after it.** The curb lane's walkers go 8 px from the road today, 12 and 10 after the flip, through the strip. Poles and trunks they pass as today. For bodies the map's blocked record gets a layer of its own (*new*, `Mover.FIXTURES`, laid once by the map as the posts are, `BlockedLayer.lay_posts()`). Only the crowd's walkers name it (`WalkerStrategy`, `ClearGround`, and the mover a walker pushed by her moves as, in `Crowd`). They then do what they do at a café's tables (`_step_around_a_body()`, which today is skipped on a map with no bodies of the day and is not skipped where a fixture's tile lies), and `LaneMover._keep_out_of_a_body()` keeps one who steps aside for her out of the tile.
+**A walker of the curb lane changes lane at a body and steps back after it.** The curb lane's walkers go 8 px from the road today, 12 and 10 after the flip, through the strip. Poles they pass as today; who goes round a tree's foot is the entry striped-kestrel's to settle. For bodies the map's blocked record gets a layer of its own (*new*, `Mover.FIXTURES`, laid once by the map as the posts are, `BlockedLayer.lay_posts()`). Only the crowd's walkers name it (`WalkerStrategy`, `ClearGround`, and the mover a walker pushed by her moves as, in `Crowd`). They then do what they do at a café's tables (`_step_around_a_body()`, which today is skipped on a map with no bodies of the day and is not skipped where a fixture's tile lies), and `LaneMover._keep_out_of_a_body()` keeps one who steps aside for her out of the tile.
 
 - **Which tiles.** Every curb tile a body's foot touches by 4 px or more along the side. `GroundShape.tiles_under()` is not enough: it takes the tile under the body's middle, and any other only where the body covers that tile's middle. A hydrant's foot, 50 px over two tiles and ending 16 px from the road, misses the second, and walkers would step back into the far post.
 - **Not a bend inside the lane.** The run: 13 to 16 contacts on her careless line against 3.
@@ -274,7 +274,7 @@ One mechanism and one pull request each. A round is built side by side: no two s
 **What the player judges, and how it is shown.** Pictures and clips go into each step's pull request, stills from `tools/shot.sh` with her in them, by day and at dusk.
 
 - **The pictures themselves**: the sheets of `docs/evidence/spotted-moose-the-fixtures-as-pictures-2026-12-19/`, in the game's own pixels, and the pictures in the game as each step lays them.
-- **Whether a lamp, a light and a tree she walks through look wrong**: the lamps' clip, asked of the player in `docs/review/2026-12-19-spotted-moose-lilac-elk.md`.
+- **Whether a lamp, a light and a street tree she walks through look wrong** (the street trees until the entry striped-kestrel has measured them): the lamps' clip, asked of the player in `docs/review/2026-12-19-spotted-moose-lilac-elk.md`.
 - **How many**: four blocks from above with the numbers of 1.2, with half and with twice, before step 11 is merged.
 - **Whether the walkers' step to the other lane looks natural**, on a street running up and one running across, and whether a hydrant she slides off in a chase feels fair: step 11's clip.
 - **Whether the bins tell the decline**: one bin on days 3, 8 and 14.
@@ -285,7 +285,7 @@ One mechanism and one pull request each. A round is built side by side: no two s
 - **The fixture gives way to the day**: about twenty spots would vanish a city each day, some in her view.
 - **A bend inside the lane for walkers**: four times the contacts on her careless line.
 - **A tile record read by every figure**: by arithmetic it cuts two curb-lane walks in three (a dog walker's 30 tiles pass two sides, and two sides in five have a spot), it stops a chaser at a mailbox, and it hides her behind one.
-- **Bodies for poles and trunks**: against the player's word on trees, and each costs the walkers a lane.
+- **Bodies for poles**: each costs the walkers a lane. A trunk's small body is not set aside: the player asks for one (inbox #2846 in gentle-sparrow), the parks' trees get it and the street trees' is open until measured, what it costs the walkers with it (the entry striped-kestrel).
 - **No body for a bin, a bench or a slide**: she is drawn in a thing as wide as the stroller.
 - **Three bodies for a hydrant and its posts**: pockets of 13 px.
 - **A body larger than what is drawn** (an empty bicycle stand as wide as a bicycle): she is stopped by air.
@@ -309,7 +309,7 @@ One mechanism and one pull request each. A round is built side by side: no two s
 Nothing waits for an answer. How many, and how each thing looks to walk past, is judged on the pictures of section 5 and in the game.
 
 **Told:**
-- hydrants, mailboxes, newspaper boxes, bicycle stands, bins, benches, flower beds, the slide and the seesaw stop her; lamps, lights, trees, the swing and the sandbox do not;
+- hydrants, mailboxes, newspaper boxes, bicycle stands, bins, benches, flower beds, the slide and the seesaw stop her; lamps, lights, the swing and the sandbox do not; of the trees, the parks' get a small body at the foot and the street trees' is open until measured (inbox #2846 in gentle-sparrow; the entry striped-kestrel);
 - the walkers of the crowd step to the other lane at such a thing and back;
 - her own street and the main road have no boxes and no bins, and her street no lamp but at its crossings;
 - the sidewalks the lessons of days 1 and 2 stand on have no boxes and no bins either;
