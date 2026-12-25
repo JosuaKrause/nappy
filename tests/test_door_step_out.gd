@@ -48,8 +48,9 @@ func _test_she_walks_down_at_her_own_pace_then_turns_and_is_given_back(t: TestRu
 	for _tick in _ticks(0.5):
 		await t.get_tree().physics_frame
 	t.check(player.releases() == 1 and not player.is_led(), "she is given back once, a moment after the sidewalk")
-	t.check(player.global_position.y >= down_to and player.global_position.y < down_to + 4.0,
-			"standing on the sidewalk (%s, from %.1f)" % [player.global_position, down_to])
+	var a_step := Tuning.WALK_SPEED / float(Engine.physics_ticks_per_second)
+	t.check(player.global_position.y >= down_to and player.global_position.y < down_to + a_step + 0.1,
+			"standing on the sidewalk, no more than a tick's step past where it begins (%s, from %.1f)" % [player.global_position, down_to])
 	t.check(player.facing_direction() == Vector2.LEFT,
 			"turned to the way the route goes (%s)" % player.facing_direction())
 	var after := player.global_position

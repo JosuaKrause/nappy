@@ -140,7 +140,7 @@ and the cars wait for as long as she stands (inbox #2601 in misty-hare).
 **A car goes by somebody who stands at the curb's very edge, and touches her nowhere.** On its lane's line it would: its side
 is under 9 px from the curb. So it keeps over toward the middle inside its own lane (`LaneBerth.beside()`, `CarStrategy._keep_over_for()`),
 by what leaves her clear however she turns her stroller and no more than the lane has, steering there and back only while it
-drives; a turn ends as far over. Where its way then leaves her clear and she does not step out, it goes past at its crawl
+drives, so it begins before she is beside it (0.6 s, from where she then is) and not once it has slowed to a stand for her; a turn ends as far over. Where its way then leaves her clear and she does not step out, it goes past at its crawl
 (`CarStrategy.CRAWLS_AT`), slow enough to stand if she does (`WayPastHer.of()`). It keeps over for her anywhere along the curb,
 and for no walker of the crowd. That it passes her there at all, and keeps over away from crosswalks too, is the orchestrator's
 pick, open to the player's overturn (the record golden-pelican-tiny-llama). **An event's car at its real size does the same**
@@ -157,7 +157,9 @@ holds before the junction, how far it may go and whether it may set off. **A cas
 never by a branch**: a rule that first decides which crosswalk counts (by the street, by the main road, by before or past the
 junction, by turning or not) has a case beside every case it names (the record plush-lark). **What the question has to count**: every angle she can step off at; all of
 her ground, the stroller turned to the road included (`HerGround`), and not her middle; the car's body until its tail is past
-her; and the ground beside the paint, since she cuts corners.
+her; the ground beside the paint, since she cuts corners, from as she comes to it along the road and not once she is there; and that she runs faster than any car drives, so somebody behind
+a car is not away from it for its driving on: it comes down before she is level with it, not once she is
+(`WayPastHer._before_she_is_in_front()`).
 
 **One car standing in a box for her locks the streets for blocks round it**, so a car whose way goes over ground she wants to
 cross waits before the box. **The crowd asks every car that drives every tick** (`Crowd._tell_the_cars_of_her()`) **and the

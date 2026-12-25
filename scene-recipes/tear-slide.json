@@ -18,9 +18,9 @@
   },
   "playback": {
     "walk": "3.2@46@",
-    "duration": 3.2,
-    "capture_at": 0.37,
+    "duration": 4.03,
+    "capture_at": 0.47,
     "camera": {"zoom":1.5},
-    "observations": [{"tick":4,"subject":"player","condition":"moving"}]
+    "observations": [{"tick":5,"subject":"player","condition":"moving"}]
   }
 }

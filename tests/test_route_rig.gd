@@ -1665,49 +1665,49 @@ func _test_the_hazards_are_the_ground_a_lethal_event_shuts(t: TestRunner,
 ## did: a body pushed her on CI's runner at the turn and not on an arm64 machine, and the walks parted by
 ## 11 px). **A walk that reaches its goal inside the window is no golden either**: it ends in a 12 px
 ## back-and-forth whose phase differs between machines, as day 8's does on run seeds 1, 2, 3, 5 and 9,
-## so day 10's never idles, and act 4's, day 12's on run seed 17, ends a sample short of the calm
+## so day 10's never idles, act 2's ends on its way to the day's task, and act 4's, day 12's on run seed 17, ends a sample short of the calm
 ## ground it comes to, where the rig paces to settle the baby (`RouteRig._pace()`).
 ## The golden starts where `_real_frames()` starts a run: with the first frame's catch-up let go by.
 const WALK_TARGETS: Array[String] = ["mark", "task", "calm", "home"]
-## 400 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
+## 300 ticks hold the walk's turns, its waits and its first re-plans; the suite's time (each tick
 ## is a real frame, three walks) is what keeps it from being longer.
-const WALK_TICKS := 400
+const WALK_TICKS := 300
 const WALK_SAMPLE := 10
 const WALK_TOLERANCE := 6.0
 const WALKS: Array[Array] = [
 	[6, 46, [
-		Vector2(3598.4, 3762.0), Vector2(3668.0, 3703.4), Vector2(3668.0, 3580.8), Vector2(3668.0, 3458.1),
-		Vector2(3668.0, 3335.4), Vector2(3668.0, 3212.8), Vector2(3713.7, 3137.6), Vector2(3836.3, 3138.0),
-		Vector2(3959.0, 3138.0), Vector2(4081.6, 3138.0), Vector2(4204.3, 3138.0), Vector2(4327.0, 3138.0),
-		Vector2(4449.6, 3138.0), Vector2(4572.3, 3138.0), Vector2(4695.0, 3138.0), Vector2(4817.6, 3138.0),
-		Vector2(4940.3, 3138.0), Vector2(5063.0, 3138.0), Vector2(5185.6, 3138.0), Vector2(5308.3, 3138.0),
-		Vector2(5431.0, 3138.0), Vector2(5553.6, 3138.0), Vector2(5676.3, 3138.0), Vector2(5700.0, 3043.8),
-		Vector2(5758.2, 2976.7), Vector2(5776.0, 2868.3), Vector2(5776.0, 2745.6), Vector2(5739.0, 2661.0),
-		Vector2(5740.0, 2538.3), Vector2(5740.0, 2415.7), Vector2(5740.0, 2293.0), Vector2(5740.0, 2170.3),
-		Vector2(5740.0, 2047.7), Vector2(5740.0, 1925.0), Vector2(5740.0, 1802.3), Vector2(5740.0, 1679.7),
-		Vector2(5740.0, 1557.0), Vector2(5740.0, 1434.3), Vector2(5740.0, 1311.7), Vector2(5823.1, 1266.0),
+		Vector2(3637.0, 3762.0), Vector2(3668.0, 3629.6), Vector2(3668.0, 3464.0), Vector2(3668.0, 3298.4),
+		Vector2(3660.7, 3132.8), Vector2(3811.4, 3138.0), Vector2(3977.0, 3138.0), Vector2(4142.6, 3138.0),
+		Vector2(4308.2, 3138.0), Vector2(4473.8, 3138.0), Vector2(4639.4, 3138.0), Vector2(4805.0, 3138.0),
+		Vector2(4970.6, 3138.0), Vector2(5136.2, 3138.0), Vector2(5301.8, 3138.0), Vector2(5467.4, 3138.0),
+		Vector2(5633.0, 3138.0), Vector2(5700.0, 3038.6), Vector2(5776.0, 2943.9), Vector2(5776.0, 2778.3),
+		Vector2(5740.6, 2648.7), Vector2(5740.0, 2483.1), Vector2(5740.0, 2317.5), Vector2(5740.0, 2151.9),
+		Vector2(5740.0, 1986.3), Vector2(5740.0, 1820.7), Vector2(5740.0, 1655.1), Vector2(5740.0, 1489.5),
+		Vector2(5740.0, 1323.9), Vector2(5855.1, 1266.0), Vector2(5968.0, 1216.4), Vector2(5919.6, 1302.0),
+		Vector2(5754.0, 1302.0), Vector2(5740.0, 1451.0), Vector2(5740.0, 1616.6), Vector2(5740.0, 1782.2),
+		Vector2(5756.4, 1928.8), Vector2(5887.4, 1967.8),
 	]],
 	[10, 2, [
-		Vector2(3504.0, 3857.1), Vector2(3458.9, 3929.9), Vector2(3336.2, 3930.0), Vector2(3213.5, 3930.0),
-		Vector2(3090.9, 3930.0), Vector2(2968.2, 3930.0), Vector2(2845.5, 3930.0), Vector2(2722.9, 3930.0),
-		Vector2(2600.2, 3930.0), Vector2(2477.5, 3930.0), Vector2(2354.9, 3930.0), Vector2(2232.2, 3930.0),
-		Vector2(2109.5, 3930.0), Vector2(2092.0, 3822.6), Vector2(2092.0, 3798.0), Vector2(2092.0, 3670.1),
-		Vector2(2092.0, 3547.4), Vector2(2092.0, 3424.7), Vector2(2052.0, 3342.1), Vector2(2052.0, 3219.4),
-		Vector2(2052.0, 3096.7), Vector2(2052.0, 2974.1), Vector2(2052.0, 2851.4), Vector2(2052.0, 2728.7),
-		Vector2(1945.5, 2718.0), Vector2(1822.8, 2718.0), Vector2(1700.2, 2718.0), Vector2(1577.5, 2718.0),
-		Vector2(1454.8, 2718.0), Vector2(1332.2, 2718.0), Vector2(1209.5, 2718.0), Vector2(1086.8, 2718.0),
-		Vector2(1008.0, 2764.2), Vector2(1040.4, 2718.1), Vector2(1163.1, 2718.0), Vector2(1236.1, 2763.2),
-		Vector2(1236.0, 2885.9), Vector2(1236.0, 3008.5), Vector2(1236.0, 3131.2), Vector2(1236.0, 3253.9),
+		Vector2(3504.0, 3894.5), Vector2(3371.6, 3930.0), Vector2(3206.0, 3930.0), Vector2(3040.4, 3930.0),
+		Vector2(2874.8, 3930.0), Vector2(2709.2, 3930.0), Vector2(2543.6, 3930.0), Vector2(2378.0, 3930.0),
+		Vector2(2212.4, 3930.0), Vector2(2092.7, 3880.5), Vector2(2092.0, 3797.7), Vector2(2092.0, 3797.7),
+		Vector2(2092.0, 3546.3), Vector2(2092.0, 3380.7), Vector2(2052.0, 3245.0), Vector2(2052.0, 3079.4),
+		Vector2(2052.0, 2913.8), Vector2(2052.0, 2748.2), Vector2(1919.6, 2718.0), Vector2(1754.0, 2718.0),
+		Vector2(1588.4, 2718.0), Vector2(1422.8, 2718.0), Vector2(1257.2, 2718.0), Vector2(1091.6, 2718.0),
+		Vector2(1008.0, 2767.7), Vector2(1107.4, 2718.0), Vector2(1236.1, 2750.9), Vector2(1236.0, 2916.5),
+		Vector2(1236.0, 3082.1), Vector2(1236.0, 3247.7), Vector2(1302.0, 3342.3), Vector2(1467.6, 3342.0),
+		Vector2(1633.2, 3342.0), Vector2(1798.8, 3342.0), Vector2(1844.0, 3457.6), Vector2(1844.0, 3623.2),
+		Vector2(1844.0, 3656.4), Vector2(1873.4, 3799.2), Vector2(1884.0, 3946.0), Vector2(2032.9, 3966.0),
 	]],
 	[12, 17, [
-		Vector2(3445.8, 3798.0), Vector2(3354.1, 3838.1), Vector2(3308.9, 3793.8), Vector2(3308.9, 3793.8),
-		Vector2(3308.0, 3613.0), Vector2(3308.0, 3490.3), Vector2(3308.0, 3367.6), Vector2(3308.0, 3245.0),
-		Vector2(3308.0, 3171.4), Vector2(3308.0, 3171.4), Vector2(3308.0, 2975.1), Vector2(3308.0, 2852.5),
-		Vector2(3308.0, 2729.8), Vector2(3308.0, 2607.1), Vector2(3308.0, 2484.5), Vector2(3308.0, 2361.8),
-		Vector2(3308.0, 2239.1), Vector2(3308.0, 2116.5), Vector2(3308.0, 1993.8), Vector2(3286.4, 1890.9),
-		Vector2(3163.7, 1890.0), Vector2(3100.0, 1831.9), Vector2(3054.6, 1757.7), Vector2(3024.0, 1664.7),
-		Vector2(3024.0, 1542.1), Vector2(2941.6, 1503.7), Vector2(2827.8, 1495.3), Vector2(2775.0, 1434.0),
-		Vector2(2699.5, 1388.3), Vector2(2700.0, 1265.7), Vector2(2581.0, 1266.0),
+		Vector2(3404.8, 3798.0), Vector2(3308.5, 3806.9), Vector2(3308.3, 3790.4), Vector2(3314.0, 3680.7),
+		Vector2(3313.9, 3680.7), Vector2(3313.9, 3680.7), Vector2(3313.9, 3680.7), Vector2(3310.0, 3625.8),
+		Vector2(3308.0, 3460.3), Vector2(3308.0, 3294.7), Vector2(3308.0, 3178.8), Vector2(3308.0, 3178.8),
+		Vector2(3308.0, 2950.4), Vector2(3308.0, 2784.8), Vector2(3308.0, 2619.2), Vector2(3308.0, 2453.6),
+		Vector2(3308.0, 2288.0), Vector2(3308.0, 2122.4), Vector2(3308.0, 1956.8), Vector2(3208.6, 1890.0),
+		Vector2(3100.0, 1824.9), Vector2(3024.1, 1728.2), Vector2(3024.0, 1562.6), Vector2(2908.5, 1503.9),
+		Vector2(2815.2, 1435.9), Vector2(2799.7, 1510.2), Vector2(2750.4, 1434.0), Vector2(2700.0, 1318.1),
+		Vector2(2584.1, 1266.0),
 	]],
 ]
 

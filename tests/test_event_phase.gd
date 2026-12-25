@@ -138,7 +138,7 @@ func _test_a_departure_and_a_finish_are_phases(t: TestRunner) -> void:
 	instance.free()
 
 ## **A telegraph is a promise about the clock, not the phase.** The day-3 lesson dog spends its
-## 4.5s telegraph closing on her; once it is 1.5s in (`Tuning.PURSUIT_MIN_NOTICE`), running for
+## 4.5s telegraph closing on her; once it is 1.25s in (`EventPursuit.HOLDS_ON_FOR`), running for
 ## `Tuning.PURSUIT_SHAKEN_OFF` shakes it off and it trots away while its telegraph is still running.
 ## It goes on answering `is_telegraphing()` until its clock runs out, as everything that reads it —
 ## the alert over her head, `event_activated`, its pictures — has always seen it.
@@ -548,7 +548,7 @@ func _test_the_rows_she_walks_up_to_pass_positively_awake(t: TestRunner) -> void
 
 ## **The loose dog stays above the dog walker**, which is the relation the player asked to be kept.
 ## *(2026-09-20: "unleashed dog still has too little influence -- needs to be more intense"; "but
-## keep things in relation to each other".)* A dog running loose at 132px/s costs more to be passed
+## keep things in relation to each other".)* A dog running loose at 164px/s costs more to be passed
 ## by than a leashed one costs to walk past. Both figures come off `M174Pass`, the same simulation
 ## `docs/COSTS.md` prints, so the two can never disagree about what a pass is.
 ##
