@@ -92,7 +92,7 @@ enum Look {
 	POSTER_CREW_SQUARE, ## The same crew at a free-standing advertising column, which is what a
 	                    ## square has instead of a wall. Its own look, since two rows that draw
 	                    ## the same man are one look.
-	ROADBLOCK,    ## Poured concrete and a hazard stripe. A street being *held*.
+	ROADBLOCK,    ## What the police or the army hold a street with (`BarrierKit`), a sidewalk left free.
 	UNMARKED_VAN, ## No windows, no livery, a door standing open. The one with a hole in it.
 	ROBBER,       ## A man in a hood, drawn from his model (`ModelledFigure.robber()`): he waits, warns her
 	              ## standing or walking at her, sprints, reaches for her and walks off.
@@ -155,9 +155,8 @@ enum Look {
 	                  ## the street, where it is only ever heard (and lit); what it leaves there is
 	                  ## the crater, a row of its own.
 	# ---- the roadblock that shuts its whole street ----
-	CLOSING_ROADBLOCK, ## A lower barrier than `ROADBLOCK`'s, wall to wall, with a coil of razor
-	                   ## wire along its top and square red and cream blocks on its face: a
-	                   ## street shut, nobody past. Badged by one block under the wire.
+	CLOSING_ROADBLOCK, ## The same barriers from wall to wall with their sign, which the other has not
+	                   ## (`BarrierKit.Piece.ROAD`): a street shut, nobody past.
 	# ---- the escape's explosion's crater ----
 	LANE_CRATER, ## The hole an off-screen burst leaves in the road, one lane wide: `IMPACT_CRATER`'s
 	             ## ground drawn a tile across, flat, centred and unshadowed like it, so a car

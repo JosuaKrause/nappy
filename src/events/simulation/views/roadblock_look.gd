@@ -117,7 +117,7 @@ func _laid() -> Array[RoadblockPieces.Laid]:
 	return _pieces
 
 func _picture_of(piece: RoadblockPieces.Laid) -> BarrierKit.Picture:
-	return BarrierKit.piece(_force, piece.piece(), not event.runs_vertically(), piece.has_men_beside_it())
+	return BarrierKit.piece(_force, piece.piece(), not event.runs_vertically())
 
 ## Where the middle of `piece` lies from the row's own.
 func _middle_of(piece: RoadblockPieces.Laid) -> Vector2:
