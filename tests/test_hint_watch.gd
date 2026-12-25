@@ -1550,6 +1550,8 @@ func _test_a_show_that_stays_is_not_counted_where_she_could_not_see_it(t: TestRu
 		guard += 1
 	t.check(not woke_bubble.is_shown_now() and _head_home_left(woke_ledger) == 1,
 			"a thought obsolete before its second is not counted, though it stands past it (%s)" % [woke_lines])
+	woke_ledger.give_back()
+	t.check(_head_home_left(woke_ledger) == 1, "and a lost day does not count it either")
 	_finish(woke_her, woke)
 
 ## **It waits behind a higher thought and still shows**, and one a higher thought replaces inside its first

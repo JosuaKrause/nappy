@@ -7,7 +7,12 @@ extends HintWatcher
 ## **Once in a run, and it waits for its moment**: it asks on every tick the baby sleeps, and its one show is
 ## counted only once she has seen it and then stays counted through a lost day
 ## (`stays_through_a_lost_day()`), since the way home is where a day is often lost. A day tried again says it
-## only if she never saw it.
+## only if she never saw it. The run is what the ledger counts: a last nerve spent before day 4 begins the run
+## again at day 1 with an empty ledger (`RunCalendar._go_back_to_the_checkpoint()`), and it is said again.
+##
+## **It comes although she may already be walking home**, and turning home does not end it: it says what
+## just happened, not a move to make (the filer's reading of inbox #2853 in spotted-squirrel beside inbox #2043
+## in dappled-hawk, open to the player's overturn).
 ##
 ## **A walk that starts with the baby asleep asks nothing** (the escape, asleep from the start at every section
 ## and retry: `DaySpec.starts_with_the_baby_asleep()`), even where she wakes and sleeps again on it: the walk's

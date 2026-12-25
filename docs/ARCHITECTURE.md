@@ -54,7 +54,8 @@ src/
 	attempt_spend_state.gd   one-shots, scars, block arcs; given back by a lost day
 	settled_state.gd      the calm block she settled in each day
 	run_facts.gd          escape section, used alleys, fenced park: riders beside the snapshot
-	hint_ledger.gd        how many times each thought-bubble hint has shown; given back by a lost day
+	hint_ledger.gd        how many times each thought-bubble hint has shown; given back by a lost day,
+	                      but for a show that stays counted (the walk home's)
 	day_director.gd       the one start every walk goes through, a day, an authored scene's day or
 	                      a section of the escape, in its one order, and the one end; handed where
 	                      each walk's world comes from and the run's calendar

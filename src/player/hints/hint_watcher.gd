@@ -111,8 +111,9 @@ func is_over(_frame: HintFrame) -> bool:
 ## `HintWatch` gives it `OBSOLETE_SECONDS` and then lets it fade, never taking it away at once, and
 ## gives its time back if she stops doing it before the fade begins. Asked each tick only of the
 ## watcher whose bubble is up (`HintWatch`), after `asks()`, which does not answer true while this
-## does: a thought is never put up for a move she is making (inbox #2043 in dappled-hawk). A hint
-## that asks no move is never obsolete.
+## does: a thought is never put up for a move she is making (inbox #2043 in dappled-hawk), the walk
+## home excepted, which says what just happened (`HeadHomeWatcher`). A hint that asks no move is never
+## obsolete for her doing it.
 func is_obsolete(_frame: HintFrame) -> bool:
 	return false
 
