@@ -2,7 +2,7 @@ extends RefCounted
 ## Captures the roadblocks and the checkpoints a day of the running game stands on its streets, with nothing laid in: she is put beside
 ## each and the picture is taken. The crowd and the drawn street trees are taken off. Copied to `tests/probes/` for a run, and
 ## no suite; the README beside it has the command. `SHOTS` is the folder the captures go to, `DAY` and `SEED` say which day, `ONLY`
-## one kind (`Row/up`), `EACH` how many of a kind and `FIRST` how many of them to pass over, `DAYLIGHT` the share of the day's light that is left, `DARK=1` puts the
+## one kind (`roadblock-0-across`: the row, its `BodySpec.Span`, the way of its street, `-alley` for a mouth's), `EACH` how many of a kind and `FIRST` how many of them to pass over, `DAYLIGHT` the share of the day's light that is left, `DARK=1` puts the
 ## power out, `FAR=1` puts her on the far side. `CLIP` takes a picture every 50 ms of one of these: `boom`, going up and down by itself; `car`, going
 ## up for a car that has stopped before it, the crowd on the street; `guard`, she walks up to a roadblock whose guard hunts and
 ## stands still; `door`, she walks under the raised boom and a guard comes out of a booth after her. `STAND=1` has the game put
@@ -42,6 +42,8 @@ func run(t: TestRunner) -> void:
 			continue
 		var up := EventPictures.gate_runs_north_south(plan.faces()) if id == "checkpoint_gate" else not stance.lies_vertically()
 		var kind := "%s-%s-%s" % [id, plan.row().body().spans(), "up" if up else "across"]
+		if city.map().alley_at(city.map().world_to_tile(stance.center())).has_area():
+			kind += "-alley"
 		if OS.get_environment("ONLY") not in ["", kind] or int(taken.get(kind, 0)) >= maxi(1, int(OS.get_environment("EACH"))) + int(OS.get_environment("FIRST")):
 			continue
 		taken[kind] = int(taken.get(kind, 0)) + 1
@@ -173,9 +175,9 @@ func _film_a_walk(t: TestRunner, named: String, at: Vector2, up: bool, side: flo
 		if n == 5:
 			from = _her.global_position
 		await _film(t, "%s-%s-%03d" % [named, OS.get_environment("CLIP"), n])
-		if n == 24:
+		if n == 14:  # ten pictures, half a second at full pace, before she stops
 			print("PACE %s: she walks %.1f px in a second of the clip, and %.1f in one of the game" % [named,
-					_her.global_position.distance_to(from), Tuning.WALK_SPEED])
+					_her.global_position.distance_to(from) * 2.0, Tuning.WALK_SPEED])
 		if not stands and (_her.global_position - at).dot(out) < (130.0 if gate == null else -80.0):
 			stands = true
 			Input.action_release(there)

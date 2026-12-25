@@ -70,26 +70,48 @@ In pixels, from the ground point, across the street by along it.
 | Hut, street across | a disc of 64 on a sidewalk of 72 | 68 by 66 |
 | Boom, lowered | 128 by 24, 96 by 24 | 151 by 14, 109 by 44 with its two signs; the arm itself is 3 thick |
 
-The roadblock's signs stand behind the row on a street running up, 17 pixels at most, and up to 43 pixels from its middle on one running across.
+The roadblock's signs stand behind the row on a street running up, 17 pixels at most, and up to 42 pixels from its middle on one running across.
 
 `pictures/` has 57 pictures and 35 shadows. A booth with its door open and a thing with its lamps out have the shadow of the plain one.
 `things.json` says for each its size, its ground point on the picture and on the shadow, the ground it covers and its height. In the game they are
-a page of 940 by 1090, 4.1 MB in memory, held for the whole run; with the policeman's jog the pages grow by 4.8 MB together.
+a page of 937 by 1090, 4.1 MB in memory, held for the whole run; with the policeman's jog the pages grow by 4.8 MB together.
 
 ## The pictures
 
 All from the running game, days 8, 9, 13 and 14 of seed 4242, as large as on the screen: the roadblocks and the men who leave them at
-1c713644f3e2aedb7e1887560bfaecf5fed0feeb, the checkpoint and its cars at 8509f08b1fec92162a643cdb1843c6c4e0605e8b (both refs/pull/2773/head). The clips run at the
-game's own pace: a picture is three frames of a game held to 60 a second and is shown for 50 ms, and she walks 92 pixels in a second of
+188058f2495a144669e232699ceb12b9c7ace78c, with her pace of #2615 in it, but for the first three of the two kinds (1c713644f3e2aedb7e1887560bfaecf5fed0feeb), whose look has not changed; the checkpoint's stills and its cars at 8509f08b1fec92162a643cdb1843c6c4e0605e8b (all refs/pull/2773/head). The clips run at the
+game's own pace: a picture is three frames of a game held to 60 a second and is shown for 50 ms, and she walks 124.2 pixels in a second of
 the clip, as she does in the game (the line `PACE` of `in_the_game.gd`).
 
 | Picture | What it shows |
 |---|---|
 | `in-the-game-two-kinds-*` | The roadblock that shuts its street beside the one that leaves a sidewalk free, for the police and the army, on a street running up and across |
+| `in-the-game-men-at-*` | The men at a wall between two districts, the army's and the police's, and at an alley's mouth: nothing of the row lies over them |
 | `in-the-game-checkpoint-street-across.webp`, `-checkpoint-dusk-and-blackout.webp` | The booths and the boom; the lamps lit, and out with the power |
 | `in-the-game-boom-and-car-*` | A car stops, the arm goes up, the car goes through, the arm comes down |
 | `in-the-game-guard-leaves-street-up.webp`, `-guard-leaves-street-across.webp`, `-policeman-leaves-street-across.webp` | A hand raised in warning, and the man after her; the row stays |
 | `in-the-game-guard-comes-out-of-the-booth.webp` | She has walked under the raised boom: the hand, the open door, the guard |
+
+## What is drawn over the men
+
+`tests/test_roadblock_men.gd` stands each form the game has and counts the opaque pixels of a man that lie under something of the row, the booth or the
+boom sorted in front of him. Before: the row cut a tile apart, and the army's sign 8 px higher.
+
+| Force, street | Form | Before | Now |
+|---|---|---|---|
+| Police, both kinds of street | shut, open to either side, a wall between two districts, an alley's mouth | 0 | 0 |
+| Either, both kinds of street | a checkpoint, its boom down and up | 0 | 0 |
+| Army, street across | shut | 11, the right man | 0 |
+| Army, street across | open, the upper sidewalk shut | 0 | 0 |
+| Army, street across | open, the lower sidewalk shut | 10 left, 18 right | 1 left, 0 right |
+| Army, street across | a wall, the men on the upper sidewalk | 46 each, their boots under the sign | 0 |
+| Army, street across | a wall, the men on the lower sidewalk | 0 | 0 |
+| Army, street across | an alley's mouth | 91 left, 99 right | 0 |
+| Army, street up | the men before the row, in every form | 0 | 0 |
+| Army, street up | the men behind it: shut; open; a wall; an alley's mouth | 13; 34 and 35; 40 each; 38 | the same |
+
+What is left stands nearer to the viewer than he does: the loop of wire that begins on the lower sidewalk below him, at the tip of a boot, and
+behind a row that lies across the screen the wire on the ground, at his boots and nothing above them.
 
 ## Make it again
 

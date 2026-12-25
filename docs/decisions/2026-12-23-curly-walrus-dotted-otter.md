@@ -27,7 +27,18 @@ The drawings they replace are in `docs/evidence/archive/rejected-graphics/the-ro
 **She gets away from him as before, walk for walk, measured beside main.** Both kinds of roadblock, both kinds of street, both sides,
 coming straight at him or 30 to 110 px beside the middle, walking or running in, turning round at every sixtieth of a second into his
 warning and walking or running away: the last turn that still gets her away is the same tick in all 288 cases. Straight before
-him on a street running across, that is 1.66 s into the warning for who walked up to him and 1.34 s for who ran. How far off he sees her (224 px) and how long he warns (1.78 s) are the same.
+him on a street running across, that is 1.53 s into the warning for who walked up to him and 1.47 s for who ran, at her pace of #2615 (coral-rabbit). How far off he sees her (224 px) and how long he warns (1.78 s) are the same.
+
+**Nothing of a row is drawn over a man who stands in front of it**, counted in every form of it (`tests/test_roadblock_men.gd`; the table is in the
+evidence's README). Three places had been found by eye, one after the other: the army's sign over the boots of the men on the upper
+sidewalk at a wall between two districts, and a strand of its wire over the men beside two of its rows. The count found the alley's
+mouth as well, with the most of all. So a row that lies down the screen is cut at its men's feet too, and what is behind
+them is drawn behind them; the army's sign stands 8 px lower on the street. Rejected: the wire ended a loop earlier, which clears
+only the places that are known; and a road's piece of its own for the wall, since one sign fits both.
+
+**He leaves at main's new speed**: 175.5 px a second, the policeman with as many steps a second as the guard (`ModelledFigure.JOG_CYCLE`). As with
+everybody who chases her, a foot slides forward by a quarter of the way while it is down, which coral-rabbit chose for the
+quickness of the steps.
 
 **The rest beside main**: 30 cities by 14 days place and shut the same, plan for plan; the route rig on day 12 of seeds 3 and 21 sticks at the
 same door at the same moment (woolly-ibis); a roadblock's drawn frame costs no more; the pages take 4.8 MB more memory.
@@ -72,7 +83,7 @@ no sign at all on the open roadblock; no steps of a roadblock being set up, sinc
 - "also the guards are on top of the barrier?" (PLAYTEST-135): they stand clear of the row, and the army's wire leaves them a place. Two kinds A to D, `test_barrier_kit`.
 - "have one guard on each side?" · "maybe four? one on each sidewalk. would that cover everything?" · "one guard in alleys on each end" (PLAYTEST-135): unchanged from main.
 - "the guard needs to be at the barrier from the beginning, standing." (PLAYTEST-94), "the guard pursuer makes his barrier jump up and down and then dissappear" (inbox #601 in azure-koala): he is posted from the start, and the row stands still when he leaves. Clip Guard leaves A, `test_barrier_stays`.
-- "two roadblocks are right next to each other and the second guard is invisible (hidden) until it already charges" (inbox #771 in minty-lemur): the new sign hid the man behind a closing roadblock, so it stands beside him. Two kinds A, and `test_event_views` holds that less than a fifth of him is covered.
+- "two roadblocks are right next to each other and the second guard is invisible (hidden) until it already charges" (inbox #771 in minty-lemur): the new sign hid the man behind a closing roadblock, so it stands beside him. Two kinds A, and `test_roadblock_men` holds that nothing is drawn over him.
 - "guards should lift their hand in warning." (inbox #748 in woolly-penguin): he does, from as far off and for as long as on main. Clip Guard leaves A.
 - "if you place it in the middle of the street it is blocking." · "The gaps are at either end not contiguous so they don't read as opening." (inbox #1182 in gray-dolphin): the shut kind reaches from wall to wall, and the open one leaves a whole sidewalk at one end. The bodies are the ones on main. Two kinds A to D.
 - "a blocked off alley must not have a chalk mark." (PLAYTEST-57): where marks and roadblocks go is unchanged, and no alley tile of ten cities lies behind a booth (the review's count).
