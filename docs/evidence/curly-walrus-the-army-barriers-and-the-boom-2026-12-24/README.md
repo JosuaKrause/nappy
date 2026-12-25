@@ -22,7 +22,7 @@ upper booth of a street running across is one row deep.
 **Pictures**, all of the running game but the first sheet: `army-and-police.webp` (the army's and the police's; both kinds of street,
 shutting and with a sidewalk free), `boom-shut-half-up.webp` and `boom-goes-up-and-down.webp` (both kinds of street; a picture every 50 ms of the
 game's own time, three of its frames at 60 a second; `CLIP=boom DAY=9`), `variants.webp` (the first sheet).
-`boom-beside-its-photographs.webp` lays captures of the running game beside the three photographs (`boom_sheet.py`).
+`boom-beside-its-photographs.webp` lays captures of the running game beside the three photographs (`boom_in_the_game.py`).
 **Limits.** The captures are the running game's, on its own streets, with the drawn street trees, sacks and litter taken off. In the boom's
 nobody but her walks, and the arm goes up and down by itself.
 
