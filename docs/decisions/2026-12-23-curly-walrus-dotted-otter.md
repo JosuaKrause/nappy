@@ -73,12 +73,13 @@ barriers and the boom's stop sign (teal-egret).
 
 **Not met:** "all of them should have some motion or animation. even if it's just a blink or something. it looks weird if there is no motion at all" (inbox #2418 in speckled-marmot), said of whoever stands in one place. The men at a roadblock and at a booth stand perfectly still. It stays open in the entry jolly-penguin.
 
-**Seen by the player on 2026-12-25 (inbox #2800)**, of the pictures on the page; these models go in as the first version:
+**Seen by the player on 2026-12-25 (inbox #2800 in brisk-alpaca)**, of the pictures on the page; these models go in as the first version:
 
 - of the guard who comes out of the booth: "lgtm".
 - of the booths, beside their photos of real ones: "Don't use the guardhouses from my photos. I think yours looked better." · "Maybe get some inspiration but I prefer yours over the real one": the booths stay. No detail of the real ones is tried on them here.
 - **Open**, in the entry teal-egret, built on another branch: "those look like plastic barriers (like for construction). I will get a photo for proper concrete police barriers" and, with the photos, "Various police barriers for different purposes. Metal for protesters. Wooden for casual pedestrian streets. Concrete for actual blocking. The dragon one shows the shape most clearly but the nypd one is the more standard design. Also there is a boom closed and open": the police's barriers in concrete. The metal and the wooden ones are not part of it.
 - **Open**, in teal-egret: "this doesn't read right. Maybe it's the perspective. Maybe it's the barbed wire", of the army's barriers.
+- **Open**, of the army's barriers, said later with more photos (inbox #2806): "I added two new photos regarding army barrier. But also just a fence with barbed wire at the top would work. But your barbed wires just don't look right. Maybe I can find a photo" · "I added more photos of fences. I think the one with concrete plus wired fence plus barbed wire looks best.": none of that is in these models.
 - **Open**, in teal-egret: "how does the stop sign not move with the boom? I've never seen one where it stays level": the sign turns with the boom.
 
 **The roadblocks**
