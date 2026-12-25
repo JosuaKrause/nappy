@@ -50,3 +50,15 @@ func sources_at(at: Vector2) -> Array:
 func every_source(into: Array) -> void:
 	for agent in _crowd.agents():
 		into.append(agent.mood())
+
+## **A walker who cannot reach her within the horizon is left out** before anything else is asked of
+## him (`CrowdExcitement.has_anything_for()`): the halo asks this every drawn frame, most of a day's
+## crowd is walkers, and nearly all of them walk somewhere that never comes within their small field
+## of her. A car is always in.
+##
+## Overrides ExcitementSources.every_source_with_anything_for.
+func every_source_with_anything_for(into: Array, her_at: Vector2, her_velocity: Vector2) -> void:
+	for agent in _crowd.agents():
+		var source := agent.mood()
+		if source.has_anything_for(her_at, her_velocity):
+			into.append(source)

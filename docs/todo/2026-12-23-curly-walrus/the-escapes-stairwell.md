@@ -4,7 +4,7 @@
 
 **What the player gets:** the stairwell is a real one: stairs, landings, doors, the shaft's wall. Its fire is [the-escapes-fire.md](the-escapes-fire.md). What the room does in play (where the doors, stairs, windows and lamps are, the ways through) stays.
 
-**Modelled** (pull request #2778). The building it goes into has two hallways above the lobby (the record azure-bison).
+**Modelled and approved** (pull request #2778 at commit 3cfa72bf2). The building it goes into has two hallways above the lobby (the record azure-bison).
 
 ## What the player said of it
 
@@ -29,5 +29,7 @@ The doors are always under her, and all lights are out: [the-whole-escape.md](th
 - 2026-12-24, of the hallways and stairwell as models: "the wall side handrails end before the stairs?" (inbox #2800 in brisk-alpaca). Met in the model (commit c4ae7afc7, pull request #2778): the rail on the wall runs on past the steps to the door's frame, which they approve below. **Open** until the room is in the game. What they asked in the same words to see with the fire is in [the-escapes-fire.md](the-escapes-fire.md).
 - 2026-12-25: "Handrails, old and new -- this is good" (inbox #2813 in spotted-otter), of the rail that runs on to the door, beside the one that ended at the last step. An approval; **open** until it is in the game.
 - 2026-12-25: "Out of the stairwell (clip) -- looks good" (inbox #2813 in spotted-otter), of the clip of her leaving the stairs that the fire shuts, on the model. An approval; **open** until it is in the game.
+- 2026-12-25, of the clip of her coming out of the burning stairs into the hallway whose end the fire lights (commit c6c6f1548): "Out of the stairwell (clip -- looks good" (inbox #2829 in bouncy-bunny). An approval; **open** until it is in the game.
+- 2026-12-25, of the handrails old and new (commit c6c6f1548): "Handrails, old and new -- new looks good" (inbox #2829 in bouncy-bunny). An approval of the rail that runs on to the door's frame; **open** until it is in the game.
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model.

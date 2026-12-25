@@ -15,5 +15,6 @@
 - 2026-12-24: "also the stop sign shouldn't stick out" (inbox #2806 in grassy-pelican). **Open.** Read as (the orchestrating session's reading): the stop sign sits within the boom's frame and does not stand out from it.
 - 2026-12-24: "in the horizontal view the signs face the wrong direction" · "nobody from that side would be able to read their side's sign" (inbox #2806 in grassy-pelican). **Open.** Which signs they mean they did not name. Read as (the orchestrating session's reading): the boom's stop sign is held to it too.
 - 2026-12-24, of the booths beside it: "Don't use the guardhouses from my photos. I think yours looked better." · "Maybe get some inspiration but I prefer yours over the real one" (inbox #2800 in brisk-alpaca). The booths stay as modelled.
+- 2026-12-25, of the new boom beside its photos and in the running game (commit 67ae7cb2e): "how is the anchor and counterweight in front of the sand bags? that doesn't look right." · "also the counter weight is bigger" · "needs to be bigger" · "here the counterweight is behind the building" (inbox #2830 in bouncy-bunny). **Open**, taken by pull request #2831.
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model.
