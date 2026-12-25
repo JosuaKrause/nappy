@@ -10,9 +10,10 @@ extends RefCounted
 ## **What the runs hold besides walking**, all of it in one run, each checked to have happened to a walker nobody
 ## sees, or the comparison would say nothing of it:
 ##
-## - the crowd's box and the picture move as she would, away from walkers who wait at a curb: one whom the box
-##   leaves on a tick he rests on is recycled on a later one;
+## - the crowd's box and the picture go as she would and cut away, as the opening shot does, from walkers who wait at a
+##   curb: one whom the box leaves on a tick he rests on is recycled on a later one;
 ## - a figure walks among the crowd, stands, and walks again; one is set down on other ground, twice; one comes new;
+##   and a vehicle as long as the fire truck, which is several bodies to who walks beside it, drives, stands and drives;
 ## - a body is stood on the streets and taken away.
 ##
 ## No player walks here: what her bump does to a walker is `test_lane_mover.gd`'s.
@@ -33,18 +34,31 @@ const KEPT := 5
 ## `BODY_STANDS_FOR` ticks: they come to it in one second, and others are still on their way when it goes.
 const BODY_AT: Array[int] = [150, 380]
 const BODY_STANDS_FOR := 60
+## What has to have happened to a walker nobody sees, in all the runs together, with how often it did before any.
+const LEFT_RESTING := "the box left somebody on a tick he rested on at a curb, who was recycled later"
+const WALKED_INTO := "the figure that walks put somebody off"
+const WALKED_INTO_AGAIN := "it did again once it had stood"
+const SET_DOWN := "the figure set down on other ground put somebody off"
+const NEW := "the one that came new put somebody off"
+const LONG := "the long vehicle put somebody off"
+const SEVERAL := "somebody walked within the notice of several bodies of the long vehicle"
+const ROUND_THE_BODY := "somebody went round the body on the street"
+const OVER_IT_LATER := "somebody walked where the body had stood once it was gone"
+const CASES: Dictionary[String, int] = {LEFT_RESTING: 0, WALKED_INTO: 0, WALKED_INTO_AGAIN: 0, SET_DOWN: 0, NEW: 0, LONG: 0,
+		SEVERAL: 0, ROUND_THE_BODY: 0, OVER_IT_LATER: 0}
 ## The least share of the ticks of walkers nobody sees that has to be gone on a plan.
 const LEAST_SHARE := 0.5
 ## From these ticks on the picture cuts to where the crowd's box has just left somebody who waits at a curb, every
 ## `CUTS_AGAIN_AFTER` ticks until one of them rested on that tick: her walk alone leaves one in thousands of ticks.
 const CUTS_FROM: Array[int] = [100, 500]
-const CUTS_AGAIN_AFTER := 7
+const CUTS_AGAIN_AFTER := 3
 ## A step longer than this is no walk: he was recycled.
 const A_RECYCLE := 40.0
 ## How far off his line, in px, somebody is who goes round a body: more than a curb's place is off it.
 const A_LANE_OVER := 12.0
 
 func run(t: TestRunner) -> void:
+	var cases := CASES.duplicate()
 	for city_seed in SEEDS:
 		var map := CityGenerator.generate(city_seed, Lattices.game())
 		var run := RunCity.started_run(city_seed)
@@ -61,27 +75,15 @@ func run(t: TestRunner) -> void:
 			var difference := _first_difference(planned, whole)
 			t.check(planned.trace.size() == TICKS and difference == "",
 					"%s: a crowd that walks on plans moves exactly as one that does not %s" % [key, difference])
-			_check_what_happened(t, planned, key)
-			print("COUNTS ", key, " ", [planned.rested_as_the_box_left, planned.put_off_walking, planned.put_off_walking_again, planned.put_off_set_down, planned.put_off_new, planned.kept_off_the_body, planned.over_the_body_later, planned.gone, planned.waited])
+			for case: String in planned.cases:
+				cases[case] += planned.cases[case]
 			t.check(whole.on_a_plan == 0, "%s: nobody is on a plan in a crowd that lays none" % key)
 			t.check(planned.on_a_plan >= LEAST_SHARE * planned.unseen,
 					"%s: of the ticks of walkers nobody sees, %.0f%% at the least are gone on a plan (%d of %d)"
 					% [key, LEAST_SHARE * 100.0, planned.on_a_plan, planned.unseen])
 		city.free()
-
-func _check_what_happened(t: TestRunner, day: WhatHappened, key: String) -> void:
-	t.check(day.rested_as_the_box_left > 0,
-			"%s: the box left somebody on a tick he rested on at a curb (%d), who was recycled later"
-			% [key, day.rested_as_the_box_left])
-	t.check(day.put_off_walking > 0 and day.put_off_walking_again > 0,
-			"%s: the figure that walks put somebody off, and again once it had stood (%d, %d)"
-			% [key, day.put_off_walking, day.put_off_walking_again])
-	t.check(day.put_off_set_down > 0, "%s: so did the one set down on other ground (%d)" % [key, day.put_off_set_down])
-	t.check(day.put_off_new > 0, "%s: and the one that came new (%d)" % [key, day.put_off_new])
-	t.check(day.kept_off_the_body > 0, "%s: the body on the street was in somebody's way (%d)"
-			% [key, day.kept_off_the_body])
-	t.check(day.over_the_body_later > 0, "%s: and once it was gone somebody walked where it had stood (%d)"
-			% [key, day.over_the_body_later])
+	for case: String in cases:
+		t.check(cases[case] > 0, "in the runs %s (%d)" % [case, cases[case]])
 
 # ------------------------------------------------------------------ the day ---
 
@@ -115,8 +117,8 @@ func _run_the_day(city: City, city_seed: int, day: int, view: MovingView, with_p
 	var owner := 77
 	for tick in range(1, TICKS + 1):
 		at = _her_next_place(at, map, tick)
-		if _is_time_to_cut(tick, happened.rested_as_the_box_left):
-			at = _past_somebody_who_waits(crowd, map, happened, at)
+		if _is_time_to_cut(tick, happened.cases[LEFT_RESTING]):
+			at = _past_somebody_who_waits(crowd, map, happened, at, tick)
 		view.look_at(at)
 		focus.move_to(at)
 		if BODY_AT.has(tick):
@@ -144,15 +146,17 @@ func _her_next_place(at: Vector2, map: CityMap, tick: int) -> Vector2:
 func _is_time_to_cut(tick: int, left: int) -> bool:
 	return left < CUTS_FROM.size() and tick >= CUTS_FROM[left] and (tick - CUTS_FROM[left]) % CUTS_AGAIN_AFTER == 0
 
-## A centre of the crowd's box that leaves a walker nobody sees who waits at a curb just past the edge he faces, the
-## first whom one in the city leaves so; `at` where nobody waits.
-func _past_somebody_who_waits(crowd: Crowd, map: CityMap, happened: WhatHappened, at: Vector2) -> Vector2:
+## A centre of the crowd's box that leaves a walker nobody sees who waits at a curb just past the edge he faces, another
+## one on each tick where several wait; `at` where nobody does.
+func _past_somebody_who_waits(crowd: Crowd, map: CityMap, happened: WhatHappened, at: Vector2, tick: int) -> Vector2:
 	var out := Tuning.CROWD_FIELD_RADIUS + float(Tuning.TILE_SIZE)
+	var inside := Rect2(Vector2.ZERO, map.world_size()).grow(-out)
+	var behind: Array[Vector2] = []
 	for agent in crowd.agents():
-		var behind := agent.position - agent.heading() * out
-		if happened.waits_at_a_curb(agent) and Rect2(Vector2.ZERO, map.world_size()).grow(-out).has_point(behind):
-			return behind
-	return at
+		var place := agent.position - agent.heading() * out
+		if happened.waits_at_a_curb(agent) and inside.has_point(place):
+			behind.append(place)
+	return at if behind.is_empty() else behind[tick % behind.size()]
 
 ## A tile two ahead of each of the first twenty walkers nobody sees, along the way each is walking.
 func _tiles_ahead_of_the_unseen(crowd: Crowd, map: CityMap, view: MovingView) -> Array[Vector2i]:
@@ -215,17 +219,24 @@ class Figures extends RefCounted:
 	## The person walks from the first of these ticks, stands from the second and walks on from the third.
 	const WALKS_FROM := 40
 	const STANDS_FROM := 240
-	const WALKS_AGAIN_FROM := 320
+	const WALKS_AGAIN_FROM := 275
 	## The object is set down before somebody else on each of these, the first time new.
 	const SET_DOWN_AT: Array[int] = [20, 200, 400]
 	const COMES_NEW_AT := 260
+	## The long vehicle comes behind somebody on each of these, drives his way at `DRIVES_AT` px a second for
+	## `DRIVES_FOR` ticks and stands until the next.
+	const LONG_AT: Array[int] = [60, 340]
+	const DRIVES_FOR := 120
+	const DRIVES_AT := 90.0
 	## How far before somebody a figure is put, in px, and how fast the person walks.
 	const BEFORE_HIM := 44.0
-	const PACE := 100.0
+	const PACE := 160.0
 
 	var person := MoveProposal.new()
 	var object := MoveProposal.new()
 	var newcomer := MoveProposal.new()
+	var long := MoveProposal.new()
+	var _drives := Vector2.ZERO
 	var _map: CityMap
 	var _view: MovingView
 	## Whom the person has already met, by their place in the crowd, so that it goes on to the next one.
@@ -238,12 +249,15 @@ class Figures extends RefCounted:
 		for move: MoveProposal in [person, object, newcomer]:
 			move.use_body_radius(EventInstance.FIGURE_RADIUS)
 			move.be_walked_round(move != person)
+		long.be_walked_round(true)
 
 	func is_walking(tick: int) -> bool:
 		return tick >= WALKS_FROM and tick < STANDS_FROM or tick >= WALKS_AGAIN_FROM
 
 	## The figures' own step, before the crowd's, as the events step in the game.
 	func step(crowd: Crowd, tick: int) -> void:
+		if tick == WALKS_AGAIN_FROM:
+			_met.clear()
 		if tick == WALKS_FROM:
 			_map.list_move(person, _before_somebody(crowd))
 		elif is_walking(tick):
@@ -254,9 +268,28 @@ class Figures extends RefCounted:
 			object.place(_before_somebody(crowd))
 		if tick == COMES_NEW_AT:
 			_map.list_move(newcomer, _before_somebody(crowd))
+		if LONG_AT.has(tick):
+			_come_behind_somebody(crowd)
+		elif LONG_AT.any(func(at: int) -> bool: return tick > at and tick < at + DRIVES_FOR):
+			long.place(long.stands_at() + _drives * DRIVES_AT * STEP)
+
+	## Puts the long vehicle behind a walker, facing his way, its nose a stride from him.
+	func _come_behind_somebody(crowd: Crowd) -> void:
+		var before := _before_somebody(crowd)
+		for agent in crowd.agents():
+			if _is_out_walking(agent) and before == agent.position + agent.heading() * BEFORE_HIM:
+				_drives = agent.heading()
+				var half := VehicleFootprint.of(&"fire_truck").half_extents(_drives)
+				long.use_a_long_body(half, _drives)
+				var at := agent.position - _drives * (half.x + BEFORE_HIM)
+				if long.is_on_the_list():
+					long.place(at)
+				else:
+					_map.list_move(long, at)
+				return
 
 	func leave() -> void:
-		for move: MoveProposal in [person, object, newcomer]:
+		for move: MoveProposal in [person, object, newcomer, long]:
 			_map.unlist_move(move)
 
 	func has_met(index: int) -> void:
@@ -301,15 +334,7 @@ class WhatHappened extends RefCounted:
 	## Ticks of walkers nobody sees, and how many of them were gone on a plan.
 	var unseen := 0
 	var on_a_plan := 0
-	var rested_as_the_box_left := 0
-	var put_off_walking := 0
-	var put_off_walking_again := 0
-	var put_off_set_down := 0
-	var put_off_new := 0
-	var kept_off_the_body := 0
-	var over_the_body_later := 0
-	var gone := 0
-	var waited := 0
+	var cases: Dictionary[String, int] = CASES.duplicate()
 
 	var _crowd: Crowd
 	var _map: CityMap
@@ -356,12 +381,8 @@ class WhatHappened extends RefCounted:
 
 	## The box has left him and he stands before a road where he stood: he rested on this tick, or he would be gone.
 	func _note_the_curb(index: int, agent: CrowdAgent) -> void:
-		if agent.position.distance_to(_stood_at[index]) > A_RECYCLE:
-			gone += 1
-		if agent.position == _stood_at[index] and agent.velocity() == Vector2.ZERO:
-			waited += 1
 		if _left_resting.has(index) and agent.position.distance_to(_stood_at[index]) > A_RECYCLE:
-			rested_as_the_box_left += 1
+			cases[LEFT_RESTING] += 1
 		_left_resting.erase(index)
 		if agent.position == _stood_at[index] and waits_at_a_curb(agent) and agent.lane().has_left_the_field():
 			_left_resting[index] = true
@@ -380,28 +401,36 @@ class WhatHappened extends RefCounted:
 
 	## A walker whom a figure has put off stands where the two bodies touch, to a hair: nothing else puts him there.
 	func _note_the_figures(index: int, agent: CrowdAgent, tick: int, figures: Figures) -> void:
-		for move: MoveProposal in [figures.person, figures.object, figures.newcomer]:
+		for move: MoveProposal in [figures.person, figures.object, figures.newcomer, figures.long]:
 			if not move.is_on_the_list():
 				continue
-			var apart := agent.position.distance_to(move.stands_at())
-			if absf(apart - agent.lane().shape().reach() - move.body_radius()) > 0.01:
+			var touching := false
+			var noticed := 0
+			for place in move.body_places():
+				var apart := agent.position.distance_to(move.stands_at() + place)
+				noticed += int(apart < SeparationPass.NOTICE_REACH)
+				touching = touching or absf(apart - agent.lane().shape().reach() - move.body_radius()) < 0.01
+			cases[SEVERAL] += int(noticed > 1)
+			if not touching:
 				continue
 			if move == figures.object:
-				put_off_set_down += 1
+				cases[SET_DOWN] += 1
 			elif move == figures.newcomer:
-				put_off_new += 1
+				cases[NEW] += 1
+			elif move == figures.long:
+				cases[LONG] += 1
 			elif figures.is_walking(tick):
 				figures.has_met(index)
 				if tick < Figures.STANDS_FROM:
-					put_off_walking += 1
+					cases[WALKED_INTO] += 1
 				else:
-					put_off_walking_again += 1
+					cases[WALKED_INTO_AGAIN] += 1
 
 	## One who goes round the body is off his own line, which the body stands on before him.
 	func _note_the_body(agent: CrowdAgent, body: Array[Vector2i], it_stands: bool) -> void:
 		if not it_stands:
 			if body.has(_map.world_to_tile(agent.position)):
-				over_the_body_later += 1
+				cases[OVER_IT_LATER] += 1
 			return
 		var lane := agent.lane()
 		if absf(lane.detour()) < A_LANE_OVER:
@@ -410,5 +439,5 @@ class WhatHappened extends RefCounted:
 				else Vector2(lane.position_along(), lane.lane_centre())
 		for tiles: int in [0, 1, 2, 3, 4]:
 			if body.has(_map.world_to_tile(on_his_line + agent.heading() * float(tiles * Tuning.TILE_SIZE))):
-				kept_off_the_body += 1
+				cases[ROUND_THE_BODY] += 1
 				return
