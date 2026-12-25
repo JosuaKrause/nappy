@@ -3091,20 +3091,17 @@ func _burst_water_main() -> EventDef:
 	return row.build()
 
 ## A hard seal, act I: a municipal works fence closing the street wall to wall while the paving
-## behind it is relaid, mesh panels on concrete feet with a no-entry sign. With the burst main, one
+## between its two rows is relaid, mesh panels on concrete feet with the plate STREET CLOSED. With the burst main, one
 ## of the two pictures a pedestrian street is offered on days 1 to 3
-## (`SealPlanner._closes_a_precinct()`): a closed street with a municipal reason, solid all
-## across, so nothing gets past it on a street with no carriageway to leave open. Single-copy
-## geometry, as `fallen_tree`: `works_fence.svg` and its pre-rotated sibling are one scene
-## spanning the street, and nothing in it moves.
+## (`SealPlanner._closes_a_precinct()`): a closed street with a municipal reason, solid from the one
+## row of mesh to the other, so nothing gets past it on a street with no carriageway to leave open.
+## Pictures of a model (`StreetLoop`), in which nothing moves.
 func _works_fence() -> EventDef:
 	var row := _draft("works_fence")
 	row.scripted_on(0, 1)
-	# Mesh panels on feet cast thin lines, not a slab, so no body shadow patch goes under the
-	# picture.
-	row.look(LookSpec.of(EventDef.Look.WORKS_FENCE).casting_no_shadow())
-	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
-			.walked_round().parked().as_a_spread(), BodySpec.Span.WHOLE_STREET))
+	row.look(LookSpec.of(EventDef.Look.WORKS_FENCE))
+	row.body(BodySpec.filling_a_street(&"works_fence", _lattice.across().width_px(), _lattice.up().width_px()) \
+			.walked_round().parked())
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
 	# **Thought**: a seal that shuts its street: its thought is the turn-back one, once she stands

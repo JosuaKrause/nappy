@@ -1,8 +1,7 @@
 class_name SpreadLook
 extends EventLook
 ## A row drawn as a run across its street — a barricade, a collapsed
-## frontage, and the three whole-street scenes (a fallen tree, a crash, a
-## works fence) —
+## frontage, and the two whole-street scenes (a fallen tree, a crash) —
 ## and the slices every long picture is drawn in, so each part sorts against her on its own. The
 ## ranks (`RankLook`) and the roadblock (`RoadblockLook`) are drawn in slices too.
 
@@ -11,7 +10,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 	match _look.picture():
 		EventDef.Look.BARRICADE:
 			_draw_the_spread(canvas)
-		EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
+		EventDef.Look.FALLEN_TREE:
 			_draw_wide_scene(EventPictures.wide_scene_texture(_look.picture(),
 					event.runs_vertically()), canvas)
 		EventDef.Look.CAR_ACCIDENT:
@@ -226,8 +225,7 @@ func _drawn_by_its_slices(canvas: CanvasItem) -> bool:
 ## a look drawn on the event's node alone.
 func _slice_plan() -> PackedVector2Array:
 	match _look.picture():
-		EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, \
-				EventDef.Look.WORKS_FENCE:
+		EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT:
 			var run := _wide_scene_run()
 			return DrawLayer.slice_feet(run[0], run[1], _wide_scene_slice_count())
 	var picture := _spread_picture()
@@ -342,7 +340,7 @@ func _move_the_slices(redraw := false) -> void:
 func draw_the_slice(canvas: CanvasItem, index: int) -> void:
 	var origin := -_slice_feet[index]
 	match _look.picture():
-		EventDef.Look.FALLEN_TREE, EventDef.Look.WORKS_FENCE:
+		EventDef.Look.FALLEN_TREE:
 			_draw_wide_scene(EventPictures.wide_scene_texture(_look.picture(),
 					event.runs_vertically()), canvas, index,
 					origin)

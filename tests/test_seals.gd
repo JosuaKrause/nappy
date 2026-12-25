@@ -158,8 +158,8 @@ func _end_cell_of(map: CityMap, segment: StreetNetwork.Segment, far: bool) -> _E
 		walk.tiles[tile] = true
 	return walk
 
-## **A seal stands clear of the end cell of a route where the street lets it.** A works fence's bodies,
-## with hers beside them, reach 3.4 tiles, so one at the middle of an eight-tile street covers the
+## **A seal stands clear of the end cell of a route where the street lets it.** A collapsed frontage's body,
+## with hers beside it, reaches 3.4 tiles, so one at the middle of an eight-tile street covers the
 ## second tile of an end cell beside the street's box, at the street's near end or its far one: the
 ## seal is sited at the nearest tile whose bodies clear it. Asked on streets of square tiles and blocks
 ## of eight (`Lattices.square_tiles()`), since on the game's blocks of ten the middle is too far from
@@ -168,22 +168,22 @@ func _test_a_seal_stands_clear_of_the_end_cell_of_a_route(t: TestRunner) -> void
 	var map := StreetMap.full(StreetMap.MAIN_ROAD, [] as Array[Vector4i], Lattices.square_tiles())
 	var rows := Shipped.square_tile_rows()
 	var segment := map.street_network().by_key(Vector3i(3, 3, 0))
-	var fence := SealPlanner.candidate_named("works_fence_seal")
-	var middle := SealPlanner.seal_street(rows, map, segment, fence, RouteSource.new(),
+	var frontage := SealPlanner.candidate_named("collapsed_frontage_seal")
+	var middle := SealPlanner.seal_street(rows, map, segment, frontage, RouteSource.new(),
 			{}, [] as Array[Vector2i], false)
 	for far: bool in [false, true]:
 		var where := "far" if far else "near"
 		var walk := _end_cell_of(map, segment, far)
 		t.check(_covers(map, middle.bodies(), walk.tiles),
-				"the case is real: a works fence at the street's middle covers the %s end cell" % where)
-		var moved := SealPlanner.seal_street(rows, map, segment, fence, walk, {},
+				"the case is real: a collapsed frontage at the street's middle covers the %s end cell" % where)
+		var moved := SealPlanner.seal_street(rows, map, segment, frontage, walk, {},
 				[] as Array[Vector2i], false)
 		t.check(not moved.bodies().is_empty() and not _covers(map, moved.bodies(), walk.tiles),
 				"told the %s end cell, the seal's bodies cover none of it" % where)
 
 ## **A street with an end cell at each end is sealed with a narrower picture, or not at all.** A walk
 ## (`_EndCells`) that ends at a park at both ends of each of a city's streets standing apart leaves no site
-## on an eight-tile street to a body reaching 3.4 tiles (the works fence, the car crash, the
+## on an eight-tile street to a body reaching 3.4 tiles (the car crash, the
 ## fallen tree, whose sites are its pits), so `plan_day()` gives the street the narrowest picture of the day
 ## that has one, and a street where no
 ## picture of the day has one carries no seal: one whose standing trees stand on every site a narrow picture would clear
@@ -1190,7 +1190,7 @@ func _test_the_wrecks_of_a_seal_stand_one_after_the_other(t: TestRunner) -> void
 ## the escape's craters, which are the one picture of the escape no day has, and a closure's
 ## barrier, on a street of each width of `SpanningStreets`' lattices running either way. The fallen
 ## tree, the burst main, the works fence, the collapsed frontage and the crash are one picture
-## across the whole street (`BodySpec.Span.WHOLE_STREET`), so each stands exactly one body whatever
+## across the whole street (`BodySpec.Span.WHOLE_STREET`, `BodySpec.filling_a_street()`), so each stands exactly one body whatever
 ## the street's width, where a reach written for the widest street and spread over a narrower would
 ## stand two scenes beside each other; the others are spread by their own reach. Hand-laid ground,
 ## since the case is the street's width and no seed lays a street of every width.
@@ -1272,7 +1272,7 @@ func _test_a_soft_seal_leaves_the_roadway_of_a_street_of_any_width(t: TestRunner
 					% [segment.section().road_px(), "across the screen" if horizontal else "up it", by])
 
 ## `fallen_tree`, `car_accident`, `burst_water_main`, `works_fence` and `collapsed_frontage` reach
-## half the street (`BodySpec.Span.WHOLE_STREET`: 120px of a street of 240px, 144 of one of 288), so
+## half the street (`BodySpec.Span.WHOLE_STREET`: 120px of a street of 240px, 144 of one of 288; `BodySpec.filling_a_street()`), so
 ## `StreetSpread.of_a_row()` places exactly one body spanning it edge to edge, rather than repeating the
 ## scene several times across the street. See each row's own class doc in `event_catalogue.gd`; the
 ## street of any width is `_test_what_shuts_a_street_leaves_no_strip_across_a_street_of_any_width()`.

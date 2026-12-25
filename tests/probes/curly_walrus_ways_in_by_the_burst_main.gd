@@ -7,11 +7,16 @@ extends RefCounted
 ## with the mains and once without them.
 ## It reads nothing only this branch has, so the same file measures a checkout of main.
 ##
-## `CITIES` is how many cities (3) and `DAYS` which days, with commas (1,5).
+## `CITIES` is how many cities (3) and `DAYS` which days, with commas (1,5). `ROW` is the row that is meant by a main
+## (`burst_water_main`): `works_fence` asks all of it of the fence round street works.
 ##
 ##     tools/test.sh probes/curly_walrus_ways_in_by_the_burst_main.gd
 
+var _row := "burst_water_main"
+
 func run(t: TestRunner) -> void:
+	if OS.has_environment("ROW"):
+		_row = OS.get_environment("ROW")
 	var cities := maxi(1, int(OS.get_environment("CITIES"))) if OS.has_environment("CITIES") else 3
 	var days := (OS.get_environment("DAYS") if OS.has_environment("DAYS") else "1,5").split(",")
 	for i in cities:
@@ -39,7 +44,7 @@ func _measure(day: PlacementProbeDay, i: int, number: int) -> void:
 		var ways: Dictionary = streets.get_or_add(street.key(), {})
 		ways["road" if street.section().is_road(across) else ("low" if across < street.section().road_start() else "high")] = true
 		rows[body.row_id()] = int(rows.get(body.row_id(), 0)) + 1
-		if body.row_id() != "burst_water_main":
+		if body.row_id() != _row:
 			continue
 		mains += 1
 		for what in _shut_by(day, street, body):
@@ -77,7 +82,7 @@ func _reached(day: PlacementProbeDay, with_mains: bool) -> Dictionary[Vector2i, 
 	var map := day.map
 	var shut := map.closed_tile_set().duplicate()
 	for body in day.seals():
-		if with_mains or body.row_id() != "burst_water_main":
+		if with_mains or body.row_id() != _row:
 			for tile in body.body_ground().tiles_within(map.grid(), Tuning.PLAYER_BODY_RADIUS):
 				shut[tile] = true
 	var reached: Dictionary[Vector2i, bool] = {}

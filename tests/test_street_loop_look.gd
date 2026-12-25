@@ -5,8 +5,9 @@ extends RefCounted
 
 const DrawnEvent := preload("res://tests/drawn_event.gd")
 const ROW := "burst_water_main"
+const FENCE := "works_fence"
 const PAGES: Array[StringName] = [&"events", &"shadows", &"burst_water_main_across", &"burst_water_main_up",
-	&"burst_water_main_paved_across", &"burst_water_main_paved_up", &"burst_water_main_still"]
+	&"burst_water_main_paved_across", &"burst_water_main_paved_up", &"burst_water_main_still", &"works_fence"]
 
 func run(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
@@ -15,6 +16,7 @@ func run(t: TestRunner) -> void:
 	await _test_its_pictures_follow_the_clock_of_the_event(t, atlas)
 	await _test_two_are_not_in_step(t, atlas)
 	await _test_she_passes_over_the_hole_and_between_the_rows_and_their_far_side(t, atlas)
+	await _test_the_fence_stands_still_and_casts_its_shadow(t, atlas)
 	for page in PAGES:
 		atlas.release(page)
 
@@ -146,12 +148,49 @@ func _the_rows_stand_round_her(t: TestRunner, event: EventInstance, nodes: Array
 	var before := 0
 	var wrong: Array[float] = []
 	for node in nodes:
+		var stands_on := -INF
 		for drawn in DrawnEvent.drawer_of(event).shown_on(node):
 			var band: Rect2 = drawn.band
-			var stands_on := node.global_position.y + band.end.y
-			behind += int(stands_on <= feet)
-			before += int(stands_on > feet)
-			if (stands_on > feet) != (node.global_position.y > feet):
-				wrong.append(stands_on)
+			stands_on = maxf(stands_on, node.global_position.y + band.end.y)
+		behind += int(stands_on <= feet)
+		before += int(stands_on > feet)
+		if (stands_on > feet) != (node.global_position.y > feet):
+			wrong.append(stands_on)
 	t.check(behind > 1 and before > 1, "a row stands on both sides of her at %.0f (%d further, %d nearer)" % [feet, behind, before])
 	t.check(wrong.is_empty(), "and each part of it is over or under her by where it stands (%s are not)" % [wrong])
+
+## The shadows an event casts, by the box of each picture.
+func _shadows_of(event: EventInstance) -> int:
+	var found := 0
+	for child in event.get_children():
+		if child is GroundShadow:
+			found += (child as GroundShadow).outlines(event.global_position).size()
+	return found
+
+## The fence round street works has nothing that moves, so its clock draws nothing again, and it casts one shadow where the main casts none.
+## On a street running across each of its posts is before or behind her by where it stands, and the works between them lie under her.
+func _test_the_fence_stands_still_and_casts_its_shadow(t: TestRunner, atlas: AtlasLibrary) -> void:
+	for vertical: bool in [false, true]:
+		var under := Node2D.new()
+		t.add_child(under)
+		var main: EventInstance = await DrawnEvent.stand(under, Shipped.rows().by_id(ROW), vertical, atlas)
+		t.check(_shadows_of(main) == 0, "the burst main casts no shadow")
+		under.remove_child(main)
+		main.free()
+		await _frames(t)
+		var event: EventInstance = await DrawnEvent.stand(under, Shipped.rows().by_id(FENCE), vertical, atlas)
+		t.check(_shadows_of(event) == 1, "the fence casts one shadow (%d)" % _shadows_of(event))
+		var nodes := _nodes(event)
+		var drawn := DrawnEvent.drawer_of(event).draws.size()
+		for step in 5:
+			event.step(StreetLoop.SECONDS_A_PICTURE)
+			await _frames(t)
+		t.check(DrawnEvent.drawer_of(event).draws.size() == drawn, "a quarter second later nothing of it was drawn again")
+		var middle := event.body_position().y
+		if nodes.size() > 1:
+			for feet: float in [middle - TO_A_SIDEWALK, middle + TO_A_SIDEWALK]:
+				t.check(nodes[0].global_position.y < feet, "the works lie under her")
+				_the_rows_stand_round_her(t, event, nodes.slice(1), feet)
+		t.check((nodes.size() > 1) == (event.stance().parked_ground().size.x < event.stance().parked_ground().size.y),
+				"it is in pieces where it goes away from the camera (%d)" % nodes.size())
+		under.free()

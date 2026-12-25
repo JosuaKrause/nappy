@@ -130,12 +130,15 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 		for its in BarrierKit.drawn_as(look):
 			pages[its.picture()] = BarrierKit.PAGE
 		if StreetLoop.drawn_as(look) != null:
-			# The water of each street is a page of its own, named for it, and what stands still is one page.
+			# The water of each street is a page of its own, named for it, and what stands still beside it is one page. What
+			# never moves is on one page, named for the thing.
 			for runs_up: bool in [false, true]:
 				for is_paved: bool in [false, true]:
-					for part in StreetLoop.drawn_as(look).on_a_street(runs_up, is_paved).parts():
+					var parts := StreetLoop.drawn_as(look).on_a_street(runs_up, is_paved).parts()
+					var stands_still := parts.all(func(part: StreetLoop.Part) -> bool: return not part.moves())
+					for part in parts:
 						for picture in part.pictures():
-							pages[picture] = StringName("%s_%s" % [looks[look],
+							pages[picture] = StringName(looks[look]) if stands_still else StringName("%s_%s" % [looks[look],
 									picture.get_file().left(-3) if part.pictures().size() > 1 else "still"])
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):

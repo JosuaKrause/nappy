@@ -275,7 +275,7 @@ static func _slices_in(layer: Node) -> int:
 	return count
 
 ## **Every long picture the item names is drawn in slices**, not only the spreads: the protest's rank and the firefight, one slice a figure, and the
-## three wide scenes, one a tile of their run.
+## two wide scenes, one a tile of their run.
 ## Each stands in a world in more than one slice, every slice ahead of its instance in the entity
 ## layer; a protest's back rank stands up the screen of its front rank; a wide scene's bands
 ## together cover its picture's run exactly, and end-on its slices rise toward the camera. The bands
@@ -286,8 +286,7 @@ static func _slices_in(layer: Node) -> int:
 func _test_every_long_picture_is_drawn_in_slices(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(&"events")
-	for id: String in ["protest", "firefight", "fallen_tree", "car_accident",
-			"works_fence"]:
+	for id: String in ["protest", "firefight", "fallen_tree", "car_accident"]:
 		for vertical: bool in [false, true]:
 			var what := "%s %s" % [id, "end-on" if vertical else "broadside"]
 			var world := WorldContext.new()
@@ -315,7 +314,7 @@ func _test_every_long_picture_is_drawn_in_slices(t: TestRunner) -> void:
 			if id == "protest" and slices.size() > 2:
 				t.check(slices[0].global_position.y < slices[slices.size() - 1].global_position.y,
 						"%s: the back rank stands up the screen of the front rank" % what)
-			if id in ["fallen_tree", "car_accident", "works_fence"]:
+			if id in ["fallen_tree", "car_accident"]:
 				var covered := 0.0
 				var bands := 0
 				for slice in slices:

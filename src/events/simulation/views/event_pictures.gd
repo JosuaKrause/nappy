@@ -85,13 +85,11 @@ const CAR_ACCIDENT_SHADOW := "events/car_accident_shadow"
 const FOOD_CART := "events/food_cart"
 const FOOD_CART_END := "events/food_cart_end"
 const COLLAPSED_FRONTAGE := "events/collapsed_frontage"
-const WORKS_FENCE := "events/works_fence"
-## Directional siblings for the four whole-street scenes. Vehicles and upright props are authored
+## Directional siblings for the two whole-street scenes. Vehicles and upright props are authored
 ## in the street's projection rather than rotating every pixel of the horizontal composition.
 const FALLEN_TREE_VERTICAL := "events/fallen_tree_vertical"
 const CAR_ACCIDENT_VERTICAL := "events/car_accident_vertical"
 const CAR_ACCIDENT_VERTICAL_SHADOW := "events/car_accident_vertical_shadow"
-const WORKS_FENCE_VERTICAL := "events/works_fence_vertical"
 ## The crash's second frame, one per street axis: the same canvas and every pixel of the scene but
 ## the moving part, its smoke one puff further up. `wide_scene_texture()` picks it off
 ## `EventLook.idle_is_stepping()`, on the period below, since the scene never moves.
@@ -748,7 +746,6 @@ static func icon_for(look: EventDef.Look, force := BarrierKit.Force.POLICE) -> S
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE
 		EventDef.Look.CAR_ACCIDENT: return CAR_ACCIDENT
 		EventDef.Look.COLLAPSED_FRONTAGE: return COLLAPSED_FRONTAGE
-		EventDef.Look.WORKS_FENCE: return WORKS_FENCE
 		EventDef.Look.IMPACT_CRATER: return IMPACT_CRATER
 		EventDef.Look.LANE_CRATER: return LANE_CRATER
 		EventDef.Look.EXPLOSION: return EXPLOSION
@@ -833,7 +830,7 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 		children.beside(StringName(child), native_size(child))
 	return children
 
-## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `CAR_ACCIDENT`, `WORKS_FENCE`) draws,
+## Which texture a "whole scene" seal picture (`FALLEN_TREE`, `CAR_ACCIDENT`) draws,
 ## given whether the street it stands on rotates the spread onto local Y
 ## (`EventInstance.runs_vertically()`).
 ##
@@ -848,8 +845,8 @@ static func _schoolchildren_thought() -> ThoughtPicture:
 ## slices (`SpreadLook._build_the_slices()`), and `SpreadLook._update_scenery()` alternates their
 ## frame off its own `EventLook.idle_is_stepping()` call; `EventLook.draw_body()` only picks `frame_b`
 ## here when it draws the whole scene itself, which happens on the halo's own canvas (`canvas !=
-## self`) or with no slices standing. The fallen tree and the works fence have nothing that moves
-## and answer their one picture either way.
+## self`) or with no slices standing. The fallen tree has nothing that moves
+## and answers its one picture either way.
 static func wide_scene_texture(look: EventDef.Look, vertical: bool, frame_b := false) -> String:
 	match look:
 		EventDef.Look.FALLEN_TREE: return FALLEN_TREE_VERTICAL if vertical else FALLEN_TREE
@@ -857,7 +854,6 @@ static func wide_scene_texture(look: EventDef.Look, vertical: bool, frame_b := f
 			if frame_b:
 				return CAR_ACCIDENT_VERTICAL_B if vertical else CAR_ACCIDENT_B
 			return CAR_ACCIDENT_VERTICAL if vertical else CAR_ACCIDENT
-		EventDef.Look.WORKS_FENCE: return WORKS_FENCE_VERTICAL if vertical else WORKS_FENCE
 		_: return ""
 
 ## A crash scene has several separate contacts with the ground, so it carries a matching shadow
@@ -913,7 +909,7 @@ const VEHICLE_PAGES: Array[StringName] = [
 	BarrierKit.PAGE,
 	SidewalkPeople.PAGE,
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
-	&"burst_water_main_paved_up", &"burst_water_main_still",
+	&"burst_water_main_paved_up", &"burst_water_main_still", &"works_fence",
 ]
 
 ## The picture to draw: a region of the `events` page, or of the men's, on `atlas`, the library the event was handed
@@ -1052,12 +1048,10 @@ static func family_sources(look: EventDef.Look) -> Array[String]:
 		EventDef.Look.CAR_ACCIDENT:
 			_collect(sources, [CAR_ACCIDENT, CAR_ACCIDENT_VERTICAL, CAR_ACCIDENT_SHADOW,
 					CAR_ACCIDENT_VERTICAL_SHADOW, CAR_ACCIDENT_B, CAR_ACCIDENT_VERTICAL_B])
-		EventDef.Look.BURST_MAIN:
+		EventDef.Look.BURST_MAIN, EventDef.Look.WORKS_FENCE:
 			_collect(sources, StreetLoop.drawn_as(look).pictures())
 		EventDef.Look.COLLAPSED_FRONTAGE:
 			_collect(sources, [COLLAPSED_FRONTAGE])
-		EventDef.Look.WORKS_FENCE:
-			_collect(sources, [WORKS_FENCE, WORKS_FENCE_VERTICAL])
 		EventDef.Look.FOOD_CART:
 			_collect(sources, [FOOD_CART, FOOD_CART_END])
 		EventDef.Look.IMPACT_CRATER:

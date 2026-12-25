@@ -4478,11 +4478,10 @@
         "art/events/unmarked_van_front_diagonal_wheels.svg",
         "art/events/unmarked_van_front_wheels.svg",
         "art/events/unmarked_van_wheels.svg",
-        "art/events/works_fence.svg",
-        "art/events/works_fence_vertical.svg",
         "art/graffiti/sprout_truck_fill.svg",
         "art/graffiti/sprout_truck_outline.svg",
         "art/illustrated/burst-water-main/icon.png",
+        "art/illustrated/works-fence/icon.png",
         "art/illustrated/burning-building/smoke_0.png",
         "art/illustrated/burning-building/smoke_1.png",
         "art/illustrated/burning-building/smoke_2.png",
@@ -15082,6 +15081,19 @@
         "art/illustrated/burst-water-main/barrier_right.png",
         "art/illustrated/burst-water-main/barrier_above.png",
         "art/illustrated/burst-water-main/barrier_below.png"
+      ]
+    },
+    "works_fence": {
+      "lifetime": "resident: the fence round street works may shut a pedestrian street on any day (`EventPictures.VEHICLE_PAGES`)",
+      "padding": "transparent",
+      "consumers": [
+        "src/events/data/street_loop.gd"
+      ],
+      "members": [
+        "art/illustrated/works-fence/across.png",
+        "art/illustrated/works-fence/across_shadow.png",
+        "art/illustrated/works-fence/up.png",
+        "art/illustrated/works-fence/up_shadow.png"
       ]
     },
     "mother_carrying": {
