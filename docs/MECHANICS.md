@@ -2237,7 +2237,7 @@ his line passes within his catch of the doorway and of every corner of the landi
 (`InteriorMapPlan.run_down_the_stairs()`). **The door lets her back in at once while he is after her**,
 as soon as she presses into its opening or steps up onto its tile (`InteriorScene.let_her_turn_back_while()`),
 where any other door waits until she has been away from it. She is put down below it, so she is back in
-the hallway only if she turns as the picture stands, or within 0.1s of it at a run; later he has her
+the hallway only if she turns as the picture stands, or about 0.1s after at the latest; later he has her
 first. Back in the hallway she is safe, and the next step onto the door sends a fresh one from the top.
 On the lobby's threshold a runner is out of his reach, and the chase ends there; a walker he may still
 catch on it, while its fade begins.

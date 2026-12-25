@@ -1,9 +1,0 @@
-"""down_first.py CHECKOUT: after walker_patch.py, the walker goes straight down out of the masked man's doorway before it turns, as the suite's lines do."""
-import sys
-p=sys.argv[1]+'/src/dev/building_walker.gd'; s=open(p).read()
-a="	direction = direction.normalized()\n"; assert s.count(a)==1
-s=s.replace(a,a+"""	var out := _map.tile_to_world(_map.door("stairwell_right:landing_first").tile)
-	if _leg == wait_leg + 1 and absf(here.x - out.x) < 2.0 and here.y < out.y + 40.0:
-		direction = Vector2.DOWN
-""")
-open(p,'w').write(s)

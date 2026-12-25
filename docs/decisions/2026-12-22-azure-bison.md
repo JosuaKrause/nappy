@@ -52,7 +52,7 @@ real body, the real doors and their fades (`tests/probes/escape_stairwell_guard_
 - **Up the wrong flight**, up and toward him, and then running: 0.2 s is in time after up to 0.3 s of standing, 0.35 s after up
   to 0.1 s, half a second never.
 - **Standing where she is put down** is caught 0.9 s after the picture.
-- **Turning back to the door** works only at once, walking or running, or after 0.1 s at a run.
+- **Turning back to the door** works only at once, walking or running, or about 0.1 s after at the latest.
 
 **The player's sentence on going back is not kept, open to their overturn:** "some masked pursuers that run up the stairs
 that can be avoided by going into a corridor and letting them pass." (the record M102, the finale's brief). The door takes

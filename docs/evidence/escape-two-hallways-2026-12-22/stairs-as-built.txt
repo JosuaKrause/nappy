@@ -1,421 +1,332 @@
 == lines
-STAIRS down-left from row 8 (the first below the doorway) | walk 0.00 | caught at 3.05s | closest 23.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 0.00 | through at 2.22s | closest 130.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 0.10 | through at 2.42s | closest 113.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 0.20 | through at 2.52s | closest 99.4px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 0.30 | through at 2.65s | closest 85.5px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 0.40 | through at 2.68s | closest 69.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 0.50 | through at 2.78s | closest 53.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 0.60 | through at 2.92s | closest 44.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 0.70 | through at 2.98s | closest 32.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 0.80 | caught at 1.02s | closest 20.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 0.90 | caught at 1.02s | closest 21.4px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 1.00 | caught at 1.05s | closest 20.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 1.10 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | run after 1.20 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | walk then run 0.00 | through at 2.25s | closest 130.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | walk then run 0.50 | through at 2.48s | closest 106.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | walk then run 1.00 | through at 2.65s | closest 82.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | walk then run 1.50 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | walk then run 2.00 | through at 3.12s | closest 37.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | walk then run 2.50 | through at 3.42s | closest 35.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | walk then run 3.00 | caught at 3.08s | closest 21.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | wrong flight 0.20 then run 0.00 | through at 2.58s | closest 86.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | wrong flight 0.20 then run 0.10 | through at 2.65s | closest 76.5px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | wrong flight 0.20 then run 0.20 | through at 2.75s | closest 59.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | wrong flight 0.20 then run 0.30 | through at 2.78s | closest 44.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | wrong flight 0.35 then run 0.00 | through at 2.82s | closest 53.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | wrong flight 0.35 then run 0.10 | through at 2.82s | closest 45.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | wrong flight 0.35 then run 0.20 | through at 2.95s | closest 29.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | wrong flight 0.35 then run 0.30 | caught at 0.75s | closest 21.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | wrong flight 0.50 then run 0.00 | caught at 0.62s | closest 19.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | wrong flight 0.50 then run 0.10 | caught at 0.65s | closest 17.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | wrong flight 0.50 then run 0.20 | caught at 0.68s | closest 18.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | wrong flight 0.50 then run 0.30 | caught at 0.72s | closest 20.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk 0.00 | caught at 3.08s | closest 19.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.00 | through at 2.45s | closest 128.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.10 | through at 2.52s | closest 117.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.20 | through at 2.62s | closest 100.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.30 | through at 2.75s | closest 79.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.40 | through at 2.85s | closest 64.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.50 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.60 | through at 3.02s | closest 43.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.70 | through at 3.12s | closest 32.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.80 | caught at 1.02s | closest 20.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.90 | caught at 1.02s | closest 21.4px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 1.00 | caught at 1.05s | closest 20.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 1.10 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 1.20 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 0.00 | through at 2.45s | closest 128.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 0.50 | through at 2.62s | closest 100.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 1.00 | through at 2.75s | closest 79.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 1.50 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 2.00 | through at 3.12s | closest 37.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 2.50 | through at 3.38s | closest 35.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 3.00 | caught at 3.08s | closest 20.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.20 then run 0.00 | through at 2.72s | closest 84.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.20 then run 0.10 | through at 2.68s | closest 82.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.20 then run 0.20 | through at 2.85s | closest 64.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.20 then run 0.30 | through at 2.95s | closest 50.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.35 then run 0.00 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.35 then run 0.10 | through at 3.02s | closest 43.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.35 then run 0.20 | through at 3.12s | closest 29.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.35 then run 0.30 | caught at 0.75s | closest 21.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.50 then run 0.00 | caught at 0.62s | closest 19.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.50 then run 0.10 | caught at 0.65s | closest 17.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.50 then run 0.20 | caught at 0.68s | closest 18.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.50 then run 0.30 | caught at 0.72s | closest 20.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | walk 0.00 | caught at 2.95s | closest 23.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 10 | run after 0.00 | through at 2.58s | closest 106.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 10 | run after 0.10 | through at 2.75s | closest 79.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | run after 0.20 | through at 2.82s | closest 69.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | run after 0.30 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | run after 0.40 | through at 2.98s | closest 47.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | run after 0.50 | through at 3.15s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | run after 0.60 | through at 3.22s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | run after 0.70 | through at 3.32s | closest 32.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | run after 0.80 | caught at 1.02s | closest 20.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | run after 0.90 | caught at 1.02s | closest 21.4px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | run after 1.00 | caught at 1.05s | closest 20.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | run after 1.10 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | run after 1.20 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | walk then run 0.00 | through at 2.62s | closest 100.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 10 | walk then run 0.50 | through at 2.82s | closest 69.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 10 | walk then run 1.00 | through at 2.98s | closest 47.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 10 | walk then run 1.50 | through at 3.28s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 10 | walk then run 2.00 | through at 3.45s | closest 30.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 10 | walk then run 2.50 | caught at 3.18s | closest 18.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 10 | walk then run 3.00 | caught at 2.95s | closest 23.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 10 | wrong flight 0.20 then run 0.00 | through at 2.85s | closest 64.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 10 | wrong flight 0.20 then run 0.10 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | wrong flight 0.20 then run 0.20 | through at 3.02s | closest 43.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | wrong flight 0.20 then run 0.30 | through at 3.18s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | wrong flight 0.35 then run 0.00 | through at 3.08s | closest 38.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 10 | wrong flight 0.35 then run 0.10 | through at 3.18s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | wrong flight 0.35 then run 0.20 | through at 3.28s | closest 29.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | wrong flight 0.35 then run 0.30 | caught at 0.75s | closest 21.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | wrong flight 0.50 then run 0.00 | caught at 0.62s | closest 19.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 10 | wrong flight 0.50 then run 0.10 | caught at 0.65s | closest 17.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | wrong flight 0.50 then run 0.20 | caught at 0.68s | closest 18.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 10 | wrong flight 0.50 then run 0.30 | caught at 0.72s | closest 20.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | walk 0.00 | caught at 2.82s | closest 22.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.00 | through at 2.62s | closest 100.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.10 | through at 2.72s | closest 84.5px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.20 | through at 2.82s | closest 69.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.30 | through at 2.95s | closest 50.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.40 | through at 3.08s | closest 38.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.50 | through at 3.12s | closest 37.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.60 | through at 3.22s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.70 | through at 3.38s | closest 32.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.80 | caught at 1.02s | closest 20.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.90 | caught at 1.02s | closest 21.4px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 1.00 | caught at 1.05s | closest 20.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 1.10 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | run after 1.20 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 0.00 | through at 2.58s | closest 106.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 0.50 | through at 2.82s | closest 69.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 1.00 | through at 2.88s | closest 59.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 1.50 | through at 3.18s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 2.00 | through at 3.38s | closest 36.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 2.50 | caught at 3.15s | closest 22.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 3.00 | caught at 2.82s | closest 22.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.20 then run 0.00 | through at 2.95s | closest 50.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.20 then run 0.10 | through at 2.95s | closest 50.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.20 then run 0.20 | through at 3.02s | closest 43.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.20 then run 0.30 | through at 3.15s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.35 then run 0.00 | through at 3.18s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.35 then run 0.10 | through at 3.22s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.35 then run 0.20 | through at 3.32s | closest 29.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.35 then run 0.30 | caught at 0.75s | closest 21.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.50 then run 0.00 | caught at 0.62s | closest 19.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.50 then run 0.10 | caught at 0.65s | closest 17.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.50 then run 0.20 | caught at 0.68s | closest 18.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.50 then run 0.30 | caught at 0.72s | closest 20.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | walk 0.00 | caught at 2.58s | closest 23.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 0.00 | through at 2.65s | closest 95.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 0.10 | through at 2.78s | closest 74.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 0.20 | through at 2.88s | closest 59.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 0.30 | through at 2.98s | closest 47.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 0.40 | through at 3.12s | closest 37.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 0.50 | through at 3.22s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 0.60 | through at 3.28s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 0.70 | through at 3.42s | closest 32.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 0.80 | caught at 1.02s | closest 20.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 0.90 | caught at 1.02s | closest 21.4px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 1.00 | caught at 1.05s | closest 20.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 1.10 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | run after 1.20 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | walk then run 0.00 | through at 2.65s | closest 95.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | walk then run 0.50 | through at 2.82s | closest 69.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | walk then run 1.00 | through at 3.08s | closest 38.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | walk then run 1.50 | through at 3.28s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | walk then run 2.00 | through at 3.48s | closest 25.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | walk then run 2.50 | caught at 3.22s | closest 18.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | walk then run 3.00 | caught at 2.58s | closest 23.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.20 then run 0.00 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.20 then run 0.10 | through at 3.05s | closest 40.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.20 then run 0.20 | through at 3.12s | closest 37.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.20 then run 0.30 | through at 3.22s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.35 then run 0.00 | through at 3.18s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.35 then run 0.10 | through at 3.25s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.35 then run 0.20 | through at 3.35s | closest 29.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.35 then run 0.30 | caught at 0.75s | closest 21.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.50 then run 0.00 | caught at 0.62s | closest 19.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.50 then run 0.10 | caught at 0.65s | closest 17.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.50 then run 0.20 | caught at 0.68s | closest 18.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.50 then run 0.30 | caught at 0.72s | closest 20.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | walk 0.00 | caught at 2.22s | closest 23.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 0.00 | through at 2.72s | closest 84.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 0.10 | through at 2.85s | closest 64.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 0.20 | through at 2.95s | closest 50.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 0.30 | through at 3.05s | closest 40.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 0.40 | through at 3.18s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 0.50 | through at 3.25s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 0.60 | through at 3.35s | closest 36.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 0.70 | through at 3.45s | closest 25.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 0.80 | caught at 1.02s | closest 20.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 0.90 | caught at 1.02s | closest 21.4px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 1.00 | caught at 1.05s | closest 20.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 1.10 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | run after 1.20 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | walk then run 0.00 | through at 2.72s | closest 84.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | walk then run 0.50 | through at 2.88s | closest 59.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | walk then run 1.00 | through at 3.15s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | walk then run 1.50 | through at 3.32s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | walk then run 2.00 | caught at 3.15s | closest 21.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | walk then run 2.50 | caught at 2.22s | closest 23.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | walk then run 3.00 | caught at 2.22s | closest 23.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | wrong flight 0.20 then run 0.00 | through at 3.02s | closest 43.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | wrong flight 0.20 then run 0.10 | through at 3.02s | closest 43.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | wrong flight 0.20 then run 0.20 | through at 3.12s | closest 37.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | wrong flight 0.20 then run 0.30 | through at 3.22s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | wrong flight 0.35 then run 0.00 | through at 3.22s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | wrong flight 0.35 then run 0.10 | through at 3.28s | closest 36.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | wrong flight 0.35 then run 0.20 | through at 3.45s | closest 29.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | wrong flight 0.35 then run 0.30 | caught at 0.75s | closest 21.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | wrong flight 0.50 then run 0.00 | caught at 0.62s | closest 19.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | wrong flight 0.50 then run 0.10 | caught at 0.65s | closest 17.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | wrong flight 0.50 then run 0.20 | caught at 0.68s | closest 18.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS up-left from row 11 (the slowest way) | wrong flight 0.50 then run 0.30 | caught at 0.72s | closest 20.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | walk 0.00 | caught at 3.08s | closest 22.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS steered down the shortest way | run after 0.00 | through at 2.28s | closest 134.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS steered down the shortest way | run after 0.10 | through at 2.42s | closest 116.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | run after 0.20 | through at 2.52s | closest 103.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | run after 0.30 | through at 2.65s | closest 89.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | run after 0.40 | through at 2.68s | closest 72.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | run after 0.50 | through at 2.85s | closest 56.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | run after 0.60 | through at 2.92s | closest 39.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | run after 0.70 | through at 2.98s | closest 26.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | run after 0.80 | caught at 0.98s | closest 21.4px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | run after 0.90 | caught at 1.02s | closest 20.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | run after 1.00 | caught at 1.05s | closest 19.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | run after 1.10 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | run after 1.20 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | walk then run 0.00 | through at 2.28s | closest 134.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS steered down the shortest way | walk then run 0.50 | through at 2.55s | closest 109.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS steered down the shortest way | walk then run 1.00 | through at 2.65s | closest 86.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS steered down the shortest way | walk then run 1.50 | through at 2.88s | closest 59.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS steered down the shortest way | walk then run 2.00 | through at 3.05s | closest 40.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS steered down the shortest way | walk then run 2.50 | through at 3.35s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS steered down the shortest way | walk then run 3.00 | caught at 3.08s | closest 22.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS steered down the shortest way | wrong flight 0.20 then run 0.00 | through at 2.55s | closest 91.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS steered down the shortest way | wrong flight 0.20 then run 0.10 | through at 2.65s | closest 81.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | wrong flight 0.20 then run 0.20 | through at 2.72s | closest 64.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | wrong flight 0.20 then run 0.30 | through at 2.82s | closest 47.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | wrong flight 0.35 then run 0.00 | through at 2.85s | closest 58.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS steered down the shortest way | wrong flight 0.35 then run 0.10 | through at 2.85s | closest 46.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | wrong flight 0.35 then run 0.20 | through at 2.95s | closest 29.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | wrong flight 0.35 then run 0.30 | caught at 0.75s | closest 21.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | wrong flight 0.50 then run 0.00 | caught at 0.62s | closest 19.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS steered down the shortest way | wrong flight 0.50 then run 0.10 | caught at 0.65s | closest 17.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | wrong flight 0.50 then run 0.20 | caught at 0.68s | closest 18.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS steered down the shortest way | wrong flight 0.50 then run 0.30 | caught at 0.72s | closest 20.2px | stood still 0.00s | he was 177px from her as the picture stood
+STAIRS down-left from where the door puts her down | walk 0.00 | caught at 2.82s | closest 21.8px, 21.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 25px as the door took her
+STAIRS down-left from where the door puts her down | run after 0.00 | through at 2.15s | closest 123.9px, 123.9px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 196px as the door took her
+STAIRS down-left from where the door puts her down | run after 0.10 | through at 2.25s | closest 110.4px, 110.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 180px as the door took her
+STAIRS down-left from where the door puts her down | run after 0.20 | through at 2.35s | closest 96.6px, 96.6px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 162px as the door took her
+STAIRS down-left from where the door puts her down | run after 0.30 | through at 2.45s | closest 82.7px, 82.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 145px as the door took her
+STAIRS down-left from where the door puts her down | run after 0.40 | through at 2.58s | closest 65.7px, 70.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 128px as the door took her
+STAIRS down-left from where the door puts her down | run after 0.50 | through at 2.65s | closest 56.4px, 59.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 111px as the door took her
+STAIRS down-left from where the door puts her down | run after 0.60 | through at 2.82s | closest 39.1px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 94px as the door took her
+STAIRS down-left from where the door puts her down | run after 0.70 | through at 2.85s | closest 37.3px, 37.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 77px as the door took her
+STAIRS down-left from where the door puts her down | run after 0.80 | caught at 0.98s | closest 23.1px, 23.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | run after 0.90 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | run after 1.00 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | run after 1.10 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | run after 1.20 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | walk then run 0.00 | through at 2.18s | closest 123.9px, 123.9px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 196px as the door took her
+STAIRS down-left from where the door puts her down | walk then run 0.50 | through at 2.28s | closest 101.0px, 101.0px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 171px as the door took her
+STAIRS down-left from where the door puts her down | walk then run 1.00 | through at 2.55s | closest 70.7px, 94.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 131px as the door took her
+STAIRS down-left from where the door puts her down | walk then run 1.50 | through at 2.75s | closest 44.6px, 94.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 92px as the door took her
+STAIRS down-left from where the door puts her down | walk then run 2.00 | through at 3.02s | closest 36.8px, 61.4px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 54px as the door took her
+STAIRS down-left from where the door puts her down | walk then run 2.50 | through at 3.18s | closest 30.7px, 33.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 31px as the door took her
+STAIRS down-left from where the door puts her down | walk then run 3.00 | caught at 2.82s | closest 21.8px, 21.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 25px as the door took her
+STAIRS down-left from where the door puts her down | wrong flight 0.20 then run 0.00 | through at 2.45s | closest 64.5px, 64.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 151px as the door took her
+STAIRS down-left from where the door puts her down | wrong flight 0.20 then run 0.10 | through at 2.52s | closest 53.4px, 53.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 131px as the door took her
+STAIRS down-left from where the door puts her down | wrong flight 0.20 then run 0.20 | through at 2.62s | closest 40.9px, 40.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 114px as the door took her
+STAIRS down-left from where the door puts her down | wrong flight 0.20 then run 0.30 | through at 2.75s | closest 29.9px, 29.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 97px as the door took her
+STAIRS down-left from where the door puts her down | wrong flight 0.35 then run 0.00 | through at 2.62s | closest 38.8px, 38.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 116px as the door took her
+STAIRS down-left from where the door puts her down | wrong flight 0.35 then run 0.10 | through at 2.75s | closest 26.3px, 26.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 105px as the door took her
+STAIRS down-left from where the door puts her down | wrong flight 0.35 then run 0.20 | caught at 0.62s | closest 20.9px, 20.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | wrong flight 0.35 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | wrong flight 0.50 then run 0.00 | caught at 0.52s | closest 16.5px, 16.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | wrong flight 0.50 then run 0.10 | caught at 0.55s | closest 23.0px, 23.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | wrong flight 0.50 then run 0.20 | caught at 0.62s | closest 15.5px, 15.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | wrong flight 0.50 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk 0.00 | caught at 2.82s | closest 21.8px, 21.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 25px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.00 | through at 2.22s | closest 123.9px, 123.9px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 196px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.10 | through at 2.25s | closest 110.4px, 110.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 180px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.20 | through at 2.35s | closest 96.6px, 96.6px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 162px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.30 | through at 2.52s | closest 75.7px, 82.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 145px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.40 | through at 2.55s | closest 70.7px, 70.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 128px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.50 | through at 2.72s | closest 48.1px, 59.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 111px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.60 | through at 2.75s | closest 44.6px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 94px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.70 | through at 2.92s | closest 36.8px, 37.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 77px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.80 | caught at 0.98s | closest 23.1px, 23.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 0.90 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 1.00 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 1.10 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | run after 1.20 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 0.00 | through at 2.15s | closest 123.9px, 123.9px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 196px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 0.50 | through at 2.35s | closest 101.0px, 101.0px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 171px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 1.00 | through at 2.55s | closest 70.7px, 94.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 131px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 1.50 | through at 2.75s | closest 44.6px, 94.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 92px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 2.00 | through at 3.05s | closest 36.8px, 61.4px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 54px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 2.50 | through at 3.15s | closest 30.7px, 33.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 31px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | walk then run 3.00 | caught at 2.82s | closest 21.8px, 21.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 25px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.20 then run 0.00 | through at 2.45s | closest 76.5px, 76.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 142px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.20 then run 0.10 | through at 2.55s | closest 63.8px, 63.8px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 138px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.20 then run 0.20 | through at 2.58s | closest 47.0px, 47.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 121px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.20 then run 0.30 | through at 2.72s | closest 32.3px, 32.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 104px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.35 then run 0.00 | through at 2.75s | closest 39.7px, 39.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 92px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.35 then run 0.10 | through at 2.82s | closest 26.3px, 26.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 88px as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.35 then run 0.20 | caught at 0.62s | closest 20.9px, 20.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.35 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.50 then run 0.00 | caught at 0.52s | closest 16.5px, 16.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.50 then run 0.10 | caught at 0.55s | closest 23.0px, 23.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.50 then run 0.20 | caught at 0.62s | closest 15.5px, 15.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 9 (the row above the flight's head tread, the quickest way) | wrong flight 0.50 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | walk 0.00 | caught at 2.92s | closest 17.1px, 17.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | run after 0.00 | through at 2.42s | closest 91.5px, 127.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 156px as the door took her
+STAIRS down-left from row 10 | run after 0.10 | through at 2.55s | closest 70.7px, 114.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 138px as the door took her
+STAIRS down-left from row 10 | run after 0.20 | through at 2.62s | closest 61.0px, 111.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 121px as the door took her
+STAIRS down-left from row 10 | run after 0.30 | through at 2.72s | closest 48.1px, 93.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 104px as the door took her
+STAIRS down-left from row 10 | run after 0.40 | through at 2.82s | closest 39.1px, 76.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 87px as the door took her
+STAIRS down-left from row 10 | run after 0.50 | through at 2.92s | closest 36.8px, 59.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 70px as the door took her
+STAIRS down-left from row 10 | run after 0.60 | through at 3.02s | closest 36.8px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 54px as the door took her
+STAIRS down-left from row 10 | run after 0.70 | through at 3.12s | closest 36.5px, 40.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 40px as the door took her
+STAIRS down-left from row 10 | run after 0.80 | caught at 0.98s | closest 23.1px, 23.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | run after 0.90 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | run after 1.00 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | run after 1.10 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | run after 1.20 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | walk then run 0.00 | through at 2.42s | closest 91.5px, 127.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 156px as the door took her
+STAIRS down-left from row 10 | walk then run 0.50 | through at 2.55s | closest 70.7px, 112.0px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 133px as the door took her
+STAIRS down-left from row 10 | walk then run 1.00 | through at 2.82s | closest 39.1px, 94.0px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 85px as the door took her
+STAIRS down-left from row 10 | walk then run 1.50 | through at 3.02s | closest 36.8px, 68.3px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 60px as the door took her
+STAIRS down-left from row 10 | walk then run 2.00 | through at 3.22s | closest 28.4px, 31.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 28px as the door took her
+STAIRS down-left from row 10 | walk then run 2.50 | caught at 2.95s | closest 17.0px, 17.0px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | walk then run 3.00 | caught at 2.92s | closest 17.1px, 17.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | wrong flight 0.20 then run 0.00 | through at 2.72s | closest 48.1px, 76.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 105px as the door took her
+STAIRS down-left from row 10 | wrong flight 0.20 then run 0.10 | through at 2.75s | closest 44.6px, 63.8px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 92px as the door took her
+STAIRS down-left from row 10 | wrong flight 0.20 then run 0.20 | through at 2.85s | closest 37.5px, 47.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 75px as the door took her
+STAIRS down-left from row 10 | wrong flight 0.20 then run 0.30 | through at 2.95s | closest 32.3px, 32.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 59px as the door took her
+STAIRS down-left from row 10 | wrong flight 0.35 then run 0.00 | through at 2.95s | closest 36.8px, 39.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 60px as the door took her
+STAIRS down-left from row 10 | wrong flight 0.35 then run 0.10 | through at 3.02s | closest 26.3px, 26.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 54px as the door took her
+STAIRS down-left from row 10 | wrong flight 0.35 then run 0.20 | caught at 0.62s | closest 20.9px, 20.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | wrong flight 0.35 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | wrong flight 0.50 then run 0.00 | caught at 0.52s | closest 16.5px, 16.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | wrong flight 0.50 then run 0.10 | caught at 0.55s | closest 23.0px, 23.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | wrong flight 0.50 then run 0.20 | caught at 0.62s | closest 15.5px, 15.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from row 10 | wrong flight 0.50 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | walk 0.00 | caught at 2.85s | closest 21.7px, 21.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.00 | through at 2.42s | closest 91.5px, 124.4px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 154px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.10 | through at 2.55s | closest 70.7px, 114.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 133px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.20 | through at 2.62s | closest 61.0px, 107.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 116px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.30 | through at 2.72s | closest 48.1px, 93.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 99px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.40 | through at 2.82s | closest 39.1px, 76.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 82px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.50 | through at 2.95s | closest 36.8px, 59.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 65px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.60 | through at 3.02s | closest 36.8px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 50px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.70 | through at 3.12s | closest 33.5px, 38.2px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 36px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.80 | caught at 0.98s | closest 23.1px, 23.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 0.90 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 1.00 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 1.10 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | run after 1.20 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 0.00 | through at 2.45s | closest 86.2px, 124.4px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 154px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 0.50 | through at 2.45s | closest 86.2px, 94.2px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 144px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 1.00 | through at 2.72s | closest 48.1px, 91.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 102px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 1.50 | through at 2.92s | closest 36.8px, 72.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 64px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 2.00 | through at 3.22s | closest 32.4px, 35.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 32px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 2.50 | caught at 2.92s | closest 19.2px, 19.2px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | walk then run 3.00 | caught at 2.85s | closest 21.7px, 21.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.20 then run 0.00 | through at 2.68s | closest 52.1px, 76.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 104px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.20 then run 0.10 | through at 2.75s | closest 44.6px, 63.8px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 92px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.20 then run 0.20 | through at 2.92s | closest 36.8px, 47.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 75px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.20 then run 0.30 | through at 2.95s | closest 32.3px, 32.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 59px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.35 then run 0.00 | through at 2.95s | closest 36.8px, 39.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 60px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.35 then run 0.10 | through at 3.02s | closest 26.3px, 26.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 50px as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.35 then run 0.20 | caught at 0.62s | closest 20.9px, 20.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.35 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.50 then run 0.00 | caught at 0.52s | closest 16.5px, 16.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.50 then run 0.10 | caught at 0.55s | closest 23.0px, 23.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.50 then run 0.20 | caught at 0.62s | closest 15.5px, 15.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 10 (level with the flight's head tread) | wrong flight 0.50 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | walk 0.00 | caught at 2.62s | closest 22.6px, 22.6px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 0.00 | through at 2.45s | closest 86.2px, 118.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 145px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 0.10 | through at 2.58s | closest 65.7px, 114.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 126px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 0.20 | through at 2.65s | closest 56.4px, 109.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 109px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 0.30 | through at 2.82s | closest 39.1px, 93.2px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 92px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 0.40 | through at 2.92s | closest 36.8px, 76.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 75px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 0.50 | through at 3.02s | closest 36.8px, 59.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 59px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 0.60 | through at 3.12s | closest 36.8px, 45.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 44px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 0.70 | through at 3.22s | closest 31.6px, 31.6px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 32px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 0.80 | caught at 0.98s | closest 23.1px, 23.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 0.90 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 1.00 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 1.10 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | run after 1.20 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | walk then run 0.00 | through at 2.48s | closest 80.9px, 118.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 145px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | walk then run 0.50 | through at 2.62s | closest 61.0px, 113.9px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 115px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | walk then run 1.00 | through at 2.85s | closest 37.5px, 84.6px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 81px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | walk then run 1.50 | through at 3.05s | closest 36.8px, 52.0px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 45px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | walk then run 2.00 | caught at 2.88s | closest 23.5px, 23.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | walk then run 2.50 | caught at 2.98s | closest 17.4px, 17.4px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | walk then run 3.00 | caught at 2.62s | closest 22.6px, 22.6px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.20 then run 0.00 | through at 2.82s | closest 39.1px, 76.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 92px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.20 then run 0.10 | through at 2.82s | closest 39.1px, 63.8px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 81px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.20 then run 0.20 | through at 2.92s | closest 36.8px, 47.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 65px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.20 then run 0.30 | through at 3.02s | closest 32.3px, 32.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 49px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.35 then run 0.00 | through at 3.02s | closest 36.8px, 39.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 54px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.35 then run 0.10 | through at 3.12s | closest 26.3px, 26.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 40px as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.35 then run 0.20 | caught at 0.62s | closest 20.9px, 20.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.35 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.50 then run 0.00 | caught at 0.52s | closest 16.5px, 16.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.50 then run 0.10 | caught at 0.55s | closest 23.0px, 23.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.50 then run 0.20 | caught at 0.62s | closest 15.5px, 15.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS plain left from row 11 (the landing's lowest row) | wrong flight 0.50 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | walk 0.00 | caught at 2.35s | closest 22.5px, 22.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 0.00 | through at 2.52s | closest 75.7px, 114.4px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 138px as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 0.10 | through at 2.62s | closest 61.0px, 113.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 114px as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 0.20 | through at 2.78s | closest 41.5px, 97.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 97px as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 0.30 | through at 2.82s | closest 39.1px, 81.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 81px as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 0.40 | through at 2.95s | closest 36.8px, 65.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 64px as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 0.50 | through at 3.02s | closest 36.8px, 50.2px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 49px as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 0.60 | through at 3.12s | closest 34.5px, 35.6px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 36px as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 0.70 | caught at 1.38s | closest 23.2px, 23.2px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 0.80 | caught at 0.98s | closest 23.1px, 23.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 0.90 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 1.00 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 1.10 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | run after 1.20 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | walk then run 0.00 | through at 2.52s | closest 75.7px, 114.4px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 138px as the door took her
+STAIRS up-left from row 11 (the slowest way) | walk then run 0.50 | through at 2.72s | closest 48.1px, 105.2px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 104px as the door took her
+STAIRS up-left from row 11 (the slowest way) | walk then run 1.00 | through at 2.88s | closest 36.8px, 71.3px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 70px as the door took her
+STAIRS up-left from row 11 (the slowest way) | walk then run 1.50 | through at 3.12s | closest 33.3px, 41.6px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 36px as the door took her
+STAIRS up-left from row 11 (the slowest way) | walk then run 2.00 | caught at 2.92s | closest 20.1px, 20.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | walk then run 2.50 | caught at 2.35s | closest 22.5px, 22.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | walk then run 3.00 | caught at 2.35s | closest 22.5px, 22.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | wrong flight 0.20 then run 0.00 | through at 2.78s | closest 41.5px, 76.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 88px as the door took her
+STAIRS up-left from row 11 (the slowest way) | wrong flight 0.20 then run 0.10 | through at 2.82s | closest 39.1px, 63.8px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 81px as the door took her
+STAIRS up-left from row 11 (the slowest way) | wrong flight 0.20 then run 0.20 | through at 2.92s | closest 36.8px, 47.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 64px as the door took her
+STAIRS up-left from row 11 (the slowest way) | wrong flight 0.20 then run 0.30 | through at 3.02s | closest 32.3px, 32.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 49px as the door took her
+STAIRS up-left from row 11 (the slowest way) | wrong flight 0.35 then run 0.00 | through at 3.08s | closest 36.8px, 39.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 45px as the door took her
+STAIRS up-left from row 11 (the slowest way) | wrong flight 0.35 then run 0.10 | through at 3.15s | closest 26.3px, 26.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 36px as the door took her
+STAIRS up-left from row 11 (the slowest way) | wrong flight 0.35 then run 0.20 | caught at 0.62s | closest 20.9px, 20.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | wrong flight 0.35 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | wrong flight 0.50 then run 0.00 | caught at 0.52s | closest 16.5px, 16.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | wrong flight 0.50 then run 0.10 | caught at 0.55s | closest 23.0px, 23.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | wrong flight 0.50 then run 0.20 | caught at 0.62s | closest 15.5px, 15.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS up-left from row 11 (the slowest way) | wrong flight 0.50 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS steered down the shortest way | walk 0.00 | through at 3.05s | closest 28.3px, 46.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 40px as the door took her
+STAIRS steered down the shortest way | run after 0.00 | through at 2.05s | closest 126.3px, 126.3px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 214px as the door took her
+STAIRS steered down the shortest way | run after 0.10 | through at 2.15s | closest 109.0px, 109.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 203px as the door took her
+STAIRS steered down the shortest way | run after 0.20 | through at 2.28s | closest 95.1px, 95.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 186px as the door took her
+STAIRS steered down the shortest way | run after 0.30 | through at 2.38s | closest 81.2px, 81.2px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 168px as the door took her
+STAIRS steered down the shortest way | run after 0.40 | through at 2.45s | closest 66.4px, 66.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 151px as the door took her
+STAIRS steered down the shortest way | run after 0.50 | through at 2.52s | closest 53.2px, 53.2px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 134px as the door took her
+STAIRS steered down the shortest way | run after 0.60 | through at 2.62s | closest 45.4px, 45.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 116px as the door took her
+STAIRS steered down the shortest way | run after 0.70 | through at 2.75s | closest 36.3px, 36.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 99px as the door took her
+STAIRS steered down the shortest way | run after 0.80 | caught at 0.92s | closest 23.4px, 23.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS steered down the shortest way | run after 0.90 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS steered down the shortest way | run after 1.00 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS steered down the shortest way | run after 1.10 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS steered down the shortest way | run after 1.20 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS steered down the shortest way | walk then run 0.00 | through at 2.12s | closest 126.3px, 126.3px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 214px as the door took her
+STAIRS steered down the shortest way | walk then run 0.50 | through at 2.25s | closest 101.2px, 101.2px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 183px as the door took her
+STAIRS steered down the shortest way | walk then run 1.00 | through at 2.45s | closest 86.2px, 96.3px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 143px as the door took her
+STAIRS steered down the shortest way | walk then run 1.50 | through at 2.62s | closest 61.0px, 96.3px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 116px as the door took her
+STAIRS steered down the shortest way | walk then run 2.00 | through at 2.88s | closest 36.8px, 83.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 77px as the door took her
+STAIRS steered down the shortest way | walk then run 2.50 | through at 3.08s | closest 34.9px, 45.4px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 40px as the door took her
+STAIRS steered down the shortest way | walk then run 3.00 | through at 3.02s | closest 28.3px, 46.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 40px as the door took her
+STAIRS steered down the shortest way | wrong flight 0.20 then run 0.00 | through at 2.42s | closest 75.0px, 75.0px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 151px as the door took her
+STAIRS steered down the shortest way | wrong flight 0.20 then run 0.10 | through at 2.45s | closest 62.0px, 62.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 145px as the door took her
+STAIRS steered down the shortest way | wrong flight 0.20 then run 0.20 | through at 2.55s | closest 46.3px, 46.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 128px as the door took her
+STAIRS steered down the shortest way | wrong flight 0.20 then run 0.30 | through at 2.65s | closest 32.1px, 32.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 111px as the door took her
+STAIRS steered down the shortest way | wrong flight 0.35 then run 0.00 | through at 2.72s | closest 39.7px, 39.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 108px as the door took her
+STAIRS steered down the shortest way | wrong flight 0.35 then run 0.10 | through at 2.72s | closest 26.3px, 26.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 98px as the door took her
+STAIRS steered down the shortest way | wrong flight 0.35 then run 0.20 | caught at 0.62s | closest 20.9px, 20.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS steered down the shortest way | wrong flight 0.35 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS steered down the shortest way | wrong flight 0.50 then run 0.00 | caught at 0.52s | closest 16.5px, 16.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS steered down the shortest way | wrong flight 0.50 then run 0.10 | caught at 0.55s | closest 23.0px, 23.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS steered down the shortest way | wrong flight 0.50 then run 0.20 | caught at 0.62s | closest 15.5px, 15.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS steered down the shortest way | wrong flight 0.50 then run 0.30 | caught at 0.65s | closest 17.9px, 17.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
 == sticks
-STAIRS a stick 0 degrees below left from row 7 | walk 0.00 | caught at 0.58s | closest 19.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 0 degrees below left from row 7 | run after 0.20 | caught at 0.62s | closest 16.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 0 degrees below left from row 7 | walk then run 1.50 | caught at 0.58s | closest 19.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 5 degrees below left from row 7 | walk 0.00 | caught at 0.58s | closest 19.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 5 degrees below left from row 7 | run after 0.20 | caught at 0.62s | closest 17.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 5 degrees below left from row 7 | walk then run 1.50 | caught at 0.58s | closest 19.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 10 degrees below left from row 7 | walk 0.00 | caught at 0.58s | closest 20.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 10 degrees below left from row 7 | run after 0.20 | caught at 0.62s | closest 19.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 10 degrees below left from row 7 | walk then run 1.50 | caught at 0.58s | closest 20.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 15 degrees below left from row 7 | walk 0.00 | caught at 0.58s | closest 21.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 15 degrees below left from row 7 | run after 0.20 | caught at 0.62s | closest 22.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 15 degrees below left from row 7 | walk then run 1.50 | caught at 0.58s | closest 21.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 20 degrees below left from row 7 | walk 0.00 | caught at 0.58s | closest 22.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 20 degrees below left from row 7 | run after 0.20 | caught at 0.65s | closest 12.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 20 degrees below left from row 7 | walk then run 1.50 | caught at 0.58s | closest 22.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 25 degrees below left from row 7 | walk 0.00 | caught at 0.62s | closest 15.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 25 degrees below left from row 7 | run after 0.20 | caught at 0.65s | closest 15.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 25 degrees below left from row 7 | walk then run 1.50 | caught at 0.62s | closest 15.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 30 degrees below left from row 7 | walk 0.00 | caught at 0.62s | closest 17.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 30 degrees below left from row 7 | run after 0.20 | caught at 0.65s | closest 19.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 30 degrees below left from row 7 | walk then run 1.50 | caught at 0.62s | closest 17.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 35 degrees below left from row 7 | walk 0.00 | caught at 0.62s | closest 19.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 35 degrees below left from row 7 | run after 0.20 | caught at 0.68s | closest 10.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 35 degrees below left from row 7 | walk then run 1.50 | caught at 0.62s | closest 19.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 40 degrees below left from row 7 | walk 0.00 | caught at 0.62s | closest 21.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 40 degrees below left from row 7 | run after 0.20 | caught at 0.68s | closest 14.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 40 degrees below left from row 7 | walk then run 1.50 | caught at 0.62s | closest 21.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 45 degrees below left from row 7 | walk 0.00 | caught at 0.65s | closest 14.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 45 degrees below left from row 7 | run after 0.20 | caught at 0.72s | closest 16.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 45 degrees below left from row 7 | walk then run 1.50 | caught at 0.65s | closest 14.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 50 degrees below left from row 7 | walk 0.00 | caught at 0.65s | closest 20.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 50 degrees below left from row 7 | run after 0.20 | caught at 0.72s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 50 degrees below left from row 7 | walk then run 1.50 | caught at 0.65s | closest 20.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 55 degrees below left from row 7 | walk 0.00 | caught at 0.65s | closest 23.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 55 degrees below left from row 7 | run after 0.20 | caught at 0.75s | closest 15.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 55 degrees below left from row 7 | walk then run 1.50 | caught at 0.65s | closest 23.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 60 degrees below left from row 7 | walk 0.00 | caught at 0.68s | closest 21.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 60 degrees below left from row 7 | run after 0.20 | caught at 0.78s | closest 14.4px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 60 degrees below left from row 7 | walk then run 1.50 | caught at 0.68s | closest 21.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 65 degrees below left from row 7 | walk 0.00 | caught at 0.72s | closest 20.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 65 degrees below left from row 7 | run after 0.20 | through at 2.55s | closest 96.5px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 65 degrees below left from row 7 | walk then run 1.50 | caught at 0.72s | closest 20.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 70 degrees below left from row 7 | walk 0.00 | caught at 0.78s | closest 19.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 70 degrees below left from row 7 | run after 0.20 | through at 2.52s | closest 101.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 70 degrees below left from row 7 | walk then run 1.50 | caught at 0.78s | closest 19.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 75 degrees below left from row 7 | walk 0.00 | caught at 3.08s | closest 21.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 75 degrees below left from row 7 | run after 0.20 | through at 2.52s | closest 102.5px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 75 degrees below left from row 7 | walk then run 1.50 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 80 degrees below left from row 7 | walk 0.00 | caught at 3.05s | closest 21.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 80 degrees below left from row 7 | run after 0.20 | through at 2.65s | closest 95.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 80 degrees below left from row 7 | walk then run 1.50 | through at 2.95s | closest 50.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 85 degrees below left from row 7 | walk 0.00 | caught at 1.62s | closest 20.6px | stood still 0.47s | he was 176px from her as the picture stood
-STAIRS a stick 85 degrees below left from row 7 | run after 0.20 | caught at 1.62s | closest 20.1px | stood still 0.67s | he was 177px from her as the picture stood
-STAIRS a stick 85 degrees below left from row 7 | walk then run 1.50 | caught at 1.62s | closest 20.6px | stood still 0.47s | he was 176px from her as the picture stood
-STAIRS a stick 90 degrees below left from row 7 | walk 0.00 | caught at 1.62s | closest 20.7px | stood still 0.47s | he was 176px from her as the picture stood
-STAIRS a stick 90 degrees below left from row 7 | run after 0.20 | caught at 1.62s | closest 21.4px | stood still 0.67s | he was 177px from her as the picture stood
-STAIRS a stick 90 degrees below left from row 7 | walk then run 1.50 | caught at 1.62s | closest 20.7px | stood still 0.47s | he was 176px from her as the picture stood
-STAIRS a stick 0 degrees below left from row 8 | walk 0.00 | caught at 0.78s | closest 20.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 0 degrees below left from row 8 | run after 0.20 | through at 2.55s | closest 92.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 0 degrees below left from row 8 | walk then run 1.50 | caught at 0.78s | closest 20.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 5 degrees below left from row 8 | walk 0.00 | caught at 0.78s | closest 21.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 5 degrees below left from row 8 | run after 0.20 | through at 2.48s | closest 93.5px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 5 degrees below left from row 8 | walk then run 1.50 | caught at 0.78s | closest 21.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 10 degrees below left from row 8 | walk 0.00 | caught at 0.82s | closest 15.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 10 degrees below left from row 8 | run after 0.20 | through at 2.48s | closest 94.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 10 degrees below left from row 8 | walk then run 1.50 | caught at 0.82s | closest 15.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 15 degrees below left from row 8 | walk 0.00 | caught at 0.82s | closest 16.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 15 degrees below left from row 8 | run after 0.20 | through at 2.55s | closest 95.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 15 degrees below left from row 8 | walk then run 1.50 | caught at 0.82s | closest 16.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 20 degrees below left from row 8 | walk 0.00 | caught at 0.82s | closest 17.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 20 degrees below left from row 8 | run after 0.20 | through at 2.55s | closest 96.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 20 degrees below left from row 8 | walk then run 1.50 | caught at 0.82s | closest 17.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 25 degrees below left from row 8 | walk 0.00 | caught at 0.82s | closest 19.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 25 degrees below left from row 8 | run after 0.20 | through at 2.55s | closest 97.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 25 degrees below left from row 8 | walk then run 1.50 | caught at 0.82s | closest 19.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 30 degrees below left from row 8 | walk 0.00 | caught at 0.82s | closest 20.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 30 degrees below left from row 8 | run after 0.20 | through at 2.48s | closest 98.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 30 degrees below left from row 8 | walk then run 1.50 | caught at 0.82s | closest 20.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 35 degrees below left from row 8 | walk 0.00 | caught at 3.05s | closest 21.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 35 degrees below left from row 8 | run after 0.20 | through at 2.45s | closest 98.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 35 degrees below left from row 8 | walk then run 1.50 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 40 degrees below left from row 8 | walk 0.00 | caught at 3.05s | closest 22.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 40 degrees below left from row 8 | run after 0.20 | through at 2.48s | closest 98.5px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 40 degrees below left from row 8 | walk then run 1.50 | through at 2.85s | closest 64.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 45 degrees below left from row 8 | walk 0.00 | caught at 3.05s | closest 23.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 45 degrees below left from row 8 | run after 0.20 | through at 2.52s | closest 99.4px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 45 degrees below left from row 8 | walk then run 1.50 | through at 2.88s | closest 59.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 50 degrees below left from row 8 | walk 0.00 | caught at 3.08s | closest 20.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 50 degrees below left from row 8 | run after 0.20 | through at 2.52s | closest 100.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 50 degrees below left from row 8 | walk then run 1.50 | through at 2.88s | closest 59.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 55 degrees below left from row 8 | walk 0.00 | caught at 3.05s | closest 22.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 55 degrees below left from row 8 | run after 0.20 | through at 2.48s | closest 100.9px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 55 degrees below left from row 8 | walk then run 1.50 | through at 2.95s | closest 50.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 60 degrees below left from row 8 | walk 0.00 | caught at 3.05s | closest 22.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 60 degrees below left from row 8 | run after 0.20 | through at 2.48s | closest 101.5px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 60 degrees below left from row 8 | walk then run 1.50 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 65 degrees below left from row 8 | walk 0.00 | caught at 3.05s | closest 23.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 65 degrees below left from row 8 | run after 0.20 | through at 2.55s | closest 101.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 65 degrees below left from row 8 | walk then run 1.50 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 70 degrees below left from row 8 | walk 0.00 | caught at 3.08s | closest 21.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 70 degrees below left from row 8 | run after 0.20 | through at 2.62s | closest 100.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 70 degrees below left from row 8 | walk then run 1.50 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 75 degrees below left from row 8 | walk 0.00 | caught at 3.08s | closest 19.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 75 degrees below left from row 8 | run after 0.20 | through at 2.72s | closest 84.5px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 75 degrees below left from row 8 | walk then run 1.50 | through at 2.98s | closest 47.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 80 degrees below left from row 8 | walk 0.00 | caught at 3.05s | closest 23.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 80 degrees below left from row 8 | run after 0.20 | through at 2.82s | closest 69.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 80 degrees below left from row 8 | walk then run 1.50 | through at 3.18s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 85 degrees below left from row 8 | walk 0.00 | caught at 1.62s | closest 20.0px | stood still 0.47s | he was 176px from her as the picture stood
-STAIRS a stick 85 degrees below left from row 8 | run after 0.20 | caught at 1.62s | closest 19.8px | stood still 0.67s | he was 177px from her as the picture stood
-STAIRS a stick 85 degrees below left from row 8 | walk then run 1.50 | caught at 1.62s | closest 20.0px | stood still 0.47s | he was 176px from her as the picture stood
-STAIRS a stick 90 degrees below left from row 8 | walk 0.00 | caught at 1.62s | closest 20.7px | stood still 0.47s | he was 176px from her as the picture stood
-STAIRS a stick 90 degrees below left from row 8 | run after 0.20 | caught at 1.62s | closest 21.4px | stood still 0.67s | he was 177px from her as the picture stood
-STAIRS a stick 90 degrees below left from row 8 | walk then run 1.50 | caught at 1.62s | closest 20.7px | stood still 0.47s | he was 176px from her as the picture stood
-STAIRS a stick 0 degrees below left from row 9 | walk 0.00 | caught at 3.02s | closest 22.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 0 degrees below left from row 9 | run after 0.20 | through at 2.58s | closest 92.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 0 degrees below left from row 9 | walk then run 1.50 | through at 2.95s | closest 50.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 5 degrees below left from row 9 | walk 0.00 | caught at 3.05s | closest 21.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 5 degrees below left from row 9 | run after 0.20 | through at 2.62s | closest 94.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 5 degrees below left from row 9 | walk then run 1.50 | through at 2.88s | closest 59.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 10 degrees below left from row 9 | walk 0.00 | caught at 3.05s | closest 20.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 10 degrees below left from row 9 | run after 0.20 | through at 2.62s | closest 96.7px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 10 degrees below left from row 9 | walk then run 1.50 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 15 degrees below left from row 9 | walk 0.00 | caught at 3.05s | closest 21.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 15 degrees below left from row 9 | run after 0.20 | through at 2.62s | closest 103.1px | stood still 0.00s | he was 183px from her as the picture stood
-STAIRS a stick 15 degrees below left from row 9 | walk then run 1.50 | through at 2.92s | closest 55.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 20 degrees below left from row 9 | walk 0.00 | caught at 3.05s | closest 22.5px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 20 degrees below left from row 9 | run after 0.20 | through at 2.62s | closest 100.0px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 20 degrees below left from row 9 | walk then run 1.50 | through at 2.95s | closest 50.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 25 degrees below left from row 9 | walk 0.00 | caught at 3.05s | closest 23.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 25 degrees below left from row 9 | run after 0.20 | through at 2.65s | closest 95.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 25 degrees below left from row 9 | walk then run 1.50 | through at 2.98s | closest 47.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 30 degrees below left from row 9 | walk 0.00 | caught at 3.05s | closest 21.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 30 degrees below left from row 9 | run after 0.20 | through at 2.62s | closest 100.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 30 degrees below left from row 9 | walk then run 1.50 | through at 2.98s | closest 47.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 35 degrees below left from row 9 | walk 0.00 | caught at 3.05s | closest 21.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 35 degrees below left from row 9 | run after 0.20 | through at 2.68s | closest 89.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 35 degrees below left from row 9 | walk then run 1.50 | through at 2.85s | closest 64.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 40 degrees below left from row 9 | walk 0.00 | caught at 3.05s | closest 21.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 40 degrees below left from row 9 | run after 0.20 | through at 2.65s | closest 95.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 40 degrees below left from row 9 | walk then run 1.50 | through at 2.85s | closest 64.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 45 degrees below left from row 9 | walk 0.00 | caught at 3.08s | closest 19.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 45 degrees below left from row 9 | run after 0.20 | through at 2.62s | closest 100.6px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 45 degrees below left from row 9 | walk then run 1.50 | through at 2.95s | closest 50.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 50 degrees below left from row 9 | walk 0.00 | caught at 3.05s | closest 23.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 50 degrees below left from row 9 | run after 0.20 | through at 2.68s | closest 89.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 50 degrees below left from row 9 | walk then run 1.50 | through at 3.02s | closest 43.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 55 degrees below left from row 9 | walk 0.00 | caught at 3.08s | closest 20.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 55 degrees below left from row 9 | run after 0.20 | through at 2.68s | closest 89.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 55 degrees below left from row 9 | walk then run 1.50 | through at 2.98s | closest 47.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 60 degrees below left from row 9 | walk 0.00 | caught at 3.08s | closest 22.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 60 degrees below left from row 9 | run after 0.20 | through at 2.75s | closest 79.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 60 degrees below left from row 9 | walk then run 1.50 | through at 3.05s | closest 40.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 65 degrees below left from row 9 | walk 0.00 | caught at 3.08s | closest 23.0px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 65 degrees below left from row 9 | run after 0.20 | through at 2.75s | closest 79.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 65 degrees below left from row 9 | walk then run 1.50 | through at 3.08s | closest 38.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 70 degrees below left from row 9 | walk 0.00 | caught at 3.08s | closest 22.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 70 degrees below left from row 9 | run after 0.20 | through at 2.78s | closest 74.2px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 70 degrees below left from row 9 | walk then run 1.50 | through at 3.15s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 75 degrees below left from row 9 | walk 0.00 | caught at 2.98s | closest 22.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 75 degrees below left from row 9 | run after 0.20 | through at 2.82s | closest 69.1px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 75 degrees below left from row 9 | walk then run 1.50 | through at 3.22s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 80 degrees below left from row 9 | walk 0.00 | caught at 2.85s | closest 22.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 80 degrees below left from row 9 | run after 0.20 | through at 2.85s | closest 64.3px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS a stick 80 degrees below left from row 9 | walk then run 1.50 | through at 3.25s | closest 36.7px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS a stick 85 degrees below left from row 9 | walk 0.00 | caught at 1.62s | closest 19.8px | stood still 0.47s | he was 176px from her as the picture stood
-STAIRS a stick 85 degrees below left from row 9 | run after 0.20 | caught at 1.62s | closest 19.9px | stood still 0.67s | he was 177px from her as the picture stood
-STAIRS a stick 85 degrees below left from row 9 | walk then run 1.50 | caught at 1.62s | closest 19.8px | stood still 0.47s | he was 176px from her as the picture stood
-STAIRS a stick 90 degrees below left from row 9 | walk 0.00 | caught at 1.62s | closest 20.7px | stood still 0.47s | he was 176px from her as the picture stood
-STAIRS a stick 90 degrees below left from row 9 | run after 0.20 | caught at 1.62s | closest 21.4px | stood still 0.67s | he was 177px from her as the picture stood
-STAIRS a stick 90 degrees below left from row 9 | walk then run 1.50 | caught at 1.62s | closest 20.7px | stood still 0.47s | he was 176px from her as the picture stood
+STAIRS a stick 0 degrees below left | walk 0.00 | caught at 2.82s | closest 22.7px, 22.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 25px as the door took her
+STAIRS a stick 0 degrees below left | run after 0.00 | through at 2.15s | closest 114.2px, 114.2px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 200px as the door took her
+STAIRS a stick 0 degrees below left | run after 0.30 | through at 2.45s | closest 70.7px, 70.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 143px as the door took her
+STAIRS a stick 0 degrees below left | run after 0.60 | through at 2.75s | closest 42.7px, 42.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 92px as the door took her
+STAIRS a stick 5 degrees below left | walk 0.00 | through at 3.12s | closest 23.8px, 37.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 33px as the door took her
+STAIRS a stick 5 degrees below left | run after 0.00 | through at 2.18s | closest 114.9px, 114.9px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 200px as the door took her
+STAIRS a stick 5 degrees below left | run after 0.30 | through at 2.45s | closest 71.8px, 71.8px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 143px as the door took her
+STAIRS a stick 5 degrees below left | run after 0.60 | through at 2.78s | closest 41.5px, 43.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 92px as the door took her
+STAIRS a stick 10 degrees below left | walk 0.00 | through at 3.08s | closest 24.2px, 33.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 29px as the door took her
+STAIRS a stick 10 degrees below left | run after 0.00 | through at 2.18s | closest 115.7px, 115.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 201px as the door took her
+STAIRS a stick 10 degrees below left | run after 0.30 | through at 2.38s | closest 72.7px, 72.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 157px as the door took her
+STAIRS a stick 10 degrees below left | run after 0.60 | through at 2.72s | closest 45.1px, 45.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 105px as the door took her
+STAIRS a stick 15 degrees below left | walk 0.00 | through at 3.15s | closest 24.3px, 34.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 30px as the door took her
+STAIRS a stick 15 degrees below left | run after 0.00 | through at 1.92s | closest 116.6px, 116.6px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 236px as the door took her
+STAIRS a stick 15 degrees below left | run after 0.30 | through at 2.42s | closest 73.0px, 73.0px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 149px as the door took her
+STAIRS a stick 15 degrees below left | run after 0.60 | through at 2.72s | closest 46.6px, 46.6px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 97px as the door took her
+STAIRS a stick 20 degrees below left | walk 0.00 | through at 3.02s | closest 25.0px, 42.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 37px as the door took her
+STAIRS a stick 20 degrees below left | run after 0.00 | through at 2.08s | closest 117.9px, 117.9px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 214px as the door took her
+STAIRS a stick 20 degrees below left | run after 0.30 | through at 2.42s | closest 73.9px, 73.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 149px as the door took her
+STAIRS a stick 20 degrees below left | run after 0.60 | through at 2.78s | closest 41.5px, 47.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 97px as the door took her
+STAIRS a stick 25 degrees below left | walk 0.00 | through at 3.05s | closest 25.3px, 38.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 32px as the door took her
+STAIRS a stick 25 degrees below left | run after 0.00 | through at 2.15s | closest 119.3px, 119.3px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 206px as the door took her
+STAIRS a stick 25 degrees below left | run after 0.30 | through at 2.42s | closest 75.8px, 75.8px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 150px as the door took her
+STAIRS a stick 25 degrees below left | run after 0.60 | through at 2.75s | closest 44.6px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 98px as the door took her
+STAIRS a stick 30 degrees below left | walk 0.00 | through at 3.12s | closest 25.7px, 38.6px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 33px as the door took her
+STAIRS a stick 30 degrees below left | run after 0.00 | through at 2.15s | closest 118.8px, 118.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 206px as the door took her
+STAIRS a stick 30 degrees below left | run after 0.30 | through at 2.45s | closest 77.7px, 77.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 142px as the door took her
+STAIRS a stick 30 degrees below left | run after 0.60 | through at 2.82s | closest 39.1px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 91px as the door took her
+STAIRS a stick 35 degrees below left | walk 0.00 | through at 3.12s | closest 25.1px, 38.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 33px as the door took her
+STAIRS a stick 35 degrees below left | run after 0.00 | through at 2.15s | closest 120.7px, 120.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 207px as the door took her
+STAIRS a stick 35 degrees below left | run after 0.30 | through at 2.45s | closest 79.6px, 79.6px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 143px as the door took her
+STAIRS a stick 35 degrees below left | run after 0.60 | through at 2.75s | closest 44.6px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 92px as the door took her
+STAIRS a stick 40 degrees below left | walk 0.00 | through at 3.12s | closest 24.0px, 38.6px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 33px as the door took her
+STAIRS a stick 40 degrees below left | run after 0.00 | through at 2.15s | closest 122.3px, 122.3px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 208px as the door took her
+STAIRS a stick 40 degrees below left | run after 0.30 | through at 2.48s | closest 80.9px, 81.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 144px as the door took her
+STAIRS a stick 40 degrees below left | run after 0.60 | through at 2.75s | closest 44.6px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 93px as the door took her
+STAIRS a stick 45 degrees below left | walk 0.00 | caught at 2.82s | closest 21.8px, 21.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 25px as the door took her
+STAIRS a stick 45 degrees below left | run after 0.00 | through at 2.15s | closest 123.9px, 123.9px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 196px as the door took her
+STAIRS a stick 45 degrees below left | run after 0.30 | through at 2.45s | closest 82.7px, 82.7px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 145px as the door took her
+STAIRS a stick 45 degrees below left | run after 0.60 | through at 2.75s | closest 44.6px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 94px as the door took her
+STAIRS a stick 50 degrees below left | walk 0.00 | caught at 2.82s | closest 20.1px, 20.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 20px as the door took her
+STAIRS a stick 50 degrees below left | run after 0.00 | through at 2.18s | closest 125.5px, 125.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 188px as the door took her
+STAIRS a stick 50 degrees below left | run after 0.30 | through at 2.52s | closest 75.7px, 84.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 136px as the door took her
+STAIRS a stick 50 degrees below left | run after 0.60 | through at 2.82s | closest 39.1px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 86px as the door took her
+STAIRS a stick 55 degrees below left | walk 0.00 | caught at 2.82s | closest 21.0px, 21.0px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS a stick 55 degrees below left | run after 0.00 | through at 2.22s | closest 124.4px, 127.3px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 189px as the door took her
+STAIRS a stick 55 degrees below left | run after 0.30 | through at 2.62s | closest 61.0px, 86.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 125px as the door took her
+STAIRS a stick 55 degrees below left | run after 0.60 | through at 2.85s | closest 37.5px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 74px as the door took her
+STAIRS a stick 60 degrees below left | walk 0.00 | caught at 2.85s | closest 17.4px, 17.4px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS a stick 60 degrees below left | run after 0.00 | through at 2.22s | closest 124.4px, 129.4px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 190px as the door took her
+STAIRS a stick 60 degrees below left | run after 0.30 | through at 2.55s | closest 70.7px, 88.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 126px as the door took her
+STAIRS a stick 60 degrees below left | run after 0.60 | through at 2.85s | closest 37.5px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 76px as the door took her
+STAIRS a stick 65 degrees below left | walk 0.00 | caught at 2.85s | closest 20.6px, 20.6px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS a stick 65 degrees below left | run after 0.00 | through at 2.25s | closest 118.9px, 133.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 179px as the door took her
+STAIRS a stick 65 degrees below left | run after 0.30 | through at 2.62s | closest 61.0px, 89.8px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 116px as the door took her
+STAIRS a stick 65 degrees below left | run after 0.60 | through at 2.92s | closest 36.8px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 65px as the door took her
+STAIRS a stick 70 degrees below left | walk 0.00 | caught at 2.92s | closest 15.6px, 15.6px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS a stick 70 degrees below left | run after 0.00 | through at 2.35s | closest 102.3px, 136.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 168px as the door took her
+STAIRS a stick 70 degrees below left | run after 0.30 | through at 2.65s | closest 56.4px, 91.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 110px as the door took her
+STAIRS a stick 70 degrees below left | run after 0.60 | through at 3.02s | closest 36.8px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 60px as the door took her
+STAIRS a stick 75 degrees below left | walk 0.00 | caught at 2.92s | closest 21.0px, 21.0px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS a stick 75 degrees below left | run after 0.00 | through at 2.35s | closest 102.3px, 131.7px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 162px as the door took her
+STAIRS a stick 75 degrees below left | run after 0.30 | through at 2.65s | closest 56.4px, 92.2px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 109px as the door took her
+STAIRS a stick 75 degrees below left | run after 0.60 | through at 2.98s | closest 36.8px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 59px as the door took her
+STAIRS a stick 80 degrees below left | walk 0.00 | caught at 2.88s | closest 22.5px, 22.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS a stick 80 degrees below left | run after 0.00 | through at 2.38s | closest 96.9px, 127.9px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 157px as the door took her
+STAIRS a stick 80 degrees below left | run after 0.30 | through at 2.75s | closest 44.6px, 92.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 104px as the door took her
+STAIRS a stick 80 degrees below left | run after 0.60 | through at 3.02s | closest 36.8px, 48.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 55px as the door took her
+STAIRS a stick 85 degrees below left | walk 0.00 | caught at 1.35s | closest 21.6px, 21.6px before the door took her | stood still 0.60s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS a stick 85 degrees below left | run after 0.00 | caught at 1.35s | closest 21.6px, 21.6px before the door took her | stood still 0.83s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS a stick 85 degrees below left | run after 0.30 | caught at 1.35s | closest 21.8px, 21.8px before the door took her | stood still 0.53s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS a stick 85 degrees below left | run after 0.60 | caught at 1.35s | closest 21.8px, 21.8px before the door took her | stood still 0.23s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS a stick 90 degrees below left | walk 0.00 | caught at 1.35s | closest 22.5px, 22.5px before the door took her | stood still 0.60s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS a stick 90 degrees below left | run after 0.00 | caught at 1.35s | closest 22.2px, 22.2px before the door took her | stood still 0.83s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS a stick 90 degrees below left | run after 0.30 | caught at 1.35s | closest 23.0px, 23.0px before the door took her | stood still 0.53s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS a stick 90 degrees below left | run after 0.60 | caught at 1.35s | closest 23.0px, 23.0px before the door took her | stood still 0.23s | he was 164px from her as the picture stood, infpx as the door took her
 == back
-STAIRS down-left from row 8 (the first below the doorway) | stand 0.00 | caught at 1.05s | closest 20.8px | stood still 0.00s | he was 177px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 0.00 | back at 0.45s | closest 104.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 0.10 | back at 0.65s | closest 73.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 0.20 | back at 0.78s | closest 54.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 0.30 | back at 0.98s | closest 33.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 0.40 | caught at 0.98s | closest 21.3px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 0.50 | caught at 0.92s | closest 23.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 0.60 | caught at 1.02s | closest 17.9px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 0.70 | caught at 1.15s | closest 14.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 0.80 | caught at 1.22s | closest 18.6px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 0.90 | caught at 1.28s | closest 23.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 1.00 | caught at 1.38s | closest 18.8px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 1.10 | caught at 1.48s | closest 21.4px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 1.20 | caught at 1.68s | closest 22.2px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 1.30 | caught at 1.72s | closest 20.1px | stood still 0.00s | he was 176px from her as the picture stood
-STAIRS down-left from row 8 (the first below the doorway) | back after 1.40 | caught at 1.78s | closest 21.0px | stood still 0.00s | he was 176px from her as the picture stood
+STAIRS down-left from where the door puts her down | stand 0.00 | caught at 0.92s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | stand then walk back 0.00 | back at 0.68s | closest 37.6px, 96.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 89px as the door took her
+STAIRS down-left from where the door puts her down | stand then run back 0.00 | back at 0.62s | closest 42.5px, 108.4px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 98px as the door took her
+STAIRS down-left from where the door puts her down | walk out then walk back 0.00 | back at 0.65s | closest 40.3px, 96.8px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 89px as the door took her
+STAIRS down-left from where the door puts her down | stand then walk back 0.10 | back at 0.78s | closest 27.6px, 74.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 68px as the door took her
+STAIRS down-left from where the door puts her down | stand then run back 0.10 | back at 0.72s | closest 36.9px, 87.2px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 78px as the door took her
+STAIRS down-left from where the door puts her down | walk out then walk back 0.10 | caught at 0.78s | closest 22.3px, 22.3px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, 50px as the door took her
+STAIRS down-left from where the door puts her down | stand then walk back 0.20 | caught at 0.78s | closest 23.5px, 23.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 51px as the door took her
+STAIRS down-left from where the door puts her down | stand then run back 0.20 | caught at 0.78s | closest 23.5px, 23.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 61px as the door took her
+STAIRS down-left from where the door puts her down | walk out then walk back 0.20 | caught at 0.75s | closest 19.4px, 19.4px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | stand then walk back 0.30 | caught at 0.78s | closest 23.3px, 23.3px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 37px as the door took her
+STAIRS down-left from where the door puts her down | stand then run back 0.30 | caught at 0.78s | closest 23.5px, 23.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 46px as the door took her
+STAIRS down-left from where the door puts her down | walk out then walk back 0.30 | caught at 0.75s | closest 22.1px, 22.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | stand then walk back 0.40 | caught at 0.75s | closest 20.9px, 20.9px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 21px as the door took her
+STAIRS down-left from where the door puts her down | stand then run back 0.40 | caught at 0.78s | closest 23.5px, 23.5px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, 33px as the door took her
+STAIRS down-left from where the door puts her down | walk out then walk back 0.40 | caught at 0.88s | closest 21.5px, 21.5px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | stand then walk back 0.50 | caught at 0.78s | closest 16.6px, 16.6px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | stand then run back 0.50 | caught at 0.75s | closest 21.4px, 21.4px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | walk out then walk back 0.50 | caught at 0.98s | closest 16.1px, 16.1px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | stand then walk back 0.60 | caught at 0.82s | closest 17.8px, 17.8px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | stand then run back 0.60 | caught at 0.82s | closest 15.1px, 15.1px before the door took her | stood still 0.00s | he was 164px from her as the picture stood, infpx as the door took her
+STAIRS down-left from where the door puts her down | walk out then walk back 0.60 | caught at 1.05s | closest 20.9px, 20.9px before the door took her | stood still 0.00s | he was 163px from her as the picture stood, infpx as the door took her
