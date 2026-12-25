@@ -2189,6 +2189,10 @@ func add_slices_beside_it(slices: Array[Node2D], feet: PackedVector2Array) -> vo
 func overhangs() -> Overhangs:
 	return _drawn_in.overhangs() if _is_drawn_in_a_world() else null
 
+## The light laid over everything the world this instance is drawn in draws, white where no world draws it.
+func light_over_it() -> Color:
+	return _drawn_in.light_over_everything() if _is_drawn_in_a_world() else Color.WHITE
+
 ## Whether a world draws this instance and is still standing.
 func _is_drawn_in_a_world() -> bool:
 	return _drawn_in != null and is_instance_valid(_drawn_in)

@@ -47,6 +47,8 @@ func run(t: TestRunner) -> void:
 ## along. With full-cell blockers beside the flight the same walks zigzag between flat and 80
 ## degrees, since the blockers' corners are closer together across the slope than her body is wide.
 const _STAIR_HEADING_TOLERANCE := 2.0
+## The row of the landing the upper flight ends on and the lower one leaves from.
+const FIRST_LANDING_ROW := 8
 const _STAIR_WALKS := [
 	# [local start, the next landing's column, action, second_row]
 	[Vector2i(1, 2), 8, "move_right", false], [Vector2i(1, 3), 8, "move_right", true],
@@ -83,6 +85,10 @@ func _test_her_body_walks_every_flight_at_45_degrees(t: TestRunner) -> void:
 			var action: String = walk[2]
 			var second_row: bool = walk[3]
 			var label := "%s shaft from %s, %s" % [side, walk[0], action]
+			# The burning shaft's lower flight is no walk: its steps are shut (`BuildingPlan.burning_steps()`,
+			# held by `tests/test_building_rooms.gd`). The other shaft has the same flight.
+			if side == BuildingPlan.BURNING_SIDE and (walk[0] as Vector2i).y > FIRST_LANDING_ROW:
+				continue
 			t.check(f.floor_kind_at(start) == InteriorTile.Kind.STAIRWELL_FLOOR,
 					"%s: starts on a landing tile" % label)
 			for a: String in ["move_left", "move_right", "move_up", "move_down"]:

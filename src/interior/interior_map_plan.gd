@@ -44,9 +44,6 @@ var _walls: Dictionary = {}
 var _start_tile := Vector2i.ZERO
 ## `id -> Door`, every door in the building.
 var _doors: Dictionary = {}
-## Apartment recesses that look locked but do not change the hallway's floor or routing. They are
-## kept apart from `_doors`: an apartment is scenery, while a `Door` is a playable transition.
-var _locked_thresholds: Array[Vector2i] = []
 ## `Vector2i(-1, -1)` unless the basement's own exit has been placed.
 var _exit_tile := Vector2i(-1, -1)
 ## Every barricaded entrance position — read by the renderer to place the barricade and by tests
@@ -124,10 +121,6 @@ func add_waypoint(id: String, tile: Vector2i) -> void:
 func add_door(placed: Door) -> void:
 	_doors[placed.id] = placed
 
-## Marks `tile` as a locked threshold.
-func lock_threshold(tile: Vector2i) -> void:
-	_locked_thresholds.append(tile)
-
 ## Marks `tile` as an entrance from the street.
 func add_entrance(tile: Vector2i) -> void:
 	_entrance_tiles.append(tile)
@@ -198,10 +191,6 @@ func exit_position() -> Vector2i:
 func entrance_positions() -> Array[Vector2i]:
 	return _entrance_tiles
 
-## The locked thresholds' tiles.
-func locked_threshold_positions() -> Array[Vector2i]:
-	return _locked_thresholds
-
 ## The tiles the heap of rubble lies on; no size for none.
 func rubble_area() -> Rect2i:
 	return _rubble
@@ -209,10 +198,6 @@ func rubble_area() -> Rect2i:
 ## Every door's id.
 func door_ids() -> Array:
 	return _doors.keys()
-
-## Whether a waypoint `id` was named.
-func has_waypoint(id: String) -> bool:
-	return _waypoints.has(id)
 
 func door(id: String) -> Door:
 	return _doors.get(id)

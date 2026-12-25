@@ -9,14 +9,17 @@ extends RefCounted
 ## The building's events in `scene`, added under `parent`, started from `rng`'s next draw. The seed
 ## is kept on the manager's metadata so `restart()` starts the same building again. The manager is
 ## handed `run`, the caller's own `RunState`, and `atlas` as the pages it draws from where the caller
-## holds them (a manager handed none makes its own on entering the tree).
+## holds them (a manager handed none makes its own on entering the tree). With `drawer` its events are drawn through that.
 static func events_in(parent: Node, scene: InteriorScene,
-		rng: RandomNumberGenerator, run: RunState, atlas: AtlasLibrary = null) -> EventManager:
+		rng: RandomNumberGenerator, run: RunState, atlas: AtlasLibrary = null,
+		drawer: EventDrawer = null) -> EventManager:
 	var surroundings := EventSurroundings.new().reading(Shipped.rows()) \
 			.on(scene.map()).moving_by(scene.navigator()) \
 			.drawn_in(scene)
 	if atlas != null:
 		surroundings.drawn_from(atlas)
+	if drawer != null:
+		surroundings.drawing_through(drawer)
 	var events := EventManager.new(Shipped.rows(), surroundings)
 	events.use_bus(EventBus)
 	events.stream_within(INF)

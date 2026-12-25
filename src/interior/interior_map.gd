@@ -94,26 +94,15 @@ static func _mark_diagonal_clearances(f: InteriorMapPlan) -> void:
 
 # -------------------------------------------------------------------------------- hallway ---
 
-## Rows 0 (north, walled) and 1 (south, the apartment-door edge) — a hallway is always these two.
+## Rows 0 (north, walled) and 1 (south, the apartment-door edge) — a hallway is always these two. Its wall is in its
+## picture (`BuildingRooms`): from the west, window and wall lamp three times over, a window, the lift, a window, and
+## wall lamp and window three times over (the player's own pattern, inbox #1971 in merry-swan).
 const HALLWAY_LENGTH := 15
-## The lift stands in the middle of the wall, with the same run either side of it.
-const LIFT_COLUMN := HALLWAY_LENGTH / 2
-## The north wall of a hallway is, from the west, window and wall lamp three times over, a window, the
-## lift, a window, and wall lamp and window three times over (the player's own pattern, inbox #1971 in merry-swan):
-## `W L W L W L W E W L W L W L W`, fifteen tiles, eight windows and six lamps, to the five windows her
-## building's front has on each floor; the stair doors stand at the two ends of the south row,
-## under a window each. Column 8, which `TOP_FLOOR_RUBBLE` sits under, is a window.
-const WINDOW_COLUMNS: Array[int] = [0, 2, 4, 6, 8, 10, 12, 14]
-const LAMP_COLUMNS: Array[int] = [1, 3, 5, 9, 11, 13]
 const LEFT_DOOR_COLUMN := 0
 const RIGHT_DOOR_COLUMN := HALLWAY_LENGTH - 1
 ## Her own apartment door, top floor only — implied on the south edge below the view, the same
 ## as every other apartment door on every floor.
 const HALLWAY_START_COLUMN := HALLWAY_LENGTH / 2
-## The sparse south-edge apartment recesses read as individual apartments instead of a repeated
-## floor trim. The starting recess is included so her home has the same visual language.
-const LOCKED_APARTMENT_COLUMNS: Array[int] = [2, 5, HALLWAY_START_COLUMN, 10]
-
 ## The ceiling down across the top floor, local to that hallway's own origin: two columns, **both
 ## rows**, between her own door at column 7 and the right stair door at column 14.
 ##
@@ -124,9 +113,8 @@ const LOCKED_APARTMENT_COLUMNS: Array[int] = [2, 5, HALLWAY_START_COLUMN, 10]
 ## 64px-deep corridor reads as a strip of decoration; 64px reads as a collapse.
 ##
 ## **Columns 8 and 9 rather than any other pair.** Anywhere strictly between the two doors closes
-## the same ground, and these are the pair that sits under a window (column 8) and clear of every
-## apartment recess (`LOCKED_APARTMENT_COLUMNS`), so nothing it covers is a threshold somebody
-## could mistake for a way through.
+## the same ground, and these are the pair the hallway's picture has the ceiling down on, clear of every
+## apartment's door, so nothing it covers is a threshold somebody could mistake for a way through.
 const TOP_FLOOR_RUBBLE := Rect2i(8, 0, 2, 2)
 
 ## `id` is "hallway_second" (hers, the top one) or "hallway_first" — the part name every door and
@@ -136,18 +124,10 @@ static func _build_hallway(f: InteriorMapPlan, id: String, origin: Vector2i, is_
 	for x in HALLWAY_LENGTH:
 		f.paint_floor(origin + Vector2i(x, 0), InteriorTile.Kind.HALLWAY_FLOOR_EDGE_N)
 		f.paint_floor(origin + Vector2i(x, 1), InteriorTile.Kind.HALLWAY_FLOOR_EDGE_S)
-		f.paint_wall(origin + Vector2i(x, 0), InteriorTile.Kind.WALL)
-	f.paint_wall(origin + Vector2i(LIFT_COLUMN, 0), InteriorTile.Kind.LIFT_DOOR)
-	for c in WINDOW_COLUMNS:
-		f.paint_wall(origin + Vector2i(c, 0), InteriorTile.Kind.WINDOW)
-	for c in LAMP_COLUMNS:
-		f.paint_wall(origin + Vector2i(c, 0), InteriorTile.Kind.WALL_LAMP)
 
 	# The two open notches — one at each end, opposite the sketch's both-at-the-right (playtest 55).
 	_add_door(f, "%s:left" % id, origin + Vector2i(LEFT_DOOR_COLUMN, 1), "stairwell_left:landing_%s" % id.trim_prefix("hallway_"))
 	_add_door(f, "%s:right" % id, origin + Vector2i(RIGHT_DOOR_COLUMN, 1), "stairwell_right:landing_%s" % id.trim_prefix("hallway_"))
-	for column in LOCKED_APARTMENT_COLUMNS:
-		f.lock_threshold(origin + Vector2i(column, 1))
 
 	var start := origin + Vector2i(HALLWAY_START_COLUMN, 1)
 	f.add_waypoint(id, start)
