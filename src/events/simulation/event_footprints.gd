@@ -116,6 +116,24 @@ static func footprint_of(row: EventDef) -> Rect2:
 	var its := _own_footprint_of(left)
 	return its if not box.has_area() else box.merge(its)
 
+## `footprint_of()` with room all round for what the step a thing takes on the tick it is made, before it is first
+## drawn (`EventManager`'s own step), brings nearer beyond the room the footprint has already: what a place it comes
+## to out of her sight is worked out with, so that a fast one is not in her view on its first frame. The step is a
+## tick's seconds, `Engine.time_scale` over the ticks a second, at its fastest, with the bob of that step.
+##
+## **No more than that**: somebody walking away from a pursuer is gained on by 51 px a second, so every pixel here
+## is a fiftieth of a second more between the badge and the day-3 dog, whose half second the player approved.
+static func arriving_footprint_of(row: EventDef) -> Rect2:
+	var box := footprint_of(row)
+	if not box.has_area():
+		return box
+	var step := maxf(row.speed(), row.chase_speed()) * Engine.time_scale / float(Engine.physics_ticks_per_second)
+	var bob := absf(sin(step * EventPictures.BOB_PER_PX)) * EventPictures.BOB_HEIGHT
+	return box.grow(maxf(step + bob - _ROOM_FOR_BOB_AND_RIM, 0.0))
+
+## The room `footprint_of()` keeps all round a picture, for its bob and the excitement halo's rim.
+const _ROOM_FOR_BOB_AND_RIM := EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN
+
 ## `footprint_of()` without what the row leaves behind: everything its own look can put on the
 ## screen.
 static func _own_footprint_of(row: EventDef) -> Rect2:
@@ -154,10 +172,9 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	# it is first drawn (`EventManager`'s own step), which is shorter than the two together and is what the
 	# long shadow needs of it. The danger caret's rectangle gets the same room all round, since the step
 	# brings it nearer her as it does the rest.
-	var room := EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN
-	box = box.grow(room)
+	box = box.grow(_ROOM_FOR_BOB_AND_RIM)
 	if row.has_a_field() or row.ends_the_day():
-		box = box.merge(_with_the_drop(row, EventPictures.largest_mark_rect().grow(room)))
+		box = box.merge(_with_the_drop(row, EventPictures.largest_mark_rect().grow(_ROOM_FOR_BOB_AND_RIM)))
 	return box
 
 ## `box`, of somebody `row` draws from a model (`EventPictures.modelled()`), at every place he is drawn at from

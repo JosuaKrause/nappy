@@ -20,7 +20,9 @@ const _FOLDER := "illustrated/burst-water-main/"
 ## How long the ground of the burst water main is, along a street running across and along one running up.
 const _MAIN_ACROSS := 154.0
 const _MAIN_UP := 132.0
-## How far past its ground, along its street, the cones round it stand, in px.
+## How far past its ground, along its street, the farthest foot of a cone on a sidewalk reaches, in px: this far on a street
+## running up, 13 on one running across. The cone in the middle of the street stands farther out, up to 28 and up to 40, where
+## nothing is put down that asks (a sack leans on a wall).
 const _CONES_PAST := 24.0
 
 
@@ -136,8 +138,8 @@ func half_extents(runs_up: bool, street_px: float) -> Vector2:
 	return Vector2(_long_up if runs_up else _long_across, street_px) * 0.5
 
 
-## How far past its ground, along its street, something that belongs to it still stands: what nothing else may stand in, though
-## she and the crowd walk there.
+## How far past its ground, along its street, its cones on the sidewalks still stand: what nothing else may stand in there,
+## though she and the crowd walk there.
 func reaches_past() -> float:
 	return _CONES_PAST
 

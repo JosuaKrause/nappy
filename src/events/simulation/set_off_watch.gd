@@ -136,5 +136,5 @@ static func _reach_during_the_badge(row: EventDef) -> float:
 ## of her sight now, her standing at `her`.
 func _out_of_sight(row: EventDef, at: Vector2, her: Vector2, margin: float) -> bool:
 	var siting := SpawnSiting.over(null, _world.visible_view())
-	var asked := siting.ask_in_sight(EventFootprints.footprint_of(row).grow(margin), null, her)
+	var asked := siting.ask_in_sight(EventFootprints.arriving_footprint_of(row).grow(margin), null, her)
 	return siting.allows(SpawnSiting.Rule.OUT_OF_SIGHT, asked, at)

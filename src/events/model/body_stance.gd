@@ -228,8 +228,8 @@ func street_loop() -> StreetLoop.Loop:
 		return null
 	return StreetLoop.of(_row.body().loops_as()).on_a_street(runs_up(), _is_paved)
 
-## **The ground it is seen to stand on**: the ground it covers, and for what shuts its whole street the cones on either side
-## of it too (`StreetLoop.reaches_past()`).
+## **The ground it is seen to stand on**: the ground it covers, and for what shuts its whole street the cones on the
+## sidewalks beside it too (`StreetLoop.reaches_past()`).
 func ground_it_is_seen_on() -> ShutGround:
 	if _row.body().loops_as() == &"":
 		return ground_it_covers()

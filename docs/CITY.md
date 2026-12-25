@@ -673,9 +673,9 @@ square.
 | --- | --- | --- | --- | --- |
 | ground | 10×12 tiles | 27×12 tiles | 10×30 tiles | 27×30 tiles |
 | in px, a street's tiles being wider | 320×384 | 928×384 | 320×1008 | 928×1008 |
-| one walk across it | 5.4 s | 10.1 s | 11.0 s | 14.9 s |
-| a full meter of calm | 7.9 s | 11.2 s | 11.2 s | 15.9 s |
-| walks across it to fill the meter | 1.5 | 1.1 | 1.02 | 1.07 |
+| one walk across it | 4.0 s | 7.5 s | 8.1 s | 11.0 s |
+| a full meter of calm | 6.0 s | 8.4 s | 8.4 s | 11.9 s |
+| walks across it to fill the meter | 1.5 | 1.1 | 1.04 | 1.08 |
 
 The rate curve needed nothing adding for the new shape and that is the point of it being a curve:
 `sleepiness_calm_multiplier` is `1 / sqrt(blocks)`, so a two-block lot lands between the other two
@@ -2571,7 +2571,7 @@ power station's: its facade is drawn whole whatever its condition says, and its 
 has no wall at all (`RowGround.tiles_for()` refuses that front to a row that burns). And not first on
 a street with too little road for the engine it calls, which stays on a road all the way
 (`RoadsToAFront.is_short_of_road()`): a pedestrian street, or a stretch a precinct's paving cuts off
-at one end with less than `RoadsToAFront.ROOM` (1157px) of road at the other. Such a front burns only
+at one end with less than `RoadsToAFront.ROOM` (1216px) of road at the other. Such a front burns only
 where a look at her way offers the fire no other within a block of it, and only where a road ends in
 reach of it.
 

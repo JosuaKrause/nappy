@@ -24,7 +24,6 @@ shape = SubResource("CircleShape2D_pram")
 process_callback = 0
 zoom = Vector2(2, 2)
 position_smoothing_enabled = true
-position_smoothing_speed = 6.0
 
 [node name="Baby" type="Node" parent="."]
 script = ExtResource("2_baby")

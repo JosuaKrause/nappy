@@ -89,8 +89,9 @@ that is none that fits, the main stands at the place with room nearest the middl
   street: 60 stood before a door and 13 across an alley in place of 125 and 30, for a sixth more crashes (471 to 545), which is a change of the day's balance nobody asked for.
 - **The power station's door is never behind one.**
 
-**With the garbage (#2772)**: a sack or a heap keeps clear of a main's ground as of every plan of the day (`TakenGround`), and of its cones, which stand up to 24 px past
-that ground (`StreetLoop.reaches_past()`, `BodyStance.ground_it_is_seen_on()`): its ground alone would have let a sack stand in a cone. Over five cities on days 7, 9, 13 and
+**With the garbage (#2772)**: a sack or a heap keeps clear of a main's ground as of every plan of the day (`TakenGround`), and of its cones on the sidewalks: 24 px past
+that ground (`StreetLoop.reaches_past()`, `BodyStance.ground_it_is_seen_on()`), which is how far the farthest of their feet reaches on a street running up, against 13 on one
+running across. The cone in the middle of the street stands farther out, 21 to 28 px and 31 to 40, where no sack comes, since each leans on a wall. Its ground alone would have let a sack stand in a cone. Over five cities on days 7, 9, 13 and
 14, 198 mains, none stands in a main or its cones, and heaps stand beside them. Litter lies on the ground under the water and the slabs, and is covered by them.
 
 **Choices the words left open, each open to the player's overturn.**

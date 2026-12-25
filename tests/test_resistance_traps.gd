@@ -905,7 +905,7 @@ func _assert_a_trap_row_is_announced_before_it_can_catch_her(t: TestRunner, id: 
 ## bare instance of `def` (`robber_giving_chase` or `van_guard_giving_chase`) created at `start`
 ## from her, the moment his warning is over, as `EventManager.spawn_warned()` creates him: already
 ## chasing. A walk is under way when he appears (the handover does not stop her); a run
-## gets up to speed at `Tuning.ACCELERATION`. `turn_to_run_after`, if given, reverses her into a run
+## gets up to speed at `Tuning.quickness()`. `turn_to_run_after`, if given, reverses her into a run
 ## away from him that many seconds after he appears. The real Baby charges this run, awake at zero
 ## excitement with no world noise or recovery; crying ends the attempt rather than counting as escape.
 ##
@@ -943,7 +943,7 @@ func _walk_the_trap(t: TestRunner, def: EventDef, start: Vector2, speed: float,
 		var wanted := speed
 		if elapsed >= turn_to_run_after:
 			wanted = -Tuning.RUN_SPEED
-		velocity = move_toward(velocity, wanted, Tuning.ACCELERATION * STEP)
+		velocity = move_toward(velocity, wanted, Tuning.quickness(Vector2(velocity, 0.0), Vector2(wanted, 0.0)) * STEP)
 		her += bearing * velocity * STEP
 		stroller.position = her
 		stroller.velocity = bearing * velocity
