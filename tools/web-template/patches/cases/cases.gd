@@ -141,7 +141,8 @@ class FreesItself:
 
 	func ends() -> int:
 		var kept := 7
-		free()
+		var itself: Variant = self  # A release does not know a bare free() while it compiles.
+		itself.free()
 		return kept
 
 

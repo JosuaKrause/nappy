@@ -30,7 +30,7 @@ any source, so Godot cannot import its compiler or exported binaries.
 `patches/godot-4.7.2-kept-method-lookup.patch` has a script's instance keep which function a
 method's name means. **Why:** the lag on a phone is nearly all GDScript, and stock Godot searches the
 script, and then every script above it, for the name at every call. With the patch the game's tick
-is about a tenth cheaper on a desktop page (the record sunny-ibis-kept-methods has the figures).
+is about a tenth cheaper on a desktop page (the record sunny-ibis-azure-heron has the figures).
 Godot has no such thing of its own: its pull request
 [122088](https://github.com/godotengine/godot/pull/122088) is a draft that does not yet say when an
 answer is to be forgotten.
