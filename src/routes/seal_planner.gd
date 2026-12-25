@@ -462,11 +462,9 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 
 # --------------------------------------------------------- the tutorial route ---
 
-## The rows that teach one of day 1's lessons on the route (`DawnTutorial`): the market stall the
-## noise she passes wide and the delivery van the sidewalk that makes her cross. Only the van's
-## entry does work here: the stall's reach already passes `_tutorial_mouth_most_reach()`, and the entry
-## stays so the lesson rows are left out by what they are, whatever their reach is set to.
-const _TUTORIAL_LESSON_ROWS := [TutorialLessons.NOISE_PASSED_WIDE, TutorialLessons.SHUTS_HER_SIDEWALK]
+## The rows that teach one of day 1's lessons on the route by shutting her sidewalk (`DawnTutorial`): the moving
+## van, the first thing she meets, and the delivery van two streets on.
+const _TUTORIAL_LESSON_ROWS := [TutorialLessons.SHUTS_HER_FIRST_SIDEWALK, TutorialLessons.SHUTS_HER_SIDEWALK]
 
 ## How far across her line a soft pair at a side street's mouth may reach before it can refuse a
 ## lesson's tiles: the distance between the two lanes of a sidewalk where they are nearest, 36px on a street running

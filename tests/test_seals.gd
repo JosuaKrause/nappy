@@ -1897,7 +1897,7 @@ func _bodies_at_mouth(map: CityMap, seals: Array[EventPlan], segment: StreetNetw
 ## both its sidewalks blocked and the street open *(gentle-owl #1253, the player: "doesn't have to
 ## be a full hard seal -- street can be open -- just both sidewalks need to be blocked")*. Each
 ## side street's mouth on the route carries a whole soft pair (never thinned, never the delivery
-## van, lesson (4)'s row, nor a pair reaching past one sidewalk lane across her line, such as the
+## van or the moving van, the rows of lessons (2) and (4), nor a pair reaching past one sidewalk lane across her line, such as the
 ## café tables, which can refuse a lesson's tiles), or across a precinct the burst water main,
 ## standing far enough in that no body, with her own beside it, reaches the route's junction box.
 func _test_day_one_seals_each_side_street_at_its_mouth(t: TestRunner) -> void:
@@ -1911,6 +1911,7 @@ func _test_day_two_seals_each_side_street_at_its_mouth(t: TestRunner) -> void:
 
 func _ask_each_mouth_of_a_tutorial_day(t: TestRunner, day: int) -> void:
 	var mouths := 0
+	var lesson_vans: Array[String] = [TutorialLessons.SHUTS_HER_FIRST_SIDEWALK, TutorialLessons.SHUTS_HER_SIDEWALK]
 	for map in _maps:
 		var tutorial := _tutorial_for(map, day)
 		t.check(tutorial != null, "seed %d: day %d has a tutorial route" % [map.city_seed(), day])
@@ -1938,9 +1939,9 @@ func _ask_each_mouth_of_a_tutorial_day(t: TestRunner, day: int) -> void:
 					"seed %d: side street %s has a thing on either sidewalk at its mouth (%d bodies)"
 					% [map.city_seed(), segment.key(), bodies.size()])
 			for plan in bodies:
-				t.check(plan.row_id() != "delivery_van",
-						"seed %d: no side street of the route is sealed with the delivery van (%s)"
-						% [map.city_seed(), segment.key()])
+				t.check(not plan.row_id() in lesson_vans,
+						"seed %d: no side street of the route is sealed with a lesson's own van (%s, %s)"
+						% [map.city_seed(), plan.row_id(), segment.key()])
 				t.check(plan.line_reach() <= Lattices.game().nearest_far_lane_px(),
 						"seed %d: the %s at %s's mouth reaches %.0fpx across her line, no more "
 						% [map.city_seed(), plan.row_id(), segment.key(), plan.line_reach()]
