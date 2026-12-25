@@ -1472,8 +1472,8 @@ screen rows fall in. On an east–west street, its vertical
 image (and its shadow, for the fallen tree, which draws one — see
 `look()` above) is centred on the event's ground point; the bottom-centred anchor
 used for an upright person would shift the whole scene onto the northern pavement. The car accident is drawn from its
-models, the two cars and each person a node at its own feet (`CrashLook`), and the burst water main from its own, a loop on
-two nodes (`StreetLoopLook`).
+models, the two cars and each person a node at its own feet (`CrashLook`), and the burst water main from its own,
+each of its parts a node too (`StreetLoopLook`).
 
 ### Which lane of the pavement
 

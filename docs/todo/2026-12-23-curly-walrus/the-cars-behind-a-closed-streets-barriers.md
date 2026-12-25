@@ -4,7 +4,7 @@
 
 **What the player gets:** on a street closed by an accident (the closure `CRASH`, from day 1), the two crashed cars behind the barriers are the modelled cars of the crash that shuts a street from day 2 on, at their real size, in place of the drawings at half that size (`art/closures/crashed_car.svg` and `crashed_car_vertical.svg`). The models and the scripts that render them are in `docs/evidence/sunny-trout-the-crash-in-the-game-2026-12-24/`.
 
-**It is built right after pull request #2797, which puts that crash into the game, and #2793, which puts the closed road's barriers and trench into it, are both in `main`.**
+**It can be built now**: that crash and the closed road's barriers and trench are both in the game.
 
 **What is measured:**
 - **The page.** The drawings are on the closures' page (`street_kit`). The crash's models are on a page of their own (`car_crash`, 517 by 584 px, 1.2 MB in memory). Which page holds the cars behind the barriers, and what it then takes in memory, is measured and said in the pull request.

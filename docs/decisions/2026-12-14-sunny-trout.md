@@ -69,7 +69,7 @@ entry's other half, stood in the game before this. The evidence is
 **A day has the same events as on main, each in the same place**: over 30 cities and days 1 to 14 (420 days, 176,867 events of 47 kinds) not one
 is lost, added or moved (`tests/probes/sunny_trout_what_a_day_has.gd`). What moves is when four of them are drawn, and the recorded log of
 `test_observers`, which counts what stands as day 2 of city 4243 begins, says so in one line: 5 street musicians where it had 6, 7 men who shout
-where it had 8, 16 men with a leaf blower where it had 18. They are a street musician on the square at tile (166, 50), a man who shouts on the corner
+where it had 8, 17 men with a leaf blower where it had 19 (16 and 18 when the four were looked up; the difference has stayed the same through the merges since). They are a street musician on the square at tile (166, 50), a man who shouts on the corner
 of the streets 11 and 7 at (192, 130), and two men with leaf blowers on the corners of the streets 10 and 8 and 10 and 9, at (175, 149) and (175, 167): 1170
 to 2550 px from the nearest crash, so none of them was refused its ground. As a day begins, the streets along her own are filled as far as the neighbor who
 leaves for work could walk straight on (`Happenings._send_the_neighbor_to_work()`). On main he could as far as tile 164; here the one with
@@ -101,10 +101,37 @@ question is part of choosing a seal's tile, so the crash is laid on the nearest 
 count now finds none: those 44 stand one tile (32 px) further along, all 2503 are still crashes, and no other body of the 53,491 moved
 (`tests/probes/sunny_trout_seals_and_doors.gd`). What is said above of a day's other events, of what her walk lays and of the neighbor was measured before this.
 
-**In memory** the page is 517 by 584 px, 1.2 MB, held for the whole run as the other things that shut a street are. A crash in the world costs a tick 51 µs, as the drawn one did (52).
+**In memory** the page is 517 by 584 px, 1.2 MB, held for the whole run as the other things that shut a street are.
+
+**What it costs a phone that lags** (inbox #2808 in grassy-pelican). Two crashes in view at once, one on each kind of street, beside main's drawn ones,
+measured in turn, twice each, on a desktop at a load of 6 (`tests/probes/sunny_trout_crash_cost.gd`), in µs for both together:
+
+| | Here | Main |
+|---|---|---|
+| A tick's step | 54, 40 | 39, 54 |
+| A frame's look at them, in view | 215, 185 | 164, 211 |
+| The same, out of view | 37, 31 | 38, 50 |
+| Laying again what has changed, over an empty street's | 48, 19 | 0, 15 |
+| Drawing the picture, over an empty street's | 326, 143 | 151, 153 |
+
+Two runs of one side differ by as much as the two sides do, but for laying again, which is 2 to 24 µs a frame more for a crash in view, of a frame's 16,667:
+the people, the steam and the shadows are 22 nodes laid a second, where the drawn crash had 4. **Out of view nothing of it is drawn again**, and its look
+costs what main's does. Nobody has measured it on the phone itself.
 
 **Picks, open to the player's overturn.** The marks of the wheels, the hubcap, the bumper and the water on the road, which are new since their yes; and that the two who look on stand on the side of the houses. In #2765 they stood in the middle of the sidewalk, where a
 street tree's pit, a lamp or a mailbox may be, and the way past them was 31 px where it is 40 now.
+
+**What it shares with the burst water main and the crane, and what is its own.** Shared: what takes a main's place is looked for in one search
+(`SealPlanner._in_its_place()`), and the question whether a body has room (`_has_no_room_for()`: no tree, no fixture, no body of the region's wall) is one; each
+part stands at a foot of its own, laid through `EventInstance.add_slices_beside_it()`; a part is drawn again when its picture changes, and only in view.
+Whoever stands and moves is the restaurant's `PlacePerson`. Its own, in `CrashLook`: the rim and the caret, since the crash is loud and `StreetLoopLook` is for
+silent rows, which have neither; long shadows, which water has none of; a body of two cars and four people in place of one rectangle from house to house;
+and what lies on the road, which is on the ground's layer, under those shadows, where the main's hole casts none and nothing casts on it.
+
+**Counted again with the pipe, the crane, the closed road and the fire truck in** (main at 48c477325, the same 15 cities and 14 days): of 2491 crashes none
+stands on a street kept open for the fire's engine (`FireStreets.keeps_open()`), none reaches over a tile the day's walk takes, and at none does whoever looks on leave less than
+her width in a way in (`KEPT` and `WAYS` of the probe). Not one of the crashes that are on both counts has moved. 26 are gone, the streets kept for the
+engine on day 3, which take a pair on their sidewalks alone; 14 are new, each where a burst water main stood that is longer now and has no room there.
 
 ## Rejected
 
@@ -118,8 +145,8 @@ street tree's pit, a lamp or a mailbox may be, and the way past them was 31 px w
 - *People as pieces of the crash's own body*: the ground it is taken to close would reach over the sidewalks, and her thoughts would call the far
   sidewalk shut.
 - *The halo round the people as well*: two of them only look on, and make no noise.
-- *Drawing the whole scene again in every step of the steam*: the people change about four times a second, the steam ten.
+- *Drawing the whole scene again in every step of the steam*, or whenever somebody moves: each is drawn again when his own picture changes, the cars never.
+- *The crash as a row of what shuts a street and never stands still* (`StreetLoop`, the burst water main): what is its own is said above.
 
 **Left.** The two cars behind the barriers of a shut street (`closures/crashed_car`) are drawings at half size. The modelled cars take their place
-right after this and pull request #2793, the closed road, are both in: the item `the-cars-behind-a-closed-streets-barriers` of the entry
-curly-walrus. The works fence and the crane are pull request #2765's.
+next: the item `the-cars-behind-a-closed-streets-barriers` of the entry curly-walrus. The works fence of pull request #2765 has an item there too.
