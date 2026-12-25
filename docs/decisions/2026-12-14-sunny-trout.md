@@ -25,7 +25,7 @@ entry's other half, stood in the game before this. The evidence is
   drivers show 3.1 and 2.7, a walker of the crowd 2.7 and 2.9. The blue driver's hand on his chest had the same cause and the same cure.
 - **The steam rises 13 px a second.** The player: "the steam coming out of the car wrecks can be a bit faster" (inbox #2350 in woolly-elk), of a clip
   whose two pictures took turns every 1.2 s, 2.3 px a second. #2765's 24 pictures in 1.2 s made 25; here each shows for 0.1 s. The pick between
-  the two is open to the player's overturn: at 3.6 px a second, one and a half times the clip, a picture would stand for 0.35 s, slower to the eye than the change of picture they called slow.
+  the two has the player's "steam looks better" (inbox #2800 in brisk-alpaca): at 3.6 px a second, one and a half times the clip, a picture would stand for 0.35 s, slower to the eye than the change of picture they called slow.
 - **The cars and each person are drawn at their own feet**, so she passes before or behind each of them. What lies on the road is on the ground's layer.
 - **The bodies are the cars' own ground**, 102 px across the street by 82 along it on a street running up and 66 by 126 on one running across. They
   leave 13 and 15 px of the road at each curb, where she needs 28 and the drawn crash left 8 and 11. A piece of a body has a ground for
@@ -51,7 +51,7 @@ entry's other half, stood in the game before this. The evidence is
 | "the car crash single pedestrian lane on each side is fine" (inbox #2336 in amber-lemur) | 40 px are free on each sidewalk between the curb and the one who looks on: `test_car_crash`. |
 | "the arms of the other guys from the crash on the sidewalk (guy taking photos and the other one) have weirdly thin arms. in general the size makes more sense now." (inbox #2350 in woolly-elk) | Their sleeves show 3.1 to 3.7 px, a walker's 2.7 to 2.9, where one arm showed 1.1 to 1.9: `arms.png`. The size stays. |
 | "the steam coming out of the car wrecks can be a bit faster" (inbox #2350 in woolly-elk) | 13 px a second where the clip they saw had 2.3: `steam.webp`. |
-| "steam looks better. I can't really make out whether the arms are fixed.", and then, with the close picture of the arms, "Arms look good now" (inbox #2800) | Of the crash in the running game, on 2026-12-25. Both met: the steam and the arms stay as they are. |
+| "steam looks better. I can't really make out whether the arms are fixed.", and then, with the close picture of the arms, "Arms look good now" (inbox #2800 in brisk-alpaca) | Of the crash in the running game, on 2026-12-25. Both met: the steam and the arms stay as they are. |
 | "No my earlier feedback was that the arms were too thin. [...] The comments you repeated shouldn't change anything since they were just confirmations" (inbox #2788 in olive-lemur) | The arms, above; nothing they approved is asked again. |
 | "the people should look like people in the game -- those people do not look like it" (PLAYTEST-50 4) | All four are the crowd's modelled walker in poses of their own. |
 | "the bounding box should only be the crashed cars but it should emanate an excitement field that prevents the player from walking past it" (PLAYTEST-63) · "Bodies sit, gap is a fair price" (PLAYTEST-68) | The bodies are the two cars' ground, and the field is as it was: `test_seals`. The four people are solid too, since whoever stands stops her (inbox #2669 in fluffy-panda). |
@@ -95,8 +95,7 @@ way, nearly all to burnt-out cars, which make no noise; the crashes are 2503 whe
 
 **In memory** the page is 517 by 584 px, 1.2 MB, held for the whole run as the other things that shut a street are. A crash in the world costs a tick 51 µs, as the drawn one did (52).
 
-**Picks, open to the player's overturn.** The marks of the wheels, the hubcap, the bumper and the water on the road, which are new since their yes; how
-fast the steam rises; and that the two who look on stand on the side of the houses. In #2765 they stood in the middle of the sidewalk, where a
+**Picks, open to the player's overturn.** The marks of the wheels, the hubcap, the bumper and the water on the road, which are new since their yes; and that the two who look on stand on the side of the houses. In #2765 they stood in the middle of the sidewalk, where a
 street tree's pit, a lamp or a mailbox may be, and the way past them was 31 px where it is 40 now.
 
 ## Rejected

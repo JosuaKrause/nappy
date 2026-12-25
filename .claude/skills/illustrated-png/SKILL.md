@@ -73,7 +73,7 @@ the police car and the event vehicles at real size, `art/illustrated/event-vehic
 (inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/`, the smoke over a burning building,
 `art/illustrated/burning-building/`, and the street's lamps, traffic lights, lights for people on foot, hydrant, mailboxes, newspaper boxes, bicycle stands
 and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`), the ground of the streets, alleys,
-squares, courtyards and parks' paths, `art/illustrated/ground/`, and the houses' fronts,
+squares, courtyards and parks' paths, `art/illustrated/ground/`, the two ways out of the city with the mountainside, the sea wall and the fence, `art/illustrated/city-edge/`, and the houses' fronts,
 `art/illustrated/house-fronts/`, part by part (inbox #2439 in bouncy-llama), with the fire in their openings,
 `art/illustrated/front-fire/`.
 

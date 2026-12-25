@@ -261,9 +261,9 @@ src/
 	park_paths.gd         a park's paths as they are drawn: the round place, the ways and their curves
 	park_trees.gd         where a forest's, a square's and a court's trees stand, from the city's seed
 	tile.gd               TileType enum + per-tile metadata
-	city_edge.gd          where the main road leaves the map: the tunnel, the bridge, the spine's ends
+	city_edge.gd          where the main road leaves the map: the tunnel and the bridge in six pieces, with their lamps
 	quay_rail.gd          the guard rail along the southern bulkhead, one run each side of the bridge
-	quay_lantern.gd       one lantern on the southern bulkhead, standing in the rail's line
+	quay_lantern.gd       one lantern on the southern bulkhead, in the rail's line, lit with the street lamps
 	city_exit.gd          the two ways out of the city, the tunnel or the bridge, as a value (data:
 	                      the texts, the day's spec and the finale key on it)
 	prop.gd               small scenery, feet-anchored so it y-sorts against the player
@@ -1799,17 +1799,21 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
   bottom: the building's stairwell backdrop, the ground, the building's walls and the city's bridge, the building's
-  doors, the street lamps' light on the ground, marks on the ground, the halo, the shadows drawn from the shadow page, the entities, a figure warning and her
-  marks over the street, the tunnel's overhead dark, and the debug view. It is the only place a `z_index` is written
+  doors, the street lamps' light on the ground, marks on the ground, the halo, the shadows drawn from the shadow page, the entities, what of
+  the city's edge hangs over the street (the tunnel's front and dark, the bridge's towers), a figure warning and every
+  mark over the street, the building's chandeliers, and the debug view. It is the only place a `z_index` is written
   (`tests/test_draw_layers.gd` reads `src/` and `scenes/` for any other). A world holds a node per
   layer it draws on (`WorldLayers`) and adds what it is handed through `add_entity(node, layer)`
   (`WorldContext`), `ENTITIES` unless another is named; the city's are `city.tscn`'s `Buildings`
   and `Entities`, both y-sorted, and the building's are its own. Whatever is not a world's own —
-  the halo, a lamp's light, the debug view, the warning roadblock guard — asks `DrawLayer.draw_on()` for its layer.
+  the halo, a lamp's light, the debug view, the warning roadblock guard, a caret raised over something that hangs over
+  the street — asks `DrawLayer.draw_on()` for its layer.
   Everything that stands on the ground goes in `ENTITIES`. **A city building is an entity like any
   other**, walls and roof in one, its feet the south edge of its lot: whatever stands beside or
   behind it is under it and whatever stands in front of its wall is over it. The marks that warn are
-  drawn on `WARNING`, over the buildings. See docs/CITY.md, "Rendering".
+  drawn on `WARNING`, over the buildings; what of the world's frame hangs over the street says what it covers
+  (`Overhangs`, `WorldContext.overhangs()`), and the caret over a car or an event there is drawn on a node of its own on
+  that layer (`MarkNode`). See docs/CITY.md, "Rendering".
 - **A footprint longer than a tile is drawn as slices**, each a node standing at its own feet
   (`DrawLayer.slice_feet()`, `DrawLayer.add_slices()`), so a run going away from the camera sorts
   slice by slice against her: an event's spread (`SpreadLook.Slice`, the roadblock's band among

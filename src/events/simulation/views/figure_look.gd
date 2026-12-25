@@ -438,25 +438,6 @@ var _parts: EventScenery = null
 var _parts_picture := ""
 var _parts_mirrored := false
 
-## The node the caret is drawn on while the figure stands as layers, after them in the event's
-## children so it is painted over them; null while `_parts` is.
-var _mark: Mark = null
-
-## **The caret over a figure drawn in parts**: a node at the event's own origin, drawing through
-## the look that made it (`draw_the_mark()`), redrawn whenever the event's picture is
-## (`move_nodes()`). It holds its look weakly, as a café's slice does, so a freed look draws
-## nothing.
-class Mark extends Node2D:
-	var _look: WeakRef
-
-	func _init(look: FigureLook) -> void:
-		_look = weakref(look)
-
-	func _draw() -> void:
-		var look := _look.get_ref() as FigureLook
-		if look != null:
-			look.draw_the_mark(self)
-
 ## The first frame of the view the figure stands in now and whether it is mirrored, for a figure whose
 ## two idle frames differ in that view; `["", false]` for any other.
 func _moving_view() -> Array:
@@ -491,29 +472,25 @@ func _stand_the_parts() -> void:
 	if _parts != null:
 		_parts.queue_free()
 		_parts = null
-		_mark.queue_free()
-		_mark = null
 	_parts_picture = picture
 	_parts_mirrored = mirrored
 	if picture.is_empty():
+		_keep_the_mark_node()
 		return
 	_parts = _drawer.scenery(picture, mirrored)
 	_parts.name = "Parts"
 	event.add_child(_parts)
-	_mark = Mark.new(self)
-	_mark.name = "Mark"
-	event.add_child(_mark)
+	_keep_the_mark_node()
+	event.move_child(_mark, -1)
+	_mark.queue_redraw()
 	_update_scenery()
 
-## The caret on `canvas`, the node over the figure's layers (`Mark`), as `draw()` would have put it
-## on the event's own canvas, and nothing on a frame that draws nothing of the event.
-func draw_the_mark(canvas: CanvasItem) -> void:
-	if not _draws_nothing_now():
-		_draw_mark(canvas)
-
-## Overrides EventLook._mark_has_its_own_node.
-func _mark_has_its_own_node() -> bool:
-	return _mark != null
+## The caret stands on a node of its own while the figure stands as layers, which would paint over it
+## on the event's canvas, and while it is over the world's frame.
+##
+## Overrides EventLook._wants_a_mark_node.
+func _wants_a_mark_node() -> bool:
+	return _parts != null or super()
 
 ## Whether the figure on `canvas` is left to its layers: on the event's own canvas, once they stand.
 func _drawn_by_its_parts(canvas: CanvasItem) -> bool:
@@ -529,8 +506,8 @@ func build_nodes() -> void:
 	_stand_the_parts()
 
 ## Stands the layers again when the picture changed, draws the caret over them again with it, and
-## shows both while the event is. They stay
-## the event's child while it is out of the tree and build their own pictures again as they come
+## shows both while the event is. The layers and the caret's node stay
+## the event's children while it is out of the tree, and the layers build their own pictures again as they come
 ## back with it (`EventScenery`), so entering and leaving the tree ask nothing of this look.
 ##
 ## Overrides EventLook.move_nodes.
@@ -540,8 +517,6 @@ func move_nodes(redraw := false) -> void:
 	if _parts != null:
 		_parts.visible = _shows_anything()
 		_mark.visible = _parts.visible
-		if redraw:
-			_mark.queue_redraw()
 
 ## Overrides EventLook._update_scenery.
 func _update_scenery() -> void:
