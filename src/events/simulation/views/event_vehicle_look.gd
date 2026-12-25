@@ -88,25 +88,8 @@ func _draw_figure(canvas: CanvasItem) -> void:
 		_draw_modelled_vehicle(canvas)
 		return
 	match _look.picture():
-		EventDef.Look.FIRE_ENGINE:
-			# Drawn over its own body like the patrol car (`body_anchor()`): the body is the
-			# truck's `shape`, and the shadow, which is that shape, stays under the node.
-			var engine_view := select_view(event.facing_now())
-			_draw_body_shadow(canvas, Vector2(0.0, -current_bob()))
-			_draw_eight_view(EventPictures.FIRE_ENGINE_BY_VIEW, event.facing_now(), canvas, true,
-					{}, false,
-					body_anchor(engine_view))
-			# The side's picture faces west, as `side_faces_west` says above.
-			var shining := _shining_on(canvas)
-			var lit: Array[Lit] = []
-			for lamp in shining:
-				var picture := EventPictures.fire_engine_lamp(lamp, engine_view)
-				if not picture.is_empty():
-					lit.append(Lit.new(picture, body_anchor(engine_view),
-							is_mirrored() != (engine_view == "side"), shining[lamp]))
-			_shine_over(canvas, lit)
 		EventDef.Look.UNMARKED_VAN:
-			# West-authored, like `delivery_van` and `fire_engine` above — see
+			# West-authored — see
 			# `_draw_eight_view()`'s own doc comment on `side_faces_west` — and drawn over its own
 			# body like the patrol car: the van drives, so its body is its `shape` and its
 			# shadow, which is that shape, stays under the node.
@@ -118,7 +101,7 @@ func _draw_figure(canvas: CanvasItem) -> void:
 			_draw_eight_view(EventPictures.ARMY_TRUCK_BY_VIEW, event.facing_now(), canvas, true)
 
 ## A vehicle rendered from a model, on `canvas`: the body of the way it heads, lifted by the bob the
-## canvas is lifted by, its wheels over it and drawn back down by as much, and its long shadow. **No
+## canvas is lifted by with whoever sits in it, its wheels over it and drawn back down by as much, and its long shadow. **No
 ## picture is mirrored**: each of the eight ways has its own. What it draws stands on its ground line
 ## (`_ground_line()`), a car that drives over its body and any other on its node. The shadow is cast only
 ## where the vehicle stands in the world (`_stands_on()`), never from a copy of it, which lies over the
@@ -133,6 +116,10 @@ func _draw_modelled_vehicle(canvas: CanvasItem) -> void:
 		_shadow.cast_picture_more(_modelled.shadow(_view_sector),
 				Vector2(0.0, _ground_line()) - _modelled.ground_point_on_the_shadow())
 	_drawer.stand(canvas, _modelled.body(_view_sector), at)
+	var size := EventPictures.native_size(_modelled.body(_view_sector))
+	for person in _modelled.people(_view_sector):
+		_drawer.paint(canvas, person.picture(), Rect2(at - Vector2(size.x * 0.5, size.y) + person.at(),
+				EventPictures.native_size(person.picture())))
 	_drawer.stand(canvas, _modelled.wheels(_view_sector, event.path_travelled()), at + back_down)
 	var shining := _shining_on(canvas)
 	var lit: Array[Lit] = []

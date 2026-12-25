@@ -210,6 +210,10 @@ func day_stream(for_day: int, stream: String) -> RandomNumberGenerator:
 func use_plan_builder(builder: PlanBuilder) -> void:
 	_plan_builder = builder
 
+## The fronts of the city's buildings (`EventSurroundings.fronts()`), of which a world with no city has none.
+func fronts() -> CityFronts:
+	return _surroundings.fronts()
+
 ## How every figure made here moves over the map (`EventSurroundings.navigator()`).
 func navigator() -> Navigator:
 	return _surroundings.navigator()

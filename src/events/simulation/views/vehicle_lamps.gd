@@ -3,14 +3,14 @@ extends RefCounted
 ## **Which lamps of a vehicle on a call shine at a moment, and how brightly** (inbox #2681): the lamps
 ## of one row come on one after the other, each at full from its first moment to the end of its turn, and
 ## what a lamp still gives after its turn is its row's own: the police car's fade out and are dark just
-## before they come on again (inbox #2698), the fire engine's glow for two turns.
+## before they come on again (inbox #2698), and so do the fire truck's (inbox #2752 in calm-gecko).
 ##
 ## It holds no time: whoever draws asks for a moment on the vehicle's own clock, which stands while the
 ## game is paused.
 ##
 ## **No lamp comes on more than three times a second**, which guidance on seizures from flashing, red flashing
 ## above all, holds safe whatever the size (WCAG 2.3.1): a lamp of the police car's bar comes on twice a second,
-## the player's choice of one run of its lamps over two at once.
+## the player's choice of one run of its lamps over two at once, and one of the fire truck's 1.25 times.
 ##
 ## A mark that blinks over a thing means a danger that has not begun; these are lamps in the vehicle's
 ## own picture, and say only that it is on a call (`EventInstance.is_on_a_call()`).
@@ -33,7 +33,15 @@ class Row:
 
 	## Which of its steps it is at `seconds`, counted from the first of its first turn.
 	func step_at(seconds: float) -> int:
-		return posmod(floori(seconds * _steps / _seconds + 0.0001), steps())
+		return posmod(steps_begun(seconds), steps())
+
+	## How many of its steps have begun by `seconds`.
+	func steps_begun(seconds: float) -> int:
+		return floori(seconds * _steps / _seconds + 0.0001)
+
+	## How long one of its steps lasts, in seconds.
+	func step_seconds() -> float:
+		return _seconds / _steps
 
 	## How many steps it takes until it is as it was: its round.
 	func steps() -> int:
@@ -51,10 +59,11 @@ class Row:
 	func _lamp(turn: int) -> StringName:
 		return _turns[posmod(turn, _turns.size())]
 
-## How brightly a lamp of the fire engine's roof shines on each of the two turns after its own.
-const _SHORT_GLOW: Array[float] = [0.4, 0.15]
-## Into how many steps the police car's fade parts a turn.
+## Into how many steps the fade of a lamp in a run parts a turn.
 const _FADE_STEPS := 2
+## How long a lamp of one of the fire truck's pairs is on, in seconds, and into how many steps its fade parts that.
+const _PAIR_SECONDS := 0.3
+const _PAIR_STEPS := 6
 
 var _rows: Array[Row]
 
@@ -83,14 +92,20 @@ static func _police_car() -> VehicleLamps:
 	var bar := Row.new(turns, 0.1, _fading(dark_by), _FADE_STEPS)
 	return VehicleLamps.new([bar, Row.new([&"grille_left", &"grille_right"], 0.35)])
 
-## The fire engine: the two lamps on each front corner of its roof, numbered as one looks at its front
-## from left to right, the white inner ones one after the other and then the red outer ones, an eighth of a
-## second each; the two in the middle by turns; the two over its headlights by turns; and at its back, on
-## both sides at once, the red outer ones and the blue inner ones by turns.
-static func _fire_engine() -> VehicleLamps:
-	return VehicleLamps.new([Row.new([&"3", &"2", &"4", &"1"], 0.125, _SHORT_GLOW),
-			Row.new([&"m_left", &"m_right"], 0.25), Row.new([&"front_left", &"front_right"], 0.25),
-			Row.new([&"rear_red", &"rear_blue"], 0.25)])
+## The fire truck: the eight lamps on the front corners of its roof, four on a side, numbered from left to right as one
+## looks at its front, in one run in the player's order *(inbox #2681 in fluffy-chipmunk: "5>7>4>2>6>8>3>1>5"; one run
+## of the two shown them, inbox #2752 in calm-gecko)*, a tenth of a second each, every lamp fading until its own next
+## turn. Its three pairs go by turns, each fading over the other's: the two in the middle of the roof, the two over the
+## headlights and, at the back on both sides at once, the red outer ones and the blue inner ones.
+static func _fire_truck() -> VehicleLamps:
+	var turns: Array[StringName] = [&"lamp_5", &"lamp_7", &"lamp_4", &"lamp_2", &"lamp_6", &"lamp_8", &"lamp_3",
+			&"lamp_1"]
+	var rows: Array[Row] = [Row.new(turns, 0.1, _fading((turns.size() - 1) * _FADE_STEPS), _FADE_STEPS)]
+	for pair: Array[StringName] in [[&"lamp_m_left", &"lamp_m_right"] as Array[StringName],
+			[&"lamp_front_left", &"lamp_front_right"] as Array[StringName],
+			[&"lamp_rear_red", &"lamp_rear_blue"] as Array[StringName]]:
+		rows.append(Row.new(pair, _PAIR_SECONDS, _fading(_PAIR_STEPS), _PAIR_STEPS))
+	return VehicleLamps.new(rows)
 
 ## The lamps of the vehicle `look` is, or null for one with none.
 static func of(look: EventDef.Look) -> VehicleLamps:
@@ -98,7 +113,7 @@ static func of(look: EventDef.Look) -> VehicleLamps:
 		EventDef.Look.POLICE_CAR:
 			return _police_car()
 		EventDef.Look.FIRE_ENGINE:
-			return _fire_engine()
+			return _fire_truck()
 	return null
 
 ## How brightly each lamp that shines at `seconds` does, 1 for one on its turn, by its name, the
@@ -110,9 +125,27 @@ func shining_at(seconds: float) -> Dictionary[StringName, float]:
 	return shining
 
 ## Which drawing of them `seconds` asks for, from 1: another number for every other set of lamps or
-## brightness of one, so a picture is drawn again as one changes and not between.
+## brightness of one, so a picture is drawn again as one changes and not between. Rows that step together count as one,
+## whose round is the shortest that holds theirs whole.
 func drawing_at(seconds: float) -> int:
 	var drawing := 0
+	var counted: Array[Row] = []
 	for row in _rows:
-		drawing = drawing * row.steps() + row.step_at(seconds)
+		if counted.any(func(other: Row) -> bool: return is_equal_approx(other.step_seconds(), row.step_seconds())):
+			continue
+		var together := row.steps()
+		for other in _rows:
+			if is_equal_approx(other.step_seconds(), row.step_seconds()):
+				together = _least_common_multiple(together, other.steps())
+		counted.append(row)
+		drawing = drawing * together + posmod(row.steps_begun(seconds), together)
 	return drawing + 1
+
+static func _least_common_multiple(one: int, other: int) -> int:
+	var shared := one
+	var rest := other
+	while rest != 0:
+		var left := shared % rest
+		shared = rest
+		rest = left
+	return one * other / shared

@@ -47,17 +47,18 @@ class _Ground extends RowGround:
 ## Where a car may stop as a check sets it: near the fronts of `near` and no other.
 class _Roads extends RoadsToAFront:
 	var near: Array[Vector2] = []
-	var asked := []
+	var asked := 0.0
 
 	func _init() -> void:
 		super(null)
 
 	## Overrides RoadsToAFront.stops_for.
-	func stops_for(at: Vector2, half_length: float, within: float) -> Array[RoadsToAFront.Stop]:
-		asked = [half_length, within]
+	func stops_for(at: Vector2, within: float, _burning := at) -> Array[RoadsToAFront.Stop]:
+		asked = within
 		var stops: Array[RoadsToAFront.Stop] = []
 		if at in near:
-			stops.append(RoadsToAFront.Stop.new(at, [Vector2.UP] as Array[Vector2]))
+			var there: Dictionary[Vector2, Vector2] = {Vector2.UP: at}
+			stops.append(RoadsToAFront.Stop.new(there, there))
 		return stops
 
 static func _set_of(tiles: Array[Vector2i]) -> Dictionary:
@@ -160,6 +161,6 @@ func _test_a_fire_takes_a_front_short_of_road_only_where_a_road_ends_near(t: Tes
 			"the fronts short of road are kept apart")
 	t.check(sited.takes(fire, Vector2i(8, 5)) and not sited.takes(fire, Vector2i(7, 5)),
 			"one is taken where a road ends near it, refused where none does")
-	t.check(roads.asked == [engine.ground_shape().reach(), engine.heard_within()],
-			"near is as far as the engine's field is heard (%s)" % [roads.asked])
+	t.check(roads.asked == engine.heard_within(),
+			"near is as far as the engine's field is heard (%.0f)" % roads.asked)
 	t.check(sited.short_of_road(Shipped.rows().mast()).is_empty(), "a row that burns no front has no second choice")
