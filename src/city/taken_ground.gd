@@ -12,8 +12,8 @@ extends RefCounted
 ## hangs higher than anything put down here reaches, and a way into a house has its ground kept free.
 ##
 ## **A thing that stops her is asked more of** (`lets_a_body_stand()`), since she and everybody else has to come past it and
-## to all she has to reach: the whole sidewalk beside it free of whoever stands there, nobody's beat over it, the fixtures'
-## own word for a body of the day, and no wall behind it where a sheet may hang.
+## to all she has to reach: the way past it free of whoever stands there, nobody's beat over it, the fixtures' own word for a
+## body of the day, and no sheet on the wall behind it.
 ##
 ## **The day's plan grows as she walks**, a unit drawn at a time, so what is put down later is told here (`add()`).
 ## A plan that is spent takes no ground. Model: no node.
@@ -77,11 +77,11 @@ func is_free(ground: Rect2) -> bool:
 			return false
 	return true
 
-## **Whether something that stops her may stand on `body`**, the world rects it is solid on, with `beside` the whole width of
-## its sidewalk along it and a little further each way: nobody stands on `beside` and nobody's beat goes over the body, so
-## that what it leaves free is free, a fixture leaves the way past it that it leaves past any body of the day
-## (`CityFixtures.may_stand()`), and no sheet may hang behind it.
-func lets_a_body_stand(body: Array[Rect2], beside: Rect2) -> bool:
+## **Whether something that stops her may stand on `body`**, the world rects it is solid on, with `way_past` what it leaves of
+## its sidewalk, along it and a little further each way: nobody stands on `way_past` and nobody's beat goes over the body, a
+## fixture leaves the way past it that it leaves past any body of the day (`CityFixtures.may_stand()`), and no sheet hangs
+## behind it.
+func lets_a_body_stand(body: Array[Rect2], way_past: Rect2) -> bool:
 	var pieces: Array[StandingPiece] = []
 	for rect in body:
 		pieces.append(_as_a_piece(rect)[0])
@@ -91,19 +91,19 @@ func lets_a_body_stand(body: Array[Rect2], beside: Rect2) -> bool:
 				return false
 	if not _map.fixtures().may_stand(pieces, true):
 		return false
-	for index in _near.near(beside):
-		if keeps_a_body_off(_plans[index], body, beside):
+	for index in _near.near(way_past):
+		if keeps_a_body_off(_plans[index], body, way_past):
 			return false
 	for plans: Array[EventPlan] in [_walkers, _later]:
 		for plan in plans:
-			if keeps_a_body_off(plan, body, beside):
+			if keeps_a_body_off(plan, body, way_past):
 				return false
 	return true
 
-## Whether `plan` is one a body on `body`, with `beside` the sidewalk along it, stands in the way of: it stands on the one
-## or walks over the other.
-static func keeps_a_body_off(plan: EventPlan, body: Array[Rect2], beside: Rect2) -> bool:
-	if _takes(plan, ShutGround.rect(beside)):
+## Whether `plan` is one a body on `body`, with `way_past` what it leaves of its sidewalk, stands in the way of: it stands on
+## the one or walks over the other.
+static func keeps_a_body_off(plan: EventPlan, body: Array[Rect2], way_past: Rect2) -> bool:
+	if _takes(plan, ShutGround.rect(way_past)):
 		return true
 	return not plan.is_spent() and body.any(func(rect: Rect2) -> bool: return plan.goes_over(rect))
 

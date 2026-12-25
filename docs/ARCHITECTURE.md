@@ -123,9 +123,10 @@ src/
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
 	trash_kit.gd          the garbage's pictures: where each stands on its own and what it covers (TrashKit)
-	garbage_sacks.gd      where a day's sacks and heaps stand along a wall, which they are, and what makes way for
-	                      a row put down later (GarbageSacks)
+	garbage_sacks.gd      where a day's sacks and heaps stand along a wall, which they are, which of them stop her, and
+	                      what makes way for a row put down later (GarbageSacks)
 	taken_ground.gd       whether a piece of ground is free of what the day, the street and the houses have there,
+	                      whether something that stops her may stand on it,
 	                      and whether a picture would hide a chalk mark (TakenGround)
 	chalk_marks.gd        the tiles a chalk mark may stand on, one in from each alley's mouth, read off the map,
 	                      which hands them out (ChalkMarks)

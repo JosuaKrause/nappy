@@ -1737,6 +1737,14 @@ func put_out_the_garbage(plans: Array[EventPlan]) -> void:
 	for placed in _sacks.put_out(_garbage_sites()):
 		_add_garbage(placed)
 
+## Asked once the city is built. A stretch leaves none bare: its garbage and its posters are its recipe's.
+##
+## Overrides CityDressing.before_a_large_heap.
+func before_a_large_heap() -> Array[Vector2i]:
+	if _map.has_stretch():
+		return []
+	return GarbageSacks.before_a_large_heap(_map, TakenGround.new(_map, [] as Array[EventPlan], _fronts.doorways()))
+
 ## **The garbage on the ground of `plan`, a row of the day put down after it, stands elsewhere** (`GarbageSacks`). She sees
 ## neither go nor come: a unit's rows are put down outside the radius the events stream in, and a row put on her way out of
 ## her sight.
@@ -1770,7 +1778,7 @@ func _add_garbage(placed: GarbageSacks.Placed) -> void:
 	_garbage[placed] = sack
 	_add_prop(sack)
 	if placed.stops_her():
-		_map.obstruct_tiles(placed.get_instance_id(), placed.tiles_under(_map.grid()))
+		_map.obstruct_tiles(placed.get_instance_id(), placed.tiles_under(_map.grid()), true)
 
 ## Takes `placed` out of the city, and a large heap off the map's record of solid bodies, where `_add_garbage()` put it so
 ## that the crowd, whoever chases her, the red arrow and a task's place all go by it.

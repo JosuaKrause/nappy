@@ -1117,7 +1117,8 @@ func _roadblock_guard_spot(rng: RandomNumberGenerator, body: Vector2, reach: flo
 	var robbery := _rows.task_guard()
 	var nearest := robbery.core_within() + reach
 	var band_edge := robbery.notice_within() + reach
-	var ground := _spawn_siting.ask_of_ground(GUARD_BOX)
+	# A garbage heap goes from under him once he stands (`CityDressing.make_way_for()`), so none moves him.
+	var ground := _spawn_siting.ask_of_ground(GUARD_BOX, Mover.put_down())
 	# [far alleys, far band, near alleys, near band]
 	var pools: Array = [[], [], [], []]
 	var beyond := [{}, {}]
@@ -1215,9 +1216,9 @@ func _guards_the_roadblock(feet: Vector2, roadblock: EventInstance) -> bool:
 ## **Whether a guard standing at `feet` has a clear line to the roadblock body at `body`**: the line
 ## his notice takes (`CityMap.clear_line()`, a figure on foot), walked out from the middle of the
 ## band, which it sees out of, to his feet, so the band's own concrete is not what hides him from it
-## and anything else standing between is.
+## and anything else standing between is, but for a garbage heap: he stands where he would with none about.
 func _guards_along_a_clear_line(feet: Vector2, body: Vector2) -> bool:
-	return _map.clear_line(body, feet, Mover.on_foot())
+	return _map.clear_line(body, feet, Mover.put_down())
 
 ## Whether `step` is guarded where it waits rather than sending its trap after her: a chalk mark,
 ## whose robber stands in its alley (`_maybe_set_a_trap()`), and day 13's roadblock, a guarded place

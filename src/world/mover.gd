@@ -41,17 +41,21 @@ const LANES_ACROSS := 128
 ## that one did, and by nobody who walks by a body of their own, whom the strip stops or lets through as it stops her.
 ## A layer of the day like those of `TODAY`: a walker standing in it may walk off it (`LEFT_FROM_INSIDE`).
 const WALKER_GROUND := 256
+## The tiles under those of the bodies that stay where they are when a figure is put down on them: all of `BODIES` but a
+## large garbage heap, which goes from under whoever comes to stand there (`CityDressing.make_way_for()`). Asked in place of
+## `BODIES` by whoever chooses such a figure's place (`put_down()`), and by nobody who walks.
+const BODIES_THAT_STAY := 512
 ## The layers a day puts down, as against the ground, the posts and the streets, which are the city
 ## as built. A mover standing on one may walk off it, and a line from inside one may see out of it
 ## (`CityMap.clear_line()`), since a figure placed on a solid has to be able to leave it.
 const TODAY := CLOSED | SOFT_SEALS | BODIES
 ## Every layer the day's blocked record holds: the ones above, the cars' lanes and the walkers' ground, which stop no figure
 ## on foot. An event car is asked for tile by tile (`vehicle()`), and the lane it drives apart (`WayOn`).
-const ON_RECORD := TODAY | LANES_UP | LANES_ACROSS | WALKER_GROUND
+const ON_RECORD := TODAY | LANES_UP | LANES_ACROSS | WALKER_GROUND | BODIES_THAT_STAY
 ## The layers of the day a mover standing in may walk off and a line from inside may see out of
 ## (`WorldMap.step_is_clear()`, `Navigator.step()`): `TODAY` and the crowd walkers' ground, which a pushed walker of the
-## crowd keeps off (`Crowd._bump()`).
-const LEFT_FROM_INSIDE := TODAY | WALKER_GROUND
+## crowd keeps off (`Crowd._bump()`), and the bodies as `put_down()` asks about them.
+const LEFT_FROM_INSIDE := TODAY | WALKER_GROUND | BODIES_THAT_STAY
 
 ## The layers that stop this mover, `GROUND | POSTS | ...`.
 var _blocked_by := GROUND | POSTS
@@ -100,6 +104,11 @@ static func on_foot(body_radius := 0.0) -> Mover:
 	if is_zero_approx(body_radius):
 		return of(GROUND | POSTS | TODAY)
 	return Mover.new(GROUND | POSTS | TODAY, body_radius)
+
+## **A figure on foot whose place is being chosen**: stopped by what stops `on_foot()`, less the garbage, which gives way to
+## it once it stands (`BODIES_THAT_STAY`). So the choice is the one it would be with no heap anywhere.
+static func put_down() -> Mover:
+	return of(GROUND | POSTS | CLOSED | SOFT_SEALS | BODIES_THAT_STAY)
 
 ## **A car that drives**: stopped by the ground, the posts, today's closures and every stationary
 ## body, and kept to street ground. A soft seal takes only the pavements, so its carriageway stays

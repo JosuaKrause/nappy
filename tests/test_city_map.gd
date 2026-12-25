@@ -294,6 +294,7 @@ func _test_a_copy_taken_during_a_day_carries_the_days_record(t: TestRunner, orig
 	map.seal_soft_tile(street)
 	var body: Array[Vector2i] = [street + Vector2i.RIGHT]
 	map.obstruct_tiles(7, body)
+	map.obstruct_tiles(8, body, true)
 	var pits: Array[Vector2i] = [street]
 	map.set_closure_tree_pits(pits)
 	var fallen: Array[Vector2i] = [street + Vector2i.LEFT]
@@ -312,6 +313,9 @@ func _test_a_copy_taken_during_a_day_carries_the_days_record(t: TestRunner, orig
 	_check_the_same(t, map, twin, "seed %d, the next repaint" % seed_value)
 	# And a body the copy carries is the copy's to give back.
 	twin.release_obstruction(7)
+	t.check(twin.is_obstructed(body[0]) and twin.passable(body[0], Mover.put_down()) and not map.passable(body[0], Mover.put_down()),
+			"seed %d: a body that gives way keeps off who walks there and not who is put down there, one that stays both" % seed_value)
+	twin.release_obstruction(8)
 	t.check(not twin.is_obstructed(body[0]) and map.is_obstructed(body[0]),
 			"seed %d: a body given back on the copy still stands on the map" % seed_value)
 

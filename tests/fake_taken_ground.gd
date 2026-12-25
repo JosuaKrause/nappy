@@ -31,5 +31,5 @@ func is_free(ground: Rect2) -> bool:
 	return true
 
 ## Overrides TakenGround.lets_a_body_stand.
-func lets_a_body_stand(_body: Array[Rect2], _beside: Rect2) -> bool:
+func lets_a_body_stand(_body: Array[Rect2], _way_past: Rect2) -> bool:
 	return _open_to_a_body

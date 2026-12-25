@@ -233,9 +233,10 @@ func clear_day_obstructions() -> void:
 	_blocked.clear_bodies()
 
 ## Records one body given by the tiles it stands on, under `owner`, an `Object.get_instance_id()` handed
-## back later to `release_obstruction()`: it shuts the lanes those tiles name (`ShutLanes.under()`).
-func obstruct_tiles(owner: int, tiles_covered: Array[Vector2i]) -> void:
-	obstruct_body(owner, tiles_covered, ShutLanes.under(lattice(), tiles_covered))
+## back later to `release_obstruction()`: it shuts the lanes those tiles name (`ShutLanes.under()`). One that `gives_way` is
+## overlooked by whoever chooses the place of a figure to be put down (`Mover.put_down()`).
+func obstruct_tiles(owner: int, tiles_covered: Array[Vector2i], gives_way := false) -> void:
+	_blocked.obstruct(owner, tiles_covered, ShutLanes.under(lattice(), tiles_covered), gives_way)
 
 ## Records one body's footprint and the lanes of the road it shuts under `owner`, as `obstruct_tiles()` does
 ## one that is known by its tiles alone.

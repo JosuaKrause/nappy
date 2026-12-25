@@ -73,7 +73,8 @@ func _test_a_crew_is_offered_only_the_fronts_of_its_lane(t: TestRunner) -> void:
 	var ground := _Ground.new()
 	ground.answers["%s:%d" % [crew.id(), EventDef.Pavement.AT_THE_FRONT]] = _set_of(lane)
 	var fronts := {Vector2i(11, 10): true, Vector2i(13, 10): true, Vector2i(40, 40): true}
-	var sited := SitedGround.new(Shipped.rows(), null, ground, fronts)
+	var map := CityMap.new(Lattices.game())
+	var sited := SitedGround.new(Shipped.rows(), map, ground, fronts)
 	var offered := sited.tiles_of(crew)
 	t.check(crew.stands_at_a_front() and offered.size() == 2 and offered.has(Vector2i(11, 10))
 			and offered.has(Vector2i(13, 10)),
@@ -82,6 +83,9 @@ func _test_a_crew_is_offered_only_the_fronts_of_its_lane(t: TestRunner) -> void:
 			"a tile of the lane that is no front is refused, a front accepted")
 	t.check(not sited.takes(crew, Vector2i(40, 40)),
 			"and a front outside the lane is no tile of its ground")
+	map.obstruct_tiles(1, [Vector2i(13, 10)] as Array[Vector2i])
+	t.check(not sited.takes(crew, Vector2i(13, 10)) and sited.takes(crew, Vector2i(11, 10)),
+			"nor is a front something solid stands before")
 	var none := SitedGround.new(Shipped.rows(), null, ground, {})
 	t.check(none.tiles_of(crew).is_empty(), "with no fronts handed over a crew is offered nowhere")
 

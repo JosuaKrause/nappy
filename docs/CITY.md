@@ -2667,8 +2667,16 @@ rather than smuggled in.
   body, the robber in an alley, has his ground too, and only the mouse is left its garbage), further along the same wall where
   their own place is taken, and what a unit puts down as she walks they make way for while it is out of her sight. **No sack's
   or heap's picture lies over a chalk mark**, asked of every tile one may stand on (`ChalkMarks`), nor reaches a sheet on the wall
-  behind it. They
-  have no body, a large heap neither: she walks through them. The mouse in the alley (`alley_mouse`) prefers a tile beside
+  behind it. **A sack
+  and a small heap have no body, and she walks over them; the large heap, as high as her shoulder, stops her**, on the ground
+  its sacks and chair cover and on to the wall (`GarbageSacks.Placed.body()`), and it is on the map's record of solid bodies
+  like whatever the day stands, so the crowd, whoever chases her, the red arrow and a task's place go by it. So more keeps it
+  off a place (`TakenGround.lets_a_body_stand()`): the way past it, from its front to the curb and two tiles past either end,
+  is free of whoever stands there, nobody's beat goes over it, a fixture leaves the way it leaves past any body of the day,
+  and no sheet she can tear hangs behind it. It looks for a place twice as far along its wall as a sack does, and is a small
+  heap where it finds none. While the day runs none comes to stand anywhere, and one in the way of what is put down is a small
+  one from then on, the guard of day 13's task included, who waits where he would with no garbage about (`Mover.put_down()`).
+  The mouse in the alley (`alley_mouse`) prefers a tile beside
   a pile, as extra copies in the scheduler's own candidate roll rather than as a new placement rule.
 - **The storefronts shutter.** A `BOARDED_UP` block's shops are boarded up under their signs, its doors under boards (`CityKit.boarded_door()`), and
   every window above is boarded or broken, with nobody behind it: services gone the same day the block itself went dark.
@@ -3308,6 +3316,10 @@ Top-down camera with a fake vertical extrusion:
   none. Nothing takes a sheet down but her: pushing against the wall tears it (`docs/MECHANICS.md`,
   "Tearing a poster down"), and a torn sheet stays torn until a crew or a dawn pastes that wall
   again, when the whole wall is pasted, its torn sheets included.
+  **Where one of the first large garbage heaps comes to lean on the wall on day 12 the dawns hang no first sheet, from the first
+  poster day on** (`PosterWalls.leave_bare()`, `GarbageSacks.before_a_large_heap()`), as on a wall place of the tags below: she could not
+  get to it. No other cell's sheet moves for it. A crew is sited before no wall that something solid stands before, and leaves
+  such a cell out of the wall it pastes.
 - **The resistance's tags are sprayed on those places too, a few more for each task the
   resistance has done** (`Graffiti`, `GraffitiPlaces`; the player's ask that graffiti on buildings
   and posters grow with the player's progress, inbox #2259 and #2268 in fluffy-finch). A tag is one
