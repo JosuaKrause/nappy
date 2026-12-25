@@ -1298,9 +1298,10 @@ static func _place_hard(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## `WALL_MOST_TILES_IN`, the light or the tree left standing before it. A way in is a house's door (one of
 ## `house_doors`) or an alley's or archway's mouth (`_shuts_a_way_in()`); the power station's door, in the middle of a
 ## street at least ten tiles long, is out of a wall's reach. Where no tile it may stand on (`_farthest_in_of_a_wall()`)
-## has all three, it takes the fewest tiles in among those that give up the least: a way in is kept open before a pit is
-## kept clear of, and a pit before a light's foot (`_what_a_wall_spoils()`). A traffic light it then stands over is taken
-## down for the day (`lights_in_a_wall()`): the light of the road the wall shuts. A tree stays, in the wall.
+## has all three, it takes the fewest tiles in among those that give up the least: a way in is kept open before a
+## light's foot is kept clear of, and a light before a tree's pit (`_what_a_wall_spoils()`). A traffic light it then
+## stands over is taken down for the day (`lights_in_a_wall()`): the light of the road the wall shuts. A tree stays, in
+## the wall.
 static func place_hard_on(rows: EventCatalogue, map: CityMap, segment: StreetNetwork.Segment,
 		def_id: String, at_a: bool, house_doors: FrontPlaces = null) -> Array[EventPlan]:
 	var candidate := rows.by_id(def_id)
@@ -1325,18 +1326,18 @@ static func place_hard_on(rows: EventCatalogue, map: CityMap, segment: StreetNet
 	return best
 
 ## **What `wall`, standing across `segment`, is in the way of**, as one number that is greater for what matters more: 4
-## where a body of it leaves her no place before a way in (`_shuts_a_way_in()`), 2 more where one is in a tree's pit, 1
-## more where one is over a fixture's foot or a pit. 0 where it is in the way of nothing.
+## where a body of it leaves her no place before a way in (`_shuts_a_way_in()`), 2 more where one is over a fixture's
+## foot, 1 more where one is in a tree's pit. 0 where it is in the way of nothing.
 static func _what_a_wall_spoils(map: CityMap, segment: StreetNetwork.Segment, wall: Array[EventPlan],
 		rule: FixtureGroundRule, house_doors: FrontPlaces, mouths: Array[Array]) -> int:
 	var at_a_way_in := false
-	var in_a_pit := false
 	var over_a_foot := false
+	var in_a_pit := false
 	for body in wall:
 		at_a_way_in = at_a_way_in or _shuts_a_way_in(map, segment, body, house_doors, mouths)
+		over_a_foot = over_a_foot or map.fixtures().has_a_foot_under(BodyStance.of_plan(map, body).pieces())
 		in_a_pit = in_a_pit or rule.stands_in_a_pit(body.row(), body.placed_at(), body.faces())
-		over_a_foot = over_a_foot or rule.stands_over_a_foot(body.row(), body.placed_at(), body.faces())
-	return 4 * int(at_a_way_in) + 2 * int(in_a_pit) + int(over_a_foot)
+	return 4 * int(at_a_way_in) + 2 * int(over_a_foot) + int(in_a_pit)
 
 ## **Where the traffic lights of `segment` stand that a body of `wall`, the region wall across it, stands over**: what a
 ## wall that had no tile clear of them takes down for the day (`RegionPlan.take_down_lights()`). The signals keep their

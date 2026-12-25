@@ -2855,9 +2855,10 @@ func _test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t: TestRun
 ## **A region wall stands over no traffic light and in no tree's pit, and keeps to its mouth where nothing is there**
 ## (`SealPlanner.place_hard_on()`), on a drawn city's street that runs across from the main road, with its lights laid:
 ## the light on the sidewalk against that junction moves the whole wall in from it, the fewest tiles that clear it, the
-## far end's wall stands on the mouth tile, and an alley opening onto the street holds it short of the alley, where the
-## light it then stands over is the one taken down (`SealPlanner.lights_in_a_wall()`). A tree where the wall would stand
-## moves it further in, asked with a tree and no light.
+## far end's wall stands on the mouth tile, a door at every tile past the light is kept open at the light's cost, and an
+## alley opening onto the street holds it short of the alley, where the light it then stands over is the one taken down
+## (`SealPlanner.lights_in_a_wall()`). A tree where the wall would stand moves it further in, asked with a tree and no
+## light: a drawn map is laid with trees or with lights, never both.
 func _test_a_region_wall_stands_over_no_light_and_in_no_pit(t: TestRunner) -> void:
 	var map := StreetMap.full(_CRASH_MAIN_ROAD)
 	map.lay_fixtures([Fixture.Kind.TRAFFIC_LIGHT] as Array[Fixture.Kind])
@@ -2876,6 +2877,15 @@ func _test_a_region_wall_stands_over_no_light_and_in_no_pit(t: TestRunner) -> vo
 	t.check(SealPlanner.lights_in_a_wall(map, segment, wall).is_empty(), "so no light is taken down")
 	t.check(_wall_tiles_in(t, map, segment, false) == rect.size.x - 1,
 			"a wall at the end with nothing there stands on its mouth")
+	var doors := FrontPlaces.new()
+	for tiles_in in range(lit, SealPlanner.WALL_MOST_TILES_IN + 1):
+		doors.add(Vector2(map.tile_to_world(rect.position + Vector2i(tiles_in, 0)).x,
+				map.tile_rect_to_world(rect).position.y))
+	var before_the_doors := SealPlanner.place_hard_on(Shipped.rows(), map, segment, "roadblock", true, doors)
+	t.check(before_the_doors.all(func(body: EventPlan) -> bool: return _doors_before(doors,
+			map.tile_rect_to_world(rect), body.body_ground().box()).is_empty())
+			and not SealPlanner.lights_in_a_wall(map, segment, before_the_doors).is_empty(),
+			"with a door at every tile past the light, the wall keeps them open and the light is taken down")
 
 	var curb := rect.position.y + segment.section().curb_lanes()[0]
 	var tree: Array[Vector2i] = [Vector2i(rect.position.x + 1, curb)]

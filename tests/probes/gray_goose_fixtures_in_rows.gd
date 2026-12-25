@@ -21,7 +21,11 @@ extends RefCounted
 ## stands (`walls_tiles_in`); the bodies before a way in (`SealPlanner._shuts_a_way_in()`) as planned, with the planner
 ## handed no house's door (`asked_no_door`) and with every wall on its mouth (`on_the_mouth`); and the walls that take a
 ## light down although a tile the wall may stand on would keep it, at the price of a tree's pit
-## (`light_down_for_a_pit`).
+## (`light_down_for_a_pit`). The walls with a body in a tree's pit and those that take a light down are counted as
+## planned and as they would be with no door asked (`walls_in_a_pit`, `walls_taking_a_light`), and so are the wall
+## bodies with a guard's post in a fixture (`wall_guards_in_a_pit`).
+##
+## `GG_WALLS_ONLY=1` counts the walls alone, planned without the rest of the day, in a few minutes for thirty cities.
 
 ## The ground each piece covers round its ground point, in px on the screen: `force_piece_way -> Rect2`.
 const COVERS: Dictionary[String, Rect2] = {
@@ -53,7 +57,10 @@ func run(t: TestRunner) -> void:
 		days.append(int(word))
 	for i in range(first, first + cities):
 		for day in days:
-			_one_day(t, i, day)
+			if _env("GG_WALLS_ONLY", "").is_empty():
+				_one_day(t, i, day)
+			else:
+				_walls_of_a_day(t, i, day)
 	var keys := _totals.keys()
 	keys.sort()
 	for key: String in keys:
@@ -66,6 +73,20 @@ static func _env(named: String, otherwise: String) -> String:
 
 func _count(key: String, by: int = 1) -> void:
 	_totals[key] = _totals.get(key, 0) + by
+
+## The walls of `day` in city `i` alone (`GG_WALLS_ONLY`), planned on the day's route tree as the game plans them.
+func _walls_of_a_day(t: TestRunner, i: int, day: int) -> void:
+	var map := CityGenerator.generate(PlacementProbeDay.BASE + i * PlacementProbeDay.STEP, Lattices.game())
+	var city := RunCity.new_city(PlacementProbeDay.CITY_SCENE)
+	t.add_child(city)
+	RunCity.build(city, RunCity.started_run(PlacementProbeDay.RUN_SEED), map)
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), day)
+	map.repaint(state)
+	var doors := city.fronts().house_doors()
+	_count_the_walls(map, RegionPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day),
+			RouteTree.for_day(map, day, null), doors), doors)
+	city.free()
 
 func _one_day(t: TestRunner, i: int, day: int) -> void:
 	var started := Time.get_ticks_msec()
@@ -122,6 +143,15 @@ func _count_the_walls(map: CityMap, region: RegionPlan, doors: FrontPlaces) -> v
 		_count("walls_tiles_in %d" % tiles_in)
 		var mouths := SealPlanner._mouths_onto(map, segment)
 		var unasked := SealPlanner.place_hard_on(Shipped.rows(), map, segment, "roadblock", at_a)
+		for named: String in ["planned", "asked_no_door"]:
+			var asked := wall if named == "planned" else unasked
+			_count("walls_in_a_pit %s" % named, int(asked.any(func(body: EventPlan) -> bool:
+					return rule.stands_in_a_pit(body.row(), body.placed_at(), body.faces()))))
+			_count("walls_taking_a_light %s" % named,
+					int(not SealPlanner.lights_in_a_wall(map, segment, asked).is_empty()))
+			for body in asked:
+				_count("wall_guards_in_a_pit %s" % named, int(_fixtures_in(map,
+						_guard_posts(body, BodyStance.of_plan(map, body))).has("STREET_TREE")))
 		_count("way_in_bodies planned", _before_a_way_in(map, segment, wall, doors, mouths))
 		_count("way_in_bodies asked_no_door", _before_a_way_in(map, segment, unasked, doors, mouths))
 		_count("way_in_bodies on_the_mouth", _before_a_way_in(map, segment, _moved(map, wall, inward, -tiles_in),

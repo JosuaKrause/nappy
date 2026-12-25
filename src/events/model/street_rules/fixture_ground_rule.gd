@@ -47,7 +47,7 @@ func stands_over_a_foot(row: EventDef, at: Vector2, facing: Vector2) -> bool:
 	return _is_in_a_pit(row, stance) or _map.fixtures().has_a_foot_under(stance.pieces())
 
 ## **Whether such a body lies over a tree's pit**, the part of `stands_over_a_foot()` that no light can answer: what a
-## region wall asks on its own, since a light in a wall is taken down and a tree is not (`SealPlanner.place_hard_on()`).
+## region wall asks on its own, since it weighs a light's foot and a tree's pit apart (`SealPlanner.place_hard_on()`).
 func stands_in_a_pit(row: EventDef, at: Vector2, facing: Vector2) -> bool:
 	if not row.has_a_body() or row.stands_in_ranks():
 		return false

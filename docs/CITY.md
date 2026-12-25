@@ -2467,10 +2467,10 @@ the junction at which none does, the light or the tree before it. It goes at mos
 (`SealPlanner.WALL_MOST_TILES_IN`): farther in she does not see it from the far side of the junction. It
 also stays two tiles short of the street's other end, and short of the first alley or archway that opens
 onto the street, which a wall may not let her round. **Where none of those tiles is clear of all three, a
-door is kept open before a tree's pit is kept clear of, and a pit before a light's foot; a light the wall
-then stands over is taken down for the day** (`RegionPlan.lights_taken_down()`; `City` shows no head and
-no post there). It is the light of the street the wall holds, which no car drives, so the signals keep
-their times. A tree whose pit the wall cannot keep off stays, in the wall. The power station's door, two
+door is kept open before a light's foot is kept clear of, and a light before a tree's pit. A light the
+wall then stands over is taken down for the day** (`RegionPlan.lights_taken_down()`; `City` shows no head
+and no post there). It is the light of the street the wall holds, which no car drives, so the signals
+keep their times. A tree whose pit the wall does not keep off stays, in the wall. The power station's door, two
 tiles in the middle of a street at least ten tiles long, is beyond the reach of a wall.
 
 **A boundary segment's wall stands as three `roadblock` bodies across the street — sidewalk, road,
