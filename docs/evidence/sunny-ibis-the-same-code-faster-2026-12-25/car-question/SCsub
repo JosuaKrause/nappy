@@ -1,0 +1,8 @@
+Import("env")
+Import("env_modules")
+env_here = env_modules.Clone()
+env_here["OPTIMIZELEVEL"] = "-O3"
+import os
+if os.environ.get("COUNT"):
+    env_here.Append(CPPDEFINES=["NAPPY_COUNT"])
+env_here.add_source_files(env.modules_sources, "*.cpp")
