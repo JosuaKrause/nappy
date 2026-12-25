@@ -24,10 +24,9 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from PIL import Image
-
 import check_evidence_folders
 import evidence_picture
+from PIL import Image
 
 MAX_FRAMES = 36
 SCHEMA_VERSION = 1

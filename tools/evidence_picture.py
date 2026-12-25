@@ -17,9 +17,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from PIL import Image
-
 import check_evidence_folders
+from PIL import Image
 
 QUALITY = 90
 RULES = "The rules for a picture kept as evidence: .claude/skills/session-captures/SKILL.md"
