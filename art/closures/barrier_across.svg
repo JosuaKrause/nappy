@@ -1,9 +1,7 @@
-<!-- One panel of a road closure barrier, seen face on. Repeated across the mouth of a
-     north-south street. Amber and white on purpose: a closure is civil, and must not read
-     as the grey military barricade an event leaves behind — and it is two rails on posts
-     rather than the roadworks event's single red board, so a closed street and a patch of
-     roadworks are kin without being the same picture.
-     `City._spawn_barrier` lays these edge to edge across the street, each stretched to its share
+<!-- One panel of the fence round a shut park, seen face on, for the park's upper and lower
+     edges. Amber and white on purpose: a shut park is civil, and must not read
+     as the grey military barricade an event leaves behind.
+     `City._stand_the_fence` lays these edge to edge from post to post, each stretched to its share
      of the width, so it tiles: both rails run the full width with no end line, their stripes
      repeat every 11px so the neighbour's continue on the same phase, and each panel stands on
      one post at its middle, so the posts fall evenly along the line. Feet-anchored at the bottom centre. -->
