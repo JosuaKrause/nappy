@@ -1795,6 +1795,12 @@ field can reach past, at any speed or heading, so the sums are the same to the l
 event are exempt and always work the field out: a flock, whose birds stand away from the node, and
 an instance that is leaving (a guard walking away from his barrier), whose band stands away from it.
 
+The projection leaves a far source out by the same distances: where she and it, each on its present
+course, never come within it of each other in the five seconds, every sample would be zero, so none
+is taken (`ExcitementSource.expected_gross_at()`), though the pair may be close enough to matter if
+one of them turned. An event and a crowd body each state theirs for this
+(`_projection_silent_squared()`), an event the same one its present rate reads.
+
 ## Determinism
 
 Two independent RNG streams, both derived from `run_seed`:

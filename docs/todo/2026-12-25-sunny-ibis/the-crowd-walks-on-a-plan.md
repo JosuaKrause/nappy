@@ -8,6 +8,9 @@
 
 **Its steps**, each a pull request of its own, numbered as the plan's section 6 numbers them. Built are the cheap savings that change nothing (the record olive-wombat-velvet-hawk) and step 1, the walkers nobody sees inside their tile (the record sunny-ibis, with the times). On day 1 it takes 15 to 20 in 100 off the crowd's tick in the city it was built on (seed 1362152294) and 7 to 12 in 100 in another (seed 771), and 7 in 100 on day 9 there; all of it on one PC, none on a phone. Its suite, `tests/test_crowd_plans_unchanged.gd`, holds every later step to the same ticks.
 
+**Built beside the steps:** an event that cannot reach her is not worked out ahead for the halo (the record sunny-ibis-crisp-ibis).
+It saves 0.41 ms a picture on a desktop page (0.33 to 0.47); nothing of it is measured on a phone.
+
 - **Step 2:** a plan runs as far as the ground is known clear, and a changed body cuts it. Counted on day 1, 10.1 walkers a tick take a whole step because they come to the next tile, at 110 us each on the machine it was measured on: about a ms a tick in all, of which step 2 can save what the look ahead and the laying cost on clear ground.
 - **Step 3:** cars far from her drive on what the crowd already feeds them.
 - **Step 4:** the lanes' queues and who is at which junction are kept and not gathered anew each tick.
