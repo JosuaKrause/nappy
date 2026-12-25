@@ -5,11 +5,13 @@ extends RefCounted
 ##
 ##     GG_FIRST=0 GG_CITIES=30 tools/test.sh probes/gray_goose_fixtures_in_rows.gd
 ##
+## Thirty cities over the eight days take about a quarter of an hour, three about a minute and a half.
+##
 ## Each day is planned as `placement_rows.gd` plans it (`PlacementProbeDay`), every unit drawn, so the rows are the region
 ## wall's bodies, day 13's roadblock phase and the units' own. **What is drawn** is the ground each picture of the kit covers
 ## (`COVERS`, from the model's render, `docs/evidence/curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24/pictures/
 ## things.json`; the signs are in it) under the pieces the row is laid out of (`RoadblockPieces`). A fixture is in a row where
-## its foot, a street tree's pit or a precinct post's tile meets one of those rects; a guard's post in a fixture is counted
+## its foot or a street tree's pit meets one of those rects; a guard's post in a fixture is counted
 ## apart, and a light the day takes down (`RegionPlan.lights_taken_down()`) is not counted as standing. `GG_DAYS` names the days (all of 7 to 14 by default).
 ##
 ## Prints one `GG` line per row found in a fixture, and `GG_TOTAL` lines: rows, rows with each kind of fixture, by day
@@ -148,11 +150,6 @@ static func _fixtures_in(map: CityMap, rects: Array[Rect2]) -> Dictionary:
 					else Rect2(fixture.place(), Vector2.ZERO).grow(CityFixtures.PIT_REACH)
 			if rects.any(func(rect: Rect2) -> bool: return rect.intersects(ground)):
 				_add(found, str(Fixture.Kind.keys()[kind]), fixture.place())
-	var posts := map.post_tiles()
-	for tile: Vector2i in posts:
-		var ground := map.tile_rect_to_world(Rect2i(tile, Vector2i.ONE))
-		if rects.any(func(rect: Rect2) -> bool: return rect.intersects(ground)):
-			_add(found, "POST", ground.get_center())
 	return found
 
 static func _add(found: Dictionary, kind: String, at: Vector2) -> void:
