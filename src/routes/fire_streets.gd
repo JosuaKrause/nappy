@@ -6,8 +6,8 @@ extends RefCounted
 ## segments. do that before placing the barriers for the day")*.
 ##
 ## **A house may burn on** a street across the screen that the day's routes walk with a building's front beside them, where
-## it is one of `IN_A_ROW` streets on one line that all exist and carry cars. Every such street of the routes has its row, so
-## there is one on her way whichever branch she takes.
+## it is one of `IN_A_ROW` streets on one line that all exist and carry cars, the junction boxes between and beside them
+## included. Every such street of the routes has its row, so there is one on her way whichever branch she takes.
 ##
 ## **Kept open** is every street of such a row. The routes' own are never shut; the others are told to whoever would shut
 ## them and checked before a barrier is accepted: `ClosurePlanner` closes another street instead, `SealPlanner` seals one with
@@ -72,7 +72,7 @@ func _keep_a_row_with(map: CityMap, tree: RouteSource, segment: StreetNetwork.Se
 		for x in range(key.x - before, key.x - before + IN_A_ROW):
 			var street := map.street_network().by_key(Vector3i(x, key.y, key.z))
 			if street == null or not map.has_street(street.key()) or refused.has(street.key()) \
-					or TutorialRoute.is_a_precinct(map, street):
+					or not _carries_cars_from_box_to_box(map, street):
 				break
 			row.append(street.key())
 			more += int(not _open.has(street.key()) and not tree.walks_the_street(street))
@@ -84,6 +84,13 @@ func _keep_a_row_with(map: CityMap, tree: RouteSource, segment: StreetNetwork.Se
 	_burn[key] = true
 	for street in best:
 		_open[street] = true
+
+## Whether the road of `segment` and of both junction boxes at its ends carries cars: a pedestrian street that crosses there
+## paves the whole box (`CityMap.is_driveable_at()`), and the engine never drives over paving.
+static func _carries_cars_from_box_to_box(map: CityMap, segment: StreetNetwork.Segment) -> bool:
+	return not TutorialRoute.is_a_precinct(map, segment) \
+			and map.is_driveable_at(false, map.lattice().box_rect(segment.a).get_center()) \
+			and map.is_driveable_at(false, map.lattice().box_rect(segment.b).get_center())
 
 ## Whether a house may burn on the street `key`.
 func may_burn_on(key: Vector3i) -> bool:

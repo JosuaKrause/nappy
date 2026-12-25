@@ -77,6 +77,12 @@ func _test_nothing_is_kept_where_no_row_stands_or_nothing_burns(t: TestRunner) -
 	t.check(not beside.may_burn_on(_across(4, PAVED_ROW)), "no house burns on a pedestrian street")
 	t.check(_open(paved, beside) == ([_across(6, PAVED_ROW), _across(7, PAVED_ROW), _across(8, PAVED_ROW)] as Array[Vector3i]),
 			"beside one the row runs away from it")
+	# One that runs up across the row paves the whole junction where it crosses, before street 6.
+	var crossed := StreetMap.full(StreetMap.MAIN_ROAD, [Vector4i(1, 6, ROW - 1, ROW)] as Array[Vector4i])
+	var by_the_crossing := _on(crossed, [_across(5), _across(6)])
+	t.check(by_the_crossing.is_empty(), "nothing burns on a street that meets a pedestrian street's paving at its end")
+	t.check(_open(crossed, _on(crossed, [_across(7)])) == ([_across(7), _across(8), _across(9)] as Array[Vector3i]),
+			"and a row beside that street does not reach over it")
 	var map := StreetMap.full()
 	var region := RegionPlan.new()
 	region.add_wall(map.street_network().by_key(_across(5)))

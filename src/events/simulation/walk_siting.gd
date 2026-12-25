@@ -172,17 +172,19 @@ func end_look() -> void:
 ## the beat is judged among. Inside a look.
 ##
 ## **The fire takes a street the day keeps open for its engine** (`FireStreets`), so the engine comes straight along it, and
-## waits for one ahead of her; any other front is offered only where her way ahead has no free one on such a street, so that a
-## fire is still met *(PLAYTEST-117, statement 1: "on your way *guaranteed*")*.
+## waits where it is refused there. Any other front is offered only where her way ahead has no free one on such a street **no
+## more than a block further to walk to than the nearest front** (`_is_no_block_further()`): one further off may be on a street
+## of her branch she does not take, and a fire is still met *(PLAYTEST-117, statement 1: "on your way *guaranteed*")*.
 func lay_ahead(plan: EventPlan) -> bool:
 	var def := plan.row()
 	if not plan.is_placed() and _nowhere.has(def):
 		return _waited(_BROKE_A_RULE)
+	var offers := _on_her_branch(def)
 	if _ground.has_fire_streets_for(def):
 		var on_a_fire_street := _on_her_branch(def, true)
-		if not on_a_fire_street.is_empty():
+		if _is_no_block_further(on_a_fire_street, offers):
 			return _lay_on_the_first(plan, on_a_fire_street)
-	return _lay_on_the_first(plan, _first_choices_first(def, _on_her_branch(def)))
+	return _lay_on_the_first(plan, _first_choices_first(def, offers))
 
 ## **Lays `plan`, a row a mark rigs (day 6's man shouting, day 7's van), on her path just ahead of
 ## her**, or answers false and leaves it as it is, with the reason in `waits()`: on the first free
@@ -215,7 +217,7 @@ func _first_choices_first(def: EventDef, offers: Dictionary) -> Dictionary:
 		return offers
 	var first_choice := _ground.tiles_of(def)
 	var nearest: Location = offers.keys()[0]
-	var as_far_as := _walk_to(offers, nearest) + _map.lattice().longest_period_px()
+	var as_far_as := _no_block_further_than(offers)
 	var in_order := {}
 	var after := {}
 	for location: Location in offers:
@@ -228,6 +230,15 @@ func _first_choices_first(def: EventDef, offers: Dictionary) -> Dictionary:
 			after[location] = tiles
 	in_order.merge(after)
 	return in_order
+
+## Whether the first location of `preferred` is no more than a block further to walk to than the first of `offers`; false
+## where there is none.
+func _is_no_block_further(preferred: Dictionary, offers: Dictionary) -> bool:
+	return not preferred.is_empty() and _walk_to(preferred, preferred.keys()[0] as Location) <= _no_block_further_than(offers)
+
+## The walk to the first location of `offers`, which holds one, and a block more, in px.
+func _no_block_further_than(offers: Dictionary) -> float:
+	return _walk_to(offers, offers.keys()[0] as Location) + _map.lattice().longest_period_px()
 
 ## How far down her branch she walks to the first tile of `location` in `offers`, in px.
 func _walk_to(offers: Dictionary, location: Location) -> float:

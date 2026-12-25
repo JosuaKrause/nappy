@@ -20,6 +20,10 @@ const MANIFEST_PATH := "res://assets/atlases/baked/bake_manifest.json"
 ## A page is a few hundred pictures. Well under what the tree actually holds, and far enough
 ## above nought that a table that failed to load cannot pass this suite by sweeping nothing.
 const FEWEST_CREDIBLE_REGIONS := 400
+## The same guard for the pictures drawn by hand that have a file of their own to be compared with: a diagonal's vector or
+## a transfer. Their number falls with every drawing a model
+## replaces, since a model's pictures are none of them.
+const FEWEST_DRAWN_BY_HAND := 40
 
 func run(t: TestRunner) -> void:
 	var membership := _read_json(MEMBERSHIP_PATH)
@@ -170,7 +174,7 @@ func _test_a_transfer_only_ever_stands_in_for_its_own_source(t: TestRunner, memb
 	t.check(diagonals_from_their_own_svg > 0,
 			"there were diagonals drawn from their own SVG to ask about (%d)"
 			% diagonals_from_their_own_svg)
-	t.check(asked >= FEWEST_CREDIBLE_REGIONS / 4,
+	t.check(asked >= FEWEST_DRAWN_BY_HAND,
 			"there were regions to compare (%d)" % asked)
 
 ## **A diagonal or a second frame has a transfer path of its own, never its cardinal's or its first
