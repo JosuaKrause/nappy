@@ -60,6 +60,7 @@ func run(t: TestRunner) -> void:
 	_test_ground_mode_is_ignored_on_a_release_page_without_debug(t)
 	_test_ground_mode_refuses_anything_but_its_three_numbers(t)
 	_test_the_physics_tick_is_pinned_to_thirty_with_interpolation_on(t)
+	await _test_a_held_up_frame_slows_the_world_and_does_not_jump_it(t)
 
 ## The configuration a release page whose address bar says `query` runs on.
 func _page(query: String) -> RunConfig:
@@ -399,3 +400,45 @@ func _test_the_physics_tick_is_pinned_to_thirty_with_interpolation_on(t: TestRun
 	t.check(t.get_tree().physics_interpolation,
 		"physics interpolation is on, which is what keeps a physics-tick body's motion smooth "
 		+ "at the lower rate")
+
+## How long each held frame is held up, in milliseconds: as long as the phone's longest.
+const _HELD_MSEC := 400
+const _HELD_FRAMES := 5
+
+## The seconds of the world that pass, as the ticks count them and as the frames do, and the most
+## that pass in one frame's ticks.
+class WorldSeconds extends Node:
+	var by_ticks := 0.0
+	var by_frames := 0.0
+	var most_in_a_frame := 0.0
+	var _in_this_frame := 0.0
+
+	func _physics_process(delta: float) -> void:
+		by_ticks += delta
+		_in_this_frame += delta
+		most_in_a_frame = maxf(most_in_a_frame, _in_this_frame)
+
+	func _process(delta: float) -> void:
+		by_frames += delta
+		_in_this_frame = 0.0
+
+## **On a machine that falls behind, the world slows down for a moment and nobody jumps** (inbox
+## #2808: "In the middle I was basically jumping half a block"): however long a frame is held up, the
+## next one moves the world on by less than she runs a tile in. The seconds left out are left out of
+## every clock of play: what counts by the frame's delta (a line on the HUD, a badge's warning, a
+## fade) agrees with what counts by the tick (the day, a car, a chase) to the tick the frame is
+## partway through, so neither runs ahead of the other. Real frames, really held up.
+func _test_a_held_up_frame_slows_the_world_and_does_not_jump_it(t: TestRunner) -> void:
+	var world := WorldSeconds.new()
+	t.add_child(world)
+	for _frame in _HELD_FRAMES:
+		OS.delay_msec(_HELD_MSEC)
+		await t.get_tree().process_frame
+	await t.get_tree().process_frame
+	var tick := 1.0 / Engine.physics_ticks_per_second
+	t.check(world.by_ticks > 0.0 and world.most_in_a_frame * Tuning.RUN_SPEED < Tuning.TILE_SIZE,
+			"a frame after one held up for %d ms moves her less than a tile at a run (%.3f s of the world)"
+			% [_HELD_MSEC, world.most_in_a_frame])
+	t.check(absf(world.by_frames - world.by_ticks) <= tick * 2.0,
+			"and the frames' clock keeps the ticks' (%.3f s and %.3f s)" % [world.by_frames, world.by_ticks])
+	world.free()

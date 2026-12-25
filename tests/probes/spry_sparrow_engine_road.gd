@@ -12,13 +12,14 @@ extends RefCounted
 ##   most paved cells, out to its calm area and back, which is where the fire is sited on her way; on a
 ##   fire she sees, its engine is warned of and created. A line each: whether the fire was sited, seen
 ##   and answered by an engine, whether it stands on paving, whether any part of the engine's way or of
-##   the engine at its end is over paving or in a junction box, how far from the fire it stops, how many corners it turns
-##   which way it comes at its stop, and, with her standing where she was as it was created, how long it drives until it
+##   the engine at its end is over paving or in a junction box, how far from the fire it stops, how many corners it turns,
+##   which way it comes at its stop, whether the fire is on a street the day keeps open for it (`FireStreets`), and, with her standing where she was as it was created, how long it drives until it
 ##   has parked (-1: it never does).
 ## - **The fronts.** Every front the fire may catch on, first choice and second: how many, and, stood
 ##   level with, and `BESIDE` px to either side of, a sample of them and asked for the engine, how many
 ##   have no road for it. And how long the ground's scan for the fire takes, beside one that burns nothing.
 ## - **The barriers** the day shuts streets by: its closures, and its seals over the whole street and on the sidewalks alone.
+## - **The dawn.** How long the city's part of it takes, and the picking of the fire's streets within it.
 ##
 ## **The day is the city's own** (`City.start_day()` on the run's own streams), so a street a closure shuts is shut here too.
 ## - **The dusk fire** of a day with no walk: whether it is lit, and on what.
@@ -62,8 +63,14 @@ func _dawn(t: TestRunner, map: CityMap, seed_value: int) -> DayStreets:
 	var day := Tuning.RUN_TAUGHT_DAY
 	var state := CityState.new()
 	state.begin_day(map.plans_by_block(), day)
+	var before := Time.get_ticks_usec()
 	city.start_day(state, day, run.calendar().day_rng(day, "closures"))
+	var took := (Time.get_ticks_usec() - before) / 1000.0
 	var streets := city.streets()
+	before = Time.get_ticks_usec()
+	FireStreets.plan_day(Shipped.rows(), map, DaySpec.for_day(day), streets.route_tree(), streets.region_plan())
+	print("DAWN %d city_ms %.1f of_it_the_fires_streets_ms %.1f %s" % [seed_value, took,
+			(Time.get_ticks_usec() - before) / 1000.0, streets.fire_streets().summary_words()])
 	city.free()
 	return streets
 
@@ -183,6 +190,8 @@ func _walk_one(t: TestRunner, map: CityMap, seed_value: int, cells: Array, stree
 			out["stops"] = int(way[way.size() - 1].distance_to(at))
 			out["fire"] = map.world_to_tile(at)
 			out["corners"] = way.size() - 2
+			var street := map.street_network().segment_containing(map.world_to_tile(at))
+			out["kept"] = street != null and streets.fire_streets().may_burn_on(street.key())
 			out["comes"] = (way[way.size() - 1] - way[way.size() - 2]).normalized()
 			rig.velocity = Vector2.ZERO
 			var drove := 0.0

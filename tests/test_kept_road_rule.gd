@@ -17,11 +17,12 @@ func run(t: TestRunner) -> void:
 	var rule := KeptRoadRule.new(map, _Kept.new())
 	var kept := _middle_of(map, KEPT)
 	var next := _middle_of(map, KEPT + Vector3i(1, 0, 0))
-	var roadblock := Shipped.rows().by_id("roadblock")
-	t.check(not rule.allows(EventPlan.new(roadblock, map.tile_to_world(kept)), kept, NONE, NONE),
-			"a roadblock over the road of a street kept open is refused")
-	t.check(rule.allows(EventPlan.new(roadblock, map.tile_to_world(next)), next, NONE, NONE),
-			"the same on the next street is allowed")
+	for id: String in ["roadblock", "closing_roadblock"]:
+		var roadblock := Shipped.rows().by_id(id)
+		t.check(not rule.allows(EventPlan.new(roadblock, map.tile_to_world(kept)), kept, NONE, NONE),
+				"a %s over the road of a street kept open is refused" % id)
+		t.check(rule.allows(EventPlan.new(roadblock, map.tile_to_world(next)), next, NONE, NONE),
+				"the same on the next street is allowed (%s)" % id)
 	var flock := EventPlan.new(Shipped.rows().by_id("pigeon_flock"), map.tile_to_world(kept))
 	t.check(not flock.obstructs() and rule.allows(flock, kept, NONE, NONE), "a row that shuts no ground is allowed on it")
 	t.check(not rule.reads_the_plans(), "the rule is about the ground alone and reads no plan")

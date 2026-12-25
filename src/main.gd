@@ -40,9 +40,9 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## taken beside it in `_hold_every_page_a_day_draws()`. **Nor is `interior`**, which no ordinary
 ## day enters a building to draw; the escape's own boot takes that one.
 ##
-## **`events`, `men` and `dogs` are held like every other one.** They carry the whole catalogue, the checkpoint kit,
-## the finale's crater, the policeman, the guard and the robber, and the dogs (the dog walker is out on every day), and a day can stream any row drawn
-## from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
+## **`events`, `men`, `dogs` and `BarrierKit.PAGE` are held like every other one.** They carry the drawn things of the catalogue and
+## the finale's crater; the policeman, the guard and the robber; the dogs (the dog walker is out on every day); and the roadblocks and the checkpoint's
+## booths and boom. A day can stream any row drawn from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
 ##
 ## **The five pages of the vehicles that park are held on every day**, about 4.4 MB of texture in all: the delivery and
 ## moving vans come from day 1, the repair van and the ice cream truck from day 2, and each comes on every day after its
@@ -53,7 +53,7 @@ const RESIDENT_GROUPS: Array[StringName] = [
 	&"events", &"men", &"dogs", &"front_fire", &"shadows",
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
 	&"vehicle_backing_truck", &"vehicle_burnt_out_cars", &"vehicle_police_car", &"vehicle_fire_truck",
-	SidewalkFilling.PAGE, SiteCrew.PAGE, SidewalkPeople.PAGE,
+	SidewalkFilling.PAGE, SiteCrew.PAGE, BarrierKit.PAGE, SidewalkPeople.PAGE,
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
 	&"burst_water_main_paved_up", &"burst_water_main_shadow",
 ]
@@ -143,6 +143,9 @@ var _step_out: DoorStepOut
 ## `_open_her_door_for_the_day()` runs at every other start of a day at her door. Built when first
 ## needed, once the city's door stands (`_the_door_opening()`); null before.
 var _door_opening: DoorOpening
+## The sidewalk below her door, kept clear of the crowd until she has walked off it
+## (`_keep_the_crowd_off_her_doorstep()`); null before the first start of a day at her door.
+var _doorstep_hold: DoorstepHold = null
 var _resistance: ResistanceDirector
 ## Where the hands of the officers who put up day 12's barrier are in their pictures, read with their page
 ## (`_hold_the_days_own_pages()`); null before the first day that needs it.
@@ -588,7 +591,7 @@ func _ready() -> void:
 	if walks_a_day and config.asks_for_a_frame_record():
 		_frame_recorder = FrameRecorder.new()
 		add_child(_frame_recorder)
-		_frame_recorder.setup(_flow.in_the_title, _event_source(), _crowd_now(),
+		_frame_recorder.setup(_flow.in_the_title, _in_the_opening_shot, _event_source(), _crowd_now(),
 				_city.ground_mode_in_force(), _player, _day,
 				_run, _sitting, _frame_records_dir)
 		_readout.watch_frames(_frame_recorder)
@@ -1689,6 +1692,10 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 	_engage_the_day()
 	_pause_if_the_window_was_left_while_waiting()
 
+## Whether day 1's opening shot is running.
+func _in_the_opening_shot() -> bool:
+	return is_instance_valid(_opening_shot) and _opening_shot.is_running()
+
 ## The window lost focus while the shot ran or her door held the start of the day: the pause it would
 ## have opened opens now that play has begun, as it does for a day whose window is left.
 func _pause_if_the_window_was_left_while_waiting() -> void:
@@ -1755,6 +1762,10 @@ func _engage_the_day() -> void:
 	_flow.engage()
 	_everybody_pauses_with_the_game_again()
 	_player.step_back_in()
+	# Where she stands above her doorstep the ground is given back here, before anything of the day asks for a way
+	# to her home, which leads over it.
+	if _doorstep_hold:
+		_doorstep_hold.watch_her(_player.global_position)
 	_hand_the_streets_her()
 	if _city:
 		_pauses_with_the_game(_city)
@@ -1860,15 +1871,12 @@ func _everybody_pauses_with_the_game_again() -> void:
 	if _step_out:
 		_step_out.process_mode = Node.PROCESS_MODE_PAUSABLE
 
-## Nobody walks where she comes out: the crowd goes round the sidewalk below her door until she is
-## out of it.
+## Nobody walks where she comes out, nor into her while she stands there: the crowd goes round the sidewalk below
+## her door until she has walked off it (`DoorstepHold`, told of her as play begins and by every tick of it).
 func _keep_the_crowd_off_her_doorstep() -> void:
-	var opening := _the_door_opening()
-	var door_way := opening.get_instance_id()
-	_city.map().obstruct_tiles(door_way, _city.map().doorstep_tiles())
-	var let_them_by := _city.map().release_obstruction.bind(door_way)
-	if not opening.stepped_out.is_connected(let_them_by):
-		opening.stepped_out.connect(let_them_by, CONNECT_ONE_SHOT)
+	if _doorstep_hold:
+		_doorstep_hold.give_back()
+	_doorstep_hold = DoorstepHold.new(_city.map(), _city.map().doorstep_tiles())
 
 ## She has walked out of her door and stands where play begins: the day begins.
 func _on_she_steps_out_of_her_door() -> void:
@@ -2975,6 +2983,8 @@ func _physics_process(delta: float) -> void:
 			and _day.is_running() \
 			and not _tree_is_paused():
 		_run.header().count_a_play_tick()
+		if _doorstep_hold:
+			_doorstep_hold.watch_her(_player.global_position)
 		# The resistance first, as the tree order always had it (`Resistance` is added before `Day`):
 		# the tick a day ends on does not tick the resistance once more after the end.
 		if _resistance:
@@ -3151,7 +3161,7 @@ func _pause_on_focus_lost() -> void:
 	# Nor over the opening shot, which takes any key as its skip: the loss is remembered, and the
 	# pause opens when the shot ends and play begins (`_on_opening_shot_finished()`). **A choice
 	# beyond what was asked, open to the player's overturn.**
-	if _opening_shot and _opening_shot.is_running():
+	if _in_the_opening_shot():
 		_focus_lost_in_the_shot = true
 		return
 	# Nor over the beat her door holds the start of a day for: the pause opens when she steps out.

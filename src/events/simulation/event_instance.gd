@@ -371,7 +371,8 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_heading = face
 	_look = EventLooks.for_row(self, definition.look(), definition.body(),
 			_surroundings.drawer(), not _surroundings.draws(),
-			_surroundings.drawn_view(), _composed.barrier_post(), _composed.trail())
+			_surroundings.drawn_view(), _composed.barrier_post(), _composed.trail(),
+			_surroundings.whose_roadblocks(), _surroundings.guards_walk_the_city())
 	_look.face(face)
 	_look.stand_as(stance)
 	if _look is SpreadLook:
@@ -961,8 +962,11 @@ var _charge: ChargeRecord
 ## `raise_its_guards_hand()`); once the crossing's warning has run with her still across, this hut's
 ## guard comes out and charges at once (`PursuitSpec.Start.CHARGES_AT_ONCE`). Drawn with
 ## his raised hand beside the hut instead of his arms down
-## (`CheckpointLook._draw_checkpoint_hut()`, asking `is_its_guard_warning()`).
+## (`CheckpointLook._draw_its_guard()`, asking `is_its_guard_warning()`).
 var _guard_warns_her := false
+
+## When a guard last came out of this booth's door, on its own clock (`let_a_guard_out()`).
+var _door_opened_at := -INF
 
 ## **Whether this instance has a charging counter**: every pursuer, and a row a place sets off to
 ## run its line at her (`EventDef.is_set_off_by_a_place()`, the masked man in the escape's
@@ -2538,14 +2542,14 @@ func row() -> EventDef:
 func silhouette() -> Array[StringName]:
 	if _def == null:
 		return []
-	return EventPictures.silhouette_of(_def.picture())
+	return EventPictures.silhouette_of(_def.picture(), _surroundings.whose_roadblocks())
 
 ## **The picture a thought about this thing shows**: the part of the thing that is the lesson, laid as the
 ## street lays it (`EventPictures.thought_picture_of()`). No parts for an instance with no row.
 func thought_picture() -> ThoughtPicture:
 	if _def == null:
 		return ThoughtPicture.new()
-	return EventPictures.thought_picture_of(_def.picture())
+	return EventPictures.thought_picture_of(_def.picture(), _surroundings.whose_roadblocks())
 
 ## **The thought its row declares about a thing seen** (`EventDef.thought()`); none for an instance with no
 ## row.
@@ -2811,6 +2815,18 @@ func is_its_guard_warning() -> bool:
 func its_guards_feet() -> Vector2:
 	return global_position + EventFootprints.hut_guard_beside(
 			EventFootprints.hut_doorway(_map, global_position))
+
+## A guard comes out of this booth to go after her (`CheckpointController._set_a_guard_on_her()`): its door opens.
+func let_a_guard_out() -> void:
+	_door_opened_at = _clock
+
+## Whether its door stands open for him.
+func is_its_door_open() -> bool:
+	return _clock - _door_opened_at < BarrierKit.DOOR_OPEN_SECONDS
+
+## Whether the city has power, which its lamps burn on.
+func has_power() -> bool:
+	return _surroundings.has_power()
 
 ## Whether it is a mast that has been reached and silenced (`silence()`): it still stands, with no
 ## arcs and no field.

@@ -193,8 +193,8 @@ func _test_a_copy_of_its_picture_puts_no_shadow_down(t: TestRunner) -> void:
 		atlas.release(&"events")
 
 ## **What a look draws on nodes of its own keeps its shadow in play** (`SpreadLook.Slice`,
-## `RoadblockLook.PostedGuard`): the slices of a barrier, a protest and a roadblock fill the ground
-## under them, and each of the two guards posted at a roadblock casts the long one rendered of him to the
+## `RoadblockLook.PostedGuard`): the slices of a barrier and a protest fill the ground under them, a roadblock's row casts
+## the long shadow rendered of each of its pieces from the row's own node, and each of the two guards posted at a roadblock casts the long one rendered of him to the
 ## shadow node of his own node, on the shadows' layer.
 func _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t: TestRunner) -> void:
 	var atlas := _atlas()
@@ -202,6 +202,7 @@ func _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t: TestRunner
 		var instance := await DrawnEvent.stand(t, Shipped.rows().by_id(id), false, atlas)
 		var under_slices := 0
 		var under_guards := 0
+		var under_the_row := 0
 		for canvas in DrawnEvent.drawer_of(instance).shaded():
 			var filled := DrawnEvent.drawer_of(instance).filled_on(canvas).size()
 			under_slices += filled if canvas is SpreadLook.Slice else 0
@@ -209,7 +210,11 @@ func _test_what_stands_on_a_node_of_the_looks_own_keeps_its_shadow(t: TestRunner
 			if sibling is RoadblockLook.PostedGuard:
 				var shadow := DrawnEvent.drawer_of(instance).shadow_of(sibling) as RecordingGroundShadow
 				under_guards += shadow.pictures() if shadow != null and shadow.shown().is_empty() else 0
-		t.check(under_slices > 0, "'%s' has its shadow under its slices" % id)
+			elif sibling is RoadblockLook.RoadblockBand:
+				var its := DrawnEvent.drawer_of(instance).shadow_of(sibling) as RecordingGroundShadow
+				under_the_row += its.pictures() if its != null and its.shown().is_empty() else 0
+		t.check(under_slices > 0 if id != "roadblock" else under_slices == 0 and under_the_row == 2,
+				"'%s' has its shadow under its slices (%d ovals), or under each of its two pieces (%d)" % [id, under_slices, under_the_row])
 		t.check(id != "roadblock" or under_guards == 2,
 				"and each guard posted at it has his (%d)" % under_guards)
 		instance.free()
@@ -240,14 +245,14 @@ func _test_the_far_guard_walks_off_over_his_shadow(t: TestRunner) -> void:
 	if walking.size() == 1:
 		shadow = DrawnEvent.drawer_of(roadblock).shadow_of(walking[0]["canvas"]) as RecordingGroundShadow
 	t.check(shadow != null and shadow.pictures() == 1 and shadow.shown().is_empty(), "over his own long shadow")
-	t.check(roadblock.shadow_outlines(Vector2.ZERO).size() == 3,
-			"and the debug view traces it, his partner's and the barrier's (%d)"
+	t.check(roadblock.shadow_outlines(Vector2.ZERO).size() == 4,
+			"and the debug view traces it, his partner's and those of the barrier's two pieces (%d)"
 			% roadblock.shadow_outlines(Vector2.ZERO).size())
 	roadblock.free()
 	atlas.release(&"events")
 
-## **A checkpoint's guard casts the long shadow rendered of him from his own feet**, beside the hut, whose
-## own oval stays under it.
+## **A checkpoint's guard casts the long shadow rendered of him from his own feet**, beside the booth, whose
+## own long shadow stays under it.
 func _test_the_guard_of_a_hut_casts_his_from_where_he_stands(t: TestRunner) -> void:
 	var atlas := _atlas()
 	for id: String in ["checkpoint_hut"]:
@@ -259,13 +264,12 @@ func _test_the_guard_of_a_hut_casts_his_from_where_he_stands(t: TestRunner) -> v
 		ModelledFigure.guard().cast_on(his, ModelledFigure.Pose.STANDING, 2, 0.0, feet)
 		his.end_cast()
 		t.check(shadow != null and shadow.picture() == &"illustrated/long-shadows/guard_stand_south"
-				and shadow.pictures() == 1 and shadow.picture_box() == his.picture_box(),
+				and shadow.pictures() == 2 and shadow.picture_box() == his.picture_box(),
 				"'%s': the guard's long shadow starts at his feet (%s)" % [id, feet])
 		his.free()
 		t.check(shadow != null and EventFootprints.footprint_of(door.row()).encloses(shadow.picture_box()),
 				"'%s': and all of it is in what the row can put on the screen" % id)
-		t.check(shadow != null and shadow.shown().size() == (1 if id == "checkpoint_hut" else 0),
-				"'%s': with the hut's own under it and nothing else" % id)
+		t.check(shadow != null and shadow.shown().is_empty(), "'%s': with the booth's own under it and no oval" % id)
 		door.raise_its_guards_hand(true)
 		await DrawnEvent.frames(t)
 		t.check(shadow != null and shadow.picture() == &"illustrated/long-shadows/guard_alert_south",
