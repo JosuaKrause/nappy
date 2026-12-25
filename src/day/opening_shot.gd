@@ -68,21 +68,8 @@ const CORNER_STEPS := 12
 ## (`_car_patch()`), for its length and the tick it takes to be seen to.
 const CAR_PATCH_ROOM := 64.0
 
-## How many cars are seated on the streets of the pan's box, besides the day's own, before the shot's
-## first frame (`Crowd.seat_cars_for_the_shot()`), so the pan has cars driving in view for most of
-## its travel and not only now and then; and the most it has seated at a time while others are kept coming.
-const PAN_CARS := 24
-
-## The span of the shot, from its first frame, the cars seated before it are placed to be in view across
-## (`suits_a_car()`): the fade, the rest and the way's beginning, from where the crowd seats others as they are needed.
-const CAR_SEATING_SPAN := 5.0
-
-## How far outside the view a car seated while the shot runs stands, so none of its picture is in it
-## (`suits_a_car()`).
-const CAR_UNSEEN_ROOM := 80.0
-
-## How far inside the view's edge a seated car is to be at the time it is placed for.
-const CAR_VIEW_ROOM := 60.0
+## The room kept round the picture the shot ends on for a seated car's road not to lead to it (`Way.lets_a_car_drive()`).
+const PICTURE_ROOM := 60.0
 
 ## Where the shot is: on its way back, at the open door before she steps out, or done.
 enum Stage { OVER, TRAVEL, DOOR_OPEN }
@@ -229,41 +216,57 @@ func _physics_process(delta: float) -> void:
 func _camera_point_at(seconds: float) -> Vector2:
 	return _point_at(maxf(seconds - _still_seconds, 0.0) * TRAVEL_SPEED)
 
-## **Whether a car at `at` driving `velocity` is one to seat on the pan** (`Crowd.seat_cars_for_the_shot()`):
-## going straight on, it is in view (`CAR_VIEW_ROOM` inside the edge) `lead` seconds from now (and, with
-## `unseen`, not in view now), its road does not lead to `picture`, the picture the shot ends on, in
-## the time left, and the patch (`_car_patch()`) never parks it before the view has it. So the cars seated are in view one after
-## another across the pan, and none of them drives into the home block's picture.
-func suits_a_car(at: Vector2, velocity: Vector2, lead: float, picture: Rect2, unseen: bool) -> bool:
-	var now := _elapsed
-	var seconds := now + lead
-	# A car seated while the shot runs is not on the screen, nor its picture.
-	if unseen and _view_at(now).grow(CAR_UNSEEN_ROOM).has_point(at):
-		return false
-	if not _view_at(seconds).grow(-CAR_VIEW_ROOM).has_point(at + velocity * lead):
-		return false
-	var end := _arrives_at() + _door_opening.takes()
-	# Its road does not lead to the picture within the time left, whatever it waits at on the way: the
-	# ground it can cover at the fastest a car goes (`Tuning.CAR_SPEED`) does not meet the picture.
-	var ahead := velocity.normalized() * Tuning.CAR_SPEED.y * (end - now)
-	if picture.grow(CAR_VIEW_ROOM).intersects(Rect2(at.min(at + ahead), (ahead).abs()).grow(1.0)):
-		return false
-	# And it is not one the patch would park before the view reaches it.
-	var t := now
-	while t <= seconds:
-		var then := at + velocity * (t - now)
-		if then.distance_to(_camera_point_at(t)) > Tuning.OUT_OF_SIGHT \
-				and _car_patch(picture, end - t).covers(then):
+## The way of the shot's camera as the crowd is told of it, for the cars it seats along it (`Crowd.seat_cars_for_the_shot()`),
+## `picture` being the view the shot ends on.
+func way_past_the_cars(picture: Rect2) -> CameraWay:
+	return Way.new(self, picture)
+
+## The shot's way for the crowd's cars, its moments the seconds since the shot's first frame. It is asked while the shot
+## runs: the crowd lets go of it at the hand-over (`Crowd.let_go_of_the_shot_cars()`).
+class Way extends CameraWay:
+	var _shot: OpeningShot
+	var _picture: Rect2
+
+	func _init(shot: OpeningShot, picture: Rect2) -> void:
+		_shot = shot
+		_picture = picture
+
+	## Overrides CameraWay.now.
+	func now() -> float:
+		return _shot._elapsed
+
+	## The camera's arrival at her door: no car may be in that picture.
+	##
+	## Overrides CameraWay.ends_at.
+	func ends_at() -> float:
+		return _shot._arrives_at()
+
+	## Overrides CameraWay.point_at.
+	func point_at(moment: float) -> Vector2:
+		return _shot._camera_point_at(moment)
+
+	## A car's road does not lead to the picture the shot ends on in the time left, and the patch (`_car_patch()`) never
+	## parks it before the view has it.
+	##
+	## Overrides CameraWay.lets_a_car_drive.
+	func lets_a_car_drive(from: Vector2, velocity: Vector2, since: float, until: float) -> bool:
+		var end := _shot._arrives_at() + _shot._door_opening.takes()
+		# Whatever it waits at on the way: the ground it can cover at the fastest a car goes (`Tuning.CAR_SPEED`).
+		var ahead := velocity.normalized() * Tuning.CAR_SPEED.y * (end - since)
+		if _picture.grow(PICTURE_ROOM).intersects(Rect2(from.min(from + ahead), ahead.abs()).grow(1.0)):
 			return false
-		t += 0.25
-	return true
+		var moment := since
+		while moment <= until:
+			var then := from + velocity * (moment - since)
+			if then.distance_to(point_at(moment)) > Tuning.OUT_OF_SIGHT \
+					and OpeningShot._car_patch(_picture, end - moment).covers(then):
+				return false
+			moment += 0.25
+		return true
 
 ## Where the shot's camera is `lead` seconds from now.
 func camera_point_in(lead: float) -> Vector2:
 	return _camera_point_at(_elapsed + lead)
-
-func _view_at(seconds: float) -> Rect2:
-	return Rect2(_camera_point_at(seconds) - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 
 ## Keeps the cars that could still reach `picture`, the view the shot ends on, out of it: from here each
 ## tick of the way back says the patch to hold (`car_patch_changed`).
