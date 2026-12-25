@@ -140,6 +140,7 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 			for way: String in ["east", "south", "west", "north"]:
 				for n in LeafBlowerLook.SWEEP:
 					pages["illustrated/sweeper/stand_%s_%d" % [way, n / 2]] = ModelledFigure.ATLAS_GROUP
+					pages["illustrated/sweeper/air_%s_%d" % [way, n]] = ModelledFigure.ATLAS_GROUP
 		t.check(not pages.is_empty(),
 				"the look drawn by '%s' has pictures listed for it" % looks[look])
 		for picture in pages:

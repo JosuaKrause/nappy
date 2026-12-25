@@ -1,11 +1,9 @@
-# jolly-wombat — Does the man who shouts read as an old man ranting? · 2026-12-25
+# jolly-wombat — Does the air out of the leaf blower look like air? · 2026-12-25
 
-He is an old man again: hooded, bearded, in a long dark coat, and he rants with his mouth and one hand while his noise is loud and mutters between. The leaves of the man with the leaf blower are gone, as the player asked (inbox #2809 in grassy-pelican), and nothing more is asked about him.
+The man with the leaf blower blows air again, a pale puff at the mouth of his tube, and still no leaves. The old man who rants is answered ("old man looks good now", inbox #2825), and nothing more is asked about him.
 
-The man who shouts is the last thing she meets on day 1's way to the park.
+The clip has all four ways he can face; in a run he stands on a sidewalk from day 1 on.
 
-**Does one see from a distance that he is old and that he rants?** One word is enough.
+**Does the puff read as air from his machine, and not as smoke or as something in her way?** One word is enough.
 
-![The old drawing, the man in the game before, and the new one, as large as on the screen](../evidence/curly-walrus-the-old-man-who-rants-2026-12-24/old-drawing-before-and-new.png)
-
-![He walks and rants in the running game, on the upper sidewalk](../evidence/curly-walrus-the-old-man-who-rants-2026-12-24/in-game-upper.webp)
+![The man with the leaf blower in the running game, the four ways he can face](../evidence/jolly-wombat-the-air-out-of-the-blower-2026-12-25/leaf-blower-four-ways.webp)

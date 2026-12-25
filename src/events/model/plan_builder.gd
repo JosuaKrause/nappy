@@ -1,7 +1,7 @@
 class_name PlanBuilder
 extends RefCounted
 ## Builds one event's plan (`EventPlan`) at one tile on the map it is handed: a standing row faced
-## out of the wall it backs against, a parked vehicle headed with the lane beside it, a man facing the ground his leaves lie on, a moving row given its route down the street it
+## out of the wall it backs against, a parked vehicle headed with the lane beside it, a man facing along his street, a moving row given its route down the street it
 ## stands on, a plan sited only where the plans already standing leave it room, and where a built
 ## plan's body stands.
 ##
@@ -69,7 +69,7 @@ static func park_along(map: WorldMap, plan: EventPlan) -> void:
 ## (`EventDef.is_parked_along_its_street()`), the way the traffic of the lane beside its sidewalk
 ## goes (`CrowdLanes.way_beside()`); `otherwise` for any other row, and for a vehicle standing where
 ## there is no one curb. A person who stands facing along his street (`LookSpec.facing_along_its_street()`)
-## is headed that way too, and across the screen where there is no one curb (`_along_its_street()`).
+## is headed that way too, and away from the road where there is no one curb (`_along_its_street()`).
 ## The one rule either heading is decided by, asked for a plan (`park_along()`) and for an event placed with none (`EventSpawner.spawn()`, day 7's task van and
 ## the raid's vans at her door); it draws nothing, so a seed's day is the same day.
 static func parked_heading(map: WorldMap, row: EventDef, at: Vector2, otherwise: Vector2) -> Vector2:
@@ -97,10 +97,17 @@ static func _toward_the_nearer_junction(map: WorldMap, at: Vector2, otherwise: V
 		return Vector2.UP if is_nearer_the_one_before else Vector2.DOWN
 	return Vector2.LEFT if is_nearer_the_one_before else Vector2.RIGHT
 
-## The way the traffic of the lane beside `at` goes, and across the screen where there is no one curb, on a corner or in a park.
+## The way the traffic of the lane beside `at` goes. Where there is no one curb it is a way across the screen: on a
+## junction's corner the one that turns its back on the road running up, so to the left on the two western corners, and
+## to the right anywhere else.
 static func _along_its_street(map: WorldMap, at: Vector2) -> Vector2:
-	var beside := CrowdLanes.way_beside(map, map.world_to_tile(at))
-	return beside if beside != Vector2.ZERO else Vector2.RIGHT
+	var tile := map.world_to_tile(at)
+	var beside := CrowdLanes.way_beside(map, tile)
+	if beside != Vector2.ZERO:
+		return beside
+	var into := map.corridor_offsets(tile)
+	var is_on_a_western_corner := into.x >= 0 and into.y >= 0 and into.x * 2 < map.lattice().streets(true).width()
+	return Vector2.LEFT if is_on_a_western_corner else Vector2.RIGHT
 
 ## **The heading of `row` stood at `at` with no plan**: `parked_heading()` with the way a body faces
 ## when nothing sited it, to the right. The one answer for an event placed by hand

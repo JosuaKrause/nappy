@@ -755,10 +755,14 @@ FAMILIES: tuple[Family, ...] = (
     ),
     Family(
         "leaf-blower",
-        "the man with the leaf blower, and his long shadows",
-        (Blender(_record(LEAF_BLOWER, "render.py"), (*_out("leaf-blower"), "--only", "sweeper")),),
+        "the man with the leaf blower, the air out of it, and his long shadows",
+        (
+            Blender(_record(LEAF_BLOWER, "render.py"), (*_out("leaf-blower"), "--only", "sweeper")),
+            Blender(_record("jolly-wombat-the-air-out-of-the-blower-2026-12-25", "air.py"), _out("leaf-blower-air")),
+        ),
         (
             Take("leaf-blower/sweeper/*.png", "sweeper"),
+            Take("leaf-blower-air/sweeper/*.png", "sweeper"),
             Take("leaf-blower/long-shadows/sweeper_*.png", "long-shadows"),
         ),
         ("sweeper/*.png", "long-shadows/sweeper_*.png"),

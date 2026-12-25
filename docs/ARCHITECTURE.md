@@ -1109,7 +1109,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
   illustrated/policeman-carrying/  the policeman with day 12's poles under his arm, and the arm that drops them
   illustrated/shouter/    the old man who shouts: a walk he mutters over and two he rants over, rendered from a Blender model
-  illustrated/sweeper/    the man with the leaf blower, rendered from a Blender model
+  illustrated/sweeper/    the man with the leaf blower and the air out of it, rendered from a Blender model
   illustrated/dog-walker/, walked-dog/, loose-dog/, charging-dog/  the man who walks a dog and the three dogs, rendered from Blender models
   illustrated/robber/     the robber in every pose, rendered from a Blender model
   illustrated/guard/      the guard in every pose, rendered from a Blender model

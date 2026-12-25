@@ -727,16 +727,21 @@ Two men modelled in Blender on the body of the crowd's people, at the crowd's si
   one walk of 32 pictures (`Pose.WALKING`) and **he rants** over two (`Pose.RANTING`), his mouth open and shut, his fist and then his
   finger shaken beside his head, the other hand at his coat. One walk covers 30px, a second at his pace.
 - **He rants while his noise is loud**: `Rant` begins a rant at the end of a walk in the rising part of his beat, so its two walks lie about the
-  top of it (`FieldSpec.into_a_beat()`). Five ways are rendered and the western ones mirrored **in the same picture**
+  top of it (`FieldSpec.into_a_beat()`), and once he walks off for good, silent, he only mutters. Five ways are rendered and the western ones mirrored **in the same picture**
   (`Gait.going_on_as_he_turns()`), where the others go half a cycle on, so his hand does not jump as he turns round at the end of his beat.
 - **The man with the leaf blower** (`art/illustrated/sweeper/`) has a look of his own
   (`LeafBlowerLook`). He stands and sweeps the tube there and back in 40 pictures of 50 ms on the event's own clock, so a
   paused game holds him; four ways, the ones a street runs, and none mirrored, since the blower is on his right. He faces the way the
-  traffic beside him goes (`PlanBuilder.parked_heading()`). No leaves lie before him and none fly (inbox #2809 in grassy-pelican).
+  traffic beside him goes, and on a junction's corner away from the road (`PlanBuilder.parked_heading()`). No leaves lie before him and none
+  fly (inbox #2809 in grassy-pelican).
+- **A pale puff of air comes out of the tube** (inbox #2825): it begins at the tube's mouth, follows the sweep, widens and thins out within a
+  tile. It has a picture for each of the 40 steps, since it goes away from him on both ways of the sweep, drawn by the same look over him, or
+  behind him where he faces up the screen. It has no body and no shadow, and his rim does not trace it.
 - Their badge and thought pictures are one picture of each (`EventPictures.YELLER`, `LEAF_BLOWER`).
 
 `tools/render-models.sh shouter leaf-blower` makes both: `render.py` in [the old man's record](evidence/curly-walrus-the-old-man-who-rants-2026-12-24/README.md),
-and in [the leaf blower's](evidence/curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24/README.md).
+in [the leaf blower's](evidence/curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24/README.md), and `air.py` in
+[the air's](evidence/jolly-wombat-the-air-out-of-the-blower-2026-12-25/README.md).
 
 ### The dogs and the man who walks one
 

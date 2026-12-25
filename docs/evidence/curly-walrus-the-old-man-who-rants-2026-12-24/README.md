@@ -1,6 +1,6 @@
 # The man who shouts is an old man who rants
 
-For the queue entry curly-walrus. The player on the man in the game before (inbox #2809 in grassy-pelican): "I like the old take with a hooded bearded gray haired old man
+For the queue entry jolly-wombat. The player on the man in the game before (inbox #2809 in grassy-pelican): "I like the old take with a hooded bearded gray haired old man
 ranting about. right now they look young but with gray hair and flailing their arms around instead of ranting".
 
 **Claim.** An old man by his shape, after the old drawing: tall and thin, a hood up, a short gray beard, one long worn coat in one dark brown. He rants
@@ -13,7 +13,6 @@ measured in the model. Going up or down the screen the camera shortens a step an
 | `old-drawing-before-and-new.png` | Front, side and back, as large as on the screen: the old drawing, the man in the game before, the new one ranting |
 | `in-game-upper.webp` | Eight seconds of the running game, a picture every 50 ms: he walks his beat, rants while his noise is loud, mutters between. He covered 240 pixels in 8.00 seconds of the game's clock, his own 30 a second |
 | `in-game-left.webp` | The same on the left sidewalk of a street running up: his face and his hand from the front, his hand from behind |
-| `leaf-blower-in-game.webp` | Four seconds of the man with the leaf blower: he sweeps the tube, and there are no leaves on the ground or in the air |
 
 ## What each part is for
 
