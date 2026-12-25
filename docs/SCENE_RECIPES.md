@@ -29,7 +29,7 @@ including its authored day. Escape retry restores that setup too.
 
 `tools/scene-recipes.sh` runs every scene's scripted assertions headlessly and retains logs and
 JSON manifests. Repeated `--recipe FILE` selects a subset; `--output DIR` chooses their folder.
-`--screenshots` also photographs each scene a tenth of a second in (`NAME-start.png`) and at its
+`--screenshots` also photographs each scene a tenth of a second in (`NAME-start.webp`) and at its
 `playback.capture_at` time. This is elapsed
 simulation time after the full world and movement start: events, traffic, animation and the
 camera advance together during this pre-roll. It is adjustable independently for every scene.

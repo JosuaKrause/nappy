@@ -36,5 +36,6 @@ Only the paved form is ever asked for. It needs a page `works_fence`: held for t
 - 2026-09-26, of the fence round a park: "the vertical segments look like rotated sideways sections right now." · "the corners don't have a pole that connects the orthogonal pieces together" · "it doesn't read as a fence right now" (amber-otter). It holds here: on a street running up the fence is seen from its own side, and its corners have posts.
 - 2026-12-23: "road construction can be randomly with and without crew" (inbox #2736 in amber-marten), said of the dug-up sidewalk. Whether works behind a fence have a crew at some sites is not said.
 - 2026-12-24, of the model, which the page calls "the fence round new paving": "looks good" (inbox #2800 in brisk-alpaca). The model is approved.
+- 2026-12-25, of the fence as the running game draws it: "what is the barrier in the lst picture? is that a new one? it looks like an old one" (inbox #2847 in gentle-sparrow; [the picture](../../evidence/gentle-sparrow-four-screenshots-2026-12-25/works-fence.webp)). A question, answered in the chat: it is the works fence, still the old drawing. **Open** until the model is in the game.
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, whatever stands on a sidewalk, what shuts a whole street.

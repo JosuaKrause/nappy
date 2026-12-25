@@ -63,9 +63,10 @@ when a picture of the pelican has a file at its transfer path, or when any PNG u
 
 The player may authorize a bounded PNG-first family when photographs or a reviewed generated
 concept define the subject more faithfully than an existing SVG. The player permits three: the M109
-rooftop equipment, the fallen tree and the burst water main (tawny-yak). Only the rooftop equipment
-exists as PNGs today (`art/illustrated/roof-equipment/`); the fallen tree and the burst water main
-hold the same permission and render their SVGs, with no accepted PNG (`docs/GRAPHICS.md`). Preserve
+rooftop equipment, the fallen tree and the burst water main (tawny-yak). The rooftop equipment
+exists as PNGs (`art/illustrated/roof-equipment/`), and so does the burst water main, rendered from
+its model (`art/illustrated/burst-water-main/`, held by its scripts as below); the fallen tree holds
+the same permission and renders its SVG, with no accepted PNG (`docs/GRAPHICS.md`). Preserve
 a direct family's exact raw generated source, prompt, hashes, deterministic registration, native
 anchors and human review verdict in family evidence; list each direct PNG in atlas membership. This
 authorization does not make PNG-first the default for another family. What a script makes from a model
@@ -196,11 +197,12 @@ the game, gets its row there in the same change.
 
 ## Runtime and review
 
-Keep every script used to create retained graphics, comparison sheets, walking rollouts and GIFs
+Keep every script used to create retained graphics, comparison sheets, walking rollouts and clips
 beside its output in the family's evidence folder, named as the **session-captures** skill says a
-new evidence folder is named. Include source paths and hashes, extraction
-bounds, frame order, mirroring, scale, GIF timing, tool/font requirements and exact regeneration
-commands. Preserve immutable inputs or fail loudly when their hashes change. The folder's own
+new evidence folder is named; that skill also says the format and size of its pictures and clips,
+and which of them go on the page of pictures' branch in place of `main`. Include source paths and
+hashes, extraction bounds, frame order, mirroring, scale, clip timing, tool/font requirements and
+exact regeneration commands. Preserve immutable inputs or fail loudly when their hashes change. The folder's own
 `GENERATION.md` or `README.md` is the recipe, and no index lists them: link it from the family's
 graphics documentation (`docs/GRAPHICS.md`) so it can be found again.
 Distinguish nondeterministic image generation from reproducible extraction and assembly of its

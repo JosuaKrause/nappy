@@ -1257,7 +1257,8 @@ unwritable runs are refused without fabricating images. The capture is `BurstRec
 (`TelemetryScreen`, the game's viewport, which can draw nothing headless), the engine's clock and
 the tree's timers, and the run's `asked/` folder at each start; `tests/test_burst_capture.gd` hands
 it a screen whose frames it draws, a clock it moves and a scratch folder. Run `./tools/clip.sh` to scan the whole
-telemetry folder and convert bursts whose sibling MP4 is missing, without deleting their PNGs.
+telemetry folder and convert each burst that has no clip yet into `<burst>.clip.webp` beside it (`--mp4`
+for an MP4 to watch), without deleting their PNGs.
 The scan skips active captures and existing videos; ended partial sequences with frames are
 eligible too. Pass a burst folder to select one sequence. If there is nothing to convert, the
 command reports that and succeeds.
