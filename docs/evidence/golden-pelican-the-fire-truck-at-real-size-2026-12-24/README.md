@@ -15,6 +15,7 @@ firefighters are the entry crisp-toad. The two clips of the four turns were made
 | `arrives-across.webp` | It comes round the corner and stops before the fire, she on the sidewalk between |
 | `arrives-at-dusk.webp` | The same scene at dusk, with `fraction = 0.12` as the first line of `City.set_daylight()` that uses it |
 | `comes-down-and-turns.webp` | She beside the street running up: it comes down past her, waits at the line, and turns |
+| | When it turns in the game: on day 3, the one day with a fire, where no way straight along the fire's own street is open to it. That is about one truck in six or seven, and she nearly always sees it turn (the record golden-pelican-crisp-dolphin) |
 | `lamps-close.webp`, `lamps-close-at-dusk.webp` | The lamps of the first two recordings, twice as large |
 | `arrives-across.json`, `comes-down-and-turns.json` | Their scenes, played with `NAPPY_ROAD=2` and `--recipe FILE --recipe-mode scripted --no-save --no-telemetry --invincible` under `--write-movie` at 60 pictures a second |
 | `for-the-recording-with-traffic.patch` | On top of the game's code, for these recordings alone: which road the truck comes by (`NAPPY_ROAD`); and hidden, the meters, the touch controls, the developer's text, and the garbage sacks and litter, which are still old pictures |
