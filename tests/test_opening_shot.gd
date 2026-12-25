@@ -32,7 +32,7 @@ func run(t: TestRunner) -> void:
 	await _test_a_press_skips_to_her_stepping_out_and_an_echo_does_not(t)
 	await _test_one_tap_on_a_phone_is_one_press(t)
 	await _test_the_car_patch_shrinks_to_the_picture_as_the_hand_over_nears(t)
-	_test_a_car_suits_the_pan_when_it_comes_into_view_and_never_drives_at_the_picture(t)
+	_test_the_cars_are_told_the_cameras_way_and_none_drives_at_the_picture(t)
 
 ## A route of two lesson streets: the doorstep's street ends at junction (2, 2), the first lesson
 ## street runs down to (2, 3), the second right to (3, 3), and the park is block (3, 3).
@@ -358,31 +358,27 @@ func _held_out_to(patch: HeldGround, picture: Rect2) -> float:
 		out += 1.0
 	return out - 1.0
 
-## On a line running right from the park, at the start of the shot: a car that drives into the view
-## well ahead of its edge suits, one that is in view now does not when asked for an unseen one, one
-## that never reaches the view does not, and one whose road runs into the picture does not.
-func _test_a_car_suits_the_pan_when_it_comes_into_view_and_never_drives_at_the_picture(
-		t: TestRunner) -> void:
+## On a line running right from the park: the way the crowd is told of is the camera's own, until it arrives at her door,
+## and a car whose road leads into the picture the shot ends on has no room on it, nor has one the patch would park before
+## the view reaches it, while one driving the other way has.
+func _test_the_cars_are_told_the_cameras_way_and_none_drives_at_the_picture(t: TestRunner) -> void:
 	var hers := _her_camera(t, Vector2(4000.0, 900.0))
 	var shot := _shot(t)
 	var door := _door(t)
 	var line: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(2000.0, 0.0)]
 	shot.begin(hers, line, door)
 	var picture := Rect2(-320.0, 200.0, 640.0, 360.0)
-	var lead := 0.5
-	var there := shot.camera_point_in(lead)
-	t.check(shot.camera_point_in(0.0) == line[0] and there == line[0],
-			"the camera is on the park through the rest, wherever it is asked for within it")
-	var ahead := shot.camera_point_in(4.0)
-	t.check(shot.suits_a_car(there + Vector2(0.0, 75.0), Vector2(0.0, -150.0), lead, picture, false),
-			"a car that drives into the view's middle at that second, away from the picture, suits")
-	t.check(not shot.suits_a_car(there + Vector2(0.0, -3000.0), Vector2(0.0, 150.0), lead, picture, false),
-			"one that is nowhere near the view then does not")
-	t.check(not shot.suits_a_car(there + Vector2(0.0, 75.0), Vector2(0.0, -150.0), lead, picture, true),
-			"one standing in the view now does not when it is to be unseen")
-	t.check(not shot.suits_a_car(there + Vector2(0.0, -75.0), Vector2(0.0, 150.0), lead, picture, false),
-			"and one in the same place whose road runs down into the picture does not")
-	t.check(ahead.x > there.x, "the camera moves on after its rest (%s then %s)" % [there, ahead])
+	var way := shot.way_past_the_cars(picture)
+	t.check(way.now() == 0.0 and way.point_at(0.5) == line[0], "the camera is on the park through the rest")
+	t.check(way.point_at(4.0) == shot.camera_point_in(4.0) and way.point_at(4.0).x > line[0].x, "and moves on after it")
+	t.check(way.point_at(way.ends_at()) == way.point_at(way.ends_at() + 5.0) and way.point_at(way.ends_at() - 0.1) \
+			!= way.point_at(way.ends_at()), "until its way is over")
+	var above := line[0] + Vector2(0.0, 75.0)
+	t.check(way.lets_a_car_drive(above, Vector2(0.0, -150.0), 0.0, 0.5), "a car driving away from the picture has room")
+	t.check(not way.lets_a_car_drive(above, Vector2(0.0, 150.0), 0.0, 0.5), "one whose road leads down into it has none")
+	var aside := picture.get_center() + Vector2(-1100.0, 0.0)
+	t.check(not way.lets_a_car_drive(aside, Vector2(-150.0, 0.0), 0.0, 4.0),
+			"nor has one out of sight near enough to the picture to be parked")
 	shot.queue_free()
 	hers.queue_free()
 	door.queue_free()

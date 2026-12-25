@@ -56,8 +56,9 @@ var _trail: EventTrail
 var _robber := ModelledFigure.robber()
 var _policeman := ModelledFigure.policeman()
 
-## The man who walks up and down shouting.
+## The old man who walks up and down shouting, and where he rants.
 var _shouter := ModelledFigure.shouter()
+var _rant := Rant.new()
 
 ## Handed, as its event is set up, what every look is handed and the ground the event covered, none
 ## for a row whose look trails nothing along its heading (`EventBehaviours.compose()` makes it first).
@@ -249,13 +250,14 @@ func _draw_street_chase(canvas: CanvasItem) -> void:
 	if policeman_at.y <= 0.0:
 		draw_the_robber.call()
 
-## The man who shouts, in the picture his walk has come to.
+## The old man who shouts, in the picture his walk has come to: he rants while his noise is loud and mutters between.
 func _draw_shouter(canvas: CanvasItem) -> void:
 	select_view(event.facing_now())
-	var walking := ModelledFigure.Pose.WALKING
-	var ground := _ground_drawn(_shouter, walking)
-	_cast_modelled(canvas, _shouter, walking, _view_sector, ground)
-	_draw_modelled(canvas, _shouter, walking, _view_sector, ground)
+	var covered := _ground_drawn(_shouter, ModelledFigure.Pose.WALKING)
+	var pose := _rant.pose_at(covered, event.into_its_beat())
+	var ground := _rant.ground_of_the_pose(covered)
+	_cast_modelled(canvas, _shouter, pose, _view_sector, ground)
+	_draw_modelled(canvas, _shouter, pose, _view_sector, ground)
 
 ## The man who shouts is redrawn in every drawn frame while he walks, where the engine draws him then
 ## (`_ground_drawn()`). **Figures strung out along the ground covered are redrawn every drawn frame while they cover it**

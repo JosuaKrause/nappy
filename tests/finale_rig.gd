@@ -94,6 +94,7 @@ const CASES: Array[String] = [
 	"_test_no_calm_place_of_the_walk_is_shut_by_a_seal_on_the_last_days_ground",
 	"_test_a_chain_walks_the_ground_of_no_park_it_is_not_going_to",
 	"_test_no_chain_goes_through_an_alley",
+	"_test_the_armys_roadblocks_and_guardsmen_stand_whichever_way_the_escape_begins",
 ]
 
 ## The cases at `indices` of `CASES`, in the order given. A case may be a coroutine.
@@ -2265,15 +2266,16 @@ class Escape:
 ## Boots the real `main.tscn` on `section` of a normal run's own escape — the way a won day 14's
 ## handover and a game closed in a section both reach the boot — through `tests/booted_main.gd`, a
 ## debug configuration with `flags` and no save, handed a home with a sitting that holds a fresh run
-## of the test's own, set on the last day with `section` its escape section. `before` is handed the
+## of the test's own, set on the last day (or `day`, the first being the one `--start-escape` finds) with `section` its
+## escape section. `before` is handed the
 ## unbooted `main` for anything else the test hands it (`use_quit()`, `use_reload()`). Returned
 ## with its first screen up.
 func _boot_the_escape(t: TestRunner, section: int, flags: PackedStringArray = PackedStringArray(),
-		before := Callable()) -> Escape:
+		before := Callable(), day := Tuning.RUN_LENGTH_DAYS) -> Escape:
 	var escape := Escape.new()
 	escape.run = RunState.new()
 	escape.run.start_run(SEEDS[0])
-	escape.run.header().set_day(Tuning.RUN_LENGTH_DAYS)
+	escape.run.header().set_day(day)
 	escape.run.facts().set_escape_section(section)
 	escape.home = Boot.home_playing(t, escape.run)
 	var home := escape.home
@@ -2294,6 +2296,20 @@ func _free_the_escape(t: TestRunner, escape: Escape) -> void:
 	t.check(not InputMap.action_get_events(&"move_right").is_empty(),
 			"freeing the escape leaves the keys bound to their actions")
 	escape.home.free()
+
+## **The escape is the army's however it begins**: a won day 14 hands over a run on its last day, and `--start-escape` or
+## the page's address one on its first. What stands follows from the section she walks, so both have the army's roadblocks
+## with guardsmen at them, as its vans let guardsmen out.
+func _test_the_armys_roadblocks_and_guardsmen_stand_whichever_way_the_escape_begins(t: TestRunner) -> void:
+	for day: int in [Tuning.RUN_LENGTH_DAYS, 1]:
+		var flags := PackedStringArray() if day > 1 else PackedStringArray(["--start-escape", "city"])
+		var escape := await _boot_the_escape(t, DaySpec.Section.CITY, flags, Callable(), day)
+		var world := RunCity.events(Boot.city(escape.main)).world
+		t.check(world.run().header().day() == day, "the escape is walked by a run on day %d" % day)
+		t.check(world.surroundings().whose_roadblocks() == BarrierKit.Force.ARMY
+				and world.surroundings().guards_walk_the_city(),
+				"its roadblocks are the army's and its men guardsmen, on a run of day %d" % day)
+		_free_the_escape(t, escape)
 
 ## `main` hands each section its `DaySpec`, read off the day's clock of a booted escape, and each
 ## section is counted as a day of its own after the last.
@@ -2346,7 +2362,7 @@ func _hands_over(t: TestRunner, result: GameEnums.DayResult, day: int, progress:
 ## Every part word `--start-escape` recognises has to actually move her, onto ground she can
 ## stand on: the real `main` booted on each word, her position read off the building it builds.
 func _test_every_part_word_reaches_its_own_walkable_position(t: TestRunner) -> void:
-	for word: String in ["stairwell:left", "stairwell:right", "lobby", "basement", "floor:2", "floor:1"]:
+	for word: String in ["stairwell:left", "stairwell:right", "lobby", "basement", "floor:1"]:
 		var escape := await _boot_the_escape(t, DaySpec.Section.BUILDING,
 				PackedStringArray(["--start-escape", word]))
 		var scene := Boot.interior(escape.main)

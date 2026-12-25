@@ -59,6 +59,8 @@ enum Pose {
 	WALKING_BARKING,
 	RUNNING_BARKING,
 	ALERT_BARKING,
+	## Walking and shouting at nobody, one hand up beside his head.
+	RANTING,
 }
 
 ## The word each pose carries in the name of its pictures.
@@ -77,6 +79,7 @@ const WORDS: Dictionary[Pose, String] = {
 	Pose.WALKING_BARKING: "walk-bark",
 	Pose.RUNNING_BARKING: "sprint-bark",
 	Pose.ALERT_BARKING: "alert-bark",
+	Pose.RANTING: "rant",
 }
 ## The pictures of one cycle, two steps, of a man's walk, whether he goes somewhere, holds somebody or comes at
 ## her slowly, and of its long shadow, which is every other one's; and of a run and its shadow.
@@ -90,9 +93,14 @@ const WALK_CYCLE := 38.0
 ## sprint was picked at. *(inbox #2239 in velvet-ferret, the player: "Spring looks better", "*sprint".)* The pictures'
 ## foot keeps its spot over 86.7 px, so it slides forward by a quarter of the way while it is down.
 const SPRINT_CYCLE := 2.0 * Tuning.PURSUER_SPEED / 3.0
-## The same of the jog a roadblock's guard leaves at: 2.1 steps a second at that pace, and the foot keeps its spot over
-## 121.3 px.
+## The same of the jog a roadblock's man leaves at, policeman or guard: 2.1 steps a second at that pace, and the
+## foot keeps its spot over 121.3 px.
 const JOG_CYCLE := Tuning.PURSUER_SPEED / 1.07
+
+## The ground one walk of the old man who shouts covers, in px: shorter steps than the crowd's, one walk a second at his
+## own pace; and how many of his walks one rant of his lasts.
+const SHUFFLE_CYCLE := 30.0
+const RANT_WALKS := 2
 
 ## How long the dog that comes at her sits through one breath, takes to stand up, and one round of its warning, in seconds.
 const DOG_BREATH := 2.0
@@ -264,11 +272,14 @@ func _init(word: String, below_the_ground: float, ground_on_the_shadow: Vector2,
 ## **The policeman on foot** (`art/illustrated/policeman/`). His pictures are 44x50 with the ground at
 ## (22, 43) and his shadows 49x32 with it at (35, 6), which the render writes beside them
 ## (`pictures.json` in `docs/evidence/quiet-puffin-policeman-in-game-2026-12-14/`).
+##
+## At a jog he leaves a roadblock, as the guard who stands there later does.
 static func policeman() -> ModelledFigure:
 	return ModelledFigure.new("policeman", 7.0, Vector2(35.0, 6.0), {
 		Pose.WALKING: Gait.walk(),
 		Pose.RUNNING: Gait.run(SPRINT_CYCLE),
 		Pose.HOLDING: Gait.walk(),
+		Pose.JOGGING: Gait.run(JOG_CYCLE),
 	})
 
 ## **The robber** (`art/illustrated/robber/`). His pictures are 46x50 with the ground at (23, 43) and his
@@ -297,17 +308,17 @@ static func guard() -> ModelledFigure:
 		Pose.JOGGING: Gait.run(JOG_CYCLE),
 	}, [Pose.STANDING, Pose.ALERT, Pose.LUNGING, Pose.WALKING, Pose.RUNNING, Pose.HOLDING, Pose.JOGGING])
 
-## **The man who walks up and down shouting** (`art/illustrated/shouter/`). His pictures are 46x51 with the
-## ground at (23, 44) and his shadows 52x37 with it at (41, 6), which the render writes beside them
-## (`pictures/shouter.json` in `docs/evidence/curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24/`).
+## **The old man who walks up and down shouting** (`art/illustrated/shouter/`). The sizes and foot points of his pictures and his
+## shadows are what `render.py` in `docs/evidence/curly-walrus-the-old-man-who-rants-2026-12-24/` writes beside them.
 ##
-## He only walks. **His round is two walks**, since one shout to every walk reads as a machine: 64 pictures and
-## 32 shadows over the ground two walks of the crowd's cover. He raises one arm, then throws down both, so going
-## west he is mirrored in the same picture.
+## **He mutters over one walk and rants over two**, each beginning and ending in the same stance, so that either follows the other
+## at the end of a walk (`Rant` says which). One hand is up while he rants, so going west he is mirrored in the same picture.
 static func shouter() -> ModelledFigure:
-	return ModelledFigure.new("shouter", 7.0, Vector2(41.0, 6.0), {
-		Pose.WALKING: Gait.new(64, 32, 69.8, true).going_on_as_he_turns(),
-	}, [Pose.WALKING])
+	return ModelledFigure.new("shouter", 7.0, Vector2(38.0, 7.0), {
+		Pose.WALKING: Gait.new(WALK_PICTURES, WALK_SHADOWS, SHUFFLE_CYCLE, true).going_on_as_he_turns(),
+		Pose.RANTING: Gait.new(RANT_WALKS * WALK_PICTURES, RANT_WALKS * WALK_SHADOWS, RANT_WALKS * SHUFFLE_CYCLE, true)
+				.going_on_as_he_turns(),
+	}, [Pose.WALKING, Pose.RANTING])
 
 ## **The man who walks his dog** (`art/illustrated/dog-walker/`), on the bones and the walk of the crowd's people, rendered in
 ## all eight ways, since his right hand holds the leash. The sizes and foot points of him and of the three dogs are what `pack.py --game`

@@ -11,6 +11,9 @@ extends RefCounted
 ## than the field, so every edge a walker comes in at is street. The walker is recycled through its
 ## lane's own event (`Lane.be_recycled()`, which its strategy calls when it cannot go on), so no
 ## crowd ticks and no frame passes.
+##
+## **Which questions a step asks a kind's rules** is held by counting them: the mover makes its rules itself,
+## so the counting ones are taken up through its own `_install()`, the one private call this suite makes.
 
 ## Nine junction boxes along each axis: eight periods of the lattice and a street's width.
 static func _size() -> Vector2i:
@@ -22,10 +25,13 @@ const RECYCLES := 40
 const RECYCLES_AMONG_BODIES := 600
 ## How many times the one car is recycled.
 const CAR_RECYCLES := 200
+const STEP := 1.0 / 30.0
 
 func run(t: TestRunner) -> void:
 	_test_a_recycled_walker_rolls_its_heading_again_and_walks_in(t)
 	_test_a_recycled_walker_is_never_placed_inside_a_body(t)
+	_test_a_walker_goes_round_a_body_put_down_in_the_next_tile(t)
+	_test_only_a_car_is_asked_about_parked_figures_and_a_way_out(t)
 	_test_a_recycled_car_records_the_box_it_holds(t)
 	_test_a_seated_walker_stands_on_its_stretch_out_of_view_and_off_the_bodies(t)
 	_test_a_walker_a_faster_box_leaves_stands_where_it_is(t)
@@ -122,6 +128,105 @@ func _test_a_recycled_car_records_the_box_it_holds(t: TestRunner) -> void:
 			"each of them records the box the car holds for the next placement (%d of %d did not)"
 			% [unrecorded, in_a_box])
 	car.free()
+
+## **A walker who has already looked ahead goes round a body put down in the next tile**, on the lane beside it, as
+## one goes who meets it standing: he looks once a tile, and the guard that keeps him out of the body lets him come
+## to no other. The body lies across his own lane alone, and he is asked from every place along a tile.
+func _test_a_walker_goes_round_a_body_put_down_in_the_next_tile(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game(), _size())
+	map.index_posts()
+	StreetLayout.lay(map)
+	var field := CrowdField.new(map, map.world_size() * 0.5)
+	var corridor := field.corridor_range(true).x + 1
+	# Between two junctions, a tile and more clear of either.
+	var across := map.lattice().across()
+	var row := across.index_at_px(field.centre_point().y) + 1
+	var block := Vector2(across.end_px(row) + 80.0, across.start_px(row + 1) - 80.0)
+	var met := 0
+	var held := 0
+	for walker_seed in 24:
+		var walker := CrowdAgent.new()
+		walker.setup(CrowdAgent.Kind.WALKER, map, field, walker_seed, 0.0)
+		if not walker.seat_on(true, corridor, block):
+			walker.free()
+			continue
+		walker.step(STEP)
+		var ahead := map.world_to_tile(walker.position) + Vector2i(walker.heading())
+		met += 1
+		map.obstruct_tiles(1, [ahead] as Array[Vector2i])
+		var way := walker.heading()
+		for _tick in 120:
+			walker.step(STEP)
+		held += int((walker.position - map.tile_to_world(ahead)).dot(way) <= 0.0)
+		map.release_obstruction(1)
+		walker.free()
+	t.check(met >= 8 and held == 0,
+			"everybody with a body put down in the next tile has gone round it four seconds later (%d of %d not)"
+			% [held, met])
+
+## A car's rules, counting how often the mover asks them the two questions only a car's step has.
+class _AskedCarRules extends CarStrategy:
+	var about_figures := 0
+	var about_turning := 0
+
+	## Overrides CarStrategy.blocked_by_a_figure.
+	func blocked_by_a_figure() -> bool:
+		about_figures += 1
+		return super()
+
+	## Overrides LaneStrategy.has_nowhere_to_turn.
+	func has_nowhere_to_turn() -> bool:
+		about_turning += 1
+		return super()
+
+## A walker's rules, counting the same two.
+class _AskedWalkerRules extends WalkerStrategy:
+	var about_figures := 0
+	var about_turning := 0
+
+	## Overrides LaneStrategy.blocked_by_a_figure.
+	func blocked_by_a_figure() -> bool:
+		about_figures += 1
+		return super()
+
+	## Overrides LaneStrategy.has_nowhere_to_turn.
+	func has_nowhere_to_turn() -> bool:
+		about_turning += 1
+		return super()
+
+## A crowd body that takes up rules the test hands it, in place of those of its kind, through the mover's
+## one way of taking rules up.
+class _AskedAgent extends CrowdAgent:
+	func take_up(rules: LaneStrategy) -> void:
+		_install(rules)
+
+## **Only a car is asked about figures parked in the road and about having no way to turn**: a walker turns
+## round at no figure and never runs out of road, and there are several walkers to each car, so its step asks
+## neither.
+func _test_only_a_car_is_asked_about_parked_figures_and_a_way_out(t: TestRunner) -> void:
+	var map := CityMap.new(Lattices.game(), _size())
+	map.index_posts()
+	StreetLayout.lay(map)
+	var field := CrowdField.new(map, map.world_size() * 0.5)
+	var car := _AskedAgent.new(CrowdAgent.Kind.CAR)
+	var car_rules := _AskedCarRules.new(car)
+	car.take_up(car_rules)
+	car.setup(CrowdAgent.Kind.CAR, map, field, 7, 0.0)
+	var walker := _AskedAgent.new(CrowdAgent.Kind.WALKER)
+	var walker_rules := _AskedWalkerRules.new(walker)
+	walker.take_up(walker_rules)
+	walker.setup(CrowdAgent.Kind.WALKER, map, field, 7, 0.0)
+	for _tick in 10:
+		car.step(STEP)
+		walker.step(STEP)
+	t.check(car_rules.about_figures > 0 and car_rules.about_turning > 0,
+			"ten steps of a car ask it about parked figures %d times and about a way to turn %d times"
+			% [car_rules.about_figures, car_rules.about_turning])
+	t.check(walker_rules.about_figures == 0 and walker_rules.about_turning == 0,
+			"ten steps of a walker ask it neither (%d about parked figures, %d about a way to turn)"
+			% [walker_rules.about_figures, walker_rules.about_turning])
+	car.free()
+	walker.free()
 
 ## **A walker seated on a stretch of street stands on it, where nobody can see it and off every body**, and
 ## one whose stretch holds no such spot stands where it stood (`LaneMover.seat_on()`).

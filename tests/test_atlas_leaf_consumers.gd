@@ -92,12 +92,16 @@ func _test_building_acquires_and_releases_buildings(t: TestRunner) -> void:
 
 func _test_every_street_kit_region_is_baked_on_its_group(t: TestRunner) -> void:
 	var names: Array = [
-		ClosureMarker.FENCE_ACROSS, ClosureMarker.FENCE_ALONG, ClosureMarker.SIGN,
+		ClosureMarker.FENCE_ACROSS,
 		ParkFenceMarker.RAIL_ALONG, ParkFenceMarker.JOINT, ParkFenceMarker.MOUNTED_SIGN,
 	]
+	for runs_up: bool in [false, true]:
+		for filling: StreetFilling.Picture in [StreetFilling.barrier(runs_up, true), StreetFilling.barrier(runs_up, false),
+				StreetFilling.roadworks(runs_up)]:
+			names.append(filling.picture())
+			names.append(filling.shadow())
 	names.append_array(ClosureMarker.CAUSES.values())
 	names.append_array(ClosureMarker.CAUSES_VERTICAL.values())
-	names.append_array(ClosureMarker.TOWERS.values())
 	for way: String in ["south", "east", "west"]:
 		for state: String in ["dark", "red", "amber", "green"]:
 			names.append(StringName(TrafficLight.PICTURES % [way, state]))

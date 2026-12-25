@@ -13,7 +13,7 @@ description: How to verify a change in this project — the verification command
 - **Evidence about anything that moves is a burst, not a still.**
 - **A suite leaves the shared state as it found it and never quits the tree, and an engine error or a leak at exit fails the run.**
 - **A check that compares a doc with the code is a `tools/` script in CI's `gates` job**, never an assertion in a suite.
-- **Evidence a doc points at is committed under `docs/evidence/`, and kept compact: no new file over 1 MB as stored (golden-owl-olive-bison); older evidence is left as it is.**
+- **Evidence a doc points at is committed under `docs/evidence/`, and kept small: the format and size of a new picture or clip, and the cap of every file, are session-captures'.**
 
 ## Headless unless a window is the only way
 
@@ -57,7 +57,7 @@ Run these before committing. They are fast and they each catch a different class
 ./tools/test.sh crowd events  # just the suites your change touches, in seconds
 ./tools/lint.sh               # the governed docs, if you moved one
 ./tools/pycheck.sh            # ruff, mypy and the unit tests for tools/*.py, if you touched one
-./tools/shot.sh out.png 3     # renders 3 seconds of real gameplay to a PNG
+./tools/shot.sh out.webp 3    # renders 3 seconds of real gameplay to a WebP (--png: a PNG)
 ./tools/telemetry.sh          # what the last run actually did, in order
 ```
 

@@ -17,35 +17,36 @@ const _RECORDING_META := &"recording_drawer"
 ## spread reads its axis off as it does in a city (`EventInstance.runs_vertically()`), on open
 ## ground otherwise, or on `map` when one is handed. `atlas`, when given, is the drawer's, for a look
 ## whose slices stand scenery cut from it (a crash), and `fronts`, when given, the
-## building fronts it stands before, as a street fire does. Three process frames pass: the
+## building fronts it stands before, as a street fire does. `day` is the day it is, which says whose a
+## roadblock is. Three process frames pass: the
 ## slices are put in beside it at the end of the first and drawn by the next. The caller frees the
 ## instance, which takes its slices with it.
 static func stand(parent: Node, def: EventDef, vertical: bool,
 		atlas: AtlasLibrary = null, map: WorldMap = null, at := AT,
 		heading := Vector2.RIGHT, where: WhereSheIs = null,
-		fronts: CityFronts = null) -> EventInstance:
-	var instance := build(parent, def, vertical, atlas, map, at, heading, where, fronts)
+		fronts: CityFronts = null, day := 0) -> EventInstance:
+	var instance := build(parent, def, vertical, atlas, map, at, heading, where, fronts, day)
 	await frames(parent)
 	return instance
 
 ## `stand()` without the frames: the event is set up and in the tree, drawn by the frames the caller
-## lets pass (`frames()`), so many can be drawn by one wait.
+## lets pass (`frames()`), so many can be drawn by one wait. `gate` is a checkpoint's boom's, shared with its door.
 static func build(parent: Node, def: EventDef, vertical: bool,
 		atlas: AtlasLibrary = null, map: WorldMap = null, at := AT,
 		heading := Vector2.RIGHT, where: WhereSheIs = null,
-		fronts: CityFronts = null) -> EventInstance:
+		fronts: CityFronts = null, day := 0, gate: GateState = null) -> EventInstance:
 	var instance := EventInstance.new()
 	var ground: WorldMap = map
 	if ground == null:
 		ground = EastWestStreet.new() if vertical else WorldMap.open_ground()
-	var surroundings := EventSurroundings.new().reading(Shipped.rows()).on(ground) \
+	var surroundings := EventSurroundings.new().reading(Shipped.rows()).on(ground).on_the_walk_of(DaySpec.for_day(day)) \
 			.drawn_from(atlas) \
 			.drawing_through(recording(instance, RecordingEventDrawer.new(atlas)))
 	if where != null:
 		surroundings.hearing(where)
 	if fronts != null:
 		surroundings.before(fronts)
-	instance.setup(def, at, PackedVector2Array(), heading, surroundings)
+	instance.setup(def, at, PackedVector2Array(), heading, surroundings, gate)
 	parent.add_child(instance)
 	return instance
 

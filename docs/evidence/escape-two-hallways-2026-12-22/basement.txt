@@ -1,0 +1,121 @@
+== main, b765b2865: three hallways, running only from the masked man
+BASE style=chase wait=0 stand=0 | WON at 26.7 meter 45.6 peak 45.6 | basement@21.3:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@9.3:0 leg3@11.8:15 leg4@15.9:0 leg5@19.3:0 leg6@21.3:0
+BASE style=chase wait=1 stand=0 | WON at 28.0 meter 22.9 peak 22.9 | basement@22.4:2.4 | leg0@2.3:0 leg1@5.2:4 leg2@10.4:0 leg3@12.9:15 leg4@16.9:0 leg5@20.4:0 leg6@22.4:2
+BASE style=chase wait=2 stand=0 | WON at 28.0 meter 16.2 peak 16.2 | basement@23.3:8.0 | leg0@2.3:0 leg1@5.2:4 leg2@11.3:0 leg3@13.8:15 leg4@17.9:0 leg5@21.3:0 leg6@23.3:8
+BASE style=chase wait=3 stand=0 | WON at 28.9 meter 13.2 peak 15.2 | basement@24.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@12.4:0 leg3@14.9:15 leg4@18.9:0 leg5@22.4:3 leg6@24.4:0
+BASE style=chase wait=4 stand=0 | WON at 32.2 meter 48.7 peak 48.7 | basement@25.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@13.4:0 leg3@15.9:15 leg4@19.9:0 leg5@23.4:8 leg6@25.4:0
+BASE style=chase wait=5 stand=0 | WON at 32.2 meter 24.7 peak 24.7 | basement@26.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@14.4:0 leg3@16.9:15 leg4@20.9:0 leg5@24.4:2 leg6@26.4:0
+BASE style=chase wait=6 stand=0 | WON at 32.2 meter 12.0 peak 15.2 | basement@27.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@15.4:0 leg3@17.9:15 leg4@21.9:0 leg5@25.4:0 leg6@27.4:0
+BASE style=chase wait=7 stand=0 | WON at 32.9 meter 6.8 peak 15.2 | basement@28.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@16.4:0 leg3@18.9:15 leg4@22.9:6 leg5@26.4:0 leg6@28.4:0
+BASE style=chase wait=8 stand=0 | WON at 37.7 meter 69.4 peak 69.4 | basement@29.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@17.4:0 leg3@19.9:15 leg4@23.9:7 leg5@27.4:0 leg6@29.4:0
+BASE style=chase wait=9 stand=0 | WON at 37.7 meter 47.4 peak 47.4 | basement@30.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@18.4:0 leg3@20.9:15 leg4@24.9:7 leg5@28.4:0 leg6@30.4:0
+BASE style=chase wait=10 stand=0 | WON at 37.7 meter 34.7 peak 34.7 | basement@31.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@19.4:0 leg3@21.9:15 leg4@25.9:7 leg5@29.4:0 leg6@31.4:0
+BASE style=chase wait=11 stand=0 | WON at 37.7 meter 19.9 peak 26.2 | basement@32.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@20.4:0 leg3@22.9:26 leg4@26.9:2 leg5@30.4:0 leg6@32.4:0
+BASE style=chase wait=12 stand=0 | WON at 37.9 meter 22.8 peak 31.1 | basement@33.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@21.4:0 leg3@23.9:31 leg4@27.9:7 leg5@31.4:0 leg6@33.4:0
+BASE style=chase wait=13 stand=0 | WON at 40.2 meter 26.6 peak 26.6 | basement@34.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@22.4:2 leg3@24.9:17 leg4@28.9:0 leg5@32.4:0 leg6@34.4:0
+BASE style=chase wait=14 stand=0 | WON at 40.2 meter 13.9 peak 22.3 | basement@35.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@23.4:8 leg3@25.9:22 leg4@29.9:0 leg5@33.4:0 leg6@35.4:0
+BASE style=chase wait=15 stand=0 | WON at 40.9 meter 11.9 peak 16.3 | basement@36.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@24.4:2 leg3@26.9:16 leg4@30.9:0 leg5@34.4:0 leg6@36.4:0
+BASE style=chase wait=16 stand=0 | WON at 43.2 meter 42.1 peak 42.1 | basement@37.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@25.4:0 leg3@27.9:15 leg4@31.9:0 leg5@35.4:0 leg6@37.4:0
+BASE style=chase wait=17 stand=0 | WON at 44.7 meter 41.4 peak 41.4 | basement@38.3:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@26.3:0 leg3@28.8:15 leg4@32.9:0 leg5@36.3:0 leg6@38.3:0
+BASE style=chase wait=18 stand=0 | WON at 44.7 meter 28.7 peak 28.7 | basement@39.3:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@27.3:0 leg3@29.8:15 leg4@33.9:0 leg5@37.3:0 leg6@39.3:0
+BASE style=chase wait=19 stand=0 | WON at 44.9 meter 17.3 peak 17.3 | basement@40.3:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@28.3:0 leg3@30.8:15 leg4@34.9:0 leg5@38.3:0 leg6@40.3:0
+BASE style=chase wait=20 stand=0 | WON at 45.9 meter 31.2 peak 31.2 | basement@41.3:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@29.3:0 leg3@31.8:15 leg4@35.9:0 leg5@39.3:0 leg6@41.3:0
+BASE style=chase wait=21 stand=0 | WON at 49.2 meter 54.9 peak 54.9 | basement@42.3:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@30.3:0 leg3@32.8:15 leg4@36.9:0 leg5@40.3:0 leg6@42.3:0
+BASE style=chase wait=22 stand=0 | WON at 49.2 meter 42.1 peak 42.1 | basement@43.3:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@31.3:0 leg3@33.8:15 leg4@37.9:0 leg5@41.3:0 leg6@43.3:0
+BASE style=chase wait=23 stand=0 | WON at 49.2 meter 13.3 peak 15.8 | basement@44.3:2.2 | leg0@2.3:0 leg1@5.2:4 leg2@32.3:0 leg3@34.8:15 leg4@38.9:0 leg5@42.3:0 leg6@44.3:2
+BASE style=chase wait=24 stand=0 | WON at 49.9 meter 20.6 peak 20.6 | basement@45.3:8.0 | leg0@2.3:0 leg1@5.2:4 leg2@33.3:0 leg3@35.8:15 leg4@39.9:0 leg5@43.3:0 leg6@45.3:8
+BASE style=chase wait=25 stand=0 | WON at 54.2 meter 52.5 peak 52.5 | basement@46.3:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@34.3:0 leg3@36.8:15 leg4@40.9:0 leg5@44.3:3 leg6@46.3:0
+BASE style=chase wait=26 stand=0 | WON at 54.2 meter 39.7 peak 39.7 | basement@47.3:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@35.3:0 leg3@37.8:15 leg4@41.9:0 leg5@45.3:9 leg6@47.3:0
+BASE style=chase wait=27 stand=0 | WON at 54.2 meter 26.5 peak 26.5 | basement@48.3:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@36.3:0 leg3@38.8:15 leg4@42.9:0 leg5@46.3:3 leg6@48.3:0
+BASE style=chase wait=0 stand=0.4 | WON at 28.0 meter 24.2 peak 24.2 | basement@22.1:0.7 | leg0@2.3:0 leg1@5.2:4 leg2@9.3:0 leg3@12.6:15 leg4@16.7:0 leg5@20.1:0 leg6@22.1:1
+BASE style=chase wait=1 stand=0.4 | WON at 28.0 meter 18.0 peak 18.0 | basement@23.2:8.4 | leg0@2.3:0 leg1@5.2:4 leg2@10.4:0 leg3@13.7:15 leg4@17.8:0 leg5@21.2:0 leg6@23.2:8
+BASE style=chase wait=2 stand=0.4 | WON at 28.7 meter 10.3 peak 15.0 | basement@24.2:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@11.3:0 leg3@14.7:15 leg4@18.7:0 leg5@22.2:2 leg6@24.2:0
+BASE style=chase wait=3 stand=0.4 | WON at 32.2 meter 48.8 peak 48.8 | basement@25.2:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@12.4:0 leg3@15.7:15 leg4@19.8:0 leg5@23.2:9 leg6@25.2:0
+BASE style=chase wait=4 stand=0.4 | WON at 32.2 meter 26.8 peak 26.8 | basement@26.2:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@13.4:0 leg3@16.7:15 leg4@20.8:0 leg5@24.2:3 leg6@26.2:0
+BASE style=chase wait=5 stand=0.4 | WON at 32.2 meter 13.8 peak 15.0 | basement@27.2:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@14.4:0 leg3@17.7:15 leg4@21.8:0 leg5@25.2:0 leg6@27.2:0
+BASE style=chase wait=6 stand=0.4 | WON at 32.7 meter 5.2 peak 15.0 | basement@28.2:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@15.4:0 leg3@18.7:15 leg4@22.8:5 leg5@26.2:0 leg6@28.2:0
+BASE style=chase wait=8 stand=0.4 | WON at 37.7 meter 49.6 peak 49.6 | basement@30.2:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@17.4:0 leg3@20.7:15 leg4@24.8:6 leg5@28.2:0 leg6@30.2:0
+BASE style=chase wait=10 stand=0.4 | WON at 37.7 meter 21.9 peak 23.8 | basement@32.2:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@19.4:0 leg3@22.7:24 leg4@26.8:0 leg5@30.2:0 leg6@32.2:0
+BASE style=chase wait=14 stand=0.4 | WON at 40.7 meter 9.7 peak 21.9 | basement@36.2:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@23.4:8 leg3@26.7:22 leg4@30.8:0 leg5@34.2:0 leg6@36.2:0
+BASE style=chase wait=18 stand=0.4 | WON at 44.7 meter 16.3 peak 16.3 | basement@40.2:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@27.3:0 leg3@30.7:15 leg4@34.7:0 leg5@38.2:0 leg6@40.2:0
+BASE style=chase wait=20 stand=0.4 | WON at 49.2 meter 57.0 peak 57.0 | basement@42.2:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@29.3:0 leg3@32.7:15 leg4@36.7:0 leg5@40.2:0 leg6@42.2:0
+BASE style=chase wait=0 stand=0.2 | WON at 28.0 meter 41.6 peak 41.6 | basement@21.9:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@9.3:0 leg3@12.4:15 leg4@16.5:0 leg5@19.9:0 leg6@21.9:0
+BASE style=chase wait=0 stand=0.6 | WON at 28.0 meter 23.1 peak 23.1 | basement@22.3:2.2 | leg0@2.3:0 leg1@5.2:4 leg2@9.3:0 leg3@12.8:15 leg4@16.9:0 leg5@20.3:0 leg6@22.3:2
+BASE style=chase wait=0 stand=0.8 | WON at 28.0 meter 21.9 peak 21.9 | basement@22.5:3.6 | leg0@2.3:0 leg1@5.2:4 leg2@9.3:0 leg3@13.0:15 leg4@17.1:0 leg5@20.5:0 leg6@22.5:4
+BASE style=chase wait=0.3 stand=0.2 | WON at 28.0 meter 23.5 peak 23.5 | basement@22.3:1.7 | leg0@2.3:0 leg1@5.2:4 leg2@9.6:0 leg3@12.8:15 leg4@16.8:0 leg5@20.3:0 leg6@22.3:2
+BASE style=chase wait=0.3 stand=0.6 | WON at 28.0 meter 21.0 peak 21.0 | basement@22.7:4.6 | leg0@2.3:0 leg1@5.2:4 leg2@9.6:0 leg3@13.2:15 leg4@17.2:0 leg5@20.7:0 leg6@22.7:5
+BASE style=chase wait=0.3 stand=0.8 | WON at 28.0 meter 19.8 peak 19.8 | basement@22.9:6.0 | leg0@2.3:0 leg1@5.2:4 leg2@9.6:0 leg3@13.4:15 leg4@17.4:0 leg5@20.9:0 leg6@22.9:6
+BASE style=chase wait=0.6 stand=0.2 | WON at 28.0 meter 21.7 peak 21.7 | basement@22.6:3.8 | leg0@2.3:0 leg1@5.2:4 leg2@9.9:0 leg3@13.1:15 leg4@17.1:0 leg5@20.6:0 leg6@22.6:4
+BASE style=chase wait=0.6 stand=0.6 | WON at 28.0 meter 19.2 peak 19.2 | basement@23.0:6.7 | leg0@2.3:0 leg1@5.2:4 leg2@9.9:0 leg3@13.5:15 leg4@17.5:0 leg5@21.0:0 leg6@23.0:7
+BASE style=chase wait=0.6 stand=0.8 | WON at 28.0 meter 18.2 peak 18.2 | basement@23.2:8.2 | leg0@2.3:0 leg1@5.2:4 leg2@9.9:0 leg3@13.7:15 leg4@17.7:0 leg5@21.2:0 leg6@23.2:8
+BASE style=chase wait=1 stand=0.2 | WON at 28.0 meter 19.0 peak 19.0 | basement@23.0:7.0 | leg0@2.3:0 leg1@5.2:4 leg2@10.4:0 leg3@13.5:15 leg4@17.6:0 leg5@21.0:0 leg6@23.0:7
+BASE style=chase wait=1 stand=0.6 | WON at 28.0 meter 15.1 peak 15.1 | basement@23.4:7.6 | leg0@2.3:0 leg1@5.2:4 leg2@10.4:0 leg3@13.9:15 leg4@18.0:0 leg5@21.4:0 leg6@23.4:8
+BASE style=chase wait=1 stand=0.8 | WON at 28.1 meter 12.6 peak 15.0 | basement@23.6:6.4 | leg0@2.3:0 leg1@5.2:4 leg2@10.4:0 leg3@14.1:15 leg4@18.2:0 leg5@21.6:0 leg6@23.6:6
+BASE style=chase wait=2 stand=0.2 | WON at 28.5 meter 11.9 peak 15.0 | basement@24.0:4.2 | leg0@2.3:0 leg1@5.2:4 leg2@11.3:0 leg3@14.5:15 leg4@18.5:0 leg5@22.0:0 leg6@24.0:4
+BASE style=chase wait=2 stand=0.6 | WON at 28.9 meter 13.2 peak 15.0 | basement@24.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@11.3:0 leg3@14.9:15 leg4@18.9:0 leg5@22.4:3 leg6@24.4:0
+BASE style=chase wait=2 stand=0.8 | WON at 29.1 meter 16.6 peak 16.6 | basement@24.6:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@11.3:0 leg3@15.1:15 leg4@19.1:0 leg5@22.6:4 leg6@24.6:0
+BASE style=chase wait=4 stand=0.2 | WON at 32.2 meter 29.2 peak 29.2 | basement@26.0:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@13.4:0 leg3@16.5:15 leg4@20.6:0 leg5@24.0:5 leg6@26.0:0
+BASE style=chase wait=4 stand=0.6 | WON at 32.2 meter 24.2 peak 24.2 | basement@26.4:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@13.4:0 leg3@16.9:15 leg4@21.0:0 leg5@24.4:2 leg6@26.4:0
+BASE style=chase wait=4 stand=0.8 | WON at 32.2 meter 21.5 peak 21.5 | basement@26.6:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@13.4:0 leg3@17.1:15 leg4@21.2:0 leg5@24.6:1 leg6@26.6:0
+== main, running all the way
+BASE style=all wait=0 stand=0 | LOST_CRYING at 15.8 meter 100.0 peak 100.0 | basement@14.8:77.3 | leg0@1.6:7 leg1@3.5:17 leg2@6.1:30 leg3@8.5:40 leg4@11.0:53 leg5@13.4:66 leg6@14.8:77
+BASE style=all wait=2 stand=0 | LOST_CRYING at 18.3 meter 100.0 peak 100.0 | basement@16.8:73.0 | leg0@1.6:7 leg1@3.5:17 leg2@8.1:28 leg3@10.6:38 leg4@13.1:51 leg5@15.4:62 leg6@16.8:73
+BASE style=all wait=6 stand=0 | LOST_CRYING at 22.3 meter 100.0 peak 100.0 | basement@20.8:73.0 | leg0@1.6:7 leg1@3.5:17 leg2@12.2:28 leg3@14.6:38 leg4@17.1:51 leg5@19.5:62 leg6@20.8:73
+== main, the father
+BASE style=chase wait=0 stand=0.4 | WON at 28.0 meter 24.2 peak 24.2 | basement@22.1:0.7 | leg0@2.3:0 leg1@5.2:4 leg2@9.3:0 leg3@12.6:15 leg4@16.7:0 leg5@20.1:0 leg6@22.1:1
+BASE style=chase wait=2 stand=0.4 | WON at 28.7 meter 10.3 peak 15.0 | basement@24.2:0.0 | leg0@2.3:0 leg1@5.2:4 leg2@11.3:0 leg3@14.7:15 leg4@18.7:0 leg5@22.2:2 leg6@24.2:0
+== two hallways, 53c68bf19, running only from the masked man
+BASE style=chase wait=0 stand=0 | WON at 21.3 meter 43.5 peak 43.5 | basement@15.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.0:0 leg3@12.3:10 leg4@15.2:0
+BASE style=chase wait=1 stand=0 | WON at 22.6 meter 38.4 peak 38.4 | basement@16.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@11.0:0 leg3@13.4:10 leg4@16.2:0
+BASE style=chase wait=2 stand=0 | WON at 22.6 meter 10.1 peak 10.8 | basement@17.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@12.0:0 leg3@14.3:10 leg4@17.2:0
+BASE style=chase wait=3 stand=0 | WON at 23.1 meter 4.6 peak 10.8 | basement@18.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@13.0:0 leg3@15.4:10 leg4@18.2:0
+BASE style=chase wait=4 stand=0 | WON at 26.8 meter 44.8 peak 44.8 | basement@19.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@14.0:0 leg3@16.4:10 leg4@19.2:0
+BASE style=chase wait=5 stand=0 | WON at 26.8 meter 26.7 peak 26.7 | basement@20.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@15.0:0 leg3@17.4:10 leg4@20.2:0
+BASE style=chase wait=6 stand=0 | WON at 26.8 meter 13.8 peak 13.8 | basement@21.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@16.0:0 leg3@18.4:10 leg4@21.2:0
+BASE style=chase wait=7 stand=0 | WON at 27.1 meter 1.6 peak 13.1 | basement@22.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@17.0:3 leg3@19.4:12 leg4@22.2:0
+BASE style=chase wait=8 stand=0 | WON at 28.1 meter 15.0 peak 18.1 | basement@23.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@18.0:8 leg3@20.4:17 leg4@23.2:0
+BASE style=chase wait=9 stand=0 | WON at 32.3 meter 49.5 peak 49.5 | basement@24.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@19.0:2 leg3@21.4:11 leg4@24.2:0
+BASE style=chase wait=10 stand=0 | WON at 32.3 meter 36.6 peak 36.6 | basement@25.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@20.0:0 leg3@22.4:10 leg4@25.2:0
+BASE style=chase wait=11 stand=0 | WON at 32.3 meter 21.7 peak 21.7 | basement@26.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@21.0:0 leg3@23.4:10 leg4@26.2:0
+BASE style=chase wait=12 stand=0 | WON at 32.3 meter 14.9 peak 15.8 | basement@27.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@22.0:0 leg3@24.4:10 leg4@27.2:0
+BASE style=chase wait=13 stand=0 | WON at 34.8 meter 28.6 peak 28.6 | basement@28.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@23.0:0 leg3@25.4:10 leg4@28.2:0
+BASE style=chase wait=14 stand=0 | WON at 34.8 meter 15.7 peak 15.8 | basement@29.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@24.0:0 leg3@26.4:10 leg4@29.2:0
+BASE style=chase wait=15 stand=0 | WON at 35.1 meter 4.8 peak 15.8 | basement@30.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@25.0:0 leg3@27.4:10 leg4@30.2:0
+BASE style=chase wait=16 stand=0 | WON at 37.8 meter 37.6 peak 37.6 | basement@31.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@26.0:0 leg3@28.4:10 leg4@31.2:0
+BASE style=chase wait=17 stand=0 | WON at 39.3 meter 43.4 peak 43.4 | basement@32.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@27.0:0 leg3@29.3:10 leg4@32.2:0
+BASE style=chase wait=18 stand=0 | WON at 39.3 meter 30.6 peak 30.6 | basement@33.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@28.0:0 leg3@30.3:10 leg4@33.2:0
+BASE style=chase wait=19 stand=0 | WON at 39.3 meter 15.8 peak 15.8 | basement@34.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@29.0:0 leg3@31.3:10 leg4@34.2:0
+BASE style=chase wait=20 stand=0 | WON at 40.1 meter 21.2 peak 21.2 | basement@35.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@30.0:0 leg3@32.3:10 leg4@35.2:0
+BASE style=chase wait=21 stand=0 | WON at 43.8 meter 56.8 peak 56.8 | basement@36.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@31.0:0 leg3@33.3:10 leg4@36.2:0
+BASE style=chase wait=22 stand=0 | WON at 43.8 meter 44.0 peak 44.0 | basement@37.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@32.0:0 leg3@34.3:10 leg4@37.2:0
+BASE style=chase wait=23 stand=0 | WON at 43.8 meter 29.0 peak 29.0 | basement@38.2:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@33.0:0 leg3@35.3:10 leg4@38.2:0
+BASE style=chase wait=0 stand=0.4 | WON at 21.3 meter 42.5 peak 42.5 | basement@15.6:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.0:0 leg3@12.7:19 leg4@15.6:0
+BASE style=chase wait=1 stand=0.4 | WON at 22.6 meter 17.2 peak 18.8 | basement@16.7:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@11.0:0 leg3@13.8:19 leg4@16.7:0
+BASE style=chase wait=2 stand=0.4 | WON at 22.6 meter 5.0 peak 18.8 | basement@17.6:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@12.0:0 leg3@14.8:19 leg4@17.6:0
+BASE style=chase wait=4 stand=0.4 | WON at 26.8 meter 45.7 peak 45.7 | basement@19.7:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@14.0:0 leg3@16.8:19 leg4@19.7:0
+BASE style=chase wait=8 stand=0.4 | WON at 32.3 meter 64.4 peak 64.4 | basement@23.7:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@18.0:8 leg3@20.8:26 leg4@23.7:0
+BASE style=chase wait=0 stand=0.2 | WON at 21.3 meter 43.0 peak 43.0 | basement@15.4:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.0:0 leg3@12.5:12 leg4@15.4:0
+BASE style=chase wait=0 stand=0.6 | WON at 22.6 meter 40.5 peak 40.5 | basement@15.8:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.0:0 leg3@12.9:26 leg4@15.8:0
+BASE style=chase wait=0 stand=0.8 | LOST_HARD_FAIL at 11.2 meter 6.6 peak 6.6 | basement@-1.0:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.0:0
+BASE style=chase wait=0.3 stand=0.2 | WON at 22.6 meter 40.6 peak 40.6 | basement@15.7:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.3:0 leg3@12.9:12 leg4@15.7:0
+BASE style=chase wait=0.3 stand=0.6 | WON at 22.6 meter 39.3 peak 39.3 | basement@16.1:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.3:0 leg3@13.3:26 leg4@16.1:0
+BASE style=chase wait=0.3 stand=0.8 | LOST_HARD_FAIL at 11.6 meter 6.6 peak 6.6 | basement@-1.0:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.3:0
+BASE style=chase wait=0.6 stand=0.2 | WON at 22.6 meter 39.9 peak 39.9 | basement@16.0:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.6:0 leg3@13.2:12 leg4@16.0:0
+BASE style=chase wait=0.6 stand=0.6 | WON at 22.6 meter 36.1 peak 36.1 | basement@16.4:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.6:0 leg3@13.6:26 leg4@16.4:0
+BASE style=chase wait=0.6 stand=0.8 | LOST_HARD_FAIL at 11.9 meter 6.6 peak 6.6 | basement@-1.0:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.6:0
+BASE style=chase wait=1 stand=0.2 | WON at 22.6 meter 35.7 peak 35.7 | basement@16.5:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@11.0:0 leg3@13.6:12 leg4@16.5:0
+BASE style=chase wait=1 stand=0.6 | WON at 22.6 meter 14.6 peak 26.3 | basement@16.9:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@11.0:0 leg3@14.0:26 leg4@16.9:0
+BASE style=chase wait=1 stand=0.8 | LOST_HARD_FAIL at 12.3 meter 6.6 peak 6.6 | basement@-1.0:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@11.0:0
+BASE style=chase wait=2 stand=0.2 | WON at 22.6 meter 7.2 peak 12.0 | basement@17.4:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@12.0:0 leg3@14.6:12 leg4@17.4:0
+BASE style=chase wait=2 stand=0.6 | WON at 22.7 meter 3.3 peak 26.3 | basement@17.8:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@12.0:0 leg3@15.0:26 leg4@17.8:0
+BASE style=chase wait=2 stand=0.8 | LOST_HARD_FAIL at 13.3 meter 6.6 peak 6.6 | basement@-1.0:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@12.0:0
+BASE style=chase wait=4 stand=0.2 | WON at 26.8 meter 45.8 peak 45.8 | basement@19.5:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@14.0:0 leg3@16.6:12 leg4@19.5:0
+BASE style=chase wait=4 stand=0.6 | WON at 26.8 meter 28.7 peak 28.7 | basement@19.9:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@14.0:0 leg3@17.0:26 leg4@19.9:0
+BASE style=chase wait=4 stand=0.8 | LOST_HARD_FAIL at 15.3 meter 6.6 peak 6.6 | basement@-1.0:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@14.0:0
+== two hallways, running all the way
+BASE style=all wait=0 stand=0 | LOST_CRYING at 14.6 meter 100.0 peak 100.0 | basement@11.1:40.0 | leg0@1.6:7 leg1@3.9:18 leg2@6.7:31 leg3@9.1:40 leg4@11.1:40
+BASE style=all wait=2 stand=0 | WON at 17.2 meter 100.0 peak 100.0 | basement@13.2:38.0 | leg0@1.6:7 leg1@3.9:18 leg2@8.8:29 leg3@11.1:38 leg4@13.2:38
+BASE style=all wait=6 stand=0 | WON at 21.2 meter 100.0 peak 100.0 | basement@17.2:45.0 | leg0@1.6:7 leg1@3.9:18 leg2@12.8:29 leg3@15.2:38 leg4@17.2:45
+== two hallways, the father
+BASE style=chase wait=0 stand=0.4 | WON at 21.3 meter 42.5 peak 42.5 | basement@15.6:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@10.0:0 leg3@12.7:19 leg4@15.6:0
+BASE style=chase wait=2 stand=0.4 | WON at 22.6 meter 5.0 peak 18.8 | basement@17.6:0.0 | leg0@2.3:0 leg1@5.6:3 leg2@12.0:0 leg3@14.8:19 leg4@17.6:0

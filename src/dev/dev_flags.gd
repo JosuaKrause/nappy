@@ -734,9 +734,9 @@ static func _escape_from_query(query: String) -> bool:
 	return false
 
 ## `--start-escape`'s own optional word — `stairwell:left`, `stairwell:right`, `lobby`, `basement`,
-## `floor:N` or `city` — so a rig or a person can start anywhere in the escape: the six part words
+## `floor:N` or `city` — so a rig or a person can start anywhere in the escape: the part words
 ## choose where in the building she starts, and `city` boots the escape's second section with no
-## building built. "" for a bare flag (her own door on the third floor) or none; mapping the word
+## building built. "" for a bare flag (her own door on the top floor) or none; mapping the word
 ## onto a building part's name is `main._escape_part_for()`'s. Read only right after
 ## `--start-escape`, and never a word that starts with `--`, so the next flag is not swallowed.
 func start_escape_at() -> String:

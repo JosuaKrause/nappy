@@ -22,9 +22,8 @@ extends RefCounted
 ## used, shut today (`ParkClosure`). Like `CORDON` it leaves nothing lying anywhere, so the barriers
 ## are the whole of it, and it is never rolled for a street (`kinds_on()`).
 ##
-## `CRANE` is the one kind seen from somewhere other than its mouths: its tower stands over the roofs
-## of the block to its north, so the street reads as shut from the next street up, a block before
-## she reaches it (`takes_a_crane()`). It is appended after `PARK`, so no stored value moves.
+## `CRANE` fills its street nearly from barrier to barrier, its arm over the house to the north, so it stands only where there is
+## room for all of it (`takes_a_crane()`). It is appended after `PARK`, so no stored value moves.
 enum Kind { ROADWORKS, FALLEN_TREE, CRASH, CORDON, RUBBLE, PARK, CRANE }
 
 ## Name, the first day it can happen, how likely it is against the others available, and whether
@@ -49,13 +48,13 @@ const KINDS := {
 }
 
 ## How often a street that `takes_a_crane()` is said to be closed by one, once the planner has
-## accepted it and its kind is not a fallen tree. Set so that about half of runs see a crane in act I,
-## which closes one street a day; the share measured is in the record
-## `docs/decisions/2026-10-03-cozy-raven-tawny-chipmunk.md`.
-const CRANE_OFFER := 0.6
+## accepted it and its kind is not a fallen tree. Set so that about two runs in five meet a crane in act I, which closes one
+## street a day, and high, since only a street with room for all of it takes one.
+## `tests/probes/curly_walrus_streets_for_the_crane.gd` counts both.
+const CRANE_OFFER := 0.8
 ## How wide, in tiles, the strip of the block north of a crane's street is that has to be building
-## lots whole: the width its tower may take (`ClosureMarker`'s tower picture is no wider), centred on
-## the street's middle.
+## lots whole: what of it stands over the house, its arm and the tank that hangs from it, is no wider. Centred on the street's
+## middle.
 const CRANE_REACH_TILES := 7
 
 var _kind := Kind.ROADWORKS
@@ -66,7 +65,7 @@ func _init(closure_kind: Kind, closed_street: StreetNetwork.Segment) -> void:
 	_kind = closure_kind
 	_segment = closed_street
 
-## What closed the street: what its barriers carry and what lies in the road (`ClosureMarker`), and
+## What closed the street: what lies in the road (`ClosureMarker`, and for the crane `StreetFilling.crane()`), and
 ## the name the run log gives it (`display_name()`).
 func kind() -> Kind:
 	return _kind
@@ -87,15 +86,16 @@ static func a_crane_may_take(closure_kind: int) -> bool:
 static func offered_by_street(closure_kind: int) -> bool:
 	return bool(KINDS[closure_kind]["offered_by_street"])
 
-## **Whether `street` can take a crane**: it runs east to west, and every tile of the strip of the
-## block to its north that the tower stands over (`_crane_ground()`) is a building's lot, with no
-## alley, court, park or edge of the map in it. On such a street the tower rises up the screen over
-## roofs only, so nothing of it is drawn over ground she, a walker or a car can stand on; on a
-## north-south street it would rise over the street's own length and on over the junction box.
-## Lots are fixed for the run (no purpose change moves a walkable tile), so the answer is the same on
-## every day.
+## **Whether `street` can take a crane**, asked before one is offered it, since nothing of it moves or gives way afterwards. It runs
+## east to west, is no pedestrian one (a truck does not drive onto a precinct's paving), and has room for all of it: it is long
+## enough between its barriers, no alley, archway or open ground opens on it there, so nobody comes to stand in the crane, and no
+## street tree and no fixture's foot is on its ground. And every tile of the strip of the block to its north that its arm stands
+## over (`_crane_ground()`) is a building's lot, with no alley, court, park or edge of the map in it, so nothing of it is drawn
+## over ground she, a walker or a car can stand on; on a north-south street it would rise over the street's own length and on over
+## the junction box. Lots, trees and fixtures are fixed for the run (no purpose change moves a walkable tile), so the answer is
+## the same on every day.
 static func takes_a_crane(map: CityMap, street: StreetNetwork.Segment) -> bool:
-	if not street.horizontal:
+	if not street.horizontal or not _has_room_for_a_crane(map, street):
 		return false
 	var ground := _crane_ground(street, map.lattice())
 	if not Rect2i(Vector2i.ZERO, map.size_in_tiles()).encloses(ground):
@@ -105,7 +105,16 @@ static func takes_a_crane(map: CityMap, street: StreetNetwork.Segment) -> bool:
 			return false
 	return true
 
-## The tiles the tower of a crane on the east-west `street` stands over: the whole depth of the
+static func _has_room_for_a_crane(map: CityMap, street: StreetNetwork.Segment) -> bool:
+	var ground := StreetFilling.crane().ground_at(map.tile_rect_to_world(street.tile_rect()).get_center())
+	var left := map.tile_rect_to_world(street.mouth_rect(true)).get_center().x
+	var right := map.tile_rect_to_world(street.mouth_rect(false)).get_center().x
+	if TutorialRoute.is_a_precinct(map, street) or ground.position.x < left or ground.end.x > right:
+		return false
+	return not map.fixtures().stand_on(ground, map.grid()) \
+			and not map.rect_tiles(street.tile_rect()).any(func(tile: Vector2i) -> bool: return _opens_beside(street, tile, map))
+
+## The tiles the arm of a crane on the east-west `street` stands over: the whole depth of the
 ## block to its north, across every tile a strip `CRANE_REACH_TILES` wide centred on the street's
 ## middle touches.
 static func _crane_ground(street: StreetNetwork.Segment, lattice: StreetLattice) -> Rect2i:
@@ -167,6 +176,21 @@ func covers_tile(tile: Vector2i) -> bool:
 func fits_within(window: Rect2i) -> bool:
 	return window.encloses(_segment.tile_rect())
 
+## Whether the street it closes is a pedestrian one (`TutorialRoute.is_a_precinct()`).
+func is_a_precinct(map: CityMap) -> bool:
+	return TutorialRoute.is_a_precinct(map, _segment)
+
+## Whether an alley, an archway or open ground beside the street opens on `tile`, one of its own.
+func opens_beside(tile: Vector2i, map: CityMap) -> bool:
+	return _opens_beside(_segment, tile, map)
+
+static func _opens_beside(street: StreetNetwork.Segment, tile: Vector2i, map: CityMap) -> bool:
+	var aside := Vector2i.DOWN if street.horizontal else Vector2i.RIGHT
+	for out: Vector2i in [tile + aside, tile - aside]:
+		if not street.tile_rect().has_point(out) and map.is_walkable(out):
+			return true
+	return false
+
 ## The two mouths the barriers stand across, the `a` end first, each a tile rectangle one tile thick
 ## across the street (`StreetNetwork.Segment.mouth_rect()`). A `ParkClosure`'s are its run's strip,
 ## twice.
@@ -198,12 +222,6 @@ func barrier_runs_across() -> bool:
 ## a whole edge) can say so without this class knowing anything drew it that way.
 func barrier_width() -> float:
 	return _segment.section().width_px()
-
-## How far up the screen an end-on line's panels are drawn above the ground they cover. None for a
-## street, whose line meets no other. The park's renderer positions its two rails separately
-## at their authored elevations rather than shifting this street panel.
-func end_on_rise() -> float:
-	return 0.0
 
 ## Where a post stands on its own, at the end of a line of barrier or at the corner two lines turn
 ## on (`ClosureMarker.Piece.POST`). None for a street: its line runs wall to wall across the mouth,

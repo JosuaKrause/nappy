@@ -312,7 +312,7 @@ func stride_length() -> float:
 ## Overrides LaneStrategy.choose_lane.
 func choose_lane(roll: float) -> void:
 	var vertical := roll < 0.5
-	var corridors := _field.placement_corridors(vertical)
+	var corridors := _field.corridor_range(vertical)
 	var corridor: int
 	if _field.weighs_walkers_uniformly():
 		corridor = _rng.randi_range(corridors.x, corridors.y)
@@ -710,12 +710,14 @@ func make_way_for(here: Vector2, velocity: Vector2) -> void:
 func give_way_on_the_step(delta: float) -> void:
 	var separation := _map.course_keepers()
 	var move := _move
-	var candidates := separation.walker_keepers_near(move.stands_at())
+	# Where its step was proposed from, which is where it still stands.
+	var at := _mover.position
+	var candidates := separation.walker_keepers_near(at)
 	if candidates.is_empty():
 		return
 	var near := false
 	for keeper: SeparationPass.Keeper in candidates:
-		if keeper.at.distance_squared_to(move.stands_at()) > _FIGURE_NOTICE_SQUARED:
+		if keeper.at.distance_squared_to(at) > _FIGURE_NOTICE_SQUARED:
 			continue
 		near = true
 		make_way_for(keeper.at, keeper.step / delta)
@@ -1091,8 +1093,8 @@ func _body_scan_tiles() -> int:
 ## so it goes round a body standing on its own lane and comes back to that lane afterwards.
 ##
 ## Worked out **once per tile**, off `_look_ahead`'s own cache, for the reason that one is cached:
-## it is a question about the tile an agent is standing on, its axis and its direction, over a map
-## that is fixed for the day, and a walker crosses a tile in about twenty frames.
+## it is a question about the tile an agent is standing on, its axis and its direction, and the bodies
+## standing on the map, and a walker crosses a tile in about twenty frames.
 ##
 ## It writes `_detour` — the steering target `step_aside()` already owns — rather than adding a
 ## second offset, so the clamp that keeps a yielding walker out of the carriageway keeps this one

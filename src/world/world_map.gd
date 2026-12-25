@@ -62,6 +62,8 @@ var _moves := ProposedMoves.new()
 ## their course (`SeparationPass`, handed out by `course_keepers()`): the crowd gives way to
 ## event figures (inbox #884 in plaid-raven).
 var _separation := SeparationPass.new(_moves)
+## What the crowd's cars and an event's car that takes a whole junction know of each other (`road_share()`).
+var _road_share := RoadShare.new()
 ## This map's fixtures (`fixtures()`): none, until the map that has some lays them.
 var _fixtures := CityFixtures.none()
 ## Bumped by every write to a per-day record that is not a body (the city's holds, soft seals and
@@ -81,6 +83,10 @@ func unlist_move(move: MoveProposal) -> void:
 func course_keepers() -> SeparationPass:
 	return _separation
 
+## What the crowd's cars and an event's car that takes a whole junction know of each other.
+func road_share() -> RoadShare:
+	return _road_share
+
 ## Every move on the list: what a test reads to confirm what a figure put there, since nothing
 ## outward carries the list.
 func listed_moves() -> ProposedMoves:
@@ -95,11 +101,6 @@ func day_record_version() -> int:
 ## The city lays its own (`CityMap.lay_fixtures()`); a map that is no city answers one that holds nothing.
 func fixtures() -> CityFixtures:
 	return _fixtures
-
-## **Whether anything that stands on this map all run stands on `ground`**, in world space: a street tree in its pit or
-## another fixture. A city answers for what stands in its parks too (`CityMap.has_something_of_its_own_on()`).
-func has_something_of_its_own_on(ground: Rect2) -> bool:
-	return _fixtures.has_a_pit_under(ground) or not _fixtures.standing_in(ground).is_empty()
 
 ## Open ground: a map with no ground of its own (see the class doc).
 static func open_ground() -> WorldMap:
@@ -641,3 +642,8 @@ func lot_at(_tile: Vector2i) -> Rect2i:
 ## Only the building has stairs.
 func slope_dir_at(_world_position: Vector2) -> int:
 	return 0
+
+## How far off straight into a wall a press has to be, in radians, for her to go along it rather than
+## stand still against it (`Stroller.set_map()`): the engine's own 15 degrees, on every street.
+func goes_along_a_wall_from() -> float:
+	return deg_to_rad(15.0)

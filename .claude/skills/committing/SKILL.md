@@ -66,8 +66,9 @@ its reviews `codex-reviewer`'s.
 usable; every command that **writes** to GitHub for that piece of work — a commit, a push, a `gh`
 post — then runs as `uv run python tools/agent-identity.py run <role> -- <command>`, so the commit,
 the push and the pull request all show as `<role>[bot]` and not as the player talking to themself.
-An issue write is the one exception: it runs through `tools/inbox.py`, to which an agent passes
-`--role` and which wraps each of its own writes itself. A read (`git status`, `gh pr
+Two tools are run unwrapped, since an agent passes them `--role` and they wrap each of their own
+writes: `tools/inbox.py`, which makes every issue write, and `tools/page-branch.py`, which commits
+and pushes to the page of pictures' branch (**session-captures**). A read (`git status`, `gh pr
 view`, ...) runs unwrapped; minting a token for one is wasted work.
 **A command that writes to GitHub has no shell variable in it** (inbox #2590 in tiny-pelican), the
 path of a body file included, and no alias, function or loop: the guard reads the command's text, so
@@ -234,6 +235,11 @@ time; the player asks for tests that are isolated and not flaky instead.
    look at, not to loop on.
 5. **Watch `main`'s CI run on the last merge commit**, which the script prints once every PR has
    merged, with the read below.
+
+**Never cancel the `ci` run of a commit of `main` whose deploy is still wanted**, to free runners or
+for anything else: the deploy's first job waits on that run's `test` check, so a canceled run fails
+the deploy, which does not start again by itself and takes a second run of both. An older run of
+`main` may be canceled once a newer commit's deploy has published and taken its place.
 
 **CI's state is read through GraphQL, sparingly, in every read a session writes itself.** A pull
 request's is `gh pr view <n> --json statusCheckRollup`, and `main`'s is the commit's
@@ -556,6 +562,8 @@ to the player's correction:
 - **The numbers `tools/await-merge.sh` waits by**, which its `--help` gives: how the end of CI is
   estimated, the undershoot, the time between polls and the cap. The player asked for a better
   estimate, undershot a little, with the rest polled by a script (inbox #1070 in gentle-walrus).
+- **When a `ci` run of `main` may be canceled** ("Merging"): the orchestrating session's, open to the
+  player's correction.
 - **How CI's state is read** ("Merging": GraphQL, never `gh run watch`, REST read once for what
   GraphQL does not hold), the filer's proposal (amber-swan).
 - **Why a further record of an entry is named with a pair of words and never `-2`**: read as, two

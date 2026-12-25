@@ -30,11 +30,11 @@ street's own question (`CityFixtures.streets_with()` for the fallen tree, `RoadC
 crane) and odds that never read the planner's stream out of order, so no other closure's street or
 kind moves; the routes closures suite holds that with `name_kind()` handed the planner's `rng` (the
 stream and the hand end in the same state whether the kind is offered or not), and a new kind offered
-by its street adds its case there. Such a kind may have one axis only (the crane has no `CAUSES`
-picture, since it closes only east-west streets), and `RecipeCityBuilder` refuses a pinned one on a
+by its street adds its case there. Such a kind may have one axis only (the crane closes only
+east-west streets), and `RecipeCityBuilder` refuses a pinned one on a
 street that does not fit it, with a refusal of its own and a recipe test that hits it. **A scene
 recipe can pin every kind but `PARK`**: `SceneRecipe`'s list of the words a recipe may pin a street
 closure as is read off `RoadClosure.Kind` (`_street_closure_words()`), so a new kind needs no line
-there, only its word, which is the enum name in lower case. **A kind with something standing up out of the road** has a `ClosureMarker.TOWERS` picture as
-well (the crane's tower), stood by `City` as a piece of its own on the cause, so the cause keeps its
-own shadow and feet.
+there, only its word, which is the enum name in lower case. **A kind that fills its street from wall to wall**, as
+the crane does, has no `ClosureMarker` picture: it is a row of `StreetFilling` rendered from a model, stood by `City`
+(`_stand_the_crane()`), with what moves on it a loop of pictures of its own (`CraneLoad`, `CraneLoadSprite`).

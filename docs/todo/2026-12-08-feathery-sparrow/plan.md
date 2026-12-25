@@ -57,7 +57,7 @@ she has seen, six cases (`SeenCase`). **Slim arrow**: `art/ui/hint_sign_move.svg
 | 7 | use the crosswalk (`use_zebra`) | "I shouldn't walk in the road. I'll use the crosswalk." | none (the pram on a band of stripes) | No, the plan's reading: it names a thing to use, in sight; the way to it is two moves | none, decided by the player ("no arrow -- it should be obvious", inbox #2492 in mossy-lark; section 8) |
 | 8 | the way to the park (`way_to_park`) | "I should take her to a park. She'll sleep there." | the park tree: the slim arrow beside it on day 1, none on day 2 | **Yes on day 1, decided by the player** (inbox #2417 in golden-raven): the route's next step, at both of its moments; **no on day 2**, where the tree stands alone | **day 1: the slim arrow beside the tree, pointing the route's next step** (in the game, `tools/decisions.sh silver-chipmunk`); day 2: none |
 | 9 | the chalk mark (`chalk_mark`) | "Hmm, what is that chalk mark?" | question mark | No: a question; the plan's reading is the question mark and no arrow (inbox #1771 in spry-wombat asked it) | unchanged |
-| 10 | walk through the hut (`walk_through_hut`) | "I can walk through the guard hut." | none | No: what she can do at a thing; an arrow would turn "I can" into "go" | none |
+| 10 | walk through the hut (`walk_through_hut`) | "I can walk through the gatehouse." | none | No: what she can do at a thing; an arrow would turn "I can" into "go" | none |
 | 12 | a thing to keep away from (*keep away*) | "That loose dog is barking. I'd better keep away." | sound lines | No: away is every way but one | unchanged |
 
 **One rule states the table**: a thought shows an arrow where its words say she goes one way that the
@@ -367,10 +367,11 @@ On day 1 over 450 seeds (1 to 150, 1000 to 1299), `tests/probes/walk_thoughts_by
 line follower** (walks the route's line 1.5 s after his thought, then crosses) and **the standing reader**
 (stands 2 s where his thought finds her, then crosses) each have his noise on her over the walking decay
 (6.0 a second) on at most 5 walks; he is **sent on time** on every walk (no more than 0.3 s after the mark
-of the way he comes); and **gate 3a**, the stall's thought stands 3.7 s or more on as many walks as on
-main. Step D runs all four over the 450 seeds, bare and with the touch controls' covered corners, and
-prints his loudest noise on her beside her nearest distance. Step C runs them to show a picture moves no
-number. The probe's both readers run on seeds 1 to 30, both days.
+of the way he comes). Step D runs all three over the 450 seeds, bare and with the touch controls' covered
+corners, and prints his loudest noise on her beside her nearest distance. Step C runs them to show a
+picture moves no number. The probe's both readers run on seeds 1 to 30, both days. **Gate 3a**, on how
+long the market stall's thought stands, which the runs below count, is no gate: the stall is no lesson's
+row (the record sandy-walrus).
 
 ### 6.2 What was run for this plan
 

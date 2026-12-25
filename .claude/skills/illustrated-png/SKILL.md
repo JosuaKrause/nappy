@@ -17,6 +17,8 @@ description: Generate, register and install illustrated PNGs under art/illustrat
   the modelled police car (inbox #2242 in dappled-kestrel), to the modelled robber (inbox #2249 in
   busy-magpie), to the modelled guard (inbox #2239 in velvet-ferret) and to the taxi in the traffic
   (inbox #2334 in pebbly-otter).
+- **Before a thing is modelled, its parts are listed with what each does in the real thing**, and
+  their shapes follow from that ("Rendered from a model").
 - **The pelican cyclist is never converted** (minty-hedgehog #437).
 - **The SVG comes first**: a PNG's SVG is authored and reviewed before it, never made afterwards.
 - **PNG-first is a bounded exception the player authorizes family by family**: three hold it, and
@@ -61,14 +63,15 @@ when a picture of the pelican has a file at its transfer path, or when any PNG u
 
 The player may authorize a bounded PNG-first family when photographs or a reviewed generated
 concept define the subject more faithfully than an existing SVG. The player permits three: the M109
-rooftop equipment, the fallen tree and the burst water main (tawny-yak). Only the rooftop equipment
-exists as PNGs today (`art/illustrated/roof-equipment/`); the fallen tree and the burst water main
-hold the same permission and render their SVGs, with no accepted PNG (`docs/GRAPHICS.md`). Preserve
+rooftop equipment, the fallen tree and the burst water main (tawny-yak). The rooftop equipment
+exists as PNGs (`art/illustrated/roof-equipment/`), and so does the burst water main, rendered from
+its model (`art/illustrated/burst-water-main/`, held by its scripts as below); the fallen tree holds
+the same permission and renders its SVG, with no accepted PNG (`docs/GRAPHICS.md`). Preserve
 a direct family's exact raw generated source, prompt, hashes, deterministic registration, native
 anchors and human review verdict in family evidence; list each direct PNG in atlas membership. This
 authorization does not make PNG-first the default for another family. What a script makes from a model
 or a simulation is a direct family too, held by its scripts in the place of a prompt:
-`art/illustrated/crowd-walkers/`, `art/illustrated/park-people/`, `art/illustrated/park-benches/`, `art/illustrated/policeman/`, `art/illustrated/shouter/`, `art/illustrated/{sweeper,leaves}/`, `art/illustrated/garbage/`, `art/illustrated/{dog-walker,walked-dog,loose-dog,charging-dog}/`, `art/illustrated/{mother,father,mother-carrying,father-carrying,stroller}/`,
+`art/illustrated/crowd-walkers/`, `art/illustrated/park-people/`, `art/illustrated/park-benches/`, `art/illustrated/policeman/`, `art/illustrated/shouter/`, `art/illustrated/sweeper/`, `art/illustrated/garbage/`, `art/illustrated/{dog-walker,walked-dog,loose-dog,charging-dog}/`, `art/illustrated/{mother,father,mother-carrying,father-carrying,stroller}/`,
 the police car and the event vehicles at real size, `art/illustrated/event-vehicles/`, the taxi among the crowd's cars `art/illustrated/crowd-taxi/`
 (inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/`, the smoke over a burning building,
 `art/illustrated/burning-building/`, and the street's lamps, traffic lights, lights for people on foot, hydrant, mailboxes, newspaper boxes, bicycle stands
@@ -148,6 +151,12 @@ the game, gets its row there in the same change.
   model** (inbox #2209 in woolly-raven). Where the two pull apart, the reference says who or what it
   is, and the way a real body stands or a real thing is built decides a shape that the picture shows
   flat or that could not exist.
+- **Before a thing is modelled, its parts are listed with what each does in the real thing** (inbox #2816
+  in grassy-egret): what it holds, moves, closes or balances, and who uses it from which side. Shape,
+  size, place and direction follow from that. A boom's lower beam hangs close over the road and is
+  shorter than the upper one, since it closes the gap and must hit nothing; a sign faces who has to
+  read it. The list stands in the model's record, the sheet that shows the model beside the photo is
+  checked against it, and the finished model is asked whether it would work.
 - **Where there is a large drawing of the thing, the model is made from that**, not from the game's
   small picture pixel by pixel (inbox #2262 in sandy-heron).
 - **What is there is modelled with its real shape and depth, never laid on as a flat** (inbox #2277 in
@@ -188,11 +197,12 @@ the game, gets its row there in the same change.
 
 ## Runtime and review
 
-Keep every script used to create retained graphics, comparison sheets, walking rollouts and GIFs
+Keep every script used to create retained graphics, comparison sheets, walking rollouts and clips
 beside its output in the family's evidence folder, named as the **session-captures** skill says a
-new evidence folder is named. Include source paths and hashes, extraction
-bounds, frame order, mirroring, scale, GIF timing, tool/font requirements and exact regeneration
-commands. Preserve immutable inputs or fail loudly when their hashes change. The folder's own
+new evidence folder is named; that skill also says the format and size of its pictures and clips,
+and which of them go on the page of pictures' branch in place of `main`. Include source paths and
+hashes, extraction bounds, frame order, mirroring, scale, clip timing, tool/font requirements and
+exact regeneration commands. Preserve immutable inputs or fail loudly when their hashes change. The folder's own
 `GENERATION.md` or `README.md` is the recipe, and no index lists them: link it from the family's
 graphics documentation (`docs/GRAPHICS.md`) so it can be found again.
 Distinguish nondeterministic image generation from reproducible extraction and assembly of its
@@ -215,6 +225,11 @@ that every generated image is correct.
 
 ## Proposed, not asked for
 
+- **That the parts and what each does are written as a list in the model's record, that the sheet
+  beside the photo is checked against that list, and that the finished model is asked whether it would
+  work** ("Rendered from a model") are the orchestrator's way of doing it, open to the player's
+  correction. The player asked that the purposes of the different parts be thought about when
+  modeling (inbox #2816 in grassy-egret).
 - **Which of the two decides where a reference and good sense pull apart** ("Rendered from a model")
   is the filer's reading, open to the player's correction (plush-owl). The player's word is a mix of
   both (inbox #2209 in woolly-raven).

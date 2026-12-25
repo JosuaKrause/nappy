@@ -39,6 +39,8 @@ internal revision loop. For artwork, sound or any visual or audible result:
 in the chat, where no link to one is sent either** (inbox #2788 in olive-lemur). The orchestrating session keeps the page; a builder
 delivers what goes on it in this form.
 
+- **Its pictures are kept on its own branch and linked by that branch's commits**, put there with
+  `tools/page-branch.py` (**session-captures**, "The page of pictures' branch").
 - **The newest stands at the top of the description**, and the top holds only what they are to look at.
 - **Every picture has a name in words, written as text beside it** and used by no other picture, so
   that they can say which one they mean.

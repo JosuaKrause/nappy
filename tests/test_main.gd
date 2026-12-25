@@ -259,7 +259,7 @@ func _test_main_hands_the_baby_the_world_it_puts_her_in(t: TestRunner) -> void:
 	await _boot_hands_the_baby_the_city(t, DaySpec.Section.NONE, "an ordinary day's boot")
 
 ## **`main` puts her down when the building says she came through a door**
-## (`InteriorScene.arrived_through_a_door` to `Stroller.reset_at()`): the building only announces the
+## (`InteriorScene.arrived_through_a_door` to `Stroller.come_out_of_a_door()`): the building only announces the
 ## arrival, so a boot whose connection was missing would fade and leave her where she stood. Booted
 ## for real in the escape's building, her brief pressed, she is stood on a door's tile and real
 ## frames let the building's own ground fire the door and its fade run; she is then on the
@@ -274,7 +274,7 @@ func _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t: 
 	t.check(interior != null and player != null, "the boot stands her in the building")
 	if interior != null and player != null:
 		await Boot.press_continue(t, booted.main)
-		var door := interior.map().door("hallway_third:left")
+		var door := interior.map().door("hallway_second:left")
 		var from := interior.map().tile_to_world(door.tile)
 		var to := interior.map().tile_to_world(interior.map().door(door.target_door).tile)
 		player.reset_at(from)
@@ -672,7 +672,9 @@ func _check_the_door_waits_for_her_picture(t: TestRunner, seen: Array[Array], st
 
 ## **The game walks her down out of her door and turns her to the way the route goes, and then the
 ## walk is hers**: she ends on the sidewalk below her door's column facing the route's first leg
-## (`TutorialRoute.facing_from()`), the walk done and her given back.
+## (`TutorialRoute.facing_from()`), the walk done and her given back. **And there she stays while nothing is pressed**:
+## the crowd that went round her door goes on round her (`DoorstepHold`). Every tick of the second after is read, in
+## which somebody stepping back into the lane she stands in would reach her.
 func _check_the_game_walks_her_down_and_turns_her(t: TestRunner, main: Node, city: City) -> void:
 	var player := Boot.player(main)
 	var doorstep := city.map().doorstep_world_position()
@@ -683,12 +685,20 @@ func _check_the_game_walks_her_down_and_turns_her(t: TestRunner, main: Node, cit
 		limit -= 1
 		await t.get_tree().physics_frame
 	t.check(limit > 0, "the walk out of the door ends on the sidewalk, facing the route's way")
-	for _tick in 15:
-		await t.get_tree().physics_frame
-	t.check(player.global_position.y >= doorstep.y and player.global_position.y < doorstep.y + 10.0
-			and absf(player.global_position.x - doorstep.x) < 1.0,
+	t.check(player.global_position.y < doorstep.y + 10.0 and absf(player.global_position.x - doorstep.x) < 1.0,
 			"she stands on the sidewalk straight below her door (%s, doorstep %s)"
 			% [player.global_position, doorstep])
+	t.check(city.map().doorstep_tiles().all(func(tile: Vector2i) -> bool: return city.map().is_obstructed(tile)),
+			"the crowd still goes round the ground she stands on, now that the walk is hers")
+	var stood_at := player.global_position
+	var moved_after := -1
+	for tick in Engine.physics_ticks_per_second:
+		await t.get_tree().physics_frame
+		if moved_after < 0 and player.global_position != stood_at:
+			moved_after = tick
+	t.check(moved_after < 0 and not player.is_led(),
+			"and nobody moves her while she stands there (from %s to %s, first after %d ticks)"
+			% [stood_at, player.global_position, moved_after])
 	t.check(player.facing_direction().is_equal_approx(route.facing_from(doorstep)),
 			"facing the way the route goes (%s)" % player.facing_direction())
 

@@ -2,20 +2,7 @@
 
 **Step 4 of the order**, what is being built of it now.
 
-**What the player gets:** the closed road (the barrier and the sign with the roadworks behind them) is rendered from a model. The other things that shut a street have an item each: [the-fallen-house-front-and-wall.md](the-fallen-house-front-and-wall.md), [the-big-old-tree-that-falls.md](the-big-old-tree-that-falls.md), [the-works-fence.md](the-works-fence.md) and [the-crane.md](the-crane.md).
+**What the player gets:** by a wider reading of the player's word a crew works at some of the roads dug up (below). The barriers with their sign, the road dug up, the burst water main, the crane and the crashed cars with their people are in the game. The other things that shut a street have an item each: [the-fallen-house-front-and-wall.md](the-fallen-house-front-and-wall.md), [the-big-old-tree-that-falls.md](the-big-old-tree-that-falls.md), [the-works-fence.md](the-works-fence.md) and [the-cars-behind-a-closed-streets-barriers.md](the-cars-behind-a-closed-streets-barriers.md).
 
-**Modelled, and putting it into the game is what is left:** the barrier and sign of a shut street with the roadworks behind them (pull request #2762).
+**The crew at a closed road.** The player: "road construction can be randomly with and without crew" (inbox #2736 in amber-marten). They said it of the dug-up sidewalk, which has one at half of its sites. **Read as** (the orchestrating session's wider reading, not the player's word): the road dug up from wall to wall has a crew at some sites too. It has none today. The two workers of the dug-up sidewalk (`SiteCrew`), one who digs and one who looks on, stand at some of the closed roads and not at others, by chance.
 
-**What the player said of them,** direct quotes from `docs/playtests/2026-12-24-spry-hedgehog.md`, in the order said:
-- Of the barricades of a shut street in a zigzag: "why the zig zag?" (inbox #2763 in spry-hedgehog), and of three rows: "A, straight but put the sign behind the barrier. sign angle is okay" (inbox #2763 in spry-hedgehog).
-- Of the dark heap behind them: "also what is the black pile of rubble?" (inbox #2763 in spry-hedgehog).
-- Of the closed road with the barricades and sign changed: "this can go in but look at the references on how things look like when you dig up the road a little bit" (inbox #2763 in spry-hedgehog).
-
-**Read as** (the assistant's reading, not the player's words):
-- The barricades stand in one straight row, the sign behind it at the angle shown.
-- The closed road goes in with its barricades and sign. Its trench follows the photos of dug-up streets (`docs/reference/street-dig-pipes-and-cables-01.jpg`, `street-dig-fenced-01.jpg`): the cut edge of the road, several pipes, cables, timber, sand and gravel. A small pass, not a new design.
-- The black heap did not read; the road taken out of the trench lies there in a few large flat pieces with their yellow line (the orchestrating session's pick; it is in the picture they answered with "this can go in").
-
-**For putting them into the game**, read off the pictures, in pixels along the street; a body across the street is 48 today. The README of each evidence folder has the rest.
-- **Barrier:** the row is 11 on a street running up and 17 on one running across, with the sign 24 and 43, the sign on the shut side on both.
-- **Trench:** between the barriers, no body of its own. On a street running up it lies nearer the barrier than mid-street, or it is out of view; on one running across it keeps clear of a door.

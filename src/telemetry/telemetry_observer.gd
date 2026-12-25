@@ -247,6 +247,10 @@ var _contact_seen := false
 ## What the frames are costing: the `frame` line once a second and, under `--spikes`, the `spike`
 ## line, written into the run log (`FrameWatch`), built over the log this observer is handed.
 var _frames: FrameWatch
+## Which frame was watched last (`Engine.get_process_frames()`), and the machine's clock at it, in
+## microseconds: what the next one's length is measured from (`_watch_the_frame()`).
+var _watched_frame := -1
+var _watched_at_usec := 0
 
 ## Whether `--spikes` was given, handed in through `setup()` so a builder cannot leave it out —
 ## the frame watch must cost nothing but this one check while the flag is off.
@@ -442,7 +446,19 @@ func _process(delta: float) -> void:
 	_watch_the_contact(here)
 	_watch_the_trail(here)
 	_watch_met_events(here)
-	_frames.watch(delta, _spikes_on, _spike_scene)
+	_watch_the_frame()
+
+## Hands the frame watch how long the frame before this one really took, on the machine's clock:
+## `_process()`'s delta is the world's time, which leaves out the ticks a slow frame does not catch up
+## on, so the longest frames would read short. The first frame after a stretch that was not watched (a
+## pause, a day that is over) has none to be measured from and is not handed on.
+func _watch_the_frame() -> void:
+	var frame := Engine.get_process_frames()
+	var now := Time.get_ticks_usec()
+	if frame == _watched_frame + 1:
+		_frames.watch((now - _watched_at_usec) / 1000000.0, _spikes_on, _spike_scene)
+	_watched_frame = frame
+	_watched_at_usec = now
 
 ## **What depends only on her ticked movement is watched once a physics tick**, never once a drawn
 ## frame: the tick is the walk's own step (the same fixed length on every machine, counted by the day's

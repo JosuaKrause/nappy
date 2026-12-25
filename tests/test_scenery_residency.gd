@@ -93,7 +93,7 @@ func run(t: TestRunner) -> void:
 		await _test_pending(t, seed_value)
 		await _test_residency_follows_the_view(t, seed_value)
 		await _test_roof_phase(t, seed_value)
-	_test_a_crane_tower_is_resident_while_only_its_top_is_in_view(t, 4243)
+	_test_a_crane_is_resident_while_only_its_arm_is_in_view(t, 4243)
 
 func _view(at: Vector2) -> Rect2:
 	return Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2)
@@ -879,30 +879,31 @@ func _check_coverage(t: TestRunner, scene: Scene, view: Rect2) -> void:
 		if building.residence().bounds().intersects(view):
 			t.check(building.residence().is_resident(), "every intersecting building is prepared")
 
-## **A crane's tower is resident while only its top is in the view.** The tower stands a closure's
-## height and more over its feet (`ClosureMarker.tower_rect()`), and the closed street is read from
-## the next street north by that top alone, so a residency that judged the piece by its feet would
-## leave the one part that matters undrawn. A view far from it leaves it unprepared, so the check is
-## not true of everything.
-func _test_a_crane_tower_is_resident_while_only_its_top_is_in_view(t: TestRunner,
+## **A crane is resident while only the end of its arm is in the view.** The arm stands far over where the crane is sorted
+## (`StreetFillingSprite`), and the tank that hangs from it is all there (`CraneLoadSprite`), so a residency that judged either by
+## its feet would leave them undrawn. A view far from them leaves them unprepared, so the check is not true of everything.
+func _test_a_crane_is_resident_while_only_its_arm_is_in_view(t: TestRunner,
 		seed_value: int) -> void:
 	var scene := _scene_for(t, seed_value)
-	var tower := ClosureMarker.new()
-	tower.stand_as(ClosureMarker.Piece.TOWER, RoadClosure.Kind.CRANE, false)
-	tower.use_atlas(scene.atlas)
-	tower.position = scene.map.doorstep_world_position() + Vector2(0.0, 2400.0)
-	scene.entities.add_child(tower)
-	scene.scenery.register(tower.residence())
+	var middle := scene.map.doorstep_world_position() + Vector2(0.0, 2400.0)
+	var crane := StreetFilling.crane()
+	var truck := crane.pieces()[-1]
+	var sprites: Array[ScenerySprite] = [
+		StreetFillingSprite.new(crane, truck, false, scene.atlas, SceneryDrawer.new()),
+		CraneLoadSprite.new(CraneLoad.tank(), truck.foot(), Color.WHITE, 0.0, scene.atlas, SceneryDrawer.new(), DrawnView.new()),
+	]
+	for sprite in sprites:
+		sprite.position = middle + Vector2(0.0, truck.foot())
+		scene.entities.add_child(sprite)
+		scene.scenery.register(sprite.residence())
 	scene.scenery.update(scene.home_view(), true)
-	t.check(not tower.residence().is_resident(), "a tower far from the view is not resident")
-	var drawn := ClosureMarker.tower_rect(RoadClosure.Kind.CRANE)
-	drawn.position += tower.position
+	for sprite in sprites:
+		t.check(not sprite.residence().is_resident(), "a crane far from the view is not resident")
+	var top := middle.y - CraneLoad.tank().middle().y
 	var size := Tuning.VIEW_HALF_EXTENT * 2.0
-	var bottom := drawn.position.y + 24.0
-	var view := Rect2(Vector2(tower.position.x - size.x * 0.5, bottom - size.y), size)
-	t.check(view.intersects(drawn) and not view.has_point(tower.position)
-			and view.end.y < drawn.position.y + drawn.size.y * 0.5,
-			"the view holds the top of the tower and not its foot (%s, the tower %s)" % [view, drawn])
+	var view := Rect2(Vector2(middle.x - size.x * 0.5, top + 24.0 - size.y), size)
+	t.check(view.end.y < middle.y - 200.0, "the view holds the end of the arm and nothing of the street")
 	scene.scenery.update(view, true)
-	t.check(tower.residence().is_resident(), "the tower is resident with only its top in the view")
+	for sprite in sprites:
+		t.check(sprite.residence().is_resident(), "the crane is resident with only the end of its arm in the view")
 	_free(scene)

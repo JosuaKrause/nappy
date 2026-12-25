@@ -5,7 +5,8 @@ extends "res://tests/test_seals.gd"
 ## water main's place (b), of how many crashes there are (c). Then `WAYS`: at how many crashes one of the two who look on
 ## stands where she has to go in or out, so that less than her width is left free there in one piece: before an alley's mouth,
 ## a courtyard's archway, the power station's door, her own doorstep; and at how many he stands before a mouth and leaves her
-## that much. Not a suite.
+## that much. Then `KEPT`: how many stand on a street kept open for the fire's engine (`FireStreets`), and how many reach over a
+## tile the day's walk takes. Not a suite.
 ##
 ## `FROM` and `TO` are the cities, over days 1 to 14.
 ##
@@ -15,6 +16,8 @@ extends "res://tests/test_seals.gd"
 func run(t: TestRunner) -> void:
 	var before := [0, 0]
 	var crashes := 0
+	var kept := 0
+	var walked := 0
 	var ways := {"alley": 0, "archway": 0, "station": 0, "doorstep": 0, "before a mouth and she gets by": 0}
 	var rows := Shipped.rows()
 	var none: Array[EventPlan] = []
@@ -25,10 +28,12 @@ func run(t: TestRunner) -> void:
 		for day in range(1, 15):
 			var tree := _tree_for(map, day)
 			_repaint_for(map, day)
+			var spec := DaySpec.for_day(day)
+			var fires := FireStreets.plan_day(rows, map, spec, tree, RegionPlanner.plan_day(rows, map, spec, tree))
 			var plain := _pictures_by_street(map, SealPlanner.plan_day(rows, map, DaySpec.for_day(day), tree, _seal_rng(map, day),
-					{}, null, _tutorial_for(map, day)))
+					{}, null, _tutorial_for(map, day), none, none, null, null, fires))
 			var seals := SealPlanner.plan_day(rows, map, DaySpec.for_day(day), tree, _seal_rng(map, day),
-					{}, null, _tutorial_for(map, day), none, none, null, doors)
+					{}, null, _tutorial_for(map, day), none, none, null, doors, fires)
 			var said: Array[String] = []
 			for body in seals:
 				var segment := map.street_network().segment_containing(map.world_to_tile(body.placed_at()))
@@ -37,6 +42,8 @@ func run(t: TestRunner) -> void:
 				said.append("SEAL %d %d %s %s %s" % [number, day, segment.key(), body.row_id(), body.placed_at()])
 				if body.row_id() == "car_accident":
 					crashes += 1
+					kept += int(fires.keeps_open(segment.key()))
+					walked += int(SealPlanner._reaches_a_tile(map, [body], tree.carries_a_route))
 					_count_the_ways(map, segment, body, ways, "%d %d %s" % [number, day, segment.key()])
 					if SealPlanner._shuts_a_way_in(map, segment, body, doors, SealPlanner._mouths_onto(map, segment)):
 						before[int(plain.get(segment.key(), "") == "burst_water_main")] += 1
@@ -45,6 +52,7 @@ func run(t: TestRunner) -> void:
 				print(line)
 	print("BEFORE %d %d of %d" % [before[0], before[1], crashes])
 	print("WAYS %s of %d" % [ways, crashes])
+	print("KEPT %d on a street kept for the fire's engine, %d over a tile the walk takes, of %d" % [kept, walked, crashes])
 	t.check(true, "ran")
 
 ## Counts in `ways` what the two who look on at the crash `body` leave free of the ways in on `segment`.

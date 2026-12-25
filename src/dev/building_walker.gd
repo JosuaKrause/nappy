@@ -11,7 +11,7 @@ extends Node
 ##
 ## **The route is the building's own** (`InteriorMapPlan.way_out()`): the fewest tiles walked, door
 ## to door, off the fire's cell (`BuildingPlan.fire_tile()`), which closes the flight from the
-## second floor down in the left shaft and so sends the walk over to the right one. The building is
+## first floor down in the left shaft and so sends the walk over to the right one. The building is
 ## the same every attempt, so the walk is planned once, when the section is planned.
 ##
 ## **A door is a jump.** A leg ends on a door's threshold, where the building carries her to the
@@ -83,8 +83,6 @@ func start_section(spec: DaySpec) -> void:
 	var fire := BuildingPlan.fire_tile(_map)
 	if fire != InteriorMapPlan.NOWHERE:
 		blocked[fire] = true
-	for tile in BuildingPlan.pursuer_ground_below_the_first_floor(_map):
-		blocked[tile] = true
 	for leg in _map.way_out(_map.world_to_tile(_player.global_position), blocked):
 		var points := PackedVector2Array()
 		for tile: Vector2i in leg:
@@ -128,7 +126,7 @@ func _physics_process(_delta: float) -> void:
 	var press := _player.press_for(direction)
 	TouchControls.set_axis(&"move_left", &"move_right", press.x)
 	TouchControls.set_axis(&"move_up", &"move_down", press.y)
-	# The pursued shaft is run, not walked: the masked man comes up it faster than a walk, and a
+	# The pursued shaft is run, not walked: the masked man comes down it faster than a walk, and a
 	# walker is caught (`EventCatalogue._masked_pursuer()`).
 	if _pursued_shaft.has(_map.world_to_tile(here)):
 		Input.action_press(&"run")

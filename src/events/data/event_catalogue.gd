@@ -102,17 +102,6 @@ const FINALE_EXPLOSION_SET_OFF_WITHIN := FINALE_EXPLOSION_HEARD_WITHIN \
 ## out of her sight shakes the view, about a third of the full shake where it goes off furthest,
 ## without its noise reaching her (`FINALE_EXPLOSION_HEARD_WITHIN`). Open to the player (minty-lemur #785).
 const FINALE_EXPLOSION_FELT_WITHIN := FINALE_EXPLOSION_SET_OFF_WITHIN * 1.5
-## How long after the masked man has finished his run before another one comes up the same shaft,
-## in seconds: he respawns, forcing her to switch sides again.
-##
-## **Stated against what one run costs her.** A shaft is three floors of eight tiles (768px) and he
-## runs it at `Tuning.PURSUER_SPEED` (175.5px/s), so a run is about four and a half seconds, and the next is not
-## in the world until she is within the masked man's `EventDef.sets_off_within()` of the foot of
-## the shaft again. Six seconds of nothing between runs is long enough that
-## stepping out of a door and straight back in is a real answer, short enough that waiting one
-## out and strolling down is not. A first number, and the one to move if the shaft reads as
-## either a corridor with a man in it or a corridor with a man near it.
-const FINALE_PURSUER_RESPAWN_SECONDS := 6.0
 ## How long one vent blows, in seconds, once its notice is over: the *on* half of the on/off split,
 ## against the periods above.
 ##
@@ -163,25 +152,18 @@ const STEAM_VENT_BODY := 16.0
 ## either row, so the two cannot drift apart.
 const MASKED_MAN_REACH := 28.0
 ## How close the masked man on the escape's stairs gets before he has the baby, inside the field he
-## shares with the roadblock's guard (`MASKED_MAN_REACH`): narrower, so a runner who walks until he
-## runs, then runs, clears him on the tightest line onto the second flight (inbox #865 in
-## minty-dolphin).
+## shares with the roadblock's guard (`MASKED_MAN_REACH`): narrower, so a runner clears him (inbox #865
+## in minty-dolphin), and wider than she can get from the middle of a flight, 11.5px of play either side
+## of it, so nobody stands aside on the stairs and lets him by.
 const MASKED_PURSUER_CATCH := 23.5
-## How near the foot of his shaft she comes before the masked man on the escape's stairs sets off, in px. Coming
-## down from the second floor's door she reaches it at the head of the second flight, and making for the first
-## floor's door from there a runner gets through on every line onto the flight, while a walker is caught holding
-## plain left from the row level with the flight's head tread or the row below it, or down-left from the landing
-## tile between the two flights; **a walker holding plain left from that landing tile gets through**.
-##
-## **Measured on the building and not worked out**: who gets through is decided by the shaft's geometry and by how
-## fast he is beside her walk and her run (`Tuning.PURSUER_SPEED`, halfway between them), so it does not grow with
-## her speed; what her speed changes is how far the two of them come in one physics tick, the only moment the
-## place, his step and the catch are looked at. From 429 to 431px every line comes out as above
-## (`tests/test_interior_masked_man.gd` walks them all on her real body): nearer than that the walker down-left
-## gets away, and further off the walker plain left from the same tile is caught. At 430 the tightest runner clears
-## him by 19px. **A change of any of the three speeds, of how quickly she gets up to them or turns, of the tick or of the
-## stairs measures it again.**
-const MASKED_PURSUER_SET_OFF_WITHIN := 430.0
+## How long the masked man's badge is up alone before he sets off, in seconds: her step onto the door puts it up,
+## and he has to be in the world before the door has put her down on his stairs, where she would see him
+## appear (`InteriorScene.FADE_SECONDS`), so he runs through the rest of the black and the picture's coming.
+const MASKED_PURSUER_BADGE_ALONE := 0.22
+## How far from where the masked man starts, on the first steps of the top flight, she is put down on the
+## landing in the middle of his stairs, in px: the straight line, measured on the building (`tests/test_building_plan.gd`
+## compares the two). What his warning is counted from (`EventDef.warning_time()`).
+const MASKED_PURSUER_STARTS_WITHIN := 264.5
 ## `mast.svg` is thinner than a person: a pole, not a body to edge past. Solid enough that she
 ## cannot walk through it; the field, not the pole, is what a route goes round.
 const MAST_BODY := 6.0
@@ -396,7 +378,7 @@ func explosion_outside() -> EventDef:
 		# telegraph is never seen, and is the default's, which holds the contract for its band.
 		draft.warning(WarningSpec.lasting(WarningSpec.DEFAULT_SECONDS))
 		draft.set_off_within(0.0)
-		draft.comes_again(FINALE_EXPLOSION_INTERVAL, bang.comes_again_after())
+		draft.comes_again(FINALE_EXPLOSION_INTERVAL)
 		_explosion_outside = draft.build()
 	return _explosion_outside
 
@@ -1170,13 +1152,12 @@ func _fire_truck() -> EventDef:
 	var row := _draft("fire_truck")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.FIRE_ENGINE))
-	row.body(BodySpec.footprint(GroundShape.segment(16.0, 13.0)).walked_round().parked())
-	# **The body is the drawing's ground contact**: 58px long (`fire_engine.svg`, x 2 to 60, bumper
-	# to bumper) and 26px wide (`fire_engine_front.svg`, x 4 to 30, flank to flank), a capsule laid
-	# along its heading, the patrol car's own construction, which `vehicle` makes the body. It is
+	row.body(BodySpec.footprint(VehicleFootprint.of(&"fire_truck").shape(false)).walked_round().parked())
+	# **The body is the ground its model stands on** (`VehicleFootprint`), 185 px long and 56 wide on the
+	# ground, as that is seen at each heading, the patrol car's own construction. It is
 	# lethal only in front of it while it drives its route, and solid and harmless once it has
 	# parked at the kerb (`has_parked()` is not driving).
-	row.vehicle(VehicleSpec.driving().called_to_a_scene())
+	row.vehicle(VehicleSpec.driving().on_the_ground_of(&"fire_truck").called_to_a_scene())
 	# Its field stays a point's, priced from its centre: the body is not a reason for the street
 	# beside the parked engine to cost more (`FieldSpec.from_its_centre()`).
 	row.field(FieldSpec.of(26.0, 70.0, 340.0).from_its_centre())
@@ -1478,7 +1459,7 @@ func _market_stall() -> EventDef:
 	#   musician's), and moved by the scaling pass.
 	row.weighed_on(PlacementGround.Kind.JUNCTION, 0.0)
 	row.weighed_on(PlacementGround.Kind.OPEN, 0.00098)
-	# **Thought**: a noise on her side of the street to cross away from (lesson 2's stall);
+	# **Thought**: a noise on her side of the street to cross away from;
 	# timing a pass is the man shouting's lesson, not its (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.to_avoid().crossed_for().called(&"market_stall"))
 	return row.build()
@@ -1510,11 +1491,7 @@ func _market_stall() -> EventDef:
 ## `EventScheduler.WALL_WORTH_OF_COST`, which that constant explains alongside `dog_walker`'s.
 func _leaf_blower() -> EventDef:
 	var row := _draft("leaf_blower")
-	# The leaves he has blown together lie 26 to 70px ahead of him, and 15 to 46px on a street running up, and the dust he blows out
-	# of them lands up to 37px beside his line there and 23px where he faces along a street running across, as his
-	# pictures have them (`LeafBlowerLook`).
-	row.look(LookSpec.of(EventDef.Look.LEAF_BLOWER).with_ground_ahead(Vector2(70.0, 46.0), Vector2(37.0, 23.0),
-			Vector2(26.0, 15.0), Vector2(22.0, 15.0)))
+	row.look(LookSpec.of(EventDef.Look.LEAF_BLOWER).facing_along_its_street())
 	row.body(BodySpec.solid(GroundShape.point(PERSON_BODY)).walked_through().parked())
 	row.ground([GameEnums.TileType.SIDEWALK, GameEnums.TileType.PARK,
 			GameEnums.TileType.SQUARE])
@@ -2210,13 +2187,9 @@ func _curfew_announce() -> EventDef:
 ## round on the far side, never through. Two rows drawing armed men across a street and meaning
 ## different things cannot share a name, any more than a silhouette.
 ##
-## **Drawn as one continuous barrier, not a row of blocks** (PLAYTEST-55).
-## `RoadblockLook._draw_roadblock()` repeats one segment capped by `EventPictures.ROADBLOCK_END`
-## through `SpreadLook._draw_spread()`: the broadside `EventPictures.ROADBLOCK_SEGMENT`, or the
-## end-on `EventPictures.ROADBLOCK_SEGMENT_VERTICAL` down a north-south column, the rail-with-caps
-## construction `roadworks` reads as one thing. `art/events/checkpoint_block.svg` is the badge's own
-## icon (`EventPictures.icon_for()`): a badge is read small, and the concrete-block silhouette is
-## the clearest single frame of "a street being held".
+## **Drawn as one continuous barrier, not a row of blocks** (PLAYTEST-55): the pieces of the kit its body covers
+## (`RoadblockPieces`), the police's until day 12 and the army's from day 13 (`BarrierKit.force_on()`). A thought about it
+## shows a sidewalk's piece (`BarrierKit.icon()`).
 ##
 ## **Its band covers its own sidewalk and the road, and leaves the far sidewalk whole** ("okay let's
 ## use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road", inbox
@@ -2294,9 +2267,7 @@ func _roadblock() -> EventDef:
 ## way (`BodySpec.Span.WHOLE_STREET`), so it covers the whole street, 240 or 288px, and shuts both sidewalks ("there are two kinds of
 ## roadblocks. one that is open and one that is closing the street", inbox #1491 in silky-lemur;
 ## "close the street fully", PLAYTEST-135 7). It has a picture and a badge of its own
-## (`EventDef.Look.CLOSING_ROADBLOCK`): a lower barrier with a coil of razor wire along its top,
-## drawn wall to wall at the width it collides at, so the badge says which kind is coming before
-## either is in sight, whether she can get past it or has to go round.
+## (`EventDef.Look.CLOSING_ROADBLOCK`): the same pieces laid from wall to wall, and the road's, with its sign, in a thought.
 ##
 ## **It stands only where a closed street is allowed.** On a street her routes run down the
 ## one-sidewalk rule (`OneSidewalkOpenRule`) reads its band at the street's middle and refuses it,
@@ -3055,14 +3026,14 @@ func _scaffolding() -> EventDef:
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
-## A hard seal: the road torn open from house to house, water shooting out of the break and running off to one side, "the
-## one that explains why the road is out too" (`docs/DECISIONS.md`, "Eight seal pictures"). A loop of pictures of a model
-## (`StreetLoop`), solid on the torn road and on the water one cannot see through.
+## A hard seal: an old main sprung apart at a joint in the hole it washed out, a row of barricades from house to house on
+## either side of it, "the one that explains why the road is out too" (`docs/DECISIONS.md`, "Eight seal pictures"). Pictures
+## of a model whose water moves (`StreetLoop`), solid from the one row to the other.
 func _burst_water_main() -> EventDef:
 	var row := _draft("burst_water_main")
 	row.scripted_on(0, 1)
-	# The ground is torn open and not covered, so no patch of shade goes under it: what stands up out of it has the long
-	# shadow of its model.
+	# The ground is torn open and not covered, so nothing of it casts a shadow (PLAYTEST-66: "don't draw a shadow for water
+	# main breaks").
 	row.look(LookSpec.of(EventDef.Look.BURST_MAIN).casting_no_shadow())
 	row.body(BodySpec.filling_a_street(&"burst_water_main", _lattice.across().width_px(), _lattice.up().width_px()) \
 			.walked_round().parked())
@@ -3096,13 +3067,15 @@ func _works_fence() -> EventDef:
 	return row.build()
 
 ## A soft seal, both bodies the same row: a moving van with its ramp down on each sidewalk, its doors open. The ramp is
-## part of its ground (`VehicleFootprint`), so it is the longest thing that parks.
+## part of its ground (`VehicleFootprint`), so it is the longest thing that parks. Day 1's tutorial stands one alone
+## (`TutorialLessons.SHUTS_HER_FIRST_SIDEWALK`), which is what its ground is for: no bag draws the row.
 func _moving_van() -> EventDef:
 	var row := _draft("moving_van")
 	row.scripted_on(0, 1)
 	row.look(LookSpec.of(EventDef.Look.MOVING_VAN))
 	row.body(BodySpec.vehicle([&"moving_van"]).walked_round().parked()
 			.parked_along_its_street())
+	row.ground([GameEnums.TileType.SIDEWALK])
 	row.in_the_lane(EventDef.Pavement.PARKED)
 	row.field(FieldSpec.of(0.0, 40.0, 120.0))
 	row.warning(WarningSpec.lasting(0.9))
@@ -3212,8 +3185,8 @@ func _checkpoint_hut() -> EventDef:
 ## the disc was, on whichever street the door stands, every reach read off the row (the planners'
 ## clearances, the rig's ground under the boom, how near the arm may be to her before it stays up)
 ## is unchanged on the road it was written for, and the lane tiles the disc covered, whose centres lie on
-## the spine, stay covered. The drawn arm is one picture, drawn over a road of
-## `EventPictures.BOOM_DRAWN_OVER_ROAD` and stretched along the arm to the road it bars (`CheckpointLook`).
+## the spine, stay covered. Each of the two
+## roads has a picture of its own (`BarrierKit.boom()`).
 const CHECKPOINT_BOOM_RADIUS := 12.0
 
 ## The boom over the roadway between a door's two huts. **It never inspects her**: a lowered boom is
@@ -3307,8 +3280,7 @@ func _door_guard() -> EventDef:
 ## pointing at the place, for `Tuning.WARNING_ALONE_MAX`; and once that has run it goes off there,
 ## its telegraph spent, only while everything it puts on the screen there is out of her sight, the
 ## crater it leaves included (`EventFootprints.footprint_of()`), so no bang and no crater is ever
-## in her view. It comes all at once (`EventDef.comes_all_at_once()`): walking into the place does
-## not set it off at once (`EventDef.may_be_set_off_at_once()`), since the badge is the whole of
+## in her view. It comes all at once (`EventDef.comes_all_at_once()`): the badge is the whole of
 ## its notice, and the badge goes up only where it cannot come down without its bang
 ## (`SetOffWatch`). The badge stays on it until it is over (`BadgeModel`).
 ##
@@ -3413,26 +3385,20 @@ func _impact_crater() -> EventDef:
 	row.thought(ThoughtSpec.none())
 	return row.build()
 
-## A masked man running up the stairwell: masked pursuers run up the stairs and can be avoided by
-## going into a corridor and letting them pass.
+## A masked man running down the stairs after her: *"second you enter in the middle and the man chases
+## from the top floor"* (inbox #2568 in frosty-elk).
 ##
-## **Mobile, not a pursuer (`EventDef.pursues()`), and that is the whole counterplay.** A
-## pursuer steers at her, so the only answer to one is speed; this runs a line (the shaft,
-## bottom landing to top) and the answer to it is *not being on that line*, which in a building
-## whose stairwell doors are a fade and a teleport means stepping through the nearest one and
-## letting him go past. It is `loose_dog`'s contract indoors: a thing coming down the corridor
-## you are in, answered by leaving the corridor.
+## **Mobile, not a pursuer (`EventDef.pursues()`)**: he runs a line, from the top flight past the
+## doorway she came out of to the lobby's landing (`InteriorMapPlan.run_down_the_stairs()`), and a flight
+## leaves no room beside it. So the answer is speed, down to the lobby's door: she has to run to the
+## door (inbox #764 in minty-lemur). A pursuer would be shaken off by the third of a second of running
+## that answers one (`Tuning.PURSUIT_SHAKEN_OFF`), halfway down the first flight.
 ##
-## **Placed when he should appear, warned first** *(minty-dolphin #852: "Stair guard could as well
-## be placed when it should appear instead of when entering"; "The stair guard can become a charger
-## that is triggered by a location if necessary")*: a place on the stairwell sets him off
-## (`EventDraft.set_off_within()`), and until she reaches it he is not in the world. Walking into
-## it, she sets him off at once (`EventDef.as_set_off_at_once()`): his badge goes up, pointing at
-## the foot of the shaft he comes from, and he comes into the world there on the same tick, running
-## (`SetOffWatch`). Already inside it when he may come, or arriving in it through a door, his badge
-## is up alone for his own warning first, `Tuning.WARNING_ALONE_MAX`, so he never runs at her with
-## no warning at all (inbox #788 in minty-lemur). Faster than a walk, so it cannot be out-walked,
-## which makes stepping aside the answer rather than a preference.
+## **Her step onto the door sets him off** (`EventPlan.come_whenever_she_steps_on()`): his badge goes up on
+## that tick on the door's side of the screen, he comes into the world at the top of the stairs
+## `MASKED_PURSUER_BADGE_ALONE` later, out of her sight while the door's picture is black, and as the picture
+## of the stairs is there, before which she cannot set off (`InteriorScene`), he is on the flight above her and in
+## her view. He runs at the pace of everybody who chases her on foot.
 ##
 ## **No body**, like every other mobile row: a moving wall on a stairwell one tile wide would pin her
 ## against the shaft. What stops her walking into him is that it ends the section.
@@ -3442,22 +3408,17 @@ func _masked_pursuer() -> EventDef:
 	row.look(LookSpec.of(EventDef.Look.MASKED_PURSUER))
 	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on())
 	row.field(FieldSpec.of(18.0, MASKED_MAN_REACH, 120.0))
-	row.warning(WarningSpec.lasting(Tuning.WARNING_ALONE_MAX).warned_first())
+	row.warning(WarningSpec.lasting(MASKED_PURSUER_BADGE_ALONE).warned_first())
 	row.route(RouteSpec.at(Tuning.PURSUER_SPEED))
-	# **He comes the moment she is within this of the foot of his shaft**, rather than running his
-	# line the moment the section begins and being gone before she has come down a floor. She has
-	# to run to the first floor's door (inbox #764 in minty-lemur) rather than walk down to it and
-	# out to the other shaft without meeting him (inbox #782 in minty-lemur: a bigger radius, and
-	# him not moved). `MASKED_PURSUER_SET_OFF_WITHIN` says how far that is and why. In the
-	# stairwell the foot of his shaft is off screen, since the view reaches 180px from her and the
-	# foot is further below; his badge is what shows him coming, from the tick he is set off
-	# (`DangerEdge`). The player accepted both (inbox #782 in minty-lemur).
-	row.set_off_within(MASKED_PURSUER_SET_OFF_WITHIN)
+	# How she and he fare on the escape as built is measured, not derived
+	# (`tests/probes/escape_stairwell_guard_trigger.gd`, stepped as the game steps, a 30Hz physics tick
+	# that moves her, then steps him and checks the catch), and `tests/test_interior_masked_man.gd` holds
+	# the ends of it: a runner who stands for up to 0.6s once the door's picture is there gets through
+	# on every stick from straight left to 80 degrees below it, 15px or more clear of his catch until the lobby's
+	# door takes her; a walker who sets off 0.2s after the picture is caught, one who held the stick through the
+	# door's black may get out by a few pixels, and standing where the door put her down is caught.
+	row.set_off_within(MASKED_PURSUER_STARTS_WITHIN)
 	row.lethal(LethalSpec.within(MASKED_PURSUER_CATCH))
-	# **One of him at a time, and there is always another**: a fresh one may come up the shaft this
-	# long after the last has run out of the top of it, set off by the same place as the first
-	# (`EventManager`'s repeats).
-	row.comes_again(0.0, FINALE_PURSUER_RESPAWN_SECONDS)
 	# **Thought**: it chases her and has its own warning (inbox #2066 in velvet-kestrel).
 	row.thought(ThoughtSpec.none())
 	return row.build()

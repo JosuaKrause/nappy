@@ -7,16 +7,50 @@ extends SpreadLook
 ## when the look is made, and asked everything that changes about the guards.
 var _barrier_post: EventBarrierPost
 
-## The guard, who stands at every post of it and sets off from it, drawn from his model.
+## Whose roadblock it is, by the day it stands on (`BarrierKit.force_on()`).
+var _force: BarrierKit.Force
+
+## The man who stands at every post of it and sets off from it, drawn from his model: the policeman until guards walk the
+## city, and the guardsman from then on. *(Asked of the pursuer on foot: "policemen get switched to guardman on day 9",
+## olive-hedgehog.)*
 var _guard: ModelledFigure
+
+## The pieces its row is laid out of (`RoadblockPieces.on()`), found once it stands on its street.
+var _pieces: Array[RoadblockPieces.Laid] = []
+
+## What each slice of the row shows (`Cut`), index for index with the slices.
+var _cuts: Array[Cut] = []
+
+## How far above the feet of a man who stands beside the row its slice behind him ends, so that he is drawn over it.
+const _BEHIND_A_MAN := 1.0
+
+## One slice of one piece: the part of the line it stands on from `from` to `to`, down the screen from the row's own middle,
+## its first and its last slice reaching past it as far as its picture does.
+class Cut extends RefCounted:
+	var _piece: RoadblockPieces.Laid
+	var _band: Vector2
+
+	func _init(piece: RoadblockPieces.Laid, from: float, to: float) -> void:
+		_piece = piece
+		var its_end := piece.along() + piece.length() * 0.5
+		_band = Vector2(-INF if from <= its_end - piece.length() else from, INF if to >= its_end else to)
+
+	func piece() -> RoadblockPieces.Laid:
+		return _piece
+
+	## The part of its picture over it.
+	func band() -> Vector2:
+		return _band
 
 ## Handed, as its event is set up, what every look is handed and the barrier post its guards stand
 ## at, none for a row with no post (`EventBehaviours.compose()` makes it first).
 func _init(owner: EventInstance, look: LookSpec, body: BodySpec, drawer: EventDrawer,
-		skip_draw: bool, drawn_view: DrawnView, barrier_post: EventBarrierPost) -> void:
+		skip_draw: bool, drawn_view: DrawnView, barrier_post: EventBarrierPost,
+		force: BarrierKit.Force, man: ModelledFigure) -> void:
 	super(owner, look, body, drawer, skip_draw, drawn_view)
 	_barrier_post = barrier_post
-	_guard = EventPictures.modelled(look.picture())[0]
+	_force = force
+	_guard = man
 
 ## Overrides SpreadLook._draw_figure.
 func _draw_figure(canvas: CanvasItem) -> void:
@@ -74,6 +108,108 @@ func _draw_roadblock(canvas: CanvasItem) -> void:
 		draw_the_band(canvas, _roadblock_band_at())
 	_draw_the_chaser(canvas)
 
+# ----------------------------------------------------------------- the row ---
+
+## The pieces of its row, the far ones first.
+func _laid() -> Array[RoadblockPieces.Laid]:
+	if _pieces.is_empty():
+		_pieces = RoadblockPieces.on(_stance)
+	return _pieces
+
+func _picture_of(piece: RoadblockPieces.Laid) -> BarrierKit.Picture:
+	return BarrierKit.piece(_force, piece.piece(), not event.runs_vertically())
+
+## Where the middle of `piece` lies from the row's own.
+func _middle_of(piece: RoadblockPieces.Laid) -> Vector2:
+	return Vector2(0.0, piece.along()) if event.runs_vertically() else Vector2(piece.along(), 0.0)
+
+func _box_of(piece: RoadblockPieces.Laid, origin: Vector2) -> Rect2:
+	var its := _picture_of(piece)
+	return Rect2(origin + _middle_of(piece) - its.middle(), EventPictures.native_size(its.picture()))
+
+## A row going up the screen is cut into a slice a tile, each standing at its near end, so that it sorts against her
+## bit by bit, and where its men have their feet as well, so that what lies behind them is drawn behind them; one going
+## across it stands on one line, a slice a piece.
+##
+## Overrides SpreadLook._slice_plan.
+func _slice_plan() -> PackedVector2Array:
+	_cuts.clear()
+	var feet := PackedVector2Array()
+	for piece in _laid():
+		if not event.runs_vertically():
+			_cuts.append(Cut.new(piece, -INF, INF))
+			feet.append(_middle_of(piece))
+			continue
+		var from := piece.along() - piece.length() * 0.5
+		for to in _slice_ends(piece):
+			_cuts.append(Cut.new(piece, from, to))
+			feet.append(Vector2(0.0, to))
+			from = to
+	return feet
+
+## Where the slices of `piece` end, the upper one's first: a tile apart or less, and just above the row's middle, where its
+## men stand (`EventFootprints.guard_post_offset()`), if it has any and the middle is on this piece.
+func _slice_ends(piece: RoadblockPieces.Laid) -> Array[float]:
+	var shares := maxi(1, ceili(piece.length() / Tuning.TILE_SIZE))
+	var top := piece.along() - piece.length() * 0.5
+	var ends: Array[float] = []
+	for share in shares:
+		ends.append(top + piece.length() / shares * (share + 1))
+	if _barrier_post != null and not _look.guard_sides().is_empty() and top < -_BEHIND_A_MAN and ends[-1] > 0.0 \
+			and not ends.has(-_BEHIND_A_MAN):
+		ends.append(-_BEHIND_A_MAN)
+		ends.sort()
+	return ends
+
+## Overrides SpreadLook.draw_the_slice.
+func draw_the_slice(canvas: CanvasItem, index: int) -> void:
+	var cut := _cuts[index]
+	var origin := -_slice_feet[index]
+	if index == 0 and _band_shadow() == null:
+		_draw_body_shadow(canvas, origin)
+	var whole := _box_of(cut.piece(), origin)
+	if not event.runs_vertically():
+		_drawer.paint(canvas, _picture_of(cut.piece()).picture(), whole)
+		return
+	var band := cut.band() + Vector2(origin.y, origin.y)
+	var from := maxf(whole.position.y, band.x)
+	var to := minf(whole.end.y, band.y)
+	if to > from:
+		_drawer.paint_band(canvas, _picture_of(cut.piece()).picture(), whole, Rect2(whole.position.x, from, whole.size.x, to - from))
+
+## The whole row on `canvas`, its middle at `origin`.
+##
+## Overrides SpreadLook._draw_the_spread.
+func _draw_the_spread(canvas: CanvasItem, origin := Vector2.ZERO) -> void:
+	if _drawn_by_its_slices(canvas):
+		return
+	for piece in _laid():
+		_drawer.paint(canvas, _picture_of(piece).picture(), _box_of(piece, origin))
+
+## What the row shows, which stands higher than the ground it closes.
+##
+## Overrides EventLook._front_box.
+func _front_box() -> Rect2:
+	var box := Rect2()
+	for piece in _laid():
+		box = box.merge(_box_of(piece, Vector2.ZERO))
+	return box
+
+## The row's long shadow, on the band's own node, so that it stays where the row stands when a guard walks off; null where
+## shadows are filled as polygons.
+func _band_shadow() -> GroundShadow:
+	return _band.shadow if _band != null else null
+
+func _cast_the_bands_shadow() -> void:
+	var its := _band_shadow()
+	if its == null:
+		return
+	its.begin_cast()
+	for piece in _laid():
+		var here := _picture_of(piece)
+		its.cast_picture_more(here.shadow(), _middle_of(piece) - here.middle_of_the_shadow())
+	its.end_cast()
+
 ## The band and the guard posted at each end of it, drawn at `band_at` in `canvas`: the whole of it
 ## on the event's own canvas while no node of the look's own stands, and on the rim's, which traces
 ## the barrier and the guards together. On the screen the barrier is its slices (`_draw_spread()`)
@@ -127,20 +263,23 @@ func _draw_a_guard(canvas: CanvasItem, at: Vector2, pose: ModelledFigure.Pose, s
 		_cast_modelled(canvas, _guard, pose, sector, ground, at, EventPictures.GUARD_SHADOW_RADIUS)
 	_draw_modelled(canvas, _guard, pose, sector, ground, at)
 
+## A node of the look's own with its shadow on the shadows' layer, null where it is filled in place.
+class ShadowedNode extends Node2D:
+	var shadow: GroundShadow = null
+
 ## **The barrier's own node.** A sibling of the event in the world's entity layer standing at
 ## `body_position()`, however far the man who set off has walked from it: where the barrier stands,
 ## which its slices (`Slice`) draw, each at its own feet, and its guards (`PostedGuard`) stand
-## beside. It draws nothing itself. Freed with the instance.
-class RoadblockBand extends Node2D:
+## beside. It draws nothing itself, and holds the row's long shadow. Freed with the instance.
+class RoadblockBand extends ShadowedNode:
 	pass
 
 ## **A guard standing or walking in the street on a node of his own**, sorted at his own feet
 ## against whoever else stands there, with his shadow on the shadows' layer under everybody
 ## (`GroundShadow`, built by the look that makes him) or, where the library draws shadows as
 ## polygons, filled on his node.
-class StandingGuard extends Node2D:
-	## His shadow, or null where it is filled in place.
-	var shadow: GroundShadow = null
+class StandingGuard extends ShadowedNode:
+	pass
 
 ## **A guard posted at the barrier**, one node for each side that is still manned: at his own feet
 ## (`EventFootprints.guard_post_offset()`), so whoever stands behind him is drawn behind him and
@@ -223,6 +362,7 @@ func _build_the_band() -> void:
 	# Placed where the body is rather than moved on the physics tick, so it opts out of physics
 	# interpolation.
 	_band.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_band.shadow = _drawer.shadow_under(_band)
 	_attach_the_band.call_deferred()
 
 ## Puts the band into the world beside the event, on the idle frame after it is built. Idempotent.
@@ -234,6 +374,7 @@ func _attach_the_band() -> void:
 			or event.get_parent() == null:
 		return
 	_band.position = event.body_position()
+	_cast_the_bands_shadow()
 	event.add_beside_it(_band)
 	_move_the_band()
 
@@ -357,9 +498,10 @@ func draw_a_posted_guard(canvas: PostedGuard, side: int) -> void:
 ##
 ## Overrides EventLook.shadow_outlines.
 func shadow_outlines(origin := Vector2.ZERO) -> Array[PackedVector2Array]:
-	var outlines := _body_shadow_outlines(origin + event.body_position() - event.global_position)
-	if _shadow == null:
-		return outlines
+	var at := origin + event.body_position() - event.global_position
+	if _shadow == null or _band_shadow() == null:
+		return _body_shadow_outlines(at)
+	var outlines := _band_shadow().outlines(at)
 	outlines.append_array(_shadow.outlines(origin))
 	var guards: Array[StandingGuard] = []
 	guards.assign(_posted.values())

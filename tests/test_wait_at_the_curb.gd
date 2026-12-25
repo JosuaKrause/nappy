@@ -322,7 +322,7 @@ func _test_one_told_to_make_way_on_the_road_keeps_his_pace(t: TestRunner) -> voi
 ## he holds one. The crowd reads only its own lights each tick, so `_run_with()` reads these.
 func _with_places(walker: CrowdAgent, lights: FakeWalkLight, cars: Array[CrowdAgent] = []) -> CurbPlaces:
 	var places := CurbPlaces.new(_map, lights)
-	walker.lane().strategy().use_curbs(places, GapInTheTraffic.new(cars, lights), PeopleOnTheRoad.new())
+	walker.lane().strategy().use_curbs(places, GapInTheTraffic.new(cars, lights, RoadShare.new()), PeopleOnTheRoad.new())
 	return places
 
 func _run_with(crowd: Crowd, places: CurbPlaces, seconds: float) -> void:
@@ -459,7 +459,6 @@ func _test_a_crowd_ticks_before_its_setup(t: TestRunner) -> void:
 const SIDE := 3
 
 ## How often a car of the shot is asked for until one lands where the case needs it.
-const SEATINGS := 60
 
 func _side_curb() -> float:
 	return _ground.distance_to_the_curb(SIDE, 0.0, 1.0)
@@ -659,6 +658,22 @@ func _test_no_roll_puts_anybody_on_a_crosswalk(t: TestRunner) -> void:
 		free_crowd(crowd)
 	t.check(walkers > 100 and on_a_road == 0, "of %d people a morning puts down %d stand on a road" % [walkers, on_a_road])
 
+## A camera standing over a piece of ground, whose shot has room for one car alone, which drives down the screen from there.
+class OneCarsWay extends FakeCameraWay:
+	var _on: Rect2
+	var _has_one := false
+
+	func _init(on: Rect2) -> void:
+		super(on.get_center(), Vector2.ZERO, 1.0)
+		_on = on
+
+	## Overrides FakeCameraWay.lets_a_car_drive.
+	func lets_a_car_drive(at: Vector2, drives: Vector2, _since: float, _until: float) -> bool:
+		if _has_one or drives.y <= 0.0 or not _on.has_point(at):
+			return false
+		_has_one = true
+		return true
+
 ## The walkers' look at the traffic is kept for a few ticks (`GapInTheTraffic.GATHERS_EVERY`), and the opening shot frees its
 ## cars whenever it likes: a freed car read there is an engine error, which fails the run. A car that stands on the crosswalk keeps
 ## four people looking, and one of the shot's comes to the same junction.
@@ -667,15 +682,9 @@ func _test_a_car_taken_off_the_streets_is_looked_at_no_more(t: TestRunner) -> vo
 		var crowd := _side_crowd(t)
 		var at := Vector2(_side_curb(), _ground.line(STREET, 0, 0))
 		var near := Rect2(at - Vector2(0.0, 400.0), Vector2(_ground.road_px(), 300.0))
-		var seated: Array[int] = [0]
-		var suits := func(position: Vector2, velocity: Vector2, _lead: float, _unseen: bool) -> bool:
-			if seated[0] > 0 or velocity.y <= 0.0 or not near.has_point(position):
-				return false
-			seated[0] += 1
-			return true
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 3
-		crowd.seat_cars_for_the_shot(SEATINGS, rng, suits, func(_lead: float) -> Vector2: return at, 0.0)
+		crowd.seat_cars_for_the_shot(OneCarsWay.new(near), rng)
 		t.check(crowd.agent_count() == 1, "a car of the shot is seated before the junction")
 		var car: CrowdAgent = crowd.agents()[0]
 		# Over both lines of the crosswalk.
