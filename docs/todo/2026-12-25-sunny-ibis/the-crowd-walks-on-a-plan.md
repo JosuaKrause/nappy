@@ -12,6 +12,9 @@
 - **Step 3:** cars far from her drive on what the crowd already feeds them.
 - **Step 4:** the lanes' queues and who is at which junction are kept and not gathered anew each tick.
 
+**Beside the crowd**, the events' streaming asks only the planned events near her (the record sunny-ibis-curly-swan):
+0.44 to 0.57 ms a tick less on day 1 on one PC, none of it timed on a phone.
+
 **The phone's record of 2026-12-25** (build da9c843c2, day 1): 200 people cost 9.6 ms a tick, with the 34 cars the crowd costs 16.9 ms, the game shows 12 pictures a second and runs at 81 in 100 of its speed. So step 1 helps the people's part alone, and what comes next is ordered anew by an investigation of its own; the order of steps 2 to 4 is open until then.
 
 **What is left of the walkers beside step 2** (the same count): 26.8 a tick are on a plan and asked all the same, nearly all of them by the curb, which works its question out in full every sixth tick for somebody near a road or on it: about a ms a tick too, and no step of the plan takes it. 10.3 get no plan after a whole step, for ten different reasons, none over 3.6. The plan's own figures for what each step saves were worked out before any of this was timed.
