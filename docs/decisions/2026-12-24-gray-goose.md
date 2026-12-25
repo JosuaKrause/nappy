@@ -21,6 +21,8 @@
 
 The closed streets of each day are as many as before. The region wall's rows are as many; day 13 has 550 rows of `roadblock` where it had 558, and day 9 32 of `closing_roadblock` where it had 33. 40 lights are taken down over the 180 city-days with a wall, at most 9 on one day over the thirty cities.
 
+**Pictures** of the three places of the item, before and after, in the running game: `docs/evidence/gray-goose-lights-out-of-the-rows-2026-12-25/`. In the headless running game on day 13, a light the day takes down has its head hidden and every other head shows.
+
 **Rejected.**
 
 - Taking every such light down and leaving the walls at their mouths: nearly every wall has a clear tile a few tiles in.
