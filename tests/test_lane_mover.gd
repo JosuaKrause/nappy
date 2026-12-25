@@ -40,6 +40,7 @@ func run(t: TestRunner) -> void:
 	_test_whatever_happens_to_a_walker_ends_his_plan(t)
 	_test_what_changes_no_step_leaves_his_plan(t)
 	_test_who_is_seen_has_no_plan(t)
+	_test_who_is_placed_elsewhere_keeps_no_step_of_his_plan(t)
 
 ## **A recycled walker is a fresh person walking in from the edge of the field**: each recycle rolls
 ## its lane again, so over the recycles of one seeded walker it comes in along both axes and both
@@ -489,3 +490,54 @@ func _test_who_is_seen_has_no_plan(t: TestRunner) -> void:
 		without = without or by_hand.is_on_a_plan()
 	t.check(not without, "and one with no screen to be off lays none")
 	by_hand.free()
+
+## **Who is put somewhere else faces as he would who had walked there without a plan**: the picture is told of the steps a plan
+## took with nobody asked, and it is told before it starts afresh, not after. Asked of one who stands as he comes in, whom
+## nothing but his last step turns; nothing answers that but the look itself, so it is read off the walker here.
+func _test_who_is_placed_elsewhere_keeps_no_step_of_his_plan(t: TestRunner) -> void:
+	const SEEDS := 12
+	var map := _streets_of_nine()
+	var field := CrowdField.new(map, map.world_size() * 0.5)
+	var view := _PlacedView.new()
+	view.look_at(Vector2(-5000.0, -5000.0))
+	var middle := map.lattice().up().index_at_px(field.centre_point().x)
+	var across := map.lattice().across()
+	var row := across.index_at_px(field.centre_point().y)
+	var block := Vector2(across.end_px(row + 1) + 40.0, across.start_px(row + 2) - 40.0)
+	var placements: Dictionary[String, Callable] = {
+		"placed anew": func(who: CrowdAgent) -> void: who.place_anew(0.0),
+		"recycled": func(who: CrowdAgent) -> void: who.lane().be_recycled(),
+		"seated on a street": func(who: CrowdAgent) -> void: who.seat_on(true, middle, block, true),
+	}
+	for what: String in placements:
+		var asked := 0
+		var otherwise := 0
+		for seed_value in range(1, SEEDS + 1):
+			var pair: Array[CrowdAgent] = []
+			for with_plans: bool in [true, false]:
+				var walker := CrowdAgent.new()
+				walker.use_crowd_parts(TrafficIndex.new(), null, view, CrowdTiming.new())
+				walker.use_plans(with_plans)
+				walker.setup(CrowdAgent.Kind.WALKER, map, field, seed_value, 0.0)
+				var cars: Array[CrowdAgent] = []
+				walker.lane().strategy().use_curbs(CurbPlaces.new(map, null), GapInTheTraffic.new(cars, null, RoadShare.new()),
+						PeopleOnTheRoad.new())
+				t.add_child(walker)
+				pair.append(walker)
+			var went_quietly := false
+			for _tick in 200:
+				went_quietly = pair[0].goes_on_quietly(STEP, map.course_keepers(), field.well_inside(), view.drawn_box())
+				if not went_quietly:
+					pair[0].step(STEP)
+				pair[1].step(STEP)
+				if went_quietly:
+					break
+			asked += int(went_quietly)
+			for walker in pair:
+				placements[what].call(walker)
+			otherwise += int(pair[0]._look.picture(Vector2.ZERO) != pair[1]._look.picture(Vector2.ZERO)
+					or pair[0].position != pair[1].position)
+			for walker in pair:
+				walker.free()
+		t.check(asked == SEEDS and otherwise == 0,
+				"a walker %s off a plan stands there and faces as without one (%d of %d otherwise)" % [what, otherwise, asked])

@@ -21,6 +21,9 @@ extends Node
 ##
 ## `STEPS_PLANS=0` has nobody lay a plan, in every mode but `plans`: the digests are the same with it and without.
 ##
+## `STEPS_TRUCK` is the tick from which on a fire truck is called to where she stands, as a fire she sees calls it in, and with
+## each digest the place it has come to is said.
+##
 ## The times of a tick are written to `<STEPS_OUT>-whole.csv`, the last column the build.
 
 const MainScript := preload("res://src/main.gd")
@@ -41,6 +44,8 @@ var _until := 1000000
 var _mode := "whole"
 var _out := ""
 var _wholes: Array[String] = []
+var _is_called := false
+var _bumps := 0
 
 ## `picture`'s looks told of every tick, by walker, whether each was off the screen the tick before, and
 ## what was counted: walker ticks seen, those with another sector, those walking in one and standing in
@@ -94,6 +99,7 @@ func _play() -> void:
 		await get_tree().physics_frame
 	print("[steps] plays at ", _player.global_position)
 	_tick = 0
+	EventBus.crowd_bumped.connect(func(_at: Vector2) -> void: _bumps += 1)
 
 
 func _physics_process(delta: float) -> void:
@@ -113,12 +119,19 @@ func _physics_process(delta: float) -> void:
 	if _player.velocity.length() > 400.0:
 		_player.velocity = Vector2.ZERO
 	_player.global_position = to
+	if not _is_called and OS.has_environment("STEPS_TRUCK") and _tick >= int(OS.get_environment("STEPS_TRUCK")):
+		_is_called = _events()._spawner._summon_the_sighted_row(Shipped.rows().by_id("burning_building"), to)
 	if (_at == _way.size() - 1 and _tick > (one[0] as float)) or _tick > _until:
 		_write()
 
 
+func _events() -> EventManager:
+	return _main.find_children("*", "EventManager", true, false)[0] as EventManager
+
+
 func _write() -> void:
 	set_physics_process(false)
+	print("[steps] she bumped into somebody %d times" % _bumps)
 	if _mode == "picture":
 		print("[steps] pictures: %d walker ticks on the screen, %d with another sector, %d walking against standing; "
 				% [_pictures[0], _pictures[1], _pictures[2]]
@@ -157,6 +170,9 @@ func _crowd_tick(delta: float) -> void:
 			_time_the_tick(delta, 0)
 	if _tick % 100 == 0:
 		_say_where_they_are()
+		for instance in _events().instances():
+			if instance.row_id() == "fire_truck":
+				print("[steps] a fire truck at digest %d stands at %s" % [_tick, instance.global_position])
 
 
 func _time_the_tick(delta: float, build: int) -> void:

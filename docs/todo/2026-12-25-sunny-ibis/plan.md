@@ -3,7 +3,11 @@
 For the builder. It stands alone: neither older plan is needed. Read against main at 310562e91. Drafted by the Fable
 planner from both plans, both critiques and both rounds of answers; both sides sign it and nothing is left between
 them. **Measured** means the investigator's `measured/REPORT-STEPS.md`, its
-census, or the Opus prototype where named. **Worked out** means arithmetic on those. No planned tick has been timed.
+census, or the Opus prototype where named. **Worked out** means arithmetic on those.
+
+**Step 1 is built** (the record sunny-ibis), and the plan says what it is, with what its builders changed and why: the
+quiet ticks (2.2, 3, 5), the figures counted as standing (2.3), and the edge a plan runs to and the about-face's stride (1).
+What a planned tick costs is in the record.
 
 ## 0. The shape
 
@@ -30,14 +34,17 @@ The prototype (plans over many tiles) had 158 of 200 walkers a tick on a plan. *
   is the mover's own (`_lane_centre + _detour`).
 - **Laid at the end of a full step, when all of these hold:** nobody sees him (he is outside `CrowdView.drawn_box()`
   as `CrowdAgent.end_the_frame()` found it); he walks (`_door_state` is `WALKING`, no hut held, refused or ahead); no
-  sidestep, yield or about-face's stride runs (`_detour_left`, `_yield_left`, `_turn_back_hold`); he stands exactly on
+  sidestep or yield runs (`_detour_left`, `_yield_left`); he stands exactly on
   his line; he is not held at a body (`_held_by_a_body`); nothing is within the distance he acts on a blockage at
   (`_blocked_in > _acts_within`, since `step()` asks `divert()` whether he moves or not); the tile he stands in is the
-  one he scanned (`_scan_at`); the field is no scene's stretch (`CrowdField.has_stretch()`).
+  one he scanned (`_scan_at`); the field is no scene's stretch (`CrowdField.has_stretch()`). **The stride an about-face
+  owes (`_turn_back_hold`) keeps nobody off a plan**: only another about-face asks for it, and it runs down on a plan as
+  off it.
 - **It reaches, in step 1, to the nearest of:** the edge of his tile; the edge of the corridor's band or block he is in
   (`_crossed_from`, `_crossed_to`, where `WalkerStrategy._consider_turning()` draws whether he turns); the tick his
-  body could first touch a figure of his cell that stands (2.3). Counted in ticks and **rounded down by one**, so the
-  tick on which something happens is a full step.
+  body could first touch a figure of his cell (2.3). Counted in whole ticks that end **a hair short of the edge**
+  (`SeparationPass.A_HAIR`, more than the rounding of their sums), so the tick on which something happens is a full step.
+  One tick fewer, for safety, costs each tile a full step that decides nothing: 9.6 a tick on day 1.
 - **One who stands** (pace nought) has a plan of 90 ticks, the prototype's number, of no weight: then he steps whole.
   His 90 are cut by the ticks to touch as well. **Nought ticks is no plan**: somebody who already touches a standing
   figure is pushed by main on his next step.
@@ -61,7 +68,8 @@ The prototype (plans over many tiles) had 158 of 200 walkers a tick on a plan. *
 - **Everything read of a planned body is true on every tick, as today** (place, `speed()`, `velocity()`, `heading()`,
   its `MoveProposal`), for the queues, `GapInTheTraffic`, `PeopleOnTheRoad`, the baby's meter and the halo.
 - **The step on a plan is the full step's own proposal** (`LaneMover._propose_the_step()`, called, not rewritten),
-  the same sum in the same precision: a stored step added to the place rounds differently and drifts.
+  the same sum in the same precision: a stored step added to the place rounds differently and drifts. A quiet tick (2.2)
+  adds the two numbers of the step as whole floats (`LanePlan.go_quietly()`), which is that same sum.
 
 ## 2. What ends a plan
 
@@ -70,7 +78,16 @@ reads, so the order of endings on a tick cannot matter.
 **2.1 Counted when the plan is laid.** The edge of his tile (step 1) or the end of the ground known clear (step 2);
 the edge of the crossing's band; the ticks to touch a standing figure; for a car the last tile its look-ahead clears.
 
-**2.2 Asked beside the plan, every planned tick**
+**2.2 Asked beside the plan, on every planned tick that is not quiet**
+
+**A plan also says for how many of its ticks nobody has to be asked at all** (`LanePlan.be_quiet_for()`), by the curb's
+own word (`WaitAtTheCurb.is_quiet_for()`): as many as its count would only count one down on, or all of them where his
+lane leads over no road here. None for one who stands or has a place at a curb. **On a quiet tick the crowd moves him in
+one call** (`LaneMover.goes_on_quietly()`), which asks the changed figures' cell, the field's edge and the drawn box, and
+nothing else; the curb's count and the picture are told of the ticks gone the next time anything is asked, or the plan
+ends (`_catch_up()`). **Why**, against the first form of this plan, which asked the curb on every tick: asked so, a
+planned tick cost 11.6 µs and the whole step saved 0.4 ms. No count is longer for it. The curb's own row below is for
+the ticks between, and a car that comes to stand on his line ends the plan itself (`WalkOver.stand_before_a_car()`).
 
 | What | How | Then |
 |---|---|---|
@@ -89,21 +106,25 @@ tick 133; three walkers who rest at a curb there are recycled on 135. Asked on a
 **2.3 Figures** (the event figures, event cars and cordon officers the crowd gives way to).
 - **A figure that stands does nothing to him unless his body can touch it** (`WalkerStrategy.make_way_for()` returns at
   once for a velocity of nothing; `SeparationPass.touches_one_of()` tests his step's end against both radii). At laying
-  he reads his cell's list (`walker_keepers_near()`) once and the plan ends a tick before he could touch the nearest.
+  he reads his cell's list (`walker_keepers_near()`) once and the plan ends before he could touch the nearest
+  (`steps_before_a_touch()`), counted along his way.
+- **Every figure of the cell is counted as standing where it is, one under way too.** One that stops on the next tick has
+  not changed by the tick after, so nobody is told of it, and he would walk into it on a plan laid while it still walked.
 - **Only a figure under way, or one that changed, within the notice reach (`SeparationPass.NOTICE_REACH`, 130 px)
   needs asking.** When he is due, `give_way_on_the_step()` is asked on his proposed step, as in the full step; if it
   leaves the step alone and he makes no way (`_detour_left`, `_yield_left` still nought) he goes on, and the ticks to
   touch are counted anew.
 - **How he knows that he is due: he looks up the cell he stands in, each tick.** `SeparationPass.gather()` files the
-  keepers that changed since the last gathering (new, another pose, radius or `is_walked_round()`) in a second grid of
+  keepers that changed since the last gathering (new, another pose, radius or `is_walked_round()`; of a long vehicle each
+  of its bodies, so one that only turns has changed) in a second grid of
   its own cells, by the rule the first grid is filed by (`_file_in_the_grid()`: every cell the keeper's notice square
   touches). The lookup is empty for nearly everybody; a hit within 130 px is his due tick. Main's own cells and main's
   own 130 px: no speed is written a second time, there is no appointment and no flag.
 - **"Changed" is read from the pose, not from `Keeper.step`.** `Keeper.look()` sets the step of a figure that was
   placed (over `PLACEMENT_STEP`, 32 px) to nought, so a grid filled by the step misses the task guard set down beside
   somebody. It is noted in `look()`, before the pose is overwritten.
-- **Nobody is filed anywhere**: no register of planned walkers. **Measured when built:** how many walkers a tick have
-  a hit, on day 1 and day 9; if the lookup costs over 1 µs it is skipped on ticks on which no figure changed.
+- **Nobody is filed anywhere**: no register of planned walkers. **Measured:** 7.3 of
+  the walkers nobody sees have a hit on a tick of day 1.
 
 **2.4 Told, by a writer on the mover or by a pass that already measures the pair**
 
@@ -146,7 +167,8 @@ and tick.
   false). The queue's positional resolve runs every tick for every car.
 - **The curb's counts are main's**: `LOOKS_EVERY`, `KEEPS_ON_FOR`, `floori(far / A_TICK)`, `rests()` and its third
   tick. None is lengthened: `A_TICK` (5 px) is the hurrying walker's bound, and a count at his own pace is out too
-  late once he hurries (`step_aside()`'s hurry branch does not call `look_at_once()`). Only one of a car and a walker
+  late once he hurries (`step_aside()`'s hurry branch does not call `look_at_once()`). The quiet ticks (2.2) are such a
+  count gone by without a call for each of them, and whatever has him hurry ends the plan. Only one of a car and a walker
   waits for the other, as today (leafy-magpie): both read true places.
 - **Junctions.** `Crowd._give_way_at_junctions()` asks every tick; no plan counts on a light, so the blackout needs no
   ender. No `Tuning` number moves, so `docs/COSTS.md` must not move.
@@ -166,15 +188,17 @@ picture's progress until step 3; a turning car has no plan, so its arc is never 
 ## 5. The classes
 
 All in the simulation layer (`src/crowd/`) but `SeparationPass`, which is world. No break of the layer map.
-`WaitAtTheCurb` is unchanged. Fields are not API (methods only); a mode is a configuration of one code.
+`WaitAtTheCurb` decides as before; it also says for how many ticks it need not be asked, and is told of them
+(`is_quiet_for()`, `let_ticks_pass()`). Fields are not API (methods only); a mode is a configuration of one code.
 
 | Piece | What it is |
 |---|---|
-| `LanePlan` (new, `src/crowd/lane_plan.gd`, `RefCounted`) | the one holder of "for how long nothing has to be decided": pace and ticks left. A value: it knows no map and no mover, so its suite needs neither |
+| `LanePlan` (new, `src/crowd/lane_plan.gd`, `RefCounted`) | the one holder of "for how long nothing has to be decided": the step and the ticks left, and of those the quiet ones and how many went by untold. A value: it knows no map and no mover, so its suite needs neither |
 | `LaneStrategy.lay_a_plan(plan)` | the kind fills the plan or leaves it ended; the base lays none. Only the kind knows what it waits for |
 | `LaneStrategy`, the kind's half of a planned tick | the walker's curb asked alone and whether he rests; from step 3 the car's `_give_way()` with the asked wants skipped. One method, answering goes on, rests or ended |
 | `LaneMover.step()` | in named parts (the kind's start, propose, give way, keep out, commit, after, look ahead, the tail) that the planned tick and the full step share; a plan that ends in mid-tick hands over at the right part. No second copy of any part |
-| `LaneMover.end_the_plan()` | the one function that ends it |
+| `LaneMover.goes_on_quietly()` | a quiet tick, in one call from `Crowd._step_the_agents()`, which asks the field's inside and the drawn box once for everybody. Written out in one function, since most of the crowd takes it on every tick |
+| `LaneMover.end_the_plan()` | the one function that ends it, telling the curb and the picture of the quiet ticks first |
 | `SeparationPass` | answers the ticks until a body at a place can touch a standing keeper, and the changed keepers of a cell (2.3) |
 | `Crowd.use_plans(now)` | whether the crowd lays plans: a configuration of the shared code, like `use_clear_ground()`, for the comparing suite and the probe |
 | Step 4: `LaneQueues`, `CarsAtJunctions` | derived once and handed round (section 6) |
@@ -246,7 +270,8 @@ reaches the sight line. **Checks:** the comparing suite; the kept order is the s
 **The planned tick, in the full step's order.** (1) The curb's `advance()`; a rest tick ends the frame here.
 (2) `_propose_the_step()`; pace compared. (3) Figures, when due. (4) `_move.commit()`. (5) The field's edge.
 (6) `end_the_frame()`; seen ends the plan. **Left out, and why it may be:** `_keep_out_of_a_body()` (no step leaves the
-tile), `after_the_step()` (no band's edge is crossed, no picture kept), `_look_ahead()` (the same tile), `divert()`
+tile), `after_the_step()` (no band's edge is crossed; the picture is told of the step, since a walker nobody sees keeps
+the way of his last one), `_look_ahead()` (the same tile), `divert()`
 (nothing within `_acts_within`), the stretch's test (no stretch).
 
 **The comparing suite comes first.** `tests/test_crowd_plans_unchanged.gd`, in the form of
