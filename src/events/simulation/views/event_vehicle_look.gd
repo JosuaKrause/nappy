@@ -213,22 +213,43 @@ func _casts_a_long_shadow() -> bool:
 func _parked_kit() -> VehicleKit:
 	return _parked[event.picture_variant() % _parked.size()]
 
+## **The box a parked `kit`'s body picture fills where it stands** (`stance`), heading along `facing`, from its
+## event's own place: what its picture for that way holds, standing where `_draw_parked_vehicle()` stands it, off the
+## atlas's trimmed rect. The body alone: what `_draw_parked_vehicle()` draws beside it, the repair van's cones and the
+## person who works at a vehicle, is not in the box. What the day's placement asks, so nobody is stood where it is
+## drawn over him.
+static func parked_picture_box(stance: BodyStance, kit: VehicleKit, facing: Vector2) -> Rect2:
+	var body := stance.row().body()
+	var across := body.lies() == BodySpec.Lie.ACROSS
+	var way := _way_of(body, kit, EightDirection.nearest(facing))
+	var line := VehicleFootprint.of(StringName(kit.name())).southern_reach(Vector2.DOWN if across else facing)
+	var foot := Vector2(_middle_of_a_backed_in_one(stance.backs_in_over(), kit, way),
+			line + float(kit.canvas_margins()[VIEW_OF_A_WAY[way]]))
+	var table := AtlasTable.baked()
+	var picture := StringName(kit.body(way))
+	var corner := foot - Vector2(EventPictures.native_size(kit.body(way)).x * 0.5, EventPictures.native_size(kit.body(way)).y)
+	return Rect2(corner + Vector2(table.part_at(picture)), Vector2(table.region_rect(picture).size))
+
 ## The view each way a standing vehicle heads is seen in, as `VehicleKit.canvas_margins()` names them.
 const VIEW_OF_A_WAY := {"east": "side", "west": "side", "south": "front", "north": "back"}
 
 ## The way a standing vehicle's picture heads: the way it is parked, and for a wreck, which lies up and down the screen
 ## on every street, the one of its ends it has a picture of.
 func _parked_way() -> String:
-	if _body.lies() == BodySpec.Lie.ACROSS:
-		return "north" if "north" in _parked_kit().headings() else "south"
-	return GroundShadow.WAYS[_view_sector]
+	return _way_of(_body, _parked_kit(), _view_sector)
+
+## `_parked_way()` of a vehicle of `kit` on `body`, seen in `sector`.
+static func _way_of(body: BodySpec, kit: VehicleKit, sector: int) -> String:
+	if body.lies() == BodySpec.Lie.ACROSS:
+		return "north" if "north" in kit.headings() else "south"
+	return GroundShadow.WAYS[sector]
 
 ## How far along the screen from its node the middle of a vehicle lies that stands across `house`
 ## (`BodyStance.backs_in_over()`) with its nose at the curb; 0 for every other.
-func _middle_of_a_backed_in_one(house: Rect2, way: String) -> float:
+static func _middle_of_a_backed_in_one(house: Rect2, kit: VehicleKit, way: String) -> float:
 	if not house.has_area():
 		return 0.0
-	var half := VehicleFootprint.of(StringName(_parked_kit().name())).half_length(false)
+	var half := VehicleFootprint.of(StringName(kit.name())).half_length(false)
 	return house.position.x + half if way == "west" else house.end.x - half
 
 ## A parked vehicle at real size: its one picture for the way it heads, the nearest edge of its ground on the footprint's
@@ -241,7 +262,7 @@ func _draw_parked_vehicle(canvas: CanvasItem) -> void:
 	if row.has_area() and row.get_center().y <= 0.0:
 		_draw_the_row_on_the_road(canvas, row, way)
 	var house := _stance.backs_in_over()
-	var middle := _middle_of_a_backed_in_one(house, way)
+	var middle := _middle_of_a_backed_in_one(house, kit, way)
 	var foot := Vector2(middle, _ground_line() + float(kit.canvas_margins()[VIEW_OF_A_WAY[way]]))
 	if _shadow != null and _stands_on(canvas):
 		_shadow.cast_picture_more(kit.shadow(way), Vector2(middle, _ground_line()) - kit.ground_point_on_the_shadow())
