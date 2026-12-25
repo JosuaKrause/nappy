@@ -254,6 +254,10 @@ func _test_friction_on_a_sidewalk_can_be_walked_past(t: TestRunner) -> void:
 		# it calls in is the danger, not the fire), so the check above already passes it over.
 		if def.is_a_one_shot():
 			continue
+		# Nor is a row no day offers: the moving van is stood by the seals and by day 1's tutorial (`DawnTutorial`,
+		# whose own suite holds where), and the scheduler never places it.
+		if not _is_offered_on_some_day(def):
+			continue
 		solid_on_a_sidewalk += 1
 		var gap := _gap_past_the_body(def)
 		if gap >= her_clearance:
@@ -328,6 +332,13 @@ func _test_a_recipes_placement_keeps_the_main_road_open_when_told_to(t: TestRunn
 					% def.id())
 			break
 	t.check(found > 0, "some row that closes ground is offered the main road's carriageway (%d)" % found)
+
+## Whether any day of the run offers `def` to the scheduler (`EventDef.available_on()`).
+static func _is_offered_on_some_day(def: EventDef) -> bool:
+	for day in range(1, Tuning.RUN_LENGTH_DAYS + 1):
+		if def.available_on(day):
+			return true
+	return false
 
 ## The role the scheduler gives `def` on `day`, read off the placement it makes on the first tile
 ## of the ground it offers that takes one (`EventScheduler.recipe_placement()`, which the scene

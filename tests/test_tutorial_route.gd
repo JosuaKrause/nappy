@@ -591,7 +591,7 @@ func _test_the_junctions_are_a_copy_of_the_chain(t: TestRunner, route: TutorialR
 	junctions.clear()
 	t.check(route.junctions().size() == 3, "the junctions answered are a copy")
 
-## **The lessons stand on the streets the route's layout names**, day 1's: the stall's on the first,
+## **The lessons stand on the streets the route's layout names**, day 1's: the first van's on the first,
 ## the dog walker's on the second, the crossing with no cars at the start of the third and the yeller
 ## on the fourth, the last, which ends at the park's corner. The park street carries none and is no
 ## lesson street.
@@ -599,7 +599,7 @@ func _test_the_lessons_stand_on_the_streets_the_layout_names(t: TestRunner, map:
 	var route := _lesson_route(map)
 	var streets := route.lesson_streets()
 	var middle := func(street: StreetNetwork.Segment) -> Vector2i: return street.tile_rect().get_center()
-	t.check(route.is_on_lesson(TutorialLessons.Lesson.NOISE_PASSED_WIDE, middle.call(streets[0]))
+	t.check(route.is_on_lesson(TutorialLessons.Lesson.A_SHUT_SIDEWALK, middle.call(streets[0]))
 			and route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, middle.call(streets[1]))
 			and route.is_on_lesson(TutorialLessons.Lesson.CROSSING_WITH_NO_CARS, middle.call(streets[2]))
 			and route.is_on_lesson(TutorialLessons.Lesson.TIMING_THE_YELLER, middle.call(streets[3])),
@@ -614,7 +614,7 @@ func _test_the_lessons_stand_on_the_streets_the_layout_names(t: TestRunner, map:
 			"she is on lesson (3)'s street on its tiles alone")
 	var bare := _route(map)
 	var on_a_street := bare.lesson_streets()[0].tile_rect().get_center()
-	t.check(not bare.is_on_lesson(TutorialLessons.Lesson.NOISE_PASSED_WIDE, on_a_street)
+	t.check(not bare.is_on_lesson(TutorialLessons.Lesson.A_SHUT_SIDEWALK, on_a_street)
 			and not bare.is_on_lesson(TutorialLessons.Lesson.TIMING_THE_YELLER, on_a_street)
 			and bare.ground_past_the_crossing_with_no_cars().is_empty()
 			and bare.lesson_slots().is_empty(),
@@ -742,12 +742,12 @@ func _test_a_route_of_five_lesson_streets_takes_the_layout_by_index(t: TestRunne
 		map: CityMap) -> void:
 	var route := _lesson_route(map, true)
 	var streets := route.lesson_streets()
-	t.check(route.is_on_lesson(TutorialLessons.Lesson.NOISE_PASSED_WIDE, streets[0].tile_rect().get_center())
+	t.check(route.is_on_lesson(TutorialLessons.Lesson.A_SHUT_SIDEWALK, streets[0].tile_rect().get_center())
 			and route.is_on_lesson(TutorialLessons.Lesson.TIMING_THE_YELLER,
 			streets[3].tile_rect().get_center()) and streets.size() == 5
 			and not route.is_on_lesson(TutorialLessons.Lesson.TIMING_THE_YELLER,
 			streets[4].tile_rect().get_center()),
-			"the stall stands on the first lesson street of five and the yeller on the fourth, "
+			"the shut sidewalk stands on the first lesson street of five and the yeller on the fourth, "
 			+ "the fifth left without a lesson")
 
 
