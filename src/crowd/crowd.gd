@@ -199,7 +199,8 @@ var _let_in_gap := 0.0
 ## the one that waits before it until the cars are let in.
 var _coming_by: CarsComingBy = null
 var _brought_by := 0
-## How many: the one that waits there and one behind it.
+## How many at the most: the one that waits there and one behind it. The ordinary traffic comes after them, so the street is no fuller
+## than another.
 const MOST_BROUGHT := 2
 var _waits_to_be_let_in: CrowdAgent = null
 ## What says when new cars are held and let in (`CarFreeStart`), ticked with her position; null for
@@ -2016,8 +2017,7 @@ func let_cars_in() -> void:
 
 ## **One of the held cars waits before a crosswalk until the cars are let in** (`let_cars_in()`), the one over `street` at
 ## `junction`, an end of it: at the line of that junction, in the lane that comes down that street to it, out of her sight. Then it
-## drives on, and while parked cars are left one after another is put down behind it, each just out of her sight
-## (`CarsComingBy`), as the others re-enter.
+## drives on, and one more is put down behind it, just out of her sight (`CarsComingBy`), as the others re-enter anywhere.
 func wait_with_a_car_at(street: StreetNetwork.Segment, junction: Vector2i) -> void:
 	var surveyor := _make_an_agent(CrowdAgent.Kind.CAR)
 	surveyor.take_a_survey(CrowdAgent.Kind.CAR, _map, _field)
@@ -2028,7 +2028,7 @@ func wait_with_a_car_at(street: StreetNetwork.Segment, junction: Vector2i) -> vo
 ## held the one that waits there, and no other.
 ##
 ## **The people at the curb let that one go at once** (`LaneStrategy.has_stood_its_time_already()`): held for whoever steps out
-## next, it would stand there until she is over the road, out of her sight, on about half the cities.
+## next, it would stand there until she is over the road, out of her sight.
 func _bring_a_car() -> void:
 	if _coming_by == null or _parked.is_empty() or _coming_by.lane() == null or _brought_by >= (1 if _entry_hold.holds() else MOST_BROUGHT):
 		return

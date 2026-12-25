@@ -707,7 +707,7 @@ func _test_the_line_crosses_every_lesson_street_where_she_comes_onto_it(t: TestR
 			far_left = far_left and not ground.has(tile)
 	t.check(line_held and far_left, "the line's ground is the line's sidewalks, not the far ones")
 
-## **The cars come in on the half of the dog walker's street nearer the crossing with cars and on everything after it**, and
+## **The cars come in on the third of the dog walker's street nearer the crossing with cars and on everything after it**, and
 ## one waits from the box she comes onto that street by: never on the first van's street, whose crossing has no cars.
 func _test_the_ground_the_cars_come_in_on(t: TestRunner, map: CityMap) -> void:
 	var route := _lesson_route(map)
@@ -718,15 +718,15 @@ func _test_the_ground_the_cars_come_in_on(t: TestRunner, map: CityMap) -> void:
 	var before := streets[1]
 	var near := 0
 	var far := 0
-	var half := (before.tile_rect().size.x if before.horizontal else before.tile_rect().size.y) / 2
+	var third := (before.tile_rect().size.x if before.horizontal else before.tile_rect().size.y) / 3
 	var towards := _box(junctions[2])
 	for tile in map.rect_tiles(before.tile_rect()):
 		var off := maxi(maxi(towards.position.x - tile.x, tile.x - towards.end.x + 1),
 				maxi(towards.position.y - tile.y, tile.y - towards.end.y + 1))
-		near += int(off <= half and not _in_any(come_in, tile))
-		far += int(off > half and _in_any(come_in, tile))
+		near += int(off <= third and not _in_any(come_in, tile))
+		far += int(off > third and _in_any(come_in, tile))
 	t.check(near == 0 and far == 0,
-			"they come in on the half of the dog walker's street that is nearer the crossing (%d tiles of it out, %d others in)"
+			"they come in on the third of the dog walker's street that is nearer the crossing (%d tiles of it out, %d others in)"
 			% [near, far])
 	t.check(_in_any(come_in, _box(junctions[2]).position) and _in_any(come_in, streets[2].tile_rect().get_center())
 			and _in_any(come_in, streets[3].tile_rect().get_center()) and _in_any(come_in, _box(junctions[4]).position),
