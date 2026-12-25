@@ -592,7 +592,7 @@ func _ready() -> void:
 	if walks_a_day and config.asks_for_a_frame_record():
 		_frame_recorder = FrameRecorder.new()
 		add_child(_frame_recorder)
-		_frame_recorder.setup(_flow.in_the_title, _event_source(), _crowd_now(),
+		_frame_recorder.setup(_flow.in_the_title, _in_the_opening_shot, _event_source(), _crowd_now(),
 				_city.ground_mode_in_force(), _player, _day,
 				_run, _sitting, _frame_records_dir)
 		_readout.watch_frames(_frame_recorder)
@@ -1591,7 +1591,7 @@ func _the_opening_shot_route() -> TutorialRoute:
 ## view cuts to the tutorial park and comes back along `route` to her door, which opens for her to
 ## step out as she is handed to the day and shuts behind her. The crowd's box follows its camera, the streets it
 ## comes to get their people before they are in view (`Crowd.seat_walkers_for_the_shot()`), cars
-## are seated to be in view across the pan and kept coming (`Crowd.seat_cars_for_the_shot()`), and
+## are seated to be in view all along the pan (`Crowd.seat_cars_for_the_shot()`), and
 ## the picture the shot ends on, with the ground a car could drive to it from before the hand-over, is held for new cars
 ## from the first frame, in that order (the box measures what is out of sight from where it stands,
 ## so held before it moves the cars at her door would still be in sight), so none is near her door
@@ -1646,10 +1646,7 @@ func _play_the_opening_shot(route: TutorialRoute) -> void:
 		var picture := CameraView.shown_by(_player.camera(), get_viewport_rect().size)
 		var pan_cars := RandomNumberGenerator.new()
 		pan_cars.seed = hash("opening_shot_cars:%d" % _city.map().city_seed())
-		crowd.seat_cars_for_the_shot(OpeningShot.PAN_CARS, pan_cars,
-				func(at: Vector2, velocity: Vector2, lead: float, unseen: bool) -> bool:
-					return shot.suits_a_car(at, velocity, lead, picture, unseen),
-				shot.camera_point_in, OpeningShot.CAR_SEATING_SPAN)
+		crowd.seat_cars_for_the_shot(shot.way_past_the_cars(picture), pan_cars)
 		shot.car_patch_changed.connect(crowd.hold_new_cars_in)
 		shot.keep_cars_off(picture)
 
@@ -1692,6 +1689,10 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 		crowd.let_go_of_the_shot_walkers()
 	_engage_the_day()
 	_pause_if_the_window_was_left_while_waiting()
+
+## Whether day 1's opening shot is running.
+func _in_the_opening_shot() -> bool:
+	return is_instance_valid(_opening_shot) and _opening_shot.is_running()
 
 ## The window lost focus while the shot ran or her door held the start of the day: the pause it would
 ## have opened opens now that play has begun, as it does for a day whose window is left.
@@ -3158,7 +3159,7 @@ func _pause_on_focus_lost() -> void:
 	# Nor over the opening shot, which takes any key as its skip: the loss is remembered, and the
 	# pause opens when the shot ends and play begins (`_on_opening_shot_finished()`). **A choice
 	# beyond what was asked, open to the player's overturn.**
-	if _opening_shot and _opening_shot.is_running():
+	if _in_the_opening_shot():
 		_focus_lost_in_the_shot = true
 		return
 	# Nor over the beat her door holds the start of a day for: the pause opens when she steps out.

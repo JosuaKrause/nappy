@@ -24,7 +24,8 @@ the pictures it replaces.
 **Its pace.** Every drop falls as gravity has it at 25 px to a meter, 0.4 to 0.8 seconds in the air; the evidence's README says how that was measured in the pictures. In the model
 before it each drop flew for 1.2 or 2.4 seconds whatever its height.
 
-**Where it stands**, over ten cities on days 1, 3, 5, 9 and 13 (`tests/probes/curly_walrus_ways_in_by_the_burst_main.gd`), on one tree with the length alone changed:
+**Where it stands**, over ten cities on days 1, 3, 5, 9 and 13 (`tests/probes/curly_walrus_ways_in_by_the_burst_main.gd`), on one tree with the length alone changed (before #2793, since when a closed street
+has its barriers and no seal, so that every row loses a few mains):
 
 | Length across, up | Burst water mains | Before a house's door | Across an alley's mouth |
 |---|---|---|---|
@@ -37,12 +38,13 @@ before it each drop flew for 1.2 or 2.4 seconds whatever its height.
   and the other 63 to burnt-out cars (1888 bodies in place of 1638).
 - **Doors:** on day 1 94 in ten cities stand before one in place of 56, on day 3 67 in place of 34, and from day 5 on as many as before, since the burnt-out cars take those places.
   On the first days nothing else quiet shuts a street, and few streets have 240 px between two doors.
+- **With #2793 merged in**, where a closed street has its barriers and no seal, the same count gives 690 mains, 196 before a door (94 on day 1), 48 across an alley's mouth and none in a tree.
 - **None stands in a tree.** One would have, on day 1 of the eighth city, where every other picture stood before a door; such a street now takes that other picture
   (`SealPlanner.plan_day()`).
 
 - **A pedestrian street with a way into a park at each end has no seal before the burnt-out cars come (day 4)**: the main and the works fence are both too long to
   stand between the two, and the street stays open, as a street full of trees does. The shorter main fitted. It never happened in the ten cities; `tests/test_seals.gd` makes the case.
-- **`test_observers`' recorded day** has one line changed: on one street a crash, which the day would have drawn next, stands in a main's place (17 mains and 17 crashes in place of 18 and 16).
+- **`test_observers`' recorded day** has one line changed: on one street a crash stands in a main's place (16 mains and 17 crashes in place of 17 and 16).
 
 **Choices the words left open, each open to the player's overturn.**
 

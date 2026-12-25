@@ -667,6 +667,35 @@ func _take_the_map(map: CityMap) -> void:
 	_lookahead_px = lookahead(_lattice)
 	_tile_ground = Rect2()
 
+## **Makes this mover a surveyor of the ground its kind may be put down on** (`LanePlaces`): it takes the map, the box
+## and its kind's own questions, is asked about lanes from then on (`may_be_put_down_on()`), and joins no crowd.
+func take_a_survey(agent_kind: Kind, map: CityMap, crowd_field: CrowdField) -> void:
+	_take_kind(agent_kind)
+	_take_the_shape()
+	_take_the_map(map)
+	_field = crowd_field
+	_hand_the_strategy_its_parts()
+
+## Whether one of its kind may be put down on the tile `along_tile` along `lane`: everything a placement asks of the
+## ground, which stands still, and nothing of what moves on it. The same for every px of the tile. It leaves this mover
+## standing there, so it is asked of a surveyor (`take_a_survey()`).
+func may_be_put_down_on(lane: LaneRun, along_tile: int) -> bool:
+	_face(lane.is_vertical())
+	_corridor = lane.corridor()
+	_lane = lane.offset()
+	_direction = lane.direction()
+	_set_along(_crossing_now.axis().middle_of(along_tile))
+	_lane_centre = _lane_centre_here()
+	_set_cross(_lane_centre)
+	return _stands_on_a_street() and not _strategy.is_in_a_pocket() and _strategy.can_go_on_from_here()
+
+## The first and the last px along a street that runs up the screen, or across it, where the whole picture of one of its
+## kind is on the map.
+func room_for_its_picture(vertical: bool) -> Vector2:
+	if vertical != _vertical:
+		_face(vertical)
+	return _room_for_its_picture()
+
 ## Constructs a pinned actor through the same initial lane eligibility as a rolled morning.
 ## The cross coordinate must already be the lane center; authoring never snaps a placement.
 func setup_at(agent_kind: int, map: CityMap, crowd_field: CrowdField, seed_value: int,
@@ -784,7 +813,7 @@ func _roll_a_place(axis_roll: float) -> void:
 	var placed := false
 	for _street in 4:
 		_choose_lane(axis_roll)
-		var bounds := _field.placement_bounds(_vertical, _direction * _cruise)
+		var bounds := _field.along_bounds(_vertical)
 		# **A held segment can swallow most of a corridor's visible stretch** — a region wall or a
 		# hard seal is kept off `held` by the tile, not by a fraction of it, so a field
 		# centred close to one narrows the open ground a random draw can land on far more than a
@@ -1606,11 +1635,15 @@ func _entry_picture_clearance() -> float:
 ## morning roll lands anywhere in the field's box with no room question asked otherwise, and that
 ## box is already clamped flush to the true edge near one.
 func _within_the_map_with_room_for_its_picture() -> bool:
+	var room := _room_for_its_picture()
+	var at := _along()
+	return at >= room.x and at <= room.y
+
+func _room_for_its_picture() -> Vector2:
 	var extent := _map.world_size()
 	var limit: float = extent.y if _vertical else extent.x
 	var clearance := _entry_picture_clearance()
-	var at := _along()
-	return at >= clearance and at <= limit - clearance
+	return Vector2(clearance, limit - clearance)
 
 ## How far outside the box an agent may enter, in px.
 ##

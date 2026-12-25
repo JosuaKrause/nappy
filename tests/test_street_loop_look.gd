@@ -116,7 +116,8 @@ func _test_she_passes_over_the_hole_and_between_the_rows_and_their_far_side(t: T
 				t.check(ground.encloses(box), "and lies on the ground it shuts (%s on %s)" % [box, ground])
 			else:
 				t.check(ground.grow(3.0).intersects(box), "a row stands at the ground's end")
-		if event.stance().runs_up():
+		# Its ground is wider than it is long on a street that runs up.
+		if ground.size.x > ground.size.y:
 			t.check(nodes[2].global_position.y < middle and nodes[2].global_position.y > ground.position.y, "one row stands above the hole")
 			t.check(nodes[3].global_position.y > middle and nodes[3].global_position.y < ground.end.y, "and one below it")
 		under.remove_child(event)
