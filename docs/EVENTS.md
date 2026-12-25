@@ -1957,7 +1957,8 @@ Each item quotes the code on this branch.
    burned, which passes unasked. The other siting that draws nothing is the fire lit at dusk on a
    won day, after which nothing draws. Today's placement rules are the invalidation,
    one class each (`StreetRule`: the calm she has not used, a door's clear ground, the ground a seal or
-   the region wall's bodies take (`SharedGroundRule`), the ground a tutorial
+   the region wall's bodies take (`SharedGroundRule`), nobody standing where a parked vehicle is drawn over
+   him (`InViewRule`, "Nobody stands where a parked vehicle covers them" below), the ground a tutorial
    route keeps quiet once its lessons stand (`QuietGroundRule`), the foot of a crossing's lamp kept clear of
    every standing body but a crowd in ranks (`FixtureGroundRule`, which the resistance's director asks too of the
    van it stands for day 7's task, with no plan to judge), her line from a
@@ -2071,6 +2072,22 @@ EventScheduler.build_day(context):
    what stands (RouteLineRule, WayAcrossRule); the region wall, the seals, the masts and the ambient rows stand by
    their own planners' guarantees. Nothing is checked or repaired after.
 ```
+
+**Nobody stands where a parked vehicle covers them** (`InViewRule`). The camera looks down and up the
+screen, so a vehicle standing further down the screen than somebody is drawn over him, the more so on a
+street running up, where its picture reaches a long way. A place is refused where the vehicle's picture
+would cover somebody who stands or sits there, and a vehicle's place is refused where it would cover
+somebody already standing: the candidate gives way, never what stands, so a person looks past a seal's
+vans and a row's vehicle looks past a person. **Whoever has to be seen may not be covered at all**: the
+street musician, the man with the leaf blower, a poster crew, the food cart and its vendor, the guards at a
+roadblock, a robber or a dog waiting, a protest, a firefight. The vehicles are every parked van and truck,
+a burnt-out car and a crashed pair of cars. **Somebody who is only part of a place may be covered up to half**
+(a stall's seller, a restaurant's guests and waiter, the workers at a dig), since the place is what
+costs or warns and is judged by its own ground. Whoever walks is not judged. The boxes are the pictures'
+own sizes (`PlacementPictures`, handed to the model as `DrawnBoxes`): a vehicle's by its ground and
+height, a person's by the size he is taken to be, a filled sidewalk's people by what their pictures
+show. Not judged: the guard at a checkpoint's hut and the region wall's doors, and what is put down while
+she walks by the resistance or a fire's engine.
 
 **The day's density is the declared table** (`PlacementDensity`; "The density, and why it is a
 declared table", below): for each view, kind of ground and act, how many events a unit's bag holds

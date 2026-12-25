@@ -209,7 +209,7 @@ func setup(run: RunState, streets: DayStreets = null, poster_walls: PosterWalls 
 		return
 	world.work_out_mast_sites(map)
 	world.use_plan_builder(PlanBuilder.new(map, EventInstance.mover_for,
-			StreetInvalidation.room_around))
+			StreetInvalidation.room_around, PlacementPictures.new()))
 	var director := EventDirector.new(world.rows(), map, world.navigator())
 	_spawn_siting = SpawnSiting.new(map, world.navigator(), visible_view,
 			streets.siting_region if streets else Callable())

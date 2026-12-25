@@ -11,7 +11,8 @@ extends RefCounted
 ## that closes ground (`MainRoadOpenRule`), and so is the road of a street kept open for the fire's engine
 ## (`KeptRoadRule`); no standing body over the foot of one of the city's fixtures
 ## (`FixtureGroundRule`); nothing in a park against a bench or behind a tree (`ParkGroundRule`); no row put down on ground a seal or the region wall's bodies
-## take (`SharedGroundRule`); on a day's walk, one sidewalk of every street of her routes kept
+## take (`SharedGroundRule`); nobody standing where a parked vehicle is drawn over him, and no vehicle drawn over
+## somebody standing (`InViewRule`); on a day's walk, one sidewalk of every street of her routes kept
 ## open past the bodies drawn on it (`OneSidewalkOpenRule`), and of day 1's walk where the day leaves
 ## it open; the escape's on top, one notice at a
 ## time (`DaySpec.notices_one_at_a_time()`) and its walk kept open (`DaySpec.keeps_her_walk_open()`), its
@@ -52,11 +53,12 @@ var _refusals := {}
 ## `keeps_the_main_road_open` is the walk's own answer, `not
 ## DaySpec.seals_off_the_main_road()`: true for every ordinary day's walk, false for the escape's,
 ## which seals the main road itself. `fires` is the day's streets kept open for the fire's engine, null for a walk that
-## keeps none.
+## keeps none. `in_view` answers the boxes of the pictures on the screen, so nobody stands where a parked vehicle
+## covers him (`InViewRule`), null for a judge that asks only her lines.
 func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		doors: PackedVector2Array, one_notice: PlanBuilder, walk: WalkGround = null,
 		keeps_the_main_road_open: bool = true, boxes: PlanBoxes = null,
-		line_ground: RouteLineGround = null, fires: FireStreets = null) -> void:
+		line_ground: RouteLineGround = null, fires: FireStreets = null, in_view: DrawnBoxes = null) -> void:
 	_boxes = boxes if boxes else PlanBoxes.new()
 	_map = map
 	_corridor = corridor
@@ -69,6 +71,8 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	_rules.append(FixtureGroundRule.new(map))
 	_rules.append(ParkGroundRule.new(map))
 	_rules.append(SharedGroundRule.new())
+	if in_view:
+		_rules.append(InViewRule.new(map, in_view))
 	_ground = line_ground if line_ground else RouteLineGround.new(map, corridor)
 	_line_rule = RouteLineRule.new(_ground)
 	_way_rule = WayAcrossRule.new(_ground)
