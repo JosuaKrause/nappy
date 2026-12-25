@@ -66,8 +66,10 @@ entry's other half, stood in the game before this. The evidence is
 
 **The noise, the warning and which streets have a crash are as they were.** Over 30 cities and days 1 to 14, with no door asked about, every seal stood where it does on main (420 days, 5024 crashes) before the crashes below were moved for whoever looks on, and none of a crash's cars or people is on the foot of a lamp or a tree (`tests/probes/sunny_trout_crash_places.gd`). `docs/COSTS.md` does not move.
 
-**A day has the same events as on main, each in the same place**: over 30 cities and days 1 to 14 (420 days, 176,867 events of 47 kinds) not one
-is lost, added or moved (`tests/probes/sunny_trout_what_a_day_has.gd`). What moves is when four of them are drawn, and the recorded log of
+**A day has the same number of every event as on main, but for what shuts a whole street.** Ten cities, days 1 to 14, with the houses' doors as they stand
+(`tests/probes/sunny_trout_what_a_day_has.gd`; 59,976 events, 59,395 on main at 48c477325): 170 of main's 1562 burst water mains, each before a house's door or an
+alley's mouth, have given way (below), from day 4 on and nearly all to burnt-out cars (8660 for 7886, several to a street); the crashes are 1684 for 1706, the fallen trees 4 fewer and
+the works fences 3 more. Nothing else has another number. What moves too is when four of the day's events are drawn, and the recorded log of
 `test_observers`, which counts what stands as day 2 of city 4243 begins, says so in one line: 5 street musicians where it had 6, 7 men who shout
 where it had 8, 17 men with a leaf blower where it had 19 (16 and 18 when the four were looked up; the difference has stayed the same through the merges since). They are a street musician on the square at tile (166, 50), a man who shouts on the corner
 of the streets 11 and 7 at (192, 130), and two men with leaf blowers on the corners of the streets 10 and 8 and 10 and 9, at (175, 149) and (175, 167): 1170
@@ -88,7 +90,7 @@ On day 2 of city 4243, the day of the recorded log, his way leaves her street be
 
 **What takes a burst water main's place is moved along its street, as the main itself is** (`SealPlanner._is_moved_off_the_ways_in()`). A main that finds no place
 clear of the doors and the alleys' mouths gives way to another hard picture that leaves them open. Each of those was asked only where it was first sited; the crash
-now reaches a house's door by the one who looks on beside it, was refused, and in city 71717 on day 5 a main stayed on a tree's pit. Every such picture but the
+now reaches a house's door by the one who looks on beside it, was refused, and in city 71717 on day 5 a main stayed on a tree's pit. (Since #2840 a main leaves a pit in any case, for what shuts the street before a door if nothing else fits.) Every such picture but the
 fallen tree is tried along the street now. In 15 cities over 14 days, with a door in every house, 243 of 2979 mains, each before a door or a mouth, give
 way, nearly all to burnt-out cars, which make no noise; the crashes are 2503 where they were 2523.
 

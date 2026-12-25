@@ -44,12 +44,12 @@ her; in that door's fade he comes a little nearer.
 | a stick from straight left to 80 degrees below, running, stood 0 to 0.6 | every one | 39px at 0.6, 15.5 past his catch (37 in the fade) |
 | the same held all but straight down (85, 90 degrees) | none: she runs into the landing's floor | |
 | down the landing first and then turning, stood 0.6 | all seven lines | 36px on the slowest, 12.5 past |
-| the same, stood 0.7 | all seven | the slowest by half a px |
+| the same, stood 0.7 | all seven | the slowest by 0.2px |
 | the same, stood 0.8 | one of seven | |
 | the same, stood 0.9 or more, 1.2 included | none | |
 
 - **A walker** who already holds her way as the picture appears gets away with a stick from straight left to 60 degrees
-  below it, by 2.5 to 6.5px past his catch, as the door's fade is taking her; from 65 degrees she is caught. Setting off
+  below it, by 2.0 to 6.1px past his catch, as the door's fade is taking her; from 65 degrees she is caught. Setting off
   0.1s later she is caught but at 45 and 50 degrees, by half a px; 0.2s later on every stick. By the lines down the
   landing first, three of seven get away by about 4.5px and four are caught.
 - **Walking for 1.5 s and then running** gets through on every line; after 2 s two of seven are caught.
