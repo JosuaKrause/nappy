@@ -19,3 +19,28 @@ approved child (`docs/evidence/jolly-penguin-the-parks-people-move-2026-12-19/`)
 
 The length is the model's, 1.7 m from the beam to the seat, and so is the pace: a pendulum of that length takes 2.6 seconds
 there and back. It is slow at both ends and fastest in the middle, 25 degrees to either side.
+
+## The clips
+
+**Claim.** In the running game one child swings and the other pushes it, at the small playground and at the large one, by day
+and at dusk. **Limits.** Three cities on day 4, each 5.2 seconds, cut to the playground; no phone was measured.
+
+| Clip | What to watch |
+|---|---|
+| `small-playground.clip.webp` | the small playground: whether it reads as a child on a swing and one who pushes it |
+| `large-playground.clip.webp` | the large one, whose swings stood empty: the same two, and the children in the sand |
+| `large-playground-at-dusk.clip.webp` | its swings in another city at dusk |
+
+They are cut by `cut.py` from recordings of the game at 60 pictures a second, every third shown for 50 ms, so a second of the
+clip is a second of the game. Taken at 17c96237a5f860e7a96c61f08ff2cc969fdb3625 with
+`tools/record.sh -- --spawn playground --invincible --day 4 --after 17` and what the table adds, from second 11.5 on:
+
+| Clip | Added | Cut (`--crop`) |
+|---|---|---|
+| small | `--seed 15 --walk 1.1w0.5s0.1e` | `530,98,270,310` |
+| large | `--seed 30 --walk 0.5w1s0.4e` | `540,76,582,392` |
+| dusk | `--seed 23 --walk 1.3s0.6e --daylight 0.15` | `372,20,234,200` |
+
+## Make them again
+
+`tools/render-models.sh park-swings` renders and installs the game's pictures.
