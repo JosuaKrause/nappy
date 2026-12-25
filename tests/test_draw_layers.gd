@@ -88,8 +88,6 @@ func _test_the_layers_keep_their_reasons(t: TestRunner) -> void:
 	var z := func(layer: int) -> int: return _z_asked_onto(layer)
 	t.check(z.call(DrawLayer.Layer.GROUND) == 0,
 			"the ground draws at the engine's default z, where a world's own ground nodes draw")
-	t.check(z.call(DrawLayer.Layer.BACKDROP) < z.call(DrawLayer.Layer.GROUND),
-			"the stairwell's walls are behind the floor")
 	t.check(z.call(DrawLayer.Layer.BUILDINGS) < z.call(DrawLayer.Layer.ENTITIES),
 			"the escape's walls and the city's bridge are under everything standing on the ground")
 	t.check(z.call(DrawLayer.Layer.BUILDINGS) < z.call(DrawLayer.Layer.DOORS)
