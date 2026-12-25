@@ -311,7 +311,7 @@ static func guard() -> ModelledFigure:
 ## **He mutters over one walk and rants over two**, each beginning and ending in the same stance, so that either follows the other
 ## at the end of a walk (`Rant` says which). One hand is up while he rants, so going west he is mirrored in the same picture.
 static func shouter() -> ModelledFigure:
-	return ModelledFigure.new("shouter", BELOW, Vector2(SHX, SHY), {
+	return ModelledFigure.new("shouter", 7.0, Vector2(38.0, 7.0), {
 		Pose.WALKING: Gait.new(WALK_PICTURES, WALK_SHADOWS, SHUFFLE_CYCLE, true).going_on_as_he_turns(),
 		Pose.RANTING: Gait.new(RANT_WALKS * WALK_PICTURES, RANT_WALKS * WALK_SHADOWS, RANT_WALKS * SHUFFLE_CYCLE, true)
 				.going_on_as_he_turns(),
