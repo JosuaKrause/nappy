@@ -21,8 +21,8 @@ sea wall with its rail and lanterns, and the fence. The models, the pictures and
 - **A vehicle still wholly in the tunnel's full dark has no caret** (`Overhangs.hides()`): the caret comes once the end of it
   nearest the camera is less than 64 px inside, whichever way it drives and however long it is, the crowd's cars and the events'
   vehicles alike. Raised from the first, it slid down the bare mountainside with no car under it. Beside main it is
-  still the earlier warning: standing in the lane at the mouth she has 1.0 to 1.5 s from a caret to the strike of the four cars
-  measured, where main's portal hides the caret and leaves none to 0.13 s (the evidence folder's README has the table). For its first
+  still the earlier warning: standing in the lane at the mouth she has 1.0 to 2.0 s from a caret to the strike of the five cars
+  measured, where main's portal hides the caret and leaves none to 0.27 s (the evidence folder's README has the table). For its first
   moments the caret's upper half lies on the lowest rocks over the cornice; waiting until it is all on the stone would show it
   later than the car. That limit is the reviewer's pick, open to the player's overturn.
 - **What hangs over her goes dark with her as she is walked into the tunnel** (`Stroller.go_into_the_dark()`): the baby's "Zzz", her

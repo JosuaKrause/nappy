@@ -26,13 +26,15 @@ led by the probe at her walking speed; in the game she crosses the bridge at a r
 | `her-mark-and-a-caret-at-the-mouth`, `her-thought-at-the-mouth` | Her exclamation mark, her thought and the caret over a firefight at the wall beside the mouth, over the tunnel's front (`marks.gd`) |
 | `the-wall-stays-wet` | A splash on the sea wall, and the same stone a second later, dark in the splash's shape (four times as large; `marks.gd`) |
 
-Clips are 50 ms a picture, in the game's own pixels. Taken on refs/pull/2783/head, on main 5adba71637ac78fd5af885550c14fff47ad2493e.
+Clips are 50 ms a picture, in the game's own pixels. Taken on refs/pull/2783/head, on main 5adba71637ac78fd5af885550c14fff47ad2493e. `clip-into-the-tunnel` and
+`her-thought-goes-dark-too` are on main e8d361b7d, where she walks 1.35 times as fast.
 
 ## How long she has from the caret to the car
 
-`caret_lead.gd`, run without a window (`--headless --fixed-fps 30`) on this branch and on main f6bfb2d5a, seed 4242, day 3: she steps into the
-lane of the cars that come out, 14.5 px south of the map's edge, as near as she gets, or 40, and stands there. The same four cars struck her on both, on the
-same px and at the same speed; the time is from the first tick its caret is to be seen until its strike covers her.
+`caret_lead.gd`, run without a window (`--headless --fixed-fps 30`) on this branch and on main, seed 4242, day 3: she steps into the
+lane of the cars that come out, 14.5 px south of the map's edge, as near as she gets, or 40, and stands there. The same cars struck her on both, on the
+same px and at the same speed; the time is from the first tick a car's caret is to be seen until its strike covers her. The first four are of
+this branch and main at f6bfb2d5a, the last of both with her quicker walk (main e8d361b7d), which other cars reach her in.
 
 | She stands | Car's speed at the strike | Here | On main |
 |---|---|---|---|
@@ -40,8 +42,10 @@ same px and at the same speed; the time is from the first tick its caret is to b
 | 40 px south | 106 px/s | 1.00 s | 0.13 s |
 | 14.5 px south | 39 px/s | 1.47 s | none |
 | 14.5 px south | 64 px/s | 1.10 s | none |
+| 40 px south | 42 px/s | 2.03 s | 0.27 s |
 
-On main the portal covers the caret until the car's middle is out from under it. The fastest car (185 px/s) that did not brake for her would
+In the last run one more car was past the mouth when she stepped before it, and struck her at once on both. On main the portal
+covers the caret until the car's middle is out from under it. The fastest car (185 px/s) that did not brake for her would
 leave her 0.4 s here by its way alone, from the end of the full dark to her at 14.5. Her own exclamation mark and the horn are as on main.
 
 ## The player's words on both
@@ -115,8 +119,8 @@ cp $here/marks.gd tests/probes/marks.gd  # taken away again afterwards
 SHOTS=DIR/marks godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/tests.tscn -- probes/marks.gd
 ```
 
-`caret.gd` and `walk_in.gd` run as `marks.gd` does. `clip-into-the-tunnel` is pictures 3 to 18 of `walk_in.gd`, each cut to (320, 0)-(960, 720)
-and halved; `her-thought-goes-dark-too` is 4, 7, 10 and 13 of a run with `THOUGHT=1`, each cut to (510, 80)-(770, 500);
+`caret.gd` and `walk_in.gd` run as `marks.gd` does. `clip-into-the-tunnel` is pictures 1 to 16 of `walk_in.gd`, each cut to (320, 0)-(960, 720)
+and halved; `her-thought-goes-dark-too` is 3, 5, 7 and 9 of a run with `THOUGHT=1`, each cut to (510, 80)-(770, 500);
 `a-cars-caret-at-the-mouth` is three pictures of `caret.gd`, each cut to (440, 0)-(840, 560).
 
 `her-mark-and-a-caret-at-the-mouth` is one `mark-and-caret` frame with the flashing mark lit and `her-thought-at-the-mouth` is
