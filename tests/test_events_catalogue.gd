@@ -179,12 +179,12 @@ static func _chargers_of(rows: EventCatalogue) -> Dictionary:
 const _DRAWN_ON_A_BUILDING: Array[String] = ["burning_building", "burnt_shell"]
 
 const _SPREAD_LOOKS: Array[EventDef.Look] = [
-	EventDef.Look.ROADWORKS, EventDef.Look.STALL, EventDef.Look.ROADBLOCK,
+	EventDef.Look.ROADBLOCK,
 	EventDef.Look.CLOSING_ROADBLOCK,
-	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL, EventDef.Look.CAFE,
+	EventDef.Look.BARRICADE, EventDef.Look.BURNT_SHELL,
 	EventDef.Look.PROTEST, EventDef.Look.FIREFIGHT,
 	EventDef.Look.FALLEN_TREE, EventDef.Look.CAR_ACCIDENT, EventDef.Look.BURST_MAIN,
-	EventDef.Look.SCAFFOLDING, EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.WORKS_FENCE,
+	EventDef.Look.COLLAPSED_FRONTAGE, EventDef.Look.WORKS_FENCE,
 ]
 
 ## **Whether a row is a spread is its own data** (`BodySpec.as_a_spread()`), set on exactly the rows
@@ -194,25 +194,25 @@ const _SPREAD_LOOKS: Array[EventDef.Look] = [
 ## geometry, phase and finish checks only guard against a future unrelated writer.
 func _test_spread_classification_follows_every_look_and_copy(t: TestRunner) -> void:
 	var def := EventDraft.new("", Lattices.game()).build()
-	t.check(not def.lies_as_a_spread(), "a default invisible definition has no spread")
-	var roadworks := EventDraft.new("", Lattices.game())
-	roadworks.look(LookSpec.of(EventDef.Look.ROADWORKS))
-	def = roadworks.build()
-	t.check(not def.lies_as_a_spread(), "drawing a spread's picture does not make a row a spread by itself")
+	t.check(def.body().lies() != BodySpec.Lie.SPREAD, "a default invisible definition has no spread")
+	var barricade := EventDraft.new("", Lattices.game())
+	barricade.look(LookSpec.of(EventDef.Look.BARRICADE))
+	def = barricade.build()
+	t.check(def.body().lies() != BodySpec.Lie.SPREAD, "drawing a spread's picture does not make a row a spread by itself")
 
 	for source in CatalogueRows.every():
 		var expected := _SPREAD_LOOKS.has(source.picture()) \
 				and source.picture() != EventDef.Look.PROTEST and source.picture() != EventDef.Look.FIREFIGHT
-		t.check(source.lies_as_a_spread() == expected,
+		t.check((source.body().lies() == BodySpec.Lie.SPREAD) == expected,
 				"catalogue row '%s' says it is a spread exactly when its picture is one" % source.id())
 
-	var cafe := Shipped.rows().by_id("cafe_tables")
-	var reshaped := cafe.redraft()
-	reshaped.body(cafe.body().reshaped(GroundShape.band(22.0)))
-	reshaped.field(cafe.field().holding_to(15.0).reaching(90.0))
+	var stacked := Shipped.rows().by_id("barricade")
+	var reshaped := stacked.redraft()
+	reshaped.body(stacked.body().reshaped(GroundShape.band(22.0)))
+	reshaped.field(stacked.field().holding_to(15.0).reaching(90.0))
 	def = reshaped.build()
-	t.check(def.lies_as_a_spread(),
-			"changing body and field geometry leaves a café's spread answer true")
+	t.check(def.body().lies() == BodySpec.Lie.SPREAD,
+			"changing body and field geometry leaves a barricade's spread answer true")
 
 	_test_a_copy_of_a_row_lies_as_the_row_does(t)
 	_test_a_solid_body_with_no_shape_is_refused(t)
@@ -223,8 +223,8 @@ func _test_spread_classification_follows_every_look_and_copy(t: TestRunner) -> v
 ## holds a `GroundShape`, a `RefCounted`, which a resource's deep copy cannot store) cannot be
 ## made of it; the last check, the source scan, holds that no game code deep-copies a resource.
 func _test_a_copy_of_a_row_lies_as_the_row_does(t: TestRunner) -> void:
-	var construction := Shipped.rows().by_id("construction")
-	t.check(construction.lies_as_a_spread(), "construction is a spread, so the copies below have an answer to keep")
+	var barricade := Shipped.rows().by_id("barricade")
+	t.check(barricade.body().lies() == BodySpec.Lie.SPREAD, "the barricade is a spread, so the copies below have an answer to keep")
 
 	var drafts: Array[EventDef] = []
 	for source in CatalogueRows.every():
@@ -646,7 +646,7 @@ func _test_a_spread_body_fits_the_ground_it_stands_on(t: TestRunner) -> void:
 			t.check(half <= clearance,
 					"'%s' draws %.0fpx wide, which fits the %.0fpx that a %d-type tile clears"
 					% [def.id(), half * 2.0, clearance * 2.0, tile_type])
-	t.check(checked >= 5, "and the rule covers the catalogue's spread rows (%d checks)" % checked)
+	t.check(checked > 0, "and the rule covers the catalogue's spread rows (%d checks)" % checked)
 
 ## **A fence centred on its sidewalk is in the way on both its lanes**, stated as the arithmetic that decides it rather
 ## than as a distance: with `construction` centred on the band, no point on the pavement is far enough from it to clear
@@ -1026,7 +1026,8 @@ func _test_a_slow_row_down_her_sidewalk_is_not_heard_at_the_far_column(t: TestRu
 ## **What a row reaches and fills is held to the street that binds**, on the widths the player chose, worked out by hand:
 ## the far column is 150 px from the curb on a street across (96 of road, 72 of sidewalk less half its tile of 36)
 ## and 188 on one up, so a row on foot down her sidewalk is held from 150; two lanes of a sidewalk are 36 px apart on
-## the one and 40 on the other, so a reach of 36 takes the far lane; a body spread over a sidewalk fits the 72; and
+## the one and 40 on the other, so a reach of 36 takes the far lane; what fills a sidewalk is 72 wide on
+## the one and 80 on the other; and
 ## the leaf blower's loud core covers the 80.
 func _test_a_reach_is_held_to_the_street_of_the_players_that_binds(t: TestRunner) -> void:
 	var rows := EventCatalogue.new(EventCatalogue.shipped_charger_timing(), Lattices.the_players_streets())
@@ -1044,7 +1045,9 @@ func _test_a_reach_is_held_to_the_street_of_the_players_that_binds(t: TestRunner
 		t.check(_widened(walker, high).is_heard_at_the_far_column() == bool(pair[1]),
 				"a walker whose line reach is %.1f px %s held" % [reach, "is" if pair[1] else "is not"])
 		t.check(_widened(walker, high).reaches_the_far_lane(), "and takes the far lane of her sidewalk")
-	t.check(rows.by_id("construction").obstructs_within() == 36.0, "boards across a sidewalk are 36 px either side of its middle")
+	var site := rows.by_id("construction").body()
+	t.check(site.half_across_its_street(false) == 36.0 and site.half_across_its_street(true) == 40.0,
+			"a dug-up sidewalk is all its sidewalk's width, 72 px on a street across and 80 on one up")
 	t.check(rows.by_id("leaf_blower").field().core_reach() == 80.0, "the leaf blower's core is the wider sidewalk's width")
 
 ## **A row written for the widest street is written for the one widest in px, not the one of most tiles**: where one

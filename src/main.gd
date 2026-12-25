@@ -52,7 +52,8 @@ const RESIDENT_GROUPS: Array[StringName] = [
 	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"ground", &"decoration", &"crowd", &"park",
 	&"events", &"men", &"front_fire", &"shadows",
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
-	&"vehicle_backing_truck", &"vehicle_burnt_out_cars", &"vehicle_police_car",
+	&"vehicle_backing_truck", &"vehicle_burnt_out_cars", &"vehicle_police_car", SidewalkFilling.PAGE, SiteCrew.PAGE,
+	SidewalkPeople.PAGE,
 ]
 ## What an ordinary day's boot holds on top of `RESIDENT_GROUPS`: nothing. Declared rather than
 ## written as a literal at the call site, because an untyped `[]` passed into an
@@ -477,9 +478,9 @@ func _ready() -> void:
 	# rule the moment exists for is satisfied here instead, at the one point in the sequence where
 	# nobody is watching a frame, and no ordinary day pays for those pictures.
 	if first.section_kind() == DaySpec.Section.NONE:
-		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_STARTUP, NO_FURTHER_GROUPS)
+		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_STARTUP, NO_FURTHER_GROUPS, false)
 	else:
-		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_ESCAPE, ESCAPE_ONLY_GROUPS)
+		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_ESCAPE, ESCAPE_ONLY_GROUPS, true)
 	# A save whose day was under way when it was written loses that day, through the same code
 	# path an ordinary lost day takes — one nerve, the resistance given back, the same day again,
 	# and the last nerve doing exactly what it does there: a hard run ends, a normal one goes back
@@ -2040,7 +2041,7 @@ func _retire_the_boot_camera() -> void:
 		camera.force_update_scroll()
 
 ## Holds the pages that only the run's day draws (`ResistanceHappenings.pages_of()`) and lets go of those of
-## another day, inside the loading window that is open: the boot's, a resumed day's brief's, or the one at the
+## another day, and the garbage's (`TrashKit.is_out_on()`), inside the loading window that is open: the boot's, a resumed day's brief's, or the one at the
 ## end of the day before. The table of the officers' hands is read with their page and handed to the resistance,
 ## so the touch that sends for them reads nothing.
 func _hold_the_days_own_pages() -> void:
@@ -2051,6 +2052,10 @@ func _hold_the_days_own_pages() -> void:
 			atlas.hold_for_the_process(group)
 		else:
 			atlas.stop_holding(group)
+	if TrashKit.is_out_on(_run.header().day()):
+		atlas.hold_for_the_process(TrashKit.ATLAS_GROUP)
+	else:
+		atlas.stop_holding(TrashKit.ATLAS_GROUP)
 	if CarriedPoles.ATLAS_GROUP in today and _hand_places == null:
 		_hand_places = HandPlaces.new()
 	if _resistance:
@@ -2069,11 +2074,11 @@ func _hold_the_days_own_pages() -> void:
 ##
 ## **The parent is known by now on every path**, which is why it is taken here rather than in a
 ## first day brief: `RunState.start_run()` rolls it (`_ready()`, a few lines above the call) and
-## a resumed run reads it off the save in the same place, both before the city is built. The other
-## parent's page is dropped rather than left held, because the held restart (`_restart_run()`)
-## reloads the scene into the same process and rerolls the choice — without this, one process that
-## restarted once would be holding both.
-func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName]) -> void:
+## a resumed run reads it off the save in the same place, both before the city is built. They have
+## one page pushing the stroller and one `carrying` the baby, which the escape alone draws, and the boot holds the one it
+## draws. The three other pages a parent has are dropped rather than left held, because the held restart
+## (`_restart_run()`) and the escape reload the scene into the same process, and without this it would hold two.
+func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName], carrying: bool) -> void:
 	var elapsed := Time.get_ticks_msec()
 	var atlas := _sitting.atlas()
 	atlas.claim_the_loading_moments(moment)
@@ -2081,15 +2086,19 @@ func _hold_every_page_a_day_draws(moment: StringName, also: Array[StringName]) -
 		atlas.hold_for_the_process(group)
 	for group in also:
 		atlas.hold_for_the_process(group)
-	atlas.stop_holding(Stroller.parent_atlas(not _run.header().parent_is_father()))
-	atlas.hold_for_the_process(Stroller.parent_atlas(_run.header().parent_is_father()))
+	var parent := Stroller.parent_atlas(_run.header().parent_is_father(), carrying)
+	for page in Stroller.every_parent_atlas():
+		if page != parent:
+			atlas.stop_holding(page)
+	atlas.hold_for_the_process(parent)
 	_hold_the_days_own_pages()
 	atlas.close_loading_window()
 	# Beside "city generated in N ms" for the same reason that one is printed: a reader working
 	# out where a boot went belongs next to the other numbers.
 	# The resident pages, what this boot takes on top, the run's parent and the day's own.
 	var pages := RESIDENT_GROUPS.size() + also.size() + 1 \
-			+ ResistanceHappenings.pages_of(_run.header().day()).size()
+			+ ResistanceHappenings.pages_of(_run.header().day()).size() \
+			+ int(TrashKit.is_out_on(_run.header().day()))
 	print("[Main] %d atlas pages held from %s in %d ms"
 			% [pages, moment, Time.get_ticks_msec() - elapsed])
 

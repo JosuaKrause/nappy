@@ -81,6 +81,10 @@ static func parked_box_of(stance: BodyStance) -> Rect2:
 	for vehicle in stance.row().body().vehicles():
 		high = maxf(high, VehicleFootprint.of(vehicle).high_as_seen())
 	var ground := stance.footprint()
+	if stance.row().body().fills_as() != &"":
+		# Its picture reaches as far over its ground as its canvas does.
+		var above := stance.filling_picture().middle().y
+		high = maxf(0.0, above - (stance.center().y - ground.position.y))
 	return Rect2(ground.position - stance.center(), ground.size).grow_side(SIDE_TOP, high)
 
 ## **Everything a row can put on the screen**, standing on its feet at the origin, whichever way it
@@ -89,7 +93,7 @@ static func parked_box_of(stance: BodyStance) -> Rect2:
 ## stand (the picture of a car that drives is lowered over its body, `_picture_drop_of()`), its body
 ## shadow (a disc of its shape's radius at its feet) and the long one of a man drawn from a model
 ## (`ModelledFigure.shadow_box()`; a modelled vehicle's lies inside what its pictures take,
-## `tests/test_modelled_vehicle.gd`), what it trails (`LookSpec.trails_behind()`: the
+## `tests/test_modelled_vehicle.gd`), what is drawn all round its feet (`EventPictures.drawn_round_its_feet()`), what it trails (`LookSpec.trails_behind()`: the
 ## loose dog's lead, a strip east and west of its feet; a pack strung out behind its leader or the
 ## policeman behind the robber, any way round it, `EventPictures.trails_along_its_heading()`), the bob and the excitement halo's rim (`EntityHalo.HALO_MARGIN`). What a thing arriving from off screen is placed
 ## wholly outside the camera's view by (`SpawnSiting.just_out_of_sight()`), so nothing of it
@@ -109,6 +113,24 @@ static func footprint_of(row: EventDef) -> Rect2:
 	var its := _own_footprint_of(left)
 	return its if not box.has_area() else box.merge(its)
 
+## `footprint_of()` with room all round for what the step a thing takes on the tick it is made, before it is first
+## drawn (`EventManager`'s own step), brings nearer beyond the room the footprint has already: what a place it comes
+## to out of her sight is worked out with, so that a fast one is not in her view on its first frame. The step is a
+## tick's seconds, `Engine.time_scale` over the ticks a second, at its fastest, with the bob of that step.
+##
+## **No more than that**: somebody walking away from a pursuer is gained on by 51 px a second, so every pixel here
+## is a fiftieth of a second more between the badge and the day-3 dog, whose half second the player approved.
+static func arriving_footprint_of(row: EventDef) -> Rect2:
+	var box := footprint_of(row)
+	if not box.has_area():
+		return box
+	var step := maxf(row.speed(), row.chase_speed()) * Engine.time_scale / float(Engine.physics_ticks_per_second)
+	var bob := absf(sin(step * EventPictures.BOB_PER_PX)) * EventPictures.BOB_HEIGHT
+	return box.grow(maxf(step + bob - _ROOM_FOR_BOB_AND_RIM, 0.0))
+
+## The room `footprint_of()` keeps all round a picture, for its bob and the excitement halo's rim.
+const _ROOM_FOR_BOB_AND_RIM := EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN
+
 ## `footprint_of()` without what the row leaves behind: everything its own look can put on the
 ## screen.
 static func _own_footprint_of(row: EventDef) -> Rect2:
@@ -118,6 +140,10 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	for figure in figures:
 		var his := wherever_he_stands(row, figure.box())
 		box = his if not any else box.merge(his)
+		any = true
+	var round_its_feet := EventPictures.drawn_round_its_feet(row.picture())
+	if round_its_feet.has_area():
+		box = round_its_feet if not any else box.merge(round_its_feet)
 		any = true
 	for picture in _pictures_of(row):
 		var size := EventPictures.native_size(picture)
@@ -143,10 +169,9 @@ static func _own_footprint_of(row: EventDef) -> Rect2:
 	# it is first drawn (`EventManager`'s own step), which is shorter than the two together and is what the
 	# long shadow needs of it. The danger caret's rectangle gets the same room all round, since the step
 	# brings it nearer her as it does the rest.
-	var room := EventPictures.BOB_HEIGHT + EntityHalo.HALO_MARGIN
-	box = box.grow(room)
+	box = box.grow(_ROOM_FOR_BOB_AND_RIM)
 	if row.has_a_field() or row.ends_the_day():
-		box = box.merge(_with_the_drop(row, EventPictures.largest_mark_rect().grow(room)))
+		box = box.merge(_with_the_drop(row, EventPictures.largest_mark_rect().grow(_ROOM_FOR_BOB_AND_RIM)))
 	return box
 
 ## `box`, of somebody `row` draws from a model (`EventPictures.modelled()`), at every place he is drawn at from

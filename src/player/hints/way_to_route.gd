@@ -1,12 +1,12 @@
 class_name WayToRoute
 extends RefCounted
-## **Which way day 1's tutorial route lies from a tile off it, and how far**, the one question the
-## wrong-way bubble's arrow answers (`BackToRouteWatcher`), as `WayBack` is to the turn-back bubble:
-## testable with no watcher. A table of walking distances in tiles from every tile to the route's
-## ground (**the field**), one sweep of the city's own flood (`CityMap.walk_field_from()`) begun from
-## every tile of the route (`TutorialRoute.ground()`), with today's closed tiles and soft-sealed tiles
-## shut. Both are written at dawn and never during a walk, so the field cannot go stale. A
-## carriageway is ground like any other in it: she is standing on one.
+## **Which way day 1's tutorial route lies from a tile off it, and how far**, which the wrong-way
+## bubble's arrow answers (`BackToRouteWatcher`), as `WayBack` is to the turn-back bubble: testable with no
+## watcher. The arrow's table is one of walking distances in tiles from every tile to the route's ground
+## (**the field**), one sweep of the city's own flood (`CityMap.walk_field_from()`) begun from every tile
+## of the route (`TutorialRoute.ground()`), with today's closed tiles and soft-sealed tiles shut. Both are
+## written at dawn and never during a walk, so the field cannot go stale. A carriageway is ground like any
+## other in it: she is standing on one.
 ##
 ## **The field is swept once the day is planned** (`get_ready()`, which is asked while she still waits inside her
 ## home), not in `begin_walk()`, since the day's seals are written after the walk begins; or, on a start with no

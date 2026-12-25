@@ -212,7 +212,7 @@ func _reading_of(plan: EventPlan) -> _Reading:
 static func lane_reach_of(def: EventDef) -> float:
 	if def.obstructs_within() <= 0.0:
 		return def.line_reach()
-	return maxf(def.line_reach(), 0.0 if def.body().is_a_vehicle() else def.obstructs_within() + Tuning.PLAYER_BODY_RADIUS)
+	return maxf(def.line_reach(), 0.0 if def.body().stands_on_its_ground() else def.obstructs_within() + Tuning.PLAYER_BODY_RADIUS)
 
 ## The ground the bodies of `rows` keep her off, what
 ## `closes_a_walked_sidewalk_band` asks for, each where its body stands on its street

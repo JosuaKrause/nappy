@@ -400,13 +400,11 @@ func _test_a_kerbed_body_is_left_where_it_is_and_an_unpinned_one_is_centred(t: T
 ## **Where a parked vehicle stands across each sidewalk of each kind of street**, in px from its street's low edge,
 ## worked out by hand on streets of square tiles (sidewalks of 64, `Lattices.square_tiles()`) and the player's (80 on a street running up, 72 on one
 ## across): on a street up the middle of the sidewalk; on one across 6.5 free in front of it on the low sidewalk and 12.5
-## on the high one, whichever vehicle stands there, so its middle is half its own width as seen before that. The skip,
-## which is no vehicle, is 44px wide and has less than the 27 it may leave behind it there. A plan reads the same place with no map (`EventPlan.body_at()`).
+## on the high one, whichever vehicle stands there, so its middle is half its own width as seen before that. A plan reads the same place with no map (`EventPlan.body_at()`).
 func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
 	# The lattice, the row, then the low and the high sidewalk of a street up, and of one across: the middle, or for a
 	# vehicle the line its front side stands on.
 	var by_hand: Array[Array] = [
-		[Lattices.square_tiles(), "skip", 32.0, 160.0, 35.5, 157.5],
 		[Lattices.square_tiles(), "delivery_van", 32.0, 160.0, 57.5, 179.5],
 		[Lattices.square_tiles(), "ice_cream_van", 32.0, 160.0, 57.5, 179.5],
 		[Lattices.square_tiles(), "moving_van", 32.0, 160.0, 57.5, 179.5],
@@ -428,7 +426,7 @@ func _test_a_parked_vehicle_stands_across_its_sidewalk(t: TestRunner) -> void:
 				var first := segment.tile_rect().position
 				var plan := EventPlan.new(row, map.tile_to_world(
 						first + (Vector2i(3, offset) if horizontal else Vector2i(offset, 3))))
-				if horizontal and plan.row().body().is_a_vehicle():
+				if horizontal and plan.row().body().stands_on_its_ground():
 					want -= VehicleFootprint.of(plan.row().body().vehicles()[0]).half_width(false)
 				var stands := BodyStance.of_plan(map, plan).center()
 				var name := "%s on the %s sidewalk of a street running %s (%.0fpx of sidewalk)" % [id,
@@ -480,7 +478,7 @@ func _test_a_body_shuts_the_lanes_beside_it_she_cannot_pass(t: TestRunner) -> vo
 						.lanes_beside_it_she_cannot_pass()
 				var want: Array[Vector2i] = []
 				for lane: int in case[2 + (2 if horizontal else 0) + (1 if high else 0)]:
-					for along: int in range(1, 6) if row.body().is_a_vehicle() else [3]:
+					for along: int in range(1, 6) if row.body().stands_on_its_ground() else [3]:
 						want.append(Vector2i(first.x + along, first.y + lane) if horizontal else Vector2i(first.x + lane, first.y + along))
 				shut.sort()
 				want.sort()

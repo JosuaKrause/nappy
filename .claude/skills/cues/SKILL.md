@@ -281,7 +281,8 @@ the run lesson holds the line of text** (`HudLines`: one line of text at a time,
 two-channel rule's second channel is knowingly withheld: the run lesson is an instruction about danger. The line shows
 whether or not the control lessons are learned, since the bubble is already rationed by the run's
 `HintLedger`. It names no place she could not know (inbox #2152 in speckled-pelican): the
-wrong way on day 1 says only that this does not look right and that she will try a different way, since
+wrong way on day 1 says only that this is not the way she planned and that she will go back to it, or, on a
+shut street, that this does not look right and that she will try a different way, since
 she cannot know where the park is, and no line names a direction at all (the orchestrator's pick, below). Its box stands between the two corners the on-screen controls cover, under where she and the pram come to
 however far the camera leads her, so that it never lies over them, and every line fits it on one line.
 

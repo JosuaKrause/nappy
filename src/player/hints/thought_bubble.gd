@@ -35,11 +35,15 @@ extends Node2D
 ## nearest filter.
 
 const FRAME := &"ui/thought_bubble"
-## The atlas pages the bubble's pictures are regions of, each held for as long as it stands: the
-## frame's own page (the signs and the crosswalk glyphs are regions of it too), the events'
-## silhouettes and the men's (the chase's robber), the closure's barrier and sign, the chalk mark and the pram that stands on the
-## crosswalk's band (the `stroller` page, held for the whole run anyway).
-const GROUPS: Array[StringName] = [&"ui", &"events", &"men", &"street_kit", &"decoration", &"stroller"]
+## The atlas pages the bubble takes a count on for as long as it stands: the frame's own page (the signs and the
+## crosswalk glyphs are regions of it too), the events' silhouettes and the men's (the chase's robber), the
+## closure's barrier and sign, the chalk mark, the pram that stands on the crosswalk's band (the `stroller` page) and
+## what fills a sidewalk (the restaurant and the stall), the last two held for the whole run anyway. **The picture of a
+## vehicle rendered from a model is on a page of its own that is not listed here**: the game holds it for the whole run
+## or for its day (`main.RESIDENT_GROUPS`, `ResistanceHappenings.pages_of()`), and a library that holds neither has no
+## picture of it for the cloud.
+const GROUPS: Array[StringName] = [&"ui", &"events", &"men", &"street_kit", &"decoration", &"stroller",
+		SidewalkFilling.PAGE]
 ## From her origin to the frame's bottom-centre anchor, the trailing dot's foot.
 const FOOT_HEIGHT := 50.0
 ## The cloud's rectangle in world px from her origin: the frame (66x46) standing on its anchor, the

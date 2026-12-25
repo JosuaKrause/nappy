@@ -88,6 +88,14 @@ var _body_listener := Callable()
 func use_body_listener(listener: Callable) -> void:
 	_body_listener = listener
 
+## Who is told every plan placed or moved after dawn (`use_row_listener()`).
+var _row_listener := Callable()
+
+## **Tells `listener` every plan placed after dawn or moved**, `func(plan: EventPlan)`, whether or not it has a body on
+## the map's record: the city, whose garbage gives way to it (`CityDressing.make_way_for()`).
+func use_row_listener(listener: Callable) -> void:
+	_row_listener = listener
+
 ## Adds one plan new to the walk (placed after dawn) to the walk's, its body recorded where it
 ## stands, so it streams in like any planned row, and tells the listener the ground that body
 ## stands on.
@@ -106,6 +114,8 @@ func move_the_body(plan: EventPlan) -> void:
 ## Records `plan`'s body on the map, then tells the listener the tiles it covers, so what the
 ## listener rolls (a recycled car's new place) reads the body as already there.
 func _record_and_tell(plan: EventPlan) -> void:
+	if _row_listener.is_valid():
+		_row_listener.call(plan)
 	tell_the_ground_taken(_spawner.record_the_body(plan.get_instance_id(), plan.row(),
 			plan.placed_at(), plan.faces()))
 
@@ -249,7 +259,7 @@ func stream_in(plan: EventPlan) -> void:
 	# **An event that has already run picks up where it left off.** Without this a streamed-out
 	# event is rebuilt from `plan.placed_at()`, which is the tile the *day* chose at dawn — so a dog
 	# walker that has covered three hundred pixels teleports back to the top of its street every
-	# time the player leaves its radius and returns, and at 32px/s against her 92 that is most
+	# time the player leaves its radius and returns, and at 32px/s against her 124 that is most
 	# times. From outside it reads as an event that never goes anywhere.
 	#
 	# It restores rather than catching up on lost time, which is the whole design of streaming: the

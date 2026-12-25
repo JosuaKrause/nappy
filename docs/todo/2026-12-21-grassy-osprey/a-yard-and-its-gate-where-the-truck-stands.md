@@ -9,3 +9,10 @@
 **What stays:** the truck shuts the sidewalk and leaves the road free, and what it blocks today it blocks afterwards. She does not walk into the yard, so the ground inside is shut to her by something she sees. **city** and **events** govern the files.
 
 **What is judged:** by the player, in the game: whether it reads at a glance as a truck backing in.
+
+## What the player said of it
+
+- 2026-12-19: "obviously the truck that goes into the building is perpendicular to the street" (inbox #2395 in jolly-otter). Met.
+- 2026-12-21: "New: the truck that backs into a yard, larger -- looks good" (inbox #2553 in fluffy-koala). The truck: met. The gate was offered beside it and not answered; open.
+
+**Rules of theirs that hold for it**, in the README of the entry [curly-walrus](../2026-12-23-curly-walrus/README.md): every model.

@@ -1135,7 +1135,7 @@ func _test_luring_its_guard_off_is_the_way_past_a_roadblock(t: TestRunner) -> vo
 ## that shows the lure walk beside it is not walking past nothing, and the player's rule is that
 ## luring the guard off is the way past (inbox #771 in minty-lemur). The warning runs its clock
 ## while she walks on, so the charge starts with her about level with the band, and it closes the
-## gap at 38px/s more than her walk: on every street the rig walks her along the sidewalk to where
+## gap at 51px/s more than her walk: on every street the rig walks her along the sidewalk to where
 ## the ground ends, and a charge that has begun is followed on (`RoadblockRig.TAIL`) until it has
 ## caught her, **round the corner where her street ends sooner**, since he follows her round
 ## buildings (`ChaseWay`) and turning the next corner is no way past him (inbox #1534 in
@@ -1155,7 +1155,7 @@ static func _check_a_posted_walk_is_caught(t: TestRunner, where: String, posted:
 ## is round, keeping only the sliver of its step that runs along it, and loses her; his way round
 ## (`PursuitSpec.walks_round_buildings()`, `ChaseWay`) brings him round the corner after her. With the
 ## band 48, 80 and 112px short of the cross street. A straight walker on a planned street is caught
-## some 20 to 60px past the band (`tests/probes/escape_roadblock_cost.gd` prints it), but on this
+## some 290 to 410px past the band (`tests/probes/escape_roadblock_cost.gd` prints it), but on this
 ## hand-drawn street her lane runs along its far edge and his way to it runs round his own band's
 ## end, so he reaches her later, after she has turned the corner; the walk below checks both on
 ## each band (she turned it, and he caught her).
@@ -1540,14 +1540,12 @@ const _NO_MASTS: Array[MastSites.Site] = []
 ## The escape's own rows, the four the city section's bag draws (`DaySpec.walk_bag_rows()`).
 const ESCAPE_ROWS := ["military_convoy", "abduction", "roadblock", "finale_explosion"]
 
-## **An alley's mouth wall fits the mouth**, on a day and in the escape: the widest row whose body
-## is no wider than the alley (`SealPlanner.plan_day()` picks it). A day's soft rows always
-## fitted; the escape's own list is seals sized for a whole street, and the widest of them
+## **An alley's mouth wall fits the mouth**, on a day and in the escape: a day's stall is as wide as the alley, and the
+## escape takes the widest row whose body is no wider (`SealPlanner.plan_day()` picks it). The escape's own list is seals sized for a whole street, and the widest of them
 ## stood across a 64px alley and two tiles into the buildings either side, over their roofs.
 ## *(Inbox #785 in minty-lemur, 2026-10-18: "I saw wood on the roof for example")* Asked of every alley-mouth wall
 ## the escape's plans stand, by its body: nothing of it reaches a building tile.
 func _test_an_alley_mouth_wall_fits_the_mouth(t: TestRunner) -> void:
-	var mouth := float(Tuning.ALLEY_WIDTH_TILES * Tuning.TILE_SIZE)
 	# Every day's own seal plan, on a city each, asked for the walls it stands on an alley's mouth.
 	var day_walls := 0
 	var map_of_days := MapCache.of(SEEDS[0])
@@ -1565,8 +1563,13 @@ func _test_an_alley_mouth_wall_fits_the_mouth(t: TestRunner) -> void:
 						!= GameEnums.TileType.ALLEY:
 					continue
 				day_walls += 1
-				t.check(seal.row().obstructs_within() * 2.0 <= mouth,
-						"day %d's alley-mouth row %s fits the mouth" % [day, seal.row_id()])
+				var alley := map_of_days.alley_at(map_of_days.world_to_tile(seal.placed_at()))
+				var between := map_of_days.tile_rect_to_world(alley)
+				var body := seal.shut_ground().box()
+				t.check(absf(body.size.x - between.size.x) < 0.5 and absf(body.position.x - between.position.x) < 0.5
+						if alley.size.x < alley.size.y else
+						absf(body.size.y - between.size.y) < 0.5 and absf(body.position.y - between.position.y) < 0.5,
+						"day %d's alley-mouth row %s fills the mouth from house to house and no further" % [day, seal.row_id()])
 	t.check(day_walls > 0, "there were days' alley-mouth walls to ask about (%d)" % day_walls)
 	var walls := 0
 	for seed_value: int in SEEDS:

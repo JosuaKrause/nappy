@@ -24,7 +24,7 @@ extends RefCounted
 ## the one that walks her so; where the share of speeds is 1 that is the straight line between the two vectors above.
 ##
 ## **Why the blend lands exactly where the abrupt script does.** The stroller moves her velocity
-## toward `input * speed` by at most `Tuning.ACCELERATION` a tick (`Stroller.eased()`),
+## toward `input * speed` by at most `Tuning.quickness()` a tick (`Stroller.eased()`),
 ## so an abrupt turn is itself a straight line in velocity from what `a` moves her by to what `b` does, a few
 ## ticks long. The blend is the same straight line, slower; on that line only the *sum* of each
 ## tick's fraction of the way from `a` to `b` decides the displacement. The window is long enough
