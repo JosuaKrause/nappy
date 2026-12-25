@@ -102,7 +102,6 @@ func _test_every_street_kit_region_is_baked_on_its_group(t: TestRunner) -> void:
 			names.append(filling.shadow())
 	names.append_array(ClosureMarker.CAUSES.values())
 	names.append_array(ClosureMarker.CAUSES_VERTICAL.values())
-	names.append_array(ClosureMarker.TOWERS.values())
 	for way: String in ["south", "east", "west"]:
 		for state: String in ["dark", "red", "amber", "green"]:
 			names.append(StringName(TrafficLight.PICTURES % [way, state]))

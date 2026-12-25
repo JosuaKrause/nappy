@@ -41,7 +41,7 @@ func _count(map: CityMap, closure: RoadClosure, which: String, sums: Dictionary[
 	var middle := closure.cause_centre(map)
 	var ground := Rect2(GROUND.position + middle, GROUND.size)
 	var opens := closure.tiles(map).any(func(tile: Vector2i) -> bool:
-		return RoadDugUp._opens_on_something(tile, Vector2i.DOWN, closure, map))
+		return closure.opens_beside(tile, map))
 	var tree := map.fixtures().has_a_pit_under(ground)
 	var piece := StandingPiece.new(ground.get_center(), GroundShape.rect(ground.size * 0.5), Vector2.RIGHT, map.grid())
 	var foot := map.fixtures().has_a_foot_under([piece] as Array[StandingPiece])

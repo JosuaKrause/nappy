@@ -982,13 +982,7 @@ area. One walker inside a gatehouse at a time, and the line behind it never grow
 busy turns back at the last junction instead of joining it, so a busy door never grows a queue down
 the sidewalk.
 
-**The crane is the one closure that reads further.** Its tower stands over the roofs of the block
-north of its street (`RoadClosure.takes_a_crane()` keeps that block solid lots), so from the near
-sidewalk of the next street north, and from the junction boxes at that street's ends, the top of a
-red tower and its jib show over the buildings: she can read *that street is shut* a block before
-its mouth and choose her turn while the choice is still cheap.
-
-What the rest do *not* give is planning-time legibility — knowing a street is shut before you
+What closures do *not* give is planning-time legibility — knowing a street is shut before you
 are standing next to it. That would be a route map, which is backlogged; see `docs/TODO.md`.
 
 ### Guiding her to the calm — what the game actually does
@@ -1920,7 +1914,7 @@ Both ends of the journey are exempt from being charged for their own doorway:
 | `CRASH` | day 1 | Two cars that met. |
 | `CORDON` | day 4 | Barriers and an order. Act II closes streets on purpose. |
 | `RUBBLE` | day 12 | A facade in the road. |
-| `CRANE` | day 1 | A tower crane on its base in the road, its red tower standing over the roofs behind the street — only on an east-west street with building lots behind it. |
+| `CRANE` | day 1 | A red truck crane on its four feet in the road, lifting a water tank up the front of the house above, what it brought and took down on the sidewalks — only on an east-west street with room for all of it. |
 
 The escalation is the point: act I closes a street by accident, act II by order, act IV by
 bringing the building down. Mechanically they are identical — a street you cannot walk down
@@ -1968,15 +1962,24 @@ day closes between one and three of them. The closure then takes one of that str
 would read as two different trees, which is why the choice is the planner's rather than the first
 pit it finds.
 
-**`CRANE` only happens where its tower stands over roofs, and it is the one closure seen from the
-next street.** *(minty-hedgehog 13: "red construction crane blocking the whole street".)* It is a
+**`CRANE` only happens where there is room for all of it, and that is asked before it is offered a street.** *(minty-hedgehog 13:
+"red construction crane blocking the whole street".)* It is a
 kind of closure rather than a catalogue row, the design's pick and open to the player's overturn: a
 closure goes through `ClosurePlanner`'s checks by construction, keeps the barriers at both mouths,
-and moves no event density. A street takes one (`RoadClosure.takes_a_crane()`) when it runs east to
-west and every tile of the block to its north that the tower stands over — the block's whole depth,
-across a strip `RoadClosure.CRANE_REACH_TILES` (7) tiles wide centred on the street's middle — is a
-building's lot, so the tower rises up the screen over roofs and never over ground anybody can stand
-on; on a north-south street it would rise over the street's own length and the junction box. Like
+and moves no event density. The crane fills its street from house to house and nearly from barrier to barrier, so a street takes
+one (`RoadClosure.takes_a_crane()`) when:
+
+- it runs east to west; on a north-south street the arm would rise over the street's own length and the junction box;
+- it is no pedestrian street *(the orchestrating session's pick, open to the player's overturn: a truck crane does not drive onto a
+  precinct's paving)*;
+- no alley, archway or open ground opens on it between its barriers, so nobody can come to stand in the crane, and all of its ground
+  is closed ground;
+- no street tree and no foot of a fixture is on the crane's ground (`CityFixtures.stand_on()`);
+- every tile of the block to its north that the arm stands over (the block's whole depth, across a strip
+  `RoadClosure.CRANE_REACH_TILES` (7) tiles wide centred on the street's middle) is a building's lot, so the arm and the tank rise
+  up the screen over a house and never over ground anybody can stand on.
+
+Like
 the fallen tree it is offered by its street and is no marble of the act's bag
 (`RoadClosure.offered_by_street()`). **It changes what closed a street, never which streets
 close**: once the planner has accepted a street and named its kind as it always does
@@ -1987,10 +1990,8 @@ seeded by the city, the day and the street. **A crane never stands in for a cord
 those are the escalation below, act II closing streets by order and act IV by bringing the building
 down, so in the later acts a crane is a building site the city has not cleared, met where the
 day's hand named roadworks or an accident. The marble the street drew stays drawn. So every closure keeps its street, and every closure
-no crane takes keeps its kind. A crane is one day's, like every closure, and has no last day. The tower
-is a piece of its own (`ClosureMarker.Piece.TOWER`), sorted at its base's feet among everything
-standing on the ground. Those feet are in the street, south of the lot behind it, so it shows over
-that block's roofs with no layer of its own.
+no crane takes keeps its kind. A crane is one day's, like every closure, and has no last day. It is seen from its own
+street, over the barriers, and not from the next one: its arm ends lower than the roofs behind it reach.
 
 **`fallen_tree_seal` is the same rule in the other pass.** `SealPlanner` offers that picture only
 on a tree-lined street too, stands its whole-street scene on a pit rather than beside one, and

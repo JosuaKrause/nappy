@@ -1,7 +1,7 @@
 class_name ClosureMarker
 extends ScenerySprite
-## One piece of a road closure: the thing lying in the middle of the street, what stands up from it, or a panel of a
-## shut park's fence (`ParkFenceMarker`). The barriers of a closed street and its roadworks are rendered from a model
+## One piece of a road closure: the thing lying in the middle of the street, or a panel of a shut park's fence
+## (`ParkFenceMarker`). The barriers of a closed street, its roadworks and its crane are rendered from a model
 ## (`StreetFillingSprite`).
 ##
 ## A fence is drawn as many small feet-anchored nodes rather than as one wide one, because
@@ -15,7 +15,6 @@ enum Piece {
 	SIGN,    ## The panel in the middle, with the sign on it.
 	CAUSE,   ## What closed the street, lying in the middle of it.
 	POST,    ## The post a run of barrier ends on, or turns a corner on (`RoadClosure.posts()`): only `ParkFenceMarker` draws it, since a street's line has no posts.
-	TOWER,   ## What stands up from the cause, over the roofs behind it (`TOWERS`).
 }
 
 ## Every picture below is a region name on the `street_kit` atlas group — `_enter_tree()`/
@@ -37,24 +36,11 @@ const CAUSES := {
 ## street. Each is a picture of its own in the game's projection rather than a `CAUSES` picture
 ## turned, since turning one would lay its upright parts — a root plate, a car, a heap — on their
 ## sides. Every one lies along the bottom of its canvas over the same length of road its `CAUSES`
-## picture spans, which is what `cause_feet()` centres on the street. `CRANE` is here alone: a
-## crane closes only an east-west street (`RoadClosure.takes_a_crane()`), and its base lies along
-## `_CRANE_LIES_ALONG` of its road.
+## picture spans, which is what `cause_feet()` centres on the street.
 const CAUSES_VERTICAL := {
 	RoadClosure.Kind.FALLEN_TREE: &"closures/fallen_tree_vertical",
 	RoadClosure.Kind.CRASH: &"closures/crashed_car_vertical",
 	RoadClosure.Kind.RUBBLE: &"closures/rubble_vertical",
-	RoadClosure.Kind.CRANE: &"closures/crane_vertical",
-}
-
-## What stands up from a cause lying down the screen, for a kind that has more than lies in the road:
-## the crane's tower, standing on the top edge of its base's picture, where the base's mast section
-## ends. It rises over the roofs of the block behind the street, whose feet are north of its own,
-## which is what lets the closed street be read from the next street north. It is a piece of its own
-## rather than part of the base's picture so that the base keeps every convention a cause has, its
-## shadow sized from the base and never from the wide tower.
-const TOWERS := {
-	RoadClosure.Kind.CRANE: &"closures/crane_tower",
 }
 
 ## Which piece of the closure this is, told by the city through `stand_as()`.
@@ -130,9 +116,6 @@ func _draw() -> void:
 	match _piece:
 		Piece.CAUSE:
 			_draw_cause()
-		Piece.TOWER:
-			_drawer.draw(self, _atlas.region(tower_picture(_kind, _across)), tower_rect(_kind),
-					Rect2())
 		_:
 			_draw_panel()
 
@@ -182,35 +165,9 @@ static func cause_feet(cause_kind: int, lies_across: bool) -> Vector2:
 		return Vector2.ZERO
 	return Vector2(0.0, _lie(cause_kind) * 0.5)
 
-## The length of road the base of a crane lies along, in px, which has no picture lying across the screen to say it.
-const _CRANE_LIES_ALONG := 64.0
-
-## The length of road a cause lying down the screen lies along: the width of its picture lying across
-## the screen, or, for a kind with no such picture, the crane's own.
+## The length of road a cause lying down the screen lies along: the width of its picture lying across the screen.
 static func _lie(cause_kind: int) -> float:
-	if not CAUSES.has(cause_kind):
-		return _CRANE_LIES_ALONG
 	return float(AtlasTable.baked().native_size(CAUSES[cause_kind]).x)
-
-## The picture that stands up from a cause (`TOWERS`), lying down the screen only, and `&""` for a
-## kind with none and on a north-south street.
-static func tower_picture(cause_kind: int, lies_across: bool) -> StringName:
-	if lies_across:
-		return &""
-	return TOWERS.get(cause_kind, &"")
-
-## Where a kind's tower is drawn, relative to the street's middle: the middle of its bottom edge on
-## the top edge of its base's picture, which stands on `cause_feet()`. An empty rect for a kind with
-## no tower. The tower's own rectangle, which the planner's suite holds against the ground under it
-## (nothing walkable but the closed street) and the block behind it (its top inside).
-static func tower_rect(cause_kind: int) -> Rect2:
-	var picture := tower_picture(cause_kind, false)
-	if picture == &"":
-		return Rect2()
-	var size := Vector2(AtlasTable.baked().native_size(picture))
-	var base := float(AtlasTable.baked().native_size(CAUSES_VERTICAL[cause_kind]).y)
-	var foot := cause_feet(cause_kind, false) - Vector2(0.0, base)
-	return Rect2(foot - Vector2(size.x * 0.5, size.y), size)
 
 ## One panel of a fence that runs left to right, stretched to exactly the width it is covering. A gap between panels would be a
 ## lie about where the player can walk, which is the same rule the event barriers follow. One that runs away from the camera is
