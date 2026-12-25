@@ -7,7 +7,7 @@ extends Node
 ## `STEPS_WAY` (a json of [tick, x, y]), `STEPS_SEED`, `STEPS_DAY`, `STEPS_OUT` (the folder and the
 ## beginning of the files' names), `STEPS_UNTIL` (the last tick), `STEPS_MODE`:
 ## `whole` times the live tick in one block, `time` one part of the step a tick, in turns, with the cost
-## of the timer itself beside it, `census` counts and times nothing, `live` leaves everything alone (for
+## of the timer itself beside it, `blocks` the tick's own parts round the steps, `census` counts and times nothing, `live` leaves everything alone (for
 ## the script profiler).
 ##
 ## `_begin_a_walker()`, `_begin_a_car()`, `_step()` and `_end()` are `LaneMover.step()`, the strategies'
@@ -133,6 +133,8 @@ func _write() -> void:
 	set_physics_process(false)
 	if _mode == "time":
 		_store("parts", "tick,part,us_wu,us_ws,us_cu,us_cs,n_wu,n_ws,n_cu,n_cs", _rows)
+	if _mode == "blocks":
+		_store("blocks", "tick,cars,whole,gather,refresh,queues,index,her,people,junctions,gates_doors,focus,meet,steps", _rows)
 	if _mode != "live":
 		_store("whole", "tick,agents,cars,us,part", _wholes)
 		_store("halo", "tick,us,candidates", _halo_rows)
@@ -166,6 +168,9 @@ func _crowd_tick(delta: float) -> void:
 	_spent.fill(0.0)
 	_calls.fill(0)
 	var c := _crowd
+	if _mode == "blocks":
+		_tick_in_blocks(c, delta)
+		return
 	var from := Time.get_ticks_usec()
 	c._advance_the_world(delta)
 	c._follow_the_focus()
@@ -187,6 +192,50 @@ func _crowd_tick(delta: float) -> void:
 	_wholes.append("%d,%d,%d,%d,%d" % [_tick, c.agent_count(), c._cars.size(), Time.get_ticks_usec() - from, _part])
 	if _mode == "time":
 		_rows.append("%d,%s,%f,%f,%f,%f,%d,%d,%d,%d" % [_tick, PARTS[_part], _spent[0], _spent[1], _spent[2], _spent[3], _calls[0], _calls[1], _calls[2], _calls[3]])
+
+
+## `Crowd._tick_the_crowd()` written out, a time after each part.
+func _tick_in_blocks(c: Crowd, delta: float) -> void:
+	var at := PackedInt64Array([Time.get_ticks_usec()])
+	c._map.course_keepers().gather()
+	at.append(Time.get_ticks_usec())
+	if c._signals:
+		c._signals.advance(delta)
+	if c._curbs:
+		c._curbs.refresh()
+	if c._gap:
+		c._gap.refresh()
+	c._pockets.refresh(c._map)
+	if c._ground != null:
+		c._ground.refresh(c._map)
+	c._tick_the_car_free_start(delta)
+	at.append(Time.get_ticks_usec())
+	var lanes := c._resolve_the_queues()
+	at.append(Time.get_ticks_usec())
+	c._keep_room_for_the_turning(lanes)
+	c._index_the_queues(lanes)
+	c._book_the_turns()
+	at.append(Time.get_ticks_usec())
+	c._tell_the_cars_of_her(delta)
+	at.append(Time.get_ticks_usec())
+	c._tell_the_cars_of_the_people()
+	at.append(Time.get_ticks_usec())
+	c._give_way_at_junctions()
+	at.append(Time.get_ticks_usec())
+	c._stop_for_gates(delta)
+	c._hold_walkers_at_doors(delta)
+	at.append(Time.get_ticks_usec())
+	c._follow_the_focus()
+	at.append(Time.get_ticks_usec())
+	c._meet_the_player()
+	at.append(Time.get_ticks_usec())
+	c._step_the_agents(delta)
+	at.append(Time.get_ticks_usec())
+	var took := PackedStringArray()
+	for i in range(1, at.size()):
+		took.append(str(at[i] - at[i - 1]))
+	_rows.append("%d,%d,%d,%s" % [_tick, c._cars.size(), at[at.size() - 1] - at[0], ",".join(took)])
+	_wholes.append("%d,%d,%d,%d,0" % [_tick, c.agent_count(), c._cars.size(), at[at.size() - 1] - at[0]])
 
 
 # ---------------------------------------------------------------- the step, written out ---
@@ -461,8 +510,10 @@ func _look_before(a: CrowdAgent) -> void:
 		_before["stops"] = stops
 		return
 	var curb := (a._strategy as WalkerStrategy)._at_the_curb
+	_before["counts"] = true
 	if curb == null:
 		return
+	_before["counts"] = curb._asks_in > 0
 	if curb._asks_in > 0:
 		_tell("curb: counts down")
 	elif curb._settled and curb._stands and curb._aside_left <= 0.0:
@@ -516,6 +567,8 @@ func _look_after(a: CrowdAgent) -> void:
 			_differs(was, now, "S curb: pace", curb.goes())
 			if curb._is_at_it:
 				_tell("curb: is at it")
+			if not bool(_before["counts"]) and curb._asks_in == 0:
+				_tell("curb asks again next tick: " + ("no road there" if not curb._is_a_road else "is out on the road" if curb._set_out else "stands" if curb._stands else "comes to it"))
 			if curb.holds():
 				_tell("curb: is held")
 			if curb.rests():
