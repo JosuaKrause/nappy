@@ -65,6 +65,9 @@ src/
 	summary_model.gd      what a summary screen says, pure; the run's standing and the tally, once
   player/
 	stroller.gd           movement, input, speed state
+	parent_figure.gd      the run's parent as drawn from their model, in one way of going about: the step the ground
+	                      covered comes to, its picture, and where it is drawn
+	carrying_figure.gd    that parent with the baby in their arms (the escape): its pictures and its run
 	pushing_figure.gd     the run's parent pushing the stroller as drawn: which picture of each the ground
 	                      covered comes to, where the stroller stands before the parent, and how far off
 	                      their ground the two are drawn so that a foot stays where it is put down
@@ -1084,7 +1087,6 @@ art/                      the authoring pictures, behind a .gdignore: the engine
                           from here. Only tools/bake_atlases.gd reads them, with FileAccess
   tiles/                  ground tiles, 32x32 SVG
   buildings/              roof tiles, 32x32 SVG, and the power station
-  rig/                    each parent carrying the baby, per direction
   props/                  trees, the bollard, the door
   events/                 one body per EventDef.Look
   checkpoints/            the region door: hut, boom gate
@@ -1104,6 +1106,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/robber/     the robber in every pose, rendered from a Blender model
   illustrated/guard/      the guard in every pose, rendered from a Blender model
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
+  illustrated/{mother,father}-carrying/  each parent with the baby in their arms, as the escape has them, rendered from the same models
   illustrated/event-vehicles/  the police car, rendered from a Blender model in all eight directions
   illustrated/long-shadows/  the shadows the crowd's people and cars, a park's people, the policeman, the robber, the guard and the police car cast, rendered from the same models
   illustrated/burning-building/  the smoke along a burning building's wall, computed by a fire simulation

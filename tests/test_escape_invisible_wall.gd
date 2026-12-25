@@ -152,7 +152,7 @@ func _test_nothing_of_the_building_is_drawn_in_the_city(t: TestRunner, main: Nod
 static func _her_page_lives(pages: PageLog, player: Stroller) -> Array[Vector2i]:
 	var lives: Array[Vector2i] = []
 	var father := player.pose(1.0).parent_source.contains("father")
-	for group: StringName in [Stroller.parent_atlas(father), Stroller.STROLLER_ATLAS,
+	for group: StringName in [Stroller.parent_atlas(father, true), Stroller.STROLLER_ATLAS,
 			Stroller.INDICATOR_ATLAS]:
 		lives.append(Vector2i(pages.loads(group), pages.releases(group)))
 	return lives
