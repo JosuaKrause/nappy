@@ -1033,7 +1033,21 @@ FAMILIES: tuple[Family, ...] = (
         "escape-rooms",
         "the escape's two hallways and two stairwells, the fire on its stairs and what it lights",
         (
-            Blender(_record(ESCAPE_ROOMS, "render.py"), (*_out("escape-rooms-rendered"), "--samples", "24"), card=True),
+            # The rooms the fire lights were rendered with more rays of light than the others.
+            *(
+                Blender(
+                    _record(ESCAPE_ROOMS, "render.py"),
+                    (*_out("escape-rooms-rendered"), "--room", room, "--samples", samples),
+                    card=True,
+                )
+                for room, samples in (
+                    ("hallway", "24"),
+                    ("hallway-top", "24"),
+                    ("stairwell", "24"),
+                    ("hallway-burning", "32"),
+                    ("stairwell-burning", "32"),
+                )
+            ),
             *(_burn(scene) for scene in ("big", "small", "smoke")),
             Python(
                 _record(ESCAPE_ROOMS, "burning.py"),

@@ -135,7 +135,8 @@ By Blender 5.2.5, no window, nothing installed beside it, from the root of the r
 HERE=docs/evidence/curly-walrus-escape-hallways-and-stairwell-2026-12-24
 FIRST=docs/evidence/burning-building-fire-2026-12-14
 BLENDER="blender --background --factory-startup --threads 4 --python-exit-code 1 --python"
-$BLENDER $HERE/render.py -- --out ROOMS --samples 24 --card
+for room in hallway hallway-top stairwell; do $BLENDER $HERE/render.py -- --out ROOMS --room $room --samples 24 --card; done
+for room in hallway-burning stairwell-burning; do $BLENDER $HERE/render.py -- --out ROOMS --room $room --samples 32 --card; done
 for scene in big small smoke; do $BLENDER $FIRST/simulate.py -- --scene $scene --out SEEN; done
 uv run --with numpy --with pillow python $HERE/burning.py --seen SEEN --rooms ROOMS --out FIRE
 uv run --with numpy --with pillow python $HERE/install.py --rooms ROOMS --fire FIRE --out GAME
