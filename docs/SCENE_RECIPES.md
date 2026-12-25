@@ -259,8 +259,8 @@ a pursuer and a nudge from the crowd stop there as at a frontage.
 | `stretch.tiles` | tile type name → `[y, x_from, x_to]` runs: every tile of the stretch, by the type it is |
 | `stretch.buildings` | `{lot, district, variant, height, condition}`: each building fronting the stretch (a lot beside or across a corner from one of its tiles, at least as many rows deep as the city's houses are, four on the game's sizes; a front yard beside her door is listed at its own two), drawn with that district, variant, wall height in tiles (whole floors of two, a front yard's one) and condition |
 | `stretch.trees` | the pit tile `[x, y]` of each street tree on the stretch |
-| `stretch.props` | `{kind, at, variant, scale}`: trees in a park, bollards, sacks, a quiet square's statue or fountain (`tree`, `bollard`, `sack`, `sack_pile`, `statue`, `fountain`) |
-| `stretch.litter` | `{kind, at}`: each piece of litter (`apple`, `newspaper`, `cup`, `bag`, `can`) |
+| `stretch.props` | `{kind, at, variant, scale}`: trees in a park, bollards, sacks, a quiet square's statue or fountain (`tree`, `bollard`, `sack`, `sack_pile`, `statue`, `fountain`); a sack leans on the wall behind its tile, as `GarbageSacks` has it |
+| `stretch.litter` | `{kind, at}`: each piece of litter (`newspaper`, `papers`, `cup`, `can`, `bottle`, `bag`, `pizza_box`, `apple`, `drift_across`, `drift_up`) |
 | `stretch.cracks` | `[x, y, level, pattern]`: each cracked tile, level 0 (hairline) to 2 (broken); a tile not listed is whole |
 | `setup.posters` | the sheets on the walls fronting it; a stretch pastes no dawn of its own |
 | `setup.actors` | its starting walkers and cars |

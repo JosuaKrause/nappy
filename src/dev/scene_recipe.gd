@@ -215,12 +215,12 @@ static func prop_kind_names() -> Array[String]:
 			names.append(key.to_lower())
 	return names
 
-## The litter a stretch places, by the picture's own name (`Litter.TEXTURES`, `props/litter_cup`
+## The litter a stretch places, by the picture's own name (`Litter.TEXTURES`, `illustrated/garbage/litter_cup`
 ## as `cup`).
 static func litter_names() -> Array[String]:
 	var names: Array[String] = []
 	for texture in Litter.TEXTURES:
-		names.append(str(texture).trim_prefix("props/litter_"))
+		names.append(str(texture).get_file().trim_prefix("litter_"))
 	return names
 
 ## The shape of `stretch` (`docs/SCENE_RECIPES.md`, "The task scenes"); whether each piece fits the

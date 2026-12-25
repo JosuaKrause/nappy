@@ -157,6 +157,8 @@ func in_the_city(world: CityDressing, map: CityMap, navigator: Navigator, street
 	crowd.setup(_rows, world, map, signals, streets, navigator)
 	# A body placed on her walk that stands on a lane takes the car there away, where she cannot see.
 	events.use_body_listener(crowd.recycle_cars_on)
+	# And the garbage that stands where a row is put down stands elsewhere.
+	events.use_row_listener(world.make_way_for)
 	# The events' cars wait at a crosswalk for what the crowd's cars wait for.
 	events.use_crosswalk_wish(crowd.crosswalk_wish())
 	# The morning neighbor queues at a checkpoint hut as a walker does.

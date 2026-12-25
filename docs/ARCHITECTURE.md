@@ -122,6 +122,13 @@ src/
 	                      it covers and the one its own middle is in (ShutLanes)
 	city_map.gd           tile data, queries (walkable, is_calm_zone); holds the city's street lattice
 	city_generator.gd     seeded generation
+	trash_kit.gd          the garbage's pictures: where each stands on its own and what it covers (TrashKit)
+	garbage_sacks.gd      where a day's sacks and heaps stand along a wall, which they are, and what makes way for
+	                      a row put down later (GarbageSacks)
+	taken_ground.gd       whether a piece of ground is free of what the day, the street and the houses have there,
+	                      and whether a picture would hide a chalk mark (TakenGround)
+	chalk_marks.gd        the tiles a chalk mark may stand on, one in from each alley's mouth, read off the map,
+	                      which hands them out (ChalkMarks)
 	city_fixtures.gd      the city's fixtures, the street trees and the crossings' lamps: laid once from
 	                      the finished map, which holds it and hands it out; the drawing, the closures, the
 	                      seals, the masts' sites and the ground a row is offered ask it (CityFixtures)

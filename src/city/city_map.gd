@@ -82,13 +82,13 @@ func witness_only() -> Array[bool]:
 	var was: Array[bool] = [_recipe_exterior, _stretch_active]
 	_recipe_exterior = false
 	_stretch_active = false
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 	return was
 
 func restore_edges(was: Array[bool]) -> void:
 	_recipe_exterior = was[0]
 	_stretch_active = was[1]
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 ## Block coordinate -> BlockPlan. The arc each block may travel, fixed at generation.
 ##
 ## Keyed by the block that **anchors a lot**, which is not always one block: a four-block calm zone
@@ -764,7 +764,7 @@ func tree_move_sources() -> Array[Vector2i]:
 func show_recipe_window(window: Rect2i) -> void:
 	_recipe_bounds = window
 	_recipe_exterior = true
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 
 ## Lists the road closure `closure` among those a recipe hands the city (`_recipe_closures`).
 func add_recipe_closure(closure: RoadClosure) -> void:
@@ -785,7 +785,7 @@ func add_stretch_tile(tile: Vector2i, type: GameEnums.TileType) -> void:
 	var index := tile.y * _size.x + tile.x
 	_stretch[index] = 1
 	_tiles[index] = type
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 	_calm_edges.clear()
 
 ## Replaces the lots of buildings the city stands (`_building_rects`).
@@ -821,14 +821,14 @@ func keep_dawn_ground() -> void:
 ## Makes the stretch what the single-tile questions answer (`_stretch_active`).
 func show_stretch() -> void:
 	_stretch_active = true
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 
 ## Empties the stretch and stops showing it, so the single-tile questions answer the whole map
 ## again (`_stretch`, `_stretch_active`).
 func drop_the_stretch() -> void:
 	_stretch_active = false
 	_stretch = PackedByteArray()
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 
 # ------------------------------------------------------ what the generator fixes in it ---
 # The generator and the recipe builders fill a map in as they decide each fact; each fact has a
@@ -938,6 +938,7 @@ func add_square(rect: Rect2i) -> void:
 ## Records a through-alley (`_alley_rects`).
 func add_alley(rect: Rect2i) -> void:
 	_alley_rects.append(rect)
+	_chalk_marks = null
 
 ## Records which region each junction belongs to, indexed by `StreetNetwork.node_of()`
 ## (`_region_of_junction`).
@@ -980,7 +981,7 @@ func tiles_snapshot() -> PackedByteArray:
 ## Puts back the tile bytes `tiles_snapshot()` copied (`_tiles`).
 func restore_tiles(snapshot: PackedByteArray) -> void:
 	_tiles = snapshot
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 	_calm_edges.clear()
 
 ## Whether `corridor` on the given axis is the spine — a fact about this city, read off the map
@@ -1314,6 +1315,7 @@ func set_tile(tile: Vector2i, type: GameEnums.TileType) -> void:
 		# per-tile writers of a repaint drop two entries and rescan nothing.
 		_tiles_by_type.erase(_tiles[index])
 		_tiles_by_type.erase(type)
+		_chalk_marks = null
 		_tiles[index] = type
 
 func fill_rect(rect: Rect2i, type: GameEnums.TileType) -> void:
@@ -1789,7 +1791,7 @@ func repaint(state: CityState, trace: RunTrace = null) -> void:
 	_day_record_version += 1
 	if not _recipe_dawn_tiles.is_empty():
 		_tiles = _recipe_dawn_tiles.duplicate()
-		_tiles_by_type.clear()
+		_forget_the_tile_lists()
 		_closed_tiles.clear()
 		_shut_calm.clear()
 		_shut_tiles.clear()
@@ -1811,7 +1813,7 @@ func repaint(state: CityState, trace: RunTrace = null) -> void:
 	# The home notch is carved out of a block interior, so it has to go back on top.
 	if _home_rect.size != Vector2i.ZERO:
 		fill_rect(_home_rect, GameEnums.TileType.HOME)
-	_tiles_by_type.clear()
+	_forget_the_tile_lists()
 	# Yesterday's closures are gone before today's are planned; the planner needs to see the
 	# whole lattice to decide what it can afford to take out of it.
 	_closed_tiles.clear()
@@ -2107,6 +2109,19 @@ func tiles_of_type(type: GameEnums.TileType) -> Array[Vector2i]:
 	return found
 
 var _tiles_by_type := {}
+
+func _forget_the_tile_lists() -> void:
+	_tiles_by_type.clear()
+	_chalk_marks = null
+
+## **Where a chalk mark may stand** (`ChalkMarks`), worked out the first time it is asked and the same object until a tile
+## changes.
+func chalk_marks() -> ChalkMarks:
+	if _chalk_marks == null:
+		_chalk_marks = ChalkMarks.new(self)
+	return _chalk_marks
+
+var _chalk_marks: ChalkMarks = null
 
 func rect_tiles(rect: Rect2i) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
