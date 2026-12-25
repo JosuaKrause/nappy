@@ -488,10 +488,10 @@ def came_down(scene, chance):
 
 
 # The load as a pendulum. From the head of the arm to the middle of the tank are 111 units of 4 cm, 4.4 m of rope, so it swings once in
-# 2 pi sqrt(4.44 / 9.81) = 4.23 seconds: 84 pictures of 50 ms. A light wind moves it 4 degrees to a side along the house and 1.2 toward it
-# and away, so what it draws from above is a slight oval, and turns it 5 degrees about its rope, a sixth of a round behind the swing.
+# 2 pi sqrt(4.44 / 9.81) = 4.23 seconds: 84 pictures of 50 ms. A light breeze moves it 2 degrees to a side along the house and 0.6 toward it
+# and away, so what it draws from above is a slight oval, and turns it 2 degrees about its rope, a sixth of a round behind the swing.
 LOOP = 84
-SWING, OVAL, SLANT, TWIST = math.radians(4.0), math.radians(1.2), math.radians(10.0), math.radians(5.0)
+SWING, OVAL, SLANT, TWIST = math.radians(2.0), math.radians(0.6), math.radians(10.0), math.radians(2.0)
 UNDER = 1.12  # below the hook it leans a little further than the ropes above it, as a load on slings does
 
 
@@ -524,8 +524,7 @@ def swung(point, phase):
 
 
 def load(scene, phase):
-    """What hangs from the head of the arm: the ropes, the block, the hook, the slings and the tank, and the line it is steadied by from
-    below, which hangs slack to the sidewalk and lies there."""
+    """What hangs from the head of the arm: the ropes, the block, the hook, the slings and the tank."""
     x, y, z = TIP
     since = len(scene.lines)
     for dx in (-3.0, -1.0, 1.0, 3.0):
@@ -541,15 +540,6 @@ def load(scene, phase):
     for key, (points, _faces) in scene.parts.items():
         if key[0] >= since:
             points[:] = [swung(p, phase) for p in points]
-    held, late = swung((x + 22, y - 14, low), phase), swung((x + 22, y - 14, low), phase - 0.12)
-    foot = x + 30, y - 48, 0.6
-    path = [held]
-    for k in range(1, 9):  # a slack curve: more upright near the ground, its middle a little behind the tank
-        s = k / 9
-        hung = [late[i] + (foot[i] - late[i]) * s for i in (0, 1)]
-        path.append((hung[0] + 5.0 * math.sin(math.pi * s), hung[1] - 6.0 * math.sin(math.pi * s), held[2] + (foot[2] - held[2]) * s**0.86))
-    scene.thing(0.6, 0.4)
-    scene.tube([*path, foot, (x + 22, y - 52, 0.6)], 0.5, "e9e2d0", 6)
 
 
 def crane_across(scene):
