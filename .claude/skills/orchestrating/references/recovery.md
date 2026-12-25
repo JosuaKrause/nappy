@@ -42,19 +42,28 @@ replaced as step 4 below says, with a fresh agent briefed from the brief and the
 
 **When the session itself is gone** (the machine went down and a new one was started),
 `SendMessage` answers `No transcript found for agent ID`: the new session does not hold the agents'
-transcripts.
+transcripts, which lie under `~/.claude/projects/<project>/<old session id>/subagents/`.
 
 1. **Check first that git's store and the worktrees are whole**: empty object files, open merges,
-   files of zero length, uncommitted work.
-2. **Copy each agent's `agent-<id>.jsonl` and `agent-<id>.meta.json`** from
-   `~/.claude/projects/<project>/<old session id>/subagents/` into the new session's own
+   files of zero length, uncommitted work. Damage in git's store and a cut-off file are repaired or
+   fetched again before any agent is woken.
+2. **Pick who is resumed, never the whole folder**: the agent on the newest `agent:` line of each
+   brief whose work is unfinished, and whoever else was running when the session ended (a transcript
+   that does not end in the agent's hand-back). Never one that a newer agent has replaced.
+3. **Decide warm or cold from the original, before anything is copied**: the timestamp of its last
+   whole line, against **orchestrating**'s 55 minutes. A cold one is not copied; it is replaced as the
+   first section says. After the copy, `tools/agent-status.sh`'s warm or cold is not to be trusted
+   for these agents: it reads a file's time, which is the copy's, and of two files with one id it
+   takes whichever it lists first.
+4. **Copy each warm one's `agent-<id>.jsonl` and `agent-<id>.meta.json`** into the new session's own
    `subagents/` folder, the originals untouched, and **only when the old session is not running**:
    never two sessions with the same agents.
-3. **Drop from a copy a last line the crash cut in half.** A bad line anywhere else is a stop.
-4. **`SendMessage` to the same id while the agent is warm** (**orchestrating**'s 55 minutes). Every
-   shell and background task is gone, and everything under `/tmp`, so the message says so, gives the
-   state found in the agent's worktree (head, open merge, uncommitted files, a run whose log has no
-   end) and what to do first: commit and push what exists nowhere else.
+5. **Drop from a copy a last line the crash cut in half.** A bad line anywhere else: that agent is
+   not resumed but replaced from its brief.
+6. **`SendMessage` to the same id.** Every shell and background task is gone, and everything under
+   `/tmp`, so the message says so, gives the state found in the agent's worktree (head, open merge,
+   uncommitted files, a run whose log has no end) and what to do first: commit and push what exists
+   nowhere else.
 
 **Resume first, new work after.**
 
@@ -105,5 +114,6 @@ Waiting or repeatedly pushing empty commits does not resolve a merge conflict.
   brisk-pelican).
 - **How the agents of a session that is gone are resumed** (the checks, the copied transcripts and
   what the message says) is the orchestrating session's way, used once, open to the player's
-  correction. The player asked for what a crash had lost to be recovered and whether the agents
-  could be resumed (inbox #2820 in curly-pelican).
+  correction; that warmth is read from the original, who is picked and what follows a stop are its
+  pull request's review's. The player asked for what a crash had lost to be recovered and whether the
+  agents could be resumed (inbox #2820 in curly-pelican).
