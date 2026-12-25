@@ -94,6 +94,14 @@ that ground (`StreetLoop.reaches_past()`, `BodyStance.ground_it_is_seen_on()`), 
 running across. The cone in the middle of the street stands farther out, 21 to 28 px and 31 to 40, where no sack comes, since each leans on a wall. Its ground alone would have let a sack stand in a cone. Over five cities on days 7, 9, 13 and
 14, 198 mains, none stands in a main or its cones, and heaps stand beside them. Litter lies on the ground under the water and the slabs, and is covered by them.
 
+**The last way out of day 12's park keeps clear of the whole circle round a body.** The police tape the park of the swing down to one gap, which stands clear of every body and
+field. For a body solid on a rectangle the cordon had asked for her reach from the rectangle alone, where `tests/park_cordon_sweep.gd` measures the circle
+round it. On seed 10 a main, now such a rectangle, let the gap in one stretch nearer: 169 px from the main's middle, in its circle of 180, 49 px from the water she
+cannot walk through; with main's circle of 166 the gap was 192 px off. Her pace (#2615) has no part in it: the gap was the same before it. Over 121 cities
+(`tests/probes/curly_walrus_last_gaps.gd`) main itself had two gaps in the circle of a restaurant's tables, 91 px of 109 on seeds 63 and 102. The cordon now asks the
+circle of every body (`EventPlan.clearance()`): none of the 121 gaps has a body or a field in reach, and every park still has such a gap. In 12 of them the gap is another than on
+main, ten of those one stretch on, two at 73 and 93 px. Weighed and not built: moving the main along its street, which mends one row, and the check measured from the rectangle, which is a weaker promise.
+
 **Choices the words left open, each open to the player's overturn.**
 
 - **A door behind the water** where the street has no other place and the day no other quiet picture, as above, and an alley's mouth in 30 cases. The alternatives are a
