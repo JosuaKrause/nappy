@@ -239,6 +239,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/world/way_past_her.gd", "_is_too_far_off"): BODY,
     ("src/visuals/atlas_library.gd", "region_name_for"): NO_LENGTH,
     ("src/visuals/eight_direction.gd", "update"): HEADING,
+    ("src/world/modelled_figure.gd", "ground_seen"): PICTURE,
     ("src/world/release_latch.gd", "update"): HOLD,
     ("src/world/separation_pass.gd", "clear_along"): BODY,
     ("src/world/separation_pass.gd", "clear_of_the_keepers"): BODY,

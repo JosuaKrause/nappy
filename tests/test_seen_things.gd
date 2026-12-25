@@ -557,8 +557,8 @@ func _test_a_thing_seen_carries_its_thought_picture_and_not_its_badge(t: TestRun
 	var map := _street()
 	var events := _Events.new(Shipped.rows(), EventSurroundings.new())
 	var thing := _thing(_on_her_lane(7), 10.0, 1000.0)
-	thing.badge_names = [&"events/person"]
-	thing.thought_drawn = ThoughtPicture.overlaid([&"events/dog"] as Array[StringName], Vector2(26.0, 20.0))
+	thing.badge_names = [StringName(EventPictures.DOG_WALKER)]
+	thing.thought_drawn = ThoughtPicture.overlaid([StringName(EventPictures.WALKED_DOG)] as Array[StringName], Vector2(26.0, 20.0))
 	_everywhere(thing, events)
 	var found := _walking(map, events, _her(2)).nearest()
 	t.check(found != null and found.picture() == thing.thought_picture(), "a thing seen carries its thought picture")

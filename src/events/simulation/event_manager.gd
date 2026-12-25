@@ -131,7 +131,7 @@ func _init(rows: EventCatalogue, surroundings: EventSurroundings) -> void:
 
 ## Takes the one reference on each of the baked pages every `EventInstance` draws from — the drawn things of the
 ## catalogue and the crater (`EventPictures.ATLAS_GROUP`), the men drawn from a
-## model (`ModelledFigure.ATLAS_GROUP`), the fire in a house's front (`KitFire.ATLAS_GROUP`), and the vehicles at
+## model (`ModelledFigure.ATLAS_GROUP`) and the dogs (`ModelledFigure.DOGS_ATLAS_GROUP`), the fire in a house's front (`KitFire.ATLAS_GROUP`), and the vehicles at
 ## real size, the roadblocks, the checkpoint's booths and boom and what else has a page of its own
 ## (`EventPictures.VEHICLE_PAGES`) — for the manager's own life rather than one per family per instant: a page that came and went with the last instance
 ## of a family would be a blocking read from disk in a played frame the next time one streamed in
@@ -143,6 +143,7 @@ func _enter_tree() -> void:
 	var atlas := world.surroundings().atlas()
 	atlas.acquire(EventPictures.ATLAS_GROUP)
 	atlas.acquire(ModelledFigure.ATLAS_GROUP)
+	atlas.acquire(ModelledFigure.DOGS_ATLAS_GROUP)
 	atlas.acquire(KitFire.ATLAS_GROUP)
 	for page in EventPictures.VEHICLE_PAGES + _the_days_pages:
 		atlas.acquire(page)
@@ -152,6 +153,7 @@ func _exit_tree() -> void:
 	for page in EventPictures.VEHICLE_PAGES + _the_days_pages:
 		atlas.release(page)
 	atlas.release(KitFire.ATLAS_GROUP)
+	atlas.release(ModelledFigure.DOGS_ATLAS_GROUP)
 	atlas.release(ModelledFigure.ATLAS_GROUP)
 	atlas.release(EventPictures.ATLAS_GROUP)
 

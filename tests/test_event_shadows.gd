@@ -17,7 +17,7 @@ const STEP := 1.0 / 60.0
 
 func run(t: TestRunner) -> void:
 	await _test_a_figure_casts_the_oval_its_outline_traces(t)
-	await _test_a_walker_and_the_dog_he_leads_cast_an_oval_each(t)
+	await _test_a_walker_and_the_dog_he_leads_cast_a_long_shadow_each(t)
 	await _test_a_drawn_vehicle_casts_one_oval_per_wheel_pair(t)
 	await _test_a_barrier_casts_no_oval_and_keeps_its_polygon(t)
 	await _test_polygon_shadows_and_no_atlas_leave_an_event_no_node(t)
@@ -282,14 +282,14 @@ func _stood(instance: EventInstance) -> String:
 			return entry.picture
 	return ""
 
-## The dog walker draws two bodies, himself and the dog he leads, and so two shadows: the row's body
-## shadow and a point shadow the look puts down for the dog. One draw casts both.
-func _test_a_walker_and_the_dog_he_leads_cast_an_oval_each(t: TestRunner) -> void:
+## The dog walker draws two bodies, himself and the dog he leads, and so two shadows, each rendered from its
+## model. One draw casts both.
+func _test_a_walker_and_the_dog_he_leads_cast_a_long_shadow_each(t: TestRunner) -> void:
 	var atlas := _atlas()
 	var instance := await DrawnEvent.stand(t, Shipped.rows().by_id("dog_walker"), false, atlas)
 	var shadow := _shadow_of(instance)
-	t.check(shadow != null and shadow.shown().size() == 2,
-			"he casts his own oval and the dog's (%d)" % [0 if shadow == null else shadow.shown().size()])
+	t.check(shadow != null and shadow.pictures() == 2 and shadow.shown().is_empty(),
+			"he casts his own long shadow and the dog's, and no oval (%d)" % [0 if shadow == null else shadow.pictures()])
 	instance.free()
 	atlas.release(&"events")
 
@@ -365,11 +365,11 @@ func _stand_through(t: TestRunner, drawer: RecordingEventDrawer, atlas: AtlasLib
 	return instance
 
 ## **A figure's shadow rides the bob its draw lifts everything by**, so the oval lands where the
-## polygon was filled: a loose dog stopped mid-stride casts its oval its bob above where it stands
+## polygon was filled: a cyclist stopped mid-stride casts his oval his bob above where he stands
 ## still (zero lift, and it would stand on the ground the polygon never did).
 func _test_a_figures_oval_is_lifted_with_it(t: TestRunner) -> void:
 	var atlas := _atlas()
-	var def := Shipped.rows().by_id("loose_dog")
+	var def := Shipped.rows().by_id("cyclist")
 	var where := WhereSheIs.nowhere()
 	var instance := EventInstance.new()
 	var drawer := RecordingEventDrawer.new(atlas)
@@ -388,12 +388,12 @@ func _test_a_figures_oval_is_lifted_with_it(t: TestRunner) -> void:
 	bob = -absf(sin(instance.path_travelled() * EventPictures.BOB_PER_PX)) * EventPictures.BOB_HEIGHT
 	var shadow := _shadow_of(instance)
 	t.check(shadow != null and not shadow.shown().is_empty() and absf(bob) > 0.3,
-			"a running dog has a shadow and a bob to carry it (%.2f)" % bob)
+			"a cyclist on his way has a shadow and a bob to carry it (%.2f)" % bob)
 	if shadow != null and not shadow.shown().is_empty():
 		var traced := _bounds(instance.shadow_outlines(Vector2.ZERO))
 		var lifted := shadow.shown()[0].position.y - traced.position.y
 		t.check(absf(lifted - bob) < 0.2,
-				"its oval stands its bob above its outline (%.2f against %.2f)" % [lifted, bob])
+				"his oval stands his bob above its outline (%.2f against %.2f)" % [lifted, bob])
 	instance.free()
 	atlas.release(&"events")
 

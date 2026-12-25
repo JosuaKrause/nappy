@@ -40,9 +40,9 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## taken beside it in `_hold_every_page_a_day_draws()`. **Nor is `interior`**, which no ordinary
 ## day enters a building to draw; the escape's own boot takes that one.
 ##
-## **`events`, `men` and `BarrierKit.PAGE` are held like every other one.** They carry the drawn things of the catalogue and
-## the finale's crater; the policeman, the guard and the robber; and the roadblocks and the checkpoint's booths and boom.
-## A day can stream any row drawn from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
+## **`events`, `men`, `dogs` and `BarrierKit.PAGE` are held like every other one.** They carry the drawn things of the catalogue and
+## the finale's crater; the policeman, the guard and the robber; the dogs (the dog walker is out on every day); and the roadblocks and the checkpoint's
+## booths and boom. A day can stream any row drawn from them into reach at any moment — so there is no smaller set to hold and no later moment to hold it in.
 ##
 ## **The five pages of the vehicles that park are held on every day**, about 4.4 MB of texture in all: the delivery and
 ## moving vans come from day 1, the repair van and the ice cream truck from day 2, and each comes on every day after its
@@ -50,7 +50,7 @@ const TOUCH_CONTROLS := preload("res://scenes/ui/touch_controls.tscn")
 ## cannot draw, and letting them go there would save under a megabyte on two or three days of the run.
 const RESIDENT_GROUPS: Array[StringName] = [
 	&"ui", &"stroller", &"buildings", &"house_fronts", &"street_kit", &"city_edge", &"ground", &"decoration", &"crowd", &"park",
-	&"events", &"men", &"front_fire", &"shadows",
+	&"events", &"men", &"dogs", &"front_fire", &"shadows",
 	&"vehicle_delivery_and_moving", &"vehicle_ice_cream_truck", &"vehicle_repair_van",
 	&"vehicle_backing_truck", &"vehicle_burnt_out_cars", &"vehicle_police_car", SidewalkFilling.PAGE, SiteCrew.PAGE,
 	BarrierKit.PAGE,
