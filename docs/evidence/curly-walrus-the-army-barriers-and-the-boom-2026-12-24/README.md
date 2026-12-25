@@ -56,7 +56,7 @@ notches at the foot; two dark blue stripes along both faces that POLICE interrup
 
 | Part | What it does | What follows for its shape |
 |---|---|---|
-| cabinet | holds the motor and carries the arm | plain steel, to her waist, a door with a handle, beside the lane |
+| cabinet | holds the motor and carries the arm | plain steel, to her waist, a door with a handle, from the curb on, so that nothing of it stands in the road |
 | bearings | the arm turns between them | two cheeks on the cabinet's lid with the bolt through them |
 | counterweight | balances the arm | a short striped arm behind the pivot, outside the cabinet and on the viewer's side of it, so it sinks as the long one rises; a block of steel two and a half times as wide as that arm, its corners taken off, that ends just over the ground |
 | upper beam | carries everything | thick, from the pivot to the fork, deepest near the pivot |
@@ -75,8 +75,10 @@ notches at the foot; two dark blue stripes along both faces that POLICE interrup
 - **What stands where.** Cabinet, short arm and weight stand nearer to the viewer than the booth's wall and its window's ledge, and nothing else stands
   on the ground the weight sinks to. On a street running up the game draws them as a part of its own, sorted at its own foot
   (`BarrierKit.BOOM_FOOT`), over the booth; the weight ends short of the guard, who stands nearer still.
-- **Narrower than in the photographs**: the cabinet is 17 px wide and the counterweight's arm short, since there is no more room between the lane and
-  the guard before the booth.
+- **Nothing of it stands in the road.** The cabinet, the signal's post and the fork begin at the curb on both kinds of street, since none has a body
+  and she and the cars pass under the raised arm. On a street running up the cabinet goes on away from the road, before the booth's wall and under its
+  window's ledge, wide as the photograph's is on that side.
+- **Smaller than in the photographs**: the counterweight's arm is short, since there is no more room between the curb and the guard before the booth.
 
 Tried and left: a truss of two striped bars that ran together at its end, narrow above and high over the road, which the player turned down; two
 plates set as a V on the arm on a street running across, which stuck out; a second plate on the sign's far face, which showed as a white ghost once

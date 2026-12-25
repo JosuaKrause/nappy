@@ -32,10 +32,12 @@ const BOOM_CUTS: Array[float] = [-45.0, 3.0]
 
 ## The upper left corner, from the middle of the road, of what stands before the booth in a boom's picture on a street running up:
 ## the cabinet, the short arm and the counterweight it carries, with whatever else of the picture lies right of it and below.
-const BOOM_FOOT := Vector2(56.0, -26.0)
+const BOOM_FOOT := Vector2(63.0, -26.0)
 
 ## How far below the middle of the road that part stands, in px, where the weight's ground ends toward the viewer; and the arm
-## itself, over the road and before the railings beside either booth.
+## itself, over the road and before the railings beside either booth. **The booth's guard is drawn with his booth, so this part goes
+## over him wherever the two meet**, though he stands nearer: the weight ends short of him in every picture
+## (`tests/test_barrier_kit.gd`).
 const BOOM_FOOT_STANDS := 14.0
 const BOOM_ARM_STANDS := 1.0
 
@@ -118,12 +120,12 @@ static var _booths_open: Dictionary[SidewalkFilling.Place, Picture] = {
 ## The boom from lowered to raised, over the road of a street running up the screen (`true`) and across it.
 static var _booms: Dictionary[bool, Array] = {
 	true: [
-		Picture.new("boom_up_0", Vector2(75.0, 54.0), Vector2(90.0, 15.0)),
-		Picture.new("boom_up_1", Vector2(75.0, 54.0), Vector2(101.0, 15.0)),
-		Picture.new("boom_up_2", Vector2(75.0, 91.0), Vector2(102.0, 15.0)),
-		Picture.new("boom_up_3", Vector2(75.0, 118.0), Vector2(89.0, 15.0)),
-		Picture.new("boom_up_4", Vector2(75.0, 130.0), Vector2(89.0, 15.0)),
-		Picture.new("boom_up_5", Vector2(75.0, 132.0), Vector2(89.0, 15.0)),
+		Picture.new("boom_up_0", Vector2(75.0, 57.0), Vector2(90.0, 17.0)),
+		Picture.new("boom_up_1", Vector2(75.0, 57.0), Vector2(101.0, 17.0)),
+		Picture.new("boom_up_2", Vector2(75.0, 91.0), Vector2(102.0, 17.0)),
+		Picture.new("boom_up_3", Vector2(75.0, 118.0), Vector2(89.0, 17.0)),
+		Picture.new("boom_up_4", Vector2(75.0, 130.0), Vector2(89.0, 17.0)),
+		Picture.new("boom_up_5", Vector2(75.0, 132.0), Vector2(89.0, 17.0)),
 	],
 	false: [
 		Picture.new("boom_across_0", Vector2(20.0, 99.0), Vector2(45.0, 66.0)),

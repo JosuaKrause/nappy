@@ -688,8 +688,8 @@ the point of its canvas that lies on the middle of its ground.
 - **The boom** goes up and comes down in six pictures of 50 ms (`BoomLook`), from the moment its body goes or comes. On a street
   running across it turns on the upper curb, so the raised arm stands behind what is on the road. A thick yellow beam with red and white
   plates let into it carries a shorter one that hangs 16 cm over the road, so nothing goes under it; between the two hangs the STOP sign,
-  fixed in the arm's own plane and turning with it, so it lies on its side when the arm is up. The arm turns on a steel cabinet beside the
-  lane, a short counterweight behind it, and rests in a fork; a signal beside the cabinet shows red until the arm is wholly up and then
+  fixed in the arm's own plane and turning with it, so it lies on its side when the arm is up. The arm turns on a steel cabinet that begins at the
+  curb, a short counterweight behind it, and rests in a fork; a signal beside the cabinet shows red until the arm is wholly up and then
   nothing. On a street running across the arm is seen from its end, with red and white round its outer edges, and is cut in three
   (`BarrierKit.BOOM_CUTS`): what hangs over the upper lane lies before a car in it and behind one in the lower, and the fork at the
   lower curb stands before both. On a street running up it is cut in two (`BarrierKit.BOOM_FOOT`): the cabinet and the counterweight stand

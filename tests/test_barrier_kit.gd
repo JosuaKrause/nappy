@@ -1,8 +1,8 @@
 extends RefCounted
 ## `BarrierKit`, the pictures of what the police and the army put across a street: each is on the kit's page with its
 ## long shadow, its ground point inside its canvas, nothing of it lies where a man stands beside it, a sign beside a row faces
-## whoever comes from its side, a boom that is down leaves no gap over the road, its counterweight has ground of its own, and a
-## roadblock changes hands once.
+## whoever comes from its side, a boom that is down leaves no gap over the road, nothing of its foot stands in the road, its
+## counterweight has ground of its own, and a roadblock changes hands once.
 
 const BakedRegions := preload("res://tests/baked_regions.gd")
 
@@ -25,6 +25,7 @@ func run(t: TestRunner) -> void:
 	_test_a_piece_down_the_screen_leaves_a_man_his_place(t)
 	_test_a_sign_beside_a_row_faces_whoever_comes(t)
 	_test_a_boom_that_is_down_leaves_no_gap(t)
+	_test_nothing_of_a_boom_stands_in_the_road(t)
 	_test_a_counterweight_has_ground_of_its_own(t)
 	_test_the_roadblocks_change_hands_once_and_for_good(t)
 
@@ -149,6 +150,31 @@ func _test_a_boom_that_is_down_leaves_no_gap(t: TestRunner) -> void:
 				% [its.picture().get_file(), rows[topmost], rows[lowest]])
 		t.check(absi(middle.y - lowest) <= 4, "%s: its lowest edge is a hand's breadth over the road (%d px)"
 				% [its.picture().get_file(), middle.y - lowest])
+	atlas.release(BarrierKit.PAGE)
+
+## With the arm up the road is free from curb to curb, since no body stands there: whatever of the boom is beside its arm and on the
+## ground, the cabinet, the signal's post and the fork, begins at the curb.
+func _test_nothing_of_a_boom_stands_in_the_road(t: TestRunner) -> void:
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(BarrierKit.PAGE)
+	var page := atlas.page_image(BarrierKit.PAGE)
+	for runs_up: bool in [false, true]:
+		var curb := roundi(Lattices.game().streets(runs_up).road_px() * 0.5)
+		# The road's ground beside the arm and nearer to the viewer than it, from curb to curb; and beside a shut arm the foot of what
+		# stands farther, the signal's.
+		var beside: Array[Rect2i] = [Rect2i(-curb, 1, 2 * curb, 40)]
+		if not runs_up:
+			beside = [Rect2i(-20, -curb, 15, 2 * curb), Rect2i(5, -curb, 15, 2 * curb)]
+		for step in BarrierKit.boom_steps():
+			var its := BarrierKit.boom(runs_up, step)
+			var picture := BakedRegions.picture(page, StringName(its.picture()))
+			var looked_at := beside.duplicate()
+			if runs_up and step == 0:
+				looked_at.append(Rect2i(curb - 14, -10, 14, 11))
+			for ground: Rect2i in looked_at:
+				ground.position += Vector2i(its.middle().round())
+				var taken := picture.get_region(ground.intersection(Rect2i(Vector2i.ZERO, picture.get_size()))).get_used_rect()
+				t.check(not taken.has_area(), "%s: nothing of it stands in the road (%s of %s)" % [its.picture().get_file(), taken, ground])
 	atlas.release(BarrierKit.PAGE)
 
 ## Beside the boom nothing of the booth, no sandbag above all, lies on the ground its counterweight sinks to *(2026-12-25: "how is the

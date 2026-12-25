@@ -38,9 +38,12 @@ LOWER_TOP, LOWER = -18.4, -23.0  # the lower beam's
 # Along it: where it grows deep, where the gusset's slope and its straight end begin and where that ends.
 NECK, SLOPE, STRAIGHT, GUSSET = 12.0, 24.0, 35.0, 40.0
 HALF, LOWER_HALF = 2.6, 1.9  # half of either beam's thickness
-CABINETS = {False: ((-5.4, -7.0), (12.0, 12.0)), True: ((-19.0, -10.0), (6.0, 5.2))}  # its corners, along the arm and across the street's way
+# The cabinet's boxes, each by its corners along the arm and across the street's way, the first the one with the bearings. None begins before the
+# curb, since nothing solid stands there and she walks past it under the raised arm. On a street running up it goes on before the booth's wall.
+CABINETS = {False: (((-5.4, -7.0), (5.0, 8.2)), ((-18.0, 8.2), (5.0, 12.0))), True: (((-19.0, -10.0), (3.2, 5.2)),)}
+SIGNALS = {False: (68.0, 20.5), True: (-13.0, REACH[True] + 8.0)}  # on the sidewalk as well
 BESIDE = {False: 13.2, True: 6.2}  # where the counterweight begins, across the street's way: past the cabinet, and past the booth's window ledge
-LID = 21.5
+LID = 20.4  # under the booth's window ledge
 
 
 class Arm:
@@ -132,11 +135,12 @@ def counterweight(arm, beside):
 
 def cabinet(on, across):
     """The steel box of the motor with its door, the bearings on its lid."""
-    (u0, v0), (u1, v1) = CABINETS[across]
     on.thing(3, 1)
-    on.box((u0 - 0.6, v0 - 0.6, 0.0), (u1 + 0.6, v1 + 0.6, 1.6), CABINET_LINE)
-    on.box((u0, v0, 1.6), (u1, v1, LID - 1.2), CABINET)
-    on.box((u0 - 0.6, v0 - 0.6, LID - 1.2), (u1 + 0.6, v1 + 0.6, LID), CABINET_LID)
+    for (u0, v0), (u1, v1) in CABINETS[across]:
+        behind = 0.6 if v0 < 0.0 else 0.0  # where one box stands on another there is no edge
+        on.box((u0 - 0.6, v0 - behind, 0.0), (u1 + 0.6, v1 + 0.6, 1.6), CABINET_LINE)
+        on.box((u0, v0, 1.6), (u1, v1, LID - 1.2), CABINET)
+        on.box((u0 - 0.6, v0 - behind, LID - 1.2), (u1 + 0.6, v1 + 0.6, LID), CABINET_LID)
     on.thing(0, 0)
     # The door, on the face toward whoever looks, and its handle and hinges.
     def face(a0, a1, z0, z1, out, color):
@@ -145,10 +149,10 @@ def cabinet(on, across):
         else:
             on.box((a0, v1, z0), (a1, v1 + out, z1), color)
 
-    a0, a1 = (v0 + 2.0, v1 - 2.0) if across else (u0 + 2.0, u1 - 2.0)
+    a0, a1 = (v0 + 2.0, v1 - 2.0) if across else (u0 + 1.4, u1 - 6.0)
     face(a0, a1, 3.6, LID - 2.6, 0.15, CABINET_LINE)
     face(a0 + 0.9, a1 - 0.9, 4.8, LID - 3.8, 0.25, CABINET)
-    face(a1 - 5.0, a1 - 2.0, 11.0, 12.6, 0.8, IRON)
+    face(*((a1 - 5.0, a1 - 2.0) if across else (a0 + 1.4, a0 + 3.8)), 10.4, 12.0, 0.8, IRON)  # where the counterweight does not hang before it
     for v in (-HALF - 2.0, HALF + 0.3):  # the bearings, the arm between them
         on.thing(2, 1)
         on.prism(-3.6, 3.6, [(v, LID), (v + 1.7, LID), (v + 1.7, PIVOT + 2.6), (v, PIVOT + 2.6)], STEEL_LIGHT, 0.8)
@@ -194,8 +198,8 @@ def boom(across, degrees):
         long = 2 * out + 1.0
         # `u` runs out over the road from the pivot: down the picture from the upper curb, or to the left from the right one.
         here = Frame(scene, (0.0, out, 0.0), -math.pi / 2) if across else Frame(scene, (out, -1.0, 0.0), math.pi)
-        fork(here.within(2 * out - 1.0, 0.0))
-        signal(Frame(scene, (-13.0, out + 8.0, 0.0) if across else (61.0, 17.0, 0.0)), across, degrees < TURNS[-1])
+        fork(here.within(2 * out - (0.0 if across else 1.0), 0.0))
+        signal(Frame(scene, (*SIGNALS[across], 0.0)), across, degrees < TURNS[-1])
         cabinet(here, across)
         arm = Arm(here, degrees)
         long_arm(arm, long, across)

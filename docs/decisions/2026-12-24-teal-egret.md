@@ -17,7 +17,9 @@ in the evidence's README: the lower beam closes the gap and has to hit nothing, 
 **The boom's foot was changed once more.** The counterweight was small, sank onto the booth's sandbags, and on a street running up the running
 game drew the booth over it, since the whole boom was sorted at its own line; a sheet put together outside the game showed it before the booth.
 Cabinet and weight now stand on ground of their own before the booth's wall, on both kinds of street, and on one running up they are a part of
-their own, sorted at its foot. The weight takes the photograph's proportions, a little larger.
+their own, sorted at its foot. The weight takes the photograph's proportions, a little larger. **Nothing of the boom stands in the road**: a cabinet 17 px wide between the lane and
+the booth had 7 of them on the road with no body, and she walked through it under the raised arm. It begins at the curb and goes on before the booth's
+wall. A body for it was rejected, since it would have changed where she can walk.
 
 **Rejected for the army's**: walls with one coil of wire, baskets of earth with sandbags, blocks with steel hedgehogs (none was chosen); rings of
 wire on the fence (turned down); three strands to an arm, which ran into a gray band; soot on the concrete, which read as an arch.
@@ -25,7 +27,7 @@ wire on the fence (turned down); three strands to an arm, which ran into a gray 
 **A man behind the army's fence is seen through it.** `tests/test_roadblock_men.gd` holds, on the pictures' own pixels, that above his belt only
 mesh and single wires lie before him and nothing before his head. The police's row keeps the first version's bound.
 
-**Cost.** The kit's page takes 3.7 MB of memory, 0.3 MB less than the first version's; nothing ticks that did not before.
+**Cost.** The kit's page takes about 3.7 MB of memory (it varies a little with how a bake packs it), 0.3 MB less than the first version's; nothing ticks that did not before.
 
 **Picks of the builder and the orchestrating session, open to overturn:**
 
@@ -33,7 +35,7 @@ mesh and single wires lie before him and nothing before his head. The police's r
   there. What says that it is shut is the arm across the road, the signal and the booth. The alternative is a sign that stands out to the side, which the
   player turned down.
 - The signal beside the cabinet shows red until the arm is wholly up, then nothing. The alternative is a green, which could read as an invitation to her.
-- The cabinet is smaller and the counterweight's arm shorter than in the photographs, for want of room between the lane and the guard before the booth.
+- The counterweight's arm is shorter than in the photographs, for want of room between the curb and the guard before the booth.
 - The stack of sandbags at the right booth's corner toward the road is gone on a street running up, and the one before the guard's place at the upper
   booth is one row deep in place of two on a street running across. The alternative on a street running up is a single bag's length farther along.
 - KEEP OUT hangs on the army's fence on a street running up and stands on a board beside it on one running across.
