@@ -133,6 +133,8 @@ const THOUGHT_CROSS_STREET := "The sidewalk is blocked. I should cross the stree
 const THOUGHT_TURN_HERE := "Both sidewalks are blocked. I'll turn here."
 const THOUGHT_PARK := "I should take her to a park. She'll sleep there."
 const THOUGHT_CHALK_MARK := "Hmm, what is that chalk mark?"
+## The first time she sees the baby asleep (`HeadHomeWatcher`).
+const THOUGHT_HEAD_HOME := "She's asleep. I should head back home."
 ## The thought of a district door she may walk through (`WalkThroughHutWatcher`), a checkpoint hut.
 const THOUGHT_GUARD_HUT := "I can walk through the gatehouse."
 
