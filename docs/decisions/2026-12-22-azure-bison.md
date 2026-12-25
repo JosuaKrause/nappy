@@ -11,13 +11,13 @@ The fire stands below the next floor, so she crosses that hallway and comes out 
 step onto the hallway's door sends the masked man down them from the top floor; she runs to the lobby's door. The front of
 her home has three floors (`City.HOME_BUILDING_FLOORS`), the neighbor's boarded window on the top one, and a suite holds the two equal.
 
-**The door to his stairs puts her down on the landing, 50px below the doorway's middle** (`Door.lower_by`,
+**The door to his stairs puts her down on the landing, 58px below the doorway's middle** (`Door.lower_by`,
 `InteriorMapPlan.comes_out_at()`), and no other door does. The doorway is beside the foot of the flight he comes down,
 and the lobby's door lies 49 degrees below level from there, so from the doorway a stick pointed at that door walked her
-up the flight into him, which was the fault of three reviews in a row. From the landing every stick from level down takes
-her to the flight down. **He starts 45px down his line** (`BuildingPlan.PURSUER_STARTS_DOWN`), on the first steps of the
-top flight: from the top landing somebody who walks was out of the lobby's door before he had them. His speed and his
-badge are unchanged, and his warning is 1.02s of the 1.0 every danger owes.
+up the flight into him, which was the fault of three reviews in a row. From the landing every stick from straight left to
+80 degrees below it takes her to the flight down. **He starts 50px down his line** (`BuildingPlan.PURSUER_STARTS_DOWN`),
+on the first steps of the top flight: from the top landing somebody who walks was out of the lobby's door before he had
+them. His speed and his badge are unchanged, and his warning is 1.02s of the 1.0 every danger owes.
 
 **It takes the place of these words of the player's:**
 
@@ -35,24 +35,28 @@ did not have, and with it nobody could stand for more than 0.2 to 0.5 s, by line
 (coral-rabbit). Without it the masked man needs no pace of his own.
 
 **How long she may stand before she runs**, in seconds from the moment the door's picture is there, measured with her
-real body, the real doors and their fades (`tests/probes/escape_stairwell_guard_trigger.gd`), over his catch of 23.5px:
+real body, the real doors and their fades, her stick and run key held from the first tick she can move
+(`tests/probes/escape_stairwell_guard_trigger.gd`), over his catch of 23.5px. "Nearest" is until the lobby's door takes
+her; in that door's fade he comes a little nearer.
 
 | what she does | through | nearest he comes |
 |---|---|---|
-| a stick from straight left to 80 degrees below, running, stood 0 to 0.6 | every one | 43px at 0.6, 19 past his catch |
+| a stick from straight left to 80 degrees below, running, stood 0 to 0.6 | every one | 39px at 0.6, 15.5 past his catch (37 in the fade) |
 | the same held all but straight down (85, 90 degrees) | none: she runs into the landing's floor | |
 | down the landing first and then turning, stood 0.6 | all seven lines | 36px on the slowest, 12.5 past |
-| the same, stood 0.7 | six of seven | |
-| the same, stood 0.8 or more, 1.2 included | none | |
+| the same, stood 0.7 | all seven | the slowest by half a px |
+| the same, stood 0.8 | one of seven | |
+| the same, stood 0.9 or more, 1.2 included | none | |
 
-- **A walker** is caught with the stick straight left or from 45 degrees below it on, and at 5 to 40 degrees gets away by
-  0.5 to 2.5 px past his catch, as the door's fade is taking her. By the lines down the landing first, six of seven are
-  caught; the one steered the shortest way gets away by about 5 px.
+- **A walker** who already holds her way as the picture appears gets away with a stick from straight left to 60 degrees
+  below it, by 2.5 to 6.5px past his catch, as the door's fade is taking her; from 65 degrees she is caught. Setting off
+  0.1s later she is caught but at 45 and 50 degrees, by half a px; 0.2s later on every stick. By the lines down the
+  landing first, three of seven get away by about 4.5px and four are caught.
 - **Walking for 1.5 s and then running** gets through on every line; after 2 s two of seven are caught.
-- **Up the wrong flight**, up and toward him, and then running: 0.2 s is in time after up to 0.3 s of standing, 0.35 s after up
-  to 0.1 s, half a second never.
+- **Up the wrong flight**, up and toward him, and then down the landing and running: 0.2 s is in time after up to 0.3 s of
+  standing, 0.35 s after up to 0.1 s, half a second never.
 - **Standing where she is put down** is caught 0.9 s after the picture.
-- **Turning back to the door** works only at once, walking or running, or about 0.1 s after at the latest.
+- **Turning back to the door** works only as the stairs appear, walking or running, or about 0.1 s after at a run.
 
 **The player's sentence on going back is not kept, open to their overturn:** "some masked pursuers that run up the stairs
 that can be avoided by going into a corridor and letting them pass." (the record M102, the finale's brief). The door takes
@@ -61,24 +65,32 @@ walk back, and he never passes, since a new man comes each time she steps out. T
 and he comes past the very door she came through. Keeping the sentence takes two changes: he runs down once and is gone (a
 small change to who is sent at the door), and she has time to get back, which means putting her down in the doorway again,
 where the stick pointed at the lobby's door walks her into him, or a man who starts later, whom a walker then gets away
-from. The review item asks it. So does it ask of "we don't need to place her far away" (PLAYTEST-58), said of where a
-checkpoint hut released her and of going back in by accident; here the door puts her down a tile and a half lower, and the
-latch still keeps the door from taking her back by accident.
+from. The review item asks it.
 
-**Tried and not taken:** where the door puts her down, 40 and 44px below the doorway (the sticks nearest level were still caught),
-and 48, which lies on the edge between two rows of the landing, where two runs of one probe differed; changing what a
-press does on that flight while he is after her, against the player's stair rule in one room; a hint telling her to go
-down the landing first, for a trap that need not be there; a man who starts later, which lets walkers get away; his line
-carried on to the lobby's door, which catches nobody more, since he is 38 to 81px behind as the door takes them; a start
-50px down his line, which leaves 5 ms over the warning owed; a pace of his own (190, 192, 193, 195 and 200 px/s), which
-catches walkers who use the dark and leaves a runner less time; and, at her earlier pace, a man who comes down slower
-while she stands in the doorway, against the rule that a charger from off screen enters her view already charging. The
-1.2 s on every line that was asked for first cannot be had with a man who runs at one pace.
+**Two things here depart from what the player said of the door's flag (PLAYTEST-58), both open to their overturn:** "it
+should work that she has a flag "just spawned" that only resets once she leaves the area. that way she can't accidentally
+go back and we don't need to place her far away", and of the building's doors "same mechanism can be reused in the escape
+scene when going through doors". She is put down farther away at this door, and while he is after her a door takes her
+back before she has left its area, which is what is left of going into a corridor to let him pass. While nobody is after
+her the flag holds as they said it: she must leave the area first, and at this door the area reaches as much further as
+she is put down.
+
+**Tried and not taken:** where the door puts her down, 40 and 44px below the doorway (the sticks nearest level were still
+caught), 48, which lies on the edge between two rows of the landing, where two runs of one probe differed, and 50, where
+plain left held from the first tick was caught (hidden by a rig that walked her 14px down before it held the stick; 56
+would do, 58 leaves more room); changing what a press does on that flight while he is after her, against the player's
+stair rule in one room; a hint telling her to go down the landing first, for a trap that need not be there; a man who
+starts later, which lets walkers get away; his line carried on to the lobby's door, which catches nobody more; a start
+45px down his line, which leaves a runner 3px more and lets a walker who sets off 0.1s late get away from 25 to 55
+degrees; a pace of his own (190, 192, 193, 195 and 200 px/s), which catches walkers who use the dark and leaves a runner
+less time; and, at her earlier pace, a man who comes down slower while she stands in the doorway, against the rule that a
+charger from off screen enters her view already charging. The 1.2 s on every line that was asked for first cannot be had
+with a man who runs at one pace.
 
 **Picks of the assistant's, open to the player's overturn:**
 
-- **She is put down 50px below the doorway on his stairs** (above).
-- **He starts 45px down his line** (above).
+- **She is put down 58px below the doorway on his stairs** (above).
+- **He starts 50px down his line** (above).
 - **He may catch a walker on the threshold of the lobby's door**, while its fade begins, as on `main`, where the catch is
   asked every tick, fade or not. No runner is caught there.
 - **She waits at every door until its picture is there** (above), a third of a second at each of the building's five.
@@ -91,8 +103,7 @@ while she stands in the doorway, against the rule that a charger from off screen
   on the flight down, and in the building a press more than 5 degrees off straight into a wall slides her along it, for the street's 15.
   A leaning face in place of an upright one was tried and still stopped her in places.
 - **The door takes her back in at once while he is after her**, when she presses into its opening or steps up onto its tile.
-  Any other door waits until she has been 48 px from it, and she was caught at a door that ignored her. A door that put
-  her down off its tile takes a step up onto the tile as going back whether or not he is after her. Crossing its tile
+  Any other door waits until she has been 48 px from it, and she was caught at a door that ignored her. Crossing its tile
   on the way down, off the wrong flight, is no turning back; it was at first, and put her back in the hallway.
 - **A fresh man each time she takes that door again.** The first stays on his stairs otherwise, and going back in would be the way
   to be rid of him.
@@ -109,8 +120,8 @@ somebody who hesitated on the masked man's stairs with 18 to 43 points at its do
 - **What she brings in:** two hallways and a stair that gave it back are gone, so the lobby gives it back
   (`InteriorScene.EXCITEMENT_DECAY_LOBBY_MULTIPLIER`): from his stairs to the basement it was 9.5 s of walking and is about 3 s. She
   is at 0 at the basement's door in every walk measured that ran only from him.
-- **When:** somebody who never stops is there 15.3 s in and walks on 0.35 s later, for 21.3 s on three hallways. The vents and
-  the bangs run 5.4 s ahead (`BuildingPlan.FINALE_CLOCKS_AHEAD`), 0.25 s less than she now arrives sooner.
+- **When:** somebody who never stops is there 15.2 s in and walks on 0.35 s later, for 21.3 s on three hallways. The vents and
+  the bangs run 5.4 s ahead (`BuildingPlan.FINALE_CLOCKS_AHEAD`), 0.35 s less than she now arrives sooner.
 
 The meter at the exit, by how long she stands on the first hallway she crosses, running only from the masked man, both parents
 the same (`docs/evidence/escape-two-hallways-2026-12-22/basement.txt`):
@@ -118,13 +129,14 @@ the same (`docs/evidence/escape-two-hallways-2026-12-22/basement.txt`):
 | stands, s | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | three hallways | 46 | 23 | 16 | 13 | 49 | 25 | 12 | 7 | 69 | 47 | 35 | 20 | 23 | 27 | 14 | 12 | 42 | 41 | 29 | 17 | 31 | 55 | 42 | 13 |
-| two | 43 | 37 | 9 | 6 | 45 | 26 | 13 | 2 | 18 | 48 | 35 | 21 | 16 | 28 | 15 | 5 | 38 | 42 | 29 | 15 | 23 | 56 | 43 | 28 |
+| two | 44 | 38 | 10 | 5 | 45 | 27 | 14 | 2 | 15 | 50 | 37 | 22 | 15 | 29 | 16 | 5 | 38 | 43 | 31 | 16 | 21 | 57 | 44 | 29 |
 
-And by how long she stands on his stairs once she sees them, after 0 to 4 s in the hallway: after 0.2 s 46 to 6 where
-three hallways gave 42 to 12, after 0.6 s 40 to 3 where they gave 24 to 13. The most any of them is above three hallways is
-18 (39 for 22, 0.6 s in the hallway and 0.2 s on the stairs). After 0.8 s on the stairs he has her. Nobody who ran only from
-him cried. Somebody who runs all the way cries on every one of three walks with three hallways, and on one of three with two,
-the other two getting out with the meter at 100. The building takes 21.3 s in place of 26.7 for one who never stops.
+And by how long she stands on his stairs once she sees them, after 0 to 4 s in the hallway: after 0.2 s 46 to 7 where
+three hallways gave 42 to 12, after 0.6 s 41 to 3 where they gave 24 to 13. The most any of them is above three hallways is
+19 (46 for 27, 4 s in the hallway and 0.4 s on the stairs), and the highest is 64 where three hallways had 50 (8 s and 0.4 s).
+After 0.8 s on the stairs he has her. Nobody who ran only from him cried. Somebody who runs all the way cries on every one of
+three walks with three hallways, and on one of three with two, the other two getting out with the meter at 100. The building
+takes 21.3 s in place of 26.7 for one who never stops.
 
 **Tried:** without the lobby's share, 93 at the exit after 8 s and a stand of 0.4 s. At an earlier pace of hers: no clocks ahead,
 79 for no wait where three hallways gave 15; the first bang alone moved to 14 s, 98 after 10 s; every bang due on his stairs

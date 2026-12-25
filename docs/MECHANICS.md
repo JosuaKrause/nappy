@@ -2208,39 +2208,42 @@ where the masked man is.
 **She has to run to the door** *(inbox #764 in minty-lemur, the player: "player should have to run to
 the door")*. She comes out on the landing in the middle of the right stairs and a masked man runs down them
 from the top floor after her, past her door and on to the lobby's landing. **That door puts her down on the
-landing, 50px below the doorway's middle** (`InteriorMapPlan.comes_out_at()`; every other door puts her
+landing, 58px below the doorway's middle** (`InteriorMapPlan.comes_out_at()`; every other door puts her
 down in its doorway), since the doorway is beside the foot of the flight he comes down and the lobby's
 door lies down and to the left: from there a stick pointed at that door takes her to the flight down. **Her
 step onto the hallway's door sends him** (`EventPlan.come_whenever_she_steps_on()`, `SetOffWatch`): his
 badge goes up on the door's side of the screen as the door closes behind her, and he sets off 0.22s
 later, while it is dark, from the first steps of the top flight (`BuildingPlan.PURSUER_STARTS_DOWN`,
-45px down his line). **She cannot set off before the picture of his stairs is there**, which is the rule
+50px down his line). **She cannot set off before the picture of his stairs is there**, which is the rule
 at every door of the building (`Stroller.come_out_of_a_door()`, `InteriorScene.FADE_SECONDS`): what she
 has held since before the door takes her on from that moment, so nothing on the way is won or lost in the
 dark. As the picture stands he is on the flight above her, in her view, about 165px away. He runs at the
 pace of everybody who chases her on foot (`Tuning.PURSUER_SPEED`, 175.5px/s) against her walk of 124 and
 her run of 227.
 
-**A runner gets through whatever way down she holds**, from straight left to 80 degrees below it, if she
-stands no longer than 0.6s once the picture is there: he comes no nearer than 43px, 19 past his catch
-(`EventCatalogue.MASKED_PURSUER_CATCH`, 23.5px). Held all but straight down the stick runs her into the
-landing's floor, where she stands and is caught. Going down the landing first and then turning, she has
-the same 0.6s, with 12.5px to spare on the slowest such line; 0.7s is in time on most of them and 0.8s on
-none. **A walker is caught on most lines and gets away by a hair on the rest**: caught with the stick
-straight left or from 45 degrees below it on, out by 0.5 to 2.5px at 5 to 40 degrees, as the door is
-taking her, and by about 5px on the shortest way somebody could steer. Walking down for a second and a
-half before she runs is in time on every line. A fifth of a second up the wrong flight, up and toward
-him, is in time if she stood no longer than 0.3s first, a third of a second if she stood no longer than
-0.1s, and half a second is not. `tests/probes/escape_stairwell_guard_trigger.gd` prints all of it.
+**A runner gets through on every stick from straight left to 80 degrees below it** if she stands no longer
+than 0.6s once the picture is there, whether the stick was held through the dark or pushed then. Until the
+lobby's door takes her he comes no nearer than 39px, 15.5 past his catch (`EventCatalogue.MASKED_PURSUER_CATCH`,
+23.5px); in that door's fade no nearer than 37px. Held all but straight down the stick runs her into the
+landing's floor, where she stands and is caught. Going down the landing first and then turning, she has the
+same 0.6s, with 12.5px to spare on the slowest such line until the door takes her; 0.7s is in time on all of them, the slowest by a
+hair, and 0.8s on one. **A walker gets away only if she already holds her way as the picture appears, and
+then by a few pixels**: with a stick from straight left to 60 degrees below it, by 2.5 to 6.5px, as the door
+is taking her; steeper she is caught. Setting off 0.1s later she is caught but at 45 and 50 degrees (by half a
+pixel), and 0.2s later on every stick. Walking down for a second and a half before she runs is in time on
+every line down the landing. A fifth of a second up the wrong flight, up and toward him, is in time if she
+stood no longer than 0.3s first, a third of a second if she stood no longer than 0.1s, and half a second is
+not. `tests/probes/escape_stairwell_guard_trigger.gd` prints all of it.
 
 **There is no waiting him out.** Standing where she is put down is caught 0.9s after the picture is there:
 his line passes within his catch of the doorway and of every corner of the landing below it
 (`InteriorMapPlan.run_down_the_stairs()`). **The door lets her back in at once while he is after her**,
-as soon as she presses into its opening or steps up onto its tile (`InteriorScene.let_her_turn_back_while()`),
-where any other door waits until she has been away from it. She is put down below it, so she is back in
-the hallway only if she turns as the picture stands, or about 0.1s after at the latest; later he has her
-first. Back in the hallway she is safe, and the next step onto the door sends a fresh one from the top.
-On the lobby's threshold a runner is out of his reach, and the chase ends there; a walker he may still
+as soon as she presses into its opening or steps up onto its tile (`InteriorScene.let_her_turn_back_while()`).
+She is put down below it, so she is back in the hallway only if she turns as the picture stands, or about
+0.1s after at a run; later he has her first. Back in the hallway she is safe, and the next step onto the
+door sends a fresh one from the top. **With nobody after her the door takes her again only once she has left
+its area**, as every door does, and here that area reaches as much further as she is put down below the
+tile. On the lobby's threshold a runner is out of his reach, and the chase ends there; a walker he may still
 catch on it, while its fade begins.
 
 **On a stair she walks the stair's own 45 degrees** *(inbox #783 in minty-lemur)*, **and off a stair the way
