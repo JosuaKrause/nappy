@@ -2316,6 +2316,7 @@ func _roadblock_draft(id: String, span: BodySpec.Span, picture: EventDef.Look) -
 	row.body(_spanning_the_widest_street(BodySpec.solid(GroundShape.band(0.0))
 			.walked_round()
 			.going_on()
+			.keeping_off_tree_pits()
 			.as_a_spread(), span))
 	# `GOES_ON` and not `PARKS`: his guard leaves his post and gives chase, and `validate()` refuses
 	# `PARKS` for a row that chases. The concrete band turns cars by its tiles.

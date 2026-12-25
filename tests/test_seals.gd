@@ -115,6 +115,7 @@ func run(t: TestRunner) -> void:
 	_test_a_seal_closes_a_pedestrian_street_wall_to_wall(t)
 	_test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t)
 	_test_a_closed_street_has_no_seal_and_every_other_keeps_its_own(t)
+	_test_a_region_wall_stands_over_no_light_and_in_no_pit(t)
 
 # ------------------------------------------------------------------------ setup ---
 
@@ -2791,3 +2792,56 @@ func _test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t: TestRun
 					t.check(not SealPlanner.offers(Shipped.rows(), candidate, day, has_trees, false),
 							"day %d: %s, made for pedestrian streets, seals no other street"
 							% [day, candidate.id])
+
+# ------------------------------------------------------------------- the wall ---
+
+## **A region wall stands over no traffic light and in no tree's pit, and keeps to its mouth where nothing is there**
+## (`SealPlanner.place_hard_on()`), on a drawn city's street that runs across from the main road, with its lights laid:
+## the light on the sidewalk against that junction moves the whole wall in from it, the fewest tiles that clear it, the
+## far end's wall stands on the mouth tile, and an alley opening onto the street holds it short of the alley, where the
+## light it then stands over is the one taken down (`SealPlanner.lights_in_a_wall()`). A tree where the wall would stand
+## moves it further in, asked with a tree and no light.
+func _test_a_region_wall_stands_over_no_light_and_in_no_pit(t: TestRunner) -> void:
+	var map := StreetMap.full(_CRASH_MAIN_ROAD)
+	map.lay_fixtures([Fixture.Kind.TRAFFIC_LIGHT] as Array[Fixture.Kind])
+	var segment := map.street_network().by_key(Vector3i(_CRASH_MAIN_ROAD, 2, 0))
+	var rect := segment.tile_rect()
+	var lit := _wall_tiles_in(t, map, segment, true)
+	t.check(lit > 0 and map.fixtures().of_kind(Fixture.Kind.TRAFFIC_LIGHT).any(func(light: Fixture) -> bool:
+			return rect.has_point(light.tile())),
+			"a wall at the main road's end stands in from the light on its first tile (%d tiles in)" % lit)
+	var rule := FixtureGroundRule.new(map)
+	var wall := SealPlanner.place_hard_on(Shipped.rows(), map, segment, "roadblock", true)
+	var back := Vector2(Lattices.game().sizes().tile().x, 0.0)
+	t.check(wall.any(func(body: EventPlan) -> bool:
+			return rule.stands_over_a_foot(body.row(), body.placed_at() - back, body.faces())),
+			"and one tile nearer the junction it would not")
+	t.check(SealPlanner.lights_in_a_wall(map, segment, wall).is_empty(), "so no light is taken down")
+	t.check(_wall_tiles_in(t, map, segment, false) == rect.size.x - 1,
+			"a wall at the end with nothing there stands on its mouth")
+
+	var curb := rect.position.y + segment.section().curb_lanes()[0]
+	var tree: Array[Vector2i] = [Vector2i(rect.position.x + 1, curb)]
+	var past_the_tree := _wall_tiles_in(t, DrawnStreetMap.drawn(_CRASH_MAIN_ROAD, tree), segment, true)
+	t.check(past_the_tree > 0, "a tree where it would stand moves it in (%d tiles)" % past_the_tree)
+
+	var opening := Vector2i(rect.position.x + lit, rect.position.y - 1)
+	map.fill_rect(Rect2i(opening, Vector2i.ONE), GameEnums.TileType.ALLEY)
+	var held := SealPlanner.place_hard_on(Shipped.rows(), map, segment, "roadblock", true)
+	t.check(held.all(func(body: EventPlan) -> bool: return map.world_to_tile(body.placed_at()).x == rect.position.x),
+			"an alley %d tiles from the junction holds the wall on its mouth" % lit)
+	var down := SealPlanner.lights_in_a_wall(map, segment, held)
+	t.check(down.size() == 1 and rect.has_point(map.world_to_tile(down[0])),
+			"and the one light it then stands over is taken down (%s)" % [down])
+
+## How many tiles in from its street's `a` end the wall at `at_a` stands, checked to be one straight row over no
+## fixture's foot and in no tree's pit.
+func _wall_tiles_in(t: TestRunner, map: CityMap, segment: StreetNetwork.Segment, at_a: bool) -> int:
+	var rule := FixtureGroundRule.new(map)
+	var wall := SealPlanner.place_hard_on(Shipped.rows(), map, segment, "roadblock", at_a)
+	var along := map.world_to_tile(wall[StreetSpread.ROAD].placed_at()).x
+	for body in wall:
+		t.check(map.world_to_tile(body.placed_at()).x == along, "the wall is one row across its street")
+		t.check(not rule.stands_over_a_foot(body.row(), body.placed_at(), body.faces()),
+				"and its body at %s stands over nothing" % body.placed_at())
+	return along - segment.tile_rect().position.x

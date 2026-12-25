@@ -10,7 +10,7 @@ extends RefCounted
 ## (`COVERS`, from the model's render, `docs/evidence/curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24/pictures/
 ## things.json`; the signs are in it) under the pieces the row is laid out of (`RoadblockPieces`). A fixture is in a row where
 ## its foot, a street tree's pit or a precinct post's tile meets one of those rects; a guard's post in a fixture is counted
-## apart. `GG_DAYS` names the days (all of 7 to 14 by default).
+## apart, and a light the day takes down (`RegionPlan.lights_taken_down()`) is not counted as standing. `GG_DAYS` names the days (all of 7 to 14 by default).
 ##
 ## Prints one `GG` line per row found in a fixture, and `GG_TOTAL` lines: rows, rows with each kind of fixture, by day
 ## and by what placed the row, with the closed streets counted beside them.
@@ -67,6 +67,8 @@ func _one_day(t: TestRunner, i: int, day: int) -> void:
 	# The region wall's bodies stand before the dawn places anything.
 	plans.append_array(the_day.standing())
 	_count("closed_streets day %02d" % day, the_day.closures().size())
+	var down := RegionPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), the_day.tree()).lights_taken_down()
+	_count("lights_down day %02d" % day, down.size())
 	for plan in plans:
 		if not plan.is_placed() or not plan.row_id() in ["roadblock", "closing_roadblock"]:
 			continue
@@ -76,7 +78,10 @@ func _one_day(t: TestRunner, i: int, day: int) -> void:
 		var way := "across" if stance.lies_vertically() else "up"
 		for kind: String in _fixtures_in(map, _guard_posts(plan, stance)):
 			_count("guard_in %s day %02d" % [kind, day])
+		if plan.is_in_the_wall():
+			_count("wall_tiles_in %d" % _tiles_in(map, plan.placed_at()))
 		var found := _fixtures_in(map, _drawn(stance, day))
+		_without(found, "TRAFFIC_LIGHT", down)
 		if found.is_empty():
 			continue
 		_count("rows_with_any day %02d %s" % [day, placed_by])
@@ -85,6 +90,27 @@ func _one_day(t: TestRunner, i: int, day: int) -> void:
 		print("GG city %d day %d | %s %s | at %s | %s" % [i, day, placed_by, way, stance.center(), found])
 	the_day.city.free()
 	_count("msec day %02d" % day, Time.get_ticks_msec() - started)
+
+## How many tiles `at`, on a street, is in from the nearer end of its street; -1 off every street.
+static func _tiles_in(map: CityMap, at: Vector2) -> int:
+	var tile := map.world_to_tile(at)
+	var segment := map.street_network().segment_containing(tile)
+	if segment == null:
+		return -1
+	var rect := segment.tile_rect()
+	var along := tile.x - rect.position.x if segment.horizontal else tile.y - rect.position.y
+	var long := rect.size.x if segment.horizontal else rect.size.y
+	return mini(along, long - 1 - along)
+
+## Takes the places of `taken` out of `found`'s list of `kind`, and the list with it once it is empty.
+static func _without(found: Dictionary, kind: String, taken: Array[Vector2]) -> void:
+	if not found.has(kind):
+		return
+	var places: Array[Vector2] = found[kind]
+	for place in taken:
+		places.erase(place)
+	if places.is_empty():
+		found.erase(kind)
 
 static func _drawn(stance: BodyStance, day: int) -> Array[Rect2]:
 	var force := "army" if BarrierKit.force_on(day) == BarrierKit.Force.ARMY else "police"

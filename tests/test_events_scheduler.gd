@@ -681,6 +681,8 @@ func _test_nothing_beside_the_routes_stands_on_the_main_road(t: TestRunner) -> v
 	var across := EventScheduler.across_the_section(def, builder, map, side, _rng(13))
 	t.check(across != null and side.tiles().has_point(map.world_to_tile(across.placed_at())),
 			"a side street's section takes a roadblock across it, inside the section")
+	t.check(across != null and not FixtureGroundRule.new(map).stands_over_a_foot(across.row(), across.placed_at(),
+			across.faces()), "and over none of the city's fixtures")
 	t.check(_has_a_carriageway(map, main)
 			and EventScheduler.across_the_section(def, builder, map, main, _rng(13)) == null,
 			"a section of the main road takes none")

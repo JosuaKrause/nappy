@@ -40,7 +40,8 @@ extends RefCounted
 ## whole atom** on every claim. The round-robin is what keeps the regions comparable in size
 ## rather than the first seed eating the map before the others start.
 ##
-## **The wall stands at a boundary crossing's mouth, one tile deep, never its midpoint.** A segment
+## **The wall stands at a boundary crossing's mouth, one tile deep, never its midpoint**, or a few tiles in from it where
+## a light or a tree stands at the mouth (`SealPlanner.place_hard_on()`). A segment
 ## has two mouths and the wall stands at one of them (`CityMap.wall_stands_at_a()`, decided at
 ## generation); an alley has two mouths and, when it is a crossing, both are walled. A midpoint
 ## band reaches roughly two tiles either way at the checkpoint row's own radius, wide enough to
@@ -607,7 +608,9 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec,
 	for segment in plan.wall_segments():
 		var default_at_a := _region_of_junction(map, segment.a) < _region_of_junction(map, segment.b)
 		var at_a: bool = map.wall_stands_at_a(segment.key(), default_at_a)
-		plan.add_wall_plans(SealPlanner.place_hard_on(rows, map, segment, _WALL_DEF_ID, at_a))
+		var wall := SealPlanner.place_hard_on(rows, map, segment, _WALL_DEF_ID, at_a)
+		plan.add_wall_plans(wall)
+		plan.take_down_lights(SealPlanner.lights_in_a_wall(map, segment, wall))
 	# The street doors' bodies, all stood by now: an alley's mouth body stands clear of them
 	# (`SealPlanner.alley_mouth_wall()`).
 	var street_doors := plan.door_plans().duplicate()

@@ -2438,7 +2438,7 @@ giant region holding every calm area, since an alley touches all four corners of
 alley is a **crossing** instead when the ground at its two mouths (see below) belongs to two
 different regions; one whose two mouths agree is left untouched, exactly as it always was.
 
-**The wall stands at a crossing's mouth, one tile deep, never a segment's midpoint.** A boundary
+**The wall stands at a crossing's mouth, one tile deep.** A boundary
 segment's wall stands at one of its two ends (`CityMap.wall_stands_at_a()`, decided at generation);
 a crossing alley's wall stands at both of its mouths. One tile deep is deliberate: the roadblock
 row's own width reaches roughly two tiles along a street each way, wide enough to cover a nearby
@@ -2452,6 +2452,16 @@ row's own band (84px either way on a street of 240px, 104 on one of 288), which 
 region at its **far** end, away from the wall — which end carries it is nudged at generation so that
 matching an alley's other, real bordering street's ground keeps as many alleys as possible from
 becoming crossings at all.
+
+**No body of a street's wall stands over a traffic light or in a tree's pit where it can help it**
+(`SealPlanner.place_hard_on()`). Where one would at the mouth, as over the main road's light on a side
+street's first tile, the whole wall stands the fewest tiles in from the junction at which none does,
+and the light stands before it. It goes at most to two tiles short of the other end, and short of the
+first alley or archway that opens onto the street, which a wall may not let her round. **A wall with
+no tile clear of both stands clear of the pits, and the light it stands over is taken down for the
+day** (`RegionPlan.lights_taken_down()`; `City` shows no head there). It is the light of the street
+the wall holds, which no car drives, so the signals keep their times. A wall with no tile clear of
+the pits stands at its mouth, the tree in it, and its light there is taken down as well.
 
 **A boundary segment's wall stands as three `roadblock` bodies across the street — sidewalk, road,
 sidewalk — and posts four guards between them, never six.** *(2026-09-25, PLAYTEST-135, statement
@@ -3441,8 +3451,10 @@ Top-down camera with a fake vertical extrusion:
   reaches, the same way it refuses a closed street, and `SealPlanner._seal_along_tile` steps a
   seal's bodies along the street to the nearest clear cross-section. Both refuse where the
   candidate is offered rather than moving something afterwards. So a van, a café, a market stall,
-  a yeller, a dog walker or a seal is never in or behind a tree, and the only thing that ever
-  stands in a pit is the tree that fell out of it. The escape's own plan keeps the same rule
+  a yeller, a dog walker or a seal is never in or behind a tree. A roadblock's row is wider than the
+  tiles it is offered, so it keeps the whole of its drawn ground off a tree's pit
+  (`BodySpec.keeps_off_tree_pits()`, `FixtureGroundRule`), and the region wall does the same as far
+  as the street lets it ("Regions and the wall"). The escape's own plan keeps the same rule
   through the same two functions — `EventScheduler.street_ground` refuses a tree's ground and
   `SealPlanner.plan_day` steps its seals off one — **with one exception the escape has and a
   day does not**: a seal stepped off a tree may land on ground one of the chains walks, and there
@@ -3488,7 +3500,7 @@ Top-down camera with a fake vertical extrusion:
   **Two rows may**: a protest and a firefight, people in ranks from curb to curb of a crossing
   (`EventDef.stands_in_ranks()`), reach onto its corners, and a lamp may stand among them. A scene recipe's own ground has none.
 - **A crossing of the main road has up to eight poles**: up to four traffic lights (none where there is no
-  sidewalk under one) and four **lights for people on foot** (`WalkLight`), one at each end of the two walks
+  sidewalk under one, and none the region wall takes down for the day) and four **lights for people on foot** (`WalkLight`), one at each end of the two walks
   over the main road, 6px behind both roads and turned toward whoever
   comes over the main road to it, 54px high against the traffic light's 72. The figure is green while the walk is open
   (`TrafficSignals.walk_is_open()`), which is while the side street has its green, and red otherwise. **It turns red with

@@ -1270,7 +1270,14 @@ static func _place_hard(rows: EventCatalogue, map: CityMap, segment: StreetNetwo
 ## **One tile deep, at `at_a`'s end, not the segment's midpoint** — the region wall's own geometry,
 ## different from `_place_hard`'s: a region boundary is not met the way an ordinary seal is, it
 ## bounds two regions from one end, and the whole of the segment's ground on the far side of the
-## wall stays walkable right up to the one-tile band the wall itself occupies. The row's own shape
+## wall stays walkable right up to the one-tile band the wall itself occupies.
+##
+## **No body of the wall stands over a fixture or a tree's pit** (`FixtureGroundRule`): where one would at the mouth, as
+## over the main road's traffic light on a side street's first tile, the whole wall stands the fewest tiles in from the
+## junction at which none does, the light left standing before it. Where no tile it may stand on
+## (`_farthest_in_of_a_wall()`) is clear of everything, it stands the fewest tiles in at which no body is in a pit, and
+## the light it stands over is taken down for the day (`lights_in_a_wall()`): the light of the road the wall shuts. Where
+## every such tile has a tree's pit it stands at the mouth, and the light there is taken down too. The row's own shape
 ## is overridden to a point of `Tuning.TILE_SIZE` (32px) for the same reason — the catalogue row's
 ## own band, 84px either way on a street running across and 104 on one running up, would reach clean over a through-
 ## alley's mouth at the next street along if the wall's body sits at the row's own width. The bodies
@@ -1300,13 +1307,58 @@ static func place_hard_on(rows: EventCatalogue, map: CityMap, segment: StreetNet
 	# whatever shape the row carries as a catalogue candidate; the rest of what its body says is kept.
 	sealed.body(candidate.body().reshaped(GroundShape.point(Tuning.TILE_SIZE)))
 	var def := sealed.build()
-	var positions := StreetSpread.by_bands(map.tile_rect_to_world(segment.mouth_rect(at_a)),
-			segment.horizontal, segment.section())
 	var road_def := _the_walls_road_body(def)
+	var rule := FixtureGroundRule.new(map)
+	var farthest := _farthest_in_of_a_wall(map, segment, at_a)
+	var out_of_the_pits: Array[EventPlan] = []
+	for tiles_in in farthest + 1:
+		var planned := _a_wall_in_from_its_mouth(map, segment, at_a, tiles_in, def, road_def)
+		if planned.all(func(body: EventPlan) -> bool:
+				return not rule.stands_over_a_foot(body.row(), body.placed_at(), body.faces())):
+			return planned
+		if out_of_the_pits.is_empty() and planned.all(func(body: EventPlan) -> bool:
+				return not rule.stands_in_a_pit(body.row(), body.placed_at(), body.faces())):
+			out_of_the_pits = planned
+	if not out_of_the_pits.is_empty():
+		return out_of_the_pits
+	return _a_wall_in_from_its_mouth(map, segment, at_a, 0, def, road_def)
+
+## **Where the traffic lights of `segment` stand that a body of `wall`, the region wall across it, stands over**: what a
+## wall that had no tile clear of them takes down for the day (`RegionPlan.take_down_lights()`). The signals keep their
+## times; the street's cars never come, since it is held.
+static func lights_in_a_wall(map: CityMap, segment: StreetNetwork.Segment, wall: Array[EventPlan]) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for body in wall:
+		for light in map.fixtures().under(Fixture.Kind.TRAFFIC_LIGHT, BodyStance.of_plan(map, body).pieces()):
+			if segment.tile_rect().has_point(light.tile()) and not found.has(light.place()):
+				found.append(light.place())
+	return found
+
+## The region wall's three bodies across `segment`, `tiles_in` tiles in from the mouth at `at_a`'s end.
+static func _a_wall_in_from_its_mouth(map: CityMap, segment: StreetNetwork.Segment, at_a: bool, tiles_in: int,
+		def: EventDef, road_def: EventDef) -> Array[EventPlan]:
+	var row := segment.mouth_rect(at_a)
+	var inward := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
+	row.position += inward * (tiles_in if at_a else -tiles_in)
+	var positions := StreetSpread.by_bands(map.tile_rect_to_world(row), segment.horizontal, segment.section())
 	var planned: Array[EventPlan] = []
 	for i in positions.size():
 		planned.append(EventPlan.new(road_def if i == StreetSpread.ROAD else def, positions[i]))
 	return planned
+
+## **The most tiles in from its mouth a region wall on `segment` may stand**, the mouth being the end it bounds: short of
+## the street's other end by two tiles, past the middle where nothing nearer is clear, and short of the first alley or archway that opens onto the street from that end by a tile
+## more, since its bodies reach into the tiles beside their own and an opening before the wall would let her round the
+## region's boundary (`_mouths_onto()`).
+static func _farthest_in_of_a_wall(map: CityMap, segment: StreetNetwork.Segment, at_a: bool) -> int:
+	var rect := segment.tile_rect()
+	var long := rect.size.x if segment.horizontal else rect.size.y
+	var farthest := long - 3
+	for mouth: Array[Vector2i] in _mouths_onto(map, segment):
+		for tile in mouth:
+			var along := tile.x - rect.position.x if segment.horizontal else tile.y - rect.position.y
+			farthest = mini(farthest, (along if at_a else long - 1 - along) - 2)
+	return maxi(farthest, 0)
 
 ## The region wall's own road body: `def` with its posted guards removed on both sides and its body
 ## as long as the road it stands on is wide, its depth kept (`BodySpec.Span.ROAD`, which the plan
