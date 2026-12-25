@@ -5,7 +5,7 @@ curb, and her thought about it while the crosswalk is still beside her. They are
 thought stands, and say nothing of the third street's van, which the record's table measures.
 
 **Where.** The running game at 75048ce00be951069cd476da4efd2c2543bdb477 with `main` at
-310562e91570983667d45ba49f6ce0bcb5b5febd merged in (`refs/pull/N/head`).
+310562e91570983667d45ba49f6ce0bcb5b5febd merged in (`refs/pull/2841/head`).
 
 **How.** `tools/shot.sh out.png 9 --seed SEED --day 1 --no-save --walk 0.3s4e5p --press key:4 1 --press snapshot_burst 3`,
 with `4w` in place of `4e` on seed 2, whose route goes west. She walks from her door and stands from the fifth second on;
