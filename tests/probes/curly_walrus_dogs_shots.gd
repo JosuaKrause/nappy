@@ -4,8 +4,8 @@ extends "res://tests/probes/curly_walrus_two_men_shots.gd"
 ## ordinary street with no street tree in view, she beside him.
 ##
 ## Not a suite: it draws rather than asserts. `MEN` names the scenes (`dog_walker`, `loose_dog`, `waits`, `comes` and `held`, the
-## dog sent at her across a street dug up from side to side, staged with the crowd taken off since nobody drives through it,
-## and taken a picture every 50 ms of the game, where the others are a picture every three ticks), `WAY` is `-1` for the other way
+## dog sent at her across a street dug up from side to side, staged with the crowd taken off since nobody drives through it), a
+## picture every 50 ms of the game, `WAY` is `-1` for the other way
 ## along the street, `FOLLOW` cuts each picture round the dog, and without it
 ## each is the whole screen, and the rest is as in the file this one extends. The log's `AT` lines say where in each picture the dog, or the man, stands.
 ##
@@ -17,6 +17,8 @@ const WALKS := 260.0
 const RUNS := 560.0
 ## From how far she walks up to the dog that waits, until it notices her.
 const COMES_FROM := 215.0
+## How many drawn frames after it sets off she runs from it, a third of a second, as somebody who sees it come.
+const HER_ANSWER := 20
 ## How far she runs from it at the most.
 const HER_ESCAPE := 900.0
 ## Where she stands before the street that is dug up and where the dog is put down beyond it, in px from the works. She is
@@ -83,6 +85,7 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 	kept.append(thing)
 	await _pass(t, 2)
 	print("SHOT %s %s at %s, faces %s" % [id, place, thing.global_position, thing.facing_now()])
+	var it_ran := 0
 	var pictures := maxi(1, int(float(OS.get_environment("CLIP")) * 60.0 / TICKS_A_PICTURE))
 	for n in pictures:
 		for tick in TICKS_A_PICTURE:
@@ -94,17 +97,15 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 					toward = back
 					back = other
 				var comes := thing.is_waiting() and thing.clock() > 1.0
-				var runs := not thing.is_waiting() and not thing.is_telegraphing() and not thing.is_on_its_way_out() \
-						and _her.global_position.distance_to(hers) < HER_ESCAPE
+				var comes_at_her := not thing.is_waiting() and not thing.is_telegraphing() and not thing.is_on_its_way_out()
+				it_ran += 1 if comes_at_her else 0
+				var runs := comes_at_her and it_ran > HER_ANSWER and _her.global_position.distance_to(hers) < HER_ESCAPE
 				_her.set_physics_process(comes or runs)
 				_hold(back, comes)
 				_hold(toward, runs)
 				_hold("run", runs)
-			if id == "held":
-				# A drawn frame, so that three at `--fixed-fps 60` are 50 ms of the game, the clip's own pace.
-				await t.get_tree().process_frame
-			else:
-				await _pass(t, 1)
+			# A drawn frame, so that three at `--fixed-fps 60` are 50 ms of the game, the clip's own pace.
+			await t.get_tree().process_frame
 		if is_instance_valid(thing):
 			_clear(events, kept)
 		for bubble: Node in t.get_tree().root.find_children("*", "ThoughtBubble", true, false):
@@ -123,8 +124,8 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 		picture.blit_rect(whole, cut, Vector2i.ZERO)
 		picture.save_png("%s/%s-%s-%04d.png" % [OS.get_environment("SHOTS"), id, place, n])
 		if OS.get_environment("TELL") != "":
-			print("TELL %d at %s faces %s clock %.2f from her %.0f %s%s%s" % [n, thing.global_position.round(), thing.facing_now(),
-					thing.clock(), thing.global_position.distance_to(_her.global_position),
+			print("TELL %d at %s she %s faces %s clock %.2f from her %.0f %s%s%s" % [n, thing.global_position.round(),
+					_her.global_position.round(), thing.facing_now(), thing.clock(), thing.global_position.distance_to(_her.global_position),
 					"waits " if thing.is_waiting() else "", "warns " if thing.is_telegraphing() else "",
 					"leaves" if thing.is_on_its_way_out() else ""])
 	for left: EventInstance in kept:

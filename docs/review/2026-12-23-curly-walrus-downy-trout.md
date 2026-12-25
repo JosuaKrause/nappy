@@ -6,7 +6,7 @@ The three dogs and the man who walks one are models now, in place of the old dra
 
 **Does one see in time which dog to run from, by day and at dusk?** Yes or no is enough.
 
-The clips below run at twice the game's pace, so they do not show how much time she has; the game is where that is judged.
+The clips below run at the game's own pace.
 
 ![The dog that comes at her, on the upper sidewalk, as large as on the screen and three times as large](../evidence/curly-walrus-the-dogs-and-the-dog-walker-2026-12-24/in-game/charging-dog-in-game-across.webp)
 

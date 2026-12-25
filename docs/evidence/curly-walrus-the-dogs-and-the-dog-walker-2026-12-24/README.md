@@ -26,8 +26,8 @@ off. No phone was looked at. The leash is a line drawn by code, made from the ta
 ## In the running game
 
 Above or to the left each clip is as large as on the screen, and the rest is the same pixels three times as large. Each shows its
-pictures 50 ms apart. `charging-dog-in-game-gives-up.webp` has a picture every 50 ms of the game and runs at the game's pace; every
-other clip of this folder has a picture every 0.1 s of the game and runs at twice its pace. Seed 4242, day 1, with the game's own
+pictures 50 ms apart, one for every 50 ms of the game, so they run at the game's own pace: read off the pictures she walks 123 px a second
+and runs 230 (the game's 124 and 227), the loose dog goes 164 and the charging one 176. She runs from it a third of a second after it sets off. Seed 4242, day 1, with the game's own
 crowd and cars, but where a row says otherwise.
 
 | File in `in-game/` | What it shows |
@@ -40,8 +40,8 @@ crowd and cars, but where a row says otherwise.
 | `dogs-under-a-roof.png` | On the lower sidewalk of a street running across, where a roof covers the paws: all of them as large as on the screen and three times as large. The black dog sitting and warning, the loose one, the man with his dog |
 | `badge-and-thoughts.png` | The charging dog's badge at the edge of the screen and her thoughts about the other two, three and two times as large as on the screen |
 
-The charging dog across and at dusk is of f4b544d52c58b59fc42bb0597d856828e9d926dc, coming down of 5d1499c25bdecb9fe6d521775ce6d4d47305d1b6, the one that gives up and the still under a roof of
-e20f1d0b2be0224f6316e7c48713645b34dc06ba (`refs/pull/2774/head`), the rest of 4be2d2388cf8580c908d407e4b9d6f6fca4ff83a; the dogs' pictures are the same in all three. The cuts leave out the
+The clips are of 5ad6bf641f8f9c7136ff246f99c6d59cf50ff0ca (`refs/pull/2774/head`), at her pace of #2615. The still under a roof is of
+e20f1d0b2be0224f6316e7c48713645b34dc06ba and the badge and the thoughts of 4be2d2388cf8580c908d407e4b9d6f6fca4ff83a; the dogs' pictures are the same in all three. The cuts leave out the
 roofs' tanks and pipes, which are still old drawings.
 
 ## The pictures
@@ -51,7 +51,7 @@ roofs' tanks and pipes, which are still old drawings.
 | `three-dogs-and-the-man.png` | All of them beside her, as large as in the game and three times as large |
 | `dog-walker-goes-{right,left,down,up}.webp` | He and his dog at 32 px a second; the paving stands still under their feet |
 | `dog-walker-stands.webp` | He holds against the pull, then the dog sniffs, then it looks round |
-| `loose-dog-runs-past.webp`, `loose-dog-runs-down.webp` | The loose dog at 132 px a second |
+| `loose-dog-runs-past.webp`, `loose-dog-runs-down.webp` | The loose dog at 132 px a second, its pace before #2615, when a bound covered what its legs do |
 | `loose-dog-runs-past-slow.webp` | The same pictures at a third of the speed |
 | `every-way-{gaits,poses}.png`, `every-way-moving.webp` | Every way of the map, from the pictures themselves, twice as large as in the game and as large |
 | `pictures/` | Every picture at the game's size, a sheet a pose: a row a way, a column a picture; `things.json` is the table |
@@ -62,7 +62,9 @@ Every clip has a picture each 50 ms, the slow ones each 150 ms.
 
 Read from the table of events and `EventInstance`. **A picture belongs to the ground covered**: it is the share of a cycle that ground
 is, and `cycle` in `things.json` has the pixels of the map a cycle covers along each way, less up and down the screen than across, as the
-camera shortens the ground. So no paw or shoe slides in any direction.
+camera shortens the ground. So no paw or shoe slides in any direction. **In the game a bound covers more than the table says**, since the two
+running dogs are faster than when they were modelled: 56.2 px for the loose one and 87.8 for the charging one, across. What is over what
+the legs cover is covered in the two parts of the bound in which all four paws are in the air (`flying_farther()` in `src/world/modelled_figure.gd`).
 
 | Who | Pose | When the game needs it | Pictures a way | Ways | A cycle covers, px: across, slant, up or down |
 |---|---|---|---|---|---|
@@ -72,15 +74,25 @@ camera shortens the ground. So no paw or shoe slides in any direction.
 | Walked | `walk`, `walk_bark` | Beside him; barking as he walks | 32, 32 | 5 | 19.3, 14.7, 12.4 |
 | | `stands`, `looks`, `sniffs`, `barks` | He has stopped | 8, 4, 8, 2 | 5 | |
 | | `turn_left`, `turn_right` | He turns back | 2, 2 | 9 | |
-| Loose | `gallop`, `gallop_bark` | 132 px a second | 24, 24 | 5 | 45.1, 34.5, 29.0 |
+| Loose | `gallop`, `gallop_bark` | 164 px a second | 24, 24 | 5 | 45.1, 34.5, 29.0 |
 | | `stands`, `looks`, `sniffs`, `barks` | Held up | 8, 4, 8, 2 | 5 | |
 | Charging | `sits`, `rises` | Waiting for her; she is noticed | 8, 6 | 5 | |
 | | `alert`, `alert_bark` | The warning | 8, 2 | 5 | |
-| | `gallop` | The charge, 130 px a second | 24 | 5 | 65.1, 49.8, 41.9 |
+| | `gallop` | The charge, 175.5 px a second | 24 | 5 | 65.1, 49.8, 41.9 |
 | | `trot` | It gives up and leaves, 110 px a second | 24 | 5 | 41.4, 31.6, 26.6 |
 | | `turn_left`, `turn_right` | It comes round on the spot | 2, 2 | 9 | |
 
-- **24 for a run and 32 for a walk:** at full speed the loose dog bounds 2.9 times a second, which a screen of 60 pictures a second shows in 21.
+- **24 for a run and 32 for a walk:** at full speed the loose dog bounds 2.9 times a second across the screen and 4.5 up and down it, the charging one
+  2 and 3.1.
+- **Read off the running game**, every drawn frame at 60 a second, before and after a run's pictures were
+  fitted to the pace of #2615. The game moves things 30 times a second, and before it picked a run's picture once in each of them.
+
+  | | Bounds or steps a second | Pictures shown of one | A paw that is down moves at most |
+  |---|---|---|---|
+  | Loose dog across: before, now | 3.6, 2.9 | 8, 20 | 4.5 px, 1.7 |
+  | Loose dog up the street: before, now | 5.5, 4.5 | 5, 13 | 3.4 px, 0.9 |
+  | Charging dog across: before, now | 2.6, 1.9 | 11, 23 | 2.3 px, 2.7 |
+  | Walked dog across; down (his pace is the same, 32 px a second) | 1.7; 2.6 | 32; 23 | nothing |
 - **5 ways** are east, south-east, south, north-east and north; the western ones are mirrored. **9** are the half turn from north to south by east,
   every 22.5 degrees; coming round to the left through the west is `turn_right` mirrored.
 - **Measured** (`render.py --check-pace`): a standing foot strays from its spot by one picture's ground at most, 0.4 to 1.1 px walking and 1.1 to 2.7 px
