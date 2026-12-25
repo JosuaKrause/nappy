@@ -12,13 +12,15 @@ extends RefCounted
 ## **The back is the rear end alone**: a part of her is at the back while its middle is behind the vehicle's rear end,
 ## and beside the vehicle anywhere further forward, level with a rear wheel included.
 ##
+## `local` in here is a place seen from its middle, along its heading and across it.
+##
 ## What is asked of her where she walks to takes her place and her stroller's, two of `where_she_walks()`'s; they are where she
 ## is unless told.
 
 ## What `over()` answers for a stretch that never is.
 const NOWHERE := Vector2(0.0, -1.0)
-## How much further than touching she has to stay from the band its sides sweep to be clear of it without a look at each of her
-## steps, in px: her place after ten steps is ten sums, each rounded to the px a place in the city is kept to.
+## How much further off than touching she has to be to count as clear of it without a closer look, in px: her place after ten
+## steps is ten sums, each rounded as a place in the city is, so she can be a hundredth of a px from where one sum has her.
 const CLEAR_BY := 0.05
 
 var _vehicle: VehicleFootprint
@@ -45,20 +47,20 @@ func half_extents() -> Vector2:
 
 ## How far apart its ground and hers are, less than nothing where they overlap.
 func gap(her: HerGround) -> float:
-	var least := _gap_to(_seen_from(_at, her.middle()), Tuning.PLAYER_BODY_RADIUS)
-	return minf(least, _gap_to(_seen_from(_at, her.stroller()), her.stroller_radius())) if her.has_stroller() else least
+	var least := _gap_to((her.middle() - _at).rotated(-_angle), Tuning.PLAYER_BODY_RADIUS)
+	return minf(least, _gap_to((her.stroller() - _at).rotated(-_angle), her.stroller_radius())) if her.has_stroller() else least
 
 ## Which side of it she touches; its front or side where one part of her touches that and another its back.
 func side_touched(her: HerGround, middle := her.middle(), stroller := her.stroller()) -> VehicleTouch.Touched:
-	return _side_touched(_at, _seen_from(_at, middle), her, stroller)
+	var side := _side_against((middle - _at).rotated(-_angle), Tuning.PLAYER_BODY_RADIUS)
+	return _side_with(side, _at, stroller, her)
 
-## The same with its middle at `at`, hers being `local` as seen from there.
-func _side_touched(at: Vector2, local: Vector2, her: HerGround, stroller: Vector2) -> VehicleTouch.Touched:
-	var side := _side_against(local, Tuning.PLAYER_BODY_RADIUS)
+## `side`, which her body touches, or the one her stroller at `stroller` does with its middle at `at`, whichever counts for
+## more: they are in that order (`VehicleTouch.Touched`).
+func _side_with(side: VehicleTouch.Touched, at: Vector2, stroller: Vector2, her: HerGround) -> VehicleTouch.Touched:
 	if side == VehicleTouch.Touched.FRONT_OR_SIDE or not her.has_stroller():
 		return side
-	var of_the_stroller := _side_against(_seen_from(at, stroller), her.stroller_radius())
-	return side if of_the_stroller == VehicleTouch.Touched.NONE else of_the_stroller
+	return maxi(side, _side_against((stroller - at).rotated(-_angle), her.stroller_radius())) as VehicleTouch.Touched
 
 func _side_against(local: Vector2, radius: float) -> VehicleTouch.Touched:
 	if _gap_to(local, radius) > VehicleTouch.TOUCHES_WITHIN:
@@ -116,7 +118,7 @@ func straight_on_until(her: HerGround, middle := her.middle(), stroller := her.s
 	return minf(least, _straight_on_until(stroller, her.stroller_radius())) if her.has_stroller() else least
 
 func _straight_on_until(circle: Vector2, radius: float) -> float:
-	var local := _seen_from(_at, circle)
+	var local := (circle - _at).rotated(-_angle)
 	var reach := _rounding + radius + VehicleTouch.TOUCHES_WITHIN
 	var beside := maxf(0.0, absf(local.y) - _core.y)
 	if beside > reach or _is_behind(local):
@@ -128,7 +130,8 @@ func _straight_on_until(circle: Vector2, radius: float) -> float:
 ## Whether every part of her is behind its rear end `on` px further on, which driving on takes away from her.
 func is_past(her: HerGround, on := 0.0) -> bool:
 	var at := _at + _heading * on
-	return _is_behind(_seen_from(at, her.middle())) and (not her.has_stroller() or _is_behind(_seen_from(at, her.stroller())))
+	return _is_behind((her.middle() - at).rotated(-_angle)) \
+			and (not her.has_stroller() or _is_behind((her.stroller() - at).rotated(-_angle)))
 
 ## The least seconds before some of her ground touches its front or its side with it standing `on` px further on, she going at
 ## `going` now, whatever she does (`HerGround.seconds_to_reach()`): nothing where some of it does already, and `INF` where she
@@ -136,20 +139,21 @@ func is_past(her: HerGround, on := 0.0) -> bool:
 ## before she touches any of it.
 func seconds_until_touched(her: HerGround, going := Vector2.ZERO, on := 0.0) -> float:
 	var at := _at + _heading * on
-	var local := _seen_from(at, her.middle())
-	if _side_touched(at, local, her, her.stroller()) == VehicleTouch.Touched.BACK:
+	var local := (her.middle() - at).rotated(-_angle)
+	var to_it := at + local.clamp(-_core, _core).rotated(_angle) - her.middle()
+	var way := to_it.length() - _rounding - VehicleTouch.TOUCHES_WITHIN
+	# Which side is asked only of somebody it is no further from than she reaches: anybody else touches none.
+	if way <= her.reach() + CLEAR_BY and _side_with(_side_against(local, Tuning.PLAYER_BODY_RADIUS), at, her.stroller(), her) \
+			== VehicleTouch.Touched.BACK:
 		return INF
-	return _seconds_until_at(at + local.clamp(-_core, _core).rotated(_angle), her, going)
+	return her.seconds_to_reach(way, to_it.normalized(), going)
 
 ## The same for the half of it in front of its middle alone, which is where it strikes: somebody behind it is not in front of
 ## it for touching its rear.
 func seconds_until_in_front(her: HerGround, going := Vector2.ZERO, on := 0.0) -> float:
 	var at := _at + _heading * on
-	return _seconds_until_at(at + _seen_from(at, her.middle()).clamp(Vector2(0.0, -_core.y), _core).rotated(_angle), her, going)
-
-## The same for `nearest`, the place of its ground inside its rounding that is nearest to her middle.
-func _seconds_until_at(nearest: Vector2, her: HerGround, going: Vector2) -> float:
-	var to_it := nearest - her.middle()
+	var local := (her.middle() - at).rotated(-_angle)
+	var to_it := at + local.clamp(Vector2(0.0, -_core.y), _core).rotated(_angle) - her.middle()
 	return her.seconds_to_reach(to_it.length() - _rounding - VehicleTouch.TOUCHES_WITHIN, to_it.normalized(), going)
 
 ## The px between its side's way and her ground, whichever way she turns her stroller: nothing where some turn of hers
@@ -193,10 +197,6 @@ func over(ground: Rect2, length: float) -> Vector2:
 		enters = maxf(enters, minf(one, other))
 		leaves = minf(leaves, maxf(one, other))
 	return Vector2(enters, leaves)
-
-## `place` from its middle at `at`, along its heading and across it.
-func _seen_from(at: Vector2, place: Vector2) -> Vector2:
-	return (place - at).rotated(-_angle)
 
 ## From `local` to its ground less `radius`. Less than nothing inside it: from inside the core, by how far the nearest side of
 ## it is.

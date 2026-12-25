@@ -972,7 +972,8 @@ src/
 	her_on_the_street.gd  what the crowd's cars are told of her once a tick: her ground, how she goes,
 	                      those crosswalks and her street's horn
 	driven_way.gd         the way a vehicle will drive from here, in straight pieces and places along
-	                      its arcs, laid by the crowd's cars and the events' alike
+	                      its arcs, laid by the crowd's cars and the events' alike for the vehicle that
+	                      drives it, which each piece hands out standing where it begins (`VehicleThere`)
 	bump.gd               when she and somebody who walks are in contact, which way he is moved and how the
 	                      startle fades, for the crowd's walkers (`Crowd`) and the events' (`EventBump`)
 	road_share.gd         what the crowd's cars and an event's long one know of each other: where they are,
@@ -1121,7 +1122,9 @@ src/
   ground_rule.gd          how a length up the screen counts beside one across it in this run: the shares of speeds, of distances and of the pictures, each an UnshortenedGround
   unshortened_ground.gd   the ground before it is shortened up the screen by one share, where a car's turn is a circle and her walk is as fast every way
   her_ground.gd           the ground she stands on, her stroller's with it, and how soon it could be somewhere
-  vehicle_touch.gd        how soon she could be where a vehicle goes past her, and when it is past
+  vehicle_touch.gd        what counts as a vehicle touching her, and what is asked of the vehicle alone: its reach, whether she is out of it
+  vehicle_there.gd        a vehicle at one place, facing a heading: which side of it she touches, how soon she could, where she
+                          walks past it, when it is past, and whether she stays clear of all its sides sweep
   vehicle_footprint.gd    the one table of the vehicles' sizes, long, wide and high on the ground, and how the screen
                           shows them at every heading: strike, caret, horn, queue gap, stop line, room past a junction
   ground_shape.gd         one ground shape per object (point, segment or rectangle); the shadow (and its baked picture), the body and the excitement field are all derived from it
@@ -2054,8 +2057,11 @@ kills a process whose log passes 50 MB.
 - `test_road_share.gd` — how far an event's long car gets before one of the crowd's, and whose a junction is
 - `test_long_car_in_traffic.gd` — the fire truck among the crowd's cars: behind them, at a junction's line and through it
 - `test_car_past_the_curb.gd` — every car goes on past somebody who stands still at the curb of a crosswalk and touches her nowhere
-- `test_vehicle_touch.gd` — how soon she could be where a vehicle goes past her, held against her walking there
+- `test_vehicle_touch.gd` — how soon she could be where a vehicle goes past her, held against her walking there, and when she
+  stays clear of all it could drive over
 - `test_way_past_her.gd` — how fast a vehicle may go past her on its way, where it holds, and when it may set off
+- `test_way_past_her_unchanged.gd` — the same answers to the bit as the question's meaning with nothing worked out beforehand
+  (`fixtures/way_past_her_reference.gd`), over cases drawn from a seed
 - `test_car_strike.gd` — the strike box in front of a car, and its straight way worked out against the box asked
   along it.
 - `test_acts.gd` — act gating, protest growth, scar persistence, and walkability under
