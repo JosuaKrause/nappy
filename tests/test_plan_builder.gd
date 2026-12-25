@@ -11,6 +11,7 @@ const StreetMap := preload("res://tests/fixtures/street_map.gd")
 func run(t: TestRunner) -> void:
 	_test_place_at_sites_a_row_only_where_the_days_spacing_leaves_room(t)
 	_test_a_parked_vehicle_heads_the_way_its_lane_goes(t)
+	_test_a_man_sweeping_his_street_turns_his_back_on_the_road_at_a_corner(t)
 	_test_a_stalls_front_looks_to_the_nearer_junction(t)
 	_test_a_route_keeps_a_period_of_the_streets_it_crosses_from_the_wall(t)
 	_test_a_route_cut_short_near_the_wall_behind_it_is_refused(t)
@@ -72,6 +73,21 @@ func _test_a_parked_vehicle_heads_the_way_its_lane_goes(t: TestRunner) -> void:
 			t.check(other.faces() == Vector2.RIGHT, "%s on the %s sidewalk is not turned (%s)"
 					% [id, curb[2], other.faces()])
 	t.check(rng.state == stream, "and no heading spends a draw of the day's stream")
+
+## **The man with the leaf blower sweeps the sidewalk and not the road** (`LookSpec.facing_along_its_street()`): on each corner of a
+## junction the tile he faces is no road.
+func _test_a_man_sweeping_his_street_turns_his_back_on_the_road_at_a_corner(t: TestRunner) -> void:
+	var lattice := Lattices.seven_up_six_across(8, 2)
+	var map := StreetMap.full(StreetMap.MAIN_ROAD, [], lattice)
+	var builder := GamePlanBuilder.over(map)
+	var rng := RandomNumberGenerator.new()
+	var box := lattice.box_rect(Vector2i.ONE * 5)
+	for corner: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i.ONE]:
+		var tile := box.position + corner * (box.size - Vector2i.ONE)
+		var plan := builder.build(Shipped.rows().by_id("leaf_blower"), tile, rng)
+		var ahead := tile + Vector2i(plan.faces())
+		t.check(absf(plan.faces().x) == 1.0 and not map.is_carriageway(ahead) and not map.is_crossing(ahead) and not box.has_point(ahead),
+				"on the corner %s he faces %s, away from the road" % [corner, plan.faces()])
 
 ## **The market stall's front looks along its sidewalk to the junction that is nearer**, on a street running either way.
 func _test_a_stalls_front_looks_to_the_nearer_junction(t: TestRunner) -> void:

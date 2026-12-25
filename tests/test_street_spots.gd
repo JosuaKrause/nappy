@@ -99,6 +99,9 @@ func _test_no_spot_stands_where_none_may(t: TestRunner, map: CityMap, spots: Dic
 ## No foot and no ground a picture hides lies within a tile of an alley's mouth or an archway, before it on the sidewalk.
 func _test_the_boxes_keep_clear_of_the_openings(t: TestRunner, map: CityMap,
 		spots: Dictionary[Vector4i, Array]) -> void:
+	var footed: Array[Fixture] = []
+	for kind: Fixture.Kind in Fixture.Kind.values():
+		footed.append_array(map.fixtures().of_kind(kind).filter(func(one: Fixture) -> bool: return one.foot().has_area()))
 	var passages := 0
 	for tile in map.tiles_of_type(GameEnums.TileType.ALLEY):
 		for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
@@ -109,8 +112,9 @@ func _test_the_boxes_keep_clear_of_the_openings(t: TestRunner, map: CityMap,
 					Rect2i(tile + step * map.lattice().sidewalk(), Vector2i.ONE)))
 			var along := map.grid().size_of(tile) * Vector2(absi(step.y), absi(step.x))
 			var kept := before.grow_individual(along.x, along.y, along.x, along.y).grow(-0.1)
-			for fixture in map.fixtures().standing_in(kept):
-				t.check(fixture.side() == null, "%s stands clear of the opening at %s"
+			for fixture in footed:
+				var clear := not fixture.foot().intersects(kept) and not fixture.hides().intersects(kept)
+				t.check(clear or fixture.side() == null, "%s stands clear of the opening at %s"
 						% [Fixture.Kind.find_key(fixture.kind()), tile])
 	t.check(passages > 0 and not spots.is_empty(), "the city has openings (%d)" % passages)
 

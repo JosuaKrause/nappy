@@ -5,7 +5,8 @@ extends "res://tests/probes/golden_pelican_parked_vehicles_shots.gd"
 ##
 ## Not a suite: it draws rather than asserts. `SHOTS` is the folder the pictures go to, `PLACES` and `MEN` name some of
 ## `PLACED` and of the two rows (all where empty), `DAYLIGHT` is the share of the day's light left (all of it where empty)
-## and `CLIP` how many seconds of each are taken, one picture every 50 ms: `<row>-<place>-<number>.png`, cut round him.
+## and `CLIP` how many seconds of each are taken, one picture every 50 ms: `<row>-<place>-<number>.png`, cut round him, and
+## `<row>-<place>-empty.png`, the street with neither of them on it.
 ##
 ##     SHOTS=<folder> godot --path . --resolution 1280x720 --fixed-fps 60 \
 ##             res://tests/tests.tscn -- probes/curly_walrus_two_men_shots.gd
@@ -15,7 +16,9 @@ const PLACED := "upper,lower,left,right,corner"
 const CUT := Rect2i(-250, -190, 500, 380)
 const HER_WAY_OFF := 66.0
 ## How far the man who shouts goes before he turns round, so that a clip shows it.
-const HIS_BEAT := 70.0
+const HIS_BEAT := 100.0
+## The drawn frames from one picture to the next: 50 ms at `--fixed-fps 60`.
+const FRAMES_A_PICTURE := 3
 
 ## Overrides golden_pelican_parked_vehicles_shots.run.
 func run(t: TestRunner) -> void:
@@ -63,17 +66,23 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 	await _stand_her(t, at + _at(vertical, HER_WAY_OFF + (HIS_BEAT if row.moves() else 60.0), 0.0), _at(vertical, -1.0, 0.0))
 	for other: EventInstance in events.instances().duplicate():
 		events.retire(other)
-	var man := events.spawn_extra(row, at, path)
 	await _pass(t, 60)
 	var cut := CUT
-	cut.position += Vector2i(t.get_viewport().get_canvas_transform() * ((at if row.moves() else man.global_position) + _at(vertical, 40.0, 0.0)))
+	cut.position += Vector2i(t.get_viewport().get_canvas_transform() * (at + _at(vertical, 40.0, 0.0)))
 	cut = cut.intersection(Rect2i(Vector2i.ZERO, Vector2i(t.get_viewport().get_visible_rect().size)))
 	for other: EventInstance in events.instances().duplicate():
-		if other != man:
-			events.retire(other)
+		events.retire(other)
+	_her.visible = false
+	await _pass(t, 3)
+	await RenderingServer.frame_post_draw
+	t.get_viewport().get_texture().get_image().get_region(cut).save_png("%s/%s-%s-empty.png" % [OS.get_environment("SHOTS"), id, place])
+	_her.visible = true
+	var man := events.spawn_extra(row, at, path)
+	var set_out := man.clock()
 	print("SHOT %s %s at %s, tile %s, faces %s, cut %s" % [id, place, man.global_position, tile, man.facing_now(), cut])
-	for n in maxi(1, int(float(OS.get_environment("CLIP")) * 60.0 / TICKS_A_PICTURE)):
-		await _pass(t, TICKS_A_PICTURE)
+	for n in maxi(1, int(float(OS.get_environment("CLIP")) * 60.0 / FRAMES_A_PICTURE)):
+		for frame in FRAMES_A_PICTURE:
+			await t.get_tree().process_frame
 		for bubble: Node in t.get_tree().root.find_children("*", "ThoughtBubble", true, false):
 			(bubble as CanvasItem).visible = false
 		# The cat the game sends her is still an old drawing.
@@ -83,6 +92,7 @@ func _man(t: TestRunner, events: EventManager, id: String, place: String) -> voi
 		await RenderingServer.frame_post_draw
 		t.get_viewport().get_texture().get_image().get_region(cut) \
 				.save_png("%s/%s-%s-%04d.png" % [OS.get_environment("SHOTS"), id, place, n])
+	print("TOOK %.2f s of the game, in which he covered %.1f px" % [man.clock() - set_out, man.path_travelled()])
 	events.retire(man)
 	await _pass(t, 5)
 
