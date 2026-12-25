@@ -35,7 +35,6 @@ var _max_per_day := 1
 var _ground_weights := {}
 var _placement: Array[int] = []
 var _repeat_every := 0.0
-var _repeat_after := 0.0
 var _duration := 0.0
 var _spawn_mode := EventDef.SpawnMode.MAP
 var _from_day_after: DaySwitch = null
@@ -92,7 +91,6 @@ func copy() -> EventDraft:
 	twin._weight = _weight
 	twin._max_per_day = _max_per_day
 	twin._repeat_every = _repeat_every
-	twin._repeat_after = _repeat_after
 	twin._duration = _duration
 	twin._spawn_mode = _spawn_mode
 	twin._from_day_after = _from_day_after
@@ -245,10 +243,9 @@ func leaves_at(speed: float) -> void:
 	_departs_at = speed
 
 
-## Seconds from one of its instances coming to the next, and from one being done to the next.
-func comes_again(every: float, after: float) -> void:
+## Seconds from one of its instances coming to the next.
+func comes_again(every: float) -> void:
 	_repeat_every = every
-	_repeat_after = after
 
 
 ## How the row is sited.
@@ -285,7 +282,9 @@ func plays(part: EventDef.Role) -> void:
 
 
 ## A place sets the row off: it is not in the world until she comes within `radius` of where it
-## starts, and then comes under its warning (`EventDef.is_set_off_by_a_place()`).
+## starts, and then comes under its warning (`EventDef.is_set_off_by_a_place()`). For a row whose plan
+## her step onto a piece of ground sends (`EventPlan.come_whenever_she_steps_on()`), `radius` is how far
+## from where it starts that step puts her.
 func set_off_within(radius: float) -> void:
 	_set_off_within = radius
 
@@ -432,10 +431,6 @@ func drafted_most_per_day() -> int:
 
 func drafted_repeat_every() -> float:
 	return _repeat_every
-
-
-func drafted_repeat_after() -> float:
-	return _repeat_after
 
 
 func drafted_duration() -> float:

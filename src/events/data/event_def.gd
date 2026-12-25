@@ -236,7 +236,6 @@ func _init(draft: EventDraft) -> void:
 	_ground_weights = draft.drafted_ground_weights()
 	_placement = draft.drafted_ground()
 	_repeat_every = draft.drafted_repeat_every()
-	_repeat_after = draft.drafted_repeat_after()
 	_duration = draft.drafted_duration()
 	_spawn_mode = draft.drafted_spawn_mode()
 	_from_day_after = draft.drafted_switch()
@@ -521,10 +520,6 @@ func field() -> FieldSpec:
 ## row that comes once. A plan may carry its own (`EventPlan.comes_again_every()`), as each of
 ## the basement's vents keeps its own period.
 var _repeat_every: float
-## Seconds from one of a planned row's instances being done — finished, or leaving the end of its
-## route — to the next coming: the masked man, another of whom comes up the shaft this long after
-## the last has run out of the top of it. 0 for a row that does not wait on its last one.
-var _repeat_after: float
 
 var _duration: float
 
@@ -594,7 +589,9 @@ func is_sent_ahead() -> bool:
 ## place sets off (`EventDraft.set_off_within()`): the masked man on the escape's stairs and the
 ## escape city's explosions. A plan of such a row is not in the world until she comes within this
 ## of where it starts (`SetOffWatch`), and then comes under its warning, its badge pointing at that
-## place, with its telegraph spent.
+## place, with its telegraph spent. **The masked man is sent by her step onto a door instead**
+## (`EventPlan.come_whenever_she_steps_on()`), and this is how far from where he starts that door puts
+## her, which `warning_time()` counts from.
 var _set_off_within := 0.0
 
 ## Whether a place sets it off (`_set_off_within`): not in the world until she comes near where it
@@ -607,44 +604,22 @@ func is_set_off_by_a_place() -> bool:
 func sets_off_within() -> float:
 	return _set_off_within
 
-## **Whether walking into its place may set it off at once** (`as_set_off_at_once()`): a thing
-## that comes at her from there, where its set-off distance alone, with no badge up first, keeps it
-## as far from her as its warning owes (`minimum_telegraph()`), as the masked man's 430px does
-## against his catch — the same reckoning `warning_time()` holds the copy to. **A thing that stands
-## where it comes is warned for its own `warned_for()` whichever way she came in** (the escape
-## city's explosion): it comes all at once, with no approach for her to watch, so the badge before
-## it is the whole of its notice *(minty-lemur #785: explosions off screen with a warning sign
-## showing the explosion)*.
-func may_be_set_off_at_once() -> bool:
-	if not is_set_off_by_a_place() or comes_all_at_once():
-		return false
-	return _time_to_reach_from(_where_set_off_at_once()) + 0.001 >= minimum_telegraph()
-
-## How far from her the copy set off at once comes (`as_set_off_at_once()`): its set-off
-## distance, and never nearer than a thing just out of sight.
-func _where_set_off_at_once() -> float:
-	return maxf(Offscreen.min_boundary(), _set_off_within)
+## How near her it is created, at the nearest, in px: just out of sight on the view's short axis, and for a
+## row that comes at her from a place (the masked man) as far off as its place sets it off. What she walks
+## while its badge is up alone takes nothing off that: the ground that sends him is a door's, which holds
+## her until it has put her down on his stairs.
+func _created_at_the_nearest() -> float:
+	if is_set_off_by_a_place() and not comes_all_at_once():
+		return maxf(Offscreen.min_boundary(), _set_off_within)
+	return Offscreen.min_boundary()
 
 ## **How long after it is created `created_at` px from her it can first reach her**, both closing:
 ## its own speed and her walk, to its reach (its lethal reach for a row that ends the day, its
-## field's otherwise). What `warning_time()` adds to the badge, and what decides whether a place
-## may set a row off at once (`may_be_set_off_at_once()`), so the two cannot reckon it apart.
+## field's otherwise). What `warning_time()` adds to the badge.
 func _time_to_reach_from(created_at: float) -> float:
 	var closing := _route.speed() + Tuning.WALK_SPEED
 	var reach := lethal_reach() if ends_the_day() else field_reach()
 	return maxf(0.0, created_at - reach) / closing
-
-## **The copy a place sets off at once**: its badge up alone for no time, for her walking into its
-## place, so it comes on the tick she reaches it, as near as its set-off distance; asked only of a
-## row that `may_be_set_off_at_once()`. The row itself is warned for its own `warned_for()` first,
-## for her already inside its place when it may come, or arriving inside it through a door
-## (`SetOffWatch`). Validated as it is made.
-func as_set_off_at_once() -> EventDef:
-	var draft := redraft()
-	draft.warning(_warning.cut_to(0.0))
-	var variant := draft.build()
-	variant.validate()
-	return variant
 
 ## Whether the director warns of it first in the lane of the road beside her when it sends it
 ## ahead of her (`SentAhead.is_warned_first()`, a row of the road, `keeps_to_the_carriageway()`):
@@ -992,11 +967,6 @@ func burns_its_front() -> bool:
 ## that calls none: the burning building calls the fire engine in.
 func calls_in() -> String:
 	return _aftermath.calls_in()
-
-## Seconds after one of its instances ends that the next comes, or 0 for a row that does not come
-## again on a clock (`_repeat_after`). A plan made of it starts from this.
-func comes_again_after() -> float:
-	return _repeat_after
 
 ## **The first day the row may be used as a seal**, which ordinary availability (`available_on()`)
 ## cannot say for a `SCRIPTED` row: its `_scripted_day` is a day nobody plays, `barricade`'s own is
@@ -1398,10 +1368,10 @@ func validate() -> bool:
 	# **A row that comes again comes from a plan**: a repeat is kept on its plan's clock, and only a
 	# `MAP` row has a plan.
 	# `MAP` row has a plan to keep it on.
-	if _repeat_every < 0.0 or _repeat_after < 0.0:
+	if _repeat_every < 0.0:
 		push_error("event '%s' repeats after a negative wait" % _id)
 		return false
-	if (_repeat_every > 0.0 or _repeat_after > 0.0) and _spawn_mode != SpawnMode.MAP:
+	if _repeat_every > 0.0 and _spawn_mode != SpawnMode.MAP:
 		push_error("event '%s' repeats but is not MAP-sited: only a plan can bring it again" % _id)
 		return false
 	if not _body.says_what_it_stands_as():
@@ -1850,16 +1820,12 @@ func nearest_crouch() -> float:
 ## where it is created. Created closest (`Offscreen.min_boundary()`, just out of sight on the
 ## view's short axis) and reaching her with her walking into it: at its lethal reach for a
 ## row that ends the day, and at its field's forward reach for any other. A field that already covers her
-## where it is created adds nothing. **A row a place sets off at once** (`as_set_off_at_once()`,
-## its badge alone for no time) is created on the tick she walks into its place, so as far from
-## her as its set-off distance (`sets_off_within()`), never nearer than just out of sight.
+## where it is created adds nothing. **A row that comes at her from a place** (the masked man) is
+## created as far from her as its place sets it off (`_created_at_the_nearest()`).
 func warning_time() -> float:
 	if not warns_before_it_exists():
 		return telegraphs_for()
-	var created_at := Offscreen.min_boundary()
-	if is_set_off_by_a_place() and warned_for() <= 0.0:
-		created_at = _where_set_off_at_once()
-	return warned_for() + _time_to_reach_from(created_at)
+	return warned_for() + _time_to_reach_from(_created_at_the_nearest())
 
 ## How long this row's badge is up alone, with nothing in the world, before it is placed just out of
 ## sight (`PendingWarning`), for a row warned of before it exists. A pursuer's is its
@@ -2288,8 +2254,8 @@ func announces_its_coming(walk_speed: float) -> bool:
 
 ## **Whether it comes all at once**: warned of before it exists and standing where it comes, so
 ## there is no approach for her to watch — the escape city's explosion. Its badge is the whole of
-## its notice: it gets one whatever its speed (`announces_its_coming()`), a place never sets it
-## off at once (`may_be_set_off_at_once()`), and a place puts its badge up only where her moving
+## its notice: it gets one whatever its speed (`announces_its_coming()`), and a place puts its badge
+## up only where her moving
 ## during it cannot bring the place into her sight (`SetOffWatch`).
 func comes_all_at_once() -> bool:
 	return _warning.is_warned_first() and not _route.moves()

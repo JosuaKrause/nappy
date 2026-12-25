@@ -448,8 +448,8 @@ func claim_the_loading_moments(moment: StringName) -> void:
 	_moments_claimed = true
 	_window = moment
 
-## Opens a window inside an existing claim, and names the moment it is. The day brief's own two
-## lines are the caller.
+## Opens a window inside an existing claim, and names the moment it is. `main` is the caller: round
+## the pages one day alone draws, between two days, and round the building of a day.
 ##
 ## **A no-op where no boot has claimed the moments**, rather than a second way to claim them: a
 ## test that drives the day brief's screen on a hand-built `main` would otherwise turn the rule

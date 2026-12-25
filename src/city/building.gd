@@ -584,9 +584,9 @@ func _is_seamlessly_covered(col: int) -> bool:
 
 ## The upper-floor bay the neighbor's boarded window (`CityKit.WindowLook.SEALED`) stands in, from day 11 on,
 ## or -1 for every building but the one `CityFronts.board_neighbor_window()` picked: the one lot the door notch
-## stands in front of, on its top floor, the third (`neighbor_window_floor()`), in the nearest bay above the
+## stands in front of, on its top floor (`neighbor_window_floor()`), in the nearest bay above the
 ## door itself. Her own floor, down the hall from her own door (PLAYTEST-131). That lot's height is fixed
-## rather than rolled (`City.HOME_BUILDING_FLOORS`), so the floor is always there: off the top of the screen at the
+## rather than rolled (`City.HOME_BUILDING_FLOORS`), as many floors as the escape has from the street up, so the floor is always there: off the top of the screen at the
 ## normal camera on her doorstep, facing away down the street, but in frame once she turns to face the
 ## building. Set once and never rolled itself, so a redraw is all a change needs.
 var _neighbor_window_bay := -1

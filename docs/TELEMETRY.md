@@ -555,14 +555,14 @@ the HUD draws, so a log entry and the screen never disagree.
 watched by the observer a day has, so what a day writes about the walk the escape writes too:
 
 ```
-day 15 Escape the building  run seed 1674637177  length 180.0s
-   0.0  start    entered the building at (129,2), facing 0°
-   4.2  cue      edge badge: masked_pursuer at 421px, closing 130px/s
-   5.9  cue      edge badge gone: masked_pursuer after 1.7s, now 175px away
-   6.2  near     masked_pursuer at (132,5), 120px, exc 1, in 5.5/s (crowd 0.0, events 10.2), sleep 100
-   6.9  lost     lost_hard_fail in the building after 6.9s to masked-pursuer — He caught me on the stairs. | exc 7, ... | near: masked_pursuer 25px
+day 15 Escape the building  run seed 7351  length 180.0s
+   0.0  start    entered the building at (7,1), facing 0°
+   9.6  cue      edge badge: masked_pursuer at 1686px, closing 176px/s
+  10.0  cue      edge badge gone: masked_pursuer after 0.4s, now 229px away
+  10.2  near     masked_pursuer at (196,5), 182px, exc 0, in 0.0/s (crowd 0.0, events 0.8), sleep 100
+  11.2  lost     lost_hard_fail in the building after 11.2s to masked-pursuer — He caught me on the stairs. | exc 7, ... | near: masked_pursuer 19px
 
-day 15 Escape the building  run seed 1674637177  length 180.0s
+day 15 Escape the building  run seed 7351  length 180.0s
    0.0  start    restarted the building at (7,1), facing 0°
 ```
 
