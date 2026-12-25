@@ -1803,7 +1803,7 @@ the engine shortens by the ticks it leaves out, as it does for tweens and scene 
 badge's warning, a line on the HUD, a fade, the opening shot and the day's clock slow down together.
 What reads the machine's clock (`Time`) is what belongs to the person or the device and not to the
 world: the timing of a press, the title's restart guard, the return window, the save's flush, the
-work budgets and the frame record. A movie (`--fixed-fps`) is not bounded, since its frames are of one
+work budgets, the frame record and the run log's `frame` and `spike` lines. A movie (`--fixed-fps`) is not bounded, since its frames are of one
 length. A rig's `--after N` counts the same seconds of the world, and on a machine drawing fewer than
 fifteen frames a second it takes longer to reach them, against the rig's own wall-clock limit.
 

@@ -14,7 +14,7 @@ second; below that the world slows down. The frame recorder keeps day 1's openin
 row marked in the column `opening_shot`, so that the next record shows the intro; the title itself and
 the fade to black before the shot are still not kept.
 
-**What each limit would have made of the record**, worked out by replaying its ticks and what each frame
+**What each limit would have made of the record**, which is of play and holds no frame of the intro, worked out by replaying its ticks and what each frame
 cost besides them (an estimate: a tick is taken to cost the same whatever the limit):
 
 | limit | median frame | 95th percentile | longest | most ticks at once | the 72 s of the world take |
@@ -30,7 +30,9 @@ pictures a second and not three, the world at some 60% of its speed) and about 1
 tick's delta, `_process()`'s delta, a tween and a scene timer all leave out the same seconds, so
 the clocks of play agree. Everything under `src/` that counts by the machine's clock (`Time`) was read:
 the timing of a press, the title's restart guard, the return window, the save's flush, a rig's limit, the
-work budgets and the logs, none of it a promise to her. The game has no sound yet. Day, crowd, events,
+work budgets and the logs, none of it a promise to her. The run log's `frame` and `spike` lines took a
+frame's length from the delta, which the limit cuts to 100 ms at most; the observer now measures it on
+the machine's clock, starting over after a pause. The game has no sound yet. Day, crowd, events,
 door, opening shot and escape count ticks; HUD lines, badges, halos, fades and animated scenery count the
 frame's delta. A slower world gives her more real time for each warning, never less.
 

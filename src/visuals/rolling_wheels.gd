@@ -13,7 +13,7 @@ extends RefCounted
 ## no tick skips a step.
 ##
 ## **That holds on the screen while the game draws at least as many frames a second as it has ticks**
-## (`Engine.physics_ticks_per_second`). A slower game draws two ticks or more in one frame, and a car
+## (`Engine.physics_ticks_per_second`). A slower game draws two ticks in one frame, and a car
 ## that covers more than `STEP` in that time can take two steps at once. Two steps on look like one
 ## back, so a fast car's wheels then flicker or seem to roll backward for a moment.
 ##
