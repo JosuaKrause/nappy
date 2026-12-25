@@ -55,7 +55,7 @@ static func _assemble(rows: EventCatalogue, day: int, map: CityMap, tree: RouteT
 	var leave_alone: Array[Rect2] = calm.unused_ground() if calm else ([] as Array[Rect2])
 	var boxes := PlanBoxes.new()
 	var rules := StreetInvalidation.new(map, corridor, leave_alone, walk.doors(), null, null,
-			keeps_the_main_road_open, boxes, null, fires)
+			keeps_the_main_road_open, boxes, null, fires, builder.drawn_boxes())
 	var fit := LocationFit.new(day, map, builder, ground)
 	var standing: Array[EventPlan] = []
 	var judge := RuledLocationGround.new(day, base, map, standing, corridor, fit, rules, ground,
