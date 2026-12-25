@@ -4,7 +4,7 @@
 
 **What it shows.** `before-and-after.webp`, day 13 of the run with seed 4242, the three places where a light stood inside the army's row. In each pair the left picture has the light in the row and the right one has the region wall two tiles farther from the junction, the light standing before it. From the top, the walls whose bodies stood at (4848, 120), (4848, 3324) and (5168, 6900).
 
-**Where.** Before: `2f15e7daa6ae48c77e11759a5e2a5c36028532fd`. After: `16b2396076059fddc7fa9c2d377b7f85965464f3`, a commit of this pull request's branch.
+**Where.** Before: `2f15e7daa6ae48c77e11759a5e2a5c36028532fd`. After: `16b2396076059fddc7fa9c2d377b7f85965464f3`, a commit of `refs/pull/2849/head`.
 
 **How.** `shots.gd`, copied to `tests/probes/shots.gd`, run windowed:
 
