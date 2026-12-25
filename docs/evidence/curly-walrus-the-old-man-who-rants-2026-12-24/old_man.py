@@ -17,8 +17,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "curly-walrus-th
 import body  # noqa: E402
 from body import AROUND, NECK, ROUND, SIGNED, SKULL, Surface, base, curve, lay, painted, ramp, toned, tube, turn  # noqa: E402
 
-COAT, HOOD, LINING, TROUSERS, SHOE = "6f573f", "56606a", "2b2d33", "474650", "2b2628"
-SKIN, GRAY, BROW, MOUTH, TEETH, EYE = "d6a07c", "a9a6a1", "837f7b", "4a1518", "e0d6c2", "221f28"
+COAT, HOOD, LINING, TROUSERS, SHOE = "6b5b4a", "584a3d", "2a2523", "3f3a36", "262226"
+UNDER, PATCH = "38302b", "857460"  # the sweater in the open front of the coat, the patches on it
+SKIN, GRAY, BROW, MOUTH, TEETH, EYE = "cb9a7a", "8a847c", "68625c", "3a1013", "d8ceb8", "221f28"
+HOLLOW = "a57a62"  # his cheeks and the sockets of his eyes
 
 # The ground of one walk of two steps: shorter steps than the crowd's 34.9 pixels.
 CYCLE = 30.0
@@ -29,19 +31,22 @@ ROUND_PICTURES = MUTTERS + RANTS
 
 # ---------------------------------------------------------------- what he wears ---
 
-HEM = 9.4
-COAT_ROUND = curve([(HEM, 6.3, -6.3, 7.6), (12.0, 6.1, -6.0, 7.3), (16.0, 5.7, -5.5, 6.9), (20.5, 5.3, -5.0, 6.4), (24.5, 5.1, -5.6, 6.6), (27.5, 4.8, -6.3, 6.7),
-                    (29.6, 4.0, -6.0, 5.8), (31.4, 3.0, -4.6, 4.1), (32.4, 2.4, -3.4, 3.0)])  # fmt: skip
+HEM = 9.6
+# Straight from his shoulders to its hem, as a heavy coat hangs on somebody thin.
+COAT_ROUND = curve([(HEM, 4.5, -4.7, 6.4), (14.0, 4.4, -4.7, 6.3), (18.0, 4.3, -4.6, 6.2), (21.4, 4.2, -4.5, 6.1), (25.0, 4.2, -4.6, 6.3), (27.5, 4.0, -4.8, 6.6),
+                    (29.6, 3.2, -4.4, 5.8), (31.4, 2.6, -3.6, 4.2), (32.4, 2.2, -3.0, 3.0)])  # fmt: skip
 
 
 def coat():
-    """A heavy coat to under his knees, his back round under it, buttoned over what he wears beneath."""
+    """A long heavy coat to under his knees, hanging open and straight from his shoulders; its hem is frayed."""
     heights = np.linspace(HEM, 32.4, 140)
-    rest = body.rings(heights, *COAT_ROUND(heights).T, 0.9)
+    rest = body.rings(heights, *COAT_ROUND(heights).T, 0.85)
     # It hangs in folds, the deeper the further down.
-    fold = 0.5 * ramp(-heights, -20.0, -HEM)[:, None] * np.cos(5.0 * ROUND + 0.6)
+    fold = 0.45 * ramp(-heights, -20.0, -HEM)[:, None] * np.cos(5.0 * ROUND + 0.6)
     rest[..., 0] += fold * np.cos(ROUND)
     rest[..., 1] += fold * np.sin(ROUND)
+    frayed = 0.55 * np.cos(7.0 * ROUND + 1.1) + 0.45 * np.cos(17.0 * ROUND)
+    rest[..., 2] += frayed[None, :] * ramp(-heights, -HEM - 3.0, -HEM)[:, None]
 
     def laid(stance):
         return body.swung(stance, rest, body.follows(stance, rest, 19.0, 25.0))
@@ -49,18 +54,22 @@ def coat():
     high = ((heights[:-1] + heights[1:]) / 2.0)[:, None]
     round_ = (SIGNED + 180.0 / AROUND)[None, :]
     colors = painted((len(heights) - 1, AROUND), COAT)
-    lay(colors, high < HEM + 1.1, toned(COAT, 0.74))
-    lay(colors, (np.abs(round_ - 6.0) < 5.0) & (high < 28.0), toned(COAT, 0.7))
-    lay(colors, (np.abs(np.abs(round_) - 178.0) < 5.0) & (high < 17.0), toned(COAT, 0.74))
-    # The flaps of its pockets.
-    lay(colors, (np.abs(np.abs(round_) - 58.0) < 17.0) & (np.abs(high - 19.2) < 0.6), toned(COAT, 0.7))
+    lay(colors, high < HEM + 1.3, toned(COAT, 0.74))
+    # It hangs open, wider toward the hem; above, its lapels lie over his chest.
+    gap = 7.0 + 1.1 * np.clip(24.0 - high, 0.0, None) + 2.2 * np.clip(high - 24.0, 0.0, None)
+    lay(colors, (np.abs(round_ - 4.0) < gap + 6.0) & (high < 30.0), toned(COAT, 0.76))
+    lay(colors, (np.abs(round_ - 4.0) < gap) & (high < 30.0), UNDER)
+    lay(colors, (np.abs(np.abs(round_) - 178.0) < 5.0) & (high < 17.0), toned(COAT, 0.72))
+    # The flaps of its pockets, and a patch on his back.
+    lay(colors, (np.abs(np.abs(round_) - 62.0) < 16.0) & (np.abs(high - 17.6) < 0.6), toned(COAT, 0.7))
+    lay(colors, (np.abs(round_) > 158.0) & (np.abs(high - 25.6) < 1.7), PATCH)
     return Surface("coat", "coat", laid, colors, 0.84)
 
 
 def sleeve(name):
     side = 1.0 if name == "L" else -1.0
     places = np.linspace(0.0, 2.52, 70)
-    shape = curve([(0.0, 1.8, 1.7), (0.5, 2.7, 2.5), (1.0, 2.8, 2.6), (1.5, 2.6, 2.4), (2.0, 2.4, 2.3), (2.52, 2.5, 2.4)])
+    shape = curve([(0.0, 1.7, 1.6), (0.5, 2.3, 2.2), (1.0, 2.4, 2.2), (1.5, 2.2, 2.1), (2.0, 2.1, 2.0), (2.52, 2.3, 2.2)])
     ahead, aside = shape(places).T
 
     def laid(stance):
@@ -69,6 +78,8 @@ def sleeve(name):
 
     colors = painted((len(places) - 1, AROUND), COAT)
     lay(colors, ((places[:-1] + places[1:]) / 2.0)[:, None] > 2.36, toned(COAT, 0.7))
+    # Worn through at the elbow, and patched.
+    lay(colors, (np.abs((places[:-1] + places[1:]) / 2.0 - 1.45)[:, None] < 0.22) & (np.cos(ROUND - math.pi) > 0.35)[None, :], PATCH)
     return Surface(f"sleeve.{name}", f"arm.{name}", laid, colors, 0.84)
 
 
@@ -88,10 +99,11 @@ def finger(name):
 
 # ---------------------------------------------------------------- his head ---
 
-FACE = curve([(-5.6, 0.6, -0.4, 0.6), (-5.2, 2.6, -1.6, 2.2), (-4.0, 4.2, -3.2, 3.7), (-2.0, 4.8, -4.3, 4.6), (0.0, 4.9, -4.6, 4.7),
-              (2.4, 4.8, -4.6, 4.6), (4.0, 3.7, -3.9, 3.7), (5.0, 1.8, -2.2, 2.0), (5.3, 0.4, -0.4, 0.4)])  # fmt: skip
+FACE = curve([(-5.8, 0.6, -0.4, 0.6), (-5.4, 2.6, -1.6, 1.9), (-4.0, 4.1, -3.2, 3.1), (-2.0, 4.6, -4.2, 3.8), (0.0, 4.7, -4.5, 4.1),
+              (2.4, 4.8, -4.5, 4.2), (4.0, 3.7, -3.8, 3.5), (5.0, 1.8, -2.2, 2.0), (5.3, 0.4, -0.4, 0.4)])  # fmt: skip
 LIP, CHIN = -1.7, -2.3  # the edges of his mouth when it is shut
-GAPES = 3.4  # how far his chin drops when it is wide open
+LONG = 3.7  # his beard, below his lip
+GAPES = 3.6  # how far his chin drops when it is wide open
 
 
 def _drop(rest):
@@ -101,7 +113,7 @@ def _drop(rest):
 
 def head():
     # Rows lie close where the mouth is: shut, it is a line, and it is these rows that part.
-    heights = np.concatenate([np.linspace(-5.6, CHIN, 34), np.linspace(CHIN, LIP, 24)[1:], np.linspace(LIP, 5.3, 60)[1:]])
+    heights = np.concatenate([np.linspace(-5.8, CHIN, 34), np.linspace(CHIN, LIP, 24)[1:], np.linspace(LIP, 5.3, 60)[1:]])
     rest = body.rings(heights, *FACE(heights).T)
     nose = np.exp(-((rest[..., 1] / 1.05) ** 2)) * (np.cos(ROUND) > 0.0)
     rest[..., 0] += nose * (2.0 * np.exp(-(((heights - 0.1) / 1.1) ** 2)))[:, None]
@@ -117,31 +129,33 @@ def head():
 
     high = ((heights[:-1] + heights[1:]) / 2.0)[:, None]
     round_ = (SIGNED + 180.0 / AROUND)[None, :]
-    across = np.sin(np.radians(round_)) * 4.8
+    across = np.sin(np.radians(round_)) * 4.3
     aside = np.abs(across)
     ahead = np.abs(round_) < 80.0
     colors = painted((len(high), AROUND), SKIN)
-    # Gray everywhere but round his eyes and his nose.
-    lay(colors, (np.abs(round_) > 74.0) | (high > 3.0 - 0.10 * aside) | (high < -0.75 - 0.15 * aside), GRAY)
+    lay(colors, ahead & (aside > 2.1) & (high < 0.6), HOLLOW)
+    # Gray everywhere but round his eyes, his nose and his hollow cheeks.
+    lay(colors, (np.abs(round_) > 74.0) | (high > 3.5 - 0.10 * aside) | (high < -1.05 - 0.12 * aside), GRAY)
     mouth = 2.8 * np.sqrt(np.clip(1.0 - ((high - 0.5 * (LIP + CHIN)) / 0.36) ** 2 * 0.55, 0.0, 1.0))
     lay(colors, ahead & (high < LIP) & (high > CHIN) & (aside < mouth), MOUTH)
     lay(colors, ahead & (high < LIP) & (high > LIP - 0.1) & (aside < 1.4), TEETH)
-    lay(colors, ahead & (np.abs(aside - 2.1) < 0.9) & (np.abs(high - 1.1) < 0.62), EYE)
+    lay(colors, ahead & (np.abs(aside - 2.1) < 1.35) & (np.abs(high - 1.1) < 1.0), HOLLOW)
+    lay(colors, ahead & (np.abs(aside - 2.0) < 1.0) & (np.abs(high - 1.15) < 0.7), EYE)
     lay(colors, ahead & (aside > 0.7) & (aside < 3.5) & (np.abs(high - 2.05 - 0.15 * (aside - 0.7)) < 0.42), BROW)
     return Surface("head", "head", laid, colors, 0.9, -0.15)
 
 
 def beard():
-    """His beard: from his ears round under his chin, down on his chest, and it goes with his jaw."""
+    """His beard: from his ears round under his chin to his collar, uncut and uneven, and it goes with his jaw."""
     down = np.linspace(0.0, 1.0, 60)
     # How far below the lip, how far ahead of the skull's middle the bulk of it is, how deep and how wide.
-    shape = curve([(0.0, 3.0, 1.2, 3.3), (0.18, 2.9, 3.0, 4.6), (0.42, 3.0, 3.1, 4.3), (0.7, 3.3, 2.3, 3.0), (0.9, 3.6, 1.4, 1.6), (1.0, 3.7, 0.25, 0.3)])
+    shape = curve([(0.0, 2.4, 1.4, 2.8), (0.2, 2.4, 2.4, 3.4), (0.5, 2.4, 2.4, 3.3), (0.8, 2.5, 1.9, 2.6), (0.95, 2.6, 1.3, 1.8), (1.0, 2.7, 0.25, 0.3)])
     middle, deep, wide = shape(down).T
-    tufts = 1.0 + 0.09 * np.cos(9.0 * ROUND)[None, :] * ramp(down, 0.3, 0.8)[:, None]
+    tufts = 1.0 + 0.13 * np.cos(9.0 * ROUND)[None, :] * ramp(down, 0.3, 0.8)[:, None]
     rest = np.empty((len(down), AROUND, 3))
     rest[..., 0] = middle[:, None] + deep[:, None] * tufts * np.cos(ROUND)
     rest[..., 1] = wide[:, None] * tufts * np.sin(ROUND)
-    rest[..., 2] = (CHIN - 0.35 - 9.2 * down)[:, None]
+    rest[..., 2] = (CHIN - 0.35 - LONG * down)[:, None] - 0.7 * np.cos(4.0 * ROUND + 0.8)[None, :] * down[:, None]
     colors = painted((len(down) - 1, AROUND), GRAY)
 
     def laid(stance):
@@ -160,8 +174,8 @@ def beard():
 def moustache():
     """What hangs over his lip on both sides of the mouth."""
     along = np.linspace(-1.0, 1.0, 50)
-    middles = np.stack([4.9 - 1.5 * along**2, 3.1 * along, -1.05 - 1.0 * np.abs(along) ** 1.5], -1)
-    thick = 0.85 * np.sqrt(np.clip(1.0 - along**4, 0.0, 1.0)) + 0.02
+    middles = np.stack([4.8 - 1.5 * along**2, 2.8 * along, -1.05 - 1.0 * np.abs(along) ** 1.5], -1)
+    thick = 0.75 * np.sqrt(np.clip(1.0 - along**4, 0.0, 1.0)) + 0.02
     rest = tube(middles, thick, thick, (1.0, 0.0, 0.0))
     return Surface("moustache", "head", lambda stance: stance["head"] @ (rest + SKULL), painted((len(along) - 1, AROUND), GRAY), 0.86, 0.1)
 
@@ -169,19 +183,19 @@ def moustache():
 def locks():
     """The gray hair that shows at his brow and down his temples, under the edge of the hood."""
     along = np.linspace(-1.0, 1.0, 90)
-    angle = np.radians(74.0) * along
-    waves = 0.45 * np.cos(np.pi * 5.0 * along + 0.7 * np.abs(along))
-    middles = np.stack([2.6 + 1.2 * np.cos(angle), 4.9 * np.sin(angle), 0.4 + 4.0 * np.cos(angle) + waves], -1)
-    thick = (0.85 + 0.3 * np.cos(np.pi * 6.0 * along)) * np.sqrt(np.clip(1.0 - along**4, 0.0, 1.0)) + 0.02
+    angle = np.radians(62.0) * along
+    waves = 0.55 * np.cos(np.pi * 5.0 * along + 0.7 * np.abs(along))
+    middles = np.stack([2.6 + 1.2 * np.cos(angle), 4.3 * np.sin(angle), 0.4 + 4.0 * np.cos(angle) + waves], -1)
+    thick = (0.42 + 0.34 * np.cos(np.pi * 6.0 * along + 0.8)) * np.sqrt(np.clip(1.0 - along**4, 0.0, 1.0)) + 0.02
     rest = tube(middles, thick, thick, (1.0, 0.0, 0.0))
     return Surface("locks", "head", lambda stance: stance["head"] @ (rest + SKULL), painted((len(along) - 1, AROUND), GRAY), 0.84, 0.15)
 
 
 def hood():
-    """The hood of the sweater he has on under the coat, up over his head: it opens round his face, and it is hollow."""
+    """The hood of the sweater he has on under the coat, up over his head, as dark as the coat: it opens round his face, and it is hollow."""
     # From the back of it to its edge, then back along the inside. How far ahead, how wide, how high above and below the skull's middle.
-    outside = curve([(0.0, -7.4, 0.3, 1.0, 0.6), (0.12, -6.9, 2.9, 4.0, -2.6), (0.35, -4.8, 5.1, 6.1, -5.6), (0.6, -1.8, 6.2, 7.2, -7.4), (0.85, 0.2, 6.3, 7.1, -8.0),
-                     (1.0, 1.7, 6.0, 6.7, -8.0)])  # fmt: skip
+    outside = curve([(0.0, -6.4, 0.3, 0.6, 0.2), (0.12, -6.0, 2.5, 3.4, -2.6), (0.35, -4.3, 4.4, 5.4, -5.4), (0.6, -1.7, 5.2, 6.4, -7.4), (0.85, 0.3, 5.3, 6.4, -8.0),
+                     (1.0, 1.7, 5.1, 6.1, -8.0)])  # fmt: skip
     out = np.linspace(0.0, 1.0, 70)
     ahead, wide, top, bottom = outside(out).T
     back = np.linspace(0.0, 1.0, 22)[1:]
@@ -223,7 +237,7 @@ def _walk(frame):
     """A walk of short flat steps: a standing foot keeps its spot over the ground he covers, the other is drawn past it close to the ground."""
     gait = base.Gait(body.POLICEMAN / "walk.json", CYCLE)
     phase = 8.0 * (frame % PICTURES) / PICTURES
-    made = {"hips": 0.955 + 0.5 * (float(gait.told("hips", phase)) - 0.975), "hip_turn": float(gait.told("hip_turn", phase)), "feet": 3.0}
+    made = {"hips": 0.972 + 0.5 * (float(gait.told("hips", phase)) - 0.975), "hip_turn": float(gait.told("hip_turn", phase)), "feet": 3.0}
     made["shoulder_turn"] = float(gait.told("shoulder_turn", phase))
     for name, own in (("L", phase), ("R", (phase + 4.0) % 8.0)):
         if own <= 4.0 + 1e-6:
@@ -265,37 +279,39 @@ def _in_the_air(pose):
 # ---------------------------------------------------------------- how he rants ---
 
 # Where his ranting hand is, in the chest's own ways: ahead, to its side, up.
-BASE = (7.4, 5.2, 21.0)
-LOW = (8.0, 5.0, 23.2)
-FIST_UP, FIST_BACK = (9.0, 8.2, 37.6), (11.0, 7.2, 32.8)
-DRAWN, JAB = (7.0, 5.8, 30.6), (13.2, 3.8, 32.4)
-HOLDS = (6.6, -2.2, 22.6)  # his other hand, at the edge of his coat
+BASE = (5.4, 6.6, 19.0)
+LOW = (7.6, 6.2, 21.6)
+FIST_UP, FIST_BACK = (6.4, 9.4, 40.6), (8.8, 8.8, 35.8)
+DRAWN, JAB = (5.0, 9.6, 40.2), (9.0, 9.0, 36.4)
+# Raised, his hand is beside his head and never before his face: how much further ahead and up he has it, by the side he is seen from.
+BESIDE = {"front": (-2.5, 0.0, 1.2), "front_diagonal": (1.5, 0.0, -0.6), "side": (3.8, 0.0, -2.0), "back_diagonal": (1.5, 0.0, -0.6), "back": (-1.0, 0.0, 0.6)}
+HOLDS = (5.8, -1.8, 23.4)  # his other hand, at the edge of his coat
 
 # When, in walks; his hand; how far the finger is out; how far he leans, is turned to his left, looks to his left, tips his head down, thrusts it
 # forward; how wide his mouth is open.
 MUTTERING = [
-    (0.00, BASE, 0.0, 31.0, 0.0, 0.0, 2.0, 1.2, 0.10),
-    (0.14, LOW, 0.2, 32.0, 0.0, 4.0, 6.0, 2.0, 0.50),
-    (0.28, BASE, 0.2, 31.0, 0.0, 8.0, 1.0, 1.0, 0.08),
-    (0.42, LOW, 0.3, 32.0, 0.0, 10.0, 5.0, 1.9, 0.45),
-    (0.56, BASE, 0.1, 31.0, 0.0, 6.0, 0.0, 0.9, 0.05),
-    (0.72, LOW, 0.1, 32.0, 0.0, 0.0, 5.0, 1.8, 0.40),
-    (0.86, BASE, 0.0, 31.0, 0.0, -2.0, 1.0, 1.1, 0.10),
+    (0.00, BASE, 0.0, 9.0, 0.0, 0.0, 2.0, 1.2, 0.10),
+    (0.14, LOW, 0.2, 10.0, 0.0, 4.0, 6.0, 2.0, 0.50),
+    (0.28, BASE, 0.2, 9.0, 0.0, 8.0, 1.0, 1.0, 0.08),
+    (0.42, LOW, 0.3, 10.0, 0.0, 10.0, 5.0, 1.9, 0.45),
+    (0.56, BASE, 0.1, 9.0, 0.0, 6.0, 0.0, 0.9, 0.05),
+    (0.72, LOW, 0.1, 10.0, 0.0, 0.0, 5.0, 1.8, 0.40),
+    (0.86, BASE, 0.0, 9.0, 0.0, -2.0, 1.0, 1.1, 0.10),
 ]
 RANTING = [
-    (0.00, BASE, 0.0, 31.0, 0.0, 0.0, 2.0, 1.2, 0.10),
-    (0.16, FIST_UP, 0.0, 26.0, 5.0, 6.0, -12.0, 1.8, 1.00),
-    (0.32, FIST_BACK, 0.0, 30.0, 2.0, 12.0, -2.0, 3.0, 0.45),
-    (0.47, FIST_UP, 0.0, 26.0, 5.0, 14.0, -13.0, 1.8, 1.00),
-    (0.62, FIST_BACK, 0.0, 30.0, 2.0, 12.0, -2.0, 3.0, 0.40),
-    (0.76, FIST_UP, 0.1, 26.0, 5.0, 4.0, -13.0, 1.8, 1.00),
-    (0.93, DRAWN, 0.8, 28.0, 6.0, -6.0, -2.0, 0.6, 0.20),
-    (1.07, JAB, 1.0, 34.0, -6.0, -14.0, -8.0, 3.4, 1.00),
-    (1.21, DRAWN, 1.0, 29.0, 5.0, -16.0, -1.0, 0.9, 0.25),
-    (1.35, JAB, 1.0, 34.0, -6.0, -14.0, -9.0, 3.6, 1.00),
-    (1.49, DRAWN, 1.0, 29.0, 5.0, -8.0, -1.0, 0.9, 0.25),
-    (1.63, JAB, 1.0, 34.0, -6.0, 0.0, -8.0, 3.4, 0.95),
-    (1.82, LOW, 0.4, 32.0, 0.0, 2.0, 4.0, 1.8, 0.30),
+    (0.00, BASE, 0.0, 9.0, 0.0, 0.0, 2.0, 1.2, 0.10),
+    (0.16, FIST_UP, 0.0, 6.0, 5.0, 6.0, -12.0, 1.8, 1.00),
+    (0.32, FIST_BACK, 0.0, 10.0, 2.0, 12.0, -2.0, 3.0, 0.45),
+    (0.47, FIST_UP, 0.0, 6.0, 5.0, 14.0, -13.0, 1.8, 1.00),
+    (0.62, FIST_BACK, 0.0, 10.0, 2.0, 12.0, -2.0, 3.0, 0.40),
+    (0.76, FIST_UP, 0.1, 6.0, 5.0, 4.0, -13.0, 1.8, 1.00),
+    (0.93, DRAWN, 0.8, 6.0, 6.0, -6.0, -2.0, 0.6, 0.20),
+    (1.07, JAB, 1.0, 12.0, -6.0, -14.0, -8.0, 3.4, 1.00),
+    (1.21, DRAWN, 1.0, 7.0, 5.0, -16.0, -1.0, 0.9, 0.25),
+    (1.35, JAB, 1.0, 12.0, -6.0, -14.0, -9.0, 3.6, 1.00),
+    (1.49, DRAWN, 1.0, 7.0, 5.0, -8.0, -1.0, 0.9, 0.25),
+    (1.63, JAB, 1.0, 12.0, -6.0, 0.0, -8.0, 3.4, 0.95),
+    (1.82, LOW, 0.4, 10.0, 0.0, 2.0, 4.0, 1.8, 0.30),
 ]
 
 
@@ -313,7 +329,7 @@ def pose(frame):
     told = (_MUTTERING(frame / PICTURES) if frame < MUTTERS else _RANTING((frame - MUTTERS) / PICTURES))[0]
     made = _in_the_air(_walk(frame))
     points, lean, turned, look, nod, thrust, wide = (float(v) for v in told[3:10])
-    made |= {"lean": lean, "mean lean": 26.0, "look": look, "nod": nod, "thrust": thrust, "open": float(np.clip(wide, 0.0, 1.0))}
+    made |= {"lean": lean, "mean lean": 8.0, "look": look, "nod": nod, "thrust": thrust, "open": float(np.clip(wide, 0.0, 1.0))}
     made["shoulder_turn"] = turned + 0.35 * made["shoulder_turn"]
     made["L"] |= {"at": tuple(told[:3]), "elbow": (-0.5, 0.9, -0.7), "points": float(np.clip(points, 0.0, 1.0))}
     made["R"] |= {"at": HOLDS, "elbow": (-0.3, 1.0, -0.8)}
@@ -329,6 +345,8 @@ def stance(frame, view):
         side = 1.0 if view.endswith("_west") else -1.0
         told["look"] += side * LOOKS
         told["shoulder_turn"] += side * 8.0
+    up = float(ramp(np.array(told["L"]["at"][2]), 24.0, 34.0))
+    told["L"]["at"] = tuple(np.array(told["L"]["at"]) + up * np.array(BESIDE[view.removesuffix("_west")]))
     made = body.stand(told)
     made["L"]["points"] = told["L"]["points"]
     return body.steadied(made, view)
