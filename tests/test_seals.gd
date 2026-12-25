@@ -188,6 +188,7 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 	var fallen_streets := 0
 	var covered_without := 0
 	var sealed := 0
+	var before_the_wrecks := Shipped.rows().by_id("burnt_out_car").own_first_day()
 	for map in _maps:
 		var lined := map.fixtures().streets_with(Fixture.Kind.STREET_TREE)
 		for day in _days_of_each_offer():
@@ -209,8 +210,8 @@ func _test_a_street_with_an_end_cell_at_each_end_takes_a_narrower_seal(t: TestRu
 				if _covers(map, before, both.tiles):
 					covered_without += 1
 				if after.is_empty():
-					t.check(lined.has(segment.key()) or TutorialRoute.is_a_precinct(map, segment),
-							"%s: a street left unsealed is one whose trees stand on the narrow pictures' sites, or a precinct" % where)
+					t.check(lined.has(segment.key()) or day < before_the_wrecks and TutorialRoute.is_a_precinct(map, segment),
+							"%s: a street left unsealed is one whose trees stand on the narrow pictures' sites, or a precinct before the burnt-out cars" % where)
 					continue
 				t.check(not _covers(map, after, both.tiles),
 						"%s: told the walk, no body of its seal (%s) covers an end cell" % [where, _ids_of(after)])

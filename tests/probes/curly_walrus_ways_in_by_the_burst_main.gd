@@ -1,6 +1,10 @@
 extends RefCounted
 ## Measurement for where the burst water main stands (`SealPlanner`), over whole planned days of the game's cities: for each
 ## day how many streets have a seal and how many are shut whole, and for each main what it stands before, across or over.
+## `SEALS` is every body of a seal, by what it stands in: a tree's pit (but for a fallen tree, which stands on one) or a body of
+## the region's wall. `ALLEYS` and `COURTS` are how many of each there are, how many no way from her door leads into, and how
+## many of those the mains alone cut off: the day's ground is walked from her door past every seal and closed street, once
+## with the mains and once without them.
 ## It reads nothing only this branch has, so the same file measures a checkout of main.
 ##
 ## `CITIES` is how many cities (3) and `DAYS` which days, with commas (1,5).
@@ -40,10 +44,57 @@ func _measure(day: PlacementProbeDay, i: int, number: int) -> void:
 		mains += 1
 		for what in _shut_by(day, street, body):
 			found[what] = int(found.get(what, 0)) + 1
-			if what == "door" or OS.has_environment("ALL"):
+			if what in ["tree", "body"] or OS.has_environment("ALL"):
 				print("MAIN city %d day %d street %s at %s: %s" % [i, number, street.key(), body.placed_at(), what])
 	var whole := streets.values().filter(func(ways: Dictionary) -> bool: return ways.has("road") or ways.size() > 1).size()
 	print("DAY city %d day %d: %d streets, %d whole, %d mains, %s, %s" % [i, number, streets.size(), whole, mains, found, rows])
+	print("SEALS city %d day %d: %s" % [i, number, _stands_in(day)])
+	var reached := _reached(day, true)
+	var without_mains := _reached(day, false)
+	print("ALLEYS city %d day %d: %s" % [i, number, _shut_off(map, map.alley_lots(), reached, without_mains)])
+	print("COURTS city %d day %d: %s" % [i, number, _shut_off(map, map.courtyard_lots(), reached, without_mains)])
+
+## How many bodies of the day's seals stand in a tree's pit and how many in a body of the region's wall.
+func _stands_in(day: PlacementProbeDay) -> Dictionary[String, int]:
+	var seals := day.seals()
+	var wall := day.standing().filter(func(body: EventPlan) -> bool: return not body in seals)
+	var found: Dictionary[String, int] = {"bodies": seals.size(), "tree": 0, "wall": 0}
+	for body in seals:
+		var ground := body.body_ground()
+		found["tree"] += int(body.row_id() != "fallen_tree" and day.map.fixtures().has_a_pit_under(ground.box()))
+		found["wall"] += int(wall.any(func(other: EventPlan) -> bool: return other.body_ground().overlaps(ground)))
+	return found
+
+## The tiles whose middle she can stand on by a walk from her door past the day's seals and closed streets; past the mains too
+## where they are left out.
+func _reached(day: PlacementProbeDay, with_mains: bool) -> Dictionary[Vector2i, bool]:
+	var map := day.map
+	var shut := map.closed_tile_set().duplicate()
+	for body in day.seals():
+		if with_mains or body.row_id() != "burst_water_main":
+			for tile in body.body_ground().tiles_within(map.grid(), Tuning.PLAYER_BODY_RADIUS):
+				shut[tile] = true
+	var reached: Dictionary[Vector2i, bool] = {}
+	var next: Array[Vector2i] = map.doorstep_tiles().duplicate()
+	while not next.is_empty():
+		var tile: Vector2i = next.pop_back()
+		if reached.has(tile) or shut.has(tile) or not map.is_walkable(tile):
+			continue
+		reached[tile] = true
+		for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			next.append(tile + way)
+	return reached
+
+func _shut_off(map: CityMap, lots: Array[Rect2i], reached: Dictionary[Vector2i, bool],
+		without_mains: Dictionary[Vector2i, bool]) -> Dictionary[String, int]:
+	var found: Dictionary[String, int] = {"all": lots.size(), "shut": 0, "by the mains": 0}
+	for lot in lots:
+		var tiles := map.rect_tiles(lot)
+		if tiles.any(func(tile: Vector2i) -> bool: return reached.has(tile)):
+			continue
+		found["shut"] += 1
+		found["by the mains"] += int(tiles.any(func(tile: Vector2i) -> bool: return without_mains.has(tile)))
+	return found
 
 ## What its body leaves no room for her at, one word each.
 func _shut_by(day: PlacementProbeDay, street: StreetNetwork.Segment, body: EventPlan) -> Array[String]:

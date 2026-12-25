@@ -2153,8 +2153,8 @@ gatehouse day on a share of that (`ClosureDraw.GATEHOUSE_DAY_CLOSURE_SHARE`, app
 wall around the whole city. `SealPlanner` (`src/routes/seal_planner.gd`) is the
 separate pass that does that: every street off the day's tree, real and not the home's own —
 about 187 of the lattice's 264 on a typical day — carries a **seal** (a share of them from the
-gatehouse day on, none on a street a road closure shuts, and none on one where no picture of the day stands clear of a route's end
-cell, the first and the last below), so the corridor stops being the *cheapest* way through and becomes the
+gatehouse day on, none on a street a road closure shuts, and none on one where no picture of the day has a place: clear of a
+route's end cell, or with room for it, the first and the last below), so the corridor stops being the *cheapest* way through and becomes the
 *only* free one. It is planned the same morning as the
 closures, off the same tree, and counted apart from the day's events: a seal is a fact about
 where she may walk, not a piece of the catalogue's variety.
@@ -2177,8 +2177,10 @@ no tree's pit under it and both crossing streets' sidewalks free, before no hous
 across no mouth of an alley or an archway (`SealPlanner._leaves_the_ways_in_open()`). A street with no such place takes
 another of the day's hard pictures that leaves them open: a quiet one first (burnt-out cars from the day they may stand, a
 fallen tree where one fits), then the one the day would draw next, so that a crash, which is loud, comes no more often than the
-day draws one. Only where none does the main stands before one, and where its ground would reach a tree's pit another hard picture does,
-the quiet ones first. **A thing whose
+day draws one. Only where none does the main stands before one. **It never stands in a tree's pit, on a fixture or in a body of the
+region's wall**: where its street has no room for it at all, another picture of the day stands there, one that shuts the whole street
+before a pair on its two sidewalks, and where none of them has a place the street carries no seal (`SealPlanner._in_its_place()`).
+**A thing whose
 job is to stand in the way costs route and nothing else** — `construction`, `delivery_van` and
 `barricade` carry no field at all, so they cost only the detour; `cafe_tables` and `market_stall`
 are genuine sources as well as bodies and still charge the meter, tightly, to whoever actually
@@ -2293,7 +2295,8 @@ junction box at the street's other end, as a seal at a street's middle can on an
 street with an end cell at one end and a route through the box and into the street at
 the other. **A street where no picture of the day stands clear of even the end cells carries no
 seal**: a street lined with trees whose standing trees take every site a narrow picture would clear the end
-cells from. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
+cells from, or a pedestrian street with an end cell at each end before the burnt-out cars come on day 4, since its two pictures until
+then, the burst water main and the works fence, are both too long to stand between the two. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
 she can reach, so every guarantee here holds. A park's streets carry no closure (`ClosurePlanner` refuses them), and
 whether they should carry no seal either is open.
 

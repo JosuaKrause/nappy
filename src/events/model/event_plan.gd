@@ -328,8 +328,8 @@ func keeps_ground_clear_of_it() -> bool:
 ## clear of (`ParkCordon._clear_of_the_day()`).
 ##
 ## **The whole circle round its body, for one solid on a rectangle too** (`stands_on_its_ground()`): what is seen of a thing
-## goes on past the ground it covers (the cones and the thin water of a burst main, 24 px along the sidewalk), and the last
-## way out is no place to be exact about it.
+## goes on past the ground it covers (a parked vehicle's roof stands over its footprint, and its mirrors reach past it), and the
+## last way out is no place to be exact about it.
 func clearance(her_reach: float) -> float:
 	if not keeps_ground_clear_of_it():
 		return 0.0

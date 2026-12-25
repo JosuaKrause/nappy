@@ -55,10 +55,12 @@ func _test_its_pictures_follow_the_clock_of_the_event(t: TestRunner, atlas: Atla
 	t.check(_water(event).material == atlas.material_of(StringName(_picture_on(event))),
 			"its water wears what turns the numbers of its page into colors")
 	var still: Array[Array] = []
+	var pictures := {}
 	for node in _nodes(event):
 		if node != _water(event):
 			still.append(_pictures_on(event, node))
-	t.check(still.size() == 3, "and what stands still is on nodes of its own (%d)" % still.size())
+			pictures[_pictures_on(event, node)[0]] = true
+	t.check(pictures.size() == 3, "and what stands still is on nodes of its own (%s)" % [pictures.keys()])
 	var round_of_it := roundi(event.stance().street_loop().lasts() / StreetLoop.SECONDS_A_PICTURE)
 	var seen := {}
 	var was := _picture_on(event)
@@ -96,8 +98,13 @@ func _test_two_are_not_in_step(t: TestRunner, atlas: AtlasLibrary) -> void:
 	under.free()
 	other.free()
 
+## The middle of a sidewalk from the middle of its street, on a street running across.
+const TO_A_SIDEWALK := 76.0
+
 ## What lies in the ground is sorted from where its picture begins, so she is never under it. On a street running up a row
-## of barricades is sorted where it stands: she is behind the one below the hole and before the one above it.
+## of barricades is sorted where it stands: she is behind the one below the hole and before the one above it. On one running
+## across each trestle is: wherever she stands beside a row, what stands further away than her feet is drawn before her and what
+## stands nearer after her.
 func _test_she_passes_over_the_hole_and_between_the_rows_and_their_far_side(t: TestRunner, atlas: AtlasLibrary) -> void:
 	for vertical: bool in [false, true]:
 		var under := Node2D.new()
@@ -105,7 +112,10 @@ func _test_she_passes_over_the_hole_and_between_the_rows_and_their_far_side(t: T
 		var event: EventInstance = await DrawnEvent.stand(under, Shipped.rows().by_id(ROW), vertical, atlas)
 		var ground := event.stance().parked_ground()
 		var nodes := _nodes(event)
-		t.check(nodes.size() == 4, "it is on four nodes: the hole, its water and two rows (%d)" % nodes.size())
+		var pictures := {}
+		for node in nodes:
+			pictures[_pictures_on(event, node)[0]] = true
+		t.check(pictures.size() == 4, "it is the hole, its water and two rows, each on nodes of its own (%s)" % [pictures.keys()])
 		var middle := event.body_position().y
 		for node in nodes:
 			var laid := DrawnEvent.drawer_of(event).shown_on(node)
@@ -120,8 +130,28 @@ func _test_she_passes_over_the_hole_and_between_the_rows_and_their_far_side(t: T
 		if ground.size.x > ground.size.y:
 			t.check(nodes[2].global_position.y < middle and nodes[2].global_position.y > ground.position.y, "one row stands above the hole")
 			t.check(nodes[3].global_position.y > middle and nodes[3].global_position.y < ground.end.y, "and one below it")
+		else:
+			for feet: float in [middle - TO_A_SIDEWALK, middle + TO_A_SIDEWALK]:
+				_the_rows_stand_round_her(t, event, nodes.slice(2), feet)
 		under.remove_child(event)
 		await _frames(t)
 		t.check(nodes.all(func(node: Variant) -> bool: return not is_instance_valid(node)), "they leave the street with their event")
 		event.free()
 		under.free()
+
+## The rows' `nodes` with her feet on the line `feet` across a street: what stands nearer than she does is drawn after her and what
+## stands further away before her, by the last line each of them draws.
+func _the_rows_stand_round_her(t: TestRunner, event: EventInstance, nodes: Array[StreetLoopLook.Laid], feet: float) -> void:
+	var behind := 0
+	var before := 0
+	var wrong: Array[float] = []
+	for node in nodes:
+		for drawn in DrawnEvent.drawer_of(event).shown_on(node):
+			var band: Rect2 = drawn.band
+			var stands_on := node.global_position.y + band.end.y
+			behind += int(stands_on <= feet)
+			before += int(stands_on > feet)
+			if (stands_on > feet) != (node.global_position.y > feet):
+				wrong.append(stands_on)
+	t.check(behind > 1 and before > 1, "a row stands on both sides of her at %.0f (%d further, %d nearer)" % [feet, behind, before])
+	t.check(wrong.is_empty(), "and each part of it is over or under her by where it stands (%s are not)" % [wrong])

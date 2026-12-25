@@ -1,8 +1,8 @@
 class_name StreetLoopLook
 extends EventLook
 ## A row drawn as a thing that shuts its street from house to house and never stands still (`StreetLoop`): each of its parts
-## on a node of its own beside the event, sorted where that part stands, so that she passes behind one row of barricades and
-## before the other and what lies in the ground is under her. What moves wears what turns its numbers into colors, and is
+## on a node of its own beside the event, sorted where that part stands, so that she is before one barricade and behind the next
+## and what lies in the ground is under her. What moves wears what turns its numbers into colors, and is
 ## drawn again when its clock is at another picture; what stands still is drawn once. Only one in view turns its pictures.
 ##
 ## **Its picture is on those nodes alone**, so a row drawn so is a silent one: a halo and the picture of what ended a day are
@@ -34,11 +34,13 @@ class Laid extends Node2D:
 
 	## Where it stands, for a thing with the middle of its ground at `middle`.
 	func feet(middle: Vector2) -> Vector2:
-		return middle + Vector2(0.0, _part.stands_below())
+		return middle + Vector2(0.0, _part.piece().foot())
 
 	func _draw() -> void:
-		var whole := Rect2(-_part.middle() - Vector2(0.0, _part.stands_below()), EventPictures.native_size(_picture))
-		_drawer.paint_band(self, _picture, whole, whole)
+		var whole := Rect2(-_part.middle() - Vector2(0.0, _part.piece().foot()), EventPictures.native_size(_picture))
+		for shown in _part.piece().parts():
+			_drawer.paint_band(self, _picture, whole,
+					Rect2(whole.position + shown.position, shown.size) if shown.has_area() else whole)
 
 
 ## Its parts, in the order they are drawn; empty until they are built.
@@ -96,5 +98,6 @@ func release_nodes() -> void:
 
 ## Overrides EventLook._update_scenery.
 func _update_scenery() -> void:
+	var now := _now()
 	for node: Laid in _laid:
-		node.turn_to(_now())
+		node.turn_to(now)

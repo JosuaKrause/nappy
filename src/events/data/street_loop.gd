@@ -2,8 +2,8 @@ class_name StreetLoop
 extends RefCounted
 ## **What shuts a street from house to house and never stands still, rendered from a model**, one row a thing (`of()`): how
 ## long the ground it shuts is along its street, and for each of the four streets it may stand on, one running across the
-## screen or up it, with a road or without one, the parts it is drawn in (`Loop.parts()`): what stands still, a picture each, and what
-## moves, a loop of pictures no larger than it needs. The pictures are at 25 px to a metre, beside her
+## screen or up it, with a road or without one, the parts it is drawn in (`Loop.parts()`): what stands still, a picture each or a piece
+## of one, and what moves, a loop of pictures no larger than it needs. The pictures are at 25 px to a metre, beside her
 ## (`art/illustrated/burst-water-main/`; `docs/GRAPHICS.md`, "The burst water main").
 ##
 ## **Its place is the middle of the ground it shuts**: a rectangle as wide as its street, from the outer foot of one row of
@@ -21,18 +21,25 @@ const _FOLDER := "illustrated/burst-water-main/"
 const _MAIN_ACROSS := 226.0
 const _MAIN_UP := 146.0
 const _WATER_PICTURES := 48
+## A row of barricades on a street running across, seen from its end: how wide its canvas is, the line of it on the middle of the
+## street, and the lines under the feet of each of its sixteen trestles, two to a barricade, from the upper house down
+## (`StreetFilling.one_under_the_other()`).
+const _ROW_WIDTH := 23.0
+const _MIDDLE_OF_THE_ROW := 148.0
+const _UNDER_THE_TRESTLES: Array[float] = [34.0, 61.0, 70.0, 96.0, 106.0, 121.0, 130.0, 145.0, 153.0, 168.0, 177.0, 192.0, 202.0, 228.0,
+		237.0, 264.0]
 
 
-## A part of it that is sorted by itself: one picture that stands still, or the pictures of a round, all of one size.
+## A part of it that is sorted by itself: one picture that stands still or a piece of one, or the pictures of a round, all of one size.
 class Part extends RefCounted:
 	var _pictures: Array[String]
 	var _middle: Vector2
-	var _stands_below: float
+	var _piece: StreetFilling.Piece
 
-	func _init(pictures_of_it: Array[String], on_the_picture: Vector2, below: float) -> void:
+	func _init(pictures_of_it: Array[String], on_the_picture: Vector2, piece_of_it: StreetFilling.Piece) -> void:
 		_pictures = pictures_of_it
 		_middle = on_the_picture
-		_stands_below = below
+		_piece = piece_of_it
 
 	func pictures() -> Array[String]:
 		return _pictures
@@ -46,9 +53,10 @@ class Part extends RefCounted:
 	func middle() -> Vector2:
 		return _middle
 
-	## How far below the middle of the thing's ground it is sorted against her and everything else that stands on the street.
-	func stands_below() -> float:
-		return _stands_below
+	## What of its canvas it shows, and how far below the middle of the thing's ground it is sorted against her and everything
+	## else that stands on the street.
+	func piece() -> StreetFilling.Piece:
+		return _piece
 
 
 ## It on one kind of street.
@@ -69,10 +77,13 @@ class Loop extends RefCounted:
 			most = maxi(most, part.pictures().size())
 		return most * SECONDS_A_PICTURE
 
+	## Every picture of it, once.
 	func pictures() -> Array[String]:
 		var found: Array[String] = []
 		for part in _parts:
-			found.append_array(part.pictures())
+			for named in part.pictures():
+				if not named in found:
+					found.append(named)
 		return found
 
 
@@ -107,24 +118,38 @@ static func _make_all() -> Dictionary[StringName, StreetLoop]:
 
 ## The burst water main on the street `named`: the hole it washed out, whose picture has the middle of the shut ground at
 ## `middle`, the water in it, and the two rows of barricades. The hole and its water lie flat, so they are sorted from where
-## their picture begins. A row across a street that runs up stands on a line; one along the screen's height is sorted
-## once, at the middle of its street, as she comes to it from the side.
+## their picture begins. A row across a street that runs up stands on a line; one along the screen's height goes away from the
+## camera and she comes to it from the side, so each of its trestles stands at its own feet, before her or behind her.
 static func _main(named: String, middle: Vector2, runs_up: bool) -> Loop:
 	var water: Array[String] = []
 	for n in _WATER_PICTURES:
 		water.append("%s%s_%02d" % [_FOLDER, named, n])
-	var parts: Array[Part] = [_still(named + "_hole", middle, -middle.y), Part.new(water, middle, -middle.y)]
+	var parts: Array[Part] = [_still(named + "_hole", middle, _whole(-middle.y)), Part.new(water, middle, _whole(-middle.y))]
 	if runs_up:
-		parts.append(_still("barrier_above", Vector2(144.0, 108.0), -67.0))
-		parts.append(_still("barrier_below", Vector2(144.0, -26.0), 68.0))
+		parts.append(_still("barrier_above", Vector2(144.0, 108.0), _whole(-67.0)))
+		parts.append(_still("barrier_below", Vector2(144.0, -26.0), _whole(68.0)))
 	else:
-		parts.append(_still("barrier_left", Vector2(115.0, 148.0), 0.0))
-		parts.append(_still("barrier_right", Vector2(-92.0, 148.0), 0.0))
+		parts.append_array(_a_row("barrier_left", 115.0))
+		parts.append_array(_a_row("barrier_right", -92.0))
 	return Loop.new(parts)
 
 
-static func _still(named: String, middle: Vector2, below: float) -> Part:
-	return Part.new([_FOLDER + named], middle, below)
+static func _still(named: String, middle: Vector2, piece: StreetFilling.Piece) -> Part:
+	return Part.new([_FOLDER + named], middle, piece)
+
+
+## The whole of a picture, sorted `foot` below the middle of the ground.
+static func _whole(foot: float) -> StreetFilling.Piece:
+	return StreetFilling.Piece.new([Rect2()], foot)
+
+
+## The row of barricades `named` on a street running across, a part a trestle; the middle of the ground is `middle` to the right of
+## its canvas's left edge.
+static func _a_row(named: String, middle: float) -> Array[Part]:
+	var trestles: Array[Part] = []
+	for piece in StreetFilling.one_under_the_other(Vector2(0.0, _ROW_WIDTH), _UNDER_THE_TRESTLES, _MIDDLE_OF_THE_ROW):
+		trestles.append(_still(named, Vector2(middle, _MIDDLE_OF_THE_ROW), piece))
+	return trestles
 
 
 ## The row named `thing`.
