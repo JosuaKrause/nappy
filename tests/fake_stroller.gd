@@ -58,6 +58,16 @@ func focus_camera_on(point: Vector2) -> void:
 func release_camera_focus() -> void:
 	_fake_view_rests_on = Vector2.INF
 
+## How far into the dark she was last taken (`go_into_the_dark()`), 0 before.
+var _fake_dark := 0.0
+
+func dark_share() -> float:
+	return _fake_dark
+
+## Overrides Stroller.go_into_the_dark.
+func go_into_the_dark(share: float) -> void:
+	_fake_dark = clampf(share, 0.0, 1.0)
+
 ## Overrides Stroller.release.
 func release() -> void:
 	_fake_led = Vector2.ZERO
