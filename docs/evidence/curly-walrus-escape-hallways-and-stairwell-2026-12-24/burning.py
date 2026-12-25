@@ -9,7 +9,9 @@ behind the other, each at its own moment, and those of a row run into one anothe
 
 Everything is on the stairwell's canvas, whose columns and rows `STAIR_CORNER` counts from the plan's. `fire_N` are the
 eight pictures of the flames, ten a second, `smoke_N` the sixteen of the smoke, ten a second too, both cut to what they
-need; `places.json` says where their corners are. The room is written again with its soot, `stairwell-burning-*`.
+need. The rails toward the eye that `render.py` wrote as one picture are written as two, `stairwell-burning-rails-upper-*`
+and `-lower-*`, since the flames stand between them: before the upper flight's rail and behind the lower one's.
+`places.json` says where the corners of all of these are. The room is written again with its soot, `stairwell-burning-*`.
 """
 
 import argparse
@@ -31,7 +33,7 @@ STAIR_CORNER = (-23, 48)
 ROOM = (274, 636)
 FOOT, HEAD, MIDDLE = 252.0, 68.0, 192.0  # the lower flight's head and foot in columns, and how far it falls in rows
 LANDING = 240.0  # the row of the middle landing's back edge
-# The flames, in rows from the back of the flight to its open side: how far to the front a row stands, and in it for each flame
+# The flames, in rows from the back of the flight to the front: how far to the front a row stands, and in it for each flame
 # its column, the scene, the first moment, how much larger than the simulated one it is, how much higher, and whether it is
 # turned round. Where the fire has only got to, down the flight, they are small; those at the back of the landing are low, so
 # that none reaches her where the landing lets her stand.
@@ -42,8 +44,8 @@ ROWS = [
     (124.0, [(193, "small", 100, 1.1, 0.9, 0), (211, "small", 62, 1.5, 1.0, 1), (233, "small", 26, 1.7, 1.1, 0), (256, "small", 112, 1.7, 1.1, 1), (274, "small", 46, 1.7, 1.1, 0)]),
 ]  # fmt: skip
 SILL = {"big": 0.16, "small": 0.13}  # how high the foot of the flame is in its scene
-BEFORE_THE_RAIL = 1  # so many of them, from the front, burn on this side of the flight's open rail
 SMOKES = 16
+BETWEEN_RAILS = 370  # a row of the canvas between the upper flight's rail and the lower one's, where neither has anything
 
 
 def points(size, corner):
@@ -154,6 +156,25 @@ def cut(loop):
     return [one.crop(box) for one in loop], box
 
 
+def parted(rooms, out, places):
+    """Writes the rails toward the eye as two pictures, the upper flight's and the lower one's, each cut to what it holds."""
+    for flight, rows in (("upper", (0, BETWEEN_RAILS)), ("lower", (BETWEEN_RAILS, ROOM[1]))):
+        name, kinds = f"rails-{flight}", ("power-out", "lamps-on", "firelight")
+        whole = {}
+        for sub in (".", "held"):
+            for kind in kinds:
+                made = Image.open(rooms / sub / f"stairwell-burning-rails-{kind}.png").convert("RGBA")
+                if kind != "firelight" and made.getchannel("A").crop((0, BETWEEN_RAILS, ROOM[0], BETWEEN_RAILS + 1)).getbbox():
+                    raise SystemExit(f"burning.py: a rail crosses row {BETWEEN_RAILS}, where the two are cut apart")
+                whole[sub, kind] = made.crop((0, rows[0], ROOM[0], rows[1]))
+        # One box for all of them: where the rail has no pixel, its light is not drawn either.
+        boxes = [one.getbbox() for (_, kind), one in whole.items() if kind != "firelight"]
+        box = [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]
+        for (sub, kind), one in whole.items():
+            one.crop(box).save(out / sub / f"stairwell-burning-{name}-{kind}.png", optimize=True)
+        places[name] = {"corner": [box[0], box[1] + rows[0]], "size": [box[2] - box[0], box[3] - box[1]], "pictures": 1}
+
+
 def main():
     parser = argparse.ArgumentParser(prog="burning.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--seen", type=Path, required=True, help="the simulated fire")
@@ -168,8 +189,7 @@ def main():
     places = {}
     x, y = points(ROOM, STAIR_CORNER)
     loops = {
-        "fire": [averaged(*flames(seen, n, ROWS[:-BEFORE_THE_RAIL], x, y)) for n in range(FRAMES)],
-        "fire-before": [averaged(*flames(seen, n, ROWS[-BEFORE_THE_RAIL:], x, y)) for n in range(FRAMES)],
+        "fire": [averaged(*flames(seen, n, ROWS, x, y)) for n in range(FRAMES)],
         "smoke": [averaged(*smoke(seen, n, x, y)) for n in range(SMOKES)],
         "sparks": [],
     }
@@ -192,6 +212,7 @@ def main():
             where = options.out / ("held" if folder.name == "held" else "")
             where.mkdir(exist_ok=True)
             Image.fromarray(made.round().astype(np.uint8), "RGBA").save(where / f"stairwell-burning-{kind}.png", optimize=True)
+    parted(options.rooms, options.out, places)
     (options.out / "places.json").write_text(json.dumps(places, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(places))
 

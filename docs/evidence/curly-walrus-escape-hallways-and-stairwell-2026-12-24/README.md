@@ -51,7 +51,11 @@ stairs' doors at both ends do not move, and none lies under the fallen ceiling a
 player has it (PLAYTEST-131 2): during the escape only a door's back is shown.
 
 **The fire.** `simulate.py`'s fire of the burning building, with its colors, line and loop of eight pictures at ten a second,
-stands on the steps in four rows of five flames, each at its own moment, so all move. Its light is a picture of its own, rendered
+stands on the steps in four rows of five flames, each at its own moment, so all move. The flames stand before the post at the
+foot of the upper flight and its rail, which stand at the back of the shaft, and behind the post at the head of the lower
+flight, its rail and its bars, which are nearest the eye. The player of the post behind the flames: "maybe let's move that in
+front of the pole?" (inbox #2813), and "maybe you put the wrong pole behind the fire. the pole at the bottom is now behind the
+fire when it should be in front" (inbox #2828). Its light is a picture of its own, rendered
 from lights in the flames and added to the room: it falls off evenly to nothing, with no edge, and breathes slowly.
 
 **Sizes.** She is 45 pixels high, 59 of the model's units, so a door is 70 units high, the size of the street doors beside her, the windows are as large as
@@ -90,19 +94,21 @@ picture's upper left corner.
 | `chandelier-power-out`, `chandelier-flash` | on the hallway's canvas | -9, -82 | over her |
 | `stairwell-power-out` | 274 x 636 | 23, -48 | under her |
 | `stairwell-rails-power-out` | the stairwell's canvas | 23, -48 | over her |
-| `stairwell-burning-*` | the same two and their `firelight` | 23, -48 | the left stairwell |
+| `stairwell-burning-power-out`, `-firelight` | 274 x 636 | 23, -48 | the left stairwell's room, under her |
+| `stairwell-burning-rails-upper-power-out`, `-firelight` | 223 x 221 | in `held/places.json` | the upper flight's rail: over her, under the flames |
+| `stairwell-burning-rails-lower-power-out`, `-firelight` | 190 x 232 | in `held/places.json` | the lower flight's rail: over the flames |
 | `hallway-burning-power-out`, `-flash`, `-firelight` | 498 x 176 | -9, -82 | the lower hallway, whose west end is the burning stairs' |
 
-The loops of the fire lie on the stairwell's canvas, their corners in `held/places.json`. Memory is 4 bytes a pixel of the whole picture:
+The loops of the fire and the burning stairwell's two rails lie on the stairwell's canvas, their corners in `held/places.json`,
+counted from its first pixel. Memory is 4 bytes a pixel of the whole picture:
 
 | Loop | Pictures, ten a second | Size | Memory |
 |---|---|---|---|
-| `fire` | 8 | 104 x 153 | 0.49 MB |
-| `fire-before`, the row before the rail | 8 | 103 x 143 | 0.45 MB |
+| `fire` | 8 | 104 x 179 | 0.57 MB |
 | `smoke` | 16 | 260 x 348 | 5.52 MB; at half the size and drawn twice as large 1.4 MB, its forms being soft |
 | `sparks` | 16 | 103 x 186 | 1.17 MB |
 | The rooms without the fire | 8 | above | 3.34 MB, 2.4 MB with the empty edges cut off |
-| The burning stairwell and the hallway beside it | 7 | above | 3.66 MB |
+| The burning stairwell, its rails and the hallway beside it | 9 | above | 3.05 MB |
 
 Today's whole page for the inside of the house, the lobby and the basement included, is 428 x 326, 0.5 MB, and today's fire there is one flame drawn five times.
 
@@ -112,8 +118,9 @@ Today's whole page for the inside of the house, the lobby and the basement inclu
 - **It keeps its own colors.** The scene's `modulate` colors all in it, so the fire, its light and its sparks are drawn with the inverse of
   that color, or outside the scene that has it; in red light alone they would be red and dark.
 - **She is lit too**: more of the fire's color the nearer she is (`Fire.picture()`).
-- **In order**: room, its firelight, smoke, she, flames, the rails toward the eye with their firelight, the front row of the flames, sparks.
-  Nothing of it is drawn over her where she can stand but single sparks.
+- **In order**: room, its firelight, smoke, she, the upper flight's rail with its firelight, flames, the lower flight's rail with its
+  firelight, sparks. The flames are one loop, since no rail is drawn between two rows of them. Over her where she can stand come
+  single sparks; in the clip a flame's tip reaches 2 of her pixels at most.
 - **Today's five flames grow and shrink with what the fire costs at that moment** (a pulse of 3 seconds), which tells when to pass.
   These flames do not yet. The strength of the light and the height of the flames can carry it; to be decided at the install.
 - What of it does harm, how near she may go and what it costs stay the game's own.
@@ -134,7 +141,8 @@ uv run --with numpy --with pillow python $HERE/burning.py --seen SEEN --rooms RO
 uv run --with numpy --with pillow python $HERE/lay.py --rooms ROOMS --fire FIRE --out PICTURES --before BEFORE
 ```
 
-`held/` has the pictures of the tables above, from `ROOMS/held` and `FIRE`, the burning stairwell's own two from `FIRE/held`, with the soot in them.
+`held/` has the pictures of the tables above, from `ROOMS/held` and `FIRE`, the burning stairwell's room, with the soot in it, and its
+rails from `FIRE/held`.
 
 `--card` uses the graphics card. A room is rendered in strips, so that a render needs about 2.3 GB of memory and takes 5 to 15 minutes. `BEFORE` is what
 `render.py` wrote at 838165ac10ed91ad2a3a80105fa3f7ffa40391de; without it the pictures side by side are left out. The models it

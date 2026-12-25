@@ -148,8 +148,8 @@ def flicker(seconds):
 class Fire:
     """The burning stairwell with her in it, layer by layer, as the game would draw it."""
 
-    def __init__(self, rooms, folder):
-        self.rooms, self.folder = rooms, folder
+    def __init__(self, folder):
+        self.folder = folder
         self.places, self.kept = json.loads((folder / "places.json").read_text()), {}
 
     def opened(self, path):
@@ -167,6 +167,12 @@ class Fire:
         a[..., :3] += b[..., :3] * strength
         return Image.fromarray(a.round().clip(0, 255).astype(np.uint8), "RGBA")
 
+    def rail(self, page, flight, mood, strength):
+        """One flight's rail toward the eye, with the fire's light on it."""
+        rail = self.opened(self.folder / f"stairwell-burning-rails-{flight}-{mood}.png")
+        light = self.opened(self.folder / f"stairwell-burning-rails-{flight}-firelight.png")
+        page.alpha_composite(self.lit(rail, light, strength), tuple(self.places[f"rails-{flight}"]["corner"]))
+
     def picture(self, her, moment, seconds, mood="power-out"):
         tenth = int(seconds * 10)
         strength = flicker(seconds) * (1.0 if mood == "power-out" else 0.55)  # in a lit room it adds less
@@ -178,10 +184,10 @@ class Fire:
             (x, y), way, gait, frame = moment
             warmth = 0.75 * strength * math.exp(-((math.dist((x, y - 20), STANDS) / 105.0) ** 2))
             her.stand(page, (x + STAIR_CORNER[0], y + STAIR_CORNER[1]), way, "red" if mood == "power-out" else mood, gait, frame, 6, warmth)
+        # The flames stand before the upper flight's rail, at the back of the shaft, and behind the lower one's, nearest the eye.
+        self.rail(page, "upper", mood, strength)
         self.lay(page, "fire", tenth % 8)
-        rails = self.opened(self.rooms / f"stairwell-burning-rails-{mood}.png")
-        page.alpha_composite(self.lit(rails, self.opened(self.rooms / "stairwell-burning-rails-firelight.png"), strength))
-        self.lay(page, "fire-before", tenth % 8)
+        self.rail(page, "lower", mood, strength)
         self.lay(page, "sparks", tenth % 16)
         return page
 
@@ -306,7 +312,7 @@ def main():
     parser.add_argument("--only", help="what has this in its name")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
-    rooms, her, fire = options.rooms, Her(), Fire(options.rooms, options.fire)
+    rooms, her, fire = options.rooms, Her(), Fire(options.fire)
     crossing, down = (4.6 * TILE, 30.0), ((128.0, 144.0), "south-east", "walk", 5)
     door = (7.5 * TILE, 48.0)
 

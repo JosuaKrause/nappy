@@ -6,18 +6,7 @@
   ],
   "size": [
    104,
-   153
-  ],
-  "pictures": 8
- },
- "fire-before": {
-  "corner": [
-   161,
-   330
-  ],
-  "size": [
-   103,
-   143
+   179
   ],
   "pictures": 8
  },
@@ -42,5 +31,27 @@
    186
   ],
   "pictures": 16
+ },
+ "rails-upper": {
+  "corner": [
+   9,
+   132
+  ],
+  "size": [
+   223,
+   221
+  ],
+  "pictures": 1
+ },
+ "rails-lower": {
+  "corner": [
+   42,
+   388
+  ],
+  "size": [
+   190,
+   232
+  ],
+  "pictures": 1
  }
 }
