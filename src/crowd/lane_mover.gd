@@ -712,8 +712,8 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 	_hand_the_strategy_its_parts()
 	_rng.seed = seed_value
 	# A placement starts the picture's own state afresh (a walker's stride at rest), which keeps a
-	# placement deterministic for a given seed, the same reason `Stroller.reset_at()` zeroes
-	# `_walk_phase` for a new day.
+	# placement deterministic for a given seed, as `Stroller.reset_at()` puts her at the start of a
+	# step for a new day.
 	restart_the_picture()
 	_strategy.draw_the_door_answer()
 	_roll_a_place(axis_roll)

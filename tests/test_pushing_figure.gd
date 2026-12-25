@@ -53,7 +53,7 @@ func _test_one_cycle_of_ground_shows_every_picture_once_in_order(t: TestRunner) 
 			var figure := PushingFigure.new(false)
 			var shown: Array[int] = [figure.frame(speed == RUNNING)]
 			for _i in 20 * pictures:
-				figure.cover(way * _cycle_at(speed) / (10.0 * pictures), speed == RUNNING, _as_seen)
+				_go(figure, way * _cycle_at(speed) / (10.0 * pictures), speed == RUNNING, _as_seen)
 				if figure.frame(speed == RUNNING) != shown[-1]:
 					shown.append(figure.frame(speed == RUNNING))
 			var in_order := shown.size() == 2 * pictures + 1
@@ -81,7 +81,7 @@ func _test_walking_they_are_drawn_where_the_picture_belongs(t: TestRunner) -> vo
 		var furthest := 0.0
 		for i in 200:
 			var moved := 0.3 + 0.013 * i
-			figure.cover(way * moved, false, _as_seen)
+			_go(figure, way * moved, false, _as_seen)
 			ground += moved
 			var drawn := way * ground + figure.off_their_ground(WALKING, false)
 			var pictures_gone := roundf(drawn.dot(way) / a_picture)
@@ -103,7 +103,7 @@ func _test_between_two_ticks_the_walk_is_between_them(t: TestRunner) -> void:
 	for tick in 40:
 		var before := figure.frame(false)
 		var off_before := figure.off_their_ground(WALKING, false)
-		figure.cover(a_tick, false, _as_seen)
+		_go(figure, a_tick, false, _as_seen)
 		var after := figure.frame(false)
 		figure.show_between_ticks(0.0)
 		if figure.frame(false) != before \
@@ -115,7 +115,7 @@ func _test_between_two_ticks_the_walk_is_between_them(t: TestRunner) -> void:
 			t.check(false, "and at its end as the tick left them (tick %d)" % tick)
 			return
 	figure.restart()
-	figure.cover(Vector2.LEFT * PushingFigure.MOTHERS_WALK_CYCLE * 0.5, false, _as_seen)
+	_go(figure, Vector2.LEFT * PushingFigure.MOTHERS_WALK_CYCLE * 0.5, false, _as_seen)
 	figure.show_between_ticks(0.5)
 	t.check(figure.frame(false) == PushingFigure.WALK_PICTURES >> 2, "half way into half a cycle is a quarter of it")
 
@@ -127,7 +127,7 @@ func _test_a_step_rate_is_its_own_sideways_and_up_the_screen(t: TestRunner) -> v
 	for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN, Vector2.ONE.normalized()]:
 		var figure := PushingFigure.new(true)
 		figure.step_at(Vector2(1.0, 2.0))
-		figure.cover(way * share, false, _as_seen)
+		_go(figure, way * share, false, _as_seen)
 		frames.append(figure.frame(false))
 	var a_sixteenth := PushingFigure.WALK_PICTURES >> 4
 	t.check(frames.slice(0, 4) == [a_sixteenth, a_sixteenth, 2 * a_sixteenth,
@@ -135,7 +135,7 @@ func _test_a_step_rate_is_its_own_sideways_and_up_the_screen(t: TestRunner) -> v
 	t.check(frames[4] > a_sixteenth and frames[4] < 2 * a_sixteenth, "a diagonal is in between (%s)" % [frames])
 	var runner := PushingFigure.new(true)
 	runner.step_at(Vector2(1.0, 2.0))
-	runner.cover(Vector2.UP * PushingFigure.RUN_CYCLE / PushingFigure.RUN_PICTURES, true, _as_seen)
+	_go(runner, Vector2.UP * PushingFigure.RUN_CYCLE / PushingFigure.RUN_PICTURES, true, _as_seen)
 	t.check(runner.frame(true) == 1, "a run up the screen steps as it does without")
 
 ## Where a way up the screen is seen shorter than it is, a parent who goes it steps and rolls as one who goes as much
@@ -154,8 +154,8 @@ func _test_by_a_share_they_step_and_roll_by_the_ground_and_are_drawn_as_seen(t: 
 			for i in 200:
 				var moved := 0.3 + 0.013 * i
 				ground += moved
-				across.cover(Vector2.RIGHT * moved, runs, travel)
-				down.cover(Vector2.DOWN * moved * share, runs, travel)
+				_go(across, Vector2.RIGHT * moved, runs, travel)
+				_go(down, Vector2.DOWN * moved * share, runs, travel)
 				# The same view of both, so that only the step and the wheels could tell them apart.
 				if down.parent_picture(0, WALKING, runs) != across.parent_picture(0, WALKING, runs) \
 						or down.stroller_picture(0) != across.stroller_picture(0):
@@ -168,12 +168,12 @@ func _test_by_a_share_they_step_and_roll_by_the_ground_and_are_drawn_as_seen(t: 
 
 func _test_going_over_to_a_run_keeps_the_step(t: TestRunner) -> void:
 	var figure := PushingFigure.new(false)
-	figure.cover(Vector2.DOWN * PushingFigure.MOTHERS_WALK_CYCLE * 3.0 / 8.0, false, _as_seen)
+	_go(figure, Vector2.DOWN * PushingFigure.MOTHERS_WALK_CYCLE * 3.0 / 8.0, false, _as_seen)
 	t.check(figure.parent_picture(2, WALKING, false) == "illustrated/mother/walk_south_12",
 			"three eighths of a walk")
 	t.check(figure.parent_picture(2, RUNNING, true) == "illustrated/mother/run_south_3",
 			"and going over to a run is on the same step")
-	figure.cover(Vector2.DOWN * PushingFigure.RUN_CYCLE / 8.0, true, _as_seen)
+	_go(figure, Vector2.DOWN * PushingFigure.RUN_CYCLE / 8.0, true, _as_seen)
 	t.check(figure.parent_picture(2, RUNNING, true) == "illustrated/mother/run_south_4",
 			"from where the run goes on by its own longer stride")
 
@@ -190,7 +190,7 @@ func _test_no_tick_skips_a_picture_of_the_wheels(t: TestRunner) -> void:
 		var steps := 0
 		var wrong := 0
 		for _i in 10 * Engine.physics_ticks_per_second:
-			figure.cover(Vector2.RIGHT * speed * Tuning.WALK_SPEED / Engine.physics_ticks_per_second, speed == RUNNING, _as_seen)
+			_go(figure, Vector2.RIGHT * speed * Tuning.WALK_SPEED / Engine.physics_ticks_per_second, speed == RUNNING, _as_seen)
 			var shown := names.find(figure.stroller_picture(0))
 			if shown == (previous + 1) % names.size():
 				steps += 1
@@ -203,7 +203,7 @@ func _test_no_tick_skips_a_picture_of_the_wheels(t: TestRunner) -> void:
 
 func _test_a_restart_begins_the_step_and_the_wheels_again(t: TestRunner) -> void:
 	var figure := PushingFigure.new(false)
-	figure.cover(Vector2.RIGHT * PushingFigure.MOTHERS_WALK_CYCLE * 0.4, false, _as_seen)
+	_go(figure, Vector2.RIGHT * PushingFigure.MOTHERS_WALK_CYCLE * 0.4, false, _as_seen)
 	t.check(figure.frame(false) != 0 and figure.stroller_picture(0) != PushingFigure.stroller_region(0),
 			"part of the way into a step")
 	figure.restart()
@@ -224,3 +224,7 @@ func _test_the_stroller_stands_ahead_the_way_they_face(t: TestRunner) -> void:
 				"and as far ahead as facing the other side")
 		t.check(PushingFigure.is_stroller_farther(sector) == (sector in [5, 6, 7]),
 				"facing %d it is drawn %s" % [sector * 45, "first" if sector in [5, 6, 7] else "last"])
+
+## Takes `figure` on by `moved` with nothing in the way: the body goes where the legs take it.
+static func _go(figure: ParentFigure, moved: Vector2, runs: bool, travel: UnshortenedGround) -> void:
+	figure.cover(moved, moved, runs, travel)

@@ -23,10 +23,9 @@
 
 - **The rooms and the street outside**, an item each: [the-escapes-lobby.md](the-escapes-lobby.md), [the-escapes-hallways.md](the-escapes-hallways.md), [the-escapes-stairwell.md](the-escapes-stairwell.md), [the-escapes-basement.md](the-escapes-basement.md), [the-escapes-fire.md](the-escapes-fire.md), [the-escapes-collapsed-houses.md](the-escapes-collapsed-houses.md), [the-escapes-barricade.md](the-escapes-barricade.md), [the-escapes-craters.md](the-escapes-craters.md), [the-gunmen.md](the-gunmen.md).
 - **The tunnel and the bridge**, which this item holds: the tunnel's front casts no long shadow onto the sidewalk before it, and nothing shows either of them come down (above).
-- **The parent carrying the baby**, mother and father, from the front, the back, the side and both diagonals.
 
 **Their words on the rooms**, direct quote: "the hallway, stairs, lobby, and basement use models", and asked what that meant, "no, I'm saying you should model them properly instead of relying on the pixel level instructions I gave before" (inbox #2736 in amber-marten). **Read as** (the assistant's reading): they are modelled as real rooms and stairs. The earlier instructions on single pixels of the drawings, the stairs' above all, no longer bind how they look. What the rooms do in play (where the doors, stairs, windows and lamps are, the ways through, the two hallways of the entry azure-bison) is not touched by these words and stays.
 
-**Planned in part:** the parent carrying the baby is the entry golden-magpie's, and its sixteen ways of turning the entry bouncy-lark's; both are built there. The fallen house front comes with step 4.
+**Planned in part:** the sixteen ways of turning of the parent carrying the baby are the entry bouncy-lark's, built there. The fallen house front comes with step 4.
 
-**In no other entry:** everything else. It needs one kit for the house from inside and one for outside, and the parent on the modelled parents' bodies, so it is three pull requests or more.
+**In no other entry:** everything else. It needs one kit for the house from inside and one for outside, so it is three pull requests or more.

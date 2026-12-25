@@ -22,4 +22,4 @@ priority: now
 **Items.**
 1. [sixteen-ways-for-her-and-the-stroller.md](sixteen-ways-for-her-and-the-stroller.md)
 
-**Her carrying the baby in the escape is not here.** The carrying pictures are the drawn `art/rig/<parent>_carrying_*.svg` set, which the render tool cannot reach; the entry bouncy-lark, "Her carrying the baby in the escape is turned sixteen ways", files them (the orchestrator's reading).
+**Her carrying the baby in the escape is not here.** The carrying pictures are families of their own (`art/illustrated/<parent>-carrying/`); the entry bouncy-lark, "Her carrying the baby in the escape is turned sixteen ways", files them (the orchestrator's reading).
