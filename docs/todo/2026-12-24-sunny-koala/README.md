@@ -1,5 +1,4 @@
 priority: next
-after: 2026-12-24-sandy-walrus
 
 # sunny-koala — The market stall takes half the sidewalk and its seller is loud · filed 2026-12-24
 
@@ -19,7 +18,7 @@ after: 2026-12-24-sandy-walrus
 - For the stall alone this replaces their rule that whatever stands on a sidewalk uses all of it (inbox #2752 in calm-gecko).
 - They would have it a later lesson of the tutorial and not the first, and it can come much later in the game. Day 5 is the orchestrating session's pick, told to them and open to their overturn; which lesson it teaches there they did not say.
 
-**Beside it.** The model's own item is [the-stall-with-more-detail.md](../2026-12-24-feathery-owl/the-stall-with-more-detail.md) of feathery-owl (the market stall gets more detail), which holds everything they have said of the model. The first obstacle of the tutorial is sandy-walrus (the truck), which comes first. A photo of a stall at the curb is `market-stall-tarp-fruit-crates-01` among the reference pictures (pull request #2811).
+**Beside it.** The model's own item is [the-stall-with-more-detail.md](../2026-12-24-feathery-owl/the-stall-with-more-detail.md) of feathery-owl (the market stall gets more detail), which holds everything they have said of the model. The first obstacle of the tutorial is the truck (the record sandy-walrus). A photo of a stall at the curb is `market-stall-tarp-fruit-crates-01` among the reference pictures (pull request #2811).
 
 **The band `next`** is the orchestrating session's, open to the player's overturn.
 

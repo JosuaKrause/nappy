@@ -1,6 +1,6 @@
 priority: now
 
-# sandy-walrus — The tutorial's first obstacle is a truck · filed 2026-12-24
+# sandy-walrus — The tutorial's cars come in from its second crossing · filed 2026-12-24
 
 **The player's words** (the playtest file is `docs/playtests/2026-12-24-grassy-pelican.md`): "for the tutorial I'm thinking the first obstacle should be a truck not a market stall." · "A truck blocks the whole sidewalk so it's very obvious that you need to cross." · of the market stall as they would have it, "This can't be the first lesson." (inbox #2812 in grassy-pelican).
 

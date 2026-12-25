@@ -4,12 +4,13 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 usage() {
     cat <<'EOF'
-usage: tools/scene-recipes.sh [--help|-h] [--recipe FILE] [--output DIR] [--screenshots]
+usage: tools/scene-recipes.sh [--help|-h] [--recipe FILE] [--output DIR] [--screenshots] [--png]
 
 Run every saved scene (or each repeated --recipe FILE) through its headless scripted assertions.
 Write logs and manifests to --output DIR (default build/scene-recipes).
---screenshots also uses shot.sh twice per scene: NAME-start.png a tenth of a second in, and
-NAME.png at playback.capture_at seconds after the full simulation and movement begin.
+--screenshots also uses shot.sh twice per scene: NAME-start.webp a tenth of a second in, and
+NAME.webp at playback.capture_at seconds after the full simulation and movement begin. --png keeps
+those stills as PNG, for where the pixels are compared.
 The output folder holds each scene's log and manifest and, with --screenshots, each still with
 its capture manifest and capture log. A capture run writes its whole telemetry run log where the
 game keeps them: the capture log names the file, and a capture whose run log is missing fails.
@@ -22,6 +23,8 @@ done
 selected_recipes=()
 output="$root/build/scene-recipes"
 screenshots=false
+extension=webp
+png_flag=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --recipe|--output)
@@ -29,6 +32,7 @@ while [[ $# -gt 0 ]]; do
             if [[ "$1" == --recipe ]]; then selected_recipes+=("$2"); else output="$2"; fi
             shift 2 ;;
         --screenshots) screenshots=true; shift ;;
+        --png) extension=png; png_flag=(--png); shift ;;
         *) usage >&2; exit 2 ;;
     esac
 done
@@ -88,7 +92,7 @@ for file in "${recipes[@]}"; do
             at="${still#*:}"
             stem="$name"
             [[ "${still%%:*}" == start ]] && stem="$name-start"
-            if ! "$root/tools/shot.sh" "$output/$stem.png" "$at" \
+            if ! "$root/tools/shot.sh" ${png_flag[@]+"${png_flag[@]}"} "$output/$stem.$extension" "$at" \
                 --recipe "$file" --recipe-mode scripted --player-view --no-save \
                 --recipe-manifest "$output/$stem-capture.json" >"$output/$stem-capture.log" 2>&1; then
                 echo "scene capture failed: $file (log: $output/$stem-capture.log)" >&2
