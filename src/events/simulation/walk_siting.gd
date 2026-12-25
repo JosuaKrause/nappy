@@ -55,6 +55,10 @@ const DUSK_CLEAR_OF_HER := Tuning.EVENT_STREAM_RADIUS
 const JUST_AHEAD := Tuning.EVENT_STREAM_RADIUS
 ## How many locations one ask offers before it waits.
 const LOCATIONS_A_LOOK := 8
+## How many blocks further to walk to than the nearest front a street kept open for the fire's engine may be for the fire to
+## wait for it (`lay_ahead()`). Most of a city, so that nearly every fire has its street; past it her way has mostly parted
+## from the branch, and she would never see the house burn. `tests/probes/spry_sparrow_engine_road.gd` counts both.
+const A_KEPT_STREET_WITHIN := 10.0
 ## How many locations a fire lit at dusk is offered in each of its two passes.
 const DUSK_LOCATIONS := 24
 
@@ -172,9 +176,8 @@ func end_look() -> void:
 ## the beat is judged among. Inside a look.
 ##
 ## **The fire takes a street the day keeps open for its engine** (`FireStreets`), so the engine comes straight along it, and
-## waits where it is refused there. Any other front is offered only where her way ahead has no free one on such a street **no
-## more than a block further to walk to than the nearest front** (`_is_no_block_further()`): one further off may be on a street
-## of her branch she does not take, and a fire is still met *(PLAYTEST-117, statement 1: "on your way *guaranteed*")*.
+## waits where it is refused there. Any other front is offered only where her way ahead has no free one on such a street within
+## `A_KEPT_STREET_WITHIN` blocks past the nearest front *(PLAYTEST-117, statement 1: "on your way *guaranteed*")*.
 func lay_ahead(plan: EventPlan) -> bool:
 	var def := plan.row()
 	if not plan.is_placed() and _nowhere.has(def):
@@ -182,7 +185,7 @@ func lay_ahead(plan: EventPlan) -> bool:
 	var offers := _on_her_branch(def)
 	if _ground.has_fire_streets_for(def):
 		var on_a_fire_street := _on_her_branch(def, true)
-		if _is_no_block_further(on_a_fire_street, offers):
+		if _is_within(A_KEPT_STREET_WITHIN, on_a_fire_street, offers):
 			return _lay_on_the_first(plan, on_a_fire_street)
 	return _lay_on_the_first(plan, _first_choices_first(def, offers))
 
@@ -217,7 +220,7 @@ func _first_choices_first(def: EventDef, offers: Dictionary) -> Dictionary:
 		return offers
 	var first_choice := _ground.tiles_of(def)
 	var nearest: Location = offers.keys()[0]
-	var as_far_as := _no_block_further_than(offers)
+	var as_far_as := _walk_to(offers, nearest) + _map.lattice().longest_period_px()
 	var in_order := {}
 	var after := {}
 	for location: Location in offers:
@@ -231,14 +234,11 @@ func _first_choices_first(def: EventDef, offers: Dictionary) -> Dictionary:
 	in_order.merge(after)
 	return in_order
 
-## Whether the first location of `preferred` is no more than a block further to walk to than the first of `offers`; false
+## Whether the first location of `preferred` is no more than `blocks` further to walk to than the first of `offers`; false
 ## where there is none.
-func _is_no_block_further(preferred: Dictionary, offers: Dictionary) -> bool:
-	return not preferred.is_empty() and _walk_to(preferred, preferred.keys()[0] as Location) <= _no_block_further_than(offers)
-
-## The walk to the first location of `offers`, which holds one, and a block more, in px.
-func _no_block_further_than(offers: Dictionary) -> float:
-	return _walk_to(offers, offers.keys()[0] as Location) + _map.lattice().longest_period_px()
+func _is_within(blocks: float, preferred: Dictionary, offers: Dictionary) -> bool:
+	return not preferred.is_empty() and _walk_to(preferred, preferred.keys()[0] as Location) \
+			<= _walk_to(offers, offers.keys()[0] as Location) + blocks * _map.lattice().longest_period_px()
 
 ## How far down her branch she walks to the first tile of `location` in `offers`, in px.
 func _walk_to(offers: Dictionary, location: Location) -> float:

@@ -2613,8 +2613,8 @@ tile behind it is on the map), so there is always a real facade behind the scar 
 power station's: its facade is drawn whole whatever its condition says, and its transformer yard
 has no wall at all (`RowGround.tiles_for()` refuses that front to a row that burns). It burns on a
 street the day keeps open for its engine ("The streets kept open for the fire's engine") wherever her way ahead holds one no
-more than a block further to walk to than the nearest front (one further off may be on a street of her branch she does not
-take), and where it holds none, not first on
+more than ten blocks further to walk to than the nearest front (`WalkSiting.A_KEPT_STREET_WITHIN`: past that she has mostly
+parted from the branch it is on, and would never see it burn), and where it holds none, not first on
 a street with too little road for the engine it calls, which stays on a road all the way
 (`RoadsToAFront.is_short_of_road()`): a pedestrian street, or a stretch a precinct's paving cuts off
 at one end with less than 1372px of road (`RoadsToAFront.ROOM_BUT_FOR_ITS_LENGTH` and the engine's own length) at the other. Such a front burns only

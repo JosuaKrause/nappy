@@ -282,27 +282,33 @@ func _test_a_beat_takes_its_first_choice_of_ground_before_its_second(t: TestRunn
 	t.check(not dusk.siting.lay_off_her_path(unmet, Vector2.INF, RandomNumberGenerator.new()),
 			"a fire lit at dusk is never laid on its second choice")
 
-## **The fire stands on a street the day keeps open for its engine** (`FireStreets`): one no more than a block further to walk to
-## than the nearest front is offered alone and waited for where it is refused. The nearest front is taken where her way ahead
-## holds no such street, or only one blocks further on, which may be on a street of her branch she does not take.
+## **The fire stands on a street the day keeps open for its engine** (`FireStreets`): one no more than `A_KEPT_STREET_WITHIN`
+## blocks further to walk to than the nearest front is offered alone and waited for where it is refused. The nearest front is
+## taken where her way ahead holds no such street, or only one further on.
 func _test_the_fire_waits_for_a_street_kept_open_for_its_engine(t: TestRunner) -> void:
-	for case: String in ["near", "refused", "blocks further on", "none ahead"]:
+	for case: String in ["ahead", "refused", "too far on", "none ahead"]:
 		var rig := _rig(24, 50)
 		var front := _location(50, ROW_Y)
-		var kept := _location(90 if case == "blocks further on" else 60, ROW_Y)
+		var kept := _location(90, ROW_Y)
 		rig.locations.table = [front, kept] as Array[Location]
 		rig.ground.on_fire_streets[Vector2i(300, ROW_Y) if case == "none ahead" else kept.tiles().position] = true
 		if case == "refused":
 			rig.judge.refuses = [kept] as Array[Location]
+		if case == "too far on":
+			# Her way to it is a long one round: as many blocks more to walk as the fire waits for.
+			var cells := _cells_of_the_row(rig.map, 24, 50)
+			cells[rig.map.route_cells().cell_of(kept.tiles().position)] += \
+					WalkSiting.A_KEPT_STREET_WITHIN * rig.map.lattice().longest_period_px()
+			rig.tree.set_cells_ahead(cells)
 		var fire := _unplaced("burning_building")
 		rig.walk.set_plans([fire] as Array[EventPlan])
 		rig.siting.begin_look(_her(), Vector2.RIGHT)
 		rig.siting.lay_ahead(fire)
 		rig.siting.end_look()
-		var waits_for_it := case in ["near", "refused"]
+		var waits_for_it := case in ["ahead", "refused"]
 		t.check(_asked(rig.judge) == ([kept if waits_for_it else front] as Array[Location]),
 				"%s: the kept street alone is asked, or the nearest front" % case)
-		t.check(kept.is_taken() == (case == "near") and front.is_taken() == not waits_for_it,
+		t.check(kept.is_taken() == (case == "ahead") and front.is_taken() == not waits_for_it,
 				"%s: and the fire is laid there or waits" % case)
 
 ## Preparing a row at a day's start has the judge do what its first ask would do mid-walk (the
