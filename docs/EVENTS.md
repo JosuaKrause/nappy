@@ -1036,7 +1036,8 @@ draws two cars locked across the road, their drivers arguing beside them and an 
 sidewalk, and it closes the whole street, 240px or 288px; its bodies are the two cars, each on the ground its
 model stands on (`CarCrash.cars()`), which shut the road, so both sidewalks are ground she can walk. **Whoever stands
 beside them is solid too** (`BodySpec.with_people_beside()`): she walks round him, and so does the crowd, since he takes the
-tile under his feet. The onlooker takes his sidewalk's lane along the houses and leaves the one along the curb, and what is
+tile under his feet. The onlooker takes his sidewalk's lane along the houses and leaves the one along the curb, never in a way she has to go in or
+out by (`docs/CITY.md`, "Sealing the tree"), and what is
 asked of the crash's own reach knows nothing of him.
 What stands in the gaps instead is a field — `EventCatalogue.CAR_ACCIDENT_INTENSITY`, stated over the scene's own band so the whole footprint is charged
 at the full rate and the shoulder outside it is short. **It is the one seal that emits at all**, and

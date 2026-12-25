@@ -93,6 +93,7 @@ func run(t: TestRunner) -> void:
 	_test_squeezing_past_a_crash_costs_more_than_half_the_meter(t)
 	_test_no_seal_body_stands_in_a_street_tree(t)
 	_test_no_vehicle_of_a_seal_stands_across_the_power_stations_door(t)
+	_test_nobody_who_looks_on_at_a_crash_narrows_a_way_in(t)
 	_test_no_seal_reaches_over_a_building(t)
 	_test_a_fallen_tree_seal_only_seals_a_tree_lined_street(t)
 	_test_the_catalogue_sees_a_seal_at_a_route_junction(t)
@@ -2148,6 +2149,52 @@ func _test_the_burst_main_stands_before_no_door_where_its_street_has_room(t: Tes
 			"mains stood, some were moved, some gave way and few stand before a door (%d, %d, %d, %d)"
 			% [stood, moved, gave_way, elsewhere])
 	t.check(loud * 2 < gave_way, "and most of what took a main's place is quiet (%d of %d are not)" % [loud, gave_way])
+
+## **Whoever looks on at a crash leaves her own width free, in one piece, at every alley's mouth**: on drawn streets beside an
+## alley at each place along its block in turn, the crash is sited where he does, at the middle of its street wherever he
+## does so there. The middle is read off the same streets with no alley, so that he would narrow some of the mouths shows
+## that the crash was moved for him.
+func _test_nobody_who_looks_on_at_a_crash_narrows_a_way_in(t: TestRunner) -> void:
+	var crash := SealPlanner.candidate_named("car_accident_seal")
+	var block := Vector2i(3, 5)
+	var plain := StreetMap.full(StreetMap.MAIN_ROAD)
+	var her_width := Tuning.PLAYER_BODY_RADIUS * 2.0
+	var moved := 0
+	var left := 0
+	for row in range(0, plain.lattice().block_rect(block).size.y - 1):
+		var map := DrawnStreetMap.with_an_alley_across(StreetMap.MAIN_ROAD, block, row)
+		var alley := map.alley_lots()[0]
+		for side: StreetNetwork.Side in [StreetNetwork.Side.WEST, StreetNetwork.Side.EAST]:
+			var segment := map.street_network().beside_block(block, side)
+			var beside := alley.position.x - 1 if side == StreetNetwork.Side.WEST else alley.end.x
+			var mouth := map.tile_rect_to_world(Rect2i(beside, alley.position.y, 1, alley.size.y))
+			var at: Array[Vector2] = []
+			var free: Array[float] = []
+			for on: CityMap in [plain, map]:
+				var sited := SealPlanner.seal_street(Shipped.rows(), on, segment, crash, RouteSource.new(), {},
+						[] as Array[Vector2i], true)
+				at.append(sited.bodies()[0].placed_at())
+				free.append(_left_free_by_who_looks_on(map, sited.bodies()[0], mouth))
+			var name := "an alley at row %d, the street on side %d" % [row, side]
+			t.check(free[1] >= her_width, "%s: whoever looks on leaves her %.0f px of the mouth" % [name, free[1]])
+			if free[0] < her_width:
+				moved += 1
+				t.check(absf(at[1].y - at[0].y) <= mouth.size.y, "%s: and the crash is moved no further than it must" % name)
+			else:
+				left += 1
+				t.check(at[1] == at[0], "%s: he is in nobody's way, and the crash stands where it would" % name)
+	t.check(moved > 0 and left > 0, "some crashes are moved and some are not (%d, %d)" % [moved, left])
+
+## The widest stretch of `mouth`, the tiles of a street that runs up before an alley, that nobody round the crash `body`
+## stands on.
+func _left_free_by_who_looks_on(map: CityMap, body: EventPlan, mouth: Rect2) -> float:
+	var free := mouth.size.y
+	for somebody: StandingPiece in BodyStance.of_plan(map, body).pieces().slice(CarCrash.cars().size()):
+		var radius := somebody.ground_shape().reach()
+		var feet := somebody.center()
+		if feet.distance_to(feet.clamp(mouth.position, mouth.end)) < radius:
+			free = minf(free, maxf(feet.y - radius - mouth.position.y, mouth.end.y - feet.y - radius))
+	return free
 
 ## **A picture that takes a burst main's place is moved along its street until it stands before no door**, as the main itself
 ## is: on drawn streets whose doors leave no main a place, one of them where somebody looks on at a crash in the middle of its
