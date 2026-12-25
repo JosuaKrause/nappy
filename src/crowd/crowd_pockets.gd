@@ -39,6 +39,8 @@ extends RefCounted
 ## `CityMap.walk_field` indexes its own sweep and for the same reason: this is asked once per car
 ## per frame and a `Vector2i` key hashes a Variant to answer what an index answers.
 var _cars := PackedByteArray()
+## Whether any tile of `_cars` is in a pocket.
+var _has_any := false
 var _size := Vector2i.ZERO
 ## The day-record version the answer above was built from, so `refresh()` is a single integer
 ## comparison on the frames — which is all of them but a handful — where nothing has moved. `-1` is
@@ -59,6 +61,12 @@ func refresh(map: CityMap) -> void:
 	_built_from = map.day_record_version()
 	_size = map.size_in_tiles()
 	_cars = _flood(map)
+	_has_any = _cars.has(1)
+
+## Whether today's seals have shut in any tile at all. On most days they have not, and whoever
+## would work a tile out to ask `holds()` about it asks this first.
+func has_any() -> bool:
+	return _has_any
 
 ## Whether a tile is in a pocket. False for anything that is not carriageway a car travels at all —
 ## a pavement, a tile off the map — because "there is nowhere to go from here" is a statement about

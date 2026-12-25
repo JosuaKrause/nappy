@@ -389,7 +389,8 @@ func enter_at_an_end(_along_tile: int) -> bool:
 ##
 ## Overrides LaneStrategy.is_in_a_pocket.
 func is_in_a_pocket() -> bool:
-	if _pockets == null:
+	# Most days have no pocket, and then no tile is worked out to ask about one.
+	if _pockets == null or not _pockets.has_any():
 		return false
 	return _pockets.holds(_map.world_to_tile(_mover.position))
 
@@ -403,7 +404,7 @@ func is_in_a_pocket() -> bool:
 ## so a car whose step simply stopped advancing would still be drawn and predicted as travelling.
 ## Reading `velocity()` down to zero here is the same trick a door hold already relies on.
 func _pocket_factor() -> float:
-	if _pockets == null:
+	if _pockets == null or not _pockets.has_any():
 		return 1.0
 	return 0.0 if _pockets.holds(_map.world_to_tile(_mover.position)) else 1.0
 

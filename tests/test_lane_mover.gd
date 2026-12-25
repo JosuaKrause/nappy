@@ -28,6 +28,7 @@ func run(t: TestRunner) -> void:
 	_test_a_recycled_walker_rolls_its_heading_again_and_walks_in(t)
 	_test_a_recycled_walker_is_never_placed_inside_a_body(t)
 	_test_a_walker_goes_round_a_body_put_down_in_the_next_tile(t)
+	_test_a_car_asks_for_the_parked_figures_and_a_walker_does_not(t)
 	_test_a_recycled_car_records_the_box_it_holds(t)
 	_test_a_seated_walker_stands_on_its_stretch_out_of_view_and_off_the_bodies(t)
 	_test_a_walker_a_faster_box_leaves_stands_where_it_is(t)
@@ -159,6 +160,52 @@ func _test_a_walker_goes_round_a_body_put_down_in_the_next_tile(t: TestRunner) -
 	t.check(met >= 8 and held == 0,
 			"everybody with a body put down in the next tile has gone round it four seconds later (%d of %d not)"
 			% [held, met])
+
+## The map's separation pass, counting how often it is asked for the parked figures.
+class _AskedPass extends SeparationPass:
+	var asked_for_the_parked := 0
+
+	## Overrides SeparationPass.edge_ahead.
+	func edge_ahead(at: Vector2, forward: Vector2, half_width: float, widest: float, reach: float,
+			lead_ticks: float, parked_only := false) -> float:
+		asked_for_the_parked += int(parked_only)
+		return super(at, forward, half_width, widest, reach, lead_ticks, parked_only)
+
+## A city whose movers ask the counting pass.
+class _AskedMap extends CityMap:
+	var pass_over: _AskedPass
+
+	## Overrides WorldMap.course_keepers.
+	func course_keepers() -> SeparationPass:
+		return pass_over
+
+## **Only a car asks for the parked figures**, which it turns round behind: a walker turns round at none, and
+## there are several walkers to each car, so its step asks nothing about them.
+func _test_a_car_asks_for_the_parked_figures_and_a_walker_does_not(t: TestRunner) -> void:
+	var map := _AskedMap.new(Lattices.game(), _size())
+	map.index_posts()
+	StreetLayout.lay(map)
+	map.pass_over = _AskedPass.new(map.listed_moves())
+	var field := CrowdField.new(map, map.world_size() * 0.5)
+	# A car asks about figures only while one has moved, so one walks a step, far from both.
+	var figure := MoveProposal.new()
+	figure.use_body_radius(EventInstance.FIGURE_RADIUS)
+	map.list_move(figure, Vector2(100.0, 100.0))
+	map.pass_over.gather()
+	figure.place(Vector2(108.0, 100.0))
+	map.pass_over.gather()
+	for kind: CrowdAgent.Kind in [CrowdAgent.Kind.WALKER, CrowdAgent.Kind.CAR]:
+		var agent := CrowdAgent.new(kind)
+		agent.setup(kind, map, field, 7, 0.0)
+		map.pass_over.asked_for_the_parked = 0
+		for _tick in 10:
+			agent.step(STEP)
+		var is_car := kind == CrowdAgent.Kind.CAR
+		t.check((map.pass_over.asked_for_the_parked > 0) == is_car,
+				"ten steps of %s ask for the parked figures %d times"
+				% ["a car" if is_car else "a walker", map.pass_over.asked_for_the_parked])
+		agent.free()
+	map.unlist_move(figure)
 
 ## **A walker seated on a stretch of street stands on it, where nobody can see it and off every body**, and
 ## one whose stretch holds no such spot stands where it stood (`LaneMover.seat_on()`).

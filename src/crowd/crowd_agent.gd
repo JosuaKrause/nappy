@@ -116,8 +116,9 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(HIGHEST_MARK + 10.0 + MARK_WID
 ## **And only while any of it can be on the screen** (`CrowdView.drawn_box()`, `DRAWN_REACH`). Most
 ## of the crowd is off screen, and those agents were most of the redraws and every car's caret
 ## projection. **Off the screen the key is not worked out**: only what the look's next picture goes by
-## is kept, every tick (`AgentLook.goes_unseen()`), so an agent coming back into the box has the
-## picture it would have had, and redraws once on that frame whatever the key says.
+## is kept (`AgentLook.advance_unseen()`, `AgentLook.goes_unseen()`), so an agent coming back into the
+## box is drawn facing and standing as it would have been, and redraws once on that frame whatever the
+## key says.
 ##
 ## **A term missing from the key is a frozen picture rather than a crash**, the same rule
 ## `EventLook.redraw_if_the_picture_changed()` states for the catalogue's own gate — so the key
@@ -159,7 +160,7 @@ func end_the_frame(delta: float) -> bool:
 	if has_a_screen:
 		covers = Rect2(global_position + DRAWN_REACH.position, DRAWN_REACH.size)
 	if has_a_screen and not _view.drawn_box().intersects(covers):
-		_look.goes_unseen(velocity())
+		_look.goes_unseen()
 		_picture_is_stale = true
 		_drawn_every_frame = false
 		return false
@@ -291,9 +292,15 @@ func _kind_installed() -> void:
 func restart_the_picture() -> void:
 	_look.restart()
 
+## A tick nobody saw it on is told apart (`AgentLook.advance_unseen()`): the flag is still up on the
+## tick it comes back on, and that tick's redraw follows.
+##
 ## Overrides LaneMover.advance_the_picture.
 func advance_the_picture(covered: Vector2) -> void:
-	_look.advance(covered)
+	if _picture_is_stale:
+		_look.advance_unseen(covered)
+	else:
+		_look.advance(covered)
 
 ## The coat, or the paintwork. Authored near-white and multiplied, the same trick the buildings use,
 ## so a crowd is not one silhouette in one colour ninety times over.

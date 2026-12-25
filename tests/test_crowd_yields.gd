@@ -25,6 +25,7 @@ var _rig: RIG = RIG.new()
 func run(t: TestRunner) -> void:
 	_test_a_placement_is_not_a_walk(t)
 	_test_a_walker_is_told_of_the_keepers_it_can_notice(t)
+	_test_only_what_has_parked_and_stands_is_asked_for_alone(t)
 	var map := MapCache.of(SEED)
 	var crowd := _rig.a_crowd(t, map)
 
@@ -188,6 +189,33 @@ func _test_a_placement_is_not_a_walk(t: TestRunner) -> void:
 	if kept.size() == 1:
 		t.check(kept[0].step == Vector2(PLACEMENT_WALK, 0.0) and kept[0].ticks_still == 0,
 				"a step under the placement limit is still a walk")
+
+## **Asked for the parked alone, the pass answers what has parked and stands** (`SeparationPass.edge_ahead()`
+## with `parked_only`), which a car turns round behind: not a vehicle that only stands, and not one that has
+## parked and is being moved on.
+func _test_only_what_has_parked_and_stands_is_asked_for_alone(t: TestRunner) -> void:
+	var at := Vector2(5000.0, 5000.0)
+	var map := WorldMap.open_ground()
+	var vehicle := _a_figure(map, at, true)
+	var pass_over := map.course_keepers()
+	pass_over.gather()
+	vehicle.place(at + Vector2(PLACEMENT_WALK, 0.0))
+	pass_over.gather()
+	pass_over.gather()
+	var behind := vehicle.stands_at() + Vector2.LEFT * 100.0
+	t.check(_road_to(pass_over, behind, false) < INF and _road_to(pass_over, behind, true) == INF,
+			"a car gives way to a vehicle that stands and has not parked, and does not take it for parked")
+	vehicle.be_parked(true)
+	pass_over.gather()
+	t.check(_road_to(pass_over, behind, true) == _road_to(pass_over, behind, false)
+			and _road_to(pass_over, behind, true) < INF, "once it has parked it is among the parked")
+	vehicle.place(vehicle.stands_at() + Vector2(PLACEMENT_WALK, 0.0))
+	pass_over.gather()
+	t.check(_road_to(pass_over, behind, true) == INF, "and not while it is being moved")
+
+## The road a body at `from` driving east has before a keeper, as `edge_ahead()` answers it.
+func _road_to(pass_over: SeparationPass, from: Vector2, parked_only: bool) -> float:
+	return pass_over.edge_ahead(from, Vector2.RIGHT, 20.0, 20.0, 300.0, 0.0, parked_only)
 
 ## **A walker is told of every keeper it can notice, in the order they joined, wherever the cell
 ## boundary falls** (`SeparationPass.walker_keepers_near()`): the keepers within the notice reach
