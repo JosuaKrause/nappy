@@ -1179,9 +1179,9 @@ tools/
                           runtime registration and atlas membership; evidence metadata is an
                           explicit output rather than an ordinary regeneration side effect
   run.sh                  play; rebuilds the import cache first when a pull left it stale
-  shot.sh                 render the game to a PNG
+  shot.sh                 render the game to a WebP or PNG
   telemetry.sh            show a run log; stats.sh aggregates them
-  clip.sh / clip.py       convert an animation burst to an MP4 beside its frames
+  clip.sh / clip.py       convert an animation burst to a clip beside its frames
   reference.sh / reference.py  bring a photo or video into docs/reference/, shrunk, stripped, faces and plates covered
   remove-checkerboard.py  extract painted pixels from a checkerboard-background PNG
   export-web.sh           headless Web export into build/web/ -- release by default, or `debug`
@@ -1232,7 +1232,7 @@ live in `src/game_enums.gd` rather than on an autoload.
 
 A headless run calls `_draw()` and emits `draw` like any other, but its dummy renderer makes no
 pixels, so `tools/check.sh` passing says nothing about whether the game renders correctly.
-`tools/shot.sh out.png [frames]` runs the game windowed, saves the viewport after N frames and
+`tools/shot.sh out.webp [frames]` runs the game windowed, saves the viewport after N frames and
 quits.
 
 ### Dev flags and release builds
@@ -1436,7 +1436,7 @@ A real touch device emulates a mouse click from every tap it makes, so every mou
 — without that gate a single real tap would fire twice, once through each event, and read as its
 own double tap (or a doubled button press). `--tap X Y` (`src/dev/auto_screenshot.gd`) sends one
 synthetic touch the same way a finger would, which is what makes the direction it sets
-photographable — `tools/shot.sh out.png 3 --touch --tap 640 420`.
+photographable — `tools/shot.sh out.webp 3 --touch --tap 640 420`.
 
 ## Autoloads
 
