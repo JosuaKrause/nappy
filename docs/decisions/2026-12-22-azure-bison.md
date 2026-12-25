@@ -65,7 +65,7 @@ from. The review item asks it. So does it ask of "we don't need to place her far
 checkpoint hut released her and of going back in by accident; here the door puts her down a tile and a half lower, and the
 latch still keeps the door from taking her back by accident.
 
-**Tried and not taken:** where the door puts her down, 40 and 44px below the doorway (the lowest sticks were still caught),
+**Tried and not taken:** where the door puts her down, 40 and 44px below the doorway (the sticks nearest level were still caught),
 and 48, which lies on the edge between two rows of the landing, where two runs of one probe differed; changing what a
 press does on that flight while he is after her, against the player's stair rule in one room; a hint telling her to go
 down the landing first, for a trap that need not be there; a man who starts later, which lets walkers get away; his line
