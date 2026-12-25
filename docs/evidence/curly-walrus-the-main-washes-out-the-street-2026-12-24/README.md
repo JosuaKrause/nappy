@@ -19,9 +19,10 @@ differ no more than any two that follow each other (4.35 in a range of 4.13 to 4
 
 **Limits.** The pictures are laid into the game by a probe, which puts her down too: she stands still, and the barricades do not stop her. The day's
 people, cars, events and the street trees, still drawn the old way, are taken off. A computer's window of 1280 by 720, not a phone. The barricades
-cast no shadow. Pedestrian streets are not shown.
+cast no shadow. Of the pedestrian streets there is a still alone.
 
-**Stills.** `third-still-street-across.webp` and `still-street-up.webp` are one moment each on a street painted flat in the street's colors.
+**Stills.** `third-still-street-across.webp`, `still-street-up.webp` and `still-pedestrian-streets.webp` (across and up, with no road and no curb) are one
+moment each on a street painted flat in its colors.
 `first-still-street-across.webp` and `second-still-street-across.webp` are what the player answered on the way: "Why is the street wet?" · "Why is the
 fountain coming from somewhere not the pipe? Breaks would happen where two segments meet" · "What is an that random dirt on the street?" of the first,
 and "You don't need the crack in the pipe. The misaligned segments already fully convey the message" of the second (inbox #2805 in grassy-pelican).
