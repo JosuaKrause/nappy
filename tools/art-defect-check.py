@@ -455,7 +455,7 @@ def main(argv: list[str] | None = None) -> int:
             problems.append(f"{path}: render the SVG first with tools/svg-preview.sh and check the PNG")
         elif not path.is_file():
             problems.append(f"{path}: no such file")
-        elif path.name.lower().endswith("-rulers.png"):
+        elif path.stem.lower().endswith("-rulers"):
             problems.append(f"{path}: a rulers picture; check the raw render next to it")
         elif (why := unreadable(path)) is not None:
             problems.append(f"{path}: not a readable image ({why})")

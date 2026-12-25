@@ -273,9 +273,9 @@ says what the entries mean.
 
 For animation feedback, press **B** during desktop debug gameplay. The burst saves numbered
 PNGs and frame timestamps in a separate `asked/burst-<id>/` folder. Run `./tools/clip.sh` to
-scan the telemetry folder and convert every finished burst missing its sibling MP4, or
+scan the telemetry folder and convert every finished burst that has no clip yet, or
 `./tools/clip.sh "path/to/burst-folder"` to
-choose one. The MP4 sits beside that folder and all original frames remain available. P still
+choose one. The clip, an animated WebP, sits beside that folder and all original frames remain available. P still
 takes a single screenshot.
 
 The published page also counts anonymous GoatCounter events for how far a run gets — a day begun
