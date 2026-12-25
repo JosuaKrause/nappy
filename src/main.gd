@@ -69,6 +69,8 @@ const NO_FURTHER_GROUPS: Array[StringName] = []
 ## And what a boot into the escape holds on top of them: the building's pictures, which no day
 ## enters a building to draw.
 const ESCAPE_ONLY_GROUPS: Array[StringName] = [&"interior"]
+## And what one that opens in the building holds until she has walked out of it: the modelled rooms.
+const BUILDING_ONLY_GROUPS: Array[StringName] = [&"interior", BuildingRooms.GROUP]
 
 @onready var _status: Label = $CanvasLayer/Status
 @onready var _status_layer: CanvasLayer = $CanvasLayer
@@ -489,7 +491,8 @@ func _ready() -> void:
 	if first.section_kind() == DaySpec.Section.NONE:
 		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_STARTUP, NO_FURTHER_GROUPS, false)
 	else:
-		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_ESCAPE, ESCAPE_ONLY_GROUPS, true)
+		_hold_every_page_a_day_draws(AtlasLibrary.MOMENT_ESCAPE, BUILDING_ONLY_GROUPS
+				if first.section_kind() == DaySpec.Section.BUILDING else ESCAPE_ONLY_GROUPS, true)
 	# A save whose day was under way when it was written loses that day, through the same code
 	# path an ordinary lost day takes — one nerve, the resistance given back, the same day again,
 	# and the last nerve doing exactly what it does there: a hard run ends, a normal one goes back
@@ -1091,6 +1094,7 @@ func _the_world_of(spec: DaySpec) -> DayWorld:
 		_build_the_escape_city(spec)
 		if _interior:
 			_interior.put_the_pictures_away()
+			_sitting.atlas().stop_holding(BuildingRooms.GROUP)
 		_add_the_route_rig_in_the_city()
 	if _building_simulation:
 		_building_simulation.events().stand_down()

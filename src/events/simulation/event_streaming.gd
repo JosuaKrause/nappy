@@ -28,6 +28,8 @@ var world: EventWorld
 var _spawner: EventSpawner
 ## The walk's plans, sited and unsited, spent and unspent. See `EventPlan`.
 var _walk: WalkEvents
+## Which of the walk's plans `stream_around()` has to ask where she is.
+var _within_reach: PlansWithinReach
 
 ## **What streaming keeps of one plan**, made when the plan is first streamed in or when the walk's
 ## repeating plans are found (`find_what_repeats()`) and read by this class alone: the live event
@@ -67,6 +69,7 @@ func _init(the_world: EventWorld, spawner: EventSpawner, walk: WalkEvents) -> vo
 	world = the_world
 	_spawner = spawner
 	_walk = walk
+	_within_reach = PlansWithinReach.new(walk)
 
 ## Who is told the ground a body placed after dawn stands on (`use_body_listener()`), a
 ## `func(tiles: Array[Vector2i]) -> void`. Invalid for none: a rig with no crowd.
@@ -109,6 +112,7 @@ func add(plan: EventPlan) -> void:
 ## sites on her way, the first time or again (day 3's fire, a poster crew, a route's mast before it
 ## is in the world; `EventsAhead.site_what_is_on_her_way()`).
 func move_the_body(plan: EventPlan) -> void:
+	_within_reach.pick_again()
 	world.map().release_obstruction(plan.get_instance_id())
 	_record_and_tell(plan)
 
@@ -148,6 +152,7 @@ func clear() -> void:
 		plan.leave_the_world(plan.saved())
 	_state.clear()
 	_walk.clear()
+	_within_reach.pick_again()
 	_repeating.clear()
 	_broadcast_clock = 0.0
 
@@ -191,20 +196,21 @@ func stream_radius() -> float:
 	return _stream_radius
 
 ## Brings into the world everything within reach of a point, and takes away what has gone out
-## of it. Idempotent, and cheap: one distance check per planned event.
+## of it. Idempotent.
 ##
 ## The hysteresis is not a nicety. Without it a player pacing on the boundary of an event's
 ## reach rebuilds it every other frame, and since a rebuilt instance starts its telegraph again
 ## that is an event permanently crouching at her and never arriving.
 ##
-## **Asked of every plan on every physics tick**, several hundred of them, most of which stand at
-## one point: so each plan is asked one question (`EventPlan.streaming_distance_from()`, which answers
-## a point plan's distance by one expression and only a route through `distance_from()`) and one
-## table lookup answers the rest; `EventPlan.is_kept_in_the_world()` is asked only of a plan in the
-## world that she has walked beyond the hysteresis from.
+## **Asked on every physics tick, of the plans near enough to matter and no others**
+## (`PlansWithinReach`), a day holding several hundred: each is asked one question
+## (`EventPlan.streaming_distance_from()`, which answers a point plan's distance by one expression
+## and only a route through `distance_from()`) and one table lookup answers the rest;
+## `EventPlan.is_kept_in_the_world()` is asked only of a plan in the world that she has walked beyond
+## the hysteresis from.
 func stream_around(at: Vector2) -> void:
 	var stream_out_beyond := _stream_radius + Tuning.EVENT_STREAM_HYSTERESIS
-	for plan in _walk.plans():
+	for plan in _within_reach.around(at, _stream_radius):
 		# One question to the plan: its distance, infinite for a spent or an unplaced one.
 		var distance := plan.streaming_distance_from(at)
 		if distance == INF:
@@ -251,6 +257,7 @@ func stream_in(plan: EventPlan) -> void:
 			plan.gate())
 	_entry_of(plan).live = live
 	plan.enter_the_world(live.standing())
+	_within_reach.hold(plan)
 	# **A set piece the day owed her walk is spent here rather than at dawn**, because here is where it
 	# becomes something that happened — see `DawnOneShots`. The list is the one
 	# `start_day` was handed, which in a played game is `world.run().attempt_spend().consumed_one_shots()`
@@ -528,6 +535,7 @@ func set_off(plan: EventPlan) -> bool:
 	live.restore(EventSave.aged(EventSpawner.age_when_warned(plan.row())))
 	_entry_of(plan).live = live
 	plan.enter_the_world(live.standing())
+	_within_reach.hold(plan)
 	world.take_in(live)
 	var left := _spawner.successor_of(live)
 	if left:

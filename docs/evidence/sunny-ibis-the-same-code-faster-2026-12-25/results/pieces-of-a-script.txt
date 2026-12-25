@@ -1,0 +1,23 @@
+                                                bench-size2 bench-sizecalls     bench-size bench-speedthin bench-stock-nothreads_release bench-stock-dlink_nothreads_release
+another object's field read                            41.5           44.0           41.8           42.8           44.7           57.0
+call of an own method                                  78.0           60.4           82.8           82.9           79.5           88.3
+call of another object's method                        84.6           65.4           96.2           90.2           90.3          100.0
+call, 3 arguments 4 locals 4 sums                     205.1          196.6          221.5          210.6          228.3          229.0
+dictionary read, with i & 3                            58.5           61.1           57.6           61.3           61.5           69.3
+empty loop                                              5.5            6.0            5.4            5.3            5.9            5.7
+engine object's method                                 14.8           14.9           16.6           17.3           16.4           17.1
+engine object's property read                          60.7           62.7           61.0           50.7           63.1           78.9
+float add                                              17.8           17.4           16.8           17.1           18.2           19.5
+maxf                                                   16.2           15.0           15.0           19.4           18.3           18.2
+own engine property read                               48.4           48.1           47.7           39.1           43.3           62.8
+own field read                                          3.8            3.8            4.0            4.4            3.9            4.3
+own field write                                         4.1            3.9            3.9            4.1            4.5            5.3
+packed array read, with i & 255                        20.2           20.3           19.9           18.8           21.2           20.8
+packed array write, with i & 255                       16.3           16.8           15.9           15.6           17.9           16.7
+small object made                                     455.5          445.9          435.9          386.5          475.9          516.5
+static call                                            80.3           83.7           79.5           85.3           90.2           97.8
+the same, written two classes up                       93.6           65.4          106.4          102.5          100.3          121.8
+typed array read, with i & 3                           42.3           45.4           42.0           37.6           45.8           46.0
+vector add                                             18.3           18.3           17.9           14.1           19.3           16.2
+vector length()                                        11.1           11.0           11.5            9.9           12.2           12.2
+vector part read                                        8.5            8.4            8.5            9.1            8.3            8.3
