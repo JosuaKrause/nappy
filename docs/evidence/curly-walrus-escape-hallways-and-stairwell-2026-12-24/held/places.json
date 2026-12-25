@@ -1,0 +1,46 @@
+{
+ "fire": {
+  "corner": [
+   160,
+   294
+  ],
+  "size": [
+   104,
+   153
+  ],
+  "pictures": 8
+ },
+ "fire-before": {
+  "corner": [
+   161,
+   330
+  ],
+  "size": [
+   103,
+   143
+  ],
+  "pictures": 8
+ },
+ "smoke": {
+  "corner": [
+   7,
+   10
+  ],
+  "size": [
+   260,
+   348
+  ],
+  "pictures": 16
+ },
+ "sparks": {
+  "corner": [
+   155,
+   219
+  ],
+  "size": [
+   103,
+   186
+  ],
+  "pictures": 16
+ }
+}

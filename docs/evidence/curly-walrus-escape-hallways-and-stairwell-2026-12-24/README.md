@@ -93,7 +93,18 @@ picture's upper left corner.
 | `stairwell-burning-*` | the same two and their `firelight` | 23, -48 | the left stairwell |
 | `hallway-burning-power-out`, `-flash`, `-firelight` | 498 x 176 | -9, -82 | the lower hallway, whose west end is the burning stairs' |
 
-The sizes and bytes of the loops are measured with the last render.
+The loops of the fire lie on the stairwell's canvas, their corners in `held/places.json`. Memory is 4 bytes a pixel of the whole picture:
+
+| Loop | Pictures, ten a second | Size | Memory |
+|---|---|---|---|
+| `fire` | 8 | 104 x 153 | 0.49 MB |
+| `fire-before`, the row before the rail | 8 | 103 x 143 | 0.45 MB |
+| `smoke` | 16 | 260 x 348 | 5.52 MB; at half the size and drawn twice as large 1.4 MB, its forms being soft |
+| `sparks` | 16 | 103 x 186 | 1.17 MB |
+| The rooms without the fire | 8 | above | 3.34 MB, 2.4 MB with the empty edges cut off |
+| The burning stairwell and the hallway beside it | 7 | above | 3.66 MB |
+
+Today's whole page for the inside of the house, the lobby and the basement included, is 428 x 326, 0.5 MB, and today's fire there is one flame drawn five times.
 
 **What the fire asks of the game's drawing:**
 
@@ -123,7 +134,9 @@ uv run --with numpy --with pillow python $HERE/burning.py --seen SEEN --rooms RO
 uv run --with numpy --with pillow python $HERE/lay.py --rooms ROOMS --fire FIRE --out PICTURES --before BEFORE
 ```
 
-`--card` uses the graphics card. A room is rendered in strips, so that a render needs about 2.3 GB of memory. `BEFORE` is what
+`held/` has the pictures of the tables above, from `ROOMS/held` and `FIRE`, the burning stairwell's own two from `FIRE/held`, with the soot in them.
+
+`--card` uses the graphics card. A room is rendered in strips, so that a render needs about 2.3 GB of memory and takes 5 to 15 minutes. `BEFORE` is what
 `render.py` wrote at 838165ac10ed91ad2a3a80105fa3f7ffa40391de; without it the pictures side by side are left out. The models it
 builds on are those of b765b286500f6cf9a077be2848990e48402fd2f8, in the folders `her-lobby-behind-the-door-2026-12-23`,
 `azure-lynx-all-the-fronts-2026-12-19` and `azure-lynx-one-shop-one-door-2026-12-15`.
