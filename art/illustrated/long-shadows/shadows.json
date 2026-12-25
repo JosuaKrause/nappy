@@ -360,5 +360,16 @@
    123
   ],
   "pictures": 4
+ },
+ "fire_truck": {
+  "canvas": [
+   218,
+   155
+  ],
+  "anchor": [
+   130,
+   109
+  ],
+  "pictures": 8
  }
 }

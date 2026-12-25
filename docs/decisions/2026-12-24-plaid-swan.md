@@ -44,7 +44,7 @@ has its barriers and no seal, so that every row loses a few mains):
 - **Doors:** on day 1 94 in ten cities stand before one in place of 56, on day 3 67 in place of 34, and from day 5 on as many as before, since the burnt-out cars take those places.
   On the first days nothing else quiet shuts a street, and few streets have 240 px between two doors.
 - **With #2793 merged in**, where a closed street has its barriers and no seal, the same count gives 690 mains, 196 before a door (94 on day 1) and 48 across an alley's mouth, where the
-  old length gives 779, 125 and 30.
+  old length gives 779, 125 and 30. The probe plans day 3 without the streets kept open for the fire's engine (#2796), where the game stands no main.
 - **A mouth shut is not an alley shut**: nearly every alley has another. On the ground she can walk from her door that day, past every seal and closed street, the mains
   alone cut off 10 of 1250 alleys and none of 150 courts; the old length cuts off 12 alleys and no court.
 - **None stands where it has no room**: in a street tree, on a fixture or in a body of the region's wall. A main whose street has no such place takes the first of the day's other

@@ -60,7 +60,7 @@ class Python:
 
 @dataclass(frozen=True)
 class Shell:
-    """One of the repository's own tools. An argument with a `*` is expanded."""
+    """One of the repository's own tools, or a record's shell script. An argument with a `*` is expanded."""
 
     script: str
     args: tuple[str, ...] = ()
@@ -448,6 +448,9 @@ STANDING = "art-real-size-standing-scenes-2026-12-15"
 MOVING_VEHICLES = "art-real-size-moving-vehicles-2026-12-15"
 AT_REAL_SIZE = ("--size", "1.9")
 DOORS = "brisk-toad-the-doors-open-2026-12-22"
+FIRE_TRUCK = "brisk-toad-a-larger-fire-truck-2026-12-21"
+FIRE_TRUCK_LAMPS = "lilac-lemur-the-larger-trucks-lamps-2026-12-23"
+FIRE_TRUCK_INSTALL = "golden-pelican-the-fire-truck-at-real-size-2026-12-24"
 # The ways a wheel is seen turning, which are rendered again at its two later steps.
 TURNING = ("east", "south-east", "south-west", "west", "north-west", "north-east")
 
@@ -467,6 +470,22 @@ def _doors(vehicle: str) -> tuple[Step, ...]:
             ("--renders", renders, *_out(f"patches-{vehicle}")),
             ("numpy==2.3.5",),
         ),
+    )
+
+
+def _fire_truck_doors() -> tuple[Step, ...]:
+    """The fire truck's front doors open, its seats empty and with two men in them: a door opens on a street that runs
+    along or up, and who sits in front is seen aslant as well."""
+    script, renders = _record(DOORS, "doors.py"), "{work}/doors-fire_truck"
+    aslant = ("--step", "0", *(word for way in TURNING if "-" in way for word in ("--view", way)))
+    looks = (("fire_truck", ()), ("fire_truck_manned", ("--seated",)))
+    return (
+        *(
+            Blender(script, ("--vehicle", "fire_truck", *seated, "--out", f"{renders}/{look}", *views))
+            for look, seated in looks
+            for views in ((), aslant)
+        ),
+        Python(_record(DOORS, "patches.py"), ("--renders", renders, *_out("patches-fire_truck")), ("numpy==2.3.5",)),
     )
 
 
@@ -825,6 +844,26 @@ FAMILIES: tuple[Family, ...] = (
                 (
                     *("--models", "{work}/police", "--lamps", "{work}/police-lamps-cut"),
                     *("--doors", "{work}/patches-police_car", *_out("real-police_car")),
+                ),
+            ),
+        ),
+    ),
+    _real_size(
+        "fire-truck",
+        "the fire truck at real size, its wheels, lamps while they shine, front doors, seated men and long shadows",
+        "fire_truck",
+        (
+            *_turning("fire_truck", FIRE_TRUCK),
+            # It finds Blender on the PATH alone, and also renders the truck with half as many lamps, which the game
+            # does not use.
+            Shell(_record(FIRE_TRUCK_LAMPS, "render.sh"), ("{work}/fire-truck-lamps",)),
+            *_fire_truck_doors(),
+            Python(
+                _record(FIRE_TRUCK_INSTALL, "collect_fire_truck.py"),
+                (
+                    *("--models", "{work}/fire_truck", *_later_steps("fire_truck")),
+                    *("--lamps", "{work}/fire-truck-lamps/cuts/4"),
+                    *("--doors", "{work}/patches-fire_truck", *_out("real-fire_truck")),
                 ),
             ),
         ),

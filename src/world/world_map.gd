@@ -62,6 +62,8 @@ var _moves := ProposedMoves.new()
 ## their course (`SeparationPass`, handed out by `course_keepers()`): the crowd gives way to
 ## event figures (inbox #884 in plaid-raven).
 var _separation := SeparationPass.new(_moves)
+## What the crowd's cars and an event's car that takes a whole junction know of each other (`road_share()`).
+var _road_share := RoadShare.new()
 ## This map's fixtures (`fixtures()`): none, until the map that has some lays them.
 var _fixtures := CityFixtures.none()
 ## Bumped by every write to a per-day record that is not a body (the city's holds, soft seals and
@@ -80,6 +82,10 @@ func unlist_move(move: MoveProposal) -> void:
 ## about each step.
 func course_keepers() -> SeparationPass:
 	return _separation
+
+## What the crowd's cars and an event's car that takes a whole junction know of each other.
+func road_share() -> RoadShare:
+	return _road_share
 
 ## Every move on the list: what a test reads to confirm what a figure put there, since nothing
 ## outward carries the list.

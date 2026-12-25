@@ -543,11 +543,11 @@ does not telegraph its coming is outside the screen-edge badge and warning-first
 nothing announces it before she can see it, and it is met as it comes. Its in-world telegraph still
 meets the contract below; only the loose dog and the dog walker the director sends ahead of her,
 each created down her line with that telegraph already spent, have none. `EventDef.telegraphs_its_coming()` carries it. **A heavy hit is a quarter of the meter or
-more in one pass** at a walk (`docs/COSTS.md`): the fire engine's 32 points and the convoy's 30 are,
+more in one pass** at a walk (`docs/COSTS.md`): the fire engine's 28 points and the convoy's 30 are,
 the loose dog's 24 is not. Applied to every row by its numbers:
 
 - **Telegraph**: the cyclist (165px/s, down her line, ends the day), the fire engine (190px/s, down
-  its street to her, 32 points), day 13's column, the convoy the director sends and the escape's
+  its street to her, 28 points), day 13's column, the convoy the director sends and the escape's
   trucks (152px/s, down the road she is on, 23 points), and every pursuer — the day-3 dog and the dogs after it, the waiting robber and
   guard, the resistance's sent robber and guard, a torn poster's policeman or guardsman, the masked
   man, and what hunts at heat (175.5px/s, at her, ends the day); and the men a vehicle lets out
@@ -874,14 +874,17 @@ on the sidewalk".)* Each kind of row has its own ground:
   second ends only how far along that sidewalk it starts is found, just out of sight from where she then stands, so
   she cannot move it by turning, and the badge does not come down with no dog after it.
 - **The fire engine, on the road on its way to the fire** (`PendingWarning.on_its_route()`). Its
-  route is the fire's own street, from one end (a coin flip on the day's stream) to the near kerb
-  across from the fire; **where the street is shut both ways, it comes round the corner of the next crossing**, from
+  route is the fire's own street, from one end (a coin flip on the day's stream) to its stop before the fire, which the dawn
+  keeps open for it (`FireStreets`; `docs/CITY.md`, "The streets kept open for the fire's engine"). **Where a fire burns elsewhere and its street is shut both ways, it comes round the corner of the next crossing**, from
   either side of it (`RoadToAStop`, `EventSpawner._roads_to()`). **It stays on a road all the way**: each of those roads
   ends the engine's own reach short of the first pedestrian street's paving on it (`RoadToAStop.short_of_paving()`), the
   box a precinct crosses a street in included. **A fire on or beside a pedestrian street has its engine where the road
-  ends** (`RoadsToAFront.stops_for()`): it stops at the fire's kerb where a road leads there, else on the nearest street
+  ends** (`RoadsToAFront.stops_for()`): it stops before the fire where a road leads there, else on the nearest street
   that runs up to a crossing beside the fire, short of the junction box and its crosswalks, no further from the fire than
-  its own field is heard (340px), and parks there. It is created on that road up from the kerb, level with her or further up
+  its own field is heard (340px), and parks there. **Before the fire is in the lane it comes down, its middle before the middle of what burns** (`BuildingFire.middle()`: the windows,
+  doors and shops on fire, wherever on the front the fire's own tile is), moved along the block only as far as keeps all of it
+  off the crossings at its ends; one that comes round a corner and is not straight by then stops where it is. It is created on that
+  road up from its stop, level with her or further up
   it, the nearest such point out of sight; never past the fire, never between her and the fire
   unless she is past it herself, and no further than the road runs inside the map. Past the fire,
   it is created on the first stretch of its road she cannot see — a tile up from the fire, once the
@@ -1179,7 +1182,8 @@ one created in her lane within its warning waits where it was created until she 
 rather than driving off at her: being put into her path is not her stepping into its path. **A turn that would newly put her in front of it** within its
 warning — the raid's pacing car reversing at the end of its beat with her standing behind it — is
 refused the same way, and the car stands. **It never stands for good for somebody who only stands at the curb**: for her at
-the very edge, whom it would touch on its lane's line, it keeps over toward the middle inside its own lane, and goes by at the
+the very edge, whom it would touch on its lane's line, it keeps over toward the middle inside its own lane (the fire truck, which
+nearly fills its lane, over the middle too, by what a car in the other lane leaves), and goes by at the
 crowd's crawl (30px/s) where she could step into its side, then comes back to its line and its speed (`EventCarBerth`). With her
 stroller out over the road in its way it waits. **It gives way where the crowd's cars do**: short of a
 zebra she wants to cross at (`CrosswalkWish`, the crowd's own answer) on a street whose traffic gives way, and at a red light, where
@@ -1224,26 +1228,31 @@ and this is a car on a road. A loss to it names `police_patrol` as its cause.
 
 **The fire engine is the same construction** *(calm-kestrel, inbox #558: "the fire truck has no
 collision at all -- I can walk through it without it being lethal"; asked what touching it should
-do: "Lethal driving, solid parked")*. `fire_truck` carries `VehicleSpec` with a capsule 58px long
-(`fire_engine.svg`, bumper to bumper) and 26px wide (`fire_engine_front.svg`, flank to flank); its
-picture is anchored over that body as the patrol car's is. **While it drives down its street to the
-kerb it is lethal only in front of it**, with a car's warning: the exclamation mark a horn
+do: "Lethal driving, solid parked")*. `fire_truck` carries `VehicleSpec` with the ground its model stands on, 185px long and 56
+wide (`VehicleFootprint`), as the camera shows it at each heading; its
+picture is anchored over that body as the patrol car's is. **It turns a corner as a truck of that length does** (`LongTurn`): on over
+the junction, out over the far lane and round with its back inside its front, no part of it over a sidewalk. **It goes among the
+crowd's cars and through none**: it stands behind the one before it, waits at the junction's line for one in its way there, and has the
+junction to itself while it drives through (`RoadShare`). Everybody else makes way for it: at the junctions it comes to the cars on
+the other arms wait while those before it in its lane go first, no car is set down or turned into its road before it, and nobody
+on foot sets out over that road; the lights keep their times. **While she stands it still it claims no junction**: the crossing
+streets drive on and nobody on foot waits for it. **While it drives down its street to its
+stop it is lethal only in front of it**, with a car's warning: the exclamation mark a horn
 (2.2s of its travel on a road of 96px, 2.9s on one of 128) before the strike, on top of the one-second badge it already has from off screen
 (M226; inbox #598, "fire truck has heavy penalty"), so it is warned of first and again in her lane.
 That holds where it is created too. Just out of sight on any street — up a north-south one the
 view's 180px half height plus the engine's own picture, across an east-west one its 320px half
 width plus the picture — is nearer her than its warning reaches her (1.7s of its 190px/s past the
 touch, which counts its body and hers), so with her in its lane there it waits, created standing
-like any car, until she is out of its way; it then drives on to the kerb. **Its kerb is where it
-stops, so nothing of it reaches past**: its warning, its strike, its doubled caret and its standing
+like any car, until she is out of its way; it then drives on to its stop before the fire, in the lane it comes down.
+**Nothing of it reaches past where it stops**: its warning, its strike, its doubled caret and its standing
 for her end at the touch it would make parked there (`EventCarDriving.route_left()`), so in its lane
-beyond where its parked nose would touch her (about 43px past the kerb) she gets no mark, is never
+beyond where its parked nose would touch her she gets no mark, is never
 struck by an engine that parks short of her, and does not hold it off screen; nearer than that it
 waits for her or strikes as any car does.
-Beside it and behind it it is a solid body that never strikes her. **Once it has parked** at the kerb
-across from the fire (its route parks where it arrives) it is not driving, so it ends nothing from any side,
-and stays a solid body she walks round: it stands in the carriageway's near lane along the street, a
-capsule 26px across in a street six or seven tiles wide, so the route-redundancy guarantee (a closure
+Beside it and behind it it is a solid body that never strikes her. **Once it has parked** before the
+fire (its route parks where it arrives) it is not driving, so it ends nothing from any side,
+and stays a solid body she walks round: it stands in the lane it came down, along the street, with the other lane open, so the route-redundancy guarantee (a closure
 leaves distinct routes to a calm area) is untouched. **Its field is still priced from its centre**,
 a point's (`FieldSpec.is_priced_from_its_centre()`), not from the body, as the patrol car's is too: the
 body it is given to be solid is not a reason for the street beside it to cost more, so a pass costs
@@ -1957,7 +1966,8 @@ Each item quotes the code on this branch.
    and a route's ground off the streets, and on a day's walk one sidewalk of every street of her
    routes kept open past the bodies drawn on it, on a day's walk the main road's carriageway kept
    free of every body that closes ground (`MainRoadOpenRule`: its cars run from the tunnel to the
-   bridge unhindered, inbox #1186 in gentle-owl), with the escape's one notice at a time and its
+   bridge unhindered, inbox #1186 in gentle-owl), as the road of a street kept open for the fire's
+   engine is (`KeptRoadRule`), with the escape's one notice at a time and its
    walk kept open in place of that), composed per walk (`StreetInvalidation`)
    with a location's own ground (`LocationFit`), each asked against the dawn's plans and the draws
    of the unit and the units touching it; a row drawn takes the location of its unit that weighs
@@ -2786,8 +2796,8 @@ All implemented.
 | `busker` | RECURRING | 2 | Park and square spoiler. Nothing about it is threatening; it is simply interesting, which is the whole problem. Solid at 11px, which is a man to walk around and not a park closed — see `DawnSpoilers.OBSTRUCTION_A_PARK_CAN_HOLD`. |
 | `construction` | RECURRING | 2 | A dug-up sidewalk, a barrier round the hole, its spoil and its tools, from the houses to the curb (`SidewalkFilling`), 137px along a street running across and 105px along one running up; at half of the sites two people work in it (`SiteCrew`). It leaves no gap, which is what makes it a **wall** by passability although it is silent and cheap, since a band with no lane left is a band with no line along it. Since a street is sidewalk\|road\|sidewalk the road is always still there, so it costs time, never the day. Silent, like `delivery_van`: a hoarding is not a source. |
 | `repair_van` | RECURRING | 2 | A utility crew at work on the sidewalk: their van, parked on it, with its work site behind it (an open manhole behind a yellow and red barrier, orange cones and somebody at work), from day 2 with no last day *(minty-hedgehog 13: "sewer/cable/electricity repair van with orange cones and manhole")*. **A wall by fit, and silent**, like `delivery_van`: `PARKED`, its body, the ground the van and its work site cover together (`VehicleFootprint`), leaves her no strip of 28px (`SidewalkStance.HER_WIDTH`), and a row of cones on the road along its street side, one of them tipped over, stops her as the van does while the cars' lane stays open (`BodySpec.with_a_row_on_the_road()`); walking through it costs nothing; so the street it stands on is one she walks the far side of, and the day spreads it along streets as it spreads the parked van rather than pulling it to the junction rims. Peak 0 at the parked van's radii, a 1.3s warning, never in a junction box (weight 0 there). It is one of three crews, which of them read off its tile (`LookSpec.variant_at()`), so the same van is the same crew every time it streams in, and all three stand on one ground with one row of cones: the sewer crew (a gray-green van with a suction hose, a worker who climbs, works and looks round in the manhole), the cable crew (a white van with blue panels and a ladder, a drum on a stand and a worker on his knees feeding its cable down the hole) and the power crew (a yellow van with a ladder, a flash plate and a roll of cable, an opened street cabinet under a lamp, a small generator and a worker turning a wrench). Each is drawn from its model on every street (`VehicleKit`), and each worker works on a clock of his own (`VanCrewClock`), which takes the sewer crew's round at random and goes through the set round of each of the other two (`VehicleKit.worker_round()`). The badge and the thought show the sewer crew's side. Weight 1.0, cap 9. The picks (a silent wall by fit, no last day) are open to overturn. |
-| `burning_building` | ONE_SHOT | 3 | Against the one face of a building the city actually draws, `AT_THE_FRONT` — never `AGAINST_THE_BUILDING`, the way `reversing_lorry` sites, since that catches only an east-or-west wall `building.gd` never puts a facade on — and never the power station's front, whose facade does not draw burnt and whose transformer yard has no wall. **First a front the engine can drive to**: the engine stays on a road all the way, so of the places a look at her way offers, one whose street has road for it (`RoadsToAFront.is_short_of_road()`: no precinct's paving near, or `RoadsToAFront.ROOM`, 1024px, of road on one side at least, what the engine's warning takes wherever she sees the fire from) comes before one on a pedestrian street or cut off by one, which burns only where there is no other within a block's walk of it and a road ends within the engine's field of it (`WalkSiting`), so a way along a pedestrian street still has its fire. **Sited from the walk she is taking** (`OnHerWay`) rather than from a street chosen at dawn: on the branch of the day's route tree she is walking and never off it, off screen, in the nearest free location beyond the streaming band across the block. It may be moved while she has not reached it and never once it is real. `aftermath.calls_in()` calls `fire_truck` in the moment she first sees it. **The fire itself has no field and no obstacle — the truck it calls in is the danger, not the fire** (*"the fire goes on the building. the challenge is the fire truck not the fire"*, PLAYTEST-144, statement 12): `FireLook` paints the fire on the facade of the building it stands against, and the sidewalk in front stays clear. Every window of that facade burns, and its entrance, its shops and a place on its roof where the roof has room (`BuildingFire`), with dark smoke from the heads of the top floor's burning windows. The flames stay inside the facade: never on a neighbor's tile, and never on a column another building's roof covers; only smoke leans past its east end, by up to half a tile, the farthest from a door in the last column (*"the fire should be on the whole building not only the door"*, sandy-egret). Burns for the rest of the day; from the next morning on, the scar it leaves is the building itself drawn burnt (`CityFronts.mark_the_burnt_frontage()`, `Building.Condition.BURNT`): windows black and broken under soot, the door boarded, the parapet charred. The `burnt_shell` row at the scar has no body and no picture of its own on the sidewalk, only its faint 2.5/s field — *"the building is what needs to be burnt, not an object next to the building"*. |
-| `fire_truck` | — | — | Never scheduled: a SCRIPTED def with no day, created only once `burning_building` has been seen. Drives an arterial at 190px/s with a 340px radius, warned of first — its badge goes up alone the moment the fire is seen, pointing up the fire's own street, or round the corner of the next crossing where that street is shut both ways, for its one-second telegraph (and at most a second more where there is no place then), and it is then created just off screen on that road — and driving to the near kerb across from it, or to the end of the road beside it where the fire is on a pedestrian street. Where every road to the fire is shut, no badge goes up and no engine comes while that is so. **It parks there for the rest of the day** (its route parks where it arrives): a standing 26/s field out to 340px beside a fire she was led to is what makes the pair a street to turn round on — *"a fire engine has a high cost"*, *"you're not supposed to go past it"* (PLAYTEST-119). It has a body, the patrol car's construction (see "A car is solid and never drives into her"): solid while it drives and once it has parked, lethal only in front of it while it drives its route, and harmless once parked. What it closes is still the ground its field covers rather than the road itself: the body closes none (`obstructs_within()` is zero) and lies inside the field's 70px inner radius. A loss to it names `fire_truck` as its cause. |
+| `burning_building` | ONE_SHOT | 3 | Against the one face of a building the city actually draws, `AT_THE_FRONT` — never `AGAINST_THE_BUILDING`, the way `reversing_lorry` sites, since that catches only an east-or-west wall `building.gd` never puts a facade on — and never the power station's front, whose facade does not draw burnt and whose transformer yard has no wall. **On a street the dawn keeps open for its engine** (`FireStreets`), wherever her way ahead holds a free one no more than ten blocks further to walk to than the nearest front (`WalkSiting.A_KEPT_STREET_WITHIN`), so the engine comes straight along the house's own street. Where it holds none, **first a front the engine can drive to**: the engine stays on a road all the way, so of the places a look at her way offers, one whose street has road for it (`RoadsToAFront.is_short_of_road()`: no precinct's paving near, or 1372px of road on one side at least (`RoadsToAFront.ROOM_BUT_FOR_ITS_LENGTH` and the engine's own length), what the engine's warning takes wherever she sees the fire from) comes before one on a pedestrian street or cut off by one, which burns only where there is no other within a block's walk of it and a road ends within the engine's field of it (`WalkSiting`), so a way along a pedestrian street still has its fire. **Sited from the walk she is taking** (`OnHerWay`) rather than from a street chosen at dawn: on the branch of the day's route tree she is walking and never off it, off screen, in the nearest free location beyond the streaming band across the block. It may be moved while she has not reached it and never once it is real. `aftermath.calls_in()` calls `fire_truck` in the moment she first sees it. **The fire itself has no field and no obstacle — the truck it calls in is the danger, not the fire** (*"the fire goes on the building. the challenge is the fire truck not the fire"*, PLAYTEST-144, statement 12): `FireLook` paints the fire on the facade of the building it stands against, and the sidewalk in front stays clear. Every window of that facade burns, and its entrance, its shops and a place on its roof where the roof has room (`BuildingFire`), with dark smoke from the heads of the top floor's burning windows. The flames stay inside the facade: never on a neighbor's tile, and never on a column another building's roof covers; only smoke leans past its east end, by up to half a tile, the farthest from a door in the last column (*"the fire should be on the whole building not only the door"*, sandy-egret). Burns for the rest of the day; from the next morning on, the scar it leaves is the building itself drawn burnt (`CityFronts.mark_the_burnt_frontage()`, `Building.Condition.BURNT`): windows black and broken under soot, the door boarded, the parapet charred. The `burnt_shell` row at the scar has no body and no picture of its own on the sidewalk, only its faint 2.5/s field — *"the building is what needs to be burnt, not an object next to the building"*. |
+| `fire_truck` | — | — | Never scheduled: a SCRIPTED def with no day, created only once `burning_building` has been seen. Drives an arterial at 190px/s with a 340px radius, warned of first — its badge goes up alone the moment the fire is seen, pointing up the fire's own street, or round the corner of the next crossing where a fire burns on a street shut both ways, for its one-second telegraph (and at most a second more where there is no place then), and it is then created just off screen on that road — and driving in its lane to its stop before the middle of what burns, or to the end of the road beside it where the fire is on a pedestrian street. Where every road to the fire is shut, no badge goes up and no engine comes while that is so. **It parks there for the rest of the day** (its route parks where it arrives): a standing 26/s field out to 340px beside a fire she was led to is what makes the pair a street to turn round on — *"a fire engine has a high cost"*, *"you're not supposed to go past it"* (PLAYTEST-119). It has a body, the patrol car's construction (see "A car is solid and never drives into her"): solid while it drives and once it has parked, lethal only in front of it while it drives its route, and harmless once parked. What it closes is still the ground its field covers rather than the road itself: the body closes none (`obstructs_within()` is zero). Its nose reaches 22px past the field's 70px inner radius, which takes nothing off the field she stands in there: against the nose it is still 98% of the whole. A loss to it names `fire_truck` as its cause. |
 
 **And the rest of act I**, which is where its variety and its danger come from — a
 neighbourhood's own rather than a patrol's.
@@ -3708,7 +3718,8 @@ mark (docs/CITY.md, "A street lamp stands at one corner"; the cues skill, "A lam
 nothing").
 
 **The candidate set is every live event and the whole crowd — every walker and every car, not
-only a startled body.** *(2026-09-08, the player: "a busy street is noisy because of cars and a
+only a startled body, less a walker who could answer nothing this frame (below).**
+*(2026-09-08, the player: "a busy street is noisy because of cars and a
 busy sidewalk is noisy because of people ... that will allow us to attribute the source
 exactly".)* The tabled question this answers — "The crowd has a halo" in `docs/TODO.md` — offered
 three shapes and none of them is this one: the crowd is not a floor to fold into events, not one
@@ -3716,7 +3727,10 @@ combined outline, and not gated on a higher threshold. `ExcitementHalo._select_s
 every `ExcitementSource` of the sets it is handed, an event's and a crowd body's alike since both
 compose one, so the crowd and the events are offered on the same terms. `CONTRIBUTION_FLOOR` and `MAX_SOURCES`
 (the eight strongest) are what keep a busy pavement legible rather than a special case admitting
-only the caret-worthy.
+only the caret-worthy. **A walker who could answer nothing this frame is not asked**
+(`CrowdExcitement.has_anything_for()`): one with nothing left in his window and no rim held, whose
+course never comes within his field's reach of hers over the horizon. Every rim, its strength and every
+caret are what asking the whole crowd would give.
 
 Four cues, four sentences, each decided by one quantity — and the same two numbers, the points a
 source lands on the meter and the five seconds either side of now, carry all of them:
@@ -3786,7 +3800,7 @@ Three rules underneath the table, in the order they matter:
    **Shared between every source that lands, the way the halo shares its own decay, and stepped from
    what the bar holds.** *(2026-09-20, PLAYTEST-115: "with two sources near her every caret reads
    low", each netting the whole of her decay against itself.)* Once a frame, in the pass it already
-   runs for the halo's own `total_landed`, `ExcitementHalo` asks every live event and crowd body for
+   runs for the halo's own `total_landed`, `ExcitementHalo` asks every candidate, live event and crowd body alike, for
    its gross (the gain above what it lands now) and reads back the series that gross was worked from
    (`ExcitementSource.projected_series()`: the rate it is projected to put out at each quarter second
    of the horizon, its present rate held where it is not sampled). The sum of those series times her
@@ -3794,8 +3808,8 @@ Three rules underneath the table, in the order they matter:
    the bar through it from what the bar holds now: each step takes the decay, or on an empty bar only
    what has just arrived, so a calm bar gives back less than the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`) over
    `Tuning.EXPECTED_IMPACT_HORIZON`.
-   Both numbers go to every source through `set_expected_horizon()` before anything asks a caret, and
-   each source's `expected_impact_at()` is `ExcitementSource.net_landed()` of its gain, everything
+   Both numbers go to every candidate through `set_expected_horizon()` before anything asks a
+   caret, and each source's `expected_impact_at()` is `ExcitementSource.net_landed()` of its gain, everything
    that lands and the decay taken: the rim's own arithmetic read forward, so the caret from a calm
    bar reads what its rim will show five seconds on (PLAYTEST-115 7). **Amber therefore means this
    thing will net her `Tuning.EXPECTED_IMPACT_POINTS` over `Tuning.EXPECTED_IMPACT_HORIZON` beyond what it lands now**: a thing already

@@ -556,7 +556,8 @@ wrong, and `WorldContext.excitement_sources_at` still adds its sets (the events'
 **When an event figure and the crowd meet, the crowd yields and the figure keeps its course and its
 timing** (inbox #884 in plaid-raven): a charging dog does not care, and a pedestrian does not want
 to be overrun. An event figure, an event car and day 12's cordon officers are given way to; nothing
-about them changes for the crowd, so every catch, notice and departure is timed as it is with an
+about them changes for the crowd, but for the fire engine, which is too long to be driven round: the crowd makes way for it as far
+as it can, and it waits behind the cars that are before it in its lane and for a junction to be clear ([EVENTS.md](EVENTS.md)). So every catch, notice and departure is timed as it is with an
 empty street.
 
 - **A walker gives way to every figure under way, and to an object or a vehicle standing still,
@@ -768,8 +769,8 @@ The rules, and they are separable:
   she then is along the street and across it: it slows for somebody who runs up on it from behind, and once it stands it cannot steer. It does so
   anywhere along the curb, for her and for no walker of the crowd. **Away from a crosswalk it does not wait for a stroller held
   out over the road**: as far over as its lane lets it be, it passes over the stroller's front by about 2px on a street running up
-  and 3 on one running across. An event's car does not: it waits for her within about a px of
-  the edge for as long as she stands.
+  and 3 on one running across. An event's car goes by her along the edge
+  the same way, but waits for the stroller; one not at its real size yet (the unmarked van) waits for her within about a px of the edge too.
 - **The approach is shaped by `CAR_ZEBRA_APPROACH_BRAKE`, not by `CAR_BRAKE`.** The gentle rate
   is what makes the easing begin as the crossing comes into sight; `CAR_BRAKE` stays in reserve
   for the emergency. Shaping it with the hard brake makes the onset of braking and the commit

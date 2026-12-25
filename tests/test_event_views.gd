@@ -59,7 +59,6 @@ const FAMILY_DICTS := {
 	"pelican_cyclist": EventPictures.PELICAN_BY_VIEW,
 	"pigeon": EventPictures.PIGEON_BY_VIEW,
 	"pigeon_down": EventPictures.PIGEON_DOWN_BY_VIEW,
-	"fire_engine": EventPictures.FIRE_ENGINE_BY_VIEW,
 	"unmarked_van": EventPictures.UNMARKED_VAN_BY_VIEW,
 	"army_truck": EventPictures.ARMY_TRUCK_BY_VIEW,
 	"mouse": EventPictures.MOUSE_BY_VIEW,
@@ -84,7 +83,6 @@ const ANIMAL_SIDE_REUSE := {
 ## The vehicle families' own `"side"` entry, same reuse rule as `ANIMAL_SIDE_REUSE` above —
 ## `facings.csv` marks every one of these "existing canonical source" too.
 const VEHICLE_SIDE_REUSE := {
-	"fire_engine": EventPictures.FIRE_ENGINE,
 	"unmarked_van": EventPictures.UNMARKED_VAN,
 	"army_truck": EventPictures.ARMY_TRUCK,
 }
@@ -92,9 +90,8 @@ const VEHICLE_SIDE_REUSE := {
 ## Which vehicle families' `"side"` view is authored facing west rather than east — the exact
 ## `side_faces_west` argument `EventLook.draw_body()` passes to `_draw_eight_view()` for each,
 ## read back here so the selector test below can assert the mirror the same way the drawing does.
-## `fire_engine`, `unmarked_van` and `army_truck` are west-authored.
+## `unmarked_van` and `army_truck` are west-authored.
 const VEHICLE_SIDE_FACES_WEST := {
-	"fire_engine": true,
 	"unmarked_van": true,
 	"army_truck": true,
 }
@@ -1216,7 +1213,6 @@ func _test_no_guard_who_arrives_charging_takes_the_alert(t: TestRunner) -> void:
 ## never turns away from its own fixed siting, but `setup()`'s `face` argument sets `_heading` and the
 ## starting `_view_sector` the same way regardless, so every sector is reachable here.
 const VEHICLE_DEF_ID := {
-	"fire_engine": "fire_truck",
 	"unmarked_van": "abduction",
 	"army_truck": "military_convoy",
 }
@@ -1227,7 +1223,6 @@ const VEHICLE_DEF_ID := {
 ## here. Every family matches `EXPECTED_MIRRORED` exactly except at sectors 0 (E) and 4 (W), which
 ## invert for the five whose `"side"` picture is authored facing west (`VEHICLE_SIDE_FACES_WEST`),
 const VEHICLE_MIRROR_BY_SECTOR := {
-	"fire_engine": [true, false, false, true, false, true, false, false],
 	"unmarked_van": [true, false, false, true, false, true, false, false],
 	"army_truck": [true, false, false, true, false, true, false, false],
 }
@@ -1423,7 +1418,6 @@ func _test_burst_water_main_draws_no_body_shadow(t: TestRunner) -> void:
 ## ones drawn under their body name wheels that exist.
 func _test_every_moving_vehicle_has_wheels_on_its_own_canvas(t: TestRunner) -> void:
 	var looks := {
-		EventDef.Look.FIRE_ENGINE: EventPictures.FIRE_ENGINE_BY_VIEW,
 		EventDef.Look.UNMARKED_VAN: EventPictures.UNMARKED_VAN_BY_VIEW,
 		EventDef.Look.ARMY_TRUCK: EventPictures.ARMY_TRUCK_BY_VIEW,
 	}
@@ -1495,14 +1489,14 @@ func _test_the_unmarked_van_is_drawn_over_its_wheels_in_every_view(t: TestRunner
 				canvas.free()
 
 ## **A moving vehicle's body rides about a pixel over its wheels, on a phase of ground covered,
-## and a stopped one sits still.** A fire truck's look, round an event that covers ground
+## and a stopped one sits still.** An army truck's look, round an event that covers ground
 ## each tick (striding, as a real one set up on open ground answers on every tick it drove),
 ## bobs within `WheelBob.HEIGHT` and reaches it, the lift is `WheelBob.lift()` of exactly the
 ## ground covered, and the redraw key moves with it; round the same event the tick it covers no
 ## ground (not striding, as a real one answers a tick it stood), the body is back down on its
 ## wheels.
 func _test_a_moving_vehicle_bobs_on_its_wheels_and_a_stopped_one_sits_still(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("fire_truck")
+	var def := Shipped.rows().by_id("military_convoy")
 	var instance := FakeEvent.new()
 	instance.travels = true
 	instance.approaching_at = def.approach_speed()

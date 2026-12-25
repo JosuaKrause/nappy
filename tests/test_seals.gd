@@ -115,11 +115,20 @@ func run(t: TestRunner) -> void:
 	_test_no_seal_covers_an_end_cell_on_a_real_day(t)
 	_test_a_pedestrian_street_beside_an_end_cell_keeps_its_seal_clear_of_it(t)
 	_test_no_soft_seal_stands_on_a_pedestrian_street(t)
+	_test_a_street_kept_open_for_the_engine_keeps_its_road(t)
 	_test_a_seal_closes_a_pedestrian_street_wall_to_wall(t)
 	_test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t)
 	_test_a_closed_street_has_no_seal_and_every_other_keeps_its_own(t)
 
 # ------------------------------------------------------------------------ setup ---
+
+## The streets a case has the day keep open for the fire's engine.
+class _Kept extends FireStreets:
+	var keys := {}
+
+	## Overrides FireStreets.keeps_open.
+	func keeps_open(key: Vector3i) -> bool:
+		return keys.has(key)
 
 ## A walk that ends at a park on the tiles it is handed: the end cell of a route to the park, on a
 ## street the walk does not run along (`RouteSource.end_tiles()`), carried like any cell of it.
@@ -2665,6 +2674,40 @@ func _seals_on_precincts(map: CityMap, planned: Array[EventPlan]) -> Array[Array
 		var bodies: Array[EventPlan] = group[2]
 		bodies.append(plan)
 	return found
+
+## **A street kept open for the fire's engine is sealed on its sidewalks alone** (`FireStreets.keeps_open()`): with every
+## street the day seals whole kept open, none is held for a seal, each still carries one but where no pair has a site on it,
+## and no body of the day's seals shuts a tile of its road.
+func _test_a_street_kept_open_for_the_engine_keeps_its_road(t: TestRunner) -> void:
+	var day := 3
+	for map in _maps:
+		var tree := _tree_for(map, day)
+		_repaint_for(map, day)
+		var before := HeldStreets.new()
+		SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree, _seal_rng(map, day), {}, before)
+		var kept := _Kept.new()
+		for key: Vector3i in before.keys():
+			if not TutorialRoute.is_a_precinct(map, map.street_network().by_key(key)):
+				kept.keys[key] = true
+		var after := HeldStreets.new()
+		var seals := SealPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), tree, _seal_rng(map, day), {}, after,
+				null, [] as Array[EventPlan], [] as Array[EventPlan], null, null, kept)
+		var whole := 0
+		for key: Vector3i in after.keys():
+			whole += int(kept.keys.has(key))
+		var sealed := {}
+		var on_the_road := 0
+		for body in seals:
+			var street := map.street_network().segment_containing(map.world_to_tile(body.placed_at()))
+			if street == null or not kept.keys.has(street.key()):
+				continue
+			sealed[street.key()] = true
+			for tile in body.shut_ground().tiles_within(map.grid()):
+				on_the_road += int(map.is_carriageway(tile))
+		t.check(kept.keys.size() > 10 and whole == 0 and on_the_road == 0,
+				"seed %d: of %d streets kept open none is sealed whole (%d) and no road is shut (%d tiles)"
+				% [map.city_seed(), kept.keys.size(), whole, on_the_road])
+		t.check(sealed.size() >= kept.keys.size() - 2, "and %d of them carry a pair on their sidewalks" % sealed.size())
 
 ## **No soft seal stands on a pedestrian street** *(tiny-lark #931, the player's "(c)")*: a
 ## precinct has no traffic, so a soft pair's open middle lanes would be risked for nothing. Asked

@@ -23,6 +23,8 @@ var _mover: Mover
 var _bump: EventBump = null
 ## How it goes past her at the curb (`EventCarBerth`), null for what keeps to its route's line at its own speed.
 var _berth: EventCarBerth = null
+## Which way it faces, for a long vehicle whose back follows its middle (`TrailingBack`), null for what faces its way.
+var _back: TrailingBack = null
 ## What gives it a further leg at the end of its route (`WayOn`), or null for a row whose route ends
 ## where it ends.
 var _way_on: WayOn = null
@@ -92,7 +94,7 @@ func advance(delta: float) -> void:
 		var segment := path[i] - path[i - 1]
 		var segment_length := segment.length()
 		if remaining <= segment_length:
-			var heading := segment.normalized()
+			var heading := segment.normalized() if _back == null else _back.facing(path, i, remaining)
 			# Facing the way it is actually walking. Without this a man pacing a pavement moons
 			# along it backwards for half of every beat, which is worse than not moving at all.
 			if back:
@@ -159,6 +161,10 @@ func step_aside_by(bump: EventBump) -> void:
 ## Has it go past her at the curb as `berth` says, told as its car is made.
 func keep_over_by(berth: EventCarBerth) -> void:
 	_berth = berth
+
+## Has its back follow its middle as `back` says, told as its car is made.
+func pull_its_back_by(back: TrailingBack) -> void:
+	_back = back
 
 ## Where its route is beside it: where it is, for all but a car that keeps over.
 func _on_its_route() -> Vector2:
@@ -245,6 +251,7 @@ func its_way(at: Vector2, sees: float, leaves_after: float) -> DrivenWay:
 	var was := Vector2.ZERO
 	var heading := _figure.heading()
 	var from := at if _berth == null else at - _berth.beside()
+	var swings_on := 0.0
 	for i in range(1, points.size()):
 		var leg := points[i - 1].distance_to(points[i])
 		if leg <= 0.0:
@@ -256,13 +263,28 @@ func its_way(at: Vector2, sees: float, leaves_after: float) -> DrivenWay:
 			was = along
 		if left < leg:
 			heading = along
-			_lay(way, from, heading, leg - maxf(left, 0.0))
+			if _back == null or _back.is_straight(points, i, maxf(left, 0.0)):
+				_lay(way, from, heading, leg - maxf(left, 0.0))
+			else:
+				swings_on = _lay_a_swing(way, points, i, maxf(left, 0.0), swings_on)
 			from = points[i]
 			if way.length() >= sees:
 				return way
 		left -= leg
 	_lay(way, from, heading, 0.0 if _course.parks_where_it_arrives() else sees - way.length())
 	return way
+
+## Lays what is left of the piece of its route that ends at `points[piece]`, `on` px along it, as places it goes through
+## (`DrivenWay.passes()`), facing off its way at each. The first is `first` px further on, and the answer is how far into the
+## next piece the next one is.
+func _lay_a_swing(way: DrivenWay, points: PackedVector2Array, piece: int, on: float, first: float) -> float:
+	var leg := points[piece - 1].distance_to(points[piece])
+	var along := points[piece - 1].direction_to(points[piece])
+	var here := on + first
+	while here < leg:
+		way.passes(points[piece - 1] + along * here, _back.facing(points, piece, here))
+		here += DrivenWay.PLACES_EVERY
+	return here - leg
 
 func _lay(way: DrivenWay, from: Vector2, heading: Vector2, length: float) -> void:
 	if _berth == null:
