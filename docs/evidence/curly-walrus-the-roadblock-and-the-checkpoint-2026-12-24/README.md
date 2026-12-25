@@ -17,7 +17,7 @@ the sacks and the litter off, and the crowd but for the clips with a car.
 - **The open one has no sign**, since she may pass on the far sidewalk, and on a street running across the army's has no wire on top at its upper
   end, where it would lie over that sidewalk.
 - **The sign** stands behind the row on a street running up, to the right of the man there. On one running across one stands on either side, up the
-  road from him, each turned to whoever comes from beyond the row, who reads it behind the barrier.
+  road from him, each turned to whoever comes along its own side, who reads it in front of the barrier (inbox #2806).
 - **The men** stand 23 pixels to either side of a row on a street running across. The army's wire on the ground leaves that place free
   (`POSTS` in `roadblock.py`): at the sandbags of the row that closes its street, half a sidewalk from the middle of the road's piece of the
   open one, and in the middle of an alley's piece and of a sidewalk's that is a body of its own (`army_sidewalk_manned_across`).
@@ -74,12 +74,12 @@ The roadblock's signs stand behind the row on a street running up, 17 pixels at 
 
 `pictures/` has 57 pictures and 35 shadows. A booth with its door open and a thing with its lamps out have the shadow of the plain one.
 `things.json` says for each its size, its ground point on the picture and on the shadow, the ground it covers and its height. In the game they are
-a page of 937 by 1090, 4.1 MB in memory, held for the whole run; with the policeman's jog the pages grow by 4.8 MB together.
+a page of 957 by 1036, 4.0 MB in memory, held for the whole run; with the policeman's jog the pages grow by 4.7 MB together.
 
 ## The pictures
 
-All from the running game, days 8, 9, 13 and 14 of seed 4242, as large as on the screen: the roadblocks and the men who leave them at
-188058f2495a144669e232699ceb12b9c7ace78c, with her pace of #2615 in it, but for the first three of the two kinds (1c713644f3e2aedb7e1887560bfaecf5fed0feeb), whose look has not changed; the checkpoint's stills and its cars at 8509f08b1fec92162a643cdb1843c6c4e0605e8b (all refs/pull/2773/head). The clips run at the
+All from the running game, days 8, 9, 10, 13 and 14 of seed 4242, as large as on the screen: the roadblocks and the men who leave them at
+188058f2495a144669e232699ceb12b9c7ace78c, with her pace of #2615 in it, but for the first three of the two kinds (1c713644f3e2aedb7e1887560bfaecf5fed0feeb), and but for what shows a shut row on a street running across, taken with its signs turned (c69427fc72aaeafd2e13d84e311a5a27c439bb98, days 10 and 13: the two kinds; on top of it with the burst water main merged in, days 9 and 13: the men at a wall and the guard who leaves); the checkpoint's stills and its cars at 8509f08b1fec92162a643cdb1843c6c4e0605e8b (all refs/pull/2773/head). The clips run at the
 game's own pace: a picture is three frames of a game held to 60 a second and is shown for 50 ms, and she walks 124.2 pixels in a second of
 the clip, as she does in the game (the line `PACE` of `in_the_game.gd`).
 
@@ -95,7 +95,9 @@ the clip, as she does in the game (the line `PACE` of `in_the_game.gd`).
 ## What is drawn over the men
 
 `tests/test_roadblock_men.gd` stands each form the game has and counts the opaque pixels of a man that lie under something of the row, the booth or the
-boom sorted in front of him. Before: the row cut a tile apart, and the army's sign 8 px higher.
+boom sorted in front of him. Before: the row cut a tile apart, and the army's sign 8 px higher. The test counts a part level with a man's feet
+as covering him, which asks more than the game's drawing does, where a man added after such a part lies over it. Before is what the game drew, so an
+alley's mouth, where the row ended level with its men's feet, reads 0.
 
 | Force, street | Form | Before | Now |
 |---|---|---|---|
@@ -106,7 +108,7 @@ boom sorted in front of him. Before: the row cut a tile apart, and the army's si
 | Army, street across | open, the lower sidewalk shut | 10 left, 18 right | 1 left, 0 right |
 | Army, street across | a wall, the men on the upper sidewalk | 46 each, their boots under the sign | 0 |
 | Army, street across | a wall, the men on the lower sidewalk | 0 | 0 |
-| Army, street across | an alley's mouth | 91 left, 99 right | 0 |
+| Army, street across | an alley's mouth | 0 | 0 |
 | Army, street up | the men before the row, in every form | 0 | 0 |
 | Army, street up | the men behind it: shut; open; a wall; an alley's mouth | 13; 34 and 35; 40 each; 38 | the same |
 

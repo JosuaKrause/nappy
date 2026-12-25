@@ -196,12 +196,12 @@ def piece(kind, part, across, lit=False):
         make(on, part, lit) if kind == "police" else make(on, part)
         if part == "road" and across:
             # Seen from its end a row shows no face, so a sign stands on either side of it, at the angle ROAD CLOSED has. Each is
-            # turned to whoever comes from beyond the row, so that they read it behind the barrier. It stands between two men: far enough up
+            # turned to whoever comes along its own side, who reads it in front of the barrier (inbox #2806). It stands between two men: far enough up
             # the road that the one level with the row's middle hides no word of it, and near enough that it hides nothing of the one
             # on the upper sidewalk, where the row is the wall between two districts (84 px up from the middle).
             u, v = (26.0, 44.0) if kind == "police" else (30.0, 31.0)
-            sign(scene, (-u, v, 0.0), math.radians(24.0))
-            sign(scene, (u, v, 0.0), math.radians(-24.0))
+            sign(scene, (-u, v, 0.0), math.radians(-24.0))
+            sign(scene, (u, v, 0.0), math.radians(24.0))
 
     return build
 

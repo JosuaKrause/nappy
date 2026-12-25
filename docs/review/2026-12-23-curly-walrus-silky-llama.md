@@ -5,8 +5,6 @@ another on day 13 or 14, and go through a checkpoint. Nothing about how they wor
 
 - **The two kinds of roadblock.** The one that shuts its street has a sign, ROAD CLOSED or KEEP OUT. The one that leaves a
   sidewalk free has none. Do you see from afar which one you can pass?
-- **The sign on a street running across** stands behind the barrier for whoever reads it, so there is one on either side, each
-  turned toward the row. You said it of a closed street's barricades; is it right here too?
 - **Whose they are.** The barriers are the police's until day 12 and the army's from day 13. The men follow your own sentence:
   policemen until day 8 and guardsmen from day 9. So from day 9 to day 12 a guardsman in olive stands behind concrete
   barriers that say POLICE. Is that fine, or should the barriers change on day 9 too, or the men on day 13?
@@ -15,4 +13,6 @@ another on day 13 or 14, and go through a checkpoint. Nothing about how they wor
 - **The booth** is almost twice as high as the old hut. Coming down to it from above you are partly behind it. Does that bother you?
 - **A policeman leaving his post** jogs, in 8 pictures, as the guardsman does. Does it look right?
 
-Still open and not part of this: the men at their posts stand perfectly still.
+Still open and not part of this: the men at their posts stand perfectly still. The barriers and the boom have since been made
+anew from your photographs, and what to judge of them is the review item teal-egret, the army's fence, the police's concrete and
+the new boom.

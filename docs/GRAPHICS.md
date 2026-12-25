@@ -651,7 +651,7 @@ the point of its canvas that lies on the middle of its ground.
 - **A row is laid out of pieces** (`RoadblockPieces.on()`): sidewalk, road, sidewalk for the one that closes its street, its own
   sidewalk and the road for the open one, one piece at an alley's mouth. **The sign stands on the one that closes its street
   and never on the open one** (`BarrierKit.Piece.ROAD`, `ROAD_OPEN`), so it tells the two kinds apart. On a street running up it stands behind
-  the row, to the right of the man there, so that neither hides the other; on one running across one stands on either side, each turned to whoever comes from its own side; the army's on a street running up hangs on the fence itself, beside the man behind the row. On the lower sidewalk of a street running across the
+  the row, to the right of the man there, so that neither hides the other; on one running across one stands on either side, each turned to whoever comes along its own side, who reads it before the barrier; the army's on a street running up hangs on the fence itself, beside the man behind the row. On the lower sidewalk of a street running across the
   piece goes on under the roof. A row lying down the screen is cut into a slice a tile, so that it sorts against her bit by bit,
   and at its men's feet too, so that nothing that lies behind a man is drawn over him (`tests/test_roadblock_men.gd` counts it in every form); behind the army's fence only its mesh and wire lie before him, and nothing over his head.
 - **Its men** are policemen until guards walk the city, and guardsmen from day 9, as every pursuer on foot is
