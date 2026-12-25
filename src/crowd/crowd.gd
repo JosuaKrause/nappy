@@ -326,6 +326,14 @@ var _ground: ClearGround = ClearGround.new()
 ## agents a day makes are handed this one.
 func use_clear_ground(ground: ClearGround) -> void:
 	_ground = ground
+
+## Whether a walker nobody sees goes on by a plan (`LanePlan`) until something has to be decided. Either
+## way everybody walks and drives the same, tick for tick.
+var _uses_plans := true
+
+## Has the crowd's walkers go on by plans, or take the whole step on every tick, before a day starts.
+func use_plans(now: bool) -> void:
+	_uses_plans = now
 ## Today's checkpoint huts, as the crowd sees them — one `WalkerDoorHold` per door body that
 ## detains, rebuilt every `start_day` from `DayStreets.region_plan().door_plans()`. Empty before
 ## the wall stands or for a rig with no streets, which then holds nobody at anything. See
