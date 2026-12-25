@@ -202,6 +202,7 @@ SEEN: dict[tuple[str, str], str] = {
     ("src/her_ground.gd", "reach"): BODY,
     ("src/her_ground.gd", "seconds_to_reach"): HEADING,
     ("src/interior/interior_map.gd", "_build_stairwell"): NO_LENGTH,
+    ("src/interior/building_rooms.gd", "firelight_on"): PICTURE,
     ("src/main.gd", "_stands_at_her_door"): ORDER,
     ("src/player/camera_tick_place.gd", "_hold_now"): SCREEN,
     ("src/player/hints/cross_street_watcher.gd", "_shut_ahead_and_open_across"): NO_LENGTH,

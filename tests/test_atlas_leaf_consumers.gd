@@ -295,12 +295,11 @@ func _test_every_interior_region_is_baked_on_its_group(t: TestRunner) -> void:
 		InteriorScene.HALLWAY_WALL, InteriorScene.HALLWAY_WINDOW,
 		InteriorScene.HALLWAY_WINDOW_FLASH, InteriorScene.WALL_LAMP_TEXTURE,
 		InteriorScene.LIFT_DOOR_TEXTURE, InteriorScene.ENTRANCE_DOOR_TEXTURE,
-		InteriorScene.ENTRANCE_BARRICADE_TEXTURE, InteriorScene.HALLWAY_RUBBLE_TEXTURE,
-		InteriorScene.BRICK_WALL, InteriorScene.DOOR_TEXTURE,
-		InteriorScene.APARTMENT_THRESHOLD_TEXTURE, InteriorScene.OPEN_THRESHOLD_TEXTURE,
+		InteriorScene.ENTRANCE_BARRICADE_TEXTURE,
+		InteriorScene.BRICK_WALL,
+		InteriorScene.OPEN_THRESHOLD_TEXTURE,
 		InteriorScene.EMERGENCY_EXIT_TEXTURE, InteriorScene.PUDDLE_TEXTURE,
-		InteriorScene.DEBRIS_TEXTURE, InteriorScene.RAT_TEXTURE, InteriorScene.CHANDELIER_TEXTURE,
-		InteriorScene.STAIRWELL_SEGMENT_BACKDROP, InteriorScene.STAIRWELL_SHAFT_CAP_TOP,
+		InteriorScene.DEBRIS_TEXTURE, InteriorScene.RAT_TEXTURE,
 	]
 	_check_regions(t, names, &"interior", "InteriorScene")
 

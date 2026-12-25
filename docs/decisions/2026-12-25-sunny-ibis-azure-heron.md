@@ -29,4 +29,4 @@ also runs the cases on the engine it built (`tools/check-web-engine.sh`).
   script comes to it, and leaves open when to forget.
 - **The interpreter's file built for speed** (`-O3`): 2 to 3 in 100 more off the tick for 7 KB, measured. It is a second change to the
   engine's source and is left for a pull request of its own.
-- **The whole engine built for speed**: 1.93 MB more to download, by the investigation (pull request 2861).
+- **The whole engine built for speed**: 1.93 MB more to download, by [the investigation](../evidence/sunny-ibis-the-same-code-faster-2026-12-25/README.md).

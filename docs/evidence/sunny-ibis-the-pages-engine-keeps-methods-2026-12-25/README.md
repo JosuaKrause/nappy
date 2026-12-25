@@ -51,8 +51,8 @@ both walks, each walk with either engine first (`results/times.txt`, `results/ru
 - **Without the cars a picture shows no saving in the sum**: its script parts are cheaper, and the wait after it is about 1 ms longer in every
   pair. Work and picture together then end inside a 60th of a second, so it reads as idle time until the browser's next picture. That was
   not looked into.
-- **The investigation's 13 in 100 was too high.** Its patch and this one cost the same (`results/times-first-form.txt`: 1.00), so the
-  difference is in the runs: two pairs there, the patch first in both, on an earlier commit of the game.
+- **The investigation's 13 in 100 is not reached here** (`docs/evidence/sunny-ibis-the-same-code-faster-2026-12-25/`: two pairs, the
+  patch first in both, on an earlier commit of the game). Its patch and this one cost the same (`results/times-first-form.txt`: 1.00).
 - **The download grows by 866 bytes** packed, 928 unpacked (`results/sizes.txt`).
 
 ## The interpreter built for speed, not built in
@@ -70,7 +70,7 @@ for each kind in place of one for all.
 2. For each engine a page with its `godot.js` and `godot.wasm` as `index.js` and `index.wasm`, and the same `index.pck`. For the
    comparison `"args":["--fixed-fps","60"]` in the page's `GODOT_CONFIG`; for the times no arguments.
 3. The comparison: `node run.mjs --site <page> --query "?way=a&day=1&force=0&plain=1" --out out/<name>.json --dpr 1 --nodraw --plan "until:[pt] done;wait:500"`,
-   then `python3 probe/samedigest.py <name> <name>`. The times: the same with `"?way=a&plain=1"`, then `table.py` of the investigation (pull request 2861).
+   then `python3 probe/samedigest.py <name> <name>`. The times: the same with `"?way=a&plain=1"`, then `docs/evidence/sunny-ibis-the-same-code-faster-2026-12-25/probe/table.py`.
 4. The cases: `tools/check-web-engine.sh --browser <chrome> --output <new folder>`, with `--template <zip>` for another engine.
 
 ## Commits
