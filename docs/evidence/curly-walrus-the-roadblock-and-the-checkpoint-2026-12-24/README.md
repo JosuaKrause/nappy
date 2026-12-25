@@ -17,7 +17,7 @@ the sacks and the litter off, and the crowd but for the clips with a car.
 - **The open one has no sign**, since she may pass on the far sidewalk, and on a street running across the army's has no wire on top at its upper
   end, where it would lie over that sidewalk.
 - **The sign** stands behind the row on a street running up, to the right of the man there. On one running across one stands on either side, up the
-  road from him, each turned to whoever comes from beyond the row, who reads it behind the barrier.
+  road from him, each turned to whoever comes along its own side, who reads it in front of the barrier (inbox #2806).
 - **The men** stand 23 pixels to either side of a row on a street running across. The army's wire on the ground leaves that place free
   (`POSTS` in `roadblock.py`): at the sandbags of the row that closes its street, half a sidewalk from the middle of the road's piece of the
   open one, and in the middle of an alley's piece and of a sidewalk's that is a body of its own (`army_sidewalk_manned_across`).

@@ -76,7 +76,7 @@ static var _pieces: Dictionary[StringName, Picture] = {
 	&"police_alley_up": Picture.new("police_alley_up", Vector2(34.0, 33.0), Vector2(48.0, 9.0)),
 	&"police_sidewalk_across": Picture.new("police_sidewalk_across", Vector2(13.0, 59.0), Vector2(24.0, 38.0)),
 	&"police_sidewalk_beyond_across": Picture.new("police_sidewalk_beyond_across", Vector2(13.0, 59.0), Vector2(24.0, 38.0)),
-	&"police_road_across": Picture.new("police_road_across", Vector2(43.0, 85.0), Vector2(75.0, 50.0)),
+	&"police_road_across": Picture.new("police_road_across", Vector2(42.0, 85.0), Vector2(75.0, 50.0)),
 	&"police_road_open_across": Picture.new("police_road_open_across", Vector2(13.0, 71.0), Vector2(24.0, 50.0)),
 	&"police_alley_across": Picture.new("police_alley_across", Vector2(13.0, 55.0), Vector2(24.0, 34.0)),
 	&"army_sidewalk_up": Picture.new("army_sidewalk_up", Vector2(42.0, 42.0), Vector2(64.0, 23.0)),
@@ -85,7 +85,7 @@ static var _pieces: Dictionary[StringName, Picture] = {
 	&"army_alley_up": Picture.new("army_alley_up", Vector2(34.0, 41.0), Vector2(56.0, 23.0)),
 	&"army_sidewalk_across": Picture.new("army_sidewalk_across", Vector2(29.0, 73.0), Vector2(34.0, 38.0)),
 	&"army_sidewalk_manned_across": Picture.new("army_sidewalk_manned_across", Vector2(29.0, 73.0), Vector2(34.0, 38.0)),
-	&"army_road_across": Picture.new("army_road_across", Vector2(46.0, 85.0), Vector2(82.0, 50.0)),
+	&"army_road_across": Picture.new("army_road_across", Vector2(45.0, 85.0), Vector2(81.0, 50.0)),
 	&"army_road_open_across": Picture.new("army_road_open_across", Vector2(29.0, 72.0), Vector2(34.0, 50.0)),
 	&"army_alley_across": Picture.new("army_alley_across", Vector2(29.0, 69.0), Vector2(34.0, 34.0)),
 }

@@ -12,8 +12,9 @@ The drawings they replace are in `docs/evidence/archive/rejected-graphics/the-ro
   meant to take.
 - "A, straight but put the sign behind the barrier. sign angle is okay" (inbox #2763 in spry-hedgehog), said of a closed street's
   barricades. That it holds for a roadblock is a reading. On a street running across people come from both sides, so there is a sign
-  on either side, each turned to whoever comes from beyond the row. Rejected: each sign turned to the one who meets it first, which
-  is the sign before the barrier.
+  on either side, each turned to whoever comes along its own side: "in the horizontal view the signs face the wrong direction",
+  "nobody from that side would be able to read their side's sign" (inbox #2806). Tried and turned down by those words: each sign turned
+  to whoever comes from beyond the row, who would read it behind the barrier.
 - "policemen get switched to guardman on day 9." (inbox #591 in olive-hedgehog), said of the pursuer on foot. The man at a
   roadblock is read from the same rule (`EventSurroundings.guards_walk_the_city()`).
 - "We should us "gatehouse" instead of "hut"." (inbox #436 in minty-hedgehog). Her thought now says "I can walk through the
@@ -85,7 +86,7 @@ barriers and the boom's stop sign (teal-egret).
 **The roadblocks**
 
 - "there are two kinds of roadblocks. one that is open and one that is closing the street" (inbox #1491 in silky-lemur), "even if she can technically walk through it everything about it tells the player to not do that." (inbox #1179 in gray-dolphin): only the one that shuts its street has the sign; the open one ends at the curb and nothing of it stands on the free sidewalk. Pictures Two kinds A to D, `test_roadblock_pieces`.
-- "A, straight but put the sign behind the barrier. sign angle is okay" (inbox #2763 in spry-hedgehog), said of a closed street's barricades: behind the row on a street running up; on one running across one on either side, each turned to whoever reads it from beyond the row. That it holds for roadblocks too is a reading. Pictures Two kinds A to D.
+- "A, straight but put the sign behind the barrier. sign angle is okay" (inbox #2763 in spry-hedgehog), said of a closed street's barricades: behind the row on a street running up; on one running across one on either side, each turned to whoever comes along its own side (inbox #2806). That it holds for roadblocks too is a reading. Pictures Two kinds A to D.
 - "the barrier itself also doesn't read as a continuous element." (PLAYTEST-55), "vertical barriers look wrong (just sideways textures stacked on top of each other) also barriers in horizontal alleys use the wrong orientation" (PLAYTEST-64), "the barrier is still the sideway view for each segment in vertical" (PLAYTEST-135), "the only barrier that is consistently correct is the full street closure" (PLAYTEST-19): each way a street runs has pieces of its own, end to end. Two kinds A and B, `test_barrier_kit`.
 - "all good, only the barrier doesn't actually reach the full width/height is that intentional?" · "close the street fully" (PLAYTEST-135): the row covers its body from wall to wall, `test_roadblock_pieces`.
 - "okay let's use the one sidewalk has to be open and match the roadblocks size to one sidewalk + road" (inbox #1465 in spry-plover), "one sidewalk must be open if they're en-route." (inbox #747 in woolly-penguin): the bodies are the ones on main.
