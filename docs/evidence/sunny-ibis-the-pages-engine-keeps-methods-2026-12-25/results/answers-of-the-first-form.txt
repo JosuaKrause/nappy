@@ -1,0 +1,3 @@
+[cases] WRONG a script that no longer compiles answers nothing until it does: [43, "second", "second", "mended", "mended"], not [43, <null>, <null>, "mended", "mended"]
+[cases] WRONG free() frees it all the same: true, not false
+[cases] 26 asked, 2 wrong

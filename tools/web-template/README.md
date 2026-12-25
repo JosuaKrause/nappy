@@ -31,9 +31,18 @@ any source, so Godot cannot import its compiler or exported binaries.
 method's name means. **Why:** the lag on a phone is nearly all GDScript, and stock Godot searches the
 script, and then every script above it, for the name at every call. With the patch the game's tick
 is about a tenth cheaper on a desktop page (the record sunny-ibis-azure-heron has the figures).
-Godot has no such thing of its own: its pull request
-[122088](https://github.com/godotengine/godot/pull/122088) is a draft that does not yet say when an
-answer is to be forgotten.
+
+**Whose it is.** The patch was written for this repository, against Godot's source at the revision
+`pins.env` pins, and holds lines of that source. Godot is under the MIT license, whose notice and
+text stand beside the patch (`patches/LICENSE.txt`); the patch is under the same terms.
+
+**Godot's own proposal is another design.** Its pull request
+[122088](https://github.com/godotengine/godot/pull/122088), a draft and a proof of concept, keeps an
+answer at each place in the code that calls: one script and one function there, given up for good
+once another script comes to that place. It also covers native methods, built-in types and static
+functions. This patch has one table for all places, serves a place that many scripts come to, and
+covers only the methods of a script's instance. The draft leaves open when an answer has to be
+forgotten and what threads need; here the first is what "What it rests on" answers.
 
 **What it rests on.** One table keeps the function by the instance's script and the name, both
 compared at every use. The engine's search reads three things of each script: its functions, its
