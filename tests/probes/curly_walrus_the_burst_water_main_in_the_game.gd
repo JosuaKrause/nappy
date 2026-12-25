@@ -7,7 +7,8 @@ extends RefCounted
 ## pictures of 50 ms to take, `<place><light>-<number>.png`.
 ## With `PRESSED=1` she walks at the thing by her own keys until it stops her, `<place>-pressed<light>-<number>.png`, and how far from
 ## its middle that is gets printed.
-## `ON_SEED` is the city (4242), and `NTH` takes a later main of that kind than the first. The street trees, the people, the cars and
+## `ROW=works_fence` asks for the fence round street works in the main's place, which stands on the paved streets alone.
+## `ON_SEED` is the city (4242), `ON_DAY` the day (1), and `NTH` takes a later main of that kind than the first. The street trees, the people, the cars and
 ## every other event are taken off the streets, so that nothing stands beside it that is still drawn the old way; `FULL=1` leaves
 ## them.
 ##
@@ -20,26 +21,30 @@ const DAY := 1
 const TICKS_A_PICTURE := 3
 const PAGES: Array[StringName] = [
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
-	&"burst_water_main_paved_up", &"burst_water_main_still",
+	&"burst_water_main_paved_up", &"burst_water_main_still", &"works_fence",
 ]
-## Where she stands: how far from the middle of the thing along the street, and from the middle of the street, in px.
+## Where she stands: how far from the end of the thing's ground along the street, and from the middle of the street, in px.
 const STAND := {
-	"across-upper": Vector2(164.0, -76.0), "across-lower": Vector2(164.0, 76.0),
-	"up": Vector2(113.0, 100.0), "up-from-above": Vector2(113.0, -100.0),
-	"paved-across-upper": Vector2(164.0, -76.0), "paved-across-lower": Vector2(164.0, 76.0),
-	"paved-up": Vector2(113.0, 60.0), "paved-up-from-above": Vector2(113.0, -60.0),
+	"across-upper": Vector2(51.0, -76.0), "across-lower": Vector2(51.0, 76.0),
+	"up": Vector2(40.0, 100.0), "up-from-above": Vector2(40.0, -100.0),
+	"paved-across-upper": Vector2(51.0, -76.0), "paved-across-lower": Vector2(51.0, 76.0),
+	"paved-up": Vector2(40.0, 60.0), "paved-up-from-above": Vector2(40.0, -60.0),
 }
 
+var _row := "burst_water_main"
 var _city: City
 var _her: Stroller
 var _shots: String
 
 func run(t: TestRunner) -> void:
 	_shots = OS.get_environment("SHOTS")
+	if OS.has_environment("ROW"):
+		_row = OS.get_environment("ROW")
+	var day := int(OS.get_environment("ON_DAY")) if OS.has_environment("ON_DAY") else DAY
 	var city_seed := int(OS.get_environment("ON_SEED")) if OS.has_environment("ON_SEED") else 4242
 	var seat := Seat.new(t, func(fresh: RunState) -> void: fresh.start_run(city_seed))
 	var booted: Boot.Booted = await seat.boot(t, "user://curly_walrus_the_burst_water_main.json",
-			["--seed", str(city_seed), "--day", str(DAY), "--player-view", "--no-focus-pause", "--invincible"]
+			["--seed", str(city_seed), "--day", str(day), "--player-view", "--no-focus-pause", "--invincible"]
 					+ (["--daylight", OS.get_environment("DAYLIGHT")] if OS.get_environment("DAYLIGHT") != "" else []))
 	await Boot.press_title(t, booted.main)
 	await Boot.wait_out_her_door(t, booted.main)
@@ -67,7 +72,7 @@ func run(t: TestRunner) -> void:
 func _list_them() -> void:
 	var map := _city.map()
 	for plan in RunCity.events(_city).plans():
-		if plan.row().id() != "burst_water_main":
+		if plan.row().id() != _row:
 			continue
 		var tile := map.world_to_tile(plan.body_at())
 		var street := map.street_network().segment_containing(tile)
@@ -97,6 +102,7 @@ func _take(t: TestRunner, place: String) -> void:
 	var middle := seal.body_at()
 	var side := 1.0 if place.ends_with("up") or not vertical else -1.0
 	var stand: Vector2 = STAND[place]
+	stand.x += StreetLoop.of(StringName(_row)).half_extents(vertical, 0.0).x
 	_her.reset_at(middle + (Vector2(stand.y, side * stand.x) if vertical else Vector2(side * stand.x, stand.y)),
 			Vector2(0.0, -side) if vertical else Vector2(-side, 0.0))
 	await _pass(t, 90)
@@ -133,7 +139,7 @@ func _walk_into_it(t: TestRunner, way: Vector2) -> void:
 func _seal(vertical: bool, paved: bool) -> EventPlan:
 	var skipped := int(OS.get_environment("NTH"))
 	for plan in RunCity.events(_city).plans():
-		if plan.row().id() != "burst_water_main":
+		if plan.row().id() != _row:
 			continue
 		var tile := _city.map().world_to_tile(plan.body_at())
 		var offsets := _city.map().corridor_offsets(tile)

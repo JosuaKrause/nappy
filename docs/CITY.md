@@ -2190,7 +2190,7 @@ tiles of either, and no row that walks sets out inside one (`SharedGroundRule`; 
 neighbor goes in to work (minty-hedgehog #449): on that street the seal stands beside the door, one of the door's two
 tiles left open and no vehicle reaching past the street's end, and where a vehicle is too long for that, as the moving
 van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **The burst water main, the longest thing that shuts a
-street in one piece, stands clear of the ways in**: at the place nearest the street's middle that has room for all of its ground, with
+street in one piece, and the fence round street works stand clear of the ways in**: at the place nearest the street's middle that has room for all of its ground, with
 no tree's pit under it and both crossing streets' sidewalks free, before no house's door (`CityFronts.house_doors()`) and
 across no mouth of an alley or an archway (`SealPlanner._leaves_the_ways_in_open()`). A street with no such place takes
 another of the day's hard pictures that leaves them open: a quiet one first (burnt-out cars from the day they may stand, a
