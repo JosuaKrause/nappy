@@ -22,7 +22,7 @@ extends RefCounted
 ## - `came`: the cars she has seen come along the van's street toward that crosswalk, from either side of it, by the time she is at the curb, and `there` how many are in her
 ##   picture on their way to it then (`near`, how far off the nearest is), `passed` how many of them have driven over it by then;
 ## - `popped`: cars that were first there, or were somewhere else a tick before, inside her picture;
-## - `on her line`: the cars whose body stands or drives over the line she crosses on as she is at the curb;
+## - `in her way`: the cars that stood where she walks in the first 3 s of the crossing (she walks on through them);
 ## - `stood`: with `CARS_WAITS`, the longest she stood at that curb with no car in her picture coming to the crosswalk, and how
 ##   many drove over it meanwhile;
 ## - `struck`: how often a car struck her; `took`, `meter`: the seconds of the walk and the most excited the baby was.
@@ -31,6 +31,8 @@ const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const Rig := preload("res://tests/tutorial_walk_rig.gd")
 const Lessons := preload("res://tests/probes/grassy_beaver_lessons.gd")
 const STEP := 0.05
+## Half her width, in px.
+const HER_HALF := 14.0
 
 ## A walker who does what each thought says (`WalkThoughtsBySeed`'s `OBEY`), and where she stood each step.
 class _Obeying extends WalkThoughtsBySeed.Walk:
@@ -137,9 +139,10 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 	var stood := {}
 	var popped := [0]
 	var since := [-1.0]
+	var struck_before := [0]
 	var longest_alone := [0.0]
 	var drove_over := [0]
-	var on_her_line := [0]
+	var in_her_way := {}
 	var body := VehicleFootprint.of(VehicleFootprint.CROWD_CAR)
 	var traces := OS.get_environment("CARS_TRACE") != ""
 	var most := [0.0]
@@ -154,6 +157,11 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 		most[0] = maxf(most[0], baby.excitement_level())
 		clock[0] += STEP
 		var her := player.global_position
+		if _struck > struck_before[0]:
+			struck_before[0] = _struck
+			print("STRUCK seed %d %.1f s into the walk, %.1f s after the curb, tile %s, walking %s, lesson streets %s" % [seed_value, clock[0],
+					clock[0] - curb[0] if curb[0] >= 0.0 else -99.0, map.world_to_tile(her), player.velocity.normalized(),
+					streets.map(func(street: StreetNetwork.Segment) -> Rect2i: return street.tile_rect())])
 		var tile := map.world_to_tile(her)
 		var picture := Rect2(centre - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 		var dog_ahead := false
@@ -181,6 +189,9 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 			var any_shows := picture.intersects(Rect2(agent.position - half, half * 2.0))
 			if any_shows and (not stood.has(id) or (stood[id] as Vector2).distance_to(agent.position) > 40.0):
 				popped[0] += 1
+			if curb[0] >= 0.0 and clock[0] < curb[0] + 3.0 and agent.speed() < 5.0 \
+					and Rect2(agent.position - half, half * 2.0).grow(HER_HALF - 2.0).has_point(her):
+				in_her_way[id] = true
 			if not any_shows:
 				continue
 			if streets[0].tile_rect().has_point(tile):
@@ -197,8 +208,6 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 				came[id] = true
 				if since[0] < 0.0:
 					since[0] = clock[0]
-				if curb[0] == clock[0] and absf(off.dot(in_axis)) < half.length() * 0.8 + 14.0:
-					on_her_line[0] += 1
 				if curb[0] == clock[0]:
 					there[0] += 1
 					near[0] = minf(near[0], agent.position.distance_to(her))
@@ -230,7 +239,7 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 						is_alone = false
 					if absf(to_it.dot(in_axis)) < 10.0:
 						over[agent.get_instance_id()] = true
-				alone = 0.0 if is_alone else alone + STEP
+				alone = alone + STEP if is_alone else 0.0
 				longest_alone[0] = maxf(longest_alone[0], alone)
 			drove_over[0] = over.size()
 			stood.clear()
@@ -238,9 +247,9 @@ func _walk(t: TestRunner, seed_value: int) -> void:
 				stood[agent.get_instance_id()] = agent.position
 			player.velocity = velocity
 	Rig._along(player, path, tick, follow, Tuning.WALK_SPEED * pace, Callable(), STEP)
-	print("CARS seed %d: let in %.1f s before the curb; first van %d dog %d (behind her %.1f s before); came %d, first %.1f s before, there %d near %.0f on her line %d, passed %d; popped %d struck %d; took %.1f meter %.1f; stood %.0f s, longest with no car coming %.1f, %d over it" % [
+	print("CARS seed %d: let in %.1f s before the curb; first van %d dog %d (behind her %.1f s before); came %d, first %.1f s before, there %d near %.0f in her way %d, passed %d; popped %d struck %d; took %.1f meter %.1f; stood %.0f s, longest with no car coming %.1f, %d over it" % [
 			seed_value, (curb[0] - let_in[0]) if let_in[0] >= 0.0 else -99.0, seen_first.size(), seen_dog.size(), curb[0] - dog_behind[0],
-			came.size(), curb[0] - since[0] if since[0] >= 0.0 else -1.0, there[0], near[0], on_her_line[0], passed.size(), popped[0], _struck, clock[0], most[0], waits, longest_alone[0], drove_over[0]])
+			came.size(), curb[0] - since[0] if since[0] >= 0.0 else -1.0, there[0], near[0], in_her_way.size(), passed.size(), popped[0], _struck, clock[0], most[0], waits, longest_alone[0], drove_over[0]])
 	crowd.use_player(null)
 	player.free()
 	city.free()

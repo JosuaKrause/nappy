@@ -587,9 +587,9 @@ func ground_where_the_cars_come_in() -> Array[Rect2i]:
 	var last := before.tile_rect()
 	var on := _junctions[index] - before.other_end(_junctions[index])
 	if before.horizontal:
-		last.size.x = last.size.x / 2
+		last.size.x = last.size.x / 3
 	else:
-		last.size.y = last.size.y / 2
+		last.size.y = last.size.y / 3
 	if on.x + on.y > 0:
 		last.position = before.tile_rect().end - last.size
 	rects.append(last)

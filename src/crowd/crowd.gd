@@ -199,6 +199,8 @@ var _let_in_gap := 0.0
 ## the one that waits before it until the cars are let in.
 var _coming_by: CarsComingBy = null
 var _brought_by := 0
+## How many: the one that waits there and one behind it.
+const MOST_BROUGHT := 2
 var _waits_to_be_let_in: CrowdAgent = null
 ## What says when new cars are held and let in (`CarFreeStart`), ticked with her position; null for
 ## a day that has none.
@@ -2028,7 +2030,7 @@ func wait_with_a_car_at(street: StreetNetwork.Segment, junction: Vector2i) -> vo
 ## **The people at the curb let that one go at once** (`LaneStrategy.has_stood_its_time_already()`): held for whoever steps out
 ## next, it would stand there until she is over the road, out of her sight, on about half the cities.
 func _bring_a_car() -> void:
-	if _coming_by == null or _parked.is_empty() or _coming_by.lane() == null or (_entry_hold.holds() and _brought_by > 0):
+	if _coming_by == null or _parked.is_empty() or _coming_by.lane() == null or _brought_by >= (1 if _entry_hold.holds() else MOST_BROUGHT):
 		return
 	var lane := _coming_by.lane()
 	var at := _coming_by.next_place(_furthest_on_its_way(), _field.looking_at(),
