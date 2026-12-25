@@ -1,8 +1,10 @@
 # sunny-ibis, the crowd walks on a plan: the joint plan
 
 For the builder. It stands alone: neither older plan is needed. Read against main at 310562e91. Drafted by the Fable
-planner from both plans, both critiques and both rounds of answers; both sides sign it and nothing is left between
-them. **Measured** means the investigator's `measured/REPORT-STEPS.md`, its
+planner from both plans, both critiques and both rounds of answers; both sides signed it and nothing was left between
+them. **Changed since, and signed by neither:** the order and the savings in section 6, its table and the two paragraphs
+under it, the order named in section 8, point 2 and the phone's record in section 9, and points 1 and 4 of section 10, all by
+the measurement of 2026-12-25 ([the evidence](../../evidence/sunny-ibis-phone-time-2026-12-25/README.md)). **Measured** means the investigator's `measured/REPORT-STEPS.md`, its
 census, or the Opus prototype where named. **Worked out** means arithmetic on those.
 
 **Step 1 is built** (the record sunny-ibis), and the plan says what it is, with what its builders changed and why: the
@@ -212,7 +214,8 @@ keep their numbers.
 | Order | Pull request | Saves here | Phone, reckoned |
 |---|---|---|---|
 | built | step 0, the quick wins; step 1, unseen walkers go on inside their tile | step 1: 1.5 ms of 12.3 a tick, **measured** | about 2 ms |
-| 1 | the small ones outside the crowd: only plans near her are asked to stream, events that never come in reach are not projected, the turn-back hint asks only bodies near her | 0.8 ms a tick and 0.3 a picture, **measured** on prototypes | about 1.4 and 0.6 |
+| built | two of the small ones outside the crowd: only plans near her are asked to stream (the record sunny-ibis-curly-swan), events that cannot come in reach are not projected (sunny-ibis-crisp-ibis) | 0.44 to 0.57 ms a tick and 0.41 a picture, **measured** | about 0.9 and 0.8 |
+| 1 | the third of them: the turn-back hint asks only bodies near her | 0.15 ms a tick, **measured** on a prototype | 0.2 to 0.35 |
 | 2 | step 2, a plan runs as far as the ground is known clear, a changed body cuts it; and the curb's look on a plan | about 1 ms of 2.5, worked out | about 1.3 |
 | 3 | telling the cars of her: most cars whose way past her is worked out get nothing for it | at most about 0.6 of 0.9, worked out | about 0.8 |
 | 4 | step 4, the lanes' queues and who is at which junction are kept | at most 0.5, about 0.35 likely | about 0.5 |
@@ -330,14 +333,14 @@ step 2. **Never the table in one pull request with a plan step**, whose proof is
 Nothing waits on the player before building: every step leaves what they see and what a day costs as it is.
 1. **The phone.** One frame record of day 1 after step 1: whether the shares hold there decides what follows. Pick:
    ask once, on the board, when step 1 is merged.
-2. **Whether the phone may have a lighter street.** All of section 6 brings it to about 15 pictures a second at full speed, reckoned,
-   and not to 30. Half the cars would save 3 to 3.7 ms a tick there, 50 people fewer about 2, people out of view stepping
+2. **Whether the phone may have a lighter street.** All of section 6 brings it to 13 or 14 pictures a second at full speed, reckoned,
+   and not to 30. Half the cars would save 3 to 3.7 ms a tick there, reckoned as the rest here, 50 people fewer about 2, people out of view stepping
    every second tick up to 2.8, the halo on every second picture about 2.4 a picture. Each changes the crowd or what is
    seen, so it is theirs. Pick: ask once the first of section 6 is merged and the phone's next record is in.
 
 **The phone's record of 2026-12-25** (build da9c843c2, day 1): 200 people cost 9.6 ms a tick, with the 34 cars the crowd
-costs 16.9 ms, the game shows 12 pictures a second and runs at 81 in 100 of its speed. More than half of what the cars cost
-is the crowd's pass over them and not their own steps, which is why step 3 comes last.
+costs 16.9 ms, the game shows 12 pictures a second and runs at 81 in 100 of its speed. About half of what the cars cost
+is the crowd's pass over them and not their own steps. Step 3 comes last because it can save 0.3 ms at the most, measured.
 
 ## 10. Least certain
 
@@ -347,4 +350,4 @@ is the crowd's pass over them and not their own steps, which is why step 3 comes
    precinct can begin inside a block, and what else a scan of clear ground does. **Step 4:** its saving.
 4. **What the phone gains.** Every figure for it is reckoned; days with huts and gates were never timed.
 
-**Signed: Fable, Opus. 2026-12-25.**
+**Signed: Fable, Opus. 2026-12-25**, but for what the opening names as changed since.

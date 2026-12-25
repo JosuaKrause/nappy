@@ -45,12 +45,13 @@ crowd's tick with cars is 15.7 to 15.9 ms here and 10.5 to 10.8 without them, on
 | What the 34 cars add, a tick | ms |
 |---|---|
 | their own steps | 2.9 to 3.1 |
-| what she means to each car (`Crowd._tell_the_cars_of_her()`) | 1.4 to 1.7 |
+| what she means to each car (`Crowd._tell_the_cars_of_her()`) | 1.4 to 1.5 |
 | who goes at a junction | 0.7 |
 | people on the road | 0.6 |
 | the lanes' queues | 0.3 to 0.4 |
 
-- **More than half of what the cars cost is the crowd's pass over them**, not their own steps.
+- **About half of what the cars cost is the crowd's pass over them**, not their own steps: 55 in 100 on this commit, 43 in 100 with
+  the walkers' plans of #2851 in (`results/walkers-and-cars-on-plans.txt`).
 - The walkers' steps do not get dearer with the cars in. Only their look at the curb does, by about 0.3.
 - About 5 cars a tick have their way past her worked out. For 4 of the 5 the answer is that she means nothing to them.
 - Inside a car's step: its speed about a third, the end of its tick about a fifth, the rest in small parts.
@@ -115,7 +116,7 @@ Each is one pull request. Savings are the desktop's, then the phone's as reckone
 5. **Step 3 of the plan is last, or dropped.** Its upper bound is 0.3, where the plan reckoned 0.6 to 1.0.
 
 **All of it is not enough for 30 pictures.** With #2851 and steps 1 to 4 the phone would come from about 29 ms a tick and 24 a
-picture to about 22 and 23: some 15 pictures a second at full speed in place of 5. That is reckoned from reckoned savings.
+picture to about 23 and 23: 13 or 14 pictures a second at full speed in place of 5. That is reckoned from reckoned savings.
 
 ## What only the player can decide
 
@@ -128,6 +129,9 @@ Figures for the phone, reckoned, in ms. Each changes what is seen or how the str
 | people out of view step every second tick | up to 2.8 a tick; ends the proof that everybody walks as before |
 | cars out of her reach step every second tick | about 0.9 a tick; the same |
 | the halo worked out on every second picture | about 2.4 a picture; a rim or a caret comes one picture late |
+
+How they are reckoned, from the tables above: half of what the 34 cars cost there; 50 people at what one costs there with #2851 in;
+half of the 4.4 ms those out of view cost here with it in, times about 1.3; a little under half of the halo and badges' 5.5.
 
 Fewer cars or people change what a walk costs, so they are a balance change.
 

@@ -339,7 +339,8 @@ func rules() -> StreetInvalidation:
 			walk_ground = WalkGround.new(_map, events().standing(), _walk)
 		_rules = StreetInvalidation.new(_map, corridor(), _leave_alone(), _doors,
 				_builder if _spec.notices_one_at_a_time() else null, walk_ground,
-				not _spec.seals_off_the_main_road(), null, _route_line_ground(), _fire_streets)
+				not _spec.seals_off_the_main_road(), null, _route_line_ground(), _fire_streets,
+				_builder.drawn_boxes() if _builder else null)
 	return _rules
 
 ## **Holds the day's unit draw** (`UnitDraw`), which the dawn draw's phase prepares
