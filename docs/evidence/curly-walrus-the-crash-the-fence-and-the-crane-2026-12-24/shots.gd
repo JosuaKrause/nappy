@@ -16,7 +16,6 @@ const TICKS_A_PICTURE := 3
 ## and of the crane from the barrier before it.
 const BESIDE := {"across-upper": -76.0, "across-lower": 76.0, "up": 100.0, "up-from-above": -100.0}
 const STAND := {
-	"crash": {"across-upper": 84.0, "across-lower": 92.0, "up": 84.0, "up-from-above": 84.0},
 	"works_fence": {"across-upper": 116.0, "up": 70.0, "up-from-above": 88.0},
 	"crane": {"across-upper": 58.0, "across-lower": 58.0},
 }
@@ -24,20 +23,18 @@ const STAND := {
 var _city: City
 var _her: Stroller
 var _table: Dictionary
-var _people: Dictionary
 var _pictures := OS.get_environment("PICTURES")
 var _shots := OS.get_environment("SHOTS")
 
 func run(t: TestRunner) -> void:
 	var seat := Seat.new(t, func(fresh: RunState) -> void: fresh.start_run(_seed))
-	var booted: Boot.Booted = await seat.boot(t, "user://curly_walrus_crash_fence_crane.json",
+	var booted: Boot.Booted = await seat.boot(t, "user://curly_walrus_fence_crane.json",
 			["--seed", str(_seed), "--day", str(DAY), "--player-view", "--no-focus-pause", "--invincible"])
 	await Boot.press_title(t, booted.main)
 	await Boot.wait_out_her_door(t, booted.main)
 	_city = Boot.city(booted.main)
 	_her = Boot.player(booted.main)
 	_table = JSON.parse_string(FileAccess.get_file_as_string(_pictures + "/things.json"))
-	_people = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("PEOPLE") + "/people.json"))
 	for layer: CanvasLayer in booted.main.find_children("*", "CanvasLayer", true, false):
 		layer.visible = false
 	_her.set_physics_process(false)
@@ -79,72 +76,35 @@ func _take(t: TestRunner, id: String, place: String, named: String) -> void:
 	for tree in _city.props():
 		tree.visible = false
 	print("SHOT %s %s: junction %s, middle %s of the street, %s along it, wide %s" % [id, place, junction, over, middle, streets.width_px()])
+	# What hangs from the crane lies under its picture: the arm is all that is before it.
+	var hangs := _lay("crane_load", _at(vertical, middle, over), 117.0) if id == "crane" else ([] as Array[Sprite2D])
 	var laid := _lay(named, _at(vertical, middle, over))
 	for n in barriers.size():
 		laid.append_array(_lay("barrier_across_" + ("near" if n else "far"), barriers[n]))
-	var people: Array = _people["up" if vertical else "across"] if id == "crash" else []
-	var standing: Array[Sprite2D] = []
-	for one: Dictionary in people:
-		for part: String in ["shadow", "anchor"]:
-			var sprite := Sprite2D.new()
-			sprite.centered = false
-			sprite.offset = -_spot(one[part])
-			sprite.position = _at(vertical, middle, over) + _spot(one["at"])
-			_her.get_parent().add_child(sprite)
-			if part == "shadow":
-				DrawLayer.draw_on(sprite, DrawLayer.Layer.SHADOWS)
-				sprite.modulate = Palette.SHADOW
-			standing.append(sprite)
-	_pose(people, standing, 0)
-	laid.append_array(standing)
-	var numbers: Dictionary = _table[named]
-	if numbers.has("moving"):
-		var loose := Sprite2D.new()
-		loose.centered = false
-		loose.offset = -_spot(numbers["moving"]) - Vector2(0.0, float(numbers["sort"]) + 1.0)
-		loose.position = _at(vertical, middle, over) + Vector2(0.0, float(numbers["sort"]) + 1.0)
-		_her.get_parent().add_child(loose)
-		laid.append(loose)
-		_show(loose, "%s/%s_%s_00.png" % [_pictures, named, numbers["what"]])
+	laid.append_array(hangs)
 	await _pass(t, 5)
 	await _save(t, "%s-%s" % [id, place])
-	if numbers.has("moving"):
-		var loose := laid[-1]
-		for n in int(_people["pictures"]) if OS.get_environment("CLIP") != "" else 0:
-			_show(loose, "%s/%s_%s_%02d.png" % [_pictures, named, numbers["what"], n % int(numbers["pictures"])])
-			_pose(people, standing, n)
+	if not hangs.is_empty() and OS.get_environment("CLIP") != "":
+		for n in int(_table["crane_load"]["pictures"]):
+			_show(hangs[0], "%s/crane_load_shadow_%02d.png" % [_pictures, n])
+			_show(hangs[1], "%s/crane_load_%02d.png" % [_pictures, n])
 			await _pass(t, TICKS_A_PICTURE)
 			await _save(t, "%s-%s-%03d" % [id, place, n])
 	for one in laid:
 		one.queue_free()
 	await _pass(t, 5)
 
-## Shows everybody round the crash as they are `n` times 50 ms on.
-func _pose(people: Array, standing: Array[Sprite2D], n: int) -> void:
-	for k in people.size():
-		var shown: String = people[k]["shows"][n]
-		_show(standing[2 * k], "%s/shadow/%s.png" % [OS.get_environment("PEOPLE"), shown])
-		_show(standing[2 * k + 1], "%s/%s.png" % [OS.get_environment("PEOPLE"), shown])
-
-## Lays the shadow and the picture of a thing, sorted among whoever walks where `sort` says, in px below the middle of the street. What
-## stands behind her or away from her is a picture of its own, `<thing>_far`, sorted at its own line.
-func _lay(named: String, ground: Vector2) -> Array[Sprite2D]:
+## Lays the shadow and the picture of a thing, the first of its pictures where it moves, sorted among whoever walks `below` px below the
+## middle of the street, or where the table says.
+func _lay(named: String, ground: Vector2, below := -1.0) -> Array[Sprite2D]:
 	var laid: Array[Sprite2D] = []
 	var numbers: Dictionary = _table[named]
-	if _table.has(named + "_road"):
-		var road := Sprite2D.new()
-		road.centered = false
-		_show(road, "%s/%s_road.png" % [_pictures, named])
-		road.offset = -_spot(_table[named + "_road"]["foot"])
-		road.position = ground
-		_her.get_parent().add_child(road)
-		DrawLayer.draw_on(road, DrawLayer.Layer.SHADOWS)
-		laid.append(road)
+	var first := "_00" if numbers.has("pictures") else ""
 	for part: String in ["shadow", "foot"]:
 		var sprite := Sprite2D.new()
 		sprite.centered = false
-		_show(sprite, "%s/%s%s.png" % [_pictures, named, "_shadow" if part == "shadow" else ""])
-		var sort := float(numbers["sort"]) if part == "foot" else 0.0
+		_show(sprite, "%s/%s%s%s.png" % [_pictures, named, "_shadow" if part == "shadow" else "", first])
+		var sort := 0.0 if part == "shadow" else below if below >= 0.0 else float(numbers["sort"])
 		sprite.offset = -_spot(numbers[part]) - Vector2(0.0, sort)
 		sprite.position = ground + Vector2(0.0, sort)
 		_her.get_parent().add_child(sprite)

@@ -12,7 +12,6 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[3]
 PAGE, INK = (38, 36, 42), (236, 232, 224)
 NAMES = {
-    "crash": "two-cars-crashed-and-their-drivers-argue",
     "works_fence": "fence-with-the-plate-street-closed",
     "crane": "truck-crane-with-its-cabs-and-weights",
 }
@@ -22,13 +21,11 @@ PLACES = {
 }
 # What is shown close: the capture and the part of it, in pixels of the screen.
 CLOSE = {
-    ("crash", "across"): ("across-upper", (540, 230, 1060, 690)),
-    ("crash", "up"): ("up-from-above", (540, 270, 1100, 650)),
     ("works_fence", "across"): ("across-upper", (580, 230, 1060, 600)),
     ("works_fence", "up"): ("up", (240, 60, 860, 460)),
     ("crane", "across"): ("across-upper", (700, 0, 1280, 720)),
 }
-CLIPS = {("crash", "across"): ("across-upper", (540, 230, 1060, 690)), ("crash", "up"): ("up-from-above", (540, 270, 1100, 650))}
+CLIPS = {("crane", "across"): {"across-upper": (560, 0, 1280, 720), "across-lower": (560, 0, 1280, 720)}}
 
 
 def font(size):
@@ -68,11 +65,16 @@ def main():
             place, box = CLOSE[thing, way]
             near = Image.open(options.shots / f"{thing}-{place}.png").convert("RGB").crop(box)
             near.resize((near.width * 3, near.height * 3), Image.Resampling.NEAREST).save(options.out / f"{NAMES[thing]}-close-street-{way}.webp", quality=85, method=6)
-            if (thing, way) in CLIPS:
-                place, box = CLIPS[thing, way]
+            for place, box in CLIPS.get((thing, way), {}).items():
                 frames = [Image.open(path).convert("RGB").crop(box) for path in sorted(options.shots.glob(f"{thing}-{place}-[0-9][0-9][0-9].png"))]
-                if frames:
-                    frames[0].save(options.out / f"{NAMES[thing]}-moving-street-{way}.webp", save_all=True, append_images=frames[1:], duration=50, loop=0, quality=55, method=4)
+                if not frames:
+                    continue
+                path = options.out / f"{NAMES[thing]}-tank-swings-{place}.webp"
+                for quality in range(82, 9, -8):  # a file of the evidence holds at most a megabyte
+                    frames[0].save(path, save_all=True, append_images=frames[1:], duration=50, loop=0, quality=quality, method=6)
+                    if path.stat().st_size < 1_000_000:
+                        break
+                print(path.name, len(frames), "pictures", path.stat().st_size, "bytes, quality", quality)
 
 
 if __name__ == "__main__":

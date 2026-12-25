@@ -21,32 +21,32 @@ sys.path.insert(0, str(HERE))
 
 import pieces  # noqa: E402, F401  (sets where the others are found)
 import bench  # noqa: E402
-import crash  # noqa: E402
 import crane  # noqa: E402
 import fence  # noqa: E402
 import works  # noqa: E402
-from drawing import EDGE, FINE, Picture  # noqa: E402
 from pieces import C, Rendered, S, Scene, save, thing_picture  # noqa: E402
 
-THINGS = crash.THINGS | fence.THINGS | crane.THINGS | {name: works.THINGS[name] for name in ("barrier_across_far", "barrier_across_near")}
-# How far below the middle of the street each is sorted among whoever walks: at the lower wall on a street running across, which it
-# fills, and at its own front on one running up.
-SORTED = {"crash_up": 16.0, "crash_across": 40.0}
+THINGS = fence.THINGS | crane.THINGS | {name: works.THINGS[name] for name in ("barrier_across_far", "barrier_across_near")}
+LOAD = "crane_load"
+# The window of the load's pictures and of its shadow's, (west, foot, (wide, high)), wide enough for the whole swing.
+LOAD_AT, LOAD_SHADE_AT = (-86, 26, (84, 252)), (-172, -40, (150, 140))
 
 
 def solid(scene):
     return [(p, f) for (_t, _c, _s, kind), (p, f) in scene.parts.items() if kind != "ground"]
 
 
-def shadow_picture(scene, scratch):
-    """The long shadow on the ground: every point falls half its height to the west and as far south, as the street's other shadows."""
+def shadow_picture(scene, scratch, size=None):
+    """The long shadow on the ground: every point falls half its height to the west and as far south, as the street's other shadows. `size`
+    is (west, foot, (wide, high)) where the picture's is given."""
     pressed = Scene()
     for points, faces in solid(scene):
         if max(z for _x, _y, z in points) > 0.0:
             pressed.add([(x - bench.FALL * max(z, 0), y - bench.FALL * max(z, 0) / S, 0.0) for x, y, z in points], faces, "ffffff")
     west, east, low, high = bench.bounds(pressed)
     west, low = int(west) - 3, int(low) - 3
-    size = (int(east) + 3 - west, int(high) + 3 - low)
+    size = (west, low, (int(east) + 3 - west, int(high) + 3 - low)) if size is None else size
+    west, low, size = size
     mask = bench.Renders(pressed, Scene(), west, low, size, scratch).plain("color")[..., 3] > 0.5
     e = bench.EDGE * bench.FINE
     fine = np.zeros((*mask[e:-e, e:-e].shape, 4))
@@ -63,9 +63,9 @@ def main():
     parser.add_argument("--only", nargs="*", help="these pictures alone")
     parser.add_argument("--samples", type=int, default=24, help="rays of light to a fine pixel")
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
-    parser.add_argument("--still", action="store_true", help="without the steam")
+    parser.add_argument("--every", type=int, default=1, help="of the load's loop only every so many-th picture")
     options = parser.parse_args(argv)
-    unknown = set(options.only or ()) - {*THINGS}
+    unknown = set(options.only or ()) - {*THINGS, LOAD}
     if unknown:
         parser.error(f"no such thing: {', '.join(sorted(unknown))}")
     Rendered.CARD = options.card
@@ -87,31 +87,33 @@ def main():
         xs, ys = zip(*low, strict=True)
         table[name] = {"foot": [int(v) for v in at], "shadow": [int(v) for v in foot],
                        "covers": [round(v, 1) for v in (min(xs), -max(ys) * S, max(xs), -min(ys) * S)],
-                       "high": round(max(p[2] for p in points) * C, 1), "sort": SORTED.get(name, 118.0 if "_across" in name else 24.0)}  # fmt: skip
-        if name in crash.VENTS and not options.still:
-            table[name] |= {"moving": steaming(name, out), "what": "steam", "pictures": crash.LOOP}
+                       "high": round(max(p[2] for p in points) * C, 1), "sort": 118.0 if "_across" in name else 24.0}  # fmt: skip
         listed.write_text(json.dumps(table, indent=1) + "\n")
         print("made", name, table[name], flush=True)
+    if not options.only or LOAD in options.only:
+        table[LOAD] = the_load(out, options.samples, options.every)
+        listed.write_text(json.dumps(table, indent=1) + "\n")
+        print("made", LOAD, table[LOAD], flush=True)
 
 
-def steaming(name, out):
-    """The steam of a crash alone, `NAME_steam_00.png` and on, cut off where a car stands before it. Answers where the middle of the street is
-    on those pictures."""
-    x, y, z = crash.VENTS[name]
-    west, low, canvas = int(x) - 40, int(bench.row(y, z)) - 14, (62, 62)
-    for n in range(crash.LOOP):
+def the_load(out, samples, every):
+    """What hangs from the crane, `crane_load_00.png` and on, each with its shadow as far as the crane's own, which stands still, does not
+    lie there already. It belongs under the crane's picture: the arm is all that is before it. Answers where the middle of the street is."""
+    west, low, canvas = LOAD_AT
+    shade_west, shade_low, shade_canvas = LOAD_SHADE_AT
+    still = Scene()
+    THINGS["crane_across"](still)
+    lies, _foot = shadow_picture(still, out / "scratch", LOAD_SHADE_AT)
+    for n in range(0, crane.LOOP, every):
         scene = Scene()
-        crash.cars(scene, name)
-        since = len(scene.lines)
-        crash.steam(scene, name, n / crash.LOOP)
-        renders = Rendered(scene, Scene(), west, low, canvas, out / "scratch")
-        fine = Picture(renders, 4).fine.copy()
-        where = renders.plain("where")[EDGE * FINE : -EDGE * FINE, EDGE * FINE : -EDGE * FINE]
-        fine[~((where[..., 3] > 0.5) & (np.rint(where[..., 0]) >= since))] = 0.0
-        small = bench.smaller(fine)
-        small[..., 3] *= 0.7
-        save(small, out / f"{name}_steam_{n:02d}.png")
-    return [-west, canvas[1] + low]
+        crane.load(scene, n / crane.LOOP)
+        small, _fine, at, _north = thing_picture(scene, out / "scratch", samples, LOAD_AT)
+        assert not (small[0, :, 3].any() or small[:, 0, 3].any() or small[:, -1, 3].any()), f"picture {n} reaches its window's edge"
+        save(small, out / f"{LOAD}_{n:02d}.png")
+        shade, foot = shadow_picture(scene, out / "scratch", LOAD_SHADE_AT)
+        shade[..., 3] = np.clip(shade[..., 3] - lies[..., 3], 0.0, 1.0)
+        save(shade, out / f"{LOAD}_shadow_{n:02d}.png")
+    return {"foot": [-west, canvas[1] + low], "shadow": [-shade_west, shade_canvas[1] + shade_low], "pictures": crane.LOOP, "each_ms": 50}
 
 
 if __name__ == "__main__":

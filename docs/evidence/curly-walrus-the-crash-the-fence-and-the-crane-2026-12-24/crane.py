@@ -345,11 +345,6 @@ def arm(scene):
     for v in (-1.6, 1.6):
         scene.thing(0.8, 0.5)
         scene.tube([base.put(-24, v, z0 + 20), at(20, v, 10.6), at(long - 1, v, 7.4)], 0.55, "4b4844", 6)
-    x, y, z = tip
-    for dx in (-3.0, -1.0, 1.0, 3.0):
-        scene.thing(0.8, 0.4)
-        scene.tube([(x + dx, y, z - 3), (x + dx * 0.9, y, HOOK + 15)], 0.5, "4b4844", 6)
-    hook_block(scene, (x, y, HOOK))
 
 
 def hook_block(scene, at):
@@ -492,7 +487,73 @@ def came_down(scene, chance):
         scene.turned((76.0, -164.0, h), [(7.4, 0.0), (7.9, 0.5), (7.4, 1.0)], "5676ab", 24)
 
 
+# The load as a pendulum. From the head of the arm to the middle of the tank are 111 units of 4 cm, 4.4 m of rope, so it swings once in
+# 2 pi sqrt(4.44 / 9.81) = 4.23 seconds: 84 pictures of 50 ms. A light wind moves it 4 degrees to a side along the house and 1.2 toward it
+# and away, so what it draws from above is a slight oval, and turns it 5 degrees about its rope, a sixth of a round behind the swing.
+LOOP = 84
+SWING, OVAL, SLANT, TWIST = math.radians(4.0), math.radians(1.2), math.radians(10.0), math.radians(5.0)
+UNDER = 1.12  # below the hook it leans a little further than the ropes above it, as a load on slings does
+
+
+def swung(point, phase):
+    """Where a point of the load, hanging still at `point`, is at `phase` of the loop, 0 to 1."""
+    now = math.tau * phase
+    along, off = SWING * math.cos(now), OVAL * math.sin(now)
+    lean = along * math.cos(SLANT) - off * math.sin(SLANT), along * math.sin(SLANT) + off * math.cos(SLANT)
+    top = TIP[2] - 3.0
+    x, y, down = point[0] - TIP[0], point[1] - TIP[1], top - point[2]
+    x, y = turned((x, y), TWIST * math.sin(now - math.tau / 6) * min(1.0, max(0.0, down / (top - HOOK))))
+
+    def tipped(u, v, deep, share):
+        """(u, v, deep) below a pivot, leaned by `share` of the swing."""
+        angle = math.hypot(*lean) * share
+        if angle < 1e-9:
+            return u, v, deep
+        a, b = (w / math.hypot(*lean) for w in lean)
+        out, side = u * a + v * b, v * a - u * b
+        out, deep = out * math.cos(angle) + deep * math.sin(angle), deep * math.cos(angle) - out * math.sin(angle)
+        return out * a - side * b, out * b + side * a, deep
+
+    if point[2] > HOOK + 3.0:
+        x, y, down = tipped(x, y, down, 1.0)
+    else:
+        hook = tipped(0.0, 0.0, top - HOOK, 1.0)
+        rest = tipped(x, y, down - (top - HOOK), UNDER)
+        x, y, down = (p + q for p, q in zip(hook, rest, strict=True))
+    return TIP[0] + x, TIP[1] + y, top - down
+
+
+def load(scene, phase):
+    """What hangs from the head of the arm: the ropes, the block, the hook, the slings and the tank, and the line it is steadied by from
+    below, which hangs slack to the sidewalk and lies there."""
+    x, y, z = TIP
+    since = len(scene.lines)
+    for dx in (-3.0, -1.0, 1.0, 3.0):
+        scene.thing(0.8, 0.4)
+        scene.tube([(x + dx, y, z - 3), (x + dx * 0.9, y, HOOK + 15)], 0.5, "4b4844", 6)
+    hook_block(scene, (x, y, HOOK))
+    low = HOOK - 34.0 - 46.0
+    tank(scene, (x, y, low))
+    for a in (0.6, 2.2, 3.8, 5.4):  # the slings under its foot, and up to the hook
+        out = x + 28.6 * math.cos(a), y + 28.6 * math.sin(a)
+        scene.thing(1, 0.6)
+        scene.tube([(x, y, HOOK - 3), (*out, low + 47.0), (x + 26 * math.cos(a), y + 26 * math.sin(a), low - 1.0)], 0.9, YELLOW, 6)
+    for key, (points, _faces) in scene.parts.items():
+        if key[0] >= since:
+            points[:] = [swung(p, phase) for p in points]
+    held, late = swung((x + 22, y - 14, low), phase), swung((x + 22, y - 14, low), phase - 0.12)
+    foot = x + 30, y - 48, 0.6
+    path = [held]
+    for k in range(1, 9):  # a slack curve: more upright near the ground, its middle a little behind the tank
+        s = k / 9
+        hung = [late[i] + (foot[i] - late[i]) * s for i in (0, 1)]
+        path.append((hung[0] + 5.0 * math.sin(math.pi * s), hung[1] - 6.0 * math.sin(math.pi * s), held[2] + (foot[2] - held[2]) * s**0.86))
+    scene.thing(0.6, 0.4)
+    scene.tube([*path, foot, (x + 22, y - 52, 0.6)], 0.5, "e9e2d0", 6)
+
+
 def crane_across(scene):
+    """The crane and what lies about it, without its load, which hangs behind the arm and is a loop of its own (`load()`)."""
     flat(scene)
     chance = random.Random(17)
     driver_cab(scene)
@@ -500,14 +561,6 @@ def crane_across(scene):
     outriggers(scene)
     upper(scene, chance)
     arm(scene)
-    low = HOOK - 34.0 - 46.0
-    tank(scene, (TIP[0], TIP[1], low))
-    for a in (0.6, 2.2, 3.8, 5.4):  # the slings under its foot, and up to the hook
-        x, y = TIP[0] + 28.6 * math.cos(a), TIP[1] + 28.6 * math.sin(a)
-        scene.thing(1, 0.6)
-        scene.tube([(TIP[0], TIP[1], HOOK - 3), (x, y, low + 47.0), (TIP[0] + 26 * math.cos(a), TIP[1] + 26 * math.sin(a), low - 1.0)], 0.9, YELLOW, 6)
-    scene.thing(0.6, 0.4)  # the line it is steadied by from below
-    scene.tube([(TIP[0] + 22, TIP[1] - 14, low), (TIP[0] + 32, TIP[1] - 34, 30.0), (TIP[0] + 30, TIP[1] - 48, 0.6), (TIP[0] + 22, TIP[1] - 52, 0.6)], 0.5, "e9e2d0", 6)
     goes_up(scene, chance)
     came_down(scene, chance)
     for x, y in ((-118.0, -60.0), (112.0, -58.0), (-118.0, 62.0), (113.0, 64.0), (114.0, -132.0), (-112.0, -170.0)):
