@@ -1559,7 +1559,7 @@ func _meet_the_player() -> void:
 ## and neither is visible to a data-level test:
 ##
 ## - **Somebody bumped along their own line of travel steps aside.** Pushing them straight
-##   down it separates nobody: she walks at 92 and they walk at 60, so a person bumped from
+##   down it separates nobody: she walks at 124 and they walk at 60, so a person bumped from
 ##   behind is ploughed along the pavement in front of her indefinitely — a forty-second walk
 ##   arrives at the far end pushing a wedge of pedestrians and taking 150 excitement per second.
 ## - **A contact startles once, not once per frame.** `touching` is the hysteresis. Otherwise
