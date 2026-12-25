@@ -1004,26 +1004,34 @@ func step(delta: float) -> void:
 	# game one always does (about 44 stand on every tick of day 1), so the gate saves nothing there;
 	# it saves each agent's call into its strategy in a world with no figure at all, as in the crowd
 	# probes and the rigs.
-	if not _tile_ground.has_point(position):
-		_hold_the_tile_of(position)
-	var stood_on := _tile
-	_propose_the_step(delta)
+	_propose_the_step(_strategy.paced(_speed) * delta, delta)
 	if _map.course_keepers().has_any():
 		_strategy.give_way_on_the_step(delta)
+	_take_the_step()
+	_look_ahead()
+	_meet_what_is_ahead(delta)
+	end_the_frame(delta)
+
+## **The step proposed, checked against the ground and taken**, with what follows from where it has come to.
+func _take_the_step() -> void:
+	if not _tile_ground.has_point(position):
+		_hold_the_tile_of(position)
 	# A step that stays on the tile it started on is in no body it was not in already, so the check is
 	# asked only of one that leaves the held ground: few do, and it is every agent's every tick.
 	_held_by_a_body = false
 	if not _tile_ground.has_point(_move.steps_to()):
-		_keep_out_of_a_body(stood_on)
+		_keep_out_of_a_body(_tile)
 	var stood_at := position
 	position = _move.commit()
 	_strategy.after_the_step(position - stood_at)
 	if _turned_in.x >= 0 and junction_occupied() != _turned_in:
 		_turned_in = Vector2i(-1, -1)
-	_look_ahead()
+
+## **What it does about the way ahead and about where it has come to**: it leaves a stretch at its end, turns round or
+## off before what it cannot pass, and is recycled once it has left the field.
+func _meet_what_is_ahead(delta: float) -> void:
 	if _field.has_stretch() and _walks_off_the_stretch() and _out_of_view():
 		_recycle()
-		end_the_frame(delta)
 		return
 	# A closed tile within reach, or for a car a parked figure in its lane (inbox #909 in freckled-moose): the same
 	# turn round either way. Only a car is asked about figures, since a walker turns round at none
@@ -1038,7 +1046,6 @@ func step(delta: float) -> void:
 	if (not _field.is_well_inside(position) and _has_left_the_field()) \
 			or (_kind == Kind.CAR and _strategy.has_nowhere_to_turn() and _out_of_view()):
 		_recycle()
-	end_the_frame(delta)
 
 ## Its move this tick (`MoveProposal`), its own, on its map's list of moves
 ## (`WorldMap.list_move()`) while it is in the world: a crowd body's, the one kind that gives
@@ -1054,11 +1061,10 @@ var _move := MoveProposal.new(true)
 func place_its_move() -> void:
 	_move.place(position)
 
-## Proposes the tick's step from where it stands (`_move`): along its lane at its kind's pace, and
-## across toward its lane's centre and any detour at `STEER_SPEED`.
-func _propose_the_step(delta: float) -> void:
-	var along := (position.y if _vertical else position.x) \
-			+ _strategy.paced(_speed) * _direction * delta
+## Proposes the tick's step from where it stands (`_move`): `covered` px along its lane, its kind's pace
+## for the tick, and across toward its lane's centre and any detour at `STEER_SPEED`.
+func _propose_the_step(covered: float, delta: float) -> void:
+	var along := (position.y if _vertical else position.x) + covered * _direction
 	var cross := move_toward(position.x if _vertical else position.y, _lane_centre + _detour,
 			STEER_SPEED * delta)
 	_move.propose_to(position, Vector2(cross, along) if _vertical else Vector2(along, cross))
