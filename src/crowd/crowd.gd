@@ -593,6 +593,9 @@ func add_recipe_actor(actor_name: String, kind: int, at: Vector2, heading: Vecto
 ## population is placed.
 func use_stretch() -> void:
 	_field.use_stretch()
+	# A plan knows of no end the street comes to.
+	for agent in _agents:
+		agent.end_the_plan()
 
 ## A capture can report what is actually present across its city view. Effective velocities
 ## include traffic braking, checkpoint holds and pockets; the sample does not invent motion.

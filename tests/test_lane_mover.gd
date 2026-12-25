@@ -37,6 +37,9 @@ func run(t: TestRunner) -> void:
 	_test_a_walker_a_faster_box_leaves_stands_where_it_is(t)
 	_test_a_recycled_car_is_not_put_into_a_box_behind_a_queue(t)
 	_test_a_recycled_car_never_comes_in_ahead_of_the_fields_edge(t)
+	_test_whatever_happens_to_a_walker_ends_his_plan(t)
+	_test_what_changes_no_step_leaves_his_plan(t)
+	_test_who_is_seen_has_no_plan(t)
 
 ## **A recycled walker is a fresh person walking in from the edge of the field**: each recycle rolls
 ## its lane again, so over the recycles of one seeded walker it comes in along both axes and both
@@ -351,3 +354,138 @@ func _test_a_recycled_car_never_comes_in_ahead_of_the_fields_edge(t: TestRunner)
 	t.check(ahead == 0, "over %d recycles none comes in ahead of the field's edge (%d did, the furthest by %.0f px)"
 			% [CAR_RECYCLES, ahead, furthest])
 	car.free()
+
+# ------------------------------------------------------------------- the plan ---
+
+## What the screen shows, put wherever the case wants it.
+class _PlacedView extends CrowdView:
+	var _at := Vector2.INF
+
+	func look_at(at: Vector2) -> void:
+		_at = at
+
+	## Overrides CrowdView.drawn_box.
+	func drawn_box() -> Rect2:
+		return Rect2(_at - Vector2(320.0, 180.0), Vector2(640.0, 360.0))
+
+	## Overrides CrowdView.camera_square.
+	func camera_square() -> Rect2:
+		return drawn_box()
+
+## A walker in the tree on a street of nine by nine boxes, at whom nobody looks, stepped until he goes on by a plan.
+func _a_walker_on_a_plan(t: TestRunner, map: CityMap, field: CrowdField, view: _PlacedView) -> CrowdAgent:
+	view.look_at(Vector2(-5000.0, -5000.0))
+	var walker := CrowdAgent.new()
+	walker.use_crowd_parts(TrafficIndex.new(), null, view, CrowdTiming.new())
+	walker.setup(CrowdAgent.Kind.WALKER, map, field, 7, 0.0)
+	t.add_child(walker)
+	for _tick in 200:
+		walker.step(STEP)
+		if walker.is_on_a_plan() and walker.speed() > 0.0:
+			break
+	return walker
+
+func _streets_of_nine() -> CityMap:
+	var map := CityMap.new(Lattices.game(), _size())
+	map.index_posts()
+	StreetLayout.lay(map)
+	return map
+
+## **Whatever is written to a walker outside his step has him take a whole one next**: another place, line, lane, way or
+## look ahead, a sidestep or a yield, and a hut before him. Each is done to somebody on a plan, through what the crowd and
+## his own rules call.
+func _test_whatever_happens_to_a_walker_ends_his_plan(t: TestRunner) -> void:
+	var map := _streets_of_nine()
+	var field := CrowdField.new(map, map.world_size() * 0.5)
+	var view := _PlacedView.new()
+	var hut := WalkerDoorHold.new(map.lattice())
+	var middle := map.lattice().up().index_at_px(field.centre_point().x)
+	var across := map.lattice().across()
+	var row := across.index_at_px(field.centre_point().y)
+	var block := Vector2(across.end_px(row + 1) + 40.0, across.start_px(row + 2) - 40.0)
+	var writes: Dictionary[String, Callable] = {
+		"her bump pushes him": func(who: CrowdAgent) -> void: who.place_its_move(),
+		"he steps aside": func(who: CrowdAgent) -> void:
+			who.step_aside(Vector2(who.heading().y, who.heading().x), 20.0, 1.0),
+		"he hurries out of the way": func(who: CrowdAgent) -> void: who.step_aside(who.heading(), 20.0, 1.0),
+		"he waits for somebody": func(who: CrowdAgent) -> void: who.step_aside(-who.heading(), 20.0, 1.0),
+		"he keeps to another line": func(who: CrowdAgent) -> void:
+			who.lane().detour_to_within(who.lane().lane_centre() + 3.0, Vector2(-INF, INF)),
+		"he looks ahead afresh": func(who: CrowdAgent) -> void: who.lane().look_ahead_afresh(),
+		"he steps over to a lane": func(who: CrowdAgent) -> void:
+			who.lane().step_over_to(who.lane().lane_index(), who.lane().lane_centre() + 3.0),
+		"he turns into a street": func(who: CrowdAgent) -> void:
+			who.lane().turn_into(not who.lane().is_vertical(), middle, 1.0, -1, who.lane().corridor_index()),
+		"he starts in a lane": func(who: CrowdAgent) -> void:
+			who.lane().start_in_a_lane(who.lane().is_vertical(), middle, 0, who.lane().direction(), who.speed()),
+		"he enters a lane": func(who: CrowdAgent) -> void: who.lane().enter_a_lane(0, who.speed() + 1.0),
+		"he turns round": func(who: CrowdAgent) -> void: who.lane().turn_round_where_it_stands(),
+		"a hut comes before him": func(who: CrowdAgent) -> void: who.lane().see_a_door_ahead(hut, 90.0),
+		"he is placed along his lane": func(who: CrowdAgent) -> void:
+			who.lane().be_placed_along(who.lane().position_along()),
+		"he is placed at a point": func(who: CrowdAgent) -> void: who.lane().be_placed_at(who.position),
+		"he is placed on his lane": func(who: CrowdAgent) -> void:
+			who.lane().be_placed_on_its_lane_at(who.lane().position_along()),
+		"he is recycled": func(who: CrowdAgent) -> void: who.lane().be_recycled(),
+		"an event takes him": func(who: CrowdAgent) -> void: who.be_given_up(),
+		"he re-enters": func(who: CrowdAgent) -> void: who.re_enter(),
+		"he is placed anew": func(who: CrowdAgent) -> void: who.place_anew(0.0),
+		"he is seated on a street": func(who: CrowdAgent) -> void: who.seat_on(true, middle, block, true),
+		"no seat is found for him": func(who: CrowdAgent) -> void: who.seat_on(true, middle, Vector2(-900.0, -800.0)),
+	}
+	for what: String in writes:
+		var walker := _a_walker_on_a_plan(t, map, field, view)
+		var was_on_one := walker.is_on_a_plan()
+		writes[what].call(walker)
+		t.check(was_on_one and not walker.is_on_a_plan(), "a walker's plan is over once %s" % what)
+		walker.free()
+
+## What has no part in a step ends nothing: being startled or touched, the line he keeps already asked for again, and the
+## crowd's word on every tick that no hut is before him.
+func _test_what_changes_no_step_leaves_his_plan(t: TestRunner) -> void:
+	var map := _streets_of_nine()
+	var field := CrowdField.new(map, map.world_size() * 0.5)
+	var walker := _a_walker_on_a_plan(t, map, field, _PlacedView.new())
+	walker.mood().startle(18.0, 1.2, 30.0, 62.0)
+	walker.be_touched(true)
+	walker.lane().detour_to_within(walker.lane().lane_centre() + walker.lane().detour(), Vector2(-INF, INF))
+	walker.lane().clear_the_door_ahead()
+	t.check(walker.is_on_a_plan(), "a startle, a touch and the line he keeps leave a walker's plan as it is")
+	walker.free()
+
+## **Nobody who may be on the screen goes by a plan**: it is over at the end of the tick he comes into the drawn box, none
+## is laid while he is in it, and he has one again out of it. A crowd told to lay none lays none, and neither does a
+## walker with no screen to be off.
+func _test_who_is_seen_has_no_plan(t: TestRunner) -> void:
+	var map := _streets_of_nine()
+	var field := CrowdField.new(map, map.world_size() * 0.5)
+	var view := _PlacedView.new()
+	var walker := _a_walker_on_a_plan(t, map, field, view)
+	view.look_at(walker.position)
+	walker.step(STEP)
+	var seen := walker.is_on_a_plan()
+	for _tick in 20:
+		walker.step(STEP)
+		seen = seen or walker.is_on_a_plan()
+	t.check(not seen, "a walker on the screen is on no plan")
+	view.look_at(Vector2(-5000.0, -5000.0))
+	var again := false
+	for _tick in 60:
+		walker.step(STEP)
+		again = again or walker.is_on_a_plan()
+	t.check(again, "and is on one again once he is off it")
+	walker.end_the_plan()
+	walker.use_plans(false)
+	var without := false
+	for _tick in 60:
+		walker.step(STEP)
+		without = without or walker.is_on_a_plan()
+	t.check(not without, "one told to lay none lays none")
+	walker.free()
+	var by_hand := CrowdAgent.new()
+	by_hand.setup(CrowdAgent.Kind.WALKER, map, field, 7, 0.0)
+	for _tick in 60:
+		by_hand.step(STEP)
+		without = without or by_hand.is_on_a_plan()
+	t.check(not without, "and one with no screen to be off lays none")
+	by_hand.free()

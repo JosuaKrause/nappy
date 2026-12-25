@@ -420,11 +420,13 @@ class Lane:
 	func enter_a_lane(lane: int, pace: float) -> void:
 		_of._lane = lane
 		_of._speed = pace
+		_of.end_the_plan()
 
 	## It has turned round and now keeps to `lane`, with that lane's centre line.
 	func turn_round_into(lane: int) -> void:
 		_of._lane = lane
 		_of._lane_centre = _of._lane_centre_here()
+		_of.end_the_plan()
 
 	## It keeps to `lane` of its street from here on, whose line is at `line` across it, and steers over to
 	## it: a walker at a precinct's end. The line is handed in, since it is the one the lane has further
@@ -432,6 +434,7 @@ class Lane:
 	func step_over_to(lane: int, line: float) -> void:
 		_of._lane = lane
 		_of._lane_centre = line
+		_of.end_the_plan()
 
 	## **It turns into a corridor**: a walker's corner or a car's landing. It now travels along an axis
 	## that is vertical or not, `direction_along` corridor `corridor`, in lane `lane` (a negative one
@@ -508,6 +511,7 @@ class Lane:
 	func see_a_door_ahead(hut: WalkerDoorHold, along: float) -> void:
 		_of.door_ahead = hut
 		_of.door_ahead_along = along
+		_of.end_the_plan()
 
 	## No hut stands ahead of it.
 	func clear_the_door_ahead() -> void:
@@ -1126,6 +1130,7 @@ var _move := MoveProposal.new(true)
 ## a step its move is always where it stands.
 func place_its_move() -> void:
 	_move.place(position)
+	end_the_plan()
 
 ## Proposes the tick's step from where it stands (`_move`): `covered` px along its lane, its kind's pace
 ## for the tick, and across toward its lane's centre and any detour at `STEER_SPEED`.
@@ -1290,11 +1295,13 @@ func heading() -> Vector2:
 func take_the_turn(turn: CarTurn, run_up: float) -> void:
 	_turn = turn
 	_turn_run_up = run_up
+	end_the_plan()
 
 ## Gives up the turn it was committed to, if any: back to travelling its lane, `heading()` cardinal.
 func drop_the_turn() -> void:
 	_turn = null
 	_turn_run_up = 0.0
+	end_the_plan()
 
 ## Everything about where this agent is travelling that decides whether another agent is *in
 ## front of it* — the axis, the corridor, the lane and the way it is pointing. Two agents share
@@ -1411,6 +1418,7 @@ func _set_along(value: float) -> void:
 	else:
 		position.x = value
 	_move.place(position)
+	end_the_plan()
 
 ## Stands it at `value` across its lane, outside the step's own move, so its move stands there too
 ## (`place_its_move()`).
@@ -1420,6 +1428,7 @@ func _set_cross(value: float) -> void:
 	else:
 		position.y = value
 	_move.place(position)
+	end_the_plan()
 
 ## Picks a corridor, a lane in it, a direction and a speed — the kind's own roll
 ## (`LaneStrategy.choose_lane()`: a car picks its axis by weight, a walker splits it evenly, and
@@ -1456,6 +1465,7 @@ func _face(vertical: bool) -> void:
 		_take_the_shape()
 	_crossed_to = -INF
 	_box_to = -INF
+	end_the_plan()
 
 ## Takes the corridor its lane crosses at `along`, or the block between two, and the stretch of the lane it is.
 func _cross_at(along: float) -> void:
@@ -1551,6 +1561,7 @@ func _look_ahead() -> void:
 func _turn_round() -> void:
 	if _turn_back_hold > 0.0:
 		return
+	end_the_plan()
 	_turn_back_hold = _stride_seconds()
 	_direction = -_direction
 	_forget_the_detour()
@@ -1800,6 +1811,7 @@ func _recycle() -> void:
 			and not _field.has_stretch():
 		_held_back = true
 		return
+	end_the_plan()
 	# The look-ahead is a cached answer about where this agent was standing, and a recycle puts it
 	# somewhere else; then the kind's own fresh start (a walker's stride, door and answer).
 	_scan_at = Vector2i(-9999, -9999)
@@ -1972,6 +1984,7 @@ func _take_the_placement(taken: Array) -> void:
 	var at: Vector2 = taken[6]
 	position = at
 	_move.place(at)
+	end_the_plan()
 
 ## However the rolls above landed, an entry point may not sit further past the map's true edge
 ## than `entry_room()` allows this kind to arrive at — zero for everybody but a car on the spine —

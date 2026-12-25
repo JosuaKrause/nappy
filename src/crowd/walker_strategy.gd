@@ -622,6 +622,7 @@ func step_aside(away: Vector2, distance: float, seconds: float) -> void:
 		var band := _band_to_step_aside_in()
 		_lane.detour_to_within(_lane.lane_centre() + _lane.detour() + signf(across) * distance, band)
 		_detour_left = maxf(_detour_left, seconds)
+		_mover.end_the_plan()
 		if _at_the_curb != null:
 			_at_the_curb.look_at_once()
 		return
@@ -640,6 +641,7 @@ func step_aside(away: Vector2, distance: float, seconds: float) -> void:
 	# where it was going.
 	_yield_hurry = signf(along) == signf(_lane.direction())
 	_yield_left = maxf(_yield_left, seconds)
+	_mover.end_the_plan()
 
 ## **Somebody coming at `here`, going `velocity`, finds this walker moved over**: her, from the
 ## crowd's tick (`Crowd._meet_the_player()`), and an event figure, from this walker's own step
