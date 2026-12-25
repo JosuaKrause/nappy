@@ -431,7 +431,8 @@ src/
 	  site_crew.gd          the two who may work at a dug-up sidewalk
 	  sidewalk_people.gd    the guests and the waiter at the restaurant's tables and the market stall's seller
 	  street_loop.gd        what shuts a street from house to house and never stands still, one row a thing: how
-	                        long its ground is and its loop of pictures on each of the four kinds of street
+	                        long its ground is and the parts it is drawn in on each of the four kinds of street,
+	                        what stands still a picture each, or a piece of one a trestle, and what moves a loop of them
 	  placement_density.gd  the declared table: the events a bag holds for every hundred draw
 	                        locations, by view, kind of ground and act, and the moments an act owes her
 	  parts/                the settings a row holds as values (private fields, a factory, refinements
@@ -1187,9 +1188,12 @@ tools/
                           runtime registration and atlas membership; evidence metadata is an
                           explicit output rather than an ordinary regeneration side effect
   run.sh                  play; rebuilds the import cache first when a pull left it stale
-  shot.sh                 render the game to a PNG
+  shot.sh                 render the game to a WebP or PNG
   telemetry.sh            show a run log; stats.sh aggregates them
-  clip.sh / clip.py       convert an animation burst to an MP4 beside its frames
+  clip.sh / clip.py       convert an animation burst to a clip beside its frames
+  evidence_picture.py     write a picture kept as evidence: WebP, or a PNG where pixels are compared
+  lib_picture_metadata.py what a picture carries beyond its pixels, times and a needed color profile
+  page-branch.py          put files on the page of pictures' branch without checking it out
   reference.sh / reference.py  bring a photo or video into docs/reference/, shrunk, stripped, faces and plates covered
   remove-checkerboard.py  extract painted pixels from a checkerboard-background PNG
   export-web.sh           headless Web export into build/web/ -- release by default, or `debug`
@@ -1240,7 +1244,7 @@ live in `src/game_enums.gd` rather than on an autoload.
 
 A headless run calls `_draw()` and emits `draw` like any other, but its dummy renderer makes no
 pixels, so `tools/check.sh` passing says nothing about whether the game renders correctly.
-`tools/shot.sh out.png [frames]` runs the game windowed, saves the viewport after N frames and
+`tools/shot.sh out.webp [frames]` runs the game windowed, saves the viewport after N frames and
 quits.
 
 ### Dev flags and release builds
@@ -1444,7 +1448,7 @@ A real touch device emulates a mouse click from every tap it makes, so every mou
 — without that gate a single real tap would fire twice, once through each event, and read as its
 own double tap (or a doubled button press). `--tap X Y` (`src/dev/auto_screenshot.gd`) sends one
 synthetic touch the same way a finger would, which is what makes the direction it sets
-photographable — `tools/shot.sh out.png 3 --touch --tap 640 420`.
+photographable — `tools/shot.sh out.webp 3 --touch --tap 640 420`.
 
 ## Autoloads
 
@@ -1860,7 +1864,8 @@ fifteen frames a second it takes longer to reach them, against the rig's own wal
   slice by slice against her: an event's spread (`SpreadLook.Slice`, the roadblock's band among
   them) along its solid footprint, a protest or a firefight one figure a slice, a wide scene one
   tile of its run a slice, each drawing its band of the picture, what fills a closed street that runs across the screen one
-  trestle, sign, cone or heap a slice at that thing's own feet (`StreetFilling.Picture.pieces()`), a park's
+  trestle, sign, cone or heap a slice at that thing's own feet (`StreetFilling.Picture.pieces()`), the barricades beside a burst
+  water main cut the same way (`StreetFilling.one_under_the_other()`), a park's
   fence panel by panel, post to post, and day 12's cordon tape one
   tile-long stretch a slice. Broadside a slice stands at the middle of its share;
   end-on at its near end, the last exactly on the run's end, so a post there shares its feet.

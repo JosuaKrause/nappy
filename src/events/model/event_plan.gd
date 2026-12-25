@@ -34,7 +34,6 @@ var _body_at := Vector2.INF
 ## where it stands now.
 var _shut_ground: ShutGround = null
 var _body_ground: ShutGround = null
-var _seen_ground: ShutGround = null
 
 ## The shared boom state a `checkpoint_gate` plan's instance draws raised or lowered from —
 ## `GateState`, built once per street door and carried here by
@@ -337,8 +336,8 @@ func keeps_ground_clear_of_it() -> bool:
 ## clear of (`ParkCordon._clear_of_the_day()`).
 ##
 ## **The whole circle round its body, for one solid on a rectangle too** (`stands_on_its_ground()`): what is seen of a thing
-## goes on past the ground it covers (the cones and the thin water of a burst main, 24 px along the sidewalk), and the last
-## way out is no place to be exact about it.
+## goes on past the ground it covers (a parked vehicle's roof stands over its footprint, and its mirrors reach past it), and the
+## last way out is no place to be exact about it.
 func clearance(her_reach: float) -> float:
 	if not keeps_ground_clear_of_it():
 		return 0.0
@@ -421,7 +420,6 @@ func shut_ground() -> ShutGround:
 func _forget_its_ground() -> void:
 	_shut_ground = null
 	_body_ground = null
-	_seen_ground = null
 
 ## **The ground its body covers where it stands** (`BodyStance.ground_it_covers()`), in the pieces it is solid in:
 ## nothing for a plan with no place, for a row with no body and for one that walks.
@@ -433,15 +431,10 @@ func body_ground() -> ShutGround:
 				if stands_still() else ShutGround.nothing()
 	return _body_ground
 
-## **The ground it is seen to stand on while it stands still**: its body's (`body_ground()`) with the cones of what shuts a
-## whole street (`BodyStance.ground_it_is_seen_on()`), or for a row with no body the
+## **The ground it is seen to stand on while it stands still**: its body's (`body_ground()`), or for a row with no body the
 ## ground its shadow falls from (`ground_shape()`), as wide as its flock spreads where it is one. Nothing for a plan with
 ## no place, for one whose row walks or runs and for a row with no picture.
 func standing_ground() -> ShutGround:
-	if _def.body().loops_as() != &"" and is_placed():
-		if _seen_ground == null:
-			_seen_ground = BodyStance.by_the_lattice(_def, _position, _facing).ground_it_is_seen_on()
-		return _seen_ground
 	if _def.has_a_body() or not is_placed() or _def.moves() or ground_shape() == null:
 		return body_ground()
 	return ShutGround.disc(body_at(), ground_shape().reach() + _def.flock().spread())
