@@ -24,7 +24,7 @@ const MIDDLE := SWEEP / 4
 ## `air.json`, which `air.py` in `docs/evidence/jolly-wombat-the-air-out-of-the-blower-2026-12-25/` writes).
 const MAN_AT := Vector2(29.0, 37.0)
 const MANS_SHADOW_AT := Vector2(31.0, 16.0)
-const AIR_AT := Vector2(61.0, 54.0)
+const AIR_AT := Vector2(61.0, 46.0)
 
 const _MAN := "illustrated/sweeper/stand_%s_%d"
 const _AIR := "illustrated/sweeper/air_%s_%d"
