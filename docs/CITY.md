@@ -3025,14 +3025,14 @@ an invisible wall.
 - **The border is the land, and each side says why the city ends.** South a sea wall a tile high,
   with a guard rail along its coping and lanterns standing in the rail's line, and then open water,
   no buildings; east
-  and west a fence, then grass going into forest; north scree and then mountainside. It is the land
+  and west a fence, then grass going into forest; north a low wall and the mountainside behind it. It is the land
   rather than a ring of frontages dressing the edge. `City._paint_outside_the_map` paints its
   ground, outside the map, where no tile, route or event can reach. The rail and the lanterns
   (`QuayRail`, `QuayLantern`, stood there by `City._fit_out_the_bulkhead`) are the only objects on
   it: they stand on the coping in the bulkhead row with no body, so the walkable set is the same tile for tile and
   the boundary wall is still what stops her, now with a rail to show where it is. The rail runs past
   each end of the map as far as anything can be seen from her (`Tuning.OUT_OF_SIGHT`) and stops only
-  where the bridge leaves; a lantern stands opposite the axis of every street and the middle of every
+  at the stone the bridge comes ashore on; a lantern stands opposite the axis of every street and the middle of every
   block. Water has its own surfaces, drawn from one live tile of drifting
   lines and absent from the static ground sheet and its regions; the bulkhead and bridge remain in the
   static ground, the bulkhead row being the opaque sea wall, and the water begins at its foot, on
@@ -3050,9 +3050,13 @@ an invisible wall.
 - **The spine leaves by a tunnel north and a bridge south**, so the city ends because the land does
   rather than because the map stops. They are lethal for the reason every stretch of carriageway is
   lethal; the danger needs nothing of its own. The two are not the same depth: the bridge carries
-  the road as far as any view asks (`CityEdge.BRIDGE_DECK_PX`), and the tunnel carries it only as far as the portal's
-  opening (`CityEdge.TUNNEL_DEPTH_TILES`), fading to dark inside the mouth, with mountain painted
-  above the portal both under and over the traffic so a leaving car is never seen on the rock.
+  the road as far as any view asks (drawn past `CityEdge.BRIDGE_DECK_PX`, to which she and the cars go), and the tunnel
+  carries it only as far as the portal's opening (`CityEdge.DARK_FROM_PX`), fading to dark inside the mouth. The
+  portal's upper part and the mountain over it lie over the traffic, so a leaving car is never seen on the rock, and so
+  do the bridge's beams. **Each has its name on a plate**, NORTH TUNNEL over the arch and SOUTH BRIDGE on the first tower's
+  upper beam, whose near side is the one she sees from the quay (inbox #2786 in velvet-sparrow). Their lanterns and the
+  quay's burn when the street lamps do and lay the same light on the ground, the lamps inside the tunnel burn by day too,
+  and in the escape all of them are dark with the power (PLAYTEST-119 17).
 - **There is no east or west exit, and there is no east-west main road.** There is one main road
   and it runs north to south. A carriageway running out into a wood is a road to nowhere, and the
   corridor it would run on is an arterial in no other part of the game.
@@ -3487,6 +3491,14 @@ Top-down camera with a fake vertical extrusion:
   member or an event is drawn with its thing: it is 30px wide, so over a thing at a tile's centre it
   ends at the lot's edge, and over somebody right beside a wall its outer few pixels go behind the
   corner with their shoulder.
+
+  **No mark goes behind the city's edge.** The tunnel's front with the dark inside it and the bridge's
+  towers, plate and cables lie over whoever walks or drives there, on `DrawLayer.Layer.OVERHANGS`,
+  under the warning layer. The city notes what each covers, and what each quay lantern covers as it
+  rises over the promenade (`Overhangs`); the caret over a car or an event under one of these is drawn
+  on the warning layer too (`MarkNode`). A car still wholly in the tunnel's full dark, 64 px inside, has no caret until
+  its nose is out (`Overhangs.hides()`), and in the escape what hangs over her goes dark with her there
+  (`Stroller.go_into_the_dark()`).
 
   **What stands on a roof is a child of its building**, at its foot in the building's own coordinates
   (`Building.RoofObject`, `Building.StationStack`), so it is drawn over the roof's cells and sorts with

@@ -35,7 +35,7 @@ const LAYER_CANVAS := Vector2i(32, 32)
 ## bake composes from layers. This is the smaller of the two, so the
 ## sweep below stays a guard against having found nothing rather than a second copy of the
 ## per-mode membership `tests/test_atlas_ground.gd` already pins exactly.
-const FEWEST_WHOLE_GROUND_TILES := 13
+const FEWEST_WHOLE_GROUND_TILES := 11
 ## And how many layer components there are: the grass's four in a default bake, none at all in an `--svg` one,
 ## which composes nothing and carries no layer in return.
 const FEWEST_GROUND_COMPONENTS := 4
@@ -104,7 +104,7 @@ func _test_the_parents_and_the_stroller_stand_on_their_ground(t: TestRunner) -> 
 ## A ground picture is the floor of a cell, so every pixel of it is opaque: the TileSet draws one
 ## per cell with nothing behind it, and a hole shows the void. The layer components below are the
 ## exception and are excluded here by name — those are drawn *over* a base and are supposed to be
-## mostly transparent. The sea wall (`GroundTiles.BULKHEAD`) is a whole tile like any other: the
+## mostly transparent. The sea wall (`GroundTiles.BULKHEAD`) and the mountainside are whole like any other: the
 ## south water begins on the row below it, and nothing is drawn beneath it.
 ##
 ## **How many whole tiles there are to ask about is the bake's** — see
@@ -179,7 +179,8 @@ func _family_floors() -> Array[StringName]:
 	var authored: TileSet = load("res://assets/ground_tileset.tres")
 	for index in authored.get_source_count():
 		var named := authored.get_source(authored.get_source_id(index)).resource_name
-		if named.begins_with(GroundKit.FOLDER):
+		if named.begins_with(GroundKit.FOLDER) or GroundPieces.kind_of(authored.get_source_id(index)) == GroundPieces.Kind.EDGE \
+				or named.ends_with("/mountain"):
 			floors.append(StringName(named))
 	return floors
 

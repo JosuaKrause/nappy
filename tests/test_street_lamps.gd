@@ -13,10 +13,15 @@ func run(t: TestRunner) -> void:
 	_test_without_power_no_lamp_is_lit(t)
 	_test_without_power_from_the_start_they_never_come_on(t)
 
+## Every change of the power said since then.
+var _power_said: Array[bool] = []
+
 func _lamps() -> StreetLamps:
 	_said.clear()
+	_power_said.clear()
 	var lamps := StreetLamps.new()
 	lamps.glowing.connect(_note)
+	lamps.powered.connect(func(on: bool) -> void: _power_said.append(on))
 	return lamps
 
 func _note(strength: float) -> void:
@@ -71,3 +76,5 @@ func _test_without_power_from_the_start_they_never_come_on(t: TestRunner) -> voi
 	lamps.switch_power(false)
 	lamps.use_daylight(0.0)
 	t.check(_said.is_empty(), "switched off first, the night lights nothing (%s)" % [_said])
+	lamps.switch_power(false)
+	t.check(_power_said == [false], "and a lamp that burns by day too hears that once (%s)" % [_power_said])

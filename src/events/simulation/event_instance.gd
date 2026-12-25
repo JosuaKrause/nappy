@@ -2154,6 +2154,11 @@ func add_slices_beside_it(slices: Array[Node2D], feet: PackedVector2Array) -> vo
 	else:
 		DrawLayer.add_slices_beside(self, slices, feet)
 
+## Where the world this instance is drawn in has its frame stand over the street (`WorldContext.overhangs()`), or null
+## for one no world draws.
+func overhangs() -> Overhangs:
+	return _drawn_in.overhangs() if _is_drawn_in_a_world() else null
+
 ## Whether a world draws this instance and is still standing.
 func _is_drawn_in_a_world() -> bool:
 	return _drawn_in != null and is_instance_valid(_drawn_in)
