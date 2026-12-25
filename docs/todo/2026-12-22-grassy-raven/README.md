@@ -9,7 +9,7 @@ as well, so the bigger block does not make it.
 
 **What happens.** A checkpoint hut, which stands at a district crossing and stops her for an
 inspection, stands on a side street's corner. She walks into it along her own street and it takes
-hold of her, with no thought "I can walk through the guard hut." before. The review saw it in four
+hold of her, with no thought "I can walk through the gatehouse." before. The review saw it in four
 walks of four, on seeds 11, 16 and 23.
 
 **Why.** The thought about a hut goes up only for one on her own sidewalk of the street she walks,

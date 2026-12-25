@@ -43,7 +43,7 @@ const FRAME := &"ui/thought_bubble"
 ## or for its day (`main.RESIDENT_GROUPS`, `ResistanceHappenings.pages_of()`), and a library that holds neither has no
 ## picture of it for the cloud.
 const GROUPS: Array[StringName] = [&"ui", &"events", &"men", &"dogs", &"street_kit", &"decoration", &"stroller",
-		SidewalkFilling.PAGE]
+		SidewalkFilling.PAGE, BarrierKit.PAGE]
 ## From her origin to the frame's bottom-centre anchor, the trailing dot's foot.
 const FOOT_HEIGHT := 50.0
 ## The cloud's rectangle in world px from her origin: the frame (66x46) standing on its anchor, the
