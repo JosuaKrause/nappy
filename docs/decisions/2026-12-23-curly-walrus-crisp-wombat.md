@@ -23,7 +23,8 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
 - **A street closed for roadworks is dug up** from wall to wall, with the road that was taken out beside the trench in a few flat pieces. The black heap of the
   first pictures ("also what is the black pile of rubble?", inbox #2763 in spry-hedgehog) is gone.
 - **The thought of turning back shows what she is stopped by**: the new barriers across the road with their sign, or, at the shut park, the park's own fence
-  with its own sign. It showed one panel for both.
+  with its own sign. It showed one panel for both. At the barriers she thinks "The way is blocked. I'd better turn back.", with an arrow the way she came, on both kinds of street and from both ends;
+  between them, where an alley opens, that it does not look right: a closed street is shut for every thought of hers (`ShutStreets`, the record leafy-rabbit).
 - **Nothing but its barriers shuts a closed street.** Of a street fully blocked the player had said that "inside fully blocked streets (eg tree) restaurants etc can still spawn
   which is silly" (PLAYTEST-49). The day's events were kept off such a street then (M100), and the seals were not: tables, a van or a dumpster stood behind the barriers, and in the new
   trench. Now no seal stands on a closed street, whatever closed it, and no garbage lies under the barriers or where the road is dug up (`TakenGround`). The seal is still drawn and not put down, so that no other street's changes.
@@ -33,6 +34,9 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
 **The city's days are the same.** 30 cities on all 14 days beside main 5adba71637ac78fd5af885550c14fff47ad2493e (`tests/probes/curly_walrus_whole_streets.gd`): on each of the 420 days the
 same streets are closed for the same reasons (780 in all), the same streets are shut (53,518) and as many events placed (61,907). No trench takes ground outside its closed street. 154 of the 185
 streets closed for roadworks are dug up; 31 are not, 26 of them running across, for an opening, a tree or a fixture in the way or because the street is a pedestrian one. 1,148 of the seals' 102,494 bodies are gone, all from streets that were closed anyway.
+
+Beside the burst water main as #2792 has it, ten cities on all 14 days: again the same streets closed and shut on each of the 140 days (17,841 shut) and as many events placed (20,576). All 260 closed streets are shut
+to her, and no seal, water main or crash stands on one; 23 mains and 22 crashes that stood on closed streets are gone. A flock of pigeons or a protest beside one may reach over its edge, as before.
 
 **The pictures lie on the street's kit** (`street_kit`), which holds the crane and the shut park's fence and is in memory for the whole run. The page grows from 394 by 682 to 896 by 801 pixels, 1.8 MB more in memory. A page of their own was tried: twelve large pictures leave
 45 % of it empty, under the least a page has to be filled.
