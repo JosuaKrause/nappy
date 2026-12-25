@@ -118,8 +118,10 @@ const DRAWN_REACH := Rect2(-ENTRY_PICTURE_ROOM, -(HIGHEST_MARK + 10.0 + MARK_WID
 ## of the crowd is off screen, and those agents were most of the redraws and every car's caret
 ## projection. **Off the screen the key is not worked out**: only what the look's next picture goes by
 ## is kept (`AgentLook.advance_unseen()`, `AgentLook.goes_unseen()`), so an agent coming back into the
-## box is drawn facing and standing as it would have been, and redraws once on that frame whatever the
-## key says.
+## box faces the way it would have, but for a tick now and then, and redraws once on that frame whatever
+## the key says. A walker's stride and what he does while he stands (`StandingMotion`) pause off the
+## screen: he goes on from where he was last seen, and one who has stopped since comes in with both feet
+## down, looking ahead.
 ##
 ## **A term missing from the key is a frozen picture rather than a crash**, the same rule
 ## `EventLook.redraw_if_the_picture_changed()` states for the catalogue's own gate — so the key

@@ -1033,7 +1033,8 @@ func step(delta: float) -> void:
 	# A car with no road either way goes when nobody is looking, which is the rule a body a pocket
 	# has caught already follows. It is the same situation read off the lane instead of off the
 	# junction — see `LaneStrategy.nowhere_to_turn`, which only a car's strategy ever sets.
-	# Almost everybody is well inside the field, and that alone says they have not left it.
+	# Almost everybody is well inside the field, and that one look says they have not left it
+	# (`CrowdField.is_well_inside()`), so the whole question is asked of the rest alone.
 	if (not _field.is_well_inside(position) and _has_left_the_field()) \
 			or (_kind == Kind.CAR and _strategy.has_nowhere_to_turn() and _out_of_view()):
 		_recycle()
@@ -1586,9 +1587,11 @@ func has_the_box_it_turns_in() -> bool:
 ## edge it is *heading for*, and gets the depth of the entry band behind the edge it came in at.
 ## The obvious symmetric version — "outside the box" — makes the approach lane uninhabitable,
 ## because anything recycled just outside it qualifies again on the very next frame.
+##
+## **It answers no for everybody `CrowdField.is_well_inside()`**, which `step()` asks first, since that
+## one look settles nearly everybody on nearly every tick. The other callers, a walker held at a hut and
+## a recycle on a stretch, are few and ask only this.
 func _has_left_the_field() -> bool:
-	if _field.is_well_inside(position):
-		return false
 	var extent := _map.world_size()
 	var limit: float = extent.y if _vertical else extent.x
 	var at := _along()

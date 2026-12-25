@@ -72,7 +72,8 @@ func advance(covered: Vector2) -> void:
 
 ## **Nobody sees their legs, so no stride is taken**: what is kept is whether they step, and the way of
 ## their last step, which is the way they face once they stop (`_face()`). Working the facing out on
-## every tick off the screen is most of what drawing the crowd would cost there.
+## every tick off the screen is most of what drawing the crowd would cost there. Their stride and what
+## they do while they stand (`StandingMotion`) pause here and go on from where they were last seen.
 ##
 ## Overrides AgentLook.advance_unseen.
 func advance_unseen(covered: Vector2) -> void:
