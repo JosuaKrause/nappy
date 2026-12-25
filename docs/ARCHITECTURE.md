@@ -243,6 +243,8 @@ src/
 	                      ground it covers, and the switch; a building, the home door and
 	                      every scenery sprite are each composed of one
 	scenery_sprite.gd     persistent placements with independently releasable drawing commands
+	street_filling_sprite.gd  one piece of what stands or lies across a closed street (`StreetFilling`), at its own
+	                      feet; the pieces are one picture from wall to wall, with its long shadow
 	scenery_water.gd      separate south-water surface: its cells drawn from the one water tile
 	south_water_tile.gd   the south water's one live tile of drifting Voronoi lines, on the city clock
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
@@ -298,7 +300,9 @@ src/
 	closure_draw.gd       how many streets a day closes and the kinds that close them, from marble bags
 	narrow_target_pool.gd the tiles a narrow task's contact may stand on, which the closures keep
 	                      one of reachable and the director draws from
-    closure_marker.gd     one barrier panel, sign, piece of wreckage or crane tower
+	road_dug_up.gd        where the road of a street closed for roadworks is dug up, in nobody's way, and the tiles
+	                      it takes (RoadDugUp)
+    closure_marker.gd     one piece of wreckage, crane tower or panel of a shut park's fence
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
@@ -406,6 +410,9 @@ src/
 	                        vehicle's pictures are named; the vehicles' installs read it
 	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
 	                        is along its street and its picture on each of the four sidewalks
+	  street_filling.gd     what stands or lies across a whole closed street, one row a thing: its picture
+	                        on both kinds of street, the pieces it stands in, where the street's middle is on it
+	                        and its ground
 	  barrier_kit.gd        what the police and the army put across a street: the pieces of a roadblock, a
 	                        checkpoint's booth and its boom, and whose roadblocks stand on a day
 	  place_person.gd       somebody who stays at one place and moves there: their pictures, and which of
@@ -1097,7 +1104,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   props/                  trees, the bollard, the door
   events/                 one body per EventDef.Look
   interior/               the escape building's floor plan and stair parts
-  closures/               barriers, the sign, what is lying in the road, and the crane
+  closures/               the shut park's fence, what is lying in a closed street, and the crane
   crowd/                  cars, body plus colour trim
   ui/                     the title's two mode discs, continue, restart, pause
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
@@ -1797,6 +1804,22 @@ which fails a margin the camera outruns). The events run before her in the tick,
 place the camera held on the tick before. Two runs of a day compare equal on every tick with their
 drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 
+## A device that falls behind
+
+**A frame runs two physics ticks at most** (`physics/common/max_physics_steps_per_frame` in
+`project.godot`), so real time is held down to fifteen frames a second and below that the world slows
+down. Without the bound a tick that costs more than its thirtieth of a second makes every frame owe more
+ticks than the last, and she is seen to jump by all of them (inbox #2808).
+
+**Every second promised to her is counted on the world's time**: a tick's delta, or a frame's, which
+the engine shortens by the ticks it leaves out, as it does for tweens and scene timers. So a
+badge's warning, a line on the HUD, a fade, the opening shot and the day's clock slow down together.
+What reads the machine's clock (`Time`) is what belongs to the person or the device and not to the
+world: the timing of a press, the title's restart guard, the return window, the save's flush, the
+work budgets, the frame record and the run log's `frame` and `spike` lines. A movie (`--fixed-fps`) is not bounded, since its frames are of one
+length. A rig's `--after N` counts the same seconds of the world, and on a machine drawing fewer than
+fifteen frames a second it takes longer to reach them, against the rig's own wall-clock limit.
+
 ## Rendering / 2.5D
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
@@ -1820,8 +1843,9 @@ drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
   (`DrawLayer.slice_feet()`, `DrawLayer.add_slices()`), so a run going away from the camera sorts
   slice by slice against her: an event's spread (`SpreadLook.Slice`, the roadblock's band among
   them) along its solid footprint, a protest or a firefight one figure a slice, a wide scene one
-  tile of its run a slice, each drawing its band of the picture, a closure's barrier and a park's
-  fence panel by panel along the barrier's footprint or post to post, and day 12's cordon tape one
+  tile of its run a slice, each drawing its band of the picture, what fills a closed street that runs across the screen one
+  trestle, sign, cone or heap a slice at that thing's own feet (`StreetFilling.Picture.pieces()`), a park's
+  fence panel by panel, post to post, and day 12's cordon tape one
   tile-long stretch a slice. Broadside a slice stands at the middle of its share;
   end-on at its near end, the last exactly on the run's end, so a post there shares its feet.
 - Ground: freeable `SceneryRegion` children of `SceneryGround`, fed by `GroundTiles`,
