@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "name": "Along a street, round somebody, up, a stop, about and down, at 1.35 times the pace",
+  "seed": 11,
+  "extent": {
+    "scope": "full"
+  },
+  "city": {
+    "context_seed": 1917501
+  },
+  "anchors": {
+    "start": {
+      "world": [
+        3100,
+        3762
+      ]
+    }
+  },
+  "setup": {
+    "tutorial_complete": true,
+    "day": 1,
+    "parent": "mother",
+    "player": {
+      "at": "start",
+      "facing": "east"
+    },
+    "background": {
+      "crowd": true
+    }
+  },
+  "playback": {
+    "settled_camera": false,
+    "walk": "2.37e0.22@45@0.22e0.22@135@2.07e2.67n1.4p2.22s",
+    "duration": 12.0,
+    "capture_at": 5.0
+  }
+}

@@ -1,8 +1,8 @@
 extends "res://tests/crowd_street_rig.gd"
 ## `CarStrategy`, what a crowd car does about the things on its road: it stops short of a zebra
 ## somebody waits at unless it is too close to stop, in which case it clears the paint (the commit
-## rule), and it stops for an event figure in its own lane and not for one in the lane beside it, however
-## long the figure is.
+## rule), it strikes nobody who runs up on it from behind, over the road or along the curb, and turns onto its crosswalk,
+## and it stops for an event figure in its own lane and not for one in the lane beside it, however long the figure is.
 ##
 ## A car's strategy is the part of the car that reads its lane, its mover and the map, so each case
 ## stands one real car on a hand-drawn map of nothing but streets (`tests/fixtures/street_map.gd`; no
@@ -20,6 +20,8 @@ const CORRIDOR := 2
 func run(t: TestRunner) -> void:
 	_test_a_car_too_close_to_stop_clears_the_zebra_she_waits_at(t)
 	_test_a_car_with_room_stops_short_of_the_zebra_she_waits_at(t)
+	_test_a_car_does_not_strike_somebody_who_runs_up_on_it_over_the_road(t)
+	_test_a_car_does_not_strike_somebody_who_runs_up_on_the_sidewalk_beside_it(t)
 	_test_a_vehicle_stops_a_car_in_its_own_lane_and_not_in_the_next(t)
 
 ## A crowd on a map of streets with one day started and emptied, and its first road lane, driving
@@ -77,6 +79,71 @@ func _test_a_car_with_room_stops_short_of_the_zebra_she_waits_at(t: TestRunner) 
 	var ended := _drive_at_a_zebra(t, 140.0, 3.0, true)
 	t.check(ended["speed"] < 1.0 and not ended["on_the_paint"],
 			"a car with room to stop does, short of the paint (%.0f px/s)" % ended["speed"])
+
+## **She runs up from behind it over the road, faster than it drives**, slantwise onto the zebra its nose is over, or
+## into its lane short of the zebra it still comes to: it is not past her for having her behind it. It slows before she is beside it, or it would brake then and stand with its front
+## where she runs.
+func _test_a_car_does_not_strike_somebody_who_runs_up_on_it_over_the_road(t: TestRunner) -> void:
+	for case: Array in [[0.0, Vector2(50.0, -40.0), 130.0, 20.0], [30.0, Vector2(50.0, -40.0), 130.0, 30.0],
+			[90.0, Vector2(50.0, -20.0), 130.0, 38.0], [60.0, Vector2(50.0, -20.0), 150.0, 38.0]]:
+		var speed: float = case[2]
+		var slants: float = case[3]
+		var is_level: Vector2 = case[1]
+		var from_it := is_level + Vector2(0.0, speed * RUNS_UP_FOR) \
+				- Vector2.DOWN.rotated(deg_to_rad(slants)) * Tuning.RUN_SPEED * RUNS_UP_FOR
+		t.check(not _she_runs_up_and_is_struck(t, float(case[0]) + speed * RUNS_UP_FOR, from_it, speed, slants),
+				"a car at %.0f px/s does not strike somebody who runs up from behind it, %.0f degrees over the road" % [speed, slants])
+	t.check(not _she_runs_up_and_is_struck(t, 60.0, Vector2(90.0, -30.0), 150.0, 28.0),
+			"nor somebody who runs across behind it from far to its other side")
+
+## **She runs along the sidewalk beside it, from behind, and turns slantwise onto the zebra**, in front of the car, beside
+## its nose or as its rear end is about to leave the paint: so many px behind its middle as she turns, so many px past the
+## zebra's edge, turning so far.
+func _test_a_car_does_not_strike_somebody_who_runs_up_on_the_sidewalk_beside_it(t: TestRunner) -> void:
+	for case: Array in [[130.0, 60.0, -30.0, -20.0], [130.0, 30.0, 0.0, -45.0], [150.0, 30.0, -30.0, -45.0], [150.0, 15.0, 0.0, -60.0],
+			[165.0, 15.0, -30.0, -75.0], [150.0, 30.0, 10.0, -45.0], [185.0, 15.0, 10.0, -45.0]]:
+		var speed: float = case[0]
+		var behind: float = case[1]
+		var turns_at: float = case[2]
+		var before := speed * RUNS_UP_FOR - turns_at - behind
+		var from_it := Vector2(-42.0, (speed - Tuning.RUN_SPEED) * RUNS_UP_FOR - behind)
+		t.check(not _she_runs_up_and_is_struck(t, before, from_it, speed, case[3], turns_at),
+				"a car at %.0f px/s does not strike somebody who runs up beside it and turns out %.0f px behind its middle, %.0f degrees"
+				% [speed, behind, absf(case[3])])
+
+## For how long she has run up on a car as she is where a case says, in seconds: longer than the fastest car takes to stand.
+const RUNS_UP_FOR := 0.65
+
+## Whether a car driving south at `speed` strikes her within two seconds, its middle `before` px short of a zebra as they
+## begin: she is `from_it` from its middle and runs, turned by `slants` degrees
+## from the way it drives; from the start, or, with `turns_at` given, once she is so many px past the zebra's edge,
+## straight along the street until then.
+func _she_runs_up_and_is_struck(t: TestRunner, before: float, from_it: Vector2, speed: float, slants: float,
+		turns_at := INF) -> bool:
+	var map := StreetMap.full()
+	var crowd := _a_street_crowd(t, map)
+	var lane := CrowdLanes.road_lane(Lattices.up(), 1.0)
+	var paint := map.grid().rows().start_of(_first_zebra_row(map, lane, 10))
+	var her := Vector2(CrowdLanes.lane_centre(Lattices.up(), CORRIDOR, lane), paint - before) + from_it
+	var slantwise := Vector2.DOWN.rotated(deg_to_rad(slants))
+	var going := (slantwise if turns_at == INF else Vector2.DOWN) * Tuning.RUN_SPEED
+	crowd.use_focus(FakeCrowdFocus.new(her))
+	var car := place_on(crowd, map, CrowdAgent.Kind.CAR, CORRIDOR, lane, paint - before, 1.0, true,
+			Lattices.up().sidewalk_lanes(), speed)
+	var wish := CrosswalkWish.new(map)
+	var was_struck := false
+	for frame in int(round(2.0 / STEP)):
+		if her.y >= paint + turns_at:
+			going = Stroller.eased(map.ground_rule().travel(), going, slantwise, Tuning.RUN_SPEED, STEP)
+		wish.follow(STEP, her, going)
+		var strategy := car.lane().strategy()
+		strategy.be_told_of_her(strategy.way_past(HerOnTheStreet.new(HerGround.new(her), going, wish.crossings(),
+				Tuning.car_horn_time(map.road_px_at(map.world_to_tile(her))))))
+		her += going * STEP
+		crowd.step(STEP)
+		was_struck = was_struck or CarStrike.hits(car.global_position, car.heading(), car.speed(), her)
+	free_crowd(crowd)
+	return was_struck
 
 ## The slowest speed of one car driving down its lane, of a street running up the screen where `vertical` or across it,
 ## past a vehicle whose middle stands on the line of the street's lane that drives `faces` (1.0: the car's own). The

@@ -881,14 +881,14 @@ func _test_a_held_push_tears_every_sheet_she_slides_past(t: TestRunner) -> void:
 			"and tears once it has passed")
 
 	# The push a player makes: a diagonal held while walking into the wall, never stopping, slides
-	# her along at walking speed (the wall keeps her speed along it), so the 0.4s covers about 37px,
-	# more than a 32px cell. Entering the wall 20px into the first cell, that sheet is slid past before it elapses and
+	# her along at walking speed (the wall keeps her speed along it), so the 0.4s covers about 50px,
+	# more than a 32px cell. Entering the wall 8px into the first cell, that sheet is slid past before it elapses and
 	# escapes, the second tears, and every sheet after it comes down as she reaches it (the old rule
 	# restarted the count after each tear and so skipped every second one).
 	_steer(Vector2.ZERO)
 	await _wait(t, 0.1)
 	_paste_all(run)
-	_stand_at(run[0], 20.0, diagonal)
+	_stand_at(run[0], 8.0, diagonal)
 	await _wait_until(t, reached_the_last, guard)
 	t.check(_run.posters().has_intact_sheet(run[0]),
 			"the sheet she was already past when the time elapsed escapes the first tear")

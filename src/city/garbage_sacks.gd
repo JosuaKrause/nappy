@@ -43,9 +43,9 @@ const _SUNK_OF_100 := 40
 
 ## How far along its wall a thing whose own place is taken looks for another, in tiles, the nearest first.
 const _SHIFTS: Array[int] = [0, 1, -1, 2, -2, 3, -3]
-## The same of a large heap, which more keeps off a place than what is walked over: twice as far, so that the city falls apart
+## The same of a large heap, which more keeps off a place than what is walked over: further, so that the city falls apart
 ## as visibly as if she walked through them.
-const _LARGE_SHIFTS: Array[int] = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]
+const _LARGE_SHIFTS: Array[int] = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8]
 ## How much ground two of them leave between them, in px, and two large ones: more than she is wide, so that she gets to a
 ## sheet between the two and into no gap she sticks in.
 const _APART := 2.0
@@ -263,7 +263,7 @@ func _way_past(placed: Placed) -> Rect2:
 	var out := -Vector2(wall)
 	# The middle of its front, and of the curb across from it.
 	var front := covered.get_center() + out * covered.size * 0.5
-	var curb := front + out * (_map.lattice().streets(wall.x != 0).sidewalk_px() - (covered.size * Vector2(wall.abs())).length())
+	var curb := front + out * (_map.lattice().streets(wall.x != 0).sidewalk_px() - covered.size.dot(Vector2(wall.abs())))
 	var half := along * covered.size * 0.5
 	var before := half + along * _goes_on(curb - half, -along, out)
 	var after := half + along * _goes_on(curb + half, along, out)
@@ -320,17 +320,16 @@ static func sites_on(map: CityMap, day: int) -> Array[Site]:
 				found.append(site)
 	return found
 
-## **The sidewalk tiles before the walls the first large heaps come to lean on** (`LARGE_DAY`), over the fronts posters are
+## **The sidewalk tiles before the walls a large heap comes to lean on by the run's last day**, over the fronts posters are
 ## pasted on, `taken` being the city with nothing of a day about: what `PosterWalls` leaves bare from its first dawn, so that
-## such a heap has a wall with no sheet to keep from her. Of what grows large after that day none is left a wall, since every
-## wall left bare is one with fewer sheets. The same all run: a place that gathers garbage goes on doing so.
+## the heap has a wall with no sheet to keep from her. The same all run: a place that gathers garbage goes on doing so.
 static func before_a_large_heap(map: CityMap, taken: TakenGround) -> Array[Vector2i]:
 	var piles: Array[Site] = []
-	for site in sites_on(map, LARGE_DAY):
+	for site in sites_on(map, Tuning.RUN_LENGTH_DAYS):
 		if site.is_a_pile() and site.wall() == Vector2i.UP:
 			piles.append(site)
 	var found: Array[Vector2i] = []
-	for placed in GarbageSacks.new(map, LARGE_DAY, taken).put_out(piles):
+	for placed in GarbageSacks.new(map, Tuning.RUN_LENGTH_DAYS, taken).put_out(piles):
 		if placed.stops_her():
 			found.append_array(placed.tiles_under(map.grid()))
 	return found

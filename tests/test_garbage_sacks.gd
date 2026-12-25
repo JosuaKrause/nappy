@@ -260,8 +260,8 @@ func _test_a_large_heap_gives_way_to_who_needs_its_sidewalk(t: TestRunner) -> vo
 		var instead: GarbageSacks.Placed = moved.get(heap)
 		t.check(instead == null or not instead.stops_her(), "and nothing that stops her comes to stand while the day runs")
 
-## The walls the first large heaps come to lean on (`before_a_large_heap()`): over their street alone, and on their first day one
-## leans on each of them.
+## The walls the large heaps come to lean on (`before_a_large_heap()`): over their street alone, and on the last day one leans
+## on each of them.
 func _test_the_walls_the_large_heaps_come_to_are_known(t: TestRunner) -> void:
 	var map := _street()
 	var none: Array[EventPlan] = []
@@ -270,9 +270,8 @@ func _test_the_walls_the_large_heaps_come_to_are_known(t: TestRunner) -> void:
 	var row := map.lattice().across().start_of(1)
 	t.check(not known.is_empty() and known.all(func(tile: Vector2i) -> bool: return tile.y == row), "they are over the street (%d)" % known.size())
 	var stand := {}
-	for placed in GarbageSacks.new(map, GarbageSacks.LARGE_DAY, TakenGround.new(map, none, no_doors)).put_out(
-			GarbageSacks.sites_on(map, GarbageSacks.LARGE_DAY)):
+	for placed in GarbageSacks.new(map, LAST, TakenGround.new(map, none, no_doors)).put_out(GarbageSacks.sites_on(map, LAST)):
 		if placed.stops_her():
 			for tile in placed.tiles_under(map.grid()):
 				stand[tile] = true
-	t.check(stand.has_all(known), "and a large heap leans on each of them on the first day there are any")
+	t.check(stand.has_all(known), "and a large heap leans on each of them on the last day")

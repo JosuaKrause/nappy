@@ -65,8 +65,9 @@ func _one(t: TestRunner, seed_value: int, day: int) -> void:
 		stand[side_of(placed.site())] += int(String(placed.picture()).begins_with("heap_large"))
 	var told := "%d %d" % [seed_value, day]
 	print("HEAPS %s: rolled %s, stand %s" % [told, _line(rolled), _line(stand)])
-	print("SHEETS %s: %d hang within reach of her, %d fronts are left bare for heaps" % [told, city.fronts().sheet_ground().size(),
-			city.before_a_large_heap().size()])
+	var walls := booted.main.find_children("*", "PosterWalls", true, false)[0] as PosterWalls
+	print("SHEETS %s: %d of %d places have one she can tear" % [told, walls.fronts().keys().filter(func(tile: Vector2i) -> bool:
+			return (walls.get("posters") as PosterState).has_intact_sheet(tile)).size(), walls.fronts().size()])
 	var events := booted.main.find_children("*", "EventManager", true, false)[0] as EventManager
 	var asked := Without.new(city.map(), events.plans(), city.fronts().doorways(), city.fronts().sheet_ground())
 	GarbageSacks.new(city.map(), day, asked).put_out(GarbageSacks.sites_on(city.map(), day))

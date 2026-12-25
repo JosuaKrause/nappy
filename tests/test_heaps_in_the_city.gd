@@ -25,7 +25,7 @@ func run(t: TestRunner) -> void:
 		sheets += int(state_of.posters().has_intact_sheet(front))
 		behind += int(state_of.posters().has_intact_sheet(front) and first.has(front))
 	t.check(sheets > 0 and behind == 0, "none keeps her from one of the %d sheets that hang" % sheets)
-	var before_walls := first.keys().filter(func(at: Vector2i) -> bool: return PosterWalls.is_a_front(map, at))
+	var before_walls := first.keys().filter(func(at: Vector2i) -> bool: return CityFronts.is_a_front(map, at))
 	t.check(not before_walls.is_empty(), "though some stand on the sidewalks where posters are pasted (%d tiles)" % before_walls.size())
 	city.put_out_the_garbage([])
 	t.check(map.obstructed_tiles() == first, "and are once, however often the garbage is put out")
