@@ -35,6 +35,13 @@ func counted_as() -> StringName:
 func shows_a_run() -> int:
 	return Tuning.HINT_SHOWS_PER_LESSON
 
+## **Whether a show of this lesson stays counted through a lost day** (`HintLedger`): by default a lost
+## attempt gives its shows back and the day tried again teaches them again. A show that stays cannot be
+## given back, so `HintWatch` counts it only once she has seen it, a bubble that stood
+## `HintWatch.COUNTED_AFTER_SECONDS`.
+func stays_through_a_lost_day() -> bool:
+	return false
+
 ## Whether this hint's shows are counted under the thing it is about (a row or a case), not under the hint:
 ## a thing's thought is shown once a run for each thing.
 func counts_per_thing() -> bool:

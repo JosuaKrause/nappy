@@ -54,6 +54,9 @@ const PRAM_FOOT_STACKED := 40.0
 ## The ways the pram faces on the two bands, `EightDirection`'s sectors east and south.
 const PRAM_FACES_UPRIGHT := 0
 const PRAM_FACES_STACKED := 2
+## Where the sleeping mark stands beside the pram in the picture of the walk home: its canvas's corner from
+## the pram's, over the pram's front and climbing away from it, the two z's a little into the pram's canvas.
+const SLEEPING_MARK_AT := Vector2(30.0, -4.0)
 
 var _atlas: AtlasLibrary
 
@@ -82,6 +85,8 @@ func of(kind: HintKind.Kind, subject: ThoughtPicture, across := Vector2i.ZERO) -
 			return _closure()
 		HintKind.Kind.CHALK_MARK:
 			return _chalk_mark()
+		HintKind.Kind.HEAD_HOME:
+			return _sleeping_pram()
 	return null
 
 ## The parts of `subject`, back to front, each the region the atlas draws laid where the subject says;
@@ -115,6 +120,20 @@ func _pram_on(band: StringName, sector: int, foot: float) -> HintPicture:
 	return HintPicture.new(ground.get_size()) \
 			.with_layer(ground, Rect2(Vector2.ZERO, ground.get_size())) \
 			.with_layer(body, Rect2(at, body.get_size()))
+
+## The pram in profile with the sleeping mark beside it, as the street shows the baby asleep: the pram's own
+## region and the mark that floats over it (`Stroller.BABY_ZZZ`), each at its own size.
+func _sleeping_pram() -> HintPicture:
+	var body := _atlas.region(StringName(PushingFigure.stroller_region(PRAM_FACES_UPRIGHT)))
+	var mark := _atlas.region(StringName(Stroller.BABY_ZZZ))
+	if body == null or mark == null:
+		return null
+	var pram := Rect2(Vector2(0.0, -minf(SLEEPING_MARK_AT.y, 0.0)), body.get_size())
+	var zzz := Rect2(pram.position + SLEEPING_MARK_AT, mark.get_size())
+	var whole := pram.merge(zzz)
+	return HintPicture.new(whole.size) \
+			.with_layer(body, pram) \
+			.with_layer(mark, zzz)
 
 ## A closed street's barriers across the road with the sign behind them (`CLOSED_ROAD`).
 func _closure() -> HintPicture:

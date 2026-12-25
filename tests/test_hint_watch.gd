@@ -43,6 +43,7 @@ class _Cue extends HintWatcher:
 	var _moves_its_way := false
 	var _per_thing := false
 	var _urgent := false
+	var _stays := false
 
 	func _init(the_kind: HintKind.Kind, applies := true, every := false) -> void:
 		_kind = the_kind
@@ -62,6 +63,14 @@ class _Cue extends HintWatcher:
 
 	func stop() -> void:
 		_applies = false
+
+	## Makes the lesson one whose show a lost day does not give back.
+	func stay_counted() -> void:
+		_stays = true
+
+	## Overrides HintWatcher.stays_through_a_lost_day.
+	func stays_through_a_lost_day() -> bool:
+		return _stays
 
 	## Makes the hint one that pre-empts a standing thought at once.
 	func be_urgent() -> void:
@@ -326,6 +335,9 @@ func run(t: TestRunner) -> void:
 	await _test_a_bubble_obsolete_at_once_does_not_use_up_a_show(t)
 	await _test_a_bubble_replaced_at_once_gives_its_show_back(t)
 	await _test_a_bubble_replaced_after_it_stood_keeps_its_show_spent(t)
+	await _test_a_show_that_stays_is_counted_only_once_seen(t)
+	await _test_a_show_that_stays_is_not_counted_where_she_could_not_see_it(t)
+	await _test_a_show_that_stays_waits_behind_a_higher_thought(t)
 	await _test_the_cloud_going_up_is_reported_once_with_its_hint_and_arrow(t)
 	await _test_the_cloud_is_reported_again_when_its_arrow_comes_off(t)
 	await _test_the_cloud_coming_down_is_reported_however_it_comes_down(t)
@@ -1471,4 +1483,95 @@ func _test_the_doorsteps_cloud_is_not_put_up_again_when_its_time_runs_out(t: Tes
 	await _frames(t, 60)
 	t.check(not bubble.is_shown_now() and ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON) == left,
 			"and it is not put up again: no second show is counted (%d left)" % ledger.shows_left(&"way_to_park", Tuning.HINT_SHOWS_PER_LESSON))
+	_finish(her, watch)
+
+## A watcher of one show a run that stays counted through a lost day, as the walk home's is.
+func _staying_cue() -> _Cue:
+	var cue := _Cue.new(HintKind.Kind.HEAD_HOME)
+	cue.count_as(HintKind.id_of(HintKind.Kind.HEAD_HOME), 1)
+	cue.stay_counted()
+	return cue
+
+## The shows the walk home's hint has left in `ledger`, of its one.
+func _head_home_left(ledger: HintLedger) -> int:
+	return ledger.shows_left(HintKind.id_of(HintKind.Kind.HEAD_HOME), 1)
+
+## **A show that a lost day does not give back is counted only once she has seen it**, a bubble that stood
+## `COUNTED_AFTER_SECONDS`, and then a lost attempt leaves it counted.
+func _test_a_show_that_stays_is_counted_only_once_seen(t: TestRunner) -> void:
+	var lines: Array[String] = []
+	var ledger := HintLedger.new()
+	var bubble := _Bubble.new()
+	var watch := _watch(t, [_staying_cue()] as Array[HintWatcher], lines, bubble, HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, ledger)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	t.check(bubble.is_shown_now() and _head_home_left(ledger) == 1, "up, and not yet counted (%s)" % [lines])
+	await _frames(t, _frames_for(HintWatch.COUNTED_AFTER_SECONDS + 0.2))
+	t.check(_head_home_left(ledger) == 0, "counted once it has stood its second (%s)" % [lines])
+	ledger.give_back()
+	t.check(_head_home_left(ledger) == 0, "and still counted when the day is lost")
+	_finish(her, watch)
+
+## **It is not counted where she could not see it**: a walk that ends inside the bubble's first second, the
+## exclamation mark over it, and a thought that became obsolete before it (though its obsolete second keeps it
+## up past the count).
+func _test_a_show_that_stays_is_not_counted_where_she_could_not_see_it(t: TestRunner) -> void:
+	var ledger := HintLedger.new()
+	var bubble := _Bubble.new()
+	var lines: Array[String] = []
+	var watch := _watch(t, [_staying_cue()] as Array[HintWatcher], lines, bubble, HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, ledger)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	watch.begin_walk(null)
+	t.check(_head_home_left(ledger) == 1, "a walk that ends within the first second counts nothing")
+	await _frames(t, 3)
+	her.warn(Stroller.Alert.SOON, 30.0)
+	await _frames(t, _frames_for(HintWatch.COUNTED_AFTER_SECONDS + 0.5))
+	t.check(_head_home_left(ledger) == 1, "nothing is counted while the exclamation mark hides it")
+	_finish(her, watch)
+	var woke_ledger := HintLedger.new()
+	var woke_bubble := _Bubble.new()
+	var woke_cue := _staying_cue()
+	var woke_lines: Array[String] = []
+	var woke := _watch(t, [woke_cue] as Array[HintWatcher], woke_lines, woke_bubble, HintWatch.SHOW_SECONDS,
+			HintWatch.COUNTED_AFTER_SECONDS, woke_ledger)
+	var woke_her := _her(t)
+	woke.use_player(woke_her)
+	await _frames(t, 3)
+	woke_cue.stop()
+	woke_cue.be_obsolete()
+	var guard := 0
+	while (woke_bubble.is_shown_now() or guard < 3) and guard < 400:
+		await _frames(t, 1)
+		guard += 1
+	t.check(not woke_bubble.is_shown_now() and _head_home_left(woke_ledger) == 1,
+			"a thought obsolete before its second is not counted, though it stands past it (%s)" % [woke_lines])
+	_finish(woke_her, woke)
+
+## **It waits behind a higher thought and still shows**, and one a higher thought replaces inside its first
+## second keeps its show for the next time.
+func _test_a_show_that_stays_waits_behind_a_higher_thought(t: TestRunner) -> void:
+	var ledger := HintLedger.new()
+	var bubble := _Bubble.new()
+	var lines: Array[String] = []
+	var higher := _Cue.new(HintKind.Kind.TURN_BACK, false)
+	higher.be_urgent()
+	var cue := _staying_cue()
+	var watch := _watch(t, [higher, cue] as Array[HintWatcher], lines, bubble, 1.5, 0.8, ledger)
+	var her := _her(t)
+	watch.use_player(her)
+	await _frames(t, 3)
+	higher.start()
+	await _frames(t, 3)
+	higher.stop()
+	t.check(_head_home_left(ledger) == 1, "replaced inside its first second, its one show is not spent")
+	var up: Array[HintPicture] = [_pictures.picture_of(HintKind.Kind.HEAD_HOME),
+			_pictures.picture_of(HintKind.Kind.TURN_BACK), _pictures.picture_of(HintKind.Kind.HEAD_HOME)]
+	await _frames(t, _frames_for(1.5 + 1.0))
+	t.check(bubble.told() == up and _head_home_left(ledger) == 0,
+			"it goes up again once the higher thought has had its time, and counts when seen (%s)" % [lines])
 	_finish(her, watch)
