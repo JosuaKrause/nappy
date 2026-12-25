@@ -10,7 +10,7 @@ extends RefCounted
 ## **Back is the street she last walked that the day has not shut** *(proposed, not asked for, open
 ## to the player's overturn: the alternatives are the way toward the route and no arrow at a
 ## junction)*. A **street** is the stretch between two junction boxes (the squares where two
-## streets cross); whether it is **shut**, both its sidewalks blocked, is `ShutStreets`' to say, which this
+## streets cross); whether it is **shut** is `ShutStreets`' to say, which this
 ## is handed. The piece holds one fact, the last tile she stood on that is on a street the day has not
 ## shut. It is stored only then, and the closures, walls and seals that shut a street are written at dawn
 ## and never during a walk, so the fact cannot name one of their barriers.

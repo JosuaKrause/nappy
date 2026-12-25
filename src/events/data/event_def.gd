@@ -430,6 +430,14 @@ func solid_reach() -> float:
 func is_solid_in_parts() -> bool:
 	return not _body.declared_pieces().is_empty()
 
+## **Whether it shuts a street by its noise**: it leaves ground free beside its bodies
+## (`is_solid_in_parts()`), and its field over that ground is what keeps her from walking past
+## *(PLAYTEST-01 12: "block off all other roads with events that cause excitement overload";
+## PLAYTEST-63: "it should emanate an excitement field that prevents the player from walking past
+## it")*. The crash. Asked of a row that seals a street (`SealPlanner`).
+func shuts_a_street_by_its_noise() -> bool:
+	return is_solid_in_parts() and _field.has_a_field()
+
 ## Whether it moves along a route of its own (`RouteSpec.moves()`).
 func moves() -> bool:
 	return _route.moves()

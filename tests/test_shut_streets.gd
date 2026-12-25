@@ -1,6 +1,6 @@
 extends RefCounted
-## `ShutStreets`: whether a street is shut to her today, both its sidewalks blocked, and which body shuts it.
-## Alone, with no watcher.
+## `ShutStreets`: whether a street is shut to her today, both its sidewalks blocked or a seal's noise over it, and
+## which body shuts it. Alone, with no watcher.
 ##
 ## **The piece reads the map's own record of the day**, so the ground is a real `CityMap` of streets
 ## (`StreetMap.full()`), shut through the map's own writers (`seal_soft_tile()`, `obstruct_tiles()`,
@@ -12,7 +12,7 @@ const JUNCTION := Vector2i(3, 2)
 func run(t: TestRunner) -> void:
 	_test_an_open_street_is_not_shut(t)
 	_test_a_seal_on_each_sidewalk_shuts_it(t)
-	_test_a_hard_seal_shuts_it_only_on_both_sidewalks(t)
+	_test_a_hard_seal_shuts_it_by_its_bodies_or_its_noise(t)
 	_test_a_closed_street_is_shut(t)
 	_test_a_doors_street_is_open(t)
 	_test_only_a_street_is_shut(t)
@@ -71,9 +71,10 @@ func _test_a_seal_on_each_sidewalk_shuts_it(t: TestRunner) -> void:
 			t.check(not ShutStreets.new(map).shuts_its_street(_street(horizontal).position),
 					"a tile of the street no seal takes is no barrier (%s)" % where)
 
-## **A hard seal or a region wall shuts its street where its bodies take both sidewalks, and not where they stand
-## on the road alone**: she walks past on either side.
-func _test_a_hard_seal_shuts_it_only_on_both_sidewalks(t: TestRunner) -> void:
+## **A hard seal or a region wall across the whole street shuts it, and so does a seal that stands on the road alone
+## and shuts it by its noise**, the car accident: both sidewalks are free, and the road cannot be taken
+## *(PLAYTEST-63: "it should emanate an excitement field that prevents the player from walking past it")*.
+func _test_a_hard_seal_shuts_it_by_its_bodies_or_its_noise(t: TestRunner) -> void:
 	for why: HeldStreets.Why in [HeldStreets.Why.SEAL, HeldStreets.Why.WALL]:
 		var whole := StreetMap.full()
 		var row := _row(_street(), 4)
@@ -84,10 +85,13 @@ func _test_a_hard_seal_shuts_it_only_on_both_sidewalks(t: TestRunner) -> void:
 	for tile in _row(_street(), 4):
 		if not _band(0).has_point(tile) and not _band(1).has_point(tile):
 			road.append(tile)
-	var past := StreetMap.full()
-	_stand_across(past, HeldStreets.Why.SEAL, road)
-	t.check(not road.is_empty() and _is_shut_everywhere(past, false) and not ShutStreets.new(past).shuts_its_street(road[0]),
-			"a hard seal on the road alone, as the car accident stands, leaves the street open and is no barrier")
+	var crash := StreetMap.full()
+	_stand_across(crash, HeldStreets.Why.SEAL, road)
+	crash.hold_segment(crash.street_network().segment_containing(_street().position).key(), HeldStreets.Why.NOISE)
+	var free := _band(0).position + Vector2i(4, 0)
+	t.check(crash.passable(free, Mover.on_foot()), "beside the accident the sidewalk is free")
+	t.check(not road.is_empty() and _is_shut_everywhere(crash, true) and ShutStreets.new(crash).shuts_its_street(road[0]),
+			"and its noise shuts the street: the accident is a barrier")
 
 func _test_a_closed_street_is_shut(t: TestRunner) -> void:
 	var map := StreetMap.full()

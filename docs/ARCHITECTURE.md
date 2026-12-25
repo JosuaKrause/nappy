@@ -92,8 +92,8 @@ src/
 	                        and whether it is laid on the picture
 	  way_to_route.gd       which way day 1's route lies from a tile off it and how far (one sweep of the
 	                        city's walk field from the route's ground), the one way the wrong-way arrow points
-	  shut_streets.gd       which streets are shut to her today, both sidewalks blocked: what the wrong way's
-	                        words and the turn-back thought both ask
+	  shut_streets.gd       which streets are shut to her today, both sidewalks blocked or a seal's noise over
+	                        it: what the wrong way's words and the turn-back thought both ask
 	  way_back.gd           where she can walk back to from a barrier she is pressed against: the street
 	                        she last walked that the day has not shut, the one way turn back's arrow points
 	  thought_bubble.gd     the bubble over her head, fitting a picture and its sign into its paper
@@ -157,7 +157,8 @@ src/
 	through_roads.gd      the stretches of carriageway a car can drive into and go on from without
 	                      turning round, worked out once a walk from the map as it stands
 	held_streets.gd       today's held street segments and why each is held (closure, wall, door, home
-	                      street, seal), worked out once at dawn and asked by siting and the crowd
+	                      street, seal, and a seal that shuts by its noise), worked out once at dawn and
+	                      asked by siting, the crowd and her thoughts of a shut street
 	street_layout.gd      the street lattice painted onto a map's tiles; the generator lays every
 	                      city's streets through it, and a test's street map does too
 	city.gd               the scene: ground, buildings, props, boundary, queries (is_alley)

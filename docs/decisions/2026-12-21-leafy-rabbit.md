@@ -18,9 +18,15 @@ is up, chosen as the cloud goes up:
 
 **A street is shut when both its sidewalks are blocked**, by the player's own words for a dead end: neither can be
 walked from one end to the other with today's closures, soft seals and standing bodies. The road between them decides
-nothing, free or blocked: a soft seal leaves it open and the street is shut, and the two cars of the car accident stand
-on it with both sidewalks open and the street is not. Beside a car accident she therefore thinks the new line. Off a
-street (a junction box, an alley, open ground) the way counts as going on.
+nothing: a soft seal leaves it open and the street is shut.
+
+**And the car accident shuts its street by its noise**, its free sidewalks notwithstanding: the road "cannot be taken"
+(PLAYTEST-01 12) and the noise "prevents the player from walking past it" (PLAYTEST-63). Beside one she thinks the old
+line, and pressed against its cars she thinks of turning back. The seal says so itself, not its name: a row that is
+solid in parts and loud (`EventDef.shuts_a_street_by_its_noise()`) has its street held for that reason beside the seal
+(`HeldStreets.Why.NOISE`).
+
+Off a street (a junction box, an alley, open ground) the way counts as going on.
 
 One object says it, `ShutStreets`, and is handed to both thoughts that ask: the wrong way's watcher, for its words, and
 the turn-back thought (`TurnBackWatcher`: does the thing she is pressed against shut its street; `WayBack`: which street
@@ -43,24 +49,21 @@ The cloud does not only go up on ways that go on, so the old line stays.
   and the park of the walk only by going back or crossing mid-street. They count as ways that go on: she can settle
   the baby there.
 
-## The turn-back thought changes with it
+## The turn-back thought, beside main's
 
 It had a reading of its own: a street was shut wherever a hard seal stood on it, or two soft seals on one row across the
-street. Measured in the running game on ten cities, days 1 to 14 (34720 streets, a street counted once a day): her body
-walked down each sidewalk between what stands there, against what each reading says. The new reading agrees with her
-body on all 33934 streets without a district door. The old one was wrong on 1958: it called 1625 shut where both
-sidewalks are open, and 333 open where both are blocked, a soft seal whose two bodies stand on different rows. The first
-kind is the car accident: it is the one hard seal whose bodies leave the sidewalks free, and it stood on all 65 such
-streets of the four mornings whose rows were read. The 786 streets with a district door are open in both. On one day in
-each of the ten cities she was sent into the hut on each sidewalk of all 133 of them, from both ends, and was let out and
-walked on every time.
+street. Both readings were asked of every street in the running game on ten cities, days 1 to 14 (34720 streets, a
+street counted once a day), and compared with where her body gets through on the sidewalks between what stands there.
 
-What the player meets, a city and day on average, of 261 things that raise the thought when she is pressed against them:
-
-- **about 12 car accidents no longer raise it** (none on day 1, 21 on day 2, 6 to 19 a day after). She is stopped by
-  a car on the road and can walk past on either sidewalk, at the crash's price in noise. It said "The way is blocked."
-- **2 or 3 more seals raise it** (7 or 8 on day 1), those whose two bodies stand on different rows.
-- The arrow no longer leads back into the streets of the second kind, and may lead back along those of the first.
+- **At a car accident nothing changes**: the thought goes up at all 1649 of them, as before. 1625 of their streets have
+  both sidewalks free and are shut by the noise alone.
+- **At a seal whose two bodies stand on different rows the thought is new.** Both sidewalks are blocked there and the old
+  reading said open, on 333 streets. 345 more things raise the thought, 2 or 3 in a city on a day (7 or 8 on day 1),
+  beside the 261 that did, and its arrow no longer leads back into such a street. No other place gains it, and none
+  loses it.
+- On every street without a district door and without an accident's noise the new reading agrees with her body. The 786
+  streets with a district door are open in both. On one day in each of the ten cities she was sent into the hut on each
+  sidewalk of all 133 of them, from both ends, and was let out and walked on every time.
 
 Where two ordinary things of a day, a café and a van say, happen to block both sidewalks (97 streets in all, less than
 one a city and day), the street is shut for her words and for the arrow, and pressing against them still raises no
@@ -68,10 +71,6 @@ turn-back thought, as before: the thought belongs to closures, walls and seals.
 
 ## Picks, open to the player's overturn
 
-- **The turn-back thought stays away at a car accident.** The player's words for the crash are that its cars alone are
-  solid and its noise "prevents the player from walking past it" (PLAYTEST-63), and that "the car crash single
-  pedestrian lane on each side is fine" (amber-lemur); by their words for a dead end its street is open. The
-  alternative is the crash kept as a barrier of its own.
 - The words are the orchestrator's example, kept as they were; the builder found no reason to change them. They name
   no place and no direction, as cozy-swan's reasons ask. Walking the shown street backwards says them too.
 - "A way that goes on" is read as a street with a sidewalk that can be walked through, not as a route to the walk's own
@@ -81,16 +80,19 @@ Rejected: a second sweep of the whole city from its parks with the shown way lef
 shut. It agrees with the street test on every open street, calls a sealed street she can leave by another arm open,
 and costs a second sweep at dawn. Also rejected: the road counted as a way through. More than half of the streets with
 both sidewalks blocked (10124 of 16956) would count as open, against the player's words, and the turn-back thought
-would go from most soft seals.
+would go from most soft seals. Also rejected: the car accident's street counted as open because its sidewalks can be
+walked, which took the turn-back thought off about 12 places in a city on a day and is against the player's two
+sentences on it.
 
 ## What the player asked of it
 
 - "the "this doesn't look right" message comes up on valid paths. on valid paths (during the tutorial) the message should be a bit different. doesn't look right implies that it's wrong to go that way but really in this case it's just not going the way that was shown at the beginning" (mossy-lark). Met: A way that goes on says the new line. `test_hint_words`, `test_hint_watchers`, `test_shut_streets`.
 - "every time she tries to leave the tutorial route there is a thought bubble that guides her back to the tutorial route. she can choose to ignore it" (gentle-owl). Met: The cloud goes up as before, its arrow points back and her words say she goes back; nothing holds her, and "This isn't the way I planned" leaves the way she took a way she may take. `test_hint_watchers`.
 - "whenever the player has a thought about going a certain (defined) way we should use the arrow." (jolly-otter). Met: Unchanged: the U-turn arrow stands beside the park tree under both lines, and with no true arrow the thought names no way ("I should find a park."). `test_hint_watchers`, `test_hint_words`.
-- "they should turn around when there is a deadend / both sidewalks are blocked" (curly-moose #819). Met: That is what shut means, for the words and for the turn-back thought. `test_shut_streets`.
+- "they should turn around when there is a deadend / both sidewalks are blocked" (curly-moose #819). Met: That is what shut means, for the words and for the turn-back thought, the car accident's noise beside it. `test_shut_streets`.
 - "doesn't have to be a full hard seal -- street can be open -- just both sidewalks need to be blocked -- no valid route goes off of the tutorial route past the first block" (gentle-owl). Met: The road is not counted; a side street with both sidewalks sealed says the old line. `test_shut_streets`.
-- "a car crash right now has a full bounding box even though there are gaps in the sprite. the bounding box should only be the crashed cars but it should emanate an excitement field that prevents the player from walking past it" (PLAYTEST-63). Met: The crash's field is unchanged; her thoughts no longer call its open sidewalks blocked. `test_shut_streets`.
+- "block off all other roads with events that cause excitement overload — should still be possible to avoid them but it should be clear that that road cannot be taken — example of such events: road construction, fallen tree, car accident, etc." (PLAYTEST-01 12). Met: A car accident's street is shut to her thoughts by its noise: she is told to turn back there, and off the shown way she says it does not look right. `test_shut_streets`, `test_seals`, `test_held_streets`.
+- "a car crash right now has a full bounding box even though there are gaps in the sprite. the bounding box should only be the crashed cars but it should emanate an excitement field that prevents the player from walking past it" (PLAYTEST-63). Met: The crash's bodies and field are unchanged, and the field is what shuts the street, though its sidewalks are free. `test_shut_streets`, `test_seals`.
 - "not so sure about "...the park must be on the left/right" how would she know this? wouldn't "this is blocked, let me try a different way"" (speckled-pelican). Met: Neither line names a direction or a place; the shut street's line keeps "a different way".
 - "the thought bubbles during the tutorial are confusing. if I go the wrong way it shows me the zebra crossing instead of the turn around." (mossy-hare). Met: Unchanged: the turn-around arrow, as in the evidence picture.
 - "the barrier / wrong way bubble should have a reversing arrow *in the direction* the player should return to." (jolly-llama). Met: Unchanged: in the evidence picture it points back toward the shown way.

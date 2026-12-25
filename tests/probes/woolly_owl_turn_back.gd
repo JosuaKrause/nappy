@@ -448,7 +448,8 @@ class _Day:
 	var map: CityMap
 	var events: _PlannedBodies
 	var ground: WalkGround
-	## Segment key -> true: a closure's, and every street with a row of each of its sidewalks covered by the day's bodies.
+	## Segment key -> true: a closure's, a car accident's, and every street with a row of each of its sidewalks covered by
+	## the day's bodies.
 	var shut := {}
 	var seals: Array[EventPlan] = []
 	var walls: Array[EventPlan] = []
@@ -496,6 +497,9 @@ func _dawn(seed_value: int, day: int) -> _Day:
 	rng.seed = hash("seals:%d:%d" % [map.city_seed(), day])
 	dawn.seals = SealPlanner.plan_day(Shipped.rows(), map, spec, tree, rng, boundary, map.held_streets(),
 			tutorial)
+	for plan in dawn.seals:
+		if plan.row_id() == "car_accident":
+			dawn.shut[map.street_network().segment_containing(map.world_to_tile(plan.placed_at())).key()] = true
 	dawn.walls = region.wall_plans()
 	var all: Array[EventPlan] = []
 	all.append_array(dawn.seals)
