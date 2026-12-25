@@ -78,8 +78,8 @@ street filled up to tile 164 the two days are equal, and with every street fille
 
 **What her own walk lays comes as on main.** Ten cities, days 1 to 14, she walks the day's longest route out and home for four minutes
 (`tests/probes/sunny_trout_what_her_walk_lays.gd`): day 3's fire in all ten and 358 poster crews, each at the same second and in the same place as
-on main. Of what is sent toward her, 1165 on both, a few stand elsewhere: a chase, a cat or a patrol in five of the 140 days, one day with one dog walker more and one
-patrol less.
+on main. Of what is sent toward her, 1165 on both, a few differ in place, time or order, on 7 of the 140 days: mostly a cat a few tiles further
+along, and in all one dog walker more and one patrol less.
 
 **The neighbor who leaves for work goes round whoever looks on.** His way is laid over the ground as it stands at dawn, the four people's tiles included. Thirty
 cities, two mornings each (`tests/probes/sunny_trout_the_neighbor_at_a_crash.gd`): 12 of the 60 walks come past a crash, 13 on main. He passes each with 21 px or more
