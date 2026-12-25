@@ -2158,7 +2158,8 @@ no tree's pit under it and both crossing streets' sidewalks free, before no hous
 across no mouth of an alley or an archway (`SealPlanner._leaves_the_ways_in_open()`). A street with no such place takes
 another of the day's hard pictures that leaves them open: a quiet one first (burnt-out cars from the day they may stand, a
 fallen tree where one fits), then the one the day would draw next, so that a crash, which is loud, comes no more often than the
-day draws one. Only where none does the main stands before one. **A thing whose
+day draws one. Only where none does the main stands before one, and where its ground would reach a tree's pit another hard picture does,
+the quiet ones first. **A thing whose
 job is to stand in the way costs route and nothing else** — `construction`, `delivery_van` and
 `barricade` carry no field at all, so they cost only the detour; `cafe_tables` and `market_stall`
 are genuine sources as well as bodies and still charge the meter, tightly, to whoever actually

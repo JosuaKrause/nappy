@@ -418,9 +418,14 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 			var offered := _others_offered(rows, map, segment, candidate, day, lined.has(key), on_a_precinct)
 			var instead_of_it := _quiet_ones(rows, offered)
 			instead_of_it.append(_what_the_next_number_draws(rows, pictures, day, rng, lined.has(key), on_a_precinct))
-			if sited.bodies().any(func(body: EventPlan) -> bool:
-					return map.fixtures().has_a_pit_under(body.body_ground().box())):
+			var in_a_tree := sited.bodies().any(func(body: EventPlan) -> bool:
+				return map.fixtures().has_a_pit_under(body.body_ground().box()))
+			if in_a_tree:
 				instead_of_it.append_array(offered)
+			# What would shut a way in too, but stands in no tree: taken where nothing leaves them all open.
+			var before_a_door: SitedSeal = null
+			var emptied_before_a_door: Array[Vector2i] = []
+			var is_open := false
 			for other in instead_of_it:
 				var emptied_by_it: Array[Vector2i] = []
 				if other.id == candidate.id or other.strength != Strength.HARD or not _has_a_site_clear_of_the_walk(rows, map, segment, other,
@@ -432,7 +437,14 @@ static func plan_day(rows: EventCatalogue, map: CityMap, spec: DaySpec, route: R
 						return _shuts_a_way_in(map, segment, body, house_doors, _mouths_onto(map, segment))):
 					sited = instead
 					emptied.append_array(emptied_by_it)
+					is_open = true
 					break
+				if in_a_tree and before_a_door == null:
+					before_a_door = instead
+					emptied_before_a_door = emptied_by_it
+			if not is_open and before_a_door != null:
+				sited = before_a_door
+				emptied.append_array(emptied_before_a_door)
 		if candidate.strength == Strength.SOFT:
 			if windows != null:
 				_hang_the_chutes(map, sited, windows, trees, route, region, [])
@@ -1353,7 +1365,7 @@ static func _hang_the_chutes(map: CityMap, sited: SitedSeal, windows: FrontPlace
 ## others (`_quiet_ones()`), then the one the day would draw next (`_what_the_next_number_draws()`), so that a crash, the one
 ## loud picture that shuts a street, stands in its place no more often than the day draws one. Where none of those does it
 ## stands before the door or the mouth, but never in a tree: where its street has no room for it at all, any other hard picture
-## that leaves them open takes its place, the loud one too. No other seal is asked: those that shut a street in one row are as short along it as
+## takes its place, the loud one too, one that leaves them open before one that does not. No other seal is asked: those that shut a street in one row are as short along it as
 ## a door is wide, and a soft seal's bodies leave the road open.
 static func _leaves_the_ways_in_open(map: CityMap, sited: SitedSeal, house_doors: FrontPlaces, trees: Dictionary,
 		route: RouteSource, standing: Array[EventPlan]) -> bool:

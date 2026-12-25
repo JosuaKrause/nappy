@@ -1114,8 +1114,8 @@ FAMILIES: tuple[Family, ...] = (
     # pixels by a step or two.
     Family(
         "burst-water-main",
-        "the burst water main: its water, 48 pictures in 255 colors for each of the four kinds of street, the holes and "
-        "the rows of barricades; about an hour",
+        "the burst water main: its water, 48 pictures in 255 colors for each of the four kinds of street, the holes "
+        "and the rows of barricades; about an hour",
         (
             Blender(_record(WATER_MAIN, "render.py"), (*_out("water-main"), "--samples", "8"), card=True),
             Python(
