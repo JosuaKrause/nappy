@@ -428,6 +428,14 @@ func body_ground() -> ShutGround:
 				if stands_still() else ShutGround.nothing()
 	return _body_ground
 
+## **The ground it is seen to stand on while it stands still**: its body's (`body_ground()`), or for a row with no body the
+## ground its shadow falls from (`ground_shape()`), as wide as its flock spreads where it is one. Nothing for a plan with
+## no place, for one whose row walks or runs and for a row with no picture.
+func standing_ground() -> ShutGround:
+	if _def.has_a_body() or not is_placed() or _def.moves() or ground_shape() == null:
+		return body_ground()
+	return ShutGround.disc(body_at(), ground_shape().reach() + _def.flock().spread())
+
 ## **Whether this plan and `other` would stand in each other, one of them a parked vehicle**, which is longer than the
 ## spacing the day keeps between two middles (`EventScheduler.EVENT_SPACING_ANY`): the ground of the two bodies overlaps
 ## (`body_ground()`), or a vehicle keeps her off where the other's middle stands or its walk sets out, or that walk turns

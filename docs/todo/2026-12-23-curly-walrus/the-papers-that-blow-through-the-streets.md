@@ -4,7 +4,7 @@
 
 **What the player gets:** toward the end of the run single sheets of paper and torn pages lift off the ground, tumble a little way down the street and settle, so that the city looks given up. They are rendered from a model, in the pictures of a sheet that turns over as it flies.
 
-**Not modelled, and in no other entry.** What lies still, the newspapers, cups and cans and the drift at the curb, is the litter of [garbage-sacks-and-litter.md](garbage-sacks-and-litter.md) (pull request #2772). This item is only about paper that moves.
+**Not modelled, and in no other entry.** What lies still, the newspapers, cups and cans and the drift at the curb, is in the game (`Litter`, pull request #2772). This item is only about paper that moves.
 
 **Proposed, not asked for** (open to the player's overturn):
 - They begin on the day the litter gets thick and grow more by the city's one curve of decline (`Tuning.degradation_for(day)`), a few on the screen at a time.
