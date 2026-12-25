@@ -114,7 +114,7 @@ func _prepare(tag: String, parent: Node) -> void:
 	# The day's own closures, holds, region wall and seals, planned as the game plans them
 	# (`City.start_day()`, `DayPlanner._plan_a_day()`), so the seals and the wall's bodies
 	# stand as the day's standing and hold their locations.
-	var region_plan := RegionPlanner.plan_day(Shipped.rows(), map, _spec, _tree)
+	var region_plan := RegionPlanner.plan_day(Shipped.rows(), map, _spec, _tree, city.fronts().house_doors())
 	var closure_rng := RandomNumberGenerator.new()
 	closure_rng.seed = hash("%s closures:%d:%d" % [tag, _i, _day])
 	var closures := ClosurePlanner.plan_day(Shipped.rows(), map, _spec, closure_rng,

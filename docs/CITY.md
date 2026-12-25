@@ -2443,7 +2443,7 @@ giant region holding every calm area, since an alley touches all four corners of
 alley is a **crossing** instead when the ground at its two mouths (see below) belongs to two
 different regions; one whose two mouths agree is left untouched, exactly as it always was.
 
-**The wall stands at a crossing's mouth, one tile deep.** A boundary
+**The wall stands at a crossing's mouth, one tile deep**, or up to three tiles in from it (below). A boundary
 segment's wall stands at one of its two ends (`CityMap.wall_stands_at_a()`, decided at generation);
 a crossing alley's wall stands at both of its mouths. One tile deep is deliberate: the roadblock
 row's own width reaches roughly two tiles along a street each way, wide enough to cover a nearby
@@ -2453,20 +2453,25 @@ override again, to their own mouth rather than a neighbour's**: the row's shape 
 half the alley's own width (`RegionPlanner._alley_mouth_wall_body()`), so the barrier draws and
 collides at exactly the alley's own `ALLEY_WIDTH_TILES × Tuning.TILE_SIZE` (64px) instead of the
 row's own band (84px either way on a street of 240px, 104 on one of 288), which would lie over the roof edges of the lots either side of the mouth
-(`docs/playtests/PLAYTEST-57.md`, "Roofs"). The whole of a boundary segment's ground therefore belongs to the
-region at its **far** end, away from the wall — which end carries it is nudged at generation so that
-matching an alley's other, real bordering street's ground keeps as many alleys as possible from
-becoming crossings at all.
+(`docs/playtests/PLAYTEST-57.md`, "Roofs"). The ground behind a street's wall therefore belongs to the
+region at its **far** end, away from the wall, and the strip before a wall that stands in from its mouth
+to the region at its near one. No alley or archway opens onto that strip, so what an alley's mouths
+ask of a boundary segment is answered by its far end — and which end carries the wall is nudged at
+generation so that matching an alley's other, real bordering street's ground keeps as many alleys as
+possible from becoming crossings at all.
 
-**No body of a street's wall stands over a traffic light or in a tree's pit where it can help it**
-(`SealPlanner.place_hard_on()`). Where one would at the mouth, as over the main road's light on a side
-street's first tile, the whole wall stands the fewest tiles in from the junction at which none does,
-and the light stands before it. It goes at most to two tiles short of the other end, and short of the
-first alley or archway that opens onto the street, which a wall may not let her round. **A wall with
-no tile clear of both stands clear of the pits, and the light it stands over is taken down for the
-day** (`RegionPlan.lights_taken_down()`; `City` shows no head there). It is the light of the street
-the wall holds, which no car drives, so the signals keep their times. A wall with no tile clear of
-the pits stands at its mouth, the tree in it, and its light there is taken down as well.
+**A street's wall keeps off the ways in, the traffic lights and the trees** (`SealPlanner.place_hard_on()`).
+Where a body of it at the mouth would stand before a house's door, over a fixture's foot (the main road's
+light on a side street's first tile) or in a tree's pit, the whole wall stands the fewest tiles in from
+the junction at which none does, the light or the tree before it. It goes at most three tiles in
+(`SealPlanner.WALL_MOST_TILES_IN`): farther in she does not see it from the far side of the junction. It
+also stays two tiles short of the street's other end, and short of the first alley or archway that opens
+onto the street, which a wall may not let her round. **Where none of those tiles is clear of all three, a
+door is kept open before a tree's pit is kept clear of, and a pit before a light's foot; a light the wall
+then stands over is taken down for the day** (`RegionPlan.lights_taken_down()`; `City` shows no head and
+no post there). It is the light of the street the wall holds, which no car drives, so the signals keep
+their times. A tree whose pit the wall cannot keep off stays, in the wall. The power station's door, two
+tiles in the middle of a street at least ten tiles long, is beyond the reach of a wall.
 
 **A boundary segment's wall stands as three `roadblock` bodies across the street — sidewalk, road,
 sidewalk — and posts four guards between them, never six.** *(2026-09-25, PLAYTEST-135, statement

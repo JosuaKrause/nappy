@@ -120,6 +120,7 @@ func run(t: TestRunner) -> void:
 	_test_a_pedestrian_street_has_more_than_one_picture_on_every_day(t)
 	_test_a_closed_street_has_no_seal_and_every_other_keeps_its_own(t)
 	_test_a_region_wall_stands_over_no_light_and_in_no_pit(t)
+	_test_a_region_wall_keeps_to_its_reach_and_the_doors_open(t)
 
 # ------------------------------------------------------------------------ setup ---
 
@@ -2889,6 +2890,48 @@ func _test_a_region_wall_stands_over_no_light_and_in_no_pit(t: TestRunner) -> vo
 	var down := SealPlanner.lights_in_a_wall(map, segment, held)
 	t.check(down.size() == 1 and rect.has_point(map.world_to_tile(down[0])),
 			"and the one light it then stands over is taken down (%s)" % [down])
+
+## **A region wall moves at most `SealPlanner.WALL_MOST_TILES_IN` tiles in, and keeps a house's door open before it
+## keeps off a tree's pit** (`SealPlanner.place_hard_on()`), on a drawn city's street that runs across from the main road.
+## With a tree on every tile it may move to it stays on its mouth, though a clear tile lies farther in. A door at the
+## mouth moves it in; and with a tree on every tile past the mouth it goes into a pit rather than stand before the door.
+func _test_a_region_wall_keeps_to_its_reach_and_the_doors_open(t: TestRunner) -> void:
+	var bare := DrawnStreetMap.drawn(_CRASH_MAIN_ROAD)
+	var segment := bare.street_network().by_key(Vector3i(_CRASH_MAIN_ROAD, 2, 0))
+	var rect := segment.tile_rect()
+	var curb := rect.position.y + segment.section().curb_lanes()[0]
+	var rows := Shipped.rows()
+
+	var trees: Array[Vector2i] = []
+	for along in SealPlanner.WALL_MOST_TILES_IN + 1:
+		trees.append(Vector2i(rect.position.x + along, curb))
+	var lined := DrawnStreetMap.drawn(_CRASH_MAIN_ROAD, trees)
+	var rule := FixtureGroundRule.new(lined)
+	var held := SealPlanner.place_hard_on(rows, lined, segment, "roadblock", true)
+	t.check(held.all(func(body: EventPlan) -> bool: return lined.world_to_tile(body.placed_at()).x == rect.position.x),
+			"with a tree on every tile it may move to, the wall stays on its mouth")
+	var farther := Vector2(Lattices.game().sizes().tile().x * (SealPlanner.WALL_MOST_TILES_IN + 3), 0.0)
+	t.check(held.all(func(body: EventPlan) -> bool:
+			return not rule.stands_over_a_foot(body.row(), body.placed_at() + farther, body.faces())),
+			"though a clear tile lies farther in")
+
+	var front := bare.tile_rect_to_world(rect).position.y
+	var doors := FrontPlaces.new()
+	doors.add(Vector2(bare.tile_to_world(rect.position).x, front))
+	var past_the_door := SealPlanner.place_hard_on(rows, bare, segment, "roadblock", true, doors)
+	t.check(past_the_door.all(func(body: EventPlan) -> bool: return _doors_before(doors, bare.tile_rect_to_world(rect),
+			body.body_ground().box()).is_empty()), "a door at the mouth is left open")
+	t.check(bare.world_to_tile(past_the_door[StreetSpread.ROAD].placed_at()).x > rect.position.x,
+			"by a wall standing in from it")
+
+	var past_the_mouth: Array[Vector2i] = trees.slice(1)
+	var pitted := DrawnStreetMap.drawn(_CRASH_MAIN_ROAD, past_the_mouth)
+	var pits := FixtureGroundRule.new(pitted)
+	var in_a_pit := SealPlanner.place_hard_on(rows, pitted, segment, "roadblock", true, doors)
+	t.check(in_a_pit.all(func(body: EventPlan) -> bool: return _doors_before(doors, pitted.tile_rect_to_world(rect),
+			body.body_ground().box()).is_empty()), "with trees past the mouth the door is still left open")
+	t.check(in_a_pit.any(func(body: EventPlan) -> bool:
+			return pits.stands_in_a_pit(body.row(), body.placed_at(), body.faces())), "by a wall standing in a pit")
 
 ## How many tiles in from its street's `a` end the wall at `at_a` stands, checked to be one straight row over no
 ## fixture's foot and in no tree's pit.

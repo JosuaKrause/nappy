@@ -16,6 +16,12 @@ extends RefCounted
 ##
 ## Prints one `GG` line per row found in a fixture, and `GG_TOTAL` lines: rows, rows with each kind of fixture, by day
 ## and by what placed the row, with the closed streets counted beside them.
+##
+## **The walls across a street are also counted one by one** (`_count_the_walls()`): how many tiles in from the mouth each
+## stands (`walls_tiles_in`); the bodies before a way in (`SealPlanner._shuts_a_way_in()`) as planned, with the planner
+## handed no house's door (`asked_no_door`) and with every wall on its mouth (`on_the_mouth`); and the walls that take a
+## light down although a tile the wall may stand on would keep it, at the price of a tree's pit
+## (`light_down_for_a_pit`).
 
 ## The ground each piece covers round its ground point, in px on the screen: `force_piece_way -> Rect2`.
 const COVERS: Dictionary[String, Rect2] = {
@@ -69,8 +75,11 @@ func _one_day(t: TestRunner, i: int, day: int) -> void:
 	# The region wall's bodies stand before the dawn places anything.
 	plans.append_array(the_day.standing())
 	_count("closed_streets day %02d" % day, the_day.closures().size())
-	var down := RegionPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), the_day.tree()).lights_taken_down()
+	var region := RegionPlanner.plan_day(Shipped.rows(), map, DaySpec.for_day(day), the_day.tree(),
+			the_day.city.fronts().house_doors())
+	var down := region.lights_taken_down()
 	_count("lights_down day %02d" % day, down.size())
+	_count_the_walls(map, region, the_day.city.fronts().house_doors())
 	for plan in plans:
 		if not plan.is_placed() or not plan.row_id() in ["roadblock", "closing_roadblock"]:
 			continue
@@ -80,8 +89,6 @@ func _one_day(t: TestRunner, i: int, day: int) -> void:
 		var way := "across" if stance.lies_vertically() else "up"
 		for kind: String in _fixtures_in(map, _guard_posts(plan, stance)):
 			_count("guard_in %s day %02d" % [kind, day])
-		if plan.is_in_the_wall():
-			_count("wall_tiles_in %d" % _tiles_in(map, plan.placed_at()))
 		var found := _fixtures_in(map, _drawn(stance, day))
 		_without(found, "TRAFFIC_LIGHT", down)
 		if found.is_empty():
@@ -93,16 +100,59 @@ func _one_day(t: TestRunner, i: int, day: int) -> void:
 	the_day.city.free()
 	_count("msec day %02d" % day, Time.get_ticks_msec() - started)
 
-## How many tiles `at`, on a street, is in from the nearer end of its street; -1 off every street.
-static func _tiles_in(map: CityMap, at: Vector2) -> int:
-	var tile := map.world_to_tile(at)
-	var segment := map.street_network().segment_containing(tile)
-	if segment == null:
-		return -1
-	var rect := segment.tile_rect()
-	var along := tile.x - rect.position.x if segment.horizontal else tile.y - rect.position.y
-	var long := rect.size.x if segment.horizontal else rect.size.y
-	return mini(along, long - 1 - along)
+## The counts about the walls across streets the class doc names, over the day's `region`.
+func _count_the_walls(map: CityMap, region: RegionPlan, doors: FrontPlaces) -> void:
+	var rule := FixtureGroundRule.new(map)
+	for segment: StreetNetwork.Segment in region.wall_segments():
+		var default_at_a := map.region_of_node(StreetNetwork.node_of(segment.a)) \
+				< map.region_of_node(StreetNetwork.node_of(segment.b))
+		var at_a := map.wall_stands_at_a(segment.key(), default_at_a)
+		var mouth := segment.mouth_rect(at_a)
+		var inward := Vector2i.RIGHT if segment.horizontal else Vector2i.DOWN
+		if not at_a:
+			inward = -inward
+		var street := map.tile_rect_to_world(segment.tile_rect())
+		var wall: Array[EventPlan] = []
+		for body in region.wall_plans():
+			if street.has_point(body.placed_at()):
+				wall.append(body)
+		var off := map.world_to_tile(wall[StreetSpread.ROAD].placed_at()) - mouth.position
+		var tiles_in := absi(off.x if segment.horizontal else off.y)
+		_count("walls")
+		_count("walls_tiles_in %d" % tiles_in)
+		var mouths := SealPlanner._mouths_onto(map, segment)
+		var unasked := SealPlanner.place_hard_on(Shipped.rows(), map, segment, "roadblock", at_a)
+		_count("way_in_bodies planned", _before_a_way_in(map, segment, wall, doors, mouths))
+		_count("way_in_bodies asked_no_door", _before_a_way_in(map, segment, unasked, doors, mouths))
+		_count("way_in_bodies on_the_mouth", _before_a_way_in(map, segment, _moved(map, wall, inward, -tiles_in),
+				doors, mouths))
+		if SealPlanner.lights_in_a_wall(map, segment, wall).is_empty():
+			continue
+		for other in SealPlanner._farthest_in_of_a_wall(map, segment, at_a) + 1:
+			var there := _moved(map, wall, inward, other - tiles_in)
+			if SealPlanner.lights_in_a_wall(map, segment, there).is_empty() \
+					and _before_a_way_in(map, segment, there, doors, mouths) == 0 \
+					and there.any(func(body: EventPlan) -> bool:
+						return rule.stands_in_a_pit(body.row(), body.placed_at(), body.faces())):
+				_count("light_down_for_a_pit")
+				break
+
+## `wall`'s bodies moved `tiles` tiles further `inward`.
+static func _moved(map: CityMap, wall: Array[EventPlan], inward: Vector2i, tiles: int) -> Array[EventPlan]:
+	var found: Array[EventPlan] = []
+	for body in wall:
+		var tile := map.world_to_tile(body.placed_at())
+		found.append(EventPlan.new(body.row(), body.placed_at() + map.tile_to_world(tile + inward * tiles)
+				- map.tile_to_world(tile)))
+	return found
+
+## How many bodies of `wall` stand before a way in.
+static func _before_a_way_in(map: CityMap, segment: StreetNetwork.Segment, wall: Array[EventPlan], doors: FrontPlaces,
+		mouths: Array[Array]) -> int:
+	var count := 0
+	for body in wall:
+		count += int(SealPlanner._shuts_a_way_in(map, segment, body, doors, mouths))
+	return count
 
 ## Takes the places of `taken` out of `found`'s list of `kind`, and the list with it once it is empty.
 static func _without(found: Dictionary, kind: String, taken: Array[Vector2]) -> void:

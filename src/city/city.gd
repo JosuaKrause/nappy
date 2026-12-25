@@ -1429,7 +1429,7 @@ func start_recipe_day(state: CityState, day: int, _rng: RandomNumberGenerator,
 	var edges := _map.witness_only()
 	var walk := _tutorial_route_for(spec)
 	var tree := RouteTree.for_day(_map, day, walk)
-	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree)
+	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree, _fronts.house_doors())
 	_map.restore_edges(edges)
 	var closures: Array[RoadClosure] = _map.recipe_road_closures().duplicate()
 	_streets.begin_day(tree, plan, closures, walk)
@@ -1483,7 +1483,7 @@ func _close_streets(spec: DaySpec, rng: RandomNumberGenerator) -> void:
 	tint_the_route(tree)
 	# Before the closures too: a closure may not land on a region boundary (wall or door), which
 	# `ClosurePlanner.plan_day` needs handed to it rather than recomputing — see its own doc.
-	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree)
+	var plan := RegionPlanner.plan_day(_rows, _map, spec, tree, _fronts.house_doors())
 	_trace.note("plan", "regions: %d boundary, %d wall, %d door, calm by region: %s"
 			% [plan.wall_segments().size() + plan.door_segments().size(), plan.wall_segments().size(),
 			plan.door_segments().size(), RegionPlanner.regions_with_calm(_map)])
