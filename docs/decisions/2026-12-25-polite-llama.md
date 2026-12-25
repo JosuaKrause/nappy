@@ -38,7 +38,7 @@ Open to the player's overturn.
 
 ## The measurement
 
-`tests/probes/polite_llama_fillings_at_corners.gd`, 20 cities by days 1 to 14 (280 city-days), main beside the branch, each day planned as the game plans it (`PlacementProbeDay`, the tutorial's route included).
+`tests/probes/polite_llama_fillings_at_corners.gd`, 20 cities by days 1 to 14 (280 city-days), main at `34021799b` beside the branch from it, each day planned as the game plans it (`PlacementProbeDay`, the tutorial's route included).
 
 **Past a corner.** None of the restaurant, dumpster, dug-up sidewalk or scaffolding on the branch. On main, of the bodies the days hold (single ones and seals):
 
