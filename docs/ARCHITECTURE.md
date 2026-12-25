@@ -104,6 +104,7 @@ src/
 	  back_to_route_watcher.gd, use_zebra_watcher.gd, turn_back_watcher.gd, cross_street_watcher.gd,
 	  turn_here_watcher.gd (day 1's bend),
 	  seen_thing_watcher.gd (a thing to avoid on her sidewalk),
+	  head_home_watcher.gd (the walk home, the first time the baby sleeps),
 	  way_to_park_watcher.gd, chalk_mark_watcher.gd,
 	  walk_through_hut_watcher.gd   the watchers, in the order they win in
 	  seen_things.gd        what she has seen ahead and the case each thing is to her way (the one place a

@@ -271,7 +271,7 @@ first just said. `stand_down(source)` is the smallest thing that is not a setter
 (inbox #2578 in plush-magpie): the thing itself is in the picture on the tick the thought goes up, never one across the street, round a
 corner she has not turned, at the picture's edge in part or seen before and gone, nor one she is already walking away from
 (crossing the street at a slant, she has it ahead of her still). The thoughts about where she is or goes
-(turn back, wrong way, the crosswalk, the turn where the tutorial's route leaves a blocked street, the park, the chalk mark) have triggers of their own. **No thought says that a thing is
+(turn back, wrong way, the crosswalk, the turn where the tutorial's route leaves a blocked street, the park, the chalk mark, the walk home once the baby sleeps) have triggers of their own. **No thought says that a thing is
 harmless** (inbox #2587 in tiny-pelican), and a thought that comes late is better than one that confuses or is
 wrong (inbox #2593 in tiny-pelican).
 `tests/probes/grassy_kestrel_thoughts_on_every_day.gd` measures it over every day after a change to when a thought is asked.

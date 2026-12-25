@@ -8,7 +8,8 @@ extends RefCounted
 ## the `ui` page in the crosswalk tile's colours, since the street's own tiles did not read at the
 ## bubble's size (inbox #1952 in woolly-plover: "the zebra crossing does not make a good glyph. is
 ## there a better way?"), and the pram standing on them is the pram's own region, as the bake draws
-## it, so nothing in the picture is a copy of a thing in the street.
+## it, so nothing in the picture is a copy of a thing in the street. The walk home's picture is that pram
+## with the sleeping mark beside it, both the regions the street draws while the baby sleeps.
 ##
 ## **A subject wins**: the very thing a hint is about, handed as a `ThoughtPicture` (regions, back to
 ## front, each laid where it says), when the watcher has one: the barrier she is against and the door in
