@@ -1421,6 +1421,27 @@ func windows_to_hang_from() -> Array[float]:
 			found.append(bay_centre_x(bay))
 	return found
 
+## The world x of the middle of every way into this house: its door, a public building's entrance, each of its shops, her
+## street door and the power station's.
+func ways_in() -> Array[float]:
+	var found: Array[float] = []
+	if _is_a_yard:
+		return found
+	if _power_station:
+		found.append(position.x + _cell(_station_door_col, 0).x + TILE * CityMap.POWER_STATION_DOOR_TILES * 0.5)
+		return found
+	if _is_her_building:
+		found.append((_door_span.x + _door_span.y) * 0.5)
+	if _drawn_door_bay() >= 0:
+		found.append(bay_centre_x(_drawn_door_bay()))
+	for bay in _civic_entrance_bays():
+		found.append(bay_centre_x(bay))
+	var shop := _grid.shop_bays()
+	for store in _storefront_variant.size():
+		if _shop_is_drawn(store * shop):
+			found.append(position.x + _way_in_local_x(_bay_west_x(store * shop) + _grid.width_of(shop) * 0.5))
+	return found
+
 ## Whether ground-floor bay `bay`'s world-space footprint overlaps her street door
 ## (`_door_span`): the door may straddle two bays, and both draw plain wall. False without a span.
 func _bay_under_door(bay: int) -> bool:

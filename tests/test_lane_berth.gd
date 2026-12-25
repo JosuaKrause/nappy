@@ -6,6 +6,7 @@ func run(t: TestRunner) -> void:
 	_test_it_goes_over_and_back(t)
 	_test_what_it_says_of_further_on(t)
 	_test_it_lays_its_way(t)
+	_test_who_runs_up_on_it(t)
 
 func _test_it_stands_where_it_is(t: TestRunner) -> void:
 	var berth := LaneBerth.new()
@@ -66,3 +67,28 @@ func _test_it_lays_its_way(t: TestRunner) -> void:
 				on += 1.0
 			t.check(piece.place(0.0).dot(to_the_middle) <= berth.over() + 0.5,
 					"a piece is no further over than the car is by its end (%.2f, %.2f)" % [piece.place(0.0).dot(to_the_middle), berth.over()])
+
+## Somebody at the curb behind its tail is nobody to it, but while she will be beside it within the seconds a vehicle looks
+## ahead for her: it steers only while it drives, and slows for her before she is level with it.
+func _test_who_runs_up_on_it(t: TestRunner) -> void:
+	var street := Lattices.game().streets(false)
+	var lane := street.lane(CrowdLanes.road_lane(street, 1.0))
+	var line := 0.0
+	var car := TheCar.footprint()
+	var at_the_curb := line + lane.curb_side() * (car.half_width(false) + 10.0)
+	var beside_it := LaneBerth.beside(HerGround.new(Vector2(0.0, at_the_curb)), car, lane, false, line, Vector2.ZERO, Vector2.RIGHT, 200.0)
+	t.check(beside_it > 0.0, "it keeps over for her beside it (%.1f px)" % beside_it)
+	var tail := car.half_length(false) + HerGround.new(Vector2.ZERO).reach()
+	var runs := Vector2.RIGHT * Tuning.RUN_SPEED
+	for asked: Array in [[tail + 5.0, Vector2.ZERO, 0.0], [tail + 5.0, -runs, 0.0], [tail + 5.0, runs, beside_it], [150.0, runs, beside_it],
+			[tail + Tuning.RUN_SPEED * VehicleTouch.SEES_HER_COME + 5.0, runs, 0.0]]:
+		var behind: float = asked[0]
+		var going: Vector2 = asked[1]
+		var over := LaneBerth.beside(HerGround.new(Vector2(-behind, at_the_curb)), car, lane, false, line, Vector2.ZERO, Vector2.RIGHT, 200.0, going)
+		t.check(is_equal_approx(over, asked[2]), "%.0f px behind it going %.0f px/s along its way, it keeps %.1f px over (%.1f)" % [behind, going.x,
+				asked[2], over])
+	var from_the_wall := HerGround.new(Vector2(0.0, at_the_curb + lane.curb_side() * 40.0))
+	for toward: float in [-1.0, 1.0]:
+		var over := LaneBerth.beside(from_the_wall, car, lane, false, line, Vector2.ZERO, Vector2.RIGHT, 200.0,
+				Vector2(0.0, toward * lane.curb_side() * Tuning.WALK_SPEED))
+		t.check((over > 0.0) == (toward < 0.0), "and for her who comes to the curb, not for her who walks from it (%.1f px)" % over)

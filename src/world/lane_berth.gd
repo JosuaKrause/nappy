@@ -29,16 +29,20 @@ const LAID_EVERY := 8.0
 ## much as leaves `KEEPS_CLEAR` between its side and her ground however she turns her stroller, and no more than the lane
 ## has. A lane is half its road and wider than a car, so a car goes by somebody at the curb's very edge whom it would touch
 ## on its lane's line; only for somebody it would touch even there does it wait (`WayPastHer`). Nothing for her on the road
-## past its line or behind its tail.
+## past its line or behind its tail. **She counts from where she is and from where she comes to** within
+## `VehicleTouch.SEES_HER_COME`, `going` as she does, along the street and across it: it slows for somebody who runs up on it
+## before she is level with it, and once it stands it cannot steer, so it goes over before that.
 static func beside(her: HerGround, vehicle: VehicleFootprint, of_a_lane: StreetLane, up: bool, line: float, at: Vector2,
-		heading: Vector2, runs: float) -> float:
+		heading: Vector2, runs: float, going := Vector2.ZERO) -> float:
 	var ahead := (her.middle() - at).dot(heading)
 	var long := vehicle.half_length(up) + her.reach()
-	if runs <= 0.0 or ahead > runs + long or ahead < -long:
+	var comes := going * VehicleTouch.SEES_HER_COME
+	if runs <= 0.0 or ahead > runs + long or ahead + maxf(0.0, comes.dot(heading)) < -long:
 		return 0.0
 	var off_the_line := ((her.middle().x if up else her.middle().y) - line) * of_a_lane.curb_side()
 	if off_the_line <= 0.0:
 		return 0.0
+	off_the_line = maxf(0.0, off_the_line + minf(0.0, (comes.x if up else comes.y) * of_a_lane.curb_side()))
 	var wide := vehicle.half_width(up)
 	return clampf(KEEPS_CLEAR + VehicleTouch.TOUCHES_WITHIN + her.reach() + wide - off_the_line, 0.0, spare_in(of_a_lane, wide))
 

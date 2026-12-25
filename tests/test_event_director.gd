@@ -970,7 +970,7 @@ func _test_a_sent_row_starts_clear_of_a_placed_plan(t: TestRunner) -> void:
 			"and one beyond both their fields does not")
 
 ## **A van, like any row sent ahead, waits for room**: a café right by the place it would be sited
-## refuses it, and one beyond the two rows' fields does not.
+## refuses it, and one further up the lane than the van could be created, wherever she walks while its badge is up, does not.
 func _test_a_van_starts_clear_of_a_placed_plan(t: TestRunner) -> void:
 	var map := _street()
 	var open := _due(_director(map, "abduction", _no_plans()))
@@ -982,10 +982,11 @@ func _test_a_van_starts_clear_of_a_placed_plan(t: TestRunner) -> void:
 	var near: Array[EventPlan] = [EventPlan.new(cafe, start + Vector2(0.0, -TILE))]
 	t.check(_due(_director(map, "abduction", near)).is_empty(),
 			"a café a tile from where it would be sited refuses the van")
-	var apart := Shipped.square_tile_rows().by_id("abduction").heard_within() + cafe.heard_within() + 2.0 * TILE
+	var apart := PendingWarning.reach_during_the_badge(Shipped.square_tile_rows().by_id("abduction").as_sent_ahead()) \
+			+ EventScheduler.EVENT_SPACING_ANY + 2.0 * TILE
 	var far: Array[EventPlan] = [EventPlan.new(cafe, start + Vector2(0.0, -apart))]
 	t.check(not _due(_director(map, "abduction", far)).is_empty(),
-			"and one further off than the spacing does not")
+			"and one further up the lane than it is ever created does not")
 
 ## **The escape's van comes for her at every heat of the run**: the plan's unplaced van is the row as it
 ## comes for her whatever the heat the director is started at, after the heat cache has been filled

@@ -109,8 +109,10 @@ func _test_walking_toward_a_stationary_thing_earns_a_caret(t: TestRunner) -> voi
 func _test_the_caret_matches_the_halo_after_the_horizon(t: TestRunner) -> void:
 	var horizon := Tuning.EXPECTED_IMPACT_HORIZON
 	var nominal := Tuning.EXCITEMENT_DECAY_WALKING * horizon
-	var late := -535.0
-	var loaded_start := -230.0
+	# The late pass ends 75px short of the field's middle, the loaded one half the horizon's walk past it.
+	var ground := Tuning.WALK_SPEED * horizon
+	var late := -ground - 75.0
+	var loaded_start := -ground * 0.5
 
 	var calm := _the_pass(late, 0.0, false)
 	var calm_gross: float = calm["gross"]
@@ -165,7 +167,7 @@ func _the_pass(start_x: float, bar: float, with_a_steady_thing: bool) -> Diction
 	var instances: Array[EventInstance] = [newcomer]
 	if with_a_steady_thing:
 		var steady_draft := EventDraft.new("caret_steady_beside", Lattices.game())
-		steady_draft.field(FieldSpec.of(3.0, 600.0, 800.0))
+		steady_draft.field(FieldSpec.of(3.0, 800.0, 1000.0))
 		steady_draft.warning(WarningSpec.lasting(0.0))
 		steady = _instance(steady_draft.build())
 		steady.global_position = Vector2(0.0, -20.0)
@@ -264,11 +266,14 @@ func _decay_given_back(bar: float, series: PackedFloat64Array, decay_rate: float
 ## projects the identical flat mean (`0.625` of the field's peak, `def.peak()`), checked directly rather than only
 ## through its own later average. `busker`'s 7s pulse against the same 5s horizon does not share
 ## that coincidence, so its four phases are expected to differ from each other.
+##
+## Both are asked half again as loud as their rows (`_louder()`): a pass at her walk has to land more than the
+## whole decay of the horizon at every phase, or there is no gain left whose mean could be compared.
 func _test_the_caret_follows_a_pulse_across_its_horizon(t: TestRunner) -> void:
 	var horizon := Tuning.EXPECTED_IMPACT_HORIZON
 	var phases := 4
 	for id: String in ["homeless_yeller", "busker"]:
-		var def: EventDef = Shipped.rows().by_id(id)
+		var def := _louder(id)
 		t.check(def != null and def.pulses_every() > 0.0, "%s pulses" % id)
 		if not def:
 			continue
@@ -797,9 +802,10 @@ func _is_hollow(entry: Dictionary) -> bool:
 	return entry["hollow"] == true
 
 ## The one property the ring had that a symbol does not get for free. Without it a pulsing event
-## stops being something to time a pass through and becomes something that hurts at random.
+## stops being something to time a pass through and becomes something that hurts at random. Asked of the
+## yeller half again as loud (`_louder()`), who is above the caret's line for his whole beat.
 func _test_the_mark_still_breathes(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("homeless_yeller")
+	var def := _louder("homeless_yeller")
 	t.check(def != null and def.pulses_every() > 0.0, "the yeller pulses")
 	if not def:
 		return
@@ -830,9 +836,10 @@ func _test_the_mark_still_breathes(t: TestRunner) -> void:
 ## drawn there would be under his head as the chevron shrinks between beats. Walked toward until
 ## he earns a caret, sited facing east and facing west (the mirrored view): every chevron is drawn
 ## on a child of the event that comes after his layers in the tree, the order the engine paints
-## siblings in, and none on the event's own canvas.
+## siblings in, and none on the event's own canvas. The busker is half again as loud as his row (`_louder()`),
+## since where the caret goes is the question and not whether his noise earns one.
 func _test_a_figure_in_parts_carries_its_caret_over_them(t: TestRunner) -> void:
-	var def := Shipped.rows().by_id("busker")
+	var def := _louder("busker")
 	for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
 		var where := WhereSheIs.nowhere()
 		var instance := _instance(def, PackedVector2Array(), where, heading)
@@ -891,6 +898,14 @@ func _carets(t: TestRunner, instance: EventInstance) -> Array[Dictionary]:
 func _is_the_doubled_red(carets: Array[Dictionary]) -> bool:
 	return carets.size() == 2 and carets.all(func(each: Dictionary) -> bool:
 			return each["colour"] == Palette.MARK_LETHAL)
+
+## The row `id` half again as loud, everything else its own: for a case about the caret of something loud
+## enough to earn one, which no row's loudness may decide.
+func _louder(id: String) -> EventDef:
+	var row := Shipped.rows().by_id(id)
+	var draft := row.redraft()
+	draft.field(row.field().at_peak(row.peak() * 1.5))
+	return draft.build()
 
 ## `def` live at the origin along `route`, handed a recording drawer before `setup()`, as its
 ## manager's spawner hands the real one, so `_carets()` reads what its look draws. `where` is the
