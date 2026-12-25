@@ -259,7 +259,7 @@ func _test_main_hands_the_baby_the_world_it_puts_her_in(t: TestRunner) -> void:
 	await _boot_hands_the_baby_the_city(t, DaySpec.Section.NONE, "an ordinary day's boot")
 
 ## **`main` puts her down when the building says she came through a door**
-## (`InteriorScene.arrived_through_a_door` to `Stroller.reset_at()`): the building only announces the
+## (`InteriorScene.arrived_through_a_door` to `Stroller.come_out_of_a_door()`): the building only announces the
 ## arrival, so a boot whose connection was missing would fade and leave her where she stood. Booted
 ## for real in the escape's building, her brief pressed, she is stood on a door's tile and real
 ## frames let the building's own ground fire the door and its fade run; she is then on the
@@ -274,7 +274,7 @@ func _test_main_puts_her_down_when_the_building_says_she_came_through_a_door(t: 
 	t.check(interior != null and player != null, "the boot stands her in the building")
 	if interior != null and player != null:
 		await Boot.press_continue(t, booted.main)
-		var door := interior.map().door("hallway_third:left")
+		var door := interior.map().door("hallway_second:left")
 		var from := interior.map().tile_to_world(door.tile)
 		var to := interior.map().tile_to_world(interior.map().door(door.target_door).tile)
 		player.reset_at(from)

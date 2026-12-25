@@ -13,6 +13,16 @@ extends Node
 ##   alike: it sets a static `variant` on `CrowdTiming`, which nothing checked in has. Give the code under
 ##   test one for the run of a comparison, read it where the builds differ, and take it out again.
 ##   `STEPS_BUILDS` (2 unless set) says how many builds there are; 0 is the build as it was.
+## - `plans` lets the crowd that lays plans (`Crowd.use_plans()`, build 1) and the one that lays none (build 0) take
+##   turns the same way, with nothing set anywhere.
+## - `each` times every step of a walker nobody sees by itself, and says how many there are a tick of each kind and what one
+##   costs: on a plan with nobody asked, on a plan and asked, whole with a plan laid after it, and whole with none laid, by the
+##   reason.
+##
+## `STEPS_PLANS=0` has nobody lay a plan, in every mode but `plans`: the digests are the same with it and without.
+##
+## `STEPS_TRUCK` is the tick from which on a fire truck is called to where she stands, as a fire she sees calls it in, and with
+## each digest the place it has come to is said.
 ##
 ## The times of a tick are written to `<STEPS_OUT>-whole.csv`, the last column the build.
 
@@ -34,6 +44,8 @@ var _until := 1000000
 var _mode := "whole"
 var _out := ""
 var _wholes: Array[String] = []
+var _is_called := false
+var _bumps := 0
 
 ## `picture`'s looks told of every tick, by walker, whether each was off the screen the tick before, and
 ## what was counted: walker ticks seen, those with another sector, those walking in one and standing in
@@ -41,6 +53,11 @@ var _wholes: Array[String] = []
 var _shadows: Dictionary[int, WalkerLook] = {}
 var _was_unseen: Dictionary[int, bool] = {}
 var _pictures := PackedInt64Array([0, 0, 0, 0, 0, 0])
+var _lays_plans := true
+## `each`'s sums: its ticks, and by what kind of step a walker nobody sees took, how many there were and their us.
+var _each_ticks := 0
+var _each_count: Dictionary[String, int] = {}
+var _each_us: Dictionary[String, int] = {}
 
 
 func _ready() -> void:
@@ -48,6 +65,7 @@ func _ready() -> void:
 	process_physics_priority = -1000000
 	_mode = OS.get_environment("STEPS_MODE")
 	_out = OS.get_environment("STEPS_OUT")
+	_lays_plans = OS.get_environment("STEPS_PLANS") != "0"
 	if OS.has_environment("STEPS_UNTIL"):
 		_until = int(OS.get_environment("STEPS_UNTIL"))
 	_way = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("STEPS_WAY")))
@@ -81,6 +99,7 @@ func _play() -> void:
 		await get_tree().physics_frame
 	print("[steps] plays at ", _player.global_position)
 	_tick = 0
+	EventBus.crowd_bumped.connect(func(_at: Vector2) -> void: _bumps += 1)
 
 
 func _physics_process(delta: float) -> void:
@@ -100,17 +119,28 @@ func _physics_process(delta: float) -> void:
 	if _player.velocity.length() > 400.0:
 		_player.velocity = Vector2.ZERO
 	_player.global_position = to
+	if not _is_called and OS.has_environment("STEPS_TRUCK") and _tick >= int(OS.get_environment("STEPS_TRUCK")):
+		_is_called = _events()._spawner._summon_the_sighted_row(Shipped.rows().by_id("burning_building"), to)
 	if (_at == _way.size() - 1 and _tick > (one[0] as float)) or _tick > _until:
 		_write()
 
 
+func _events() -> EventManager:
+	return _main.find_children("*", "EventManager", true, false)[0] as EventManager
+
+
 func _write() -> void:
 	set_physics_process(false)
+	print("[steps] she bumped into somebody %d times" % _bumps)
 	if _mode == "picture":
 		print("[steps] pictures: %d walker ticks on the screen, %d with another sector, %d walking against standing; "
 				% [_pictures[0], _pictures[1], _pictures[2]]
 				+ "%d came back onto it (%d of them standing), %d of those with another sector"
 				% [_pictures[3], _pictures[5], _pictures[4]])
+	if _mode == "each":
+		for what: String in _each_count:
+			print("[steps] each: %s, %.2f a tick at %.2f us"
+					% [what, float(_each_count[what]) / _each_ticks, float(_each_us[what]) / _each_count[what]])
 	var file := FileAccess.open("%s-whole.csv" % _out, FileAccess.WRITE)
 	file.store_line("tick,agents,cars,us,build")
 	for line in _wholes:
@@ -122,18 +152,27 @@ func _write() -> void:
 func _crowd_tick(delta: float) -> void:
 	if not _crowd.can_process():
 		return
+	if not _lays_plans:
+		_have_them_lay_plans(false)
 	if _tick < 1:
 		_crowd._tick_the_crowd(delta)
 		return
 	match _mode:
 		"turns":
 			_take_a_turn(delta)
+		"plans":
+			_plan_in_turns(delta)
+		"each":
+			_time_each_step(delta)
 		"picture":
 			_hold_the_pictures(delta)
 		_:
 			_time_the_tick(delta, 0)
 	if _tick % 100 == 0:
 		_say_where_they_are()
+		for instance in _events().instances():
+			if instance.row_id() == "fire_truck":
+				print("[steps] a fire truck at digest %d stands at %s" % [_tick, instance.global_position])
 
 
 func _time_the_tick(delta: float, build: int) -> void:
@@ -152,6 +191,89 @@ func _take_a_turn(delta: float) -> void:
 	_time_the_tick(delta, which)
 	if _tick % 24 < 8:
 		_wholes.pop_back()
+
+
+func _have_them_lay_plans(now: bool) -> void:
+	for agent in _crowd.agents():
+		agent.use_plans(now)
+		if not now:
+			agent.end_the_plan()
+
+
+## Plans on and off in turns of 24 ticks, there and back, the first ticks of a turn not kept.
+func _plan_in_turns(delta: float) -> void:
+	var turn := floori(_tick / 24.0) % 4
+	var with_plans := turn == 1 or turn == 2
+	_have_them_lay_plans(with_plans)
+	_time_the_tick(delta, int(with_plans))
+	if _tick % 24 < 8:
+		_wholes.pop_back()
+
+
+## The live tick with the clock read before and after each walker's step, which costs each about a tenth of a us.
+func _time_each_step(delta: float) -> void:
+	_crowd._advance_the_world(delta)
+	_crowd._follow_the_focus()
+	_crowd._meet_the_player()
+	var keepers := (_crowd._map as CityMap).course_keepers()
+	var inside := (_crowd._field as CrowdField).well_inside()
+	var drawn := (_crowd._view as CrowdView).drawn_box()
+	_each_ticks += 1
+	for agent in _crowd.agents():
+		if agent.is_car() or not agent._is_unseen():
+			agent.step(delta)
+			continue
+		if keepers.has_a_changed_one_near(agent.position):
+			_count("(a figure near changed)", 0)
+		var on_a_plan := agent.is_on_a_plan()
+		var began := Time.get_ticks_usec()
+		var is_quiet := agent.goes_on_quietly(delta, keepers, inside, drawn)
+		if not is_quiet:
+			agent.step(delta)
+		var took := Time.get_ticks_usec() - began
+		if is_quiet:
+			_count("on a plan, nobody asked", took)
+		elif on_a_plan:
+			_count("on a plan, asked", took)
+		elif agent.is_on_a_plan():
+			_count("whole, a plan laid after it", took)
+		else:
+			_count("whole, none laid: " + _why_no_plan(agent, delta), took)
+
+
+func _count(what: String, took: int) -> void:
+	_each_us[what] = _each_us.get(what, 0) + took
+	_each_count[what] = _each_count.get(what, 0) + 1
+
+
+## The first of the reasons `LaneMover._lay_a_plan()` and `WalkerStrategy.lay_a_plan()` lay none for, in their order.
+func _why_no_plan(agent: CrowdAgent, delta: float) -> String:
+	var kind := agent._strategy as WalkerStrategy
+	var lane := kind._lane
+	if not agent._is_unseen():
+		return "he is seen now"
+	if kind._stands_at_the_curb() and kind._at_the_curb.rests():
+		return "he rests at a curb"
+	if agent._held_by_a_body:
+		return "held at a body"
+	if agent._blocked_in <= agent._acts_within:
+		return "something ahead that he acts on"
+	if kind._detour_left > 0.0:
+		return "steps aside for somebody"
+	if kind._yield_left > 0.0:
+		return "hurries or waits for somebody"
+	if kind._door_state != WalkerStrategy.DoorState.WALKING or kind._door_hold != null or kind._refused_hut != null or lane.door_ahead() != null:
+		return "a hut"
+	if lane.corridor_crossed() != lane.junction_index():
+		return "comes to another corridor"
+	if agent.steering_added_to(Vector2.ZERO) != Vector2.ZERO:
+		return "steers to his line"
+	var covered := kind.paced(agent.speed()) * delta
+	if covered < 0.0:
+		return "steps back"
+	if covered > 0.0 and lane.ticks_on_this_ground(covered) <= 0:
+		return "the edge of his tile or corridor is a step away"
+	return "a figure is a step away"
 
 
 ## Whether two builds walk the crowd alike: a digest of every agent's place, speed and heading, in the

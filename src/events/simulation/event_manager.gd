@@ -209,7 +209,7 @@ func setup(run: RunState, streets: DayStreets = null, poster_walls: PosterWalls 
 		return
 	world.work_out_mast_sites(map)
 	world.use_plan_builder(PlanBuilder.new(map, EventInstance.mover_for,
-			StreetInvalidation.room_around))
+			StreetInvalidation.room_around, PlacementPictures.new()))
 	var director := EventDirector.new(world.rows(), map, world.navigator())
 	_spawn_siting = SpawnSiting.new(map, world.navigator(), visible_view,
 			streets.siting_region if streets else Callable())
@@ -851,6 +851,22 @@ func check_hard_fails() -> void:
 				world.reports().tell_pelican_struck_her(instance)
 			world.reports().tell_hard_fail_triggered(instance.loss_cause())
 			return
+
+## **Whether something sent at her from out of her sight is after her now**: it ends the day, came under a
+## warning (`EventInstance.was_warned_of()`), is not over, and is near enough to be watched
+## (`EventInstance.out_of_sight_beyond()`), so one still running down the stairs she has left through a
+## door is not. The escape's masked man, for the door he chases her from
+## (`InteriorScene.let_her_turn_back_while()`).
+func is_chased() -> bool:
+	if not world.has_player():
+		return false
+	var her := world.player().global_position
+	for instance in world.instances():
+		if instance.ends_the_day() and instance.was_warned_of() and not instance.is_gone() \
+				and not instance.is_on_its_way_out() \
+				and instance.global_position.distance_to(her) <= instance.out_of_sight_beyond():
+			return true
+	return false
 
 # ------------------------------------------------------------ the doors' intents ---
 # `CheckpointController` says what a door does to her and this carries it out on the player it was

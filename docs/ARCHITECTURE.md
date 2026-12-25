@@ -247,6 +247,7 @@ src/
 	scenery_sprite.gd     persistent placements with independently releasable drawing commands
 	street_filling_sprite.gd  one piece of what stands or lies across a closed street (`StreetFilling`), at its own
 	                      feet; the pieces are one picture from wall to wall, with its long shadow
+	crane_load_sprite.gd  what hangs from the crane of a closed street, or its shadow: a loop that turns only in view
 	scenery_water.gd      separate south-water surface: its cells drawn from the one water tile
 	south_water_tile.gd   the south water's one live tile of drifting Voronoi lines, on the city clock
 	sea_wall_water.gd     where that water stands on the sea wall's foot: its edge, splash and wet stone, one picture
@@ -306,7 +307,7 @@ src/
 	                      one of reachable and the director draws from
 	road_dug_up.gd        where the road of a street closed for roadworks is dug up, in nobody's way, and the tiles
 	                      it takes (RoadDugUp)
-    closure_marker.gd     one piece of wreckage, crane tower or panel of a shut park's fence
+    closure_marker.gd     one piece of wreckage or panel of a shut park's fence
 	route_source.gd       the walk placement is stated against, as the questions it asks of it —
 	                      a day's route tree and the escape's two chains both answer them
 	route_tree.gd         the day's corridor: one branch per calm area, grown on the grid
@@ -382,6 +383,7 @@ src/
 	streets_coming_in.gd  the walkers the streets the box comes to are owed while the opening shot
 	                      carries it faster than anybody walks
 	lane_run.gd           one lane of one street and the way it is gone along
+	lane_plan.gd          for how many ticks nothing has to be decided for one body, and its pace until then (`LanePlan`)
 	lane_places.gd        where along each lane one kind of the crowd may be put down today, worked out once by
 	                      the mover's own rules (`LanePlaces`): a place is drawn from it, not rolled for
 	camera_way.gd         a camera's own way across the city, known before it sets out, as the crowd asks of it
@@ -424,6 +426,7 @@ src/
 	  street_filling.gd     what stands or lies across a whole closed street, one row a thing: its picture
 	                        on both kinds of street, the pieces it stands in, where the street's middle is on it
 	                        and its ground
+	  crane_load.gd         the tank on the crane's hook and what it shades of the street: two loops of pictures
 	  barrier_kit.gd        what the police and the army put across a street: the pieces of a roadblock, a
 	                        checkpoint's booth and its boom, and whose roadblocks stand on a day
 	  place_person.gd       somebody who stays at one place and moves there: their pictures, and which of
@@ -473,6 +476,10 @@ src/
 	  plan_builder.gd       builds one event's plan at a tile: a row's facing, its route along
 	                        the street, room among placed plans, where its body stands; handed the map
 	                        and what it asks (what stops a row, where a body stands, the room)
+	  drawn_boxes.gd        what the placement asks about the pictures on the screen (`DrawnBoxes`): the box a
+	                        standing vehicle's picture covers, the boxes of the people who stand and, asked
+	                        first, one box they all lie in, answered by the simulation's placement_pictures.gd,
+	                        which the builder is handed
 	  row_ground.gd         which tiles a row may stand on today and how many times over each is
 	                        offered: one object a walk, made at dawn and handed to every placement
 	                        that asks, then to the walk; handed the map, the corridor, the
@@ -593,7 +600,8 @@ src/
 	                        junction box she crosses, her walked sidewalk, a
 	                        pacing beat's opening, a route's ground off the streets kept free of
 	                        bodies and of cost, the ground the seals and the region wall's bodies take
-	                        kept free of rows, a lamp's foot kept clear of standing bodies, what
+	                        kept free of rows, nobody standing where a parked vehicle is drawn over him,
+	                        a lamp's foot kept clear of standing bodies, what
 	                        lies ahead of a row on its own ground and in nobody's place, her
 	                        way past a park's benches and a place no tree of it hides, the
 	                        road of a street kept open for the fire's engine, one
@@ -630,6 +638,8 @@ src/
 	  event_footprints.gd   where a row's pictures and body stand, off the pictures themselves: the
 	                        box it draws, all it can put on the screen, its solid footprint and its
 	                        spine, the roadblock guard's post, a warning's picture
+	  placement_pictures.gd the boxes of the pictures the day's placement asks about (`DrawnBoxes`): a
+	                        standing vehicle's, a person's, a filled sidewalk's people's
 	  event_scenery.gd      pipe and crash static spans interleaved with independently moving parts
 	  event_instance.gd     runtime node: position, its phase (one `_transition()`), telegraph,
 	                         its field (`field_at()`), and the behaviours it is composed of, stepped
@@ -734,7 +744,8 @@ src/
 	                         mark over her head
 	  set_off_watch.gd      the places that set a row off, the masked man's on the escape's stairs and
 	                         the escape city's explosions: its warning put up as she reaches its
-	                         place, and it brought in there after it, out of her sight
+	                         place or steps onto the ground that sends it, and it brought in there
+	                         after it, out of her sight
 	  shot_events.gd        the day's events where the opening shot's camera is and she is not: figures
 	                        for show, of plans it only reads
 	  events_ahead.gd       what the director puts in front of her while she walks: sited on her
@@ -982,7 +993,7 @@ src/
 	interior_map_plan.gd  the whole building's plan and its `WorldMap`: tiles, walls, doors, decals,
 	                      waypoints, and its pure geometry — the flights' bands, the walks down its
 	                      stairwells and basement, where its vents stand, what a door leads to
-	interior_map.gd       lays all seven parts (three hallways, two stairwells, the lobby, the
+	interior_map.gd       lays all six parts (two hallways, two stairwells, the lobby, the
 	                      basement) into one plan, 64 tiles apart, and parses STAIRWELL_ROWS,
 	                      the ten-column symbol grammar each shaft is drawn and walked from
 	interior_tileset.gd   the interior's own TileSet, built in code from the interior atlas
@@ -1121,7 +1132,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   props/                  trees, the bollard, the door
   events/                 one body per EventDef.Look
   interior/               the escape building's floor plan and stair parts
-  closures/               the shut park's fence, what is lying in a closed street, and the crane
+  closures/               the shut park's fence, and what is lying in a closed street
   crowd/                  cars, body plus colour trim
   ui/                     the title's two mode discs, continue, restart, pause
   illustrated/svg-transfer/  native-size PNG replacements, mirroring SVG family paths
@@ -1276,8 +1287,8 @@ handed, and the manifest of every flag the shell tools validate against. Its com
 build: `OS.is_debug_build()` is `false` for an exported release template, so none of this
 furniture, nor the snapshot key `DebugReadout` reads directly, is reachable from a public build's
 command line, which a visitor has no way to set regardless. `--start-escape` takes an optional value — `stairwell:left`,
-`stairwell:right`, `lobby`, `basement` or `floor:2`/`floor:1` — that teleports straight to that
-part of the escape scene's one building-wide map instead of starting at her own door on the third
+`stairwell:right`, `lobby`, `basement` or `floor:1` — that teleports straight to that
+part of the escape scene's one building-wide map instead of starting at her own door on the top
 floor, or `city`, which is the one value that is not a part of the building: it boots the escape's
 second section on its own, with no building built at all. `main._escape_part_for()` maps the word
 onto a building part's name, with the command line taken out of it; the real `main` booted on each word is what shows she lands on ground she can stand on.
@@ -1993,6 +2004,9 @@ kills a process whose log passes 50 MB.
   path, a crouching row that holds still until it bolts.
 - `test_events_pursuit.gd` — the chase on a rig that accelerates: the three answers she can
   give, a pursuer kept waiting, and one stopped by a wall.
+- `test_in_view_rule.gd` — `InViewRule` over a fake of the pictures' boxes, and
+- `test_placement_pictures.gd` — the boxes `PlacementPictures` answers for plans built on drawn
+  streets.
 - `test_event_manager.gd` — the manager over drawn streets, with plans of the case's own:
   retirement, successors, summed excitement, streaming. Its header says which cases stand it on
   the generated map (a day started through it) or in a city (the city's own dawn), and why: an

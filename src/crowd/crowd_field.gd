@@ -82,6 +82,10 @@ func half_extent() -> float:
 func is_well_inside(at: Vector2) -> bool:
 	return _inside.has_point(at)
 
+## The ground `is_well_inside()` answers for.
+func well_inside() -> Rect2:
+	return _inside
+
 func _find_the_inside() -> void:
 	if _map == null:
 		return

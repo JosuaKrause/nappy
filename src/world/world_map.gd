@@ -643,3 +643,8 @@ func lot_at(_tile: Vector2i) -> Rect2i:
 ## Only the building has stairs.
 func slope_dir_at(_world_position: Vector2) -> int:
 	return 0
+
+## How far off straight into a wall a press has to be, in radians, for her to go along it rather than
+## stand still against it (`Stroller.set_map()`): the engine's own 15 degrees, on every street.
+func goes_along_a_wall_from() -> float:
+	return deg_to_rad(15.0)
