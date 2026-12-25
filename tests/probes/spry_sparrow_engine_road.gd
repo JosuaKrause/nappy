@@ -6,22 +6,31 @@ extends RefCounted
 ##     NAPPY_SEEDS=101-103 tools/test.sh probes/spry_sparrow_engine_road.gd
 ##
 ## `NAPPY_SEEDS` is the first and the last city; `NAPPY_ONLY=walks`, `fronts` or `dusk` makes one of the
-## three measurements alone. Per city:
+## three measurements alone, and `NAPPY_WALKS=longest` leaves the most paved routes out. Per city:
 ##
 ## - **The walks.** On every branch of the day's routes she walks the longest route and the one with the
 ##   most paved cells, out to its calm area and back, which is where the fire is sited on her way; on a
 ##   fire she sees, its engine is warned of and created. A line each: whether the fire was sited, seen
 ##   and answered by an engine, whether it stands on paving, whether any part of the engine's way or of
-##   the engine at its end is over paving or in a junction box, and how far from the fire it stops.
+##   the engine at its end is over paving or in a junction box, how far from the fire it stops, how many corners it turns,
+##   which way it comes at its stop, whether the fire is on a street the day keeps open for it (`FireStreets`), and, with her standing where she was as it was created, how long it drives until it
+##   has parked (-1: it never does).
 ## - **The fronts.** Every front the fire may catch on, first choice and second: how many, and, stood
 ##   level with, and `BESIDE` px to either side of, a sample of them and asked for the engine, how many
 ##   have no road for it. And how long the ground's scan for the fire takes, beside one that burns nothing.
+## - **The barriers** the day shuts streets by: its closures, and its seals over the whole street and on the sidewalks alone.
+## - **The dawn.** How long the city's part of it takes, and the picking of the fire's streets within it.
+##
+## **The day is the city's own** (`City.start_day()` on the run's own streams), so a street a closure shuts is shut here too.
 ## - **The dusk fire** of a day with no walk: whether it is lit, and on what.
 
+const CITY_SCENE := preload("res://scenes/world/city.tscn")
 const STEP := 1.0 / 10.0
 const WALK_SECONDS := 240.0
 ## How long past the fire first seen she walks on for the engine to be created.
 const AFTER_SEEN := 5.0
+## How long she stands there for the engine to come to its stop, once it is created.
+const ARRIVES_WITHIN := 60.0
 ## Every this many of a city's fronts is stood beside and asked for its engine.
 const FRONT_STRIDE := 23
 const SECOND_STRIDE := 7
@@ -35,18 +44,50 @@ func run(t: TestRunner) -> void:
 	var only := OS.get_environment("NAPPY_ONLY")
 	for seed_value in range(first, last + 1):
 		var map := CityGenerator.generate(seed_value, Lattices.game())
+		var streets := _dawn(t, map, seed_value)
+		_print_the_barriers(t, map, seed_value, streets)
 		if only in ["", "walks"]:
-			_walk_every_branch(t, map, seed_value)
+			_walk_every_branch(t, map, seed_value, streets)
 		if only in ["", "fronts"]:
-			print("FRONTS %d %s" % [seed_value, _sweep_the_fronts(t, map, seed_value)])
+			print("FRONTS %d %s" % [seed_value, _sweep_the_fronts(t, map, seed_value, streets)])
 		if only in ["", "dusk"]:
-			_light_at_dusk(t, map, seed_value)
+			_light_at_dusk(t, map, seed_value, streets)
 	t.check(true, "spry_sparrow_engine_road probe ran")
 
-func _walk_every_branch(t: TestRunner, map: CityMap, seed_value: int) -> void:
-	var planned := DayStreets.new()
-	_day_three(t, map, seed_value, planned, Tuning.EVENT_STREAM_RADIUS).free()
-	var tree := planned.route_tree()
+## Day 3's streets as the city's own dawn leaves them on `map`, which stays closed as it closed it.
+func _dawn(t: TestRunner, map: CityMap, seed_value: int) -> DayStreets:
+	var run := RunCity.started_run(seed_value)
+	var city := RunCity.new_city(CITY_SCENE)
+	t.add_child(city)
+	RunCity.build(city, run, map)
+	var day := Tuning.RUN_TAUGHT_DAY
+	var state := CityState.new()
+	state.begin_day(map.plans_by_block(), day)
+	var before := Time.get_ticks_usec()
+	city.start_day(state, day, run.calendar().day_rng(day, "closures"))
+	var took := (Time.get_ticks_usec() - before) / 1000.0
+	var streets := city.streets()
+	before = Time.get_ticks_usec()
+	FireStreets.plan_day(Shipped.rows(), map, DaySpec.for_day(day), streets.route_tree(), streets.region_plan())
+	print("DAWN %d city_ms %.1f of_it_the_fires_streets_ms %.1f %s" % [seed_value, took,
+			(Time.get_ticks_usec() - before) / 1000.0, streets.fire_streets().summary_words()])
+	city.free()
+	return streets
+
+func _print_the_barriers(t: TestRunner, map: CityMap, seed_value: int, streets: DayStreets) -> void:
+	var manager := _day_three(t, map, seed_value, streets, Tuning.EVENT_STREAM_RADIUS)
+	var over_the_street := 0
+	for segment in map.street_network().segments():
+		over_the_street += int(map.held_streets().is_for(segment.key(), HeldStreets.Why.SEAL))
+	var bodies := 0
+	for plan in manager.plans():
+		bodies += int(plan.is_a_fixed_part())
+	print("BARRIERS %d closures %d seals_over_the_street %d bodies_of_seals %d plans %d" % [seed_value,
+			streets.closures().size(), over_the_street, bodies, manager.plans().size()])
+	manager.free()
+
+func _walk_every_branch(t: TestRunner, map: CityMap, seed_value: int, streets: DayStreets) -> void:
+	var tree := streets.route_tree()
 	var walks: Array[Array] = []
 	for branch in tree.branches():
 		var longest: Array = []
@@ -57,10 +98,10 @@ func _walk_every_branch(t: TestRunner, map: CityMap, seed_value: int) -> void:
 			if _paved_cells(map, tree, route) > _paved_cells(map, tree, most_paved):
 				most_paved = route
 		walks.append(longest)
-		if not most_paved.is_empty() and most_paved != longest:
+		if not most_paved.is_empty() and most_paved != longest and OS.get_environment("NAPPY_WALKS") != "longest":
 			walks.append(most_paved)
 	for i in walks.size():
-		var out := _walk_one(t, map, seed_value, i, walks[i])
+		var out := _walk_one(t, map, seed_value, walks[i], streets)
 		print("WALK %d.%d cells %d paved %d %s" % [seed_value, i, walks[i].size(),
 				_paved_cells(map, tree, walks[i]), out])
 
@@ -70,8 +111,8 @@ static func _paved_cells(map: CityMap, tree: RouteTree, route: Array) -> int:
 		paved += int(not map.is_driveable_at(false, map.world_to_tile(tree.cell_centre(cell))))
 	return paved
 
-func _light_at_dusk(t: TestRunner, map: CityMap, seed_value: int) -> void:
-	var manager := _day_three(t, map, seed_value, DayStreets.new(), Tuning.EVENT_STREAM_RADIUS)
+func _light_at_dusk(t: TestRunner, map: CityMap, seed_value: int, streets: DayStreets) -> void:
+	var manager := _day_three(t, map, seed_value, streets, Tuning.EVENT_STREAM_RADIUS)
 	var rig := _walker(t, map.home_world_position())
 	manager.use_player(rig)
 	var lit := manager.light_what_she_never_met(rig.global_position)
@@ -83,7 +124,7 @@ func _light_at_dusk(t: TestRunner, map: CityMap, seed_value: int) -> void:
 	rig.free()
 	manager.free()
 
-## A manager over `map` with day 3 planned, the way `tests/event_manager_rig.gd` starts one.
+## A manager over `map` with day 3 planned on `streets`, on the stream the game plans it on.
 func _day_three(t: TestRunner, map: CityMap, seed_value: int, streets: DayStreets,
 		radius: float) -> EventManager:
 	var run := RunState.new()
@@ -91,16 +132,12 @@ func _day_three(t: TestRunner, map: CityMap, seed_value: int, streets: DayStreet
 	var manager := StreetEvents.over(t, map, run, streets, radius)
 	var day := Tuning.RUN_TAUGHT_DAY
 	var spec := DaySpec.for_day(day)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d:%d" % [seed_value, day])
-	RigStreets.begin(streets, map, spec)
-	manager.start_day(spec, rng, [] as Array[String], Vector2.ZERO)
+	manager.start_day(spec, run.calendar().day_rng(day, spec.events_stream()), [] as Array[String], map.home_world_position())
 	return manager
 
-func _walk_one(t: TestRunner, map: CityMap, seed_value: int, _index: int, cells: Array) -> Dictionary:
+func _walk_one(t: TestRunner, map: CityMap, seed_value: int, cells: Array, streets: DayStreets) -> Dictionary:
 	var out := {"sited": false, "seen": false, "engine": false, "paved_fire": false, "off_the_road": false,
 			"in_a_box": false, "stops": -1, "off": -1}
-	var streets := DayStreets.new()
 	var manager := _day_three(t, map, seed_value, streets, Tuning.EVENT_STREAM_RADIUS)
 	var plan: EventPlan = null
 	for candidate in manager.plans():
@@ -151,14 +188,25 @@ func _walk_one(t: TestRunner, map: CityMap, seed_value: int, _index: int, cells:
 			out["off_the_road"] = _runs_over_paving(map, way, engine.row())
 			out["in_a_box"] = _ends_in_a_box(map, way, engine.row())
 			out["stops"] = int(way[way.size() - 1].distance_to(at))
+			out["fire"] = map.world_to_tile(at)
+			out["corners"] = way.size() - 2
+			var street := map.street_network().segment_containing(map.world_to_tile(at))
+			out["kept"] = street != null and streets.fire_streets().may_burn_on(street.key())
+			out["comes"] = (way[way.size() - 1] - way[way.size() - 2]).normalized()
+			rig.velocity = Vector2.ZERO
+			var drove := 0.0
+			while drove < ARRIVES_WITHIN and is_instance_valid(engine) and not engine.has_parked():
+				manager._physics_process(STEP)
+				drove += STEP
+			out["parks_after"] = snappedf(drove, 0.1) if is_instance_valid(engine) and engine.has_parked() else -1.0
 	rig.free()
 	manager.free()
 	return out
 
-func _sweep_the_fronts(t: TestRunner, map: CityMap, seed_value: int) -> Dictionary:
+func _sweep_the_fronts(t: TestRunner, map: CityMap, seed_value: int, streets: DayStreets) -> Dictionary:
 	var out := {"first": 0, "first_paved": 0, "second": 0, "second_near_a_road": 0, "asked": 0, "unanswered": 0,
 			"asked_second": 0, "unanswered_second": 0, "over_paving": 0, "scan_ms": INF, "same_lane_scan_ms": INF}
-	var manager := _day_three(t, map, seed_value, DayStreets.new(), INF)
+	var manager := _day_three(t, map, seed_value, streets, INF)
 	var fire := Shipped.rows().by_id("burning_building")
 	var ground := EventScheduler.row_ground(map)
 	var first := _once_each(ground.tiles_for(fire))
@@ -229,11 +277,12 @@ func _engine(manager: EventManager) -> EventInstance:
 ## Whether any part of a car `row` driving `way` is over a pedestrian street's paving: the way itself,
 ## and half its body past each end of it.
 func _runs_over_paving(map: CityMap, way: PackedVector2Array, row: EventDef) -> bool:
-	var half := row.ground_shape().reach()
 	var last := way.size() - 1
-	var points := PackedVector2Array([way[0] + (way[0] - way[1]).normalized() * half])
+	var back := (way[0] - way[1]).normalized()
+	var on := (way[last] - way[last - 1]).normalized()
+	var points := PackedVector2Array([way[0] + back * row.vehicle_ground().half_extents(back).x])
 	points.append_array(way)
-	points.append(way[last] + (way[last] - way[last - 1]).normalized() * half)
+	points.append(way[last] + on * row.vehicle_ground().half_extents(on).x)
 	for i in range(1, points.size()):
 		var length := points[i - 1].distance_to(points[i])
 		var along := 0.0
@@ -252,7 +301,7 @@ func _ends_in_a_box(map: CityMap, way: PackedVector2Array, row: EventDef) -> boo
 	var heading := (way[last] - way[last - 1]).normalized()
 	for share: float in [-1.0, 0.0, 1.0]:
 		var offsets := map.corridor_offsets(map.world_to_tile(
-				way[last] + heading * row.ground_shape().reach() * share))
+				way[last] + heading * row.vehicle_ground().half_extents(heading).x * share))
 		if offsets.x >= 0 and offsets.y >= 0:
 			return true
 	return false

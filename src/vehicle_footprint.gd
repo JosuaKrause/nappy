@@ -52,7 +52,8 @@ const _SIZES: Dictionary[StringName, Vector3] = {
 	# How far the row of cones on the road beside it reaches along the curb and out from it.
 	&"repair_van_cones": Vector3(191.8, 8.0, 16.4),
 	&"backing_truck": Vector3(176.0, 56.0, 82.2),
-	&"fire_truck": Vector3(185.0, 56.0, 0.0),
+	# To the roof of its cab, its lamps and the ladder over them left out.
+	&"fire_truck": Vector3(185.0, 56.0, 73.0),
 	# Its one measured height has the lamps on its roof in it.
 	&"police_car": Vector3(85.5, 41.8, 39.9),
 	# A wreck covers what a car does, and stands as high.
