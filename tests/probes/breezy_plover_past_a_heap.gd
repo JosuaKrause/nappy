@@ -11,7 +11,7 @@ extends RefCounted
 ##
 ## With `ONLY_WATCH=1` the walkers alone, past the `HEAPS` heaps from the `AT`th on, with a `SUM` of each sidewalk, and with
 ## `WITHOUT=1` the heaps' bodies taken away, which is the street with no body on any garbage: the two beside each other say
-## whether anybody piles up at one.
+## whether anybody piles up at one. With `PRECINCT=1` the heaps of the two pedestrian streets alone.
 
 const Seat := preload("res://tests/seat.gd")
 const Boot := preload("res://tests/booted_main.gd")
@@ -163,6 +163,9 @@ func _heap(city: City, toward: Vector2i, past: int) -> GarbageSacks.Placed:
 	for placed: GarbageSacks.Placed in garbage:
 		if not placed.stops_her() or placed.site().wall() != toward \
 				or not Rect2i(Vector2i(24, 24), map.size_in_tiles() - Vector2i(48, 48)).has_point(map.world_to_tile(placed.at())):
+			continue
+		if OS.has_environment("PRECINCT") \
+				and map.street_kind_at(toward.x != 0, map.world_to_tile(placed.at())) != GameEnums.StreetKind.PEDESTRIAN:
 			continue
 		if past == 0:
 			return placed
