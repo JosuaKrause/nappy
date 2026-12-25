@@ -15,6 +15,8 @@ extends RefCounted
 ##     SEEDS=401 DAYS=12 EACH=4 tools/test.sh probes/breezy_plover_run_past_a_heap.gd
 ##
 ## With `BEHIND=40` he starts so many px behind her and not `FAR_BEHIND`.
+## With `CLOSE=60` she sets out `CLOSE_BEFORE` px before the heap and he is set so many px behind her `CLOSE_FROM` px before it,
+## since he gives up once she has drawn ahead of him for `Tuning.PURSUIT_SHAKEN_OFF`, 80 px of her run: what a heap costs her with him at her back.
 ## With `ONLY=116,144` the heap on that tile alone, and a `HELD` line for what holds her up there.
 
 const Seat := preload("res://tests/seat.gd")
@@ -27,6 +29,8 @@ const LINES: Array[String] = ["wall", "middle", "curb"]
 const SEES_IT := 90.0
 ## How far behind her he starts, in px, or `BEHIND`.
 const FAR_BEHIND := 90.0
+const CLOSE_BEFORE := 60.0
+const CLOSE_FROM := 45.0
 const BEFORE := 220.0
 const AFTER := 160.0
 const FASTER := 8
@@ -150,6 +154,7 @@ func _past(t: TestRunner, told: String, side: String, city: City, her: Stroller,
 	# How far each line lies from the house's wall, in px.
 	var out_by := {"wall": Tuning.PLAYER_BODY_RADIUS + 6.0, "middle": sidewalk * 0.5, "curb": sidewalk - Tuning.PLAYER_BODY_RADIUS - 2.0}
 	var free := (deep + sidewalk) * 0.5
+	var before := CLOSE_BEFORE if OS.has_environment("CLOSE") else BEFORE
 	var from_the_wall := func(px: float) -> Vector2: return middle + wall * (deep * 0.5 - px)
 	for line in LINES:
 		var her_line: Vector2 = from_the_wall.call(out_by[line])
@@ -158,9 +163,15 @@ func _past(t: TestRunner, told: String, side: String, city: City, her: Stroller,
 			var both: Array[Went] = []
 			for solid: bool in [true, false]:
 				_stand(city, solid)
-				var seen := {"stopped": 0}
+				var seen := {"stopped": 0, "close": false}
 				var steer := func(slow_now: bool) -> Vector2:
 					var on := (her.global_position - middle).dot(along)
+					if OS.has_environment("CLOSE") and not seen["close"] and on > -half - CLOSE_FROM:
+						seen["close"] = true
+						for him: EventInstance in events.instances():
+							if not him.is_chasing():
+								print("  GAVE UP before the heap")
+							him.global_position = her.global_position - along * float(OS.get_environment("CLOSE"))
 					if on > half + AFTER:
 						return Vector2.ZERO
 					var stopped := int(seen["stopped"])
@@ -174,8 +185,8 @@ func _past(t: TestRunner, told: String, side: String, city: City, her: Stroller,
 					var goes_to := aside if steps_aside else her_line
 					var off := (goes_to - her.global_position).dot(wall)
 					return along * 40.0 + wall * (off if absf(off) > 4.0 else 0.0)
-				both.append(await _run(t, her, events, her_line - along * (half + BEFORE),
-						(from_the_wall.call(sidewalk * 0.5) as Vector2) - along * (half + BEFORE + _behind()), along, steer))
+				both.append(await _run(t, her, events, her_line - along * (half + before),
+						(from_the_wall.call(sidewalk * 0.5) as Vector2) - along * (half + before + _behind()), along, steer))
 			if not both[1].arrived or both[1].slow > 0.1:
 				print("ELSE %s at %s by the %s, %s: something else holds her there: %s" % [told, city.map().world_to_tile(heap.at()), line, how, both[1].told()])
 				continue
