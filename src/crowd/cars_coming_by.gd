@@ -1,7 +1,7 @@
 class_name CarsComingBy
 extends RefCounted
 ## **Where a car is put down so that it comes to one crosswalk as she does**: in the lane that comes down the crosswalk's own street
-## toward it, out of her sight. Day 1's first cars are brought to the tutorial's second crossing so (`Crowd.let_cars_in_toward()`):
+## toward it, out of her sight. Day 1's first cars are brought to the tutorial's second crossing so (`Crowd.wait_with_a_car_at()`):
 ## a car that re-enters at the edge of the crowd's box takes any street, and one that takes this one is 5 s and more
 ## away, so she would be over the crosswalk before any car came.
 ##
@@ -66,7 +66,8 @@ func next_place(last: float, seen_from: Vector2, sight: float, reach: float) -> 
 func _is_open_from(along: float) -> bool:
 	var one := along * _lane.direction()
 	var other := (_crosswalk - _nose) * _lane.direction()
-	for stretch in _places.stretches_within(_lane, Vector2(minf(one, other), maxf(one, other) + 1.0)):
+	# Asked a px wider than it needs: a `Vector2` holds its px rounded.
+	for stretch in _places.stretches_within(_lane, Vector2(minf(one, other) - 1.0, maxf(one, other) + 1.0)):
 		if minf(one, other) >= stretch.x and maxf(one, other) <= stretch.y:
 			return true
 	return false

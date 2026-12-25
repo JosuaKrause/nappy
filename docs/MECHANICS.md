@@ -1059,14 +1059,24 @@ driving and is parked when it leaves the box, so nothing vanishes where she is l
 started with no title in front of it (a retry, a checkpoint) populates its morning with the cars
 parked.
 
-The cars are let in once, for good (`Crowd.let_cars_in()`), at whichever comes first: she stands
-past the crossing taught with no cars, lesson (4)'s zebra, as the tutorial route answers it
-(`TutorialRoute.ground_past_the_crossing_with_no_cars()`: the sidewalk the line leaves that zebra
-on and everything after it, never the sidewalk she arrives on before the delivery van) or she is a block's shorter side (`CarFreeStart.for_route()`) from the tutorial route's streets, wherever she left
+The cars are let in once, for good (`Crowd.let_cars_in()`), at whichever comes first: she is on the half of the dog walker's
+street nearer the delivery van's, or anywhere on the tutorial route past it
+(`TutorialRoute.ground_where_the_cars_come_in()`), or she is a block's shorter side (`CarFreeStart.for_route()`) from the
+tutorial route's streets, wherever she left
 it: on the game's square blocks, the near sidewalk of the next street over, or a block down a side street. The parked cars re-enter through
 the ordinary recycle at the box's edge, one after another over `Crowd.LET_IN_OVER` seconds. Coming
 back to the route holds nothing again. Every other day lets the cars in before its morning is
 populated. Day 2 lets its cars in from the first frame: it has no car-free start.
+
+**The delivery van's crossing is the first with cars, and she sees one come to it before she steps off the curb.** A car that
+re-enters at the box's edge takes any street and is five seconds away, so one of the held cars is put down for it
+(`Crowd.wait_with_a_car_at()`, `CarsComingBy`): from when she comes to the dog walker's street
+(`TutorialRoute.ground_where_a_car_waits_for_her()`) it waits at the line before that crosswalk, on the van's street, out of her
+sight, and drives on when the cars are let in. That is soon enough for it to come into her picture before she is at the curb, and
+late enough that it does so only once the dog walker is behind her. The people of the crowd at that curb let it go at once (`LaneStrategy.has_stood_its_time_already()`): a car that
+waits for whoever steps out next would stand there, below the edge of her picture, until she is over. While parked cars are left,
+one after another is put down behind it in the same lane, each just out of her sight, and the others re-enter as above. What each of
+them does for her at the crosswalk is every car's rule ("The traffic fairness contract"): nothing of it is the tutorial's.
 
 ### Her door opens at every day's start
 

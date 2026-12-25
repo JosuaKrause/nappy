@@ -1816,8 +1816,9 @@ route's lessons are placed at dawn on the way to its park, and placement off the
 the scripted rows, handed the route in the dawn's context (`DawnContext.tutorial_route()`, from
 `DayStreets.tutorial_route()`). The progression is the player's: (1) get to the park, (2) a truck
 across her whole sidewalk, so that it is plain at once that she has to cross (grassy-pelican #2812), (3) a noise
-with little room, (4) crossing the road with no cars about, (5) crossing the road with cars, (6) timing the
-yeller, then the park (gentle-owl #1253; minty-dolphin #834 puts the yeller last). Day 2 adds its own (the last
+with little room, (4) crossing the road with cars, (5) crossing it again where no van says to, (6) timing the
+yeller, then the park (gentle-owl #1253; minty-dolphin #834 puts the yeller last). Crossing with no cars about, which
+comes before crossing with cars, is (2)'s too: the first van's crossing has none. Day 2 adds its own (the last
 bullet). No lesson of day 1 is a noise that stands still: what noise costs is taught by the dog walker and the yeller.
 
 - **The line.** `TutorialRoute` lays the sidewalk she walks along each lesson street, and the day's
@@ -1844,10 +1845,12 @@ bullet). No lesson of day 1 is a noise that stands still: what noise costs is ta
   "The sidewalk is blocked. I should cross the street." It is 220px long, and that thought waits until half of a body is
   in the picture, so it stands on the first street, which runs across the screen, and not on the third, which runs up or
   down: there she would stand at its ramp before the thought came. (4) is the delivery van, in any of its three
-  vehicles, silent too, so the lesson is the crossing. No car is about at either: the cars come in once she is over the zebra before the second
-  (`CarFreeStart`). (6) is the yeller, his beat on her sidewalk,
+  vehicles, silent too, so the lesson is the crossing, and this one has cars ("cars only spawn on the second crossing tutorial or if she leaves the tutorial route", inbox #1253 in gentle-owl).
+  None is about at the first van or while the dog walker is before her. **Before she is at the curb of the second van's street one has come toward that crosswalk in her
+  picture**, or stands before it for her (`CarFreeStart`; `docs/MECHANICS.md`, "The car-free start"), so she sees a car come before she has to cross. (5) has the ordinary
+  traffic and nothing that sends her over: she looks for the cars on her own. (6) is the yeller, his beat on her sidewalk,
   for her to time her pass; whether timing it costs less than walking past untimed is not measured.
-  His slot starts at the junction she comes onto his street at, lesson (5)'s crossing with cars, so
+  His slot starts at the junction she comes onto his street at, lesson (5)'s crossing, so
   wherever he stands his beat reaches that crossing; kept off it, his beat leaves the sidewalk only at
   the far junction, where his field reaches the park she has not used, and he stands on almost no
   day. Which of the two to give up is the player's choice (the record grassy-beaver-golden-puffin

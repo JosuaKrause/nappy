@@ -88,6 +88,7 @@ const PARTS := {
 		"_test_the_morning_is_unpacked_before_the_first_frame",
 		"_test_the_morning_is_indexed_before_the_first_frame",
 		"_test_held_cars_are_parked_and_let_back_in",
+		"_test_a_held_car_waits_before_a_crosswalk_until_the_cars_are_let_in",
 		"_test_a_patch_hold_parks_the_cars_out_of_sight_inside_it_only",
 		"_test_a_car_let_in_on_the_tick_after_it_was_parked_is_in_the_traffic",
 		"_test_cars_seated_for_the_shot_come_into_its_picture_and_a_cut_parks_every_car_in_one",
@@ -1725,6 +1726,51 @@ func _test_held_cars_are_parked_and_let_back_in(t: TestRunner) -> void:
 	_advance(Crowd.LET_IN_OVER + 2.0)
 	t.check(_cars_on_the_road() == all,
 			"let in, every parked car is back on the road (%d of %d)" % [_cars_on_the_road(), all])
+
+## **One of the held cars waits at the line before a crosswalk, out of her sight, and drives over it once the cars are let in**:
+## alone, for as long as they are held, whoever of the crowd goes over there meanwhile. It is one of the day's own, so the day has as
+## many as it had. Without the people letting it go it would stand as long as anybody comes to the curb.
+func _test_a_held_car_waits_before_a_crosswalk_until_the_cars_are_let_in(t: TestRunner) -> void:
+	var crowd := RunCity.crowd(_city)
+	var map := _city.map()
+	var at := map.world_size() * 0.5
+	_a_day_round(at)
+	var all := _cars_on_the_road()
+	crowd.hold_new_cars()
+	crowd.park_cars_in(Rect2(Vector2.ZERO, map.world_size()))
+	var tried := 0
+	for segment in map.street_segments():
+		var junction := segment.a
+		var ground := map.tile_rect_to_world(segment.tile_rect())
+		var way := map.tile_rect_to_world(map.lattice().box_rect(junction)).get_center() - ground.get_center()
+		# The crosswalk at the near end of a street that leads away from her, a little out of her sight.
+		var crosswalk := ground.get_center() + way.normalized() * absf(ground.size.dot(way.normalized())) * 0.5
+		var off := crosswalk.distance_to(at)
+		if tried == 2 or segment.horizontal or off < Tuning.OUT_OF_SIGHT + 20.0 or off > Tuning.CROWD_FIELD_RADIUS - 150.0 \
+				or map.street_kind_at(true, segment.tile_rect().get_center()) != GameEnums.StreetKind.ORDINARY:
+			continue
+		tried += 1
+		crowd.wait_with_a_car_at(segment, junction)
+		_advance(5.0)
+		var waits := _cars_besides([])
+		t.check(waits.size() == 1, "one car waits before the crosswalk at %s, and no other is on the road (%d)" % [junction, waits.size()])
+		if waits.size() != 1:
+			continue
+		var stood_at := waits[0].position
+		var before := (crosswalk - stood_at).dot(waits[0].heading())
+		t.check(waits[0].is_out_of_sight() and not VehicleTouch.moves(waits[0].speed()) and before > 0.0 and before < 120.0,
+				"it stands out of her sight, short of the crosswalk (%.0f px)" % before)
+		crowd.let_cars_in()
+		_advance(3.0)
+		t.check(not is_instance_valid(waits[0]) or (waits[0].position - crosswalk).dot(waits[0].heading()) > 0.0 \
+				or waits[0].position.distance_to(stood_at) > 200.0,
+				"let in, it has driven over the crosswalk 3 s later, whoever stands at the curb")
+		_advance(Crowd.LET_IN_OVER)
+		t.check(_cars_on_the_road() == all, "and every car of the day is back on the road (%d of %d)" % [_cars_on_the_road(), all])
+		crowd.hold_new_cars()
+		crowd.park_cars_in(Rect2(Vector2.ZERO, map.world_size()))
+	t.check(tried == 2, "the city has two such crosswalks to ask at (%d)" % tried)
+	crowd.let_cars_in()
 
 ## **Holding one patch parks the cars nobody can see inside it, at once and at every tick after, and
 ## no others**: a car in her view inside it keeps driving, every car outside it drives and

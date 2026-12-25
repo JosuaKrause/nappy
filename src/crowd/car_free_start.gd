@@ -1,7 +1,7 @@
 class_name CarFreeStart
 extends RefCounted
 ## Day 1's car-free start: no new car comes into the crowd's box from the moment play begins until
-## she is a third of the way along the street before the tutorial's second crossing, the delivery van's, or is a block's shorter side
+## she is halfway along the street before the tutorial's second crossing, the delivery van's, or is a block's shorter side
 ## (`for_route()`) from the tutorial route's streets, which on square blocks is
 ## where the next street over begins, whichever comes first
 ## (`docs/MECHANICS.md`, "The car-free start"). **One car waits before that crossing out of her sight from when she comes

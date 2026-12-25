@@ -93,6 +93,10 @@ func patches_held() -> Array[HeldGround]:
 func let_cars_in() -> void:
 	_fake_asked.append("crowd let_cars_in")
 
+## Overrides Crowd.wait_with_a_car_at.
+func wait_with_a_car_at(street: StreetNetwork.Segment, junction: Vector2i) -> void:
+	_fake_asked.append("crowd wait_with_a_car_at %s %s" % [street.key(), junction])
+
 ## Overrides Crowd.use_car_free_start.
 func use_car_free_start(start: CarFreeStart) -> void:
 	_fake_car_free_start = start

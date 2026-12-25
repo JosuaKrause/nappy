@@ -46,7 +46,7 @@ func run(t: TestRunner) -> void:
 	_test_she_has_turned_onto_lesson_threes_street_once_she_walks_down_it(t, map)
 	_test_the_line_crosses_every_lesson_street_where_she_comes_onto_it(t, map)
 	_test_the_way_toward_her_is_on_the_sidewalk_nearer_her(t, map)
-	_test_the_ground_past_the_crossing_with_no_cars(t, map)
+	_test_the_ground_the_cars_come_in_on(t, map)
 	_test_a_route_of_five_lesson_streets_takes_the_layout_by_index(t, map)
 	_test_the_route_is_read_from_the_laid_ground(t)
 	_test_the_second_walks_route_is_read_from_the_laid_ground(t)
@@ -592,7 +592,7 @@ func _test_the_junctions_are_a_copy_of_the_chain(t: TestRunner, route: TutorialR
 	t.check(route.junctions().size() == 3, "the junctions answered are a copy")
 
 ## **The lessons stand on the streets the route's layout names**, day 1's: the first van's on the first,
-## the dog walker's on the second, the crossing with no cars at the start of the third and the yeller
+## the dog walker's on the second, the crossing with cars at the start of the third and the yeller
 ## on the fourth, the last, which ends at the park's corner. The park street carries none and is no
 ## lesson street.
 func _test_the_lessons_stand_on_the_streets_the_layout_names(t: TestRunner, map: CityMap) -> void:
@@ -601,12 +601,13 @@ func _test_the_lessons_stand_on_the_streets_the_layout_names(t: TestRunner, map:
 	var middle := func(street: StreetNetwork.Segment) -> Vector2i: return street.tile_rect().get_center()
 	t.check(route.is_on_lesson(TutorialLessons.Lesson.A_SHUT_SIDEWALK, middle.call(streets[0]))
 			and route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM, middle.call(streets[1]))
-			and route.is_on_lesson(TutorialLessons.Lesson.CROSSING_WITH_NO_CARS, middle.call(streets[2]))
+			and route.is_on_lesson(TutorialLessons.Lesson.CROSSING_WITH_CARS, middle.call(streets[2]))
 			and route.is_on_lesson(TutorialLessons.Lesson.TIMING_THE_YELLER, middle.call(streets[3])),
 			"the lessons stand on the four lesson streets, in order, the yeller on the last")
 	t.check(streets.size() == 4, "the route's lesson streets are the four before the park street")
-	t.check(not route.is_on_lesson(TutorialLessons.Lesson.CROSSING_WITH_CARS, middle.call(streets[2])),
-			"the crossing with cars is a junction, not a street")
+	t.check(not route.is_on_lesson(TutorialLessons.Lesson.CROSSING_WITH_NO_VAN, middle.call(streets[2])),
+			"the crossing with no van to send her is a junction, not a street")
+	t.check(route.street_crossed_with_cars() == streets[2], "the street she crosses with cars about is the third")
 	t.check(route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM,
 			streets[1].tile_rect().get_center())
 			and not route.is_on_lesson(TutorialLessons.Lesson.NOISE_WITH_LESS_ROOM,
@@ -616,7 +617,9 @@ func _test_the_lessons_stand_on_the_streets_the_layout_names(t: TestRunner, map:
 	var on_a_street := bare.lesson_streets()[0].tile_rect().get_center()
 	t.check(not bare.is_on_lesson(TutorialLessons.Lesson.A_SHUT_SIDEWALK, on_a_street)
 			and not bare.is_on_lesson(TutorialLessons.Lesson.TIMING_THE_YELLER, on_a_street)
-			and bare.ground_past_the_crossing_with_no_cars().is_empty()
+			and bare.ground_where_the_cars_come_in().is_empty()
+			and bare.ground_where_a_car_waits_for_her().is_empty()
+			and bare.street_crossed_with_cars() == null
 			and bare.lesson_slots().is_empty(),
 			"a route handed no layout teaches nothing: no street for any lesson, no slot")
 
@@ -704,31 +707,34 @@ func _test_the_line_crosses_every_lesson_street_where_she_comes_onto_it(t: TestR
 			far_left = far_left and not ground.has(tile)
 	t.check(line_held and far_left, "the line's ground is the line's sidewalks, not the far ones")
 
-## **The ground past the crossing with no cars starts on the sidewalk the line leaves lesson (4)'s
-## junction on**: the sidewalk she arrives toward, which the van shuts just past the box, and the
-## street's carriageway are not past it; the streets after it and the boxes past the junction are.
-func _test_the_ground_past_the_crossing_with_no_cars(t: TestRunner, map: CityMap) -> void:
+## **The cars come in on the half of the dog walker's street nearer the crossing with cars and on everything after it**, and
+## one waits from the box she comes onto that street by: never on the first van's street, whose crossing has no cars.
+func _test_the_ground_the_cars_come_in_on(t: TestRunner, map: CityMap) -> void:
 	var route := _lesson_route(map)
 	var streets := route.lesson_streets()
-	var past := route.ground_past_the_crossing_with_no_cars()
-	var line_in := true
-	for tile in map.rect_tiles(route.line_sidewalk(streets[2])):
-		line_in = line_in and _in_any(past, tile)
-	var far_out := true
-	for tile in map.rect_tiles(route.far_sidewalk(streets[2])):
-		far_out = far_out and not _in_any(past, tile)
-	t.check(line_in, "the sidewalk the line leaves lesson (4)'s junction on is past the crossing")
-	t.check(far_out, "the sidewalk she arrives toward, before the van, is not")
-	t.check(not _in_any(past, streets[2].tile_rect().get_center()),
-			"nor is lesson (4)'s carriageway")
-	t.check(not _in_any(past, _box(FAR).position) and not _in_any(past, streets[1].tile_rect().get_center()),
-			"nor the junction she crosses at, or the street before it")
-	t.check(_in_any(past, streets[3].tile_rect().get_center())
-			and _in_any(past, _box(Vector2i(4, 3)).position)
-			and _in_any(past, _box(Vector2i(4, 4)).position),
-			"the street after it and the boxes past its junction, lesson (5)'s and the last, are")
-	t.check(not _in_any(past, Lattices.game().box_origin(Vector2i(4, 4)) + Vector2i(4, 7)),
-			"the park street, which is no part of the route, is not")
+	var junctions := route.junctions()
+	var come_in := route.ground_where_the_cars_come_in()
+	var waits := route.ground_where_a_car_waits_for_her()
+	var before := streets[1]
+	var near := 0
+	var far := 0
+	var half := (before.tile_rect().size.x if before.horizontal else before.tile_rect().size.y) / 2
+	var towards := _box(junctions[2])
+	for tile in map.rect_tiles(before.tile_rect()):
+		var off := maxi(maxi(towards.position.x - tile.x, tile.x - towards.end.x + 1),
+				maxi(towards.position.y - tile.y, tile.y - towards.end.y + 1))
+		near += int(off <= half and not _in_any(come_in, tile))
+		far += int(off > half and _in_any(come_in, tile))
+	t.check(near == 0 and far == 0,
+			"they come in on the half of the dog walker's street that is nearer the crossing (%d tiles of it out, %d others in)"
+			% [near, far])
+	t.check(_in_any(come_in, _box(junctions[2]).position) and _in_any(come_in, streets[2].tile_rect().get_center())
+			and _in_any(come_in, streets[3].tile_rect().get_center()) and _in_any(come_in, _box(junctions[4]).position),
+			"and on every box and street from there on")
+	t.check(not _in_any(come_in, _box(junctions[1]).position) and _in_any(waits, _box(junctions[1]).position)
+			and _in_any(waits, before.tile_rect().position), "one waits from the box before that street on")
+	t.check(not _in_any(waits, streets[0].tile_rect().get_center()) and not _in_any(waits, _box(junctions[0]).position),
+			"and none on the first van's street")
 
 static func _in_any(rects: Array[Rect2i], tile: Vector2i) -> bool:
 	for rect in rects:

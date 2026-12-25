@@ -66,7 +66,7 @@ const THE_LOUD_CRASH := "car_accident_seal"
 ## running up or down that is only once she stands at this one's ramp. *Proposed, not asked for:* that the truck is the
 ## moving van.
 const SHUTS_HER_FIRST_SIDEWALK := "moving_van"
-## The row that shuts the sidewalk she comes by for (4), so she crosses with no cars about. *Proposed, not asked
+## The row that shuts the sidewalk she comes by for (4), so she crosses with cars about. *Proposed, not asked
 ## for:* another vehicle than (2)'s, so that she does not meet the same thing twice.
 const SHUTS_HER_SIDEWALK := "delivery_van"
 ## The row whose beat she times for (6).
