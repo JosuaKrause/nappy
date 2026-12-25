@@ -26,8 +26,8 @@ const ARMY_FROM_DAY := 13
 const BOOM_STEP_SECONDS := 0.05
 
 ## Where a boom's picture on a street running across is cut in three, in px below the middle of the road: above the first cut
-## stands the block at the upper curb with the arm that turns on it, once it is up; between the two hang the lowered arm and its
-## STOP signs over the upper lane; below the second lie the arm's end and the fork it rests in at the lower curb.
+## stand the cabinet at the upper curb, the signal beside it and the arm that turns on it, once it is up; between the two hangs the
+## lowered arm over the upper lane; below the second lie the arm's end and the fork it rests in at the lower curb.
 const BOOM_CUTS: Array[float] = [-45.0, 3.0]
 
 ## Seconds a booth's door stands open for the guard who comes out of it.
@@ -109,20 +109,20 @@ static var _booths_open: Dictionary[SidewalkFilling.Place, Picture] = {
 ## The boom from lowered to raised, over the road of a street running up the screen (`true`) and across it.
 static var _booms: Dictionary[bool, Array] = {
 	true: [
-		Picture.new("boom_up_0", Vector2(77.0, 34.0), Vector2(90.0, 9.0)),
-		Picture.new("boom_up_1", Vector2(77.0, 58.0), Vector2(101.0, 9.0)),
-		Picture.new("boom_up_2", Vector2(77.0, 90.0), Vector2(102.0, 9.0)),
-		Picture.new("boom_up_3", Vector2(77.0, 114.0), Vector2(90.0, 9.0)),
-		Picture.new("boom_up_4", Vector2(77.0, 126.0), Vector2(90.0, 9.0)),
-		Picture.new("boom_up_5", Vector2(77.0, 128.0), Vector2(90.0, 9.0)),
+		Picture.new("boom_up_0", Vector2(75.0, 54.0), Vector2(90.0, 15.0)),
+		Picture.new("boom_up_1", Vector2(75.0, 54.0), Vector2(101.0, 15.0)),
+		Picture.new("boom_up_2", Vector2(75.0, 91.0), Vector2(102.0, 15.0)),
+		Picture.new("boom_up_3", Vector2(75.0, 118.0), Vector2(89.0, 15.0)),
+		Picture.new("boom_up_4", Vector2(75.0, 130.0), Vector2(89.0, 15.0)),
+		Picture.new("boom_up_5", Vector2(75.0, 132.0), Vector2(89.0, 15.0)),
 	],
 	false: [
-		Picture.new("boom_across_0", Vector2(22.0, 90.0), Vector2(48.0, 59.0)),
-		Picture.new("boom_across_1", Vector2(22.0, 86.0), Vector2(57.0, 59.0)),
-		Picture.new("boom_across_2", Vector2(22.0, 100.0), Vector2(68.0, 59.0)),
-		Picture.new("boom_across_3", Vector2(22.0, 136.0), Vector2(85.0, 59.0)),
-		Picture.new("boom_across_4", Vector2(22.0, 174.0), Vector2(95.0, 59.0)),
-		Picture.new("boom_across_5", Vector2(22.0, 188.0), Vector2(96.0, 59.0)),
+		Picture.new("boom_across_0", Vector2(20.0, 100.0), Vector2(45.0, 66.0)),
+		Picture.new("boom_across_1", Vector2(20.0, 99.0), Vector2(45.0, 66.0)),
+		Picture.new("boom_across_2", Vector2(20.0, 99.0), Vector2(67.0, 66.0)),
+		Picture.new("boom_across_3", Vector2(20.0, 128.0), Vector2(87.0, 66.0)),
+		Picture.new("boom_across_4", Vector2(20.0, 172.0), Vector2(96.0, 66.0)),
+		Picture.new("boom_across_5", Vector2(20.0, 188.0), Vector2(98.0, 66.0)),
 	],
 }
 

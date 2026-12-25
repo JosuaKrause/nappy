@@ -1,7 +1,7 @@
 extends RefCounted
 ## `BoomLook`: the arm of a door's boom goes from lowered to raised and back one picture after the other, over the long
 ## shadow of the picture it shows, and on a street running across
-## the block it turns on stands behind the road, the STOP signs between its two lanes and its fork before them.
+## the cabinet it turns on stands behind the road, the arm between its two lanes and its fork before them.
 ## Drawn through a recording drawer (`DrawnEvent`) on a gate handed its shared state as a door's is.
 
 const DrawnEvent := preload("res://tests/drawn_event.gd")
@@ -14,7 +14,7 @@ func run(t: TestRunner) -> void:
 		await _test_the_arm_goes_up_and_down_by_its_pictures(t, street_runs_up)
 		await _test_a_boom_found_raised_is_raised(t, street_runs_up)
 	await _test_its_lamps_go_out_with_the_power(t)
-	await _test_its_signs_sort_between_the_two_lanes(t)
+	await _test_its_arm_sorts_between_the_two_lanes(t)
 	await _test_its_slices_are_the_whole_picture(t)
 
 func _test_its_lamps_go_out_with_the_power(t: TestRunner) -> void:
@@ -103,7 +103,7 @@ func _test_a_boom_found_raised_is_raised(t: TestRunner, street_runs_up: bool) ->
 	boom.free()
 	atlas.release(BarrierKit.PAGE)
 
-func _test_its_signs_sort_between_the_two_lanes(t: TestRunner) -> void:
+func _test_its_arm_sorts_between_the_two_lanes(t: TestRunner) -> void:
 	var atlas := _atlas()
 	var boom := _boom(t, false, GateState.new(DrawnEvent.AT), atlas)
 	await DrawnEvent.frames(t)
@@ -116,7 +116,7 @@ func _test_its_signs_sort_between_the_two_lanes(t: TestRunner) -> void:
 	t.check(feet.size() == 3 and feet[0] <= -road * 0.5 and feet[2] >= road * 0.5,
 			"whoever is on the road goes over what stands at the upper curb and under what stands at the lower (%s)" % [feet])
 	t.check(feet.size() == 3 and feet[1] > -lane and feet[1] < lane,
-			"the signs over the road hide a car of the upper lane and are hidden by one of the lower (%s)" % [feet])
+			"the arm over the road hides a car of the upper lane and is hidden by one of the lower (%s)" % [feet])
 	boom.free()
 	atlas.release(BarrierKit.PAGE)
 

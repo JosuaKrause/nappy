@@ -662,13 +662,15 @@ the point of its canvas that lies on the middle of its ground.
   is under the roof. Its guard stands on the boards: before the front on a street running up, beside it on one running across. The
   door stands open for `BarrierKit.DOOR_OPEN_SECONDS` when a guard comes out after her.
 - **The boom** goes up and comes down in six pictures of 50 ms (`BoomLook`), from the moment its body goes or comes. On a street
-  running across it turns on the upper curb, so the raised arm stands behind what is on the road. The arm is a yellow truss with red
-  and white stripes, and its STOP sign is fixed to it and turns with it, so it lies on its side when the arm is up; on a street running
-  across two plates stand on the arm, each turned a little to its own side. There the lowered arm is cut in three
-  (`BarrierKit.BOOM_CUTS`): the signs hang over the upper lane, before a car in it and behind one in the lower, and the fork at the
+  running across it turns on the upper curb, so the raised arm stands behind what is on the road. A thick yellow beam with red and white
+  plates let into it carries a shorter one that hangs 16 cm over the road, so nothing goes under it; between the two hangs the STOP sign,
+  fixed in the arm's own plane and turning with it, so it lies on its side when the arm is up. The arm turns on a steel cabinet beside the
+  lane, a short counterweight behind it, and rests in a fork; a signal beside the cabinet shows red until the arm is wholly up and then
+  nothing. On a street running across the arm is seen from its end, with red and white round its outer edges, and is cut in three
+  (`BarrierKit.BOOM_CUTS`): what hangs over the upper lane lies before a car in it and behind one in the lower, and the fork at the
   lower curb stands before both.
-- **With the city's power off** (`Blackout`, `EventManager.switch_power()`) the booth's lamp and window and the boom's lamps are
-  dark.
+- **With the city's power off** (`Blackout`, `EventManager.switch_power()`) the booth's lamp and window and the signal beside
+  the boom are dark.
 - **What counts as having met one** is a size of its own (`EventPictures.BARRIER_STANDS_AS`, `BOOTH_STANDS_AS`,
   `BOOM_STANDS_AS`), so a stove pipe or a sign above it does not say when she has seen it.
 

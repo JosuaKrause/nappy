@@ -8,8 +8,8 @@ extends SpreadLook
 ## a car is under it (`Crowd._stop_for_gates()`).
 ##
 ## **On a street running across it is three nodes** (`BarrierKit.BOOM_CUTS`). The arm turns on the upper curb, so raised it stands
-## behind whoever is on the road, signs and all; lowered, what hangs over the upper lane, the STOP signs with it, stands before a car
-## of that lane and behind one of the lower; and the arm's end and its fork at the lower curb stand before both.
+## behind whoever is on the road; lowered, what hangs over the upper lane stands before a car of that lane and behind one of the
+## lower; and the arm's end and its fork at the lower curb stand before both.
 
 ## Whether its arm is up, as last seen, and when that changed on the event's clock. An arm it finds up or down stays so.
 var _up := false

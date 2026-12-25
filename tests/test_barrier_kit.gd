@@ -1,19 +1,22 @@
 extends RefCounted
 ## `BarrierKit`, the pictures of what the police and the army put across a street: each is on the kit's page with its
 ## long shadow, its ground point inside its canvas, nothing of it lies where a man stands beside it, a sign beside a row faces
-## whoever comes from its side, and a roadblock changes
-## hands once.
+## whoever comes from its side, a boom that is down leaves no gap over the road, and a roadblock changes hands once.
 
 const BakedRegions := preload("res://tests/baked_regions.gd")
 
 ## How far beside the middle of a row, in px, its own pieces reach no more and a sign may stand.
 const CLEAR_OF_THE_ROW := 12
 
+## How far from the middle of the road, in px along the arm, the cabinet and the fork of a boom that is down begin.
+const CLEAR_OF_THE_POSTS := Vector2i(-64, 50)
+
 func run(t: TestRunner) -> void:
 	_test_every_picture_is_baked_with_its_shadow(t)
 	_test_every_piece_is_there_for_both_forces(t)
 	_test_a_piece_down_the_screen_leaves_a_man_his_place(t)
 	_test_a_sign_beside_a_row_faces_whoever_comes(t)
+	_test_a_boom_that_is_down_leaves_no_gap(t)
 	_test_the_roadblocks_change_hands_once_and_for_good(t)
 
 func _every_picture() -> Array[BarrierKit.Picture]:
@@ -111,6 +114,32 @@ func _test_a_sign_beside_a_row_faces_whoever_comes(t: TestRunner) -> void:
 				tops.reverse()
 			t.check(tops.size() > 2 and tops[0] < tops[tops.size() - 1], "%s: the sign %s of the row faces whoever comes from there (its top from %s)"
 					% [its.picture(), "left" if side < 0 else "right", tops])
+	atlas.release(BarrierKit.PAGE)
+
+## Down, the arm is wide above and narrow below, and hangs so close over the road that nothing goes under it *(2026-12-25: "the
+## trapezoid narrows to the bottom (since the boom closes off the street almost without gap and it needs to be narrower to not
+## collide with anything)")*: its lowest row is shorter than its topmost at both ends and lies within a few px of the road.
+func _test_a_boom_that_is_down_leaves_no_gap(t: TestRunner) -> void:
+	var atlas := AtlasLibrary.new()
+	atlas.acquire(BarrierKit.PAGE)
+	for powered: bool in [true, false]:
+		var its := BarrierKit.boom(true, 0, powered)
+		var picture := BakedRegions.picture(atlas.page_image(BarrierKit.PAGE), StringName(its.picture()))
+		var middle := Vector2i(its.middle().round())
+		var arm := picture.get_region(Rect2i(middle.x + CLEAR_OF_THE_POSTS.x, 0, CLEAR_OF_THE_POSTS.y - CLEAR_OF_THE_POSTS.x,
+				picture.get_height()))
+		var rows: Dictionary[int, Vector2i] = {}  # the first and the last column of each row that has something of the arm
+		for y in arm.get_height():
+			for x in arm.get_width():
+				if arm.get_pixel(x, y).a > 0.5:
+					rows[y] = Vector2i(x if y not in rows else rows[y].x, x)
+		var topmost: int = rows.keys().min()
+		var lowest: int = rows.keys().max()
+		t.check(rows[topmost].x < rows[lowest].x and rows[topmost].y > rows[lowest].y,
+				"%s: the arm is shorter below than above at both ends (%s above, %s below)"
+				% [its.picture().get_file(), rows[topmost], rows[lowest]])
+		t.check(absi(middle.y - lowest) <= 4, "%s: its lowest edge is a hand's breadth over the road (%d px)"
+				% [its.picture().get_file(), middle.y - lowest])
 	atlas.release(BarrierKit.PAGE)
 
 ## From the first day to the night of the escape: the police's stand first, and once the army's stand they stay.
