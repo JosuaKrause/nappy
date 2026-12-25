@@ -4,7 +4,7 @@
 
 **What the player gets:** the crane that shuts a street, between its barriers, is rendered from a model.
 
-**Modelled, and putting it into the game is what is left** (pull request #2765). They have said nothing yet of it. It does not wait for the player's yes (inbox #2785 in velvet-sparrow): it goes in as built, on the pick, and what is not answered stays a question on the page (#2231).
+**Modelled** (pull request #2765); **left are the swing they asked for, below, and putting it into the game.** It does not wait for the player's yes (inbox #2785 in velvet-sparrow): it goes in as built, on the pick, and what is not answered stays a question on the page (#2231).
 
 **Planned in** the kit of the entry sandy-penguin, and built there.
 
@@ -18,5 +18,7 @@
 - 2026-10-03: "red construction crane blocking the whole street" (inbox #450 in minty-hedgehog). Met with the old drawing: red, and it shuts the whole street. The model keeps both.
 - 2026-09-23, of the poles of the street's barriers: "the top construction pole is drawn above the barried when it should be behind" (PLAYTEST-124 21). It holds for the crane between its barriers.
 - 2026-10-05: "also static things like trees and main water breaks will count as seen but never influenced?" (inbox #577 in feathery-lynx), of the counter of what a player meets. Met on main: a thing that shuts a street makes no noise.
+- 2026-12-24, of the model: "looks good" (inbox #2800 in brisk-alpaca). The model is approved.
+- 2026-12-24: "Have the water tower swing a bit or something like that" (inbox #2800 in brisk-alpaca). **Open.** Read as (the assistant's reading): the water tank on the crane's hook swings.
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, whatever stands on a sidewalk, what shuts a whole street.

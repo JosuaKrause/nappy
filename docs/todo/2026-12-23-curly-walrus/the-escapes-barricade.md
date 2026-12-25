@@ -4,7 +4,7 @@
 
 **What the player gets:** the barricade, the pile that shuts a street on the last days and in the escape, is rendered from a model.
 
-**Modelled, and putting it into the game is what is left** (pull request #2781): what people carried out of their homes, with no sandbags and no wire, so that it is not taken for the army's or the police's roadblock (the builder's pick, open to the player's overturn).
+**Modelled** (pull request #2781); **left are what they asked changed, below, and putting it into the game.** The model is what people carried out of their homes, with no sandbags and no wire, so that it is not taken for the army's or the police's roadblock (the builder's pick, open to the player's overturn).
 
 ## What the player said of it
 
@@ -12,5 +12,6 @@
 - 2026-10-18: "also the barrier itself *still* causes excitement." · "No cost at all, ever" (inbox #788 in minty-lemur). Met on main: a barrier costs nothing by itself.
 - 2026-11-07, of the barricade day 13's column of trucks left behind: "the column barricade is also non blocking so none of the blocking rules apply anyway." (inbox #1177 in gray-dolphin). Replaced by "if you place it in the middle of the street it is blocking. The gaps are at either end not contiguous so they don't read as opening." (inbox #1182 in gray-dolphin), and that barricade is gone: "I don't think we need the column to add the barricade?" · "yes remove them" (inbox #1183 in gentle-owl). What is said of the gaps holds for the model: two narrow gaps at its ends do not read as a way.
 - 2026-11-09: "also there shouldn't be any barricades on the main road ever." (inbox #1186 in gentle-owl), "(this doesn't apply to escape)" (inbox #1186 in gentle-owl) said of the main road's open way. Met on main, and stays.
+- 2026-12-24, of the model, which the page calls "Barricade": "The object barrier needs some work." · "It's too sparse and eg the chair is standing upside down without falling over?" (inbox #2800 in brisk-alpaca). **Open.**
 
 **Rules of theirs that hold for it**, in the README of the entry [curly-walrus](README.md): every model, whatever stands on a sidewalk, what shuts a whole street.
