@@ -1,0 +1,109 @@
+diff --git a/src/events/simulation/event_streaming.gd b/src/events/simulation/event_streaming.gd
+index f35b9ac53..becfd1a19 100644
+--- a/src/events/simulation/event_streaming.gd
++++ b/src/events/simulation/event_streaming.gd
+@@ -54,6 +54,7 @@ func _entry_of(plan: EventPlan) -> StreamedPlan:
+ 	if entry == null:
+ 		entry = StreamedPlan.new()
+ 		_state[plan] = entry
++		_near_from = Vector2.INF
+ 	return entry
+ 
+ ## **The live event of `plan`** while it is in the world, null otherwise: for a caller that names or
+@@ -110,6 +111,7 @@ func add(plan: EventPlan) -> void:
+ ## is in the world; `EventsAhead.site_what_is_on_her_way()`).
+ func move_the_body(plan: EventPlan) -> void:
+ 	world.map().release_obstruction(plan.get_instance_id())
++	_near_from = Vector2.INF
+ 	_record_and_tell(plan)
+ 
+ ## Records `plan`'s body on the map, then tells the listener the tiles it covers, so what the
+@@ -148,6 +150,7 @@ func clear() -> void:
+ 		plan.leave_the_world(plan.saved())
+ 	_state.clear()
+ 	_walk.clear()
++	_forget_the_near_ones()
+ 	_repeating.clear()
+ 	_broadcast_clock = 0.0
+ 
+@@ -185,6 +188,7 @@ var _stream_radius := Tuning.EVENT_STREAM_RADIUS
+ ## Sets how close the player has to be for a planned event to exist. See `stream_radius()`.
+ func stream_within(radius: float) -> void:
+ 	_stream_radius = radius
++	_forget_the_near_ones()
+ 
+ ## How close the player has to be for a planned event to exist, `INF` when streaming is off.
+ func stream_radius() -> float:
+@@ -197,14 +201,15 @@ func stream_radius() -> float:
+ ## reach rebuilds it every other frame, and since a rebuilt instance starts its telegraph again
+ ## that is an event permanently crouching at her and never arriving.
+ ##
+-## **Asked of every plan on every physics tick**, several hundred of them, most of which stand at
+-## one point: so each plan is asked one question (`EventPlan.streaming_distance_from()`, which answers
+-## a point plan's distance by one expression and only a route through `distance_from()`) and one
+-## table lookup answers the rest; `EventPlan.is_kept_in_the_world()` is asked only of a plan in the
+-## world that she has walked beyond the hysteresis from.
++## **Asked on every physics tick, of the plans near enough to matter** (`_plans_to_ask()`), a tenth of
++## the several hundred a day holds: each is asked one question (`EventPlan.streaming_distance_from()`,
++## which answers a point plan's distance by one expression and only a route through
++## `distance_from()`) and one table lookup answers the rest; `EventPlan.is_kept_in_the_world()` is
++## asked only of a plan in the world that she has walked beyond the hysteresis from.
+ func stream_around(at: Vector2) -> void:
+ 	var stream_out_beyond := _stream_radius + Tuning.EVENT_STREAM_HYSTERESIS
+-	for plan in _walk.plans():
++	_find_the_near_ones(at)
++	for plan in _near:
+ 		# One question to the plan: its distance, infinite for a spent or an unplaced one.
+ 		var distance := plan.streaming_distance_from(at)
+ 		if distance == INF:
+@@ -225,6 +230,50 @@ func stream_around(at: Vector2) -> void:
+ 				and not _could_be_watched(entry.live, at):
+ 			stream_out(plan)
+ 
++## How far she may walk before the plans near her are looked for again, in px: about a second of her
++## walk, against a look at every plan of the day.
++const NEAR_FOR := 128.0
++
++## **The walk's plans `stream_around()` has anything to ask of while she is within `NEAR_FOR` of
++## `_near_from`**, in the walk's order: those within the reach she streams by and that much more, those
++## with an entry of their own (`_state`), wherever they stand, and those not placed yet, since her walk
++## may stand one near her on any tick (`EventPlan.stand_where()`). Every other one stands further from her than
++## it is streamed in at and is not in the world, whatever she does until then: a spent one never comes
++## back, and one her walk stands elsewhere has them picked again (`move_the_body()`).
++var _near: Array[EventPlan] = []
++var _near_from := Vector2.INF
++## What they were picked from: the walk's array (by identity) and how many of its plans.
++var _near_of: Array[EventPlan] = []
++var _near_count := 0
++
++## Picks `_near` again where she has left the ground it holds for, the walk is another, or a plan has got
++## an entry (`_entry_of()`) or been moved, and otherwise adds what the walk has gained since.
++func _find_the_near_ones(at: Vector2) -> void:
++	var all := _walk.plans()
++	if not is_same(all, _near_of) or all.size() < _near_count \
++			or _near_from.distance_squared_to(at) > NEAR_FOR * NEAR_FOR:
++		_near_of = all
++		_near_count = 0
++		_near_from = at
++		_near.clear()
++	if _near_count == all.size():
++		return
++	var within := _stream_radius + Tuning.EVENT_STREAM_HYSTERESIS + NEAR_FOR
++	for i in range(_near_count, all.size()):
++		var plan := all[i]
++		if plan.is_spent():
++			continue
++		if not plan.is_placed() or _state.has(plan) or plan.streaming_distance_from(_near_from) <= within:
++			_near.append(plan)
++	_near_count = all.size()
++
++## Has the plans near her picked again on the next look.
++func _forget_the_near_ones() -> void:
++	_near_of = []
++	_near_count = 0
++	_near_from = Vector2.INF
++	_near.clear()
++
+ ## The planned instance of the row `id` standing within a tile of `at`, put in the world now
+ ## wherever she is and kept there for the rest of the day — never streamed out — or null when today
+ ## plans none there. For a task that rides a planned place: day 8's burnt shell, whose mark she may
