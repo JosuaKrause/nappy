@@ -12,7 +12,7 @@ extends SpreadLook
 ## lower; and the arm's end and its fork at the lower curb stand before both.
 ##
 ## **On a street running up it is two** (`BarrierKit.BOOM_FOOT`): the arm, and the cabinet with the counterweight, which stand
-## nearer to the viewer than the wall of the booth beside them. *("here the counterweight is behind the building", inbox #2830.)*
+## nearer to the viewer than the wall of the booth beside them. *("here the counterweight is behind the building", inbox #2830 in bouncy-bunny.)*
 
 ## Whether its arm is up, as last seen, and when that changed on the event's clock. An arm it finds up or down stays so.
 var _up := false

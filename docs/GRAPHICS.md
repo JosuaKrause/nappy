@@ -765,7 +765,7 @@ Two men modelled in Blender on the body of the crowd's people, at the crowd's si
   paused game holds him; four ways, the ones a street runs, and none mirrored, since the blower is on his right. He faces the way the
   traffic beside him goes, and on a junction's corner away from the road (`PlanBuilder.parked_heading()`). No leaves lie before him and none
   fly (inbox #2809 in grassy-pelican).
-- **A pale puff of air comes out of the tube** (inbox #2825): it begins at the tube's mouth, follows the sweep, widens and thins out within a
+- **A pale puff of air comes out of the tube** (inbox #2825 in bouncy-bunny): it begins at the tube's mouth, follows the sweep, widens and thins out within a
   tile. It has a picture for each of the 40 steps, since it goes away from him on both ways of the sweep, drawn by the same look over him, or
   behind him where he faces up the screen. It has no body and no shadow, and his rim does not trace it.
 - Their badge and thought pictures are one picture of each (`EventPictures.YELLER`, `LEAF_BLOWER`).

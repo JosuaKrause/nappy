@@ -10,10 +10,10 @@ with that one: "I like the police one and the straight wires. The rings look not
 Of the first boom with its sign on it: "the boom looks nothing like its reference" · "also the stop sign shouldn't stick out" (inbox #2806), and:
 "the most obvious detail about the boom is the trapezoid narrows to the bottom (since the boom closes off the street almost without gap and it
 needs to be narrower to not collide with anything). while your version has a gap below the boom that one could almost drive under (with a sports
-car maybe) and it narrows to the top" (inbox #2813).
+car maybe) and it narrows to the top" (inbox #2813 in spotted-otter).
 
 Of the next one's foot, on the sheet beside the photographs: "how is the anchor and counterweight in front of the sand bags? that doesn't look
-right. also the counter weight is bigger" · "needs to be bigger", and on the clip: "here the counterweight is behind the building" (inbox #2830).
+right. also the counter weight is bigger" · "needs to be bigger", and on the clip: "here the counterweight is behind the building" (inbox #2830 in bouncy-bunny).
 
 **Claim.** Each stands on the ground the first version's stood on, so no body, place or way past changes. The booths are the first version's
 ("Don't use the guardhouses from my photos. I think yours looked better."), but for the sandbags beside the boom, which leave its counterweight
