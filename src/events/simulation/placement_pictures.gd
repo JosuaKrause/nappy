@@ -32,7 +32,8 @@ func vehicle_of(plan: EventPlan, map: WorldMap) -> DrawnBoxes.Drawn:
 		return null
 	var stance := BodyStance.of_plan(map, plan)
 	if is_a_crash:
-		# The run its two cars stand in, each a picture at its own feet, so the nearest of them sorts.
+		# The run the crash shuts, sorted at its lower end: wider than its two cars, which are one picture. Nobody else
+		# stands in that street.
 		var run := EventFootprints.drawn_box_of(row, stance.lies_vertically())
 		var covered := Rect2(stance.center() + run.position, run.size)
 		return DrawnBoxes.Drawn.new(covered, covered.end.y)
