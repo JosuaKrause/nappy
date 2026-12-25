@@ -44,6 +44,7 @@ func run(t: TestRunner) -> void:
 	await _test_the_man_a_patrol_car_lets_out_carries_the_amber_caret_before_his_stop(t)
 	await _test_the_mark_still_breathes(t)
 	await _test_a_figure_in_parts_carries_its_caret_over_them(t)
+	await _test_a_caret_under_an_overhang_is_drawn_over_it(t)
 	_atlas.release(SidewalkPeople.PAGE)
 	_atlas.release(SidewalkFilling.PAGE)
 	_atlas.release(&"events")
@@ -483,6 +484,51 @@ func _test_the_street_chase_running_at_her_is_never_red(t: TestRunner) -> void:
 	t.check(not red, "and no frame draws a chevron in the lethal colour")
 	t.check(as_projected, "its caret is drawn exactly as its projection says, every frame")
 
+## Where the world has something hanging over the street (`Overhangs`, the city edge's tunnel front), the caret over an
+## event under it is drawn on a node of its own on the warning layer, and elsewhere on the event itself. Wholly in the dark
+## there it is drawn nowhere.
+func _test_a_caret_under_an_overhang_is_drawn_over_it(t: TestRunner) -> void:
+	var def := Shipped.rows().by_id("cyclist")
+	if not def:
+		return
+	var route := PackedVector2Array([Vector2.ZERO, Vector2(1000.0, 0.0)])
+	var everywhere := Rect2(-2000.0, -2000.0, 4000.0, 4000.0)
+	for case: Array in [[true, false], [false, false], [true, true]]:
+		var hung_over: bool = case[0]
+		var in_the_dark: bool = case[1]
+		var world := WorldContext.new()
+		t.add_child(world)
+		if hung_over:
+			world.overhangs().add(everywhere, everywhere if in_the_dark else Rect2())
+		var where := WhereSheIs.nowhere()
+		var instance := EventInstance.new()
+		instance.setup(def, Vector2.ZERO, route, Vector2.RIGHT, EventSurroundings.new().reading(Shipped.rows()) \
+				.drawn_from(_atlas).drawn_in(world).hearing(where) \
+				.drawing_through(DrawnEvent.recording(instance, RecordingEventDrawer.new(_atlas))))
+		_advance(instance, def.telegraphs_for() + STEP)
+		where.tell(instance.global_position + Vector2(def.heard_within(), 0.0))
+		t.add_child(instance)
+		await t.get_tree().process_frame
+		await t.get_tree().process_frame
+		var carets := await _carets(t, instance)
+		var marks := instance.get_children().filter(func(child: Node) -> bool: return child is MarkNode)
+		if in_the_dark:
+			t.check(instance.source().caret_strength() > 0 and carets.is_empty(),
+					"with nothing of it to be seen no caret is drawn anywhere (%d)" % carets.size())
+		elif hung_over:
+			var reference := Node2D.new()
+			DrawLayer.draw_on(reference, DrawLayer.Layer.WARNING)
+			t.check(marks.size() == 1 and (marks[0] as MarkNode).z_index == reference.z_index
+					and not (marks[0] as MarkNode).z_as_relative, "under an overhang the caret is on the warning layer")
+			t.check(not carets.is_empty() and carets.all(func(each: Dictionary) -> bool:
+					return each["canvas"] == marks[0]), "and is drawn there, not on the event (%d)" % carets.size())
+			reference.free()
+		else:
+			t.check(marks.is_empty() and not carets.is_empty() and carets.all(func(each: Dictionary) -> bool:
+					return each["canvas"] == instance), "and elsewhere the event draws it itself (%d)" % carets.size())
+		instance.free()
+		world.free()
+
 ## The doubled caret's own question, on the row the vocabulary keeps the doubling for: a hard-fail
 ## row on a course that reaches her lethal radius is red, and the same row on a course that misses
 ## it — however loud its field still reads along the way — carries nothing at all.
@@ -822,6 +868,14 @@ func _test_a_figure_in_parts_carries_its_caret_over_them(t: TestRunner) -> void:
 		t.check(over and on_the_event.is_empty(),
 				"and its caret is drawn over his layers, never under them on the event (%d over, %d under)"
 						% [carets.size() if over else 0, on_the_event.size()])
+		# Taken out of the tree and put back, as an event never is in play today: the layers and the caret's node come
+		# back with it.
+		t.remove_child(instance)
+		t.add_child(instance)
+		var back := await _carets(t, instance)
+		t.check(not back.is_empty() and back.all(func(entry: Dictionary) -> bool:
+				return (entry["canvas"] as Node).get_parent() == instance and (entry["canvas"] as Node).get_index() > parts_at),
+				"and back in the tree his caret is over his layers as before (%d)" % back.size())
 		instance.free()
 
 ## The danger carets `instance` asks its drawer for, drawn in a real frame: it is put in the tree,

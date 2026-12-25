@@ -1435,9 +1435,9 @@ func has_left_the_map(at: float, limit: float) -> bool:
 	return at < -north_room or at > limit + south_room
 
 ## How far past the map's north edge a car departing into the tunnel exists: the depth of the
-## dark opening (`CityEdge.TUNNEL_DEPTH_TILES`, opaque at its far end) plus half a car, so the
+## dark opening (`CityEdge.DARK_FROM_PX`, opaque at its far end) plus half a car, so the
 ## car's rear is inside the dark before the car stops existing.
-const TUNNEL_ROOM := float(CityEdge.TUNNEL_DEPTH_TILES * Tuning.TILE_SIZE) + _LONG_ON_THE_SPINE * 0.5
+const TUNNEL_ROOM := CityEdge.DARK_FROM_PX + _LONG_ON_THE_SPINE * 0.5
 
 ## How far past the map's south edge a car on the spine exists: the length of the bridge deck
 ## (`CityEdge.BRIDGE_DECK_PX`) less a car, so it is never driving off the end of the deck.
@@ -1454,12 +1454,12 @@ const BRIDGE_ENTRY_MIN := Tuning.VIEW_HALF_EXTENT.y + Tuning.CAMERA_LOOK_AHEAD \
 const _LONG_ON_THE_SPINE := VehicleFootprint.CROWD_CAR_LONG * Tuning.PICTURES_UP_THE_SCREEN
 
 ## How far past the map's edge a car on the spine may be put coming in: onto the bridge deck to the
-## south, and to the north under the roof over the portal (`CityMap.outside_depth()` rows of
-## mountain drawn over the traffic) less half a car, so it exists only under the roof or in the
+## south, and to the north under the roof over the portal (as deep as the border band, `CityMap.outside_depth()`, and no
+## deeper than the mountain drawn over the traffic, `CityEdge.ROOF_PX`) less half a car, so it exists only under the roof or in the
 ## dark, never in the open. `TUNNEL_ROOM` is how shallow it may be put there: front and rear already
 ## inside the opaque dark.
 func _spine_room(south: bool) -> float:
-	return BRIDGE_RUN if south else _map.outside_depth() * float(Tuning.TILE_SIZE) \
+	return BRIDGE_RUN if south else minf(_map.outside_depth() * float(Tuning.TILE_SIZE), CityEdge.ROOF_PX) \
 			- _car.half_length(true)
 
 ## Pushes a spine car that has just rolled its entry past the map's edge out of anybody's sight:
@@ -1481,7 +1481,7 @@ func hide_the_spine_entry() -> void:
 ## `has_left_the_map()`: ordinary agents get one tile, northbound cars stop inside the dark.
 ##
 ## **A departure's tile of slack is never seen**: it happens at the edge of the field's own box,
-## hundreds of pixels from the camera, so the one frame it is a tile into the scree changes
+## hundreds of pixels from the camera, so the one frame it is a tile into the mountain changes
 ## nothing anybody is looking at. An entry is the one placement that can be the very first frame
 ## on screen, and the plain boundary is exactly where a player standing at the edge of the map is
 ## looking — so an ordinary walker or car may not land past it at all. A car arriving on the

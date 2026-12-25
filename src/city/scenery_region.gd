@@ -40,6 +40,9 @@ func lay(tile: Vector2i, rect: Rect2, source: int, coords: Vector2i, floor_from 
 			_lay_floor_under(rect, source, floor_from)
 		GroundPieces.Kind.EDGE:
 			_lay_edge(rect, source, coords)
+		GroundPieces.Kind.OPEN_EDGE:
+			_lay_floor_under(rect, source)
+			_lay_edge(rect, source, coords, true)
 		GroundPieces.Kind.MARK:
 			_lay_mark(rect, source, coords)
 	queue_redraw()
@@ -84,8 +87,8 @@ func _repeat(rect: Rect2, picture: Rect2, anchor: Vector2) -> void:
 ## An edge: the picture, 32 px across, flush with the side of `rect` its line is on, and the floor it lies
 ## beside in what is left of the rectangle. A rectangle narrower than the picture has the part of it at the
 ## line. Along the line it is laid by its place in the world, as a floor is, so the line runs on over a tile's
-## joint whatever the tiles along it measure.
-func _lay_edge(rect: Rect2, source: int, coords: Vector2i) -> void:
+## joint whatever the tiles along it measure. With `is_floored` the floor lies under all of it already.
+func _lay_edge(rect: Rect2, source: int, coords: Vector2i, is_floored := false) -> void:
 	var picture := _sheet.picture(source, coords)
 	if not picture.has_area():
 		return
@@ -107,7 +110,7 @@ func _lay_edge(rect: Rect2, source: int, coords: Vector2i) -> void:
 			edge.size.y = picture.size.y
 			rest.size.y = rect.size.y - picture.size.y
 			rest.position.y = rect.position.y if side.y > 0 else edge.end.y
-	if rest != rect:
+	if rest != rect and not is_floored:
 		_lay_floor_under(rest, source)
 	_repeat(edge, picture, anchor)
 

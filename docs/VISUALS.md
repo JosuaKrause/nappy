@@ -13,8 +13,8 @@ runtime can move it** — see "Baked atlases" below.
 The garbage sacks and the litter are rendered from models
 (`docs/GRAPHICS.md`, "Garbage sacks and litter"). The ground
 of the streets, alleys, squares, courtyards, her steps and the parks' paths is a family rendered from models
-(`art/illustrated/ground/`, `docs/GRAPHICS.md`, "The modelled ground"); the grass, the forest, the spoiled ground and the
-land round the city are under `art/tiles/`, with registered PNGs but for the sea wall.
+(`art/illustrated/ground/`, `docs/GRAPHICS.md`, "The modelled ground"); the grass, the forest and the spoiled ground
+are under `art/tiles/`, with registered PNGs, and the land round the city with its tunnel and its bridge is rendered from models too (`art/illustrated/city-edge/`).
 Trees, the overhead bollard cap and the ground tree bed have comic transfers. The rooftop water
 tank, HVAC units, skylights, vents, service bulkhead, pipe manifold and mounted duct run are a
 direct PNG family. The crowd's cars and pedestrians, the people of the parks, the policeman on foot, the robber, the guard and the police car are rendered
@@ -134,9 +134,10 @@ already holding. `src/city/prop.gd`, `src/city/litter.gd` and `src/city/city_dec
 `region()` and `native_size()` on region names rather than on loaded textures. Buildings, the
 street kit (the city edge, closure markers, traffic lights), the UI (`ModeButton`,
 `TouchControls`, `SaveIndicator`) and the interior (`InteriorScene`, `InteriorTileSet`) each
-acquire their own group as they enter the tree and release it as they leave. The events are two
-pages, `events` (the whole catalogue, the checkpoint kit and the finale's crater) and `men` (the
-policeman, the guard and the robber, whose walks of 32 pictures do not fit beside the rest), and
+acquire their own group as they enter the tree and release it as they leave. The events are three
+pages, `events` (the whole catalogue, the checkpoint kit and the finale's crater), `men` (those
+drawn from a model, whose walks of 32 pictures do not fit beside the rest) and `dogs` (the three
+dogs, for which the men's has no room), and
 `EventManager` holds one reference on each for its own life, which the screen-edge badge's
 silhouettes draw from too, so the thing at the edge of the screen and the thing in the street are
 the same pixels. The policemen who carry the barrier's poles on day 12 are a page of that day alone,
@@ -202,8 +203,8 @@ so the export keeps it. Curbs, street paint, crossings and damage are not compos
 arrangements selected by city seed and tile coordinates. Daily repaints start from the authored
 resource, keeping composition stable.
 
-**The modelled family and six whole tiles are in both bakes**: `bulkhead`, `fence`, `mountain`, `sand`, `scree` and `spoiled`, each
-its transfer in a default bake but `bulkhead`, the sea wall, which has no transfer and is its SVG's raster in both. **Grass and
+**The modelled families and one whole tile are in both bakes**: `spoiled` is
+its transfer in a default bake. **Grass and
 forest are in a default bake as their base and clumps alone**, so each is its composition or nothing: a recipe that cannot be
 carried out, for a missing base or grass feature, is a `push_error` naming the source and what was missing, and the test gate is
 red for it. A `tools/bake-atlases.sh --svg` page carries the two whole and no layer. Source IDs and gameplay geometry stay fixed

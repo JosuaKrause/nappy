@@ -27,6 +27,7 @@ func run(t: TestRunner) -> void:
 	_test_the_bake_is_not_stale(t)
 	_test_every_member_has_a_region(t, membership)
 	_test_a_transfer_only_ever_stands_in_for_its_own_source(t, membership)
+	_test_every_view_has_a_transfer_path_of_its_own(t)
 	_test_regions_do_not_overlap(t)
 	_test_geometry_needs_nothing_acquired(t)
 	_test_a_page_arrives_and_leaves_with_its_references(t)
@@ -109,15 +110,15 @@ func _check_the_drawn_pictures(t: TestRunner, group: String) -> int:
 	return 1
 
 ## **A transfer PNG stands in for its own SVG and for nothing else, so a view that has no transfer
-## of its own draws its own vector rather than a neighbour's picture.** The eight-view families
-## gain diagonals and frames at different times from their transfers — a mother's diagonal can have
-## a PNG while a walker's diagonal has none — and the one way a cardinal transfer could take a
-## diagonal's place, or a frame-a transfer a frame b's, is a lookup that maps two sources to one
-## PNG. So two things are asked. `AtlasLibrary.illustrated_path_for()` is one-to-one over the whole
-## membership and keeps each source's own file name, state suffix included. And every region a
-## diagonal or a transfer could be confused over — every `_diagonal` member, and every member that
-## has a transfer — is, pixel for pixel, the raster of its own source: its own PNG where the
-## default bake finds one, its own SVG where it does not or where the bake is `--svg`. Pixels rather
+## of its own draws its own vector rather than a neighbour's picture.** An eight-view family can
+## gain diagonals and frames at different times from their transfers, one view having a PNG while
+## its neighbour has none, and the one way a cardinal transfer could take a diagonal's place, or a
+## frame-a transfer a frame b's, is a lookup that maps two sources to one PNG. So two things are
+## asked. `AtlasLibrary.illustrated_path_for()` is one-to-one over the whole membership and keeps
+## each source's own file name, state suffix included. And every region a diagonal or a transfer
+## could be confused over — every `_diagonal` member, and every member that has a transfer — is,
+## pixel for pixel, the raster of its own source: its own PNG where the default bake finds one, its
+## own SVG where it does not or where the bake is `--svg`. Pixels rather
 ## than a size, because a swapped picture of the same canvas would keep the size and lose the view.
 func _test_a_transfer_only_ever_stands_in_for_its_own_source(t: TestRunner, membership: Dictionary) -> void:
 	var groups: Dictionary = membership.get("groups", {})
@@ -130,7 +131,6 @@ func _test_a_transfer_only_ever_stands_in_for_its_own_source(t: TestRunner, memb
 	var differing: Array[String] = []
 	var asked := 0
 	var diagonals_from_their_own_svg := 0
-	var diagonals_from_their_own_png := 0
 	for group: String in groups.keys():
 		var record: Dictionary = groups[group]
 		var members: Array = (record.get("members", []) as Array).duplicate()
@@ -155,11 +155,8 @@ func _test_a_transfer_only_ever_stands_in_for_its_own_source(t: TestRunner, memb
 				page = atlas.page_image(StringName(group))
 			var name := AtlasLibrary.region_name_for(member)
 			asked += 1
-			if diagonal:
-				if from_png:
-					diagonals_from_their_own_png += 1
-				else:
-					diagonals_from_their_own_svg += 1
+			if diagonal and not from_png:
+				diagonals_from_their_own_svg += 1
 			if expected == null or not _is_the_picture(page, name, expected):
 				differing.append("%s (from its own %s)" % [member, "png" if from_png else "svg"])
 	t.check(shared.is_empty(), "no two sources share one transfer path (%s)"
@@ -168,18 +165,22 @@ func _test_a_transfer_only_ever_stands_in_for_its_own_source(t: TestRunner, memb
 			% ", ".join(renamed.slice(0, 5)))
 	t.check(differing.is_empty(), "every region asked about is its own source's raster (%s)"
 			% ", ".join(differing.slice(0, 5)))
-	# The guards that the sweep asked about both halves of the question: diagonals drawn from their
-	# own vector beside a transfer family, and — in the default bake — diagonals drawn from their
-	# own transfer.
+	# The guard that the sweep asked about diagonals drawn from their own vector.
 	t.check(diagonals_from_their_own_svg > 0,
 			"there were diagonals drawn from their own SVG to ask about (%d)"
 			% diagonals_from_their_own_svg)
-	if png_bake:
-		t.check(diagonals_from_their_own_png > 0,
-				"there were diagonals drawn from their own transfer to ask about (%d)"
-				% diagonals_from_their_own_png)
 	t.check(asked >= FEWEST_CREDIBLE_REGIONS / 4,
 			"there were regions to compare (%d)" % asked)
+
+## **A diagonal or a second frame has a transfer path of its own, never its cardinal's or its first
+## frame's.** Asked of made-up names, so it holds whether or not the tree has such a picture with a
+## transfer: the bake takes whatever PNG stands at the path this answers, for every name alike.
+func _test_every_view_has_a_transfer_path_of_its_own(t: TestRunner) -> void:
+	for view: String in ["thing_side", "thing_side_b", "thing_front_diagonal",
+			"thing_front_diagonal_b"]:
+		var transfer := AtlasLibrary.illustrated_path_for("art/made_up/%s.svg" % view)
+		t.check(transfer == "res://art/illustrated/svg-transfer/made_up/%s.png" % view,
+				"%s stands in from its own transfer path (%s)" % [view, transfer])
 
 ## Whether region `name` of `page`, laid on its canvas, is `expected`: the canvas is as large, the part
 ## the page holds is the same bytes as the same part of `expected`, and what the page leaves out is

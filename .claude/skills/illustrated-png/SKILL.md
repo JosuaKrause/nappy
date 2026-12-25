@@ -68,12 +68,12 @@ a direct family's exact raw generated source, prompt, hashes, deterministic regi
 anchors and human review verdict in family evidence; list each direct PNG in atlas membership. This
 authorization does not make PNG-first the default for another family. What a script makes from a model
 or a simulation is a direct family too, held by its scripts in the place of a prompt:
-`art/illustrated/crowd-walkers/`, `art/illustrated/park-people/`, `art/illustrated/park-benches/`, `art/illustrated/policeman/`, `art/illustrated/shouter/`, `art/illustrated/{sweeper,leaves}/`, `art/illustrated/garbage/`, `art/illustrated/{mother,father,mother-carrying,father-carrying,stroller}/`,
+`art/illustrated/crowd-walkers/`, `art/illustrated/park-people/`, `art/illustrated/park-benches/`, `art/illustrated/policeman/`, `art/illustrated/shouter/`, `art/illustrated/{sweeper,leaves}/`, `art/illustrated/garbage/`, `art/illustrated/{dog-walker,walked-dog,loose-dog,charging-dog}/`, `art/illustrated/{mother,father,mother-carrying,father-carrying,stroller}/`,
 the police car and the event vehicles at real size, `art/illustrated/event-vehicles/`, the taxi among the crowd's cars `art/illustrated/crowd-taxi/`
 (inbox #2334 in pebbly-otter), `art/illustrated/long-shadows/`, the smoke over a burning building,
 `art/illustrated/burning-building/`, and the street's lamps, traffic lights, lights for people on foot, hydrant, mailboxes, newspaper boxes, bicycle stands
 and bins, `art/illustrated/street-fixtures/` (their long shadows are in `long-shadows/`), the ground of the streets, alleys,
-squares, courtyards and parks' paths, `art/illustrated/ground/`, and the houses' fronts,
+squares, courtyards and parks' paths, `art/illustrated/ground/`, the two ways out of the city with the mountainside, the sea wall and the fence, `art/illustrated/city-edge/`, and the houses' fronts,
 `art/illustrated/house-fronts/`, part by part (inbox #2439 in bouncy-llama), with the fire in their openings,
 `art/illustrated/front-fire/`.
 
