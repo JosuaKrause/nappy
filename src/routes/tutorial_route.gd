@@ -574,8 +574,8 @@ func _lay_the_places() -> void:
 func _touches_the_remembered_park(junction: Vector2i) -> bool:
 	return _map.lattice().with_the_streets_round(_remembered_park).intersects(_box(junction))
 
-## **The ground she stands on when the cars come in**, as tile rects: the half of the street before lesson (4)'s that
-## is nearer it, and everything of the route from there on (`CarFreeStart`). So far before the crosswalk that a car put
+## **The ground she stands on when the cars come in**, as tile rects: the two thirds of the street before lesson (4)'s that
+## are nearer it, and everything of the route from there on (`CarFreeStart`). So far before the crosswalk that a car put
 ## down out of her sight is before it as she is at the curb (`CarsComingBy`), and so near it that no car is in her picture until the dog
 ## walker is behind her. Empty on a route too short for lesson (4), or with no street before it.
 func ground_where_the_cars_come_in() -> Array[Rect2i]:
@@ -584,15 +584,15 @@ func ground_where_the_cars_come_in() -> Array[Rect2i]:
 	if index < 1:
 		return rects
 	var before := _streets[index - 1]
-	var half := before.tile_rect()
+	var last := before.tile_rect()
 	var on := _junctions[index] - before.other_end(_junctions[index])
 	if before.horizontal:
-		half.size.x /= 2
+		last.size.x = last.size.x * 2 / 3
 	else:
-		half.size.y /= 2
+		last.size.y = last.size.y * 2 / 3
 	if on.x + on.y > 0:
-		half.position = before.tile_rect().end - half.size
-	rects.append(half)
+		last.position = before.tile_rect().end - last.size
+	rects.append(last)
 	for i in range(index, _streets.size()):
 		rects.append(_streets[i].tile_rect())
 	for i in range(index, _junctions.size()):
