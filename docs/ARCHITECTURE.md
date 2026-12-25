@@ -641,7 +641,7 @@ src/
 	  views/                how an event looks, asked of the event and, in the family looks,
 	                         still partly read off its public state: `EventPictures` names
 	                         every picture (each a region of the baked `events` page, the men drawn
-	                         from a model on the `men` page beside it) and the
+	                         from a model on the `men` page beside it and the dogs on `dogs`) and the
 	                         tables that pick one, and a thought's picture as a `ThoughtPicture`
 	                         (`views/thought_picture.gd`: region names, each with the rect it is
 	                         laid in on one canvas at the size its maker hands it, overlaid or side by side),
@@ -1103,6 +1103,7 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/shouter/    the man who shouts, his round of two walks, rendered from a Blender model
   illustrated/sweeper/    the man with the leaf blower, and
   illustrated/leaves/     the leaves ahead of him and what flies over them, rendered from Blender models
+  illustrated/dog-walker/, walked-dog/, loose-dog/, charging-dog/  the man who walks a dog and the three dogs, rendered from Blender models
   illustrated/robber/     the robber in every pose, rendered from a Blender model
   illustrated/guard/      the guard in every pose, rendered from a Blender model
   illustrated/{mother,father,stroller}/  each parent pushing, and the stroller, rendered from Blender models
@@ -1140,7 +1141,7 @@ tools/
   bake_atlases.gd         the bake itself, run headless with --script; rasterizes every member
                           with the engine's own rasterizer, cuts a sprite to the part of its
                           canvas that is not empty, and packs it into its page with a
-                          greedy free-rectangle packer, roughly square
+                          greedy free-rectangle packer, tallest first, roughly square
   audit-pck.sh            list an exported .pck and report the baked constituents left in it,
                           and any page its own regions.json names no group for; --fatal makes
                           either an error, which is how export-web.sh runs it

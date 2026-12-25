@@ -1,5 +1,5 @@
 extends RefCounted
-## The events draw from the baked `events` page, and the men drawn from a model from the `men` page beside it, rather than from individually preloaded
+## The events draw from the baked `events` page, and those drawn from a model from the `men` and the `dogs` page beside it, rather than from individually preloaded
 ## textures or a runtime-packed group per family. `tests/test_event_views.gd`,
 ## `tests/test_event_strides.gd` and `tests/test_events_catalogue.gd` pin the drawing selection
 ## itself — which picture a look, a view, a stride frame or a checkpoint fixture reaches for;
@@ -33,13 +33,13 @@ const StreetMap := preload("res://tests/fixtures/street_map.gd")
 const PageLog := preload("res://tests/atlas_page_log.gd")
 
 ## The pages an event is drawn from.
-const PAGES: Array[StringName] = [EventPictures.ATLAS_GROUP, ModelledFigure.ATLAS_GROUP, &"vehicle_police_car"]
+const PAGES: Array[StringName] = [EventPictures.ATLAS_GROUP, ModelledFigure.ATLAS_GROUP,
+		ModelledFigure.DOGS_ATLAS_GROUP, &"vehicle_police_car"]
 
 func run(t: TestRunner) -> void:
 	_test_every_picture_the_events_can_draw_is_on_the_events_page(t)
 	_test_every_look_a_row_can_carry_has_pictures_on_the_page(t)
 	_test_every_badge_silhouette_is_on_the_page(t)
-	_test_both_dog_families_draw_their_accepted_transfers(t)
 	_test_the_pelican_has_no_illustrated_png(t)
 	_test_the_manager_holds_its_page_for_its_own_life(t)
 	_test_the_manager_holds_the_days_own_pages_for_that_day(t)
@@ -129,7 +129,7 @@ func _test_every_look_a_row_can_carry_has_pictures_on_the_page(t: TestRunner) ->
 					pages[picture] = SiteCrew.PAGE if look == EventDef.Look.ROADWORKS else SidewalkPeople.PAGE
 		for figure in EventPictures.modelled(look):
 			for picture: String in ModelledPictures.all(figure):
-				pages[picture] = ModelledFigure.ATLAS_GROUP
+				pages[picture] = ModelledFigure.DOGS_ATLAS_GROUP if "-dog/" in picture else ModelledFigure.ATLAS_GROUP
 		if look == EventDef.Look.LEAF_BLOWER:
 			for way: String in ["east", "south", "west", "north"]:
 				pages["illustrated/leaves/heap_%s" % way] = ModelledFigure.ATLAS_GROUP
@@ -167,27 +167,6 @@ func _test_every_badge_silhouette_is_on_the_page(t: TestRunner) -> void:
 		t.check(AtlasTable.baked().group_of(name) in pages, "'%s' badge draws %s from one of %s"
 				% [def.id(), icon.get_file(), pages])
 	t.check(checked > 0, "some row offered a badge silhouette to check (%d)" % checked)
-
-## Both dog families draw the comic pictures the player accepted *(2026-09-27, dotted-panda: "the
-## graphics should be used in game")*: every picture the normal dog (the dog walker's and the loose
-## dog's) can draw, and every frame of the charging dog's gallop, has its transfer PNG beside its
-## SVG, so the default bake — every release and every CI run — bakes the PNG.
-## `tests/test_atlas_library.gd` holds each baked region to its own PNG pixel for pixel; this holds
-## that there is a PNG to hold it to. The charging dog's rest and alert are drawn from their SVGs,
-## which the player judges in the game (inbox #748: "yes that's what I've been saying all along").
-func _test_both_dog_families_draw_their_accepted_transfers(t: TestRunner) -> void:
-	var pictures: Dictionary = {}
-	for picture in EventPictures.family_sources(EventDef.Look.LOOSE_DOG):
-		pictures[picture] = true
-	for table: Dictionary in [EventPictures.CHARGING_DOG_BY_VIEW,
-			EventPictures.CHARGING_DOG_BY_VIEW_B]:
-		for view: String in table.keys():
-			pictures[str(table[view])] = true
-	t.check(not pictures.is_empty(),
-			"the normal dog and the gallop had pictures to check (%d)" % pictures.size())
-	for picture: String in pictures.keys():
-		var transfer := AtlasLibrary.illustrated_path_for("art/%s.svg" % picture)
-		t.check(FileAccess.file_exists(transfer), "%s is drawn from %s" % [picture, transfer])
 
 ## The pelican cyclist stays SVG: the bake rasterizes it like any SVG, and it is never a converted
 ## PNG *(inbox #437 in minty-hedgehog: "converted to PNG during atlas creation but otherwise it will
