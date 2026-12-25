@@ -26,22 +26,6 @@ import washout  # noqa: E402
 from pieces import S, Rendered, Scene, save, thing_picture  # noqa: E402
 
 
-def damp(picture, hole, foot):
-    """The wet ground round the hole, laid under what is there: a dark film on the street's own picture."""
-    rows, columns = np.mgrid[0 : picture.shape[0], 0 : picture.shape[1]]
-    t, s = hole.back(columns + 0.5 - foot[0], (foot[1] - rows - 0.5) / S)
-    way = np.arctan2(s, t)
-    off = np.hypot(t, s) - hole.rim(way)
-    film = np.where((off > -1) & (off < 15.0 + 9.0 * hole.rough(way, 13, 91) + 4.0 * washout.noise(t / 6.0, s / 6.0, 92)), 0.34, 0.0)
-    alpha = picture[..., 3]
-    whole = alpha + film * (1 - alpha)
-    out, shown = picture.copy(), whole > 0
-    mixed = picture[..., :3] * alpha[..., None] + np.array([0.13, 0.10, 0.10]) * (film * (1 - alpha))[..., None]
-    out[shown, :3] = mixed[shown] / whole[shown][:, None]
-    out[..., 3] = whole
-    return out
-
-
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(prog="render.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -49,6 +33,7 @@ def main():
     parser.add_argument("--only", nargs="*", help="these pictures alone")
     parser.add_argument("--at", nargs="*", type=int, help="of the loop these pictures alone; none of them renders the still alone")
     parser.add_argument("--rows", nargs="*", type=int, default=[0, 1], help="the rows of barricades: 0, 1 or both")
+    parser.add_argument("--moving", action="store_true", help="leave the still out")
     parser.add_argument("--samples", type=int, default=16, help="rays of light to a fine pixel")
     parser.add_argument("--card", action="store_true", help="render on the graphics card, through CUDA")
     options = parser.parse_args(argv)
@@ -64,16 +49,16 @@ def main():
         if options.only and name not in options.only:
             continue
         dry = Scene()
-        washout.still(dry, hole)
+        washout.still(dry, hole, options.rows)
         west, east, low, high = bench.bounds(dry)
         canvas = (int(west) - 3, int(low) - 3, (int(east) + 6 - int(west), int(high) + 6 - int(low)))
-        for k in [None, *(range(spill.PICTURES) if options.at is None else options.at)]:
+        for k in [*([] if options.moving else [None]), *(range(spill.PICTURES) if options.at is None else options.at)]:
             scene = Scene()
             washout.still(scene, hole, options.rows)
             if k is not None:
                 spill.water(scene, hole, k / spill.PICTURES)
             small, _fine, at, _north = thing_picture(scene, out / "scratch", options.samples, canvas)
-            save(damp(small, hole, at), out / (f"{name}.png" if k is None else f"{name}_{k:02d}.png"))
+            save(small, out / (f"{name}.png" if k is None else f"{name}_{k:02d}.png"))
             print("made", name, k, flush=True)
         table[name] = {"foot": [int(v) for v in at], "size": list(canvas[2])}
         listed.write_text(json.dumps(table, indent=1) + "\n")

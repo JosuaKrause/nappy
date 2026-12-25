@@ -15,13 +15,16 @@ from street import ACROSS_CURB, ACROSS_WALL, ASPHALT, ASPHALT_LIGHT, SLAB, SLAB_
 from works import HIGH, LOW, road_piece
 
 TAU = math.tau
+GAP = 14.0  # how far the two lengths of the main stand off each other
+SPRUNG = {-1: (-1.0, -1.0), 1: (3.5, 5.5)}  # how far the open end of either lies toward the viewer and down
+MISSING = (0.20, 1.35)  # which part of the left length's collar is gone, the ways round it
 CONCRETE = ("aaa294", "b7afa0", "978f82")
 GRANITE = "a9a49b"
+COLLAR = "b98660"
 RUST, RUST_LIGHT, RUST_DARK, LIME, INSIDE, BROKEN = "8c573f", "a06a4b", "6f4335", "a8937a", "2a1c1a", "c98f68"
 WET = {"sand": "8f744f", "sand light": "a5875d", "earth": "6b4f39", "earth light": "7d5f46", "earth dark": "4f3a2c", "gravel": "74706b", "black": "241a18"}
 STONES = ("85827e", "9c9993", "6c6a69", "a08f73")
 CABLES = ("d9642f", "2d2b30", "3f6fa8", "2d2b30")
-MUD = ("76593f", "846548", "664b36")
 
 
 def lattice(k, seed):
@@ -105,7 +108,7 @@ class Hole:
         mouth = np.exp(-(((s - self.main) / 15.0) ** 4)) * np.clip(np.abs(np.cos(a)) * 1.6 - 0.6, 0, 1)
         out = np.hypot(t, s) / (self.rim(a) + 7.0 - 6.0 * bay * (1 - mouth) + 26.0 * mouth + 2.0 * noise(t / 5.0, s / 5.0, 33))
         steep = 4.4 + 1.6 * self.rough(a, 11, 35)
-        deep = self.deep(t) + 5.0 * np.exp(-(((t - self.burst) / 34.0) ** 2) - ((s - self.main + 36.0) / 18.0) ** 2)
+        deep = self.deep(t) + 5.0 * np.exp(-(((t - self.burst) / 36.0) ** 2) - ((s - self.main + 48.0) / 22.0) ** 2)
         fans = sum(high * np.clip(1 - np.hypot(t - p, s - q) / wide, 0, 1) ** 1.3 for p, q, high, wide in self.fans())
         return np.minimum(-7.0, -7.0 - (deep - 7.0) * (1 - np.clip(out, 0, 1.0) ** steep) + fans + 0.7 * noise(t / 5.0, s / 5.0, 37))
 
@@ -116,11 +119,11 @@ class Hole:
 
     @property
     def axis(self):
-        return -float(self.deep(self.burst)) + 11.0  # the main's middle
+        return -float(self.deep(self.burst)) + 13.0  # the main's middle
 
 
 ACROSS = Hole(False, (0.0, 18.0), (76.0, 74.0), 0.07, 6.0, 30.0, (-104.0, 104.0))
-UP = Hole(True, (12.0, 2.0), (68.0, 75.0), -0.09, -6.0, 31.0, (-112.0, 90.0), 11)
+UP = Hole(True, (12.0, 2.0), (68.0, 75.0), -0.09, -6.0, 31.0, (-120.0, 90.0), 11)
 
 
 def around(scene, hole):
@@ -147,6 +150,7 @@ def edge(scene, hole, chance):
         a += step
     for first, last in marks:
         road, shelf = hole.off_the_road((first + last) / 2) <= 0, chance.random() < 0.45
+        shelf = shelf and all(abs(math.remainder((first + last) / 2 - math.radians(p.way), TAU)) > 0.3 for p in FALLEN[hole.up] if p.kind == "lined")
         turns = np.linspace(first, last, max(3, round((last - first) * 24)))
 
         def lip(least, most, low, high, color, line, sag=0.0, turns=turns):
@@ -220,77 +224,96 @@ def ground(scene, hole, chance):
             rock(scene, hole.at(t, s, high + size * 0.15), size, chance.choice(STONES), chance)
 
 
+def on_length(hole, way, u, a, out):
+    """A place on one of the two lengths of the main: `way` -1 is the length on the left and 1 the one on the right, `u` how far from its open
+    end, `a` the way round it, 0 toward the viewer and counted up over the top, `out` from its middle. Each lies askew to its open end."""
+    aside, down = SPRUNG[way]
+    k = max(0.0, 1.0 - max(u, -GAP) / 80.0)
+    return hole.at(hole.burst + way * (GAP / 2 + u), hole.main - aside * k - out * math.cos(a), hole.axis - down * k + out * math.sin(a))
+
+
+def collar(scene, hole, way, low, high, parts, color, r=9.5, wide=5.0):
+    """A flange, the collar cast on the end of a length, from `low` to `high` along it. `parts` are the pieces of it that are left, each from one
+    way round to another; where one ends the iron is broken."""
+    for first, last in parts:
+        turns, whole = np.linspace(first, last, max(3, round((last - first) * 9))), last - first > TAU - 0.01
+        n, points = len(turns), []
+        for u, out in ((low, r - 1.0), (low, r + wide), (high, r + wide), (high, r - 1.0)):
+            for k, a in enumerate(turns):
+                ragged = 0.0 if whole or 0 < k < n - 1 else 0.10 * math.sin(3.0 * u + out)
+                points.append(on_length(hole, way, u, a + ragged, out))
+        scene.thing(3.0, 2.2)
+        scene.add(points, [(j * n + k, j * n + k + 1, (j + 1) % 4 * n + k + 1, (j + 1) % 4 * n + k) for j in range(4) for k in range(n - 1)], color)
+        if not whole:
+            scene.add(points, [(0, n, 2 * n, 3 * n), (n - 1, 2 * n - 1, 3 * n - 1, 4 * n - 1)], BROKEN)
+
+
 def broken_main(scene, hole, chance, r=9.5):
-    """The old cast-iron main, bared as far as the hole goes, a piece blown out of its side and top, and a crack that runs on along it."""
-    s0, z0, far = hole.main, hole.axis, hole.half[0] * 1.2 + 24.0
-    sides, step = 56, 1.5
-    ts = np.arange(-far, far + step, step)
-
-    def spot(t, a, out):  # a = 0 to the side the water flies to, counted up over the top
-        return hole.at(t, s0 - out * math.cos(a), z0 + out * math.sin(a))
-
-    ring = []  # the outline of the break, (t, a)
-    for k in range(26):
-        w = TAU * k / 26
-        jag = 1.0 + (0.24 if k % 2 else -0.12) * chance.uniform(0.6, 1.2)
-        ring.append((hole.burst + 20.0 * math.cos(w) * jag, 1.05 + 1.05 * math.sin(w) * jag))
-
-    def gone(t, a):
-        a, inside = (a + math.pi) % TAU - math.pi, False
-        for (t0, a0), (t1, a1) in zip(ring, [*ring[1:], ring[0]], strict=True):
-            if (a0 > a) != (a1 > a) and t < (t1 - t0) * (a - a0) / (a1 - a0) + t0:
-                inside = not inside
-        return inside
-
+    """The old cast-iron main, bared as far as the hole goes. It came apart where two of its lengths meet: they stand off each other and out of
+    line, a piece of the one collar is gone, most bolts are sheared and the gasket hangs out."""
+    long, sides = hole.half[0] * 1.2 + 34.0, 48
     turns = [TAU * k / sides for k in range(sides)]
-    for out, color, line in ((r, RUST, (3.5, 1.5)), (r - 1.6, INSIDE, (0, 0))):
-        points = [spot(t, a, out) for t in ts for a in turns]
-        faces = [(i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k)
-                 for i in range(len(ts) - 1) for k in range(sides) if not gone(ts[i] + step / 2, turns[k] + math.pi / sides)]  # fmt: skip
-        scene.thing(*line)
-        scene.add(points, faces, color, True)
-    scene.thing(1.6, 1)  # the iron's own thickness, bright where it broke
-    n = len(ring)
-    scene.add([spot(t, a, out) for out in (r + 0.5, r - 2.4) for t, a in ring], [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)], BROKEN)
-    for way, long in ((1, 46.0), (-1, 34.0)):  # the crack, open at the break and a hair at its end
-        t, a, left, right = hole.burst + way * 18.0, 1.35, [], []
-        while abs(t - hole.burst) < 15 + long:
-            half = 0.17 * (1 - (abs(t - hole.burst) - 15) / long) ** 0.6 + 0.03
-            left.append(spot(t, a - half, r + 0.35))
-            right.append(spot(t, a + half, r + 0.35))
-            t, a = t + way * chance.uniform(3, 6.5), min(1.7, max(0.6, a + chance.choice((-1, 1)) * chance.uniform(0.12, 0.3)))
-        scene.thing(0, 0)
-        m = len(left)
-        scene.add([*left, *right], [(k, k + 1, m + k + 1, m + k) for k in range(m - 1)], "1d1212")
-    for _ in range(38):  # rust and lime in flakes
-        t, a, long, wide = chance.uniform(-far + 8, far - 8), chance.uniform(0.2, 2.8), chance.uniform(3, 10), chance.uniform(0.14, 0.38)
-        if abs(t - hole.burst) < 30:
-            continue
-        flake = [spot(t + math.cos(w) * long * chance.uniform(0.7, 1.1), a + math.sin(w) * wide * chance.uniform(0.7, 1.1), r + 0.2) for w in (TAU * k / 9 for k in range(9))]
-        scene.thing(0, 0)
-        scene.add([spot(t, a, r + 0.35), *flake], [(0, 1 + k, 1 + (k + 1) % 9) for k in range(9)], chance.choice((RUST_LIGHT, RUST_DARK, RUST_DARK, LIME)))
-    joint = -0.70 * hole.half[0]
-    for off, color in ((-2.0, RUST_DARK), (2.4, RUST)):
-        scene.thing(2.2, 1.2)
-        scene.tube([hole.at(joint + off - 1.4, s0, z0), hole.at(joint + off + 1.4, s0, z0)], r + 3.0, color, 26)
+    for way in (-1, 1):
+        us = [0.0, *np.arange(1.5, long, 4.0)]
+        for out, color, line in ((r, RUST, (3.5, 1.5)), (r - 1.9, INSIDE, (0, 0))):
+            points = [on_length(hole, way, u, a, out) for u in us for a in turns]
+            scene.thing(*line)
+            scene.add(points, [(i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k)
+                               for i in range(len(us) - 1) for k in range(sides)], color, True)  # fmt: skip
+        scene.thing(1.2, 1)  # the iron's own thickness at the open end
+        scene.add([on_length(hole, way, 0.0, a, out) for out in (r, r - 1.9) for a in turns],
+                  [(k, (k + 1) % sides, sides + (k + 1) % sides, sides + k) for k in range(sides)], BROKEN)  # fmt: skip
+        for _ in range(22):  # rust and lime in flakes
+            u, a, far, wide = chance.uniform(14 if way > 0 else 40, long - 8), chance.uniform(0.2, 2.8), chance.uniform(3, 9), chance.uniform(0.14, 0.36)
+            flake = [on_length(hole, way, u + math.cos(w) * far * chance.uniform(0.7, 1.1), a + math.sin(w) * wide * chance.uniform(0.7, 1.1), r + 0.2)
+                     for w in (TAU * k / 9 for k in range(9))]  # fmt: skip
+            scene.thing(0, 0)
+            scene.add([on_length(hole, way, u, a, r + 0.35), *flake], [(0, 1 + k, 1 + (k + 1) % 9) for k in range(9)], chance.choice((RUST_LIGHT, RUST_DARK, RUST_DARK, LIME)))
+    collar(scene, hole, 1, 0.0, 3.4, ((0.0, TAU),), COLLAR)
+    collar(scene, hole, -1, 0.0, 3.4, ((MISSING[1], TAU + MISSING[0] - 0.75), (TAU + MISSING[0] - 0.68, TAU + MISSING[0])), COLLAR)
+    for way in (-1, 1):
         for k in range(12):
             a = TAU * (k + 0.5) / 12
-            scene.thing(0.6, 0.4)
-            scene.tube([spot(joint + off - 2.6, a, r + 1.6), spot(joint + off + 2.6, a, r + 1.6)], 0.8, "9a7560", 6)
-    # The piece that flew out lies on the floor, its hollow side down.
-    at, turn, points = (hole.burst - 46.0, hole.main - 27.0), 0.5, []
-    foot = float(hole.height(*at)) + 1.5
-    for out in (r, r - 1.8):
-        for i in range(7):
-            for k in range(9):
-                u, w = (i - 3) * 4.2 * (1 + 0.1 * math.sin(5 * k)), math.radians(28 + 124 * k / 8 + 5 * math.sin(3 * i))
-                p, q = turned((u, out * math.cos(w)), turn)
-                points.append(hole.at(at[0] + p, at[1] + q, foot + out * math.sin(w) - 3.5))
-    faces = [(m * 63 + i * 9 + k, m * 63 + i * 9 + k + 1, m * 63 + (i + 1) * 9 + k + 1, m * 63 + (i + 1) * 9 + k) for m in (0, 1) for i in range(6) for k in range(8)]
-    loop = [*range(9), *(i * 9 + 8 for i in range(1, 7)), *(54 + k for k in range(7, -1, -1)), *(i * 9 for i in range(5, 0, -1))]
+            if way < 0 and MISSING[0] - 0.12 < a < MISSING[1] + 0.12:
+                continue
+            scene.thing(0.6, 0.4)  # the nut behind, and what the bolt left in front
+            scene.tube([on_length(hole, way, 3.2, a, r + 3.0), on_length(hole, way, 5.6, a, r + 3.0)], 1.5, "9a7560", 6)
+            stub = chance.uniform(0.6, 2.8)
+            scene.tube([on_length(hole, way, 0.4, a, r + 3.0), on_length(hole, way, -stub, a, r + 3.0)], 0.8, BROKEN, 7)
+    # The crack runs on from the collar's gap along the length on the left, and is a hair at its end.
+    u, a, left, right = 0.0, sum(MISSING) / 2, [], []
+    while u < 34.0:
+        half = 0.20 * (1 - u / 36.0) ** 0.7
+        left.append(on_length(hole, -1, u, a - half, r + 0.35))
+        right.append(on_length(hole, -1, u, a + half, r + 0.35))
+        u, a = u + chance.uniform(3, 6), min(1.6, max(0.5, a + chance.choice((-1, 1)) * chance.uniform(0.12, 0.28)))
+    scene.thing(0, 0)
+    m = len(left)
+    scene.add([*left, *right], [(k, k + 1, m + k + 1, m + k) for k in range(m - 1)], "1d1212")
+    # The gasket: still held behind, over the top of the length on the right and hanging down before it.
+    scene.thing(1.4, 0.8)
+    path = [on_length(hole, 1, -1.4, 2.7 - 0.19 * k, r + 1.6 + 0.10 * k) for k in range(13)]
+    x, y, z = path[-1]
+    path += [(x + 0.8 * k + 0.12 * k * k, y - 1.1 * k, z - 1.9 * k + 0.06 * k * k) for k in range(1, 6)]
+    scene.tube(path, 1.15, "2a2226", 8)
+    # A joint that held, farther along, as this one was.
+    for low, high, color in ((58.0, 61.4, RUST_DARK), (62.2, 65.6, RUST)):
+        collar(scene, hole, -1, low, high, ((0.0, TAU),), color, wide=3.6)
+    for k in range(12):
+        a = TAU * (k + 0.5) / 12
+        scene.thing(0.6, 0.4)
+        scene.tube([on_length(hole, -1, 56.4, a, r + 2.0), on_length(hole, -1, 67.2, a, r + 2.0)], 0.9, "9a7560", 6)
+    # The piece of the collar that flew off lies on the floor.
+    at, turn, points = (hole.burst + 34.0, hole.main - 34.0), 0.6, []
+    foot = float(hole.height(*at)) + 4.5
+    for u, out in ((0.0, r - 1.0), (0.0, r + 4.2), (3.4, r + 4.2), (3.4, r - 1.0)):
+        for a in np.linspace(-0.75, 0.75, 9):
+            p, q = turned((out * math.sin(a) * 1.15, out * math.cos(a) * 1.15 - r), turn)
+            points.append(hole.at(at[0] + p, at[1] + q, foot + u + 0.35 * p))
+    faces = [(j * 9 + k, j * 9 + k + 1, (j + 1) % 4 * 9 + k + 1, (j + 1) % 4 * 9 + k) for j in range(4) for k in range(8)]
     scene.thing(3, 1.4)
-    scene.add(points, faces, RUST_LIGHT, True)
-    scene.add(points, [(a, b, 63 + b, 63 + a) for a, b in zip(loop, [*loop[1:], loop[0]], strict=True)], BROKEN)
+    scene.add(points, faces, RUST_LIGHT)
+    scene.add(points, [(0, 9, 18, 27), (8, 17, 26, 35)], BROKEN)
 
 
 def hanging(scene, hole, chance):
@@ -354,18 +377,18 @@ def fallen_in(scene, hole, chance, pieces):
 
 FALLEN = {
     False: (
-        Fallen("lined", 199.0, 0.93, (15.0, 14.0), -0.40, 0.66),
-        Fallen("lined", 341.0, 0.92, (14.0, 14.0), 0.30, 0.72),
+        Fallen("lined", 191.0, 0.83, (20.0, 15.0), -0.26, 0.80, 2.0),
+        Fallen("lined", 341.0, 0.88, (15.0, 17.0), 0.10, 0.52, 9.0),
         Fallen("road", 226.0, 0.90, (13.0, 15.0), 0.25, 0.60),
         Fallen("road", 306.0, 0.86, (13.0, 15.0), -0.30, 0.80),
         Fallen("road", 36.0, 0.84, (14.0, 16.0), 0.30, 0.80, 2.0),
         Fallen("curb", 66.0, 0.83, (14.0, 3.5), 0.5, 0.80, 2.0),
-        Fallen("slab", 110.0, 0.86, (12.0, 13.0), -0.2, 0.95, 2.0),
+        Fallen("slab", 110.0, 0.80, (12.0, 13.0), 0.45, 0.62, 5.0),
         Fallen("slab", 143.0, 0.84, (12.0, 14.0), 0.25, 0.80, 2.0),
     ),
     True: (
-        Fallen("lined", 101.0, 0.86, (16.0, 17.0), 0.09, 0.85, 1.0),
-        Fallen("lined", 258.0, 0.82, (15.0, 15.0), 0.10, 0.60),
+        Fallen("lined", 101.0, 0.80, (16.0, 16.0), -0.10, 0.62, 3.0),
+        Fallen("lined", 258.0, 0.83, (19.0, 16.0), 0.30, 0.80, 2.0),
         Fallen("road", 140.0, 0.85, (17.0, 17.0), 0.30, 0.72, 1.0),
         Fallen("road", 208.0, 0.84, (17.0, 15.0), -0.25, 0.66),
         Fallen("road", 312.0, 0.82, (15.0, 16.0), 0.25, 0.70),
@@ -374,25 +397,6 @@ FALLEN = {
         Fallen("slab", 340.0, 0.84, (12.0, 13.0), 0.2, 0.75),
     ),
 }
-
-
-def littered(scene, hole, chance):
-    """Mud and grit on the rim, where the water stood before it found its way."""
-    for _ in range(22):
-        a, off, long, wide = chance.uniform(0, TAU), chance.uniform(6, 18), chance.uniform(4, 11), chance.uniform(2.5, 6)
-        r = float(hole.rim(a)) + off + wide
-        ring = []
-        for w in (TAU * k / 14 for k in range(14)):
-            p, q = turned((long * math.cos(w) * chance.uniform(0.75, 1.15), wide * math.sin(w) * chance.uniform(0.75, 1.15)), a + math.pi / 2)
-            ring.append((r * math.cos(a) + p, r * math.sin(a) + q))
-        if all(float(hole.share(*p)) > 1.02 for p in ring):
-            scene.thing(0, 0)
-            outline(scene, ring, 0.0, 0.25, chance.choice(MUD), lambda p: hole.at(*p))
-    for _ in range(110):
-        a, size = chance.uniform(0, TAU), chance.uniform(0.7, 2.2)
-        r = float(hole.rim(a)) + 1 + abs(chance.gauss(2, 13))
-        scene.thing(0.9, 0.5)
-        rock(scene, hole.at(r * math.cos(a), r * math.sin(a), size * 0.3), size, chance.choice((*STONES, ASPHALT_LIGHT, *MUD)), chance)
 
 
 def barred(scene, hole, sides):
@@ -418,7 +422,6 @@ def still(scene, hole, rows=(0, 1)):
     broken_main(scene, hole, chance)
     hanging(scene, hole, chance)
     fallen_in(scene, hole, chance, FALLEN[hole.up])
-    littered(scene, hole, chance)
     barred(scene, hole, rows)
 
 
