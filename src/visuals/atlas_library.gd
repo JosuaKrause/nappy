@@ -46,6 +46,11 @@ const BAKED_ROOT := "res://assets/atlases/baked/"
 ## this file in a headless `--script` run, where a checkout with no `.godot/` has no class-name
 ## cache for a `class_name` to resolve against.
 const AtlasTableScript := preload("res://src/visuals/atlas_table.gd")
+## Where the colors of a group lie on its page, for one that holds numbers in place of colors
+## (`by_number` in `assets/atlases/membership.json`): the name of a region only such a group has.
+const COLORS_OF := "%s_colors"
+## Turns the numbers of a page into their colors (`material_of()`).
+const COLORS_BY_NUMBER: Shader = preload("res://assets/shaders/colors_by_number.gdshader")
 ## Where the authoring pictures live. `art/` carries a `.gdignore`, so the engine imports nothing
 ## under it and exports nothing from it; these two constants are read by the bake alone, through
 ## `FileAccess`, and never by a `load()`. The running game never sees a constituent picture.
@@ -112,6 +117,11 @@ class Page extends RefCounted:
 	var loaded_at_usec := -1
 	## The region names handed out over this page (`AtlasLibrary._textures`), dropped with it.
 	var handed_out: Array[StringName] = []
+	## What a page of numbers is drawn with (`AtlasLibrary.material_of()`), null until it is asked for.
+	var by_number: ShaderMaterial = null
+	## The regions of a page of numbers, by name (`AtlasLibrary.region_by_number()`), apart from every other, so that
+	## `region()` never answers one.
+	var of_numbers: Dictionary[StringName, AtlasTexture] = {}
 
 ## `--polygon-shadows`: whether the objects drawing from this library fill their shadows as polygons
 ## inside their own drawing instead of drawing them from the shadow page (`GroundShadow.under()`
@@ -573,6 +583,8 @@ func release(group: StringName) -> void:
 		_textures.erase(name)
 	page.handed_out.clear()
 	page.texture = null
+	page.by_number = null
+	page.of_numbers.clear()
 	var held := Time.get_ticks_usec() - page.loaded_at_usec
 	page.loaded_at_usec = -1
 	note("texture", "atlas page '%s' released after %.1f s: %d x %d"
@@ -606,6 +618,35 @@ func region(name: StringName) -> AtlasTexture:
 	if page == null or page.texture == null:
 		push_error("Region '%s' asked for while its group '%s' is not acquired" % [name, group])
 		return null
+	if is_by_number(name):
+		push_error("Region '%s' holds numbers in place of colors: draw it through region_by_number()" % name)
+		return null
+	var texture := _cut(name, page)
+	_textures[name] = texture
+	page.handed_out.append(name)
+	return texture
+
+## **The region of the picture `name` for `canvas` to draw, whose page holds numbers in place of colors**, and the only way to
+## one: `region()` refuses it, since whoever lays it as any other picture shows noise. Null, with an error, where the page is
+## not acquired and where `canvas` does not wear `material_of(name)`.
+func region_by_number(name: StringName, canvas: CanvasItem) -> AtlasTexture:
+	var page: Page = _pages.get(_table.group_of(name))
+	if page == null or page.texture == null:
+		push_error("Region '%s' asked for while its group '%s' is not acquired" % [name, _table.group_of(name)])
+		return null
+	if canvas.material == null or canvas.material != material_of(name):
+		push_error("Region '%s' holds numbers in place of colors, and '%s' does not wear material_of() it" % [name, canvas.name])
+		return null
+	if not page.of_numbers.has(name):
+		page.of_numbers[name] = _cut(name, page)
+	return page.of_numbers[name]
+
+## Whether the page of the picture `name` holds numbers in place of colors.
+func is_by_number(name: StringName) -> bool:
+	return _table.has_region(StringName(COLORS_OF % _table.group_of(name)))
+
+## A new region over `page`, the part of it that is the picture `name`.
+func _cut(name: StringName, page: Page) -> AtlasTexture:
 	var texture := AtlasTexture.new()
 	texture.atlas = page.texture
 	var part := _table.region_rect(name)
@@ -613,9 +654,30 @@ func region(name: StringName) -> AtlasTexture:
 	texture.margin = Rect2(_table.part_at(name), _table.native_size(name) - part.size)
 	# So a neighbour's pixel is never sampled across a region's own edge — see `PADDING`.
 	texture.filter_clip = true
-	_textures[name] = texture
-	page.handed_out.append(name)
 	return texture
+
+## **What a canvas item that draws the picture `name` has to be drawn with**, for a picture whose page holds
+## numbers in place of colors (`assets/shaders/colors_by_number.gdshader`), and null for every other. One
+## for each page, dropped with it, so any number of things drawn from one page share it. The page has to
+## be acquired, as for `region()`.
+func material_of(name: StringName) -> ShaderMaterial:
+	if not is_by_number(name):
+		return null
+	var group := _table.group_of(name)
+	var colors := StringName(COLORS_OF % group)
+	var page: Page = _pages.get(group)
+	if page.by_number == null:
+		page.by_number = ShaderMaterial.new()
+		page.by_number.shader = COLORS_BY_NUMBER
+		page.by_number.set_shader_parameter("colors_row", _table.region_rect(colors).position.y)
+	return page.by_number
+
+## A material with the shader of `material_of()`, for the boot to draw once (`main._warm_the_canvas_shaders()`), so that it is
+## not compiled in the frame the first such picture comes into her view.
+static func warm_material() -> ShaderMaterial:
+	var warm := ShaderMaterial.new()
+	warm.shader = COLORS_BY_NUMBER
+	return warm
 
 ## The whole page as a CPU image, for the ground compositor, which composes its TileSet out of
 ## the page's pixels rather than drawing regions. Loaded on demand and **not cached**: it is a
