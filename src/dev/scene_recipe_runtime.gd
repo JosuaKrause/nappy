@@ -675,6 +675,7 @@ func _install(world: DayWorld, spec: DaySpec, resistance: ResistanceDirector) ->
 	world.events().start_recipe(plans, spec, _run.header().day(), at, calm, _ground,
 			_route_tree, _locations if _route_tree else null)
 	world.dressing().refresh_street_trees()
+	world.dressing().put_out_the_garbage(world.events().plans())
 	map.restore_edges(edges)
 	if not errors.is_empty():
 		return errors

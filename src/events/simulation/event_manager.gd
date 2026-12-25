@@ -1117,3 +1117,7 @@ func passers_by() -> PassersBy:
 ## recycles a car standing there (`EventStreaming.use_body_listener()`).
 func use_body_listener(listener: Callable) -> void:
 	_streaming.use_body_listener(listener)
+
+## Hands the streaming who is told every plan placed or moved after dawn (`EventStreaming.use_row_listener()`).
+func use_row_listener(listener: Callable) -> void:
+	_streaming.use_row_listener(listener)
