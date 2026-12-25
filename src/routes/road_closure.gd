@@ -51,7 +51,7 @@ const KINDS := {
 ## accepted it and its kind is not a fallen tree. Set so that about half of runs see a crane in act I,
 ## which closes one street a day; the share measured is in the record
 ## `docs/decisions/2026-10-03-cozy-raven-tawny-chipmunk.md`.
-const CRANE_OFFER := 0.6
+const CRANE_OFFER := 0.8
 ## How wide, in tiles, the strip of the block north of a crane's street is that has to be building
 ## lots whole: what of it stands over the house, its arm and the tank that hangs from it, is no wider. Centred on the street's
 ## middle.

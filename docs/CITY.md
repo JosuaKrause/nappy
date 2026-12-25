@@ -1985,7 +1985,7 @@ the fallen tree it is offered by its street and is no marble of the act's bag
 close**: once the planner has accepted a street and named its kind as it always does
 (`ClosurePlanner.name_kind()`, the planner's own stream read exactly as on a street no crane can
 take), a crane takes it, when the kind is one of act I's (`RoadClosure.a_crane_may_take()`: roadworks
-or an accident), on a roll under `RoadClosure.CRANE_OFFER` (0.6) drawn from a stream of its own,
+or an accident), on a roll under `RoadClosure.CRANE_OFFER` (0.8) drawn from a stream of its own,
 seeded by the city, the day and the street. **A crane never stands in for a cordon or a collapse**:
 those are the escalation below, act II closing streets by order and act IV by bringing the building
 down, so in the later acts a crane is a building site the city has not cleared, met where the
