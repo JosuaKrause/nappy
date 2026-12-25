@@ -7,7 +7,6 @@ extends RefCounted
 const BuildingEvents := preload("res://tests/building_events.gd")
 const InteriorRig := preload("res://tests/interior_rig.gd")
 const GivenPlanner := preload("res://tests/given_planner.gd")
-const BakedRegions := preload("res://tests/baked_regions.gd")
 ## The building's six parts, each of which starts where its waypoint stands.
 const PARTS: Array[String] = [
 	"hallway_second", "hallway_first",
@@ -21,17 +20,15 @@ func run(t: TestRunner) -> void:
 	await PhysicsTicks.settle(t)
 	_test_the_map_builds(t)
 	_test_the_stairwell_grammar_is_exact_in_both_shafts(t)
-	_test_stair_symbols_define_walkability_and_art(t)
+	_test_stair_symbols_define_walkability(t)
 	_test_every_door_has_the_counterpart_it_claims(t)
 	_test_the_exit_and_the_entrance_are_what_they_claim(t)
 	_test_the_ground_between_parts_is_not_walkable(t)
 	_test_every_walkable_tile_is_reachable_from_her_door_through_the_doors(t)
 	_test_no_two_parts_are_reachable_by_walking_alone(t)
-	_test_the_tileset_carries_every_walkable_ground_kind(t)
 	_test_the_scene_paints_the_whole_map(t)
 	_test_the_escape_building_is_dark_by_part(t)
 	_test_collision_blocks_exactly_the_non_walkable_ground(t)
-	_test_the_grammar_tiles_are_the_whole_staircase(t)
 	await _test_a_sideways_press_on_a_flight_walks_its_slope(t)
 	await _test_every_tile_of_a_stairwell_steers_every_press_along_its_flight(t)
 	_test_every_diagonal_step_has_both_its_pinch_corners_cleared(t)
@@ -66,7 +63,7 @@ func _test_the_map_builds(t: TestRunner) -> void:
 	var f := InteriorMap.build()
 	t.check(f != null and not f.floor_tiles().is_empty(), "the map builds a non-empty tile grid")
 	for part in PARTS:
-		t.check(f.has_waypoint(part) and InteriorMap.part_at(f.waypoint(part)) == part,
+		t.check(f.waypoint(part) != InteriorMapPlan.NOWHERE and InteriorMap.part_at(f.waypoint(part)) == part,
 				"the map carries a waypoint for '%s', in that part" % part)
 
 ## The rows are the player's literal corrected diagram as far down as the third door's two-cell level
@@ -113,19 +110,15 @@ func _test_the_stairwell_grammar_is_exact_in_both_shafts(t: TestRunner) -> void:
 					t.check(f.has_floor_at(at),
 							"%s row %d column %d paints '%s'" % [part, y, x, symbol])
 
-## Walkability and drawing are properties of the symbol roles, not of a second sparse flight map.
-## The walkable roles have TileSet sources because they are the surface; the three side roles also
-## have sources but remain solid.
-func _test_stair_symbols_define_walkability_and_art(t: TestRunner) -> void:
+## Walkability is a property of the symbol roles, not of a second sparse flight map.
+func _test_stair_symbols_define_walkability(t: TestRunner) -> void:
 	for symbol: String in ["F", "t", "m", "T", "M"]:
 		var kind := _kind_painted_for(symbol)
 		t.check(InteriorTile.is_walkable(kind), "'%s' is walkable" % symbol)
-		t.check(InteriorTileSet.source_id_for(kind) >= 0, "'%s' has a live tile source" % symbol)
 	t.check(InteriorTile.is_walkable(InteriorTile.Kind.DOOR), "'D' is a walkable transition")
 	for symbol: String in ["b", "c", "C"]:
 		var kind := _kind_painted_for(symbol)
 		t.check(not InteriorTile.is_walkable(kind), "'%s' is not walkable" % symbol)
-		t.check(InteriorTileSet.source_id_for(kind) >= 0, "'%s' is still painted" % symbol)
 	t.check(not InteriorTile.is_walkable(InteriorTile.Kind.NONE), "'.' is not walkable")
 
 ## The kind the map painted for a stair symbol: the cell the left shaft's grammar puts that symbol on,
@@ -236,19 +229,10 @@ func _test_no_two_parts_are_reachable_by_walking_alone(t: TestRunner) -> void:
 			t.check(not components[part].has(f.waypoint(other)),
 					"'%s' cannot be reached from '%s' by walking alone, without a door" % [other, part])
 
-## Every walkable kind that is drawn as ground rather than as a standing sprite or a decal needs an
-## atlas source, or `InteriorScene.build()` would silently skip painting that cell — `PUDDLE` is the
-## one walkable kind that is never a `tiles` entry of its own (see its own doc), so it is the one
-## exclusion.
-func _test_the_tileset_carries_every_walkable_ground_kind(t: TestRunner) -> void:
-	for kind: InteriorTile.Kind in InteriorTile.Kind.values():
-		if kind == InteriorTile.Kind.PUDDLE or not InteriorTile.is_walkable(kind):
-			continue
-		t.check(InteriorTileSet.source_id_for(kind) >= 0, "walkable ground kind %d has a TileSet source" % kind)
-
 ## Builds the TileSet for real (needs `Tuning.TILE_SIZE`, an autoload — see this suite's own doc
 ## for why it runs as a scene) and paints the whole map, checking the ground layer actually holds a
-## cell for every tile the plan says is walkable ground.
+## cell for every tile the plan paints outside the modelled rooms, and none inside them, where one
+## picture is the whole room (`BuildingRooms`).
 func _test_the_scene_paints_the_whole_map(t: TestRunner) -> void:
 	var scene := InteriorScene.new()
 	t.add_child(scene)
@@ -259,9 +243,11 @@ func _test_the_scene_paints_the_whole_map(t: TestRunner) -> void:
 	var ground: TileMapLayer = scene.get_node("Ground")
 	var painted := 0
 	for tile: Vector2i in f.floor_tiles():
-		if InteriorTileSet.source_id_for(f.floor_kind_at(tile)) >= 0:
-			painted += 1
-			t.check(ground.get_cell_source_id(tile) >= 0, "tile %s is painted" % tile)
+		if InteriorMap.part_at(tile).begins_with("stairwell") or InteriorMap.part_at(tile).begins_with("hallway"):
+			t.check(ground.get_cell_source_id(tile) < 0, "tile %s of a modelled room is no tile" % tile)
+			continue
+		painted += 1
+		t.check(ground.get_cell_source_id(tile) >= 0, "tile %s is painted" % tile)
 	t.check(painted > 0, "the map actually has ground tiles to check (%d)" % painted)
 	scene.free()
 
@@ -319,111 +305,6 @@ func _test_collision_blocks_exactly_the_non_walkable_ground(t: TestRunner) -> vo
 				"the diagonal surface from %s to %s has a walkable orthogonal corner" % [tile, next])
 	t.check(paired_steps > 0, "both-row diagonal continuity has real steps to check")
 	scene.free()
-
-## **The reviewed grammar tiles are the whole of a staircase**, and this asks it as a closed list
-## rather than as a list of absentees. The deck, rail and landing sources a shaft used to be
-## assembled from live in `docs/evidence/archive/rejected-graphics/` now, and the archive is behind
-## a `.gdignore`, so a test naming them by path would fail to *load* rather than fail its check —
-## which is the wrong answer to "is it bound", and would have to be rewritten every time one more
-## picture left the tree.
-##
-## So: every stair source the TileSet carries is one of the kit, the kit is all of them, and
-## nothing standing in the scene draws a stair picture at all. All three halves are needed. The
-## first two alone would let a `Sprite2D` overlay rebuild the old assembly over the top; the last
-## alone would let a source nothing paints sit in the atlas unnoticed.
-## Region names, and every `TileSetAtlasSource` sharing the one `interior` page object rather
-## than a texture of its own — see `InteriorTileSet`'s own doc for why one tile per source makes
-## that safe, proved against this engine version with a throwaway script before it was written
-## this way. A source's own tile region on the page (`get_tile_texture_region()`) is what says which
-## region it draws, as a drawn sprite's own `AtlasTexture` (`.atlas`/`.region`) does, since either is
-## a live region rather than a cropped copy with no `resource_path` of its own.
-func _test_the_grammar_tiles_are_the_whole_staircase(t: TestRunner) -> void:
-	var expected_names := {
-		InteriorTile.Kind.STAIR_TOP_E: &"interior/m158_stair_side_upper_e",
-		InteriorTile.Kind.STAIR_MIDDLE_E: &"interior/m158_stair_side_lower_e",
-		InteriorTile.Kind.STAIR_CORNER_E: &"interior/m158_stair_side_continue_e",
-		InteriorTile.Kind.STAIR_TOP_W: &"interior/m158_stair_side_upper_w",
-		InteriorTile.Kind.STAIR_MIDDLE_W: &"interior/m158_stair_side_lower_w",
-		InteriorTile.Kind.STAIR_CORNER_W: &"interior/m158_stair_side_continue_w",
-		InteriorTile.Kind.STAIR_BLOCK: &"interior/m158_stair_side_block",
-	}
-	# `InteriorTileSet.build()` reads the group's own live page, so the group has to be acquired
-	# for as long as this test keeps the `TileSet` it returns — released at the very end, after
-	# the scene built below (which holds its own reference, on the same library) is freed.
-	var atlas := AtlasLibrary.new()
-	atlas.acquire(&"interior")
-	var tile_set := InteriorTileSet.build(atlas)
-	var page := atlas.region(&"interior/stairwell_floor").atlas
-	for kind: InteriorTile.Kind in expected_names:
-		var name: StringName = expected_names[kind]
-		var source_id := InteriorTileSet.source_id_for(kind)
-		var source := tile_set.get_source(source_id) as TileSetAtlasSource
-		t.check(source != null and source.texture == page,
-				"stair role %d's source shares the interior page, not a texture of its own" % kind)
-		var rect := AtlasTable.baked().region_rect(name)
-		t.check(source != null and source.get_tile_texture_region(Vector2i.ZERO) == rect,
-				"stair role %d binds its reviewed tile, exactly its own region on the shared page"
-				% kind)
-
-	# Every shaft picture the whole TileSet carries, by its own region name. `interior/stairwell_
-	# floor` is the level `F` ground and the tread under each `D`; the basement's own
-	# front-facing stair is the rest of the stair vocabulary. Anything else showing up here is an
-	# assembly source coming back.
-	var kit := {
-		&"interior/m158_stair_side_upper_e": true, &"interior/m158_stair_side_lower_e": true,
-		&"interior/m158_stair_side_upper_w": true, &"interior/m158_stair_side_lower_w": true,
-		&"interior/m158_stair_side_continue_e": true, &"interior/m158_stair_side_continue_w": true,
-		&"interior/m158_stair_side_block": true, &"interior/stair_down": true,
-		&"interior/stairwell_floor": true,
-	}
-	var interior_names := BakedRegions.on(&"interior")
-	var name_at: Dictionary = {}
-	for name in interior_names:
-		name_at[AtlasTable.baked().region_rect(name)] = name
-	var stair_sources := {}
-	for kind: InteriorTile.Kind in InteriorTile.Kind.values():
-		var id := InteriorTileSet.source_id_for(kind)
-		if id < 0 or not tile_set.has_source(id):
-			continue
-		var tile_source := tile_set.get_source(id) as TileSetAtlasSource
-		var name: StringName = name_at.get(tile_source.get_tile_texture_region(Vector2i.ZERO), &"")
-		var short := String(name).trim_prefix("interior/")
-		if not short.begins_with("stair") and not short.begins_with("m158_stair"):
-			continue
-		stair_sources[name] = true
-		t.check(kit.has(name), "the TileSet's stair source '%s' is one of the kit" % name)
-	t.check(stair_sources.size() == kit.size(),
-			"and the kit is all of them (%d sources against %d named)"
-			% [stair_sources.size(), kit.size()])
-
-	# Every region name on the `interior` page that could pass for a stair, other than the
-	# stairwell door itself — asked as textures rather than names, since a drawn `Sprite2D`
-	# no longer carries a name of its own to compare against, only the `AtlasTexture` region
-	# the library's `region()` handed out and cached — the scene is handed the same library.
-	var forbidden := {}
-	for name in interior_names:
-		if name == InteriorScene.DOOR_TEXTURE:
-			continue
-		var short := String(name).trim_prefix("interior/")
-		if short.begins_with("stair") or short.begins_with("m158_stair"):
-			forbidden[atlas.region(name)] = true
-
-	var scene := InteriorScene.new()
-	scene.use_atlas(atlas)
-	t.add_child(scene)
-	scene.build()
-	var drawn_stairs := 0
-	for child in scene.get_node("Entities").get_children():
-		var sprite := child as Sprite2D
-		if sprite == null or sprite.texture == null:
-			continue
-		if forbidden.has(sprite.texture):
-			drawn_stairs += 1
-	t.check(drawn_stairs == 0,
-			"nothing standing in the scene draws a stair: the ground cells are the staircase (%d)"
-			% drawn_stairs)
-	scene.free()
-	atlas.release(&"interior")
 
 ## The switchback's own redirection: a sideways press on a diagonal flight walks its slope rather
 ## than the screen axis it was pressed on — *(2026-09-10, playtest 55: "holding right or left on
@@ -593,8 +474,7 @@ func _test_every_tile_of_a_stairwell_steers_every_press_along_its_flight(t: Test
 	scene.free()
 
 ## **Every door in the building is drawn under her** *(the player, 2026-10-18: the escape's door
-## graphics should always be under her)*: the stairwell doors, the open and the apartments'
-## thresholds, the emergency exit, the lift door and the entrance. Asked of the canvas the way the
+## graphics should always be under her)*: the open thresholds, the emergency exit, the lift door and the entrance. Asked of the canvas the way the
 ## engine orders it, by her absolute z against each door picture's, and for one in her own z and
 ## y-sorted with her, by its foot against hers, with her standing on every walkable tile within a
 ## tile of each door, at the tile's centre and at its four edges as near as her body lets her.
@@ -609,8 +489,8 @@ func _test_every_door_is_drawn_under_her(t: TestRunner) -> void:
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	player.add_child(camera)
 	scene.add_entity(player)
-	var door_textures := [InteriorScene.DOOR_TEXTURE, InteriorScene.OPEN_THRESHOLD_TEXTURE,
-			InteriorScene.APARTMENT_THRESHOLD_TEXTURE, InteriorScene.EMERGENCY_EXIT_TEXTURE,
+	var door_textures := [InteriorScene.OPEN_THRESHOLD_TEXTURE,
+			InteriorScene.EMERGENCY_EXIT_TEXTURE,
 			InteriorScene.LIFT_DOOR_TEXTURE, InteriorScene.ENTRANCE_DOOR_TEXTURE]
 	var pictures := {}
 	for name: StringName in door_textures:
@@ -622,7 +502,8 @@ func _test_every_door_is_drawn_under_her(t: TestRunner) -> void:
 		stack.append_array(node.get_children())
 		if node is Sprite2D and pictures.has(_shown(node as Sprite2D)):
 			doors.append(node)
-	var expected := f.door_ids().size() + f.locked_threshold_positions().size() + (1 if f.exit_position().x >= 0 else 0)
+	var in_a_modelled_room := f.door_ids().filter(func(id: String) -> bool: return id.begins_with("stairwell") or id.begins_with("hallway")).size()
+	var expected := f.door_ids().size() - in_a_modelled_room + (1 if f.exit_position().x >= 0 else 0)
 	for at: Vector2i in f.wall_tiles():
 		if f.wall_kind_at(at) in [InteriorTile.Kind.LIFT_DOOR, InteriorTile.Kind.ENTRANCE_DOOR]:
 			expected += 1
@@ -673,7 +554,7 @@ func _test_every_chandelier_is_drawn_over_her_and_a_wall_lamp_under(t: TestRunne
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	player.add_child(camera)
 	scene.add_entity(player)
-	var picture := _picture(InteriorScene.CHANDELIER_TEXTURE)
+	var picture := _picture(&"illustrated/escape-rooms/chandelier")
 	var chandeliers: Array[Sprite2D] = []
 	var stack: Array[Node] = [scene]
 	while not stack.is_empty():
@@ -685,7 +566,8 @@ func _test_every_chandelier_is_drawn_over_her_and_a_wall_lamp_under(t: TestRunne
 	var plan := scene.map()
 	var asked := 0
 	for chandelier: Sprite2D in chandeliers:
-		var hung := plan.world_to_tile(chandelier.global_position)
+		# Its picture lies on the canvas of its hallway's, whose top left corner it is placed by.
+		var hung := plan.world_to_tile(chandelier.global_position + Vector2(216.0, 98.0))
 		var rows: Array[int] = []
 		for dy in range(-6, 7):
 			if plan.is_walkable(hung + Vector2i(0, dy)):
@@ -2068,24 +1950,31 @@ static func _picture(name: StringName) -> Rect2:
 static func _shown(sprite: Sprite2D) -> Rect2:
 	return (sprite.texture as AtlasTexture).region if sprite.texture is AtlasTexture else Rect2()
 
-## The hallway windows as drawn: every sprite in the building showing the picture of a window,
-## dark or lit, read off the scene's tree.
+## What shows a window in the building, dark and in a flash: the lobby's window, and the hallways, whose windows are
+## in the picture of the whole room.
+const _DARK: Array[StringName] = [InteriorScene.HALLWAY_WINDOW, &"illustrated/escape-rooms/hallway_top",
+		&"illustrated/escape-rooms/hallway_lower"]
+const _LIT: Array[StringName] = [InteriorScene.HALLWAY_WINDOW_FLASH, &"illustrated/escape-rooms/hallway_top_flash",
+		&"illustrated/escape-rooms/hallway_lower_flash"]
+
+## Whether `sprite` shows one of `pictures`.
+func _shows_one_of(sprite: Sprite2D, pictures: Array[StringName]) -> bool:
+	return pictures.any(func(name: StringName) -> bool: return _shown(sprite) == _picture(name))
+
+## The windows as drawn: every sprite in the building showing one, dark or lit, read off the scene's tree.
 func _windows(scene: InteriorScene) -> Array[Sprite2D]:
-	var dark := _picture(InteriorScene.HALLWAY_WINDOW)
-	var lit := _picture(InteriorScene.HALLWAY_WINDOW_FLASH)
 	var found: Array[Sprite2D] = []
 	for node in scene.find_children("*", "Sprite2D", true, false):
 		var sprite := node as Sprite2D
-		if _shown(sprite) == dark or _shown(sprite) == lit:
+		if _shows_one_of(sprite, _DARK) or _shows_one_of(sprite, _LIT):
 			found.append(sprite)
 	return found
 
 ## How many of `windows` show the lit picture.
 func _lit(windows: Array[Sprite2D]) -> int:
-	var lit := _picture(InteriorScene.HALLWAY_WINDOW_FLASH)
 	var count := 0
 	for sprite in windows:
-		if _shown(sprite) == lit:
+		if _shows_one_of(sprite, _LIT):
 			count += 1
 	return count
 
@@ -2452,7 +2341,7 @@ func _test_the_escape_building_is_dark_by_part(t: TestRunner) -> void:
 	var lobby := _lighting_at(scene, player, plan.waypoint("lobby"))
 	var basement := _lighting_at(scene, player, plan.waypoint("basement"))
 	var stairs := _lighting_at(scene, player, plan.waypoint("stairwell_left"))
-	t.check(hallway == Palette.ESCAPE_GLOOM and lobby == Palette.ESCAPE_GLOOM,
+	t.check(hallway == Palette.ESCAPE_HALLWAY_GLOOM and lobby == Palette.ESCAPE_GLOOM,
 			"the hallways and the lobby are in the gloom")
 	t.check(basement.get_luminance() < hallway.get_luminance(),
 			"and the basement is darker than they are")

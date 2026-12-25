@@ -97,6 +97,24 @@ static func fire_tile(map: InteriorMapPlan) -> Vector2i:
 		return InteriorMapPlan.NOWHERE
 	return at
 
+## How far down the flight below the fire's own tile the steps burn with it, in px, and how far to its left: past the
+## foot of the lowest flame by what keeps her picture clear of it.
+const _BURNS_DOWN := 110.0
+const _BURNS_ASIDE := 4.0 * Tuning.TILE_SIZE
+
+## **The ground below the fire that burns with it**, in world px, stood on by nobody: who comes up from the lobby is stopped
+## below the lowest flame and stands clear of the fire, seen whole before it. Nothing in the building needs those steps: the
+## way out leaves this shaft by the door above the fire (`InteriorMapPlan.way_out()`), that door is reached from above and
+## from its hallway, and she can always turn round and go down. From above the fire's own body stops her first, so nothing
+## changes there. It stops her alone, and not what the fire costs her: that is asked of the map, on which these are steps.
+## No area where the fire has no tile (`fire_tile()`).
+static func burning_steps(map: InteriorMapPlan) -> Rect2:
+	var fire := fire_tile(map)
+	if fire == InteriorMapPlan.NOWHERE:
+		return Rect2()
+	var its_tile := map.tile_rect_to_world(Rect2i(fire, Vector2i.ONE))
+	return Rect2(its_tile.position.x - _BURNS_ASIDE, its_tile.end.y, its_tile.size.x + _BURNS_ASIDE, _BURNS_DOWN)
+
 ## The masked man, on the top flight of the shaft the fire did not take, sent down it each time she steps
 ## through the door to the middle of it (`EventPlan.come_whenever_she_steps_on()`): *"second you enter
 ## in the middle and the man chases from the top floor"* (inbox #2568 in frosty-elk).

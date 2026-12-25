@@ -34,6 +34,10 @@ var _door_bodies: Array[EventPlan] = []
 ## through `gate_states()`.
 var _gates: Array[GateState] = []
 
+## Where the traffic lights stand that a wall of today stands over, which are not seen today. Asked through
+## `lights_taken_down()`.
+var _lights_down: Array[Vector2] = []
+
 # ----------------------------------------------------------------------- readers ---
 
 ## The boundary segments that are wall today.
@@ -56,6 +60,10 @@ func wall_plans() -> Array[EventPlan]:
 func door_plans() -> Array[EventPlan]:
 	return _door_bodies
 
+## Where the traffic lights taken down for the day stand.
+func lights_taken_down() -> Array[Vector2]:
+	return _lights_down
+
 ## The gates of today's street doors, in the order of `door_segments()`.
 func gate_states() -> Array[GateState]:
 	return _gates
@@ -73,6 +81,10 @@ func add_door(segment: StreetNetwork.Segment) -> void:
 ## Records a crossing alley's `rect` as wall today.
 func add_walled_alley(rect: Rect2i) -> void:
 	_alley_walls.append(rect)
+
+## Takes the traffic lights standing at `places` down for the day.
+func take_down_lights(places: Array[Vector2]) -> void:
+	_lights_down.append_array(places)
 
 ## Adds the plan one wall body stands as.
 func add_wall_plan(body: EventPlan) -> void:
