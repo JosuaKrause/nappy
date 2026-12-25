@@ -1804,6 +1804,8 @@ func _test_cars_seated_for_the_shot_come_into_its_picture_and_a_cut_parks_every_
 	var crowd := RunCity.crowd(_city)
 	var at := _city.map().world_size() * 0.5
 	var days_own := _a_day_round(at)
+	# The day's own traffic is out of the way, which at the city's middle stands on every place the picture has.
+	crowd.park_cars_in(Rect2(Vector2.ZERO, _city.map().world_size()))
 	crowd.seat_cars_for_the_shot(FakeCameraWay.new(at, Vector2.ZERO, SHOT_SECONDS), _rng(2))
 	var picture := Rect2(at - Tuning.VIEW_HALF_EXTENT, Tuning.VIEW_HALF_EXTENT * 2.0)
 	var seated := _cars_besides(days_own)

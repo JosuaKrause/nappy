@@ -412,6 +412,8 @@ src/
 	                        vehicle's pictures are named; the vehicles' installs read it
 	  sidewalk_filling.gd   what fills a sidewalk from the houses to the curb, one row a thing: how long it
 	                        is along its street and its picture on each of the four sidewalks
+	  barrier_kit.gd        what the police and the army put across a street: the pieces of a roadblock, a
+	                        checkpoint's booth and its boom, and whose roadblocks stand on a day
 	  place_person.gd       somebody who stays at one place and moves there: their pictures, and which of
 	                        them shows when, by the place's own clock
 	  site_crew.gd          the two who may work at a dug-up sidewalk
@@ -448,6 +450,7 @@ src/
 	                        builds once, the corridor, the day's events, locations, ground and rules;
 	                        handed to every phase, and what a phase asks it to record or judge: a fixed
 	                        part's location, a body off the routes
+	  roadblock_pieces.gd   which pieces a roadblock's body is laid out of, and where
 	  event_plan.gd         one placed event's row, position, role and path: what the manager needs to
 	                        spawn one instance; told when its live event enters and leaves the world
 	  event_save.gd         what a live event was in the middle of when it left the world: its age,
@@ -772,6 +775,7 @@ src/
 	door_opening.gd       her door opening at a day's start, her walk out of it set off, and the door shutting in
 	                      the first picture nothing of her is drawn over it: the one sequence every day's start runs
 	                      (`main`; the shot ends in it)
+	doorstep_hold.gd      the sidewalk below her door kept clear of the crowd until she has walked off it
 	opening_shot.gd       day 1's opening shot: a camera of its own on the park, a rest there, then back
 	                      along the tutorial route at one speed to her own view at her door, which opens for her to come
 	                      out (`door_opening.gd`); a tap cuts to that; `main` runs it from the title
@@ -1098,7 +1102,6 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   buildings/              roof tiles, 32x32 SVG, and the power station
   props/                  trees, the bollard, the door
   events/                 one body per EventDef.Look
-  checkpoints/            the region door: hut, boom gate
   interior/               the escape building's floor plan and stair parts
   closures/               barriers, the sign, what is lying in the road, and the crane
   crowd/                  cars, body plus colour trim

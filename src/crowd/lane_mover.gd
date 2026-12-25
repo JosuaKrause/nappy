@@ -213,6 +213,10 @@ var _cruise := 60.0
 var _scan_at := Vector2i(-9999, -9999)
 var _scan_vertical := false
 var _scan_direction := 0.0
+## The bodies that way was worked out over (`WorldMap.obstruction_version()`), and whether one holds this agent where it
+## stands on this tick (`_keep_out_of_a_body()`).
+var _scan_bodies := -1
+var _held_by_a_body := false
 ## Tiles to the first thing this agent cannot pass, or `NOTHING_AHEAD` for a clear road.
 var _blocked_in := NOTHING_AHEAD
 
@@ -1071,6 +1075,7 @@ func _propose_the_step(delta: float) -> void:
 ##
 ## Asked before anything holds another tile, so the ground held (`_tile_ground`) is still the ground of `stood_on`.
 func _keep_out_of_a_body(stood_on: Vector2i) -> void:
+	_held_by_a_body = false
 	if _tile_ground.has_point(_move.steps_to()):
 		return
 	if _strategy.may_stand_on(_map.world_to_tile(_move.steps_to())) or not _strategy.may_stand_on(stood_on):
@@ -1079,6 +1084,7 @@ func _keep_out_of_a_body(stood_on: Vector2i) -> void:
 	if _strategy.may_stand_on(_map.world_to_tile(_move.steps_to())):
 		return
 	_hold_inside_the_tile(true)
+	_held_by_a_body = true
 
 ## Pulls one axis of the proposed step back inside the tile this agent started the step in (`_tile_ground`). A
 ## pixel short of the far edge, the same fencepost `_recycle` gives up so a clamp cannot land exactly
@@ -1384,7 +1390,7 @@ func _lane_centre_here() -> float:
 	return _strategy.lane_centre_here()
 
 ## How far the way ahead is clear, in tiles, worked out **once per tile** rather than once per
-## frame. `NOTHING_AHEAD` means nothing within reach (`_lookahead_tiles`).
+## frame, and once more for one held by a body put down since. `NOTHING_AHEAD` means nothing within reach (`_lookahead_tiles`).
 ##
 ## **Sampling a tile grid by stepping world points aliases, and it aliases where it matters.** A
 ## single probe fired seven tiles out answers *is there something coming up* and cannot answer *is
@@ -1394,8 +1400,11 @@ func _lane_centre_here() -> float:
 ## once, and something in one on 87% of frames.
 ##
 ## **Caching it by tile is what pays for the walk**, and it is exact rather than an approximation:
-## the answer depends on the agent's tile, its axis and its direction, and on a map that is fixed
-## for the day. An agent covers a tile in about twenty frames at walking pace, so seven lookups per
+## the answer depends on the agent's tile, its axis and its direction, and on a map that changes under a crowd
+## only by a body put down or taken away. Whoever walks on meets that change in the next tile's look. **One held at
+## the edge of a body (`_keep_out_of_a_body()`) comes to no next tile**, so it looks again where it stands if a body
+## has changed since it looked, or it would stand there for as long as the body does. Everybody looking again on
+## the tick a body changes would be a hitch. An agent covers a tile in about twenty frames at walking pace, so seven lookups per
 ## tile is cheaper than the one probe per frame it replaces — and the probe was the version that
 ## could not see a wall.
 ##
@@ -1406,9 +1415,11 @@ func _look_ahead() -> void:
 	if not _tile_ground.has_point(from):
 		_hold_the_tile_of(from)
 	var here := _tile
-	if here == _scan_at and _vertical == _scan_vertical and _direction == _scan_direction:
+	if here == _scan_at and _vertical == _scan_vertical and _direction == _scan_direction \
+			and not (_held_by_a_body and _scan_bodies != _map.obstruction_version()):
 		return
 	_scan_at = here
+	_scan_bodies = _map.obstruction_version()
 	_scan_vertical = _vertical
 	_scan_direction = _direction
 	_strategy.on_new_scan(here)
