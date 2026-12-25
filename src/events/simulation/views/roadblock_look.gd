@@ -21,31 +21,26 @@ var _pieces: Array[RoadblockPieces.Laid] = []
 ## What each slice of the row shows (`Cut`), index for index with the slices.
 var _cuts: Array[Cut] = []
 
-## One slice of one piece: the piece, and which of the shares its length is cut into, the first and the last ones reaching
-## past it as far as its picture does.
+## How far above the feet of a man who stands beside the row its slice behind him ends, so that he is drawn over it.
+const _BEHIND_A_MAN := 1.0
+
+## One slice of one piece: the part of the line it stands on from `from` to `to`, down the screen from the row's own middle,
+## its first and its last slice reaching past it as far as its picture does.
 class Cut extends RefCounted:
 	var _piece: RoadblockPieces.Laid
-	var _share: int
-	var _shares: int
+	var _band: Vector2
 
-	func _init(piece: RoadblockPieces.Laid, share: int, shares: int) -> void:
+	func _init(piece: RoadblockPieces.Laid, from: float, to: float) -> void:
 		_piece = piece
-		_share = share
-		_shares = shares
+		var its_end := piece.along() + piece.length() * 0.5
+		_band = Vector2(-INF if from <= its_end - piece.length() else from, INF if to >= its_end else to)
 
 	func piece() -> RoadblockPieces.Laid:
 		return _piece
 
-	## The part of its picture over it, down the screen, from the row's own middle.
+	## The part of its picture over it.
 	func band() -> Vector2:
-		var from := _piece.along() - _piece.length() * 0.5
-		var each := _piece.length() / _shares
-		return Vector2(-INF if _share == 0 else from + each * _share,
-				INF if _share == _shares - 1 else from + each * (_share + 1))
-
-	## Its near end, where it stands its feet.
-	func near_end() -> float:
-		return _piece.along() - _piece.length() * 0.5 + _piece.length() / _shares * (_share + 1)
+		return _band
 
 ## Handed, as its event is set up, what every look is handed and the barrier post its guards stand
 ## at, none for a row with no post (`EventBehaviours.compose()` makes it first).
@@ -133,19 +128,38 @@ func _box_of(piece: RoadblockPieces.Laid, origin: Vector2) -> Rect2:
 	return Rect2(origin + _middle_of(piece) - its.middle(), EventPictures.native_size(its.picture()))
 
 ## A row going up the screen is cut into a slice a tile, each standing at its near end, so that it sorts against her
-## bit by bit; one going across it stands on one line, a slice a piece.
+## bit by bit, and where its men have their feet as well, so that what lies behind them is drawn behind them; one going
+## across it stands on one line, a slice a piece.
 ##
 ## Overrides SpreadLook._slice_plan.
 func _slice_plan() -> PackedVector2Array:
 	_cuts.clear()
 	var feet := PackedVector2Array()
 	for piece in _laid():
-		var shares := maxi(1, ceili(piece.length() / Tuning.TILE_SIZE)) if event.runs_vertically() else 1
-		for share in shares:
-			var cut := Cut.new(piece, share, shares)
-			_cuts.append(cut)
-			feet.append(Vector2(0.0, cut.near_end()) if event.runs_vertically() else _middle_of(piece))
+		if not event.runs_vertically():
+			_cuts.append(Cut.new(piece, -INF, INF))
+			feet.append(_middle_of(piece))
+			continue
+		var from := piece.along() - piece.length() * 0.5
+		for to in _slice_ends(piece):
+			_cuts.append(Cut.new(piece, from, to))
+			feet.append(Vector2(0.0, to))
+			from = to
 	return feet
+
+## Where the slices of `piece` end, the upper one's first: a tile apart or less, and just above the row's middle, where its
+## men stand (`EventFootprints.guard_post_offset()`), if it has any and the middle is on this piece.
+func _slice_ends(piece: RoadblockPieces.Laid) -> Array[float]:
+	var shares := maxi(1, ceili(piece.length() / Tuning.TILE_SIZE))
+	var top := piece.along() - piece.length() * 0.5
+	var ends: Array[float] = []
+	for share in shares:
+		ends.append(top + piece.length() / shares * (share + 1))
+	if _barrier_post != null and not _look.guard_sides().is_empty() and top < -_BEHIND_A_MAN and ends[-1] > 0.0 \
+			and not ends.has(-_BEHIND_A_MAN):
+		ends.append(-_BEHIND_A_MAN)
+		ends.sort()
+	return ends
 
 ## Overrides SpreadLook.draw_the_slice.
 func draw_the_slice(canvas: CanvasItem, index: int) -> void:

@@ -195,15 +195,15 @@ func _test_select_view_zero_heading_holds(t: TestRunner) -> void:
 
 ## The guards stand beside their barrier, never over it *(2026-09-25: "also the guards are on top
 ## of the barrier?")*, one on each side (*"have one guard on each side?"*): the police's and the army's, the open kind and
-## the one that closes its street, on both street axes. **Each is seen**: what stands nearer the viewer than his feet (a
-## slice sorts at its own) covers less than a fifth of him; and his feet are clear of the row's own ground.
+## the one that closes its street, on both street axes, his feet clear of the row's own ground. That nothing of a row is
+## drawn over any of them is `tests/test_roadblock_men.gd`'s.
 func _test_roadblock_guard_stands_clear_of_the_band(t: TestRunner) -> void:
 	var atlas := AtlasLibrary.new()
 	atlas.acquire(BarrierKit.PAGE)
 	for id: String in ["roadblock", "closing_roadblock"]:
 		for day: int in [BarrierKit.ARMY_FROM_DAY - 1, BarrierKit.ARMY_FROM_DAY]:
 			for vertical: bool in [false, true]:
-				await _each_guard_is_seen(t, atlas, id, day, vertical)
+				await _each_guard_stands_clear(t, atlas, id, day, vertical)
 	atlas.release(BarrierKit.PAGE)
 	# The one who gives chase is the one on her side, across the band; level with its line, south.
 	t.check(EventFootprints.guard_side_toward(false, Vector2(30.0, -200.0)) == -1
@@ -214,7 +214,7 @@ func _test_roadblock_guard_stands_clear_of_the_band(t: TestRunner) -> void:
 	t.check(EventFootprints.guard_side_toward(false, Vector2(170.0, 0.0)) == 1,
 			"and level with the band's own line it is the camera-facing south")
 
-func _each_guard_is_seen(t: TestRunner, atlas: AtlasLibrary, id: String, day: int, vertical: bool) -> void:
+func _each_guard_stands_clear(t: TestRunner, atlas: AtlasLibrary, id: String, day: int, vertical: bool) -> void:
 	var instance: EventInstance = await DrawnEvent.stand(t, Shipped.rows().by_id(id), vertical, null, null, DrawnEvent.AT,
 			Vector2.RIGHT, null, null, day)
 	var what := "%s on day %d, %s" % [id, day, "end-on" if vertical else "broadside"]
@@ -231,13 +231,7 @@ func _each_guard_is_seen(t: TestRunner, atlas: AtlasLibrary, id: String, day: in
 	t.check(guards.size() == 2 and not row.is_empty(), "%s: a guard on each side of the row (%d)" % [what, guards.size()])
 	for entry in guards:
 		var feet := (entry.canvas as Node2D).global_position
-		var covered := 0
-		for part in row:
-			var slice := part.canvas as Node2D
-			if slice.global_position.y > feet.y:
-				covered += _opaque_over(atlas, part, slice, Rect2(feet - Vector2(11.0, 44.0), Vector2(22.0, 44.0)))
 		var off := feet - instance.body_position()
-		t.check(covered < 22 * 44 / 5, "%s: the one at %s is seen past it (%d px of him covered)" % [what, off, covered])
 		# Behind a row that lies across the screen its wire stands before his boots; beside one that lies down it, nothing does.
 		if vertical:
 			var under := 0

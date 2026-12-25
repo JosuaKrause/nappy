@@ -30,11 +30,11 @@ static func stand(parent: Node, def: EventDef, vertical: bool,
 	return instance
 
 ## `stand()` without the frames: the event is set up and in the tree, drawn by the frames the caller
-## lets pass (`frames()`), so many can be drawn by one wait.
+## lets pass (`frames()`), so many can be drawn by one wait. `gate` is a checkpoint's boom's, shared with its door.
 static func build(parent: Node, def: EventDef, vertical: bool,
 		atlas: AtlasLibrary = null, map: WorldMap = null, at := AT,
 		heading := Vector2.RIGHT, where: WhereSheIs = null,
-		fronts: CityFronts = null, day := 0) -> EventInstance:
+		fronts: CityFronts = null, day := 0, gate: GateState = null) -> EventInstance:
 	var instance := EventInstance.new()
 	var ground: WorldMap = map
 	if ground == null:
@@ -46,7 +46,7 @@ static func build(parent: Node, def: EventDef, vertical: bool,
 		surroundings.hearing(where)
 	if fronts != null:
 		surroundings.before(fronts)
-	instance.setup(def, at, PackedVector2Array(), heading, surroundings)
+	instance.setup(def, at, PackedVector2Array(), heading, surroundings, gate)
 	parent.add_child(instance)
 	return instance
 

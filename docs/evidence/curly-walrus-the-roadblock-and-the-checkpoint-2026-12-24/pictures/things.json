@@ -149,14 +149,14 @@
  "army_road_across": {
   "size": [
    92,
-   141
+   135
   ],
   "foot": [
    46,
-   91
+   85
   ],
   "shadow": [
-   81,
+   82,
    50
   ],
   "covers": [
@@ -165,7 +165,7 @@
    43.2,
    47.6
   ],
-  "high": 56.1
+  "high": 56.4
  },
  "hut_upper_open": {
   "size": [
