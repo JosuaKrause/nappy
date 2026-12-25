@@ -157,6 +157,26 @@ def _parent(name: str, holds: str) -> Family:
     return Family(name, holds, PARENTS_STEPS, (Take(f"parents/{name}/*.png", name),), (f"{name}/*.png",))
 
 
+CARRYING = "golden-magpie-parents-carrying-the-baby-2026-12-24"
+
+
+def _parent_carrying(name: str) -> Family:
+    """One script makes the game's pictures of both parents at one height, so each family renders both."""
+    return Family(
+        f"{name}-carrying",
+        f"the {name} carrying the baby in the escape",
+        (
+            *(
+                Blender(_record(CARRYING, "carry.py"), ("--who", who, *_out(f"carrying/{who}")))
+                for who in ("mother", "father")
+            ),
+            Python(_record(CARRYING, "pictures.py"), ("--made", "{work}/carrying", *_out("parents-carrying"))),
+        ),
+        (Take(f"parents-carrying/{name}-carrying/*.png", f"{name}-carrying"),),
+        (f"{name}-carrying/*.png",),
+    )
+
+
 def _figure(name: str, holds: str, folder: str) -> Family:
     """The policeman, the guard and the robber: his own script renders pictures and shadows in the game's layout, his
     walks in 8 pictures, and the later record's puts the game's walks, of 32 with 16 shadows, over those."""
@@ -716,6 +736,8 @@ FAMILIES: tuple[Family, ...] = (
     _parent("mother", "the mother pushing the stroller"),
     _parent("father", "the father pushing the stroller"),
     _parent("stroller", "the stroller alone"),
+    _parent_carrying("mother"),
+    _parent_carrying("father"),
     Family(
         "crowd-car",
         "the crowd's car in body, trim and wheels, and its long shadows",

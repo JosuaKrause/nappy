@@ -68,8 +68,8 @@ func _test_a_boot_holds_one_parent_and_never_the_other(t: TestRunner) -> void:
 		# Handed the watch's log: a boot points the sitting's library at the log it writes.
 		var booted := await seat.boot(t, _SCRATCH_SAVE, ["--seed", str(SEED), "--parent",
 				"father" if male else "mother"], pages.boot_log(), false, MapCache.source())
-		var mine := Stroller.parent_atlas(male)
-		var theirs := Stroller.parent_atlas(not male)
+		var mine := Stroller.parent_atlas(male, false)
+		var theirs := Stroller.parent_atlas(not male, false)
 		t.check(seat.run.header().parent_is_father() == male, "the boot plays the parent it was told to")
 		t.check(pages.held(mine),
 				"the boot holds the '%s' page the run draws from" % mine)
