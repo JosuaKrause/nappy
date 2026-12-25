@@ -177,8 +177,9 @@ static func is_on_the_main_road(map: CityMap, section: Location) -> bool:
 	return map.is_main_road(not segment.horizontal, segment.a.x)
 
 ## **`def`, an event that spans the street, standing across `section`**: on the carriageway tile of
-## the section nearest its middle, built as any placement is (`builder`, `PlanBuilder.build()`), or
-## null where the section is on the main road (`is_on_the_main_road()`) or has no carriageway. Nothing is judged:
+## the section nearest its middle where it stands over none of the city's fixtures
+## (`FixtureGroundRule`), built as any placement is (`builder`, `PlanBuilder.build()`), or null where
+## the section is on the main road (`is_on_the_main_road()`) or has no such tile. Nothing else is judged:
 ## day 13's task replaces the section's whole content with it, a route-adjacent section being valid
 ## ground under the route-adjacent rules already (inbox #1185 in gentle-owl); what the section held is spent by
 ## the caller (`EventStreaming.swap_section()`).
@@ -188,18 +189,21 @@ static func across_the_section(def: EventDef, builder: PlanBuilder, map: CityMap
 		return null
 	var tiles := section.tiles()
 	var middle := map.world_to_tile(section.centre())
-	var best := Vector2i(-1, -1)
+	var roads: Array[Vector2i] = []
 	for y in range(tiles.position.y, tiles.end.y):
 		for x in range(tiles.position.x, tiles.end.x):
-			var tile := Vector2i(x, y)
-			if map.tile_at(tile) != GameEnums.TileType.ROAD:
-				continue
-			if best == Vector2i(-1, -1) \
-					or (tile - middle).length_squared() < (best - middle).length_squared():
-				best = tile
-	if best == Vector2i(-1, -1):
-		return null
-	return builder.build(def, best, rng)
+			if map.tile_at(Vector2i(x, y)) == GameEnums.TileType.ROAD:
+				roads.append(Vector2i(x, y))
+	roads.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da := (a - middle).length_squared()
+		var db := (b - middle).length_squared()
+		return da < db or (da == db and (a.y < b.y or (a.y == b.y and a.x < b.x))))
+	var rule := FixtureGroundRule.new(map)
+	for tile in roads:
+		var plan := builder.build(def, tile, rng)
+		if plan != null and not rule.stands_over_a_foot(plan.row(), plan.placed_at(), plan.faces()):
+			return plan
+	return null
 
 ## **`plan`'s row, unplaced, for her walk to site** (`EventDirector.site_what_is_on_her_way()`):
 ## what a recurring row handed to her walk (`EventDef.is_handed_to_her_walk()`, the poster crew)
