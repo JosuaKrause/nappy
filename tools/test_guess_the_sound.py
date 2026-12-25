@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Tests for the four sounds to guess: the physics the recipes stand on, the shared level, and the blind files."""
+
+from __future__ import annotations
+
+import contextlib
+import importlib.util
+import io
+import math
+import random
+import tempfile
+import unittest
+from pathlib import Path
+
+SPEC = importlib.util.spec_from_file_location("guess", Path(__file__).with_name("guess-the-sound.py"))
+assert SPEC and SPEC.loader
+guess = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(guess)
+
+RATE = guess.RATE
+
+
+def sine(hz: float, seconds: float, amplitude: float = 1.0) -> list[float]:
+    return [amplitude * math.sin(math.tau * hz * index / RATE) for index in range(round(seconds * RATE))]
+
+
+def rms(values: list[float]) -> float:
+    return math.sqrt(sum(value * value for value in values) / len(values))
+
+
+def level_at(values: list[float], hz: float) -> float:
+    """How much of one frequency there is, under a Hann window."""
+    count = len(values)
+    real = imaginary = 0.0
+    for index, value in enumerate(values):
+        weighted = value * (0.5 - 0.5 * math.cos(math.tau * index / count))
+        real += weighted * math.cos(math.tau * hz * index / RATE)
+        imaginary += weighted * math.sin(math.tau * hz * index / RATE)
+    return float(4.0 * math.hypot(real, imaginary) / count)
+
+
+def crossings_hz(values: list[float]) -> float:
+    ups = [index for index in range(1, len(values)) if values[index - 1] < 0.0 <= values[index]]
+    return (len(ups) - 1) * RATE / (ups[-1] - ups[0])
+
+
+class LevelTests(unittest.TestCase):
+    def test_loudness_of_the_standards_own_tone(self) -> None:
+        """BS.1770: a full-scale 997 Hz sine in one channel reads -3.01."""
+        self.assertAlmostEqual(guess.loudness_lufs(sine(997.0, 2.0)), -3.01, delta=0.05)
+
+    def test_silence_between_sounds_does_not_count(self) -> None:
+        tone = sine(997.0, 2.0, 0.1)
+        self.assertAlmostEqual(guess.loudness_lufs(tone + [0.0] * (3 * RATE)), guess.loudness_lufs(tone), delta=0.4)
+
+    def test_finished_sounds_share_loudness_and_length_and_end_clean(self) -> None:
+        for source in (sine(300.0, 1.0, 0.9), sine(2_000.0, 5.0, 0.01)):
+            done = guess.finish(source)
+            self.assertAlmostEqual(guess.loudness_lufs(done), guess.TARGET_LUFS, delta=0.1)
+            self.assertEqual(len(done), round(guess.FILE_SECONDS * RATE))
+            self.assertEqual((done[0], done[-1]), (0.0, 0.0))
+            self.assertLessEqual(max(map(abs, done)), guess.PEAK_CEILING)
+
+    def test_a_sound_too_spiky_or_too_long_is_refused(self) -> None:
+        clicks = [0.0] * (2 * RATE)
+        for index in range(2_000, len(clicks), RATE // 4):
+            clicks[index] = 1.0
+        with self.assertRaisesRegex(ValueError, "ceiling"):
+            guess.finish(clicks)
+        with self.assertRaisesRegex(ValueError, "longer"):
+            guess.finish(sine(300.0, guess.FILE_SECONDS + 0.1))
+
+
+class BodyTests(unittest.TestCase):
+    def test_a_mode_rings_at_its_pitch_and_falls_60_db_in_its_time(self) -> None:
+        tone = guess._ring([1.0], [guess.Mode(1_000.0, 0.4, 1.0)], 0.5)
+        self.assertAlmostEqual(crossings_hz(tone[: RATE // 5]), 1_000.0, delta=5.0)
+        fallen = 20.0 * math.log10(rms(tone[: RATE // 50]) / rms(tone[RATE // 5 : RATE // 5 + RATE // 50]))
+        self.assertAlmostEqual(fallen, 30.0, delta=0.5)
+
+    def test_the_shove_itself_makes_no_thump(self) -> None:
+        """A steady push excites nothing: what is left after the ring has died is silence."""
+        pushed = guess._ring([1.0] * (RATE // 2), [guess.Mode(500.0, 0.03, 1.0)], 0.5)
+        self.assertLess(rms(pushed[RATE // 4 :]), 1e-6)
+
+    def test_the_horn_runs_at_its_note_with_its_second_harmonic_well_under_it(self) -> None:
+        for hz in guess.HORN_PAIR:
+            tone = guess._membrane(hz, [(0.0, 0.5)], 0.5, random.Random(1))[RATE // 4 :]
+            found = max((hz * (0.97 + 0.002 * step) for step in range(31)), key=lambda f: level_at(tone, f))
+            self.assertAlmostEqual(found / hz, 1.0, delta=0.015)
+            second = 20.0 * math.log10(level_at(tone, 2.0 * found) / level_at(tone, found))
+            self.assertLess(second, -10.0)
+            self.assertGreater(second, -30.0)
+
+    def test_the_folds_keep_the_pitch_they_are_given_and_break_into_the_octave(self) -> None:
+        def folds(breaks: tuple[float, float]) -> list[float]:
+            sound = guess.Voiced(0.0, 0.4, [(0.0, 450.0)], [(0.0, 1.0)], 1.0, [(0.0, 0.0)], 0.0, breaks)
+            flow: list[float] = guess._folds(sound, random.Random(4))
+            return flow[RATE // 10 : 3 * RATE // 10]
+
+        def nearest(values: list[float], hz: float) -> float:
+            return max(level_at(values, hz * (0.94 + 0.01 * step)) for step in range(13))
+
+        self.assertGreater(nearest(folds((0.0, 0.0)), 450.0), 3.0 * nearest(folds((0.0, 1.0)), 450.0))
+        self.assertGreater(nearest(folds((0.0, 1.0)), 900.0), 3.0 * nearest(folds((0.0, 1.0)), 450.0))
+
+
+class StreetTests(unittest.TestCase):
+    def test_air_takes_what_iso_9613_says(self) -> None:
+        """ISO 9613-1, 20 degrees and 50 percent: 4.66 dB a kilometre at 1 kHz, 9.86 at 2 kHz, 29.4 at 4 kHz."""
+        for hz, expected in ((1_000.0, 4.66), (2_000.0, 9.86), (4_000.0, 29.4)):
+            self.assertAlmostEqual(guess.air_loss_db(hz, 1_000.0), expected, delta=0.05 * expected)
+
+    def test_distance_is_delay_and_level(self) -> None:
+        click = [0.0] * (RATE // 2)
+        click[0] = 1.0
+        near = guess._heard_from(click, lambda _t: 10.0, 1.5, 0, 0.0)
+        far = guess._heard_from(click, lambda _t: 40.0, 1.5, 0, 0.0)
+        near_at = max(range(len(near)), key=lambda index: abs(near[index]))
+        far_at = max(range(len(far)), key=lambda index: abs(far[index]))
+        self.assertAlmostEqual((far_at - near_at) / RATE, 30.0 / guess.SPEED_OF_SOUND, delta=0.0002)
+        low = sine(300.0, 0.5)
+        close, away = (rms(guess._heard_from(low, lambda _t, m=m: m, 1.5, 0, 0.0)[RATE // 4 :]) for m in (10.0, 40.0))
+        self.assertAlmostEqual(close / away, 4.0, delta=0.05)
+
+    def test_a_source_that_comes_nearer_is_higher(self) -> None:
+        heard = guess._heard_from(sine(1_000.0, 1.0), lambda t: 60.0 - 20.0 * t, 1.5, 0, 0.0)
+        expected = 1_000.0 * (1.0 + 20.0 / guess.SPEED_OF_SOUND)
+        self.assertAlmostEqual(crossings_hz(heard[RATE // 3 :]), expected, delta=3.0)
+
+    def test_a_front_adds_its_echo(self) -> None:
+        click = [0.0] * RATE
+        click[0] = 1.0
+        bare = guess._heard_from(click, lambda _t: 10.0, 1.5, 0, 0.0)
+        street = guess._heard_from(click, lambda _t: 10.0, 1.5, 6, 0.05)
+        late = slice(round(0.1 * RATE), None)
+        self.assertEqual(max(map(abs, bare[late])), 0.0)
+        self.assertGreater(max(map(abs, street[late])), 0.0)
+
+
+class BlindTests(unittest.TestCase):
+    def test_every_sound_has_one_letter_and_the_seed_decides_which(self) -> None:
+        for seed in range(5):
+            letters = guess.letters_for(seed)
+            self.assertEqual(tuple(letters), guess.LETTERS)
+            self.assertEqual(sorted(letters.values()), sorted(guess.SOUNDS))
+            self.assertEqual(letters, guess.letters_for(seed))
+        self.assertGreater(len({tuple(guess.letters_for(seed).values()) for seed in range(20)}), 5)
+
+    def test_the_wavs_stand_alone_and_the_key_stands_elsewhere(self) -> None:
+        real = dict(guess.SOUNDS)
+        try:
+            for step, name in enumerate(real):
+                guess.SOUNDS[name] = lambda rng, step=step: sine(400.0 + 100.0 * step + rng.random(), 1.0, 0.1)
+            with tempfile.TemporaryDirectory() as temporary, contextlib.redirect_stdout(io.StringIO()) as said:
+                listen, key = Path(temporary) / "listen", Path(temporary) / "key"
+                self.assertEqual(guess.main(["--output", str(listen), "--key", str(key)]), 0)
+                self.assertEqual(
+                    sorted(path.name for path in listen.iterdir()), sorted(f"{letter}.wav" for letter in guess.LETTERS)
+                )
+                self.assertEqual(len({path.stat().st_size for path in listen.iterdir()}), 1)
+                self.assertTrue((key / "key.json").is_file())
+                for name in real:
+                    self.assertNotIn(name, said.getvalue())
+        finally:
+            guess.SOUNDS.update(real)
+
+    def test_the_key_may_not_lie_beside_the_wavs(self) -> None:
+        with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit) as stop:
+            guess.parse_args(["--output", "build/x", "--key", "build/x"])
+        self.assertEqual(stop.exception.code, 2)
+        self.assertIn("what each letter is", said.getvalue())
+
+    def test_a_recipe_is_the_same_from_the_same_seed_only(self) -> None:
+        name = "steps-with-the-stroller"
+        first = guess.make(name, 7)
+        self.assertEqual(first, guess.make(name, 7))
+        self.assertNotEqual(first, guess.make(name, 8))
+
+
+if __name__ == "__main__":
+    unittest.main()
