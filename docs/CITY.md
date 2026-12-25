@@ -2824,7 +2824,7 @@ is loud, and the reason a park is quiet.
   she walks round the trunk and under the crown. **A tree whose trunk would leave less than her way to another trunk or to anything
   else solid is not planted there**; to the park's edge it may leave less, since the sidewalk goes on there. Day 12's officers and the
   people they send out walk round a trunk; whoever chases her runs over it as over a bench, since what keeps a chaser off is kept in
-  whole tiles, and a tile shut for a trunk a third as wide would leave her a place where nobody can reach her. The trees of squares,
+  whole tiles, and a tile shut for a trunk far smaller than it would hold him off ground that looks open. The trees of squares,
   courtyards, woods and streets have no body.
 - **Whatever a day stands in a park she used keeps her way free past all of that
   too, and stands where no tree, fountain or statue hides it** (`ParkGroundRule`, asked by the units' draw and by the spoilers alike), since trees
