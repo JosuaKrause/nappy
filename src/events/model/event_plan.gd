@@ -66,8 +66,8 @@ var _at_her := false
 ## row's `telegraphs_for()` for one whose notice is already over when it comes (the explosion
 ## outside: what the windows say is that it has already happened).
 var _arrives_aged := 0.0
-## Whether its row is set off by a place (`EventDef.is_set_off_by_a_place()`), read once: the streaming
-## asks it of every plan of the walk each tick.
+## Whether its row is set off by a place (`EventDef.is_set_off_by_a_place()`), read once: every
+## reading of the streaming's distance asks it.
 var _set_off_by_a_place := false
 ## The ground whose every crossing onto sends a fresh one (`come_whenever_she_steps_on()`), empty for a
 ## plan set off by how near she comes to where it starts, or by no place at all.
@@ -283,7 +283,9 @@ func walks() -> PackedVector2Array:
 	return _path
 
 ## **Stands the plan where `sited` was judged**: takes its place, its route, its facing and its
-## role. What her walk's siting tells a beat once a location takes it.
+## role. What her walk's siting tells a beat once a location takes it. For a plan the walk already
+## holds, the streaming is told of the move (`EventStreaming.move_the_body()`), or its pick of the
+## plans near her still has it where it stood (`PlansWithinReach`).
 func stand_where(sited: EventPlan) -> void:
 	_line_version += 1
 	_body_at = Vector2.INF
@@ -527,12 +529,15 @@ func distance_from(at: Vector2) -> float:
 ## `distance_from()` answers for a route. **It is not `distance_from()` for a point plan**, which
 ## measures from where its body stands (`body_at()`, the kerb for a row that stands at its kerb): a
 ## streaming radius is a reach round where the day put the row, not round its body. Asked as one call
-## because streaming puts the question to every plan of the walk on every physics tick: it is the one
-## question the loop puts to a plan (`EventStreaming.stream_around()`). Infinite for a plan a place
-## sets off (`is_set_off_by_a_place()`), which her coming near it never streams in or out: it comes
+## because streaming puts it to every plan near her on every physics tick, and to the whole walk each
+## time it picks those (`EventStreaming.stream_around()`, `PlansWithinReach`). Infinite for a plan a
+## place sets off (`is_set_off_by_a_place()`), which her coming near it never streams in or out: it comes
 ## when she reaches its place (`SetOffWatch`) and stays until it is done. Infinite too for one that comes
 ## where she stands (`comes_where_she_stands()`): it comes on its clock alone, and where the last one
 ## came is no place of the next, which may be waiting for her to leave ground it stays off (`stay_off()`).
+##
+## **It answers for one point or route only**, so it changes by no more than `at` moves, which is what
+## lets the plans far from her be left unasked for a while (`PlansWithinReach`).
 func streaming_distance_from(at: Vector2) -> float:
 	if _spent or _position == Vector2.INF or _set_off_by_a_place or _at_her:
 		return INF
