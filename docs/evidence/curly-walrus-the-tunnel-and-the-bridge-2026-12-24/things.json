@@ -1,0 +1,174 @@
+{
+ "mountain": {
+  "foot": [
+   320,
+   384
+  ],
+  "repeats": 640
+ },
+ "tunnel_west": {
+  "foot": [
+   320,
+   384
+  ]
+ },
+ "tunnel_east": {
+  "foot": [
+   -150,
+   384
+  ]
+ },
+ "tunnel_feet": {
+  "foot": [
+   150,
+   50
+  ]
+ },
+ "tunnel_over": {
+  "foot": [
+   150,
+   384
+  ]
+ },
+ "tunnel_glow_west": {
+  "foot": [
+   150,
+   90
+  ]
+ },
+ "tunnel_glow_east": {
+  "foot": [
+   -50,
+   90
+  ]
+ },
+ "tunnel_dark": {
+  "foot": [
+   84,
+   92
+  ]
+ },
+ "tunnel_lamps": {
+  "foot": [
+   84,
+   92
+  ]
+ },
+ "tunnel_dark_off": {
+  "foot": [
+   84,
+   92
+  ]
+ },
+ "tunnel_lamps_off": {
+  "foot": [
+   84,
+   92
+  ]
+ },
+ "tunnel_inside": {
+  "foot": [
+   84,
+   92
+  ]
+ },
+ "bridge_deck": {
+  "foot": [
+   100,
+   0
+  ],
+  "repeats": 256
+ },
+ "bridge_landing_west": {
+  "foot": [
+   124,
+   52
+  ]
+ },
+ "bridge_landing_east": {
+  "foot": [
+   -62,
+   52
+  ]
+ },
+ "bridge_glow_west": {
+  "foot": [
+   124,
+   52
+  ]
+ },
+ "bridge_glow_east": {
+  "foot": [
+   -62,
+   52
+  ]
+ },
+ "bridge_tower": {
+  "foot": [
+   128,
+   245
+  ],
+  "first": 330,
+  "repeats": 680
+ },
+ "bridge_sign": {
+  "foot": [
+   128,
+   245
+  ]
+ },
+ "bridge_cables": {
+  "first": 85,
+  "west": -89,
+  "east": 77,
+  "wide": 12
+ },
+ "bridge_shadow": {
+  "first": 338,
+  "repeats": 680,
+  "west": -290,
+  "west_wide": 220,
+  "east": 70,
+  "scale": 2
+ },
+ "sea_wall": {
+  "foot": [
+   0,
+   0
+  ],
+  "repeats": 320
+ },
+ "quay_rail": {
+  "foot": [
+   0,
+   25
+  ],
+  "repeats": 64
+ },
+ "quay_lantern": {
+  "foot": [
+   16,
+   82
+  ]
+ },
+ "quay_lantern_glass": {
+  "foot": [
+   16,
+   82
+  ]
+ },
+ "fence_west": {
+  "foot": [
+   16,
+   64
+  ],
+  "repeats": 64
+ },
+ "fence_east": {
+  "foot": [
+   16,
+   64
+  ],
+  "repeats": 64
+ }
+}

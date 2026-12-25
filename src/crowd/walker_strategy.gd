@@ -1091,8 +1091,8 @@ func _body_scan_tiles() -> int:
 ## so it goes round a body standing on its own lane and comes back to that lane afterwards.
 ##
 ## Worked out **once per tile**, off `_look_ahead`'s own cache, for the reason that one is cached:
-## it is a question about the tile an agent is standing on, its axis and its direction, over a map
-## that is fixed for the day, and a walker crosses a tile in about twenty frames.
+## it is a question about the tile an agent is standing on, its axis and its direction, and the bodies
+## standing on the map, and a walker crosses a tile in about twenty frames.
 ##
 ## It writes `_detour` — the steering target `step_aside()` already owns — rather than adding a
 ## second offset, so the clamp that keeps a yielding walker out of the carriageway keeps this one

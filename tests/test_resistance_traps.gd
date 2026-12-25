@@ -978,23 +978,27 @@ func _walk_the_trap(t: TestRunner, def: EventDef, start: Vector2, speed: float,
 	return result
 
 ## How many times faster than the wall clock a trap walk runs its ticks (`_walk_ticks()`), at most:
-## a slow frame runs no more than `Engine.max_physics_steps_per_frame` of them, which only slows the
+## a slow frame runs no more than `WALK_TICKS_A_FRAME` of them, which only slows the
 ## walk, never changes it.
 const WALK_SPEED_UP := 60.0
+## More than a frame of the game runs, so that a walk is over sooner.
+const WALK_TICKS_A_FRAME := 8
 
 ## Sets the engine's ticks to `STEP` of game time each, `WALK_SPEED_UP` times as many a second:
 ## `Engine.time_scale` times the tick's length is the delta every `_physics_process()` is handed.
 ## Answers what it changed, for `_give_the_ticks_back()`.
 func _walk_ticks() -> Array:
-	var held := [Engine.physics_ticks_per_second, Engine.time_scale]
+	var held := [Engine.physics_ticks_per_second, Engine.time_scale, Engine.max_physics_steps_per_frame]
 	Engine.physics_ticks_per_second = int(round(WALK_SPEED_UP / STEP))
 	Engine.time_scale = WALK_SPEED_UP
+	Engine.max_physics_steps_per_frame = WALK_TICKS_A_FRAME
 	return held
 
 ## Puts back the ticks `_walk_ticks()` changed.
 func _give_the_ticks_back(held: Array) -> void:
 	Engine.physics_ticks_per_second = held[0]
 	Engine.time_scale = held[1]
+	Engine.max_physics_steps_per_frame = held[2]
 
 ## Spawned only by the director: no day of the run, at any heat, offers the row to the scheduler's
 ## roll, its stream or its budget — `EventCatalogue.available_on()` is the pool all

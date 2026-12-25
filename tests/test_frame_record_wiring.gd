@@ -34,7 +34,8 @@ func run(t: TestRunner) -> void:
 
 ## The recorder in a real boot of `main` (`tests/booted_main.gd`) under `--frame-record`: `main`
 ## hands the sitting's record to every timed system and sets the recorder up from it, its markers
-## run first and last because no other node in the tree is prioritised past them, a paused frame is
+## run first and last because no other node in the tree is prioritised past them, the title's frames are
+## not kept and the opening shot's are, marked, a paused frame is
 ## timed but not kept, a played one is kept with its world counters, the readout carries its line,
 ## the crowd's tick is timed once on real physics ticks, and leaving the tree switches the timing
 ## off — which is what keeps the escape, which builds no recorder, from paying for it — and writes
@@ -61,9 +62,16 @@ func _test_the_recorder_in_a_real_main(t: TestRunner) -> void:
 				unbooted.use_sitting_home(home)
 				unbooted.use_frame_records_dir(_SCRATCH_RECORDS))
 	var main := booted.main
-	await Boot.press_title(t, main)
-	var city := Boot.city(main)
 	var recorder: FrameRecorder = main.get_node("FrameRecorder")
+	await UI.frames(t, 3)
+	t.check(restarted.rows().is_empty(), "no frame of the title is kept")
+	await Boot.press_title(t, main, "Tap", true)
+	await UI.frames(t, 5)
+	t.check(_marked_as_the_shot(restarted.rows()) == restarted.rows().size() and restarted.rows().size() >= 3,
+			"the opening shot's frames are kept, each marked as the shot's (%d of %d)"
+			% [_marked_as_the_shot(restarted.rows()), restarted.rows().size()])
+	await Boot.skip_the_opening_shot(main)
+	var city := Boot.city(main)
 	t.check(record.is_on() and record.frame_ledger() == restarted,
 			"setting up the recorder switches the timing on, keeping the record a restart left")
 	await _check_every_timed_system_records(t, main, restarted)
@@ -113,6 +121,8 @@ func _test_the_recorder_in_a_real_main(t: TestRunner) -> void:
 	t.check(row[FrameLedger.FIRST_COUNTER + FrameLedger.CROWD_AGENTS] == RunCity.crowd(city).agent_count()
 			and row[FrameLedger.FIRST_COUNTER + FrameLedger.DAY] == run.header().day(),
 			"with the world's counters read at the end of its process step")
+	t.check(row[FrameLedger.FIRST_COUNTER + FrameLedger.OPENING_SHOT] == 0,
+			"and it is not marked as the opening shot's")
 	t.check(await _the_readout_shows(t, main, recorder), "the readout carries the record's line")
 	await _check_the_crowd_is_timed_once(t, RunCity.crowd(city), record, restarted)
 	record.start(ledger)
@@ -196,6 +206,10 @@ func _cues_charged(t: TestRunner, ledger: _ChargeLog, edge: DangerEdge, halo: Ex
 	ledger.forget_charges()
 	await UI.frames(t, 3)
 	return ledger.charges(FrameTiming.CUES)
+
+## How many of `rows` are marked as the opening shot's.
+func _marked_as_the_shot(rows: Array[PackedInt64Array]) -> int:
+	return _summed(rows, FrameLedger.FIRST_COUNTER + FrameLedger.OPENING_SHOT)
 
 ## The sum of column `column` over `rows`.
 func _summed(rows: Array[PackedInt64Array], column: int) -> int:

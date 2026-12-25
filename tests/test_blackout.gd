@@ -164,6 +164,7 @@ func _test_everything_goes_dark_at_once(t: TestRunner) -> void:
 	t.check(_lamps_glow == 0.0, "and the street lamps, at dusk, went out in it, their light with them")
 	t.check(_events.silenced_all == 1, "and every mast was told to stop with them, once (%d)"
 			% _events.silenced_all)
+	t.check(not _events.world.surroundings().has_power(), "and the checkpoints' lamps have no power")
 	t.check(_went_quiet == 1, "the city went quiet once (%d)" % _went_quiet)
 	_end()
 
@@ -182,7 +183,7 @@ func _test_a_retry_gives_the_power_back(t: TestRunner) -> void:
 	t.check(_is_dark(), "the power was off before the retry")
 	_resistance.give_back()
 	await _she_stands_at(t, _south_of_the_station(Blackout.BLACKOUT_DISTANCE * 4.0))
-	t.check(not _is_dark(), "with the sabotage given back, the power is back")
+	t.check(not _is_dark() and _events.world.surroundings().has_power(), "with the sabotage given back, the power is back")
 	t.check(_fronts.are_lit(), "and the houses are lit again")
 	t.check(_lamps_glow > 0.0, "and the street lamps with them")
 	_end()

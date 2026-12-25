@@ -127,7 +127,7 @@ func _test_a_region_of_uneven_tiles_has_no_gap_and_lays_nothing_twice(t: TestRun
 	var marks: Array[Rect2] = []
 	for tile: Vector2i in laid:
 		var source: int = laid[tile]
-		if GroundPieces.kind_of(source) == GroundPieces.Kind.MARK:
+		if GroundPieces.kind_of(source) in [GroundPieces.Kind.MARK, GroundPieces.Kind.OPEN_EDGE]:
 			marks.append(grid.rect_of(Rect2i(tile, Vector2i.ONE)))
 	for y in int(bounds.size.y):
 		for x in int(bounds.size.x):

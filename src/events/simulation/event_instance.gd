@@ -264,6 +264,8 @@ var _gait_phase := 0.0
 ## yeller, the dog walker's own stop) hold frame a rather than whatever `_gait_phase` last landed
 ## on. See `_advance_gait()` and `EventLook.gait_is_stepping()`.
 var _covered_last := 0.0
+## How long the last tick was, in seconds; 0 before the first.
+var _last_tick := 0.0
 ## A deterministic 0..1 drawn once, in `setup()`, from this instance's own siting position — the
 ## same position-hash approach `EventFlock._roll()` uses, since the day's own RNG is not reachable
 ## from here and streaming an instance out and back in must not draw twice from it. Offsets the café
@@ -369,7 +371,8 @@ func setup(definition: EventDef, at: Vector2, route: PackedVector2Array = Packed
 	_heading = face
 	_look = EventLooks.for_row(self, definition.look(), definition.body(),
 			_surroundings.drawer(), not _surroundings.draws(),
-			_surroundings.drawn_view(), _composed.barrier_post(), _composed.trail())
+			_surroundings.drawn_view(), _composed.barrier_post(), _composed.trail(),
+			_surroundings.whose_roadblocks(), _surroundings.guards_walk_the_city())
 	_look.face(face)
 	_look.stand_as(stance)
 	if _look is SpreadLook:
@@ -627,7 +630,7 @@ func _build_halo() -> EntityHalo:
 	holder.add_child(halo)
 	halo.position = global_position - holder.global_position
 	# **First child, so first of the behind-parent drawers.** The rim opts into
-	# `show_behind_parent`, and so does the scenery a crash's or a burst main's slice holds
+	# `show_behind_parent`, and so does the scenery a crash's slice holds
 	# (`SpreadLook`); siblings that do are painted in tree order, so a rim after that scenery, which
 	# `_ready()` builds long before any pick, would paint over the pictures it is meant to outline.
 	# A figure's layers and a café sitter's stand in front of their holder, so the rim is behind them
@@ -740,6 +743,7 @@ func walk_on_by_hand(delta: float) -> void:
 	position += _heading * step
 	_move.place(position)
 	_path_travelled += step
+	_last_tick = delta
 	_advance_gait(step)
 
 ## **One physics tick of the event**, which its manager runs in a fixed order
@@ -816,6 +820,7 @@ func _commit_the_step() -> void:
 
 ## What it does in one tick, run by `step()`.
 func _tick(delta: float) -> void:
+	_last_tick = delta
 	_clock += delta
 	_age += delta
 	_hold_the_notice_clock(delta)
@@ -957,8 +962,11 @@ var _charge: ChargeRecord
 ## `raise_its_guards_hand()`); once the crossing's warning has run with her still across, this hut's
 ## guard comes out and charges at once (`PursuitSpec.Start.CHARGES_AT_ONCE`). Drawn with
 ## his raised hand beside the hut instead of his arms down
-## (`CheckpointLook._draw_checkpoint_hut()`, asking `is_its_guard_warning()`).
+## (`CheckpointLook._draw_its_guard()`, asking `is_its_guard_warning()`).
 var _guard_warns_her := false
+
+## When a guard last came out of this booth's door, on its own clock (`let_a_guard_out()`).
+var _door_opened_at := -INF
 
 ## **Whether this instance has a charging counter**: every pursuer, and a row a place sets off to
 ## run its line at her (`EventDef.is_set_off_by_a_place()`, the masked man in the escape's
@@ -2150,6 +2158,11 @@ func add_slices_beside_it(slices: Array[Node2D], feet: PackedVector2Array) -> vo
 	else:
 		DrawLayer.add_slices_beside(self, slices, feet)
 
+## Where the world this instance is drawn in has its frame stand over the street (`WorldContext.overhangs()`), or null
+## for one no world draws.
+func overhangs() -> Overhangs:
+	return _drawn_in.overhangs() if _is_drawn_in_a_world() else null
+
 ## Whether a world draws this instance and is still standing.
 func _is_drawn_in_a_world() -> bool:
 	return _drawn_in != null and is_instance_valid(_drawn_in)
@@ -2176,6 +2189,11 @@ func gait_is_moving() -> bool:
 ## a share of (`DrawnStep`).
 func covered_in_the_last_tick() -> float:
 	return _covered_last
+
+## How fast it went in the last tick, in px/s of ground covered: next to nothing for a chaser something shut holds, whatever
+## its own speed.
+func pace_in_the_last_tick() -> float:
+	return _covered_last / _last_tick if _last_tick > 0.0 else 0.0
 
 ## Seconds this instance has been stepped, the idle animations' clock.
 func clock() -> float:
@@ -2524,14 +2542,14 @@ func row() -> EventDef:
 func silhouette() -> Array[StringName]:
 	if _def == null:
 		return []
-	return EventPictures.silhouette_of(_def.picture())
+	return EventPictures.silhouette_of(_def.picture(), _surroundings.whose_roadblocks())
 
 ## **The picture a thought about this thing shows**: the part of the thing that is the lesson, laid as the
 ## street lays it (`EventPictures.thought_picture_of()`). No parts for an instance with no row.
 func thought_picture() -> ThoughtPicture:
 	if _def == null:
 		return ThoughtPicture.new()
-	return EventPictures.thought_picture_of(_def.picture())
+	return EventPictures.thought_picture_of(_def.picture(), _surroundings.whose_roadblocks())
 
 ## **The thought its row declares about a thing seen** (`EventDef.thought()`); none for an instance with no
 ## row.
@@ -2797,6 +2815,18 @@ func is_its_guard_warning() -> bool:
 func its_guards_feet() -> Vector2:
 	return global_position + EventFootprints.hut_guard_beside(
 			EventFootprints.hut_doorway(_map, global_position))
+
+## A guard comes out of this booth to go after her (`CheckpointController._set_a_guard_on_her()`): its door opens.
+func let_a_guard_out() -> void:
+	_door_opened_at = _clock
+
+## Whether its door stands open for him.
+func is_its_door_open() -> bool:
+	return _clock - _door_opened_at < BarrierKit.DOOR_OPEN_SECONDS
+
+## Whether the city has power, which its lamps burn on.
+func has_power() -> bool:
+	return _surroundings.has_power()
 
 ## Whether it is a mast that has been reached and silenced (`silence()`): it still stands, with no
 ## arcs and no field.

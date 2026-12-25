@@ -556,6 +556,7 @@ func _set_a_guard_on_her(hut: EventInstance, crossed: EventInstance, here: Vecto
 	var axis := crossed.facing_now()
 	var side := -1.0 if (here - hut.global_position).dot(axis) < 0.0 else 1.0
 	var at := hut.global_position + axis * side * hut.solid_reach()
+	hut.let_a_guard_out()
 	_guard_after_her = _spawn.call(_guard, at)
 
 ## **The hut whose guard warns her** of a crossing of `door`'s own cross-street line at

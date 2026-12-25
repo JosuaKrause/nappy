@@ -3,8 +3,8 @@
 **PNG assets normally have a corresponding SVG asset authored and reviewed first.** SVG-first
 authoring followed by style transfer is the default graphics workflow. A player-authorized
 PNG-first family instead keeps its reviewed generated source, prompt, hashes and deterministic
-registration as evidence. Rooftop equipment, fallen trees and burst water mains are the current
-bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents, pushing the stroller and carrying the baby, the police car, the event vehicles at real size and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
+registration as evidence. Rooftop equipment and fallen trees are the current
+bounded exceptions, and the crowd's pedestrians, the policeman on foot, the robber, the guard, the parents, pushing the stroller and carrying the baby, the police car, the event vehicles at real size, the burst water main and the long shadows, rendered from models, and the burning building's fire, computed by a simulation, have no SVG either. Keep source SVGs editable for ordinary transfers and record every source pair;
 generated source sheets remain generation evidence.
 
 The game draws whichever raster the bake chose: a registered PNG where one exists, the authored
@@ -13,8 +13,8 @@ runtime can move it** — see "Baked atlases" below.
 The garbage sacks and the litter are rendered from models
 (`docs/GRAPHICS.md`, "Garbage sacks and litter"). The ground
 of the streets, alleys, squares, courtyards, her steps and the parks' paths is a family rendered from models
-(`art/illustrated/ground/`, `docs/GRAPHICS.md`, "The modelled ground"); the grass, the forest, the spoiled ground and the
-land round the city are under `art/tiles/`, with registered PNGs but for the sea wall.
+(`art/illustrated/ground/`, `docs/GRAPHICS.md`, "The modelled ground"); the grass, the forest and the spoiled ground
+are under `art/tiles/`, with registered PNGs, and the land round the city with its tunnel and its bridge is rendered from models too (`art/illustrated/city-edge/`).
 Trees, the overhead bollard cap and the ground tree bed have comic transfers. The rooftop water
 tank, HVAC units, skylights, vents, service bulkhead, pipe manifold and mounted duct run are a
 direct PNG family. The crowd's cars and pedestrians, the people of the parks, the policeman on foot, the robber, the guard and the police car are rendered
@@ -134,14 +134,38 @@ already holding. `src/city/prop.gd`, `src/city/litter.gd` and `src/city/city_dec
 `region()` and `native_size()` on region names rather than on loaded textures. Buildings, the
 street kit (the city edge, closure markers, traffic lights), the UI (`ModeButton`,
 `TouchControls`, `SaveIndicator`) and the interior (`InteriorScene`, `InteriorTileSet`) each
-acquire their own group as they enter the tree and release it as they leave. The events are two
-pages, `events` (the whole catalogue, the checkpoint kit and the finale's crater) and `men` (the
-policeman, the guard and the robber, whose walks of 32 pictures do not fit beside the rest), and
+acquire their own group as they enter the tree and release it as they leave. The events are three
+pages, `events` (the whole catalogue, the checkpoint kit and the finale's crater), `men` (those
+drawn from a model, whose walks of 32 pictures do not fit beside the rest) and `dogs` (the three
+dogs, for which the men's has no room), and
 `EventManager` holds one reference on each for its own life, which the screen-edge badge's
 silhouettes draw from too, so the thing at the edge of the screen and the thing in the street are
 the same pixels. The policemen who carry the barrier's poles on day 12 are a page of that day alone,
 `cordon_men` ("When a page loads"). The ground composes its tiles from regions of the `ground` page's
 image on every repaint.
+
+## Colors by number
+
+**A long loop of large pictures is held as numbers in place of colors.** The burst water main is 96 pictures as wide as a
+street, 24 for each kind of street it may stand on, all of them needed on one day: 23.3 MB on the graphics card in full
+colors and 6.2 MB by number, one byte a pixel in place of four.
+
+- **The sources** hold at most 255 colors a page, chosen over all the pictures of the page together
+  (`docs/evidence/curly-walrus-the-burst-water-main-in-the-game-2026-12-24/colors.py`). A half-clear edge is a color of its own.
+- **A group with `"by_number": true`** in `assets/atlases/membership.json` is baked as a gray page: a number for each pixel, 0
+  where the picture is quite clear, and in four rows below the pictures the red, the green, the blue and the clearness of each
+  number. A 256th color fails the bake.
+- **`AtlasLibrary.material_of()`** answers what a canvas item has to wear to draw a picture, null for one from a page of
+  colors, and is the only place that hands out the shader, `assets/shaders/colors_by_number.gdshader`. It is also the only one that
+  hands out such a picture, by `region_by_number()`, to a canvas that wears that material: `region()` refuses it with an error, since
+  whoever lays it like any other picture shows black and white noise. The boot draws the shader once (`warm_material()`).
+- **What is shown small is never one of them.** A thought bubble and a badge lay every picture as it is on its page and filter it, so
+  the water main has a small picture of its own for those, in its colors (`StreetLoop.icon()`).
+- **The shader reads whole pixels**, whatever filter the canvas has, since a mix of two numbers is the number of some third
+  color. So a page by number suits pictures drawn at their own size, and its colors keep the day's light, the dye of the canvas
+  item and the draw order of any other picture.
+- **The page has to reach the card as it was baked**, gray and with no smaller copies of itself; `tests/test_atlas_library.gd`
+  holds that and reads the colors back.
 
 ## When a page loads
 
@@ -202,8 +226,8 @@ so the export keeps it. Curbs, street paint, crossings and damage are not compos
 arrangements selected by city seed and tile coordinates. Daily repaints start from the authored
 resource, keeping composition stable.
 
-**The modelled family and six whole tiles are in both bakes**: `bulkhead`, `fence`, `mountain`, `sand`, `scree` and `spoiled`, each
-its transfer in a default bake but `bulkhead`, the sea wall, which has no transfer and is its SVG's raster in both. **Grass and
+**The modelled families and one whole tile are in both bakes**: `spoiled` is
+its transfer in a default bake. **Grass and
 forest are in a default bake as their base and clumps alone**, so each is its composition or nothing: a recipe that cannot be
 carried out, for a missing base or grass feature, is a `push_error` naming the source and what was missing, and the test gate is
 red for it. A `tools/bake-atlases.sh --svg` page carries the two whole and no layer. Source IDs and gameplay geometry stay fixed

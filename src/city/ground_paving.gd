@@ -50,6 +50,11 @@ const _HARM := {
 }
 const _LETTERS: Array[String] = ["a", "b", "c", "d", "e", "f"]
 
+## How high the picture of the mountainside is, its foot at the map's north edge, and half of the width it comes round
+## in, counted from the tunnel's middle: the tunnel's front has the same mountain round it (`CityEdge`).
+const MOUNTAIN_HIGH_PX := 384.0
+const _MOUNTAIN_HALF_PX := 320.0
+
 ## One thing that lies on a floor.
 class Lying extends RefCounted:
 	var _picture: StringName
@@ -129,6 +134,8 @@ func floor_from(tile: Vector2i, source: int) -> Vector2:
 				fposmod(_across.start_px(_across.index_at(tile.y)), _SLABS.y))
 	if paved in [GroundTiles.ALLEY, GroundTiles.PLAZA, GroundTiles.QUIET_SQUARE, GroundTiles.COURTYARD]:
 		return Vector2(_up.end_px(_up.index_at(tile.x)), _across.end_px(_across.index_at(tile.y)))
+	if paved in [GroundTiles.MOUNTAIN, GroundTiles.MOUNTAIN_FOOT]:
+		return Vector2(_up.middle_px(_map.main_road_corridor()) - _MOUNTAIN_HALF_PX, -MOUNTAIN_HIGH_PX)
 	if paved in GroundTiles.PLAY_FLOORS:
 		return _play_corners.get(_map.anchor_of(Vector2i(_up.index_at(tile.x), _across.index_at(tile.y))), Vector2.ZERO)
 	return Vector2.ZERO

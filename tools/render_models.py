@@ -119,6 +119,7 @@ def _out(name: str) -> tuple[str, str]:
     return ("--out", "{work}/" + name)
 
 
+ROADBLOCKS = "curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24"
 SHOUTER_AND_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
 GARBAGE = "curly-walrus-garbage-sacks-and-litter-2026-12-24"
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
@@ -177,9 +178,10 @@ def _parent_carrying(name: str) -> Family:
     )
 
 
-def _figure(name: str, holds: str, folder: str) -> Family:
+def _figure(name: str, holds: str, folder: str, also: tuple[Step, ...] = (), takes: tuple[Take, ...] = ()) -> Family:
     """The policeman, the guard and the robber: his own script renders pictures and shadows in the game's layout, his
-    walks in 8 pictures, and the later record's puts the game's walks, of 32 with 16 shadows, over those."""
+    walks in 8 pictures, and the later record's puts the game's walks, of 32 with 16 shadows, over those. `also` and
+    `takes` are what a further record adds to him."""
     return Family(
         name,
         holds,
@@ -189,8 +191,27 @@ def _figure(name: str, holds: str, folder: str) -> Family:
                 _record("leafy-stork-men-walk-in-32-2026-12-21", "render.py"),
                 ("--man", name, "--only", "pictures", *_out(name)),
             ),
+            *also,
         ),
-        (Take(f"{name}/{name}/*.png", name), Take(f"{name}/long-shadows/{name}_*.png", "long-shadows")),
+        (Take(f"{name}/{name}/*.png", name), Take(f"{name}/long-shadows/{name}_*.png", "long-shadows"), *takes),
+        (f"{name}/*.png", f"long-shadows/{name}_*.png"),
+    )
+
+
+DOGS = "curly-walrus-the-dogs-and-the-dog-walker-2026-12-24"
+
+
+def _dog(name: str, holds: str) -> Family:
+    """The man who walks his dog, or one of the three dogs: one script renders all four on one canvas, and
+    one cuts them to the game's."""
+    return Family(
+        name,
+        holds,
+        (
+            Blender(_record(DOGS, "render.py"), _out("dogs")),
+            Python(_record(DOGS, "pack.py"), ("--from", "{work}/dogs", "--game", "{work}/dogs-cut")),
+        ),
+        (Take(f"dogs-cut/{name}/*.png", name), Take(f"dogs-cut/long-shadows/{name}_*.png", "long-shadows")),
         (f"{name}/*.png", f"long-shadows/{name}_*.png"),
     )
 
@@ -595,6 +616,7 @@ REAL_SIZE_FAMILIES = (
 BLOCKERS = "sandy-penguin-the-dumpster-and-the-scaffolding-2026-12-23"
 PLACE_PEOPLE = "curly-walrus-the-guests-the-waiter-and-the-seller-move-2026-12-24"
 TABLES_AND_STALL = "sandy-penguin-the-market-stall-and-the-restaurant-2026-12-23"
+WATER_MAIN = "curly-walrus-the-burst-water-main-2026-12-23"
 FILLED_PLACES = (
     *(f"tables_{side}" for side in ("upper", "lower", "left", "right")),
     *(f"stall_{way}" for way in ("east", "west", "north", "south")),
@@ -650,7 +672,24 @@ FAMILIES: tuple[Family, ...] = (
         ),
         ("park-benches/*", "long-shadows/bench_*.png"),
     ),
-    _figure("policeman", "the policeman on foot, and his long shadows", "quiet-puffin-policeman-in-game-2026-12-14"),
+    _figure(
+        "policeman",
+        "the policeman on foot, and his long shadows",
+        "quiet-puffin-policeman-in-game-2026-12-14",
+        # The jog he leaves a roadblock at.
+        also=(Blender(_record(ROADBLOCKS, "policeman_jog.py"), _out("policeman-jog")),),
+        takes=(
+            Take("policeman-jog/policeman/jog_*.png", "policeman"),
+            Take("policeman-jog/long-shadows/policeman_jog_*.png", "long-shadows"),
+        ),
+    ),
+    Family(
+        "barrier-kit",
+        "what the police and the army put across a street, and a checkpoint's booths and boom",
+        (Blender(_record(ROADBLOCKS, "render.py"), _out("barrier-kit"), card=True),),
+        (Take("barrier-kit/*.png", "barrier-kit"),),
+        ("barrier-kit/*.png",),
+    ),
     Family(
         "park-things",
         "what stands and lies in a park: hedge, lamp, beds, fountains, statue, playground, trees, pond, gravel",
@@ -727,6 +766,11 @@ FAMILIES: tuple[Family, ...] = (
         ),
         ("sweeper/*.png", "leaves/*.png", "long-shadows/sweeper_*.png", "long-shadows/leaves_*.png"),
     ),
+    # One script makes all four.
+    _dog("dog-walker", "the man who walks his dog, and the long shadows"),
+    _dog("walked-dog", "the dog he walks, and the long shadows"),
+    _dog("loose-dog", "the dog that runs loose, dragging its leash, and the long shadows"),
+    _dog("charging-dog", "the dog that comes at her, and the long shadows"),
     _parent("mother", "the mother pushing the stroller"),
     _parent("father", "the father pushing the stroller"),
     _parent("stroller", "the stroller alone"),
@@ -834,6 +878,17 @@ FAMILIES: tuple[Family, ...] = (
         ),
         (Take("ground/*.png", "ground"), Take("ground-play/play_*.png", "ground")),
         ("ground/*.png",),
+    ),
+    Family(
+        "city-edge",
+        "the tunnel, the bridge, the mountainside, the sea wall with its rail and lantern, the fence",
+        (
+            Blender(
+                _record("curly-walrus-the-tunnel-and-the-bridge-2026-12-24", "render.py"), _out("city-edge"), card=True
+            ),
+        ),
+        (Take("city-edge/*.png", "city-edge"),),
+        ("city-edge/*.png",),
     ),
     Family(
         "house-fronts",
@@ -1054,6 +1109,23 @@ FAMILIES: tuple[Family, ...] = (
             ),
         ),
         ("sidewalk-fillings/crew/*.png",),
+    ),
+    # The colors are picked over all the pictures of a loop together, so a render whose grain differs moves many
+    # pixels by a step or two. The installed pictures of the street running across are the ones the player saw, and a
+    # render of them made again differs in its grain.
+    Family(
+        "burst-water-main",
+        "the burst water main: 24 pictures for each of the four kinds of street, in 255 colors a loop",
+        (
+            Blender(_record(WATER_MAIN, "render.py"), _out("water-main"), card=True),
+            Python(
+                _record("curly-walrus-the-burst-water-main-in-the-game-2026-12-24", "colors.py"),
+                ("--pictures", "{work}/water-main", *_out("water-main-in-colors")),
+                ("numpy==2.3.5", "pillow==12.0.0", "scipy==1.16.3"),
+            ),
+        ),
+        (Take("water-main-in-colors/*.png", "burst-water-main"),),
+        ("burst-water-main/*.png",),
     ),
 )
 
