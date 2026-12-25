@@ -24,7 +24,7 @@ extends EventBehaviour
 ## `Tuning.PURSUIT_SHAKEN_OFF` seconds ends a chase and walking away never does.
 ##
 ## **It never stands running against something shut** (`_held_for`): "I saw a dog stuck behind a barrier trying to run
-## to me" (inbox #2666 in fluffy-panda). Making no ground for `LOOKS_ROUND_AFTER`, it looks for a way round
+## to me" (inbox #2666 in fluffy-panda). Making no ground for `Navigator.LOOKS_ROUND_AFTER`, it looks for a way round
 ## (`ChaseWay`) and takes one that is short and that she sees the whole of (`_is_a_short_way()`, `_she_sees()`), since
 ## one that left her view and came back from another side would come at her with no warning. A man a vehicle let out takes
 ## one twice as long as short, seen whole the same. Once on it, it lets go only
@@ -32,14 +32,9 @@ extends EventBehaviour
 ## faces her over what is shut for a moment, and turns away (`EventInstance.Figure.is_shut_off()`). **A guard who walks
 ## round buildings from the first keeps his own rule** and goes however far it is.
 
-## How long it makes no ground before it looks for a way round, in seconds.
-const LOOKS_ROUND_AFTER := 0.5
 ## How long it makes no ground, at the least, before a chase with no way ends, in seconds; a sweep of a whole city that
 ## finds none can take it a little further.
 const LETS_GO_AFTER := 1.0
-## The share of its step it keeps, at the least, to be making ground: a slide along a wall met nearly square-on keeps
-## only a sliver (`Navigator.reaches()`).
-const MAKES_GROUND := 0.25
 ## How many times the straight way to her a way round is at the most, and how many tiles longer than it.
 const ROUND_AT_MOST_TIMES := 2.0
 const ROUND_AT_MOST_LONGER := 6
@@ -198,10 +193,10 @@ func _chase(delta: float) -> void:
 	_figure.step_by(moved)
 	# Ground covered, not ground gained: sliding along a wall is still moving.
 	_figure.walk_on(moved.length())
-	_let_go_of_what_is_shut(delta, step > 0.0 and moved.length() < step * MAKES_GROUND)
+	_let_go_of_what_is_shut(delta, not Navigator.makes_ground(moved, step))
 
 ## **Something shut stands between them**: `is_stopped`, its step kept from making ground this tick, or a lunge the
-## wall holds back with no clear line. After `LOOKS_ROUND_AFTER` it looks for a way round, which `_chase()` follows from
+## wall holds back with no clear line. After `Navigator.LOOKS_ROUND_AFTER` it looks for a way round, which `_chase()` follows from
 ## the tick it is found to be one it takes; once it is known to have none, `LETS_GO_AFTER` at the least, the chase ends. A
 ## chase that is still stopped with a way in hand ends as well, so none stands there for longer; but a held lunge that has
 ## a way round it would take goes on holding, which is its own rule (`_lunge_held`).
@@ -211,7 +206,7 @@ func _let_go_of_what_is_shut(delta: float, is_stopped: bool) -> void:
 		_held_for = 0.0
 		return
 	_held_for += delta
-	if _held_for < LOOKS_ROUND_AFTER:
+	if _held_for < Navigator.LOOKS_ROUND_AFTER:
 		return
 	var way_round: ChaseWay = _figure.way_round_to_her()
 	if way_round == null:

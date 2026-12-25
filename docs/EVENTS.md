@@ -954,7 +954,7 @@ loses by construction from any start; running ends it, at `Tuning.PURSUIT_SHAKEN
 is the last end of any chase, but for one something shut has stopped (below).
 
 **A chase never stands running against something shut.** *("I saw a dog stuck behind a barrier trying to run to me",
-inbox #2666 in fluffy-panda.)* A chaser that has made no ground for half a second (`EventPursuit.LOOKS_ROUND_AFTER`)
+inbox #2666 in fluffy-panda.)* A chaser that has made no ground for half a second (`Navigator.LOOKS_ROUND_AFTER`)
 looks for a way round (`ChaseWay`) and takes it only where it is short, at most twice the way straight to her and at most
 six tiles longer (`EventPursuit.ROUND_AT_MOST_TIMES`, `ROUND_AT_MOST_LONGER`), and she sees the whole of it from where
 she stands: one that left her view and came back from another side would come at her with no warning, which the fairness
@@ -1080,8 +1080,10 @@ wall a tile thick, and keeps the figure's body clear of what it walks toward. So
 a bike or a dog coming down her line and a car sent at her are cut, before they are accepted, to
 the ground they can run on (`Navigator.trim()`), and a crossing never starts or ends inside a lot; a
 route a solid was put across since ends where the solid stands, and the figure leaves from there; a
-departure that meets a solid straight ahead leaves by a way out of her sight
-(`Navigator.way_out()`); a man walking back to his vehicle goes round what was put across his trail
+departure that meets a solid ahead leaves by a way out of her sight (`Navigator.way_out()`): at once
+where no step is left to it, and after `Navigator.LOOKS_ROUND_AFTER` where it only slides along the
+solid without making ground (`Navigator.makes_ground()`, a quarter of its step), as at a wall met
+nearly square-on; a man walking back to his vehicle goes round what was put across his trail
 (`Navigator.path()`); and a pursuer's notice, lunge and catch are along a line a figure on foot
 could walk (`CityMap.clear_line()`), which sees out of a band he stands in and never hides her behind
 the tile she stands on. One exception: the flock's birds, since they fly (their flock's own ground
