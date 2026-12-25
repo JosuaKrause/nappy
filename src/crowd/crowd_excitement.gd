@@ -117,8 +117,9 @@ var _reach_scale := 1.0
 var _her_at_now := Vector2.INF
 
 ## Where `ExcitementHalo` last said she is, once a drawn frame: a crowd body hears no manager's
-## word, so this is the one point its caret measures from. A body the halo leaves out of a frame is
-## told nobody is there (`has_anything_for()`).
+## word, so this is the one point its caret measures from. A body the halo leaves out of a frame
+## (`has_anything_for()`) keeps the point it was last told, which nothing in the game reads: only a
+## car draws a caret, and a car is never left out.
 func set_her_at(at: Vector2) -> void:
 	_her_at_now = at
 
@@ -131,8 +132,7 @@ var _window := _sample_window(Tuning.EXPECTED_IMPACT_HORIZON)
 ## **So has a walker with points still in his window or a rim held.** Any other walker has something
 ## only if the two of them, each going straight on, come within his field's silent distance of each
 ## other before the horizon is out; where they never do, his field where she is, his projection and
-## so his caret are all zero. A walker answered no is told nobody is there, so nothing measures a
-## caret from where she once was.
+## any caret measured from there are all zero.
 ##
 ## **The first test asks him only where he stands and how fast he can go**, his pace and the hurry
 ## she can put him in (`WalkerStrategy.YIELD_HURRY`): at any time up to the horizon she is no further
@@ -148,12 +148,9 @@ func has_anything_for(her_at: Vector2, her_velocity: Vector2) -> bool:
 	var fastest := maxf(_agent.speed() * WalkerStrategy.YIELD_HURRY, her_velocity.length())
 	# The same hundredth and square pixel over the silent distance as `_never_closes_within()`.
 	var furthest := fastest * _window + sqrt(silent_squared * 1.01 + 1.0)
-	if from.distance_squared_to(her_at + her_velocity * _window) <= furthest * furthest \
+	return from.distance_squared_to(her_at + her_velocity * _window) <= furthest * furthest \
 			and not _never_closes_within(her_at - from, her_velocity - _agent.velocity(),
-					silent_squared, _window):
-		return true
-	_her_at_now = Vector2.INF
-	return false
+					silent_squared, _window)
 
 ## Overrides ExcitementSource._her_at.
 func _her_at() -> Vector2:

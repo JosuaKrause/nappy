@@ -3709,7 +3709,8 @@ mark (docs/CITY.md, "A street lamp stands at one corner"; the cues skill, "A lam
 nothing").
 
 **The candidate set is every live event and the whole crowd — every walker and every car, not
-only a startled body.** *(2026-09-08, the player: "a busy street is noisy because of cars and a
+only a startled body, less a walker who could answer nothing this frame (below).**
+*(2026-09-08, the player: "a busy street is noisy because of cars and a
 busy sidewalk is noisy because of people ... that will allow us to attribute the source
 exactly".)* The tabled question this answers — "The crowd has a halo" in `docs/TODO.md` — offered
 three shapes and none of them is this one: the crowd is not a floor to fold into events, not one
@@ -3798,8 +3799,8 @@ Three rules underneath the table, in the order they matter:
    the bar through it from what the bar holds now: each step takes the decay, or on an empty bar only
    what has just arrived, so a calm bar gives back less than the walking decay (`Tuning.EXCITEMENT_DECAY_WALKING`) over
    `Tuning.EXPECTED_IMPACT_HORIZON`.
-   Both numbers go to every source through `set_expected_horizon()` before anything asks a caret, and
-   each source's `expected_impact_at()` is `ExcitementSource.net_landed()` of its gain, everything
+   Both numbers go to every candidate through `set_expected_horizon()` before anything asks a
+   caret, and each source's `expected_impact_at()` is `ExcitementSource.net_landed()` of its gain, everything
    that lands and the decay taken: the rim's own arithmetic read forward, so the caret from a calm
    bar reads what its rim will show five seconds on (PLAYTEST-115 7). **Amber therefore means this
    thing will net her `Tuning.EXPECTED_IMPACT_POINTS` over `Tuning.EXPECTED_IMPACT_HORIZON` beyond what it lands now**: a thing already

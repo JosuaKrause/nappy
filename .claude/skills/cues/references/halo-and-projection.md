@@ -60,7 +60,7 @@ no caret, and its rim reports it.
   its `projected_series()` is read back: the rate it is projected to put out at each sample of the
   horizon, before her sensitivity, empty when it lands nothing, its present rate held where it is not
   sampled (both bodies still, or the event finished). The sum times her sensitivity is everything
-  that lands (`total_landing`); the baby steps the bar through it; both go to every source through
+  that lands (`total_landing`); the baby steps the bar through it; both go to every candidate through
   `set_expected_horizon()` before anything asks a caret. A source nobody told a horizon nets the whole
   nominal decay against itself.
 - **The decay is shared over everything that lands, the gains' sum or not**, as the rim shares it, so

@@ -103,7 +103,7 @@ var _player_velocity := Vector2.ZERO
 var player_decay_rate := 0.0
 var _player_sensitivity := 1.0
 
-## What `ExcitementHalo` tells every source once a frame through `set_expected_horizon()`: the
+## What `ExcitementHalo` tells each candidate once a frame through `set_expected_horizon()`: the
 ## points every candidate is projected to land over the horizon, and the decay the bar would give
 ## back meanwhile. `-1.0`, the default, means nobody has, and `expected_impact_at()` nets the whole
 ## nominal decay against this source alone.
