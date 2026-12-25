@@ -63,7 +63,7 @@ func _test_the_map_builds(t: TestRunner) -> void:
 	var f := InteriorMap.build()
 	t.check(f != null and not f.floor_tiles().is_empty(), "the map builds a non-empty tile grid")
 	for part in PARTS:
-		t.check(f.has_waypoint(part) and InteriorMap.part_at(f.waypoint(part)) == part,
+		t.check(f.waypoint(part) != InteriorMapPlan.NOWHERE and InteriorMap.part_at(f.waypoint(part)) == part,
 				"the map carries a waypoint for '%s', in that part" % part)
 
 ## The rows are the player's literal corrected diagram as far down as the third door's two-cell level
@@ -243,7 +243,7 @@ func _test_the_scene_paints_the_whole_map(t: TestRunner) -> void:
 	var ground: TileMapLayer = scene.get_node("Ground")
 	var painted := 0
 	for tile: Vector2i in f.floor_tiles():
-		if InteriorMap.part_at(tile).begins_with("stairwell"):
+		if InteriorMap.part_at(tile).begins_with("stairwell") or InteriorMap.part_at(tile).begins_with("hallway"):
 			t.check(ground.get_cell_source_id(tile) < 0, "tile %s of a modelled room is no tile" % tile)
 			continue
 		painted += 1
@@ -491,7 +491,7 @@ func _test_every_door_is_drawn_under_her(t: TestRunner) -> void:
 	player.add_child(camera)
 	scene.add_entity(player)
 	var door_textures := [InteriorScene.OPEN_THRESHOLD_TEXTURE,
-			InteriorScene.APARTMENT_THRESHOLD_TEXTURE, InteriorScene.EMERGENCY_EXIT_TEXTURE,
+			InteriorScene.EMERGENCY_EXIT_TEXTURE,
 			InteriorScene.LIFT_DOOR_TEXTURE, InteriorScene.ENTRANCE_DOOR_TEXTURE]
 	var pictures := {}
 	for name: StringName in door_textures:
@@ -503,8 +503,8 @@ func _test_every_door_is_drawn_under_her(t: TestRunner) -> void:
 		stack.append_array(node.get_children())
 		if node is Sprite2D and pictures.has(_shown(node as Sprite2D)):
 			doors.append(node)
-	var in_a_modelled_room := f.door_ids().filter(func(id: String) -> bool: return id.begins_with("stairwell")).size()
-	var expected := f.door_ids().size() - in_a_modelled_room + f.locked_threshold_positions().size() + (1 if f.exit_position().x >= 0 else 0)
+	var in_a_modelled_room := f.door_ids().filter(func(id: String) -> bool: return id.begins_with("stairwell") or id.begins_with("hallway")).size()
+	var expected := f.door_ids().size() - in_a_modelled_room + (1 if f.exit_position().x >= 0 else 0)
 	for at: Vector2i in f.wall_tiles():
 		if f.wall_kind_at(at) in [InteriorTile.Kind.LIFT_DOOR, InteriorTile.Kind.ENTRANCE_DOOR]:
 			expected += 1
@@ -555,7 +555,7 @@ func _test_every_chandelier_is_drawn_over_her_and_a_wall_lamp_under(t: TestRunne
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	player.add_child(camera)
 	scene.add_entity(player)
-	var picture := _picture(InteriorScene.CHANDELIER_TEXTURE)
+	var picture := _picture(&"illustrated/escape-rooms/chandelier")
 	var chandeliers: Array[Sprite2D] = []
 	var stack: Array[Node] = [scene]
 	while not stack.is_empty():
@@ -567,7 +567,8 @@ func _test_every_chandelier_is_drawn_over_her_and_a_wall_lamp_under(t: TestRunne
 	var plan := scene.map()
 	var asked := 0
 	for chandelier: Sprite2D in chandeliers:
-		var hung := plan.world_to_tile(chandelier.global_position)
+		# Its picture lies on the canvas of its hallway's, whose top left corner it is placed by.
+		var hung := plan.world_to_tile(chandelier.global_position + Vector2(216.0, 98.0))
 		var rows: Array[int] = []
 		for dy in range(-6, 7):
 			if plan.is_walkable(hung + Vector2i(0, dy)):
@@ -1950,24 +1951,31 @@ static func _picture(name: StringName) -> Rect2:
 static func _shown(sprite: Sprite2D) -> Rect2:
 	return (sprite.texture as AtlasTexture).region if sprite.texture is AtlasTexture else Rect2()
 
-## The hallway windows as drawn: every sprite in the building showing the picture of a window,
-## dark or lit, read off the scene's tree.
+## What shows a window in the building, dark and in a flash: the lobby's window, and the hallways, whose windows are
+## in the picture of the whole room.
+const _DARK: Array[StringName] = [InteriorScene.HALLWAY_WINDOW, &"illustrated/escape-rooms/hallway_top",
+		&"illustrated/escape-rooms/hallway_lower"]
+const _LIT: Array[StringName] = [InteriorScene.HALLWAY_WINDOW_FLASH, &"illustrated/escape-rooms/hallway_top_flash",
+		&"illustrated/escape-rooms/hallway_lower_flash"]
+
+## Whether `sprite` shows one of `pictures`.
+func _shows_one_of(sprite: Sprite2D, pictures: Array[StringName]) -> bool:
+	return pictures.any(func(name: StringName) -> bool: return _shown(sprite) == _picture(name))
+
+## The windows as drawn: every sprite in the building showing one, dark or lit, read off the scene's tree.
 func _windows(scene: InteriorScene) -> Array[Sprite2D]:
-	var dark := _picture(InteriorScene.HALLWAY_WINDOW)
-	var lit := _picture(InteriorScene.HALLWAY_WINDOW_FLASH)
 	var found: Array[Sprite2D] = []
 	for node in scene.find_children("*", "Sprite2D", true, false):
 		var sprite := node as Sprite2D
-		if _shown(sprite) == dark or _shown(sprite) == lit:
+		if _shows_one_of(sprite, _DARK) or _shows_one_of(sprite, _LIT):
 			found.append(sprite)
 	return found
 
 ## How many of `windows` show the lit picture.
 func _lit(windows: Array[Sprite2D]) -> int:
-	var lit := _picture(InteriorScene.HALLWAY_WINDOW_FLASH)
 	var count := 0
 	for sprite in windows:
-		if _shown(sprite) == lit:
+		if _shows_one_of(sprite, _LIT):
 			count += 1
 	return count
 
@@ -2334,7 +2342,7 @@ func _test_the_escape_building_is_dark_by_part(t: TestRunner) -> void:
 	var lobby := _lighting_at(scene, player, plan.waypoint("lobby"))
 	var basement := _lighting_at(scene, player, plan.waypoint("basement"))
 	var stairs := _lighting_at(scene, player, plan.waypoint("stairwell_left"))
-	t.check(hallway == Palette.ESCAPE_GLOOM and lobby == Palette.ESCAPE_GLOOM,
+	t.check(hallway == Palette.ESCAPE_HALLWAY_GLOOM and lobby == Palette.ESCAPE_GLOOM,
 			"the hallways and the lobby are in the gloom")
 	t.check(basement.get_luminance() < hallway.get_luminance(),
 			"and the basement is darker than they are")

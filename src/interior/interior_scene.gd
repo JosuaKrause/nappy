@@ -10,20 +10,18 @@ extends WorldContext
 ## are sited are the map's, and this paints them, puts up the walls she collides with, lights the part
 ## she is in and fades her through a door.
 ##
-## **A modelled room is one picture and has no tiles** (`BuildingRooms`, `_is_modelled()`): the stairwells,
-## with the fire's light, its smoke and the rails that stand over her. The other parts' ground is a
+## **A modelled room is one picture and has no tiles** (`BuildingRooms`, `_is_modelled()`): the hallways,
+## with their windows, lamps, doors and the fallen ceiling, and the stairwells, with the fire's light, its smoke and
+## the rails that stand over her. The other parts' ground is a
 ## `TileMapLayer` built from `InteriorTileSet`, on the ground layer; their walls, the lift door, the entrance, the barricade
 ## and the brick stand in elevation on the buildings layer, not y-sorted, since nothing on
 ## a floor can ever legitimately stand *behind* a wall, so nothing needs to sort against one. **Every door is drawn under her**, on the doors layer between the
 ## walls and her *(minty-lemur #789: "the escape doors should be in a way that the graphics is
-## always under her")*: the open and the apartments' thresholds and the
+## always under her")*: the open thresholds and the
 ## emergency exit. Sorted by its foot against hers a threshold, standing at its tile's south edge,
 ## would be drawn over her whenever she stood on it. **The ground decals (puddle, debris, rat) lie flat
 ## on the floor, so they go in the ground layer after the floor tiles, as the vent's grate does**, and
-## are never sorted against her. **The chandeliers hang from the ceiling, so they are drawn over her
-## wherever she stands** (`DrawLayer.Layer.OVERHEAD`) *(inbox #1980 in woolly-gecko: "the hanging
-## chandelier should always be in front of her since it is hanging from the ceiling")*: sorted at
-## their feet in the entity layer they were over her only while she stood north of them. **A wall
+## are never sorted against her. **A wall
 ## lamp is part of the wall** and stays in its layer under her.
 ##
 ## **One map, six parts, no loading.** `InteriorMap.build()` lays all six parts at once, `64`
@@ -126,15 +124,12 @@ const WALL_LAMP_TEXTURE := &"interior/wall_lamp"
 const LIFT_DOOR_TEXTURE := &"interior/lift_door_dead"
 const ENTRANCE_DOOR_TEXTURE := &"interior/entrance_door"
 const ENTRANCE_BARRICADE_TEXTURE := &"interior/entrance_barricade"
-const HALLWAY_RUBBLE_TEXTURE := &"interior/hallway_rubble"
 const BRICK_WALL := &"interior/basement_wall_brick"
-const APARTMENT_THRESHOLD_TEXTURE := &"interior/apartment_threshold"
 const OPEN_THRESHOLD_TEXTURE := &"interior/open_threshold"
 const EMERGENCY_EXIT_TEXTURE := &"interior/emergency_exit_door"
 const PUDDLE_TEXTURE := &"interior/puddle"
 const DEBRIS_TEXTURE := &"interior/basement_debris"
 const RAT_TEXTURE := &"interior/rat"
-const CHANDELIER_TEXTURE := &"interior/chandelier"
 
 const TILE := float(Tuning.TILE_SIZE)
 ## How long the fade to black takes, each way — brisk, since it stands in for a flight of stairs
@@ -332,7 +327,6 @@ func _rebuild_walls() -> void:
 		if kind != InteriorTile.Kind.LIFT_DOOR and kind != InteriorTile.Kind.ENTRANCE_DOOR:
 			continue
 		_add_wall_sprite(at, _wall_texture(kind))
-	_add_rubble()
 	for at: Vector2i in _map.entrance_positions():
 		var barricade := Sprite2D.new()
 		var texture := _atlas.region(ENTRANCE_BARRICADE_TEXTURE)
@@ -341,22 +335,6 @@ func _rebuild_walls() -> void:
 		barricade.offset = Vector2(-texture.get_width() * 0.5, -texture.get_height())
 		barricade.position = Vector2((at.x + 0.5) * TILE, at.y * TILE + TILE * 0.5)
 		add_entity(barricade, DrawLayer.Layer.BUILDINGS)
-
-## The fallen ceiling on the top floor, drawn over exactly the cells `InteriorMapPlan.rubble_area()`
-## closes. One picture registered at the patch's own top-left corner rather than one sprite per
-## cell: a heap is a single mass, and four copies of the same tile would read as four crates.
-##
-## **In the wall layer, with the barricade and the plaster**, for the reason this class's own doc
-## gives for putting elevation there — nothing can legitimately stand behind a thing that closes a
-## corridor, so there is nothing for it to sort against.
-func _add_rubble() -> void:
-	if _map.rubble_area().size == Vector2i.ZERO:
-		return
-	var heap := Sprite2D.new()
-	heap.texture = _atlas.region(HALLWAY_RUBBLE_TEXTURE)
-	heap.centered = false
-	heap.position = Vector2(_map.rubble_area().position) * TILE
-	add_entity(heap, DrawLayer.Layer.BUILDINGS)
 
 func _add_wall_sprite(at: Vector2i, name: StringName) -> Sprite2D:
 	if name == &"":
@@ -393,11 +371,12 @@ func _lighting_at(tile: Vector2i) -> Color:
 		return Palette.ESCAPE_BASEMENT_GLOOM
 	if (part.begins_with("hallway") or part == "lobby") and _windows_are_flashing():
 		return Palette.ESCAPE_FLASH_LIGHT
-	return Palette.ESCAPE_GLOOM
+	return Palette.ESCAPE_HALLWAY_GLOOM if part.begins_with("hallway") else Palette.ESCAPE_GLOOM
 
 # ------------------------------------------------------------------ the flash ---
 
-## Every window in the building, the hallways' and the lobby's, kept so a flash can light all of them at once.
+## Every window that is a wall sprite, the lobby's, kept so a flash can light all of them at once with the hallways,
+## whose windows are in their pictures (`BuildingRooms.flash()`).
 var _window_sprites: Array[Sprite2D] = []
 ## Seconds of lit window left, or 0 for none. Counted down in `_process()` rather than handed to a
 ## `SceneTreeTimer`, so the flash freezes with the rest of the game behind a pause screen instead
@@ -418,6 +397,8 @@ var _window_flash_left := 0.0
 ## two texture assignments.
 func _flash_windows() -> void:
 	_window_flash_left = FINALE_WINDOW_FLASH_SECONDS
+	if _rooms != null:
+		_rooms.flash(true)
 	var texture := _atlas.region(HALLWAY_WINDOW_FLASH)
 	for sprite in _window_sprites:
 		sprite.texture = texture
@@ -524,6 +505,8 @@ func _process(delta: float) -> void:
 	_window_flash_left = maxf(0.0, _window_flash_left - delta)
 	if _window_flash_left > 0.0:
 		return
+	if _rooms != null:
+		_rooms.flash(false)
 	var texture := _atlas.region(HALLWAY_WINDOW)
 	for sprite in _window_sprites:
 		sprite.texture = texture
@@ -545,7 +528,7 @@ func _wall_texture(kind: InteriorTile.Kind) -> StringName:
 		_:
 			return &""
 
-## Doors, the chandeliers and every ground decal, but for what a modelled room's picture has in it. The
+## Doors and every ground decal, but for what a modelled room's picture has in it. The
 ## doors go in their own `Doors` layer under her, from here and from `_add_standing()` and `_add_threshold()`; the decals lie flat on the floor, so
 ## they go in the ground layer after the floor tiles and are never sorted against her; the
 ## chandeliers, which hang above her, go in the overhead layer, over her wherever she stands.
@@ -554,8 +537,6 @@ func _rebuild_overlays() -> void:
 		var door: InteriorMapPlan.Door = _map.door(id)
 		if not _is_modelled(door.tile):
 			_add_threshold(door.tile, OPEN_THRESHOLD_TEXTURE)
-	for tile: Vector2i in _map.locked_threshold_positions():
-		_add_threshold(tile, APARTMENT_THRESHOLD_TEXTURE)
 	if _map.exit_position().x >= 0:
 		_add_standing(_map.exit_position(), EMERGENCY_EXIT_TEXTURE)
 	for tile: Vector2i in _map.decal_tiles():
@@ -566,29 +547,10 @@ func _rebuild_overlays() -> void:
 		sprite.position = _map.tile_to_world(tile)
 		# Lying flat, like the vent's grate: so she is never drawn under one on its northern half.
 		add_entity(sprite, DrawLayer.Layer.GROUND)
-	_add_chandeliers()
 
 func _is_edge_threshold(door_id: String) -> bool:
 	return door_id.begins_with("hallway_") or door_id.begins_with("lobby:") \
 			or door_id == "basement:entry"
-
-## Where a chandelier hangs from a hallway's waypoint (her door's column, opposite the lift): one row
-## up and one column west, over the window beside the lift, so the lift door stays in view.
-const CHANDELIER_OFFSET := Vector2i(-1, -1)
-
-## A chandelier beside each hallway midpoint. The lobby's entrance has the same central column, so its
-## chandelier would overlap the barricade that needs to read as the closed main way out.
-func _add_chandeliers() -> void:
-	for id: String in ["hallway_second", "hallway_first"]:
-		if not _map.has_waypoint(id):
-			continue
-		var chandelier := Sprite2D.new()
-		var texture := _atlas.region(CHANDELIER_TEXTURE)
-		chandelier.texture = texture
-		chandelier.centered = false
-		chandelier.offset = Vector2(-texture.get_width() * 0.5, -texture.get_height())
-		chandelier.position = _map.tile_to_world(_map.waypoint(id) + CHANDELIER_OFFSET)
-		add_entity(chandelier, DrawLayer.Layer.OVERHEAD)
 
 func _decal_texture(kind: InteriorTile.Kind) -> StringName:
 	match kind:
@@ -623,11 +585,16 @@ func _add_threshold(tile: Vector2i, name: StringName) -> void:
 
 ## Whether `tile` is in a part whose room is modelled, so that one picture is the whole of it.
 static func _is_modelled(tile: Vector2i) -> bool:
-	return InteriorMap.part_at(tile).begins_with("stairwell")
+	var part := InteriorMap.part_at(tile)
+	return part.begins_with("stairwell") or part.begins_with("hallway")
 
 ## Lays the modelled rooms, the stairwell the fire closes (`BuildingPlan.BURNING_SIDE`) as the burning one.
 func _lay_the_rooms() -> void:
 	_rooms = BuildingRooms.new(self, _atlas)
+	for id: String in ["hallway_second", "hallway_first"]:
+		var origin := _map.waypoint(id) - Vector2i(InteriorMap.HALLWAY_START_COLUMN, 1)
+		_rooms.lay_hallway(Vector2(origin) * TILE, Rect2i(origin, Vector2i(InteriorMap.HALLWAY_LENGTH, 2)).intersects(
+				_map.rubble_area()))
 	for side: String in ["left", "right"]:
 		var origin: Vector2i = _map.waypoint("stairwell_%s" % side) - InteriorMap.STAIRWELL_TOP_LANDING_LOCAL
 		_rooms.lay_stairwell(Vector2(origin) * TILE, side == BuildingPlan.BURNING_SIDE)

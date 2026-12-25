@@ -5,6 +5,9 @@ extends RefCounted
 
 const _RED := Color(0.86, 0.34, 0.32)
 
+## Where the hallway stands beside the stairwell, far enough off that neither's light reaches the other.
+const _HALLWAY_AT := Vector2(4096.0, 0.0)
+
 func run(t: TestRunner) -> void:
 	_test_the_room_is_under_her_and_its_rails_over_her(t)
 	_test_the_fire_lights_her_near_it_and_nowhere_else(t)
@@ -16,6 +19,7 @@ func _rooms_in(world: WorldContext, burning: bool) -> BuildingRooms:
 	atlas.acquire(BuildingRooms.GROUP)
 	var rooms := BuildingRooms.new(world, atlas)
 	rooms.lay_stairwell(Vector2.ZERO, burning)
+	rooms.lay_hallway(_HALLWAY_AT, not burning)
 	return rooms
 
 func _on(world: WorldContext, layer: int) -> Array[Sprite2D]:
@@ -41,6 +45,9 @@ func _test_the_fire_lights_her_near_it_and_nowhere_else(t: TestRunner) -> void:
 	var rooms := _rooms_in(world, true)
 	var near := rooms.firelight_on(Vector2(272.0, 260.0), _RED)
 	t.check(near.r > 1.0 and near.r * _RED.r > near.b * _RED.b, "before the fire she is lit, and warmly (%s)" % near)
+	t.check(rooms.firelight_on(_HALLWAY_AT + Vector2(16.0, 60.0), _RED).r > 1.0
+			and rooms.firelight_on(_HALLWAY_AT + Vector2(464.0, 60.0), _RED) == Color.WHITE,
+			"she is lit at the hallway's end by the burning stairs and not at the other")
 	t.check(rooms.firelight_on(Vector2(2000.0, 260.0), _RED) == Color.WHITE, "and in another part she is not")
 	rooms.take_down()
 	t.check(rooms.firelight_on(Vector2(272.0, 260.0), _RED) == Color.WHITE, "nor once the rooms are down")
