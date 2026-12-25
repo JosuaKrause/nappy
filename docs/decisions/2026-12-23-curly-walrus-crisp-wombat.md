@@ -10,7 +10,8 @@ spry-hedgehog). The models come from the pictures of #2762, whose evidence this 
 
 - **One table of what fills a whole street**, `StreetFilling`: a picture for a street running across and one for a street
   running up, its long shadow, where the middle of the street lies on it, the pieces it stands in, each with its foot, and the ground it covers.
-  `StreetFillingSprite` draws one piece; the pieces are one picture from house wall to house wall. The fallen wall, the crane and the water main are rows still to come.
+  `StreetFillingSprite` draws one piece; the pieces are one picture from house wall to house wall. The fallen wall and the crane are rows
+  still to come. The burst water main is none: it moves, stands on open streets and is an event with a body, so it has a table of its own, `StreetLoop` (the record fluffy-rabbit).
 - **On a street running across, a picture stands in pieces, each at its own feet**, since there it goes away from the camera (`DrawLayer`): each trestle of the barriers, the sign,
   and of the road dug up each cone, the ladder, the bag, the heap, the pieces of the road and the pipes. Whoever walks up to it is over what stands further away and under what stands nearer.
   First the whole row sorted at one point, the wall of the lower house, and its lamps and legs lay on the hood of her stroller where she was stopped by it; the review found it. The pieces are parts of the

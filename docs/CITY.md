@@ -2016,7 +2016,7 @@ pavements either side of them are ground she can walk. What closes them is
 meter to squeeze past. **It is still not a third thing to sum**: a seal is a catalogue row, so it
 emits the way every event does and `WorldContext.excitement_sources_at` is unchanged. What has changed is
 that a seal may be loud, and only this one is — the fallen tree (one trunk kerb to kerb) and the
-burst main (a crater between two barriers) leave no gaps to close and stay at zero.
+burst water main (torn ground and water from house to house) leave no gaps to close and stay at zero.
 
 **A crash can stand in a tutorial route's mouth.** Day 2's route names the mouth straight on at the bend for it
 ("Sealing the tree"). It is the same row and the same loud field, placed where it is felt walking up to the
@@ -2163,7 +2163,13 @@ tiles of either, and no row that walks sets out inside one (`SharedGroundRule`; 
 "Separation"). **No vehicle of a seal, a burnt-out car included, stands across the power station's door**, where the
 neighbor goes in to work (minty-hedgehog #449): on that street the seal stands beside the door, one of the door's two
 tiles left open and no vehicle reaching past the street's end, and where a vehicle is too long for that, as the moving
-van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **A thing whose
+van is, another picture seals the street (`SealPlanner._shuts_the_station_door()`). **The burst water main, the longest thing that shuts a
+street in one piece, stands clear of the ways in**: at the place nearest the street's middle that has room for all of its ground, with
+no tree's pit under it and both crossing streets' sidewalks free, before no house's door (`CityFronts.house_doors()`) and
+across no mouth of an alley or an archway (`SealPlanner._leaves_the_ways_in_open()`). A street with no such place takes
+another of the day's hard pictures that leaves them open: a quiet one first (burnt-out cars from the day they may stand, a
+fallen tree where one fits), then the one the day would draw next, so that a crash, which is loud, comes no more often than the
+day draws one. Only where none does the main stands before one. **A thing whose
 job is to stand in the way costs route and nothing else** — `construction`, `delivery_van` and
 `barricade` carry no field at all, so they cost only the detour; `cafe_tables` and `market_stall`
 are genuine sources as well as bodies and still charge the meter, tightly, to whoever actually
@@ -2269,17 +2275,15 @@ station's door walks) is off the tree, so the seal planner seals each of them, a
 them, cover no cell the walk carries (`SealPlanner._covers_the_walk()`): the end cell of a route to
 the park stays ground she can stand on. A street with no such site (an end cell at each end of it leaves none to a picture that reaches 3.4 tiles from its
 middle) is sealed with the narrowest picture of the day that has one: a line of burnt-out cars in place of a crash, a
-collapsed frontage, a burst main or a fallen tree, and where no hard picture is narrower a pair of delivery vans, which
+collapsed frontage or a fallen tree, the burst water main, 154px or 132px along its street, in place of a works fence, and where no hard picture is narrower a pair of delivery vans, which
 leaves the carriageway open, so she loses time there instead of finding it shut.
 
 **Where no picture of the day has such a site, the seal keeps clear of the end cells alone**: the
 site nearest the middle whose bodies cover no tile of an end cell, which may reach the edge of the
 junction box at the street's other end, as a seal at a street's middle can on any day. That is a
-pedestrian street before the burnt-out car is offered, whose two pictures (the burst main and the
-works fence) are as wide as each other, with an end cell at one end and a route through the box at
+street with an end cell at one end and a route through the box and into the street at
 the other. **A street where no picture of the day stands clear of even the end cells carries no
-seal**: a pedestrian street with an end cell at each end before the burnt-out car is offered, or a
-street lined with trees whose standing trees take every site a narrow picture would clear the end
+seal**: a street lined with trees whose standing trees take every site a narrow picture would clear the end
 cells from. The end cell is the one way onto the park, and leaving a street unsealed only adds ground
 she can reach, so every guarantee here holds. A park's streets carry no closure (`ClosurePlanner` refuses them), and
 whether they should carry no seal either is open.

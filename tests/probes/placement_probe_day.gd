@@ -142,7 +142,7 @@ func _prepare(tag: String, parent: Node) -> void:
 	seal_rng.seed = hash("%s seals:%d:%d" % [tag, _i, _day])
 	_seals = SealPlanner.plan_day(Shipped.rows(), map, _spec, _tree, seal_rng,
 			boundary, map.held_streets(), _route, region_plan.door_plans(), region_plan.wall_plans(),
-			city.fronts().upper_windows())
+			city.fronts().upper_windows(), city.fronts().house_doors())
 	if _uses_parks:
 		_calm = CalmAreas.of(map, _used, _day, ResistanceDirector.target_ground(map, _day, region_plan))
 	elif _route != null and not first_parks.is_empty():

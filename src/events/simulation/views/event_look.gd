@@ -190,7 +190,7 @@ func _picture_never_settles() -> bool:
 ## carry one.** `idle_is_stepping()` is a function of the clock alone and knows nothing about the
 ## row asking, so handing it to every instance would flip every seal's key twice a second for an
 ## animation it does not have — the gate would then be paying its whole cost and buying nothing. And
-## a frame its own moving layers show (`EventScenery`: the crash's smoke, the burst main's fountain,
+## a frame its own moving layers show (`EventScenery`: the crash's smoke,
 ## a café sitter's lean, the busker's strum, a poster crew's brush) is left out too, since swapping
 ## it redraws those layers and nothing of the owner's.
 func _idle_frame_in_key() -> bool:

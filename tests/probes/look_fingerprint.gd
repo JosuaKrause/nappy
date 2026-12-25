@@ -9,7 +9,7 @@ extends RefCounted
 ## **`LK` lines are the fingerprint**, deterministic and hashable. Every row of
 ## `CatalogueRows.every()` is stood twice, on open ground and on an east-west street, the way
 ## `tests/drawn_event.gd` stands one (a `RecordingEventDrawer` assigned before `setup()`, a map, a
-## `WhereSheIs`), with an atlas that holds the events' group so that a crash's and a burst main's
+## `WhereSheIs`), with an atlas that holds the events' group so that a crash's
 ## scenery is built. Each is stepped on a fixed tick (`1/30` s) through a drive, the same for every
 ## row, and every `SAMPLE_EVERY` ticks the frames a draw needs pass and the probe prints:
 ##

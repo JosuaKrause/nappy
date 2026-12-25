@@ -56,9 +56,7 @@ func _ready() -> void:
 		_watch(entry.object, "roof_static")
 	for layer in _rotors():
 		_watch(layer, "roof_rotor")
-	_event("burst_water_main", false, Vector2(670, 235), 2.0)
 	_event("car_accident", false, Vector2(670, 410), 2.0)
-	_event("burst_water_main", true, Vector2(1000, 380), 1.6)
 	_event("car_accident", true, Vector2(1160, 380), 1.6)
 	_watch_the_events()
 	_water = SceneryWater.new()
@@ -224,7 +222,7 @@ func _finish(duration: float) -> void:
 	for key: String in _counts:
 		if key.ends_with("static") or key.ends_with("owner") or key == "water_surface":
 			static_held = static_held and _counts[key] == 0
-	var animated: bool = _counts.roof_rotor > 0 and _counts.burst_water_main_motion > 0 \
+	var animated: bool = _counts.roof_rotor > 0 \
 			and _counts.car_accident_motion > 0
 	var metadata := {"schema_version": 1, "frames": _frames, "duration_seconds": duration,
 		"target_fps": 12, "status": "complete", "reason": "frame_cap",
