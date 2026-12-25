@@ -984,7 +984,10 @@ the scenery queue's updates and how far past its budget they ran (`scenery_over_
 jobs it ran by kind (`jobs_ground`, `jobs_building`, `jobs_prop` for every other registered item,
 `jobs_shadow`, `jobs_decal`) with the guard's synchronous preparations apart
 (`guard_preparations`), whether the frame was drawn, the renderer's draw calls, objects and
-primitives, the crowd and live-event counts, her position, the day and the process frame.
+primitives, the crowd and live-event counts, her position, the day, the process frame and whether it is the
+opening shot's (`opening_shot`). A row's `physics_steps` is at most the project's
+`physics/common/max_physics_steps_per_frame`; a run of rows at that number is a device on which the
+world runs slower than real time.
 
 **What `draw` holds is counted, not timed.** *(2026-10-04, jolly-trout, #541: "Can we get more
 granular mobile measurements or would that break up things that are currently drawn together into
@@ -1005,8 +1008,11 @@ a row with 0 means the engine reported nothing, and `environment.render_cpu_repo
 any row held a value, so a build that does not report it says so rather than looking like a fast
 renderer.
 
-**Only play is kept**: a frame that is paused, on the title or on a summary is timed, so the
-phases stay in step, but not stored. The storage is a preallocated ring of `FrameLedger.CAPACITY`
+**Only play and day 1's opening shot are kept**: a frame that is paused, on the title or on a
+summary is timed, so the phases stay in step, but not stored. A row's `opening_shot` is 1 in a
+frame of the shot (inbox #2808: "The intro camera movement is very laggy on the phone now") and 0
+in play; the summary reads both together, her position in the shot's rows is where
+she waits behind her door, and the row's place on the camera's way is its time from the first of them. The storage is a preallocated ring of `FrameLedger.CAPACITY`
 rows (about five minutes at 60 frames a second, `src/telemetry/frame_ledger.gd`) that keeps the
 most recent frames and counts what it overwrote; it survives a held restart, so a recording that
 caught a stutter is not lost to the restart after it. Nothing in it allocates, prints or touches

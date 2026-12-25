@@ -586,7 +586,7 @@ func _ready() -> void:
 	if walks_a_day and config.asks_for_a_frame_record():
 		_frame_recorder = FrameRecorder.new()
 		add_child(_frame_recorder)
-		_frame_recorder.setup(_flow.in_the_title, _event_source(), _crowd_now(),
+		_frame_recorder.setup(_flow.in_the_title, _in_the_opening_shot, _event_source(), _crowd_now(),
 				_city.ground_mode_in_force(), _player, _day,
 				_run, _sitting, _frame_records_dir)
 		_readout.watch_frames(_frame_recorder)
@@ -1686,6 +1686,10 @@ func _on_opening_shot_finished(shot: OpeningShot) -> void:
 		crowd.let_go_of_the_shot_walkers()
 	_engage_the_day()
 	_pause_if_the_window_was_left_while_waiting()
+
+## Whether day 1's opening shot is running.
+func _in_the_opening_shot() -> bool:
+	return is_instance_valid(_opening_shot) and _opening_shot.is_running()
 
 ## The window lost focus while the shot ran or her door held the start of the day: the pause it would
 ## have opened opens now that play has begun, as it does for a day whose window is left.
@@ -3148,7 +3152,7 @@ func _pause_on_focus_lost() -> void:
 	# Nor over the opening shot, which takes any key as its skip: the loss is remembered, and the
 	# pause opens when the shot ends and play begins (`_on_opening_shot_finished()`). **A choice
 	# beyond what was asked, open to the player's overturn.**
-	if _opening_shot and _opening_shot.is_running():
+	if _in_the_opening_shot():
 		_focus_lost_in_the_shot = true
 		return
 	# Nor over the beat her door holds the start of a day for: the pause opens when she steps out.

@@ -777,8 +777,9 @@ class WalkScript extends Node:
 const WALK_FASTER := 8
 ## How long each frame of a hitching run is held up, in milliseconds, one run for each: at
 ## `WALK_FASTER` times the engine's tick rate, several ticks run in each frame the engine then
-## catches up on. Three sizes, so that no line falls on a frame's last tick by luck in all of them.
+## catches up on, up to `HITCH_TICKS`, more than a frame of the game holds. Three sizes, so that no line falls on a frame's last tick by luck in all of them.
 const HITCH_MSECS: Array[int] = [15, 25, 45]
+const HITCH_TICKS := 8
 
 ## The `turn` lines the log holds after the scripted walk, whose frames are each held up by
 ## `hitch_msec` milliseconds: the same ticks, a frame to every few of them.
@@ -794,6 +795,8 @@ func _turn_lines_of_a_walk(t: TestRunner, hitch_msec: int) -> Array[String]:
 	var clock := Engine.time_scale
 	Engine.physics_ticks_per_second = rate * WALK_FASTER
 	Engine.time_scale = clock * WALK_FASTER
+	var steps := Engine.max_physics_steps_per_frame
+	Engine.max_physics_steps_per_frame = HITCH_TICKS
 	var frames := 0
 	while not walk.is_over() and frames < 10000:
 		await t.get_tree().process_frame
@@ -802,6 +805,7 @@ func _turn_lines_of_a_walk(t: TestRunner, hitch_msec: int) -> Array[String]:
 			OS.delay_msec(hitch_msec)
 	Engine.physics_ticks_per_second = rate
 	Engine.time_scale = clock
+	Engine.max_physics_steps_per_frame = steps
 	walk.free()
 	var lines := _lines_after_the_run("turn")
 	rig.free_all()

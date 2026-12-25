@@ -1790,6 +1790,22 @@ which fails a margin the camera outruns). The events run before her in the tick,
 place the camera held on the tick before. Two runs of a day compare equal on every tick with their
 drawn frames put out of step on purpose (`tests/test_repeatable_day.gd`).
 
+## A device that falls behind
+
+**A frame runs two physics ticks at most** (`physics/common/max_physics_steps_per_frame` in
+`project.godot`), so real time is held down to fifteen frames a second and below that the world slows
+down. Without the bound a tick that costs more than its thirtieth of a second makes every frame owe more
+ticks than the last, and she is seen to jump by all of them (inbox #2808).
+
+**Every second promised to her is counted on the world's time**: a tick's delta, or a frame's, which
+the engine shortens by the ticks it leaves out, as it does for tweens and scene timers. So a
+badge's warning, a line on the HUD, a fade, the opening shot and the day's clock slow down together.
+What reads the machine's clock (`Time`) is what belongs to the person or the device and not to the
+world: the timing of a press, the title's restart guard, the return window, the save's flush, the
+work budgets and the frame record. A movie (`--fixed-fps`) is not bounded, since its frames are of one
+length. A rig's `--after N` counts the same seconds of the world, and on a machine drawing fewer than
+fifteen frames a second it takes longer to reach them, against the rig's own wall-clock limit.
+
 ## Rendering / 2.5D
 
 - **One list of draw layers for both worlds**, `DrawLayer` (`src/world/draw_layer.gd`), from the
