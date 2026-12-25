@@ -8,7 +8,7 @@ extends Node
 ## beginning of the files' names), `STEPS_UNTIL` (the last tick), `STEPS_MODE`:
 ## `whole` times the live tick in one block, `time` one part of the step a tick, in turns, with the cost
 ## of the timer itself beside it, `blocks` the tick's own parts round the steps, `census` counts and times nothing, `live` leaves everything alone (for
-## the script profiler).
+## the script profiler). `turns` lets the builds behind `CrowdTiming.variant` take turns inside one run.
 ##
 ## `_begin_a_walker()`, `_begin_a_car()`, `_step()` and `_end()` are `LaneMover.step()`, the strategies'
 ## `begin_frame()` and `CrowdAgent.end_the_frame()` written out with a mark round each part, so a change
@@ -166,6 +166,8 @@ func _crowd_tick(delta: float) -> void:
 		_crowd._tick_the_crowd(delta)
 		if _tick >= 1:
 			_wholes.append("%d,%d,%d,%d,0" % [_tick, _crowd.agent_count(), _crowd._cars.size(), Time.get_ticks_usec() - began])
+			if _tick % 200 == 0:
+				_say_where_they_are()
 		return
 	_part = _tick % PARTS.size() if _mode == "time" else 0
 	_spent.fill(0.0)
@@ -195,6 +197,18 @@ func _crowd_tick(delta: float) -> void:
 	_wholes.append("%d,%d,%d,%d,%d" % [_tick, c.agent_count(), c._cars.size(), Time.get_ticks_usec() - from, _part])
 	if _mode == "time":
 		_rows.append("%d,%s,%f,%f,%f,%f,%d,%d,%d,%d" % [_tick, PARTS[_part], _spent[0], _spent[1], _spent[2], _spent[3], _calls[0], _calls[1], _calls[2], _calls[3]])
+
+
+## Whether two builds walk the crowd alike: a sum over where everybody is, to be compared between logs.
+func _say_where_they_are() -> void:
+	var walkers := Vector2.ZERO
+	var cars := Vector2.ZERO
+	for agent in _crowd.agents():
+		if agent.is_car():
+			cars += agent.position
+		else:
+			walkers += agent.position
+	print("[steps] at tick %d walkers %.1f %.1f cars %.1f %.1f" % [_tick, walkers.x, walkers.y, cars.x, cars.y])
 
 
 ## The builds in turns inside one run, 24 ticks each, so that the machine's load falls on all alike: it
