@@ -69,25 +69,25 @@ class Picture extends RefCounted:
 
 
 static var _pieces: Dictionary[StringName, Picture] = {
-	&"police_sidewalk_up": Picture.new("police_sidewalk_up", Vector2(42.0, 33.0), Vector2(56.0, 9.0)),
-	&"police_sidewalk_beyond_up": Picture.new("police_sidewalk_beyond_up", Vector2(42.0, 33.0), Vector2(56.0, 9.0)),
-	&"police_road_up": Picture.new("police_road_up", Vector2(66.0, 62.0), Vector2(80.0, 19.0)),
-	&"police_road_open_up": Picture.new("police_road_open_up", Vector2(66.0, 33.0), Vector2(80.0, 9.0)),
-	&"police_alley_up": Picture.new("police_alley_up", Vector2(34.0, 33.0), Vector2(48.0, 9.0)),
-	&"police_sidewalk_across": Picture.new("police_sidewalk_across", Vector2(13.0, 59.0), Vector2(24.0, 38.0)),
-	&"police_sidewalk_beyond_across": Picture.new("police_sidewalk_beyond_across", Vector2(13.0, 59.0), Vector2(24.0, 38.0)),
+	&"police_sidewalk_up": Picture.new("police_sidewalk_up", Vector2(42.0, 25.0), Vector2(55.0, 10.0)),
+	&"police_sidewalk_beyond_up": Picture.new("police_sidewalk_beyond_up", Vector2(42.0, 25.0), Vector2(55.0, 10.0)),
+	&"police_road_up": Picture.new("police_road_up", Vector2(66.0, 62.0), Vector2(79.0, 19.0)),
+	&"police_road_open_up": Picture.new("police_road_open_up", Vector2(66.0, 25.0), Vector2(79.0, 10.0)),
+	&"police_alley_up": Picture.new("police_alley_up", Vector2(34.0, 25.0), Vector2(47.0, 10.0)),
+	&"police_sidewalk_across": Picture.new("police_sidewalk_across", Vector2(14.0, 59.0), Vector2(20.0, 38.0)),
+	&"police_sidewalk_beyond_across": Picture.new("police_sidewalk_beyond_across", Vector2(14.0, 59.0), Vector2(20.0, 38.0)),
 	&"police_road_across": Picture.new("police_road_across", Vector2(43.0, 85.0), Vector2(75.0, 50.0)),
-	&"police_road_open_across": Picture.new("police_road_open_across", Vector2(13.0, 71.0), Vector2(24.0, 50.0)),
-	&"police_alley_across": Picture.new("police_alley_across", Vector2(13.0, 55.0), Vector2(24.0, 34.0)),
-	&"army_sidewalk_up": Picture.new("army_sidewalk_up", Vector2(42.0, 42.0), Vector2(64.0, 23.0)),
-	&"army_road_up": Picture.new("army_road_up", Vector2(66.0, 67.0), Vector2(88.0, 23.0)),
-	&"army_road_open_up": Picture.new("army_road_open_up", Vector2(66.0, 41.0), Vector2(88.0, 23.0)),
-	&"army_alley_up": Picture.new("army_alley_up", Vector2(34.0, 41.0), Vector2(56.0, 23.0)),
-	&"army_sidewalk_across": Picture.new("army_sidewalk_across", Vector2(29.0, 73.0), Vector2(34.0, 38.0)),
-	&"army_sidewalk_manned_across": Picture.new("army_sidewalk_manned_across", Vector2(29.0, 73.0), Vector2(34.0, 38.0)),
-	&"army_road_across": Picture.new("army_road_across", Vector2(46.0, 85.0), Vector2(82.0, 50.0)),
-	&"army_road_open_across": Picture.new("army_road_open_across", Vector2(29.0, 72.0), Vector2(34.0, 50.0)),
-	&"army_alley_across": Picture.new("army_alley_across", Vector2(29.0, 69.0), Vector2(34.0, 34.0)),
+	&"police_road_open_across": Picture.new("police_road_open_across", Vector2(14.0, 71.0), Vector2(21.0, 50.0)),
+	&"police_alley_across": Picture.new("police_alley_across", Vector2(14.0, 55.0), Vector2(20.0, 34.0)),
+	&"army_sidewalk_up": Picture.new("army_sidewalk_up", Vector2(43.0, 38.0), Vector2(60.0, 11.0)),
+	&"army_road_up": Picture.new("army_road_up", Vector2(67.0, 73.0), Vector2(85.0, 21.0)),
+	&"army_road_open_up": Picture.new("army_road_open_up", Vector2(67.0, 40.0), Vector2(85.0, 11.0)),
+	&"army_alley_up": Picture.new("army_alley_up", Vector2(35.0, 38.0), Vector2(53.0, 11.0)),
+	&"army_sidewalk_across": Picture.new("army_sidewalk_across", Vector2(17.0, 66.0), Vector2(33.0, 39.0)),
+	&"army_sidewalk_manned_across": Picture.new("army_sidewalk_manned_across", Vector2(17.0, 66.0), Vector2(33.0, 39.0)),
+	&"army_road_across": Picture.new("army_road_across", Vector2(46.0, 83.0), Vector2(82.0, 51.0)),
+	&"army_road_open_across": Picture.new("army_road_open_across", Vector2(17.0, 68.0), Vector2(36.0, 51.0)),
+	&"army_alley_across": Picture.new("army_alley_across", Vector2(17.0, 62.0), Vector2(33.0, 35.0)),
 }
 
 ## The booth on each of the four sidewalks, shut. The upper one and the two of a street running up show their front, and
@@ -109,20 +109,20 @@ static var _booths_open: Dictionary[SidewalkFilling.Place, Picture] = {
 ## The boom from lowered to raised, over the road of a street running up the screen (`true`) and across it.
 static var _booms: Dictionary[bool, Array] = {
 	true: [
-		Picture.new("boom_up_0", Vector2(77.0, 35.0), Vector2(90.0, 9.0)),
-		Picture.new("boom_up_1", Vector2(77.0, 50.0), Vector2(100.0, 9.0)),
-		Picture.new("boom_up_2", Vector2(77.0, 87.0), Vector2(102.0, 9.0)),
+		Picture.new("boom_up_0", Vector2(77.0, 34.0), Vector2(90.0, 9.0)),
+		Picture.new("boom_up_1", Vector2(77.0, 58.0), Vector2(101.0, 9.0)),
+		Picture.new("boom_up_2", Vector2(77.0, 90.0), Vector2(102.0, 9.0)),
 		Picture.new("boom_up_3", Vector2(77.0, 114.0), Vector2(90.0, 9.0)),
 		Picture.new("boom_up_4", Vector2(77.0, 126.0), Vector2(90.0, 9.0)),
 		Picture.new("boom_up_5", Vector2(77.0, 128.0), Vector2(90.0, 9.0)),
 	],
 	false: [
-		Picture.new("boom_across_0", Vector2(34.0, 86.0), Vector2(59.0, 57.0)),
-		Picture.new("boom_across_1", Vector2(34.0, 84.0), Vector2(59.0, 57.0)),
-		Picture.new("boom_across_2", Vector2(34.0, 83.0), Vector2(66.0, 57.0)),
-		Picture.new("boom_across_3", Vector2(34.0, 127.0), Vector2(86.0, 57.0)),
-		Picture.new("boom_across_4", Vector2(34.0, 170.0), Vector2(95.0, 57.0)),
-		Picture.new("boom_across_5", Vector2(34.0, 186.0), Vector2(96.0, 57.0)),
+		Picture.new("boom_across_0", Vector2(22.0, 90.0), Vector2(48.0, 59.0)),
+		Picture.new("boom_across_1", Vector2(22.0, 86.0), Vector2(57.0, 59.0)),
+		Picture.new("boom_across_2", Vector2(22.0, 100.0), Vector2(68.0, 59.0)),
+		Picture.new("boom_across_3", Vector2(22.0, 136.0), Vector2(85.0, 59.0)),
+		Picture.new("boom_across_4", Vector2(22.0, 174.0), Vector2(95.0, 59.0)),
+		Picture.new("boom_across_5", Vector2(22.0, 188.0), Vector2(96.0, 59.0)),
 	],
 }
 
