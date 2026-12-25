@@ -121,6 +121,7 @@ def _out(name: str) -> tuple[str, str]:
 
 LEAF_BLOWER = "curly-walrus-the-shouting-man-and-the-leaf-blower-2026-12-24"
 ROADBLOCKS = "curly-walrus-the-roadblock-and-the-checkpoint-2026-12-24"
+ARMY_AND_BOOM = "curly-walrus-the-army-barriers-and-the-boom-2026-12-24"
 GARBAGE = "curly-walrus-garbage-sacks-and-litter-2026-12-24"
 PARK_THINGS = "sandy-penguin-the-parks-things-as-pictures-2026-12-22"
 PLAYGROUND = "minty-ibis-the-playground-floor-2026-12-23"
@@ -711,7 +712,7 @@ FAMILIES: tuple[Family, ...] = (
     Family(
         "barrier-kit",
         "what the police and the army put across a street, and a checkpoint's booths and boom",
-        (Blender(_record(ROADBLOCKS, "render.py"), _out("barrier-kit"), card=True),),
+        (Blender(_record(ARMY_AND_BOOM, "render_kit.py"), _out("barrier-kit"), card=True),),
         (Take("barrier-kit/*.png", "barrier-kit"),),
         ("barrier-kit/*.png",),
     ),
