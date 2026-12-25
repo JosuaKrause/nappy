@@ -682,6 +682,8 @@ src/
 	                         the pieces of a building's fire are `BuildingFire`'s
 	                         (`views/building_fire.gd`), made by the fire's look from the front the
 	                         event stands before (`EventInstance.facade_behind()`);
+	                         when the old man who shouts rants and when he mutters is `Rant`'s (`views/rant.gd`),
+	                         told the ground he covered and where his noise's beat is;
 	                         every picture a look draws goes through one `EventDrawer`
 	                         (`views/event_drawer.gd`), which the manager builds over its atlas
 	                         and its world hands every instance in its surroundings
@@ -1119,9 +1121,8 @@ art/                      the authoring pictures, behind a .gdignore: the engine
   illustrated/park-people/  who sits, stands and plays in a park, in parts, rendered from Blender models
   illustrated/policeman/  the policeman on foot in every pose, rendered from a Blender model
   illustrated/policeman-carrying/  the policeman with day 12's poles under his arm, and the arm that drops them
-  illustrated/shouter/    the man who shouts, his round of two walks, rendered from a Blender model
-  illustrated/sweeper/    the man with the leaf blower, and
-  illustrated/leaves/     the leaves ahead of him and what flies over them, rendered from Blender models
+  illustrated/shouter/    the old man who shouts: a walk he mutters over and two he rants over, rendered from a Blender model
+  illustrated/sweeper/    the man with the leaf blower and the air out of it, rendered from a Blender model
   illustrated/dog-walker/, walked-dog/, loose-dog/, charging-dog/  the man who walks a dog and the three dogs, rendered from Blender models
   illustrated/robber/     the robber in every pose, rendered from a Blender model
   illustrated/guard/      the guard in every pose, rendered from a Blender model
@@ -1756,8 +1757,9 @@ func contribution_at(at: Vector2) -> float:
 `EventInstance.field_at()` implements the falloff from `docs/MECHANICS.md` and applies the
 telegraph fraction if the instance is still in its telegraph phase; `EventExcitement` caches its
 rate on the instance's age. Adding an event type never requires touching `Baby`. The halo
-(`ExcitementHalo`) is handed the same sets and reads every source's ledger back for the rims and
-its projection for the carets.
+(`ExcitementHalo`) is handed the same sets and reads each source's ledger back for the rims and
+its projection for the carets; a set leaves out, before it is asked, a source that could answer
+nothing to either (`ExcitementSources.every_source_with_anything_for()`).
 
 The scan is linear. An earlier draft of this document called for a uniform spatial hash;
 the day's live event count never grows past a few dozen, so a hash would have been more
