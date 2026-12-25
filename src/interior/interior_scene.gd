@@ -530,8 +530,7 @@ func _wall_texture(kind: InteriorTile.Kind) -> StringName:
 
 ## Doors and every ground decal, but for what a modelled room's picture has in it. The
 ## doors go in their own `Doors` layer under her, from here and from `_add_standing()` and `_add_threshold()`; the decals lie flat on the floor, so
-## they go in the ground layer after the floor tiles and are never sorted against her; the
-## chandeliers, which hang above her, go in the overhead layer, over her wherever she stands.
+## they go in the ground layer after the floor tiles and are never sorted against her.
 func _rebuild_overlays() -> void:
 	for id: String in _map.door_ids():
 		var door: InteriorMapPlan.Door = _map.door(id)

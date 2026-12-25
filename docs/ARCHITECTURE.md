@@ -987,6 +987,8 @@ src/
 	                      the ten-column symbol grammar each shaft is drawn and walked from
 	interior_tileset.gd   the interior's own TileSet, built in code from the interior atlas
 	                      page's own baked regions
+	building_rooms.gd     the modelled hallways and stairwells, each one picture under her with what
+	                      hangs or stands toward the eye over her, their flash and the fire's light
 	interior_scene.gd     the WorldContext node that draws the building's map: paints it once,
 	                      every door's fade-teleport-fade transition, the service exit, and the
 	                      hallway windows that flash for a bang outside and for the far ones between
