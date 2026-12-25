@@ -2152,12 +2152,12 @@ func _exit_tree() -> void:
 	if _look:
 		_look.release_nodes()
 
-## Adds `node` to the world this instance is drawn in, on the entity layer
+## Adds `node` to the world this instance is drawn in, on `layer`, the entities unless the look asks for another
 ## (`WorldContext.add_entity()`), or beside it in its own parent where no world draws it — a rig that
 ## stands it under a bare node.
-func add_beside_it(node: Node2D) -> void:
+func add_beside_it(node: Node2D, layer: int = DrawLayer.Layer.ENTITIES) -> void:
 	if _is_drawn_in_a_world():
-		_drawn_in.add_entity(node)
+		_drawn_in.add_entity(node, layer)
 	else:
 		get_parent().add_child(node)
 
@@ -2174,6 +2174,10 @@ func add_slices_beside_it(slices: Array[Node2D], feet: PackedVector2Array) -> vo
 ## for one no world draws.
 func overhangs() -> Overhangs:
 	return _drawn_in.overhangs() if _is_drawn_in_a_world() else null
+
+## The light laid over everything the world this instance is drawn in draws, white where no world draws it.
+func light_over_it() -> Color:
+	return _drawn_in.light_over_everything() if _is_drawn_in_a_world() else Color.WHITE
 
 ## Whether a world draws this instance and is still standing.
 func _is_drawn_in_a_world() -> bool:
