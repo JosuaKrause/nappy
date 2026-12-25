@@ -99,8 +99,8 @@ func _ground(told: String, day: int, city: City, task: ResistanceDirector) -> vo
 	var at := map.world_to_tile(task.contact_position())
 	# Where she stands for it: the station's front door on the last day, and round the body of what a task rides on.
 	var stands: Array[Vector2i] = [at]
-	if ResistanceSteps.narrow_target_on(day) != null and task.contact() == null:
-		stands = ResistanceDirector.target_ground(map, day, null)
+	if day == Tuning.RUN_LENGTH_DAYS and task.contact() == null:
+		stands = map.rect_tiles(map.power_station_door_tiles())
 	elif task.rider() != null:
 		var body := task.rider().body_position()
 		stands = map.rect_tiles(Rect2i(map.world_to_tile(body) - Vector2i.ONE * 4, Vector2i.ONE * 9)).filter(func(tile: Vector2i) -> bool:

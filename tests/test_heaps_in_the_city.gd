@@ -17,7 +17,7 @@ func run(t: TestRunner) -> void:
 	city.put_out_the_garbage([])
 	var first := map.obstructed_tiles().duplicate()
 	t.check(not first.is_empty(), "the large heaps are on the record (%d tiles)" % first.size())
-	var overlooked := first.keys().all(func(at: Vector2i) -> bool: return map.passable(at, Mover.put_down()) and not map.passable(at, Mover.on_foot()))
+	var overlooked := first.keys().all(func(at: Vector2i) -> bool: return map.passable(at, Mover.of(Mover.BODIES_THAT_STAY)) and not map.passable(at, Mover.of(Mover.BODIES)))
 	t.check(overlooked, "each as one that gives way to a figure put down there")
 	var sheets := 0
 	var behind := 0
