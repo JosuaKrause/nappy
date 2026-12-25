@@ -3,9 +3,10 @@
 For the queue entry curly-walrus. The player on the man in the game before (inbox #2809): "I like the old take with a hooded bearded gray haired old man
 ranting about. right now they look young but with gray hair and flailing their arms around instead of ranting".
 
-**Claim.** An old man by his shape: a hood up, a gray beard on his chest, a stoop, a heavy coat, short flat steps. He rants with his head, his mouth and one hand.
-**Limits.** `old-drawing-before-and-new.png` and `he-rants-going-east.webp` are put together from the pictures over a street of the game (the middle value of
-an earlier clip of it), not taken from the running game. His feet are measured in the model, not on a capture.
+**Claim.** An old man by his shape, after the old drawing: tall and thin, a hood up, a short gray beard, one long worn coat in one dark brown. He rants
+with his mouth, his head and one hand beside it, while his noise is loud, and mutters between.
+**Limits.** `old-drawing-before-and-new.png` is put together from the pictures over a clean street of the game; the clips are the running game's. His feet are
+measured in the model. Going up or down the screen the camera shortens a step and a foot slides five pixels of it, as every walker's of the crowd does.
 
 | Picture | What to compare |
 |---|---|
@@ -16,17 +17,19 @@ an earlier clip of it), not taken from the running game. His feet are measured i
 
 | Part | What it does | So |
 |---|---|---|
-| Hood of a sweater worn under the coat | keeps wind and rain off his head and neck | up over the head, open round the face, down into the collar |
-| Heavy coat, with a round back | keeps him warm outdoors all day; he carries his years in his back | to under the knees, so that he can walk; seam in front, slit behind for the step, pockets at the hips |
-| Beard, moustache, wisps at the brow | nobody has cut them for years | the beard hangs from the jaw and goes with the mouth |
-| His left hand | he says it with the hand: a fist beside his head, then a finger at whoever is not there | chest to head height, never over it, and pauses |
-| His right hand | holds the coat shut | at the edge of the coat, at rest |
+| Hood, of the coat | keeps wind and rain off his head and neck | close round the head, open round the face, down into the collar, the coat's own dark brown |
+| Heavy coat | keeps him warm outdoors all day | to under the knees, so that he can walk; straight from the shoulders, since he is thin under it; it hangs open, he has no cord or buttons left |
+| Patches at the elbows and between the shoulders, a frayed hem | where a coat wears through | in another brown |
+| Beard, moustache, wisps at the brow | nobody has cut them for long, he pulls at them | gray, uneven, to the collar; the beard goes with the jaw |
+| Cheeks and eyes | he eats little | hollow, the eyes in dark sockets |
+| His left hand | he says it with the hand: a fist, then a finger | beside his head from every side, never before his face, and down between rants |
+| His right hand | holds the coat to him | at its edge, at rest |
 | Feet | he shuffles | flat, 1.3 pixels off the ground, 30 pixels to two steps (the crowd's 34.9) |
 
 ## His pictures
 
-A walk of 32 in which he mutters (0 to 31) and two walks in which he rants (32 to 95). Each begins and ends in the same stance, so at the end of any
-walk either can follow. His noise beats every five seconds, which at his 30 pixels a second is five of his walks: the loud two belong round the top of the beat.
+`walk` is a walk of 32 in which he mutters, `rant` two walks in which he rants. Each begins and ends in the same stance, so at the end of any walk either
+can follow; `Rant` in the game says which, by the beat of his noise.
 
 ## Make it again
 
