@@ -202,6 +202,15 @@ func begin_frame(_delta: float) -> bool:
 func lay_a_plan(_plan: LanePlan, _delta: float) -> void:
 	pass
 
+## For how many ticks from the next one on `begin_frame()` would only count one down for somebody on a plan, and his pace is
+## the plan's.
+func is_quiet_for() -> int:
+	return 0
+
+## `ticks` ticks have gone by that `begin_frame()` was not called for (`is_quiet_for()`).
+func let_ticks_pass(_ticks: int) -> void:
+	pass
+
 ## The speed the lane step advances at this frame, from the speed the agent travels at.
 func paced(speed: float) -> float:
 	return speed

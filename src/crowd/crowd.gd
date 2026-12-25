@@ -763,8 +763,12 @@ func step(delta: float) -> void:
 ## their course (`LaneStrategy.give_way_on_the_step()`, the map's `SeparationPass`, gathered at the
 ## start of the tick in `_advance_the_world()`): the crowd yields (inbox #884 in plaid-raven).
 func _step_the_agents(delta: float) -> void:
+	var keepers := _map.course_keepers() if _map else null
+	var inside := _field.well_inside() if _field else Rect2()
+	var drawn := _view.drawn_box() if _view else Rect2()
 	for agent in _agents:
-		agent.step(delta)
+		if not agent.goes_on_quietly(delta, keepers, inside, drawn):
+			agent.step(delta)
 	if _entry_hold.holds():
 		_park_the_held_cars()
 	elif _entry_hold.holds_a_patch():

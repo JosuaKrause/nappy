@@ -157,7 +157,11 @@ func walker_keepers_near(at: Vector2) -> Array[Keeper]:
 ## reaches further or less far, or is one to go round now and was not. Somebody whose way was clear of every keeper has
 ## nothing to ask about them until this says so. One set down on other ground counts, though it did not walk there.
 func has_a_changed_one_near(at: Vector2) -> bool:
-	var changed: Array[Keeper] = _changed_cells.get(_cell_of(at), _no_keepers)
+	# `_cell_of()` written out: most of the crowd asks this on every tick, and nearly every cell is empty.
+	var cell := Vector2i(floori(at.x / _CELL), floori(at.y / _CELL))
+	if not _changed_cells.has(cell):
+		return false
+	var changed: Array[Keeper] = _changed_cells[cell]
 	for keeper in changed:
 		if keeper.at.distance_squared_to(at) <= NOTICE_REACH * NOTICE_REACH:
 			return true

@@ -279,7 +279,15 @@ func lay_a_plan(plan: LanePlan, delta: float) -> void:
 	var ticks := STANDS_BY_A_PLAN_FOR if covered == 0.0 else _lane.ticks_on_this_ground(covered)
 	if ticks > 0:
 		ticks = _map.course_keepers().steps_before_a_touch(_mover.position, _mover.heading() * covered, _move.body_radius(), ticks)
-	plan.lay(covered, ticks)
+	plan.lay(covered, _mover.heading(), ticks)
+
+## Overrides LaneStrategy.is_quiet_for.
+func is_quiet_for() -> int:
+	return _at_the_curb.is_quiet_for() if _at_the_curb != null else 0
+
+## Overrides LaneStrategy.let_ticks_pass.
+func let_ticks_pass(ticks: int) -> void:
+	_at_the_curb.let_ticks_pass(ticks)
 
 ## The two factors are asked only when they can be anything but one, since every walker's frame and
 ## every reading of its velocity pays for this: a walker not yielding and not at a door walks at

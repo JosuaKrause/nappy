@@ -198,9 +198,14 @@ func end_the_frame(delta: float) -> bool:
 		return true
 	return false
 
-## Overrides LaneMover.is_unseen.
-func is_unseen() -> bool:
+## Overrides LaneMover._is_unseen.
+func _is_unseen() -> bool:
 	return _picture_is_stale
+
+## Overrides LaneMover._ends_the_frame_unseen.
+func _ends_the_frame_unseen(delta: float, drawn: Rect2) -> bool:
+	_excitement.advance(delta)
+	return not drawn.intersects(Rect2(position + DRAWN_REACH.position, DRAWN_REACH.size))
 
 ## Overrides LaneMover._ready.
 func _ready() -> void:

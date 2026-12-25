@@ -785,6 +785,7 @@ func setup(agent_kind: Kind, map: CityMap, crowd_field: CrowdField, seed_value: 
 ## **Puts this agent somewhere in the crowd's box as a morning places it**, wherever it stood: for a cut of
 ## the view, which hides the jump (`Crowd.place_the_walkers_anew()`). It keeps its coat.
 func place_anew(axis_roll: float) -> void:
+	end_the_plan()
 	_scan_at = Vector2i(-9999, -9999)
 	_strategy.on_recycled()
 	_roll_a_place(axis_roll)
@@ -1022,6 +1023,7 @@ var frame_timing: CrowdTiming = null
 ## could change an answer ends the plan (`end_the_plan()`), and the tick it ends on is whole from there on. So it stands
 ## where it would without plans on every tick, which `tests/test_crowd_plans_unchanged.gd` holds.
 func step(delta: float) -> void:
+	_catch_up()
 	# The stride an about-face owes its new heading, run down here rather than where it is spent, so
 	# that a body held at a gate or stopped behind a queue works it off too. See `_turn_round()`.
 	_turn_back_hold = maxf(0.0, _turn_back_hold - delta)
@@ -1062,12 +1064,42 @@ func step(delta: float) -> void:
 	end_the_frame(delta)
 	_lay_a_plan(delta)
 
+## **A whole tick of somebody on a plan while nobody has to be asked anything** (`LanePlan.go_quietly()`): one who walks on, whose
+## curb only counts the ticks until it looks at him again. Whether it took the tick; `step()` does otherwise, and does the same.
+## `keepers`, `inside` (`CrowdField.well_inside()`) and `drawn` (`CrowdView.drawn_box()`) are the same for everybody on
+## a tick, so the crowd asks for them once. Everything here is in one function and not in named parts, since it runs for most of
+## the crowd on every tick and each call costs as much as what it does.
+func goes_on_quietly(delta: float, keepers: SeparationPass, inside: Rect2, drawn: Rect2) -> bool:
+	var to := _plan.go_quietly(position)
+	if to == Vector2.INF:
+		return false
+	if keepers.has_a_changed_one_near(position):
+		_plan.give_the_tick_back()
+		return false
+	position = to
+	_move.place(to)
+	if not inside.has_point(to) and _has_left_the_field():
+		_recycle()
+		end_the_frame(delta)
+	elif not _ends_the_frame_unseen(delta, drawn):
+		end_the_frame(0.0)
+	return true
+
+## Tells whoever counts ticks of the ones that went by with nobody asked: the kind's own count, and the picture, which has
+## taken the same step on each of them.
+func _catch_up() -> void:
+	var gone := _plan.take_the_quiet_ticks()
+	if gone > 0:
+		_strategy.let_ticks_pass(gone)
+		advance_the_picture(_plan.step())
+
 ## The rest of a tick gone by the plan, once its step is proposed.
 func _go_on_by_the_plan(delta: float) -> void:
 	var stood_at := position
 	position = _move.commit()
 	advance_the_picture(position - stood_at)
 	_plan.pass_a_tick()
+	_plan.be_quiet_for(_strategy.is_quiet_for())
 	if not _field.is_well_inside(position) and _has_left_the_field():
 		_recycle()
 	end_the_frame(delta)
@@ -1075,14 +1107,16 @@ func _go_on_by_the_plan(delta: float) -> void:
 ## Has its kind lay a plan where nobody sees it and it holds itself back for nothing: no about-face's stride, no body it is
 ## held at, nothing ahead that it acts on, and no stretch, whose ends are asked about on every tick.
 func _lay_a_plan(delta: float) -> void:
-	if not _uses_plans or not is_unseen() or _turn_back_hold > 0.0 or _held_by_a_body or _blocked_in <= _acts_within \
+	if not _uses_plans or not _is_unseen() or _turn_back_hold > 0.0 or _held_by_a_body or _blocked_in <= _acts_within \
 			or _field.has_stretch():
 		return
 	_strategy.lay_a_plan(_plan, delta)
+	_plan.be_quiet_for(_strategy.is_quiet_for())
 
 ## **It takes its whole step on the next tick**: the one way a plan ends before its time, for everything that could have it
 ## decide something. Safe at any time, twice, and with no plan laid.
 func end_the_plan() -> void:
+	_catch_up()
 	_plan.end()
 
 ## Whether its next tick is gone by a plan.
@@ -2072,7 +2106,12 @@ func _come_in_anew() -> void:
 	pass
 
 ## Whether nobody saw it at the end of its last tick, so that it may go on by a plan. Not for a mover with no picture.
-func is_unseen() -> bool:
+func _is_unseen() -> bool:
+	return false
+
+## Ends a frame of somebody unseen where nothing of his is inside `drawn`, and says whether it did: `end_the_frame()` for him
+## alone, but for the picture, which is caught up with later (`_catch_up()`). Its clocks have run by `delta` either way.
+func _ends_the_frame_unseen(_delta: float, _drawn: Rect2) -> bool:
 	return false
 
 ## Ends every frame that is not skipped, once: the crowd member runs its clocks down by `delta` and
