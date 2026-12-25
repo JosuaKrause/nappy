@@ -1280,7 +1280,7 @@ func _shaft_tiles(scene: InteriorScene, part_id: String) -> Array[Vector2i]:
 	return scene.map().stairwell_tiles(part_id)
 
 ## *"The masked man is floating in the stairwell."* His line is the stairs themselves
-## (`InteriorMapPlan.run_down_the_stairs()`): from the top landing to the lobby's, on ground she could
+## (`InteriorMapPlan.run_down_the_stairs()`): from the first steps of the top flight to the lobby's landing, on ground she could
 ## stand on the whole way, never over the background or the solid `c`/`C`/`b` sides between the flights.
 ##
 ## **And there is nowhere on the landing she comes out on to let him go by** *(inbox #764 in
@@ -1299,10 +1299,10 @@ func _test_the_masked_man_runs_the_stairs_and_leaves_no_place_to_stand_aside(t: 
 	if man:
 		var part := "stairwell_%s" % BuildingPlan.PURSUED_SIDE
 		var line := man.walks()
-		t.check(map.world_to_tile(line[0]) == map.waypoint(part)
+		t.check(line[0].distance_to(map.tile_to_world(map.waypoint(part))) < InteriorScene.TILE * 2.0
 				and InteriorMap.part_at(map.world_to_tile(line[-1])) == part
 				and line[-1].distance_to(map.tile_to_world(map.waypoint("%s:landing_lobby" % part)))
-				< InteriorScene.TILE, "his line runs from the top landing to the lobby's")
+				< InteriorScene.TILE, "his line runs from the first steps below the top landing to the lobby's")
 		var asked := 0
 		var off_the_ground := 0
 		for i in range(1, line.size()):

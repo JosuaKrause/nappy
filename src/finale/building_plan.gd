@@ -116,7 +116,8 @@ static func fire_tile(map: InteriorMapPlan) -> Vector2i:
 static func _place_the_masked_man(rows: EventCatalogue, map: InteriorMapPlan,
 		plans: Array[EventPlan]) -> void:
 	var shaft := "stairwell_%s" % PURSUED_SIDE
-	var path := _from_further_on(map.run_down_the_stairs(shaft, "%s:landing_first" % shaft), PURSUER_STARTS_DOWN)
+	var path := _from_further_on(map.run_down_the_stairs(shaft, "%s:landing_first" % shaft),
+			PURSUER_STARTS_DOWN, map.ground_rule().travel())
 	var way_in := map.door("hallway_first:%s" % PURSUED_SIDE)
 	if path.size() < 2 or way_in == null:
 		return
@@ -124,14 +125,16 @@ static func _place_the_masked_man(rows: EventCatalogue, map: InteriorMapPlan,
 	man.come_whenever_she_steps_on(map.tile_rect_to_world(Rect2i(way_in.tile, Vector2i.ONE)))
 	plans.append(man)
 
-## `path` from `on` px along it, its last leg kept whatever its length.
-static func _from_further_on(path: PackedVector2Array, on: float) -> PackedVector2Array:
+## `path` from `on` px along it, as `ground` says how long a way is, its last leg never cut away whole.
+static func _from_further_on(path: PackedVector2Array, on: float, ground: UnshortenedGround) -> PackedVector2Array:
 	var left := on
-	while path.size() > 2 and path[0].distance_to(path[1]) <= left:
-		left -= path[0].distance_to(path[1])
+	while path.size() > 1:
+		var leg := ground.length(path[1] - path[0])
+		if leg > left or path.size() == 2:
+			path[0] = path[0].lerp(path[1], minf(left / leg, 0.5))
+			break
+		left -= leg
 		path.remove_at(0)
-	if path.size() > 1:
-		path[0] = path[0].move_toward(path[1], left)
 	return path
 
 ## The mouse a third of the way along the basement's own corridor, and the vents on its narrows.

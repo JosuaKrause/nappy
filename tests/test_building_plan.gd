@@ -102,7 +102,8 @@ func _test_the_vents_come_first_before_their_own_periods_are_out(t: TestRunner) 
 
 ## The warning the masked man owes is counted from how far from her he starts as she comes out on his
 ## stairs (`EventCatalogue.MASKED_PURSUER_STARTS_WITHIN`, `EventDef.warning_time()`), so that distance is
-## the building's own: from where his plan starts to the door his ground leads to.
+## the building's own: from where his plan starts to where the door his ground leads to puts her down. And it leaves
+## a little more than the least he owes, so that no px of it hangs on a rounding.
 func _test_the_masked_mans_warning_is_counted_from_where_he_starts(t: TestRunner) -> void:
 	var map := InteriorMap.build()
 	var men: Array[EventPlan] = []
@@ -117,11 +118,15 @@ func _test_the_masked_mans_warning_is_counted_from_where_he_starts(t: TestRunner
 	t.check(men[0].comes_whenever_she_steps_on_it()
 			and men[0].is_stepped_onto(step + Vector2(-32.0, 0.0), step),
 			"her step onto the first floor's door to his stairs sends him")
-	var comes_out := map.tile_to_world(map.door(way_in.target_door).tile)
+	var comes_out := map.comes_out_at(map.door(way_in.target_door))
 	var far := men[0].placed_at().distance_to(comes_out)
 	t.check(absf(far - men[0].row().sets_off_within()) < 1.0,
 			"he starts %.0fpx from where she comes out, as his row says (%.0fpx)"
 			% [far, men[0].row().sets_off_within()])
+	var row := men[0].row()
+	t.check(row.warning_time() > row.minimum_telegraph(),
+			"and from there his warning is longer than the least he owes (%.3fs of %.3fs)"
+			% [row.warning_time(), row.minimum_telegraph()])
 
 ## No explosion comes while she is on the stairs the masked man chases her down (`EventPlan.stays_off()`):
 ## anywhere she may stand on them, and nowhere else in the building.
