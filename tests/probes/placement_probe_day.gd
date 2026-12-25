@@ -38,6 +38,7 @@ var _doors := PackedVector2Array()
 var _seals: Array[EventPlan] = []
 var _closures: Array[RoadClosure] = []
 var _standing: Array[EventPlan] = []
+var _door_plans: Array[EventPlan] = []
 var _sites: Array[MastSites.Site] = []
 var _day := 0
 var _i := 0
@@ -152,11 +153,16 @@ func _prepare(tag: String, parent: Node) -> void:
 		seal.stand_as_a_seal()
 	for body in region_plan.door_plans():
 		_doors.append(body.placed_at())
+		_door_plans.append(body)
 	_standing.append_array(_seals)
 	_standing.append_array(region_plan.wall_plans())
 	for body in region_plan.wall_plans():
 		body.stand_in_the_wall()
 	corridor = Corridor.of(_tree)
+
+## The region wall's doors: each door's huts and booms, which the day stands beside its dawn.
+func door_plans() -> Array[EventPlan]:
+	return _door_plans
 
 ## Where the bodies of the region wall's doors stand.
 func doors() -> PackedVector2Array:
