@@ -4,8 +4,7 @@ extends RefCounted
 ## Prints what its pages take in memory.
 ##
 ## Not a suite: it draws rather than asserts. `SHOTS` is the folder the captures go to, `ONLY` one place, `CLIP` how many
-## pictures of 50 ms to take, `<place><light>-<number>.png`, and `PICTURES` a folder with the same pictures in all their
-## colors (`water_main_b_*.png`), whose one of the same number is then laid in the same place (`-by-number`, `-full-colors`).
+## pictures of 50 ms to take, `<place><light>-<number>.png`.
 ## `ON_SEED` is the city (4242), and `NTH` takes a later main of that kind than the first. The street trees, the people, the cars and
 ## every other event are taken off the streets, so that nothing stands beside it that is still drawn the old way; `FULL=1` leaves
 ## them.
@@ -19,14 +18,14 @@ const DAY := 1
 const TICKS_A_PICTURE := 3
 const PAGES: Array[StringName] = [
 	&"burst_water_main_across", &"burst_water_main_up", &"burst_water_main_paved_across",
-	&"burst_water_main_paved_up", &"burst_water_main_shadow",
+	&"burst_water_main_paved_up", &"burst_water_main_still",
 ]
 ## Where she stands: how far from the middle of the thing along the street, and from the middle of the street, in px.
 const STAND := {
-	"across-upper": Vector2(121.0, -76.0), "across-lower": Vector2(121.0, 76.0),
-	"up": Vector2(120.0, 100.0), "up-from-above": Vector2(116.0, -100.0),
-	"paved-across-upper": Vector2(121.0, -76.0), "paved-across-lower": Vector2(121.0, 76.0),
-	"paved-up": Vector2(120.0, 60.0), "paved-up-from-above": Vector2(116.0, -60.0),
+	"across-upper": Vector2(164.0, -76.0), "across-lower": Vector2(164.0, 76.0),
+	"up": Vector2(113.0, 100.0), "up-from-above": Vector2(113.0, -100.0),
+	"paved-across-upper": Vector2(164.0, -76.0), "paved-across-lower": Vector2(164.0, 76.0),
+	"paved-up": Vector2(113.0, 60.0), "paved-up-from-above": Vector2(113.0, -60.0),
 }
 
 var _city: City
@@ -113,28 +112,6 @@ func _take(t: TestRunner, place: String) -> void:
 	for n in maxi(1, int(OS.get_environment("CLIP"))):
 		await _save(t, "%s%s-%04d" % [place, light, n])
 		await _pass(t, TICKS_A_PICTURE)
-	if OS.get_environment("PICTURES") != "":
-		await _lay_the_full_colors(t, place + light, middle, stance.street_loop(),
-				("paved_" if paved else "") + ("up" if vertical else "across"))
-
-## The picture the game shows, and the same one in all its colors in its place.
-func _lay_the_full_colors(t: TestRunner, named: String, middle: Vector2, loop: StreetLoop.Loop, on: String) -> void:
-	t.get_tree().paused = true
-	await _save(t, named + "-by-number")
-	for moving: Node in t.get_tree().root.find_children("*", "Node2D", true, false):
-		var its := moving as StreetLoopLook.Moving
-		if its == null or its.global_position.distance_to(middle) > 200.0:
-			continue
-		var sprite := Sprite2D.new()
-		sprite.centered = false
-		sprite.texture = ImageTexture.create_from_image(Image.load_from_file("%s/water_main_b_%s_%02d.png"
-				% [OS.get_environment("PICTURES"), on, int(its.get(&"_number"))]))
-		sprite.offset = middle - its.global_position - loop.middle()
-		its.self_modulate.a = 0.0
-		if its.global_position.y > middle.y:
-			its.add_child(sprite)
-	await _save(t, named + "-full-colors")
-	t.get_tree().paused = false
 
 ## The day's own burst main on such a street, the first of them far from the rim.
 func _seal(vertical: bool, paved: bool) -> EventPlan:
