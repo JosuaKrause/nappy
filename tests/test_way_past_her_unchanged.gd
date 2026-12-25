@@ -18,7 +18,7 @@ const VEHICLES: Array[StringName] = [VehicleFootprint.CROWD_CAR, &"fire_truck", 
 ## In how many of the cases each of these has to be, of a hundred.
 const SHARES: Dictionary[String, float] = {
 	"a pace": 20.0, "a hold": 15.0, "room": 5.0, "no pace at all": 8.0, "it may not set off": 12.0, "she is behind it": 12.0,
-	"the tightest place": 4.0, "a place of an arc passed over": 6.0,
+	"the tightest place": 4.0, "a place of an arc passed over": 6.0, "she is clear of the band": 25.0,
 }
 
 func run(t: TestRunner) -> void:
@@ -50,7 +50,7 @@ class Case extends RefCounted:
 
 	func _init(rng: RandomNumberGenerator) -> void:
 		_vehicle = VehicleFootprint.of(VEHICLES[rng.randi() % VEHICLES.size()])
-		_way = DrivenWay.new()
+		_way = DrivenWay.new(_vehicle)
 		_draw_the_way(rng)
 		_draw_her(rng)
 		for _one in rng.randi_range(1, 3):
@@ -123,11 +123,11 @@ class Case extends RefCounted:
 		var touch := WayPastHerReference.Touch.new(_vehicle)
 		var means := WayPastHerReference.of(_same_way, touch, _brakes, _same_her, _going, _crossings)
 		means.ask_to_set_off(_same_way, touch, _same_her, _going, _sets_off_within)
-		var is_asked := VehicleTouch.new(_vehicle)
-		var answer := WayPastHer.of(_way, is_asked, _brakes, _her, _going, _crossings)
-		answer.ask_to_set_off(_way, is_asked, _her, _going, _sets_off_within)
+		var answer := WayPastHer.of(_way, _brakes, _her, _going, _crossings)
+		answer.ask_to_set_off(_way, _her, _going, _sets_off_within)
 		var holds: Dictionary[String, bool] = {"a pace": means.pace() < INF, "a hold": means.holds_before_the_junction(),
 				"room": means.room() < INF, "no pace at all": means.met(&"no pace"), "it may not set off": not means.may_set_off(),
+				"she is clear of the band": _way.stays_clear_of(_her, _going, _sets_off_within),
 				"she is behind it": means.met(&"behind"), "the tightest place": means.met(&"tightest"),
 				"a place of an arc passed over": means.met(&"passed over")}
 		for what in holds:

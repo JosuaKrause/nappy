@@ -241,7 +241,7 @@ func _goes_on() -> bool:
 ## It turns onto a street where the route comes along one that crosses the last it went along, from there on until it has
 ## gone `leaves_after` px down it: so long it is still coming out of the junction it turned in.
 func its_way(at: Vector2, sees: float, leaves_after: float) -> DrivenWay:
-	var way := DrivenWay.new()
+	var way := DrivenWay.new(_row.vehicle_ground())
 	var points := _figure.walks().duplicate()
 	var left := _figure.travelled()
 	if _course.paces_a_beat():

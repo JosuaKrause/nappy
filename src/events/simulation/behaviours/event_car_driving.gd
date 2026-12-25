@@ -347,8 +347,8 @@ func _asks_for_room(at: Vector2) -> float:
 	var clears_in := (street + 2.0 * VehicleFootprint.of(VehicleFootprint.CROWD_CAR).half_length(false)) / Tuning.CAR_SPEED.x
 	var from := clears_in * _course.speed()
 	var way := _route.its_way(at, minf(from + street, _left), 0.0)
-	_share.asks(RoadShare.Car.new(at, _heading_was, ground.half_extents(_heading_was)), way, ground)
-	var room := _share.room_along(way, ground, from + street)
+	_share.asks(RoadShare.Car.new(at, _heading_was, ground.half_extents(_heading_was)), way)
+	var room := _share.room_along(way, from + street)
 	for end: float in [-1.0, 0.0, 1.0]:
 		var box := _map.lattice().junction_at(_map.world_to_tile(at + _heading_was * ground.half_extents(_heading_was).x * end))
 		if box.x >= 0:
@@ -415,10 +415,10 @@ func _asks_its_way(at: Vector2) -> WayPastHer:
 		var notices_in := _course.speed() * WayPastHer.NOTICES_WITHIN
 		var brakes := WayPastHer.StandsAtOnce.new(notices_in) if _berth == null else WayPastHer.StandsAtOnce.new(notices_in,
 				CarStrategy.CAR_ZEBRA_APPROACH_BRAKE, CarStrategy.CRAWLS_AT)
-		answer = WayPastHer.of(_route.its_way(at, sees, street + half), _touch, brakes, her, _where.going(), _where.crossings())
+		answer = WayPastHer.of(_route.its_way(at, sees, street + half), brakes, her, _where.going(), _where.crossings())
 	var warns := _course.speed() * _warning
 	if _standing and not _touch.is_out_of_reach(at, her, warns, _where.going().length() * VehicleTouch.SEES_HER_COME):
-		answer.ask_to_set_off(_route.its_way(at, warns, street + half), _touch, her, _where.going(), warns)
+		answer.ask_to_set_off(_route.its_way(at, warns, street + half), her, _where.going(), warns)
 	return answer
 
 ## How far over it keeps for her at the curb of a street its way goes along, from `at` on: the first stretch of its route
@@ -508,10 +508,10 @@ func turn_the_body() -> void:
 func gap_to_her(at: Vector2, heading: Vector2) -> float:
 	if _touch == null or _where.at() == Vector2.INF:
 		return INF
-	# The corners of a long one come up to 15 px further in a turn than the rectangle `gap()` takes it for.
+	# The corners of a long one come up to 15 px further in a turn than the rectangle `VehicleThere.gap()` takes it for.
 	if _is_long and absf(heading.x) > 0.01 and absf(heading.y) > 0.01:
 		return _touch.gap_in_a_turn(at, heading, _where.ground())
-	return _touch.gap(at, heading, _where.ground())
+	return _touch.there(at, heading).gap(_where.ground())
 
 ## Whether this car is driving right now: the one state its warning and its strike are live in. On
 ## its route (`drives_its_route()`) and not standing (`_standing`).

@@ -52,7 +52,7 @@ func _test_it_lays_its_way(t: TestRunner) -> void:
 	for side: float in [1.0, -1.0]:
 		var berth := LaneBerth.new()
 		berth.keep(8.0)
-		var way := DrivenWay.new()
+		var way := DrivenWay.new(VehicleFootprint.of(VehicleFootprint.CROWD_CAR))
 		berth.lay(way, Vector2.ZERO, Vector2.RIGHT, 100.0, side)
 		var to_the_middle := LaneBerth.toward_the_middle(Vector2.RIGHT) * side
 		t.check(berth.over() == 0.0, "laying its way moves nothing")
