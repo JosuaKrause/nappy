@@ -557,7 +557,7 @@ watched by the observer a day has, so what a day writes about the walk the escap
 ```
 day 15 Escape the building  run seed 1674637177  length 180.0s
    0.0  start    entered the building at (7,1), facing 0°
-  11.8  cue      edge badge: masked_pursuer at 1652px, closing 140px/s
+  11.8  cue      edge badge: masked_pursuer at 1652px, closing 176px/s
   12.1  cue      edge badge gone: masked_pursuer after 0.4s, now 219px away
   12.5  near     masked_pursuer at (196,4), 164px, exc 1, in 1.6/s (crowd 0.0, events 0.6), sleep 100
   13.8  lost     lost_hard_fail in the building after 13.8s to masked-pursuer — He caught me on the stairs. | exc 7, ... | near: masked_pursuer 25px

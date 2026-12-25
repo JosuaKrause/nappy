@@ -2212,24 +2212,26 @@ where the masked man is.
 the door")*. She comes out in the middle of the right stairs and a masked man runs down them from the top
 floor after her, past her doorway and on to the lobby's landing. **Her step onto the hallway's door sends
 him** (`EventPlan.come_whenever_she_steps_on()`, `SetOffWatch`): his badge goes up on the door's side of
-the screen as the door closes behind her, and as she comes out he is on the flight above her, in her view,
-220px away. He is `EventCatalogue.MASKED_PURSUER_SPEED` (140px/s) against her walk of 92 and her run of
-168. **A walker is caught on every line down; a runner gets through on every line, if she is off soon
-enough**: how long she may stand first is what her quickest walk to the lobby's door and her run on
-the line she takes leave between them, 0.6 to 0.9s from the moment the door's picture is there, by line,
-and nothing about him changes it (`tests/probes/escape_stairwell_guard_trigger.gd` prints it). Walking
-down for a second and a half before she runs is in time on every line. Half a second up the wrong flight,
-toward him, is in time only if she started at once and turns to run, and not on the slowest line. **A stick held
+the screen as the door closes behind her, and he sets off from the top 0.22s later, while it is dark. **She cannot
+set off before the picture of his stairs is there**, which is the rule at every door of the building
+(`Stroller.come_out_of_a_door()`, `InteriorScene.FADE_SECONDS`): what she has held since before the door takes her on
+from that moment, so nothing on the way is won or lost in the dark. As the picture stands he is on the flight above her, in
+her view, about 175px away. He runs at the pace of everybody who chases her on foot (`Tuning.PURSUER_SPEED`, 175.5px/s) against her walk of 124 and
+her run of 227. **A walker is caught on every line down; a runner gets through on every line if she
+stands no longer than 0.6s first**, with 10px to spare over his catch, and at 0.7s without
+(`tests/probes/escape_stairwell_guard_trigger.gd` prints it). Walking
+down for a second and a half before she runs is in time on every line too. A third of a second up the wrong flight,
+toward him, is in time if she did not stand for more than 0.2s first, and half a second is not. **A stick held
 left or down and left from the doorway's own row takes her up the flight he comes down** (any angle from
-level to 65 degrees below it), since on a stair a press to its side walks it: she has to go down the
+level to 60 degrees below it at a run, to 70 at a walk), since on a stair a press to its side walks it: she has to go down the
 landing before she turns.
 
-**There is no waiting him out.** Standing in the doorway is caught 1.6s after she comes out: his line
+**There is no waiting him out.** Standing in the doorway is caught 1.1s after the picture is there: his line
 passes within his catch (`EventCatalogue.MASKED_PURSUER_CATCH`, 23.5px) of the doorway and of every corner
 of the landing below it (`InteriorMapPlan.run_down_the_stairs()`). **The door lets her back in at once
-while he is after her**, as soon as she presses into its opening or steps back onto its tile
+while he is after her**, as soon as she presses into its opening or steps back onto its tile toward it
 (`InteriorScene.let_her_turn_back_while()`), where any other door waits until she has been away from it: she
-is back in the hallway if she turns round within 0.4s of the picture, walking, and the next step onto the
+is back in the hallway if she turns round within 0.3s of the picture, walking, and the next step onto the
 door sends a fresh one from the top. On the lobby's threshold she is out of his reach, and the chase ends
 there.
 
@@ -2299,8 +2301,10 @@ pocket between two vents is still never shut at both ends for long enough to fil
 **And the meter does not fall in the basement** *("let's not replenish the meter in the basement it's a
 tense situation")*: walking there earns no decay, awake or asleep, because the building answers the
 ground's decay multiplier with `InteriorScene.EXCITEMENT_DECAY_BASEMENT_MULTIPLIER` (0) on the basement's
-tiles and 1.0 elsewhere. What a blow charges her with stays until she is out, so a mistimed vent
-is paid for at the next one; the rest of the escape recovers as it always did.
+tiles. What a blow charges her with stays until she is out, so a mistimed vent
+is paid for at the next one. **The lobby before it gives back 3.8 times what other ground does**
+(`InteriorScene.EXCITEMENT_DECAY_LOBBY_MULTIPLIER`), so the run from the masked man and an explosion outside are off the
+meter as she takes the basement's door, however she got down; the rest of the building is an ordinary 1.0.
 
 **Two hint lines, said once each** as she starts walking a section she has not walked before:
 *"Escape the building"* and *"Escape the city"* — the same words that head each section's brief,

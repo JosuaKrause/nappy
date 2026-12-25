@@ -11,7 +11,8 @@ var _rig: InteriorRig
 func _init(rig: InteriorRig) -> void:
 	_rig = rig
 
-## What she does on the stairs, from the moment she is put down in their doorway.
+## What she does on the stairs, from the moment the door's picture is there, which she can set off at the
+## earliest (`Stroller.come_out_of_a_door()`).
 class Way:
 	extends RefCounted
 	## What to call it.
@@ -85,11 +86,12 @@ static func held_at(degrees: float, from: int) -> Way:
 			stick_at(degrees))
 
 ## One meeting: her real body steps onto the hallway's door, the building's door carries her through its
-## fade (`InteriorScene.process_player()`) and puts her down in the doorway on the stairs, and from there
+## fade (`InteriorScene.process_player()`) and puts her down in the doorway on the stairs, she is held there until its
+## picture is there, her stick pressed already, and from then on
 ## she goes `way` down, up the lobby's landing where she comes onto it, until a door has carried her off
 ## the stairs or she is caught. Answers the outcome ("through" to the lobby, "back" in the hallway,
-## "caught" or "neither"), when, from the moment she was put down (`at`), how near he came (`closest`),
-## how far off he was as she came out (`seen_at`) and the most seconds on end she stood still with the
+## "caught" or "neither"), when, from the moment the picture was there (`at`), how near he came (`closest`),
+## how far off he was at that moment (`seen_at`) and the most seconds on end she stood still with the
 ## stick held, out of a doorway and off the lobby's landing (`stuck`). With `badge` it ends as she comes
 ## out, and answers what the screen-edge badge did (`_watch_the_badge()`).
 func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
@@ -118,8 +120,8 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 			"badge_down": 0, "unseen_ticks": 0, "badge_side": 0.0, "seen_as_she_comes_out": false}
 	# Which part of the building the door put her down in last, "" until it has.
 	var put_down := {"part": ""}
-	scene.arrived_through_a_door.connect(func(at: Vector2, look: Vector2) -> void:
-		player.reset_at(at, look)
+	scene.arrived_through_a_door.connect(func(at: Vector2, look: Vector2, black: float) -> void:
+		player.come_out_of_a_door(at, look, black)
 		put_down["part"] = InteriorMap.part_at(map.world_to_tile(at)))
 	# **The badge as the game raises it**: a real `DangerEdge` reading these events and her, and her real
 	# camera made current, so the view it asks is the one the building is drawn from.
@@ -150,6 +152,7 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 	await PhysicsTicks.pass_ticks(t, MAX_TICKS, through_the_door)
 	put_down["part"] = ""
 	var state := {"turned": false, "stood": player.global_position, "still": 0.0}
+	# Seconds since the door's picture was there, below zero while it is not.
 	var steer_her := func(at: float) -> void:
 		var here := player.global_position
 		var tile := map.world_to_tile(here)
@@ -158,7 +161,7 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 			state["turned"] = true
 		var stick := Vector2.DOWN
 		var set_off := at - way.stands
-		if set_off < 0.0:
+		if set_off < 0.0 and way.stands > 0.0:
 			stick = Vector2.ZERO
 		elif set_off < way.wrong_for:
 			stick = _LEFT
@@ -173,16 +176,19 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 			stick = way.steers.call(here / InteriorScene.TILE - Vector2(origin))
 		elif state["turned"]:
 			stick = way.stick
-		state["held"] = stick != Vector2.ZERO and local.x > 1 and at < way.stands + way.back_after
+		state["held"] = at > step and stick != Vector2.ZERO and local.x > 1 and at < way.stands + way.back_after
 		hold(stick, set_off >= way.wrong_for + way.walks)
 	# After each tick her step and the building's manager, which steps him and checks the catch, have run,
 	# in the tree's order.
 	var after_the_tick := func(ticks: int) -> bool:
-		met["at"] = ticks * step
+		var at := ticks * step - InteriorScene.FADE_SECONDS
+		met["at"] = at
 		var man := BuildingEvents.live(events, "masked_pursuer")
 		var here := player.global_position
 		if man != null and put_down["part"] == "":
 			met["closest"] = minf(met["closest"], man.global_position.distance_to(here))
+			if at < step:
+				met["seen_at"] = man.global_position.distance_to(here)
 			if man.is_lethal_at(here):
 				met["outcome"] = "caught"
 				return true
@@ -194,12 +200,9 @@ func meet(t: TestRunner, way: Way, badge := false) -> Dictionary:
 		if put_down["part"] != "":
 			met["outcome"] = "through" if put_down["part"] == "lobby" else "back"
 			return true
-		steer_her.call(ticks * step)
+		steer_her.call(at)
 		return false
-	var coming := BuildingEvents.live(events, "masked_pursuer")
-	if coming != null:
-		met["seen_at"] = coming.global_position.distance_to(player.global_position)
-	steer_her.call(0.0)
+	steer_her.call(-InteriorScene.FADE_SECONDS)
 	if edge:
 		await PhysicsTicks.pass_ticks(t, 1)
 		var man := BuildingEvents.live(events, "masked_pursuer")

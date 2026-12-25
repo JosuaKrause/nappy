@@ -63,10 +63,10 @@ pursuer sent from out of her sight (the resistance's trap, the torn poster's man
   out of her sight, what it leaves where it goes off included (`EventFootprints.footprint_of()`,
   the explosion's crater), with its badge up for its row's own `warned_for()` first. **A plan may be
   sent by her step onto a piece of ground instead** (`EventPlan.come_whenever_she_steps_on()`, the
-  masked man, whom the door she takes to his stairs sends): with no time alone
-  (`EventDef.as_set_off_at_once()`), its row's `sets_off_within()` then saying how far from its start
-  the step puts her, which `EventDef.warning_time()` counts from and which has to be warning enough,
-  and a fresh one each time she steps there.
+  masked man, whom the door she takes to his stairs sends): its row's `sets_off_within()` then says how far from its start
+  the step puts her, which `EventDef.warning_time()` counts from after the badge's time alone and which has to be warning enough
+  with it. The badge's time is over before the door has put her down in sight of the start, or he is refused as
+  appearing in her view. A fresh one comes each time she steps there.
   **The badge of a thing that comes all at once (`EventDef.comes_all_at_once()`: the explosion, whose
   badge is the whole of its notice) goes up only where her running for the whole of it cannot bring the
   place into her sight**, so it never comes down without its bang (minty-dolphin #852), and `SetOffWatch`

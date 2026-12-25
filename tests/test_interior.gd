@@ -846,7 +846,7 @@ func _test_a_rig_walks_both_stairwells_from_her_door_to_the_exit(t: TestRunner) 
 		player.add_child(camera)
 		t.add_child(player)
 		player.set_physics_process(false)
-		scene.arrived_through_a_door.connect(player.reset_at)
+		scene.arrived_through_a_door.connect(player.come_out_of_a_door)
 
 		# Her door -> the stair door at this hallway's own end.
 		player.global_position = scene.map().tile_to_world(f.door("hallway_second:%s" % side).tile)
@@ -922,7 +922,7 @@ func _test_a_door_release_latch_keeps_a_door_from_retaking_her(t: TestRunner) ->
 	scene.build()
 	var player := Node2D.new()
 	t.add_child(player)
-	scene.arrived_through_a_door.connect(func(at: Vector2, _look: Vector2) -> void:
+	scene.arrived_through_a_door.connect(func(at: Vector2, _look: Vector2, _black: float) -> void:
 		player.global_position = at
 		player.reset_physics_interpolation())
 
@@ -966,8 +966,9 @@ func _test_a_door_release_latch_keeps_a_door_from_retaking_her(t: TestRunner) ->
 	scene.free()
 
 ## **With somebody after her the door she came out of takes her back at once**
-## (`InteriorScene.let_her_turn_back_while()`): pressed into its opening, or stepped off and back on, and
-## under the fade as well as after it. Standing where it put her down starts nothing, and with nobody
+## (`InteriorScene.let_her_turn_back_while()`): pressed into its opening, or stepped off and back on toward it, and
+## under the fade as well as after it. Standing where it put her down starts nothing, nor does crossing its tile
+## another way, and with nobody
 ## after her the same turn is the latch's to hold. `player` is a stand-in, as in the latch's own test.
 func _test_a_door_takes_her_back_at_once_while_she_is_chased(t: TestRunner) -> void:
 	var scene := InteriorScene.new()
@@ -976,7 +977,7 @@ func _test_a_door_takes_her_back_at_once_while_she_is_chased(t: TestRunner) -> v
 	var player := Node2D.new()
 	t.add_child(player)
 	var arrived := {"at": Vector2.INF}
-	scene.arrived_through_a_door.connect(func(at: Vector2, _look: Vector2) -> void:
+	scene.arrived_through_a_door.connect(func(at: Vector2, _look: Vector2, _black: float) -> void:
 		player.global_position = at
 		arrived["at"] = at)
 	var chased := {"now": false}
@@ -989,6 +990,8 @@ func _test_a_door_takes_her_back_at_once_while_she_is_chased(t: TestRunner) -> v
 			[true, [stairs + Vector2(0.0, InteriorScene.TILE), stairs] as Array[Vector2], true,
 					"chased, a tile off and back on"],
 			[true, [stairs] as Array[Vector2], false, "chased and standing where she was put down"],
+			[true, [stairs + Vector2(-InteriorScene.TILE, -8.0), stairs] as Array[Vector2], false,
+					"chased and crossing its tile on her way down off the flight beside it"],
 			[false, [into_the_opening] as Array[Vector2], false, "pressed into the opening with nobody after her"]]:
 		chased["now"] = false
 		arrived["at"] = Vector2.INF

@@ -35,6 +35,10 @@ extends WorldContext
 ## builds the building connects to what puts her there), and fades back in — see
 ## `_start_door_transition()`. There is no "current part" in this class.
 ##
+## **She sets off once the picture is there**: the signal says how long the black takes to lift, and she is
+## held where she was put down for as long, whatever is pressed. So what waits behind a door is met by somebody who
+## sees it, and nobody gains or loses a step in the dark on the stairs the masked man comes down.
+##
 ## **A door tile is both where she leaves from and where she arrives.** Nothing here makes the
 ## arrival tile different from the trigger tile, because arrival arms a `ReleaseLatch`
 ## (`src/world/release_latch.gd`) on the door's own tile centre — the same "just spawned" flag the
@@ -103,10 +107,11 @@ const FINALE_WINDOW_FLASH_SECONDS := 0.12
 
 signal exit_requested
 
-## She has come through a door, under the black: she stands at `at`, facing `look`. Whoever builds
-## the building connects it to what puts her there (`main` connects her own `reset_at()`), since
-## the building is the world's and does not name her class.
-signal arrived_through_a_door(at: Vector2, look: Vector2)
+## She has come through a door, under the black: she stands at `at`, facing `look`, and the picture is
+## fully there `seconds_of_black` later. Whoever builds the building connects it to what puts her there and
+## holds her still until then (`main` connects her own `come_out_of_a_door()`), since the building is the
+## world's and does not name her class.
+signal arrived_through_a_door(at: Vector2, look: Vector2, seconds_of_black: float)
 
 ## Every picture below is a region name on the `interior` atlas group; `_enter_tree()`/
 ## `_exit_tree()` acquire and release it, and every draw site fetches its texture through
@@ -169,7 +174,7 @@ var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
 ## True from the first fade-to-black frame of a transition until she is put down, so
 ## `process_player()` cannot fire a second one out from under the first while the teleport is still in
-## flight. While the black lifts again she walks, and the latch below is what keeps the door shut.
+## flight. From there on the latch below is what keeps the door shut.
 var _transitioning := false
 ## The fade running now or last, stopped where the next one starts from (`_fade_to_black()`).
 var _fade: Tween = null
@@ -184,8 +189,8 @@ var _door_release_latch := ReleaseLatch.new()
 const _DOOR_RELEASE_RADIUS := TILE * 1.5
 ## Whether somebody is after her (`let_her_turn_back_while()`); invalid for nobody ever.
 var _is_chased := Callable()
-## Whether she has been off the tile of the door she last came through since it put her down.
-var _has_left_the_doorway := false
+## Where she stood the last time the building looked (`process_player()`), or was put down.
+var _was_at := Vector2.INF
 ## How far off its tile's middle, toward its opening, she stands to be going back in at a door she has not
 ## left yet, in px: pressed against the wall behind it she is 2px off.
 const _GOING_BACK_IN := 1.0
@@ -693,15 +698,14 @@ func decay_multiplier(world_position: Vector2) -> float:
 func process_player(player: Node2D, _delta: float) -> void:
 	modulate = _lighting_at(_map.world_to_tile(player.global_position))
 	_door_release_latch.update(player.global_position)
+	var from := _was_at
+	_was_at = player.global_position
 	var tile := _map.world_to_tile(player.global_position)
 	var result := _map.transition_at(tile)
-	if result.is_empty():
-		_has_left_the_doorway = true
-		return
-	if _transitioning:
+	if result.is_empty() or _transitioning:
 		return
 	if _door_release_latch.holds() \
-			and not (result["kind"] == "door" and _turns_back_in(result["door"], player.global_position)):
+			and not (result["kind"] == "door" and _turns_back_in(result["door"], from, player.global_position)):
 		return
 	if result["kind"] == "door":
 		_start_door_transition(result["door"])
@@ -714,14 +718,16 @@ func process_player(player: Node2D, _delta: float) -> void:
 func let_her_turn_back_while(is_chased: Callable) -> void:
 	_is_chased = is_chased
 
-## Whether she, at `at` on `door`'s tile before the latch has let go, is going back in with somebody after
-## her: she has stepped off it and back on, or has not left it and presses into its opening, behind her as
-## she comes out. Standing where she was put down is neither.
-func _turns_back_in(door: InteriorMapPlan.Door, at: Vector2) -> bool:
+## Whether she, come from `from` to `at` on `door`'s tile before the latch has let go, is going back in with
+## somebody after her: she steps back onto it toward its opening, behind her as she came out, or presses into
+## that. Standing where she was put down is neither, and nor is crossing the tile on her way down, off the
+## flight she took by mistake.
+func _turns_back_in(door: InteriorMapPlan.Door, from: Vector2, at: Vector2) -> bool:
 	if not _is_chased.is_valid() or not _is_chased.call():
 		return false
 	var opening := Vector2.DOWN if _is_edge_threshold(door.id) else Vector2.UP
-	return _has_left_the_doorway or (at - _map.tile_to_world(door.tile)).dot(opening) > _GOING_BACK_IN
+	var steps_in := _map.world_to_tile(from) != door.tile and (at - from).dot(opening) > 0.0
+	return steps_in or (at - _map.tile_to_world(door.tile)).dot(opening) > _GOING_BACK_IN
 
 func _start_door_transition(door: InteriorMapPlan.Door) -> void:
 	_transitioning = true
@@ -795,7 +801,7 @@ func put_the_pictures_away() -> void:
 ## Says she has come through the door named `door_id`, at its own tile — "just inside its counterpart
 ## door," in the TODO's own words, since the door tile is exactly where she is placed — and lights
 ## the part she arrives in. Whoever listens to `arrived_through_a_door` puts her there; `main`
-## connects her `reset_at()`, which also resets the camera's own smoothing
+## connects her `come_out_of_a_door()`, which also resets the camera's own smoothing
 ## (`Camera2D.reset_smoothing()`), which is what makes this a *snap* to the door rather
 ## than a slide across the empty ground between two parts — *(2026-09-10, playtest 55: "fade to
 ## black, teleport, then fade in again", and the camera "snapping with her, not sliding across the
@@ -805,7 +811,7 @@ func _teleport_to_door(door_id: String) -> void:
 	var door := _map.door(door_id)
 	var at := _map.tile_to_world(door.tile)
 	_door_release_latch.arm(at, _DOOR_RELEASE_RADIUS)
-	_has_left_the_doorway = false
+	_was_at = at
 	# Under the black, so the part she arrives in is never seen in the light of the one she left.
 	modulate = _lighting_at(door.tile)
-	arrived_through_a_door.emit(at, Vector2.UP)
+	arrived_through_a_door.emit(at, Vector2.UP, FADE_SECONDS)

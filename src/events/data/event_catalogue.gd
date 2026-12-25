@@ -156,17 +156,9 @@ const MASKED_MAN_REACH := 28.0
 ## in minty-dolphin), and wider than she can get from the middle of a flight, 11.5px of play either side
 ## of it, so nobody stands aside on the stairs and lets him by.
 const MASKED_PURSUER_CATCH := 23.5
-## How fast the masked man on the escape's stairs runs down them, in px/s: a walker is caught on every
-## line she can take from the doorway to the lobby's door, the shortest of them included, and a run
-## (`Tuning.RUN_SPEED`) is a sixth faster than he is. Everybody else who chases her on foot runs at
-## `Tuning.PURSUER_SPEED`, and at that a walker on the three quickest lines gets away. A faster man gives her no more time to
-## react, since how long she may stand and still get down in a run is the difference between the quickest
-## walk and her run (`tests/probes/escape_stairwell_guard_trigger.gd`).
-const MASKED_PURSUER_SPEED := 195.0
-## How long his badge is up before he sets off from the top landing, in seconds: inside the black of the
-## door that is carrying her to his stairs. With what he then runs it is the second a warning owes
-## (`EventDef.warning_time()`), and it is his start that is late and not his pace that is slow, so he is
-## in her view for longer before he is on her and still catches a walker.
+## How long the masked man's badge is up alone before he sets off, in seconds: her step onto the door puts it up,
+## and he has to be in the world before the door has put her down on his stairs, where she would see him
+## appear (`InteriorScene.FADE_SECONDS`), so he runs through the rest of the black and the picture's coming.
 const MASKED_PURSUER_BADGE_ALONE := 0.22
 ## How far from where the masked man starts, the top landing, she is in the doorway in the middle of
 ## his stairs, in px: the straight line, measured on the building (`tests/test_building_plan.gd`
@@ -3460,8 +3452,9 @@ func _impact_crater() -> EventDef:
 ##
 ## **Her step onto the door sets him off** (`EventPlan.come_whenever_she_steps_on()`): his badge goes up on
 ## that tick on the door's side of the screen, he comes into the world at the top of the stairs
-## `MASKED_PURSUER_BADGE_ALONE` later, out of her sight while the door's picture is black, and as she comes
-## out he is on the flight above her and in her view.
+## `MASKED_PURSUER_BADGE_ALONE` later, out of her sight while the door's picture is black, and as the picture
+## of the stairs is there, before which she cannot set off (`InteriorScene`), he is on the flight above her and in
+## her view. He runs at the pace of everybody who chases her on foot.
 ##
 ## **No body**, like every other mobile row: a moving wall on a stairwell one tile wide would pin her
 ## against the shaft. What stops her walking into him is that it ends the section.
@@ -3472,12 +3465,12 @@ func _masked_pursuer() -> EventDef:
 	row.body(BodySpec.footprint(GroundShape.point(9.0)).walked_through().going_on())
 	row.field(FieldSpec.of(18.0, MASKED_MAN_REACH, 120.0))
 	row.warning(WarningSpec.lasting(MASKED_PURSUER_BADGE_ALONE).warned_first())
-	row.route(RouteSpec.at(MASKED_PURSUER_SPEED))
+	row.route(RouteSpec.at(Tuning.PURSUER_SPEED))
 	# How she and he fare on the escape as built is measured, not derived
 	# (`tests/probes/escape_stairwell_guard_trigger.gd`, stepped as the game steps, a 30Hz physics tick
 	# that moves her, then steps him and checks the catch), and `tests/test_interior_masked_man.gd` holds
-	# the ends of it: a walker is caught on every line down, a runner who is off 0.2s after
-	# the door's picture is there gets through on every one, and so does somebody who walks down for a
+	# the ends of it: a walker is caught on every line down, a runner who stands for 0.6s once the door's
+	# picture is there gets through on every one, and so does somebody who walks down for a
 	# second and a half and then runs; standing in the doorway is caught.
 	row.set_off_within(MASKED_PURSUER_STARTS_WITHIN)
 	row.lethal(LethalSpec.within(MASKED_PURSUER_CATCH))

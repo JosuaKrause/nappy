@@ -697,6 +697,14 @@ func _redirect_along_a_flight(raw: Vector2) -> Vector2:
 func detain(seconds: float) -> void:
 	_detained_for = maxf(_detained_for, seconds)
 
+## Puts her down on the far side of a door whose picture is `seconds_of_black` from being there: at `where`,
+## facing `look`, stopped (`reset_at()`), and held there until it is (`detain()`). Whatever is pressed as the picture
+## stands moves her from that tick on, a key, a finger or a stick held since before the door included, so she
+## never walks in the dark and never has to press again.
+func come_out_of_a_door(where: Vector2, look: Vector2, seconds_of_black: float) -> void:
+	reset_at(where, look)
+	detain(seconds_of_black)
+
 ## Whether her own movement input is currently being ignored. For the telemetry, which has to be
 ## able to tell a capture apart from a player who is simply not moving.
 func is_detained() -> bool:

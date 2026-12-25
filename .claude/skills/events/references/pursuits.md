@@ -65,8 +65,9 @@ on, and verifying escape with the actual Baby meter.
   `VisibleView`; `tests/escape_roadblock_rig.gd`, `view_round()`). **The masked man does not
   wait for her**: he runs a line rather than pursuing, and her step onto the door to his stairs sends
   him (`EventPlan.come_whenever_she_steps_on()`, `SetOffWatch`; minty-dolphin #852): he is not in the
-  world until then, and comes running from the top of the stairs on that tick under his badge, with no
-  warning clock, the door's fade being his head start (`warned-first.md`). **He is no pursuer on
+  world until then, and comes running from the top of the stairs once his badge has been up for
+  `EventCatalogue.MASKED_PURSUER_BADGE_ALONE`, inside the door's black, with no
+  warning clock (`warned-first.md`). She cannot set off until the picture of his stairs is there, so his start and hers are both told from it. **He is no pursuer on
   purpose**: `PURSUIT_SHAKEN_OFF`'s third of a second of running would end his chase halfway down the
   first flight, and she has to run to the door (inbox #764 in minty-lemur).
 - **The checkpoint guard is the one pursuer exempt from the stand-off, by the player's choice**

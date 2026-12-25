@@ -222,22 +222,23 @@ func _test_no_stick_held_down_the_landing_stands_her_still(t: TestRunner) -> voi
 ## `EventManager._physics_process()` tells him where she is, steps him, and checks the catch, and the
 ## building's own door carries her off (`InteriorScene.process_player()`).
 ##
-## **A walker is caught on every line, though she walks from the moment she is put down.** **A runner who
-## is off a fifth of a second after the door's picture is fully there gets through on every line, and he
+## **A walker is caught on every line, though she walks from the moment she can.** **A runner who
+## stands for `TO_REACT` once the door's picture is there, before which nothing moves her
+## (`Stroller.come_out_of_a_door()`), gets through on every line, and he
 ## comes no nearer than `_CLEAR_OF_HIM` past his catch**, the lobby door's fade included, in which she
 ## stands on its threshold and he runs out his line to the foot of its landing; so does one who walks for a
 ## second and a half first. How much longer she may wait differs by line and is measured,
 ## not pinned (`tests/probes/escape_stairwell_guard_trigger.gd`).
 const _CLEAR_OF_HIM := 10.0
 func _test_she_has_to_run_to_the_lobbys_door(t: TestRunner) -> void:
-	const TO_REACT := 0.2
+	const TO_REACT := 0.6
 	const WALKS_FIRST := 1.5
 	var near := EventCatalogue.MASKED_PURSUER_CATCH + _CLEAR_OF_HIM
 	for way in MaskedManMeeting.lines():
 		var walked := await _meeting.meet(t, way.after(0.0, INF))
 		t.check(walked["outcome"] == "caught", "%s at a walk: caught (%s, %.0fpx from him at the closest)"
 				% [way.label, walked["outcome"], walked["closest"]])
-		for case: Array in [[InteriorScene.FADE_SECONDS + TO_REACT, 0.0, "standing until the picture is there and then running"],
+		for case: Array in [[TO_REACT, 0.0, "standing for %.1fs once the picture is there and then running" % TO_REACT],
 				[0.0, WALKS_FIRST, "walking for %.1fs and then running" % WALKS_FIRST]]:
 			var ran := await _meeting.meet(t, way.after(case[0], case[1]))
 			t.check(ran["outcome"] == "through" and ran["closest"] > near,
@@ -251,11 +252,11 @@ func _test_standing_in_the_doorway_is_caught(t: TestRunner) -> void:
 			% [stood["outcome"], stood["closest"]])
 
 ## **Turned back to the door she came out of, she is let in** (`InteriorScene.let_her_turn_back_while()`):
-## turning as she is put down, or after walking out until the door's picture is there and she has
-## seen him, she is back in the hallway and he comes no nearer than `_CLEAR_OF_HIM` past his catch.
+## turning as the door's picture is there, a fifth of a second after it, or after walking out for as long, she is back
+## in the hallway and he comes no nearer than `_CLEAR_OF_HIM` past his catch.
 func _test_turning_back_to_the_door_lets_her_in(t: TestRunner) -> void:
 	var near := EventCatalogue.MASKED_PURSUER_CATCH + _CLEAR_OF_HIM
-	for case: Array in [[0.0, 0.0], [InteriorScene.FADE_SECONDS, 0.0], [0.0, InteriorScene.FADE_SECONDS]]:
+	for case: Array in [[0.0, 0.0], [0.2, 0.0], [0.0, 0.2]]:
 		var way := MaskedManMeeting.lines()[0].after(case[0], INF).and_back_after(case[1])
 		var back := await _meeting.meet(t, way)
 		t.check(back["outcome"] == "back" and back["closest"] > near,
