@@ -2,7 +2,7 @@
 
     blender --background --factory-startup --threads 4 --python-exit-code 1 --python shoot.py -- --out DIR [--card]
 
-DIR gets `basement.png` at the game's size as it looks in the game, and under `held/` as the game would hold it, before the
+DIR gets `basement.png` at the game's size as it looks in the game, and under `held/` as the game holds it, before the
 building's color is laid over it. `--rows A B` renders those rows of the picture alone.
 """
 
@@ -20,8 +20,7 @@ import numpy as np  # noqa: E402
 from drawing import EDGE, FINE, WARM, Scene, _material, rgb, save, seen, smaller  # noqa: E402
 
 PIXELS = 16000
-# What the game would lay over the basement and her: `Palette.ESCAPE_BASEMENT_GLOOM` is (0.33, 0.34, 0.44), in which neither
-# she nor the way is seen at a glance.
+# What the game lays over the basement and her: `Palette.ESCAPE_BASEMENT_GLOOM`.
 GLOOM = (0.76, 0.77, 0.84)
 STEPS = [
     (0.0, 0.30),

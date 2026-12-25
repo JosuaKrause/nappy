@@ -7,6 +7,8 @@ extends RefCounted
 const BuildingEvents := preload("res://tests/building_events.gd")
 const InteriorRig := preload("res://tests/interior_rig.gd")
 const GivenPlanner := preload("res://tests/given_planner.gd")
+const BakedRegions := preload("res://tests/baked_regions.gd")
+const RecordingEventDrawer := preload("res://tests/recording_event_drawer.gd")
 ## The building's six parts, each of which starts where its waypoint stands.
 const PARTS: Array[String] = [
 	"hallway_second", "hallway_first",
@@ -52,8 +54,7 @@ func run(t: TestRunner) -> void:
 	_test_no_pocket_between_two_vents_outlasts_the_noise(t)
 	_test_one_blow_of_steam_costs_forty_to_fifty_points(t)
 	_test_the_meter_does_not_fall_in_the_basement(t)
-	await _test_every_vent_has_its_grate_blowing_or_not(t)
-	_test_the_floor_decals_are_drawn_under_her(t)
+	await _test_the_steam_shows_when_a_vent_is_shut(t)
 	await _test_an_explosion_flashes_every_hallway_window(t)
 	await _test_the_far_windows_flash_between_the_bangs_and_cost_nothing(t)
 	await _test_a_flash_gap_holds_a_second_flash_back(t)
@@ -677,7 +678,7 @@ func _test_every_diagonal_step_has_both_its_pinch_corners_cleared(t: TestRunner)
 
 ## *"Basement stairs are just not stairs."* What replaced the two diagonal treads is a stair seen
 ## from the front, and the three things that makes it: the cell between the entry door and the
-## corridor is the one-tile `STAIR_DOWN` picture, the walk out of the door is a straight column
+## corridor is the one-tile `STAIR_DOWN`, the walk out of the door is a straight column
 ## with no diagonal step in it, and the cell is level — `flight_direction()` answers zero, so a
 ## sideways press on it is a sideways step rather than a slide along a slope.
 func _test_the_basement_entry_is_a_straight_level_stair(t: TestRunner) -> void:
@@ -692,8 +693,6 @@ func _test_the_basement_entry_is_a_straight_level_stair(t: TestRunner) -> void:
 	t.check(InteriorTile.is_walkable(InteriorTile.Kind.STAIR_DOWN)
 			and InteriorTile.flight_direction(InteriorTile.Kind.STAIR_DOWN) == 0,
 			"which is walkable and level, so nothing redirects a press along it")
-	t.check(InteriorTileSet.source_id_for(InteriorTile.Kind.STAIR_DOWN) >= 0,
-			"and it is painted")
 	t.check(f.is_walkable(stair + Vector2i.UP),
 			"and the corridor is the next cell straight on")
 	# And the consequence for the whole building: with the entry straight, no diagonal step
@@ -1384,7 +1383,7 @@ func _test_the_service_exit_is_reachable_past_the_rubble_the_fire_and_his_line(t
 	events.free()
 	scene.free()
 
-## *"Maybe some mice. ... Maybe some steam in the basement etc."* The mouse and every vent stand on
+## *"Maybe some mice. ... Maybe some steam in the basement etc."* The rat, met as the row `alley_mouse`, and every vent stand on
 ## the basement's own corridor, which has no branches — so they are things she walks past rather
 ## than things she may happen not to find.
 ##
@@ -1411,7 +1410,7 @@ func _test_the_basement_events_stand_on_the_corridor_she_has_to_walk(t: TestRunn
 	for instance in events.instances():
 		if instance.row_id() == "alley_mouse":
 			mouse = instance
-	t.check(mouse != null, "the mouse is in the building")
+	t.check(mouse != null, "the rat is in the building")
 	if mouse:
 		t.check(walk.has(scene.map().world_to_tile(mouse.global_position)),
 				"and stands on the basement's own corridor")
@@ -1762,159 +1761,81 @@ func _test_the_meter_does_not_fall_in_the_basement(t: TestRunner) -> void:
 			"the basement's entry tile gives nothing back")
 	scene.free()
 
-## The basement's puddle, debris and rat lie flat on the floor, so each is drawn under her wherever
-## she stands on it: at the ground layer (the vent grate's own), not in the y-sorted layer she joins,
-## where she would be drawn under it on its northern half. A stand-in for her is added the way she
-## is, through `add_entity()`.
-func _test_the_floor_decals_are_drawn_under_her(t: TestRunner) -> void:
-	var scene := InteriorScene.new()
-	t.add_child(scene)
-	var her := Node2D.new()
-	scene.add_entity(her)
-	var ground := scene.get_node_or_null("Ground") as CanvasItem
-	t.check(ground != null, "the building has its floor tiles to lie on")
-	var plan := scene.map()
-	t.check(plan.decal_tiles().size() >= 3, "the building has its floor decals (%d)" % plan.decal_tiles().size())
-	var kinds := {}
-	for tile: Vector2i in plan.decal_tiles():
-		kinds[plan.decal_kind_at(tile)] = true
-		var at := plan.tile_to_world(tile)
-		var decal: Sprite2D = null
-		for node in scene.find_children("*", "Sprite2D", true, false):
-			var sprite := node as Sprite2D
-			if sprite.position == at and sprite.get_parent() != her.get_parent():
-				decal = sprite
-		t.check(decal != null, "the decal at %s lies outside the sorted layer she stands in" % tile)
-		if decal == null:
-			continue
-		t.check(_drawn_z(decal) < _drawn_z(her),
-				"the decal at %s is drawn under her (z %d against %d)" % [tile, _drawn_z(decal), _drawn_z(her)])
-		if ground:
-			var layer := decal.get_parent()
-			t.check(_drawn_z(decal) == _drawn_z(ground) and layer.get_parent() == ground.get_parent()
-					and layer.get_index() > ground.get_index(),
-					"and the decal at %s lies on the floor tiles rather than under them" % tile)
-	t.check(kinds.size() == 3, "the puddle, the debris and the rat are all there (%d kinds)" % kinds.size())
-	scene.free()
-
-## **A vent that is there all the time, blowing or not, is what a player can plan around.** Each
-## vent's floor grate lies on its site from the moment the section is placed, before the first blow
-## and between every two after it, and a blow's cloud rises out of that grate rather than somewhere
-## of its own:
-##
-## - the grate is centred on the vent's own point, which is where every blow stands, so the cloud
-##   frames' bottom-centre anchor is the grate's middle;
-## - the grate is ground: drawn over the floor tiles and under the layer she and every blow stand
-##   in, so she walks over it and each blow's cloud is drawn over it, never the other way round;
-## - a restart leaves each vent's grate lying, and lays none over it.
-func _test_every_vent_has_its_grate_blowing_or_not(t: TestRunner) -> void:
+## **One sees at any moment whether a vent is shut**: wisps come up while it warns, the cloud stands the whole time its body
+## does, and once it is over its last puffs thin out where it blew and go. *(inbox #765 in minty-lemur: "you gotta time the
+## vents that's the whole point".)*
+func _test_the_steam_shows_when_a_vent_is_shut(t: TestRunner) -> void:
 	# Three times real time, as the vents' clocks are walked in the test of their clocks.
 	const SCALE := 3.0
 	const WINDOW := 12.0
-	var grate_size := AtlasTable.baked().native_size(StringName(EventPictures.STEAM_GRATE))
 	var scene := InteriorScene.new()
 	t.add_child(scene)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
-	var run := _rig.fresh_run()
-	var atlas := AtlasLibrary.new()
-	var events := BuildingEvents.events_in(t, scene, rng, run, atlas)
-	var grates := SteamGrates.lay(BuildingPlan.grates(scene.map()), scene, atlas)
-	var ground := scene.get_node_or_null("Ground") as CanvasItem
-	t.check(ground != null, "the building has its floor tiles to lie on")
-	# She joins the same layer every blow does (`InteriorScene.add_entity()`), so a stand-in there
-	# answers where she is drawn without building the whole stroller.
+	var drawer := RecordingEventDrawer.new(AtlasLibrary.new())
+	var events := BuildingEvents.events_in(t, scene, rng, _rig.fresh_run(), null, drawer)
 	var her := Node2D.new()
 	scene.add_entity(her)
 	# Far enough away that nothing is withheld for her sake.
 	her.global_position = Vector2(-10000.0, -10000.0)
 	events.use_player(her)
-	t.check(BuildingEvents.vents(events).size() == BuildingPlan.FINALE_STEAM_PERIODS.size(),
-			"the basement has its vents (%d)" % BuildingEvents.vents(events).size())
-	for vent: EventPlan in BuildingEvents.vents(events):
-		var grate := _grate_at(grates, vent.placed_at())
-		t.check(is_instance_valid(grate) and grate.is_inside_tree(),
-				"the vent at %s has a grate lying in the building" % vent.placed_at())
-		if not is_instance_valid(grate):
-			continue
-		t.check(grate.position == vent.placed_at() and grate.centered,
-				"the grate is centred on its vent's own point (%s, %s)" % [grate.position, vent.placed_at()])
-		t.check(grate.texture != null and Vector2i(grate.texture.get_size()) == grate_size,
-				"the grate is drawn with its own picture")
-		t.check(_drawn_z(grate) < _drawn_z(her),
-				"the grate is drawn under her, not sorted against her (z %d against %d)"
-				% [_drawn_z(grate), _drawn_z(her)])
-		if ground:
-			# On the building's ground layer, whose node stands after the floor tiles.
-			var layer := grate.get_parent()
-			t.check(_drawn_z(grate) == _drawn_z(ground) and layer.get_parent() == ground.get_parent()
-					and layer.get_index() > ground.get_index(),
-					"and lies on the floor tiles rather than under them")
-
-	var blowing_frames := {}
-	var quiet_frames := {}
-	var drawn := {"grates_missing": 0, "under_its_grate": 0}
-	var seen := {}
+	var steam := Shipped.rows().by_id("basement_steam")
+	var seen := {"shut": 0, "shut_and_thin": 0, "warned_full": 0, "puffs": 0, "puffs_off_a_vent": 0}
+	var sites := scene.map().vent_sites()
 	var watch := func(_tick: int) -> void:
-		var blowing := {}
 		for instance in events.instances():
-			if instance.row_id() != "basement_steam":
+			if instance.row_id() != "basement_steam" or instance.is_gone():
 				continue
-			blowing[instance.global_position] = instance
-		for vent: EventPlan in BuildingEvents.vents(events):
-			var grate := _grate_at(grates, vent.placed_at())
-			if not is_instance_valid(grate) or not grate.is_inside_tree():
-				drawn["grates_missing"] += 1
-				continue
-			var blow: EventInstance = blowing.get(vent.placed_at())
-			var tally: Dictionary = blowing_frames if blow else quiet_frames
-			tally[vent.placed_at()] = int(tally.get(vent.placed_at(), 0)) + 1
-			if not blow or seen.has(blow.get_instance_id()):
-				continue
-			seen[blow.get_instance_id()] = true
-			if _drawn_z(blow) <= _drawn_z(grate):
-				drawn["under_its_grate"] += 1
+			var picture := SteamLook.picture_at(instance.age())
+			if instance.is_solid():
+				seen["shut"] += 1
+				if _steam_covers(picture) < 0.5:
+					seen["shut_and_thin"] += 1
+			elif instance.age() < steam.telegraphs_for() * 0.5 and _steam_covers(picture) > 0.5:
+				seen["warned_full"] += 1
+		for node in scene.find_children("LastPuffs*", "Node2D", true, false):
+			var puffs := node as Node2D
+			if puffs.visible and not puffs.is_queued_for_deletion():
+				seen["puffs"] += 1
+				if not sites.has(puffs.global_position):
+					seen["puffs_off_a_vent"] += 1
 	await PhysicsTicks.pass_ticks(t, PhysicsTicks.ticks_for(WINDOW, SCALE), watch, SCALE)
-	t.check(seen.size() > BuildingEvents.vents(events).size(),
-			"the vents blew over %.0fs (%d blows)" % [WINDOW, seen.size()])
-	for vent: EventPlan in BuildingEvents.vents(events):
-		t.check(int(blowing_frames.get(vent.placed_at(), 0)) > 0 and int(quiet_frames.get(vent.placed_at(), 0)) > 0,
-				"the vent at %s was seen both blowing (%d frames) and between blows (%d)"
-				% [vent.placed_at(), int(blowing_frames.get(vent.placed_at(), 0)), int(quiet_frames.get(vent.placed_at(), 0))])
-	t.check(drawn["grates_missing"] == 0,
-			"no vent was ever without its grate (%d ticks were)" % drawn["grates_missing"])
-	t.check(drawn["under_its_grate"] == 0,
-			"every blow's cloud is drawn over its grate (%d were not)" % drawn["under_its_grate"])
-
-	# The grates are the building's floor for the whole escape, laid once: a restart of the section
-	# starts its plans again and leaves the floor as it is.
-	var lying_before := _grates_lying(scene)
-	BuildingEvents.restart(events, scene)
-	var lying := 0
-	for grate in grates:
-		if is_instance_valid(grate) and not grate.is_queued_for_deletion():
-			lying += 1
-	t.check(lying == grates.size(),
-			"a restart leaves every vent's grate lying (%d of %d)" % [lying, grates.size()])
-	t.check(_grates_lying(scene) == lying_before,
-			"and lays none over them (%d grates, %d before)" % [_grates_lying(scene), lying_before])
+	t.check(seen["shut"] > 0 and seen["shut_and_thin"] == 0,
+			"a vent that is shut has its whole cloud up (%d of %d ticks had not)" % [seen["shut_and_thin"], seen["shut"]])
+	t.check(seen["warned_full"] == 0, "and the first half of its warning shows only what is coming up (%d)" % seen["warned_full"])
+	t.check(seen["puffs"] > 0 and seen["puffs_off_a_vent"] == 0,
+			"the last of a blow thins out where it blew (%d ticks, %d elsewhere)" % [seen["puffs"], seen["puffs_off_a_vent"]])
+	var pictures := {}
+	for entry: Dictionary in drawer.draws:
+		pictures[String(entry.picture).get_file().rstrip("0123456789")] = true
+	t.check(pictures.has("steam_rise_") and pictures.has("steam_") and pictures.has("steam_end_"),
+			"all three are drawn (%s)" % [pictures.keys()])
+	# A blow that is taken away before its time leaves nothing in the air.
+	for instance in events.instances():
+		if instance.row_id() == "basement_steam":
+			instance.take_out()
+	await t.get_tree().process_frame
+	await PhysicsTicks.pass_ticks(t, PhysicsTicks.ticks_for(2.0, SCALE), Callable(), SCALE)
 	events.free()
 	scene.free()
 
-## The grate lying at `at`, or null.
-func _grate_at(grates: Array[Sprite2D], at: Vector2) -> Sprite2D:
-	for grate in grates:
-		if grate.position == at:
-			return grate
-	return null
-
-## How many grates lie in the building, on any layer.
-func _grates_lying(scene: InteriorScene) -> int:
-	var count := 0
-	for node in scene.find_children("SteamGrate*", "Sprite2D", true, false):
-		if not node.is_queued_for_deletion():
-			count += 1
-	return count
+## How much of the tile's width a picture of the steam fills at the height of her chest, 0 to 1.
+var _steam_width := {}
+func _steam_covers(picture: String) -> float:
+	if picture.is_empty():
+		return 0.0
+	if not _steam_width.has(picture):
+		if _steam_page == null:
+			_steam_page = AtlasLibrary.new().page_image(BuildingRooms.GROUP)
+		var image := BakedRegions.picture(_steam_page, StringName(picture))
+		var row := roundi((-SteamLook.BOX.position.y - 24.0) * image.get_height() / SteamLook.BOX.size.y)
+		var filled := 0
+		for x in image.get_width():
+			if image.get_pixel(x, row).a > 0.35:
+				filled += 1
+		_steam_width[picture] = filled * SteamLook.BOX.size.x / image.get_width() / Tuning.TILE_SIZE
+	return _steam_width[picture]
+var _steam_page: Image = null
 
 ## The `z_index` a canvas item is drawn at: its own, plus every parent's for as long as each is
 ## relative to the one above it. Godot keeps this sum to itself, and it is what decides whether a

@@ -1177,7 +1177,7 @@ func _every_row_and_copy() -> Array[EventDef]:
 		for level in range(1, EventCatalogue.heat_levels()):
 			found.append(rows.heated(def, level))
 	found.append_array([rows.escape_roadblock(), rows.escape_van(), rows.task_guard(), rows.task_guard_sent(),
-			rows.building_fire(), rows.explosion_outside(), rows.neighbor_heading_home(), rows.mast(),
+			rows.building_fire(), rows.explosion_outside(), rows.building_rat(), rows.neighbor_heading_home(), rows.mast(),
 			rows.mark_guard(), rows.door_guard(), rows.lesson_of(rows.by_id("charging_dog"))])
 	return found
 

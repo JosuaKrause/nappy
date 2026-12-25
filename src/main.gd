@@ -130,7 +130,7 @@ var _drawn_view: DrawnView = null
 ## walls and the blackout. Stood with the city, by `_build_the_city()`; null before.
 var _city_simulation: WorldSimulation
 ## The simulation standing in the escape's building: its events — the fire, the masked man, the
-## mouse, the steam and the explosions outside — run by the day's own `EventManager` on the
+## rat, the steam and the explosions outside — run by the day's own `EventManager` on the
 ## building's map, from the building's own placements (`BuildingPlan`).
 var _building_simulation: WorldSimulation
 ## The seed the building's placements and its night are drawn from, once a boot
@@ -1220,7 +1220,6 @@ func _build_the_escape_building() -> void:
 	_building_simulation.events().use_view_focus(StrollerViewFocus.new(_player))
 	_hand_the_controls_cover_to_the_events()
 	_building_seed = _run.calendar().day_rng(_run.header().day(), "finale-interior").randi()
-	SteamGrates.lay(BuildingPlan.grates(_interior.map()), _interior, _sitting.atlas())
 	# The building shows what the city shows: the same badge, halo and debug view, reading its
 	# events as a day reads the city's — see `_event_source()`. The city's own build calls the same
 	# three again when she walks out, which points them at the street.

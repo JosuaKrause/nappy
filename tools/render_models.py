@@ -227,6 +227,7 @@ POLES = "silver-elk-police-drop-the-poles-2026-12-22"
 
 FIRE = "burning-building-fire-2026-12-14"
 ESCAPE_ROOMS = "curly-walrus-escape-hallways-and-stairwell-2026-12-24"
+ESCAPE_BASEMENT = "curly-walrus-escape-basement-2026-12-24"
 FRONT_FIRE = "crisp-toad-the-fire-in-the-new-fronts-2026-12-22"
 # The two burnt fronts of a tile a bay that `drawn.py` and `parts.py` draw over, which the game does not draw.
 FIRE_DRAWINGS = ("--art", f"{EVIDENCE}/quiet-koala-fire-flat-bars-2026-12-23/drawings")
@@ -1066,6 +1067,32 @@ FAMILIES: tuple[Family, ...] = (
         ),
         (Take("escape-rooms/*.png", "escape-rooms"),),
         ("escape-rooms/*.png",),
+    ),
+    Family(
+        "escape-basement",
+        "the escape's basement: its room, the steam of its three grates, the rat that sits there and the one that runs",
+        (
+            Blender(_record(ESCAPE_BASEMENT, "shoot.py"), _out("escape-basement-room"), card=True),
+            *(
+                Blender(
+                    _record(ESCAPE_BASEMENT, "moving.py"),
+                    (*_out("escape-basement-moving"), "--samples", "48", "--only", what),
+                    card=True,
+                )
+                for what in ("rat", "run", "steam")
+            ),
+            Python(
+                _record(ESCAPE_BASEMENT, "install.py"),
+                (
+                    *("--room", "{work}/escape-basement-room"),
+                    *("--moving", "{work}/escape-basement-moving"),
+                    *_out("escape-basement"),
+                ),
+                ("numpy==2.3.5", "pillow==13.0.0"),
+            ),
+        ),
+        (Take("escape-basement/*.png", "escape-basement"),),
+        ("escape-basement/*.png",),
     ),
     Family(
         "front-fire",

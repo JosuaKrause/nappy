@@ -941,10 +941,22 @@ func enter_tree() -> void:
 func move_nodes(_redraw := false) -> void:
 	pass
 
-## Lets go of the drawing nodes that stand beside the event in the world, for an event leaving the tree. A child of the
-## event goes out and comes back with it, the caret's node (`MarkNode`) among them.
+## Lets go of the drawing nodes that stand beside the event in the world, for an event leaving the tree, and of a page it
+## holds. A child of the event goes out and comes back with it, the caret's node (`MarkNode`) among them.
 func release_nodes() -> void:
-	pass
+	if _page != &"":
+		_drawer.let_go(_page)
+	_page = &""
+
+## The page this look holds for itself, none for one whose pictures are on what the events' manager holds.
+var _page := &""
+
+## Holds `group`'s page from its first drawing until `release_nodes()`: what a look draws from a page the events' manager
+## does not hold.
+func _hold_the_page(group: StringName) -> void:
+	if _page == &"":
+		_page = group
+		_drawer.hold(group)
 
 ## The band a roadblock's barrier stands as, or null.
 func band_node() -> Node2D:

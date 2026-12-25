@@ -690,7 +690,7 @@ src/
 	                         and never where she is;
 	                         `EventLooks.for_row()` gives each row the look
 	                         that draws its family (a figure, a vehicle, a pursuer, a spread, a
-	                         rank, what fills a sidewalk, what shuts a street and never stands still, the roadblock, a fire, the checkpoint kit, the flock), handed
+	                         rank, what fills a sidewalk, what shuts a street and never stands still, the roadblock, a fire, a blow of steam, the rat in the basement, the checkpoint kit, the flock), handed
 	                         its event, its look part, its body part and its drawer as it is made, which holds the
 	                         redraw gate, the caret and the slices a long picture is drawn in;
 	                         the passer-by a man holds is drawn beside him by `HeldPasserByLook`,
@@ -991,7 +991,7 @@ src/
   interior/               the escape scene's building, built as the escape's first section
 	                      begins — the run's own ending, or --start-escape
 	interior_tile.gd      the tile-kind enum and which kinds are walkable
-	interior_map_plan.gd  the whole building's plan and its `WorldMap`: tiles, walls, doors, decals,
+	interior_map_plan.gd  the whole building's plan and its `WorldMap`: tiles, walls, doors,
 	                      waypoints, and its pure geometry — the flights' bands, the walks down its
 	                      stairwells and basement, where its vents stand, what a door leads to
 	interior_map.gd       lays all six parts (two hallways, two stairwells, the lobby, the
@@ -999,8 +999,9 @@ src/
 	                      the ten-column symbol grammar each shaft is drawn and walked from
 	interior_tileset.gd   the interior's own TileSet, built in code from the interior atlas
 	                      page's own baked regions
-	building_rooms.gd     the modelled hallways and stairwells, each one picture under her with what
-	                      hangs or stands toward the eye over her, their flash and the fire's light
+	building_rooms.gd     the modelled hallways, stairwells and basement, each one picture under her with what
+	                      hangs or stands toward the eye over her, their flash, the fire's light and the rat
+	                      that sits in the basement
 	interior_scene.gd     the WorldContext node that draws the building's map: paints it once,
 	                      every door's fade-teleport-fade transition, the service exit, and the
 	                      hallway windows that flash for a bang outside and for the far ones between
@@ -1012,7 +1013,7 @@ src/
 	                      the section's seals and rows against
 	building_plan.gd      what the building places and where, as plans the day's planner asks
 	                      for and the day's `EventManager` runs on its map: the fire, the masked
-	                      man who keeps coming back, the mouse, the steam, and the explosions outside
+	                      man who keeps coming back, the rat, the steam, and the explosions outside
   ui/
 	hud.gd                the clock, the two bars, the teach line, her thought line (the cloud's hint in
 	                      words, in the teach line's place, from the bus) and the status line
@@ -1602,7 +1603,7 @@ sitting's first boot, parks it at the root just before every reload (`main._park
 and hands it to the title (`use_sitting()`), the frame recorder (`setup()`) and the save symbol, its
 run to every reader it builds (see "`RunState`"), its recipe to every city it builds (`main._new_city()` calls `City.use_ground_recipe()`), and its library
 to everything that acquires a group or draws a region (the city, which hands it on to its
-furniture, crowd and events; her; the escape's building, its events and its steam grates; the
+furniture, crowd and events; her; the escape's building and its events; the
 screens, which hand it to their buttons and lines; the touch controls; the badge and the save
 symbol);
 nothing below the composition root fetches it. A test hands its boots a node of its own in place

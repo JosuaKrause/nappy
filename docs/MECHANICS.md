@@ -2274,7 +2274,7 @@ building only a press within 5 degrees of straight into a wall stops her, in pla
 can be gloomy in the hallways and basement and maybe emergency (red?) lighting in the stairs".)*
 Nothing in it has power: the wall lamps and the chandeliers are drawn unlit, and the part she is in
 is multiplied by one light, her included (`InteriorScene._lighting_at()`) — a cold gloom in the
-hallways and the lobby, the fire's own light at the lower hallway's west end, darker in the windowless basement, and the red of the emergency lighting in
+hallways and the lobby, the fire's own light at the lower hallway's west end, a gray one in the windowless basement, whose picture is lit by three battery lamps and the green sign over its exit alone, and the red of the emergency lighting in
 the two stairwells, where the fire keeps its own color and lights her the nearer she is
 (`BuildingRooms.firelight_on()`). Its flames burn down over the first steps of the flight to the lobby, and who comes
 up from there is stopped below them (`BuildingPlan.burning_steps()`). The light changes only when she changes part, which is under a door's fade to

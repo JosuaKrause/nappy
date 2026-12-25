@@ -1,10 +1,11 @@
 """Lays her, the rat, the mouse and the steam into the rendered basement and makes the pictures and clips that are shown.
 
-    uv run python show.py --room DIR --moving DIR --her DIR --out DIR
+    uv run python show.py --room DIR --moving DIR --out DIR
 
-`--room` holds what `shoot.py` wrote, `--moving` what `moving.py` wrote and `--her` what `carrying.py` of the hallways'
-folder wrote with `--frames 16 --gait stand --gait walk`. Everything stands where the game has it, in the color the game
-would lay over the basement. The pictures are twice the game's pixels, which is their size on the screen.
+Run from the root of the repository. `--room` holds what `shoot.py` wrote and `--moving` what `moving.py` wrote. She is the
+game's own picture of the mother carrying the baby, as in the hallways' pictures (`lay.Her`), at the pace she walks at.
+Everything stands where the game has it, in the color the game lays over the basement. The pictures are twice the game's
+pixels, which is their size on the screen.
 """
 
 import argparse
@@ -34,7 +35,7 @@ POINTS = {"rat": (12, 14), "run": (15, 15), "mouse": (10, 11), "steam": (24, 74)
 RAT_FRAMES, RUN_FRAMES, STEAM_LOOP = 12, 6, 16
 RUN_CYCLE = {"run": 24.0, "mouse": 16.0}  # the ground of one bound, in pixels
 WARNED, BLOWS = 24, 40  # pictures of 50 ms: the 1.2 s in which a vent warns and the 2 s in which it is shut
-SPEED = 92.0 * 0.05  # her walk, in pixels to a picture
+SPEED = rooms.PACE * 0.05  # her walk, in pixels to a picture
 rooms.OVER["basement"] = GLOOM
 # Her way: through the passage, up the steps, along the three stretches and to the foot of the exit's steps.
 WAY = [
@@ -54,6 +55,14 @@ WAY = [
 ]
 
 
+def shade(whole, x, row, wide, deep):
+    """The shadow the game lays under whatever stands on the ground."""
+    x, row = (x + CORNER[0]) * 4, (row + CORNER[1]) * 4
+    made = Image.new("RGBA", (whole.width * 4, whole.height * 4))
+    ImageDraw.Draw(made).ellipse((x - wide * 4, row - deep * 4, x + wide * 4, row + deep * 4), fill=(10, 8, 14, 95))
+    whole.alpha_composite(made.resize(whole.size, Image.Resampling.BOX))
+
+
 class Basement:
     def __init__(self, room, moving, her):
         self.ground = Image.new("RGBA", Image.open(room / "basement.png").size, rooms.BLACK)
@@ -69,15 +78,6 @@ class Basement:
             self.made[name] = Image.merge("RGBA", (*bands, made.getchannel("A")))
         return self.made[name]
 
-    def shade(self, whole, x, row, wide, deep):
-        """The shadow the game lays under whatever stands on the ground."""
-        x, row = (x + CORNER[0]) * 4, (row + CORNER[1]) * 4
-        shade = Image.new("RGBA", (whole.width * 4, whole.height * 4))
-        ImageDraw.Draw(shade).ellipse(
-            (x - wide * 4, row - deep * 4, x + wide * 4, row + deep * 4), fill=(10, 8, 14, 95)
-        )
-        whole.alpha_composite(shade.resize(whole.size, Image.Resampling.BOX))
-
     def picture(self, her=None, rat=0, runner=None, steam=()):
         """`her` is (place, view, gait, frame) or None, `runner` (x, row, name) and `steam` one name or None to a vent."""
         whole = self.ground.copy()
@@ -86,19 +86,24 @@ class Basement:
             a, b = POINTS[name.split("_")[0]]
             whole.alpha_composite(self.thing(name), (round(x) + CORNER[0] - a, round(row) + CORNER[1] - b))
 
-        self.shade(whole, RAT[0], RAT[1] - 2, 4.5, 3.5)
+        shade(whole, RAT[0], RAT[1] - 2, 4.5, 3.5)
         put(f"rat_{rat % RAT_FRAMES}", *RAT)
         standing = [
             (row, lambda n=name, x=x, r=row: put(n, x, r)) for (x, row), name in zip(VENTS, steam, strict=False) if name
         ]
         if runner:
             along_it = "side" in runner[2]
-            self.shade(whole, runner[0], runner[1] - 1, 7 if along_it else 4, 2.2 if along_it else 4)
+            shade(whole, runner[0], runner[1] - 1, 7 if along_it else 4, 2.2 if along_it else 4)
             standing.append((runner[1], lambda: put(runner[2], runner[0], runner[1])))
         if her:
             (x, row), view, gait, frame = her
             standing.append(
-                (row, lambda: self.her.stand(whole, (x + CORNER[0], row + CORNER[1]), view, "basement", gait, frame))
+                (
+                    row,
+                    lambda: self.her.stand(
+                        whole, (x + CORNER[0], row + CORNER[1]), WAY_OF[view], "basement", gait, frame, 6
+                    ),
+                )
             )
         for _row, draw in sorted(standing, key=lambda pair: pair[0]):
             draw()
@@ -114,6 +119,11 @@ VIEWS = (
     "front_diagonal_west",
     "front",
     "front_diagonal",
+)
+
+
+WAY_OF = dict(
+    zip(VIEWS, ("east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east"), strict=True)
 )
 
 
@@ -200,37 +210,17 @@ def animals(basement, times=4):
     return page
 
 
-def held(room, moving, out):
-    """What the game would hold: the room before its color, and each family of what moves on one sheet, a row to a sequence."""
-    out.mkdir(exist_ok=True)
-    (out / "basement.png").write_bytes((room / "held" / "basement.png").read_bytes())
-    sheets = {
-        "rat": [("rat", RAT_FRAMES)],
-        "run": [(f"run_{view}", RUN_FRAMES) for view in VIEWS],
-        "mouse": [(f"mouse_{view}", RUN_FRAMES) for view in VIEWS],
-        "steam": [(name, STEAM_LOOP) for name in ("steam_rise", "steam", "steam_end")],
-    }
-    for sheet, rows in sheets.items():
-        made = [[Image.open(moving / f"{name}_{n}.png").convert("RGBA") for n in range(count)] for name, count in rows]
-        wide, high = made[0][0].size
-        page = Image.new("RGBA", (wide * len(made[0]), high * len(made)))
-        for (y, row), x in itertools.product(enumerate(made), range(len(made[0]))):
-            page.paste(row[x], (x * wide, y * high))
-        page.save(out / f"{sheet}.png", optimize=True)
-
-
 def main():
     parser = argparse.ArgumentParser(
         prog="show.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--room", type=Path, required=True, help="what shoot.py wrote")
     parser.add_argument("--moving", type=Path, required=True, help="what moving.py wrote")
-    parser.add_argument("--her", type=Path, required=True, help="what carrying.py wrote")
     parser.add_argument("--out", type=Path, required=True, help="the folder the pictures go to")
     parser.add_argument("--no-clip", action="store_true", help="the pictures alone")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
-    basement = Basement(options.room, options.moving, rooms.Her(options.her))
+    basement = Basement(options.room, options.moving, rooms.Her())
 
     def keep(picture, name, box=None, times=2):
         rooms.twice(picture.crop(box) if box else picture, times).save(options.out / name, optimize=True)
@@ -248,7 +238,6 @@ def main():
         "steam-shuts-the-way.png",
         part(236, 456),
     )
-    held(options.room, options.moving, options.out / "held")
     animals(basement).save(options.out / "the-animals.png", optimize=True)
     if options.no_clip:
         return

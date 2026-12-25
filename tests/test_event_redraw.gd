@@ -53,6 +53,7 @@ func run(t: TestRunner) -> void:
 	_test_the_marks_flash_is_in_the_key(t)
 	_test_the_caret_strength_is_in_the_key(t)
 	_test_separated_details_keep_the_owner_key_stable(t)
+	_test_the_steam_is_drawn_again_for_each_of_its_pictures(t)
 	_test_a_waiting_robber_turning_to_face_her_moves_the_key(t)
 	_test_a_chatting_mother_moves_her_key_while_frozen(t)
 	_test_a_raised_boom_moves_the_gates_key(t)
@@ -245,17 +246,14 @@ func _test_the_caret_strength_is_in_the_key(t: TestRunner) -> void:
 
 # ---------------------------------------------------------- the idle animations ---
 
-## The crash's smoke, the busker's strum, a café sitter's lean, a poster
-## crew's brush and the basement vent's steam alternate two frames off `idle_is_stepping()` while
-## standing perfectly still: none of them moves an inch or covers any ground, so a distance-driven
-## key would have silenced every one. The cloud-only steam moves its owner's key; the others keep
-## theirs stable because their small moving layers (`EventScenery`) own each swap.
+## The crash's smoke, the busker's strum, a café sitter's lean and a poster
+## crew's brush alternate two frames off `idle_is_stepping()` while
+## standing perfectly still. They keep their owner's key stable because their small moving layers (`EventScenery`) own each swap.
 func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 	var periods := {
 		"car_accident": EventPictures.CAR_ACCIDENT_SMOKE_PERIOD,
 		"busker": EventPictures.BUSKER_STRUM_PERIOD,
 		"poster_crew": EventPictures.POSTER_CREW_PASTE_PERIOD,
-		"basement_steam": EventPictures.STEAM_BILLOW_PERIOD,
 	}
 	for id: String in periods:
 		var period: float = periods[id]
@@ -276,10 +274,7 @@ func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 					silent_swaps += 1
 			was = now
 		t.check(swaps >= 2, "%s swapped frames at least twice while live (%d)" % [id, swaps])
-		if id == "basement_steam":
-			t.check(silent_swaps == 0, "every cloud-only steam swap moves its owner's key")
-		else:
-			t.check(silent_swaps == swaps, "%s's small-detail swaps leave its owner key alone" % id)
+		t.check(silent_swaps == swaps, "%s's small-detail swaps leave its owner key alone" % id)
 		event.free()
 	# The crash's two frames stand on the same ground contacts, so the second frame keeps the shadow.
 	for vertical: bool in [false, true]:
@@ -288,6 +283,30 @@ func _test_separated_details_keep_the_owner_key_stable(t: TestRunner) -> void:
 		t.check(a != b, "the crash has its own second frame (vertical %s)" % vertical)
 		t.check(EventPictures.wide_scene_shadow(b) == EventPictures.wide_scene_shadow(a),
 				"and it draws the first frame's shadow (vertical %s)" % vertical)
+
+## A blow of steam stands still and is another picture every twentieth of a second: each of them asks for its drawing, and nothing in
+## between does.
+func _test_the_steam_is_drawn_again_for_each_of_its_pictures(t: TestRunner) -> void:
+	var event := FakeEvent.new()
+	var look := event.look_for(Shipped.rows().by_id("basement_steam"))
+	_asks(look)
+	var missed := 0
+	var idle := 0
+	var turned := 0
+	var was := SteamLook.picture_at(event.age())
+	for i in 180:
+		event.tick(STEP, 0.0)
+		var now := SteamLook.picture_at(event.age())
+		var asked := _asks(look)
+		if now != was:
+			turned += 1
+			missed += int(not asked)
+		else:
+			idle += int(asked)
+		was = now
+	t.check(turned > 30 and missed == 0, "every picture of the steam is drawn (%d turned, %d missed)" % [turned, missed])
+	t.check(idle < turned, "and it is not drawn on every tick (%d drawn for nothing)" % idle)
+	event.free()
 
 # ------------------------------------------------------- what turns without moving ---
 
