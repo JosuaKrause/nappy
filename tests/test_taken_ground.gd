@@ -11,7 +11,19 @@ class MapWithATree extends CityMap:
 		return CityFixtures.new([Fixture.new(Fixture.Kind.STREET_TREE, AT, world_to_tile(AT), Vector3i.ZERO, Vector2.ZERO)]
 				as Array[Fixture], grid())
 
+## A map whose fixtures let no body stand anywhere.
+class MapWithNoRoom extends CityMap:
+	class NoRoom extends CityFixtures:
+		## Overrides CityFixtures.may_stand.
+		func may_stand(_ground: Array[StandingPiece], has_a_body: bool) -> bool:
+			return not has_a_body
+
+	## Overrides WorldMap.fixtures.
+	func fixtures() -> CityFixtures:
+		return NoRoom.new([] as Array[Fixture], grid())
+
 func run(t: TestRunner) -> void:
+	_test_what_keeps_a_body_off(t)
 	var none: Array[EventPlan] = []
 	var no_doors: Array[Rect2] = []
 	var door: Array[Rect2] = [Rect2(AT, Vector2(36.0, 24.0))]
@@ -37,3 +49,29 @@ func run(t: TestRunner) -> void:
 	var treed := MapWithATree.new(Lattices.game())
 	t.check(not TakenGround.new(treed, none, no_doors).is_free(box), "a street tree does, as wide as its pit")
 	t.check(TakenGround.new(treed, none, no_doors).is_free(Rect2(box.position + Vector2(60.0, 0.0), box.size)), "and no wider")
+
+## A body at `AT` against the sidewalk along it, 60 px further each way.
+func _test_what_keeps_a_body_off(t: TestRunner) -> void:
+	var none: Array[EventPlan] = []
+	var no_doors: Array[Rect2] = []
+	var map := CityMap.new(Lattices.game())
+	var body: Array[Rect2] = [Rect2(AT - Vector2(30.0, 15.0), Vector2(60.0, 30.0))]
+	var beside := Rect2(AT - Vector2(90.0, 15.0), Vector2(180.0, 72.0))
+	var lets := func(ground: TakenGround) -> bool: return ground.lets_a_body_stand(body, beside)
+	t.check(lets.call(TakenGround.new(map, none, no_doors)), "a body stands on empty ground")
+	var cart := EventPlan.new(Shipped.rows().by_id("food_cart"), AT + Vector2(70.0, 40.0))
+	t.check(not lets.call(TakenGround.new(map, [cart] as Array[EventPlan], no_doors)), "but not where a cart shares the sidewalk with it")
+	var later := TakenGround.new(map, none, no_doors)
+	later.add(cart)
+	t.check(not lets.call(later), "nor where one was put down later")
+	cart.spend()
+	t.check(lets.call(later), "until that is over")
+	for case: Array in [[0.0, false], [120.0, true]]:
+		var from := AT + Vector2(-400.0, case[0] as float)
+		var walker := EventPlan.new(Shipped.rows().by_id("dog_walker"), from, PackedVector2Array([from, from + Vector2(800.0, 0.0)]))
+		t.check(lets.call(TakenGround.new(map, [walker] as Array[EventPlan], no_doors)) == case[1],
+				"a beat %.0f px from its middle %s" % [case[0], "is let by" if case[1] else "keeps it off"])
+	var sheet: Array[Rect2] = [Rect2(AT + Vector2(20.0, -15.0), Vector2(32.0, 36.0))]
+	t.check(not lets.call(TakenGround.new(map, none, no_doors, sheet)), "nor before a wall where a sheet may hang")
+	t.check(TakenGround.new(map, none, no_doors, sheet).is_free(body[0]), "which keeps off nothing she walks over")
+	t.check(not lets.call(TakenGround.new(MapWithNoRoom.new(Lattices.game()), none, no_doors)), "nor where a fixture leaves too little")
