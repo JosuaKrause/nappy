@@ -149,8 +149,11 @@ reach him: he walks on as if it had not happened, with no error, off the screen,
   between two looks ends the plan**, as a car that stands before him does (`WalkOver.stand_before_a_car()`).
 - **A placement ends the plan before it starts the picture or the curb afresh**, since ending tells both of the ticks gone.
 - **`tests/test_crowd_plans_unchanged.gd` is what catches it**: it steps one crowd with plans and one without, on real days,
-  and names the first walker and tick that differ. It is never loosened. No player walks in it, so what she does to a walker
-  is held by a row in `tests/test_lane_mover.gd` ("Whatever is written to a walker"), where each new writer gets one, and by
+  and names the first walker and tick that differ. It is never loosened.
+- **It catches only what its runs meet**, so a case that is rare off the screen passes it: with the ender for a car that comes
+  to stand before somebody on the road taken out (`WalkOver.stand_before_a_car()`), it stays green. **So each new writer gets
+  a row in `tests/test_lane_mover.gd`** ("Whatever is written to a walker"), seen red with its ender out, whether or not this
+  suite goes red without it. No player walks in it, so what she does to a walker is held by such rows and by
   `tests/probes/lag_steps.gd`, whose digests are the same with plans, without (`STEPS_PLANS=0`) and on `main`.
 - **A rig with no `CrowdView` lays no plan**, so no other suite says anything about them.
 

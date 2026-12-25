@@ -16,6 +16,16 @@ The player, of the lag: "most of the time a movement path doesn't change. you ca
 
 The middle tick of day 1 is 1.2 to 2.0 ms less. **The machine ran slower than when the work was first timed** (7.1 to 7.4 ms without plans), so the share is what to compare, not the ms. The first form saved 10 to 14 in 100 then. **Nothing here was timed on a phone.**
 
+**Another city saves about half that share.** The review of the change measured the same probe on a walk of its own (she goes from walker to walker), 1,600 ticks, load 5 to 6:
+
+| city, day | runs | mean tick without / with, ms | less |
+|---|---|---|---|
+| 1362152294, day 1 | 3 | 5.81 / 4.84, 6.15 / 5.03, 5.84 / 4.82 | 17, 18, 17 in 100 |
+| 771, day 1 | 3 | 8.59 / 7.97, 9.18 / 8.12, 8.69 / 8.03 | 7, 12, 8 in 100 |
+| 771, day 9 | 1 | 2.76 / 2.57 | 7 in 100 |
+
+All of it on one PC.
+
 **Where a tick of the walkers nobody sees goes now**, day 1, each step timed by itself (mode `each`, the clock's own cost in it):
 
 | | a tick | us each |
@@ -28,7 +38,7 @@ The middle tick of day 1 is 1.2 to 2.0 ms less. **The machine ran slower than wh
 ## Nobody moves otherwise
 
 - **Against `main` (75d5c7ed6)**, every agent's place, speed and heading, digested every 100 ticks over the whole replay of 2,150: the same on days 1, 3, 5, 9, 13 and 14 of the cities 1362152294 and 4242, and on day 3 of both once more with a fire truck called to her street, which drives through the crowd and parks by tick 200. She bumps into somebody nine times on day 1.
-- **`tests/test_crowd_plans_unchanged.gd`** steps one crowd with plans and one without on days 1 and 9 of two cities and compares every agent on every tick, and the picture of whoever is seen, with 65 in 100 of the unseen walkers' ticks on a plan at the least. It checks that each thing that could go wrong has happened to a walker nobody sees: the box leaving one who rests at a curb, figures that walk, stand, are set down and come new, a vehicle as long as the fire truck, a body put on the street and taken away, somebody coming into view off a plan.
+- **`tests/test_crowd_plans_unchanged.gd`** steps one crowd with plans and one without on days 1 and 9 of two cities and compares every agent on every tick, and the picture of whoever is seen, with 65 in 100 of the unseen walkers' ticks on a plan at the least. It checks that these have happened to a walker nobody sees: the box leaving one who rests at a curb, figures that walk, stand, are set down and come new, a vehicle as long as the fire truck, a body put on the street and taken away, somebody coming into view off a plan. It catches only what its runs meet: a car that comes to stand before a walker on the road is rare off the screen, and with that ender taken out the suite stays green. A row in `tests/test_lane_mover.gd` holds it.
 - **The pictures of day 1** (mode `picture`): of 39,264 ticks of walkers on the screen none faces another way or walks where he should stand, with plans and without.
 
 ## What was built otherwise than the plan said

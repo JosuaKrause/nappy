@@ -65,7 +65,9 @@ func is_laid() -> bool:
 	return _ticks_left > 0
 
 ## Whether the plan was laid for ticks that cover `covered` px and for nothing near it: any other is something that
-## happened, to the body's pace or to the length of a tick.
+## happened, to the body's pace or to the length of a tick. **Only a tick on which somebody is asked comes here.** A quiet
+## one (`go_quietly()`) takes the step the plan was laid with and checks neither: a plan is for ticks of one length, as the
+## game's are, and whoever would vary that length has to end the plans.
 func is_for(covered: float) -> bool:
 	return covered == _covered
 

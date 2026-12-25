@@ -393,8 +393,8 @@ func _streets_of_nine() -> CityMap:
 	return map
 
 ## **Whatever is written to a walker outside his step has him take a whole one next**: another place, line, lane, way or
-## look ahead, a sidestep or a yield, and a hut before him. Each is done to somebody on a plan, through what the crowd and
-## his own rules call.
+## look ahead, a sidestep or a yield, a hut before him and a car that comes to stand before him. Each is done to somebody on
+## a plan, through what the crowd and his own rules call.
 func _test_whatever_happens_to_a_walker_ends_his_plan(t: TestRunner) -> void:
 	var map := _streets_of_nine()
 	var field := CrowdField.new(map, map.world_size() * 0.5)
@@ -422,6 +422,8 @@ func _test_whatever_happens_to_a_walker_ends_his_plan(t: TestRunner) -> void:
 		"he enters a lane": func(who: CrowdAgent) -> void: who.lane().enter_a_lane(0, who.speed() + 1.0),
 		"he turns round": func(who: CrowdAgent) -> void: who.lane().turn_round_where_it_stands(),
 		"a hut comes before him": func(who: CrowdAgent) -> void: who.lane().see_a_door_ahead(hut, 90.0),
+		"a car comes to stand before him": func(who: CrowdAgent) -> void:
+			WalkOver.new(who, CurbGround.new(map, who.lane().is_vertical()), 0).stand_before_a_car(PeopleOnTheRoad.ASKED_EVERY),
 		"he is placed along his lane": func(who: CrowdAgent) -> void:
 			who.lane().be_placed_along(who.lane().position_along()),
 		"he is placed at a point": func(who: CrowdAgent) -> void: who.lane().be_placed_at(who.position),

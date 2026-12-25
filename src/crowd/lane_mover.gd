@@ -1065,7 +1065,9 @@ func step(delta: float) -> void:
 	_lay_a_plan(delta)
 
 ## **A whole tick of somebody on a plan while nobody has to be asked anything** (`LanePlan.go_quietly()`): one who walks on, whose
-## curb only counts the ticks until it looks at him again. Whether it took the tick; `step()` does otherwise, and does the same.
+## curb only counts the ticks until it looks at him again. Whether it took the tick; `step()` does otherwise, and does the same
+## for a tick as long as the ones the plan was laid for. A quiet tick does not check that (`LanePlan.is_for()` is not asked):
+## `delta` runs the clocks here, and the step is the one laid.
 ## `keepers`, `inside` (`CrowdField.well_inside()`) and `drawn` (`CrowdView.drawn_box()`) are the same for everybody on
 ## a tick, so the crowd asks for them once. Everything here is in one function and not in named parts, since it runs for most of
 ## the crowd on every tick and each call costs as much as what it does.

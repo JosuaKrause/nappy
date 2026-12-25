@@ -135,7 +135,7 @@ tick 133; three walkers who rest at a curb there are recycled on 135. Asked on a
 | The look-ahead is forgotten: `Lane.look_ahead_afresh()` (`WaitAtTheCurb._let_go_of_the_line()` calls it inside `advance()` when he is over the road, and neither pace nor line need change) | `look_ahead_afresh()` |
 | A sidestep or a yield begins | `WalkerStrategy.step_aside()` where it sets `_detour_left` or `_yield_left` (`make_way_for()` calls the strategy's own and passes by the mover's) |
 | A hut comes in front of him | `Lane.see_a_door_ahead()` on the first sight |
-| The day begins or ends, the field becomes a stretch, cars are parked for the shot | `Crowd`, over its own list |
+| The field becomes a stretch | `Crowd.use_stretch()`, over its own list. A day's two ends need nothing: its end frees every walker and its start makes new ones (`Crowd.clear()`, `start_day()`). Cars parked for the shot: a car has no plan in step 1, so parking one ends none; step 3 looks at it |
 | A car, step 3: she comes within its boundary | `Crowd._tell_the_cars_of_her()`, which measures every car each tick and runs before the car steps, so no margin is needed |
 | A car, step 3: people are on its road | `CarStrategy.be_told_of_the_people()` handed room or a wait |
 
@@ -263,7 +263,7 @@ reaches the sight line. **Checks:** the comparing suite; the kept order is the s
 - `src/crowd/lane_strategy.gd`, `src/crowd/walker_strategy.gd`: `lay_a_plan()`; the walker's half of the planned
   tick; `step_aside()` ending the plan where it sets a clock. `src/crowd/car_strategy.gd`: untouched.
 - `src/world/separation_pass.gd`: the ticks to touch; the grid of changed keepers (2.3).
-  `src/crowd/crowd.gd`: `use_plans()`; plans ended at a day's start and end and when the field's kind changes.
+  `src/crowd/crowd.gd`: `use_plans()`; plans ended when the field becomes a stretch (a day's start and end need nothing, 2.4).
   `src/crowd/crowd_agent.gd`: what `end_the_frame()` found, answered to the mover.
 - `tests/test_crowd_plans_unchanged.gd` (new); rows in `tests/test_lane_mover.gd` and the pass's suite.
 
@@ -321,7 +321,7 @@ planned ticks at 4 to 6 µs, about 39 full steps a tick (0.8) and the figures' a
 `seat_on()` **find** a place; a plan only needs each to end it. The table changes a day's draws and so the recorded
 log; a plan step changes neither. **Order:** the quick wins; the title shot with its table (in flight); step 1;
 step 2; the halo; step 3; the table for the other four places; step 4. **Never the table in one pull request with a
-plan step**, whose proof is that nothing moved.
+plan step**, whose proof is that nothing moved. The order of steps 2 to 4 is open (section 9).
 
 ## 9. For the player
 
@@ -330,6 +330,10 @@ Nothing waits on the player before building: every step leaves what they see and
    ask once, on the board, when step 1 is merged.
 2. **Only if the phone still lags after step 4**: may people far out of sight walk more simply than those near, or be
    fewer? Both change the crowd, so it is theirs. Pick: neither before steps 1 to 4 and the halo are measured.
+
+**The phone's record of 2026-12-25** (build da9c843c2, day 1): 200 people cost 9.6 ms a tick, with the 34 cars the crowd
+costs 16.9 ms, the game shows 12 pictures a second and runs at 81 in 100 of its speed. So step 1 helps the people's part
+alone, and what comes next is ordered anew by an investigation of its own; the order of steps 2 to 4 is open until then.
 
 ## 10. Least certain
 
