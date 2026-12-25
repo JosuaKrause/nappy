@@ -21,6 +21,7 @@ func run(t: TestRunner) -> void:
 	_test_no_picture_lies_over_a_chalk_mark(t)
 	_test_only_the_large_heap_stops_her_and_she_fits_past_it(t)
 	_test_a_large_heap_gives_way_to_who_needs_its_sidewalk(t)
+	_test_a_large_heap_goes_off_the_way_she_is_sent(t)
 	_test_the_walls_the_large_heaps_come_to_are_known(t)
 
 ## A street with a house along the whole of either side, and an alley up from the middle of the upper one, which `with_alley` says.
@@ -259,6 +260,19 @@ func _test_a_large_heap_gives_way_to_who_needs_its_sidewalk(t: TestRunner) -> vo
 		t.check(moved.has(heap) == case[1], "a large heap %s for %s" % ["makes way" if case[1] else "stays", case[2]])
 		var instead: GarbageSacks.Placed = moved.get(heap)
 		t.check(instead == null or not instead.stops_her(), "and nothing that stops her comes to stand while the day runs")
+
+## `keep_wide()`: a large heap on the ground she needs is a small one from then on, but one she is looking at.
+func _test_a_large_heap_goes_off_the_way_she_is_sent(t: TestRunner) -> void:
+	var map := _street()
+	var tile := _middle(map)
+	var sacks := GarbageSacks.new(map, LAST, FakeTakenGround.new(map))
+	var out := sacks.put_out([_site(map, tile, true, 0), _site(map, tile + Vector2i(14, 0), true, 0)])
+	var way: Array[Rect2] = [out[0].body()[0].grow(8.0)]
+	t.check(sacks.keep_wide(way, func(seen: Rect2) -> bool: return seen == out[0].seen()).is_empty(), "none goes while she looks at it")
+	var moved := sacks.keep_wide(way, func(_seen: Rect2) -> bool: return false)
+	t.check(moved.size() == 1 and moved.has(out[0]), "the large heap on her way goes, and the one further along stays")
+	t.check(moved[out[0]] != null and not moved[out[0]].stops_her(), "and a small one stands there")
+	t.check(sacks.keep_wide(way, func(_seen: Rect2) -> bool: return false).is_empty(), "once")
 
 ## The walls the large heaps come to lean on (`before_a_large_heap()`): over their street alone, and on the last day one leans
 ## on each of them.

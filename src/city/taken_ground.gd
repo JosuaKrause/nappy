@@ -26,7 +26,7 @@ var _plans: Array[EventPlan] = []
 var _near: RectBuckets
 var _doorways: Array[Rect2]
 var _doorways_near: RectBuckets
-## The ground a body keeps off besides: where she stands to tear a sheet down, and the sidewalks the day's routes walk.
+## The ground a body keeps off besides: where she stands to tear a sheet down.
 var _kept_open: Array[Rect2]
 var _kept_open_near: RectBuckets
 ## The plans that walk a way, or set out from a place, and the box round each one's.

@@ -67,10 +67,13 @@ func _test_an_unseen_mark_moves_to_the_nearest_alley_she_comes_near(t: TestRunne
 	director.use_player(player)
 
 	var lines: Array[String] = []
+	var ways: Array[Vector2] = []
 	director.use_trace(RecordingTrace.new(lines))
+	director.use_way_listener(func(from: Vector2, to: Vector2, _is_seen: Callable) -> void: ways.append_array([from, to] as Array[Vector2]))
 	director.tick(STEP)
 	t.check(director.contact_position().distance_to(far_alley) < 0.5,
 			"an unseen mark moves to the alley she has just come near")
+	t.check(ways == ([player.global_position, director.contact_position()] as Array[Vector2]), "and the way from her to it is told")
 
 	var moved := false
 	for line in lines:

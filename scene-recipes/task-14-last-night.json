@@ -4,7 +4,7 @@
   "seed": 11,
   "extent": {"scope":"stretch"},
   "city": {"context_seed":1917501},
-  "anchors": {"start":{"tile":[125,37]}},
+  "anchors": {"start":{"tile":[125,36]}},
   "setup": {
     "tutorial_complete": true,
     "day": 14,
@@ -44,17 +44,17 @@
     }
   },
   "playback": {
-    "walk": "2.6e0.4n3.65e",
-    "duration": 7.45,
-    "capture_at": 6.45,
+    "walk": "6.21e",
+    "duration": 6.95,
+    "capture_at": 5.95,
     "observations": [
       {"tick":1,"subject":"task","condition":"offered"},
       {"tick":1,"subject":"task","condition":"arrowed"},
       {"tick":1,"subject":"task","condition":"off_screen"},
       {"tick":1,"subject":"task","condition":"beyond","at":"start","distance":768},
       {"tick":1,"subject":"task","condition":"near","at":"start","distance":832},
-      {"tick":214,"subject":"task","condition":"done"},
-      {"tick":223,"subject":"row:cat_dash","condition":"appeared"},
+      {"tick":199,"subject":"task","condition":"done"},
+      {"tick":208,"subject":"row:cat_dash","condition":"appeared"},
       {"subject":"player","condition":"crowd","walkers":2}
     ]
   },

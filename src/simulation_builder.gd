@@ -227,8 +227,9 @@ func _hint_watchers(map: CityMap, events: EventManager) -> Array[HintWatcher]:
 	var crossings := NearestCrossing.new(map)
 	var things := SeenThings.new(events, map, crossings)
 	var seen := SeenThingWatcher.new(things)
-	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events, WayBack.new(map)),
-			BackToRouteWatcher.new(map, WayToRoute.new(map)), UseZebraWatcher.new(map, crossings, seen),
+	var shut := ShutStreets.new(map)
+	var watchers: Array[HintWatcher] = [TurnBackWatcher.new(map, events, WayBack.new(map, shut), shut),
+			BackToRouteWatcher.new(map, WayToRoute.new(map), shut), UseZebraWatcher.new(map, crossings, seen),
 			TurnHereWatcher.new(map, events),
 			seen,
 			CrossStreetWatcher.new(map, events, crossings, things),

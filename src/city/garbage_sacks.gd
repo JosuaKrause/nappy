@@ -16,7 +16,8 @@ extends RefCounted
 ## **The large heap stops her** (`Placed.body()`), and nothing else does: a sack and a small heap are walked over. So a large
 ## one stands only where the way past it is left to her and to everybody whose way leads there
 ## (`TakenGround.lets_a_body_stand()`), **none comes to stand anywhere while the day runs**, and one that is in the way of what
-## the day puts down later is a small one from then on (`make_way_for()`).
+## the day puts down later is a small one from then on (`make_way_for()`), as is one on the way a task sends her
+## (`keep_wide()`).
 
 ## Building fronts start a day after alleys do, on the day of the first chalk mark, so that the city she is asked to resist
 ## for is seen to fall apart ("it doesn't really feel that we would need to resist against anything", PLAYTEST-117 6).
@@ -202,12 +203,29 @@ func make_way_for(plan: EventPlan) -> Dictionary[Placed, Placed]:
 		for placed in _near(ground.box(TakenGround.CLEAR)):
 			if ground.overlaps(ShutGround.rect(placed.ground().grow(TakenGround.CLEAR))):
 				moved[placed] = null
+	_put_out_smaller(moved)
+	return moved
+
+## **Leaves `ways`, ground she needs, as wide as if no garbage stopped anybody**: every large heap on it is a small one from
+## now on, but one that `is_seen` says of its picture's world rect she is looking at, which stays. Answers as
+## `make_way_for()` does.
+func keep_wide(ways: Array[Rect2], is_seen: Callable) -> Dictionary[Placed, Placed]:
+	var moved: Dictionary[Placed, Placed] = {}
+	for placed in _large:
+		var on_it := placed.body().any(func(rect: Rect2) -> bool:
+			return ways.any(func(way: Rect2) -> bool: return way.intersects(rect)))
+		if on_it and not is_seen.call(placed.seen()):
+			moved[placed] = null
+	_put_out_smaller(moved)
+	return moved
+
+## Takes what `moved` names away and puts each one out again where nothing of it stops her, written beside it.
+func _put_out_smaller(moved: Dictionary[Placed, Placed]) -> void:
 	for placed: Placed in moved:
 		(_out[_cell_of(placed.at())] as Array).erase(placed)
 		_large.erase(placed)
 	for placed: Placed in moved:
 		moved[placed] = _stand(placed.site(), false)
-	return moved
 
 func _stand(site: Site, may_stop_her: bool) -> Placed:
 	for picture in site.pictures(_day, may_stop_her):

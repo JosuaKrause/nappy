@@ -380,6 +380,23 @@ func _tell_the_mark_was_seen() -> void:
 	if _bus:
 		_bus.resistance_mark_seen.emit(_step.index)
 
+var _way_listener := Callable()
+
+## Hands the director who is told the way it sends her, `func(from: Vector2, to: Vector2, is_seen: Callable)`, each time a
+## contact is stood or a mark moved: the city, whose large garbage heaps go off it (`CityDressing.keep_the_way_wide()`).
+func use_way_listener(listener: Callable) -> void:
+	_way_listener = listener
+
+## At dawn nothing is seen: the camera still stands where the last attempt left her.
+func _tell_the_way(from: Vector2, to: Vector2, at_dawn: bool) -> void:
+	if _way_listener.is_valid() and from.is_finite() and to.is_finite():
+		_way_listener.call(from, to, func(box: Rect2) -> bool:
+			return not at_dawn and _spawn_siting.draws_on_the_view(box, Vector2.ZERO))
+
+## Where she walks from for a contact offered at dawn: her door, or where a scene has put her.
+func _she_sets_out_from() -> Vector2:
+	return _player_position() if _scene_task else _map.stepping_out_position()
+
 ## Hands the director the player, and the contact she touches: whose position a mark is read from,
 ## a neighbor placed out of sight of and a task's arrow pointed from.
 func use_player(player: Stroller) -> void:
@@ -723,6 +740,7 @@ func _begin_step(step: ResistanceSteps.Step, at_dawn: bool) -> void:
 	if ResistanceSteps.answers_at_several_places(_step):
 		_arrow_key = _contact_key()
 	_tell_a_contact_is_on_offer()
+	_tell_the_way(mark if mark != Vector2.INF else _she_sets_out_from(), at, at_dawn)
 	_trace.note("contact", "step %d on offer at %s" % [
 		_step.index, RunTrace.tile(_map.world_to_tile(at))])
 	if mark != Vector2.INF:
@@ -3558,6 +3576,7 @@ func _move_the_mark(new_world: Vector2) -> void:
 				% [_step.index, RunTrace.tile(old_tile), RunTrace.tile(new_tile)])
 		return
 	_contact.global_position = new_world
+	_tell_the_way(_player_position(), new_world, false)
 	_trace.note("contact", "step %d moved to %s: never seen at %s" % [
 		_step.index, RunTrace.tile(new_tile), RunTrace.tile(old_tile)])
 	_maybe_set_a_trap(_day, _rng, new_world, true, _player_position(), true)

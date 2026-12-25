@@ -917,7 +917,8 @@ sidewalks shut**, the player's own words for the entry grassy-beaver's lesson (c
 a dead end: "a deadend / both sidewalks are blocked" (curly-moose #819). Every street off the tree
 is sealed, so such a side street that day 2's tree leaves off it is usually one. A thinned soft pair
 leaves one sidewalk open and a car accident's gaps can be walked, so neither is a dead end by those
-words. Nothing builds one on purpose, so a city can have none; the record
+words. Her thoughts call the accident's street shut all the same, by its noise ("And it shuts its street to
+her by that noise", below). Nothing builds one on purpose, so a city can have none; the record
 grassy-beaver-rosy-trout holds how many a city has, counted when day 2 had no route of its own, and
 `tests/probes/grassy_beaver_day_two.gd` measures what day 2 leaves on its route instead (the record
 merry-lark-gray-owl holds what it printed).
@@ -2005,6 +2006,11 @@ burst main (a crater between two barriers) leave no gaps to close and stay at ze
 mouth rather than from the route: the junction box and her line through it lie outside its field, so the
 route itself stays as quiet as a soft pair leaves it.
 
+**And it shuts its street to her by that noise.** The road *"cannot be taken"* and the noise *"prevents the player from
+walking past it"* (PLAYTEST-01 12; PLAYTEST-63), so the street is held for the seal's noise beside the seal
+(`HeldStreets.is_shut_by_noise()`, from `EventDef.shuts_a_street_by_its_noise()`), and her thoughts there are those of a
+shut street (`ShutStreets`): pressed against its cars she thinks of turning back.
+
 **The seal still seals.** `ClosurePlanner` goes on counting a closed street as closed for the route
 guarantee, and `CityMap.held_streets()` still keeps the crowd off a hard seal's street; both are
 stated over `obstructs_within()` — the ground the scene *closes*, half its street either way (120px on a street running across, 144 on one running up) — rather than over
@@ -2673,9 +2679,10 @@ rather than smuggled in.
   like whatever the day stands, so the crowd, whoever chases her, the red arrow and a task's place go by it. So more keeps it
   off a place (`TakenGround.lets_a_body_stand()`): the way past it, from its front to the curb and two tiles past either end,
   is free of whoever stands there, nobody's beat goes over it, a fixture leaves the way it leaves past any body of the day,
-  no sheet she can tear hangs behind it, and it stands on no sidewalk the day's routes are walked along
-  (`Corridor.walked_sidewalks()`), so the way to the swing of day 12 and to the station's door on the last night is as wide as
-  the day's plan leaves it, nor that night on the street of the door. It looks for a place further along its wall than a sack does, and is a small
+  and no sheet she can tear hangs behind it. **The way a task sends her has none** (`City.keep_the_way_wide()`): when a mark or
+  a task's place is set, at dawn, as an unseen mark moves near her or as she reads it, the large heaps on the streets from
+  where she is to there (`NeededWay`: the shortest way along the streets, the day's own routes preferred) are small ones from
+  then on, but one she is looking at. It looks for a place further along its wall than a sack does, and is a small
   heap where it finds none. While the day runs none comes to stand anywhere, and one in the way of what is put down is a small
   one from then on, the guard of day 13's task included, who waits where he would with no garbage about (`Mover.put_down()`).
   The mouse in the alley (`alley_mouse`) prefers a tile beside
@@ -3520,7 +3527,7 @@ Top-down camera with a fake vertical extrusion:
 
 Editable SVG art lives in `art/`, which the engine ignores and the atlas bake reads —
 ground tiles under `art/tiles/`, building
-tiles under `art/buildings/`, the player carrying the baby under `art/rig/`, scenery under
+tiles under `art/buildings/`, scenery under
 `art/props/`, event bodies under `art/events/` — with a per-act palette multiplied
 over the whole canvas. `Palette` holds only the colours the code still chooses at runtime;
 a tree's green lives in the file that draws the tree.

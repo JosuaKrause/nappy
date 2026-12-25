@@ -5,15 +5,13 @@ after: 2026-12-20-polite-raven
 
 **The whole entry is the orchestrator's reading, open to the player's overturn.** The player asked for more directions "for the player only (not everything needs this treatment)" (inbox #2485 in teal-ferret), about her pushing the stroller. Read as (the orchestrator's, not the player's words): she carrying the baby in the escape is the player too and jumps the same way, so her carrying set gets sixteen ways as well. The player did not say so, and nothing here is built before they have seen what it costs.
 
-**What is built (read in the code).** The carrying pictures are the drawn set `art/rig/<parent>_carrying_*.svg`: five views of three frames, the rest mirrored (`src/player/stroller.gd`, `use_carrying_rig()`, called by `Main` in the escape). They are not renders of a model, so the render tool of fluffy-marten does not reach them. The record golden-magpie, leafy-llama (`tools/decisions.sh golden-magpie`) kept them as drawn when the pushing pictures went to the models.
+**What is built (read in the code).** Both parents carrying the baby are modelled and rendered in eight ways, none mirrored (`art/illustrated/<parent>-carrying/`, `CarryingFigure`; the record golden-magpie-velvet-pigeon), on a page that only the escape holds.
 
-**What this overturns:** leafy-llama's keeping of the drawn carrying set. The set is replaced by renders of a model.
-
-**What it costs (named for the player):** a new model of her carrying the baby, and one of the father, which nothing in the queue has; then both rendered and installed in sixteen ways like the pushing pictures (walk, run, standing), and a re-render through the render tool once it exists. The pictures sit on the parent's carrying sheet, held on escape days only (the entry spotted-hare's split).
+**What it costs (named for the player):** the same models rendered in the eight ways between, walk, run and standing, by the render tool's `mother-carrying` and `father-carrying`: the escape's carrying page doubles, from about 2.7 MB in memory to 5.4 for the one parent a run loads.
 
 **Waits:** after polite-raven, since the sixteen-way class, the sectors and the hold are built there and the carrying set reuses them. The queue's wait for the new streets comes through polite-raven.
 
 **The band `next`** is the filer's proposal; the player named none.
 
 **Items.**
-1. [the-carrying-pictures-are-modelled-and-turned-sixteen-ways.md](the-carrying-pictures-are-modelled-and-turned-sixteen-ways.md)
+1. [the-carrying-pictures-are-turned-sixteen-ways.md](the-carrying-pictures-are-turned-sixteen-ways.md)

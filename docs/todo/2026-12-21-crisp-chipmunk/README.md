@@ -7,7 +7,7 @@ after: 2026-12-21-leafy-stork
 
 **Read as** (the assistant's reading, not the player's words): the first is a yes to 32 pictures for the people of the city, which the entry leafy-stork builds, with the policeman, the guard and the robber. The second asks what it costs to have it for every person who walks; it is not itself an order for the rest. The pick put to them with the answer was every walk in 32 pictures, and their words after it are of the policeman alone.
 
-**Who is left:** the people who walk and are still drawn by hand: the neighbor, the dog walker, the two schoolchildren, the chatting mother, the passer-by a van's man drags off, and the parents carrying the baby in the escape. Each needs a model first.
+**Who is left:** the people who walk and are still drawn by hand: the neighbor, the dog walker, the two schoolchildren, the chatting mother, and the passer-by a van's man drags off. Each needs a model first.
 
 **What it costs**, the assistant's estimate from the sheets of pull requests #2535 and #2548: about 17 MB in memory and 2 MB of download for all of them. Both sheets held whole canvases then. Every picture is now cut to its outline (the record leafy-ferret), which takes a good part of the memory away and none of the download, and the entry feathery-walrus (the shadow sheet in one channel) takes a further part.
 

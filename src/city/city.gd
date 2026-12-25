@@ -1731,27 +1731,12 @@ func put_out_the_garbage(plans: Array[EventPlan]) -> void:
 	for placed: GarbageSacks.Placed in _garbage:
 		_take_away(placed)
 	_garbage.clear()
-	_sacks = GarbageSacks.new(_map, _day, TakenGround.new(_map, plans, _fronts.doorways(), _ground_no_heap_narrows()))
+	var kept_open: Array[Rect2] = []
+	if _day >= GarbageSacks.LARGE_DAY:
+		kept_open = _fronts.sheet_ground()
+	_sacks = GarbageSacks.new(_map, _day, TakenGround.new(_map, plans, _fronts.doorways(), kept_open))
 	for placed in _sacks.put_out(_garbage_sites()):
 		_add_garbage(placed)
-
-## **What no large heap may stand on today**: where she tears a sheet that hangs, and every sidewalk the day's routes are walked
-## along (`Corridor.walked_sidewalks()`), the way to the swing of day 12 and to the station's door on the last night among them,
-## which stay as wide as the day's plan left them; and that night the whole street of the door, which she may come down from
-## either end. Nothing before the first day with a large heap.
-func _ground_no_heap_narrows() -> Array[Rect2]:
-	var found: Array[Rect2] = []
-	if _day < GarbageSacks.LARGE_DAY:
-		return found
-	found.append_array(_fronts.sheet_ground())
-	var tree := _streets.route_tree()
-	if tree != null:
-		for walked: Array in tree.corridor().walked_sidewalks(_map):
-			var sidewalk: Rect2 = walked[2]
-			found.append(sidewalk)
-	if _day == Tuning.POWER_STATION_DAY and _map.has_power_station():
-		found.append(_map.tile_rect_to_world(_map.power_station_door_street().tile_rect()))
-	return found
 
 ## Asked once the city is built. A stretch leaves none bare: its garbage and its posters are its recipe's.
 ##
@@ -1769,7 +1754,19 @@ func before_a_large_heap() -> Array[Vector2i]:
 func make_way_for(plan: EventPlan) -> void:
 	if _sacks == null:
 		return
-	var moved := _sacks.make_way_for(plan)
+	_stand_instead(_sacks.make_way_for(plan))
+
+## **The way a task sends her is as wide as the day's plan leaves it**: every large heap on the streets from `from` to `to`
+## (`NeededWay`) is a small one from now on, but one `is_seen` says she is looking at. No other heap is moved for a task.
+##
+## Overrides CityDressing.keep_the_way_wide.
+func keep_the_way_wide(from: Vector2, to: Vector2, is_seen: Callable) -> void:
+	if _sacks == null or _day < GarbageSacks.LARGE_DAY:
+		return
+	_stand_instead(_sacks.keep_wide(NeededWay.new(_map, _streets.route_tree()).ground(from, to), is_seen))
+
+## Has each of `moved` drawn as what stands instead of it, or as nothing.
+func _stand_instead(moved: Dictionary[GarbageSacks.Placed, GarbageSacks.Placed]) -> void:
 	for placed: GarbageSacks.Placed in moved:
 		if _garbage.has(placed):
 			_take_away(placed)
