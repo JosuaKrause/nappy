@@ -200,8 +200,9 @@ player's save. **No agent opens the Godot editor** (inbox #1203 in gentle-owl, i
 that launches it included; the game's own windows follow the rules here, and each one opens on the
 player's own screen. At most one or two `tools/shot.sh` captures at the end for evidence; the brief
 says whether a still or a burst, and whether `--invincible` may be used. The player's CLI cannot
-show images: commit evidence pictures on the branch under `docs/evidence/`, in a folder named as
-**session-captures** says, push, and embed them in the PR description as images with commit-pinned
+show images: commit evidence pictures on the branch under `docs/evidence/`, in a folder named and in a
+format and size as **session-captures** says (a picture made for the page of pictures alone goes on
+the page's branch, by that skill), push, and embed them in the PR description as images with commit-pinned
 `https://github.com/JosuaKrause/nappy/raw/<sha>/…` URLs. A visible change with no pictures fails
 review.
 
