@@ -6,7 +6,7 @@ Nobody has listened to them: what follows is what their numbers and pictures sho
 
 **How the test stays blind.** The four WAVs (48 kHz mono, 16 bit) lie alone in one folder under the letters K, M, R
 and T, shuffled by the seed. The key, the pictures and the numbers go to another folder. All four are 8 s long and
--26.0 LUFS (ITU-R BS.1770, read again with a second meter), with peaks under -3 dBFS and silent ends: a length or a
+-28.0 LUFS (ITU-R BS.1770, read again with a second meter), with peaks under -3 dBFS and silent ends: a length or a
 level says nothing about a letter. The WAVs are not committed; the same seed makes the same bytes on this setup.
 
 ## The facts, and what was made of them
@@ -44,6 +44,9 @@ level says nothing about a letter. The WAVs are not committed; the same seed mak
 4. Fronts mirror half of what meets them and scatter the rest, where a perfect mirror canceled one of the horn's two
    notes. A baby's head sends high tones forward. The frame's steel rings longer than a shoe.
 5. The car stands where both notes arrive alike; each cry has its own arc; one length for all.
+6. The wheels were 0.6 dB louder than the steps, against "a step needs to be way more subtle and wheel sound is even
+   quieter" (copper-lark); they are 6 dB quieter now, and the rolling itself 19 dB. How subtle a step is in the
+   game is not settled here, since the test plays all four sounds equally loud.
 
 ## What still differs from the real thing
 

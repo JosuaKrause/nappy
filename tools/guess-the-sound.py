@@ -40,7 +40,7 @@ DEFAULT_OUTPUT: Final = Path("build/guess-the-sound/listen")
 DEFAULT_KEY: Final = Path("build/guess-the-sound/key")
 LETTERS: Final = ("K", "M", "R", "T")
 
-TARGET_LUFS: Final = -26.0
+TARGET_LUFS: Final = -28.0
 PEAK_CEILING: Final = 0.70
 # all four are as long as each other, so that a length seen anywhere else says nothing about a letter
 FILE_SECONDS: Final = 8.0
@@ -383,6 +383,12 @@ def _standing(metres: float) -> Callable[[float], float]:
 
 
 # -------------------------------------------------------------------------------- 3, her steps and the stroller
+# The wheels stay well under the steps: "a step needs to be way more subtle and wheel sound is even quieter"
+# (copper-lark). At these two they are together 6 dB quieter than the steps.
+JOINT_LEVEL: Final = 0.19
+ROLLING_LEVEL: Final = 0.16
+
+
 def _step(rng: random.Random, side: int, strength: float) -> tuple[Signal, Signal]:
     """One footfall on concrete, which does not ring: what sounds is the shoe. The heel's block, then the flat sole."""
     detune = 1.0 + 0.03 * side + rng.uniform(-0.03, 0.03)
@@ -472,9 +478,9 @@ def steps_with_stroller(rng: random.Random) -> Signal:
     for axle in range(2):
         at = 0.17 + axle * WHEELBASE / WALK_SPEED
         while at < seconds - 0.2:
-            _add(out, _joint(rng, axle), at + rng.uniform(-0.003, 0.003), 0.42 * rng.uniform(0.8, 1.15))
+            _add(out, _joint(rng, axle), at + rng.uniform(-0.003, 0.003), JOINT_LEVEL * rng.uniform(0.8, 1.15))
             at += SLAB / WALK_SPEED
-    _add(out, _rolling(seconds, rng), 0.0, 0.16)
+    _add(out, _rolling(seconds, rng), 0.0, ROLLING_LEVEL)
     return _heard_from(out, _standing(1.2), 1.5, 2, 0.0)
 
 
