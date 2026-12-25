@@ -146,7 +146,7 @@ class Rig extends RefCounted:
 
 ## Each case on a rig of its own, let go of when it is over.
 func run(t: TestRunner) -> void:
-	for case: Callable in [_test_a_step_onto_the_ground_sends_him_at_once,
+	for case: Callable in [_test_a_step_onto_the_ground_sends_him,
 			_test_each_further_step_onto_it_sends_a_fresh_one,
 			_test_being_put_on_the_ground_sends_nobody,
 			_test_standing_on_it_from_the_first_tick_sends_nobody,
@@ -264,9 +264,9 @@ func _test_an_explosions_badge_waits_while_a_run_could_bring_it_into_sight(t: Te
 	rig.tick(far)
 	t.check(rig.board.last_up() != null, "900px off, its badge goes up")
 
-## Her step onto the ground from beside it sends him at once: the copy with no time alone
-## (`EventDef.as_set_off_at_once()`), from his start, on the tick she takes it, however far off that is.
-func _test_a_step_onto_the_ground_sends_him_at_once(t: TestRunner, rig: Rig) -> void:
+## Her step onto the ground from beside it puts his warning up on the tick she takes it, however far off his
+## start is, and he comes from there when his badge has run.
+func _test_a_step_onto_the_ground_sends_him(t: TestRunner, rig: Rig) -> void:
 	var beside := GROUND.get_center() - Vector2(20.0, 0.0)
 	rig.tick(beside)
 	t.check(rig.board.rows().is_empty(), "beside the ground, nothing goes up")
@@ -274,10 +274,12 @@ func _test_a_step_onto_the_ground_sends_him_at_once(t: TestRunner, rig: Rig) -> 
 	t.check(rig.board.rows().size() == 1, "her step onto it puts his warning up on that tick")
 	if rig.board.rows().size() != 1:
 		return
-	t.check(rig.board.rows()[0].warned_for() == 0.0 and rig.plan.row().warned_for() > 0.0,
-			"with no time alone, the copy set off at once (%.2fs, the row's own %.2fs)"
-			% [rig.board.rows()[0].warned_for(), rig.plan.row().warned_for()])
-	t.check(rig.board.last_where().call(GROUND.get_center()) == START, "and he comes from his start")
+	t.check(rig.board.last_where().call(GROUND.get_center()) == START, "it points at his start")
+	var alone := rig.plan.row().warned_for()
+	t.check(not rig.board.last_up().tick(alone * 0.5, GROUND.get_center()) and rig.streaming.came().is_empty(),
+			"half his badge's time in, he is not there yet")
+	t.check(rig.board.last_up().tick(alone, GROUND.get_center()) and rig.streaming.came() == [rig.plan],
+			"and when it has run, he comes")
 
 ## Standing on the ground sends no second one, and stepping off and onto it again does, the last one let
 ## go first, so nobody waits him out by going back through the door.
@@ -287,7 +289,7 @@ func _test_each_further_step_onto_it_sends_a_fresh_one(t: TestRunner, rig: Rig) 
 		rig.tick(beside)
 		rig.tick(GROUND.get_center())
 		var up := rig.board.last_up()
-		t.check(up != null and up.tick(0.01, GROUND.get_center()), "step %d brings him" % step)
+		t.check(up != null and up.tick(rig.plan.row().warned_for() + 0.01, GROUND.get_center()), "step %d brings him" % step)
 		rig.tick(GROUND.get_center() + Vector2(1.0, 0.0))
 	t.check(rig.board.rows().size() == 2 and rig.streaming.came().size() == 2,
 			"two steps onto it, two of him (%d)" % rig.streaming.came().size())
@@ -317,11 +319,11 @@ func _test_near_his_start_off_the_ground_sends_nobody(t: TestRunner, rig: Rig) -
 ## own time as walking in does.
 func _test_a_door_into_an_explosions_place_gives_its_badge_first(t: TestRunner, rig: Rig) -> void:
 	rig.tick(START + Vector2(2000.0, 0.0))
-	rig.tick(START + Vector2(700.0, 0.0))
+	rig.tick(START + Vector2(1000.0, 0.0))
 	t.check(rig.board.rows().size() == 1
 			and rig.board.rows()[0].warned_for() == rig.plan.row().warned_for(),
 			"through a door, its warning is the row's own %.2fs first" % rig.plan.row().warned_for())
-	rig.tick(START + Vector2(700.0, 0.0))
+	rig.tick(START + Vector2(1000.0, 0.0))
 	t.check(rig.board.rows().size() == 1, "and once it is up, no second one beside it")
 
 ## An explosion's badge runs out, and as long again, with its place come into her sight: the warning is
@@ -329,7 +331,7 @@ func _test_a_door_into_an_explosions_place_gives_its_badge_first(t: TestRunner, 
 ## calls) lets the watch put it up again; run out with the place out of her sight, it goes off. The
 ## warning is ticked as the board ticks it.
 func _test_a_warning_withdrawn_in_her_sight_is_put_up_again(t: TestRunner, rig: Rig) -> void:
-	var away := START + Vector2(700.0, 0.0)
+	var away := START + Vector2(1000.0, 0.0)
 	var near := START + Vector2(0.0, 150.0)
 	var row_time := rig.plan.row().warned_for()
 	rig.tick(away)

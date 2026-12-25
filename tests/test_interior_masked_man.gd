@@ -251,15 +251,15 @@ func _test_standing_in_the_doorway_is_caught(t: TestRunner) -> void:
 			% [stood["outcome"], stood["closest"]])
 
 ## **Turned back to the door she came out of, she is let in** (`InteriorScene.let_her_turn_back_while()`):
-## turning as she is put down, or after half a second's walk out from under the fade, as soon as she has
+## turning as she is put down, or after walking out until the door's picture is there and she has
 ## seen him, she is back in the hallway and he comes no nearer than `_CLEAR_OF_HIM` past his catch.
 func _test_turning_back_to_the_door_lets_her_in(t: TestRunner) -> void:
 	var near := EventCatalogue.MASKED_PURSUER_CATCH + _CLEAR_OF_HIM
-	for case: Array in [[0.0, 0.0], [InteriorScene.FADE_SECONDS, 0.0], [0.0, 0.5]]:
+	for case: Array in [[0.0, 0.0], [InteriorScene.FADE_SECONDS, 0.0], [0.0, InteriorScene.FADE_SECONDS]]:
 		var way := MaskedManMeeting.lines()[0].after(case[0], INF).and_back_after(case[1])
 		var back := await _meeting.meet(t, way)
 		t.check(back["outcome"] == "back" and back["closest"] > near,
-				"standing %.2fs, walking out for %.1fs and turning round: back in the hallway (%s, %.0fpx at the closest)"
+				"standing %.2fs, walking out for %.2fs and turning round: back in the hallway (%s, %.0fpx at the closest)"
 				% [case[0], case[1], back["outcome"], back["closest"]])
 
 ## **The screen-edge badge points at the masked man from the tick he starts running until she sees him**
@@ -299,15 +299,17 @@ func _test_he_comes_again_from_the_top_each_time_she_takes_the_door(t: TestRunne
 	for plan in events.plans():
 		if plan.row_id() == "masked_pursuer":
 			top = plan.placed_at()
-	var step := Shipped.rows().by_id("masked_pursuer").speed() / Engine.physics_ticks_per_second
+	var man_row := Shipped.rows().by_id("masked_pursuer")
+	var step := man_row.speed() / Engine.physics_ticks_per_second
+	var badge_ticks := ceili(man_row.warned_for() * Engine.physics_ticks_per_second)
 	var before: EventInstance = null
 	for time in 2:
 		player.global_position = hallway + Vector2(-InteriorScene.TILE, 0.0)
 		await PhysicsTicks.pass_ticks(t, 1)
 		player.global_position = hallway
-		await PhysicsTicks.pass_ticks(t, 1)
+		await PhysicsTicks.pass_ticks(t, badge_ticks + 1)
 		var man := BuildingEvents.live(events, "masked_pursuer")
-		t.check(man != null and man != before and man.global_position.distance_to(top) <= step + 1.0,
+		t.check(man != null and man != before and man.global_position.distance_to(top) <= step * 2.0 + 1.0,
 				"time %d: her step onto the door sends a fresh one from the top landing" % time)
 		before = man
 		# Through it, long enough for him to come out of the way, and back by the same door.

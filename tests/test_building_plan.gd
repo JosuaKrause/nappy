@@ -119,9 +119,9 @@ func _test_the_masked_mans_warning_is_counted_from_where_he_starts(t: TestRunner
 			"her step onto the first floor's door to his stairs sends him")
 	var comes_out := map.tile_to_world(map.door(way_in.target_door).tile)
 	var far := men[0].placed_at().distance_to(comes_out)
-	t.check(absf(far - men[0].sets_off_within()) < 1.0,
+	t.check(absf(far - men[0].row().sets_off_within()) < 1.0,
 			"he starts %.0fpx from where she comes out, as his row says (%.0fpx)"
-			% [far, men[0].sets_off_within()])
+			% [far, men[0].row().sets_off_within()])
 
 ## No explosion comes while she is on the stairs the masked man chases her down (`EventPlan.stays_off()`):
 ## anywhere she may stand on them, and nowhere else in the building.
