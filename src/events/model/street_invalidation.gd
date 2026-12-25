@@ -43,7 +43,7 @@ var _refusals := {}
 ## asks none of the route rules): `leave_alone` the calm ground she
 ## has not used, `doors` where the region doors' bodies stand, `one_notice` the plan builder where
 ## the spec keeps one waiting guard's notice at a time (it says where each band stands), else null,
-## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked last, since it is the expensive question;
+## and `walk` the walk's ground where the spec keeps the walk open, else null. The walk is asked after every other question about the ground, since it is the expensive one;
 ## it belongs to the escape alone (`DaySpec.keeps_her_walk_open()`), which walks no tutorial route, so
 ## the quiet ground (`keep_quiet()`) and the walk's rule never meet.
 ## `boxes` is the day's one reading of the plans' boxes where a caller keeps one for the same plans
@@ -71,8 +71,6 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 	_rules.append(FixtureGroundRule.new(map))
 	_rules.append(ParkGroundRule.new(map))
 	_rules.append(SharedGroundRule.new())
-	if in_view:
-		_rules.append(InViewRule.new(map, in_view))
 	_ground = line_ground if line_ground else RouteLineGround.new(map, corridor)
 	_line_rule = RouteLineRule.new(_ground)
 	_way_rule = WayAcrossRule.new(_ground)
@@ -87,6 +85,9 @@ func _init(map: CityMap, corridor: Corridor, leave_alone: Array[Rect2],
 		_rules.append(OneNoticeRule.new(one_notice))
 	if walk:
 		_rules.append(WalkOpenRule.new(walk))
+	# After the rules about the ground, so the pictures are read only of a candidate they all allow.
+	if in_view:
+		_rules.append(InViewRule.new(map, in_view))
 
 ## **From here on no row may be loud on `ground`** (world rects, `QuietGroundRule`). Said by the
 ## dawn phase that has stood what the ground is kept for, so those rows were judged without it.

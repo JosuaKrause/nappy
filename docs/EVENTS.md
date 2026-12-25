@@ -2084,16 +2084,20 @@ screen, so a vehicle standing further down the screen than somebody is drawn ove
 street running up, where its picture reaches a long way. A place is refused where the vehicle's picture
 would cover somebody who stands or sits there, and a vehicle's place is refused where it would cover
 somebody already standing: the candidate gives way, never what stands, so a person looks past a seal's
-vans and a row's vehicle looks past a person. **Whoever has to be seen may not be covered at all**: the
-street musician, the man with the leaf blower, a poster crew, the food cart and its vendor, the guards at a
-roadblock, a robber or a dog waiting, a protest, a firefight. The vehicles are every parked van and truck,
-a burnt-out car and a crashed pair of cars. **Somebody who is only part of a place may be covered up to half**
-(a stall's seller, a restaurant's guests and waiter, the workers at a dig), since the place is what
-costs or warns and is judged by its own ground. Whoever walks is not judged. The boxes are the pictures'
-own sizes (`PlacementPictures`, handed to the model as `DrawnBoxes`): a vehicle's by what its picture
-holds where it stands, a person's by the size he is taken to be, a filled sidewalk's people by what their pictures
-show. Not judged: the guard at a checkpoint's hut and the region wall's doors, and what is put down while
-she walks by the resistance or a fire's engine.
+vans and a row's vehicle looks past a person. **Whoever costs or warns may not be covered at all**: the
+street musician, the man with the leaf blower, a poster crew, the food cart and its vendor, the guards of a
+roadblock the day or the escape draws, a robber or a dog waiting, a protest, a firefight. The vehicles are
+every parked van and truck, a burnt-out car and a crashed pair of cars. **Somebody who is only part of a
+place may be covered up to half** (a stall's seller, a restaurant's guests and waiter, the workers at a
+dig), since the place is what costs or warns and is judged by its own ground. Whoever walks is not judged.
+The boxes are the pictures' own sizes (`PlacementPictures`, handed to the model as `DrawnBoxes`): a
+vehicle's by what its picture holds where it stands, a person's by the size he is taken to be, a filled
+sidewalk's people by what their pictures show, so where a picture reaches past the size somebody is taken
+to be, up to a tenth of him can still be covered. **Not judged, and so what can be covered**: the guards of
+the region wall's roadblocks, whom a seal's vehicle can cover wholly (the wall and the seals are each
+placed by a planner of their own, and these guards are cold: they never notice her, catch her or cost her
+anything); the guard at a checkpoint's hut; the region wall's doors; and what is put down while she walks
+by the resistance or a fire's engine.
 
 **The day's density is the declared table** (`PlacementDensity`; "The density, and why it is a
 declared table", below): for each view, kind of ground and act, how many events a unit's bag holds

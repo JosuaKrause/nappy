@@ -36,6 +36,15 @@ class Drawn:
 func vehicle_of(_plan: EventPlan, _map: WorldMap) -> Drawn:
 	return null
 
+## **A box that holds every box `people_of()` would answer for `plan`**, with no area for a plan with nobody: what a
+## judge asks first, so it reads a plan's people only where a vehicle reaches them. A reader whose `people_of()` costs
+## answers this without it (`PlacementPictures`); this one reads them all.
+func people_reach(plan: EventPlan, map: WorldMap) -> Rect2:
+	var reach := Rect2()
+	for person in people_of(plan, map):
+		reach = person.box() if not reach.has_area() else reach.merge(person.box())
+	return reach
+
 ## The boxes of the people who stand or sit in one place in `plan`'s picture, none for a plan with nobody.
 func people_of(_plan: EventPlan, _map: WorldMap) -> Array[Drawn]:
 	return []

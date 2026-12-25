@@ -6,7 +6,9 @@ by a parked vehicle (searched in the playtests, the queue and the records).
 ## Counted on main
 
 Each day planned as the game plans it with every unit drawn, the seals, the region wall and its doors with it, over 30
-cities and all fourteen days (`tests/probes/seen_behind_vehicles.gd`, run on `2f15e7daa`). The share is of the pixels of
+cities (`SB_FROM=0`, `SB_TO=30`) and all fourteen days (`tests/probes/seen_behind_vehicles.gd`, run on `2f15e7daa`).
+Day 2 is planned in these counts without the tutorial route it has in play (the probe gives it one now). The escape's
+streets ask the rule too and are not counted. The share is of the pixels of
 one person's own picture that a vehicle's picture lies over, drawn after him; for a place with several people (a
 restaurant, a firefight) the most covered one counts.
 
@@ -39,16 +41,19 @@ sidewalk's people's is what their own pictures show.
 
 ## Built
 
-**`InViewRule`**, a rule of the day's placement: a place with somebody who stands or sits there is refused where a
+**`InViewRule`**, a rule of the day's placement, asked after the rules about the ground: a place with somebody who stands or sits there is refused where a
 standing vehicle is drawn over him, and a vehicle's place is refused where it would be drawn over somebody already
-standing. The candidate gives way, so the person looks past a seal's vans and nothing placed is moved. Whoever has to be
-seen may not be covered at all; somebody who is only part of a place (seller, guests, waiter, workers) up to half.
+standing. The candidate gives way, so the person looks past a seal's vans and nothing placed is moved. Whoever costs
+or warns himself may not be covered at all; somebody who is only part of a place (seller, guests, waiter, workers) up to half.
 Whoever walks is not judged. The model asks the boxes through `DrawnBoxes`, which the plan builder is handed
-(`PlacementPictures` in the simulation).
+(`PlacementPictures` in the simulation). A plan's people are read only once a vehicle reaches the box they all lie in.
+The suites of the judge, of the dawn and of what is sited while she walks fail when the rule is left out of the day
+(tried by leaving it out), and the pictures' suite fails for a row whose look is named neither as somebody nor as
+nobody.
 
 ## Counted again, and what it costs
 
-15 of the same cities (210 days of a city), with the rule:
+15 of the same cities (`SB_FROM=0`, `SB_TO=15`, 210 days of a city), with the rule:
 
 | | covered at all | over 10% | over 50% | whole | have to be seen | scenery over half |
 |---|---|---|---|---|---|---|
@@ -56,7 +61,10 @@ Whoever walks is not judged. The model asks the boxes through `DrawnBoxes`, whic
 | with the rule | 72 | 17 | 8 | 6 | 55 | 0 |
 
 What is left of somebody who has to be seen: **roadblock guards of the region wall, covered by a seal's vehicle, 8
-(6 of them whole)**, both fixed parts that their own planners place and no day rule judges; and edges of at most a tenth
+(6 of them whole)**, both fixed parts that their own planners place and no day rule judges. These guards are cold (the
+wall takes the roadblock's row as it is, never its heated one): they never notice her, catch her or cost her anything,
+so by the line above they do not have to be seen, and nothing is filed for them. The guards who can hunt her are of a
+roadblock the day or the escape draws, and the rule judges those. The rest are edges of at most a tenth
 of the picture, mostly the man with the leaf blower, where his picture reaches past the size he is taken to be.
 
 Placements of 84730 on main, 84707 with the rule: 23 fewer, 22 of them the man with the leaf blower; 207 stand
@@ -80,6 +88,12 @@ elsewhere, about one a day of a city.
 | elsewhere | 23 | 23 | 10 | 18 | 30 | 13 | 23 | 27 | 2 | 6 | 7 | 4 | 11 | 10 |
 
 `test_observers`' recorded day is unchanged.
+
+**At dawn** the rule costs about 0.05 s of a day's planning on the development machine under load (days of cities 0 to
+3 each planned with and without it, back to back: 1.63 s without, 1.68 s with), of which 0.04 s is inside the rule and
+the rest the offers made after a refusal; day 13, whose asks are about four times as many, spends up to 0.16 s inside
+it. Before it read a plan's people only where a vehicle reaches them, it cost about four times as much. The change moved
+nothing: the placements of 42 days were identical before and after it.
 
 ## Rejected
 

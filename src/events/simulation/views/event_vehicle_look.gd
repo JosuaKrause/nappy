@@ -213,9 +213,11 @@ func _casts_a_long_shadow() -> bool:
 func _parked_kit() -> VehicleKit:
 	return _parked[event.picture_variant() % _parked.size()]
 
-## **The box everything a parked `kit` shows fills where it stands** (`stance`), heading along `facing`, from its
+## **The box a parked `kit`'s body picture fills where it stands** (`stance`), heading along `facing`, from its
 ## event's own place: what its picture for that way holds, standing where `_draw_parked_vehicle()` stands it, off the
-## atlas's trimmed rect. What the day's placement asks, so nobody is stood where it is drawn over him.
+## atlas's trimmed rect. The body alone: what `_draw_parked_vehicle()` draws beside it, the repair van's cones and the
+## person who works at a vehicle, is not in the box. What the day's placement asks, so nobody is stood where it is
+## drawn over him.
 static func parked_picture_box(stance: BodyStance, kit: VehicleKit, facing: Vector2) -> Rect2:
 	var body := stance.row().body()
 	var across := body.lies() == BodySpec.Lie.ACROSS

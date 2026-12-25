@@ -69,7 +69,7 @@ func run(t: TestRunner) -> void:
 	t.check(true, "seen-behind probe ran")
 
 func _day(i: int, day: int) -> void:
-	var the_day := PlacementProbeDay.prepared(day, i, "seen_behind", _t, day == 1)
+	var the_day := PlacementProbeDay.prepared(day, i, "seen_behind", _t, day <= 2)
 	var plans: Array[EventPlan] = the_day.placements().duplicate()
 	plans.append_array(the_day.standing())
 	plans.append_array(the_day.door_plans())

@@ -473,8 +473,9 @@ src/
 	                        the street, room among placed plans, where its body stands; handed the map
 	                        and what it asks (what stops a row, where a body stands, the room)
 	  drawn_boxes.gd        what the placement asks about the pictures on the screen (`DrawnBoxes`): the box a
-	                        standing vehicle's picture covers and the boxes of the people who stand, answered
-	                        by the simulation's placement_pictures.gd, which the builder is handed
+	                        standing vehicle's picture covers, the boxes of the people who stand and, asked
+	                        first, one box they all lie in, answered by the simulation's placement_pictures.gd,
+	                        which the builder is handed
 	  row_ground.gd         which tiles a row may stand on today and how many times over each is
 	                        offered: one object a walk, made at dawn and handed to every placement
 	                        that asks, then to the walk; handed the map, the corridor, the

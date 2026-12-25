@@ -8,8 +8,12 @@ extends DrawnBoxes
 
 ## The share of the box of somebody who is only part of a place (a stall's seller, a restaurant's guest or waiter, a
 ## worker at a dig) that may lie under a vehicle: the place is what costs or warns, and it is judged by its own
-## ground. Whoever has to be seen may not be covered at all.
+## ground. Whoever costs or warns himself may not be covered at all.
 const PART_OF_A_PLACE := 0.5
+
+## How far past the box round a plan's place and body (`EventPlan.bounds()`) a picture of somebody there can reach,
+## in px, above, below and to the sides: a margin over the farthest of them, a guard at his post.
+const PEOPLE_PAST_THE_GROUND := 64.0
 
 ## The looks whose picture is somebody who stands or sits in one place, or has them in it: he is the event, or stands at
 ## the thing he sells from.
@@ -37,6 +41,16 @@ func vehicle_of(plan: EventPlan, map: WorldMap) -> DrawnBoxes.Drawn:
 		var shown := EventVehicleLook.parked_picture_box(stance, VehicleKit.of(vehicle), plan.faces())
 		box = shown if box.size == Vector2.ZERO else box.merge(shown)
 	return DrawnBoxes.Drawn.new(Rect2(stance.center() + box.position, box.size), stance.center().y)
+
+## Overrides DrawnBoxes.people_reach.
+## The plan's ground and `PEOPLE_PAST_THE_GROUND` round it, read off the row with no picture and no stance.
+func people_reach(plan: EventPlan, _map: WorldMap) -> Rect2:
+	var row := plan.row()
+	var look := row.look().picture()
+	if not plan.stands_still() \
+			or (row.body().fills_as() == &"" and look not in WITH_SOMEBODY and look not in WITH_GUARDS):
+		return Rect2()
+	return plan.bounds().grow(PEOPLE_PAST_THE_GROUND)
 
 ## Overrides DrawnBoxes.people_of.
 func people_of(plan: EventPlan, map: WorldMap) -> Array[DrawnBoxes.Drawn]:

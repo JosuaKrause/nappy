@@ -2,7 +2,7 @@
 
 **Claim:** with `--seed 4242 --day 6`, on a street running up, the man with the leaf blower stood just above a parked
 delivery van that was drawn over him, only his cap showing (`before.webp`); with the day's rule he stands below the
-van, whole (`after.webp`). The two vans beside them are the same in both. **Limits:** one place of one day; how often it
+van, whole (`after.webp`). The van is the same in both. **Limits:** one place of one day; how often it
 happens is the record `docs/decisions/2026-12-24-misty-osprey.md`'s counts, not these stills.
 
 - `before.webp`: commit `2f15e7daa6ae48c77e11759a5e2a5c36028532fd` (`main`).
