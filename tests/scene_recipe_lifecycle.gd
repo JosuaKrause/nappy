@@ -381,10 +381,14 @@ func exterior_path(map: CityMap, start: Vector2i) -> Array[Vector2i]:
 			return path
 		for offset: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next := tile + offset
-			if not previous.has(next) and map.is_open(next) and not map.is_obstructed(next):
+			if not previous.has(next) and map.is_open(next) and not _is_at_a_body(map, next):
 				previous[next] = tile
 				pending.append(next)
 	return []
+
+## Whether something solid stands on `tile` or ends at one beside it across the screen, where her own width does not fit.
+func _is_at_a_body(map: CityMap, tile: Vector2i) -> bool:
+	return map.is_obstructed(tile) or map.is_obstructed(tile + Vector2i.LEFT) or map.is_obstructed(tile + Vector2i.RIGHT)
 
 ## The open tiles with no body on them from `start` to the cut-off tile (`CityMap.is_cut_off()`) nearest it through the
 ## stretch's own ground, the cut-off tile last; empty when none is reached.
